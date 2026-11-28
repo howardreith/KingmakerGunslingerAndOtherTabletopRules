@@ -1,7 +1,7 @@
 # Known issues and conservative adaptations
 
-- Sprint 7 presentation and audio (development candidate on draft PR #219; not released; record
-  `docs/GUNSLINGER-SPRINT7-RECORD.md`).
+- Sprint 7 presentation and audio (PR #219, integrated into master through PR #231; released in v0.0.198; records
+  `docs/GUNSLINGER-SPRINT7-RECORD.md` and `docs/missions/sprint7/integration/`).
   - The Ghaele's body shows a native coloured dissolve band that loops about every 5 seconds. It is native to the
     azata body (also on an unsummoned native Ghaele), removes no surface and does not shorten the summon, on the
     released v0.0.195 and current builds. No change. The October "progressive dissolve" observation itself is not
@@ -10,7 +10,8 @@
     windows. The controller (gamepad) window shares the same text code but was not rendered. The two admitted console
     review routes neither create a summon with these actions nor select one, and the console only selects
     directly controllable units.
-  - The Ankylosaurus impact cue and the Trumpet Archon blast cue are provisional choices pending the owner's listening.
+  - The owner listened and accepted the Ankylosaurus impact cue (`Sweetener_Low_06_Quake`) and the Trumpet Archon blast
+    cue (`InspireCourage`) on 2026-11-28.
     In one native run a surviving impact cue's end-of-event callback did not arrive (cause unknown). The check passed in
     the two runs before it and the two after it, the last with a native playback readback.
     - Round 6 withheld that callback synthetically from the product. The sound still ended normally and no other source

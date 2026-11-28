@@ -253,7 +253,14 @@ from RISK-01).
   `docs/missions/sprint7/integration/S7-INTEGRATION-QUALIFICATION-RECORD.md`; this entry does not state them.
 - **Record.** `docs/missions/sprint7/integration/S7-MASTER-INTEGRATION-RECORD.md`, a dated pre-submission snapshot.
   The completed parent section below is unchanged and stays the parent's own record.
-- **Still pending with the owner:** the T2/T3/T6 visual decisions and the T5/T7 listening decisions.
+- **Qualification accepted by the owner (2026-11-28):** reviewed head `785014815d`, archive `785d9e44d1` (review 4 of
+  4, ready); development package `5824c444…c4e8`, DLL `eb5f8f4c…1ca4`, producer `66a0b9c724`.
+- **Owner presentation decisions (2026-11-28): all five accepted.** T2 Nalfeshnee, T3 Salamander and T6 Dust visuals,
+  and the T5 Ankylosaurus (`Sweetener_Low_06_Quake`) and T7 Trumpet (`InspireCourage`) cues. Nothing else changed.
+- **Merge and release (owner authorization, 2026-11-28).** PR #231 merged into `master` as `72e4a222d3`. Release
+  v0.0.198 opens from that commit; its publication is recorded in `docs/BUILD-AND-RELEASE.md`.
+- **Still open, unchanged:** the controller-mode rendering of the Trample/Overrun window, the released outdoor/bright
+  Ghaele case and the October Ghaele incident, as stated in the Sprint 7 records.
 
 ## Sprint 7 (started 2026-11-23; agent-review controller, foreground)
 

@@ -978,7 +978,7 @@
     "newNamedFirearms": 2,
     "publicReleaseAuthorized": true
   },
-  "milestone": "0.0.197-elemental-persistence-coverage",
+  "milestone": "0.0.198-gunslinger-remediation-sprint7",
   "overhaulSummonFatigue103": {
     "acadamaeActivatableStateAuthoritative": true,
     "acadamaeFreshProcessPersistenceHumanGated": true,
@@ -1604,7 +1604,7 @@
     "workingSaveSmokePass": true,
     "wreckedCombatAvailabilityOwnerDecisionPending": true
   },
-  "version": "0.0.197",
+  "version": "0.0.198",
   "weaponPresentation89": {
     "bodyFixtureCount": 6,
     "bodyMatrixCaptureCount": 336,
@@ -3099,5 +3099,16 @@
     "releasedIdentityChanges": 0,
     "visibleChoiceTotal": 1208,
     "change": "Elemental persistence trait coverage (PR #227, reviewed by the owner with ChatGPT at 80ddc8a8cb and approved; two nonblocking review items committed as c28f4efd50; merged as f75a9f4569). The module-restored persistence capture assertion required the lifecycle rows to cover all 21 published alternate traits, which no persistence scope exercises (ordinary matrix 19, Nereid qualification scope 18, Treacherous Earth covered by its own scenario and area probe), so it failed with every observation exact since v0.0.120. ElementalVisibleTraitPersistencePolicy.cs adds ElementalPersistenceTraitCoverage: each scope declares its required traits, every other published trait has a named route, the contract must partition the published catalog, and the evaluator still requires one exact row per fixture and phase in order and the exact declared trait set. RuntimeTesting only otherwise: the lifecycle scenario uses the evaluator, and the capture diagnostic reports its verdict ('not evaluated' unless it ran). No gameplay, label, identity or save behavior changes. Natively tested as development candidate c9453f9d07 (product tree f8128f70b0): persistence prepare 66/66, module OFF 175/175, module ON 255/255 with lifecycle=exact, fresh-load absence 8/8 on the chain's cleanup save; the merged tree adds only the review's diagnostic change in two RuntimeTesting files."
+  },
+  "gunslingerSprint7Release198": {
+    "releaseVersion": "0.0.198",
+    "releaseInformationalVersion": "0.0.198-gunslinger-remediation-sprint7",
+    "baseStableVersion": "0.0.197",
+    "reviewedProductSource": "72e4a222d36319f2f5e64dcd8b7ac537f6191c3b",
+    "qualifiedDevelopmentCandidate": "66a0b9c724e7a16e425b5e21ac962cd441eaced6",
+    "appendedIdentities": 0,
+    "releasedIdentityChanges": 0,
+    "visibleChoiceTotal": 1208,
+    "change": "Gunslinger remediation Sprint 7 (PR #231, merged as 72e4a222d3). PR #231 integrated the accepted Sprint 7 parent source 3ebdda17da (PR #219, with recovery children #221-#223) into master 52755b617c, which already carried the pinned-loader build contract of PR #220 (merged after v0.0.197). Owner-accepted presentation changes: T2 Nalfeshnee wing roots repaired at the generator (mesh 6ff85493..., albedo 1e9f5303...), T3 Salamander waist and finger normals repaired (human/tail mesh 0837e796...), T4 owned Trample/Overrun windows show \"Target point within twice this creature's speed.\" with no school, T5 one owned Sweetener_Low_06_Quake cue per resolved Ankylosaurus tail roll on that roll's own target, T6 the owned Dust Mephit breath cone is recoloured to dust per instance and restored on release, T7 the Trumpet Blast keeps InspireCourage. Released mechanics, identities and saves are unchanged; RuntimeTesting observers are added. Qualified as development candidate 66a0b9c724 (package 5824c444..., DLL eb5f8f4c..., product tree 8b04d87830, equal to the merged tree): s7-c3-mechanics 43/43 and s7-ghaele-lifecycle PASS on owner UMM 0.33.0 with restoration. T2/T3/T6 visuals and T5/T7 cues accepted by the owner on 2026-11-28."
   }
 }
