@@ -25,9 +25,9 @@ In-game extract: the harness `contracts` mode, run inside the game on the
 candidate, hashes each named method's IL from the loaded assembly and reads
 every blueprint value Turn depends on:
 [`docs/evidence/turn-undead/contracts-vanilla.json`](evidence/turn-undead/contracts-vanilla.json)
-(run `20261128T150437Z`) and
+(run `20261128T172931Z`) and
 [`contracts-cotw.json`](evidence/turn-undead/contracts-cotw.json) (run
-`20261128T150715Z`; identical method IL with CotW loaded). Each extract names
+`20261128T173211Z`; identical method IL with CotW loaded). Each extract names
 the SHA-256 of the lab records it came from.
 
 | Seam | Installed behavior (reference inspection) | Consequence | In-game extract (method IL sha256) |
@@ -218,7 +218,7 @@ derives the icon set from the catalog's runtime exports).
 | --- | --- | --- | --- |
 | DC bonus matching | `IncreaseSpecifiedSpellsDC` matches the executed ability or its parent | the Turn identities themselves are appended (the menu child's parent is a CotW wrapper not in the list) | CotW read; native PENDING |
 | Resistance matching | `ContextSavingThrowBonusAgainstSpecificSpells` matches `Reason.Context.SourceAbility` exactly and reads the caster from that context for bypass features | initial save `Reason` = the Turn ability context; repeat save `Reason` = the flight buff, whose context `SourceAbility` is the Turn ability and whose caster is the channeler | engine/CotW read; native initial and repeat resistance PENDING |
-| Timing | CotW builds its channel engine and later its new spells (Consecrate) inside its `LoadDictionary` postfix | the adapter runs in publication, on the first UMM update after core bootstrap reports ready (no update cap), i.e. after the whole synchronous `LoadDictionary` postfix chain has returned, so every CotW field is final | CotW run `20261128T150715Z`: completion line `dc=cleric:progression,paladin:progression,hospitaler:progression,empyreal:progression;extraRoute=present;cotw=present 1.14.4c-2.1`, five menu children placed (four sources and the paladin extra-channel child), no startup drift |
+| Timing | CotW builds its channel engine and later its new spells (Consecrate) inside its `LoadDictionary` postfix | the adapter runs in publication, on the first UMM update after core bootstrap reports ready (no update cap), i.e. after the whole synchronous `LoadDictionary` postfix chain has returned, so every CotW field is final | CotW run `20261128T173211Z`: completion line `dc=cleric:progression,paladin:progression,hospitaler:progression,empyreal:progression;extraRoute=present;cotw=present 1.14.4c-2.1`, five menu children placed (four sources and the paladin extra-channel child), no startup drift |
 | Registration lifecycle | | registration of the saved identities (ten, plus the CotW extra child when the route exists) waits for the core ready or terminal-failure state and is a separate phase: a publication failure (resistance, CotW, feat offer) rolls back only its own foreign changes, keeps the identities resolvable and logs `[turn-undead][publication.failed]` (`TurnUndeadLifecyclePolicy`) | `turn-undead.lifecycle` |
 | Seam shape | each reflected member is required contract, its value optional | a missing or mistyped member, a missing `ChannelEnergyEngine`, a present holder without `IncreaseSpecifiedSpellsDC`, or a resistance fact without an ability-specific list is drift; a member whose value CotW never created is `=absent` (`TurnUndeadCotwSeamPolicy`) | `turn-undead.cotw-seams` |
 | Failure boundary and reporting | drift throws inside the adapter | the adapter restores every recorded change (variants, parent links, direct visibility, every list); `TurnUndeadModule.PublishCotw`, the one boundary Install uses, turns the exception into `[turn-undead][cotw.unavailable]` naming the missing behavior, `cotw=failed;directVisible=N` and every direct action visible: baseline Turn Undead with reduced CotW compatibility, never reported as full compatibility | `cotw-rollback` on an isolated copy of the publication surface (fresh features, wrappers, harm stand-ins, actions; substitute holders built from CotW's own component types) driven through `PublishCotwWithEngine`; the live publication and the module's rollback handle are only observed (see Native evidence) |
@@ -274,6 +274,19 @@ was rebuilt and both sessions rerun. The CotW session at `67032b492` (`145702Z`)
 passed and is retained. The game copy was shared with the S7 integration session by
 agreed, non-overlapping windows.
 
+Round 6 (round-5 corrections, owner amendment 2), measured: focused gate 22 s (first,
+with compilation) and under 5 s after; full domain suite 81 s (3205 tests, 0 failures);
+harness compile under 1 min. `Build-Local`: `32b81d412` 17:03:27-17:08:50 (5 min 23 s),
+`8a81f42e6` 17:24:49-17:29:29 (4 min 40 s). Native sessions: vanilla 143 s, CotW 116-132 s.
+The CotW session at `32b81d412` (`20261128T172130Z`) failed five assertions of the new
+complete-registration check, all an observer defect: each run's product outcome was the
+intended refusal (the reported drift reasons are in the retained record), but the check
+stored "no extra child" as a null string in its JSON row, which Newtonsoft keeps as a
+String token, and then tested for a Null token. The check now reads a C# flag; the
+candidate was rebuilt (the harness is a candidate input) and both sessions rerun. The
+vanilla session at `32b81d412` (`171850Z`) passed and is retained. The game copy was used
+in windows agreed with the S7 session after its v0.0.198 release work finished.
+
 ## Native evidence (intermediate checkpoint)
 
 Machine-generated projection of every admitted Turn Undead run, with source-record
@@ -282,6 +295,39 @@ hashes, restoration receipts and probe results:
 produced by `docs/evidence/turn-undead/extract_native_evidence.py` from the
 lab's retained session and harness records. Raw logs, saves and profiles stay
 in the lab.
+
+### Round 6 (round-5 corrections, owner amendment 2), candidate `8a81f42e6`
+
+| Field | Value |
+| --- | --- |
+| Runs | vanilla `20261128T172931Z-umm-0.31.1-turn-undead-first` (contracts, first-turn, undead-caster, selective, abandon, abandon-interrupt, abandon-interrupt-recording, abandon-interrupt-recording-stop; PASS 143 s) and Call of the Wild alone `20261128T173211Z-umm-0.31.1-turn-undead-cotw-contracts` (contracts, cotw-rollback, cotw-rollback-interrupt, cotw-gameplay, cotw-registration-boundary; PASS 132 s) |
+| Candidate | producer commit `8a81f42e6`, package `5645e1bed01df328d027a1f2084eb07b7e015545bc99aecd97486d7c860cd4f9`, DLL `0580407a8a75f29b1f90f35a6fd3deb70a2fcced1ae10cb4445bce9b20d7ad7f`; product sources identical to `32b81d412` |
+| Observer | `tools/LoaderCompatHarness` at the producer commit; harness DLL `6e336a814df349b84b069889edff7a933b452b43d6fe84cdb6273cccb48e8f76` |
+| Restoration | vanilla: lease `runtime-20261128T172939Z-a1d0...`, transaction `3ca445a7...`; CotW: lease `runtime-20261128T173220Z-2bda...`, transaction `ca8c7793...`. Both: transaction succeeded, registry restored and verified, owner integrity verified; every harness step `isolationRestored` |
+| Earlier round-6 runs | `20261128T171850Z` (vanilla, PASS) and `20261128T172130Z` (CotW, FAIL: observer defect in the new check, see Validation time) on `32b81d412`; retained with their verdicts |
+
+Observed in the round-6 vanilla run (`172931Z`):
+
+- Every earlier step as in round 5 (rolled DC 15; pool 6 -> 5; 14/14 brains; selective ally excluded with the feat). The driver's deferred-destruction window now opens only while units are pending: the two interrupted abandon cases had 1 unit pending at the window and it lasted 1 frame; the completed case (whose child already waited for destruction) had none and opened no window.
+- `abandon-interrupt-recording`: the driver interrupted its abandon child after the nested probe's first yield, so the child's release requested destruction of its spawned unit while it still existed. The outer check, reading in the same frame the driver yielded, interrupted the driver with `pendingDestructionAtInterruption` 1. The outer outcome carried the distinct child failure, isolation was not restored, the next probe was refused, and the unit was removed 1 frame later (`spawnedRemaining` 0); pause flag and 14/14 brains restored. Continued instead, the driver stopped after its first case (`driverCasesStarted` 1).
+- `abandon-interrupt-recording-stop`: the recording probe's first outer case returned the expected distinct marker plus a separate cleanup failure from its driver. Exactly one outer case started (`outerCasesStarted` 1), the separate failure survived the recording probe's release into this slot's outcome (`isolationRestored` false), and the slot refused reuse; that one case still interrupted with 1 unit pending and saw it removed.
+
+Observed in the round-6 CotW run (`173211Z`):
+
+- Contracts, `cotw-rollback`, `cotw-rollback-interrupt` and `cotw-gameplay` as in round 5 (cleric 5 / Holy Vindicator 2 rolled DC 16, cleric 5 / fighter 2 DC 15; extra-channel cast: extra 2 -> 1, lay on hands unchanged; lay on hands cast: 5 -> 3, extra unchanged).
+- `cotw-registration-boundary`, core calculator plan: healthy -> `progression`; two calculators -> `fallback` (cleric only) with a report; strict mode refused. A calculator named like CotW's but without its `StatType` field made the product's copy throw while being configured: the plan fell back with `MissingFieldException` reported, and instances of that calculator type stayed 1 -> 1 (the failed copy was destroyed; the donor's calculator stayed live).
+- Complete registration (`TurnUndeadBlueprints.Register` with its final whole-set validation) against a private copy of the blueprint library (every live blueprint except the eleven Turn identities, the CotW extra harm replaced by an isolated donor), one run per donor:
+
+| Donor | Extra route | Core result in the same registration |
+| --- | --- | --- |
+| healthy copy | `present`; child resolvable at `6e07413d...`, classes paladin + Holy Vindicator + Dawnflower Anchorite, identical to the lay on hands route | feat, flight buff and all eight direct/menu actions resolvable at their stable GUIDs; `dc=` all `progression` |
+| second `AbilitySpawnFx` | refused: "ability contract is incomplete: distinct component names" (the child's own contract check, inside the boundary) | same |
+| single-class (paladin) calculator | refused before construction: "DC progression (PaladinClass; Charisma) differs from the Paladin route's (PaladinClass + HolyVindicatorClass + DawnflowerAnchoriteClass; Charisma)" | same |
+| no calculator | refused the same way | same |
+| two calculators | refused: "DC calculator drifted: 2 DC calculators" | same |
+| registry GUID collision at the extra child's GUID | refused: "Blueprint GUID collision" | same |
+
+  In every run nothing threw; after release 0 of the run's private objects (95 with the extra child, 84 without) were still live, 0 of 34-35 donor components were destroyed, the private library held no leftover entry, and live objects named for the extra route stayed 11 -> 11 (no constructed child or component escaped). The live registration stayed intact: module `published`, all eleven identities resolvable, live `dc=` all `progression`, extra route `present`, and the 16 live Turn text keys unchanged.
 
 ### Round 5 (round-4 corrections), candidate `51aa86771`
 
@@ -367,7 +413,7 @@ contracts extracts.
 | --- | --- | --- | --- |
 | TU-01 | PASS | intake commit `5236e51a`; INTAKE.md; enrollment above | |
 | TU-02 | PARTIAL | reference inspection + in-game contracts extract (method IL; compact donor, immunity, override, resistance and save projection incl. conditional DC adjustments) | full 2.1.7b undead census PENDING |
-| TU-03 | PARTIAL | source table incl. the CotW paladin extra-channel route and the CotW channel progression; contracts extract asserts all constructed sources in both profiles | Hospitaler/Empyreal gameplay PENDING |
+| TU-03 | PARTIAL | source table incl. the CotW paladin extra-channel route and the CotW channel progression; contracts extract asserts all constructed sources in both profiles; `173211Z` complete registration: a malformed or progression-incompatible extra route is refused while every core source registers | Hospitaler/Empyreal gameplay PENDING |
 | TU-04 | PARTIAL | policy and reviewed historical (2.1.4) inventory; native 2.1.7b skeleton and level-1 zombie lord classification; `SkeletonSummoned` resolved by its installed Animate Dead references; the seven formerly provisional identities intelligent by owner decision (2026-11-28) as explicit exceptions (`turn-undead.classification-*`) | installed-2.1.7b census PENDING, including an individual look at other dread zombie cyclopes |
 | TU-06 | PARTIAL | `115645Z` negative control: positive channel without the feat has no Turn action and fails caster checks | negative-only cleric, non-channel class and permission-only fixtures through normal acquisition PENDING |
 | TU-08 | PARTIAL | cleric: one activation affecting several undead spent one use (6 -> 5; `140857Z`, `150437Z`). Paladin, one debit per cast regardless of recipients: `141137Z` extra-channel cast -> 2 tracked undead rolled initial saves, extra 2 -> 1; lay on hands cast -> 3 rolled, lay on hands 5 -> 3; `150715Z` -> 1 and 2 rolled with the same debits (`cotw-gameplay.turnSaves`, `paladinPayment.*.recipients`) | the effect was checked individually only on the one newly spawned skeleton per paladin cast; Hospitaler and Empyreal PENDING |
@@ -378,12 +424,12 @@ contracts extracts.
 | TU-18 | PASS | `115645Z`: the mindless skeleton moved away (2.40 -> 18.57 m over the 13 s movement sample) and made no repeat save over the whole effect, whose lifetime was measured separately (ended 61.88 s after the cast, TU-20) | movement sampled over 13 s only, not the whole minute |
 | TU-19 | PARTIAL | `115645Z`, `140857Z`: round saves 6 s apart, failure retains, success ends; the reader accepts an early success as recovery | resource after recovery not measured; turn-based PENDING |
 | TU-20 | PASS | `115645Z`: unrefreshed end 61.88 s after the cast; `140857Z`: 61.88 s | |
-| TU-21 | PARTIAL | `115645Z`: cleric 5 + fighter 2, Cha +3 -> rolled DC 15 (unrelated levels excluded); constructed calculator classes/statistic asserted for all sources in both profiles; `141137Z`, `150715Z`: CotW progression cleric 5 / Holy Vindicator 2 rolled DC 16, cleric 5 / fighter 2 rolled DC 15 (half the summed qualifying levels, rounded down, as the action text states) | odd/even levels and other statistics PENDING; what a rendered tooltip shows is not observed (PENDING); the probe read only the localized save text and the calculator-less preview value |
+| TU-21 | PARTIAL | `115645Z`: cleric 5 + fighter 2, Cha +3 -> rolled DC 15 (unrelated levels excluded); constructed calculator classes/statistic asserted for all sources in both profiles; `141137Z`, `150715Z`, `173211Z`: CotW progression cleric 5 / Holy Vindicator 2 rolled DC 16, cleric 5 / fighter 2 rolled DC 15 (half the summed qualifying levels, rounded down, as the action text states) | odd/even levels and other statistics PENDING; what a rendered tooltip shows is not observed (PENDING); the probe read only the localized save text and the calculator-less preview value |
 | TU-24 | PARTIAL | `115645Z`: no Turn damage or healing | allegiance and altered-HP group PENDING |
 | TU-28 | PARTIAL | vanilla direct action, source and icon identity; blueprint save/duration strings recorded separately from the preview DC 16 and the rolled DC 15 | rendered tooltip, UI and hotbar presentation PENDING |
-| TU-22 | PARTIAL | contracts (`150437Z`, `150715Z`): exact per-identity membership on ChannelResistance4 and every CotW DC and resistance list; CotW `BonusDC` values +2/+1/+3; native harm saves carry no conditional DC adjustment to inherit | native resistance and DC-bonus save observations PENDING |
+| TU-22 | PARTIAL | contracts (`150437Z`, `150715Z`; unchanged in `172931Z`, `173211Z`): exact per-identity membership on ChannelResistance4 and every CotW DC and resistance list; CotW `BonusDC` values +2/+1/+3; native harm saves carry no conditional DC adjustment to inherit | native resistance and DC-bonus save observations PENDING |
 | TU-27 | PARTIAL | `141137Z`: each source's child under its own wrapper, direct hidden, paladin extra child beside CotW's extra harm; cleric and paladin children cast through the variant conversion | rendered submenu, icon presentation and preexisting-variant use PENDING |
 | TU-32 | PARTIAL | vanilla run (no dependency) and CotW run: menu placement checked against the grant graph, exact DC/resistance membership, the reported failure boundary on an isolated surface, CotW progression DC and paladin payment routes observed | CotW DC-bonus and resistance save observations PENDING |
 | TU-33 | PARTIAL | CotW run `141137Z`: of the 533 registry entries of every form read, no entry's ability or that ability's parent is a Turn identity (the identities and parents inspected) | existing heal/harm action behavior and the CotW negative-affinity rewrite PENDING |
-| TU-34 | PARTIAL | `141137Z`, `150715Z` cotw-rollback: an already-populated publication appends nothing; re-publication equals the first; the live publication's handle and graph unchanged | load-order and repeated-startup observations PENDING |
+| TU-34 | PARTIAL | `141137Z`, `150715Z`, `173211Z` cotw-rollback: an already-populated publication appends nothing; re-publication equals the first; the live publication's handle and graph unchanged | load-order and repeated-startup observations PENDING |
 | others | NOT RUN | | |
