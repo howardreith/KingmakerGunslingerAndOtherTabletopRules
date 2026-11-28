@@ -2,6 +2,41 @@
 
 ## 0.0.198 publication authorization
 
+**Published (completed).** Stable
+[v0.0.198](https://github.com/howardreith/KingmakerGunslingerAndOtherTabletopRules/releases/tag/v0.0.198)
+is Latest and not a prerelease. The tag peels to the release commit `7fec1d61d2` (PR #232), which was `origin/master`
+when the publisher ran.
+
+- **Gate.** The publisher's complete suite passed 3,218/3,218 with 0 failures, and the release198 validator passed.
+- **Builds.** Two deterministic exact-reference builds against the pinned UMM 0.31.1 loader references:
+  - package SHA-256 `90215b68ef6421d32776ef85cea09897690610554a921c59df89cccd33f3009c`;
+  - DLL SHA-256 `456e5380eab685f1f15b49568e754b623ee734ec9cb9839913f2f19bc03ecea1`.
+- **Reference bundle.** `artifacts/summon-overhaul-baseline/reference-input/KingmakerGunslinger-private-build-references`,
+  as for v0.0.197.
+- **Public download test.** A fresh download of the three assets matched `SHA256SUMS.txt`.
+  - The manifest names the release commit `7fec1d61d2c3234f7c5d1c51c7bbf8bc8cd7c4a2` with two deterministic builds.
+  - The package has one `KingmakerGunslinger` root (458 files).
+  - Its `Info.json` reads 0.0.198 with `ManagerVersion` 0.31.1 and `Id` `KingmakerGunslinger`, and its DLL has the hash
+    above.
+- **Release-branch test correction.** The first complete-suite run on the release branch (`a7fd189bcd`) gave 3,217/3,218.
+  - The failing case was `expanded-summoning.alphabetical-phase-capture-dispatch`. It also fails on the accepted Sprint 7
+    source `3ebdda17da`, because Sprint 7's `6f2f16ca88` moved the screen-capture decision into
+    `ExpandedSummoningNativeProfilePolicy.Sprint32ScreenCaptureAdmitted`, while the test still searched the capture
+    helper's source text for the phase name.
+  - The behaviour was unchanged: the policy admits the phase.
+  - Test-only commit `bc3dd1ff49` checks the decision through the policy and checks that the helper uses it.
+  - The repository wrapper and complete suite then passed (3,218/3,218, 344 s), and the product tree stayed equal to
+    the qualified candidate `66a0b9c724`.
+- **Native check on the published bytes.** Not run. The post-publication check used for earlier releases deploys to the
+  live installation, which this authorization did not cover. The release's native evidence is the development candidate
+  `66a0b9c724`. Its product tree equals the release's, and it was run in the disposable loader-compat game copy:
+  `s7-c3-mechanics` 43/43 and `s7-ghaele-lifecycle` PASS, both restored.
+- **Timing.** The publisher run took 708.9 s outer.
+- **Installation.** No deployment was performed, and the live installation was not touched.
+- **Merges.** PR #231 merged as `72e4a222d3`; release PR #232 as `7fec1d61d2`.
+
+Originally authorized as follows.
+
 On 2026-11-28 Howie accepted the PR #231 qualification (reviewed `785014815d`, archive `785d9e44d1`, development
 package `5824c444…c4e8`, DLL `eb5f8f4c…1ca4`) and accepted all five Sprint 7 presentation items ("Those five items
 are all accepted"). Then he wrote: "I authorize merging and releasing a new version." PR #231 merged into master as
