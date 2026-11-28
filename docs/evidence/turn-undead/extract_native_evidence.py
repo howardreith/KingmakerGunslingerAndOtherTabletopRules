@@ -43,11 +43,13 @@ RUNS = [
     "20261128T172130Z-umm-0.31.1-turn-undead-cotw-contracts",
     "20261128T172931Z-umm-0.31.1-turn-undead-first",
     "20261128T173211Z-umm-0.31.1-turn-undead-cotw-contracts",
+    "20261128T180334Z-umm-0.31.1-turn-undead-first",
+    "20261128T180612Z-umm-0.31.1-turn-undead-cotw-contracts",
 ]
 # The runs whose contracts step is published as the profile contract extract.
 CONTRACT_RUNS = [
-    ("20261128T172931Z-umm-0.31.1-turn-undead-first", "contracts-vanilla.json"),
-    ("20261128T173211Z-umm-0.31.1-turn-undead-cotw-contracts", "contracts-cotw.json"),
+    ("20261128T180334Z-umm-0.31.1-turn-undead-first", "contracts-vanilla.json"),
+    ("20261128T180612Z-umm-0.31.1-turn-undead-cotw-contracts", "contracts-cotw.json"),
 ]
 SESSION_FIELDS = [
     "sessionId", "session", "loaderProfile", "candidateZipSha256", "candidateDllSha256", "admission", "git",
@@ -184,6 +186,10 @@ def project_probe(name, probe):
         out["abandonInterruptRecording"] = probe.get("abandonInterruptRecording")
     elif mode == "abandon-interrupt-recording-stop":
         out["abandonInterruptRecordingStop"] = probe.get("abandonInterruptRecordingStop")
+    elif mode == "abandon-interrupt-recording-observed-stop":
+        out["abandonInterruptRecordingObservedStop"] = probe.get("abandonInterruptRecordingObservedStop")
+    elif mode == "cotw-registration-boundary-stop":
+        out["registrationBoundaryStop"] = probe.get("registrationBoundaryStop")
     elif mode == "cotw-registration-boundary":
         out["registrationBoundary"] = probe.get("registrationBoundary")
     elif mode == "cotw-gameplay":

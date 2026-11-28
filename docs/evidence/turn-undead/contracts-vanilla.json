@@ -1,20 +1,20 @@
 {
  "schema": "kmg.turn-undead.contracts.v2",
- "run": "20261128T172931Z-umm-0.31.1-turn-undead-first",
+ "run": "20261128T180334Z-umm-0.31.1-turn-undead-first",
  "loaderProfile": "umm-0.31.1",
  "candidate": {
-  "producerCommit": "8a81f42e6f7426b73bb2e6c2014e5f470968fc86",
-  "packageSha256": "5645e1bed01df328d027a1f2084eb07b7e015545bc99aecd97486d7c860cd4f9",
-  "dllSha256": "0580407a8a75f29b1f90f35a6fd3deb70a2fcced1ae10cb4445bce9b20d7ad7f"
+  "producerCommit": "5f8b3c5302b525f091b969b07541367f14117c34",
+  "packageSha256": "615197f950b4559c888d8ae571765139c33b63b28ff0cdf003ce20424e898964",
+  "dllSha256": "0b98411a803bd227e78f401621d72b485d2f3f2c32b5b2e13b8533614f91ac05"
  },
  "activeMods": [
   "KingmakerGunslinger 0.0.197",
   "KmgLoaderCompatHarness 0.1.0"
  ],
  "sourceRecords": {
-  "session-summary.json": "c74bcd5db7bcdc8fcb606f87f0d683f0bb10f791ab8be2854abc4cbc5a87eb85",
-  "01-first-turn/launch-summary.json": "46ab79a8cb80d8544deb258f0fddbd75a1f96ea57777874b1cc3d3767a0c6d8c",
-  "01-first-turn/harness/harness-result.json": "d2f32cbc4fe522a35c2f0d207ae128c25964dfeee2a6ea2c8c967a208079913a"
+  "session-summary.json": "08032fe0b09b3712d2cd8127457a7cd9b1d27d4876ab4a68fd5f16e8ba9c2eb4",
+  "01-first-turn/launch-summary.json": "dbbc674131d70b065d69df8ec9bd7832b72aa12d4b564e05857d9b0f6f8ff565",
+  "01-first-turn/harness/harness-result.json": "80a95820613b37197710c2f5699c2154254632229b5bd4bd75081ec0997a4e92"
  },
  "mode": "contracts",
  "problems": [],
