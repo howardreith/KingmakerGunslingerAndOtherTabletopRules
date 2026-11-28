@@ -552,6 +552,12 @@ namespace KmgLoaderCompatHarness
         /// <summary>Outer recording cases this probe started.</summary>
         private int recordingCasesStarted;
         internal const string SeparateMarker = "separate test cleanup failure (recording stop check)";
+        /// <summary>Controlled residual for the observed-stop check: one restored brain is switched off again after the first case.</summary>
+        private bool recordingInjectResidualBrain;
+        private UnitEntityData residualBrainUnit;
+        /// <summary>Controlled failed release for the registration stop check: one private object is left undestroyed (still owned).</summary>
+        private bool registrationWithholdOne;
+        private UnityEngine.Object withheldObject;
         private UnitEntityData[] lastSilenced = new UnitEntityData[0], lastSpawned = new UnitEntityData[0];
 
         /// <summary>
@@ -654,10 +660,11 @@ namespace KmgLoaderCompatHarness
                 else
                 {
                     if (plan.Interrupt && !pausedAtInterrupt) problems.Add(owner + ": the nested probe had not paused the game at the interruption");
-                    if (Game.Instance.IsPaused) problems.Add(owner + ": the prior pause flag (false) was not restored");
-                    if (lastSilenced.Length == 0 || lastSilenced.Any(u => u != null && !u.Destroyed && !u.IsBrainActive)) problems.Add(owner + ": silenced brains were not observed restored");
+                    if (Game.Instance.IsPaused) ObserveRestorationFailure(owner + ": the prior pause flag (false) was not restored");
+                    if (lastSilenced.Length == 0) problems.Add(owner + ": no silenced brains were observed");
+                    if (lastSilenced.Any(u => u != null && !u.Destroyed && !u.IsBrainActive)) ObserveRestorationFailure(owner + ": silenced brains were not observed restored");
                     if (nested.subscription != null) problems.Add(owner + ": the nested rule subscription was left open");
-                    if (lastSpawned.Any(u => u != null && !u.Destroyed)) problems.Add(owner + ": spawned units left");
+                    if (lastSpawned.Any(u => u != null && !u.Destroyed)) ObserveRestorationFailure(owner + ": spawned units left");
                     if (plan.Inject == null && (!outcome.IsolationRestored || nextRefusal != null)) problems.Add(owner + ": a clean release did not restore isolation: " + outcome.Failure);
                     if (plan.Inject != null)
                     {
@@ -739,6 +746,12 @@ namespace KmgLoaderCompatHarness
                 UnitEntityData[] silencedUnits = driver.lastSilenced, spawned = driver.lastSpawned;
                 int framesUntilRemoved = 0;
                 while (framesUntilRemoved < 30 && spawned.Any(u => u != null && !u.Destroyed)) { framesUntilRemoved++; yield return null; }
+                if (recordingInjectResidualBrain && residualBrainUnit == null)
+                {
+                    // Controlled residual: a brain the driver restored is switched off again; this probe owns its restoration.
+                    residualBrainUnit = silencedUnits.FirstOrDefault(u => u != null && !u.Destroyed && u.IsBrainActive);
+                    if (residualBrainUnit != null) { residualBrainUnit.IsBrainActive = false; silenced.Add(residualBrainUnit); }
+                }
                 string nextRefusal = null;
                 try
                 {
@@ -767,9 +780,10 @@ namespace KmgLoaderCompatHarness
                 if (nextRefusal == null || nextRefusal.IndexOf("isolation was not restored", StringComparison.Ordinal) < 0) problems.Add(owner + ": the next probe was not refused");
                 if (!interrupt && (!driver.stoppedOnCleanupFailure || driverRows == null || driverRows.Count != 1)) problems.Add(owner + ": the driver did not stop before its second case");
                 if (!interrupt && (outcome.TestFailure == null || outcome.TestFailure.IndexOf("no further case runs", StringComparison.Ordinal) < 0)) problems.Add(owner + ": the driver's verdict does not report the genuine cleanup failure");
-                if (Game.Instance.IsPaused) problems.Add(owner + ": the prior pause flag (false) was not restored");
-                if (silencedUnits.Length == 0 || silencedUnits.Any(u => u != null && !u.Destroyed && !u.IsBrainActive)) problems.Add(owner + ": silenced brains were not observed restored");
-                if (spawned.Length == 0 || spawned.Any(u => u != null && !u.Destroyed)) problems.Add(owner + ": spawned units were not observed removed");
+                if (silencedUnits.Length == 0 || spawned.Length == 0) problems.Add(owner + ": no silenced brains or spawned units were observed");
+                if (Game.Instance.IsPaused) ObserveRestorationFailure(owner + ": the prior pause flag (false) was not restored");
+                if (silencedUnits.Any(u => u != null && !u.Destroyed && !u.IsBrainActive)) ObserveRestorationFailure(owner + ": silenced brains were not observed restored");
+                if (spawned.Any(u => u != null && !u.Destroyed)) ObserveRestorationFailure(owner + ": spawned units were not observed removed");
                 if (stoppedOnCleanupFailure) yield break;
             }
         }
@@ -815,15 +829,72 @@ namespace KmgLoaderCompatHarness
                 ["isolationRestored"] = outcome.IsolationRestored, ["cleanupFailures"] = Strings(outcome.Cleanup.Failures),
                 ["nextProbeRefusal"] = nextRefusal, ["pauseAfterRelease"] = Game.Instance.IsPaused, ["firstCase"] = first
             };
-            if (recording.recordingCasesStarted != 1 || rows == null || rows.Count != 1) problems.Add("the recording probe started " + recording.recordingCasesStarted + " outer cases after an unexpected cleanup failure, expected exactly one");
-            if (!recording.stoppedOnCleanupFailure) problems.Add("the recording probe did not record its stop on the unexpected failure");
-            if (!outcome.Cleanup.Failures.Any(f => f.IndexOf(SeparateMarker, StringComparison.Ordinal) >= 0)) problems.Add("the separate cleanup failure did not survive the recording probe's release");
-            if (other.Length != 0) problems.Add("cleanup failures other than the separate one reached this slot: " + string.Join("; ", other));
-            if (outcome.IsolationRestored) problems.Add("the recording probe's outcome reported restored isolation despite the separate failure");
-            if (nextRefusal == null || nextRefusal.IndexOf("isolation was not restored", StringComparison.Ordinal) < 0) problems.Add("the slot did not refuse reuse after the recording probe");
-            if (outcome.TestFailure == null || outcome.TestFailure.IndexOf("no further recording case runs", StringComparison.Ordinal) < 0) problems.Add("the recording probe's verdict does not report its stop");
-            if (first == null || !(bool)first["interruptedDuringDeferredDestruction"] || (int)first["pendingDestructionAtInterruption"] <= 0 || (int)first["spawnedRemaining"] != 0)
-                problems.Add("the single outer case did not interrupt with units pending and then observe them removed: " + (first == null ? "no row" : first.ToString(Newtonsoft.Json.Formatting.None)));
+            ((JObject)result["abandonInterruptRecordingStop"])["recordingProblems"] = Strings(recording.problems);
+            if (other.Length != 0) ((JObject)result["abandonInterruptRecordingStop"])["otherFailures"] = Strings(other);
+            // The shared, domain-tested verdict: both first-case failures, exactly the intended stop assertion, only the
+            // separate failure in this slot, unrestored isolation, refused reuse, and a pending-unit interruption.
+            problems.AddRange(TurnUndeadObserverRules.StopCheckProblems(recording.recordingCasesStarted, rows == null ? 0 : rows.Count,
+                recording.stoppedOnCleanupFailure, recording.problems,
+                first == null ? new string[0] : first["cleanupFailures"].Select(v => (string)v).ToArray(),
+                outcome.Cleanup.Failures, outcome.IsolationRestored, nextRefusal,
+                first != null && (bool)first["interruptedDuringDeferredDestruction"], first == null ? -1 : (int)first["pendingDestructionAtInterruption"],
+                first == null ? -1 : (int)first["spawnedRemaining"], DistinctMarker, SeparateMarker));
+            if (Game.Instance.IsPaused) problems.Add("the prior pause flag (false) was not restored");
+        }
+
+        /// <summary>
+        /// The recording probe's stop rule for a restoration it observes after a release, checked from outside: after its
+        /// first outer case a restored brain is switched off again (a controlled residual the recording probe owns). The
+        /// probe must record the observation as a restoration failure in its own cleanup report and start no second case;
+        /// this slot must report unrestored isolation and refuse reuse, and the probe's Release must still restore the brain.
+        /// </summary>
+        private IEnumerable<object> AbandonInterruptRecordingObservedStop()
+        {
+            droppedChildMarker = ObservedPrefix;
+            Game.Instance.IsPaused = false;
+            var slot = new ProbeSlot();
+            childSlots.Add(slot);
+            var recording = new TurnUndeadProbe("abandon-interrupt-recording") { recordingInjectResidualBrain = true };
+            const string owner = "recording-with-residual-brain";
+            slot.Begin(owner, recording);
+            ProbeOutcome outcome = null;
+            int polls = 0;
+            while (outcome == null && polls++ < 4800)
+            {
+                outcome = slot.Poll(owner);
+                if (outcome == null) yield return null;
+            }
+            if (outcome == null) { outcome = slot.Abandon("timed out"); problems.Add(owner + ": the recording probe did not finish"); }
+            RecordSlotOutcome(outcome, owner);
+            string nextRefusal = null;
+            try
+            {
+                slot.Begin("after " + owner, new TurnUndeadProbe("contracts"));
+                slot.Terminate("after " + owner, "not run");
+            }
+            catch (InvalidOperationException e) { nextRefusal = e.Message; }
+            var rows = (JArray)((JObject)recording.Result)["abandonInterruptRecording"];
+            UnitEntityData residual = recording.residualBrainUnit;
+            string[] observed = outcome.Cleanup.Failures.Where(f => f.IndexOf(ObservedPrefix, StringComparison.Ordinal) >= 0).ToArray();
+            string[] other = outcome.Cleanup.Failures.Where(f => f.IndexOf(ObservedPrefix, StringComparison.Ordinal) < 0).ToArray();
+            result["abandonInterruptRecordingObservedStop"] = new JObject
+            {
+                ["outerCasesStarted"] = recording.recordingCasesStarted, ["outerCaseRows"] = rows == null ? 0 : rows.Count,
+                ["stoppedOnCleanupFailure"] = recording.stoppedOnCleanupFailure, ["recordingProblems"] = Strings(recording.problems),
+                ["residualUnit"] = residual == null ? null : residual.UniqueId, ["residualBrainActiveAfterRelease"] = residual != null && !residual.Destroyed && residual.IsBrainActive,
+                ["isolationRestored"] = outcome.IsolationRestored, ["cleanupAttempted"] = Strings(outcome.Cleanup.Attempted),
+                ["cleanupFailures"] = Strings(outcome.Cleanup.Failures), ["nextProbeRefusal"] = nextRefusal, ["pauseAfterRelease"] = Game.Instance.IsPaused
+            };
+            if (residual == null) problems.Add("fixture: no restored brain was available for the controlled residual");
+            if (recording.recordingCasesStarted != 1 || rows == null || rows.Count != 1) problems.Add("the recording probe started " + recording.recordingCasesStarted + " outer cases after an observed restoration failure, expected exactly one");
+            if (!recording.stoppedOnCleanupFailure) problems.Add("the recording probe did not stop on the observed restoration failure");
+            if (observed.Length != 1 || observed[0].IndexOf("silenced brains were not observed restored", StringComparison.Ordinal) < 0) problems.Add("the observed brain failure did not reach this slot's cleanup report exactly once: " + string.Join("; ", outcome.Cleanup.Failures.ToArray()));
+            if (other.Length != 0) problems.Add("other cleanup failures reached this slot: " + string.Join("; ", other));
+            if (recording.problems.Count != 1 || recording.problems[0].IndexOf("silenced brains were not observed restored", StringComparison.Ordinal) < 0) problems.Add("the recording probe reported other than the observed brain failure: " + string.Join(" | ", recording.problems.ToArray()));
+            if (outcome.IsolationRestored) problems.Add("this slot reported restored isolation after the observed failure");
+            if (nextRefusal == null || nextRefusal.IndexOf("isolation was not restored", StringComparison.Ordinal) < 0) problems.Add("this slot did not refuse reuse after the observed failure");
+            if (residual != null && (residual.Destroyed || !residual.IsBrainActive)) problems.Add("the recording probe's Release did not restore the residual brain");
+            if (!outcome.Cleanup.Attempted.Contains("area brains")) problems.Add("the recording probe's Release did not attempt its remaining cleanup");
             if (Game.Instance.IsPaused) problems.Add("the prior pause flag (false) was not restored");
         }
 
@@ -930,7 +1001,9 @@ namespace KmgLoaderCompatHarness
             int extraObjectsLive = ExtraRouteObjectCount();
             var runs = new JObject();
             steps["fullRegistration"] = runs;
-            foreach (string kind in new[] { "healthy", "duplicateFx", "singleClassDc", "noDc", "twoDc", "registryCollision" })
+            var row0 = new JObject();
+            steps["donorCalculatorClasses"] = row0;
+            foreach (string kind in new[] { "healthy", "duplicateFx", "singleClassDc", "noDc", "twoDc", "sameNameClass", "reorderedClasses", "archetypeRestriction", "registryCollision" })
             {
                 BlueprintAbility donor = isolatedDonor(liveExtraHarm, "Extra_" + kind);
                 if (kind == "duplicateFx")
@@ -955,6 +1028,36 @@ namespace KmgLoaderCompatHarness
                     donor.ComponentsArray = kept.ToArray();
                 }
                 else if (kind == "twoDc") withSecondDc(donor);
+                else if (kind == "sameNameClass" || kind == "reorderedClasses" || kind == "archetypeRestriction")
+                {
+                    // A private copy of the donor's CotW calculator (the live component is never touched), then one change.
+                    BlueprintComponent live = donor.ComponentsArray.Single(c => c is ContextAbilityParamsCalculator);
+                    BlueprintComponent copy = UnityEngine.Object.Instantiate(live);
+                    copy.name = "KmgTurnUndeadIsolated_Extra_" + kind + "_Dc";
+                    isolatedObjects.Add(copy);
+                    FieldInfo classField = copy.GetType().GetField("CharacterClasses", Any);
+                    var classes = (BlueprintCharacterClass[])classField.GetValue(copy);
+                    if (kind == "sameNameClass")
+                    {
+                        // A different class identity carrying the genuine Holy Vindicator's asset name.
+                        var impostor = Fresh<BlueprintCharacterClass>("SameNameClass");
+                        int index = Array.FindIndex(classes, c => c != null && c.AssetGuid == CotwProgressionClasses[0]);
+                        impostor.name = classes[index].name;
+                        typeof(BlueprintScriptableObject).GetField("m_AssetGuid", Any).SetValue(impostor, "kmgturnundeadsamenameclass000001");
+                        classes = classes.ToArray();
+                        classes[index] = impostor;
+                    }
+                    else if (kind == "reorderedClasses") classes = classes.Reverse().ToArray();
+                    else
+                    {
+                        var archetype = Fresh<BlueprintArchetype>("ArchetypeRestriction");
+                        typeof(BlueprintScriptableObject).GetField("m_AssetGuid", Any).SetValue(archetype, "kmgturnundeadarchetype0000000001");
+                        copy.GetType().GetField("archetypes", Any).SetValue(copy, new[] { archetype });
+                    }
+                    classField.SetValue(copy, classes);
+                    donor.ComponentsArray = donor.ComponentsArray.Select(c => ReferenceEquals(c, live) ? copy : c).ToArray();
+                    row0[kind] = new JArray(classes.Select(c => (object)(c.name + " " + c.AssetGuid)).ToArray());
+                }
 
                 var baseline = new Dictionary<string, BlueprintScriptableObject>(liveEntries);
                 foreach (BlueprintScriptableObject identity in liveIdentities) baseline.Remove(identity.AssetGuid);
@@ -1022,11 +1125,19 @@ namespace KmgLoaderCompatHarness
                 string rollback = null;
                 try { registryType.GetMethod("RollbackAll", Any).Invoke(registry, null); }
                 catch (TargetInvocationException e) { rollback = (e.InnerException ?? e).Message; }
+                var destroyFailures = new List<string>();
                 foreach (UnityEngine.Object value in privateComponents.Cast<UnityEngine.Object>().Concat(created.Cast<UnityEngine.Object>()))
                 {
-                    isolatedObjects.Remove(value);
-                    if (value != null) UnityEngine.Object.DestroyImmediate(value);
+                    if (registrationWithholdOne && ReferenceEquals(withheldObject, null) && value is BlueprintComponent && !value.name.StartsWith("$KMG_TurnUndead_PaladinExtra", StringComparison.Ordinal))
+                    {
+                        withheldObject = value; // controlled failed release: left undestroyed and still owned by the fixture
+                        continue;
+                    }
+                    try { if (value != null) UnityEngine.Object.DestroyImmediate(value); }
+                    catch (Exception e) { destroyFailures.Add(e.GetType().Name + ": " + e.Message); }
                 }
+                // Only destroyed objects leave the fixture's ownership; a survivor stays for Release.
+                isolatedObjects.RemoveAll(value => value == null);
                 int privateLive = privateComponents.Count(c => c != null) + created.Count(b => b != null);
                 int donorLost = donorComponents.Count(c => c == null);
                 int extraObjectsAfter = ExtraRouteObjectCount();
@@ -1036,6 +1147,7 @@ namespace KmgLoaderCompatHarness
                 row["donorComponentsDestroyed"] = donorLost;
                 row["entriesLeftAfterRollback"] = entries.Count - baseline.Count;
                 row["rollbackFailure"] = rollback;
+                row["destroyFailures"] = Strings(destroyFailures);
                 row["extraRouteObjectsLive"] = new JArray(extraObjectsLive, extraObjectsAfter);
                 runs[kind] = row;
 
@@ -1051,12 +1163,18 @@ namespace KmgLoaderCompatHarness
                     problems.Add("healthy: the extra route was not registered with the paladin route's progression: " + row.ToString(Newtonsoft.Json.Formatting.None));
                 Func<string, bool> refused = needle => status != null && status.StartsWith("drift") && status.IndexOf(needle, StringComparison.Ordinal) >= 0 && !extraChildBuilt;
                 if (kind == "duplicateFx" && !refused("distinct component names")) problems.Add("duplicateFx: the malformed extra child was not refused by its own contract check: " + status);
-                if ((kind == "singleClassDc" || kind == "noDc") && !refused("DC progression")) problems.Add(kind + ": the extra route was not refused for a different DC progression: " + status);
+                if ((kind == "singleClassDc" || kind == "noDc" || kind == "sameNameClass" || kind == "archetypeRestriction") && !refused("DC progression"))
+                    problems.Add(kind + ": the extra route was not refused for a different DC progression: " + status);
+                if (kind == "reorderedClasses" && (status != "present" || (string)row["extraChild"] != "resolvable" ||
+                    !row["extraChildClasses"].Select(c => (string)c).OrderBy(c => c, StringComparer.Ordinal).SequenceEqual(row["paladinRouteClasses"].Select(c => (string)c).OrderBy(c => c, StringComparer.Ordinal)) ||
+                    row["extraChildClasses"].Select(c => (string)c).SequenceEqual(row["paladinRouteClasses"].Select(c => (string)c))))
+                    problems.Add("reorderedClasses: the same three classes in another order did not keep an equivalent progression: " + row.ToString(Newtonsoft.Json.Formatting.None));
                 if (kind == "twoDc" && !refused("2 DC calculators")) problems.Add("twoDc: the drifted extra donor was not refused: " + status);
                 if (kind == "registryCollision" && !refused("collision")) problems.Add("registryCollision: the registry failure was not contained: " + status);
-                if (privateLive != 0 || donorLost != 0 || rollback != null || entries.Count != baseline.Count)
-                    problems.Add(kind + ": private objects " + privateLive + " live after release, donor components destroyed " + donorLost + ", rollback " + (rollback ?? "ok") + ", entries left " + (entries.Count - baseline.Count));
-                if (extraObjectsAfter != extraObjectsLive) problems.Add(kind + ": extra-route objects " + extraObjectsLive + " -> " + extraObjectsAfter + " (a constructed child or component escaped)");
+                if (privateLive != 0 || donorLost != 0 || rollback != null || entries.Count != baseline.Count || destroyFailures.Count != 0)
+                    ObserveRestorationFailure(kind + ": private objects " + privateLive + " live after release, donor components destroyed " + donorLost + ", rollback " + (rollback ?? "ok") + ", entries left " + (entries.Count - baseline.Count) + ", destroy failures " + destroyFailures.Count);
+                if (extraObjectsAfter != extraObjectsLive) ObserveRestorationFailure(kind + ": extra-route objects " + extraObjectsLive + " -> " + extraObjectsAfter + " (a constructed child or component escaped)");
+                if (stoppedOnCleanupFailure) { steps["stoppedAfter"] = kind; yield break; }
                 yield return null;
             }
 
@@ -1080,6 +1198,62 @@ namespace KmgLoaderCompatHarness
             if ((string)identities["dcSummary"] != "cleric:progression,paladin:progression,hospitaler:progression,empyreal:progression" || (string)identities["extraRouteStatus"] != "present")
                 problems.Add("the live registration changed: " + identities["dcSummary"] + "; " + identities["extraRouteStatus"]);
             if (textBefore.Count == 0 || textChanged.Length != 0) problems.Add("live Turn text changed: " + string.Join(", ", textChanged));
+        }
+
+        /// <summary>
+        /// The registration boundary's stop rule, checked from outside through a further probe slot: its first complete
+        /// registration leaves one private object undestroyed (a controlled failed release). The probe must record that
+        /// observation as a restoration failure in its own cleanup report and run no further registration; this slot must
+        /// report unrestored isolation and refuse reuse, and the probe's Release must still destroy the withheld object.
+        /// </summary>
+        private IEnumerable<object> CotwRegistrationBoundaryStop()
+        {
+            droppedChildMarker = ObservedPrefix;
+            var slot = new ProbeSlot();
+            childSlots.Add(slot);
+            var child = new TurnUndeadProbe("cotw-registration-boundary") { registrationWithholdOne = true };
+            const string owner = "registration-with-withheld-object";
+            slot.Begin(owner, child);
+            ProbeOutcome outcome = null;
+            int polls = 0;
+            while (outcome == null && polls++ < 2400)
+            {
+                outcome = slot.Poll(owner);
+                if (outcome == null) yield return null;
+            }
+            if (outcome == null) { outcome = slot.Abandon("timed out"); problems.Add(owner + ": the registration probe did not finish"); }
+            RecordSlotOutcome(outcome, owner);
+            string nextRefusal = null;
+            try
+            {
+                slot.Begin("after " + owner, new TurnUndeadProbe("contracts"));
+                slot.Terminate("after " + owner, "not run");
+            }
+            catch (InvalidOperationException e) { nextRefusal = e.Message; }
+            JObject steps = (JObject)((JObject)child.Result)["registrationBoundary"];
+            var runs = steps == null ? null : steps["fullRegistration"] as JObject;
+            bool withheldSet = !ReferenceEquals(child.withheldObject, null);
+            bool withheldDestroyed = withheldSet && child.withheldObject == null;
+            string[] observed = outcome.Cleanup.Failures.Where(f => f.IndexOf(ObservedPrefix, StringComparison.Ordinal) >= 0).ToArray();
+            string[] other = outcome.Cleanup.Failures.Where(f => f.IndexOf(ObservedPrefix, StringComparison.Ordinal) < 0).ToArray();
+            result["registrationBoundaryStop"] = new JObject
+            {
+                ["registrationRuns"] = runs == null ? 0 : runs.Count, ["stoppedAfter"] = steps == null ? null : steps["stoppedAfter"],
+                ["firstRun"] = runs == null ? null : runs.Properties().Select(prop => prop.Value).FirstOrDefault(),
+                ["withheldObject"] = withheldSet ? child.withheldObject.GetType().Name : null, ["withheldDestroyedByRelease"] = withheldDestroyed,
+                ["recordingProblems"] = Strings(child.problems), ["isolationRestored"] = outcome.IsolationRestored,
+                ["cleanupAttempted"] = Strings(outcome.Cleanup.Attempted), ["cleanupFailures"] = Strings(outcome.Cleanup.Failures),
+                ["nextProbeRefusal"] = nextRefusal
+            };
+            if (!withheldSet) problems.Add("fixture: no private object was withheld");
+            if (runs == null || runs.Count != 1 || (string)steps["stoppedAfter"] != "healthy") problems.Add("the registration probe ran " + (runs == null ? 0 : runs.Count) + " registrations after the failed release, expected exactly one (healthy)");
+            if (observed.Length != 1 || observed[0].IndexOf("1 live after release", StringComparison.Ordinal) < 0) problems.Add("the withheld object was not reported exactly once as an observed restoration failure: " + string.Join("; ", outcome.Cleanup.Failures.ToArray()));
+            if (other.Length != 0) problems.Add("other cleanup failures reached this slot: " + string.Join("; ", other));
+            if (child.problems.Count != 1 || child.problems[0].IndexOf("1 live after release", StringComparison.Ordinal) < 0) problems.Add("the registration probe reported other than the observed failure: " + string.Join(" | ", child.problems.ToArray()));
+            if (outcome.IsolationRestored) problems.Add("this slot reported restored isolation after the failed release");
+            if (nextRefusal == null || nextRefusal.IndexOf("isolation was not restored", StringComparison.Ordinal) < 0) problems.Add("this slot did not refuse reuse after the failed release");
+            if (!withheldDestroyed) problems.Add("the registration probe's Release did not destroy the withheld object");
+            if (!outcome.Cleanup.Attempted.Contains("isolated CotW fixture")) problems.Add("the registration probe's Release did not attempt its fixture cleanup");
         }
 
         /// <summary>The live localization strings of every Turn key (feat, flight and action text).</summary>

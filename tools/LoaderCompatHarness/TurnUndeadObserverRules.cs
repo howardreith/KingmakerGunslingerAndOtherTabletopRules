@@ -140,6 +140,43 @@ namespace KmgLoaderCompatHarness
         }
 
         /// <summary>Cleanup failures that are only the harness's own injected test failure.</summary>
+        internal const string StopProblemPrefix = "driver-interrupted-during-deferred-destruction: unexpected cleanup failure; no further recording case runs: ";
+
+        /// <summary>
+        /// The verdict of the recording stop check. Its single outer case must have returned exactly two
+        /// cleanup failures: the expected distinct child failure and the independent separate failure.
+        /// The recording probe must report exactly one assertion, the intended stop naming the separate
+        /// failure; any other assertion (for example a lost distinct failure) fails the check. Only the
+        /// separate failure may reach the enclosing slot (the recording probe expects the distinct one),
+        /// isolation must be unrestored, reuse refused, and the case must have interrupted with units
+        /// pending and seen them removed.
+        /// </summary>
+        internal static List<string> StopCheckProblems(int outerCasesStarted, int outerRows, bool stopped,
+            IList<string> recordingProblems, IList<string> firstCaseFailures, IList<string> outcomeFailures,
+            bool isolationRestored, string nextRefusal, bool interrupted, int pendingAtInterruption,
+            int spawnedRemaining, string distinctMarker, string separateMarker)
+        {
+            var problems = new List<string>();
+            Func<string, string, bool> has = (text, marker) => text != null && text.IndexOf(marker, StringComparison.Ordinal) >= 0;
+            if (outerCasesStarted != 1 || outerRows != 1)
+                problems.Add("the recording probe started " + outerCasesStarted + " outer cases (" + outerRows + " rows), expected exactly one");
+            if (!stopped) problems.Add("the recording probe did not record its stop");
+            IList<string> first = firstCaseFailures ?? new string[0];
+            if (first.Count != 2 || first.Count(f => has(f, distinctMarker)) != 1 || first.Count(f => has(f, separateMarker)) != 1)
+                problems.Add("the first case did not return exactly the distinct and the separate failures: " + string.Join("; ", first.ToArray()));
+            IList<string> child = recordingProblems ?? new string[0];
+            if (child.Count != 1 || !child[0].StartsWith(StopProblemPrefix, StringComparison.Ordinal) || !has(child[0], separateMarker) || has(child[0], distinctMarker))
+                problems.Add("the recording probe reported other than exactly the intended stop: " + string.Join(" | ", child.ToArray()));
+            IList<string> outer = outcomeFailures ?? new string[0];
+            if (outer.Count == 0 || outer.Any(f => !has(f, separateMarker)))
+                problems.Add("the enclosing slot did not receive only the separate failure: " + string.Join("; ", outer.ToArray()));
+            if (isolationRestored) problems.Add("the enclosing slot reported restored isolation");
+            if (!has(nextRefusal, "isolation was not restored")) problems.Add("the enclosing slot did not refuse reuse: " + nextRefusal);
+            if (!interrupted || pendingAtInterruption <= 0 || spawnedRemaining != 0)
+                problems.Add("the single case did not interrupt with units pending and see them removed");
+            return problems;
+        }
+
         internal static bool OnlyInjected(IEnumerable<string> failures, string marker)
         {
             string[] all = (failures ?? new string[0]).ToArray();

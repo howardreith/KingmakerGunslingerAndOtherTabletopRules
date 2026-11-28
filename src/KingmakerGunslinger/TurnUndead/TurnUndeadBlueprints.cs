@@ -286,14 +286,19 @@ namespace KingmakerGunslinger.TurnUndead
 
         /// <summary>
         /// The extra-channel route spends a different pool for the same paladin channel, so its DC must
-        /// count exactly the classes and statistic the ordinary paladin route counts. A donor that lost its
-        /// progression (no calculator, or a single-class calculator) while the ordinary route keeps it, or
-        /// the reverse, is refused here rather than offered with a different DC.
+        /// count exactly the levels the ordinary paladin route counts. The comparison uses what the
+        /// calculator's level sum depends on: the class identities (asset GUIDs, as a multiset, since the
+        /// sum is order-independent and a repeated class counts twice), the archetype restrictions CotW's
+        /// calculator applies per class (asset GUIDs), and the statistic. A calculator whose shape is
+        /// outside the verified one (kineticist or property statistic, an unreadable archetype field) is
+        /// unreadable and refused. Asset names appear only in the diagnostic. A donor that lost its
+        /// progression, gained a same-named substitute class, or added a restriction is refused here
+        /// rather than offered with a different DC.
         /// </summary>
         private static void RequireSameProgression(TurnUndeadSourceContract contract, BlueprintAbility extra,
             BlueprintAbility ordinary)
         {
-            CompareProgression(contract, ProgressionShape(extra), ProgressionShape(ordinary));
+            CompareProgression(contract, SingleCalculator(extra), SingleCalculator(ordinary));
         }
 
         /// <summary>The same comparison on the planned calculator, before the child is constructed.</summary>
@@ -304,7 +309,7 @@ namespace KingmakerGunslinger.TurnUndead
             try
             {
                 probe = dc.Create();
-                CompareProgression(contract, CalculatorShape(probe), ProgressionShape(ordinary));
+                CompareProgression(contract, probe, SingleCalculator(ordinary));
             }
             finally
             {
@@ -312,27 +317,59 @@ namespace KingmakerGunslinger.TurnUndead
             }
         }
 
-        private static void CompareProgression(TurnUndeadSourceContract contract, string extraShape, string ordinaryShape)
+        private static void CompareProgression(TurnUndeadSourceContract contract, BlueprintComponent extra,
+            BlueprintComponent ordinary)
         {
-            if (extraShape == null || ordinaryShape == null || !string.Equals(extraShape, ordinaryShape, StringComparison.Ordinal))
-                throw new InvalidOperationException("the extra route's DC progression (" + (extraShape ?? "unreadable") +
-                    ") differs from the " + contract.DisplayName + " route's (" + (ordinaryShape ?? "unreadable") + ")");
+            string extraKey = ProgressionKey(extra), ordinaryKey = ProgressionKey(ordinary);
+            if (extraKey == null || ordinaryKey == null || !string.Equals(extraKey, ordinaryKey, StringComparison.Ordinal))
+                throw new InvalidOperationException("the extra route's DC progression (" + (CalculatorShape(extra) ?? "unreadable") +
+                    ") differs from the " + contract.DisplayName + " route's (" + (CalculatorShape(ordinary) ?? "unreadable") +
+                    ") in class identities, archetype restrictions or statistic");
         }
 
-        /// <summary>The classes (in calculator order) and statistic a Turn ability's DC counts, or null if unreadable.</summary>
-        private static string ProgressionShape(BlueprintAbility ability)
+        private static BlueprintComponent SingleCalculator(BlueprintAbility ability)
         {
             BlueprintComponent[] calculators = ability == null ? Array.Empty<BlueprintComponent>() :
                 (ability.ComponentsArray ?? Array.Empty<BlueprintComponent>()).Where(value => value is ContextAbilityParamsCalculator).ToArray();
-            return calculators.Length == 1 ? CalculatorShape(calculators[0]) : null;
+            return calculators.Length == 1 ? calculators[0] : null;
         }
 
+        /// <summary>
+        /// What a calculator's DC level and statistic depend on, by identity: sorted class GUIDs (with
+        /// repeats), sorted archetype-restriction GUIDs, and the statistic. Null when unreadable.
+        /// </summary>
+        internal static string ProgressionKey(BlueprintComponent calculator)
+        {
+            BlueprintCharacterClass[] classes;
+            StatType stat;
+            if (calculator == null || !ReadCalculator(calculator, out classes, out stat)) return null;
+            string[] archetypes = ReadArchetypes(calculator);
+            if (archetypes == null) return null;
+            return string.Join(",", classes.Select(value => value.AssetGuid).OrderBy(value => value, StringComparer.Ordinal).ToArray()) +
+                "|" + string.Join(",", archetypes.OrderBy(value => value, StringComparer.Ordinal).ToArray()) + "|" + stat;
+        }
+
+        /// <summary>Archetype-restriction GUIDs: none for the native calculator; CotW's archetypes field, or null if unreadable.</summary>
+        private static string[] ReadArchetypes(BlueprintComponent calculator)
+        {
+            if (calculator is ContextCalculateAbilityParamsBasedOnClass) return Array.Empty<string>();
+            FieldInfo field = calculator.GetType().GetField("archetypes", PrivateInstance);
+            if (field == null) return null;
+            var values = field.GetValue(calculator) as BlueprintArchetype[];
+            if (values == null) return null;
+            if (values.Any(value => value == null)) return null;
+            return values.Select(value => value.AssetGuid).ToArray();
+        }
+
+        /// <summary>Diagnostic only: class and archetype asset names, and the statistic.</summary>
         private static string CalculatorShape(BlueprintComponent calculator)
         {
             BlueprintCharacterClass[] classes;
             StatType stat;
-            if (!ReadCalculator(calculator, out classes, out stat)) return null;
-            return string.Join(" + ", classes.Select(value => value.name).ToArray()) + "; " + stat;
+            if (calculator == null || !ReadCalculator(calculator, out classes, out stat)) return null;
+            string[] archetypes = ReadArchetypes(calculator);
+            return string.Join(" + ", classes.Select(value => value.name + " " + value.AssetGuid.Substring(0, Math.Min(8, value.AssetGuid.Length))).ToArray()) +
+                (archetypes == null ? "; archetypes unreadable" : archetypes.Length == 0 ? "" : "; archetypes " + string.Join(", ", archetypes)) + "; " + stat;
         }
 
         /// <summary>

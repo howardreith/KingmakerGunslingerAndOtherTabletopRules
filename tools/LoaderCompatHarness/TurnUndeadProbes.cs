@@ -121,6 +121,10 @@ namespace KmgLoaderCompatHarness
             CleanupReport report = ProbeCleanup.RunAll(releases);
             foreach (KeyValuePair<string, string> failure in childFailures) report.Failures.Add("child " + failure.Key + ": " + failure.Value);
             childFailures.Clear();
+            // Restoration failures this probe observed after a release it owned (a surviving unit or object, a brain
+            // still off): unrestored isolation whatever the release steps above reported.
+            foreach (string failure in observedRestorationFailures) report.Failures.Add(ObservedPrefix + failure);
+            observedRestorationFailures.Clear();
             return report;
         }
 
@@ -132,6 +136,19 @@ namespace KmgLoaderCompatHarness
         private readonly List<TurnUndeadProbe> activeChildren = new List<TurnUndeadProbe>();
         private readonly List<ProbeSlot> childSlots = new List<ProbeSlot>();
         private readonly List<KeyValuePair<string, string>> childFailures = new List<KeyValuePair<string, string>>();
+        internal const string ObservedPrefix = "observed restoration failure: ";
+        private readonly List<string> observedRestorationFailures = new List<string>();
+
+        /// <summary>
+        /// A restoration this probe checked after a release failed: it goes into the cleanup report Release returns
+        /// (so the enclosing slot reports unrestored isolation and refuses reuse) and stops any further case.
+        /// </summary>
+        private void ObserveRestorationFailure(string failure)
+        {
+            observedRestorationFailures.Add(failure);
+            problems.Add(failure);
+            stoppedOnCleanupFailure = true;
+        }
         /// <summary>The one test-failure marker a driver injected on purpose and therefore does not count against itself.</summary>
         private string droppedChildMarker;
 
@@ -197,6 +214,8 @@ namespace KmgLoaderCompatHarness
                 mode == "cotw-gameplay" ? CotwGameplay() :
                 mode == "abandon-interrupt-recording" ? AbandonInterruptRecording() :
                 mode == "abandon-interrupt-recording-stop" ? AbandonInterruptRecordingStop() :
+                mode == "abandon-interrupt-recording-observed-stop" ? AbandonInterruptRecordingObservedStop() :
+                mode == "cotw-registration-boundary-stop" ? CotwRegistrationBoundaryStop() :
                 mode == "cotw-registration-boundary" ? CotwRegistrationBoundary() : null;
             if (body == null) { problems.Add("unknown mode " + mode); yield break; }
             foreach (object step in body) yield return step;

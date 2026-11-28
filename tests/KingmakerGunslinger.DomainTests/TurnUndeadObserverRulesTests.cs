@@ -107,6 +107,37 @@ namespace KingmakerGunslinger.DomainTests
                 "The 115155Z repeat saves (a failure, then a natural 20 that ended the effect) are recovery: " + string.Join("; ", problems.ToArray()));
         }
 
+        /// <summary>
+        /// The recording stop check's verdict, applied to the retained 172931Z result: the recorded fields pass,
+        /// and the same fields with the first case's distinct failure deleted, or with an unrelated child
+        /// assertion added beside the intended stop, fail.
+        /// </summary>
+        internal static void RetainedStopCheckAndCounterexamples()
+        {
+            const string Distinct = "distinct test cleanup failure (driver-recording check)";
+            const string Separate = "separate test cleanup failure (recording stop check)";
+            JObject document = JObject.Parse(File.ReadAllText(Path.Combine(Environment.CurrentDirectory,
+                "docs", "evidence", "turn-undead", "native-runs.json")));
+            JToken run = document["runs"].Single(r => ((string)r["sessionId"]).StartsWith("20261128T172931Z", StringComparison.Ordinal));
+            JToken stop = run["launches"][0]["probes"]["abandon-interrupt-recording-stop"]["abandonInterruptRecordingStop"];
+            JToken first = stop["firstCase"];
+            List<string> childProblems = ((string)stop["testFailure"]).Split(new[] { " | " }, StringSplitOptions.None).ToList();
+            List<string> firstFailures = first["cleanupFailures"].Select(value => (string)value).ToList();
+            List<string> outer = stop["cleanupFailures"].Select(value => (string)value).ToList();
+            Func<IList<string>, IList<string>, List<string>> judge = (problems, failures) => TurnUndeadObserverRules.StopCheckProblems(
+                (int)stop["outerCasesStarted"], (int)stop["outerCaseRows"], (bool)stop["stoppedOnCleanupFailure"], problems, failures, outer,
+                (bool)stop["isolationRestored"], (string)stop["nextProbeRefusal"], (bool)first["interruptedDuringDeferredDestruction"],
+                (int)first["pendingDestructionAtInterruption"], (int)first["spawnedRemaining"], Distinct, Separate);
+            List<string> retained = judge(childProblems, firstFailures);
+            Assertions.True(retained.Count == 0, "The retained 172931Z stop check passes: " + string.Join("; ", retained.ToArray()));
+            List<string> withoutDistinct = judge(childProblems, firstFailures.Where(f => f.IndexOf(Distinct, StringComparison.Ordinal) < 0).ToList());
+            Assertions.True(withoutDistinct.Any(p => p.Contains("distinct and the separate")),
+                "Deleting the first case's distinct failure fails the stop check.");
+            List<string> extraAssertion = judge(childProblems.Concat(new[] { "driver-interrupted-during-deferred-destruction: the distinct cleanup failure did not reach the driver's outcome" }).ToList(), firstFailures);
+            Assertions.True(extraAssertion.Any(p => p.Contains("other than exactly the intended stop")),
+                "An unrelated child assertion beside the intended stop fails the stop check.");
+        }
+
         internal static void ResolvedIdentitiesClassifyAsTheirCreature()
         {
             var animated = TurnUndeadClassificationPolicy.Classify(new TurnUndeadUnitRecord("4050be4512d245f40bf9461074b672f4",
