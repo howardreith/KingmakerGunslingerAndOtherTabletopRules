@@ -1,5 +1,5 @@
 {
- "schema": "kmg.turn-undead.contracts.v1",
+ "schema": "kmg.turn-undead.contracts.v2",
  "run": "20261128T115645Z-umm-0.31.1-turn-undead-first",
  "loaderProfile": "umm-0.31.1",
  "candidate": {
@@ -16,9 +16,15 @@
   "01-first-turn/launch-summary.json": "1aa802cfa22c26f04a19f50d9d188cd2f245d5cc5a983ccd4d0c2ad0e2e4ecd0",
   "01-first-turn/harness/harness-result.json": "34927189e4afec9289c7da2ef9a67ae3513dd0b2edddbfecc02a07f89d14b139"
  },
+ "mode": "contracts",
  "problems": [],
  "moduleStatus": "published",
+ "featPublished": true,
  "cotw": "absent",
+ "area": "JamandisMansionThroneroom",
+ "resistanceEvidence": [
+  "a9ac84c6f48b491438f91bb237bc9212:4+8"
+ ],
  "engine": {
   "assembly": "Assembly-CSharp",
   "sha256": "3b6450ffec440e296e586f71c711b195aed144b28d53e1cbb29406d18fef5afb",
@@ -429,96 +435,7 @@
   "entries": 12,
   "turnEntries": 8
  },
- "nativeFacts": {
-  "harmDonors": [
-   {
-    "guid": "279447a6bf2d3544d93a0a39c3b8e91d",
-    "name": "ChannelPositiveHarm",
-    "spellDescriptors": [],
-    "components": []
-   },
-   {
-    "guid": "4937473d1cfd7774a979b625fb833b47",
-    "name": "ChannelEnergyPaladinHarm",
-    "spellDescriptors": [],
-    "components": []
-   },
-   {
-    "guid": "cc17243b2185f814aa909ac6b6599eaa",
-    "name": "ChannelEnergyHospitalerHarm",
-    "spellDescriptors": [],
-    "components": []
-   },
-   {
-    "guid": "e1536ee240c5d4141bf9f9485a665128",
-    "name": "ChannelEnergyEmpyrealHarm",
-    "spellDescriptors": [],
-    "components": []
-   }
-  ],
-  "sourceFeatures": [
-   {
-    "guid": "a79013ff4bcd4864cb669622a29ddafb",
-    "name": "ChannelEnergyFeature",
-    "spellDescriptors": [],
-    "components": []
-   },
-   {
-    "guid": "cb6d55dda5ab906459d18a435994a760",
-    "name": "ChannelEnergyPaladinFeature",
-    "spellDescriptors": [],
-    "components": []
-   },
-   {
-    "guid": "a9ab1bbc79ecb174d9a04699986ce8d5",
-    "name": "ChannelEnergyHospitalerFeature",
-    "spellDescriptors": [],
-    "components": []
-   },
-   {
-    "guid": "7d49d7f590dc9a948b3bd1c8b7979854",
-    "name": "ChannelEnergyEmpyrealFeature",
-    "spellDescriptors": [],
-    "components": []
-   }
-  ],
-  "frightenedUndeadDonor": {
-   "guid": "1265c0b27ef559c4e980a900dfc68d1e",
-   "name": "FrightenedUndead",
-   "spellDescriptors": [],
-   "components": []
-  },
-  "wizardTurnUndead": {
-   "guid": "71b8898b1d26d654b9a3eeac87e3e2f8",
-   "name": "TurnUndeadNecromancy",
-   "spellDescriptors": [],
-   "components": []
-  },
-  "undeadType": {
-   "guid": "734a29b693e9ec346ba2951b27987e33",
-   "name": "UndeadType",
-   "spellDescriptors": [],
-   "components": []
-  },
-  "undeadImmunities": {
-   "guid": "8a75eb16bfff86949a4ddcb3dd2f83ae",
-   "name": "UndeadImmunities",
-   "spellDescriptors": [],
-   "components": []
-  },
-  "channelResistance4": {
-   "guid": "a9ac84c6f48b491438f91bb237bc9212",
-   "name": "ChannelResistance4",
-   "spellDescriptors": [],
-   "components": []
-  },
-  "turnFlight": {
-   "guid": "230ec4917d7d4ec0b0c8f58f4e5c81e3",
-   "name": "KMG_TurnUndead_Fleeing",
-   "spellDescriptors": [],
-   "components": []
-  }
- },
+ "nativeContract": "native component dump retained in the lab (see sourceRecords); not reproduced here",
  "callOfTheWild": {
   "status": "absent",
   "turnMenu": [
