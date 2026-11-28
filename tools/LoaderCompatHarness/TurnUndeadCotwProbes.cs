@@ -982,6 +982,7 @@ namespace KmgLoaderCompatHarness
                 isolatedObjects.AddRange(created.Cast<UnityEngine.Object>());
 
                 var row = new JObject { ["donor"] = donor.name, ["thrown"] = thrown, ["registered"] = created.Count };
+                bool extraChildBuilt = false;
                 if (isolatedSet != null)
                 {
                     row["extraRouteStatus"] = (string)Member(isolatedSet, "ExtraRouteStatus");
@@ -1004,7 +1005,9 @@ namespace KmgLoaderCompatHarness
                     }
                     row["coreActions"] = actions;
                     var extraChild = isolatedPaladin == null ? null : (BlueprintAbility)Member(isolatedPaladin, "ExtraMenuChild");
-                    row["extraChild"] = extraChild == null ? null : resolvable(extraChild, liveExtraChild.AssetGuid);
+                    // JValue.CreateNull: a null string assigned to a JObject becomes a String-typed token, not Null.
+                    extraChildBuilt = extraChild != null;
+                    row["extraChild"] = extraChild == null ? JValue.CreateNull() : (JToken)resolvable(extraChild, liveExtraChild.AssetGuid);
                     if (extraChild != null && isolatedPaladin != null)
                     {
                         StatType stat;
@@ -1046,7 +1049,7 @@ namespace KmgLoaderCompatHarness
                     !row["extraChildClasses"].Select(c => (string)c).SequenceEqual(row["paladinRouteClasses"].Select(c => (string)c)) ||
                     !row["extraChildClasses"].Select(c => (string)c).SequenceEqual(new[] { ExpectedSources[1].ClassGuid }.Concat(CotwProgressionClasses))))
                     problems.Add("healthy: the extra route was not registered with the paladin route's progression: " + row.ToString(Newtonsoft.Json.Formatting.None));
-                Func<string, bool> refused = needle => status != null && status.StartsWith("drift") && status.IndexOf(needle, StringComparison.Ordinal) >= 0 && (row["extraChild"] == null || row["extraChild"].Type == JTokenType.Null);
+                Func<string, bool> refused = needle => status != null && status.StartsWith("drift") && status.IndexOf(needle, StringComparison.Ordinal) >= 0 && !extraChildBuilt;
                 if (kind == "duplicateFx" && !refused("distinct component names")) problems.Add("duplicateFx: the malformed extra child was not refused by its own contract check: " + status);
                 if ((kind == "singleClassDc" || kind == "noDc") && !refused("DC progression")) problems.Add(kind + ": the extra route was not refused for a different DC progression: " + status);
                 if (kind == "twoDc" && !refused("2 DC calculators")) problems.Add("twoDc: the drifted extra donor was not refused: " + status);
