@@ -177,6 +177,33 @@ namespace KmgLoaderCompatHarness
             return problems;
         }
 
+        /// <summary>
+        /// The verdict of a wrapper that gives its child one controlled cleanup fault on an identified object or unit.
+        /// The child's cleanup report must contain that exact failure exactly once, and the wrapper must have verified
+        /// the object or unit was recovered by the child's Release. Every other failure is independent: it is a problem
+        /// and stays in the report the wrapper forwards. Only when the verdict is clean is the one controlled failure
+        /// consumed (returned in <paramref name="consumed"/>); otherwise nothing is consumed.
+        /// </summary>
+        internal static List<string> ControlledFaultVerdict(string label, IList<string> childFailures, string expectedFault,
+            bool recovered, out string consumed)
+        {
+            consumed = null;
+            var problems = new List<string>();
+            IList<string> failures = childFailures ?? new string[0];
+            int matches = failures.Count(f => string.Equals(f, expectedFault, StringComparison.Ordinal));
+            if (string.IsNullOrEmpty(expectedFault) || matches != 1)
+                problems.Add(label + ": the controlled fault appears " + matches + " times in the child's cleanup report (expected once): " + expectedFault);
+            if (!recovered) problems.Add(label + ": the controlled fault's object or unit was not recovered by the child's release");
+            bool skipped = false;
+            foreach (string failure in failures)
+            {
+                if (!skipped && matches == 1 && string.Equals(failure, expectedFault, StringComparison.Ordinal)) { skipped = true; continue; }
+                problems.Add(label + ": independent cleanup failure: " + failure);
+            }
+            if (problems.Count == 0) consumed = expectedFault;
+            return problems;
+        }
+
         internal static bool OnlyInjected(IEnumerable<string> failures, string marker)
         {
             string[] all = (failures ?? new string[0]).ToArray();

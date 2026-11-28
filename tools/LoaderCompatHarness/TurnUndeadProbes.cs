@@ -172,6 +172,27 @@ namespace KmgLoaderCompatHarness
             return report;
         }
 
+        /// <summary>
+        /// Records a wrapped child's outcome, consuming at most the one exact failure a controlled-fault verdict accepted
+        /// (null: none). Every other failure is kept and reaches this probe's own cleanup report.
+        /// </summary>
+        private void RecordWrappedOutcome(ProbeOutcome outcome, string how, string consumed)
+        {
+            if (outcome == null) return;
+            var kept = new List<string>();
+            bool skipped = false;
+            foreach (string failure in outcome.Cleanup.Failures)
+            {
+                if (!skipped && consumed != null && string.Equals(failure, consumed, StringComparison.Ordinal)) { skipped = true; continue; }
+                kept.Add(failure);
+            }
+            RecordChildFailures("slot " + outcome.Owner + " (" + how + ")", kept);
+        }
+
+        /// <summary>A stable description of a live Unity object (type, name, instance id) for observations and verdicts.</summary>
+        private static string Describe(UnityEngine.Object value) =>
+            value == null ? "(destroyed)" : value.GetType().Name + " " + value.name + " #" + value.GetInstanceID();
+
         private void RecordSlotOutcome(ProbeOutcome outcome, string how)
         {
             if (outcome != null) RecordChildFailures("slot " + outcome.Owner + " (" + how + ")", outcome.Cleanup.Failures);
@@ -216,6 +237,9 @@ namespace KmgLoaderCompatHarness
                 mode == "abandon-interrupt-recording-stop" ? AbandonInterruptRecordingStop() :
                 mode == "abandon-interrupt-recording-observed-stop" ? AbandonInterruptRecordingObservedStop() :
                 mode == "cotw-registration-boundary-stop" ? CotwRegistrationBoundaryStop() :
+                mode == "abandon-observed-check" ? AbandonObservedCheck() :
+                mode == "fixture-release-targets" ? FixtureReleaseTargets() :
+                mode == "fixture-release-fault" ? FixtureReleaseFault() :
                 mode == "cotw-registration-boundary" ? CotwRegistrationBoundary() : null;
             if (body == null) { problems.Add("unknown mode " + mode); yield break; }
             foreach (object step in body) yield return step;

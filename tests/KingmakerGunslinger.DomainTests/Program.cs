@@ -1840,6 +1840,7 @@ namespace KingmakerGunslinger.DomainTests
             Case("turn-undead.observer-retained-recovery", TurnUndeadObserverRulesTests.RetainedEarlyRecoveryTraceIsRecovery),
             Case("turn-undead.classification-resolved", TurnUndeadObserverRulesTests.ResolvedIdentitiesClassifyAsTheirCreature),
             Case("turn-undead.observer-stop-check", TurnUndeadObserverRulesTests.RetainedStopCheckAndCounterexamples),
+            Case("turn-undead.observer-controlled-fault", TurnUndeadObserverRulesTests.RetainedControlledFaultsAndCounterexamples),
             Case("bodyguard-blueprints.identities", BodyguardBlueprintContractTests.ManifestIdentitiesAreExact),
             Case("bodyguard-blueprints.native-and-feats", BodyguardBlueprintContractTests.NativeAndFeatContractsAreExact),
             Case("bodyguard-blueprints.modes", BodyguardBlueprintContractTests.ModeContractsArePersistentAndIndependent),

@@ -819,6 +819,12 @@ namespace KmgLoaderCompatHarness
             // UnitEntityData.Destroy completes on a later frame; wait for it before judging.
             int frames = 0;
             while (frames < 30 && spawned.Any(u => u != null && !u.Destroyed)) { frames++; yield return null; }
+            if (abandonInjectResidualBrain)
+            {
+                // Controlled residual for abandon-observed-check: a restored brain is switched off again; this probe owns it.
+                residualBrainUnit = silencedUnits.FirstOrDefault(u => u != null && !u.Destroyed && u.IsBrainActive);
+                if (residualBrainUnit != null) { residualBrainUnit.IsBrainActive = false; silenced.Add(residualBrainUnit); }
+            }
             result["abandon"] = new JObject
             {
                 ["suspendedAfterPauseAndSilence"] = suspended, ["polls"] = polls, ["priorPause"] = prior,
@@ -830,9 +836,13 @@ namespace KmgLoaderCompatHarness
                 ["nestedCleanupScope"] = nested.result["cleanupScope"]
             };
             if (!suspended) problems.Add("the nested probe was not suspended after pausing and silencing (verdict " + (verdict ?? "none") + ")");
-            if (Game.Instance.IsPaused != prior) problems.Add("Release did not restore the prior pause flag");
-            if (silencedUnits.Any(u => u != null && !u.Destroyed && !u.IsBrainActive)) problems.Add("Release left silenced brains off");
-            if (spawned.Any(u => u != null && !u.Destroyed)) problems.Add("Release left spawned units");
+            // Residual state after the child's release is a restoration failure of this probe: it reaches the cleanup
+            // report Release returns, one entry per unit.
+            if (Game.Instance.IsPaused != prior) ObserveRestorationFailure("abandon: the prior pause flag was not restored");
+            foreach (UnitEntityData u in silencedUnits.Where(u => u != null && !u.Destroyed && !u.IsBrainActive))
+                ObserveRestorationFailure("abandon: silenced brain of " + u.UniqueId + " not restored");
+            foreach (UnitEntityData u in spawned.Where(u => u != null && !u.Destroyed))
+                ObserveRestorationFailure("abandon: spawned unit " + u.UniqueId + " not removed");
             if (!report.Restored) problems.Add("the nested cleanup verdict reported failures: " + string.Join("; ", report.Failures.ToArray()));
         }
 

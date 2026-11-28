@@ -343,6 +343,8 @@ namespace KingmakerGunslinger.TurnUndead
             BlueprintCharacterClass[] classes;
             StatType stat;
             if (calculator == null || !ReadCalculator(calculator, out classes, out stat)) return null;
+            // Every entry needs a usable identity: an unidentified class or restriction is unreadable, never "none".
+            if (classes.Any(value => string.IsNullOrEmpty(value.AssetGuid))) return null;
             string[] archetypes = ReadArchetypes(calculator);
             if (archetypes == null) return null;
             return string.Join(",", classes.Select(value => value.AssetGuid).OrderBy(value => value, StringComparer.Ordinal).ToArray()) +
@@ -357,8 +359,13 @@ namespace KingmakerGunslinger.TurnUndead
             if (field == null) return null;
             var values = field.GetValue(calculator) as BlueprintArchetype[];
             if (values == null) return null;
-            if (values.Any(value => value == null)) return null;
+            if (values.Any(value => value == null || string.IsNullOrEmpty(value.AssetGuid))) return null;
             return values.Select(value => value.AssetGuid).ToArray();
+        }
+
+        private static string GuidPrefix(string guid)
+        {
+            return string.IsNullOrEmpty(guid) ? "(no GUID)" : guid.Substring(0, Math.Min(8, guid.Length));
         }
 
         /// <summary>Diagnostic only: class and archetype asset names, and the statistic.</summary>
@@ -368,7 +375,7 @@ namespace KingmakerGunslinger.TurnUndead
             StatType stat;
             if (calculator == null || !ReadCalculator(calculator, out classes, out stat)) return null;
             string[] archetypes = ReadArchetypes(calculator);
-            return string.Join(" + ", classes.Select(value => value.name + " " + value.AssetGuid.Substring(0, Math.Min(8, value.AssetGuid.Length))).ToArray()) +
+            return string.Join(" + ", classes.Select(value => value.name + " " + GuidPrefix(value.AssetGuid)).ToArray()) +
                 (archetypes == null ? "; archetypes unreadable" : archetypes.Length == 0 ? "" : "; archetypes " + string.Join(", ", archetypes)) + "; " + stat;
         }
 
