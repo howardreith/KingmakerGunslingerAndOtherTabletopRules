@@ -529,6 +529,9 @@ namespace KmgLoaderCompatHarness
                 if (outcome == null) yield return null;
             }
             if (outcome == null) { outcome = slot.Abandon("did not reach the interruption point"); problems.Add("the CotW boundary probe never reached its rollback yield"); }
+            RecordSlotOutcome(outcome, "interrupted");
+            // Objects the child failed to destroy are adopted, so this probe's Release retries them.
+            foreach (UnityEngine.Object survivor in child.isolatedObjects.Where(value => value != null)) isolatedObjects.Add(survivor);
             bool holdersCleared = typeof(TurnUndeadIsolatedEngine).GetFields(BindingFlags.Static | BindingFlags.Public).All(f => f.GetValue(null) == null) &&
                 typeof(TurnUndeadDriftEngine).GetFields(BindingFlags.Static | BindingFlags.Public).All(f => f.GetValue(null) == null);
             List<string> live = LiveDifferences();
@@ -543,7 +546,6 @@ namespace KmgLoaderCompatHarness
             if (!outcome.IsolationRestored) problems.Add("the interrupted CotW boundary probe reported unrestored isolation: " + string.Join("; ", outcome.Cleanup.Failures.ToArray()));
             if (child.isolatedObjects.Count != 0 || !holdersCleared) ObserveRestorationFailure("the interrupted CotW boundary probe left " + child.isolatedObjects.Count + " isolated fixture objects" + (holdersCleared ? "" : " and substitute holders"));
             foreach (string difference in live) ObserveRestorationFailure(difference);
-            RecordSlotOutcome(outcome, "interrupted");
         }
 
         // ---------------------------------------------------------------- nested cleanup through probe slots
@@ -841,6 +843,7 @@ namespace KmgLoaderCompatHarness
                 if (outcome == null) yield return null;
             }
             if (outcome == null) { outcome = slot.Abandon("timed out"); problems.Add(owner + ": the recording probe did not finish"); }
+            HoldWrapped(outcome, owner);
             string nextRefusal = null;
             try
             {
@@ -875,7 +878,7 @@ namespace KmgLoaderCompatHarness
             if (problems.Count != 0) consumed = null;
             problems.AddRange(fault);
             RecordWrappedOutcome(outcome, owner, consumed);
-            ((JObject)result["abandonInterruptRecordingStop"])["consumed"] = consumed;
+            ((JObject)result["abandonInterruptRecordingStop"])["consumed"] = NullableText(consumed);
             if (Game.Instance.IsPaused) ObserveRestorationFailure("the prior pause flag (false) was not restored");
         }
 
@@ -901,6 +904,7 @@ namespace KmgLoaderCompatHarness
                 if (outcome == null) yield return null;
             }
             if (outcome == null) { outcome = slot.Abandon("timed out"); problems.Add(owner + ": the recording probe did not finish"); }
+            HoldWrapped(outcome, owner);
             string nextRefusal = null;
             try
             {
@@ -913,6 +917,12 @@ namespace KmgLoaderCompatHarness
             // The one controlled fault, identified by its unit, consumed only after the unit's brain is verified restored.
             string expected = residual == null ? null : ObservedPrefix + "driver-interrupted-during-deferred-destruction: silenced brain of " + residual.UniqueId + " not restored";
             bool recovered = residual != null && !residual.Destroyed && residual.IsBrainActive;
+            if (residual != null && !residual.Destroyed && !residual.IsBrainActive)
+            {
+                // The child's Release left the brain off: this probe takes over its restoration and reports it.
+                silenced.Add(residual);
+                ObserveRestorationFailure(owner + ": residual brain of " + residual.UniqueId + " still off after the child's release");
+            }
             string consumed;
             List<string> verdict = TurnUndeadObserverRules.ControlledFaultVerdict(owner, outcome.Cleanup.Failures, expected, recovered, out consumed);
             problems.AddRange(verdict);
@@ -921,10 +931,10 @@ namespace KmgLoaderCompatHarness
             {
                 ["outerCasesStarted"] = recording.recordingCasesStarted, ["outerCaseRows"] = rows == null ? 0 : rows.Count,
                 ["stoppedOnCleanupFailure"] = recording.stoppedOnCleanupFailure, ["recordingProblems"] = Strings(recording.problems),
-                ["residualUnit"] = residual == null ? null : residual.UniqueId, ["residualBrainActiveAfterRelease"] = residual != null && !residual.Destroyed && residual.IsBrainActive,
+                ["residualUnit"] = NullableText(residual == null ? null : residual.UniqueId), ["residualBrainActiveAfterRelease"] = residual != null && !residual.Destroyed && residual.IsBrainActive,
                 ["isolationRestored"] = outcome.IsolationRestored, ["cleanupAttempted"] = Strings(outcome.Cleanup.Attempted),
                 ["cleanupFailures"] = Strings(outcome.Cleanup.Failures), ["nextProbeRefusal"] = nextRefusal, ["pauseAfterRelease"] = Game.Instance.IsPaused,
-                ["expectedFault"] = expected, ["consumed"] = consumed, ["verdictProblems"] = Strings(verdict)
+                ["expectedFault"] = NullableText(expected), ["consumed"] = NullableText(consumed), ["verdictProblems"] = Strings(verdict)
             };
             if (residual == null) problems.Add("fixture: no restored brain was available for the controlled residual");
             if (recording.recordingCasesStarted != 1 || rows == null || rows.Count != 1) problems.Add("the recording probe started " + recording.recordingCasesStarted + " outer cases after an observed restoration failure, expected exactly one");
@@ -932,7 +942,6 @@ namespace KmgLoaderCompatHarness
             if (expected == null || recording.problems.Count != 1 || ObservedPrefix + recording.problems[0] != expected) problems.Add("the recording probe reported other than the controlled residual: " + string.Join(" | ", recording.problems.ToArray()));
             if (outcome.IsolationRestored) problems.Add("this slot reported restored isolation after the observed failure");
             if (nextRefusal == null || nextRefusal.IndexOf("isolation was not restored", StringComparison.Ordinal) < 0) problems.Add("this slot did not refuse reuse after the observed failure");
-            if (residual != null && (residual.Destroyed || !residual.IsBrainActive)) problems.Add("the recording probe's Release did not restore the residual brain");
             if (!outcome.Cleanup.Attempted.Contains("area brains")) problems.Add("the recording probe's Release did not attempt its remaining cleanup");
             if (Game.Instance.IsPaused) ObserveRestorationFailure("the prior pause flag (false) was not restored");
         }
@@ -1285,6 +1294,7 @@ namespace KmgLoaderCompatHarness
                     if (outcome == null) yield return null;
                 }
                 if (outcome == null) { outcome = slot.Abandon("timed out"); problems.Add(owner + ": the registration probe did not finish"); }
+                HoldWrapped(outcome, owner);
                 string nextRefusal = null;
                 try
                 {
@@ -1297,6 +1307,12 @@ namespace KmgLoaderCompatHarness
                 UnityEngine.Object target = kind == "withheldObject" ? child.withheldObject : child.injectedLeak;
                 bool targetSet = !ReferenceEquals(target, null);
                 bool recovered = targetSet && target == null; // destroyed by the probe's Release
+                if (targetSet && target != null)
+                {
+                    // The child's Release did not destroy it: adopt it so this probe's Release retries, and report it.
+                    isolatedObjects.Add(target);
+                    ObserveRestorationFailure(owner + ": " + Describe(target) + " live after the child's release");
+                }
                 string expected = kind == "withheldObject"
                     ? (child.withheldDescription == null ? null : ObservedPrefix + "healthy: private object " + child.withheldDescription + " live after release")
                     : ObservedPrefix + "copy configuration: calculator instances 1 -> 2";
@@ -1307,8 +1323,8 @@ namespace KmgLoaderCompatHarness
                 cases[kind] = new JObject
                 {
                     ["registrationRuns"] = runs == null ? 0 : runs.Count, ["stoppedAfter"] = steps == null ? null : steps["stoppedAfter"],
-                    ["target"] = kind == "withheldObject" ? child.withheldDescription : targetSet ? "injected calculator instance" : null,
-                    ["targetDestroyedByRelease"] = recovered, ["expectedFault"] = expected, ["consumed"] = consumed,
+                    ["target"] = NullableText(kind == "withheldObject" ? child.withheldDescription : targetSet ? "injected calculator instance" : null),
+                    ["targetDestroyedByRelease"] = recovered, ["expectedFault"] = NullableText(expected), ["consumed"] = NullableText(consumed),
                     ["verdictProblems"] = Strings(verdict), ["childProblems"] = Strings(child.problems), ["isolationRestored"] = outcome.IsolationRestored,
                     ["cleanupAttempted"] = Strings(outcome.Cleanup.Attempted), ["cleanupFailures"] = Strings(outcome.Cleanup.Failures),
                     ["nextProbeRefusal"] = nextRefusal
@@ -1349,6 +1365,7 @@ namespace KmgLoaderCompatHarness
                 if (outcome == null) yield return null;
             }
             if (outcome == null) { outcome = slot.Abandon("timed out"); problems.Add(owner + ": the abandon probe did not finish"); }
+            HoldWrapped(outcome, owner);
             string nextRefusal = null;
             try
             {
@@ -1359,16 +1376,22 @@ namespace KmgLoaderCompatHarness
             UnitEntityData residual = child.residualBrainUnit;
             string expected = residual == null ? null : ObservedPrefix + "abandon: silenced brain of " + residual.UniqueId + " not restored";
             bool recovered = residual != null && !residual.Destroyed && residual.IsBrainActive;
+            if (residual != null && !residual.Destroyed && !residual.IsBrainActive)
+            {
+                // The child's Release left the brain off: this probe takes over its restoration and reports it.
+                silenced.Add(residual);
+                ObserveRestorationFailure(owner + ": residual brain of " + residual.UniqueId + " still off after the child's release");
+            }
             string consumed;
             List<string> verdict = TurnUndeadObserverRules.ControlledFaultVerdict(owner, outcome.Cleanup.Failures, expected, recovered, out consumed);
             problems.AddRange(verdict);
             RecordWrappedOutcome(outcome, owner, consumed);
             result["abandonObservedCheck"] = new JObject
             {
-                ["residualUnit"] = residual == null ? null : residual.UniqueId, ["residualBrainActiveAfterRelease"] = recovered,
+                ["residualUnit"] = NullableText(residual == null ? null : residual.UniqueId), ["residualBrainActiveAfterRelease"] = recovered,
                 ["childProblems"] = Strings(child.problems), ["isolationRestored"] = outcome.IsolationRestored,
                 ["cleanupAttempted"] = Strings(outcome.Cleanup.Attempted), ["cleanupFailures"] = Strings(outcome.Cleanup.Failures),
-                ["nextProbeRefusal"] = nextRefusal, ["expectedFault"] = expected, ["consumed"] = consumed, ["verdictProblems"] = Strings(verdict),
+                ["nextProbeRefusal"] = nextRefusal, ["expectedFault"] = NullableText(expected), ["consumed"] = NullableText(consumed), ["verdictProblems"] = Strings(verdict),
                 ["pauseAfterRelease"] = Game.Instance.IsPaused
             };
             if (residual == null) problems.Add("fixture: no restored brain was available for the controlled residual");
@@ -1412,6 +1435,7 @@ namespace KmgLoaderCompatHarness
                 if (outcome == null) yield return null;
             }
             if (outcome == null) { outcome = slot.Abandon("timed out"); problems.Add(owner + ": the child did not finish"); }
+            HoldWrapped(outcome, owner);
             string nextRefusal = null;
             try
             {
@@ -1436,7 +1460,7 @@ namespace KmgLoaderCompatHarness
                 ["targets"] = ((JObject)child.Result)["targets"], ["secondAttempted"] = secondAttempted, ["firstRetainedByOwner"] = firstRetained,
                 ["firstRecoveredByWrapper"] = recovered, ["isolationRestored"] = outcome.IsolationRestored,
                 ["cleanupAttempted"] = Strings(outcome.Cleanup.Attempted), ["cleanupFailures"] = Strings(outcome.Cleanup.Failures),
-                ["nextProbeRefusal"] = nextRefusal, ["expectedFault"] = expected, ["consumed"] = consumed, ["verdictProblems"] = Strings(verdict)
+                ["nextProbeRefusal"] = nextRefusal, ["expectedFault"] = NullableText(expected), ["consumed"] = NullableText(consumed), ["verdictProblems"] = Strings(verdict)
             };
             if (!secondAttempted) problems.Add("the second owned object was not destroyed after the first destroy threw");
             if (!firstRetained) problems.Add("the object whose destroy threw left its owner");

@@ -139,44 +139,56 @@ namespace KingmakerGunslinger.DomainTests
         }
 
         /// <summary>
-        /// The controlled-fault verdict the stop wrappers apply, on the retained 180612Z held-object row and the retained
-        /// 180334Z residual-brain row: each passes and consumes exactly its one controlled failure. A donor loss added to
-        /// the held-object row, a second residual added to the brain row, or an unrecovered target each fail, and then
-        /// nothing is consumed, so every failure is forwarded.
+        /// The controlled-fault verdict the stop wrappers apply. The expected fault is built the way the wrappers build it,
+        /// from the identified unit or object, never taken from the report being judged. The retained 180334Z and 180612Z
+        /// rows predate per-unit and per-object observations, so they do not carry the identified fault and the verdict
+        /// refuses to consume anything from them. Identified-format reports built from the same unit pass and consume
+        /// exactly the controlled failure; a second residual, a donor loss, an unrecovered target or a missing fault each
+        /// fail, and then nothing is consumed, so every failure is forwarded.
         /// </summary>
         internal static void RetainedControlledFaultsAndCounterexamples()
         {
+            const string Prefix = "observed restoration failure: ";
             JObject document = JObject.Parse(File.ReadAllText(Path.Combine(Environment.CurrentDirectory,
                 "docs", "evidence", "turn-undead", "native-runs.json")));
-            Func<string, JToken> launch = id => document["runs"].Single(r => ((string)r["sessionId"]).StartsWith(id, StringComparison.Ordinal))["launches"][0]["probes"];
-            JToken held = launch("20261128T180612Z")["cotw-registration-boundary-stop"]["registrationBoundaryStop"];
-            JToken brain = launch("20261128T180334Z")["abandon-interrupt-recording-observed-stop"]["abandonInterruptRecordingObservedStop"];
-            foreach (var control in new[]
+            Func<string, JToken> probes = id => document["runs"].Single(r => ((string)r["sessionId"]).StartsWith(id, StringComparison.Ordinal))["launches"][0]["probes"];
+            JToken brainRow = probes("20261128T180334Z")["abandon-interrupt-recording-observed-stop"]["abandonInterruptRecordingObservedStop"];
+            JToken heldRow = probes("20261128T180612Z")["cotw-registration-boundary-stop"]["registrationBoundaryStop"];
+            string unit = (string)brainRow["residualUnit"];
+            Assertions.True(!string.IsNullOrEmpty(unit), "The retained brain row names its residual unit.");
+            string brainExpected = Prefix + "driver-interrupted-during-deferred-destruction: silenced brain of " + unit + " not restored";
+            string heldExpected = Prefix + "healthy: private object TurnUndeadFleeingState $KMG_TurnUndead_FleeingState #-4242 live after release";
+            string consumed;
+
+            foreach (var retained in new[]
             {
-                new { Label = "held object", Failures = held["cleanupFailures"].Select(v => (string)v).ToList(), Recovered = (bool)held["withheldDestroyedByRelease"],
-                      Independent = "observed restoration failure: healthy: 1 donor component(s) destroyed" },
-                new { Label = "residual brain", Failures = brain["cleanupFailures"].Select(v => (string)v).ToList(), Recovered = (bool)brain["residualBrainActiveAfterRelease"],
-                      Independent = "observed restoration failure: driver-interrupted-during-deferred-destruction: spawned unit 00000000-second-residual not removed" },
+                new { Label = "retained residual brain", Failures = brainRow["cleanupFailures"].Select(v => (string)v).ToList(), Expected = brainExpected, Recovered = (bool)brainRow["residualBrainActiveAfterRelease"] },
+                new { Label = "retained held object", Failures = heldRow["cleanupFailures"].Select(v => (string)v).ToList(), Expected = heldExpected, Recovered = (bool)heldRow["withheldDestroyedByRelease"] },
             })
             {
-                Assertions.True(control.Failures.Count == 1 && control.Recovered, control.Label + ": the retained row holds one controlled failure and a recovered target.");
-                string expected = control.Failures[0], consumed;
-                List<string> clean = TurnUndeadObserverRules.ControlledFaultVerdict(control.Label, control.Failures, expected, control.Recovered, out consumed);
-                Assertions.True(clean.Count == 0 && consumed == expected, control.Label + ": the retained row passes and consumes exactly its controlled failure: " + string.Join("; ", clean.ToArray()));
-                List<string> withIndependent = TurnUndeadObserverRules.ControlledFaultVerdict(control.Label,
-                    control.Failures.Concat(new[] { control.Independent }).ToList(), expected, control.Recovered, out consumed);
-                Assertions.True(consumed == null && withIndependent.Any(p => p.Contains("independent cleanup failure") && p.Contains(control.Independent)),
-                    control.Label + ": an independent failure beside the controlled one fails the verdict and nothing is consumed.");
-                List<string> unrecovered = TurnUndeadObserverRules.ControlledFaultVerdict(control.Label, control.Failures, expected, false, out consumed);
-                Assertions.True(consumed == null && unrecovered.Any(p => p.Contains("not recovered")), control.Label + ": an unrecovered target fails the verdict.");
-                List<string> missing = TurnUndeadObserverRules.ControlledFaultVerdict(control.Label, new string[0], expected, control.Recovered, out consumed);
-                Assertions.True(consumed == null && missing.Any(p => p.Contains("appears 0 times")), control.Label + ": a missing controlled failure fails the verdict.");
+                List<string> verdict = TurnUndeadObserverRules.ControlledFaultVerdict(retained.Label, retained.Failures, retained.Expected, retained.Recovered, out consumed);
+                Assertions.True(retained.Failures.Count == 1 && consumed == null && verdict.Any(v => v.Contains("appears 0 times")) && verdict.Any(v => v.Contains("independent cleanup failure")),
+                    retained.Label + ": the old combined observation is not the identified fault; nothing is consumed and it is forwarded.");
             }
-            // The retained held-object row with its combined message rewritten to report a destroyed donor no longer
-            // matches the identified controlled failure.
-            string original = (string)held["cleanupFailures"][0], rewritten = original.Replace("donor components destroyed 0", "donor components destroyed 1"), none;
-            Assertions.True(rewritten != original && TurnUndeadObserverRules.ControlledFaultVerdict("held object", new[] { rewritten }, original, true, out none).Count != 0 && none == null,
-                "A held-object failure that also reports a destroyed donor is not the controlled fault.");
+
+            foreach (var control in new[]
+            {
+                new { Label = "residual brain", Expected = brainExpected, Independent = Prefix + "driver-interrupted-during-deferred-destruction: silenced brain of 00000000-0000-0000-0000-second-residual not restored" },
+                new { Label = "held object", Expected = heldExpected, Independent = Prefix + "healthy: 1 donor component(s) destroyed" },
+            })
+            {
+                List<string> clean = TurnUndeadObserverRules.ControlledFaultVerdict(control.Label, new[] { control.Expected }, control.Expected, true, out consumed);
+                Assertions.True(clean.Count == 0 && consumed == control.Expected, control.Label + ": the identified fault alone, recovered, is consumed: " + string.Join("; ", clean.ToArray()));
+                List<string> withIndependent = TurnUndeadObserverRules.ControlledFaultVerdict(control.Label, new[] { control.Expected, control.Independent }, control.Expected, true, out consumed);
+                Assertions.True(consumed == null && withIndependent.Any(v => v.Contains("independent cleanup failure") && v.Contains(control.Independent)),
+                    control.Label + ": an independent failure beside the controlled one fails the verdict and nothing is consumed.");
+                List<string> twice = TurnUndeadObserverRules.ControlledFaultVerdict(control.Label, new[] { control.Expected, control.Expected }, control.Expected, true, out consumed);
+                Assertions.True(consumed == null && twice.Any(v => v.Contains("appears 2 times")), control.Label + ": a repeated controlled failure is not consumed.");
+                List<string> unrecovered = TurnUndeadObserverRules.ControlledFaultVerdict(control.Label, new[] { control.Expected }, control.Expected, false, out consumed);
+                Assertions.True(consumed == null && unrecovered.Any(v => v.Contains("not recovered")), control.Label + ": an unrecovered target fails the verdict.");
+                List<string> missing = TurnUndeadObserverRules.ControlledFaultVerdict(control.Label, new string[0], control.Expected, true, out consumed);
+                Assertions.True(consumed == null && missing.Any(v => v.Contains("appears 0 times")), control.Label + ": a missing controlled failure fails the verdict.");
+            }
         }
 
         internal static void ResolvedIdentitiesClassifyAsTheirCreature()

@@ -103,6 +103,9 @@ namespace KmgLoaderCompatHarness
                 // merged into ours below, so a child's cleanup failure always reaches the final verdict.
                 new KeyValuePair<string, Action>("child probes", () =>
                 {
+                    // A wrapped child's final outcome this probe held but never finished judging (an exception or an
+                    // interruption after the child ended): forwarded whole, nothing consumed.
+                    if (pendingWrapped != null) RecordWrappedOutcome(pendingWrapped, pendingWrappedHow + " (unjudged)", null);
                     foreach (TurnUndeadProbe child in activeChildren.ToArray()) ReleaseChild(child, testFailure);
                     foreach (ProbeSlot slot in childSlots.Where(value => value.IsActive).ToArray())
                         RecordSlotOutcome(slot.Abandon(testFailure), "abandoned with its owner");
@@ -176,8 +179,22 @@ namespace KmgLoaderCompatHarness
         /// Records a wrapped child's outcome, consuming at most the one exact failure a controlled-fault verdict accepted
         /// (null: none). Every other failure is kept and reaches this probe's own cleanup report.
         /// </summary>
+        private ProbeOutcome pendingWrapped;
+        private string pendingWrappedHow;
+
+        /// <summary>
+        /// Holds a wrapped child's final outcome from the moment it exists, so that Release forwards all of it if this
+        /// probe ends before judging it. RecordWrappedOutcome releases the hold.
+        /// </summary>
+        private void HoldWrapped(ProbeOutcome outcome, string how)
+        {
+            pendingWrapped = outcome;
+            pendingWrappedHow = how;
+        }
+
         private void RecordWrappedOutcome(ProbeOutcome outcome, string how, string consumed)
         {
+            if (ReferenceEquals(outcome, pendingWrapped)) pendingWrapped = null;
             if (outcome == null) return;
             var kept = new List<string>();
             bool skipped = false;
@@ -188,6 +205,8 @@ namespace KmgLoaderCompatHarness
             }
             RecordChildFailures("slot " + outcome.Owner + " (" + how + ")", kept);
         }
+
+        private static JToken NullableText(string value) => value == null ? JValue.CreateNull() : (JToken)value;
 
         /// <summary>A stable description of a live Unity object (type, name, instance id) for observations and verdicts.</summary>
         private static string Describe(UnityEngine.Object value) =>
