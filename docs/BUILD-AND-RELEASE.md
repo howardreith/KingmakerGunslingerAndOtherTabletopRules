@@ -1,5 +1,56 @@
 # Build, package, and publish
 
+## 0.0.198 publication authorization
+
+On 2026-11-28 Howie accepted the PR #231 qualification (reviewed `785014815d`, archive `785d9e44d1`, development
+package `5824c444…c4e8`, DLL `eb5f8f4c…1ca4`) and accepted all five Sprint 7 presentation items ("Those five items
+are all accepted"). Then he wrote: "I authorize merging and releasing a new version." PR #231 merged into master as
+`72e4a222d3`. No channel was named, so this follows v0.0.197 as the next stable patch, v0.0.198, from master
+`72e4a222d3`.
+
+- **Reviewed product.** Master `72e4a222d3`, whose tree equals the PR #231 archive `785d9e44d1`.
+  - Two changes since v0.0.197 are included:
+    - PR #220, the pinned-loader build contract, merged after v0.0.197;
+    - PR #231, which integrates the Sprint 7 parent PR #219 and its recovery children #221–#223.
+  - The product change from v0.0.197 (tag target `329ad1b073`) is 25 files, listed and pinned in
+    `tools/validate_gunslinger_sprint7_release198.py`:
+    - the Nalfeshnee and Salamander assets and their generators;
+    - the Sprint 7 presentation, cue and Dust files under `Summoning/` and `Blueprints/`;
+    - the Sprint 7 observers under `RuntimeTesting/`;
+    - the project file, which carries Sprint 7's compile items and PR #220's pinned-loader targets.
+  - The product delta from v0.0.197 under `src/KingmakerGunslinger`, `assets`, `assets-source`, `blueprints` and
+    `Directory.Build.props` is exactly those 25 files, in both directions.
+  - The merged `src/KingmakerGunslinger` tree `8b04d87830` equals the natively qualified development candidate
+    `66a0b9c724`. The candidate's product roots equal the reviewed product exactly.
+  - `Info.json` and the UMM 0.31.1 loader pins are unchanged from v0.0.197. The build inputs equal the reviewed product
+    (PR #220's contract).
+  - Only the three AssemblyInfo version attributes and the Info and props version values change.
+  - All 7,935 released identities stay exact and in order, and none is appended.
+  - The creature catalog is unchanged, with only the owner-withdrawn Stirge withheld (1,208 public choices).
+  - v0.0.192's DEF-05 inherited-template policy stays.
+  - One static release record is added.
+- **Preparation.** On the PR #231 reviewed head `785014815d`, the required focused gates passed: `sprint7-visual`
+  25/25 and `loader.production-dll-references-pinned-loader` 1/1. The release-branch repository wrapper and complete
+  suite are recorded in the release PR.
+- **Native evidence.** On development candidate `66a0b9c724` (package `5824c444…c4e8`), in the disposable loader-compat
+  game copy on owner UMM 0.33.0, recorded in
+  `docs/missions/sprint7/integration/S7-INTEGRATION-QUALIFICATION-RECORD.md`:
+  - `s7-c3-mechanics` `20261128T144025Z`: PASS 43/43, seven required cells, physical restoration true;
+  - `s7-ghaele-lifecycle` `20261128T144642Z`: PASS;
+  - both completed their transactions and verified restoration.
+  - Earlier presentation and audio evidence stays on its producing Sprint 7 candidates (`docs/GUNSLINGER-SPRINT7-RECORD.md`
+    §3).
+  - Any in-game check of the published bytes is recorded with the publication.
+- **Not established.**
+  - Controller-mode rendering of the Trample/Overrun window.
+  - The released outdoor/bright Ghaele case, and the October Ghaele incident, which remains unexplained.
+  - Constructed callback overlap, synthetic callback loss and the injected late Ghaele notification keep their stated
+    scope.
+  - The disclosures recorded for v0.0.197 still stand. The release notes list the player-facing ones.
+- **Publication path.** The ordinary exact-reference publisher runs from clean, pushed master with
+  `docs/RELEASE-NOTES-0.0.198.md` and the explicit summon-overhaul-baseline reference bundle. It runs the complete
+  gate and two deterministic builds, then publishes.
+
 ## 0.0.197 publication authorization
 
 **Published (completed).** Stable

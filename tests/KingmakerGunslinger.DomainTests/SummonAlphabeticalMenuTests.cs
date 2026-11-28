@@ -233,12 +233,19 @@ namespace KingmakerGunslinger.DomainTests
         }
 
         // Candidate 2f7a1afb6ebd reached its observer, which the capture helper
-        // then refused. Both the capture list and the dispatch must name it.
+        // then refused. The capture decision and the dispatch must both admit it.
+        // Since Sprint 7 (6f2f16ca88) the capture helper delegates to the tested
+        // policy ExpandedSummoningNativeProfilePolicy.Sprint32ScreenCaptureAdmitted,
+        // so the phase is checked through that decision rather than the helper's text.
         internal static void AlphabeticalPhaseIsAdmittedToCaptureAndDispatched()
         {
             string root = System.IO.Path.Combine(Environment.CurrentDirectory, "src", "KingmakerGunslinger", "RuntimeTesting");
             string capture = System.IO.File.ReadAllText(System.IO.Path.Combine(root, "NativeIconScreenEvidence.cs"));
-            Assertions.True(capture.Contains("ExpandedSummoningNativeProfilePolicy.Sprint39AlphabeticalMenusPhase"),
+            Assertions.True(capture.Contains("ExpandedSummoningNativeProfilePolicy.Sprint32ScreenCaptureAdmitted("),
+                "Native capture must use the screen-capture admission policy.");
+            Assertions.True(ExpandedSummoningNativeProfilePolicy.Sprint32ScreenCaptureAdmitted(
+                    RuntimeTestScenarioCatalog.DisposableExpandedSummoningSprint32NativeReview, 1,
+                    ExpandedSummoningNativeProfilePolicy.Sprint39AlphabeticalMenusPhase),
                 "Native capture must admit the alphabetical-menu phase.");
             string dispatch = System.IO.File.ReadAllText(System.IO.Path.Combine(root, "RuntimeTestRunner.ExpandedSummoningSatyr32.cs"));
             int branch = dispatch.IndexOf("phase == ExpandedSummoningNativeProfilePolicy.Sprint39AlphabeticalMenusPhase", StringComparison.Ordinal);
