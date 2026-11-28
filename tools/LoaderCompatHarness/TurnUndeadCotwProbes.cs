@@ -216,6 +216,19 @@ namespace KmgLoaderCompatHarness
 
         private static JArray Strings(IEnumerable<string> values) => new JArray(values.Cast<object>().ToArray());
 
+        /// <summary>The failures with one exact occurrence of <paramref name="consumed"/> removed (none when it is null).</summary>
+        private static string[] ExceptOnce(IEnumerable<string> failures, string consumed)
+        {
+            var kept = new List<string>();
+            bool skipped = false;
+            foreach (string failure in failures)
+            {
+                if (!skipped && consumed != null && string.Equals(failure, consumed, StringComparison.Ordinal)) { skipped = true; continue; }
+                kept.Add(failure);
+            }
+            return kept.ToArray();
+        }
+
         // ---------------------------------------------------------------- live CotW publication: observed, never mutated
 
         private Snapshot liveBaseline;
@@ -600,7 +613,6 @@ namespace KmgLoaderCompatHarness
         /// </summary>
         private IEnumerable<object> AbandonInterrupt()
         {
-            droppedChildMarker = InjectedMarker;
             var cases = new JArray();
             result["abandonInterrupt"] = cases;
             List<DriverCase> plans = driverCases ?? new List<DriverCase>
@@ -643,9 +655,13 @@ namespace KmgLoaderCompatHarness
                     if (outcome == null) yield return null;
                 }
                 if (outcome == null) { outcome = slot.Abandon("timed out"); problems.Add(owner + ": the abandon probe did not finish"); }
-                // The closed child's outcome belongs to this driver now, before any yield, continue or later case.
-                RecordSlotOutcome(outcome, plan.Interrupt ? "interrupted" : "completed");
-                string[] genuine = outcome.Cleanup.Failures.Where(f => f.IndexOf(InjectedMarker, StringComparison.Ordinal) < 0).ToArray();
+                // The closed child's outcome belongs to this driver now, before any yield, continue or later case. Only
+                // the one failure this case injected on purpose is consumed (exactly one, and only when this case injected
+                // it); every other failure is genuine and is kept.
+                string[] injectedFailures = outcome.Cleanup.Failures.Where(f => f.IndexOf(InjectedMarker, StringComparison.Ordinal) >= 0).ToArray();
+                string consumedInjected = plan.Inject == InjectedMarker && injectedFailures.Length == 1 ? injectedFailures[0] : null;
+                RecordWrappedOutcome(outcome, plan.Interrupt ? "interrupted" : "completed", consumedInjected);
+                string[] genuine = ExceptOnce(outcome.Cleanup.Failures, consumedInjected);
                 if (genuine.Length != 0)
                 {
                     stoppedOnCleanupFailure = true;
@@ -723,7 +739,6 @@ namespace KmgLoaderCompatHarness
         /// </summary>
         private IEnumerable<object> AbandonInterruptRecording()
         {
-            droppedChildMarker = DistinctMarker;
             var cases = new JArray();
             result["abandonInterruptRecording"] = cases;
             bool firstCase = true;
@@ -766,9 +781,12 @@ namespace KmgLoaderCompatHarness
                     yield return null;
                 }
                 if (outcome == null) { outcome = slot.Abandon("timed out"); problems.Add(owner + ": the driver did not finish"); }
-                // The outer case's outcome belongs to this probe at once; anything but the distinct marker stops the loop.
-                RecordSlotOutcome(outcome, owner);
-                string[] unexpected = outcome.Cleanup.Failures.Where(f => f.IndexOf(DistinctMarker, StringComparison.Ordinal) < 0).ToArray();
+                // The outer case's outcome belongs to this probe at once. Only the one distinct failure every case injects
+                // is consumed (exactly one); anything else is unexpected, kept, and stops the loop.
+                string[] distinctFailures = outcome.Cleanup.Failures.Where(f => f.IndexOf(DistinctMarker, StringComparison.Ordinal) >= 0).ToArray();
+                string consumedDistinct = distinctFailures.Length == 1 ? distinctFailures[0] : null;
+                RecordWrappedOutcome(outcome, owner, consumedDistinct);
+                string[] unexpected = ExceptOnce(outcome.Cleanup.Failures, consumedDistinct);
                 if (unexpected.Length != 0)
                 {
                     stoppedOnCleanupFailure = true;
@@ -854,7 +872,8 @@ namespace KmgLoaderCompatHarness
             var rows = (JArray)((JObject)recording.Result)["abandonInterruptRecording"];
             JObject first = rows == null || rows.Count == 0 ? null : (JObject)rows[0];
             string[] other = outcome.Cleanup.Failures.Where(f => f.IndexOf(SeparateMarker, StringComparison.Ordinal) < 0).ToArray();
-            string separateFailure = outcome.Cleanup.Failures.FirstOrDefault(f => f.IndexOf(SeparateMarker, StringComparison.Ordinal) >= 0);
+            // Built in advance: the separate failure as the recording probe reports its first outer case's driver release.
+            const string separateFailure = "child slot driver-interrupted-during-deferred-destruction (driver-interrupted-during-deferred-destruction): injected test failure: InvalidOperationException: " + SeparateMarker;
             result["abandonInterruptRecordingStop"] = new JObject
             {
                 ["outerCasesStarted"] = recording.recordingCasesStarted, ["outerCaseRows"] = rows == null ? 0 : rows.Count,

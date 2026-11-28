@@ -152,8 +152,6 @@ namespace KmgLoaderCompatHarness
             problems.Add(failure);
             stoppedOnCleanupFailure = true;
         }
-        /// <summary>The one test-failure marker a driver injected on purpose and therefore does not count against itself.</summary>
-        private string droppedChildMarker;
 
         /// <summary>The child probe currently owned (abandon modes), or null.</summary>
         private TurnUndeadProbe CurrentChild => activeChildren.FirstOrDefault();
@@ -220,8 +218,7 @@ namespace KmgLoaderCompatHarness
         private void RecordChildFailures(string child, IEnumerable<string> failures)
         {
             foreach (string failure in failures)
-                if (!(droppedChildMarker != null && failure.IndexOf(droppedChildMarker, StringComparison.Ordinal) >= 0))
-                    childFailures.Add(new KeyValuePair<string, string>(child, failure));
+                childFailures.Add(new KeyValuePair<string, string>(child, failure));
         }
 
         private IEnumerable<object> Run()
