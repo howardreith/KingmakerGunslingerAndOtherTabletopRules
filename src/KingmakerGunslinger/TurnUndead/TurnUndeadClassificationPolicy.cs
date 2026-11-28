@@ -159,24 +159,24 @@ namespace KingmakerGunslinger.TurnUndead
             { "ce2d24dec712e094d94c336053abeb57", new UnitException(TurnUndeadMind.Mindless,
                 "CR14_DreadZombieCyclopGreat", false,
                 "Greater dread zombie cyclops (zombie family) with no unit type.") },
-            // Provisional: family default (mindless), owner review. The installed references identify only the
-            // encounters and the variants' relationship to their base unit; no creature-specific record ties
-            // these Kingmaker stat blocks to a mindless template, and they cast spells or carry class levels.
-            { "f68391521a2175647ab311fc64108574", Review("CR13_BloodyBonesBarbarian",
-                "Provisional: Skeleton unit type with Barbarian levels and Intelligence 18 in the stat block; referenced by BlueprintRoot and DungeonDLC3 only. Nothing installed equates it with the mindless bloody-skeleton template.") },
-            { "fe662d20a0272bb4ea66bef675b4b52d", Review("CR12_DreadZombieCyclopCleric",
-                "Provisional: CyclopZombie unit type, but it casts cleric spells (CyclopClericBrain); no installed record says whether this priest follows the mindless zombie rule.") },
-            { "113ee4680b60b974696313c00b29c4aa", Review("DLC2Village_DreadZombieCyclopCleric",
-                "Provisional: references CR12_DreadZombieCyclopCleric; same spellcasting zombie priest ambiguity.") },
-            { "2e286f14e73b385499551761afa66ce1", Review("UndeadCyclopsPriest (2e286f14)",
-                "Provisional: references CR12_DreadZombieCyclopCleric; same spellcasting zombie priest ambiguity.") },
-            { "f0a4efcaa7173bd43ba7fcf1f576e484", Review("UndeadCyclopsPriest (f0a4efca)",
-                "Provisional: references CR12_DreadZombieCyclopCleric; same spellcasting zombie priest ambiguity.") },
-            // No tabletop identity: Kingmaker-only skeleton encounters. Family default, owner review.
-            { "976d4937eb2620c4baf465bb6c7a00a7", Review("CR0.5_SkeletonMage",
-                "Kingmaker-only spellcasting skeleton (Skeleton unit type, referenced only by DungeonDLC3); no tabletop creature to resolve against; kept with its family (mindless) until the owner decides.") },
-            { "39ace3bd77efd5546ad85b9e9947a311", Review("LoneWarrior",
-                "Named skeleton of the Lonely Barrow with scripted health triggers and Barbarian levels; no tabletop creature to resolve against; kept with its family until the owner decides.") },
+            // Owner decision 2026-11-28 (owner amendment 2): intelligent for Turn Undead's repeat saves. Explicit
+            // exceptions for these identities only; the Skeleton and CyclopZombie families stay mindless, and a
+            // Kingmaker Intelligence value alone is never the evidence. A documented application of published
+            // Pathfinder creature rules to Owlcat's adaptations, not an official ruling on these blueprints.
+            { "f68391521a2175647ab311fc64108574", Intelligent("CR13_BloodyBonesBarbarian",
+                "Bloody Bones Beast: identified with the bloody bones (Bestiary 6, intelligent undead: 14 racial HD, bite and claws, DR 10/bludgeoning, unholy grace), which this unit matches with 14 undead levels plus barbarian levels; a separate creature from the mindless bloody-skeleton variant.") },
+            { "fe662d20a0272bb4ea66bef675b4b52d", Intelligent("CR12_DreadZombieCyclopCleric",
+                "Dread zombie cyclops priest: casts cleric spells (CyclopClericBrain); the dread zombie template (Advanced Bestiary) keeps a reduced Intelligence rather than making the creature mindless. Decided for this priest identity, not for dread zombies in general.") },
+            { "113ee4680b60b974696313c00b29c4aa", Intelligent("DLC2Village_DreadZombieCyclopCleric",
+                "Variant of CR12_DreadZombieCyclopCleric (installed reference); the same spellcasting priest, intelligent.") },
+            { "2e286f14e73b385499551761afa66ce1", Intelligent("UndeadCyclopsPriest (2e286f14)",
+                "Variant of CR12_DreadZombieCyclopCleric (installed reference); the same spellcasting priest, intelligent.") },
+            { "f0a4efcaa7173bd43ba7fcf1f576e484", Intelligent("UndeadCyclopsPriest (f0a4efca)",
+                "Variant of CR12_DreadZombieCyclopCleric (installed reference); the same spellcasting priest, intelligent.") },
+            { "976d4937eb2620c4baf465bb6c7a00a7", Intelligent("CR0.5_SkeletonMage",
+                "Spellcasting skeleton: an adaptation of the skeletal mage (Pathfinder #44, a skeletal champion variant that keeps its Intelligence and spellcasting); the Kingmaker stat block is not numerically the published one.") },
+            { "39ace3bd77efd5546ad85b9e9947a311", Intelligent("LoneWarrior",
+                "Lonely Warrior: a cairn wight fighter in the tabletop adventure, reworked by Owlcat as a skeleton with 13 barbarian levels and 2 undead levels, the skeletal champion construction (champions keep their Intelligence); not treated as a wight.") },
         };
 
         /// <summary>
@@ -267,8 +267,5 @@ namespace KingmakerGunslinger.TurnUndead
 
         private static UnitException Intelligent(string name, string evidence)
         { return new UnitException(TurnUndeadMind.Intelligent, name, false, evidence); }
-
-        private static UnitException Review(string name, string evidence)
-        { return new UnitException(TurnUndeadMind.Mindless, name, true, evidence); }
     }
 }

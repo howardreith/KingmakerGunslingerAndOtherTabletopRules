@@ -229,12 +229,16 @@ namespace KingmakerGunslinger.TurnUndead
 
         /// <summary>
         /// Builds the CotW paladin extra-channel child inside its own failure boundary: any drift in the
-        /// donor's payment, alignment, targeting, selective structure or DC calculator, or a failure while
+        /// donor's payment, alignment, targeting, selective structure or DC calculator, a constructed child
+        /// that fails the complete per-ability contract (the same check the final whole-set validation
+        /// runs) or whose DC progression differs from the ordinary paladin route's, or a failure while
         /// constructing or registering the child, leaves the route unavailable and reported
         /// (cotw.extra-route-unavailable) and returns normally, so the core Turn identities registered
-        /// before it are never rolled back. The registry runs a factory before it changes the library, so a
-        /// failed construction registers nothing. Registration and the harness (with an isolated donor and
-        /// its own register delegate) use this same method.
+        /// before it are never rolled back. The child is validated inside the registry factory, which runs
+        /// before the registry changes the library, so a rejected child is never registered, attached or
+        /// placed; this method owns every object it constructed until the registry accepts it and destroys
+        /// them on failure, leaving the donor's components untouched. Registration and the harness use this
+        /// same method.
         /// </summary>
         internal static string BuildPaladinExtra(TurnUndeadSourceContract contract, TurnUndeadSourceBlueprints paladin,
             BlueprintAbility harm, BlueprintAbilityResource resource, BlueprintCharacterClass dcClass,
@@ -242,17 +246,29 @@ namespace KingmakerGunslinger.TurnUndead
             Func<Func<BlueprintAbility>, BlueprintAbility> register)
         {
             string drift = null;
+            BlueprintAbility produced = null;
+            bool registered = false;
             try
             {
                 drift = ExtraRouteDrift(harm, resource);
                 if (drift == null)
                 {
                     TurnUndeadDcPlan dc = PlanDcCalculator(contract, "PaladinExtra", harm, dcClass, false);
+                    // Refused before anything is constructed when its DC would count other classes.
+                    RequirePlannedProgression(contract, dc, paladin.Direct);
                     var route = new TurnUndeadRoute("PaladinExtra", "Paladin, Extra Channel", harm, resource,
                         TurnUndeadSourceCatalog.PaladinExtraCost,
                         "one use of extra channel (the pool Call of the Wild's Extra Channel (Paladin) feat provides)");
-                    BlueprintAbility child = register(() => CreateAbility(contract, route, dc,
-                        dcClass, paladin.SourceFeature, feat, undeadType, fleeing, actionIcon, true));
+                    BlueprintAbility child = register(() =>
+                    {
+                        produced = CreateAbility(contract, route, dc,
+                            dcClass, paladin.SourceFeature, feat, undeadType, fleeing, actionIcon, true);
+                        ValidateAbility(contract, produced, harm, TurnUndeadSourceCatalog.PaladinExtraResourceGuid,
+                            TurnUndeadSourceCatalog.PaladinExtraCost, fleeing, actionIcon);
+                        RequireSameProgression(contract, produced, paladin.Direct);
+                        return produced;
+                    });
+                    registered = true;
                     paladin.AttachExtraRoute(harm, child);
                     return "present";
                 }
@@ -260,11 +276,76 @@ namespace KingmakerGunslinger.TurnUndead
             catch (Exception exception)
             {
                 drift = exception.GetType().Name + ": " + exception.Message;
+                if (produced != null && !registered) DestroyConstructed(produced, harm);
             }
             TurnUndeadDiagnostics.Warning("cotw.extra-route-unavailable",
                 "Call of the Wild's paladin extra-channel route was not given a Turn Undead action (" +
                 (harm == null ? "no extra harm" : harm.name) + "): " + drift + ". The four native sources are unaffected.");
             return "drift: " + drift;
+        }
+
+        /// <summary>
+        /// The extra-channel route spends a different pool for the same paladin channel, so its DC must
+        /// count exactly the classes and statistic the ordinary paladin route counts. A donor that lost its
+        /// progression (no calculator, or a single-class calculator) while the ordinary route keeps it, or
+        /// the reverse, is refused here rather than offered with a different DC.
+        /// </summary>
+        private static void RequireSameProgression(TurnUndeadSourceContract contract, BlueprintAbility extra,
+            BlueprintAbility ordinary)
+        {
+            CompareProgression(contract, ProgressionShape(extra), ProgressionShape(ordinary));
+        }
+
+        /// <summary>The same comparison on the planned calculator, before the child is constructed.</summary>
+        private static void RequirePlannedProgression(TurnUndeadSourceContract contract, TurnUndeadDcPlan dc,
+            BlueprintAbility ordinary)
+        {
+            BlueprintComponent probe = null;
+            try
+            {
+                probe = dc.Create();
+                CompareProgression(contract, CalculatorShape(probe), ProgressionShape(ordinary));
+            }
+            finally
+            {
+                if (probe != null) UnityEngine.Object.DestroyImmediate(probe);
+            }
+        }
+
+        private static void CompareProgression(TurnUndeadSourceContract contract, string extraShape, string ordinaryShape)
+        {
+            if (extraShape == null || ordinaryShape == null || !string.Equals(extraShape, ordinaryShape, StringComparison.Ordinal))
+                throw new InvalidOperationException("the extra route's DC progression (" + (extraShape ?? "unreadable") +
+                    ") differs from the " + contract.DisplayName + " route's (" + (ordinaryShape ?? "unreadable") + ")");
+        }
+
+        /// <summary>The classes (in calculator order) and statistic a Turn ability's DC counts, or null if unreadable.</summary>
+        private static string ProgressionShape(BlueprintAbility ability)
+        {
+            BlueprintComponent[] calculators = ability == null ? Array.Empty<BlueprintComponent>() :
+                (ability.ComponentsArray ?? Array.Empty<BlueprintComponent>()).Where(value => value is ContextAbilityParamsCalculator).ToArray();
+            return calculators.Length == 1 ? CalculatorShape(calculators[0]) : null;
+        }
+
+        private static string CalculatorShape(BlueprintComponent calculator)
+        {
+            BlueprintCharacterClass[] classes;
+            StatType stat;
+            if (!ReadCalculator(calculator, out classes, out stat)) return null;
+            return string.Join(" + ", classes.Select(value => value.name).ToArray()) + "; " + stat;
+        }
+
+        /// <summary>
+        /// Destroys a constructed Turn ability that never reached the registry, with every component it
+        /// does not share with its donor (CreateAbility gives it only fresh ones; the donor's stay live).
+        /// </summary>
+        private static void DestroyConstructed(BlueprintAbility ability, BlueprintAbility donor)
+        {
+            var shared = new HashSet<BlueprintComponent>(donor == null ? Array.Empty<BlueprintComponent>() :
+                donor.ComponentsArray ?? Array.Empty<BlueprintComponent>());
+            foreach (BlueprintComponent component in ability.ComponentsArray ?? Array.Empty<BlueprintComponent>())
+                if (component != null && !shared.Contains(component)) UnityEngine.Object.DestroyImmediate(component);
+            UnityEngine.Object.DestroyImmediate(ability);
         }
 
         private static string ExtraRouteDrift(BlueprintAbility harm, BlueprintAbilityResource resource)
@@ -370,17 +451,45 @@ namespace KingmakerGunslinger.TurnUndead
             internal string PoolText { get; private set; }
         }
 
+        /// <summary>
+        /// Constructs one Turn ability. It owns every Unity object it allocates until it returns: if any
+        /// step throws, those objects are destroyed before the exception leaves (the donor is never touched).
+        /// </summary>
         private static BlueprintAbility CreateAbility(TurnUndeadSourceContract contract,
             TurnUndeadRoute route, TurnUndeadDcPlan dc, BlueprintCharacterClass dcClass, BlueprintFeature sourceFeature,
             BlueprintFeature feat, BlueprintFeature undeadType, BlueprintBuff fleeing,
             Sprite icon, bool menuChild)
         {
+            var owned = new List<UnityEngine.Object>();
+            try
+            {
+                return BuildAbility(contract, route, dc, sourceFeature, feat, undeadType, fleeing, icon, menuChild, owned);
+            }
+            catch
+            {
+                foreach (UnityEngine.Object value in owned)
+                    if (value != null) UnityEngine.Object.DestroyImmediate(value);
+                throw;
+            }
+        }
+
+        private static T Own<T>(List<UnityEngine.Object> owned, T value) where T : UnityEngine.Object
+        {
+            if (value != null) owned.Add(value);
+            return value;
+        }
+
+        private static BlueprintAbility BuildAbility(TurnUndeadSourceContract contract,
+            TurnUndeadRoute route, TurnUndeadDcPlan dc, BlueprintFeature sourceFeature,
+            BlueprintFeature feat, BlueprintFeature undeadType, BlueprintBuff fleeing,
+            Sprite icon, bool menuChild, List<UnityEngine.Object> owned)
+        {
             BlueprintAbility harm = route.Harm;
             string stem = "KMG_TurnUndead_" + route.Key +
                 (menuChild ? "_MenuChild" : "_Ability");
-            BlueprintAbility result = BlueprintCloneService.Clone(harm, stem);
+            BlueprintAbility result = Own(owned, BlueprintCloneService.Clone(harm, stem));
             string statName = contract.DcStat == TurnUndeadDcStat.Wisdom ? "Wisdom" : "Charisma";
-            BlueprintComponent parameters = dc.Create();
+            BlueprintComponent parameters = Own(owned, dc.Create());
             BlueprintCharacterClass[] progression;
             StatType ignored;
             ReadCalculator(parameters, out progression, out ignored);
@@ -414,7 +523,7 @@ namespace KingmakerGunslinger.TurnUndead
 
             components.Add(parameters);
 
-            var resourceLogic = ScriptableObject.CreateInstance<AbilityResourceLogic>();
+            var resourceLogic = Own(owned, ScriptableObject.CreateInstance<AbilityResourceLogic>());
             resourceLogic.name = "$KMG_TurnUndead_" + route.Key + "_Resource";
             resourceLogic.RequiredResource = route.Resource;
             resourceLogic.IsSpendResource = true;
@@ -424,7 +533,7 @@ namespace KingmakerGunslinger.TurnUndead
             components.Add(resourceLogic);
 
             AbilityTargetsAround around = native.OfType<AbilityTargetsAround>().Single();
-            AbilityTargetsAround targets = UnityEngine.Object.Instantiate(around);
+            AbilityTargetsAround targets = Own(owned, UnityEngine.Object.Instantiate(around));
             targets.name = "$KMG_TurnUndead_" + route.Key + "_Targets";
             SetField(targets, "m_Condition", new ConditionsChecker
             {
@@ -477,7 +586,7 @@ namespace KingmakerGunslinger.TurnUndead
                     }
                 }
             };
-            var effect = ScriptableObject.CreateInstance<AbilityEffectRunAction>();
+            var effect = Own(owned, ScriptableObject.CreateInstance<AbilityEffectRunAction>());
             effect.name = "$KMG_TurnUndead_" + route.Key + "_Effect";
             effect.SavingThrowType = SavingThrowType.Unknown;
             effect.Actions = new ActionList
@@ -517,28 +626,28 @@ namespace KingmakerGunslinger.TurnUndead
 
             foreach (AbilitySpawnFx fx in native.OfType<AbilitySpawnFx>())
             {
-                AbilitySpawnFx copy = UnityEngine.Object.Instantiate(fx);
+                AbilitySpawnFx copy = Own(owned, UnityEngine.Object.Instantiate(fx));
                 copy.name = "$KMG_TurnUndead_" + route.Key + "_Fx";
                 components.Add(copy);
             }
             foreach (AbilityCasterAlignment alignment in native.OfType<AbilityCasterAlignment>())
             {
-                AbilityCasterAlignment copy = UnityEngine.Object.Instantiate(alignment);
+                AbilityCasterAlignment copy = Own(owned, UnityEngine.Object.Instantiate(alignment));
                 copy.name = "$KMG_TurnUndead_" + route.Key + "_Alignment";
                 components.Add(copy);
             }
 
             // Execution requires both the feat and this exact source. Two
             // single-fact checkers: the native NeedsAll mode only tests the last.
-            components.Add(CasterHas("$KMG_TurnUndead_" + route.Key + "_RequiresFeat", feat));
-            components.Add(CasterHas("$KMG_TurnUndead_" + route.Key + "_RequiresSource",
-                sourceFeature));
+            components.Add(Own(owned, CasterHas("$KMG_TurnUndead_" + route.Key + "_RequiresFeat", feat)));
+            components.Add(Own(owned, CasterHas("$KMG_TurnUndead_" + route.Key + "_RequiresSource",
+                sourceFeature)));
             if (menuChild)
             {
                 // Variant menus show a child only when both facts are present.
-                components.Add(ShowIf("$KMG_TurnUndead_" + route.Key + "_ShowIfFeat", feat));
-                components.Add(ShowIf("$KMG_TurnUndead_" + route.Key + "_ShowIfSource",
-                    sourceFeature));
+                components.Add(Own(owned, ShowIf("$KMG_TurnUndead_" + route.Key + "_ShowIfFeat", feat)));
+                components.Add(Own(owned, ShowIf("$KMG_TurnUndead_" + route.Key + "_ShowIfSource",
+                    sourceFeature)));
             }
             result.ComponentsArray = components.ToArray();
             return result;
@@ -602,12 +711,25 @@ namespace KingmakerGunslinger.TurnUndead
             return new TurnUndeadDcPlan("fallback: " + drift, native);
         }
 
+        /// <summary>
+        /// A configured copy of the donor's CotW progression calculator. The copy belongs to this method
+        /// until it returns: if configuring it throws, the copy is destroyed here (the caller never receives
+        /// it) and the donor's calculator is left as it was.
+        /// </summary>
         private static BlueprintComponent CopyProgression(BlueprintComponent donor, string key, StatType stat)
         {
             BlueprintComponent copy = UnityEngine.Object.Instantiate(donor);
-            copy.name = "$KMG_TurnUndead_" + key + "_Dc";
-            SetField(copy, "StatType", stat);
-            return copy;
+            try
+            {
+                copy.name = "$KMG_TurnUndead_" + key + "_Dc";
+                SetField(copy, "StatType", stat);
+                return copy;
+            }
+            catch
+            {
+                UnityEngine.Object.DestroyImmediate(copy);
+                throw;
+            }
         }
 
         /// <summary>
@@ -757,48 +879,74 @@ namespace KingmakerGunslinger.TurnUndead
                 set.Fleeing.ComponentsArray[0].name != TurnUndeadFleeingState.ComponentName)
                 throw new InvalidOperationException("Turn Undead flight must carry only its owned state component.");
             foreach (TurnUndeadSourceBlueprints source in set.Sources)
-                foreach (var check in new[]
-                {
-                    new { Ability = source.Direct, Harm = source.NativeHarm, Resource = source.Contract.ResourceGuid, Cost = source.Contract.ResourceCost },
-                    new { Ability = source.MenuChild, Harm = source.NativeHarm, Resource = source.Contract.ResourceGuid, Cost = source.Contract.ResourceCost },
-                    new { Ability = source.ExtraMenuChild, Harm = source.ExtraHarm, Resource = TurnUndeadSourceCatalog.PaladinExtraResourceGuid, Cost = TurnUndeadSourceCatalog.PaladinExtraCost },
-                }.Where(value => value.Ability != null))
-                {
-                    BlueprintAbility ability = check.Ability;
-                    AbilityResourceLogic resource = ability.ComponentsArray.OfType<AbilityResourceLogic>().Single();
-                    BlueprintComponent[] calculators = ability.ComponentsArray.Where(value => value is ContextAbilityParamsCalculator).ToArray();
-                    BlueprintComponent[] donorCalculators = check.Harm.ComponentsArray.Where(value => value is ContextAbilityParamsCalculator).ToArray();
-                    BlueprintCharacterClass[] classes, donorClasses;
-                    StatType stat, donorStat;
-                    // A native single-class calculator names exactly the source class (vanilla, or a reported
-                    // fallback); a copied CotW progression lists exactly the donor's classes.
-                    bool dcValid = calculators.Length == 1 && ReadCalculator(calculators[0], out classes, out stat) &&
-                        classes.Any(value => value.AssetGuid == source.Contract.DcClassGuid) &&
-                        stat == (source.Contract.DcStat == TurnUndeadDcStat.Wisdom ? StatType.Wisdom : StatType.Charisma) &&
-                        (calculators[0] is ContextCalculateAbilityParamsBasedOnClass ? classes.Length == 1 :
-                            donorCalculators.Length == 1 && ReadCalculator(donorCalculators[0], out donorClasses, out donorStat) &&
-                            classes.SequenceEqual(donorClasses));
-                    AbilityEffectRunAction effect = ability.ComponentsArray.OfType<AbilityEffectRunAction>().Single();
-                    ContextActionApplyBuff[] applications = TurnApplications(effect, NativeSelectiveChannel(check.Harm));
-                    if (ability.Type != AbilityType.Supernatural ||
-                        ability.ActionType != UnitCommand.CommandType.Standard ||
-                        ability.AvailableMetamagic != 0 || ability.Parent != null ||
-                        !ReferenceEquals(ability.Icon, actionIcon) ||
-                        resource.RequiredResource == null ||
-                        resource.RequiredResource.AssetGuid != check.Resource ||
-                        resource.Amount != check.Cost || !resource.IsSpendResource || !dcValid ||
-                        effect.SavingThrowType != SavingThrowType.Unknown || applications == null ||
-                        applications.Any(apply => !ReferenceEquals(apply.Buff, set.Fleeing) ||
-                            apply.DurationValue.Rate != DurationRate.Minutes ||
-                            apply.DurationValue.BonusValue.Value != TurnUndeadRules.DurationMinutes) ||
-                        ability.ComponentsArray.OfType<ContextRankConfig>().Any() ||
-                        ability.ComponentsArray.OfType<AbilityCasterHasFacts>().Count() != 2 ||
-                        ability.ComponentsArray.Intersect(check.Harm.ComponentsArray).Any() ||
-                        ability.ComponentsArray.Select(value => value.name).Distinct().Count() !=
-                            ability.ComponentsArray.Length)
-                        throw new InvalidOperationException("Turn Undead (" +
-                            source.Contract.DisplayName + ") ability contract is incomplete.");
-                }
+            {
+                ValidateAbility(source.Contract, source.Direct, source.NativeHarm, source.Contract.ResourceGuid,
+                    source.Contract.ResourceCost, set.Fleeing, actionIcon);
+                ValidateAbility(source.Contract, source.MenuChild, source.NativeHarm, source.Contract.ResourceGuid,
+                    source.Contract.ResourceCost, set.Fleeing, actionIcon);
+                if (source.ExtraMenuChild == null) continue;
+                // Already checked inside the optional route's boundary; re-checked with the whole set.
+                ValidateAbility(source.Contract, source.ExtraMenuChild, source.ExtraHarm,
+                    TurnUndeadSourceCatalog.PaladinExtraResourceGuid, TurnUndeadSourceCatalog.PaladinExtraCost,
+                    set.Fleeing, actionIcon);
+                RequireSameProgression(source.Contract, source.ExtraMenuChild, source.Direct);
+            }
+        }
+
+        /// <summary>
+        /// The complete contract of one constructed Turn ability against its donor harm channel, its pool
+        /// and cost, and the shared flight buff. The final whole-set validation and the optional extra
+        /// route's own boundary (before registration) run this same check. Throws naming every broken term.
+        /// </summary>
+        private static void ValidateAbility(TurnUndeadSourceContract contract, BlueprintAbility ability,
+            BlueprintAbility harm, string resourceGuid, int cost, BlueprintBuff fleeing, Sprite actionIcon)
+        {
+            var broken = new List<string>();
+            BlueprintComponent[] components = ability.ComponentsArray ?? Array.Empty<BlueprintComponent>();
+            BlueprintComponent[] donorComponents = harm.ComponentsArray ?? Array.Empty<BlueprintComponent>();
+            AbilityResourceLogic[] resources = components.OfType<AbilityResourceLogic>().ToArray();
+            AbilityResourceLogic resource = resources.Length == 1 ? resources[0] : null;
+            BlueprintComponent[] calculators = components.Where(value => value is ContextAbilityParamsCalculator).ToArray();
+            BlueprintComponent[] donorCalculators = donorComponents.Where(value => value is ContextAbilityParamsCalculator).ToArray();
+            BlueprintCharacterClass[] classes, donorClasses;
+            StatType stat, donorStat;
+            // A native single-class calculator names exactly the source class (vanilla, or a reported
+            // fallback); a copied CotW progression lists exactly the donor's classes.
+            bool dcValid = calculators.Length == 1 && ReadCalculator(calculators[0], out classes, out stat) &&
+                classes.Any(value => value.AssetGuid == contract.DcClassGuid) &&
+                stat == (contract.DcStat == TurnUndeadDcStat.Wisdom ? StatType.Wisdom : StatType.Charisma) &&
+                (calculators[0] is ContextCalculateAbilityParamsBasedOnClass ? classes.Length == 1 :
+                    donorCalculators.Length == 1 && ReadCalculator(donorCalculators[0], out donorClasses, out donorStat) &&
+                    classes.SequenceEqual(donorClasses));
+            AbilityEffectRunAction[] effects = components.OfType<AbilityEffectRunAction>().ToArray();
+            ContextActionApplyBuff[] applications = null;
+            if (effects.Length == 1)
+            {
+                try { applications = TurnApplications(effects[0], NativeSelectiveChannel(harm)); }
+                catch (InvalidOperationException) { applications = null; }
+            }
+            if (ability.Type != AbilityType.Supernatural || ability.ActionType != UnitCommand.CommandType.Standard ||
+                ability.AvailableMetamagic != 0 || ability.Parent != null)
+                broken.Add("ability type, action, metamagic or parent");
+            if (!ReferenceEquals(ability.Icon, actionIcon)) broken.Add("action icon");
+            if (resource == null || resource.RequiredResource == null || resource.RequiredResource.AssetGuid != resourceGuid ||
+                resource.Amount != cost || !resource.IsSpendResource)
+                broken.Add("pool and cost");
+            if (!dcValid) broken.Add("DC calculator");
+            if (effects.Length != 1 || effects[0].SavingThrowType != SavingThrowType.Unknown || applications == null ||
+                applications.Any(apply => !ReferenceEquals(apply.Buff, fleeing) ||
+                    apply.DurationValue.Rate != DurationRate.Minutes ||
+                    apply.DurationValue.BonusValue.Value != TurnUndeadRules.DurationMinutes))
+                broken.Add("selective save structure and flight application");
+            if (components.OfType<ContextRankConfig>().Any()) broken.Add("a copied rank config");
+            if (components.OfType<AbilityCasterHasFacts>().Count() != 2) broken.Add("feat and source checks");
+            if (components.Intersect(donorComponents).Any()) broken.Add("a component shared with the donor");
+            if (components.Any(value => value == null) ||
+                components.Select(value => value.name).Distinct().Count() != components.Length)
+                broken.Add("distinct component names");
+            if (broken.Count != 0)
+                throw new InvalidOperationException("Turn Undead (" + contract.DisplayName + ", " + ability.name +
+                    ") ability contract is incomplete: " + string.Join(", ", broken.ToArray()) + ".");
         }
 
         private static void SetField(object instance, string name, object value)

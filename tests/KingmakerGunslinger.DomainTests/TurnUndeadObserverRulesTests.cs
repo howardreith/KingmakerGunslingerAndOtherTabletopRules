@@ -115,18 +115,19 @@ namespace KingmakerGunslinger.DomainTests
                 "The Animate Dead skeleton is mindless and no longer an owner-review case.");
             var priest = TurnUndeadClassificationPolicy.Classify(new TurnUndeadUnitRecord("fe662d20a0272bb4ea66bef675b4b52d",
                 "e2fc4028eca4b40448e0339964d93b87", new string[0]));
-            Assertions.True(priest.Mind == TurnUndeadMind.Mindless && priest.OwnerReview,
-                "A spellcasting dread zombie cyclops priest stays a provisional owner-review default.");
+            Assertions.True(priest.Mind == TurnUndeadMind.Intelligent && !priest.OwnerReview,
+                "The spellcasting dread zombie cyclops priest is intelligent by the owner's 2026-11-28 decision.");
             var beast = TurnUndeadClassificationPolicy.Classify(new TurnUndeadUnitRecord("f68391521a2175647ab311fc64108574",
                 TurnUndeadClassificationPolicy.SkeletonType, new string[0]));
-            Assertions.True(beast.Mind == TurnUndeadMind.Mindless && beast.OwnerReview,
-                "The Bloody Bones Beast stays a provisional owner-review default.");
+            Assertions.True(beast.Mind == TurnUndeadMind.Intelligent && !beast.OwnerReview,
+                "The Bloody Bones Beast is intelligent by the owner's 2026-11-28 decision.");
             var champion = TurnUndeadClassificationPolicy.Classify(new TurnUndeadUnitRecord("209f78dd464984c40b1eb43fabdab5a0",
                 TurnUndeadClassificationPolicy.SkeletonType, new string[0]));
             Assertions.Equal(TurnUndeadMind.Intelligent, champion.Mind, "The summoned greater skeletal champion stays intelligent.");
             var mage = TurnUndeadClassificationPolicy.Classify(new TurnUndeadUnitRecord("976d4937eb2620c4baf465bb6c7a00a7",
                 TurnUndeadClassificationPolicy.SkeletonType, new string[0]));
-            Assertions.True(mage.OwnerReview, "A skeleton without a tabletop identity remains an owner-review default.");
+            Assertions.True(mage.Mind == TurnUndeadMind.Intelligent && !mage.OwnerReview,
+                "The Skeleton Mage is intelligent (skeletal mage adaptation) by the owner's 2026-11-28 decision.");
         }
     }
 }

@@ -540,9 +540,18 @@ namespace KmgLoaderCompatHarness
 
         /// <summary>The abandon-interrupt cases; null runs the standard three.</summary>
         private List<DriverCase> driverCases;
-        /// <summary>Set while the driver waits for a closed child's deferred unit destruction (an interruption point).</summary>
+        /// <summary>
+        /// Set only while units a closed child spawned are actually still awaiting destruction (an interruption point);
+        /// <see cref="pendingDestruction"/> holds their live count at the start of the current frame.
+        /// </summary>
         private bool awaitingDestruction;
+        private int pendingDestruction;
         private bool stoppedOnCleanupFailure;
+        /// <summary>A separate cleanup failure the recording probe's first outer case gives its driver (null: none).</summary>
+        private string recordingSeparateFailure;
+        /// <summary>Outer recording cases this probe started.</summary>
+        private int recordingCasesStarted;
+        internal const string SeparateMarker = "separate test cleanup failure (recording stop check)";
         private UnitEntityData[] lastSilenced = new UnitEntityData[0], lastSpawned = new UnitEntityData[0];
 
         /// <summary>
@@ -607,13 +616,21 @@ namespace KmgLoaderCompatHarness
                     stoppedOnCleanupFailure = true;
                     problems.Add(owner + ": genuine cleanup failure; no further case runs: " + string.Join("; ", genuine));
                 }
-                // The window in which an earlier driver lost a closed child's outcome: it always lasts at least one
-                // frame (and until deferred unit destruction completes), so an interruption can land in it.
-                awaitingDestruction = true;
-                int frames = 0;
-                do { frames++; yield return null; }
-                while (frames < 30 && lastSpawned.Any(u => u != null && !u.Destroyed));
+                // The window in which an earlier driver lost a closed child's outcome: open only while units the
+                // closed child spawned are still awaiting destruction (an interrupted child's Release requests it and
+                // the engine completes it on a later frame), with their live count published for an observer.
+                int frames = 0, pendingAtWindow = lastSpawned.Count(u => u != null && !u.Destroyed);
+                while (frames < 30)
+                {
+                    int pending = lastSpawned.Count(u => u != null && !u.Destroyed);
+                    if (pending == 0) break;
+                    pendingDestruction = pending;
+                    awaitingDestruction = true;
+                    frames++;
+                    yield return null;
+                }
                 awaitingDestruction = false;
+                pendingDestruction = 0;
                 string nextRefusal = null;
                 try
                 {
@@ -627,7 +644,8 @@ namespace KmgLoaderCompatHarness
                     ["pauseAfterRelease"] = Game.Instance.IsPaused, ["silenced"] = lastSilenced.Length,
                     ["brainsRestored"] = lastSilenced.Count(u => u != null && !u.Destroyed && u.IsBrainActive),
                     ["nestedSubscriptionReleased"] = nested != null && nested.subscription == null,
-                    ["spawned"] = lastSpawned.Length, ["spawnedRemaining"] = lastSpawned.Count(u => u != null && !u.Destroyed),
+                    ["spawned"] = lastSpawned.Length, ["pendingDestructionAtWindow"] = pendingAtWindow, ["windowFrames"] = frames,
+                    ["spawnedRemaining"] = lastSpawned.Count(u => u != null && !u.Destroyed),
                     ["testFailure"] = outcome.TestFailure, ["isolationRestored"] = outcome.IsolationRestored,
                     ["cleanupFailures"] = Strings(outcome.Cleanup.Failures), ["nextProbeRefusal"] = nextRefusal
                 };
@@ -655,18 +673,22 @@ namespace KmgLoaderCompatHarness
         }
 
         /// <summary>
-        /// The driver's own recording, checked from outside through a further probe slot. Its abandon child carries a
-        /// cleanup failure the driver does not expect (the distinct marker). (1) The driver is interrupted after that
-        /// child's slot has closed, while it waits for deferred unit destruction: the outer outcome must carry the
-        /// failure as unrestored isolation and refuse the next probe. (2) The driver continues instead, with a second
-        /// case queued: it must stop before that case, with the same unrestored verdict. Real state must be restored.
-        /// This check expects only the distinct marker, so it does not count it against itself.
+        /// The driver's own recording, checked from outside through a further probe slot. The driver interrupts its
+        /// abandon child after the nested probe's first yield, so the child's Release requests destruction of the
+        /// units it spawned while they still exist; that child carries a cleanup failure the driver does not expect
+        /// (the distinct marker). (1) The driver is interrupted while those units are still awaiting destruction: the
+        /// pending count is measured here at the interruption and must be positive; the outer outcome must carry the
+        /// distinct failure as unrestored isolation, refuse the next probe, and the units must still be removed.
+        /// (2) The driver continues instead, with a second case queued: it must stop before that case, with the same
+        /// unrestored verdict. This check expects only the distinct marker; any other cleanup failure in an outer
+        /// case is unexpected: it is kept for this probe's own verdict and no further outer case starts.
         /// </summary>
         private IEnumerable<object> AbandonInterruptRecording()
         {
             droppedChildMarker = DistinctMarker;
             var cases = new JArray();
             result["abandonInterruptRecording"] = cases;
+            bool firstCase = true;
             foreach (bool interrupt in new[] { true, false })
             {
                 Game.Instance.IsPaused = false;
@@ -675,30 +697,48 @@ namespace KmgLoaderCompatHarness
                 var driver = new TurnUndeadProbe("abandon-interrupt")
                 {
                     driverCases = interrupt
-                        ? new List<DriverCase> { new DriverCase { Interrupt = false, Inject = DistinctMarker } }
-                        : new List<DriverCase> { new DriverCase { Interrupt = false, Inject = DistinctMarker }, new DriverCase { Interrupt = true, Inject = null } }
+                        ? new List<DriverCase> { new DriverCase { Interrupt = true, Inject = DistinctMarker } }
+                        : new List<DriverCase> { new DriverCase { Interrupt = true, Inject = DistinctMarker }, new DriverCase { Interrupt = true, Inject = null } },
+                    injectedCleanupFailure = firstCase ? recordingSeparateFailure : null
                 };
+                firstCase = false;
                 string owner = interrupt ? "driver-interrupted-during-deferred-destruction" : "driver-continued-after-failure";
+                recordingCasesStarted++;
                 slot.Begin(owner, driver);
                 ProbeOutcome outcome = null;
                 bool interrupted = false;
-                int polls = 0;
+                int polls = 0, pendingAtInterruption = -1, windowObservations = 0;
                 while (outcome == null && polls++ < 2400)
                 {
+                    outcome = slot.Poll(owner);
+                    if (outcome != null) break;
+                    // Checked in the same frame the driver yielded: the engine completes a requested unit destruction
+                    // about one frame later, so the pending count is read while the driver is suspended in its window.
                     if (interrupt && driver.awaitingDestruction)
                     {
-                        interrupted = true;
-                        outcome = slot.Abandon("interrupted after the driver's child slot closed, while destruction is deferred");
-                        break;
+                        windowObservations++;
+                        pendingAtInterruption = driver.lastSpawned.Count(u => u != null && !u.Destroyed);
+                        if (pendingAtInterruption > 0)
+                        {
+                            interrupted = true;
+                            outcome = slot.Abandon("interrupted after the driver's child slot closed, with " + pendingAtInterruption + " unit(s) awaiting destruction");
+                            break;
+                        }
                     }
-                    outcome = slot.Poll(owner);
-                    if (outcome == null) yield return null;
+                    yield return null;
                 }
                 if (outcome == null) { outcome = slot.Abandon("timed out"); problems.Add(owner + ": the driver did not finish"); }
+                // The outer case's outcome belongs to this probe at once; anything but the distinct marker stops the loop.
                 RecordSlotOutcome(outcome, owner);
+                string[] unexpected = outcome.Cleanup.Failures.Where(f => f.IndexOf(DistinctMarker, StringComparison.Ordinal) < 0).ToArray();
+                if (unexpected.Length != 0)
+                {
+                    stoppedOnCleanupFailure = true;
+                    problems.Add(owner + ": unexpected cleanup failure; no further recording case runs: " + string.Join("; ", unexpected));
+                }
                 UnitEntityData[] silencedUnits = driver.lastSilenced, spawned = driver.lastSpawned;
-                int frames = 0;
-                while (frames < 30 && spawned.Any(u => u != null && !u.Destroyed)) { frames++; yield return null; }
+                int framesUntilRemoved = 0;
+                while (framesUntilRemoved < 30 && spawned.Any(u => u != null && !u.Destroyed)) { framesUntilRemoved++; yield return null; }
                 string nextRefusal = null;
                 try
                 {
@@ -710,59 +750,120 @@ namespace KmgLoaderCompatHarness
                 var row = new JObject
                 {
                     ["case"] = owner, ["interruptedDuringDeferredDestruction"] = interrupted, ["polls"] = polls,
+                    ["pendingDestructionAtInterruption"] = pendingAtInterruption, ["windowObservations"] = windowObservations,
+                    ["spawned"] = spawned.Length, ["framesUntilRemoved"] = framesUntilRemoved,
                     ["driverCasesStarted"] = driverRows == null ? 0 : driverRows.Count + (interrupted ? 1 : 0),
                     ["driverStoppedOnFailure"] = driver.stoppedOnCleanupFailure,
                     ["testFailure"] = outcome.TestFailure, ["isolationRestored"] = outcome.IsolationRestored,
-                    ["cleanupFailures"] = Strings(outcome.Cleanup.Failures), ["nextProbeRefusal"] = nextRefusal,
-                    ["pauseAfterRelease"] = Game.Instance.IsPaused, ["silenced"] = silencedUnits.Length,
+                    ["cleanupFailures"] = Strings(outcome.Cleanup.Failures), ["unexpectedFailures"] = Strings(unexpected),
+                    ["nextProbeRefusal"] = nextRefusal, ["pauseAfterRelease"] = Game.Instance.IsPaused, ["silenced"] = silencedUnits.Length,
                     ["brainsRestored"] = silencedUnits.Count(u => u != null && !u.Destroyed && u.IsBrainActive),
                     ["spawnedRemaining"] = spawned.Count(u => u != null && !u.Destroyed)
                 };
                 cases.Add(row);
-                if (interrupt && !interrupted) problems.Add(owner + ": the driver was never caught waiting for deferred destruction");
+                if (interrupt && (!interrupted || pendingAtInterruption <= 0)) problems.Add(owner + ": the driver was never interrupted with units awaiting destruction (" + windowObservations + " window observations)");
                 if (outcome.IsolationRestored) problems.Add(owner + ": a genuine child cleanup failure produced a restored driver verdict");
                 if (!outcome.Cleanup.Failures.Any(f => f.IndexOf(DistinctMarker, StringComparison.Ordinal) >= 0)) problems.Add(owner + ": the distinct cleanup failure did not reach the driver's outcome");
-                if (!TurnUndeadObserverRules.OnlyInjected(outcome.Cleanup.Failures, DistinctMarker)) problems.Add(owner + ": unexpected cleanup failures: " + string.Join("; ", outcome.Cleanup.Failures.ToArray()));
                 if (nextRefusal == null || nextRefusal.IndexOf("isolation was not restored", StringComparison.Ordinal) < 0) problems.Add(owner + ": the next probe was not refused");
                 if (!interrupt && (!driver.stoppedOnCleanupFailure || driverRows == null || driverRows.Count != 1)) problems.Add(owner + ": the driver did not stop before its second case");
                 if (!interrupt && (outcome.TestFailure == null || outcome.TestFailure.IndexOf("no further case runs", StringComparison.Ordinal) < 0)) problems.Add(owner + ": the driver's verdict does not report the genuine cleanup failure");
                 if (Game.Instance.IsPaused) problems.Add(owner + ": the prior pause flag (false) was not restored");
                 if (silencedUnits.Length == 0 || silencedUnits.Any(u => u != null && !u.Destroyed && !u.IsBrainActive)) problems.Add(owner + ": silenced brains were not observed restored");
-                if (spawned.Any(u => u != null && !u.Destroyed)) problems.Add(owner + ": spawned units left");
+                if (spawned.Length == 0 || spawned.Any(u => u != null && !u.Destroyed)) problems.Add(owner + ": spawned units were not observed removed");
+                if (stoppedOnCleanupFailure) yield break;
             }
         }
 
-        // ---------------------------------------------------------------- CotW registration failure boundary (isolated donors)
+        /// <summary>
+        /// The recording probe's own stop rule, checked from outside through a further probe slot: its first outer
+        /// case returns the expected distinct marker plus a separate cleanup failure (from that case's driver). Exactly
+        /// one outer case may start, the separate failure must survive the recording probe's release into this slot's
+        /// outcome as unrestored isolation, and the slot must refuse reuse. This check expects only the separate marker.
+        /// </summary>
+        private IEnumerable<object> AbandonInterruptRecordingStop()
+        {
+            droppedChildMarker = SeparateMarker;
+            Game.Instance.IsPaused = false;
+            var slot = new ProbeSlot();
+            childSlots.Add(slot);
+            var recording = new TurnUndeadProbe("abandon-interrupt-recording") { recordingSeparateFailure = SeparateMarker };
+            const string owner = "recording-with-separate-failure";
+            slot.Begin(owner, recording);
+            ProbeOutcome outcome = null;
+            int polls = 0;
+            while (outcome == null && polls++ < 4800)
+            {
+                outcome = slot.Poll(owner);
+                if (outcome == null) yield return null;
+            }
+            if (outcome == null) { outcome = slot.Abandon("timed out"); problems.Add(owner + ": the recording probe did not finish"); }
+            RecordSlotOutcome(outcome, owner);
+            string nextRefusal = null;
+            try
+            {
+                slot.Begin("after " + owner, new TurnUndeadProbe("contracts"));
+                slot.Terminate("after " + owner, "not run");
+            }
+            catch (InvalidOperationException e) { nextRefusal = e.Message; }
+            var rows = (JArray)((JObject)recording.Result)["abandonInterruptRecording"];
+            JObject first = rows == null || rows.Count == 0 ? null : (JObject)rows[0];
+            string[] other = outcome.Cleanup.Failures.Where(f => f.IndexOf(SeparateMarker, StringComparison.Ordinal) < 0).ToArray();
+            result["abandonInterruptRecordingStop"] = new JObject
+            {
+                ["outerCasesStarted"] = recording.recordingCasesStarted, ["outerCaseRows"] = rows == null ? 0 : rows.Count,
+                ["stoppedOnCleanupFailure"] = recording.stoppedOnCleanupFailure, ["testFailure"] = outcome.TestFailure,
+                ["isolationRestored"] = outcome.IsolationRestored, ["cleanupFailures"] = Strings(outcome.Cleanup.Failures),
+                ["nextProbeRefusal"] = nextRefusal, ["pauseAfterRelease"] = Game.Instance.IsPaused, ["firstCase"] = first
+            };
+            if (recording.recordingCasesStarted != 1 || rows == null || rows.Count != 1) problems.Add("the recording probe started " + recording.recordingCasesStarted + " outer cases after an unexpected cleanup failure, expected exactly one");
+            if (!recording.stoppedOnCleanupFailure) problems.Add("the recording probe did not record its stop on the unexpected failure");
+            if (!outcome.Cleanup.Failures.Any(f => f.IndexOf(SeparateMarker, StringComparison.Ordinal) >= 0)) problems.Add("the separate cleanup failure did not survive the recording probe's release");
+            if (other.Length != 0) problems.Add("cleanup failures other than the separate one reached this slot: " + string.Join("; ", other));
+            if (outcome.IsolationRestored) problems.Add("the recording probe's outcome reported restored isolation despite the separate failure");
+            if (nextRefusal == null || nextRefusal.IndexOf("isolation was not restored", StringComparison.Ordinal) < 0) problems.Add("the slot did not refuse reuse after the recording probe");
+            if (outcome.TestFailure == null || outcome.TestFailure.IndexOf("no further recording case runs", StringComparison.Ordinal) < 0) problems.Add("the recording probe's verdict does not report its stop");
+            if (first == null || !(bool)first["interruptedDuringDeferredDestruction"] || (int)first["pendingDestructionAtInterruption"] <= 0 || (int)first["spawnedRemaining"] != 0)
+                problems.Add("the single outer case did not interrupt with units pending and then observe them removed: " + (first == null ? "no row" : first.ToString(Newtonsoft.Json.Formatting.None)));
+            if (Game.Instance.IsPaused) problems.Add("the prior pause flag (false) was not restored");
+        }
+
+        // ---------------------------------------------------------------- CotW registration failure boundary
 
         /// <summary>
-        /// Drives the product's own DC-calculator plan and paladin extra-route builder (the code registration uses)
-        /// with isolated donors: healthy copies keep the CotW channel progression; a donor with an unsupported
-        /// calculator shape (two calculators) makes a core source fall back to its class level with a report, and
-        /// makes the optional extra route unavailable with a report, without an exception; a failing registration
-        /// delegate is contained the same way. The live registration is then checked intact.
+        /// Drives the product's DC-calculator plan with isolated donors, and the product's complete registration
+        /// (TurnUndeadBlueprints.Register, with its final whole-set validation) against a private copy of the blueprint
+        /// library whose CotW paladin extra harm is replaced by an isolated donor. The private library holds every live
+        /// blueprint except the Turn identities themselves, so registration reuses the real native donors and stable
+        /// GUIDs without touching the live library. Each run's objects are owned by this probe from the moment
+        /// registration returns, released right after the run, and checked destroyed; donor components stay live.
         /// </summary>
         private IEnumerable<object> CotwRegistrationBoundary()
         {
             Assembly product = ProductProbes.Entry().Assembly;
             Type blueprints = product.GetType("KingmakerGunslinger.TurnUndead.TurnUndeadBlueprints", true);
-            Type sourceType = product.GetType("KingmakerGunslinger.TurnUndead.TurnUndeadSourceBlueprints", true);
-            MethodInfo plan = blueprints.GetMethod("PlanDcCalculator", Any);
-            MethodInfo build = blueprints.GetMethod("BuildPaladinExtra", Any);
+            Type registryType = product.GetType("KingmakerGunslinger.Blueprints.BlueprintRegistry", true);
+            Type manifestType = product.GetType("KingmakerGunslinger.Blueprints.BlueprintManifest", true);
             Type module = product.GetType("KingmakerGunslinger.TurnUndead.TurnUndeadModule", true);
-            if (plan == null || build == null || !CotwLoaded) { problems.Add("a product registration seam or CotW is unavailable"); yield break; }
+            MethodInfo plan = blueprints.GetMethod("PlanDcCalculator", Any);
+            MethodInfo register = blueprints.GetMethod("Register", Any);
+            MethodInfo load = manifestType.GetMethod("Load", Any);
+            FieldInfo contextField = module.GetField("_context", Any);
+            object context = contextField == null ? null : contextField.GetValue(null);
+            if (plan == null || register == null || load == null || context == null || !CotwLoaded) { problems.Add("a product registration seam or CotW is unavailable"); yield break; }
             var steps = new JObject();
             result["registrationBoundary"] = steps;
-            Func<BlueprintAbility, string, bool, BlueprintAbility> isolatedDonor = (source, name, drift) =>
+            Func<BlueprintAbility, string, BlueprintAbility> isolatedDonor = (source, name) =>
             {
                 BlueprintAbility copy = UnityEngine.Object.Instantiate(source);
                 copy.name = "KmgTurnUndeadIsolated_" + name;
                 isolatedObjects.Add(copy);
-                if (drift)
-                {
-                    var second = (ContextCalculateAbilityParamsBasedOnClass)FreshComponent(typeof(ContextCalculateAbilityParamsBasedOnClass), name + "_SecondDc");
-                    copy.ComponentsArray = copy.ComponentsArray.Concat(new BlueprintComponent[] { second }).ToArray();
-                }
                 return copy;
+            };
+            Func<BlueprintAbility, BlueprintAbility> withSecondDc = donor =>
+            {
+                var second = (ContextCalculateAbilityParamsBasedOnClass)FreshComponent(typeof(ContextCalculateAbilityParamsBasedOnClass), donor.name + "_SecondDc");
+                donor.ComponentsArray = donor.ComponentsArray.Concat(new BlueprintComponent[] { second }).ToArray();
+                return donor;
             };
             Func<object, JObject> describePlan = value =>
             {
@@ -776,16 +877,26 @@ namespace KmgLoaderCompatHarness
                 return new JObject { ["status"] = status, ["calculator"] = component.GetType().Name, ["classes"] = new JArray(classes ?? new string[0]), ["stat"] = stat.ToString() };
             };
 
-            // ---- core source calculator plan (cleric), healthy and drifted
+            // ---- core source calculator plan (cleric): healthy, drifted, strict, and a copy whose configuration throws
             object clericContract = Member(SourceOf("Cleric"), "Contract");
             var clericHarm = Blueprint<BlueprintAbility>(ExpectedSources[0].NativeHarm);
             var clericClass = Blueprint<BlueprintCharacterClass>(ClericClass);
-            JObject healthyCore = describePlan(plan.Invoke(null, new object[] { clericContract, "IsolatedCleric", isolatedDonor(clericHarm, "HealthyCleric", false), clericClass, true }));
-            JObject driftCore = describePlan(plan.Invoke(null, new object[] { clericContract, "IsolatedCleric", isolatedDonor(clericHarm, "DriftCleric", true), clericClass, true }));
+            JObject healthyCore = describePlan(plan.Invoke(null, new object[] { clericContract, "IsolatedCleric", isolatedDonor(clericHarm, "HealthyCleric"), clericClass, true }));
+            JObject driftCore = describePlan(plan.Invoke(null, new object[] { clericContract, "IsolatedCleric", withSecondDc(isolatedDonor(clericHarm, "DriftCleric")), clericClass, true }));
             string strictCore = null;
-            try { plan.Invoke(null, new object[] { clericContract, "IsolatedCleric", isolatedDonor(clericHarm, "StrictCleric", true), clericClass, false }); }
+            try { plan.Invoke(null, new object[] { clericContract, "IsolatedCleric", withSecondDc(isolatedDonor(clericHarm, "StrictCleric")), clericClass, false }); }
             catch (TargetInvocationException e) { strictCore = e.InnerException == null ? e.Message : e.InnerException.Message; }
-            steps["coreCalculator"] = new JObject { ["healthy"] = healthyCore, ["drift"] = driftCore, ["strictModeRefusal"] = strictCore };
+            // A calculator named like CotW's but without its StatType field: the product's copy is configured and throws.
+            BlueprintAbility copyFailureDonor = isolatedDonor(clericHarm, "CopyFailureCleric");
+            var unconfigurable = (BlueprintComponent)FreshComponent(typeof(KmgLoaderCompatHarness.CopyFailure.ContextCalculateAbilityParamsBasedOnClasses), "CopyFailureCleric_Dc");
+            copyFailureDonor.ComponentsArray = copyFailureDonor.ComponentsArray.Where(c => !(c is ContextAbilityParamsCalculator)).Concat(new[] { unconfigurable }).ToArray();
+            int unconfigurableBefore = UnityEngine.Resources.FindObjectsOfTypeAll<KmgLoaderCompatHarness.CopyFailure.ContextCalculateAbilityParamsBasedOnClasses>().Length;
+            JObject copyFailureCore = describePlan(plan.Invoke(null, new object[] { clericContract, "IsolatedCleric", copyFailureDonor, clericClass, true }));
+            int unconfigurableAfter = UnityEngine.Resources.FindObjectsOfTypeAll<KmgLoaderCompatHarness.CopyFailure.ContextCalculateAbilityParamsBasedOnClasses>().Length;
+            copyFailureCore["calculatorInstancesBefore"] = unconfigurableBefore;
+            copyFailureCore["calculatorInstancesAfter"] = unconfigurableAfter;
+            copyFailureCore["donorCalculatorLive"] = unconfigurable != null;
+            steps["coreCalculator"] = new JObject { ["healthy"] = healthyCore, ["drift"] = driftCore, ["strictModeRefusal"] = strictCore, ["copyConfigurationFailure"] = copyFailureCore };
             string[] cotwClasses = new[] { ClericClass }.Concat(CotwProgressionClasses).ToArray();
             if ((string)healthyCore["status"] != "progression" || !healthyCore["classes"].Select(c => (string)c).SequenceEqual(cotwClasses))
                 problems.Add("a healthy cleric donor did not keep its CotW channel progression: " + healthyCore.ToString(Newtonsoft.Json.Formatting.None));
@@ -793,88 +904,205 @@ namespace KmgLoaderCompatHarness
                 !driftCore["classes"].Select(c => (string)c).SequenceEqual(new[] { ClericClass }) || (string)driftCore["stat"] != "Charisma")
                 problems.Add("a drifted cleric donor did not fall back to the cleric level with a report: " + driftCore.ToString(Newtonsoft.Json.Formatting.None));
             if (strictCore == null || strictCore.IndexOf("2 DC calculators", StringComparison.Ordinal) < 0) problems.Add("the strict plan did not refuse the drifted donor: " + strictCore);
+            if (!((string)copyFailureCore["status"]).StartsWith("fallback") || ((string)copyFailureCore["status"]).IndexOf("MissingFieldException", StringComparison.Ordinal) < 0)
+                problems.Add("a progression copy whose configuration throws did not fall back with a report: " + copyFailureCore.ToString(Newtonsoft.Json.Formatting.None));
+            if (unconfigurableBefore != 1 || unconfigurableAfter != unconfigurableBefore || unconfigurable == null)
+                problems.Add("the failed progression copy was not destroyed (instances " + unconfigurableBefore + " -> " + unconfigurableAfter + ") or the donor calculator was lost");
             yield return null;
 
-            // ---- optional paladin extra route, healthy, drifted, and with a failing registration
-            object paladinSource = SourceOf("Paladin");
-            object paladinContract = Member(paladinSource, "Contract");
-            var paladinFeature = (BlueprintFeature)Member(paladinSource, "SourceFeature");
-            var extraHarm = Blueprint<BlueprintAbility>(CotwPaladinExtraHarm);
-            var extraPool = Blueprint<BlueprintAbilityResource>(CotwPaladinExtraResource);
+            // ---- complete registration in a private library, per isolated extra-harm donor
+            object liveSet = set;
+            var liveIdentities = new List<BlueprintScriptableObject> { Feat, Fleeing };
+            foreach (object source in (Array)Member(liveSet, "Sources"))
+                foreach (string role in new[] { "Direct", "MenuChild", "ExtraMenuChild" })
+                {
+                    var ability = (BlueprintAbility)Member(source, role);
+                    if (ability != null) liveIdentities.Add(ability);
+                }
+            var liveExtraChild = (BlueprintAbility)Member(SourceOf("Paladin"), "ExtraMenuChild");
+            var liveExtraHarm = Blueprint<BlueprintAbility>(CotwPaladinExtraHarm);
             var paladinClass = Blueprint<BlueprintCharacterClass>(ExpectedSources[1].ClassGuid);
-            var undead = Blueprint<BlueprintFeature>(UndeadType);
-            Sprite icon = Direct("Paladin").Icon;
-            const BindingFlags ctor = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
-            Func<object> isolatedPaladin = () => Activator.CreateInstance(sourceType, ctor, null, new object[]
-                { paladinContract, paladinFeature, Fresh<BlueprintAbility>("Paladin_Harm"), Fresh<BlueprintAbility>("Paladin_Direct"), Fresh<BlueprintAbility>("Paladin_Child") }, null);
-            var built = new List<BlueprintAbility>();
-            Func<Func<BlueprintAbility>, BlueprintAbility> register = factory =>
+            var nativeFlight = Blueprint<BlueprintBuff>("1265c0b27ef559c4e980a900dfc68d1e");
+            Dictionary<string, BlueprintScriptableObject> liveEntries = ResourcesLibrary.LibraryObject.BlueprintsByAssetId;
+            object manifest = load.Invoke(null, new object[] { ProductProbes.Entry().Path });
+            object logger = Member(context, "Logger");
+            Dictionary<string, string> textBefore = TurnTexts();
+            int extraObjectsLive = ExtraRouteObjectCount();
+            var runs = new JObject();
+            steps["fullRegistration"] = runs;
+            foreach (string kind in new[] { "healthy", "duplicateFx", "singleClassDc", "noDc", "twoDc", "registryCollision" })
             {
-                BlueprintAbility ability = factory();
-                built.Add(ability);
-                isolatedObjects.Add(ability);
-                return ability;
-            };
-            Func<Func<BlueprintAbility>, BlueprintAbility> failingRegister = factory => { throw new InvalidOperationException("isolated registration failure"); };
-            var routes = new JObject();
-            foreach (string kind in new[] { "healthy", "drift", "failingRegistration" })
-            {
-                object paladin = isolatedPaladin();
-                BlueprintAbility donor = isolatedDonor(extraHarm, kind == "drift" ? "DriftExtra" : kind == "healthy" ? "HealthyExtra" : "FailingExtra", kind == "drift");
-                int before = built.Count;
-                string status = null, thrown = null;
-                try
+                BlueprintAbility donor = isolatedDonor(liveExtraHarm, "Extra_" + kind);
+                if (kind == "duplicateFx")
                 {
-                    status = (string)build.Invoke(null, new object[] { paladinContract, paladin, donor, extraPool, paladinClass, Feat, undead, Fleeing, icon,
-                        kind == "failingRegistration" ? failingRegister : register });
+                    Kingmaker.UnitLogic.Abilities.Components.Base.AbilitySpawnFx fx = donor.ComponentsArray.OfType<Kingmaker.UnitLogic.Abilities.Components.Base.AbilitySpawnFx>().First();
+                    var second = UnityEngine.Object.Instantiate(fx);
+                    second.name = "KmgTurnUndeadIsolated_Extra_duplicateFx_SecondFx";
+                    isolatedObjects.Add(second);
+                    donor.ComponentsArray = donor.ComponentsArray.Concat(new BlueprintComponent[] { second }).ToArray();
                 }
-                catch (TargetInvocationException e) { thrown = (e.InnerException ?? e).GetType().Name + ": " + (e.InnerException ?? e).Message; }
-                var child = (BlueprintAbility)Member(paladin, "ExtraMenuChild");
-                var row = new JObject { ["status"] = status, ["thrown"] = thrown, ["childBuilt"] = built.Count - before, ["attached"] = child != null };
-                if (child != null)
+                else if (kind == "singleClassDc" || kind == "noDc")
                 {
-                    BlueprintComponent calculator = child.ComponentsArray.FirstOrDefault(c => c is ContextAbilityParamsCalculator);
-                    StatType stat;
-                    bool fixedStat;
-                    row["classes"] = new JArray(CalculatorShape(calculator, out stat, out fixedStat) ?? new string[0]);
-                    AbilityResourceLogic logic = child.GetComponents<AbilityResourceLogic>().FirstOrDefault();
-                    row["resource"] = logic == null || logic.RequiredResource == null ? null : logic.RequiredResource.AssetGuid + " x" + logic.Amount;
+                    var kept = donor.ComponentsArray.Where(c => !(c is ContextAbilityParamsCalculator)).ToList();
+                    if (kind == "singleClassDc")
+                    {
+                        var single = (ContextCalculateAbilityParamsBasedOnClass)FreshComponent(typeof(ContextCalculateAbilityParamsBasedOnClass), "Extra_singleClassDc_Dc");
+                        single.CharacterClass = paladinClass;
+                        single.StatType = StatType.Charisma;
+                        single.UseKineticistMainStat = false;
+                        kept.Add(single);
+                    }
+                    donor.ComponentsArray = kept.ToArray();
                 }
-                routes[kind] = row;
-                if (thrown != null) problems.Add("the extra-route builder threw (" + kind + "): " + thrown);
-                else if (kind == "healthy" && (status != "present" || child == null || !row["classes"].Select(c => (string)c).SequenceEqual(new[] { ExpectedSources[1].ClassGuid }.Concat(CotwProgressionClasses)) ||
-                    (string)row["resource"] != CotwPaladinExtraResource + " x1"))
-                    problems.Add("a healthy extra donor did not build the progression child: " + row.ToString(Newtonsoft.Json.Formatting.None));
-                else if (kind == "drift" && (status == null || !status.StartsWith("drift") || status.IndexOf("2 DC calculators", StringComparison.Ordinal) < 0 || child != null || built.Count != before))
-                    problems.Add("a drifted extra donor was not reported unavailable without construction: " + row.ToString(Newtonsoft.Json.Formatting.None));
-                else if (kind == "failingRegistration" && (status == null || !status.StartsWith("drift") || status.IndexOf("isolated registration failure", StringComparison.Ordinal) < 0 || child != null))
-                    problems.Add("a failing extra-route registration was not contained: " + row.ToString(Newtonsoft.Json.Formatting.None));
-            }
-            steps["extraRoute"] = routes;
-            yield return null;
+                else if (kind == "twoDc") withSecondDc(donor);
 
-            // ---- the live registration stays intact
-            object liveSet = module.GetProperty("Blueprints", Any).GetValue(null, null);
+                var baseline = new Dictionary<string, BlueprintScriptableObject>(liveEntries);
+                foreach (BlueprintScriptableObject identity in liveIdentities) baseline.Remove(identity.AssetGuid);
+                baseline[CotwPaladinExtraHarm] = donor;
+                if (kind == "registryCollision") baseline[liveExtraChild.AssetGuid] = Fresh<BlueprintAbility>("Extra_registryCollision_Placeholder");
+                var entries = new Dictionary<string, BlueprintScriptableObject>(baseline);
+                var library = Fresh<LibraryScriptableObject>("Library_" + kind);
+                typeof(LibraryScriptableObject).GetField("m_AllBlueprints", Any).SetValue(library, new List<BlueprintScriptableObject>());
+                SetAutoProperty(library, "BlueprintsByAssetId", entries);
+                object registry = Activator.CreateInstance(registryType, BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic, null, new object[] { library, manifest, logger }, null);
+                var donorComponents = new HashSet<BlueprintComponent>(donor.ComponentsArray.Concat(liveExtraHarm.ComponentsArray).Concat(nativeFlight.ComponentsArray)
+                    .Concat(ExpectedSources.SelectMany(e => Blueprint<BlueprintAbility>(e.NativeHarm).ComponentsArray)).Where(c => c != null));
+
+                object isolatedSet = null;
+                string thrown = null;
+                try { isolatedSet = register.Invoke(null, new object[] { library, registry }); }
+                catch (TargetInvocationException e) { thrown = (e.InnerException ?? e).GetType().Name + ": " + (e.InnerException ?? e).Message; }
+                // Everything registration added to the private library belongs to this probe from here (released below,
+                // or by Release if the probe is abandoned).
+                List<BlueprintScriptableObject> created = entries.Where(pair => { BlueprintScriptableObject b; return !baseline.TryGetValue(pair.Key, out b) || !ReferenceEquals(b, pair.Value); })
+                    .Select(pair => pair.Value).ToList();
+                List<BlueprintComponent> privateComponents = created.SelectMany(b => b.ComponentsArray ?? new BlueprintComponent[0])
+                    .Where(c => c != null && !donorComponents.Contains(c)).Distinct().ToList();
+                isolatedObjects.AddRange(privateComponents.Cast<UnityEngine.Object>());
+                isolatedObjects.AddRange(created.Cast<UnityEngine.Object>());
+
+                var row = new JObject { ["donor"] = donor.name, ["thrown"] = thrown, ["registered"] = created.Count };
+                if (isolatedSet != null)
+                {
+                    row["extraRouteStatus"] = (string)Member(isolatedSet, "ExtraRouteStatus");
+                    row["dcSummary"] = (string)Member(isolatedSet, "DcSummary");
+                    var feat = (BlueprintFeature)Member(isolatedSet, "Feat");
+                    var fleeing = (BlueprintBuff)Member(isolatedSet, "Fleeing");
+                    Func<BlueprintScriptableObject, string, string> resolvable = (value, guid) => value == null ? "missing" :
+                        value.AssetGuid != guid ? "guid " + value.AssetGuid :
+                        entries.TryGetValue(guid, out BlueprintScriptableObject found) && ReferenceEquals(found, value) ? "resolvable" : "not resolvable";
+                    row["feat"] = resolvable(feat, Feat.AssetGuid);
+                    row["fleeing"] = resolvable(fleeing, Fleeing.AssetGuid);
+                    var actions = new JObject();
+                    object isolatedPaladin = null;
+                    foreach (object source in (Array)Member(isolatedSet, "Sources"))
+                    {
+                        string sourceKind = Member(Member(source, "Contract"), "Kind").ToString();
+                        if (sourceKind == "Paladin") isolatedPaladin = source;
+                        foreach (string role in new[] { "Direct", "MenuChild" })
+                            actions[sourceKind + "." + role] = resolvable((BlueprintAbility)Member(source, role), ((BlueprintAbility)Member(SourceOf(sourceKind), role)).AssetGuid);
+                    }
+                    row["coreActions"] = actions;
+                    var extraChild = isolatedPaladin == null ? null : (BlueprintAbility)Member(isolatedPaladin, "ExtraMenuChild");
+                    row["extraChild"] = extraChild == null ? null : resolvable(extraChild, liveExtraChild.AssetGuid);
+                    if (extraChild != null && isolatedPaladin != null)
+                    {
+                        StatType stat;
+                        bool fixedStat;
+                        var paladinDirect = (BlueprintAbility)Member(isolatedPaladin, "Direct");
+                        row["extraChildClasses"] = new JArray(CalculatorShape(extraChild.ComponentsArray.FirstOrDefault(c => c is ContextAbilityParamsCalculator), out stat, out fixedStat) ?? new string[0]);
+                        row["paladinRouteClasses"] = new JArray(CalculatorShape(paladinDirect.ComponentsArray.FirstOrDefault(c => c is ContextAbilityParamsCalculator), out stat, out fixedStat) ?? new string[0]);
+                    }
+                }
+
+                // Release this run: unregister, destroy every private object, then verify with retained references.
+                string rollback = null;
+                try { registryType.GetMethod("RollbackAll", Any).Invoke(registry, null); }
+                catch (TargetInvocationException e) { rollback = (e.InnerException ?? e).Message; }
+                foreach (UnityEngine.Object value in privateComponents.Cast<UnityEngine.Object>().Concat(created.Cast<UnityEngine.Object>()))
+                {
+                    isolatedObjects.Remove(value);
+                    if (value != null) UnityEngine.Object.DestroyImmediate(value);
+                }
+                int privateLive = privateComponents.Count(c => c != null) + created.Count(b => b != null);
+                int donorLost = donorComponents.Count(c => c == null);
+                int extraObjectsAfter = ExtraRouteObjectCount();
+                row["privateObjects"] = privateComponents.Count + created.Count;
+                row["privateObjectsLiveAfterRelease"] = privateLive;
+                row["donorComponents"] = donorComponents.Count;
+                row["donorComponentsDestroyed"] = donorLost;
+                row["entriesLeftAfterRollback"] = entries.Count - baseline.Count;
+                row["rollbackFailure"] = rollback;
+                row["extraRouteObjectsLive"] = new JArray(extraObjectsLive, extraObjectsAfter);
+                runs[kind] = row;
+
+                string status = (string)row["extraRouteStatus"];
+                bool coreIntact = isolatedSet != null && (string)row["feat"] == "resolvable" && (string)row["fleeing"] == "resolvable" &&
+                    ((JObject)row["coreActions"]).Count == 8 && ((JObject)row["coreActions"]).Properties().All(prop => (string)prop.Value == "resolvable") &&
+                    (string)row["dcSummary"] == "cleric:progression,paladin:progression,hospitaler:progression,empyreal:progression";
+                if (thrown != null) problems.Add(kind + ": complete registration threw: " + thrown);
+                else if (!coreIntact) problems.Add(kind + ": the core feat, flight buff or eight core actions are not resolvable in the same registration result: " + row.ToString(Newtonsoft.Json.Formatting.None));
+                if (kind == "healthy" && (status != "present" || (string)row["extraChild"] != "resolvable" ||
+                    !row["extraChildClasses"].Select(c => (string)c).SequenceEqual(row["paladinRouteClasses"].Select(c => (string)c)) ||
+                    !row["extraChildClasses"].Select(c => (string)c).SequenceEqual(new[] { ExpectedSources[1].ClassGuid }.Concat(CotwProgressionClasses))))
+                    problems.Add("healthy: the extra route was not registered with the paladin route's progression: " + row.ToString(Newtonsoft.Json.Formatting.None));
+                Func<string, bool> refused = needle => status != null && status.StartsWith("drift") && status.IndexOf(needle, StringComparison.Ordinal) >= 0 && (row["extraChild"] == null || row["extraChild"].Type == JTokenType.Null);
+                if (kind == "duplicateFx" && !refused("distinct component names")) problems.Add("duplicateFx: the malformed extra child was not refused by its own contract check: " + status);
+                if ((kind == "singleClassDc" || kind == "noDc") && !refused("DC progression")) problems.Add(kind + ": the extra route was not refused for a different DC progression: " + status);
+                if (kind == "twoDc" && !refused("2 DC calculators")) problems.Add("twoDc: the drifted extra donor was not refused: " + status);
+                if (kind == "registryCollision" && !refused("collision")) problems.Add("registryCollision: the registry failure was not contained: " + status);
+                if (privateLive != 0 || donorLost != 0 || rollback != null || entries.Count != baseline.Count)
+                    problems.Add(kind + ": private objects " + privateLive + " live after release, donor components destroyed " + donorLost + ", rollback " + (rollback ?? "ok") + ", entries left " + (entries.Count - baseline.Count));
+                if (extraObjectsAfter != extraObjectsLive) problems.Add(kind + ": extra-route objects " + extraObjectsLive + " -> " + extraObjectsAfter + " (a constructed child or component escaped)");
+                yield return null;
+            }
+
+            // ---- the live registration and its text stay intact
+            Dictionary<string, string> textAfter = TurnTexts();
+            string[] textChanged = textBefore.Keys.Union(textAfter.Keys).Where(k => { string a, b; textBefore.TryGetValue(k, out a); textAfter.TryGetValue(k, out b); return a != b; }).ToArray();
             var identities = new JObject
             {
                 ["moduleStatus"] = (string)module.GetProperty("Status", Any).GetValue(null, null),
                 ["feat"] = Feat.AssetGuid, ["fleeing"] = Fleeing.AssetGuid,
-                ["dcSummary"] = (string)Member(liveSet, "DcSummary"), ["extraRouteStatus"] = (string)Member(liveSet, "ExtraRouteStatus")
+                ["dcSummary"] = (string)Member(liveSet, "DcSummary"), ["extraRouteStatus"] = (string)Member(liveSet, "ExtraRouteStatus"),
+                ["turnTextKeys"] = textBefore.Count, ["turnTextChanged"] = Strings(textChanged)
             };
-            var actions = new JArray();
-            foreach (SourceExpectation e in ExpectedSources)
-                foreach (string role in new[] { "Direct", "MenuChild" })
-                {
-                    var ability = (BlueprintAbility)Member(SourceOf(e.Kind), role);
-                    actions.Add(e.Kind + "." + role + "=" + ability.AssetGuid + (ReferenceEquals(ResourcesLibrary.TryGetBlueprint<BlueprintAbility>(ability.AssetGuid), ability) ? "" : " (not resolvable)"));
-                }
-            identities["sourceActions"] = actions;
+            var liveActions = new JArray();
+            foreach (BlueprintScriptableObject identity in liveIdentities)
+                liveActions.Add(identity.name + "=" + identity.AssetGuid + (ReferenceEquals(ResourcesLibrary.TryGetBlueprint<BlueprintScriptableObject>(identity.AssetGuid), identity) ? "" : " (not resolvable)"));
+            identities["identities"] = liveActions;
             steps["liveRegistration"] = identities;
-            if (Feat.AssetGuid != "fd2d5083cb294a9396c390e8d39f4efd" || !ReferenceEquals(ResourcesLibrary.TryGetBlueprint<BlueprintFeature>(Feat.AssetGuid), Feat))
-                problems.Add("the core feat is not resolvable at its stable GUID");
-            if (!ReferenceEquals(ResourcesLibrary.TryGetBlueprint<BlueprintBuff>(Fleeing.AssetGuid), Fleeing)) problems.Add("the flight buff is not resolvable");
-            if (actions.Any(a => ((string)a).EndsWith("(not resolvable)"))) problems.Add("a native source action is not resolvable: " + actions.ToString(Newtonsoft.Json.Formatting.None));
-            if ((string)identities["dcSummary"] != "cleric:progression,paladin:progression,hospitaler:progression,empyreal:progression") problems.Add("the live DC summary is " + identities["dcSummary"]);
+            if (Feat.AssetGuid != "fd2d5083cb294a9396c390e8d39f4efd" || liveIdentities.Count != 11 || liveActions.Any(a => ((string)a).EndsWith("(not resolvable)")))
+                problems.Add("a live Turn identity is not resolvable: " + liveActions.ToString(Newtonsoft.Json.Formatting.None));
+            if ((string)identities["dcSummary"] != "cleric:progression,paladin:progression,hospitaler:progression,empyreal:progression" || (string)identities["extraRouteStatus"] != "present")
+                problems.Add("the live registration changed: " + identities["dcSummary"] + "; " + identities["extraRouteStatus"]);
+            if (textBefore.Count == 0 || textChanged.Length != 0) problems.Add("live Turn text changed: " + string.Join(", ", textChanged));
+        }
+
+        /// <summary>The live localization strings of every Turn key (feat, flight and action text).</summary>
+        private static Dictionary<string, string> TurnTexts()
+        {
+            var texts = new Dictionary<string, string>(StringComparer.Ordinal);
+            Kingmaker.Localization.LocalizationPack pack = Kingmaker.Localization.LocalizationManager.CurrentPack;
+            if (pack == null || pack.Strings == null) return texts;
+            foreach (KeyValuePair<string, string> pair in pack.Strings)
+                if (pair.Key.StartsWith("KMG.TurnUndead.", StringComparison.Ordinal) || pair.Key.StartsWith("KMG.Feat.TurnUndead.", StringComparison.Ordinal))
+                    texts[pair.Key] = pair.Value;
+            return texts;
+        }
+
+        /// <summary>Live Unity objects that a constructed extra-route child owns or is (by its product names).</summary>
+        private static int ExtraRouteObjectCount() => UnityEngine.Resources.FindObjectsOfTypeAll<ScriptableObject>()
+            .Count(o => o != null && (o.name.StartsWith("KMG_TurnUndead_PaladinExtra", StringComparison.Ordinal) || o.name.StartsWith("$KMG_TurnUndead_PaladinExtra", StringComparison.Ordinal)));
+
+        private static void SetAutoProperty(object instance, string name, object value)
+        {
+            PropertyInfo property = instance.GetType().GetProperty(name, Any);
+            MethodInfo setter = property == null ? null : property.GetSetMethod(true);
+            if (setter != null) { setter.Invoke(instance, new[] { value }); return; }
+            FieldInfo backing = instance.GetType().GetField("<" + name + ">k__BackingField", Any);
+            if (backing == null) throw new MissingMemberException(instance.GetType().FullName, name);
+            backing.SetValue(instance, value);
         }
 
         // ---------------------------------------------------------------- CotW gameplay: progression DC and paladin payment
@@ -1061,6 +1289,23 @@ namespace KmgLoaderCompatHarness
         {
             try { return assembly.GetTypes(); }
             catch (ReflectionTypeLoadException e) { return e.Types.Where(t => t != null); }
+        }
+    }
+}
+
+namespace KmgLoaderCompatHarness.CopyFailure
+{
+    /// <summary>
+    /// Named like Call of the Wild's multi-class DC calculator but without its StatType field, so the product's
+    /// progression copy is created and its configuration throws (an isolated donor component, never live).
+    /// </summary>
+    public sealed class ContextCalculateAbilityParamsBasedOnClasses : ContextAbilityParamsCalculator
+    {
+        public BlueprintCharacterClass[] CharacterClasses = new BlueprintCharacterClass[0];
+
+        public override Kingmaker.UnitLogic.Abilities.AbilityParams Calculate(Kingmaker.UnitLogic.Mechanics.MechanicsContext context)
+        {
+            return null;
         }
     }
 }

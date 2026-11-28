@@ -410,8 +410,8 @@
    "intelligence": 10,
    "brain": "CyclopClericBrain",
    "identityFacts": [],
-   "expectedMind": "Mindless",
-   "reviewReason": "owner-review default (provisional): family kept; spellcasting zombie priest"
+   "expectedMind": "Intelligent",
+   "reviewReason": "owner decision 2026-11-28: intelligent; spellcasting dread zombie cyclops priest"
   },
   {
    "unit": "ccc5faf34b4788b429b9dacbfbcfdc43",
@@ -446,8 +446,8 @@
    "intelligence": 10,
    "brain": "CyclopClericBrain",
    "identityFacts": [],
-   "expectedMind": "Mindless",
-   "reviewReason": "owner-review default (provisional): family kept; spellcasting zombie priest variant"
+   "expectedMind": "Intelligent",
+   "reviewReason": "owner decision 2026-11-28: intelligent; spellcasting zombie priest variant"
   },
   {
    "unit": "bad3213a31f643a4c947766f489f7b4d",
@@ -518,8 +518,8 @@
    "intelligence": 10,
    "brain": "CyclopClericBrain",
    "identityFacts": [],
-   "expectedMind": "Mindless",
-   "reviewReason": "owner-review default (provisional): family kept; spellcasting zombie priest variant"
+   "expectedMind": "Intelligent",
+   "reviewReason": "owner decision 2026-11-28: intelligent; spellcasting zombie priest variant"
   },
   {
    "unit": "f0a4efcaa7173bd43ba7fcf1f576e484",
@@ -530,8 +530,8 @@
    "intelligence": 10,
    "brain": "CyclopClericBrain",
    "identityFacts": [],
-   "expectedMind": "Mindless",
-   "reviewReason": "owner-review default (provisional): family kept; spellcasting zombie priest variant"
+   "expectedMind": "Intelligent",
+   "reviewReason": "owner decision 2026-11-28: intelligent; spellcasting zombie priest variant"
   },
   {
    "unit": "5c9facb3d35d6ef449ac8ab5a0b237a7",
@@ -806,8 +806,8 @@
    "intelligence": 10,
    "brain": "SkeletonMage0.5_Brain",
    "identityFacts": [],
-   "expectedMind": "Mindless",
-   "reviewReason": "owner-review default: family kept"
+   "expectedMind": "Intelligent",
+   "reviewReason": "owner decision 2026-11-28: intelligent; skeletal mage adaptation"
   },
   {
    "unit": "6c94133d39dea8544a591836c78eaaf3",
@@ -902,8 +902,8 @@
    "intelligence": 18,
    "brain": "Dumb Monster Brain",
    "identityFacts": [],
-   "expectedMind": "Mindless",
-   "reviewReason": "owner-review default (provisional): family kept; no creature-specific evidence of the bloody-skeleton template"
+   "expectedMind": "Intelligent",
+   "reviewReason": "owner decision 2026-11-28: intelligent; bloody bones (Bestiary 6), not the bloody-skeleton variant"
   },
   {
    "unit": "6c3d554093121ad4a93718f0ce7926d6",
@@ -1106,8 +1106,8 @@
    "intelligence": 10,
    "brain": "Dumb Monster Brain",
    "identityFacts": [],
-   "expectedMind": "Mindless",
-   "reviewReason": "owner-review default: family kept"
+   "expectedMind": "Intelligent",
+   "reviewReason": "owner decision 2026-11-28: intelligent; skeletal champion construction of the Lonely Warrior"
   },
   {
    "unit": "7a48a249f5d5d7549b90d0d45615efb1",

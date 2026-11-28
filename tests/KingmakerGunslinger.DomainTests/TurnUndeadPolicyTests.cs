@@ -192,10 +192,28 @@ namespace KingmakerGunslinger.DomainTests
             Assertions.True(thirdParty.Mind == TurnUndeadMind.Intelligent &&
                 thirdParty.Rule == TurnUndeadClassificationPolicy.RuleUnclassified,
                 "Unknown content keeps native every-round saves and is reported as unclassified.");
-            var review = Classify("976d4937eb2620c4baf465bb6c7a00a7",
-                TurnUndeadClassificationPolicy.SkeletonType);
-            Assertions.True(review.Mind == TurnUndeadMind.Mindless && review.OwnerReview,
-                "Owner-review defaults are deterministic and flagged.");
+            // Owner decision 2026-11-28: seven identified creatures inside mindless families are intelligent by
+            // explicit exception; the families themselves and the Animate Dead skeleton stay mindless.
+            foreach (var decided in new[]
+            {
+                new { Unit = "f68391521a2175647ab311fc64108574", Type = TurnUndeadClassificationPolicy.SkeletonType },
+                new { Unit = "fe662d20a0272bb4ea66bef675b4b52d", Type = TurnUndeadClassificationPolicy.CyclopZombieType },
+                new { Unit = "113ee4680b60b974696313c00b29c4aa", Type = TurnUndeadClassificationPolicy.CyclopZombieType },
+                new { Unit = "2e286f14e73b385499551761afa66ce1", Type = TurnUndeadClassificationPolicy.CyclopZombieType },
+                new { Unit = "f0a4efcaa7173bd43ba7fcf1f576e484", Type = TurnUndeadClassificationPolicy.CyclopZombieType },
+                new { Unit = "976d4937eb2620c4baf465bb6c7a00a7", Type = TurnUndeadClassificationPolicy.SkeletonType },
+                new { Unit = "39ace3bd77efd5546ad85b9e9947a311", Type = TurnUndeadClassificationPolicy.SkeletonType },
+            })
+            {
+                var value = Classify(decided.Unit, decided.Type);
+                Assertions.True(value.Mind == TurnUndeadMind.Intelligent && !value.OwnerReview &&
+                    value.Rule == TurnUndeadClassificationPolicy.RuleUnitException,
+                    "Owner-decided creature " + decided.Unit + " is intelligent by explicit exception, no longer provisional.");
+            }
+            var animated = Classify("4050be4512d245f40bf9461074b672f4", TurnUndeadClassificationPolicy.SkeletonType);
+            var unlistedCyclops = Classify("00000000000000000000000000000003", TurnUndeadClassificationPolicy.CyclopZombieType);
+            Assertions.True(animated.Mind == TurnUndeadMind.Mindless && unlistedCyclops.Mind == TurnUndeadMind.Mindless,
+                "The Animate Dead skeleton and unlisted dread zombie cyclopes keep the mindless family rule.");
         }
 
         internal static void ForeignListAppendIsIdempotentAndPreserving()

@@ -196,6 +196,7 @@ namespace KmgLoaderCompatHarness
                 mode == "cotw-rollback-interrupt" ? CotwRollbackInterrupt() :
                 mode == "cotw-gameplay" ? CotwGameplay() :
                 mode == "abandon-interrupt-recording" ? AbandonInterruptRecording() :
+                mode == "abandon-interrupt-recording-stop" ? AbandonInterruptRecordingStop() :
                 mode == "cotw-registration-boundary" ? CotwRegistrationBoundary() : null;
             if (body == null) { problems.Add("unknown mode " + mode); yield break; }
             foreach (object step in body) yield return step;
