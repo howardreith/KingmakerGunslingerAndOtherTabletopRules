@@ -139,7 +139,8 @@ Identity references: [`docs/evidence/turn-undead/undead-identity-references.json
 blueprints spawn or contain each ambiguous unit, and the native harm saves'
 conditional DC adjustment counts).
 Reviewed fixture: `tests/fixtures/turn-undead/native-undead-classification.json`
-(139 native undead units, 41 mindless). Provenance: historical data from the
+(139 native undead units, 35 mindless; the earlier figure of 41 was a miscount
+of the then 42). Provenance: historical data from the
 community 2.1.4 blueprint archive, labelled as such; the installed-2.1.7b
 census is pending. Native 2.1.7b classification is observed so far only for
 the ordinary skeleton (`mindless-family`) and the level-1 zombie lord
@@ -153,8 +154,17 @@ the ordinary skeleton (`mindless-family`) and the level-1 zombie lord
 | 24 skeletal-champion units and the graveknight inside the Skeleton type | Intelligent | skeletal champion stat block (Int 9) |
 | Dread zombie cyclopes outside the CyclopZombie type (2 units) | Mindless | zombie family |
 | `SkeletonSummoned` `4050be45` | Mindless (resolved by identity) | installed 2.1.7b references: spawned only by the native `AnimateDead` spell `4b76d32f`, its undead-summon variant `UndeadSummonAnimate` `4c155698` and `FionnAnimateDeadAbility` `b27a8af7`; Animate Dead creates mindless skeletons, and its class levels scale Hit Dice (it is not a skeletal champion; the summoned champions `209f78dd` and `53e228ba` stay intelligent) |
-| Provisional owner-review defaults (7 units): Bloody Bones Beast `f6839152`; the dread zombie cyclops priests `fe662d20`, `113ee468`, `2e286f14`, `f0a4efca`; Skeleton Mage `976d4937`; Lonely Warrior `39ace3bd` | Mindless (family kept), provisional, owner decision | the installed references identify only encounters and relationships (`DungeonDLC3`, `LonelyBarrow`, and the three priest variants referencing `CR12_DreadZombieCyclopCleric`); no creature-specific record ties these stat blocks to a mindless template, and they cast spells (the priests, the mage), carry class levels, or (the beast) list Intelligence 18. Until the owner decides or the installed census finds creature-specific evidence, they keep the family rule and are flagged in diagnostics |
+| Bloody Bones Beast `CR13_BloodyBonesBarbarian` `f6839152` | Intelligent (owner decision 2026-11-28, amendment 2) | identified with the bloody bones (Bestiary 6, an intelligent undead: 14 racial HD, bite and claws, DR 10/bludgeoning, unholy grace), which this unit matches with 14 undead levels plus barbarian levels; a separate creature from the mindless bloody-skeleton variant |
+| Dread zombie cyclops priests `CR12_DreadZombieCyclopCleric` `fe662d20`, `DLC2Village_DreadZombieCyclopCleric` `113ee468`, `UndeadCyclopsPriest` `2e286f14` and `f0a4efca` | Intelligent (owner decision 2026-11-28) | the base unit casts cleric spells (`CyclopClericBrain`) and the three variants reference it (installed references); the dread zombie template (Green Ronin's Advanced Bestiary, not a Paizo ruling) keeps a reduced Intelligence. Decided for these four identities only: other dread zombie cyclopes keep the zombie family rule and are to be re-examined individually in the installed census |
+| Skeleton Mage `CR0.5_SkeletonMage` `976d4937` | Intelligent (owner decision 2026-11-28) | an adaptation of the skeletal mage (Pathfinder #44, a skeletal champion variant that keeps its Intelligence and spellcasting); the Kingmaker stat block is not numerically the published one |
+| Lonely Warrior `LoneWarrior` `39ace3bd` | Intelligent (owner decision 2026-11-28) | a cairn wight fighter in the tabletop adventure, reworked by Owlcat as a skeleton with 13 barbarian and 2 undead levels, the skeletal champion construction (champions keep their Intelligence); not treated as a wight |
 | Anything else (named undead, liches, vampires, third-party) | Intelligent | `unclassified-default-intelligent`, logged with the unit type |
+
+The seven owner-decided identities are explicit unit exceptions (rule
+`unit-exception`, not flagged for review); they govern only Turn's repeat saves
+and change no immunity or other behavior. They are a documented application of
+published Pathfinder creature rules to Owlcat's adaptations, not an official
+Paizo ruling on these blueprints. No owner-review default remains.
 
 Intelligence scores, names and AI brains are never consulted. Ordinary
 skeleton/zombie (Int 10, Dumb Monster Brain) and the zombie lord (Int 12, same
@@ -198,7 +208,7 @@ derives the icon set from the catalog's runtime exports).
 | Caster | An undead channeler is a target of its own Turn, like any undead in the native burst (no caster exception) | native `undead-caster`: an undead cleric made one Will save at DC 15 against its own Turn; a living cleric is never a target | a failed undead channeler flees from visible enemies like any other target |
 | Overlap | Native `FrightenedUndead` stacking kept by the clone | engine | a new failed save replaces the effect |
 | Menu | CotW: source child under that source's harm wrapper, direct action hidden; the paladin also has the extra-channel child; vanilla: direct action. A CotW contract drift (ambiguous wrapper, missing field) rolls back only the CotW changes and is reported through `TurnUndeadModule.PublishCotw` (`[turn-undead][cotw.unavailable]`, `cotw=failed`, direct actions visible) | CotW read; CotW run placement and isolated drift case | rendered menu PENDING |
-| Paladin payment (owner amendment 1) | Two children under the paladin wrapper: lay on hands x2, or CotW extra channel x1; each spends only its own pool; the extra child is unavailable without extra-channel uses | CotW read (`createExtraChannelPaladin`); CotW gameplay step | vanilla has no extra-channel pool |
+| Paladin payment (owner amendment 1) | Two children under the paladin wrapper: lay on hands x2, or CotW extra channel x1; each spends only its own pool; the extra child is unavailable without extra-channel uses. Changing the pool never changes the DC: the extra child must count exactly the classes and statistic of the lay on hands child (checked on the planned calculator before construction, on the built child, and again in the final validation); otherwise the extra route is refused and reported (`cotw.extra-route-unavailable`), never offered with a different DC. The extra child is validated against the complete per-ability contract inside its own boundary before the registry accepts it, so a malformed optional child is destroyed and reported and the core identities are never rolled back | CotW read (`createExtraChannelPaladin`); CotW gameplay step; `cotw-registration-boundary` complete-registration runs | vanilla has no extra-channel pool |
 | DC progression | CotW profile: the donor's channel progression (Holy Vindicator, Dawnflower Anchorite levels count; other classes do not): DC = 10 + half the total of those class levels, rounded down, + the source statistic, as the action text states; vanilla: source class only. A core donor whose progression cannot be copied falls back to the source class with a `cotw.dc-progression-unavailable` report; registration never fails on it | CotW read; CotW gameplay step (cleric 5 / Holy Vindicator 2 against cleric 5 / fighter 2) | other progression classes a later mod adds after registration are not followed |
 | Module | Optional default-ON `turn-undead` key outside the 13-module matrix. A file without the key (earlier releases) keeps it ON. Generated profiles carry an independent `turnUndead` value (module matrix `-TurnUndead`, compatibility runner parameter, shared `New-KmgFeatureModuleSettingsDocument`; stripped before the product observation); without it they write OFF only in the all-off profile | `Test-FeatureModuleCompatibilityParameters.ps1` (8260 checks: generator side of `tests/fixtures/turn-undead/generated-profiles/*`, the matrix launcher's original positional binding with `-TurnUndead` declared last, and every accepted spelling of on/off/default in any letter case); `turn-undead.settings-key` (legacy default, OFF round trip, the same generated files loaded) | owner may prefer a full matrix module |
 
@@ -213,14 +223,16 @@ derives the icon set from the catalog's runtime exports).
 | Seam shape | each reflected member is required contract, its value optional | a missing or mistyped member, a missing `ChannelEnergyEngine`, a present holder without `IncreaseSpecifiedSpellsDC`, or a resistance fact without an ability-specific list is drift; a member whose value CotW never created is `=absent` (`TurnUndeadCotwSeamPolicy`) | `turn-undead.cotw-seams` |
 | Failure boundary and reporting | drift throws inside the adapter | the adapter restores every recorded change (variants, parent links, direct visibility, every list); `TurnUndeadModule.PublishCotw`, the one boundary Install uses, turns the exception into `[turn-undead][cotw.unavailable]` naming the missing behavior, `cotw=failed;directVisible=N` and every direct action visible: baseline Turn Undead with reduced CotW compatibility, never reported as full compatibility | `cotw-rollback` on an isolated copy of the publication surface (fresh features, wrappers, harm stand-ins, actions; substitute holders built from CotW's own component types) driven through `PublishCotwWithEngine`; the live publication and the module's rollback handle are only observed (see Native evidence) |
 
-## Historical copies of native dumps (owner decision pending)
+## Historical copies of native dumps (owner-authorized cleanup, scheduled)
 
 The round-1 to round-3 extracts carried recursive native component dumps, which
 the mission keeps out of Git. The current files (commit `80983dc91` onward) are
 compact projections generated by the rewritten extractor; the dumps stay in the
-lab. Removing the current copies and purging the historical copies are separate
-outcomes. Purging needs a history rewrite, which AGENTS.md reserves for the
-owner, so nothing has been rewritten.
+lab. Removing the current copies (done) and purging the historical copies (not
+yet done) are separate outcomes. The owner authorized a narrowly scoped history
+rewrite on 2026-11-28 (owner amendment 2), to be performed at an idle boundary
+after this intermediate checkpoint is accepted and before the final candidate's
+gates and review. Nothing has been rewritten yet.
 
 | Item | Value |
 | --- | --- |
@@ -229,9 +241,9 @@ owner, so nothing has been rewritten.
 | Commits holding none | `e054c90f4` and every other commit before `39012ab43`; `80983dc91` onward. Method: a read-only tree/blob listing of the three files for every commit in `52755b617..HEAD`, a blob counted as dump-bearing when it contains recursive component dumps (`"$name"` component keys, which the compact projection never writes) |
 | Refs reaching them | `codex/turn-undead` (local and `origin`), GitHub `refs/pull/230/head`; the controller's local round archive (`agent-review-state/.../rounds/r02`, `r03`: `feature.diff` copies, outside Git) |
 | Files | `docs/evidence/turn-undead/native-runs.json`, `contracts-vanilla.json`, `contracts-cotw.json` |
-| Proposed procedure (needs owner authorization) | after the checkpoint is accepted or at finalize: rewrite only `codex/turn-undead` from `e054c90f4` with the three files in each affected commit replaced by their compact regeneration from the same lab records (or squash the branch onto `master`'s base as one reviewed commit), force-push that branch only, and let PR #230 follow; no other branch or tag is touched |
-| Effect on the controller's records | each round envelope names its head (`H`) and candidate commits by hash; after a rewrite those hashes no longer exist on the branch. Record an old-to-new commit map in this file (as the 2026-11-13 attribution rewrite did) so every round, receipt and evidence citation stays traceable; the native runs' `admission.producerCommit` values stay as recorded, because they identify the builds actually tested |
-| Limits | a rewrite cannot remove copies already fetched into other clones, GitHub's cached commit views, or the PR's earlier diff pages; GitHub support can be asked to purge cached views of unreachable commits |
+| Authorized procedure (owner amendment 2) | when the intermediate checkpoint is accepted and the enrollment is idle, before any final gate or review: rewrite only the three evidence files' history on `codex/turn-undead` (each affected commit keeps its other changes; the four commits are not dropped), so the rewritten tip's product tree is identical to the pre-rewrite tip; update that branch only, through the approved push procedure with protection against concurrent changes; then run fresh required gates and submit a fresh report and review for the rewritten candidate. No other branch, tag or controller-archived record is touched |
+| Effect on the controller's records | each round envelope names its head (`H`) and candidate commits by hash; after a rewrite those hashes no longer exist on the branch. An old-to-new commit map is recorded separately (as the 2026-11-13 attribution rewrite did) so every round, receipt and evidence citation stays traceable. The native runs' `admission.producerCommit` values and the historical review receipts stay as recorded, because they identify what was actually tested; an old receipt does not become valid for a rewritten commit, which is why fresh gates and review follow |
+| Limits | a rewrite cannot remove copies already fetched into other clones, GitHub's cached commit views, or the PR's earlier diff pages and `refs/pull` references. GitHub's sensitive-data removal process does not cover non-sensitive data such as these blueprint records, so the record will describe only the cleanup actually achieved |
 
 ## Validation time
 
@@ -356,7 +368,7 @@ contracts extracts.
 | TU-01 | PASS | intake commit `5236e51a`; INTAKE.md; enrollment above | |
 | TU-02 | PARTIAL | reference inspection + in-game contracts extract (method IL; compact donor, immunity, override, resistance and save projection incl. conditional DC adjustments) | full 2.1.7b undead census PENDING |
 | TU-03 | PARTIAL | source table incl. the CotW paladin extra-channel route and the CotW channel progression; contracts extract asserts all constructed sources in both profiles | Hospitaler/Empyreal gameplay PENDING |
-| TU-04 | PARTIAL | policy and reviewed historical (2.1.4) inventory; native 2.1.7b skeleton and level-1 zombie lord classification; `SkeletonSummoned` resolved by its installed Animate Dead references | seven provisional owner-review defaults (classification inventory); installed-2.1.7b census PENDING |
+| TU-04 | PARTIAL | policy and reviewed historical (2.1.4) inventory; native 2.1.7b skeleton and level-1 zombie lord classification; `SkeletonSummoned` resolved by its installed Animate Dead references; the seven formerly provisional identities intelligent by owner decision (2026-11-28) as explicit exceptions (`turn-undead.classification-*`) | installed-2.1.7b census PENDING, including an individual look at other dread zombie cyclopes |
 | TU-06 | PARTIAL | `115645Z` negative control: positive channel without the feat has no Turn action and fails caster checks | negative-only cleric, non-channel class and permission-only fixtures through normal acquisition PENDING |
 | TU-08 | PARTIAL | cleric: one activation affecting several undead spent one use (6 -> 5; `140857Z`, `150437Z`). Paladin, one debit per cast regardless of recipients: `141137Z` extra-channel cast -> 2 tracked undead rolled initial saves, extra 2 -> 1; lay on hands cast -> 3 rolled, lay on hands 5 -> 3; `150715Z` -> 1 and 2 rolled with the same debits (`cotw-gameplay.turnSaves`, `paladinPayment.*.recipients`) | the effect was checked individually only on the one newly spawned skeleton per paladin cast; Hospitaler and Empyreal PENDING |
 | TU-13 | PARTIAL | `115645Z`: one real-time `UnitUseAbility` command succeeded once | standard-action spending, attack-of-opportunity behavior and turn-based PENDING |

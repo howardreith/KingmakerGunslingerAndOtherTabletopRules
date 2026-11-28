@@ -178,6 +178,8 @@ def project_probe(name, probe):
         out["cotwRollbackInterrupt"] = probe.get("cotwRollbackInterrupt")
     elif mode == "abandon-interrupt-recording":
         out["abandonInterruptRecording"] = probe.get("abandonInterruptRecording")
+    elif mode == "abandon-interrupt-recording-stop":
+        out["abandonInterruptRecordingStop"] = probe.get("abandonInterruptRecordingStop")
     elif mode == "cotw-registration-boundary":
         out["registrationBoundary"] = probe.get("registrationBoundary")
     elif mode == "cotw-gameplay":
