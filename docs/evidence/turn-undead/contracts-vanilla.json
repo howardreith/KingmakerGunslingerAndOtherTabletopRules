@@ -1,20 +1,20 @@
 {
  "schema": "kmg.turn-undead.contracts.v1",
- "run": "20261128T112755Z-umm-0.31.1-turn-undead-first",
+ "run": "20261128T113902Z-umm-0.31.1-turn-undead-first",
  "loaderProfile": "umm-0.31.1",
  "candidate": {
-  "producerCommit": "4c09b15b5cd06b8ec77f324d748b26dcc928e93c",
-  "packageSha256": "b03d65bf713ab2e4e0921cd52a5902f1651e92f0837f914caa7754975a72be8f",
-  "dllSha256": "e50d27c799679d31fbe950e8aa901a23442f020843da197fc8aada68ffce0b03"
+  "producerCommit": "39012ab43d758933adc35e0bec9f31715419939b",
+  "packageSha256": "be702ef32a639c72c8722d59e126000a94f9cd939011dc21ec2af78e72f1723e",
+  "dllSha256": "6c83e77d43f1ba9c0ff438cceddbcd12169c675e7fa6f67eae4956ddabb783a6"
  },
  "activeMods": [
   "KingmakerGunslinger 0.0.197",
   "KmgLoaderCompatHarness 0.1.0"
  ],
  "sourceRecords": {
-  "session-summary.json": "21af9436012f7f5c5d19c810b5b48df491592048d09c3d038acae4bb41a54b95",
-  "01-first-turn/launch-summary.json": "a679ad399020557ade79c1abea61beb902e63da936e9b096654c875453025cc3",
-  "01-first-turn/harness/harness-result.json": "eb4175791d0194d842fca4460fb72d8e036beec2d459d09f9e840aea27569d99"
+  "session-summary.json": "c376c2d39001debd317c0dbf02eae196b72077232973623861e84ac861231e2e",
+  "01-first-turn/launch-summary.json": "c89df7241f5dd6241fc6839d507b80c152b5a6ccf6e52a860a9e0a71885bf692",
+  "01-first-turn/harness/harness-result.json": "9c9d94622cf2b3b7cdbaa3e51dd7a6fbf06edf83be67d4111f963c2ca8077b4d"
  },
  "problems": [],
  "moduleStatus": "published",
@@ -434,21 +434,25 @@
    {
     "guid": "279447a6bf2d3544d93a0a39c3b8e91d",
     "name": "ChannelPositiveHarm",
+    "spellDescriptors": [],
     "components": []
    },
    {
     "guid": "4937473d1cfd7774a979b625fb833b47",
     "name": "ChannelEnergyPaladinHarm",
+    "spellDescriptors": [],
     "components": []
    },
    {
     "guid": "cc17243b2185f814aa909ac6b6599eaa",
     "name": "ChannelEnergyHospitalerHarm",
+    "spellDescriptors": [],
     "components": []
    },
    {
     "guid": "e1536ee240c5d4141bf9f9485a665128",
     "name": "ChannelEnergyEmpyrealHarm",
+    "spellDescriptors": [],
     "components": []
    }
   ],
@@ -456,47 +460,62 @@
    {
     "guid": "a79013ff4bcd4864cb669622a29ddafb",
     "name": "ChannelEnergyFeature",
+    "spellDescriptors": [],
     "components": []
    },
    {
     "guid": "cb6d55dda5ab906459d18a435994a760",
     "name": "ChannelEnergyPaladinFeature",
+    "spellDescriptors": [],
     "components": []
    },
    {
     "guid": "a9ab1bbc79ecb174d9a04699986ce8d5",
     "name": "ChannelEnergyHospitalerFeature",
+    "spellDescriptors": [],
     "components": []
    },
    {
     "guid": "7d49d7f590dc9a948b3bd1c8b7979854",
     "name": "ChannelEnergyEmpyrealFeature",
+    "spellDescriptors": [],
     "components": []
    }
   ],
   "frightenedUndeadDonor": {
    "guid": "1265c0b27ef559c4e980a900dfc68d1e",
    "name": "FrightenedUndead",
+   "spellDescriptors": [],
    "components": []
   },
   "wizardTurnUndead": {
    "guid": "71b8898b1d26d654b9a3eeac87e3e2f8",
    "name": "TurnUndeadNecromancy",
+   "spellDescriptors": [],
    "components": []
   },
   "undeadType": {
    "guid": "734a29b693e9ec346ba2951b27987e33",
    "name": "UndeadType",
+   "spellDescriptors": [],
+   "components": []
+  },
+  "undeadImmunities": {
+   "guid": "8a75eb16bfff86949a4ddcb3dd2f83ae",
+   "name": "UndeadImmunities",
+   "spellDescriptors": [],
    "components": []
   },
   "channelResistance4": {
    "guid": "a9ac84c6f48b491438f91bb237bc9212",
    "name": "ChannelResistance4",
+   "spellDescriptors": [],
    "components": []
   },
   "turnFlight": {
    "guid": "230ec4917d7d4ec0b0c8f58f4e5c81e3",
    "name": "KMG_TurnUndead_Fleeing",
+   "spellDescriptors": [],
    "components": []
   }
  },
