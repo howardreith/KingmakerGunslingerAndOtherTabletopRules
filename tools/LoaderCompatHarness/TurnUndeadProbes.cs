@@ -65,6 +65,7 @@ namespace KmgLoaderCompatHarness
         private readonly List<UnitEntityData> awakeAdded = new List<UnitEntityData>();
         private readonly List<BlueprintUnit> clones = new List<BlueprintUnit>();
         private readonly List<UnitEntityData> silenced = new List<UnitEntityData>();
+        private readonly Dictionary<UnitEntityData, string> silencedNames = new Dictionary<UnitEntityData, string>();
         private int interruptedCommands;
         private bool? pausedBefore;
         private readonly Trace trace = new Trace();
@@ -122,11 +123,17 @@ namespace KmgLoaderCompatHarness
                     pausedBefore = null;
                 }),
                 new KeyValuePair<string, Action>("rule trace", () => { if (subscription != null) subscription.Dispose(); subscription = null; }),
-                // A silenced unit destroyed meanwhile cannot have its brain restored: reported, not dropped silently.
-                new KeyValuePair<string, Action>("area brains", () => ledger.ReleaseFailures("area brains", TurnUndeadObserverRules.ReleaseOwned(silenced,
-                    u => "brain of " + UnitId(u) + (u != null && u.Destroyed ? " (unit destroyed while silenced)" : ""),
-                    u => { if (u != null && !u.Destroyed) u.IsBrainActive = true; },
-                    u => u != null && !u.Destroyed && u.IsBrainActive))),
+                // A silenced area unit the game destroyed meanwhile (run 20261129T012938Z: 10 of 25) holds no brain state
+                // left to restore; it is listed by identity in the result rather than dropped silently.
+                new KeyValuePair<string, Action>("area brains", () =>
+                {
+                    var destroyedWhileSilenced = new JArray(silenced.Where(u => u != null && u.Destroyed)
+                        .Select(u => (object)(u.UniqueId + " " + (silencedNames.ContainsKey(u) ? silencedNames[u] : "?"))).ToArray());
+                    if (destroyedWhileSilenced.Count != 0) result["silencedUnitsDestroyedMeanwhile"] = destroyedWhileSilenced;
+                    ledger.ReleaseFailures("area brains", TurnUndeadObserverRules.ReleaseOwned(silenced,
+                        u => "brain of " + UnitId(u), u => { if (u != null && !u.Destroyed) u.IsBrainActive = true; },
+                        u => u != null && (u.Destroyed || u.IsBrainActive)));
+                }),
                 new KeyValuePair<string, Action>("awake registrations", () => ledger.ReleaseFailures("awake registrations", TurnUndeadObserverRules.ReleaseOwned(awakeAdded,
                     u => "awake registration of " + UnitId(u), u => Game.Instance.State.AwakeUnits.Remove(u),
                     u => !Game.Instance.State.AwakeUnits.Contains(u)))),
@@ -349,6 +356,7 @@ namespace KmgLoaderCompatHarness
                 if (unit == null || unit.Destroyed || !unit.IsBrainActive) continue;
                 unit.IsBrainActive = false;
                 silenced.Add(unit);
+                silencedNames[unit] = unit.Blueprint == null ? "?" : unit.Blueprint.name;
                 if (!unit.Commands.Empty) { unit.Commands.InterruptAll(true); interruptedCommands++; }
             }
             result["silencedAreaUnits"] = silenced.Count;
