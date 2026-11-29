@@ -1844,6 +1844,7 @@ namespace KingmakerGunslinger.DomainTests
             Case("turn-undead.observer-mixed-failures-outer-slot", TurnUndeadObserverRulesTests.MixedFailuresReachTheOuterSlot),
             Case("turn-undead.observer-driver-exact-consumption", TurnUndeadObserverRulesTests.DriverConsumptionIsExactThroughTheOuterSlot),
             Case("turn-undead.observer-final-release-postcondition", TurnUndeadObserverRulesTests.FinalReleaseChecksEveryItem),
+            Case("turn-undead.observer-recovery-before-consumption", TurnUndeadObserverRulesTests.DriversConsumeOnlyAfterVerifiedRecovery),
             Case("bodyguard-blueprints.identities", BodyguardBlueprintContractTests.ManifestIdentitiesAreExact),
             Case("bodyguard-blueprints.native-and-feats", BodyguardBlueprintContractTests.NativeAndFeatContractsAreExact),
             Case("bodyguard-blueprints.modes", BodyguardBlueprintContractTests.ModeContractsArePersistentAndIndependent),

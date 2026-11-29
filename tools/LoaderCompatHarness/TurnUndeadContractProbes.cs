@@ -803,7 +803,7 @@ namespace KmgLoaderCompatHarness
         {
             Game.Instance.IsPaused = false;
             bool prior = Game.Instance.IsPaused;
-            TurnUndeadProbe nested = AdoptChild(new TurnUndeadProbe(TurnUndeadObserverRules.NestedMode) { injectedCleanupFailure = injectedNestedCleanupFailure });
+            TurnUndeadProbe nested = AdoptChild(new TurnUndeadProbe(TurnUndeadObserverRules.NestedMode) { injectedCleanupFailure = injectedNestedCleanupFailure, unitWaiter = this });
             string verdict = null;
             int polls = 0;
             while (verdict == null && !(nested.silenced.Count > 0 && Game.Instance.IsPaused) && polls++ < 600)
@@ -814,17 +814,28 @@ namespace KmgLoaderCompatHarness
             bool suspended = verdict == null && nested.silenced.Count > 0 && Game.Instance.IsPaused;
             UnitEntityData[] silencedUnits = nested.silenced.ToArray();
             UnitEntityData[] spawned = nested.created.ToArray();
-            // Normal completion: the child is released here once; its report is kept and merged into ours by Release.
+            // Normal completion: the child is released here once; its report is kept and merged into ours by Release,
+            // and its still-pending units pass to this probe, which waits for them.
             CleanupReport report = ReleaseChild(nested, "abandoned by the abandon check");
             // UnitEntityData.Destroy completes on a later frame; wait for it before judging.
             int frames = 0;
             while (frames < 30 && spawned.Any(u => u != null && !u.Destroyed)) { frames++; yield return null; }
-            // The controlled residual is a deliberate mutation: never applied once contamination is known.
-            if (abandonInjectResidualBrain && report.Restored && !stoppedOnCleanupFailure)
+            // Residual state after the child's release is a restoration failure of this probe: it reaches the cleanup
+            // report Release returns, one entry per unit. Checked before any deliberate fault.
+            int observationsBefore = observations;
+            if (Game.Instance.IsPaused != prior) ObserveRestorationFailure("abandon: the prior pause flag was not restored");
+            foreach (UnitEntityData u in silencedUnits.Where(u => u != null && !u.Destroyed && !u.IsBrainActive))
+                ObserveRestorationFailure("abandon: silenced brain of " + u.UniqueId + " not restored");
+            ConfirmUnitRemoval("abandon");
+            bool recoveryVerified = report.Restored && observations == observationsBefore;
+            // The controlled residual is a deliberate mutation: applied only after the state above was verified recovered.
+            if (abandonInjectResidualBrain && TurnUndeadObserverRules.MayInjectControlledFault(recoveryVerified, stoppedOnCleanupFailure))
             {
                 // Controlled residual for abandon-observed-check: a restored brain is switched off again; this probe owns it.
                 residualBrainUnit = silencedUnits.FirstOrDefault(u => u != null && !u.Destroyed && u.IsBrainActive);
                 if (residualBrainUnit != null) { residualBrainUnit.IsBrainActive = false; silenced.Add(residualBrainUnit); }
+                foreach (UnitEntityData u in silencedUnits.Where(u => u != null && !u.Destroyed && !u.IsBrainActive))
+                    ObserveRestorationFailure("abandon: silenced brain of " + u.UniqueId + " not restored");
             }
             result["abandon"] = new JObject
             {
@@ -834,16 +845,9 @@ namespace KmgLoaderCompatHarness
                 ["spawned"] = spawned.Length, ["spawnedRemaining"] = spawned.Count(u => u != null && !u.Destroyed), ["framesUntilDestroyed"] = frames,
                 ["cleanupAttempted"] = new JArray(report.Attempted.Cast<object>().ToArray()),
                 ["cleanupFailures"] = new JArray(report.Failures.Cast<object>().ToArray()), ["cleanupRestored"] = report.Restored,
-                ["nestedCleanupScope"] = nested.result["cleanupScope"]
+                ["nestedCleanupScope"] = nested.result["cleanupScope"], ["recoveryVerifiedBeforeAnyInjection"] = recoveryVerified
             };
             if (!suspended) problems.Add("the nested probe was not suspended after pausing and silencing (verdict " + (verdict ?? "none") + ")");
-            // Residual state after the child's release is a restoration failure of this probe: it reaches the cleanup
-            // report Release returns, one entry per unit.
-            if (Game.Instance.IsPaused != prior) ObserveRestorationFailure("abandon: the prior pause flag was not restored");
-            foreach (UnitEntityData u in silencedUnits.Where(u => u != null && !u.Destroyed && !u.IsBrainActive))
-                ObserveRestorationFailure("abandon: silenced brain of " + u.UniqueId + " not restored");
-            foreach (UnitEntityData u in spawned.Where(u => u != null && !u.Destroyed))
-                ObserveRestorationFailure("abandon: spawned unit " + u.UniqueId + " not removed");
             if (!report.Restored) problems.Add("the nested cleanup verdict reported failures: " + string.Join("; ", report.Failures.ToArray()));
         }
 

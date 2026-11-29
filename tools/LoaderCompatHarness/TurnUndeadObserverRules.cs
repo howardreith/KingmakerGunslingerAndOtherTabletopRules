@@ -185,6 +185,27 @@ namespace KmgLoaderCompatHarness
             return description + (thrown == null ? ": not released (its release returned)" : ": not released (its release threw " + thrown + ")");
         }
 
+        /// <summary>A unit whose destruction a release requested but no owner waits to confirm (the engine completes it later).</summary>
+        internal static string UnitRemovalUnconfirmed(string unitId)
+        {
+            return "unit " + unitId + ": removal not confirmed at release (destruction requested; no owner waits for it)";
+        }
+
+        /// <summary>
+        /// The one failure a caller may consume after a recovery wait: the predetermined failure, exactly once, and only
+        /// when the caller has checked the resulting state and found it recovered; otherwise nothing is consumed.
+        /// </summary>
+        internal static string ConsumeAfterRecovery(IList<string> failures, string expected, bool recoveryVerified)
+        {
+            return recoveryVerified ? ExactOnce(failures, expected) : null;
+        }
+
+        /// <summary>A deliberate fault may be injected only after the preceding state was verified recovered and nothing has stopped the probe.</summary>
+        internal static bool MayInjectControlledFault(bool recoveryVerified, bool stopped)
+        {
+            return recoveryVerified && !stopped;
+        }
+
         /// <summary>
         /// The one failure a caller may consume from a report: the predetermined <paramref name="expected"/> text when it
         /// occurs exactly once, compared by exact equality; otherwise null, and nothing is consumed. A different origin,

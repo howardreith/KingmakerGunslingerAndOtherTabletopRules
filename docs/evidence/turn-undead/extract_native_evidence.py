@@ -68,7 +68,8 @@ SESSION_FIELDS = [
 LAUNCH_FIELDS = ["label", "verdict", "problems", "seconds", "identity", "log", "harness"]
 SAVE_FIELDS = ["unit", "type", "dc", "natural", "total", "passed", "sourceAbility", "reason", "gameSeconds"]
 PROBE_COMMON = ["mode", "problems", "moduleStatus", "featPublished", "cotw", "area", "silencedAreaUnits",
-                "interruptedCommands", "cleanupScope", "resistanceEvidence", "ownUnitsRemoved", "silencedUnitsDestroyedMeanwhile"]
+                "interruptedCommands", "cleanupScope", "resistanceEvidence", "ownUnitsRemoved", "silencedUnitsDestroyedMeanwhile",
+                "unitsHandedToWaitingOwner"]
 DUMP_NOTE = "native component dump retained in the lab (see sourceRecords); not reproduced here"
 
 
@@ -202,6 +203,10 @@ def project_probe(name, probe):
         out["abandonObservedCheck"] = probe.get("abandonObservedCheck")
     elif mode == "fixture-release-fault":
         out["fixtureReleaseFault"] = probe.get("fixtureReleaseFault")
+    elif mode == "unit-release-check":
+        out["unitReleaseCheck"] = probe.get("unitReleaseCheck")
+    elif mode == "cotw-rollback-stop":
+        out["cotwRollbackStop"] = probe.get("cotwRollbackStop")
     elif mode == "cotw-registration-boundary":
         out["registrationBoundary"] = probe.get("registrationBoundary")
     elif mode == "cotw-gameplay":

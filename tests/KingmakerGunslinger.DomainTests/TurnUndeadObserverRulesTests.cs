@@ -291,6 +291,47 @@ namespace KingmakerGunslinger.DomainTests
             }
         }
 
+        /// <summary>
+        /// R9-F2: a driver holds its child's outcome across the recovery wait and consumes the predetermined failure only
+        /// after verifying recovery. With the retained 190344Z injected row through the ledger and real slots: a driver
+        /// ended during the wait forwards the original entry whole (unjudged) and the outer slot refuses reuse; verified
+        /// recovery consumes it once and the outer slot stays reusable; an unverified recovery (a surviving unit or brain)
+        /// consumes nothing and suppresses the next deliberate fault.
+        /// </summary>
+        internal static void DriversConsumeOnlyAfterVerifiedRecovery()
+        {
+            JToken row = Probes("20261128T190344Z")["abandon-interrupt"]["abandonInterrupt"].Single(r => (string)r["case"] == "abandon-interrupted-injected");
+            List<string> retained = row["cleanupFailures"].Select(v => (string)v).ToList();
+            string expected = TurnUndeadObserverRules.ChildEntry(TurnUndeadObserverRules.NestedMode, TurnUndeadObserverRules.InjectedFailure(Injected));
+            Assertions.True(retained.Count == 1 && retained[0] == expected, "The retained injected row carries exactly the predetermined failure.");
+
+            var outer = new ProbeSlot();
+            var wrapper = new WrapperProbe();
+            outer.Begin("driver", wrapper);
+            var inner = new ProbeSlot();
+            inner.Begin("abandon-interrupted-injected", new ReportingProbe(retained));
+            wrapper.Ledger.Hold(inner.Poll("abandon-interrupted-injected"), "interrupted");
+            ProbeOutcome endedDuringWait = outer.Terminate("driver", "ended during the recovery wait");
+            Assertions.True(endedDuringWait.Cleanup.Failures.SequenceEqual(new[] { TurnUndeadObserverRules.ChildEntry(TurnUndeadObserverRules.WrappedKey("abandon-interrupted-injected", "interrupted (unjudged)"), expected) }) &&
+                !endedDuringWait.IsolationRestored && Refused(TryBegin(outer)),
+                "A driver ended during its recovery wait forwards the original entry whole and the outer slot refuses reuse.");
+
+            string refusal;
+            ProbeOutcome verified = ThroughOuterSlot("abandon-interrupted-injected", "interrupted", retained,
+                failures => TurnUndeadObserverRules.ConsumeAfterRecovery(failures, expected, true), out refusal);
+            Assertions.True(verified.Cleanup.Failures.Count == 0 && verified.IsolationRestored && refusal == null,
+                "After verified recovery the predetermined entry is consumed once and the outer slot stays reusable.");
+            ProbeOutcome unverified = ThroughOuterSlot("abandon-interrupted-injected", "interrupted", retained,
+                failures => TurnUndeadObserverRules.ConsumeAfterRecovery(failures, expected, false), out refusal);
+            Assertions.True(unverified.Cleanup.Failures.Count == 1 && !unverified.IsolationRestored && Refused(refusal),
+                "Without verified recovery nothing is consumed: the entry reaches the outer report and stops reuse.");
+            Assertions.True(TurnUndeadObserverRules.MayInjectControlledFault(true, false) && !TurnUndeadObserverRules.MayInjectControlledFault(false, false) &&
+                !TurnUndeadObserverRules.MayInjectControlledFault(true, true),
+                "A surviving unit or brain (recovery not verified), or a stop, suppresses the next deliberate fault.");
+            Assertions.True(TurnUndeadObserverRules.UnitRemovalUnconfirmed("u1") == "unit u1: removal not confirmed at release (destruction requested; no owner waits for it)",
+                "A unit whose removal no owner waits to confirm is reported by identity.");
+        }
+
         private sealed class Target
         {
             internal string Name;
