@@ -450,39 +450,58 @@ namespace KingmakerGunslinger.DomainTests
                 "With every handle closed the expected entry is consumed once and the outer slot stays reusable.");
         }
 
-        /// <summary>
-        /// R11-F1: several controlled faults given at once (the pre-existing calculator with an independently unowned
-        /// extra-route object) are judged together: each exactly once and recovered, then all consumed through the ledger;
-        /// judged by the first fault alone, the second is an independent failure that reaches the outer slot and refuses
-        /// reuse; a missing one consumes nothing.
-        /// </summary>
+        /// <summary>Replay the retained native mixed-failure row through the wrapper's verdict and ledger.</summary>
         internal static void MultipleControlledFaultsAreJudgedTogether()
         {
-            string calculator = TurnUndeadObserverRules.ObservedPrefix + "entry: calculator instance C #-1 already present, not owned by this probe (expected none before this probe creates its donor calculator)";
-            string extra = TurnUndeadObserverRules.ObservedPrefix + "entry: extra-route object BlueprintAbility $KMG_TurnUndead_PaladinExtra_ForeignControl #-2 is not part of the live registration's extra child";
-            List<string> consumed;
-            List<string> both = TurnUndeadObserverRules.ControlledFaultsVerdict("entry", new[] { calculator, extra }, new[] { calculator, extra }, true, out consumed);
-            Assertions.True(both.Count == 0 && consumed.SequenceEqual(new[] { calculator, extra }), "Both identified faults, each once and recovered, are consumed.");
-            string refusal;
-            ProbeOutcome all = ThroughOuterSlot("entry", "entry", new[] { calculator, extra }, f => null, out refusal);
+            const string Owner = "registration-preexistingWithForeignExtra";
+            JToken row = Probes("20261129T031618Z")["cotw-registration-boundary-stop"]["registrationBoundaryStop"]["preexistingWithForeignExtra"];
+            string calculator = (string)row["expectedFault"];
+            string[] expected = row["expectedFaults"].Values<string>().ToArray();
+            string extra = expected.Single(fault => fault != calculator);
+            string[] retained = row["cleanupFailures"].Values<string>().ToArray();
+            bool recovered = (bool)row["targetRecovered"] && (bool)row["keptByChild"];
+            Assertions.True(recovered && retained.SequenceEqual(expected) &&
+                calculator.Contains("entry: calculator instance") && extra.Contains("entry: extra-route object"),
+                "The retained result reports both identified faults and verifies recovery.");
+
             var outer = new ProbeSlot();
             var wrapper = new WrapperProbe();
             outer.Begin("wrapper", wrapper);
             var inner = new ProbeSlot();
-            inner.Begin("entry", new ReportingProbe(new[] { calculator, extra }));
-            wrapper.Ledger.RecordWrappedAll(inner.Poll("entry"), "entry", consumed);
-            ProbeOutcome consumedBoth = outer.Terminate("wrapper", string.Empty);
-            Assertions.True(consumedBoth.Cleanup.Failures.Count == 0 && consumedBoth.IsolationRestored && TryBegin(outer) == null,
-                "The ledger consumes each predetermined fault once and the outer slot stays reusable.");
-            string single;
-            List<string> firstOnly = TurnUndeadObserverRules.ControlledFaultVerdict("entry", new[] { calculator, extra }, calculator, true, out single);
-            ProbeOutcome forwarded = ThroughOuterSlot("entry", "entry", new[] { calculator, extra }, f => single, out refusal);
-            Assertions.True(single == null && firstOnly.Any(p => p.Contains("independent cleanup failure") && p.Contains(extra)) &&
-                forwarded.Cleanup.Failures.Count == 2 && !forwarded.IsolationRestored && Refused(refusal),
-                "Judged by the first fault alone, the independent extra-route object reaches the outer slot and reuse is refused.");
-            List<string> missing = TurnUndeadObserverRules.ControlledFaultsVerdict("entry", new[] { calculator }, new[] { calculator, extra }, true, out consumed);
-            Assertions.True(consumed.Count == 0 && missing.Any(p => p.Contains("appears 0 times")), "A missing expected fault consumes nothing.");
-            Assertions.True(!all.IsolationRestored, "Nothing consumed: the outer slot refuses reuse.");
+            inner.Begin(Owner, new ReportingProbe(retained));
+            ProbeOutcome child = inner.Poll(Owner);
+            wrapper.Ledger.Hold(child, Owner);
+            List<string> firstOnly = TurnUndeadObserverRules.ControlledFaultsVerdict(Owner, child.Cleanup.Failures,
+                new[] { calculator }, recovered, out List<string> consumed);
+            wrapper.Ledger.RecordWrappedAll(child, Owner, consumed);
+            ProbeOutcome forwarded = outer.Terminate("wrapper", string.Empty);
+            string key = TurnUndeadObserverRules.WrappedKey(Owner, Owner);
+            Assertions.True(consumed.Count == 0 && firstOnly.SequenceEqual(new[] { Owner + ": independent cleanup failure: " + extra }) &&
+                forwarded.Cleanup.Failures.SequenceEqual(retained.Select(fault => TurnUndeadObserverRules.ChildEntry(key, fault))) &&
+                !forwarded.IsolationRestored && Refused(TryBegin(outer)),
+                "The independent foreign object's exact failure reaches the outer cleanup report, and that slot refuses the next probe.");
+
+            var both = TurnUndeadObserverRules.ControlledFaultsVerdict(Owner, retained, expected, recovered, out consumed);
+            Assertions.True(both.Count == 0 && consumed.SequenceEqual(expected), "Both identified faults, each once and recovered, can be consumed.");
+            var missing = TurnUndeadObserverRules.ControlledFaultsVerdict(Owner, new[] { calculator }, expected, recovered, out consumed);
+            Assertions.True(consumed.Count == 0 && missing.Any(problem => problem.Contains("appears 0 times")), "A missing expected fault consumes nothing.");
+        }
+
+        internal static void PaladinExtraLocalizationCollisionIsARecoveryFailure()
+        {
+            const string collision = "drift: InvalidOperationException: Localization key collision for 'KMG.TurnUndead.PaladinExtra.Name'.";
+            string observation = TurnUndeadObserverRules.PaladinExtraLocalizationCollision("healthy", collision);
+            var probe = new WrapperProbe { FinalRelease = ledger => ledger.Observe(observation) };
+            var slot = new ProbeSlot();
+            slot.Begin("registration", probe);
+            ProbeOutcome outcome = slot.Terminate("registration", string.Empty);
+            Assertions.True(observation == "healthy: paladin extra-route localization collision: " + collision &&
+                outcome.Cleanup.Failures.SequenceEqual(new[] { TurnUndeadObserverRules.ObservedPrefix + observation }) &&
+                !outcome.IsolationRestored && Refused(TryBegin(slot)),
+                "The product's optional-route fallback for a localization collision must reach the cleanup report and prevent reuse.");
+            foreach (string status in new[] { null, "present", "absent", "drift: InvalidOperationException: Blueprint GUID collision." })
+                Assertions.True(TurnUndeadObserverRules.PaladinExtraLocalizationCollision("registryCollision", status) == null,
+                    "Normal optional-route outcomes and the private registry collision remain distinct from a live localization collision.");
         }
 
         private sealed class Target

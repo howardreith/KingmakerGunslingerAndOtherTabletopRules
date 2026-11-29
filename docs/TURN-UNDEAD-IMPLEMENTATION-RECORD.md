@@ -373,6 +373,33 @@ produced by `docs/evidence/turn-undead/extract_native_evidence.py` from the
 lab's retained session and harness records. Raw logs, saves and profiles stay
 in the lab.
 
+### Current observer corrections (round-12 findings)
+
+- R11-F1 replays `20261129T031618Z` with only the calculator expected. The
+  plural verdict rejects both consumptions, and the real failure ledger and
+  outer probe slot report the foreign object and refuse reuse.
+- R11-F2 checks the actual localization baseline before changing a private view.
+  The unreadable-pack control substitutes its input before the reader checks
+  the dictionary. The wrapper requires verified application and recovery
+  before it consumes a text fault.
+- R12-F1 checks both wrapper-owned objects for native liveness after the child's
+  release and before the wrapper destroys them. A destroyed Unity object
+  differs from an omitted reference.
+- R12-F2 forwards the optional paladin route's localization collision to the
+  cleanup ledger. The observer stops after completing the current run's
+  cleanup and live-state checks. A focused test exercises the actual fallback
+  message and the enclosing slot, including the private registry collision as
+  a separate case.
+
+The local focused gate (`Invoke-KmgGate.ps1 -Filter turn-undead`) passed
+production compilation and 23 tests from the assigned worktree in 3.6 s.
+The first invocation used the other worktree as its current directory and
+failed 12 fixture-dependent tests. The corrected invocation loaded this
+branch's fixtures. The standalone loader harness compiled in 2.4 s against
+the installed 2.1.7b references and pinned UMM/Harmony12.
+Guarded native validation for these observer changes and a formal review
+receipt are pending. Earlier runs identify their original producers.
+
 ### Round 12 (round-11 corrections), candidate `03b3c5159`
 
 | Field | Value |
