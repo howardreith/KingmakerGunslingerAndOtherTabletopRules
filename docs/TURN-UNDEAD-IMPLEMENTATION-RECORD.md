@@ -27,7 +27,7 @@ every blueprint value Turn depends on:
 [`docs/evidence/turn-undead/contracts-vanilla.json`](evidence/turn-undead/contracts-vanilla.json)
 (run `20261129T031853Z`) and
 [`contracts-cotw.json`](evidence/turn-undead/contracts-cotw.json) (run
-`20261129T183325Z`; identical method IL with CotW loaded). Each extract names
+`20261129T185835Z`; identical method IL with CotW loaded). Each extract names
 the SHA-256 of the lab records it came from.
 
 | Seam | Installed behavior (reference inspection) | Consequence | In-game extract (method IL sha256) |
@@ -218,7 +218,7 @@ derives the icon set from the catalog's runtime exports).
 | --- | --- | --- | --- |
 | DC bonus matching | `IncreaseSpecifiedSpellsDC` matches the executed ability or its parent | the Turn identities themselves are appended (the menu child's parent is a CotW wrapper not in the list) | CotW read; native PENDING |
 | Resistance matching | `ContextSavingThrowBonusAgainstSpecificSpells` matches `Reason.Context.SourceAbility` exactly and reads the caster from that context for bypass features | initial save `Reason` = the Turn ability context; repeat save `Reason` = the flight buff, whose context `SourceAbility` is the Turn ability and whose caster is the channeler | engine/CotW read; native initial and repeat resistance PENDING |
-| Timing | CotW builds its channel engine and later its new spells (Consecrate) inside its `LoadDictionary` postfix | the adapter runs in publication, on the first UMM update after core bootstrap reports ready (no update cap), i.e. after the whole synchronous `LoadDictionary` postfix chain has returned, so every CotW field is final | CotW run `20261129T183325Z`: completion line `dc=cleric:progression,paladin:progression,hospitaler:progression,empyreal:progression;extraRoute=present;cotw=present 1.14.4c-2.1`, five menu children placed (four sources and the paladin extra-channel child), no startup drift |
+| Timing | CotW builds its channel engine and later its new spells (Consecrate) inside its `LoadDictionary` postfix | the adapter runs in publication, on the first UMM update after core bootstrap reports ready (no update cap), i.e. after the whole synchronous `LoadDictionary` postfix chain has returned, so every CotW field is final | CotW run `20261129T185835Z`: completion line `dc=cleric:progression,paladin:progression,hospitaler:progression,empyreal:progression;extraRoute=present;cotw=present 1.14.4c-2.1`, five menu children placed (four sources and the paladin extra-channel child), no startup drift |
 | Registration lifecycle | | registration of the saved identities (ten, plus the CotW extra child when the route exists) waits for the core ready or terminal-failure state and is a separate phase: a publication failure (resistance, CotW, feat offer) rolls back only its own foreign changes, keeps the identities resolvable and logs `[turn-undead][publication.failed]` (`TurnUndeadLifecyclePolicy`) | `turn-undead.lifecycle` |
 | Seam shape | each reflected member is required contract, its value optional | a missing or mistyped member, a missing `ChannelEnergyEngine`, a present holder without `IncreaseSpecifiedSpellsDC`, or a resistance fact without an ability-specific list is drift; a member whose value CotW never created is `=absent` (`TurnUndeadCotwSeamPolicy`) | `turn-undead.cotw-seams` |
 | Failure boundary and reporting | drift throws inside the adapter | the adapter restores every recorded change (variants, parent links, direct visibility, every list); `TurnUndeadModule.PublishCotw`, the one boundary Install uses, turns the exception into `[turn-undead][cotw.unavailable]` naming the missing behavior, `cotw=failed;directVisible=N` and every direct action visible: baseline Turn Undead with reduced CotW compatibility, never reported as full compatibility | `cotw-rollback` on an isolated copy of the publication surface (fresh features, wrappers, harm stand-ins, actions; substitute holders built from CotW's own component types) driven through `PublishCotwWithEngine`; the live publication and the module's rollback handle are only observed (see Native evidence) |
@@ -372,6 +372,41 @@ hashes, restoration receipts and probe results:
 produced by `docs/evidence/turn-undead/extract_native_evidence.py` from the
 lab's retained session and harness records. Raw logs, saves and profiles stay
 in the lab.
+
+### Verifying the original localization baseline and core assertions
+
+Successor review round 2 verified the five preceding findings. Its two
+new findings concern the test wrapper. The observer checks the selected name
+against the value used by the product factory immediately before installing
+private copies. A rejected or unreadable baseline reaches the cleanup ledger
+and stops before registration. The wrapper applies the same full core
+registration check as the child and retains independent child assertions
+separately from cleanup.
+
+The focused gate passed production compilation and 24/24 tests. The replay
+uses the retained `20261129T183325Z` paladin row with its actual cleanup
+entries. It accepts the recorded result, reports a cleric fallback as an
+independent test failure with identical cleanup, and preserves a separate
+child assertion. The exact-reference development candidate passed strict
+validation in 295.1 s. The committed harness compiled in
+1.5 s.
+
+Guarded run `20261129T185835Z-umm-0.31.1-turn-undead-cotw-registration` passed in 176.3 s, using the
+same three-step session recipe and a 360 s launch deadline. Both late
+baseline controls go through the tested wrapper and real probe slots.
+Two equal rejected values produced two named pack observations. An
+unreadable CurrentPack supplied after entry produced one named observation.
+Neither case applied the planned injection or started a full registration.
+The tested wrapper consumed no baseline failure and the enclosing slot
+reported unrestored isolation and refused reuse. The earlier healthy
+injection and registration controls passed.
+
+Producer `9fe9709e454e1172a388cb55e13c1d4c62b45bf8`.
+ZIP SHA-256 `d9d356be9da891a99346786eb21c1d8413519c851db94bbb5cc54b705ba1245f`.
+Product DLL SHA-256 `9f74c6ee95d8a279ed50bf3a5bf157ce17220d7647b97b2051db6674d0cdd7cc`.
+Harness DLL SHA-256 `de074f404b1766e2132741e9b74fd5f572e644aaecaf692fd6dc0aa5637e3b07`.
+Transaction `29fc4931f965483cb648aedd2818c759` completed with verified restoration
+and protected owner files. Earlier results retain their original producers.
 
 ### Successor enrollment and negative registration controls
 
