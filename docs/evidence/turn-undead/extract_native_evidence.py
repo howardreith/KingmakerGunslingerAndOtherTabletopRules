@@ -53,11 +53,14 @@ RUNS = [
     "20261129T012938Z-umm-0.31.1-turn-undead-first",
     "20261129T013818Z-umm-0.31.1-turn-undead-first",
     "20261129T014057Z-umm-0.31.1-turn-undead-cotw-contracts",
+    "20261129T021301Z-umm-0.31.1-turn-undead-first",
+    "20261129T021453Z-umm-0.31.1-turn-undead-cotw-contracts",
+    "20261129T021737Z-umm-0.31.1-turn-undead-first",
 ]
 # The runs whose contracts step is published as the profile contract extract.
 CONTRACT_RUNS = [
-    ("20261129T013818Z-umm-0.31.1-turn-undead-first", "contracts-vanilla.json"),
-    ("20261129T014057Z-umm-0.31.1-turn-undead-cotw-contracts", "contracts-cotw.json"),
+    ("20261129T021737Z-umm-0.31.1-turn-undead-first", "contracts-vanilla.json"),
+    ("20261129T021453Z-umm-0.31.1-turn-undead-cotw-contracts", "contracts-cotw.json"),
 ]
 SESSION_FIELDS = [
     "sessionId", "session", "loaderProfile", "candidateZipSha256", "candidateDllSha256", "admission", "git",

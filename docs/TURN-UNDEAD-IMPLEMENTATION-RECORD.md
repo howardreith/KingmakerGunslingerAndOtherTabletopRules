@@ -25,9 +25,9 @@ In-game extract: the harness `contracts` mode, run inside the game on the
 candidate, hashes each named method's IL from the loaded assembly and reads
 every blueprint value Turn depends on:
 [`docs/evidence/turn-undead/contracts-vanilla.json`](evidence/turn-undead/contracts-vanilla.json)
-(run `20261129T013818Z`) and
+(run `20261129T021737Z`) and
 [`contracts-cotw.json`](evidence/turn-undead/contracts-cotw.json) (run
-`20261129T014057Z`; identical method IL with CotW loaded). Each extract names
+`20261129T021453Z`; identical method IL with CotW loaded). Each extract names
 the SHA-256 of the lab records it came from.
 
 | Seam | Installed behavior (reference inspection) | Consequence | In-game extract (method IL sha256) |
@@ -218,7 +218,7 @@ derives the icon set from the catalog's runtime exports).
 | --- | --- | --- | --- |
 | DC bonus matching | `IncreaseSpecifiedSpellsDC` matches the executed ability or its parent | the Turn identities themselves are appended (the menu child's parent is a CotW wrapper not in the list) | CotW read; native PENDING |
 | Resistance matching | `ContextSavingThrowBonusAgainstSpecificSpells` matches `Reason.Context.SourceAbility` exactly and reads the caster from that context for bypass features | initial save `Reason` = the Turn ability context; repeat save `Reason` = the flight buff, whose context `SourceAbility` is the Turn ability and whose caster is the channeler | engine/CotW read; native initial and repeat resistance PENDING |
-| Timing | CotW builds its channel engine and later its new spells (Consecrate) inside its `LoadDictionary` postfix | the adapter runs in publication, on the first UMM update after core bootstrap reports ready (no update cap), i.e. after the whole synchronous `LoadDictionary` postfix chain has returned, so every CotW field is final | CotW run `20261129T014057Z`: completion line `dc=cleric:progression,paladin:progression,hospitaler:progression,empyreal:progression;extraRoute=present;cotw=present 1.14.4c-2.1`, five menu children placed (four sources and the paladin extra-channel child), no startup drift |
+| Timing | CotW builds its channel engine and later its new spells (Consecrate) inside its `LoadDictionary` postfix | the adapter runs in publication, on the first UMM update after core bootstrap reports ready (no update cap), i.e. after the whole synchronous `LoadDictionary` postfix chain has returned, so every CotW field is final | CotW run `20261129T021453Z`: completion line `dc=cleric:progression,paladin:progression,hospitaler:progression,empyreal:progression;extraRoute=present;cotw=present 1.14.4c-2.1`, five menu children placed (four sources and the paladin extra-channel child), no startup drift |
 | Registration lifecycle | | registration of the saved identities (ten, plus the CotW extra child when the route exists) waits for the core ready or terminal-failure state and is a separate phase: a publication failure (resistance, CotW, feat offer) rolls back only its own foreign changes, keeps the identities resolvable and logs `[turn-undead][publication.failed]` (`TurnUndeadLifecyclePolicy`) | `turn-undead.lifecycle` |
 | Seam shape | each reflected member is required contract, its value optional | a missing or mistyped member, a missing `ChannelEnergyEngine`, a present holder without `IncreaseSpecifiedSpellsDC`, or a resistance fact without an ability-specific list is drift; a member whose value CotW never created is `=absent` (`TurnUndeadCotwSeamPolicy`) | `turn-undead.cotw-seams` |
 | Failure boundary and reporting | drift throws inside the adapter | the adapter restores every recorded change (variants, parent links, direct visibility, every list); `TurnUndeadModule.PublishCotw`, the one boundary Install uses, turns the exception into `[turn-undead][cotw.unavailable]` naming the missing behavior, `cotw=failed;directVisible=N` and every direct action visible: baseline Turn Undead with reduced CotW compatibility, never reported as full compatibility | `cotw-rollback` on an isolated copy of the publication surface (fresh features, wrappers, harm stand-ins, actions; substitute holders built from CotW's own component types) driven through `PublishCotwWithEngine`; the live publication and the module's rollback handle are only observed (see Native evidence) |
@@ -336,6 +336,17 @@ units are now listed by identity and blueprint name in the probe result
 `ca9fef1e...` completed, registry restored, owner files verified. `ed4a7c442` vanilla
 `20261129T013818Z` PASS 143 s and CotW `20261129T014057Z` PASS 125 s.
 
+Round 10 (round-9 corrections, still under owner amendment 3), measured: focused gate under 1 min
+with compilation (18 turn-undead tests); harness compile under 1 min. An independent read-only
+review of the corrected unit handover chain, driver order and new controls found nothing
+blocking before the build. `Build-Local`: `6fdeddc0a` 02:07:44-02:12:50 (5 min 06 s); product
+source still identical to `f6f3cf4ef`. Native sessions on `6fdeddc0a`: vanilla
+`20261129T021301Z` FAIL 94 s, retained with its verdict (coverage incomplete: the skeleton
+whose Will total was lowered rolled a natural 20, an automatic success, and the strong zombie
+lord rolled a natural 1, an automatic failure; every judged result was correct; transaction
+`42faffa3...` completed, registry restored, owner files verified); CotW `20261129T021453Z`
+PASS 128 s; vanilla `20261129T021737Z` PASS 144 s, rerun on the unchanged candidate.
+
 ## Native evidence (intermediate checkpoint)
 
 Machine-generated projection of every admitted Turn Undead run, with source-record
@@ -344,6 +355,30 @@ hashes, restoration receipts and probe results:
 produced by `docs/evidence/turn-undead/extract_native_evidence.py` from the
 lab's retained session and harness records. Raw logs, saves and profiles stay
 in the lab.
+
+### Round 10 (round-9 corrections), candidate `6fdeddc0a`
+
+| Field | Value |
+| --- | --- |
+| Runs | vanilla `20261129T021737Z-umm-0.31.1-turn-undead-first` (round-9 steps plus unit-release-check; PASS 144 s) and Call of the Wild alone `20261129T021453Z-umm-0.31.1-turn-undead-cotw-contracts` (round-9 steps plus cotw-rollback-stop and a fourth registration-stop case; PASS 128 s) |
+| Candidate | producer commit `6fdeddc0a`, package `78e863ea01d515fa4da22167b686c6ca38d479e58fa9e372a048527630c73810`, DLL `a72d640301216172a5466e4763e316227450e977f75b6a02f5d520f171a008c2`; product source identical to `f6f3cf4ef` |
+| Observer | `tools/LoaderCompatHarness` at the producer commit; harness DLL `c06d46402219b02aed386b37c7fcb4a6e3e1861181b955ff1c4e448df380e71c` |
+| Restoration | vanilla: lease `runtime-20261129T021745Z-4e0c...`, transaction `f9bc06f3...`; CotW: lease `runtime-20261129T021501Z-2de2...`, transaction `52fa85c4...`. Both: transaction succeeded, registry restored and verified, owner integrity verified; every top-level harness step `isolationRestored` |
+| Other round-10 run | `20261129T021301Z` (vanilla, FAIL: coverage incomplete on a natural 20 and a natural 1; see Validation time), retained with its verdict |
+
+What changed (round-9 findings):
+
+- Units stay owned through confirmed removal (R9-F1). A requested unit moves from the spawned list to a pending list and leaves ownership only when it is seen destroyed after a frame wait. At Release, a unit still pending passes explicitly to the owner that waits for it: the abandon check for its nested probe, a driver for its abandon probe, the recording check for its driver. With no such owner, the unit is reported by identity ("removal not confirmed at release"), so no slot certifies isolation while the unit may still exist.
+- The drivers hold each child outcome across their recovery wait (R9-F2). They check pause, brains, subscription and units, and only then consume the predetermined failure. A driver ended during the wait forwards the outcome whole ("(unjudged)"). A deliberate residual brain is injected only after recovery was verified, then checked again.
+- The CotW rollback probe stops at any stage whose private rollback differs from the original snapshot (R9-F3). The differences are recorded, and there is no rollback-complete signal and no further publication on that fixture.
+- An empty or unreadable live Turn-text baseline is a restoration observation at entry and stops registration before the first plan call (R9-F4).
+
+Observed:
+
+- `unit-release-check` (vanilla `021737Z`): a first-turn probe was terminated directly through its slot at its first yield, with one live spawned unit and no owner waiting. Its cleanup report held exactly "disposable units: unit 6a8cc535...: removal not confirmed at release (destruction requested; no owner waits for it)". Isolation was unrestored and the slot refused reuse. The wrapper then took the unit over, saw it removed one frame later, and only then consumed that entry. Normal one-frame removal is still shown by every probe's `ownUnitsRemoved`.
+- Drivers (`021737Z`): each case verified recovery before consuming. In the recording check the driver, ended during its wait with one unit pending, forwarded the distinct failure unjudged; the recording probe confirmed the unit removed and consumed exactly that text. The stop and observed-stop checks passed with their exact expectations, and abandon-observed-check injected its residual only after verified recovery.
+- `cotw-rollback-stop` (CotW `021453Z`): the controlled leftover parent produced exactly the problem "isolated publication: private rollback left changes: Cleric.parent". The probe stopped there: no drift stage and no rollback-complete signal. The fixture was released whole (isolation restored, no objects or holders left) and the live publication was unchanged.
+- `cotw-registration-boundary-stop.emptyTextBaseline`: the baseline read as empty produced the entry observation in the child's cleanup report. No plan call or registration ran, the live Turn text was unchanged, and the slot refused reuse. The healthy probe read 16 keys at entry.
 
 ### Round 9 (owner amendment 3), candidate `ed4a7c442`
 
@@ -549,7 +584,7 @@ contracts extracts.
 | TU-18 | PASS | `115645Z`: the mindless skeleton moved away (2.40 -> 18.57 m over the 13 s movement sample) and made no repeat save over the whole effect, whose lifetime was measured separately (ended 61.88 s after the cast, TU-20) | movement sampled over 13 s only, not the whole minute |
 | TU-19 | PARTIAL | `115645Z`, `140857Z`: round saves 6 s apart, failure retains, success ends; the reader accepts an early success as recovery | resource after recovery not measured; turn-based PENDING |
 | TU-20 | PASS | `115645Z`: unrefreshed end 61.88 s after the cast; `140857Z`: 61.88 s | |
-| TU-21 | PARTIAL | `115645Z`: cleric 5 + fighter 2, Cha +3 -> rolled DC 15 (unrelated levels excluded); constructed calculator classes/statistic asserted for all sources in both profiles; `141137Z`, `150715Z`, `173211Z`, `180612Z`, `190101Z`, `014057Z`: CotW progression cleric 5 / Holy Vindicator 2 rolled DC 16, cleric 5 / fighter 2 rolled DC 15 (half the summed qualifying levels, rounded down, as the action text states) | odd/even levels and other statistics PENDING; what a rendered tooltip shows is not observed (PENDING); the probe read only the localized save text and the calculator-less preview value |
+| TU-21 | PARTIAL | `115645Z`: cleric 5 + fighter 2, Cha +3 -> rolled DC 15 (unrelated levels excluded); constructed calculator classes/statistic asserted for all sources in both profiles; `141137Z`, `150715Z`, `173211Z`, `180612Z`, `190101Z`, `014057Z`, `021453Z`: CotW progression cleric 5 / Holy Vindicator 2 rolled DC 16, cleric 5 / fighter 2 rolled DC 15 (half the summed qualifying levels, rounded down, as the action text states) | odd/even levels and other statistics PENDING; what a rendered tooltip shows is not observed (PENDING); the probe read only the localized save text and the calculator-less preview value |
 | TU-24 | PARTIAL | `115645Z`: no Turn damage or healing | allegiance and altered-HP group PENDING |
 | TU-28 | PARTIAL | vanilla direct action, source and icon identity; blueprint save/duration strings recorded separately from the preview DC 16 and the rolled DC 15 | rendered tooltip, UI and hotbar presentation PENDING |
 | TU-22 | PARTIAL | contracts (`150437Z`, `150715Z`; unchanged in `172931Z`, `173211Z`): exact per-identity membership on ChannelResistance4 and every CotW DC and resistance list; CotW `BonusDC` values +2/+1/+3; native harm saves carry no conditional DC adjustment to inherit | native resistance and DC-bonus save observations PENDING |

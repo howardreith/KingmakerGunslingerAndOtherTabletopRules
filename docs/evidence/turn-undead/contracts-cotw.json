@@ -1,11 +1,11 @@
 {
  "schema": "kmg.turn-undead.contracts.v2",
- "run": "20261129T014057Z-umm-0.31.1-turn-undead-cotw-contracts",
+ "run": "20261129T021453Z-umm-0.31.1-turn-undead-cotw-contracts",
  "loaderProfile": "umm-0.31.1",
  "candidate": {
-  "producerCommit": "ed4a7c442a155c9ccb8eb7e225aa21683d31508f",
-  "packageSha256": "226ab256e5302b63dc02bb31ce849af5dbd933eb4ee49cd5af9426e7d316ac97",
-  "dllSha256": "44612040ee1b885d18b5191378bb779c9b579923a7ebb1165627a8c5493c26d4"
+  "producerCommit": "6fdeddc0a5d925db152ece03269ff1a8c355fe76",
+  "packageSha256": "78e863ea01d515fa4da22167b686c6ca38d479e58fa9e372a048527630c73810",
+  "dllSha256": "a72d640301216172a5466e4763e316227450e977f75b6a02f5d520f171a008c2"
  },
  "activeMods": [
   "CallOfTheWild 1.14.4c-2.1",
@@ -13,9 +13,9 @@
   "KmgLoaderCompatHarness 0.1.0"
  ],
  "sourceRecords": {
-  "session-summary.json": "89c79a4d6f461d527498b5b26ef07fc0442d761d8434b82f3c673fdb1b3a57de",
-  "01-cotw-contracts/launch-summary.json": "b73114930c30b31ba7931837edaf77ed8b77b83f2f3063edbb7c9b626617f60a",
-  "01-cotw-contracts/harness/harness-result.json": "db82c465c3c0ff37190d0d712b44789c5a1e176addb561a5ba9ae5f31c0faa4c"
+  "session-summary.json": "aa73f8f62754428353f535f11e4513214e385dbde4304956b9efc00cf787d382",
+  "01-cotw-contracts/launch-summary.json": "85f0d9701636b5864b8b7a79b3491d6f6abcdeefbfdfd7b48f1fd44d00763bf5",
+  "01-cotw-contracts/harness/harness-result.json": "d50dbdc667de12114683309c2d7a1c609c976e8f4b90f31903d8c9b04da96337"
  },
  "mode": "contracts",
  "problems": [],
