@@ -163,20 +163,22 @@ namespace KmgLoaderCompatHarness
         /// <summary>Restoration failures this probe has observed so far (a recovery check compares counts).</summary>
         private int observations;
 
-        /// <summary>Ends a unit's awake registration and tracking, then requests its destruction; the unit stays owned as pending.</summary>
-        private string RequestRemoval(UnitEntityData unit)
+        /// <summary>
+        /// Requests removal of every unit in <see cref="created"/> (TurnUndeadObserverRules.RequestRemovals): each unit's
+        /// tracking and awake registration end and its destruction is requested, each part in its own boundary; a unit
+        /// whose request succeeded stays owned as pending until it is seen destroyed. Returns one failure per unit.
+        /// </summary>
+        private List<string> RequestRemovals()
         {
-            trace.Tracked.Remove(unit);
-            if (awakeAdded.Contains(unit))
+            created.RemoveAll(u => u == null || u.Destroyed);
+            return TurnUndeadObserverRules.RequestRemovals(created, pendingUnits, u => "unit " + UnitId(u), u =>
             {
-                Game.Instance.State.AwakeUnits.Remove(unit);
-                if (!Game.Instance.State.AwakeUnits.Contains(unit)) awakeAdded.Remove(unit);
-            }
-            try { unit.Destroy(); }
-            catch (Exception exception) { return "unit " + unit.UniqueId + ": destruction request threw " + exception.GetType().Name + ": " + exception.Message; }
-            created.Remove(unit);
-            if (!pendingUnits.Contains(unit)) pendingUnits.Add(unit);
-            return null;
+                trace.Tracked.Remove(u);
+                if (!awakeAdded.Contains(u)) return;
+                Game.Instance.State.AwakeUnits.Remove(u);
+                if (Game.Instance.State.AwakeUnits.Contains(u)) throw new InvalidOperationException("still registered awake");
+                awakeAdded.Remove(u);
+            }, u => u.Destroy());
         }
 
         /// <summary>Takes over pending units from a probe that ended before their removal completed.</summary>
@@ -204,13 +206,7 @@ namespace KmgLoaderCompatHarness
         /// </summary>
         private void ReleaseUnits()
         {
-            var failures = new List<string>();
-            created.RemoveAll(u => u == null || u.Destroyed);
-            foreach (UnitEntityData unit in created.ToArray())
-            {
-                string failure = RequestRemoval(unit);
-                if (failure != null) failures.Add(failure);
-            }
+            List<string> failures = RequestRemovals();
             pendingUnits.RemoveAll(u => u == null || u.Destroyed);
             UnitEntityData[] unconfirmed = pendingUnits.Where(u => !reportedUnits.Contains(u)).ToArray();
             if (unconfirmed.Length != 0 && unitWaiter != null)
@@ -360,11 +356,7 @@ namespace KmgLoaderCompatHarness
         {
             UnitEntityData[] own = created.Where(u => u != null && !u.Destroyed).ToArray();
             if (own.Length == 0) yield break;
-            foreach (UnitEntityData unit in own)
-            {
-                string failure = RequestRemoval(unit);
-                if (failure != null) ObserveRestorationFailure("own units: " + failure);
-            }
+            foreach (string failure in RequestRemovals()) ObserveRestorationFailure("own units: " + failure);
             int frames = 0;
             while (frames < 30 && own.Any(u => !u.Destroyed))
             {

@@ -200,6 +200,48 @@ namespace KmgLoaderCompatHarness
             return recoveryVerified ? ExactOnce(failures, expected) : null;
         }
 
+        /// <summary>
+        /// Whether the state a driver waited for is actually recovered: the pause flag restored, no silenced brain still
+        /// off, the rule subscription closed, none of the units it waited for still present, and no new restoration
+        /// observation. Computed from the units' liveness, independently of which failures were already reported, so an
+        /// already-reported survivor still means recovery is not verified.
+        /// </summary>
+        internal static bool RecoveryVerified(bool pauseRestored, int brainsStillOff, bool subscriptionOpen, int unitsRemaining, int newObservations)
+        {
+            return pauseRestored && brainsStillOff == 0 && !subscriptionOpen && unitsRemaining == 0 && newObservations == 0;
+        }
+
+        /// <summary>
+        /// Requests removal of each unit in its own boundary. Its deregistration and its destruction request are each
+        /// attempted, and each failure is kept (one entry per unit naming every part that failed). A unit whose
+        /// destruction was requested moves to <paramref name="pending"/> (owned until it is seen destroyed); one whose
+        /// request failed stays in <paramref name="source"/>. Later units are always attempted.
+        /// </summary>
+        internal static List<string> RequestRemovals<T>(List<T> source, List<T> pending, Func<T, string> describe, Action<T> deregister, Action<T> destroy) where T : class
+        {
+            var failures = new List<string>();
+            foreach (T item in source.ToArray())
+            {
+                string description;
+                try { description = describe(item); }
+                catch (Exception e) { description = "(undescribed " + typeof(T).Name + ": " + e.GetType().Name + ")"; }
+                var parts = new List<string>();
+                try { deregister(item); }
+                catch (Exception e) { parts.Add("deregistration threw " + e.GetType().Name + ": " + e.Message); }
+                bool requested = false;
+                try { destroy(item); requested = true; }
+                catch (Exception e) { parts.Add("destruction request threw " + e.GetType().Name + ": " + e.Message); }
+                if (requested)
+                {
+                    int index = source.FindIndex(value => ReferenceEquals(value, item));
+                    if (index >= 0) source.RemoveAt(index);
+                    if (!pending.Any(value => ReferenceEquals(value, item))) pending.Add(item);
+                }
+                if (parts.Count != 0) failures.Add(description + ": " + string.Join("; ", parts.ToArray()));
+            }
+            return failures;
+        }
+
         /// <summary>A deliberate fault may be injected only after the preceding state was verified recovered and nothing has stopped the probe.</summary>
         internal static bool MayInjectControlledFault(bool recoveryVerified, bool stopped)
         {

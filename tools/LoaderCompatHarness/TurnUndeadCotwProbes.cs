@@ -661,8 +661,13 @@ namespace KmgLoaderCompatHarness
         private bool registrationWithholdOne;
         private UnityEngine.Object withheldObject;
         private string withheldDescription;
+        /// <summary>Controlled input for the registration stop check: one named key absent from one pack of the baseline read.</summary>
+        private string registrationBaselineMissingKey;
+        internal static string MissingTextKeyObservation(string key, string pack) =>
+            "entry: required Turn text key " + key + " missing from localization pack " + pack + ", so registration would write it into the live pack";
         /// <summary>Controlled input for the registration stop check: the live Turn text baseline read as empty.</summary>
         private bool registrationEmptyTextBaseline;
+        internal const string MissingKeyControl = "KMG.TurnUndead.Duration";
         internal const string EmptyTextBaselineObservation = "entry: the live Turn text baseline is empty or unreadable (0 keys), so a live localization write could not be detected";
         /// <summary>Controlled leak for the registration stop check: one extra calculator instance during the copy check.</summary>
         private bool registrationInjectCalculatorLeak;
@@ -774,7 +779,11 @@ namespace KmgLoaderCompatHarness
                     if (nested.subscription != null) ObserveRestorationFailure(owner + ": the nested rule subscription was left open");
                 }
                 ConfirmUnitRemoval(owner);
-                bool recoveryVerified = nested != null && observations == observationsBefore;
+                // Recovery from the actual state of every unit and brain this driver waited for, independent of which
+                // failures were already reported (an already-reported survivor still means not recovered).
+                bool recoveryVerified = nested != null && TurnUndeadObserverRules.RecoveryVerified(!Game.Instance.IsPaused,
+                    lastSilenced.Count(u => u != null && !u.Destroyed && !u.IsBrainActive), nested.subscription != null,
+                    lastSpawned.Count(u => u != null && !u.Destroyed), observations - observationsBefore);
                 // Only the predetermined injected failure is consumed, by exact equality, once, and only after verified
                 // recovery; a different origin (such as "release threw"), extra text, a duplicate or any other failure is
                 // genuine, is kept and stops the driver.
@@ -794,6 +803,7 @@ namespace KmgLoaderCompatHarness
                     ["brainsRestored"] = lastSilenced.Count(u => u != null && !u.Destroyed && u.IsBrainActive),
                     ["nestedSubscriptionReleased"] = nested != null && nested.subscription == null,
                     ["spawned"] = lastSpawned.Length, ["pendingDestructionAtWindow"] = pendingAtWindow, ["windowFrames"] = frames,
+                    ["brainsStillOff"] = lastSilenced.Count(u => u != null && !u.Destroyed && !u.IsBrainActive),
                     ["spawnedRemaining"] = lastSpawned.Count(u => u != null && !u.Destroyed),
                     ["testFailure"] = outcome.TestFailure, ["isolationRestored"] = outcome.IsolationRestored,
                     ["cleanupFailures"] = Strings(outcome.Cleanup.Failures), ["nextProbeRefusal"] = nextRefusal
@@ -885,7 +895,9 @@ namespace KmgLoaderCompatHarness
                 foreach (UnitEntityData u in silencedUnits.Where(u => u != null && !u.Destroyed && !u.IsBrainActive))
                     ObserveRestorationFailure(owner + ": silenced brain of " + u.UniqueId + " not restored");
                 ConfirmUnitRemoval(owner);
-                bool recoveryVerified = observations == observationsBefore;
+                bool recoveryVerified = TurnUndeadObserverRules.RecoveryVerified(!Game.Instance.IsPaused,
+                    silencedUnits.Count(u => u != null && !u.Destroyed && !u.IsBrainActive), false,
+                    spawned.Count(u => u != null && !u.Destroyed), observations - observationsBefore);
                 // Only the predetermined distinct failure is consumed, by exact equality, once, after verified recovery;
                 // anything else (a different origin, extra text, a duplicate, an independent failure) is unexpected, kept,
                 // and stops the loop.
@@ -1111,15 +1123,26 @@ namespace KmgLoaderCompatHarness
                 }
             var liveExtraChild = (BlueprintAbility)Member(SourceOf("Paladin"), "ExtraMenuChild");
             Dictionary<string, string> textBefore = registrationEmptyTextBaseline ? new Dictionary<string, string>() : TurnTexts();
+            if (registrationBaselineMissingKey != null)
+                foreach (string key in textBefore.Keys.Where(k => k.EndsWith("/" + registrationBaselineMissingKey, StringComparison.Ordinal)).Take(1).ToArray())
+                    textBefore.Remove(key); // controlled input: one named key absent from one otherwise populated pack
+            List<string> requiredKeys = RequiredTurnTextKeys(liveSet);
+            List<string> packs = TurnTextPacks().Select(pack => pack.Key).ToList();
             ((JObject)steps["entry"])["turnTextKeys"] = textBefore.Count;
-            // Registration writes missing keys into the live localization pack, so without a usable baseline a live
-            // write could not be detected: stop here, before the first mutation.
+            ((JObject)steps["entry"])["requiredTurnTextKeys"] = requiredKeys.Count;
+            ((JObject)steps["entry"])["localizationPacks"] = Strings(packs);
+            // Registration writes any missing key into every live localization pack, so each required key must already be
+            // present in each distinct pack: otherwise stop here, before the first mutation, one observation per key.
             if (textBefore.Count == 0)
             {
                 ObserveRestorationFailure(EmptyTextBaselineObservation);
                 steps["stoppedAfter"] = "entry";
                 yield break;
             }
+            foreach (string pack in packs)
+                foreach (string key in requiredKeys.Where(k => !textBefore.ContainsKey(pack + "/" + k)))
+                    ObserveRestorationFailure(MissingTextKeyObservation(key, pack));
+            if (stoppedOnCleanupFailure) { steps["stoppedAfter"] = "entry"; yield break; }
             Func<JObject> liveState = () =>
             {
                 Dictionary<string, string> textNow = TurnTexts();
@@ -1454,7 +1477,7 @@ namespace KmgLoaderCompatHarness
         {
             var cases = new JObject();
             result["registrationBoundaryStop"] = cases;
-            foreach (string kind in new[] { "withheldObject", "calculatorLeak", "preexistingCalculator", "emptyTextBaseline" })
+            foreach (string kind in new[] { "withheldObject", "calculatorLeak", "preexistingCalculator", "emptyTextBaseline", "missingTextKey" })
             {
                 // preexistingCalculator: this wrapper owns one instance of the child's private calculator type, created
                 // before the child starts; the child must report it at entry, start nothing, and leave it to its owner.
@@ -1467,7 +1490,8 @@ namespace KmgLoaderCompatHarness
                 var child = new TurnUndeadProbe("cotw-registration-boundary")
                 {
                     registrationWithholdOne = kind == "withheldObject", registrationInjectCalculatorLeak = kind == "calculatorLeak",
-                    registrationEmptyTextBaseline = kind == "emptyTextBaseline"
+                    registrationEmptyTextBaseline = kind == "emptyTextBaseline",
+                    registrationBaselineMissingKey = kind == "missingTextKey" ? MissingKeyControl : null
                 };
                 Dictionary<string, string> textBeforeChild = TurnTexts();
                 string owner = "registration-" + kind;
@@ -1492,10 +1516,9 @@ namespace KmgLoaderCompatHarness
                 var runs = steps == null ? null : steps["fullRegistration"] as JObject;
                 UnityEngine.Object target = kind == "withheldObject" ? child.withheldObject : kind == "calculatorLeak" ? child.injectedLeak : preexisting;
                 bool targetSet = !ReferenceEquals(target, null);
-                
                 bool recovered;
                 bool keptByChild = false;
-                if (kind == "emptyTextBaseline")
+                if (kind == "emptyTextBaseline" || kind == "missingTextKey")
                 {
                     // Nothing to destroy: the recovery is that nothing changed (no registration ran, live text unchanged).
                     Dictionary<string, string> textAfterChild = TurnTexts();
@@ -1527,6 +1550,7 @@ namespace KmgLoaderCompatHarness
                     ? (child.withheldDescription == null ? null : ObservedPrefix + "healthy: " + TurnUndeadObserverRules.NotReleased("private object " + child.withheldDescription, null))
                     : kind == "calculatorLeak" ? ObservedPrefix + "copy configuration: calculator instances 1 -> 2"
                     : kind == "emptyTextBaseline" ? ObservedPrefix + EmptyTextBaselineObservation
+                    : kind == "missingTextKey" ? ObservedPrefix + MissingTextKeyObservation(MissingKeyControl, TurnTextPacks().Select(pack => pack.Key).FirstOrDefault(pack => textBeforeChild.ContainsKey(pack + "/" + MissingKeyControl)))
                     : ObservedPrefix + PreexistingCalculatorObservation(preexistingDescription);
                 string consumed;
                 List<string> verdict = TurnUndeadObserverRules.ControlledFaultVerdict(owner, outcome.Cleanup.Failures, expected, recovered, out consumed);
@@ -1535,7 +1559,7 @@ namespace KmgLoaderCompatHarness
                 cases[kind] = new JObject
                 {
                     ["registrationRuns"] = runs == null ? 0 : runs.Count, ["stoppedAfter"] = steps == null ? null : steps["stoppedAfter"],
-                    ["target"] = NullableText(kind == "withheldObject" ? child.withheldDescription : kind == "preexistingCalculator" ? preexistingDescription : kind == "emptyTextBaseline" ? "live Turn text baseline (read as empty)" : targetSet ? "injected calculator instance" : null),
+                    ["target"] = NullableText(kind == "withheldObject" ? child.withheldDescription : kind == "preexistingCalculator" ? preexistingDescription : kind == "emptyTextBaseline" ? "live Turn text baseline (read as empty)" : kind == "missingTextKey" ? "live Turn text baseline (read without " + MissingKeyControl + ")" : targetSet ? "injected calculator instance" : null),
                     ["targetRecovered"] = recovered, ["keptByChild"] = keptByChild,
                     ["calculatorInstancesAtChildEntry"] = steps == null || steps["entry"] == null ? JValue.CreateNull() : steps["entry"]["calculatorInstances"],
                     ["expectedFault"] = NullableText(expected), ["consumed"] = NullableText(consumed),
@@ -1551,7 +1575,7 @@ namespace KmgLoaderCompatHarness
                 if (kind == "preexistingCalculator" && (runs != null || steps == null || (string)steps["stoppedAfter"] != "entry" || steps["coreCalculator"] != null))
                     problems.Add(owner + ": the registration probe did not stop at entry, before any copy check or complete registration");
                 if (kind == "preexistingCalculator" && !keptByChild) problems.Add(owner + ": the child destroyed or adopted an instance it did not own");
-                if (kind == "emptyTextBaseline" && (runs != null || steps == null || (string)steps["stoppedAfter"] != "entry" || steps["coreCalculator"] != null))
+                if ((kind == "emptyTextBaseline" || kind == "missingTextKey") && (runs != null || steps == null || (string)steps["stoppedAfter"] != "entry" || steps["coreCalculator"] != null))
                     problems.Add(owner + ": the registration probe did not stop at entry, before any plan call or registration");
                 if (expected == null || child.problems.Count != 1 || ObservedPrefix + child.problems[0] != expected)
                     problems.Add(owner + ": the registration probe reported other than the controlled fault: " + string.Join(" | ", child.problems.ToArray()));
@@ -1843,16 +1867,51 @@ namespace KmgLoaderCompatHarness
             foreach (string difference in live) ObserveRestorationFailure(difference);
         }
 
-        /// <summary>The live localization strings of every Turn key (feat, flight and action text).</summary>
+        /// <summary>
+        /// The live localization packs registration writes to (LocalizationManager.CurrentPack and CurrentPackFast, the
+        /// product's LocalizationService targets), each distinct pack once, labelled by its field.
+        /// </summary>
+        private static List<KeyValuePair<string, Kingmaker.Localization.LocalizationPack>> TurnTextPacks()
+        {
+            var packs = new List<KeyValuePair<string, Kingmaker.Localization.LocalizationPack>>();
+            foreach (string name in new[] { "CurrentPack", "CurrentPackFast" })
+            {
+                FieldInfo field = typeof(Kingmaker.Localization.LocalizationManager).GetField(name, BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic);
+                var pack = field == null ? null : field.GetValue(null) as Kingmaker.Localization.LocalizationPack;
+                if (pack == null || pack.Strings == null || packs.Any(p => ReferenceEquals(p.Value, pack))) continue;
+                packs.Add(new KeyValuePair<string, Kingmaker.Localization.LocalizationPack>(name, pack));
+            }
+            return packs;
+        }
+
+        /// <summary>The live localization strings of every Turn key (feat, flight and action text) in each pack, keyed "pack/key".</summary>
         private static Dictionary<string, string> TurnTexts()
         {
             var texts = new Dictionary<string, string>(StringComparer.Ordinal);
-            Kingmaker.Localization.LocalizationPack pack = Kingmaker.Localization.LocalizationManager.CurrentPack;
-            if (pack == null || pack.Strings == null) return texts;
-            foreach (KeyValuePair<string, string> pair in pack.Strings)
-                if (pair.Key.StartsWith("KMG.TurnUndead.", StringComparison.Ordinal) || pair.Key.StartsWith("KMG.Feat.TurnUndead.", StringComparison.Ordinal))
-                    texts[pair.Key] = pair.Value;
+            foreach (KeyValuePair<string, Kingmaker.Localization.LocalizationPack> pack in TurnTextPacks())
+                foreach (KeyValuePair<string, string> pair in pack.Value.Strings)
+                    if (pair.Key.StartsWith("KMG.TurnUndead.", StringComparison.Ordinal) || pair.Key.StartsWith("KMG.Feat.TurnUndead.", StringComparison.Ordinal))
+                        texts[pack.Key + "/" + pair.Key] = pair.Value;
             return texts;
+        }
+
+        /// <summary>
+        /// The Turn text keys registration creates (TurnUndeadBlueprints: flight, feat, duration and saving-throw text, and
+        /// a name and description per action route: each source's display name, plus PaladinExtra when the extra route is
+        /// registered).
+        /// </summary>
+        private static List<string> RequiredTurnTextKeys(object liveSet)
+        {
+            var keys = new List<string> { "KMG.TurnUndead.Fleeing.Name", "KMG.TurnUndead.Fleeing.Description", "KMG.Feat.TurnUndead.Name",
+                "KMG.Feat.TurnUndead.Description", "KMG.TurnUndead.Duration", "KMG.TurnUndead.SavingThrow" };
+            var routes = new List<string>();
+            foreach (object source in (Array)Member(liveSet, "Sources"))
+            {
+                routes.Add((string)Member(Member(source, "Contract"), "DisplayName"));
+                if (Member(source, "ExtraMenuChild") != null) routes.Add("PaladinExtra");
+            }
+            foreach (string route in routes) { keys.Add("KMG.TurnUndead." + route + ".Name"); keys.Add("KMG.TurnUndead." + route + ".Description"); }
+            return keys;
         }
 
         /// <summary>Live Unity objects that a constructed extra-route child owns or is (by its product names).</summary>

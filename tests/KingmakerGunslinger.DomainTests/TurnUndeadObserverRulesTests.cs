@@ -332,6 +332,84 @@ namespace KingmakerGunslinger.DomainTests
                 "A unit whose removal no owner waits to confirm is reported by identity.");
         }
 
+        /// <summary>
+        /// R9-F2 (round 10): recovery is decided from the liveness of the units the driver waited for, not from whether a
+        /// failure was newly reported. Replay of the retained 190344Z completed-injected case with one surviving unit the
+        /// child had already reported (so no new observation and no hand-over): spawnedRemaining 1 makes recovery
+        /// unverified, nothing is consumed, and both the injected entry and the survivor failure reach the outer slot,
+        /// which refuses reuse. The healthy case (no unit remaining) consumes the injected entry once.
+        /// </summary>
+        internal static void ReportedSurvivorBlocksConsumption()
+        {
+            JToken row = Probes("20261128T190344Z")["abandon-interrupt"]["abandonInterrupt"].Single(r => (string)r["case"] == "abandon-completed-injected");
+            List<string> retained = row["cleanupFailures"].Select(v => (string)v).ToList();
+            string expected = TurnUndeadObserverRules.ChildEntry(TurnUndeadObserverRules.NestedMode, TurnUndeadObserverRules.InjectedFailure(Injected));
+            Assertions.True(retained.Count == 1 && retained[0] == expected && (int)row["spawnedRemaining"] == 0,
+                "The retained completed-injected row carries exactly the injected entry, with no unit remaining.");
+            string survivor = TurnUndeadObserverRules.ObservedPrefix + "abandon: spawned unit 00000000-0000-0000-0000-survivor not removed";
+            var withSurvivor = new List<string>(retained) { survivor };
+            int spawnedRemaining = 1, newObservations = 0;
+            bool recovery = TurnUndeadObserverRules.RecoveryVerified(true, 0, false, spawnedRemaining, newObservations);
+            Assertions.True(!recovery, "An already-reported surviving unit (spawnedRemaining 1, no new observation) means recovery is not verified.");
+            string refusal;
+            ProbeOutcome outcome = ThroughOuterSlot("abandon-completed-injected", "completed", withSurvivor,
+                failures => TurnUndeadObserverRules.ConsumeAfterRecovery(failures, expected, recovery), out refusal);
+            string key = TurnUndeadObserverRules.WrappedKey("abandon-completed-injected", "completed");
+            Assertions.True(outcome.Cleanup.Failures.SequenceEqual(new[] { TurnUndeadObserverRules.ChildEntry(key, expected), TurnUndeadObserverRules.ChildEntry(key, survivor) }) &&
+                !outcome.IsolationRestored && Refused(refusal),
+                "Nothing is consumed; the injected entry and the survivor failure both reach the outer slot, which refuses reuse: " + string.Join("; ", outcome.Cleanup.Failures.ToArray()));
+            bool healthy = TurnUndeadObserverRules.RecoveryVerified(true, 0, false, 0, 0);
+            ProbeOutcome clean = ThroughOuterSlot("abandon-completed-injected", "completed", retained,
+                failures => TurnUndeadObserverRules.ConsumeAfterRecovery(failures, expected, healthy), out refusal);
+            Assertions.True(healthy && clean.Cleanup.Failures.Count == 0 && clean.IsolationRestored && refusal == null,
+                "With every unit removed the injected entry is consumed once and the outer slot stays reusable.");
+            Assertions.True(!TurnUndeadObserverRules.RecoveryVerified(false, 0, false, 0, 0) && !TurnUndeadObserverRules.RecoveryVerified(true, 1, false, 0, 0) &&
+                !TurnUndeadObserverRules.RecoveryVerified(true, 0, true, 0, 0) && !TurnUndeadObserverRules.RecoveryVerified(true, 0, false, 0, 1),
+                "A pause flag not restored, a brain still off, an open subscription or a new observation each mean not recovered.");
+        }
+
+        /// <summary>
+        /// R10-F1: unit removal (RequestRemovals, used by every Turn Undead removal path) guards each unit's deregistration
+        /// and destruction request separately and keeps going. With two targets whose first deregistration throws, the
+        /// first unit's identified failure is kept, its destruction is still requested (it stays owned as pending) and
+        /// the second is attempted; with a throwing destruction request the first stays in the spawned list, owned.
+        /// Through the ledger and a real slot the identified failure is the probe's cleanup failure and reuse is refused.
+        /// </summary>
+        internal static void UnitRemovalIsGuardedPerUnit()
+        {
+            foreach (string part in new[] { "deregistration", "destruction" })
+            {
+                var first = new Target { Name = "unit A" };
+                var second = new Target { Name = "unit B" };
+                var spawned = new List<Target> { first, second };
+                var pending = new List<Target>();
+                var destroyRequested = new List<Target>();
+                List<string> failures = null;
+                var wrapper = new WrapperProbe { FinalRelease = ledger =>
+                {
+                    failures = TurnUndeadObserverRules.RequestRemovals(spawned, pending, t => t.Name,
+                        t => { if (part == "deregistration" && ReferenceEquals(t, first)) throw new InvalidOperationException("awake deregistration failed"); },
+                        t => { if (part == "destruction" && ReferenceEquals(t, first)) throw new InvalidOperationException("destroy refused"); destroyRequested.Add(t); });
+                    ledger.ReleaseFailures("disposable units", failures);
+                } };
+                var slot = new ProbeSlot();
+                slot.Begin("units-" + part, wrapper);
+                ProbeOutcome outcome = slot.Terminate("units-" + part, string.Empty);
+                string expected = part == "deregistration" ? "unit A: deregistration threw InvalidOperationException: awake deregistration failed"
+                    : "unit A: destruction request threw InvalidOperationException: destroy refused";
+                Assertions.True(failures.SequenceEqual(new[] { expected }) && destroyRequested.Contains(second) && pending.Contains(second),
+                    part + ": the first unit's identified failure is kept and the second unit's destruction is still requested.");
+                if (part == "deregistration")
+                    Assertions.True(destroyRequested.Contains(first) && pending.Contains(first) && spawned.Count == 0,
+                        "A failed deregistration does not skip the unit's destruction request; it stays owned as pending.");
+                else
+                    Assertions.True(!pending.Contains(first) && spawned.Count == 1 && ReferenceEquals(spawned[0], first),
+                        "A failed destruction request keeps the unit in the spawned list, still owned.");
+                Assertions.True(outcome.Cleanup.Failures.SequenceEqual(new[] { "disposable units: " + expected }) && !outcome.IsolationRestored && Refused(TryBegin(slot)),
+                    part + ": the identified failure reaches the cleanup report and the slot refuses reuse.");
+            }
+        }
+
         private sealed class Target
         {
             internal string Name;
