@@ -133,11 +133,11 @@ namespace KmgLoaderCompatHarness
                 new KeyValuePair<string, Action>("disposable units", () =>
                 {
                     // The engine completes a requested unit destruction about one frame later, so the required result
-                    // here is an accepted request; owners that wait frames check the removal itself.
-                    var requested = new HashSet<UnitEntityData>();
+                    // here is an accepted request (made at most once per unit); a probe that reached its end has already
+                    // waited and reported any unit not removed, and an abandoned probe's frame-waiting owner checks removal.
                     ledger.ReleaseFailures("disposable units", TurnUndeadObserverRules.ReleaseOwned(created,
-                        u => "unit " + UnitId(u), u => { if (u != null && !u.Destroyed) { u.Destroy(); requested.Add(u); } },
-                        u => u == null || u.Destroyed || requested.Contains(u)));
+                        u => "unit " + UnitId(u), u => { if (u != null && !u.Destroyed && !destructionRequested.Contains(u)) { u.Destroy(); destructionRequested.Add(u); } },
+                        u => u == null || u.Destroyed || destructionRequested.Contains(u)));
                 }),
                 new KeyValuePair<string, Action>("unit blueprint clones", () => ledger.ReleaseFailures("unit blueprint clones", TurnUndeadObserverRules.ReleaseOwned(clones,
                     c => Describe(c), c => { if (c != null) UnityEngine.Object.DestroyImmediate(c); }, c => c == null)))
@@ -272,19 +272,27 @@ namespace KmgLoaderCompatHarness
         }
 
         /// <summary>
-        /// Requests destruction of every unit this probe spawned and waits up to 30 frames (unpaused; Release restores the
-        /// prior pause flag) for the engine to remove them. Each unit still present is a restoration failure in this probe's
-        /// cleanup report and stays owned, so Release requests its destruction again. An abandoned or interrupted probe
-        /// never reaches this point: its owner, which can wait frames, checks the removal (the abandon checks do).
+        /// Removes every unit this probe spawned and waits up to 30 frames (unpaused; Release restores the prior pause
+        /// flag) for the engine to complete the destruction. Each unit's awake registration and trace tracking end first,
+        /// then its destruction is requested. A unit stays owned (in <see cref="created"/>) until it is seen destroyed;
+        /// each unit still present after the wait is a restoration failure in this probe's cleanup report. An abandoned or
+        /// interrupted probe never reaches this point: its owner, which can wait frames, checks the removal.
         /// </summary>
         private IEnumerable<object> RemoveOwnUnits()
         {
             UnitEntityData[] own = created.Where(u => u != null && !u.Destroyed).ToArray();
             if (own.Length == 0) yield break;
-            var requested = new HashSet<UnitEntityData>();
-            List<string> refused = TurnUndeadObserverRules.ReleaseOwned(created, u => "unit " + UnitId(u),
-                u => { if (u != null && !u.Destroyed) { u.Destroy(); requested.Add(u); } }, u => u == null || u.Destroyed || requested.Contains(u));
-            foreach (string failure in refused) ObserveRestorationFailure("own units: " + failure);
+            foreach (UnitEntityData u in own)
+            {
+                trace.Tracked.Remove(u);
+                if (awakeAdded.Contains(u))
+                {
+                    Game.Instance.State.AwakeUnits.Remove(u);
+                    if (!Game.Instance.State.AwakeUnits.Contains(u)) awakeAdded.Remove(u);
+                }
+                try { u.Destroy(); destructionRequested.Add(u); }
+                catch (Exception exception) { ObserveRestorationFailure("own units: unit " + u.UniqueId + " destruction request threw " + exception.GetType().Name + ": " + exception.Message); }
+            }
             int frames = 0;
             while (frames < 30 && own.Any(u => !u.Destroyed))
             {
@@ -292,13 +300,14 @@ namespace KmgLoaderCompatHarness
                 frames++;
                 yield return null;
             }
+            created.RemoveAll(u => u != null && u.Destroyed);
             result["ownUnitsRemoved"] = new JObject { ["units"] = own.Length, ["frames"] = frames, ["remaining"] = own.Count(u => !u.Destroyed) };
-            foreach (UnitEntityData u in own.Where(u => !u.Destroyed))
-            {
-                if (!created.Contains(u)) created.Add(u);
+            foreach (UnitEntityData u in own.Where(u => !u.Destroyed && destructionRequested.Contains(u)))
                 ObserveRestorationFailure("own units: unit " + u.UniqueId + " not removed " + frames + " frames after its destruction was requested");
-            }
         }
+
+        /// <summary>Units whose destruction this probe has requested (the engine completes it on a later frame).</summary>
+        private readonly HashSet<UnitEntityData> destructionRequested = new HashSet<UnitEntityData>();
 
         // ---------------------------------------------------------------- product identities
 

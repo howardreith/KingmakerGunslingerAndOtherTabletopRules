@@ -1090,7 +1090,10 @@ namespace KmgLoaderCompatHarness
             // Extra-route objects at entry must all belong to the live registration's extra child (the child or an object
             // reachable from it); any other was left by another probe: reported, one observation per object.
             List<UnityEngine.Object> extraAtEntry = ExtraRouteObjects();
-            HashSet<UnityEngine.Object> liveExtraOwned = liveExtraChild == null ? new HashSet<UnityEngine.Object>() : ReachableObjects(liveExtraChild);
+            var unreadableExtra = new List<string>();
+            HashSet<UnityEngine.Object> liveExtraOwned = liveExtraChild == null ? new HashSet<UnityEngine.Object>() : ReachableObjects(liveExtraChild, unreadableExtra);
+            // An ownership that cannot be read completely is unknown, so it is treated as unrestored.
+            foreach (string unreadable in unreadableExtra) ObserveRestorationFailure("entry: the live extra child's objects could not be read completely: " + unreadable);
             UnityEngine.Object[] foreignExtra = extraAtEntry.Where(o => !liveExtraOwned.Contains(o)).ToArray();
             ((JObject)steps["entry"])["extraRouteObjects"] = extraAtEntry.Count;
             ((JObject)steps["entry"])["extraRouteObjectsOfLiveChild"] = extraAtEntry.Count - foreignExtra.Length;
@@ -1679,7 +1682,7 @@ namespace KmgLoaderCompatHarness
         /// The ScriptableObjects reachable from <paramref name="root"/> through its serialized fields (components, the
         /// elements and arrays inside them), without descending into other blueprints: the objects that belong to it.
         /// </summary>
-        private static HashSet<UnityEngine.Object> ReachableObjects(UnityEngine.Object root)
+        private static HashSet<UnityEngine.Object> ReachableObjects(UnityEngine.Object root, List<string> unreadable)
         {
             var reachable = new HashSet<UnityEngine.Object>();
             var visited = new HashSet<object>(new ByReference());
@@ -1702,7 +1705,11 @@ namespace KmgLoaderCompatHarness
                 }
                 if (value is IEnumerable)
                 {
-                    foreach (object item in (IEnumerable)value) pending.Push(new KeyValuePair<object, int>(item, next.Value + 1));
+                    try
+                    {
+                        foreach (object item in (IEnumerable)value) pending.Push(new KeyValuePair<object, int>(item, next.Value + 1));
+                    }
+                    catch (Exception exception) { unreadable.Add(type.Name + ": " + exception.GetType().Name); }
                     continue;
                 }
                 if (ReferenceEquals(unityObject, null) && type.Namespace != null && type.Namespace.StartsWith("System", StringComparison.Ordinal)) continue;
