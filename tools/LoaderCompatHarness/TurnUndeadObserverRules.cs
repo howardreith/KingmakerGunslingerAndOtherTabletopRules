@@ -335,13 +335,15 @@ namespace KmgLoaderCompatHarness
             return problems;
         }
 
-        // BuildPaladinExtra records factory failures as drift, so the registration call itself returns normally.
-        // Only the LocalizationService diagnostic is a pack collision. Optional blueprint registry drift stays contained.
-        internal static string PaladinExtraLocalizationCollision(string kind, string status)
+        // Core factory exceptions escape registration; the optional route returns its diagnostic as drift.
+        // A blueprint GUID collision in the private registry stays distinct from a localization failure.
+        internal static string RegistrationLocalizationCollision(string kind, string thrown, string extraRouteStatus)
         {
-            const string prefix = "drift: InvalidOperationException: Localization key collision for '";
-            return status != null && status.StartsWith(prefix, StringComparison.Ordinal)
-                ? kind + ": paladin extra-route localization collision: " + status
+            const string prefix = "InvalidOperationException: Localization key collision for '";
+            if (thrown != null && thrown.StartsWith(prefix, StringComparison.Ordinal))
+                return kind + ": core registration localization collision: " + thrown;
+            return extraRouteStatus != null && extraRouteStatus.StartsWith("drift: " + prefix, StringComparison.Ordinal)
+                ? kind + ": paladin extra-route localization collision: " + extraRouteStatus
                 : null;
         }
 

@@ -487,21 +487,28 @@ namespace KingmakerGunslinger.DomainTests
             Assertions.True(consumed.Count == 0 && missing.Any(problem => problem.Contains("appears 0 times")), "A missing expected fault consumes nothing.");
         }
 
-        internal static void PaladinExtraLocalizationCollisionIsARecoveryFailure()
+        internal static void RegistrationLocalizationCollisionsAreRecoveryFailures()
         {
-            const string collision = "drift: InvalidOperationException: Localization key collision for 'KMG.TurnUndead.PaladinExtra.Name'.";
-            string observation = TurnUndeadObserverRules.PaladinExtraLocalizationCollision("healthy", collision);
-            var probe = new WrapperProbe { FinalRelease = ledger => ledger.Observe(observation) };
-            var slot = new ProbeSlot();
-            slot.Begin("registration", probe);
-            ProbeOutcome outcome = slot.Terminate("registration", string.Empty);
-            Assertions.True(observation == "healthy: paladin extra-route localization collision: " + collision &&
-                outcome.Cleanup.Failures.SequenceEqual(new[] { TurnUndeadObserverRules.ObservedPrefix + observation }) &&
-                !outcome.IsolationRestored && Refused(TryBegin(slot)),
-                "The product's optional-route fallback for a localization collision must reach the cleanup report and prevent reuse.");
-            foreach (string status in new[] { null, "present", "absent", "drift: InvalidOperationException: Blueprint GUID collision." })
-                Assertions.True(TurnUndeadObserverRules.PaladinExtraLocalizationCollision("registryCollision", status) == null,
-                    "Normal optional-route outcomes and the private registry collision remain distinct from a live localization collision.");
+            const string core = "InvalidOperationException: Localization key collision for 'KMG.TurnUndead.Cleric.Name'.";
+            const string optional = "drift: InvalidOperationException: Localization key collision for 'KMG.TurnUndead.PaladinExtra.Name'.";
+            foreach (string failure in new[] { core, optional })
+            {
+                string observation = TurnUndeadObserverRules.RegistrationLocalizationCollision("healthy",
+                    failure == core ? core : null, failure == optional ? optional : null);
+                string expected = "healthy: " + (failure == core ? "core registration " : "paladin extra-route ") + "localization collision: " + failure;
+                var probe = new WrapperProbe { FinalRelease = ledger => ledger.Observe(observation) };
+                var slot = new ProbeSlot();
+                slot.Begin("registration", probe);
+                ProbeOutcome outcome = slot.Terminate("registration", string.Empty);
+                Assertions.True(observation == expected &&
+                    outcome.Cleanup.Failures.SequenceEqual(new[] { TurnUndeadObserverRules.ObservedPrefix + expected }) &&
+                    !outcome.IsolationRestored && Refused(TryBegin(slot)),
+                    "The core exception and the optional fallback both reach the cleanup report and prevent reuse.");
+            }
+            const string registryCollision = "InvalidOperationException: Blueprint GUID collision.";
+            foreach (string status in new[] { null, "present", "absent", "drift: " + registryCollision })
+                Assertions.True(TurnUndeadObserverRules.RegistrationLocalizationCollision("registryCollision", registryCollision, status) == null,
+                    "Normal optional-route outcomes and private registry collisions stay distinct from localization collisions.");
         }
 
         private sealed class Target

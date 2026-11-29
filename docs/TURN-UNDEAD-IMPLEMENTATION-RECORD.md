@@ -9,8 +9,8 @@ is not a result. Native evidence entries name their exact candidate.
 | --- | --- |
 | Repository / target | `howardreith/KingmakerGunslingerAndOtherTabletopRules`, `master` |
 | Branch / worktree / base | `codex/turn-undead`, `C:/Dev/KingmakerGunslingerLab/worktrees/turn-undead`, base `52755b617c79328a972ae5b74bc05784422e332d` |
-| Controller | `C:/Dev/agent-review` package `85dece1c...` (fingerprint `6d613def...`), plan `turn-undead` (packet `turn-undead.plan.json`, sha256 `7880dd60...`), enrollment `kmg-codex-turn-undead-20261127192607-f909`, draft PR #230, foreground |
-| Developer session | foreground Claude Code session `1fd92a7c-752f-420d-afe7-c3c3cb3641b6`; controller `foreground_session.problems: []` (claude-opus-5-5, effort high, permission mode auto) |
+| Historical controller | `C:/Dev/agent-review` package `85dece1c...` (fingerprint `6d613def...`), plan `turn-undead` (packet `turn-undead.plan.json`, sha256 `7880dd60...`), enrollment `kmg-codex-turn-undead-20261127192607-f909`, draft PR #230, foreground |
+| Historical developer session | foreground Claude Code session `1fd92a7c-752f-420d-afe7-c3c3cb3641b6`; controller `foreground_session.problems: []` (claude-opus-5-5, effort high, permission mode auto) |
 | Game | Pathfinder: Kingmaker installed build `2021-May-25 14:14 a7e887a5...` (2.1.7b); `Assembly-CSharp.dll` sha256 `3b6450ffec440e296e586f71c711b195aed144b28d53e1cbb29406d18fef5afb` |
 | Owner CotW profile | Call of the Wild `1.14.4c-2.1`, `CallOfTheWild.dll` sha256 `4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915` (owner install and loader-compat pristine snapshot identical). The packet's reference source is 1.14.5 (`1332fb0d`); contracts below were re-read from the installed 1.14.4c DLL. |
 | Native blueprint leads | Community 2.1.4 archive, sha256 `6ddf3397...df60` (historical discovery data only). Installed 2.1.7b values for every blueprint Turn uses are the in-game contracts extract below; a full 2.1.7b undead census is pending |
@@ -372,6 +372,26 @@ hashes, restoration receipts and probe results:
 produced by `docs/evidence/turn-undead/extract_native_evidence.py` from the
 lab's retained session and harness records. Raw logs, saves and profiles stay
 in the lab.
+
+### Successor enrollment and negative registration controls
+
+The successor foreground Codex enrollment is
+`kmg-codex-turn-undead-20261129123832-cc13`, with a 25-round limit.
+The 12 predecessor rounds are archived at `ddc821b0a`. The successor
+mission contains the original mission, the three owner amendments and the four
+inherited findings. See the successor's first review on draft PR #230.
+
+The registration observer sends both the core localization exception and the
+optional paladin diagnostic to the restoration ledger. Its four negative
+controls exercise the real observer and wrapper on the guarded copy: an
+unreadable private baseline before a separate control is requested, the loss
+of just the extra object, and equal rejected values for the cleric and
+paladin extra keys in both private packs. The collision fixture uses temporary
+private pack references only during the synchronous registration call. It
+restores the actual references before observing the result. Each control
+requires exact cleanup failures and refusal from its enclosing slot.
+
+Guarded game-copy validation of the new controls is pending.
 
 ### Current observer corrections (round-12 findings)
 

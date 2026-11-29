@@ -1849,7 +1849,7 @@ namespace KingmakerGunslinger.DomainTests
             Case("turn-undead.observer-unit-removal-per-unit", TurnUndeadObserverRulesTests.UnitRemovalIsGuardedPerUnit),
             Case("turn-undead.observer-open-subscription-blocks-consumption", TurnUndeadObserverRulesTests.OpenSubscriptionBlocksConsumption),
             Case("turn-undead.observer-multiple-controlled-faults", TurnUndeadObserverRulesTests.MultipleControlledFaultsAreJudgedTogether),
-            Case("turn-undead.observer-paladin-extra-localization-collision", TurnUndeadObserverRulesTests.PaladinExtraLocalizationCollisionIsARecoveryFailure),
+            Case("turn-undead.observer-registration-localization-collisions", TurnUndeadObserverRulesTests.RegistrationLocalizationCollisionsAreRecoveryFailures),
             Case("bodyguard-blueprints.identities", BodyguardBlueprintContractTests.ManifestIdentitiesAreExact),
             Case("bodyguard-blueprints.native-and-feats", BodyguardBlueprintContractTests.NativeAndFeatContractsAreExact),
             Case("bodyguard-blueprints.modes", BodyguardBlueprintContractTests.ModeContractsArePersistentAndIndependent),
