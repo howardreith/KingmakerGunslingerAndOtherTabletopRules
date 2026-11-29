@@ -122,7 +122,7 @@ namespace KmgLoaderCompatHarness
                     if (Game.Instance.IsPaused != wanted) throw new InvalidOperationException("the pause flag is " + Game.Instance.IsPaused + " after restoring " + wanted);
                     pausedBefore = null;
                 }),
-                new KeyValuePair<string, Action>("rule trace", () => { if (subscription != null) subscription.Dispose(); subscription = null; }),
+                new KeyValuePair<string, Action>("rule trace", () => TurnUndeadObserverRules.ReleaseHandle(ref subscription)),
                 // A silenced area unit the game destroyed meanwhile (run 20261129T012938Z: 10 of 25) holds no brain state
                 // left to restore; it is listed by identity in the result rather than dropped silently.
                 new KeyValuePair<string, Action>("area brains", () =>
@@ -282,6 +282,11 @@ namespace KmgLoaderCompatHarness
         /// Every other failure is kept and reaches this probe's own cleanup report.
         /// </summary>
         private void RecordWrappedOutcome(ProbeOutcome outcome, string how, string consumed) => ledger.RecordWrapped(outcome, how, consumed);
+
+        private void RecordWrappedOutcomeAll(ProbeOutcome outcome, string how, IList<string> consumed) => ledger.RecordWrappedAll(outcome, how, consumed);
+
+        /// <summary>Whether any of the given released probes still holds its rule subscription (its disposal failed).</summary>
+        private static bool AnySubscriptionOpen(params TurnUndeadProbe[] released) => released.Any(p => p != null && p.subscription != null);
 
         private static JToken NullableText(string value) => value == null ? JValue.CreateNull() : (JToken)value;
 

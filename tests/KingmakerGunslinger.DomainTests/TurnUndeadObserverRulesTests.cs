@@ -410,6 +410,81 @@ namespace KingmakerGunslinger.DomainTests
             }
         }
 
+        private sealed class ThrowingHandle : IDisposable
+        {
+            public void Dispose() { throw new InvalidOperationException("trace disposal failed"); }
+        }
+
+        /// <summary>
+        /// R11-F3: a released probe whose trace disposal throws keeps its handle (ReleaseHandle, the probes' "rule trace"
+        /// step) and the step's failure is recorded; the driver judges recovery from that retained handle. Replay of the
+        /// retained 190344Z recording row with that failure added: recovery is not verified, nothing is consumed, both
+        /// the expected marker and the disposal failure reach the outer slot, which refuses reuse. With every handle
+        /// closed, the expected entry is consumed once.
+        /// </summary>
+        internal static void OpenSubscriptionBlocksConsumption()
+        {
+            IDisposable handle = new ThrowingHandle();
+            CleanupReport trace = ProbeCleanup.RunAll(new[] { new KeyValuePair<string, Action>("rule trace", () => TurnUndeadObserverRules.ReleaseHandle(ref handle)) });
+            string disposal = TurnUndeadObserverRules.StepFailure("rule trace", "InvalidOperationException", "trace disposal failed");
+            Assertions.True(handle != null && trace.Failures.SequenceEqual(new[] { disposal }),
+                "A throwing trace disposal keeps the handle and records the step failure.");
+            JToken row = Probes("20261128T190344Z")["abandon-interrupt-recording"]["abandonInterruptRecording"].First();
+            List<string> retained = row["cleanupFailures"].Select(v => (string)v).ToList();
+            string expected = ExpectedDistinct();
+            Assertions.True(retained.Count == 1 && retained[0] == expected, "The retained recording row carries exactly the expected distinct failure.");
+            var failures = new List<string>(retained) { disposal };
+            bool recovery = TurnUndeadObserverRules.RecoveryVerified(true, 0, handle != null, 0, 0);
+            string refusal;
+            ProbeOutcome outcome = ThroughOuterSlot("case", RecordingFirstOwner, failures,
+                f => TurnUndeadObserverRules.ConsumeAfterRecovery(f, expected, recovery), out refusal);
+            string key = TurnUndeadObserverRules.WrappedKey("case", RecordingFirstOwner);
+            Assertions.True(!recovery && outcome.Cleanup.Failures.SequenceEqual(new[] { TurnUndeadObserverRules.ChildEntry(key, expected), TurnUndeadObserverRules.ChildEntry(key, disposal) }) &&
+                !outcome.IsolationRestored && Refused(refusal),
+                "With a retained subscription handle recovery is not verified, nothing is consumed, both failures reach the outer slot and reuse is refused.");
+            IDisposable closed = new System.IO.MemoryStream();
+            TurnUndeadObserverRules.ReleaseHandle(ref closed);
+            ProbeOutcome clean = ThroughOuterSlot("case", RecordingFirstOwner, retained,
+                f => TurnUndeadObserverRules.ConsumeAfterRecovery(f, expected, TurnUndeadObserverRules.RecoveryVerified(true, 0, closed != null, 0, 0)), out refusal);
+            Assertions.True(closed == null && clean.Cleanup.Failures.Count == 0 && clean.IsolationRestored && refusal == null,
+                "With every handle closed the expected entry is consumed once and the outer slot stays reusable.");
+        }
+
+        /// <summary>
+        /// R11-F1: several controlled faults given at once (the pre-existing calculator with an independently unowned
+        /// extra-route object) are judged together: each exactly once and recovered, then all consumed through the ledger;
+        /// judged by the first fault alone, the second is an independent failure that reaches the outer slot and refuses
+        /// reuse; a missing one consumes nothing.
+        /// </summary>
+        internal static void MultipleControlledFaultsAreJudgedTogether()
+        {
+            string calculator = TurnUndeadObserverRules.ObservedPrefix + "entry: calculator instance C #-1 already present, not owned by this probe (expected none before this probe creates its donor calculator)";
+            string extra = TurnUndeadObserverRules.ObservedPrefix + "entry: extra-route object BlueprintAbility $KMG_TurnUndead_PaladinExtra_ForeignControl #-2 is not part of the live registration's extra child";
+            List<string> consumed;
+            List<string> both = TurnUndeadObserverRules.ControlledFaultsVerdict("entry", new[] { calculator, extra }, new[] { calculator, extra }, true, out consumed);
+            Assertions.True(both.Count == 0 && consumed.SequenceEqual(new[] { calculator, extra }), "Both identified faults, each once and recovered, are consumed.");
+            string refusal;
+            ProbeOutcome all = ThroughOuterSlot("entry", "entry", new[] { calculator, extra }, f => null, out refusal);
+            var outer = new ProbeSlot();
+            var wrapper = new WrapperProbe();
+            outer.Begin("wrapper", wrapper);
+            var inner = new ProbeSlot();
+            inner.Begin("entry", new ReportingProbe(new[] { calculator, extra }));
+            wrapper.Ledger.RecordWrappedAll(inner.Poll("entry"), "entry", consumed);
+            ProbeOutcome consumedBoth = outer.Terminate("wrapper", string.Empty);
+            Assertions.True(consumedBoth.Cleanup.Failures.Count == 0 && consumedBoth.IsolationRestored && TryBegin(outer) == null,
+                "The ledger consumes each predetermined fault once and the outer slot stays reusable.");
+            string single;
+            List<string> firstOnly = TurnUndeadObserverRules.ControlledFaultVerdict("entry", new[] { calculator, extra }, calculator, true, out single);
+            ProbeOutcome forwarded = ThroughOuterSlot("entry", "entry", new[] { calculator, extra }, f => single, out refusal);
+            Assertions.True(single == null && firstOnly.Any(p => p.Contains("independent cleanup failure") && p.Contains(extra)) &&
+                forwarded.Cleanup.Failures.Count == 2 && !forwarded.IsolationRestored && Refused(refusal),
+                "Judged by the first fault alone, the independent extra-route object reaches the outer slot and reuse is refused.");
+            List<string> missing = TurnUndeadObserverRules.ControlledFaultsVerdict("entry", new[] { calculator }, new[] { calculator, extra }, true, out consumed);
+            Assertions.True(consumed.Count == 0 && missing.Any(p => p.Contains("appears 0 times")), "A missing expected fault consumes nothing.");
+            Assertions.True(!all.IsolationRestored, "Nothing consumed: the outer slot refuses reuse.");
+        }
+
         private sealed class Target
         {
             internal string Name;

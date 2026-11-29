@@ -342,6 +342,43 @@ namespace KmgLoaderCompatHarness
         /// and stays in the report the wrapper forwards. Only when the verdict is clean is the one controlled failure
         /// consumed (returned in <paramref name="consumed"/>); otherwise nothing is consumed.
         /// </summary>
+        /// <summary>
+        /// The verdict for several controlled faults a wrapper gave its child at once (each built in advance from its
+        /// identified object): every expected failure exactly once, recovery verified, and nothing else. Only then are
+        /// all of them consumed (each once); otherwise nothing is consumed and every failure is forwarded.
+        /// </summary>
+        internal static List<string> ControlledFaultsVerdict(string label, IList<string> childFailures, IList<string> expectedFaults,
+            bool recovered, out List<string> consumed)
+        {
+            consumed = new List<string>();
+            var problems = new List<string>();
+            IList<string> failures = childFailures ?? new string[0];
+            IList<string> expected = expectedFaults ?? new string[0];
+            if (expected.Count == 0 || expected.Any(string.IsNullOrEmpty) || expected.Distinct(StringComparer.Ordinal).Count() != expected.Count)
+                problems.Add(label + ": the expected controlled faults are missing or not distinct");
+            foreach (string fault in expected.Where(f => !string.IsNullOrEmpty(f)))
+            {
+                int matches = failures.Count(f => string.Equals(f, fault, StringComparison.Ordinal));
+                if (matches != 1) problems.Add(label + ": the controlled fault appears " + matches + " times in the child's cleanup report (expected once): " + fault);
+            }
+            if (!recovered) problems.Add(label + ": a controlled fault's object was not recovered");
+            foreach (string failure in failures.Where(f => !expected.Contains(f)))
+                problems.Add(label + ": independent cleanup failure: " + failure);
+            if (problems.Count == 0) consumed.AddRange(expected);
+            return problems;
+        }
+
+        /// <summary>
+        /// Releases a handle and clears it only when its disposal returned; a disposal that throws keeps the handle (still
+        /// owned, still open) and the exception reaches the release step's failure.
+        /// </summary>
+        internal static void ReleaseHandle(ref IDisposable handle)
+        {
+            if (handle == null) return;
+            handle.Dispose();
+            handle = null;
+        }
+
         internal static List<string> ControlledFaultVerdict(string label, IList<string> childFailures, string expectedFault,
             bool recovered, out string consumed)
         {
@@ -401,13 +438,20 @@ namespace KmgLoaderCompatHarness
         /// </summary>
         internal void RecordWrapped(ProbeOutcome outcome, string how, string consumed)
         {
+            RecordWrappedAll(outcome, how, consumed == null ? new string[0] : new[] { consumed });
+        }
+
+        /// <summary>Records a wrapped slot's outcome, consuming at most one exact occurrence of each consumed failure.</summary>
+        internal void RecordWrappedAll(ProbeOutcome outcome, string how, IList<string> consumed)
+        {
             if (ReferenceEquals(outcome, held)) held = null;
             if (outcome == null) return;
+            var remaining = new List<string>(consumed ?? new string[0]);
             var kept = new List<string>();
-            bool skipped = false;
             foreach (string failure in outcome.Cleanup.Failures)
             {
-                if (!skipped && consumed != null && string.Equals(failure, consumed, StringComparison.Ordinal)) { skipped = true; continue; }
+                int index = remaining.FindIndex(c => string.Equals(c, failure, StringComparison.Ordinal));
+                if (index >= 0) { remaining.RemoveAt(index); continue; }
                 kept.Add(failure);
             }
             RecordChild(TurnUndeadObserverRules.WrappedKey(outcome.Owner, how), kept);
