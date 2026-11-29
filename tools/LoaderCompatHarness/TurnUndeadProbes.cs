@@ -96,40 +96,58 @@ namespace KmgLoaderCompatHarness
             if (interruptedCommands > 0)
                 result["cleanupScope"] = interruptedCommands + " pre-existing unit command(s) were interrupted and are not " +
                     "restorable; contained to the disposable loader-compat launch";
+            // Each step gives back one kind of owned thing. Per-item steps attempt every item in its own boundary, check
+            // its required result afterwards and keep (and report, one entry per item) whatever was not given back.
             var releases = new List<KeyValuePair<string, Action>>
             {
-                // Children first, on every exit: still-active child probes and probe slots this probe owns.
-                // Every child's completed cleanup report (including those released during normal flow) is
-                // merged into ours below, so a child's cleanup failure always reaches the final verdict.
+                // Children first, on every exit: still-active child probes and probe slots this probe owns, and a
+                // wrapped outcome held but never judged. Every child's completed cleanup report (including those
+                // released during normal flow) reaches ours through the ledger.
                 new KeyValuePair<string, Action>("child probes", () =>
                 {
-                    // A wrapped child's final outcome this probe held but never finished judging (an exception or an
-                    // interruption after the child ended): forwarded whole, nothing consumed.
-                    if (pendingWrapped != null) RecordWrappedOutcome(pendingWrapped, pendingWrappedHow + " (unjudged)", null);
+                    ledger.ForwardUnjudged();
                     foreach (TurnUndeadProbe child in activeChildren.ToArray()) ReleaseChild(child, testFailure);
                     foreach (ProbeSlot slot in childSlots.Where(value => value.IsActive).ToArray())
-                        RecordSlotOutcome(slot.Abandon(testFailure), "abandoned with its owner");
+                        ledger.RecordWrapped(slot.Abandon(testFailure), "abandoned with its owner", null);
                 }),
+                new KeyValuePair<string, Action>("isolated CotW holders", ClearIsolatedHolders),
                 new KeyValuePair<string, Action>("isolated CotW fixture", ReleaseIsolatedFixture),
                 new KeyValuePair<string, Action>("live CotW publication unchanged", VerifyLiveCotwUnchanged),
-                new KeyValuePair<string, Action>("pause flag", () => { if (pausedBefore.HasValue) Game.Instance.IsPaused = pausedBefore.Value; pausedBefore = null; }),
+                new KeyValuePair<string, Action>("pause flag", () =>
+                {
+                    if (!pausedBefore.HasValue) return;
+                    bool wanted = pausedBefore.Value;
+                    Game.Instance.IsPaused = wanted;
+                    if (Game.Instance.IsPaused != wanted) throw new InvalidOperationException("the pause flag is " + Game.Instance.IsPaused + " after restoring " + wanted);
+                    pausedBefore = null;
+                }),
                 new KeyValuePair<string, Action>("rule trace", () => { if (subscription != null) subscription.Dispose(); subscription = null; }),
-                new KeyValuePair<string, Action>("area brains", () => { foreach (UnitEntityData u in silenced.Where(u => u != null && !u.Destroyed)) u.IsBrainActive = true; silenced.Clear(); }),
-                new KeyValuePair<string, Action>("awake registrations", () => { foreach (UnitEntityData u in awakeAdded) Game.Instance.State.AwakeUnits.Remove(u); awakeAdded.Clear(); }),
-                new KeyValuePair<string, Action>("disposable units", () => { foreach (UnitEntityData u in created.Where(u => u != null && !u.Destroyed).ToArray()) u.Destroy(); created.Clear(); }),
-                new KeyValuePair<string, Action>("unit blueprint clones", () => { foreach (BlueprintUnit c in clones) UnityEngine.Object.DestroyImmediate(c); clones.Clear(); })
+                // A silenced unit destroyed meanwhile cannot have its brain restored: reported, not dropped silently.
+                new KeyValuePair<string, Action>("area brains", () => ledger.ReleaseFailures("area brains", TurnUndeadObserverRules.ReleaseOwned(silenced,
+                    u => "brain of " + UnitId(u) + (u != null && u.Destroyed ? " (unit destroyed while silenced)" : ""),
+                    u => { if (u != null && !u.Destroyed) u.IsBrainActive = true; },
+                    u => u != null && !u.Destroyed && u.IsBrainActive))),
+                new KeyValuePair<string, Action>("awake registrations", () => ledger.ReleaseFailures("awake registrations", TurnUndeadObserverRules.ReleaseOwned(awakeAdded,
+                    u => "awake registration of " + UnitId(u), u => Game.Instance.State.AwakeUnits.Remove(u),
+                    u => !Game.Instance.State.AwakeUnits.Contains(u)))),
+                new KeyValuePair<string, Action>("disposable units", () =>
+                {
+                    // The engine completes a requested unit destruction about one frame later, so the required result
+                    // here is an accepted request; owners that wait frames check the removal itself.
+                    var requested = new HashSet<UnitEntityData>();
+                    ledger.ReleaseFailures("disposable units", TurnUndeadObserverRules.ReleaseOwned(created,
+                        u => "unit " + UnitId(u), u => { if (u != null && !u.Destroyed) { u.Destroy(); requested.Add(u); } },
+                        u => u == null || u.Destroyed || requested.Contains(u)));
+                }),
+                new KeyValuePair<string, Action>("unit blueprint clones", () => ledger.ReleaseFailures("unit blueprint clones", TurnUndeadObserverRules.ReleaseOwned(clones,
+                    c => Describe(c), c => { if (c != null) UnityEngine.Object.DestroyImmediate(c); }, c => c == null)))
             };
             if (injectedCleanupFailure != null)
-                releases.Add(new KeyValuePair<string, Action>("injected test failure", () => { throw new InvalidOperationException(injectedCleanupFailure); }));
-            CleanupReport report = ProbeCleanup.RunAll(releases);
-            foreach (KeyValuePair<string, string> failure in childFailures) report.Failures.Add("child " + failure.Key + ": " + failure.Value);
-            childFailures.Clear();
-            // Restoration failures this probe observed after a release it owned (a surviving unit or object, a brain
-            // still off): unrestored isolation whatever the release steps above reported.
-            foreach (string failure in observedRestorationFailures) report.Failures.Add(ObservedPrefix + failure);
-            observedRestorationFailures.Clear();
-            return report;
+                releases.Add(new KeyValuePair<string, Action>(TurnUndeadObserverRules.InjectedStep, () => { throw new InvalidOperationException(injectedCleanupFailure); }));
+            return ledger.Release(releases);
         }
+
+        private static string UnitId(UnitEntityData unit) => unit == null ? "(missing unit)" : unit.UniqueId;
 
         // ---------------------------------------------------------------- child ownership
 
@@ -138,17 +156,19 @@ namespace KmgLoaderCompatHarness
         internal const string DistinctMarker = "distinct test cleanup failure (driver-recording check)";
         private readonly List<TurnUndeadProbe> activeChildren = new List<TurnUndeadProbe>();
         private readonly List<ProbeSlot> childSlots = new List<ProbeSlot>();
-        private readonly List<KeyValuePair<string, string>> childFailures = new List<KeyValuePair<string, string>>();
-        internal const string ObservedPrefix = "observed restoration failure: ";
-        private readonly List<string> observedRestorationFailures = new List<string>();
+        private readonly List<TurnUndeadProbe> retriedChildren = new List<TurnUndeadProbe>();
+        internal const string ObservedPrefix = TurnUndeadObserverRules.ObservedPrefix;
+        /// <summary>Release-step failures, child and wrapped-slot failures and observed restoration failures this probe forwards.</summary>
+        private readonly ProbeFailureLedger ledger = new ProbeFailureLedger();
 
         /// <summary>
-        /// A restoration this probe checked after a release failed: it goes into the cleanup report Release returns
-        /// (so the enclosing slot reports unrestored isolation and refuses reuse) and stops any further case.
+        /// A restoration this probe checked failed (before, during or after an operation, or after a release it owned):
+        /// it goes into the cleanup report Release returns (so the enclosing slot reports unrestored isolation and
+        /// refuses reuse) and stops any further case or mutation.
         /// </summary>
         private void ObserveRestorationFailure(string failure)
         {
-            observedRestorationFailures.Add(failure);
+            ledger.Observe(failure);
             problems.Add(failure);
             stoppedOnCleanupFailure = true;
         }
@@ -168,41 +188,28 @@ namespace KmgLoaderCompatHarness
             if (!activeChildren.Remove(child)) throw new InvalidOperationException("child probe " + child.mode + " is not owned or was already released");
             CleanupReport report;
             try { report = child.Release(reason) ?? new CleanupReport(); }
-            catch (Exception exception) { report = new CleanupReport(); report.Failures.Add("release threw: " + exception.GetType().Name + ": " + exception.Message); }
-            RecordChildFailures(child.mode, report.Failures);
+            catch (Exception exception)
+            {
+                // The child's release did not complete: it stays owned, so this probe's own Release tries it again.
+                report = new CleanupReport();
+                report.Failures.Add("release threw: " + exception.GetType().Name + ": " + exception.Message);
+                if (!retriedChildren.Contains(child)) { retriedChildren.Add(child); activeChildren.Add(child); }
+            }
+            ledger.RecordChild(child.mode, report.Failures);
             return report;
         }
-
-        /// <summary>
-        /// Records a wrapped child's outcome, consuming at most the one exact failure a controlled-fault verdict accepted
-        /// (null: none). Every other failure is kept and reaches this probe's own cleanup report.
-        /// </summary>
-        private ProbeOutcome pendingWrapped;
-        private string pendingWrappedHow;
 
         /// <summary>
         /// Holds a wrapped child's final outcome from the moment it exists, so that Release forwards all of it if this
         /// probe ends before judging it. RecordWrappedOutcome releases the hold.
         /// </summary>
-        private void HoldWrapped(ProbeOutcome outcome, string how)
-        {
-            pendingWrapped = outcome;
-            pendingWrappedHow = how;
-        }
+        private void HoldWrapped(ProbeOutcome outcome, string how) => ledger.Hold(outcome, how);
 
-        private void RecordWrappedOutcome(ProbeOutcome outcome, string how, string consumed)
-        {
-            if (ReferenceEquals(outcome, pendingWrapped)) pendingWrapped = null;
-            if (outcome == null) return;
-            var kept = new List<string>();
-            bool skipped = false;
-            foreach (string failure in outcome.Cleanup.Failures)
-            {
-                if (!skipped && consumed != null && string.Equals(failure, consumed, StringComparison.Ordinal)) { skipped = true; continue; }
-                kept.Add(failure);
-            }
-            RecordChildFailures("slot " + outcome.Owner + " (" + how + ")", kept);
-        }
+        /// <summary>
+        /// Records a wrapped child's outcome, consuming at most the one exact failure a verdict accepted (null: none).
+        /// Every other failure is kept and reaches this probe's own cleanup report.
+        /// </summary>
+        private void RecordWrappedOutcome(ProbeOutcome outcome, string how, string consumed) => ledger.RecordWrapped(outcome, how, consumed);
 
         private static JToken NullableText(string value) => value == null ? JValue.CreateNull() : (JToken)value;
 
@@ -210,16 +217,8 @@ namespace KmgLoaderCompatHarness
         private static string Describe(UnityEngine.Object value) =>
             value == null ? "(destroyed)" : value.GetType().Name + " " + value.name + " #" + value.GetInstanceID();
 
-        private void RecordSlotOutcome(ProbeOutcome outcome, string how)
-        {
-            if (outcome != null) RecordChildFailures("slot " + outcome.Owner + " (" + how + ")", outcome.Cleanup.Failures);
-        }
-
-        private void RecordChildFailures(string child, IEnumerable<string> failures)
-        {
-            foreach (string failure in failures)
-                childFailures.Add(new KeyValuePair<string, string>(child, failure));
-        }
+        /// <summary>Records a child slot's outcome whole (nothing consumed).</summary>
+        private void RecordSlotOutcome(ProbeOutcome outcome, string how) => ledger.RecordWrapped(outcome, how, null);
 
         private IEnumerable<object> Run()
         {
@@ -258,7 +257,47 @@ namespace KmgLoaderCompatHarness
                 mode == "fixture-release-fault" ? FixtureReleaseFault() :
                 mode == "cotw-registration-boundary" ? CotwRegistrationBoundary() : null;
             if (body == null) { problems.Add("unknown mode " + mode); yield break; }
-            foreach (object step in body) yield return step;
+            // The body runs to its end, an early return or an exception; then this probe removes its own units and waits
+            // to see them gone (the engine completes a unit destruction on a later frame, which Release cannot wait for).
+            IEnumerator<object> steps = body.GetEnumerator();
+            while (true)
+            {
+                bool more;
+                try { more = steps.MoveNext(); }
+                catch (Exception exception) { problems.Add("probe exception: " + exception); break; }
+                if (!more) break;
+                yield return steps.Current;
+            }
+            foreach (object step in RemoveOwnUnits()) yield return step;
+        }
+
+        /// <summary>
+        /// Requests destruction of every unit this probe spawned and waits up to 30 frames (unpaused; Release restores the
+        /// prior pause flag) for the engine to remove them. Each unit still present is a restoration failure in this probe's
+        /// cleanup report and stays owned, so Release requests its destruction again. An abandoned or interrupted probe
+        /// never reaches this point: its owner, which can wait frames, checks the removal (the abandon checks do).
+        /// </summary>
+        private IEnumerable<object> RemoveOwnUnits()
+        {
+            UnitEntityData[] own = created.Where(u => u != null && !u.Destroyed).ToArray();
+            if (own.Length == 0) yield break;
+            var requested = new HashSet<UnitEntityData>();
+            List<string> refused = TurnUndeadObserverRules.ReleaseOwned(created, u => "unit " + UnitId(u),
+                u => { if (u != null && !u.Destroyed) { u.Destroy(); requested.Add(u); } }, u => u == null || u.Destroyed || requested.Contains(u));
+            foreach (string failure in refused) ObserveRestorationFailure("own units: " + failure);
+            int frames = 0;
+            while (frames < 30 && own.Any(u => !u.Destroyed))
+            {
+                if (Game.Instance.IsPaused) Game.Instance.IsPaused = false;
+                frames++;
+                yield return null;
+            }
+            result["ownUnitsRemoved"] = new JObject { ["units"] = own.Length, ["frames"] = frames, ["remaining"] = own.Count(u => !u.Destroyed) };
+            foreach (UnitEntityData u in own.Where(u => !u.Destroyed))
+            {
+                if (!created.Contains(u)) created.Add(u);
+                ObserveRestorationFailure("own units: unit " + u.UniqueId + " not removed " + frames + " frames after its destruction was requested");
+            }
         }
 
         // ---------------------------------------------------------------- product identities
@@ -325,8 +364,9 @@ namespace KmgLoaderCompatHarness
 
         private UnitEntityData Track(UnitEntityData unit, string label)
         {
-            if (unit == null || unit.View == null) throw new InvalidOperationException("the game did not spawn a live " + label);
-            created.Add(unit);
+            if (unit == null) throw new InvalidOperationException("the game did not spawn a " + label);
+            created.Add(unit); // owned from the moment it exists, even if it is unusable
+            if (unit.View == null) throw new InvalidOperationException("the game did not spawn a live " + label);
             Game.Instance.EntityCreator.Tick();
             if (!unit.Descriptor.IsTurnedOn) unit.Descriptor.TurnOn();
             unit.IsBrainActive = false;

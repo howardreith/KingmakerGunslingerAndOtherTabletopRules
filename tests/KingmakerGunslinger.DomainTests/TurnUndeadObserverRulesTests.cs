@@ -79,10 +79,280 @@ namespace KingmakerGunslinger.DomainTests
                 "An unexpected identity fails.");
             Assertions.Equal(3, TurnUndeadObserverRules.MembershipProblems("list", expected, new string[0]).Count,
                 "An empty list fails for every identity.");
-            Assertions.True(TurnUndeadObserverRules.OnlyInjected(new[] { "nested: injected by abandon-interrupt" }, "injected by abandon-interrupt") &&
-                !TurnUndeadObserverRules.OnlyInjected(new[] { "nested: injected by abandon-interrupt", "pause flag: InvalidOperationException" }, "injected by abandon-interrupt") &&
-                !TurnUndeadObserverRules.OnlyInjected(new string[0], "injected by abandon-interrupt"),
-                "Only the harness's own injected failure is separable from a real cleanup failure.");
+            string injected = TurnUndeadObserverRules.ChildEntry(TurnUndeadObserverRules.NestedMode, TurnUndeadObserverRules.InjectedFailure(Injected));
+            Assertions.True(TurnUndeadObserverRules.ExactOnce(new[] { injected }, injected) == injected &&
+                TurnUndeadObserverRules.ExactOnce(new[] { injected, "pause flag: InvalidOperationException: x" }, injected) == injected &&
+                TurnUndeadObserverRules.ExactOnce(new[] { injected, injected }, injected) == null &&
+                TurnUndeadObserverRules.ExactOnce(new[] { injected + " (and more)" }, injected) == null &&
+                TurnUndeadObserverRules.ExactOnce(new[] { "child first-turn: release threw: InvalidOperationException: " + Injected }, injected) == null &&
+                TurnUndeadObserverRules.ExactOnce(new string[0], injected) == null && TurnUndeadObserverRules.ExactOnce(new[] { injected }, null) == null,
+                "Only the predetermined failure, occurring exactly once, can be consumed; a marker under another origin, extra text or a duplicate cannot.");
+        }
+
+        private const string Injected = "injected by abandon-interrupt";
+        private const string Distinct = "distinct test cleanup failure (driver-recording check)";
+        private const string Separate = "separate test cleanup failure (recording stop check)";
+        private const string RecordingFirstOwner = "driver-interrupted-during-deferred-destruction";
+
+        private static JToken Probes(string sessionPrefix)
+        {
+            JObject document = JObject.Parse(File.ReadAllText(Path.Combine(Environment.CurrentDirectory,
+                "docs", "evidence", "turn-undead", "native-runs.json")));
+            return document["runs"].Single(r => ((string)r["sessionId"]).StartsWith(sessionPrefix, StringComparison.Ordinal))["launches"][0]["probes"];
+        }
+
+        private static string ExpectedDistinct() => TurnUndeadObserverRules.ChildEntry(
+            TurnUndeadObserverRules.WrappedKey(TurnUndeadObserverRules.DriverCaseOwner(true, Distinct, Injected), "interrupted"),
+            TurnUndeadObserverRules.ChildEntry(TurnUndeadObserverRules.NestedMode, TurnUndeadObserverRules.InjectedFailure(Distinct)));
+
+        /// <summary>A child probe that ends at once and whose release reports exactly the given failures.</summary>
+        private sealed class ReportingProbe : IOwnedProbe
+        {
+            private readonly string[] failures;
+            internal ReportingProbe(IEnumerable<string> failures) { this.failures = failures.ToArray(); }
+            public object Result { get { return null; } }
+            public string Poll() { return string.Empty; }
+            public CleanupReport Release(string testFailure)
+            {
+                var report = new CleanupReport();
+                report.Attempted.Add("child release");
+                report.Failures.AddRange(failures);
+                return report;
+            }
+        }
+
+        /// <summary>
+        /// A wrapper whose Release is the Turn Undead probes' own forwarding: the "child probes" step forwards a held,
+        /// unjudged outcome, then the ledger appends everything it recorded (TurnUndeadProbe.Release does the same).
+        /// </summary>
+        private sealed class WrapperProbe : IOwnedProbe
+        {
+            internal readonly ProbeFailureLedger Ledger = new ProbeFailureLedger();
+            internal Action<ProbeFailureLedger> FinalRelease;
+            public object Result { get { return null; } }
+            public string Poll() { return null; }
+            public CleanupReport Release(string testFailure)
+            {
+                var steps = new List<KeyValuePair<string, Action>> { new KeyValuePair<string, Action>("child probes", () => Ledger.ForwardUnjudged()) };
+                if (FinalRelease != null) steps.Add(new KeyValuePair<string, Action>("isolated CotW fixture", () => FinalRelease(Ledger)));
+                return Ledger.Release(steps);
+            }
+        }
+
+        private static string TryBegin(ProbeSlot slot)
+        {
+            try
+            {
+                slot.Begin("next probe", new ReportingProbe(new string[0]));
+                slot.Terminate("next probe", "not run");
+                return null;
+            }
+            catch (InvalidOperationException e) { return e.Message; }
+        }
+
+        /// <summary>
+        /// One wrapped child through real slots: the child's slot ends with <paramref name="childFailures"/>; the wrapper
+        /// holds the outcome, chooses what to consume (<paramref name="choose"/>), forwards through the ledger, and its own
+        /// slot then ends. Returns the outer outcome; <paramref name="nextRefusal"/> is the outer slot's refusal (null: none).
+        /// </summary>
+        private static ProbeOutcome ThroughOuterSlot(string owner, string how, IList<string> childFailures,
+            Func<IList<string>, string> choose, out string nextRefusal)
+        {
+            var outer = new ProbeSlot();
+            var wrapper = new WrapperProbe();
+            outer.Begin("wrapper", wrapper);
+            var inner = new ProbeSlot();
+            inner.Begin(owner, new ReportingProbe(childFailures));
+            ProbeOutcome child = inner.Poll(owner);
+            wrapper.Ledger.Hold(child, how);
+            wrapper.Ledger.RecordWrapped(child, how, choose(child.Cleanup.Failures));
+            ProbeOutcome outcome = outer.Terminate("wrapper", string.Empty);
+            nextRefusal = TryBegin(outer);
+            return outcome;
+        }
+
+        private static bool Refused(string refusal) => refusal != null && refusal.Contains("isolation was not restored");
+
+        /// <summary>
+        /// R7-F1: the two mixed-failure controls cross the actual boundary. Child failures (the identified controlled fault
+        /// plus an independent one) go through ControlledFaultVerdict and the probes' own forwarding (ProbeFailureLedger)
+        /// into the wrapper's returned outer CleanupReport, and the outer ProbeSlot refuses the next probe. Inputs come
+        /// from retained rows: the 190344Z residual-brain failure verbatim, and the 190101Z withheld object's identity
+        /// (its observation is rebuilt in the current per-object format), so no donor is destroyed and no real brain is
+        /// left off. The controlled fault alone, recovered, is consumed and the outer slot
+        /// stays reusable; an outcome held but never judged is forwarded whole.
+        /// </summary>
+        internal static void MixedFailuresReachTheOuterSlot()
+        {
+            JToken brainRow = Probes("20261128T190344Z")["abandon-interrupt-recording-observed-stop"]["abandonInterruptRecordingObservedStop"];
+            JToken heldRow = Probes("20261128T190101Z")["cotw-registration-boundary-stop"]["registrationBoundaryStop"]["withheldObject"];
+            string unit = (string)brainRow["residualUnit"];
+            string brainExpected = TurnUndeadObserverRules.ObservedPrefix + RecordingFirstOwner + ": silenced brain of " + unit + " not restored";
+            Assertions.True(brainRow["cleanupFailures"].Count() == 1 && (string)brainRow["cleanupFailures"][0] == brainExpected,
+                "The retained 190344Z row carries exactly the identified residual-brain fault built from its unit.");
+            string target = (string)heldRow["target"];
+            Assertions.True(!string.IsNullOrEmpty(target), "The retained 190101Z row names its withheld object.");
+            string heldExpected = TurnUndeadObserverRules.ObservedPrefix + "healthy: " + TurnUndeadObserverRules.NotReleased("private object " + target, null);
+
+            foreach (var control in new[]
+            {
+                new { Owner = "recording-with-residual-brain", Expected = brainExpected,
+                      Independent = TurnUndeadObserverRules.ObservedPrefix + RecordingFirstOwner + ": silenced brain of 00000000-0000-0000-0000-second-residual not restored" },
+                new { Owner = "registration-withheldObject", Expected = heldExpected,
+                      Independent = TurnUndeadObserverRules.ObservedPrefix + "healthy: 1 donor component(s) destroyed" },
+            })
+            {
+                List<string> verdict = null;
+                string consumed = null, refusal;
+                Func<IList<string>, string> judge = failures =>
+                {
+                    verdict = TurnUndeadObserverRules.ControlledFaultVerdict(control.Owner, failures, control.Expected, true, out consumed);
+                    return consumed;
+                };
+                ProbeOutcome mixed = ThroughOuterSlot(control.Owner, control.Owner, new[] { control.Expected, control.Independent }, judge, out refusal);
+                string forwardedIndependent = TurnUndeadObserverRules.ChildEntry(TurnUndeadObserverRules.WrappedKey(control.Owner, control.Owner), control.Independent);
+                string forwardedControlled = TurnUndeadObserverRules.ChildEntry(TurnUndeadObserverRules.WrappedKey(control.Owner, control.Owner), control.Expected);
+                Assertions.True(consumed == null && verdict.Any(v => v.Contains("independent cleanup failure")) &&
+                    mixed.Cleanup.Failures.Count(f => f == forwardedIndependent) == 1 && mixed.Cleanup.Failures.Count(f => f == forwardedControlled) == 1 &&
+                    !mixed.IsolationRestored && Refused(refusal),
+                    control.Owner + ": the independent failure reaches the outer cleanup report, isolation is unrestored and the outer slot refuses reuse: " +
+                    string.Join("; ", mixed.Cleanup.Failures.ToArray()) + " / " + refusal);
+
+                ProbeOutcome clean = ThroughOuterSlot(control.Owner, control.Owner, new[] { control.Expected }, judge, out refusal);
+                Assertions.True(consumed == control.Expected && clean.Cleanup.Failures.Count == 0 && clean.IsolationRestored && refusal == null,
+                    control.Owner + ": the identified fault alone, recovered, is consumed once and the outer slot stays reusable.");
+
+                var outer = new ProbeSlot();
+                var wrapper = new WrapperProbe();
+                outer.Begin("wrapper", wrapper);
+                var inner = new ProbeSlot();
+                inner.Begin(control.Owner, new ReportingProbe(new[] { control.Expected }));
+                wrapper.Ledger.Hold(inner.Poll(control.Owner), control.Owner);
+                ProbeOutcome unjudged = outer.Terminate("wrapper", "ended before judging its child");
+                Assertions.True(unjudged.Cleanup.Failures.SequenceEqual(new[] { TurnUndeadObserverRules.ChildEntry(TurnUndeadObserverRules.WrappedKey(control.Owner, control.Owner + " (unjudged)"), control.Expected) }) &&
+                    Refused(TryBegin(outer)), control.Owner + ": an outcome held but never judged is forwarded whole and the outer slot refuses reuse.");
+            }
+        }
+
+        /// <summary>
+        /// R8-F1: both older drivers consume only their predetermined failure, by exact equality, once. Replayed from the
+        /// retained 190344Z injected (abandon-interrupt) and distinct (abandon-interrupt-recording) rows through the
+        /// drivers' consumption (ExactOnce), the forwarding ledger and real slots: each original entry is consumed once and
+        /// the outer slot stays reusable; the same entry under the "release threw" origin, with extra text, duplicated, or
+        /// beside an independent failure survives into the outer report and stops reuse. The failure builders match what
+        /// ProbeCleanup.RunAll actually records.
+        /// </summary>
+        internal static void DriverConsumptionIsExactThroughTheOuterSlot()
+        {
+            CleanupReport injectedStep = ProbeCleanup.RunAll(new[] { new KeyValuePair<string, Action>(TurnUndeadObserverRules.InjectedStep, () => { throw new InvalidOperationException(Injected); }) });
+            Assertions.True(injectedStep.Failures.SequenceEqual(new[] { TurnUndeadObserverRules.InjectedFailure(Injected) }),
+                "The injected-failure builder matches ProbeCleanup.RunAll's record of the injected release step.");
+            JToken vanilla = Probes("20261128T190344Z");
+            string expectedInjected = TurnUndeadObserverRules.ChildEntry(TurnUndeadObserverRules.NestedMode, TurnUndeadObserverRules.InjectedFailure(Injected));
+            string expectedDistinct = ExpectedDistinct();
+            var drivers = new[]
+            {
+                new { Name = "abandon-interrupt", Expected = expectedInjected, How = "interrupted",
+                      Rows = vanilla["abandon-interrupt"]["abandonInterrupt"].Where(r => ((string)r["case"]).EndsWith("-injected", StringComparison.Ordinal)).ToList() },
+                new { Name = "abandon-interrupt-recording", Expected = expectedDistinct, How = RecordingFirstOwner,
+                      Rows = vanilla["abandon-interrupt-recording"]["abandonInterruptRecording"].ToList() },
+            };
+            foreach (var driver in drivers)
+            {
+                Assertions.True(driver.Rows.Count == 2, driver.Name + ": two retained rows.");
+                foreach (JToken row in driver.Rows)
+                {
+                    List<string> retained = row["cleanupFailures"].Select(v => (string)v).ToList();
+                    Assertions.True(retained.Count == 1 && retained[0] == driver.Expected,
+                        driver.Name + " " + row["case"] + ": the retained entry is exactly the predetermined failure: " + string.Join("; ", retained.ToArray()));
+                    Func<IList<string>, string> consume = failures => TurnUndeadObserverRules.ExactOnce(failures, driver.Expected);
+                    string refusal;
+                    ProbeOutcome original = ThroughOuterSlot("case", driver.How, retained, consume, out refusal);
+                    Assertions.True(original.Cleanup.Failures.Count == 0 && original.IsolationRestored && refusal == null,
+                        driver.Name + " " + row["case"] + ": the original entry is consumed once and the outer slot stays reusable.");
+                    string releaseThrew = retained[0].Replace("injected test failure: ", "release threw: ");
+                    Assertions.True(releaseThrew != retained[0], driver.Name + ": the origin replacement applies.");
+                    foreach (var variant in new[]
+                    {
+                        new { Label = "release threw", Failures = new[] { releaseThrew }, Survivors = new[] { releaseThrew } },
+                        new { Label = "extra text", Failures = new[] { retained[0] + " (and more)" }, Survivors = new[] { retained[0] + " (and more)" } },
+                        new { Label = "duplicated", Failures = new[] { retained[0], retained[0] }, Survivors = new[] { retained[0], retained[0] } },
+                        new { Label = "beside an independent failure", Failures = new[] { retained[0], "pause flag: InvalidOperationException: pause not restored" },
+                              Survivors = new[] { "pause flag: InvalidOperationException: pause not restored" } },
+                    })
+                    {
+                        ProbeOutcome outcome = ThroughOuterSlot("case", driver.How, variant.Failures, consume, out refusal);
+                        List<string> expectedOuter = variant.Survivors.Select(s => TurnUndeadObserverRules.ChildEntry(TurnUndeadObserverRules.WrappedKey("case", driver.How), s)).ToList();
+                        Assertions.True(outcome.Cleanup.Failures.SequenceEqual(expectedOuter) && !outcome.IsolationRestored && Refused(refusal),
+                            driver.Name + " " + row["case"] + " " + variant.Label + ": the unexpected entry survives into the outer report and stops reuse: " +
+                            string.Join("; ", outcome.Cleanup.Failures.ToArray()));
+                    }
+                }
+            }
+        }
+
+        private sealed class Target
+        {
+            internal string Name;
+            internal bool Live = true;
+        }
+
+        /// <summary>
+        /// Rule C: the final release (ReleaseOwned, used by every Turn Undead release step) attempts every owned item,
+        /// checks each item's required result afterwards and reports each item still held once, with the exception if its
+        /// attempt threw; later items are still attempted. With two targets whose first attempt throws, or returns
+        /// leaving it live, the second is released and the first is identified, retained and reported; through the
+        /// ledger and a real slot that entry is the probe's cleanup failure and reuse is refused; once recovered, a
+        /// second release reports nothing.
+        /// </summary>
+        internal static void FinalReleaseChecksEveryItem()
+        {
+            const string Fault = "controlled destroy failure (fixture release check)";
+            foreach (string kind in new[] { "throwing", "returning" })
+            {
+                var first = new Target { Name = "ReleaseFaultFirst" };
+                var second = new Target { Name = "ReleaseFaultSecond" };
+                var owned = new List<Target> { first, second };
+                Action<Target> attempt = t =>
+                {
+                    if (ReferenceEquals(t, first) && kind == "throwing") throw new InvalidOperationException(Fault);
+                    if (ReferenceEquals(t, first)) return;
+                    t.Live = false;
+                };
+                var wrapper = new WrapperProbe { FinalRelease = ledger => ledger.ReleaseFailures("isolated CotW fixture",
+                    TurnUndeadObserverRules.ReleaseOwned(owned, t => t.Name, attempt, t => !t.Live)) };
+                var slot = new ProbeSlot();
+                slot.Begin("fixture-release-" + kind, wrapper);
+                ProbeOutcome outcome = slot.Terminate("fixture-release-" + kind, string.Empty);
+                string expected = "isolated CotW fixture: " + TurnUndeadObserverRules.NotReleased("ReleaseFaultFirst", kind == "throwing" ? "InvalidOperationException: " + Fault : null);
+                Assertions.True(!second.Live && first.Live && owned.Count == 1 && ReferenceEquals(owned[0], first),
+                    kind + ": the second target is released after the first one's failed attempt; the first stays owned.");
+                Assertions.True(outcome.Cleanup.Failures.SequenceEqual(new[] { expected }) && !outcome.IsolationRestored && Refused(TryBegin(slot)),
+                    kind + ": exactly one entry identifies the survivor (with the exception when one was thrown) and the slot refuses reuse: " +
+                    string.Join("; ", outcome.Cleanup.Failures.ToArray()));
+                first.Live = false; // recovered by its owner
+                Assertions.True(TurnUndeadObserverRules.ReleaseOwned(owned, t => t.Name, t => { }, t => !t.Live).Count == 0 && owned.Count == 0,
+                    kind + ": after recovery the retained item leaves ownership with nothing reported.");
+            }
+            // Two survivors, one throwing and one returning: two distinct entries, each naming its own item.
+            var a = new Target { Name = "A" };
+            var b = new Target { Name = "B" };
+            var c = new Target { Name = "C" };
+            var three = new List<Target> { a, b, c };
+            List<string> two = TurnUndeadObserverRules.ReleaseOwned(three, t => t.Name, t =>
+            {
+                if (ReferenceEquals(t, a)) throw new InvalidOperationException("a failed");
+                if (ReferenceEquals(t, b)) return;
+                t.Live = false;
+            }, t => !t.Live);
+            Assertions.True(two.SequenceEqual(new[] { TurnUndeadObserverRules.NotReleased("A", "InvalidOperationException: a failed"), TurnUndeadObserverRules.NotReleased("B", null) }) &&
+                three.Count == 2 && ReferenceEquals(three[0], a) && ReferenceEquals(three[1], b) && !c.Live,
+                "Failures concerning different items stay distinct entries; both survivors stay owned and the third is released.");
+            var destroyedButThrew = new Target { Name = "DestroyedButThrew" };
+            var list = new List<Target> { destroyedButThrew };
+            List<string> failures = TurnUndeadObserverRules.ReleaseOwned(list, t => t.Name, t => { t.Live = false; throw new InvalidOperationException("late"); }, t => !t.Live);
+            Assertions.True(list.Count == 0 && failures.SequenceEqual(new[] { "DestroyedButThrew: released, but its release threw InvalidOperationException: late" }),
+                "An item released despite an exception leaves ownership and its exception is still reported.");
         }
 
         /// <summary>
@@ -108,34 +378,38 @@ namespace KingmakerGunslinger.DomainTests
         }
 
         /// <summary>
-        /// The recording stop check's verdict, applied to the retained 172931Z result: the recorded fields pass,
-        /// and the same fields with the first case's distinct failure deleted, or with an unrelated child
-        /// assertion added beside the intended stop, fail.
+        /// The recording stop check's verdict, by exact text built in advance, applied to the retained 172931Z result:
+        /// the recorded fields pass; the same fields with the first case's distinct failure deleted or moved under the
+        /// "release threw" origin, with an unrelated child assertion beside the intended stop, or with the outer
+        /// separate failure carrying extra text, fail.
         /// </summary>
         internal static void RetainedStopCheckAndCounterexamples()
         {
-            const string Distinct = "distinct test cleanup failure (driver-recording check)";
-            const string Separate = "separate test cleanup failure (recording stop check)";
-            JObject document = JObject.Parse(File.ReadAllText(Path.Combine(Environment.CurrentDirectory,
-                "docs", "evidence", "turn-undead", "native-runs.json")));
-            JToken run = document["runs"].Single(r => ((string)r["sessionId"]).StartsWith("20261128T172931Z", StringComparison.Ordinal));
-            JToken stop = run["launches"][0]["probes"]["abandon-interrupt-recording-stop"]["abandonInterruptRecordingStop"];
+            JToken stop = Probes("20261128T172931Z")["abandon-interrupt-recording-stop"]["abandonInterruptRecordingStop"];
             JToken first = stop["firstCase"];
+            string separateInCase = TurnUndeadObserverRules.InjectedFailure(Separate);
+            string separateOuter = TurnUndeadObserverRules.ChildEntry(TurnUndeadObserverRules.WrappedKey(RecordingFirstOwner, RecordingFirstOwner), separateInCase);
             List<string> childProblems = ((string)stop["testFailure"]).Split(new[] { " | " }, StringSplitOptions.None).ToList();
             List<string> firstFailures = first["cleanupFailures"].Select(value => (string)value).ToList();
             List<string> outer = stop["cleanupFailures"].Select(value => (string)value).ToList();
-            Func<IList<string>, IList<string>, List<string>> judge = (problems, failures) => TurnUndeadObserverRules.StopCheckProblems(
-                (int)stop["outerCasesStarted"], (int)stop["outerCaseRows"], (bool)stop["stoppedOnCleanupFailure"], problems, failures, outer,
+            Func<IList<string>, IList<string>, IList<string>, List<string>> judge = (problems, failures, outerFailures) => TurnUndeadObserverRules.StopCheckProblems(
+                (int)stop["outerCasesStarted"], (int)stop["outerCaseRows"], (bool)stop["stoppedOnCleanupFailure"], problems, failures, outerFailures,
                 (bool)stop["isolationRestored"], (string)stop["nextProbeRefusal"], (bool)first["interruptedDuringDeferredDestruction"],
-                (int)first["pendingDestructionAtInterruption"], (int)first["spawnedRemaining"], Distinct, Separate);
-            List<string> retained = judge(childProblems, firstFailures);
+                (int)first["pendingDestructionAtInterruption"], (int)first["spawnedRemaining"], ExpectedDistinct(), separateInCase, separateOuter);
+            List<string> retained = judge(childProblems, firstFailures, outer);
             Assertions.True(retained.Count == 0, "The retained 172931Z stop check passes: " + string.Join("; ", retained.ToArray()));
-            List<string> withoutDistinct = judge(childProblems, firstFailures.Where(f => f.IndexOf(Distinct, StringComparison.Ordinal) < 0).ToList());
+            List<string> withoutDistinct = judge(childProblems, firstFailures.Where(f => f != ExpectedDistinct()).ToList(), outer);
             Assertions.True(withoutDistinct.Any(p => p.Contains("distinct and the separate")),
                 "Deleting the first case's distinct failure fails the stop check.");
-            List<string> extraAssertion = judge(childProblems.Concat(new[] { "driver-interrupted-during-deferred-destruction: the distinct cleanup failure did not reach the driver's outcome" }).ToList(), firstFailures);
+            List<string> movedDistinct = judge(childProblems, firstFailures.Select(f => f == ExpectedDistinct() ? f.Replace("injected test failure: ", "release threw: ") : f).ToList(), outer);
+            Assertions.True(movedDistinct.Any(p => p.Contains("distinct and the separate")),
+                "The distinct marker under the release-threw origin is not the distinct failure.");
+            List<string> extraAssertion = judge(childProblems.Concat(new[] { RecordingFirstOwner + ": the distinct cleanup failure did not reach the driver's outcome exactly once" }).ToList(), firstFailures, outer);
             Assertions.True(extraAssertion.Any(p => p.Contains("other than exactly the intended stop")),
                 "An unrelated child assertion beside the intended stop fails the stop check.");
+            List<string> extraOuterText = judge(childProblems, firstFailures, outer.Select(f => f + " (and more)").ToList());
+            Assertions.True(extraOuterText.Any(p => p.Contains("exactly the separate failure")),
+                "The separate marker with extra text in the enclosing slot fails the stop check.");
         }
 
         /// <summary>
@@ -157,7 +431,7 @@ namespace KingmakerGunslinger.DomainTests
             string unit = (string)brainRow["residualUnit"];
             Assertions.True(!string.IsNullOrEmpty(unit), "The retained brain row names its residual unit.");
             string brainExpected = Prefix + "driver-interrupted-during-deferred-destruction: silenced brain of " + unit + " not restored";
-            string heldExpected = Prefix + "healthy: private object TurnUndeadFleeingState $KMG_TurnUndead_FleeingState #-4242 live after release";
+            string heldExpected = Prefix + "healthy: " + TurnUndeadObserverRules.NotReleased("private object TurnUndeadFleeingState $KMG_TurnUndead_FleeingState #-4242", null);
             string consumed;
 
             foreach (var retained in new[]

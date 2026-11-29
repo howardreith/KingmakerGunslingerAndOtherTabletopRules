@@ -139,39 +139,134 @@ namespace KmgLoaderCompatHarness
             return problems;
         }
 
+        // ------------------------------------------------------------ failure text, built before a report is read
+
+        /// <summary>The release step a probe adds when it is given a test cleanup failure to throw.</summary>
+        internal const string InjectedStep = "injected test failure";
+        /// <summary>The child probe an abandon probe nests (and whose release carries the abandon driver's injection).</summary>
+        internal const string NestedMode = "first-turn";
+        /// <summary>Prefix of a restoration failure a probe observed after a release it owned.</summary>
+        internal const string ObservedPrefix = "observed restoration failure: ";
+
+        /// <summary>A release step's failure exactly as <see cref="ProbeCleanup.RunAll"/> records it.</summary>
+        internal static string StepFailure(string step, string exceptionType, string message)
+        {
+            return step + ": " + exceptionType + ": " + message;
+        }
+
+        /// <summary>The failure an injected test cleanup failure produces in the injected probe's own report.</summary>
+        internal static string InjectedFailure(string marker)
+        {
+            return StepFailure(InjectedStep, "InvalidOperationException", marker);
+        }
+
+        /// <summary>A child's or wrapped slot's failure as the owning probe forwards it into its own report.</summary>
+        internal static string ChildEntry(string child, string failure)
+        {
+            return "child " + child + ": " + failure;
+        }
+
+        /// <summary>The child key under which a wrapped slot's outcome is forwarded.</summary>
+        internal static string WrappedKey(string owner, string how)
+        {
+            return "slot " + owner + " (" + how + ")";
+        }
+
+        /// <summary>The owner identity of one abandon-interrupt driver case.</summary>
+        internal static string DriverCaseOwner(bool interrupt, string inject, string injectedMarker)
+        {
+            return "abandon-" + (interrupt ? "interrupted" : "completed") +
+                (inject == null ? "" : inject == injectedMarker ? "-injected" : "-distinct");
+        }
+
+        /// <summary>One owned item a final release could not give back, with any exception its attempt threw.</summary>
+        internal static string NotReleased(string description, string thrown)
+        {
+            return description + (thrown == null ? ": not released (its release returned)" : ": not released (its release threw " + thrown + ")");
+        }
+
+        /// <summary>
+        /// The one failure a caller may consume from a report: the predetermined <paramref name="expected"/> text when it
+        /// occurs exactly once, compared by exact equality; otherwise null, and nothing is consumed. A different origin,
+        /// extra text, a duplicate or an independent failure therefore always survives forwarding.
+        /// </summary>
+        internal static string ExactOnce(IList<string> failures, string expected)
+        {
+            if (string.IsNullOrEmpty(expected) || failures == null) return null;
+            return failures.Count(f => string.Equals(f, expected, StringComparison.Ordinal)) == 1 ? expected : null;
+        }
+
+        /// <summary>
+        /// Final release of owned items. Every item is attempted in its own boundary, whatever earlier attempts did;
+        /// afterwards its required result is checked (<paramref name="released"/>), whether or not the attempt threw.
+        /// An item whose result is false stays owned and is reported once, with the attempt's exception if it threw
+        /// (one coherent entry per item). An item whose result is true leaves ownership; if its attempt threw anyway,
+        /// that exception is reported too. Returns the failures, one per item.
+        /// </summary>
+        internal static List<string> ReleaseOwned<T>(List<T> owned, Func<T, string> describe, Action<T> attempt, Func<T, bool> released)
+        {
+            var failures = new List<string>();
+            var kept = new List<T>();
+            foreach (T item in owned.ToArray())
+            {
+                string description;
+                try { description = describe(item); }
+                catch (Exception e) { description = "(undescribed " + typeof(T).Name + ": " + e.GetType().Name + ")"; }
+                string thrown = null;
+                try { attempt(item); }
+                catch (Exception e) { thrown = e.GetType().Name + ": " + e.Message; }
+                bool done;
+                try { done = released(item); }
+                catch (Exception e)
+                {
+                    done = false;
+                    thrown = (thrown == null ? "" : thrown + "; ") + "result check " + e.GetType().Name + ": " + e.Message;
+                }
+                if (!done)
+                {
+                    kept.Add(item);
+                    failures.Add(NotReleased(description, thrown));
+                }
+                else if (thrown != null) failures.Add(description + ": released, but its release threw " + thrown);
+            }
+            owned.Clear();
+            owned.AddRange(kept);
+            return failures;
+        }
+
         /// <summary>Cleanup failures that are only the harness's own injected test failure.</summary>
         internal const string StopProblemPrefix = "driver-interrupted-during-deferred-destruction: unexpected cleanup failure; no further recording case runs: ";
 
         /// <summary>
-        /// The verdict of the recording stop check. Its single outer case must have returned exactly two
-        /// cleanup failures: the expected distinct child failure and the independent separate failure.
-        /// The recording probe must report exactly one assertion, the intended stop naming the separate
-        /// failure; any other assertion (for example a lost distinct failure) fails the check. Only the
-        /// separate failure may reach the enclosing slot (the recording probe expects the distinct one),
-        /// isolation must be unrestored, reuse refused, and the case must have interrupted with units
-        /// pending and seen them removed.
+        /// The verdict of the recording stop check, by exact text built in advance. Its single outer case must have
+        /// returned exactly two cleanup failures: the expected distinct child failure and the separate failure. The
+        /// recording probe must report exactly one assertion, the intended stop naming the separate failure. Exactly the
+        /// separate failure, as forwarded, must reach the enclosing slot (the recording probe consumed the distinct one),
+        /// isolation must be unrestored, reuse refused, and the case must have interrupted with units pending and seen
+        /// them removed.
         /// </summary>
         internal static List<string> StopCheckProblems(int outerCasesStarted, int outerRows, bool stopped,
             IList<string> recordingProblems, IList<string> firstCaseFailures, IList<string> outcomeFailures,
             bool isolationRestored, string nextRefusal, bool interrupted, int pendingAtInterruption,
-            int spawnedRemaining, string distinctMarker, string separateMarker)
+            int spawnedRemaining, string expectedDistinct, string expectedSeparateInCase, string expectedSeparateOuter)
         {
             var problems = new List<string>();
-            Func<string, string, bool> has = (text, marker) => text != null && text.IndexOf(marker, StringComparison.Ordinal) >= 0;
+            Func<IList<string>, string, int> count = (list, text) => list.Count(f => string.Equals(f, text, StringComparison.Ordinal));
             if (outerCasesStarted != 1 || outerRows != 1)
                 problems.Add("the recording probe started " + outerCasesStarted + " outer cases (" + outerRows + " rows), expected exactly one");
             if (!stopped) problems.Add("the recording probe did not record its stop");
             IList<string> first = firstCaseFailures ?? new string[0];
-            if (first.Count != 2 || first.Count(f => has(f, distinctMarker)) != 1 || first.Count(f => has(f, separateMarker)) != 1)
+            if (first.Count != 2 || count(first, expectedDistinct) != 1 || count(first, expectedSeparateInCase) != 1)
                 problems.Add("the first case did not return exactly the distinct and the separate failures: " + string.Join("; ", first.ToArray()));
             IList<string> child = recordingProblems ?? new string[0];
-            if (child.Count != 1 || !child[0].StartsWith(StopProblemPrefix, StringComparison.Ordinal) || !has(child[0], separateMarker) || has(child[0], distinctMarker))
+            if (child.Count != 1 || !string.Equals(child[0], StopProblemPrefix + expectedSeparateInCase, StringComparison.Ordinal))
                 problems.Add("the recording probe reported other than exactly the intended stop: " + string.Join(" | ", child.ToArray()));
             IList<string> outer = outcomeFailures ?? new string[0];
-            if (outer.Count == 0 || outer.Any(f => !has(f, separateMarker)))
-                problems.Add("the enclosing slot did not receive only the separate failure: " + string.Join("; ", outer.ToArray()));
+            if (outer.Count != 1 || !string.Equals(outer[0], expectedSeparateOuter, StringComparison.Ordinal))
+                problems.Add("the enclosing slot did not receive exactly the separate failure: " + string.Join("; ", outer.ToArray()));
             if (isolationRestored) problems.Add("the enclosing slot reported restored isolation");
-            if (!has(nextRefusal, "isolation was not restored")) problems.Add("the enclosing slot did not refuse reuse: " + nextRefusal);
+            if (nextRefusal == null || nextRefusal.IndexOf("isolation was not restored", StringComparison.Ordinal) < 0)
+                problems.Add("the enclosing slot did not refuse reuse: " + nextRefusal);
             if (!interrupted || pendingAtInterruption <= 0 || spawnedRemaining != 0)
                 problems.Add("the single case did not interrupt with units pending and see them removed");
             return problems;
@@ -204,15 +299,89 @@ namespace KmgLoaderCompatHarness
             return problems;
         }
 
-        internal static bool OnlyInjected(IEnumerable<string> failures, string marker)
-        {
-            string[] all = (failures ?? new string[0]).ToArray();
-            return all.Length > 0 && all.All(value => value != null && value.IndexOf(marker, StringComparison.Ordinal) >= 0);
-        }
-
         private static string Describe(IEnumerable<TurnSaveRecord> saves)
         {
             return string.Join(", ", saves.Select(value => value.ToString()).ToArray());
+        }
+    }
+
+    /// <summary>
+    /// Everything a Turn Undead probe forwards into the cleanup report its Release returns besides its own release steps:
+    /// the per-item failures of its own final release, the failures of child probes and wrapped slots it owned, and the
+    /// restoration failures it observed after a release it owned. A wrapped slot's outcome is held from the moment it
+    /// exists, so an unjudged outcome is forwarded whole. Engine-free and shared with the domain suite, so the forwarding
+    /// a wrapper performs is exercised through real <see cref="ProbeSlot"/>s.
+    /// </summary>
+    internal sealed class ProbeFailureLedger
+    {
+        private readonly List<string> releaseFailures = new List<string>();
+        private readonly List<KeyValuePair<string, string>> childFailures = new List<KeyValuePair<string, string>>();
+        private readonly List<string> observed = new List<string>();
+        private ProbeOutcome held;
+        private string heldHow;
+
+        internal bool HoldsUnjudged
+        {
+            get { return held != null; }
+        }
+
+        /// <summary>Holds a wrapped slot's final outcome until it is judged; Release forwards it whole if it never is.</summary>
+        internal void Hold(ProbeOutcome outcome, string how)
+        {
+            held = outcome;
+            heldHow = how;
+        }
+
+        /// <summary>
+        /// Records a wrapped slot's outcome, consuming at most one exact occurrence of <paramref name="consumed"/> (null:
+        /// none). Every other failure is forwarded under the slot's identity.
+        /// </summary>
+        internal void RecordWrapped(ProbeOutcome outcome, string how, string consumed)
+        {
+            if (ReferenceEquals(outcome, held)) held = null;
+            if (outcome == null) return;
+            var kept = new List<string>();
+            bool skipped = false;
+            foreach (string failure in outcome.Cleanup.Failures)
+            {
+                if (!skipped && consumed != null && string.Equals(failure, consumed, StringComparison.Ordinal)) { skipped = true; continue; }
+                kept.Add(failure);
+            }
+            RecordChild(TurnUndeadObserverRules.WrappedKey(outcome.Owner, how), kept);
+        }
+
+        internal void RecordChild(string child, IEnumerable<string> failures)
+        {
+            foreach (string failure in failures) childFailures.Add(new KeyValuePair<string, string>(child, failure));
+        }
+
+        /// <summary>A held outcome never judged (the probe ended first): forwarded whole, nothing consumed.</summary>
+        internal void ForwardUnjudged()
+        {
+            if (held != null) RecordWrapped(held, heldHow + " (unjudged)", null);
+        }
+
+        internal void Observe(string failure)
+        {
+            observed.Add(failure);
+        }
+
+        internal void ReleaseFailures(string step, IEnumerable<string> failures)
+        {
+            foreach (string failure in failures) releaseFailures.Add(step + ": " + failure);
+        }
+
+        /// <summary>Runs the probe's release steps, then appends everything recorded here, each failure its own entry.</summary>
+        internal CleanupReport Release(IEnumerable<KeyValuePair<string, Action>> steps)
+        {
+            CleanupReport report = ProbeCleanup.RunAll(steps);
+            report.Failures.AddRange(releaseFailures);
+            foreach (KeyValuePair<string, string> failure in childFailures) report.Failures.Add(TurnUndeadObserverRules.ChildEntry(failure.Key, failure.Value));
+            foreach (string failure in observed) report.Failures.Add(TurnUndeadObserverRules.ObservedPrefix + failure);
+            releaseFailures.Clear();
+            childFailures.Clear();
+            observed.Clear();
+            return report;
         }
     }
 }

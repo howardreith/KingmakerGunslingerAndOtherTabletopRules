@@ -803,7 +803,7 @@ namespace KmgLoaderCompatHarness
         {
             Game.Instance.IsPaused = false;
             bool prior = Game.Instance.IsPaused;
-            TurnUndeadProbe nested = AdoptChild(new TurnUndeadProbe("first-turn") { injectedCleanupFailure = injectedNestedCleanupFailure });
+            TurnUndeadProbe nested = AdoptChild(new TurnUndeadProbe(TurnUndeadObserverRules.NestedMode) { injectedCleanupFailure = injectedNestedCleanupFailure });
             string verdict = null;
             int polls = 0;
             while (verdict == null && !(nested.silenced.Count > 0 && Game.Instance.IsPaused) && polls++ < 600)
@@ -819,7 +819,8 @@ namespace KmgLoaderCompatHarness
             // UnitEntityData.Destroy completes on a later frame; wait for it before judging.
             int frames = 0;
             while (frames < 30 && spawned.Any(u => u != null && !u.Destroyed)) { frames++; yield return null; }
-            if (abandonInjectResidualBrain)
+            // The controlled residual is a deliberate mutation: never applied once contamination is known.
+            if (abandonInjectResidualBrain && report.Restored && !stoppedOnCleanupFailure)
             {
                 // Controlled residual for abandon-observed-check: a restored brain is switched off again; this probe owns it.
                 residualBrainUnit = silencedUnits.FirstOrDefault(u => u != null && !u.Destroyed && u.IsBrainActive);
