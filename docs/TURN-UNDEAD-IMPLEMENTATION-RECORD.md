@@ -308,6 +308,34 @@ not observe a failed-save recovery and the launch stopped before its later steps
 isolation restored, owner files verified; retained with its verdict) and vanilla
 `190344Z` PASS 142 s on the unchanged candidate.
 
+Round 9 (owner amendment 3: bounded cleanup and failure-forwarding repair), measured:
+focused gate under 1 min with compilation (17 turn-undead tests); harness compile under
+1 min. The full domain suite, first-turn gameplay campaign, census and UI checks were not
+repeated (amendment 3, section 5: validation proportional to the repair; product source is
+unchanged since `f6f3cf4ef`, verified with `git diff f6f3cf4ef -- src/`). An independent
+read-only review of the complete affected cleanup paths and their callers (not only the
+diff) ran before any native run. It found one blocking gap (a unit's destruction completes a
+frame later, so a release could report success with a spawned unit never removed and no
+later check for top-level steps) and several minor ones (live-state checks only at the end;
+extra-route objects compared by change only; fault injection after known contamination;
+survivors not adopted by two wrappers; a destroyed silenced unit dropped silently; a spawned
+unit without a view never owned; holder clearing sharing a release step). All were corrected
+and re-reviewed; the re-review found nothing blocking, and its two worthwhile minor points
+(units kept owned until seen destroyed; awake registration ended before the destruction
+request) were corrected before the runs. The first session attempt at `60106ff8e`, on the
+earlier `f6f3cf4ef` candidate, was refused at admission before anything was acquired (the
+harness is a candidate input), so the candidate was rebuilt. `Build-Local`: `60106ff8e`
+01:19:03-01:23:53 (4 min 50 s), `7429e9ceb` 01:24:44-01:29:29 (4 min 45 s), `ed4a7c442`
+01:33:30-01:38:09 (4 min 39 s). Native sessions: `7429e9ceb` vanilla `20261129T012938Z` FAIL
+139 s, retained with its verdict: every assertion of first-turn held (pool 6 -> 5, skeleton
+and zombie lord failed, strong zombie lord passed), but a rule added in this round treated
+10 of the 25 silenced area units, which the game destroyed during the step, as unrestored
+brains. A destroyed unit holds no brain state to restore, so the rule was wrong. Those
+units are now listed by identity and blueprint name in the probe result
+(`silencedUnitsDestroyedMeanwhile`) instead of being dropped silently. Transaction
+`ca9fef1e...` completed, registry restored, owner files verified. `ed4a7c442` vanilla
+`20261129T013818Z` PASS 143 s and CotW `20261129T014057Z` PASS 125 s.
+
 ## Native evidence (intermediate checkpoint)
 
 Machine-generated projection of every admitted Turn Undead run, with source-record
@@ -316,6 +344,37 @@ hashes, restoration receipts and probe results:
 produced by `docs/evidence/turn-undead/extract_native_evidence.py` from the
 lab's retained session and harness records. Raw logs, saves and profiles stay
 in the lab.
+
+### Round 9 (owner amendment 3), candidate `ed4a7c442`
+
+| Field | Value |
+| --- | --- |
+| Runs | vanilla `20261129T013818Z-umm-0.31.1-turn-undead-first` (PASS 143 s) and Call of the Wild alone `20261129T014057Z-umm-0.31.1-turn-undead-cotw-contracts` (PASS 125 s) |
+| Candidate | producer commit `ed4a7c442`, package `226ab256e5302b63dc02bb31ce849af5dbd933eb4ee49cd5af9426e7d316ac97`, DLL `44612040ee1b885d18b5191378bb779c9b579923a7ebb1165627a8c5493c26d4`; product source identical to `f6f3cf4ef` (only the observer changed) |
+| Observer | `tools/LoaderCompatHarness` at the producer commit; harness DLL `65d66b0c6cd5e2b723323fc1bf6fda9d438caad74aa16044a02ea10be99c80a9` |
+| Restoration | vanilla: lease `runtime-20261129T013826Z-7d88...`, transaction `9ceba92f...`; CotW: lease `runtime-20261129T014105Z-b2e4...`, transaction `d084a781...`. Both: transaction succeeded, registry restored and verified, owner integrity verified; every top-level harness step `isolationRestored` |
+| Other round-9 run | `20261129T012938Z` (vanilla, FAIL on an over-strict observer rule; see Validation time) on `7429e9ceb`, retained with its verdict |
+
+Three rules (owner amendment 3) now hold on every Turn Undead cleanup path, through shared engine-free operations in `TurnUndeadObserverRules.cs` that the probes and the domain suite both use:
+
+- Rule A (known contamination stops further mutation): every restoration observation, whether the problem existed before, during or after an operation or arose in cleanup, is recorded with `ObserveRestorationFailure` in the cleanup report the probe's Release returns, and stops further cases. The registration probe checks at entry for calculator instances it does not own (an absolute check, so 2 -> 2 is caught) and for extra-route objects that do not belong to the live registration's extra child. It also checks the live identities, DC summary, extra route and Turn text at entry, after every complete registration and at the end. The CotW rollback probe checks the live publication after every stage and refuses substitute holders another probe left set. Fault injection is skipped once contamination is known. A pre-existing object stays distinct: the probe reports it and leaves it to its owner.
+- Rule B (only the predetermined failure is consumed): the abandon drivers, the recording probe and the recording stop check build the complete expected failure (child identity, origin, exception type, marker) before reading a report, and consume it only by exact equality, when it occurs exactly once (`ExactOnce`). Forwarding is one shared operation (`ProbeFailureLedger`), and the domain suite drives it through real `ProbeSlot`s.
+- Rule C (cleanup succeeds only when its result holds): every release step attempts each owned item in its own boundary and checks its result afterwards, whether or not the attempt threw (`ReleaseOwned`). This covers fixture objects, registration-run objects, area brains, awake registrations and unit blueprint clones. Each survivor stays owned and is one entry carrying the exception if any; different items stay distinct entries. A probe that reaches its end removes its own units and waits to see them gone, reporting any that remain; an abandoned probe's frame-waiting owner checks removal. Wrappers adopt every survivor of a child's release.
+
+Owner acceptance set, observed:
+
+| Case | Evidence |
+| --- | --- |
+| Clean calculator count 1 -> 1 | CotW `014057Z` registration boundary: entry 0 foreign instances, copy check 1 -> 1, ten complete registrations, no problems |
+| Extra calculator introduced, 1 -> 2 | `cotw-registration-boundary-stop.calculatorLeak`: zero complete registrations (`stoppedAfter` copy configuration), "calculator instances 1 -> 2" in the child's cleanup report, the injected instance destroyed by its Release, slot refused reuse |
+| Extra calculator already present, 2 -> 2 | `cotw-registration-boundary-stop.preexistingCalculator`: the child found 1 instance it did not own at entry, recorded it in its cleanup report, ran no copy check and no registration (`stoppedAfter` entry), left the instance alive (`keptByChild`), slot refused reuse; the wrapper (its owner) destroyed it and consumed exactly that observation |
+| One expected injected failure, recovery verified | vanilla `013818Z` abandon-interrupt injected cases and recording cases: each predetermined failure consumed once; stop wrappers consume only after verifying recovery |
+| Controlled failure plus donor loss; plus a second brain or unit residual | domain `turn-undead.observer-mixed-failures-outer-slot`: retained 190344Z and 190101Z inputs through `ControlledFaultVerdict`, the forwarding ledger and real slots; the independent failure is in the returned outer cleanup report, isolation is unrestored and the outer slot refuses the next probe |
+| Expected marker under "release threw", with extra text, or duplicated | domain `turn-undead.observer-driver-exact-consumption` (retained 190344Z injected and distinct rows, each original consumed once; each altered entry reaches the outer report and stops reuse) and `turn-undead.observer-stop-check` |
+| Two targets, first throws | vanilla `fixture-release-fault.throwing`: second destroyed; first still owned; one entry "... not released (its release threw InvalidOperationException: controlled destroy failure ...)"; slot refused; wrapper recovered and consumed it. Domain `turn-undead.observer-final-release-postcondition` |
+| Two targets, first stays live without throwing | vanilla `fixture-release-fault.returning`: second destroyed; first still owned; one entry "... not released (its release returned)"; slot refused; wrapper recovered and consumed it. Domain test as above, including two survivors as two distinct entries |
+
+Also observed: every probe that spawned units saw them removed one frame after the request (`ownUnitsRemoved`). The game destroyed some silenced area units during the steps (first-turn 10, selective 1, CotW gameplay 2), now listed in each probe's result (`silencedUnitsDestroyedMeanwhile` in `native-runs.json`; for example the prologue throne-room NPCs `Linzi_Neutral` and `RestovThroneGuard_Prologue`, which the fixture area removes itself). The extra-route identity baseline matched: all 11 objects at entry belong to the live extra child.
 
 ### Round 8 (round-7 corrections), candidate `f6f3cf4ef`
 
@@ -490,7 +549,7 @@ contracts extracts.
 | TU-18 | PASS | `115645Z`: the mindless skeleton moved away (2.40 -> 18.57 m over the 13 s movement sample) and made no repeat save over the whole effect, whose lifetime was measured separately (ended 61.88 s after the cast, TU-20) | movement sampled over 13 s only, not the whole minute |
 | TU-19 | PARTIAL | `115645Z`, `140857Z`: round saves 6 s apart, failure retains, success ends; the reader accepts an early success as recovery | resource after recovery not measured; turn-based PENDING |
 | TU-20 | PASS | `115645Z`: unrefreshed end 61.88 s after the cast; `140857Z`: 61.88 s | |
-| TU-21 | PARTIAL | `115645Z`: cleric 5 + fighter 2, Cha +3 -> rolled DC 15 (unrelated levels excluded); constructed calculator classes/statistic asserted for all sources in both profiles; `141137Z`, `150715Z`, `173211Z`, `180612Z`, `190101Z`: CotW progression cleric 5 / Holy Vindicator 2 rolled DC 16, cleric 5 / fighter 2 rolled DC 15 (half the summed qualifying levels, rounded down, as the action text states) | odd/even levels and other statistics PENDING; what a rendered tooltip shows is not observed (PENDING); the probe read only the localized save text and the calculator-less preview value |
+| TU-21 | PARTIAL | `115645Z`: cleric 5 + fighter 2, Cha +3 -> rolled DC 15 (unrelated levels excluded); constructed calculator classes/statistic asserted for all sources in both profiles; `141137Z`, `150715Z`, `173211Z`, `180612Z`, `190101Z`, `014057Z`: CotW progression cleric 5 / Holy Vindicator 2 rolled DC 16, cleric 5 / fighter 2 rolled DC 15 (half the summed qualifying levels, rounded down, as the action text states) | odd/even levels and other statistics PENDING; what a rendered tooltip shows is not observed (PENDING); the probe read only the localized save text and the calculator-less preview value |
 | TU-24 | PARTIAL | `115645Z`: no Turn damage or healing | allegiance and altered-HP group PENDING |
 | TU-28 | PARTIAL | vanilla direct action, source and icon identity; blueprint save/duration strings recorded separately from the preview DC 16 and the rolled DC 15 | rendered tooltip, UI and hotbar presentation PENDING |
 | TU-22 | PARTIAL | contracts (`150437Z`, `150715Z`; unchanged in `172931Z`, `173211Z`): exact per-identity membership on ChannelResistance4 and every CotW DC and resistance list; CotW `BonusDC` values +2/+1/+3; native harm saves carry no conditional DC adjustment to inherit | native resistance and DC-bonus save observations PENDING |
