@@ -335,6 +335,27 @@ namespace KmgLoaderCompatHarness
             return problems;
         }
 
+        internal const string RegistrationProgression = "cleric:progression,paladin:progression,hospitaler:progression,empyreal:progression";
+
+        internal static bool RegistrationCoreIntact(string feat, string flight, IEnumerable<string> actions, string progression)
+        {
+            if (feat != "resolvable" || flight != "resolvable" || progression != RegistrationProgression || actions == null)
+                return false;
+            string[] resolved = actions.ToArray();
+            return resolved.Length == 8 && resolved.All(action => action == "resolvable");
+        }
+
+        // Remove at most one occurrence of each predetermined test assertion. Cleanup is judged separately.
+        internal static List<string> RegistrationCollisionTestFailures(IList<string> childProblems, IList<string> expectedProblems,
+            bool checkCore, string feat, string flight, IEnumerable<string> actions, string progression)
+        {
+            var failures = new List<string>(childProblems);
+            foreach (string expected in expectedProblems) failures.Remove(expected);
+            if (checkCore && !RegistrationCoreIntact(feat, flight, actions, progression))
+                failures.Add("the optional fallback did not preserve the feat, flight buff, eight actions and native core progression: " + progression);
+            return failures;
+        }
+
         // Core factory exceptions escape registration; the optional route returns its diagnostic as drift.
         // A blueprint GUID collision in the private registry stays distinct from a localization failure.
         internal static string RegistrationLocalizationCollision(string kind, string thrown, string extraRouteStatus)

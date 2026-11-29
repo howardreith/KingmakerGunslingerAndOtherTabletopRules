@@ -687,7 +687,11 @@ namespace KmgLoaderCompatHarness
         private string appliedRegistrationTextFault;
         private bool registrationUnreadableBaseline, appliedRegistrationUnreadableBaseline;
         private UnityEngine.Object registrationExtraLostOnRelease;
-        private string registrationCollisionKey, registrationStopCase;
+        private const string ClericNameKey = "KMG.TurnUndead.Cleric.Name";
+        private const string PaladinExtraNameKey = "KMG.TurnUndead.PaladinExtra.Name";
+        private const string RejectedPaladinBaseline = "rejectedPaladinBaseline";
+        private const string LateUnreadablePack = "lateUnreadablePack";
+        private string registrationCollisionKey, registrationStopCase, registrationLateBaselineFault;
         private string[] registrationExpectedForwardedFailures;
         internal static string UnreadablePackObservation(string pack) =>
             "entry: localization pack " + pack + " is present but its string dictionary cannot be read, so registration would be refused after allocating objects";
@@ -1425,8 +1429,13 @@ namespace KmgLoaderCompatHarness
                 object isolatedSet = null;
                 string thrown = null;
                 var row = new JObject { ["donor"] = donor.name };
-                steps["registrationsStarted"] = ++registrationsStarted;
-                Func<object> invoke = () => register.Invoke(null, new object[] { library, registry });
+                bool invoked = false;
+                Func<object> invoke = () =>
+                {
+                    invoked = true;
+                    steps["registrationsStarted"] = ++registrationsStarted;
+                    return register.Invoke(null, new object[] { library, registry });
+                };
                 try
                 {
                     isolatedSet = kind == "healthy" && registrationCollisionKey != null
@@ -1434,6 +1443,14 @@ namespace KmgLoaderCompatHarness
                         : invoke();
                 }
                 catch (TargetInvocationException e) { thrown = (e.InnerException ?? e).GetType().Name + ": " + (e.InnerException ?? e).Message; }
+                if (!invoked)
+                {
+                    steps["registrationsStarted"] = registrationsStarted;
+                    runs[kind] = row;
+                    observeLive(kind, liveState());
+                    steps["stoppedAfter"] = "localization baseline";
+                    yield break;
+                }
                 // Everything registration added to the private library belongs to this probe from here (released below,
                 // or by Release if the probe is abandoned).
                 List<BlueprintScriptableObject> created = entries.Where(pair => { BlueprintScriptableObject b; return !baseline.TryGetValue(pair.Key, out b) || !ReferenceEquals(b, pair.Value); })
@@ -1520,12 +1537,14 @@ namespace KmgLoaderCompatHarness
                     ObserveRestorationFailure(localizationCollision);
                     steps["registrationsAtLocalizationCollision"] = registrationsStarted;
                 }
-                bool coreIntact = isolatedSet != null && (string)row["feat"] == "resolvable" && (string)row["fleeing"] == "resolvable" &&
-                    ((JObject)row["coreActions"]).Count == 8 && ((JObject)row["coreActions"]).Properties().All(prop => (string)prop.Value == "resolvable") &&
-                    (string)row["dcSummary"] == "cleric:progression,paladin:progression,hospitaler:progression,empyreal:progression";
-                if (thrown != null) problems.Add(kind + ": complete registration threw: " + thrown);
-                else if (!coreIntact) problems.Add(kind + ": the core feat, flight buff or eight core actions are not resolvable in the same registration result: " + row.ToString(Newtonsoft.Json.Formatting.None));
-                if (kind == "healthy" && (status != "present" || (string)row["extraChild"] != "resolvable" ||
+                bool coreIntact = TurnUndeadObserverRules.RegistrationCoreIntact((string)row["feat"], (string)row["fleeing"],
+                    ResolvedRegistrationActions(row), (string)row["dcSummary"]);
+                if (thrown != null)
+                {
+                    if (localizationCollision == null) problems.Add(kind + ": complete registration threw: " + thrown);
+                }
+                else if (!coreIntact) problems.Add(kind + ": the core feat, flight buff, actions or progression failed: " + row.ToString(Newtonsoft.Json.Formatting.None));
+                if (kind == "healthy" && localizationCollision == null && (status != "present" || (string)row["extraChild"] != "resolvable" ||
                     !row["extraChildClasses"].Select(c => (string)c).SequenceEqual(row["paladinRouteClasses"].Select(c => (string)c)) ||
                     !row["extraChildClasses"].Select(c => (string)c).SequenceEqual(new[] { ExpectedSources[1].ClassGuid }.Concat(CotwProgressionClasses))))
                     problems.Add("healthy: the extra route was not registered with the paladin route's progression: " + row.ToString(Newtonsoft.Json.Formatting.None));
@@ -1584,6 +1603,11 @@ namespace KmgLoaderCompatHarness
         {
             var cases = new JObject();
             result["registrationBoundaryStop"] = cases;
+            if (LateCollisionBaselineCase(registrationStopCase))
+            {
+                foreach (object wait in CotwRegistrationNegativeControls(cases, new[] { registrationStopCase }, true)) yield return wait;
+                yield break;
+            }
             foreach (string kind in registrationStopCase == null
                 ? new[] { "withheldObject", "calculatorLeak", "preexistingCalculator", "emptyTextBaseline", "missingTextKey",
                     "unreadablePack", "conflictingTextValue", "preexistingWithForeignExtra" }
@@ -1734,7 +1758,9 @@ namespace KmgLoaderCompatHarness
             {
                 var negativeCases = new JObject();
                 cases["negativeControls"] = negativeCases;
-                foreach (object wait in CotwRegistrationNegativeControls(negativeCases)) yield return wait;
+                string[] casesToCheck = { "baselineUnreadablePack", "lostForeignExtra", "coreTextCollision", "paladinExtraTextCollision",
+                    RejectedPaladinBaseline, LateUnreadablePack };
+                foreach (object wait in CotwRegistrationNegativeControls(negativeCases, casesToCheck, false)) yield return wait;
             }
         }
 
@@ -1751,16 +1777,19 @@ namespace KmgLoaderCompatHarness
 
         // Run the actual probe and wrapper in guarded slots. These faults are deliberate only at this enclosing test
         // boundary. The tested slots must forward them and refuse reuse as they would for an unexpected failure.
-        private IEnumerable<object> CotwRegistrationNegativeControls(JObject cases)
+        private IEnumerable<object> CotwRegistrationNegativeControls(JObject cases, string[] casesToCheck, bool forwardBaselineFailure)
         {
-            foreach (string kind in new[] { "baselineUnreadablePack", "lostForeignExtra", "coreTextCollision", "paladinExtraTextCollision" })
+            foreach (string kind in casesToCheck)
             {
-                string key = kind == "coreTextCollision" ? "KMG.TurnUndead.Cleric.Name"
-                    : kind == "paladinExtraTextCollision" ? "KMG.TurnUndead.PaladinExtra.Name" : null;
-                var child = new TurnUndeadProbe(key == null ? "cotw-registration-boundary-stop" : "cotw-registration-boundary")
+                bool baselineCase = LateCollisionBaselineCase(kind);
+                string key = kind == "coreTextCollision" ? ClericNameKey
+                    : kind == "paladinExtraTextCollision" || baselineCase ? PaladinExtraNameKey : null;
+                bool wrapped = key == null || (baselineCase && !forwardBaselineFailure);
+                var child = new TurnUndeadProbe(wrapped ? "cotw-registration-boundary-stop" : "cotw-registration-boundary")
                 {
-                    registrationStopCase = key == null ? kind : null,
-                    registrationCollisionKey = key
+                    registrationStopCase = wrapped ? kind : null,
+                    registrationCollisionKey = wrapped ? null : key,
+                    registrationLateBaselineFault = baselineCase && forwardBaselineFailure ? kind : null
                 };
                 var slot = new ProbeSlot();
                 childSlots.Add(slot);
@@ -1780,7 +1809,23 @@ namespace KmgLoaderCompatHarness
                 bool verified;
                 string[] expected;
                 var evidence = new JObject();
-                if (key == null)
+                IReadOnlyList<string> independent = new string[0];
+                if (baselineCase && !forwardBaselineFailure)
+                {
+                    JToken row = childResult["registrationBoundaryStop"]?[kind];
+                    evidence["wrapper"] = row;
+                    string wrappedKey = TurnUndeadObserverRules.WrappedKey(owner, owner);
+                    string[] named = kind == LateUnreadablePack
+                        ? new[] { BaselinePackFailure("CurrentPack", key, "unreadable") }
+                        : new[] { BaselinePackFailure("CurrentPack", key, "rejected"), BaselinePackFailure("CurrentPackFast", key, "rejected") };
+                    expected = named.Select(fault => TurnUndeadObserverRules.ChildEntry(wrappedKey, ObservedPrefix + fault)).ToArray();
+                    verified = row != null && (int?)row["registrationsStarted"] == 0 &&
+                        (string)row["stoppedAfter"] == "localization baseline" &&
+                        (bool?)row["registration"]?["privateBaselineFaultApplied"] == true &&
+                        row["registration"]?["privateCollisionKey"] == null && !row["consumed"].Any() &&
+                        (bool?)row["isolationRestored"] == false && ((string)row["nextProbeRefusal"])?.Contains("isolation was not restored") == true;
+                }
+                else if (key == null)
                 {
                     JToken row = childResult["registrationBoundaryStop"]?[kind];
                     evidence["wrapper"] = row;
@@ -1813,9 +1858,14 @@ namespace KmgLoaderCompatHarness
                         row["privateCollisionPacks"].Values<string>().SequenceEqual(new[] { "CurrentPack", "CurrentPackFast" }) &&
                         (int?)row["privateObjectsLiveAfterRelease"] == 0 && !row["turnObjectsOutsideResult"].Any() &&
                         (core ? (string)row["thrown"] == failure && row["extraRouteStatus"] == null
-                            : (string)row["thrown"] == null && (string)row["extraRouteStatus"] == "drift: " + failure &&
-                                (string)row["feat"] == "resolvable" && row["coreActions"].Count() == 8 &&
-                                row["coreActions"].All(action => (string)((JProperty)action).Value == "resolvable"));
+                            : (string)row["thrown"] == null && (string)row["extraRouteStatus"] == "drift: " + failure);
+                    if (!forwardBaselineFailure)
+                    {
+                        independent = TurnUndeadObserverRules.RegistrationCollisionTestFailures(child.problems,
+                            new[] { expected[0].Substring(ObservedPrefix.Length) }, !core && verified, (string)row?["feat"],
+                            (string)row?["fleeing"], ResolvedRegistrationActions(row), (string)row?["dcSummary"]);
+                        problems.AddRange(independent.Select(problem => owner + ": " + problem));
+                    }
                 }
                 AdoptSurvivors(child);
                 verified = verified && child.isolatedObjects.Count == 0 && !outcome.IsolationRestored &&
@@ -1828,12 +1878,13 @@ namespace KmgLoaderCompatHarness
                 evidence["expectedCleanupFailures"] = Strings(expected ?? new string[0]);
                 evidence["cleanupFailures"] = Strings(outcome.Cleanup.Failures);
                 evidence["testFailure"] = NullableText(outcome.TestFailure);
+                evidence["independentTestFailures"] = Strings(independent);
                 evidence["isolationRestored"] = outcome.IsolationRestored;
                 evidence["nextProbeRefusal"] = refusal;
                 evidence["verified"] = verified;
                 evidence["consumed"] = Strings(consumed);
                 cases[kind] = evidence;
-                if (verdict.Count != 0) yield break;
+                if (verdict.Count != 0 || independent.Count != 0) yield break;
             }
         }
 
@@ -2138,15 +2189,50 @@ namespace KmgLoaderCompatHarness
             IEnumerable<KeyValuePair<string, IDictionary<string, string>>> inputs, string name) =>
             inputs.Select(pack => pack.Key == name ? new KeyValuePair<string, IDictionary<string, string>>(name, null) : pack);
 
+        private static IEnumerable<string> ResolvedRegistrationActions(JToken row) =>
+            (row?["coreActions"] as JObject)?.Properties().Select(prop => (string)prop.Value);
+
+        private static bool LateCollisionBaselineCase(string kind) => kind == RejectedPaladinBaseline || kind == LateUnreadablePack;
+
+        private static string BaselinePackFailure(string pack, string key, string reason) =>
+            "healthy: localization baseline " + pack + " is " + reason + " for " + key;
+
+        private bool ValidCorrectionBaseline(string key, string accepted, IDictionary<string, string> current, IDictionary<string, string> fast)
+        {
+            bool valid = true;
+            foreach (var pack in new[] { new KeyValuePair<string, IDictionary<string, string>>("CurrentPack", current),
+                new KeyValuePair<string, IDictionary<string, string>>("CurrentPackFast", fast) })
+            {
+                if (pack.Value != null && pack.Value.TryGetValue(key, out string value) && value == accepted) continue;
+                ObserveRestorationFailure(BaselinePackFailure(pack.Key, key, pack.Value == null ? "unreadable" : "rejected"));
+                valid = false;
+            }
+            return valid;
+        }
+
         // The original packs and dictionaries are never edited. The private copies are visible only during this
         // synchronous invocation of the actual factory on the private blueprint library.
         private object RegisterWithPrivateCollision(string key, Func<object> invoke, JObject evidence)
         {
             LocalizationPack current = LocalizationManager.CurrentPack, fast = LocalizationManager.CurrentPackFast;
-            if (current?.Strings == null || fast?.Strings == null || ReferenceEquals(current, fast) ||
-                !current.Strings.TryGetValue(key, out string before) || !fast.Strings.TryGetValue(key, out string fastBefore) ||
-                before != fastBefore || before == ConflictingValueControl)
-                throw new InvalidOperationException("Cannot plant a private localization collision for " + key + " on a healthy two-pack baseline.");
+            // The two controls exercise the Name literals built by TurnUndeadBlueprints.BuildAbility from
+            // the source catalog or BuildPaladinExtra. Agreement between the packs alone is insufficient.
+            string accepted = key == ClericNameKey ? "Turn Undead (Cleric)" : "Turn Undead (Paladin, Extra Channel)";
+            if (!ValidCorrectionBaseline(key, accepted, current?.Strings, fast?.Strings)) return null;
+            if (ReferenceEquals(current, fast))
+            {
+                ObserveRestorationFailure("healthy: localization baseline does not contain two distinct packs for " + key);
+                return null;
+            }
+            if (registrationLateBaselineFault != null)
+            {
+                // Simulate drift after entry using private inputs only. The live packs and their references stay intact.
+                var rejected = new Dictionary<string, string> { [key] = "Turn Undead (Paladin)" };
+                var currentInput = registrationLateBaselineFault == LateUnreadablePack ? null : rejected;
+                var fastInput = registrationLateBaselineFault == LateUnreadablePack ? fast.Strings : rejected;
+                evidence["privateBaselineFaultApplied"] = true;
+                if (!ValidCorrectionBaseline(key, accepted, currentInput, fastInput)) return null;
+            }
             var currentCopy = new LocalizationPack { Locale = current.Locale, Source = current.Source,
                 Strings = new Dictionary<string, string>(current.Strings, current.Strings.Comparer) };
             var fastCopy = new LocalizationPack { Locale = fast.Locale, Source = fast.Source,
@@ -2166,8 +2252,8 @@ namespace KmgLoaderCompatHarness
                 LocalizationManager.CurrentPackFast = fast;
                 bool restored = ReferenceEquals(LocalizationManager.CurrentPack, current) &&
                     ReferenceEquals(LocalizationManager.CurrentPackFast, fast) &&
-                    current.Strings.TryGetValue(key, out string restoredCurrent) && restoredCurrent == before &&
-                    fast.Strings.TryGetValue(key, out string restoredFast) && restoredFast == fastBefore;
+                    current.Strings.TryGetValue(key, out string restoredCurrent) && restoredCurrent == accepted &&
+                    fast.Strings.TryGetValue(key, out string restoredFast) && restoredFast == accepted;
                 evidence["privatePacksRestored"] = restored;
                 if (!restored) ObserveRestorationFailure("healthy: live localization packs were not restored after the private collision for " + key);
             }

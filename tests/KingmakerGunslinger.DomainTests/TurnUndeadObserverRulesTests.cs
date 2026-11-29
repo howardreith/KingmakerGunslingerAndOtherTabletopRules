@@ -511,6 +511,39 @@ namespace KingmakerGunslinger.DomainTests
                     "Normal optional-route outcomes and private registry collisions stay distinct from localization collisions.");
         }
 
+        internal static void RetainedPaladinCollisionKeepsIndependentTestFailures()
+        {
+            JToken row = Probes("20261129T183325Z")["cotw-registration-boundary-stop"]["registrationBoundaryStop"]
+                ["negativeControls"]["paladinExtraTextCollision"];
+            var registration = (JObject)row["registration"];
+            string[] cleanup = row["cleanupFailures"].Values<string>().ToArray();
+            string observation = "healthy: paladin extra-route localization collision: " + (string)registration["extraRouteStatus"];
+            Assertions.True(cleanup.SequenceEqual(new[] { TurnUndeadObserverRules.ObservedPrefix + observation }),
+                "The retained optional factory powered the expected single collision report.");
+            string[] oldTestProblems = ((string)row["testFailure"]).Split(new[] { " | " }, StringSplitOptions.None);
+            var oldRow = (JObject)registration.DeepClone();
+            oldRow.Remove("turnObjectsOutsideResult"); // this census was appended after the preserved 183325Z message
+            var expected = new[] { observation, "healthy: the extra route was not registered with the paladin route's progression: " +
+                oldRow.ToString(Newtonsoft.Json.Formatting.None) };
+            Assertions.True(oldTestProblems.SequenceEqual(expected), "The retained child verdict contains only the planned diagnostic and its former duplicate assertion.");
+            var actions = ((JObject)registration["coreActions"]).Properties().Select(prop => (string)prop.Value);
+            Func<IList<string>, string, List<string>> judge = (testProblems, progression) =>
+                TurnUndeadObserverRules.RegistrationCollisionTestFailures(testProblems, expected, true, (string)registration["feat"],
+                    (string)registration["fleeing"], actions, progression);
+            string recordedProgression = (string)registration["dcSummary"];
+            Assertions.True(judge(oldTestProblems, recordedProgression).Count == 0, "The actual retained registration passes.");
+            string fallback = recordedProgression.Replace("cleric:progression", "cleric:fallback");
+            List<string> independent = judge(oldTestProblems, fallback);
+            Assertions.True(independent.Count == 1 && independent[0].Contains("cleric:fallback"),
+                "An independent core progression failure reaches the enclosing test verdict with the same cleanup observations.");
+            const string other = "an independent child assertion";
+            Assertions.True(judge(oldTestProblems.Concat(new[] { other }).ToArray(), recordedProgression).SequenceEqual(new[] { other }),
+                "A child assertion outside the planned collision survives the enclosing verdict.");
+            var cleanupVerdict = TurnUndeadObserverRules.ControlledFaultsVerdict("retained", cleanup, cleanup, true, out List<string> consumed);
+            Assertions.True(cleanupVerdict.Count == 0 && consumed.SequenceEqual(cleanup),
+                "The expected cleanup observation can still be consumed separately from test failure.");
+        }
+
         private sealed class Target
         {
             internal string Name;
