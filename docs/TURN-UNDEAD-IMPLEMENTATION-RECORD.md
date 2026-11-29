@@ -27,7 +27,7 @@ every blueprint value Turn depends on:
 [`docs/evidence/turn-undead/contracts-vanilla.json`](evidence/turn-undead/contracts-vanilla.json)
 (run `20261129T031853Z`) and
 [`contracts-cotw.json`](evidence/turn-undead/contracts-cotw.json) (run
-`20261129T165727Z`; identical method IL with CotW loaded). Each extract names
+`20261129T183325Z`; identical method IL with CotW loaded). Each extract names
 the SHA-256 of the lab records it came from.
 
 | Seam | Installed behavior (reference inspection) | Consequence | In-game extract (method IL sha256) |
@@ -218,7 +218,7 @@ derives the icon set from the catalog's runtime exports).
 | --- | --- | --- | --- |
 | DC bonus matching | `IncreaseSpecifiedSpellsDC` matches the executed ability or its parent | the Turn identities themselves are appended (the menu child's parent is a CotW wrapper not in the list) | CotW read; native PENDING |
 | Resistance matching | `ContextSavingThrowBonusAgainstSpecificSpells` matches `Reason.Context.SourceAbility` exactly and reads the caster from that context for bypass features | initial save `Reason` = the Turn ability context; repeat save `Reason` = the flight buff, whose context `SourceAbility` is the Turn ability and whose caster is the channeler | engine/CotW read; native initial and repeat resistance PENDING |
-| Timing | CotW builds its channel engine and later its new spells (Consecrate) inside its `LoadDictionary` postfix | the adapter runs in publication, on the first UMM update after core bootstrap reports ready (no update cap), i.e. after the whole synchronous `LoadDictionary` postfix chain has returned, so every CotW field is final | CotW run `20261129T031618Z`: completion line `dc=cleric:progression,paladin:progression,hospitaler:progression,empyreal:progression;extraRoute=present;cotw=present 1.14.4c-2.1`, five menu children placed (four sources and the paladin extra-channel child), no startup drift |
+| Timing | CotW builds its channel engine and later its new spells (Consecrate) inside its `LoadDictionary` postfix | the adapter runs in publication, on the first UMM update after core bootstrap reports ready (no update cap), i.e. after the whole synchronous `LoadDictionary` postfix chain has returned, so every CotW field is final | CotW run `20261129T183325Z`: completion line `dc=cleric:progression,paladin:progression,hospitaler:progression,empyreal:progression;extraRoute=present;cotw=present 1.14.4c-2.1`, five menu children placed (four sources and the paladin extra-channel child), no startup drift |
 | Registration lifecycle | | registration of the saved identities (ten, plus the CotW extra child when the route exists) waits for the core ready or terminal-failure state and is a separate phase: a publication failure (resistance, CotW, feat offer) rolls back only its own foreign changes, keeps the identities resolvable and logs `[turn-undead][publication.failed]` (`TurnUndeadLifecyclePolicy`) | `turn-undead.lifecycle` |
 | Seam shape | each reflected member is required contract, its value optional | a missing or mistyped member, a missing `ChannelEnergyEngine`, a present holder without `IncreaseSpecifiedSpellsDC`, or a resistance fact without an ability-specific list is drift; a member whose value CotW never created is `=absent` (`TurnUndeadCotwSeamPolicy`) | `turn-undead.cotw-seams` |
 | Failure boundary and reporting | drift throws inside the adapter | the adapter restores every recorded change (variants, parent links, direct visibility, every list); `TurnUndeadModule.PublishCotw`, the one boundary Install uses, turns the exception into `[turn-undead][cotw.unavailable]` naming the missing behavior, `cotw=failed;directVisible=N` and every direct action visible: baseline Turn Undead with reduced CotW compatibility, never reported as full compatibility | `cotw-rollback` on an isolated copy of the publication surface (fresh features, wrappers, harm stand-ins, actions; substitute holders built from CotW's own component types) driven through `PublishCotwWithEngine`; the live publication and the module's rollback handle are only observed (see Native evidence) |
@@ -391,7 +391,51 @@ private pack references only during the synchronous registration call. It
 restores the actual references before observing the result. Each control
 requires exact cleanup failures and refusal from its enclosing slot.
 
-Guarded game-copy validation of the new controls is pending.
+The local focused gate passed production compilation and 23/23 tests in
+8.7 s across its two measured steps. The exact-reference development build
+(`turn-undead-first`, focused filter `turn-undead`) passed in
+482.6 s. The committed loader harness compiled in
+2.3 s.
+
+The full CotW launch `20261129T181212Z-umm-0.31.1-turn-undead-cotw-contracts` timed out after 931.5 s overall.
+The player log reached loader startup and XInput discovery before any
+in-process identity or harness result. The first focused attempt
+`20261129T182904Z-umm-0.31.1-turn-undead-cotw-registration` timed out after 211.9 s, at LoadingSave step 0. Its
+210 s launch deadline produced a 150 s harness budget. The main-menu event
+was recorded at 151.2 s. Both failures are retained, with restoration and
+the owner files verified.
+
+The focused CotW run `20261129T183325Z-umm-0.31.1-turn-undead-cotw-registration` passed all three steps in 198.4 s.
+The 360 s launch deadline left a 300 s harness budget. The run reused the
+profile and fixture with the same package and harness, and ran
+only the contracts and two registration steps. The local session recipe was
+derived from the committed CotW session by keeping those steps and the first
+three startup log checks. Its SHA-256 was
+`c88256744852cb80fa2f04052f13f16765bf061d93a1526ae242b595695209e0`.
+Its ten ordinary private registrations left no strays or unreleased private
+objects. The healthy paladin extra route and contained private GUID collision
+both behaved as expected. All eight original stop controls also passed.
+
+- An unreadable CurrentPack dictionary supplied in the private baseline
+  stopped the observer before registration. The requested control was never
+  applied. The enclosing slot received the one named failure and refused reuse.
+- With only the supplied extra object lost during child release, the
+  calculator was still alive. The wrapper cleaned up the remaining calculator
+  and forwarded both named failures. The enclosing slot refused reuse.
+- The same rejected value in both private packs caused the real registry
+  factory to reject `KMG.TurnUndead.Cleric.Name` with an exception or report
+  `KMG.TurnUndead.PaladinExtra.Name` through the optional-route fallback.
+  Each observer started one registration, started zero after detection,
+  found no stray objects, restored the originals and recorded the exact
+  named failure. Both enclosing slots refused reuse.
+
+Producer `47068d6caac5687dbed9d04e6de3f01a64a260d8`.
+ZIP SHA-256 `8425670876d109753ec02db8da5f4f7c110467f92e343bec004e9cdccb847291`.
+Product DLL SHA-256 `cc58da8be507b567e6c9505c82ec11a1bfaa789305cd2970b1c7baebc203b27a`.
+Harness DLL SHA-256 `637854d79249446d8b38b8c5428e1b410ed5a9ae27f2a42706cecfbc353131cf`.
+Transaction `82b93ec8e8e3458287cc40171bb83fbf` completed with registry restoration
+and protected owner files verified. The vanilla first-turn evidence still
+identifies its original producer. Independent review is pending.
 
 ### Current observer corrections (round-12 findings)
 
