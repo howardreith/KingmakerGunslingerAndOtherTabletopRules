@@ -27,7 +27,7 @@ every blueprint value Turn depends on:
 [`docs/evidence/turn-undead/contracts-vanilla.json`](evidence/turn-undead/contracts-vanilla.json)
 (run `20261129T031853Z`) and
 [`contracts-cotw.json`](evidence/turn-undead/contracts-cotw.json) (run
-`20261129T031618Z`; identical method IL with CotW loaded). Each extract names
+`20261129T165727Z`; identical method IL with CotW loaded). Each extract names
 the SHA-256 of the lab records it came from.
 
 | Seam | Installed behavior (reference inspection) | Consequence | In-game extract (method IL sha256) |
@@ -376,7 +376,7 @@ in the lab.
 ### Current observer corrections (round-12 findings)
 
 - R11-F1 replays `20261129T031618Z` with only the calculator expected. The
-  plural verdict rejects both consumptions, and the real failure ledger and
+  plural verdict consumes neither failure. The failure ledger and
   outer probe slot report the foreign object and refuse reuse.
 - R11-F2 checks the actual localization baseline before changing a private view.
   The unreadable-pack control substitutes its input before the reader checks
@@ -387,9 +387,9 @@ in the lab.
   differs from an omitted reference.
 - R12-F2 forwards the optional paladin route's localization collision to the
   cleanup ledger. The observer stops after completing the current run's
-  cleanup and live-state checks. A focused test exercises the actual fallback
-  message and the enclosing slot, including the private registry collision as
-  a separate case.
+  cleanup and live-state checks. A focused test replays the diagnostic from
+  the product code through an enclosing slot and distinguishes the private
+  blueprint registry collision.
 
 The local focused gate (`Invoke-KmgGate.ps1 -Filter turn-undead`) passed
 production compilation and 23 tests from the assigned worktree in 3.6 s.
@@ -397,8 +397,35 @@ The first invocation used the other worktree as its current directory and
 failed 12 fixture-dependent tests. The corrected invocation loaded this
 branch's fixtures. The standalone loader harness compiled in 2.4 s against
 the installed 2.1.7b references and pinned UMM/Harmony12.
-Guarded native validation for these observer changes and a formal review
-receipt are pending. Earlier runs identify their original producers.
+The exact-reference development build
+(`Build-Local.ps1 -DevelopmentPurpose turn-undead-first -DevelopmentTestFilter turn-undead`)
+passed in 5 min 10 s, including 23/23 focused tests and strict package
+validation. The harness compiled from the committed candidate in 1.6 s.
+
+The guarded Call of the Wild session
+`20261129T165727Z-umm-0.31.1-turn-undead-cotw-contracts` passed in 2 min 58 s (151 s inside the launch).
+All seven top-level steps completed with restored isolation. The ten private
+registrations left zero stray objects and zero live private objects after
+release. The healthy extra route was present, and a private blueprint GUID
+collision stayed contained. Each of the four text controls started with a
+healthy actual baseline, applied its private fault, stopped before any
+registration, verified recovery and refused reuse of its child slot. In the
+mixed-object case both objects survived the child release and its report
+contained both observations. The focused retained-row replay checks outer-slot
+refusal when the calculator alone is expected.
+
+The producer was `dad02402d44e3f824be80b24d67a64ce47899340`.
+Package SHA-256 `df73e204752b9287ef16930ef2241cf1cf770dfda37a414dfd8817705cbb3309`.
+Product DLL SHA-256 `77a40e4b854bb8e4d5597951439699705bf0fb486fadf9ef58a219fddbbc32a5`.
+Harness DLL SHA-256 `cf84bd946269b58490a753310464613654f584a08c6d42832220724882b960f1`.
+Transaction `ac85b4f3dc9a4e7a8c64ef7ea3a58b2b` completed. The runner verified
+registry restoration and the protected save and installation hashes.
+
+The localization-collision stop uses focused replay evidence. The native
+session exercised the healthy route, the private registry collision and the
+private text controls. This observer correction changed only the CotW
+registration modes, so the prior vanilla run retains its original producer.
+Formal review and the final acceptance checkpoint are pending.
 
 ### Round 12 (round-11 corrections), candidate `03b3c5159`
 
