@@ -668,9 +668,6 @@ namespace KmgLoaderCompatHarness
         /// <summary>Controlled input for the registration stop check: the live Turn text baseline read as empty.</summary>
         private bool registrationEmptyTextBaseline;
         internal const string MissingKeyControl = "KMG.TurnUndead.Duration";
-        /// <summary>Turn objects a run left outside its registration result (identities kept for the stop wrapper).</summary>
-        private readonly List<string> strayDescriptions = new List<string>();
-        private readonly List<UnityEngine.Object> strayObjects = new List<UnityEngine.Object>();
         internal static string StrayObservation(string kind, string description) =>
             kind + ": Turn object " + description + " left after release outside the registration result";
         internal const string ConflictingKeyControl = "KMG.TurnUndead.Fleeing.Name";
@@ -764,6 +761,9 @@ namespace KmgLoaderCompatHarness
                 // state (pause, brains, subscription, units) has been checked.
                 string how = plan.Interrupt ? "interrupted" : "completed";
                 HoldWrapped(outcome, how);
+                // The released probes of this case, judged for retained trace handles even if this driver is ended mid-wait.
+                lastAbandonProbe = probe;
+                lastNestedProbe = nested;
                 int observationsBefore = observations;
                 // The window in which an earlier driver lost a closed child's outcome: open only while units the
                 // closed child spawned are still awaiting destruction (an interrupted child's Release requests it and
@@ -798,8 +798,6 @@ namespace KmgLoaderCompatHarness
                 ConfirmUnitRemoval(owner);
                 // Recovery from the actual state of every unit and brain this driver waited for, independent of which
                 // failures were already reported (an already-reported survivor still means not recovered).
-                lastAbandonProbe = probe;
-                lastNestedProbe = nested;
                 bool recoveryVerified = nested != null && TurnUndeadObserverRules.RecoveryVerified(!Game.Instance.IsPaused,
                     lastSilenced.Count(u => u != null && !u.Destroyed && !u.IsBrainActive), AnySubscriptionOpen(probe, nested),
                     lastSpawned.Count(u => u != null && !u.Destroyed), observations - observationsBefore);
@@ -1500,13 +1498,12 @@ namespace KmgLoaderCompatHarness
                 {
                     // Adopted, so this probe's Release destroys it, and reported by identity.
                     if (!isolatedObjects.Contains(stray)) isolatedObjects.Add(stray);
-                    strayDescriptions.Add(Describe(stray));
-                    strayObjects.Add(stray);
                     ObserveRestorationFailure(StrayObservation(kind, Describe(stray)));
                 }
-                if (thrown != null && !stoppedOnCleanupFailure) { steps["stoppedAfter"] = kind + " (registration threw)"; yield break; }
+                // The live checks run for every run, including one whose registration threw, before the one stop.
                 observeLive(kind, liveState());
                 if (stoppedOnCleanupFailure) { steps["stoppedAfter"] = kind; yield break; }
+                if (thrown != null) { steps["stoppedAfter"] = kind + " (registration threw)"; yield break; }
                 yield return null;
             }
 

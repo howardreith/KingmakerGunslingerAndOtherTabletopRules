@@ -829,7 +829,7 @@ namespace KmgLoaderCompatHarness
             ConfirmUnitRemoval("abandon");
             // Recovery from the actual state of what this probe waited for, independent of which failures were reported.
             bool recoveryVerified = report.Restored && TurnUndeadObserverRules.RecoveryVerified(Game.Instance.IsPaused == prior,
-                silencedUnits.Count(u => u != null && !u.Destroyed && !u.IsBrainActive), false,
+                silencedUnits.Count(u => u != null && !u.Destroyed && !u.IsBrainActive), AnySubscriptionOpen(nested),
                 spawned.Count(u => u != null && !u.Destroyed), observations - observationsBefore);
             // The controlled residual is a deliberate mutation: applied only after the state above was verified recovered.
             if (abandonInjectResidualBrain && TurnUndeadObserverRules.MayInjectControlledFault(recoveryVerified, stoppedOnCleanupFailure))

@@ -336,13 +336,6 @@ namespace KmgLoaderCompatHarness
         }
 
         /// <summary>
-        /// The verdict of a wrapper that gives its child one controlled cleanup fault on an identified object or unit.
-        /// The child's cleanup report must contain that exact failure exactly once, and the wrapper must have verified
-        /// the object or unit was recovered by the child's Release. Every other failure is independent: it is a problem
-        /// and stays in the report the wrapper forwards. Only when the verdict is clean is the one controlled failure
-        /// consumed (returned in <paramref name="consumed"/>); otherwise nothing is consumed.
-        /// </summary>
-        /// <summary>
         /// The verdict for several controlled faults a wrapper gave its child at once (each built in advance from its
         /// identified object): every expected failure exactly once, recovery verified, and nothing else. Only then are
         /// all of them consumed (each once); otherwise nothing is consumed and every failure is forwarded.
@@ -379,6 +372,13 @@ namespace KmgLoaderCompatHarness
             handle = null;
         }
 
+        /// <summary>
+        /// The verdict of a wrapper that gives its child one controlled cleanup fault on an identified object or unit.
+        /// The child's cleanup report must contain that exact failure exactly once, and the wrapper must have verified
+        /// the object or unit was recovered by the child's Release. Every other failure is independent: it is a problem
+        /// and stays in the report the wrapper forwards. Only when the verdict is clean is the one controlled failure
+        /// consumed (returned in <paramref name="consumed"/>); otherwise nothing is consumed.
+        /// </summary>
         internal static List<string> ControlledFaultVerdict(string label, IList<string> childFailures, string expectedFault,
             bool recovered, out string consumed)
         {
