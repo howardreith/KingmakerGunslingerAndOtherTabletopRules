@@ -94,7 +94,7 @@ namespace KmgLoaderCompatHarness
     /// through Kingmaker's level-up controller. Abilities are used with the game's own ability command; weapon attacks
     /// are the game's own RuleAttackWithWeapon with the equipped weapon. Nothing is saved.
     /// </summary>
-    internal sealed class DeedLifecycleProbe : ScreenProbe, IOwnedProbe
+    internal sealed partial class DeedLifecycleProbe : ScreenProbe, IOwnedProbe
     {
         private const string Bootstrap = "KingmakerGunslinger.Bootstrap.BlueprintBootstrap";
         private const string DodgeDiagnostics = "KingmakerGunslinger.Deeds.GunslingerDodgeRuntimeDiagnostics";
@@ -119,23 +119,29 @@ namespace KmgLoaderCompatHarness
             public readonly HashSet<UnitEntityData> Shooters = new HashSet<UnitEntityData>();
             public readonly List<KeyValuePair<RuleAttackRoll, JObject>> Shots = new List<KeyValuePair<RuleAttackRoll, JObject>>();
             public BlueprintBuff ArmedState;
+            public BlueprintBuff SecondaryArmedState;
+            public CombinedBuffWitness SteadyAimWitness;
+            public CombinedBuffWitness DeadeyeWitness;
             /// <summary>Order of everything recorded below: rolls, damage events and the watched instance's removal.</summary>
             public int Sequence;
             /// <summary>The exact armed instance under observation, and what became of it.</summary>
             public Buff WatchedInstance;
             public int? WatchedRemovalSequence;
             public double? WatchedRemovalGameSeconds;
+            public long? WatchedRemovalGameTicks;
             public int OtherInstanceRemovals;
+            private bool exactWatchedInstancePresentAtStart;
             /// <summary>A native generator seed for the next roll by a shooter, set as that roll starts so nothing else draws from it first.</summary>
             public int? NextSeed;
             private bool armedAtStart;
+            private bool secondaryArmedAtStart;
             private long messagesAtStart;
 
             private static double Now() => Math.Round(Game.Instance.TimeController.GameTime.TotalSeconds, 2);
 
-            private bool Armed(UnitEntityData unit)
+            private static bool Armed(UnitEntityData unit, BlueprintBuff state)
             {
-                return ArmedState != null && unit.Descriptor.Buffs.RawFacts.OfType<Buff>().Any(buff => ReferenceEquals(buff.Blueprint, ArmedState));
+                return state != null && unit.Descriptor.Buffs.RawFacts.OfType<Buff>().Any(buff => ReferenceEquals(buff.Blueprint, state));
             }
 
             private void Shot(RuleAttackRoll evt)
@@ -153,23 +159,36 @@ namespace KmgLoaderCompatHarness
                     ["weaponRangeFeet"] = evt.Weapon == null ? null : (JToken)evt.Weapon.Blueprint.Type.AttackRange.Value,
                     ["fromWeaponAttackRule"] = evt.RuleAttackWithWeapon != null,
                     ["distanceMeters"] = Math.Round(meters, 3), ["distanceFeet"] = Math.Round(meters / 0.3048, 2),
+                    ["rangeGeometry"] = ShotGeometry.Measure(evt.Initiator, target, meters),
                     ["rangeBonusFeet"] = Convert.ToInt32(Product(RangeContext).GetMethod("GetBonusFeet", Any).Invoke(null, new object[] { evt }), CultureInfo.InvariantCulture),
                     ["natural"] = (int)evt.Roll, ["attackBonus"] = evt.AttackBonus, ["attackBonusPenalty"] = evt.AttackBonusPenalty,
                     ["shootingIntoMeleePenalty"] = evt.AttackBonusRule == null ? null : (JToken)evt.AttackBonusRule.ShootIntoCombatBonus, ["result"] = evt.Result.ToString(), ["hit"] = evt.IsHit,
                     ["targetHitPointsLeft"] = target.HPLeft,
+                    ["centerDistanceMetersUnrounded"] = meters,
                     ["selectedArmorClass"] = evt.TargetAC, ["targetFlatFooted"] = flatFooted, ["targetOrdinaryArmorClass"] = ordinary, ["targetTouchArmorClass"] = touch,
                     ["selected"] = evt.TargetAC == touch && touch != ordinary ? "touch" : evt.TargetAC == ordinary && touch != ordinary ? "ordinary" : "undetermined",
                     ["productArmorClassMessage"] = messages > messagesAtStart ? (string)ProductStatic(ArmorClassLog, "LastMessage") : null,
                     ["completedWithoutMisfire"] = (bool)Product(Misfires).GetMethod("WasCompletedNonMisfire", Any).Invoke(null, new object[] { evt }),
                     ["autoHit"] = evt.AutoHit, ["criticalRoll"] = evt.IsCriticalRoll, ["criticalConfirmed"] = evt.IsCriticalConfirmed,
                     ["precisionImmune"] = evt.ImmuneToSneakAttack, ["initiatorInCombat"] = evt.Initiator.IsInCombat, ["targetInCombat"] = target.IsInCombat,
-                    ["armedWhenRollStarted"] = armedAtStart, ["armedWhenRollEnded"] = Armed(evt.Initiator), ["gameSeconds"] = Now(),
+                    ["armedWhenRollStarted"] = armedAtStart, ["armedWhenRollEnded"] = Armed(evt.Initiator, ArmedState), ["gameSeconds"] = Now(),
+                    ["secondaryArmedWhenRollStarted"] = secondaryArmedAtStart,
+                    ["secondaryArmedWhenRollEnded"] = Armed(evt.Initiator, SecondaryArmedState),
                     ["sequence"] = ++Sequence,
                     ["initiatorCharacterLevel"] = evt.Initiator.Descriptor.Progression.CharacterLevel,
                     ["targetCharacterLevel"] = target.Descriptor.Progression.CharacterLevel,
-                    ["targetHelpless"] = target.Descriptor.State.IsHelpless
+                    ["targetHelpless"] = target.Descriptor.State.IsHelpless,
+                    ["exactWatchedInstanceAtRollStart"] = exactWatchedInstancePresentAtStart,
+                    ["exactWatchedInstanceAtRollEnd"] = HasWatchedInstance(evt.Initiator)
                 };
+                SteadyAimWitness?.CaptureEnd(evt, row, "exactSteadyAim");
+                DeadeyeWitness?.CaptureEnd(evt, row, "exactDeadeye");
                 Shots.Add(new KeyValuePair<RuleAttackRoll, JObject>(evt, row));
+            }
+
+            private bool HasWatchedInstance(UnitEntityData unit)
+            {
+                return WatchedInstance != null && unit.Descriptor.Buffs.RawFacts.Any(fact => ReferenceEquals(fact, WatchedInstance));
             }
 
             private void Buff(string kind, Buff buff)
@@ -178,7 +197,8 @@ namespace KmgLoaderCompatHarness
                 BuffEvents.Add(new JObject
                 {
                     ["event"] = kind, ["blueprint"] = buff.Blueprint.name, ["guid"] = buff.Blueprint.AssetGuid,
-                    ["unit"] = buff.Owner == null || buff.Owner.Unit == null ? null : buff.Owner.Unit.Blueprint.name, ["gameSeconds"] = Now()
+                    ["unit"] = buff.Owner == null || buff.Owner.Unit == null ? null : buff.Owner.Unit.Blueprint.name,
+                    ["gameSeconds"] = Now(), ["gameTicks"] = Game.Instance.TimeController.GameTime.Ticks
                 });
             }
 
@@ -186,11 +206,14 @@ namespace KmgLoaderCompatHarness
             public void HandleBuffDidRemoved(Buff buff)
             {
                 Buff("removed", buff);
+                if (SteadyAimWitness != null && ReferenceEquals(buff, SteadyAimWitness.Fact)) SteadyAimWitness.MarkRemoved(++Sequence);
+                if (DeadeyeWitness != null && ReferenceEquals(buff, DeadeyeWitness.Fact)) DeadeyeWitness.MarkRemoved(++Sequence);
                 if (buff == null || WatchedInstance == null) return;
                 if (ReferenceEquals(buff, WatchedInstance))
                 {
                     WatchedRemovalSequence = ++Sequence;
                     WatchedRemovalGameSeconds = Math.Round(Game.Instance.TimeController.GameTime.TotalSeconds, 3);
+                    WatchedRemovalGameTicks = Game.Instance.TimeController.GameTime.Ticks;
                 }
                 else if (ReferenceEquals(buff.Blueprint, WatchedInstance.Blueprint) && buff.Owner != null &&
                     buff.Owner.Unit != null && Shooters.Contains(buff.Owner.Unit))
@@ -199,8 +222,12 @@ namespace KmgLoaderCompatHarness
             public void OnEventAboutToTrigger(RuleAttackRoll evt)
             {
                 if (evt.Initiator == null || !Shooters.Contains(evt.Initiator)) return;
-                armedAtStart = Armed(evt.Initiator);
+                SteadyAimWitness?.CaptureStart(evt);
+                DeadeyeWitness?.CaptureStart(evt);
+                armedAtStart = Armed(evt.Initiator, ArmedState);
+                secondaryArmedAtStart = Armed(evt.Initiator, SecondaryArmedState);
                 messagesAtStart = Counter(ArmorClassLog, "Attempts");
+                exactWatchedInstancePresentAtStart = HasWatchedInstance(evt.Initiator);
                 if (!NextSeed.HasValue) return;
                 UnityEngine.Random.InitState(NextSeed.Value);
                 NextSeed = null;
@@ -315,13 +342,19 @@ namespace KmgLoaderCompatHarness
                 {
                     case "dodge": routine = Dodge(); break;
                     case "armed": routine = Armed(); break;
+                    case "combinedFirearmDeeds": routine = CombinedFirearmDeeds(); break;
+                    case "firearmProjectileOrigin": routine = FirearmProjectileOrigin(); break;
+                    case "firearmProjectileCameraInterrupt": routine = FirearmProjectileCameraInterrupt(); break;
+                    case "firearmProjectileCameraRestoreRetry": routine = FirearmProjectileCameraRestoreRetry(); break;
                     case "bleeds": routine = Bleeds(); break;
                     case "condition": routine = Condition(); break;
                     case "fallingPetal": routine = FallingPetal(); break;
                     case "mountainSunder": routine = MountainSunder(); break;
                     case "steadyAim": routine = SteadyAim(); break;
+                    case "steadyAimFirearmRoutes": routine = SteadyAimFirearmRoutes(); break;
                     case "upCloseDamage": routine = UpCloseDamage(); break;
                     case "deadeyeCost": routine = DeadeyeCost(); break;
+                    case "deadeyeRearming": routine = DeadeyeRearming(); break;
                     default: return Verdict("unknown deed lifecycle script " + script);
                 }
             }
@@ -365,6 +398,8 @@ namespace KmgLoaderCompatHarness
 
             var releases = new List<KeyValuePair<string, Action>>
             {
+                new KeyValuePair<string, Action>("native projectile reader", ReleaseProjectileReader),
+                new KeyValuePair<string, Action>("projectile camera", RestoreProjectileCamera),
                 new KeyValuePair<string, Action>("event subscription", () =>
                 {
                     if (!subscribed) return;
@@ -1519,11 +1554,16 @@ namespace KmgLoaderCompatHarness
         /// it has to, plays the attack and the command triggers the weapon attack rule. The firearm is given one loaded
         /// round first, and the natural roll is fixed as the roll starts.
         /// </summary>
-        private IEnumerable<object> Shoot(UnitEntityData shooter, UnitEntityData target, ItemEntityWeapon weapon, int natural, JObject record)
+        private IEnumerable<object> Shoot(UnitEntityData shooter, UnitEntityData target, ItemEntityWeapon weapon, int natural, JObject record,
+            bool firearm = true, Action sampleFrame = null, double? observeNoRollGameSeconds = null, bool singleAttack = false)
         {
             target.Descriptor.Damage = 0;
-            LoadRound(weapon);
-            QueueNatural(natural);
+            if (firearm)
+            {
+                LoadRound(weapon);
+                QueueNatural(natural);
+            }
+            else observer.NextSeed = Seed(natural);
             shooter.CombatState.Cooldown.StandardAction = 0f;
             shooter.CombatState.Cooldown.MoveAction = 0f;
             shooter.CombatState.Cooldown.SwiftAction = 0f;
@@ -1531,18 +1571,39 @@ namespace KmgLoaderCompatHarness
             int before = observer.Shots.Count;
             int gritBefore = Grit(shooter);
             var command = new UnitAttack(target);
+            if (singleAttack) command.IsSingleAttack = true;
             command.IgnoreCooldown(null);
             record["through"] = "attack command";
             record["requestedNatural"] = natural;
             record["distanceFeetWhenOrdered"] = Math.Round(shooter.DistanceTo(target) * FeetPerMeter, 2);
             shooter.Commands.Run(command);
             record["commandTakenByTheUnit"] = shooter.Commands.Raw.Any(queued => ReferenceEquals(queued, command));
-            yield return Until("the attack command to resolve an attack roll", () => observer.Shots.Count > before, 25);
+            double observationDeadline = Now() + (observeNoRollGameSeconds ?? double.PositiveInfinity);
+            yield return Until("the attack command to resolve an attack roll or reach its observation boundary", () =>
+            {
+                sampleFrame?.Invoke();
+                return observer.Shots.Count > before ||
+                    (observeNoRollGameSeconds.HasValue && (command.IsFinished || Now() >= observationDeadline));
+            }, 25);
             CancelNatural();
+            bool resolved = observer.Shots.Count > before;
             // The command is left to end by itself. An attack command still in the unit's slot absorbs the next attack
             // order instead of being replaced by it, and that order then never runs.
             double rolledAt = Now();
-            yield return Until("the attack command to end", () => command.IsFinished || Now() >= rolledAt + 5d, 60);
+            if (resolved || !observeNoRollGameSeconds.HasValue)
+            {
+                yield return Until("the attack command to end", () =>
+                {
+                    sampleFrame?.Invoke();
+                    return command.IsFinished || Now() >= rolledAt + 5d;
+                }, 60);
+            }
+            if (observeNoRollGameSeconds.HasValue)
+            {
+                record["boundedWithoutRoll"] = !resolved;
+                record["noRollObservationLimitGameSeconds"] = observeNoRollGameSeconds.Value;
+                record["distanceFeetWhenObservationEnded"] = Math.Round(shooter.DistanceTo(target) * FeetPerMeter, 2);
+            }
             record["commandStarted"] = command.IsStarted;
             record["commandActed"] = command.IsActed;
             record["commandFinished"] = command.IsFinished;
@@ -1558,6 +1619,7 @@ namespace KmgLoaderCompatHarness
                 record["roll"] = shot.Value;
             }
 
+            observeSteadyAimBeforeAttackCleanup?.Invoke();
             shooter.Commands.InterruptAll(true);
             double interruptedAt = Now();
             yield return Until("the unit's attack slot to clear", () => !shooter.Commands.Raw.Any(queued => queued is UnitAttack && !queued.IsFinished) || Now() >= interruptedAt + 2d, 30);

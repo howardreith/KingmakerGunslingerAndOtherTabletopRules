@@ -1,0 +1,126 @@
+{
+  "B": "b4c00028a4358ade09fdc0b3dc73d0216113c6eb",
+  "H": "754b38a1646f69af4b2c2b9ebec9ef98dfe40b6d",
+  "M": "b4c00028a4358ade09fdc0b3dc73d0216113c6eb",
+  "amendment_revision": null,
+  "amendment_sha256": "none",
+  "checkpoint_id": "final",
+  "checkpoint_type": "final",
+  "fatal": false,
+  "guidance_revision": null,
+  "guidance_sha256": "none",
+  "invocation": {
+    "completed": true,
+    "duration_s": 249.9,
+    "errors": [],
+    "exit_code": 0,
+    "failed": false,
+    "observed": {
+      "approval_policy": "never",
+      "cli_version": "0.172.0",
+      "network": "restricted",
+      "observed_effort": "max",
+      "observed_model": "gpt-6.2-astra",
+      "plan_type": "pro",
+      "rollout_found": true,
+      "sandbox": "read-only",
+      "source": "Codex session rollout (CLI-recorded thread settings; not model-authored)",
+      "subagent_suspected": false,
+      "turn_efforts": [
+        "max"
+      ],
+      "turn_models": [
+        "gpt-6.2-astra"
+      ],
+      "usage": {
+        "cache_write_input_tokens": 0,
+        "cached_input_tokens": 310016,
+        "input_tokens": 376549,
+        "output_tokens": 7612,
+        "reasoning_output_tokens": 3946,
+        "total_tokens": 384161
+      }
+    },
+    "requested": {
+      "effort": "max",
+      "model": "gpt-6.2-astra",
+      "sandbox": "read-only"
+    },
+    "thread_id": "01a22cae-b729-7a21-b2d8-5bf45d2bad6d",
+    "timed_out": false
+  },
+  "mission": {
+    "id": "steady-aim",
+    "sha256": "18f6882c831b52971feb413daffb6873b2408fc7fe1e4937369cd686517f8e94"
+  },
+  "ok": true,
+  "path": "C:\\Dev\\KingmakerGunslingerLab\\agent-review-state\\kmg-codex-tabletop-followup-s2-steady-aim-20261130075412-dbaa\\rounds\\r03\\envelope-1.json",
+  "pr": 237,
+  "project_sha256": "f7716b77e768a15bbafafbe36bd3702c7ab50fcca11f212bdfe41566f8135adc",
+  "protocol": "agent-review.v1",
+  "publication": "r03-review",
+  "published": [
+    {
+      "comment_id": 7280267494,
+      "of": 1,
+      "part": 1,
+      "url": "https://github.com/howardreith/KingmakerGunslingerAndOtherTabletopRules/pull/237#issuecomment-7280267494"
+    }
+  ],
+  "raw_result_if_rejected": null,
+  "reasons": [],
+  "repository": "howardreith/KingmakerGunslingerAndOtherTabletopRules",
+  "request_id": "kmg-codex-tabletop-followup-s2-steady-aim-20261130075412-dbaa-r03-2bb086",
+  "response_sha256": "0310889be4610eb1399e3be68adc079c5fb91cf21048c425f575ae602c6e803c",
+  "result": {
+    "candidate_commit": "754b38a1646f69af4b2c2b9ebec9ef98dfe40b6d",
+    "checkpoint_id": "final",
+    "checkpoint_type": "final",
+    "decision": "ready_for_owner_review",
+    "decision_rationale": "R1-F2 is resolved. The observer now requires a finished native attack and captures the actor\u2019s Steady Aim state before cleanup can change it. The focused gate and guarded rerun support B1\u2013B6 for the selected rifle and direct blunderbuss routes.",
+    "evidence_assessment": {
+      "executed_verification": [
+        "The controller receipt at the exact candidate records successful production compilation and all 7 selected archetype-steady-aim tests passing in 3.9 seconds.",
+        "Guarded session 20261130T133306Z-umm-0.31.1-tabletop-s2-steady-aim-firearm-routes records eight successful attack commands. Each produced one roll attributable to the command and the exact equipped weapon. Each had a pre-cleanup state sample.",
+        "The session records completed lease ownership, verified registry readback, restored probe isolation, and matching checks for all 95 protected save files and the owner installation.",
+        "The archived admission pair used the same package, harness and guard. The wrong purpose exited 1 before lease acquisition or launch. The matching purpose exited 0. The retained offline safety run passed 102 checks across 44 scenarios."
+      ],
+      "inspected": [
+        "The B1\u2013B6 mission, repository validation and review instructions, prior findings ledger, round 2 to round 3 repair diff, and NEW-06 handoff.",
+        "The eight native rows and restoration record at 438491a5dba25baa2c652ba6b3e910bcb1d181e4. The admission pair and original failed observation match the earlier archive at fa4b14f5d84c10e7f22cfc80656ded28aa927e50."
+      ],
+      "limitations": [
+        "This read-only review assessed execution through the controller receipt and archived structured native observations.",
+        "The observations cover Kingmaker 2.1.7b in the identified real-time-with-pause fixture with controlled dice, firing positions and action cooldowns. Scatter attacks, turn-based combat and save/load are outside this child mission."
+      ],
+      "required_gaps": [],
+      "source_inspection_only": [
+        "Traced the registered ability lookup, production weapon selection, UnitAttack roll attribution, and buff lookup before attack cleanup.",
+        "Compared the native observer source at e4c12580be75adcee11eb9393796660ee1c7e4a5 with the candidate. Only the handoff Markdown changed after the guarded run."
+      ]
+    },
+    "findings": [],
+    "prior_finding_assessments": [
+      {
+        "assessment": "fix_verified",
+        "finding_id": "R1-F2",
+        "rationale": "Shoot records command.IsFinished and samples the actor\u2019s buffs before InterruptAll, with no intervening yield. The verdict checks both original-instance identity and the presence of any Steady Aim buff. The focused regression rejects an unfinished command and a replacement buff, and confirms that later cleanup leaves the captured value intact. In the native rerun, the pistol retained the original instance through completion and all seven other rows showed no armed state at that point."
+      }
+    ],
+    "request_id": "kmg-codex-tabletop-followup-s2-steady-aim-20261130075412-dbaa-r03-2bb086",
+    "round": 3,
+    "schema_version": "agent-review.review.v1",
+    "summary": {
+      "delivered_behavior": "At 83 ft center distance, the armed rifle gained 10 ft of range and consumed Steady Aim on both a hit and a miss. At 13 ft center and 9.72 ft edge distance, arming changed the direct blunderbuss shot from ordinary AC 18 to touch AC 10. Stocked actors retained 5 grit. The zero-grit activation failed without delivery or an armed state.",
+      "pending_later_phase_work": [],
+      "remaining_owner_review": [
+        "Review the bounded NEW-06 disposition for the rifle and direct blunderbuss in draft PR #237."
+      ],
+      "scope_reviewed": "Child B acceptance B1\u2013B6, including the accepted musket comparison, refusal and ineligible-weapon controls, observer regression coverage, guarded execution, restoration and evidence for Child C.",
+      "unresolved_questions": []
+    }
+  },
+  "round": 3,
+  "validated_at": "2026-11-30T13:43:48Z",
+  "workflow_fingerprint": "c768f06dc76a91c58bec4b8ba75ee102ade64e69ec779f06facb09ca96c61518"
+}

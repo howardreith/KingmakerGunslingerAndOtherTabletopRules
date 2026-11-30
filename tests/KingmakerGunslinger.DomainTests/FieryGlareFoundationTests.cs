@@ -4,17 +4,16 @@ namespace KingmakerGunslinger.DomainTests
 {
     internal static class FieryGlareFoundationTests
     {
-        private static string _il;
         private static string Read(string path) { return File.ReadAllText(Path.Combine(Environment.CurrentDirectory, path.Replace('/', Path.DirectorySeparatorChar))); }
         private static string Factory { get { return Read("src/KingmakerGunslinger/ElementalRaces/UnpublishedRaceTraitFoundationFactory.cs"); } }
         internal static string Native(string method, int occurrence = 0)
         {
-            if (_il == null) _il = Read("artifacts/inspection/bodyguard-native/Assembly-CSharp.il");
+            string il = NativeContractIl.Text;
             int end=-1;
-            for(int i=0;i<=occurrence;i++) end=_il.IndexOf("} // end of method " + method,end+1,StringComparison.Ordinal);
+            for(int i=0;i<=occurrence;i++) end=il.IndexOf("} // end of method " + method,end+1,StringComparison.Ordinal);
             Assertions.True(end >= 0, "Exact native method exists: " + method);
-            int start = _il.LastIndexOf("  .method ", end, StringComparison.Ordinal);
-            return _il.Substring(start, end - start);
+            int start = il.LastIndexOf("  .method ", end, StringComparison.Ordinal);
+            return il.Substring(start, end - start);
         }
         private static void Runtime(string id) { Assertions.True(Read("src/KingmakerGunslinger/RuntimeTesting/RuntimeTestRunner.UnpublishedRaceTraitFoundations.cs").Contains('"' + id + '"'), "Guarded real-event obligation exists: " + id); }
         internal static void NoPublication(string name)

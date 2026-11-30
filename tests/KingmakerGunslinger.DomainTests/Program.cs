@@ -175,12 +175,12 @@ namespace KingmakerGunslinger.DomainTests
             Case("firearm-descriptions.enchantment-sentences", FirearmItemDescriptionTests.EnchantmentSentencesStayTruthful),
             Case("firearm-descriptions.composition-policy", FirearmItemDescriptionTests.DescriptionCompositionUsesSharedClauses),
             Case("firearm-descriptions.no-internal-notes", FirearmItemDescriptionTests.SourcesCarryNoInternalNotes),
-            Case("fiery-foundation.NativeStatContract", FieryGlareFoundationTests.NativeStatContract),
+            Case("fiery-foundation.NativeStatContract", FieryGlareFoundationTests.NativeStatContract, requiresNativeIl: true),
             Case("fiery-foundation.AbsentControl", FieryGlareFoundationTests.AbsentControl),
             Case("fiery-foundation.OffControl", FieryGlareFoundationTests.OffControl),
-            Case("fiery-foundation.SuccessExactlyTen", FieryGlareFoundationTests.SuccessExactlyTen),
-            Case("fiery-foundation.FailureRollsNormally", FieryGlareFoundationTests.FailureRollsNormally),
-            Case("fiery-foundation.CombatCompatible", FieryGlareFoundationTests.CombatCompatible),
+            Case("fiery-foundation.SuccessExactlyTen", FieryGlareFoundationTests.SuccessExactlyTen, requiresNativeIl: true),
+            Case("fiery-foundation.FailureRollsNormally", FieryGlareFoundationTests.FailureRollsNormally, requiresNativeIl: true),
+            Case("fiery-foundation.CombatCompatible", FieryGlareFoundationTests.CombatCompatible, requiresNativeIl: true),
             Case("fiery-foundation.DialogueStatCompatible", FieryGlareFoundationTests.DialogueStatCompatible),
             Case("fiery-foundation.BluffUnaffected", FieryGlareFoundationTests.BluffUnaffected),
             Case("fiery-foundation.DiplomacyUnaffected", FieryGlareFoundationTests.DiplomacyUnaffected),
@@ -247,30 +247,30 @@ namespace KingmakerGunslinger.DomainTests
             Case("aerial-foundation.NoPublication", AerialObserverFoundationTests.NoPublication),
             Case("aerial-foundation.NoOrdinarySaveIdentity", AerialObserverFoundationTests.NoOrdinarySaveIdentity),
             Case("aerial-foundation.FoundationAbsent", AerialObserverFoundationTests.FoundationAbsent),
-            Case("aerial-foundation.ActiveAndPassivePaths", AerialObserverFoundationTests.ActiveAndPassivePaths),
+            Case("aerial-foundation.ActiveAndPassivePaths", AerialObserverFoundationTests.ActiveAndPassivePaths, requiresNativeIl: true),
             Case("aerial-foundation.TemporaryCleanup", AerialObserverFoundationTests.TemporaryCleanup),
             Case("aerial-foundation.ReplayOnce", AerialObserverFoundationTests.ReplayOnce),
             Case("aerial-foundation.NoPollingOrGlobalPatch", AerialObserverFoundationTests.NoPollingOrGlobalPatch),
             Case("aerial-foundation.CompleteMechanicalCarrier", AerialObserverFoundationTests.CompleteMechanicalCarrier),
-            Case("aerial-foundation.PassiveRawConsumers", AerialObserverFoundationTests.PassiveRawConsumers),
+            Case("aerial-foundation.PassiveRawConsumers", AerialObserverFoundationTests.PassiveRawConsumers, requiresNativeIl: true),
             Case("aerial-foundation.NativeFlightTransitions", AerialObserverFoundationTests.NativeFlightTransitions),
-            Case("aerial-foundation.NativeSuppressionLifecycle", AerialObserverFoundationTests.NativeSuppressionLifecycle),
+            Case("aerial-foundation.NativeSuppressionLifecycle", AerialObserverFoundationTests.NativeSuppressionLifecycle, requiresNativeIl: true),
             Case("aerial-foundation.OwnedListenerCleanup", AerialObserverFoundationTests.OwnedListenerCleanup),
-            Case("whiteout-native-contract.ActualWeatherCarrier", WhiteoutNativeContractTests.ActualWeatherCarrier),
-            Case("whiteout-native-contract.ExactThresholds", WhiteoutNativeContractTests.ExactThresholds),
-            Case("whiteout-native-contract.NativeNotificationRoute", WhiteoutNativeContractTests.NativeNotificationRoute),
-            Case("whiteout-native-contract.ControllerIntensitySetter", WhiteoutNativeContractTests.ControllerIntensitySetter),
-            Case("whiteout-native-contract.PointIndoorPredicate", WhiteoutNativeContractTests.PointIndoorPredicate),
-            Case("whiteout-native-contract.ExistingConditionHazard", WhiteoutNativeContractTests.ExistingConditionHazard),
-            Case("whiteout-native-contract.SynchronousNotificationContract", WhiteoutNativeContractTests.SynchronousNotificationContract),
+            Case("whiteout-native-contract.ActualWeatherCarrier", WhiteoutNativeContractTests.ActualWeatherCarrier, requiresNativeIl: true),
+            Case("whiteout-native-contract.ExactThresholds", WhiteoutNativeContractTests.ExactThresholds, requiresNativeIl: true),
+            Case("whiteout-native-contract.NativeNotificationRoute", WhiteoutNativeContractTests.NativeNotificationRoute, requiresNativeIl: true),
+            Case("whiteout-native-contract.ControllerIntensitySetter", WhiteoutNativeContractTests.ControllerIntensitySetter, requiresNativeIl: true),
+            Case("whiteout-native-contract.PointIndoorPredicate", WhiteoutNativeContractTests.PointIndoorPredicate, requiresNativeIl: true),
+            Case("whiteout-native-contract.ExistingConditionHazard", WhiteoutNativeContractTests.ExistingConditionHazard, requiresNativeIl: true),
+            Case("whiteout-native-contract.SynchronousNotificationContract", WhiteoutNativeContractTests.SynchronousNotificationContract, requiresNativeIl: true),
             Case("whiteout-native-contract.ClosedAreaRoute", WhiteoutNativeContractTests.ClosedAreaRoute),
-            Case("whiteout-native-contract.NoScheduleWriterInNotification", WhiteoutNativeContractTests.NoScheduleWriterInNotification),
-            Case("whiteout-native-contract.NativeAttackStage", WhiteoutNativeContractTests.NativeAttackStage),
+            Case("whiteout-native-contract.NoScheduleWriterInNotification", WhiteoutNativeContractTests.NoScheduleWriterInNotification, requiresNativeIl: true),
+            Case("whiteout-native-contract.NativeAttackStage", WhiteoutNativeContractTests.NativeAttackStage, requiresNativeIl: true),
             Case("whiteout-native-contract.StageRemainsUnbound", WhiteoutNativeContractTests.StageRemainsUnbound),
-            Case("whiteout-native-contract.NativeAttackOrdering", WhiteoutNativeContractTests.NativeAttackOrdering),
-            Case("whiteout-native-contract.CrossAreaStashDisposesOriginals", WhiteoutNativeContractTests.CrossAreaStashDisposesOriginals),
-            Case("whiteout-native-contract.ReloadDeserializesReplacementObjects", WhiteoutNativeContractTests.ReloadDeserializesReplacementObjects),
-            Case("whiteout-native-contract.OriginalFactCollectionsAreDisposed", WhiteoutNativeContractTests.OriginalFactCollectionsAreDisposed),
+            Case("whiteout-native-contract.NativeAttackOrdering", WhiteoutNativeContractTests.NativeAttackOrdering, requiresNativeIl: true),
+            Case("whiteout-native-contract.CrossAreaStashDisposesOriginals", WhiteoutNativeContractTests.CrossAreaStashDisposesOriginals, requiresNativeIl: true),
+            Case("whiteout-native-contract.ReloadDeserializesReplacementObjects", WhiteoutNativeContractTests.ReloadDeserializesReplacementObjects, requiresNativeIl: true),
+            Case("whiteout-native-contract.OriginalFactCollectionsAreDisposed", WhiteoutNativeContractTests.OriginalFactCollectionsAreDisposed, requiresNativeIl: true),
             Case("whiteout-continuation.DisposableSceneReplacement", WhiteoutContinuationTests.DisposableSceneReplacement),
             Case("whiteout-continuation.SameAreaExactRestoration", WhiteoutContinuationTests.SameAreaExactRestoration),
             Case("whiteout-continuation.ExitAndNoSaveMandatory", WhiteoutContinuationTests.ExitAndNoSaveMandatory),
@@ -311,7 +311,7 @@ namespace KingmakerGunslinger.DomainTests
             Case("whiteout-native-foundation.InvalidRollFailsClosed", WhiteoutNativeFoundationTests.InvalidRollFailsClosed),
             Case("whiteout-native-foundation.ConcurrentReplayOnce", WhiteoutNativeFoundationTests.ConcurrentReplayOnce),
             Case("whiteout-native-foundation.CombinedProbability28", WhiteoutNativeFoundationTests.CombinedProbability28),
-            Case("whiteout-native-foundation.NarrowNativePatchAndCoverage", WhiteoutNativeFoundationTests.NarrowNativePatchAndCoverage),
+            Case("whiteout-native-foundation.NarrowNativePatchAndCoverage", WhiteoutNativeFoundationTests.NarrowNativePatchAndCoverage, requiresNativeIl: true),
             Case("whiteout-native-foundation.NonAttackPathsExcluded", WhiteoutNativeFoundationTests.NonAttackPathsExcluded),
             Case("whiteout-native-foundation.WeakExactAttackOwnership", WhiteoutNativeFoundationTests.WeakExactAttackOwnership),
             Case("whiteout-native-foundation.DiagnosticIsolation", WhiteoutNativeFoundationTests.DiagnosticIsolation),
@@ -1438,6 +1438,31 @@ namespace KingmakerGunslinger.DomainTests
             Case("expanded-summoning.sprint18-refined-bodies-outward", PrimateVisualTests.RefinedBodiesShipOutward),
             Case("summon-playtest-r7.glabrezu-small-arms-fused", SummonPlaytestR7Tests.GlabrezuSmallArmsAreOneSkinWithTheChest),
             Case("summon-playtest-r7.export-loader-contracts", SummonPlaytestR7Tests.RevisedExportsSatisfyTheirLoaderContracts),
+            Case("sprint7-visual.vis01-nalfeshnee-wing-roots-sound", Sprint7VisualRepairTests.Vis01NalfeshneeWingRootsAreSound),
+            Case("sprint7-visual.vis02-salamander-waist-fingers-sound", Sprint7VisualRepairTests.Vis02SalamanderWaistAndFingersAreSound),
+            Case("sprint7-visual.vis03-movement-target-identities", Sprint7VisualRepairTests.Vis03MovementTargetIdentitiesAreExact),
+            Case("sprint7-visual.vis03-movement-target-text", Sprint7VisualRepairTests.Vis03MovementTargetTextIsTruthful),
+            Case("sprint7-visual.vis04-impact-cue-qualification", Sprint7VisualRepairTests.Vis04ImpactCueQualification),
+            Case("sprint7-visual.vis05-dust-breath-identity", Sprint7VisualRepairTests.Vis05DustBreathIdentityIsExact),
+            Case("sprint7-visual.vis05-dust-tint", Sprint7VisualRepairTests.Vis05DustTintKeepsOpacityAndBrightness),
+            Case("sprint7-visual.vis05-call-site-ownership", Sprint7VisualRepairTests.Vis05CallSiteAdoptionOwnership),
+            Case("sprint7-visual.admission-boundaries", Sprint7VisualRepairTests.Sprint7AdmissionBoundaries),
+            Case("sprint7-visual.observer-ownership", Sprint7VisualRepairTests.Sprint7ObserverOwnsOnlyItsAcquisitions),
+            Case("sprint7-visual.trumpet-reload-verdict", Sprint7VisualRepairTests.TrumpetReloadVerdict),
+            Case("sprint7-visual.trumpet-probe-abandonment", Sprint7VisualRepairTests.TrumpetProbeAbandonmentRestores),
+            Case("sprint7-visual.probe-cleanup-reaches-slot", Sprint7VisualRepairTests.ProbeCleanupReachesSlot),
+            Case("sprint7-visual.trumpet-owned-save", Sprint7VisualRepairTests.TrumpetOwnedSaveBoundary),
+            Case("sprint7-visual.probe-slot-destroys-each-unit-once", Sprint7VisualRepairTests.ProbeSlotDestroysEachUnitOnce),
+            Case("sprint7-visual.impact-cue-playback-verdicts", Sprint7VisualRepairTests.ImpactCuePlaybackVerdicts),
+            Case("sprint7-visual.ghaele-attribution", Sprint7VisualRepairTests.GhaeleAttributionRequiresPositiveSamples),
+            Case("sprint7-visual.cell-ownership-and-capture", Sprint7VisualRepairTests.Sprint7CellOwnershipAndCaptureVerdicts),
+            Case("sprint7-visual.ghaele-lighting-and-loan", Sprint7VisualRepairTests.GhaeleLightingAndLoanVerdicts),
+            Case("sprint7-visual.probe-final-releases-per-item", Sprint7VisualRepairTests.ProbeFinalReleasesPerItem),
+            Case("sprint7-visual.ghaele-early-release-failures-reach-slot", Sprint7VisualRepairTests.GhaeleEarlyReleaseFailuresReachSlot),
+            Case("sprint7-visual.effects-cell-sequence-isolation", Sprint7VisualRepairTests.EffectsCellSequenceIsolation),
+            Case("sprint7-visual.ghaele-late-units-reach-slot", Sprint7VisualRepairTests.GhaeleLateUnitsReachSlot),
+            Case("sprint7-visual.effects-ownership-recovery", Sprint7VisualRepairTests.EffectsOwnershipRecovery),
+            Case("sprint7-visual.combined-run-verdicts-agree", Sprint7VisualRepairTests.CombinedRunVerdictsAgree),
             Case("summon-playtest-r6.aid-cast-style", SummonPlaytestR6Tests.AidCastStyleSurvivesTargetRewriting),
             Case("summon-playtest-r6.redcap-kmg-origin", SummonPlaytestR6Tests.RedcapBindingRequiresKmgSummonContext),
             Case("summon-playtest-r6.observer-cast-gesture", SummonPlaytestR6Tests.ObserverRejectsMissingCastGesture),
@@ -1778,6 +1803,8 @@ namespace KingmakerGunslinger.DomainTests
             Case("summon-same-turn.partial-state", SummonSameTurnActivationTests.PartialNativeStateIsNormalizedOnlyAsNeeded),
             Case("summon-same-turn.runtime-boundary", SummonSameTurnActivationTests.RuntimeSourceUsesExactNativeBoundary),
             Case("crafting-compensation.fault-at-debit", FirearmCraftingCompensationTests.FaultAtDebitRestoresNothingItDidNotTake),
+            Case("archetype-steady-aim.decision-uses-resolved-range-band", FirearmDecisionObservationTests.UsesResolvedRangeBand),
+            Case("archetype-steady-aim.decision-requires-flight-and-frame-captures", FirearmDecisionObservationTests.RequiresFlightAndFrameCaptures),
             Case("crafting-compensation.fault-after-debit", FirearmCraftingCompensationTests.FaultAfterDebitRefundsExactlyTheDebit),
             Case("crafting-compensation.fault-after-partial-insertion", FirearmCraftingCompensationTests.FaultAfterPartialInsertionRemovesOnlyWhatCommitted),
             Case("crafting-compensation.repeat-safe-after-full-restore", FirearmCraftingCompensationTests.CompensationIsRepeatSafeAfterAFullRestore),
@@ -1880,10 +1907,10 @@ namespace KingmakerGunslinger.DomainTests
             Case("bodyguard-runtime.native-actions", BodyguardRuntimeContractTests.NativeActionEconomyIsAuthoritative),
             Case("bodyguard-runtime.threat-and-aid", BodyguardRuntimeContractTests.ThreatAndAidUseNativeRulePaths),
             Case("bodyguard-runtime.timing-and-ac", BodyguardRuntimeContractTests.AttackTimingAndAcScopeAreExact),
-            Case("bodyguard-runtime.ac-breakdown", BodyguardRuntimeContractTests.ArmorClassBreakdownUsesNativeBodyguardSources),
+            Case("bodyguard-runtime.ac-breakdown", BodyguardRuntimeContractTests.ArmorClassBreakdownUsesNativeBodyguardSources, requiresNativeIl: true),
             Case("bodyguard-runtime.delivery-seams", BodyguardRuntimeContractTests.DeliverySeamsRedirectCompleteRecipients),
             Case("bodyguard-runtime.harmony12-cleanup", BodyguardRuntimeContractTests.HarmonyTwelveCleanupContractsAreExplicit),
-            Case("bodyguard-runtime.immediate-action-assembly", BodyguardRuntimeContractTests.ImmediateActionAssemblyContractIsExact),
+            Case("bodyguard-runtime.immediate-action-assembly", BodyguardRuntimeContractTests.ImmediateActionAssemblyContractIsExact, requiresNativeIl: true),
             Case("bodyguard-runtime.guarded-scenarios", BodyguardRuntimeContractTests.GuardedRuntimeScenariosCoverTheSubsystem),
             Case("bodyguard-runtime.associated-riders", BodyguardRuntimeContractTests.AssociatedRidersUseTheFinalRecipient),
             Case("bodyguard-runtime.investigation", BodyguardRuntimeContractTests.InvestigationRecordsExactInstalledContracts),
@@ -1976,6 +2003,9 @@ namespace KingmakerGunslinger.DomainTests
             Case("loader-compat-probe.one-failing-cleanup-does-not-stop-others", LoaderCompatProbeLifecycleTests.OneFailingCleanupDoesNotStopTheOthers),
             Case("loader-compat-probe.cleanup-failure-cannot-pass", LoaderCompatProbeLifecycleTests.CleanupFailureCannotPass),
             Case("loader-compat-probe.next-probe-only-after-isolation-restored", LoaderCompatProbeLifecycleTests.NextProbeStartsOnlyAfterIsolationIsRestored),
+            Case("archetype-steady-aim.observer-exact-weapon-and-state", SteadyAimRouteObservationTests.RejectsSubstitutionAndLateRemoval),
+            Case("archetype-steady-aim.observer-requires-completion-before-cleanup", SteadyAimRouteObservationTests.RequiresFinishedCommandAndItsPreCleanupSnapshot),
+            Case("archetype-steady-aim.observer-requires-the-recorded-edge-boundary", SteadyAimRouteObservationTests.RejectsAnEdgeOutsideTheComparison),
             Case("dodge-scenario.accepted-activation", GunslingerDodgeScenarioVerdictTests.AcceptedActivation),
             Case("dodge-scenario.accepted-activation-effects", GunslingerDodgeScenarioVerdictTests.AcceptedActivationEffects),
             Case("dodge-scenario.refused-attempt", GunslingerDodgeScenarioVerdictTests.RefusedAttemptChargesAndGrantsNothing),
@@ -2163,6 +2193,7 @@ namespace KingmakerGunslinger.DomainTests
             Case("archetype-steady-aim.shot-resolution", ArchetypeFoundationTests.SteadyAimShotResolution),
             Case("archetype-steady-aim.grit-requirement", ArchetypeFoundationTests.SteadyAimGritRequirement),
             Case("archetype-steady-aim.range-reaches-deadeye-and-armor-class", ArchetypeFoundationTests.SteadyAimRangeReachesDeadeyeAndArmorClass),
+            Case("archetype-steady-aim.observer-distinguishes-center-and-edge", FiringDistanceObservationTests.DistinguishesCenterAndEdge),
             Case("archetype-pistolero.up-close-policy", ArchetypeFoundationTests.UpCloseAndDeadlyPolicyContract),
             Case("archetype-pistolero.twin-shot-policy", ArchetypeFoundationTests.TwinShotPolicyContract),
             Case("archetype-musket-master.native-starter-skeleton", MusketMasterStarterSkeleton),
@@ -2294,6 +2325,11 @@ namespace KingmakerGunslinger.DomainTests
             Case("deadeye.cost-flat-at-every-range", DeadeyeCostScalesBeyondFirst),
             Case("deadeye.first-increment-no-spend", DeadeyeFirstIncrementDoesNotSpend),
             Case("deadeye-cost.flat-at-every-range-boundary", DeadeyeCostPolicyTests.FlatCostAtEveryRangeBoundary),
+            Case("deadeye-rearm.classifies-exact-instance-and-lifetime", DeadeyeRearmObservationTests.ClassifiesExactInstanceAndLifetime),
+            Case("deadeye-rearm.distinguishes-state-count-and-missing-lifetime", DeadeyeRearmObservationTests.DistinguishesStateCountAndMissingLifetime),
+            Case("deadeye-rearm.distinguishes-delivery-refusal-and-inconclusive-order", DeadeyeRearmObservationTests.DistinguishesDeliveryRefusalAndInconclusiveOrder),
+            Case("deadeye-rearm.requires-explicit-attribution-beyond-effective-increment", DeadeyeRearmObservationTests.RequiresExplicitAttributionBeyondEffectiveIncrement),
+            Case("deadeye-rearm.requires-replacement-before-original-expiry", DeadeyeRearmObservationTests.RequiresReplacementBeforeOriginalExpiry),
             Case("deadeye-cost.arming-needs-one-grit", DeadeyeCostPolicyTests.ArmingNeedsOneGrit),
             Case("deadeye-cost.true-grit-reduces-arming", DeadeyeCostPolicyTests.TrueGritReducesTheArmingCost),
             Case("deadeye.arming-needs-grit", DeadeyeInsufficientGritFailsAtomic),
@@ -3295,6 +3331,9 @@ namespace KingmakerGunslinger.DomainTests
                 return 1;
             }
 
+            if (selected.Any(test => test.RequiresNativeIl) && !NativeContractIl.TryLoad(Environment.CurrentDirectory))
+                return 3;
+
             int failures = 0;
             int notApplicable = 0;
             RunSelection.Focused = filtered;
@@ -4072,9 +4111,9 @@ namespace KingmakerGunslinger.DomainTests
                 "The focused guarded audio scenario lacks a required production boundary.");
         }
 
-        private static TestCase Case(string name, Action body)
+        private static TestCase Case(string name, Action body, bool requiresNativeIl = false)
         {
-            return new TestCase(name, body);
+            return new TestCase(name, body, requiresNativeIl);
         }
 
         private static TestCase Fixture(string name)
@@ -11754,7 +11793,7 @@ namespace KingmakerGunslinger.DomainTests
         // return an array of them to a test that exercises it.
         internal sealed class TestCase
         {
-            internal TestCase(string name, Action body)
+            internal TestCase(string name, Action body, bool requiresNativeIl = false)
             {
                 if (string.IsNullOrWhiteSpace(name))
                 {
@@ -11763,11 +11802,14 @@ namespace KingmakerGunslinger.DomainTests
 
                 Name = name;
                 Body = body ?? throw new ArgumentNullException("body");
+                RequiresNativeIl = requiresNativeIl;
             }
 
             internal string Name { get; private set; }
 
             internal Action Body { get; private set; }
+
+            internal bool RequiresNativeIl { get; }
         }
     }
 }

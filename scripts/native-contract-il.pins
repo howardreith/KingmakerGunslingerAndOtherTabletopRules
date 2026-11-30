@@ -1,0 +1,8 @@
+format=1
+gameVersion=2.1.7b
+assemblySha256=3b6450ffec440e296e586f71c711b195aed144b28d53e1cbb29406d18fef5afb
+assemblyMvid=07FA1E4D-8618-41B3-9B8D-FAA17D3B26F7
+ildasmVersion=4.7.3062.0
+ildasmSha256=9ea80aa19dfe1dfe3ba3d222a334ce4cceffebf7242e1321d5c64398d48246a6
+ildasmOptions=/text /utf8 /nobar /out=Assembly-CSharp.il
+outputSha256=a462f864b25e07cde980e5c3ca1187276453d80da5467828252290aedaabcfcb

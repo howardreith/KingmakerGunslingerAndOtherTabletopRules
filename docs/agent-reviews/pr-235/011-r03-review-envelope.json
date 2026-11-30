@@ -1,0 +1,129 @@
+{
+  "B": "982a844ef336c53e1d522303d156dabe062c42a7",
+  "H": "1cf310c16378646a9ce8f71df19f51778aa5fac2",
+  "M": "daf0be31c1961a1d2d2db9caa63a814e2477d257",
+  "amendment_revision": null,
+  "amendment_sha256": "none",
+  "checkpoint_id": "final",
+  "checkpoint_type": "final",
+  "fatal": false,
+  "guidance_revision": null,
+  "guidance_sha256": "none",
+  "invocation": {
+    "completed": true,
+    "duration_s": 282.2,
+    "errors": [],
+    "exit_code": 0,
+    "failed": false,
+    "observed": {
+      "approval_policy": "never",
+      "cli_version": "0.172.0",
+      "network": "restricted",
+      "observed_effort": "max",
+      "observed_model": "gpt-6.2-astra",
+      "plan_type": "pro",
+      "rollout_found": true,
+      "sandbox": "read-only",
+      "source": "Codex session rollout (CLI-recorded thread settings; not model-authored)",
+      "subagent_suspected": false,
+      "turn_efforts": [
+        "max"
+      ],
+      "turn_models": [
+        "gpt-6.2-astra"
+      ],
+      "usage": {
+        "cache_write_input_tokens": 0,
+        "cached_input_tokens": 728448,
+        "input_tokens": 807842,
+        "output_tokens": 10664,
+        "reasoning_output_tokens": 5465,
+        "total_tokens": 818506
+      }
+    },
+    "requested": {
+      "effort": "max",
+      "model": "gpt-6.2-astra",
+      "sandbox": "read-only"
+    },
+    "thread_id": "01a22ab2-38bf-7792-a3d0-a276e2d29a0c",
+    "timed_out": false
+  },
+  "mission": {
+    "id": "native-prerequisites",
+    "sha256": "890d36664a89ff8242bd87c6a6c631a94bf08c94831574d51f7c457d975eab2f"
+  },
+  "ok": true,
+  "path": "C:\\Dev\\KingmakerGunslingerLab\\agent-review-state\\kmg-codex-tabletop-followup-s1-native-prerequisites-20261129224036-a390\\rounds\\r03\\envelope-1.json",
+  "pr": 235,
+  "project_sha256": "f7716b77e768a15bbafafbe36bd3702c7ab50fcca11f212bdfe41566f8135adc",
+  "protocol": "agent-review.v1",
+  "publication": "r03-review",
+  "published": [
+    {
+      "comment_id": 7268813798,
+      "of": 1,
+      "part": 1,
+      "url": "https://github.com/howardreith/KingmakerGunslingerAndOtherTabletopRules/pull/235#issuecomment-7268813798"
+    }
+  ],
+  "raw_result_if_rejected": null,
+  "reasons": [],
+  "repository": "howardreith/KingmakerGunslingerAndOtherTabletopRules",
+  "request_id": "kmg-codex-tabletop-followup-s1-native-prerequisites-20261129224036-a390-r03-c75eef",
+  "response_sha256": "d01eeae9f9f7a3f2bffac7126b5dd4a5dbad0f56d1394b04f3bb3228a4596048",
+  "result": {
+    "candidate_commit": "1cf310c16378646a9ce8f71df19f51778aa5fac2",
+    "checkpoint_id": "final",
+    "checkpoint_type": "final",
+    "decision": "ready_for_owner_review",
+    "decision_rationale": "The candidate satisfies B1\u2013B7. The recorded unfiltered run completed all 3,218 registered tests with zero failures, including a PASS for the pinned-loader case. Each of the 23 IL consumers passed individually with verified input and refused to run when its receipt was missing. The repair preserves registration names, delegates and order.",
+    "evidence_assessment": {
+      "executed_verification": [
+        "I matched the focused log\u2019s SHA-256 to the controller receipt for the candidate. The whiteout-native gate compiled production, recorded 55 passes and exited 0 in 7.3 seconds.",
+        "The pinned command record captures preparation from the supported Kingmaker 2.1.7b assembly and SDK Ildasm 4.7.3062.0. The resulting 103,590,070-byte IL file matched the recipe\u2019s SHA-256.",
+        "The temporary fixture passed 22 preparation and admission checks, including preservation of the previous output and receipt after generator exit 27. With only prepared.txt removed, the mixed selection returned 3 with empty stdout and one recovery diagnostic. Restoring the same receipt let both cases pass.",
+        "The affected selection completed 113 tests with zero failures. The record also captures the focused-wrapper checks and all seven loader-selection regressions.",
+        "The unfiltered scripts/test-domain.ps1 invocation bound the production DLL by SHA-256 734ef13ec5d7192283eda93ee0338d8bb25028d1b8a518fb162c10f78d8d8739. It printed PASS loader.production-dll-references-pinned-loader, completed 3,218 of 3,218 with zero failures and exited 0 in 96.2 seconds."
+      ],
+      "inspected": [
+        "The enrolled mission, applicable repository instructions, prior findings ledger, round-three repair diff and cumulative 11-file feature diff.",
+        "The INT-06 register entry, preparation guide, pinned recipe, preparer, admission code, consumer registrations and temporary fixture.",
+        "The controller receipt and focused log, plus the separate command record retrieved from Git commit 2d572cc5bcab8cdbb54ab6696c518782523ed1fb. [Immutable command record](https://github.com/howardreith/KingmakerGunslingerAndOtherTabletopRules/blob/2d572cc5bcab8cdbb54ab6696c518782523ed1fb/docs/tabletop-followup/SPRINT-1-NATIVE-CONTRACT-EVIDENCE.md)"
+      ],
+      "limitations": [
+        "The review used read-only inspection. The focused gate had a complete controller log available for rehashing. Supplementary executions were assessed from preserved command excerpts and recorded digests.",
+        "Verification covers Windows preparation, static assembly contracts and offline domain execution. Gameplay, packaging and release qualification are outside this child\u2019s scope."
+      ],
+      "required_gaps": [],
+      "source_inspection_only": [
+        "Comparing the candidate with the merge base gave zero ordered registration-line differences after removing the 23 dependency flags. Those 23 names exactly matched both the successful and missing-receipt case lists in the execution record.",
+        "The runner resolves the selection before checking prerequisites and reads the IL from the same stream it verified. The preparer stages and verifies generated bytes before publishing the receipt.",
+        "Only the INT-06 row changed in the register. The target-side PR A archive lies outside the feature diff."
+      ]
+    },
+    "findings": [],
+    "prior_finding_assessments": [
+      {
+        "assessment": "fix_verified",
+        "finding_id": "R1-F3",
+        "rationale": "The command record is independently retrievable from the snapshot and identifies the reviewed commit and matching tree 1e4cc4b0227bbb37f0ef34e88c37763ff670cf8f. It supplies the preparation identities, receipt refusal and restoration, generator-failure result, affected and wrapper runs, and the unfiltered invocation with its DLL digest, pinned-loader PASS, counts and exit status. These captures cover the final source after the registration repair."
+      }
+    ],
+    "request_id": "kmg-codex-tabletop-followup-s1-native-prerequisites-20261129224036-a390-r03-c75eef",
+    "round": 3,
+    "schema_version": "agent-review.review.v1",
+    "summary": {
+      "delivered_behavior": "A worktree can generate verified IL from the supported local references. Selections containing an IL consumer validate provenance before any case runs and emit one actionable setup failure for invalid input. Unrelated selections run without the dump.",
+      "pending_later_phase_work": [],
+      "remaining_owner_review": [
+        "Review the INT-06 tooling change in draft PR #235 and decide whether to merge it."
+      ],
+      "scope_reviewed": "Sprint 1 child B, acceptance criteria B1\u2013B7, including the registration repair and evidence handoff for R1-F3.",
+      "unresolved_questions": []
+    }
+  },
+  "round": 3,
+  "validated_at": "2026-11-30T04:28:55Z",
+  "workflow_fingerprint": "c768f06dc76a91c58bec4b8ba75ee102ade64e69ec779f06facb09ca96c61518"
+}

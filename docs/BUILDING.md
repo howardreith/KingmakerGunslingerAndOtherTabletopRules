@@ -7,6 +7,9 @@ Tranche are explicit broad boundaries, with package/native/release work selected
 separately. Verify the actual installed/private reference provenance; do not
 replace the owner's current dependencies with a historical version pin.
 
+The complete domain suite and focused selections that include native IL consumers
+require the [prepared Kingmaker disassembly](NATIVE-CONTRACT-IL.md).
+
 ## Historical version 0.0.29 build reference
 
 The retained commands/contracts below describe that original artifact. Its
