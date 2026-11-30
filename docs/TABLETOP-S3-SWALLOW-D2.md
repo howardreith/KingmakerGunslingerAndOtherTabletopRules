@@ -23,19 +23,21 @@ reachability route through ordinary AI, ability and save commands.
    actual book. Native preparation and rest produced the available ninth-level
    slot. The real Swift command spent it while the target was held and
    targetable. The target had no spell resistance and failed its own Will
-   save (natural 17, total 22, DC 35). At command completion it belonged to
+   save (natural 2, total 5, DC 35). At command completion it belonged to
    the Player faction and had yet to be swallowed.
 3. The party combat exit was traced at sequence 59. The worm's own maintain
-   then established the reciprocal native swallow at sequence 66, 2.976 game
+   then established the reciprocal native swallow at sequence 66, 2.937 game
    seconds later, with one owned payload and the native constraints. The
    game allowed saving at the subsequent admission check.
 4. The real save completed with the clock paused, callback received and
    both the pending commit and loading flags clear. The same active owned
-   payload instance and reciprocal relationship persisted. An independent disposable unit's
-   control buff remained active and present by the same reference. The
+   payload instance and reciprocal relationship persisted. An independent
+   disposable unit's control buff was present by the same reference and
+   active after completion. The
    harness released its observer, awake registrations and disposable units.
    The guard verified registry restoration, owner installation and all
-   95 owner saves. [Final source-bound native evidence](evidence/tabletop-followup-s3/swallow-d2-native-rules.json)
+   95 owner saves. [Final source-bound native evidence](evidence/tabletop-followup-s3/swallow-d2-owner-cleanup.json)
+   · [Earlier legal-Quicken witness](evidence/tabletop-followup-s3/swallow-d2-native-rules.json)
    · [Earlier completed-save evidence](evidence/tabletop-followup-s3/swallow-d2-completed.json)
 
 The victim's self-owned `ImpatienceTickingBuff` was active after the cast,
@@ -47,7 +49,8 @@ run establishes preservation of the swallow and the tested independent
 control only.
 
 The fixture uses disclosed starting positions, a high-BAB worm, high target HP
-and a high-Intelligence test Wizard. It initializes the real prepared spellbook
+and a high-Intelligence test Wizard. The worm's native AI remained active.
+The hostile's brain was disabled during setup. The fixture initializes the real prepared spellbook
 from its observed class level and uses a genuine slot and native Will roll.
 No harness call establishes, promotes or serializes the principal relationship.
 The independent control buff is an explicit fixture effect. The observed
@@ -66,6 +69,13 @@ for the exact caster and target, without changing the dice or the actions.
 The earlier successful run used that narrower observer. Its prose label and
 lane distances use the main character even though the recorded Quickened
 caster is the independent Wizard. [Earlier native evidence](evidence/tabletop-followup-s3/swallow-d2.json)
+
+In the final guarded session, two separate Standard diagnostics reached a
+deliberate no-hold exit using the same acquisition path as the Standard lane.
+Probe teardown removed the temporary spell. On a second disposable actor it
+retained the previous ability and restored the exact prior parameter object.
+The witness read state after the probe's registered release and before actor
+destruction. Both diagnostics completed before the Quickened route.
 
 This demonstrates one real, controlled reachability route. It leaves other
 target/save combinations, turn-based, restored payload on fresh load, and G5
