@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using Kingmaker;
@@ -35,6 +36,7 @@ namespace KmgLoaderCompatHarness
         private PanelProbe panelProbe;
         private LoadObserver loadObserver;
         private TurnUndeadProbe.ColdLoadObservation turnColdLoad;
+        private bool turnColdLoadStepIsolationFailed;
         private bool saveRequested;
         private bool saveCompleted;
         private long savedMoney;
@@ -118,7 +120,7 @@ namespace KmgLoaderCompatHarness
             }
 
             string path = Path.Combine(Game.Instance.SaveManager.SavePath, request.Save);
-            if (request.Steps.Any(step => step.Op == "kmgTurnUndead" && step.Match == "final-reload"))
+            if (request.Steps.Any(IsTurnColdReload))
             {
                 const string suffix = "_kmgturnundeadmid.zks";
                 if (!request.Save.EndsWith(suffix, StringComparison.OrdinalIgnoreCase))
@@ -197,11 +199,13 @@ namespace KmgLoaderCompatHarness
                 }
             }
 
-            ((JArray)result["steps"]).Add(new JObject
+            var stepResult = new JObject
             {
                 ["step"] = step.ToString(), ["status"] = status.ToString(), ["failure"] = stepFailure, ["expectedFailure"] = expectedFailure,
                 ["isolationRestored"] = isolationRestored
-            });
+            };
+            if (IsTurnColdReload(step)) stepResult["coldObserverOwnedAfterCleanup"] = turnColdLoad != null;
+            ((JArray)result["steps"]).Add(stepResult);
             if (status == StepStatus.Failed)
             {
                 evidence.Event("stepFailed", step + ": " + stepFailure);
@@ -264,7 +268,26 @@ namespace KmgLoaderCompatHarness
                 timedBuffProbe = null;
             }
 
-            ProbeOutcome ended = probes.Terminate(StepIdentity(step), stepFailure ?? "the step ended without its probe's verdict");
+            string identity = StepIdentity(step);
+            ProbeOutcome ended = probes.Terminate(identity, stepFailure ?? "the step ended without its probe's verdict");
+            if (IsTurnColdReload(step) && turnColdLoad != null)
+            {
+                // The launch owns the pre-load observer across preparation. Join its cleanup to the reload outcome.
+                CleanupReport cold = ProbeCleanup.RunAll(new[]
+                {
+                    new KeyValuePair<string, Action>("Turn Undead cold observer", ReleaseTurnColdLoad)
+                });
+                turnColdLoadStepIsolationFailed |= !cold.Restored;
+                var cleanup = new CleanupReport();
+                if (ended != null)
+                {
+                    cleanup.Attempted.AddRange(ended.Cleanup.Attempted);
+                    cleanup.Failures.AddRange(ended.Cleanup.Failures);
+                }
+                cleanup.Attempted.AddRange(cold.Attempted);
+                cleanup.Failures.AddRange(cold.Failures);
+                ended = new ProbeOutcome(identity, ended?.Result, ended?.TestFailure ?? stepFailure, cleanup);
+            }
             if (ended != null)
             {
                 RecordProbe(ended);
@@ -284,7 +307,7 @@ namespace KmgLoaderCompatHarness
                 status = StepStatus.Failed;
             }
 
-            return probes.IsolationRestored;
+            return probes.IsolationRestored && !turnColdLoadStepIsolationFailed;
         }
 
         private StepStatus Fail(string message)
@@ -562,12 +585,16 @@ namespace KmgLoaderCompatHarness
                 {
                     // Turn Undead mission: "match" is the mode (see TurnUndeadProbes.cs).
                     string identity = StepIdentity(step);
-                    if (!probes.IsActive) probes.Begin(identity, new TurnUndeadProbe(step.Match, evidence.Directory,
-                        step.Match == "final-reload" ? turnColdLoad : null));
+                    if (!probes.IsActive)
+                    {
+                        var cold = IsTurnColdReload(step) ? turnColdLoad : null;
+                        if (step.Type == "cold-disposal-failure" && cold != null) cold.InjectDisposalFailure();
+                        probes.Begin(identity, new TurnUndeadProbe(step.Match, evidence.Directory, cold));
+                    }
                     ProbeOutcome outcome = probes.Poll(identity);
                     if (outcome == null) return StepStatus.Running;
-                    RecordProbe(outcome);
-                    if (step.Match == "final-reload") ReleaseTurnColdLoad();
+                    // EndStepProbes records the definitive outcome, including pre-load observer cleanup.
+                    if (!IsTurnColdReload(step)) RecordProbe(outcome);
                     return outcome.Passed ? StepStatus.Done : Fail(outcome.Failure);
                 }
 
@@ -1070,6 +1097,8 @@ namespace KmgLoaderCompatHarness
             return progress == LoadProgress.Complete ? StepStatus.Done : Fail(loadObserver.Describe(progress));
         }
 
+        private static bool IsTurnColdReload(HarnessStep step) => step.Op == "kmgTurnUndead" && step.Match == "final-reload";
+
         private void ReleaseTurnColdLoad()
         {
             if (turnColdLoad == null) return;
@@ -1094,6 +1123,7 @@ namespace KmgLoaderCompatHarness
             }
 
             bool coldLoadReleased = true;
+            bool stillOwned = turnColdLoad != null;
             try { ReleaseTurnColdLoad(); }
             catch (Exception exception)
             {
@@ -1101,7 +1131,8 @@ namespace KmgLoaderCompatHarness
                 passed = false;
                 failure = (failure == null ? string.Empty : failure + " || ") + "Turn Undead cold observer release: " + exception.Message;
             }
-            result["isolationRestored"] = probes.IsolationRestored && coldLoadReleased;
+            if (stillOwned) result["turnColdLoadReleasedAtLaunchEnd"] = coldLoadReleased;
+            result["isolationRestored"] = probes.IsolationRestored && !turnColdLoadStepIsolationFailed && coldLoadReleased;
             result["status"] = passed ? "passed" : "failed";
             result["failure"] = failure;
             result["finishedUtc"] = DateTime.UtcNow.ToString("o");

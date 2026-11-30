@@ -139,9 +139,10 @@ Identity references: [`docs/evidence/turn-undead/undead-identity-references.json
 blueprints spawn or contain each ambiguous unit, and the native harm saves'
 conditional DC adjustment counts).
 Reviewed fixture: `tests/fixtures/turn-undead/native-undead-classification.json`
-(139 native undead units, 35 mindless; the earlier figure of 41 was a miscount
-of the then 42). Provenance: historical data from the
-community 2.1.4 blueprint archive. The installed 2.1.7b census enumerated
+(139 identities with current policy expectations of 29 mindless and 110
+intelligent). The fixture’s identity data comes from the historical community
+2.1.4 blueprint archive. The earlier 35-mindless count preceded the six
+martial exceptions. The installed 2.1.7b census enumerated
 139 vanilla and 140 CotW identities. The final census reconciliation
 identifies all 47 reviewed fallback and cyclops entries. The ordinary
 skeleton and level-1 zombie lord also have native first-turn and recovery
@@ -149,7 +150,8 @@ counterexamples. The six martial cyclopes are documented below.
 
 | Rule | Mind | Identities / evidence |
 | --- | --- | --- |
-| Unit type Skeleton `b5c30928`, Zombie `0bd298db`, CyclopZombie `e2fc4028`, PhantomArmor `fc9f65bc` | Mindless | Bestiary Int — families; Int 10 in KM data is not evidence |
+| Unit type Skeleton `b5c30928`, Zombie `0bd298db`, PhantomArmor `fc9f65bc` | Mindless | Bestiary family rule. The native stored Intelligence value is not a classifier input. |
+| Unit type CyclopZombie `e2fc4028` | Mindless family default | Owner-retained Kingmaker adaptation policy, including the seven regular cyclops identities. Exact approved exceptions take precedence. |
 | Unit type Ghost `4d34f9d7`, Spectre `446e7ea9`, Devourer `285140dc` | Intelligent | intelligent families |
 | Zombie-lord feature lists (44) and the Big Narlmarches ghoul list | Intelligent | zombie lords (Int 13 tabletop), Dunsward tomb spellcasting zombies, Davik Nettle, ghoul |
 | 24 skeletal-champion units and the graveknight inside the Skeleton type | Intelligent | skeletal champion stat block (Int 9) |
@@ -161,11 +163,10 @@ counterexamples. The six martial cyclopes are documented below.
 | Lonely Warrior `LoneWarrior` `39ace3bd` | Intelligent (owner decision 2026-11-28) | a cairn wight fighter in the tabletop adventure, reworked by Owlcat as a skeleton with 13 barbarian and 2 undead levels, the skeletal champion construction (champions keep their Intelligence); not treated as a wight |
 | Anything else (named undead, liches, vampires, third-party) | Intelligent | `unclassified-default-intelligent`, logged with the unit type |
 
-The seven owner-decided identities are explicit unit exceptions (rule
-`unit-exception`, not flagged for review); they govern only Turn's repeat saves
-and change no immunity or other behavior. They are a documented application of
-published Pathfinder creature rules to Owlcat's adaptations, not an official
-Paizo ruling on these blueprints. No owner-review default remains.
+The original seven approved identities and six additional martial cyclopes
+are explicit intelligent `unit-exception` rows. They govern Turn’s repeat
+saves. The seven regular cyclopes remain under the owner-retained native-family
+policy. These rules apply the published precedents to Kingmaker adaptations.
 
 Intelligence scores, names and AI brains are never consulted. Ordinary
 skeleton/zombie (Int 10, Dumb Monster Brain) and the zombie lord (Int 12, same
@@ -1056,7 +1057,7 @@ or [final review controls](evidence/turn-undead/final-review-controls.json).
 | TU-01 | PASS | Intake `5236e51a`, dedicated worktree, draft PR #230, and final enrollment. |
 | TU-02 | PASS | Installed 2.1.7b method identities and blueprints in the two profile contract extracts. |
 | TU-03 | PASS | Source table, `041617Z` four-source gameplay, and retained `025441Z` CotW extra-channel route. |
-| TU-04 | PASS | Installed census reconciliation, owner amendment 1, the 139-row policy inventory (29 mindless, 110 intelligent), and guarded `124325Z` Fighter and greater Barbarian controls. The seven earlier decisions and seven other cyclops family rows are covered. |
+| TU-04 | PASS | The 139-row historical-identity fixture expects 29 mindless and 110 intelligent. Installed census and owner amendment 1 identify the original seven intelligent exceptions, six additional martial exceptions, and seven regular cyclopes under the retained Kingmaker adaptation policy. `124325Z` verifies native recovery representatives. |
 | TU-05 | PASS | `041617Z` observes native acquisition. `062054Z` renders the selectable row and `061302Z` renders the learned feat on the character sheet. `043955Z` confirms the persisted fact. |
 | TU-06 | PASS | `041617Z` rejects negative cleric, non-channel fighter, and permission/marker-only controls. `062054Z` renders the unavailable row after using Show All. |
 | TU-07 | PASS | `041617Z` establishes initial pre/post-grant qualification and native paladin, Hospitaler and Empyreal casts. `061302Z` adds the standard CotW bloodline choice and its Wisdom-based cast. |
@@ -1087,8 +1088,8 @@ or [final review controls](evidence/turn-undead/final-review-controls.json).
 | TU-32 | PASS | `061302Z` covers the installed CotW feature and source controls, the contextual modifier, the native variant and cold pin. `062054Z` and `043955Z` cover vanilla. |
 | TU-33 | PASS | `045952Z` verifies both existing channel actions and the living affinity control. Earlier contracts verify the Turn identity is absent from CotW damage-channel extensions. |
 | TU-34 | PASS | Retained registration and rollback observations plus the `043955Z` fresh-process publication and module offer counts. |
-| TU-35 | PASS | `062054Z` and `061302Z` capture the supplied feat and execution sprites on their actual consumers. The displayed learned feat and native Turned status are recorded. Owner visual approval is pending. |
-| TU-36 | PASS | The focused receipt is bound to the submitted head by the review controller. The exact-producer guarded run restored the settings, installation and saves. Independent review and owner approval are tracked separately on draft PR #230. |
+| TU-35 | PASS | `062054Z` and `061302Z` show the feat selection and learned fact, representative cleric palette, submenu and hotbar states, and native Turned status. The catalog records the shared sprite bindings for all ten original-icon consumers. Owner aesthetic approval is pending. |
+| TU-36 | NOT RUN | The submitted candidate requires the focused gate and affected guarded cold-load observer checks. Independent review and owner approval are tracked separately in draft PR #230. |
 
 ## Intermediate acceptance evidence index
 

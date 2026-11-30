@@ -1,25 +1,117 @@
 {
   "name": "turn-undead-cold-load-coverage",
-  "description": "Two vanilla launches for the native mid-effect save and the Rulebook trace starting before fresh deserialization.",
+  "description": "Guarded vanilla seed, load-start trace, and actual runner controls for timeout and disposal failure.",
   "ownerMods": [],
-  "fixtureSaves": ["KMCS_AFTER_NORMAL_012_MODONLY.zks"],
+  "fixtureSaves": [
+    "KMCS_AFTER_NORMAL_012_MODONLY.zks"
+  ],
   "launches": [
     {
       "label": "write-mid-effect",
-      "gameArguments": ["locale=enGB"],
+      "gameArguments": [
+        "locale=enGB"
+      ],
       "harness": {
         "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
-        "steps": [{ "op": "kmgTurnUndead", "label": "seed", "match": "final-save", "timeoutSeconds": 160 }]
+        "steps": [
+          {
+            "op": "kmgTurnUndead",
+            "label": "seed",
+            "match": "final-save",
+            "timeoutSeconds": 160
+          }
+        ]
       }
     },
     {
       "label": "trace-cold-load",
-      "gameArguments": ["locale=enGB"],
+      "gameArguments": [
+        "locale=enGB"
+      ],
       "harness": {
         "save": "$written:kmgturnundeadmid",
         "steps": [
-          { "op": "expectLoadedFrom", "match": "kmgturnundeadmid" },
-          { "op": "kmgTurnUndead", "label": "reload", "match": "final-reload", "timeoutSeconds": 65 }
+          {
+            "op": "expectLoadedFrom",
+            "match": "kmgturnundeadmid"
+          },
+          {
+            "op": "kmgTurnUndead",
+            "label": "reload",
+            "match": "final-reload",
+            "timeoutSeconds": 65
+          },
+          {
+            "op": "wait",
+            "label": "after-normal",
+            "seconds": 0
+          }
+        ]
+      }
+    },
+    {
+      "label": "reload-timeout",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectHarnessFailure": [
+        "step timeout after 0.25s"
+      ],
+      "harness": {
+        "save": "$written:kmgturnundeadmid",
+        "steps": [
+          {
+            "op": "expectLoadedFrom",
+            "match": "kmgturnundeadmid"
+          },
+          {
+            "op": "kmgTurnUndead",
+            "label": "timeout",
+            "match": "final-reload",
+            "timeoutSeconds": 0.25,
+            "continueOnFailure": true
+          },
+          {
+            "op": "wait",
+            "label": "after-timeout",
+            "seconds": 0
+          }
+        ]
+      }
+    },
+    {
+      "label": "reload-disposal-failure",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectHarnessFailure": [
+        "controlled reload probe failure",
+        "controlled cold observer disposal failure",
+        "the launch stops here"
+      ],
+      "expectStepsNotRun": [
+        "after-disposal-failure"
+      ],
+      "harness": {
+        "save": "$written:kmgturnundeadmid",
+        "steps": [
+          {
+            "op": "expectLoadedFrom",
+            "match": "kmgturnundeadmid"
+          },
+          {
+            "op": "kmgTurnUndead",
+            "label": "disposal-failure",
+            "match": "final-reload",
+            "type": "cold-disposal-failure",
+            "timeoutSeconds": 65,
+            "continueOnFailure": true
+          },
+          {
+            "op": "wait",
+            "label": "after-disposal-failure",
+            "seconds": 0
+          }
         ]
       }
     }

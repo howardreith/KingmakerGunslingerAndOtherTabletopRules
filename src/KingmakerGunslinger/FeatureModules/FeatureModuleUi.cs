@@ -98,7 +98,7 @@ namespace KingmakerGunslinger.FeatureModules
                 aidAnother.PublicationStatus);
             ImmediateModeGui.Label("Aid Another detail: " + aidAnother.Detail);
             ImmediateModeGui.Label("Turn Undead: " + TurnUndead.TurnUndeadModule.Status +
-                "; offered this process: " + _state.ActiveTurnUndead +
+                "; startup setting: " + _state.ActiveTurnUndead +
                 "; saved for next restart: " + _state.PendingTurnUndead);
             ImmediateModeGui.Label("Craft Magic Items compatibility: " +
                 CraftMagicItemsCompatibilityStatusRegistry.Current.Display);

@@ -166,7 +166,33 @@ namespace KmgLoaderCompatHarness
                 };
             }
 
+            internal bool DisposalFailureControl { get; private set; }
+
+            internal void InjectDisposalFailure()
+            {
+                subscription = new FailFirstDisposal(subscription);
+                DisposalFailureControl = true;
+            }
+
             public void Dispose() => TurnUndeadObserverRules.ReleaseHandle(ref subscription);
+
+            private sealed class FailFirstDisposal : IDisposable
+            {
+                private readonly IDisposable inner;
+                private bool thrown;
+
+                internal FailFirstDisposal(IDisposable inner) { this.inner = inner; }
+
+                public void Dispose()
+                {
+                    if (!thrown)
+                    {
+                        thrown = true;
+                        throw new InvalidOperationException("controlled cold observer disposal failure");
+                    }
+                    inner.Dispose();
+                }
+            }
         }
 
         private IEnumerable<object> FinalReload()
@@ -206,6 +232,7 @@ namespace KmgLoaderCompatHarness
             };
             JObject interval = coldLoad?.Finish(mindless.UniqueId, intelligent.UniqueId, turnSource, "fact:" + Fleeing.AssetGuid, dc, expectedTick);
             result["coldLoadObservation"] = interval;
+            if (coldLoad?.DisposalFailureControl == true) problems.Add("controlled reload probe failure");
             if (interval == null || !(bool)interval["passed"])
                 problems.Add("the load-start observer did not confirm zero new initial saves and the first scheduled intelligent recovery");
             if (observed.Count == 0 || observed.Any(s => (int)s["dc"] != dc || (string)s["reason"] != "fact:" + Fleeing.AssetGuid) ||
