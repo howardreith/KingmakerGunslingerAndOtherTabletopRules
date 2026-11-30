@@ -41,9 +41,15 @@ expires at its own 420-second deadline with zero damage events to that
 recipient. The 600-second source lifetime is fixture-controlled. The paired
 sessions verify registry, owner installation, all 95 owner saves and harness
 restoration. The first run records the links and FX calls. The attributed
-run additionally binds the actual view and prefab and records the pre-lease
-stage and candidate identities. [First native record](evidence/tabletop-followup-s3/suggestion-effects.json)
+run additionally binds the actual view and prefab. The final pair also
+matches the loader-selected manifest and assembly through pre-lease intake,
+staging and in-process load. The final first weapon hit dealt 15 damage.
+Its initiator and recipient match the recorded cast source and the exact
+start/removal recipient and original buff instance. The older attributed
+run's separate 16-damage event has its own actor readback in the final
+record. [First native record](evidence/tabletop-followup-s3/suggestion-effects.json)
 · [Attributed native pair](evidence/tabletop-followup-s3/suggestion-effects-attributed.json)
+· [Final pinned intake and native evidence](evidence/tabletop-followup-s3/suggestion-effects-pinned-intake.json)
 
 ## Reproduction
 
@@ -59,12 +65,20 @@ session file. Pass the resolved input root as `-SuggestionReferenceRoot`.
 When reusing the unchanged strict product package from a sibling worktree
 of this repository, supply that exact original worktree as
 `-SuggestionCandidateProducerRoot` with its original package and build
-receipt. The loader runner checks the session and provider identities before
-acquiring the lease and checks staged bytes again before launch. A
-same-version changed-provider negative control refused before any lease or
-session creation. The runner requires the named harness finding and verified
-isolation for either session to pass. This evidence applies to real commands
-and Unity object creation. Screenshot visibility and historical provider
-stacks remain outside scope.
+receipt. The recipes require the Sprint 3 launch product and resolve the
+profile against its admitted private ZIP. Admission parses and hashes the
+same session bytes and accepts the two repository save-free recipes.
+Before lease and again before launch, the guard checks the manifests and
+the assemblies they select. It also verifies the matching in-process
+provider bytes. UMM's cache names are evidence of the native loader path
+when they retain the selected filename, directory and exact hash.
+
+A same-version changed-provider control refused before session creation.
+The offline pre-lease checks also refuse either a changed manifest version
+or a changed assembly selection while the original DLL stays in place.
+The complete named result and verified isolation are required. The present
+verdict also refuses the earlier observer result that lacked view and
+prefab attribution. Screenshot visibility and historical provider stacks
+remain outside scope.
 [Absent session](../scripts/compatibility/loader-compat/sessions/tabletop-s3-suggestion-absent.json)
 · [Present session](../scripts/compatibility/loader-compat/sessions/tabletop-s3-suggestion-present.json)
