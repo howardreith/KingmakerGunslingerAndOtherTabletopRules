@@ -22,6 +22,14 @@ namespace KmgLoaderCompatHarness
 
         private IEnumerator<object> FirearmProjectileOrigin()
         {
+            Game.Instance.IsPaused = true;
+            float clearance = FindProjectileLane(out Vector3 from, out Vector3 to);
+            Record["commonLane"] = new JObject
+            {
+                ["startMeters"] = ShotGeometry.Point(from),
+                ["endMeters"] = ShotGeometry.Point(to),
+                ["minimumInitialBystanderDistanceMeters"] = clearance
+            };
             var observations = new JObject();
             Record["observations"] = observations;
             var routes = new[]
@@ -34,16 +42,15 @@ namespace KmgLoaderCompatHarness
             {
                 var row = new JObject();
                 observations[route.Name] = row;
-                foreach (object wait in ObserveProjectile(route.Name, route.Item, route.Firearm, row)) yield return wait;
+                foreach (object wait in ObserveProjectile(route.Name, route.Item, route.Firearm, from, to, row)) yield return wait;
             }
             yield return Until("the requested game screenshots to be written", () => MissingScreenshots() == null, 10);
             Expect(MissingScreenshots() == null, MissingScreenshots());
         }
 
-        private IEnumerable<object> ObserveProjectile(string label, BlueprintItemWeapon item, bool firearm, JObject row)
+        private IEnumerable<object> ObserveProjectile(string label, BlueprintItemWeapon item, bool firearm, Vector3 from, Vector3 to, JObject row)
         {
             Game.Instance.IsPaused = true;
-            float clearance = FindProjectileLane(out Vector3 from, out Vector3 to);
             UnitEntityData actor = Gunslinger("ProjectileWitness", from, 1, 20);
             UnitEntityData target = SpawnHostile(actor, to);
             actor.IsBrainActive = false;
@@ -66,7 +73,6 @@ namespace KmgLoaderCompatHarness
             row["baseAttackBonus"] = actor.Stats.BaseAttackBonus.ModifiedValue;
             row["camera"] = camera.name;
             row["screenPixels"] = new JArray(Screen.width, Screen.height);
-            row["minimumBystanderDistanceMeters"] = clearance;
             yield return GameSeconds(0.5);
             Capture(label + "-before");
             yield return GameSeconds(0.1);
