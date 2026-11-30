@@ -1,0 +1,126 @@
+{
+  "B": "5adab6011f3f185ce0435d094d7fb70a2a0bac8c",
+  "H": "52d0e8545d96a1eb0d300514af2d8de96450831f",
+  "M": "5adab6011f3f185ce0435d094d7fb70a2a0bac8c",
+  "amendment_revision": null,
+  "amendment_sha256": "none",
+  "checkpoint_id": "final",
+  "checkpoint_type": "final",
+  "fatal": false,
+  "guidance_revision": null,
+  "guidance_sha256": "none",
+  "invocation": {
+    "completed": true,
+    "duration_s": 259.4,
+    "errors": [],
+    "exit_code": 0,
+    "failed": false,
+    "observed": {
+      "approval_policy": "never",
+      "cli_version": "0.172.0",
+      "network": "restricted",
+      "observed_effort": "max",
+      "observed_model": "gpt-6.2-astra",
+      "plan_type": "pro",
+      "rollout_found": true,
+      "sandbox": "read-only",
+      "source": "Codex session rollout (CLI-recorded thread settings; not model-authored)",
+      "subagent_suspected": false,
+      "turn_efforts": [
+        "max"
+      ],
+      "turn_models": [
+        "gpt-6.2-astra"
+      ],
+      "usage": {
+        "cache_write_input_tokens": 0,
+        "cached_input_tokens": 661504,
+        "input_tokens": 737845,
+        "output_tokens": 10261,
+        "reasoning_output_tokens": 4405,
+        "total_tokens": 748106
+      }
+    },
+    "requested": {
+      "effort": "max",
+      "model": "gpt-6.2-astra",
+      "sandbox": "read-only"
+    },
+    "thread_id": "01a22e40-648a-7771-8b74-93f7c9e098a9",
+    "timed_out": false
+  },
+  "mission": {
+    "id": "risk07-suggestion",
+    "sha256": "358a56946c9fd69e82654cdfe8e306fedd745a168c222298c41a18a749539aa4"
+  },
+  "ok": true,
+  "path": "C:\\Dev\\KingmakerGunslingerLab\\agent-review-state\\kmg-codex-tabletop-followup-s3-risk07-suggestion-20261130134652-4c01\\rounds\\r06\\envelope-1.json",
+  "pr": 240,
+  "project_sha256": "f7716b77e768a15bbafafbe36bd3702c7ab50fcca11f212bdfe41566f8135adc",
+  "protocol": "agent-review.v1",
+  "publication": "r06-review",
+  "published": [
+    {
+      "comment_id": 7291834511,
+      "of": 1,
+      "part": 1,
+      "url": "https://github.com/howardreith/KingmakerGunslingerAndOtherTabletopRules/pull/240#issuecomment-7291834511"
+    }
+  ],
+  "raw_result_if_rejected": null,
+  "reasons": [],
+  "repository": "howardreith/KingmakerGunslingerAndOtherTabletopRules",
+  "request_id": "kmg-codex-tabletop-followup-s3-risk07-suggestion-20261130134652-4c01-r06-83177e",
+  "response_sha256": "ed661d871ddcb107029287c56e27398db5702221b57b42cbc28de90d58ff1dde",
+  "result": {
+    "candidate_commit": "52d0e8545d96a1eb0d300514af2d8de96450831f",
+    "checkpoint_id": "final",
+    "checkpoint_type": "final",
+    "decision": "ready_for_owner_review",
+    "decision_rationale": "The repair closes R5-F1. Both canonical recipes admitted the same CotW file content, and changing only settings.json triggered refusal before the lease and rollback during staging. The retained native pair establishes the Suggestion effect and removal behavior for the selected profile. The empty removal link matches the loaded donor, so C4 requires no product repair.",
+    "evidence_assessment": {
+      "executed_verification": [
+        "The controller receipt at 52d0e854 confirms production compilation and both selected Suggestion tests passed in 2.4 seconds with an unchanged worktree.",
+        "The dated offline run at 08802ffa records 137 checks passed, zero failed and all 79 required scenarios executed in 6.545 seconds. Its safety-script hash matches the candidate. Only documentation and evidence changed afterward.",
+        "Both canonical preflights recorded CotW content SHA-256 2d71eb0520107257e2ff1799841a4559d779354b5d1c714deeb13768028514b1. Changing only settings.json preserved the pinned DLL and Info.json hashes and produced a pre-lease refusal. The placed-file control restored the previous Mods contents and cleaned staging. The matching swap succeeded.",
+        "The archived 90-second absent and 534-second present native sessions recorded admission before lease acquisition and the expected loaded provider identities. The present run recorded two successful casts. The first recipient took 15 damage and lost the tracked buff. The second buff remained active and then expired across its recorded deadline with zero recipient damage events. Both sessions recorded restoration of the registry, owner installation, all 95 owner saves and harness isolation."
+      ],
+      "inspected": [
+        "The enrolled C1\u2013C4 mission, repository validation and review instructions, prior finding, developer report, transcript and controller gate receipt.",
+        "The round 5 correction diff, provider resolver, transactional staging path, offline controls, canonical session recipes, native FX observer and structured evidence records."
+      ],
+      "limitations": [
+        "The native pair ran with runner 526bb53fc. The full provider-directory digests were measured in the later offline preflights. The recipe hashes, product identity and harness identity agree across those records.",
+        "This read-only review cross-checked the retained observations and receipts. Its conclusions cover the selected save-free Kingmaker 2.1.7b and UMM 0.31.1 profile."
+      ],
+      "required_gaps": [],
+      "source_inspection_only": [
+        "Traced each resolved provider file\u2019s relative path and SHA-256 into the ordinal digest. The runner checks that digest against the pristine copy before acquiring the lease and against both the prepared and placed copies while rollback is available.",
+        "Checked that the observer waits for provider binding and associates the native FX call with the recipient view, prefab, caster and buff instance. The harness source tree is identical at the native runner commit and the candidate."
+      ]
+    },
+    "findings": [],
+    "prior_finding_assessments": [
+      {
+        "assessment": "fix_verified",
+        "finding_id": "R5-F1",
+        "rationale": "The provider identity now includes settings.json and every other resolved file. Both canonical intakes produced the same CotW digest. The settings-only controls exercised the two requested failure points and verified complete restoration after a placed mismatch."
+      }
+    ],
+    "request_id": "kmg-codex-tabletop-followup-s3-risk07-suggestion-20261130134652-4c01-r06-83177e",
+    "round": 6,
+    "schema_version": "agent-review.review.v1",
+    "summary": {
+      "delivered_behavior": "With CotW alone, both private Suggestion effect links were empty. With CowWithHat present, the private buff matched the donor\u2019s start link and spawned Daze00_Cycle(Clone) on the cast recipient. Damage removed that same buff instance. Its removal link and the donor\u2019s were both empty, and no removal prefab spawned.",
+      "pending_later_phase_work": [],
+      "remaining_owner_review": [
+        "Accept the scoped RISK-07 result for the Sprint 3 handoff."
+      ],
+      "scope_reviewed": "RISK-07 C1\u2013C4 for CowWithHat 1.4.5 and CotW 1.14.4c-2.1, including package and profile admission, the absent-provider control, native effect attribution and restoration.",
+      "unresolved_questions": []
+    }
+  },
+  "round": 6,
+  "validated_at": "2026-11-30T21:02:41Z",
+  "workflow_fingerprint": "c768f06dc76a91c58bec4b8ba75ee102ade64e69ec779f06facb09ca96c61518"
+}
