@@ -6,6 +6,11 @@ namespace KmgLoaderCompatHarness
     {
         private const double DeadlineToleranceSeconds = 0.2;
 
+        internal static bool Executed(bool commandSucceeded, bool deliveryEnded)
+        {
+            return commandSucceeded && deliveryEnded;
+        }
+
         internal static string Classify(int liveCount, bool retainedExactInstance, double previousDeadline, double currentDeadline)
         {
             if (liveCount < 1) return "no-live-state";

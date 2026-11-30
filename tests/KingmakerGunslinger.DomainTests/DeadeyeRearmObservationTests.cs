@@ -18,5 +18,12 @@ namespace KingmakerGunslinger.DomainTests
             Assertions.Equal("duplicated", DeadeyeRearmObservation.Classify(2, true, 12d, 12d), "Two live states are independently observable.");
             Assertions.Equal("unmeasured-lifetime", DeadeyeRearmObservation.Classify(1, true, double.NaN, 12d), "An unavailable original deadline cannot prove retention.");
         }
+
+        internal static void RequiresSuccessfulDelivery()
+        {
+            Assertions.True(DeadeyeRearmObservation.Executed(true, true), "The successful command completed delivery.");
+            Assertions.True(!DeadeyeRearmObservation.Executed(false, false), "The native refusal can mark IsActed yet fail without delivery.");
+            Assertions.True(!DeadeyeRearmObservation.Executed(true, false), "A result without completed delivery is insufficient.");
+        }
     }
 }

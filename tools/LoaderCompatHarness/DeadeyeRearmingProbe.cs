@@ -67,6 +67,8 @@ namespace KmgLoaderCompatHarness
             result.Merge(Used(command));
             result["commandStarted"] = command.IsStarted;
             result["commandActed"] = command.IsActed;
+            result["executed"] = DeadeyeRearmObservation.Executed(
+                (string)result["commandResult"] == "Success", (bool)result["deliveryEnded"]);
             result["gritAfter"] = Grit(actor);
             result["after"] = SnapshotDeadeye(actor, blueprint);
             result["buffNotices"] = new JArray(observer.BuffEvents.Skip(notices).Select(row => row.DeepClone()));
@@ -112,7 +114,7 @@ namespace KmgLoaderCompatHarness
             Record["firstActivation"] = first;
             foreach (object wait in CommandDeadeye(actor, ability, blueprint, first)) yield return wait;
             Buff original = LiveDeadeye(actor, blueprint).Single();
-            Expect((bool)first["commandActed"] && (int)first["gritBefore"] - (int)first["gritAfter"] == 1,
+            Expect((bool)first["executed"] && (int)first["gritBefore"] - (int)first["gritAfter"] == 1,
                 "first registered activation did not act and spend one grit");
             yield return GameSeconds(0.9);
 
@@ -128,9 +130,9 @@ namespace KmgLoaderCompatHarness
             second["retainedExactInstance"] = retained;
             second["transition"] = DeadeyeRearmObservation.Classify(afterSecond.Length, retained, beforeDeadline,
                 retained ? DeadeyeDeadline(original) : double.NaN);
-            bool acted = (bool)second["commandActed"];
-            Expect((bool)second["commandFinished"] && (int)second["gritBefore"] - (int)second["gritAfter"] == (acted ? 1 : 0),
-                "the second command did not finish or its debit mismatched the observed action");
+            bool executed = (bool)second["executed"];
+            Expect((bool)second["commandFinished"] && (int)second["gritBefore"] - (int)second["gritAfter"] == (executed ? 1 : 0),
+                "the second command did not finish or its debit mismatched the observed execution");
             Expect(afterSecond.Length > 0, "no armed instance remained to qualify the subsequent attack");
 
             var shot = new JObject();
@@ -177,8 +179,9 @@ namespace KmgLoaderCompatHarness
             control["lifetimeGameSeconds"] = Seconds(Lasted(blueprint, actor, start));
             control["armedAfterExpiry"] = SnapshotDeadeye(actor, blueprint);
             control["gritAfterExpiry"] = Grit(actor);
-            Expect((bool)lastGrit["commandActed"] && (int)lastGrit["gritBefore"] == 1 && (int)lastGrit["gritAfter"] == 0 &&
-                !(bool)refusal["availableBeforeUse"] && !(bool)refusal["commandActed"] && (bool)refusal["commandFinished"] &&
+            Expect((bool)lastGrit["executed"] && (int)lastGrit["gritBefore"] == 1 && (int)lastGrit["gritAfter"] == 0 &&
+                !(bool)refusal["availableBeforeUse"] && !(bool)refusal["executed"] && (string)refusal["commandResult"] == "Fail" &&
+                (bool)refusal["commandFinished"] &&
                 (int)refusal["gritBefore"] == 0 && (int)refusal["gritAfter"] == 0 && transition == "retained" &&
                 OneRound(Lasted(blueprint, actor, start)) && Grit(actor) == 0,
                 "armed no-grit refusal did not leave the original state to expire without a refund");
