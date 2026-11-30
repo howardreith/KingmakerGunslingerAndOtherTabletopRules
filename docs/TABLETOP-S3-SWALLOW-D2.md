@@ -15,28 +15,39 @@ reachability route through ordinary AI, ability and save commands.
 1. An admitted disposable product-only fixture loaded in RTWP. The summoned
    Purple Worm's AI bite established a reciprocal hold on the native Medium
    `CR7_BanditFighterRangedLevel8`. Native save admission refused in combat.
-2. A separate disposable level-17 Wizard cast a prepared Quickened Dominate
-   Person as a real Swift command while the target was held and targetable.
-   The level-nine slot was spent. The target had no spell resistance and
-   failed its own Will save (natural 7, total 12, DC 35). At command completion
-   it belonged to the Player faction and had yet to be swallowed.
-3. The worm's own maintain route established a reciprocal swallow with one
-   owned payload and the native constraints. At the save admission check,
-   native combat state was inactive and the game allowed saving.
-4. The real save completed with the clock paused. The exact payload instance
+2. A separate disposable level-17 Wizard was directly controllable and in
+   game. The prepared Quickened Dominate Person was available from its
+   actual level-nine slot. The real Swift command spent that slot while
+   the target was held and targetable. The target had no spell resistance
+   and failed its own Will save (natural 13, total 16, DC 35). At command
+   completion it belonged to the Player faction and had yet to be swallowed.
+3. The party combat exit was traced at sequence 59. The worm's own maintain
+   then established the reciprocal native swallow at sequence 66, 2.967 game
+   seconds later, with one owned payload and the native constraints. The
+   game allowed saving at the subsequent admission check.
+4. The real save completed with the clock paused, callback received and
+   both the pending commit and loading flags clear. The exact payload instance
    and reciprocal ownership persisted. An independent disposable unit's
    control buff remained active and present by the same reference. The
    harness released its observer, awake registrations and disposable units.
    The guard verified registry restoration, owner installation and all
-   95 owner saves. [Source-bound native evidence](evidence/tabletop-followup-s3/swallow-d2.json)
+   95 owner saves. [Source-bound native evidence](evidence/tabletop-followup-s3/swallow-d2-completed.json)
+
+The victim's self-owned `ImpatienceTickingBuff` was active after the cast,
+after the swallow and immediately before save dispatch. It was absent
+after the completed save. The change is bounded to that interval and its
+mechanism remains unresolved. The exact owned swallow payload, Dominate
+Person effect and independent control give separate observations. This
+run establishes preservation of the swallow and the tested independent
+control only.
 
 The fixture uses disclosed starting positions, a high-BAB worm, high target HP
 and a high-Intelligence test Wizard. It initializes the real prepared spellbook
 from its observed class level and uses a genuine slot and native Will roll.
 No harness call establishes, promotes or serializes the principal relationship.
 The independent control buff is an explicit fixture effect. The observed
-caster is the separate Wizard identified in the structured record. An early
-step label was corrected after the run to describe that actor accurately.
+caster and the distance origin are the separate Wizard identified in the
+structured record.
 
 ## Earlier attempts and remaining scope
 
@@ -47,6 +58,9 @@ initialized, one Swift command successfully consumed its slot but left the
 target hostile in a live hold. The first completed cast recorded no spell-rule
 trace. The final passive trace identified the spell-resistance and Will results
 for the exact caster and target, without changing the dice or the actions.
+The earlier successful run used that narrower observer. Its prose label and
+lane distances use the main character even though the recorded Quickened
+caster is the independent Wizard. [Earlier native evidence](evidence/tabletop-followup-s3/swallow-d2.json)
 
 This demonstrates one real, controlled reachability route. It leaves other
 target/save combinations, turn-based, restored payload on fresh load, and G5
