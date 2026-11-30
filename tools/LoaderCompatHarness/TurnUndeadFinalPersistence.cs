@@ -96,15 +96,31 @@ namespace KmgLoaderCompatHarness
                 problems.Add("the save boundary is unavailable or Turn did not spend one use");
                 yield break;
             }
+            foreach (object step in WriteNamedTurnSave(TurnSaveLabel, setup)) yield return step;
+        }
+
+        private IEnumerable<object> WriteNamedTurnSave(string label, JObject evidence)
+        {
+            Game game = Game.Instance;
+            evidence["nativeSaveMode"] = game.CurrentMode.ToString();
+            evidence["nativeSaveAllowed"] = game.SaveManager.IsSaveAllowed();
+            if (!(bool)evidence["nativeSaveAllowed"] || !game.IsPaused ||
+                Directory.EnumerateFiles(game.SaveManager.SavePath, "*_" + label + ".zks").Any())
+            {
+                problems.Add("the native save boundary refused the disposable save " + label);
+                yield break;
+            }
             bool callback = false;
             foreach (UnitEntityData unit in silenced.Where(unit => !unit.Destroyed)) unit.IsBrainActive = true;
-            var save = game.SaveManager.CreateNewSave(TurnSaveLabel);
+            var save = game.SaveManager.CreateNewSave(label);
             game.SaveGame(save, () => callback = true);
             float until = Time.realtimeSinceStartup + 90f;
             while ((!callback || game.SaveManager.CommitInProgress || LoadingProcess.Instance.IsLoadingInProcess) &&
                 Time.realtimeSinceStartup < until) yield return null;
-            setup["saveFinished"] = callback && !game.SaveManager.CommitInProgress && !LoadingProcess.Instance.IsLoadingInProcess;
-            if (!(bool)setup["saveFinished"]) problems.Add("the native save did not complete");
+            evidence["saveFinished"] = callback && !game.SaveManager.CommitInProgress && !LoadingProcess.Instance.IsLoadingInProcess;
+            evidence["saveFilePresent"] = Directory.EnumerateFiles(game.SaveManager.SavePath, "*_" + label + ".zks").SingleOrDefault() != null;
+            if (!(bool)evidence["saveFinished"] || !(bool)evidence["saveFilePresent"])
+                problems.Add("the native save did not complete for " + label);
         }
 
         private IEnumerable<object> FinalReload()

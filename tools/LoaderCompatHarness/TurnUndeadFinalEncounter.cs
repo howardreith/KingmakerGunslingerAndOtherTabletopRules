@@ -16,6 +16,7 @@ using Kingmaker.UnitLogic.Abilities;
 using Kingmaker.UnitLogic.Abilities.Blueprints;
 using Kingmaker.UnitLogic.Buffs;
 using Kingmaker.UnitLogic.Buffs.Blueprints;
+using Kingmaker.UnitLogic.Buffs.Components;
 using Kingmaker.UnitLogic.Commands;
 using Kingmaker.Utility;
 using Kingmaker.View;
@@ -51,7 +52,7 @@ namespace KmgLoaderCompatHarness
             int poolBefore = caster.Descriptor.Resources.GetResourceAmount(pool);
             caster.Stats.Initiative.BaseValue = 100;
             trace.Tracked.Add(caster);
-            var zombie = SpawnNative(ZombieLord, "turnBasedZombie", Spot(1, 0));
+            var zombie = SpawnNative(ZombieLord, "turnBasedZombie", ObstacleAnalyzer.TraceAlongNavmesh(caster.Position, caster.Position + forward * 2f));
             zombie.Stats.SaveWill.BaseValue = -100;
             zombie.Stats.Initiative.BaseValue = 90;
             bool wasEnabled = SettingsRoot.Instance.EnableTurnBasedMode.CurrentValue;
@@ -77,7 +78,7 @@ namespace KmgLoaderCompatHarness
                 controller.Activate();
                 caster.JoinCombat();
                 zombie.JoinCombat();
-                if (!zombie.Memory.Contains(caster)) zombie.Memory.Add(caster);
+                zombie.Memory.Add(caster).Visible = true;
                 if (!caster.Memory.Contains(zombie)) caster.Memory.Add(zombie);
                 game.Player.UpdateIsInCombat();
                 SettingsRoot.Instance.EnableTurnBasedMode.CurrentValue = true;
@@ -117,7 +118,12 @@ namespace KmgLoaderCompatHarness
                 observed["poolAfter"] = caster.Descriptor.Resources.GetResourceAmount(pool);
                 observed["saves"] = Saves(zombie, seq);
                 observed["opportunityAttacks"] = attacks.OpportunityAttacks;
+                observed["abilityProvokes"] = action.ProvokeAttackOfOpportunity;
+                observed["hostileDistance"] = Vector3.Distance(zombie.Position, caster.Position);
+                observed["targetVisibleThreat"] = zombie.IsEnemy(caster) && zombie.HasLOS(caster) &&
+                    zombie.Memory.ContainsVisible(caster) && caster.Descriptor.State.IsConscious;
                 if (!command.IsFinished || command.IsIgnoreCooldown || attackSubscription == null || attacks.OpportunityAttacks != 0 ||
+                    action.ProvokeAttackOfOpportunity || !(bool)observed["targetVisibleThreat"] ||
                     (float)observed["cooldownAfter"] <= (float)observed["cooldownBefore"] ||
                     (int)observed["poolBefore"] - (int)observed["poolAfter"] != 1 || Saves(zombie, seq).Count != 1)
                     problems.Add("native turn did not record one save and one standard action without an opportunity attack");
@@ -129,7 +135,31 @@ namespace KmgLoaderCompatHarness
                 var recoverySeq = Seq;
                 turn.ForceToEnd(true);
                 typeof(TurnController).GetMethod("End", Any).Invoke(turn, null);
-                foreach (object step in Settle(0, 30, () => Saves(zombie, recoverySeq).Count > 0)) yield return step;
+                Vector3 start = zombie.Position;
+                float startDistance = Vector3.Distance(start, caster.Position);
+                UnitMoveTo fleeMove = null;
+                bool targetTurnSeen = false;
+                bool fledOnOwnTurn = false;
+                foreach (object step in Settle(0, 35, () =>
+                {
+                    if (controller.CurrentTurn?.Unit == zombie)
+                    {
+                        targetTurnSeen = true;
+                        if (zombie.Commands.Move != null) fleeMove = zombie.Commands.Move;
+                        fledOnOwnTurn |= FleeingOn(zombie) != null && fleeMove != null &&
+                            Vector3.Distance(zombie.Position, caster.Position) > startDistance + 0.5f;
+                    }
+                    return fledOnOwnTurn && Saves(zombie, recoverySeq).Count > 0;
+                })) yield return step;
+                observed["flight"] = new JObject
+                {
+                    ["currentActorObserved"] = targetTurnSeen,
+                    ["nativeMove"] = fleeMove?.GetType().Name,
+                    ["distanceBefore"] = startDistance,
+                    ["distanceAfter"] = Vector3.Distance(zombie.Position, caster.Position),
+                    ["movementObservedWhileAffectedOnOwnTurn"] = fledOnOwnTurn
+                };
+                if (!fledOnOwnTurn) problems.Add("the affected target did not show native flight during its turn");
                 observed["recovery"] = Saves(zombie, recoverySeq);
                 observed["roundAtRecovery"] = controller.RoundNumber;
                 if (Saves(zombie, recoverySeq).Count == 0 ||
@@ -179,6 +209,9 @@ namespace KmgLoaderCompatHarness
             var resistance = Blueprint<BlueprintFeature>(ChannelResistance);
             if (!resistant.Descriptor.HasFact(resistance)) resistant.Descriptor.AddFact(resistance);
             foreach (UnitEntityData target in targets) target.Descriptor.Damage = 1;
+            // Track protects spawned fixtures by default. This target must be capable of dying.
+            inner.Descriptor.State.Immortality.Release();
+            inner.Descriptor.Damage = inner.Stats.HitPoints.ModifiedValue - 1;
             foreach (UnitEntityData target in new[] { inner, resistant, protectedUnit }) target.Stats.SaveWill.BaseValue = -100;
             protectedUnit.Descriptor.State.AddConditionImmunity(UnitCondition.Frightened);
             // Xavorn's Cross adds +2 only to the native negative-channel action.
@@ -231,13 +264,25 @@ namespace KmgLoaderCompatHarness
                 ["insideEffectiveDistance"] = innerEffective, ["outsideEffectiveDistance"] = outerEffective,
                 ["protectedSaves"] = Saves(protectedUnit, seq),
                 ["resistantInitial"] = Saves(resistant, seq), ["resistantWillWithoutRule"] = before[resistant.UniqueId]["saveWill"],
-                ["insideSaves"] = Saves(inner, seq)
+                ["insideSaves"] = Saves(inner, seq),
+                ["insideMortal"] = new JObject
+                {
+                    ["immortality"] = inner.Descriptor.State.Immortality.Count != 0,
+                    ["hpBefore"] = inner.Stats.HitPoints.ModifiedValue - (int)before[inner.UniqueId]["damage"],
+                    ["hpAfter"] = inner.Stats.HitPoints.ModifiedValue - inner.Descriptor.Damage,
+                    ["alive"] = !inner.Descriptor.State.IsDead && !inner.Destroyed,
+                    ["affected"] = FleeingOn(inner) != null
+                }
             };
             result["encounter"] = evidence;
             if (innerEffective >= ThirtyFeetMeters || outerEffective <= ThirtyFeetMeters ||
                 Math.Abs(innerEffective - ThirtyFeetMeters) > 0.55 || Math.Abs(outerEffective - ThirtyFeetMeters) > 0.55)
                 problems.Add("the navmesh did not provide both controls close to the 30-foot boundary");
             Judge("inside 30 feet", inner, true, seq, expectedDc);
+            JToken mortal = evidence["insideMortal"];
+            if ((bool)mortal["immortality"] || (int)mortal["hpBefore"] != 1 || (int)mortal["hpAfter"] != 1 ||
+                !(bool)mortal["alive"] || !(bool)mortal["affected"])
+                problems.Add("a mortal one-HP target was not observed alive and fleeing after a failed save");
             Judge("outside 30 feet", outer, false, seq, expectedDc);
             Judge("living control", living, false, seq, expectedDc);
             Judge("channel-resistant undead", resistant, true, seq, expectedDc);

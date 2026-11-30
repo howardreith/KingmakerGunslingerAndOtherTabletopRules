@@ -320,12 +320,16 @@ namespace KmgLoaderCompatHarness
             // The pause flag is restored by Release on every exit, including an abandoned probe.
             pausedBefore = Game.Instance.IsPaused;
             IEnumerable<object> body = mode == "final-turn-based" ? FinalTurnBased() :
+                mode == "final-overlap" ? FinalOverlap() :
+                mode == "final-resistance-controls" ? FinalResistanceControls() :
                 mode == "final-module-off" ? FinalModuleOffer(false) :
                 mode == "final-module-on" ? FinalModuleOffer(true) :
                 mode == "final-cotw-encounter" ? FinalEncounter(true) :
                 mode == "final-encounter" ? FinalEncounter(false) :
                 mode == "final-feat-ui" ? FinalFeatPresentation() :
+                mode == "final-feat-ui-ineligible" ? FinalFeatPresentation(false) :
                 mode == "final-action-ui" ? FinalPresentation() :
+                mode == "final-action-ui-reload" ? FinalPresentationReload() :
                 mode == "final-respec" ? FinalRespec() :
                 mode == "final-save" ? FinalSave() :
                 mode == "final-reload" ? FinalReload() :

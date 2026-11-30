@@ -62,9 +62,9 @@ run on donor drift (`TurnUndeadBlueprints.ValidateNativeSource`).
 | Source | Qualifying feature | DC level | DC statistic | Resource / cost | Restrictions | Direct / menu child | Evidence |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Positive cleric | `ChannelEnergyFeature` `a79013ff` | cleric level (CotW: plus the channel progression classes) | Charisma (printed "1/2 the cleric's level + Charisma") | `ChannelEnergyResource` `5e2bba3e`, 1 | none beyond the positive channel choice | `KMG.Feats.TurnUndead.Cleric.Ability` / `.MenuChild` | native harm `279447a6`; contracts extract; native first turn (cleric) |
-| Ordinary paladin | `ChannelEnergyPaladinFeature` `cb6d55dd` (gained at 4th) | paladin level (CotW: plus the channel progression classes) | Charisma (printed) | `LayOnHandsResource` `9dedf41d`, 2 | Lawful Good caster (`AbilityCasterAlignment` copied from native harm) | `...Paladin.Ability` / `.MenuChild` | native harm `4937473d`; contracts extract; native gameplay PENDING |
-| Hospitaler | `ChannelEnergyHospitalerFeature` `a9ab1bbc` (gained at 4th) | paladin (hospitaler) level (CotW: plus the channel progression classes) | Charisma (printed "1/2 the hospitaler's level") | `ChannelEnergyHospitalerResource` `b0e0c771`, 1 | Lawful Good caster | `...Hospitaler.Ability` / `.MenuChild` | native harm `cc17243b`; contracts extract; native gameplay PENDING |
-| Empyreal sorcerer | `ChannelEnergyEmpyrealFeature` `7d49d7f5` (gained at 9th) | sorcerer level (CotW: plus the channel progression classes) | Wisdom (printed; native `ReplaceAbilityDC` targets only the native heal/harm actions, so Turn sets Wisdom itself) | `ChannelEnergyEmpyrealResource` `f9af9354`, 1 | none | `...Empyreal.Ability` / `.MenuChild` | native harm `e1536ee2`; contracts extract; native gameplay PENDING |
+| Ordinary paladin | `ChannelEnergyPaladinFeature` `cb6d55dd` (gained at 4th) | paladin level (CotW: plus the channel progression classes) | Charisma (printed) | `LayOnHandsResource` `9dedf41d`, 2 | Lawful Good caster (`AbilityCasterAlignment` copied from native harm) | `...Paladin.Ability` / `.MenuChild` | native harm `4937473d`; contracts extract; `041617Z` single-source, multiclass, resisted and empty attempts; two uses per cast |
+| Hospitaler | `ChannelEnergyHospitalerFeature` `a9ab1bbc` (gained at 4th) | paladin (hospitaler) level (CotW: plus the channel progression classes) | Charisma (printed "1/2 the hospitaler's level") | `ChannelEnergyHospitalerResource` `b0e0c771`, 1 | Lawful Good caster | `...Hospitaler.Ability` / `.MenuChild` | native harm `cc17243b`; contracts extract; `041617Z` qualifying archetype and live debit |
+| Empyreal sorcerer | `ChannelEnergyEmpyrealFeature` `7d49d7f5` (gained at 9th) | sorcerer level (CotW: plus the channel progression classes) | Wisdom (printed; native `ReplaceAbilityDC` targets only the native heal/harm actions, so Turn sets Wisdom itself) | `ChannelEnergyEmpyrealResource` `f9af9354`, 1 | none | `...Empyreal.Ability` / `.MenuChild` | native harm `e1536ee2`; contracts extract; `041617Z` Wisdom-based cast, DC 20 and one use |
 | Ordinary paladin, CotW extra-channel route (owner amendment 1) | `ChannelEnergyPaladinFeature` `cb6d55dd` | as the paladin | Charisma | CotW `PaladinExtraChannelResource` `e5995b06`, 1 (the pool CotW's Extra Channel (Paladin) feat raises; 0 without it) | Lawful Good caster (copied from CotW's `PaladinChannelEnergyHarmUndeadExtra` `c2d7e09f`) | `KMG.Feats.TurnUndead.PaladinExtra.MenuChild` only (exists only when CotW defines the route) | CotW extra harm; contracts and gameplay extract (CotW run) |
 
 Damage dice progressions (Hospitaler starting at 4th, Empyreal at 9th) are not
@@ -892,26 +892,73 @@ rerun in both profiles. Every transaction restored game settings and
 verified the owner installation and saves. Earlier native receipts retain
 their original producer identities.
 
+### Focused final review follow-up
+
+The earlier wizard fear removal in `040627Z` is accounted for by the native
+wizard effect’s own successful repeat save. The same target
+`bed59101-181d-4f99-9ab1-cd992eac2ee9` rolled sequence 1 at game time
+43267.89 with DC 11, natural 14 and total 112. The reason was the native
+`FrightenedUndead` fact `1265c0b27ef559c4e980a900dfc68d1e`. The later Turn
+Undead save at sequence 5 and game time 43269.63 had a distinct context,
+DC 16, natural 2 and total 102. `BuffStatusCondition.OnNewRound` removes its
+own fact on a successful save. The earlier fixture’s assertion and failed
+receipt remain in the historical record.
+
+The [installed census reconciliation](evidence/turn-undead/census-reconciliation.json)
+links all 30 stock fallback records and 17 installed undead cyclopes to
+their native templates, class grants, spell lists or named story identities.
+Six fighter or barbarian variants retain native martial progression. The
+owner’s existing decision keeps those units on the zombie family rule and
+retains the four spellcasting priest exceptions. A future rules change
+would need a specific decision about extending the priest exception to the
+martial templates. The other three settled identities also retain their
+explicit rules. The audit uses the installed 2.1.7b asset graph independently
+of the product classifier.
+
 ### Final acceptance index
 
-The rows below index the final observations and the earlier accepted native
-evidence. Native observations retain their own package, observer and restore
-identities in the corresponding evidence record.
+Each row gives the current disposition and supporting evidence. The run
+identifiers refer to [final native observations](evidence/turn-undead/final-native-observations.json)
+or [retained first-turn and registration observations](evidence/turn-undead/native-runs.json).
 
-| Rows | Coverage |
-| --- | --- |
-| TU-01 to TU-04 | The record covers the isolated worktree and final enrollment, installed Harmony12 and 2.1.7b contracts, four sources, and the vanilla and CotW undead census. The 30 default-intelligent rows and the agreed classification boundaries remain explicit. |
-| TU-05 to TU-07 | Native feat selection and rendering, rejection controls for the negative-only cleric, fighter and permission-only owner, before/after source qualification, and actual alternate-archetype casts. |
-| TU-08 to TU-12 | Exact group cast debits, empty and resisted attempts, exhausted-source refusal, no acquisition/save/restart refill, and independent multiclass selection and pools. |
-| TU-13 to TU-16 | Native standard-action expenditure in both combat modes, range and footprint delivery, living negative-affinity control, and retained allied/hostile Selective Channel observations. Opportunity-attack traces cover the fixture position. |
-| TU-17 to TU-21 | Actual initial outcomes, sustained mindless flight, intelligent recovery in both combat modes, retained full-minute expiry, and cleric DCs at different levels and Charisma values. The native tooltip renders the source's formula. |
-| TU-22 to TU-24 | Installed resistance and CotW modifier memberships with native initial/recovery saves, separate Frightened condition immunity, and preserved altered HP and factions. |
-| TU-25 | Native save and fresh load preserve both named effects, ownership, source and remaining duration. The next intelligent recovery uses the saved context. |
-| TU-26 | The retained native wizard fear fact survives a successful save against Turn. Same-effect replacement uses the retained native `FrightenedUndead` stacking mode and the owned component's reference-counted condition removal. |
-| TU-27 to TU-29 | Rendered eligible CotW submenu and vanilla action, existing native channel actions, displayed Turn tooltip and disabled empty state, and persistent hotbar action. |
-| TU-30 and TU-31 | Native respec, loss of channel, two fresh module transitions, and the existing wizard turning action and pool alongside the cleric route. |
-| TU-32 to TU-35 | Exact vanilla and CotW versions, live modifier and affinity behavior, retained idempotent publication/rollback evidence and restarted offer counts, and both supplied art consumers rendered in game. Subjective artwork approval remains with the owner. |
-| TU-36 | See the exact final package and review-controller receipts. |
+| ID | Status | Evidence and remaining observation |
+| --- | --- | --- |
+| TU-01 | PASS | Intake `5236e51a`, dedicated worktree, draft PR #230, and final enrollment. |
+| TU-02 | PASS | Installed 2.1.7b method identities and blueprints in the two profile contract extracts. |
+| TU-03 | PASS | Source table, `041617Z` four-source gameplay, and retained `025441Z` CotW extra-channel route. |
+| TU-04 | NOT RUN | `043955Z` and `045002Z` enumerate installed identities. Independent reconciliation of the identified fallback and other cyclops families is pending. |
+| TU-05 | PASS | `041617Z` native acquisition. `043955Z` renders the selectable row and reloads the persisted feat. |
+| TU-06 | PASS | `041617Z` rejects the negative cleric, fighter, and generic permission/marker controls through the general selection. |
+| TU-07 | PASS | `041617Z` records pre/post grant and source-specific native casts for paladin, Hospitaler, and Empyreal. |
+| TU-08 | PASS | `041617Z` records grouped saves and one payment per cast for all four source costs. |
+| TU-09 | PASS | `041617Z` observes exhausted cleric refusal, funded paladin availability, and the native paladin alignment restriction. |
+| TU-10 | PASS | `041617Z` observes a valid two-target resisted cast and a paid empty-area attempt. |
+| TU-11 | NOT RUN | `043955Z` verifies reload and module transitions. A partly spent acquisition and rebuilt native menu are pending. |
+| TU-12 | PASS | `041617Z` records separately selected cleric and paladin casts, DCs, and pools, plus exhaustion. |
+| TU-13 | NOT RUN | `043955Z` spends six seconds of standard cooldown in turn-based mode. Flight during the affected turn and the threatened-caster contract are pending. |
+| TU-14 | PASS | `045808Z` and `045952Z` exercise both sides of the native 30-foot boundary with target footprint included. |
+| TU-15 | PASS | `045952Z` excludes a living CotW affinity target that native positive harm includes. |
+| TU-16 | PASS | Retained `031853Z` selective step exercises allied and hostile undead with and without Selective Channel. |
+| TU-17 | NOT RUN | Retained `031853Z` establishes native initial success and failed real-time flight. Turn-based displacement after a failed save is pending. |
+| TU-18 | PASS | Retained `031853Z` shows mental classification and no further saves during the mindless skeleton's active effect. |
+| TU-19 | NOT RUN | `043955Z` records native turn-based recovery and no extra debit. The affected turn's flight and the classification audit remain pending. |
+| TU-20 | PASS | Retained `031853Z` measures the full native effect expiry. `043955Z` confirms remaining duration survives a fresh process. |
+| TU-21 | NOT RUN | `041617Z` records actual class-level and Charisma-based DCs. Tooltip confirmation on a deliberate preview/rolled DC mismatch is pending. |
+| TU-22 | NOT RUN | `045808Z` and `045952Z` establish ordinary resistance on both saves, the CotW +6 combined DC, and no contribution from the negative-only Xavorn modifier. Bypass and contextual provider rolls are pending. |
+| TU-23 | NOT RUN | `045808Z` verifies ordinary undead remain turnable and explicit Frightened immunity prevents the condition. The installed Sun-domain resistance bypass is pending. |
+| TU-24 | NOT RUN | `045808Z` verifies unchanged HP and allegiance. A susceptible mortal undead control is pending. |
+| TU-25 | PASS | `043955Z` and its save/reload link bind both saved targets, owner, DC, duration, resource amount, and native intelligent recovery. |
+| TU-26 | NOT RUN | `040331Z` preserves the independent wizard fear across a successful Turn save. The `040627Z` native wizard save accounts for its earlier removal. Owned recovery and two-caster replacement are pending. |
+| TU-27 | NOT RUN | `045002Z` renders one eligible CotW child and its existing harm sibling. Native ineligible-menu, activation, and pinning observations are pending. |
+| TU-28 | NOT RUN | `043955Z` renders the vanilla direct action and tooltip. Ordinary palette discovery and native activation are pending. |
+| TU-29 | NOT RUN | `043955Z` verifies the vanilla pin through reload and a rendered empty-resource slot. Native drag/pinning and CotW-child reload are pending. |
+| TU-30 | PASS | `043955Z` verifies native respec, source-loss refusal, module-off saved-owner behavior, and singular offer after reenabling. |
+| TU-31 | PASS | `045002Z` observes native wizard turning and an independent cleric channel action using distinct pools. |
+| TU-32 | NOT RUN | `045002Z` runs on the installed CotW profile, and `043955Z` runs without CotW. Contextual resistance and the actual menu route are pending. |
+| TU-33 | PASS | `045952Z` verifies both existing channel actions and the living affinity control. Earlier contracts verify the Turn identity is absent from CotW damage-channel extensions. |
+| TU-34 | PASS | Retained registration and rollback observations plus the `043955Z` fresh-process publication and module offer counts. |
+| TU-35 | NOT RUN | `043955Z` and `045002Z` show both supplied sprites at their intended consumers. Ineligible, learned-feat, and active-status views are pending. |
+| TU-36 | NOT RUN | The exact candidate and focused gate are recorded. Final independent acceptance and owner handoff remain pending. |
 
 ## Intermediate acceptance evidence index
 

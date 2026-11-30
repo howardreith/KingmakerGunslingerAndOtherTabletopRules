@@ -6,8 +6,11 @@ using Kingmaker;
 using Kingmaker.Assets.UI.LevelUp;
 using Kingmaker.Blueprints;
 using Kingmaker.Blueprints.Classes;
+using Kingmaker.Blueprints.Facts;
 using Kingmaker.EntitySystem.Entities;
 using Kingmaker.UI.ActionBar;
+using Kingmaker.UI.DragNDrop;
+using Kingmaker.UI.ServiceWindow.CharacterScreen;
 using Kingmaker.UI.LevelUp;
 using Kingmaker.UI.LevelUp.Phase;
 using Kingmaker.UI.Selection;
@@ -15,11 +18,15 @@ using Kingmaker.UI.Tooltip;
 using Kingmaker.UI.UnitSettings;
 using Kingmaker.UnitLogic;
 using Kingmaker.UnitLogic.Abilities;
+using Kingmaker.UnitLogic.Abilities.Blueprints;
 using Kingmaker.UnitLogic.Class.LevelUp;
+using Kingmaker.UnitLogic.Commands;
 using Kingmaker.View;
 using Newtonsoft.Json.Linq;
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.EventSystems;
+using TMPro;
 
 namespace KmgLoaderCompatHarness
 {
@@ -27,7 +34,7 @@ namespace KmgLoaderCompatHarness
     {
         private Action restorePresentation;
 
-        private IEnumerable<object> FinalFeatPresentation()
+        private IEnumerable<object> FinalFeatPresentation(bool eligible = true)
         {
             var game = Game.Instance;
             var screen = game.UI.CharacterBuildController;
@@ -40,9 +47,9 @@ namespace KmgLoaderCompatHarness
             var caster = FinalCaster("FeatView", Kingmaker.Enums.Alignment.NeutralGood);
             var cleric = Blueprint<BlueprintCharacterClass>(ClericClass);
             var fighter = Blueprint<BlueprintCharacterClass>(FighterClass);
-            Level(caster, cleric, 1);
+            Level(caster, eligible ? cleric : fighter, 1);
             Level(caster, fighter, 1);
-            if (!caster.Descriptor.HasFact(Blueprint<BlueprintFeature>(ChannelPositive)))
+            if (eligible && !caster.Descriptor.HasFact(Blueprint<BlueprintFeature>(ChannelPositive)))
                 caster.Descriptor.AddFact(Blueprint<BlueprintFeature>(ChannelPositive));
             typeof(UnitProgressionData).GetProperty("Experience").SetValue(caster.Descriptor.Progression,
                 game.BlueprintRoot.Progression.XPTable.GetBonus(3), null);
@@ -116,16 +123,17 @@ namespace KmgLoaderCompatHarness
                 if (!selection.Toggle.isOn) selection.Toggle.isOn = true;
                 switcher.OnChangeSelectedItem(selection);
                 for (int frame = 0; frame < 24; frame++) yield return null;
+                if (!eligible)
+                {
+                    var filter = (CharBSelectorFilter)Member(selector, "Filter");
+                    var showAll = filter == null ? null : (Toggle)Member(filter, "m_ShowAllButton");
+                    if (showAll == null) { problems.Add("the native feat view lacks the Show All control"); yield break; }
+                    showAll.isOn = true;
+                    for (int frame = 0; frame < 18; frame++) yield return null;
+                }
                 var row = selector.SelectorLayerBody.SelectorItems.SingleOrDefault(item => item != null && item.gameObject.activeInHierarchy && item.Feature?.Feature == Feat);
                 if (row == null) { problems.Add("no native Turn Undead feat row rendered"); yield break; }
-                Canvas.ForceUpdateCanvases();
-                var scroll = row.GetComponentInParent<ScrollRect>();
-                if (scroll != null && scroll.content != null && scroll.viewport != null)
-                {
-                    float over = scroll.content.rect.height - scroll.viewport.rect.height;
-                    float distance = -scroll.content.InverseTransformPoint(row.transform.position).y - scroll.viewport.rect.height * 0.5f;
-                    if (over > 0f) scroll.verticalNormalizedPosition = 1f - Mathf.Clamp01(distance / over);
-                }
+                RevealRow(row.transform);
                 for (int frame = 0; frame < 12; frame++) yield return null;
                 var icon = (Image)Member(row, "m_ItemIcon");
                 record["guid"] = Feat.AssetGuid;
@@ -134,125 +142,326 @@ namespace KmgLoaderCompatHarness
                 record["activeIconMatches"] = icon != null && icon.isActiveAndEnabled && icon.sprite == Feat.Icon;
                 var photos = new JArray();
                 record["screenshots"] = photos;
-                if (!(bool)record["activeIconMatches"] || !(bool)record["selectable"])
-                    problems.Add("the native feat row lacked the eligible Turn Undead icon or was disabled");
-                foreach (object step in CaptureFinalView(photos, "turn-undead-feat")) yield return step;
+                if (!(bool)record["activeIconMatches"] || (bool)record["selectable"] != eligible)
+                    problems.Add("the native feat row did not show the supplied icon and expected qualification state");
+                foreach (object step in CaptureFinalView(photos, eligible ? "turn-undead-feat" : "turn-undead-feat-ineligible")) yield return step;
             }
             finally { restorePresentation(); }
         }
 
         private IEnumerable<object> FinalPresentation()
         {
-            var manager = SelectionManager.Instance;
+            var game = Game.Instance;
             var bar = ActionBarManager.Instance;
-            if (manager == null || bar == null || string.IsNullOrEmpty(evidenceDirectory))
+            var main = game.Player.MainCharacter.Value;
+            var group = bar?.Group.GroupElements.SingleOrDefault(value => value.SlotType == ActionBarSlotType.ActivatableAbility);
+            if (group == null || DragNDropManager.Instance == null || game.Player.IsInCombat ||
+                string.IsNullOrEmpty(evidenceDirectory) || SelectionManager.Instance.GetSingleSelectedUnit() != main ||
+                !(main.UISettings.GetSlot(TurnPinSlot, main) is MechanicActionBarSlotEmpty) || main.Descriptor.HasFact(Feat))
             {
-                problems.Add("presentation needs the native HUD, selection manager and guarded evidence directory");
+                problems.Add("the isolated HUD needs the selected main character, a native abilities palette and an empty hotbar slot");
                 yield break;
             }
 
-            Game.Instance.IsPaused = true;
-            UnitEntityData main = Game.Instance.Player.MainCharacter.Value;
-            Level(main, Blueprint<BlueprintCharacterClass>(ClericClass), 4);
-            var channel = Blueprint<BlueprintFeature>(ChannelPositive);
-            if (!main.Descriptor.HasFact(channel)) main.Descriptor.AddFact(channel);
-            if (!main.Descriptor.HasFact(Feat)) main.Descriptor.AddFact(Feat);
+            game.IsPaused = true;
+            SilenceArea();
+            var cleric = Blueprint<BlueprintCharacterClass>(ClericClass);
+            var fighter = Blueprint<BlueprintCharacterClass>(FighterClass);
             var resource = Blueprint<BlueprintAbilityResource>(ChannelResource);
-            main.Descriptor.Resources.Restore(resource);
-            AbilityData action = ActionData(main, "Cleric");
-            if (action == null || !action.IsAvailableForCast)
-            {
-                problems.Add("no available cleric action for the native presentation fixture");
-                yield break;
-            }
-
-            int index = TurnPinSlot;
-            var ui = main.UISettings;
-            var old = ui.GetSlot(index, main);
-            if (!(old is MechanicActionBarSlotEmpty) || !ReferenceEquals(manager.GetSingleSelectedUnit(), main))
-            {
-                problems.Add("the native HUD needs the selected main character and an empty final fixture hotbar slot");
-                yield break;
-            }
-
-            int before = main.Descriptor.Resources.GetResourceAmount(resource);
-            var visuals = new JObject { ["ability"] = action.Blueprint.AssetGuid, ["featIcon"] = SpriteRow(Feat.Icon) };
-            result["visuals"] = visuals;
+            var expectedChild = (BlueprintAbility)Member(SourceOf("Cleric"), "MenuChild");
+            var parent = expectedChild.Parent;
+            var ownedBlueprint = parent == null ? Direct("Cleric") : expectedChild;
             var photos = new JArray();
-            visuals["screenshots"] = photos;
-            bool submenu = action.Blueprint.Parent != null;
-            AbilityData displayed = submenu ? new AbilityData(main.Descriptor.Abilities.GetAbility(action.Blueprint.Parent)) : action;
-            ActionBarIndexSlot parentSlot = null;
-            ActionBarSpellsGroup menu = null;
-            TooltipTrigger shownTooltip = null;
+            var visuals = new JObject { ["screenshots"] = photos, ["ability"] = ownedBlueprint.AssetGuid,
+                ["featIcon"] = SpriteRow(Feat.Icon), ["palette"] = group.SlotType.ToString(),
+                ["terminalFixture"] = true, ["entryCharacterLevel"] = main.Descriptor.Progression.CharacterLevel,
+                ["entryClericLevel"] = main.Descriptor.Progression.GetClassLevel(cleric),
+                ["entryChannelPool"] = main.Descriptor.Resources.GetResourceAmount(resource) };
+            result["visuals"] = visuals;
+
+            FinalLevel(main, cleric, 2, channel: true);
+            Level(main, fighter, 2 - main.Descriptor.Progression.GetClassLevel(fighter));
+            Level(main, cleric, 4 - main.Descriptor.Progression.GetClassLevel(cleric));
+            main.Stats.Charisma.BaseValue = 16;
+            var menu = default(ActionBarSpellsGroup);
+            var tooltip = default(TooltipTrigger);
             restorePresentation = () =>
             {
-                if (shownTooltip != null) shownTooltip.OnPointerExit(null);
+                if (tooltip != null) tooltip.OnPointerExit(null);
                 if (menu != null && menu.gameObject.activeInHierarchy) menu.Hide(true);
-                main.Descriptor.Resources.Restore(resource);
-                ui.SetSlot(old, index);
-                ui.SetDirty();
+                if (group.ToggleState) group.OnClick();
                 restorePresentation = null;
             };
             try
             {
-                ui.SetSlot(new MechanicActionBarSlotAbility { Unit = main, Ability = displayed }, index);
-                ui.SetDirty();
+                if (!group.ToggleState) group.OnClick();
                 for (int frame = 0; frame < 20; frame++) yield return null;
-                parentSlot = PinnedView(bar, displayed);
-                if (parentSlot == null) { problems.Add("installed test slot did not render in the native hotbar"); yield break; }
-
-                if (submenu)
+                if (parent != null)
                 {
-                    typeof(ActionBarIndexSlot).GetMethod("OnToggleGroupClick", Any).Invoke(parentSlot, null);
+                    ActionBarGroupSlot before = PaletteSlot(group, parent);
+                    if (before == null) { problems.Add("the native positive-channel wrapper was absent before acquiring Turn"); yield break; }
+                    before.OnToggleGroupClick();
                     for (int frame = 0; frame < 20; frame++) yield return null;
-                    menu = parentSlot.GetComponentsInChildren<ActionBarSpellsGroup>(true).FirstOrDefault(group => group.gameObject.activeInHierarchy);
-                    if (menu == null) { problems.Add("native variant submenu did not render for the cleric channel wrapper"); yield break; }
-                    ActionBarSpontaneousConvertedSlot[] children = menu.GetComponentsInChildren<ActionBarSpontaneousConvertedSlot>(false);
-                    var row = children.SingleOrDefault(child =>
-                        (child.MechanicSlot as MechanicActionBarSlotSpontaneusConvertedSpell)?.Spell?.Blueprint == action.Blueprint);
-                    visuals["submenuEntries"] = Strings(children.Select(child =>
-                        (child.MechanicSlot as MechanicActionBarSlotSpontaneusConvertedSpell)?.Spell?.Blueprint?.AssetGuid).Where(guid => guid != null));
-                    if (row == null) { problems.Add("the real channel submenu did not show the Turn Undead child"); yield break; }
-                    visuals["submenuIcon"] = SpriteRow(row.MechanicSlot.GetIcon());
-                    foreach (object step in CaptureFinalView(photos, "turn-undead-submenu")) yield return step;
+                    menu = (ActionBarSpellsGroup)Member(before, "SubGroup");
+                    var children = MenuRows(menu);
+                    visuals["beforeFeatMenu"] = Strings(children.Select(row => SlotAbility(row).Blueprint.AssetGuid));
+                    if (children.Length == 0 || children.Any(row => SlotAbility(row).Blueprint == ownedBlueprint))
+                        problems.Add("the pre-feat native menu was missing or already showed Turn Undead");
+                    foreach (object step in CaptureFinalView(photos, "turn-undead-menu-before-feat")) yield return step;
                     menu.Hide(true);
-                    ui.SetSlot(new MechanicActionBarSlotAbility { Unit = main, Ability = action }, index);
-                    ui.SetDirty();
-                    for (int frame = 0; frame < 20; frame++) yield return null;
-                    parentSlot = PinnedView(bar, action);
-                    if (parentSlot == null) { problems.Add("the pinned execution variant did not appear in the hotbar"); yield break; }
                 }
+                else if (PaletteSlot(group, ownedBlueprint) != null)
+                    problems.Add("the native abilities palette showed Turn before acquiring the feat");
 
-                Sprite icon = parentSlot.MechanicSlot.GetIcon();
-                visuals["executionIcon"] = SpriteRow(icon);
-                visuals["matchingDrawnImages"] = parentSlot.GetComponentsInChildren<Image>(false).Count(image => image.enabled && image.sprite == icon);
-                if (icon == null || icon != action.Icon || icon == Feat.Icon || (int)visuals["matchingDrawnImages"] == 0)
-                    problems.Add("the drawn hotbar image did not match the distinct execution sprite");
-                shownTooltip = (TooltipTrigger)Member(parentSlot, "Tooltip");
-                if (shownTooltip == null) { problems.Add("the native hotbar action has no tooltip trigger"); yield break; }
-                shownTooltip.ShowTooltipManual(true);
+                if (group.ToggleState) group.OnClick();
+                main.Descriptor.Resources.Restore(resource);
+                main.Descriptor.Resources.Spend(resource, 1);
+                visuals["acquisition"] = FinalLevel(main, cleric, 1, learn: true);
+                if (!main.Descriptor.HasFact(Feat)) yield break;
+                main.Descriptor.Resources.Spend(resource, 1);
+                int beforeRebuild = main.Descriptor.Resources.GetResourceAmount(resource);
+                int maximum = resource.GetMaxAmount(main.Descriptor);
+                if (!group.ToggleState) group.OnClick();
                 for (int frame = 0; frame < 20; frame++) yield return null;
-                visuals["tooltipAbility"] = shownTooltip.Data?.AbilityData?.Blueprint?.AssetGuid;
-                visuals["abilityName"] = action.Name;
-                visuals["cost"] = action.ResourceCost;
-                visuals["preparedPool"] = before;
+                var source = PaletteSlot(group, parent ?? ownedBlueprint);
+                if (source == null) { problems.Add("the native abilities palette did not show the correct source after normal acquisition"); yield break; }
+                ActionBarSlot rowToUse = source;
+                if (parent != null)
+                {
+                    source.OnToggleGroupClick();
+                    for (int frame = 0; frame < 20; frame++) yield return null;
+                    menu = (ActionBarSpellsGroup)Member(source, "SubGroup");
+                    var children = MenuRows(menu);
+                    visuals["afterFeatMenu"] = Strings(children.Select(row => SlotAbility(row).Blueprint.AssetGuid));
+                    rowToUse = children.SingleOrDefault(row => SlotAbility(row).Blueprint == ownedBlueprint);
+                    var kept = Strings(children.Where(row => SlotAbility(row).Blueprint != ownedBlueprint)
+                        .Select(row => SlotAbility(row).Blueprint.AssetGuid));
+                    if (!JToken.DeepEquals(kept, visuals["beforeFeatMenu"]))
+                        problems.Add("normal acquisition changed the original native channel variants");
+                }
+                visuals["rebuildPoolBefore"] = beforeRebuild;
+                visuals["rebuildPoolAfter"] = main.Descriptor.Resources.GetResourceAmount(resource);
+                visuals["poolMaximum"] = maximum;
+                visuals["rebuildRows"] = rowToUse == null ? 0 : 1;
+                if (rowToUse == null || beforeRebuild <= 1 || beforeRebuild >= maximum ||
+                    (int)visuals["rebuildPoolAfter"] != beforeRebuild)
+                {
+                    problems.Add("reopening the native abilities palette did not preserve a partly spent pool and a single source row");
+                    yield break;
+                }
+                visuals["paletteIcon"] = SpriteRow(rowToUse.MechanicSlot.GetIcon());
+                foreach (object step in CaptureFinalView(photos, "turn-undead-palette")) yield return step;
+
+                var pin = bar.GetComponentsInChildren<ActionBarIndexSlot>(false).SingleOrDefault(slot => (int)Member(slot, "m_Index") == TurnPinSlot);
+                if (pin == null) { problems.Add("the native drop target is absent"); yield break; }
+                var drag = DragNDropManager.Instance;
+                var pointer = new PointerEventData(EventSystem.current) { position = pin.transform.position };
+                drag.OnBeginDrag(pointer, rowToUse.gameObject);
+                visuals["nativeDragStarted"] = DragNDropManager.IsDraggingSomething && DragNDropManager.ItemBeingDragged == rowToUse.gameObject;
+                try { drag.OnDrop(pointer, pin.gameObject); }
+                finally { drag.OnEndDrag(pointer); }
+                var action = SlotAbility(pin);
+                visuals["droppedAbility"] = action?.Blueprint.AssetGuid;
+                if (!(bool)visuals["nativeDragStarted"] || action == null || action.Blueprint != ownedBlueprint)
+                {
+                    problems.Add("the native drop handlers did not put the correct execution action on the hotbar");
+                    yield break;
+                }
+                var target = SpawnNative(ZombieLord, "HudFleeingTarget", Spot(-4, 0));
+                target.Descriptor.Faction = main.Faction;
+                target.Descriptor.State.AddCondition(UnitCondition.CantMove);
+                target.Stats.SaveWill.BaseValue = -100;
+                yield return null;
+                if (parent != null && !menu.gameObject.activeInHierarchy)
+                {
+                    source.OnToggleGroupClick();
+                    for (int frame = 0; frame < 20; frame++) yield return null;
+                    rowToUse = MenuRows(menu).SingleOrDefault(row => SlotAbility(row).Blueprint == ownedBlueprint);
+                    if (rowToUse == null) { problems.Add("the native channel child was absent when reopened for activation"); yield break; }
+                }
+                foreach (object step in ClickTurnUi(rowToUse, target, main, resource, visuals)) yield return step;
+                if (menu != null && menu.gameObject.activeInHierarchy) menu.Hide(true);
+                if (group.ToggleState) group.OnClick();
+                for (int frame = 0; frame < 20; frame++) yield return null;
+                tooltip = (TooltipTrigger)Member(pin, "Tooltip");
+                tooltip.ShowTooltipManual(true);
+                for (int frame = 0; frame < 25; frame++) yield return null;
+                Sprite icon = pin.MechanicSlot.GetIcon();
+                visuals["executionIcon"] = SpriteRow(icon);
+                // Index slots can draw a native UICornerCut foreground instead of a Unity Image.
+                var foreground = pin.ForeIcon;
+                Sprite foregroundSprite = foreground != null && foreground.isActiveAndEnabled ? foreground.overrideSprite ?? foreground.sprite : null;
+                Sprite imageSprite = pin.Icon != null && pin.Icon.isActiveAndEnabled ? pin.Icon.overrideSprite : null;
+                visuals["drawnForeground"] = SpriteRow(foregroundSprite);
+                visuals["drawnImage"] = SpriteRow(imageSprite);
+                if (icon == null || icon != action.Icon || icon == Feat.Icon || (foregroundSprite != icon && imageSprite != icon))
+                    problems.Add("the drawn hotbar image did not match the distinct execution sprite");
+                visuals["tooltipAbility"] = tooltip.Data?.AbilityData?.Blueprint?.AssetGuid;
+                visuals["previewDc"] = action.CalculateParams().DC;
+                var rendered = FindTooltipFormula();
+                visuals["renderedTooltipFormula"] = rendered;
+                if ((string)visuals["tooltipAbility"] != action.Blueprint.AssetGuid || string.IsNullOrEmpty(rendered))
+                    problems.Add("the displayed tooltip did not show the exact action and its DC formula");
                 foreach (object step in CaptureFinalView(photos, "turn-undead-hotbar-tooltip")) yield return step;
-                shownTooltip.OnPointerExit(null);
-                shownTooltip = null;
-                main.Descriptor.Resources.Spend(resource, before);
+                tooltip.OnPointerExit(null);
+                tooltip = null;
+
+                if (FleeingOn(target) != null)
+                    foreach (object step in FinalSheet(main, target, photos, visuals)) yield return step;
+                else problems.Add("the native status icon requires a target still affected by the UI cast");
+                visuals["savePool"] = main.Descriptor.Resources.GetResourceAmount(resource);
+                int amount = (int)visuals["savePool"];
+                main.Descriptor.Resources.Spend(resource, amount);
                 for (int frame = 0; frame < 20; frame++) yield return null;
                 visuals["emptyAvailable"] = action.IsAvailableForCast;
-                var disabled = (Image)Member(parentSlot, "Disable");
+                var disabled = (Image)Member(pin, "Disable");
                 visuals["emptyReportedDisabled"] = disabled != null && disabled.isActiveAndEnabled;
                 if ((bool)visuals["emptyAvailable"] || !(bool)visuals["emptyReportedDisabled"])
                     problems.Add("the rendered execution slot did not report resource exhaustion");
                 foreach (object step in CaptureFinalView(photos, "turn-undead-empty-hotbar")) yield return step;
+                main.Descriptor.Resources.Restore(resource);
+                main.Descriptor.Resources.Spend(resource, maximum - amount);
+                if (main.Descriptor.Resources.GetResourceAmount(resource) != amount)
+                    problems.Add("the pinned-action cold save did not preserve the demonstrated partly spent amount");
+                if (game.Player.IsInCombat)
+                {
+                    target.CombatState.LeaveCombat();
+                    foreach (var member in game.Player.ControllableCharacters.Where(unit => unit.CombatState.IsInCombat).ToArray())
+                        member.CombatState.LeaveCombat();
+                    game.Player.UpdateIsInCombat();
+                }
+                if (parent != null && problems.Count == 0)
+                {
+                    restorePresentation();
+                    const string label = "kmgturnundeadcotwpin";
+                    var save = new JObject { ["saveLabel"] = label };
+                    visuals["nativePinSave"] = save;
+                    foreach (object step in WriteNamedTurnSave(label, save)) yield return step;
+                }
+            }
+            finally { restorePresentation?.Invoke(); }
+        }
+
+        private static ActionBarGroupSlot PaletteSlot(ActionBarGroupElement group, BlueprintAbility ability) =>
+            group.GetComponentsInChildren<ActionBarGroupSlot>(false).SingleOrDefault(row => SlotAbility(row)?.Blueprint == ability);
+
+        private static ActionBarSpontaneousConvertedSlot[] MenuRows(ActionBarSpellsGroup menu) =>
+            menu != null && menu.gameObject.activeInHierarchy
+                ? menu.GetComponentsInChildren<ActionBarSpontaneousConvertedSlot>(false).Where(row => SlotAbility(row) != null).ToArray()
+                : new ActionBarSpontaneousConvertedSlot[0];
+
+        private static AbilityData SlotAbility(ActionBarSlot slot) => slot?.MechanicSlot?.GetContentData() as AbilityData;
+
+        private static string FindTooltipFormula() => UnityEngine.Object.FindObjectsOfType<TMP_Text>()
+            .Where(text => text.isActiveAndEnabled && text.text.Contains("DC 10 +") && text.text.Contains("Charisma"))
+            .Select(text => text.text).FirstOrDefault();
+
+        private IEnumerable<object> ClickTurnUi(ActionBarSlot slot, UnitEntityData target, UnitEntityData caster,
+            BlueprintAbilityResource resource, JObject row)
+        {
+            var action = SlotAbility(slot);
+            turnSource = action.Blueprint.AssetGuid;
+            int seq = Seq;
+            int before = caster.Descriptor.Resources.GetResourceAmount(resource);
+            slot.OnClick();
+            var command = caster.Commands.Standard as UnitUseAbility;
+            if (command != null)
+                foreach (object step in WaitFor(new ProbeCastResult { Command = command })) yield return step;
+            JArray saves = Saves(target, seq);
+            int after = caster.Descriptor.Resources.GetResourceAmount(resource);
+            row["uiCast"] = new JObject
+            {
+                ["source"] = turnSource, ["nativeCommand"] = command?.GetType().Name, ["result"] = command?.Result.ToString(),
+                ["saves"] = saves, ["poolBefore"] = before, ["poolAfter"] = after
+            };
+            if (command == null || command.Spell.Blueprint != action.Blueprint || command.Result.ToString() != "Success" ||
+                before - after != 1 || saves.Count != 1 || (int)saves[0]["dc"] != 15)
+                problems.Add("the native slot click did not queue the correct source, spend one use, and roll the expected DC 15");
+        }
+
+        private IEnumerable<object> FinalSheet(UnitEntityData caster, UnitEntityData target, JArray photos, JObject record)
+        {
+            var service = Game.Instance.UI.ServiceWindow;
+            var sheet = service.WindowTabs.SubWindowsList.Select(entry => entry.SubWindow).OfType<CharacterScreenController>().Single();
+            int originalSection = (int)Member(sheet, "m_CurrentSection");
+            if (service.WindowTabs.IsShow) { problems.Add("the native character sheet was open before the control"); yield break; }
+            service.HandleOpenCharScreen();
+            try
+            {
+                for (int frame = 0; frame < 40; frame++) yield return null;
+                sheet.SetCharacter(caster.Descriptor);
+                sheet.ShowSection(1);
+                for (int frame = 0; frame < 35; frame++) yield return null;
+                var learned = sheet.Abilities.GetComponentsInChildren<CharSComponentAbilitySlot>(false).FirstOrDefault(slot =>
+                    slot.Feature?.Blueprint == Feat || slot.BlueprintFeature == Feat);
+                var viewport = learned == null ? null : RevealRow(learned.transform);
+                for (int frame = 0; frame < 12; frame++) yield return null;
+                record["learnedFeatIcon"] = SpriteRow(learned?.Icon?.sprite);
+                record["learnedFeatVisible"] = learned?.Icon != null && learned.Icon.isActiveAndEnabled &&
+                    (viewport == null || viewport.rect.Contains(viewport.InverseTransformPoint(learned.Icon.transform.position)));
+                if (!sheet.IsShow || learned?.Icon?.sprite != Feat.Icon || !(bool)record["learnedFeatVisible"])
+                    problems.Add("the native sheet did not render the learned feat with its supplied icon");
+                foreach (object step in CaptureFinalView(photos, "turn-undead-learned-feat")) yield return step;
+
+                sheet.SetCharacter(target.Descriptor);
+                sheet.ShowSection(sheet.BuffsAndConditions.SectionGroupIndex[0]);
+                for (int frame = 0; frame < 35; frame++) yield return null;
+                var buff = FleeingOn(target);
+                var status = sheet.BuffsAndConditions.GetComponentsInChildren<CharSComponentBuffSlot>(false)
+                    .FirstOrDefault(slot => slot.Buff == buff && buff != null);
+                record["statusIcon"] = new JObject
+                {
+                    ["activeEffect"] = buff != null, ["hiddenByBlueprint"] = Fleeing.IsHiddenInUI,
+                    ["expected"] = SpriteRow(Fleeing.Icon), ["rendered"] = SpriteRow(status?.Icon?.sprite)
+                };
+                if (buff == null || Fleeing.IsHiddenInUI == (status != null) || status != null && status.Icon?.sprite != Fleeing.Icon)
+                    problems.Add("the actual affected unit did not show the designed native condition presentation");
+                foreach (object step in CaptureFinalView(photos, "turn-undead-native-fleeing-status")) yield return step;
             }
             finally
             {
-                restorePresentation();
+                sheet.SetCharacter(caster.Descriptor);
+                sheet.ShowSection(originalSection);
+                if (sheet.IsShow) service.HandleOpenCharScreen();
             }
+        }
+
+        private static RectTransform RevealRow(Transform row)
+        {
+            Canvas.ForceUpdateCanvases();
+            var scroll = row.GetComponentInParent<ScrollRect>();
+            if (scroll == null || scroll.content == null || scroll.viewport == null) return null;
+            float overflow = scroll.content.rect.height - scroll.viewport.rect.height;
+            float distance = -scroll.content.InverseTransformPoint(row.position).y - scroll.viewport.rect.height * 0.5f;
+            if (overflow > 0f) scroll.verticalNormalizedPosition = 1f - Mathf.Clamp01(distance / overflow);
+            return scroll.viewport;
+        }
+
+        private IEnumerable<object> FinalPresentationReload()
+        {
+            var main = Game.Instance.Player.MainCharacter.Value;
+            var action = ActionData(main, "Cleric");
+            var bar = ActionBarManager.Instance;
+            var resource = Blueprint<BlueprintAbilityResource>(ChannelResource);
+            var pin = action == null || bar == null ? null : PinnedView(bar, action);
+            int amount = main.Descriptor.Resources.GetResourceAmount(resource);
+            var row = new JObject
+            {
+                ["pinnedAbility"] = SlotAbility(pin)?.Blueprint.AssetGuid, ["hasFeat"] = main.Descriptor.HasFact(Feat),
+                ["pool"] = amount, ["maximum"] = resource.GetMaxAmount(main.Descriptor),
+                ["rowUsable"] = SlotAbility(pin)?.IsAvailableForCast == true
+            };
+            result["pinnedReload"] = row;
+            if (pin == null || !(bool)row["hasFeat"] || !(bool)row["rowUsable"] || amount != 3 || (int)row["maximum"] != 6)
+            {
+                problems.Add("the cold load did not retain the exact native pin and usable partly spent resource");
+                yield break;
+            }
+            SilenceArea();
+            var target = SpawnNative(Skeleton, "ReloadedPinTarget", Spot(-4, 0));
+            target.Descriptor.Faction = main.Faction;
+            yield return null;
+            foreach (object step in ClickTurnUi(pin, target, main, resource, row)) yield return step;
         }
 
         private static JObject SpriteRow(Sprite icon) => icon == null ? null : new JObject
@@ -262,7 +471,7 @@ namespace KmgLoaderCompatHarness
 
         private static ActionBarIndexSlot PinnedView(ActionBarManager bar, AbilityData ability) =>
             bar.GetComponentsInChildren<ActionBarIndexSlot>(false).FirstOrDefault(slot =>
-                (slot.MechanicSlot as MechanicActionBarSlotAbility)?.Ability?.Blueprint == ability.Blueprint &&
+                SlotAbility(slot)?.Blueprint == ability.Blueprint &&
                 (int)Member(slot, "m_Index") == TurnPinSlot);
 
         private IEnumerable<object> CaptureFinalView(JArray paths, string name)

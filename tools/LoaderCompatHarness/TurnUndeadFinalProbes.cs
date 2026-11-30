@@ -42,9 +42,22 @@ namespace KmgLoaderCompatHarness
             var casters = new Dictionary<string, UnitEntityData>();
             UnitEntityData cleric = FinalCaster("PositiveCleric", Alignment.TrueNeutral);
             FinalLevel(cleric, clericClass, 2, channel: true);
-            rows["positiveCleric"] = FinalLevel(cleric, clericClass, 1, learn: true);
-            if ((int)rows["positiveCleric"]["clericPoolBefore"] != (int)rows["positiveCleric"]["clericPoolAfter"])
-                problems.Add("learning Turn Undead changed the positive cleric's resource pool");
+            UnitEntityData matched = FinalCaster("MatchedPositiveCleric", Alignment.TrueNeutral);
+            FinalLevel(matched, clericClass, 2, channel: true);
+            var acquisitionPool = Blueprint<BlueprintAbilityResource>(ChannelResource);
+            foreach (var candidate in new[] { cleric, matched })
+            {
+                candidate.Descriptor.Resources.Restore(acquisitionPool);
+                candidate.Descriptor.Resources.Spend(acquisitionPool, 1);
+            }
+            JObject learned = FinalLevel(cleric, clericClass, 1, learn: true);
+            JObject control = FinalLevel(matched, clericClass, 1, expectSelectable: true);
+            rows["positiveCleric"] = learned;
+            rows["matchedPositiveCleric"] = control;
+            if ((int)learned["clericPoolBefore"] <= 0 || (int)learned["clericPoolBefore"] >= (int)learned["clericMaximumBefore"] ||
+                new[] { "clericPoolBefore", "clericPoolAfter", "clericMaximumBefore", "clericMaximumAfter" }
+                    .Any(key => !JToken.DeepEquals(learned[key], control[key])) || control["directGrants"].Count() != 0)
+                problems.Add("learning Turn Undead did not preserve the partly spent pool relative to the matched native level-up");
             casters.Add("Cleric", cleric);
 
             UnitEntityData negative = FinalCaster("NegativeCleric", Alignment.NeutralEvil);
@@ -68,7 +81,14 @@ namespace KmgLoaderCompatHarness
                 int featLevel = grantLevel == 9 ? 11 : 5;
                 FinalLevel(caster, characterClass, preGrantLevel - 1, archetype: archetype);
                 rows[source.Kind + "Before"] = FinalLevel(caster, characterClass, 1, inspectOnly: true);
-                FinalLevel(caster, characterClass, featLevel - preGrantLevel);
+                if (source.Kind == "Empyreal")
+                {
+                    FinalLevel(caster, characterClass, 2);
+                    rows["EmpyrealChannelGrant"] = FinalLevel(caster, characterClass, 1,
+                        progressionGrant: Blueprint<BlueprintFeature>(source.Feature));
+                    Level(caster, characterClass, 1);
+                }
+                else FinalLevel(caster, characterClass, featLevel - preGrantLevel);
                 rows[source.Kind] = FinalLevel(caster, characterClass, 1, learn: true);
                 casters.Add(source.Kind, caster);
             }
@@ -210,7 +230,7 @@ namespace KmgLoaderCompatHarness
         }
 
         private JObject FinalLevel(UnitEntityData unit, BlueprintCharacterClass characterClass, int count,
-            BlueprintArchetype archetype = null, bool? channel = null, bool learn = false, bool inspectOnly = false)
+            BlueprintArchetype archetype = null, bool? channel = null, bool learn = false, bool inspectOnly = false, bool expectSelectable = false, BlueprintFeature progressionGrant = null)
         {
             JObject row = null;
             for (int level = 0; level < count; level++)
@@ -227,38 +247,76 @@ namespace KmgLoaderCompatHarness
                     if (channel.HasValue && level == 0)
                         SelectClericChannel(controller, channel.Value);
 
+                    string progressionSelection = progressionGrant == null ? null : SelectProgressionGrant(controller, progressionGrant);
                     FeatureSelectionState selection = controller.State.Selections.FirstOrDefault(s => !s.Selected &&
                         (s.Selection as BlueprintScriptableObject)?.AssetGuid == BasicFeatSelection);
                     var items = selection == null ? new IFeatureSelectionItem[0] : selection.Selection
                         .ExtractSelectionItems(controller.Unit, controller.Preview).Where(i => i != null && i.Feature == Feat).ToArray();
                     bool selectable = items.Length == 1 && selection.Selection.CanSelect(controller.Preview, controller.State, selection, items[0]);
                     bool selected = learn && selectable && controller.SelectFeature(selection, items[0]);
-                    if ((learn || inspectOnly || count == 1) && (selection == null || selectable != learn || learn && !selected))
+                    bool matchedFeat = false;
+                    if (expectSelectable && selection != null)
+                    {
+                        var toughness = Blueprint<BlueprintFeature>("d09b20029e9abfe4480b356c92095623");
+                        var matchedItem = selection.Selection.ExtractSelectionItems(controller.Unit, controller.Preview)
+                            .SingleOrDefault(item => item != null && item.Feature == toughness);
+                        matchedFeat = matchedItem != null && selection.Selection.CanSelect(controller.Preview, controller.State, selection, matchedItem) &&
+                            controller.SelectFeature(selection, matchedItem);
+                        if (!matchedFeat) problems.Add("the matched native level-up could not select Toughness");
+                    }
+                    if ((learn || inspectOnly || count == 1 && progressionGrant == null) && (selection == null || selectable != (learn || expectSelectable) || learn && !selected))
                         problems.Add(unit.Blueprint.name + ": unexpected Turn Undead result in general feat selection at level " +
                             (unit.Descriptor.Progression.CharacterLevel + 1));
-                    int before = unit.Descriptor.Resources.GetResourceAmount(Blueprint<BlueprintAbilityResource>(ChannelResource));
+                    var resource = Blueprint<BlueprintAbilityResource>(ChannelResource);
+                    int before = unit.Descriptor.Resources.GetResourceAmount(resource);
+                    int maximumBefore = resource.GetMaxAmount(unit.Descriptor);
                     if (!inspectOnly)
                         typeof(LevelUpController).GetMethod("ApplyLevelup", Any).Invoke(controller, new object[] { unit.Descriptor });
                     row = new JObject
                     {
                         ["class"] = characterClass.AssetGuid, ["classLevel"] = unit.Descriptor.Progression.GetClassLevel(characterClass),
                         ["generalSelection"] = selection != null, ["featItems"] = items.Length, ["selectable"] = selectable,
-                        ["selected"] = selected, ["hasFeat"] = unit.Descriptor.HasFact(Feat),
+                        ["selected"] = selected, ["matchedToughnessSelected"] = matchedFeat, ["hasFeat"] = unit.Descriptor.HasFact(Feat),
                         ["alignment"] = unit.Descriptor.Alignment.Value.ToString(),
                         ["sources"] = Strings(ExpectedSources.Where(s => unit.Descriptor.HasFact(Blueprint<BlueprintFeature>(s.Feature))).Select(s => s.Kind)),
                         ["directGrants"] = Strings(ExpectedSources.Where(s => unit.Descriptor.Abilities.GetAbility(Direct(s.Kind)) != null).Select(s => s.Kind)),
                         ["clericPoolBefore"] = before,
-                        ["clericPoolAfter"] = unit.Descriptor.Resources.GetResourceAmount(Blueprint<BlueprintAbilityResource>(ChannelResource)),
+                        ["clericPoolAfter"] = unit.Descriptor.Resources.GetResourceAmount(resource),
+                        ["clericMaximumBefore"] = maximumBefore,
+                        ["clericMaximumAfter"] = resource.GetMaxAmount(unit.Descriptor),
                         ["positivePermission"] = unit.Descriptor.HasFact(Blueprint<BlueprintUnitFact>(PositivePermission)),
                         ["channelMarker"] = unit.Descriptor.HasFact(Blueprint<BlueprintUnitFact>(ChannelMarker)),
                         ["negativeChannel"] = unit.Descriptor.HasFact(Blueprint<BlueprintFeature>(NegativeChannel))
                     };
+                    if (progressionGrant != null)
+                    {
+                        row["progressionGrant"] = progressionGrant.AssetGuid;
+                        row["progressionSelection"] = progressionSelection;
+                        row["progressionFactPresent"] = unit.Descriptor.HasFact(progressionGrant);
+                        if (!(bool)row["progressionFactPresent"])
+                            problems.Add("the native progression did not grant " + progressionGrant.name);
+                    }
                     if (learn && (!unit.Descriptor.HasFact(Feat) || row["directGrants"].Count() != 1))
                         problems.Add(unit.Blueprint.name + ": applying the selected feat did not create exactly one source action");
                 }
                 finally { controller.Cancel(); }
             }
             return row;
+        }
+
+        private static string SelectProgressionGrant(LevelUpController controller, BlueprintFeature feature)
+        {
+            if (controller.Preview.Progression.Features.HasFact(feature)) return "automatic";
+            // CotW bloodline mutations give the standard Empyreal channel as an explicit choice at this level.
+            foreach (var state in controller.State.Selections.Where(state => !state.Selected).ToArray())
+            {
+                var choice = state.Selection.ExtractSelectionItems(controller.Unit, controller.Preview)
+                    .SingleOrDefault(item => item != null && item.Feature == feature);
+                if (choice != null && state.Selection.CanSelect(controller.Preview, controller.State, state, choice) &&
+                    controller.SelectFeature(state, choice))
+                    return ((BlueprintScriptableObject)state.Selection).AssetGuid;
+            }
+            return null;
         }
 
         private static void SelectClericChannel(LevelUpController controller, bool positive)
