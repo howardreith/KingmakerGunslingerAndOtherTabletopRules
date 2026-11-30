@@ -168,8 +168,7 @@ namespace KingmakerGunslinger.DomainTests
                 runtime.Contains("value.Source.Name"),
                 "The native BonusSource cannot resolve the player-facing Bodyguard label.");
 
-            string il = Read("artifacts", "inspection", "bodyguard-native",
-                "Assembly-CSharp.il");
+            string il = NativeContractIl.Text;
             foreach (string token in new[]
             {
                 "RuleCalculateAC::BonusSources",
@@ -276,8 +275,7 @@ namespace KingmakerGunslinger.DomainTests
 
         internal static void ImmediateActionAssemblyContractIsExact()
         {
-            string il = Read("artifacts", "inspection", "bodyguard-native",
-                "Assembly-CSharp.il");
+            string il = NativeContractIl.Text;
             foreach (string token in new[]
             {
                 "HasSwiftAction() cil managed",

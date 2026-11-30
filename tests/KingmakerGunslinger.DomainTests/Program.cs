@@ -175,12 +175,12 @@ namespace KingmakerGunslinger.DomainTests
             Case("firearm-descriptions.enchantment-sentences", FirearmItemDescriptionTests.EnchantmentSentencesStayTruthful),
             Case("firearm-descriptions.composition-policy", FirearmItemDescriptionTests.DescriptionCompositionUsesSharedClauses),
             Case("firearm-descriptions.no-internal-notes", FirearmItemDescriptionTests.SourcesCarryNoInternalNotes),
-            Case("fiery-foundation.NativeStatContract", FieryGlareFoundationTests.NativeStatContract),
+            NativeIlCase("fiery-foundation.NativeStatContract", FieryGlareFoundationTests.NativeStatContract),
             Case("fiery-foundation.AbsentControl", FieryGlareFoundationTests.AbsentControl),
             Case("fiery-foundation.OffControl", FieryGlareFoundationTests.OffControl),
-            Case("fiery-foundation.SuccessExactlyTen", FieryGlareFoundationTests.SuccessExactlyTen),
-            Case("fiery-foundation.FailureRollsNormally", FieryGlareFoundationTests.FailureRollsNormally),
-            Case("fiery-foundation.CombatCompatible", FieryGlareFoundationTests.CombatCompatible),
+            NativeIlCase("fiery-foundation.SuccessExactlyTen", FieryGlareFoundationTests.SuccessExactlyTen),
+            NativeIlCase("fiery-foundation.FailureRollsNormally", FieryGlareFoundationTests.FailureRollsNormally),
+            NativeIlCase("fiery-foundation.CombatCompatible", FieryGlareFoundationTests.CombatCompatible),
             Case("fiery-foundation.DialogueStatCompatible", FieryGlareFoundationTests.DialogueStatCompatible),
             Case("fiery-foundation.BluffUnaffected", FieryGlareFoundationTests.BluffUnaffected),
             Case("fiery-foundation.DiplomacyUnaffected", FieryGlareFoundationTests.DiplomacyUnaffected),
@@ -256,21 +256,21 @@ namespace KingmakerGunslinger.DomainTests
             Case("aerial-foundation.NativeFlightTransitions", AerialObserverFoundationTests.NativeFlightTransitions),
             Case("aerial-foundation.NativeSuppressionLifecycle", AerialObserverFoundationTests.NativeSuppressionLifecycle),
             Case("aerial-foundation.OwnedListenerCleanup", AerialObserverFoundationTests.OwnedListenerCleanup),
-            Case("whiteout-native-contract.ActualWeatherCarrier", WhiteoutNativeContractTests.ActualWeatherCarrier),
-            Case("whiteout-native-contract.ExactThresholds", WhiteoutNativeContractTests.ExactThresholds),
-            Case("whiteout-native-contract.NativeNotificationRoute", WhiteoutNativeContractTests.NativeNotificationRoute),
-            Case("whiteout-native-contract.ControllerIntensitySetter", WhiteoutNativeContractTests.ControllerIntensitySetter),
-            Case("whiteout-native-contract.PointIndoorPredicate", WhiteoutNativeContractTests.PointIndoorPredicate),
-            Case("whiteout-native-contract.ExistingConditionHazard", WhiteoutNativeContractTests.ExistingConditionHazard),
-            Case("whiteout-native-contract.SynchronousNotificationContract", WhiteoutNativeContractTests.SynchronousNotificationContract),
+            NativeIlCase("whiteout-native-contract.ActualWeatherCarrier", WhiteoutNativeContractTests.ActualWeatherCarrier),
+            NativeIlCase("whiteout-native-contract.ExactThresholds", WhiteoutNativeContractTests.ExactThresholds),
+            NativeIlCase("whiteout-native-contract.NativeNotificationRoute", WhiteoutNativeContractTests.NativeNotificationRoute),
+            NativeIlCase("whiteout-native-contract.ControllerIntensitySetter", WhiteoutNativeContractTests.ControllerIntensitySetter),
+            NativeIlCase("whiteout-native-contract.PointIndoorPredicate", WhiteoutNativeContractTests.PointIndoorPredicate),
+            NativeIlCase("whiteout-native-contract.ExistingConditionHazard", WhiteoutNativeContractTests.ExistingConditionHazard),
+            NativeIlCase("whiteout-native-contract.SynchronousNotificationContract", WhiteoutNativeContractTests.SynchronousNotificationContract),
             Case("whiteout-native-contract.ClosedAreaRoute", WhiteoutNativeContractTests.ClosedAreaRoute),
-            Case("whiteout-native-contract.NoScheduleWriterInNotification", WhiteoutNativeContractTests.NoScheduleWriterInNotification),
-            Case("whiteout-native-contract.NativeAttackStage", WhiteoutNativeContractTests.NativeAttackStage),
+            NativeIlCase("whiteout-native-contract.NoScheduleWriterInNotification", WhiteoutNativeContractTests.NoScheduleWriterInNotification),
+            NativeIlCase("whiteout-native-contract.NativeAttackStage", WhiteoutNativeContractTests.NativeAttackStage),
             Case("whiteout-native-contract.StageRemainsUnbound", WhiteoutNativeContractTests.StageRemainsUnbound),
-            Case("whiteout-native-contract.NativeAttackOrdering", WhiteoutNativeContractTests.NativeAttackOrdering),
-            Case("whiteout-native-contract.CrossAreaStashDisposesOriginals", WhiteoutNativeContractTests.CrossAreaStashDisposesOriginals),
-            Case("whiteout-native-contract.ReloadDeserializesReplacementObjects", WhiteoutNativeContractTests.ReloadDeserializesReplacementObjects),
-            Case("whiteout-native-contract.OriginalFactCollectionsAreDisposed", WhiteoutNativeContractTests.OriginalFactCollectionsAreDisposed),
+            NativeIlCase("whiteout-native-contract.NativeAttackOrdering", WhiteoutNativeContractTests.NativeAttackOrdering),
+            NativeIlCase("whiteout-native-contract.CrossAreaStashDisposesOriginals", WhiteoutNativeContractTests.CrossAreaStashDisposesOriginals),
+            NativeIlCase("whiteout-native-contract.ReloadDeserializesReplacementObjects", WhiteoutNativeContractTests.ReloadDeserializesReplacementObjects),
+            NativeIlCase("whiteout-native-contract.OriginalFactCollectionsAreDisposed", WhiteoutNativeContractTests.OriginalFactCollectionsAreDisposed),
             Case("whiteout-continuation.DisposableSceneReplacement", WhiteoutContinuationTests.DisposableSceneReplacement),
             Case("whiteout-continuation.SameAreaExactRestoration", WhiteoutContinuationTests.SameAreaExactRestoration),
             Case("whiteout-continuation.ExitAndNoSaveMandatory", WhiteoutContinuationTests.ExitAndNoSaveMandatory),
@@ -1880,10 +1880,10 @@ namespace KingmakerGunslinger.DomainTests
             Case("bodyguard-runtime.native-actions", BodyguardRuntimeContractTests.NativeActionEconomyIsAuthoritative),
             Case("bodyguard-runtime.threat-and-aid", BodyguardRuntimeContractTests.ThreatAndAidUseNativeRulePaths),
             Case("bodyguard-runtime.timing-and-ac", BodyguardRuntimeContractTests.AttackTimingAndAcScopeAreExact),
-            Case("bodyguard-runtime.ac-breakdown", BodyguardRuntimeContractTests.ArmorClassBreakdownUsesNativeBodyguardSources),
+            NativeIlCase("bodyguard-runtime.ac-breakdown", BodyguardRuntimeContractTests.ArmorClassBreakdownUsesNativeBodyguardSources),
             Case("bodyguard-runtime.delivery-seams", BodyguardRuntimeContractTests.DeliverySeamsRedirectCompleteRecipients),
             Case("bodyguard-runtime.harmony12-cleanup", BodyguardRuntimeContractTests.HarmonyTwelveCleanupContractsAreExplicit),
-            Case("bodyguard-runtime.immediate-action-assembly", BodyguardRuntimeContractTests.ImmediateActionAssemblyContractIsExact),
+            NativeIlCase("bodyguard-runtime.immediate-action-assembly", BodyguardRuntimeContractTests.ImmediateActionAssemblyContractIsExact),
             Case("bodyguard-runtime.guarded-scenarios", BodyguardRuntimeContractTests.GuardedRuntimeScenariosCoverTheSubsystem),
             Case("bodyguard-runtime.associated-riders", BodyguardRuntimeContractTests.AssociatedRidersUseTheFinalRecipient),
             Case("bodyguard-runtime.investigation", BodyguardRuntimeContractTests.InvestigationRecordsExactInstalledContracts),
@@ -3295,6 +3295,9 @@ namespace KingmakerGunslinger.DomainTests
                 return 1;
             }
 
+            if (selected.Any(test => test.RequiresNativeIl) && !NativeContractIl.TryLoad(Environment.CurrentDirectory))
+                return 3;
+
             int failures = 0;
             int notApplicable = 0;
             RunSelection.Focused = filtered;
@@ -4075,6 +4078,11 @@ namespace KingmakerGunslinger.DomainTests
         private static TestCase Case(string name, Action body)
         {
             return new TestCase(name, body);
+        }
+
+        private static TestCase NativeIlCase(string name, Action body)
+        {
+            return new TestCase(name, body, requiresNativeIl: true);
         }
 
         private static TestCase Fixture(string name)
@@ -11754,7 +11762,7 @@ namespace KingmakerGunslinger.DomainTests
         // return an array of them to a test that exercises it.
         internal sealed class TestCase
         {
-            internal TestCase(string name, Action body)
+            internal TestCase(string name, Action body, bool requiresNativeIl = false)
             {
                 if (string.IsNullOrWhiteSpace(name))
                 {
@@ -11763,11 +11771,14 @@ namespace KingmakerGunslinger.DomainTests
 
                 Name = name;
                 Body = body ?? throw new ArgumentNullException("body");
+                RequiresNativeIl = requiresNativeIl;
             }
 
             internal string Name { get; private set; }
 
             internal Action Body { get; private set; }
+
+            internal bool RequiresNativeIl { get; }
         }
     }
 }
