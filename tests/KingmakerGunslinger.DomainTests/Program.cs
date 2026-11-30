@@ -2294,6 +2294,8 @@ namespace KingmakerGunslinger.DomainTests
             Case("deadeye.cost-flat-at-every-range", DeadeyeCostScalesBeyondFirst),
             Case("deadeye.first-increment-no-spend", DeadeyeFirstIncrementDoesNotSpend),
             Case("deadeye-cost.flat-at-every-range-boundary", DeadeyeCostPolicyTests.FlatCostAtEveryRangeBoundary),
+            Case("deadeye-rearm.classifies-exact-instance-and-lifetime", DeadeyeRearmObservationTests.ClassifiesExactInstanceAndLifetime),
+            Case("deadeye-rearm.distinguishes-state-count-and-missing-lifetime", DeadeyeRearmObservationTests.DistinguishesStateCountAndMissingLifetime),
             Case("deadeye-cost.arming-needs-one-grit", DeadeyeCostPolicyTests.ArmingNeedsOneGrit),
             Case("deadeye-cost.true-grit-reduces-arming", DeadeyeCostPolicyTests.TrueGritReducesTheArmingCost),
             Case("deadeye.arming-needs-grit", DeadeyeInsufficientGritFailsAtomic),

@@ -94,7 +94,7 @@ namespace KmgLoaderCompatHarness
     /// through Kingmaker's level-up controller. Abilities are used with the game's own ability command; weapon attacks
     /// are the game's own RuleAttackWithWeapon with the equipped weapon. Nothing is saved.
     /// </summary>
-    internal sealed class DeedLifecycleProbe : ScreenProbe, IOwnedProbe
+    internal sealed partial class DeedLifecycleProbe : ScreenProbe, IOwnedProbe
     {
         private const string Bootstrap = "KingmakerGunslinger.Bootstrap.BlueprintBootstrap";
         private const string DodgeDiagnostics = "KingmakerGunslinger.Deeds.GunslingerDodgeRuntimeDiagnostics";
@@ -322,6 +322,7 @@ namespace KmgLoaderCompatHarness
                     case "steadyAim": routine = SteadyAim(); break;
                     case "upCloseDamage": routine = UpCloseDamage(); break;
                     case "deadeyeCost": routine = DeadeyeCost(); break;
+                    case "deadeyeRearming": routine = DeadeyeRearming(); break;
                     default: return Verdict("unknown deed lifecycle script " + script);
                 }
             }
