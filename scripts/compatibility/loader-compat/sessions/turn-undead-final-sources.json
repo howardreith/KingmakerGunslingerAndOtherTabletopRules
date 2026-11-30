@@ -14,7 +14,7 @@
       "harness": {
         "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
         "steps": [
-          { "op": "kmgTurnUndead", "label": "census", "match": "final-census", "timeoutSeconds": 60 },
+          { "op": "kmgTurnUndead", "label": "census", "match": "final-census", "timeoutSeconds": 60, "continueOnFailure": true },
           { "op": "kmgTurnUndead", "label": "sources", "match": "final-sources", "timeoutSeconds": 160 }
         ]
       }

@@ -58,6 +58,7 @@ namespace KmgLoaderCompatHarness
         private const string UndeadType = "734a29b693e9ec346ba2951b27987e33";
 
         private readonly string mode;
+        private readonly string evidenceDirectory;
         private readonly JObject result = new JObject();
         private readonly List<string> problems = new List<string>();
         private readonly IEnumerator<object> script;
@@ -76,7 +77,7 @@ namespace KmgLoaderCompatHarness
         private int unitIndex;
         private string turnSource;
 
-        public TurnUndeadProbe(string mode) { this.mode = mode; result["mode"] = mode; script = Run().GetEnumerator(); }
+        public TurnUndeadProbe(string mode, string evidenceDirectory = null) { this.mode = mode; this.evidenceDirectory = evidenceDirectory; result["mode"] = mode; script = Run().GetEnumerator(); }
         public object Result => result;
 
         public string Poll()
@@ -114,6 +115,8 @@ namespace KmgLoaderCompatHarness
                 new KeyValuePair<string, Action>("isolated CotW holders", ClearIsolatedHolders),
                 new KeyValuePair<string, Action>("isolated CotW fixture", ReleaseIsolatedFixture),
                 new KeyValuePair<string, Action>("live CotW publication unchanged", VerifyLiveCotwUnchanged),
+                new KeyValuePair<string, Action>("final turn combat", () => restoreTurnCombat?.Invoke()),
+                new KeyValuePair<string, Action>("final presentation", () => restorePresentation?.Invoke()),
                 new KeyValuePair<string, Action>("pause flag", () =>
                 {
                     if (!pausedBefore.HasValue) return;
@@ -316,7 +319,18 @@ namespace KmgLoaderCompatHarness
             subscription = EventBus.Subscribe(trace);
             // The pause flag is restored by Release on every exit, including an abandoned probe.
             pausedBefore = Game.Instance.IsPaused;
-            IEnumerable<object> body = mode == "final-sources" ? FinalSources() :
+            IEnumerable<object> body = mode == "final-turn-based" ? FinalTurnBased() :
+                mode == "final-module-off" ? FinalModuleOffer(false) :
+                mode == "final-module-on" ? FinalModuleOffer(true) :
+                mode == "final-cotw-encounter" ? FinalEncounter(true) :
+                mode == "final-encounter" ? FinalEncounter(false) :
+                mode == "final-feat-ui" ? FinalFeatPresentation() :
+                mode == "final-action-ui" ? FinalPresentation() :
+                mode == "final-respec" ? FinalRespec() :
+                mode == "final-save" ? FinalSave() :
+                mode == "final-reload" ? FinalReload() :
+                mode == "final-wizard" ? FinalWizard() :
+                mode == "final-sources" ? FinalSources() :
                 mode == "final-census" ? FinalCensus() :
                 mode == "first-turn" ? FirstTurn() :
                 mode == "undead-caster" ? UndeadCaster() :

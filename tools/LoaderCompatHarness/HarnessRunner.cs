@@ -550,7 +550,7 @@ namespace KmgLoaderCompatHarness
                 {
                     // Turn Undead mission: "match" is the mode (see TurnUndeadProbes.cs).
                     string identity = StepIdentity(step);
-                    if (!probes.IsActive) probes.Begin(identity, new TurnUndeadProbe(step.Match));
+                    if (!probes.IsActive) probes.Begin(identity, new TurnUndeadProbe(step.Match, evidence.Directory));
                     ProbeOutcome outcome = probes.Poll(identity);
                     if (outcome == null) return StepStatus.Running;
                     RecordProbe(outcome);

@@ -821,6 +821,51 @@ Observed in the vanilla run (unit identities and values in `native-runs.json`):
 
 Other admitted attempts, all restored (details in `native-runs.json`): `094042Z`, `095145Z`, `095946Z` (probe/fixture faults), `100756Z` (PASS before round 1), `104421Z` (abandon judged in the same frame), `105226Z`/`105459Z` (PASS at round 1; `105226Z`'s abandon restored 15/15 brains), `112755Z`/`113029Z` and `113902Z`/`114135Z` (PASS during round 2, before the dump and selective corrections), `115155Z` (retained verdict FAIL: the zombie lord's second repeat save rolled a natural 20 and correctly ended its effect, which the old reader graded as a defect; the current reader judges that trace as valid early recovery, `turn-undead.observer-retained-recovery`; it was rerun as `115645Z`). One attempt at `d37f4af63` was refused at admission before anything was acquired.
 
+## Final checkpoint validation
+
+Successor review 4 accepted the intermediate checkpoint with no required gaps.
+R4-F1 is **deferred optional**. The ordinary registration guard is in use, and
+the accepted evidence shows it prevents a second invocation after the key goes
+missing. The current control also calls the validator directly, so it could
+stay green if an edit removed the ordinary guard. Route the control through
+the shared invocation point when that fixture is next edited.
+
+The first-turn and registration evidence retains the original producers shown
+in the intermediate record and history map. Final game-copy observations are
+recorded separately with each admitted package, fixture, observer and restore
+receipt. A failed probe keeps its own verdict even when sibling probes in the
+same safely restored transaction pass.
+
+The post-rewrite focused gate at `7f060774e1b4` ran the selected `turn-undead`
+filter with production compilation and passed 25/25. Its controller receipt
+is `gate-focused-7f060774e1b4-d88e49a1250-a9321f014ea-20261130T031626652553Z.json`.
+
+The [final native observations](evidence/turn-undead/final-native-observations.json)
+record the development package produced by `e0de0504fae4`, with SHA-256
+`d18b124213e705b44e0f7d2d1058b52da514463a8b811f1b171883f345d2d377` and DLL
+SHA-256 `211306a93935431df925cfa0f0cbdd04294e3d2f582d3575452bbb479f9fa5c5`.
+The build ran all 25 selected domain checks and production compilation.
+Subsequent fixture runs reused the admitted package and recorded their own
+harness source, executable and recipe hashes. The guarded sessions completed
+with registry restoration and verified owner files.
+
+| Observation | Result and evidence |
+| --- | --- |
+| General feat selection | `035605Z` selected the feat through the native general-feat controller on a true-neutral positive cleric. Negative-only cleric, fighter and permission/marker-only controls were rejected. Post-grant paladin, Hospitaler and Empyreal were eligible. The cleric pool stayed at 6 across the feat acquisition. The fixture uses native class and selection controllers with unrelated selections omitted. |
+| Positive-channel sources | `035605Z` observed successful source-specific casts and the DCs 14 (cleric 3, Cha +3), 15 (paladin 5), 15 (Hospitaler 5), 20 (Empyreal 11, Wis +5), and 15 (cleric 3 / paladin 4, paladin action). Each one-use route spent one use. Both ordinary paladin casts spent two Lay on Hands uses. Exhausting cleric channel left the paladin action available with two uses. |
+| Native range, protection and action cost | `035605Z` observed effective target distances of 8.86 m and 9.46 m, after native target-radius padding, around the 9.144 m threshold. Only the inner skeleton saved. The separate Frightened condition immunity prevented fright even though the target failed and the owned buff remained attached. The altered-HP controls kept their HP and factions over the Turn cast. The real-time standard cooldown went from 0 to 3.98 s. |
+| Independent fear | `040331Z` observed an active separate native wizard fear before Turn. The target saved against the new cast and the original native fact and Frightened condition remained. A later private fear fixture failed to establish its initial condition, and its verdict is retained. |
+| CotW modifiers and affinity | `041255Z` observed DC 22 with Improved Channel (+2), Sacred Conduit (+1) and Consecrate (+3) versus DC 16 without those bonuses. Channel Resistance added +4 on both initial and owned recovery saves. One living unit carried the provider's real negative-energy-affinity feature without `UndeadType`. Turn excluded it and the existing positive harm variant included it. Positive harm and heal each consumed one existing use, with the latter clearing 3 HP of damage from the caster. The targeted encounter retained its failed unrelated fear-fixture verdict. |
+| Necromancer | `040331Z` used the native wizard action at DC 14, spending one use (7 to 6). Learning the independent cleric feat preserved the same wizard ability object. The cleric cast left the wizard pool at 6. |
+| Rendered execution | Vanilla `035605Z` and CotW `040331Z` showed the distinct 128 px action icon on the native hotbar, with the actual Turn Undead tooltip and a disabled zero-use slot. The CotW submenu showed the existing harm variant and exactly one Turn Undead child. The game tooltip shows the saving throw and the source's DC formula. Screenshots are retained with the lab receipts for owner visual review. |
+| Installed blueprint census | `035605Z` enumerated 139 blueprint identities with the native `UndeadType` fact, including class progression and template grants. CotW `040331Z` added one mindless `AnimatedSkeletonUnit`, for a total of 140. The inventory retains the policy rule for each identity, including 30 default-intelligent entries. The four settled intelligent dread zombie cyclops priests retain their explicit decisions. Other dread zombie cyclopes took their installed family or explicit exception rule. |
+| Valid attempts and restrictions | `041617Z` observed a two-target cast where both Will saves succeeded. A verified empty burst still consumed two Lay on Hands uses. A controllable paladin with two uses became ineligible after losing Lawful Good alignment. |
+| Rendered feat | `041617Z` showed one selectable Turn Undead row in the native level-3 general feat screen, with the intended 64 px feat sprite. The separate execution art appears in the vanilla hotbar and CotW submenu. |
+| Mid-effect save and reload | `041617Z` wrote a new named save inside the isolated profile. The fresh load retained both target and caster identities, DC and source context, 57.11 s of remaining duration on both effects, the after-cast channel pool and the same bound hotbar index. Only the intelligent target rolled an owned recovery save in the next sampled window. |
+| Module transitions and source loss | `041617Z` disabled the offer through the loader panel and restarted from the isolated save. The feat stayed absent from acquisition and the saved owner retained a usable action. Reenabling restored exactly one entry on another fresh launch. Removing that owner's channel fact made both the pinned and current action unavailable. The source-removal check operated on the disposable loaded character. |
+| Turn-based command and recovery | `042647Z` waited for the native turn controller's UI transition to finish and issued the command on the exact current cleric. The standard-action cooldown went from 0 to 6 s, the pool from 3 to 2, and the target made one initial save. The later owned save used the same DC and source six game seconds later with the pool still at 2. The trace saw zero opportunity attacks at the tested position. |
+| Character respec | `043038Z` completed a native respec on the same saved fixture character, with one commit callback. The fighter rebuild dropped the old channel and refused the old action. The probe failed its pause cleanup because committing the backend left the build screen active. The enclosing guarded transaction restored the game and verified the owner files. The revised probe closes its own screen after a successful commit and waits for the pause transition. |
+
 ## Acceptance evidence index
 
 Statuses at this intermediate checkpoint cover only what was measured; anything
