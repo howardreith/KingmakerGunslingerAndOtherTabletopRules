@@ -1098,6 +1098,30 @@ error, a failed retry, or a forbidden sentinel start each failed. The
 original native receipts retain their producing commits.
 [Launch abort and replay evidence](evidence/turn-undead/cold-reload-abort.json)
 
+### Initial reload validation before the recovery wait
+
+The initial snapshot now reports invalid binding or target classification
+before yielding for a recovery save. On producer `fb58a841cc2ab7a526498ed5af62cbd886acdd2a` the guarded
+`161137Z` run passed all four affected reloads using the hash-verified
+intake save from `153919Z`. The unchanged seed attempt stopped before
+reload because the intelligent target passed its initial save on a
+natural 20. That failed attempt and its restoration receipt are retained.
+The game incremented `LoadedTimes` four times in the disposable copy.
+The source save hash matched the earlier receipt, and the other ZIP members
+matched the source byte for byte. The observer started before
+deserialization and recorded zero new initial saves, one owned intelligent
+recovery at DC 12, and zero mindless recoveries.
+
+In the separate guarded negative run `160554Z`, the game wrote and
+loaded a disposable save with the feat and the same native Turn action
+present and the reserved hotbar slot empty. The first reload poll reported
+the missing binding without entering the recovery wait. The step also
+recorded the controlled cold-observer disposal failure. The abort control
+was rejected by the guard, and no later step began. The retry released the
+observer while the failed isolation verdict remained recorded. Both
+transactions restored the game settings and verified the owner installation
+and saves. [Initial reload checks and restoration](evidence/turn-undead/cold-reload-initial-check.json)
+
 ### Final acceptance index
 
 Each row gives the current disposition and supporting evidence. The run
@@ -1131,7 +1155,7 @@ or [final review controls](evidence/turn-undead/final-review-controls.json).
 | TU-22 | PASS | `045808Z` and `045952Z` establish ordinary resistance and the CotW +6 combined DC. `061302Z` observes ordinary +4, contextual Resist Life +2, and Sun Domain bypass on initial and repeat saves. |
 | TU-23 | PASS | `045808Z` verifies separate Frightened immunity. `061302Z` records the same supported channel context with installed Sun Domain bypass. |
 | TU-24 | PASS | `045808Z` verifies unchanged HP and allegiance. `061302Z` observes a one-HP mortal skeleton fail, flee and survive at one HP. |
-| TU-25 | PASS | `150823Z` traces before native deserialization and checks the same saved identities, original source and DC, duration, hotbar and pool. Zero new initial saves, one scheduled owned intelligent recovery and no mindless recoveries. The older `071252Z` receipt retains its producer. |
+| TU-25 | PASS | `161137Z` traces before deserialization and preserves the identities, source, original DC, duration, hotbar and pool. Zero new initial saves, one scheduled owned intelligent recovery and zero mindless recoveries. Historical records retain their producers. |
 | TU-26 | PASS | `061302Z` follows two failed owned casts, a single replacement with the later caster and DC, and native owned recovery while the active wizard fact and Frightened condition stay present. `040627Z` is explained above. |
 | TU-27 | PASS | `061302Z` shows the intact CotW native menu before and after learning Turn, actual child activation and debit, native drag/drop and the cold pinned identity. |
 | TU-28 | PASS | `062054Z` discovers the direct vanilla action through the actual abilities palette, casts from it and inspects the rendered tooltip. |
@@ -1142,7 +1166,7 @@ or [final review controls](evidence/turn-undead/final-review-controls.json).
 | TU-33 | PASS | `045952Z` verifies both existing channel actions and the living affinity control. Earlier contracts verify the Turn identity is absent from CotW damage-channel extensions. |
 | TU-34 | PASS | Retained registration and rollback observations plus the `043955Z` fresh-process publication and module offer counts. |
 | TU-35 | PASS | `062054Z` and `061302Z` show the feat selection and learned fact, representative cleric palette, submenu and hotbar states, and native Turned status. The catalog records the shared sprite bindings for all ten original-icon consumers. Owner aesthetic approval is pending. |
-| TU-36 | PASS | `153919Z` exercises normal completion, step timeout, disposal failure and active reload abort through the runner and guarded verdict, with transaction restoration verified. Read-only `150823Z` replays reject independent failures. The controller binds the focused gate and tracks independent review separately from owner approval. |
+| TU-36 | PASS | `161137Z` qualifies the native run controls and `160554Z` rejects the independently failed initial snapshot. Both restore isolation at the transaction boundary. `150823Z` read-only guard replays still cover missing continuation, unexpected cleanup and retry failures. The controller binds the focused gate and tracks independent review separately. |
 
 ## Intermediate acceptance evidence index
 
