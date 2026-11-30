@@ -58,7 +58,11 @@ the worktree's `artifacts`. Run the native admission check with the exact
 candidate. Put the resolved mod folders in the pristine intake of a **separate
 disposable copy** under the authorized game-copies root. Measure their DLL
 digests there. Build the complete LoaderCompatHarness with the pinned
-0.31.1 references and supply its checked-in `Info.json` alongside the DLL.
+0.31.1 references. Add `-SuggestionReceipt` to
+`Build-LoaderCompatHarness.ps1` so that its output directory contains the
+repository manifest, DLL, and build receipt together. The runner admits
+the exact manifest and selected assembly/entry point with the recorded
+harness tree and DLL digest, then checks the staged pair before launch.
 Invoke the established loader runner with that `-GameCopy`, package, purpose
 `tabletop-s3-selected-native`, loader profile `umm-0.31.1` and the selected
 session file. Pass the resolved input root as `-SuggestionReferenceRoot`.
@@ -80,5 +84,12 @@ The complete named result and verified isolation are required. The present
 verdict also refuses the earlier observer result that lacked view and
 prefab attribution. Screenshot visibility and historical provider stacks
 remain outside scope.
+
+The earlier Suggestion recipes now refuse before generic admission. The
+final offline verification used the real canonical recipes, original
+native package and byte-identical harness. Temporary manifest and staged
+DLL changes failed the same admission checks that precede launch. This
+offline run followed the native pair and preserves that pair's original
+runner identity. [Dated offline verification receipt](evidence/tabletop-followup-s3/suggestion-guard-verification.json)
 [Absent session](../scripts/compatibility/loader-compat/sessions/tabletop-s3-suggestion-absent.json)
 · [Present session](../scripts/compatibility/loader-compat/sessions/tabletop-s3-suggestion-present.json)
