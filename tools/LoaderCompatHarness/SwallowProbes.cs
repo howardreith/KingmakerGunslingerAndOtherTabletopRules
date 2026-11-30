@@ -11,6 +11,7 @@ using Kingmaker.Designers;
 using Kingmaker.EntitySystem.Entities;
 using Kingmaker.EntitySystem.Persistence;
 using Kingmaker.Items;
+using Kingmaker.PubSubSystem;
 using Kingmaker.RuleSystem;
 using Kingmaker.RuleSystem.Rules;
 using Kingmaker.UnitLogic;
@@ -63,6 +64,7 @@ namespace KmgLoaderCompatHarness
         private Type runner, linkPart, links, grabType, limbs;
         private Vector3 wormSpot, trapSpot;
         private bool promotionOk;
+        private DominationTrace dominationObserver;
 
         public SwallowProbe(string mode) { this.mode = mode; result["mode"] = mode; script = Run().GetEnumerator(); }
         public object Result => result;
@@ -83,6 +85,7 @@ namespace KmgLoaderCompatHarness
         {
             return ProbeCleanup.RunAll(new[]
             {
+                new KeyValuePair<string, Action>("domination rule observer", EndDominationObservation),
                 new KeyValuePair<string, Action>("awake registrations", () => { foreach (UnitEntityData u in awakeAdded) Game.Instance.State.AwakeUnits.Remove(u); awakeAdded.Clear(); }),
                 new KeyValuePair<string, Action>("disposable units", () => { foreach (UnitEntityData u in created.Where(u => u != null && !u.Destroyed).ToArray()) u.Destroy(); created.Clear(); })
             });
@@ -1516,8 +1519,18 @@ namespace KmgLoaderCompatHarness
                 };
                 command = new Kingmaker.UnitLogic.Commands.UnitUseAbility(ability, target);
                 if (!quickened) command.IgnoreCooldown(TimeSpan.Zero);
-                caster.Commands.Run(command);
-                foreach (object step in SettleGameTime(0.0, 20f, () => command.IsFinished)) yield return step;
+                if (quickened)
+                {
+                    dominationObserver = new DominationTrace(caster, hostile, dominate);
+                    observation["nativeRules"] = dominationObserver.Evidence;
+                    EventBus.Subscribe(dominationObserver);
+                }
+                try
+                {
+                    caster.Commands.Run(command);
+                    foreach (object step in SettleGameTime(0.0, 20f, () => command.IsFinished)) yield return step;
+                }
+                finally { EndDominationObservation(); }
                 observation["result"] = command.Result.ToString();
                 observation["finished"] = command.IsFinished;
                 observation["hostileFaction"] = hostile.Descriptor.Faction.name;
@@ -1578,6 +1591,57 @@ namespace KmgLoaderCompatHarness
                 !(bool)result["foreignBuffsRetained"]))
                 problems.Add("reach: the live payload or the independent pre-save buff control was not preserved");
             independentMarker?.Remove();
+        }
+
+        private void EndDominationObservation()
+        {
+            if (dominationObserver == null) return;
+            EventBus.Unsubscribe(dominationObserver);
+            dominationObserver = null;
+        }
+
+        private sealed class DominationTrace :
+            IGlobalRulebookHandler<RuleSavingThrow>, IGlobalRulebookHandler<RuleSpellResistanceCheck>
+        {
+            private readonly UnitEntityData caster;
+            private readonly UnitEntityData target;
+            private readonly BlueprintAbility spell;
+            internal readonly JArray Evidence = new JArray();
+
+            internal DominationTrace(UnitEntityData caster, UnitEntityData target, BlueprintAbility spell)
+            {
+                this.caster = caster;
+                this.target = target;
+                this.spell = spell;
+            }
+
+            public void OnEventAboutToTrigger(RuleSavingThrow rule) { }
+            public void OnEventDidTrigger(RuleSavingThrow rule)
+            {
+                var context = rule.Reason?.Context;
+                if (!ReferenceEquals(rule.Initiator, target) ||
+                    !ReferenceEquals(context?.MaybeCaster, caster) ||
+                    !ReferenceEquals(context?.SourceAbility, spell)) return;
+                Evidence.Add(new JObject
+                {
+                    ["type"] = rule.Type.ToString(), ["dc"] = rule.DifficultyClass,
+                    ["passed"] = rule.IsPassed, ["d20"] = rule.D20 == null ? (int?)null : rule.D20.Value,
+                    ["total"] = rule.RollResult
+                });
+            }
+
+            public void OnEventAboutToTrigger(RuleSpellResistanceCheck rule) { }
+            public void OnEventDidTrigger(RuleSpellResistanceCheck rule)
+            {
+                if (!ReferenceEquals(rule.Target, target) ||
+                    !ReferenceEquals(rule.Context?.MaybeCaster, caster) ||
+                    !ReferenceEquals(rule.Ability, spell)) return;
+                Evidence.Add(new JObject
+                {
+                    ["type"] = "spell-resistance", ["immune"] = rule.TargetIsImmune,
+                    ["resisted"] = rule.IsSpellResisted, ["resistance"] = rule.SpellResistance
+                });
+            }
         }
 
         private static AbilityData PrepareQuickenedDomination(UnitEntityData caster, BlueprintAbility spell)
