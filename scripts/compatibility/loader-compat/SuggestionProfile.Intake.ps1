@@ -55,22 +55,34 @@ function Assert-LcSuggestionProviderArtifact([string]$ModsRoot, $Provider) {
         assemblyFile = $info.AssemblyName; entryMethod = $info.EntryMethod; sha256 = $actual }
 }
 
-function Read-LcSuggestionLoadedProviders($Identity, $Intake) {
+function Read-LcSuggestionLoadedProviders($Identity, $Intake, [string]$ModsRoot) {
     $entries = Get-LcReportValue $Identity 'modEntries'
     if ($Intake.mode -ceq 'absent' -and
         @($entries | Where-Object id -eq 'CowWithHatsCustomSpellsMod').Count -ne 0) {
         throw 'The absent Suggestion control loaded the provider.'
     }
     foreach ($provider in $Intake.providers) {
-        $matches = @($entries | Where-Object id -eq $provider.id)
-        if ($matches.Count -ne 1 -or $matches[0].id -cne $provider.id -or
-            $matches[0].version -cne $provider.version -or -not $matches[0].active -or -not $matches[0].loaded -or
-            $matches[0].errorOnLoading -or $matches[0].assembly.sha256 -cne $provider.expectedSha256 -or
-            [IO.Path]::GetFileName($matches[0].assembly.location) -cne $provider.assemblyFile) {
+        $matchingEntries = @($entries | Where-Object id -eq $provider.id)
+        if ($matchingEntries.Count -ne 1 -or $matchingEntries[0].id -cne $provider.id) {
             throw "In-process Suggestion provider identity differs: $($provider.id)."
         }
-        [ordered]@{id=$provider.id; version=$matches[0].version; assemblyFile=$provider.assemblyFile;
-            sha256=$matches[0].assembly.sha256; mvid=$matches[0].assembly.mvid; active=$matches[0].active}
+        $entry = $matchingEntries[0]
+        $folder = [IO.Path]::GetFullPath((Join-Path $ModsRoot $provider.destinationName))
+        $location = [string](Get-LcReportValue (Get-LcReportValue $entry 'assembly') 'location')
+        $loadedFile = [IO.Path]::GetFileName($location)
+        # UMM 0.31.1 appends ".{UInt16}.cache" to the selected manifest assembly
+        # when taking the normal first-load cache path. The bytes must still match.
+        $expectedCachePattern = '^' + [regex]::Escape($provider.assemblyFile) + '\.([0-9]{1,5})\.cache$'
+        $cacheId = [uint16]0
+        $namedCache = $loadedFile -cmatch $expectedCachePattern -and [uint16]::TryParse($Matches[1], [ref]$cacheId)
+        if ($entry.version -cne $provider.version -or -not $entry.active -or -not $entry.loaded -or
+            $entry.errorOnLoading -or $entry.assembly.sha256 -cne $provider.expectedSha256 -or
+            [IO.Path]::GetDirectoryName($location) -ine $folder -or
+            ($loadedFile -cne $provider.assemblyFile -and -not $namedCache)) {
+            throw "In-process Suggestion provider metadata, location or bytes differ: $($provider.id)."
+        }
+        [ordered]@{id=$provider.id; version=$entry.version; assemblyFile=$provider.assemblyFile;
+            loadedFile=$loadedFile; sha256=$entry.assembly.sha256; mvid=$entry.assembly.mvid; active=$entry.active}
     }
 }
 

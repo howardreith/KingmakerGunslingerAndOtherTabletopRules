@@ -314,7 +314,7 @@ try {
             if ($identity.harmony12.sha256 -ne $expectedHarmony12) { $record.problems += 'in-process 0Harmony12 is not the profile file' }
             if ($record.identity.productSha256 -ne $expectedProduct) { $record.problems += 'in-process product DLL is not the candidate' }
             if ($suggestionIntake) {
-                try { $record.suggestionProviders = @(Read-LcSuggestionLoadedProviders $identity $suggestionIntake) }
+                try { $record.suggestionProviders = @(Read-LcSuggestionLoadedProviders $identity $suggestionIntake $paths.ModsDir) }
                 catch { $record.problems += $_.Exception.Message }
             }
         } else { $record.problems += 'no in-process loader identity was recorded' }

@@ -87,6 +87,15 @@ try {
     [IO.File]::WriteAllText($info, $validManifest.Replace('CallOfTheWild.dll', 'Other.dll'))
     Assert-That ((Get-Refusal { Assert-LcSuggestionProviderArtifact $fixtureMods $admittedProvider }) -like '*provider manifest*' -and
         (Get-LcSha256 $dll) -ceq $admittedProvider.expectedSha256) 'suggestion-selected-assembly-refused-with-pinned-dll'
+    $subjectIntake = [ordered]@{ mode='absent'; providers=@($admittedProvider) }
+    $loadedFixture = [pscustomobject]@{ modEntries=@([pscustomobject]@{id='CallOfTheWild'; version=$admittedProvider.version;
+        active=$true; loaded=$true; errorOnLoading=$false; assembly=[pscustomobject]@{sha256=$admittedProvider.expectedSha256;
+            location="$dll.6609.cache"; mvid='8caab254-aacf-4811-8093-44b9184e6e53'}}) }
+    Assert-That ((Read-LcSuggestionLoadedProviders $loadedFixture $subjectIntake $fixtureMods).loadedFile -ceq
+        'CallOfTheWild.dll.6609.cache') 'suggestion-exact-native-loader-cache-accepted'
+    $loadedFixture.modEntries[0].assembly.location = Join-Path $cotw.FullName 'Other.dll.6609.cache'
+    Assert-That ((Get-Refusal { Read-LcSuggestionLoadedProviders $loadedFixture $subjectIntake $fixtureMods }) -like
+        '*metadata, location or bytes differ*') 'suggestion-wrong-native-loader-cache-refused'
 
     $proof = Join-Path $PSScriptRoot '../../../docs/evidence/tabletop-followup-s3'
     $namedStep = 'kmgSuggestionEffects_bound-links-and-damage-removal'
@@ -558,6 +567,7 @@ $requiredCoverage = @(
     'suggestion-parsed-bytes-keep-original-digest', 'suggestion-ignores-replaced-supplied-package',
     'suggestion-sibling-product-drift-refused', 'suggestion-declared-provider-accepted',
     'suggestion-provider-version-refused-with-pinned-dll', 'suggestion-selected-assembly-refused-with-pinned-dll',
+    'suggestion-exact-native-loader-cache-accepted', 'suggestion-wrong-native-loader-cache-refused',
     'suggestion-old-native-observer-refused', 'suggestion-attributed-native-observer-accepted',
     'all-fixture-transactions-released')
 $missing = @($requiredCoverage | Where-Object { -not $ran.Contains($_) })
