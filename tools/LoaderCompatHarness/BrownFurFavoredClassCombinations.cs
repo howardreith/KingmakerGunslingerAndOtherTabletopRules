@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Kingmaker;
 using Kingmaker.Blueprints;
 using Kingmaker.Blueprints.Classes;
 using Kingmaker.Blueprints.Classes.Selection;
@@ -11,7 +12,10 @@ using Kingmaker.UnitLogic;
 using Kingmaker.UnitLogic.Abilities;
 using Kingmaker.UnitLogic.Abilities.Blueprints;
 using Kingmaker.UnitLogic.ActivatableAbilities;
+using Kingmaker.UnitLogic.Buffs;
 using Kingmaker.UnitLogic.Class.LevelUp;
+using Kingmaker.UnitLogic.Commands;
+using Kingmaker.UnitLogic.Commands.Base;
 using Kingmaker.Utility;
 using Newtonsoft.Json.Linq;
 using UnityEngine;
@@ -183,24 +187,24 @@ namespace KmgLoaderCompatHarness
                 if (!SpawnTarget("combinedArcanistCastTarget", ownedUnits.Count, out UnitEntityData target))
                     continue;
                 ownedUnits.Add(target);
-                ObserveCombinedCasting(caster, target, characterClass, combined, row);
-                yield return null;
+                foreach (object step in ObserveCombinedCasting(caster, target, characterClass, row))
+                    yield return step;
             }
 
             if (!observedKeys.OrderBy(key => key, StringComparer.Ordinal).SequenceEqual(expectedKeys))
                 problems.Add("loaded Brown-Fur combinations differ: " + string.Join(" | ", observedKeys));
         }
 
-        private void ObserveCombinedCasting(UnitEntityData caster, UnitEntityData target,
-            BlueprintCharacterClass characterClass, BlueprintArchetype combination, JObject row)
+        private IEnumerable<object> ObserveCombinedCasting(UnitEntityData caster, UnitEntityData target,
+            BlueprintCharacterClass characterClass, JObject row)
         {
             Spellbook[] books = caster.Descriptor.Spellbooks.ToArray();
             var spontaneous = books.SingleOrDefault(book => book.Blueprint.Spontaneous);
             var preparation = books.SingleOrDefault(book => !book.Blueprint.Spontaneous);
             if (spontaneous == null || preparation == null)
             {
-                problems.Add(combination.name + " has no unique actual casting and preparation books");
-                return;
+                problems.Add("The selected combination has no unique actual casting and preparation books");
+                yield break;
             }
 
             int classLevel = caster.Descriptor.Progression.GetClassLevel(characterClass);
@@ -230,21 +234,34 @@ namespace KmgLoaderCompatHarness
             row["listsBullsStrengthAtLevelTwo"] = hasBullsStrength;
             if (standardBook && hasBullsStrength)
             {
-                JObject cast = CastAbilityBonus(caster, target, BullsStrength, StatType.Strength, 0, 6,
-                    actualCastingBook: spontaneous, actualPreparationBook: preparation);
+                BlueprintAbility spell = ResourcesLibrary.TryGetBlueprint<BlueprintAbility>(BullsStrength);
+                var toggleBlueprint = ((BlueprintActivatableAbility[])B("ScoreActivatables"))[0];
+                var toggle = caster.Descriptor.ActivatableAbilities.Enumerable
+                    .Single(value => ReferenceEquals(value.Blueprint, toggleBlueprint));
+                var cast = new JObject();
                 row["powerfulChange"] = cast;
+                PrepareCombinationSpell(caster, target, spontaneous, preparation, spell, 2);
+                toggle.IsOn = true;
+                foreach (object step in RunCombinationSpell(caster, target, new AbilityData(spell, spontaneous), 2, cast))
+                    yield return step;
+                JObject modifier = Modifiers(target, StatType.Strength, BullsStrength);
+                cast["modifier"] = modifier;
                 if ((string)cast["commandResult"] != "Success" ||
-                    (int?)cast["reservoirBefore"] - (int?)cast["reservoirAfter"] != 1)
-                    problems.Add(combination.name + " did not complete Powerful Change with its one-point debit");
+                    (int?)cast["reservoirBefore"] - (int?)cast["reservoirAfter"] != 1 ||
+                    (int)modifier["count"] != 1 || (int)modifier["value"] != 6 ||
+                    (string)modifier["descriptor"] != "Enhancement")
+                    problems.Add("The selected Powerful Change did not apply one +6 enhancement and debit one point");
+                toggle.IsOn = false;
             }
             else if (standardBook)
-                problems.Add(combination.name + " expected the selected enhancement in the canonical book");
+                problems.Add("The selected enhancement is missing from the canonical book");
 
-            ObserveCombinedShare(caster, target, spontaneous, preparation, standardBook, row);
+            foreach (object step in ObserveCombinedShare(caster, target, spontaneous, preparation, row))
+                yield return step;
         }
 
-        private void ObserveCombinedShare(UnitEntityData caster, UnitEntityData target,
-            Spellbook casting, Spellbook preparation, bool standardBook, JObject row)
+        private IEnumerable<object> ObserveCombinedShare(UnitEntityData caster, UnitEntityData target,
+            Spellbook casting, Spellbook preparation, JObject row)
         {
             var spellChoices = casting.Blueprint.SpellList.SpellsByLevel
                 .Where(level => level.SpellLevel > 0 && level.SpellLevel <= 4)
@@ -261,19 +278,11 @@ namespace KmgLoaderCompatHarness
             if (toggle == null || selected == null)
             {
                 problems.Add("The granted Share toggle or a native listed Personal Transmutation is missing");
-                return;
+                yield break;
             }
 
-            caster.Commands.InterruptAll(true);
-            caster.Position = target.Position + new Vector3(0.6f, 0f, 0f);
-            foreach (Spellbook book in new[] { casting, preparation })
-            {
-                if (!book.IsKnown(selected.Spell)) book.AddKnown(selected.Level, selected.Spell, true);
-                book.Rest();
-            }
+            PrepareCombinationSpell(caster, target, casting, preparation, selected.Spell, selected.Level);
             var reservoir = (BlueprintAbilityResource)C("Reservoir");
-            int balance = caster.Descriptor.Resources.GetResourceAmount(reservoir);
-            if (balance < 4) caster.Descriptor.Resources.Restore(reservoir, 4 - balance);
             int before = caster.Descriptor.Resources.GetResourceAmount(reservoir);
             var ally = new TargetWrapper(target);
             var self = new TargetWrapper(caster);
@@ -295,9 +304,86 @@ namespace KmgLoaderCompatHarness
                 ["armedAnchor"] = armed.TargetAnchor.ToString(),
                 ["reservoirBefore"] = before, ["reservoirAfter"] = after
             };
-            if (!toggle.IsOn || baselineAlly || !armedSelf || before != after || armedAlly != standardBook)
-                problems.Add("Share native targeting did not match the accepted exact-book boundary");
+            if (!toggle.IsOn || baselineAlly || !armedSelf || before != after || !armedAlly)
+            {
+                problems.Add("The registered Share toggle did not admit the ally without a pre-command debit");
+                toggle.IsOn = false;
+                yield break;
+            }
+
+            var delivery = new JObject();
+            row["shareDelivery"] = delivery;
+            foreach (object step in RunCombinationSpell(caster, target, armed, selected.Level, delivery))
+                yield return step;
+            Buff[] effects = target.Descriptor.Buffs.RawFacts.OfType<Buff>().Where(buff =>
+                ReferenceEquals(buff.Context?.MaybeCaster, caster) &&
+                ReferenceEquals(buff.Context?.SourceAbility, selected.Spell)).ToArray();
+            delivery["ownedEffects"] = new JArray(effects.Select(buff => buff.Blueprint.AssetGuid));
+            if ((string)delivery["commandResult"] != "Success" ||
+                (int?)delivery["reservoirBefore"] - (int?)delivery["reservoirAfter"] != 1 ||
+                effects.Length != 1)
+                problems.Add("The selected Share cast did not deliver one owned effect and debit one point");
             toggle.IsOn = false;
+        }
+
+        private void PrepareCombinationSpell(UnitEntityData caster, UnitEntityData target,
+            Spellbook casting, Spellbook preparation, BlueprintAbility spell, int level)
+        {
+            caster.Commands.InterruptAll(true);
+            caster.Position = target.Position + new Vector3(0.6f, 0f, 0f);
+            foreach (Spellbook book in new[] { casting, preparation })
+            {
+                book.Rest();
+                if (!book.IsKnown(spell)) book.AddKnown(level, spell, true);
+            }
+            var reservoir = (BlueprintAbilityResource)C("Reservoir");
+            int balance = caster.Descriptor.Resources.GetResourceAmount(reservoir);
+            if (balance < 4) caster.Descriptor.Resources.Restore(reservoir, 4 - balance);
+        }
+
+        private IEnumerable<object> RunCombinationSpell(UnitEntityData caster, UnitEntityData target,
+            AbilityData data, int level, JObject receipt)
+        {
+            var reservoir = (BlueprintAbilityResource)C("Reservoir");
+            var wrapper = new TargetWrapper(target);
+            receipt["caster"] = caster.UniqueId;
+            receipt["target"] = target.UniqueId;
+            receipt["spell"] = data.Blueprint.AssetGuid;
+            receipt["reservoirBefore"] = caster.Descriptor.Resources.GetResourceAmount(reservoir);
+            receipt["slotsBefore"] = data.Spellbook.GetSpontaneousSlots(level);
+            receipt["available"] = data.IsAvailable;
+            receipt["targetable"] = data.CanTarget(wrapper);
+            if (!data.IsAvailable || !data.CanTarget(wrapper))
+            {
+                problems.Add("The real spell command was unavailable before dispatch");
+                yield break;
+            }
+
+            bool paused = Game.Instance.IsPaused;
+            caster.Wake(0f);
+            bool addedAwake = !Game.Instance.State.AwakeUnits.Contains(caster);
+            if (addedAwake) Game.Instance.State.AwakeUnits.Add(caster);
+            cleanups.Add(() =>
+            {
+                if (addedAwake) Game.Instance.State.AwakeUnits.Remove(caster);
+                Game.Instance.IsPaused = paused;
+            });
+            var command = new UnitUseAbility(data, wrapper);
+            caster.Commands.Run(command);
+            float deadline = Time.realtimeSinceStartup + 12f;
+            while (!command.IsFinished && Time.realtimeSinceStartup < deadline)
+            {
+                Game.Instance.IsPaused = false;
+                yield return null;
+            }
+            Game.Instance.IsPaused = paused;
+            receipt["finished"] = command.IsFinished;
+            receipt["commandResult"] = command.Result.ToString();
+            receipt["reservoirAfter"] = caster.Descriptor.Resources.GetResourceAmount(reservoir);
+            receipt["slotsAfter"] = data.Spellbook.GetSpontaneousSlots(level);
+            if (!command.IsFinished || command.Result != UnitCommand.ResultType.Success ||
+                (int)receipt["slotsBefore"] - (int)receipt["slotsAfter"] != 1)
+                problems.Add("The ordinary native command failed to finish with exactly one slot spent");
         }
 
         private static string MergeConstituentIds(BlueprintArchetype[] parts)

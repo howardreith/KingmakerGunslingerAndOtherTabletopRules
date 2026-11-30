@@ -581,18 +581,15 @@ namespace KmgLoaderCompatHarness
         /// toggle on (armed) or off. Returns the observed typed modifier; the buff stays on the target.
         /// </summary>
         private JObject CastAbilityBonus(UnitEntityData caster, UnitEntityData target, string spellGuid, StatType stat, int scoreIndex,
-            int expectedModifier, bool armed = true, Spellbook actualCastingBook = null,
-            Spellbook actualPreparationBook = null)
+            int expectedModifier, bool armed = true)
         {
             var row = new JObject { ["spell"] = spellGuid, ["target"] = target.UniqueId, ["armed"] = armed };
             var spell = ResourcesLibrary.TryGetBlueprint<BlueprintAbility>(spellGuid);
-            Spellbook casting = actualCastingBook ?? Book(caster, "CastingSpellbook");
-            row["castingBook"] = casting?.Blueprint.AssetGuid;
-            row["castingBookName"] = casting?.Blueprint.name;
+            Spellbook casting = Book(caster, "CastingSpellbook");
             var reservoir = (BlueprintAbilityResource)C("Reservoir");
             if (spell == null || spell.School != SpellSchool.Transmutation || casting == null) { problems.Add("cast fixture unavailable for " + spellGuid); return row; }
             // Both resolved books are rested and know the spell, as in the product's BrownFurNativeCastScenario.
-            Spellbook preparation = actualPreparationBook ?? Book(caster, "MemorizationSpellbook");
+            Spellbook preparation = Book(caster, "MemorizationSpellbook");
             caster.Commands.InterruptAll(true);
             // Touch spells: stand within reach, since the synchronous drive cannot walk the caster there.
             caster.Position = target.Position + new Vector3(0.6f, 0f, 0f);
