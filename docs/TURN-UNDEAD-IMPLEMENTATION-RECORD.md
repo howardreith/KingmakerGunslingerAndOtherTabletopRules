@@ -1045,6 +1045,35 @@ the icon appearance and final PR acceptance are separate from technical
 rendering. The [rendered observations](evidence/turn-undead/final-review-controls.json)
 list the screenshot names, native profile sessions, and exact hashes.
 
+### Cold reload step cleanup and continuation
+
+Guarded vanilla run `150823Z` used material producer `cf23c04009ae9dbb0b977972e6d67670846fccb5` and one
+named disposable seed save with three fresh loads. The Rulebook observer
+is armed before deserialization. The runner now joins its release report to
+the probe outcome before recording the definitive reload result or deciding
+whether the next step may start. The runner still owns launch-level cleanup
+for failure before the reload step. A later successful retry records physical
+release separately and retains the failed step’s isolation verdict.
+
+| Actual runner control | Step verdict and ownership | Continuation |
+| --- | --- | --- |
+| Normal reload | Done, isolation restored, observer released | The next step began and completed. |
+| Native reload step timeout | Failed with the original 0.25-second timeout, isolation restored, observer released | The next step began and completed under `continueOnFailure=true`. |
+| Probe failure plus controlled disposal failure | Failed with both errors, isolation failed, and observer still owned at the step boundary | `continueOnFailure=true` still refused the next step. Launch-end retry released the subscription. The step and launch retained failed isolation. |
+
+The normal trace observed zero initial Turn saves, one owned intelligent
+DC 12 recovery at game time 43241.23 against its
+scheduled 43241.21, and zero mindless recoveries.
+Both unit identities, the owner, source, DC, duration, hotbar and channel pool
+matched the seed. The guard verified settings restoration and unchanged
+owner installation and saves for all four launches. The controlled failures
+retain their original harness verdicts. [Exact cleanup and load evidence](evidence/turn-undead/cold-reload-cleanup.json)
+
+The settings panel displays `_state.ActiveTurnUndead` as the startup
+setting. The separate `TurnUndeadModule.Status` caption still reports
+publication. An enabled setting with publication pending or failed has
+both values independently labeled.
+
 ### Final acceptance index
 
 Each row gives the current disposition and supporting evidence. The run
@@ -1078,7 +1107,7 @@ or [final review controls](evidence/turn-undead/final-review-controls.json).
 | TU-22 | PASS | `045808Z` and `045952Z` establish ordinary resistance and the CotW +6 combined DC. `061302Z` observes ordinary +4, contextual Resist Life +2, and Sun Domain bypass on initial and repeat saves. |
 | TU-23 | PASS | `045808Z` verifies separate Frightened immunity. `061302Z` records the same supported channel context with installed Sun Domain bypass. |
 | TU-24 | PASS | `045808Z` verifies unchanged HP and allegiance. `061302Z` observes a one-HP mortal skeleton fail, flee and survive at one HP. |
-| TU-25 | PASS | `071252Z` preserves both effects across a fresh process. Trace starts before deserialization and covers zero new initial saves, one owned intelligent recovery at its scheduled native time, and zero mindless recovery saves. |
+| TU-25 | PASS | `150823Z` traces before native deserialization and checks the same saved identities, original source and DC, duration, hotbar and pool. Zero new initial saves, one scheduled owned intelligent recovery and no mindless recoveries. The older `071252Z` receipt retains its producer. |
 | TU-26 | PASS | `061302Z` follows two failed owned casts, a single replacement with the later caster and DC, and native owned recovery while the active wizard fact and Frightened condition stay present. `040627Z` is explained above. |
 | TU-27 | PASS | `061302Z` shows the intact CotW native menu before and after learning Turn, actual child activation and debit, native drag/drop and the cold pinned identity. |
 | TU-28 | PASS | `062054Z` discovers the direct vanilla action through the actual abilities palette, casts from it and inspects the rendered tooltip. |
@@ -1089,7 +1118,7 @@ or [final review controls](evidence/turn-undead/final-review-controls.json).
 | TU-33 | PASS | `045952Z` verifies both existing channel actions and the living affinity control. Earlier contracts verify the Turn identity is absent from CotW damage-channel extensions. |
 | TU-34 | PASS | Retained registration and rollback observations plus the `043955Z` fresh-process publication and module offer counts. |
 | TU-35 | PASS | `062054Z` and `061302Z` show the feat selection and learned fact, representative cleric palette, submenu and hotbar states, and native Turned status. The catalog records the shared sprite bindings for all ten original-icon consumers. Owner aesthetic approval is pending. |
-| TU-36 | NOT RUN | The submitted candidate requires the focused gate and affected guarded cold-load observer checks. Independent review and owner approval are tracked separately in draft PR #230. |
+| TU-36 | PASS | `150823Z` exercises normal, timed-out and disposal-failed reload cleanup through the actual runner, with transaction restoration verified. The controller binds the focused gate to the submitted head and tracks independent review separately from owner approval. |
 
 ## Intermediate acceptance evidence index
 

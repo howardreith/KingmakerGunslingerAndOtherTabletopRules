@@ -1,0 +1,813 @@
+{
+ "schema": "kmg.turn-undead.cold-reload-cleanup.v1",
+ "producerCommit": "cf23c04009ae9dbb0b977972e6d67670846fccb5",
+ "candidateBuildDuration": "314.9 s",
+ "gameVersion": "2.1.7b",
+ "gameAssemblySha256": "3b6450ffec440e296e586f71c711b195aed144b28d53e1cbb29406d18fef5afb",
+ "referenceFixture": {"name": "KMCS_AFTER_NORMAL_012_MODONLY.zks", "sha256": "0be64b3f58a0e0bea1b4951f0f6d145e27fd72e6da566acbf5b0b4aff8eda249"},
+ "guardedRun": {
+  "sessionId": "20261130T150823Z-umm-0.31.1-turn-undead-cold-load-coverage",
+  "loaderProfile": "umm-0.31.1",
+  "status": "PASS",
+  "scenarioPassed": true,
+  "transactionSucceeded": true,
+  "ownership": "completed",
+  "registryRestored": true,
+  "ownerIntegrity": "verified",
+  "ownerSavesUnchanged": true,
+  "ownerInstallUnchanged": true,
+  "transactionId": "12843c2a00a349fc8bf97f51e36764cc",
+  "runtimeLease": "runtime-20261130T150832Z-895df9f51c0143a9bfa03fb0c17dc1dd",
+  "admission": {
+   "mode": "development",
+   "version": "0.0.197",
+   "producerCommit": "cf23c04009ae9dbb0b977972e6d67670846fccb5",
+   "releaseTag": null,
+   "packageSha256": "db6cafc55dd7dbcb713e323b57fcf9c0b8d51bd93e095fe5fba82da8298cf4ac",
+   "dllSha256": "a1ee452a6b6b8b3044beeead1264d215b81462ad68788d9244921458fdaa6312",
+   "dllMvid": "dfe0b97a-ba55-4889-a76f-1c5fc89f2977"
+  },
+  "git": "cf23c04009ae9dbb0b977972e6d67670846fccb5",
+  "sessionReceiptSha256": "805c29ea3e0ccdaa5708b10e79820c1f8b0dd9d9969be90e43cee08ad239291b",
+  "harnessSha256": "2a6dc130eee9dd9d04b84f2d4731cb50ee7e88e6c49b1dce3d692657846bde23",
+  "recipeSha256": "5fa81bc8213de580fdccae0e909ac96ddf8379cdee762b9a21affeb8935cd0c3",
+  "sourceSha256": {
+   "HarnessRunner.cs": "76b61d7659ef59e292f362ff041ca3aa1d43725b8e16e1ca71c01c24d74ead2f",
+   "TurnUndeadContractProbes.cs": "af617028b922920654620e64b1681c49abb2ed9a7baea17c361a172ffa703bc7",
+   "TurnUndeadCotwProbes.cs": "e2d70be507fc92fb20c6be941c8618d02fd870c3c76ed17b22525290e211e767",
+   "TurnUndeadFinalControls.cs": "c7b220b514c4a97c050f75e908a55eac4a2090c9545ca332636b661cf9391287",
+   "TurnUndeadFinalEncounter.cs": "53cec695d5d0f067e983d15836aa710cec2c0a7278b256390b32a1c601143832",
+   "TurnUndeadFinalPersistence.cs": "af21e71c526c73f2e6e75322a2a21e464b933c9e8c350eb03e4f3ed56db84fd6",
+   "TurnUndeadFinalPresentation.cs": "99466712dcab187085513a027c97c999fbb312203fa329fdbade98189e43dec8",
+   "TurnUndeadFinalProbes.cs": "52e293b71a0dfed0a5cc7b51ca15d03da906913c444bdd9cadf4be2926775b4e",
+   "TurnUndeadObserverRules.cs": "53eaa86ef7568a29fea975ab9ee8a296b0a556a3cea0f631f8799aabafa132ed",
+   "TurnUndeadProbes.cs": "7a272c44addc1fdb10b87e0c113cf4bc751a9feff3ff6896d417abd6683dda72"
+  },
+  "launches": [
+   {
+    "label": "01-write-mid-effect",
+    "verdict": "PASS",
+    "seconds": 82,
+    "identity": {
+     "umm": "0.31.1.0",
+     "ummSha256": "2e038ff23ab01d538dfef792096e1f5c04802d1edac3660db20d0d54c167c2c4",
+     "ummReported": "0.31.1.0",
+     "harmony2": ["2.3.1.1 5f7ad0df1eb08e81f66d4006d3a9e5cb40fc05e381f36d7bd0513f334f6a251f"],
+     "harmony12Sha256": "aa1cd48317254985d8b700cc74953477d1b40c3022ce9aa4c95ed2b8327e1292",
+     "productSha256": "a1ee452a6b6b8b3044beeead1264d215b81462ad68788d9244921458fdaa6312",
+     "activeMods": ["KingmakerGunslinger 0.0.197", "KmgLoaderCompatHarness 0.1.0"]
+    },
+    "harness": "passed",
+    "problems": [],
+    "harnessResultSha256": "f3b4cc01139fbb4a3185269580d234c7e931fc8798e3c831c0f598ed970100ce",
+    "steps": [
+     {
+      "mode": "final-save",
+      "area": "JamandisMansionThroneroom",
+      "moduleStatus": "published",
+      "featPublished": true,
+      "cotw": "absent",
+      "seed": {
+       "saveLabel": "kmgturnundeadmid",
+       "poolBefore": 3,
+       "castResult": "Success",
+       "mindlessSaves": [{"unit": "33103d34-f3bf-4659-ba6f-301bdd1c33d3", "type": "Will", "dc": 12, "natural": 18, "total": -82, "passed": false, "sourceAbility": "8ec33a2aab964efc8b02448c2a3257c0", "reason": "context", "seq": 1, "what": "save", "gameSeconds": 43235.21}],
+       "intelligentSaves": [{"unit": "b2fa50cb-fcfe-4ed6-98a1-427b29a84a9f", "type": "Will", "dc": 12, "natural": 1, "total": -97, "passed": false, "sourceAbility": "8ec33a2aab964efc8b02448c2a3257c0", "reason": "context", "seq": 2, "what": "save", "gameSeconds": 43235.21}],
+       "snapshot": {
+        "feat": true,
+        "grants": 1,
+        "pool": 2,
+        "pin": "8ec33a2aab964efc8b02448c2a3257c0",
+        "pinSlot": 11,
+        "gameSeconds": 43238.03,
+        "casterId": "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+        "mindless": {
+         "id": "33103d34-f3bf-4659-ba6f-301bdd1c33d3",
+         "blueprint": "e8658c2a211043e4b983a666d3c7068e",
+         "name": "CR0.5_SkeletonStandard",
+         "undead": true,
+         "distance": 7.19,
+         "frightened": true,
+         "panicked": true,
+         "damage": 0,
+         "fleeing": {
+          "component": true,
+          "componentName": "$KMG_TurnUndead_FleeingState",
+          "initialized": true,
+          "mindless": true,
+          "ownerReview": false,
+          "dc": 12,
+          "rule": "mindless-family",
+          "sourceAbility": "8ec33a2aab964efc8b02448c2a3257c0",
+          "timeLeftSeconds": 57.18,
+          "contextDc": 12,
+          "contextSourceAbility": "8ec33a2aab964efc8b02448c2a3257c0"
+         },
+         "saveWill": -102
+        },
+        "intelligent": {
+         "id": "b2fa50cb-fcfe-4ed6-98a1-427b29a84a9f",
+         "blueprint": "43e731641be4c4d4b906b6ee4f59c3fc",
+         "name": "CR4_ZombieLordFighterLevel1",
+         "undead": true,
+         "distance": 7.6,
+         "frightened": true,
+         "panicked": true,
+         "damage": 9,
+         "fleeing": {
+          "component": true,
+          "componentName": "$KMG_TurnUndead_FleeingState",
+          "initialized": true,
+          "mindless": false,
+          "ownerReview": false,
+          "dc": 12,
+          "rule": "intelligent-identity-fact",
+          "sourceAbility": "8ec33a2aab964efc8b02448c2a3257c0",
+          "timeLeftSeconds": 57.18,
+          "contextDc": 12,
+          "contextSourceAbility": "8ec33a2aab964efc8b02448c2a3257c0"
+         },
+         "saveWill": -100
+        },
+        "mindlessCaster": "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+        "intelligentCaster": "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae"
+       },
+       "partyInCombat": false,
+       "saveAllowed": true,
+       "nativeSaveMode": "Pause",
+       "nativeSaveAllowed": true,
+       "saveFinished": true,
+       "saveFilePresent": true
+      },
+      "problems": [],
+      "isolationRestored": true,
+      "testPassed": true,
+      "cleanupFailures": [],
+      "screenshots": []
+     }
+    ]
+   },
+   {
+    "label": "02-trace-cold-load",
+    "verdict": "PASS",
+    "seconds": 79,
+    "identity": {
+     "umm": "0.31.1.0",
+     "ummSha256": "2e038ff23ab01d538dfef792096e1f5c04802d1edac3660db20d0d54c167c2c4",
+     "ummReported": "0.31.1.0",
+     "harmony2": ["2.3.1.1 5f7ad0df1eb08e81f66d4006d3a9e5cb40fc05e381f36d7bd0513f334f6a251f"],
+     "harmony12Sha256": "aa1cd48317254985d8b700cc74953477d1b40c3022ce9aa4c95ed2b8327e1292",
+     "productSha256": "a1ee452a6b6b8b3044beeead1264d215b81462ad68788d9244921458fdaa6312",
+     "activeMods": ["KingmakerGunslinger 0.0.197", "KmgLoaderCompatHarness 0.1.0"]
+    },
+    "harness": "passed",
+    "problems": [],
+    "harnessResultSha256": "fe7cfd06080dee172072713a915ec82beb62e3eed5f1c8e97b3d093f5c7a114d",
+    "steps": [
+     {
+      "mode": "final-reload",
+      "area": "JamandisMansionThroneroom",
+      "moduleStatus": "published",
+      "featPublished": true,
+      "cotw": "absent",
+      "loaded": {
+       "feat": true,
+       "grants": 1,
+       "pool": 2,
+       "pin": "8ec33a2aab964efc8b02448c2a3257c0",
+       "pinSlot": 11,
+       "gameSeconds": 43238.08,
+       "casterId": "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+       "mindless": {
+        "id": "33103d34-f3bf-4659-ba6f-301bdd1c33d3",
+        "blueprint": "e8658c2a211043e4b983a666d3c7068e",
+        "name": "CR0.5_SkeletonStandard",
+        "undead": true,
+        "distance": 7.19,
+        "frightened": true,
+        "panicked": true,
+        "damage": 0,
+        "fleeing": {
+         "component": true,
+         "componentName": "$KMG_TurnUndead_FleeingState",
+         "initialized": true,
+         "mindless": true,
+         "ownerReview": false,
+         "dc": 12,
+         "rule": "mindless-family",
+         "sourceAbility": "8ec33a2aab964efc8b02448c2a3257c0",
+         "timeLeftSeconds": 57.13,
+         "contextDc": 12,
+         "contextSourceAbility": "8ec33a2aab964efc8b02448c2a3257c0"
+        },
+        "saveWill": -102
+       },
+       "intelligent": {
+        "id": "b2fa50cb-fcfe-4ed6-98a1-427b29a84a9f",
+        "blueprint": "43e731641be4c4d4b906b6ee4f59c3fc",
+        "name": "CR4_ZombieLordFighterLevel1",
+        "undead": true,
+        "distance": 7.6,
+        "frightened": true,
+        "panicked": true,
+        "damage": 9,
+        "fleeing": {
+         "component": true,
+         "componentName": "$KMG_TurnUndead_FleeingState",
+         "initialized": true,
+         "mindless": false,
+         "ownerReview": false,
+         "dc": 12,
+         "rule": "intelligent-identity-fact",
+         "sourceAbility": "8ec33a2aab964efc8b02448c2a3257c0",
+         "timeLeftSeconds": 57.13,
+         "contextDc": 12,
+         "contextSourceAbility": "8ec33a2aab964efc8b02448c2a3257c0"
+        },
+        "saveWill": -100
+       },
+       "mindlessCaster": "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+       "intelligentCaster": "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae"
+      },
+      "reloadRecovery": {
+       "elapsed": 7.0,
+       "intelligent": [
+        {
+         "unit": "b2fa50cb-fcfe-4ed6-98a1-427b29a84a9f",
+         "type": "Will",
+         "dc": 12,
+         "natural": 5,
+         "total": -95,
+         "passed": false,
+         "sourceAbility": "8ec33a2aab964efc8b02448c2a3257c0",
+         "reason": "fact:230ec4917d7d4ec0b0c8f58f4e5c81e3",
+         "seq": 1,
+         "what": "save",
+         "gameSeconds": 43241.23
+        }
+       ],
+       "mindless": [],
+       "after": {
+        "feat": true,
+        "grants": 1,
+        "pool": 2,
+        "pin": "8ec33a2aab964efc8b02448c2a3257c0",
+        "pinSlot": 11,
+        "gameSeconds": 43245.08,
+        "casterId": "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+        "mindless": {
+         "id": "33103d34-f3bf-4659-ba6f-301bdd1c33d3",
+         "blueprint": "e8658c2a211043e4b983a666d3c7068e",
+         "name": "CR0.5_SkeletonStandard",
+         "undead": true,
+         "distance": 15.88,
+         "frightened": true,
+         "panicked": false,
+         "damage": 0,
+         "fleeing": {
+          "component": true,
+          "componentName": "$KMG_TurnUndead_FleeingState",
+          "initialized": true,
+          "mindless": true,
+          "ownerReview": false,
+          "dc": 12,
+          "rule": "mindless-family",
+          "sourceAbility": "8ec33a2aab964efc8b02448c2a3257c0",
+          "timeLeftSeconds": 50.13,
+          "contextDc": 12,
+          "contextSourceAbility": "8ec33a2aab964efc8b02448c2a3257c0"
+         },
+         "saveWill": -102
+        },
+        "intelligent": {
+         "id": "b2fa50cb-fcfe-4ed6-98a1-427b29a84a9f",
+         "blueprint": "43e731641be4c4d4b906b6ee4f59c3fc",
+         "name": "CR4_ZombieLordFighterLevel1",
+         "undead": true,
+         "distance": 15.33,
+         "frightened": true,
+         "panicked": false,
+         "damage": 9,
+         "fleeing": {
+          "component": true,
+          "componentName": "$KMG_TurnUndead_FleeingState",
+          "initialized": true,
+          "mindless": false,
+          "ownerReview": false,
+          "dc": 12,
+          "rule": "intelligent-identity-fact",
+          "sourceAbility": "8ec33a2aab964efc8b02448c2a3257c0",
+          "timeLeftSeconds": 50.13,
+          "contextDc": 12,
+          "contextSourceAbility": "8ec33a2aab964efc8b02448c2a3257c0"
+         },
+         "saveWill": -100
+        },
+        "mindlessCaster": "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+        "intelligentCaster": "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae"
+       }
+      },
+      "coldLoadObservation": {
+       "armedUtc": "2026-11-30T15:10:58.2664918Z",
+       "loadCompleteUtc": "2026-11-30T15:11:05.7092624Z",
+       "endUtc": "2026-11-30T15:11:14.8195467Z",
+       "covered": true,
+       "eventsAtLoadComplete": 0,
+       "overflow": false,
+       "mindlessId": "33103d34-f3bf-4659-ba6f-301bdd1c33d3",
+       "intelligentId": "b2fa50cb-fcfe-4ed6-98a1-427b29a84a9f",
+       "savesOnTargets": [
+        {
+         "unit": "b2fa50cb-fcfe-4ed6-98a1-427b29a84a9f",
+         "type": "Will",
+         "dc": 12,
+         "natural": 5,
+         "total": -95,
+         "passed": false,
+         "sourceAbility": "8ec33a2aab964efc8b02448c2a3257c0",
+         "reason": "fact:230ec4917d7d4ec0b0c8f58f4e5c81e3",
+         "seq": 1,
+         "what": "save",
+         "gameSeconds": 43241.23
+        }
+       ],
+       "initialTurnSaves": [],
+       "mindlessRecoveries": [],
+       "intelligentRecoveries": [
+        {
+         "unit": "b2fa50cb-fcfe-4ed6-98a1-427b29a84a9f",
+         "type": "Will",
+         "dc": 12,
+         "natural": 5,
+         "total": -95,
+         "passed": false,
+         "sourceAbility": "8ec33a2aab964efc8b02448c2a3257c0",
+         "reason": "fact:230ec4917d7d4ec0b0c8f58f4e5c81e3",
+         "seq": 1,
+         "what": "save",
+         "gameSeconds": 43241.23
+        }
+       ],
+       "expectedTickGameSeconds": 43241.208999999995,
+       "passed": true
+      },
+      "problems": [],
+      "isolationRestored": true,
+      "testPassed": true,
+      "cleanupFailures": [],
+      "screenshots": []
+     }
+    ]
+   },
+   {
+    "label": "03-reload-timeout",
+    "verdict": "PASS",
+    "seconds": 79,
+    "identity": {
+     "umm": "0.31.1.0",
+     "ummSha256": "2e038ff23ab01d538dfef792096e1f5c04802d1edac3660db20d0d54c167c2c4",
+     "ummReported": "0.31.1.0",
+     "harmony2": ["2.3.1.1 5f7ad0df1eb08e81f66d4006d3a9e5cb40fc05e381f36d7bd0513f334f6a251f"],
+     "harmony12Sha256": "aa1cd48317254985d8b700cc74953477d1b40c3022ce9aa4c95ed2b8327e1292",
+     "productSha256": "a1ee452a6b6b8b3044beeead1264d215b81462ad68788d9244921458fdaa6312",
+     "activeMods": ["KingmakerGunslinger 0.0.197", "KmgLoaderCompatHarness 0.1.0"]
+    },
+    "harness": "failed",
+    "problems": [],
+    "harnessResultSha256": "dd01af305331ba13c0940bdbf33e721b237899ab57702d09d4588001460871cf",
+    "steps": [
+     {
+      "mode": "final-reload",
+      "area": "JamandisMansionThroneroom",
+      "moduleStatus": "published",
+      "featPublished": true,
+      "cotw": "absent",
+      "loaded": {
+       "feat": true,
+       "grants": 1,
+       "pool": 2,
+       "pin": "8ec33a2aab964efc8b02448c2a3257c0",
+       "pinSlot": 11,
+       "gameSeconds": 43238.08,
+       "casterId": "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+       "mindless": {
+        "id": "33103d34-f3bf-4659-ba6f-301bdd1c33d3",
+        "blueprint": "e8658c2a211043e4b983a666d3c7068e",
+        "name": "CR0.5_SkeletonStandard",
+        "undead": true,
+        "distance": 7.19,
+        "frightened": true,
+        "panicked": true,
+        "damage": 0,
+        "fleeing": {
+         "component": true,
+         "componentName": "$KMG_TurnUndead_FleeingState",
+         "initialized": true,
+         "mindless": true,
+         "ownerReview": false,
+         "dc": 12,
+         "rule": "mindless-family",
+         "sourceAbility": "8ec33a2aab964efc8b02448c2a3257c0",
+         "timeLeftSeconds": 57.13,
+         "contextDc": 12,
+         "contextSourceAbility": "8ec33a2aab964efc8b02448c2a3257c0"
+        },
+        "saveWill": -102
+       },
+       "intelligent": {
+        "id": "b2fa50cb-fcfe-4ed6-98a1-427b29a84a9f",
+        "blueprint": "43e731641be4c4d4b906b6ee4f59c3fc",
+        "name": "CR4_ZombieLordFighterLevel1",
+        "undead": true,
+        "distance": 7.6,
+        "frightened": true,
+        "panicked": true,
+        "damage": 9,
+        "fleeing": {
+         "component": true,
+         "componentName": "$KMG_TurnUndead_FleeingState",
+         "initialized": true,
+         "mindless": false,
+         "ownerReview": false,
+         "dc": 12,
+         "rule": "intelligent-identity-fact",
+         "sourceAbility": "8ec33a2aab964efc8b02448c2a3257c0",
+         "timeLeftSeconds": 57.13,
+         "contextDc": 12,
+         "contextSourceAbility": "8ec33a2aab964efc8b02448c2a3257c0"
+        },
+        "saveWill": -100
+       },
+       "mindlessCaster": "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+       "intelligentCaster": "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae"
+      },
+      "problems": [],
+      "isolationRestored": true,
+      "testPassed": false,
+      "cleanupFailures": [],
+      "screenshots": []
+     }
+    ]
+   },
+   {
+    "label": "04-reload-disposal-failure",
+    "verdict": "PASS",
+    "seconds": 90,
+    "identity": {
+     "umm": "0.31.1.0",
+     "ummSha256": "2e038ff23ab01d538dfef792096e1f5c04802d1edac3660db20d0d54c167c2c4",
+     "ummReported": "0.31.1.0",
+     "harmony2": ["2.3.1.1 5f7ad0df1eb08e81f66d4006d3a9e5cb40fc05e381f36d7bd0513f334f6a251f"],
+     "harmony12Sha256": "aa1cd48317254985d8b700cc74953477d1b40c3022ce9aa4c95ed2b8327e1292",
+     "productSha256": "a1ee452a6b6b8b3044beeead1264d215b81462ad68788d9244921458fdaa6312",
+     "activeMods": ["KingmakerGunslinger 0.0.197", "KmgLoaderCompatHarness 0.1.0"]
+    },
+    "harness": "failed",
+    "problems": [],
+    "harnessResultSha256": "a75720f0e4f57f191babc5c8ebe78e3a6deff92f8dc6cf1ce78242a8e20c752f",
+    "steps": [
+     {
+      "mode": "final-reload",
+      "area": "JamandisMansionThroneroom",
+      "moduleStatus": "published",
+      "featPublished": true,
+      "cotw": "absent",
+      "loaded": {
+       "feat": true,
+       "grants": 1,
+       "pool": 2,
+       "pin": "8ec33a2aab964efc8b02448c2a3257c0",
+       "pinSlot": 11,
+       "gameSeconds": 43238.08,
+       "casterId": "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+       "mindless": {
+        "id": "33103d34-f3bf-4659-ba6f-301bdd1c33d3",
+        "blueprint": "e8658c2a211043e4b983a666d3c7068e",
+        "name": "CR0.5_SkeletonStandard",
+        "undead": true,
+        "distance": 7.19,
+        "frightened": true,
+        "panicked": true,
+        "damage": 0,
+        "fleeing": {
+         "component": true,
+         "componentName": "$KMG_TurnUndead_FleeingState",
+         "initialized": true,
+         "mindless": true,
+         "ownerReview": false,
+         "dc": 12,
+         "rule": "mindless-family",
+         "sourceAbility": "8ec33a2aab964efc8b02448c2a3257c0",
+         "timeLeftSeconds": 57.13,
+         "contextDc": 12,
+         "contextSourceAbility": "8ec33a2aab964efc8b02448c2a3257c0"
+        },
+        "saveWill": -102
+       },
+       "intelligent": {
+        "id": "b2fa50cb-fcfe-4ed6-98a1-427b29a84a9f",
+        "blueprint": "43e731641be4c4d4b906b6ee4f59c3fc",
+        "name": "CR4_ZombieLordFighterLevel1",
+        "undead": true,
+        "distance": 7.6,
+        "frightened": true,
+        "panicked": true,
+        "damage": 9,
+        "fleeing": {
+         "component": true,
+         "componentName": "$KMG_TurnUndead_FleeingState",
+         "initialized": true,
+         "mindless": false,
+         "ownerReview": false,
+         "dc": 12,
+         "rule": "intelligent-identity-fact",
+         "sourceAbility": "8ec33a2aab964efc8b02448c2a3257c0",
+         "timeLeftSeconds": 57.13,
+         "contextDc": 12,
+         "contextSourceAbility": "8ec33a2aab964efc8b02448c2a3257c0"
+        },
+        "saveWill": -100
+       },
+       "mindlessCaster": "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+       "intelligentCaster": "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae"
+      },
+      "reloadRecovery": {
+       "elapsed": 7.02,
+       "intelligent": [
+        {
+         "unit": "b2fa50cb-fcfe-4ed6-98a1-427b29a84a9f",
+         "type": "Will",
+         "dc": 12,
+         "natural": 14,
+         "total": -86,
+         "passed": false,
+         "sourceAbility": "8ec33a2aab964efc8b02448c2a3257c0",
+         "reason": "fact:230ec4917d7d4ec0b0c8f58f4e5c81e3",
+         "seq": 1,
+         "what": "save",
+         "gameSeconds": 43241.23
+        }
+       ],
+       "mindless": [],
+       "after": {
+        "feat": true,
+        "grants": 1,
+        "pool": 2,
+        "pin": "8ec33a2aab964efc8b02448c2a3257c0",
+        "pinSlot": 11,
+        "gameSeconds": 43245.09,
+        "casterId": "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+        "mindless": {
+         "id": "33103d34-f3bf-4659-ba6f-301bdd1c33d3",
+         "blueprint": "e8658c2a211043e4b983a666d3c7068e",
+         "name": "CR0.5_SkeletonStandard",
+         "undead": true,
+         "distance": 14.16,
+         "frightened": true,
+         "panicked": false,
+         "damage": 0,
+         "fleeing": {
+          "component": true,
+          "componentName": "$KMG_TurnUndead_FleeingState",
+          "initialized": true,
+          "mindless": true,
+          "ownerReview": false,
+          "dc": 12,
+          "rule": "mindless-family",
+          "sourceAbility": "8ec33a2aab964efc8b02448c2a3257c0",
+          "timeLeftSeconds": 50.12,
+          "contextDc": 12,
+          "contextSourceAbility": "8ec33a2aab964efc8b02448c2a3257c0"
+         },
+         "saveWill": -102
+        },
+        "intelligent": {
+         "id": "b2fa50cb-fcfe-4ed6-98a1-427b29a84a9f",
+         "blueprint": "43e731641be4c4d4b906b6ee4f59c3fc",
+         "name": "CR4_ZombieLordFighterLevel1",
+         "undead": true,
+         "distance": 15.89,
+         "frightened": true,
+         "panicked": false,
+         "damage": 9,
+         "fleeing": {
+          "component": true,
+          "componentName": "$KMG_TurnUndead_FleeingState",
+          "initialized": true,
+          "mindless": false,
+          "ownerReview": false,
+          "dc": 12,
+          "rule": "intelligent-identity-fact",
+          "sourceAbility": "8ec33a2aab964efc8b02448c2a3257c0",
+          "timeLeftSeconds": 50.12,
+          "contextDc": 12,
+          "contextSourceAbility": "8ec33a2aab964efc8b02448c2a3257c0"
+         },
+         "saveWill": -100
+        },
+        "mindlessCaster": "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+        "intelligentCaster": "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae"
+       }
+      },
+      "coldLoadObservation": {
+       "armedUtc": "2026-11-30T15:13:45.4486733Z",
+       "loadCompleteUtc": "2026-11-30T15:13:53.9924900Z",
+       "endUtc": "2026-11-30T15:14:03.1515456Z",
+       "covered": true,
+       "eventsAtLoadComplete": 0,
+       "overflow": false,
+       "mindlessId": "33103d34-f3bf-4659-ba6f-301bdd1c33d3",
+       "intelligentId": "b2fa50cb-fcfe-4ed6-98a1-427b29a84a9f",
+       "savesOnTargets": [
+        {
+         "unit": "b2fa50cb-fcfe-4ed6-98a1-427b29a84a9f",
+         "type": "Will",
+         "dc": 12,
+         "natural": 14,
+         "total": -86,
+         "passed": false,
+         "sourceAbility": "8ec33a2aab964efc8b02448c2a3257c0",
+         "reason": "fact:230ec4917d7d4ec0b0c8f58f4e5c81e3",
+         "seq": 1,
+         "what": "save",
+         "gameSeconds": 43241.23
+        }
+       ],
+       "initialTurnSaves": [],
+       "mindlessRecoveries": [],
+       "intelligentRecoveries": [
+        {
+         "unit": "b2fa50cb-fcfe-4ed6-98a1-427b29a84a9f",
+         "type": "Will",
+         "dc": 12,
+         "natural": 14,
+         "total": -86,
+         "passed": false,
+         "sourceAbility": "8ec33a2aab964efc8b02448c2a3257c0",
+         "reason": "fact:230ec4917d7d4ec0b0c8f58f4e5c81e3",
+         "seq": 1,
+         "what": "save",
+         "gameSeconds": 43241.23
+        }
+       ],
+       "expectedTickGameSeconds": 43241.208999999995,
+       "passed": true
+      },
+      "problems": ["controlled reload probe failure"],
+      "isolationRestored": false,
+      "testPassed": false,
+      "cleanupFailures": ["Turn Undead cold observer: InvalidOperationException: controlled cold observer disposal failure"],
+      "screenshots": []
+     }
+    ]
+   }
+  ],
+  "saveReloadLink": {
+   "sameCaster": true,
+   "samePool": true,
+   "samePin": true,
+   "mindless": {"sameUnit": true, "sameCaster": true, "sameFlightState": true, "remainingExpectedSeconds": 57.13, "remainingObservedSeconds": 57.13, "remainingWithinHalfSecond": true},
+   "intelligent": {"sameUnit": true, "sameCaster": true, "sameFlightState": true, "remainingExpectedSeconds": 57.13, "remainingObservedSeconds": 57.13, "remainingWithinHalfSecond": true}
+  },
+  "isolatedSaveSha256": "46ec330c2e1877e0e092f1f1fef528baae19cd954ac1289f87370660f5329bda"
+ },
+ "controls": {
+  "normal": {
+   "launch": "02-trace-cold-load",
+   "nativeHarnessStatus": "passed",
+   "step": {"step": "kmgTurnUndead[reload](final-reload)", "status": "Done", "failure": null, "expectedFailure": null, "isolationRestored": true, "coldObserverOwnedAfterCleanup": false},
+   "probeTermination": {
+    "step": "1|kmgTurnUndead_reload",
+    "testFailure": "",
+    "passed": true,
+    "isolationRestored": true,
+    "cleanupAttempted": [
+     "child probes",
+     "isolated CotW holders",
+     "isolated CotW fixture",
+     "live CotW publication unchanged",
+     "final turn combat",
+     "final presentation",
+     "pause flag",
+     "rule trace",
+     "area brains",
+     "awake registrations",
+     "disposable units",
+     "unit blueprint clones",
+     "Turn Undead cold observer"
+    ],
+    "cleanupFailures": []
+   },
+   "nextStep": "after-normal",
+   "nextStepEvents": [{"utc": "2026-11-30T15:11:14.8465457Z", "t": 74.13991, "event": "stepBegin", "detail": "wait[after-normal]"}, {"utc": "2026-11-30T15:11:14.8465457Z", "t": 74.14051, "event": "stepDone", "detail": "wait[after-normal]"}],
+   "launchIsolationRestored": true,
+   "launchEndRetryReleasedObserver": null,
+   "launchFailure": null,
+   "events": [
+    {"utc": "2026-11-30T15:10:58.2670102Z", "t": 57.56085, "event": "loadSave", "detail": "Manual_1_kmgturnundeadmid.zks"},
+    {"utc": "2026-11-30T15:11:05.7092624Z", "t": 65.00284, "event": "saveLoaded", "detail": "JamandisMansionThroneroom"},
+    {"utc": "2026-11-30T15:11:07.7531205Z", "t": 67.0466, "event": "stepBegin", "detail": "expectLoadedFrom(kmgturnundeadmid)"},
+    {"utc": "2026-11-30T15:11:07.7621204Z", "t": 67.05588, "event": "stepDone", "detail": "expectLoadedFrom(kmgturnundeadmid)"},
+    {"utc": "2026-11-30T15:11:07.7846435Z", "t": 67.0779648, "event": "stepBegin", "detail": "kmgTurnUndead[reload](final-reload)"},
+    {"utc": "2026-11-30T15:11:14.8255484Z", "t": 74.11884, "event": "stepDone", "detail": "kmgTurnUndead[reload](final-reload)"},
+    {"utc": "2026-11-30T15:11:14.8465457Z", "t": 74.13991, "event": "stepBegin", "detail": "wait[after-normal]"},
+    {"utc": "2026-11-30T15:11:14.8465457Z", "t": 74.14051, "event": "stepDone", "detail": "wait[after-normal]"}
+   ]
+  },
+  "timeout": {
+   "launch": "03-reload-timeout",
+   "nativeHarnessStatus": "failed",
+   "step": {"step": "kmgTurnUndead[timeout](final-reload)", "status": "Failed", "failure": "step timeout after 0.25s", "expectedFailure": null, "isolationRestored": true, "coldObserverOwnedAfterCleanup": false},
+   "probeTermination": {
+    "step": "1|kmgTurnUndead_timeout",
+    "testFailure": "step timeout after 0.25s",
+    "passed": false,
+    "isolationRestored": true,
+    "cleanupAttempted": [
+     "child probes",
+     "isolated CotW holders",
+     "isolated CotW fixture",
+     "live CotW publication unchanged",
+     "final turn combat",
+     "final presentation",
+     "pause flag",
+     "rule trace",
+     "area brains",
+     "awake registrations",
+     "disposable units",
+     "unit blueprint clones",
+     "Turn Undead cold observer"
+    ],
+    "cleanupFailures": []
+   },
+   "nextStep": "after-timeout",
+   "nextStepEvents": [{"utc": "2026-11-30T15:12:33.2429532Z", "t": 73.2916, "event": "stepBegin", "detail": "wait[after-timeout]"}, {"utc": "2026-11-30T15:12:33.2439540Z", "t": 73.29222, "event": "stepDone", "detail": "wait[after-timeout]"}],
+   "launchIsolationRestored": true,
+   "launchEndRetryReleasedObserver": null,
+   "launchFailure": "kmgTurnUndead[timeout](final-reload): step timeout after 0.25s",
+   "events": [
+    {"utc": "2026-11-30T15:12:22.5471255Z", "t": 62.5952721, "event": "loadSave", "detail": "Manual_1_kmgturnundeadmid.zks"},
+    {"utc": "2026-11-30T15:12:30.8735996Z", "t": 70.9223251, "event": "saveLoaded", "detail": "JamandisMansionThroneroom"},
+    {"utc": "2026-11-30T15:12:32.9108852Z", "t": 72.95947, "event": "stepBegin", "detail": "expectLoadedFrom(kmgturnundeadmid)"},
+    {"utc": "2026-11-30T15:12:32.9244412Z", "t": 72.9733658, "event": "stepDone", "detail": "expectLoadedFrom(kmgturnundeadmid)"},
+    {"utc": "2026-11-30T15:12:32.9429589Z", "t": 72.99125, "event": "stepBegin", "detail": "kmgTurnUndead[timeout](final-reload)"},
+    {"utc": "2026-11-30T15:12:33.2179649Z", "t": 73.2660751, "event": "stepFailed", "detail": "kmgTurnUndead[timeout](final-reload): step timeout after 0.25s"},
+    {"utc": "2026-11-30T15:12:33.2429532Z", "t": 73.2916, "event": "stepBegin", "detail": "wait[after-timeout]"},
+    {"utc": "2026-11-30T15:12:33.2439540Z", "t": 73.29222, "event": "stepDone", "detail": "wait[after-timeout]"}
+   ]
+  },
+  "disposalFailure": {
+   "launch": "04-reload-disposal-failure",
+   "nativeHarnessStatus": "failed",
+   "step": {
+    "step": "kmgTurnUndead[disposal-failure](final-reload)",
+    "status": "Failed",
+    "failure": "controlled reload probe failure; cleanup failed: Turn Undead cold observer: InvalidOperationException: controlled cold observer disposal failure",
+    "expectedFailure": null,
+    "isolationRestored": false,
+    "coldObserverOwnedAfterCleanup": true
+   },
+   "probeTermination": {
+    "step": "1|kmgTurnUndead_disposal-failure",
+    "testFailure": "controlled reload probe failure",
+    "passed": false,
+    "isolationRestored": false,
+    "cleanupAttempted": [
+     "child probes",
+     "isolated CotW holders",
+     "isolated CotW fixture",
+     "live CotW publication unchanged",
+     "final turn combat",
+     "final presentation",
+     "pause flag",
+     "rule trace",
+     "area brains",
+     "awake registrations",
+     "disposable units",
+     "unit blueprint clones",
+     "Turn Undead cold observer"
+    ],
+    "cleanupFailures": ["Turn Undead cold observer: InvalidOperationException: controlled cold observer disposal failure"]
+   },
+   "nextStep": "after-disposal-failure",
+   "nextStepEvents": [],
+   "launchIsolationRestored": false,
+   "launchEndRetryReleasedObserver": true,
+   "launchFailure": "kmgTurnUndead[disposal-failure](final-reload): controlled reload probe failure; cleanup failed: Turn Undead cold observer: InvalidOperationException: controlled cold observer disposal failure || kmgTurnUndead[disposal-failure](final-reload): the launch stops here; what the step's probe owned could not all be released",
+   "events": [
+    {"utc": "2026-11-30T15:13:45.4496708Z", "t": 66.68032, "event": "loadSave", "detail": "Manual_1_kmgturnundeadmid.zks"},
+    {"utc": "2026-11-30T15:13:53.9924900Z", "t": 75.2232056, "event": "saveLoaded", "detail": "JamandisMansionThroneroom"},
+    {"utc": "2026-11-30T15:13:56.0475468Z", "t": 77.27855, "event": "stepBegin", "detail": "expectLoadedFrom(kmgturnundeadmid)"},
+    {"utc": "2026-11-30T15:13:56.0580630Z", "t": 77.28888, "event": "stepDone", "detail": "expectLoadedFrom(kmgturnundeadmid)"},
+    {"utc": "2026-11-30T15:13:56.0668730Z", "t": 77.29818, "event": "stepBegin", "detail": "kmgTurnUndead[disposal-failure](final-reload)"},
+    {
+     "utc": "2026-11-30T15:14:03.1555450Z",
+     "t": 84.38719,
+     "event": "stepFailed",
+     "detail": "kmgTurnUndead[disposal-failure](final-reload): controlled reload probe failure; cleanup failed: Turn Undead cold observer: InvalidOperationException: controlled cold observer disposal failure"
+    },
+    {"utc": "2026-11-30T15:14:03.1567938Z", "t": 84.38771, "event": "isolationNotRestored", "detail": "kmgTurnUndead[disposal-failure](final-reload)"}
+   ]
+  }
+ }
+}
