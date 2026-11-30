@@ -30,17 +30,22 @@ diagnostic and exits with status 3 before executing cases. Fix the reported inpu
 preparation in the same worktree. An unrelated focused selection needs no IL file. A selection
 matching zero cases fails.
 
-The consumers are two Bodyguard cases, four Fiery Glare cases and thirteen Whiteout cases.
+The consumers are two Bodyguard cases, four Fiery Glare cases, three Aerial Observer cases,
+thirteen Whiteout contract cases and one Whiteout foundation case.
 To run those groups, including their assembly-independent controls, and then the complete suite:
 
 ```powershell
-$env:KMG_TEST_FILTER = 'bodyguard-runtime,fiery-foundation,whiteout-native-contract'
+$previousFilter = $env:KMG_TEST_FILTER
 try {
+    $env:KMG_TEST_FILTER = 'bodyguard-runtime,fiery-foundation,aerial-foundation,whiteout-native'
     powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/test-domain.ps1 -SkipRepositoryValidation
-} finally {
+    if ($LASTEXITCODE -ne 0) { throw "Affected domain tests exited $LASTEXITCODE." }
     Remove-Item Env:KMG_TEST_FILTER -ErrorAction SilentlyContinue
+    powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/test-domain.ps1 -SkipRepositoryValidation
+    if ($LASTEXITCODE -ne 0) { throw "Complete domain tests exited $LASTEXITCODE." }
+} finally {
+    $env:KMG_TEST_FILTER = $previousFilter
 }
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/test-domain.ps1 -SkipRepositoryValidation
 ```
 
 The suite wrapper compiles production when the pinned-loader case is selected and no compiled

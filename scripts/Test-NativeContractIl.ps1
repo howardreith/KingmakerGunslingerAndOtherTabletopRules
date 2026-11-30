@@ -41,8 +41,8 @@ function Invoke-Fixture([string]$Executable, [string]$Arguments, [string]$Filter
     }
 }
 
-function Assert-SetupFailure([string]$Name, [string]$Reason) {
-    $r = Invoke-Fixture $runner '' $mixedSelection
+function Assert-SetupFailure([string]$Name, [string]$Reason, [string]$Filter = $mixedSelection) {
+    $r = Invoke-Fixture $runner '' $Filter
     $singleDiagnostic = @($r.Err.TrimEnd() -split '\r?\n').Count -eq 1
     Assert-Result ($r.Code -eq 3 -and $r.Out.Length -eq 0 -and $singleDiagnostic -and
         $r.Err.StartsWith('Native contract IL setup failed') -and $r.Err.Contains($receipt) -and
@@ -71,7 +71,10 @@ try {
     Assert-Result ($r.Code -ne 0 -and $r.Err.Contains('matched no test') -and !$r.Out.Contains('PASS ')) 'zero matches still fail' $r
     $r = Invoke-Fixture $runner '--test-prefix fiery-foundation.NativeStatContract' ''
     Assert-Result ($r.Code -eq 3 -and $r.Out.Length -eq 0 -and $r.Err.Contains('Prepare-NativeContractIl.ps1')) 'prefix selection requires IL' $r
-    Assert-SetupFailure 'missing receipt stops all selected tests' 'prepared.txt'
+    Assert-SetupFailure 'missing recipe stops all selected tests' 'native-contract-il.pins'
+    $r = Invoke-Fixture $runner '' 'aerial-foundation.SuppressedFlight,whiteout-native-foundation.NativeFalseNoRoll'
+    Assert-Result ($r.Code -eq 0 -and $r.Out.Contains('Completed 2 tests; failures=0.') -and
+        $r.Err.Length -eq 0) 'Aerial and Whiteout source-independent controls pass without IL' $r
 
     $mvid = '8B530881-38FC-4147-BB2F-DF29496FE3DC'
     [IO.File]::WriteAllText($assembly, 'Controlled test source bytes', $utf8)
@@ -127,12 +130,27 @@ internal static class FixtureIldasm
     $r = Invoke-Fixture $powershell $prepareArguments ''
     Assert-Result ($r.Code -eq 0 -and $r.Out.Contains($output) -and $r.Err.Length -eq 0 -and
         (Get-FileHash -LiteralPath $output).Hash -ieq $outputHash -and (Test-Path -LiteralPath $receipt)) 'preparer publishes exact normalized fixture and receipt' $r
+    $heldReceipt = "$receipt.held"
+    [IO.File]::Move($receipt, $heldReceipt)
+    try {
+        Assert-SetupFailure 'receipt alone is missing and all selected tests stop' 'prepared.txt'
+        foreach ($caseName in @(
+            'aerial-foundation.ActiveAndPassivePaths'
+            'aerial-foundation.PassiveRawConsumers'
+            'aerial-foundation.NativeSuppressionLifecycle'
+            'whiteout-native-foundation.NarrowNativePatchAndCoverage'
+        )) {
+            Assert-SetupFailure "$caseName in isolation requires IL" 'prepared.txt' $caseName
+        }
+    } finally {
+        [IO.File]::Move($heldReceipt, $receipt)
+    }
     $r = Invoke-Fixture $runner '' $mixedSelection
     # Valid fixture provenance reaches the real case. Its synthetic IL deliberately
     # lacks the native method, so this can never count as a product PASS.
     Assert-Result ($r.Code -eq 1 -and $r.Out.Contains("PASS $unrelated") -and
         $r.Out.Contains('Completed 2 tests; failures=1.') -and $r.Err.Contains("FAIL ${native}:") -and
-        $r.Err.Contains('Exact native method exists') -and !$r.Err.Contains('setup failed')) 'admitted fixture runs real selected assertions' $r
+        $r.Err.Contains('Exact native method exists') -and !$r.Err.Contains('setup failed')) 'restored receipt admits the real selected assertions' $r
 
     $goodReceipt = [IO.File]::ReadAllText($receipt)
     [IO.File]::WriteAllText($receipt, $goodReceipt.Replace('/nobar', '/bytes'), $utf8)
