@@ -1,0 +1,218 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Reflection;
+using Harmony12;
+using Kingmaker;
+using Kingmaker.Blueprints;
+using Kingmaker.Blueprints.Items.Weapons;
+using Kingmaker.Controllers.Projectiles;
+using Kingmaker.EntitySystem.Entities;
+using Kingmaker.Enums;
+using Kingmaker.UnitLogic;
+using Kingmaker.View;
+using Newtonsoft.Json.Linq;
+using UnityEngine;
+
+namespace KmgLoaderCompatHarness
+{
+    internal sealed partial class DeedLifecycleProbe
+    {
+        private ProjectileLaunchTrace activeProjectileTrace;
+
+        private IEnumerator<object> FirearmProjectileOrigin()
+        {
+            var observations = new JObject();
+            Record["observations"] = observations;
+            var routes = new[]
+            {
+                new { Name = "pistol", Item = Firearm("Pistol"), Firearm = true },
+                new { Name = "musket", Item = Firearm("Musket"), Firearm = true },
+                new { Name = "native-heavy-crossbow-control", Item = Blueprint<BlueprintItemWeapon>("crossbow"), Firearm = false }
+            };
+            foreach (var route in routes)
+            {
+                var row = new JObject();
+                observations[route.Name] = row;
+                foreach (object wait in ObserveProjectile(route.Name, route.Item, route.Firearm, row)) yield return wait;
+            }
+            yield return Until("the requested game screenshots to be written", () => MissingScreenshots() == null, 10);
+            Expect(MissingScreenshots() == null, MissingScreenshots());
+        }
+
+        private IEnumerable<object> ObserveProjectile(string label, BlueprintItemWeapon item, bool firearm, JObject row)
+        {
+            Game.Instance.IsPaused = true;
+            bool clear = ClearLine(17d / FeetPerMeter, true, out Vector3 from, out Vector3 to);
+            if (!clear && !ClearLine(17d / FeetPerMeter, false, out from, out to))
+                throw new InvalidOperationException("No walkable visible projectile lane for " + label);
+            UnitEntityData actor = Gunslinger("ProjectileWitness", from, 1, 20);
+            UnitEntityData target = SpawnHostile(actor, to);
+            actor.IsBrainActive = false;
+            actor.Descriptor.Stats.BaseAttackBonus.BaseValue = 100;
+            target.IsBrainActive = false;
+            target.Descriptor.State.AddCondition(UnitCondition.CantMove);
+            target.Descriptor.Stats.HitPoints.AddModifier(5000, (GameLogicComponent)null, ModifierDescriptor.None);
+            observer.Shooters.Add(actor);
+            var weapon = Equip(actor, item);
+            actor.View.HandsEquipment.UpdateAll();
+            actor.View.HandsEquipment.ForceSwitch(true);
+            CameraRig rig = UnityEngine.Object.FindObjectOfType<CameraRig>();
+            Camera camera = Camera.main;
+            if (rig == null || camera == null) throw new InvalidOperationException("The fixture's native game-view camera is unavailable.");
+            Vector3 previousCamera = rig.GetPosition();
+            rig.ScrollToImmediately(Vector3.Lerp(from, to, 0.24f));
+            row["weapon"] = item.name;
+            row["weaponGuid"] = item.AssetGuid;
+            row["control"] = firearm ? "production firearm" : "unmodified native heavy crossbow";
+            row["camera"] = camera.name;
+            row["screenPixels"] = new JArray(Screen.width, Screen.height);
+            row["requestedLaneClear"] = clear;
+            yield return GameSeconds(0.5);
+            Capture(label + "-before");
+            yield return GameSeconds(0.1);
+
+            var trace = new ProjectileLaunchTrace(actor, camera, name => Capture(label + "-" + name));
+            activeProjectileTrace = trace;
+            try
+            {
+                row["launches"] = trace.Launches;
+                row["flightFrames"] = trace.Frames;
+                var shot = new JObject();
+                row["shot"] = shot;
+                int before = observer.Shots.Count;
+                foreach (object wait in Shoot(actor, target, weapon, 19, shot, firearm, trace.SampleFlight)) yield return wait;
+                trace.SampleFlight();
+                bool owningRoll = observer.Shots.Count == before + 1 && trace.FromRoll(observer.Shots[before].Key);
+                row["projectileBelongsToCommandRoll"] = owningRoll && (bool?)shot["rollIsTheCommandsOwn"] == true;
+                row["readerError"] = trace.Error;
+                Expect((bool)row["projectileBelongsToCommandRoll"] && trace.Launches.Count == 1,
+                    label + ": a unique projectile was not attributable to the native command roll");
+                Expect(trace.Error == null && trace.Frames.Count > 0 &&
+                    trace.Launches.Count == 1 && (bool)trace.Launches[0]["viewPresent"], label + ": live projectile view was not captured");
+                if (firearm && trace.Launches.Count == 1)
+                    Expect(trace.Launches[0]["muzzleWorld"].Type != JTokenType.Null, label + ": no live weapon muzzle was resolved");
+            }
+            finally
+            {
+                trace.Dispose();
+                activeProjectileTrace = null;
+                rig.ScrollToImmediately(previousCamera);
+            }
+
+            observer.Shooters.Remove(actor);
+            observer.Units.Remove(actor);
+            observer.Units.Remove(target);
+            actor.Dispose();
+            target.Dispose();
+            spawned.Remove(actor);
+            spawned.Remove(target);
+        }
+
+        private sealed class ProjectileLaunchTrace : IDisposable
+        {
+            private static ProjectileLaunchTrace active;
+            private readonly UnitEntityData actor;
+            private readonly Camera camera;
+            private readonly Action<string> capture;
+            private readonly string id = "KMG.LoaderCompat.ProjectileOrigin." + Guid.NewGuid().ToString("N");
+            private readonly MethodInfo method;
+            private readonly HarmonyInstance harmony;
+            private Projectile projectile;
+            private int frameOfLaunch;
+            private int lastSample;
+            internal readonly JArray Launches = new JArray();
+            internal readonly JArray Frames = new JArray();
+            internal string Error { get; private set; }
+
+            internal ProjectileLaunchTrace(UnitEntityData actor, Camera camera, Action<string> capture)
+            {
+                if (active != null) throw new InvalidOperationException("A native projectile reader is already attached.");
+                this.actor = actor;
+                this.camera = camera;
+                this.capture = capture;
+                method = typeof(ProjectileController).GetMethod("CreateView", BindingFlags.Instance | BindingFlags.NonPublic,
+                    null, new[] { typeof(Projectile), typeof(Vector3?) }, null);
+                if (method == null) throw new MissingMethodException(typeof(ProjectileController).FullName, "CreateView");
+                harmony = HarmonyInstance.Create(id);
+                try
+                {
+                    harmony.Patch(method, null, new HarmonyMethod(typeof(ProjectileLaunchTrace)
+                        .GetMethod(nameof(AfterCreateView), BindingFlags.Static | BindingFlags.NonPublic)));
+                    active = this;
+                }
+                catch
+                {
+                    Dispose();
+                    throw;
+                }
+            }
+
+            private static void AfterCreateView(Projectile __0)
+            {
+                ProjectileLaunchTrace reader = active;
+                if (reader == null || __0 == null || !ReferenceEquals(__0.Launcher, reader.actor)) return;
+                try { reader.ReadLaunch(__0); }
+                catch (Exception exception) { reader.Error = exception.ToString(); }
+            }
+
+            private void ReadLaunch(Projectile launched)
+            {
+                var model = actor.View.HandsEquipment.GetWeaponModel(false);
+                Transform muzzle = model == null ? null : model.GetComponentsInChildren<Transform>(true)
+                    .SingleOrDefault(marker => marker.name == "Muzzle");
+                Vector3 origin = launched.LaunchPosition;
+                Launches.Add(new JObject
+                {
+                    ["frame"] = Time.frameCount,
+                    ["projectileGuid"] = launched.Blueprint.AssetGuid,
+                    ["sourceBone"] = launched.Blueprint.SourceBone,
+                    ["nativeLaunchWorld"] = ShotGeometry.Point(origin),
+                    ["nativeLaunchPixels"] = ShotGeometry.Point(camera.WorldToScreenPoint(origin)),
+                    ["weaponModel"] = model == null ? null : model.name,
+                    ["muzzleWorld"] = muzzle == null ? null : ShotGeometry.Point(muzzle.position),
+                    ["muzzlePixels"] = muzzle == null ? null : ShotGeometry.Point(camera.WorldToScreenPoint(muzzle.position)),
+                    ["muzzleToLaunchMeters"] = muzzle == null ? null : (JToken)Vector3.Distance(muzzle.position, origin),
+                    ["viewPresent"] = launched.View != null
+                });
+                if (projectile != null) return;
+                projectile = launched;
+                frameOfLaunch = Time.frameCount;
+                lastSample = -1;
+                SampleFlight();
+            }
+
+            internal void SampleFlight()
+            {
+                if (projectile == null || projectile.View == null || Time.frameCount == lastSample) return;
+                int elapsed = Time.frameCount - frameOfLaunch;
+                if (elapsed > 6) return;
+                lastSample = Time.frameCount;
+                var view = projectile.View;
+                Frames.Add(new JObject
+                {
+                    ["frame"] = Time.frameCount,
+                    ["sinceLaunchFrames"] = elapsed,
+                    ["viewWorld"] = ShotGeometry.Point(view.transform.position),
+                    ["viewPixels"] = ShotGeometry.Point(camera.WorldToScreenPoint(view.transform.position)),
+                    ["renderers"] = new JArray(view.GetComponentsInChildren<Renderer>(true).Select(renderer =>
+                        new JObject { ["name"] = renderer.name, ["enabled"] = renderer.enabled,
+                            ["active"] = renderer.gameObject.activeInHierarchy }))
+                });
+                if (elapsed == 0 || elapsed == 1 || elapsed == 3) capture("flight-" + elapsed);
+            }
+
+            internal bool FromRoll(Kingmaker.RuleSystem.Rules.RuleAttackRoll roll)
+            {
+                return projectile != null && (ReferenceEquals(projectile.AttackRoll, roll) ||
+                    (roll.RuleAttackWithWeapon != null && ReferenceEquals(roll.RuleAttackWithWeapon.Projectile, projectile)));
+            }
+
+            public void Dispose()
+            {
+                if (ReferenceEquals(active, this)) active = null;
+                harmony.Unpatch(method, HarmonyPatchType.Postfix, id);
+            }
+        }
+    }
+}
