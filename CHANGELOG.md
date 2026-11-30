@@ -1,3 +1,9 @@
+## 0.0.199 - Turn Undead
+
+- Adds the Turn Undead feat and source-specific channel actions for clerics, paladins, Hospitalers, and Empyreal Sorcerers. Intelligent undead can save again each round.
+- Adds two original icons and supports the applicable Call of the Wild channel submenus. The feat's availability follows its startup setting.
+- Preserves the released blueprint identities and appends eleven Turn Undead entries. See [release notes](docs/RELEASE-NOTES-0.0.199.md).
+
 # 0.0.172 - Bearded Devil and Kyton
 
 - Adds two distinct summons and ten untemplated SM V-IX routes, preserving existing identities and Nature?s Ally.

@@ -176,6 +176,7 @@ VALIDATORS = {
     "0.0.196": "validate_elemental_heritage_labels_release196.py",
     "0.0.197": "validate_elemental_persistence_coverage_release197.py",
     "0.0.198": "validate_gunslinger_sprint7_release198.py",
+    "0.0.199": "validate_turn_undead_release199.py",
 }
 
 
