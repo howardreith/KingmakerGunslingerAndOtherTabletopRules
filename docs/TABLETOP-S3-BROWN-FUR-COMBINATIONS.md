@@ -44,9 +44,11 @@ exposes the base exploit at levels 1 and 7 only on the Unlettered/Brown-Fur
 pair. The Specialist pairs instead have the expected signature choices at
 1, 4, 6 and 8. All three retain one rank-one Consume Spells fact. In the
 Unlettered pairs the level-one entries remove the original and re-add it once.
-Expected contributions come from the pinned provider/product contracts,
-and native states and ranks are counted separately. Later levels are
-contract inspection only.
+Expected additions and removals are counted separately by constituent
+before folding them into the expected native selection. Brown-Fur alone
+claims the level-four exploit replacement. Each observed selected option
+produced a single rank-one native fact. Later levels are contract inspection
+only.
 
 Both providers' loaded version, digest and MVID match the staged inputs.
 The native CotW settings fingerprint is
@@ -66,7 +68,8 @@ with `balance_fixes=true`.
 All nine actual commands finished successfully. For each Share cast the
 unarmed Personal spell refused the same ally. The native Share toggle
 changed the anchor to unit and allowed the ally without pre-command debit.
-Delivery then consumed one slot and one reservoir point.
+Delivery then consumed one slot and one reservoir point. The registered
+toggle was already off after each command, before fixture cleanup.
 
 The pinned Powerful Change contract admits the canonical casting book.
 Reduce Person was naturally listed and selected on both Unlettered
@@ -86,7 +89,8 @@ its native extra-spell allowance, which left the level-one gate open until
 the corrected observer filled it through the controller.
 
 The final session verified the registry, owner installation, all 95 owner
-saves and harness restoration. [Completed native qualification](evidence/tabletop-followup-s3/brown-fur-combinations-completed.json)
+saves and harness restoration. [Final native qualification](evidence/tabletop-followup-s3/brown-fur-combinations-qualified.json)
+· [Completed-level characterization](evidence/tabletop-followup-s3/brown-fur-combinations-completed.json)
 · [Earlier native command and selection record](evidence/tabletop-followup-s3/brown-fur-combinations.json)
 
 ## Reproduction and limits
