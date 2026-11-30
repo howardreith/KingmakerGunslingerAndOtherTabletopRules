@@ -1,0 +1,139 @@
+{
+  "B": "5adab6011f3f185ce0435d094d7fb70a2a0bac8c",
+  "H": "3de20336837b1b5a7ceea049addda2253c06c727",
+  "M": "5adab6011f3f185ce0435d094d7fb70a2a0bac8c",
+  "amendment_revision": null,
+  "amendment_sha256": "none",
+  "checkpoint_id": "final",
+  "checkpoint_type": "final",
+  "fatal": false,
+  "guidance_revision": null,
+  "guidance_sha256": "none",
+  "invocation": {
+    "completed": true,
+    "duration_s": 245.5,
+    "errors": [],
+    "exit_code": 0,
+    "failed": false,
+    "observed": {
+      "approval_policy": "never",
+      "cli_version": "0.172.0",
+      "network": "restricted",
+      "observed_effort": "max",
+      "observed_model": "gpt-6.2-astra",
+      "plan_type": "pro",
+      "rollout_found": true,
+      "sandbox": "read-only",
+      "source": "Codex session rollout (CLI-recorded thread settings; not model-authored)",
+      "subagent_suspected": false,
+      "turn_efforts": [
+        "max"
+      ],
+      "turn_models": [
+        "gpt-6.2-astra"
+      ],
+      "usage": {
+        "cache_write_input_tokens": 0,
+        "cached_input_tokens": 549120,
+        "input_tokens": 631391,
+        "output_tokens": 9622,
+        "reasoning_output_tokens": 4367,
+        "total_tokens": 641013
+      }
+    },
+    "requested": {
+      "effort": "max",
+      "model": "gpt-6.2-astra",
+      "sandbox": "read-only"
+    },
+    "thread_id": "01a22e22-2622-7a52-a5ba-f2ce892efe4d",
+    "timed_out": false
+  },
+  "mission": {
+    "id": "ver02-swallow",
+    "sha256": "057b1afec990a93949bf877887eb365a8e086ce912015411bd612691befa4ad9"
+  },
+  "ok": true,
+  "path": "C:\\Dev\\KingmakerGunslingerLab\\agent-review-state\\kmg-codex-tabletop-followup-s3-ver02-swallow-20261130141628-342d\\rounds\\r04\\envelope-1.json",
+  "pr": 242,
+  "project_sha256": "f7716b77e768a15bbafafbe36bd3702c7ab50fcca11f212bdfe41566f8135adc",
+  "protocol": "agent-review.v1",
+  "publication": "r04-review",
+  "published": [
+    {
+      "comment_id": 7291000974,
+      "of": 1,
+      "part": 1,
+      "url": "https://github.com/howardreith/KingmakerGunslingerAndOtherTabletopRules/pull/242#issuecomment-7291000974"
+    }
+  ],
+  "raw_result_if_rejected": null,
+  "reasons": [],
+  "repository": "howardreith/KingmakerGunslingerAndOtherTabletopRules",
+  "request_id": "kmg-codex-tabletop-followup-s3-ver02-swallow-20261130141628-342d-r04-6d9f1b",
+  "response_sha256": "a26cc98bf8344675ef25599797fc91548b16fc7411019936d1a6168135438ce3",
+  "result": {
+    "candidate_commit": "3de20336837b1b5a7ceea049addda2253c06c727",
+    "checkpoint_id": "final",
+    "checkpoint_type": "final",
+    "decision": "ready_for_owner_review",
+    "decision_rationale": "All three pending findings are resolved. The guarded run verifies both Standard cleanup outcomes and demonstrates the selected D2 route through a completed save. The focused gate passed on the final commit. The evidence supports D1\u2013D5 within the documented fixture.",
+    "evidence_assessment": {
+      "executed_verification": [
+        "The controller receipt confirms that Invoke-KmgGate.ps1 -Filter swallow compiled production and passed all 7 selected tests at the candidate commit in 3.1 seconds.",
+        "Guarded session 20261130T201842Z-umm-0.31.1-tabletop-s3-swallow-d2-quickened completed in 87 seconds. Both Standard diagnostics recorded a no-hold exit with temporary parameters in place and finished with zero cleanup failures.",
+        "The native record shows the Wizard spent the prepared Swift slot while the victim was held and targetable. Combat exit at sequence 59 preceded the matched swallow at sequence 66 by 2.937 game seconds. The save callback arrived, both pending flags cleared, and the reciprocal relationship, exact active worm-owned payload and independent control passed their checks.",
+        "The transaction recorded registry restoration and verified the owner installation and all 95 owner saves."
+      ],
+      "inspected": [
+        "The enrolled mission, repository validation and review policies, developer report, prior findings ledger and controller gate receipt.",
+        "The round 4 diff, Standard ability registration, ProbeSlot termination, session profile, D2 handoff and swallow-d2-owner-cleanup.json.",
+        "The accepted C2a and C3a records, VER-02 register entry and earlier D2 attempts."
+      ],
+      "limitations": [
+        "Native observations come from the structured guarded-session record. The reviewer performed read-only checks.",
+        "The selected run covers one controlled real-time-with-pause fixture. G5, turn-based play and the wider lifecycle matrix remain outside its scope."
+      ],
+      "required_gaps": [],
+      "source_inspection_only": [
+        "The complete harness tree and session profile match between the exercised source 79bad545c0187d38e05e754ce28f3722fd50fd04 and the final commit. The profile SHA-256 matches the recorded intake.",
+        "The production source matches the launch base. Save suspension, inside-death cleanup and intentional reset on reload retain their accepted C2a and C3a evidence."
+      ]
+    },
+    "findings": [],
+    "prior_finding_assessments": [
+      {
+        "assessment": "fix_verified",
+        "finding_id": "R1-F5",
+        "rationale": "Both native diagnostics use the Standard lane\u2019s RegisterStandardReachAbility method and terminate through ProbeSlot. After the registered release and before actor destruction, one witness found the temporary grant absent. The other found the exact original ability and OverrideParams references restored. Omitting the cleanup registration would fail these observations."
+      },
+      {
+        "assessment": "fix_verified",
+        "finding_id": "R3-F1",
+        "rationale": "The handoff identifies the hostile\u2019s disabled AI and the worm\u2019s active AI. This matches the hostile setup call and the worm\u2019s recorded brain state. The source comment limits the claim about the hostile to its native faction."
+      },
+      {
+        "assessment": "fix_verified",
+        "finding_id": "R3-F2",
+        "rationale": "The handoff describes the control buff as present by the same reference across the save and active after completion. That matches the pre-dispatch reference capture and post-save activity check."
+      }
+    ],
+    "request_id": "kmg-codex-tabletop-followup-s3-ver02-swallow-20261130141628-342d-r04-6d9f1b",
+    "round": 4,
+    "schema_version": "agent-review.review.v1",
+    "summary": {
+      "delivered_behavior": "The candidate demonstrates a reachable permitted save with a live Purple Worm swallow using the worm\u2019s own grab and maintain behavior and a controllable Wizard\u2019s native Dominate Person command.",
+      "pending_later_phase_work": [],
+      "remaining_owner_review": [
+        "Decide whether to accept this controlled D2 route at its stated scope in the VER-02 register."
+      ],
+      "scope_reviewed": "Final VER-02 child acceptance D1\u2013D5, including the round 4 cleanup repair and its effect on the selected native session.",
+      "unresolved_questions": [
+        "The victim\u2019s self-owned ImpatienceTickingBuff was active at save dispatch and absent after completion. Its cause remains unresolved, and the handoff limits its preservation claim to the swallow payload and independent control."
+      ]
+    }
+  },
+  "round": 4,
+  "validated_at": "2026-11-30T20:29:25Z",
+  "workflow_fingerprint": "c768f06dc76a91c58bec4b8ba75ee102ade64e69ec779f06facb09ca96c61518"
+}
