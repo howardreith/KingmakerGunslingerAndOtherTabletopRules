@@ -1074,6 +1074,30 @@ setting. The separate `TurnUndeadModule.Status` caption still reports
 publication. An enabled setting with publication pending or failed has
 both values independently labeled.
 
+### Launch abort and guarded control verdicts
+
+Guarded vanilla session `153919Z` used producer `bf50dc5789ae9294c81fe11b0049a662a314ef10` and the same
+named disposable seed across four fresh loads. The run deadline path aborted
+an active reload with the fail-once disposal control. The final reload
+termination recorded the run timeout and disposal error together. The
+observer remained owned at the failed step boundary and the sentinel did
+not begin. Launch-end retry released the subscription while the recorded
+step and launch still showed failed isolation.
+
+The normal reload again recorded no new initial saves, one scheduled
+intelligent recovery at DC 12, and no mindless recoveries. The timeout and
+disposal-failure controls again proved continuation only after isolation
+was restored. The guard verified settings and owner-file restoration for
+all five launches.
+
+The guard now compares the exact negative-control launch failure, step
+and termination results, observer ownership, release/retry and ordered
+step events. It accepted the two unchanged `150823Z` records. Read-only
+copies with a missing timeout sentinel, an independent cleanup or launch
+error, a failed retry, or a forbidden sentinel start each failed. The
+original native receipts retain their producing commits.
+[Launch abort and replay evidence](evidence/turn-undead/cold-reload-abort.json)
+
 ### Final acceptance index
 
 Each row gives the current disposition and supporting evidence. The run
@@ -1118,7 +1142,7 @@ or [final review controls](evidence/turn-undead/final-review-controls.json).
 | TU-33 | PASS | `045952Z` verifies both existing channel actions and the living affinity control. Earlier contracts verify the Turn identity is absent from CotW damage-channel extensions. |
 | TU-34 | PASS | Retained registration and rollback observations plus the `043955Z` fresh-process publication and module offer counts. |
 | TU-35 | PASS | `062054Z` and `061302Z` show the feat selection and learned fact, representative cleric palette, submenu and hotbar states, and native Turned status. The catalog records the shared sprite bindings for all ten original-icon consumers. Owner aesthetic approval is pending. |
-| TU-36 | PASS | `150823Z` exercises normal, timed-out and disposal-failed reload cleanup through the actual runner, with transaction restoration verified. The controller binds the focused gate to the submitted head and tracks independent review separately from owner approval. |
+| TU-36 | PASS | `153919Z` exercises normal completion, step timeout, disposal failure and active reload abort through the runner and guarded verdict, with transaction restoration verified. Read-only `150823Z` replays reject independent failures. The controller binds the focused gate and tracks independent review separately from owner approval. |
 
 ## Intermediate acceptance evidence index
 
