@@ -20,6 +20,7 @@ using Kingmaker.UnitLogic.Abilities.Blueprints;
 using Kingmaker.UnitLogic.Buffs;
 using Kingmaker.UnitLogic.Buffs.Blueprints;
 using Kingmaker.UnitLogic.Class.LevelUp;
+using Kingmaker.UnitLogic.FactLogic;
 using Kingmaker.UnitLogic.Parts;
 using Kingmaker.View;
 using Newtonsoft.Json;
@@ -1441,7 +1442,7 @@ namespace KmgLoaderCompatHarness
                 caster = SpawnMedium(ObstacleAnalyzer.TraceAlongNavmesh(main.Position,
                     main.Position + Vector3.Cross(Vector3.up, main.OrientationDirection) * 1.3f));
                 if (caster == null) { problems.Add("reach: could not create a disposable wizard"); yield break; }
-                prepared = PrepareQuickenedDomination(caster, dominate);
+                prepared = PrepareQuickenedDomination(caster, dominate, out Feature quicken);
                 result["quickenedSpell"] = new JObject
                 {
                     ["caster"] = caster.UniqueId, ["book"] = prepared.Spellbook.Blueprint.AssetGuid,
@@ -1451,22 +1452,26 @@ namespace KmgLoaderCompatHarness
                     ["slotBefore"] = prepared.ParamSpellSlot.Available,
                     ["knownOnBook"] = prepared.Spellbook.IsKnown(dominate),
                     ["baseSpellLevel"] = 5,
-                    ["metamagicCost"] = Metamagic.Quicken.DefaultCost()
+                    ["metamagicCost"] = Metamagic.Quicken.DefaultCost(),
+                    ["quickenFeat"] = quicken.Blueprint.AssetGuid,
+                    ["quickenFeatName"] = quicken.Blueprint.name,
+                    ["quickenFeatOwner"] = quicken.Owner.Unit.UniqueId,
+                    ["quickenCollectedForSpell"] = true
                 };
             }
-            bool added = !quickened && !main.Descriptor.HasFact(dominate);
-            if (added) main.Descriptor.AddFact(dominate);
-            Kingmaker.UnitLogic.Abilities.Ability granted = quickened ? null : main.Descriptor.Abilities.GetAbility(dominate);
+            Kingmaker.UnitLogic.Abilities.Ability granted = null;
             if (!quickened)
             {
-                if (granted == null) { problems.Add("reach: Standard spell grant failed"); yield break; }
-                var prior = granted.OverrideParams;
-                restoreReachAbility = SwallowSaveTerminal.RestoreTemporaryAbility(added,
+                var ownership = new SwallowTemporaryAbility<Kingmaker.UnitLogic.Abilities.Ability, AbilityParams>(
+                    () => main.Descriptor.Abilities.GetAbility(dominate),
                     () =>
                     {
-                        if (ReferenceEquals(main.Descriptor.Abilities.GetAbility(dominate), granted))
-                            main.Descriptor.RemoveFact(dominate);
-                    }, () => granted.OverrideParams = prior);
+                        main.Descriptor.AddFact(dominate);
+                        return main.Descriptor.Abilities.GetAbility(dominate);
+                    }, ability => main.Descriptor.RemoveFact(ability),
+                    ability => ability.OverrideParams, (ability, parameters) => ability.OverrideParams = parameters);
+                granted = ownership.Ability;
+                restoreReachAbility = ownership.Release;
             }
             object grab = grabType.GetMethod("Find", Any).Invoke(null, new object[] { worm });
             UnitEntityData hostile = null;
@@ -1598,12 +1603,13 @@ namespace KmgLoaderCompatHarness
                 (string)e["unit"] == hostile.UniqueId &&
                 ((string)e["what"] == "player.CombatChanged" || (string)e["what"] == "native.Swallow"));
             result["nativeEdges"] = edges;
-            JToken exit = edges.FirstOrDefault(e => (string)e["what"] == "player.CombatChanged" && !(bool)e["to"]);
-            JToken swallow = edges.FirstOrDefault(e => (string)e["what"] == "native.Swallow");
-            if (quickened && (exit == null || swallow == null || HoldLifecycleObserver.Dropped != 0))
-                problems.Add("reach: the combat exit or exact native swallow edge was missing");
-            string order = exit == null || swallow == null ? "unresolved" :
-                (int)exit["seq"] < (int)swallow["seq"] ? "combat-exit-before-swallow" : "swallow-before-combat-exit";
+            bool ordered = SwallowSaveTerminal.CombatExitPrecedesSwallow(edges.Select(edge =>
+                (string)edge["what"] == "native.Swallow" ? SwallowReachEdge.Swallowed :
+                    (bool)edge["to"] ? SwallowReachEdge.CombatEntered : SwallowReachEdge.CombatExited));
+            result["outOfCombatAtMatchedSwallow"] = ordered;
+            if (quickened && (!ordered || Game.Instance.Player.IsInCombat || HoldLifecycleObserver.Dropped != 0))
+                problems.Add("reach: the selected promotion did not follow the native out-of-combat route");
+            string order = ordered ? "combat-exit-before-swallow" : "required-combat-exit-order-missing";
             result["combatAndSwallowOrder"] = order;
             steps.Add("native admission permits saving after both edges: " + order);
             ExpectSwallowed(r, 0, "reach.beforeSave");
@@ -1613,6 +1619,8 @@ namespace KmgLoaderCompatHarness
             Buff independentMarker = closeGeometry ? AddUnrelated(controlUnit) : null;
             var control = controlUnit.Descriptor.Buffs.RawFacts.OfType<Buff>().ToArray();
             result["beforeSave"]["victimImpatienceAtDispatch"] = ReachImpatience(hostile);
+            bool payloadActiveAtDispatch = originalPayload != null && originalPayload.Active;
+            result["beforeSave"]["payloadActiveAtDispatch"] = payloadActiveAtDispatch;
             seq = LastSeq;
             TimeSpan clock = Game.Instance.TimeController.GameTime;
             bool saved = false;
@@ -1631,11 +1639,15 @@ namespace KmgLoaderCompatHarness
             if (!completed) { problems.Add("reach: the native save did not complete before its deadline"); yield break; }
             if (Game.Instance.TimeController.GameTime != clock) problems.Add("reach: the game clock changed during the paused save");
             ExpectSwallowed(r, 0, "reach.afterSave");
+            Buff savedPayload = PayloadOf(r, 0);
             result["originalPayloadRetained"] = originalPayload != null &&
-                ReferenceEquals(originalPayload, PayloadOf(r, 0));
+                ReferenceEquals(originalPayload, savedPayload);
+            result["activeOwnedPayloadRetained"] = SwallowSaveTerminal.ActivePayloadPreserved(payloadActiveAtDispatch,
+                savedPayload != null && savedPayload.Active, (bool)result["originalPayloadRetained"],
+                ReferenceEquals(savedPayload?.Context?.MaybeCaster, worm));
             result["foreignBuffsRetained"] = control.All(buff => controlUnit.Descriptor.Buffs.RawFacts.Contains(buff));
             result["foreignBuffCountBeforeSave"] = control.Length;
-            if (closeGeometry && (!(bool)result["originalPayloadRetained"] ||
+            if (closeGeometry && (!(bool)result["activeOwnedPayloadRetained"] ||
                 independentMarker == null || !independentMarker.Active ||
                 !(bool)result["foreignBuffsRetained"]))
                 problems.Add("reach: the live payload or the independent pre-save buff control was not preserved");
@@ -1716,7 +1728,7 @@ namespace KmgLoaderCompatHarness
             }
         }
 
-        private static AbilityData PrepareQuickenedDomination(UnitEntityData caster, BlueprintAbility spell)
+        private static AbilityData PrepareQuickenedDomination(UnitEntityData caster, BlueprintAbility spell, out Feature quicken)
         {
             var wizard = ResourcesLibrary.TryGetBlueprint<BlueprintCharacterClass>("ba34257984f4c41408ce1dc2004e342e");
             if (wizard == null || (spell.AvailableMetamagic & Metamagic.Quicken) == 0)
@@ -1754,16 +1766,28 @@ namespace KmgLoaderCompatHarness
             book.UpdateAllSlotsSize(false);
             book.AddKnown(spellLevel, spell, true);
             book.Rest();
+            BlueprintFeature feat = ResourcesLibrary.LibraryObject.GetAllBlueprints().OfType<BlueprintFeature>()
+                .Where(feature => feature.Groups.Contains(FeatureGroup.Feat) &&
+                    feature.GetComponent<AddMetamagicFeat>()?.Metamagic == Metamagic.Quicken)
+                .Single();
+            Feature ownedQuicken = caster.Descriptor.Progression.Features.Enumerable
+                .SingleOrDefault(feature => ReferenceEquals(feature.Blueprint, feat));
+            if (ownedQuicken == null) ownedQuicken = (Feature)caster.Descriptor.AddFact(feat);
+            var options = Rulebook.Trigger(new RuleCollectMetamagic(book, spell));
+            if (ownedQuicken == null || !ReferenceEquals(ownedQuicken.Owner.Unit, caster) ||
+                !options.KnownMetamagics.Contains(ownedQuicken) || !options.SpellMetamagics.Contains(ownedQuicken))
+                throw new InvalidOperationException("The native Wizard lacks owned, spell-specific Quicken eligibility.");
+            quicken = ownedQuicken;
             var metamagic = new MetamagicData { SpellLevelCost = Metamagic.Quicken.DefaultCost() };
             metamagic.Add(Metamagic.Quicken);
             var prepared = new AbilityData(spell, book) { MetamagicData = metamagic };
             if (!book.Memorize(prepared, null))
                 throw new InvalidOperationException("The native Wizard book rejected Quickened Dominate Person.");
+            book.Rest();
             int slotLevel = spellLevel + metamagic.SpellLevelCost;
-            var slot = book.GetMemorizedSpellSlots(slotLevel).Single(value => value != null &&
+            var slot = book.GetMemorizedSpells(slotLevel).Single(value => value != null && value.Available &&
                 value.Spell != null && ReferenceEquals(value.Spell.Blueprint, spell) &&
                 value.Spell.HasMetamagic(Metamagic.Quicken));
-            slot.Available = true;
             slot.Spell.ParamSpellSlot = slot;
             if (slot.Spell.ActionType != Kingmaker.UnitLogic.Commands.Base.UnitCommand.CommandType.Swift)
                 throw new InvalidOperationException("The prepared spell did not become a native Swift command.");
