@@ -62,7 +62,10 @@ digests there. Build the complete LoaderCompatHarness with the pinned
 `Build-LoaderCompatHarness.ps1` so that its output directory contains the
 repository manifest, DLL, and build receipt together. The runner admits
 the exact manifest and selected assembly/entry point with the recorded
-harness tree and DLL digest, then checks the staged pair before launch.
+harness tree and the independently pinned native isolation DLL digest.
+The transactional swap checks both the prepared and placed mod sets before
+discarding the previous directory. Any placed-file mismatch restores that
+directory before reporting failure.
 Invoke the established loader runner with that `-GameCopy`, package, purpose
 `tabletop-s3-selected-native`, loader profile `umm-0.31.1` and the selected
 session file. Pass the resolved input root as `-SuggestionReferenceRoot`.
@@ -76,6 +79,8 @@ Before lease and again before launch, the guard checks the manifests and
 the assemblies they select. It also verifies the matching in-process
 provider bytes. UMM's cache names are evidence of the native loader path
 when they retain the selected filename, directory and exact hash.
+The provider manifest digests are pinned to the observed release metadata.
+The two recipes require UMM 0.31.1.
 
 A same-version changed-provider control refused before session creation.
 The offline pre-lease checks also refuse either a changed manifest version
@@ -87,9 +92,13 @@ remain outside scope.
 
 The earlier Suggestion recipes now refuse before generic admission. The
 final offline verification used the real canonical recipes, original
-native package and byte-identical harness. Temporary manifest and staged
-DLL changes failed the same admission checks that precede launch. This
-offline run followed the native pair and preserves that pair's original
-runner identity. [Dated offline verification receipt](evidence/tabletop-followup-s3/suggestion-guard-verification.json)
+native package and byte-identical harness. A matching local receipt for
+non-assembly bytes failed the independent harness pin. Identical incorrect
+entry points in the provider reference and pristine manifests refused despite
+preserving the DLL. The staging fixture verifies that a placed mismatch
+restores the complete previous directory, including a sentinel file, and
+cleans the failed tree. This offline run followed the native pair, whose
+original runner identity is recorded separately. [Final dated verification](evidence/tabletop-followup-s3/suggestion-transaction-verification.json)
+· [Earlier guard verification](evidence/tabletop-followup-s3/suggestion-guard-verification.json)
 [Absent session](../scripts/compatibility/loader-compat/sessions/tabletop-s3-suggestion-absent.json)
 · [Present session](../scripts/compatibility/loader-compat/sessions/tabletop-s3-suggestion-present.json)

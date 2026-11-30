@@ -1,0 +1,210 @@
+{
+    "source":  "b832ce5feb2dc1ced2ede15c78f7cfb9cf6d253f",
+    "scope":  "offline guard admission, no transaction acquired",
+    "safety":  {
+                   "command":  "powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/compatibility/loader-compat/Invoke-LoaderCompatSession.ps1 -SafetyTests",
+                   "startedUtc":  "2026-11-30T20:41:13.3093080Z",
+                   "endedUtc":  "2026-11-30T20:41:19.6868322Z",
+                   "durationSeconds":  6.3775242,
+                   "exitCode":  0,
+                   "output":  [
+                                  "Loader-compatibility safety checks: PASS=134 FAIL=0 (required scenarios 76 of 76 executed). Offline fixtures only."
+                              ],
+                   "scriptSha256":  "268b0b16922298b5a71461dd428a7eb9ba3d8308e76d77b9e8d7406cbfc83497"
+               },
+    "nativeEvidenceSessions":  [
+                                   "20261130T194801Z-umm-0.31.1-tabletop-s3-suggestion-absent",
+                                   "20261130T194950Z-umm-0.31.1-tabletop-s3-suggestion-present"
+                               ],
+    "timing":  "The corrected preflight and receipt tests occurred after the original native pair, with the same exact product and harness bytes.",
+    "harnessAdmitted":  {
+                            "source":  "b832ce5feb2dc1ced2ede15c78f7cfb9cf6d253f",
+                            "sourceTree":  "17810d8d7d2fb2e34430c54cebb8f9e92cc6f88b",
+                            "receiptSha256":  "021399e46b0b0772c193e621d7758f7219d15366c060d3f71592a3e64cbcd1e9",
+                            "dllSha256":  "f1e6bad3115f22ea25ae56226d2eff00d7deaa9cbd75f213d75ba0765ffadcaf",
+                            "manifestSha256":  "f153ae0747fc7e4b88ea3c5fac6d26e0fbfba0e60325a803e86184e6d5cb051e"
+                        },
+    "harnessBuild":  {
+                         "schemaVersion":  1,
+                         "source":  "b832ce5feb2dc1ced2ede15c78f7cfb9cf6d253f",
+                         "sourceTree":  "17810d8d7d2fb2e34430c54cebb8f9e92cc6f88b",
+                         "dllSha256":  "f1e6bad3115f22ea25ae56226d2eff00d7deaa9cbd75f213d75ba0765ffadcaf",
+                         "manifestSha256":  "f153ae0747fc7e4b88ea3c5fac6d26e0fbfba0e60325a803e86184e6d5cb051e",
+                         "references":  [
+                                            {
+                                                "file":  "mscorlib.dll",
+                                                "sha256":  "d33b4c6f04319d41348244f2506bb787abe7afa0e2ee464693082817d4124de1"
+                                            },
+                                            {
+                                                "file":  "System.dll",
+                                                "sha256":  "e31e3988eaff4fdc9cb28ca6ba0980f7204c5be0cb79e2dc4e56682833fd55da"
+                                            },
+                                            {
+                                                "file":  "System.Core.dll",
+                                                "sha256":  "d2570c87ba2f6b7e9d577cf2f9c864bd523a34dcb13165122b2dc0eef8cf0278"
+                                            },
+                                            {
+                                                "file":  "Assembly-CSharp.dll",
+                                                "sha256":  "3b6450ffec440e296e586f71c711b195aed144b28d53e1cbb29406d18fef5afb"
+                                            },
+                                            {
+                                                "file":  "Assembly-CSharp-firstpass.dll",
+                                                "sha256":  "069a7362ce5e3ccd597206174aec13743c2db5a1bfbc2a42f15a5fbd1ea30d30"
+                                            },
+                                            {
+                                                "file":  "Newtonsoft.Json.dll",
+                                                "sha256":  "3a23988f473e9e8304fbbcfff16872cca919bd1a1f3dee1e374acc1f0cbbbc80"
+                                            },
+                                            {
+                                                "file":  "UnityEngine.dll",
+                                                "sha256":  "50b79c57f46bf4e060bb27461b6d4fac6f078e08b57e776c7a811554c4899fd6"
+                                            },
+                                            {
+                                                "file":  "UnityEngine.CoreModule.dll",
+                                                "sha256":  "3a76df7f709d465e3273502e08edbffb536b1c2f78c3a132b8668e59fddd2803"
+                                            },
+                                            {
+                                                "file":  "UnityEngine.IMGUIModule.dll",
+                                                "sha256":  "327b1d34eab0ada754186a03dac40f23de627867124777ec35c6c040b210079a"
+                                            },
+                                            {
+                                                "file":  "UnityEngine.UI.dll",
+                                                "sha256":  "4dee942e8974492511733e5482f89fde39e3964008f072ec9c12d05e40a9080d"
+                                            },
+                                            {
+                                                "file":  "UnityEngine.UIModule.dll",
+                                                "sha256":  "51b32055e2a03c78d3e7b2d7d8a6425ee80d415c1e07ea0ec7b1dd84eddc9f12"
+                                            },
+                                            {
+                                                "file":  "UnityEngine.ScreenCaptureModule.dll",
+                                                "sha256":  "814ede6a1cc2c267e477af7510c4731f91478f3b08fad6a20b829dc817896760"
+                                            },
+                                            {
+                                                "file":  "UniRx.dll",
+                                                "sha256":  "bfee7eca22156d8b95c149ba1383f065124b7b44a62ed4eafc32a5e67f6bc68a"
+                                            },
+                                            {
+                                                "file":  "UnityModManager.dll",
+                                                "sha256":  "2e038ff23ab01d538dfef792096e1f5c04802d1edac3660db20d0d54c167c2c4"
+                                            },
+                                            {
+                                                "file":  "0Harmony12.dll",
+                                                "sha256":  "aa1cd48317254985d8b700cc74953477d1b40c3022ce9aa4c95ed2b8327e1292"
+                                            }
+                                        ]
+                     },
+    "realCanonicalRecipes":  [
+                                 {
+                                     "mode":  "absent",
+                                     "recipeSha256":  "548861952c0b0694294b2cc517f301d8c93153c1d273fc7f22f2c44fba2d5d7a",
+                                     "sessionSha256":  "548861952c0b0694294b2cc517f301d8c93153c1d273fc7f22f2c44fba2d5d7a",
+                                     "packageSha256":  "eaa0f79e4ec27aec0b6396db702c3efac7f2135a780345c6b931a74944889cc9",
+                                     "resolvedPrivateSha256":  "eaa0f79e4ec27aec0b6396db702c3efac7f2135a780345c6b931a74944889cc9",
+                                     "providers":  [
+                                                       {
+                                                           "id":  "CallOfTheWild",
+                                                           "version":  "1.14.4c-2.1",
+                                                           "destinationName":  "CallOfTheWild",
+                                                           "assemblyFile":  "CallOfTheWild.dll",
+                                                           "entryMethod":  "CallOfTheWild.Main.Load",
+                                                           "expectedSha256":  "4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915",
+                                                           "referenceManifestSha256":  "32c0bc48c26eb22787e99fb1eb86d074df2cd7dcfe4804ce8eb381a3a589d44d",
+                                                           "pristine":  {
+                                                                            "manifestSha256":  "32c0bc48c26eb22787e99fb1eb86d074df2cd7dcfe4804ce8eb381a3a589d44d",
+                                                                            "version":  "1.14.4c-2.1",
+                                                                            "assemblyFile":  "CallOfTheWild.dll",
+                                                                            "entryMethod":  "CallOfTheWild.Main.Load",
+                                                                            "sha256":  "4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915"
+                                                                        }
+                                                       }
+                                                   ]
+                                 },
+                                 {
+                                     "mode":  "present",
+                                     "recipeSha256":  "24ac8097e9abc8e06a251fadf44c2fafb0f652fa1d9716d39e117f15c02330d2",
+                                     "sessionSha256":  "24ac8097e9abc8e06a251fadf44c2fafb0f652fa1d9716d39e117f15c02330d2",
+                                     "packageSha256":  "eaa0f79e4ec27aec0b6396db702c3efac7f2135a780345c6b931a74944889cc9",
+                                     "resolvedPrivateSha256":  "eaa0f79e4ec27aec0b6396db702c3efac7f2135a780345c6b931a74944889cc9",
+                                     "providers":  [
+                                                       {
+                                                           "id":  "CallOfTheWild",
+                                                           "version":  "1.14.4c-2.1",
+                                                           "destinationName":  "CallOfTheWild",
+                                                           "assemblyFile":  "CallOfTheWild.dll",
+                                                           "entryMethod":  "CallOfTheWild.Main.Load",
+                                                           "expectedSha256":  "4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915",
+                                                           "referenceManifestSha256":  "32c0bc48c26eb22787e99fb1eb86d074df2cd7dcfe4804ce8eb381a3a589d44d",
+                                                           "pristine":  {
+                                                                            "manifestSha256":  "32c0bc48c26eb22787e99fb1eb86d074df2cd7dcfe4804ce8eb381a3a589d44d",
+                                                                            "version":  "1.14.4c-2.1",
+                                                                            "assemblyFile":  "CallOfTheWild.dll",
+                                                                            "entryMethod":  "CallOfTheWild.Main.Load",
+                                                                            "sha256":  "4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915"
+                                                                        }
+                                                       },
+                                                       {
+                                                           "id":  "CowWithHatsCustomSpellsMod",
+                                                           "version":  "1.4.5",
+                                                           "destinationName":  "CowWithHatsCustomSpellsMod",
+                                                           "assemblyFile":  "CowWithHatsCustomSpellsMod.dll",
+                                                           "entryMethod":  "CowWithHatsCustomSpellsMod.Main.Load",
+                                                           "expectedSha256":  "38e19b52d2adb38bdf86044640a9ea92f736e0d0d221ed86c46df21540d82bd9",
+                                                           "referenceManifestSha256":  "5a272217ff1a89f7c87f46b9a90f7c59c4c90ae37b7819dc456e055e0e838e7c",
+                                                           "pristine":  {
+                                                                            "manifestSha256":  "5a272217ff1a89f7c87f46b9a90f7c59c4c90ae37b7819dc456e055e0e838e7c",
+                                                                            "version":  "1.4.5",
+                                                                            "assemblyFile":  "CowWithHatsCustomSpellsMod.dll",
+                                                                            "entryMethod":  "CowWithHatsCustomSpellsMod.Main.Load",
+                                                                            "sha256":  "38e19b52d2adb38bdf86044640a9ea92f736e0d0d221ed86c46df21540d82bd9"
+                                                                        }
+                                                       }
+                                                   ]
+                                 }
+                             ],
+    "realLegacyRecipes":  [
+                              {
+                                  "mode":  "absent",
+                                  "source":  "d8a1c4182174668fbb81169a85c7c5854c1a7e5c",
+                                  "inputSha256":  "26907592a57a6de95715af1d1f675cd990da1b15a1d386c395ebd37ce3f816d6",
+                                  "exit":  1,
+                                  "verdict":  "profile required before generic package or lease admission"
+                              },
+                              {
+                                  "mode":  "present",
+                                  "source":  "d8a1c4182174668fbb81169a85c7c5854c1a7e5c",
+                                  "inputSha256":  "56bccb13fffe431986aaf36136701b1133ce7d8d8d4c4cc7882151488c09156a",
+                                  "exit":  1,
+                                  "verdict":  "profile required before generic package or lease admission"
+                              }
+                          ],
+    "matchingWrongEntryControl":  {
+                                      "realEntry":  "CallOfTheWild.Main.Load",
+                                      "substitutedEntry":  "CallOfTheWild.Main.WrongEntry",
+                                      "referenceDllSha256":  "4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915",
+                                      "pristineDllSha256":  "4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915",
+                                      "originalManifestSha256":  "32c0bc48c26eb22787e99fb1eb86d074df2cd7dcfe4804ce8eb381a3a589d44d",
+                                      "bothAlteredManifestSha256":  "e768b7e0b37eeba0b9218febb53aa11b8d941bd6390743e10e7a38622656cc9c",
+                                      "reason":  "Suggestion reference manifest differs from independently pinned release metadata: CallOfTheWild.",
+                                      "preLease":  true
+                                  },
+    "ordinaryEntryControls":  [
+                                  {
+                                      "case":  "wrong-loader",
+                                      "loader":  "umm-0.32.4",
+                                      "exit":  1,
+                                      "preLease":  true,
+                                      "suppliedHarnessSha256":  "f1e6bad3115f22ea25ae56226d2eff00d7deaa9cbd75f213d75ba0765ffadcaf",
+                                      "manifestSha256":  "f153ae0747fc7e4b88ea3c5fac6d26e0fbfba0e60325a803e86184e6d5cb051e",
+                                      "refusal":  "require the qualified UMM 0.31.1 loader"
+                                  },
+                                  {
+                                      "case":  "wrong-manifest",
+                                      "loader":  "umm-0.31.1",
+                                      "exit":  1,
+                                      "preLease":  true,
+                                      "suppliedHarnessSha256":  "f1e6bad3115f22ea25ae56226d2eff00d7deaa9cbd75f213d75ba0765ffadcaf",
+                                      "manifestSha256":  "e99c1804fab3a337016a882219d400cdd6f0d61d0667bba14f4ba6dcc0f2e5a8",
+                                      "refusal":  "harness manifest differs"
+                                  }
+                              ]
+}
