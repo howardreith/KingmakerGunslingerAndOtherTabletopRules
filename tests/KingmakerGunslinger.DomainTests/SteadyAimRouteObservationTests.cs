@@ -6,14 +6,33 @@ namespace KingmakerGunslinger.DomainTests
     {
         internal static void RejectsSubstitutionAndLateRemoval()
         {
-            Assertions.True(SteadyAimRouteObservation.MatchesShot(true, true, true, true, false, false),
+            var absent = new SteadyAimCommandState(true, false, false);
+            Assertions.True(SteadyAimRouteObservation.MatchesShot(true, true, true, true, false, absent),
                 "The exact weapon consumed the originally watched instance during the roll.");
-            Assertions.True(!SteadyAimRouteObservation.MatchesShot(false, true, true, true, false, false),
+            Assertions.True(!SteadyAimRouteObservation.MatchesShot(false, true, true, true, false, absent),
                 "An equal-range weapon substitution cannot establish this route.");
-            Assertions.True(!SteadyAimRouteObservation.MatchesShot(true, true, false, true, true, false),
+            Assertions.True(!SteadyAimRouteObservation.MatchesShot(true, true, false, true, true, absent),
                 "An ineligible roll that loses the instance before command completion cannot establish retention.");
-            Assertions.True(!SteadyAimRouteObservation.MatchesShot(true, true, true, false, false, false),
+            Assertions.True(!SteadyAimRouteObservation.MatchesShot(true, true, true, false, false, absent),
                 "The observed roll must start with the exact watched instance.");
+        }
+
+        internal static void RequiresFinishedCommandAndItsPreCleanupSnapshot()
+        {
+            var rolledButPending = new SteadyAimCommandState(false, false, false);
+            Assertions.True(!SteadyAimRouteObservation.MatchesShot(true, true, true, true, false, rolledButPending),
+                "An exact attributable roll cannot establish a pending command's completed state.");
+            bool present = true;
+            var atCompletion = new SteadyAimCommandState(true, present, present);
+            present = false;
+            var afterCleanup = new SteadyAimCommandState(true, present, present);
+            Assertions.True(SteadyAimRouteObservation.MatchesShot(true, true, false, true, true, atCompletion),
+                "Cleanup did not change the captured retained state on the completed command.");
+            Assertions.True(!SteadyAimRouteObservation.MatchesShot(true, true, false, true, true, afterCleanup),
+                "The later cleanup state cannot replace the completion snapshot.");
+            var replacement = new SteadyAimCommandState(true, false, true);
+            Assertions.True(!SteadyAimRouteObservation.MatchesShot(true, true, true, true, false, replacement),
+                "Losing the original instance does not establish absence when a replacement exists.");
         }
 
         internal static void RejectsAnEdgeOutsideTheComparison()

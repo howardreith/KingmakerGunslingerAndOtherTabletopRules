@@ -1569,6 +1569,7 @@ namespace KmgLoaderCompatHarness
                 record["roll"] = shot.Value;
             }
 
+            observeSteadyAimBeforeAttackCleanup?.Invoke();
             shooter.Commands.InterruptAll(true);
             double interruptedAt = Now();
             yield return Until("the unit's attack slot to clear", () => !shooter.Commands.Raw.Any(queued => queued is UnitAttack && !queued.IsFinished) || Now() >= interruptedAt + 2d, 30);

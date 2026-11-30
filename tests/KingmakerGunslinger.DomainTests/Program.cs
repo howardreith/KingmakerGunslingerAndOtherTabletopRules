@@ -1977,6 +1977,7 @@ namespace KingmakerGunslinger.DomainTests
             Case("loader-compat-probe.cleanup-failure-cannot-pass", LoaderCompatProbeLifecycleTests.CleanupFailureCannotPass),
             Case("loader-compat-probe.next-probe-only-after-isolation-restored", LoaderCompatProbeLifecycleTests.NextProbeStartsOnlyAfterIsolationIsRestored),
             Case("archetype-steady-aim.observer-exact-weapon-and-state", SteadyAimRouteObservationTests.RejectsSubstitutionAndLateRemoval),
+            Case("archetype-steady-aim.observer-requires-completion-before-cleanup", SteadyAimRouteObservationTests.RequiresFinishedCommandAndItsPreCleanupSnapshot),
             Case("archetype-steady-aim.observer-requires-the-recorded-edge-boundary", SteadyAimRouteObservationTests.RejectsAnEdgeOutsideTheComparison),
             Case("dodge-scenario.accepted-activation", GunslingerDodgeScenarioVerdictTests.AcceptedActivation),
             Case("dodge-scenario.accepted-activation-effects", GunslingerDodgeScenarioVerdictTests.AcceptedActivationEffects),

@@ -19,6 +19,8 @@ namespace KmgLoaderCompatHarness
 {
     internal sealed partial class DeedLifecycleProbe
     {
+        private Action observeSteadyAimBeforeAttackCleanup;
+
         private IEnumerator<object> SteadyAimFirearmRoutes()
         {
             var ability = Blueprint<BlueprintAbility>("ability");
@@ -123,11 +125,30 @@ namespace KmgLoaderCompatHarness
             var shot = new JObject();
             row["shot"] = shot;
             int rollIndex = observer.Shots.Count;
-            foreach (object wait in Shoot(actor, target, weapon, hit ? 19 : 10, shot)) yield return wait;
+            SteadyAimCommandState beforeCleanup = default;
+            observeSteadyAimBeforeAttackCleanup = () =>
+            {
+                Buff live = OnUnit(actor, blueprint);
+                beforeCleanup = new SteadyAimCommandState((bool)shot["commandFinished"],
+                    armed != null && ReferenceEquals(live, armed), live != null);
+                row["stateBeforeAttackCleanup"] = new JObject
+                {
+                    ["commandFinished"] = beforeCleanup.Finished,
+                    ["sameExactInstance"] = beforeCleanup.HasExactInstance,
+                    ["anyArmedState"] = beforeCleanup.HasAnyArmedState
+                };
+            };
+            try
+            {
+                foreach (object wait in Shoot(actor, target, weapon, hit ? 19 : 10, shot)) yield return wait;
+            }
+            finally
+            {
+                observeSteadyAimBeforeAttackCleanup = null;
+            }
             var roll = shot["roll"] as JObject;
             row["exactArmRemovalSequence"] = observer.WatchedRemovalSequence;
             row["exactArmRemovalGameSeconds"] = observer.WatchedRemovalGameSeconds;
-            row["sameInstanceAfterCommand"] = armed != null && ReferenceEquals(OnUnit(actor, blueprint), armed);
             observer.WatchedInstance = null;
 
             Expect((bool?)shot["rollIsTheCommandsOwn"] == true && (int)shot["attackRollsResolved"] == 1 &&
@@ -137,7 +158,7 @@ namespace KmgLoaderCompatHarness
                 row["rollUsesExactEquippedWeapon"] = ReferenceEquals(observer.Shots[rollIndex].Key.Weapon, weapon);
                 Expect(SteadyAimRouteObservation.MatchesShot((bool)row["rollUsesExactEquippedWeapon"], arm, consumes,
                     (bool)roll["exactWatchedInstanceAtRollStart"], (bool)roll["exactWatchedInstanceAtRollEnd"],
-                    (bool)row["sameInstanceAfterCommand"]), label + ": exact item or state identity did not match the route");
+                    beforeCleanup), label + ": exact item, state or command completion did not match the route");
                 Expect((int)roll["weaponRangeFeet"] == increment && (bool)roll["completedWithoutMisfire"] &&
                     (bool)roll["hit"] == hit, label + ": the intended direct shot did not resolve with the expected range and hit or miss");
                 Expect((int)roll["rangeBonusFeet"] == rangeBonus && (string)roll["selected"] == selectedArmor,
