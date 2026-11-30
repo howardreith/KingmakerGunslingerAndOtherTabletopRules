@@ -67,6 +67,7 @@ namespace KmgLoaderCompatHarness
         private bool promotionOk;
         private DominationTrace dominationObserver;
         private Action restoreReachAbility;
+        private Action verifyReachAbilityRestored;
 
         public SwallowProbe(string mode) { this.mode = mode; result["mode"] = mode; script = Run().GetEnumerator(); }
         public object Result => result;
@@ -90,6 +91,7 @@ namespace KmgLoaderCompatHarness
                 new KeyValuePair<string, Action>("domination rule observer", EndDominationObservation),
                 new KeyValuePair<string, Action>("reach combat observer", EndReachCombatObservation),
                 new KeyValuePair<string, Action>("temporary reach spell", RestoreReachAbility),
+                new KeyValuePair<string, Action>("standard early-exit cleanup witness", () => verifyReachAbilityRestored?.Invoke()),
                 new KeyValuePair<string, Action>("awake registrations", () => { foreach (UnitEntityData u in awakeAdded) Game.Instance.State.AwakeUnits.Remove(u); awakeAdded.Clear(); }),
                 new KeyValuePair<string, Action>("disposable units", () => { foreach (UnitEntityData u in created.Where(u => u != null && !u.Destroyed).ToArray()) u.Destroy(); created.Clear(); })
             });
@@ -116,6 +118,8 @@ namespace KmgLoaderCompatHarness
                 IEnumerable<object> body = mode == "victims" ? Victims() : mode == "holders" ? Holders() : mode == "save" ? Save() : mode == "reload" ? Reload() :
                     mode == "reach" ? Reach(false) : mode == "reach-close" ? Reach(true) :
                     mode == "reach-quickened" ? Reach(true, true) :
+                    mode == "standard-cleanup-grant" ? ObserveStandardOwnerCleanup(false) :
+                    mode == "standard-cleanup-existing" ? ObserveStandardOwnerCleanup(true) :
                     mode == "activeExpiry" ? ActiveExpiry() : mode == "saveCadence" ? SaveCadence() :
                     mode == "c3bLifecycle" ? C3bLifecycle() : mode == "c3bSave" ? C3bSave() : mode == "c3bReload" ? C3bReload() :
                     mode == "c3cMulti" ? C3cMulti() : mode == "c3cReload" ? C3cReload() : null;
@@ -1418,7 +1422,7 @@ namespace KmgLoaderCompatHarness
         // ---------------------------------------------------------------- reach (ordinary route)
 
         /// <summary>
-        /// Ordinary route for the G3 save boundary: the Purple Worm's own AI grabs an unmodified native hostile humanoid;
+        /// Ordinary route for the G3 save boundary: the Purple Worm's own AI grabs a humanoid in its native hostile faction;
         /// a player-controllable disposable Wizard queues a prepared Quickened Dominate Person while the enemy is held.
         /// The ordinary combat exit and maintain edges are observed separately before seeking native save admission.
         /// The older Standard lane uses the main character and a temporary grant/parameters for diagnosis.
@@ -1433,7 +1437,7 @@ namespace KmgLoaderCompatHarness
             // Left where the summon spell placed it, near the caster (as the accepted C2a G1 route).
             worm.Descriptor.Stats.BaseAttackBonus.BaseValue = 100;
             steps.Add("summoned purple worm (brain active: " + worm.IsBrainActive + ")");
-            var dominate = ResourcesLibrary.LibraryObject.GetAllBlueprints().OfType<Kingmaker.UnitLogic.Abilities.Blueprints.BlueprintAbility>().FirstOrDefault(b => b.name == "DominatePerson");
+            var dominate = NativeDominationSpell();
             if (dominate == null) { problems.Add("reach: native DominatePerson not found"); yield break; }
             UnitEntityData caster = main;
             AbilityData prepared = null;
@@ -1459,20 +1463,7 @@ namespace KmgLoaderCompatHarness
                     ["quickenCollectedForSpell"] = true
                 };
             }
-            Kingmaker.UnitLogic.Abilities.Ability granted = null;
-            if (!quickened)
-            {
-                var ownership = new SwallowTemporaryAbility<Kingmaker.UnitLogic.Abilities.Ability, AbilityParams>(
-                    () => main.Descriptor.Abilities.GetAbility(dominate),
-                    () =>
-                    {
-                        main.Descriptor.AddFact(dominate);
-                        return main.Descriptor.Abilities.GetAbility(dominate);
-                    }, ability => main.Descriptor.RemoveFact(ability),
-                    ability => ability.OverrideParams, (ability, parameters) => ability.OverrideParams = parameters);
-                granted = ownership.Ability;
-                restoreReachAbility = ownership.Release;
-            }
+            Ability granted = quickened ? null : RegisterStandardReachAbility(main, dominate);
             object grab = grabType.GetMethod("Find", Any).Invoke(null, new object[] { worm });
             UnitEntityData hostile = null;
             Vector3 at = ObstacleAnalyzer.TraceAlongNavmesh(worm.Position, worm.Position + worm.OrientationDirection * 4f);
@@ -1652,6 +1643,75 @@ namespace KmgLoaderCompatHarness
                 !(bool)result["foreignBuffsRetained"]))
                 problems.Add("reach: the live payload or the independent pre-save buff control was not preserved");
             independentMarker?.Remove();
+        }
+
+        private static BlueprintAbility NativeDominationSpell() => ResourcesLibrary.LibraryObject.GetAllBlueprints()
+            .OfType<BlueprintAbility>().FirstOrDefault(blueprint => blueprint.name == "DominatePerson");
+
+        private Ability RegisterStandardReachAbility(UnitEntityData actor, BlueprintAbility spell)
+        {
+            var ownership = new SwallowTemporaryAbility<Ability, AbilityParams>(
+                () => actor.Descriptor.Abilities.GetAbility(spell),
+                () =>
+                {
+                    actor.Descriptor.AddFact(spell);
+                    return actor.Descriptor.Abilities.GetAbility(spell);
+                }, ability => actor.Descriptor.RemoveFact(ability),
+                ability => ability.OverrideParams, (ability, parameters) => ability.OverrideParams = parameters);
+            restoreReachAbility = ownership.Release;
+            return ownership.Ability;
+        }
+
+        private IEnumerable<object> ObserveStandardOwnerCleanup(bool preexisting)
+        {
+            UnitEntityData main = Game.Instance.Player.MainCharacter.Value;
+            UnitEntityData actor = SpawnMedium(main.Position - main.OrientationDirection);
+            BlueprintAbility spell = NativeDominationSpell();
+            if (actor == null || spell == null || actor.Descriptor.Abilities.GetAbility(spell) != null)
+            {
+                problems.Add("Standard cleanup: the disposable starting spell state differed");
+                yield break;
+            }
+
+            Ability priorAbility = null;
+            AbilityParams prior = null;
+            if (preexisting)
+            {
+                actor.Descriptor.AddFact(spell);
+                priorAbility = actor.Descriptor.Abilities.GetAbility(spell);
+                if (priorAbility == null) { problems.Add("Standard cleanup: missing existing ability"); yield break; }
+                prior = new AbilityParams { CasterLevel = 4, SpellLevel = 1, DC = 15 };
+                priorAbility.OverrideParams = prior;
+            }
+
+            Ability ability = RegisterStandardReachAbility(actor, spell);
+            var temporary = new AbilityParams { CasterLevel = 20, SpellLevel = 4, DC = 100 };
+            ability.OverrideParams = temporary;
+            bool noHold = actor.Get<UnitPartGrappleTarget>() == null && actor.Get<UnitPartGrappleInitiator>() == null;
+            result["beforeEarlyExit"] = new JObject
+            {
+                ["actor"] = actor.UniqueId, ["spell"] = spell.AssetGuid, ["case"] = preexisting ? "existing" : "temporary",
+                ["hasAcquiredAbility"] = ReferenceEquals(actor.Descriptor.Abilities.GetAbility(spell), ability),
+                ["hasTemporaryParameters"] = ReferenceEquals(ability.OverrideParams, temporary), ["noHold"] = noHold
+            };
+            if (!noHold) problems.Add("Standard cleanup: an unrelated hold is active");
+
+            // Let ProbeSlot terminate this owner normally. This witness runs after the registered
+            // cleanup and before unit destruction. It observes state and never supplies cleanup.
+            verifyReachAbilityRestored = () =>
+            {
+                Ability after = actor.Descriptor.Abilities.GetAbility(spell);
+                bool expectedAbility = ReferenceEquals(after, priorAbility);
+                bool expectedParameters = !preexisting || (after != null && ReferenceEquals(after.OverrideParams, prior));
+                result["afterOwnerRelease"] = new JObject
+                {
+                    ["temporaryGrantAbsent"] = !preexisting && after == null,
+                    ["originalAbilityRetained"] = preexisting && expectedAbility,
+                    ["originalParametersRetained"] = preexisting && expectedParameters
+                };
+                if (!expectedAbility || !expectedParameters)
+                    throw new InvalidOperationException("The Standard probe's registered cleanup did not restore its actual ability state.");
+            };
         }
 
         private static JArray ReachImpatience(UnitEntityData victim)

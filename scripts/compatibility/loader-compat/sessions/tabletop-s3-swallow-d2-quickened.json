@@ -14,6 +14,8 @@
         "steps": [
           {"op": "kmgModules", "label": "all-on", "match": ""},
           {"op": "kmgInitialization", "label": "create", "expect": "completed"},
+          {"op": "kmgSwallow", "label": "standard-cleanup-grant", "match": "standard-cleanup-grant", "timeoutSeconds": 30},
+          {"op": "kmgSwallow", "label": "standard-cleanup-existing", "match": "standard-cleanup-existing", "timeoutSeconds": 30},
           {"op": "kmgSwallow", "label": "reach-quickened", "match": "reach-quickened", "timeoutSeconds": 350}
         ]
       }
