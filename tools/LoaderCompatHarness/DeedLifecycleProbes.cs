@@ -126,6 +126,7 @@ namespace KmgLoaderCompatHarness
             public int? WatchedRemovalSequence;
             public double? WatchedRemovalGameSeconds;
             public int OtherInstanceRemovals;
+            private bool exactWatchedInstancePresentAtStart;
             /// <summary>A native generator seed for the next roll by a shooter, set as that roll starts so nothing else draws from it first.</summary>
             public int? NextSeed;
             private bool armedAtStart;
@@ -168,9 +169,16 @@ namespace KmgLoaderCompatHarness
                     ["sequence"] = ++Sequence,
                     ["initiatorCharacterLevel"] = evt.Initiator.Descriptor.Progression.CharacterLevel,
                     ["targetCharacterLevel"] = target.Descriptor.Progression.CharacterLevel,
-                    ["targetHelpless"] = target.Descriptor.State.IsHelpless
+                    ["targetHelpless"] = target.Descriptor.State.IsHelpless,
+                    ["exactWatchedInstanceAtRollStart"] = exactWatchedInstancePresentAtStart,
+                    ["exactWatchedInstanceAtRollEnd"] = HasWatchedInstance(evt.Initiator)
                 };
                 Shots.Add(new KeyValuePair<RuleAttackRoll, JObject>(evt, row));
+            }
+
+            private bool HasWatchedInstance(UnitEntityData unit)
+            {
+                return WatchedInstance != null && unit.Descriptor.Buffs.RawFacts.Any(fact => ReferenceEquals(fact, WatchedInstance));
             }
 
             private void Buff(string kind, Buff buff)
@@ -202,6 +210,7 @@ namespace KmgLoaderCompatHarness
                 if (evt.Initiator == null || !Shooters.Contains(evt.Initiator)) return;
                 armedAtStart = Armed(evt.Initiator);
                 messagesAtStart = Counter(ArmorClassLog, "Attempts");
+                exactWatchedInstancePresentAtStart = HasWatchedInstance(evt.Initiator);
                 if (!NextSeed.HasValue) return;
                 UnityEngine.Random.InitState(NextSeed.Value);
                 NextSeed = null;
