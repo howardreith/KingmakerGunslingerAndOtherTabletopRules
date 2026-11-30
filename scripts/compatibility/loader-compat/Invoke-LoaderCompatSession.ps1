@@ -153,10 +153,9 @@ foreach ($required in @('SessionFile', 'LoaderProfile', 'CandidateZip', 'Harness
 }
 $sessionDocument = Read-LcJSONDocument $SessionFile
 $session = $sessionDocument.value
-if ($SuggestionCandidateProducerRoot -and
-    (Get-LcReportValue $session 'compatibilityProfile') -cne 'gunslinger-cowwithhat-suggestion') {
-    throw 'An explicit producer worktree is supported only for the pinned Suggestion profile.'
-}
+$repoRoot = Split-Path (Split-Path (Split-Path $PSScriptRoot))
+$suggestionSelected = Select-LcSuggestionRoute $sessionDocument $SuggestionReferenceRoot $SuggestionCandidateProducerRoot
+$suggestionHarness = if ($suggestionSelected) { Read-LcSuggestionHarnessBuild $HarnessDir $repoRoot } else { $null }
 $copyRoot = Assert-LcGameCopy $GameCopy
 $paths = Get-LcCopyPaths $copyRoot
 $sessionId = [DateTime]::UtcNow.ToString('yyyyMMddTHHmmssZ') + '-' + $LoaderProfile + '-' + $session.name
@@ -165,9 +164,12 @@ $profileDir = Join-Path $evidence 'profile'
 
 # Everything checkable is checked before anything is acquired.
 $admitted = Assert-LcSessionInputs $CandidateZip $HarnessDir $CandidateDevelopmentPurpose -HistoricalReleaseControl:$HistoricalReleaseControl -HistoricalReleaseVersion $HistoricalReleaseVersion -ProducerRoot $SuggestionCandidateProducerRoot
+$suggestionIntake = $null
 try {
-    $repoRoot = Split-Path (Split-Path (Split-Path $PSScriptRoot))
-    $suggestionIntake = Resolve-LcSuggestionIntake $sessionDocument $paths $admitted $SuggestionReferenceRoot $repoRoot
+    if ($suggestionSelected) {
+        $suggestionIntake = Resolve-LcSuggestionIntake $sessionDocument $paths $admitted $SuggestionReferenceRoot $repoRoot
+        $suggestionIntake.harness = $suggestionHarness
+    }
 }
 catch { Remove-LcAdmittedCopy $admitted; throw }
 $summary = [ordered]@{ sessionId = $sessionId; session = $session.name; loaderProfile = $LoaderProfile
@@ -200,6 +202,7 @@ try {
     $summary.loaderInstall = Install-LcLoaderProfile $paths $LoaderProfile
     $summary.stagedMods = Set-LcGameCopyMods $paths @($session.ownerMods) $admitted $HarnessDir
     if ($suggestionIntake) {
+        $suggestionIntake.stagedHarness = Assert-LcSuggestionHarnessFiles (Join-Path $paths.ModsDir 'KmgLoaderCompatHarness') $suggestionHarness
         foreach ($provider in $suggestionIntake.providers) {
             $provider.staged = Assert-LcSuggestionProviderArtifact $paths.ModsDir $provider
         }

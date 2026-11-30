@@ -52,6 +52,21 @@ try {
     $present = Read-LcJSONDocument $presentPath
     Assert-That ((Assert-LcSuggestionRecipe $absent) -ceq 'absent') 'suggestion-absent-recipe'
     Assert-That ((Assert-LcSuggestionRecipe $present) -ceq 'present') 'suggestion-present-recipe'
+    Assert-That (Select-LcSuggestionRoute $absent $fixture '') 'suggestion-absent-admission-selected'
+    Assert-That (Select-LcSuggestionRoute $present $fixture '') 'suggestion-present-admission-selected'
+    foreach ($oldMode in 'absent','present') {
+        $oldRequest = (Read-LcJSONDocument (Join-Path $recipes "tabletop-s3-suggestion-$oldMode.json")).value
+        $oldRequest.PSObject.Properties.Remove('compatibilityProfile')
+        $oldRequest.PSObject.Properties.Remove('suggestionMode')
+        $oldRequest.name = 'older-compat-check'
+        $legacyPath = Join-Path $fixture "legacy-$oldMode.json"
+        [IO.File]::WriteAllText($legacyPath, ($oldRequest | ConvertTo-Json -Depth 14))
+        $legacy = Read-LcJSONDocument $legacyPath
+        Assert-That ((Get-Refusal { Select-LcSuggestionRoute $legacy '' '' }) -like '*operation requires its declared profile*') "suggestion-legacy-$oldMode-refused"
+    }
+    $generic = [ordered]@{ value=('{"name":"ordinary-smoke","launches":[{"harness":{"steps":[{"op":"expectMods"}]}}]}' | ConvertFrom-Json) }
+    Assert-That (-not (Select-LcSuggestionRoute $generic '' '')) 'suggestion-unrelated-session-remains-generic'
+
     $originalDocumentSha256 = Get-LcSha256 $presentPath
     $changed = Get-Content -LiteralPath $presentPath -Raw | ConvertFrom-Json
     $changed.launches[0].harness.steps += @{ op = 'writeSave' }
@@ -96,6 +111,32 @@ try {
     $loadedFixture.modEntries[0].assembly.location = Join-Path $cotw.FullName 'Other.dll.6609.cache'
     Assert-That ((Get-Refusal { Read-LcSuggestionLoadedProviders $loadedFixture $subjectIntake $fixtureMods }) -like
         '*metadata, location or bytes differ*') 'suggestion-wrong-native-loader-cache-refused'
+
+    $repository = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..\..'))
+    $harnessFixture = (New-Item -ItemType Directory (Join-Path $fixture 'harness-build')).FullName
+    $harnessManifest = Join-Path $harnessFixture 'Info.json'
+    $harnessDll = Join-Path $harnessFixture 'KmgLoaderCompatHarness.dll'
+    Copy-Item -LiteralPath (Join-Path $repository 'tools\LoaderCompatHarness\Info.json') -Destination $harnessManifest
+    [IO.File]::WriteAllText($harnessDll, 'offline isolation assembly byte fixture')
+    $harnessReceipt = [ordered]@{schemaVersion=1; source=(git -C $repository rev-parse HEAD);
+        sourceTree=(git -C $repository rev-parse 'HEAD:tools/LoaderCompatHarness');
+        dllSha256=(Get-LcSha256 $harnessDll); manifestSha256=(Get-LcSha256 $harnessManifest)}
+    [IO.File]::WriteAllText((Join-Path $harnessFixture 'suggestion-harness-receipt.json'), ($harnessReceipt | ConvertTo-Json))
+    $admittedHarness = Read-LcSuggestionHarnessBuild $harnessFixture $repository
+    Assert-That ($admittedHarness.dllSha256 -ceq $harnessReceipt.dllSha256) 'suggestion-harness-build-matching-pair-admitted'
+    $preparedHarness = (New-Item -ItemType Directory (Join-Path $fixture 'staged-harness')).FullName
+    Copy-Item -LiteralPath $harnessManifest,$harnessDll -Destination $preparedHarness
+    Assert-That ((Assert-LcSuggestionHarnessFiles $preparedHarness $admittedHarness).manifestSha256 -ceq
+        $harnessReceipt.manifestSha256) 'suggestion-harness-staged-matching-pair'
+    $originalManifest = [IO.File]::ReadAllText($harnessManifest)
+    [IO.File]::WriteAllText($harnessManifest, $originalManifest.Replace('KmgLoaderCompatHarness.HarnessMain.Load','Other.Main.Load'))
+    Assert-That ((Get-Refusal { Read-LcSuggestionHarnessBuild $harnessFixture $repository }) -like '*harness manifest differs*' -and
+        (Get-LcSha256 $harnessDll) -ceq $harnessReceipt.dllSha256) 'suggestion-harness-manifest-refused-with-correct-dll'
+    [IO.File]::WriteAllText((Join-Path $preparedHarness 'Info.json'), $originalManifest.Replace('KmgLoaderCompatHarness.dll','Other.dll'))
+    Assert-That ((Get-Refusal { Assert-LcSuggestionHarnessFiles $preparedHarness $admittedHarness }) -like '*harness manifest differs*') 'suggestion-harness-staged-manifest-refused'
+    [IO.File]::WriteAllText((Join-Path $preparedHarness 'Info.json'), $originalManifest)
+    [IO.File]::AppendAllText((Join-Path $preparedHarness 'KmgLoaderCompatHarness.dll'), 'changed')
+    Assert-That ((Get-Refusal { Assert-LcSuggestionHarnessFiles $preparedHarness $admittedHarness }) -like '*harness DLL differs*') 'suggestion-harness-staged-dll-refused'
 
     $proof = Join-Path $PSScriptRoot '../../../docs/evidence/tabletop-followup-s3'
     $namedStep = 'kmgSuggestionEffects_bound-links-and-damage-removal'
@@ -568,6 +609,11 @@ $requiredCoverage = @(
     'suggestion-sibling-product-drift-refused', 'suggestion-declared-provider-accepted',
     'suggestion-provider-version-refused-with-pinned-dll', 'suggestion-selected-assembly-refused-with-pinned-dll',
     'suggestion-exact-native-loader-cache-accepted', 'suggestion-wrong-native-loader-cache-refused',
+    'suggestion-absent-admission-selected', 'suggestion-present-admission-selected', 'suggestion-legacy-absent-refused',
+    'suggestion-legacy-present-refused', 'suggestion-unrelated-session-remains-generic',
+    'suggestion-harness-build-matching-pair-admitted', 'suggestion-harness-staged-matching-pair',
+    'suggestion-harness-manifest-refused-with-correct-dll', 'suggestion-harness-staged-manifest-refused',
+    'suggestion-harness-staged-dll-refused',
     'suggestion-old-native-observer-refused', 'suggestion-attributed-native-observer-accepted',
     'all-fixture-transactions-released')
 $missing = @($requiredCoverage | Where-Object { -not $ran.Contains($_) })

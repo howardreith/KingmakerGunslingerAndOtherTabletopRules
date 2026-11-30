@@ -25,6 +25,65 @@ function Assert-LcSuggestionRecipe($Document) {
     return $mode
 }
 
+function Select-LcSuggestionRoute($Document, [string]$ReferenceRoot, [string]$ProducerRoot) {
+    $session = $Document.value
+    $profile = [string](Get-LcReportValue $session 'compatibilityProfile')
+    $launches = Get-LcReportValue $session 'launches'
+    $dedicatedProbe = @(
+        foreach ($launch in $launches) {
+            foreach ($step in (Get-LcReportValue (Get-LcReportValue $launch 'harness') 'steps')) {
+                if ((Get-LcReportValue $step 'op') -ceq 'kmgSuggestionEffects') { $step }
+            }
+        }
+    )
+    if (-not $profile -and -not $ReferenceRoot -and -not $ProducerRoot -and
+        (Get-LcReportValue $session 'name') -cnotlike 'tabletop-s3-suggestion-*' -and -not $dedicatedProbe.Count) {
+        return $false
+    }
+    if ($profile -cne 'gunslinger-cowwithhat-suggestion' -or -not $ReferenceRoot) {
+        throw 'The RISK-07 Suggestion operation requires its declared profile and isolated reference root before admission.'
+    }
+    [void](Assert-LcSuggestionRecipe $Document)
+    return $true
+}
+
+function Assert-LcSuggestionHarnessFiles([string]$Directory, $Receipt) {
+    $info = Read-LcJSONDocument (Join-Path $Directory 'Info.json')
+    if ($info.sha256 -cne $Receipt.manifestSha256 -or
+        (Get-LcReportValue $info.value 'Id') -cne 'KmgLoaderCompatHarness' -or
+        (Get-LcReportValue $info.value 'AssemblyName') -cne 'KmgLoaderCompatHarness.dll' -or
+        (Get-LcReportValue $info.value 'EntryMethod') -cne 'KmgLoaderCompatHarness.HarnessMain.Load') {
+        throw 'Suggestion harness manifest differs from its admitted isolation assembly or entry point.'
+    }
+    if ((Get-LcSha256 (Join-Path $Directory 'KmgLoaderCompatHarness.dll')) -cne $Receipt.dllSha256) {
+        throw 'Suggestion harness DLL differs from the selected build receipt.'
+    }
+    return [ordered]@{ dllSha256 = $Receipt.dllSha256; manifestSha256 = $info.sha256 }
+}
+
+function Read-LcSuggestionHarnessBuild([string]$HarnessDirectory, [string]$RepositoryRoot) {
+    $document = Read-LcJSONDocument (Join-Path $HarnessDirectory 'suggestion-harness-receipt.json')
+    $receipt = $document.value
+    if ($receipt.schemaVersion -ne 1 -or $receipt.source -cnotmatch '^[0-9a-f]{40}$' -or
+        $receipt.sourceTree -cnotmatch '^[0-9a-f]{40}$' -or
+        $receipt.dllSha256 -cnotmatch '^[0-9a-f]{64}$' -or $receipt.manifestSha256 -cnotmatch '^[0-9a-f]{64}$') {
+        throw 'Malformed Suggestion harness build receipt.'
+    }
+    $sourceTree = git -C $RepositoryRoot rev-parse "$($receipt.source):tools/LoaderCompatHarness"
+    if ($LASTEXITCODE -ne 0 -or $sourceTree -cne $receipt.sourceTree -or
+        (git -C $RepositoryRoot rev-parse 'HEAD:tools/LoaderCompatHarness') -cne $sourceTree) {
+        throw 'The selected Suggestion harness was built from a different source tree.'
+    }
+    $repositoryManifest = Join-Path $RepositoryRoot 'tools\LoaderCompatHarness\Info.json'
+    $dirty = @(git -C $RepositoryRoot status --porcelain --untracked-files=all -- tools/LoaderCompatHarness)
+    if ($LASTEXITCODE -ne 0 -or $dirty.Count -or (Get-LcSha256 $repositoryManifest) -cne $receipt.manifestSha256) {
+        throw 'The Suggestion harness build must match the repository-owned source and manifest.'
+    }
+    [void](Assert-LcSuggestionHarnessFiles $HarnessDirectory $receipt)
+    return [ordered]@{source=$receipt.source; sourceTree=$sourceTree; receiptSha256=$document.sha256;
+        dllSha256=$receipt.dllSha256; manifestSha256=$receipt.manifestSha256}
+}
+
 function Assert-LcSuggestionPackage($Admitted) {
     if ($Admitted.admissionMode -cne 'development' -or
         $Admitted.producerCommit -cne '5adab6011f3f185ce0435d094d7fb70a2a0bac8c') {
