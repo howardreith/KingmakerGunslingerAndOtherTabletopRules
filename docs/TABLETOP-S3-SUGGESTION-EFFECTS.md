@@ -81,6 +81,11 @@ provider bytes. UMM's cache names are evidence of the native loader path
 when they retain the selected filename, directory and exact hash.
 The provider manifest digests are pinned to the observed release metadata.
 The two recipes require UMM 0.31.1.
+The resolver's provider file paths and content hashes also bind the complete
+provider directory before lease and inside both staging checks. The two
+canonical recipes share one CotW digest. Their settings-only negative leaves
+the original assembly and manifest intact, refuses before lease, and has a
+matching rollback control for a placed mismatch.
 
 A same-version changed-provider control refused before session creation.
 The offline pre-lease checks also refuse either a changed manifest version
@@ -98,7 +103,8 @@ entry points in the provider reference and pristine manifests refused despite
 preserving the DLL. The staging fixture verifies that a placed mismatch
 restores the complete previous directory, including a sentinel file, and
 cleans the failed tree. This offline run followed the native pair, whose
-original runner identity is recorded separately. [Final dated verification](evidence/tabletop-followup-s3/suggestion-transaction-verification.json)
+original runner identity is recorded separately. [Artifact and swap verification](evidence/tabletop-followup-s3/suggestion-transaction-verification.json)
+· [Provider content and settings controls](evidence/tabletop-followup-s3/suggestion-content-verification.json)
 · [Earlier guard verification](evidence/tabletop-followup-s3/suggestion-guard-verification.json)
 [Absent session](../scripts/compatibility/loader-compat/sessions/tabletop-s3-suggestion-absent.json)
 · [Present session](../scripts/compatibility/loader-compat/sessions/tabletop-s3-suggestion-present.json)
