@@ -5,6 +5,7 @@ using System.Linq;
 using System.Reflection;
 using Kingmaker;
 using Kingmaker.Blueprints;
+using Kingmaker.Blueprints.Classes;
 using Kingmaker.Blueprints.Root;
 using Kingmaker.Designers;
 using Kingmaker.EntitySystem.Entities;
@@ -13,8 +14,11 @@ using Kingmaker.Items;
 using Kingmaker.RuleSystem;
 using Kingmaker.RuleSystem.Rules;
 using Kingmaker.UnitLogic;
+using Kingmaker.UnitLogic.Abilities;
+using Kingmaker.UnitLogic.Abilities.Blueprints;
 using Kingmaker.UnitLogic.Buffs;
 using Kingmaker.UnitLogic.Buffs.Blueprints;
+using Kingmaker.UnitLogic.Class.LevelUp;
 using Kingmaker.UnitLogic.Parts;
 using Kingmaker.View;
 using Newtonsoft.Json;
@@ -104,6 +108,7 @@ namespace KmgLoaderCompatHarness
             {
                 IEnumerable<object> body = mode == "victims" ? Victims() : mode == "holders" ? Holders() : mode == "save" ? Save() : mode == "reload" ? Reload() :
                     mode == "reach" ? Reach(false) : mode == "reach-close" ? Reach(true) :
+                    mode == "reach-quickened" ? Reach(true, true) :
                     mode == "activeExpiry" ? ActiveExpiry() : mode == "saveCadence" ? SaveCadence() :
                     mode == "c3bLifecycle" ? C3bLifecycle() : mode == "c3bSave" ? C3bSave() : mode == "c3bReload" ? C3bReload() :
                     mode == "c3cMulti" ? C3cMulti() : mode == "c3cReload" ? C3cReload() : null;
@@ -1412,7 +1417,7 @@ namespace KmgLoaderCompatHarness
         /// native admission is read and a native save requested. Disclosed: worm BAB 100, hostile HP 100000 and brain
         /// off, Dominate Person granted at caster level 20 and DC 100.
         /// </summary>
-        private IEnumerable<object> Reach(bool closeGeometry)
+        private IEnumerable<object> Reach(bool closeGeometry, bool quickened = false)
         {
             UnitEntityData main = Game.Instance.Player.MainCharacter.Value;
             var steps = new JArray();
@@ -1424,7 +1429,23 @@ namespace KmgLoaderCompatHarness
             steps.Add("summoned purple worm (brain active: " + worm.IsBrainActive + ")");
             var dominate = ResourcesLibrary.LibraryObject.GetAllBlueprints().OfType<Kingmaker.UnitLogic.Abilities.Blueprints.BlueprintAbility>().FirstOrDefault(b => b.name == "DominatePerson");
             if (dominate == null) { problems.Add("reach: native DominatePerson not found"); yield break; }
-            bool added = !main.Descriptor.HasFact(dominate);
+            UnitEntityData caster = main;
+            AbilityData prepared = null;
+            if (quickened)
+            {
+                caster = SpawnMedium(ObstacleAnalyzer.TraceAlongNavmesh(main.Position,
+                    main.Position + Vector3.Cross(Vector3.up, main.OrientationDirection) * 1.3f));
+                if (caster == null) { problems.Add("reach: could not create a disposable wizard"); yield break; }
+                prepared = PrepareQuickenedDomination(caster, dominate);
+                result["quickenedSpell"] = new JObject
+                {
+                    ["caster"] = caster.UniqueId, ["book"] = prepared.Spellbook.Blueprint.AssetGuid,
+                    ["spell"] = dominate.AssetGuid, ["level"] = prepared.SpellLevel,
+                    ["action"] = prepared.ActionType.ToString(),
+                    ["slotBefore"] = prepared.ParamSpellSlot.Available
+                };
+            }
+            bool added = !quickened && !main.Descriptor.HasFact(dominate);
             if (added) main.Descriptor.AddFact(dominate);
             Kingmaker.UnitLogic.Abilities.Ability granted = main.Descriptor.Abilities.GetAbility(dominate);
             object grab = grabType.GetMethod("Find", Any).Invoke(null, new object[] { worm });
@@ -1452,7 +1473,8 @@ namespace KmgLoaderCompatHarness
                 UnitEntityData unit = Game.Instance.EntityCreator.SpawnUnit(candidate, at, Quaternion.identity, Game.Instance.State.LoadedAreaState.MainState);
                 if (unit == null) continue;
                 Game.Instance.EntityCreator.Tick();
-                bool ok = unit.IsEnemy(main) && unit.IsEnemy(worm) && new Kingmaker.UnitLogic.Abilities.AbilityData(granted).CanTarget(new Kingmaker.Utility.TargetWrapper(unit)) &&
+                bool ok = unit.IsEnemy(main) && unit.IsEnemy(worm) &&
+                    (prepared ?? new AbilityData(granted)).CanTarget(new Kingmaker.Utility.TargetWrapper(unit)) &&
                     (bool)grabType.GetMethod("IsSwallowSizeAllowed", Any).Invoke(grab, new object[] { worm, unit });
                 if (ok) { hostile = unit; break; }
                 unit.Destroy();
@@ -1478,31 +1500,39 @@ namespace KmgLoaderCompatHarness
             result["dominate"] = attempts;
             Kingmaker.UnitLogic.Commands.UnitUseAbility command = null;
             for (int attempt = 0; attempt < (closeGeometry ? 1 : 3) &&
-                hostile.IsEnemy(main) && !IsSwallowed(r, 0); attempt++)
+                (closeGeometry ? hostile.IsEnemy(main) : hostile.Descriptor.Faction != main.Descriptor.Faction) &&
+                !IsSwallowed(r, 0); attempt++)
             {
-                granted.OverrideParams = new Kingmaker.UnitLogic.Abilities.AbilityParams { CasterLevel = 20, SpellLevel = 4, DC = 100 };
-                var ability = new Kingmaker.UnitLogic.Abilities.AbilityData(granted);
+                if (!quickened)
+                    granted.OverrideParams = new AbilityParams { CasterLevel = 20, SpellLevel = 4, DC = 100 };
+                var ability = prepared ?? new AbilityData(granted);
                 var target = new Kingmaker.Utility.TargetWrapper(hostile);
                 var observation = new JObject
                 {
                     ["attempt"] = attempt, ["targetableWhenIssued"] = ability.CanTarget(target),
-                    ["distanceWhenIssued"] = Vector3.Distance(main.Position, hostile.Position),
+                    ["distanceWhenIssued"] = Vector3.Distance(caster.Position, hostile.Position),
                     ["heldWhenIssued"] = IsHeld(r, 0)
                 };
                 command = new Kingmaker.UnitLogic.Commands.UnitUseAbility(ability, target);
-                command.IgnoreCooldown(TimeSpan.Zero);
-                main.Commands.Run(command);
+                if (!quickened) command.IgnoreCooldown(TimeSpan.Zero);
+                caster.Commands.Run(command);
                 foreach (object step in SettleGameTime(0.0, 20f, () => command.IsFinished)) yield return step;
                 observation["result"] = command.Result.ToString();
                 observation["finished"] = command.IsFinished;
                 observation["hostileFaction"] = hostile.Descriptor.Faction.name;
                 observation["stillEnemy"] = hostile.IsEnemy(main);
-                observation["distance"] = Vector3.Distance(main.Position, hostile.Position);
+                observation["distance"] = Vector3.Distance(caster.Position, hostile.Position);
                 observation["swallowedAlready"] = IsSwallowed(r, 0);
+                if (quickened) observation["slotAfter"] = prepared.ParamSpellSlot.Available;
                 attempts.Add(observation);
             }
             if (added && main.Descriptor.HasFact(dominate)) main.Descriptor.RemoveFact(dominate);
-            if (command == null || !command.IsFinished || hostile.IsEnemy(main)) { problems.Add("reach: Dominate Person did not take the held enemy before the swallow (" + attempts.ToString(Formatting.None) + ")"); yield break; }
+            bool dominated = closeGeometry
+                ? command != null && command.IsFinished &&
+                    command.Result == Kingmaker.UnitLogic.Commands.Base.UnitCommand.ResultType.Success &&
+                    !hostile.IsEnemy(main) && (!quickened || !prepared.ParamSpellSlot.Available)
+                : hostile.Descriptor.Faction == main.Descriptor.Faction;
+            if (!dominated) { problems.Add("reach: Dominate Person did not take the held enemy before the swallow (" + attempts.ToString(Formatting.None) + ")"); yield break; }
             steps.Add("main character cast native Dominate Person on the held enemy (" + command.Result + ")");
             foreach (object step in SettleGameTime(0.0, 60f, () => IsSwallowed(r, 0) && !Game.Instance.Player.IsInCombat && Game.Instance.SaveManager.IsSaveAllowed())) yield return step;
             Game.Instance.IsPaused = true;
@@ -1536,6 +1566,52 @@ namespace KmgLoaderCompatHarness
                 control.Length == 0 || !(bool)result["foreignBuffsRetained"]))
                 problems.Add("reach: the live payload or the independent pre-save buff control was not preserved");
             created.Add(worm);
+        }
+
+        private static AbilityData PrepareQuickenedDomination(UnitEntityData caster, BlueprintAbility spell)
+        {
+            var wizard = ResourcesLibrary.TryGetBlueprint<BlueprintCharacterClass>("ba34257984f4c41408ce1dc2004e342e");
+            if (wizard == null || (spell.AvailableMetamagic & Metamagic.Quicken) == 0)
+                throw new InvalidOperationException("The installed spell does not admit native Wizard Quicken.");
+            caster.Stats.Intelligence.BaseValue = 50;
+            MethodInfo apply = typeof(LevelUpController).GetMethod("ApplyLevelup", Any);
+            for (int level = 1; level <= 17; level++)
+            {
+                var controller = LevelUpController.StartWithoutAssigningStaticInstance(
+                    caster.Descriptor, false, null, null, level == 1
+                        ? LevelUpState.CharBuildMode.CharGen : LevelUpState.CharBuildMode.LevelUp);
+                try
+                {
+                    if (!controller.SelectClass(wizard, false))
+                        throw new InvalidOperationException("The disposable Wizard could not select level " + level);
+                    controller.ApplyClassMechanics();
+                    apply.Invoke(controller, new object[] { caster.Descriptor });
+                }
+                finally { controller.Cancel(); }
+            }
+
+            Spellbook book = caster.Descriptor.GetSpellbook(wizard);
+            const int spellLevel = 5;
+            const int slotLevel = 9;
+            if (book == null || book.CasterLevel != 17 ||
+                !book.Blueprint.SpellList.SpellsByLevel.Any(row => row.SpellLevel == spellLevel &&
+                    row.Spells.Contains(spell)))
+                throw new InvalidOperationException("The Wizard book does not admit level-five Dominate Person.");
+            book.AddKnown(spellLevel, spell, true);
+            book.Rest();
+            var metamagic = new MetamagicData { SpellLevelCost = Metamagic.Quicken.DefaultCost() };
+            metamagic.Add(Metamagic.Quicken);
+            var prepared = new AbilityData(spell, book) { MetamagicData = metamagic };
+            if (!book.Memorize(prepared, null))
+                throw new InvalidOperationException("The native Wizard book rejected Quickened Dominate Person.");
+            var slot = book.GetMemorizedSpellSlots(slotLevel).Single(value => value != null &&
+                value.Spell != null && ReferenceEquals(value.Spell.Blueprint, spell) &&
+                value.Spell.HasMetamagic(Metamagic.Quicken));
+            slot.Available = true;
+            slot.Spell.ParamSpellSlot = slot;
+            if (slot.Spell.ActionType != Kingmaker.UnitLogic.Commands.Base.UnitCommand.CommandType.Swift)
+                throw new InvalidOperationException("The prepared spell did not become a native Swift command.");
+            return slot.Spell;
         }
 
         // ---------------------------------------------------------------- reload
