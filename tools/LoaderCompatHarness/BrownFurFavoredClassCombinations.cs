@@ -1,12 +1,17 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Kingmaker.Blueprints;
 using Kingmaker.Blueprints.Classes;
 using Kingmaker.Blueprints.Classes.Selection;
 using Kingmaker.EntitySystem.Entities;
 using Kingmaker.EntitySystem.Stats;
 using Kingmaker.UnitLogic;
+using Kingmaker.UnitLogic.Abilities;
+using Kingmaker.UnitLogic.Abilities.Blueprints;
+using Kingmaker.UnitLogic.ActivatableAbilities;
 using Kingmaker.UnitLogic.Class.LevelUp;
+using Kingmaker.Utility;
 using Newtonsoft.Json.Linq;
 using UnityEngine;
 
@@ -174,39 +179,124 @@ namespace KmgLoaderCompatHarness
                     });
                 }
 
-                Spellbook[] registeredBooks = caster.Descriptor.Spellbooks.ToArray();
-                row["spellbooks"] = new JArray(registeredBooks.Select(book => new JObject
-                {
-                    ["name"] = book.Blueprint.name, ["id"] = book.Blueprint.AssetGuid,
-                    ["spontaneous"] = book.Blueprint.Spontaneous, ["casterLevel"] = book.CasterLevel,
-                    ["levelTwoTestSpell"] = book.Blueprint.SpellList?.SpellsByLevel
-                        .Where(level => level.SpellLevel == 2).SelectMany(level => level.Spells)
-                        .Any(spell => spell.AssetGuid == BullsStrength)
-                }));
-                Spellbook[] testBooks = registeredBooks.Where(book => book.Blueprint.Spontaneous &&
-                    book.Blueprint.SpellList?.SpellsByLevel.Where(level => level.SpellLevel == 2)
-                        .SelectMany(level => level.Spells).Any(spell => spell.AssetGuid == BullsStrength) == true)
-                    .ToArray();
-                if (testBooks.Length != 1)
-                {
-                    problems.Add("no unique actual casting book offers the selected transmutation for " + combined.name);
-                    continue;
-                }
                 if (!SpawnTarget("combinedArcanistCastTarget", ownedUnits.Count, out UnitEntityData target))
                     continue;
                 ownedUnits.Add(target);
-                JObject cast = CastAbilityBonus(caster, target, BullsStrength,
-                    StatType.Strength, 0, 6, actualCastingBook: testBooks[0]);
-                row["powerfulChange"] = cast;
-                if ((string)cast["commandResult"] != "Success" ||
-                    (int?)cast["reservoirBefore"] - (int?)cast["reservoirAfter"] != 1)
-                    problems.Add("the real Powerful Change command or its one-point debit did not qualify: " +
-                        combined.name);
+                ObserveCombinedCasting(caster, target, characterClass, combined, row);
                 yield return null;
             }
 
             if (!observedKeys.OrderBy(key => key, StringComparer.Ordinal).SequenceEqual(expectedKeys))
                 problems.Add("loaded Brown-Fur combinations differ: " + string.Join(" | ", observedKeys));
+        }
+
+        private void ObserveCombinedCasting(UnitEntityData caster, UnitEntityData target,
+            BlueprintCharacterClass characterClass, BlueprintArchetype combination, JObject row)
+        {
+            Spellbook[] books = caster.Descriptor.Spellbooks.ToArray();
+            var spontaneous = books.SingleOrDefault(book => book.Blueprint.Spontaneous);
+            var preparation = books.SingleOrDefault(book => !book.Blueprint.Spontaneous);
+            if (spontaneous == null || preparation == null)
+            {
+                problems.Add(combination.name + " has no unique actual casting and preparation books");
+                return;
+            }
+
+            int classLevel = caster.Descriptor.Progression.GetClassLevel(characterClass);
+            var bookRows = new JArray();
+            foreach (Spellbook book in books)
+            {
+                var bookRow = new JObject
+                {
+                    ["name"] = book.Blueprint.name, ["id"] = book.Blueprint.AssetGuid,
+                    ["spontaneous"] = book.Blueprint.Spontaneous, ["fixtureLevelBefore"] = book.CasterLevel
+                };
+                // Reuse the established detached-caster preparation boundary.
+                // The selected archetype and both book identities already exist.
+                while (book.CasterLevel < classLevel) book.AddCasterLevel();
+                book.UpdateAllSlotsSize(false);
+                book.Rest();
+                bookRow["fixtureLevelAfter"] = book.CasterLevel;
+                bookRows.Add(bookRow);
+            }
+            row["spellbooks"] = bookRows;
+
+            bool standardBook = ReferenceEquals(spontaneous.Blueprint, C("CastingSpellbook"));
+            row["usesExactAcceptedCastingBook"] = standardBook;
+            bool hasBullsStrength = spontaneous.Blueprint.SpellList.SpellsByLevel
+                .Where(level => level.SpellLevel == 2).SelectMany(level => level.Spells)
+                .Any(spell => spell.AssetGuid == BullsStrength);
+            row["listsBullsStrengthAtLevelTwo"] = hasBullsStrength;
+            if (standardBook && hasBullsStrength)
+            {
+                JObject cast = CastAbilityBonus(caster, target, BullsStrength, StatType.Strength, 0, 6,
+                    actualCastingBook: spontaneous, actualPreparationBook: preparation);
+                row["powerfulChange"] = cast;
+                if ((string)cast["commandResult"] != "Success" ||
+                    (int?)cast["reservoirBefore"] - (int?)cast["reservoirAfter"] != 1)
+                    problems.Add(combination.name + " did not complete Powerful Change with its one-point debit");
+            }
+            else if (standardBook)
+                problems.Add(combination.name + " expected the selected enhancement in the canonical book");
+
+            ObserveCombinedShare(caster, target, spontaneous, preparation, standardBook, row);
+        }
+
+        private void ObserveCombinedShare(UnitEntityData caster, UnitEntityData target,
+            Spellbook casting, Spellbook preparation, bool standardBook, JObject row)
+        {
+            var spellChoices = casting.Blueprint.SpellList.SpellsByLevel
+                .Where(level => level.SpellLevel > 0 && level.SpellLevel <= 4)
+                .SelectMany(level => level.Spells.Where(spell => spell != null &&
+                    spell.Range == AbilityRange.Personal && spell.School == SpellSchool.Transmutation)
+                    .Select(spell => new { Spell = spell, Level = level.SpellLevel }))
+                .OrderBy(choice => choice.Spell.AssetGuid, StringComparer.Ordinal).ToArray();
+            var selected = spellChoices.FirstOrDefault(choice => choice.Spell.AssetGuid ==
+                "41ceee31b77741e99d3b0990bbe40a2a") // Resinous Skin, accepted Share control
+                ?? spellChoices.FirstOrDefault();
+            var toggleBlueprint = (BlueprintActivatableAbility)B("ShareTransmutationAbility");
+            var toggle = caster.Descriptor.ActivatableAbilities.Enumerable
+                .SingleOrDefault(value => ReferenceEquals(value.Blueprint, toggleBlueprint));
+            if (toggle == null || selected == null)
+            {
+                problems.Add("The granted Share toggle or a native listed Personal Transmutation is missing");
+                return;
+            }
+
+            caster.Commands.InterruptAll(true);
+            caster.Position = target.Position + new Vector3(0.6f, 0f, 0f);
+            foreach (Spellbook book in new[] { casting, preparation })
+            {
+                if (!book.IsKnown(selected.Spell)) book.AddKnown(selected.Level, selected.Spell, true);
+                book.Rest();
+            }
+            var reservoir = (BlueprintAbilityResource)C("Reservoir");
+            int balance = caster.Descriptor.Resources.GetResourceAmount(reservoir);
+            if (balance < 4) caster.Descriptor.Resources.Restore(reservoir, 4 - balance);
+            int before = caster.Descriptor.Resources.GetResourceAmount(reservoir);
+            var ally = new TargetWrapper(target);
+            var self = new TargetWrapper(caster);
+            toggle.IsOn = false;
+            var baseline = new AbilityData(selected.Spell, casting);
+            bool baselineAlly = baseline.CanTarget(ally);
+            string normalAnchor = baseline.TargetAnchor.ToString();
+            toggle.IsOn = true;
+            var armed = new AbilityData(selected.Spell, casting);
+            bool armedAlly = armed.CanTarget(ally);
+            bool armedSelf = armed.CanTarget(self);
+            int after = caster.Descriptor.Resources.GetResourceAmount(reservoir);
+            row["shareTargeting"] = new JObject
+            {
+                ["spell"] = selected.Spell.name, ["spellId"] = selected.Spell.AssetGuid,
+                ["spellLevel"] = selected.Level, ["registeredToggleOn"] = toggle.IsOn,
+                ["unarmedAlly"] = baselineAlly, ["armedAlly"] = armedAlly,
+                ["armedSelf"] = armedSelf, ["normalAnchor"] = normalAnchor,
+                ["armedAnchor"] = armed.TargetAnchor.ToString(),
+                ["reservoirBefore"] = before, ["reservoirAfter"] = after
+            };
+            if (!toggle.IsOn || baselineAlly || !armedSelf || before != after || armedAlly != standardBook)
+                problems.Add("Share native targeting did not match the accepted exact-book boundary");
+            toggle.IsOn = false;
         }
 
         private static string MergeConstituentIds(BlueprintArchetype[] parts)
