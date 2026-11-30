@@ -316,7 +316,9 @@ namespace KmgLoaderCompatHarness
             subscription = EventBus.Subscribe(trace);
             // The pause flag is restored by Release on every exit, including an abandoned probe.
             pausedBefore = Game.Instance.IsPaused;
-            IEnumerable<object> body = mode == "first-turn" ? FirstTurn() :
+            IEnumerable<object> body = mode == "final-sources" ? FinalSources() :
+                mode == "final-census" ? FinalCensus() :
+                mode == "first-turn" ? FirstTurn() :
                 mode == "undead-caster" ? UndeadCaster() :
                 mode == "selective" ? Selective() :
                 mode == "contracts" ? Contracts() :
