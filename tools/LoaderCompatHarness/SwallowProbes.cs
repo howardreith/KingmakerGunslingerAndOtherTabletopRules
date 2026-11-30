@@ -65,6 +65,7 @@ namespace KmgLoaderCompatHarness
         private Vector3 wormSpot, trapSpot;
         private bool promotionOk;
         private DominationTrace dominationObserver;
+        private Action restoreReachAbility;
 
         public SwallowProbe(string mode) { this.mode = mode; result["mode"] = mode; script = Run().GetEnumerator(); }
         public object Result => result;
@@ -86,6 +87,8 @@ namespace KmgLoaderCompatHarness
             return ProbeCleanup.RunAll(new[]
             {
                 new KeyValuePair<string, Action>("domination rule observer", EndDominationObservation),
+                new KeyValuePair<string, Action>("reach combat observer", EndReachCombatObservation),
+                new KeyValuePair<string, Action>("temporary reach spell", RestoreReachAbility),
                 new KeyValuePair<string, Action>("awake registrations", () => { foreach (UnitEntityData u in awakeAdded) Game.Instance.State.AwakeUnits.Remove(u); awakeAdded.Clear(); }),
                 new KeyValuePair<string, Action>("disposable units", () => { foreach (UnitEntityData u in created.Where(u => u != null && !u.Destroyed).ToArray()) u.Destroy(); created.Clear(); })
             });
@@ -1415,10 +1418,9 @@ namespace KmgLoaderCompatHarness
 
         /// <summary>
         /// Ordinary route for the G3 save boundary: the Purple Worm's own AI grabs an unmodified native hostile humanoid;
-        /// the main character casts native Dominate Person on the held (still targetable) enemy through the ordinary
-        /// ability command; combat ends through the engine; the worm's own later maintain swallows the now-allied victim;
-        /// native admission is read and a native save requested. Disclosed: worm BAB 100, hostile HP 100000 and brain
-        /// off, Dominate Person granted at caster level 20 and DC 100.
+        /// a player-controllable disposable Wizard queues a prepared Quickened Dominate Person while the enemy is held.
+        /// The ordinary combat exit and maintain edges are observed separately before seeking native save admission.
+        /// The older Standard lane uses the main character and a temporary grant/parameters for diagnosis.
         /// </summary>
         private IEnumerable<object> Reach(bool closeGeometry, bool quickened = false)
         {
@@ -1446,12 +1448,26 @@ namespace KmgLoaderCompatHarness
                     ["spell"] = dominate.AssetGuid, ["level"] = prepared.SpellLevel,
                     ["bookCasterLevel"] = prepared.Spellbook.CasterLevel,
                     ["action"] = prepared.ActionType.ToString(),
-                    ["slotBefore"] = prepared.ParamSpellSlot.Available
+                    ["slotBefore"] = prepared.ParamSpellSlot.Available,
+                    ["knownOnBook"] = prepared.Spellbook.IsKnown(dominate),
+                    ["baseSpellLevel"] = 5,
+                    ["metamagicCost"] = Metamagic.Quicken.DefaultCost()
                 };
             }
             bool added = !quickened && !main.Descriptor.HasFact(dominate);
             if (added) main.Descriptor.AddFact(dominate);
-            Kingmaker.UnitLogic.Abilities.Ability granted = main.Descriptor.Abilities.GetAbility(dominate);
+            Kingmaker.UnitLogic.Abilities.Ability granted = quickened ? null : main.Descriptor.Abilities.GetAbility(dominate);
+            if (!quickened)
+            {
+                if (granted == null) { problems.Add("reach: Standard spell grant failed"); yield break; }
+                var prior = granted.OverrideParams;
+                restoreReachAbility = SwallowSaveTerminal.RestoreTemporaryAbility(added,
+                    () =>
+                    {
+                        if (ReferenceEquals(main.Descriptor.Abilities.GetAbility(dominate), granted))
+                            main.Descriptor.RemoveFact(dominate);
+                    }, () => granted.OverrideParams = prior);
+            }
             object grab = grabType.GetMethod("Find", Any).Invoke(null, new object[] { worm });
             UnitEntityData hostile = null;
             Vector3 at = ObstacleAnalyzer.TraceAlongNavmesh(worm.Position, worm.Position + worm.OrientationDirection * 4f);
@@ -1464,8 +1480,8 @@ namespace KmgLoaderCompatHarness
                 at = ObstacleAnalyzer.TraceAlongNavmesh(main.Position, main.Position + forward * 4f);
                 result["lane"] = new JObject
                 {
-                    ["casterToWorm"] = Vector3.Distance(main.Position, worm.Position),
-                    ["casterToHostileSpawn"] = Vector3.Distance(main.Position, at),
+                    ["casterToWorm"] = Vector3.Distance(caster.Position, worm.Position),
+                    ["casterToHostileSpawn"] = Vector3.Distance(caster.Position, at),
                     ["wormToHostileSpawn"] = Vector3.Distance(worm.Position, at)
                 };
             }
@@ -1499,6 +1515,9 @@ namespace KmgLoaderCompatHarness
                 ["events"] = Events(seq, e => true) };
             if (!IsHeld(r, 0)) { problems.Add("reach: the worm's own AI did not hold the hostile (swallowed early: " + IsSwallowed(r, 0) + ")"); yield break; }
             if (!Game.Instance.Player.IsInCombat || Game.Instance.SaveManager.IsSaveAllowed()) problems.Add("reach: at the hold the party was not in combat with saving refused");
+            int timelineStart = LastSeq;
+            HoldLifecycleObserver.ReachHolder = worm.UniqueId;
+            HoldLifecycleObserver.ReachTarget = hostile.UniqueId;
             steps.Add("worm AI bite established the hold; saving refused in combat");
             var attempts = new JArray();
             result["dominate"] = attempts;
@@ -1515,8 +1534,17 @@ namespace KmgLoaderCompatHarness
                 {
                     ["attempt"] = attempt, ["targetableWhenIssued"] = ability.CanTarget(target),
                     ["distanceWhenIssued"] = Vector3.Distance(caster.Position, hostile.Position),
-                    ["heldWhenIssued"] = IsHeld(r, 0)
+                    ["heldWhenIssued"] = IsHeld(r, 0), ["caster"] = caster.UniqueId,
+                    ["directlyControllable"] = caster.IsDirectlyControllable, ["inGame"] = caster.IsInGame,
+                    ["availableWhenIssued"] = ability.IsAvailable
                 };
+                if (quickened && (!caster.IsDirectlyControllable || !caster.IsInGame ||
+                    !ability.IsAvailable || !ability.CanTarget(target) || !prepared.ParamSpellSlot.Available))
+                {
+                    attempts.Add(observation);
+                    problems.Add("reach: the caster or Quickened preparation did not meet native command eligibility");
+                    yield break;
+                }
                 command = new Kingmaker.UnitLogic.Commands.UnitUseAbility(ability, target);
                 if (!quickened) command.IgnoreCooldown(TimeSpan.Zero);
                 if (quickened)
@@ -1540,7 +1568,7 @@ namespace KmgLoaderCompatHarness
                 if (quickened) observation["slotAfter"] = prepared.ParamSpellSlot.Available;
                 attempts.Add(observation);
             }
-            if (added && main.Descriptor.HasFact(dominate)) main.Descriptor.RemoveFact(dominate);
+            RestoreReachAbility();
             bool dominated = closeGeometry
                 ? command != null && command.IsFinished &&
                     command.Result == Kingmaker.UnitLogic.Commands.Base.UnitCommand.ResultType.Success &&
@@ -1551,7 +1579,8 @@ namespace KmgLoaderCompatHarness
                 {
                     ["state"] = State(r),
                     ["inCombat"] = Game.Instance.Player.IsInCombat,
-                    ["saveAllowed"] = Game.Instance.SaveManager.IsSaveAllowed()
+                    ["saveAllowed"] = Game.Instance.SaveManager.IsSaveAllowed(),
+                    ["victimImpatience"] = ReachImpatience(hostile)
                 };
             if (!dominated) { problems.Add("reach: Dominate Person did not take the held enemy before the swallow (" + attempts.ToString(Formatting.None) + ")"); yield break; }
             steps.Add((quickened ? "disposable wizard" : "main character") +
@@ -1561,26 +1590,45 @@ namespace KmgLoaderCompatHarness
             yield return null;
             bool allowed = Game.Instance.SaveManager.IsSaveAllowed();
             result["beforeSave"] = new JObject { ["state"] = State(r), ["inCombat"] = Game.Instance.Player.IsInCombat, ["saveAllowed"] = allowed,
-                ["maintain"] = Events(seq, e => (string)e["what"] == "MaintainLink" || (string)e["what"] == "native.Swallow") };
+                ["maintain"] = Events(seq, e => (string)e["what"] == "MaintainLink" || (string)e["what"] == "native.Swallow"),
+                ["victimImpatienceBeforeControl"] = ReachImpatience(hostile) };
             if (!IsSwallowed(r, 0)) { problems.Add("reach: the worm's maintain did not swallow the dominated victim within the budget"); yield break; }
             if (!allowed) { problems.Add("reach: native save admission refused with the swallow active"); yield break; }
-            steps.Add("combat ended; the worm swallowed the dominated victim; native admission permits saving");
+            JArray edges = Events(timelineStart, e => (string)e["owner"] == worm.UniqueId &&
+                (string)e["unit"] == hostile.UniqueId &&
+                ((string)e["what"] == "player.CombatChanged" || (string)e["what"] == "native.Swallow"));
+            result["nativeEdges"] = edges;
+            JToken exit = edges.FirstOrDefault(e => (string)e["what"] == "player.CombatChanged" && !(bool)e["to"]);
+            JToken swallow = edges.FirstOrDefault(e => (string)e["what"] == "native.Swallow");
+            if (quickened && (exit == null || swallow == null || HoldLifecycleObserver.Dropped != 0))
+                problems.Add("reach: the combat exit or exact native swallow edge was missing");
+            string order = exit == null || swallow == null ? "unresolved" :
+                (int)exit["seq"] < (int)swallow["seq"] ? "combat-exit-before-swallow" : "swallow-before-combat-exit";
+            result["combatAndSwallowOrder"] = order;
+            steps.Add("native admission permits saving after both edges: " + order);
             ExpectSwallowed(r, 0, "reach.beforeSave");
             Buff originalPayload = PayloadOf(r, 0);
             UnitEntityData controlUnit = closeGeometry ? SpawnMedium(main.Position - main.OrientationDirection) : main;
             if (controlUnit == null) { problems.Add("reach: independent save control could not spawn"); yield break; }
             Buff independentMarker = closeGeometry ? AddUnrelated(controlUnit) : null;
             var control = controlUnit.Descriptor.Buffs.RawFacts.OfType<Buff>().ToArray();
+            result["beforeSave"]["victimImpatienceAtDispatch"] = ReachImpatience(hostile);
             seq = LastSeq;
             TimeSpan clock = Game.Instance.TimeController.GameTime;
             bool saved = false;
             Game.Instance.SaveGame(Game.Instance.SaveManager.CreateNewSave("ver02c3areach"), () => saved = true);
             float until = Time.realtimeSinceStartup + 120f;
-            while ((!saved || Game.Instance.SaveManager.CommitInProgress || LoadingProcess.Instance.IsLoadingInProcess) && Time.realtimeSinceStartup < until)
+            while (!SwallowSaveTerminal.Complete(saved, Game.Instance.SaveManager.CommitInProgress,
+                LoadingProcess.Instance.IsLoadingInProcess) && Time.realtimeSinceStartup < until)
                 yield return null;
-            result["afterSave"] = new JObject { ["completed"] = saved, ["gameClockUnchanged"] = Game.Instance.TimeController.GameTime == clock, ["state"] = State(r),
-                ["callbacks"] = Events(seq, e => true) };
-            if (!saved) { problems.Add("reach: the native save did not complete"); yield break; }
+            bool commitPending = Game.Instance.SaveManager.CommitInProgress;
+            bool loadPending = LoadingProcess.Instance.IsLoadingInProcess;
+            bool completed = SwallowSaveTerminal.Complete(saved, commitPending, loadPending);
+            result["afterSave"] = new JObject { ["completed"] = completed, ["callbackReceived"] = saved,
+                ["commitPending"] = commitPending, ["loadPending"] = loadPending,
+                ["gameClockUnchanged"] = Game.Instance.TimeController.GameTime == clock, ["state"] = State(r),
+                ["callbacks"] = Events(seq, e => true), ["victimImpatience"] = ReachImpatience(hostile) };
+            if (!completed) { problems.Add("reach: the native save did not complete before its deadline"); yield break; }
             if (Game.Instance.TimeController.GameTime != clock) problems.Add("reach: the game clock changed during the paused save");
             ExpectSwallowed(r, 0, "reach.afterSave");
             result["originalPayloadRetained"] = originalPayload != null &&
@@ -1592,6 +1640,29 @@ namespace KmgLoaderCompatHarness
                 !(bool)result["foreignBuffsRetained"]))
                 problems.Add("reach: the live payload or the independent pre-save buff control was not preserved");
             independentMarker?.Remove();
+        }
+
+        private static JArray ReachImpatience(UnitEntityData victim)
+        {
+            return new JArray(victim.Descriptor.Buffs.RawFacts.OfType<Buff>()
+                .Where(buff => buff.Blueprint.name == "ImpatienceTickingBuff").Select(buff => new JObject
+                {
+                    ["victim"] = victim.UniqueId, ["buff"] = buff.Blueprint.AssetGuid,
+                    ["instance"] = System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(buff),
+                    ["active"] = buff.Active, ["caster"] = buff.Context?.MaybeCaster?.UniqueId,
+                    ["endGameSeconds"] = buff.EndTime.TotalSeconds
+                }));
+        }
+
+        private void RestoreReachAbility()
+        {
+            restoreReachAbility?.Invoke();
+            restoreReachAbility = null;
+        }
+
+        private static void EndReachCombatObservation()
+        {
+            HoldLifecycleObserver.ReachHolder = HoldLifecycleObserver.ReachTarget = null;
         }
 
         private void EndDominationObservation()
@@ -1626,7 +1697,7 @@ namespace KmgLoaderCompatHarness
                 Evidence.Add(new JObject
                 {
                     ["type"] = rule.Type.ToString(), ["dc"] = rule.DifficultyClass,
-                    ["passed"] = rule.IsPassed, ["d20"] = rule.D20 == null ? (int?)null : rule.D20.Value,
+                    ["passed"] = rule.IsPassed, ["d20"] = rule.D20.Value,
                     ["total"] = rule.RollResult
                 });
             }

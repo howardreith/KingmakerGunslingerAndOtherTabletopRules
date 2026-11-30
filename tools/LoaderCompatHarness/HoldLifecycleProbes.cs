@@ -68,6 +68,7 @@ namespace KmgLoaderCompatHarness
             Patch(harmony, lifecycle.GetMethod("OnTurnOff"), nameof(SwallowTurnOffPrefix), null, patched);
             Patch(harmony, lifecycle.GetMethod("HandleUnitDeath"), nameof(SwallowDeathPrefix), null, patched);
             Patch(harmony, typeof(UnitPartSwallowWhole).GetMethod("Swallow"), null, nameof(NativeSwallowPostfix), patched);
+            Patch(harmony, typeof(Player).GetProperty("IsInCombat").GetSetMethod(true), nameof(PlayerCombatChangePrefix), null, patched);
             Patch(harmony, typeof(UnitPartSwallowWhole).GetMethod("SpitOut"), nameof(NativeSpitOutPrefix), null, patched);
             Patch(harmony, typeof(UnitPartSwallowWhole).GetMethod("Free"), nameof(NativeFreePrefix), null, patched);
             Patch(harmony, typeof(UnitPartSwallowed).GetMethod("OnRemove"), nameof(NativeSwallowedRemovePrefix), null, patched);
@@ -319,6 +320,16 @@ namespace KmgLoaderCompatHarness
         }
         private static void NativeSwallowPostfix(UnitPartSwallowWhole __instance, UnitEntityData unit)
         { Add("native.Swallow", new JObject { ["owner"] = __instance.Owner?.Unit?.UniqueId, ["unit"] = unit?.UniqueId }); }
+
+        internal static string ReachHolder, ReachTarget;
+
+        private static void PlayerCombatChangePrefix(Player __instance, bool __0)
+        {
+            if (ReachHolder == null || !ReferenceEquals(Game.Instance.Player, __instance) || __instance.IsInCombat == __0)
+                return;
+            Add("player.CombatChanged", new JObject { ["from"] = __instance.IsInCombat, ["to"] = __0,
+                ["owner"] = ReachHolder, ["unit"] = ReachTarget });
+        }
         private static void NativeSpitOutPrefix(UnitPartSwallowWhole __instance, bool all)
         { Add("native.SpitOut", new JObject { ["owner"] = __instance.Owner?.Unit?.UniqueId, ["all"] = all, ["swallowed"] = Swallowed(__instance.Owner?.Unit) }); }
         private static void NativeFreePrefix(UnitPartSwallowWhole __instance, UnitReference unitRef)

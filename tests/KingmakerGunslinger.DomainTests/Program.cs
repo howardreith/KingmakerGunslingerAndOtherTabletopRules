@@ -1379,6 +1379,8 @@ namespace KingmakerGunslinger.DomainTests
             Case("expanded-summoning.sprint24-native-review", ExpandedSummoningSprint24Tests.NativeReviewIsClosedAndObservesRequiredSeams),
             Case("expanded-summoning.sprint24-persistence", ExpandedSummoningSprint24Tests.PersistenceScopeOwnsOnlyTheropodsAndNativeStates),
             Case("expanded-summoning.sprint24-swallow-reload-scope", ExpandedSummoningSprint24Tests.NoSwallowerOutlivesTheAcceptedReloadReset),
+            Case("swallow.d2-save-callback-with-pending-work", SwallowD2ObserverTests.CallbackAloneCannotCompleteASave),
+            Case("swallow.d2-standard-lane-cleanup", SwallowD2ObserverTests.StandardLaneRestoresOwnedAbilityState),
             Case("expanded-summoning.sprint27.profile", ExpandedSummoningSprint27Tests.AdultProfileAndOrdinaryRoles),
             Case("expanded-summoning.sprint27.routes", ExpandedSummoningSprint27Tests.SixNatureRootsRemainHidden),
             Case("expanded-summoning.sprint27.rake", ExpandedSummoningSprint27Tests.RakeIsConditionalWithoutGrab),

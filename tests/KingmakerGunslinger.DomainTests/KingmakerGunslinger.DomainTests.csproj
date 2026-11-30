@@ -597,6 +597,8 @@
     <Compile Include="PlayerFacingPresentationAndDiscoverabilityTests.cs" />
     <Compile Include="ArmedPresentationRepairTests.cs" />
     <Compile Include="GritUiRecipientContractTests.cs" />
+    <Compile Include="SwallowD2ObserverTests.cs" />
+    <Compile Include="..\..\tools\LoaderCompatHarness\SwallowSaveTerminal.cs"><Link>LoaderCompatHarness\SwallowSaveTerminal.cs</Link></Compile>
     <Compile Include="LoaderCompatProbeLifecycleTests.cs" />
     <Compile Include="DeadeyeRearmObservationTests.cs" />
     <Compile Include="GunslingerDodgeScenarioVerdictTests.cs" />
