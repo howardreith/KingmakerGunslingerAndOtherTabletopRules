@@ -915,50 +915,77 @@ martial templates. The other three settled identities also retain their
 explicit rules. The audit uses the installed 2.1.7b asset graph independently
 of the product classifier.
 
+The [final review controls](evidence/turn-undead/final-review-controls.json)
+were produced by `9348636832360513b55dcebc7321ce2164aa48b3` in vanilla `062054Z` and CotW
+`061302Z`. They bind each launch, recipe, observer, native result and screenshot
+to the exact package and restore receipt. Both transactions restored the
+game settings and verified the installation and protected saves. The older
+gameplay and registration observations retain their original producers.
+
+The abilities palette setup finishes its own disposable launch. It writes
+the named CotW pin fixture within the native pause and save boundary. A new process loads that
+exact fixture, recovers the same child and 3 of 6 uses, and casts from the
+native pinned slot. The other launch recipes start from the original
+read-only input fixture. The native hotbar observer binds the visible
+UICornerCut foreground. The earlier ordinary Image probe and generic save
+step retain their original failed receipts.
+
+The installed CotW menu emitted a native `ActionBarSlot.Hover` null-reference
+diagnostic while recycling submenu controls, as in earlier run `045002Z`.
+The guarded final session completed both menu displays, activation, drag/drop,
+save and reload. The unfiltered engine log stays in the lab receipt.
+
+CotW’s bloodline-mutation publication exposes the usual Empyreal positive
+channel as a selectable progression choice. The final CotW fixture chooses
+the installed native option at ninth level, then learns Turn through the
+general selector. The vanilla progression grants the same identity
+automatically. The earlier draft’s unselected CotW case was ineligible.
+
 ### Final acceptance index
 
 Each row gives the current disposition and supporting evidence. The run
-identifiers refer to [final native observations](evidence/turn-undead/final-native-observations.json)
-or [retained first-turn and registration observations](evidence/turn-undead/native-runs.json).
+identifiers refer to [final native observations](evidence/turn-undead/final-native-observations.json),
+[retained first-turn and registration observations](evidence/turn-undead/native-runs.json),
+or [final review controls](evidence/turn-undead/final-review-controls.json).
 
 | ID | Status | Evidence and remaining observation |
 | --- | --- | --- |
 | TU-01 | PASS | Intake `5236e51a`, dedicated worktree, draft PR #230, and final enrollment. |
 | TU-02 | PASS | Installed 2.1.7b method identities and blueprints in the two profile contract extracts. |
 | TU-03 | PASS | Source table, `041617Z` four-source gameplay, and retained `025441Z` CotW extra-channel route. |
-| TU-04 | NOT RUN | `043955Z` and `045002Z` enumerate installed identities. Independent reconciliation of the identified fallback and other cyclops families is pending. |
-| TU-05 | PASS | `041617Z` native acquisition. `043955Z` renders the selectable row and reloads the persisted feat. |
-| TU-06 | PASS | `041617Z` rejects the negative cleric, fighter, and generic permission/marker controls through the general selection. |
-| TU-07 | PASS | `041617Z` records pre/post grant and source-specific native casts for paladin, Hospitaler, and Empyreal. |
+| TU-04 | PASS | `043955Z` and `045002Z` enumerate 139 stock identities and the one CotW addition. The installed census reconciliation covers all fallback and cyclops identities. |
+| TU-05 | PASS | `041617Z` observes native acquisition. `062054Z` renders the selectable row and `061302Z` renders the learned feat on the character sheet. `043955Z` confirms the persisted fact. |
+| TU-06 | PASS | `041617Z` rejects negative cleric, non-channel fighter, and permission/marker-only controls. `062054Z` renders the unavailable row after using Show All. |
+| TU-07 | PASS | `041617Z` establishes initial pre/post-grant qualification and native paladin, Hospitaler and Empyreal casts. `061302Z` adds the standard CotW bloodline choice and its Wisdom-based cast. |
 | TU-08 | PASS | `041617Z` records grouped saves and one payment per cast for all four source costs. |
 | TU-09 | PASS | `041617Z` observes exhausted cleric refusal, funded paladin availability, and the native paladin alignment restriction. |
 | TU-10 | PASS | `041617Z` observes a valid two-target resisted cast and a paid empty-area attempt. |
-| TU-11 | NOT RUN | `043955Z` verifies reload and module transitions. A partly spent acquisition and rebuilt native menu are pending. |
+| TU-11 | PASS | `062054Z` compares partly spent acquisition with the matched native Toughness level-up. Native reopen in `062054Z` and `061302Z` keeps one action and the partly spent pool. `043955Z` and `061302Z` preserve the pool through cold load. |
 | TU-12 | PASS | `041617Z` records separately selected cleric and paladin casts, DCs, and pools, plus exhaustion. |
-| TU-13 | NOT RUN | `043955Z` spends six seconds of standard cooldown in turn-based mode. Flight during the affected turn and the threatened-caster contract are pending. |
+| TU-13 | PASS | `062054Z` observes the native standard cooldown from 0 to 6, nearby conscious enemy line of sight, and the engine’s non-provoking action decision. The real-time native activation is retained in `031853Z`. |
 | TU-14 | PASS | `045808Z` and `045952Z` exercise both sides of the native 30-foot boundary with target footprint included. |
 | TU-15 | PASS | `045952Z` excludes a living CotW affinity target that native positive harm includes. |
 | TU-16 | PASS | Retained `031853Z` selective step exercises allied and hostile undead with and without Selective Channel. |
-| TU-17 | NOT RUN | Retained `031853Z` establishes native initial success and failed real-time flight. Turn-based displacement after a failed save is pending. |
+| TU-17 | PASS | Retained `031853Z` establishes native initial success and failed real-time flight. `062054Z` follows the failed target’s own turn and observes native movement away. |
 | TU-18 | PASS | Retained `031853Z` shows mental classification and no further saves during the mindless skeleton's active effect. |
-| TU-19 | NOT RUN | `043955Z` records native turn-based recovery and no extra debit. The affected turn's flight and the classification audit remain pending. |
+| TU-19 | PASS | `062054Z` observes the eligible target’s actual turn and native owned repeat save at the initial DC, with no extra charge. `031853Z` retains real-time successful recovery. |
 | TU-20 | PASS | Retained `031853Z` measures the full native effect expiry. `043955Z` confirms remaining duration survives a fresh process. |
-| TU-21 | NOT RUN | `041617Z` records actual class-level and Charisma-based DCs. Tooltip confirmation on a deliberate preview/rolled DC mismatch is pending. |
-| TU-22 | NOT RUN | `045808Z` and `045952Z` establish ordinary resistance on both saves, the CotW +6 combined DC, and no contribution from the negative-only Xavorn modifier. Bypass and contextual provider rolls are pending. |
-| TU-23 | NOT RUN | `045808Z` verifies ordinary undead remain turnable and explicit Frightened immunity prevents the condition. The installed Sun-domain resistance bypass is pending. |
-| TU-24 | NOT RUN | `045808Z` verifies unchanged HP and allegiance. A susceptible mortal undead control is pending. |
-| TU-25 | PASS | `043955Z` and its save/reload link bind both saved targets, owner, DC, duration, resource amount, and native intelligent recovery. |
-| TU-26 | NOT RUN | `040331Z` preserves the independent wizard fear across a successful Turn save. The `040627Z` native wizard save accounts for its earlier removal. Owned recovery and two-caster replacement are pending. |
-| TU-27 | NOT RUN | `045002Z` renders one eligible CotW child and its existing harm sibling. Native ineligible-menu, activation, and pinning observations are pending. |
-| TU-28 | NOT RUN | `043955Z` renders the vanilla direct action and tooltip. Ordinary palette discovery and native activation are pending. |
-| TU-29 | NOT RUN | `043955Z` verifies the vanilla pin through reload and a rendered empty-resource slot. Native drag/pinning and CotW-child reload are pending. |
+| TU-21 | PASS | `041617Z` records the source-stat DCs. `062054Z` and `061302Z` show the delivered formula in the native tooltip with preview 16 and actual rolled DC 15. |
+| TU-22 | PASS | `045808Z` and `045952Z` establish ordinary resistance and the CotW +6 combined DC. `061302Z` observes ordinary +4, contextual Resist Life +2, and Sun Domain bypass on initial and repeat saves. |
+| TU-23 | PASS | `045808Z` verifies separate Frightened immunity. `061302Z` records the same supported channel context with installed Sun Domain bypass. |
+| TU-24 | PASS | `045808Z` verifies unchanged HP and allegiance. `061302Z` observes a one-HP mortal skeleton fail, flee and survive at one HP. |
+| TU-25 | PASS | `062054Z` repeats the native mid-effect write and fresh load after factoring the save boundary. Both effects retain their owner, source, DC and remaining duration, and the next intelligent save uses the saved context. |
+| TU-26 | PASS | `061302Z` follows two failed owned casts, a single replacement with the later caster and DC, and native owned recovery while the active wizard fact and Frightened condition stay present. `040627Z` is explained above. |
+| TU-27 | PASS | `061302Z` shows the intact CotW native menu before and after learning Turn, actual child activation and debit, native drag/drop and the cold pinned identity. |
+| TU-28 | PASS | `062054Z` discovers the direct vanilla action through the actual abilities palette, casts from it and inspects the rendered tooltip. |
+| TU-29 | PASS | `062054Z` and `061302Z` demonstrate native drag/drop and an unavailable empty slot. `043955Z` covers vanilla hotbar retention and `061302Z` cold-reloads and executes the actual pinned CotW child. |
 | TU-30 | PASS | `043955Z` verifies native respec, source-loss refusal, module-off saved-owner behavior, and singular offer after reenabling. |
 | TU-31 | PASS | `045002Z` observes native wizard turning and an independent cleric channel action using distinct pools. |
-| TU-32 | NOT RUN | `045002Z` runs on the installed CotW profile, and `043955Z` runs without CotW. Contextual resistance and the actual menu route are pending. |
+| TU-32 | PASS | `061302Z` covers the installed CotW feature and source controls, the contextual modifier, the native variant and cold pin. `062054Z` and `043955Z` cover vanilla. |
 | TU-33 | PASS | `045952Z` verifies both existing channel actions and the living affinity control. Earlier contracts verify the Turn identity is absent from CotW damage-channel extensions. |
 | TU-34 | PASS | Retained registration and rollback observations plus the `043955Z` fresh-process publication and module offer counts. |
-| TU-35 | NOT RUN | `043955Z` and `045002Z` show both supplied sprites at their intended consumers. Ineligible, learned-feat, and active-status views are pending. |
-| TU-36 | NOT RUN | The exact candidate and focused gate are recorded. Final independent acceptance and owner handoff remain pending. |
+| TU-35 | PASS | `062054Z` and `061302Z` capture the supplied feat and execution sprites on their actual consumers. The displayed learned feat and native Turned status are recorded. Owner visual approval is pending. |
+| TU-36 | PENDING REVIEW | Final controls and exact package provenance are recorded. The controller’s exact-candidate focused receipt and independent owner-review handoff are tracked by the final enrollment. |
 
 ## Intermediate acceptance evidence index
 
