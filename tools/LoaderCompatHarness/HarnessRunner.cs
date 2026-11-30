@@ -34,6 +34,7 @@ namespace KmgLoaderCompatHarness
         private int quitCountdown = -1;
         private PanelProbe panelProbe;
         private LoadObserver loadObserver;
+        private TurnUndeadProbe.ColdLoadObservation turnColdLoad;
         private bool saveRequested;
         private bool saveCompleted;
         private long savedMoney;
@@ -82,6 +83,7 @@ namespace KmgLoaderCompatHarness
                     if (!LoadingProcess.Instance.IsLoadingInProcess && Game.Instance.CurrentlyLoadedArea != null &&
                         Game.Instance.Player != null && Game.Instance.CurrentMode != Kingmaker.GameModes.GameModeType.None)
                     {
+                        turnColdLoad?.MarkLoadComplete();
                         Enter(Stage.Settling);
                         evidence.Event("saveLoaded", Game.Instance.CurrentlyLoadedArea.name);
                     }
@@ -116,6 +118,16 @@ namespace KmgLoaderCompatHarness
             }
 
             string path = Path.Combine(Game.Instance.SaveManager.SavePath, request.Save);
+            if (request.Steps.Any(step => step.Op == "kmgTurnUndead" && step.Match == "final-reload"))
+            {
+                const string suffix = "_kmgturnundeadmid.zks";
+                if (!request.Save.EndsWith(suffix, StringComparison.OrdinalIgnoreCase))
+                {
+                    Finish(false, "Turn Undead cold observation requires the named disposable mid-effect save");
+                    return;
+                }
+                turnColdLoad = new TurnUndeadProbe.ColdLoadObservation();
+            }
             SaveInfo save = Game.Instance.SaveManager.LoadZipSave(path);
             if (save == null)
             {
@@ -550,10 +562,12 @@ namespace KmgLoaderCompatHarness
                 {
                     // Turn Undead mission: "match" is the mode (see TurnUndeadProbes.cs).
                     string identity = StepIdentity(step);
-                    if (!probes.IsActive) probes.Begin(identity, new TurnUndeadProbe(step.Match, evidence.Directory));
+                    if (!probes.IsActive) probes.Begin(identity, new TurnUndeadProbe(step.Match, evidence.Directory,
+                        step.Match == "final-reload" ? turnColdLoad : null));
                     ProbeOutcome outcome = probes.Poll(identity);
                     if (outcome == null) return StepStatus.Running;
                     RecordProbe(outcome);
+                    if (step.Match == "final-reload") ReleaseTurnColdLoad();
                     return outcome.Passed ? StepStatus.Done : Fail(outcome.Failure);
                 }
 
@@ -1056,6 +1070,14 @@ namespace KmgLoaderCompatHarness
             return progress == LoadProgress.Complete ? StepStatus.Done : Fail(loadObserver.Describe(progress));
         }
 
+        private void ReleaseTurnColdLoad()
+        {
+            if (turnColdLoad == null) return;
+            turnColdLoad.Dispose();
+            turnColdLoad = null;
+            result["turnColdLoadReleased"] = true;
+        }
+
         public void Finish(bool passed, string failure)
         {
             if (stage == Stage.Finished) return;
@@ -1071,7 +1093,15 @@ namespace KmgLoaderCompatHarness
                     (left.IsolationRestored ? string.Empty : ": " + left.Failure);
             }
 
-            result["isolationRestored"] = probes.IsolationRestored;
+            bool coldLoadReleased = true;
+            try { ReleaseTurnColdLoad(); }
+            catch (Exception exception)
+            {
+                coldLoadReleased = false;
+                passed = false;
+                failure = (failure == null ? string.Empty : failure + " || ") + "Turn Undead cold observer release: " + exception.Message;
+            }
+            result["isolationRestored"] = probes.IsolationRestored && coldLoadReleased;
             result["status"] = passed ? "passed" : "failed";
             result["failure"] = failure;
             result["finishedUtc"] = DateTime.UtcNow.ToString("o");

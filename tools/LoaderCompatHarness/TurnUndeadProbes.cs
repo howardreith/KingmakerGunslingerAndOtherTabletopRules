@@ -70,6 +70,7 @@ namespace KmgLoaderCompatHarness
         private int interruptedCommands;
         private bool? pausedBefore;
         private readonly Trace trace = new Trace();
+        private readonly ColdLoadObservation coldLoad;
         private IDisposable subscription;
         private string verdict;
         private object set;
@@ -77,7 +78,14 @@ namespace KmgLoaderCompatHarness
         private int unitIndex;
         private string turnSource;
 
-        public TurnUndeadProbe(string mode, string evidenceDirectory = null) { this.mode = mode; this.evidenceDirectory = evidenceDirectory; result["mode"] = mode; script = Run().GetEnumerator(); }
+        public TurnUndeadProbe(string mode, string evidenceDirectory = null, ColdLoadObservation coldLoad = null)
+        {
+            this.mode = mode;
+            this.evidenceDirectory = evidenceDirectory;
+            this.coldLoad = coldLoad;
+            result["mode"] = mode;
+            script = Run().GetEnumerator();
+        }
         public object Result => result;
 
         public string Poll()
@@ -841,6 +849,10 @@ namespace KmgLoaderCompatHarness
         {
             internal readonly HashSet<UnitEntityData> Tracked = new HashSet<UnitEntityData>();
             internal readonly List<JObject> Events = new List<JObject>();
+            private readonly bool captureAllSaves;
+            internal bool Overflow { get; private set; }
+
+            internal Trace(bool captureAllSaves = false) { this.captureAllSaves = captureAllSaves; }
 
             private void Add(string what, JObject data)
             {
@@ -848,12 +860,13 @@ namespace KmgLoaderCompatHarness
                 data["what"] = what;
                 data["gameSeconds"] = Math.Round(Game.Instance.TimeController.GameTime.TotalSeconds, 2);
                 if (Events.Count < 5000) Events.Add(data);
+                else Overflow = true;
             }
 
             public void OnEventAboutToTrigger(RuleSavingThrow evt) { }
             public void OnEventDidTrigger(RuleSavingThrow evt)
             {
-                if (evt == null || !Tracked.Contains(evt.Initiator)) return;
+                if (evt?.Initiator == null || (!captureAllSaves && !Tracked.Contains(evt.Initiator))) return;
                 string ability, reason;
                 MechanicsContextReason(evt, out ability, out reason);
                 Add("save", new JObject

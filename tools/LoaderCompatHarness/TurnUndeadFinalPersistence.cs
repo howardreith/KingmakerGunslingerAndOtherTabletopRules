@@ -7,6 +7,7 @@ using Kingmaker.Blueprints;
 using Kingmaker.Blueprints.Classes;
 using Kingmaker.EntitySystem.Entities;
 using Kingmaker.EntitySystem.Persistence;
+using Kingmaker.PubSubSystem;
 using Kingmaker.UI.LevelUp;
 using Kingmaker.UI.UnitSettings;
 using Kingmaker.UnitLogic;
@@ -123,6 +124,51 @@ namespace KmgLoaderCompatHarness
                 problems.Add("the native save did not complete for " + label);
         }
 
+        internal sealed class ColdLoadObservation : IDisposable
+        {
+            private readonly Trace trace = new Trace(captureAllSaves: true);
+            private IDisposable subscription;
+            private readonly DateTime armedAt;
+            private DateTime? loadCompletedAt;
+            private int? savesAtLoadComplete;
+
+            internal ColdLoadObservation()
+            {
+                subscription = EventBus.Subscribe(trace);
+                armedAt = DateTime.UtcNow;
+            }
+
+            internal void MarkLoadComplete()
+            {
+                loadCompletedAt = DateTime.UtcNow;
+                savesAtLoadComplete = trace.Events.Count;
+            }
+
+            internal JObject Finish(string mindless, string intelligent, string source, string reason, int dc, double expectedTick)
+            {
+                var saves = new JArray(trace.Events.Where(save => (string)save["unit"] == mindless || (string)save["unit"] == intelligent));
+                var initial = new JArray(saves.Where(save => (string)save["sourceAbility"] == source && (string)save["reason"] != reason));
+                var mindlessRecoveries = new JArray(saves.Where(save => (string)save["unit"] == mindless && (string)save["reason"] == reason));
+                var intelligentRecoveries = new JArray(saves.Where(save => (string)save["unit"] == intelligent && (string)save["reason"] == reason));
+                bool recoveryMatches = intelligentRecoveries.Count == 1 &&
+                    (int)intelligentRecoveries[0]["dc"] == dc && (string)intelligentRecoveries[0]["sourceAbility"] == source &&
+                    Math.Abs((double)intelligentRecoveries[0]["gameSeconds"] - expectedTick) <= 0.5;
+                bool covered = subscription != null && !trace.Overflow && loadCompletedAt.HasValue && armedAt < loadCompletedAt.Value;
+                return new JObject
+                {
+                    ["armedUtc"] = armedAt.ToString("o"), ["loadCompleteUtc"] = loadCompletedAt?.ToString("o"),
+                    ["endUtc"] = DateTime.UtcNow.ToString("o"), ["covered"] = covered,
+                    ["eventsAtLoadComplete"] = savesAtLoadComplete, ["overflow"] = trace.Overflow,
+                    ["mindlessId"] = mindless, ["intelligentId"] = intelligent, ["savesOnTargets"] = saves,
+                    ["initialTurnSaves"] = initial, ["mindlessRecoveries"] = mindlessRecoveries, ["intelligentRecoveries"] = intelligentRecoveries,
+                    ["expectedTickGameSeconds"] = expectedTick,
+                    ["passed"] = covered && saves.Count == 1 && initial.Count == 0 && mindlessRecoveries.Count == 0 && recoveryMatches
+                };
+            }
+
+            public void Dispose() => TurnUndeadObserverRules.ReleaseHandle(ref subscription);
+        }
+
         private IEnumerable<object> FinalReload()
         {
             Game.Instance.IsPaused = true;
@@ -148,6 +194,7 @@ namespace KmgLoaderCompatHarness
                 problems.Add("the persisted target classifications are wrong");
             turnSource = (string)before["intelligent"]["fleeing"]["sourceAbility"];
             int dc = (int)before["intelligent"]["fleeing"]["dc"];
+            double expectedTick = ((TimeSpan)Member(FleeingOn(intelligent), "NextTickTime")).TotalSeconds;
             double started = Now;
             int seq = Seq;
             foreach (object step in Settle(7, 25f, () => Saves(intelligent, seq).Count > 0)) yield return step;
@@ -157,6 +204,10 @@ namespace KmgLoaderCompatHarness
                 ["elapsed"] = Math.Round(Now - started, 2), ["intelligent"] = observed, ["mindless"] = Saves(mindless, seq),
                 ["after"] = TurnSaveSnapshot(caster, mindless, intelligent)
             };
+            JObject interval = coldLoad?.Finish(mindless.UniqueId, intelligent.UniqueId, turnSource, "fact:" + Fleeing.AssetGuid, dc, expectedTick);
+            result["coldLoadObservation"] = interval;
+            if (interval == null || !(bool)interval["passed"])
+                problems.Add("the load-start observer did not confirm zero new initial saves and the first scheduled intelligent recovery");
             if (observed.Count == 0 || observed.Any(s => (int)s["dc"] != dc || (string)s["reason"] != "fact:" + Fleeing.AssetGuid) ||
                 Saves(mindless, seq).Count != 0)
                 problems.Add("fresh load did not retain the owned intelligent-only recovery save context");

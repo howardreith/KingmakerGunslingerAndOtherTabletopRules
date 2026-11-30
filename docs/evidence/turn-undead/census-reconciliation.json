@@ -957,7 +957,7 @@
   },
   {
    "group": "cyclops-martial",
-   "rationale": "The native fighter-linked or barbarian variant is a stronger case for the Advanced Bestiary dread-zombie template than a plain racial hit-die grant. It retains combat class levels, feats or rage. The installed grant is evidence of a martial adaptation, and the previous owner decision keeps these units in the zombie family. Extending the priest exception to martial versions is a separate rules decision.",
+   "rationale": "The six installed templates retain Fighter or Barbarian progression and martial features. The published dread-zombie template retains reduced Intelligence. Kingmaker uses its CyclopZombie family or other unit-type tags. The installed martial mechanics support the intelligent adaptation without establishing which tabletop repeat-save rule applies. The seven prior individual owner decisions concern other unit identities.",
    "units": [
     {
      "guid": "037c02096637e864ebe2da0fc1122f70",
@@ -1132,7 +1132,12 @@
      ],
      "installedReferences": []
     }
-   ]
+   ],
+   "rulesDisposition": "awaiting-owner-choice",
+   "choices": {
+    "Intelligent": "One owned repeat Will save per affected round at the original DC.",
+    "Mindless": "After the initial failed Will save, no repeat Will save."
+   }
   },
   {
    "group": "cyclops-priest",

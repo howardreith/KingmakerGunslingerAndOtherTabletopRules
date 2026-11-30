@@ -13,7 +13,7 @@ is not a result. Native evidence entries name their exact candidate.
 | Historical developer session | foreground Claude Code session `1fd92a7c-752f-420d-afe7-c3c3cb3641b6`; controller `foreground_session.problems: []` (claude-opus-5-5, effort high, permission mode auto) |
 | Game | Pathfinder: Kingmaker installed build `2021-May-25 14:14 a7e887a5...` (2.1.7b); `Assembly-CSharp.dll` sha256 `3b6450ffec440e296e586f71c711b195aed144b28d53e1cbb29406d18fef5afb` |
 | Owner CotW profile | Call of the Wild `1.14.4c-2.1`, `CallOfTheWild.dll` sha256 `4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915` (owner install and loader-compat pristine snapshot identical). The packet's reference source is 1.14.5 (`1332fb0d`); contracts below were re-read from the installed 1.14.4c DLL. |
-| Native blueprint leads | Community 2.1.4 archive, sha256 `6ddf3397...df60` (historical discovery data only). Installed 2.1.7b values for every blueprint Turn uses are the in-game contracts extract below; a full 2.1.7b undead census is pending |
+| Native blueprint leads | Community 2.1.4 archive, sha256 `6ddf3397...df60` (historical discovery data only). Installed 2.1.7b values for every blueprint Turn uses are the in-game contracts extract below; the installed 2.1.7b census recorded 139 vanilla entries and 140 with CotW; six martial template decisions are documented below |
 
 ## Engine contracts read from the installed 2.1.7b assembly
 
@@ -126,9 +126,9 @@ of earlier rounds stay in the lab (see "Historical copies" below):
 | `UndeadType` -> `UndeadImmunities` `8a75eb16`, vanilla | condition immunities Nauseated, Fatigued, Sickened (not Frightened); `BuffDescriptorImmunity` masks 6597704040704 and 4366631152 (the latter bypassed by `BloodlineUndeadArcana` `1a5e7191`); `SpellImmunityToSpellDescriptor` masks 2199657529600 and 4366631152 (the latter bypassed by the caster's `BloodlineUndeadArcana`); drain and negative-energy immunity |
 | `UndeadImmunities`, CotW 1.14.4c | CotW rewrites the descriptor immunities: `BuffDescriptorImmunity` and `SpellImmunityToSpellDescriptor` masks 1152928102272876800 and 16, the mask-16 entries bypassed by CotW's `BypassUndeadImmunity` `51a1981a`; the same condition, drain and negative-energy immunities (`nativeContract.undeadImmunities`, masks as numbers and flag names) | in both profiles the Turn actions and flight effect carry no descriptor and Frightened is not condition-immune, so undead remain turnable while every descriptor immunity, and its bypass facts, stands unchanged |
 | `ChannelEnergyEmpyrealFeature` | `ReplaceAbilityDC` Wisdom on `ChannelEnergyEmpyrealHarm` and `ChannelEnergyEmpyrealHeal` only | the override does not reach Turn, so the Empyreal Turn's own calculator uses Wisdom |
-| `ChannelResistance4` `a9ac84c6` | one `SavingThrowBonusAgainstSpecificSpells`: the 4 native harms plus every Turn identity exactly once (8 vanilla, 9 with the CotW extra child; `membershipProblems` empty) | channel resistance applies to Turn saves (native observation PENDING) |
-| CotW DC holders | `IncreaseSpecifiedSpellsDC.BonusDC` (`ContextValue` `Simple`, values in the extract): Improved Channel +2, Sacred Conduit +1, Consecrate +3; each lists every Turn identity exactly once (per-GUID check; a duplicate substituted for a missing identity fails, `membershipMutationControl`) | CotW DC bonuses apply to Turn (native observation PENDING) |
-| CotW channel resistances | 13 facts (ChannelResistance4, Undead Bolster, Oracle/Shaman/Spirit deathly-being and revelation facts), each listing every Turn identity exactly once; the registry read is checked (an engine without `channel_entires` is reported unreadable, never empty) | CotW channel resistance applies to Turn (native observation PENDING) |
+| `ChannelResistance4` `a9ac84c6` | one `SavingThrowBonusAgainstSpecificSpells`: the 4 native harms plus every Turn identity exactly once (8 vanilla, 9 with the CotW extra child; `membershipProblems` empty) | `045808Z`, `045952Z` and `061302Z` measure +4 on initial and owned recovery saves; `061302Z` measures the Sun Domain bypass |
+| CotW DC holders | `IncreaseSpecifiedSpellsDC.BonusDC` (`ContextValue` `Simple`, values in the extract): Improved Channel +2, Sacred Conduit +1, Consecrate +3; each lists every Turn identity exactly once (per-GUID check; a duplicate substituted for a missing identity fails, `membershipMutationControl`) | `045952Z` and `061302Z` measure the installed bonuses together at +6 in the actual roll |
+| CotW channel resistances | 13 facts (ChannelResistance4, Undead Bolster, Oracle/Shaman/Spirit deathly-being and revelation facts), each listing every Turn identity exactly once; the registry read is checked (an engine without `channel_entires` is reported unreadable, never empty) | `061302Z` measures contextual Resist Life at +2 on both saves and the installed Sun Domain bypass |
 
 ## Classification inventory
 
@@ -141,10 +141,11 @@ conditional DC adjustment counts).
 Reviewed fixture: `tests/fixtures/turn-undead/native-undead-classification.json`
 (139 native undead units, 35 mindless; the earlier figure of 41 was a miscount
 of the then 42). Provenance: historical data from the
-community 2.1.4 blueprint archive, labelled as such; the installed-2.1.7b
-census is pending. Native 2.1.7b classification is observed so far only for
-the ordinary skeleton (`mindless-family`) and the level-1 zombie lord
-(`intelligent-identity-fact`) in the first turn.
+community 2.1.4 blueprint archive. The installed 2.1.7b census enumerated
+139 vanilla and 140 CotW identities. The final census reconciliation
+identifies all 47 reviewed fallback and cyclops entries. The ordinary
+skeleton and level-1 zombie lord also have native first-turn and recovery
+counterexamples. The six martial cyclopes are documented below.
 
 | Rule | Mind | Identities / evidence |
 | --- | --- | --- |
@@ -189,8 +190,11 @@ scoped GDI+ exports: feat `b210edd2022830277de7d3777e45d4403aee17ace1bc7a5656869
 `c65c5052a355649be1d13ca27e3637d11002cfd452680892a19b38a1b4a26e07`
 (128x128 RGBA, opaque). These differ from the packet's Pillow exports
 (`3b69de40...`, `868d1044...`), which were not used. Catalog: two concepts,
-ten exact consumers, coverage counts updated; `validate_icon_catalog.py` PASS.
-Native UI presentation: PENDING. Owner visual approval: not asserted.
+ten custom-icon consumers including the optional paladin child, and one
+owned status with the native Fear icon. `validate_icon_catalog.py` passed.
+Native renders in `062054Z` and `061302Z` show eligibility states, the learned
+feat, palette, submenu, hotbar, tooltip and Turned status. Owner visual
+approval remains part of draft PR review.
 
 Packaging: the two icon exports are new packaged files, so `scripts/package.ps1`'s
 fixed base count moves from 278 to 280 (the strict package validator already
@@ -207,7 +211,7 @@ derives the icon set from the catalog's runtime exports).
 | Selective Channeling | The native harm rule: with the caster's Selective Channel feat only enemy undead are affected and excluded allies roll nothing; without it every undead in range, allies included. (An earlier version of this record said no native rule existed; the in-game dump showed otherwise and Turn now mirrors it, reading the fact from the installed donor.) | native `selective` step (runs `20261128T115645Z`, `20261128T140857Z`): without the feat an enemy and an allied skeleton both rolled and failed and were turned; with it the enemy was turned and the ally rolled nothing | |
 | Caster | An undead channeler is a target of its own Turn, like any undead in the native burst (no caster exception) | native `undead-caster`: an undead cleric made one Will save at DC 15 against its own Turn; a living cleric is never a target | a failed undead channeler flees from visible enemies like any other target |
 | Overlap | Native `FrightenedUndead` stacking kept by the clone | engine | a new failed save replaces the effect |
-| Menu | CotW: source child under that source's harm wrapper, direct action hidden; the paladin also has the extra-channel child; vanilla: direct action. A CotW contract drift (ambiguous wrapper, missing field) rolls back only the CotW changes and is reported through `TurnUndeadModule.PublishCotw` (`[turn-undead][cotw.unavailable]`, `cotw=failed`, direct actions visible) | CotW read; CotW run placement and isolated drift case | rendered menu PENDING |
+| Menu | CotW: source child under that source's harm wrapper, direct action hidden; the paladin also has the extra-channel child; vanilla: direct action. A CotW contract drift (ambiguous wrapper, missing field) rolls back only the CotW changes and is reported through `TurnUndeadModule.PublishCotw` (`[turn-undead][cotw.unavailable]`, `cotw=failed`, direct actions visible) | CotW read; CotW run placement and isolated drift case | menus and native activation verified in `062054Z` and `061302Z` |
 | Paladin payment (owner amendment 1) | Two children under the paladin wrapper: lay on hands x2, or CotW extra channel x1; each spends only its own pool; the extra child is unavailable without extra-channel uses. Changing the pool never changes the DC: the extra child must count exactly the classes and statistic of the lay on hands child, compared by identity (class asset GUIDs as an order-independent multiset, CotW's per-class archetype restrictions by GUID, and the statistic; a class or restriction without a usable asset GUID, or another unreadable calculator shape, is refused. The comparison is deliberately conservative: the two routes' sorted restriction GUID lists, multiplicities included, must be identical, so a route whose restriction GUIDs or multiplicities differ from the lay on hands route's is refused even where CotW would compute the same effective levels; identical lists, including the same duplicate or irrelevant restriction on both routes, compare equal) (checked on the planned calculator before construction, on the built child, and again in the final validation); otherwise the extra route is refused and reported (`cotw.extra-route-unavailable`), never offered with a different DC. The extra child is validated against the complete per-ability contract inside its own boundary before the registry accepts it, so a malformed optional child is destroyed and reported and the core identities are never rolled back | CotW read (`createExtraChannelPaladin`); CotW gameplay step; `cotw-registration-boundary` complete-registration runs | vanilla has no extra-channel pool |
 | DC progression | CotW profile: the donor's channel progression (Holy Vindicator, Dawnflower Anchorite levels count; other classes do not): DC = 10 + half the total of those class levels, rounded down, + the source statistic, as the action text states; vanilla: source class only. A core donor whose progression cannot be copied falls back to the source class with a `cotw.dc-progression-unavailable` report; registration never fails on it | CotW read; CotW gameplay step (cleric 5 / Holy Vindicator 2 against cleric 5 / fighter 2) | other progression classes a later mod adds after registration are not followed |
 | Module | Optional default-ON `turn-undead` key outside the 13-module matrix. A file without the key (earlier releases) keeps it ON. Generated profiles carry an independent `turnUndead` value (module matrix `-TurnUndead`, compatibility runner parameter, shared `New-KmgFeatureModuleSettingsDocument`; stripped before the product observation); without it they write OFF only in the all-off profile | `Test-FeatureModuleCompatibilityParameters.ps1` (8260 checks: generator side of `tests/fixtures/turn-undead/generated-profiles/*`, the matrix launcher's original positional binding with `-TurnUndead` declared last, and every accepted spelling of on/off/default in any letter case); `turn-undead.settings-key` (legacy default, OFF round trip, the same generated files loaded) | owner may prefer a full matrix module |
@@ -216,8 +220,8 @@ derives the icon set from the catalog's runtime exports).
 
 | Seam | Installed behavior | How Turn meets it | Evidence |
 | --- | --- | --- | --- |
-| DC bonus matching | `IncreaseSpecifiedSpellsDC` matches the executed ability or its parent | the Turn identities themselves are appended (the menu child's parent is a CotW wrapper not in the list) | CotW read; native PENDING |
-| Resistance matching | `ContextSavingThrowBonusAgainstSpecificSpells` matches `Reason.Context.SourceAbility` exactly and reads the caster from that context for bypass features | initial save `Reason` = the Turn ability context; repeat save `Reason` = the flight buff, whose context `SourceAbility` is the Turn ability and whose caster is the channeler | engine/CotW read; native initial and repeat resistance PENDING |
+| DC bonus matching | `IncreaseSpecifiedSpellsDC` matches the executed ability or its parent | the Turn identities themselves are appended (the menu child's parent is a CotW wrapper not in the list) | `045952Z` and `061302Z` native DC 22 versus 16 |
+| Resistance matching | `ContextSavingThrowBonusAgainstSpecificSpells` matches `Reason.Context.SourceAbility` exactly and reads the caster from that context for bypass features | initial save `Reason` = the Turn ability context; repeat save `Reason` = the flight buff, whose context `SourceAbility` is the Turn ability and whose caster is the channeler | `061302Z` native initial and repeat, ordinary +4 and contextual +2; both bypassed by Sun Domain |
 | Timing | CotW builds its channel engine and later its new spells (Consecrate) inside its `LoadDictionary` postfix | the adapter runs in publication, on the first UMM update after core bootstrap reports ready (no update cap), i.e. after the whole synchronous `LoadDictionary` postfix chain has returned, so every CotW field is final | CotW run `20261130T025441Z`: completion line `dc=cleric:progression,paladin:progression,hospitaler:progression,empyreal:progression;extraRoute=present;cotw=present 1.14.4c-2.1`, five menu children placed (four sources and the paladin extra-channel child), no startup drift |
 | Registration lifecycle | | registration of the saved identities (ten, plus the CotW extra child when the route exists) waits for the core ready or terminal-failure state and is a separate phase: a publication failure (resistance, CotW, feat offer) rolls back only its own foreign changes, keeps the identities resolvable and logs `[turn-undead][publication.failed]` (`TurnUndeadLifecyclePolicy`) | `turn-undead.lifecycle` |
 | Seam shape | each reflected member is required contract, its value optional | a missing or mistyped member, a missing `ChannelEnergyEngine`, a present holder without `IncreaseSpecifiedSpellsDC`, or a resistance fact without an ability-specific list is drift; a member whose value CotW never created is `=absent` (`TurnUndeadCotwSeamPolicy`) | `turn-undead.cotw-seams` |
@@ -907,12 +911,11 @@ receipt remain in the historical record.
 The [installed census reconciliation](evidence/turn-undead/census-reconciliation.json)
 links all 30 stock fallback records and 17 installed undead cyclopes to
 their native templates, class grants, spell lists or named story identities.
-Six fighter or barbarian variants retain native martial progression. The
-owner’s existing decision keeps those units on the zombie family rule and
-retains the four spellcasting priest exceptions. A future rules change
-would need a specific decision about extending the priest exception to the
-martial templates. The other three settled identities also retain their
-explicit rules. The audit uses the installed 2.1.7b asset graph independently
+Six fighter or barbarian variants retain native martial progression. Their
+installed encounter and template references show retained class mechanics.
+The assets leave open whether the templates represent intelligent dread
+zombies or mindless adaptations. The seven existing owner decisions cover
+other identities. The six martial decisions were requested separately. The audit uses the installed 2.1.7b asset graph independently
 of the product classifier.
 
 The [final review controls](evidence/turn-undead/final-review-controls.json)
@@ -941,6 +944,37 @@ the installed native option at ninth level, then learns Turn through the
 general selector. The vanilla progression grants the same identity
 automatically. The earlier draft’s unselected CotW case was ineligible.
 
+### Displayed saving throw and DC
+
+I inspected the complete active hotbar tooltip in both retained PNG captures.
+The displayed header is **Turn Undead (Cleric)** and the **Saving Throw** row
+reads **Will negates** in both. The description is the only rendered DC field.
+It displays a formula without a resolved DC number. The other displayed rows
+are Target, Duration, Spell Resistance and Casting Time.
+
+| Profile and run | Bound action | Rendered formula | Resolved DC on screen | Internal preview | Native roll DC |
+| --- | --- | --- | --- | --- | --- |
+| Vanilla `062054Z` | direct `8ec33a2aab964efc8b02448c2a3257c0` | 10 + half cleric level rounded down + Charisma modifier | none | 16 | 15 |
+| CotW `061302Z` | submenu child `f912eecd256d4fec847a3176e46fb1ca` | 10 + half the total of cleric and the advancing channel classes rounded down + Charisma modifier | none | 16 | 15 |
+
+Both casts were cleric 5 / fighter 2 with Charisma +3. Fighter contributes
+zero levels to these formulas. The result is 15 in both profiles. Exact
+`turn-undead-hotbar-tooltip.png` hashes are `d4e47af0dc8b04289b5ce638074955085f4982a4043ebf641ea6a505edad0d09`
+(vanilla) and `3f921e722a289312e2182bf111c9c7d853b8ad7149385bf595ccfbefa49b3b24`
+(CotW). Both are bound to the action and roll in the final review controls.
+
+The two `061302Z` `02-native-palette-and-pin` player-log entries at lines
+10052 and 10073 begin in `ActionBarSlot.Hover(false)` through
+`ActionBarHoverController.OnDisable`, `Transform.SetParent` and native
+`ActionBarSpellsGroup.FillSlots` under `OnToggleGroupClick`. The retained
+stack locates the diagnostic during submenu population. It contains no row
+identity or timestamp to distinguish the before-feat and after-feat opens.
+
+The controller focused receipt for published `f2156fffcdf102e3ed6ca9e74de77eeba7a16d3b`
+is `gate-focused-f2156fffcdf1-d88e49a1250-a9321f014ea-20261130T063121275779Z.json`.
+It passed in 4.2 seconds. The next developer report binds the latest exact
+candidate receipt. Owner review remains separate from the acceptance rows.
+
 ### Final acceptance index
 
 Each row gives the current disposition and supporting evidence. The run
@@ -953,7 +987,7 @@ or [final review controls](evidence/turn-undead/final-review-controls.json).
 | TU-01 | PASS | Intake `5236e51a`, dedicated worktree, draft PR #230, and final enrollment. |
 | TU-02 | PASS | Installed 2.1.7b method identities and blueprints in the two profile contract extracts. |
 | TU-03 | PASS | Source table, `041617Z` four-source gameplay, and retained `025441Z` CotW extra-channel route. |
-| TU-04 | PASS | `043955Z` and `045002Z` enumerate 139 stock identities and the one CotW addition. The installed census reconciliation covers all fallback and cyclops identities. |
+| TU-04 | BLOCKED | The installed census and 47-identity reconciliation ran. The repeat-save rule for six martial dread zombie cyclopes needs an owner choice. |
 | TU-05 | PASS | `041617Z` observes native acquisition. `062054Z` renders the selectable row and `061302Z` renders the learned feat on the character sheet. `043955Z` confirms the persisted fact. |
 | TU-06 | PASS | `041617Z` rejects negative cleric, non-channel fighter, and permission/marker-only controls. `062054Z` renders the unavailable row after using Show All. |
 | TU-07 | PASS | `041617Z` establishes initial pre/post-grant qualification and native paladin, Hospitaler and Empyreal casts. `061302Z` adds the standard CotW bloodline choice and its Wisdom-based cast. |
@@ -970,11 +1004,11 @@ or [final review controls](evidence/turn-undead/final-review-controls.json).
 | TU-18 | PASS | Retained `031853Z` shows mental classification and no further saves during the mindless skeleton's active effect. |
 | TU-19 | PASS | `062054Z` observes the eligible target’s actual turn and native owned repeat save at the initial DC, with no extra charge. `031853Z` retains real-time successful recovery. |
 | TU-20 | PASS | Retained `031853Z` measures the full native effect expiry. `043955Z` confirms remaining duration survives a fresh process. |
-| TU-21 | PASS | `041617Z` records the source-stat DCs. `062054Z` and `061302Z` show the delivered formula in the native tooltip with preview 16 and actual rolled DC 15. |
+| TU-21 | PASS | `041617Z` records source-stat DCs. The inspected `062054Z` vanilla and `061302Z` CotW tooltips identify the actual action, show Will negates and display the formula without a resolved DC number. Actual DC 15, internal preview 16. |
 | TU-22 | PASS | `045808Z` and `045952Z` establish ordinary resistance and the CotW +6 combined DC. `061302Z` observes ordinary +4, contextual Resist Life +2, and Sun Domain bypass on initial and repeat saves. |
 | TU-23 | PASS | `045808Z` verifies separate Frightened immunity. `061302Z` records the same supported channel context with installed Sun Domain bypass. |
 | TU-24 | PASS | `045808Z` verifies unchanged HP and allegiance. `061302Z` observes a one-HP mortal skeleton fail, flee and survive at one HP. |
-| TU-25 | PASS | `062054Z` repeats the native mid-effect write and fresh load after factoring the save boundary. Both effects retain their owner, source, DC and remaining duration, and the next intelligent save uses the saved context. |
+| TU-25 | NOT RUN | `062054Z` retains both effects, identities, duration, DC, pool and owned intelligent recovery after load. Its observer started after deserialization. The load-start trace is the remaining coverage. |
 | TU-26 | PASS | `061302Z` follows two failed owned casts, a single replacement with the later caster and DC, and native owned recovery while the active wizard fact and Frightened condition stay present. `040627Z` is explained above. |
 | TU-27 | PASS | `061302Z` shows the intact CotW native menu before and after learning Turn, actual child activation and debit, native drag/drop and the cold pinned identity. |
 | TU-28 | PASS | `062054Z` discovers the direct vanilla action through the actual abilities palette, casts from it and inspects the rendered tooltip. |
@@ -985,7 +1019,7 @@ or [final review controls](evidence/turn-undead/final-review-controls.json).
 | TU-33 | PASS | `045952Z` verifies both existing channel actions and the living affinity control. Earlier contracts verify the Turn identity is absent from CotW damage-channel extensions. |
 | TU-34 | PASS | Retained registration and rollback observations plus the `043955Z` fresh-process publication and module offer counts. |
 | TU-35 | PASS | `062054Z` and `061302Z` capture the supplied feat and execution sprites on their actual consumers. The displayed learned feat and native Turned status are recorded. Owner visual approval is pending. |
-| TU-36 | PENDING REVIEW | Final controls and exact package provenance are recorded. The controller’s exact-candidate focused receipt and independent owner-review handoff are tracked by the final enrollment. |
+| TU-36 | BLOCKED | Restored native evidence and the exact published focused gate are recorded. The unresolved martial rule and load-start coverage keep the final technical handoff open. |
 
 ## Intermediate acceptance evidence index
 

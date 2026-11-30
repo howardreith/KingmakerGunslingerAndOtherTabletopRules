@@ -1,0 +1,27 @@
+{
+  "name": "turn-undead-cold-load-coverage",
+  "description": "Two vanilla launches for the native mid-effect save and the Rulebook trace starting before fresh deserialization.",
+  "ownerMods": [],
+  "fixtureSaves": ["KMCS_AFTER_NORMAL_012_MODONLY.zks"],
+  "launches": [
+    {
+      "label": "write-mid-effect",
+      "gameArguments": ["locale=enGB"],
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [{ "op": "kmgTurnUndead", "label": "seed", "match": "final-save", "timeoutSeconds": 160 }]
+      }
+    },
+    {
+      "label": "trace-cold-load",
+      "gameArguments": ["locale=enGB"],
+      "harness": {
+        "save": "$written:kmgturnundeadmid",
+        "steps": [
+          { "op": "expectLoadedFrom", "match": "kmgturnundeadmid" },
+          { "op": "kmgTurnUndead", "label": "reload", "match": "final-reload", "timeoutSeconds": 65 }
+        ]
+      }
+    }
+  ]
+}
