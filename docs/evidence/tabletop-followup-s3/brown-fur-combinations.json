@@ -1,0 +1,1145 @@
+{
+    "intake":  {
+                   "productSource":  "5adab6011f3f185ce0435d094d7fb70a2a0bac8c",
+                   "harnessSource":  "084563fdf844720cac1f49de2743dd62e5e28026",
+                   "harnessSha256":  "cbaee5dda14753aeafec2d073fd2cc35d24e51648fb1ec6c627754410d7f063e",
+                   "profileSha256":  "076876dc53a1daa9a4e8d4b4882941c84d031c23e6f471fef3a702ccbd174827",
+                   "fixture":  "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+                   "fixtureSha256":  "0be64b3f58a0e0bea1b4951f0f6d145e27fd72e6da566acbf5b0b4aff8eda249",
+                   "packageSha256":  "eaa0f79e4ec27aec0b6396db702c3efac7f2135a780345c6b931a74944889cc9",
+                   "loader":  "umm-0.31.1",
+                   "providers":  [
+                                     {
+                                         "id":  "CallOfTheWild",
+                                         "version":  "1.14.4c-2.1",
+                                         "dll":  "CallOfTheWild.dll",
+                                         "sha256":  "4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915",
+                                         "manifestSha256":  "32c0bc48c26eb22787e99fb1eb86d074df2cd7dcfe4804ce8eb381a3a589d44d"
+                                     },
+                                     {
+                                         "id":  "ZFavoredClass",
+                                         "version":  "1.3.1",
+                                         "dll":  "ZFavoredClass.dll",
+                                         "sha256":  "dcd3adf98d1a04c30d772381e7c56ce4beff35a98bcea165aff206a2f0aac26c",
+                                         "manifestSha256":  "c7288e37b8a4a588e6cbacc43c4b0f64e3d82b397d873e73ec08af405595fd20"
+                                     }
+                                 ],
+                   "harnessInfoSha256":  "f153ae0747fc7e4b88ea3c5fac6d26e0fbfba0e60325a803e86184e6d5cb051e"
+               },
+    "game":  "Kingmaker Steam 2.1.7b",
+    "session":  {
+                    "id":  "20261130T190340Z-umm-0.31.1-tabletop-s3-brown-fur-combinations",
+                    "status":  "PASS",
+                    "durationSeconds":  112,
+                    "candidate":  {
+                                      "mode":  "development",
+                                      "version":  "0.0.198",
+                                      "producerCommit":  "5adab6011f3f185ce0435d094d7fb70a2a0bac8c",
+                                      "releaseTag":  null,
+                                      "packageSha256":  "eaa0f79e4ec27aec0b6396db702c3efac7f2135a780345c6b931a74944889cc9",
+                                      "dllSha256":  "5c0a34cb515805d2a76c3c20c3dba8eebff5114c5bf4b75d4bae80216fecfa25",
+                                      "dllMvid":  "b6114a97-bd04-4c6b-8702-88fbd91b4254"
+                                  },
+                    "harnessSha256":  "cbaee5dda14753aeafec2d073fd2cc35d24e51648fb1ec6c627754410d7f063e",
+                    "loaderProfile":  "umm-0.31.1",
+                    "umm":  "0.31.1.0",
+                    "stagedMods":  {
+                                       "CallOfTheWild":  {
+                                                             "version":  "1.14.4c-2.1",
+                                                             "managerVersion":  "0.13.0",
+                                                             "dllSha256":  "4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915"
+                                                         },
+                                       "ZFavoredClass":  {
+                                                             "version":  "1.3.1",
+                                                             "managerVersion":  "0.13.0",
+                                                             "dllSha256":  "dcd3adf98d1a04c30d772381e7c56ce4beff35a98bcea165aff206a2f0aac26c"
+                                                         },
+                                       "KingmakerGunslinger":  {
+                                                                   "zipSha256":  "eaa0f79e4ec27aec0b6396db702c3efac7f2135a780345c6b931a74944889cc9",
+                                                                   "dllSha256":  "5c0a34cb515805d2a76c3c20c3dba8eebff5114c5bf4b75d4bae80216fecfa25",
+                                                                   "managerVersion":  "0.31.1"
+                                                               },
+                                       "KmgLoaderCompatHarness":  {
+                                                                      "dllSha256":  "cbaee5dda14753aeafec2d073fd2cc35d24e51648fb1ec6c627754410d7f063e"
+                                                                  }
+                                   },
+                    "restored":  {
+                                     "runnerTransaction":  true,
+                                     "registryRestored":  true,
+                                     "ownerSavesUnchanged":  true,
+                                     "ownerSaveCount":  95,
+                                     "ownerInstallUnchanged":  true,
+                                     "harnessIsolationRestored":  true
+                                 },
+                    "originalSessionSha256":  "60bf5004b53b23b1101bb1f3db27df1ce915e3079d1dc55d65d976108a73c74b",
+                    "originalHarnessSha256":  "465b8b245c1309180c5b258d510fdef0f9f62787bb00786a3e91d0f89266ab5c",
+                    "harnessResultStatus":  "passed",
+                    "observation":  null
+                },
+    "earlierObserverFailures":  [
+                                    {
+                                        "id":  "20261130T181443Z-umm-0.31.1-tabletop-s3-brown-fur-combinations",
+                                        "status":  "FAIL",
+                                        "durationSeconds":  115,
+                                        "harnessSha256":  "f40dadb7fea56525556c86f1b23f57e1e0620c29dc7dc70ed829c1b86990bd45",
+                                        "originalSessionSha256":  "dfd2b6a968ce85fb17371503a36f4c3ee735a52ed93baf60b3025d922ef5b926",
+                                        "originalHarnessSha256":  "23e054ffa197662107852252c45bf839267b2459365e0226653bededc3107c49",
+                                        "restored":  {
+                                                         "runnerTransaction":  true,
+                                                         "registryRestored":  true,
+                                                         "ownerSavesUnchanged":  true,
+                                                         "ownerSaveCount":  95,
+                                                         "ownerInstallUnchanged":  true,
+                                                         "harnessIsolationRestored":  true
+                                                     },
+                                        "problems":  [
+                                                         "unexpected selector identity or direct grant on UnletteredArcanistArchetypeSpellSpecialistArcanistArchetypeKMG_BrownFurTransmuter_Archetype",
+                                                         "cast fixture unavailable for 4c3d08935262b6544ae97599b3a9556d",
+                                                         "unexpected selector identity or direct grant on SpellSpecialistArcanistArchetypeKMG_BrownFurTransmuter_Archetype",
+                                                         "loaded Brown-Fur combinations differ: SpellSpecialistArcanistArchetype,UnletteredArcanistArchetype | UnletteredArcanistArchetype | SpellSpecialistArcanistArchetype"
+                                                     ]
+                                    },
+                                    {
+                                        "id":  "20261130T184302Z-umm-0.31.1-tabletop-s3-brown-fur-combinations",
+                                        "status":  "FAIL",
+                                        "durationSeconds":  107,
+                                        "harnessSha256":  "8b5dbecb7873e5af335acf9e73237c14a8d5f8262e38db3128da12ffe8e55a4e",
+                                        "originalSessionSha256":  "f334b1d8eb78355178038a1dbcb13b4c5442e1516a4993f52ef75226af830c24",
+                                        "originalHarnessSha256":  "a6ed2d4da8ba1f6a2756cce0b09542c9f081bc8e0bf6e0d3d20011fd7c7c653d",
+                                        "restored":  {
+                                                         "runnerTransaction":  true,
+                                                         "registryRestored":  true,
+                                                         "ownerSavesUnchanged":  true,
+                                                         "ownerSaveCount":  95,
+                                                         "ownerInstallUnchanged":  true,
+                                                         "harnessIsolationRestored":  true
+                                                     },
+                                        "problems":  [
+                                                         "no unique actual casting book offers the selected transmutation for UnletteredArcanistArchetypeSpellSpecialistArcanistArchetypeKMG_BrownFurTransmuter_Archetype",
+                                                         "no unique actual casting book offers the selected transmutation for UnletteredArcanistArchetypeKMG_BrownFurTransmuter_Archetype",
+                                                         "the cast command did not start for 4c3d08935262b6544ae97599b3a9556d: {\"spell\":\"4c3d08935262b6544ae97599b3a9556d\",\"target\":\"3166e238-be37-43b6-8240-d5ad74922001\",\"armed\":true,\"castingBook\":\"0c21cfcab6ce4395bd4df330ab3cf715\",\"castingBookName\":\"ArcanistSpellbook\",\"distance\":0.6000004,\"targetable\":true,\"reservoirBefore\":4,\"transactionsAfterCommand\":1,\"availableBeforeStart\":false,\"canStart\":true,\"commandResult\":\"Interrupt\",\"castingSlots\":0}",
+                                                         "the real Powerful Change command or its one-point debit did not qualify: SpellSpecialistArcanistArchetypeKMG_BrownFurTransmuter_Archetype"
+                                                     ]
+                                    },
+                                    {
+                                        "id":  "20261130T185229Z-umm-0.31.1-tabletop-s3-brown-fur-combinations",
+                                        "status":  "FAIL",
+                                        "durationSeconds":  106,
+                                        "harnessSha256":  "c2f95b843b6f2dd113a4f2075de5fea5c9b298fc4265a1b5d01c988b2a7f6251",
+                                        "originalSessionSha256":  "fc1807d4023bc07e0b8ab8d5bd4c7b4e3b08c043dc087b6abd52e6fbd8c6a8ac",
+                                        "originalHarnessSha256":  "48440621d23c90941902e5024263db56e04e3d53c6e65c9bde500d524f7599de",
+                                        "restored":  {
+                                                         "runnerTransaction":  true,
+                                                         "registryRestored":  true,
+                                                         "ownerSavesUnchanged":  true,
+                                                         "ownerSaveCount":  95,
+                                                         "ownerInstallUnchanged":  true,
+                                                         "harnessIsolationRestored":  true
+                                                     },
+                                        "problems":  [
+                                                         "Share native targeting did not match the accepted exact-book boundary",
+                                                         "Share native targeting did not match the accepted exact-book boundary",
+                                                         "the cast command did not start for 4c3d08935262b6544ae97599b3a9556d: {\"spell\":\"4c3d08935262b6544ae97599b3a9556d\",\"target\":\"e53805f5-00b6-4e6f-9e64-3114319f5c2b\",\"armed\":true,\"castingBook\":\"0c21cfcab6ce4395bd4df330ab3cf715\",\"castingBookName\":\"ArcanistSpellbook\",\"distance\":0.6000004,\"targetable\":true,\"reservoirBefore\":4,\"transactionsAfterCommand\":1,\"availableBeforeStart\":true,\"canStart\":true,\"commandResult\":\"Interrupt\",\"castingSlots\":7}",
+                                                         "SpellSpecialistArcanistArchetypeKMG_BrownFurTransmuter_Archetype did not complete Powerful Change with its one-point debit"
+                                                     ]
+                                    }
+                                ],
+    "nativeCombinations":  [
+                               {
+                                   "name":  "UnletteredArcanistArchetypeSpellSpecialistArcanistArchetypeKMG_BrownFurTransmuter_Archetype",
+                                   "guid":  "1e94108befebb3728ec03be1a6ee70db",
+                                   "expectedGuid":  "1e94108befebb3728ec03be1a6ee70db",
+                                   "selectorCount":  1,
+                                   "constituents":  [
+                                                        {
+                                                            "name":  "UnletteredArcanistArchetype",
+                                                            "guid":  "6ba8dccb41c245b59283097297b53f6d"
+                                                        },
+                                                        {
+                                                            "name":  "SpellSpecialistArcanistArchetype",
+                                                            "guid":  "dfc6a2228a3247829e9d6dcb4d4cdc9f"
+                                                        },
+                                                        {
+                                                            "name":  "KMG_BrownFurTransmuter_Archetype",
+                                                            "guid":  "aafa6e62241bb14582de5f587c179329"
+                                                        }
+                                                    ],
+                                   "checkpoints":  [
+                                                       {
+                                                           "level":  1,
+                                                           "appliedArchetypes":  [
+                                                                                     "1e94108befebb3728ec03be1a6ee70db",
+                                                                                     "6ba8dccb41c245b59283097297b53f6d",
+                                                                                     "dfc6a2228a3247829e9d6dcb4d4cdc9f",
+                                                                                     "aafa6e62241bb14582de5f587c179329"
+                                                                                 ],
+                                                           "added":  [
+                                                                         "532ce6fd6fad4e1d9316785bcc09b02f",
+                                                                         "10a4753fe32b4aca9aedac59bfaf0580",
+                                                                         "52fefa6920c946c2a8c0d857ddd2411e",
+                                                                         "6c1370723519464ebd01406dc3b399ea",
+                                                                         "c143b68430ce4ca3b64981dd8c21c7d3",
+                                                                         "30c8d515922b4082bede87df842700a9",
+                                                                         "d8d18f8941704d5ca69537462159ece5"
+                                                                     ],
+                                                           "removed":  [
+                                                                           "3a5bd474be40421484c1aeb9d79870c9",
+                                                                           "739ec3dd86d844ec95ba72848eab7995",
+                                                                           "52fefa6920c946c2a8c0d857ddd2411e",
+                                                                           "fe81454115cc43cfbae8c960df60a2ac"
+                                                                       ],
+                                                           "selectedOptions":  [
+                                                                                   {
+                                                                                       "name":  "UnletteredArcanistFamiliar",
+                                                                                       "id":  "6c1370723519464ebd01406dc3b399ea",
+                                                                                       "expectedCount":  1,
+                                                                                       "stateCount":  1
+                                                                                   },
+                                                                                   {
+                                                                                       "name":  "SignatureSpell1FeatureSelection",
+                                                                                       "id":  "c143b68430ce4ca3b64981dd8c21c7d3",
+                                                                                       "expectedCount":  1,
+                                                                                       "stateCount":  1
+                                                                                   }
+                                                                               ],
+                                                           "watchedFacts":  [
+                                                                                "UnletteredArcanistCantripsFeature=1",
+                                                                                "WitchSpellsSpellCastingFeature=1",
+                                                                                "ConsumeSpellsFeature=1",
+                                                                                "ArcanistCantrips=0",
+                                                                                "ArcanistSpellCastingFeature=0",
+                                                                                "SignatureSpellDismissSpellAbilityFeature=1",
+                                                                                "SignatureSpellSelectiveMetamagicBuffToggleAbilityFeature=1",
+                                                                                "MagicalSupremacyActivatableAbilityFeature=0"
+                                                                            ]
+                                                       },
+                                                       {
+                                                           "level":  2,
+                                                           "appliedArchetypes":  [
+                                                                                     "1e94108befebb3728ec03be1a6ee70db",
+                                                                                     "6ba8dccb41c245b59283097297b53f6d",
+                                                                                     "dfc6a2228a3247829e9d6dcb4d4cdc9f",
+                                                                                     "aafa6e62241bb14582de5f587c179329"
+                                                                                 ],
+                                                           "added":  [
+
+                                                                     ],
+                                                           "removed":  [
+
+                                                                       ],
+                                                           "selectedOptions":  [
+
+                                                                               ],
+                                                           "watchedFacts":  [
+                                                                                "UnletteredArcanistCantripsFeature=1",
+                                                                                "WitchSpellsSpellCastingFeature=1",
+                                                                                "ConsumeSpellsFeature=1",
+                                                                                "ArcanistCantrips=0",
+                                                                                "ArcanistSpellCastingFeature=0",
+                                                                                "SignatureSpellDismissSpellAbilityFeature=1",
+                                                                                "SignatureSpellSelectiveMetamagicBuffToggleAbilityFeature=1",
+                                                                                "MagicalSupremacyActivatableAbilityFeature=0"
+                                                                            ]
+                                                       },
+                                                       {
+                                                           "level":  3,
+                                                           "appliedArchetypes":  [
+                                                                                     "1e94108befebb3728ec03be1a6ee70db",
+                                                                                     "6ba8dccb41c245b59283097297b53f6d",
+                                                                                     "dfc6a2228a3247829e9d6dcb4d4cdc9f",
+                                                                                     "aafa6e62241bb14582de5f587c179329"
+                                                                                 ],
+                                                           "added":  [
+                                                                         "b3bbed7e12463e4c434cd81eda7ab2dd"
+                                                                     ],
+                                                           "removed":  [
+
+                                                                       ],
+                                                           "selectedOptions":  [
+
+                                                                               ],
+                                                           "watchedFacts":  [
+                                                                                "UnletteredArcanistCantripsFeature=1",
+                                                                                "WitchSpellsSpellCastingFeature=1",
+                                                                                "ConsumeSpellsFeature=1",
+                                                                                "ArcanistCantrips=0",
+                                                                                "ArcanistSpellCastingFeature=0",
+                                                                                "SignatureSpellDismissSpellAbilityFeature=1",
+                                                                                "SignatureSpellSelectiveMetamagicBuffToggleAbilityFeature=1",
+                                                                                "KMG_BrownFur_PowerfulChange_Feature=1",
+                                                                                "MagicalSupremacyActivatableAbilityFeature=0"
+                                                                            ]
+                                                       },
+                                                       {
+                                                           "level":  4,
+                                                           "appliedArchetypes":  [
+                                                                                     "1e94108befebb3728ec03be1a6ee70db",
+                                                                                     "6ba8dccb41c245b59283097297b53f6d",
+                                                                                     "dfc6a2228a3247829e9d6dcb4d4cdc9f",
+                                                                                     "aafa6e62241bb14582de5f587c179329"
+                                                                                 ],
+                                                           "added":  [
+                                                                         "c0310d1a955745168600bb0dc5bf7ea2"
+                                                                     ],
+                                                           "removed":  [
+                                                                           "fe81454115cc43cfbae8c960df60a2ac"
+                                                                       ],
+                                                           "selectedOptions":  [
+                                                                                   {
+                                                                                       "name":  "SignatureSpell2FeatureSelection",
+                                                                                       "id":  "c0310d1a955745168600bb0dc5bf7ea2",
+                                                                                       "expectedCount":  1,
+                                                                                       "stateCount":  1
+                                                                                   }
+                                                                               ],
+                                                           "watchedFacts":  [
+                                                                                "UnletteredArcanistCantripsFeature=1",
+                                                                                "WitchSpellsSpellCastingFeature=1",
+                                                                                "ConsumeSpellsFeature=1",
+                                                                                "ArcanistCantrips=0",
+                                                                                "ArcanistSpellCastingFeature=0",
+                                                                                "SignatureSpellDismissSpellAbilityFeature=1",
+                                                                                "SignatureSpellSelectiveMetamagicBuffToggleAbilityFeature=1",
+                                                                                "KMG_BrownFur_PowerfulChange_Feature=1",
+                                                                                "MagicalSupremacyActivatableAbilityFeature=0"
+                                                                            ]
+                                                       },
+                                                       {
+                                                           "level":  5,
+                                                           "appliedArchetypes":  [
+                                                                                     "1e94108befebb3728ec03be1a6ee70db",
+                                                                                     "6ba8dccb41c245b59283097297b53f6d",
+                                                                                     "dfc6a2228a3247829e9d6dcb4d4cdc9f",
+                                                                                     "aafa6e62241bb14582de5f587c179329"
+                                                                                 ],
+                                                           "added":  [
+
+                                                                     ],
+                                                           "removed":  [
+
+                                                                       ],
+                                                           "selectedOptions":  [
+
+                                                                               ],
+                                                           "watchedFacts":  [
+                                                                                "UnletteredArcanistCantripsFeature=1",
+                                                                                "WitchSpellsSpellCastingFeature=1",
+                                                                                "ConsumeSpellsFeature=1",
+                                                                                "ArcanistCantrips=0",
+                                                                                "ArcanistSpellCastingFeature=0",
+                                                                                "SignatureSpellDismissSpellAbilityFeature=1",
+                                                                                "SignatureSpellSelectiveMetamagicBuffToggleAbilityFeature=1",
+                                                                                "KMG_BrownFur_PowerfulChange_Feature=1",
+                                                                                "MagicalSupremacyActivatableAbilityFeature=0"
+                                                                            ]
+                                                       },
+                                                       {
+                                                           "level":  6,
+                                                           "appliedArchetypes":  [
+                                                                                     "1e94108befebb3728ec03be1a6ee70db",
+                                                                                     "6ba8dccb41c245b59283097297b53f6d",
+                                                                                     "dfc6a2228a3247829e9d6dcb4d4cdc9f",
+                                                                                     "aafa6e62241bb14582de5f587c179329"
+                                                                                 ],
+                                                           "added":  [
+                                                                         "5930e972b3244d31bbb3a6a552f98492"
+                                                                     ],
+                                                           "removed":  [
+
+                                                                       ],
+                                                           "selectedOptions":  [
+                                                                                   {
+                                                                                       "name":  "SignatureSpell3FeatureSelection",
+                                                                                       "id":  "5930e972b3244d31bbb3a6a552f98492",
+                                                                                       "expectedCount":  1,
+                                                                                       "stateCount":  1
+                                                                                   }
+                                                                               ],
+                                                           "watchedFacts":  [
+                                                                                "UnletteredArcanistCantripsFeature=1",
+                                                                                "WitchSpellsSpellCastingFeature=1",
+                                                                                "ConsumeSpellsFeature=1",
+                                                                                "ArcanistCantrips=0",
+                                                                                "ArcanistSpellCastingFeature=0",
+                                                                                "SignatureSpellDismissSpellAbilityFeature=1",
+                                                                                "SignatureSpellSelectiveMetamagicBuffToggleAbilityFeature=1",
+                                                                                "KMG_BrownFur_PowerfulChange_Feature=1",
+                                                                                "MagicalSupremacyActivatableAbilityFeature=0"
+                                                                            ]
+                                                       },
+                                                       {
+                                                           "level":  7,
+                                                           "appliedArchetypes":  [
+                                                                                     "1e94108befebb3728ec03be1a6ee70db",
+                                                                                     "6ba8dccb41c245b59283097297b53f6d",
+                                                                                     "dfc6a2228a3247829e9d6dcb4d4cdc9f",
+                                                                                     "aafa6e62241bb14582de5f587c179329"
+                                                                                 ],
+                                                           "added":  [
+
+                                                                     ],
+                                                           "removed":  [
+                                                                           "fe81454115cc43cfbae8c960df60a2ac"
+                                                                       ],
+                                                           "selectedOptions":  [
+
+                                                                               ],
+                                                           "watchedFacts":  [
+                                                                                "UnletteredArcanistCantripsFeature=1",
+                                                                                "WitchSpellsSpellCastingFeature=1",
+                                                                                "ConsumeSpellsFeature=1",
+                                                                                "ArcanistCantrips=0",
+                                                                                "ArcanistSpellCastingFeature=0",
+                                                                                "SignatureSpellDismissSpellAbilityFeature=1",
+                                                                                "SignatureSpellSelectiveMetamagicBuffToggleAbilityFeature=1",
+                                                                                "KMG_BrownFur_PowerfulChange_Feature=1",
+                                                                                "MagicalSupremacyActivatableAbilityFeature=0"
+                                                                            ]
+                                                       },
+                                                       {
+                                                           "level":  8,
+                                                           "appliedArchetypes":  [
+                                                                                     "1e94108befebb3728ec03be1a6ee70db",
+                                                                                     "6ba8dccb41c245b59283097297b53f6d",
+                                                                                     "dfc6a2228a3247829e9d6dcb4d4cdc9f",
+                                                                                     "aafa6e62241bb14582de5f587c179329"
+                                                                                 ],
+                                                           "added":  [
+                                                                         "3df163efa7c54214a82664a6ef1f2423"
+                                                                     ],
+                                                           "removed":  [
+
+                                                                       ],
+                                                           "selectedOptions":  [
+                                                                                   {
+                                                                                       "name":  "SignatureSpell4FeatureSelection",
+                                                                                       "id":  "3df163efa7c54214a82664a6ef1f2423",
+                                                                                       "expectedCount":  1,
+                                                                                       "stateCount":  1
+                                                                                   }
+                                                                               ],
+                                                           "watchedFacts":  [
+                                                                                "UnletteredArcanistCantripsFeature=1",
+                                                                                "WitchSpellsSpellCastingFeature=1",
+                                                                                "ConsumeSpellsFeature=1",
+                                                                                "ArcanistCantrips=0",
+                                                                                "ArcanistSpellCastingFeature=0",
+                                                                                "SignatureSpellDismissSpellAbilityFeature=1",
+                                                                                "SignatureSpellSelectiveMetamagicBuffToggleAbilityFeature=1",
+                                                                                "KMG_BrownFur_PowerfulChange_Feature=1",
+                                                                                "MagicalSupremacyActivatableAbilityFeature=0"
+                                                                            ]
+                                                       },
+                                                       {
+                                                           "level":  9,
+                                                           "appliedArchetypes":  [
+                                                                                     "1e94108befebb3728ec03be1a6ee70db",
+                                                                                     "6ba8dccb41c245b59283097297b53f6d",
+                                                                                     "dfc6a2228a3247829e9d6dcb4d4cdc9f",
+                                                                                     "aafa6e62241bb14582de5f587c179329"
+                                                                                 ],
+                                                           "added":  [
+                                                                         "b7e929dac874cd22d173ee8f4fe0bfa4"
+                                                                     ],
+                                                           "removed":  [
+
+                                                                       ],
+                                                           "selectedOptions":  [
+
+                                                                               ],
+                                                           "watchedFacts":  [
+                                                                                "UnletteredArcanistCantripsFeature=1",
+                                                                                "WitchSpellsSpellCastingFeature=1",
+                                                                                "ConsumeSpellsFeature=1",
+                                                                                "ArcanistCantrips=0",
+                                                                                "ArcanistSpellCastingFeature=0",
+                                                                                "SignatureSpellDismissSpellAbilityFeature=1",
+                                                                                "SignatureSpellSelectiveMetamagicBuffToggleAbilityFeature=1",
+                                                                                "KMG_BrownFur_PowerfulChange_Feature=1",
+                                                                                "KMG_BrownFur_ShareTransmutation_Feature=1",
+                                                                                "MagicalSupremacyActivatableAbilityFeature=0"
+                                                                            ]
+                                                       }
+                                                   ],
+                                   "spellbooks":  [
+                                                      {
+                                                          "name":  "UnletteredArcanistPreparedSpellbook",
+                                                          "id":  "f0f72c9fd15046cbb20b15851fbc7752",
+                                                          "spontaneous":  false,
+                                                          "fixtureLevelBefore":  0,
+                                                          "fixtureLevelAfter":  9
+                                                      },
+                                                      {
+                                                          "name":  "UnletteredArcanistSpontnaeousSpellbook",
+                                                          "id":  "7c83e4d8c1db4d21b6b32c9540f25128",
+                                                          "spontaneous":  true,
+                                                          "fixtureLevelBefore":  9,
+                                                          "fixtureLevelAfter":  9
+                                                      }
+                                                  ],
+                                   "shareTargeting":  {
+                                                          "spell":  "EruptivePostulesAbility",
+                                                          "spellId":  "1cecb7fa6822499b8a1389f4969e6e60",
+                                                          "spellLevel":  3,
+                                                          "registeredToggleOn":  true,
+                                                          "unarmedAlly":  false,
+                                                          "armedAlly":  true,
+                                                          "armedSelf":  true,
+                                                          "normalAnchor":  "Owner",
+                                                          "armedAnchor":  "Unit",
+                                                          "reservoirBefore":  4,
+                                                          "reservoirAfter":  4
+                                                      },
+                                   "shareDelivery":  {
+                                                         "caster":  "a9a2ad66-cb20-46f3-a12d-cd64ac373aa8",
+                                                         "target":  "57f16556-ff66-477e-8adc-2c8d9e27a14c",
+                                                         "spell":  "1cecb7fa6822499b8a1389f4969e6e60",
+                                                         "reservoirBefore":  4,
+                                                         "slotsBefore":  6,
+                                                         "available":  true,
+                                                         "targetable":  true,
+                                                         "finished":  true,
+                                                         "commandResult":  "Success",
+                                                         "reservoirAfter":  3,
+                                                         "slotsAfter":  5,
+                                                         "ownedEffects":  [
+                                                                              "2b00d30e59724db795a43ee9db00d448"
+                                                                          ]
+                                                     },
+                                   "powerfulChange":  null
+                               },
+                               {
+                                   "name":  "UnletteredArcanistArchetypeKMG_BrownFurTransmuter_Archetype",
+                                   "guid":  "c152b2a965d9f4f0105d562aeba2ac44",
+                                   "expectedGuid":  "c152b2a965d9f4f0105d562aeba2ac44",
+                                   "selectorCount":  1,
+                                   "constituents":  [
+                                                        {
+                                                            "name":  "UnletteredArcanistArchetype",
+                                                            "guid":  "6ba8dccb41c245b59283097297b53f6d"
+                                                        },
+                                                        {
+                                                            "name":  "KMG_BrownFurTransmuter_Archetype",
+                                                            "guid":  "aafa6e62241bb14582de5f587c179329"
+                                                        }
+                                                    ],
+                                   "checkpoints":  [
+                                                       {
+                                                           "level":  1,
+                                                           "appliedArchetypes":  [
+                                                                                     "c152b2a965d9f4f0105d562aeba2ac44",
+                                                                                     "6ba8dccb41c245b59283097297b53f6d",
+                                                                                     "aafa6e62241bb14582de5f587c179329"
+                                                                                 ],
+                                                           "added":  [
+                                                                         "532ce6fd6fad4e1d9316785bcc09b02f",
+                                                                         "10a4753fe32b4aca9aedac59bfaf0580",
+                                                                         "52fefa6920c946c2a8c0d857ddd2411e",
+                                                                         "6c1370723519464ebd01406dc3b399ea"
+                                                                     ],
+                                                           "removed":  [
+                                                                           "3a5bd474be40421484c1aeb9d79870c9",
+                                                                           "739ec3dd86d844ec95ba72848eab7995",
+                                                                           "52fefa6920c946c2a8c0d857ddd2411e"
+                                                                       ],
+                                                           "selectedOptions":  [
+                                                                                   {
+                                                                                       "name":  "UnletteredArcanistFamiliar",
+                                                                                       "id":  "6c1370723519464ebd01406dc3b399ea",
+                                                                                       "expectedCount":  1,
+                                                                                       "stateCount":  1
+                                                                                   },
+                                                                                   {
+                                                                                       "name":  "ArcaneExploitsFeatureSelection",
+                                                                                       "id":  "fe81454115cc43cfbae8c960df60a2ac",
+                                                                                       "expectedCount":  1,
+                                                                                       "stateCount":  1
+                                                                                   }
+                                                                               ],
+                                                           "watchedFacts":  [
+                                                                                "UnletteredArcanistCantripsFeature=1",
+                                                                                "WitchSpellsSpellCastingFeature=1",
+                                                                                "ConsumeSpellsFeature=1",
+                                                                                "ArcanistCantrips=0",
+                                                                                "ArcanistSpellCastingFeature=0",
+                                                                                "MagicalSupremacyActivatableAbilityFeature=0"
+                                                                            ]
+                                                       },
+                                                       {
+                                                           "level":  2,
+                                                           "appliedArchetypes":  [
+                                                                                     "c152b2a965d9f4f0105d562aeba2ac44",
+                                                                                     "6ba8dccb41c245b59283097297b53f6d",
+                                                                                     "aafa6e62241bb14582de5f587c179329"
+                                                                                 ],
+                                                           "added":  [
+
+                                                                     ],
+                                                           "removed":  [
+
+                                                                       ],
+                                                           "selectedOptions":  [
+
+                                                                               ],
+                                                           "watchedFacts":  [
+                                                                                "UnletteredArcanistCantripsFeature=1",
+                                                                                "WitchSpellsSpellCastingFeature=1",
+                                                                                "ConsumeSpellsFeature=1",
+                                                                                "ArcanistCantrips=0",
+                                                                                "ArcanistSpellCastingFeature=0",
+                                                                                "MagicalSupremacyActivatableAbilityFeature=0"
+                                                                            ]
+                                                       },
+                                                       {
+                                                           "level":  3,
+                                                           "appliedArchetypes":  [
+                                                                                     "c152b2a965d9f4f0105d562aeba2ac44",
+                                                                                     "6ba8dccb41c245b59283097297b53f6d",
+                                                                                     "aafa6e62241bb14582de5f587c179329"
+                                                                                 ],
+                                                           "added":  [
+                                                                         "b3bbed7e12463e4c434cd81eda7ab2dd"
+                                                                     ],
+                                                           "removed":  [
+
+                                                                       ],
+                                                           "selectedOptions":  [
+
+                                                                               ],
+                                                           "watchedFacts":  [
+                                                                                "UnletteredArcanistCantripsFeature=1",
+                                                                                "WitchSpellsSpellCastingFeature=1",
+                                                                                "ConsumeSpellsFeature=1",
+                                                                                "ArcanistCantrips=0",
+                                                                                "ArcanistSpellCastingFeature=0",
+                                                                                "KMG_BrownFur_PowerfulChange_Feature=1",
+                                                                                "MagicalSupremacyActivatableAbilityFeature=0"
+                                                                            ]
+                                                       },
+                                                       {
+                                                           "level":  4,
+                                                           "appliedArchetypes":  [
+                                                                                     "c152b2a965d9f4f0105d562aeba2ac44",
+                                                                                     "6ba8dccb41c245b59283097297b53f6d",
+                                                                                     "aafa6e62241bb14582de5f587c179329"
+                                                                                 ],
+                                                           "added":  [
+
+                                                                     ],
+                                                           "removed":  [
+                                                                           "fe81454115cc43cfbae8c960df60a2ac"
+                                                                       ],
+                                                           "selectedOptions":  [
+
+                                                                               ],
+                                                           "watchedFacts":  [
+                                                                                "UnletteredArcanistCantripsFeature=1",
+                                                                                "WitchSpellsSpellCastingFeature=1",
+                                                                                "ConsumeSpellsFeature=1",
+                                                                                "ArcanistCantrips=0",
+                                                                                "ArcanistSpellCastingFeature=0",
+                                                                                "KMG_BrownFur_PowerfulChange_Feature=1",
+                                                                                "MagicalSupremacyActivatableAbilityFeature=0"
+                                                                            ]
+                                                       },
+                                                       {
+                                                           "level":  5,
+                                                           "appliedArchetypes":  [
+                                                                                     "c152b2a965d9f4f0105d562aeba2ac44",
+                                                                                     "6ba8dccb41c245b59283097297b53f6d",
+                                                                                     "aafa6e62241bb14582de5f587c179329"
+                                                                                 ],
+                                                           "added":  [
+
+                                                                     ],
+                                                           "removed":  [
+
+                                                                       ],
+                                                           "selectedOptions":  [
+
+                                                                               ],
+                                                           "watchedFacts":  [
+                                                                                "UnletteredArcanistCantripsFeature=1",
+                                                                                "WitchSpellsSpellCastingFeature=1",
+                                                                                "ConsumeSpellsFeature=1",
+                                                                                "ArcanistCantrips=0",
+                                                                                "ArcanistSpellCastingFeature=0",
+                                                                                "KMG_BrownFur_PowerfulChange_Feature=1",
+                                                                                "MagicalSupremacyActivatableAbilityFeature=0"
+                                                                            ]
+                                                       },
+                                                       {
+                                                           "level":  6,
+                                                           "appliedArchetypes":  [
+                                                                                     "c152b2a965d9f4f0105d562aeba2ac44",
+                                                                                     "6ba8dccb41c245b59283097297b53f6d",
+                                                                                     "aafa6e62241bb14582de5f587c179329"
+                                                                                 ],
+                                                           "added":  [
+
+                                                                     ],
+                                                           "removed":  [
+
+                                                                       ],
+                                                           "selectedOptions":  [
+
+                                                                               ],
+                                                           "watchedFacts":  [
+                                                                                "UnletteredArcanistCantripsFeature=1",
+                                                                                "WitchSpellsSpellCastingFeature=1",
+                                                                                "ConsumeSpellsFeature=1",
+                                                                                "ArcanistCantrips=0",
+                                                                                "ArcanistSpellCastingFeature=0",
+                                                                                "KMG_BrownFur_PowerfulChange_Feature=1",
+                                                                                "MagicalSupremacyActivatableAbilityFeature=0"
+                                                                            ]
+                                                       },
+                                                       {
+                                                           "level":  7,
+                                                           "appliedArchetypes":  [
+                                                                                     "c152b2a965d9f4f0105d562aeba2ac44",
+                                                                                     "6ba8dccb41c245b59283097297b53f6d",
+                                                                                     "aafa6e62241bb14582de5f587c179329"
+                                                                                 ],
+                                                           "added":  [
+
+                                                                     ],
+                                                           "removed":  [
+
+                                                                       ],
+                                                           "selectedOptions":  [
+                                                                                   {
+                                                                                       "name":  "ArcaneExploitsFeatureSelection",
+                                                                                       "id":  "fe81454115cc43cfbae8c960df60a2ac",
+                                                                                       "expectedCount":  1,
+                                                                                       "stateCount":  1
+                                                                                   }
+                                                                               ],
+                                                           "watchedFacts":  [
+                                                                                "UnletteredArcanistCantripsFeature=1",
+                                                                                "WitchSpellsSpellCastingFeature=1",
+                                                                                "ConsumeSpellsFeature=1",
+                                                                                "ArcanistCantrips=0",
+                                                                                "ArcanistSpellCastingFeature=0",
+                                                                                "KMG_BrownFur_PowerfulChange_Feature=1",
+                                                                                "MagicalSupremacyActivatableAbilityFeature=0"
+                                                                            ]
+                                                       },
+                                                       {
+                                                           "level":  8,
+                                                           "appliedArchetypes":  [
+                                                                                     "c152b2a965d9f4f0105d562aeba2ac44",
+                                                                                     "6ba8dccb41c245b59283097297b53f6d",
+                                                                                     "aafa6e62241bb14582de5f587c179329"
+                                                                                 ],
+                                                           "added":  [
+
+                                                                     ],
+                                                           "removed":  [
+
+                                                                       ],
+                                                           "selectedOptions":  [
+
+                                                                               ],
+                                                           "watchedFacts":  [
+                                                                                "UnletteredArcanistCantripsFeature=1",
+                                                                                "WitchSpellsSpellCastingFeature=1",
+                                                                                "ConsumeSpellsFeature=1",
+                                                                                "ArcanistCantrips=0",
+                                                                                "ArcanistSpellCastingFeature=0",
+                                                                                "KMG_BrownFur_PowerfulChange_Feature=1",
+                                                                                "MagicalSupremacyActivatableAbilityFeature=0"
+                                                                            ]
+                                                       },
+                                                       {
+                                                           "level":  9,
+                                                           "appliedArchetypes":  [
+                                                                                     "c152b2a965d9f4f0105d562aeba2ac44",
+                                                                                     "6ba8dccb41c245b59283097297b53f6d",
+                                                                                     "aafa6e62241bb14582de5f587c179329"
+                                                                                 ],
+                                                           "added":  [
+                                                                         "b7e929dac874cd22d173ee8f4fe0bfa4"
+                                                                     ],
+                                                           "removed":  [
+
+                                                                       ],
+                                                           "selectedOptions":  [
+
+                                                                               ],
+                                                           "watchedFacts":  [
+                                                                                "UnletteredArcanistCantripsFeature=1",
+                                                                                "WitchSpellsSpellCastingFeature=1",
+                                                                                "ConsumeSpellsFeature=1",
+                                                                                "ArcanistCantrips=0",
+                                                                                "ArcanistSpellCastingFeature=0",
+                                                                                "KMG_BrownFur_PowerfulChange_Feature=1",
+                                                                                "KMG_BrownFur_ShareTransmutation_Feature=1",
+                                                                                "MagicalSupremacyActivatableAbilityFeature=0"
+                                                                            ]
+                                                       }
+                                                   ],
+                                   "spellbooks":  [
+                                                      {
+                                                          "name":  "UnletteredArcanistPreparedSpellbook",
+                                                          "id":  "f0f72c9fd15046cbb20b15851fbc7752",
+                                                          "spontaneous":  false,
+                                                          "fixtureLevelBefore":  0,
+                                                          "fixtureLevelAfter":  9
+                                                      },
+                                                      {
+                                                          "name":  "UnletteredArcanistSpontnaeousSpellbook",
+                                                          "id":  "7c83e4d8c1db4d21b6b32c9540f25128",
+                                                          "spontaneous":  true,
+                                                          "fixtureLevelBefore":  9,
+                                                          "fixtureLevelAfter":  9
+                                                      }
+                                                  ],
+                                   "shareTargeting":  {
+                                                          "spell":  "EruptivePostulesAbility",
+                                                          "spellId":  "1cecb7fa6822499b8a1389f4969e6e60",
+                                                          "spellLevel":  3,
+                                                          "registeredToggleOn":  true,
+                                                          "unarmedAlly":  false,
+                                                          "armedAlly":  true,
+                                                          "armedSelf":  true,
+                                                          "normalAnchor":  "Owner",
+                                                          "armedAnchor":  "Unit",
+                                                          "reservoirBefore":  4,
+                                                          "reservoirAfter":  4
+                                                      },
+                                   "shareDelivery":  {
+                                                         "caster":  "2a274655-af3f-4e47-82f5-d877227a65f0",
+                                                         "target":  "222aeada-4c27-4573-9b05-5bc5ef746cf9",
+                                                         "spell":  "1cecb7fa6822499b8a1389f4969e6e60",
+                                                         "reservoirBefore":  4,
+                                                         "slotsBefore":  6,
+                                                         "available":  true,
+                                                         "targetable":  true,
+                                                         "finished":  true,
+                                                         "commandResult":  "Success",
+                                                         "reservoirAfter":  3,
+                                                         "slotsAfter":  5,
+                                                         "ownedEffects":  [
+                                                                              "2b00d30e59724db795a43ee9db00d448"
+                                                                          ]
+                                                     },
+                                   "powerfulChange":  null
+                               },
+                               {
+                                   "name":  "SpellSpecialistArcanistArchetypeKMG_BrownFurTransmuter_Archetype",
+                                   "guid":  "753ccc40ae29f6c71c433293315b4fb6",
+                                   "expectedGuid":  "753ccc40ae29f6c71c433293315b4fb6",
+                                   "selectorCount":  1,
+                                   "constituents":  [
+                                                        {
+                                                            "name":  "SpellSpecialistArcanistArchetype",
+                                                            "guid":  "dfc6a2228a3247829e9d6dcb4d4cdc9f"
+                                                        },
+                                                        {
+                                                            "name":  "KMG_BrownFurTransmuter_Archetype",
+                                                            "guid":  "aafa6e62241bb14582de5f587c179329"
+                                                        }
+                                                    ],
+                                   "checkpoints":  [
+                                                       {
+                                                           "level":  1,
+                                                           "appliedArchetypes":  [
+                                                                                     "753ccc40ae29f6c71c433293315b4fb6",
+                                                                                     "dfc6a2228a3247829e9d6dcb4d4cdc9f",
+                                                                                     "aafa6e62241bb14582de5f587c179329"
+                                                                                 ],
+                                                           "added":  [
+                                                                         "c143b68430ce4ca3b64981dd8c21c7d3",
+                                                                         "30c8d515922b4082bede87df842700a9",
+                                                                         "d8d18f8941704d5ca69537462159ece5"
+                                                                     ],
+                                                           "removed":  [
+                                                                           "fe81454115cc43cfbae8c960df60a2ac"
+                                                                       ],
+                                                           "selectedOptions":  [
+                                                                                   {
+                                                                                       "name":  "SignatureSpell1FeatureSelection",
+                                                                                       "id":  "c143b68430ce4ca3b64981dd8c21c7d3",
+                                                                                       "expectedCount":  1,
+                                                                                       "stateCount":  1
+                                                                                   }
+                                                                               ],
+                                                           "watchedFacts":  [
+                                                                                "SignatureSpellDismissSpellAbilityFeature=1",
+                                                                                "SignatureSpellSelectiveMetamagicBuffToggleAbilityFeature=1",
+                                                                                "MagicalSupremacyActivatableAbilityFeature=0"
+                                                                            ]
+                                                       },
+                                                       {
+                                                           "level":  2,
+                                                           "appliedArchetypes":  [
+                                                                                     "753ccc40ae29f6c71c433293315b4fb6",
+                                                                                     "dfc6a2228a3247829e9d6dcb4d4cdc9f",
+                                                                                     "aafa6e62241bb14582de5f587c179329"
+                                                                                 ],
+                                                           "added":  [
+
+                                                                     ],
+                                                           "removed":  [
+
+                                                                       ],
+                                                           "selectedOptions":  [
+
+                                                                               ],
+                                                           "watchedFacts":  [
+                                                                                "SignatureSpellDismissSpellAbilityFeature=1",
+                                                                                "SignatureSpellSelectiveMetamagicBuffToggleAbilityFeature=1",
+                                                                                "MagicalSupremacyActivatableAbilityFeature=0"
+                                                                            ]
+                                                       },
+                                                       {
+                                                           "level":  3,
+                                                           "appliedArchetypes":  [
+                                                                                     "753ccc40ae29f6c71c433293315b4fb6",
+                                                                                     "dfc6a2228a3247829e9d6dcb4d4cdc9f",
+                                                                                     "aafa6e62241bb14582de5f587c179329"
+                                                                                 ],
+                                                           "added":  [
+                                                                         "b3bbed7e12463e4c434cd81eda7ab2dd"
+                                                                     ],
+                                                           "removed":  [
+
+                                                                       ],
+                                                           "selectedOptions":  [
+
+                                                                               ],
+                                                           "watchedFacts":  [
+                                                                                "SignatureSpellDismissSpellAbilityFeature=1",
+                                                                                "SignatureSpellSelectiveMetamagicBuffToggleAbilityFeature=1",
+                                                                                "KMG_BrownFur_PowerfulChange_Feature=1",
+                                                                                "MagicalSupremacyActivatableAbilityFeature=0"
+                                                                            ]
+                                                       },
+                                                       {
+                                                           "level":  4,
+                                                           "appliedArchetypes":  [
+                                                                                     "753ccc40ae29f6c71c433293315b4fb6",
+                                                                                     "dfc6a2228a3247829e9d6dcb4d4cdc9f",
+                                                                                     "aafa6e62241bb14582de5f587c179329"
+                                                                                 ],
+                                                           "added":  [
+                                                                         "c0310d1a955745168600bb0dc5bf7ea2"
+                                                                     ],
+                                                           "removed":  [
+                                                                           "fe81454115cc43cfbae8c960df60a2ac"
+                                                                       ],
+                                                           "selectedOptions":  [
+                                                                                   {
+                                                                                       "name":  "SignatureSpell2FeatureSelection",
+                                                                                       "id":  "c0310d1a955745168600bb0dc5bf7ea2",
+                                                                                       "expectedCount":  1,
+                                                                                       "stateCount":  1
+                                                                                   }
+                                                                               ],
+                                                           "watchedFacts":  [
+                                                                                "SignatureSpellDismissSpellAbilityFeature=1",
+                                                                                "SignatureSpellSelectiveMetamagicBuffToggleAbilityFeature=1",
+                                                                                "KMG_BrownFur_PowerfulChange_Feature=1",
+                                                                                "MagicalSupremacyActivatableAbilityFeature=0"
+                                                                            ]
+                                                       },
+                                                       {
+                                                           "level":  5,
+                                                           "appliedArchetypes":  [
+                                                                                     "753ccc40ae29f6c71c433293315b4fb6",
+                                                                                     "dfc6a2228a3247829e9d6dcb4d4cdc9f",
+                                                                                     "aafa6e62241bb14582de5f587c179329"
+                                                                                 ],
+                                                           "added":  [
+
+                                                                     ],
+                                                           "removed":  [
+
+                                                                       ],
+                                                           "selectedOptions":  [
+
+                                                                               ],
+                                                           "watchedFacts":  [
+                                                                                "SignatureSpellDismissSpellAbilityFeature=1",
+                                                                                "SignatureSpellSelectiveMetamagicBuffToggleAbilityFeature=1",
+                                                                                "KMG_BrownFur_PowerfulChange_Feature=1",
+                                                                                "MagicalSupremacyActivatableAbilityFeature=0"
+                                                                            ]
+                                                       },
+                                                       {
+                                                           "level":  6,
+                                                           "appliedArchetypes":  [
+                                                                                     "753ccc40ae29f6c71c433293315b4fb6",
+                                                                                     "dfc6a2228a3247829e9d6dcb4d4cdc9f",
+                                                                                     "aafa6e62241bb14582de5f587c179329"
+                                                                                 ],
+                                                           "added":  [
+                                                                         "5930e972b3244d31bbb3a6a552f98492"
+                                                                     ],
+                                                           "removed":  [
+
+                                                                       ],
+                                                           "selectedOptions":  [
+                                                                                   {
+                                                                                       "name":  "SignatureSpell3FeatureSelection",
+                                                                                       "id":  "5930e972b3244d31bbb3a6a552f98492",
+                                                                                       "expectedCount":  1,
+                                                                                       "stateCount":  1
+                                                                                   }
+                                                                               ],
+                                                           "watchedFacts":  [
+                                                                                "SignatureSpellDismissSpellAbilityFeature=1",
+                                                                                "SignatureSpellSelectiveMetamagicBuffToggleAbilityFeature=1",
+                                                                                "KMG_BrownFur_PowerfulChange_Feature=1",
+                                                                                "MagicalSupremacyActivatableAbilityFeature=0"
+                                                                            ]
+                                                       },
+                                                       {
+                                                           "level":  7,
+                                                           "appliedArchetypes":  [
+                                                                                     "753ccc40ae29f6c71c433293315b4fb6",
+                                                                                     "dfc6a2228a3247829e9d6dcb4d4cdc9f",
+                                                                                     "aafa6e62241bb14582de5f587c179329"
+                                                                                 ],
+                                                           "added":  [
+
+                                                                     ],
+                                                           "removed":  [
+                                                                           "fe81454115cc43cfbae8c960df60a2ac"
+                                                                       ],
+                                                           "selectedOptions":  [
+
+                                                                               ],
+                                                           "watchedFacts":  [
+                                                                                "SignatureSpellDismissSpellAbilityFeature=1",
+                                                                                "SignatureSpellSelectiveMetamagicBuffToggleAbilityFeature=1",
+                                                                                "KMG_BrownFur_PowerfulChange_Feature=1",
+                                                                                "MagicalSupremacyActivatableAbilityFeature=0"
+                                                                            ]
+                                                       },
+                                                       {
+                                                           "level":  8,
+                                                           "appliedArchetypes":  [
+                                                                                     "753ccc40ae29f6c71c433293315b4fb6",
+                                                                                     "dfc6a2228a3247829e9d6dcb4d4cdc9f",
+                                                                                     "aafa6e62241bb14582de5f587c179329"
+                                                                                 ],
+                                                           "added":  [
+                                                                         "3df163efa7c54214a82664a6ef1f2423"
+                                                                     ],
+                                                           "removed":  [
+
+                                                                       ],
+                                                           "selectedOptions":  [
+                                                                                   {
+                                                                                       "name":  "SignatureSpell4FeatureSelection",
+                                                                                       "id":  "3df163efa7c54214a82664a6ef1f2423",
+                                                                                       "expectedCount":  1,
+                                                                                       "stateCount":  1
+                                                                                   }
+                                                                               ],
+                                                           "watchedFacts":  [
+                                                                                "SignatureSpellDismissSpellAbilityFeature=1",
+                                                                                "SignatureSpellSelectiveMetamagicBuffToggleAbilityFeature=1",
+                                                                                "KMG_BrownFur_PowerfulChange_Feature=1",
+                                                                                "MagicalSupremacyActivatableAbilityFeature=0"
+                                                                            ]
+                                                       },
+                                                       {
+                                                           "level":  9,
+                                                           "appliedArchetypes":  [
+                                                                                     "753ccc40ae29f6c71c433293315b4fb6",
+                                                                                     "dfc6a2228a3247829e9d6dcb4d4cdc9f",
+                                                                                     "aafa6e62241bb14582de5f587c179329"
+                                                                                 ],
+                                                           "added":  [
+                                                                         "b7e929dac874cd22d173ee8f4fe0bfa4"
+                                                                     ],
+                                                           "removed":  [
+
+                                                                       ],
+                                                           "selectedOptions":  [
+
+                                                                               ],
+                                                           "watchedFacts":  [
+                                                                                "SignatureSpellDismissSpellAbilityFeature=1",
+                                                                                "SignatureSpellSelectiveMetamagicBuffToggleAbilityFeature=1",
+                                                                                "KMG_BrownFur_PowerfulChange_Feature=1",
+                                                                                "KMG_BrownFur_ShareTransmutation_Feature=1",
+                                                                                "MagicalSupremacyActivatableAbilityFeature=0"
+                                                                            ]
+                                                       }
+                                                   ],
+                                   "spellbooks":  [
+                                                      {
+                                                          "name":  "ArcanistMemorizationSpellbook",
+                                                          "id":  "ab76417567444a6cb87d9d53e9752955",
+                                                          "spontaneous":  false,
+                                                          "fixtureLevelBefore":  0,
+                                                          "fixtureLevelAfter":  9
+                                                      },
+                                                      {
+                                                          "name":  "ArcanistSpellbook",
+                                                          "id":  "0c21cfcab6ce4395bd4df330ab3cf715",
+                                                          "spontaneous":  true,
+                                                          "fixtureLevelBefore":  9,
+                                                          "fixtureLevelAfter":  9
+                                                      }
+                                                  ],
+                                   "shareTargeting":  {
+                                                          "spell":  "ResinousSkinAbility",
+                                                          "spellId":  "41ceee31b77741e99d3b0990bbe40a2a",
+                                                          "spellLevel":  3,
+                                                          "registeredToggleOn":  true,
+                                                          "unarmedAlly":  false,
+                                                          "armedAlly":  true,
+                                                          "armedSelf":  true,
+                                                          "normalAnchor":  "Owner",
+                                                          "armedAnchor":  "Unit",
+                                                          "reservoirBefore":  4,
+                                                          "reservoirAfter":  4
+                                                      },
+                                   "shareDelivery":  {
+                                                         "caster":  "7789d0c2-a9d5-4d4e-aeac-a0f47a5341b9",
+                                                         "target":  "50feea87-9ccc-43e8-ada1-95faa79e299c",
+                                                         "spell":  "41ceee31b77741e99d3b0990bbe40a2a",
+                                                         "reservoirBefore":  4,
+                                                         "slotsBefore":  6,
+                                                         "available":  true,
+                                                         "targetable":  true,
+                                                         "finished":  true,
+                                                         "commandResult":  "Success",
+                                                         "reservoirAfter":  3,
+                                                         "slotsAfter":  5,
+                                                         "ownedEffects":  [
+                                                                              "72067851f2904755a372f4ea4818345e"
+                                                                          ]
+                                                     },
+                                   "powerfulChange":  {
+                                                          "caster":  "7789d0c2-a9d5-4d4e-aeac-a0f47a5341b9",
+                                                          "target":  "50feea87-9ccc-43e8-ada1-95faa79e299c",
+                                                          "spell":  "4c3d08935262b6544ae97599b3a9556d",
+                                                          "reservoirBefore":  4,
+                                                          "slotsBefore":  7,
+                                                          "available":  true,
+                                                          "targetable":  true,
+                                                          "finished":  true,
+                                                          "commandResult":  "Success",
+                                                          "reservoirAfter":  3,
+                                                          "slotsAfter":  6,
+                                                          "modifier":  {
+                                                                           "count":  1,
+                                                                           "value":  6,
+                                                                           "descriptor":  "Enhancement",
+                                                                           "sourceComponent":  "$AddStatBonus$5f631768-71a3-4b48-b66c-260b47a9e2c4",
+                                                                           "statValue":  16,
+                                                                           "statBase":  10,
+                                                                           "buff":  "b175001b42b1a02479881b72fe132116",
+                                                                           "buffEndTicks":  437768420000,
+                                                                           "caster":  "7789d0c2-a9d5-4d4e-aeac-a0f47a5341b9"
+                                                                       }
+                                                      }
+                               }
+                           ]
+}
