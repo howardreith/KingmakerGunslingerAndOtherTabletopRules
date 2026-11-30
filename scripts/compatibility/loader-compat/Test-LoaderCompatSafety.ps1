@@ -7,6 +7,7 @@ param()
 # game-settings key, substituted owner-file manifests and a substituted process
 # query only; no game, loader, registry or owner file is touched.
 . (Join-Path $PSScriptRoot 'LoaderCompat.Common.ps1')
+. (Join-Path $PSScriptRoot 'SuggestionProfile.Intake.ps1')
 
 $failures = [Collections.Generic.List[string]]::new()
 $ran = [Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
@@ -42,6 +43,62 @@ try {
     Assert-That ((Compare-LcManifest $before @('a|1|x', 'b|2|z')).Count -eq 2) 'changed-file-detected'
     Assert-That ((Compare-LcManifest $before @('a|1|x')).Count -eq 1) 'removed-file-detected'
     Assert-That ((Compare-LcManifest $before @('a|1|x', 'b|2|y', 'c|3|w')).Count -eq 1) 'new-file-detected'
+
+    # Bind the loader's parsed recipe and chosen product/manifest/observer to exact admitted inputs.
+    $recipes = Join-Path $PSScriptRoot 'sessions'
+    $absent = Read-LcJSONDocument (Join-Path $recipes 'tabletop-s3-suggestion-absent.json')
+    $presentPath = Join-Path $fixture 'suggestion-recipe.json'
+    Copy-Item -LiteralPath (Join-Path $recipes 'tabletop-s3-suggestion-present.json') -Destination $presentPath
+    $present = Read-LcJSONDocument $presentPath
+    Assert-That ((Assert-LcSuggestionRecipe $absent) -ceq 'absent') 'suggestion-absent-recipe'
+    Assert-That ((Assert-LcSuggestionRecipe $present) -ceq 'present') 'suggestion-present-recipe'
+    $originalDocumentSha256 = Get-LcSha256 $presentPath
+    $changed = Get-Content -LiteralPath $presentPath -Raw | ConvertFrom-Json
+    $changed.launches[0].harness.steps += @{ op = 'writeSave' }
+    [IO.File]::WriteAllText($presentPath, ($changed | ConvertTo-Json -Depth 14))
+    Assert-That ((Get-Refusal { Assert-LcSuggestionRecipe (Read-LcJSONDocument $presentPath) }) -like '*save-free session recipes*') 'suggestion-injected-save-refused'
+    Assert-That ((Assert-LcSuggestionRecipe $present) -ceq 'present' -and $present.sha256 -ceq $originalDocumentSha256 -and
+        $present.sha256 -cne (Get-LcSha256 $presentPath)) 'suggestion-parsed-bytes-keep-original-digest'
+
+    $admittedZip = Join-Path $fixture 'admitted-package.zip'
+    $suppliedZip = Join-Path $fixture 'supplied-package.zip'
+    [IO.File]::WriteAllText($admittedZip, 'admitted product bytes')
+    [IO.File]::WriteAllText($suppliedZip, 'replacement bytes after admission')
+    $subject = [ordered]@{admissionMode='development'; privateCopy=$admittedZip; packagePath=$suppliedZip;
+        producerCommit='5adab6011f3f185ce0435d094d7fb70a2a0bac8c'; packageSha256=(Get-LcSha256 $admittedZip)}
+    Assert-That ((Assert-LcSuggestionPackage $subject) -ceq $admittedZip) 'suggestion-ignores-replaced-supplied-package'
+    $subject.producerCommit = '3123456789012345678901234567890123456789'
+    Assert-That ((Get-Refusal { Assert-LcSuggestionPackage $subject }) -like '*launch product source*') 'suggestion-sibling-product-drift-refused'
+
+    $fixtureMods = Join-Path $fixture 'provider-mods'
+    $cotw = New-Item -ItemType Directory -Force (Join-Path $fixtureMods 'CallOfTheWild')
+    $dll = Join-Path $cotw.FullName 'CallOfTheWild.dll'
+    $info = Join-Path $cotw.FullName 'Info.json'
+    $validManifest = '{"Id":"CallOfTheWild","Version":"1.14.4c-2.1","AssemblyName":"CallOfTheWild.dll","EntryMethod":"CallOfTheWild.Main.Load"}'
+    [IO.File]::WriteAllText($dll, 'fixture stand-in for pinned provider DLL')
+    [IO.File]::WriteAllText($info, $validManifest)
+    $admittedProvider = [ordered]@{id='CallOfTheWild'; destinationName='CallOfTheWild'; version='1.14.4c-2.1';
+        assemblyFile='CallOfTheWild.dll'; entryMethod='CallOfTheWild.Main.Load'; expectedSha256=(Get-LcSha256 $dll);
+        referenceManifestSha256=(Get-LcSha256 $info)}
+    Assert-That ((Assert-LcSuggestionProviderArtifact $fixtureMods $admittedProvider).sha256 -ceq $admittedProvider.expectedSha256) 'suggestion-declared-provider-accepted'
+    [IO.File]::WriteAllText($info, $validManifest.Replace('1.14.4c-2.1', '1.14.4c-2.0'))
+    Assert-That ((Get-Refusal { Assert-LcSuggestionProviderArtifact $fixtureMods $admittedProvider }) -like '*provider manifest*' -and
+        (Get-LcSha256 $dll) -ceq $admittedProvider.expectedSha256) 'suggestion-provider-version-refused-with-pinned-dll'
+    [IO.File]::WriteAllText($info, $validManifest.Replace('CallOfTheWild.dll', 'Other.dll'))
+    Assert-That ((Get-Refusal { Assert-LcSuggestionProviderArtifact $fixtureMods $admittedProvider }) -like '*provider manifest*' -and
+        (Get-LcSha256 $dll) -ceq $admittedProvider.expectedSha256) 'suggestion-selected-assembly-refused-with-pinned-dll'
+
+    $proof = Join-Path $PSScriptRoot '../../../docs/evidence/tabletop-followup-s3'
+    $namedStep = 'kmgSuggestionEffects_bound-links-and-damage-removal'
+    $old = (Read-LcJSONDocument (Join-Path $proof 'suggestion-effects.json')).value.present
+    $new = (Read-LcJSONDocument (Join-Path $proof 'suggestion-effects-attributed.json')).value.present
+    $oldEnvelope = [pscustomobject]@{ status=$old.harnessResultStatus;
+        isolationRestored=$old.restored.harnessIsolationRestored; $namedStep=$old.observation }
+    $newEnvelope = [pscustomobject]@{ status=$new.harnessResultStatus;
+        isolationRestored=$new.restored.harnessIsolationRestored; $namedStep=$new.observation }
+    Assert-That ((Test-LcRequiredHarnessObservation $oldEnvelope $namedStep) -and
+        -not (Test-LcSuggestionEffectAttribution $oldEnvelope $namedStep)) 'suggestion-old-native-observer-refused'
+    Assert-That (Test-LcSuggestionEffectAttribution $newEnvelope $namedStep) 'suggestion-attributed-native-observer-accepted'
 
     $notCopy = Get-Process -Id $PID
     Assert-That ((Get-Refusal { Stop-LcOwnedProcess $notCopy $paths }) -like '*not the game copy*') 'foreign-process-never-stopped'
@@ -497,6 +554,11 @@ $requiredCoverage = @(
     'verdict-scenario-failure-with-clean-restoration-exits-1', 'verdict-passing-scenario-cannot-hide-restoration-failure', 'verdict-pass-exits-0',
     'required-observation-exact', 'required-observation-missing-result',
     'required-observation-missing-step', 'required-observation-failed-cleanup',
+    'suggestion-absent-recipe', 'suggestion-present-recipe', 'suggestion-injected-save-refused',
+    'suggestion-parsed-bytes-keep-original-digest', 'suggestion-ignores-replaced-supplied-package',
+    'suggestion-sibling-product-drift-refused', 'suggestion-declared-provider-accepted',
+    'suggestion-provider-version-refused-with-pinned-dll', 'suggestion-selected-assembly-refused-with-pinned-dll',
+    'suggestion-old-native-observer-refused', 'suggestion-attributed-native-observer-accepted',
     'all-fixture-transactions-released')
 $missing = @($requiredCoverage | Where-Object { -not $ran.Contains($_) })
 if ($checks -eq 0 -or $missing.Count) { throw "Loader-compatibility safety checks did not run the required coverage ($checks checks; missing: $($missing -join ', '))." }

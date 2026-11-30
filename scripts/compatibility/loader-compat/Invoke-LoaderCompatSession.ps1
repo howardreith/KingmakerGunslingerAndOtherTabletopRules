@@ -151,7 +151,8 @@ if ($SafetyTests) {
 foreach ($required in @('SessionFile', 'LoaderProfile', 'CandidateZip', 'HarnessDir')) {
     if (-not $PSBoundParameters.ContainsKey($required)) { throw "-$required is required." }
 }
-$session = Get-Content -LiteralPath $SessionFile -Raw | ConvertFrom-Json
+$sessionDocument = Read-LcJSONDocument $SessionFile
+$session = $sessionDocument.value
 if ($SuggestionCandidateProducerRoot -and
     (Get-LcReportValue $session 'compatibilityProfile') -cne 'gunslinger-cowwithhat-suggestion') {
     throw 'An explicit producer worktree is supported only for the pinned Suggestion profile.'
@@ -166,7 +167,7 @@ $profileDir = Join-Path $evidence 'profile'
 $admitted = Assert-LcSessionInputs $CandidateZip $HarnessDir $CandidateDevelopmentPurpose -HistoricalReleaseControl:$HistoricalReleaseControl -HistoricalReleaseVersion $HistoricalReleaseVersion -ProducerRoot $SuggestionCandidateProducerRoot
 try {
     $repoRoot = Split-Path (Split-Path (Split-Path $PSScriptRoot))
-    $suggestionIntake = Resolve-LcSuggestionIntake $session $SessionFile $paths $admitted $SuggestionReferenceRoot $repoRoot
+    $suggestionIntake = Resolve-LcSuggestionIntake $sessionDocument $paths $admitted $SuggestionReferenceRoot $repoRoot
 }
 catch { Remove-LcAdmittedCopy $admitted; throw }
 $summary = [ordered]@{ sessionId = $sessionId; session = $session.name; loaderProfile = $LoaderProfile
@@ -200,9 +201,7 @@ try {
     $summary.stagedMods = Set-LcGameCopyMods $paths @($session.ownerMods) $admitted $HarnessDir
     if ($suggestionIntake) {
         foreach ($provider in $suggestionIntake.providers) {
-            if ((Get-LcSha256 (Join-Path $paths.ModsDir $provider.relativeDll)) -cne $provider.expectedSha256) {
-                throw "Staged Suggestion profile DLL differs from its admission: $($provider.id)."
-            }
+            $provider.staged = Assert-LcSuggestionProviderArtifact $paths.ModsDir $provider
         }
     }
     # The product's guarded request must name the staged candidate's own version.
@@ -314,6 +313,10 @@ try {
             if (@($identity.harmony2).Count -ne 1 -or $identity.harmony2[0].sha256 -ne $expectedHarmony2) { $record.problems += 'in-process 0Harmony is not exactly the profile file' }
             if ($identity.harmony12.sha256 -ne $expectedHarmony12) { $record.problems += 'in-process 0Harmony12 is not the profile file' }
             if ($record.identity.productSha256 -ne $expectedProduct) { $record.problems += 'in-process product DLL is not the candidate' }
+            if ($suggestionIntake) {
+                try { $record.suggestionProviders = @(Read-LcSuggestionLoadedProviders $identity $suggestionIntake) }
+                catch { $record.problems += $_.Exception.Message }
+            }
         } else { $record.problems += 'no in-process loader identity was recorded' }
 
         $harnessResultPath = Join-Path $launchDir 'harness\harness-result.json'
@@ -350,6 +353,10 @@ try {
         $requiredObservation = [string](Get-LcReportValue $launch 'requiredHarnessObservation')
         if ($requiredObservation -and -not (Test-LcRequiredHarnessObservation $harnessResult $requiredObservation)) {
             $record.problems += "required harness observation missing or failed: $requiredObservation"
+        }
+        if ($suggestionIntake -and $suggestionIntake.mode -ceq 'present' -and
+            -not (Test-LcSuggestionEffectAttribution $harnessResult $requiredObservation)) {
+            $record.problems += 'the required provider-present observation lacks matching native view and prefab attribution'
         }
         if ($product) {
             $productResultPath = Join-Path $productEvidence 'runtime-result.json'
