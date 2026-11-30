@@ -1,0 +1,259 @@
+{
+    "profile":  "gunslinger-cowwithhat-suggestion",
+    "harnessSource":  "d8a1c4182174668fbb81169a85c7c5854c1a7e5c",
+    "presentProfileSha256":  "1b1fb91ebeca12367ff10e68a133f9cf95f12c97f257ca6f6a20c4e271e5072a",
+    "absentProfileSha256":  "4c26dfe939f534eb143786f3b2c5d4da19808cfd6acbc5230ecade6d81d15175",
+    "game":  "Kingmaker Steam 2.1.7b",
+    "fixture":  "save-free disposable scenario",
+    "sourceRelease":  "https://github.com/MangledMouse/KingmakerCustomSpellsMod/releases/tag/1.4.5",
+    "absent":  {
+                   "id":  "20261130T183049Z-umm-0.31.1-tabletop-s3-suggestion-absent",
+                   "status":  "PASS",
+                   "durationSeconds":  97,
+                   "candidate":  {
+                                     "mode":  "development",
+                                     "version":  "0.0.198",
+                                     "producerCommit":  "5adab6011f3f185ce0435d094d7fb70a2a0bac8c",
+                                     "releaseTag":  null,
+                                     "packageSha256":  "eaa0f79e4ec27aec0b6396db702c3efac7f2135a780345c6b931a74944889cc9",
+                                     "dllSha256":  "5c0a34cb515805d2a76c3c20c3dba8eebff5114c5bf4b75d4bae80216fecfa25",
+                                     "dllMvid":  "b6114a97-bd04-4c6b-8702-88fbd91b4254"
+                                 },
+                   "harnessSha256":  "a6998002712040ec27f0bc83e0308644f64efa38b3c0076f0944d936a191cde3",
+                   "loaderProfile":  "umm-0.31.1",
+                   "umm":  "0.31.1.0",
+                   "stagedMods":  {
+                                      "CallOfTheWild":  {
+                                                            "version":  "1.14.4c-2.1",
+                                                            "managerVersion":  "0.13.0",
+                                                            "dllSha256":  "4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915"
+                                                        },
+                                      "KingmakerGunslinger":  {
+                                                                  "zipSha256":  "eaa0f79e4ec27aec0b6396db702c3efac7f2135a780345c6b931a74944889cc9",
+                                                                  "dllSha256":  "5c0a34cb515805d2a76c3c20c3dba8eebff5114c5bf4b75d4bae80216fecfa25",
+                                                                  "managerVersion":  "0.31.1"
+                                                              },
+                                      "KmgLoaderCompatHarness":  {
+                                                                     "dllSha256":  "a6998002712040ec27f0bc83e0308644f64efa38b3c0076f0944d936a191cde3"
+                                                                 }
+                                  },
+                   "restored":  {
+                                    "runnerTransaction":  true,
+                                    "registryRestored":  true,
+                                    "ownerSavesUnchanged":  true,
+                                    "ownerSaveCount":  95,
+                                    "ownerInstallUnchanged":  true,
+                                    "harnessIsolationRestored":  true
+                                },
+                   "originalSessionSha256":  "4f590c95cc4373412a84865f86d474a83b163bffba72b027ef64cb792413fa5f",
+                   "originalHarnessSha256":  "1dfd47d627458c1dcbe8ea9cd7d86aece3e30d188886715fdff76b566f537151",
+                   "harnessResultStatus":  "passed",
+                   "observation":  {
+                                       "fxCalls":  [
+
+                                                   ],
+                                       "disposition":  "provider-absent",
+                                       "owned":  {
+                                                     "guid":  "6635bf9bc37c4bbe9f52fc0a71c5d7f0",
+                                                     "blueprint":  "KMG_Summoning_FeyCelestial_SuggestionBuff",
+                                                     "name":  "\u003cnull\u003e",
+                                                     "fxOnStart":  "empty",
+                                                     "fxOnRemove":  "empty",
+                                                     "resourceAssetIds":  null,
+                                                     "hiddenInUi":  false,
+                                                     "stacking":  "Replace",
+                                                     "isClassFeature":  false,
+                                                     "icon":  null,
+                                                     "components":  [
+                                                                        "Sprint32SuggestionPresence"
+                                                                    ]
+                                                 },
+                                       "provider":  null,
+                                       "termination":  {
+                                                           "step":  "2|kmgSuggestionEffects_absent-links",
+                                                           "testFailure":  "",
+                                                           "passed":  true,
+                                                           "isolationRestored":  true,
+                                                           "cleanupAttempted":  [
+                                                                                    "suggestion-fx-hooks"
+                                                                                ],
+                                                           "cleanupFailures":  [
+
+                                                                               ]
+                                                       }
+                                   }
+               },
+    "present":  {
+                    "id":  "20261130T183244Z-umm-0.31.1-tabletop-s3-suggestion-present",
+                    "status":  "PASS",
+                    "durationSeconds":  537,
+                    "candidate":  {
+                                      "mode":  "development",
+                                      "version":  "0.0.198",
+                                      "producerCommit":  "5adab6011f3f185ce0435d094d7fb70a2a0bac8c",
+                                      "releaseTag":  null,
+                                      "packageSha256":  "eaa0f79e4ec27aec0b6396db702c3efac7f2135a780345c6b931a74944889cc9",
+                                      "dllSha256":  "5c0a34cb515805d2a76c3c20c3dba8eebff5114c5bf4b75d4bae80216fecfa25",
+                                      "dllMvid":  "b6114a97-bd04-4c6b-8702-88fbd91b4254"
+                                  },
+                    "harnessSha256":  "a6998002712040ec27f0bc83e0308644f64efa38b3c0076f0944d936a191cde3",
+                    "loaderProfile":  "umm-0.31.1",
+                    "umm":  "0.31.1.0",
+                    "stagedMods":  {
+                                       "CallOfTheWild":  {
+                                                             "version":  "1.14.4c-2.1",
+                                                             "managerVersion":  "0.13.0",
+                                                             "dllSha256":  "4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915"
+                                                         },
+                                       "CowWithHatsCustomSpellsMod":  {
+                                                                          "version":  "1.4.5",
+                                                                          "managerVersion":  "0.13.0",
+                                                                          "dllSha256":  "38e19b52d2adb38bdf86044640a9ea92f736e0d0d221ed86c46df21540d82bd9"
+                                                                      },
+                                       "KingmakerGunslinger":  {
+                                                                   "zipSha256":  "eaa0f79e4ec27aec0b6396db702c3efac7f2135a780345c6b931a74944889cc9",
+                                                                   "dllSha256":  "5c0a34cb515805d2a76c3c20c3dba8eebff5114c5bf4b75d4bae80216fecfa25",
+                                                                   "managerVersion":  "0.31.1"
+                                                               },
+                                       "KmgLoaderCompatHarness":  {
+                                                                      "dllSha256":  "a6998002712040ec27f0bc83e0308644f64efa38b3c0076f0944d936a191cde3"
+                                                                  }
+                                   },
+                    "restored":  {
+                                     "runnerTransaction":  true,
+                                     "registryRestored":  true,
+                                     "ownerSavesUnchanged":  true,
+                                     "ownerSaveCount":  95,
+                                     "ownerInstallUnchanged":  true,
+                                     "harnessIsolationRestored":  true
+                                 },
+                    "originalSessionSha256":  "eaa62f66ec51118169edb606d14ff217eadaad820700796ff40ed1afdcbde4ee",
+                    "originalHarnessSha256":  "36cef9354acb135e8fa67480d4e60cd6100df742539a9f69a0863b469c74b0fc",
+                    "harnessResultStatus":  "passed",
+                    "observation":  {
+                                        "fxCalls":  [
+                                                        {
+                                                            "phase":  "start",
+                                                            "link":  "396af91a93f6e2b468f5fa1a944fae8a",
+                                                            "instance":  -1533368064,
+                                                            "target":  "d3f5ff1b-1ee4-4dae-be95-2b5a2a6804a7",
+                                                            "caster":  "11958816-6e4d-49aa-9bb7-bbb3bbdb5c94",
+                                                            "prefab":  "Daze00_Cycle",
+                                                            "viewObserved":  true,
+                                                            "spawned":  true,
+                                                            "object":  "Daze00_Cycle(Clone)"
+                                                        },
+                                                        {
+                                                            "phase":  "remove",
+                                                            "link":  "empty",
+                                                            "instance":  -1533368064,
+                                                            "target":  "d3f5ff1b-1ee4-4dae-be95-2b5a2a6804a7",
+                                                            "caster":  "11958816-6e4d-49aa-9bb7-bbb3bbdb5c94",
+                                                            "prefab":  null,
+                                                            "viewObserved":  true,
+                                                            "spawned":  false,
+                                                            "object":  null
+                                                        }
+                                                    ],
+                                        "disposition":  "active;version=1.4.5;mvid=42a92860660c45c28ae31be559916b45",
+                                        "owned":  {
+                                                      "guid":  "6635bf9bc37c4bbe9f52fc0a71c5d7f0",
+                                                      "blueprint":  "KMG_Summoning_FeyCelestial_SuggestionBuff",
+                                                      "name":  "Suggestion",
+                                                      "fxOnStart":  "396af91a93f6e2b468f5fa1a944fae8a",
+                                                      "fxOnRemove":  "empty",
+                                                      "resourceAssetIds":  1,
+                                                      "hiddenInUi":  false,
+                                                      "stacking":  "Replace",
+                                                      "isClassFeature":  false,
+                                                      "icon":  "LitanyOfEloquence",
+                                                      "components":  [
+                                                                         "AddCondition",
+                                                                         "AddIncomingDamageTrigger",
+                                                                         "SpellDescriptorComponent",
+                                                                         "AddFactContextActions",
+                                                                         "Sprint32SuggestionPresence",
+                                                                         "RemoveBuffIfCasterIsMissing",
+                                                                         "FeyControlCasterCleanup32"
+                                                                     ]
+                                                  },
+                                        "provider":  {
+                                                         "guid":  "729fa06959ad4a0ca1e761b955b6ff62",
+                                                         "blueprint":  "SuggestionBuff",
+                                                         "name":  "Suggestion",
+                                                         "fxOnStart":  "396af91a93f6e2b468f5fa1a944fae8a",
+                                                         "fxOnRemove":  "empty",
+                                                         "resourceAssetIds":  1,
+                                                         "hiddenInUi":  false,
+                                                         "stacking":  "Replace",
+                                                         "isClassFeature":  false,
+                                                         "icon":  "LitanyOfEloquence",
+                                                         "components":  [
+                                                                            "AddCondition",
+                                                                            "AddIncomingDamageTrigger",
+                                                                            "SpellDescriptorComponent",
+                                                                            "AddFactContextActions"
+                                                                        ]
+                                                     },
+                                        "sameInstanceDisposed":  true,
+                                        "termination":  {
+                                                            "step":  "2|kmgSuggestionEffects_bound-links-and-damage-removal",
+                                                            "testFailure":  "",
+                                                            "passed":  true,
+                                                            "isolationRestored":  true,
+                                                            "cleanupAttempted":  [
+                                                                                     "suggestion-fx-hooks"
+                                                                                 ],
+                                                            "cleanupFailures":  [
+
+                                                                                ]
+                                                        }
+                                    }
+                },
+    "productReviewSha256":  "f75cb11c72308e54fbe63e12762170d013a7a5f28ff43bf6229d960f98aee318",
+    "native":  {
+                   "castCommands":  [
+                                        {
+                                            "type":  "UnitUseAbility",
+                                            "aiAction":  null,
+                                            "target":  "d3f5ff1b-1ee4-4dae-be95-2b5a2a6804a7",
+                                            "started":  true,
+                                            "acted":  true,
+                                            "finished":  true,
+                                            "result":  "Success",
+                                            "canStart":  true,
+                                            "shouldApproach":  false,
+                                            "enoughClose":  true,
+                                            "approachRadius":  10.144,
+                                            "nextApproachTime":  "00:00:00"
+                                        },
+                                        {
+                                            "type":  "UnitUseAbility",
+                                            "aiAction":  null,
+                                            "target":  "04f47fe5-9033-4adc-bb3c-c62da4fcd285",
+                                            "started":  true,
+                                            "acted":  true,
+                                            "finished":  true,
+                                            "result":  "Success",
+                                            "canStart":  true,
+                                            "shouldApproach":  false,
+                                            "enoughClose":  true,
+                                            "approachRadius":  10.144,
+                                            "nextApproachTime":  "00:00:00"
+                                        }
+                                    ],
+                   "spellSlotsRemaining":  2,
+                   "firstDamage":  31,
+                   "originalBuffDisposed":  true,
+                   "siblingBuffActiveAfterDamage":  true,
+                   "expiry":  {
+                                  "deadline":  43629.877,
+                                  "lastPresent":  43629.845,
+                                  "firstAbsent":  43629.878,
+                                  "recipientDamageEvents":  0,
+                                  "sourceAlive":  true
+                              },
+                   "referencesRestored":  true,
+                   "clockRestored":  true
+               }
+}
