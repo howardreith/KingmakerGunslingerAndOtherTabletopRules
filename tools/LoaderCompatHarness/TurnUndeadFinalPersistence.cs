@@ -64,8 +64,11 @@ namespace KmgLoaderCompatHarness
                 problems.Add("the reserved hotbar slot is occupied in this disposable fixture");
                 yield break;
             }
-            slots.SetSlot(new MechanicActionBarSlotAbility { Unit = caster, Ability = action }, TurnPinSlot);
-            slots.SetDirty();
+            if (mode != "final-save-unpinned")
+            {
+                slots.SetSlot(new MechanicActionBarSlotAbility { Unit = caster, Ability = action }, TurnPinSlot);
+                slots.SetDirty();
+            }
             turnSource = action.Blueprint.AssetGuid;
             var command = new UnitUseAbility(action, new TargetWrapper(caster));
             int seq = Seq;
@@ -213,11 +216,17 @@ namespace KmgLoaderCompatHarness
             var before = TurnSaveSnapshot(caster, mindless, intelligent);
             result["loaded"] = before;
             var expected = ActionData(caster, "Cleric");
-            if (expected == null || (string)before["pin"] != expected.Blueprint.AssetGuid || !(bool)before["feat"] || (int)before["grants"] != 1)
-                problems.Add("fresh load lost the feat, the action, or its matching pinned binding");
+            before["turnAction"] = expected?.Blueprint.AssetGuid;
+            if (expected == null || !(bool)before["feat"] || (int)before["grants"] != 1)
+                problems.Add("fresh load lost the feat or its unique Turn action");
+            else if ((string)before["pin"] != expected.Blueprint.AssetGuid)
+                problems.Add("fresh load lost the matching Turn hotbar binding");
             if ((bool)before["mindless"]["fleeing"]["mindless"] == false ||
                 (bool)before["intelligent"]["fleeing"]["mindless"] == true)
                 problems.Add("the persisted target classifications are wrong");
+            // Publish invalid saved input before any timeout or abort can interrupt the recovery wait.
+            if (problems.Count != 0) yield break;
+
             turnSource = (string)before["intelligent"]["fleeing"]["sourceAbility"];
             int dc = (int)before["intelligent"]["fleeing"]["dc"];
             double expectedTick = ((TimeSpan)Member(FleeingOn(intelligent), "NextTickTime")).TotalSeconds;

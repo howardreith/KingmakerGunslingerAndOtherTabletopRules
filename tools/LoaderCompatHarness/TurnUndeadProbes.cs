@@ -340,7 +340,7 @@ namespace KmgLoaderCompatHarness
                 mode == "final-action-ui" ? FinalPresentation() :
                 mode == "final-action-ui-reload" ? FinalPresentationReload() :
                 mode == "final-respec" ? FinalRespec() :
-                mode == "final-save" ? FinalSave() :
+                (mode == "final-save" || mode == "final-save-unpinned") ? FinalSave() :
                 mode == "final-reload" ? FinalReload() :
                 mode == "final-wizard" ? FinalWizard() :
                 mode == "final-sources" ? FinalSources() :
