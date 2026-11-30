@@ -250,10 +250,13 @@ namespace KingmakerGunslinger.DomainTests
                     "{\"schemaVersion\":13,\"futureFlags\":{\"__type\":18446744073709551615,\"real\":-1.25e+4}}",
                     "{\"futureFlags\":" + new string('[', 40) + "18446744073709551615" +
                         new string(']', 40) + ",\"schemaVersion\":13}",
+                    "{\"schemaVersion\":13,\"gunslinger\":false,\"futureDate\":\"\\/Date(253402300800000)\\/\"}",
+                    "{\"schemaVersion\":13,\"futureFlags\":18446744073709551615,\"futureDate\":\"\\/Date(253402300800000)\\/\"}",
                     "{\"schemaVersion\":2147483648,\"gunslinger\":false}",
                     "{\"schemaVersion\":9223372036854775808,\"gunslinger\":false}"
                 };
-                string[] schemas = { "13", "13", "13", "13", "13", "2147483648", "9223372036854775808" };
+                string[] schemas = { "13", "13", "13", "13", "13", "13", "13",
+                    "2147483648", "9223372036854775808" };
                 for (int index = 0; index < schemas.Length; index++)
                 {
                     string found = schemas[index];

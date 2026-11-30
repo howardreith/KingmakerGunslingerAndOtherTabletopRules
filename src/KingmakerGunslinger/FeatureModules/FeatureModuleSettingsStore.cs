@@ -207,7 +207,14 @@ namespace KingmakerGunslinger.FeatureModules
         {
             try
             {
-                return JObject.Parse(json);
+                using (JsonTextReader reader = CreateSettingsReader(json))
+                {
+                    JObject root = JObject.Load(reader);
+                    // Check for extra input as JObject.Parse does.
+                    if (reader.Read() && reader.TokenType != JsonToken.Comment)
+                        throw new JsonReaderException("Additional text after the feature-module settings object.");
+                    return root;
+                }
             }
             catch (JsonReaderException)
             {
@@ -229,7 +236,7 @@ namespace KingmakerGunslinger.FeatureModules
 
             try
             {
-                using (var reader = new JsonTextReader(new StringReader(normalized)))
+                using (JsonTextReader reader = CreateSettingsReader(normalized))
                 {
                     if (!reader.Read() || reader.TokenType != JsonToken.StartObject) return null;
                     int numberIndex = 0;
@@ -273,6 +280,16 @@ namespace KingmakerGunslinger.FeatureModules
                 return null;
             }
             return null;
+        }
+
+        private static JsonTextReader CreateSettingsReader(string json)
+        {
+            // Settings contain no date fields. Unknown JSON strings must not
+            // be converted into timestamps before the schema is classified.
+            return new JsonTextReader(new StringReader(json))
+            {
+                DateParseHandling = DateParseHandling.None
+            };
         }
 
         private static string NormalizeRecoveryNumbers(string json, List<string> numbers)
