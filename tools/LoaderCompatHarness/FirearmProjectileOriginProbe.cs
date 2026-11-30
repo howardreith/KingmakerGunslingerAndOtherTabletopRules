@@ -43,9 +43,7 @@ namespace KmgLoaderCompatHarness
         private IEnumerable<object> ObserveProjectile(string label, BlueprintItemWeapon item, bool firearm, JObject row)
         {
             Game.Instance.IsPaused = true;
-            bool clear = ClearLine(17d / FeetPerMeter, true, out Vector3 from, out Vector3 to);
-            if (!clear && !ClearLine(17d / FeetPerMeter, false, out from, out to))
-                throw new InvalidOperationException("No walkable visible projectile lane for " + label);
+            float clearance = FindProjectileLane(out Vector3 from, out Vector3 to);
             UnitEntityData actor = Gunslinger("ProjectileWitness", from, 1, 20);
             UnitEntityData target = SpawnHostile(actor, to);
             actor.IsBrainActive = false;
@@ -68,7 +66,7 @@ namespace KmgLoaderCompatHarness
             row["baseAttackBonus"] = actor.Stats.BaseAttackBonus.ModifiedValue;
             row["camera"] = camera.name;
             row["screenPixels"] = new JArray(Screen.width, Screen.height);
-            row["requestedLaneClear"] = clear;
+            row["minimumBystanderDistanceMeters"] = clearance;
             yield return GameSeconds(0.5);
             Capture(label + "-before");
             yield return GameSeconds(0.1);
@@ -109,6 +107,40 @@ namespace KmgLoaderCompatHarness
             target.Dispose();
             spawned.Remove(actor);
             spawned.Remove(target);
+        }
+
+        private static float FindProjectileLane(out Vector3 from, out Vector3 to)
+        {
+            const float length = 5.18f;
+            Vector3 anchor = Game.Instance.Player.MainCharacter.Value.Position;
+            var bystanders = Game.Instance.State.Units.Where(unit => unit?.View != null).ToArray();
+            float best = float.NegativeInfinity;
+            from = to = Vector3.zero;
+            foreach (float offset in new[] { 5f, 9f, 13f, 17f })
+            {
+                for (int sector = 0; sector < 12; sector++)
+                {
+                    float angle = sector * Mathf.PI / 6f;
+                    Vector3 radial = new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle));
+                    Vector3 start = ObstacleAnalyzer.GetNearestNode(anchor + radial * offset).clampedPosition;
+                    if (!ObstacleAnalyzer.IsPointInsideNavMesh(start)) continue;
+                    for (int direction = 0; direction < 8; direction++)
+                    {
+                        float heading = direction * Mathf.PI / 4f;
+                        Vector3 end = start + new Vector3(Mathf.Cos(heading), 0f, Mathf.Sin(heading)) * length;
+                        Vector3 reached = ObstacleAnalyzer.TraceAlongNavmesh(start, end);
+                        if (new Vector2(reached.x - end.x, reached.z - end.z).magnitude > 0.05f) continue;
+                        float clearance = bystanders.Min(unit => Mathf.Min(unit.DistanceTo(start),
+                            unit.DistanceTo(Vector3.Lerp(start, reached, 0.5f)), unit.DistanceTo(reached)));
+                        if (clearance <= best) continue;
+                        best = clearance;
+                        from = start;
+                        to = reached;
+                    }
+                }
+            }
+            if (best < 3f) throw new InvalidOperationException("No walkable projectile lane clears bystanders by three meters.");
+            return best;
         }
 
         private sealed class ProjectileLaunchTrace : IDisposable
@@ -201,7 +233,7 @@ namespace KmgLoaderCompatHarness
                         new JObject { ["name"] = renderer.name, ["enabled"] = renderer.enabled,
                             ["active"] = renderer.gameObject.activeInHierarchy }))
                 });
-                if (elapsed == 0 || elapsed == 1 || elapsed == 3) capture("flight-" + elapsed);
+                if (elapsed <= 3) capture("flight-" + elapsed);
             }
 
             internal bool FromRoll(Kingmaker.RuleSystem.Rules.RuleAttackRoll roll)
