@@ -544,6 +544,36 @@ namespace KingmakerGunslinger.DomainTests
                 "The expected cleanup observation can still be consumed separately from test failure.");
         }
 
+        internal static void RetainedLateBaselineKeepsCalculatorAssertion()
+        {
+            const string owner = "negative-registration-lateUnreadablePack";
+            const string key = "KMG.TurnUndead.PaladinExtra.Name";
+            const string missing = "healthy: localization baseline CurrentPack is unreadable for " + key;
+            const string collision = "healthy: paladin extra-route localization collision: drift: InvalidOperationException: Localization key collision for '" + key + "'.";
+            const string calculator = "a healthy cleric donor did not keep its CotW channel progression";
+            JToken row = Probes("20261129T185835Z")["cotw-registration-boundary-stop"]["registrationBoundaryStop"]
+                ["negativeControls"]["lateUnreadablePack"];
+            JToken wrapper = row["wrapper"];
+            string[] cleanup = row["cleanupFailures"].Values<string>().ToArray();
+            string refusal = (string)row["nextProbeRefusal"];
+            string[] originalChild = ((string)wrapper["testFailure"]).Split(new[] { " | " }, StringSplitOptions.None);
+            string[] originalWrapper = ((string)row["testFailure"]).Split(new[] { " | " }, StringSplitOptions.None);
+            string planned = TurnUndeadObserverRules.ObservedPrefix + collision;
+            string[] observations = { missing };
+            Func<IList<string>, IList<string>, List<string>> judge = (child, enclosing) =>
+            {
+                var forwarded = TurnUndeadObserverRules.LateBaselineTestFailures(owner, child, observations, planned, false);
+                return TurnUndeadObserverRules.LateBaselineTestFailures(owner, enclosing.Concat(forwarded).ToArray(), observations, planned, true);
+            };
+            Assertions.True(Refused(refusal) && cleanup.Length == 1 && cleanup[0].Contains(missing),
+                "The retained cleanup report names the unreadable late pack and refused slot reuse.");
+            Assertions.True(judge(originalChild, originalWrapper).Count == 0, "The retained late-baseline row passes.");
+            Assertions.True(judge(originalChild.Concat(new[] { calculator }).ToArray(), originalWrapper).SequenceEqual(new[] { calculator }),
+                "An independent calculator assertion reaches the enclosing verdict with the same cleanup and refusal.");
+            Assertions.True(judge(originalChild, originalWrapper.Concat(new[] { calculator }).ToArray()).SequenceEqual(new[] { calculator }),
+                "An independent assertion at the enclosing boundary also survives.");
+        }
+
         private sealed class Target
         {
             internal string Name;

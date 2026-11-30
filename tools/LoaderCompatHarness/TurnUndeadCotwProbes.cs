@@ -673,8 +673,8 @@ namespace KmgLoaderCompatHarness
         private string withheldDescription;
         /// <summary>Controlled input for the registration stop check: one named key absent from one pack of the baseline read.</summary>
         private string registrationBaselineMissingKey;
-        internal static string MissingTextKeyObservation(string key, string pack) =>
-            "entry: required Turn text key " + key + " missing from localization pack " + pack + ", so registration would write it into the live pack";
+        internal static string MissingTextKeyObservation(string key, string pack, string stage = "entry") =>
+            stage + ": required Turn text key " + key + " missing from localization pack " + pack + ", so registration would write it into the live pack";
         /// <summary>Controlled input for the registration stop check: the live Turn text baseline read as empty.</summary>
         private bool registrationEmptyTextBaseline;
         internal const string MissingKeyControl = "KMG.TurnUndead.Duration";
@@ -692,14 +692,17 @@ namespace KmgLoaderCompatHarness
         private const string RejectedPaladinBaseline = "rejectedPaladinBaseline";
         private const string LateUnreadablePack = "lateUnreadablePack";
         private string registrationCollisionKey, registrationStopCase, registrationLateBaselineFault;
+        private const string LateMissingDuration = "lateMissingDuration";
+        private bool registrationRemoveLateDuration;
         private string[] registrationExpectedForwardedFailures;
-        internal static string UnreadablePackObservation(string pack) =>
-            "entry: localization pack " + pack + " is present but its string dictionary cannot be read, so registration would be refused after allocating objects";
-        internal static string ConflictingTextValueObservation(string key, IList<string> packs) =>
-            "entry: required Turn text key " + key + " has different values in localization packs " + string.Join(", ", packs.ToArray()) + ", so registration would be refused after allocating objects";
+        internal static string UnreadablePackObservation(string pack, string stage = "entry") =>
+            stage + ": localization pack " + pack + " is present but its string dictionary cannot be read, so registration would be refused after allocating objects";
+        internal static string ConflictingTextValueObservation(string key, IList<string> packs, string stage = "entry") =>
+            stage + ": required Turn text key " + key + " has different values in localization packs " + string.Join(", ", packs.ToArray()) + ", so registration would be refused after allocating objects";
         internal static string ForeignExtraObservation(string description) =>
             "entry: extra-route object " + description + " is not part of the live registration's extra child";
-        internal const string EmptyTextBaselineObservation = "entry: the live Turn text baseline is empty or unreadable (0 keys), so a live localization write could not be detected";
+        private const string EmptyTextBaselineDescription = ": the live Turn text baseline is empty or unreadable (0 keys), so a live localization write could not be detected";
+        internal const string EmptyTextBaselineObservation = "entry" + EmptyTextBaselineDescription;
         /// <summary>Controlled leak for the registration stop check: one extra calculator instance during the copy check.</summary>
         private bool registrationInjectCalculatorLeak;
         private UnityEngine.Object injectedLeak;
@@ -1163,7 +1166,8 @@ namespace KmgLoaderCompatHarness
             var packInputs = LiveTurnTextInputs();
             var readable = TurnTextPacks(packInputs, out List<string> unreadablePacks);
             var textBefore = TurnTexts(readable);
-            List<string> packs = readable.Select(pack => pack.Key).ToList();
+            List<string> entryPacks = readable.Select(pack => pack.Key).ToList();
+            List<string> packs = entryPacks;
             List<string> requiredKeys = RequiredTurnTextKeys(liveSet);
             List<string> baselineFailures = EntryTurnTextFailures(textBefore, packs, unreadablePacks, requiredKeys);
             var view = new Dictionary<string, string>(textBefore, StringComparer.Ordinal);
@@ -1436,15 +1440,32 @@ namespace KmgLoaderCompatHarness
                     steps["registrationsStarted"] = ++registrationsStarted;
                     return register.Invoke(null, new object[] { library, registry });
                 };
+                // Re-read before every factory call, including the iterations after a frame yield. Check the
+                // original baseline before a deliberate collision substitutes its private packs.
+                string stage = "before " + kind;
+                var currentInputs = LiveTurnTextInputs();
+                ObserveRegistrationText(stage, currentInputs, textBefore, entryPacks, requiredKeys);
+                IDictionary<string, string> privateCurrent = null;
+                if (!stoppedOnCleanupFailure && registrationRemoveLateDuration && kind == "duplicateFx")
+                {
+                    var current = currentInputs.Single(pack => pack.Key == "CurrentPack");
+                    privateCurrent = new Dictionary<string, string>(current.Value, StringComparer.Ordinal);
+                    row["privateDurationRemoved"] = privateCurrent.Remove(MissingKeyControl);
+                    var privateInputs = currentInputs.Select(pack => pack.Key == current.Key
+                        ? new KeyValuePair<string, IDictionary<string, string>>(pack.Key, privateCurrent) : pack);
+                    ObserveRegistrationText(stage, privateInputs, textBefore, entryPacks, requiredKeys);
+                }
                 try
                 {
-                    isolatedSet = kind == "healthy" && registrationCollisionKey != null
-                        ? RegisterWithPrivateCollision(registrationCollisionKey, invoke, row)
-                        : invoke();
+                    if (!stoppedOnCleanupFailure)
+                        isolatedSet = kind == "healthy" && registrationCollisionKey != null
+                            ? RegisterWithPrivateCollision(registrationCollisionKey, invoke, row)
+                            : invoke();
                 }
                 catch (TargetInvocationException e) { thrown = (e.InnerException ?? e).GetType().Name + ": " + (e.InnerException ?? e).Message; }
                 if (!invoked)
                 {
+                    if (privateCurrent != null) row["privateDurationStillMissing"] = !privateCurrent.ContainsKey(MissingKeyControl);
                     steps["registrationsStarted"] = registrationsStarted;
                     runs[kind] = row;
                     observeLive(kind, liveState());
@@ -1759,7 +1780,7 @@ namespace KmgLoaderCompatHarness
                 var negativeCases = new JObject();
                 cases["negativeControls"] = negativeCases;
                 string[] casesToCheck = { "baselineUnreadablePack", "lostForeignExtra", "coreTextCollision", "paladinExtraTextCollision",
-                    RejectedPaladinBaseline, LateUnreadablePack };
+                    RejectedPaladinBaseline, LateUnreadablePack, LateMissingDuration };
                 foreach (object wait in CotwRegistrationNegativeControls(negativeCases, casesToCheck, false)) yield return wait;
             }
         }
@@ -1782,14 +1803,16 @@ namespace KmgLoaderCompatHarness
             foreach (string kind in casesToCheck)
             {
                 bool baselineCase = LateCollisionBaselineCase(kind);
+                bool missingDuration = kind == LateMissingDuration;
                 string key = kind == "coreTextCollision" ? ClericNameKey
                     : kind == "paladinExtraTextCollision" || baselineCase ? PaladinExtraNameKey : null;
-                bool wrapped = key == null || (baselineCase && !forwardBaselineFailure);
+                bool wrapped = (key == null && !missingDuration) || (baselineCase && !forwardBaselineFailure);
                 var child = new TurnUndeadProbe(wrapped ? "cotw-registration-boundary-stop" : "cotw-registration-boundary")
                 {
                     registrationStopCase = wrapped ? kind : null,
                     registrationCollisionKey = wrapped ? null : key,
-                    registrationLateBaselineFault = baselineCase && forwardBaselineFailure ? kind : null
+                    registrationLateBaselineFault = baselineCase && forwardBaselineFailure ? kind : null,
+                    registrationRemoveLateDuration = missingDuration
                 };
                 var slot = new ProbeSlot();
                 childSlots.Add(slot);
@@ -1810,20 +1833,37 @@ namespace KmgLoaderCompatHarness
                 string[] expected;
                 var evidence = new JObject();
                 IReadOnlyList<string> independent = new string[0];
+                string[] plannedBaseline = !baselineCase ? new string[0] : kind == LateUnreadablePack
+                    ? new[] { BaselinePackFailure("CurrentPack", key, "unreadable") }
+                    : new[] { BaselinePackFailure("CurrentPack", key, "rejected"), BaselinePackFailure("CurrentPackFast", key, "rejected") };
                 if (baselineCase && !forwardBaselineFailure)
                 {
                     JToken row = childResult["registrationBoundaryStop"]?[kind];
                     evidence["wrapper"] = row;
                     string wrappedKey = TurnUndeadObserverRules.WrappedKey(owner, owner);
-                    string[] named = kind == LateUnreadablePack
-                        ? new[] { BaselinePackFailure("CurrentPack", key, "unreadable") }
-                        : new[] { BaselinePackFailure("CurrentPack", key, "rejected"), BaselinePackFailure("CurrentPackFast", key, "rejected") };
-                    expected = named.Select(fault => TurnUndeadObserverRules.ChildEntry(wrappedKey, ObservedPrefix + fault)).ToArray();
+                    expected = plannedBaseline.Select(fault => TurnUndeadObserverRules.ChildEntry(wrappedKey, ObservedPrefix + fault)).ToArray();
+                    independent = TurnUndeadObserverRules.LateBaselineTestFailures(owner, child.problems, plannedBaseline,
+                        ExpectedRegistrationCollision(key), true);
                     verified = row != null && (int?)row["registrationsStarted"] == 0 &&
                         (string)row["stoppedAfter"] == "localization baseline" &&
                         (bool?)row["registration"]?["privateBaselineFaultApplied"] == true &&
                         row["registration"]?["privateCollisionKey"] == null && !row["consumed"].Any() &&
                         (bool?)row["isolationRestored"] == false && ((string)row["nextProbeRefusal"])?.Contains("isolation was not restored") == true;
+                }
+                else if (missingDuration)
+                {
+                    string observation = MissingTextKeyObservation(MissingKeyControl, "CurrentPack", "before duplicateFx");
+                    expected = new[] { ObservedPrefix + observation };
+                    var boundary = childResult["registrationBoundary"];
+                    var rows = boundary?["fullRegistration"];
+                    var row = rows?["duplicateFx"];
+                    evidence["registration"] = row;
+                    evidence["registrationsStarted"] = boundary?["registrationsStarted"];
+                    evidence["stoppedAfter"] = boundary?["stoppedAfter"];
+                    verified = (int?)boundary?["registrationsStarted"] == 1 && (string)boundary?["stoppedAfter"] == "localization baseline" &&
+                        (string)rows?["healthy"]?["extraRouteStatus"] == "present" &&
+                        (bool?)row?["privateDurationRemoved"] == true && (bool?)row?["privateDurationStillMissing"] == true;
+                    independent = TurnUndeadObserverRules.IndependentRegistrationTestFailures(child.problems, new[] { observation });
                 }
                 else if (key == null)
                 {
@@ -1843,8 +1883,7 @@ namespace KmgLoaderCompatHarness
                 {
                     string failure = "InvalidOperationException: Localization key collision for '" + key + "'.";
                     bool core = kind == "coreTextCollision";
-                    expected = new[] { ObservedPrefix + (core ? "healthy: core registration localization collision: "
-                        : "healthy: paladin extra-route localization collision: drift: ") + failure };
+                    expected = new[] { ExpectedRegistrationCollision(key) };
                     JToken boundary = childResult["registrationBoundary"];
                     JToken row = boundary?["fullRegistration"]?["healthy"];
                     int? started = (int?)boundary?["registrationsStarted"];
@@ -1859,14 +1898,13 @@ namespace KmgLoaderCompatHarness
                         (int?)row["privateObjectsLiveAfterRelease"] == 0 && !row["turnObjectsOutsideResult"].Any() &&
                         (core ? (string)row["thrown"] == failure && row["extraRouteStatus"] == null
                             : (string)row["thrown"] == null && (string)row["extraRouteStatus"] == "drift: " + failure);
-                    if (!forwardBaselineFailure)
-                    {
-                        independent = TurnUndeadObserverRules.RegistrationCollisionTestFailures(child.problems,
+                    independent = forwardBaselineFailure
+                        ? TurnUndeadObserverRules.LateBaselineTestFailures(owner, child.problems, plannedBaseline, expected[0], false)
+                        : TurnUndeadObserverRules.RegistrationCollisionTestFailures(child.problems,
                             new[] { expected[0].Substring(ObservedPrefix.Length) }, !core && verified, (string)row?["feat"],
                             (string)row?["fleeing"], ResolvedRegistrationActions(row), (string)row?["dcSummary"]);
-                        problems.AddRange(independent.Select(problem => owner + ": " + problem));
-                    }
                 }
+                problems.AddRange(independent);
                 AdoptSurvivors(child);
                 verified = verified && child.isolatedObjects.Count == 0 && !outcome.IsolationRestored &&
                     outcome.Cleanup.Attempted.Contains("isolated CotW fixture") &&
@@ -2194,6 +2232,28 @@ namespace KmgLoaderCompatHarness
 
         private static bool LateCollisionBaselineCase(string kind) => kind == RejectedPaladinBaseline || kind == LateUnreadablePack;
 
+        private static string ExpectedRegistrationCollision(string key) => ObservedPrefix +
+            (key == ClericNameKey ? "healthy: core registration localization collision: "
+                : "healthy: paladin extra-route localization collision: drift: ") +
+            "InvalidOperationException: Localization key collision for '" + key + "'.";
+
+        private void ObserveRegistrationText(string stage, IEnumerable<KeyValuePair<string, IDictionary<string, string>>> inputs,
+            IDictionary<string, string> original, IList<string> originalPacks, IList<string> requiredKeys)
+        {
+            var readable = TurnTextPacks(inputs, out List<string> unreadable);
+            List<string> names = readable.Select(pack => pack.Key).ToList();
+            Dictionary<string, string> now = TurnTexts(readable);
+            foreach (string failure in EntryTurnTextFailures(now, names, unreadable, requiredKeys, stage))
+                ObserveRestorationFailure(failure);
+            foreach (string pack in originalPacks.Except(names).Except(unreadable))
+                ObserveRestorationFailure(stage + ": the original localization pack " + pack + " is absent");
+            foreach (string pack in names.Except(originalPacks))
+                ObserveRestorationFailure(stage + ": an unexpected localization pack " + pack + " is present");
+            foreach (var originalEntry in original)
+                if (now.TryGetValue(originalEntry.Key, out string value) && value != originalEntry.Value)
+                    ObserveRestorationFailure(stage + ": original Turn text changed at " + originalEntry.Key);
+        }
+
         private static string BaselinePackFailure(string pack, string key, string reason) =>
             "healthy: localization baseline " + pack + " is " + reason + " for " + key;
 
@@ -2291,12 +2351,12 @@ namespace KmgLoaderCompatHarness
 
         /// <summary>Registration requires every key in each pack, with matching values across packs.</summary>
         private static List<string> EntryTurnTextFailures(IDictionary<string, string> texts, IList<string> packs,
-            IEnumerable<string> unreadable, IEnumerable<string> requiredKeys)
+            IEnumerable<string> unreadable, IEnumerable<string> requiredKeys, string stage = "entry")
         {
-            var failures = unreadable.Select(UnreadablePackObservation).ToList();
+            var failures = unreadable.Select(pack => UnreadablePackObservation(pack, stage)).ToList();
             if (texts.Count == 0)
             {
-                failures.Add(EmptyTextBaselineObservation);
+                failures.Add(stage + EmptyTextBaselineDescription);
                 return failures;
             }
             foreach (string key in requiredKeys)
@@ -2304,10 +2364,15 @@ namespace KmgLoaderCompatHarness
                 var values = new HashSet<string>(StringComparer.Ordinal);
                 foreach (string pack in packs)
                 {
-                    if (texts.TryGetValue(pack + "/" + key, out string value)) values.Add(value);
-                    else failures.Add(MissingTextKeyObservation(key, pack));
+                    if (texts.TryGetValue(pack + "/" + key, out string value))
+                    {
+                        if (string.IsNullOrEmpty(value))
+                            failures.Add(stage + ": required Turn text key " + key + " has no value in localization pack " + pack);
+                        else values.Add(value);
+                    }
+                    else failures.Add(MissingTextKeyObservation(key, pack, stage));
                 }
-                if (values.Count > 1) failures.Add(ConflictingTextValueObservation(key, packs));
+                if (values.Count > 1) failures.Add(ConflictingTextValueObservation(key, packs, stage));
             }
             return failures;
         }

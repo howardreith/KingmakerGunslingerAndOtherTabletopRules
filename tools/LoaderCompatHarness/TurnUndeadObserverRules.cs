@@ -345,12 +345,30 @@ namespace KmgLoaderCompatHarness
             return resolved.Length == 8 && resolved.All(action => action == "resolvable");
         }
 
+        // Planned cleanup observations and the tested wrapper's resulting refusal diagnostics each belong to a
+        // known case. Discount them at their own boundary and keep every independent test assertion.
+        internal static List<string> LateBaselineTestFailures(string owner, IList<string> testProblems,
+            IList<string> plannedObservations, string plannedCollision, bool enclosing)
+        {
+            IList<string> expectedProblems = enclosing
+                ? ControlledFaultsVerdict(owner, plannedObservations.Select(problem => ObservedPrefix + problem).ToArray(),
+                    new[] { plannedCollision }, false, out _)
+                : plannedObservations;
+            return IndependentRegistrationTestFailures(testProblems, expectedProblems);
+        }
+
         // Remove at most one occurrence of each predetermined test assertion. Cleanup is judged separately.
-        internal static List<string> RegistrationCollisionTestFailures(IList<string> childProblems, IList<string> expectedProblems,
-            bool checkCore, string feat, string flight, IEnumerable<string> actions, string progression)
+        internal static List<string> IndependentRegistrationTestFailures(IList<string> childProblems, IList<string> expectedProblems)
         {
             var failures = new List<string>(childProblems);
             foreach (string expected in expectedProblems) failures.Remove(expected);
+            return failures;
+        }
+
+        internal static List<string> RegistrationCollisionTestFailures(IList<string> childProblems, IList<string> expectedProblems,
+            bool checkCore, string feat, string flight, IEnumerable<string> actions, string progression)
+        {
+            var failures = IndependentRegistrationTestFailures(childProblems, expectedProblems);
             if (checkCore && !RegistrationCoreIntact(feat, flight, actions, progression))
                 failures.Add("the optional fallback did not preserve the feat, flight buff, eight actions and native core progression: " + progression);
             return failures;
