@@ -1,6 +1,6 @@
 {
   "name": "turn-undead-cold-load-coverage",
-  "description": "Guarded vanilla seed, load-start trace, and actual runner controls for timeout and disposal failure.",
+  "description": "Guarded vanilla seed, load-start trace, and actual runner controls for step timeout, disposal failure and run abort.",
   "ownerMods": [],
   "fixtureSaves": [
     "KMCS_AFTER_NORMAL_012_MODONLY.zks"
@@ -54,9 +54,6 @@
       "gameArguments": [
         "locale=enGB"
       ],
-      "expectHarnessFailure": [
-        "step timeout after 0.25s"
-      ],
       "harness": {
         "save": "$written:kmgturnundeadmid",
         "steps": [
@@ -77,20 +74,13 @@
             "seconds": 0
           }
         ]
-      }
+      },
+      "expectTurnColdReloadControl": "timeout"
     },
     {
       "label": "reload-disposal-failure",
       "gameArguments": [
         "locale=enGB"
-      ],
-      "expectHarnessFailure": [
-        "controlled reload probe failure",
-        "controlled cold observer disposal failure",
-        "the launch stops here"
-      ],
-      "expectStepsNotRun": [
-        "after-disposal-failure"
       ],
       "harness": {
         "save": "$written:kmgturnundeadmid",
@@ -110,6 +100,36 @@
           {
             "op": "wait",
             "label": "after-disposal-failure",
+            "seconds": 0
+          }
+        ]
+      },
+      "expectTurnColdReloadControl": "disposal-failure"
+    },
+    {
+      "label": "reload-abort",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectTurnColdReloadControl": "abort",
+      "harness": {
+        "save": "$written:kmgturnundeadmid",
+        "steps": [
+          {
+            "op": "expectLoadedFrom",
+            "match": "kmgturnundeadmid"
+          },
+          {
+            "op": "kmgTurnUndead",
+            "label": "abort",
+            "match": "final-reload",
+            "type": "cold-abort-disposal-failure",
+            "timeoutSeconds": 65,
+            "continueOnFailure": true
+          },
+          {
+            "op": "wait",
+            "label": "after-abort",
             "seconds": 0
           }
         ]

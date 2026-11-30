@@ -381,3 +381,70 @@ function Stop-LcOwnedProcess($Process, $Paths) {
 
 # The session transaction: new-session admission, verified completion, retention on failure.
 . (Join-Path $PSScriptRoot 'LoaderCompat.Transaction.ps1')
+
+# The negative Turn reload controls deliberately leave the harness failed. Qualify only their exact structured
+# outcome and step sequence so any independent probe, cleanup, retry or continuation failure still fails the session.
+function Get-LcTurnColdReloadProblems([string]$Control, $Result, [object[]]$Events) {
+    switch -CaseSensitive ($Control) {
+        'timeout' { $testFailure = 'step timeout after 0.25s' }
+        'disposal-failure' { $testFailure = 'controlled reload probe failure' }
+        'abort' { $testFailure = 'the run ended: controlled run timeout at stage Steps step 1' }
+        default { return "Unknown Turn Undead cold reload control '$Control'" }
+    }
+    $releasedAtStep = $Control -ceq 'timeout'
+    $observer = 'Turn Undead cold observer'
+    $preparation = 'expectLoadedFrom(kmgturnundeadmid)'
+    $reload = "kmgTurnUndead[$Control](final-reload)"
+    $sentinel = "wait[after-$Control]"
+    $coldDisposalError = "${observer}: InvalidOperationException: controlled cold observer disposal failure"
+    $stepError = if ($releasedAtStep) { $testFailure } else { "$testFailure; cleanup failed: $coldDisposalError" }
+    $launchError = "${reload}: $stepError"
+    if ($Control -ceq 'disposal-failure') {
+        $launchError += " || ${reload}: the launch stops here; what the step's probe owned could not all be released"
+    }
+
+    $retry = Get-LcReportValue $Result 'turnColdLoadReleasedAtLaunchEnd'
+    $expectedRetry = if (!$releasedAtStep) { $true }
+    if ($Result.status -cne 'failed' -or $Result.failure -cne $launchError -or
+        (Get-LcReportValue $Result 'isolationRestored') -cne $releasedAtStep -or
+        (Get-LcReportValue $Result 'turnColdLoadReleased') -cne $true -or $retry -cne $expectedRetry) {
+        "Turn cold reload [$Control] has an unexpected launch failure, isolation or release/retry outcome: $($Result.failure)"
+    }
+
+    $expectedSteps = @($preparation, $reload)
+    if ($releasedAtStep) { $expectedSteps += $sentinel }
+    $steps = Get-LcReportValue $Result 'steps'
+    if ($steps -isnot [array] -or ($steps.step -join '|') -cne ($expectedSteps -join '|')) {
+        "Turn cold reload [$Control] lacks the required preparation, reload or continuation results"
+    } else {
+        if ($steps[1].status -cne 'Failed' -or $steps[1].failure -cne $stepError -or
+            $null -ne $steps[1].expectedFailure -or $steps[1].isolationRestored -cne $releasedAtStep -or
+            (Get-LcReportValue $steps[1] 'coldObserverOwnedAfterCleanup') -cne (!$releasedAtStep) -or
+            @($steps | Where-Object { $_.step -cne $reload -and
+                ($_.status -cne 'Done' -or $_.isolationRestored -cne $true -or $null -ne $_.failure -or $null -ne $_.expectedFailure) }).Count) {
+            "Turn cold reload [$Control] has an unexpected step verdict or retained observer ownership"
+        }
+    }
+
+    $probeKey = "kmgTurnUndead_$Control"
+    $termination = Get-LcReportValue (Get-LcReportValue $Result $probeKey) 'termination'
+    $cleanupFailures = Get-LcReportValue $termination 'cleanupFailures'
+    $expectedCleanup = @()
+    if (!$releasedAtStep) { $expectedCleanup += $coldDisposalError }
+    if (!$termination -or $termination.step -cne "1|$probeKey" -or $termination.testFailure -cne $testFailure -or
+        $termination.passed -cne $false -or $termination.isolationRestored -cne $releasedAtStep -or
+        @($termination.cleanupAttempted | Where-Object { $_ -ceq $observer }).Count -ne 1 -or
+        $cleanupFailures -isnot [array] -or $cleanupFailures.Count -ne $expectedCleanup.Count -or
+        ($cleanupFailures -join '|') -cne ($expectedCleanup -join '|')) {
+        "Turn cold reload [$Control] has an unexpected termination failure or cleanup report: $($cleanupFailures -join ' | ')"
+    }
+
+    $stepEvents = @($Events | Where-Object { $_.event -cin @('stepBegin', 'stepDone', 'stepFailed', 'isolationNotRestored') } |
+        ForEach-Object { "$($_.event) $($_.detail)" })
+    $expectedEvents = @("stepBegin $preparation", "stepDone $preparation", "stepBegin $reload", "stepFailed ${reload}: $stepError")
+    if ($releasedAtStep) { $expectedEvents += @("stepBegin $sentinel", "stepDone $sentinel") }
+    else { $expectedEvents += "isolationNotRestored $reload" }
+    if (($stepEvents -join "`n") -cne ($expectedEvents -join "`n")) {
+        "Turn cold reload [$Control] has an unexpected continuation event sequence"
+    }
+}
