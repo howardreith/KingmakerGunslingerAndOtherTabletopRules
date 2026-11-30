@@ -1,6 +1,6 @@
 {
  "schemaVersion": 1,
- "source": "HISTORICAL DATA: Community KingmakerDataminer 2.1.4 blueprint archive (sha256 6ddf3397...df60). Not yet re-checked against the installed 2.1.7b library; the 2.1.7b undead census is pending (docs/TURN-UNDEAD-IMPLEMENTATION-RECORD.md). Rows record reviewed classification decisions for these historical identities.",
+ "source": "Historical unit rows from the community KingmakerDataminer 2.1.4 archive (SHA-256 6ddf3397...df60). The installed 2.1.7b census and identity reconciliation are separate evidence. Expected classifications are the current reviewed policy, including the six owner-approved martial cyclops exceptions.",
  "rule": "UndeadType reached through UndeadClass levels, a direct UndeadType fact, or an undead feature list.",
  "rows": [
   {
@@ -12,8 +12,8 @@
    "intelligence": 3,
    "brain": "CyclopBrain",
    "identityFacts": [],
-   "expectedMind": "Mindless",
-   "reviewReason": "mindless family (Bestiary Int -)"
+   "expectedMind": "Intelligent",
+   "reviewReason": "Owner-approved application of the intelligent dread zombie cyclops in Paizo Pathfinder Adventure Path #33, pp. 18–19, to this exact Kingmaker variant."
   },
   {
    "unit": "bcef8ede9659d704db2d3b40f78cfcd2",
@@ -374,8 +374,8 @@
    "intelligence": 10,
    "brain": "CyclopBrain",
    "identityFacts": [],
-   "expectedMind": "Mindless",
-   "reviewReason": "mindless family (Bestiary Int -)"
+   "expectedMind": "Intelligent",
+   "reviewReason": "Owner-approved application of the intelligent dread zombie cyclops in Paizo Pathfinder Adventure Path #33, pp. 18–19, to this exact Kingmaker variant."
   },
   {
    "unit": "3fefbe1243265274f89e0280fb87a31b",
@@ -386,8 +386,8 @@
    "intelligence": 6,
    "brain": "CyclopBrain",
    "identityFacts": [],
-   "expectedMind": "Mindless",
-   "reviewReason": "mindless family (Bestiary Int -)"
+   "expectedMind": "Intelligent",
+   "reviewReason": "Owner-approved application of the intelligent dread zombie cyclops in Paizo Pathfinder Adventure Path #33, pp. 18–19, to this exact Kingmaker variant."
   },
   {
    "unit": "037c02096637e864ebe2da0fc1122f70",
@@ -398,8 +398,8 @@
    "intelligence": 10,
    "brain": "CyclopBrain",
    "identityFacts": [],
-   "expectedMind": "Mindless",
-   "reviewReason": "mindless family (Bestiary Int -)"
+   "expectedMind": "Intelligent",
+   "reviewReason": "Owner-approved application of the intelligent dread zombie cyclops in Paizo Pathfinder Adventure Path #33, pp. 18–19, to this exact Kingmaker variant."
   },
   {
    "unit": "fe662d20a0272bb4ea66bef675b4b52d",
@@ -458,8 +458,8 @@
    "intelligence": 10,
    "brain": "CyclopBrain",
    "identityFacts": [],
-   "expectedMind": "Mindless",
-   "reviewReason": "mindless family (Bestiary Int -)"
+   "expectedMind": "Intelligent",
+   "reviewReason": "Owner-approved application of the intelligent dread zombie cyclops in Paizo Pathfinder Adventure Path #33, pp. 18–19, to this exact Kingmaker variant."
   },
   {
    "unit": "b25195b4392405e47b622cda9361d813",
@@ -482,8 +482,8 @@
    "intelligence": 6,
    "brain": "CyclopBrain",
    "identityFacts": [],
-   "expectedMind": "Mindless",
-   "reviewReason": "mindless family (Bestiary Int -)"
+   "expectedMind": "Intelligent",
+   "reviewReason": "Owner-approved application of the intelligent dread zombie cyclops in Paizo Pathfinder Adventure Path #33, pp. 18–19, to this exact Kingmaker variant."
   },
   {
    "unit": "910c593b52847ba45bcd165efafabcbf",

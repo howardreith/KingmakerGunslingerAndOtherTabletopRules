@@ -118,6 +118,9 @@ namespace KingmakerGunslinger.TurnUndead
         private const string ChampionEvidence =
             "Skeletal champion stat block (UndeadClass with Fighter/Barbarian levels); Bestiary skeletal champion has Int 9 and is not mindless; shares the ordinary Skeleton unit type.";
 
+        private const string MartialCyclopsEvidence =
+            "Owner-approved application of the intelligent dread zombie cyclops in Paizo Pathfinder Adventure Path #33, pp. 18–19, to this exact Kingmaker variant.";
+
         private static readonly Dictionary<string, UnitException> Units =
             new Dictionary<string, UnitException>(StringComparer.Ordinal)
         {
@@ -152,13 +155,13 @@ namespace KingmakerGunslinger.TurnUndead
                 "The skeleton created by the native Animate Dead spell (AnimateDead 4b76d32f, UndeadSummonAnimate 4c155698, FionnAnimateDeadAbility b27a8af7 spawn it). Animate Dead creates mindless skeletons; its class levels scale Hit Dice and do not make it a skeletal champion.") },
             { "7237a32613fe55e479d1141682f2bbd4", Intelligent("CR11_GraveknightSummoned",
                 "Graveknight (Int 15 tabletop) carried under the Skeleton unit type.") },
-            // Dread zombie cyclopes outside the CyclopZombie unit type.
-            { "b421201cd8ab9af4a933602aa0786500", new UnitException(TurnUndeadMind.Mindless,
-                "ZombieLairDreadZombieCyclop", false,
-                "Dread zombie cyclops (zombie family) registered under the living Cyclop unit type.") },
-            { "ce2d24dec712e094d94c336053abeb57", new UnitException(TurnUndeadMind.Mindless,
-                "CR14_DreadZombieCyclopGreat", false,
-                "Greater dread zombie cyclops (zombie family) with no unit type.") },
+            // Owner-approved application to these six adaptations, including two outside the CyclopZombie unit type.
+            { "037c02096637e864ebe2da0fc1122f70", Intelligent("CR11_DreadZombieCyclopFighter", MartialCyclopsEvidence) },
+            { "3fefbe1243265274f89e0280fb87a31b", Intelligent("CR10_DreadZombieCyclopFighter", MartialCyclopsEvidence) },
+            { "772a2f0e7584047488f574e783389f6a", Intelligent("UndeadCyclops", MartialCyclopsEvidence) },
+            { "b421201cd8ab9af4a933602aa0786500", Intelligent("ZombieLairDreadZombieCyclop", MartialCyclopsEvidence) },
+            { "bad3213a31f643a4c947766f489f7b4d", Intelligent("DreadZombieCyclop", MartialCyclopsEvidence) },
+            { "ce2d24dec712e094d94c336053abeb57", Intelligent("CR14_DreadZombieCyclopGreat", MartialCyclopsEvidence) },
             // Owner decision 2026-11-28 (owner amendment 2): intelligent for Turn Undead's repeat saves. Explicit
             // exceptions for these identities only; the Skeleton and CyclopZombie families stay mindless, and a
             // Kingmaker Intelligence value alone is never the evidence. A documented application of published

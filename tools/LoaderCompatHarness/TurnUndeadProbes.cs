@@ -329,6 +329,7 @@ namespace KmgLoaderCompatHarness
             pausedBefore = Game.Instance.IsPaused;
             IEnumerable<object> body = mode == "final-turn-based" ? FinalTurnBased() :
                 mode == "final-overlap" ? FinalOverlap() :
+                mode == "final-cyclops-recovery" ? FinalCyclopsRecovery() :
                 mode == "final-resistance-controls" ? FinalResistanceControls() :
                 mode == "final-module-off" ? FinalModuleOffer(false) :
                 mode == "final-module-on" ? FinalModuleOffer(true) :

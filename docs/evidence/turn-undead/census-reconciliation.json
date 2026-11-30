@@ -752,7 +752,7 @@
   },
   {
    "group": "cyclops-regular",
-   "rationale": "The unit uses CyclopZombie or inherits the CR8 unit and its ZombieCyclopFeatureList. The grants show racial UndeadClass and zombie combat data. The installed illusion uses the same CR8 template and does not introduce an independent spellcaster identity.",
+   "rationale": "The linked installed units retain the CyclopZombie native-family rule for this release, including the illusion using the CR8 template. This is the retained Kingmaker adaptation policy. Paizo’s published dread zombie cyclops has Intelligence 6 without Fighter, Barbarian, or Cleric class levels. The absence of those class levels does not establish mindlessness or a one-to-one tabletop identification.",
    "units": [
     {
      "guid": "5c9facb3d35d6ef449ac8ab5a0b237a7",
@@ -957,12 +957,11 @@
   },
   {
    "group": "cyclops-martial",
-   "rationale": "The six installed templates retain Fighter or Barbarian progression and martial features. The published dread-zombie template retains reduced Intelligence. Kingmaker uses its CyclopZombie family or other unit-type tags. The installed martial mechanics support the intelligent adaptation without establishing which tabletop repeat-save rule applies. The seven prior individual owner decisions concern other unit identities.",
+   "rationale": "The owner applies the intelligent dread zombie cyclops in Pathfinder Adventure Path #33, The Varnhold Vanishing, pages 18–19, to these exact Kingmaker adaptations. The owner reviewed a transcription of the statblock, which gives Intelligence 6, languages, skills, and flash of insight without requiring class levels. The listed native martial progressions support this adaptation. Green Ronin’s Advanced Bestiary dread-zombie template supplies third-party context about reduced Intelligence.",
    "units": [
     {
      "guid": "037c02096637e864ebe2da0fc1122f70",
      "name": "CR11_DreadZombieCyclopFighter",
-     "currentMind": "Mindless",
      "installedClasses": [
       {
        "asset": "19a2d9e58d916d04db4cd7ad2c7a3ee2",
@@ -990,12 +989,14 @@
        "asset": "653d1afcb01ca694a9c867a65efe7f84",
        "name": "ZombieCyclopFighterFeatureList"
       }
-     ]
+     ],
+     "historicalObservedMind": "Mindless",
+     "expectedMind": "Intelligent",
+     "expectedRepeatSave": "One owned Will save per affected round at the original DC. Success removes the owned effect."
     },
     {
      "guid": "3fefbe1243265274f89e0280fb87a31b",
      "name": "CR10_DreadZombieCyclopFighter",
-     "currentMind": "Mindless",
      "installedClasses": [
       {
        "asset": "19a2d9e58d916d04db4cd7ad2c7a3ee2",
@@ -1023,12 +1024,14 @@
        "asset": "653d1afcb01ca694a9c867a65efe7f84",
        "name": "ZombieCyclopFighterFeatureList"
       }
-     ]
+     ],
+     "historicalObservedMind": "Mindless",
+     "expectedMind": "Intelligent",
+     "expectedRepeatSave": "One owned Will save per affected round at the original DC. Success removes the owned effect."
     },
     {
      "guid": "772a2f0e7584047488f574e783389f6a",
      "name": "UndeadCyclops",
-     "currentMind": "Mindless",
      "installedClasses": [
       {
        "asset": "19a2d9e58d916d04db4cd7ad2c7a3ee2",
@@ -1056,12 +1059,14 @@
        "asset": "653d1afcb01ca694a9c867a65efe7f84",
        "name": "ZombieCyclopFighterFeatureList"
       }
-     ]
+     ],
+     "historicalObservedMind": "Mindless",
+     "expectedMind": "Intelligent",
+     "expectedRepeatSave": "One owned Will save per affected round at the original DC. Success removes the owned effect."
     },
     {
      "guid": "b421201cd8ab9af4a933602aa0786500",
      "name": "ZombieLairDreadZombieCyclop",
-     "currentMind": "Mindless",
      "installedClasses": [
       {
        "asset": "19a2d9e58d916d04db4cd7ad2c7a3ee2",
@@ -1081,12 +1086,14 @@
        "asset": "653d1afcb01ca694a9c867a65efe7f84",
        "name": "ZombieCyclopFighterFeatureList"
       }
-     ]
+     ],
+     "historicalObservedMind": "Mindless",
+     "expectedMind": "Intelligent",
+     "expectedRepeatSave": "One owned Will save per affected round at the original DC. Success removes the owned effect."
     },
     {
      "guid": "bad3213a31f643a4c947766f489f7b4d",
      "name": "DreadZombieCyclop",
-     "currentMind": "Mindless",
      "installedClasses": [
       {
        "asset": "19a2d9e58d916d04db4cd7ad2c7a3ee2",
@@ -1114,12 +1121,14 @@
        "asset": "653d1afcb01ca694a9c867a65efe7f84",
        "name": "ZombieCyclopFighterFeatureList"
       }
-     ]
+     ],
+     "historicalObservedMind": "Mindless",
+     "expectedMind": "Intelligent",
+     "expectedRepeatSave": "One owned Will save per affected round at the original DC. Success removes the owned effect."
     },
     {
      "guid": "ce2d24dec712e094d94c336053abeb57",
      "name": "CR14_DreadZombieCyclopGreat",
-     "currentMind": "Mindless",
      "installedClasses": [
       {
        "asset": "19a2d9e58d916d04db4cd7ad2c7a3ee2",
@@ -1130,14 +1139,13 @@
        "name": "Barbarian"
       }
      ],
-     "installedReferences": []
+     "installedReferences": [],
+     "historicalObservedMind": "Mindless",
+     "expectedMind": "Intelligent",
+     "expectedRepeatSave": "One owned Will save per affected round at the original DC. Success removes the owned effect."
     }
    ],
-   "rulesDisposition": "awaiting-owner-choice",
-   "choices": {
-    "Intelligent": "One owned repeat Will save per affected round at the original DC.",
-    "Mindless": "After the initial failed Will save, no repeat Will save."
-   }
+   "rulesDisposition": "owner-approved-intelligent"
   },
   {
    "group": "cyclops-priest",

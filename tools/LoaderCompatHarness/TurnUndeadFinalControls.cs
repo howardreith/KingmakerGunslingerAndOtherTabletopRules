@@ -107,6 +107,108 @@ namespace KmgLoaderCompatHarness
                 problems.Add("the owned recovery did not demonstrate preservation of the independent native fear fact");
         }
 
+        private IEnumerable<object> FinalCyclopsRecovery()
+        {
+            Game.Instance.IsPaused = true;
+            SilenceArea();
+            var caster = ControlCleric("CyclopsRecoveryCleric", 18);
+            var pool = Blueprint<BlueprintAbilityResource>(ChannelResource);
+            const string fighter = "3fefbe1243265274f89e0280fb87a31b";
+            const string greater = "ce2d24dec712e094d94c336053abeb57";
+            var targets = new[] { fighter, greater, Skeleton }
+                .SelectMany((guid, group) => new[]
+                {
+                    SpawnNative(guid, "cyclopsRecovery" + group + "a", Spot(1f + group, -1.5f)),
+                    SpawnNative(guid, "cyclopsRecovery" + group + "b", Spot(1f + group, 1.5f))
+                }).ToArray();
+            foreach (var target in targets)
+            {
+                target.Descriptor.State.AddCondition(UnitCondition.CantMove);
+                target.Stats.SaveWill.BaseValue = -100;
+            }
+
+            yield return null;
+            var ability = ActionData(caster, "Cleric");
+            if (ability == null || !ability.IsAvailableForCast)
+            {
+                problems.Add("the native cyclops fixture has no usable cleric channel");
+                yield break;
+            }
+            turnSource = ability.Blueprint.AssetGuid;
+            int dc = 11 + caster.Stats.Charisma.Bonus;
+            int poolBefore = caster.Descriptor.Resources.GetResourceAmount(pool);
+            int beforeCast = Seq;
+            var command = new UnitUseAbility(ability, new TargetWrapper(caster));
+            caster.Commands.Run(command);
+            foreach (object step in WaitFor(new ProbeCastResult { Command = command })) yield return step;
+            int poolAfter = caster.Descriptor.Resources.GetResourceAmount(pool);
+            var affected = new HashSet<UnitEntityData>();
+            var expectedTicks = new Dictionary<UnitEntityData, double>();
+            var observations = new Dictionary<UnitEntityData, JObject>();
+            foreach (var target in targets)
+            {
+                bool mindless = target.Blueprint.AssetGuid == Skeleton;
+                string outcome = Judge(target.Blueprint.name, target, true, beforeCast, dc);
+                observations[target] = new JObject
+                {
+                    ["unit"] = target.UniqueId, ["blueprint"] = target.Blueprint.AssetGuid,
+                    ["expectedMindless"] = mindless, ["outcome"] = outcome,
+                    ["initialSaves"] = Saves(target, beforeCast), ["initialEffect"] = State(FleeingOn(target))
+                };
+                if (outcome != "failed" || FleeingOn(target) == null) continue;
+                ExpectState(target.Blueprint.name, target, mindless, dc, turnSource,
+                    mindless ? "mindless-family" : "unit-exception");
+                affected.Add(target);
+                expectedTicks[target] = ((TimeSpan)Member(FleeingOn(target), "NextTickTime")).TotalSeconds;
+                if (!mindless) target.Stats.SaveWill.BaseValue = 100;
+            }
+            foreach (string guid in new[] { fighter, greater, Skeleton })
+                if (!affected.Any(target => target.Blueprint.AssetGuid == guid))
+                    problems.Add("no target of " + guid + " failed the native initial save");
+            if (command.Result.ToString() != "Success" || poolBefore - poolAfter != 1)
+                problems.Add("the native cyclops burst did not complete with one channel use");
+
+            int beforeRecovery = Seq;
+            double started = Now;
+            foreach (object step in Settle(7, 35f, () => affected.Where(target => target.Blueprint.AssetGuid != Skeleton)
+                .All(target => FleeingOn(target) == null) || Now - started >= 19)) yield return step;
+
+            string ownedReason = "fact:" + Fleeing.AssetGuid;
+            foreach (var target in targets)
+            {
+                var row = observations[target];
+                bool mindless = (bool)row["expectedMindless"];
+                var saves = Saves(target, beforeRecovery);
+                bool remains = FleeingOn(target) != null;
+                row["recoverySaves"] = saves;
+                row["effectRemains"] = remains;
+                if (!affected.Contains(target) || mindless)
+                {
+                    if (saves.Count != 0 || remains != affected.Contains(target))
+                        problems.Add("an unaffected or mindless control had an unexpected recovery outcome");
+                    continue;
+                }
+
+                double expectedTick = expectedTicks[target];
+                row["firstScheduledRecovery"] = expectedTick;
+                bool successiveRounds = saves.Select((save, index) =>
+                    (string)save["reason"] == ownedReason && (int)save["dc"] == dc &&
+                    Math.Abs((double)save["gameSeconds"] - (expectedTick + 6 * index)) <= 0.5).All(valid => valid);
+                if (remains || saves.Count == 0 || !successiveRounds || !(bool)saves.Last["passed"] ||
+                    saves.Take(saves.Count - 1).Any(save => (bool)save["passed"]))
+                    problems.Add(target.Blueprint.name + ": failed to observe scheduled owned recovery at the original DC and removal on success");
+            }
+            int poolAfterRecovery = caster.Descriptor.Resources.GetResourceAmount(pool);
+            result["cyclopsRecovery"] = new JObject
+            {
+                ["source"] = turnSource, ["expectedDc"] = dc, ["command"] = command.Result.ToString(),
+                ["poolBefore"] = poolBefore, ["poolAfterInitial"] = poolAfter, ["poolAfterRecovery"] = poolAfterRecovery,
+                ["observedGameSeconds"] = Math.Round(Now - started, 2),
+                ["targets"] = new JArray(targets.Select(target => observations[target]))
+            };
+            if (poolAfterRecovery != poolAfter) problems.Add("owned recovery used another channel charge");
+        }
+
         private IEnumerable<object> FinalResistanceControls()
         {
             Game.Instance.IsPaused = true;

@@ -146,7 +146,9 @@ namespace KingmakerGunslinger.DomainTests
                 Environment.CurrentDirectory, "tests", "fixtures", "turn-undead",
                 "native-undead-classification.json")));
             JToken[] rows = fixture["rows"].ToArray();
-            Assertions.True(rows.Length >= 130, "The reviewed native inventory is incomplete.");
+            Assertions.Equal(139, rows.Length, "The reviewed historical inventory has 139 distinct identities.");
+            Assertions.Equal(rows.Length, rows.Select(row => (string)row["unit"]).Distinct().Count(),
+                "Each historical identity occurs once.");
             int mindless = 0;
             foreach (JToken row in rows)
             {
@@ -159,7 +161,8 @@ namespace KingmakerGunslinger.DomainTests
                     row["reviewReason"] + "; rule=" + result.Rule);
                 if (result.Mind == TurnUndeadMind.Mindless) mindless++;
             }
-            Assertions.True(mindless >= 30, "The inventory lost its mindless families.");
+            Assertions.Equal(29, mindless, "The reviewed inventory has 29 mindless identities after the six owner decisions.");
+            Assertions.Equal(110, rows.Length - mindless, "The reviewed inventory has 110 intelligent identities.");
         }
 
         internal static void IntelligenceNameAndBrainAreNotEvidence()
@@ -209,6 +212,42 @@ namespace KingmakerGunslinger.DomainTests
                 Assertions.True(value.Mind == TurnUndeadMind.Intelligent && !value.OwnerReview &&
                     value.Rule == TurnUndeadClassificationPolicy.RuleUnitException,
                     "Owner-decided creature " + decided.Unit + " is intelligent by explicit exception, no longer provisional.");
+            }
+            foreach (string unit in new[]
+            {
+                "037c02096637e864ebe2da0fc1122f70",
+                "3fefbe1243265274f89e0280fb87a31b",
+                "772a2f0e7584047488f574e783389f6a",
+                "b421201cd8ab9af4a933602aa0786500",
+                "bad3213a31f643a4c947766f489f7b4d",
+                "ce2d24dec712e094d94c336053abeb57",
+            })
+            {
+                // Exact identity takes precedence over the family, including an absent or different native type.
+                foreach (string type in new[] { TurnUndeadClassificationPolicy.CyclopZombieType, string.Empty })
+                {
+                    var value = Classify(unit, type);
+                    Assertions.True(value.Mind == TurnUndeadMind.Intelligent && !value.OwnerReview &&
+                        value.Rule == TurnUndeadClassificationPolicy.RuleUnitException &&
+                        TurnUndeadRules.DecideRound(true, value.Mind == TurnUndeadMind.Mindless) ==
+                            TurnUndeadRoundDecision.RollRepeatSave,
+                        "The owner-approved martial cyclops recovers by explicit identity: " + unit);
+                }
+            }
+            foreach (string unit in new[]
+            {
+                "5c9facb3d35d6ef449ac8ab5a0b237a7",
+                "8d03bafee9a97b84a97ab85275b1e74a",
+                "910c593b52847ba45bcd165efafabcbf",
+                "af31a643df5a52343b545af8254370fa",
+                "b25195b4392405e47b622cda9361d813",
+                "c1443f493ff3fcd4c8506818a181652a",
+                "ccc5faf34b4788b429b9dacbfbcfdc43",
+            })
+            {
+                var value = Classify(unit, TurnUndeadClassificationPolicy.CyclopZombieType);
+                Assertions.True(value.Mind == TurnUndeadMind.Mindless && value.Rule == TurnUndeadClassificationPolicy.RuleMindlessFamily,
+                    "The retained native cyclops family rule applies to " + unit);
             }
             var animated = Classify("4050be4512d245f40bf9461074b672f4", TurnUndeadClassificationPolicy.SkeletonType);
             var unlistedCyclops = Classify("00000000000000000000000000000003", TurnUndeadClassificationPolicy.CyclopZombieType);

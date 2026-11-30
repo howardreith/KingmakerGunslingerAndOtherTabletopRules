@@ -153,10 +153,10 @@ counterexamples. The six martial cyclopes are documented below.
 | Unit type Ghost `4d34f9d7`, Spectre `446e7ea9`, Devourer `285140dc` | Intelligent | intelligent families |
 | Zombie-lord feature lists (44) and the Big Narlmarches ghoul list | Intelligent | zombie lords (Int 13 tabletop), Dunsward tomb spellcasting zombies, Davik Nettle, ghoul |
 | 24 skeletal-champion units and the graveknight inside the Skeleton type | Intelligent | skeletal champion stat block (Int 9) |
-| Dread zombie cyclopes outside the CyclopZombie type (2 units) | Mindless | zombie family |
+| Six approved martial dread zombie cyclopes, including the two outside the CyclopZombie type | Intelligent | Exact owner-approved IDs in the installed census reconciliation. The other seven cyclopes follow the native-family policy. |
 | `SkeletonSummoned` `4050be45` | Mindless (resolved by identity) | installed 2.1.7b references: spawned only by the native `AnimateDead` spell `4b76d32f`, its undead-summon variant `UndeadSummonAnimate` `4c155698` and `FionnAnimateDeadAbility` `b27a8af7`; Animate Dead creates mindless skeletons, and its class levels scale Hit Dice (it is not a skeletal champion; the summoned champions `209f78dd` and `53e228ba` stay intelligent) |
 | Bloody Bones Beast `CR13_BloodyBonesBarbarian` `f6839152` | Intelligent (owner decision 2026-11-28, amendment 2) | identified with the bloody bones (Bestiary 6, an intelligent undead: 14 racial HD, bite and claws, DR 10/bludgeoning, unholy grace), which this unit matches with 14 undead levels plus barbarian levels; a separate creature from the mindless bloody-skeleton variant |
-| Dread zombie cyclops priests `CR12_DreadZombieCyclopCleric` `fe662d20`, `DLC2Village_DreadZombieCyclopCleric` `113ee468`, `UndeadCyclopsPriest` `2e286f14` and `f0a4efca` | Intelligent (owner decision 2026-11-28) | the base unit casts cleric spells (`CyclopClericBrain`) and the three variants reference it (installed references); the dread zombie template (Green Ronin's Advanced Bestiary, not a Paizo ruling) keeps a reduced Intelligence. Decided for these four identities only: other dread zombie cyclopes keep the zombie family rule and are to be re-examined individually in the installed census |
+| Dread zombie cyclops priests `CR12_DreadZombieCyclopCleric` `fe662d20`, `DLC2Village_DreadZombieCyclopCleric` `113ee468`, `UndeadCyclopsPriest` `2e286f14` and `f0a4efca` | Intelligent (owner decision 2026-11-28) | the base unit casts cleric spells (`CyclopClericBrain`) and the three variants reference it (installed references); the dread zombie template (Green Ronin's Advanced Bestiary, not a Paizo ruling) keeps a reduced Intelligence. The later martial decision covers six additional exact identities. The other seven keep the native-family policy for this release |
 | Skeleton Mage `CR0.5_SkeletonMage` `976d4937` | Intelligent (owner decision 2026-11-28) | an adaptation of the skeletal mage (Pathfinder #44, a skeletal champion variant that keeps its Intelligence and spellcasting); the Kingmaker stat block is not numerically the published one |
 | Lonely Warrior `LoneWarrior` `39ace3bd` | Intelligent (owner decision 2026-11-28) | a cairn wight fighter in the tabletop adventure, reworked by Owlcat as a skeleton with 13 barbarian and 2 undead levels, the skeletal champion construction (champions keep their Intelligence); not treated as a wight |
 | Anything else (named undead, liches, vampires, third-party) | Intelligent | `unclassified-default-intelligent`, logged with the unit type |
@@ -911,12 +911,31 @@ receipt remain in the historical record.
 The [installed census reconciliation](evidence/turn-undead/census-reconciliation.json)
 links all 30 stock fallback records and 17 installed undead cyclopes to
 their native templates, class grants, spell lists or named story identities.
-Six fighter or barbarian variants retain native martial progression. Their
-installed encounter and template references show retained class mechanics.
-The assets leave open whether the templates represent intelligent dread
-zombies or mindless adaptations. The seven existing owner decisions cover
-other identities. The six martial decisions were requested separately. The audit uses the installed 2.1.7b asset graph independently
-of the product classifier.
+Owner amendment 1 in the current enrollment applies the intelligent dread
+zombie cyclops from Greg A. Vaughan, *Pathfinder Adventure Path #33, The
+Varnhold Vanishing*, pp. 18–19, to six exact Kingmaker variants. The owner
+reviewed the statblock by transcription. It records Intelligence 6,
+languages, skills and flash of insight. It requires no Fighter, Barbarian
+or Cleric levels. The publisher listing identifies the book. [Paizo publication](https://store.paizo.com/pathfinder-adventure-path-33-the-varnhold-vanishing-kingmaker-3-of-6-pdf/)
+
+The Turn Undead feat gives an intelligent target a new save each round.
+The six named adaptations take that existing branch at the original DC
+after a failed initial save. A successful repeat save removes the owned
+effect. The initial activation is the only resource expenditure.
+The native martial progression supports the six identity decisions. The
+third-party *Advanced Bestiary* template from Green Ronin adds context by
+allowing reduced Intelligence and mindlessness if the reduction eliminates
+the score. [Turn Undead rules](https://legacy.aonprd.com/coreRulebook/feats.html#turn-undead) [Green Ronin template reproduction](https://www.d20pfsrd.com/bestiary/monster-listings/templates/dread-zombie/)
+
+The four priests and three other previously approved intelligent identities
+retain their own explicit rules. Seven other cyclopes keep the native-family
+policy for this release. Absence of those class levels does not establish
+mindlessness. The installed 2.1.7b asset graph is independent of the
+classifier. Historical runtime census observations preserve their producing
+rules, while the 139-row regression fixture now expects 29 mindless and
+110 intelligent identities. Fresh applications capture the classification
+at cast time. Active older effects retain the serialized choice until they
+end.
 
 The [final review controls](evidence/turn-undead/final-review-controls.json)
 were produced by `9348636832360513b55dcebc7321ce2164aa48b3` in vanilla `062054Z` and CotW
@@ -1005,7 +1024,7 @@ or [final review controls](evidence/turn-undead/final-review-controls.json).
 | TU-01 | PASS | Intake `5236e51a`, dedicated worktree, draft PR #230, and final enrollment. |
 | TU-02 | PASS | Installed 2.1.7b method identities and blueprints in the two profile contract extracts. |
 | TU-03 | PASS | Source table, `041617Z` four-source gameplay, and retained `025441Z` CotW extra-channel route. |
-| TU-04 | BLOCKED | The installed census and 47-identity reconciliation ran. The repeat-save rule for six martial dread zombie cyclopes needs an owner choice. |
+| TU-04 | NOT RUN | The installed census and 47-identity reconciliation ran. Owner amendment 1 settles the six exceptions. Focused classification and two-variant native recovery validation are in progress. |
 | TU-05 | PASS | `041617Z` observes native acquisition. `062054Z` renders the selectable row and `061302Z` renders the learned feat on the character sheet. `043955Z` confirms the persisted fact. |
 | TU-06 | PASS | `041617Z` rejects negative cleric, non-channel fighter, and permission/marker-only controls. `062054Z` renders the unavailable row after using Show All. |
 | TU-07 | PASS | `041617Z` establishes initial pre/post-grant qualification and native paladin, Hospitaler and Empyreal casts. `061302Z` adds the standard CotW bloodline choice and its Wisdom-based cast. |
@@ -1037,7 +1056,7 @@ or [final review controls](evidence/turn-undead/final-review-controls.json).
 | TU-33 | PASS | `045952Z` verifies both existing channel actions and the living affinity control. Earlier contracts verify the Turn identity is absent from CotW damage-channel extensions. |
 | TU-34 | PASS | Retained registration and rollback observations plus the `043955Z` fresh-process publication and module offer counts. |
 | TU-35 | PASS | `062054Z` and `061302Z` capture the supplied feat and execution sprites on their actual consumers. The displayed learned feat and native Turned status are recorded. Owner visual approval is pending. |
-| TU-36 | BLOCKED | Exact focused checks and required restored native fixtures are recorded. The six martial cyclops repeat-save decisions remain the outstanding prerequisite for the independent final handoff. |
+| TU-36 | NOT RUN | Current candidate validation precedes the independent handoff. Restored earlier observations and exact producer identities are retained. |
 
 ## Intermediate acceptance evidence index
 
