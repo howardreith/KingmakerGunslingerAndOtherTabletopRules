@@ -210,9 +210,12 @@ namespace KingmakerGunslinger.FeatureModules
                 using (JsonTextReader reader = CreateSettingsReader(json))
                 {
                     JObject root = JObject.Load(reader);
-                    // Check for extra input as JObject.Parse does.
-                    if (reader.Read() && reader.TokenType != JsonToken.Comment)
-                        throw new JsonReaderException("Additional text after the feature-module settings object.");
+                    // Trailing comments are allowed, but a comment is not the end of input.
+                    while (reader.Read())
+                    {
+                        if (reader.TokenType != JsonToken.Comment)
+                            throw new JsonReaderException("Additional text after the feature-module settings object.");
+                    }
                     return root;
                 }
             }

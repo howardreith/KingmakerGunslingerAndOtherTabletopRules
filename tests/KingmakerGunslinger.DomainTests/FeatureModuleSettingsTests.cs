@@ -237,6 +237,59 @@ namespace KingmakerGunslinger.DomainTests
             });
         }
 
+        internal static void AdditionalRootAfterCommentIsMalformed(int schema)
+        {
+            WithDirectory(path =>
+            {
+                string settings = Path.Combine(path, FeatureModuleSettingsStore.FileName);
+                File.WriteAllText(settings, "{\"schemaVersion\":" + schema +
+                    ",\"gunslinger\":false}\n/* trailing comment */\n{\"unexpected\":true}");
+                byte[] original = File.ReadAllBytes(settings);
+                string warning = null;
+                FeatureModuleSettingsState state = FeatureModuleSettingsStore.Load(
+                    path, value => warning = value);
+                bool activeUnchanged = original.SequenceEqual(File.ReadAllBytes(settings));
+                string[] quarantines = Directory.GetFiles(path, "FeatureModules.json.malformed.*");
+                bool previous = File.Exists(settings + ".previous");
+                bool temporary = File.Exists(settings + ".tmp");
+
+                Assertions.True(state.Recovered && state.Source == "malformed-recovery",
+                    "An additional root after a comment must recover as malformed. Source: " +
+                    state.Source + ", active unchanged: " + activeUnchanged +
+                    ", quarantine count: " + quarantines.Length +
+                    ", migration .previous: " + previous + ", .tmp: " + temporary + ".");
+                Assertions.Equal(FeatureModuleConfiguration.Defaults, state.Active,
+                    "Malformed settings must recover ordinary defaults.");
+                Assertions.True(activeUnchanged, "Malformed recovery changed the active file.");
+                Assertions.True(quarantines.Length == 1 &&
+                    original.SequenceEqual(File.ReadAllBytes(quarantines[0])) &&
+                    warning != null && warning.Contains("quarantined=" + quarantines[0]),
+                    "Malformed recovery must write and report exactly one byte-identical quarantine.");
+                Assertions.False(previous || temporary,
+                    "Malformed recovery must not leave migration artifacts.");
+            });
+        }
+
+        internal static void TrailingCommentsAreAccepted()
+        {
+            WithDirectory(path =>
+            {
+                string settings = Path.Combine(path, FeatureModuleSettingsStore.FileName);
+                File.WriteAllText(settings, "{\"schemaVersion\":" +
+                    FeatureModuleSettingsStore.CurrentSchemaVersion +
+                    ",\"gunslinger\":false}\n/* trailing comment */\n// another comment\n  ");
+                byte[] original = File.ReadAllBytes(settings);
+                FeatureModuleSettingsState state = FeatureModuleSettingsStore.Load(
+                    path, warning => { throw new InvalidOperationException(warning); });
+
+                Assertions.True(!state.Recovered && state.Source == "settings" &&
+                    !state.Active.Gunslinger, "Trailing comments must preserve valid settings.");
+                Assertions.True(original.SequenceEqual(File.ReadAllBytes(settings)) &&
+                    Directory.GetFileSystemEntries(path).SequenceEqual(new[] { settings }),
+                    "Valid current settings with trailing comments must not write files.");
+            });
+        }
+
         internal static void FutureSchemaIsRejectedAndSerializationIsOrdered()
         {
             WithDirectory(path =>
