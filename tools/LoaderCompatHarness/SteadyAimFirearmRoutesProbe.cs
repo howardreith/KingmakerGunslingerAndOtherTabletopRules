@@ -80,6 +80,8 @@ namespace KmgLoaderCompatHarness
             yield return GameSeconds(0.5);
 
             Buff armed = null;
+            observer.WatchedRemovalSequence = null;
+            observer.WatchedRemovalGameSeconds = null;
             if (arm)
             {
                 var activation = new JObject();
@@ -89,8 +91,6 @@ namespace KmgLoaderCompatHarness
                     label + ": the registered Steady Aim command did not execute");
                 armed = OnUnit(actor, blueprint);
                 observer.WatchedInstance = armed;
-                observer.WatchedRemovalSequence = null;
-                observer.WatchedRemovalGameSeconds = null;
                 row["armedInstance"] = armed == null ? null : label + "/steady-aim";
             }
             var shot = new JObject();
