@@ -13,25 +13,30 @@ reachability route through ordinary AI, ability and save commands.
 ## Observed sequence
 
 1. An admitted disposable product-only fixture loaded in RTWP. The summoned
-   Purple Worm's AI bite established a reciprocal hold on the native Medium
-   `CR7_BanditFighterRangedLevel8`. Native save admission refused in combat.
+   Purple Worm's AI bite established a reciprocal hold on the native
+   `CR7_BanditFighterRangedLevel8`. The filter selects a Medium blueprint.
+   Effective size was Medium in the final run and Small in the earlier
+   completed-save run. Native save admission refused in combat.
 2. A separate disposable level-17 Wizard was directly controllable and in
-   game. The prepared Quickened Dominate Person was available from its
-   actual level-nine slot. The real Swift command spent that slot while
-   the target was held and targetable. The target had no spell resistance
-   and failed its own Will save (natural 13, total 16, DC 35). At command
-   completion it belonged to the Player faction and had yet to be swallowed.
+   game. The fixture granted the native Quicken Spell feat to that Wizard.
+   The engine collected the exact owned fact for Dominate Person on its
+   actual book. Native preparation and rest produced the available ninth-level
+   slot. The real Swift command spent it while the target was held and
+   targetable. The target had no spell resistance and failed its own Will
+   save (natural 17, total 22, DC 35). At command completion it belonged to
+   the Player faction and had yet to be swallowed.
 3. The party combat exit was traced at sequence 59. The worm's own maintain
-   then established the reciprocal native swallow at sequence 66, 2.967 game
+   then established the reciprocal native swallow at sequence 66, 2.976 game
    seconds later, with one owned payload and the native constraints. The
    game allowed saving at the subsequent admission check.
 4. The real save completed with the clock paused, callback received and
-   both the pending commit and loading flags clear. The exact payload instance
-   and reciprocal ownership persisted. An independent disposable unit's
+   both the pending commit and loading flags clear. The same active owned
+   payload instance and reciprocal relationship persisted. An independent disposable unit's
    control buff remained active and present by the same reference. The
    harness released its observer, awake registrations and disposable units.
    The guard verified registry restoration, owner installation and all
-   95 owner saves. [Source-bound native evidence](evidence/tabletop-followup-s3/swallow-d2-completed.json)
+   95 owner saves. [Final source-bound native evidence](evidence/tabletop-followup-s3/swallow-d2-native-rules.json)
+   · [Earlier completed-save evidence](evidence/tabletop-followup-s3/swallow-d2-completed.json)
 
 The victim's self-owned `ImpatienceTickingBuff` was active after the cast,
 after the swallow and immediately before save dispatch. It was absent
