@@ -115,8 +115,18 @@ function Assert-LcSuggestionProviderArtifact([string]$ModsRoot, $Provider) {
     if ($actual -cne $Provider.expectedSha256) {
         throw "Suggestion provider DLL selected by its manifest differs: $($Provider.id)."
     }
+    $content = Get-LcSuggestionContentDigest (Get-LcTreeManifest $root)
+    if ($content -cne $Provider.expectedContentSha256) {
+        throw "Suggestion provider directory content differs from the resolved profile: $($Provider.id)."
+    }
     return [ordered]@{ manifestSha256 = $manifest.sha256; version = $info.Version;
-        assemblyFile = $info.AssemblyName; entryMethod = $info.EntryMethod; sha256 = $actual }
+        assemblyFile = $info.AssemblyName; entryMethod = $info.EntryMethod; sha256 = $actual;
+        contentSha256 = $content }
+}
+
+function Get-LcSuggestionContentDigest([string[]]$FileRows) {
+    [Array]::Sort($FileRows, [StringComparer]::Ordinal)
+    return Get-LcDocumentDigest ([Text.Encoding]::UTF8.GetBytes($FileRows -join "`n"))
 }
 
 function Get-LcSuggestionProviderManifestPin([string]$Id) {
@@ -230,9 +240,14 @@ function Resolve-LcSuggestionIntake($Document, $Paths, $Admitted,
 
     $providers = @(
         foreach ($mod in $required) {
+            # Model the resolver's captured files exactly: ordinal relative path and SHA-256.
+            # The prepared/placed checker uses the same format from disk.
+            $content = Get-LcSuggestionContentDigest @($mod.sourceManifest | Where-Object kind -ceq 'file' |
+                ForEach-Object { $_.path.Replace('\', '/') + '|' + $_.sha256 })
             $record = [ordered]@{ id = $mod.ummId; version = $mod.version; destinationName = $mod.destinationName;
                 assemblyFile = $mod.assembly.fileName; entryMethod = $mod.entryMethod; expectedSha256 = $mod.assembly.sha256;
-                referenceManifestSha256 = (Get-LcSuggestionProviderManifestPin $mod.ummId) }
+                referenceManifestSha256 = (Get-LcSuggestionProviderManifestPin $mod.ummId);
+                expectedContentSha256 = $content }
             $record.pristine = Assert-LcSuggestionProviderArtifact (Join-Path $Paths.Pristine 'Mods') $record
             $record
         }

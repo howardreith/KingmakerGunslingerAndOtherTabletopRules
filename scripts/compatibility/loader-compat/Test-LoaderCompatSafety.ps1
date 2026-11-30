@@ -92,10 +92,18 @@ try {
     $validManifest = '{"Id":"CallOfTheWild","Version":"1.14.4c-2.1","AssemblyName":"CallOfTheWild.dll","EntryMethod":"CallOfTheWild.Main.Load"}'
     [IO.File]::WriteAllText($dll, 'fixture stand-in for pinned provider DLL')
     [IO.File]::WriteAllText($info, $validManifest)
+    $settings = Join-Path $cotw.FullName 'settings.json'
+    $baselineSettings = '{"balance_fixes":true}'
+    [IO.File]::WriteAllText($settings, $baselineSettings)
     $admittedProvider = [ordered]@{id='CallOfTheWild'; destinationName='CallOfTheWild'; version='1.14.4c-2.1';
         assemblyFile='CallOfTheWild.dll'; entryMethod='CallOfTheWild.Main.Load'; expectedSha256=(Get-LcSha256 $dll);
-        referenceManifestSha256=(Get-LcSha256 $info)}
+        referenceManifestSha256=(Get-LcSha256 $info); expectedContentSha256=(Get-LcSuggestionContentDigest (Get-LcTreeManifest $cotw.FullName))}
     Assert-That ((Assert-LcSuggestionProviderArtifact $fixtureMods $admittedProvider).sha256 -ceq $admittedProvider.expectedSha256) 'suggestion-declared-provider-accepted'
+    [IO.File]::WriteAllText($settings, '{"balance_fixes":false}')
+    Assert-That ((Get-Refusal { Assert-LcSuggestionProviderArtifact $fixtureMods $admittedProvider }) -like '*directory content differs*' -and
+        (Get-LcSha256 $dll) -ceq $admittedProvider.expectedSha256 -and
+        (Get-LcSha256 $info) -ceq $admittedProvider.referenceManifestSha256) 'suggestion-pristine-only-settings-refused'
+    [IO.File]::WriteAllText($settings, $baselineSettings)
     [IO.File]::WriteAllText($info, $validManifest.Replace('1.14.4c-2.1', '1.14.4c-2.0'))
     Assert-That ((Get-Refusal { Assert-LcSuggestionProviderArtifact $fixtureMods $admittedProvider }) -like '*provider manifest*' -and
         (Get-LcSha256 $dll) -ceq $admittedProvider.expectedSha256) 'suggestion-provider-version-refused-with-pinned-dll'
@@ -143,6 +151,9 @@ try {
     # Introduce the mismatch only once the prepared tree is placed and the previous tree is still recoverable.
     $stageCopy = (New-Item -ItemType Directory (Join-Path $fixture 'staging-copy')).FullName
     $stagePaths = Get-LcCopyPaths $stageCopy
+    [void](New-Item -ItemType Directory -Force (Join-Path $stagePaths.Pristine 'Mods'))
+    [IO.File]::WriteAllText($info, $validManifest)
+    Copy-Item -LiteralPath $cotw.FullName -Destination (Join-Path $stagePaths.Pristine 'Mods') -Recurse
     $previous = New-Item -ItemType Directory $stagePaths.ModsDir
     [IO.File]::WriteAllText((Join-Path $previous.FullName 'retained.txt'), 'prior Mods sentinel')
     [IO.File]::WriteAllText((Join-Path $previous.FullName 'another.txt'), 'other prior content')
@@ -160,10 +171,10 @@ try {
         return [pscustomobject]@{privateCopy=$zip; extractedModDirectory=$product;
             packageSha256=(Get-LcSha256 $zip); dllSha256=(Get-LcSha256 (Join-Path $product 'KingmakerGunslinger.dll'))}
     }
-    $scope = [ordered]@{harness=$admittedHarness; providers=@()}
+    $scope = [ordered]@{harness=$admittedHarness; providers=@($admittedProvider)}
     $bad = New-SuggestionSwapFixture
     $stageFailure = Get-Refusal {
-        Set-LcGameCopyMods $stagePaths @() $bad $harnessFixture -VerifyMods {
+        Set-LcGameCopyMods $stagePaths @('CallOfTheWild') $bad $harnessFixture -VerifyMods {
             param($mods)
             if ($mods -eq $stagePaths.ModsDir) {
                 [IO.File]::WriteAllText((Join-Path $mods 'KmgLoaderCompatHarness/Info.json'),
@@ -177,13 +188,28 @@ try {
         (Test-Path -LiteralPath (Join-Path $stagePaths.ModsDir 'retained.txt'))) 'suggestion-placed-mismatch-restores-complete-previous-mods'
     Assert-That (@(Get-ChildItem -LiteralPath $stageCopy -Directory -Filter 'Mods.kmg-*').Count -eq 0 -and
         -not (Test-Path -LiteralPath (Split-Path -Parent $bad.privateCopy))) 'suggestion-placed-mismatch-cleans-failed-staging'
+    $alteredSettings = New-SuggestionSwapFixture
+    $settingsFailure = Get-Refusal {
+        Set-LcGameCopyMods $stagePaths @('CallOfTheWild') $alteredSettings $harnessFixture -VerifyMods {
+            param($mods)
+            if ($mods -eq $stagePaths.ModsDir) {
+                [IO.File]::WriteAllText((Join-Path $mods 'CallOfTheWild/settings.json'),'{"balance_fixes":false}')
+            }
+            Verify-LcSuggestionModSet $mods $scope
+        }
+    }
+    Assert-That ($settingsFailure -like '*directory content differs*') 'suggestion-placed-settings-mismatch-refuses'
+    Assert-That (((Get-LcTreeManifest $stagePaths.ModsDir) -join '|') -ceq $priorManifest -and
+        @(Get-ChildItem -LiteralPath $stageCopy -Directory -Filter 'Mods.kmg-*').Count -eq 0 -and
+        -not (Test-Path -LiteralPath (Split-Path -Parent $alteredSettings.privateCopy))) 'suggestion-placed-settings-mismatch-restores-and-cleans'
     $good = New-SuggestionSwapFixture
-    $staging = Set-LcGameCopyMods $stagePaths @() $good $harnessFixture -VerifyMods {
+    $staging = Set-LcGameCopyMods $stagePaths @('CallOfTheWild') $good $harnessFixture -VerifyMods {
         param($mods)
         Verify-LcSuggestionModSet $mods $scope
     }
     Assert-That ($staging.KmgLoaderCompatHarness.dllSha256 -ceq $admittedHarness.dllSha256 -and
         $scope.stagedHarness.manifestSha256 -ceq $admittedHarness.manifestSha256 -and
+        $scope.providers[0].staged.contentSha256 -ceq $admittedProvider.expectedContentSha256 -and
         -not (Test-Path -LiteralPath (Join-Path $stagePaths.ModsDir 'retained.txt'))) 'suggestion-placed-matching-set-commits'
 
     $proof = Join-Path $PSScriptRoot '../../../docs/evidence/tabletop-followup-s3'
@@ -664,6 +690,8 @@ $requiredCoverage = @(
     'suggestion-harness-staged-dll-refused',
     'suggestion-placed-mismatch-refuses-before-launch', 'suggestion-placed-mismatch-restores-complete-previous-mods',
     'suggestion-placed-mismatch-cleans-failed-staging', 'suggestion-placed-matching-set-commits',
+    'suggestion-pristine-only-settings-refused', 'suggestion-placed-settings-mismatch-refuses',
+    'suggestion-placed-settings-mismatch-restores-and-cleans',
     'suggestion-old-native-observer-refused', 'suggestion-attributed-native-observer-accepted',
     'all-fixture-transactions-released')
 $missing = @($requiredCoverage | Where-Object { -not $ran.Contains($_) })
