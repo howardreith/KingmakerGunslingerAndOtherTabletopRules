@@ -127,6 +127,7 @@ namespace KmgLoaderCompatHarness
             public double? WatchedRemovalGameSeconds;
             public long? WatchedRemovalGameTicks;
             public int OtherInstanceRemovals;
+            private bool exactWatchedInstancePresentAtStart;
             /// <summary>A native generator seed for the next roll by a shooter, set as that roll starts so nothing else draws from it first.</summary>
             public int? NextSeed;
             private bool armedAtStart;
@@ -154,6 +155,7 @@ namespace KmgLoaderCompatHarness
                     ["weaponRangeFeet"] = evt.Weapon == null ? null : (JToken)evt.Weapon.Blueprint.Type.AttackRange.Value,
                     ["fromWeaponAttackRule"] = evt.RuleAttackWithWeapon != null,
                     ["distanceMeters"] = Math.Round(meters, 3), ["distanceFeet"] = Math.Round(meters / 0.3048, 2),
+                    ["rangeGeometry"] = ShotGeometry.Measure(evt.Initiator, target, meters),
                     ["rangeBonusFeet"] = Convert.ToInt32(Product(RangeContext).GetMethod("GetBonusFeet", Any).Invoke(null, new object[] { evt }), CultureInfo.InvariantCulture),
                     ["natural"] = (int)evt.Roll, ["attackBonus"] = evt.AttackBonus, ["attackBonusPenalty"] = evt.AttackBonusPenalty,
                     ["shootingIntoMeleePenalty"] = evt.AttackBonusRule == null ? null : (JToken)evt.AttackBonusRule.ShootIntoCombatBonus, ["result"] = evt.Result.ToString(), ["hit"] = evt.IsHit,
@@ -168,9 +170,16 @@ namespace KmgLoaderCompatHarness
                     ["sequence"] = ++Sequence,
                     ["initiatorCharacterLevel"] = evt.Initiator.Descriptor.Progression.CharacterLevel,
                     ["targetCharacterLevel"] = target.Descriptor.Progression.CharacterLevel,
-                    ["targetHelpless"] = target.Descriptor.State.IsHelpless
+                    ["targetHelpless"] = target.Descriptor.State.IsHelpless,
+                    ["exactWatchedInstanceAtRollStart"] = exactWatchedInstancePresentAtStart,
+                    ["exactWatchedInstanceAtRollEnd"] = HasWatchedInstance(evt.Initiator)
                 };
                 Shots.Add(new KeyValuePair<RuleAttackRoll, JObject>(evt, row));
+            }
+
+            private bool HasWatchedInstance(UnitEntityData unit)
+            {
+                return WatchedInstance != null && unit.Descriptor.Buffs.RawFacts.Any(fact => ReferenceEquals(fact, WatchedInstance));
             }
 
             private void Buff(string kind, Buff buff)
@@ -204,6 +213,7 @@ namespace KmgLoaderCompatHarness
                 if (evt.Initiator == null || !Shooters.Contains(evt.Initiator)) return;
                 armedAtStart = Armed(evt.Initiator);
                 messagesAtStart = Counter(ArmorClassLog, "Attempts");
+                exactWatchedInstancePresentAtStart = HasWatchedInstance(evt.Initiator);
                 if (!NextSeed.HasValue) return;
                 UnityEngine.Random.InitState(NextSeed.Value);
                 NextSeed = null;
@@ -323,6 +333,7 @@ namespace KmgLoaderCompatHarness
                     case "fallingPetal": routine = FallingPetal(); break;
                     case "mountainSunder": routine = MountainSunder(); break;
                     case "steadyAim": routine = SteadyAim(); break;
+                    case "steadyAimFirearmRoutes": routine = SteadyAimFirearmRoutes(); break;
                     case "upCloseDamage": routine = UpCloseDamage(); break;
                     case "deadeyeCost": routine = DeadeyeCost(); break;
                     case "deadeyeRearming": routine = DeadeyeRearming(); break;
@@ -1562,6 +1573,7 @@ namespace KmgLoaderCompatHarness
                 record["roll"] = shot.Value;
             }
 
+            observeSteadyAimBeforeAttackCleanup?.Invoke();
             shooter.Commands.InterruptAll(true);
             double interruptedAt = Now();
             yield return Until("the unit's attack slot to clear", () => !shooter.Commands.Raw.Any(queued => queued is UnitAttack && !queued.IsFinished) || Now() >= interruptedAt + 2d, 30);
