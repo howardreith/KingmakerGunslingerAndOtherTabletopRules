@@ -162,6 +162,7 @@ namespace KmgLoaderCompatHarness
                     ["natural"] = (int)evt.Roll, ["attackBonus"] = evt.AttackBonus, ["attackBonusPenalty"] = evt.AttackBonusPenalty,
                     ["shootingIntoMeleePenalty"] = evt.AttackBonusRule == null ? null : (JToken)evt.AttackBonusRule.ShootIntoCombatBonus, ["result"] = evt.Result.ToString(), ["hit"] = evt.IsHit,
                     ["targetHitPointsLeft"] = target.HPLeft,
+                    ["centerDistanceMetersUnrounded"] = meters,
                     ["selectedArmorClass"] = evt.TargetAC, ["targetFlatFooted"] = flatFooted, ["targetOrdinaryArmorClass"] = ordinary, ["targetTouchArmorClass"] = touch,
                     ["selected"] = evt.TargetAC == touch && touch != ordinary ? "touch" : evt.TargetAC == ordinary && touch != ordinary ? "ordinary" : "undetermined",
                     ["productArmorClassMessage"] = messages > messagesAtStart ? (string)ProductStatic(ArmorClassLog, "LastMessage") : null,
@@ -332,6 +333,7 @@ namespace KmgLoaderCompatHarness
                     case "combinedFirearmDeeds": routine = CombinedFirearmDeeds(); break;
                     case "firearmProjectileOrigin": routine = FirearmProjectileOrigin(); break;
                     case "firearmProjectileCameraInterrupt": routine = FirearmProjectileCameraInterrupt(); break;
+                    case "firearmProjectileCameraRestoreRetry": routine = FirearmProjectileCameraRestoreRetry(); break;
                     case "bleeds": routine = Bleeds(); break;
                     case "condition": routine = Condition(); break;
                     case "fallingPetal": routine = FallingPetal(); break;

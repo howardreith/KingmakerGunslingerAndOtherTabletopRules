@@ -32,6 +32,14 @@
           },
           {
             "op": "kmgDeedLifecycle",
+            "label": "tabletop-s2-projectile-camera-restore-retry",
+            "match": "firearmProjectileCameraRestoreRetry",
+            "timeoutSeconds": 15,
+            "expectFailure": "intentional first projectile camera restore failure",
+            "continueOnFailure": true
+          },
+          {
+            "op": "kmgDeedLifecycle",
             "label": "tabletop-s2-firearm-projectile-origin",
             "match": "firearmProjectileOrigin",
             "invariants": {

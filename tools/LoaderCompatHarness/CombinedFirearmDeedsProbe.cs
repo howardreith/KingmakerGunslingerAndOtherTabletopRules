@@ -30,6 +30,9 @@ namespace KmgLoaderCompatHarness
             observer.SecondaryArmedState = deadeyeBuff;
             Record["steadyAimAbilityGuid"] = steadyAim.AssetGuid;
             Record["deadeyeAbilityGuid"] = deadeye.AssetGuid;
+            double toleranceMeters = (double)Product("KingmakerGunslinger.Rules.FirearmArmorClassService")
+                .GetField("RangeBoundaryToleranceMeters", Any).GetRawConstantValue();
+            Record["productRangeBoundaryToleranceMeters"] = toleranceMeters;
             Record["fixtureControls"] = "Native level-one archetype; detached inert target; size altered only in the named geometry control; controlled d20 and one diagnostic lead ball.";
             var observations = new JObject();
             Record["observations"] = observations;
@@ -49,7 +52,7 @@ namespace KmgLoaderCompatHarness
             {
                 var row = new JObject();
                 observations[scenario.Name] = row;
-                foreach (object wait in ObserveDeedRange(scenario, row, steadyAim, steadyBuff, deadeye, deadeyeBuff, archetype))
+                foreach (object wait in ObserveDeedRange(scenario, row, steadyAim, steadyBuff, deadeye, deadeyeBuff, archetype, toleranceMeters))
                     yield return wait;
             }
         }
@@ -75,7 +78,7 @@ namespace KmgLoaderCompatHarness
         }
 
         private IEnumerable<object> ObserveDeedRange(DeedRangeCase scenario, JObject row, BlueprintAbility steadyAim,
-            BlueprintBuff steadyBuff, BlueprintAbility deadeye, BlueprintBuff deadeyeBuff, BlueprintArchetype archetype)
+            BlueprintBuff steadyBuff, BlueprintAbility deadeye, BlueprintBuff deadeyeBuff, BlueprintArchetype archetype, double toleranceMeters)
         {
             Game.Instance.IsPaused = true;
             double meters = scenario.OrderedFeet / FeetPerMeter;
@@ -145,10 +148,10 @@ namespace KmgLoaderCompatHarness
             }
             if (roll != null)
             {
-                double feet = (double)roll["rangeGeometry"]["centerFeet"];
+                double resolvedMeters = (double)roll["centerDistanceMetersUnrounded"];
                 int increment = (int)roll["weaponRangeFeet"];
                 int bonus = (int)roll["rangeBonusFeet"];
-                string band = FirearmDecisionObservation.ResolvedBand(feet, increment, 10);
+                string band = FirearmDecisionObservation.ResolvedBand(resolvedMeters, increment, 10, toleranceMeters);
                 row["resolvedCenterBand"] = band;
                 row["expectedCenterBand"] = scenario.ExpectedBand;
                 row["steadyAimContributedRange"] = bonus != 0;

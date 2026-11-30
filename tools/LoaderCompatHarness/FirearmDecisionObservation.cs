@@ -5,18 +5,22 @@ namespace KmgLoaderCompatHarness
 {
     internal static class FirearmDecisionObservation
     {
-        internal static string ResolvedBand(double centerFeet, int baseFeet, int extensionFeet)
+        internal static string ResolvedBand(double centerMeters, int baseFeet, int extensionFeet, double toleranceMeters)
         {
-            if (double.IsNaN(centerFeet) || double.IsInfinity(centerFeet) || centerFeet < 0d)
+            const double metersPerFoot = 0.3048;
+            if (double.IsNaN(centerMeters) || double.IsInfinity(centerMeters) || centerMeters < 0d ||
+                double.IsNaN(toleranceMeters) || double.IsInfinity(toleranceMeters) || toleranceMeters < 0d)
                 return "unmeasured";
-            if (centerFeet <= baseFeet) return "base";
-            return centerFeet <= (double)baseFeet + extensionFeet ? "extended" : "beyond-extended";
+            double measured = System.Math.Max(0d, centerMeters - toleranceMeters);
+            if (measured <= baseFeet * metersPerFoot) return "base";
+            return measured <= (baseFeet + extensionFeet) * metersPerFoot ? "extended" : "beyond-extended";
         }
 
-        internal static bool HasFlightExhibit(IEnumerable<int> observedFrames, IEnumerable<int> captureRequests, bool viewMoved)
+        internal static bool HasFlightExhibit(IEnumerable<int> observedFrames, IEnumerable<int> captureRequests, IEnumerable<int> displacedFrames)
         {
             var needed = new[] { 0, 1, 2, 3 };
-            return viewMoved && needed.All(observedFrames.Contains) && needed.All(captureRequests.Contains);
+            return needed.All(observedFrames.Contains) && needed.All(captureRequests.Contains) &&
+                displacedFrames.Any(frame => observedFrames.Contains(frame) && captureRequests.Contains(frame));
         }
     }
 }
