@@ -1532,6 +1532,13 @@ namespace KmgLoaderCompatHarness
                     command.Result == Kingmaker.UnitLogic.Commands.Base.UnitCommand.ResultType.Success &&
                     !hostile.IsEnemy(main) && (!quickened || !prepared.ParamSpellSlot.Available)
                 : hostile.Descriptor.Faction == main.Descriptor.Faction;
+            if (closeGeometry)
+                result["afterDominateAttempt"] = new JObject
+                {
+                    ["state"] = State(r),
+                    ["inCombat"] = Game.Instance.Player.IsInCombat,
+                    ["saveAllowed"] = Game.Instance.SaveManager.IsSaveAllowed()
+                };
             if (!dominated) { problems.Add("reach: Dominate Person did not take the held enemy before the swallow (" + attempts.ToString(Formatting.None) + ")"); yield break; }
             steps.Add("main character cast native Dominate Person on the held enemy (" + command.Result + ")");
             foreach (object step in SettleGameTime(0.0, 60f, () => IsSwallowed(r, 0) && !Game.Instance.Player.IsInCombat && Game.Instance.SaveManager.IsSaveAllowed())) yield return step;
@@ -1545,7 +1552,10 @@ namespace KmgLoaderCompatHarness
             steps.Add("combat ended; the worm swallowed the dominated victim; native admission permits saving");
             ExpectSwallowed(r, 0, "reach.beforeSave");
             Buff originalPayload = PayloadOf(r, 0);
-            var control = main.Descriptor.Buffs.RawFacts.OfType<Buff>().ToArray();
+            UnitEntityData controlUnit = closeGeometry ? SpawnMedium(main.Position - main.OrientationDirection) : main;
+            if (controlUnit == null) { problems.Add("reach: independent save control could not spawn"); yield break; }
+            Buff independentMarker = closeGeometry ? AddUnrelated(controlUnit) : null;
+            var control = controlUnit.Descriptor.Buffs.RawFacts.OfType<Buff>().ToArray();
             seq = LastSeq;
             TimeSpan clock = Game.Instance.TimeController.GameTime;
             bool saved = false;
@@ -1560,11 +1570,13 @@ namespace KmgLoaderCompatHarness
             ExpectSwallowed(r, 0, "reach.afterSave");
             result["originalPayloadRetained"] = originalPayload != null &&
                 ReferenceEquals(originalPayload, PayloadOf(r, 0));
-            result["foreignBuffsRetained"] = control.All(buff => main.Descriptor.Buffs.RawFacts.Contains(buff));
+            result["foreignBuffsRetained"] = control.All(buff => controlUnit.Descriptor.Buffs.RawFacts.Contains(buff));
             result["foreignBuffCountBeforeSave"] = control.Length;
             if (closeGeometry && (!(bool)result["originalPayloadRetained"] ||
-                control.Length == 0 || !(bool)result["foreignBuffsRetained"]))
+                independentMarker == null || !independentMarker.Active ||
+                !(bool)result["foreignBuffsRetained"]))
                 problems.Add("reach: the live payload or the independent pre-save buff control was not preserved");
+            independentMarker?.Remove();
             created.Add(worm);
         }
 
