@@ -1803,6 +1803,8 @@ namespace KingmakerGunslinger.DomainTests
             Case("summon-same-turn.partial-state", SummonSameTurnActivationTests.PartialNativeStateIsNormalizedOnlyAsNeeded),
             Case("summon-same-turn.runtime-boundary", SummonSameTurnActivationTests.RuntimeSourceUsesExactNativeBoundary),
             Case("crafting-compensation.fault-at-debit", FirearmCraftingCompensationTests.FaultAtDebitRestoresNothingItDidNotTake),
+            Case("archetype-steady-aim.decision-uses-resolved-range-band", FirearmDecisionObservationTests.UsesResolvedRangeBand),
+            Case("archetype-steady-aim.decision-requires-flight-and-frame-captures", FirearmDecisionObservationTests.RequiresFlightAndFrameCaptures),
             Case("crafting-compensation.fault-after-debit", FirearmCraftingCompensationTests.FaultAfterDebitRefundsExactlyTheDebit),
             Case("crafting-compensation.fault-after-partial-insertion", FirearmCraftingCompensationTests.FaultAfterPartialInsertionRemovesOnlyWhatCommitted),
             Case("crafting-compensation.repeat-safe-after-full-restore", FirearmCraftingCompensationTests.CompensationIsRepeatSafeAfterAFullRestore),
