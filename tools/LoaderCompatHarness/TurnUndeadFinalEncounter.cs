@@ -255,12 +255,15 @@ namespace KmgLoaderCompatHarness
             if (FleeingOn(resistant) != null)
             {
                 int recoverySeq = Seq;
+                // A successful save removes Frightened and its Will penalty before this wait returns.
+                int willBeforeRecovery = resistant.Stats.SaveWill.ModifiedValue;
                 foreach (object step in Settle(7, 25f, () => Saves(resistant, recoverySeq).Count > 0)) yield return step;
                 var recovery = Saves(resistant, recoverySeq);
+                evidence["resistantRecoveryWillWithoutRule"] = willBeforeRecovery;
                 evidence["resistantRecovery"] = recovery;
                 evidence["resistantRecoveryPool"] = caster.Descriptor.Resources.GetResourceAmount(pool);
                 if (recovery.Count == 0 || recovery.Any(s => (int)s["dc"] != expectedDc ||
-                    (int)s["total"] - (int)s["natural"] - resistant.Stats.SaveWill.ModifiedValue != 4))
+                    (int)s["total"] - (int)s["natural"] - willBeforeRecovery != 4))
                     problems.Add("intelligent recovery did not preserve the DC and resistance modifier");
                 if ((int)evidence["resistantRecoveryPool"] != (int)evidence["poolAfter"])
                     problems.Add("recovery used another channel charge");
