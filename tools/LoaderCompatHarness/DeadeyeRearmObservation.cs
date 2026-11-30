@@ -7,6 +7,13 @@ namespace KmgLoaderCompatHarness
         Refused
     }
 
+    internal enum DeadeyeReplacementTiming
+    {
+        Inconclusive,
+        ReplacedWhileArmed,
+        DeliveryAfterExpiry
+    }
+
     internal static class DeadeyeRearmObservation
     {
         internal static DeadeyeCommandOutcome ClassifyCommand(bool finished, string result, bool hasDelivery, bool deliveryEnded)
@@ -31,6 +38,17 @@ namespace KmgLoaderCompatHarness
         internal static bool AttributedTouch(double distanceFeet, int baseFeet, int bonusFeet, string reason)
         {
             return distanceFeet > (double)baseFeet + bonusFeet && reason == "Firearm: Touch AC (Deadeye).";
+        }
+
+        internal static DeadeyeReplacementTiming ClassifyReplacementTiming(long orderedAt, long originalDeadline,
+            long? exactRemovalAt, long? newAdditionAt)
+        {
+            if (!exactRemovalAt.HasValue || !newAdditionAt.HasValue || orderedAt >= originalDeadline ||
+                exactRemovalAt.Value < orderedAt || newAdditionAt.Value < exactRemovalAt.Value)
+                return DeadeyeReplacementTiming.Inconclusive;
+            if (newAdditionAt.Value > originalDeadline) return DeadeyeReplacementTiming.DeliveryAfterExpiry;
+            if (newAdditionAt.Value == originalDeadline) return DeadeyeReplacementTiming.Inconclusive;
+            return DeadeyeReplacementTiming.ReplacedWhileArmed;
         }
     }
 }

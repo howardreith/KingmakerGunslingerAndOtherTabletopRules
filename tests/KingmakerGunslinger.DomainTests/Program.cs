@@ -2298,6 +2298,7 @@ namespace KingmakerGunslinger.DomainTests
             Case("deadeye-rearm.distinguishes-state-count-and-missing-lifetime", DeadeyeRearmObservationTests.DistinguishesStateCountAndMissingLifetime),
             Case("deadeye-rearm.distinguishes-delivery-refusal-and-inconclusive-order", DeadeyeRearmObservationTests.DistinguishesDeliveryRefusalAndInconclusiveOrder),
             Case("deadeye-rearm.requires-explicit-attribution-beyond-effective-increment", DeadeyeRearmObservationTests.RequiresExplicitAttributionBeyondEffectiveIncrement),
+            Case("deadeye-rearm.requires-replacement-before-original-expiry", DeadeyeRearmObservationTests.RequiresReplacementBeforeOriginalExpiry),
             Case("deadeye-cost.arming-needs-one-grit", DeadeyeCostPolicyTests.ArmingNeedsOneGrit),
             Case("deadeye-cost.true-grit-reduces-arming", DeadeyeCostPolicyTests.TrueGritReducesTheArmingCost),
             Case("deadeye.arming-needs-grit", DeadeyeInsufficientGritFailsAtomic),

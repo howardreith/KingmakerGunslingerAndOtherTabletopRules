@@ -61,6 +61,7 @@ namespace KmgLoaderCompatHarness
             actor.CombatState.Cooldown.SwiftAction = 0f;
             result["before"] = SnapshotDeadeye(actor, blueprint);
             result["orderedAtGameSeconds"] = Math.Round(Now(), 3);
+            result["orderedAtGameTicks"] = Game.Instance.TimeController.GameTime.Ticks;
             result["gritBefore"] = Grit(actor);
             int notices = observer.BuffEvents.Count;
             UnitUseAbility command = Use(actor, ability, actor, result);
@@ -69,11 +70,13 @@ namespace KmgLoaderCompatHarness
             result.Merge(Used(command));
             result["commandStarted"] = command.IsStarted;
             result["commandActed"] = command.IsActed;
+            result["finishedAtGameTicks"] = Game.Instance.TimeController.GameTime.Ticks;
             result["hasDelivery"] = command.ExecutionProcess != null;
             result["outcome"] = CommandOutcome(result).ToString();
             result["gritAfter"] = Grit(actor);
             result["after"] = SnapshotDeadeye(actor, blueprint);
-            result["buffNotices"] = new JArray(observer.BuffEvents.Skip(notices).Select(row => row.DeepClone()));
+            result["buffNotices"] = new JArray(observer.BuffEvents.Skip(notices)
+                .Where(row => (string)row["unit"] == actor.Blueprint.name).Select(row => row.DeepClone()));
         }
 
         private static DeadeyeCommandOutcome CommandOutcome(JObject result)
@@ -134,7 +137,10 @@ namespace KmgLoaderCompatHarness
                 throw new InvalidOperationException("The first armed instance did not survive to the second activation window.");
             var second = new JObject();
             Record["secondActivation"] = second;
+            observer.WatchedInstance = original;
+            observer.WatchedRemovalGameTicks = null;
             foreach (object wait in CommandDeadeye(actor, ability, blueprint, second)) yield return wait;
+            long? originalRemovedAt = observer.WatchedRemovalGameTicks;
             Buff[] afterSecond = LiveDeadeye(actor, blueprint);
             bool retained = afterSecond.Any(item => ReferenceEquals(item, original));
             second["retainedExactInstance"] = retained;
@@ -146,6 +152,23 @@ namespace KmgLoaderCompatHarness
                 case DeadeyeCommandOutcome.Delivered:
                     Expect((int)second["gritBefore"] - (int)second["gritAfter"] == 1,
                         "the completed second delivery did not spend exactly one grit");
+                    if (transition == "replaced")
+                    {
+                        var additions = second["buffNotices"].Where(row => (string)row["event"] == "added").ToArray();
+                        long? newAddedAt = additions.Length == 1 ? (long?)additions[0]["gameTicks"] : null;
+                        var timing = DeadeyeRearmObservation.ClassifyReplacementTiming((long)second["orderedAtGameTicks"],
+                            beforeDeadline.Value, originalRemovedAt, newAddedAt);
+                        second["originalRemovedAtGameTicks"] = originalRemovedAt;
+                        second["replacementAddedAtGameTicks"] = newAddedAt;
+                        second["replacementTiming"] = timing.ToString();
+                        Expect(timing == DeadeyeReplacementTiming.ReplacedWhileArmed,
+                            "the original instance was no longer provably live at the second delivery");
+                    }
+                    else
+                    {
+                        Expect((long)second["finishedAtGameTicks"] < beforeDeadline.Value,
+                            "the second delivery finished outside the observed original lifetime");
+                    }
                     break;
                 case DeadeyeCommandOutcome.Refused:
                     Expect((int)second["gritBefore"] == (int)second["gritAfter"] && transition == "retained",
@@ -163,6 +186,9 @@ namespace KmgLoaderCompatHarness
             Record["subsequentAttack"] = shot;
             shot["armedBefore"] = SnapshotDeadeye(actor, blueprint);
             observer.WatchedInstance = afterSecond[0];
+            observer.WatchedRemovalSequence = null;
+            observer.WatchedRemovalGameSeconds = null;
+            observer.WatchedRemovalGameTicks = null;
             foreach (object wait in Shoot(actor, target, musket, 19, shot)) yield return wait;
             shot["armedAfter"] = SnapshotDeadeye(actor, blueprint);
             shot["watchedRemovalSequence"] = observer.WatchedRemovalSequence;

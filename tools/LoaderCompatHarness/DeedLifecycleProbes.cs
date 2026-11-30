@@ -125,6 +125,7 @@ namespace KmgLoaderCompatHarness
             public Buff WatchedInstance;
             public int? WatchedRemovalSequence;
             public double? WatchedRemovalGameSeconds;
+            public long? WatchedRemovalGameTicks;
             public int OtherInstanceRemovals;
             /// <summary>A native generator seed for the next roll by a shooter, set as that roll starts so nothing else draws from it first.</summary>
             public int? NextSeed;
@@ -178,7 +179,8 @@ namespace KmgLoaderCompatHarness
                 BuffEvents.Add(new JObject
                 {
                     ["event"] = kind, ["blueprint"] = buff.Blueprint.name, ["guid"] = buff.Blueprint.AssetGuid,
-                    ["unit"] = buff.Owner == null || buff.Owner.Unit == null ? null : buff.Owner.Unit.Blueprint.name, ["gameSeconds"] = Now()
+                    ["unit"] = buff.Owner == null || buff.Owner.Unit == null ? null : buff.Owner.Unit.Blueprint.name,
+                    ["gameSeconds"] = Now(), ["gameTicks"] = Game.Instance.TimeController.GameTime.Ticks
                 });
             }
 
@@ -191,6 +193,7 @@ namespace KmgLoaderCompatHarness
                 {
                     WatchedRemovalSequence = ++Sequence;
                     WatchedRemovalGameSeconds = Math.Round(Game.Instance.TimeController.GameTime.TotalSeconds, 3);
+                    WatchedRemovalGameTicks = Game.Instance.TimeController.GameTime.Ticks;
                 }
                 else if (ReferenceEquals(buff.Blueprint, WatchedInstance.Blueprint) && buff.Owner != null &&
                     buff.Owner.Unit != null && Shooters.Contains(buff.Owner.Unit))
