@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Reflection;
 using Kingmaker;
 using Kingmaker.Blueprints;
 using Kingmaker.Blueprints.Classes;
@@ -19,6 +20,7 @@ using Kingmaker.UnitLogic.Commands.Base;
 using Kingmaker.Utility;
 using Newtonsoft.Json.Linq;
 using UnityEngine;
+using static KmgLoaderCompatHarness.BrownFurCombinationIdentity;
 
 namespace KmgLoaderCompatHarness
 {
@@ -27,7 +29,7 @@ namespace KmgLoaderCompatHarness
         private IEnumerable<object> FavoredClassCombinations()
         {
             foreach (object step in AwaitBrownFur()) yield return step;
-            if (!ResolveBrownFur()) yield break;
+            if (!ResolveBrownFur() || !VerifyCombinationProviders()) yield break;
 
             var characterClass = (BlueprintCharacterClass)C("ArcanistClass");
             var brownFur = (BlueprintArchetype)B("Archetype");
@@ -41,12 +43,7 @@ namespace KmgLoaderCompatHarness
                 yield break;
             }
 
-            var expectedKeys = new[]
-            {
-                "SpellSpecialistArcanistArchetype",
-                "SpellSpecialistArcanistArchetype,UnletteredArcanistArchetype",
-                "UnletteredArcanistArchetype"
-            };
+            string[] expectedKeys = WrapperIds.Keys.OrderBy(key => key, StringComparer.Ordinal).ToArray();
             var observedKeys = new List<string>();
             var combinations = new JArray();
             result["combinations"] = combinations;
@@ -84,7 +81,8 @@ namespace KmgLoaderCompatHarness
                     ["combinedRemoves"] = DescribeEntries(combined.RemoveFeatures)
                 };
                 combinations.Add(row);
-                if (!expectedKeys.Contains(key) || (string)row["expectedGuid"] != combined.AssetGuid ||
+                if (!WrapperIds.TryGetValue(key, out string stableId) || stableId != combined.AssetGuid ||
+                    (string)row["expectedGuid"] != combined.AssetGuid ||
                     (int)row["selectorCount"] != 1 || combined.AddFeatures.Any(entry => entry.Features.Any()) ||
                     combined.RemoveFeatures.Any(entry => entry.Features.Any()))
                 {
@@ -106,43 +104,65 @@ namespace KmgLoaderCompatHarness
 
                 BlueprintFeatureBase[] tracked = parts.SelectMany(part =>
                     part.AddFeatures.Concat(part.RemoveFeatures)).SelectMany(entry => entry.Features)
+                    .Concat(WitnessFeatureIds.Select(id => ResourcesLibrary.TryGetBlueprint<BlueprintFeature>(id)))
                     .Distinct().ToArray();
-                var expectedGrants = new HashSet<BlueprintFeatureBase>();
-                var apply = typeof(LevelUpController).GetMethod("ApplyLevelup", Any);
+                if (tracked.Any(feature => feature == null))
+                {
+                    problems.Add("A pinned progression witness feature did not resolve");
+                    continue;
+                }
+                var expectedGrants = new List<BlueprintFeatureBase>();
+                Type native = product.GetType("KingmakerGunslinger.RuntimeTesting.FavoredClassLevelUpHarness", true);
+                var configure = native.GetMethod("Configure", Any);
+                var selectFavored = native.GetMethod("ChooseFavoredClass", Any);
+                var fill = native.GetMethod("FillOthers", Any);
+                var confirm = native.GetMethod("Confirm", Any);
+                BlueprintRace race = Game.Instance.Player.MainCharacter.Value.Descriptor.Progression.Race;
+                bool complete = true;
                 for (int level = 1; level <= 9; level++)
                 {
-                    var removed = new HashSet<BlueprintFeatureBase>(parts.SelectMany(part =>
-                        FeaturesAt(part.RemoveFeatures, level)));
+                    var removed = parts.SelectMany(part => FeaturesAt(part.RemoveFeatures, level)).ToArray();
                     var added = parts.SelectMany(part => FeaturesAt(part.AddFeatures, level)).ToArray();
                     var levelGrants = FeaturesAt(characterClass.Progression.LevelEntries, level)
                         .Where(feature => !removed.Contains(feature)).Concat(added).ToArray();
                     LevelUpController controller = LevelUpController.StartWithoutAssigningStaticInstance(
-                        caster.Descriptor, false, null, null, level == 1
-                            ? LevelUpState.CharBuildMode.CharGen : LevelUpState.CharBuildMode.LevelUp);
+                        caster.Descriptor, false, null, null, LevelUpState.CharBuildMode.LevelUp);
                     var selections = new JArray();
+                    var visit = new JObject { ["level"] = level, ["trackedSelections"] = selections };
+                    checkpoints.Add(visit);
                     try
                     {
-                        if (!controller.SelectClass(characterClass, false) ||
-                            (level == 1 && !controller.AddArchetype(combined)))
-                            throw new InvalidOperationException("native level-up selection refused " +
-                                combined.name + " at level " + level);
-                        controller.ApplyClassMechanics();
+                        configure.Invoke(null, new object[] { controller, caster.Descriptor, race,
+                            characterClass, "KMG combination witness", combined });
+                        if (level == 1)
+                            selectFavored.Invoke(null, new object[] { controller, characterClass, visit });
+                        CompleteCombinationChoices(controller, fill, visit);
                         foreach (BlueprintFeatureSelection selection in tracked.OfType<BlueprintFeatureSelection>())
                         {
-                            int expectedCount = levelGrants.Count(grant => ReferenceEquals(grant, selection));
-                            int observedCount = controller.State.Selections.Count(state =>
-                                ReferenceEquals(state.Selection, selection));
-                            if (expectedCount != 0 || observedCount != 0)
+                            int contributionCount = levelGrants.Count(grant => ReferenceEquals(grant, selection));
+                            int expectedCount = ExpectedSelectionCount(key, selection.AssetGuid, level) ?? contributionCount;
+                            FeatureSelectionState[] observed = controller.State.Selections.Where(state =>
+                                ReferenceEquals(state.Selection, selection)).ToArray();
+                            if (expectedCount != 0 || observed.Length != 0 || ExpectedSelectionCount(key, selection.AssetGuid, level).HasValue)
                                 selections.Add(new JObject
                                 {
                                     ["name"] = selection.name, ["id"] = selection.AssetGuid,
-                                    ["expectedCount"] = expectedCount, ["stateCount"] = observedCount
+                                    ["expectedCount"] = expectedCount, ["contributionCount"] = contributionCount,
+                                    ["stateCount"] = observed.Length,
+                                    ["nativeSources"] = new JArray(observed.Select(state => state.Source?.AssetGuid)),
+                                    ["chosen"] = new JArray(observed.Select(state => state.SelectedItem?.Feature?.AssetGuid))
                                 });
-                            if (expectedCount != observedCount)
+                            if (expectedCount != observed.Length || expectedCount != contributionCount ||
+                                observed.Any(state => state.SelectedItem?.Feature == null))
                                 problems.Add(combined.name + " level " + level + ": " + selection.name +
-                                    " selection count " + observedCount + ", expected " + expectedCount);
+                                    " did not resolve its " + expectedCount + " expected contribution(s)");
                         }
-                        apply.Invoke(controller, new object[] { caster.Descriptor });
+                        complete = (bool)confirm.Invoke(null, new object[] { controller, caster.Descriptor, visit });
+                        if (!complete)
+                        {
+                            problems.Add(combined.name + " native level " + level + " is incomplete");
+                            break;
+                        }
                     }
                     finally
                     {
@@ -158,36 +178,58 @@ namespace KmgLoaderCompatHarness
                         problems.Add("native progression did not retain the exact archetypes at level " +
                             level + " for " + combined.name);
 
-                    expectedGrants.UnionWith(levelGrants);
+                    expectedGrants.AddRange(levelGrants);
                     var facts = new JArray();
                     foreach (BlueprintFeatureBase feature in tracked)
                     {
-                        int count = caster.Descriptor.Progression.Features.Enumerable
-                            .Count(fact => ReferenceEquals(fact.Blueprint, feature));
+                        Feature[] actual = caster.Descriptor.Progression.Features.Enumerable
+                            .Where(fact => ReferenceEquals(fact.Blueprint, feature)).ToArray();
+                        int rank = actual.Sum(fact => fact.Rank);
                         bool selection = feature is BlueprintFeatureSelection;
-                        bool expected = expectedGrants.Contains(feature);
+                        int contributions = expectedGrants.Count(grant => ReferenceEquals(grant, feature));
                         facts.Add(new JObject
                         {
                             ["guid"] = feature.AssetGuid, ["name"] = feature.name,
-                            ["expected"] = expected, ["factCount"] = count, ["selection"] = selection
+                            ["contributingEntries"] = contributions, ["factCount"] = actual.Length,
+                            ["rank"] = rank, ["selection"] = selection,
+                            ["nativeSources"] = new JArray(actual.Select(fact => fact.Source?.AssetGuid))
                         });
-                        if (count > 1 || (!selection && (count == 1) != expected))
+                        if ((!selection && (actual.Length != (contributions > 0 ? 1 : 0) || rank != contributions)) ||
+                            (feature.AssetGuid == ConsumeSpells && !OneConsumeSpells(contributions, actual.Length, rank)))
                             problems.Add(combined.name + " level " + level + ": " + feature.name +
-                                " fact count " + count + ", expected " + expected);
+                                " has " + actual.Length + " facts/rank " + rank + " from " + contributions + " expected entries");
                     }
-                    checkpoints.Add(new JObject
+                    var chosenFacts = new JArray();
+                    foreach (string id in selections.SelectMany(selection => selection["chosen"]).Values<string>()
+                        .Where(value => value != null))
                     {
-                        ["level"] = level, ["appliedArchetypes"] = new JArray(installed),
-                        ["added"] = new JArray(added.Select(feature => feature.AssetGuid)),
-                        ["removed"] = new JArray(removed.Select(feature => feature.AssetGuid)),
-                        ["facts"] = facts, ["trackedSelections"] = selections
-                    });
+                        Feature[] selected = caster.Descriptor.Progression.Features.Enumerable
+                            .Where(fact => fact.Blueprint.AssetGuid == id).ToArray();
+                        chosenFacts.Add(new JObject { ["id"] = id, ["resultingCount"] = selected.Length,
+                            ["nativeRanks"] = new JArray(selected.Select(fact => fact.Rank)),
+                            ["nativeSources"] = new JArray(selected.Select(fact => fact.Source?.AssetGuid)) });
+                        if (selected.Length == 0)
+                            problems.Add(combined.name + " did not grant chosen feature " + id + " at level " + level);
+                    }
+                    visit["appliedLevel"] = classData.Level;
+                    visit["appliedArchetypes"] = new JArray(installed);
+                    visit["added"] = new JArray(added.Select(feature => feature.AssetGuid));
+                    visit["removed"] = new JArray(removed.Select(feature => feature.AssetGuid));
+                    visit["constituentEntries"] = new JArray(parts.Select(part => new JObject
+                    {
+                        ["source"] = part.AssetGuid,
+                        ["added"] = new JArray(FeaturesAt(part.AddFeatures, level).Select(feature => feature.AssetGuid)),
+                        ["removed"] = new JArray(FeaturesAt(part.RemoveFeatures, level).Select(feature => feature.AssetGuid))
+                    }));
+                    visit["facts"] = facts;
+                    visit["chosenFacts"] = chosenFacts;
+                    visit["naturalBooks"] = NaturalBooks(caster);
                 }
 
-                if (!SpawnTarget("combinedArcanistCastTarget", ownedUnits.Count, out UnitEntityData target))
+                if (!complete || !SpawnTarget("combinedArcanistCastTarget", ownedUnits.Count, out UnitEntityData target))
                     continue;
                 ownedUnits.Add(target);
-                foreach (object step in ObserveCombinedCasting(caster, target, characterClass, row))
+                foreach (object step in ObserveCombinedCasting(caster, target, characterClass, key, row))
                     yield return step;
             }
 
@@ -195,8 +237,96 @@ namespace KmgLoaderCompatHarness
                 problems.Add("loaded Brown-Fur combinations differ: " + string.Join(" | ", observedKeys));
         }
 
+        private bool VerifyCombinationProviders()
+        {
+            var expected = new[] { Cotw, FavoredClass };
+            var loaded = (JArray)LoaderIdentity.Capture()["modEntries"];
+            var receipt = new JArray();
+            result["providerIdentity"] = receipt;
+            bool matched = true;
+            foreach (string id in expected)
+            {
+                JObject[] entries = loaded.OfType<JObject>().Where(value => (string)value["id"] == id).ToArray();
+                JObject entry = entries.Length == 1 ? entries[0] : null;
+                string version = (string)entry?["version"];
+                string digest = (string)entry?["assembly"]?["sha256"];
+                bool active = (bool?)entry?["active"] == true && (bool?)entry?["loaded"] == true &&
+                    (bool?)entry?["enabled"] == true && (bool?)entry?["errorOnLoading"] == false;
+                bool matches = ProviderMatches(id, version, digest, active);
+                receipt.Add(new JObject { ["id"] = id, ["version"] = version, ["sha256"] = digest,
+                    ["mvid"] = (string)entry?["assembly"]?["mvid"], ["activeAndLoaded"] = active,
+                    ["matchingEntries"] = entries.Length, ["matchesPinnedProvider"] = matches });
+                matched &= matches;
+            }
+            object fingerprint = C("Fingerprint");
+            string ReadFingerprint(string property) => (string)fingerprint.GetType().GetProperty(property, Any)
+                .GetValue(fingerprint, null);
+            string settings = ReadFingerprint("SettingsSha256");
+            string balance = ReadFingerprint("BalanceFixesSetting");
+            result["cotwFingerprint"] = new JObject { ["settingsSha256"] = settings,
+                ["balanceFixes"] = balance, ["contract"] = fingerprint.ToString() };
+            if (!matched || string.IsNullOrEmpty(settings) || balance != bool.TrueString)
+                problems.Add("The loaded Brown-Fur combination stack does not match the pinned balance-fixes profile");
+            return matched && !string.IsNullOrEmpty(settings) && balance == bool.TrueString;
+        }
+
+        private void CompleteCombinationChoices(LevelUpController controller, MethodInfo fill, JObject visit)
+        {
+            var spellChoices = new JArray();
+            visit["chosenSpells"] = spellChoices;
+            for (int pass = 0; pass < 3 && !controller.State.IsComplete(); pass++)
+            {
+                // The established detached chargen filler handles requirements other than learned spells.
+                visit["choicePreparation"] = (JObject)fill.Invoke(null, new object[] { controller, null });
+                for (int choice = 0; choice < 48; choice++)
+                    if (!ChooseCombinationSpell(controller, spellChoices)) break;
+            }
+        }
+
+        private static bool ChooseCombinationSpell(LevelUpController controller, JArray choices)
+        {
+            foreach (var selection in controller.State.SpellSelections.ToArray())
+            {
+                Spellbook book = controller.Preview.GetSpellbook(selection.Spellbook);
+                for (int level = 0; level < selection.LevelCount.Length; level++)
+                {
+                    var slots = selection.LevelCount[level];
+                    if (slots == null) continue;
+                    int index = Array.FindIndex(slots.SpellSelections, value => value == null);
+                    if (index < 0 || !selection.CanSpendSlot(level, index)) continue;
+                    foreach (BlueprintAbility spell in selection.SpellList.GetSpells(level)
+                        .Where(value => value != null && !book.IsKnown(value))
+                        .OrderBy(value => SpellChoicePriority(value)).ThenBy(value => value.AssetGuid, StringComparer.Ordinal))
+                    {
+                        if (!controller.SelectSpell(selection.Spellbook, selection.SpellList, level, spell, index)) continue;
+                        choices.Add(new JObject { ["spell"] = spell.AssetGuid, ["name"] = spell.name,
+                            ["book"] = selection.Spellbook.AssetGuid, ["level"] = level, ["index"] = index });
+                        return true;
+                    }
+                }
+            }
+            return false;
+        }
+
+        private static JArray NaturalBooks(UnitEntityData caster)
+        {
+            return new JArray(caster.Descriptor.Spellbooks.Select(book => new JObject
+            {
+                ["id"] = book.Blueprint.AssetGuid, ["casterLevel"] = book.CasterLevel,
+                ["known"] = new JArray(book.GetAllKnownSpells().OrderBy(value => value.Blueprint.AssetGuid)
+                    .Select(value => new JObject { ["spell"] = value.Blueprint.AssetGuid, ["level"] = value.SpellLevel }))
+            }));
+        }
+
+        private static int SpellChoicePriority(BlueprintAbility spell)
+        {
+            if (spell.AssetGuid == BullsStrength || spell.name == "EruptivePustules" ||
+                spell.AssetGuid == "41ceee31b77741e99d3b0990bbe40a2a") return 0;
+            return spell.School == SpellSchool.Transmutation ? 1 : 2;
+        }
+
         private IEnumerable<object> ObserveCombinedCasting(UnitEntityData caster, UnitEntityData target,
-            BlueprintCharacterClass characterClass, JObject row)
+            BlueprintCharacterClass characterClass, string key, JObject row)
         {
             Spellbook[] books = caster.Descriptor.Spellbooks.ToArray();
             var spontaneous = books.SingleOrDefault(book => book.Blueprint.Spontaneous);
@@ -204,6 +334,17 @@ namespace KmgLoaderCompatHarness
             if (spontaneous == null || preparation == null)
             {
                 problems.Add("The selected combination has no unique actual casting and preparation books");
+                yield break;
+            }
+            bool standardBook = key == Specialist;
+            string expectedSpontaneous = standardBook ?
+                ((BlueprintSpellbook)C("CastingSpellbook")).AssetGuid : UnletteredCastingBook;
+            string expectedPreparation = standardBook ?
+                ((BlueprintSpellbook)C("MemorizationSpellbook")).AssetGuid : UnletteredPreparationBook;
+            if (spontaneous.Blueprint.AssetGuid != expectedSpontaneous ||
+                preparation.Blueprint.AssetGuid != expectedPreparation)
+            {
+                problems.Add("The actual book pair does not match the constituent casting contract");
                 yield break;
             }
 
@@ -226,38 +367,109 @@ namespace KmgLoaderCompatHarness
             }
             row["spellbooks"] = bookRows;
 
-            bool standardBook = ReferenceEquals(spontaneous.Blueprint, C("CastingSpellbook"));
             row["usesExactAcceptedCastingBook"] = standardBook;
-            bool hasBullsStrength = spontaneous.Blueprint.SpellList.SpellsByLevel
-                .Where(level => level.SpellLevel == 2).SelectMany(level => level.Spells)
-                .Any(spell => spell.AssetGuid == BullsStrength);
-            row["listsBullsStrengthAtLevelTwo"] = hasBullsStrength;
-            if (standardBook && hasBullsStrength)
-            {
-                BlueprintAbility spell = ResourcesLibrary.TryGetBlueprint<BlueprintAbility>(BullsStrength);
-                var toggleBlueprint = ((BlueprintActivatableAbility[])B("ScoreActivatables"))[0];
-                var toggle = caster.Descriptor.ActivatableAbilities.Enumerable
-                    .Single(value => ReferenceEquals(value.Blueprint, toggleBlueprint));
-                var cast = new JObject();
-                row["powerfulChange"] = cast;
-                PrepareCombinationSpell(caster, target, spontaneous, preparation, spell, 2);
-                toggle.IsOn = true;
-                foreach (object step in RunCombinationSpell(caster, target, new AbilityData(spell, spontaneous), 2, cast))
-                    yield return step;
-                JObject modifier = Modifiers(target, StatType.Strength, BullsStrength);
-                cast["modifier"] = modifier;
-                if ((string)cast["commandResult"] != "Success" ||
-                    (int?)cast["reservoirBefore"] - (int?)cast["reservoirAfter"] != 1 ||
-                    (int)modifier["count"] != 1 || (int)modifier["value"] != 6 ||
-                    (string)modifier["descriptor"] != "Enhancement")
-                    problems.Add("The selected Powerful Change did not apply one +6 enhancement and debit one point");
-                toggle.IsOn = false;
-            }
-            else if (standardBook)
-                problems.Add("The selected enhancement is missing from the canonical book");
-
+            foreach (object step in ObserveCombinedPowerfulChange(caster, target, spontaneous, preparation, standardBook, row))
+                yield return step;
             foreach (object step in ObserveCombinedShare(caster, target, spontaneous, preparation, row))
                 yield return step;
+        }
+
+        private IEnumerable<object> ObserveCombinedPowerfulChange(UnitEntityData caster, UnitEntityData target,
+            Spellbook casting, Spellbook preparation, bool canonical, JObject row)
+        {
+            // Ask the existing graph inventory to read the selected live book. This detached contract
+            // is solely an inspection input. It is never published or used to grant cast eligibility.
+            object selectedContract = Activator.CreateInstance(contract.GetType(), true);
+            contract.GetType().GetProperty("CastingSpellbook", Any).SetValue(selectedContract, casting.Blueprint, null);
+            Type inventoryType = product.GetType("KingmakerGunslinger.BrownFur.BrownFurTransmutationInventory", true);
+            var inventory = JObject.FromObject(inventoryType.GetMethod("Observe", Any)
+                .Invoke(null, new[] { selectedContract }));
+            var transmutations = (JArray)inventory["records"];
+            var carriers = transmutations.OfType<JObject>().Where(record =>
+                record["spellLevels"].Values<int>().Any(level => level > 0 && level <= 4) &&
+                record["abilityScoreBonuses"].HasValues).ToArray();
+            row["powerfulChangeInventory"] = new JObject
+            {
+                ["castingBook"] = casting.Blueprint.AssetGuid,
+                ["listedRange"] = "1–4",
+                ["rootTransmutations"] = (int)inventory["rootSpellCount"],
+                ["checkedRowsAtSelectedLevels"] = transmutations.Count(record =>
+                    record["spellLevels"].Values<int>().Any(level => level > 0 && level <= 4)),
+                ["positiveBonusCarriers"] = new JArray(carriers.Select(record => new JObject
+                {
+                    ["spell"] = (string)record["canonicalSpellGuid"], ["name"] = (string)record["blueprintName"],
+                    ["levels"] = record["spellLevels"].DeepClone(), ["parent"] = (string)record["parentGuid"],
+                    ["carriers"] = record["abilityBonusCarrierFamilies"].DeepClone(), ["range"] = (string)record["range"]
+                }))
+            };
+            var candidate = carriers.Where(record => string.IsNullOrEmpty((string)record["parentGuid"]) &&
+                    !record["variantGuids"].HasValues &&
+                    (!canonical || (string)record["canonicalSpellGuid"] == BullsStrength))
+                .OrderBy(record => record["spellLevels"].Values<int>().Min())
+                .ThenBy(record => (string)record["canonicalSpellGuid"], StringComparer.Ordinal)
+                .Select(record => new
+                {
+                    Spell = ResourcesLibrary.TryGetBlueprint<BlueprintAbility>((string)record["canonicalSpellGuid"]),
+                    Level = record["spellLevels"].Values<int>().First(level => level > 0 && level <= 4)
+                })
+                .FirstOrDefault(choice => choice.Spell != null && (choice.Spell.CanTargetFriends || choice.Spell.CanTargetSelf));
+            if (candidate == null)
+            {
+                if (canonical || carriers.Length != 0)
+                    problems.Add("The selected book has bonus carriers but no direct comparable cast was resolved");
+                yield break;
+            }
+
+            BlueprintAbility spell = candidate.Spell;
+            int spellLevel = candidate.Level;
+            var cast = new JObject { ["book"] = casting.Blueprint.AssetGuid, ["spell"] = spell.AssetGuid,
+                ["level"] = spellLevel, ["name"] = spell.name, ["knownBeforePreparation"] = casting.IsKnown(spell) };
+            row["powerfulChange"] = cast;
+            UnitEntityData recipient = spell.Range == AbilityRange.Personal || !spell.CanTargetFriends ? caster : target;
+            PrepareCombinationSpell(caster, target, casting, preparation, spell, spellLevel);
+            var ordinary = new JObject();
+            cast["ordinary"] = ordinary;
+            foreach (object step in RunCombinationSpell(caster, recipient, new AbilityData(spell, casting), spellLevel, ordinary))
+                yield return step;
+
+            StatType[] scores = { StatType.Strength, StatType.Dexterity, StatType.Constitution,
+                StatType.Intelligence, StatType.Wisdom, StatType.Charisma };
+            int score = Array.FindIndex(scores, value => (int)Modifiers(recipient, value, spell.AssetGuid)["value"] > 0);
+            if (score < 0)
+            {
+                problems.Add("The ordinary comparison cast did not produce a positive ability-score modifier");
+                yield break;
+            }
+            JObject normalModifier = Modifiers(recipient, scores[score], spell.AssetGuid);
+            ordinary["modifier"] = normalModifier;
+            cast["armedScore"] = scores[score].ToString();
+            foreach (Buff buff in recipient.Descriptor.Buffs.RawFacts.OfType<Buff>().Where(effect =>
+                ReferenceEquals(effect.Context?.MaybeCaster, caster) &&
+                ReferenceEquals(effect.Context?.SourceAbility, spell)).ToArray())
+                buff.Remove();
+
+            PrepareCombinationSpell(caster, target, casting, preparation, spell, spellLevel);
+            var toggleBlueprint = ((BlueprintActivatableAbility[])B("ScoreActivatables"))[score];
+            var toggle = caster.Descriptor.ActivatableAbilities.Enumerable
+                .Single(value => ReferenceEquals(value.Blueprint, toggleBlueprint));
+            toggle.IsOn = true;
+            var armed = new JObject { ["toggleBeforeCommand"] = toggle.IsOn };
+            cast["armed"] = armed;
+            foreach (object step in RunCombinationSpell(caster, recipient, new AbilityData(spell, casting), spellLevel, armed))
+                yield return step;
+            JObject armedModifier = Modifiers(recipient, scores[score], spell.AssetGuid);
+            armed["modifier"] = armedModifier;
+            armed["toggleAfterCommand"] = toggle.IsOn;
+            int expectedIncrease = canonical ? 2 : 0;
+            if (!(bool)armed["toggleBeforeCommand"] ||
+                (int?)ordinary["reservoirBefore"] - (int?)ordinary["reservoirAfter"] != 0 ||
+                (int?)armed["reservoirBefore"] - (int?)armed["reservoirAfter"] != (canonical ? 1 : 0) ||
+                (int)ordinary["modifier"]["count"] != 1 || (int)armedModifier["count"] != 1 ||
+                (int)armedModifier["value"] != (int)normalModifier["value"] + expectedIncrease ||
+                (string)armedModifier["descriptor"] != (string)normalModifier["descriptor"] ||
+                toggle.IsOn == canonical)
+                problems.Add("Powerful Change did not match the current exact-spellbook effect and debit contract");
+            toggle.IsOn = false;
         }
 
         private IEnumerable<object> ObserveCombinedShare(UnitEntityData caster, UnitEntityData target,

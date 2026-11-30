@@ -1,0 +1,71 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace KmgLoaderCompatHarness
+{
+    internal static class BrownFurCombinationIdentity
+    {
+        internal const string Cotw = "CallOfTheWild";
+        internal const string FavoredClass = "ZFavoredClass";
+        internal const string CotwVersion = "1.14.4c-2.1";
+        internal const string FavoredClassVersion = "1.3.1";
+        internal const string CotwSha256 = "4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915";
+        internal const string FavoredClassSha256 = "dcd3adf98d1a04c30d772381e7c56ce4beff35a98bcea165aff206a2f0aac26c";
+        internal const string Specialist = "SpellSpecialistArcanistArchetype";
+        internal const string Unlettered = "UnletteredArcanistArchetype";
+        internal const string Triple = Specialist + "," + Unlettered;
+        internal const string ConsumeSpells = "52fefa6920c946c2a8c0d857ddd2411e";
+        internal const string Exploit = "fe81454115cc43cfbae8c960df60a2ac";
+        internal const string Familiar = "6c1370723519464ebd01406dc3b399ea";
+        internal const string UnletteredPreparationBook = "f0f72c9fd15046cbb20b15851fbc7752";
+        internal const string UnletteredCastingBook = "7c83e4d8c1db4d21b6b32c9540f25128";
+
+        internal static readonly IReadOnlyDictionary<string, string> WrapperIds =
+            new Dictionary<string, string>(StringComparer.Ordinal)
+            {
+                [Specialist] = "753ccc40ae29f6c71c433293315b4fb6",
+                [Triple] = "1e94108befebb3728ec03be1a6ee70db",
+                [Unlettered] = "c152b2a965d9f4f0105d562aeba2ac44"
+            };
+
+        private static readonly IReadOnlyDictionary<string, int> SignatureLevels =
+            new Dictionary<string, int>(StringComparer.Ordinal)
+            {
+                ["c143b68430ce4ca3b64981dd8c21c7d3"] = 1,
+                ["c0310d1a955745168600bb0dc5bf7ea2"] = 4,
+                ["5930e972b3244d31bbb3a6a552f98492"] = 6,
+                ["3df163efa7c54214a82664a6ef1f2423"] = 8
+            };
+
+        internal static IEnumerable<string> WitnessFeatureIds => SignatureLevels.Keys.Concat(
+            new[] { Familiar, Exploit, ConsumeSpells });
+
+        internal static bool ProviderMatches(string id, string version, string sha256, bool active)
+        {
+            if (!active) return false;
+            switch (id)
+            {
+                case Cotw: return version == CotwVersion && sha256 == CotwSha256;
+                case FavoredClass: return version == FavoredClassVersion && sha256 == FavoredClassSha256;
+                default: return false;
+            }
+        }
+
+        internal static int? ExpectedSelectionCount(string key, string selectionId, int level)
+        {
+            if (selectionId == Exploit)
+                return key == Unlettered && (level == 1 || level == 7) ? 1 : 0;
+            if (selectionId == Familiar)
+                return key != Specialist && level == 1 ? 1 : 0;
+            if (SignatureLevels.TryGetValue(selectionId, out int signatureLevel))
+                return key != Unlettered && level == signatureLevel ? 1 : 0;
+            return null;
+        }
+
+        internal static bool OneConsumeSpells(int contributingEntries, int observedFacts, int rank)
+        {
+            return contributingEntries == 1 && observedFacts == 1 && rank == 1;
+        }
+    }
+}

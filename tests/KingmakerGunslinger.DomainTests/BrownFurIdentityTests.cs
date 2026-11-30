@@ -9,6 +9,26 @@ namespace KingmakerGunslinger.DomainTests
 {
     internal static class BrownFurIdentityTests
     {
+        internal static void CombinationEvidenceRefusesInputAndGrantDrift()
+        {
+            const string cotw = "CallOfTheWild";
+            const string hash = "4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915";
+            Assertions.True(KmgLoaderCompatHarness.BrownFurCombinationIdentity.ProviderMatches(cotw, "1.14.4c-2.1", hash, true),
+                "The recorded healthy in-process provider must match.");
+            Assertions.False(KmgLoaderCompatHarness.BrownFurCombinationIdentity.ProviderMatches(cotw, "1.14.4", hash, true),
+                "A different version cannot qualify.");
+            Assertions.False(KmgLoaderCompatHarness.BrownFurCombinationIdentity.ProviderMatches(cotw, "1.14.4c-2.1", hash.Substring(1) + "0", true),
+                "A version match cannot qualify different bytes.");
+            Assertions.False(KmgLoaderCompatHarness.BrownFurCombinationIdentity.ProviderMatches(cotw, "1.14.4c-2.1", hash, false),
+                "Loading failure cannot qualify pinned bytes.");
+            Assertions.True(KmgLoaderCompatHarness.BrownFurCombinationIdentity.OneConsumeSpells(1, 1, 1),
+                "One retained contribution and rank qualify.");
+            Assertions.False(KmgLoaderCompatHarness.BrownFurCombinationIdentity.OneConsumeSpells(2, 1, 1),
+                "A duplicate contribution cannot hide behind a coalesced rank-one fact.");
+            Assertions.False(KmgLoaderCompatHarness.BrownFurCombinationIdentity.OneConsumeSpells(1, 1, 2),
+                "A duplicate native rank cannot hide behind one fact object.");
+        }
+
         internal static void PermanentLedgerIsExact()
         {
             BrownFurIdentitySpec[] identities = BrownFurIdentityCatalog.All
