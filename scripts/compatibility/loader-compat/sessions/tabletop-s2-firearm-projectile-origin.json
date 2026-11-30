@@ -25,6 +25,13 @@
         "steps": [
           {
             "op": "kmgDeedLifecycle",
+            "label": "tabletop-s2-projectile-camera-interruption",
+            "match": "firearmProjectileCameraInterrupt",
+            "timeoutSeconds": 6,
+            "expectFailure": "step timeout"
+          },
+          {
+            "op": "kmgDeedLifecycle",
             "label": "tabletop-s2-firearm-projectile-origin",
             "match": "firearmProjectileOrigin",
             "invariants": {

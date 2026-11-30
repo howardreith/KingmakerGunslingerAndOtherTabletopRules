@@ -120,6 +120,8 @@ namespace KmgLoaderCompatHarness
             public readonly List<KeyValuePair<RuleAttackRoll, JObject>> Shots = new List<KeyValuePair<RuleAttackRoll, JObject>>();
             public BlueprintBuff ArmedState;
             public BlueprintBuff SecondaryArmedState;
+            public CombinedBuffWitness SteadyAimWitness;
+            public CombinedBuffWitness DeadeyeWitness;
             /// <summary>Order of everything recorded below: rolls, damage events and the watched instance's removal.</summary>
             public int Sequence;
             /// <summary>The exact armed instance under observation, and what became of it.</summary>
@@ -174,6 +176,8 @@ namespace KmgLoaderCompatHarness
                     ["targetCharacterLevel"] = target.Descriptor.Progression.CharacterLevel,
                     ["targetHelpless"] = target.Descriptor.State.IsHelpless
                 };
+                SteadyAimWitness?.CaptureEnd(evt, row, "exactSteadyAim");
+                DeadeyeWitness?.CaptureEnd(evt, row, "exactDeadeye");
                 Shots.Add(new KeyValuePair<RuleAttackRoll, JObject>(evt, row));
             }
 
@@ -191,6 +195,8 @@ namespace KmgLoaderCompatHarness
             public void HandleBuffDidRemoved(Buff buff)
             {
                 Buff("removed", buff);
+                if (SteadyAimWitness != null && ReferenceEquals(buff, SteadyAimWitness.Fact)) SteadyAimWitness.MarkRemoved(++Sequence);
+                if (DeadeyeWitness != null && ReferenceEquals(buff, DeadeyeWitness.Fact)) DeadeyeWitness.MarkRemoved(++Sequence);
                 if (buff == null || WatchedInstance == null) return;
                 if (ReferenceEquals(buff, WatchedInstance))
                 {
@@ -204,6 +210,8 @@ namespace KmgLoaderCompatHarness
             public void OnEventAboutToTrigger(RuleAttackRoll evt)
             {
                 if (evt.Initiator == null || !Shooters.Contains(evt.Initiator)) return;
+                SteadyAimWitness?.CaptureStart(evt);
+                DeadeyeWitness?.CaptureStart(evt);
                 armedAtStart = Armed(evt.Initiator, ArmedState);
                 secondaryArmedAtStart = Armed(evt.Initiator, SecondaryArmedState);
                 messagesAtStart = Counter(ArmorClassLog, "Attempts");
@@ -323,6 +331,7 @@ namespace KmgLoaderCompatHarness
                     case "armed": routine = Armed(); break;
                     case "combinedFirearmDeeds": routine = CombinedFirearmDeeds(); break;
                     case "firearmProjectileOrigin": routine = FirearmProjectileOrigin(); break;
+                    case "firearmProjectileCameraInterrupt": routine = FirearmProjectileCameraInterrupt(); break;
                     case "bleeds": routine = Bleeds(); break;
                     case "condition": routine = Condition(); break;
                     case "fallingPetal": routine = FallingPetal(); break;
@@ -373,7 +382,8 @@ namespace KmgLoaderCompatHarness
 
             var releases = new List<KeyValuePair<string, Action>>
             {
-                new KeyValuePair<string, Action>("native projectile reader", () => activeProjectileTrace?.Dispose()),
+                new KeyValuePair<string, Action>("native projectile reader", ReleaseProjectileReader),
+                new KeyValuePair<string, Action>("projectile camera", RestoreProjectileCamera),
                 new KeyValuePair<string, Action>("event subscription", () =>
                 {
                     if (!subscribed) return;

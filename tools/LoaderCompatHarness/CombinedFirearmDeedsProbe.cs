@@ -1,10 +1,12 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Kingmaker;
 using Kingmaker.Blueprints;
 using Kingmaker.Blueprints.Classes;
 using Kingmaker.EntitySystem.Entities;
 using Kingmaker.Enums;
+using Kingmaker.RuleSystem.Rules;
 using Kingmaker.UnitLogic;
 using Kingmaker.UnitLogic.Abilities.Blueprints;
 using Kingmaker.UnitLogic.Buffs;
@@ -34,14 +36,14 @@ namespace KmgLoaderCompatHarness
 
             var cases = new[]
             {
-                new DeedRangeCase("both-inside-base", 38d, Size.Medium, true, true),
-                new DeedRangeCase("unarmed-edge-control", 42d, Size.Medium, false, false),
-                new DeedRangeCase("steady-aim-edge-control", 42d, Size.Medium, true, false),
-                new DeedRangeCase("deadeye-edge-control", 42d, Size.Medium, false, true),
-                new DeedRangeCase("both-in-extended", 42d, Size.Medium, true, true),
-                new DeedRangeCase("both-ordered-beyond-extended", 54d, Size.Medium, true, true),
-                new DeedRangeCase("steady-aim-beyond-control", 51.5d, Size.Colossal, true, false),
-                new DeedRangeCase("both-resolved-beyond-extended", 51.5d, Size.Colossal, true, true)
+                new DeedRangeCase("both-inside-base", 38d, Size.Medium, true, true, "base"),
+                new DeedRangeCase("unarmed-edge-control", 42d, Size.Medium, false, false, "extended"),
+                new DeedRangeCase("steady-aim-edge-control", 42d, Size.Medium, true, false, "extended"),
+                new DeedRangeCase("deadeye-edge-control", 42d, Size.Medium, false, true, "extended"),
+                new DeedRangeCase("both-in-extended", 42d, Size.Medium, true, true, "extended"),
+                new DeedRangeCase("both-ordered-beyond-extended", 54d, Size.Medium, true, true, null),
+                new DeedRangeCase("steady-aim-beyond-control", 51.5d, Size.Colossal, true, false, "beyond-extended"),
+                new DeedRangeCase("both-resolved-beyond-extended", 51.5d, Size.Colossal, true, true, "beyond-extended")
             };
             foreach (DeedRangeCase scenario in cases)
             {
@@ -59,14 +61,16 @@ namespace KmgLoaderCompatHarness
             internal readonly Size TargetSize;
             internal readonly bool SteadyAim;
             internal readonly bool Deadeye;
+            internal readonly string ExpectedBand;
 
-            internal DeedRangeCase(string name, double orderedFeet, Size targetSize, bool steadyAim, bool deadeye)
+            internal DeedRangeCase(string name, double orderedFeet, Size targetSize, bool steadyAim, bool deadeye, string expectedBand)
             {
                 Name = name;
                 OrderedFeet = orderedFeet;
                 TargetSize = targetSize;
                 SteadyAim = steadyAim;
                 Deadeye = deadeye;
+                ExpectedBand = expectedBand;
             }
         }
 
@@ -105,6 +109,7 @@ namespace KmgLoaderCompatHarness
                 Expect((bool)activation["deliveryEnded"], scenario.Name + ": Steady Aim delivery did not end");
             }
             Buff steady = OnUnit(actor, steadyBuff);
+            observer.SteadyAimWitness = steady == null ? null : new CombinedBuffWitness(actor, steady, scenario.Name + "/steady-aim");
             if (scenario.Deadeye)
             {
                 var activation = new JObject();
@@ -114,12 +119,13 @@ namespace KmgLoaderCompatHarness
                     scenario.Name + ": Deadeye delivery or flat activation debit was not established");
             }
             Buff eye = OnUnit(actor, deadeyeBuff);
+            observer.DeadeyeWitness = eye == null ? null : new CombinedBuffWitness(actor, eye, scenario.Name + "/deadeye");
             row["steadyAimBeforeShot"] = TimeLeft(steady);
             row["deadeyeBeforeShot"] = TimeLeft(eye);
             row["orderedGeometry"] = ShotGeometry.Measure(actor, target, actor.DistanceTo(target));
             var shot = new JObject();
             row["shot"] = shot;
-            bool approachControl = scenario.Name == "both-ordered-beyond-extended";
+            bool approachControl = scenario.ExpectedBand == null;
             foreach (object wait in Shoot(actor, target, weapon, 19, shot, observeNoRollGameSeconds: approachControl ? (double?)8 : null))
                 yield return wait;
             row["sameSteadyAimInstanceAfterCommand"] = steady != null && ReferenceEquals(steady, OnUnit(actor, steadyBuff));
@@ -142,7 +148,9 @@ namespace KmgLoaderCompatHarness
                 double feet = (double)roll["rangeGeometry"]["centerFeet"];
                 int increment = (int)roll["weaponRangeFeet"];
                 int bonus = (int)roll["rangeBonusFeet"];
-                row["resolvedCenterBand"] = feet <= increment ? "base" : feet <= increment + 10 ? "extended" : "beyond-extended";
+                string band = FirearmDecisionObservation.ResolvedBand(feet, increment, 10);
+                row["resolvedCenterBand"] = band;
+                row["expectedCenterBand"] = scenario.ExpectedBand;
                 row["steadyAimContributedRange"] = bonus != 0;
                 row["deadeyeContributedTouch"] = (string)roll["productArmorClassMessage"] == "Firearm: Touch AC (Deadeye).";
                 Expect((bool)roll["armedWhenRollStarted"] == scenario.SteadyAim &&
@@ -150,11 +158,17 @@ namespace KmgLoaderCompatHarness
                     !(bool)roll["armedWhenRollEnded"] && !(bool)roll["secondaryArmedWhenRollEnded"] &&
                     (int)shot["gritBefore"] == (int)shot["gritAfter"],
                     scenario.Name + ": roll was unarmed, failed to consume a state, or changed grit");
-                if (scenario.TargetSize == Size.Colossal)
-                    Expect((string)row["resolvedCenterBand"] == "beyond-extended", scenario.Name +
-                        ": the native command did not resolve beyond the extended center increment");
+                if (!approachControl)
+                    Expect(band == scenario.ExpectedBand, scenario.Name + ": expected a roll in the " +
+                        scenario.ExpectedBand + " band and observed " + band);
+                Expect(!scenario.SteadyAim || (observer.SteadyAimWitness?.ConsumedBy((int)roll["sequence"]) == true),
+                    scenario.Name + ": the command roll could not account for removal of the exact Steady Aim instance");
+                Expect(!scenario.Deadeye || (observer.DeadeyeWitness?.ConsumedBy((int)roll["sequence"]) == true),
+                    scenario.Name + ": the command roll could not account for removal of the exact Deadeye instance");
             }
 
+            observer.SteadyAimWitness = null;
+            observer.DeadeyeWitness = null;
             observer.Shooters.Remove(actor);
             observer.Units.Remove(actor);
             observer.Units.Remove(target);
@@ -162,6 +176,71 @@ namespace KmgLoaderCompatHarness
             target.Dispose();
             spawned.Remove(actor);
             spawned.Remove(target);
+        }
+
+        private sealed class CombinedBuffWitness
+        {
+            private readonly UnitEntityData actor;
+            private readonly string identity;
+            private readonly long originalDeadline;
+            private RuleAttackRoll roll;
+            private bool atStart;
+            private bool atEnd;
+            private int? removalSequence;
+            private double? removedAtGameSeconds;
+            private int removals;
+
+            internal Buff Fact { get; }
+
+            internal CombinedBuffWitness(UnitEntityData actor, Buff fact, string identity)
+            {
+                this.actor = actor;
+                Fact = fact;
+                this.identity = identity;
+                originalDeadline = fact.EndTime.Ticks;
+            }
+
+            private bool IsStillPresent()
+            {
+                return actor.Descriptor.Buffs.RawFacts.Any(fact => ReferenceEquals(fact, Fact));
+            }
+
+            internal void CaptureStart(RuleAttackRoll candidate)
+            {
+                if (!ReferenceEquals(candidate.Initiator, actor)) return;
+                roll = candidate;
+                atStart = IsStillPresent() && removals == 0;
+            }
+
+            internal void CaptureEnd(RuleAttackRoll candidate, JObject row, string key)
+            {
+                if (!ReferenceEquals(candidate, roll)) return;
+                atEnd = IsStillPresent();
+                row[key] = new JObject
+                {
+                    ["instance"] = identity,
+                    ["blueprintGuid"] = Fact.Blueprint.AssetGuid,
+                    ["nativeDeadlineTicks"] = originalDeadline,
+                    ["sameInstanceAtRollStart"] = atStart,
+                    ["sameInstanceAtRollEnd"] = atEnd,
+                    ["exactRemovalCountAtRollEnd"] = removals,
+                    ["exactRemovalSequence"] = removalSequence,
+                    ["exactRemovedAtGameSeconds"] = removedAtGameSeconds
+                };
+            }
+
+            internal void MarkRemoved(int sequence)
+            {
+                removals++;
+                removalSequence = sequence;
+                removedAtGameSeconds = Seconds(Now());
+            }
+
+            internal bool ConsumedBy(int rollEndSequence)
+            {
+                return atStart && !atEnd && removals == 1 &&
+                    removalSequence.HasValue && removalSequence.Value < rollEndSequence;
+            }
         }
     }
 }

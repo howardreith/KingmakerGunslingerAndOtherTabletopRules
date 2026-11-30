@@ -19,6 +19,70 @@ namespace KmgLoaderCompatHarness
     internal sealed partial class DeedLifecycleProbe
     {
         private ProjectileLaunchTrace activeProjectileTrace;
+        private Action restoreProjectileCamera;
+        private JObject projectileReaderRecord;
+
+        private IEnumerator<object> FirearmProjectileCameraInterrupt()
+        {
+            CameraRig rig = UnityEngine.Object.FindObjectOfType<CameraRig>();
+            Camera camera = Camera.main;
+            if (rig == null || camera == null) throw new InvalidOperationException("The fixture's native game-view camera is unavailable.");
+            FindProjectileLane(out Vector3 from, out Vector3 to);
+            var row = new JObject();
+            Record["cameraInterruption"] = row;
+            FrameProjectileCamera(rig, Vector3.Lerp(from, to, 0.24f), row);
+            if (!(bool)row["cameraMoved"]) throw new InvalidOperationException("The timeout drill did not displace the camera.");
+            AttachProjectileReader(Game.Instance.Player.MainCharacter.Value, camera, _ => { }, row);
+            yield return Until("the intentional projectile-camera interruption", () => false, 60);
+            Expect(false, "the projectile-camera drill reached normal iterator completion");
+        }
+
+        private void FrameProjectileCamera(CameraRig rig, Vector3 destination, JObject row)
+        {
+            Vector3 previous = rig.GetPosition();
+            row["cameraBefore"] = ShotGeometry.Point(previous);
+            restoreProjectileCamera = () =>
+            {
+                rig.ScrollToImmediately(previous);
+                Vector3 actual = rig.GetPosition();
+                row["cameraAfterRestore"] = ShotGeometry.Point(actual);
+                bool restored = Vector3.Distance(actual, previous) < 0.01f;
+                row["cameraRestored"] = restored;
+                if (!restored) throw new InvalidOperationException("The projectile camera did not return to its prior position.");
+            };
+            rig.ScrollToImmediately(destination);
+            Vector3 framed = rig.GetPosition();
+            row["cameraWhileFramed"] = ShotGeometry.Point(framed);
+            row["cameraMoved"] = Vector3.Distance(previous, framed) >= 0.01f;
+        }
+
+        private void RestoreProjectileCamera()
+        {
+            Action restore = restoreProjectileCamera;
+            restoreProjectileCamera = null;
+            restore?.Invoke();
+        }
+
+        private ProjectileLaunchTrace AttachProjectileReader(UnitEntityData actor, Camera camera, Action<string> capture, JObject row)
+        {
+            activeProjectileTrace = new ProjectileLaunchTrace(actor, camera, capture);
+            projectileReaderRecord = row;
+            row["readerAttached"] = activeProjectileTrace.Attached;
+            if (!(bool)row["readerAttached"]) throw new InvalidOperationException("The native projectile reader was not attached.");
+            return activeProjectileTrace;
+        }
+
+        private void ReleaseProjectileReader()
+        {
+            ProjectileLaunchTrace trace = activeProjectileTrace;
+            if (trace == null) return;
+            trace.Dispose();
+            projectileReaderRecord["readerReleased"] = !trace.Attached;
+            if (!(bool)projectileReaderRecord["readerReleased"])
+                throw new InvalidOperationException("The native projectile reader is still attached.");
+            activeProjectileTrace = null;
+            projectileReaderRecord = null;
+        }
 
         private IEnumerator<object> FirearmProjectileOrigin()
         {
@@ -65,22 +129,19 @@ namespace KmgLoaderCompatHarness
             CameraRig rig = UnityEngine.Object.FindObjectOfType<CameraRig>();
             Camera camera = Camera.main;
             if (rig == null || camera == null) throw new InvalidOperationException("The fixture's native game-view camera is unavailable.");
-            Vector3 previousCamera = rig.GetPosition();
-            rig.ScrollToImmediately(Vector3.Lerp(from, to, 0.24f));
             row["weapon"] = item.name;
             row["weaponGuid"] = item.AssetGuid;
             row["control"] = firearm ? "production firearm" : "unmodified native heavy crossbow";
             row["baseAttackBonus"] = actor.Stats.BaseAttackBonus.ModifiedValue;
             row["camera"] = camera.name;
             row["screenPixels"] = new JArray(Screen.width, Screen.height);
-            yield return GameSeconds(0.5);
-            Capture(label + "-before");
-            yield return GameSeconds(0.1);
-
-            var trace = new ProjectileLaunchTrace(actor, camera, name => Capture(label + "-" + name));
-            activeProjectileTrace = trace;
             try
             {
+                FrameProjectileCamera(rig, Vector3.Lerp(from, to, 0.24f), row);
+                yield return GameSeconds(0.5);
+                Capture(label + "-before");
+                yield return GameSeconds(0.1);
+                var trace = AttachProjectileReader(actor, camera, name => Capture(label + "-" + name), row);
                 row["launches"] = trace.Launches;
                 row["flightFrames"] = trace.Frames;
                 var shot = new JObject();
@@ -92,18 +153,20 @@ namespace KmgLoaderCompatHarness
                 bool owningRoll = observer.Shots.Count == before + 1 && trace.FromRoll(observer.Shots[before].Key);
                 row["projectileBelongsToCommandRoll"] = owningRoll && (bool?)shot["rollIsTheCommandsOwn"] == true;
                 row["readerError"] = trace.Error;
+                row["flightCaptureRequests"] = new JArray(trace.CaptureRequests);
+                row["projectileViewMoved"] = trace.ViewMoved;
                 Expect((bool)row["projectileBelongsToCommandRoll"] && trace.Launches.Count == 1,
                     label + ": a unique projectile was not attributable to the native command roll");
-                Expect(trace.Error == null && trace.Frames.Count > 0 &&
+                Expect(trace.Error == null && FirearmDecisionObservation.HasFlightExhibit(
+                    trace.Frames.Select(frame => (int)frame["sinceLaunchFrames"]), trace.CaptureRequests, trace.ViewMoved) &&
                     trace.Launches.Count == 1 && (bool)trace.Launches[0]["viewPresent"], label + ": live projectile view was not captured");
                 if (firearm && trace.Launches.Count == 1)
                     Expect(trace.Launches[0]["muzzleWorld"].Type != JTokenType.Null, label + ": no live weapon muzzle was resolved");
             }
             finally
             {
-                trace.Dispose();
-                activeProjectileTrace = null;
-                rig.ScrollToImmediately(previousCamera);
+                try { ReleaseProjectileReader(); }
+                finally { RestoreProjectileCamera(); }
             }
 
             observer.Shooters.Remove(actor);
@@ -161,9 +224,13 @@ namespace KmgLoaderCompatHarness
             private Projectile projectile;
             private int frameOfLaunch;
             private int lastSample;
+            private Vector3 initialViewPosition;
             internal readonly JArray Launches = new JArray();
             internal readonly JArray Frames = new JArray();
+            internal readonly List<int> CaptureRequests = new List<int>();
             internal string Error { get; private set; }
+            internal bool ViewMoved { get; private set; }
+            internal bool Attached => HarmonyInstance.GetPatchInfo(method)?.Postfixes.Any(patch => patch.owner == id) == true;
 
             internal ProjectileLaunchTrace(UnitEntityData actor, Camera camera, Action<string> capture)
             {
@@ -217,6 +284,7 @@ namespace KmgLoaderCompatHarness
                 });
                 if (projectile != null) return;
                 projectile = launched;
+                initialViewPosition = launched.View == null ? origin : launched.View.transform.position;
                 frameOfLaunch = Time.frameCount;
                 lastSample = -1;
                 SampleFlight();
@@ -229,6 +297,7 @@ namespace KmgLoaderCompatHarness
                 if (elapsed > 6) return;
                 lastSample = Time.frameCount;
                 var view = projectile.View;
+                ViewMoved |= Vector3.Distance(initialViewPosition, view.transform.position) > 0.01f;
                 Frames.Add(new JObject
                 {
                     ["frame"] = Time.frameCount,
@@ -239,7 +308,11 @@ namespace KmgLoaderCompatHarness
                         new JObject { ["name"] = renderer.name, ["enabled"] = renderer.enabled,
                             ["active"] = renderer.gameObject.activeInHierarchy }))
                 });
-                if (elapsed <= 3) capture("flight-" + elapsed);
+                if (elapsed <= 3)
+                {
+                    capture("flight-" + elapsed);
+                    CaptureRequests.Add(elapsed);
+                }
             }
 
             internal bool FromRoll(Kingmaker.RuleSystem.Rules.RuleAttackRoll roll)
