@@ -1,0 +1,285 @@
+{
+ "schema": "kmg.turn-undead.martial-recovery.v1",
+ "producerCommit": "2b27d694dc98c09bc591b37ff6366214eac7fd65",
+ "candidateBuildDuration": "338.7 s",
+ "gameVersion": "2.1.7b",
+ "gameAssemblySha256": "3b6450ffec440e296e586f71c711b195aed144b28d53e1cbb29406d18fef5afb",
+ "referenceFixture": {"name": "KMCS_AFTER_NORMAL_012_MODONLY.zks", "sha256": "0be64b3f58a0e0bea1b4951f0f6d145e27fd72e6da566acbf5b0b4aff8eda249"},
+ "amendmentRevision": 1,
+ "amendmentSha256": "e4e7f8a2ea2ac5cab42f8df48d221b3406f6228682f28a8d68a28fa96c2051b7",
+ "guardedRun": {
+  "sessionId": "20261130T124325Z-umm-0.31.1-turn-undead-cyclops-recovery",
+  "loaderProfile": "umm-0.31.1",
+  "status": "PASS",
+  "scenarioPassed": true,
+  "transactionSucceeded": true,
+  "ownership": "completed",
+  "registryRestored": true,
+  "ownerIntegrity": "verified",
+  "ownerSavesUnchanged": true,
+  "ownerInstallUnchanged": true,
+  "transactionId": "4624b366ce7d4f4c8032073b7a786575",
+  "runtimeLease": "runtime-20261130T124334Z-5e49488690dd4b8ab053f52070f96f94",
+  "admission": {
+   "mode": "development",
+   "version": "0.0.197",
+   "producerCommit": "2b27d694dc98c09bc591b37ff6366214eac7fd65",
+   "releaseTag": null,
+   "packageSha256": "3049aca8fdc5d83f6b3c2209fa23fdc06a0670995455707655296f0a144d757e",
+   "dllSha256": "a627742527b79f9240a6e83b97a18ad54846031b82e744e5ee3b6db6646a74f4",
+   "dllMvid": "ea675778-0393-4b90-9261-5b950fee8afe"
+  },
+  "git": "2b27d694dc98c09bc591b37ff6366214eac7fd65",
+  "sessionReceiptSha256": "ea3425fd8237f9b1cf54b09008c38d84da9683056cea1f27b94cfaa7d8bd3d1c",
+  "harnessSha256": "c2d2f7d15e6a955db4a23028242beffb1ce2bb9ed9445eff6a718ca652f7108c",
+  "recipeSha256": "4ea999850f16a89b4c8351ce5446ffae2f22b36a3753d55649984d8552ad7b39",
+  "sourceSha256": {
+   "HarnessRunner.cs": "d150bf5170c819d0ff8c9882befa483c3e5f9a48bde3c13d9fd52f908714b74f",
+   "TurnUndeadContractProbes.cs": "af617028b922920654620e64b1681c49abb2ed9a7baea17c361a172ffa703bc7",
+   "TurnUndeadCotwProbes.cs": "e2d70be507fc92fb20c6be941c8618d02fd870c3c76ed17b22525290e211e767",
+   "TurnUndeadFinalControls.cs": "c7b220b514c4a97c050f75e908a55eac4a2090c9545ca332636b661cf9391287",
+   "TurnUndeadFinalEncounter.cs": "53cec695d5d0f067e983d15836aa710cec2c0a7278b256390b32a1c601143832",
+   "TurnUndeadFinalPersistence.cs": "c4f099d25d02f0a23562a471639fef4f9738823f60b9fcb085cc6df292173bdf",
+   "TurnUndeadFinalPresentation.cs": "99466712dcab187085513a027c97c999fbb312203fa329fdbade98189e43dec8",
+   "TurnUndeadFinalProbes.cs": "52e293b71a0dfed0a5cc7b51ca15d03da906913c444bdd9cadf4be2926775b4e",
+   "TurnUndeadObserverRules.cs": "53eaa86ef7568a29fea975ab9ee8a296b0a556a3cea0f631f8799aabafa132ed",
+   "TurnUndeadProbes.cs": "7a272c44addc1fdb10b87e0c113cf4bc751a9feff3ff6896d417abd6683dda72"
+  },
+  "launches": [
+   {
+    "label": "01-native-martial-cyclops-recovery",
+    "verdict": "PASS",
+    "seconds": 88,
+    "identity": {
+     "umm": "0.31.1.0",
+     "ummSha256": "2e038ff23ab01d538dfef792096e1f5c04802d1edac3660db20d0d54c167c2c4",
+     "ummReported": "0.31.1.0",
+     "harmony2": ["2.3.1.1 5f7ad0df1eb08e81f66d4006d3a9e5cb40fc05e381f36d7bd0513f334f6a251f"],
+     "harmony12Sha256": "aa1cd48317254985d8b700cc74953477d1b40c3022ce9aa4c95ed2b8327e1292",
+     "productSha256": "a627742527b79f9240a6e83b97a18ad54846031b82e744e5ee3b6db6646a74f4",
+     "activeMods": ["KingmakerGunslinger 0.0.197", "KmgLoaderCompatHarness 0.1.0"]
+    },
+    "harness": "passed",
+    "problems": [],
+    "harnessResultSha256": "7ee9a2460b580ee91044241ab35c8aae22fc719055fdbf5784fc297b8c64949a",
+    "steps": [
+     {
+      "mode": "final-cyclops-recovery",
+      "area": "JamandisMansionThroneroom",
+      "moduleStatus": "published",
+      "featPublished": true,
+      "cotw": "absent",
+      "cyclopsRecovery": {
+       "source": "8ec33a2aab964efc8b02448c2a3257c0",
+       "expectedDc": 15,
+       "command": "Success",
+       "poolBefore": 7,
+       "poolAfterInitial": 6,
+       "poolAfterRecovery": 6,
+       "observedGameSeconds": 7.0,
+       "targets": [
+        {
+         "unit": "b5887cde-fccf-4c9f-828f-af1cf478f8aa",
+         "blueprint": "3fefbe1243265274f89e0280fb87a31b",
+         "expectedMindless": false,
+         "outcome": "failed",
+         "initialSaves": [{"unit": "b5887cde-fccf-4c9f-828f-af1cf478f8aa", "type": "Will", "dc": 15, "natural": 11, "total": -88, "passed": false, "sourceAbility": "8ec33a2aab964efc8b02448c2a3257c0", "reason": "context", "seq": 1, "what": "save", "gameSeconds": 43235.45}],
+         "initialEffect": {
+          "component": true,
+          "componentName": "$KMG_TurnUndead_FleeingState",
+          "initialized": true,
+          "mindless": false,
+          "ownerReview": false,
+          "dc": 15,
+          "rule": "unit-exception",
+          "sourceAbility": "8ec33a2aab964efc8b02448c2a3257c0",
+          "timeLeftSeconds": 59.74,
+          "contextDc": 15,
+          "contextSourceAbility": "8ec33a2aab964efc8b02448c2a3257c0"
+         },
+         "recoverySaves": [
+          {
+           "unit": "b5887cde-fccf-4c9f-828f-af1cf478f8aa",
+           "type": "Will",
+           "dc": 15,
+           "natural": 20,
+           "total": 119,
+           "passed": true,
+           "sourceAbility": "8ec33a2aab964efc8b02448c2a3257c0",
+           "reason": "fact:230ec4917d7d4ec0b0c8f58f4e5c81e3",
+           "seq": 7,
+           "what": "save",
+           "gameSeconds": 43241.48
+          }
+         ],
+         "effectRemains": false,
+         "firstScheduledRecovery": 43241.452
+        },
+        {
+         "unit": "9ee67828-8d90-4dbe-aada-12c0f58d5b65",
+         "blueprint": "3fefbe1243265274f89e0280fb87a31b",
+         "expectedMindless": false,
+         "outcome": "failed",
+         "initialSaves": [{"unit": "9ee67828-8d90-4dbe-aada-12c0f58d5b65", "type": "Will", "dc": 15, "natural": 1, "total": -98, "passed": false, "sourceAbility": "8ec33a2aab964efc8b02448c2a3257c0", "reason": "context", "seq": 2, "what": "save", "gameSeconds": 43235.45}],
+         "initialEffect": {
+          "component": true,
+          "componentName": "$KMG_TurnUndead_FleeingState",
+          "initialized": true,
+          "mindless": false,
+          "ownerReview": false,
+          "dc": 15,
+          "rule": "unit-exception",
+          "sourceAbility": "8ec33a2aab964efc8b02448c2a3257c0",
+          "timeLeftSeconds": 59.74,
+          "contextDc": 15,
+          "contextSourceAbility": "8ec33a2aab964efc8b02448c2a3257c0"
+         },
+         "recoverySaves": [
+          {
+           "unit": "9ee67828-8d90-4dbe-aada-12c0f58d5b65",
+           "type": "Will",
+           "dc": 15,
+           "natural": 17,
+           "total": 116,
+           "passed": true,
+           "sourceAbility": "8ec33a2aab964efc8b02448c2a3257c0",
+           "reason": "fact:230ec4917d7d4ec0b0c8f58f4e5c81e3",
+           "seq": 8,
+           "what": "save",
+           "gameSeconds": 43241.48
+          }
+         ],
+         "effectRemains": false,
+         "firstScheduledRecovery": 43241.452
+        },
+        {
+         "unit": "c13493df-030d-4ecc-af2d-a90074f9beec",
+         "blueprint": "ce2d24dec712e094d94c336053abeb57",
+         "expectedMindless": false,
+         "outcome": "failed",
+         "initialSaves": [{"unit": "c13493df-030d-4ecc-af2d-a90074f9beec", "type": "Will", "dc": 15, "natural": 6, "total": -88, "passed": false, "sourceAbility": "8ec33a2aab964efc8b02448c2a3257c0", "reason": "context", "seq": 3, "what": "save", "gameSeconds": 43235.45}],
+         "initialEffect": {
+          "component": true,
+          "componentName": "$KMG_TurnUndead_FleeingState",
+          "initialized": true,
+          "mindless": false,
+          "ownerReview": false,
+          "dc": 15,
+          "rule": "unit-exception",
+          "sourceAbility": "8ec33a2aab964efc8b02448c2a3257c0",
+          "timeLeftSeconds": 59.74,
+          "contextDc": 15,
+          "contextSourceAbility": "8ec33a2aab964efc8b02448c2a3257c0"
+         },
+         "recoverySaves": [
+          {
+           "unit": "c13493df-030d-4ecc-af2d-a90074f9beec",
+           "type": "Will",
+           "dc": 15,
+           "natural": 2,
+           "total": 106,
+           "passed": true,
+           "sourceAbility": "8ec33a2aab964efc8b02448c2a3257c0",
+           "reason": "fact:230ec4917d7d4ec0b0c8f58f4e5c81e3",
+           "seq": 9,
+           "what": "save",
+           "gameSeconds": 43241.48
+          }
+         ],
+         "effectRemains": false,
+         "firstScheduledRecovery": 43241.452
+        },
+        {
+         "unit": "d59e0ed1-705e-4698-a5d6-ac5b84cf1cd2",
+         "blueprint": "ce2d24dec712e094d94c336053abeb57",
+         "expectedMindless": false,
+         "outcome": "failed",
+         "initialSaves": [{"unit": "d59e0ed1-705e-4698-a5d6-ac5b84cf1cd2", "type": "Will", "dc": 15, "natural": 18, "total": -76, "passed": false, "sourceAbility": "8ec33a2aab964efc8b02448c2a3257c0", "reason": "context", "seq": 4, "what": "save", "gameSeconds": 43235.45}],
+         "initialEffect": {
+          "component": true,
+          "componentName": "$KMG_TurnUndead_FleeingState",
+          "initialized": true,
+          "mindless": false,
+          "ownerReview": false,
+          "dc": 15,
+          "rule": "unit-exception",
+          "sourceAbility": "8ec33a2aab964efc8b02448c2a3257c0",
+          "timeLeftSeconds": 59.74,
+          "contextDc": 15,
+          "contextSourceAbility": "8ec33a2aab964efc8b02448c2a3257c0"
+         },
+         "recoverySaves": [
+          {
+           "unit": "d59e0ed1-705e-4698-a5d6-ac5b84cf1cd2",
+           "type": "Will",
+           "dc": 15,
+           "natural": 13,
+           "total": 117,
+           "passed": true,
+           "sourceAbility": "8ec33a2aab964efc8b02448c2a3257c0",
+           "reason": "fact:230ec4917d7d4ec0b0c8f58f4e5c81e3",
+           "seq": 10,
+           "what": "save",
+           "gameSeconds": 43241.48
+          }
+         ],
+         "effectRemains": false,
+         "firstScheduledRecovery": 43241.452
+        },
+        {
+         "unit": "9b3fd4e9-b8b0-4f2d-a294-d985d56944ed",
+         "blueprint": "e8658c2a211043e4b983a666d3c7068e",
+         "expectedMindless": true,
+         "outcome": "failed",
+         "initialSaves": [{"unit": "9b3fd4e9-b8b0-4f2d-a294-d985d56944ed", "type": "Will", "dc": 15, "natural": 5, "total": -95, "passed": false, "sourceAbility": "8ec33a2aab964efc8b02448c2a3257c0", "reason": "context", "seq": 5, "what": "save", "gameSeconds": 43235.45}],
+         "initialEffect": {
+          "component": true,
+          "componentName": "$KMG_TurnUndead_FleeingState",
+          "initialized": true,
+          "mindless": true,
+          "ownerReview": false,
+          "dc": 15,
+          "rule": "mindless-family",
+          "sourceAbility": "8ec33a2aab964efc8b02448c2a3257c0",
+          "timeLeftSeconds": 59.74,
+          "contextDc": 15,
+          "contextSourceAbility": "8ec33a2aab964efc8b02448c2a3257c0"
+         },
+         "recoverySaves": [],
+         "effectRemains": true
+        },
+        {
+         "unit": "def198f9-2b01-4309-beaa-d92cf162ad7a",
+         "blueprint": "e8658c2a211043e4b983a666d3c7068e",
+         "expectedMindless": true,
+         "outcome": "failed",
+         "initialSaves": [{"unit": "def198f9-2b01-4309-beaa-d92cf162ad7a", "type": "Will", "dc": 15, "natural": 16, "total": -84, "passed": false, "sourceAbility": "8ec33a2aab964efc8b02448c2a3257c0", "reason": "context", "seq": 6, "what": "save", "gameSeconds": 43235.45}],
+         "initialEffect": {
+          "component": true,
+          "componentName": "$KMG_TurnUndead_FleeingState",
+          "initialized": true,
+          "mindless": true,
+          "ownerReview": false,
+          "dc": 15,
+          "rule": "mindless-family",
+          "sourceAbility": "8ec33a2aab964efc8b02448c2a3257c0",
+          "timeLeftSeconds": 59.74,
+          "contextDc": 15,
+          "contextSourceAbility": "8ec33a2aab964efc8b02448c2a3257c0"
+         },
+         "recoverySaves": [],
+         "effectRemains": true
+        }
+       ]
+      },
+      "problems": [],
+      "isolationRestored": true,
+      "testPassed": true,
+      "cleanupFailures": [],
+      "screenshots": []
+     }
+    ]
+   }
+  ]
+ }
+}

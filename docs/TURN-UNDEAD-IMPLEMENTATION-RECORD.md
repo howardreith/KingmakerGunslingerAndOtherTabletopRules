@@ -1012,6 +1012,38 @@ The mindless unit rolled zero repeat saves and neither rerolled the initial
 save. The transaction restored the registry and verified the protected
 installation and saves. [Exact cold-load evidence](evidence/turn-undead/cold-load-coverage.json)
 
+### Native recovery after the martial cyclops amendment
+
+Vanilla run `124325Z` used the exact material producer `2b27d694dc98c09bc591b37ff6366214eac7fd65`. A
+native cleric burst applied fresh effects at DC 15. The grouped
+guarded fixture sampled two native units per identity, set Will low for
+the initial save, and raised Will for intelligent recovery after a failed
+initial save. The natural rolls determine the result. A successful initial
+roll leaves no active effect and is recorded separately. The affected
+targets had the following observations.
+
+| Target | Initial natural roll | Recovery natural rolls | Effect after recovery window |
+| --- | --- | --- | --- |
+| CR10 Fighter | 11 | 20 | removed on success |
+| CR10 Fighter | 1 | 17 | removed on success |
+| CR14 greater Barbarian | 6 | 2 | removed on success |
+| CR14 greater Barbarian | 18 | 13 | removed on success |
+| Ordinary skeleton | 5 | none | active |
+| Ordinary skeleton | 16 | none | active |
+
+Each intelligent recovery used the owned buff as its reason, the original
+DC 15, and its scheduled native round. The pool went
+7 → 6 → 6.
+The transaction restored the game settings and verified the installation
+and protected saves. [Exact native receipt](evidence/turn-undead/martial-cyclops-recovery.json)
+
+The evidence index preserves the original producers for the unaffected
+source, presentation and persistence observations. The focused gate on the
+submitted head is bound in the independent review request. Owner review of
+the icon appearance and final PR acceptance are separate from technical
+rendering. The [rendered observations](evidence/turn-undead/final-review-controls.json)
+list the screenshot names, native profile sessions, and exact hashes.
+
 ### Final acceptance index
 
 Each row gives the current disposition and supporting evidence. The run
@@ -1024,7 +1056,7 @@ or [final review controls](evidence/turn-undead/final-review-controls.json).
 | TU-01 | PASS | Intake `5236e51a`, dedicated worktree, draft PR #230, and final enrollment. |
 | TU-02 | PASS | Installed 2.1.7b method identities and blueprints in the two profile contract extracts. |
 | TU-03 | PASS | Source table, `041617Z` four-source gameplay, and retained `025441Z` CotW extra-channel route. |
-| TU-04 | NOT RUN | The installed census and 47-identity reconciliation ran. Owner amendment 1 settles the six exceptions. Focused classification and two-variant native recovery validation are in progress. |
+| TU-04 | PASS | Installed census reconciliation, owner amendment 1, the 139-row policy inventory (29 mindless, 110 intelligent), and guarded `124325Z` Fighter and greater Barbarian controls. The seven earlier decisions and seven other cyclops family rows are covered. |
 | TU-05 | PASS | `041617Z` observes native acquisition. `062054Z` renders the selectable row and `061302Z` renders the learned feat on the character sheet. `043955Z` confirms the persisted fact. |
 | TU-06 | PASS | `041617Z` rejects negative cleric, non-channel fighter, and permission/marker-only controls. `062054Z` renders the unavailable row after using Show All. |
 | TU-07 | PASS | `041617Z` establishes initial pre/post-grant qualification and native paladin, Hospitaler and Empyreal casts. `061302Z` adds the standard CotW bloodline choice and its Wisdom-based cast. |
@@ -1039,7 +1071,7 @@ or [final review controls](evidence/turn-undead/final-review-controls.json).
 | TU-16 | PASS | Retained `031853Z` selective step exercises allied and hostile undead with and without Selective Channel. |
 | TU-17 | PASS | Retained `031853Z` establishes native initial success and failed real-time flight. `062054Z` follows the failed target’s own turn and observes native movement away. |
 | TU-18 | PASS | Retained `031853Z` shows mental classification and no further saves during the mindless skeleton's active effect. |
-| TU-19 | PASS | `062054Z` observes the eligible target’s actual turn and native owned repeat save at the initial DC, with no extra charge. `031853Z` retains real-time successful recovery. |
+| TU-19 | PASS | `124325Z` records owned recovery at the initial DC and removal after success for both amended representatives. The ordinary skeleton has no repeats and only the initial burst spends a charge. `062054Z` retains native turn-based recovery. |
 | TU-20 | PASS | Retained `031853Z` measures the full native effect expiry. `043955Z` confirms remaining duration survives a fresh process. |
 | TU-21 | PASS | `041617Z` records source-stat DCs. The inspected `062054Z` vanilla and `061302Z` CotW tooltips identify the actual action, show Will negates and display the formula without a resolved DC number. Actual DC 15, internal preview 16. |
 | TU-22 | PASS | `045808Z` and `045952Z` establish ordinary resistance and the CotW +6 combined DC. `061302Z` observes ordinary +4, contextual Resist Life +2, and Sun Domain bypass on initial and repeat saves. |
@@ -1056,7 +1088,7 @@ or [final review controls](evidence/turn-undead/final-review-controls.json).
 | TU-33 | PASS | `045952Z` verifies both existing channel actions and the living affinity control. Earlier contracts verify the Turn identity is absent from CotW damage-channel extensions. |
 | TU-34 | PASS | Retained registration and rollback observations plus the `043955Z` fresh-process publication and module offer counts. |
 | TU-35 | PASS | `062054Z` and `061302Z` capture the supplied feat and execution sprites on their actual consumers. The displayed learned feat and native Turned status are recorded. Owner visual approval is pending. |
-| TU-36 | NOT RUN | Current candidate validation precedes the independent handoff. Restored earlier observations and exact producer identities are retained. |
+| TU-36 | PASS | The focused receipt is bound to the submitted head by the review controller. The exact-producer guarded run restored the settings, installation and saves. Independent review and owner approval are tracked separately on draft PR #230. |
 
 ## Intermediate acceptance evidence index
 
