@@ -5,6 +5,7 @@ using Kingmaker.Blueprints.Classes;
 using Kingmaker.Blueprints.Classes.Selection;
 using Kingmaker.EntitySystem.Entities;
 using Kingmaker.EntitySystem.Stats;
+using Kingmaker.UnitLogic;
 using Kingmaker.UnitLogic.Class.LevelUp;
 using Newtonsoft.Json.Linq;
 using UnityEngine;
@@ -32,8 +33,8 @@ namespace KmgLoaderCompatHarness
 
             var expectedKeys = new[]
             {
-                "SpellSpecialistArchetype",
-                "SpellSpecialistArchetype,UnletteredArcanistArchetype",
+                "SpellSpecialistArcanistArchetype",
+                "SpellSpecialistArcanistArchetype,UnletteredArcanistArchetype",
                 "UnletteredArcanistArchetype"
             };
             var observedKeys = new List<string>();
@@ -100,9 +101,15 @@ namespace KmgLoaderCompatHarness
                 var apply = typeof(LevelUpController).GetMethod("ApplyLevelup", Any);
                 for (int level = 1; level <= 9; level++)
                 {
+                    var removed = new HashSet<BlueprintFeatureBase>(parts.SelectMany(part =>
+                        FeaturesAt(part.RemoveFeatures, level)));
+                    var added = parts.SelectMany(part => FeaturesAt(part.AddFeatures, level)).ToArray();
+                    var levelGrants = FeaturesAt(characterClass.Progression.LevelEntries, level)
+                        .Where(feature => !removed.Contains(feature)).Concat(added).ToArray();
                     LevelUpController controller = LevelUpController.StartWithoutAssigningStaticInstance(
                         caster.Descriptor, false, null, null, level == 1
                             ? LevelUpState.CharBuildMode.CharGen : LevelUpState.CharBuildMode.LevelUp);
+                    var selections = new JArray();
                     try
                     {
                         if (!controller.SelectClass(characterClass, false) ||
@@ -110,6 +117,21 @@ namespace KmgLoaderCompatHarness
                             throw new InvalidOperationException("native level-up selection refused " +
                                 combined.name + " at level " + level);
                         controller.ApplyClassMechanics();
+                        foreach (BlueprintFeatureSelection selection in tracked.OfType<BlueprintFeatureSelection>())
+                        {
+                            int expectedCount = levelGrants.Count(grant => ReferenceEquals(grant, selection));
+                            int observedCount = controller.State.Selections.Count(state =>
+                                ReferenceEquals(state.Selection, selection));
+                            if (expectedCount != 0 || observedCount != 0)
+                                selections.Add(new JObject
+                                {
+                                    ["name"] = selection.name, ["id"] = selection.AssetGuid,
+                                    ["expectedCount"] = expectedCount, ["stateCount"] = observedCount
+                                });
+                            if (expectedCount != observedCount)
+                                problems.Add(combined.name + " level " + level + ": " + selection.name +
+                                    " selection count " + observedCount + ", expected " + expectedCount);
+                        }
                         apply.Invoke(controller, new object[] { caster.Descriptor });
                     }
                     finally
@@ -126,12 +148,7 @@ namespace KmgLoaderCompatHarness
                         problems.Add("native progression did not retain the exact archetypes at level " +
                             level + " for " + combined.name);
 
-                    var removed = new HashSet<BlueprintFeatureBase>(parts.SelectMany(part =>
-                        FeaturesAt(part.RemoveFeatures, level)));
-                    var added = parts.SelectMany(part => FeaturesAt(part.AddFeatures, level)).ToArray();
-                    expectedGrants.UnionWith(FeaturesAt(characterClass.Progression.LevelEntries, level)
-                        .Where(feature => !removed.Contains(feature)));
-                    expectedGrants.UnionWith(added);
+                    expectedGrants.UnionWith(levelGrants);
                     var facts = new JArray();
                     foreach (BlueprintFeatureBase feature in tracked)
                     {
@@ -153,15 +170,33 @@ namespace KmgLoaderCompatHarness
                         ["level"] = level, ["appliedArchetypes"] = new JArray(installed),
                         ["added"] = new JArray(added.Select(feature => feature.AssetGuid)),
                         ["removed"] = new JArray(removed.Select(feature => feature.AssetGuid)),
-                        ["facts"] = facts
+                        ["facts"] = facts, ["trackedSelections"] = selections
                     });
                 }
 
+                Spellbook[] registeredBooks = caster.Descriptor.Spellbooks.ToArray();
+                row["spellbooks"] = new JArray(registeredBooks.Select(book => new JObject
+                {
+                    ["name"] = book.Blueprint.name, ["id"] = book.Blueprint.AssetGuid,
+                    ["spontaneous"] = book.Blueprint.Spontaneous, ["casterLevel"] = book.CasterLevel,
+                    ["levelTwoTestSpell"] = book.Blueprint.SpellList?.SpellsByLevel
+                        .Where(level => level.SpellLevel == 2).SelectMany(level => level.Spells)
+                        .Any(spell => spell.AssetGuid == BullsStrength)
+                }));
+                Spellbook[] testBooks = registeredBooks.Where(book => book.Blueprint.Spontaneous &&
+                    book.Blueprint.SpellList?.SpellsByLevel.Where(level => level.SpellLevel == 2)
+                        .SelectMany(level => level.Spells).Any(spell => spell.AssetGuid == BullsStrength) == true)
+                    .ToArray();
+                if (testBooks.Length != 1)
+                {
+                    problems.Add("no unique actual casting book offers the selected transmutation for " + combined.name);
+                    continue;
+                }
                 if (!SpawnTarget("combinedArcanistCastTarget", ownedUnits.Count, out UnitEntityData target))
                     continue;
                 ownedUnits.Add(target);
                 row["powerfulChange"] = CastAbilityBonus(caster, target, BullsStrength,
-                    StatType.Strength, 0, 6);
+                    StatType.Strength, 0, 6, actualCastingBook: testBooks[0]);
                 yield return null;
             }
 

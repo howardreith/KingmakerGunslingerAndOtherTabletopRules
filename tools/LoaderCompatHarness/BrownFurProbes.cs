@@ -581,11 +581,13 @@ namespace KmgLoaderCompatHarness
         /// toggle on (armed) or off. Returns the observed typed modifier; the buff stays on the target.
         /// </summary>
         private JObject CastAbilityBonus(UnitEntityData caster, UnitEntityData target, string spellGuid, StatType stat, int scoreIndex,
-            int expectedModifier, bool armed = true)
+            int expectedModifier, bool armed = true, Spellbook actualCastingBook = null)
         {
             var row = new JObject { ["spell"] = spellGuid, ["target"] = target.UniqueId, ["armed"] = armed };
             var spell = ResourcesLibrary.TryGetBlueprint<BlueprintAbility>(spellGuid);
-            Spellbook casting = Book(caster, "CastingSpellbook");
+            Spellbook casting = actualCastingBook ?? Book(caster, "CastingSpellbook");
+            row["castingBook"] = casting?.Blueprint.AssetGuid;
+            row["castingBookName"] = casting?.Blueprint.name;
             var reservoir = (BlueprintAbilityResource)C("Reservoir");
             if (spell == null || spell.School != SpellSchool.Transmutation || casting == null) { problems.Add("cast fixture unavailable for " + spellGuid); return row; }
             // Both resolved books are rested and know the spell, as in the product's BrownFurNativeCastScenario.
