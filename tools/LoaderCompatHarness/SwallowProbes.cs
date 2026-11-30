@@ -1441,6 +1441,7 @@ namespace KmgLoaderCompatHarness
                 {
                     ["caster"] = caster.UniqueId, ["book"] = prepared.Spellbook.Blueprint.AssetGuid,
                     ["spell"] = dominate.AssetGuid, ["level"] = prepared.SpellLevel,
+                    ["bookCasterLevel"] = prepared.Spellbook.CasterLevel,
                     ["action"] = prepared.ActionType.ToString(),
                     ["slotBefore"] = prepared.ParamSpellSlot.Available
                 };
@@ -1577,7 +1578,6 @@ namespace KmgLoaderCompatHarness
                 !(bool)result["foreignBuffsRetained"]))
                 problems.Add("reach: the live payload or the independent pre-save buff control was not preserved");
             independentMarker?.Remove();
-            created.Add(worm);
         }
 
         private static AbilityData PrepareQuickenedDomination(UnitEntityData caster, BlueprintAbility spell)
@@ -1603,12 +1603,19 @@ namespace KmgLoaderCompatHarness
             }
 
             Spellbook book = caster.Descriptor.GetSpellbook(wizard);
-            const int spellLevel = 5;
-            const int slotLevel = 9;
-            if (book == null || book.CasterLevel != 17 ||
-                !book.Blueprint.SpellList.SpellsByLevel.Any(row => row.SpellLevel == spellLevel &&
-                    row.Spells.Contains(spell)))
-                throw new InvalidOperationException("The Wizard book does not admit level-five Dominate Person.");
+            int wizardLevel = caster.Descriptor.Progression.GetClassLevel(wizard);
+            if (book == null || wizardLevel != 17)
+                throw new InvalidOperationException("The disposable Wizard is missing its level-17 class or book.");
+            int spellLevel = book.Blueprint.SpellList.SpellsByLevel.Single(row =>
+                row.Spells.Contains(spell)).SpellLevel;
+            if (spellLevel != 5)
+                throw new InvalidOperationException("Native Wizard Dominate Person appeared at level " + spellLevel);
+
+            // Detached class-mechanics fixtures do not run the spellbook/UI
+            // setup from a player level-up. Initialize the existing book to the
+            // observed class level and let the native book admit the actual slot.
+            while (book.CasterLevel < wizardLevel) book.AddCasterLevel();
+            book.UpdateAllSlotsSize(false);
             book.AddKnown(spellLevel, spell, true);
             book.Rest();
             var metamagic = new MetamagicData { SpellLevelCost = Metamagic.Quicken.DefaultCost() };
@@ -1616,6 +1623,7 @@ namespace KmgLoaderCompatHarness
             var prepared = new AbilityData(spell, book) { MetamagicData = metamagic };
             if (!book.Memorize(prepared, null))
                 throw new InvalidOperationException("The native Wizard book rejected Quickened Dominate Person.");
+            int slotLevel = spellLevel + metamagic.SpellLevelCost;
             var slot = book.GetMemorizedSpellSlots(slotLevel).Single(value => value != null &&
                 value.Spell != null && ReferenceEquals(value.Spell.Blueprint, spell) &&
                 value.Spell.HasMetamagic(Metamagic.Quicken));
