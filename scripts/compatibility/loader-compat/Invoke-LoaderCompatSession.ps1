@@ -155,6 +155,9 @@ $sessionDocument = Read-LcJSONDocument $SessionFile
 $session = $sessionDocument.value
 $repoRoot = Split-Path (Split-Path (Split-Path $PSScriptRoot))
 $suggestionSelected = Select-LcSuggestionRoute $sessionDocument $SuggestionReferenceRoot $SuggestionCandidateProducerRoot
+if ($suggestionSelected -and $LoaderProfile -cne 'umm-0.31.1') {
+    throw 'The two pinned Suggestion recipes require the qualified UMM 0.31.1 loader profile.'
+}
 $suggestionHarness = if ($suggestionSelected) { Read-LcSuggestionHarnessBuild $HarnessDir $repoRoot } else { $null }
 $copyRoot = Assert-LcGameCopy $GameCopy
 $paths = Get-LcCopyPaths $copyRoot
@@ -200,13 +203,8 @@ try {
 
     Initialize-LcGameCopy $paths
     $summary.loaderInstall = Install-LcLoaderProfile $paths $LoaderProfile
-    $summary.stagedMods = Set-LcGameCopyMods $paths @($session.ownerMods) $admitted $HarnessDir
-    if ($suggestionIntake) {
-        $suggestionIntake.stagedHarness = Assert-LcSuggestionHarnessFiles (Join-Path $paths.ModsDir 'KmgLoaderCompatHarness') $suggestionHarness
-        foreach ($provider in $suggestionIntake.providers) {
-            $provider.staged = Assert-LcSuggestionProviderArtifact $paths.ModsDir $provider
-        }
-    }
+    $verifyModSet = if ($suggestionIntake) { { param($mods) Verify-LcSuggestionModSet $mods $suggestionIntake } } else { $null }
+    $summary.stagedMods = Set-LcGameCopyMods $paths @($session.ownerMods) $admitted $HarnessDir -VerifyMods $verifyModSet
     # The product's guarded request must name the staged candidate's own version.
     $candidateVersion = [string](Get-Content -LiteralPath (Join-Path $paths.ModsDir 'KingmakerGunslinger\Info.json') -Raw | ConvertFrom-Json).Version
     $summary.candidateVersion = $candidateVersion

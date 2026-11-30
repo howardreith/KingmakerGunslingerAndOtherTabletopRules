@@ -122,21 +122,69 @@ try {
         sourceTree=(git -C $repository rev-parse 'HEAD:tools/LoaderCompatHarness');
         dllSha256=(Get-LcSha256 $harnessDll); manifestSha256=(Get-LcSha256 $harnessManifest)}
     [IO.File]::WriteAllText((Join-Path $harnessFixture 'suggestion-harness-receipt.json'), ($harnessReceipt | ConvertTo-Json))
-    $admittedHarness = Read-LcSuggestionHarnessBuild $harnessFixture $repository
-    Assert-That ($admittedHarness.dllSha256 -ceq $harnessReceipt.dllSha256) 'suggestion-harness-build-matching-pair-admitted'
+    Assert-That ((Get-Refusal { Read-LcSuggestionHarnessBuild $harnessFixture $repository }) -like '*qualified native isolation DLL*') 'suggestion-self-signed-non-assembly-refused'
+    $admittedHarness = Assert-LcSuggestionHarnessFiles $harnessFixture $harnessReceipt
+    Assert-That ($admittedHarness.dllSha256 -ceq $harnessReceipt.dllSha256) 'suggestion-harness-artifacts-match-stage-admission'
     $preparedHarness = (New-Item -ItemType Directory (Join-Path $fixture 'staged-harness')).FullName
     Copy-Item -LiteralPath $harnessManifest,$harnessDll -Destination $preparedHarness
     Assert-That ((Assert-LcSuggestionHarnessFiles $preparedHarness $admittedHarness).manifestSha256 -ceq
         $harnessReceipt.manifestSha256) 'suggestion-harness-staged-matching-pair'
     $originalManifest = [IO.File]::ReadAllText($harnessManifest)
     [IO.File]::WriteAllText($harnessManifest, $originalManifest.Replace('KmgLoaderCompatHarness.HarnessMain.Load','Other.Main.Load'))
-    Assert-That ((Get-Refusal { Read-LcSuggestionHarnessBuild $harnessFixture $repository }) -like '*harness manifest differs*' -and
+    Assert-That ((Get-Refusal { Assert-LcSuggestionHarnessFiles $harnessFixture $admittedHarness }) -like '*harness manifest differs*' -and
         (Get-LcSha256 $harnessDll) -ceq $harnessReceipt.dllSha256) 'suggestion-harness-manifest-refused-with-correct-dll'
     [IO.File]::WriteAllText((Join-Path $preparedHarness 'Info.json'), $originalManifest.Replace('KmgLoaderCompatHarness.dll','Other.dll'))
     Assert-That ((Get-Refusal { Assert-LcSuggestionHarnessFiles $preparedHarness $admittedHarness }) -like '*harness manifest differs*') 'suggestion-harness-staged-manifest-refused'
     [IO.File]::WriteAllText((Join-Path $preparedHarness 'Info.json'), $originalManifest)
     [IO.File]::AppendAllText((Join-Path $preparedHarness 'KmgLoaderCompatHarness.dll'), 'changed')
     Assert-That ((Get-Refusal { Assert-LcSuggestionHarnessFiles $preparedHarness $admittedHarness }) -like '*harness DLL differs*') 'suggestion-harness-staged-dll-refused'
+
+    # Exercise the production transactional swap with the same scoped checker on an offline package fixture.
+    # Introduce the mismatch only once the prepared tree is placed and the previous tree is still recoverable.
+    $stageCopy = (New-Item -ItemType Directory (Join-Path $fixture 'staging-copy')).FullName
+    $stagePaths = Get-LcCopyPaths $stageCopy
+    $previous = New-Item -ItemType Directory $stagePaths.ModsDir
+    [IO.File]::WriteAllText((Join-Path $previous.FullName 'retained.txt'), 'prior Mods sentinel')
+    [IO.File]::WriteAllText((Join-Path $previous.FullName 'another.txt'), 'other prior content')
+    $priorManifest = (Get-LcTreeManifest $stagePaths.ModsDir) -join '|'
+    [IO.File]::WriteAllText($harnessManifest, $originalManifest)
+    Add-Type -AssemblyName System.IO.Compression, System.IO.Compression.FileSystem
+    $archiveRoot = (New-Item -ItemType Directory (Join-Path $fixture 'archive-source')).FullName
+    $product = (New-Item -ItemType Directory (Join-Path $archiveRoot 'KingmakerGunslinger')).FullName
+    [IO.File]::WriteAllText((Join-Path $product 'Info.json'), '{"ManagerVersion":"0.31.1"}')
+    [IO.File]::WriteAllText((Join-Path $product 'KingmakerGunslinger.dll'), 'offline fixture product')
+    function New-SuggestionSwapFixture {
+        $scratch = (New-Item -ItemType Directory (Join-Path $fixture ('kmg-lc-admitted-' + [Guid]::NewGuid().ToString('N')))).FullName
+        $zip = Join-Path $scratch 'admitted.zip'
+        [IO.Compression.ZipFile]::CreateFromDirectory($archiveRoot, $zip)
+        return [pscustomobject]@{privateCopy=$zip; extractedModDirectory=$product;
+            packageSha256=(Get-LcSha256 $zip); dllSha256=(Get-LcSha256 (Join-Path $product 'KingmakerGunslinger.dll'))}
+    }
+    $scope = [ordered]@{harness=$admittedHarness; providers=@()}
+    $bad = New-SuggestionSwapFixture
+    $stageFailure = Get-Refusal {
+        Set-LcGameCopyMods $stagePaths @() $bad $harnessFixture -VerifyMods {
+            param($mods)
+            if ($mods -eq $stagePaths.ModsDir) {
+                [IO.File]::WriteAllText((Join-Path $mods 'KmgLoaderCompatHarness/Info.json'),
+                    $originalManifest.Replace('KmgLoaderCompatHarness.HarnessMain.Load','Other.Main.Load'))
+            }
+            Verify-LcSuggestionModSet $mods $scope
+        }
+    }
+    Assert-That ($stageFailure -like '*harness manifest differs*') 'suggestion-placed-mismatch-refuses-before-launch'
+    Assert-That (((Get-LcTreeManifest $stagePaths.ModsDir) -join '|') -ceq $priorManifest -and
+        (Test-Path -LiteralPath (Join-Path $stagePaths.ModsDir 'retained.txt'))) 'suggestion-placed-mismatch-restores-complete-previous-mods'
+    Assert-That (@(Get-ChildItem -LiteralPath $stageCopy -Directory -Filter 'Mods.kmg-*').Count -eq 0 -and
+        -not (Test-Path -LiteralPath (Split-Path -Parent $bad.privateCopy))) 'suggestion-placed-mismatch-cleans-failed-staging'
+    $good = New-SuggestionSwapFixture
+    $staging = Set-LcGameCopyMods $stagePaths @() $good $harnessFixture -VerifyMods {
+        param($mods)
+        Verify-LcSuggestionModSet $mods $scope
+    }
+    Assert-That ($staging.KmgLoaderCompatHarness.dllSha256 -ceq $admittedHarness.dllSha256 -and
+        $scope.stagedHarness.manifestSha256 -ceq $admittedHarness.manifestSha256 -and
+        -not (Test-Path -LiteralPath (Join-Path $stagePaths.ModsDir 'retained.txt'))) 'suggestion-placed-matching-set-commits'
 
     $proof = Join-Path $PSScriptRoot '../../../docs/evidence/tabletop-followup-s3'
     $namedStep = 'kmgSuggestionEffects_bound-links-and-damage-removal'
@@ -611,9 +659,11 @@ $requiredCoverage = @(
     'suggestion-exact-native-loader-cache-accepted', 'suggestion-wrong-native-loader-cache-refused',
     'suggestion-absent-admission-selected', 'suggestion-present-admission-selected', 'suggestion-legacy-absent-refused',
     'suggestion-legacy-present-refused', 'suggestion-unrelated-session-remains-generic',
-    'suggestion-harness-build-matching-pair-admitted', 'suggestion-harness-staged-matching-pair',
+    'suggestion-self-signed-non-assembly-refused', 'suggestion-harness-artifacts-match-stage-admission', 'suggestion-harness-staged-matching-pair',
     'suggestion-harness-manifest-refused-with-correct-dll', 'suggestion-harness-staged-manifest-refused',
     'suggestion-harness-staged-dll-refused',
+    'suggestion-placed-mismatch-refuses-before-launch', 'suggestion-placed-mismatch-restores-complete-previous-mods',
+    'suggestion-placed-mismatch-cleans-failed-staging', 'suggestion-placed-matching-set-commits',
     'suggestion-old-native-observer-refused', 'suggestion-attributed-native-observer-accepted',
     'all-fixture-transactions-released')
 $missing = @($requiredCoverage | Where-Object { -not $ran.Contains($_) })

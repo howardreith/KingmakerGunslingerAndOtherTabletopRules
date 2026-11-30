@@ -69,6 +69,11 @@ function Read-LcSuggestionHarnessBuild([string]$HarnessDirectory, [string]$Repos
         $receipt.dllSha256 -cnotmatch '^[0-9a-f]{64}$' -or $receipt.manifestSha256 -cnotmatch '^[0-9a-f]{64}$') {
         throw 'Malformed Suggestion harness build receipt.'
     }
+    # The selected save-isolation build is pinned independently of the local build receipt.
+    # This hash is from the native UMM 0.31.1 pair and was reproduced from pinned references.
+    if ($receipt.dllSha256 -cne 'f1e6bad3115f22ea25ae56226d2eff00d7deaa9cbd75f213d75ba0765ffadcaf') {
+        throw 'The Suggestion harness receipt does not identify the qualified native isolation DLL.'
+    }
     $sourceTree = git -C $RepositoryRoot rev-parse "$($receipt.source):tools/LoaderCompatHarness"
     if ($LASTEXITCODE -ne 0 -or $sourceTree -cne $receipt.sourceTree -or
         (git -C $RepositoryRoot rev-parse 'HEAD:tools/LoaderCompatHarness') -cne $sourceTree) {
@@ -112,6 +117,21 @@ function Assert-LcSuggestionProviderArtifact([string]$ModsRoot, $Provider) {
     }
     return [ordered]@{ manifestSha256 = $manifest.sha256; version = $info.Version;
         assemblyFile = $info.AssemblyName; entryMethod = $info.EntryMethod; sha256 = $actual }
+}
+
+function Get-LcSuggestionProviderManifestPin([string]$Id) {
+    switch -CaseSensitive ($Id) {
+        'CallOfTheWild' { return '32c0bc48c26eb22787e99fb1eb86d074df2cd7dcfe4804ce8eb381a3a589d44d' }
+        'CowWithHatsCustomSpellsMod' { return '5a272217ff1a89f7c87f46b9a90f7c59c4c90ae37b7819dc456e055e0e838e7c' }
+        default { throw "No independent Suggestion manifest identity is recorded for $Id." }
+    }
+}
+
+function Verify-LcSuggestionModSet([string]$ModsRoot, $Intake) {
+    $Intake.stagedHarness = Assert-LcSuggestionHarnessFiles (Join-Path $ModsRoot 'KmgLoaderCompatHarness') $Intake.harness
+    foreach ($provider in $Intake.providers) {
+        $provider.staged = Assert-LcSuggestionProviderArtifact $ModsRoot $provider
+    }
 }
 
 function Read-LcSuggestionLoadedProviders($Identity, $Intake, [string]$ModsRoot) {
@@ -193,6 +213,12 @@ function Resolve-LcSuggestionIntake($Document, $Paths, $Admitted,
     if ($resolution.gunslinger.packageSha256 -cne $Admitted.packageSha256) {
         throw 'The resolved profile does not match the strictly admitted private package.'
     }
+    foreach ($mod in $resolution.runtimeMods) {
+        if ((Get-LcSha256 (Join-Path $mod.sourceDirectory 'Info.json')) -cne
+            (Get-LcSuggestionProviderManifestPin $mod.ummId)) {
+            throw "Suggestion reference manifest differs from independently pinned release metadata: $($mod.ummId)."
+        }
+    }
 
     $required = @($resolution.runtimeMods | Where-Object {
         $mode -ceq 'present' -or $_.ummId -ceq 'CallOfTheWild'
@@ -206,7 +232,7 @@ function Resolve-LcSuggestionIntake($Document, $Paths, $Admitted,
         foreach ($mod in $required) {
             $record = [ordered]@{ id = $mod.ummId; version = $mod.version; destinationName = $mod.destinationName;
                 assemblyFile = $mod.assembly.fileName; entryMethod = $mod.entryMethod; expectedSha256 = $mod.assembly.sha256;
-                referenceManifestSha256 = (Get-LcSha256 (Join-Path $mod.sourceDirectory 'Info.json')) }
+                referenceManifestSha256 = (Get-LcSuggestionProviderManifestPin $mod.ummId) }
             $record.pristine = Assert-LcSuggestionProviderArtifact (Join-Path $Paths.Pristine 'Mods') $record
             $record
         }
