@@ -1554,7 +1554,8 @@ namespace KmgLoaderCompatHarness
                     ["saveAllowed"] = Game.Instance.SaveManager.IsSaveAllowed()
                 };
             if (!dominated) { problems.Add("reach: Dominate Person did not take the held enemy before the swallow (" + attempts.ToString(Formatting.None) + ")"); yield break; }
-            steps.Add("main character cast native Dominate Person on the held enemy (" + command.Result + ")");
+            steps.Add((quickened ? "disposable wizard" : "main character") +
+                " cast native Dominate Person on the held enemy (" + command.Result + ")");
             foreach (object step in SettleGameTime(0.0, 60f, () => IsSwallowed(r, 0) && !Game.Instance.Player.IsInCombat && Game.Instance.SaveManager.IsSaveAllowed())) yield return step;
             Game.Instance.IsPaused = true;
             yield return null;
