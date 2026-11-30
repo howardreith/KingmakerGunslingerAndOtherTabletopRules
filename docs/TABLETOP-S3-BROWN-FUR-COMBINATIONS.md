@@ -35,11 +35,23 @@ XOR the constituent GUIDs.
   Transmutation Supremacy at 20. On this provider progression those replace
   Arcanist Exploit at 4 and 10 and Magical Supremacy at 20.
 
-The native probe selected each wrapper in the engine level-up controller and
-read class levels 1–9. It required the wrapper and every constituent once
-and checked the selected fact counts and level-up selection states against
-the base progression with the constituent additions and removals. Later
-levels above 9 are contract inspection only.
+Each wrapper completed nine real controller visits. The probe selected
+actual feature and spell options, required the native completion gate and
+then applied the level through the method called by the controller's normal
+commit. It read the applied class level, native sources, resulting option
+facts and the exact constituent identities. The pinned balance-fixes profile
+exposes the base exploit at levels 1 and 7 only on the Unlettered/Brown-Fur
+pair. The Specialist pairs instead have the expected signature choices at
+1, 4, 6 and 8. All three retain one rank-one Consume Spells fact. In the
+Unlettered pairs the level-one entries remove the original and re-add it once.
+Expected contributions come from the pinned provider/product contracts,
+and native states and ranks are counted separately. Later levels are
+contract inspection only.
+
+Both providers' loaded version, digest and MVID match the staged inputs.
+The native CotW settings fingerprint is
+`24cc3f80269992a53ebbfd1f5986e5aab056841d6b2f43d8e22e764cdb73f6e8`
+with `balance_fixes=true`.
 
 ## Native ability routes
 
@@ -48,23 +60,34 @@ levels above 9 are contract inspection only.
 | Unlettered + Spell Specialist + Brown-Fur | Share Eruptive Pustules from the registered Unlettered book | Native ally targeting, one owned effect, reservoir 4 → 3, level-three slots 6 → 5 |
 | Unlettered + Brown-Fur | Share Eruptive Pustules from the registered Unlettered book | Same checks on a separate caster and recipient |
 | Spell Specialist + Brown-Fur | Share Resinous Skin from the normal Arcanist book | One owned effect, reservoir 4 → 3, level-three slots 6 → 5 |
-| Spell Specialist + Brown-Fur | Powerful Change on Bull's Strength | One +6 Strength enhancement, reservoir 4 → 3, level-two slots 7 → 6 |
+| Spell Specialist + Brown-Fur | Bull's Strength, Strength toggle off/on | +4/+6 Enhancement, reservoir 4 → 4/3, level-two slots 7 → 6 in each cast, toggle clears on the armed cast |
+| Both Unlettered combinations | Reduce Person from the replacement book, Dexterity toggle off/on | +2 Size in both cases, reservoir stays 4, level-one slots 7 → 6 in each cast, the armed toggle stays on |
 
-All four actual commands finished successfully. For each Share cast the
+All nine actual commands finished successfully. For each Share cast the
 unarmed Personal spell refused the same ally. The native Share toggle
 changed the anchor to unit and allowed the ally without pre-command debit.
-Delivery then consumed one slot and one reservoir point. The two Unlettered
-books do not list the selected Bull's Strength at level two. Powerful Change
-on a different Unlettered spell and the capstone remain outside the run.
+Delivery then consumed one slot and one reservoir point.
 
-The early observer used the base casting book as a proxy and left part of the
-detached fixture's real book pair at caster level zero. An intermediate direct
-start also interrupted despite seven usable slots. The final observer restored
-the admitted book pair to the observed class level, chose a listed spell and
-let the ordinary command advance on native frames. It never grants either
-Brown-Fur feature. The earlier observer runs remain identified separately.
-The final guard verified the registry, owner installation, all 95 owner saves
-and harness restoration. [Source-bound evidence](evidence/tabletop-followup-s3/brown-fur-combinations.json)
+The pinned Powerful Change contract admits the canonical casting book.
+Reduce Person was naturally listed and selected on both Unlettered
+preparation books in the level-one extra allowance. Its unchanged bonus,
+reservoir and armed toggle are specific to the observed replacement-book
+route. Extending Powerful Change to the class-granted replacement book
+would be a separate eligibility decision. The capstone stays outside scope.
+
+The completed-level observer records both level-nine books before fixture
+casting preparation. Native choices supplied Reduce Person and Eruptive
+Pustules on the Unlettered preparation book, and Bull's Strength and Resinous
+Skin on the canonical preparation book. The casting fixture explicitly adds
+those selected spells to the corresponding spontaneous book when needed
+for delivery and rests the admitted books. It grants neither Brown-Fur feature.
+The earlier incomplete observer tried ordinary spell slots only. CotW used
+its native extra-spell allowance, which left the level-one gate open until
+the corrected observer filled it through the controller.
+
+The final session verified the registry, owner installation, all 95 owner
+saves and harness restoration. [Completed native qualification](evidence/tabletop-followup-s3/brown-fur-combinations-completed.json)
+· [Earlier native command and selection record](evidence/tabletop-followup-s3/brown-fur-combinations.json)
 
 ## Reproduction and limits
 

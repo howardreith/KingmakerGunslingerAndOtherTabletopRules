@@ -27,6 +27,13 @@ namespace KingmakerGunslinger.DomainTests
                 "A duplicate contribution cannot hide behind a coalesced rank-one fact.");
             Assertions.False(KmgLoaderCompatHarness.BrownFurCombinationIdentity.OneConsumeSpells(1, 1, 2),
                 "A duplicate native rank cannot hide behind one fact object.");
+            var ids = KmgLoaderCompatHarness.BrownFurCombinationIdentity.WrapperIds;
+            Assertions.True(ids.Values.OrderBy(id => id, StringComparer.Ordinal).SequenceEqual(new[]
+            {
+                "1e94108befebb3728ec03be1a6ee70db",
+                "753ccc40ae29f6c71c433293315b4fb6",
+                "c152b2a965d9f4f0105d562aeba2ac44"
+            }), "Self-consistent generated IDs still must match the historical wrappers.");
         }
 
         internal static void PermanentLedgerIsExact()
