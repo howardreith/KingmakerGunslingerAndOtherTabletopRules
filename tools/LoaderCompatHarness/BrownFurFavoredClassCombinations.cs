@@ -538,16 +538,18 @@ namespace KmgLoaderCompatHarness
             bool armedAlly = armed.CanTarget(ally);
             bool armedSelf = armed.CanTarget(self);
             int after = caster.Descriptor.Resources.GetResourceAmount(reservoir);
+            string armedAnchor = armed.TargetAnchor.ToString();
             row["shareTargeting"] = new JObject
             {
                 ["spell"] = selected.Spell.name, ["spellId"] = selected.Spell.AssetGuid,
                 ["spellLevel"] = selected.Level, ["registeredToggleOn"] = toggle.IsOn,
                 ["unarmedAlly"] = baselineAlly, ["armedAlly"] = armedAlly,
                 ["armedSelf"] = armedSelf, ["normalAnchor"] = normalAnchor,
-                ["armedAnchor"] = armed.TargetAnchor.ToString(),
+                ["armedAnchor"] = armedAnchor,
                 ["reservoirBefore"] = before, ["reservoirAfter"] = after
             };
-            if (!toggle.IsOn || baselineAlly || !armedSelf || before != after || !armedAlly)
+            if (!ShareTargetingMatches(normalAnchor, armedAnchor, toggle.IsOn, baselineAlly, armedAlly,
+                armedSelf, before == after))
             {
                 problems.Add("The registered Share toggle did not admit the ally without a pre-command debit");
                 toggle.IsOn = false;
@@ -559,13 +561,18 @@ namespace KmgLoaderCompatHarness
             foreach (object step in RunCombinationSpell(caster, target, armed, selected.Level, delivery))
                 yield return step;
             delivery["toggleAfterCommand"] = toggle.IsOn;
-            Buff[] effects = target.Descriptor.Buffs.RawFacts.OfType<Buff>().Where(buff =>
+            Buff[] ReadEffects(UnitEntityData unit) => unit.Descriptor.Buffs.RawFacts.OfType<Buff>().Where(buff =>
                 ReferenceEquals(buff.Context?.MaybeCaster, caster) &&
                 ReferenceEquals(buff.Context?.SourceAbility, selected.Spell)).ToArray();
+            Buff[] effects = ReadEffects(target);
+            Buff[] casterEffects = ReadEffects(caster);
             delivery["ownedEffects"] = new JArray(effects.Select(buff => buff.Blueprint.AssetGuid));
+            delivery["casterEffects"] = new JArray(casterEffects.Select(buff => buff.Blueprint.AssetGuid));
+            delivery["allyEffectCount"] = effects.Length;
+            delivery["casterEffectCount"] = casterEffects.Length;
             if ((string)delivery["commandResult"] != "Success" ||
                 (int?)delivery["reservoirBefore"] - (int?)delivery["reservoirAfter"] != 1 ||
-                effects.Length != 1 || toggle.IsOn)
+                !ShareRecipientMatches(effects.Length, casterEffects.Length) || toggle.IsOn)
                 problems.Add("The selected Share cast did not deliver one owned effect, debit one point and clear the toggle");
             toggle.IsOn = false;
         }

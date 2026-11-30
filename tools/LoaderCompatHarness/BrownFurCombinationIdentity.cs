@@ -26,6 +26,12 @@ namespace KmgLoaderCompatHarness
         internal const string BullsStrengthSpell = "4c3d08935262b6544ae97599b3a9556d";
         internal const string ReducePersonSpell = "4e0e9aba6447d514f88eff1464cc4763";
         internal const string EruptivePustulesSpell = "1cecb7fa6822499b8a1389f4969e6e60";
+        internal const string BaseCantrips = "3a5bd474be40421484c1aeb9d79870c9";
+        internal const string BaseCasting = "739ec3dd86d844ec95ba72848eab7995";
+        internal const string WitchCantrips = "532ce6fd6fad4e1d9316785bcc09b02f";
+        internal const string WitchCasting = "10a4753fe32b4aca9aedac59bfaf0580";
+        internal const string SignatureDismiss = "30c8d515922b4082bede87df842700a9";
+        internal const string SignatureMetamagic = "d8d18f8941704d5ca69537462159ece5";
 
         internal static readonly IReadOnlyDictionary<string, string> WrapperIds =
             new Dictionary<string, string>(StringComparer.Ordinal)
@@ -45,7 +51,8 @@ namespace KmgLoaderCompatHarness
             };
 
         internal static IEnumerable<string> WitnessFeatureIds => SignatureLevels.Keys.Concat(
-            new[] { Familiar, Exploit, ConsumeSpells, PowerfulChange, ShareTransmutation });
+            new[] { Familiar, Exploit, ConsumeSpells, PowerfulChange, ShareTransmutation, BaseCantrips, BaseCasting,
+                WitchCantrips, WitchCasting, SignatureDismiss, SignatureMetamagic });
 
         internal static bool ProviderMatches(string id, string version, string sha256, bool active)
         {
@@ -78,12 +85,15 @@ namespace KmgLoaderCompatHarness
         internal static bool ConstituentEntriesMatch(string constituent, string feature, int level, int adds, int removes)
         {
             bool expectedAddition =
-                (constituent == Unlettered && level == 1 && (feature == ConsumeSpells || feature == Familiar)) ||
+                (constituent == Unlettered && level == 1 &&
+                    (feature == ConsumeSpells || feature == Familiar || feature == WitchCantrips || feature == WitchCasting)) ||
+                (constituent == Specialist && level == 1 && (feature == SignatureDismiss || feature == SignatureMetamagic)) ||
                 (constituent == Specialist && SignatureLevels.TryGetValue(feature, out int signature) && level == signature) ||
                 (constituent == BrownFurConstituent && ((feature == PowerfulChange && level == 3) ||
                     (feature == ShareTransmutation && level == 9)));
             bool expectedRemoval =
-                (constituent == Unlettered && feature == ConsumeSpells && level == 1) ||
+                (constituent == Unlettered && level == 1 &&
+                    (feature == ConsumeSpells || feature == BaseCantrips || feature == BaseCasting)) ||
                 (feature == Exploit && ((constituent == BrownFurConstituent && level == 4) ||
                     (constituent == Specialist && (level == 1 || level == 7))));
             return adds == (expectedAddition ? 1 : 0) && removes == (expectedRemoval ? 1 : 0);
@@ -102,6 +112,18 @@ namespace KmgLoaderCompatHarness
                 score == (canonical ? "Strength" : "Dexterity") &&
                 ordinaryValue == (canonical ? 4 : 2) && armedValue == (canonical ? 6 : 2) &&
                 ordinaryDescriptor == descriptor && armedDescriptor == descriptor;
+        }
+
+        internal static bool ShareTargetingMatches(string normalAnchor, string armedAnchor,
+            bool armed, bool ordinaryAlly, bool armedAlly, bool armedSelf, bool balanceUnchanged)
+        {
+            return normalAnchor == "Owner" && armedAnchor == "Unit" && armed && !ordinaryAlly &&
+                armedAlly && armedSelf && balanceUnchanged;
+        }
+
+        internal static bool ShareRecipientMatches(int allyEffects, int casterEffects)
+        {
+            return allyEffects == 1 && casterEffects == 0;
         }
     }
 }

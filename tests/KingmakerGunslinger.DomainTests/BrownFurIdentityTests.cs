@@ -42,6 +42,13 @@ namespace KingmakerGunslinger.DomainTests
                 "A second claimant must fail even when the net exploit count remains zero.");
             Assertions.True(ConstituentEntriesMatch(Unlettered, ConsumeSpells, 1, 1, 1),
                 "The native Consume Spells removal and re-addition are both required.");
+            Assertions.True(ConstituentEntriesMatch(Unlettered, BaseCantrips, 1, 0, 1) &&
+                ConstituentEntriesMatch(Specialist, BaseCantrips, 1, 0, 0),
+                "Only Unlettered contributes the required level-one cantrip replacement.");
+            Assertions.False(ConstituentEntriesMatch(Unlettered, BaseCantrips, 1, 0, 2),
+                "Duplicating the Unlettered removal fails even when the native base fact count is zero.");
+            Assertions.False(ConstituentEntriesMatch(Specialist, BaseCantrips, 1, 0, 1),
+                "A competing specialist claim fails even when the native base fact count is zero.");
             Assertions.True(ChoiceMatches(1, 1), "One selected signature fact and rank qualify.");
             Assertions.False(ChoiceMatches(2, 2), "A duplicate selected signature fact fails.");
             Assertions.False(ChoiceMatches(1, 2), "A coalesced duplicate selected signature rank fails.");
@@ -55,6 +62,12 @@ namespace KingmakerGunslinger.DomainTests
                 "The replacement spell keeps its measured modifier.");
             Assertions.False(PowerfulChangeMatches(false, null, "Dexterity", 2, 2, "Size", "Size"),
                 "Either Unlettered wrapper missing its measured spell fails.");
+            Assertions.True(ShareTargetingMatches("Owner", "Unit", true, false, true, true, true),
+                "The observed Share target anchors qualify.");
+            Assertions.False(ShareTargetingMatches("Owner", "Owner", true, false, true, true, true),
+                "Ally targetability on a native Owner anchor fails.");
+            Assertions.True(ShareRecipientMatches(1, 0), "One owned effect on the ally qualifies.");
+            Assertions.False(ShareRecipientMatches(1, 1), "An extra matching effect on the caster fails.");
         }
 
         internal static void PermanentLedgerIsExact()
