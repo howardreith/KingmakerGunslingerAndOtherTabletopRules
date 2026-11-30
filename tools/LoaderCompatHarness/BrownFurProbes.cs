@@ -287,6 +287,7 @@ namespace KmgLoaderCompatHarness
             {
                 case "characterize-create": body = CharacterizeCreate(); break;
                 case "characterize-reload": body = CharacterizeReload(); break;
+                case "favored-class-combinations": body = FavoredClassCombinations(); break;
                 default: body = Qualification(); break;
             }
             foreach (object step in body) yield return step;
