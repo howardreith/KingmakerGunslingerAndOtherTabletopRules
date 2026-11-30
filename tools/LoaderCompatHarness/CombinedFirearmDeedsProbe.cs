@@ -233,7 +233,7 @@ namespace KmgLoaderCompatHarness
             {
                 removals++;
                 removalSequence = sequence;
-                removedAtGameSeconds = Seconds(Now());
+                removedAtGameSeconds = Math.Round(Now(), 3);
             }
 
             internal bool ConsumedBy(int rollEndSequence)

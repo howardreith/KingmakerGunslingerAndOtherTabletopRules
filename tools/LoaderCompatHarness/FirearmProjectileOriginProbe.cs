@@ -230,7 +230,7 @@ namespace KmgLoaderCompatHarness
             internal readonly List<int> CaptureRequests = new List<int>();
             internal string Error { get; private set; }
             internal bool ViewMoved { get; private set; }
-            internal bool Attached => HarmonyInstance.GetPatchInfo(method)?.Postfixes.Any(patch => patch.owner == id) == true;
+            internal bool Attached => harmony.GetPatchInfo(method)?.Postfixes.Any(patch => patch.owner == id) == true;
 
             internal ProjectileLaunchTrace(UnitEntityData actor, Camera camera, Action<string> capture)
             {
