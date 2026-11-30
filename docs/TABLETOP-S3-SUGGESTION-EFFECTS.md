@@ -27,19 +27,23 @@ inherited effect links. The exact loaded donor is the native comparison.
 | Provider present, loaded donor | `396af91a93f6e2b468f5fa1a944fae8a` | Empty | The registered provider supplies a start link only. |
 | Provider present, private buff | Same asset ID | Empty | The real cast spawned `Daze00_Cycle(Clone)`. The same owned buff instance passed through removal and produced no removal prefab. |
 
-The observer waits for binding to settle, compares both final link values and
-records native FX calls from the exact caster, target and buff instance.
-The empty removal link matches the loaded donor. A distinct effect or broader
-provider roster stays outside this result.
+The observer waits for binding to settle and compares both final link values.
+It joins native FX calls to the caster, recipient, exact buff instance, actual
+recipient view object and prefab passed to the FX helper. Wrong-view and
+wrong-prefab controls are exercised by the focused domain check. The empty
+removal link matches the loaded donor. A distinct effect or broader provider
+roster stays outside this result.
 
-The existing save-free terminal phase used the Lillend's native book and two
-completed Standard commands. A real weapon hit dealt 31 damage and disposed of
-the affected target's original buff, leaving the second instance active. The
-second buff expired at its own 420-second deadline. Its last present and first
-absent samples were 0.033 game seconds apart, with zero damage events for that
-recipient. The 600-second source lifetime was fixture-controlled. Both guarded
-sessions verified the registry, owner installation, all 95 owner saves and
-harness restoration. [Native evidence](evidence/tabletop-followup-s3/suggestion-effects.json)
+The save-free terminal phase uses the Lillend's native book and two completed
+Standard commands. A real positive-damage weapon hit disposes of the affected
+target's original buff while the second instance stays active. The second buff
+expires at its own 420-second deadline with zero damage events to that
+recipient. The 600-second source lifetime is fixture-controlled. The paired
+sessions verify registry, owner installation, all 95 owner saves and harness
+restoration. The first run records the links and FX calls. The attributed
+run additionally binds the actual view and prefab and records the pre-lease
+stage and candidate identities. [First native record](evidence/tabletop-followup-s3/suggestion-effects.json)
+· [Attributed native pair](evidence/tabletop-followup-s3/suggestion-effects-attributed.json)
 
 ## Reproduction
 
@@ -51,8 +55,16 @@ digests there. Build the complete LoaderCompatHarness with the pinned
 0.31.1 references and supply its checked-in `Info.json` alongside the DLL.
 Invoke the established loader runner with that `-GameCopy`, package, purpose
 `tabletop-s3-selected-native`, loader profile `umm-0.31.1` and the selected
-session file. The runner takes the ordinary lease and owns all launch and
-restoration. This evidence applies to real commands and Unity object creation.
-It does not measure screenshot visibility or qualify historical provider stacks.
+session file. Pass the resolved input root as `-SuggestionReferenceRoot`.
+When reusing the unchanged strict product package from a sibling worktree
+of this repository, supply that exact original worktree as
+`-SuggestionCandidateProducerRoot` with its original package and build
+receipt. The loader runner checks the session and provider identities before
+acquiring the lease and checks staged bytes again before launch. A
+same-version changed-provider negative control refused before any lease or
+session creation. The runner requires the named harness finding and verified
+isolation for either session to pass. This evidence applies to real commands
+and Unity object creation. Screenshot visibility and historical provider
+stacks remain outside scope.
 [Absent session](../scripts/compatibility/loader-compat/sessions/tabletop-s3-suggestion-absent.json)
 · [Present session](../scripts/compatibility/loader-compat/sessions/tabletop-s3-suggestion-present.json)

@@ -1,0 +1,327 @@
+{
+    "profile":  "gunslinger-cowwithhat-suggestion",
+    "harnessSource":  "3fa7d26dfcc7a14b0ad7b995b3c87d7893cf449c",
+    "presentProfileSha256":  "24ac8097e9abc8e06a251fadf44c2fafb0f652fa1d9716d39e117f15c02330d2",
+    "absentProfileSha256":  "548861952c0b0694294b2cc517f301d8c93153c1d273fc7f22f2c44fba2d5d7a",
+    "game":  "Kingmaker Steam 2.1.7b",
+    "fixture":  "save-free disposable scenario",
+    "sourceRelease":  "https://github.com/MangledMouse/KingmakerCustomSpellsMod/releases/tag/1.4.5",
+    "absent":  {
+                   "id":  "20261130T191027Z-umm-0.31.1-tabletop-s3-suggestion-absent",
+                   "status":  "PASS",
+                   "durationSeconds":  92,
+                   "candidate":  {
+                                     "mode":  "development",
+                                     "version":  "0.0.198",
+                                     "producerCommit":  "5adab6011f3f185ce0435d094d7fb70a2a0bac8c",
+                                     "releaseTag":  null,
+                                     "packageSha256":  "eaa0f79e4ec27aec0b6396db702c3efac7f2135a780345c6b931a74944889cc9",
+                                     "dllSha256":  "5c0a34cb515805d2a76c3c20c3dba8eebff5114c5bf4b75d4bae80216fecfa25",
+                                     "dllMvid":  "b6114a97-bd04-4c6b-8702-88fbd91b4254"
+                                 },
+                   "harnessSha256":  "f1e6bad3115f22ea25ae56226d2eff00d7deaa9cbd75f213d75ba0765ffadcaf",
+                   "loaderProfile":  "umm-0.31.1",
+                   "umm":  "0.31.1.0",
+                   "stagedMods":  {
+                                      "CallOfTheWild":  {
+                                                            "version":  "1.14.4c-2.1",
+                                                            "managerVersion":  "0.13.0",
+                                                            "dllSha256":  "4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915"
+                                                        },
+                                      "KingmakerGunslinger":  {
+                                                                  "zipSha256":  "eaa0f79e4ec27aec0b6396db702c3efac7f2135a780345c6b931a74944889cc9",
+                                                                  "dllSha256":  "5c0a34cb515805d2a76c3c20c3dba8eebff5114c5bf4b75d4bae80216fecfa25",
+                                                                  "managerVersion":  "0.31.1"
+                                                              },
+                                      "KmgLoaderCompatHarness":  {
+                                                                     "dllSha256":  "f1e6bad3115f22ea25ae56226d2eff00d7deaa9cbd75f213d75ba0765ffadcaf"
+                                                                 }
+                                  },
+                   "restored":  {
+                                    "runnerTransaction":  true,
+                                    "registryRestored":  true,
+                                    "ownerSavesUnchanged":  true,
+                                    "ownerSaveCount":  95,
+                                    "ownerInstallUnchanged":  true,
+                                    "harnessIsolationRestored":  true
+                                },
+                   "originalSessionSha256":  "c048e540ad1242631583b56696452e1c67ca99def2f8b0630b4495b94266fa82",
+                   "originalHarnessSha256":  "c83ec7c88fb8593906791f7aa090c269b3b65a4dc482c5ca203c78680beba83c",
+                   "harnessResultStatus":  "passed",
+                   "observation":  {
+                                       "fxCalls":  [
+
+                                                   ],
+                                       "disposition":  "provider-absent",
+                                       "owned":  {
+                                                     "guid":  "6635bf9bc37c4bbe9f52fc0a71c5d7f0",
+                                                     "blueprint":  "KMG_Summoning_FeyCelestial_SuggestionBuff",
+                                                     "name":  "\u003cnull\u003e",
+                                                     "fxOnStart":  "empty",
+                                                     "fxOnRemove":  "empty",
+                                                     "resourceAssetIds":  null,
+                                                     "hiddenInUi":  false,
+                                                     "stacking":  "Replace",
+                                                     "isClassFeature":  false,
+                                                     "icon":  null,
+                                                     "components":  [
+                                                                        "Sprint32SuggestionPresence"
+                                                                    ]
+                                                 },
+                                       "provider":  null,
+                                       "termination":  {
+                                                           "step":  "2|kmgSuggestionEffects_absent-links",
+                                                           "testFailure":  "",
+                                                           "passed":  true,
+                                                           "isolationRestored":  true,
+                                                           "cleanupAttempted":  [
+                                                                                    "suggestion-fx-hooks"
+                                                                                ],
+                                                           "cleanupFailures":  [
+
+                                                                               ]
+                                                       }
+                                   },
+                   "suggestionIntake":  {
+                                            "profile":  "gunslinger-cowwithhat-suggestion",
+                                            "mode":  "absent",
+                                            "scenarios":  [
+                                                              "mod-load-smoke"
+                                                          ],
+                                            "sessionSha256":  "548861952c0b0694294b2cc517f301d8c93153c1d273fc7f22f2c44fba2d5d7a",
+                                            "packageSha256":  "eaa0f79e4ec27aec0b6396db702c3efac7f2135a780345c6b931a74944889cc9",
+                                            "productSource":  "5adab6011f3f185ce0435d094d7fb70a2a0bac8c",
+                                            "providers":  [
+                                                              {
+                                                                  "id":  "CallOfTheWild",
+                                                                  "version":  "1.14.4c-2.1",
+                                                                  "relativeDll":  "CallOfTheWild\\CallOfTheWild.dll",
+                                                                  "expectedSha256":  "4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915",
+                                                                  "pristineSha256":  "4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915"
+                                                              }
+                                                          ],
+                                            "verifiedUtc":  "2026-11-30T19:10:37.3761503Z"
+                                        },
+                   "suggestionLeaseAcquiredUtc":  "2026-11-30T19:10:37.5831211Z"
+               },
+    "present":  {
+                    "id":  "20261130T191218Z-umm-0.31.1-tabletop-s3-suggestion-present",
+                    "status":  "PASS",
+                    "durationSeconds":  535,
+                    "candidate":  {
+                                      "mode":  "development",
+                                      "version":  "0.0.198",
+                                      "producerCommit":  "5adab6011f3f185ce0435d094d7fb70a2a0bac8c",
+                                      "releaseTag":  null,
+                                      "packageSha256":  "eaa0f79e4ec27aec0b6396db702c3efac7f2135a780345c6b931a74944889cc9",
+                                      "dllSha256":  "5c0a34cb515805d2a76c3c20c3dba8eebff5114c5bf4b75d4bae80216fecfa25",
+                                      "dllMvid":  "b6114a97-bd04-4c6b-8702-88fbd91b4254"
+                                  },
+                    "harnessSha256":  "f1e6bad3115f22ea25ae56226d2eff00d7deaa9cbd75f213d75ba0765ffadcaf",
+                    "loaderProfile":  "umm-0.31.1",
+                    "umm":  "0.31.1.0",
+                    "stagedMods":  {
+                                       "CallOfTheWild":  {
+                                                             "version":  "1.14.4c-2.1",
+                                                             "managerVersion":  "0.13.0",
+                                                             "dllSha256":  "4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915"
+                                                         },
+                                       "CowWithHatsCustomSpellsMod":  {
+                                                                          "version":  "1.4.5",
+                                                                          "managerVersion":  "0.13.0",
+                                                                          "dllSha256":  "38e19b52d2adb38bdf86044640a9ea92f736e0d0d221ed86c46df21540d82bd9"
+                                                                      },
+                                       "KingmakerGunslinger":  {
+                                                                   "zipSha256":  "eaa0f79e4ec27aec0b6396db702c3efac7f2135a780345c6b931a74944889cc9",
+                                                                   "dllSha256":  "5c0a34cb515805d2a76c3c20c3dba8eebff5114c5bf4b75d4bae80216fecfa25",
+                                                                   "managerVersion":  "0.31.1"
+                                                               },
+                                       "KmgLoaderCompatHarness":  {
+                                                                      "dllSha256":  "f1e6bad3115f22ea25ae56226d2eff00d7deaa9cbd75f213d75ba0765ffadcaf"
+                                                                  }
+                                   },
+                    "restored":  {
+                                     "runnerTransaction":  true,
+                                     "registryRestored":  true,
+                                     "ownerSavesUnchanged":  true,
+                                     "ownerSaveCount":  95,
+                                     "ownerInstallUnchanged":  true,
+                                     "harnessIsolationRestored":  true
+                                 },
+                    "originalSessionSha256":  "015164b1813a6a9e12b63e8a6af5e236b4fed2dd3544aaa4640c26a1c2439e20",
+                    "originalHarnessSha256":  "51a63b7ebfe9797113a920bc2ef3a1407969384e5e71038ddee9fb7071ca87d0",
+                    "harnessResultStatus":  "passed",
+                    "observation":  {
+                                        "fxCalls":  [
+                                                        {
+                                                            "phase":  "start",
+                                                            "link":  "396af91a93f6e2b468f5fa1a944fae8a",
+                                                            "instance":  -171616256,
+                                                            "target":  "cd189c38-de71-482f-ae71-815b5770a8be",
+                                                            "caster":  "3fc4c28e-65e6-421e-b757-95ae6c8d61c1",
+                                                            "nativeRecipient":  "cd189c38-de71-482f-ae71-815b5770a8be",
+                                                            "expectedPrefab":  "Daze00_Cycle",
+                                                            "prefab":  "Daze00_Cycle",
+                                                            "viewMatches":  true,
+                                                            "prefabMatches":  true,
+                                                            "attributionMatches":  true,
+                                                            "spawned":  true,
+                                                            "object":  "Daze00_Cycle(Clone)"
+                                                        },
+                                                        {
+                                                            "phase":  "remove",
+                                                            "link":  "empty",
+                                                            "instance":  -171616256,
+                                                            "target":  "cd189c38-de71-482f-ae71-815b5770a8be",
+                                                            "caster":  "3fc4c28e-65e6-421e-b757-95ae6c8d61c1",
+                                                            "nativeRecipient":  "cd189c38-de71-482f-ae71-815b5770a8be",
+                                                            "expectedPrefab":  null,
+                                                            "prefab":  null,
+                                                            "viewMatches":  true,
+                                                            "prefabMatches":  true,
+                                                            "attributionMatches":  true,
+                                                            "spawned":  false,
+                                                            "object":  null
+                                                        }
+                                                    ],
+                                        "disposition":  "active;version=1.4.5;mvid=42a92860660c45c28ae31be559916b45",
+                                        "owned":  {
+                                                      "guid":  "6635bf9bc37c4bbe9f52fc0a71c5d7f0",
+                                                      "blueprint":  "KMG_Summoning_FeyCelestial_SuggestionBuff",
+                                                      "name":  "Suggestion",
+                                                      "fxOnStart":  "396af91a93f6e2b468f5fa1a944fae8a",
+                                                      "fxOnRemove":  "empty",
+                                                      "resourceAssetIds":  1,
+                                                      "hiddenInUi":  false,
+                                                      "stacking":  "Replace",
+                                                      "isClassFeature":  false,
+                                                      "icon":  "LitanyOfEloquence",
+                                                      "components":  [
+                                                                         "AddCondition",
+                                                                         "AddIncomingDamageTrigger",
+                                                                         "SpellDescriptorComponent",
+                                                                         "AddFactContextActions",
+                                                                         "Sprint32SuggestionPresence",
+                                                                         "RemoveBuffIfCasterIsMissing",
+                                                                         "FeyControlCasterCleanup32"
+                                                                     ]
+                                                  },
+                                        "provider":  {
+                                                         "guid":  "729fa06959ad4a0ca1e761b955b6ff62",
+                                                         "blueprint":  "SuggestionBuff",
+                                                         "name":  "Suggestion",
+                                                         "fxOnStart":  "396af91a93f6e2b468f5fa1a944fae8a",
+                                                         "fxOnRemove":  "empty",
+                                                         "resourceAssetIds":  1,
+                                                         "hiddenInUi":  false,
+                                                         "stacking":  "Replace",
+                                                         "isClassFeature":  false,
+                                                         "icon":  "LitanyOfEloquence",
+                                                         "components":  [
+                                                                            "AddCondition",
+                                                                            "AddIncomingDamageTrigger",
+                                                                            "SpellDescriptorComponent",
+                                                                            "AddFactContextActions"
+                                                                        ]
+                                                     },
+                                        "sameInstanceDisposed":  true,
+                                        "termination":  {
+                                                            "step":  "2|kmgSuggestionEffects_bound-links-and-damage-removal",
+                                                            "testFailure":  "",
+                                                            "passed":  true,
+                                                            "isolationRestored":  true,
+                                                            "cleanupAttempted":  [
+                                                                                     "suggestion-fx-hooks"
+                                                                                 ],
+                                                            "cleanupFailures":  [
+
+                                                                                ]
+                                                        }
+                                    },
+                    "suggestionIntake":  {
+                                             "profile":  "gunslinger-cowwithhat-suggestion",
+                                             "mode":  "present",
+                                             "scenarios":  [
+                                                               "disposable-expanded-summoning-sprint32-native-review"
+                                                           ],
+                                             "sessionSha256":  "24ac8097e9abc8e06a251fadf44c2fafb0f652fa1d9716d39e117f15c02330d2",
+                                             "packageSha256":  "eaa0f79e4ec27aec0b6396db702c3efac7f2135a780345c6b931a74944889cc9",
+                                             "productSource":  "5adab6011f3f185ce0435d094d7fb70a2a0bac8c",
+                                             "providers":  [
+                                                               {
+                                                                   "id":  "CallOfTheWild",
+                                                                   "version":  "1.14.4c-2.1",
+                                                                   "relativeDll":  "CallOfTheWild\\CallOfTheWild.dll",
+                                                                   "expectedSha256":  "4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915",
+                                                                   "pristineSha256":  "4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915"
+                                                               },
+                                                               {
+                                                                   "id":  "CowWithHatsCustomSpellsMod",
+                                                                   "version":  "1.4.5",
+                                                                   "relativeDll":  "CowWithHatsCustomSpellsMod\\CowWithHatsCustomSpellsMod.dll",
+                                                                   "expectedSha256":  "38e19b52d2adb38bdf86044640a9ea92f736e0d0d221ed86c46df21540d82bd9",
+                                                                   "pristineSha256":  "38e19b52d2adb38bdf86044640a9ea92f736e0d0d221ed86c46df21540d82bd9"
+                                                               }
+                                                           ],
+                                             "verifiedUtc":  "2026-11-30T19:12:28.0337966Z"
+                                         },
+                    "suggestionLeaseAcquiredUtc":  "2026-11-30T19:12:28.2758799Z"
+                },
+    "productReviewSha256":  "89a13301d891150f18b21f28cc2be2ec8d3c0f96bfaebb1a71510148ef260b5e",
+    "native":  {
+                   "castCommands":  [
+                                        {
+                                            "type":  "UnitUseAbility",
+                                            "aiAction":  null,
+                                            "target":  "cd189c38-de71-482f-ae71-815b5770a8be",
+                                            "started":  true,
+                                            "acted":  true,
+                                            "finished":  true,
+                                            "result":  "Success",
+                                            "canStart":  true,
+                                            "shouldApproach":  false,
+                                            "enoughClose":  true,
+                                            "approachRadius":  10.144,
+                                            "nextApproachTime":  "00:00:00"
+                                        },
+                                        {
+                                            "type":  "UnitUseAbility",
+                                            "aiAction":  null,
+                                            "target":  "5aa5afea-5a50-4f6d-b442-69a3e46ba776",
+                                            "started":  true,
+                                            "acted":  true,
+                                            "finished":  true,
+                                            "result":  "Success",
+                                            "canStart":  true,
+                                            "shouldApproach":  false,
+                                            "enoughClose":  true,
+                                            "approachRadius":  10.144,
+                                            "nextApproachTime":  "00:00:00"
+                                        }
+                                    ],
+                   "spellSlotsRemaining":  2,
+                   "firstDamage":  16,
+                   "originalBuffDisposed":  true,
+                   "siblingBuffActiveAfterDamage":  true,
+                   "expiry":  {
+                                  "deadline":  43629.933,
+                                  "lastPresent":  43629.926,
+                                  "firstAbsent":  43629.96,
+                                  "recipientDamageEvents":  0,
+                                  "sourceAlive":  true
+                              },
+                   "referencesRestored":  true,
+                   "clockRestored":  true
+               },
+    "harnessInfoSha256":  "f153ae0747fc7e4b88ea3c5fac6d26e0fbfba0e60325a803e86184e6d5cb051e",
+    "alteredProviderRefusal":  {
+                                   "source":  "3fa7d26dfcc7a14b0ad7b995b3c87d7893cf449c",
+                                   "profile":  "24ac8097e9abc8e06a251fadf44c2fafb0f652fa1d9716d39e117f15c02330d2",
+                                   "packageSha256":  "eaa0f79e4ec27aec0b6396db702c3efac7f2135a780345c6b931a74944889cc9",
+                                   "harnessSha256":  "f1e6bad3115f22ea25ae56226d2eff00d7deaa9cbd75f213d75ba0765ffadcaf",
+                                   "harnessInfoSha256":  "f153ae0747fc7e4b88ea3c5fac6d26e0fbfba0e60325a803e86184e6d5cb051e",
+                                   "alteredProviderSha256":  "264ce0d6bb351baa9e2a14e72ecb19c003a5e549736cec6b6a6440340a01a76f",
+                                   "exitCode":  1,
+                                   "refusedBeforeSession":  true
+                               }
+}
