@@ -448,6 +448,8 @@
     <Compile Include="PrimateVisualTests.cs" />
     <Compile Include="BlueprintManifestSizeTests.cs" />
     <Compile Include="ArchetypeFoundationTests.cs" />
+    <Compile Include="SteadyAimRouteObservationTests.cs" />
+    <Compile Include="..\..\tools\LoaderCompatHarness\SteadyAimRouteObservation.cs"><Link>LoaderCompatHarness\SteadyAimRouteObservation.cs</Link></Compile>
     <Compile Include="RapidReloadPrerequisiteTests.cs" />
     <Compile Include="RapidReloadGateEvidenceTests.cs" />
     <Compile Include="..\..\src\KingmakerGunslinger\RuntimeTesting\RapidReloadGateEvidenceRules.cs"><Link>RuntimeTesting\RapidReloadGateEvidenceRules.cs</Link></Compile>
@@ -596,7 +598,6 @@
     <Compile Include="ArmedPresentationRepairTests.cs" />
     <Compile Include="GritUiRecipientContractTests.cs" />
     <Compile Include="LoaderCompatProbeLifecycleTests.cs" />
-    <Compile Include="SteadyAimRouteObservationTests.cs" />
     <Compile Include="GunslingerDodgeScenarioVerdictTests.cs" />
     <Compile Include="PresentationAuditTests.cs" />
     <Compile Include="PresentationCollectionTests.cs" />
@@ -612,7 +613,6 @@
     <Compile Include="SummoningPublicationBoundaryTests.cs" />
     <Compile Include="..\..\tools\LoaderCompatHarness\ProbeLifecycle.cs"><Link>LoaderCompatHarness\ProbeLifecycle.cs</Link></Compile>
     <Compile Include="..\..\tools\LoaderCompatHarness\TrumpetCueVerdict.cs"><Link>LoaderCompatHarness\TrumpetCueVerdict.cs</Link></Compile>
-    <Compile Include="..\..\tools\LoaderCompatHarness\SteadyAimRouteObservation.cs"><Link>LoaderCompatHarness\SteadyAimRouteObservation.cs</Link></Compile>
     <Compile Include="..\..\tools\LoaderCompatHarness\GhaeleAttribution.cs"><Link>LoaderCompatHarness\GhaeleAttribution.cs</Link></Compile>
     <Compile Include="WeaponFindabilityTests.cs" />
     <Compile Include="..\..\src\KingmakerGunslinger\RuntimeTesting\HeirloomNodachiIconObservation.cs"><Link>RuntimeTesting\HeirloomNodachiIconObservation.cs</Link></Compile>
