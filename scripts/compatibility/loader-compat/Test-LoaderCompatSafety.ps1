@@ -455,6 +455,13 @@ try {
         Assert-That ((Get-LcSessionVerdict $passing $true $okTx).Status -ceq 'host-error' -and (Get-LcSessionVerdict $passing $true $okTx).ExitCode -eq 1) 'verdict-host-error-exits-1'
         Assert-That ((Get-LcSessionVerdict @() $false $okTx).ExitCode -eq 1) 'verdict-zero-launches-exits-1'
         Assert-That ((Get-LcSessionVerdict $passing $false $null).ExitCode -eq 1) 'verdict-missing-transaction-result-exits-1'
+        $requiredResult = '{"status":"passed","isolationRestored":true,"kmgSuggestionEffects_bound":{"termination":{"step":"2|kmgSuggestionEffects_bound","passed":true,"isolationRestored":true}}}' | ConvertFrom-Json
+        $incomplete = '{"status":"passed","isolationRestored":true}' | ConvertFrom-Json
+        Assert-That (Test-LcRequiredHarnessObservation $requiredResult 'kmgSuggestionEffects_bound') 'required-observation-exact'
+        Assert-That (-not (Test-LcRequiredHarnessObservation $null 'kmgSuggestionEffects_bound')) 'required-observation-missing-result'
+        Assert-That (-not (Test-LcRequiredHarnessObservation $incomplete 'kmgSuggestionEffects_bound')) 'required-observation-missing-step'
+        $requiredResult.kmgSuggestionEffects_bound.termination.isolationRestored = $false
+        Assert-That (-not (Test-LcRequiredHarnessObservation $requiredResult 'kmgSuggestionEffects_bound')) 'required-observation-failed-cleanup'
         Assert-That (& $clean) 'all-fixture-transactions-released'
     }
     finally {
@@ -488,6 +495,8 @@ $requiredCoverage = @(
     'swapped-subkey-values-unequal', 'reordered-multiline-data-unequal', 'value-type-difference-unequal', 'unicode-spellings-unequal-ordinally', 'utf16-export-equals-same-data',
     'changed-owner-files-retained-after-verified-restore', 'host-busy-after-verification-retained', 'unexpected-completion-error-retained',
     'verdict-scenario-failure-with-clean-restoration-exits-1', 'verdict-passing-scenario-cannot-hide-restoration-failure', 'verdict-pass-exits-0',
+    'required-observation-exact', 'required-observation-missing-result',
+    'required-observation-missing-step', 'required-observation-failed-cleanup',
     'all-fixture-transactions-released')
 $missing = @($requiredCoverage | Where-Object { -not $ran.Contains($_) })
 if ($checks -eq 0 -or $missing.Count) { throw "Loader-compatibility safety checks did not run the required coverage ($checks checks; missing: $($missing -join ', '))." }

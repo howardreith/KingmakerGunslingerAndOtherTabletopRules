@@ -350,6 +350,16 @@ function Get-LcReportValue($Object, [string]$Name) {
     # pipeline, so the report preserves each field's JSON type and cardinality.
     return , $property.Value
 }
+
+function Test-LcRequiredHarnessObservation($Result, [string]$Name) {
+    if ((Get-LcReportValue $Result 'status') -cne 'passed' -or
+        (Get-LcReportValue $Result 'isolationRestored') -ne $true) { return $false }
+    $observation = Get-LcReportValue $Result $Name
+    $terminal = Get-LcReportValue $observation 'termination'
+    return ((Get-LcReportValue $terminal 'passed') -eq $true -and
+        (Get-LcReportValue $terminal 'isolationRestored') -eq $true -and
+        ([string](Get-LcReportValue $terminal 'step')).EndsWith("|$Name", [StringComparison]::Ordinal))
+}
 function Get-LcReportHead($SummaryData) {
     $head = [ordered]@{}
     foreach ($name in @('sessionId', 'session', 'loaderProfile', 'candidateZip', 'candidateZipSha256', 'candidateDllSha256', 'git', 'candidateVersion', 'status',

@@ -4,6 +4,7 @@ using System.Reflection;
 using System.Runtime.CompilerServices;
 using Harmony12;
 using Kingmaker.Blueprints;
+using Kingmaker.EntitySystem.Entities;
 using Kingmaker.UnitLogic.Buffs;
 using Kingmaker.UnitLogic.Buffs.Blueprints;
 using Kingmaker.View;
@@ -25,6 +26,7 @@ namespace KmgLoaderCompatHarness
         private readonly JArray effects = new JArray();
         private Buff ownedInstance;
         private JObject spawning;
+        private UnitEntityView recipientView;
         private bool installed;
 
         public SuggestionEffectsProbe(string mode)
@@ -74,13 +76,13 @@ namespace KmgLoaderCompatHarness
             }
 
             if (ownedInstance == null || !ownedInstance.IsDisposed) return null;
-            var start = effects.OfType<JObject>().FirstOrDefault(row => (string)row["phase"] == "start" &&
-                (bool)row["viewObserved"]);
-            var remove = effects.OfType<JObject>().FirstOrDefault(row => (string)row["phase"] == "remove" &&
-                (bool)row["viewObserved"]);
+            var start = effects.OfType<JObject>().FirstOrDefault(row => (string)row["phase"] == "start");
+            var remove = effects.OfType<JObject>().FirstOrDefault(row => (string)row["phase"] == "remove");
             if (start == null || remove == null)
                 return "The private buff was disposed without both attributable native FX calls.";
             result["sameInstanceDisposed"] = true;
+            if (!(bool)start["attributionMatches"] || !(bool)remove["attributionMatches"])
+                return "The native FX call used a different recipient view or prefab than the tracked link.";
             if (((string)start["link"] != "empty" && (string)start["link"] != "absent") != (bool)start["spawned"] ||
                 ((string)remove["link"] != "empty" && (string)remove["link"] != "absent") != (bool)remove["spawned"])
                 return "Native FX spawning disagreed with the final effect links.";
@@ -103,6 +105,7 @@ namespace KmgLoaderCompatHarness
             if (ownedInstance == null && phase == "start" && buff.Context?.MaybeCaster != null)
                 ownedInstance = buff;
             if (!ReferenceEquals(ownedInstance, buff)) return previous;
+            recipientView = buff.Owner.Unit.View;
             spawning = new JObject
             {
                 ["phase"] = phase,
@@ -134,8 +137,19 @@ namespace KmgLoaderCompatHarness
         {
             JObject row = active?.spawning;
             if (row == null) return;
+            var recordedRecipient = __1 == null ? null : __1.Data as UnitEntityData;
+            var owned = active.ownedInstance.Blueprint;
+            var link = (string)row["phase"] == "start" ? owned.FxOnStart : owned.FxOnRemove;
+            // Resolve the expected asset after the native helper has already run.
+            GameObject expected = link?.Load(false);
+            row["nativeRecipient"] = recordedRecipient?.UniqueId;
+            row["expectedPrefab"] = expected == null ? null : expected.name;
             row["prefab"] = __0 == null ? null : __0.name;
-            row["viewObserved"] = __1 != null;
+            row["viewMatches"] = ReferenceEquals(active.recipientView, __1);
+            row["prefabMatches"] = ReferenceEquals(expected, __0);
+            row["attributionMatches"] = SuggestionFxAttribution.Matches(
+                active.recipientView, __1, expected, __0) &&
+                recordedRecipient?.UniqueId == (string)row["target"];
             row["spawned"] = __result != null;
             row["object"] = __result == null ? null : __result.name;
             active.effects.Add(row.DeepClone());

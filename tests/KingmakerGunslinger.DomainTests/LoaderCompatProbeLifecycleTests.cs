@@ -10,6 +10,22 @@ namespace KingmakerGunslinger.DomainTests
     /// </summary>
     internal static class LoaderCompatProbeLifecycleTests
     {
+        internal static void SuggestionFxRequiresTheExactRecipientAndPrefab()
+        {
+            var recipient = new object();
+            var prefab = new object();
+            Assertions.True(SuggestionFxAttribution.Matches(recipient, recipient, prefab, prefab),
+                "The recipient and spawned prefab must match by identity.");
+            Assertions.False(SuggestionFxAttribution.Matches(recipient, new object(), prefab, prefab),
+                "A different non-null view must fail even with the correct prefab.");
+            Assertions.False(SuggestionFxAttribution.Matches(recipient, recipient, prefab, new object()),
+                "A different non-null prefab on the right recipient must fail.");
+            Assertions.True(SuggestionFxAttribution.Matches(recipient, recipient, null, null),
+                "An empty removal link legitimately supplies no prefab.");
+            Assertions.False(SuggestionFxAttribution.Matches(null, null, prefab, prefab),
+                "A missing view cannot identify the recipient.");
+        }
+
         private sealed class StandInProbe : IOwnedProbe
         {
             private readonly string name;
