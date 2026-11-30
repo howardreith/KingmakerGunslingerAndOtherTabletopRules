@@ -281,6 +281,15 @@ namespace KmgLoaderCompatHarness
                 for (int choice = 0; choice < 48; choice++)
                     if (!ChooseCombinationSpell(controller, spellChoices)) break;
             }
+            visit["spellAllowance"] = new JArray(controller.State.SpellSelections.Select(selection => new JObject
+            {
+                ["book"] = selection.Spellbook.AssetGuid, ["list"] = selection.SpellList.AssetGuid,
+                ["extraMaxLevel"] = selection.ExtraMaxLevel,
+                ["extra"] = new JArray((selection.ExtraSelected ?? Array.Empty<BlueprintAbility>()).Select(spell => spell?.AssetGuid)),
+                ["normal"] = new JArray(selection.LevelCount.Select((slots, level) => slots == null ? null :
+                    new JObject { ["level"] = level,
+                        ["slots"] = new JArray(slots.SpellSelections.Select(spell => spell?.AssetGuid)) }).Where(row => row != null))
+            }));
         }
 
         private static bool ChooseCombinationSpell(LevelUpController controller, JArray choices)
@@ -288,11 +297,17 @@ namespace KmgLoaderCompatHarness
             foreach (var selection in controller.State.SpellSelections.ToArray())
             {
                 Spellbook book = controller.Preview.GetSpellbook(selection.Spellbook);
-                for (int level = 0; level < selection.LevelCount.Length; level++)
+                for (int level = selection.LevelCount.Length - 1; level >= 0; level--)
                 {
-                    var slots = selection.LevelCount[level];
-                    if (slots == null) continue;
-                    int index = Array.FindIndex(slots.SpellSelections, value => value == null);
+                    BlueprintAbility[] normal = selection.LevelCount[level]?.SpellSelections ?? Array.Empty<BlueprintAbility>();
+                    int index = Array.FindIndex(normal, value => value == null);
+                    bool extra = false;
+                    if (index < 0 && selection.ExtraSelected != null && level <= selection.ExtraMaxLevel &&
+                        normal.Length < selection.ExtraSelected.Length)
+                    {
+                        index = Array.FindIndex(selection.ExtraSelected, normal.Length, value => value == null);
+                        extra = index >= 0;
+                    }
                     if (index < 0 || !selection.CanSpendSlot(level, index)) continue;
                     foreach (BlueprintAbility spell in selection.SpellList.GetSpells(level)
                         .Where(value => value != null && !book.IsKnown(value))
@@ -300,7 +315,8 @@ namespace KmgLoaderCompatHarness
                     {
                         if (!controller.SelectSpell(selection.Spellbook, selection.SpellList, level, spell, index)) continue;
                         choices.Add(new JObject { ["spell"] = spell.AssetGuid, ["name"] = spell.name,
-                            ["book"] = selection.Spellbook.AssetGuid, ["level"] = level, ["index"] = index });
+                            ["book"] = selection.Spellbook.AssetGuid, ["level"] = level, ["index"] = index,
+                            ["allowance"] = extra ? "extra" : "normal" });
                         return true;
                     }
                 }
