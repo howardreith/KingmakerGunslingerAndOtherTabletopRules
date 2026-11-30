@@ -1,0 +1,125 @@
+{
+  "B": "5adab6011f3f185ce0435d094d7fb70a2a0bac8c",
+  "H": "3fca072806eaded7efef1bd6662f97fcf50a8869",
+  "M": "5adab6011f3f185ce0435d094d7fb70a2a0bac8c",
+  "amendment_revision": null,
+  "amendment_sha256": "none",
+  "checkpoint_id": "final",
+  "checkpoint_type": "final",
+  "fatal": false,
+  "guidance_revision": null,
+  "guidance_sha256": "none",
+  "invocation": {
+    "completed": true,
+    "duration_s": 244.4,
+    "errors": [],
+    "exit_code": 0,
+    "failed": false,
+    "observed": {
+      "approval_policy": "never",
+      "cli_version": "0.172.0",
+      "network": "restricted",
+      "observed_effort": "max",
+      "observed_model": "gpt-6.2-astra",
+      "plan_type": "pro",
+      "rollout_found": true,
+      "sandbox": "read-only",
+      "source": "Codex session rollout (CLI-recorded thread settings; not model-authored)",
+      "subagent_suspected": false,
+      "turn_efforts": [
+        "max"
+      ],
+      "turn_models": [
+        "gpt-6.2-astra"
+      ],
+      "usage": {
+        "cache_write_input_tokens": 0,
+        "cached_input_tokens": 495104,
+        "input_tokens": 550691,
+        "output_tokens": 8649,
+        "reasoning_output_tokens": 4868,
+        "total_tokens": 559340
+      }
+    },
+    "requested": {
+      "effort": "max",
+      "model": "gpt-6.2-astra",
+      "sandbox": "read-only"
+    },
+    "thread_id": "01a22ddc-a770-76f2-934d-d222d5d7f617",
+    "timed_out": false
+  },
+  "mission": {
+    "id": "pol03-settings",
+    "sha256": "5a8563001c760cadb458fdb1405e1b93014b37dff12a66e78f8ef71f744181ff"
+  },
+  "ok": true,
+  "path": "C:\\Dev\\KingmakerGunslingerLab\\agent-review-state\\kmg-codex-tabletop-followup-s3-pol03-settings-20261130130627-4e68\\rounds\\r04\\envelope-1.json",
+  "pr": 239,
+  "project_sha256": "f7716b77e768a15bbafafbe36bd3702c7ab50fcca11f212bdfe41566f8135adc",
+  "protocol": "agent-review.v1",
+  "publication": "r04-review",
+  "published": [
+    {
+      "comment_id": 7289039733,
+      "of": 1,
+      "part": 1,
+      "url": "https://github.com/howardreith/KingmakerGunslingerAndOtherTabletopRules/pull/239#issuecomment-7289039733"
+    }
+  ],
+  "raw_result_if_rejected": null,
+  "reasons": [],
+  "repository": "howardreith/KingmakerGunslingerAndOtherTabletopRules",
+  "request_id": "kmg-codex-tabletop-followup-s3-pol03-settings-20261130130627-4e68-r04-d61197",
+  "response_sha256": "4aef417a719305989333fe1d3f0cd43aa2d3de814193588b1f02038e38ef488f",
+  "result": {
+    "candidate_commit": "3fca072806eaded7efef1bd6662f97fcf50a8869",
+    "checkpoint_id": "final",
+    "checkpoint_type": "final",
+    "decision": "ready_for_owner_review",
+    "decision_rationale": "The candidate satisfies A1\u2013A5. Both R3-F1 inputs now produce the actionable refusal and preserve the settings file. The required focused gate passed on the fixed commit, including the migration-write preservation control.",
+    "evidence_assessment": {
+      "executed_verification": [
+        "The controller receipt records `Invoke-KmgGate.ps1 -Filter feature-settings` on the unchanged candidate. Production compilation succeeded and all 14 selected tests passed in a 54.1-second gate run. I verified the log SHA-256 as 4cbc27f6ca4bc5b760130954bd637f1551c29c03fc6305222ef72eea8c965776.",
+        "The passing real-store test exercised both date-string variants. For each, it checked both schema numbers, the absolute settings path, backup instructions, unchanged bytes and directory entries, then normal missing-file defaults and intact backup bytes after an explicit rename.",
+        "The focused selection also passed valid-settings, malformed-recovery, successful migration, failed migration-write preservation and current-schema controls."
+      ],
+      "inspected": [
+        "The enrolled mission and its SHA-256, repository review and validation instructions, prior findings ledger, round 4 repair diff, full feature diff, and controller gate receipt and log."
+      ],
+      "limitations": [
+        "The bootstrap logging path was traced in source. Native UMM presentation and release qualification were outside the focused run.",
+        "The developer cited a failing reproduction on the prior commit. Its log was absent from the supplied evidence, so the fix assessment relies on the candidate source and controller-recorded passing run."
+      ],
+      "required_gaps": [],
+      "source_inspection_only": [
+        "Both the initial object reader and the reader used after numeric normalization use DateParseHandling.None. The production and test projects reference the game's Newtonsoft.Json assembly, and the test project compiles the production settings store.",
+        "ModContext.Create calls the store before settings initialization completes. Main.Load passes the refusal to ModLogger.Failure under [bootstrap][load.failed], clears the GUI callbacks and returns false. The logger includes the exception message.",
+        "The README tells players to preserve the file before a rollback and qualifies the shorter v0.0.198 refusal by that build's ability to parse the file. The current POL-03 row attributes PR #135 and v0.0.186 to the earlier migration-write repair."
+      ]
+    },
+    "findings": [],
+    "prior_finding_assessments": [
+      {
+        "assessment": "fix_verified",
+        "finding_id": "R3-F1",
+        "rationale": "The out-of-range Microsoft date string stays a string in both readers. The exact trigger and the variant with an oversized integer before the date passed through FeatureModuleSettingsStore.Load, including the refusal, file preservation and manual backup assertions."
+      }
+    ],
+    "request_id": "kmg-codex-tabletop-followup-s3-pol03-settings-20261130130627-4e68-r04-d61197",
+    "round": 4,
+    "schema_version": "agent-review.review.v1",
+    "summary": {
+      "delivered_behavior": "A newer settings schema produces one diagnostic naming the found schema, supported schema and exact FeatureModules.json path. The original stays in place until the player moves or renames it. The next load then uses normal defaults.",
+      "pending_later_phase_work": [],
+      "remaining_owner_review": [
+        "Review the player-facing refusal and downgrade guidance and decide whether to accept draft PR #239."
+      ],
+      "scope_reviewed": "Final POL-03 acceptance criteria A1\u2013A5, including the round 4 correction to both JSON reader paths.",
+      "unresolved_questions": []
+    }
+  },
+  "round": 4,
+  "validated_at": "2026-11-30T19:13:30Z",
+  "workflow_fingerprint": "c768f06dc76a91c58bec4b8ba75ee102ade64e69ec779f06facb09ca96c61518"
+}
