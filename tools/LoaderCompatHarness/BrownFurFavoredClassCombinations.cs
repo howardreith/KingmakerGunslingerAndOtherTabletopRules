@@ -195,8 +195,13 @@ namespace KmgLoaderCompatHarness
                 if (!SpawnTarget("combinedArcanistCastTarget", ownedUnits.Count, out UnitEntityData target))
                     continue;
                 ownedUnits.Add(target);
-                row["powerfulChange"] = CastAbilityBonus(caster, target, BullsStrength,
+                JObject cast = CastAbilityBonus(caster, target, BullsStrength,
                     StatType.Strength, 0, 6, actualCastingBook: testBooks[0]);
+                row["powerfulChange"] = cast;
+                if ((string)cast["commandResult"] != "Success" ||
+                    (int?)cast["reservoirBefore"] - (int?)cast["reservoirAfter"] != 1)
+                    problems.Add("the real Powerful Change command or its one-point debit did not qualify: " +
+                        combined.name);
                 yield return null;
             }
 
