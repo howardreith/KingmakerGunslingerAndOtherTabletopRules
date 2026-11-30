@@ -975,6 +975,24 @@ is `gate-focused-f2156fffcdf1-d88e49a1250-a9321f014ea-20261130T063121275779Z.jso
 It passed in 4.2 seconds. The next developer report binds the latest exact
 candidate receipt. Owner review remains separate from the acceptance rows.
 
+
+### Load-start Rulebook coverage
+
+Guarded vanilla run `071252Z` used exact producer `231fef081adf4d802a8505a8163e5ede191d016f` and the
+native seed and cold-load recipe. The Rulebook subscription was armed before
+`LoadZipSave` and `MainMenu.LoadGame`, stayed active across deserialization,
+and was released after measuring the first scheduled recovery. The seed
+and loaded unit and owner identities, source, saved DC, remaining duration,
+hotbar slot and resource pool match.
+
+The two targets rolled zero saves during load and exactly one save through
+the first scheduled recovery. The one save was the
+intelligent unit's owned DC 12 recovery, expected at game time
+43241.28 and observed at 43241.31.
+The mindless unit rolled zero repeat saves and neither rerolled the initial
+save. The transaction restored the registry and verified the protected
+installation and saves. [Exact cold-load evidence](evidence/turn-undead/cold-load-coverage.json)
+
 ### Final acceptance index
 
 Each row gives the current disposition and supporting evidence. The run
@@ -1008,7 +1026,7 @@ or [final review controls](evidence/turn-undead/final-review-controls.json).
 | TU-22 | PASS | `045808Z` and `045952Z` establish ordinary resistance and the CotW +6 combined DC. `061302Z` observes ordinary +4, contextual Resist Life +2, and Sun Domain bypass on initial and repeat saves. |
 | TU-23 | PASS | `045808Z` verifies separate Frightened immunity. `061302Z` records the same supported channel context with installed Sun Domain bypass. |
 | TU-24 | PASS | `045808Z` verifies unchanged HP and allegiance. `061302Z` observes a one-HP mortal skeleton fail, flee and survive at one HP. |
-| TU-25 | NOT RUN | `062054Z` retains both effects, identities, duration, DC, pool and owned intelligent recovery after load. Its observer started after deserialization. The load-start trace is the remaining coverage. |
+| TU-25 | PASS | `071252Z` preserves both effects across a fresh process. Trace starts before deserialization and covers zero new initial saves, one owned intelligent recovery at its scheduled native time, and zero mindless recovery saves. |
 | TU-26 | PASS | `061302Z` follows two failed owned casts, a single replacement with the later caster and DC, and native owned recovery while the active wizard fact and Frightened condition stay present. `040627Z` is explained above. |
 | TU-27 | PASS | `061302Z` shows the intact CotW native menu before and after learning Turn, actual child activation and debit, native drag/drop and the cold pinned identity. |
 | TU-28 | PASS | `062054Z` discovers the direct vanilla action through the actual abilities palette, casts from it and inspects the rendered tooltip. |
@@ -1019,7 +1037,7 @@ or [final review controls](evidence/turn-undead/final-review-controls.json).
 | TU-33 | PASS | `045952Z` verifies both existing channel actions and the living affinity control. Earlier contracts verify the Turn identity is absent from CotW damage-channel extensions. |
 | TU-34 | PASS | Retained registration and rollback observations plus the `043955Z` fresh-process publication and module offer counts. |
 | TU-35 | PASS | `062054Z` and `061302Z` capture the supplied feat and execution sprites on their actual consumers. The displayed learned feat and native Turned status are recorded. Owner visual approval is pending. |
-| TU-36 | BLOCKED | Restored native evidence and the exact published focused gate are recorded. The unresolved martial rule and load-start coverage keep the final technical handoff open. |
+| TU-36 | BLOCKED | Exact focused checks and required restored native fixtures are recorded. The six martial cyclops repeat-save decisions remain the outstanding prerequisite for the independent final handoff. |
 
 ## Intermediate acceptance evidence index
 
