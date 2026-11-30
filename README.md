@@ -729,26 +729,23 @@ failed write.
 
 ### Downgrading after running a newer build
 
-`FeatureModules.json` records the schema version that wrote it. A build
-**refuses to load** when it finds a settings schema newer than the one it
-understands, rather than guessing what the unknown keys mean. So if you run
-a newer Gunslinger build and then roll back to an older one, the older build
-will not start, and Unity Mod Manager will show no Mr. Bard's Tabletop Rules Expansion panel. The log
-line is `[bootstrap][load.failed]`.
+`FeatureModules.json` records its schema version. If it is newer than the
+installed build supports, the mod refuses to load and leaves the file untouched.
+The `[bootstrap][load.failed]` log includes the found schema, supported schema
+and exact path. The mod's Unity Mod Manager panel is unavailable until it loads.
 
-This is deliberate: silently reinterpreting a newer settings file could
-enable or disable content behind your back. To recover, keep a copy of your
-settings and let the older build recreate the file:
+With the game closed, keep the newer file by moving it to a backup location or
+renaming it. Restart with `FeatureModules.json` absent to load default settings.
+For example, from Command Prompt:
 
 ```
 cd "<game>\Mods\KingmakerGunslinger"
 move FeatureModules.json FeatureModules.json.from-newer-build
 ```
 
-The older build then starts with all modules enabled and writes a fresh file
-at its own schema. Your original stays beside it, so you can read your
-previous choices and re-tick the boxes, and it is still there if you upgrade
-again. Do not delete it until you have done so.
+All modules start enabled. Saving settings creates a file at the installed
+build's schema. Keep the backup so you can read your previous choices or restore
+them when you return to a build that supports that schema.
 
 The Teleportation exploration-guard checkpoint passed its 26 module boundary
 configurations (897 assertions), plus desktop/gamepad casting and

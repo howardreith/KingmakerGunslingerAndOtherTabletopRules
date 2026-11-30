@@ -26,15 +26,7 @@ namespace KingmakerGunslinger.FeatureModules
             try
             {
                 JObject root = JObject.Parse(File.ReadAllText(path));
-                JToken schemaToken = root["schemaVersion"];
-                int schema = schemaToken == null ? 0 : RequireInteger(schemaToken,
-                    "schemaVersion");
-                if (schema > CurrentSchemaVersion)
-                    throw new UnsupportedFeatureModuleSchemaException(
-                        "Unsupported future feature-module settings schema " +
-                        schema + ".");
-                if (schema < 0)
-                    throw new JsonException("Unsupported feature-module settings schema " + schema + ".");
+                int schema = ReadSchema(root["schemaVersion"], path);
                 bool gunslinger = ReadDefaultOn(root, FeatureModuleConfiguration.GunslingerId);
                 bool acadamae = ReadDefaultOn(root,
                     FeatureModuleConfiguration.AcadamaeGraduateId);
@@ -201,11 +193,26 @@ namespace KingmakerGunslinger.FeatureModules
             return token.Value<bool>();
         }
 
-        private static int RequireInteger(JToken token, string key)
+        private static int ReadSchema(JToken token, string path)
         {
+            if (token == null) return 0;
             if (token.Type != JTokenType.Integer)
-                throw new JsonException("Feature-module key '" + key + "' must be integer.");
-            return token.Value<int>();
+                throw new JsonException("Feature-module key 'schemaVersion' must be integer.");
+
+            // Preserve the found value even when it cannot fit in an Int32.
+            string found = token.ToString(Formatting.None);
+            if (found.StartsWith("-", StringComparison.Ordinal))
+                throw new JsonException("Unsupported feature-module settings schema " + found + ".");
+            int schema;
+            if (!int.TryParse(found, NumberStyles.None, CultureInfo.InvariantCulture,
+                out schema) || schema > CurrentSchemaVersion)
+                throw new UnsupportedFeatureModuleSchemaException(
+                    "Found feature-module settings schema " + found +
+                    " at '" + Path.GetFullPath(path) + "'. This build supports schema " +
+                    CurrentSchemaVersion.ToString(CultureInfo.InvariantCulture) +
+                    ". Keep the newer file. To start with defaults, move it to a backup " +
+                    "location or rename it so FeatureModules.json is absent, then restart the game.");
+            return schema;
         }
 
         private sealed class UnsupportedFeatureModuleSchemaException : JsonException

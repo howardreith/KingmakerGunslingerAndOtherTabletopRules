@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Linq;
 using KingmakerGunslinger.FeatureModules;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
@@ -241,14 +242,41 @@ namespace KingmakerGunslinger.DomainTests
             WithDirectory(path =>
             {
                 string settings = Path.Combine(path, FeatureModuleSettingsStore.FileName);
-                File.WriteAllText(settings, "{\"schemaVersion\":13}");
-                bool rejected = false;
-                try { FeatureModuleSettingsStore.Load(path); }
-                catch (JsonException) { rejected = true; }
-                Assertions.True(rejected,
-                    "A future feature-module schema must fail closed.");
+                foreach (string found in new[] { "13", "2147483648" })
+                {
+                    File.WriteAllText(settings,
+                        "{\r\n  \"schemaVersion\": " + found + ", \"gunslinger\": false\r\n}\r\n");
+                    byte[] original = File.ReadAllBytes(settings);
+                    JsonException failure = Assertions.Throws<JsonException>(
+                        () => FeatureModuleSettingsStore.Load(path, warning =>
+                            { throw new InvalidOperationException(warning); }),
+                        "A future feature-module schema must fail closed.");
+                    Assertions.True(
+                        failure.Message.Contains("Found feature-module settings schema " + found + " ") &&
+                        failure.Message.Contains(Path.GetFullPath(settings)) &&
+                        failure.Message.Contains("supports schema 12") &&
+                        failure.Message.Contains("Keep the newer file") &&
+                        failure.Message.Contains("move it to a backup location or rename it") &&
+                        failure.Message.Contains("start with defaults"),
+                        "The refusal must describe the schemas, exact file and safe recovery.");
+                    Assertions.True(original.SequenceEqual(File.ReadAllBytes(settings)),
+                        "Refusal changed the newer settings file.");
+                    Assertions.Equal(1, Directory.GetFileSystemEntries(path).Length,
+                        "Refusal must not rename or quarantine the newer settings file.");
 
-                File.Delete(settings);
+                    string backup = settings + ".from-schema-" + found;
+                    File.Move(settings, backup);
+                    FeatureModuleSettingsState defaults = FeatureModuleSettingsStore.Load(path);
+                    Assertions.Equal("missing-defaults", defaults.Source,
+                        "An explicit rename must restore the normal missing-settings route.");
+                    Assertions.Equal(FeatureModuleConfiguration.Defaults, defaults.Active,
+                        "The missing-settings route must use the ordinary defaults.");
+                    Assertions.False(File.Exists(settings),
+                        "Loading defaults must not create a replacement at the store boundary.");
+                    Assertions.True(original.SequenceEqual(File.ReadAllBytes(backup)),
+                        "Loading defaults changed the backup.");
+                }
+
                 FeatureModuleSettingsState state = FeatureModuleSettingsStore.Load(path);
                 state.SetPending(false, true, false, true, false, true, false, true,
                     false, true, true, true);
