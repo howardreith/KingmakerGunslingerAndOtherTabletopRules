@@ -1,5 +1,13 @@
 # Known issues and conservative adaptations
 
+For the current disposition of the original Gunslinger remediation epic and its follow-up findings, use the
+[Gunslinger remediation disposition register](planning/GUNSLINGER-REMEDIATION-STATUS.md). It links each item to
+the evidence, owner decision, merge, and first containing release. It also lists the remaining work and the
+separate v0.0.198 published-byte smoke.
+
+The notes below include historical incident and version-specific verification limits. Use the register to
+trace superseding repairs and to distinguish development evidence from release delivery.
+
 - Sprint 7 presentation and audio (PR #219, integrated into master through PR #231; released in v0.0.198; records
   `docs/GUNSLINGER-SPRINT7-RECORD.md` and `docs/missions/sprint7/integration/`).
   - The Ghaele's body shows a native coloured dissolve band that loops about every 5 seconds. It is native to the
