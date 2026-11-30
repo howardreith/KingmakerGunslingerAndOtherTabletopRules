@@ -731,21 +731,23 @@ failed write.
 
 `FeatureModules.json` records its schema version. If it is newer than the
 installed build supports, the mod refuses to load and leaves the file untouched.
-The `[bootstrap][load.failed]` log includes the found schema, supported schema
-and exact path. The mod's Unity Mod Manager panel is unavailable until it loads.
+Builds containing the detailed POL-03 diagnostic include the found schema,
+supported schema and exact path under `[bootstrap][load.failed]`. Releases such
+as v0.0.198 provide the shorter refusal with the found schema. The mod's Unity
+Mod Manager panel is unavailable until it loads.
 
 With the game closed, keep the newer file by moving it to a backup location or
 renaming it. Restart with `FeatureModules.json` absent to load default settings.
 For example, from Command Prompt:
 
 ```
-cd "<game>\Mods\KingmakerGunslinger"
-move FeatureModules.json FeatureModules.json.from-newer-build
+ren "<game>\Mods\KingmakerGunslinger\FeatureModules.json" "FeatureModules.json.from-newer-build"
 ```
 
-All modules start enabled. Saving settings creates a file at the installed
-build's schema. Keep the backup so you can read your previous choices or restore
-them when you return to a build that supports that schema.
+Replace `<game>` with the absolute game folder. If that backup name already
+exists, use a different name. All modules start enabled. Saving settings creates
+a file at the installed build's schema. Keep the backup so you can read your
+previous choices or restore them when you return to a build that supports that schema.
 
 The Teleportation exploration-guard checkpoint passed its 26 module boundary
 configurations (897 assertions), plus desktop/gamepad casting and

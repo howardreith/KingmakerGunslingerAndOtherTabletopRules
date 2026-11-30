@@ -1,8 +1,12 @@
 using System;
 using System.Globalization;
 using System.IO;
+using System.Runtime.Serialization.Json;
+using System.Text;
+using System.Xml;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
+using Formatting = Newtonsoft.Json.Formatting;
 
 namespace KingmakerGunslinger.FeatureModules
 {
@@ -25,7 +29,7 @@ namespace KingmakerGunslinger.FeatureModules
                     FeatureModuleConfiguration.Defaults, path, "missing-defaults", false);
             try
             {
-                JObject root = JObject.Parse(File.ReadAllText(path));
+                JObject root = ReadSettings(File.ReadAllText(path), path);
                 int schema = ReadSchema(root["schemaVersion"], path);
                 bool gunslinger = ReadDefaultOn(root, FeatureModuleConfiguration.GunslingerId);
                 bool acadamae = ReadDefaultOn(root,
@@ -193,6 +197,58 @@ namespace KingmakerGunslinger.FeatureModules
             return token.Value<bool>();
         }
 
+        private static JObject ReadSettings(string json, string path)
+        {
+            try
+            {
+                return JObject.Parse(json);
+            }
+            catch (JsonReaderException)
+            {
+                // The installed Json.NET reader can reject a valid JSON number
+                // in a newer file. Check only the schema as text before recovery.
+                string newerSchema = FindFutureSchema(json);
+                if (newerSchema != null)
+                    throw NewerSchemaFailure(newerSchema, path);
+                throw;
+            }
+        }
+
+        private static string FindFutureSchema(string json)
+        {
+            try
+            {
+                using (XmlDictionaryReader reader = JsonReaderWriterFactory.CreateJsonReader(
+                    Encoding.UTF8.GetBytes(json), new XmlDictionaryReaderQuotas()))
+                {
+                    if (reader.MoveToContent() != XmlNodeType.Element ||
+                        reader.GetAttribute("type") != "object") return null;
+
+                    string schema = null;
+                    while (reader.Read())
+                    {
+                        if (reader.NodeType != XmlNodeType.Element || reader.Depth != 1 ||
+                            reader.LocalName != "schemaVersion" || reader.NamespaceURI.Length != 0)
+                            continue;
+                        if (schema != null || reader.GetAttribute("type") != "number" ||
+                            !reader.Read() || reader.NodeType != XmlNodeType.Text) return null;
+                        schema = reader.Value;
+                    }
+
+                    // Only an unambiguous, nonnegative integer can opt out of
+                    // the existing malformed-file recovery path.
+                    if (string.IsNullOrEmpty(schema)) return null;
+                    foreach (char digit in schema)
+                        if (digit < '0' || digit > '9') return null;
+                    return IsFutureSchema(schema, out _) ? schema : null;
+                }
+            }
+            catch (XmlException)
+            {
+                return null;
+            }
+        }
+
         private static int ReadSchema(JToken token, string path)
         {
             if (token == null) return 0;
@@ -204,15 +260,25 @@ namespace KingmakerGunslinger.FeatureModules
             if (found.StartsWith("-", StringComparison.Ordinal))
                 throw new JsonException("Unsupported feature-module settings schema " + found + ".");
             int schema;
-            if (!int.TryParse(found, NumberStyles.None, CultureInfo.InvariantCulture,
-                out schema) || schema > CurrentSchemaVersion)
-                throw new UnsupportedFeatureModuleSchemaException(
-                    "Found feature-module settings schema " + found +
-                    " at '" + Path.GetFullPath(path) + "'. This build supports schema " +
-                    CurrentSchemaVersion.ToString(CultureInfo.InvariantCulture) +
-                    ". Keep the newer file. To start with defaults, move it to a backup " +
-                    "location or rename it so FeatureModules.json is absent, then restart the game.");
+            if (IsFutureSchema(found, out schema))
+                throw NewerSchemaFailure(found, path);
             return schema;
+        }
+
+        private static bool IsFutureSchema(string found, out int schema)
+        {
+            return !int.TryParse(found, NumberStyles.None, CultureInfo.InvariantCulture,
+                out schema) || schema > CurrentSchemaVersion;
+        }
+
+        private static UnsupportedFeatureModuleSchemaException NewerSchemaFailure(string found, string path)
+        {
+            return new UnsupportedFeatureModuleSchemaException(
+                "Found feature-module settings schema " + found +
+                " at '" + Path.GetFullPath(path) + "'. This build supports schema " +
+                CurrentSchemaVersion.ToString(CultureInfo.InvariantCulture) +
+                ". Keep the newer file. To start with defaults, move it to a backup " +
+                "location or rename it so FeatureModules.json is absent, then restart the game.");
         }
 
         private sealed class UnsupportedFeatureModuleSchemaException : JsonException

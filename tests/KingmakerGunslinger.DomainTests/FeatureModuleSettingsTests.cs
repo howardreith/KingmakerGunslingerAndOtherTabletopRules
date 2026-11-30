@@ -242,10 +242,18 @@ namespace KingmakerGunslinger.DomainTests
             WithDirectory(path =>
             {
                 string settings = Path.Combine(path, FeatureModuleSettingsStore.FileName);
-                foreach (string found in new[] { "13", "2147483648" })
+                string[] newerSettings =
                 {
-                    File.WriteAllText(settings,
-                        "{\r\n  \"schemaVersion\": " + found + ", \"gunslinger\": false\r\n}\r\n");
+                    "{\"schemaVersion\":13,\"gunslinger\":false,\"futureFlags\":18446744073709551615}",
+                    "{\"futureFlags\":{\"schemaVersion\":12,\"mask\":18446744073709551615},\"schemaVersion\":13}",
+                    "{\"schemaVersion\":2147483648,\"gunslinger\":false}",
+                    "{\"schemaVersion\":9223372036854775808,\"gunslinger\":false}"
+                };
+                string[] schemas = { "13", "13", "2147483648", "9223372036854775808" };
+                for (int index = 0; index < schemas.Length; index++)
+                {
+                    string found = schemas[index];
+                    File.WriteAllText(settings, newerSettings[index]);
                     byte[] original = File.ReadAllBytes(settings);
                     string[] originalEntries = Directory.GetFileSystemEntries(path);
                     JsonException failure = Assertions.Throws<JsonException>(
@@ -267,7 +275,7 @@ namespace KingmakerGunslinger.DomainTests
                             .OrderBy(entry => entry, StringComparer.Ordinal)),
                         "Refusal must not rename or quarantine the newer settings file.");
 
-                    string backup = settings + ".from-schema-" + found;
+                    string backup = settings + ".backup-" + index;
                     File.Move(settings, backup);
                     FeatureModuleSettingsState defaults = FeatureModuleSettingsStore.Load(path);
                     Assertions.Equal("missing-defaults", defaults.Source,
@@ -280,6 +288,21 @@ namespace KingmakerGunslinger.DomainTests
                         "Loading defaults changed the backup.");
                 }
 
+                foreach (string malformed in new[]
+                {
+                    "{\"ignored\":{\"schemaVersion\":13},\"schemaVersion\":12,\"mask\":18446744073709551615}",
+                    "{\"schemaVersion\":13,\"mask\":18446744073709551615,\"schemaVersion\":12}",
+                    "{\"schemaVersion\":13,\"mask\":18446744073709551615,\"truncated\":"
+                })
+                {
+                    File.WriteAllText(settings, malformed);
+                    FeatureModuleSettingsState recovered = FeatureModuleSettingsStore.Load(path);
+                    Assertions.Equal("malformed-recovery", recovered.Source,
+                        "Only a valid JSON object with an unambiguous newer top-level schema may refuse.");
+                    Assertions.Equal(malformed, File.ReadAllText(settings),
+                        "Malformed recovery must leave the source intact.");
+                }
+                File.Delete(settings);
                 FeatureModuleSettingsState state = FeatureModuleSettingsStore.Load(path);
                 state.SetPending(false, true, false, true, false, true, false, true,
                     false, true, true, true);

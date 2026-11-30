@@ -879,6 +879,8 @@
     <Reference Include="System" />
     <Reference Include="System.Core" />
     <Reference Include="System.Drawing" />
+    <Reference Include="System.Runtime.Serialization" />
+    <Reference Include="System.Xml" />
     <Reference Include="Newtonsoft.Json">
       <HintPath>$(KingmakerManagedDir)\Newtonsoft.Json.dll</HintPath>
       <Private>True</Private>
