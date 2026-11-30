@@ -1,0 +1,1186 @@
+{
+  "schema": "tabletop-followup-s2.curated-native-observation.v1",
+  "sessionId": "20261130T134956Z-umm-0.31.1-tabletop-s2-firearm-projectile-origin",
+  "observerSource": "848e090cf0d386314f3ee7140be1f15eb7a47e09",
+  "fixture": {
+    "name": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+    "sha256": "0be64b3f58a0e0bea1b4951f0f6d145e27fd72e6da566acbf5b0b4aff8eda249"
+  },
+  "package": {
+    "mode": "development",
+    "version": "0.0.198",
+    "producerCommit": "b4c00028a4358ade09fdc0b3dc73d0216113c6eb",
+    "releaseTag": null,
+    "packageSha256": "5d88ffd521c4a312f9df7711260f41de57f3a1e550eb50a0e126b30bf6757ffe",
+    "dllSha256": "45716cd6502d5d23d18addecd075f23333637d113b9a63ba64bc61ed43397112",
+    "dllMvid": "33ca6a29-18ef-4691-b8ee-ada69e297642"
+  },
+  "harness": {
+    "dllSha256": "1acca34fd316396dc52560aa78518a51045cbbedd4f9180069d8c13a079a141a"
+  },
+  "environment": {
+    "umm": "0.31.1.0",
+    "ummSha256": "2e038ff23ab01d538dfef792096e1f5c04802d1edac3660db20d0d54c167c2c4",
+    "ummReported": "0.31.1.0",
+    "harmony2": [
+      "2.3.1.1 5f7ad0df1eb08e81f66d4006d3a9e5cb40fc05e381f36d7bd0513f334f6a251f"
+    ],
+    "harmony12Sha256": "aa1cd48317254985d8b700cc74953477d1b40c3022ce9aa4c95ed2b8327e1292",
+    "productSha256": "45716cd6502d5d23d18addecd075f23333637d113b9a63ba64bc61ed43397112",
+    "activeMods": [
+      "KingmakerGunslinger 0.0.198",
+      "KmgLoaderCompatHarness 0.1.0"
+    ]
+  },
+  "engineFiles": {
+    "kingmakerExeSha256": "94a779c5423199fcb0470bd89884a3b3875dee2072eb1a7b1d7bc8e67accb1a1",
+    "assemblyCSharpSha256": "3b6450ffec440e296e586f71c711b195aed144b28d53e1cbb29406d18fef5afb"
+  },
+  "gameMode": "Pause",
+  "turnBased": false,
+  "measured": {
+    "pistol": {
+      "weapon": "KMG_EarlyPistol_Item",
+      "weaponGuid": "a303d71d244640959827e9464df5a867",
+      "control": "production firearm",
+      "baseAttackBonus": 1,
+      "camera": "MainCamera",
+      "screenPixels": [
+        1920,
+        1080
+      ],
+      "cameraBefore": [
+        18.81107,
+        1.38060164,
+        -1.993742
+      ],
+      "cameraWhileFramed": [
+        37.1437454,
+        2.038966,
+        -3.50941467
+      ],
+      "cameraMoved": true,
+      "readerAttached": true,
+      "launches": [
+        {
+          "frame": 4138,
+          "projectileGuid": "adcd3d85c18b4db694420cb443c4da99",
+          "sourceBone": "Locator_PalmFX_Left",
+          "nativeLaunchWorld": [
+            37.680378,
+            3.05926847,
+            -2.20176077
+          ],
+          "nativeLaunchPixels": [
+            1000.96057,
+            529.2618,
+            36.8970032
+          ],
+          "weaponModel": "Pistol(Clone)",
+          "muzzleWorld": [
+            36.629406,
+            3.29634428,
+            -3.64723253
+          ],
+          "muzzlePixels": [
+            979.364746,
+            630.1824,
+            38.0266266
+          ],
+          "muzzleToLaunchMeters": 1.80281329,
+          "viewPresent": true
+        }
+      ],
+      "flightFrames": [
+        {
+          "frame": 4138,
+          "sinceLaunchFrames": 0,
+          "viewWorld": [
+            37.680378,
+            3.05926847,
+            -2.20176077
+          ],
+          "viewPixels": [
+            1000.96057,
+            529.2618,
+            36.8970032
+          ],
+          "renderers": [
+            {
+              "name": "Arrow",
+              "enabled": true,
+              "active": true
+            },
+            {
+              "name": "Trail",
+              "enabled": true,
+              "active": true
+            }
+          ]
+        },
+        {
+          "frame": 4139,
+          "sinceLaunchFrames": 1,
+          "viewWorld": [
+            37.680378,
+            3.05926847,
+            -2.20176077
+          ],
+          "viewPixels": [
+            1000.96057,
+            529.2618,
+            36.8970032
+          ],
+          "renderers": [
+            {
+              "name": "Arrow",
+              "enabled": true,
+              "active": true
+            },
+            {
+              "name": "Trail",
+              "enabled": true,
+              "active": true
+            }
+          ]
+        },
+        {
+          "frame": 4140,
+          "sinceLaunchFrames": 2,
+          "viewWorld": [
+            37.5674553,
+            3.10657763,
+            -3.114302
+          ],
+          "viewPixels": [
+            958.4071,
+            568.7064,
+            37.39517
+          ],
+          "renderers": [
+            {
+              "name": "Arrow",
+              "enabled": true,
+              "active": true
+            },
+            {
+              "name": "Trail",
+              "enabled": true,
+              "active": true
+            }
+          ]
+        },
+        {
+          "frame": 4141,
+          "sinceLaunchFrames": 3,
+          "viewWorld": [
+            37.45455,
+            3.15386677,
+            -4.026839
+          ],
+          "viewPixels": [
+            916.971436,
+            607.1123,
+            37.89334
+          ],
+          "renderers": [
+            {
+              "name": "Arrow",
+              "enabled": true,
+              "active": true
+            },
+            {
+              "name": "Trail",
+              "enabled": true,
+              "active": true
+            }
+          ]
+        },
+        {
+          "frame": 4142,
+          "sinceLaunchFrames": 4,
+          "viewWorld": [
+            37.3416672,
+            3.19146943,
+            -4.93937
+          ],
+          "viewPixels": [
+            876.626038,
+            643.9888,
+            38.398098
+          ],
+          "renderers": [
+            {
+              "name": "Arrow",
+              "enabled": true,
+              "active": true
+            },
+            {
+              "name": "Trail",
+              "enabled": true,
+              "active": true
+            }
+          ]
+        },
+        {
+          "frame": 4143,
+          "sinceLaunchFrames": 5,
+          "viewWorld": [
+            37.2288132,
+            3.21368551,
+            -5.85189533
+          ],
+          "viewPixels": [
+            837.358643,
+            679.066467,
+            38.91333
+          ],
+          "renderers": [
+            {
+              "name": "Arrow",
+              "enabled": true,
+              "active": true
+            },
+            {
+              "name": "Trail",
+              "enabled": true,
+              "active": true
+            }
+          ]
+        },
+        {
+          "frame": 4144,
+          "sinceLaunchFrames": 6,
+          "viewWorld": [
+            37.19409,
+            3.2184813,
+            -6.132731
+          ],
+          "viewPixels": [
+            825.485168,
+            689.5645,
+            39.073288
+          ],
+          "renderers": [
+            {
+              "name": "Arrow",
+              "enabled": true,
+              "active": true
+            },
+            {
+              "name": "Trail",
+              "enabled": true,
+              "active": true
+            }
+          ]
+        }
+      ],
+      "shot": {
+        "through": "attack command",
+        "requestedNatural": 19,
+        "distanceFeetWhenOrdered": 16.99,
+        "commandTakenByTheUnit": true,
+        "commandStarted": true,
+        "commandActed": true,
+        "commandFinished": true,
+        "commandEndedAfterGameSeconds": 0.8,
+        "commandResult": "Success",
+        "attackRollsResolved": 1,
+        "gritBefore": 5,
+        "gritAfter": 5,
+        "rollIsTheCommandsOwn": true,
+        "roll": {
+          "initiator": "KmgLoaderCompat_ProjectileWitness_1",
+          "target": "KmgLoaderCompat_Hostile_2",
+          "weapon": "KMG_EarlyPistol_Item",
+          "weaponRangeFeet": 20,
+          "fromWeaponAttackRule": true,
+          "distanceMeters": 5.18,
+          "distanceFeet": 16.99,
+          "rangeGeometry": {
+            "shooterPositionMeters": [
+              37.008,
+              2.06563473,
+              -2.402
+            ],
+            "targetPositionMeters": [
+              37.008,
+              2.06563544,
+              -7.582
+            ],
+            "shooterSize": "Medium",
+            "targetSize": "Medium",
+            "shooterCorpulenceMeters": 0.5,
+            "targetCorpulenceMeters": 0.5,
+            "centerFeet": 16.9948,
+            "edgeFeet": 13.7139
+          },
+          "rangeBonusFeet": 0,
+          "natural": 19,
+          "attackBonus": 105,
+          "attackBonusPenalty": 0,
+          "shootingIntoMeleePenalty": 0,
+          "result": "Hit",
+          "hit": true,
+          "targetHitPointsLeft": 5000,
+          "selectedArmorClass": 10,
+          "targetFlatFooted": true,
+          "targetOrdinaryArmorClass": 10,
+          "targetTouchArmorClass": 10,
+          "selected": "undetermined",
+          "productArmorClassMessage": "Firearm: Touch AC (17 ft.).",
+          "completedWithoutMisfire": true,
+          "autoHit": false,
+          "criticalRoll": false,
+          "criticalConfirmed": false,
+          "precisionImmune": false,
+          "initiatorInCombat": true,
+          "targetInCombat": true,
+          "armedWhenRollStarted": false,
+          "armedWhenRollEnded": false,
+          "gameSeconds": 43238.07,
+          "secondaryArmedWhenRollStarted": false,
+          "secondaryArmedWhenRollEnded": false,
+          "sequence": 1,
+          "initiatorCharacterLevel": 1,
+          "targetCharacterLevel": 0,
+          "targetHelpless": false
+        }
+      },
+      "projectileBelongsToCommandRoll": true,
+      "readerError": null,
+      "flightCaptureRequests": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "projectileViewMoved": true,
+      "readerReleased": true,
+      "cameraAfterRestore": [
+        18.81107,
+        1.38060164,
+        -1.993742
+      ],
+      "cameraRestored": true
+    },
+    "musket": {
+      "weapon": "KMG_EarlyMusket_Item",
+      "weaponGuid": "6c9cdfa2d47e4894847fa85d5319fbd2",
+      "control": "production firearm",
+      "baseAttackBonus": 1,
+      "camera": "MainCamera",
+      "screenPixels": [
+        1920,
+        1080
+      ],
+      "cameraBefore": [
+        18.81107,
+        1.38060164,
+        -1.993742
+      ],
+      "cameraWhileFramed": [
+        37.1437454,
+        2.038966,
+        -3.50941467
+      ],
+      "cameraMoved": true,
+      "readerAttached": true,
+      "launches": [
+        {
+          "frame": 4222,
+          "projectileGuid": "adcd3d85c18b4db694420cb443c4da99",
+          "sourceBone": "Locator_PalmFX_Left",
+          "nativeLaunchWorld": [
+            36.89785,
+            3.01039243,
+            -2.77388716
+          ],
+          "nativeLaunchPixels": [
+            1011.09949,
+            575.054443,
+            37.6310959
+          ],
+          "weaponModel": "Musket(Clone)",
+          "muzzleWorld": [
+            36.9181862,
+            3.40414643,
+            -3.39805484
+          ],
+          "muzzlePixels": [
+            977.4353,
+            617.7194,
+            37.6749458
+          ],
+          "muzzleToLaunchMeters": 0.738269,
+          "viewPresent": true
+        }
+      ],
+      "flightFrames": [
+        {
+          "frame": 4222,
+          "sinceLaunchFrames": 0,
+          "viewWorld": [
+            36.89785,
+            3.01039243,
+            -2.77388716
+          ],
+          "viewPixels": [
+            1011.09949,
+            575.054443,
+            37.6310959
+          ],
+          "renderers": [
+            {
+              "name": "Arrow",
+              "enabled": true,
+              "active": true
+            },
+            {
+              "name": "Trail",
+              "enabled": true,
+              "active": true
+            }
+          ]
+        },
+        {
+          "frame": 4223,
+          "sinceLaunchFrames": 1,
+          "viewWorld": [
+            36.89785,
+            3.01039243,
+            -2.77388716
+          ],
+          "viewPixels": [
+            1011.09949,
+            575.054443,
+            37.6310959
+          ],
+          "renderers": [
+            {
+              "name": "Arrow",
+              "enabled": true,
+              "active": true
+            },
+            {
+              "name": "Trail",
+              "enabled": true,
+              "active": true
+            }
+          ]
+        },
+        {
+          "frame": 4224,
+          "sinceLaunchFrames": 2,
+          "viewWorld": [
+            36.9130554,
+            3.068104,
+            -3.69277024
+          ],
+          "viewPixels": [
+            962.3099,
+            609.545349,
+            38.05918
+          ],
+          "renderers": [
+            {
+              "name": "Arrow",
+              "enabled": true,
+              "active": true
+            },
+            {
+              "name": "Trail",
+              "enabled": true,
+              "active": true
+            }
+          ]
+        },
+        {
+          "frame": 4225,
+          "sinceLaunchFrames": 3,
+          "viewWorld": [
+            36.92825,
+            3.1246047,
+            -4.611643
+          ],
+          "viewPixels": [
+            914.606934,
+            643.202942,
+            38.48809
+          ],
+          "renderers": [
+            {
+              "name": "Arrow",
+              "enabled": true,
+              "active": true
+            },
+            {
+              "name": "Trail",
+              "enabled": true,
+              "active": true
+            }
+          ]
+        },
+        {
+          "frame": 4226,
+          "sinceLaunchFrames": 4,
+          "viewWorld": [
+            36.94343,
+            3.16939282,
+            -5.53050232
+          ],
+          "viewPixels": [
+            867.9752,
+            675.479431,
+            38.92499
+          ],
+          "renderers": [
+            {
+              "name": "Arrow",
+              "enabled": true,
+              "active": true
+            },
+            {
+              "name": "Trail",
+              "enabled": true,
+              "active": true
+            }
+          ]
+        },
+        {
+          "frame": 4227,
+          "sinceLaunchFrames": 5,
+          "viewWorld": [
+            36.95859,
+            3.200984,
+            -6.44934368
+          ],
+          "viewPixels": [
+            822.4126,
+            706.32,
+            39.3708878
+          ],
+          "renderers": [
+            {
+              "name": "Arrow",
+              "enabled": true,
+              "active": true
+            },
+            {
+              "name": "Trail",
+              "enabled": true,
+              "active": true
+            }
+          ]
+        },
+        {
+          "frame": 4228,
+          "sinceLaunchFrames": 6,
+          "viewWorld": [
+            36.963,
+            3.209244,
+            -6.71720934
+          ],
+          "viewPixels": [
+            809.3249,
+            715.128967,
+            39.5015335
+          ],
+          "renderers": [
+            {
+              "name": "Arrow",
+              "enabled": true,
+              "active": true
+            },
+            {
+              "name": "Trail",
+              "enabled": true,
+              "active": true
+            }
+          ]
+        }
+      ],
+      "shot": {
+        "through": "attack command",
+        "requestedNatural": 19,
+        "distanceFeetWhenOrdered": 16.99,
+        "commandTakenByTheUnit": true,
+        "commandStarted": true,
+        "commandActed": true,
+        "commandFinished": true,
+        "commandEndedAfterGameSeconds": 0.82,
+        "commandResult": "Success",
+        "attackRollsResolved": 1,
+        "gritBefore": 5,
+        "gritAfter": 5,
+        "rollIsTheCommandsOwn": true,
+        "roll": {
+          "initiator": "KmgLoaderCompat_ProjectileWitness_3",
+          "target": "KmgLoaderCompat_Hostile_4",
+          "weapon": "KMG_EarlyMusket_Item",
+          "weaponRangeFeet": 40,
+          "fromWeaponAttackRule": true,
+          "distanceMeters": 5.18,
+          "distanceFeet": 16.99,
+          "rangeGeometry": {
+            "shooterPositionMeters": [
+              37.008,
+              2.06563473,
+              -2.402
+            ],
+            "targetPositionMeters": [
+              37.008,
+              2.06563544,
+              -7.582
+            ],
+            "shooterSize": "Medium",
+            "targetSize": "Medium",
+            "shooterCorpulenceMeters": 0.5,
+            "targetCorpulenceMeters": 0.5,
+            "centerFeet": 16.9948,
+            "edgeFeet": 13.7139
+          },
+          "rangeBonusFeet": 0,
+          "natural": 19,
+          "attackBonus": 105,
+          "attackBonusPenalty": 0,
+          "shootingIntoMeleePenalty": 0,
+          "result": "Hit",
+          "hit": true,
+          "targetHitPointsLeft": 5000,
+          "selectedArmorClass": 10,
+          "targetFlatFooted": false,
+          "targetOrdinaryArmorClass": 10,
+          "targetTouchArmorClass": 10,
+          "selected": "undetermined",
+          "productArmorClassMessage": "Firearm: Touch AC (17 ft.).",
+          "completedWithoutMisfire": true,
+          "autoHit": false,
+          "criticalRoll": false,
+          "criticalConfirmed": false,
+          "precisionImmune": false,
+          "initiatorInCombat": true,
+          "targetInCombat": true,
+          "armedWhenRollStarted": false,
+          "armedWhenRollEnded": false,
+          "gameSeconds": 43240.24,
+          "secondaryArmedWhenRollStarted": false,
+          "secondaryArmedWhenRollEnded": false,
+          "sequence": 3,
+          "initiatorCharacterLevel": 1,
+          "targetCharacterLevel": 0,
+          "targetHelpless": false
+        }
+      },
+      "projectileBelongsToCommandRoll": true,
+      "readerError": null,
+      "flightCaptureRequests": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "projectileViewMoved": true,
+      "readerReleased": true,
+      "cameraAfterRestore": [
+        18.81107,
+        1.38060164,
+        -1.993742
+      ],
+      "cameraRestored": true
+    },
+    "native-heavy-crossbow-control": {
+      "weapon": "StandardHeavyCrossbow",
+      "weaponGuid": "19a5092244dcf99478dcd73c974828b1",
+      "control": "unmodified native heavy crossbow",
+      "baseAttackBonus": 1,
+      "camera": "MainCamera",
+      "screenPixels": [
+        1920,
+        1080
+      ],
+      "cameraBefore": [
+        18.81107,
+        1.38060164,
+        -1.993742
+      ],
+      "cameraWhileFramed": [
+        37.1437454,
+        2.038966,
+        -3.50941467
+      ],
+      "cameraMoved": true,
+      "readerAttached": true,
+      "launches": [
+        {
+          "frame": 4304,
+          "projectileGuid": "0f083f2598b3e6441992ebadbc0325aa",
+          "sourceBone": "Locator_PalmFX_Left",
+          "nativeLaunchWorld": [
+            36.8988876,
+            3.00753212,
+            -2.77734685
+          ],
+          "nativeLaunchPixels": [
+            1010.88605,
+            574.981,
+            37.63427
+          ],
+          "weaponModel": "TH_CrossbowHeavy(Clone)",
+          "muzzleWorld": null,
+          "muzzlePixels": null,
+          "muzzleToLaunchMeters": null,
+          "viewPresent": true
+        }
+      ],
+      "flightFrames": [
+        {
+          "frame": 4304,
+          "sinceLaunchFrames": 0,
+          "viewWorld": [
+            36.8988876,
+            3.00753212,
+            -2.77734685
+          ],
+          "viewPixels": [
+            1010.88605,
+            574.981,
+            37.63427
+          ],
+          "renderers": [
+            {
+              "name": "Arrow",
+              "enabled": true,
+              "active": true
+            },
+            {
+              "name": "Trail",
+              "enabled": true,
+              "active": true
+            }
+          ]
+        },
+        {
+          "frame": 4305,
+          "sinceLaunchFrames": 1,
+          "viewWorld": [
+            36.8988876,
+            3.00753212,
+            -2.77734685
+          ],
+          "viewPixels": [
+            1010.88605,
+            574.981,
+            37.63427
+          ],
+          "renderers": [
+            {
+              "name": "Arrow",
+              "enabled": true,
+              "active": true
+            },
+            {
+              "name": "Trail",
+              "enabled": true,
+              "active": true
+            }
+          ]
+        },
+        {
+          "frame": 4306,
+          "sinceLaunchFrames": 2,
+          "viewWorld": [
+            36.9139557,
+            3.06371045,
+            -3.69630027
+          ],
+          "viewPixels": [
+            962.107,
+            609.393066,
+            38.0635033
+          ],
+          "renderers": [
+            {
+              "name": "Arrow",
+              "enabled": true,
+              "active": true
+            },
+            {
+              "name": "Trail",
+              "enabled": true,
+              "active": true
+            }
+          ]
+        },
+        {
+          "frame": 4307,
+          "sinceLaunchFrames": 3,
+          "viewWorld": [
+            36.92903,
+            3.11825252,
+            -4.6152606
+          ],
+          "viewPixels": [
+            914.414734,
+            642.948669,
+            38.49386
+          ],
+          "renderers": [
+            {
+              "name": "Arrow",
+              "enabled": true,
+              "active": true
+            },
+            {
+              "name": "Trail",
+              "enabled": true,
+              "active": true
+            }
+          ]
+        },
+        {
+          "frame": 4308,
+          "sinceLaunchFrames": 4,
+          "viewWorld": [
+            36.94411,
+            3.16056061,
+            -5.534228
+          ],
+          "viewPixels": [
+            867.7961,
+            675.0947,
+            38.9325562
+          ],
+          "renderers": [
+            {
+              "name": "Arrow",
+              "enabled": true,
+              "active": true
+            },
+            {
+              "name": "Trail",
+              "enabled": true,
+              "active": true
+            }
+          ]
+        },
+        {
+          "frame": 4309,
+          "sinceLaunchFrames": 5,
+          "viewWorld": [
+            36.959198,
+            3.18916345,
+            -6.453203
+          ],
+          "viewPixels": [
+            822.2485,
+            705.7778,
+            39.3806038
+          ],
+          "renderers": [
+            {
+              "name": "Arrow",
+              "enabled": true,
+              "active": true
+            },
+            {
+              "name": "Trail",
+              "enabled": true,
+              "active": true
+            }
+          ]
+        },
+        {
+          "frame": 4310,
+          "sinceLaunchFrames": 6,
+          "viewWorld": [
+            36.9641953,
+            3.19726229,
+            -6.757316
+          ],
+          "viewPixels": [
+            807.4049,
+            715.704163,
+            39.529808
+          ],
+          "renderers": [
+            {
+              "name": "Arrow",
+              "enabled": true,
+              "active": true
+            },
+            {
+              "name": "Trail",
+              "enabled": true,
+              "active": true
+            }
+          ]
+        }
+      ],
+      "shot": {
+        "through": "attack command",
+        "requestedNatural": 19,
+        "distanceFeetWhenOrdered": 16.99,
+        "commandTakenByTheUnit": true,
+        "commandStarted": true,
+        "commandActed": true,
+        "commandFinished": true,
+        "commandEndedAfterGameSeconds": 0.78,
+        "commandResult": "Success",
+        "attackRollsResolved": 1,
+        "gritBefore": 5,
+        "gritAfter": 5,
+        "rollIsTheCommandsOwn": true,
+        "roll": {
+          "initiator": "KmgLoaderCompat_ProjectileWitness_5",
+          "target": "KmgLoaderCompat_Hostile_6",
+          "weapon": "StandardHeavyCrossbow",
+          "weaponRangeFeet": 50,
+          "fromWeaponAttackRule": true,
+          "distanceMeters": 5.18,
+          "distanceFeet": 16.99,
+          "rangeGeometry": {
+            "shooterPositionMeters": [
+              37.008,
+              2.06563473,
+              -2.402
+            ],
+            "targetPositionMeters": [
+              37.008,
+              2.06563544,
+              -7.582
+            ],
+            "shooterSize": "Medium",
+            "targetSize": "Medium",
+            "shooterCorpulenceMeters": 0.5,
+            "targetCorpulenceMeters": 0.5,
+            "centerFeet": 16.9948,
+            "edgeFeet": 13.7139
+          },
+          "rangeBonusFeet": 0,
+          "natural": 19,
+          "attackBonus": 105,
+          "attackBonusPenalty": 0,
+          "shootingIntoMeleePenalty": 0,
+          "result": "CriticalHit",
+          "hit": true,
+          "targetHitPointsLeft": 5000,
+          "selectedArmorClass": 10,
+          "targetFlatFooted": false,
+          "targetOrdinaryArmorClass": 10,
+          "targetTouchArmorClass": 10,
+          "selected": "undetermined",
+          "productArmorClassMessage": null,
+          "completedWithoutMisfire": false,
+          "autoHit": false,
+          "criticalRoll": true,
+          "criticalConfirmed": true,
+          "precisionImmune": false,
+          "initiatorInCombat": true,
+          "targetInCombat": true,
+          "armedWhenRollStarted": false,
+          "armedWhenRollEnded": false,
+          "gameSeconds": 43242.49,
+          "secondaryArmedWhenRollStarted": false,
+          "secondaryArmedWhenRollEnded": false,
+          "sequence": 5,
+          "initiatorCharacterLevel": 1,
+          "targetCharacterLevel": 0,
+          "targetHelpless": false
+        }
+      },
+      "projectileBelongsToCommandRoll": true,
+      "readerError": null,
+      "flightCaptureRequests": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "projectileViewMoved": true,
+      "readerReleased": true,
+      "cameraAfterRestore": [
+        18.81107,
+        1.38060164,
+        -1.993742
+      ],
+      "cameraRestored": true
+    }
+  },
+  "restoration": {
+    "sessionStatus": "PASS",
+    "transactionSucceeded": true,
+    "transactionId": "be56cfa7524442a9a48c4bbdbceb7667",
+    "lease": "runtime-20261130T135004Z-1c8d147a4d2d4ce69d0a7d2c56baa3b6",
+    "ownership": "completed",
+    "registryRestore": "applied",
+    "registryReadbackVerified": "verified",
+    "registryReadbackSha256": "5ffd592266de96ee065718826ba5667ec0da59412daa69e50c03486839fc6b38",
+    "ownerSaveFiles": 95,
+    "ownerSavesUnchanged": true,
+    "ownerInstallationUnchanged": true,
+    "probeIsolationRestored": true
+  },
+  "rawHashes": {
+    "observation": "ec094b08d76f802cffd97b4f4c77782287101052914ec88861b8addca890f5f1",
+    "summary": "8a1df25435765de3b3b6632d35b98cc3746fa62297f3ed7cc1c98152d79f566b"
+  },
+  "priorRuns": [
+    {
+      "sessionId": "20261130T125418Z-umm-0.31.1-tabletop-s2-firearm-projectile-origin",
+      "summarySha256": "27b515cfad718e559446813c26ff6d9de1fe5fd8330844052e7e3b75b9fba3c7",
+      "resultSha256": "7f76bb93c69f0b2847c6be388c111028821d2d812b7d4de9aeb40bb929a0d2c9",
+      "status": "FAIL",
+      "restorationVerified": true,
+      "note": "The firearms produced one projectile each. The native crossbow produced four iteratives because the fixture had inflated the base attack bonus. The control lacked unique attribution."
+    },
+    {
+      "sessionId": "20261130T130002Z-umm-0.31.1-tabletop-s2-firearm-projectile-origin",
+      "summarySha256": "522658d6ab5d6c0cdc273cb198decf8cee7aeadf11ac778468c93d394d62d8b2",
+      "resultSha256": "92b07e352e2e002a7f8b08f99fb82b6784d6f08c38875a6f8fce65cece9873dc",
+      "status": "PASS",
+      "restorationVerified": true,
+      "note": "All three single-shot attributions passed with native level-one base attack bonus. Nearby actors obstructed parts of the captured long-gun lane."
+    },
+    {
+      "sessionId": "20261130T130331Z-umm-0.31.1-tabletop-s2-firearm-projectile-origin",
+      "summarySha256": "5df2ef3dfa098e27f8e97ddd91e8d51e9eadc32bda747f854ada5a27ffc138c2",
+      "resultSha256": "ff5ceb65f22a8d74a180ca77a821d76c0c802d98e95d7974d2d1f12d31df740b",
+      "status": "PASS",
+      "restorationVerified": true,
+      "note": "Separate bystander-clear lanes picked a well-lit stone floor for the pistol and an occluded dark area for the musket and control. The three attributions passed. The final observation compares the weapons on one common lane."
+    }
+  ],
+  "commonLane": {
+    "startMeters": [
+      37.008,
+      1.86,
+      -2.402
+    ],
+    "endMeters": [
+      37.008,
+      1.86,
+      -7.582
+    ],
+    "minimumInitialBystanderDistanceMeters": 10.9299955
+  },
+  "interruption": {
+    "step": {
+      "step": "kmgDeedLifecycle[tabletop-s2-projectile-camera-interruption](firearmProjectileCameraInterrupt)",
+      "status": "Done",
+      "failure": null,
+      "expectedFailure": "step timeout after 6s",
+      "isolationRestored": true
+    },
+    "measured": {
+      "cameraBefore": [
+        18.8110733,
+        1.38060153,
+        -1.99374008
+      ],
+      "cameraWhileFramed": [
+        37.1437569,
+        2.03896618,
+        -3.509449
+      ],
+      "cameraMoved": true,
+      "readerAttached": true,
+      "readerReleased": true,
+      "cameraAfterRestore": [
+        18.81107,
+        1.38060164,
+        -1.993742
+      ],
+      "cameraRestored": true
+    }
+  },
+  "previousFlightEvidence": "c8a4d09bf60de252ff20030b3f9a5778e159638b",
+  "exhibit": {
+    "basename": "projectile-contact-sheet-reviewed-capture.png",
+    "sha256": "130917bce420410c410ab3e82335c7e644c5e9c577c1f23bbda402b9528f1265",
+    "originalFrameSize": [
+      1920,
+      1080
+    ],
+    "crop": {
+      "x": 820,
+      "y": 340,
+      "width": 320,
+      "height": 300,
+      "origin": "upper-left"
+    },
+    "panelOrder": [
+      "before",
+      "flight-1",
+      "flight-2",
+      "flight-3"
+    ],
+    "panelRows": [
+      "pistol",
+      "musket",
+      "native-heavy-crossbow-control"
+    ],
+    "originalCaptureHashes": [
+      {
+        "file": "tabletop-s2-firearm-projectile-origin-pistol-before.png",
+        "sha256": "8392ee5a121a9efb8047f02876d6c875fb39014775c9de0e24348334201d51a5"
+      },
+      {
+        "file": "tabletop-s2-firearm-projectile-origin-pistol-flight-0.png",
+        "sha256": "f9621c95523506c8fdd0dd43e709028be65adfb2f78c9fe5027e09ce91cd97df"
+      },
+      {
+        "file": "tabletop-s2-firearm-projectile-origin-pistol-flight-1.png",
+        "sha256": "0555ba04524441fbb18107a30ff794755e40aa08e37faf9aa731dcb28c4ebe38"
+      },
+      {
+        "file": "tabletop-s2-firearm-projectile-origin-pistol-flight-2.png",
+        "sha256": "ee17aa9d2a681aeebbfa1e8cd3f17ed168ea4b1e5f8b261be099a22afee6a83e"
+      },
+      {
+        "file": "tabletop-s2-firearm-projectile-origin-pistol-flight-3.png",
+        "sha256": "2a52c40bd936d1ea9aa213ed39d3cd93a54a13532da9e251a640079709195fec"
+      },
+      {
+        "file": "tabletop-s2-firearm-projectile-origin-musket-before.png",
+        "sha256": "6a9148786fbfa67a0ca6e6c100d803402434ec06a9bf13c2c2e08d6981766cf7"
+      },
+      {
+        "file": "tabletop-s2-firearm-projectile-origin-musket-flight-0.png",
+        "sha256": "06721c43771301847d3a45c03b72d0553659ae997420d7b1864a03b2c72d8065"
+      },
+      {
+        "file": "tabletop-s2-firearm-projectile-origin-musket-flight-1.png",
+        "sha256": "723d9e2de9cff61bb110ccda59da7f73dd2c5d9466abbdd3b9c12011f24afd31"
+      },
+      {
+        "file": "tabletop-s2-firearm-projectile-origin-musket-flight-2.png",
+        "sha256": "da25d0a7b3b19e0ab65b808b2cb94614f1c51b2d7044832bbe05000de02d8c3b"
+      },
+      {
+        "file": "tabletop-s2-firearm-projectile-origin-musket-flight-3.png",
+        "sha256": "706621ee37ab4421dafa7f8f658840c9dbf819d5c7b5ae910f47e5ecac480356"
+      },
+      {
+        "file": "tabletop-s2-firearm-projectile-origin-native-heavy-crossbow-control-before.png",
+        "sha256": "0eef0a6d7fb8fdad70bdc5c7c2de8015ccebbe5fa90743cf25a326b67885d9d8"
+      },
+      {
+        "file": "tabletop-s2-firearm-projectile-origin-native-heavy-crossbow-control-flight-0.png",
+        "sha256": "d6e45d019c3ac5064ee213a66d23956d08ac1983b3de9c5c3e855b99201b98ee"
+      },
+      {
+        "file": "tabletop-s2-firearm-projectile-origin-native-heavy-crossbow-control-flight-1.png",
+        "sha256": "8032e2541145c13c153d6062955b1d0f829197b79319cc439db53fde4301a5bb"
+      },
+      {
+        "file": "tabletop-s2-firearm-projectile-origin-native-heavy-crossbow-control-flight-2.png",
+        "sha256": "39e4df9387a4a1e8729ae2096e4888dbf57c9dd138e1dfb8667bfb435efe6c4e"
+      },
+      {
+        "file": "tabletop-s2-firearm-projectile-origin-native-heavy-crossbow-control-flight-3.png",
+        "sha256": "2798e876473851bf946bc36ad2935488ea67da26e758de7fced3f474a555e020"
+      }
+    ]
+  }
+}
