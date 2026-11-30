@@ -1,0 +1,16 @@
+{
+  "name": "turn-undead-cyclops-recovery",
+  "description": "Observed native rolls for fresh applications to an owner-approved Fighter and greater Barbarian cyclops plus ordinary skeleton controls.",
+  "ownerMods": [],
+  "fixtureSaves": ["KMCS_AFTER_NORMAL_012_MODONLY.zks"],
+  "launches": [
+    {
+      "label": "native-martial-cyclops-recovery",
+      "gameArguments": ["locale=enGB"],
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [{ "op": "kmgTurnUndead", "label": "cyclops-recovery", "match": "final-cyclops-recovery", "timeoutSeconds": 95 }]
+      }
+    }
+  ]
+}

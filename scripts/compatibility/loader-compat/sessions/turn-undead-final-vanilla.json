@@ -1,0 +1,80 @@
+{
+  "name": "turn-undead-final-vanilla",
+  "description": "Final native acceptance fixture for vanilla Turn Undead. A guarded launch checks loaded undead identities, normal feat qualification, channel-source costs, mixed-area behavior and the rendered eligible feat row. Fresh launches write and read one named disposable mid-effect save.",
+  "ownerMods": [],
+  "fixtureSaves": ["KMCS_AFTER_NORMAL_012_MODONLY.zks"],
+  "launches": [
+    {
+      "label": "final-observations",
+      "gameArguments": ["locale=enGB"],
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          { "op": "kmgTurnUndead", "label": "census", "match": "final-census", "continueOnFailure": true, "timeoutSeconds": 60 },
+          { "op": "kmgTurnUndead", "label": "feat-ui", "match": "final-feat-ui", "continueOnFailure": true, "timeoutSeconds": 65 },
+          { "op": "kmgTurnUndead", "label": "sources", "match": "final-sources", "continueOnFailure": true, "timeoutSeconds": 100 },
+          { "op": "kmgTurnUndead", "label": "encounter", "match": "final-encounter", "timeoutSeconds": 90 }
+        ]
+      }
+    },
+    {
+      "label": "write-mid-effect",
+      "gameArguments": ["locale=enGB"],
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [{ "op": "kmgTurnUndead", "label": "seed", "match": "final-save", "timeoutSeconds": 160 }]
+      }
+    },
+    {
+      "label": "load-mid-effect",
+      "gameArguments": ["locale=enGB"],
+      "harness": {
+        "save": "$written:kmgturnundeadmid",
+        "steps": [
+          { "op": "expectLoadedFrom", "match": "kmgturnundeadmid" },
+          { "op": "kmgTurnUndead", "label": "reload", "match": "final-reload", "timeoutSeconds": 65 },
+          { "op": "ummPanel", "label": "disable-offer", "match": "KingmakerGunslinger", "type": "Turn Undead feat", "save": true, "seconds": 2 }
+        ]
+      }
+    },
+    {
+      "label": "saved-owner-module-off",
+      "gameArguments": ["locale=enGB"],
+      "harness": {
+        "save": "$written:kmgturnundeadmid",
+        "steps": [
+          { "op": "expectLoadedFrom", "match": "kmgturnundeadmid" },
+          { "op": "kmgTurnUndead", "label": "module-off", "match": "final-module-off", "timeoutSeconds": 60 },
+          { "op": "ummPanel", "label": "enable-offer", "match": "KingmakerGunslinger", "type": "Turn Undead feat", "save": true, "seconds": 2 }
+        ]
+      }
+    },
+    {
+      "label": "saved-owner-module-on",
+      "gameArguments": ["locale=enGB"],
+      "harness": {
+        "save": "$written:kmgturnundeadmid",
+        "steps": [
+          { "op": "expectLoadedFrom", "match": "kmgturnundeadmid" },
+          { "op": "kmgTurnUndead", "label": "module-on", "match": "final-module-on", "timeoutSeconds": 60 }
+        ]
+      }
+    },
+    {
+      "label": "turn-based",
+      "gameArguments": ["locale=enGB"],
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [{ "op": "kmgTurnUndead", "label": "turn-based", "match": "final-turn-based", "timeoutSeconds": 105 }]
+      }
+    },
+    {
+      "label": "respec",
+      "gameArguments": ["locale=enGB"],
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [{ "op": "kmgTurnUndead", "label": "respec", "match": "final-respec", "timeoutSeconds": 105 }]
+      }
+    }
+  ]
+}

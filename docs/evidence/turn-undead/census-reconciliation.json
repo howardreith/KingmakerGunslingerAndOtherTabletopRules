@@ -1,0 +1,1289 @@
+{
+ "schema": "kmg.turn-undead.installed-census-reconciliation.v1",
+ "gameVersion": "2.1.7b",
+ "source": {
+  "file": "Kingmaker_Data/sharedassets1.assets",
+  "sha256": "cc779caf2fef21d111856a57d40b510677b0c236ad2723d1849564626445f785",
+  "reader": "read_installed_blueprints.py"
+ },
+ "scope": "All 30 stock default-intelligent records and all 17 installed undead cyclops identities. CotW adds one AnimatedSkeletonUnit under the settled skeleton family.",
+ "groups": [
+  {
+   "group": "jaethal",
+   "rationale": "The companion, encounter variants and escalated pregens retain Jaethal’s Inquisitor identity. Their grants include Inquisitor class levels and, in the companion line, named speech, undead features, portraits and spell lists.",
+   "units": [
+    {
+     "guid": "09ac353bf77731941a8f976d980d6cc1",
+     "name": "JaethalPregenLevel4",
+     "currentMind": "Intelligent",
+     "installedClasses": [
+      {
+       "asset": "f1a70d9e1b0b41e49874e1fa9052a1ce",
+       "name": "InquisitorClass"
+      }
+     ],
+     "installedReferences": [
+      {
+       "asset": "8fe333f837f7b5e4bb0725199b101fdd",
+       "name": "Jaethal_Portrait"
+      },
+      {
+       "asset": "8785a33bbd1488445afa7363f969ca53",
+       "name": "JaethalFeatureListLevel4"
+      },
+      {
+       "asset": "9317d99b3cc610849bd686d96aeef86a",
+       "name": "JaethalSpellListLevel4"
+      }
+     ]
+    },
+    {
+     "guid": "0f0705de3f50afd48b9e0b939a3cc591",
+     "name": "JaethalPregenLevel3",
+     "currentMind": "Intelligent",
+     "installedClasses": [
+      {
+       "asset": "f1a70d9e1b0b41e49874e1fa9052a1ce",
+       "name": "InquisitorClass"
+      }
+     ],
+     "installedReferences": [
+      {
+       "asset": "8fe333f837f7b5e4bb0725199b101fdd",
+       "name": "Jaethal_Portrait"
+      },
+      {
+       "asset": "3d1803b8485c65d4982c90dc0dfcedff",
+       "name": "JaethalFeatureListLevel3"
+      },
+      {
+       "asset": "2f217e1ac6a01054981942ba29249d86",
+       "name": "JaethalSpellListLevel3"
+      }
+     ]
+    },
+    {
+     "guid": "32125cc41de0d3e419d57af6c3a837d1",
+     "name": "JaethalPregenLevel6",
+     "currentMind": "Intelligent",
+     "installedClasses": [
+      {
+       "asset": "f1a70d9e1b0b41e49874e1fa9052a1ce",
+       "name": "InquisitorClass"
+      }
+     ],
+     "installedReferences": [
+      {
+       "asset": "8fe333f837f7b5e4bb0725199b101fdd",
+       "name": "Jaethal_Portrait"
+      },
+      {
+       "asset": "4efab9e0802531444beb67d5edf82168",
+       "name": "JaethalFeatureListLevel6"
+      },
+      {
+       "asset": "85ab8e8a379e81d42a515ef855cd40c2",
+       "name": "JaethalSpellListLevel6"
+      }
+     ]
+    },
+    {
+     "guid": "32d2801eddf236b499d42e4a7d34de23",
+     "name": "Jaethal_Companion",
+     "currentMind": "Intelligent",
+     "installedClasses": [
+      {
+       "asset": "f1a70d9e1b0b41e49874e1fa9052a1ce",
+       "name": "InquisitorClass"
+      }
+     ],
+     "installedReferences": [
+      {
+       "asset": "8fe333f837f7b5e4bb0725199b101fdd",
+       "name": "Jaethal_Portrait"
+      },
+      {
+       "asset": "34280596dd550074ca55bd15285451b3",
+       "name": "JaethalFeatureList"
+      }
+     ]
+    },
+    {
+     "guid": "3432aeb51adf14b41af6a10d0fae72e8",
+     "name": "JaethalPregenLevel11",
+     "currentMind": "Intelligent",
+     "installedClasses": [
+      {
+       "asset": "f1a70d9e1b0b41e49874e1fa9052a1ce",
+       "name": "InquisitorClass"
+      }
+     ],
+     "installedReferences": [
+      {
+       "asset": "8fe333f837f7b5e4bb0725199b101fdd",
+       "name": "Jaethal_Portrait"
+      },
+      {
+       "asset": "9ba5a66f514904b4c979d54b1cf45931",
+       "name": "JaethalFeatureListLevel11"
+      },
+      {
+       "asset": "9f1e48f262cec3a44a718d8ed21622e5",
+       "name": "JaethalSpellListLevel11"
+      }
+     ]
+    },
+    {
+     "guid": "3a3874abf53eedb4a86979ae191d76bd",
+     "name": "JaethalPregenLevel2",
+     "currentMind": "Intelligent",
+     "installedClasses": [
+      {
+       "asset": "f1a70d9e1b0b41e49874e1fa9052a1ce",
+       "name": "InquisitorClass"
+      }
+     ],
+     "installedReferences": [
+      {
+       "asset": "8fe333f837f7b5e4bb0725199b101fdd",
+       "name": "Jaethal_Portrait"
+      },
+      {
+       "asset": "28ca6b5f3c07d704dbb6fb918bff5ca0",
+       "name": "JaethalFeatureListLevel2"
+      },
+      {
+       "asset": "7ec0f9c5649882540ac4b620c3281a4a",
+       "name": "JaethalSpellListLevel2"
+      }
+     ]
+    },
+    {
+     "guid": "5b9e59ec7df99d74695dad6279ff001d",
+     "name": "JaethalQ2_copy",
+     "currentMind": "Intelligent",
+     "installedClasses": [
+      {
+       "asset": "f1a70d9e1b0b41e49874e1fa9052a1ce",
+       "name": "InquisitorClass"
+      }
+     ],
+     "installedReferences": []
+    },
+    {
+     "guid": "65f1dcf69ae5dcd47ac87b9ff917420b",
+     "name": "JaethalPregenLevel13",
+     "currentMind": "Intelligent",
+     "installedClasses": [
+      {
+       "asset": "f1a70d9e1b0b41e49874e1fa9052a1ce",
+       "name": "InquisitorClass"
+      }
+     ],
+     "installedReferences": [
+      {
+       "asset": "8fe333f837f7b5e4bb0725199b101fdd",
+       "name": "Jaethal_Portrait"
+      },
+      {
+       "asset": "b36a78c0df94fa843aa962af2a195b9c",
+       "name": "JaethalFeatureListLevel13"
+      },
+      {
+       "asset": "9d2f8bd275d4d99459d74762c224f91c",
+       "name": "JaethalSpellListLevel13"
+      }
+     ]
+    },
+    {
+     "guid": "7f3a1961e0f20714a9416cc5b6d662c1",
+     "name": "Jaethal_CutsceneNaked",
+     "currentMind": "Intelligent",
+     "installedClasses": [
+      {
+       "asset": "f1a70d9e1b0b41e49874e1fa9052a1ce",
+       "name": "InquisitorClass"
+      }
+     ],
+     "installedReferences": [
+      {
+       "asset": "8fe333f837f7b5e4bb0725199b101fdd",
+       "name": "Jaethal_Portrait"
+      },
+      {
+       "asset": "34280596dd550074ca55bd15285451b3",
+       "name": "JaethalFeatureList"
+      }
+     ]
+    },
+    {
+     "guid": "83e54ce7e0d6c2b4fa1cfc8321687ff6",
+     "name": "JaethalPregenLevel10",
+     "currentMind": "Intelligent",
+     "installedClasses": [
+      {
+       "asset": "f1a70d9e1b0b41e49874e1fa9052a1ce",
+       "name": "InquisitorClass"
+      }
+     ],
+     "installedReferences": [
+      {
+       "asset": "8fe333f837f7b5e4bb0725199b101fdd",
+       "name": "Jaethal_Portrait"
+      },
+      {
+       "asset": "f2d4b9b97cfb3e740b2c7b88692af3fd",
+       "name": "JaethalFeatureListLevel10"
+      },
+      {
+       "asset": "877f7b3627de2194d8599cfa0bec7068",
+       "name": "JaethalSpellListLevel10"
+      }
+     ]
+    },
+    {
+     "guid": "8f517fb3c387255438adbf20e142eb94",
+     "name": "JaethalPregenLevel1",
+     "currentMind": "Intelligent",
+     "installedClasses": [
+      {
+       "asset": "f1a70d9e1b0b41e49874e1fa9052a1ce",
+       "name": "InquisitorClass"
+      }
+     ],
+     "installedReferences": [
+      {
+       "asset": "8fe333f837f7b5e4bb0725199b101fdd",
+       "name": "Jaethal_Portrait"
+      },
+      {
+       "asset": "bf34756093d09e148b9d3c79801af302",
+       "name": "JaethalFeatureListLevel1"
+      },
+      {
+       "asset": "c5bd2aa42363a684aadcaa1e7814f570",
+       "name": "JaethalSpellListLevel1"
+      }
+     ]
+    },
+    {
+     "guid": "9b0c830e3643bf8459eb1df4957a525e",
+     "name": "Jaethal_Capital",
+     "currentMind": "Intelligent",
+     "installedClasses": [
+      {
+       "asset": "f1a70d9e1b0b41e49874e1fa9052a1ce",
+       "name": "InquisitorClass"
+      }
+     ],
+     "installedReferences": [
+      {
+       "asset": "8fe333f837f7b5e4bb0725199b101fdd",
+       "name": "Jaethal_Portrait"
+      },
+      {
+       "asset": "34280596dd550074ca55bd15285451b3",
+       "name": "JaethalFeatureList"
+      }
+     ]
+    },
+    {
+     "guid": "ac5f0102242867f4680c6df12a738e7c",
+     "name": "JaethalPregenLevel7",
+     "currentMind": "Intelligent",
+     "installedClasses": [
+      {
+       "asset": "f1a70d9e1b0b41e49874e1fa9052a1ce",
+       "name": "InquisitorClass"
+      }
+     ],
+     "installedReferences": [
+      {
+       "asset": "8fe333f837f7b5e4bb0725199b101fdd",
+       "name": "Jaethal_Portrait"
+      },
+      {
+       "asset": "76ad65fe4d8f5824a8b8d782117d6293",
+       "name": "JaethalFeatureListLevel7"
+      },
+      {
+       "asset": "4efaa6127ca9db6449f96a34b935e3eb",
+       "name": "JaethalSpellListLevel7"
+      }
+     ]
+    },
+    {
+     "guid": "d4cfa8f8e2ce1394db337023d08f32b0",
+     "name": "JaethalPregenLevel5",
+     "currentMind": "Intelligent",
+     "installedClasses": [
+      {
+       "asset": "f1a70d9e1b0b41e49874e1fa9052a1ce",
+       "name": "InquisitorClass"
+      }
+     ],
+     "installedReferences": [
+      {
+       "asset": "8fe333f837f7b5e4bb0725199b101fdd",
+       "name": "Jaethal_Portrait"
+      },
+      {
+       "asset": "d7079c7373558804cad5bf9e3aaa4a96",
+       "name": "JaethalFeatureListLevel5"
+      },
+      {
+       "asset": "f591ac224c5866643a99318e30f8564b",
+       "name": "JaethalSpellListLevel5"
+      }
+     ]
+    },
+    {
+     "guid": "da0ad7aee8bf16c448708008eff1d574",
+     "name": "JaethalPregenLevel8",
+     "currentMind": "Intelligent",
+     "installedClasses": [
+      {
+       "asset": "f1a70d9e1b0b41e49874e1fa9052a1ce",
+       "name": "InquisitorClass"
+      }
+     ],
+     "installedReferences": [
+      {
+       "asset": "8fe333f837f7b5e4bb0725199b101fdd",
+       "name": "Jaethal_Portrait"
+      },
+      {
+       "asset": "f5965578990f0fa4bbc3dd38a7bca3f6",
+       "name": "JaethalFeatureListLevel8"
+      },
+      {
+       "asset": "7e75dd87731d0cf4db4d61bd1c77bd1c",
+       "name": "JaethalSpellListLevel8"
+      }
+     ]
+    },
+    {
+     "guid": "f43456d8892fb9b4ab030a49142b39b8",
+     "name": "JaethalPregenLevel9",
+     "currentMind": "Intelligent",
+     "installedClasses": [
+      {
+       "asset": "f1a70d9e1b0b41e49874e1fa9052a1ce",
+       "name": "InquisitorClass"
+      }
+     ],
+     "installedReferences": [
+      {
+       "asset": "8fe333f837f7b5e4bb0725199b101fdd",
+       "name": "Jaethal_Portrait"
+      },
+      {
+       "asset": "0dce8ef65310e2445a1a486030d97ffd",
+       "name": "JaethalFeatureListLevel9"
+      },
+      {
+       "asset": "f6c9371f341061846bfcc87c49746141",
+       "name": "JaethalSpellListLevel9"
+      }
+     ]
+    },
+    {
+     "guid": "fdfd1e0094f211a4da8b6cd82eeabdbd",
+     "name": "JaethalPregenLevel12",
+     "currentMind": "Intelligent",
+     "installedClasses": [
+      {
+       "asset": "f1a70d9e1b0b41e49874e1fa9052a1ce",
+       "name": "InquisitorClass"
+      }
+     ],
+     "installedReferences": [
+      {
+       "asset": "8fe333f837f7b5e4bb0725199b101fdd",
+       "name": "Jaethal_Portrait"
+      },
+      {
+       "asset": "e6fbb92a8d0cfa74f9a22ba5f36e6759",
+       "name": "JaethalFeatureListLevel12"
+      },
+      {
+       "asset": "8f8fd49de60b51945b37aaec4c13c0cf",
+       "name": "JaethalSpellListLevel12"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "group": "vordakai",
+   "rationale": "The lich boss and the native story, testing and encounter aliases inherit its racial UndeadClass levels, Wizard progression, feat selection and named Lich effects.",
+   "units": [
+    {
+     "guid": "7810c3e6054754f4fbd448894a419520",
+     "name": "VarnholdFW_Vordakai",
+     "currentMind": "Intelligent",
+     "installedClasses": [
+      {
+       "asset": "19a2d9e58d916d04db4cd7ad2c7a3ee2",
+       "name": "UndeadClass"
+      },
+      {
+       "asset": "ba34257984f4c41408ce1dc2004e342e",
+       "name": "WizardClass"
+      }
+     ],
+     "installedReferences": [
+      {
+       "asset": "f66d7df4dc3c7e04d9f357935e95f9e9",
+       "name": "VordakaiBossUnit"
+      },
+      {
+       "asset": "7fcf39f3dc615094990f43db961f615c",
+       "name": "VordakaiBlind_Portrait"
+      },
+      {
+       "asset": "1e873037c4cc3804abcfb7ea369e59aa",
+       "name": "VordakaiFeatureList"
+      }
+     ]
+    },
+    {
+     "guid": "7eb65ee17f7f8d547a4f7cc61307be96",
+     "name": "VarnholdFW_VordakaiEnemy",
+     "currentMind": "Intelligent",
+     "installedClasses": [
+      {
+       "asset": "19a2d9e58d916d04db4cd7ad2c7a3ee2",
+       "name": "UndeadClass"
+      },
+      {
+       "asset": "ba34257984f4c41408ce1dc2004e342e",
+       "name": "WizardClass"
+      }
+     ],
+     "installedReferences": [
+      {
+       "asset": "f66d7df4dc3c7e04d9f357935e95f9e9",
+       "name": "VordakaiBossUnit"
+      },
+      {
+       "asset": "eb5a7b5b6e7a5234a935599a3007fd64",
+       "name": "Vordakai_Portrait"
+      },
+      {
+       "asset": "1e873037c4cc3804abcfb7ea369e59aa",
+       "name": "VordakaiFeatureList"
+      }
+     ]
+    },
+    {
+     "guid": "b063345873063d943a7926a9c96f3ff6",
+     "name": "FinalDungeon_Vordakai",
+     "currentMind": "Intelligent",
+     "installedClasses": [
+      {
+       "asset": "19a2d9e58d916d04db4cd7ad2c7a3ee2",
+       "name": "UndeadClass"
+      },
+      {
+       "asset": "ba34257984f4c41408ce1dc2004e342e",
+       "name": "WizardClass"
+      }
+     ],
+     "installedReferences": [
+      {
+       "asset": "f66d7df4dc3c7e04d9f357935e95f9e9",
+       "name": "VordakaiBossUnit"
+      },
+      {
+       "asset": "7fcf39f3dc615094990f43db961f615c",
+       "name": "VordakaiBlind_Portrait"
+      },
+      {
+       "asset": "1e873037c4cc3804abcfb7ea369e59aa",
+       "name": "VordakaiFeatureList"
+      }
+     ]
+    },
+    {
+     "guid": "dd754bed19e73f441935bf7c1f970c5f",
+     "name": "VordakaiTestFriend",
+     "currentMind": "Intelligent",
+     "installedClasses": [
+      {
+       "asset": "19a2d9e58d916d04db4cd7ad2c7a3ee2",
+       "name": "UndeadClass"
+      },
+      {
+       "asset": "ba34257984f4c41408ce1dc2004e342e",
+       "name": "WizardClass"
+      }
+     ],
+     "installedReferences": [
+      {
+       "asset": "f66d7df4dc3c7e04d9f357935e95f9e9",
+       "name": "VordakaiBossUnit"
+      },
+      {
+       "asset": "eb5a7b5b6e7a5234a935599a3007fd64",
+       "name": "Vordakai_Portrait"
+      },
+      {
+       "asset": "1e873037c4cc3804abcfb7ea369e59aa",
+       "name": "VordakaiFeatureList"
+      }
+     ]
+    },
+    {
+     "guid": "ed51592e65d1e654c92fea3d25953348",
+     "name": "VordakaiTest",
+     "currentMind": "Intelligent",
+     "installedClasses": [
+      {
+       "asset": "19a2d9e58d916d04db4cd7ad2c7a3ee2",
+       "name": "UndeadClass"
+      },
+      {
+       "asset": "ba34257984f4c41408ce1dc2004e342e",
+       "name": "WizardClass"
+      }
+     ],
+     "installedReferences": [
+      {
+       "asset": "f66d7df4dc3c7e04d9f357935e95f9e9",
+       "name": "VordakaiBossUnit"
+      },
+      {
+       "asset": "eb5a7b5b6e7a5234a935599a3007fd64",
+       "name": "Vordakai_Portrait"
+      },
+      {
+       "asset": "1e873037c4cc3804abcfb7ea369e59aa",
+       "name": "VordakaiFeatureList"
+      }
+     ]
+    },
+    {
+     "guid": "f66d7df4dc3c7e04d9f357935e95f9e9",
+     "name": "VordakaiBossUnit",
+     "currentMind": "Intelligent",
+     "installedClasses": [
+      {
+       "asset": "19a2d9e58d916d04db4cd7ad2c7a3ee2",
+       "name": "UndeadClass"
+      },
+      {
+       "asset": "ba34257984f4c41408ce1dc2004e342e",
+       "name": "WizardClass"
+      }
+     ],
+     "installedReferences": [
+      {
+       "asset": "eb5a7b5b6e7a5234a935599a3007fd64",
+       "name": "Vordakai_Portrait"
+      },
+      {
+       "asset": "1e873037c4cc3804abcfb7ea369e59aa",
+       "name": "VordakaiFeatureList"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "group": "other-lich",
+   "rationale": "The named Kulich lich has its own spellcaster progression, native LichFX and a Lich intelligence-based armor class feature.",
+   "units": [
+    {
+     "guid": "d58b4a0df3282b84c97b751590053bcf",
+     "name": "LichKulich",
+     "currentMind": "Intelligent",
+     "installedClasses": [
+      {
+       "asset": "ba34257984f4c41408ce1dc2004e342e",
+       "name": "WizardClass"
+      }
+     ],
+     "installedReferences": [
+      {
+       "asset": "e1de4c47a1a87cd44b449e2002563aab",
+       "name": "LichKulichBrain"
+      },
+      {
+       "asset": "283e975703b433742a47cecddecb974f",
+       "name": "LichFX"
+      },
+      {
+       "asset": "7e4470097b19b4841ab127240f3c72f0",
+       "name": "LichKulich_IntelligenceAC"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "group": "fionn",
+   "rationale": "The two named versions retain Cleric levels. Fionn Animate Dead and the chapter-five Create Undead ability distinguish the active spellcaster from the units it summons.",
+   "units": [
+    {
+     "guid": "9dda376ddf1846745b1fadeb160c6878",
+     "name": "Fionn_ch5",
+     "currentMind": "Intelligent",
+     "installedClasses": [
+      {
+       "asset": "19a2d9e58d916d04db4cd7ad2c7a3ee2",
+       "name": "UndeadClass"
+      },
+      {
+       "asset": "67819271767a9dd4fbfd4ae700befea0",
+       "name": "ClericClass"
+      }
+     ],
+     "installedReferences": [
+      {
+       "asset": "8df336701ab15a04e9db4b16429305fe",
+       "name": "Fionn_ch5CreateUndeadAbility"
+      }
+     ]
+    },
+    {
+     "guid": "d911b90b544740546ba74235ae11528e",
+     "name": "Fionn",
+     "currentMind": "Intelligent",
+     "installedClasses": [
+      {
+       "asset": "19a2d9e58d916d04db4cd7ad2c7a3ee2",
+       "name": "UndeadClass"
+      },
+      {
+       "asset": "67819271767a9dd4fbfd4ae700befea0",
+       "name": "ClericClass"
+      }
+     ],
+     "installedReferences": [
+      {
+       "asset": "b27a8af70e0d1574eb96c1357ca376fe",
+       "name": "FionnAnimateDeadAbility"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "group": "cephal",
+   "rationale": "Cephal Lorentus has its own named AI and grants Wizard and UndeadClass progression. The Zombie barks are a shared asset.",
+   "units": [
+    {
+     "guid": "bcef8ede9659d704db2d3b40f78cfcd2",
+     "name": "CephalLorentus",
+     "currentMind": "Intelligent",
+     "installedClasses": [
+      {
+       "asset": "ba34257984f4c41408ce1dc2004e342e",
+       "name": "WizardClass"
+      },
+      {
+       "asset": "19a2d9e58d916d04db4cd7ad2c7a3ee2",
+       "name": "UndeadClass"
+      }
+     ],
+     "installedReferences": []
+    }
+   ]
+  },
+  {
+   "group": "raised-alchemist",
+   "rationale": "The Jaethal quest’s raised elf keeps Alchemist class progression and the native alchemist spell-list grant.",
+   "units": [
+    {
+     "guid": "a8808974bd1dd9c4daa3ed64affc3e6b",
+     "name": "ElfAlchemistLevel3_JaethalQ1_raised",
+     "currentMind": "Intelligent",
+     "installedClasses": [
+      {
+       "asset": "0937bec61c0dabc468428f496580c721",
+       "name": "AlchemistClass"
+      }
+     ],
+     "installedReferences": [
+      {
+       "asset": "6b465315c5117c44caba4385e12a440a",
+       "name": "BanditAlchemistFeatureListLevel3"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "group": "taneka",
+   "rationale": "The raised named Urgathoa cleric keeps native Cleric class progression and the Taneka encounter actor.",
+   "units": [
+    {
+     "guid": "0ad37f155f2dd7846a83ce6abe8c44b0",
+     "name": "TanekaUrgathoaClericRaised",
+     "currentMind": "Intelligent",
+     "installedClasses": [
+      {
+       "asset": "67819271767a9dd4fbfd4ae700befea0",
+       "name": "ClericClass"
+      }
+     ],
+     "installedReferences": []
+    }
+   ]
+  },
+  {
+   "group": "offeld",
+   "rationale": "The named resurrected dwarf in Harrim’s quest keeps its own Fighter levels and Fighter feat selections. The generic Dumb Monster Brain is also installed on the named unit.",
+   "units": [
+    {
+     "guid": "12fd493ebae83cc43a8df7f3e1f59c29",
+     "name": "HarrimQ3_Offeld_Skjegge",
+     "currentMind": "Intelligent",
+     "installedClasses": [
+      {
+       "asset": "48ac8db94d5de7645906c7d0ad3bcfbd",
+       "name": "FighterClass"
+      }
+     ],
+     "installedReferences": []
+    }
+   ]
+  },
+  {
+   "group": "cyclops-regular",
+   "rationale": "The linked installed units retain the CyclopZombie native-family rule for this release, including the illusion using the CR8 template. This is the retained Kingmaker adaptation policy. Paizo’s published dread zombie cyclops has Intelligence 6 without Fighter, Barbarian, or Cleric class levels. The absence of those class levels does not establish mindlessness or a one-to-one tabletop identification.",
+   "units": [
+    {
+     "guid": "5c9facb3d35d6ef449ac8ab5a0b237a7",
+     "name": "VarnholdFW_ZombieCyclop",
+     "currentMind": "Mindless",
+     "installedClasses": [
+      {
+       "asset": "19a2d9e58d916d04db4cd7ad2c7a3ee2",
+       "name": "UndeadClass"
+      }
+     ],
+     "installedReferences": [
+      {
+       "asset": "ccc5faf34b4788b429b9dacbfbcfdc43",
+       "name": "CR8_DreadZombieCyclop"
+      },
+      {
+       "asset": "e2fc4028eca4b40448e0339964d93b87",
+       "name": "CyclopZombie"
+      },
+      {
+       "asset": "3024fe39e112bad4597f8d5faf999a36",
+       "name": "CyclopZombie"
+      },
+      {
+       "asset": "b813fa8623e6398428e059354ad46204",
+       "name": "ZombieCyclopFeatureList"
+      }
+     ]
+    },
+    {
+     "guid": "8d03bafee9a97b84a97ab85275b1e74a",
+     "name": "CR9_DreadZombieCyclop",
+     "currentMind": "Mindless",
+     "installedClasses": [
+      {
+       "asset": "19a2d9e58d916d04db4cd7ad2c7a3ee2",
+       "name": "UndeadClass"
+      }
+     ],
+     "installedReferences": [
+      {
+       "asset": "ccc5faf34b4788b429b9dacbfbcfdc43",
+       "name": "CR8_DreadZombieCyclop"
+      },
+      {
+       "asset": "e2fc4028eca4b40448e0339964d93b87",
+       "name": "CyclopZombie"
+      },
+      {
+       "asset": "3024fe39e112bad4597f8d5faf999a36",
+       "name": "CyclopZombie"
+      },
+      {
+       "asset": "b813fa8623e6398428e059354ad46204",
+       "name": "ZombieCyclopFeatureList"
+      }
+     ]
+    },
+    {
+     "guid": "910c593b52847ba45bcd165efafabcbf",
+     "name": "UndeadCyclops",
+     "currentMind": "Mindless",
+     "installedClasses": [
+      {
+       "asset": "19a2d9e58d916d04db4cd7ad2c7a3ee2",
+       "name": "UndeadClass"
+      }
+     ],
+     "installedReferences": [
+      {
+       "asset": "ccc5faf34b4788b429b9dacbfbcfdc43",
+       "name": "CR8_DreadZombieCyclop"
+      },
+      {
+       "asset": "e2fc4028eca4b40448e0339964d93b87",
+       "name": "CyclopZombie"
+      },
+      {
+       "asset": "3024fe39e112bad4597f8d5faf999a36",
+       "name": "CyclopZombie"
+      },
+      {
+       "asset": "b813fa8623e6398428e059354ad46204",
+       "name": "ZombieCyclopFeatureList"
+      }
+     ]
+    },
+    {
+     "guid": "af31a643df5a52343b545af8254370fa",
+     "name": "VarnholdFW_ZombieCyclopEnemy",
+     "currentMind": "Mindless",
+     "installedClasses": [
+      {
+       "asset": "19a2d9e58d916d04db4cd7ad2c7a3ee2",
+       "name": "UndeadClass"
+      }
+     ],
+     "installedReferences": [
+      {
+       "asset": "ccc5faf34b4788b429b9dacbfbcfdc43",
+       "name": "CR8_DreadZombieCyclop"
+      },
+      {
+       "asset": "e2fc4028eca4b40448e0339964d93b87",
+       "name": "CyclopZombie"
+      },
+      {
+       "asset": "3024fe39e112bad4597f8d5faf999a36",
+       "name": "CyclopZombie"
+      },
+      {
+       "asset": "b813fa8623e6398428e059354ad46204",
+       "name": "ZombieCyclopFeatureList"
+      }
+     ]
+    },
+    {
+     "guid": "b25195b4392405e47b622cda9361d813",
+     "name": "DreadZombieCyclopIllusion",
+     "currentMind": "Mindless",
+     "installedClasses": [
+      {
+       "asset": "19a2d9e58d916d04db4cd7ad2c7a3ee2",
+       "name": "UndeadClass"
+      }
+     ],
+     "installedReferences": [
+      {
+       "asset": "ccc5faf34b4788b429b9dacbfbcfdc43",
+       "name": "CR8_DreadZombieCyclop"
+      },
+      {
+       "asset": "e2fc4028eca4b40448e0339964d93b87",
+       "name": "CyclopZombie"
+      },
+      {
+       "asset": "3024fe39e112bad4597f8d5faf999a36",
+       "name": "CyclopZombie"
+      },
+      {
+       "asset": "b813fa8623e6398428e059354ad46204",
+       "name": "ZombieCyclopFeatureList"
+      }
+     ]
+    },
+    {
+     "guid": "c1443f493ff3fcd4c8506818a181652a",
+     "name": "UndeadCyclops",
+     "currentMind": "Mindless",
+     "installedClasses": [
+      {
+       "asset": "19a2d9e58d916d04db4cd7ad2c7a3ee2",
+       "name": "UndeadClass"
+      }
+     ],
+     "installedReferences": [
+      {
+       "asset": "ccc5faf34b4788b429b9dacbfbcfdc43",
+       "name": "CR8_DreadZombieCyclop"
+      },
+      {
+       "asset": "e2fc4028eca4b40448e0339964d93b87",
+       "name": "CyclopZombie"
+      },
+      {
+       "asset": "3024fe39e112bad4597f8d5faf999a36",
+       "name": "CyclopZombie"
+      },
+      {
+       "asset": "b813fa8623e6398428e059354ad46204",
+       "name": "ZombieCyclopFeatureList"
+      }
+     ]
+    },
+    {
+     "guid": "ccc5faf34b4788b429b9dacbfbcfdc43",
+     "name": "CR8_DreadZombieCyclop",
+     "currentMind": "Mindless",
+     "installedClasses": [
+      {
+       "asset": "19a2d9e58d916d04db4cd7ad2c7a3ee2",
+       "name": "UndeadClass"
+      }
+     ],
+     "installedReferences": [
+      {
+       "asset": "e2fc4028eca4b40448e0339964d93b87",
+       "name": "CyclopZombie"
+      },
+      {
+       "asset": "3024fe39e112bad4597f8d5faf999a36",
+       "name": "CyclopZombie"
+      },
+      {
+       "asset": "b813fa8623e6398428e059354ad46204",
+       "name": "ZombieCyclopFeatureList"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "group": "cyclops-martial",
+   "rationale": "The owner applies the intelligent dread zombie cyclops in Pathfinder Adventure Path #33, The Varnhold Vanishing, pages 18–19, to these exact Kingmaker adaptations. The owner reviewed a transcription of the statblock, which gives Intelligence 6, languages, skills, and flash of insight without requiring class levels. The listed native martial progressions support this adaptation. Green Ronin’s Advanced Bestiary dread-zombie template supplies third-party context about reduced Intelligence.",
+   "units": [
+    {
+     "guid": "037c02096637e864ebe2da0fc1122f70",
+     "name": "CR11_DreadZombieCyclopFighter",
+     "installedClasses": [
+      {
+       "asset": "19a2d9e58d916d04db4cd7ad2c7a3ee2",
+       "name": "UndeadClass"
+      },
+      {
+       "asset": "48ac8db94d5de7645906c7d0ad3bcfbd",
+       "name": "FighterClass"
+      }
+     ],
+     "installedReferences": [
+      {
+       "asset": "3fefbe1243265274f89e0280fb87a31b",
+       "name": "CR10_DreadZombieCyclopFighter"
+      },
+      {
+       "asset": "e2fc4028eca4b40448e0339964d93b87",
+       "name": "CyclopZombie"
+      },
+      {
+       "asset": "3024fe39e112bad4597f8d5faf999a36",
+       "name": "CyclopZombie"
+      },
+      {
+       "asset": "653d1afcb01ca694a9c867a65efe7f84",
+       "name": "ZombieCyclopFighterFeatureList"
+      }
+     ],
+     "historicalObservedMind": "Mindless",
+     "expectedMind": "Intelligent",
+     "expectedRepeatSave": "One owned Will save per affected round at the original DC. Success removes the owned effect."
+    },
+    {
+     "guid": "3fefbe1243265274f89e0280fb87a31b",
+     "name": "CR10_DreadZombieCyclopFighter",
+     "installedClasses": [
+      {
+       "asset": "19a2d9e58d916d04db4cd7ad2c7a3ee2",
+       "name": "UndeadClass"
+      },
+      {
+       "asset": "48ac8db94d5de7645906c7d0ad3bcfbd",
+       "name": "FighterClass"
+      }
+     ],
+     "installedReferences": [
+      {
+       "asset": "ccc5faf34b4788b429b9dacbfbcfdc43",
+       "name": "CR8_DreadZombieCyclop"
+      },
+      {
+       "asset": "e2fc4028eca4b40448e0339964d93b87",
+       "name": "CyclopZombie"
+      },
+      {
+       "asset": "3024fe39e112bad4597f8d5faf999a36",
+       "name": "CyclopZombie"
+      },
+      {
+       "asset": "653d1afcb01ca694a9c867a65efe7f84",
+       "name": "ZombieCyclopFighterFeatureList"
+      }
+     ],
+     "historicalObservedMind": "Mindless",
+     "expectedMind": "Intelligent",
+     "expectedRepeatSave": "One owned Will save per affected round at the original DC. Success removes the owned effect."
+    },
+    {
+     "guid": "772a2f0e7584047488f574e783389f6a",
+     "name": "UndeadCyclops",
+     "installedClasses": [
+      {
+       "asset": "19a2d9e58d916d04db4cd7ad2c7a3ee2",
+       "name": "UndeadClass"
+      },
+      {
+       "asset": "48ac8db94d5de7645906c7d0ad3bcfbd",
+       "name": "FighterClass"
+      }
+     ],
+     "installedReferences": [
+      {
+       "asset": "3fefbe1243265274f89e0280fb87a31b",
+       "name": "CR10_DreadZombieCyclopFighter"
+      },
+      {
+       "asset": "e2fc4028eca4b40448e0339964d93b87",
+       "name": "CyclopZombie"
+      },
+      {
+       "asset": "3024fe39e112bad4597f8d5faf999a36",
+       "name": "CyclopZombie"
+      },
+      {
+       "asset": "653d1afcb01ca694a9c867a65efe7f84",
+       "name": "ZombieCyclopFighterFeatureList"
+      }
+     ],
+     "historicalObservedMind": "Mindless",
+     "expectedMind": "Intelligent",
+     "expectedRepeatSave": "One owned Will save per affected round at the original DC. Success removes the owned effect."
+    },
+    {
+     "guid": "b421201cd8ab9af4a933602aa0786500",
+     "name": "ZombieLairDreadZombieCyclop",
+     "installedClasses": [
+      {
+       "asset": "19a2d9e58d916d04db4cd7ad2c7a3ee2",
+       "name": "UndeadClass"
+      },
+      {
+       "asset": "48ac8db94d5de7645906c7d0ad3bcfbd",
+       "name": "FighterClass"
+      }
+     ],
+     "installedReferences": [
+      {
+       "asset": "3024fe39e112bad4597f8d5faf999a36",
+       "name": "CyclopZombie"
+      },
+      {
+       "asset": "653d1afcb01ca694a9c867a65efe7f84",
+       "name": "ZombieCyclopFighterFeatureList"
+      }
+     ],
+     "historicalObservedMind": "Mindless",
+     "expectedMind": "Intelligent",
+     "expectedRepeatSave": "One owned Will save per affected round at the original DC. Success removes the owned effect."
+    },
+    {
+     "guid": "bad3213a31f643a4c947766f489f7b4d",
+     "name": "DreadZombieCyclop",
+     "installedClasses": [
+      {
+       "asset": "19a2d9e58d916d04db4cd7ad2c7a3ee2",
+       "name": "UndeadClass"
+      },
+      {
+       "asset": "48ac8db94d5de7645906c7d0ad3bcfbd",
+       "name": "FighterClass"
+      }
+     ],
+     "installedReferences": [
+      {
+       "asset": "037c02096637e864ebe2da0fc1122f70",
+       "name": "CR11_DreadZombieCyclopFighter"
+      },
+      {
+       "asset": "e2fc4028eca4b40448e0339964d93b87",
+       "name": "CyclopZombie"
+      },
+      {
+       "asset": "3024fe39e112bad4597f8d5faf999a36",
+       "name": "CyclopZombie"
+      },
+      {
+       "asset": "653d1afcb01ca694a9c867a65efe7f84",
+       "name": "ZombieCyclopFighterFeatureList"
+      }
+     ],
+     "historicalObservedMind": "Mindless",
+     "expectedMind": "Intelligent",
+     "expectedRepeatSave": "One owned Will save per affected round at the original DC. Success removes the owned effect."
+    },
+    {
+     "guid": "ce2d24dec712e094d94c336053abeb57",
+     "name": "CR14_DreadZombieCyclopGreat",
+     "installedClasses": [
+      {
+       "asset": "19a2d9e58d916d04db4cd7ad2c7a3ee2",
+       "name": "UndeadClass"
+      },
+      {
+       "asset": "f7d7eb166b3dd594fb330d085df41853",
+       "name": "Barbarian"
+      }
+     ],
+     "installedReferences": [],
+     "historicalObservedMind": "Mindless",
+     "expectedMind": "Intelligent",
+     "expectedRepeatSave": "One owned Will save per affected round at the original DC. Success removes the owned effect."
+    }
+   ],
+   "rulesDisposition": "owner-approved-intelligent"
+  },
+  {
+   "group": "cyclops-priest",
+   "rationale": "The four owner-settled priest identities run the native CyclopClericBrain with Cleric levels and the shared spellcasting feature list. The related three unit assets refer to CR12_DreadZombieCyclopCleric. The specific exception remains intelligent.",
+   "units": [
+    {
+     "guid": "113ee4680b60b974696313c00b29c4aa",
+     "name": "DLC2Village_DreadZombieCyclopCleric",
+     "currentMind": "Intelligent",
+     "installedClasses": [
+      {
+       "asset": "19a2d9e58d916d04db4cd7ad2c7a3ee2",
+       "name": "UndeadClass"
+      },
+      {
+       "asset": "67819271767a9dd4fbfd4ae700befea0",
+       "name": "ClericClass"
+      }
+     ],
+     "installedReferences": [
+      {
+       "asset": "fe662d20a0272bb4ea66bef675b4b52d",
+       "name": "CR12_DreadZombieCyclopCleric"
+      },
+      {
+       "asset": "e2fc4028eca4b40448e0339964d93b87",
+       "name": "CyclopZombie"
+      },
+      {
+       "asset": "3024fe39e112bad4597f8d5faf999a36",
+       "name": "CyclopZombie"
+      },
+      {
+       "asset": "82662ebad000b1349baf02e2f8e86748",
+       "name": "ZombieCyclopClericFeatureListLevel7"
+      }
+     ]
+    },
+    {
+     "guid": "2e286f14e73b385499551761afa66ce1",
+     "name": "UndeadCyclopsPriest",
+     "currentMind": "Intelligent",
+     "installedClasses": [
+      {
+       "asset": "19a2d9e58d916d04db4cd7ad2c7a3ee2",
+       "name": "UndeadClass"
+      },
+      {
+       "asset": "67819271767a9dd4fbfd4ae700befea0",
+       "name": "ClericClass"
+      }
+     ],
+     "installedReferences": [
+      {
+       "asset": "fe662d20a0272bb4ea66bef675b4b52d",
+       "name": "CR12_DreadZombieCyclopCleric"
+      },
+      {
+       "asset": "e2fc4028eca4b40448e0339964d93b87",
+       "name": "CyclopZombie"
+      },
+      {
+       "asset": "3024fe39e112bad4597f8d5faf999a36",
+       "name": "CyclopZombie"
+      },
+      {
+       "asset": "82662ebad000b1349baf02e2f8e86748",
+       "name": "ZombieCyclopClericFeatureListLevel7"
+      }
+     ]
+    },
+    {
+     "guid": "f0a4efcaa7173bd43ba7fcf1f576e484",
+     "name": "UndeadCyclopsPriest",
+     "currentMind": "Intelligent",
+     "installedClasses": [
+      {
+       "asset": "19a2d9e58d916d04db4cd7ad2c7a3ee2",
+       "name": "UndeadClass"
+      },
+      {
+       "asset": "67819271767a9dd4fbfd4ae700befea0",
+       "name": "ClericClass"
+      }
+     ],
+     "installedReferences": [
+      {
+       "asset": "fe662d20a0272bb4ea66bef675b4b52d",
+       "name": "CR12_DreadZombieCyclopCleric"
+      },
+      {
+       "asset": "e2fc4028eca4b40448e0339964d93b87",
+       "name": "CyclopZombie"
+      },
+      {
+       "asset": "3024fe39e112bad4597f8d5faf999a36",
+       "name": "CyclopZombie"
+      },
+      {
+       "asset": "82662ebad000b1349baf02e2f8e86748",
+       "name": "ZombieCyclopClericFeatureListLevel7"
+      }
+     ]
+    },
+    {
+     "guid": "fe662d20a0272bb4ea66bef675b4b52d",
+     "name": "CR12_DreadZombieCyclopCleric",
+     "currentMind": "Intelligent",
+     "installedClasses": [
+      {
+       "asset": "19a2d9e58d916d04db4cd7ad2c7a3ee2",
+       "name": "UndeadClass"
+      },
+      {
+       "asset": "67819271767a9dd4fbfd4ae700befea0",
+       "name": "ClericClass"
+      }
+     ],
+     "installedReferences": [
+      {
+       "asset": "3fefbe1243265274f89e0280fb87a31b",
+       "name": "CR10_DreadZombieCyclopFighter"
+      },
+      {
+       "asset": "e2fc4028eca4b40448e0339964d93b87",
+       "name": "CyclopZombie"
+      },
+      {
+       "asset": "3024fe39e112bad4597f8d5faf999a36",
+       "name": "CyclopZombie"
+      },
+      {
+       "asset": "82662ebad000b1349baf02e2f8e86748",
+       "name": "ZombieCyclopClericFeatureListLevel7"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

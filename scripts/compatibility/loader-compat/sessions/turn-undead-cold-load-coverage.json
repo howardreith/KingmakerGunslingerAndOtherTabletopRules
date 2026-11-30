@@ -1,0 +1,139 @@
+{
+  "name": "turn-undead-cold-load-coverage",
+  "description": "Guarded vanilla seed, load-start trace, and actual runner controls for step timeout, disposal failure and run abort.",
+  "ownerMods": [],
+  "fixtureSaves": [
+    "KMCS_AFTER_NORMAL_012_MODONLY.zks"
+  ],
+  "launches": [
+    {
+      "label": "write-mid-effect",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "kmgTurnUndead",
+            "label": "seed",
+            "match": "final-save",
+            "timeoutSeconds": 160
+          }
+        ]
+      }
+    },
+    {
+      "label": "trace-cold-load",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "harness": {
+        "save": "$written:kmgturnundeadmid",
+        "steps": [
+          {
+            "op": "expectLoadedFrom",
+            "match": "kmgturnundeadmid"
+          },
+          {
+            "op": "kmgTurnUndead",
+            "label": "reload",
+            "match": "final-reload",
+            "timeoutSeconds": 65
+          },
+          {
+            "op": "wait",
+            "label": "after-normal",
+            "seconds": 0
+          }
+        ]
+      }
+    },
+    {
+      "label": "reload-timeout",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "harness": {
+        "save": "$written:kmgturnundeadmid",
+        "steps": [
+          {
+            "op": "expectLoadedFrom",
+            "match": "kmgturnundeadmid"
+          },
+          {
+            "op": "kmgTurnUndead",
+            "label": "timeout",
+            "match": "final-reload",
+            "timeoutSeconds": 0.25,
+            "continueOnFailure": true
+          },
+          {
+            "op": "wait",
+            "label": "after-timeout",
+            "seconds": 0
+          }
+        ]
+      },
+      "expectTurnColdReloadControl": "timeout"
+    },
+    {
+      "label": "reload-disposal-failure",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "harness": {
+        "save": "$written:kmgturnundeadmid",
+        "steps": [
+          {
+            "op": "expectLoadedFrom",
+            "match": "kmgturnundeadmid"
+          },
+          {
+            "op": "kmgTurnUndead",
+            "label": "disposal-failure",
+            "match": "final-reload",
+            "type": "cold-disposal-failure",
+            "timeoutSeconds": 65,
+            "continueOnFailure": true
+          },
+          {
+            "op": "wait",
+            "label": "after-disposal-failure",
+            "seconds": 0
+          }
+        ]
+      },
+      "expectTurnColdReloadControl": "disposal-failure"
+    },
+    {
+      "label": "reload-abort",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectTurnColdReloadControl": "abort",
+      "harness": {
+        "save": "$written:kmgturnundeadmid",
+        "steps": [
+          {
+            "op": "expectLoadedFrom",
+            "match": "kmgturnundeadmid"
+          },
+          {
+            "op": "kmgTurnUndead",
+            "label": "abort",
+            "match": "final-reload",
+            "type": "cold-abort-disposal-failure",
+            "timeoutSeconds": 65,
+            "continueOnFailure": true
+          },
+          {
+            "op": "wait",
+            "label": "after-abort",
+            "seconds": 0
+          }
+        ]
+      }
+    }
+  ]
+}

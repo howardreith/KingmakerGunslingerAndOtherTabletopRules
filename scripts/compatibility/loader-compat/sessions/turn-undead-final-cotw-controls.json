@@ -1,0 +1,111 @@
+{
+  "name": "turn-undead-final-cotw-controls",
+  "description": "Guarded CotW control launches for native saves, channel acquisition and palette, and the cold pin save.",
+  "ownerMods": [
+    "CallOfTheWild"
+  ],
+  "fixtureSaves": [
+    "KMCS_AFTER_NORMAL_012_MODONLY.zks"
+  ],
+  "launches": [
+    {
+      "label": "mechanics-controls",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[turn-undead][initialize.complete]",
+          ";cotw=present"
+        ],
+        "absent": [
+          "[turn-undead][initialize.failed]",
+          "[turn-undead][publication.failed]",
+          "[turn-undead][cotw.unavailable]"
+        ]
+      },
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "kmgTurnUndead",
+            "label": "overlap",
+            "match": "final-overlap",
+            "continueOnFailure": true,
+            "timeoutSeconds": 75
+          },
+          {
+            "op": "kmgTurnUndead",
+            "label": "wall-and-mortal",
+            "match": "final-cotw-encounter",
+            "continueOnFailure": true,
+            "timeoutSeconds": 90
+          },
+          {
+            "op": "kmgTurnUndead",
+            "label": "resistance",
+            "match": "final-resistance-controls",
+            "timeoutSeconds": 135,
+            "continueOnFailure": true
+          },
+          {
+            "op": "kmgTurnUndead",
+            "label": "sources",
+            "match": "final-sources",
+            "timeoutSeconds": 135
+          }
+        ]
+      }
+    },
+    {
+      "label": "native-palette-and-pin",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[turn-undead][initialize.complete]",
+          ";cotw=present"
+        ]
+      },
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "kmgTurnUndead",
+            "label": "action-ui",
+            "match": "final-action-ui",
+            "timeoutSeconds": 155
+          }
+        ]
+      }
+    },
+    {
+      "label": "cold-native-pin",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[turn-undead][initialize.complete]",
+          ";cotw=present"
+        ]
+      },
+      "harness": {
+        "save": "$written:kmgturnundeadcotwpin",
+        "steps": [
+          {
+            "op": "expectLoadedFrom",
+            "match": "kmgturnundeadcotwpin"
+          },
+          {
+            "op": "kmgTurnUndead",
+            "label": "pinned-reload",
+            "match": "final-action-ui-reload",
+            "timeoutSeconds": 75
+          }
+        ]
+      }
+    }
+  ]
+}

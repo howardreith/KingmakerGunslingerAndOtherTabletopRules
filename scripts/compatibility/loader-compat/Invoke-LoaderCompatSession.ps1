@@ -298,7 +298,14 @@ try {
         if (Test-Path -LiteralPath $harnessResultPath) {
             $harnessResult = Get-Content -LiteralPath $harnessResultPath -Raw | ConvertFrom-Json
             $record.harness = $harnessResult.status
-            if ($launch.PSObject.Properties['expectHarnessFailure'] -and $launch.expectHarnessFailure) {
+            if ($launch.PSObject.Properties['expectTurnColdReloadControl']) {
+                $eventPath = Join-Path $launchDir 'harness\harness-events.jsonl'
+                $events = @(if (Test-Path -LiteralPath $eventPath) {
+                    Get-Content -LiteralPath $eventPath | ForEach-Object { ConvertFrom-Json -InputObject $_ }
+                })
+                $record.expectedTurnColdReloadControl = $launch.expectTurnColdReloadControl
+                $record.problems += @(Get-LcTurnColdReloadProblems $launch.expectTurnColdReloadControl $harnessResult $events)
+            } elseif ($launch.PSObject.Properties['expectHarnessFailure'] -and $launch.expectHarnessFailure) {
                 # This launch must end with the harness failing, its failure naming every listed text, and none of
                 # the listed steps (matched by "[label]") having run.
                 $record.expectedHarnessFailure = @($launch.expectHarnessFailure)

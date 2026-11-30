@@ -1,0 +1,123 @@
+{
+  "name": "turn-undead-final-vanilla-controls-and-ui",
+  "description": "Guarded vanilla control launches for native turn-based flight, source acquisition and presentation.",
+  "ownerMods": [],
+  "fixtureSaves": [
+    "KMCS_AFTER_NORMAL_012_MODONLY.zks"
+  ],
+  "launches": [
+    {
+      "label": "turn-based-flight",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "kmgTurnUndead",
+            "label": "turn-based",
+            "match": "final-turn-based",
+            "timeoutSeconds": 100
+          }
+        ]
+      }
+    },
+    {
+      "label": "partly-spent-level-up",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "kmgTurnUndead",
+            "label": "sources",
+            "match": "final-sources",
+            "timeoutSeconds": 120
+          }
+        ]
+      }
+    },
+    {
+      "label": "native-feat-rows",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "kmgTurnUndead",
+            "label": "feat-ui",
+            "match": "final-feat-ui",
+            "continueOnFailure": true,
+            "timeoutSeconds": 65
+          },
+          {
+            "op": "kmgTurnUndead",
+            "label": "unavailable-feat-ui",
+            "match": "final-feat-ui-ineligible",
+            "timeoutSeconds": 65
+          }
+        ]
+      }
+    },
+    {
+      "label": "native-palette-and-sheet",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "kmgTurnUndead",
+            "label": "action-ui",
+            "match": "final-action-ui",
+            "timeoutSeconds": 100
+          }
+        ]
+      }
+    },
+    {
+      "label": "write-mid-effect",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "kmgTurnUndead",
+            "label": "seed",
+            "match": "final-save",
+            "timeoutSeconds": 160
+          }
+        ]
+      }
+    },
+    {
+      "label": "load-mid-effect",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "harness": {
+        "save": "$written:kmgturnundeadmid",
+        "steps": [
+          {
+            "op": "expectLoadedFrom",
+            "match": "kmgturnundeadmid"
+          },
+          {
+            "op": "kmgTurnUndead",
+            "label": "reload",
+            "match": "final-reload",
+            "timeoutSeconds": 65
+          }
+        ]
+      }
+    }
+  ]
+}

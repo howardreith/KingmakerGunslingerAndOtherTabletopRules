@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using Kingmaker;
@@ -34,6 +35,9 @@ namespace KmgLoaderCompatHarness
         private int quitCountdown = -1;
         private PanelProbe panelProbe;
         private LoadObserver loadObserver;
+        private TurnUndeadProbe.ColdLoadObservation turnColdLoad;
+        private bool turnColdLoadStepIsolationFailed;
+        private bool abortActiveColdReload;
         private bool saveRequested;
         private bool saveCompleted;
         private long savedMoney;
@@ -67,9 +71,10 @@ namespace KmgLoaderCompatHarness
             }
 
             if (stage == Stage.Finished) return;
-            if (Now - startedAt > request.TimeoutSeconds)
+            if (abortActiveColdReload || Now - startedAt > request.TimeoutSeconds)
             {
-                Finish(false, "run timeout after " + request.TimeoutSeconds + "s at stage " + stage + " step " + stepIndex);
+                string timeout = abortActiveColdReload ? "controlled run timeout" : "run timeout after " + request.TimeoutSeconds + "s";
+                Finish(false, timeout + " at stage " + stage + " step " + stepIndex);
                 return;
             }
 
@@ -82,6 +87,7 @@ namespace KmgLoaderCompatHarness
                     if (!LoadingProcess.Instance.IsLoadingInProcess && Game.Instance.CurrentlyLoadedArea != null &&
                         Game.Instance.Player != null && Game.Instance.CurrentMode != Kingmaker.GameModes.GameModeType.None)
                     {
+                        turnColdLoad?.MarkLoadComplete();
                         Enter(Stage.Settling);
                         evidence.Event("saveLoaded", Game.Instance.CurrentlyLoadedArea.name);
                     }
@@ -116,6 +122,16 @@ namespace KmgLoaderCompatHarness
             }
 
             string path = Path.Combine(Game.Instance.SaveManager.SavePath, request.Save);
+            if (request.Steps.Any(IsTurnColdReload))
+            {
+                const string suffix = "_kmgturnundeadmid.zks";
+                if (!request.Save.EndsWith(suffix, StringComparison.OrdinalIgnoreCase))
+                {
+                    Finish(false, "Turn Undead cold observation requires the named disposable mid-effect save");
+                    return;
+                }
+                turnColdLoad = new TurnUndeadProbe.ColdLoadObservation();
+            }
             SaveInfo save = Game.Instance.SaveManager.LoadZipSave(path);
             if (save == null)
             {
@@ -185,20 +201,8 @@ namespace KmgLoaderCompatHarness
                 }
             }
 
-            ((JArray)result["steps"]).Add(new JObject
-            {
-                ["step"] = step.ToString(), ["status"] = status.ToString(), ["failure"] = stepFailure, ["expectedFailure"] = expectedFailure,
-                ["isolationRestored"] = isolationRestored
-            });
-            if (status == StepStatus.Failed)
-            {
-                evidence.Event("stepFailed", step + ": " + stepFailure);
-                deferredFailures.Add(step + ": " + stepFailure);
-            }
-            else
-            {
-                evidence.Event("stepDone", step.ToString());
-            }
+            RecordStep(step, status, expectedFailure, isolationRestored);
+            if (status == StepStatus.Failed) deferredFailures.Add(step + ": " + stepFailure);
 
             if (ProbeSlot.Decide(status == StepStatus.Failed, step.ContinueOnFailure, isolationRestored) == StepContinuation.StopLaunch)
             {
@@ -214,6 +218,25 @@ namespace KmgLoaderCompatHarness
 
             stepIndex++;
             stepBegun = false;
+        }
+
+        private void RecordStep(HarnessStep step, StepStatus status, string expectedFailure, bool isolationRestored)
+        {
+            var stepResult = new JObject
+            {
+                ["step"] = step.ToString(), ["status"] = status.ToString(), ["failure"] = stepFailure, ["expectedFailure"] = expectedFailure,
+                ["isolationRestored"] = isolationRestored
+            };
+            if (IsTurnColdReload(step)) stepResult["coldObserverOwnedAfterCleanup"] = turnColdLoad != null;
+            ((JArray)result["steps"]).Add(stepResult);
+            if (status == StepStatus.Failed)
+            {
+                evidence.Event("stepFailed", step + ": " + stepFailure);
+            }
+            else
+            {
+                evidence.Event("stepDone", step.ToString());
+            }
         }
 
         /// <summary>The identity a step's probe and its result are kept under: the step's position and its result key.</summary>
@@ -252,7 +275,9 @@ namespace KmgLoaderCompatHarness
                 timedBuffProbe = null;
             }
 
-            ProbeOutcome ended = probes.Terminate(StepIdentity(step), stepFailure ?? "the step ended without its probe's verdict");
+            string identity = StepIdentity(step);
+            ProbeOutcome ended = probes.Terminate(identity, stepFailure ?? "the step ended without its probe's verdict");
+            if (IsTurnColdReload(step)) ended = EndTurnColdLoad(ended, identity, stepFailure);
             if (ended != null)
             {
                 RecordProbe(ended);
@@ -272,7 +297,7 @@ namespace KmgLoaderCompatHarness
                 status = StepStatus.Failed;
             }
 
-            return probes.IsolationRestored;
+            return probes.IsolationRestored && !turnColdLoadStepIsolationFailed;
         }
 
         private StepStatus Fail(string message)
@@ -543,6 +568,29 @@ namespace KmgLoaderCompatHarness
                     ProbeOutcome outcome = probes.Poll(identity);
                     if (outcome == null) return StepStatus.Running;
                     RecordProbe(outcome);
+                    return outcome.Passed ? StepStatus.Done : Fail(outcome.Failure);
+                }
+
+                case "kmgTurnUndead":
+                {
+                    // Turn Undead mission: "match" is the mode (see TurnUndeadProbes.cs).
+                    string identity = StepIdentity(step);
+                    bool abortControl = IsTurnColdReload(step) && step.Type == "cold-abort-disposal-failure";
+                    if (!probes.IsActive)
+                    {
+                        var cold = IsTurnColdReload(step) ? turnColdLoad : null;
+                        if ((abortControl || step.Type == "cold-disposal-failure") && cold != null) cold.InjectDisposalFailure();
+                        probes.Begin(identity, new TurnUndeadProbe(step.Match, evidence.Directory, cold));
+                    }
+                    ProbeOutcome outcome = probes.Poll(identity);
+                    if (outcome == null)
+                    {
+                        // Exercise the run deadline path on the next frame, with the reload probe still active.
+                        abortActiveColdReload = abortControl;
+                        return StepStatus.Running;
+                    }
+                    // EndStepProbes records the definitive outcome, including pre-load observer cleanup.
+                    if (!IsTurnColdReload(step)) RecordProbe(outcome);
                     return outcome.Passed ? StepStatus.Done : Fail(outcome.Failure);
                 }
 
@@ -1067,22 +1115,79 @@ namespace KmgLoaderCompatHarness
             return progress == LoadProgress.Complete ? StepStatus.Done : Fail(loadObserver.Describe(progress));
         }
 
+        private static bool IsTurnColdReload(HarnessStep step) => step.Op == "kmgTurnUndead" && step.Match == "final-reload";
+
+        private ProbeOutcome EndTurnColdLoad(ProbeOutcome outcome, string identity, string testFailure)
+        {
+            if (turnColdLoad == null) return outcome;
+
+            // The launch owns the pre-load observer across preparation. Include its release in the reload verdict.
+            CleanupReport cold = ProbeCleanup.RunAll(new[]
+            {
+                new KeyValuePair<string, Action>("Turn Undead cold observer", ReleaseTurnColdLoad)
+            });
+            turnColdLoadStepIsolationFailed |= !cold.Restored;
+            var cleanup = new CleanupReport();
+            if (outcome != null)
+            {
+                cleanup.Attempted.AddRange(outcome.Cleanup.Attempted);
+                cleanup.Failures.AddRange(outcome.Cleanup.Failures);
+            }
+            cleanup.Attempted.AddRange(cold.Attempted);
+            cleanup.Failures.AddRange(cold.Failures);
+            return new ProbeOutcome(identity, outcome?.Result, outcome?.TestFailure ?? testFailure, cleanup);
+        }
+
+        private void ReleaseTurnColdLoad()
+        {
+            if (turnColdLoad == null) return;
+            turnColdLoad.Dispose();
+            turnColdLoad = null;
+            result["turnColdLoadReleased"] = true;
+        }
+
         public void Finish(bool passed, string failure)
         {
             if (stage == Stage.Finished) return;
+            HarnessStep activeStep = stage == Stage.Steps && stepBegun && stepIndex < request.Steps.Count
+                ? request.Steps[stepIndex] : null;
             stage = Stage.Finished;
 
             // A run that ends while a probe is active (run timeout, harness exception) still releases what it owns.
-            ProbeOutcome left = probes.Abandon("the run ended: " + (failure ?? "no failure"));
+            string abort = "the run ended: " + (failure ?? "no failure");
+            ProbeOutcome left = probes.Abandon(abort);
             if (left != null)
             {
-                RecordProbe(left);
                 passed = false;
-                failure = (failure == null ? string.Empty : failure + " || ") + "probe of step " + left.Owner + " was active when the run ended" +
-                    (left.IsolationRestored ? string.Empty : ": " + left.Failure);
+                if (activeStep != null && IsTurnColdReload(activeStep) && left.Owner == StepIdentity(activeStep))
+                {
+                    left = EndTurnColdLoad(left, left.Owner, abort);
+                    stepFailure = left.Failure;
+                    RecordProbe(left);
+                    RecordStep(activeStep, StepStatus.Failed, null, left.IsolationRestored);
+                    if (!left.IsolationRestored) evidence.Event("isolationNotRestored", activeStep.ToString());
+                    deferredFailures.Add(activeStep + ": " + stepFailure);
+                    failure = string.Join(" || ", deferredFailures.ToArray());
+                }
+                else
+                {
+                    RecordProbe(left);
+                    failure = (failure == null ? string.Empty : failure + " || ") + "probe of step " + left.Owner + " was active when the run ended" +
+                        (left.IsolationRestored ? string.Empty : ": " + left.Failure);
+                }
             }
 
-            result["isolationRestored"] = probes.IsolationRestored;
+            bool coldLoadReleased = true;
+            bool stillOwned = turnColdLoad != null;
+            try { ReleaseTurnColdLoad(); }
+            catch (Exception exception)
+            {
+                coldLoadReleased = false;
+                passed = false;
+                failure = (failure == null ? string.Empty : failure + " || ") + "Turn Undead cold observer release: " + exception.Message;
+            }
+            if (stillOwned) result["turnColdLoadReleasedAtLaunchEnd"] = coldLoadReleased;
+            result["isolationRestored"] = probes.IsolationRestored && !turnColdLoadStepIsolationFailed && coldLoadReleased;
             result["status"] = passed ? "passed" : "failed";
             result["failure"] = failure;
             result["finishedUtc"] = DateTime.UtcNow.ToString("o");

@@ -1,0 +1,206 @@
+{
+ "schema": "kmg.turn-undead.cold-reload-initial-check.v1",
+ "producerCommit": "fb58a841cc2ab7a526498ed5af62cbd886acdd2a",
+ "candidateBuildDuration": "299.9 s",
+ "gameVersion": "2.1.7b",
+ "gameAssemblySha256": "3b6450ffec440e296e586f71c711b195aed144b28d53e1cbb29406d18fef5afb",
+ "candidateZipSha256": "82429c10eb1cab4a414ae639538cb316f76af3bdb0aa4ee4d8427fb190284f8d",
+ "validControls": {
+  "sessionId": "20261130T161137Z-umm-0.31.1-turn-undead-cold-load-retained-seed",
+  "status": "PASS",
+  "scenarioPassed": true,
+  "git": "fb58a841cc2ab7a526498ed5af62cbd886acdd2a",
+  "ownerIntegrity": "verified",
+  "ownership": "completed",
+  "transactionSucceeded": true,
+  "registryRestored": true,
+  "ownerInstallUnchanged": true,
+  "ownerSavesUnchanged": true,
+  "sessionReceiptSha256": "2699d9ce9a8475895a887fa5069505196e2c2c102ef18adf2c86cdbd23d15574",
+  "guardedRecipeSha256": "9736034f8f0e64fdf0b1a03b5d38cbb564dbc28cdadfd014d8e6c138c8d8883f",
+  "harnessSha256": "dea86266138867625074ef9bc35ad9822472bca15b4bfcd5abc180e4045086a2",
+  "launches": [
+   {"label": "01-trace-cold-load", "verdict": "PASS", "harness": "passed", "seconds": 79, "harnessResultSha256": "44e953c87ecd3d50a0b63b15ddd46026ea877802377ad1c323a58294a8c8cf39", "problems": []},
+   {"label": "02-reload-timeout", "verdict": "PASS", "harness": "failed", "seconds": 72, "harnessResultSha256": "c60a0aa2067c805298c5dbd01c622ea36f51e9674d8aca1277743d40e8d42dfa", "problems": []},
+   {"label": "03-reload-disposal-failure", "verdict": "PASS", "harness": "failed", "seconds": 82, "harnessResultSha256": "a933f5d3d58e8cc9e8dfd0d66420c3485b7c1ff75620c4b62d51ebdba6df8477", "problems": []},
+   {"label": "04-reload-abort", "verdict": "PASS", "harness": "failed", "seconds": 72, "harnessResultSha256": "dba297e5ddffc2337bac253d371d483a8157ad3fe2c5bd61b309418991083712", "problems": []}
+  ],
+  "coldLoadObservation": {
+   "armedUtc": "2026-11-30T16:12:50.6196682Z",
+   "loadCompleteUtc": "2026-11-30T16:12:57.7378947Z",
+   "endUtc": "2026-11-30T16:13:06.8572246Z",
+   "covered": true,
+   "eventsAtLoadComplete": 0,
+   "overflow": false,
+   "mindlessId": "2389ef61-7d7b-4873-8ba5-ca6fb6b7a921",
+   "intelligentId": "34890c70-0a2b-4a46-96c9-19a3bdb1b93f",
+   "savesOnTargets": [
+    {
+     "unit": "34890c70-0a2b-4a46-96c9-19a3bdb1b93f",
+     "type": "Will",
+     "dc": 12,
+     "natural": 3,
+     "total": -97,
+     "passed": false,
+     "sourceAbility": "8ec33a2aab964efc8b02448c2a3257c0",
+     "reason": "fact:230ec4917d7d4ec0b0c8f58f4e5c81e3",
+     "seq": 1,
+     "what": "save",
+     "gameSeconds": 43243.5
+    }
+   ],
+   "initialTurnSaves": [],
+   "mindlessRecoveries": [],
+   "intelligentRecoveries": [
+    {
+     "unit": "34890c70-0a2b-4a46-96c9-19a3bdb1b93f",
+     "type": "Will",
+     "dc": 12,
+     "natural": 3,
+     "total": -97,
+     "passed": false,
+     "sourceAbility": "8ec33a2aab964efc8b02448c2a3257c0",
+     "reason": "fact:230ec4917d7d4ec0b0c8f58f4e5c81e3",
+     "seq": 1,
+     "what": "save",
+     "gameSeconds": 43243.5
+    }
+   ],
+   "expectedTickGameSeconds": 43243.489,
+   "passed": true
+  },
+  "nativeLoadEvents": [{"utc": "2026-11-30T16:12:50.6196682Z", "t": 58.13834, "event": "loadSave", "detail": "Manual_1_kmgturnundeadmid.zks"}, {"utc": "2026-11-30T16:12:57.7378947Z", "t": 65.2563553, "event": "saveLoaded", "detail": "JamandisMansionThroneroom"}],
+  "nativeLoadEventsSha256": "511bce39d530cb13567a2d0c3bc6dce257353a6d9084b66939a200a85710e8d1",
+  "retainedSeed": {
+   "sessionId": "20261130T153919Z-umm-0.31.1-turn-undead-cold-load-coverage",
+   "producerCommit": "bf50dc5789ae9294c81fe11b0049a662a314ef10",
+   "saveFileName": "Manual_1_kmgturnundeadmid.zks",
+   "sourceSha256": "3003b45be45fe12401abad8aaa1ca1600d8fb11ecb9690f17cbd9dce8942f332",
+   "disposableCopyAfterReloadsSha256": "4f164a7b1ac209f9defe7fc42ac3efe651304c0c78a82c34e433b1bf2860aa36",
+   "onlyChangedSaveMember": "header.json",
+   "onlyChangedHeaderField": "LoadedTimes",
+   "loadedTimes": {"source": 4, "afterReloads": 8},
+   "matchedCasterPoolPinSourceAndClassifications": true,
+   "remainingDurationComparison": {"mindless": {"expectedSeconds": 57.12, "observedSeconds": 57.12}, "intelligent": {"expectedSeconds": 57.12, "observedSeconds": 57.12}}
+  }
+ },
+ "missingSavedPin": {
+  "sessionId": "20261130T160554Z-umm-0.31.1-turn-undead-cold-load-missing-pin-control",
+  "status": "FAIL",
+  "scenarioPassed": false,
+  "git": "fb58a841cc2ab7a526498ed5af62cbd886acdd2a",
+  "ownerIntegrity": "verified",
+  "ownership": "completed",
+  "transactionSucceeded": true,
+  "registryRestored": true,
+  "ownerInstallUnchanged": true,
+  "ownerSavesUnchanged": true,
+  "sessionReceiptSha256": "cb1d85231893605011d1daa43ddc48ae1d4ebcc0fcf04139e5b4d7c04027e2cb",
+  "guardedRecipeSha256": "4574665a1cb3ffc3c5cba5c9736995d036e72dd04e6a53e537fb90df3d4bfda9",
+  "controlRecipe": {
+   "name": "turn-undead-cold-load-missing-pin-control",
+   "description": "The native saved pin is intentionally absent. The ordinary abort expectation must reject the independent initial reload failure.",
+   "ownerMods": [],
+   "fixtureSaves": ["KMCS_AFTER_NORMAL_012_MODONLY.zks"],
+   "launches": [
+    {"label": "write-mid-effect", "gameArguments": ["locale=enGB"], "harness": {"save": "KMCS_AFTER_NORMAL_012_MODONLY.zks", "steps": [{"op": "kmgTurnUndead", "label": "seed", "match": "final-save-unpinned", "timeoutSeconds": 160}]}},
+    {
+     "label": "reload-abort",
+     "gameArguments": ["locale=enGB"],
+     "expectTurnColdReloadControl": "abort",
+     "harness": {
+      "save": "$written:kmgturnundeadmid",
+      "steps": [
+       {"op": "expectLoadedFrom", "match": "kmgturnundeadmid"},
+       {"op": "kmgTurnUndead", "label": "abort", "match": "final-reload", "type": "cold-abort-disposal-failure", "timeoutSeconds": 65, "continueOnFailure": true},
+       {"op": "wait", "label": "after-abort", "seconds": 0}
+      ]
+     }
+    }
+   ]
+  },
+  "seed": {"rawSha256": "a0352f243cfbe84be6e35294697c659517b7ac09b12c2b64dfbe4f884454b841", "saveFinished": true, "saved": {"feat": true, "grants": 1, "pin": null, "pinSlot": 11, "casterId": "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae", "pool": 2}},
+  "load": {
+   "rawSha256": "b44bdbee7fa8a4d3ffac68158b3f65ed7138083a2123d8e1362b7b5970e68a00",
+   "rawEventsSha256": "f50c0c1e5cc6f159de2f5ec7065843b192fc19618c8647bb60f728d4c54d935a",
+   "qualified": false,
+   "guardProblems": [
+    "Turn cold reload [abort] has an unexpected launch failure, isolation or release/retry outcome: kmgTurnUndead[abort](final-reload): fresh load lost the matching Turn hotbar binding; cleanup failed: Turn Undead cold observer: InvalidOperationException: controlled cold observer disposal failure || kmgTurnUndead[abort](final-reload): the launch stops here; what the step's probe owned could not all be released",
+    "Turn cold reload [abort] has an unexpected step verdict or retained observer ownership",
+    "Turn cold reload [abort] has an unexpected termination failure or cleanup report: Turn Undead cold observer: InvalidOperationException: controlled cold observer disposal failure",
+    "Turn cold reload [abort] has an unexpected continuation event sequence"
+   ],
+   "events": [
+    {"utc": "2026-11-30T16:08:37.7709583Z", "t": 57.03011, "event": "loadSave", "detail": "Manual_1_kmgturnundeadmid.zks"},
+    {"utc": "2026-11-30T16:08:44.9894035Z", "t": 64.24805, "event": "saveLoaded", "detail": "JamandisMansionThroneroom"},
+    {"utc": "2026-11-30T16:08:47.0317343Z", "t": 66.29084, "event": "stepBegin", "detail": "expectLoadedFrom(kmgturnundeadmid)"},
+    {"utc": "2026-11-30T16:08:47.0417339Z", "t": 66.3009338, "event": "stepDone", "detail": "expectLoadedFrom(kmgturnundeadmid)"},
+    {"utc": "2026-11-30T16:08:47.0643882Z", "t": 66.3236, "event": "stepBegin", "detail": "kmgTurnUndead[abort](final-reload)"},
+    {
+     "utc": "2026-11-30T16:08:47.0903845Z",
+     "t": 66.349205,
+     "event": "stepFailed",
+     "detail": "kmgTurnUndead[abort](final-reload): fresh load lost the matching Turn hotbar binding; cleanup failed: Turn Undead cold observer: InvalidOperationException: controlled cold observer disposal failure"
+    },
+    {"utc": "2026-11-30T16:08:47.0913846Z", "t": 66.3496552, "event": "isolationNotRestored", "detail": "kmgTurnUndead[abort](final-reload)"}
+   ],
+   "loaded": {"feat": true, "grants": 1, "pin": null, "pinSlot": 11, "turnAction": "8ec33a2aab964efc8b02448c2a3257c0", "casterId": "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae", "pool": 2},
+   "observedSameSavedTargets": true,
+   "enteredRecoveryWait": false,
+   "status": "failed",
+   "failure": "kmgTurnUndead[abort](final-reload): fresh load lost the matching Turn hotbar binding; cleanup failed: Turn Undead cold observer: InvalidOperationException: controlled cold observer disposal failure || kmgTurnUndead[abort](final-reload): the launch stops here; what the step's probe owned could not all be released",
+   "isolationRestored": false,
+   "turnColdLoadReleasedAtLaunchEnd": true,
+   "steps": [
+    {"step": "expectLoadedFrom(kmgturnundeadmid)", "status": "Done", "failure": null, "expectedFailure": null, "isolationRestored": true},
+    {
+     "step": "kmgTurnUndead[abort](final-reload)",
+     "status": "Failed",
+     "failure": "fresh load lost the matching Turn hotbar binding; cleanup failed: Turn Undead cold observer: InvalidOperationException: controlled cold observer disposal failure",
+     "expectedFailure": null,
+     "isolationRestored": false,
+     "coldObserverOwnedAfterCleanup": true
+    }
+   ],
+   "termination": {
+    "step": "1|kmgTurnUndead_abort",
+    "testFailure": "fresh load lost the matching Turn hotbar binding",
+    "passed": false,
+    "isolationRestored": false,
+    "cleanupAttempted": [
+     "child probes",
+     "isolated CotW holders",
+     "isolated CotW fixture",
+     "live CotW publication unchanged",
+     "final turn combat",
+     "final presentation",
+     "pause flag",
+     "rule trace",
+     "area brains",
+     "awake registrations",
+     "disposable units",
+     "unit blueprint clones",
+     "Turn Undead cold observer"
+    ],
+    "cleanupFailures": ["Turn Undead cold observer: InvalidOperationException: controlled cold observer disposal failure"]
+   }
+  }
+ },
+ "failedFreshPinnedSeed": {
+  "sessionId": "20261130T160903Z-umm-0.31.1-turn-undead-cold-load-coverage",
+  "status": "FAIL",
+  "scenarioPassed": false,
+  "git": "fb58a841cc2ab7a526498ed5af62cbd886acdd2a",
+  "ownerIntegrity": "verified",
+  "ownership": "completed",
+  "transactionSucceeded": true,
+  "registryRestored": true,
+  "ownerInstallUnchanged": true,
+  "ownerSavesUnchanged": true,
+  "sessionReceiptSha256": "c783a82124600ac99975f47db145b7a7d4b164437ec0a8261c25ddf948655102",
+  "harnessResultSha256": "3805ba30c8cb4e9876286b49609d37a0df2652f66bf7f9c556042fdaa21b9cc9",
+  "testFailure": "both native targets must fail and still have Turn at the save boundary",
+  "blockedReloads": ["02-trace-cold-load", "03-reload-timeout", "04-reload-disposal-failure", "05-reload-abort"],
+  "nativeIntelligentInitialSave": {"unit": "af3282de-c8f7-4994-880b-7a651c00853c", "type": "Will", "dc": 12, "natural": 20, "total": -78, "passed": true, "sourceAbility": "8ec33a2aab964efc8b02448c2a3257c0", "reason": "context", "seq": 2, "what": "save", "gameSeconds": 43235.26}
+ }
+}

@@ -1,0 +1,24 @@
+{
+  "name": "turn-undead-final-cotw",
+  "description": "Final guarded Call of the Wild fixture for Turn Undead. Exercise real saves with provider DC modifiers and preserve the existing wizard and channel actions.",
+  "ownerMods": ["CallOfTheWild"],
+  "fixtureSaves": ["KMCS_AFTER_NORMAL_012_MODONLY.zks"],
+  "launches": [
+    {
+      "label": "final-cotw",
+      "gameArguments": ["locale=enGB"],
+      "expectLog": {
+        "present": ["[turn-undead][initialize.complete]", ";cotw=present"],
+        "absent": ["[turn-undead][initialize.failed]", "[turn-undead][publication.failed]", "[turn-undead][cotw.unavailable]"]
+      },
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          { "op": "kmgTurnUndead", "label": "census", "match": "final-census", "continueOnFailure": true, "timeoutSeconds": 60 },
+          { "op": "kmgTurnUndead", "label": "encounter", "match": "final-cotw-encounter", "continueOnFailure": true, "timeoutSeconds": 90 },
+          { "op": "kmgTurnUndead", "label": "wizard", "match": "final-wizard", "timeoutSeconds": 90 }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,157 @@
+{
+  "B": "da200b9e3f791678c42586ed2c11e0e9882dd121",
+  "H": "35580ce4a75a4af662f155d28972b6774132ed09",
+  "M": "52755b617c79328a972ae5b74bc05784422e332d",
+  "amendment_revision": null,
+  "amendment_sha256": "none",
+  "checkpoint_id": "native-contract-and-first-turn",
+  "checkpoint_type": "intermediate",
+  "fatal": false,
+  "guidance_revision": null,
+  "guidance_sha256": "none",
+  "invocation": {
+    "completed": true,
+    "duration_s": 667.9,
+    "errors": [],
+    "exit_code": 0,
+    "failed": false,
+    "observed": {
+      "approval_policy": "never",
+      "cli_version": "0.172.0",
+      "network": "restricted",
+      "observed_effort": "max",
+      "observed_model": "gpt-6.2-astra",
+      "plan_type": "pro",
+      "rollout_found": true,
+      "sandbox": "read-only",
+      "source": "Codex session rollout (CLI-recorded thread settings; not model-authored)",
+      "subagent_suspected": false,
+      "turn_efforts": [
+        "max"
+      ],
+      "turn_models": [
+        "gpt-6.2-astra"
+      ],
+      "usage": {
+        "cache_write_input_tokens": 0,
+        "cached_input_tokens": 1600384,
+        "input_tokens": 1725650,
+        "output_tokens": 19058,
+        "reasoning_output_tokens": 12217,
+        "total_tokens": 1744708
+      }
+    },
+    "requested": {
+      "effort": "max",
+      "model": "gpt-6.2-astra",
+      "sandbox": "read-only"
+    },
+    "thread_id": "01a22a64-a0a6-7270-af70-8d19cb61fb25",
+    "timed_out": false
+  },
+  "mission": {
+    "id": "turn-undead",
+    "sha256": "922db1ff5db5e00d73f662f8a76a386a1ce8302f88f56d793534269b830598ef"
+  },
+  "ok": true,
+  "path": "C:\\Dev\\KingmakerGunslingerLab\\agent-review-state\\kmg-codex-turn-undead-20261129123832-cc13\\rounds\\r04\\envelope-1.json",
+  "pr": 230,
+  "project_sha256": "f7716b77e768a15bbafafbe36bd3702c7ab50fcca11f212bdfe41566f8135adc",
+  "protocol": "agent-review.v1",
+  "publication": "r04-review",
+  "published": [
+    {
+      "comment_id": 7267654540,
+      "of": 1,
+      "part": 1,
+      "url": "https://github.com/howardreith/KingmakerGunslingerAndOtherTabletopRules/pull/230#issuecomment-7267654540"
+    }
+  ],
+  "raw_result_if_rejected": null,
+  "reasons": [],
+  "repository": "howardreith/KingmakerGunslingerAndOtherTabletopRules",
+  "request_id": "kmg-codex-turn-undead-20261129123832-cc13-r04-00a260",
+  "response_sha256": "b243b06795dcb4d1a9cf41f0a54c2bbe89b4eaec868773b1f880da6be3720af6",
+  "result": {
+    "candidate_commit": "35580ce4a75a4af662f155d28972b6774132ed09",
+    "checkpoint_id": "native-contract-and-first-turn",
+    "checkpoint_type": "intermediate",
+    "decision": "checkpoint_passed",
+    "decision_rationale": "Both round-three defects are fixed. The registration loop checks the live localization packs before every factory invocation, and both levels of the late-baseline control preserve independent test failures. The focused gate, restored registration transaction and retained native cleric cast satisfy the intermediate exit conditions.",
+    "evidence_assessment": {
+      "executed_verification": [
+        "The controller receipt for 35580ce4a records successful production compilation and 25 of 25 focused Turn Undead tests passing in 4.6 seconds, including the retained late-baseline replay.",
+        "Guarded CotW run 20261130T025441Z records all three steps passing on producer 94400f1b6. All ten ordinary registration cases reached their expected outcomes. Transaction 73d8e094bf244d93977feccb207fde9f records matching registry hashes, verified owner installation integrity and all 95 owner save files unchanged.",
+        "Retained vanilla run 20261129T031853Z on producer 03b3c5159 records a successful cleric cast, one channel use spent from 6 to 5, and a skeleton failing its initial Will save at DC 15. Its distance from the caster increased from 2.03 m to 13.81 m over the 13-second sample.",
+        "Read-only hash checks matched both production art masters to the supplied originals and both runtime PNGs to their recorded export hashes."
+      ],
+      "inspected": [
+        "The enrolled mission, acceptance matrix, repository validation instructions, prior findings and controller receipt.",
+        "The 72a7d8028..35580ce4a repair diff, both registration wrapper levels, the shared verdict functions, the retained-record test and LocalizationService.RegisterInPack.",
+        "The installed-reference contract extracts, native run records, classification policy, source costs, submenu placement and icon consumers."
+      ],
+      "limitations": [
+        "This read-only review used the controller receipt and committed native projections. The raw game logs and binaries remained in the lab.",
+        "The latest registration run used the candidate's parent, 94400f1b6. Only documentation and evidence files changed between that producer and the reviewed commit. The first-turn observation retains its separate producer identity."
+      ],
+      "required_gaps": [],
+      "source_inspection_only": [
+        "The unconditional live-pack check is inside the registration loop after each frame yield. The missing-Duration control exercises the same checker and invocation decision through a second call on private input.",
+        "The product source and first-turn probe are unchanged from the retained vanilla producer. The implementation uses the native Frightened condition and an owned effect with intelligent-only repeat saves."
+      ]
+    },
+    "findings": [
+      {
+        "acceptance_ids": [
+          "TU-36"
+        ],
+        "actual": "The ordinary check reads the healthy live input. The fault branch then calls ObserveRegistrationText again with the private dictionary. Removing the ordinary call would leave this control green.",
+        "blocking_rationale": "The ordinary call is present at the correct point, and the guarded run demonstrates the shared check, stopped invocation and slot refusal. This is a weakness in future regression coverage.",
+        "blocks_readiness": false,
+        "category": "optional_polish",
+        "expected": "The missing-Duration control should also detect removal of the ordinary per-iteration check.",
+        "id": "R4-F1",
+        "location": {
+          "file": "tools/LoaderCompatHarness/TurnUndeadCotwProbes.cs",
+          "line": 1456
+        },
+        "priority": "P3",
+        "requested_correction": "When next editing this control, retain its independent check of the live baseline and pass the selected live or private input through one common pre-invocation call.",
+        "requested_evidence": "The existing control should show one completed registration and a refused second invocation through that common call site.",
+        "title": "The missing-Duration control can pass if the ordinary check is removed",
+        "trigger": "A later edit removes the unconditional ObserveRegistrationText call at line 1447 while leaving the private-input call in place."
+      }
+    ],
+    "prior_finding_assessments": [
+      {
+        "assessment": "fix_verified",
+        "finding_id": "R3-F1",
+        "rationale": "The loop rereads the applicable packs and required keys before invoking the factory. In the lateMissingDuration row, one healthy registration completed. The second invocation never started, the private CurrentPack key stayed absent, the cleanup report named KMG.TurnUndead.Duration and the slot refused its next Begin."
+      },
+      {
+        "assessment": "fix_verified",
+        "finding_id": "R3-F2",
+        "rationale": "Both wrapper levels now add independent assertions to their test verdicts. The focused replay accepted the recorded lateUnreadablePack row and surfaced the added cleric progression assertion when introduced at either level, with the same cleanup failure and slot refusal."
+      }
+    ],
+    "request_id": "kmg-codex-turn-undead-20261129123832-cc13-r04-00a260",
+    "round": 4,
+    "schema_version": "agent-review.review.v1",
+    "summary": {
+      "delivered_behavior": "The private cleric action spends its existing channel use and produces native flight after a failed Will save. The 2.1.7b contract records identify the four source bindings, the separate CotW paladin payment route, immunity and resistance seams, and the adaptation that frightened undead flee from visible enemies.",
+      "pending_later_phase_work": [
+        "Complete normal feat acquisition, remaining source and multiclass cases, the installed undead census, modifier and protection checks, turn-based execution and save/load coverage.",
+        "Verify the rendered feat, action, submenu, tooltip and hotbar consumers using both supplied icons.",
+        "Perform the authorized evidence-history cleanup at the scheduled idle boundary before the final candidate's gates and independent review."
+      ],
+      "remaining_owner_review": [
+        "Judge the two icons in their rendered game contexts and make the final acceptance decision after the remaining feature evidence is available."
+      ],
+      "scope_reviewed": "Round-four correction of the intermediate native-contract-and-first-turn checkpoint on draft PR #230.",
+      "unresolved_questions": []
+    }
+  },
+  "round": 4,
+  "validated_at": "2026-11-30T03:10:36Z",
+  "workflow_fingerprint": "5b0107bfee68638d44b1f508234f3879829b07098e547ab5e567bc2ba2a1b790"
+}
