@@ -1,0 +1,158 @@
+{
+  "B": "5adab6011f3f185ce0435d094d7fb70a2a0bac8c",
+  "H": "910b044bb7a0c648c2f54de6d290c72b7030f3d7",
+  "M": "52755b617c79328a972ae5b74bc05784422e332d",
+  "amendment_revision": 2,
+  "amendment_sha256": "e2794ae0a7999a1a655edf8b3b5255f0749a079b03de5624fec7a544ce996823",
+  "checkpoint_id": "final",
+  "checkpoint_type": "final",
+  "fatal": false,
+  "guidance_revision": null,
+  "guidance_sha256": "none",
+  "invocation": {
+    "completed": true,
+    "duration_s": 721.5,
+    "errors": [],
+    "exit_code": 0,
+    "failed": false,
+    "observed": {
+      "approval_policy": "never",
+      "cli_version": "0.172.0",
+      "network": "restricted",
+      "observed_effort": "max",
+      "observed_model": "gpt-6.2-astra",
+      "plan_type": "pro",
+      "rollout_found": true,
+      "sandbox": "read-only",
+      "source": "Codex session rollout (CLI-recorded thread settings; not model-authored)",
+      "subagent_suspected": false,
+      "turn_efforts": [
+        "max"
+      ],
+      "turn_models": [
+        "gpt-6.2-astra"
+      ],
+      "usage": {
+        "cache_write_input_tokens": 0,
+        "cached_input_tokens": 1740928,
+        "input_tokens": 1872614,
+        "output_tokens": 23391,
+        "reasoning_output_tokens": 13071,
+        "total_tokens": 1896005
+      }
+    },
+    "requested": {
+      "effort": "max",
+      "model": "gpt-6.2-astra",
+      "sandbox": "read-only"
+    },
+    "thread_id": "01a22d23-95bd-7eb2-9835-59487818f261",
+    "timed_out": false
+  },
+  "mission": {
+    "id": "turn-undead",
+    "sha256": "922db1ff5db5e00d73f662f8a76a386a1ce8302f88f56d793534269b830598ef"
+  },
+  "ok": true,
+  "path": "C:\\Dev\\KingmakerGunslingerLab\\agent-review-state\\kmg-codex-turn-undead-20261129123832-cc13\\rounds\\r09\\envelope-1.json",
+  "pr": 230,
+  "project_sha256": "f7716b77e768a15bbafafbe36bd3702c7ab50fcca11f212bdfe41566f8135adc",
+  "protocol": "agent-review.v1",
+  "publication": "r09-review",
+  "published": [
+    {
+      "comment_id": 7283933612,
+      "of": 1,
+      "part": 1,
+      "url": "https://github.com/howardreith/KingmakerGunslingerAndOtherTabletopRules/pull/230#issuecomment-7283933612"
+    }
+  ],
+  "raw_result_if_rejected": null,
+  "reasons": [],
+  "repository": "howardreith/KingmakerGunslingerAndOtherTabletopRules",
+  "request_id": "kmg-codex-turn-undead-20261129123832-cc13-r09-b37f8b",
+  "response_sha256": "5ba4eea19b29b97145476358c959f99f53278cb7a040942f6f3b9363fceb745a",
+  "result": {
+    "candidate_commit": "910b044bb7a0c648c2f54de6d290c72b7030f3d7",
+    "checkpoint_id": "final",
+    "checkpoint_type": "final",
+    "decision": "changes_required",
+    "decision_rationale": "Both round 8 fixes are verified. One defect remains. An interrupted reload can pass its guarded control after the probe has already detected a missing hotbar binding or an incorrect saved classification.\n\nContinuation for Codex\n\nMake the failed reload check reach the session verdict before the expected timeout or abort can consume it. Ending the probe when its initial snapshot fails validation would address the demonstrated case. Keep the isolation verdict tied to cleanup. Verify the correction with one missing-pin case and the retained valid controls. If the observer changes, rerun the affected guarded cold-load recipe and the focused gate. Reuse the accepted gameplay and presentation evidence with its original producers.",
+    "evidence_assessment": {
+      "executed_verification": [
+        "The controller receipt and matching log confirm production compilation and 25 of 25 Turn Undead tests passing on the submitted commit in 4.3 seconds. Receipt SHA-256 is 796e594907261685c3b340e5dbda7df5fddff8f59c04dec04f690a2df5909594.",
+        "Guarded run 153919Z records five launches on bf50dc5789ae9294c81fe11b0049a662a314ef10. Only documentation and evidence differ between that producer and the submitted head. Transaction 6fafce6d1c1245c7a60cc8f0263a5aa2 completed with registry restoration and verified owner installation and saves.",
+        "The normal reload recorded zero new initial saves, zero mindless recoveries and one owned intelligent recovery at DC 12. It occurred at game time 43243.52 against a scheduled 43243.489. The partly spent pool stayed at two uses.",
+        "I replayed the candidate reader against the three expected-failure controls from 153919Z. All three qualified. It rejected each of five altered outcomes covering a missing continuation, an extra cleanup error, an extra launch error, a failed retry and a forbidden step start. In separate timeout and abort replays, clearing the observed pin while retaining the feat and its grant produced zero reader problems.",
+        "I verified both supplied originals against the production sources, checked the 64\u00d764 and 128\u00d7128 RGBA exports against the runtime files, counted ten catalog consumers, and confirmed 29 mindless and 110 intelligent fixture identities, including all six amended martial cyclopes."
+      ],
+      "inspected": [
+        "The fixed request, mission, both owner amendments, acceptance matrix, repository review instructions, prior findings ledger and six-file correction diff.",
+        "HarnessRunner, ProbeSlot, TurnUndeadProbe.Poll and Release, FinalReload, the guarded session reader and recipe, and the 150823Z and 153919Z cleanup records.",
+        "The final acceptance index, retained vanilla and CotW gameplay and presentation records, classification reconciliation, icon catalog and capture references."
+      ],
+      "limitations": [
+        "Native conclusions use the retained guarded observations. The missing-pin counterexample was an in-memory reader replay. The actual 153919Z loads recorded the correct pin.",
+        "The foreground shell transcript and raw game captures are outside the review snapshot. The controller gate log and the capture identities are available in the supplied records."
+      ],
+      "required_gaps": [
+        "R9-F1 requires evidence that an already-detected reload failure causes the interrupted control to fail the guarded session."
+      ],
+      "source_inspection_only": [
+        "FinalReload records binding and classification failures before yielding. TurnUndeadProbe.Poll publishes those failures only when the iterator finishes. Release forwards cleanup outcomes on interruption."
+      ]
+    },
+    "findings": [
+      {
+        "acceptance_ids": [
+          "TU-25",
+          "TU-29",
+          "TU-36"
+        ],
+        "actual": "FinalReload adds the missing-binding error at line 217, then yields at line 226 to await recovery. Poll returns while the iterator is running. If the control interrupts here, the pending error never reaches the termination record. The adjacent saved-classification check has the same behavior. The candidate reader accepted both interrupted records with the pin cleared in memory.",
+        "blocking_rationale": "A fresh process can observe a failure of required save/load behavior and still earn a passing session verdict. A successful load in a different process cannot account for that observation.",
+        "blocks_readiness": true,
+        "category": "defect",
+        "expected": "A failed check made before the interruption reaches the guarded verdict. Any timeout and disposal outcomes that also occur remain identifiable.",
+        "id": "R9-F1",
+        "location": {
+          "file": "tools/LoaderCompatHarness/TurnUndeadFinalPersistence.cs",
+          "line": 226
+        },
+        "priority": "P2",
+        "requested_correction": "Finish the probe on a failed initial reload check before waiting for recovery, or preserve its accumulated failures through interruption and have the reader reject them.",
+        "requested_evidence": "Exercise the existing initial check with the feat and action present but the saved pin missing. Show that the guarded verdict identifies the binding failure and rejects the control. The valid timeout and abort records should still qualify.",
+        "title": "An interrupted reload can qualify after detecting a missing saved pin",
+        "trigger": "The timeout or abort launch restores both affected units and the cleric\u2019s Turn action, but its saved hotbar slot is empty when FinalReload inspects it."
+      }
+    ],
+    "prior_finding_assessments": [
+      {
+        "assessment": "fix_verified",
+        "finding_id": "R7-F1",
+        "rationale": "Finish now composes cold-observer disposal with the active reload outcome before recording the step. The 153919Z abort retained the run timeout and disposal exception, recorded the observer still owned and isolation false, and refused the next step. Launch-end retry released the observer while both recorded isolation verdicts stayed false."
+      },
+      {
+        "assessment": "fix_verified",
+        "finding_id": "R8-F1",
+        "rationale": "The session reader now checks the exact reported failure, termination, observer ownership, ordered continuation events and retry result. The retained 150823Z replays and independent 153919Z replays verify rejection of the altered outcomes named in R8-F1. R9-F1 occurs earlier, while a detected probe error is still awaiting publication."
+      }
+    ],
+    "request_id": "kmg-codex-turn-undead-20261129123832-cc13-r09-b37f8b",
+    "round": 9,
+    "schema_version": "agent-review.review.v1",
+    "summary": {
+      "delivered_behavior": "The retained evidence supports all four native channel sources, CotW\u2019s additional paladin payment route, friendly and hostile undead targeting, source-specific saves and costs, intelligent recovery, mindless expiry, flight in both combat modes, protections, persistence and both icon roles. The cleanup controls now distinguish release at the step boundary from successful retry at launch end.",
+      "pending_later_phase_work": [],
+      "remaining_owner_review": [
+        "Judge the supplied artwork in the retained [vanilla feat selection](<C:/Dev/KingmakerGunslingerLab/runtime-evidence/loader-compat/20261130T062054Z-umm-0.31.1-turn-undead-final-vanilla-controls-and-ui/03-native-feat-rows/harness/turn-undead-feat.png>) and [CotW action submenu](<C:/Dev/KingmakerGunslingerLab/runtime-evidence/loader-compat/20261130T061302Z-umm-0.31.1-turn-undead-final-cotw-controls/02-native-palette-and-pin/harness/turn-undead-palette.png>).",
+        "Make the final draft PR acceptance decision after the controller completes the review workflow."
+      ],
+      "scope_reviewed": "Final Turn Undead checkpoint on draft PR #230, with round 9 inspection focused on interrupted reloads, guarded verdicts and their effect on the accepted evidence.",
+      "unresolved_questions": []
+    }
+  },
+  "round": 9,
+  "validated_at": "2026-11-30T15:59:18Z",
+  "workflow_fingerprint": "5b0107bfee68638d44b1f508234f3879829b07098e547ab5e567bc2ba2a1b790"
+}
