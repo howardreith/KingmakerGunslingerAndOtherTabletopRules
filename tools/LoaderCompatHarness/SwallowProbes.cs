@@ -103,7 +103,8 @@ namespace KmgLoaderCompatHarness
             try
             {
                 IEnumerable<object> body = mode == "victims" ? Victims() : mode == "holders" ? Holders() : mode == "save" ? Save() : mode == "reload" ? Reload() :
-                    mode == "reach" ? Reach() : mode == "activeExpiry" ? ActiveExpiry() : mode == "saveCadence" ? SaveCadence() :
+                    mode == "reach" ? Reach(false) : mode == "reach-close" ? Reach(true) :
+                    mode == "activeExpiry" ? ActiveExpiry() : mode == "saveCadence" ? SaveCadence() :
                     mode == "c3bLifecycle" ? C3bLifecycle() : mode == "c3bSave" ? C3bSave() : mode == "c3bReload" ? C3bReload() :
                     mode == "c3cMulti" ? C3cMulti() : mode == "c3cReload" ? C3cReload() : null;
                 if (body == null) { problems.Add("unknown mode " + mode); yield break; }
@@ -1411,7 +1412,7 @@ namespace KmgLoaderCompatHarness
         /// native admission is read and a native save requested. Disclosed: worm BAB 100, hostile HP 100000 and brain
         /// off, Dominate Person granted at caster level 20 and DC 100.
         /// </summary>
-        private IEnumerable<object> Reach()
+        private IEnumerable<object> Reach(bool closeGeometry)
         {
             UnitEntityData main = Game.Instance.Player.MainCharacter.Value;
             var steps = new JArray();
@@ -1429,6 +1430,20 @@ namespace KmgLoaderCompatHarness
             object grab = grabType.GetMethod("Find", Any).Invoke(null, new object[] { worm });
             UnitEntityData hostile = null;
             Vector3 at = ObstacleAnalyzer.TraceAlongNavmesh(worm.Position, worm.Position + worm.OrientationDirection * 4f);
+            if (closeGeometry)
+            {
+                // Set up a bite in the caster's immediate lane. Let the game advance the
+                // worm, the attack, the maintain check and the spell command itself.
+                Vector3 forward = main.OrientationDirection;
+                Place(worm, ObstacleAnalyzer.TraceAlongNavmesh(main.Position, main.Position + forward * 2f));
+                at = ObstacleAnalyzer.TraceAlongNavmesh(main.Position, main.Position + forward * 4f);
+                result["lane"] = new JObject
+                {
+                    ["casterToWorm"] = Vector3.Distance(main.Position, worm.Position),
+                    ["casterToHostileSpawn"] = Vector3.Distance(main.Position, at),
+                    ["wormToHostileSpawn"] = Vector3.Distance(worm.Position, at)
+                };
+            }
             foreach (BlueprintUnit candidate in ResourcesLibrary.LibraryObject.GetAllBlueprints().OfType<BlueprintUnit>()
                 .Where(u => u.Faction != null && !u.Faction.Peaceful && u.Faction.AttackFactions != null && u.Faction.AttackFactions.Contains(main.Blueprint.Faction) &&
                     u.Size == Kingmaker.Enums.Size.Medium && !u.name.StartsWith("KMG_", StringComparison.Ordinal))
@@ -1462,18 +1477,32 @@ namespace KmgLoaderCompatHarness
             var attempts = new JArray();
             result["dominate"] = attempts;
             Kingmaker.UnitLogic.Commands.UnitUseAbility command = null;
-            for (int attempt = 0; attempt < 3 && hostile.Descriptor.Faction != main.Descriptor.Faction && !IsSwallowed(r, 0); attempt++)
+            for (int attempt = 0; attempt < (closeGeometry ? 1 : 3) &&
+                hostile.IsEnemy(main) && !IsSwallowed(r, 0); attempt++)
             {
                 granted.OverrideParams = new Kingmaker.UnitLogic.Abilities.AbilityParams { CasterLevel = 20, SpellLevel = 4, DC = 100 };
-                command = new Kingmaker.UnitLogic.Commands.UnitUseAbility(new Kingmaker.UnitLogic.Abilities.AbilityData(granted), new Kingmaker.Utility.TargetWrapper(hostile));
+                var ability = new Kingmaker.UnitLogic.Abilities.AbilityData(granted);
+                var target = new Kingmaker.Utility.TargetWrapper(hostile);
+                var observation = new JObject
+                {
+                    ["attempt"] = attempt, ["targetableWhenIssued"] = ability.CanTarget(target),
+                    ["distanceWhenIssued"] = Vector3.Distance(main.Position, hostile.Position),
+                    ["heldWhenIssued"] = IsHeld(r, 0)
+                };
+                command = new Kingmaker.UnitLogic.Commands.UnitUseAbility(ability, target);
                 command.IgnoreCooldown(TimeSpan.Zero);
                 main.Commands.Run(command);
                 foreach (object step in SettleGameTime(0.0, 20f, () => command.IsFinished)) yield return step;
-                attempts.Add(new JObject { ["attempt"] = attempt, ["result"] = command.Result.ToString(), ["hostileFaction"] = hostile.Descriptor.Faction.name,
-                    ["distance"] = Vector3.Distance(main.Position, hostile.Position), ["swallowedAlready"] = IsSwallowed(r, 0) });
+                observation["result"] = command.Result.ToString();
+                observation["finished"] = command.IsFinished;
+                observation["hostileFaction"] = hostile.Descriptor.Faction.name;
+                observation["stillEnemy"] = hostile.IsEnemy(main);
+                observation["distance"] = Vector3.Distance(main.Position, hostile.Position);
+                observation["swallowedAlready"] = IsSwallowed(r, 0);
+                attempts.Add(observation);
             }
             if (added && main.Descriptor.HasFact(dominate)) main.Descriptor.RemoveFact(dominate);
-            if (hostile.Descriptor.Faction != main.Descriptor.Faction) { problems.Add("reach: Dominate Person did not take the held enemy before the swallow (" + attempts.ToString(Formatting.None) + ")"); yield break; }
+            if (command == null || !command.IsFinished || hostile.IsEnemy(main)) { problems.Add("reach: Dominate Person did not take the held enemy before the swallow (" + attempts.ToString(Formatting.None) + ")"); yield break; }
             steps.Add("main character cast native Dominate Person on the held enemy (" + command.Result + ")");
             foreach (object step in SettleGameTime(0.0, 60f, () => IsSwallowed(r, 0) && !Game.Instance.Player.IsInCombat && Game.Instance.SaveManager.IsSaveAllowed())) yield return step;
             Game.Instance.IsPaused = true;
@@ -1485,6 +1514,8 @@ namespace KmgLoaderCompatHarness
             if (!allowed) { problems.Add("reach: native save admission refused with the swallow active"); yield break; }
             steps.Add("combat ended; the worm swallowed the dominated victim; native admission permits saving");
             ExpectSwallowed(r, 0, "reach.beforeSave");
+            Buff originalPayload = PayloadOf(r, 0);
+            var control = main.Descriptor.Buffs.RawFacts.OfType<Buff>().ToArray();
             seq = LastSeq;
             TimeSpan clock = Game.Instance.TimeController.GameTime;
             bool saved = false;
@@ -1497,6 +1528,13 @@ namespace KmgLoaderCompatHarness
             if (!saved) { problems.Add("reach: the native save did not complete"); yield break; }
             if (Game.Instance.TimeController.GameTime != clock) problems.Add("reach: the game clock changed during the paused save");
             ExpectSwallowed(r, 0, "reach.afterSave");
+            result["originalPayloadRetained"] = originalPayload != null &&
+                ReferenceEquals(originalPayload, PayloadOf(r, 0));
+            result["foreignBuffsRetained"] = control.All(buff => main.Descriptor.Buffs.RawFacts.Contains(buff));
+            result["foreignBuffCountBeforeSave"] = control.Length;
+            if (closeGeometry && (!(bool)result["originalPayloadRetained"] ||
+                control.Length == 0 || !(bool)result["foreignBuffsRetained"]))
+                problems.Add("reach: the live payload or the independent pre-save buff control was not preserved");
             created.Add(worm);
         }
 
