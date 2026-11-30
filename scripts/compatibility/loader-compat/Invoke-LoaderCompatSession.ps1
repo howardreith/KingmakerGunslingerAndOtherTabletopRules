@@ -45,6 +45,7 @@ param(
     [string]$CandidateDevelopmentPurpose,
     # Explicit worktree-local references for the pinned, save-free Suggestion profile.
     [string]$SuggestionReferenceRoot,
+    [string]$SuggestionCandidateProducerRoot,
     [switch]$HistoricalReleaseControl,
     [string]$HarnessDir,
     [string]$GameCopy = 'C:\Dev\KingmakerGunslingerLab\game-copies\loader-compat',
@@ -151,6 +152,10 @@ foreach ($required in @('SessionFile', 'LoaderProfile', 'CandidateZip', 'Harness
     if (-not $PSBoundParameters.ContainsKey($required)) { throw "-$required is required." }
 }
 $session = Get-Content -LiteralPath $SessionFile -Raw | ConvertFrom-Json
+if ($SuggestionCandidateProducerRoot -and
+    (Get-LcReportValue $session 'compatibilityProfile') -cne 'gunslinger-cowwithhat-suggestion') {
+    throw 'An explicit producer worktree is supported only for the pinned Suggestion profile.'
+}
 $copyRoot = Assert-LcGameCopy $GameCopy
 $paths = Get-LcCopyPaths $copyRoot
 $sessionId = [DateTime]::UtcNow.ToString('yyyyMMddTHHmmssZ') + '-' + $LoaderProfile + '-' + $session.name
@@ -158,7 +163,7 @@ $evidence = Join-Path $script:LcEvidenceRoot $sessionId
 $profileDir = Join-Path $evidence 'profile'
 
 # Everything checkable is checked before anything is acquired.
-$admitted = Assert-LcSessionInputs $CandidateZip $HarnessDir $CandidateDevelopmentPurpose -HistoricalReleaseControl:$HistoricalReleaseControl -HistoricalReleaseVersion $HistoricalReleaseVersion
+$admitted = Assert-LcSessionInputs $CandidateZip $HarnessDir $CandidateDevelopmentPurpose -HistoricalReleaseControl:$HistoricalReleaseControl -HistoricalReleaseVersion $HistoricalReleaseVersion -ProducerRoot $SuggestionCandidateProducerRoot
 try {
     $repoRoot = Split-Path (Split-Path (Split-Path $PSScriptRoot))
     $suggestionIntake = Resolve-LcSuggestionIntake $session $SessionFile $paths $admitted $SuggestionReferenceRoot $repoRoot
