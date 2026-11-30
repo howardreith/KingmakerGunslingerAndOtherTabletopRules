@@ -49,7 +49,7 @@ namespace KmgLoaderCompatHarness
             UnitEntityData actor = Gunslinger("ProjectileWitness", from, 1, 20);
             UnitEntityData target = SpawnHostile(actor, to);
             actor.IsBrainActive = false;
-            actor.Descriptor.Stats.BaseAttackBonus.BaseValue = 100;
+            actor.Stats.AdditionalAttackBonus.BaseValue = 100;
             target.IsBrainActive = false;
             target.Descriptor.State.AddCondition(UnitCondition.CantMove);
             target.Descriptor.Stats.HitPoints.AddModifier(5000, (GameLogicComponent)null, ModifierDescriptor.None);
@@ -65,6 +65,7 @@ namespace KmgLoaderCompatHarness
             row["weapon"] = item.name;
             row["weaponGuid"] = item.AssetGuid;
             row["control"] = firearm ? "production firearm" : "unmodified native heavy crossbow";
+            row["baseAttackBonus"] = actor.Stats.BaseAttackBonus.ModifiedValue;
             row["camera"] = camera.name;
             row["screenPixels"] = new JArray(Screen.width, Screen.height);
             row["requestedLaneClear"] = clear;
@@ -81,7 +82,8 @@ namespace KmgLoaderCompatHarness
                 var shot = new JObject();
                 row["shot"] = shot;
                 int before = observer.Shots.Count;
-                foreach (object wait in Shoot(actor, target, weapon, 19, shot, firearm, trace.SampleFlight)) yield return wait;
+                foreach (object wait in Shoot(actor, target, weapon, 19, shot, firearm, trace.SampleFlight, singleAttack: true))
+                    yield return wait;
                 trace.SampleFlight();
                 bool owningRoll = observer.Shots.Count == before + 1 && trace.FromRoll(observer.Shots[before].Key);
                 row["projectileBelongsToCommandRoll"] = owningRoll && (bool?)shot["rollIsTheCommandsOwn"] == true;

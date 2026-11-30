@@ -1529,7 +1529,7 @@ namespace KmgLoaderCompatHarness
         /// round first, and the natural roll is fixed as the roll starts.
         /// </summary>
         private IEnumerable<object> Shoot(UnitEntityData shooter, UnitEntityData target, ItemEntityWeapon weapon, int natural, JObject record,
-            bool firearm = true, Action sampleFrame = null)
+            bool firearm = true, Action sampleFrame = null, double? observeNoRollGameSeconds = null, bool singleAttack = false)
         {
             target.Descriptor.Damage = 0;
             if (firearm)
@@ -1545,26 +1545,39 @@ namespace KmgLoaderCompatHarness
             int before = observer.Shots.Count;
             int gritBefore = Grit(shooter);
             var command = new UnitAttack(target);
+            if (singleAttack) command.IsSingleAttack = true;
             command.IgnoreCooldown(null);
             record["through"] = "attack command";
             record["requestedNatural"] = natural;
             record["distanceFeetWhenOrdered"] = Math.Round(shooter.DistanceTo(target) * FeetPerMeter, 2);
             shooter.Commands.Run(command);
             record["commandTakenByTheUnit"] = shooter.Commands.Raw.Any(queued => ReferenceEquals(queued, command));
-            yield return Until("the attack command to resolve an attack roll", () =>
+            double observationDeadline = Now() + (observeNoRollGameSeconds ?? double.PositiveInfinity);
+            yield return Until("the attack command to resolve an attack roll or reach its observation boundary", () =>
             {
                 sampleFrame?.Invoke();
-                return observer.Shots.Count > before;
+                return observer.Shots.Count > before ||
+                    (observeNoRollGameSeconds.HasValue && (command.IsFinished || Now() >= observationDeadline));
             }, 25);
             CancelNatural();
+            bool resolved = observer.Shots.Count > before;
             // The command is left to end by itself. An attack command still in the unit's slot absorbs the next attack
             // order instead of being replaced by it, and that order then never runs.
             double rolledAt = Now();
-            yield return Until("the attack command to end", () =>
+            if (resolved || !observeNoRollGameSeconds.HasValue)
             {
-                sampleFrame?.Invoke();
-                return command.IsFinished || Now() >= rolledAt + 5d;
-            }, 60);
+                yield return Until("the attack command to end", () =>
+                {
+                    sampleFrame?.Invoke();
+                    return command.IsFinished || Now() >= rolledAt + 5d;
+                }, 60);
+            }
+            if (observeNoRollGameSeconds.HasValue)
+            {
+                record["boundedWithoutRoll"] = !resolved;
+                record["noRollObservationLimitGameSeconds"] = observeNoRollGameSeconds.Value;
+                record["distanceFeetWhenObservationEnded"] = Math.Round(shooter.DistanceTo(target) * FeetPerMeter, 2);
+            }
             record["commandStarted"] = command.IsStarted;
             record["commandActed"] = command.IsActed;
             record["commandFinished"] = command.IsFinished;

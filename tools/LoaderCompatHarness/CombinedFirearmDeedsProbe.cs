@@ -119,14 +119,24 @@ namespace KmgLoaderCompatHarness
             row["orderedGeometry"] = ShotGeometry.Measure(actor, target, actor.DistanceTo(target));
             var shot = new JObject();
             row["shot"] = shot;
-            foreach (object wait in Shoot(actor, target, weapon, 19, shot)) yield return wait;
+            bool approachControl = scenario.Name == "both-ordered-beyond-extended";
+            foreach (object wait in Shoot(actor, target, weapon, 19, shot, observeNoRollGameSeconds: approachControl ? (double?)8 : null))
+                yield return wait;
             row["sameSteadyAimInstanceAfterCommand"] = steady != null && ReferenceEquals(steady, OnUnit(actor, steadyBuff));
             row["sameDeadeyeInstanceAfterCommand"] = eye != null && ReferenceEquals(eye, OnUnit(actor, deadeyeBuff));
             row["totalGritDebit"] = initialGrit - Grit(actor);
 
             var roll = shot["roll"] as JObject;
-            Expect(roll != null && (bool?)shot["rollIsTheCommandsOwn"] == true && (int)shot["attackRollsResolved"] == 1 &&
-                (bool)roll["completedWithoutMisfire"] && (bool)roll["hit"], scenario.Name + ": no attributable hit");
+            if (approachControl && roll == null)
+            {
+                Expect((bool)shot["commandTakenByTheUnit"] && (bool)shot["boundedWithoutRoll"] &&
+                    (int)shot["attackRollsResolved"] == 0, scenario.Name + ": no attributable order or bounded outcome");
+            }
+            else
+            {
+                Expect(roll != null && (bool?)shot["rollIsTheCommandsOwn"] == true && (int)shot["attackRollsResolved"] == 1 &&
+                    (bool)roll["completedWithoutMisfire"] && (bool)roll["hit"], scenario.Name + ": no attributable hit");
+            }
             if (roll != null)
             {
                 double feet = (double)roll["rangeGeometry"]["centerFeet"];
