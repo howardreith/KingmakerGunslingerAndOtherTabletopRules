@@ -1,0 +1,285 @@
+{
+  "schema": "tabletop-followup-s2.curated-native-observation.v1",
+  "sessionId": "20261130T130620Z-umm-0.31.1-tabletop-s2-deadeye-rearming",
+  "observerSource": "1a86be7ab244cccb3a78368af251348d93b489ca",
+  "fixture": {
+    "name": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+    "sha256": "0be64b3f58a0e0bea1b4951f0f6d145e27fd72e6da566acbf5b0b4aff8eda249"
+  },
+  "package": {
+    "mode": "development",
+    "version": "0.0.198",
+    "producerCommit": "b4c00028a4358ade09fdc0b3dc73d0216113c6eb",
+    "releaseTag": null,
+    "packageSha256": "5d88ffd521c4a312f9df7711260f41de57f3a1e550eb50a0e126b30bf6757ffe",
+    "dllSha256": "45716cd6502d5d23d18addecd075f23333637d113b9a63ba64bc61ed43397112",
+    "dllMvid": "33ca6a29-18ef-4691-b8ee-ada69e297642"
+  },
+  "harness": {
+    "dllSha256": "87022d1467bce2f8ad29762b97d8b8fb80bd7296134a09ccb3c17a7e29da64a0"
+  },
+  "environment": {
+    "umm": "0.31.1.0",
+    "ummSha256": "2e038ff23ab01d538dfef792096e1f5c04802d1edac3660db20d0d54c167c2c4",
+    "ummReported": "0.31.1.0",
+    "harmony2": [
+      "2.3.1.1 5f7ad0df1eb08e81f66d4006d3a9e5cb40fc05e381f36d7bd0513f334f6a251f"
+    ],
+    "harmony12Sha256": "aa1cd48317254985d8b700cc74953477d1b40c3022ce9aa4c95ed2b8327e1292",
+    "productSha256": "45716cd6502d5d23d18addecd075f23333637d113b9a63ba64bc61ed43397112",
+    "activeMods": [
+      "KingmakerGunslinger 0.0.198",
+      "KmgLoaderCompatHarness 0.1.0"
+    ]
+  },
+  "gameMode": "Default",
+  "turnBased": false,
+  "measured": {
+    "abilityGuid": "984386dce5bf4788b508e9f61c7568e5",
+    "fixture": {
+      "actor": "KmgLoaderCompat_DeadeyeRearmGunslinger_1",
+      "target": "KmgLoaderCompat_Hostile_2",
+      "weapon": "KMG_EarlyMusket_Item",
+      "weaponGuid": "6c9cdfa2d47e4894847fa85d5319fbd2",
+      "targetSpotClearOfOtherUnits": true,
+      "setup": "Detached level-one actor with BAB set to 100, stocked grit, one prepared round, inert high-HP target with a native AC split and a controlled d20."
+    },
+    "first": {
+      "before": [],
+      "orderedAtGameSeconds": 43231.337,
+      "gritBefore": 5,
+      "availableBeforeUse": true,
+      "commandAdmitted": true,
+      "commandResult": "Success",
+      "commandFinished": true,
+      "deliveryEnded": true,
+      "commandStarted": true,
+      "commandActed": true,
+      "hasDelivery": true,
+      "outcome": "Delivered",
+      "gritAfter": 4,
+      "after": [
+        {
+          "instance": 1,
+          "timeLeftSeconds": 6.0,
+          "nativeDeadlineTicks": 432373430000,
+          "deadlineGameSeconds": 43237.343
+        }
+      ],
+      "buffNotices": [
+        {
+          "event": "added",
+          "blueprint": "KMG_Deadeye_Armed_Buff",
+          "guid": "88ca4220e3944b65b2b9fb3afea35b08",
+          "unit": "KmgLoaderCompat_DeadeyeRearmGunslinger_1",
+          "gameSeconds": 43231.34
+        }
+      ]
+    },
+    "second": {
+      "before": [
+        {
+          "instance": 1,
+          "timeLeftSeconds": 5.1,
+          "nativeDeadlineTicks": 432373430000,
+          "deadlineGameSeconds": 43237.343
+        }
+      ],
+      "orderedAtGameSeconds": 43232.245,
+      "gritBefore": 4,
+      "availableBeforeUse": true,
+      "commandAdmitted": true,
+      "commandResult": "Success",
+      "commandFinished": true,
+      "deliveryEnded": true,
+      "commandStarted": true,
+      "commandActed": true,
+      "hasDelivery": true,
+      "outcome": "Delivered",
+      "gritAfter": 3,
+      "after": [
+        {
+          "instance": 2,
+          "timeLeftSeconds": 6.0,
+          "nativeDeadlineTicks": 432382540000,
+          "deadlineGameSeconds": 43238.254
+        }
+      ],
+      "buffNotices": [
+        {
+          "event": "removed",
+          "blueprint": "KMG_Deadeye_Armed_Buff",
+          "guid": "88ca4220e3944b65b2b9fb3afea35b08",
+          "unit": "KmgLoaderCompat_DeadeyeRearmGunslinger_1",
+          "gameSeconds": 43232.25
+        },
+        {
+          "event": "added",
+          "blueprint": "KMG_Deadeye_Armed_Buff",
+          "guid": "88ca4220e3944b65b2b9fb3afea35b08",
+          "unit": "KmgLoaderCompat_DeadeyeRearmGunslinger_1",
+          "gameSeconds": 43232.25
+        }
+      ],
+      "retainedExactInstance": false,
+      "transition": "replaced"
+    },
+    "attack": {
+      "armedBefore": [
+        {
+          "instance": 2,
+          "timeLeftSeconds": 6.0,
+          "nativeDeadlineTicks": 432382540000,
+          "deadlineGameSeconds": 43238.254
+        }
+      ],
+      "through": "attack command",
+      "requestedNatural": 19,
+      "distanceFeetWhenOrdered": 45.0,
+      "commandTakenByTheUnit": true,
+      "commandStarted": true,
+      "commandActed": true,
+      "commandFinished": true,
+      "commandEndedAfterGameSeconds": 1.47,
+      "commandResult": "Success",
+      "attackRollsResolved": 1,
+      "gritBefore": 3,
+      "gritAfter": 3,
+      "rollIsTheCommandsOwn": true,
+      "roll": {
+        "initiator": "KmgLoaderCompat_DeadeyeRearmGunslinger_1",
+        "target": "KmgLoaderCompat_Hostile_2",
+        "weapon": "KMG_EarlyMusket_Item",
+        "weaponRangeFeet": 40,
+        "fromWeaponAttackRule": true,
+        "distanceMeters": 13.191,
+        "distanceFeet": 43.28,
+        "rangeBonusFeet": 0,
+        "natural": 19,
+        "attackBonus": 104,
+        "attackBonusPenalty": 0,
+        "shootingIntoMeleePenalty": 0,
+        "result": "Hit",
+        "hit": true,
+        "targetHitPointsLeft": 5000,
+        "selectedArmorClass": 10,
+        "targetFlatFooted": true,
+        "targetOrdinaryArmorClass": 18,
+        "targetTouchArmorClass": 10,
+        "selected": "touch",
+        "productArmorClassMessage": "Firearm: Touch AC (Deadeye).",
+        "completedWithoutMisfire": true,
+        "autoHit": false,
+        "criticalRoll": false,
+        "criticalConfirmed": false,
+        "precisionImmune": false,
+        "initiatorInCombat": false,
+        "targetInCombat": true,
+        "armedWhenRollStarted": true,
+        "armedWhenRollEnded": false,
+        "gameSeconds": 43233.65,
+        "sequence": 2,
+        "initiatorCharacterLevel": 1,
+        "targetCharacterLevel": 0,
+        "targetHelpless": false
+      },
+      "armedAfter": [],
+      "watchedRemovalSequence": 1,
+      "watchedRemovalGameSeconds": 43233.646,
+      "allPreShotInstancesRemoved": true
+    },
+    "zeroGrit": {
+      "activationUsingLastGrit": {
+        "before": [],
+        "orderedAtGameSeconds": 43235.125,
+        "gritBefore": 1,
+        "availableBeforeUse": true,
+        "commandAdmitted": true,
+        "commandResult": "Success",
+        "commandFinished": true,
+        "deliveryEnded": true,
+        "commandStarted": true,
+        "commandActed": true,
+        "hasDelivery": true,
+        "outcome": "Delivered",
+        "gritAfter": 0,
+        "after": [
+          {
+            "instance": 3,
+            "timeLeftSeconds": 6.0,
+            "nativeDeadlineTicks": 432411330000,
+            "deadlineGameSeconds": 43241.133
+          }
+        ],
+        "buffNotices": [
+          {
+            "event": "added",
+            "blueprint": "KMG_Deadeye_Armed_Buff",
+            "guid": "88ca4220e3944b65b2b9fb3afea35b08",
+            "unit": "KmgLoaderCompat_DeadeyeRearmGunslinger_1",
+            "gameSeconds": 43235.13
+          }
+        ]
+      },
+      "secondActivationWithZeroGrit": {
+        "before": [
+          {
+            "instance": 3,
+            "timeLeftSeconds": 5.19,
+            "nativeDeadlineTicks": 432411330000,
+            "deadlineGameSeconds": 43241.133
+          }
+        ],
+        "orderedAtGameSeconds": 43235.938,
+        "gritBefore": 0,
+        "availableBeforeUse": false,
+        "commandAdmitted": true,
+        "commandResult": "Fail",
+        "commandFinished": true,
+        "deliveryEnded": false,
+        "commandStarted": true,
+        "commandActed": true,
+        "hasDelivery": false,
+        "outcome": "Refused",
+        "gritAfter": 0,
+        "after": [
+          {
+            "instance": 3,
+            "timeLeftSeconds": 5.19,
+            "nativeDeadlineTicks": 432411330000,
+            "deadlineGameSeconds": 43241.133
+          }
+        ],
+        "buffNotices": [],
+        "retainedExactInstance": true,
+        "transition": "retained"
+      },
+      "lifetimeGameSeconds": 6.01,
+      "armedAfterExpiry": [],
+      "gritAfterExpiry": 0
+    }
+  },
+  "restoration": {
+    "sessionStatus": "PASS",
+    "transactionSucceeded": true,
+    "transactionId": "453d8e69a6c94d72a31f0c4d5c4090dd",
+    "lease": "runtime-20261130T130628Z-067f6cce97e6402fa51c9f2b0954c35e",
+    "ownership": "completed",
+    "registryRestore": "applied",
+    "registryReadbackVerified": "verified",
+    "registryReadbackSha256": "5ffd592266de96ee065718826ba5667ec0da59412daa69e50c03486839fc6b38",
+    "ownerSaveFiles": 95,
+    "ownerSavesUnchanged": true,
+    "ownerInstallationUnchanged": true,
+    "probeIsolationRestored": true
+  },
+  "rawHashes": {
+    "observation": "438d3d61d11f1011a9e32bb4d1881d84f04fb1799d5695ee599553ae41322589",
+    "summary": "c2e2d3f4358b193e81bf14670e0f9aa4d75ed16cd84e328071ae7c6b07fb8932"
+  },
+  "earlierReceipt": {
+    "commit": "88076d88983b567db483a78ba0af38d4a792e3c2",
+    "path": "docs/evidence/tabletop-followup-s2/deadeye-rearming.json",
+    "note": "Earlier successful observation and its own prior failed reader attempt remain independently retrievable."
+  }
+}
