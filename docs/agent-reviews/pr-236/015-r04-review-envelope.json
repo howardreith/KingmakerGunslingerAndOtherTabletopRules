@@ -1,0 +1,125 @@
+{
+  "B": "b4c00028a4358ade09fdc0b3dc73d0216113c6eb",
+  "H": "08c534eabc0f8f35fd6bf3bc9df06e0bbfd0b197",
+  "M": "b4c00028a4358ade09fdc0b3dc73d0216113c6eb",
+  "amendment_revision": null,
+  "amendment_sha256": "none",
+  "checkpoint_id": "final",
+  "checkpoint_type": "final",
+  "fatal": false,
+  "guidance_revision": null,
+  "guidance_sha256": "none",
+  "invocation": {
+    "completed": true,
+    "duration_s": 579.9,
+    "errors": [],
+    "exit_code": 0,
+    "failed": false,
+    "observed": {
+      "approval_policy": "never",
+      "cli_version": "0.172.0",
+      "network": "restricted",
+      "observed_effort": "max",
+      "observed_model": "gpt-6.2-astra",
+      "plan_type": "pro",
+      "rollout_found": true,
+      "sandbox": "read-only",
+      "source": "Codex session rollout (CLI-recorded thread settings; not model-authored)",
+      "subagent_suspected": false,
+      "turn_efforts": [
+        "max"
+      ],
+      "turn_models": [
+        "gpt-6.2-astra"
+      ],
+      "usage": {
+        "cache_write_input_tokens": 0,
+        "cached_input_tokens": 340736,
+        "input_tokens": 405411,
+        "output_tokens": 6322,
+        "reasoning_output_tokens": 3098,
+        "total_tokens": 411733
+      }
+    },
+    "requested": {
+      "effort": "max",
+      "model": "gpt-6.2-astra",
+      "sandbox": "read-only"
+    },
+    "thread_id": "01a22cb8-23b8-7f61-8b21-944955d33344",
+    "timed_out": false
+  },
+  "mission": {
+    "id": "deadeye",
+    "sha256": "6e5af527dcc750b58f799fc1e4c7392c6f7f73e5cedbea1c011cc62dc694f368"
+  },
+  "ok": true,
+  "path": "C:\\Dev\\KingmakerGunslingerLab\\agent-review-state\\kmg-codex-tabletop-followup-s2-deadeye-20261130074838-a5e9\\rounds\\r04\\envelope-1.json",
+  "pr": 236,
+  "project_sha256": "f7716b77e768a15bbafafbe36bd3702c7ab50fcca11f212bdfe41566f8135adc",
+  "protocol": "agent-review.v1",
+  "publication": "r04-review",
+  "published": [
+    {
+      "comment_id": 7280669576,
+      "of": 1,
+      "part": 1,
+      "url": "https://github.com/howardreith/KingmakerGunslingerAndOtherTabletopRules/pull/236#issuecomment-7280669576"
+    }
+  ],
+  "raw_result_if_rejected": null,
+  "reasons": [],
+  "repository": "howardreith/KingmakerGunslingerAndOtherTabletopRules",
+  "request_id": "kmg-codex-tabletop-followup-s2-deadeye-20261130074838-a5e9-r04-7e0a9f",
+  "response_sha256": "d7b82f3fd5163ab2abe8f5b87ffc8eb736fc317348bfdf4c688357f3e1ccba76",
+  "result": {
+    "candidate_commit": "08c534eabc0f8f35fd6bf3bc9df06e0bbfd0b197",
+    "checkpoint_id": "final",
+    "checkpoint_type": "final",
+    "decision": "ready_for_owner_review",
+    "decision_rationale": "R3-F1 is fixed. The focused gate passed on the candidate, and the guarded session captured a paid replacement before the original armed state expired. The evidence satisfies Child A criteria A1\u2013A6.",
+    "evidence_assessment": {
+      "executed_verification": [
+        "The controller receipt and matching log SHA-256 confirm production compilation and 18 passing Deadeye tests with zero failures on the candidate. The focused gate took 5.1 seconds.",
+        "Guarded session 20261130T134021Z-umm-0.31.1-tabletop-s2-deadeye-rearming recorded both ability deliveries, the subsequent attack command\u2019s own roll, and the zero-grit refusal. The immutable observation is at commit 25bf4fac894468125b53b30493e1b00b44ee982a.",
+        "The session record confirms registry restoration and readback, unchanged contents for all 95 protected save files, owner installation integrity, and restored probe isolation."
+      ],
+      "inspected": [
+        "The enrolled mission, repository validation and review instructions, round 3 finding, correction diff, and developer disposition.",
+        "The timing classifier and regression tests, native buff callbacks, command and attack attribution, guarded session definition, handoff, and linked historical evidence."
+      ],
+      "limitations": [
+        "The split-tick and expiry-boundary counterexamples were exercised in focused tests. Native coverage is the admitted real-time musket fixture with cleared cooldowns, base attack bonus set to 100, and a controlled natural 19.",
+        "The read-only review used the controller gate log and immutable curated native observation. The archive identifies the machine-local raw observation and session summary by digest."
+      ],
+      "required_gaps": [],
+      "source_inspection_only": [
+        "The registered ability applies the armed buff once with replacement stacking. The observer tracks the original buff by reference and requires one matching addition for the replacement verdict.",
+        "The native observer commit 0ca64bf80ea461e8a89814722e91a410fd8720e7 and the candidate have identical harness trees. Only the handoff changed after the native run."
+      ]
+    },
+    "findings": [],
+    "prior_finding_assessments": [
+      {
+        "assessment": "fix_verified",
+        "finding_id": "R3-F1",
+        "rationale": "With order tick 430 and deadline 500, the passing regression classifies removal at 440 and addition at 480 as inconclusive. The 460/460 pair still qualifies. In the guarded run, instance 1 was removed and instance 2 added at tick 432323110000, 5.064 game seconds before the original deadline."
+      }
+    ],
+    "request_id": "kmg-codex-tabletop-followup-s2-deadeye-20261130074838-a5e9-r04-7e0a9f",
+    "round": 4,
+    "schema_version": "agent-review.review.v1",
+    "summary": {
+      "delivered_behavior": "Both registered Deadeye commands were available and completed. Grit fell from 5 to 4 to 3, and the second command replaced the original with one fresh six-second armed state. The subsequent 43.08-foot musket hit used touch AC 10 against ordinary AC 18, consumed the replacement, and left grit at 3. In the zero-grit control, the retry failed without delivery and the existing state kept its deadline, expiring after 6.02 seconds.",
+      "pending_later_phase_work": [],
+      "remaining_owner_review": [
+        "Use Child C\u2019s NEW-05 decision packet to decide whether an already-armed Gunslinger should be able to spend another grit for a fresh round."
+      ],
+      "scope_reviewed": "Child A criteria A1\u2013A6, covering the Deadeye portion of NEW-06 and the second-activation evidence for NEW-05.",
+      "unresolved_questions": []
+    }
+  },
+  "round": 4,
+  "validated_at": "2026-11-30T13:59:36Z",
+  "workflow_fingerprint": "c768f06dc76a91c58bec4b8ba75ee102ade64e69ec779f06facb09ca96c61518"
+}

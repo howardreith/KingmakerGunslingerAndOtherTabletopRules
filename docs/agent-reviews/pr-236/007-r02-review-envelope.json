@@ -1,0 +1,222 @@
+{
+  "B": "b4c00028a4358ade09fdc0b3dc73d0216113c6eb",
+  "H": "318d045c0e28cc60d106154668cb75b9d0c6dfe5",
+  "M": "b4c00028a4358ade09fdc0b3dc73d0216113c6eb",
+  "amendment_revision": null,
+  "amendment_sha256": "none",
+  "checkpoint_id": "final",
+  "checkpoint_type": "final",
+  "fatal": false,
+  "guidance_revision": null,
+  "guidance_sha256": "none",
+  "invocation": {
+    "completed": true,
+    "duration_s": 657.0,
+    "errors": [],
+    "exit_code": 0,
+    "failed": false,
+    "observed": {
+      "approval_policy": "never",
+      "cli_version": "0.172.0",
+      "network": "restricted",
+      "observed_effort": "max",
+      "observed_model": "gpt-6.2-astra",
+      "plan_type": "pro",
+      "rollout_found": true,
+      "sandbox": "read-only",
+      "source": "Codex session rollout (CLI-recorded thread settings; not model-authored)",
+      "subagent_suspected": false,
+      "turn_efforts": [
+        "max"
+      ],
+      "turn_models": [
+        "gpt-6.2-astra"
+      ],
+      "usage": {
+        "cache_write_input_tokens": 0,
+        "cached_input_tokens": 824192,
+        "input_tokens": 913877,
+        "output_tokens": 21276,
+        "reasoning_output_tokens": 15019,
+        "total_tokens": 935153
+      }
+    },
+    "requested": {
+      "effort": "max",
+      "model": "gpt-6.2-astra",
+      "sandbox": "read-only"
+    },
+    "thread_id": "01a22c95-b517-7661-851f-5ee05879e142",
+    "timed_out": false
+  },
+  "mission": {
+    "id": "deadeye",
+    "sha256": "6e5af527dcc750b58f799fc1e4c7392c6f7f73e5cedbea1c011cc62dc694f368"
+  },
+  "ok": true,
+  "path": "C:\\Dev\\KingmakerGunslingerLab\\agent-review-state\\kmg-codex-tabletop-followup-s2-deadeye-20261130074838-a5e9\\rounds\\r02\\envelope-1.json",
+  "pr": 236,
+  "project_sha256": "f7716b77e768a15bbafafbe36bd3702c7ab50fcca11f212bdfe41566f8135adc",
+  "protocol": "agent-review.v1",
+  "publication": "r02-review",
+  "published": [
+    {
+      "comment_id": 7279771182,
+      "of": 1,
+      "part": 1,
+      "url": "https://github.com/howardreith/KingmakerGunslingerAndOtherTabletopRules/pull/236#issuecomment-7279771182"
+    }
+  ],
+  "raw_result_if_rejected": null,
+  "reasons": [],
+  "repository": "howardreith/KingmakerGunslingerAndOtherTabletopRules",
+  "request_id": "kmg-codex-tabletop-followup-s2-deadeye-20261130074838-a5e9-r02-5b8e3a",
+  "response_sha256": "dea400a21582857f3e0adb7d4f346547838cdfdb12248038dcc2e3d803624dde",
+  "result": {
+    "candidate_commit": "318d045c0e28cc60d106154668cb75b9d0c6dfe5",
+    "checkpoint_id": "final",
+    "checkpoint_type": "final",
+    "decision": "changes_required",
+    "decision_rationale": "The retained native session supports the reported one-grit rearm. The observer can also label a fresh activation after natural expiry as a replacement, and the focused regression misses the terminal interruption from round 1.\n\n## Continuation for Codex\n\nRequire evidence that the first armed instance was still live when the second delivery replaced it. Preserve an inconclusive result when expiry falls between the order and delivery and the event order cannot establish replacement. Add focused cases for that timing boundary and for a finished command with no delivery process and a native result of `Interrupt` or `Success`. Run the focused gate on the corrected candidate. If the in-game observer changes, repeat the affected guarded Deadeye session and retain the existing receipts. Keep the correction within Child A\u2019s observer, tests and handoff. Child C and the owner retain the rearming policy decision.",
+    "evidence_assessment": {
+      "executed_verification": [
+        "The controller receipt and matching log digest confirm production compilation and 17 selected tests with zero failures at the exact candidate. The `deadeye` gate took 4.9 seconds.",
+        "The immutable record at 60c1eabf2c247746d420a092252eeb506d693930 contains the native command, delivery, buff and attack rows for guarded session 20261130T130620Z-umm-0.31.1-tabletop-s2-deadeye-rearming. It identifies the admitted product, observer DLL, fixture and loader.",
+        "The session records completed transaction ownership, verified registry readback, 95 unchanged owner save files, unchanged owner installation and restored probe isolation."
+      ],
+      "inspected": [
+        "The enrolled A1\u2013A6 mission, repository validation and review instructions, developer report, transcript guide and seven prior findings.",
+        "The requested 428cfd104-to-318d045c0 repair diff, the full feature file list, the session definition and the shared ability, buff and attack observation code.",
+        "The POL-02 and NEW-02 historical sources, the corrected handoff, and both immutable evidence commits, including the earlier failed reader record."
+      ],
+      "limitations": [
+        "Native verification used the frozen structured observations and recorded raw-file digests. The foreground transcript supplied the controller log for the focused gate.",
+        "The native result covers a detached level-one RTWP actor, cleared cooldowns, BAB 100, a controlled natural 19 and one production musket on UMM 0.31.1."
+      ],
+      "required_gaps": [
+        "The rearm verdict must distinguish replacement during delivery from natural expiry followed by a fresh activation.",
+        "The focused command regression must exercise terminal no-process outcomes, including the original finished `Interrupt` trigger."
+      ],
+      "source_inspection_only": [
+        "The candidate and the admitted producer have identical production source trees. Only the handoff document differs between observer commit 1a86be7ab244cccb3a78368af251348d93b489ca and the candidate.",
+        "The registered ability is retrieved from the actor and run through `UnitUseAbility`. The shot uses `UnitAttack` and checks the observed roll against the command\u2019s own `LastAttackRule.AttackRoll` by reference.",
+        "The command classifier currently returns `Inconclusive` for a finished `Interrupt`. The replacement classifier compares the identities on either side of an asynchronous command wait."
+      ]
+    },
+    "findings": [
+      {
+        "acceptance_ids": [
+          "A2",
+          "A4"
+        ],
+        "actual": "The probe checks the original instance and its remaining time before issuing the order. After waiting for completion, it labels a sole different instance `replaced`. The wait allows up to 30 real seconds, and the verdict never compares the removal or application time with the original deadline. In the retained run the remove/add events occurred at game second 43232.25, safely before the original deadline of 43237.343.",
+        "blocking_rationale": "A passing observation can tell Child C that Deadeye replaced a live instance when the actor actually armed from an expired state. This affects the central distinction Child A was assigned to measure.",
+        "blocks_readiness": true,
+        "category": "defect",
+        "expected": "A replacement verdict establishes that the old instance was live when the second delivery applied the new one. An ambiguous expiry boundary leaves that conclusion unresolved.",
+        "id": "R2-F1",
+        "location": {
+          "file": "tools/LoaderCompatHarness/DeadeyeRearmingProbe.cs",
+          "line": 141
+        },
+        "priority": "P2",
+        "requested_correction": "Tie the replacement verdict to the original instance\u2019s lifetime at delivery. The existing deadline and buff-event times can establish the order when they are clearly separated. Preserve uncertainty when they cannot.",
+        "requested_evidence": "Cover both a replacement before the original deadline and a queued use that applies after natural expiry. The latter must fail to qualify as an already-armed replacement. Retain the affected guarded observation if the observer changes.",
+        "title": "A delayed second activation can count as replacing an already-expired buff",
+        "trigger": "The second use is ordered with five seconds left on instance 1. The engine delivers it after instance 1 expires, spends one grit and creates instance 2. The subsequent shot consumes instance 2 normally."
+      },
+      {
+        "acceptance_ids": [
+          "A4"
+        ],
+        "actual": "The interruption test supplies `finished=false` and `result=None`, which returns at the first guard. The `Success` test supplies an existing, unfinished process. A classifier that treated every finished command without a process as `Refused` would still pass the suite.",
+        "blocking_rationale": "Round 1 explicitly requested focused evidence for the finished interruption that could previously pass as a refusal. Source inspection confirms the repair, but the regression would allow that failure to return.",
+        "blocks_readiness": true,
+        "category": "evidence_gap",
+        "expected": "A focused case exercises a finished `Interrupt` with no delivery process and expects `Inconclusive`. A finished `Success` without a process also remains inconclusive.",
+        "id": "R1-F1",
+        "location": {
+          "file": "tests/KingmakerGunslinger.DomainTests/DeadeyeRearmObservationTests.cs",
+          "line": 27
+        },
+        "priority": "P2",
+        "requested_correction": "Add the terminal no-process cases alongside the existing genuine `Fail` refusal and completed `Success` delivery.",
+        "requested_evidence": "The candidate\u2019s focused gate should pass assertions for `(true, \"Interrupt\", false, false)` and `(true, \"Success\", false, false)` returning `Inconclusive`.",
+        "title": "The interruption regression misses the finished command from round 1",
+        "trigger": "A command finishes with `Interrupt` and no execution process. This is a terminal observation that the native wait can return normally."
+      },
+      {
+        "acceptance_ids": [
+          "A4"
+        ],
+        "actual": "The 43-foot shot with a 10-foot bonus also supplies the ordinary firearm message. Removing the distance comparison would leave all three assertions green.",
+        "blocking_rationale": "The current implementation checks both conditions, and the retained shot satisfies both. This affects future regression detection.",
+        "blocks_readiness": false,
+        "category": "optional_polish",
+        "expected": "A focused test can detect loss of the effective-range comparison independently of the message check.",
+        "id": "R2-F2",
+        "location": {
+          "file": "tests/KingmakerGunslinger.DomainTests/DeadeyeRearmObservationTests.cs",
+          "line": 36
+        },
+        "priority": "P3",
+        "requested_correction": "Add an inside-effective-range case carrying the Deadeye message.",
+        "requested_evidence": "For a 43-foot shot with a 40-foot base and a 10-foot bonus, the predicate should return false even with the Deadeye message.",
+        "title": "The range regression can pass on the message check alone",
+        "trigger": "A future change drops the bonus or removes the effective-range comparison while preserving the Deadeye message check."
+      }
+    ],
+    "prior_finding_assessments": [
+      {
+        "assessment": "fix_rejected",
+        "finding_id": "R1-F1",
+        "rationale": "The three-way classifier corrects the runtime verdict, and the native rows show both delivered `Success` and `Fail` without a process. The requested finished-`Interrupt` regression remains outstanding. The test labelled as an interruption exercises an unfinished `None` result."
+      },
+      {
+        "assessment": "fix_verified",
+        "finding_id": "R1-F2",
+        "rationale": "The observer reads `Buff.EndTime.Ticks`, checks deadline availability, and passes focused equality and one-tick change cases in both directions. The refusal retained instance 3 at exactly 432411330000 ticks before and after the order."
+      },
+      {
+        "assessment": "fix_verified",
+        "finding_id": "R1-F3",
+        "rationale": "The verdict now requires distance beyond base plus bonus, the Deadeye-specific reason and numeric touch AC on the command\u2019s matched roll. The frozen row records 43.28 feet, a 40-foot base, zero bonus and touch AC 10 against ordinary AC 18."
+      },
+      {
+        "assessment": "fix_verified",
+        "finding_id": "R1-F4",
+        "rationale": "Both corrected historical links resolve. POL-02 documents the registered activation, hit, miss, cancellation and expiry cases. NEW-02 explicitly records armed availability and identifies second execution as unmeasured in that run."
+      },
+      {
+        "assessment": "fix_verified",
+        "finding_id": "R1-F5",
+        "rationale": "The handoff and fixture record now disclose BAB 100, the controlled natural 19 and the target AC split. These agree with the probe assignment and the recorded attack bonus of 104."
+      },
+      {
+        "assessment": "fix_verified",
+        "finding_id": "R1-F6",
+        "rationale": "The handoff supplies the producer and observer commits, the disposable Managed directory, loader references, harness build arguments, candidate ZIP, fixture and session arguments. The cited record identifies the corresponding package and staged DLL hashes."
+      },
+      {
+        "assessment": "fix_verified",
+        "finding_id": "R1-F7",
+        "rationale": "The probe records the second-command snapshots and transition, then raises the explicit missing-state diagnostic before indexing the array for the shot."
+      }
+    ],
+    "request_id": "kmg-codex-tabletop-followup-s2-deadeye-20261130074838-a5e9-r02-5b8e3a",
+    "round": 2,
+    "schema_version": "agent-review.review.v1",
+    "summary": {
+      "delivered_behavior": "In the retained session, two registered uses took grit from 5 to 4 to 3 and replaced instance 1 with a fresh one-round instance 2. The commanded musket hit used Deadeye touch AC and consumed instance 2 with grit still at 3. At zero grit, the game refused the second order, preserved instance 3\u2019s deadline and let it expire after 6.01 seconds without a refund.",
+      "pending_later_phase_work": [],
+      "remaining_owner_review": [
+        "Decide through Child C\u2019s NEW-05 packet whether an already-armed Gunslinger should be able to spend another grit for a fresh one-round window."
+      ],
+      "scope_reviewed": "Final Child A checkpoint for A1\u2013A6, covering the Deadeye portion of NEW-06 and the native inputs for NEW-05.",
+      "unresolved_questions": []
+    }
+  },
+  "round": 2,
+  "validated_at": "2026-11-30T13:23:16Z",
+  "workflow_fingerprint": "c768f06dc76a91c58bec4b8ba75ee102ade64e69ec779f06facb09ca96c61518"
+}
