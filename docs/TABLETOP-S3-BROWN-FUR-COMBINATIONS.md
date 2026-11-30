@@ -46,7 +46,10 @@ pair. The Specialist pairs instead have the expected signature choices at
 Unlettered pairs the level-one entries remove the original and re-add it once.
 Expected additions and removals are counted separately by constituent
 before folding them into the expected native selection. Brown-Fur alone
-claims the level-four exploit replacement. Each observed selected option
+claims the level-four exploit replacement. Unlettered alone removes the
+level-one base casting and cantrip facts and adds their replacements.
+The checked source counts reject either a duplicate removal from the
+same constituent or a second claimant at the same level. Each observed selected option
 produced a single rank-one native fact. Later levels are contract inspection
 only.
 
@@ -67,7 +70,9 @@ with `balance_fixes=true`.
 
 All nine actual commands finished successfully. For each Share cast the
 unarmed Personal spell refused the same ally. The native Share toggle
-changed the anchor to unit and allowed the ally without pre-command debit.
+changed the anchor from `Owner` to `Unit` and allowed the ally without
+pre-command debit. Each cast applied one matching effect to the chosen
+ally and none to the caster.
 Delivery then consumed one slot and one reservoir point. The registered
 toggle was already off after each command, before fixture cleanup.
 
@@ -89,7 +94,8 @@ its native extra-spell allowance, which left the level-one gate open until
 the corrected observer filled it through the controller.
 
 The final session verified the registry, owner installation, all 95 owner
-saves and harness restoration. [Final native qualification](evidence/tabletop-followup-s3/brown-fur-combinations-qualified.json)
+saves and harness restoration. [Final native qualification](evidence/tabletop-followup-s3/brown-fur-combinations-exclusive.json)
+· [Earlier post-command toggle record](evidence/tabletop-followup-s3/brown-fur-combinations-qualified.json)
 · [Completed-level characterization](evidence/tabletop-followup-s3/brown-fur-combinations-completed.json)
 · [Earlier native command and selection record](evidence/tabletop-followup-s3/brown-fur-combinations.json)
 
