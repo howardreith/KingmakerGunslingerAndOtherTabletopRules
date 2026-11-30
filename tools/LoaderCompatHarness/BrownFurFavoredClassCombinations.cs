@@ -121,8 +121,21 @@ namespace KmgLoaderCompatHarness
                 bool complete = true;
                 for (int level = 1; level <= 9; level++)
                 {
-                    var removed = parts.SelectMany(part => FeaturesAt(part.RemoveFeatures, level)).ToArray();
-                    var added = parts.SelectMany(part => FeaturesAt(part.AddFeatures, level)).ToArray();
+                    var constituentEntries = parts.Select(part => new
+                    {
+                        Source = part,
+                        Adds = FeaturesAt(part.AddFeatures, level).ToArray(),
+                        Removes = FeaturesAt(part.RemoveFeatures, level).ToArray()
+                    }).ToArray();
+                    foreach (var contributor in constituentEntries)
+                        foreach (string id in WitnessFeatureIds)
+                            if (!ConstituentEntriesMatch(contributor.Source.name, id, level,
+                                contributor.Adds.Count(feature => feature.AssetGuid == id),
+                                contributor.Removes.Count(feature => feature.AssetGuid == id)))
+                                problems.Add(combined.name + " level " + level + ": " + contributor.Source.name +
+                                    " contributions differ for pinned feature " + id);
+                    var removed = constituentEntries.SelectMany(entry => entry.Removes).ToArray();
+                    var added = constituentEntries.SelectMany(entry => entry.Adds).ToArray();
                     var levelGrants = FeaturesAt(characterClass.Progression.LevelEntries, level)
                         .Where(feature => !removed.Contains(feature)).Concat(added).ToArray();
                     LevelUpController controller = LevelUpController.StartWithoutAssigningStaticInstance(
@@ -208,18 +221,19 @@ namespace KmgLoaderCompatHarness
                         chosenFacts.Add(new JObject { ["id"] = id, ["resultingCount"] = selected.Length,
                             ["nativeRanks"] = new JArray(selected.Select(fact => fact.Rank)),
                             ["nativeSources"] = new JArray(selected.Select(fact => fact.Source?.AssetGuid)) });
-                        if (selected.Length == 0)
-                            problems.Add(combined.name + " did not grant chosen feature " + id + " at level " + level);
+                        if (!ChoiceMatches(selected.Length, selected.Sum(fact => fact.Rank)))
+                            problems.Add(combined.name + " did not grant exactly one rank of chosen feature " + id +
+                                " at level " + level);
                     }
                     visit["appliedLevel"] = classData.Level;
                     visit["appliedArchetypes"] = new JArray(installed);
                     visit["added"] = new JArray(added.Select(feature => feature.AssetGuid));
                     visit["removed"] = new JArray(removed.Select(feature => feature.AssetGuid));
-                    visit["constituentEntries"] = new JArray(parts.Select(part => new JObject
+                    visit["constituentEntries"] = new JArray(constituentEntries.Select(entry => new JObject
                     {
-                        ["source"] = part.AssetGuid,
-                        ["added"] = new JArray(FeaturesAt(part.AddFeatures, level).Select(feature => feature.AssetGuid)),
-                        ["removed"] = new JArray(FeaturesAt(part.RemoveFeatures, level).Select(feature => feature.AssetGuid))
+                        ["source"] = entry.Source.AssetGuid,
+                        ["added"] = new JArray(entry.Adds.Select(feature => feature.AssetGuid)),
+                        ["removed"] = new JArray(entry.Removes.Select(feature => feature.AssetGuid))
                     }));
                     visit["facts"] = facts;
                     visit["chosenFacts"] = chosenFacts;
@@ -336,7 +350,8 @@ namespace KmgLoaderCompatHarness
 
         private static int SpellChoicePriority(BlueprintAbility spell)
         {
-            if (spell.AssetGuid == BullsStrength || spell.name == "EruptivePustules" ||
+            if (spell.AssetGuid == BullsStrengthSpell || spell.AssetGuid == EruptivePustulesSpell ||
+                spell.AssetGuid == ReducePersonSpell ||
                 spell.AssetGuid == "41ceee31b77741e99d3b0990bbe40a2a") return 0;
             return spell.School == SpellSchool.Transmutation ? 1 : 2;
         }
@@ -407,7 +422,7 @@ namespace KmgLoaderCompatHarness
             row["powerfulChangeInventory"] = new JObject
             {
                 ["castingBook"] = casting.Blueprint.AssetGuid,
-                ["listedRange"] = "1–4",
+                ["minSpellLevel"] = 1, ["maxSpellLevel"] = 4,
                 ["rootTransmutations"] = (int)inventory["rootSpellCount"],
                 ["checkedRowsAtSelectedLevels"] = transmutations.Count(record =>
                     record["spellLevels"].Values<int>().Any(level => level > 0 && level <= 4)),
@@ -418,9 +433,10 @@ namespace KmgLoaderCompatHarness
                     ["carriers"] = record["abilityBonusCarrierFamilies"].DeepClone(), ["range"] = (string)record["range"]
                 }))
             };
+            string comparisonSpell = canonical ? BullsStrengthSpell : ReducePersonSpell;
             var candidate = carriers.Where(record => string.IsNullOrEmpty((string)record["parentGuid"]) &&
                     !record["variantGuids"].HasValues &&
-                    (!canonical || (string)record["canonicalSpellGuid"] == BullsStrength))
+                    (string)record["canonicalSpellGuid"] == comparisonSpell)
                 .OrderBy(record => record["spellLevels"].Values<int>().Min())
                 .ThenBy(record => (string)record["canonicalSpellGuid"], StringComparer.Ordinal)
                 .Select(record => new
@@ -431,8 +447,7 @@ namespace KmgLoaderCompatHarness
                 .FirstOrDefault(choice => choice.Spell != null && (choice.Spell.CanTargetFriends || choice.Spell.CanTargetSelf));
             if (candidate == null)
             {
-                if (canonical || carriers.Length != 0)
-                    problems.Add("The selected book has bonus carriers but no direct comparable cast was resolved");
+                problems.Add("The selected book lost its pinned direct Powerful Change comparison " + comparisonSpell);
                 yield break;
             }
 
@@ -476,13 +491,13 @@ namespace KmgLoaderCompatHarness
             JObject armedModifier = Modifiers(recipient, scores[score], spell.AssetGuid);
             armed["modifier"] = armedModifier;
             armed["toggleAfterCommand"] = toggle.IsOn;
-            int expectedIncrease = canonical ? 2 : 0;
             if (!(bool)armed["toggleBeforeCommand"] ||
                 (int?)ordinary["reservoirBefore"] - (int?)ordinary["reservoirAfter"] != 0 ||
                 (int?)armed["reservoirBefore"] - (int?)armed["reservoirAfter"] != (canonical ? 1 : 0) ||
                 (int)ordinary["modifier"]["count"] != 1 || (int)armedModifier["count"] != 1 ||
-                (int)armedModifier["value"] != (int)normalModifier["value"] + expectedIncrease ||
-                (string)armedModifier["descriptor"] != (string)normalModifier["descriptor"] ||
+                !PowerfulChangeMatches(canonical, spell.AssetGuid, scores[score].ToString(),
+                    (int)normalModifier["value"], (int)armedModifier["value"],
+                    (string)normalModifier["descriptor"], (string)armedModifier["descriptor"]) ||
                 toggle.IsOn == canonical)
                 problems.Add("Powerful Change did not match the current exact-spellbook effect and debit contract");
             toggle.IsOn = false;
@@ -543,14 +558,15 @@ namespace KmgLoaderCompatHarness
             row["shareDelivery"] = delivery;
             foreach (object step in RunCombinationSpell(caster, target, armed, selected.Level, delivery))
                 yield return step;
+            delivery["toggleAfterCommand"] = toggle.IsOn;
             Buff[] effects = target.Descriptor.Buffs.RawFacts.OfType<Buff>().Where(buff =>
                 ReferenceEquals(buff.Context?.MaybeCaster, caster) &&
                 ReferenceEquals(buff.Context?.SourceAbility, selected.Spell)).ToArray();
             delivery["ownedEffects"] = new JArray(effects.Select(buff => buff.Blueprint.AssetGuid));
             if ((string)delivery["commandResult"] != "Success" ||
                 (int?)delivery["reservoirBefore"] - (int?)delivery["reservoirAfter"] != 1 ||
-                effects.Length != 1)
-                problems.Add("The selected Share cast did not deliver one owned effect and debit one point");
+                effects.Length != 1 || toggle.IsOn)
+                problems.Add("The selected Share cast did not deliver one owned effect, debit one point and clear the toggle");
             toggle.IsOn = false;
         }
 

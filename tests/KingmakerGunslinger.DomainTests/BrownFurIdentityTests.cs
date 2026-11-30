@@ -4,6 +4,7 @@ using System.Linq;
 using System.Text.RegularExpressions;
 using KingmakerGunslinger.BrownFur;
 using Newtonsoft.Json.Linq;
+using static KmgLoaderCompatHarness.BrownFurCombinationIdentity;
 
 namespace KingmakerGunslinger.DomainTests
 {
@@ -34,6 +35,26 @@ namespace KingmakerGunslinger.DomainTests
                 "753ccc40ae29f6c71c433293315b4fb6",
                 "c152b2a965d9f4f0105d562aeba2ac44"
             }), "Self-consistent generated IDs still must match the historical wrappers.");
+            Assertions.True(ConstituentEntriesMatch(BrownFurConstituent, Exploit, 4, 0, 1) &&
+                ConstituentEntriesMatch(Specialist, Exploit, 4, 0, 0),
+                "Brown-Fur owns the level-four exploit replacement.");
+            Assertions.False(ConstituentEntriesMatch(Specialist, Exploit, 4, 0, 1),
+                "A second claimant must fail even when the net exploit count remains zero.");
+            Assertions.True(ConstituentEntriesMatch(Unlettered, ConsumeSpells, 1, 1, 1),
+                "The native Consume Spells removal and re-addition are both required.");
+            Assertions.True(ChoiceMatches(1, 1), "One selected signature fact and rank qualify.");
+            Assertions.False(ChoiceMatches(2, 2), "A duplicate selected signature fact fails.");
+            Assertions.False(ChoiceMatches(1, 2), "A coalesced duplicate selected signature rank fails.");
+            Assertions.True(PowerfulChangeMatches(true, BullsStrengthSpell, "Strength", 4, 6, "Enhancement", "Enhancement"),
+                "The canonical exact control qualifies.");
+            Assertions.False(PowerfulChangeMatches(true, BullsStrengthSpell, "Strength", 5, 7, "Enhancement", "Enhancement"),
+                "An equal increase with different starting and ending values fails.");
+            Assertions.False(PowerfulChangeMatches(true, BullsStrengthSpell, "Strength", 4, 6, "Size", "Size"),
+                "An equal increase from the wrong modifier descriptor fails.");
+            Assertions.True(PowerfulChangeMatches(false, ReducePersonSpell, "Dexterity", 2, 2, "Size", "Size"),
+                "The replacement spell keeps its measured modifier.");
+            Assertions.False(PowerfulChangeMatches(false, null, "Dexterity", 2, 2, "Size", "Size"),
+                "Either Unlettered wrapper missing its measured spell fails.");
         }
 
         internal static void PermanentLedgerIsExact()
