@@ -94,7 +94,7 @@ namespace KmgLoaderCompatHarness
     /// through Kingmaker's level-up controller. Abilities are used with the game's own ability command; weapon attacks
     /// are the game's own RuleAttackWithWeapon with the equipped weapon. Nothing is saved.
     /// </summary>
-    internal sealed class DeedLifecycleProbe : ScreenProbe, IOwnedProbe
+    internal sealed partial class DeedLifecycleProbe : ScreenProbe, IOwnedProbe
     {
         private const string Bootstrap = "KingmakerGunslinger.Bootstrap.BlueprintBootstrap";
         private const string DodgeDiagnostics = "KingmakerGunslinger.Deeds.GunslingerDodgeRuntimeDiagnostics";
@@ -153,6 +153,7 @@ namespace KmgLoaderCompatHarness
                     ["weaponRangeFeet"] = evt.Weapon == null ? null : (JToken)evt.Weapon.Blueprint.Type.AttackRange.Value,
                     ["fromWeaponAttackRule"] = evt.RuleAttackWithWeapon != null,
                     ["distanceMeters"] = Math.Round(meters, 3), ["distanceFeet"] = Math.Round(meters / 0.3048, 2),
+                    ["rangeGeometry"] = ShotGeometry.Measure(evt.Initiator, target, meters),
                     ["rangeBonusFeet"] = Convert.ToInt32(Product(RangeContext).GetMethod("GetBonusFeet", Any).Invoke(null, new object[] { evt }), CultureInfo.InvariantCulture),
                     ["natural"] = (int)evt.Roll, ["attackBonus"] = evt.AttackBonus, ["attackBonusPenalty"] = evt.AttackBonusPenalty,
                     ["shootingIntoMeleePenalty"] = evt.AttackBonusRule == null ? null : (JToken)evt.AttackBonusRule.ShootIntoCombatBonus, ["result"] = evt.Result.ToString(), ["hit"] = evt.IsHit,
@@ -320,6 +321,7 @@ namespace KmgLoaderCompatHarness
                     case "fallingPetal": routine = FallingPetal(); break;
                     case "mountainSunder": routine = MountainSunder(); break;
                     case "steadyAim": routine = SteadyAim(); break;
+                    case "steadyAimFirearmRoutes": routine = SteadyAimFirearmRoutes(); break;
                     case "upCloseDamage": routine = UpCloseDamage(); break;
                     case "deadeyeCost": routine = DeadeyeCost(); break;
                     default: return Verdict("unknown deed lifecycle script " + script);

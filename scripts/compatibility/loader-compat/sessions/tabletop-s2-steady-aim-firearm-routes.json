@@ -1,0 +1,35 @@
+{
+  "name": "tabletop-s2-steady-aim-firearm-routes",
+  "description": "Use registered Steady Aim and native attacks with an advanced rifle and a direct-shot blunderbuss, with unarmed, miss, threshold, and one-handed controls.",
+  "ownerMods": [],
+  "fixtureSaves": ["KMCS_AFTER_NORMAL_012_MODONLY.zks"],
+  "launches": [
+    {
+      "label": "steady-aim-firearm-routes",
+      "gameArguments": ["locale=enGB"],
+      "expectLog": {
+        "present": ["[blueprints][initialize.complete]"],
+        "absent": ["[initialize.root-cause]", "[initialize.failed]"]
+      },
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "tabletop-s2-steady-aim-firearm-routes",
+            "match": "steadyAimFirearmRoutes",
+            "invariants": {
+              "ability": "6309970e44b949db80bfd2fda8b62e31",
+              "buff": "f1457546b92d497d9c5924296d358a18",
+              "archetype": "468ebf7536f04f498749869396189fbd",
+              "class": "abca4797366d4df0831a418eee39069a",
+              "grit": "9876b3e744dd422b9c259d19861ad222"
+            },
+            "timeoutSeconds": 340,
+            "continueOnFailure": true
+          }
+        ]
+      }
+    }
+  ]
+}

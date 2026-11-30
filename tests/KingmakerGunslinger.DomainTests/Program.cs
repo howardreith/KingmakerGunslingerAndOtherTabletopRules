@@ -2163,6 +2163,7 @@ namespace KingmakerGunslinger.DomainTests
             Case("archetype-steady-aim.shot-resolution", ArchetypeFoundationTests.SteadyAimShotResolution),
             Case("archetype-steady-aim.grit-requirement", ArchetypeFoundationTests.SteadyAimGritRequirement),
             Case("archetype-steady-aim.range-reaches-deadeye-and-armor-class", ArchetypeFoundationTests.SteadyAimRangeReachesDeadeyeAndArmorClass),
+            Case("archetype-steady-aim.observer-distinguishes-center-and-edge", FiringDistanceObservationTests.DistinguishesCenterAndEdge),
             Case("archetype-pistolero.up-close-policy", ArchetypeFoundationTests.UpCloseAndDeadlyPolicyContract),
             Case("archetype-pistolero.twin-shot-policy", ArchetypeFoundationTests.TwinShotPolicyContract),
             Case("archetype-musket-master.native-starter-skeleton", MusketMasterStarterSkeleton),
