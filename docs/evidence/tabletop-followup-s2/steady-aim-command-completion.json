@@ -828,6 +828,7 @@
     "guardSource": "b4c00028a4358ade09fdc0b3dc73d0216113c6eb",
     "command": "Invoke-LoaderCompatSession.ps1 -SessionFile <same Steady Aim JSON> -LoaderProfile umm-0.31.1 -CandidateZip <same ZIP> -CandidateDevelopmentPurpose <purpose below> -HarnessDir <same harness> -FixtureDir <same fixtures>",
     "candidateSha256": "5d88ffd521c4a312f9df7711260f41de57f3a1e550eb50a0e126b30bf6757ffe",
+    "pairedHarnessSha256": "4ac89f007474fa6c0267dbce0a217e5dff6f1927f56718dce2fb5e7401a887df",
     "cases": [
       {
         "purpose": "tabletop-s2-wrong-purpose",
@@ -843,7 +844,7 @@
         "purpose": "tabletop-s2-firearm-observations",
         "exitCode": 0,
         "result": "admitted and tested",
-        "sessionId": "20261130T133306Z-umm-0.31.1-tabletop-s2-steady-aim-firearm-routes",
+        "sessionId": "20261130T131546Z-umm-0.31.1-tabletop-s2-steady-aim-firearm-routes",
         "verifiedRegistryAndOwnerState": true
       }
     ],
