@@ -866,7 +866,54 @@ with registry restoration and verified owner files.
 | Turn-based command and recovery | `042647Z` waited for the native turn controller's UI transition to finish and issued the command on the exact current cleric. The standard-action cooldown went from 0 to 6 s, the pool from 3 to 2, and the target made one initial save. The later owned save used the same DC and source six game seconds later with the pool still at 2. The trace saw zero opportunity attacks at the tested position. |
 | Character respec | `043038Z` completed a native respec on the same saved fixture character, with one commit callback. The fighter rebuild dropped the old channel and refused the old action. The probe failed its pause cleanup because committing the backend left the build screen active. The enclosing guarded transaction restored the game and verified the owner files. The revised probe closes its own screen after a successful commit and waits for the pause transition. |
 
-## Acceptance evidence index
+### Frozen qualification candidate
+
+The development ZIP for `aa427c6a7e69a27868bd5103760ee80e1abb97a6` has SHA-256
+`4bcd9f4a3a7b12d2cef452270b528d998749728197d88a540565aac291d350ba` and the DLL has SHA-256
+`6c9fea4f25ac93801995c7fea7240f9477cc62772bcc01d6b0e8a84b07a6e7a7`. The committed observer has SHA-256
+`49bbbd0628b4a331f831ce7bbe1062c12e9e396cabc393c013ef5834e0c24a1e`. The production source and art trees match the accepted
+post-rewrite candidate. The history map still hashes to
+`cc4ec215089c50cfcef4845206260ef9ad8aa7f7ba4d9bd92b6ceed30ee30bfa`.
+
+The two focused encounters on this package passed `20261130T045808Z-umm-0.31.1-turn-undead-final-vanilla-recovery` and `20261130T045952Z-umm-0.31.1-turn-undead-final-cotw-recovery`.
+The broader vanilla and CotW launches at `20261130T043955Z-umm-0.31.1-turn-undead-final-vanilla` and `20261130T045002Z-umm-0.31.1-turn-undead-final-cotw` used the
+unchanged shipped sources and art. The isolated save/load, both module
+restarts, the native respec and its screen cleanup, and turn-based
+gameplay passed in the full vanilla run. The full CotW run passed,
+including the modifiers, existing channel actions and rendered submenu.
+
+The full vanilla encounter retained one observer failure after the target
+rolled a natural 20 and recovered. The recorded recovery total was -76,
+with a pre-recovery Will value of -100. That yields a +4 modifier
+(`-76 - 20 - (-100)`). The original assertion read the stat after the
+successful save removed Frightened and its Will penalty. The corrected
+observer samples Will before recovery, and the affected encounter was
+rerun in both profiles. Every transaction restored game settings and
+verified the owner installation and saves. Earlier native receipts retain
+their original producer identities.
+
+### Final acceptance index
+
+The rows below index the final observations and the earlier accepted native
+evidence. Native observations retain their own package, observer and restore
+identities in the corresponding evidence record.
+
+| Rows | Coverage |
+| --- | --- |
+| TU-01 to TU-04 | The record covers the isolated worktree and final enrollment, installed Harmony12 and 2.1.7b contracts, four sources, and the vanilla and CotW undead census. The 30 default-intelligent rows and the agreed classification boundaries remain explicit. |
+| TU-05 to TU-07 | Native feat selection and rendering, rejection controls for the negative-only cleric, fighter and permission-only owner, before/after source qualification, and actual alternate-archetype casts. |
+| TU-08 to TU-12 | Exact group cast debits, empty and resisted attempts, exhausted-source refusal, no acquisition/save/restart refill, and independent multiclass selection and pools. |
+| TU-13 to TU-16 | Native standard-action expenditure in both combat modes, range and footprint delivery, living negative-affinity control, and retained allied/hostile Selective Channel observations. Opportunity-attack traces cover the fixture position. |
+| TU-17 to TU-21 | Actual initial outcomes, sustained mindless flight, intelligent recovery in both combat modes, retained full-minute expiry, and cleric DCs at different levels and Charisma values. The native tooltip renders the source's formula. |
+| TU-22 to TU-24 | Installed resistance and CotW modifier memberships with native initial/recovery saves, separate Frightened condition immunity, and preserved altered HP and factions. |
+| TU-25 | Native save and fresh load preserve both named effects, ownership, source and remaining duration. The next intelligent recovery uses the saved context. |
+| TU-26 | The retained native wizard fear fact survives a successful save against Turn. Same-effect replacement uses the retained native `FrightenedUndead` stacking mode and the owned component's reference-counted condition removal. |
+| TU-27 to TU-29 | Rendered eligible CotW submenu and vanilla action, existing native channel actions, displayed Turn tooltip and disabled empty state, and persistent hotbar action. |
+| TU-30 and TU-31 | Native respec, loss of channel, two fresh module transitions, and the existing wizard turning action and pool alongside the cleric route. |
+| TU-32 to TU-35 | Exact vanilla and CotW versions, live modifier and affinity behavior, retained idempotent publication/rollback evidence and restarted offer counts, and both supplied art consumers rendered in game. Subjective artwork approval remains with the owner. |
+| TU-36 | See the exact final package and review-controller receipts. |
+
+## Intermediate acceptance evidence index
 
 Statuses at this intermediate checkpoint cover only what was measured; anything
 not measured stays PENDING. Evidence: `native-runs.json` (run named) and the
