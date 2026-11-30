@@ -641,7 +641,6 @@
     <Compile Include="ElementalRaces\ElementalRaceDiagnosticIdentityCatalog.cs" />
     <Reference Include="System" />
     <Reference Include="System.Core" />
-    <Reference Include="System.Runtime.Serialization" />
     <Reference Include="System.Xml" />
 
     <Reference Include="0Harmony12">

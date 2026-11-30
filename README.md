@@ -729,16 +729,18 @@ failed write.
 
 ### Downgrading after running a newer build
 
-`FeatureModules.json` records its schema version. If it is newer than the
-installed build supports, the mod refuses to load and leaves the file untouched.
-Builds containing the detailed POL-03 diagnostic include the found schema,
-supported schema and exact path under `[bootstrap][load.failed]`. Releases such
-as v0.0.198 provide the shorter refusal with the found schema. The mod's Unity
-Mod Manager panel is unavailable until it loads.
+`FeatureModules.json` records its schema version. Before launching an older
+build for the first time, close the game and preserve the newer file by moving
+it to a backup location or renaming it. Leave `FeatureModules.json` absent to
+start with default settings.
 
-With the game closed, keep the newer file by moving it to a backup location or
-renaming it. Restart with `FeatureModules.json` absent to load default settings.
-For example, from Command Prompt:
+Builds containing the detailed POL-03 diagnostic refuse an intact newer-schema
+file and report both schema versions and the exact path under
+`[bootstrap][load.failed]`. A legacy build such as v0.0.198 emits its shorter
+refusal if it can parse both the file and the schema number. If legacy parsing
+fails, it can continue with defaults through malformed-file recovery.
+
+To rename the file from Command Prompt:
 
 ```
 ren "<game>\Mods\KingmakerGunslinger\FeatureModules.json" "FeatureModules.json.from-newer-build"

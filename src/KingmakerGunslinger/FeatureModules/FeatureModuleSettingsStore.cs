@@ -1,12 +1,11 @@
 using System;
+using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
-using System.Runtime.Serialization.Json;
 using System.Text;
-using System.Xml;
+using System.Text.RegularExpressions;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
-using Formatting = Newtonsoft.Json.Formatting;
 
 namespace KingmakerGunslinger.FeatureModules
 {
@@ -17,6 +16,13 @@ namespace KingmakerGunslinger.FeatureModules
         // Optional default-OFF presentation key. Not a schema change: earlier
         // releases ignore an unknown key, and a missing key means hidden.
         internal const string ShowOriginalSummonElementalId = "show-original-summon-elemental";
+
+        // Strict JSON tokens for the recovery-only pass. In particular a numeric
+        // exponent requires digits, and quoted text cannot look like a number token.
+        private static readonly Regex RecoveryToken = new Regex(
+            @"\G(?:(?<number>-?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?)|" +
+            @"""(?:[^""\\\x00-\x1F]|\\(?:[""\\/bfnrt]|u[0-9A-Fa-f]{4}))*""|" +
+            @"[{}\[\]:,]|true|false|null|[ \t\r\n]+)", RegexOptions.CultureInvariant);
 
         internal static FeatureModuleSettingsState Load(string modPath,
             Action<string> warning = null, Func<DateTime> utcNow = null)
@@ -205,8 +211,9 @@ namespace KingmakerGunslinger.FeatureModules
             }
             catch (JsonReaderException)
             {
-                // The installed Json.NET reader can reject a valid JSON number
-                // in a newer file. Check only the schema as text before recovery.
+                // The installed reader may reject a valid JSON number before
+                // returning the object's schema. Inspect it without narrowing
+                // the original number tokens before considering recovery.
                 string newerSchema = FindFutureSchema(json);
                 if (newerSchema != null)
                     throw NewerSchemaFailure(newerSchema, path);
@@ -216,37 +223,83 @@ namespace KingmakerGunslinger.FeatureModules
 
         private static string FindFutureSchema(string json)
         {
+            var numbers = new List<string>();
+            string normalized = NormalizeRecoveryNumbers(json, numbers);
+            if (normalized == null || numbers.Count == 0) return null;
+
             try
             {
-                using (XmlDictionaryReader reader = JsonReaderWriterFactory.CreateJsonReader(
-                    Encoding.UTF8.GetBytes(json), new XmlDictionaryReaderQuotas()))
+                using (var reader = new JsonTextReader(new StringReader(normalized)))
                 {
-                    if (reader.MoveToContent() != XmlNodeType.Element ||
-                        reader.GetAttribute("type") != "object") return null;
-
+                    if (!reader.Read() || reader.TokenType != JsonToken.StartObject) return null;
+                    int numberIndex = 0;
+                    bool expectSchemaValue = false;
+                    bool sawSchema = false;
                     string schema = null;
                     while (reader.Read())
                     {
-                        if (reader.NodeType != XmlNodeType.Element || reader.Depth != 1 ||
-                            reader.LocalName != "schemaVersion" || reader.NamespaceURI.Length != 0)
-                            continue;
-                        if (schema != null || reader.GetAttribute("type") != "number" ||
-                            !reader.Read() || reader.NodeType != XmlNodeType.Text) return null;
-                        schema = reader.Value;
+                        if (reader.TokenType == JsonToken.Undefined) return null;
+                        string number = null;
+                        if (reader.TokenType == JsonToken.Integer)
+                        {
+                            if (numberIndex >= numbers.Count) return null;
+                            number = numbers[numberIndex++];
+                        }
+                        if (expectSchemaValue)
+                        {
+                            schema = number;
+                            expectSchemaValue = false;
+                        }
+                        if (reader.TokenType == JsonToken.PropertyName &&
+                            reader.Depth == 1 && (string)reader.Value == "schemaVersion")
+                        {
+                            if (sawSchema) return null;
+                            sawSchema = true;
+                            expectSchemaValue = true;
+                        }
+                        if (reader.TokenType == JsonToken.EndObject && reader.Depth == 0)
+                        {
+                            if (reader.Read() || numberIndex != numbers.Count ||
+                                string.IsNullOrEmpty(schema)) return null;
+                            foreach (char digit in schema)
+                                if (digit < '0' || digit > '9') return null;
+                            return IsFutureSchema(schema, out _) ? schema : null;
+                        }
                     }
-
-                    // Only an unambiguous, nonnegative integer can opt out of
-                    // the existing malformed-file recovery path.
-                    if (string.IsNullOrEmpty(schema)) return null;
-                    foreach (char digit in schema)
-                        if (digit < '0' || digit > '9') return null;
-                    return IsFutureSchema(schema, out _) ? schema : null;
                 }
             }
-            catch (XmlException)
+            catch (JsonReaderException)
             {
                 return null;
             }
+            return null;
+        }
+
+        private static string NormalizeRecoveryNumbers(string json, List<string> numbers)
+        {
+            // Keep the original structure, keys, and string values. The same
+            // JSON reader checks structure and escape decoding on the result.
+            var normalized = new StringBuilder(json.Length);
+            char previous = '\0';
+            for (int offset = 0; offset < json.Length;)
+            {
+                Match token = RecoveryToken.Match(json, offset);
+                if (!token.Success) return null;
+                char first = json[offset];
+                offset += token.Length;
+                if (first == ':' && previous != '"') return null;
+                if ((first == '}' || first == ']') && previous == ',') return null;
+                if (" \t\r\n".IndexOf(first) < 0) previous = first;
+
+                if (token.Groups["number"].Success)
+                {
+                    numbers.Add(token.Value);
+                    normalized.Append('0');
+                }
+                else
+                    normalized.Append(json, token.Index, token.Length);
+            }
+            return normalized.ToString();
         }
 
         private static int ReadSchema(JToken token, string path)
