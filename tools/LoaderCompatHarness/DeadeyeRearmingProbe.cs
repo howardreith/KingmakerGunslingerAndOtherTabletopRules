@@ -25,9 +25,9 @@ namespace KmgLoaderCompatHarness
                 .Where(buff => ReferenceEquals(buff.Blueprint, blueprint)).ToArray();
         }
 
-        private static double DeadeyeDeadline(Buff buff)
+        private static long? DeadeyeDeadline(Buff buff)
         {
-            return buff == null || buff.IsPermanent ? double.NaN : Now() + buff.TimeLeft.TotalSeconds;
+            return buff == null || buff.IsPermanent ? (long?)null : buff.EndTime.Ticks;
         }
 
         private JArray SnapshotDeadeye(UnitEntityData actor, BlueprintBuff blueprint)
@@ -41,12 +41,14 @@ namespace KmgLoaderCompatHarness
                     index = observedDeadeyeInstances.Count;
                     observedDeadeyeInstances.Add(buff);
                 }
-                double deadline = DeadeyeDeadline(buff);
+                long? deadline = DeadeyeDeadline(buff);
                 snapshot.Add(new JObject
                 {
                     ["instance"] = index + 1,
                     ["timeLeftSeconds"] = TimeLeft(buff),
-                    ["deadlineGameSeconds"] = double.IsNaN(deadline) ? JValue.CreateNull() : new JValue(Math.Round(deadline, 3))
+                    ["nativeDeadlineTicks"] = deadline.HasValue ? new JValue(deadline.Value) : JValue.CreateNull(),
+                    ["deadlineGameSeconds"] = deadline.HasValue
+                        ? new JValue(Math.Round(TimeSpan.FromTicks(deadline.Value).TotalSeconds, 3)) : JValue.CreateNull()
                 });
             }
             return snapshot;
@@ -67,11 +69,17 @@ namespace KmgLoaderCompatHarness
             result.Merge(Used(command));
             result["commandStarted"] = command.IsStarted;
             result["commandActed"] = command.IsActed;
-            result["executed"] = DeadeyeRearmObservation.Executed(
-                (string)result["commandResult"] == "Success", (bool)result["deliveryEnded"]);
+            result["hasDelivery"] = command.ExecutionProcess != null;
+            result["outcome"] = CommandOutcome(result).ToString();
             result["gritAfter"] = Grit(actor);
             result["after"] = SnapshotDeadeye(actor, blueprint);
             result["buffNotices"] = new JArray(observer.BuffEvents.Skip(notices).Select(row => row.DeepClone()));
+        }
+
+        private static DeadeyeCommandOutcome CommandOutcome(JObject result)
+        {
+            return DeadeyeRearmObservation.ClassifyCommand((bool)result["commandFinished"], (string)result["commandResult"],
+                (bool)result["hasDelivery"], (bool)result["deliveryEnded"]);
         }
 
         private IEnumerator<object> DeadeyeRearming()
@@ -106,20 +114,22 @@ namespace KmgLoaderCompatHarness
                 ["weapon"] = musket.Blueprint.name,
                 ["weaponGuid"] = musket.Blueprint.AssetGuid,
                 ["targetSpotClearOfOtherUnits"] = clearOfUnits,
-                ["setup"] = "Detached level-one actor, stocked grit, one prepared round, inert high-HP target with a native AC split and a controlled d20."
+                ["setup"] = "Detached level-one actor with BAB set to 100, stocked grit, one prepared round, inert high-HP target with a native AC split and a controlled d20."
             };
             yield return GameSeconds(0.5);
 
             var first = new JObject();
             Record["firstActivation"] = first;
             foreach (object wait in CommandDeadeye(actor, ability, blueprint, first)) yield return wait;
-            Buff original = LiveDeadeye(actor, blueprint).Single();
-            Expect((bool)first["executed"] && (int)first["gritBefore"] - (int)first["gritAfter"] == 1,
+            Buff[] firstStates = LiveDeadeye(actor, blueprint);
+            if (firstStates.Length != 1) throw new InvalidOperationException("The first activation must yield one live Deadeye instance.");
+            Buff original = firstStates[0];
+            Expect(CommandOutcome(first) == DeadeyeCommandOutcome.Delivered && (int)first["gritBefore"] - (int)first["gritAfter"] == 1,
                 "first registered activation did not act and spend one grit");
             yield return GameSeconds(0.9);
 
-            double beforeDeadline = DeadeyeDeadline(original);
-            if (double.IsNaN(beforeDeadline) || beforeDeadline - Now() <= 1d ||
+            long? beforeDeadline = DeadeyeDeadline(original);
+            if (!beforeDeadline.HasValue || original.TimeLeft.TotalSeconds <= 1d ||
                 !LiveDeadeye(actor, blueprint).Any(item => ReferenceEquals(item, original)))
                 throw new InvalidOperationException("The first armed instance did not survive to the second activation window.");
             var second = new JObject();
@@ -128,12 +138,26 @@ namespace KmgLoaderCompatHarness
             Buff[] afterSecond = LiveDeadeye(actor, blueprint);
             bool retained = afterSecond.Any(item => ReferenceEquals(item, original));
             second["retainedExactInstance"] = retained;
-            second["transition"] = DeadeyeRearmObservation.Classify(afterSecond.Length, retained, beforeDeadline,
-                retained ? DeadeyeDeadline(original) : double.NaN);
-            bool executed = (bool)second["executed"];
-            Expect((bool)second["commandFinished"] && (int)second["gritBefore"] - (int)second["gritAfter"] == (executed ? 1 : 0),
-                "the second command did not finish or its debit mismatched the observed execution");
-            Expect(afterSecond.Length > 0, "no armed instance remained to qualify the subsequent attack");
+            string transition = DeadeyeRearmObservation.ClassifyState(afterSecond.Length, retained, beforeDeadline,
+                retained ? DeadeyeDeadline(original) : null);
+            second["transition"] = transition;
+            switch (CommandOutcome(second))
+            {
+                case DeadeyeCommandOutcome.Delivered:
+                    Expect((int)second["gritBefore"] - (int)second["gritAfter"] == 1,
+                        "the completed second delivery did not spend exactly one grit");
+                    break;
+                case DeadeyeCommandOutcome.Refused:
+                    Expect((int)second["gritBefore"] == (int)second["gritAfter"] && transition == "retained",
+                        "the refused second order changed grit or the preexisting state");
+                    break;
+                default:
+                    Expect(false, "the second order gave neither a completed native delivery nor an unequivocal refusal");
+                    break;
+            }
+            Expect(transition != "unmeasured-lifetime" && afterSecond.All(state => DeadeyeDeadline(state).HasValue),
+                "the second order left a live state without a measurable native deadline");
+            if (afterSecond.Length == 0) throw new InvalidOperationException("No armed instance remained to qualify the subsequent attack.");
 
             var shot = new JObject();
             Record["subsequentAttack"] = shot;
@@ -149,8 +173,10 @@ namespace KmgLoaderCompatHarness
             JObject roll = shot["roll"] as JObject;
             Expect(roll != null && (bool?)shot["rollIsTheCommandsOwn"] == true &&
                 (int)shot["attackRollsResolved"] == 1 && (bool)roll["armedWhenRollStarted"] && !(bool)roll["armedWhenRollEnded"] &&
-                (bool)roll["completedWithoutMisfire"] && (double)roll["distanceFeet"] > (double)roll["weaponRangeFeet"] &&
+                (bool)roll["completedWithoutMisfire"] && DeadeyeRearmObservation.AttributedTouch((double)roll["distanceFeet"],
+                    (int)roll["weaponRangeFeet"], (int)roll["rangeBonusFeet"], (string)roll["productArmorClassMessage"]) &&
                 (string)roll["selected"] == "touch" && (bool)shot["allPreShotInstancesRemoved"] &&
+                observer.WatchedRemovalSequence.HasValue && observer.WatchedRemovalSequence.Value < (int)roll["sequence"] &&
                 (int)shot["gritAfter"] == (int)shot["gritBefore"],
                 "the qualifying command did not prove the armed attack's AC, consumption and zero attack-time debit");
 
@@ -165,24 +191,23 @@ namespace KmgLoaderCompatHarness
             double start = Now();
             foreach (object wait in CommandDeadeye(actor, ability, blueprint, lastGrit)) yield return wait;
             Buff expires = LiveDeadeye(actor, blueprint).Single();
-            double expiryDeadline = DeadeyeDeadline(expires);
+            long? expiryDeadline = DeadeyeDeadline(expires);
             yield return GameSeconds(0.8);
             var refusal = new JObject();
             control["secondActivationWithZeroGrit"] = refusal;
             foreach (object wait in CommandDeadeye(actor, ability, blueprint, refusal)) yield return wait;
             bool same = LiveDeadeye(actor, blueprint).Any(item => ReferenceEquals(item, expires));
             refusal["retainedExactInstance"] = same;
-            string transition = DeadeyeRearmObservation.Classify(LiveDeadeye(actor, blueprint).Length, same,
-                expiryDeadline, same ? DeadeyeDeadline(expires) : double.NaN);
-            refusal["transition"] = transition;
+            string refusalTransition = DeadeyeRearmObservation.ClassifyState(LiveDeadeye(actor, blueprint).Length, same,
+                expiryDeadline, same ? DeadeyeDeadline(expires) : null);
+            refusal["transition"] = refusalTransition;
             yield return Ended(blueprint, actor);
             control["lifetimeGameSeconds"] = Seconds(Lasted(blueprint, actor, start));
             control["armedAfterExpiry"] = SnapshotDeadeye(actor, blueprint);
             control["gritAfterExpiry"] = Grit(actor);
-            Expect((bool)lastGrit["executed"] && (int)lastGrit["gritBefore"] == 1 && (int)lastGrit["gritAfter"] == 0 &&
-                !(bool)refusal["availableBeforeUse"] && !(bool)refusal["executed"] && (string)refusal["commandResult"] == "Fail" &&
-                (bool)refusal["commandFinished"] &&
-                (int)refusal["gritBefore"] == 0 && (int)refusal["gritAfter"] == 0 && transition == "retained" &&
+            Expect(CommandOutcome(lastGrit) == DeadeyeCommandOutcome.Delivered && (int)lastGrit["gritBefore"] == 1 && (int)lastGrit["gritAfter"] == 0 &&
+                !(bool)refusal["availableBeforeUse"] && CommandOutcome(refusal) == DeadeyeCommandOutcome.Refused &&
+                (int)refusal["gritBefore"] == 0 && (int)refusal["gritAfter"] == 0 && refusalTransition == "retained" &&
                 OneRound(Lasted(blueprint, actor, start)) && Grit(actor) == 0,
                 "armed no-grit refusal did not leave the original state to expire without a refund");
         }

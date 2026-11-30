@@ -6,24 +6,36 @@ namespace KingmakerGunslinger.DomainTests
     {
         internal static void ClassifiesExactInstanceAndLifetime()
         {
-            Assertions.Equal("retained", DeadeyeRearmObservation.Classify(1, true, 12d, 12.03d), "The same deadline is retained within observer precision.");
-            Assertions.Equal("refreshed", DeadeyeRearmObservation.Classify(1, true, 12d, 13d), "The same instance acquired a later deadline.");
-            Assertions.Equal("shortened", DeadeyeRearmObservation.Classify(1, true, 12d, 11d), "The same instance acquired an earlier deadline.");
-            Assertions.Equal("replaced", DeadeyeRearmObservation.Classify(1, false, 12d, 12d), "The same deadline does not establish instance identity.");
+            const long deadline = 432374000000L;
+            Assertions.Equal("retained", DeadeyeRearmObservation.ClassifyState(1, true, deadline, deadline), "The exact native deadline is retained.");
+            Assertions.Equal("refreshed", DeadeyeRearmObservation.ClassifyState(1, true, deadline, deadline + 1), "One forward tick is a changed deadline.");
+            Assertions.Equal("shortened", DeadeyeRearmObservation.ClassifyState(1, true, deadline, deadline - 1), "One backward tick is a changed deadline.");
+            Assertions.Equal("replaced", DeadeyeRearmObservation.ClassifyState(1, false, deadline, deadline), "The same deadline does not establish instance identity.");
         }
 
         internal static void DistinguishesStateCountAndMissingLifetime()
         {
-            Assertions.Equal("no-live-state", DeadeyeRearmObservation.Classify(0, false, 12d, double.NaN), "The sole state was removed.");
-            Assertions.Equal("duplicated", DeadeyeRearmObservation.Classify(2, true, 12d, 12d), "Two live states are independently observable.");
-            Assertions.Equal("unmeasured-lifetime", DeadeyeRearmObservation.Classify(1, true, double.NaN, 12d), "An unavailable original deadline cannot prove retention.");
+            Assertions.Equal("no-live-state", DeadeyeRearmObservation.ClassifyState(0, false, 12L, null), "The sole state was removed.");
+            Assertions.Equal("duplicated", DeadeyeRearmObservation.ClassifyState(2, true, 12L, 12L), "Two live states are independently observable.");
+            Assertions.Equal("unmeasured-lifetime", DeadeyeRearmObservation.ClassifyState(1, true, null, 12L), "An unavailable original deadline cannot prove retention.");
         }
 
-        internal static void RequiresSuccessfulDelivery()
+        internal static void DistinguishesDeliveryRefusalAndInconclusiveOrder()
         {
-            Assertions.True(DeadeyeRearmObservation.Executed(true, true), "The successful command completed delivery.");
-            Assertions.True(!DeadeyeRearmObservation.Executed(false, false), "The native refusal can mark IsActed yet fail without delivery.");
-            Assertions.True(!DeadeyeRearmObservation.Executed(true, false), "A result without completed delivery is insufficient.");
+            Assertions.Equal(DeadeyeCommandOutcome.Delivered, DeadeyeRearmObservation.ClassifyCommand(true, "Success", true, true), "The successful command completed delivery.");
+            Assertions.Equal(DeadeyeCommandOutcome.Refused, DeadeyeRearmObservation.ClassifyCommand(true, "Fail", false, false), "The native refusal failed without a delivery.");
+            Assertions.Equal(DeadeyeCommandOutcome.Inconclusive, DeadeyeRearmObservation.ClassifyCommand(false, "None", false, false), "An interrupted command did not establish a refusal.");
+            Assertions.Equal(DeadeyeCommandOutcome.Inconclusive, DeadeyeRearmObservation.ClassifyCommand(true, "Success", true, false), "Success alone did not establish delivery.");
+            Assertions.Equal(DeadeyeCommandOutcome.Inconclusive, DeadeyeRearmObservation.ClassifyCommand(true, "Fail", true, true), "A failed command with completed delivery is ambiguous.");
+        }
+
+        internal static void RequiresExplicitAttributionBeyondEffectiveIncrement()
+        {
+            const string deadeye = "Firearm: Touch AC (Deadeye).";
+            Assertions.True(DeadeyeRearmObservation.AttributedTouch(43.07, 40, 0, deadeye), "The observed shot establishes Deadeye penetration.");
+            Assertions.True(!DeadeyeRearmObservation.AttributedTouch(43, 40, 10, "Firearm: Touch AC (43 ft.)."),
+                "Touch AC within the extended increment can come from ordinary penetration.");
+            Assertions.True(!DeadeyeRearmObservation.AttributedTouch(43, 40, 0, null), "A distant touch result alone cannot prove ownership of the effect.");
         }
     }
 }
