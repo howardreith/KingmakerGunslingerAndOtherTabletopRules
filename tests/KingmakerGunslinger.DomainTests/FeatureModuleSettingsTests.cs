@@ -247,6 +247,7 @@ namespace KingmakerGunslinger.DomainTests
                     File.WriteAllText(settings,
                         "{\r\n  \"schemaVersion\": " + found + ", \"gunslinger\": false\r\n}\r\n");
                     byte[] original = File.ReadAllBytes(settings);
+                    string[] originalEntries = Directory.GetFileSystemEntries(path);
                     JsonException failure = Assertions.Throws<JsonException>(
                         () => FeatureModuleSettingsStore.Load(path, warning =>
                             { throw new InvalidOperationException(warning); }),
@@ -261,7 +262,9 @@ namespace KingmakerGunslinger.DomainTests
                         "The refusal must describe the schemas, exact file and safe recovery.");
                     Assertions.True(original.SequenceEqual(File.ReadAllBytes(settings)),
                         "Refusal changed the newer settings file.");
-                    Assertions.Equal(1, Directory.GetFileSystemEntries(path).Length,
+                    Assertions.True(originalEntries.OrderBy(entry => entry, StringComparer.Ordinal)
+                        .SequenceEqual(Directory.GetFileSystemEntries(path)
+                            .OrderBy(entry => entry, StringComparer.Ordinal)),
                         "Refusal must not rename or quarantine the newer settings file.");
 
                     string backup = settings + ".from-schema-" + found;
