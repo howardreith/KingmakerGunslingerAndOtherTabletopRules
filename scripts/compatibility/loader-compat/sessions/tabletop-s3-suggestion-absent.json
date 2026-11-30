@@ -1,0 +1,18 @@
+{
+  "name": "tabletop-s3-suggestion-absent",
+  "description": "RISK-07 matching save-free absent-provider control: same CotW dependency, package and loader. Read both final private links after resolution marks the provider absent.",
+  "ownerMods": ["CallOfTheWild"],
+  "fixtureSaves": [],
+  "launches": [
+    {
+      "label": "provider-absent",
+      "gameArguments": ["locale=enGB"],
+      "expectLog": {"present": ["[blueprints][initialize.complete]", "provider-absent"], "absent": ["[initialize.failed]"]},
+      "harness": {"steps": [
+        {"op": "expectMods", "match": "KingmakerGunslinger,CallOfTheWild,KmgLoaderCompatHarness", "expect": "CowWithHatsCustomSpellsMod"},
+        {"op": "kmgInitialization", "label": "create", "expect": "completed"},
+        {"op": "kmgSuggestionEffects", "label": "absent-links", "match": "absent", "timeoutSeconds": 120}
+      ]}
+    }
+  ]
+}
