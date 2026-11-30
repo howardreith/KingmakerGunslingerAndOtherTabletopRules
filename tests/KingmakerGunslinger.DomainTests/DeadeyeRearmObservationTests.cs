@@ -53,6 +53,9 @@ namespace KingmakerGunslinger.DomainTests
                 DeadeyeRearmObservation.ClassifyReplacementTiming(issued, expiry, 502L, 530L),
                 "An order queued while armed can complete after the old instance has expired.");
             Assertions.Equal(DeadeyeReplacementTiming.Inconclusive,
+                DeadeyeRearmObservation.ClassifyReplacementTiming(issued, expiry, 440L, 480L),
+                "An earlier unrelated removal cannot establish rearming when the new state is added on a later tick.");
+            Assertions.Equal(DeadeyeReplacementTiming.Inconclusive,
                 DeadeyeRearmObservation.ClassifyReplacementTiming(issued, expiry, expiry, expiry),
                 "A transition in the expiry tick does not establish which operation won.");
             Assertions.Equal(DeadeyeReplacementTiming.Inconclusive,

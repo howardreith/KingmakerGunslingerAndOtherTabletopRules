@@ -47,7 +47,8 @@ namespace KmgLoaderCompatHarness
                 exactRemovalAt.Value < orderedAt || newAdditionAt.Value < exactRemovalAt.Value)
                 return DeadeyeReplacementTiming.Inconclusive;
             if (newAdditionAt.Value > originalDeadline) return DeadeyeReplacementTiming.DeliveryAfterExpiry;
-            if (newAdditionAt.Value == originalDeadline) return DeadeyeReplacementTiming.Inconclusive;
+            if (newAdditionAt.Value == originalDeadline || exactRemovalAt.Value != newAdditionAt.Value)
+                return DeadeyeReplacementTiming.Inconclusive;
             return DeadeyeReplacementTiming.ReplacedWhileArmed;
         }
     }
