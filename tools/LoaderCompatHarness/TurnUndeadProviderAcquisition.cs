@@ -48,15 +48,18 @@ namespace KmgLoaderCompatHarness
                     bool selectable = item != null && selection.Selection.CanSelect(controller.Preview, controller.State, selection, item);
                     bool selected = selectable && controller.SelectFeature(selection, item);
                     bool pending = controller.Preview.HasFact(revelation);
+                    var channel = Blueprint<Kingmaker.UnitLogic.Abilities.Blueprints.BlueprintAbility>(OracleHarm);
+                    bool pendingDonor = controller.Preview.Abilities.GetAbility(channel.Parent) != null;
                     var row = new JObject
                     {
                         ["mysterySelection"] = mysterySelection, ["lifeRevelations"] = lifeRevelations,
                         ["channelSelection"] = channelSelection,
-                        ["pendingRevelation"] = pending, ["turnSelectable"] = selectable, ["turnSelected"] = selected,
+                        ["pendingRevelation"] = pending, ["pendingDonor"] = pendingDonor,
+                        ["turnSelectable"] = selectable, ["turnSelected"] = selected,
                         ["commit"] = commit
                     };
                     attempts.Add(row);
-                    if (!pending || channelSelection == null || !selected)
+                    if (!pending || !pendingDonor || channelSelection == null || !selected)
                     {
                         problems.Add("The actual Oracle revelation and Turn were not selectable on the same level.");
                         yield break;
@@ -70,6 +73,38 @@ namespace KmgLoaderCompatHarness
             }
         }
 
+        private IEnumerable<object> ProviderConditional()
+        {
+            var conditional = Blueprint<BlueprintFeature>(TurnChannelFixture.Conditional);
+            var caster = FinalCaster("ConditionalChannelSelection", Alignment.TrueNeutral);
+            var wizard = Blueprint<BlueprintCharacterClass>("ba34257984f4c41408ce1dc2004e342e");
+            var controller = LevelUpController.StartWithoutAssigningStaticInstance(caster.Descriptor, false,
+                null, null, LevelUpState.CharBuildMode.CharGen);
+            try
+            {
+                if (!controller.SelectClass(wizard, false))
+                    throw new InvalidOperationException("The level-up rejected the fixture class.");
+                controller.ApplyClassMechanics();
+                var selection = controller.State.Selections.Single(state =>
+                    (state.Selection as BlueprintScriptableObject)?.AssetGuid == BasicFeatSelection);
+                var items = selection.Selection.ExtractSelectionItems(controller.Unit, controller.Preview).ToArray();
+                var turn = items.Single(item => item.Feature == Feat);
+                var choice = items.Single(item => item.Feature == conditional);
+                bool before = selection.Selection.CanSelect(controller.Preview, controller.State, selection, turn);
+                bool selected = controller.SelectFeature(selection, choice);
+                var donor = Blueprint<Kingmaker.UnitLogic.Abilities.Blueprints.BlueprintAbility>(TurnChannelFixture.Ability);
+                bool acquired = controller.Preview.Abilities.GetAbility(donor) != null;
+                bool pending = selection.IsSelectedInChildren(conditional);
+                bool offered = selection.Selection.CanSelect(controller.Preview, controller.State, selection, turn);
+                result["conditionalSelection"] = new JObject { ["before"] = before, ["selected"] = selected,
+                    ["pending"] = pending, ["parentFact"] = controller.Preview.HasFact(conditional),
+                    ["donorAcquired"] = acquired, ["turnSelectable"] = offered };
+                if (before || !selected || !pending || acquired || offered)
+                    problems.Add("Native selection offered Turn from a conditional parent without its channel.");
+            }
+            finally { controller.Cancel(); }
+            yield break;
+        }
         private IEnumerable<object> RavenerAcquisition()
         {
             var cotw = AppDomain.CurrentDomain.GetAssemblies().Single(assembly => assembly.GetName().Name == "CallOfTheWild");

@@ -213,7 +213,9 @@ namespace KingmakerGunslinger.TurnUndead
             }
 
             var set = new TurnUndeadBlueprintSet(feat, fleeing, sources.ToArray()) { ExtraRouteStatus = extraStatus };
-            BindProviders(library, registry, set, discovered, undeadType, actionIcon);
+            BlueprintFeature selective = BlueprintLibraryLookup.RequireExact<BlueprintFeature>(
+                library, TurnUndeadSourceCatalog.SelectiveChannelGuid, "native Selective Channel");
+            BindProviders(registry, set, discovered, undeadType, selective, actionIcon);
             Validate(set, featIcon, actionIcon, undeadType);
             foreach (var route in set.Routes.Except(set.AdditionalRoutes))
             {
@@ -242,12 +244,10 @@ namespace KingmakerGunslinger.TurnUndead
                 UnityEngine.Object.DestroyImmediate(retired);
         }
 
-        private static void BindProviders(LibraryScriptableObject library, BlueprintRegistry registry,
-            TurnUndeadBlueprintSet set, IEnumerable<TurnUndeadChannelRoute> discovered, BlueprintFeature undeadType,
+        private static void BindProviders(BlueprintRegistry registry, TurnUndeadBlueprintSet set,
+            IEnumerable<TurnUndeadChannelRoute> discovered, BlueprintFeature undeadType, BlueprintFeature selective,
             Sprite icon)
         {
-            BlueprintFeature[] features = library.GetAllBlueprints().OfType<BlueprintFeature>()
-                .Where(feature => feature != null && !string.IsNullOrEmpty(feature.AssetGuid)).ToArray();
             var shippedDonors = new HashSet<BlueprintAbility>(set.Sources.Select(source => source.NativeHarm)
                 .Concat(set.Sources.Where(source => source.ExtraHarm != null).Select(source => source.ExtraHarm)));
             var candidates = new List<TurnUndeadChannelRoute>();
@@ -274,22 +274,20 @@ namespace KingmakerGunslinger.TurnUndead
                     if (route.Wrapper != null && (route.Donor.Parent != route.Wrapper ||
                         route.Wrapper.GetComponent<AbilityVariants>()?.Variants?.Contains(route.Donor) != true))
                         route.Wrapper = null;
-                    route.FindGrantingFeatures(features);
-                    string key = route.Key; // Validate only stable blueprint identities.
+                    BlueprintId.Parse(route.Source.AssetGuid, "channel source");
+                    _ = route.Key;
                     candidates.Add(route);
                 }
                 catch (Exception exception) { ReportUnsupported(route, exception); }
             }
 
             var installed = new List<TurnUndeadChannelRoute>();
-            BlueprintFeature selective = BlueprintLibraryLookup.RequireExact<BlueprintFeature>(
-                library, TurnUndeadSourceCatalog.SelectiveChannelGuid, "native Selective Channel");
             foreach (TurnUndeadSourceBlueprints source in set.Sources)
             {
-                installed.Add(BindLegacy(source.SourceFeature, source.NativeHarm, source.Direct, source.MenuChild, candidates, features));
+                installed.Add(BindLegacy(source.SourceFeature, source.NativeHarm, source.Direct, source.MenuChild, candidates));
                 if (source.ExtraMenuChild != null)
                 {
-                    var extra = BindLegacy(source.SourceFeature, source.ExtraHarm, null, source.ExtraMenuChild, candidates, features);
+                    var extra = BindLegacy(source.SourceFeature, source.ExtraHarm, null, source.ExtraMenuChild, candidates);
                     if (candidates.Any(candidate => candidate.Donor == extra.Donor))
                     {
                         try { RegisterAdditional(registry, set, extra, undeadType, selective, icon, shippedChild: true); }
@@ -329,12 +327,10 @@ namespace KingmakerGunslinger.TurnUndead
         }
 
         private static TurnUndeadChannelRoute BindLegacy(BlueprintFeature feature, BlueprintAbility donor,
-            BlueprintAbility direct, BlueprintAbility child, IEnumerable<TurnUndeadChannelRoute> candidates,
-            IEnumerable<BlueprintFeature> features)
+            BlueprintAbility direct, BlueprintAbility child, IEnumerable<TurnUndeadChannelRoute> candidates)
         {
             var route = candidates.FirstOrDefault(candidate => candidate.Source == feature && candidate.Donor == donor)
                 ?? new TurnUndeadChannelRoute(feature, donor, donor.Parent, null);
-            route.FindGrantingFeatures(features);
             route.AlternateGrants = candidates.Where(candidate => candidate != route && candidate.SharesPayment(route)).ToArray();
             route.Direct = direct;
             route.Child = child;
@@ -639,8 +635,8 @@ namespace KingmakerGunslinger.TurnUndead
             var prerequisite = ScriptableObject.CreateInstance<PrerequisiteTurnUndeadChannel>();
             prerequisite.name = "$KMG_TurnUndead_Prerequisite";
             prerequisite.Routes = set.Routes;
-            prerequisite.Features = set.Routes.SelectMany(route => route.GrantingFeatures
-                .Concat(route.AlternateGrants.SelectMany(path => path.GrantingFeatures))).Distinct().ToArray();
+            prerequisite.Features = set.Routes.SelectMany(route => new[] { route.Source }
+                .Concat(route.AlternateGrants.Select(path => path.Source))).Distinct().ToArray();
             prerequisite.Amount = 1;
             prerequisite.Group = Prerequisite.GroupType.All;
             var components = new List<BlueprintComponent> { prerequisite };
@@ -908,56 +904,32 @@ namespace KingmakerGunslinger.TurnUndead
                 new List<BlueprintUnitFact>() : new List<BlueprintUnitFact>(channel.Payment.ResourceCostIncreasingFacts);
         }
 
-        private const string CotwClassesCalculator = "ContextCalculateAbilityParamsBasedOnClasses";
+        private const string CotwClassesCalculator = "CallOfTheWild.NewMechanics.ContextCalculateAbilityParamsBasedOnClasses";
 
-        /// <summary>
-        /// The DC calculator plan for one route, validated once before any ability is built. Vanilla
-        /// donors carry none, so Turn uses the native single-class calculator (source class level, source
-        /// statistic). When a loaded provider gave the installed donor Call of the Wild's multi-class
-        /// calculator (the source class plus the prestige classes whose levels advance that channel, e.g.
-        /// Holy Vindicator and Dawnflower Anchorite), each Turn ability gets a fresh copy with the source's
-        /// own statistic (Wisdom for an empyreal sorcerer; the native Empyreal override names only the
-        /// native heal and harm). A donor whose calculator cannot be copied (several calculators, an
-        /// unknown type, a copy that loses the source class or fixes no statistic) is drift: with
-        /// <paramref name="allowFallback"/> (a core source) Turn uses the source class alone and reports
-        /// cotw.dc-progression-unavailable; without it (an optional route) the plan throws.
-        /// </summary>
         internal static TurnUndeadDcPlan PlanDcCalculator(TurnUndeadSourceContract contract, string key,
             BlueprintAbility harm, BlueprintCharacterClass dcClass, bool allowFallback)
         {
-            StatType stat = contract.DcStat == TurnUndeadDcStat.Wisdom ? StatType.Wisdom : StatType.Charisma;
+            StatType stockStat = contract.DcStat == TurnUndeadDcStat.Wisdom ? StatType.Wisdom : StatType.Charisma;
             Func<BlueprintComponent> native = () =>
             {
                 var parameters = ScriptableObject.CreateInstance<ContextCalculateAbilityParamsBasedOnClass>();
                 parameters.name = "$KMG_TurnUndead_" + key + "_Dc";
                 parameters.CharacterClass = dcClass;
-                parameters.StatType = stat;
-                parameters.UseKineticistMainStat = false;
+                parameters.StatType = stockStat;
                 return parameters;
             };
-            BlueprintComponent[] donors = (harm.ComponentsArray ?? Array.Empty<BlueprintComponent>())
-                .Where(component => component is ContextAbilityParamsCalculator).ToArray();
-            string drift = null;
+            var donors = harm.GetComponents<ContextAbilityParamsCalculator>().ToArray();
             if (donors.Length == 0) return new TurnUndeadDcPlan("native", native);
-            if (donors.Length > 1) drift = donors.Length + " DC calculators";
-            else if (donors[0].GetType().Name == CotwClassesCalculator)
+
+            if (donors.Length == 1 && ProgressionKey(donors[0]) != null)
             {
                 BlueprintComponent donor = donors[0];
-                BlueprintComponent probe = null;
-                try
-                {
-                    probe = CopyProgression(donor, key, stat);
-                    BlueprintCharacterClass[] classes;
-                    StatType copied;
-                    if (!ReadCalculator(probe, out classes, out copied) || copied != stat || !classes.Contains(dcClass))
-                        drift = "the copied channel progression lost " + contract.DcClassName + " or fixes no statistic";
-                }
-                catch (Exception exception) { drift = exception.GetType().Name + ": " + exception.Message; }
-                finally { if (probe != null) UnityEngine.Object.DestroyImmediate(probe); }
-                if (drift == null) return new TurnUndeadDcPlan("progression", () => CopyProgression(donor, key, stat));
+                string status = donor is ContextCalculateAbilityParamsBasedOnClass ? "installed" : "progression";
+                return new TurnUndeadDcPlan(status, () => CopyChannelCalculator(contract, harm, donor, key));
             }
-            else if (donors[0] is ContextCalculateAbilityParamsBasedOnClass) return new TurnUndeadDcPlan("native", native);
-            else drift = "unknown DC calculator " + donors[0].GetType().FullName;
+
+            string drift = donors.Length > 1 ? donors.Length + " DC calculators" :
+                "unsupported DC calculator " + donors[0].GetType().FullName;
             if (!allowFallback)
                 throw new InvalidOperationException("the installed " + harm.name + " DC calculator drifted: " + drift);
             TurnUndeadDiagnostics.Warning("cotw.dc-progression-unavailable",
@@ -966,18 +938,15 @@ namespace KingmakerGunslinger.TurnUndead
             return new TurnUndeadDcPlan("fallback: " + drift, native);
         }
 
-        /// <summary>
-        /// A configured copy of the donor's CotW progression calculator. The copy belongs to this method
-        /// until it returns: if configuring it throws, the copy is destroyed here (the caller never receives
-        /// it) and the donor's calculator is left as it was.
-        /// </summary>
-        private static BlueprintComponent CopyProgression(BlueprintComponent donor, string key, StatType stat)
+        private static BlueprintComponent CopyChannelCalculator(TurnUndeadSourceContract contract,
+            BlueprintAbility harm, BlueprintComponent donor, string key)
         {
             BlueprintComponent copy = UnityEngine.Object.Instantiate(donor);
             try
             {
                 copy.name = "$KMG_TurnUndead_" + key + "_Dc";
-                SetField(copy, "StatType", stat);
+                if (NeedsEmpyrealWisdom(contract, harm, donor))
+                    SetField(copy, "StatType", StatType.Wisdom);
                 return copy;
             }
             catch
@@ -985,6 +954,17 @@ namespace KingmakerGunslinger.TurnUndead
                 UnityEngine.Object.DestroyImmediate(copy);
                 throw;
             }
+        }
+
+        private static bool NeedsEmpyrealWisdom(TurnUndeadSourceContract contract, BlueprintAbility harm,
+            BlueprintComponent donor)
+        {
+            // This installed CotW shape has a separate Empyreal override that names the
+            // native channel only. A provider-modified class, archetype or statistic stays intact.
+            return contract.Kind == TurnUndeadSourceKind.Empyreal && harm.AssetGuid == contract.NativeHarmGuid &&
+                donor.GetType().FullName == CotwClassesCalculator && ProgressionKey(donor) ==
+                    "3bdfed13c1b747b38b4193faf0213423,88463e2b13924071a0f89b4b59591f38," +
+                    contract.DcClassGuid + "||Charisma";
         }
 
         /// <summary>
@@ -1003,7 +983,7 @@ namespace KingmakerGunslinger.TurnUndead
                 stat = native.StatType;
                 return !native.UseKineticistMainStat && native.CharacterClass != null;
             }
-            if (component == null || component.GetType().Name != CotwClassesCalculator) return false;
+            if (component == null || component.GetType().FullName != CotwClassesCalculator) return false;
             Type type = component.GetType();
             FieldInfo classField = type.GetField("CharacterClasses", PrivateInstance);
             FieldInfo statField = type.GetField("StatType", PrivateInstance);
@@ -1158,18 +1138,16 @@ namespace KingmakerGunslinger.TurnUndead
             BlueprintComponent[] donorComponents = harm.ComponentsArray ?? Array.Empty<BlueprintComponent>();
             AbilityResourceLogic[] resources = components.OfType<AbilityResourceLogic>().ToArray();
             AbilityResourceLogic resource = resources.Length == 1 ? resources[0] : null;
-            BlueprintComponent[] calculators = components.Where(value => value is ContextAbilityParamsCalculator).ToArray();
-            BlueprintComponent[] donorCalculators = donorComponents.Where(value => value is ContextAbilityParamsCalculator).ToArray();
-            BlueprintCharacterClass[] classes, donorClasses;
-            StatType stat, donorStat;
-            // A native single-class calculator names exactly the source class (vanilla, or a reported
-            // fallback); a copied CotW progression lists exactly the donor's classes.
-            bool dcValid = calculators.Length == 1 && ReadCalculator(calculators[0], out classes, out stat) &&
-                classes.Any(value => value.AssetGuid == contract.DcClassGuid) &&
-                stat == (contract.DcStat == TurnUndeadDcStat.Wisdom ? StatType.Wisdom : StatType.Charisma) &&
-                (calculators[0] is ContextCalculateAbilityParamsBasedOnClass ? classes.Length == 1 :
-                    donorCalculators.Length == 1 && ReadCalculator(donorCalculators[0], out donorClasses, out donorStat) &&
-                    classes.SequenceEqual(donorClasses));
+            BlueprintComponent calculator = SingleCalculator(ability);
+            BlueprintComponent donor = SingleCalculator(harm);
+            string actual = ProgressionKey(calculator);
+            string expected = ProgressionKey(donor);
+            if (expected == null)
+                expected = contract.DcClassGuid + "||" + contract.DcStat;
+            else if (NeedsEmpyrealWisdom(contract, harm, donor))
+                expected = expected.Substring(0, expected.LastIndexOf('|') + 1) + StatType.Wisdom;
+            bool dcValid = actual != null && actual == expected &&
+                (donor == null || ProgressionKey(donor) == null || calculator.GetType() == donor.GetType());
             AbilityEffectRunAction[] effects = components.OfType<AbilityEffectRunAction>().ToArray();
             ContextActionApplyBuff[] applications = null;
             if (effects.Length == 1)

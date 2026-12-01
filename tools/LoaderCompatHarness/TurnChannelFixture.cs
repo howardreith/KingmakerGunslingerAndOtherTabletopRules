@@ -8,6 +8,8 @@ using Kingmaker;
 using Kingmaker.Blueprints;
 using Kingmaker.Blueprints.Classes;
 using Kingmaker.Blueprints.Classes.Prerequisites;
+using Kingmaker.Blueprints.Classes.Selection;
+using Kingmaker.UnitLogic.Class.LevelUp;
 using Kingmaker.Blueprints.Facts;
 using Kingmaker.Designers.Mechanics.Facts;
 using Kingmaker.Enums;
@@ -35,12 +37,51 @@ namespace KmgLoaderCompatHarness
         internal const string Ability = "e42e33f41a7648aa9e8b63f0634d96be";
         internal const string Resource = "40d91cddb6814b4e9510e8d0bd9cc761";
 
+        internal const string Conditional = "17eab56c51e34c99a605f3d9262221c8";
+        internal const string AliasFeature = "5a3e13f183cb4b1ea94a966103956477";
+        internal const string RequireA = "b5196e4578684f349d5a82742f868793";
+        internal const string RequireB = "93656305ad7042a6b26c75d3c534da32";
+        internal const string Wrapper = "9ccd6523bff549e1866ca692fa2e52b";
+
+        private static bool checkConditional;
+        private static bool addAlias;
+        private static bool useWrapper;
+        private static string installedDc;
+
         internal static void Install(HarmonyInstance harmony, HarnessRequest request)
         {
-            if (!request.Steps.Any(step => step.Op == "kmgTurnUndead" && step.Match == "provider-extension")) return;
+            checkConditional = request.Steps.Any(step => step.Match == "provider-conditional");
+            addAlias = request.Steps.Any(step => step.Match == "provider-alias" || step.Match == "provider-alias-reload");
+            useWrapper = request.Steps.Any(step => step.Match?.StartsWith("provider-alias", StringComparison.Ordinal) == true);
+            bool installProviders = checkConditional || useWrapper || request.Steps.Any(step =>
+                step.Match == "provider-extension" || step.Match == "provider-menu" || step.Match == "provider-favored-dc");
             MethodInfo load = AccessTools.Method(typeof(LibraryScriptableObject), "LoadDictionary");
-            MethodInfo append = AccessTools.Method(typeof(TurnChannelFixture), nameof(AddProviders));
-            harmony.Patch(load, postfix: new HarmonyMethod(append) { prioritiy = Priority.Last });
+            if (installProviders)
+                harmony.Patch(load, postfix: new HarmonyMethod(AccessTools.Method(typeof(TurnChannelFixture), nameof(AddProviders)))
+                    { prioritiy = Priority.Last });
+            installedDc = request.Steps.FirstOrDefault(step => step.Match == "provider-installed-dc" ||
+                step.Match == "provider-installed-cotw-dc")?.Match;
+            if (installedDc != null)
+                harmony.Patch(load, postfix: new HarmonyMethod(AccessTools.Method(typeof(TurnChannelFixture), nameof(InstallCalculator)))
+                    { prioritiy = Priority.Last });
+        }
+
+        private static void InstallCalculator(LibraryScriptableObject __instance)
+        {
+            var donor = (BlueprintAbility)__instance.BlueprintsByAssetId["279447a6bf2d3544d93a0a39c3b8e91d"];
+            var fighter = (BlueprintCharacterClass)__instance.BlueprintsByAssetId["48ac8db94d5de7645906c7d0ad3bcfbd"];
+            var original = donor.GetComponents<ContextAbilityParamsCalculator>().Single();
+            if (installedDc == "provider-installed-cotw-dc")
+            {
+                AccessTools.Field(original.GetType(), "CharacterClasses").SetValue(original, new[] { fighter });
+                AccessTools.Field(original.GetType(), "StatType").SetValue(original, Kingmaker.EntitySystem.Stats.StatType.Wisdom);
+                return;
+            }
+            var calculator = ScriptableObject.CreateInstance<ContextCalculateAbilityParamsBasedOnClass>();
+            calculator.name = original.name;
+            calculator.CharacterClass = fighter;
+            calculator.StatType = Kingmaker.EntitySystem.Stats.StatType.Wisdom;
+            donor.ComponentsArray = donor.ComponentsArray.Select(component => component == original ? calculator : component).ToArray();
         }
 
         private static void AddProviders(LibraryScriptableObject __instance)
@@ -70,6 +111,16 @@ namespace KmgLoaderCompatHarness
             ability.ComponentsArray = oracle.ComponentsArray.Where(component =>
                 !(component is AbilityResourceLogic) && !(component is AbilityTargetsAround))
                 .Concat(new BlueprintComponent[] { payer, cost, checker, burst }).ToArray();
+            BlueprintAbility wrapper = null;
+            if (useWrapper)
+            {
+                wrapper = Add(__instance, UnityEngine.Object.Instantiate(oracle.Parent), Wrapper);
+                var variants = ScriptableObject.CreateInstance<AbilityVariants>();
+                variants.name = "$FixtureChannelVariants";
+                variants.Variants = new[] { ability };
+                wrapper.ComponentsArray = new BlueprintComponent[] { variants };
+                ability.Parent = wrapper;
+            }
             var broken = Add(__instance, UnityEngine.Object.Instantiate(ability), "d2b9597f01014952925faabce3598e6");
             broken.Parent = null;
             broken.ComponentsArray = ability.ComponentsArray.Where(component => !(component is ContextAbilityParamsCalculator)).ToArray();
@@ -77,19 +128,44 @@ namespace KmgLoaderCompatHarness
             var product = ProductProbes.Entry().Assembly;
             var registration = product.GetType("KingmakerGunslinger.TurnUndead.TurnUndeadChannelProviders", true)
                 .GetMethod("Register", BindingFlags.Public | BindingFlags.Static);
-            foreach (var pair in new[] { Tuple.Create(ValidFeature, ability), Tuple.Create(InvalidFeature, broken) })
+            var requiredA = Add(__instance, ScriptableObject.CreateInstance<BlueprintFeature>(), RequireA);
+            var requiredB = Add(__instance, ScriptableObject.CreateInstance<BlueprintFeature>(), RequireB);
+            var grants = new List<Tuple<string, BlueprintAbility, BlueprintUnitFact[]>>
+            {
+                Tuple.Create(ValidFeature, ability, new BlueprintUnitFact[] { requiredA }),
+                Tuple.Create(InvalidFeature, broken, Array.Empty<BlueprintUnitFact>())
+            };
+            if (addAlias) grants.Add(Tuple.Create(AliasFeature, ability, new BlueprintUnitFact[] { requiredB }));
+            foreach (var pair in grants)
             {
                 var feature = Add(__instance, UnityEngine.Object.Instantiate(original), pair.Item1);
                 var grant = ScriptableObject.CreateInstance<AddFacts>();
                 grant.name = "$FixtureChannelGrant";
-                grant.Facts = new BlueprintUnitFact[] { pair.Item2 };
+                grant.Facts = new BlueprintUnitFact[] { pair.Item2 == ability && wrapper != null ? wrapper : pair.Item2 };
                 var grantPool = ScriptableObject.CreateInstance<AddAbilityResources>();
                 grantPool.name = "$FixtureChannelPool";
                 grantPool.Resource = pool;
                 grantPool.RestoreAmount = true;
                 feature.ComponentsArray = new BlueprintComponent[] { grantPool, grant };
-                registration.Invoke(null, new object[] { feature, pair.Item2, Array.Empty<BlueprintUnitFact>() });
+                registration.Invoke(null, new object[] { feature, pair.Item2, pair.Item3 });
             }
+            if (checkConditional) AddConditional(__instance, registration, ability,
+                (BlueprintFeature)__instance.BlueprintsByAssetId[ValidFeature], requiredA);
+        }
+
+        private static void AddConditional(LibraryScriptableObject library, MethodInfo registration, BlueprintAbility ability,
+            BlueprintFeature donorGrant, BlueprintFeature condition)
+        {
+            var conditional = Add(library, ScriptableObject.CreateInstance<BlueprintFeature>(), Conditional);
+            conditional.Ranks = 1;
+            var conditionalGrant = ScriptableObject.CreateInstance<AddFeatureIfHasFact>();
+            conditionalGrant.name = "$ConditionalChannel";
+            conditionalGrant.CheckedFact = condition;
+            conditionalGrant.Feature = donorGrant;
+            conditional.ComponentsArray = new BlueprintComponent[] { conditionalGrant };
+            registration.Invoke(null, new object[] { conditional, ability, Array.Empty<BlueprintUnitFact>() });
+            var feats = (BlueprintFeatureSelection)library.BlueprintsByAssetId["247a4068296e8be42890143f451b4b45"];
+            feats.AllFeatures = feats.AllFeatures.Concat(new[] { conditional }).ToArray();
         }
 
         private static T Add<T>(LibraryScriptableObject library, T blueprint, string id) where T : BlueprintScriptableObject
@@ -110,6 +186,44 @@ namespace KmgLoaderCompatHarness
 
     internal sealed partial class TurnUndeadProbe
     {
+        private IEnumerable<object> ProviderAlias()
+        {
+            var a = Blueprint<BlueprintFeature>(TurnChannelFixture.ValidFeature);
+            var b = Blueprint<BlueprintFeature>(TurnChannelFixture.AliasFeature);
+            var x = Blueprint<BlueprintFeature>(TurnChannelFixture.RequireA);
+            var y = Blueprint<BlueprintFeature>(TurnChannelFixture.RequireB);
+            var prerequisite = Feat.GetComponents<Prerequisite>().Single();
+            var cases = new[]
+            {
+                (Name: "A+Y", Facts: new[] { a, y }, Expected: false),
+                (Name: "B+X", Facts: new[] { b, x }, Expected: false),
+                (Name: "A+X", Facts: new[] { a, x }, Expected: true),
+                (Name: "B+Y", Facts: new[] { b, y }, Expected: true),
+                (Name: "both", Facts: new[] { a, b, x, y }, Expected: true)
+            };
+            var rows = new JObject();
+            result["aliasPaths"] = rows;
+            foreach (var witness in cases)
+            {
+                var unit = FinalCaster("Alias" + witness.Name, Alignment.TrueNeutral);
+                Level(unit, Blueprint<BlueprintCharacterClass>("32c02466b2364c8a906e6e4761175099"), 2);
+                foreach (var fact in witness.Facts) unit.Descriptor.AddFact(fact);
+                unit.Descriptor.AddFact(Blueprint<BlueprintFeature>(TurnChannelFixture.Permission));
+                bool qualified = prerequisite.Check(null, unit.Descriptor, null);
+                unit.Descriptor.AddFact(Feat);
+                var child = RouteAction(TurnChannelFixture.Ability, "Child");
+                var direct = RouteAction(TurnChannelFixture.Ability, "Direct");
+                var wrapper = unit.Descriptor.Abilities.GetAbility(child.Parent);
+                bool available = wrapper != null && new AbilityData(wrapper.Data, child).IsAvailableForCast;
+                int grants = unit.Descriptor.Abilities.Enumerable.Count(ability => ability.Blueprint == direct);
+                rows[witness.Name] = new JObject { ["qualification"] = qualified, ["usable"] = available,
+                    ["grants"] = grants, ["wrapper"] = wrapper?.Blueprint.AssetGuid, ["child"] = child.AssetGuid };
+                if (qualified != witness.Expected || available != witness.Expected || grants != (witness.Expected ? 1 : 0))
+                    problems.Add("The acquired grant and required facts were mismatched for " + witness.Name + ".");
+            }
+            yield break;
+        }
+
         private IEnumerable<object> ProviderExtension()
         {
             SilenceArea();
@@ -124,6 +238,7 @@ namespace KmgLoaderCompatHarness
             var row = new JObject { ["invalidQualified"] = prerequisite.Check(null, unit.Descriptor, null) };
             result["extension"] = row;
             if ((bool)row["invalidQualified"]) problems.Add("The malformed optional route qualified.");
+            unit.Descriptor.AddFact(Blueprint<BlueprintFeature>(TurnChannelFixture.RequireA));
             unit.Descriptor.AddFact(valid);
             row["validQualified"] = prerequisite.Check(null, unit.Descriptor, null);
             if (!(bool)row["validQualified"]) problems.Add("The unfamiliar provider did not qualify.");

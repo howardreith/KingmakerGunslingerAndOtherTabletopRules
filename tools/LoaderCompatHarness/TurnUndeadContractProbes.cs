@@ -597,8 +597,12 @@ namespace KmgLoaderCompatHarness
             var byType = new JObject();
             int turnEntries = 0;
             var entries = new JArray();
-            var installedTurns = ((IEnumerable)Member(set, "Routes")).Cast<object>().Select(route =>
-                ((BlueprintAbility)Member(route, "Donor")).AssetGuid).ToArray();
+            var installedTurns = ((IEnumerable)Member(set, "Routes")).Cast<object>().ToDictionary(route =>
+                ((BlueprintAbility)Member(route, "Donor")).AssetGuid);
+            var grantEdges = ResourcesLibrary.LibraryObject.GetAllBlueprints().OfType<BlueprintFeature>()
+                .SelectMany(feature => feature.GetComponents<AddFacts>().Where(add => add.Facts != null)
+                    .SelectMany(add => add.Facts.OfType<BlueprintAbility>()).Select(donor => new { feature, donor }))
+                .ToLookup(edge => edge.donor, edge => edge.feature);
             var expectedEntries = ExpectedSources.Select(e => new[] { e.NativeHarm, e.Feature }).Concat(new[] { new[] { CotwPaladinExtraHarm, ExpectedSources[1].Feature } }).ToArray();
             var seenSupported = new Dictionary<string, int>(StringComparer.Ordinal);
             foreach (object entry in registry ?? new object[0])
@@ -613,7 +617,8 @@ namespace KmgLoaderCompatHarness
                 var wrapper = entry.GetType().GetField("base_ability", Any)?.GetValue(entry) as BlueprintAbility;
                 AbilityResourceLogic entryResource = ability == null ? null : ability.GetComponents<AbilityResourceLogic>().FirstOrDefault();
                 bool earth = ability?.AssetGuid == "f1cf7fb96724480bbfc9b1d1c5ba0097";
-                bool supported = ability != null && installedTurns.Contains(ability.AssetGuid);
+                object route = null;
+                bool supported = ability != null && installedTurns.TryGetValue(ability.AssetGuid, out route);
                 if (supported == earth)
                     problems.Add("Unexpected Turn coverage for registry entry " + Ref(ability));
                 if (supported && ability != null)
@@ -622,13 +627,34 @@ namespace KmgLoaderCompatHarness
                     seenSupported.TryGetValue(ability.AssetGuid + ">" + parent.AssetGuid, out n);
                     seenSupported[ability.AssetGuid + ">" + parent.AssetGuid] = n + 1;
                 }
-                entries.Add(new JObject
+                var channel = new JObject
                 {
                     ["ability"] = Ref(ability),
                     ["resource"] = entryResource == null ? null : (entryResource.RequiredResource == null ? "null" : entryResource.RequiredResource.AssetGuid + ":" + entryResource.RequiredResource.name) + " x" + entryResource.Amount,
                     ["parentFeature"] = Ref(parent), ["wrapper"] = Ref(wrapper),
                     ["turnUndeadSupport"] = supported ? "supported" : earth ? "Earth Channel" : "unsupported"
-                });
+                };
+                if (supported)
+                {
+                    var direct = (BlueprintAbility)Member(route, "Direct");
+                    var child = (BlueprintAbility)Member(route, "Child");
+                    var routesInMenu = wrapper?.GetComponent<AbilityVariants>()?.Variants?.Count(candidate => candidate == child) ?? 0;
+                    channel["turnMenu"] = new JObject { ["direct"] = direct?.AssetGuid, ["child"] = child?.AssetGuid,
+                        ["actualParent"] = child?.Parent?.AssetGuid, ["rows"] = routesInMenu, ["label"] = (child ?? direct)?.Name };
+                    var paths = new[] { route }.Concat(((IEnumerable)Member(route, "AlternateGrants")).Cast<object>()).ToArray();
+                    var registered = paths.Select(path => (BlueprintFeature)Member(path, "Source")).ToArray();
+                    channel["registeredSources"] = new JArray(registered.Distinct().Select(Ref));
+                    channel["additionalDirectGrantFeatures"] = new JArray(grantEdges[ability].Concat(grantEdges[wrapper])
+                        .Distinct().Except(registered).Select(Ref));
+                    if (wrapper != null && (routesInMenu != 1 || child?.Parent != wrapper))
+                        problems.Add("Unexpected published menu shape for " + Ref(ability));
+                    if (wrapper == null && (child != null || direct == null || direct.Hidden))
+                        problems.Add("Expected the direct fallback for " + Ref(ability));
+                    if (entryResource != null && (child ?? direct)?.GetComponent<AbilityResourceLogic>()?.RequiredResource !=
+                        entryResource.RequiredResource)
+                        problems.Add("Turn changed the payment pool for " + Ref(ability));
+                }
+                entries.Add(channel);
             }
             if (turnEntries != 0) problems.Add(turnEntries + " CotW channel entries (of any form) are Turn identities");
             foreach (string[] expected in expectedEntries)

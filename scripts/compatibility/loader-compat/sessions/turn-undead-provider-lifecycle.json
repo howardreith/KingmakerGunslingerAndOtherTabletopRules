@@ -1,0 +1,78 @@
+{
+  "name": "turn-undead-provider-lifecycle",
+  "description": "Native Antipaladin commands, temporary channel carrier lifecycle and a committed native respec with a pinned Turn action.",
+  "ownerMods": [
+    "CallOfTheWild",
+    "RacesUnleashed",
+    "TweakOrTreat",
+    "ZFavoredClass"
+  ],
+  "fixtureSaves": [
+    "KMCS_AFTER_NORMAL_012_MODONLY.zks"
+  ],
+  "launches": [
+    {
+      "label": "spirit-and-permission",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[turn-undead][initialize.complete]",
+          ";cotw=present"
+        ],
+        "absent": [
+          "[turn-undead][initialize.failed]",
+          "[turn-undead][publication.failed]"
+        ]
+      },
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "kmgTurnUndead",
+            "label": "temporary-spirit",
+            "match": "provider-spirit",
+            "timeoutSeconds": 100,
+            "continueOnFailure": true
+          },
+          {
+            "op": "kmgTurnUndead",
+            "label": "antipaladin-commands",
+            "match": "provider-antipaladin",
+            "timeoutSeconds": 95,
+            "continueOnFailure": true
+          }
+        ]
+      }
+    },
+    {
+      "label": "native-respec",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[turn-undead][initialize.complete]",
+          ";cotw=present"
+        ],
+        "absent": [
+          "[turn-undead][initialize.failed]",
+          "[turn-undead][publication.failed]"
+        ]
+      },
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "kmgTurnUndead",
+            "label": "native-respec",
+            "match": "final-respec",
+            "timeoutSeconds": 105,
+            "continueOnFailure": true
+          }
+        ]
+      }
+    }
+  ]
+}

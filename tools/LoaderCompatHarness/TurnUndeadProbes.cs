@@ -350,6 +350,21 @@ namespace KmgLoaderCompatHarness
                 mode == "provider-acquisition" ? ProviderAcquisition() :
                 mode == "ravener-acquisition" ? RavenerAcquisition() :
                 mode == "provider-extension" ? ProviderExtension() :
+                mode == "provider-conditional" ? ProviderConditional() :
+                mode == "provider-alias" ? ProviderAlias() :
+                mode == "provider-pin-write" ? ProviderPinWrite() :
+                mode == "provider-pin-reload" ? ProviderPinReload() :
+                mode == "provider-pin-module-off" ? ProviderPinReload(moduleOff: true) :
+                mode == "provider-alias-write" ? ProviderPinWrite(alias: true) :
+                mode == "provider-alias-reload" ? ProviderPinReload(alias: true, aliasPresent: true) :
+                mode == "provider-alias-removed" ? ProviderPinReload(alias: true) :
+                mode == "provider-migration-write" ? ProviderPinWrite(preExpansion: true) :
+                mode == "provider-migration-load" ? ProviderMigration() :
+                mode == "provider-menu" ? ProviderMenu() :
+                (mode == "provider-installed-dc" || mode == "provider-installed-cotw-dc") ? ProviderInstalledDc() :
+                mode == "provider-favored-dc" ? ProviderFavoredDc() :
+                mode == "provider-antipaladin" ? ProviderAntipaladin() :
+                mode == "provider-spirit" ? ProviderSpirit() :
                 mode == "final-census" ? FinalCensus() :
                 mode == "first-turn" ? FirstTurn() :
                 mode == "undead-caster" ? UndeadCaster() :

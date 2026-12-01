@@ -1,0 +1,99 @@
+{
+  "name": "turn-undead-provider-contracts",
+  "description": "Installed positive-channel contract, normal Oracle acquisition, pending conditional parent, native payments and real abilities palette.",
+  "ownerMods": [
+    "CallOfTheWild",
+    "RacesUnleashed",
+    "TweakOrTreat",
+    "ZFavoredClass"
+  ],
+  "fixtureSaves": [
+    "KMCS_AFTER_NORMAL_012_MODONLY.zks"
+  ],
+  "launches": [
+    {
+      "label": "installed-routes",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[turn-undead][initialize.complete]",
+          ";cotw=present"
+        ],
+        "absent": [
+          "[turn-undead][initialize.failed]",
+          "[turn-undead][publication.failed]"
+        ]
+      },
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "kmgTurnUndead",
+            "label": "contracts",
+            "match": "contracts",
+            "timeoutSeconds": 95,
+            "continueOnFailure": true
+          },
+          {
+            "op": "kmgTurnUndead",
+            "label": "oracle",
+            "match": "oracle-provider",
+            "timeoutSeconds": 95,
+            "continueOnFailure": true
+          },
+          {
+            "op": "kmgTurnUndead",
+            "label": "same-level",
+            "match": "provider-acquisition",
+            "timeoutSeconds": 95,
+            "continueOnFailure": true
+          },
+          {
+            "op": "kmgTurnUndead",
+            "label": "conditional-parent",
+            "match": "provider-conditional",
+            "timeoutSeconds": 95,
+            "continueOnFailure": true
+          },
+          {
+            "op": "kmgTurnUndead",
+            "label": "payments",
+            "match": "provider-payments",
+            "timeoutSeconds": 115,
+            "continueOnFailure": true
+          }
+        ]
+      }
+    },
+    {
+      "label": "menus",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[turn-undead][initialize.complete]",
+          ";cotw=present"
+        ],
+        "absent": [
+          "[turn-undead][initialize.failed]",
+          "[turn-undead][publication.failed]"
+        ]
+      },
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "kmgTurnUndead",
+            "label": "native-menus",
+            "match": "provider-menu",
+            "timeoutSeconds": 95,
+            "continueOnFailure": true
+          }
+        ]
+      }
+    }
+  ]
+}

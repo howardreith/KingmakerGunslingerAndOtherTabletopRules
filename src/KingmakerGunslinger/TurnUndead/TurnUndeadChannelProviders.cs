@@ -38,7 +38,9 @@ namespace KingmakerGunslinger.TurnUndead
             if (_closed)
                 throw new InvalidOperationException("Register positive channels before KMG's first blueprint-ready update.");
             var route = new TurnUndeadChannelRoute(source, channel, channel == null ? null : channel.Parent, requiredFacts);
-            if (!Providers.Any(entry => entry.Source == source && entry.Donor == channel))
+            var requirements = new HashSet<BlueprintUnitFact>(route.RequiredFacts);
+            if (!Providers.Any(entry => entry.Source == source && entry.Donor == channel &&
+                requirements.SetEquals(entry.RequiredFacts)))
                 Providers.Add(route);
         }
 
@@ -58,14 +60,12 @@ namespace KingmakerGunslinger.TurnUndead
             Donor = donor;
             Wrapper = wrapper;
             RequiredFacts = requiredFacts == null ? Array.Empty<BlueprintUnitFact>() : requiredFacts.ToArray();
-            GrantingFeatures = new[] { source };
         }
 
         internal BlueprintFeature Source { get; }
         internal BlueprintAbility Donor { get; }
         internal BlueprintAbility Wrapper { get; set; }
         internal BlueprintUnitFact[] RequiredFacts { get; }
-        internal BlueprintFeature[] GrantingFeatures { get; set; }
         internal BlueprintAbility Direct { get; set; }
         internal BlueprintAbility Child { get; set; }
         internal bool PositiveHarm { get; set; }
@@ -81,24 +81,15 @@ namespace KingmakerGunslinger.TurnUndead
         {
             get
             {
-                return BlueprintId.Parse(Source.AssetGuid, "channel source").Value + "." +
+                return BlueprintId.Parse(Donor.AssetGuid, "channel donor").Value + "." +
                     BlueprintId.Parse(Payment.RequiredResource.AssetGuid, "channel pool").Value;
             }
         }
 
-        internal bool IsAcquired(UnitDescriptor unit, FeatureSelectionState selection = null)
+        internal bool IsAcquired(UnitDescriptor unit)
         {
-            if (unit == null) return false;
             TurnUndeadChannelRoute ignored;
-            if (TryGetDonor(unit, out ignored) != null) return true;
-            return selection != null && Representations.Any(path => path.GrantingFeatures.Any(feature =>
-                selection.IsSelectedInChildren(feature)) && path.HasRequiredFacts(unit, selection));
-        }
-
-        private bool HasRequiredFacts(UnitDescriptor unit, FeatureSelectionState selection)
-        {
-            return RequiredFacts.All(fact => fact != null && (unit.HasFact(fact) ||
-                (selection != null && fact is BlueprintFeature feature && selection.IsSelectedInChildren(feature))));
+            return TryGetDonor(unit, out ignored) != null;
         }
 
         private IEnumerable<TurnUndeadChannelRoute> Representations
@@ -113,7 +104,7 @@ namespace KingmakerGunslinger.TurnUndead
         internal bool Watches(BlueprintFact fact)
         {
             return Representations.Any(path => path.Donor == fact || path.Wrapper == fact ||
-                path.GrantingFeatures.Contains(fact as BlueprintFeature) ||
+                path.Source == fact ||
                 path.RequiredFacts.Contains(fact as BlueprintUnitFact));
         }
 
@@ -132,7 +123,7 @@ namespace KingmakerGunslinger.TurnUndead
 
         internal bool HasIndependentAlternateGrant
         {
-            get { return AlternateGrants.Any(alternate => alternate.GrantingFeatures.Except(GrantingFeatures).Any()); }
+            get { return AlternateGrants.Any(alternate => alternate.Source != Source); }
         }
 
         internal AbilityData TryGetDonor(UnitDescriptor caster, out TurnUndeadChannelRoute representation)
@@ -141,8 +132,8 @@ namespace KingmakerGunslinger.TurnUndead
             if (caster == null) return null;
             foreach (var path in Representations)
             {
-                if (!path.HasRequiredFacts(caster, null) || !path.GrantingFeatures.Any(feature =>
-                    caster.GetFact(feature) is Fact grant && grant.Active && grant.SourceItem == null))
+                if (!path.RequiredFacts.All(caster.HasFact) ||
+                    !(caster.GetFact(path.Source) is Fact grant) || !grant.Active || grant.SourceItem != null)
                     continue;
                 Ability learned = path.OwnedAbility(caster);
                 if (learned == null) continue;
@@ -160,16 +151,6 @@ namespace KingmakerGunslinger.TurnUndead
             return wrapper != null && wrapper.Active && wrapper.SourceItem == null ? wrapper : null;
         }
 
-        internal void FindGrantingFeatures(IEnumerable<BlueprintFeature> features)
-        {
-            // CotW's Versatile Channeler grants the positive wrapper via a hidden feature.
-            // Use that exact grant edge, including when the registry's original feature is absent.
-            var grants = features.Where(feature => feature.GetComponents<AddFacts>().Any(add => add.Facts != null &&
-                (add.Facts.Contains(Donor) || Wrapper != null && add.Facts.Contains(Wrapper))));
-            // The live acquired ability is checked independently, since conditional/custom
-            // grant components can also supply it from the registry's parent feature.
-            GrantingFeatures = new[] { Source }.Concat(grants).Distinct().ToArray();
-        }
     }
 
     internal static class TurnUndeadCotwChannels
@@ -216,7 +197,40 @@ namespace KingmakerGunslinger.TurnUndead
                     donor, (BlueprintAbility)wrapper.GetValue(entry),
                     (BlueprintUnitFact[])facts.GetValue(entry)) { PositiveHarm = Equals(flags, harm) });
             }
+            AddVersatileGrants(engine, routes);
             return routes.ToArray();
+        }
+
+        private static void AddVersatileGrants(Type engine, List<TurnUndeadChannelRoute> routes)
+        {
+            // CotW's hidden Versatile features grant the ability independently of the channel
+            // registry's parent feature. Read those exact grant edges without broadening any
+            // registered path or inheriting another path's required facts.
+            var registered = routes.ToArray();
+            foreach (string name in new[] { "versatile_channeler_positive", "versatile_channeler_positive_warpriest" })
+            {
+                try
+                {
+                    var feature = engine.GetField(name, BindingFlags.Public | BindingFlags.NonPublic |
+                        BindingFlags.Static)?.GetValue(null) as BlueprintFeature;
+                    if (feature == null) continue;
+                    var grants = feature.GetComponents<AddFacts>().Where(add => add.Facts != null)
+                        .SelectMany(add => add.Facts).OfType<BlueprintAbility>().ToArray();
+                    foreach (var path in registered.Where(path => grants.Contains(path.Donor) ||
+                        path.Wrapper != null && grants.Contains(path.Wrapper)))
+                    {
+                        if (!routes.Any(route => route.Source == feature && route.Donor == path.Donor))
+                            routes.Add(new TurnUndeadChannelRoute(feature, path.Donor, path.Wrapper, null)
+                            {
+                                PositiveHarm = path.PositiveHarm
+                            });
+                    }
+                }
+                catch (Exception exception)
+                {
+                    TurnUndeadDiagnostics.Warning("cotw.versatile-channeler-grant-unavailable", name + ": " + exception.Message);
+                }
+            }
         }
 
         private static bool Accept<T>(T _) { return true; }
@@ -241,7 +255,9 @@ namespace KingmakerGunslinger.TurnUndead
 
         public override bool Check(FeatureSelectionState selection, UnitDescriptor unit, LevelUpState state)
         {
-            return Routes.Any(route => route.IsAcquired(unit, selection));
+            // Level-up applies preceding choices to the pending descriptor. A selected
+            // blueprint alone is not evidence that its conditional channel was granted.
+            return Routes.Any(route => route.IsAcquired(unit));
         }
 
         public override string GetUIText() { return "Channel positive energy"; }

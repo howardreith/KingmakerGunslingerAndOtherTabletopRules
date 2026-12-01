@@ -1,0 +1,192 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Kingmaker;
+using Kingmaker.Blueprints;
+using Kingmaker.Blueprints.Classes;
+using Kingmaker.Blueprints.Facts;
+using Kingmaker.Enums;
+using Kingmaker.UI.UnitSettings;
+using Kingmaker.UnitLogic;
+using Kingmaker.UnitLogic.Abilities;
+using Kingmaker.UnitLogic.Abilities.Blueprints;
+using Kingmaker.UnitLogic.Abilities.Components;
+using Kingmaker.UnitLogic.Buffs.Blueprints;
+using Kingmaker.UnitLogic.Class.LevelUp;
+using Kingmaker.UnitLogic.Commands;
+using Kingmaker.UnitLogic.FactLogic;
+using Kingmaker.Utility;
+using Newtonsoft.Json.Linq;
+using UnityEngine;
+
+namespace KmgLoaderCompatHarness
+{
+    internal sealed partial class TurnUndeadProbe
+    {
+        private IEnumerable<object> ProviderAntipaladin()
+        {
+            SilenceArea();
+            Game.Instance.IsPaused = true;
+            var cotw = AppDomain.CurrentDomain.GetAssemblies().Single(a => a.GetName().Name == "CallOfTheWild");
+            var anti = cotw.GetType("CallOfTheWild.Antipaladin", true);
+            var antipaladin = (BlueprintCharacterClass)anti.GetField("antipaladin_class", Any).GetValue(null);
+            var insinuator = (BlueprintArchetype)anti.GetField("insinuator", Any).GetValue(null);
+            var unit = FinalCaster("InsinuatorChannel", Alignment.LawfulEvil);
+            var controller = LevelUpController.StartWithoutAssigningStaticInstance(unit.Descriptor, false,
+                null, null, LevelUpState.CharBuildMode.CharGen);
+            try
+            {
+                if (!controller.SelectClass(antipaladin, false) || !controller.AddArchetype(insinuator))
+                    throw new InvalidOperationException("The fixture could not select native Insinuator.");
+                controller.ApplyClassMechanics();
+                typeof(LevelUpController).GetMethod("ApplyLevelup", Any).Invoke(controller, new object[] { unit.Descriptor });
+            }
+            finally { controller.Cancel(); }
+            Level(unit, antipaladin, 5);
+            var corruption = (BlueprintFeature)anti.GetField("touch_of_corruption", Any).GetValue(null);
+            if (!unit.Descriptor.HasFact(corruption)) unit.Descriptor.AddFact(corruption);
+            var source = Blueprint<BlueprintFeature>("c9981441b724487da6427923ca4d02aa");
+            if (!unit.Descriptor.HasFact(source)) unit.Descriptor.AddFact(source);
+            unit.Descriptor.AddFact(Feat);
+            var donorBlueprint = Blueprint<BlueprintAbility>("8ea5dcf34e804f0faef4a67a111e3b1f");
+            var pool = donorBlueprint.GetComponent<AbilityResourceLogic>().RequiredResource;
+            unit.Descriptor.Resources.Restore(pool);
+            var donor = AcquiredDonor(unit, donorBlueprint);
+            var turn = AcquiredDonor(unit, RouteAction(donorBlueprint.AssetGuid, "Child"));
+            if (turn == null || donor == null)
+            {
+                problems.Add("The native Insinuator setup did not acquire the positive donor and Turn.");
+                yield break;
+            }
+            var target = SpawnNative(Skeleton, "InsinuatorCommandTarget", Spot(3f, 0f));
+            target.Descriptor.Faction = unit.Faction;
+            yield return null;
+            var row = new JObject { ["archetype"] = insinuator.AssetGuid, ["source"] = source.AssetGuid,
+                ["alignment"] = unit.Descriptor.Alignment.Value.ToString(),
+                ["fixture"] = "The installed positive grant and neutral outsider invocation buff are applied as preconditions." };
+            result["insinuator"] = row;
+            foreach (bool permitted in new[] { false, true })
+            {
+                if (permitted)
+                {
+                    var invocation = ResourcesLibrary.LibraryObject.GetAllBlueprints().OfType<BlueprintBuff>()
+                        .Select(buff => new { Buff = buff, Component = buff.ComponentsArray.FirstOrDefault(component =>
+                            component.GetType().FullName == "CallOfTheWild.InsinuatorMechanics.InsinuatorOutsiderAlignment") })
+                        .First(value => value.Component != null &&
+                            (Convert.ToInt32(Member(value.Component, "alignment")) & 56) != 0);
+                    unit.Descriptor.Buffs.AddBuff(invocation.Buff, unit, TimeSpan.FromMinutes(10));
+                    row["invocation"] = invocation.Buff.AssetGuid;
+                }
+                bool donorAvailable = donor.IsAvailableForCast;
+                bool turnAvailable = turn.IsAvailableForCast;
+                int before = unit.Descriptor.Resources.GetResourceAmount(pool), seq = Seq;
+                turnSource = turn.Blueprint.AssetGuid;
+                var command = new UnitUseAbility(turn, new TargetWrapper(unit));
+                unit.Commands.Run(command);
+                foreach (object step in Settle(0, 20, () => command.IsFinished || !permitted &&
+                    !unit.Commands.Raw.Any(current => ReferenceEquals(current, command)))) yield return step;
+                int after = unit.Descriptor.Resources.GetResourceAmount(pool);
+                var saves = Saves(target, seq);
+                row[permitted ? "allowed" : "refused"] = new JObject { ["donorAvailable"] = donorAvailable,
+                    ["turnAvailable"] = turnAvailable, ["command"] = command.Result.ToString(), ["finished"] = command.IsFinished,
+                    ["before"] = before, ["after"] = after, ["saves"] = saves };
+                if (before < 2 || donorAvailable != permitted || turnAvailable != permitted ||
+                    (command.Result.ToString() == "Success") != permitted || before - after != (permitted ? 2 : 0) ||
+                    saves.Count != (permitted ? 1 : 0))
+                    problems.Add("The Antipaladin command did not honor its native conditional permission.");
+            }
+        }
+
+        private IEnumerable<object> ProviderSpirit()
+        {
+            SilenceArea();
+            Game.Instance.IsPaused = true;
+            var cotw = AppDomain.CurrentDomain.GetAssemblies().Single(a => a.GetName().Name == "CallOfTheWild");
+            var shaman = cotw.GetType("CallOfTheWild.Shaman", true);
+            var shamanClass = (BlueprintCharacterClass)shaman.GetField("shaman_class", Any).GetValue(null);
+            var channel = Blueprint<BlueprintFeature>("708b7f1172bd48aca05454a9791447b3");
+            var shamanHarm = Blueprint<BlueprintAbility>("c1f06365791c4aa9a7481ea1253efaab");
+            var shamanPool = shamanHarm.GetComponent<AbilityResourceLogic>().RequiredResource;
+            var oraclePool = Blueprint<BlueprintAbilityResource>(OraclePool);
+            var unit = FinalCaster("WanderingSpiritLifecycle", Alignment.TrueNeutral);
+            Level(unit, Blueprint<BlueprintCharacterClass>("32c02466b2364c8a906e6e4761175099"), 2);
+            Level(unit, shamanClass, 4);
+            unit.Descriptor.AddFact(Blueprint<BlueprintFeature>(OracleRevelation));
+            unit.Descriptor.AddFact(Feat);
+            unit.Descriptor.Resources.Restore(oraclePool);
+
+            var life = ScriptableObject.CreateInstance<BlueprintBuff>();
+            var other = ScriptableObject.CreateInstance<BlueprintBuff>();
+            var lifeGrant = ScriptableObject.CreateInstance<AddFacts>();
+            lifeGrant.Facts = new BlueprintUnitFact[] { channel };
+            lifeGrant.name = "$LifeSpiritChannel";
+            life.ComponentsArray = new BlueprintComponent[] { lifeGrant };
+            other.ComponentsArray = Array.Empty<BlueprintComponent>();
+            var row = new JArray();
+            result["temporarySpirit"] = new JObject { ["timeline"] = row, ["source"] = channel.AssetGuid,
+                ["fixture"] = "Timed native buff ownership models a temporary spirit granting the installed Shaman Life channel; a separate Oracle channel remains funded." };
+            var direct = RouteAction(shamanHarm.AssetGuid, "Direct");
+            var child = RouteAction(shamanHarm.AssetGuid, "Child");
+            AbilityData old = null;
+            try
+            {
+                var current = unit.Descriptor.Buffs.AddBuff(life, unit, TimeSpan.FromSeconds(9));
+                unit.Descriptor.Resources.Restore(shamanPool);
+                old = AcquiredDonor(unit, child);
+                if (old == null)
+                {
+                    problems.Add("The temporary spirit did not create its Turn action.");
+                    yield break;
+                }
+                unit.UISettings.SetSlot(new MechanicActionBarSlotAbility { Unit = unit, Ability = old }, TurnPinSlot);
+                row.Add(SpiritPhase("granted", unit, channel, direct, old, oraclePool));
+                foreach (object step in Settle(0, 18, () => current.IsDisposed)) yield return step;
+                row.Add(SpiritPhase("expired", unit, channel, direct, old, oraclePool));
+                int before = unit.Descriptor.Resources.GetResourceAmount(oraclePool);
+                int seq = Seq;
+                turnSource = child.AssetGuid;
+                var target = SpawnNative(Skeleton, "StaleSpiritPinTarget", Spot(3f, 0f));
+                var stale = new UnitUseAbility(old, new TargetWrapper(unit));
+                unit.Commands.Run(stale);
+                foreach (object step in Settle(0, 12, () => stale.IsFinished ||
+                    !unit.Commands.Raw.Any(command => ReferenceEquals(command, stale)))) yield return step;
+                row.Add(new JObject { ["phase"] = "refused-stale-command", ["command"] = stale.Result.ToString(),
+                    ["oracleBefore"] = before, ["oracleAfter"] = unit.Descriptor.Resources.GetResourceAmount(oraclePool),
+                    ["saves"] = Saves(target, seq) });
+                if (stale.Result.ToString() == "Success" || unit.Descriptor.Resources.GetResourceAmount(oraclePool) != before ||
+                    Saves(target, seq).Count != 0)
+                    problems.Add("The stale Spirit command executed or borrowed from the Oracle's pool.");
+
+                var replacement = unit.Descriptor.Buffs.AddBuff(other, unit, TimeSpan.FromMinutes(1));
+                row.Add(SpiritPhase("replacement", unit, channel, direct, old, oraclePool));
+                unit.Descriptor.Buffs.RemoveFact(replacement);
+                current = unit.Descriptor.Buffs.AddBuff(life, unit, TimeSpan.FromMinutes(1));
+                unit.Descriptor.Resources.Restore(shamanPool);
+                var restored = AcquiredDonor(unit, child);
+                row.Add(SpiritPhase("returned", unit, channel, direct, restored, oraclePool));
+                unit.Descriptor.Buffs.RemoveFact(current);
+                bool hasExactly(JToken witness, int expected) => (int)witness["directGrants"] == expected &&
+                    (bool)witness["source"] == (expected == 1) && (bool)witness["available"] == (expected == 1);
+                if (!hasExactly(row[0], 1) || !hasExactly(row[1], 0) ||
+                    !hasExactly(row[3], 0) || !hasExactly(row[4], 1))
+                    problems.Add("Temporary spirit carrier changes did not reconcile to one route and its own pool.");
+            }
+            finally
+            {
+                foreach (var buff in unit.Descriptor.Buffs.Enumerable.Where(buff => buff.Blueprint == life || buff.Blueprint == other).ToArray())
+                    unit.Descriptor.Buffs.RemoveFact(buff);
+                UnityEngine.Object.Destroy(life);
+                UnityEngine.Object.Destroy(other);
+                UnityEngine.Object.Destroy(lifeGrant);
+            }
+        }
+
+        private static JObject SpiritPhase(string phase, Kingmaker.EntitySystem.Entities.UnitEntityData unit,
+            BlueprintFeature channel, BlueprintAbility direct, AbilityData action, BlueprintAbilityResource oraclePool)
+        {
+            return new JObject { ["phase"] = phase, ["source"] = unit.Descriptor.HasFact(channel),
+                ["directGrants"] = unit.Descriptor.Abilities.Enumerable.Count(ability => ability.Blueprint == direct),
+                ["available"] = action?.IsAvailableForCast == true, ["independentPool"] = unit.Descriptor.Resources.GetResourceAmount(oraclePool) };
+        }
+    }
+}

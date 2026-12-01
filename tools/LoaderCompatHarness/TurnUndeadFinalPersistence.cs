@@ -332,6 +332,12 @@ namespace KmgLoaderCompatHarness
                 problems.Add("the pre-respec character did not have a usable channel action");
                 yield break;
             }
+            if (!(main.UISettings.GetSlot(TurnPinSlot, main) is MechanicActionBarSlotEmpty))
+            {
+                problems.Add("the disposable respec pin slot is already occupied");
+                yield break;
+            }
+            main.UISettings.SetSlot(new MechanicActionBarSlotAbility { Unit = main, Ability = previousAction }, TurnPinSlot);
             var originalOwner = screen.Unit;
             var originalController = game.UI.LevelUpController;
             LevelUpController controller = null;
@@ -356,6 +362,7 @@ namespace KmgLoaderCompatHarness
                 controller = screen.LevelUpController;
                 var record = new JObject { ["acquisition"] = acquisition, ["ownerHadTurn"] = true, ["levelBefore"] = previousLevel, ["mode"] = controller?.State.Mode.ToString() };
                 result["respec"] = record;
+                record["pinnedBefore"] = previousAction.Blueprint.AssetGuid;
                 if (controller == null || controller.State.Mode != LevelUpState.CharBuildMode.Respec ||
                     controller.Unit.Unit == main || controller.Unit.Unit.UniqueId != main.UniqueId)
                 {
@@ -386,8 +393,12 @@ namespace KmgLoaderCompatHarness
                 record["newClassLevel"] = current.Descriptor.Progression.GetClassLevel(fighter);
                 record["declinedOldSource"] = !current.Descriptor.HasFact(channel);
                 record["staleTurnAvailable"] = new AbilityData(Direct("Cleric"), current.Descriptor).IsAvailableForCast;
+                var actualPin = current.UISettings.GetSlot(TurnPinSlot, current) as MechanicActionBarSlotAbility;
+                record["pinnedAfter"] = actualPin?.Ability?.Blueprint?.AssetGuid;
+                record["savedPinStillUsable"] = actualPin?.Ability?.Blueprint == previousAction.Blueprint &&
+                    actualPin.Ability.IsAvailableForCast;
                 if (!closedByCommit || !(bool)record["sameCharacter"] || (int)record["newClassLevel"] == 0 ||
-                    !(bool)record["declinedOldSource"] || (bool)record["staleTurnAvailable"])
+                    !(bool)record["declinedOldSource"] || (bool)record["staleTurnAvailable"] || (bool)record["savedPinStillUsable"])
                     problems.Add("native respec completion left the old source or a usable Turn action");
             }
             finally { restorePresentation(); }
