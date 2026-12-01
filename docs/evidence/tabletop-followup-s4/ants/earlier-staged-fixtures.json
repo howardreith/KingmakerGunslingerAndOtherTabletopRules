@@ -88,5 +88,23 @@
                           "byteIdentical":  true
                       }
                   ]
+    },
+    {
+        "session":  "20261201T100727Z-owner-0.33.0-tabletop-s4-ant-foot-support-r05",
+        "sessionSummarySha256":  "00b074f2ddf425f707ebb96e156a5f19407ee0b15e424286cd5d2ba9df4b60c8",
+        "files":  [
+                      {
+                          "filename":  "Manual_298_KMG_AUTOMATION_BASELINE.zks",
+                          "archivedSha256":  "cc7cbb0d08581873ed0ad2a6ac8ebd16a95333b5665cd74dcd0c538e16119c07",
+                          "stagedSha256":  "cc7cbb0d08581873ed0ad2a6ac8ebd16a95333b5665cd74dcd0c538e16119c07",
+                          "byteIdentical":  true
+                      },
+                      {
+                          "filename":  "Manual_299_KMG_AUTOMATION_WORKING.zks",
+                          "archivedSha256":  "b29c1ccb5dd0235cd8dddeee5e9d3c23a2d4357b426691a93f4d71ca574755b2",
+                          "stagedSha256":  "b29c1ccb5dd0235cd8dddeee5e9d3c23a2d4357b426691a93f4d71ca574755b2",
+                          "byteIdentical":  true
+                      }
+                  ]
     }
 ]

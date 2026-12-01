@@ -22,11 +22,11 @@
           ],
           "inDeclaredBandMeasuredSole": 0,
           "classifiedPlantCenters": 0,
-          "staticTuckDisplacementMeters": [
+          "staticTuckLateralDisplacementMeters": [
             0.05978548500000003,
             0.11849772999999986
           ],
-          "terminalSegmentLengthChangeMeters": [
+          "lowerLegParentToSoleDistanceChangeMeters": [
             0.01375473100000002,
             0.08263271999999999
           ],
@@ -64,11 +64,11 @@
           ],
           "inDeclaredBandMeasuredSole": 0,
           "classifiedPlantCenters": 0,
-          "staticTuckDisplacementMeters": [
+          "staticTuckLateralDisplacementMeters": [
             0.03782755900000001,
             0.11849664999999998
           ],
-          "terminalSegmentLengthChangeMeters": [
+          "lowerLegParentToSoleDistanceChangeMeters": [
             0.013895254000000024,
             0.11105089999999995
           ],
@@ -106,11 +106,11 @@
           ],
           "inDeclaredBandMeasuredSole": 0,
           "classifiedPlantCenters": 0,
-          "staticTuckDisplacementMeters": [
+          "staticTuckLateralDisplacementMeters": [
             0.03765338699999998,
             0.11727228999999995
           ],
-          "terminalSegmentLengthChangeMeters": [
+          "lowerLegParentToSoleDistanceChangeMeters": [
             0.030333900000000025,
             0.11104416399999995
           ],
@@ -153,11 +153,11 @@
           ],
           "inDeclaredBandMeasuredSole": 0,
           "classifiedPlantCenters": 0,
-          "staticTuckDisplacementMeters": [
+          "staticTuckLateralDisplacementMeters": [
             0.059796199999999966,
             0.11852490000000016
           ],
-          "terminalSegmentLengthChangeMeters": [
+          "lowerLegParentToSoleDistanceChangeMeters": [
             0.013728900000000044,
             0.08263552200000002
           ],
@@ -195,11 +195,11 @@
           ],
           "inDeclaredBandMeasuredSole": 0,
           "classifiedPlantCenters": 0,
-          "staticTuckDisplacementMeters": [
+          "staticTuckLateralDisplacementMeters": [
             0.037665957999999944,
             0.11852407000000009
           ],
-          "terminalSegmentLengthChangeMeters": [
+          "lowerLegParentToSoleDistanceChangeMeters": [
             0.01387090000000002,
             0.11106819999999995
           ],
@@ -237,11 +237,11 @@
           ],
           "inDeclaredBandMeasuredSole": 0,
           "classifiedPlantCenters": 0,
-          "staticTuckDisplacementMeters": [
+          "staticTuckLateralDisplacementMeters": [
             0.03764769999999995,
             0.11729771
           ],
-          "terminalSegmentLengthChangeMeters": [
+          "lowerLegParentToSoleDistanceChangeMeters": [
             0.030026000000000108,
             0.11103350000000001
           ],
@@ -284,11 +284,11 @@
           ],
           "inDeclaredBandMeasuredSole": 0,
           "classifiedPlantCenters": 0,
-          "staticTuckDisplacementMeters": [
+          "staticTuckLateralDisplacementMeters": [
             0.06459773499999999,
             0.12805438000000002
           ],
-          "terminalSegmentLengthChangeMeters": [
+          "lowerLegParentToSoleDistanceChangeMeters": [
             0.014782666999999972,
             0.08925288900000006
           ],
@@ -326,11 +326,11 @@
           ],
           "inDeclaredBandMeasuredSole": 0,
           "classifiedPlantCenters": 0,
-          "staticTuckDisplacementMeters": [
+          "staticTuckLateralDisplacementMeters": [
             0.04070384800000004,
             0.12805295000000005
           ],
-          "terminalSegmentLengthChangeMeters": [
+          "lowerLegParentToSoleDistanceChangeMeters": [
             0.014921426999999987,
             0.11998675800000003
           ],
@@ -368,11 +368,11 @@
           ],
           "inDeclaredBandMeasuredSole": 0,
           "classifiedPlantCenters": 0,
-          "staticTuckDisplacementMeters": [
+          "staticTuckLateralDisplacementMeters": [
             0.04068589999999994,
             0.12680819
           ],
-          "terminalSegmentLengthChangeMeters": [
+          "lowerLegParentToSoleDistanceChangeMeters": [
             0.03243560000000001,
             0.11998580000000003
           ],
