@@ -34,6 +34,7 @@ namespace KingmakerGunslinger.RuntimeTesting
         private ExpandedSummoningCorrectionFixture _sprint25Fixture;
         private Sprint22NativeClock _sprint25Clock;
         private IEnumerator<int> _sprint25Steps;
+        private Func<bool> _kytonComparisonMode;
         private bool _sprint25WaitingForUnityAppearance;
         private readonly List<RuntimeTestAssertion> _sprint25Assertions =
             new List<RuntimeTestAssertion>();
@@ -58,6 +59,7 @@ namespace KingmakerGunslinger.RuntimeTesting
         {
             try
             {
+                string phase = IsSprint32Review ? RuntimeTestRequestParser.Sprint32ReviewPhase(_request) : null;
                 if (_sprint25Steps == null)
                 {
                     _sprint25Fixture = BeginExpandedSummoningCorrectionFixture(
@@ -73,9 +75,15 @@ namespace KingmakerGunslinger.RuntimeTesting
                 // Nested appearance/setup waits can restore their own waiting
                 // flag while an outer native Default scope still owns time.
                 // That lease, rather than a local wait flag, forbids pulses.
-                if (!_sprint25WaitingForUnityAppearance && !Cleanup2NativeDefaultPending)
-                    _sprint25Clock.Pulse();
-                if (_sprint25Steps.MoveNext()) return false;
+                bool manualClock = !_sprint25WaitingForUnityAppearance && !Cleanup2NativeDefaultPending;
+                if (_kytonComparisonMode == null)
+                {
+                    if (manualClock) _sprint25Clock.Pulse();
+                    if (_sprint25Steps.MoveNext()) return false;
+                }
+                else if (ExpandedSummoningNativeProfilePolicy.StepOwnedKytonComparison(phase, _kytonComparisonMode,
+                    () => { if (manualClock) _sprint25Clock.Pulse(_kytonComparisonMode); }, _sprint25Steps.MoveNext))
+                    return false;
             }
             catch (Exception error)
             {
@@ -110,6 +118,7 @@ namespace KingmakerGunslinger.RuntimeTesting
             finally
             {
                 _sprint25Steps = null;
+                _kytonComparisonMode = null;
                 _sprint25WaitingForUnityAppearance = false;
                 if (_sprint25Fixture != null)
                 {

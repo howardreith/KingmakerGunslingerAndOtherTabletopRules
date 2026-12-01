@@ -111,7 +111,7 @@ namespace KingmakerGunslinger.RuntimeTesting
             }
             internal JObject NativeDefaultGateSnapshot()
             { return _tickGate?.Snapshot(); }
-            internal void Pulse()
+            internal void Pulse(Func<bool> ownedFixtureMode = null)
             {
                 if (_disposed || Game.Instance.IsPaused) return;
                 _tickGate?.AssertManualPulseAllowed();
@@ -203,7 +203,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                     _tickGate?.EndPulse();
                     time.SetDeltaTime(delta);
                     time.SetGameDeltaTime(gameDelta);
-                    Game.Instance.IsPaused = pause;
+                    if (ownedFixtureMode == null) Game.Instance.IsPaused = pause;
                     if (modes.Count != before.Length + 1 ||
                         !ReferenceEquals(modes.Peek(), _tickMode))
                         throw new InvalidOperationException(
@@ -213,6 +213,12 @@ namespace KingmakerGunslinger.RuntimeTesting
                     if (!before.SequenceEqual(modes.ToArray()))
                         throw new InvalidOperationException(
                             "Sprint 22 native mode restoration was not exact.");
+                    if (ownedFixtureMode != null)
+                    {
+                        if (!ownedFixtureMode())
+                            throw new InvalidOperationException("The matched Kyton clock lost its fixture before pause restoration.");
+                        Game.Instance.IsPaused = pause;
+                    }
                 }
             }
 

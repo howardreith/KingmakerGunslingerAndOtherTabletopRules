@@ -229,6 +229,8 @@ namespace KingmakerGunslinger.RuntimeTesting
             observer.ObserveWeaponContact = rule => {
                 if (!ReferenceEquals(rule.Target, target)) return;
                 try {
+                    if (phase == ExpandedSummoningNativeProfilePolicy.TabletopS4KytonOutdoorPhase)
+                        ExpandedSummoningNativeProfilePolicy.RequireKytonComparisonMode(phase, () => mode.Current);
                     var command = owner.Commands.Raw.OfType<UnitAttack>().FirstOrDefault(value => !value.IsFinished && ReferenceEquals(value.Target, target));
                     var chains = owner.View.GetComponent<KytonChainVisual34>();
                     var glaive = owner.View.GetComponent<BarbazuGlaiveView34>();

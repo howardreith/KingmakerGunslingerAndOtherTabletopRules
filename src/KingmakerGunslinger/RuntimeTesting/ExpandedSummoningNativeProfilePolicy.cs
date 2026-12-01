@@ -457,5 +457,18 @@ namespace KingmakerGunslinger.RuntimeTesting
                 }
             }
         }
+
+        internal static bool StepOwnedKytonComparison(string phase, Func<bool> current, Action advanceClock, Func<bool> observe)
+        {
+            RequireKytonComparisonMode(phase, current);
+            advanceClock();
+            RequireKytonComparisonMode(phase, current);
+            return observe();
+        }
+
+        internal static void RequireKytonComparisonMode(string phase, Func<bool> current)
+        {
+            if (!current()) throw new InvalidOperationException(phase + " lost its exact native fixture mode.");
+        }
     }
 }

@@ -235,6 +235,8 @@ namespace KingmakerGunslinger.RuntimeTesting
                     _summoningProfileEvidence["nativeAreaLoaded"] = true;
                     _summoningProfileEvidence["nativeMode"] = game.CurrentMode.ToString();
                     _summoningProfileEvidence["partyCount"] = game.Player.Party.Count;
+                    if (IsSprint32Review)
+                        _kytonComparisonMode = CaptureKytonComparisonMode(RuntimeTestRequestParser.Sprint32ReviewPhase(_request));
                     game.IsPaused = true;
                     WriteLifecycleStage("summoning-profile-native-mechanics-start");
                     if (_request.Scenario == RuntimeTestScenarioCatalog

@@ -1193,6 +1193,7 @@ namespace KingmakerGunslinger.DomainTests
             Case("expanded-summoning.sprint34-mixed-persistence", InfernalRules34Tests.MixedPersistenceOwnsOnlyTheTwoSelectedCreatures),
             Case("expanded-summoning.sprint34-kyton-face-fixture", InfernalRules34Tests.KytonFaceObservationsChooseTheirExactFixtures),
             Case("expanded-summoning.sprint34-kyton-daylight-ownership", KytonDaylightOwnershipTests.StopsBeforeUnownedActions),
+            Case("expanded-summoning.sprint34-kyton-matched-ownership", KytonDaylightOwnershipTests.MatchedPhasesStopBeforeForeignClockOrPresentation),
             Case("expanded-summoning.sprint35-public-routes", InfernalRules35Tests.HiddenRoutesHaveExactScopeAndQuantity),
             Case("expanded-summoning.sprint35-contact-predicates", InfernalRules35Tests.ContactPredicatesStayDistinct),
             Case("expanded-summoning.sprint35-live-modifiers", InfernalRules35Tests.LiveModifiersDerivePrintedContracts),

@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using Kingmaker;
 using Kingmaker.EntitySystem.Entities;
+using Kingmaker.GameModes;
 using Kingmaker.UnitLogic;
 using Kingmaker.UnitLogic.Commands;
 using Kingmaker.View;
@@ -16,6 +17,32 @@ namespace KingmakerGunslinger.RuntimeTesting
 {
     internal sealed partial class RuntimeTestRunner
     {
+        private Func<bool> CaptureKytonComparisonMode(string phase)
+        {
+            bool interior = phase == ExpandedSummoningNativeProfilePolicy.TabletopS4KytonInteriorPhase;
+            if (!interior && phase != ExpandedSummoningNativeProfilePolicy.TabletopS4KytonOutdoorPhase) return null;
+            string area = interior ? "0a89ba823d7eab045949d98cf22dcd2c" : "ead426a6c23d39548a670ee515d77df4";
+            var expected = interior ? GameModeType.Dialog : GameModeType.Default;
+            var game = Game.Instance;
+            var player = game.Player;
+            var loadedArea = game.State.LoadedAreaState;
+            var modesField = typeof(Game).GetField("m_GameModes", Cleanup2Fields);
+            var modes = modesField?.GetValue(game) as Stack<GameMode>;
+            var before = modes?.ToArray();
+            var dialog = game.DialogController;
+            Func<bool> current = () => before != null && before.Length > 0 && dialog != null && loadedArea != null &&
+                ReferenceEquals(Game.Instance, game) && ReferenceEquals(game.Player, player) &&
+                ReferenceEquals(game.State.LoadedAreaState, loadedArea) &&
+                game.CurrentlyLoadedArea?.AssetGuid == area && game.CurrentMode == expected &&
+                ReferenceEquals(game.DialogController, dialog) && dialog.Dialog == null &&
+                ReferenceEquals(modesField.GetValue(game), modes) && modes.Count == before.Length &&
+                modes.Zip(before, (actual, prior) => ReferenceEquals(actual, prior)).All(same => same) &&
+                (_sprint25Fixture == null || (_sprint25Fixture.Caster != null && !_sprint25Fixture.Caster.Destroyed &&
+                    ReferenceEquals(_sprint25Fixture.Caster.HoldingState, _sprint25Fixture.Scene)));
+            ExpandedSummoningNativeProfilePolicy.RequireKytonComparisonMode(phase, current);
+            return current;
+        }
+
         private IEnumerable<int> ReviewTabletopS4KytonDaylightIdle(ExpandedSummoningCorrectionFixture fixture, string phase)
         {
             const string area = "ead426a6c23d39548a670ee515d77df4";
