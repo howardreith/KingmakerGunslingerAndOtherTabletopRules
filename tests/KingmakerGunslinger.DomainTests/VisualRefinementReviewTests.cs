@@ -41,6 +41,21 @@ namespace KingmakerGunslinger.DomainTests
                 "After the prey review, the Stirge enters the refinement phase before cleanup.");
         }
 
+        internal static void AntStanceAdmissionIsExact()
+        {
+            const string roster = "giant-ant-worker,giant-ant-soldier,giant-ant-drone";
+            Assertions.True(VisualRefinementReviewPolicy.AdmitsAntStance(true, roster, true),
+                "The exact disposable three-ant request admits the selected telemetry.");
+            Assertions.False(VisualRefinementReviewPolicy.AdmitsAntStance(false, roster, true),
+                "The observer requires automatic exit.");
+            Assertions.False(VisualRefinementReviewPolicy.AdmitsAntStance(true, roster, null),
+                "An omitted or malformed option does not select telemetry.");
+            Assertions.False(VisualRefinementReviewPolicy.AdmitsAntStance(true, roster, false),
+                "A false option cannot masquerade as the selected request.");
+            Assertions.False(VisualRefinementReviewPolicy.AdmitsAntStance(true, roster + ",fire-beetle", true),
+                "The observation cannot be broadened to another species.");
+        }
+
         internal static void RefinementPacketRequiresEveryStill()
         {
             string[] stills = VisualRefinementReviewPolicy.StillViews

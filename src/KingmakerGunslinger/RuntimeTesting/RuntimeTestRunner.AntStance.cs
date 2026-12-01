@@ -16,7 +16,8 @@ namespace KingmakerGunslinger.RuntimeTesting
         private bool ObserveAntStance(string key)
         {
             return _request.Scenario == RuntimeTestScenarioCatalog.WorkingSaveExpandedSummoningCreatureReview &&
-                (bool?)_request.Parameters?["antFootContact"] == true &&
+                VisualRefinementReviewPolicy.AdmitsAntStance(_request.ExitAfterCompletion,
+                    (string)_request.Parameters?["creatures"], (bool?)_request.Parameters?["antFootContact"]) &&
                 (key == "giant-ant-worker" || key == "giant-ant-soldier" || key == "giant-ant-drone");
         }
 

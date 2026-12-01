@@ -1558,6 +1558,7 @@ namespace KingmakerGunslinger.DomainTests
             Case("expanded-summoning.cleanup2-elemental-access-proof", Cleanup2ElementalPresentationTests.DiscoveryNeedsEveryAccessCoverageAndCompatibilityProof),
             Case("expanded-summoning.refinement-stirge-route", VisualRefinementReviewTests.StirgeRefinementFollowsItsPreyReview),
             Case("expanded-summoning.refinement-packet-complete", VisualRefinementReviewTests.RefinementPacketRequiresEveryStill),
+            Case("expanded-summoning.refinement-ant-admission", VisualRefinementReviewTests.AntStanceAdmissionIsExact),
             Case("blueprints.ledger-fits-the-loader-bound", BlueprintManifestSizeTests.ShippedLedgerFitsTheLoaderBound),
             Case("blueprints.ledger-bound-still-rejects", BlueprintManifestSizeTests.TheCorruptionBoundStillRejectsBothEnds),
             Case("expanded-summoning.crocodilian-death-roll-damage", ExpandedSummoningCrocodilianRulesTests.DeathRollDamageIsDerivedAndNotTheBite),
