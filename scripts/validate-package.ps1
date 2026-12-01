@@ -256,7 +256,7 @@ try {
     # Owner visual overhaul: fixed reviewed pins for the ten revised bodies.
     # Unrelated protected exports and the preserved shadow outsiders stay pinned.
     $lillendExports = @{
-        'lillend-mesh.json'='12d2f82f0051b9933ab541c1e8d8c8050961d1335f0fc3a9cca7b394143c54b7'
+        'lillend-mesh.json'='66afc04ba060089b4fee82c3ad02c8ca86cdfb6bf6cb53456c33cc828d98921d'
         'lillend-albedo.png'='f8538166f01434f5522e15bc8bd70be601154ea7ae2878fa0fd489859114c7de'
     }
     foreach ($entry in $lillendExports.GetEnumerator()) {

@@ -269,7 +269,7 @@ def build_body(bm, weights, uvs, rig, kind, common, rest, native, tail):
 
     # Closed, curved feather vanes: two coverts rows over varied secondaries
     # and long tapered primaries. All remain on the approved Spine_3 driver.
-    def feather(base, tip, width, twist=0):
+    def feather(base, tip, width):
         axis = (tip - base).normalized()
         lateral = axis.cross(Z).normalized()
         normal = lateral.cross(axis).normalized()
@@ -277,7 +277,7 @@ def build_body(bm, weights, uvs, rig, kind, common, rest, native, tail):
         for i in range(10):
             t = i / 9
             centre = base.lerp(tip, t) - Z * (.025 * math.sin(math.pi * t))
-            w = max(.001, width * math.sin(math.pi * (.025 + .95 * t)) ** .70 * (1 - .40 * t))
+            w = max(.001, width * math.sin(math.pi * (.025 + .95 * t)) ** .58 * (1 - .28 * t))
             ring = []
             for j in range(8):
                 angle = j * math.tau / 8
@@ -294,20 +294,21 @@ def build_body(bm, weights, uvs, rig, kind, common, rest, native, tail):
             for j in range(8): bm.faces.new((v, ring[j], ring[(j + 1) % 8]))
     for sign in (-1, 1):
         root = s3 + X * sign * .135 - Z * .145
-        elbow = root + X * sign * .29 + Y * .32 - Z * .13
         wrist = root + X * sign * .49 + Y * .39 - Z * .27
+        # The leading coverts overlap the long vanes as a continuous shoulder.
+        # Keep separation in the last third of each primary for the feather tips.
         for i in range(14):
             t = i / 13
-            base = root.lerp(wrist, t) + Y*.045 + Z*.015
-            feather(base, base + X*sign*.05 - Y*.13 + Z*.035, .055)
+            base = root.lerp(wrist, t) + Y*.045 + Z*.018
+            feather(base, base + X*sign*(.035 + .025*t) - Y*(.135 + .030*t) + Z*.038, .066)
         for i in range(11):
             t = i / 10
             base = root.lerp(wrist, t)
-            tip = base + X * sign * (.12 + .15 * t) - Y * (.34 + .20 * t) - Z * (.12 + .13 * t)
-            feather(base, tip, .055 + .009 * math.sin(i))
+            tip = base + X * sign * (.12 + .15 * t) - Y * (.33 + .21 * t) - Z * (.10 + .15 * t)
+            feather(base, tip, .077 + .009 * t)
         for layer in range(2):
             for i in range(12):
                 t = i / 11
-                base = root.lerp(wrist, t) + Y * (.025 - layer * .062) + Z * (.025 + layer * .012)
-                tip = base + X * sign * (.07 + .08 * t) - Y * (.16 + .065 * layer) - Z * .035
-                feather(base, tip, .041 + .009 * layer)
+                base = root.lerp(wrist, t) + Y * (.025 - layer * .074) + Z * (.034 + layer * .022)
+                tip = base + X * sign * (.06 + .09 * t) - Y * (.17 + .06 * layer + .025 * t) - Z * .035
+                feather(base, tip, .056 + .009 * layer)
