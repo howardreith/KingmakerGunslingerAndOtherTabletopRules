@@ -173,19 +173,10 @@ namespace KingmakerGunslinger.RuntimeTesting
         internal static string Sprint32ReviewPhase(RuntimeTestRequest request)
         {
             if (request == null || request.Scenario != RuntimeTestScenarioCatalog.DisposableExpandedSummoningSprint32NativeReview ||
-                request.Parameters == null ||
+                request.Parameters == null || request.Parameters.Count != 1 ||
                 request.Parameters["reviewPhase"]?.Type != JTokenType.String) return null;
             string phase = (string)request.Parameters["reviewPhase"];
-            if (request.Parameters.Count != 1 && !request.ExitAfterCompletion) return null;
-            return ExpandedSummoningNativeProfilePolicy.SaveFreeParameterScope(
-                request.Scenario, request.Parameters.Count, phase, GlaiveCarryReview(request)) ? phase : null;
-        }
-
-        internal static string GlaiveCarryReview(RuntimeTestRequest request)
-        {
-            var token = request?.Parameters?["glaiveCarryReview"];
-            string mode = token?.Type == JTokenType.String ? (string)token : null;
-            return mode == "native-grip" || mode == "corrected" ? mode : null;
+            return ExpandedSummoningNativeProfilePolicy.Sprint32Phase(phase) ? phase : null;
         }
         internal static string Sprints30And31ReviewPhase(RuntimeTestRequest request)
         {

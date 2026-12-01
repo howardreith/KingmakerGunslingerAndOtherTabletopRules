@@ -31,6 +31,9 @@ namespace KingmakerGunslinger.RuntimeTesting
                 ExpandedSummoningNativeProfilePolicy.Sprint32InfernalBodiesPhase;
             string assertionPrefix = iceDevil ? "sprint40" : "sprint34";
             string capturePrefix = iceDevil ? "s40-" : "s34-";
+            string requestPhase = RuntimeTestRequestParser.Sprint32ReviewPhase(_request);
+            bool glaiveOnly = ExpandedSummoningNativeProfilePolicy.TabletopS4GlaivePhase(requestPhase);
+            if (glaiveOnly) phase = requestPhase;
             var trace = new InfernalEvents34();
             var receipt = new JObject { ["phase"] = phase,
                 ["events"] = trace.Rows };
@@ -62,7 +65,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                 foreach (string key in iceDevil ? new[] { IceDevilVisualPolicy40.Key } :
                     new[] { InfernalVisualPolicy34.Barbazu, InfernalVisualPolicy34.Kyton }) {
                     var owners = new List<UnitEntityData>(); var resources = new List<UnityEngine.Object>();
-                    if (key == InfernalVisualPolicy34.Kyton && RuntimeTestRequestParser.GlaiveCarryReview(_request) != null)
+                    if (key == InfernalVisualPolicy34.Kyton && glaiveOnly)
                         continue;
                     Mesh cache; Texture2D albedo; string[] bones; string status;
                     bool loaded = iceDevil ?
@@ -262,7 +265,7 @@ namespace KingmakerGunslinger.RuntimeTesting
             string capturePrefix = iceDevil ? "s40-" : "s34-";
             string phase = RuntimeTestRequestParser.Sprint32ReviewPhase(_request);
             string expected = iceDevil ? ExpandedSummoningNativeProfilePolicy.Sprint40IceDevilPresentationPhase : phase;
-            if ((iceDevil && phase != expected) || (!iceDevil &&
+            if ((iceDevil && phase != expected) || (!iceDevil && !ExpandedSummoningNativeProfilePolicy.TabletopS4GlaivePhase(phase) &&
                 phase != ExpandedSummoningNativeProfilePolicy.Sprint32InfernalBodiesPhase &&
                 phase != ExpandedSummoningNativeProfilePolicy.Sprint39OverhaulMotionPhase))
                 throw new InvalidOperationException("Infernal motion requires its exact owned presentation phase.");
@@ -336,7 +339,8 @@ namespace KingmakerGunslinger.RuntimeTesting
                 var movement = new JObject { ["start"] = SurveyVector(origin), ["goal"] = SurveyVector(destination),
                     ["lane"] = lane, ["queued"] = owner.Commands.Contains(move), ["before"] = Sprint27AiCommand(move) };
                 var carry = key == InfernalVisualPolicy34.Barbazu ? owner.View.GetComponent<BarbazuGlaiveView34>() : null;
-                string carryMode = carry == null ? null : RuntimeTestRequestParser.GlaiveCarryReview(_request);
+                string carryMode = carry == null || !ExpandedSummoningNativeProfilePolicy.TabletopS4GlaivePhase(phase)
+                    ? null : phase == ExpandedSummoningNativeProfilePolicy.TabletopS4GlaiveNativeGripPhase ? "native-grip" : "corrected";
                 if (carry != null) carry.ObserveNativeWalkingGrip = carryMode == "native-grip";
                 var carryFrames = new JArray();
                 if (carry != null) movement["glaiveCarry"] = carryFrames;

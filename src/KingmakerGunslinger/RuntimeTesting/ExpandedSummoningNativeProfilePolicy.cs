@@ -79,6 +79,12 @@ namespace KingmakerGunslinger.RuntimeTesting
         internal const string Sprint32InfernalRoutesPhase = "sprint34-infernal-routes";
         internal const string Sprint32InfernalMechanicsPhase = "sprint34-infernal-mechanics";
         internal const string Sprint32InfernalBodiesPhase = "sprint34-infernal-bodies";
+        internal const string TabletopS4GlaiveNativeGripPhase = "tabletop-s4-glaive-native-grip";
+        internal const string TabletopS4GlaiveCorrectedPhase = "tabletop-s4-glaive-corrected";
+        internal static bool TabletopS4GlaivePhase(string phase)
+        {
+            return phase == TabletopS4GlaiveNativeGripPhase || phase == TabletopS4GlaiveCorrectedPhase;
+        }
         internal const string Sprint32InfernalEarlyPhase = "sprint34-infernal-early";
         internal const string Sprint35InfernalEarlyPhase = "sprint35-infernal-early";
         internal const string Sprint35InfernalBarbedPhase = "sprint35-infernal-barbed";
@@ -205,7 +211,7 @@ namespace KingmakerGunslinger.RuntimeTesting
         { return phase == Sprint32DruidInputPhase || phase == Sprint32WizardInputPhase || phase == Sprint32SorcererInputPhase; }
         internal static bool Sprint32NativeDefaultPhase(string phase)
         { return Sprint40Phase(phase) || WallFixturePhase(phase) || phase == Sprint39OverhaulReachPhase || phase == Sprint39OverhaulDaylightPhase || phase == Sprint39OverhaulMotionPhase || phase == Sprint39OverhaulOffPhase || phase == Sprint32InfernalBodiesPhase || phase == Sprint32ShadowMotionPhase || Sprint32NativeInputPhase(phase) || phase == Sprint32PerformancePhase ||
-            phase == Sprint32FascinatePhase || phase == Sprint32BardicSuggestionPhase || phase == Sprint32GrabPhase || phase == Sprint32PresentationPhase || phase == Sprint32SuggestionTerminalsPhase ||
+            TabletopS4GlaivePhase(phase) || phase == Sprint32FascinatePhase || phase == Sprint32BardicSuggestionPhase || phase == Sprint32GrabPhase || phase == Sprint32PresentationPhase || phase == Sprint32SuggestionTerminalsPhase ||
             // Repair R3: actual HUD/description screens need the established
             // non-narrative Oleg outdoor fixture, not the mansion storybook.
             phase == Sprint39PlaytestUiPhase ||
@@ -376,7 +382,7 @@ namespace KingmakerGunslinger.RuntimeTesting
             return baseMechanicsLoaded && exactArea && loadedAreaState && mainCharacter && partyWithHoldingState;
         }
         public static bool SaveFreeParameterScope(string scenario,
-            int parameters, string reviewPhase, string glaiveCarryReview = null)
+            int parameters, string reviewPhase)
         {
             if (scenario == RuntimeTestScenarioCatalog
                     .DisposableExpandedSummoningNativeProfile ||
@@ -419,9 +425,7 @@ namespace KingmakerGunslinger.RuntimeTesting
             if (scenario == RuntimeTestScenarioCatalog.DisposableExpandedSummoningSprint29NativeReview)
                 return parameters == 1 && Sprint29Phase(reviewPhase);
             if (scenario == RuntimeTestScenarioCatalog.DisposableExpandedSummoningSprint32NativeReview)
-                return (parameters == 1 && glaiveCarryReview == null && Sprint32Phase(reviewPhase)) ||
-                    (parameters == 2 && reviewPhase == Sprint32InfernalBodiesPhase &&
-                        (glaiveCarryReview == "native-grip" || glaiveCarryReview == "corrected"));
+                return parameters == 1 && Sprint32Phase(reviewPhase);
             if (scenario == RuntimeTestScenarioCatalog.DisposableExpandedSummoningSprints30And31NativeReview)
                 return parameters == 1 && Sprints30And31Phase(reviewPhase);
             if (scenario == RuntimeTestScenarioCatalog.DisposableExpandedSummoningCleanup2NativeReview)
@@ -432,10 +436,10 @@ namespace KingmakerGunslinger.RuntimeTesting
             int parameters, string reviewPhase,
             int worldUnits, int partyCharacters, int crossSceneEntities,
             bool loadedArea, bool mainCharacter, bool importSave,
-            bool pendingNewGameUnit, bool idleSubscribedMenu, string glaiveCarryReview = null)
+            bool pendingNewGameUnit, bool idleSubscribedMenu)
         {
             return automaticExit && SaveFreeParameterScope(scenario,
-                parameters, reviewPhase, glaiveCarryReview) && worldUnits == 0 &&
+                parameters, reviewPhase) && worldUnits == 0 &&
                 partyCharacters == 0 && crossSceneEntities == 0 && !loadedArea &&
                 !mainCharacter && !importSave && !pendingNewGameUnit && idleSubscribedMenu;
         }

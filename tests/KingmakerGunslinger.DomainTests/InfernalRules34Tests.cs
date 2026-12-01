@@ -86,24 +86,21 @@ namespace KingmakerGunslinger.DomainTests
                 ExpandedSummoningNativeProfilePolicy.Sprint32NativeDefaultPhase("sprint34-infernal-bodies"), "Native rendering phase admitted to the existing owned clock.");
             Assertions.False(ExpandedSummoningNativeProfilePolicy.Sprint32Phase("sprint34-infernal-bodies-extra"), "Broader visual phase refused.");
             const string scenario = RuntimeTestScenarioCatalog.DisposableExpandedSummoningSprint32NativeReview;
-            const string bodies = ExpandedSummoningNativeProfilePolicy.Sprint32InfernalBodiesPhase;
-            foreach (string grip in new[] { "native-grip", "corrected" })
+            foreach (string grip in new[] { "tabletop-s4-glaive-native-grip", "tabletop-s4-glaive-corrected" })
             {
-                Assertions.True(ExpandedSummoningNativeProfilePolicy.CanStart(true, scenario, 2, bodies,
-                    0, 0, 0, false, false, false, false, true, grip), "Exact glaive comparison starts in a fresh process.");
-                Assertions.False(ExpandedSummoningNativeProfilePolicy.CanStart(true, scenario, 2, bodies,
-                    1, 0, 0, false, false, false, false, true, grip), "A live world still refuses.");
-                Assertions.False(ExpandedSummoningNativeProfilePolicy.CanStart(false, scenario, 2, bodies,
-                    0, 0, 0, false, false, false, false, true, grip), "A comparison still requires automatic exit.");
-                Assertions.False(ExpandedSummoningNativeProfilePolicy.SaveFreeParameterScope(scenario, 2, "sprint34-infernal-early", grip),
-                    "An unrelated phase must refuse the extra parameter.");
-                Assertions.False(ExpandedSummoningNativeProfilePolicy.SaveFreeParameterScope(scenario, 3, bodies, grip),
-                    "An unrelated additional parameter must still be refused.");
+                Assertions.True(ExpandedSummoningNativeProfilePolicy.CanStart(true, scenario, 1, grip,
+                    0, 0, 0, false, false, false, false, true), "Exact glaive comparison starts in a fresh process.");
+                Assertions.True(ExpandedSummoningNativeProfilePolicy.Sprint32NativeDefaultOutdoor(scenario, grip),
+                    "The same one-parameter phase uses the outdoor fixture and exact native Default consumer.");
+                Assertions.False(ExpandedSummoningNativeProfilePolicy.CanStart(true, scenario, 1, grip,
+                    1, 0, 0, false, false, false, false, true), "A live world still refuses.");
+                Assertions.False(ExpandedSummoningNativeProfilePolicy.CanStart(false, scenario, 1, grip,
+                    0, 0, 0, false, false, false, false, true), "A comparison still requires automatic exit.");
+                Assertions.False(ExpandedSummoningNativeProfilePolicy.SaveFreeParameterScope(scenario, 2, grip),
+                    "An additional parameter must still be refused.");
+                Assertions.False(ExpandedSummoningNativeProfilePolicy.Sprint32Phase(grip.ToUpperInvariant()),
+                    "A case variation must be refused.");
             }
-            Assertions.False(ExpandedSummoningNativeProfilePolicy.SaveFreeParameterScope(scenario, 2, bodies),
-                "Unidentified extra parameter is refused.");
-            Assertions.False(ExpandedSummoningNativeProfilePolicy.SaveFreeParameterScope(scenario, 2, bodies, "Native-Grip"),
-                "Carry mode is case sensitive.");
             foreach (string phase in new[] { "sprint34-infernal-healing", "sprint34-infernal-ai", "sprint34-infernal-effects", "sprint34-infernal-lifetime" }) {
                 Assertions.True(ExpandedSummoningNativeProfilePolicy.Sprint32Phase(phase), "Exact scoped native phase admitted.");
                 Assertions.False(ExpandedSummoningNativeProfilePolicy.Sprint32Phase(phase + "-extra"), "Broader native scope refused.");

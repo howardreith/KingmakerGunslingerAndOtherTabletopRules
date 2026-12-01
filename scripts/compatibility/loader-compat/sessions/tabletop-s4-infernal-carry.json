@@ -1,6 +1,6 @@
 {
   "name": "tabletop-s4-infernal-floor",
-  "description": "Use the same save-free native infernal phase and admitted product for a native-grip control and corrected carry. Each records actual floor under both ends and exact attack-frame identity.",
+  "description": "Use two exact one-parameter phases on the same save-free outdoor fixture and admitted product. Compare native grip and corrected carry, including actual floor under both ends and exact attack-frame identity.",
   "ownerMods": [],
   "fixtureSaves": [],
   "launches": [
@@ -21,8 +21,7 @@
       "product": {
         "scenario": "disposable-expanded-summoning-sprint32-native-review",
         "parameters": {
-          "reviewPhase": "sprint34-infernal-bodies",
-          "glaiveCarryReview": "native-grip"
+          "reviewPhase": "tabletop-s4-glaive-native-grip"
         },
         "timeoutSeconds": 600
       }
@@ -44,8 +43,7 @@
       "product": {
         "scenario": "disposable-expanded-summoning-sprint32-native-review",
         "parameters": {
-          "reviewPhase": "sprint34-infernal-bodies",
-          "glaiveCarryReview": "corrected"
+          "reviewPhase": "tabletop-s4-glaive-corrected"
         },
         "timeoutSeconds": 600
       }
