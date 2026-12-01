@@ -1,0 +1,17 @@
+{
+  "baselineSource": "832fdac4a3128a7b926ed1222acade78030f5a97",
+  "files": [
+    {
+      "path": "assets/sprint34-infernal-outsiders/bearded-devil-mesh.json",
+      "baselineSha256": "22b4482f197f2d550cf583878ac8ad3072d74ff0baf1f1f899cf2f3a2e4b9b75",
+      "candidateSha256": "22b4482f197f2d550cf583878ac8ad3072d74ff0baf1f1f899cf2f3a2e4b9b75",
+      "sameBytes": true
+    },
+    {
+      "path": "assets/sprint34-infernal-outsiders/bearded-devil-albedo.png",
+      "baselineSha256": "fd61649a0caf17e9ccd8d66e55092d2c1d98df88509295de98958c5b78d4c888",
+      "candidateSha256": "fd61649a0caf17e9ccd8d66e55092d2c1d98df88509295de98958c5b78d4c888",
+      "sameBytes": true
+    }
+  ]
+}
