@@ -236,7 +236,20 @@ namespace KingmakerGunslinger.RuntimeTesting
                     _summoningProfileEvidence["nativeMode"] = game.CurrentMode.ToString();
                     _summoningProfileEvidence["partyCount"] = game.Player.Party.Count;
                     if (IsSprint32Review)
-                        _kytonComparisonMode = CaptureKytonComparisonMode(RuntimeTestRequestParser.Sprint32ReviewPhase(_request));
+                    {
+                        string reviewPhase = RuntimeTestRequestParser.Sprint32ReviewPhase(_request);
+                        _kytonComparisonMode = CaptureKytonComparisonMode(reviewPhase);
+                        if (reviewPhase == ExpandedSummoningNativeProfilePolicy.TabletopS4KytonOutdoorPhase)
+                        {
+                            // IsPaused=true requests a native Pause mode. Start this Default-mode
+                            // phase here so its setup runs before an ambient tick without that request.
+                            if (game.IsPaused) throw new InvalidOperationException("The matched outdoor fixture requires unpaused native Default at intake.");
+                            WriteLifecycleStage("summoning-profile-native-mechanics-start");
+                            _summoningProfileStage = 4;
+                            if (PollSprint25NativeReview(skipInitialManualPulse: true)) BeginSummoningProfileReset();
+                            return;
+                        }
+                    }
                     game.IsPaused = true;
                     WriteLifecycleStage("summoning-profile-native-mechanics-start");
                     if (_request.Scenario == RuntimeTestScenarioCatalog

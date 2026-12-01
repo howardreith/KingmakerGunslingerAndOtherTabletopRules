@@ -55,7 +55,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                 _sprint25Rows.ToString(Formatting.Indented));
         }
 
-        private bool PollSprint25NativeReview()
+        private bool PollSprint25NativeReview(bool skipInitialManualPulse = false)
         {
             try
             {
@@ -75,7 +75,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                 // Nested appearance/setup waits can restore their own waiting
                 // flag while an outer native Default scope still owns time.
                 // That lease, rather than a local wait flag, forbids pulses.
-                bool manualClock = !_sprint25WaitingForUnityAppearance && !Cleanup2NativeDefaultPending;
+                bool manualClock = !skipInitialManualPulse && !_sprint25WaitingForUnityAppearance && !Cleanup2NativeDefaultPending;
                 if (_kytonComparisonMode == null)
                 {
                     if (manualClock) _sprint25Clock.Pulse();
