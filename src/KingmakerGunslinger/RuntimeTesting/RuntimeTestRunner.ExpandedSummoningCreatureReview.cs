@@ -1614,6 +1614,10 @@ namespace KingmakerGunslinger.RuntimeTesting
             _antStanceFrames = ObserveAntStance(key) ? new JArray() : null;
             _antTarsusVertices = null;
             _antFootVertices = null;
+            _antSourceVertices = null;
+            _antWeights = null;
+            _antBindPoses = null;
+            _antLocalTuck = null;
         }
 
         /// <summary>One step per update; true once the review is complete.</summary>
@@ -1687,9 +1691,9 @@ namespace KingmakerGunslinger.RuntimeTesting
                             Cleanup2RecordRefinementMove(unit, "leg-" + _refinementPhase + "-frame-" + _refinementFrame);
                         _refinementTravel = Mathf.Max(_refinementTravel,
                             Vector3.Distance(_refinementOrigin, unit.Position));
+                        SampleAntStance(unit, key, _refinementPhase == 2 ? "move-out" : "move-back", _refinementFrame);
                         if (_refinementFrame % RefinementStride == 0)
                         {
-                            SampleAntStance(unit, key, _refinementPhase == 2 ? "move-out" : "move-back", _refinementFrame);
                             WriteRefinementFrame(unit, key, _refinementPhase == 2 ?
                                 "move-out" : "move-back", _refinementFrame);
                         }
@@ -2275,10 +2279,10 @@ namespace KingmakerGunslinger.RuntimeTesting
                 complete,
                 "request-local camera pose and pause state restored; image completeness only - images support art review, not mechanical proof"));
             if (ObserveAntStance(_refinementKey))
-                _creatureReviewAssertions.Add(Assertion("expanded-summoning-ant-foot-contact-" + _refinementKey,
-                    "six stance and support points with native ground readings at rest and on measured visible frames in both actual move legs",
+                _creatureReviewAssertions.Add(Assertion("expanded-summoning-ant-foot-telemetry-" + _refinementKey,
+                    "six weighted foot regions reconciled with the renderer bake at rest and on measured visible frames in both actual move legs",
                     _refinementKey + "-foot-contact.json", WriteAntStance(_refinementKey),
-                    "Completeness and provenance; raw height and motion are observations, not a new collision or gait rule."));
+                    "Telemetry completeness only. Missing renderers and unqualified floor hits cannot establish planted contact."));
             _refinementUnit = null;
             return true;
         }

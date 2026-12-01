@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using Kingmaker.EntitySystem.Entities;
@@ -10,10 +11,13 @@ namespace KingmakerGunslinger.RuntimeTesting
 {
     internal sealed partial class RuntimeTestRunner
     {
-        private const int AntStanceSupportStride = 4;
         private JArray _antStanceFrames;
         private int[] _antTarsusVertices;
         private int[][] _antFootVertices;
+        private Vector3[] _antSourceVertices;
+        private BoneWeight[] _antWeights;
+        private Matrix4x4[] _antBindPoses;
+        private Vector3[] _antLocalTuck;
 
         private bool ObserveAntStance(string key)
         {
@@ -25,11 +29,12 @@ namespace KingmakerGunslinger.RuntimeTesting
 
         private void SampleAntStance(UnitEntityData unit, string key, string stage, int frame)
         {
-            if (!ObserveAntStance(key) || frame % AntStanceSupportStride != 0) return;
+            if (!ObserveAntStance(key)) return;
             Vector3 velocity = unit.View.MovementAgent.Velocity;
             var sample = new JObject
             {
                 ["stage"] = stage, ["frame"] = frame, ["unityFrame"] = Time.frameCount,
+                ["realtime"] = Time.realtimeSinceStartup,
                 ["root"] = SurveyVector(unit.Position), ["velocity"] = SurveyVector(velocity)
             };
             _antStanceFrames.Add(sample);
@@ -65,16 +70,17 @@ namespace KingmakerGunslinger.RuntimeTesting
                 throw new InvalidOperationException("The six native spider-rig foot bindings are required.");
             if (_antTarsusVertices == null)
             {
-                var weights = mesh.boneWeights;
-                var vertices = mesh.vertices;
-                var bindposes = mesh.bindposes;
-                _antFootVertices = footBones.Select(bone => Enumerable.Range(0, vertices.Length)
-                    .Where(index => weights[index].boneIndex0 == bone && weights[index].weight0 >= .99f)
+                _antWeights = mesh.boneWeights;
+                _antSourceVertices = mesh.vertices;
+                _antBindPoses = mesh.bindposes;
+                _antLocalTuck = new Vector3[footNames.Length];
+                _antFootVertices = footBones.Select(bone => Enumerable.Range(0, _antSourceVertices.Length)
+                    .Where(index => _antWeights[index].boneIndex0 == bone && _antWeights[index].weight0 >= .99f)
                     .ToArray()).ToArray();
                 // Stable distal points track the stride. Their position alone
                 // does not identify the foot's lowest point in a posed frame.
                 _antTarsusVertices = footBones.Select((bone, i) => _antFootVertices[i]
-                    .OrderByDescending(index => bindposes[bone].MultiplyPoint3x4(vertices[index]).sqrMagnitude)
+                    .OrderByDescending(index => _antBindPoses[bone].MultiplyPoint3x4(_antSourceVertices[index]).sqrMagnitude)
                     .First()).ToArray();
             }
 
@@ -83,42 +89,91 @@ namespace KingmakerGunslinger.RuntimeTesting
             {
                 renderer.BakeMesh(snapshot);
                 var vertices = snapshot.vertices;
+                var matrices = new Dictionary<int, Matrix4x4>();
+                var diagnostics = new JObject { ["positiveUsedBones"] = new JArray() };
+                var world = new Dictionary<int, Vector3>();
+                float transformError = 0f, rotationError = 0f;
+                foreach (int index in _antFootVertices.SelectMany(x => x))
+                {
+                    BoneWeight weight = _antWeights[index];
+                    Cleanup2ValidateSkinInfluence(index, 0, weight.boneIndex0, weight.weight0, unit.View.transform,
+                        bones, _antBindPoses, matrices, diagnostics);
+                    Cleanup2ValidateSkinInfluence(index, 1, weight.boneIndex1, weight.weight1, unit.View.transform,
+                        bones, _antBindPoses, matrices, diagnostics);
+                    Cleanup2ValidateSkinInfluence(index, 2, weight.boneIndex2, weight.weight2, unit.View.transform,
+                        bones, _antBindPoses, matrices, diagnostics);
+                    Cleanup2ValidateSkinInfluence(index, 3, weight.boneIndex3, weight.weight3, unit.View.transform,
+                        bones, _antBindPoses, matrices, diagnostics);
+                    Vector3 exact = Cleanup2SkinWorldPoint(_antSourceVertices[index], weight, matrices);
+                    Vector3 transformed = renderer.transform.TransformPoint(vertices[index]);
+                    Vector3 rotated = renderer.transform.position + renderer.transform.rotation * vertices[index];
+                    if (!Cleanup2Finite(exact) || !Cleanup2Finite(transformed) || !Cleanup2Finite(rotated))
+                        throw new InvalidOperationException("Non-finite ant foot skin point.");
+                    transformError = Mathf.Max(transformError, Vector3.Distance(exact, transformed));
+                    rotationError = Mathf.Max(rotationError, Vector3.Distance(exact, rotated));
+                    world.Add(index, exact);
+                }
+                sample["rendererScale"] = SurveyVector(renderer.transform.lossyScale);
+                sample["transformPointMaxError"] = transformError;
+                sample["rotationOnlyMaxError"] = rotationError;
+                sample["skinWorldMaxError"] = Mathf.Min(transformError, rotationError);
+                sample["measuredFootVertices"] = world.Count;
+                Cleanup2CreatureNativeGroundRoot(unit, unit.Position, out _, out JObject actorGround);
+                sample["actorGround"] = actorGround;
                 Vector3 side = unit.View.transform.right;
                 var feet = new JArray();
                 for (int i = 0; i < footNames.Length; i++)
                 {
                     int index = _antTarsusVertices[i];
                     var foot = bones[footBones[i]];
-                    Vector3 point = renderer.transform.TransformPoint(vertices[index]);
-                    Vector3 ray = new Vector3(point.x, unit.Position.y, point.z);
-                    bool supported = Cleanup2CreatureNativeGroundRoot(unit, ray, out Vector3 root, out JObject ground);
+                    Vector3 point = world[index];
                     int lowest = index;
                     Vector3 support = point;
                     foreach (int candidate in _antFootVertices[i])
                     {
-                        Vector3 world = renderer.transform.TransformPoint(vertices[candidate]);
-                        if (world.y >= support.y) continue;
+                        Vector3 posed = world[candidate];
+                        if (posed.y >= support.y) continue;
                         lowest = candidate;
-                        support = world;
+                        support = posed;
                     }
-                    Vector3 supportRay = new Vector3(support.x, unit.Position.y, support.z);
-                    bool floor = Cleanup2CreatureNativeGroundRoot(unit, supportRay, out Vector3 floorRoot, out JObject floorGround);
+                    float lateral = Vector3.Dot(support - unit.Position, side);
+                    if (stage == "standing")
+                        _antLocalTuck[i] = foot.InverseTransformVector(-.10f * lateral * side);
+                    Vector3 tucked = support + foot.TransformVector(_antLocalTuck[i]);
                     feet.Add(new JObject
                     {
                         ["name"] = footNames[i], ["vertex"] = index, ["tarsus"] = SurveyVector(point),
                         ["footBone"] = SurveyVector(foot.position), ["parent"] = SurveyVector(foot.parent.position),
                         ["lateralFromRoot"] = Vector3.Dot(point - unit.Position, side),
-                        ["heightAboveGround"] = supported ? (float?)(point.y - (root.y - unit.FlyHeight)) : null,
-                        ["ground"] = ground,
+                        ["tarsusFloor"] = AntSupportSurface(unit, point, actorGround),
                         ["supportVertex"] = lowest, ["supportPoint"] = SurveyVector(support),
-                        ["supportLateralFromRoot"] = Vector3.Dot(support - unit.Position, side),
-                        ["supportHeightAboveGround"] = floor ? (float?)(support.y - (floorRoot.y - unit.FlyHeight)) : null,
-                        ["supportGround"] = floorGround
+                        ["supportLateralFromRoot"] = lateral,
+                        ["supportFloor"] = AntSupportSurface(unit, support, actorGround),
+                        ["sameRigTuckPoint"] = SurveyVector(tucked),
+                        ["sameRigTuckFloor"] = AntSupportSurface(unit, tucked, actorGround),
+                        ["sameRigTuckLateralFromRoot"] = Vector3.Dot(tucked - unit.Position, side),
+                        ["jointToSupport"] = Vector3.Distance(foot.parent.position, support),
+                        ["jointToTuck"] = Vector3.Distance(foot.parent.position, tucked)
                     });
                 }
                 sample["feet"] = feet;
             }
             finally { UnityEngine.Object.DestroyImmediate(snapshot); }
+        }
+
+        private static JObject AntSupportSurface(UnitEntityData unit, Vector3 point, JObject actorGround)
+        {
+            Vector3 ray = new Vector3(point.x, unit.Position.y, point.z);
+            bool found = Cleanup2CreatureNativeGroundRoot(unit, ray, out Vector3 root, out JObject floor);
+            bool qualified = found && actorGround != null &&
+                (int)floor["colliderInstance"] == (int)actorGround["colliderInstance"] &&
+                (float)floor["groundHitNormal"][1] >= .8f && (float)actorGround["groundHitNormal"][1] >= .8f &&
+                Mathf.Abs((float)floor["groundHit"][1] - (float)actorGround["groundHit"][1]) <= .20f;
+            return new JObject
+            {
+                ["qualified"] = qualified, ["nativeHit"] = floor,
+                ["clearance"] = qualified ? (float?)(point.y - (root.y - unit.FlyHeight)) : null
+            };
         }
 
         private bool WriteAntStance(string key)
@@ -135,7 +190,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                     var moving = leg.Where(row => row["velocity"].Values<float>()
                         .Sum(value => value * value) > .0025f).ToArray();
                     var visible = moving.Where(row => row["renderer"] != null).ToArray();
-                    return leg.Length == RefinementLegFrames / AntStanceSupportStride &&
+                    return leg.Length == RefinementLegFrames &&
                         visible.Length > 0 && visible.All(MeasuresAntStance);
                 });
         }
@@ -143,8 +198,7 @@ namespace KingmakerGunslinger.RuntimeTesting
         private static bool MeasuresAntStance(JToken row)
         {
             return row["feet"] is JArray feet && feet.Count == 6 &&
-                feet.All(foot => foot["heightAboveGround"].Type == JTokenType.Float &&
-                    foot["supportHeightAboveGround"].Type == JTokenType.Float);
+                (float?)row["skinWorldMaxError"] <= .005f;
         }
     }
 }
