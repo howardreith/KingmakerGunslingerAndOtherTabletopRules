@@ -1,0 +1,28 @@
+{
+    "scale":  "1:1",
+    "crop":  [
+                 516,
+                 215,
+                 282,
+                 245
+             ],
+    "inputs":  [
+                   {
+                       "Sha256":  "8a78e00f019e85be374c8c13555ee0341bb4348c084de98ab259a25ebcb05c24",
+                       "filename":  "s34-kyton-chain-devil-body-0.png",
+                       "size":  [
+                                    1280,
+                                    720
+                                ]
+                   },
+                   {
+                       "Sha256":  "6450c6710df965c57ba266f157c73dadf8424a514ddfa68bbebeb53e5eecbfb5",
+                       "filename":  "s34-kyton-chain-devil-body-0.png",
+                       "size":  [
+                                    1280,
+                                    720
+                                ]
+                   }
+               ],
+    "outputSha256":  "90eedc65e3122d9854f07eb45ea42d6e56f38864bc461ad36d5205a7c69ca355"
+}

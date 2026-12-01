@@ -1,27 +1,41 @@
 # VIS-09 Kyton face
 
-The prior motion session `20261105T1454564587308Z-disposable-expanded-summoning-sprint32-native-review` recorded 62 passing cases at source `59603558d754c0fe3c8aa5767430030b218daa2b`. Its ordinary daylight and move views under the party camera show weak facial separation. The head reads as a small dome at this scale. The pre-change Kyton mesh, albedo and chain adapter are byte-identical between that run’s source and launch master `832fdac4a3128a7b926ed1222acade78030f5a97`. The earlier observations and contacts stay attributed to their original package.
+The ordinary gameplay camera gives the Kyton's launch head a mostly rounded silhouette. The current correction adds a brow, nose and mouth at the existing Head driver. The face remains a small detail at normal zoom. The provisional owner decision is whether that degree of definition fits the body and reads clearly enough during play.
 
-The provisional export adds 186 vertices on Head for the brow, eye apertures, nose bridge and mouth. All 18,330 prior vertex records and 35,796 prior triangles, including the four palm-owned chain tables and their indices, are byte-identical. The new paint uses the previously unused Kyton atlas tile, and all 131,072 pixels that changed were inside that tile. The original generator reproduced both Bearded Devil exports byte for byte. Three existing link tests passed and the candidate atlas check found zero cross-tile triangles and seam mismatches. The [authoring record](../../../../assets-source/original-models/sprint34-infernal-outsiders/SOURCE.md) specifies both export identities and the maintained Blender path.
+## Matched native views
 
-The aesthetic review is whether the face reads clearly enough during ordinary play and still fits the established body. The chain geometry, rig, attachment and gameplay policy remain the existing contract.
-
-## Native owner views
-
-| Review surface | Paired capture | Qualification |
+| Review surface | 1:1 native comparison | Conditions |
 | --- | --- | --- |
-| Ordinary party camera | [Daylight](daylight.png) | The earlier asset-identical observation and final candidate use the same native framing route. The old head reads as a rounded silhouette. The revised brow and nose edge are easier to separate in this angle. Fine detail remains subtle at ordinary scale. |
-| Walking | [Native motion](walking.png) | Same party camera and native movement family, with different bystanders and timing. The face stays fixed to the existing Head driver. |
-| Warm, dim interior | [Interior](interior.png) | Same actor coordinates, native camera and root scale in both current runs. View luminance was 36.2 and 36.0. A green effect obscures part of the baseline face, limiting the dim-scene comparison. The candidate face is visible under this lighting. |
+| Daylight idle | [Before and after](seated-daylight.png) | The same save-free first-area fixture, original renderer and native party camera. The nearby reference actor took a different idle position. |
+| Outbound walk | [Before and after](seated-walking.png) | The same lane and direction, captured on the first native move update beyond 1 m. Comparable visible stride, lighting and trail background. The view shows the seated brow contour obliquely. |
+| Warm interior | [Before and after](seated-interior.png) | The six-second samples show the exact active `KMG_kyton-chain-devil_Original` renderer, with zero dissolve and clear face on both sides. Both actor positions are (20.008, 2.2526, −6.902), root scale (1, 1, 1), centered viewport and recorded luminance 37.5. |
 
-The daylight and motion baselines come from the November 5 session at its original 0.0.177 package, with its own loaded DLL and result. The Kyton mesh, albedo and chain-adapter bytes agree with this sprint's launch source. The earlier package, timing and surroundings retain their original attribution. The interior before view instead uses the current 0.0.199 launch-master package. Each 1:1 crop preserves the 1280 × 720 source pixels within its bounds.
+Each crop retains 1:1 pixels from the original 1280 × 720 PNG and has a sidecar with its source filenames, original hashes and crop rectangle. The indoor fixture is area `0a89ba823d7eab045949d98cf22dcd2c`. Both sides ran the same observer, native first-area and indoor fixture setup, `locale=enGB`, with no provider mods and no saves. Neither matched image pair uses the earlier crowd captures. [Daylight crop identity](seated-daylight.png.json) · [Walking crop identity](seated-walking.png.json) · [Interior crop identity](seated-interior.png.json)
 
-The first shared model candidate recorded 5.950 m of native Kyton movement, then the subsequent attack wait expired. The focused `sprint34-infernal-bodies` reroute passed all 33 native assertions in 148 seconds. The Kyton moved 5.957 m with peak native velocity of 3.048 m/s. The native 10 ft and 25 ft full attacks each activated all four palm regions. Seven of eight attacks hit. The fourth attack in the 25 ft sequence missed, with its own rendered sample still observed. The measured chain point gaps ranged from 4.58 to 17.30 mm. The idle sibling retained independent chain state, follow-through samples were retained and the request's private resources were released.
+## Authored geometry and native controls
 
-The interior runs passed five assertions each on the same save-free native fixture. The before producer is `832fdac4a3128a7b926ed1222acade78030f5a97`. The after producer is `e777d6b0f9322431f973db086055fad85cf7e31d`. The focused outdoor candidate is `ff6e41f9bbbc7c273057d47fb280f8d8d13a94d1`. Both updated producers contain the exact Kyton anatomical export, material and existing chain adapter. All three guarded transactions verified protected owner files and registry restoration. The fresh model copy was removed after its complete recorded group of transactions was verified.
+The final mesh `566c80d6dc38a067bc4b750517be81313e6b1f97976dde9badcf9c42bf91208a` keeps 186 new Head-only vertices and 348 new triangles. All 18,330 original vertices and 35,796 original triangles, including the four palm-owned chain tables and indices, are byte-identical to launch. The new paint is confined to the previously unused atlas tile. Both Bearded Devil exports regenerated byte for byte. The two current infernal exports have zero cross-tile triangles and zero normal or weight seam mismatches. The three existing link tests passed. [Measured brow seating](brow-seating.json) · [Current atlas check](seated-atlas-check.json) · [Authoring source and exact exports](../../../../assets-source/original-models/sprint34-infernal-outsiders/SOURCE.md)
 
-The owner decision is whether brow and nose definition are sufficient at gameplay scale. Chain and lighting policy stay outside this choice.
+The initial brow geometry had both 30-vertex regions fully outside the old forehead. Its forward-reference distances were 0.009–0.058 m. In the final export, 22 and 23 vertices lie more than 1 mm behind the fused skin, five vertices in each brow remain more than 2 mm exposed, and all 60 samples have a valid skin intersection. This seats both ridges while preserving an exposed contour. The motion capture shows the original Head-driven body and its unchanged palm regions.
 
-[Export comparison and named checks](export-identity.json) · [Native mechanics and motion rows](native-motion-and-chain.json) · [Lighting sessions](native-lighting-sessions.json) · [Interior before admission](interior-baseline-admission.json) · [Interior after admission](interior-candidate-admission.json) · [Motion candidate admission](motion-candidate-admission.json) · [Copy lifecycle](model-copy-lifecycle.json)
+| Selected native result | Launch face | Seated brow |
+| --- | ---: | ---: |
+| Warm interior assertions | 5 passed in 87 s | 5 passed in 80 s |
+| Outdoor presentation and mechanics assertions | 19 passed in 114 s | 19 passed in 116 s |
+| Actual movement / peak speed | 5.778 m / 3.048 m/s | 5.821 m / 3.048 m/s |
+| 10 ft ordinary full attack and 25 ft owned-chain full attack | Four strike events each, 7 hits total | Four strike events each, 8 hits total |
+| Actual contact regions and observed gaps | All four palms on both routes, 4.58–15.09 mm | All four palms on both routes, 4.58–15.36 mm |
 
-[Daylight provenance](daylight.png.json) · [Walking provenance](walking.png.json) · [Interior provenance](interior.png.json)
+The weapon values are native reach. Hit rolls are ordinary stochastic results. Both runs verified chain presentation into rendered follow-through, independent idle-sibling state and private resource teardown. The face adds no chain or gameplay adjustment.
+
+## Exact current producers and restoration
+
+The launch-face producer is `8cd88b87dc81bc084d8b0cd032a0ea9c861872fb`. It adds the identical observer to the pinned master without changing the launch mesh, albedo or chain adapter. The seated-brow producer is `bbd646c6783c4ea65db4f907a1417c31c25595f5`. Both independent strict builds compiled production and passed 19 selected domain tests. The guard admitted the exact producer, ZIP, product DLL and MVID shown in each admission record. Both loaded Kingmaker 2.1.7b, UMM 0.31.1 and complete model-harness DLL `b4677b22eb07a2d26484b1b75ab691d96f416ef7a7701430f41ac87bbacedbd0`. The phases ran in cold processes in a fresh dedicated disposable copy. Both transactions verified registry, owner installation and owner saves, then the fresh copy was removed.
+
+[Matched baseline session](current-matched-baseline.json) · [Matched candidate session](current-matched-candidate.json) · [Baseline strict admission](current-baseline-strict-admission.json) · [Candidate strict admission](current-candidate-strict-admission.json) · [Harness compilation](model-harness-compiler.json) · [Matched copy cleanup](matched-copy-cleanup.json)
+
+## Earlier observations and limits
+
+The November 5 capture and the Sprint 4 first candidate still document the original issue and the initial detached-brow candidate under their own bytes. The November 5 baseline used version 0.0.177 with launch-identical Kyton exports. The old paired outdoor views used different bystander positions and timing, and the earlier warm-interior baseline had a green overlay. Those comparisons remain in [earlier daylight](daylight.png), [earlier walk](walking.png) and [earlier interior](interior.png). [Earlier export identities](export-identity.json) and the [earlier motion and chain rows](native-motion-and-chain.json) retain the original packages and measurements.
+
+The first shared model candidate's 5.950 m Kyton move preceded a wait timeout. Its transaction, registry, owner installation and saves all verified restoration with session summary SHA-256 `ff44ca2adf846af9e4e503414fea547f482bd0d398aa3948a744648b77812ff0`. Its overall FAIL stays recorded. A later shared 33-assertion infernal run belongs to the earlier face export and its own [strict admission](motion-candidate-admission.json). [Failed motion attempt and restoration](failed-motion-restoration.json) · [Earlier interior session records](native-lighting-sessions.json) · [Earlier copy lifecycle](model-copy-lifecycle.json)

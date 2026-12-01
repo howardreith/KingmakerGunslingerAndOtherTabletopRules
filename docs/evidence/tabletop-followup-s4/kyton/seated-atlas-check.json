@@ -1,0 +1,44 @@
+{
+    "producer":  "bbd646c6783c4ea65db4f907a1417c31c25595f5",
+    "check":  "python tools/check_original_mesh_atlas.py assets/sprint34-infernal-outsiders/bearded-devil-mesh.json assets/sprint34-infernal-outsiders/kyton-chain-devil-mesh.json",
+    "status":  "PASS",
+    "meshes":  {
+                   "value":  [
+                                 {
+                                     "file":  "bearded-devil-mesh.json",
+                                     "sha256":  "22b4482f197f2d550cf583878ac8ad3072d74ff0baf1f1f899cf2f3a2e4b9b75",
+                                     "triangles":  8778,
+                                     "trianglesSpanningAtlasRegions":  0,
+                                     "firstCrossingTriangles":  [
+
+                                                                ],
+                                     "materialSeamPositions":  0,
+                                     "seamNormalMismatches":  0,
+                                     "seamWeightMismatches":  0
+                                 },
+                                 {
+                                     "file":  "kyton-chain-devil-mesh.json",
+                                     "sha256":  "566c80d6dc38a067bc4b750517be81313e6b1f97976dde9badcf9c42bf91208a",
+                                     "triangles":  36144,
+                                     "trianglesSpanningAtlasRegions":  0,
+                                     "firstCrossingTriangles":  [
+
+                                                                ],
+                                     "materialSeamPositions":  0,
+                                     "seamNormalMismatches":  0,
+                                     "seamWeightMismatches":  0
+                                 }
+                             ],
+                   "Count":  2
+               },
+    "chainChecks":  {
+                        "command":  "python assets-source/original-models/sprint34-infernal-outsiders/test_chain_geometry.py -v",
+                        "passed":  [
+                                       "test_bad_tangent_refuses",
+                                       "test_exported_hanging_link_openings_and_owner_regions",
+                                       "test_vertical_and_near_vertical_openings"
+                                   ],
+                        "failures":  0,
+                        "logSha256":  "b4ab740d69edd93af8664a02c3016af23e0ec34747a416e18f8f0be0d6120e55"
+                    }
+}
