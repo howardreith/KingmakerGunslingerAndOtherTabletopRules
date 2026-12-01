@@ -55,7 +55,12 @@ namespace KingmakerGunslinger.TurnUndead
             var result = new TurnUndeadCotwPublication();
             UnityModManager.ModEntry[] entries = ReadEntries(self).Where(entry =>
                 entry.Info != null && string.Equals(entry.Info.Id, ModId, StringComparison.Ordinal)).ToArray();
-            if (entries.Length == 0) { result.Availability = "absent"; return result; }
+            if (entries.Length == 0)
+            {
+                result.Availability = "absent";
+                result.PlaceRegisteredMenus(set);
+                return result;
+            }
             if (entries.Length != 1)
                 throw new InvalidOperationException("Expected at most one live Call of the Wild entry.");
             UnityModManager.ModEntry cotw = entries[0];
@@ -63,6 +68,7 @@ namespace KingmakerGunslinger.TurnUndead
                 cotw.Assembly == null)
             {
                 result.Availability = "inactive";
+                result.PlaceRegisteredMenus(set);
                 return result;
             }
             Type engine = cotw.Assembly.GetType(EngineTypeName, false, false);
@@ -86,8 +92,10 @@ namespace KingmakerGunslinger.TurnUndead
             try
             {
                 foreach (TurnUndeadSourceBlueprints source in set.Sources) result.PlaceMenuChild(source);
+                result.PlaceRegisteredMenus(set);
                 foreach (string name in DcBonusFields) result.AppendDcBonus(engine, name, set);
                 result.AppendResistances(engine, set);
+                result.AppendVersatileChanneler(engine, set);
             }
             catch
             {
@@ -95,6 +103,60 @@ namespace KingmakerGunslinger.TurnUndead
                 throw;
             }
             return result;
+        }
+
+        private void PlaceRegisteredMenus(TurnUndeadBlueprintSet set)
+        {
+            foreach (var route in set.AdditionalRoutes.Where(value => value.Child != null))
+            {
+                BlueprintAbility wrapper = route.Wrapper;
+                AbilityVariants variants = wrapper.GetComponent<AbilityVariants>();
+                if (variants?.Variants?.Contains(route.Donor) != true || route.Child.Parent != null)
+                {
+                    _evidence.Add(route.Key + ":menu=unavailable;direct-visible");
+                    TurnUndeadDiagnostics.Warning("provider.menu-unavailable",
+                        "Turn Undead uses the direct action for channel " + route.Donor.AssetGuid + ".");
+                    continue;
+                }
+                BlueprintAbility[] before = variants.Variants;
+                BlueprintAbility[] after = TurnUndeadListPolicy.AppendMissing(before, new[] { route.Child });
+                if (after != null) variants.Variants = after;
+                route.Child.Parent = wrapper;
+                route.Direct.Hidden = true;
+                _undo.Add(() =>
+                {
+                    if (after != null) variants.Variants = before;
+                    route.Child.Parent = null;
+                    route.Direct.Hidden = false;
+                });
+                MenuChildren++;
+                _evidence.Add(route.Key + ":menu=" + wrapper.AssetGuid);
+            }
+        }
+
+        private void AppendVersatileChanneler(Type engine, TurnUndeadBlueprintSet set)
+        {
+            foreach (string name in new[] { "versatile_channeler_positive", "versatile_channeler_positive_warpriest" })
+            {
+                var feature = engine.GetField(name, Statics)?.GetValue(null) as BlueprintUnitFact;
+                if (feature == null) continue;
+                foreach (var component in feature.ComponentsArray.Where(value => value != null &&
+                    value.GetType().FullName == "CallOfTheWild.NewMechanics.ContextIncreaseCasterLevelForSelectedSpells"))
+                {
+                    FieldInfo field = component.GetType().GetField("spells", Instances);
+                    if (field == null || field.FieldType != typeof(BlueprintAbility[]))
+                        throw new MissingFieldException(component.GetType().FullName, "spells");
+                    var before = (BlueprintAbility[])field.GetValue(component);
+                    if (before == null) continue;
+                    var matches = set.Routes.Where(route => before.Contains(route.Donor))
+                        .SelectMany(route => new[] { route.Direct, route.Child }).Where(ability => ability != null);
+                    BlueprintAbility[] after = TurnUndeadListPolicy.AppendMissing(before, matches.ToArray());
+                    if (after == null) continue;
+                    field.SetValue(component, after);
+                    _undo.Add(() => field.SetValue(component, before));
+                    _evidence.Add(name + ":+" + (after.Length - before.Length));
+                }
+            }
         }
 
         private void PlaceMenuChild(TurnUndeadSourceBlueprints source)
@@ -233,7 +295,7 @@ namespace KingmakerGunslinger.TurnUndead
             _undo.Clear();
         }
 
-        private static IEnumerable<UnityModManager.ModEntry> ReadEntries(UnityModManager.ModEntry self)
+        internal static IEnumerable<UnityModManager.ModEntry> ReadEntries(UnityModManager.ModEntry self)
         {
             Type manager = self == null ? null : self.GetType().DeclaringType;
             FieldInfo field = manager == null ? null : manager.GetField("modEntries", Statics);

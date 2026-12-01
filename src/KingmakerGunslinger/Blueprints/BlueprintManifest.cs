@@ -55,6 +55,13 @@ namespace KingmakerGunslinger.Blueprints
             get { return _entriesBySymbol.Count; }
         }
 
+        internal bool Reserves(BlueprintId id)
+        {
+            foreach (BlueprintManifestEntry entry in _entriesBySymbol.Values)
+                if (entry.Id.Equals(id)) return true;
+            return false;
+        }
+
         internal static BlueprintManifest Load(string modDirectory)
         {
             if (string.IsNullOrWhiteSpace(modDirectory))

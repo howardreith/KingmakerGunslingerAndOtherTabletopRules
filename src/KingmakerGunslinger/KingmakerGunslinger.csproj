@@ -849,6 +849,7 @@
     <Compile Include="FeatureModules\FeatureModuleUi.cs" />
     <Compile Include="BodyguardFeats\BodyguardFeatPublicationTransaction.cs" />
     <Compile Include="TurnUndead\TurnUndeadSourceCatalog.cs" />
+    <Compile Include="TurnUndead\TurnUndeadChannelProviders.cs" />
     <Compile Include="TurnUndead\TurnUndeadClassificationPolicy.cs" />
     <Compile Include="TurnUndead\TurnUndeadRules.cs" />
     <Compile Include="TurnUndead\TurnUndeadFleeingState.cs" />

@@ -134,7 +134,17 @@ namespace KingmakerGunslinger.TurnUndead
             TurnUndeadInstallOutcome outcome = TurnUndeadLifecyclePolicy.Install(
                 () =>
                 {
-                    set = TurnUndeadBlueprints.Register(library, registry);
+                    var routes = TurnUndeadChannelProviders.CloseRegistration();
+                    try
+                    {
+                        routes = routes.Concat(TurnUndeadCotwChannels.Read(context.ModEntry)).ToArray();
+                    }
+                    catch (Exception exception)
+                    {
+                        TurnUndeadDiagnostics.Warning("provider.registry-unavailable", "Call of the Wild " +
+                            "positive-channel registry: " + exception.GetType().Name + ": " + exception.Message);
+                    }
+                    set = TurnUndeadBlueprints.Register(library, registry, routes);
                     OwnedIconAssignments.ApplyTurnUndead(library, manifest, set.ExtraRouteStatus == "present");
                 },
                 () => { set = null; registry.RollbackAll(); },

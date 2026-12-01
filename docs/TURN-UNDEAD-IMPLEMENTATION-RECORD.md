@@ -1,5 +1,7 @@
 # Turn Undead implementation record
 
+The owner expanded eligibility after PR #230. See the [active provider and payment record](TURN-UNDEAD-POSITIVE-PROVIDERS.md) for the current scope. The original campaign evidence below describes its own candidate and four-source contract.
+
 The record of what was actually observed. `PENDING` means not yet observed and
 is not a result. Native evidence entries name their exact candidate.
 

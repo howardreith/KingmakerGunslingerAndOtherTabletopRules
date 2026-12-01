@@ -171,27 +171,30 @@ namespace KmgLoaderCompatHarness
             result["sources"] = sources;
 
             // Feat: grants, prerequisite and publication.
-            var grants = feat.GetComponents<AddFeatureIfHasFact>().ToArray();
+            object[] routes = ((IEnumerable)Member(set, "Routes")).Cast<object>().ToArray();
+            var grants = feat.ComponentsArray.Where(component => component.GetType().Name == "TurnUndeadChannelGrant")
+                .Select(component => (BlueprintAbility)Member(component, "Action")).ToArray();
             result["feat"] = new JObject
             {
                 ["guid"] = feat.AssetGuid, ["groups"] = string.Join(",", feat.Groups.Select(g => g.ToString()).ToArray()), ["ranks"] = feat.Ranks,
-                ["grants"] = new JArray(grants.Select(g => (object)((g.CheckedFact == null ? "null" : g.CheckedFact.AssetGuid) + "->" +
-                    (g.Feature == null ? "null" : g.Feature.AssetGuid) + (g.Not ? " (Not)" : ""))).ToArray()),
+                ["grants"] = new JArray(grants.Select(grant => (object)grant.AssetGuid).ToArray()),
                 ["prerequisite"] = new JArray(feat.GetComponents<PrerequisiteFeaturesFromList>().Select(p => (object)(p.Amount + " of " +
                     string.Join(",", (p.Features ?? new BlueprintFeature[0]).Select(f => f.AssetGuid).ToArray()))).ToArray()),
                 ["inBasicFeatSelection"] = Blueprint<BlueprintFeatureSelection>(BasicFeatSelection).AllFeatures.Contains(feat)
             };
-            if (grants.Length != ExpectedSources.Length) problems.Add("the feat has " + grants.Length + " source grants, expected 4");
+            var expectedGrants = routes.Select(route => (BlueprintAbility)Member(route, "Direct")).Where(ability => ability != null).ToArray();
+            if (!grants.SequenceEqual(expectedGrants)) problems.Add("the feat's grants differ from the route model");
             foreach (SourceExpectation expected in ExpectedSources)
             {
                 BlueprintAbility direct = Direct(expected.Kind);
-                if (grants.Count(g => g.CheckedFact != null && g.CheckedFact.AssetGuid == expected.Feature && g.Feature == direct && !g.Not) != 1)
+                if (grants.Count(g => g == direct) != 1)
                     problems.Add("the feat does not grant the " + expected.Kind + " action exactly when " + expected.Feature + " is present");
             }
             PrerequisiteFeaturesFromList[] prerequisites = feat.GetComponents<PrerequisiteFeaturesFromList>().ToArray();
             if (prerequisites.Length != 1 || prerequisites[0].Amount != 1 ||
-                !new HashSet<string>(prerequisites[0].Features.Select(f => f.AssetGuid)).SetEquals(ExpectedSources.Select(e => e.Feature)))
-                problems.Add("the feat prerequisite is not exactly one of the four source features");
+                prerequisites[0].GetUIText() != "Channel positive energy" ||
+                !ExpectedSources.All(source => prerequisites[0].Features.Any(feature => feature.AssetGuid == source.Feature)))
+                problems.Add("the feat does not show one positive-channel prerequisite or lost a shipped source");
             if (!feat.Groups.Contains(FeatureGroup.Feat)) problems.Add("the feat is not in the Feat group");
 
             // Flight effect and the native channel resistance list (exact per-identity membership).
@@ -241,16 +244,7 @@ namespace KmgLoaderCompatHarness
         /// <summary>Every Turn identity the product registered (direct actions, menu children, the CotW extra child).</summary>
         private List<BlueprintAbility> TurnIdentities()
         {
-            var all = new List<BlueprintAbility>();
-            foreach (SourceExpectation e in ExpectedSources)
-            {
-                object source = SourceOf(e.Kind);
-                all.Add((BlueprintAbility)Member(source, "Direct"));
-                all.Add((BlueprintAbility)Member(source, "MenuChild"));
-                var extra = (BlueprintAbility)Member(source, "ExtraMenuChild");
-                if (extra != null) all.Add(extra);
-            }
-            return all;
+            return ((IEnumerable<BlueprintAbility>)Member(set, "AllAbilities")).ToList();
         }
 
         /// <summary>The DC classes and statistic of a native or CotW calculator, read by reflection; null when unknown.</summary>
@@ -300,12 +294,15 @@ namespace KmgLoaderCompatHarness
                     problems.Add(label + ": target filter is not exactly 'has UndeadType'");
             }
             var casterFacts = ability.GetComponents<AbilityCasterHasFacts>().ToArray();
-            if (casterFacts.Length != 2 || casterFacts.Any(c => c.NeedsAll || c.Facts == null || c.Facts.Length != 1) ||
-                !casterFacts.Any(c => c.Facts[0] == feat) || !casterFacts.Any(c => c.Facts[0].AssetGuid == sourceFeature))
+            var access = ability.ComponentsArray.SingleOrDefault(c => c.GetType().Name == "TurnUndeadChannelAccess");
+            var route = access == null ? null : Member(access, "Route");
+            if (casterFacts.Length != 1 || casterFacts[0].NeedsAll || casterFacts[0].Facts?.Length != 1 ||
+                casterFacts[0].Facts[0] != feat || route == null || ((BlueprintFeature)Member(route, "Source")).AssetGuid != sourceFeature ||
+                Member(route, "Donor") != (object)harm)
                 problems.Add(label + ": caster restriction is not exactly (feat) and (" + sourceFeature + ")");
             int shows = ability.GetComponents<AbilityShowIfCasterHasFact>().Count();
-            if (shows != (menuChild ? 2 : 0)) problems.Add(label + ": " + shows + " show-if conditions");
-            bool alignment = ability.GetComponents<AbilityCasterAlignment>().Any();
+            if (shows != (menuChild ? 1 : 0)) problems.Add(label + ": " + shows + " show-if conditions");
+            bool alignment = harm.GetComponents<AbilityCasterAlignment>().Any();
             if (alignment != lawfulGood) problems.Add(label + ": alignment restriction present=" + alignment + ", expected " + lawfulGood);
             // Expected: the native harm structure. Top Conditional on CasterHasFact(Selective Channel fd30c694);
             // its IfTrue a Conditional on IsEnemy whose IfTrue is the save and IfFalse empty; its IfFalse the save.
@@ -600,7 +597,8 @@ namespace KmgLoaderCompatHarness
             var byType = new JObject();
             int turnEntries = 0;
             var entries = new JArray();
-            var supportedFeatures = new HashSet<string>(ExpectedSources.Select(e => e.Feature));
+            var installedTurns = ((IEnumerable)Member(set, "Routes")).Cast<object>().Select(route =>
+                ((BlueprintAbility)Member(route, "Donor")).AssetGuid).ToArray();
             var expectedEntries = ExpectedSources.Select(e => new[] { e.NativeHarm, e.Feature }).Concat(new[] { new[] { CotwPaladinExtraHarm, ExpectedSources[1].Feature } }).ToArray();
             var seenSupported = new Dictionary<string, int>(StringComparer.Ordinal);
             foreach (object entry in registry ?? new object[0])
@@ -614,7 +612,10 @@ namespace KmgLoaderCompatHarness
                 var parent = entry.GetType().GetField("parent_feature", Any)?.GetValue(entry) as BlueprintFeature;
                 var wrapper = entry.GetType().GetField("base_ability", Any)?.GetValue(entry) as BlueprintAbility;
                 AbilityResourceLogic entryResource = ability == null ? null : ability.GetComponents<AbilityResourceLogic>().FirstOrDefault();
-                bool supported = parent != null && supportedFeatures.Contains(parent.AssetGuid);
+                bool earth = ability?.AssetGuid == "f1cf7fb96724480bbfc9b1d1c5ba0097";
+                bool supported = ability != null && installedTurns.Contains(ability.AssetGuid);
+                if (supported == earth)
+                    problems.Add("Unexpected Turn coverage for registry entry " + Ref(ability));
                 if (supported && ability != null)
                 {
                     int n;
@@ -626,7 +627,7 @@ namespace KmgLoaderCompatHarness
                     ["ability"] = Ref(ability),
                     ["resource"] = entryResource == null ? null : (entryResource.RequiredResource == null ? "null" : entryResource.RequiredResource.AssetGuid + ":" + entryResource.RequiredResource.name) + " x" + entryResource.Amount,
                     ["parentFeature"] = Ref(parent), ["wrapper"] = Ref(wrapper),
-                    ["turnUndeadSupport"] = supported ? "supported" : "unsupported (not a Turn Undead source)"
+                    ["turnUndeadSupport"] = supported ? "supported" : earth ? "Earth Channel" : "unsupported"
                 });
             }
             if (turnEntries != 0) problems.Add(turnEntries + " CotW channel entries (of any form) are Turn identities");
@@ -636,8 +637,6 @@ namespace KmgLoaderCompatHarness
                 seenSupported.TryGetValue(expected[0] + ">" + expected[1], out n);
                 if (registry != null && n != 1) problems.Add("CotW registry has " + n + " plain positive-harm entries for supported " + expected[0] + " under " + expected[1] + ", expected one");
             }
-            int unexpectedSupported = seenSupported.Keys.Count(k => !expectedEntries.Any(e => e[0] + ">" + e[1] == k));
-            if (unexpectedSupported != 0) problems.Add(unexpectedSupported + " unexpected plain positive-harm entries under a supported source feature");
 
             var menu = new JArray();
             foreach (string issue in PlacementProblems(LiveCases(), menu)) problems.Add("CotW menu placement: " + issue);
