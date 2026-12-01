@@ -78,13 +78,29 @@ def foot_trace(rows, ordinal):
                 floor=floor_info(foot, "supportFloor"), tuckPoint=foot["sameRigTuckPoint"],
                 tuckClearance=foot["sameRigTuckFloor"]["clearance"],
                 tuckFloor=floor_info(foot, "sameRigTuckFloor"),
+                tarsus=foot["tarsus"], tarsusClearance=foot["tarsusFloor"]["clearance"],
                 jointToSupport=foot["jointToSupport"], jointToTuck=foot["jointToTuck"],
                 lateral=foot["supportLateralFromRoot"], tuckLateral=foot["sameRigTuckLateralFromRoot"])
+        if classification == "planted-window":
+            window = [entry for _, entry in observed[center - 2:center + 3]]
+            supported = all(entry["sameRigTuckFloor"]["qualified"] and
+                            floor_info(entry, "sameRigTuckFloor")["colliderInstance"] ==
+                            floor_info(entry, "supportFloor")["colliderInstance"] for entry in window)
+            sample["tuckPlantWindow"] = {"floorComparable": supported}
+            if supported:
+                sample["tuckPlantWindow"].update(
+                    spread=spread([entry["sameRigTuckPoint"] for entry in window]),
+                    outsideBand=any(abs(entry["sameRigTuckFloor"]["clearance"]) > BAND for entry in window))
         compact.append(sample)
     qualified = [cell for cell in compact if cell["phase"] in ("planted-window", "standing-near-surface")]
     paired = [cell for cell in qualified if cell["tuckClearance"] is not None]
+    tuck_windows = [cell["tuckPlantWindow"] for cell in compact if "tuckPlantWindow" in cell]
+    comparable = [window for window in tuck_windows if window["floorComparable"]]
     return {"counts": dict(by_phase), "contactCompared": len(paired),
             "tuckOutsideBand": sum(abs(cell["tuckClearance"]) > BAND for cell in paired),
+            "tuckComparablePlantWindows": len(comparable),
+            "tuckPlantWindowsWithSlide": sum(window["spread"] > .035 for window in comparable),
+            "tuckPlantWindowsOutsideBand": sum(window["outsideBand"] for window in comparable),
             "maxTuckShiftWhileSupported": max((xz_distance(cell["point"], cell["tuckPoint"])
                     for cell in qualified), default=None),
             "maxTerminalSegmentLengthChange": max((abs(cell["jointToTuck"] - cell["jointToSupport"])
