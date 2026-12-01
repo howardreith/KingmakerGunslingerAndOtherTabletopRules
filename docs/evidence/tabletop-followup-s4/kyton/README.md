@@ -6,11 +6,11 @@ The ordinary gameplay camera gives the Kyton's launch head a mostly rounded silh
 
 | Review surface | 1:1 native comparison | Conditions |
 | --- | --- | --- |
-| Daylight idle | [Before and after](phase-boundary-daylight.png) | The same settled actor position, 65° facing, scale and native party camera. Both seven-second frames show the intact original renderer at rest. The camera positions differ by 0.0000152 m. Four nearby patches differ by at most 1.224 levels on the 8-bit luma scale. |
-| Outbound walk | [Before and after](phase-boundary-walking.png) | The same lane and direction, captured on the first native move update beyond 1 m. The visible stride and trail background are comparable. The view shows the seated brow contour obliquely. |
-| Warm interior | [Before and after](phase-boundary-interior.png) | The six-second samples show the exact active `KMG_kyton-chain-devil_Original` renderer with zero dissolve on both sides. Both use actor position (20.008, 2.2526, −6.902), unit scale and a centered viewport. Native view luma is 37.6 and 37.4. |
+| Daylight idle | [Closest lighting match](owned-daylight.png) | The prior art-identical producers used the same settled pose, 65° facing, scale and native party camera. Four nearby patches differ by at most 0.227 levels on the 8-bit luma scale. The newest observer's daylight pair and its lighting difference are retained below. |
+| Outbound walk | [Before and after](phase-continuity-walking.png) | The same lane and direction, captured on the first native move update beyond 1 m. The visible stride and trail background are comparable. The view shows the seated brow contour obliquely. |
+| Warm interior | [Before and after](phase-continuity-interior.png) | The six-second samples show the exact active `KMG_kyton-chain-devil_Original` renderer with zero dissolve on both sides. Both use actor position (20.008, 2.2526, −6.902), unit scale and a centered viewport. Native view luma is 37.6 and 37.3. |
 
-Each crop retains 1:1 pixels from the original 1280 × 720 PNG and has a sidecar with its source filenames, original hashes and crop rectangle. The indoor fixture is area `0a89ba823d7eab045949d98cf22dcd2c`. Each comparison uses the same observer on its two independent art producers and save-free fixture, with `locale=enGB` and no provider mods. The earlier four-second indoor captures passed the capture predicate during the transition, with dissolve 0.074 and 0.058 and `intact=false`. The six-second photos shown above are lit, intact and at zero dissolve. [Daylight crop identity](phase-boundary-daylight.png.json) · [Daylight camera and backdrop comparison](phase-boundary-daylight-match.json) · [Walking crop identity](phase-boundary-walking.png.json) · [Interior crop identity](phase-boundary-interior.png.json)
+Each crop retains 1:1 pixels from the original 1280 × 720 PNG and has a sidecar with its source filenames, original hashes and crop rectangle. The indoor fixture is area `0a89ba823d7eab045949d98cf22dcd2c`. Each comparison uses the same observer on its two independent art producers and save-free fixture, with `locale=enGB` and no provider mods. The earlier four-second indoor captures passed the capture predicate during the transition, with dissolve 0.074 and 0.058 and `intact=false`. The six-second photos shown above are lit, intact and at zero dissolve. [Light-matched daylight identity](owned-daylight.png.json) · [Latest walking crop identity](phase-continuity-walking.png.json) · [Latest interior crop identity](phase-continuity-interior.png.json)
 
 ## Authored geometry and native controls
 
@@ -29,6 +29,23 @@ The initial brow geometry had both 30-vertex regions fully outside the old foreh
 The weapon values are native reach. Hit rolls are ordinary stochastic results. Both runs verified chain presentation into rendered follow-through, independent idle-sibling state and private resource teardown. The face adds no chain or gameplay adjustment.
 
 ## Exact current producers and restoration
+
+The latest launch-art producer `3a2a133b0b704b11909225e83eabbe7de9d217ac` and seated-art producer `8fa9573a8830d75c5b04d960baba2f8b13dd48b3` reuse the same respective art and share identical observer and test bytes. Both strict builds compiled production and passed all 28 selected cases. Every guarded launch used the same complete model harness on Kingmaker 2.1.7b with UMM 0.31.1. [Launch product and fixture admission](phase-continuity-matched-baseline-admission.json) · [Seated product and fixture admission](phase-continuity-matched-candidate-admission.json) · [Daylight launch admission](phase-continuity-daylight-baseline-admission.json) · [Daylight seated admission](phase-continuity-daylight-candidate-admission.json) · [Harness compiler provenance](model-harness-compiler.json)
+
+| Native comparison | Launch face | Seated brow |
+| --- | --- | --- |
+| Warm interior | 5 passed in 86 s | 5 passed in 80 s |
+| Outdoor move and attack | 19 passed in 128 s | 19 passed in 125 s |
+| Daylight idle | 9 passed in 85 s | 9 passed in 85 s |
+| Trail distance and peak speed | 5.778 m, 3.048 m/s | 5.765 m, 3.048 m/s |
+| Native 10 ft and 25 ft full attacks | Four strike events at each range, seven hits total | Four strike events at each range, eight hits total |
+| Palm contacts and observed gaps | All four palms, 4.58–15.12 mm | All four palms, 4.58–15.14 mm |
+
+The new daylight pair held the same actor position, facing, scale and field of view. Its camera origins differ by 0.0000138 m at the selected seven-second capture. The corresponding luma patches differ by up to 6.381 levels, so the earlier, more closely lit images remain the visual comparison above. The new pair shows how the updated observer behaves on the same art. [Latest daylight images](phase-continuity-daylight.png) · [Latest daylight camera and lighting](phase-continuity-daylight-match.json)
+
+The request now checks the closed native narrative during both outdoor phases, including the native actions, cooldowns and ability-execution gate. Both weapon contact and native ticks share the first recorded interruption. Cleanup binds time to the admitted player, releases the clock hooks and accounts for exact summon-hook and caster ownership, including partial construction. The four named focused failure controls vary the overlay, native lease, clock owner and setup acquisition stage. They exercise the policy with controlled inputs. In all six positive native launches the fixture references and clock restored, the owned summon hook was removed, its capture flag cleared and the caster was absent. Four native Default launches recorded accepted native actions and zero stale-tick refusals. Every guarded transaction verified owner files and registry before removal of the disposable copy. [Exact native teardown rows](phase-continuity-restore-observations.json) · [Verified copy cleanup](phase-continuity-copy-cleanup.json) · [Launch warm and walking observations](phase-continuity-matched-baseline.json) · [Seated warm and walking observations](phase-continuity-matched-candidate.json) · [Launch daylight observations](phase-continuity-daylight-baseline.json) · [Seated daylight observations](phase-continuity-daylight-candidate.json)
+
+## Earlier narrative, setup and contact validation
 
 The latest launch-art producer is `5b000e07d58a806353f9f7dd4bbf97e532455976` and the seated-art producer is `21244defe0166d6bb24feac48ad168dccbfa1825`. The observer and tests match across both, and each art variant retains its existing bytes. Each strict build compiled production and passed all 24 selected cases. The four sessions used the same two frozen ZIPs and complete model harness on Kingmaker 2.1.7b with UMM 0.31.1.
 
