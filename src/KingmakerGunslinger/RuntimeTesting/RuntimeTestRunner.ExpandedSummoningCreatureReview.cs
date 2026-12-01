@@ -1614,6 +1614,8 @@ namespace KingmakerGunslinger.RuntimeTesting
             _antStanceFrames = ObserveAntStance(key) ? new JArray() : null;
             _antTarsusVertices = null;
             _antFootVertices = null;
+            _antWeightedJointPaths = null;
+            _antSkinVertices = null;
             _antSourceVertices = null;
             _antWeights = null;
             _antBindPoses = null;
@@ -2280,7 +2282,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                 "request-local camera pose and pause state restored; image completeness only - images support art review, not mechanical proof"));
             if (ObserveAntStance(_refinementKey))
                 _creatureReviewAssertions.Add(Assertion("expanded-summoning-ant-foot-telemetry-" + _refinementKey,
-                    "six weighted foot regions reconciled with the renderer bake at rest and on measured visible frames in both actual move legs",
+                    "six foot regions and connected weighted mesh paths across their lower-leg joints, reconciled with the renderer bake at rest and on both actual move legs",
                     _refinementKey + "-foot-contact.json", WriteAntStance(_refinementKey),
                     "Telemetry completeness only. Missing renderers and unqualified floor hits cannot establish planted contact."));
             _refinementUnit = null;

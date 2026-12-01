@@ -14,6 +14,8 @@ namespace KingmakerGunslinger.RuntimeTesting
         private JArray _antStanceFrames;
         private int[] _antTarsusVertices;
         private int[][] _antFootVertices;
+        private int[][] _antWeightedJointPaths;
+        private int[] _antSkinVertices;
         private Vector3[] _antSourceVertices;
         private BoneWeight[] _antWeights;
         private Matrix4x4[] _antBindPoses;
@@ -43,7 +45,8 @@ namespace KingmakerGunslinger.RuntimeTesting
             {
                 ["stage"] = stage, ["frame"] = frame, ["unityFrame"] = Time.frameCount,
                 ["realtime"] = Time.realtimeSinceStartup,
-                ["root"] = SurveyVector(unit.Position), ["velocity"] = SurveyVector(velocity)
+                ["root"] = SurveyVector(unit.Position), ["velocity"] = SurveyVector(velocity),
+                ["viewRight"] = SurveyVector(unit.View.transform.right)
             };
             _antStanceFrames.Add(sample);
 
@@ -94,9 +97,12 @@ namespace KingmakerGunslinger.RuntimeTesting
                 _antTarsusVertices = _antFootBones.Select((bone, i) => _antFootVertices[i]
                     .OrderByDescending(index => _antBindPoses[bone].MultiplyPoint3x4(_antSourceVertices[index]).sqrMagnitude)
                     .First()).ToArray();
+                _antWeightedJointPaths = FindAntWeightedJointPaths(mesh.triangles);
+                _antSkinVertices = _antFootVertices.Concat(_antWeightedJointPaths).SelectMany(region => region)
+                    .Distinct().ToArray();
                 _antWorldMatrices = new Dictionary<int, Matrix4x4>();
                 var diagnostics = new JObject { ["positiveUsedBones"] = new JArray() };
-                foreach (int index in _antFootVertices.SelectMany(x => x))
+                foreach (int index in _antSkinVertices)
                 {
                     BoneWeight weight = _antWeights[index];
                     Cleanup2ValidateSkinInfluence(index, 0, weight.boneIndex0, weight.weight0, unit.View.transform,
@@ -119,13 +125,12 @@ namespace KingmakerGunslinger.RuntimeTesting
                 if (!Cleanup2Finite(matrix)) throw new InvalidOperationException("Non-finite live ant foot matrix.");
                 _antWorldMatrices[bone] = matrix;
             }
-            foreach (int[] region in _antFootVertices)
-                foreach (int index in region)
-                {
-                    Vector3 exact = Cleanup2SkinWorldPoint(_antSourceVertices[index], _antWeights[index], _antWorldMatrices);
-                    if (!Cleanup2Finite(exact)) throw new InvalidOperationException("Non-finite ant foot skin point.");
-                    _antWorldPoints[index] = exact;
-                }
+            foreach (int index in _antSkinVertices)
+            {
+                Vector3 exact = Cleanup2SkinWorldPoint(_antSourceVertices[index], _antWeights[index], _antWorldMatrices);
+                if (!Cleanup2Finite(exact)) throw new InvalidOperationException("Non-finite ant foot skin point.");
+                _antWorldPoints[index] = exact;
+            }
             sample["rendererScale"] = SurveyVector(renderer.transform.lossyScale);
             if ((stage == "standing" || velocity.sqrMagnitude > .0025f) && _antBakedStages.Add(stage))
                 CompareAntBake(renderer, sample);
@@ -154,7 +159,8 @@ namespace KingmakerGunslinger.RuntimeTesting
                 if (stage == "standing")
                     _antLocalTuck[i] = foot.InverseTransformVector(-.10f * lateral * side);
                 Vector3 tucked = support + foot.TransformVector(_antLocalTuck[i]);
-                feet.Add(new JObject
+                int[] path = _antWeightedJointPaths[i];
+                var row = new JObject
                 {
                     ["name"] = footNames[i], ["vertex"] = index, ["tarsus"] = SurveyVector(point),
                     ["footBone"] = SurveyVector(foot.position), ["parent"] = SurveyVector(foot.parent.position),
@@ -167,12 +173,64 @@ namespace KingmakerGunslinger.RuntimeTesting
                     ["sameRigTuckPoint"] = SurveyVector(tucked),
                     ["sameRigTuckFloor"] = AntSupportSurface(unit.Position.y, tucked, actorFloor),
                     ["sameRigTuckLateralFromRoot"] = Vector3.Dot(tucked - unit.Position, side),
-                    ["jointToSupport"] = Vector3.Distance(foot.parent.position, support),
-                    ["jointToTuck"] = Vector3.Distance(foot.parent.position, tucked)
-                });
+                    ["lowerLegParentToSupport"] = Vector3.Distance(foot.parent.position, support),
+                    ["lowerLegParentToTuck"] = Vector3.Distance(foot.parent.position, tucked),
+                    ["weightedJointWorld"] = new JArray(path.Select(vertex => SurveyVector(_antWorldPoints[vertex])))
+                };
+                if (stage == "standing")
+                {
+                    int parent = Array.IndexOf(_antBones, foot.parent);
+                    row["weightedJointAnchors"] = new JArray(path.Select(vertex => new JObject
+                    {
+                        ["vertex"] = vertex,
+                        ["lowerLegBone"] = foot.parent.name, ["footBone"] = foot.name,
+                        ["lowerLegWeight"] = AntBoneWeight(_antWeights[vertex], parent),
+                        ["footWeight"] = AntBoneWeight(_antWeights[vertex], _antFootBones[i])
+                    }));
+                }
+                feet.Add(row);
             }
             sample["feet"] = feet;
             sample["sampleMilliseconds"] = timer.Elapsed.TotalMilliseconds;
+        }
+
+        private int[][] FindAntWeightedJointPaths(int[] triangles)
+        {
+            var neighbors = _antSourceVertices.Select(_ => new SortedSet<int>()).ToArray();
+            for (int i = 0; i < triangles.Length; i += 3)
+                for (int edge = 0; edge < 3; edge++)
+                {
+                    int a = triangles[i + edge], b = triangles[i + (edge + 1) % 3];
+                    neighbors[a].Add(b);
+                    neighbors[b].Add(a);
+                }
+
+            return _antFootBones.Select(foot =>
+            {
+                int parent = Array.IndexOf(_antBones, _antBones[foot].parent);
+                if (parent < 0) throw new InvalidOperationException("An ant foot has no bound lower-leg parent.");
+                // Follow two real mesh edges across a vertex influenced by both bones.
+                var candidates = from mixed in Enumerable.Range(0, _antSourceVertices.Length)
+                                 where AntBoneWeight(_antWeights[mixed], foot) >= .20f &&
+                                     AntBoneWeight(_antWeights[mixed], parent) >= .20f
+                                 from lower in neighbors[mixed]
+                                 where AntBoneWeight(_antWeights[lower], parent) >= .99f
+                                 from distal in neighbors[mixed]
+                                 where AntBoneWeight(_antWeights[distal], foot) >= .99f
+                                 orderby Vector3.Distance(_antSourceVertices[lower], _antSourceVertices[mixed]) +
+                                     Vector3.Distance(_antSourceVertices[mixed], _antSourceVertices[distal]), lower, mixed, distal
+                                 select new[] { lower, mixed, distal };
+                return candidates.FirstOrDefault() ??
+                    throw new InvalidOperationException("No weighted mesh edges join the lower leg and ant foot.");
+            }).ToArray();
+        }
+
+        private static float AntBoneWeight(BoneWeight weight, int bone)
+        {
+            return (weight.boneIndex0 == bone ? weight.weight0 : 0f) +
+                (weight.boneIndex1 == bone ? weight.weight1 : 0f) +
+                (weight.boneIndex2 == bone ? weight.weight2 : 0f) +
+                (weight.boneIndex3 == bone ? weight.weight3 : 0f);
         }
 
         private void CompareAntBake(SkinnedMeshRenderer renderer, JObject sample)
@@ -183,18 +241,17 @@ namespace KingmakerGunslinger.RuntimeTesting
                 renderer.BakeMesh(snapshot);
                 var vertices = snapshot.vertices;
                 float transformError = 0f, rotationError = 0f;
-                foreach (int[] region in _antFootVertices)
-                    foreach (int index in region)
-                    {
-                        Vector3 transformed = renderer.transform.TransformPoint(vertices[index]);
-                        Vector3 rotated = renderer.transform.position + renderer.transform.rotation * vertices[index];
-                        transformError = Mathf.Max(transformError, Vector3.Distance(_antWorldPoints[index], transformed));
-                        rotationError = Mathf.Max(rotationError, Vector3.Distance(_antWorldPoints[index], rotated));
-                    }
+                foreach (int index in _antSkinVertices)
+                {
+                    Vector3 transformed = renderer.transform.TransformPoint(vertices[index]);
+                    Vector3 rotated = renderer.transform.position + renderer.transform.rotation * vertices[index];
+                    transformError = Mathf.Max(transformError, Vector3.Distance(_antWorldPoints[index], transformed));
+                    rotationError = Mathf.Max(rotationError, Vector3.Distance(_antWorldPoints[index], rotated));
+                }
                 sample["transformPointMaxError"] = transformError;
                 sample["rotationOnlyMaxError"] = rotationError;
                 sample["skinWorldMaxError"] = Mathf.Min(transformError, rotationError);
-                sample["measuredFootVertices"] = _antFootVertices.Sum(region => region.Length);
+                sample["measuredFootVertices"] = _antSkinVertices.Length;
             }
             finally { UnityEngine.Object.DestroyImmediate(snapshot); }
         }
@@ -233,6 +290,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                 frames.ToString(Formatting.Indented));
             var standing = frames.Where(row => (string)row["stage"] == "standing").ToArray();
             return standing.Length == 1 && MeasuresAntStance(standing[0]) && MatchesAntBake(standing[0]) &&
+                standing[0]["feet"].All(foot => foot["weightedJointAnchors"] is JArray anchors && anchors.Count == 3) &&
                 new[] { "move-out", "move-back" }.All(stage =>
                 {
                     var leg = frames.Where(row => (string)row["stage"] == stage).ToArray();
@@ -246,7 +304,8 @@ namespace KingmakerGunslinger.RuntimeTesting
 
         private static bool MeasuresAntStance(JToken row)
         {
-            return row["feet"] is JArray feet && feet.Count == 6;
+            return row["feet"] is JArray feet && feet.Count == 6 &&
+                feet.All(foot => foot["weightedJointWorld"] is JArray points && points.Count == 3);
         }
 
         private static bool MatchesAntBake(JToken row) { return (float?)row["skinWorldMaxError"] <= .005f; }
