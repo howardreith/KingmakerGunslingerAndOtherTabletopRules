@@ -121,6 +121,16 @@ namespace KingmakerGunslinger.DomainTests
             Assertions.False(first.Record(new object(), next, next, 1, target, true), "Round boundary forgets the previous claw.");
         }
 
+        internal static void KytonFaceObservationsChooseTheirExactFixtures()
+        {
+            var inside = ExpandedSummoningNativeProfilePolicy.TabletopS4KytonInteriorPhase;
+            var outside = ExpandedSummoningNativeProfilePolicy.TabletopS4KytonOutdoorPhase;
+            Assertions.True(ExpandedSummoningNativeProfilePolicy.Sprint32Phase(inside), "The exact solo interior phase is admitted.");
+            Assertions.False(ExpandedSummoningNativeProfilePolicy.Sprint32NativeDefaultPhase(inside), "The interior observation retains the save-free mansion fixture.");
+            Assertions.True(ExpandedSummoningNativeProfilePolicy.Sprint32NativeDefaultPhase(outside), "The motion observation enters the native outdoor fixture.");
+            Assertions.False(ExpandedSummoningNativeProfilePolicy.Sprint32Phase("tabletop-s4-kyton"), "No unsuffixed fallback phase is admitted.");
+        }
+
         internal static void MixedPersistenceOwnsOnlyTheTwoSelectedCreatures()
         {
             const string scope = ExpandedSummoningRosterPersistencePolicy.InfernalOutsidersScope;

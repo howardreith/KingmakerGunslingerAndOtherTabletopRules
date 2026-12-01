@@ -46,6 +46,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                     phase == ExpandedSummoningNativeProfilePolicy.Sprint32InfernalEffectsPhase ||
                     phase == ExpandedSummoningNativeProfilePolicy.Sprint32InfernalLifetimePhase ||
                     phase == ExpandedSummoningNativeProfilePolicy.Sprint32InfernalBodiesPhase ||
+                    phase == ExpandedSummoningNativeProfilePolicy.TabletopS4KytonOutdoorPhase ||
                     phase == ExpandedSummoningNativeProfilePolicy.Sprint32ShadowMotionPhase ||
                     phase == ExpandedSummoningNativeProfilePolicy.Sprint32GrabPhase ||
                     phase == ExpandedSummoningNativeProfilePolicy.Sprint32PresentationPhase ||
@@ -122,6 +123,11 @@ namespace KingmakerGunslinger.RuntimeTesting
             if (phase == ExpandedSummoningNativeProfilePolicy.Sprint39VisualCloseoutPhase)
             {
                 foreach (int frame in ReviewSummonVisualCloseout(fixture, phase)) yield return frame;
+                yield break;
+            }
+            if (phase == ExpandedSummoningNativeProfilePolicy.TabletopS4KytonInteriorPhase)
+            {
+                foreach (int frame in ReviewTabletopS4KytonInterior(fixture)) yield return frame;
                 yield break;
             }
             if (phase == ExpandedSummoningNativeProfilePolicy.Sprint39PlaytestCutsPhase)
@@ -298,10 +304,12 @@ namespace KingmakerGunslinger.RuntimeTesting
                 foreach (int frame in ReviewInfernalMechanics34(fixture)) yield return frame;
                 yield break;
             }
-            if (phase == ExpandedSummoningNativeProfilePolicy.Sprint32InfernalBodiesPhase)
+            if (phase == ExpandedSummoningNativeProfilePolicy.Sprint32InfernalBodiesPhase ||
+                phase == ExpandedSummoningNativeProfilePolicy.TabletopS4KytonOutdoorPhase)
             {
                 CreateSprint32TurnHostile(fixture);
-                foreach (int frame in ReviewInfernalBodies34(fixture)) yield return frame;
+                foreach (int frame in ReviewInfernalBodies34(fixture,
+                    kytonOnly: phase == ExpandedSummoningNativeProfilePolicy.TabletopS4KytonOutdoorPhase)) yield return frame;
                 yield break;
             }
             if (phase == ExpandedSummoningNativeProfilePolicy.Sprint32InfernalEarlyPhase)

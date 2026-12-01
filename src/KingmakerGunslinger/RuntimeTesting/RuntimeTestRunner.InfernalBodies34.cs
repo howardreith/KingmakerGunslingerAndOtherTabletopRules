@@ -25,10 +25,10 @@ namespace KingmakerGunslinger.RuntimeTesting
 {
     internal sealed partial class RuntimeTestRunner
     {
-        private IEnumerable<int> ReviewInfernalBodies34(ExpandedSummoningCorrectionFixture fixture, bool iceDevil = false)
+        private IEnumerable<int> ReviewInfernalBodies34(ExpandedSummoningCorrectionFixture fixture, bool iceDevil = false, bool kytonOnly = false)
         {
             string phase = iceDevil ? ExpandedSummoningNativeProfilePolicy.Sprint40IceDevilPresentationPhase :
-                ExpandedSummoningNativeProfilePolicy.Sprint32InfernalBodiesPhase;
+                kytonOnly ? ExpandedSummoningNativeProfilePolicy.TabletopS4KytonOutdoorPhase : ExpandedSummoningNativeProfilePolicy.Sprint32InfernalBodiesPhase;
             string assertionPrefix = iceDevil ? "sprint40" : "sprint34";
             string capturePrefix = iceDevil ? "s40-" : "s34-";
             var trace = new InfernalEvents34();
@@ -60,7 +60,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                     }
                 }
                 foreach (string key in iceDevil ? new[] { IceDevilVisualPolicy40.Key } :
-                    new[] { InfernalVisualPolicy34.Barbazu, InfernalVisualPolicy34.Kyton }) {
+                    kytonOnly ? new[] { InfernalVisualPolicy34.Kyton } : new[] { InfernalVisualPolicy34.Barbazu, InfernalVisualPolicy34.Kyton }) {
                     var owners = new List<UnitEntityData>(); var resources = new List<UnityEngine.Object>();
                     Mesh cache; Texture2D albedo; string[] bones; string status;
                     bool loaded = iceDevil ?
@@ -217,6 +217,7 @@ namespace KingmakerGunslinger.RuntimeTesting
             string expected = iceDevil ? ExpandedSummoningNativeProfilePolicy.Sprint40IceDevilPresentationPhase : phase;
             if ((iceDevil && phase != expected) || (!iceDevil &&
                 phase != ExpandedSummoningNativeProfilePolicy.Sprint32InfernalBodiesPhase &&
+                phase != ExpandedSummoningNativeProfilePolicy.TabletopS4KytonOutdoorPhase &&
                 phase != ExpandedSummoningNativeProfilePolicy.Sprint39OverhaulMotionPhase))
                 throw new InvalidOperationException("Infernal motion requires its exact owned presentation phase.");
             var mode = Cleanup2EnterNativeDefault(fixture, phase);

@@ -16,6 +16,60 @@ namespace KingmakerGunslinger.RuntimeTesting
 {
     internal sealed partial class RuntimeTestRunner
     {
+        private IEnumerable<int> ReviewTabletopS4KytonInterior(ExpandedSummoningCorrectionFixture fixture)
+        {
+            if (!IsSprint32Review || !_request.ExitAfterCompletion || !ReferenceEquals(fixture, _sprint25Fixture) ||
+                fixture?.Caster == null || Game.Instance.CurrentlyLoadedArea?.AssetGuid != "0a89ba823d7eab045949d98cf22dcd2c" ||
+                !_context.FeatureModules.Active.ExpandedSummoning)
+                throw new InvalidOperationException("The selected fresh interior Kyton fixture is required.");
+
+            UnitEntityData owner = CastExpandedSummoningOwnTier(fixture, InfernalVisualPolicy34.Kyton);
+            var frames = new JArray();
+            try
+            {
+                Sprint28SetBrainActivePreservingActions(owner, false);
+                owner.Commands.InterruptAll(command => true);
+                owner.Commands.RemoveFinishedAndUpdateQueue();
+                Vector3 point = ObstacleAnalyzer.GetNearestNode(fixture.Caster.Position - Vector3.forward * 4.5f).clampedPosition;
+                PlaceExpandedSummoningUnit(owner, point);
+                float started = Time.realtimeSinceStartup;
+                SkinnedMeshRenderer body = null;
+                foreach (int seconds in new[] { 4, 6, 8 })
+                {
+                    while (Time.realtimeSinceStartup - started < seconds)
+                    {
+                        Game.Instance.IsPaused = false;
+                        yield return 0;
+                    }
+                    foreach (int frame in SummonOverhaulSettlePartyCamera(owner)) yield return frame;
+                    body = owner.View?.GetComponentsInChildren<SkinnedMeshRenderer>(true).SingleOrDefault(value =>
+                        value.name == TheropodVisualPolicy.BodyRendererName &&
+                        value.sharedMesh?.name == "KMG_kyton-chain-devil_Original");
+                    bool visible = body != null && body.enabled && body.gameObject.activeInHierarchy && EntityFadedIn(owner);
+                    string capture = visible ? WriteExpandedSummoningPartyCameraCapture(owner, _request.EvidenceDirectory,
+                        "kyton-s4-interior-" + seconds + "s.png", TheropodVisualPolicy.BodyRendererName) : null;
+                    var row = new JObject { ["sampleSeconds"] = seconds, ["actualSeconds"] = Time.realtimeSinceStartup - started,
+                        ["frame"] = Time.frameCount, ["owner"] = owner.UniqueId,
+                        ["position"] = SurveyVector(owner.Position),
+                        ["rootScale"] = owner.View == null ? null : SurveyVector(owner.View.transform.localScale),
+                        ["mesh"] = body?.sharedMesh?.name, ["visible"] = visible,
+                        ["dissolve"] = DissolveAmount(owner), ["capture"] = capture };
+                    frames.Add(row);
+                    Sprint25Check("kyton-s4-interior-" + seconds + "s", visible && capture.Contains("inFrame=true") &&
+                        capture.Contains("rendererEnabled=true"), row,
+                        "Settled party-camera sample of the exact registered original Kyton renderer and current native lighting.");
+                }
+            }
+            finally
+            {
+                var receipt = new JObject { ["phase"] = ExpandedSummoningNativeProfilePolicy.TabletopS4KytonInteriorPhase,
+                    ["area"] = Game.Instance.CurrentlyLoadedArea?.AssetGuid, ["frames"] = frames };
+                RuntimeTestResultWriter.WriteAtomic(Path.Combine(_request.EvidenceDirectory,
+                    "kyton-s4-interior.json"), receipt.ToString(Formatting.Indented));
+                DisposeExpandedSummoningUnits(fixture.Created, new[] { owner });
+            }
+        }
+
         // Visual closeout: one save-free observation of a mixed summoned group
         // beside the ordinary humanoid reference in the static interior
         // fixture: per-creature dim-interior close-ups, read-only camera-ray
