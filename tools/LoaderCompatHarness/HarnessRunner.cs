@@ -474,7 +474,7 @@ namespace KmgLoaderCompatHarness
                 {
                     var rows = new JArray();
                     result["kmgBuffSaveHydration_" + step.Label] = rows;
-                    string failure = BuffSaveHydration.Check(step.Match, List(step.Type), List(step.Expect), rows);
+                    string failure = BuffSaveHydration.Check(step.Match, List(step.Type), List(step.Expect), step.Invariants, rows);
                     return failure == null ? StepStatus.Done : Fail(failure);
                 }
 

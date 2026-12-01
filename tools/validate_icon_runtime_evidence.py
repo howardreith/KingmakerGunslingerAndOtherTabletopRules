@@ -1,5 +1,6 @@
 """Compare guarded live icon census with canonical authoring and artifact identities."""
 import argparse
+import hashlib
 import json
 import sys
 from pathlib import Path
@@ -7,6 +8,46 @@ sys.dont_write_bytecode = True
 from validate_icon_catalog import CATALOG, read_json
 
 ROOT = Path(__file__).resolve().parents[1]
+
+def census_contract(catalog):
+    """The six direct buff bindings have a separate native portrait contract."""
+    direct = {row["symbol"]: row for row in catalog["runtimeMapping"].get("visibleBuffAssignments", [])}
+    covered = {row["symbol"]: row for row in catalog["consumers"]}
+    legacy = {symbol: row for symbol, row in covered.items() if symbol not in direct}
+    direct_only = {covered[symbol]["concept"] for symbol in direct} - {row["concept"] for row in legacy.values()}
+    exports = {row["key"]: row for row in catalog["concepts"]
+               if row.get("runtimeExport") and row["key"] not in direct_only}
+    return legacy, exports, direct
+
+
+def validate_visible_buff_evidence(catalog, native, package):
+    _, _, direct = census_contract(catalog)
+    consumers = {row["symbol"]: row for row in catalog["consumers"]}
+    from_guid = {consumers[symbol]["guid"]: row for symbol, row in direct.items()}
+    presentation = list(native["observations"]["presentation"].values())
+    observations = {row["guid"]: row for row in presentation}
+    paths = {f'KingmakerGunslinger/assets/icons/{row["cacheKey"]}.png' for row in direct.values()}
+    members = {row["path"]: row["sha256"] for row in package["measuredMembers"]}
+    errors = []
+    if not from_guid or len(observations) != len(presentation) or observations.keys() != from_guid.keys():
+        errors.append("NEW-04 native consumer set differs from its declared scope")
+    if not members or members.keys() != paths or len(members) != len(package["measuredMembers"]):
+        errors.append("NEW-04 measured package member set differs from its declared scope")
+    for binding in direct.values():
+        installed = f'KingmakerGunslinger/assets/icons/{binding["cacheKey"]}.png'
+        if installed in members and hashlib.sha256((ROOT / binding["path"]).read_bytes()).hexdigest() != members[installed]:
+            errors.append("NEW-04 packaged pixels differ from the catalog: " + installed)
+    for guid in observations.keys() & from_guid.keys():
+        row = observations[guid]
+        binding = from_guid[guid]
+        if (len(row["portrait"]) != 1 or row["portrait"][0]["shownIcon"] != "KMG_Icon_" + binding["cacheKey"] or
+                row["slotImageActive"] is not True or row["tooltipNamesExactFact"] is not True):
+            errors.append("NEW-04 native visibility or exact icon differs: " + binding["symbol"])
+    if (native["status"] != "PASS" or native["candidateZipSha256"] != package["zipSha256"] or
+            native["candidateDllSha256"] != package["dllSha256"]):
+        errors.append("NEW-04 native package identity differs")
+    return errors
+
 
 def stable(value):
     """Compare content across processes while retaining identity checks within each run."""
@@ -54,7 +95,7 @@ def validate(census, build, catalog):
     require(census["schemaVersion"] == 2 and census["requiresPairedControlComparison"] is True,
             "Paired-control evidence contract is missing")
     concepts = {c["key"]: c for c in catalog["concepts"]}
-    expected = {c["symbol"]: c for c in catalog["consumers"]}
+    expected, integrated, _ = census_contract(catalog)
     rows = {c["symbol"]: c for c in census["inventory"]}
     require(len(rows) == len(census["inventory"]) and rows.keys() == expected.keys(), "Live consumer set differs from catalog")
     for symbol, row in rows.items():
@@ -109,7 +150,6 @@ def validate(census, build, catalog):
             require(row["sameSpriteReference"] is True and row["donorGuid"] ==
                     catalog["currentArtSources"][spec["currentArt"]]["nativeDonorGuid"], "Wrong native donor reuse: " + symbol)
     exports = {r["key"]: r for r in census["exports"]}
-    integrated = {k: c for k, c in concepts.items() if c.get("runtimeExport")}
     require(exports.keys() == integrated.keys() and len(exports) == len(census["exports"]), "Live export set differs")
     for key, row in exports.items():
         if key not in integrated:
@@ -127,21 +167,36 @@ def validate(census, build, catalog):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--census", type=Path, required=True)
-    parser.add_argument("--build-manifest", type=Path, required=True)
-    parser.add_argument("--control", type=Path, required=True)
+    parser.add_argument("--census", type=Path)
+    parser.add_argument("--build-manifest", type=Path)
+    parser.add_argument("--control", type=Path)
+    parser.add_argument("--new04", type=Path)
+    parser.add_argument("--package-evidence", type=Path)
     args = parser.parse_args()
+    using_new04 = args.new04 is not None
+    if using_new04:
+        if not args.package_evidence or any((args.census, args.build_manifest, args.control)):
+            parser.error("--new04 requires --package-evidence and cannot be combined with census mode")
+    elif not all((args.census, args.build_manifest, args.control)) or args.package_evidence:
+        parser.error("census mode requires --census, --build-manifest and --control")
     try:
-        census = json.loads(args.census.read_text(encoding="utf-8-sig"))
-        build = json.loads(args.build_manifest.read_text(encoding="utf-8-sig"))
-        control = json.loads(args.control.read_text(encoding="utf-8-sig"))
         catalog = read_json(ROOT, CATALOG)
-        errors = validate(census, build, catalog) + validate(control, build, catalog) + compare_control(census, control)
+        if using_new04:
+            native = json.loads(args.new04.read_text(encoding="utf-8-sig"))
+            package = json.loads(args.package_evidence.read_text(encoding="utf-8-sig"))
+            errors = validate_visible_buff_evidence(catalog, native, package)
+        else:
+            census = json.loads(args.census.read_text(encoding="utf-8-sig"))
+            build = json.loads(args.build_manifest.read_text(encoding="utf-8-sig"))
+            control = json.loads(args.control.read_text(encoding="utf-8-sig"))
+            errors = validate(census, build, catalog) + validate(control, build, catalog) + compare_control(census, control)
     except (KeyError, TypeError, ValueError, OSError) as exc:
         errors = ["Invalid live icon evidence: " + str(exc)]
     for error in errors:
         print("FAIL:", error)
-    if not errors:
+    if not errors and using_new04:
+        print("PASS: NEW-04 scoped native icons and measured package member inventory.")
+    elif not errors:
         print("PASS: candidate/control live consumers, mappings, native reuse, protected transitions, graphs, exports and executing artifact.")
         print("Native UI placement and owner visual approval remain separate gates.")
     return bool(errors)

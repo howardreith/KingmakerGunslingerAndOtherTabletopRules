@@ -111,7 +111,11 @@
             "label": "seed-six",
             "match": "seed",
             "type": "88ca4220e3944b65b2b9fb3afea35b08,7fcfa24d2dcb4044bc2fbe23a1937626,fe07b11676904019b1471905708764eb,9252d6155b3e4c258cbc7a1e794b8a5a,de789d99a1a742b5a7ac3da9c666a804,921d9f64271d507c9ae00c74a405b937",
-            "expect": "KMG_Icon_deadeye,KMG_Icon_bleeding-wound-hp,KMG_Icon_bleeding-wound-strength,KMG_Icon_bleeding-wound-dexterity,KMG_Icon_bleeding-wound-constitution,KMG_Icon_wakizashi"
+            "expect": "KMG_Icon_deadeye,KMG_Icon_bleeding-wound-hp,KMG_Icon_bleeding-wound-strength,KMG_Icon_bleeding-wound-dexterity,KMG_Icon_bleeding-wound-constitution,KMG_Icon_wakizashi",
+            "invariants": {
+              "shareBuff": "921d9f64271d507c9ae00c74a405b937",
+              "shareItem": "c56dd11c12355a83b1cd9d833b2e5321"
+            }
           },
           {
             "op": "saveGame",
@@ -184,7 +188,11 @@
             "label": "read-six",
             "match": "reload",
             "type": "88ca4220e3944b65b2b9fb3afea35b08,7fcfa24d2dcb4044bc2fbe23a1937626,fe07b11676904019b1471905708764eb,9252d6155b3e4c258cbc7a1e794b8a5a,de789d99a1a742b5a7ac3da9c666a804,921d9f64271d507c9ae00c74a405b937",
-            "expect": "KMG_Icon_deadeye,KMG_Icon_bleeding-wound-hp,KMG_Icon_bleeding-wound-strength,KMG_Icon_bleeding-wound-dexterity,KMG_Icon_bleeding-wound-constitution,KMG_Icon_wakizashi"
+            "expect": "KMG_Icon_deadeye,KMG_Icon_bleeding-wound-hp,KMG_Icon_bleeding-wound-strength,KMG_Icon_bleeding-wound-dexterity,KMG_Icon_bleeding-wound-constitution,@item",
+            "invariants": {
+              "shareBuff": "921d9f64271d507c9ae00c74a405b937",
+              "shareItem": "c56dd11c12355a83b1cd9d833b2e5321"
+            }
           }
         ]
       }

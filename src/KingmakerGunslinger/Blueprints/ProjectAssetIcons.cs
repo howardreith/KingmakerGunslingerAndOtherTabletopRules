@@ -194,7 +194,8 @@ namespace KingmakerGunslinger.Blueprints
             factAccess.SetIcon(gunslinger.BleedingWound.GetBleed(BleedingWoundKind.Strength), Require("bleeding-wound-strength"));
             factAccess.SetIcon(gunslinger.BleedingWound.GetBleed(BleedingWoundKind.Dexterity), Require("bleeding-wound-dexterity"));
             factAccess.SetIcon(gunslinger.BleedingWound.GetBleed(BleedingWoundKind.Constitution), Require("bleeding-wound-constitution"));
-            factAccess.SetIcon(easternWeapons.Named.Buffs.FallingPetal, Require("wakizashi"));
+            var fallingPetal = easternWeapons.Named.Require(EasternWeaponNamedKind.FallingPetal);
+            factAccess.SetIcon(easternWeapons.Named.Buffs.FallingPetal, fallingPetal.Item.Icon);
             ValidateDistinctSupplyIcons(ammunition, repairKit, supplies);
         }
 

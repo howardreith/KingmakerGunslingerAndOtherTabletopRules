@@ -13762,7 +13762,7 @@
         },
         {
           "before": "            ApplyEasternWeapons(easternWeapons, items, factAccess);\n            ValidateDistinctSupplyIcons(ammunition, repairKit, supplies);\n",
-          "after": "            ApplyEasternWeapons(easternWeapons, items, factAccess);\n            // These are the registered recipients, including the hydration\n            // identities retained with either module's offerings disabled.\n            factAccess.SetIcon(gunslinger.Deadeye.ArmedBuff, Require(\"deadeye\"));\n            factAccess.SetIcon(gunslinger.BleedingWound.GetBleed(BleedingWoundKind.HitPoints), Require(\"bleeding-wound-hp\"));\n            factAccess.SetIcon(gunslinger.BleedingWound.GetBleed(BleedingWoundKind.Strength), Require(\"bleeding-wound-strength\"));\n            factAccess.SetIcon(gunslinger.BleedingWound.GetBleed(BleedingWoundKind.Dexterity), Require(\"bleeding-wound-dexterity\"));\n            factAccess.SetIcon(gunslinger.BleedingWound.GetBleed(BleedingWoundKind.Constitution), Require(\"bleeding-wound-constitution\"));\n            factAccess.SetIcon(easternWeapons.Named.Buffs.FallingPetal, Require(\"wakizashi\"));\n            ValidateDistinctSupplyIcons(ammunition, repairKit, supplies);\n",
+          "after": "            ApplyEasternWeapons(easternWeapons, items, factAccess);\n            // These are the registered recipients, including the hydration\n            // identities retained with either module's offerings disabled.\n            factAccess.SetIcon(gunslinger.Deadeye.ArmedBuff, Require(\"deadeye\"));\n            factAccess.SetIcon(gunslinger.BleedingWound.GetBleed(BleedingWoundKind.HitPoints), Require(\"bleeding-wound-hp\"));\n            factAccess.SetIcon(gunslinger.BleedingWound.GetBleed(BleedingWoundKind.Strength), Require(\"bleeding-wound-strength\"));\n            factAccess.SetIcon(gunslinger.BleedingWound.GetBleed(BleedingWoundKind.Dexterity), Require(\"bleeding-wound-dexterity\"));\n            factAccess.SetIcon(gunslinger.BleedingWound.GetBleed(BleedingWoundKind.Constitution), Require(\"bleeding-wound-constitution\"));\n            var fallingPetal = easternWeapons.Named.Require(EasternWeaponNamedKind.FallingPetal);\n            factAccess.SetIcon(easternWeapons.Named.Buffs.FallingPetal, fallingPetal.Item.Icon);\n            ValidateDistinctSupplyIcons(ammunition, repairKit, supplies);\n",
           "authorization": "Sprint 4 NEW-04: the six visible buff consumers and their exact four new cache keys."
         },
         {
@@ -13933,6 +13933,7 @@
       {
         "symbol": "KMG.EasternWeapons.Wakizashi.FallingPetal.ArmorClassBuff",
         "target": "easternWeapons.Named.Buffs.FallingPetal",
+        "sharedFrom": "KMG.EasternWeapons.Wakizashi.FallingPetal",
         "cacheKey": "wakizashi",
         "path": "assets/game/icons/wakizashi.png"
       }

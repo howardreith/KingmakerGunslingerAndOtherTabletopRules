@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Kingmaker;
 using Kingmaker.Blueprints;
+using Kingmaker.Blueprints.Items.Weapons;
 using Kingmaker.UnitLogic.Buffs.Blueprints;
 using Newtonsoft.Json.Linq;
 
@@ -10,7 +11,8 @@ namespace KmgLoaderCompatHarness
 {
     internal static class BuffSaveHydration
     {
-        internal static string Check(string phase, IEnumerable<string> ids, IEnumerable<string> icons, JArray rows)
+        internal static string Check(string phase, IEnumerable<string> ids, IEnumerable<string> icons,
+            Dictionary<string, string> invariants, JArray rows)
         {
             bool seed = phase == "seed";
             if (!seed && phase != "reload") return "unknown buff hydration phase";
@@ -20,6 +22,11 @@ namespace KmgLoaderCompatHarness
                 return "buff hydration requires a unique nonempty list of blueprints and one icon key per blueprint";
             var unit = Game.Instance.Player.MainCharacter.Value;
             if (unit == null) return "buff hydration needs a disposable loaded save";
+            if (invariants == null || !invariants.TryGetValue("shareBuff", out string shareBuff) ||
+                !guids.Contains(shareBuff) || !invariants.TryGetValue("shareItem", out string shareItem))
+                return "buff hydration needs the exact item and recipient for the shared sprite";
+            var item = ResourcesLibrary.TryGetBlueprint(shareItem) as BlueprintItemWeapon;
+            if (item == null || item.Icon == null) return "the shared source item's final sprite is absent";
             Game.Instance.IsPaused = true;
             var buffs = unit.Descriptor.Buffs;
             var failures = new List<string>();
@@ -37,14 +44,24 @@ namespace KmgLoaderCompatHarness
                 var found = buffs.Enumerable.Where(buff => buff.Blueprint.AssetGuid == guid).ToArray();
                 bool exact = found.Length == 1 && ReferenceEquals(found[0].Blueprint, blueprint) && found[0].Active;
                 string icon = blueprint.Icon == null ? null : blueprint.Icon.name;
-                rows.Add(new JObject
+                var row = new JObject
                 {
                     ["guid"] = guid, ["blueprint"] = blueprint.name, ["icon"] = icon,
                     ["before"] = before, ["after"] = found.Length, ["exactActive"] = exact,
                     ["hiddenInUi"] = blueprint.IsHiddenInUI
-                });
-                if (!exact || (seed && (before != 0 || added == null)) || blueprint.IsHiddenInUI || icon != expectedIcons[i])
-                    failures.Add(blueprint.name + " did not retain one active visible fact with icon " + expectedIcons[i]);
+                };
+                bool sameSprite = ReferenceEquals(blueprint.Icon, item.Icon);
+                if (guid == shareBuff)
+                {
+                    row["sourceItemGuid"] = item.AssetGuid;
+                    row["sourceItemIcon"] = item.Icon.name;
+                    row["sameSpriteReference"] = sameSprite;
+                    if (!sameSprite) failures.Add(blueprint.name + " does not share its source item's final sprite");
+                }
+                rows.Add(row);
+                string expected = guid == shareBuff && expectedIcons[i] == "@item" ? item.Icon.name : expectedIcons[i];
+                if (!exact || (seed && (before != 0 || added == null)) || blueprint.IsHiddenInUI || icon != expected)
+                    failures.Add(blueprint.name + " did not retain one active visible fact with icon " + expected);
             }
             return failures.Count == 0 ? null : string.Join("; ", failures);
         }

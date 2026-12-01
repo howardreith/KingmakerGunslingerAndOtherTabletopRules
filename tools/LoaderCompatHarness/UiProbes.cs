@@ -100,6 +100,22 @@ namespace KmgLoaderCompatHarness
             string[] missing = Screenshots.Select(token => (string)token).Where(path => !File.Exists(path) || new FileInfo(path).Length == 0).ToArray();
             return missing.Length == 0 ? null : "screenshots were not written: " + string.Join(", ", missing);
         }
+
+        /// <summary>Where a UI rectangle is drawn, in screenshot pixels from the top-left corner.</summary>
+        protected static JObject ScreenRect(RectTransform rect)
+        {
+            Canvas canvas = rect.GetComponentInParent<Canvas>();
+            Camera camera = canvas == null || canvas.rootCanvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : canvas.rootCanvas.worldCamera;
+            var corners = new Vector3[4];
+            rect.GetWorldCorners(corners);
+            Vector2 min = RectTransformUtility.WorldToScreenPoint(camera, corners[0]);
+            Vector2 max = RectTransformUtility.WorldToScreenPoint(camera, corners[2]);
+            return new JObject
+            {
+                ["x"] = Math.Round(min.x, 1), ["y"] = Math.Round(Screen.height - max.y, 1),
+                ["width"] = Math.Round(max.x - min.x, 1), ["height"] = Math.Round(max.y - min.y, 1)
+            };
+        }
     }
 
     /// <summary>
@@ -828,21 +844,6 @@ namespace KmgLoaderCompatHarness
             return string.Join("/", names.ToArray());
         }
 
-        /// <summary>Where a UI rectangle is drawn, in screenshot pixels from the top-left corner.</summary>
-        private static JObject ScreenRect(RectTransform rect)
-        {
-            Canvas canvas = rect.GetComponentInParent<Canvas>();
-            Camera camera = canvas == null || canvas.rootCanvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : canvas.rootCanvas.worldCamera;
-            var corners = new Vector3[4];
-            rect.GetWorldCorners(corners);
-            Vector2 min = RectTransformUtility.WorldToScreenPoint(camera, corners[0]);
-            Vector2 max = RectTransformUtility.WorldToScreenPoint(camera, corners[2]);
-            return new JObject
-            {
-                ["x"] = Math.Round(min.x, 1), ["y"] = Math.Round(Screen.height - max.y, 1),
-                ["width"] = Math.Round(max.x - min.x, 1), ["height"] = Math.Round(max.y - min.y, 1)
-            };
-        }
     }
 
     /// <summary>
@@ -965,11 +966,21 @@ namespace KmgLoaderCompatHarness
                         {
                             tooltip = widget.GetComponent<TooltipTrigger>() ??
                                 widget.GetComponentInChildren<TooltipTrigger>(true);
-                            if (widget.Icon != null)
+                            var icon = widget.Icon;
+                            bool draws = icon != null && icon.isActiveAndEnabled && !icon.canvasRenderer.cull &&
+                                icon.color.a > 0f && icon.canvasRenderer.GetInheritedAlpha() > 0f;
+                            Record["slotImageActive"] = draws;
+                            if (!draws)
+                                findings.Add(blueprint.name + " portrait image is inactive or culled");
+                            else
                             {
-                                Rect bounds = RectTransformUtility.PixelAdjustRect(widget.Icon.rectTransform, widget.Icon.canvas);
-                                Record["slotWidth"] = bounds.width;
-                                Record["slotHeight"] = bounds.height;
+                                var bounds = ScreenRect(icon.rectTransform);
+                                Record["slotScreenRect"] = bounds;
+                                double x = (double)bounds["x"], y = (double)bounds["y"];
+                                double width = (double)bounds["width"], height = (double)bounds["height"];
+                                if (width <= 0 || height <= 0 || x < 0 || y < 0 ||
+                                    x + width > Screen.width || y + height > Screen.height)
+                                    findings.Add(blueprint.name + " portrait image is outside the screenshot");
                             }
                         }
                     }
@@ -1002,21 +1013,23 @@ namespace KmgLoaderCompatHarness
                     var root = Game.Instance.UI.TooltipsController;
                     string[] texts = root.GetComponentsInChildren<TextMeshProUGUI>(false)
                         .Where(text => text.isActiveAndEnabled && !string.IsNullOrEmpty(text.text))
-                        .Select(text => Regex.Replace(text.text, "<[^>]+>", string.Empty)).ToArray();
+                        .Select(text => PlainTooltipText(text.text)).ToArray();
                     var sprites = root.GetComponentsInChildren<Image>(false)
                         .Where(item => item.isActiveAndEnabled && blueprint.Icon != null &&
                             ReferenceEquals(item.sprite, blueprint.Icon))
-                        .Select(item => RectTransformUtility.PixelAdjustRect(item.rectTransform, item.canvas))
-                        .Select(rect => new JObject { ["width"] = rect.width, ["height"] = rect.height });
+                        .Select(item => ScreenRect(item.rectTransform));
                     bool exact = data != null && data.Buff != null && ReferenceEquals(data.Buff.Blueprint, blueprint);
+                    string description = PlainTooltipText(blueprint.Description);
+                    bool drawsDescription = description.Length > 0 && texts.Any(text => text.Contains(description));
                     Record["tooltip"] = new JObject
                     {
                         ["exactBuff"] = exact,
                         ["drawnTexts"] = new JArray(texts),
+                        ["drawsExactDescription"] = drawsDescription,
                         ["iconRects"] = new JArray(sprites)
                     };
-                    if (!exact || !texts.Any(text => text.Contains(blueprint.Name)))
-                        findings.Add("the native tooltip does not show " + blueprint.Name);
+                    if (!exact || !texts.Any(text => text.Contains(blueprint.Name)) || !drawsDescription)
+                        findings.Add("the native tooltip does not show the name and description for " + blueprint.Name);
                     Capture("tooltip");
                     stage = Stage.Resume;
                     Wait(15);
@@ -1074,6 +1087,11 @@ namespace KmgLoaderCompatHarness
                     if (missing != null) findings.Add(missing);
                     return findings.Count == 0 ? string.Empty : string.Join("; ", findings.ToArray());
             }
+        }
+
+        private static string PlainTooltipText(string value)
+        {
+            return Regex.Replace(Regex.Replace(value ?? string.Empty, "<[^>]+>", string.Empty), @"\s+", " ").Trim();
         }
 
         private Buff OnUnit(BlueprintBuff blueprint)
