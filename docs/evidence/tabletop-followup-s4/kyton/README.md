@@ -18,7 +18,7 @@ The final mesh `566c80d6dc38a067bc4b750517be81313e6b1f97976dde9badcf9c42bf91208a
 
 The initial brow geometry had both 30-vertex regions fully outside the old forehead. Its forward-reference distances were 0.009–0.058 m. In the final export, 22 and 23 vertices lie more than 1 mm behind the fused skin, five vertices in each brow remain more than 2 mm exposed, and all 60 samples have a valid skin intersection. This seats both ridges while preserving an exposed contour. The motion capture shows the original Head-driven body and its unchanged palm regions.
 
-| Selected native result | Launch face | Seated brow |
+| Earlier matched result on the first mode-custody pair | Launch face | Seated brow |
 | --- | ---: | ---: |
 | Warm interior assertions | 5 passed in 86 s | 5 passed in 80 s |
 | Outdoor presentation and mechanics assertions | 19 passed in 122 s | 19 passed in 116 s |
