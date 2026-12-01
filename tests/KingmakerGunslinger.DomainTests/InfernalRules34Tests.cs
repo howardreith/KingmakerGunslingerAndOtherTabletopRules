@@ -25,6 +25,16 @@ namespace KingmakerGunslinger.DomainTests
                 "A walking-pitched model cannot qualify by proximity.");
             Assertions.False(InfernalVisualPolicy34.GlaiveContactSample(null, envelope, true, true, 0f),
                 "A missing sample cannot qualify.");
+            var attackInfo = new object(); var handle = new object(); var animation = new object(); var clip = new object();
+            var previous = new InfernalVisualPolicy34.GlaiveSwingFrame(0, attackInfo, handle, animation, clip, .3d);
+            var following = new InfernalVisualPolicy34.GlaiveSwingFrame(0, attackInfo, handle, animation, clip, .32d);
+            var reusedClipNextAttack = new InfernalVisualPolicy34.GlaiveSwingFrame(1, new object(), new object(), animation, clip, .32d);
+            var clipRestartInHandle = new InfernalVisualPolicy34.GlaiveSwingFrame(0, attackInfo, handle, animation, clip, .01d);
+            Assertions.True(InfernalVisualPolicy34.GlaiveContactSample(.3f, envelope, previous.Continues(following), true, 0f),
+                "A continued native swing with the same attack information and advancing animation can qualify.");
+            Assertions.False(InfernalVisualPolicy34.GlaiveContactSample(.3f, envelope, previous.Continues(reusedClipNextAttack), true, 0f),
+                "The next swing in the same command cannot borrow the prior strike even with the same weapon, renderer and clip.");
+            Assertions.False(previous.Continues(clipRestartInHandle), "Reset animation progression cannot continue the prior strike.");
         }
 
         internal static void PublicRoutesHaveExactScopeAndQuantity()

@@ -12,6 +12,27 @@ namespace KingmakerGunslinger.Summoning
         {
             return exactStrike && visible && walkingPitch == 0f && gap >= 0f && gap <= envelope;
         }
+        internal readonly struct GlaiveSwingFrame
+        {
+            internal readonly int Index;
+            internal readonly object AttackInfo, Handle, ActiveAnimation, Clip;
+            internal readonly double Time;
+
+            internal GlaiveSwingFrame(int index, object attackInfo, object handle, object activeAnimation, object clip, double time)
+            {
+                Index = index; AttackInfo = attackInfo; Handle = handle; ActiveAnimation = activeAnimation; Clip = clip; Time = time;
+            }
+
+            internal bool Continues(GlaiveSwingFrame following)
+            {
+                return Index >= 0 && Index == following.Index &&
+                    AttackInfo != null && ReferenceEquals(AttackInfo, following.AttackInfo) &&
+                    Handle != null && ReferenceEquals(Handle, following.Handle) &&
+                    ActiveAnimation != null && ReferenceEquals(ActiveAnimation, following.ActiveAnimation) &&
+                    Clip != null && ReferenceEquals(Clip, following.Clip) &&
+                    following.Time >= Time;
+            }
+        }
         internal static bool IsExactIdentity(string key, string guid, string name, string prefab)
         {
             return Handles(key) && prefab == TheropodVisualPolicy.DonorPrefabGuid &&
