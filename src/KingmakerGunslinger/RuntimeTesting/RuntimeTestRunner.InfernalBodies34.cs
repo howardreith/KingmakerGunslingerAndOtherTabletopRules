@@ -59,8 +59,10 @@ namespace KingmakerGunslinger.RuntimeTesting
                                     ["method"] = x.patch?.DeclaringType?.FullName + "." + x.patch?.Name })) });
                     }
                 }
-                foreach (string key in iceDevil ? new[] { IceDevilVisualPolicy40.Key } :
-                    new[] { InfernalVisualPolicy34.Barbazu, InfernalVisualPolicy34.Kyton }) {
+                string[] keys = iceDevil ? new[] { IceDevilVisualPolicy40.Key } :
+                    RuntimeTestRequestParser.GlaiveCarryReview(_request) != null ? new[] { InfernalVisualPolicy34.Barbazu } :
+                    new[] { InfernalVisualPolicy34.Barbazu, InfernalVisualPolicy34.Kyton };
+                foreach (string key in keys) {
                     var owners = new List<UnitEntityData>(); var resources = new List<UnityEngine.Object>();
                     Mesh cache; Texture2D albedo; string[] bones; string status;
                     bool loaded = iceDevil ?

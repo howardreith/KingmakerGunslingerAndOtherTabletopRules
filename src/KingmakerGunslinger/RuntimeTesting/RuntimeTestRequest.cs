@@ -176,10 +176,9 @@ namespace KingmakerGunslinger.RuntimeTesting
                 request.Parameters == null ||
                 request.Parameters["reviewPhase"]?.Type != JTokenType.String) return null;
             string phase = (string)request.Parameters["reviewPhase"];
-            if (request.Parameters.Count != 1 && (request.Parameters.Count != 2 || !request.ExitAfterCompletion ||
-                phase != ExpandedSummoningNativeProfilePolicy.Sprint32InfernalBodiesPhase || GlaiveCarryReview(request) == null))
-                return null;
-            return ExpandedSummoningNativeProfilePolicy.Sprint32Phase(phase) ? phase : null;
+            if (request.Parameters.Count != 1 && !request.ExitAfterCompletion) return null;
+            return ExpandedSummoningNativeProfilePolicy.SaveFreeParameterScope(
+                request.Scenario, request.Parameters.Count, phase, GlaiveCarryReview(request)) ? phase : null;
         }
 
         internal static string GlaiveCarryReview(RuntimeTestRequest request)

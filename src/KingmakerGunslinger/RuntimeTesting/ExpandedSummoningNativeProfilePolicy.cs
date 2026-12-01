@@ -376,7 +376,7 @@ namespace KingmakerGunslinger.RuntimeTesting
             return baseMechanicsLoaded && exactArea && loadedAreaState && mainCharacter && partyWithHoldingState;
         }
         public static bool SaveFreeParameterScope(string scenario,
-            int parameters, string reviewPhase)
+            int parameters, string reviewPhase, string glaiveCarryReview = null)
         {
             if (scenario == RuntimeTestScenarioCatalog
                     .DisposableExpandedSummoningNativeProfile ||
@@ -419,7 +419,9 @@ namespace KingmakerGunslinger.RuntimeTesting
             if (scenario == RuntimeTestScenarioCatalog.DisposableExpandedSummoningSprint29NativeReview)
                 return parameters == 1 && Sprint29Phase(reviewPhase);
             if (scenario == RuntimeTestScenarioCatalog.DisposableExpandedSummoningSprint32NativeReview)
-                return parameters == 1 && Sprint32Phase(reviewPhase);
+                return (parameters == 1 && glaiveCarryReview == null && Sprint32Phase(reviewPhase)) ||
+                    (parameters == 2 && reviewPhase == Sprint32InfernalBodiesPhase &&
+                        (glaiveCarryReview == "native-grip" || glaiveCarryReview == "corrected"));
             if (scenario == RuntimeTestScenarioCatalog.DisposableExpandedSummoningSprints30And31NativeReview)
                 return parameters == 1 && Sprints30And31Phase(reviewPhase);
             if (scenario == RuntimeTestScenarioCatalog.DisposableExpandedSummoningCleanup2NativeReview)
@@ -430,10 +432,10 @@ namespace KingmakerGunslinger.RuntimeTesting
             int parameters, string reviewPhase,
             int worldUnits, int partyCharacters, int crossSceneEntities,
             bool loadedArea, bool mainCharacter, bool importSave,
-            bool pendingNewGameUnit, bool idleSubscribedMenu)
+            bool pendingNewGameUnit, bool idleSubscribedMenu, string glaiveCarryReview = null)
         {
             return automaticExit && SaveFreeParameterScope(scenario,
-                parameters, reviewPhase) && worldUnits == 0 &&
+                parameters, reviewPhase, glaiveCarryReview) && worldUnits == 0 &&
                 partyCharacters == 0 && crossSceneEntities == 0 && !loadedArea &&
                 !mainCharacter && !importSave && !pendingNewGameUnit && idleSubscribedMenu;
         }
