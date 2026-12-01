@@ -6,11 +6,11 @@ The ordinary gameplay camera gives the Kyton's launch head a mostly rounded silh
 
 | Review surface | 1:1 native comparison | Conditions |
 | --- | --- | --- |
-| Daylight idle | [Before and after](owned-daylight.png) | The same settled actor position, 65° facing, scale and native party camera. Both seven-second frames show the intact original renderer at rest. Four patches beside the head differ by at most 0.227 levels on the 8-bit luma scale. |
-| Outbound walk | [Before and after](owned-matched-walking.png) | The same lane and direction, captured on the first native move update beyond 1 m. The visible stride and trail background are comparable. The view shows the seated brow contour obliquely. |
-| Warm interior | [Before and after](owned-matched-interior.png) | The six-second samples show the exact active `KMG_kyton-chain-devil_Original` renderer with zero dissolve on both sides. Both use actor position (20.008, 2.2526, −6.902), unit scale and a centered viewport. Native view luma is 37.4 and 37.5. |
+| Daylight idle | [Before and after](phase-boundary-daylight.png) | The same settled actor position, 65° facing, scale and native party camera. Both seven-second frames show the intact original renderer at rest. The camera positions differ by 0.0000152 m. Four nearby patches differ by at most 1.224 levels on the 8-bit luma scale. |
+| Outbound walk | [Before and after](phase-boundary-walking.png) | The same lane and direction, captured on the first native move update beyond 1 m. The visible stride and trail background are comparable. The view shows the seated brow contour obliquely. |
+| Warm interior | [Before and after](phase-boundary-interior.png) | The six-second samples show the exact active `KMG_kyton-chain-devil_Original` renderer with zero dissolve on both sides. Both use actor position (20.008, 2.2526, −6.902), unit scale and a centered viewport. Native view luma is 37.6 and 37.4. |
 
-Each crop retains 1:1 pixels from the original 1280 × 720 PNG and has a sidecar with its source filenames, original hashes and crop rectangle. The indoor fixture is area `0a89ba823d7eab045949d98cf22dcd2c`. Each comparison uses the same observer on its two independent art producers and save-free fixture, with `locale=enGB` and no provider mods. The earlier four-second indoor captures passed the capture predicate during the transition, with dissolve 0.074 and 0.058 and `intact=false`. The final six-second photos shown above are lit, intact and at zero dissolve. [Daylight crop identity](owned-daylight.png.json) · [Daylight camera and backdrop comparison](owned-daylight-match.json) · [Walking crop identity](owned-matched-walking.png.json) · [Interior crop identity](owned-matched-interior.png.json)
+Each crop retains 1:1 pixels from the original 1280 × 720 PNG and has a sidecar with its source filenames, original hashes and crop rectangle. The indoor fixture is area `0a89ba823d7eab045949d98cf22dcd2c`. Each comparison uses the same observer on its two independent art producers and save-free fixture, with `locale=enGB` and no provider mods. The earlier four-second indoor captures passed the capture predicate during the transition, with dissolve 0.074 and 0.058 and `intact=false`. The six-second photos shown above are lit, intact and at zero dissolve. [Daylight crop identity](phase-boundary-daylight.png.json) · [Daylight camera and backdrop comparison](phase-boundary-daylight-match.json) · [Walking crop identity](phase-boundary-walking.png.json) · [Interior crop identity](phase-boundary-interior.png.json)
 
 ## Authored geometry and native controls
 
@@ -29,6 +29,23 @@ The initial brow geometry had both 30-vertex regions fully outside the old foreh
 The weapon values are native reach. Hit rolls are ordinary stochastic results. Both runs verified chain presentation into rendered follow-through, independent idle-sibling state and private resource teardown. The face adds no chain or gameplay adjustment.
 
 ## Exact current producers and restoration
+
+The latest launch-art producer is `5b000e07d58a806353f9f7dd4bbf97e532455976` and the seated-art producer is `21244defe0166d6bb24feac48ad168dccbfa1825`. The observer and tests match across both, and each art variant retains its existing bytes. Each strict build compiled production and passed all 24 selected cases. The four sessions used the same two frozen ZIPs and complete model harness on Kingmaker 2.1.7b with UMM 0.31.1.
+
+| Native comparison | Launch face | Seated brow |
+| --- | --- | --- |
+| Warm interior | 5 passed in 89 s | 5 passed in 79 s |
+| Outdoor move and attack | 19 passed in 118 s | 19 passed in 114 s |
+| Daylight idle | 9 passed in 84 s | 9 passed in 84 s |
+| Trail distance and peak speed | 5.803 m, 3.048 m/s | 5.831 m, 3.048 m/s |
+| Native 10 ft and 25 ft full attacks | Four strike events at each range, eight hits total | Four strike events at each range, seven hits total |
+| Palm contacts and observed gaps | All four palms, 4.58–15.05 mm | All four palms, 4.58–18.00 mm |
+
+All three launch profiles admitted the fixture before any test caster existed. The mansion required the exact live dialog `92fb2c819ba16a24eaa73351e9708523` in `Dialog` mode. Both outdoor profiles required native `Default`, a live controller with no dialog and a closed narrative overlay. The two Default routes start in the admitted callback without requesting automatic Pause. Each route rechecks just before setup. Weapon contact requires both the phase's fixture and the native Default lease with a closed overlay. A lost contact permission is terminal for the request, even if the native mode returns before the next poll. The focused narrative-admission, setup-ownership and contact-ownership cases simulate those losses at the production checks. The four native sessions exercised the successful routes. All four verified the registry, protected installation and owner saves before the dedicated copy was removed.
+
+[Warm and walking launch observations](phase-boundary-matched-baseline.json) · [Warm and walking seated observations](phase-boundary-matched-candidate.json) · [Daylight launch observations](phase-boundary-daylight-baseline.json) · [Daylight seated observations](phase-boundary-daylight-candidate.json) · [Exact launch-art admission](phase-boundary-matched-baseline-admission.json) · [Exact seated-art admission](phase-boundary-matched-candidate-admission.json) · [Daylight launch admission](phase-boundary-daylight-baseline-admission.json) · [Daylight seated admission](phase-boundary-daylight-candidate-admission.json) · [Verified isolated-copy cleanup](phase-boundary-copy-cleanup.json) · [Harness compiler provenance](model-harness-compiler.json)
+
+## Earlier matched observers
 
 The final matched launch-face producer is `75a72e6011caa75df909c674a7c44dd0e13ae4e8` and the seated-face producer is `3a1df37515eea32327468abe1cc76ffc9ea76682`. They use the same observer and retain the exact respective art. Each strict build compiled production and passed all 21 selected domain cases. Sessions `20261201T142944Z-umm-0.31.1-tabletop-s4-kyton-face-matched` and `20261201T143328Z-umm-0.31.1-tabletop-s4-kyton-face-matched` bind each exact ZIP, loaded product DLL and MVID to Kingmaker 2.1.7b, UMM 0.31.1 and complete model-harness DLL `b4677b22eb07a2d26484b1b75ab691d96f416ef7a7701430f41ac87bbacedbd0`. Each phase used a cold process in the dedicated disposable copy. Both transactions verified the registry, owner installation and owner saves before the copy was removed.
 
