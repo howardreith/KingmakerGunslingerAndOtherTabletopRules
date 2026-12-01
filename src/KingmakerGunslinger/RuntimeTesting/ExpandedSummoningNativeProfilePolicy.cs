@@ -1,3 +1,6 @@
+using System;
+using System.Collections.Generic;
+
 namespace KingmakerGunslinger.RuntimeTesting
 {
     // Admission to a save-free first-level fixture must never replace a
@@ -439,6 +442,20 @@ namespace KingmakerGunslinger.RuntimeTesting
                 parameters, reviewPhase) && worldUnits == 0 &&
                 partyCharacters == 0 && crossSceneEntities == 0 && !loadedArea &&
                 !mainCharacter && !importSave && !pendingNewGameUnit && idleSubscribedMenu;
+        }
+
+        internal static IEnumerable<int> AdvanceOwnedKytonDaylight(Func<bool> ownsMode, IEnumerable<int> actions)
+        {
+            using (var steps = actions.GetEnumerator())
+            {
+                while (true)
+                {
+                    if (!ownsMode())
+                        throw new InvalidOperationException("Kyton daylight native Default ownership changed.");
+                    if (!steps.MoveNext()) yield break;
+                    yield return steps.Current;
+                }
+            }
         }
     }
 }

@@ -52,43 +52,8 @@ namespace KingmakerGunslinger.RuntimeTesting
                         ["surveyedTrailOrigin"] = SurveyVector(priorLaneOrigin), ["target"] = SurveyVector(point),
                         ["immediatePosition"] = SurveyVector(owner.Position), ["targetHeading"] = nativeHeading,
                         ["immediateHeading"] = owner.Orientation, ["support"] = floor };
-                    foreach (int frame in SummonOverhaulSettlePartyCamera(owner)) yield return frame;
-                    var camera = TeleportationCastingCamera()?.Camera;
-                    if (camera == null) throw new InvalidOperationException("Native party camera missing.");
-                    float started = Time.realtimeSinceStartup;
-                    var body = owner.View.GetComponentsInChildren<SkinnedMeshRenderer>(true).Single(value =>
-                        value.name == TheropodVisualPolicy.BodyRendererName &&
-                        value.sharedMesh?.name == "KMG_kyton-chain-devil_Original");
-                    foreach (int seconds in new[] { 6, 7, 8 })
-                    {
-                        while (Time.realtimeSinceStartup - started < seconds)
-                        {
-                            Game.Instance.IsPaused = false;
-                            yield return 0;
-                        }
-                        bool visible = body.enabled && body.gameObject.activeInHierarchy && EntityFadedIn(owner) &&
-                            DissolveAmount(owner) <= MotionReviewIntactDissolve;
-                        Vector3 actualFacing = Vector3.ProjectOnPlane(owner.View.transform.forward, Vector3.up).normalized;
-                        bool commandsEmpty = owner.Commands.Empty;
-                        float speed = owner.View.MovementAgent.Velocity.magnitude;
-                        float positionGap = Vector3.Distance(point, owner.Position);
-                        float headingGap = Mathf.Abs(Mathf.DeltaAngle(nativeHeading, owner.Orientation));
-                        bool idle = commandsEmpty && speed < .01f && positionGap <= .035f && headingGap <= 2f;
-                        string capture = visible ? WriteExpandedSummoningPartyCameraCapture(owner, _request.EvidenceDirectory,
-                            "kyton-s4-daylight-idle-" + seconds + "s.png", TheropodVisualPolicy.BodyRendererName) : null;
-                        var row = new JObject { ["sampleSeconds"] = seconds, ["actualSeconds"] = Time.realtimeSinceStartup - started,
-                            ["frame"] = Time.frameCount, ["mesh"] = body.sharedMesh.name, ["visible"] = visible, ["idle"] = idle,
-                            ["position"] = SurveyVector(owner.Position), ["facing"] = SurveyVector(actualFacing),
-                            ["nativeHeading"] = owner.Orientation, ["positionGap"] = positionGap, ["headingGap"] = headingGap,
-                            ["commandsEmpty"] = commandsEmpty, ["movementSpeed"] = speed,
-                            ["rootScale"] = SurveyVector(owner.View.transform.localScale), ["dissolve"] = DissolveAmount(owner),
-                            ["cameraPosition"] = SurveyVector(camera.transform.position), ["cameraForward"] = SurveyVector(camera.transform.forward),
-                            ["cameraFieldOfView"] = camera.fieldOfView, ["capture"] = capture };
-                        frames.Add(row);
-                        Sprint25Check("kyton-s4-daylight-idle-" + seconds + "s", visible && idle &&
-                            capture.Contains("inFrame=true") && capture.Contains("screenLit=true") && capture.Contains("intact=true"),
-                            row, "Fixed settled facing and pose under the lit ordinary native party camera.");
-                    }
+                    foreach (int frame in ExpandedSummoningNativeProfilePolicy.AdvanceOwnedKytonDaylight(() => mode.Current,
+                        CaptureTabletopS4KytonDaylight(owner, point, nativeHeading, frames))) yield return frame;
                 }
                 finally
                 {
@@ -96,6 +61,48 @@ namespace KingmakerGunslinger.RuntimeTesting
                         "kyton-s4-daylight-idle.json"), record.ToString(Formatting.Indented));
                     DisposeExpandedSummoningUnits(fixture.Created, new[] { owner });
                 }
+            }
+        }
+
+        private IEnumerable<int> CaptureTabletopS4KytonDaylight(UnitEntityData owner, Vector3 point,
+            float nativeHeading, JArray frames)
+        {
+            foreach (int frame in SummonOverhaulSettlePartyCamera(owner)) yield return frame;
+            var camera = TeleportationCastingCamera()?.Camera;
+            if (camera == null) throw new InvalidOperationException("Native party camera missing.");
+            float started = Time.realtimeSinceStartup;
+            var body = owner.View.GetComponentsInChildren<SkinnedMeshRenderer>(true).Single(value =>
+                value.name == TheropodVisualPolicy.BodyRendererName &&
+                value.sharedMesh?.name == "KMG_kyton-chain-devil_Original");
+            foreach (int seconds in new[] { 6, 7, 8 })
+            {
+                while (Time.realtimeSinceStartup - started < seconds)
+                {
+                    Game.Instance.IsPaused = false;
+                    yield return 0;
+                }
+                bool visible = body.enabled && body.gameObject.activeInHierarchy && EntityFadedIn(owner) &&
+                    DissolveAmount(owner) <= MotionReviewIntactDissolve;
+                Vector3 actualFacing = Vector3.ProjectOnPlane(owner.View.transform.forward, Vector3.up).normalized;
+                bool commandsEmpty = owner.Commands.Empty;
+                float speed = owner.View.MovementAgent.Velocity.magnitude;
+                float positionGap = Vector3.Distance(point, owner.Position);
+                float headingGap = Mathf.Abs(Mathf.DeltaAngle(nativeHeading, owner.Orientation));
+                bool idle = commandsEmpty && speed < .01f && positionGap <= .035f && headingGap <= 2f;
+                string capture = visible ? WriteExpandedSummoningPartyCameraCapture(owner, _request.EvidenceDirectory,
+                    "kyton-s4-daylight-idle-" + seconds + "s.png", TheropodVisualPolicy.BodyRendererName) : null;
+                var row = new JObject { ["sampleSeconds"] = seconds, ["actualSeconds"] = Time.realtimeSinceStartup - started,
+                    ["frame"] = Time.frameCount, ["mesh"] = body.sharedMesh.name, ["visible"] = visible, ["idle"] = idle,
+                    ["position"] = SurveyVector(owner.Position), ["facing"] = SurveyVector(actualFacing),
+                    ["nativeHeading"] = owner.Orientation, ["positionGap"] = positionGap, ["headingGap"] = headingGap,
+                    ["commandsEmpty"] = commandsEmpty, ["movementSpeed"] = speed,
+                    ["rootScale"] = SurveyVector(owner.View.transform.localScale), ["dissolve"] = DissolveAmount(owner),
+                    ["cameraPosition"] = SurveyVector(camera.transform.position), ["cameraForward"] = SurveyVector(camera.transform.forward),
+                    ["cameraFieldOfView"] = camera.fieldOfView, ["capture"] = capture };
+                frames.Add(row);
+                Sprint25Check("kyton-s4-daylight-idle-" + seconds + "s", visible && idle &&
+                    capture.Contains("inFrame=true") && capture.Contains("screenLit=true") && capture.Contains("intact=true"),
+                    row, "Fixed settled facing and pose under the lit ordinary native party camera.");
             }
         }
 
