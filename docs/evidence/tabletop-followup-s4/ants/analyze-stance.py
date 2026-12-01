@@ -85,8 +85,11 @@ def foot_trace(rows, ordinal):
                 tarsus=foot["tarsus"], tarsusClearance=foot["tarsusFloor"]["clearance"],
                 footBone=foot.get("footBone"),
                 footBoneClearance=(foot.get("footBoneFloor") or {}).get("clearance"),
-                jointToSupport=foot["jointToSupport"], jointToTuck=foot["jointToTuck"],
+                lowerLegParentToSupport=foot.get("lowerLegParentToSupport", foot.get("jointToSupport")),
+                lowerLegParentToTuck=foot.get("lowerLegParentToTuck", foot.get("jointToTuck")),
                 lateral=foot["supportLateralFromRoot"], tuckLateral=foot["sameRigTuckLateralFromRoot"])
+            if "weightedJointWorld" in foot:
+                sample["weightedJointWorld"] = foot["weightedJointWorld"]
         if classification == "planted-window":
             window = [entry for _, entry in observed[center - 2:center + 3]]
             supported = all(entry["sameRigTuckFloor"]["qualified"] and
@@ -109,8 +112,8 @@ def foot_trace(rows, ordinal):
             "tuckPlantWindowsOutsideBand": sum(window["outsideBand"] for window in comparable),
             "maxTuckShiftWhileSupported": max((xz_distance(cell["point"], cell["tuckPoint"])
                     for cell in qualified), default=None),
-            "maxTerminalSegmentLengthChange": max((abs(cell["jointToTuck"] - cell["jointToSupport"])
-                    for cell in compact if "jointToTuck" in cell), default=None),
+            "maxLowerLegParentToSoleDistanceChangeMeters": max((abs(cell["lowerLegParentToTuck"] - cell["lowerLegParentToSupport"])
+                    for cell in compact if "lowerLegParentToTuck" in cell), default=None),
             "trace": compact}
 
 
@@ -125,6 +128,7 @@ def summarize(rows, stage):
             "meshIdentities": sorted({row["mesh"] for row in visible}),
             "unknownRendererFrames": [row["frame"] for row in selected if "feet" not in row],
             "rootTrack": [[row["frame"], row["root"], row["velocity"]] for row in selected],
+            "viewRightTrack": {str(row["frame"]): row["viewRight"] for row in selected if "viewRight" in row},
             "rendererScales": sorted({tuple(row["rendererScale"]) for row in visible}),
             "independentBakeControlFrames": [row["frame"] for row in bake_controls],
             "maxErrorsAgainstWeightedSkinMeters": {
@@ -163,14 +167,19 @@ def main():
     product = args.session / launch["label"] / "product"
     record = {"session": summary["sessionId"], "source": summary["git"],
               "sourceSessionStatus": summary["status"], "scope": "Geometric observations in the actual walk. "
-              "Unknown frames cannot establish contact. The same-rig 10% static tuck is an unpublished geometry probe.",
+              "Unknown frames cannot establish contact. The same-driver tuck is derived from a standing lateral offset "
+              "and is an unpublished geometry probe. The older jointToSupport, jointToTuck and "
+              "maxTerminalSegmentLengthChange fields denote lower-leg-parent-to-sole distances, or their absolute difference.",
               "floorBandMeters": BAND, "fixtures": cohort, "variants": {}}
     for variant in VARIANTS:
         trace = product / f"giant-ant-{variant}-foot-contact.json"
         rows = read(trace)
+        standing, = [row for row in rows if row["stage"] == "standing"]
         record["variants"][variant] = {"rawTraceSha256": sha256(trace),
+            "weightedJointAnchors": {foot["name"]: foot["weightedJointAnchors"] for foot in standing["feet"]
+                                     if "weightedJointAnchors" in foot},
             "stages": {stage: summarize(rows, stage) for stage in STAGES}}
-    args.output.write_text(json.dumps(record, separators=(",", ":")) + "\n", encoding="utf-8")
+    args.output.write_text(json.dumps(record, separators=(",", ":")) + "\n", encoding="utf-8", newline="\n")
 
 
 if __name__ == "__main__":
