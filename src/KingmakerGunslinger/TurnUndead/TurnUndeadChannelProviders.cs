@@ -101,6 +101,22 @@ namespace KingmakerGunslinger.TurnUndead
             return TryGetDonor(unit, out _, requirePermission: false) != null;
         }
 
+        internal bool HasDirectVariantGrantInPreview(UnitDescriptor unit)
+        {
+            // A real native preview can retain the granting fact and omit its directly
+            // granted variant ability. Only an unconditional edge on that very fact
+            // can resolve the missing variant for selection.
+            return Representations.Any(path => path.Wrapper != null && path.HasGrantFacts(unit) &&
+                path.Source.GetComponents<AddFacts>().Any(grant => !grant.DoNotRestoreMissingFacts &&
+                    grant.Facts?.Contains(path.Donor) == true));
+        }
+
+        private bool HasGrantFacts(UnitDescriptor unit)
+        {
+            return RequiredFacts.All(unit.HasFact) && unit.GetFact(Source) is Fact grant &&
+                grant.Active && grant.SourceItem == null;
+        }
+
         private IEnumerable<TurnUndeadChannelRoute> Representations
         {
             get
@@ -138,9 +154,7 @@ namespace KingmakerGunslinger.TurnUndead
             if (caster == null) return null;
             foreach (var path in Representations)
             {
-                if (!path.RequiredFacts.All(caster.HasFact) ||
-                    !(caster.GetFact(path.Source) is Fact grant) || !grant.Active || grant.SourceItem != null)
-                    continue;
+                if (!path.HasGrantFacts(caster)) continue;
                 Ability learned = path.OwnedAbility(caster);
                 if (learned == null) continue;
                 AbilityData donor = learned.Blueprint == path.Donor ? learned.Data : new AbilityData(learned.Data, path.Donor);
@@ -269,9 +283,9 @@ namespace KingmakerGunslinger.TurnUndead
 
         public override bool Check(FeatureSelectionState selection, UnitDescriptor unit, LevelUpState state)
         {
-            // Level-up applies preceding choices to the pending descriptor. A selected
-            // blueprint alone is not evidence that its conditional channel was granted.
-            return Routes.Any(route => route.IsAcquired(unit));
+            if (unit == null) return false;
+            return Routes.Any(route => route.IsAcquired(unit) ||
+                (state?.Unit == unit && route.HasDirectVariantGrantInPreview(unit)));
         }
 
         public override string GetUIText() { return "Channel positive energy"; }

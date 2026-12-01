@@ -1412,7 +1412,7 @@ namespace KmgLoaderCompatHarness
                     independentExtraPoolDonor = isolatedDonor(liveExtraHarm, "Independent_ExtraPool");
                     independentExtraPoolDonor.Parent = null;
                     typeof(BlueprintScriptableObject).GetField("m_AssetGuid", Any)
-                        .SetValue(independentExtraPoolDonor, "1498781efa3f4edf8245c7278b93bea");
+                        .SetValue(independentExtraPoolDonor, "1498781efa3f4edf8245c7278b93bea0");
                     foreach (var extra in new[] { donor, changedExtraHeal })
                     {
                         var original = extra.GetComponent<AbilityResourceLogic>();
@@ -1513,7 +1513,7 @@ namespace KmgLoaderCompatHarness
                     var paladin = Blueprint<BlueprintFeature>(ExpectedSources[1].Feature);
                     var separate = Fresh<BlueprintFeature>("IndependentExtraPoolGrant");
                     typeof(BlueprintScriptableObject).GetField("m_AssetGuid", Any)
-                        .SetValue(separate, "42716cb3c27e4d6fb71adbf193fe1a1");
+                        .SetValue(separate, "42716cb3c27e4d6fb71adbf193fe1a10");
                     var grant = (AddFacts)FreshComponent(typeof(AddFacts), "IndependentExtraPoolGrant");
                     grant.Facts = new BlueprintUnitFact[] { independentExtraPoolDonor };
                     separate.ComponentsArray = new BlueprintComponent[] { grant };
@@ -1597,6 +1597,12 @@ namespace KmgLoaderCompatHarness
                         var active = paths.Select(path => (BlueprintAbility)Member(path, "Donor")).ToArray();
                         row["genericRoutes"] = new JArray(active.Where(extraDonors.Contains).Select(ability => ability.AssetGuid));
                         row["independentExtraPoolAccepted"] = active.Contains(independentExtraPoolDonor);
+                        var independent = paths.FirstOrDefault(path =>
+                            (BlueprintAbility)Member(path, "Donor") == independentExtraPoolDonor);
+                        var independentAction = independent == null ? null : (BlueprintAbility)Member(independent, "Direct");
+                        row["independentGrantBound"] = independentAction != null && feat.ComponentsArray.Any(component =>
+                            component.GetType().FullName == "KingmakerGunslinger.TurnUndead.TurnUndeadChannelGrant" &&
+                            ReferenceEquals(Member(component, "Action"), independentAction));
                         row["independentPool"] = independentExtraPoolDonor.GetComponent<AbilityResourceLogic>().RequiredResource.AssetGuid;
                     }
                     var extraChild = isolatedPaladin == null ? null : (BlueprintAbility)Member(isolatedPaladin, "ExtraMenuChild");
@@ -1678,7 +1684,7 @@ namespace KmgLoaderCompatHarness
                 if (kind == "registryCollision" && !refused("collision")) problems.Add("registryCollision: the registry failure was not contained: " + status);
                 if (kind == "changedPool" && (!refused("of the extra pool") ||
                     !(row["genericRoutes"] is JArray generic) || generic.HasValues ||
-                    (bool?)row["independentExtraPoolAccepted"] != true))
+                    (bool?)row["independentExtraPoolAccepted"] != true || (bool?)row["independentGrantBound"] != true))
                     problems.Add("changedPool: a refused Extra Channel donor escaped into the generic routes: " + row.ToString(Newtonsoft.Json.Formatting.None));
                 // Each restoration term is its own observation (one per object), so a controlled fault on one identified
                 // object can never stand for, or hide, another.
