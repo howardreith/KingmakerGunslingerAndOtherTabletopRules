@@ -1,6 +1,9 @@
 using System;
+using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
+using System.Text;
+using System.Text.RegularExpressions;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
@@ -16,6 +19,14 @@ namespace KingmakerGunslinger.FeatureModules
         // Optional default-ON Turn Undead feat offer; also not a schema change.
         internal const string TurnUndeadId = "turn-undead";
 
+        // Strict JSON tokens for the recovery-only pass. In particular a numeric
+        // exponent requires digits, and quoted text cannot look like a number token.
+        private static readonly Regex RecoveryToken = new Regex(
+            @"\G(?:(?<number>-?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?)|" +
+            @"""(?:[^""\\\x00-\x1F]|\\(?:[""\\/bfnrt]|u[0-9A-Fa-f]{4}))*""|" +
+            @"/\*[\s\S]*?\*/|//[^\r\n]*|" +
+            @"[{}\[\]:,]|true|false|null|[ \t\r\n]+)", RegexOptions.CultureInvariant);
+
         internal static FeatureModuleSettingsState Load(string modPath,
             Action<string> warning = null, Func<DateTime> utcNow = null)
         {
@@ -27,16 +38,8 @@ namespace KingmakerGunslinger.FeatureModules
                     FeatureModuleConfiguration.Defaults, path, "missing-defaults", false);
             try
             {
-                JObject root = JObject.Parse(File.ReadAllText(path));
-                JToken schemaToken = root["schemaVersion"];
-                int schema = schemaToken == null ? 0 : RequireInteger(schemaToken,
-                    "schemaVersion");
-                if (schema > CurrentSchemaVersion)
-                    throw new UnsupportedFeatureModuleSchemaException(
-                        "Unsupported future feature-module settings schema " +
-                        schema + ".");
-                if (schema < 0)
-                    throw new JsonException("Unsupported feature-module settings schema " + schema + ".");
+                JObject root = ReadSettings(File.ReadAllText(path), path);
+                int schema = ReadSchema(root["schemaVersion"], path);
                 bool gunslinger = ReadDefaultOn(root, FeatureModuleConfiguration.GunslingerId);
                 bool acadamae = ReadDefaultOn(root,
                     FeatureModuleConfiguration.AcadamaeGraduateId);
@@ -205,11 +208,163 @@ namespace KingmakerGunslinger.FeatureModules
             return token.Value<bool>();
         }
 
-        private static int RequireInteger(JToken token, string key)
+        private static JObject ReadSettings(string json, string path)
         {
+            try
+            {
+                using (JsonTextReader reader = CreateSettingsReader(json))
+                {
+                    JObject root = JObject.Load(reader);
+                    ReadTrailingCommentsToEnd(reader);
+                    return root;
+                }
+            }
+            catch (JsonReaderException)
+            {
+                // The installed reader may reject a valid JSON number before
+                // returning the object's schema. Inspect it without narrowing
+                // the original number tokens before considering recovery.
+                string newerSchema = FindFutureSchema(json);
+                if (newerSchema != null)
+                    throw NewerSchemaFailure(newerSchema, path);
+                throw;
+            }
+        }
+
+        private static string FindFutureSchema(string json)
+        {
+            var numbers = new List<string>();
+            string normalized = NormalizeRecoveryNumbers(json, numbers);
+            if (normalized == null || numbers.Count == 0) return null;
+
+            try
+            {
+                using (JsonTextReader reader = CreateSettingsReader(normalized))
+                {
+                    if (!reader.Read() || reader.TokenType != JsonToken.StartObject) return null;
+                    int numberIndex = 0;
+                    bool expectSchemaValue = false;
+                    bool sawSchema = false;
+                    string schema = null;
+                    while (reader.Read())
+                    {
+                        // The numeric recovery pass still requires a strict JSON object.
+                        // Only the suffix follows the normal reader's comment convention.
+                        if (reader.TokenType == JsonToken.Undefined ||
+                            reader.TokenType == JsonToken.Comment) return null;
+                        string number = null;
+                        if (reader.TokenType == JsonToken.Integer)
+                        {
+                            if (numberIndex >= numbers.Count) return null;
+                            number = numbers[numberIndex++];
+                        }
+                        if (expectSchemaValue)
+                        {
+                            schema = number;
+                            expectSchemaValue = false;
+                        }
+                        if (reader.TokenType == JsonToken.PropertyName &&
+                            reader.Depth == 1 && (string)reader.Value == "schemaVersion")
+                        {
+                            if (sawSchema) return null;
+                            sawSchema = true;
+                            expectSchemaValue = true;
+                        }
+                        if (reader.TokenType == JsonToken.EndObject && reader.Depth == 0)
+                        {
+                            ReadTrailingCommentsToEnd(reader);
+                            if (numberIndex != numbers.Count ||
+                                string.IsNullOrEmpty(schema)) return null;
+                            foreach (char digit in schema)
+                                if (digit < '0' || digit > '9') return null;
+                            return IsFutureSchema(schema, out _) ? schema : null;
+                        }
+                    }
+                }
+            }
+            catch (JsonReaderException)
+            {
+                return null;
+            }
+            return null;
+        }
+
+        private static void ReadTrailingCommentsToEnd(JsonTextReader reader)
+        {
+            while (reader.Read())
+            {
+                if (reader.TokenType != JsonToken.Comment)
+                    throw new JsonReaderException("Additional text after the feature-module settings object.");
+            }
+        }
+
+        private static JsonTextReader CreateSettingsReader(string json)
+        {
+            // Settings contain no date fields. Unknown JSON strings must not
+            // be converted into timestamps before the schema is classified.
+            return new JsonTextReader(new StringReader(json))
+            {
+                DateParseHandling = DateParseHandling.None
+            };
+        }
+
+        private static string NormalizeRecoveryNumbers(string json, List<string> numbers)
+        {
+            // Keep the original structure, keys, and string values. The same
+            // JSON reader checks structure and escape decoding on the result.
+            var normalized = new StringBuilder(json.Length);
+            char previous = '\0';
+            for (int offset = 0; offset < json.Length;)
+            {
+                Match token = RecoveryToken.Match(json, offset);
+                if (!token.Success) return null;
+                char first = json[offset];
+                offset += token.Length;
+                if (first == ':' && previous != '"') return null;
+                if ((first == '}' || first == ']') && previous == ',') return null;
+                if (" \t\r\n".IndexOf(first) < 0) previous = first;
+
+                if (token.Groups["number"].Success)
+                {
+                    numbers.Add(token.Value);
+                    normalized.Append('0');
+                }
+                else
+                    normalized.Append(json, token.Index, token.Length);
+            }
+            return normalized.ToString();
+        }
+
+        private static int ReadSchema(JToken token, string path)
+        {
+            if (token == null) return 0;
             if (token.Type != JTokenType.Integer)
-                throw new JsonException("Feature-module key '" + key + "' must be integer.");
-            return token.Value<int>();
+                throw new JsonException("Feature-module key 'schemaVersion' must be integer.");
+
+            // Preserve the found value even when it cannot fit in an Int32.
+            string found = token.ToString(Formatting.None);
+            if (found.StartsWith("-", StringComparison.Ordinal))
+                throw new JsonException("Unsupported feature-module settings schema " + found + ".");
+            int schema;
+            if (IsFutureSchema(found, out schema))
+                throw NewerSchemaFailure(found, path);
+            return schema;
+        }
+
+        private static bool IsFutureSchema(string found, out int schema)
+        {
+            return !int.TryParse(found, NumberStyles.None, CultureInfo.InvariantCulture,
+                out schema) || schema > CurrentSchemaVersion;
+        }
+
+        private static UnsupportedFeatureModuleSchemaException NewerSchemaFailure(string found, string path)
+        {
+            return new UnsupportedFeatureModuleSchemaException(
+                "Found feature-module settings schema " + found +
+                " at '" + Path.GetFullPath(path) + "'. This build supports schema " +
+                CurrentSchemaVersion.ToString(CultureInfo.InvariantCulture) +
+                ". Keep the newer file. To start with defaults, move it to a backup " +
+                "location or rename it so FeatureModules.json is absent, then restart the game.");
         }
 
         private sealed class UnsupportedFeatureModuleSchemaException : JsonException

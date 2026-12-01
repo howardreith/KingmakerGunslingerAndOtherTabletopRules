@@ -729,26 +729,27 @@ failed write.
 
 ### Downgrading after running a newer build
 
-`FeatureModules.json` records the schema version that wrote it. A build
-**refuses to load** when it finds a settings schema newer than the one it
-understands, rather than guessing what the unknown keys mean. So if you run
-a newer Gunslinger build and then roll back to an older one, the older build
-will not start, and Unity Mod Manager will show no Mr. Bard's Tabletop Rules Expansion panel. The log
-line is `[bootstrap][load.failed]`.
+`FeatureModules.json` records its schema version. Before launching an older
+build for the first time, close the game and preserve the newer file by moving
+it to a backup location or renaming it. Leave `FeatureModules.json` absent to
+start with default settings.
 
-This is deliberate: silently reinterpreting a newer settings file could
-enable or disable content behind your back. To recover, keep a copy of your
-settings and let the older build recreate the file:
+Builds containing the detailed POL-03 diagnostic refuse an intact newer-schema
+file and report both schema versions and the exact path under
+`[bootstrap][load.failed]`. A legacy build such as v0.0.198 emits its shorter
+refusal if it can parse both the file and the schema number. If legacy parsing
+fails, it can continue with defaults through malformed-file recovery.
+
+To rename the file from Command Prompt:
 
 ```
-cd "<game>\Mods\KingmakerGunslinger"
-move FeatureModules.json FeatureModules.json.from-newer-build
+ren "<game>\Mods\KingmakerGunslinger\FeatureModules.json" "FeatureModules.json.from-newer-build"
 ```
 
-The older build then starts with all modules enabled and writes a fresh file
-at its own schema. Your original stays beside it, so you can read your
-previous choices and re-tick the boxes, and it is still there if you upgrade
-again. Do not delete it until you have done so.
+Replace `<game>` with the absolute game folder. If that backup name already
+exists, use a different name. All modules start enabled. Saving settings creates
+a file at the installed build's schema. Keep the backup so you can read your
+previous choices or restore them when you return to a build that supports that schema.
 
 The Teleportation exploration-guard checkpoint passed its 26 module boundary
 configurations (897 assertions), plus desktop/gamepad casting and
