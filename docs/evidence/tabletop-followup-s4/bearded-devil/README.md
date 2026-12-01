@@ -27,3 +27,5 @@ Provisional owner choice: accept the walking lift at gameplay scale or ask for a
 [Measured native assertions](native-carry-and-contact.json) · [Baseline session](baseline-session.json) · [Candidate session](candidate-session.json) · [Export identities](export-identity.json) · [Walking provenance](walking.png.json) · [Strike provenance](strike.png.json)
 
 The final model session used a fresh copy without an active Mods directory at intake. Its cleanup verified host restoration across all sessions on that copy and removed it. [Copy lifecycle](model-copy-lifecycle.json).
+
+[Strict baseline admission](baseline-admission.json) and [strict candidate admission](candidate-admission.json) identify the actual development receipts and compile references.

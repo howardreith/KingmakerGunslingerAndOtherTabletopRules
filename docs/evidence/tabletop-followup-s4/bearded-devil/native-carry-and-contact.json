@@ -20,7 +20,12 @@
                                           "sprint32-execution"
                                       ],
                      "selectedAssertionStatuses":  {
-
+                                                       "sprint32-sprint34-body-bearded-devil-0":  "PASS",
+                                                       "sprint32-sprint34-body-bearded-devil-1":  "PASS",
+                                                       "sprint32-sprint34-private-pair-bearded-devil":  "PASS",
+                                                       "sprint32-sprint34-move-bearded-devil":  "PASS",
+                                                       "sprint32-sprint34-native-contact-bearded-devil-False":  "PASS",
+                                                       "sprint32-sprint34-glaive-measured-contact":  "FAIL"
                                                    },
                      "movement":  {
                                       "start":  [
@@ -117,7 +122,14 @@
                                      "sprint32-execution"
                                  ],
                 "selectedAssertionStatuses":  {
-
+                                                  "sprint32-sprint34-body-bearded-devil-0":  "PASS",
+                                                  "sprint32-sprint34-body-bearded-devil-1":  "PASS",
+                                                  "sprint32-sprint34-private-pair-bearded-devil":  "PASS",
+                                                  "sprint32-sprint34-move-bearded-devil":  "PASS",
+                                                  "sprint32-sprint34-native-contact-bearded-devil-False":  "PASS",
+                                                  "sprint32-sprint34-glaive-measured-contact":  "PASS",
+                                                  "sprint32-sprint34-native-contact-bearded-devil-True":  "PASS",
+                                                  "sprint32-sprint34-body-cleanup-bearded-devil":  "PASS"
                                               },
                 "movement":  {
                                  "start":  [
@@ -264,7 +276,14 @@
 
                                  ],
                 "selectedAssertionStatuses":  {
-
+                                                  "sprint32-sprint34-body-bearded-devil-0":  "PASS",
+                                                  "sprint32-sprint34-body-bearded-devil-1":  "PASS",
+                                                  "sprint32-sprint34-private-pair-bearded-devil":  "PASS",
+                                                  "sprint32-sprint34-move-bearded-devil":  "PASS",
+                                                  "sprint32-sprint34-native-contact-bearded-devil-False":  "PASS",
+                                                  "sprint32-sprint34-glaive-measured-contact":  "PASS",
+                                                  "sprint32-sprint34-native-contact-bearded-devil-True":  "PASS",
+                                                  "sprint32-sprint34-body-cleanup-bearded-devil":  "PASS"
                                               },
                 "movement":  {
                                  "start":  [
