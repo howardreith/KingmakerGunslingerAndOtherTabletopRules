@@ -142,10 +142,11 @@ def analyze_stage(stage):
 
 def main():
     path, out = map(Path, sys.argv[1:])
-    data = path.read_bytes()
+    data = path.read_bytes().replace(b"\r\n", b"\n")
     source = json.loads(data.decode("utf-8-sig"))
     result = {"session": source["session"], "producer": source["source"],
-              "scopedInputSha256": hashlib.sha256(data).hexdigest(), "tripods": TRIPODS,
+              "scopedInputSha256": hashlib.sha256(data).hexdigest(), "inputLineEndings": "LF, as stored in Git",
+              "tripods": TRIPODS,
               "method": "Kinematic roles use advancing root and both stable tarsus and native driven joint, independent "
                         "of sole altitude. Opposing two-of-three classifications identify the two authoring tripods. "
                         "Only consecutive observed Unity frames are included. This resolves the sampled kinematic "
