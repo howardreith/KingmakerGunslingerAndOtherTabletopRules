@@ -1,0 +1,26 @@
+{
+  "name": "tabletop-s3-suggestion-present",
+  "compatibilityProfile": "gunslinger-cowwithhat-suggestion",
+  "suggestionMode": "present",
+  "description": "RISK-07 save-free pinned Suggestion profile: read both final effect links, then observe their native calls during the existing Suggestion application, damage and expiry phase.",
+  "ownerMods": ["CallOfTheWild", "CowWithHatsCustomSpellsMod"],
+  "fixtureSaves": [],
+  "launches": [
+    {
+      "label": "provider-present",
+      "requiredHarnessObservation": "kmgSuggestionEffects_bound-links-and-damage-removal",
+      "gameArguments": ["locale=enGB"],
+      "expectLog": {"present": ["[blueprints][initialize.complete]", "active;version=1.4.5"], "absent": ["[initialize.failed]"]},
+      "harness": {"steps": [
+        {"op": "expectMods", "match": "KingmakerGunslinger,CallOfTheWild,CowWithHatsCustomSpellsMod,KmgLoaderCompatHarness"},
+        {"op": "kmgInitialization", "label": "create", "expect": "completed"},
+        {"op": "kmgSuggestionEffects", "label": "bound-links-and-damage-removal", "match": "present", "timeoutSeconds": 300}
+      ]},
+      "product": {
+        "scenario": "disposable-expanded-summoning-sprint32-native-review",
+        "parameters": {"reviewPhase": "suggestion-terminals"},
+        "timeoutSeconds": 750
+      }
+    }
+  ]
+}

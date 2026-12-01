@@ -2011,6 +2011,7 @@ namespace KingmakerGunslinger.DomainTests
             Case("loader-compat-probe.throwing-probe-ended-and-released", LoaderCompatProbeLifecycleTests.ProbeThatThrowsIsEndedAndReleased),
             Case("loader-compat-probe.one-failing-cleanup-does-not-stop-others", LoaderCompatProbeLifecycleTests.OneFailingCleanupDoesNotStopTheOthers),
             Case("loader-compat-probe.cleanup-failure-cannot-pass", LoaderCompatProbeLifecycleTests.CleanupFailureCannotPass),
+            Case("loader-compat-probe.suggestion-exact-fx-attribution", LoaderCompatProbeLifecycleTests.SuggestionFxRequiresTheExactRecipientAndPrefab),
             Case("loader-compat-probe.next-probe-only-after-isolation-restored", LoaderCompatProbeLifecycleTests.NextProbeStartsOnlyAfterIsolationIsRestored),
             Case("archetype-steady-aim.observer-exact-weapon-and-state", SteadyAimRouteObservationTests.RejectsSubstitutionAndLateRemoval),
             Case("archetype-steady-aim.observer-requires-completion-before-cleanup", SteadyAimRouteObservationTests.RequiresFinishedCommandAndItsPreCleanupSnapshot),

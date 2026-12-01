@@ -254,7 +254,8 @@ function Get-LcTreeManifest([string]$Directory) {
 # the admitted archive's), then swapped in; any failure before the swap leaves the previous Mods untouched, and a failed
 # swap restores it. The admitted private copy is removed in every outcome; after a swap its removal is part of the rollback
 # scope, so a cleanup failure restores the previous Mods.
-function Set-LcGameCopyMods($Paths, [string[]]$OwnerMods, $Admitted, [string]$HarnessDir) {
+function Set-LcGameCopyMods($Paths, [string[]]$OwnerMods, $Admitted, [string]$HarnessDir,
+    [scriptblock]$VerifyMods) {
     # The owner set is checked before anything is prepared: the product never comes from it, and every named mod exists.
     foreach ($name in @($OwnerMods | Where-Object { $_ })) {
         if ($name -eq 'KingmakerGunslinger') { throw 'The product comes from the candidate ZIP, never the owner set.' }
@@ -297,6 +298,7 @@ function Set-LcGameCopyMods($Paths, [string[]]$OwnerMods, $Admitted, [string]$Ha
             if ($preparedDllSha256 -cne [string]$Admitted.dllSha256) { throw 'The prepared candidate DLL is not the admitted DLL; nothing was staged.' }
             $preparedManagerVersion = (Get-Content -LiteralPath (Join-Path $product 'Info.json') -Raw | ConvertFrom-Json).ManagerVersion
             $preparedHarnessSha256 = Get-LcSha256 (Join-Path $harnessTarget 'KmgLoaderCompatHarness.dll')
+            if ($VerifyMods) { [void](& $VerifyMods $preparing) }
             # The previous tree is kept until the destination check after the swap and the removal of the admitted private
             # copy (its last read was before the swap) have both succeeded; any failure from the swap through that cleanup
             # moves the new tree back and restores the previous one, and the restoration is verified before it is reported.
@@ -310,6 +312,7 @@ function Set-LcGameCopyMods($Paths, [string[]]$OwnerMods, $Admitted, [string]$Ha
                 Move-Item -LiteralPath $preparing -Destination $Paths.ModsDir
                 $placed = $true
                 if ((Get-LcSha256 (Join-Path $Paths.ModsDir 'KingmakerGunslinger\KingmakerGunslinger.dll')) -cne $preparedDllSha256) { throw 'The staged candidate DLL is not the admitted DLL.' }
+                if ($VerifyMods) { [void](& $VerifyMods $Paths.ModsDir) }
                 $copyCleanupAttempted = $true
                 Remove-LcAdmittedCopy $Admitted
             }
@@ -349,6 +352,16 @@ function Get-LcReportValue($Object, [string]$Name) {
     # The unary comma keeps an array (empty and single-element included) as one value through the function
     # pipeline, so the report preserves each field's JSON type and cardinality.
     return , $property.Value
+}
+
+function Test-LcRequiredHarnessObservation($Result, [string]$Name) {
+    if ((Get-LcReportValue $Result 'status') -cne 'passed' -or
+        (Get-LcReportValue $Result 'isolationRestored') -ne $true) { return $false }
+    $observation = Get-LcReportValue $Result $Name
+    $terminal = Get-LcReportValue $observation 'termination'
+    return ((Get-LcReportValue $terminal 'passed') -eq $true -and
+        (Get-LcReportValue $terminal 'isolationRestored') -eq $true -and
+        ([string](Get-LcReportValue $terminal 'step')).EndsWith("|$Name", [StringComparison]::Ordinal))
 }
 function Get-LcReportHead($SummaryData) {
     $head = [ordered]@{}

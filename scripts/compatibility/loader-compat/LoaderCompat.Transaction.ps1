@@ -101,7 +101,7 @@ function Enter-LcSessionForAdmission($Admitted, [string]$SessionId) {
     catch { Remove-LcAdmittedCopy $Admitted; throw }
 }
 
-function Assert-LcSessionInputs([string]$CandidateZip, [string]$HarnessDir, [string]$DevelopmentPurpose, [switch]$HistoricalReleaseControl, [string]$HistoricalReleaseVersion) {
+function Assert-LcSessionInputs([string]$CandidateZip, [string]$HarnessDir, [string]$DevelopmentPurpose, [switch]$HistoricalReleaseControl, [string]$HistoricalReleaseVersion, [string]$ProducerRoot) {
     if (-not $CandidateZip -or -not (Test-Path -LiteralPath $CandidateZip -PathType Leaf)) { throw "Candidate ZIP not found: $CandidateZip. Nothing was acquired." }
     # Cheap prerequisites first: the harness files.
     foreach ($name in @('KmgLoaderCompatHarness.dll', 'Info.json')) {
@@ -122,6 +122,7 @@ function Assert-LcSessionInputs([string]$CandidateZip, [string]$HarnessDir, [str
         '-PackagePath', $CandidateZip, '-AdmittedCopyDirectory', $copyDirectory)
     if (-not [string]::IsNullOrEmpty($DevelopmentPurpose)) { $arguments += @('-DevelopmentPurpose', $DevelopmentPurpose) }
     if ($HistoricalReleaseControl) { $arguments += @('-HistoricalReleaseVersion', $HistoricalReleaseVersion) }
+    if ($ProducerRoot) { $arguments += @('-ProducerRoot', $ProducerRoot) }
     $previous = $ErrorActionPreference; $ErrorActionPreference = 'Continue'
     try { $admissionOutput = @(& powershell.exe @arguments 2>&1 | ForEach-Object { "$_" }) }
     finally { $ErrorActionPreference = $previous }

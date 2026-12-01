@@ -43,6 +43,9 @@ param(
     # The development purpose the candidate was built for (development candidates), and the explicit marker for a
     # historical release control (package contract only).
     [string]$CandidateDevelopmentPurpose,
+    # Explicit worktree-local references for the pinned, save-free Suggestion profile.
+    [string]$SuggestionReferenceRoot,
+    [string]$SuggestionCandidateProducerRoot,
     [switch]$HistoricalReleaseControl,
     [string]$HarnessDir,
     [string]$GameCopy = 'C:\Dev\KingmakerGunslingerLab\game-copies\loader-compat',
@@ -62,6 +65,7 @@ param(
 )
 
 . (Join-Path $PSScriptRoot 'LoaderCompat.Common.ps1')
+. (Join-Path $PSScriptRoot 'SuggestionProfile.Intake.ps1')
 
 if ($Report) {
     if ($Report -notmatch '^[0-9]{8}T[0-9]{6}Z-[A-Za-z0-9.\-]+$') { throw '-Report takes a session id such as 20261121T171410Z-umm-0.31.1-spear-bootstrap-simulated.' }
@@ -147,7 +151,14 @@ if ($SafetyTests) {
 foreach ($required in @('SessionFile', 'LoaderProfile', 'CandidateZip', 'HarnessDir')) {
     if (-not $PSBoundParameters.ContainsKey($required)) { throw "-$required is required." }
 }
-$session = Get-Content -LiteralPath $SessionFile -Raw | ConvertFrom-Json
+$sessionDocument = Read-LcJSONDocument $SessionFile
+$session = $sessionDocument.value
+$repoRoot = Split-Path (Split-Path (Split-Path $PSScriptRoot))
+$suggestionSelected = Select-LcSuggestionRoute $sessionDocument $SuggestionReferenceRoot $SuggestionCandidateProducerRoot
+if ($suggestionSelected -and $LoaderProfile -cne 'umm-0.31.1') {
+    throw 'The two pinned Suggestion recipes require the qualified UMM 0.31.1 loader profile.'
+}
+$suggestionHarness = if ($suggestionSelected) { Read-LcSuggestionHarnessBuild $HarnessDir $repoRoot } else { $null }
 $copyRoot = Assert-LcGameCopy $GameCopy
 $paths = Get-LcCopyPaths $copyRoot
 $sessionId = [DateTime]::UtcNow.ToString('yyyyMMddTHHmmssZ') + '-' + $LoaderProfile + '-' + $session.name
@@ -155,12 +166,21 @@ $evidence = Join-Path $script:LcEvidenceRoot $sessionId
 $profileDir = Join-Path $evidence 'profile'
 
 # Everything checkable is checked before anything is acquired.
-$admitted = Assert-LcSessionInputs $CandidateZip $HarnessDir $CandidateDevelopmentPurpose -HistoricalReleaseControl:$HistoricalReleaseControl -HistoricalReleaseVersion $HistoricalReleaseVersion
+$admitted = Assert-LcSessionInputs $CandidateZip $HarnessDir $CandidateDevelopmentPurpose -HistoricalReleaseControl:$HistoricalReleaseControl -HistoricalReleaseVersion $HistoricalReleaseVersion -ProducerRoot $SuggestionCandidateProducerRoot
+$suggestionIntake = $null
+try {
+    if ($suggestionSelected) {
+        $suggestionIntake = Resolve-LcSuggestionIntake $sessionDocument $paths $admitted $SuggestionReferenceRoot $repoRoot
+        $suggestionIntake.harness = $suggestionHarness
+    }
+}
+catch { Remove-LcAdmittedCopy $admitted; throw }
 $summary = [ordered]@{ sessionId = $sessionId; session = $session.name; loaderProfile = $LoaderProfile
     candidateZip = $CandidateZip; candidateZipSha256 = [string]$admitted.packageSha256; candidateDllSha256 = [string]$admitted.dllSha256; gameCopy = $copyRoot
     admission = [ordered]@{ mode = [string]$admitted.admissionMode; version = [string]$admitted.version; producerCommit = [string]$admitted.producerCommit
         releaseTag = $admitted.releaseTag; packageSha256 = [string]$admitted.packageSha256; dllSha256 = [string]$admitted.dllSha256; dllMvid = [string]$admitted.dllMvid }
     git = (& git -C (Split-Path (Split-Path (Split-Path $PSScriptRoot))) rev-parse HEAD); launches = @(); status = 'started' }
+if ($suggestionIntake) { $summary.suggestionIntake = $suggestionIntake }
 # A busy host or a refused acquisition stops the session before staging; the admitted private copy is removed then.
 # One journaled transaction for the whole session: the shared runtime lease (compatibility.lock) and the private
 # loader-compat lock. From here on every fallible step is inside the try, whose finally completes or retains it.
@@ -172,6 +192,7 @@ $summary.transactionId = $journal.transactionId
 $hostError = $false
 $verdict = $null
 try {
+    if ($suggestionIntake) { $summary.suggestionLeaseAcquiredUtc = [DateTime]::UtcNow.ToString('o') }
     New-Item -ItemType Directory -Force -Path $evidence, (Join-Path $profileDir 'Saved Games') | Out-Null
     $intake = Save-LcIntake $journal
     $summary.ownerSaveFiles = $intake.savesCount
@@ -182,7 +203,8 @@ try {
 
     Initialize-LcGameCopy $paths
     $summary.loaderInstall = Install-LcLoaderProfile $paths $LoaderProfile
-    $summary.stagedMods = Set-LcGameCopyMods $paths @($session.ownerMods) $admitted $HarnessDir
+    $verifyModSet = if ($suggestionIntake) { { param($mods) Verify-LcSuggestionModSet $mods $suggestionIntake } } else { $null }
+    $summary.stagedMods = Set-LcGameCopyMods $paths @($session.ownerMods) $admitted $HarnessDir -VerifyMods $verifyModSet
     # The product's guarded request must name the staged candidate's own version.
     $candidateVersion = [string](Get-Content -LiteralPath (Join-Path $paths.ModsDir 'KingmakerGunslinger\Info.json') -Raw | ConvertFrom-Json).Version
     $summary.candidateVersion = $candidateVersion
@@ -292,9 +314,14 @@ try {
             if (@($identity.harmony2).Count -ne 1 -or $identity.harmony2[0].sha256 -ne $expectedHarmony2) { $record.problems += 'in-process 0Harmony is not exactly the profile file' }
             if ($identity.harmony12.sha256 -ne $expectedHarmony12) { $record.problems += 'in-process 0Harmony12 is not the profile file' }
             if ($record.identity.productSha256 -ne $expectedProduct) { $record.problems += 'in-process product DLL is not the candidate' }
+            if ($suggestionIntake) {
+                try { $record.suggestionProviders = @(Read-LcSuggestionLoadedProviders $identity $suggestionIntake $paths.ModsDir) }
+                catch { $record.problems += $_.Exception.Message }
+            }
         } else { $record.problems += 'no in-process loader identity was recorded' }
 
         $harnessResultPath = Join-Path $launchDir 'harness\harness-result.json'
+        $harnessResult = $null
         if (Test-Path -LiteralPath $harnessResultPath) {
             $harnessResult = Get-Content -LiteralPath $harnessResultPath -Raw | ConvertFrom-Json
             $record.harness = $harnessResult.status
@@ -331,6 +358,14 @@ try {
                 $record.problems += 'profile isolation was not confirmed'
             }
         } else { $record.problems += 'no harness result' }
+        $requiredObservation = [string](Get-LcReportValue $launch 'requiredHarnessObservation')
+        if ($requiredObservation -and -not (Test-LcRequiredHarnessObservation $harnessResult $requiredObservation)) {
+            $record.problems += "required harness observation missing or failed: $requiredObservation"
+        }
+        if ($suggestionIntake -and $suggestionIntake.mode -ceq 'present' -and
+            -not (Test-LcSuggestionEffectAttribution $harnessResult $requiredObservation)) {
+            $record.problems += 'the required provider-present observation lacks matching native view and prefab attribution'
+        }
         if ($product) {
             $productResultPath = Join-Path $productEvidence 'runtime-result.json'
             if (Test-Path -LiteralPath $productResultPath) {

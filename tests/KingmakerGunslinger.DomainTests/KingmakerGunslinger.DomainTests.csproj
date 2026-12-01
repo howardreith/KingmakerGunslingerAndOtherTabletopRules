@@ -620,6 +620,7 @@
     <Compile Include="MotionSessionLifecycleTests.cs" />
     <Compile Include="SummoningPublicationBoundaryTests.cs" />
     <Compile Include="..\..\tools\LoaderCompatHarness\ProbeLifecycle.cs"><Link>LoaderCompatHarness\ProbeLifecycle.cs</Link></Compile>
+    <Compile Include="..\..\tools\LoaderCompatHarness\SuggestionFxAttribution.cs"><Link>LoaderCompatHarness\SuggestionFxAttribution.cs</Link></Compile>
     <Compile Include="..\..\tools\LoaderCompatHarness\DeadeyeRearmObservation.cs"><Link>LoaderCompatHarness\DeadeyeRearmObservation.cs</Link></Compile>
     <Compile Include="..\..\tools\LoaderCompatHarness\TrumpetCueVerdict.cs"><Link>LoaderCompatHarness\TrumpetCueVerdict.cs</Link></Compile>
     <Compile Include="..\..\tools\LoaderCompatHarness\GhaeleAttribution.cs"><Link>LoaderCompatHarness\GhaeleAttribution.cs</Link></Compile>

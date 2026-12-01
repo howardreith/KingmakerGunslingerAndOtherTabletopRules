@@ -3,6 +3,7 @@ param(
     [Parameter(Mandatory = $true)][string]$PackagePath,
     [string]$DevelopmentPurpose,
     [string]$HistoricalReleaseVersion,
+    [string]$ProducerRoot,
     [Parameter(Mandatory = $true)][string]$AdmittedCopyDirectory
 )
 # Candidate admission for the loader harness, in its own process with every value passed as a bound parameter: the same
@@ -10,8 +11,25 @@ param(
 # Writes the admitted identity as one JSON line.
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
-$repository = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..\..'))
-. (Join-Path $repository 'scripts\RuntimeHarness.Common.ps1')
+$readerRepository = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..\..'))
+$repository = $readerRepository
+if ($ProducerRoot) {
+    if (-not $DevelopmentPurpose -or $HistoricalReleaseVersion) {
+        throw 'A separate producer worktree is only valid for a development candidate.'
+    }
+    $repository = (Resolve-Path -LiteralPath $ProducerRoot).Path
+    $root = & git -C $repository rev-parse --show-toplevel
+    if ($LASTEXITCODE -ne 0 -or [IO.Path]::GetFullPath($root) -ine $repository) {
+        throw 'The candidate producer must name the root of a worktree.'
+    }
+    $readerGit = & git -C $readerRepository rev-parse --path-format=absolute --git-common-dir
+    if ($LASTEXITCODE -ne 0) { throw 'The reader repository could not be identified.' }
+    $producerGit = & git -C $repository rev-parse --path-format=absolute --git-common-dir
+    if ($LASTEXITCODE -ne 0 -or $readerGit -ine $producerGit) {
+        throw 'The candidate producer must be a worktree of this repository.'
+    }
+}
+. (Join-Path $readerRepository 'scripts\RuntimeHarness.Common.ps1')
 $admission = if ($HistoricalReleaseVersion) {
     Read-KmgHistoricalReleasePackage -PackagePath $PackagePath -RepositoryRoot $repository -Version $HistoricalReleaseVersion
 } else {
