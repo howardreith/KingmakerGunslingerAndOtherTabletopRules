@@ -8,6 +8,7 @@ using Kingmaker.GameModes;
 using Kingmaker.UnitLogic;
 using Kingmaker.UnitLogic.Commands;
 using Kingmaker.View;
+using KingmakerGunslinger.Spells.Teleportation;
 using KingmakerGunslinger.Summoning;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
@@ -33,6 +34,7 @@ namespace KingmakerGunslinger.RuntimeTesting
             var before = modes?.ToArray();
             var dialog = game.DialogController;
             var admittedDialog = dialog?.Dialog;
+            var targeting = game.SelectedAbilityHandler;
             bool recordedIntake = false, recordedLoss = false;
             var ownership = new ExpandedSummoningNativeProfilePolicy.KytonComparisonOwnership(phase, boundary =>
             {
@@ -50,13 +52,18 @@ namespace KingmakerGunslinger.RuntimeTesting
                 bool overlayAbsent = !checkOverlay || (sameWorld && sameMode && sameNarrative && Cleanup2NoNarrativeOverlay());
                 bool narrativeAdmitted = ExpandedSummoningNativeProfilePolicy.KytonNarrativeAdmitted(
                     phase, liveDialog != null, liveDialog?.Dialog?.AssetGuid, overlayAbsent);
-                bool owned = sameWorld && sameAnchor && sameMode && sameNarrative && narrativeAdmitted;
+                var liveTargeting = game.SelectedAbilityHandler;
+                bool inputAdmitted = sameWorld && ExpandedSummoningNativeProfilePolicy.KytonInputAdmitted(
+                    ReferenceEquals(liveTargeting, targeting), liveTargeting?.Ability != null,
+                    TeleportationConfirmationSurface.UnrelatedModalShown());
+                bool owned = sameWorld && sameAnchor && sameMode && sameNarrative && narrativeAdmitted && inputAdmitted;
                 if ((!recordedIntake && owned) || (!recordedLoss && !owned))
                 {
                     var row = new JObject { ["phase"] = phase, ["boundary"] = boundary, ["frame"] = Time.frameCount, ["actualMode"] = game.CurrentMode.ToString(),
                         ["expectedMode"] = expected.ToString(), ["owned"] = owned, ["sameWorld"] = sameWorld,
                         ["sameAnchorAndScene"] = sameAnchor, ["sameModeStack"] = sameMode, ["sameNarrativeReferences"] = sameNarrative,
                         ["narrativeAdmitted"] = narrativeAdmitted, ["overlayAbsent"] = checkOverlay ? (bool?)overlayAbsent : null,
+                        ["inputAdmitted"] = inputAdmitted,
                         ["admittedDialogControllerPresent"] = dialog != null, ["admittedDialog"] = admittedDialog?.AssetGuid,
                         ["liveDialog"] = liveDialog?.Dialog?.AssetGuid, ["fixtureCreated"] = _sprint25Fixture != null };
                     RuntimeTestResultWriter.WriteAtomic(Path.Combine(_request.EvidenceDirectory,
@@ -115,7 +122,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                 {
                     RuntimeTestResultWriter.WriteAtomic(Path.Combine(_request.EvidenceDirectory,
                         "kyton-s4-daylight-idle.json"), record.ToString(Formatting.Indented));
-                    DisposeExpandedSummoningUnits(fixture.Created, new[] { owner });
+                    DisposeExpandedSummoningUnits(fixture.Created, new[] { owner }, fixture);
                 }
             }
             finally { mode.Release(restorePause: _kytonComparisonMode.Current("daylight cleanup")); }
@@ -213,7 +220,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                     ["area"] = Game.Instance.CurrentlyLoadedArea?.AssetGuid, ["frames"] = frames };
                 RuntimeTestResultWriter.WriteAtomic(Path.Combine(_request.EvidenceDirectory,
                     "kyton-s4-interior.json"), receipt.ToString(Formatting.Indented));
-                DisposeExpandedSummoningUnits(fixture.Created, new[] { owner });
+                DisposeExpandedSummoningUnits(fixture.Created, new[] { owner }, fixture);
             }
         }
 

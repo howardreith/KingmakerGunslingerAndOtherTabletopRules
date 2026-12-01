@@ -473,6 +473,29 @@ namespace KingmakerGunslinger.RuntimeTesting
                 liveDialog == null && overlayAbsent;
         }
 
+        internal static bool KytonInputAdmitted(bool exactHandler, bool selectionPresent, bool unrelatedModalShown)
+            => exactHandler && !selectionPresent && !unrelatedModalShown;
+
+        internal static bool TickFixtureDestroyer(Func<bool> ownsWorld, Action tick)
+        {
+            if (!ownsWorld()) return false;
+            tick();
+            return true;
+        }
+
+        internal static int RemoveOwnedCreation<T>(IList<T> queue, object actor, object scene,
+            Func<T, object> entity, Func<T, object> target)
+        {
+            int removed = 0;
+            for (int i = queue.Count - 1; i >= 0; i--)
+            {
+                if (!ReferenceEquals(entity(queue[i]), actor) || !ReferenceEquals(target(queue[i]), scene)) continue;
+                queue.RemoveAt(i);
+                removed++;
+            }
+            return removed;
+        }
+
         internal sealed class KytonComparisonOwnership
         {
             private readonly string _phase;

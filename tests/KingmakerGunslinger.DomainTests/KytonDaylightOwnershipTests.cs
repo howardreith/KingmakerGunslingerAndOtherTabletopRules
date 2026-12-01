@@ -218,6 +218,76 @@ namespace KingmakerGunslinger.DomainTests
             }
         }
 
+        internal static void WithdrawsOnlyTheQueuedCaster()
+        {
+            var caster = new object();
+            var scene = new object();
+            var otherScene = new object();
+            var first = Tuple.Create(new object(), scene);
+            var last = Tuple.Create(new object(), scene);
+            var wrongScene = Tuple.Create(caster, otherScene);
+            var pending = new List<Tuple<object, object>> { first, Tuple.Create(caster, scene), wrongScene, last };
+            int removed = ExpandedSummoningNativeProfilePolicy.RemoveOwnedCreation(pending, caster, scene,
+                entry => entry.Item1, entry => entry.Item2);
+            Assertions.True(removed == 1 && pending.SequenceEqual(new[] { first, wrongScene, last }),
+                "Only the exact owned actor and scene entry are withdrawn, preserving the order of unrelated creation entries.");
+        }
+
+        internal static void IteratorTeardownRefusesReplacementDestroyer()
+        {
+            foreach (bool changeWorld in new[] { false, true })
+            {
+                object admitted = new object(), current = admitted;
+                int originalPending = 1, replacementPending = 1, hooks = 1;
+                bool? ticked = null;
+                IEnumerable<int> Observe()
+                {
+                    try { yield return 0; }
+                    finally
+                    {
+                        ticked = ExpandedSummoningNativeProfilePolicy.TickFixtureDestroyer(
+                            () => ReferenceEquals(admitted, current), () =>
+                            {
+                                if (ReferenceEquals(admitted, current)) originalPending--;
+                                else replacementPending--;
+                            });
+                        hooks--;
+                    }
+                }
+                using (var observer = Observe().GetEnumerator())
+                {
+                    Assertions.True(observer.MoveNext(), "The observer is active before teardown.");
+                    if (changeWorld) current = new object();
+                }
+                Assertions.True(ticked == !changeWorld && replacementPending == 1 &&
+                    originalPending == (changeWorld ? 1 : 0) && hooks == 0,
+                    "Iterator teardown ticks the owned queue only, retains the refusal and releases its observer hook.");
+            }
+        }
+
+        internal static void ForeignInputDoesNotResumeTheObserver()
+        {
+            string phase = ExpandedSummoningNativeProfilePolicy.TabletopS4KytonOutdoorPhase;
+            foreach (bool openTargeting in new[] { false, true })
+            {
+                bool selection = false, modal = false;
+                int effects = 0;
+                var ownership = new KytonOwnership(phase, _ =>
+                    ExpandedSummoningNativeProfilePolicy.KytonInputAdmitted(true, selection, modal));
+                Action step = () => ownership.Step(() => effects++, () => { effects++; return true; });
+                step();
+                selection = openTargeting;
+                modal = !openTargeting;
+                AssertModeFailure(phase, step);
+                Assertions.True(!ownership.AllowNativeDefault("native tick", () => true),
+                    "The same exact Default handler cannot authorize an effect while foreign input is showing.");
+                selection = modal = false;
+                AssertModeFailure(phase, step);
+                Assertions.True(effects == 2 && ownership.Interruption == "before clock",
+                    "Closing foreign input does not make an interrupted observer resume.");
+            }
+        }
+
         private sealed class TestClock
         {
             internal TimeSpan Time;

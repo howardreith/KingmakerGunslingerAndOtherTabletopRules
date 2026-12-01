@@ -65,6 +65,8 @@ namespace KingmakerGunslinger.RuntimeTesting
                     throw new InvalidOperationException(phase + " has no admitted native fixture ownership.");
                 if (_sprint25Steps == null)
                 {
+                    if (phase == ExpandedSummoningNativeProfilePolicy.TabletopS4KytonInteriorPhase)
+                        RunKytonPartialSetupControls();
                     Func<ExpandedSummoningCorrectionFixture> beginFixture = () => BeginExpandedSummoningCorrectionFixture(
                         IsSprint32Review ? "KMG_Runtime_Sprint32_Caster" : IsSprints30And31Review ? "KMG_Runtime_Sprints30And31_Caster" : IsSummonCleanup2Review ? "KMG_Runtime_Cleanup2_Caster" : IsSprint29Review ? "KMG_Runtime_Sprint29_Caster" : IsSprint28Review ? "KMG_Runtime_Sprint28_Caster" : IsSprint27Review ? "KMG_Runtime_Sprint27_Caster" : _request.Scenario == RuntimeTestScenarioCatalog.DisposableExpandedSummoningSprint26NativeReview ? "KMG_Runtime_Sprint26_Caster" : "KMG_Runtime_Sprint25_Caster");
                     _sprint25Fixture = _kytonComparisonMode == null ? beginFixture() : _kytonComparisonMode.BeginSetup(beginFixture);
@@ -119,6 +121,24 @@ namespace KingmakerGunslinger.RuntimeTesting
             _summoningProfileResult.EvidenceFiles.Add(report);
             if (IsSummonCleanup2Review) AppendCleanup2EvidenceFiles(_summoningProfileResult.EvidenceFiles);
             return true;
+        }
+
+        private void RunKytonPartialSetupControls()
+        {
+            foreach (var probe in new[] { KytonSetupProbe.AfterHook, KytonSetupProbe.QueuedCaster })
+            {
+                try
+                {
+                    _kytonComparisonMode.BeginSetup(() =>
+                        BeginExpandedSummoningCorrectionFixture("KMG_Runtime_KytonRollback", probe));
+                    throw new InvalidOperationException("The selected native rollback probe returned a fixture.");
+                }
+                catch (KytonSetupProbeFailure error)
+                {
+                    Sprint25Check("kyton-partial-setup-control-" + probe, true, new JObject { ["originalError"] = error.Message },
+                        "The original induced setup exception survives exact request-owned cleanup.");
+                }
+            }
         }
 
         private void CleanupSprint25NativeReview()

@@ -22029,15 +22029,24 @@ namespace KingmakerGunslinger.RuntimeTesting
         }
 
         private static void DisposeExpandedSummoningUnits(
-            List<UnitEntityData> created, IEnumerable<UnitEntityData> units)
+            List<UnitEntityData> created, IEnumerable<UnitEntityData> units,
+            ExpandedSummoningCorrectionFixture fixture = null)
         {
             foreach (UnitEntityData unit in units.ToArray())
             {
                 CleanupExpandedSummoningUnit(unit);
                 created.Remove(unit);
             }
-            Game.Instance.EntityDestroyer.Tick();
-            Game.Instance.EntityDestroyer.Tick();
+            if (fixture?.OwnedSummonCapture == null)
+            {
+                Game.Instance.EntityDestroyer.Tick();
+                Game.Instance.EntityDestroyer.Tick();
+                return;
+            }
+            for (int pass = 0; pass < 2; pass++)
+            {
+                if (!TryTickKytonFixtureDestroyer(fixture)) break;
+            }
         }
 
         private static UnitEntityData CreateExpandedSummoningHostileTarget(
@@ -22133,8 +22142,14 @@ namespace KingmakerGunslinger.RuntimeTesting
         }
 
         private static void DrainExpandedSummoningDestroyQueue(
-            object sceneEntities, object[] expected)
+            object sceneEntities, object[] expected, Func<bool> tickOwned = null)
         {
+            bool Tick()
+            {
+                if (tickOwned != null) return tickOwned();
+                Game.Instance.EntityDestroyer.Tick();
+                return true;
+            }
             // Unit destruction removes its facts first. Native aura components
             // can enqueue an AreaEffectEntityData only while that first queue
             // item is being processed, so dependent entities may require later
@@ -22143,7 +22158,7 @@ namespace KingmakerGunslinger.RuntimeTesting
             // models those frames without tolerating a persistent entity leak.
             for (int pass = 0; pass < 8; pass++)
             {
-                Game.Instance.EntityDestroyer.Tick();
+                if (!Tick()) return;
                 if (expected != null && SameReferences(expected,
                     SnapshotReferences(sceneEntities))) return;
             }
@@ -22171,7 +22186,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                         dropped.Destroy();
                 }
             }
-            Game.Instance.EntityDestroyer.Tick();
+            Tick();
         }
 
         private static void CleanupExpandedSummoningUnit(UnitEntityData unit)
