@@ -278,7 +278,7 @@ try {
     $infernalExports = @{
         'bearded-devil-mesh.json'='22b4482f197f2d550cf583878ac8ad3072d74ff0baf1f1f899cf2f3a2e4b9b75'
         'bearded-devil-albedo.png'='fd61649a0caf17e9ccd8d66e55092d2c1d98df88509295de98958c5b78d4c888'
-        'kyton-chain-devil-mesh.json'='19935a19b0d44d61bc1db61937c7ca0b03204612bf8cc02c67973955f4f2f61d'
+        'kyton-chain-devil-mesh.json'='566c80d6dc38a067bc4b750517be81313e6b1f97976dde9badcf9c42bf91208a'
         'kyton-chain-devil-albedo.png'='97a9fc31e5e0dbb093b68aa7c0c395899fddf74d7c9cc9f65f5a56359d851dc1'
     }
     foreach ($entry in $infernalExports.GetEnumerator()) {

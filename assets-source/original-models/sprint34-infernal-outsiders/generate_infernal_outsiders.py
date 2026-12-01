@@ -11,6 +11,7 @@ import bpy
 import bmesh
 import numpy as np
 from mathutils import Vector
+from mathutils.bvhtree import BVHTree
 
 sys.dont_write_bytecode = True
 parser = argparse.ArgumentParser()
@@ -37,6 +38,7 @@ ARMS = ('Arm_Upper', 'Arm_Lower', 'Palm', 'finger1', 'finger2', 'Bfinger1', 'Bfi
 LEGS = ('Leg0_Upper', 'Leg0_Lower', 'Foot0', 'toe')
 BONES = TORSO + tuple(side + '_' + part for side in ('L', 'R') for part in ARMS + LEGS)
 CHAINS = []
+BROWS = []
 
 
 def body(bm, weights, uvs, rig, kind):
@@ -234,11 +236,22 @@ def body(bm, weights, uvs, rig, kind):
 
         # Head-owned facial planes over the fused skull. Keep the original
         # skin weight solution and every chain index before these vertices.
+        skull = BVHTree.FromBMesh(bm)
+
+        def brow_site(x, z, inset):
+            start = head + SIDE*x + UP*z + FRONT*.24
+            surface, _, _, _ = skull.ray_cast(start, -FRONT, .22)
+            if surface is None:
+                raise ValueError(f'No fused forehead at Kyton brow coordinate {x}, {z}')
+            return surface - FRONT*inset
+
         for sign in (-1, 1):
-            tube([head + SIDE*sign*.015 + FRONT*.112 + UP*.045,
-                  head + SIDE*sign*.055 + FRONT*.123 + UP*.054,
-                  head + SIDE*sign*.091 + FRONT*.106 + UP*.048],
+            old = set(bm.verts)
+            tube([brow_site(sign*.015, .045, .009),
+                  brow_site(sign*.055, .054, .003),
+                  brow_site(sign*.091, .048, .007)],
                  [.006, .013, .004], ['Head']*3, 'membrane', 10)
+            BROWS.append([vertex for vertex in bm.verts if vertex not in old])
             tube([head + SIDE*sign*.019 + FRONT*.113 + UP*.029,
                   head + SIDE*sign*.055 + FRONT*.121 + UP*.033,
                   head + SIDE*sign*.087 + FRONT*.108 + UP*.032],
@@ -252,6 +265,8 @@ def body(bm, weights, uvs, rig, kind):
               head + SIDE*.048 + FRONT*.093 - UP*.070],
              [.003, .007, .003], ['Head']*3, 'crest', 10)
     bm.verts.index_update()
+    for i, vertices in enumerate(BROWS):
+        BROWS[i] = [vertex.index for vertex in vertices]
     for chain in CHAINS:
         chain['vertices'] = [v.index for v in chain['vertices']]
         for link in chain['links']:
@@ -290,6 +305,11 @@ payload.update(creature=args.kind,nativeDonor=donor.DONOR_GUID,nativePrefab=dono
                visibleBeard=args.kind=='bearded-devil',visibleChains=len(CHAINS),chains=CHAINS,
                jawSeparated=False,triangleWinding='authored-outward-sprint34')
 path.write_text(json.dumps(payload,indent=1)+'\n',encoding='utf-8',newline='\n')
+if BROWS:
+    report = Path(args.report)
+    details = json.loads(report.read_text(encoding='utf-8'))
+    details['browExportVertices'] = BROWS
+    report.write_text(json.dumps(details, indent=2)+'\n', encoding='utf-8')
 scene=bpy.context.scene;scene.render.engine='CYCLES';scene.cycles.samples=16
 scene.world=scene.world or bpy.data.worlds.new('InfernalPreviewWorld');scene.world.color=(.14,.14,.14)
 bpy.ops.object.camera_add(location=(3.2,5,3));camera=bpy.context.object
