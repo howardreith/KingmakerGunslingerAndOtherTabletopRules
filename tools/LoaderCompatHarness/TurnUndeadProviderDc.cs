@@ -159,6 +159,7 @@ namespace KmgLoaderCompatHarness
             var pick = pairs.Single(pair => (string)Member(pair, "TargetKey") == "Channel" &&
                 (string)Member(Member(pair, "Effect"), "Id") == "oracle.selected-revelation");
             var counter = (BlueprintFeature)Member(pick, "Full");
+            var partial = (BlueprintFeature)Member(pick, "Partial");
             var hostType = product.GetType("KingmakerGunslinger.FavoredClass.FavoredClassIntegrationCoordinator", true);
             var host = hostType.GetProperty("Host", Any).GetValue(null, null);
             var hitPoint = (BlueprintFeature)Member(host, "GenericHitPoint");
@@ -168,7 +169,8 @@ namespace KmgLoaderCompatHarness
                 .Invoke(host, new object[] { oracle.AssetGuid });
             var revelation = Blueprint<BlueprintFeature>(OracleRevelation);
             var pool = Blueprint<BlueprintAbilityResource>(OraclePool);
-            var rows = new JObject { ["counter"] = counter.AssetGuid, ["bonusSelection"] = bonus.AssetGuid };
+            var rows = new JObject { ["counter"] = counter.AssetGuid, ["partial"] = partial.AssetGuid,
+                ["bonusSelection"] = bonus.AssetGuid };
             result["favoredLife"] = rows;
             foreach (bool invested in new[] { false, true })
             {
@@ -203,7 +205,9 @@ namespace KmgLoaderCompatHarness
                             .Invoke(null, new object[] { controller, bonus.AssetGuid });
                         if (state == null) throw new InvalidOperationException("No native Oracle favored class reward at level " + level);
                         var items = state.Selection.ExtractSelectionItems(controller.Unit, controller.Preview);
-                        var item = items.Single(value => value.Feature == (invested && level <= 6 ? counter : hitPoint));
+                        BlueprintFeature reward = hitPoint;
+                        if (invested && level <= 6) reward = level == 6 ? counter : partial;
+                        var item = items.Single(value => value.Feature == reward);
                         visit["choice"] = item.Feature.AssetGuid;
                         visit["selected"] = controller.SelectFeature(state, item);
                         harness.GetMethod("FillOthers", Any).Invoke(null, new object[] { controller, reserved });
@@ -219,10 +223,12 @@ namespace KmgLoaderCompatHarness
                     finally { controller.Cancel(); }
                 }
                 unit.Stats.Charisma.BaseValue = 16;
-                var rank = unit.Descriptor.Progression.Features.GetRank(counter);
-                row["ranks"] = rank;
+                int fullRank = unit.Descriptor.Progression.Features.GetRank(counter);
+                int partialRank = unit.Descriptor.Progression.Features.GetRank(partial);
+                row["fullRank"] = fullRank;
+                row["partialRank"] = partialRank;
                 row["oracleLevel"] = unit.Descriptor.Progression.GetClassLevel(oracle);
-                if (rank != (invested ? 6 : 0) || !unit.Descriptor.HasFact(Feat))
+                if (fullRank != (invested ? 1 : 0) || partialRank != (invested ? 5 : 0) || !unit.Descriptor.HasFact(Feat))
                 {
                     problems.Add("The matched Oracle did not earn the expected native ranks and Turn feat.");
                     yield break;

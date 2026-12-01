@@ -69,8 +69,8 @@ namespace KmgLoaderCompatHarness
                 if (permitted)
                 {
                     var invocation = ResourcesLibrary.LibraryObject.GetAllBlueprints().OfType<BlueprintBuff>()
-                        .Select(buff => new { Buff = buff, Component = buff.ComponentsArray.FirstOrDefault(component =>
-                            component.GetType().FullName == "CallOfTheWild.InsinuatorMechanics.InsinuatorOutsiderAlignment") })
+                        .Select(buff => new { Buff = buff, Component = buff.ComponentsArray?.FirstOrDefault(component =>
+                            component != null && component.GetType().FullName == "CallOfTheWild.InsinuatorMechanics.InsinuatorOutsiderAlignment") })
                         .First(value => value.Component != null &&
                             (Convert.ToInt32(Member(value.Component, "alignment")) & 56) != 0);
                     unit.Descriptor.Buffs.AddBuff(invocation.Buff, unit, TimeSpan.FromMinutes(10));
@@ -107,7 +107,14 @@ namespace KmgLoaderCompatHarness
             var shamanHarm = Blueprint<BlueprintAbility>("c1f06365791c4aa9a7481ea1253efaab");
             var shamanPool = shamanHarm.GetComponent<AbilityResourceLogic>().RequiredResource;
             var oraclePool = Blueprint<BlueprintAbilityResource>(OraclePool);
-            var unit = FinalCaster("WanderingSpiritLifecycle", Alignment.TrueNeutral);
+            var unit = Game.Instance.Player.MainCharacter.Value;
+            var priorSlot = unit.UISettings.GetSlot(TurnPinSlot, unit);
+            if (!(priorSlot is MechanicActionBarSlotEmpty) || unit.Descriptor.HasFact(Feat))
+            {
+                problems.Add("The temporary-spirit fixture needs the empty native pin slot and no existing Turn feat.");
+                yield break;
+            }
+            unit.Stats.Charisma.BaseValue = 16;
             Level(unit, Blueprint<BlueprintCharacterClass>("32c02466b2364c8a906e6e4761175099"), 2);
             Level(unit, shamanClass, 4);
             unit.Descriptor.AddFact(Blueprint<BlueprintFeature>(OracleRevelation));
@@ -122,7 +129,7 @@ namespace KmgLoaderCompatHarness
             other.ComponentsArray = Array.Empty<BlueprintComponent>();
             var row = new JArray();
             result["temporarySpirit"] = new JObject { ["timeline"] = row, ["source"] = channel.AssetGuid,
-                ["fixture"] = "Timed native buff ownership models a temporary spirit granting the installed Shaman Life channel; a separate Oracle channel remains funded." };
+                ["fixture"] = "A timed native buff grants the installed Shaman Life channel to the disposable player. The native hotbar holds its Turn action and a separate Oracle channel remains funded." };
             var direct = RouteAction(shamanHarm.AssetGuid, "Direct");
             var child = RouteAction(shamanHarm.AssetGuid, "Child");
             AbilityData old = null;
@@ -138,6 +145,11 @@ namespace KmgLoaderCompatHarness
                 }
                 unit.UISettings.SetSlot(new MechanicActionBarSlotAbility { Unit = unit, Ability = old }, TurnPinSlot);
                 row.Add(SpiritPhase("granted", unit, channel, direct, old, oraclePool));
+                if ((string)row[0]["nativePin"] != child.AssetGuid)
+                {
+                    problems.Add("The hotbar did not pin the granted temporary-spirit Turn action.");
+                    yield break;
+                }
                 foreach (object step in Settle(0, 18, () => current.IsDisposed)) yield return step;
                 row.Add(SpiritPhase("expired", unit, channel, direct, old, oraclePool));
                 int before = unit.Descriptor.Resources.GetResourceAmount(oraclePool);
@@ -171,6 +183,10 @@ namespace KmgLoaderCompatHarness
             }
             finally
             {
+                unit.UISettings.SetSlot(priorSlot, TurnPinSlot);
+                unit.UISettings.SetDirty();
+                if (!(unit.UISettings.GetSlot(TurnPinSlot, unit) is MechanicActionBarSlotEmpty))
+                    ObserveRestorationFailure("temporary spirit: the reserved fixture pin slot was not restored");
                 foreach (var buff in unit.Descriptor.Buffs.Enumerable.Where(buff => buff.Blueprint == life || buff.Blueprint == other).ToArray())
                     unit.Descriptor.Buffs.RemoveFact(buff);
             }
@@ -179,7 +195,9 @@ namespace KmgLoaderCompatHarness
         private static JObject SpiritPhase(string phase, Kingmaker.EntitySystem.Entities.UnitEntityData unit,
             BlueprintFeature channel, BlueprintAbility direct, AbilityData action, BlueprintAbilityResource oraclePool)
         {
-            return new JObject { ["phase"] = phase, ["source"] = unit.Descriptor.HasFact(channel),
+            var slot = unit.UISettings.GetSlot(TurnPinSlot, unit) as MechanicActionBarSlotAbility;
+            return new JObject { ["phase"] = phase, ["nativePin"] = slot?.Ability?.Blueprint?.AssetGuid,
+                ["source"] = unit.Descriptor.HasFact(channel),
                 ["directGrants"] = unit.Descriptor.Abilities.Enumerable.Count(ability => ability.Blueprint == direct),
                 ["available"] = action?.IsAvailableForCast == true, ["independentPool"] = unit.Descriptor.Resources.GetResourceAmount(oraclePool) };
         }
