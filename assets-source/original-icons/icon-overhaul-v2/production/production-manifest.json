@@ -628,25 +628,6 @@
       }
     },
     {
-      "key": "fire-in-the-blood",
-      "source": "assets-source/original-icons/icon-overhaul-v2/production/sources/fire-in-the-blood.png",
-      "sourceSha256": "155c8dcd97f63456b47dcf3b2979675c41df825a990f45a6aa638d9daedfba93",
-      "sourceSize": [
-        1254,
-        1254
-      ],
-      "export": "assets-source/original-icons/icon-overhaul-v2/production/exports/fire-in-the-blood.png",
-      "exportSha256": "8f260a07dbc9e9b4f585d694531f4731d259b797773b7aae0bdf4b7f7a42f2dc",
-      "exportSize": [
-        128,
-        128
-      ],
-      "brief": "assets-source/original-icons/icon-overhaul-v2/production/briefs/fire-in-the-blood.json",
-      "technicalStatus": "candidate-export",
-      "visualStatus": "approved",
-      "approvedHash": "8f260a07dbc9e9b4f585d694531f4731d259b797773b7aae0bdf4b7f7a42f2dc"
-    },
-    {
       "key": "fire-insight",
       "source": "assets-source/original-icons/icon-overhaul-v2/production/sources/fire-insight.png",
       "sourceSha256": "0ec3056912edf6a6b334b7000645a63b5eb36dc25c09e440213a538659811020",
@@ -664,6 +645,25 @@
       "technicalStatus": "candidate-export",
       "visualStatus": "approved",
       "approvedHash": "573f9958eaa4453c766c66b5480faceddbc91a3d29ea624b9ed43d0b8e3f7c0d"
+    },
+    {
+      "key": "fire-in-the-blood",
+      "source": "assets-source/original-icons/icon-overhaul-v2/production/sources/fire-in-the-blood.png",
+      "sourceSha256": "155c8dcd97f63456b47dcf3b2979675c41df825a990f45a6aa638d9daedfba93",
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "export": "assets-source/original-icons/icon-overhaul-v2/production/exports/fire-in-the-blood.png",
+      "exportSha256": "8f260a07dbc9e9b4f585d694531f4731d259b797773b7aae0bdf4b7f7a42f2dc",
+      "exportSize": [
+        128,
+        128
+      ],
+      "brief": "assets-source/original-icons/icon-overhaul-v2/production/briefs/fire-in-the-blood.json",
+      "technicalStatus": "candidate-export",
+      "visualStatus": "approved",
+      "approvedHash": "8f260a07dbc9e9b4f585d694531f4731d259b797773b7aae0bdf4b7f7a42f2dc"
     },
     {
       "key": "firesight",
@@ -1870,6 +1870,25 @@
       "approvedHash": "2fbb25375275d0023232958b64ce45a674c5f921d54ef9a22c8534008b31a529"
     },
     {
+      "key": "unerring-weapon",
+      "source": "assets-source/original-icons/icon-overhaul-v2/production/sources/unerring-weapon.png",
+      "sourceSha256": "6b2782141f2c6f4b8c127d0cc4acd1fbee42abd51c4c38ddb883560538207418",
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "export": "assets-source/original-icons/icon-overhaul-v2/production/exports/unerring-weapon.png",
+      "exportSha256": "3b576a308a0f025fd14594b5faff232efd11297570a2be5c5d0b63cd99b467db",
+      "exportSize": [
+        128,
+        128
+      ],
+      "brief": "assets-source/original-icons/icon-overhaul-v2/production/briefs/unerring-weapon.json",
+      "technicalStatus": "candidate-export",
+      "visualStatus": "approved",
+      "approvedHash": "3b576a308a0f025fd14594b5faff232efd11297570a2be5c5d0b63cd99b467db"
+    },
+    {
       "key": "unerring-weapon-primary",
       "source": "assets-source/original-icons/icon-overhaul-v2/production/sources/unerring-weapon-primary.png",
       "sourceSha256": "9dee4a3ebf064b51b27bd62bdf8579da986c1ee27a4d0e10ab3936d749b3dfff",
@@ -1906,25 +1925,6 @@
       "technicalStatus": "candidate-export",
       "visualStatus": "approved",
       "approvedHash": "2330239826e42c2b5d46e1c61297173847ae6242882d0543329af60320d26f92"
-    },
-    {
-      "key": "unerring-weapon",
-      "source": "assets-source/original-icons/icon-overhaul-v2/production/sources/unerring-weapon.png",
-      "sourceSha256": "6b2782141f2c6f4b8c127d0cc4acd1fbee42abd51c4c38ddb883560538207418",
-      "sourceSize": [
-        1254,
-        1254
-      ],
-      "export": "assets-source/original-icons/icon-overhaul-v2/production/exports/unerring-weapon.png",
-      "exportSha256": "3b576a308a0f025fd14594b5faff232efd11297570a2be5c5d0b63cd99b467db",
-      "exportSize": [
-        128,
-        128
-      ],
-      "brief": "assets-source/original-icons/icon-overhaul-v2/production/briefs/unerring-weapon.json",
-      "technicalStatus": "candidate-export",
-      "visualStatus": "approved",
-      "approvedHash": "3b576a308a0f025fd14594b5faff232efd11297570a2be5c5d0b63cd99b467db"
     },
     {
       "key": "water-affinity",

@@ -34,6 +34,11 @@ class IconCatalogTests(unittest.TestCase):
     def test_current_candidate_is_technically_consistent(self):
         self.assertEqual([], validate(ROOT))
 
+    def test_visible_buff_bindings_cannot_lose_catalog_authority(self):
+        missing = copy.deepcopy(self.catalog)
+        del missing["runtimeMapping"]["visibleBuffAssignments"]
+        self.rejects("Selected visible buff cache bindings disagree", catalog=missing)
+
     def test_registry_authority_pin_matches_exact_disk_bytes(self):
         import hashlib
         authority = self.catalog["baseline"]
