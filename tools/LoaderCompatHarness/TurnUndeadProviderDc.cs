@@ -151,6 +151,8 @@ namespace KmgLoaderCompatHarness
             Game.Instance.IsPaused = true;
             var product = ProductProbes.Entry().Assembly;
             var harness = product.GetType("KingmakerGunslinger.RuntimeTesting.FavoredClassLevelUpHarness", true);
+            var spellFiller = product.GetType("KingmakerGunslinger.RuntimeTesting.RuntimeTestRunner", true)
+                .GetMethod("FillFcbSpells", Any);
             var bootstrap = product.GetType("KingmakerGunslinger.Bootstrap.BlueprintBootstrap", true);
             var leaves = bootstrap.GetProperty("FavoredClassLeaves", Any).GetValue(null, null);
             var pairs = ((IEnumerable)Member(leaves, "Pairs")).Cast<object>().ToArray();
@@ -205,14 +207,14 @@ namespace KmgLoaderCompatHarness
                         visit["choice"] = item.Feature.AssetGuid;
                         visit["selected"] = controller.SelectFeature(state, item);
                         harness.GetMethod("FillOthers", Any).Invoke(null, new object[] { controller, reserved });
-                        visit["complete"] = controller.State.IsComplete();
-                        if (!(bool)visit["selected"] || !(bool)visit["complete"])
+                        spellFiller.Invoke(null, new object[] { controller });
+                        bool confirmed = (bool)harness.GetMethod("Confirm", Any)
+                            .Invoke(null, new object[] { controller, unit.Descriptor, visit });
+                        if (!(bool)visit["selected"] || !confirmed)
                         {
-                            visit["blockers"] = (JArray)harness.GetMethod("Blockers", Any).Invoke(null, new object[] { controller });
                             problems.Add("The Oracle did not complete a native favored-class pick at level " + level + ".");
                             yield break;
                         }
-                        typeof(LevelUpController).GetMethod("ApplyLevelup", Any).Invoke(controller, new object[] { unit.Descriptor });
                     }
                     finally { controller.Cancel(); }
                 }

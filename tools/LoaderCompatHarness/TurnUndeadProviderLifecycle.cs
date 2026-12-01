@@ -17,7 +17,6 @@ using Kingmaker.UnitLogic.Commands;
 using Kingmaker.UnitLogic.FactLogic;
 using Kingmaker.Utility;
 using Newtonsoft.Json.Linq;
-using UnityEngine;
 
 namespace KmgLoaderCompatHarness
 {
@@ -115,11 +114,10 @@ namespace KmgLoaderCompatHarness
             unit.Descriptor.AddFact(Feat);
             unit.Descriptor.Resources.Restore(oraclePool);
 
-            var life = ScriptableObject.CreateInstance<BlueprintBuff>();
-            var other = ScriptableObject.CreateInstance<BlueprintBuff>();
-            var lifeGrant = ScriptableObject.CreateInstance<AddFacts>();
+            var life = Fresh<BlueprintBuff>("TemporaryLifeSpirit");
+            var other = Fresh<BlueprintBuff>("TemporaryReplacementSpirit");
+            var lifeGrant = (AddFacts)FreshComponent(typeof(AddFacts), "TemporaryLifeChannel");
             lifeGrant.Facts = new BlueprintUnitFact[] { channel };
-            lifeGrant.name = "$LifeSpiritChannel";
             life.ComponentsArray = new BlueprintComponent[] { lifeGrant };
             other.ComponentsArray = Array.Empty<BlueprintComponent>();
             var row = new JArray();
@@ -175,9 +173,6 @@ namespace KmgLoaderCompatHarness
             {
                 foreach (var buff in unit.Descriptor.Buffs.Enumerable.Where(buff => buff.Blueprint == life || buff.Blueprint == other).ToArray())
                     unit.Descriptor.Buffs.RemoveFact(buff);
-                UnityEngine.Object.Destroy(life);
-                UnityEngine.Object.Destroy(other);
-                UnityEngine.Object.Destroy(lifeGrant);
             }
         }
 

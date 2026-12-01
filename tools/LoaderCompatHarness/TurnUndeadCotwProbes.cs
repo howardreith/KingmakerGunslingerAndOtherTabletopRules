@@ -1579,8 +1579,11 @@ namespace KmgLoaderCompatHarness
                     problems.Add("healthy: the extra route was not registered with the paladin route's progression: " + row.ToString(Newtonsoft.Json.Formatting.None));
                 Func<string, bool> refused = needle => status != null && status.StartsWith("drift") && status.IndexOf(needle, StringComparison.Ordinal) >= 0 && !extraChildBuilt;
                 if (kind == "duplicateFx" && !refused("distinct component names")) problems.Add("duplicateFx: the malformed extra child was not refused by its own contract check: " + status);
-                if ((kind == "singleClassDc" || kind == "noDc" || kind == "sameNameClass" || kind == "archetypeRestriction" || kind == "unidentifiedArchetype") && !refused("DC progression"))
+                if ((kind == "singleClassDc" || kind == "noDc" || kind == "sameNameClass" || kind == "archetypeRestriction") && !refused("DC progression"))
                     problems.Add(kind + ": the extra route was not refused for a different DC progression: " + status);
+                if (kind == "unidentifiedArchetype" &&
+                    !refused("unsupported DC calculator CallOfTheWild.NewMechanics.ContextCalculateAbilityParamsBasedOnClasses"))
+                    problems.Add(kind + ": admission accepted a calculator whose archetype has no stable identity: " + status);
                 if (kind == "reorderedClasses" && (status != "present" || (string)row["extraChild"] != "resolvable" ||
                     !row["extraChildClasses"].Select(c => (string)c).OrderBy(c => c, StringComparer.Ordinal).SequenceEqual(row["paladinRouteClasses"].Select(c => (string)c).OrderBy(c => c, StringComparer.Ordinal)) ||
                     row["extraChildClasses"].Select(c => (string)c).SequenceEqual(row["paladinRouteClasses"].Select(c => (string)c))))
