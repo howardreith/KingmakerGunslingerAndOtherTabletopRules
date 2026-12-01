@@ -564,6 +564,7 @@
     <Compile Include="..\..\src\KingmakerGunslinger\BrownFur\CotwArcanistContractPolicy.cs"><Link>BrownFur\CotwArcanistContractPolicy.cs</Link></Compile>
     <Compile Include="BrownFurCastTests.cs" />
     <Compile Include="BrownFurIdentityTests.cs" />
+    <Compile Include="..\..\tools\LoaderCompatHarness\BrownFurCombinationIdentity.cs"><Link>BrownFur\BrownFurCombinationIdentity.cs</Link></Compile>
     <Compile Include="BrownFurStartupTests.cs" />
     <Compile Include="..\..\src\KingmakerGunslinger\BrownFur\BrownFurStartupGate.cs"><Link>BrownFur\BrownFurStartupGate.cs</Link></Compile>
     <Compile Include="BrownFurPlayerIntentTests.cs" />

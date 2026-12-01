@@ -844,6 +844,7 @@ namespace KingmakerGunslinger.DomainTests
             Case("brown-fur.inventory-classification-durations", BrownFurInventoryClassificationTests.NamedAndNoOpDurationsAreExact),
             Case("brown-fur.inventory-classification-fail-closed", BrownFurInventoryClassificationTests.UnknownStructuresFailClosed),
             Case("brown-fur.identities-permanent", BrownFurIdentityTests.PermanentLedgerIsExact),
+            Case("brown-fur.combinations-input-and-grant-drift", BrownFurIdentityTests.CombinationEvidenceRefusesInputAndGrantDrift),
             Case("brown-fur.startup-update-cotw-library", BrownFurStartupTests.UpdateCotwLibrary),
             Case("brown-fur.startup-cotw-library", BrownFurStartupTests.CotwLibrary),
             Case("brown-fur.startup-library-cotw", BrownFurStartupTests.LibraryCotw),
