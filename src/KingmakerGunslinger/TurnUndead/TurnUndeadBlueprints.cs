@@ -112,10 +112,11 @@ namespace KingmakerGunslinger.TurnUndead
         {
             get
             {
+                if (Routes.Length != 0)
+                    return Routes.SelectMany(route => new[] { route.Direct, route.Child }).Where(ability => ability != null);
                 return Sources.SelectMany(value => value.ExtraMenuChild == null
                     ? new[] { value.Direct, value.MenuChild }
-                    : new[] { value.Direct, value.MenuChild, value.ExtraMenuChild })
-                    .Concat(AdditionalRoutes.SelectMany(route => new[] { route.Direct, route.Child }).Where(ability => ability != null));
+                    : new[] { value.Direct, value.MenuChild, value.ExtraMenuChild });
             }
         }
     }
@@ -147,8 +148,13 @@ namespace KingmakerGunslinger.TurnUndead
         private const BindingFlags PrivateInstance =
             BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public;
 
-        internal static TurnUndeadBlueprintSet Register(LibraryScriptableObject library,
-            BlueprintRegistry registry, IEnumerable<TurnUndeadChannelRoute> discovered = null)
+        internal static TurnUndeadBlueprintSet Register(LibraryScriptableObject library, BlueprintRegistry registry)
+        {
+            return RegisterWithProviders(library, registry, Array.Empty<TurnUndeadChannelRoute>());
+        }
+
+        internal static TurnUndeadBlueprintSet RegisterWithProviders(LibraryScriptableObject library,
+            BlueprintRegistry registry, IEnumerable<TurnUndeadChannelRoute> discovered)
         {
             if (library == null) throw new ArgumentNullException("library");
             if (registry == null) throw new ArgumentNullException("registry");
@@ -207,12 +213,12 @@ namespace KingmakerGunslinger.TurnUndead
             }
 
             var set = new TurnUndeadBlueprintSet(feat, fleeing, sources.ToArray()) { ExtraRouteStatus = extraStatus };
-            BindProviders(library, registry, set, discovered ?? Enumerable.Empty<TurnUndeadChannelRoute>(),
-                undeadType, actionIcon);
+            BindProviders(library, registry, set, discovered, undeadType, actionIcon);
             Validate(set, featIcon, actionIcon, undeadType);
             foreach (var route in set.Routes.Except(set.AdditionalRoutes))
             {
-                if (route.Direct != null) BindLegacyAccess(route, route.Direct);
+                if (route.Direct != null && route.Direct.GetComponent<TurnUndeadChannelAccess>() == null)
+                    BindLegacyAccess(route, route.Direct);
                 BindLegacyAccess(route, route.Child);
             }
             return set;
@@ -224,10 +230,14 @@ namespace KingmakerGunslinger.TurnUndead
             var access = ScriptableObject.CreateInstance<TurnUndeadChannelAccess>();
             access.name = "$KMG_TurnUndead_ChannelAccess";
             access.Route = route;
+            AbilityResourceLogic originalPayment = prior.OfType<AbilityResourceLogic>().Single();
+            var payment = ScriptableObject.CreateInstance<TurnUndeadChannelPayment>();
+            ConfigurePayment(payment, route, originalPayment.name);
             ability.ComponentsArray = prior.Where(component =>
                 !component.name.EndsWith("_RequiresSource", StringComparison.Ordinal) &&
                 !component.name.EndsWith("_ShowIfSource", StringComparison.Ordinal) &&
-                !(component is AbilityCasterAlignment)).Concat(new[] { access }).ToArray();
+                !(component is AbilityCasterAlignment) && component != originalPayment)
+                .Concat(new BlueprintComponent[] { access, payment }).ToArray();
             foreach (var retired in prior.Except(ability.ComponentsArray))
                 UnityEngine.Object.DestroyImmediate(retired);
         }
@@ -238,6 +248,8 @@ namespace KingmakerGunslinger.TurnUndead
         {
             BlueprintFeature[] features = library.GetAllBlueprints().OfType<BlueprintFeature>()
                 .Where(feature => feature != null && !string.IsNullOrEmpty(feature.AssetGuid)).ToArray();
+            var shippedDonors = new HashSet<BlueprintAbility>(set.Sources.Select(source => source.NativeHarm)
+                .Concat(set.Sources.Where(source => source.ExtraHarm != null).Select(source => source.ExtraHarm)));
             var candidates = new List<TurnUndeadChannelRoute>();
             foreach (TurnUndeadChannelRoute route in discovered)
             {
@@ -248,8 +260,16 @@ namespace KingmakerGunslinger.TurnUndead
                     var payment = route.Payment;
                     if (payment == null || payment.RequiredResource == null || !payment.IsSpendResource ||
                         (!payment.CostIsCustom && payment.Amount <= 0) ||
-                        (payment.CostIsCustom && route.Donor.GetComponent<IAbilityResourceCostCalculator>() == null))
+                        (payment.GetType() == typeof(AbilityResourceLogic) && payment.CostIsCustom &&
+                            route.Donor.GetComponent<IAbilityResourceCostCalculator>() == null) ||
+                        route.Donor.GetComponents<AbilityResourceLogic>().Count() != 1)
                         throw new InvalidOperationException("Channel has no supported spending contract.");
+                    if (payment.RequiredResource.AssetGuid == TurnUndeadSourceCatalog.PaladinExtraResourceGuid &&
+                        set.ExtraRouteStatus != "present")
+                        throw new InvalidOperationException("The shipped Paladin Extra Channel route did not pass admission.");
+                    if (!shippedDonors.Contains(route.Donor) &&
+                        route.Donor.GetComponents<ContextAbilityParamsCalculator>().Count() != 1)
+                        throw new InvalidOperationException("The channel needs one base ability-parameter calculator.");
                     // Require a genuine wrapper relationship before treating its grant as access.
                     if (route.Wrapper != null && (route.Donor.Parent != route.Wrapper ||
                         route.Wrapper.GetComponent<AbilityVariants>()?.Variants?.Contains(route.Donor) != true))
@@ -262,31 +282,39 @@ namespace KingmakerGunslinger.TurnUndead
             }
 
             var installed = new List<TurnUndeadChannelRoute>();
+            BlueprintFeature selective = BlueprintLibraryLookup.RequireExact<BlueprintFeature>(
+                library, TurnUndeadSourceCatalog.SelectiveChannelGuid, "native Selective Channel");
             foreach (TurnUndeadSourceBlueprints source in set.Sources)
             {
-                installed.Add(BindLegacy(source.SourceFeature, source.NativeHarm, source.Direct, source.MenuChild, candidates));
+                installed.Add(BindLegacy(source.SourceFeature, source.NativeHarm, source.Direct, source.MenuChild, candidates, features));
                 if (source.ExtraMenuChild != null)
-                    installed.Add(BindLegacy(source.SourceFeature, source.ExtraHarm, null, source.ExtraMenuChild, candidates));
+                {
+                    var extra = BindLegacy(source.SourceFeature, source.ExtraHarm, null, source.ExtraMenuChild, candidates, features);
+                    if (candidates.Any(candidate => candidate.Donor == extra.Donor))
+                    {
+                        try { RegisterAdditional(registry, set, extra, undeadType, selective, icon, shippedChild: true); }
+                        catch (Exception exception) { ReportUnsupported(extra, exception); }
+                    }
+                    installed.Add(extra);
+                }
             }
-            var shipped = new HashSet<string>(installed.Select(route => route.Key), StringComparer.Ordinal);
-            foreach (var group in candidates.Where(route => !shipped.Contains(route.Key)).GroupBy(route => route.Key)
-                .OrderBy(group => group.Key, StringComparer.Ordinal))
+            var considered = new HashSet<TurnUndeadChannelRoute>(candidates.Where(candidate =>
+                installed.Any(route => candidate.SharesPayment(route))));
+            foreach (var route in candidates.OrderByDescending(candidate => candidate.PositiveHarm)
+                .ThenBy(candidate => candidate.Key, StringComparer.Ordinal))
             {
-                // Positive heal and positive harm are two presentations of the same payment.
-                // Prefer harm where available. A heal-only provider can still turn undead.
-                TurnUndeadChannelRoute[] primary = group.Any(candidate => candidate.PositiveHarm) ?
-                    group.Where(candidate => candidate.PositiveHarm).ToArray() : group.ToArray();
-                TurnUndeadChannelRoute route = primary[0];
+                if (!considered.Add(route)) continue;
+                var aliases = candidates.Where(candidate => candidate != route && candidate.SharesPayment(route)).ToArray();
                 int checkpoint = registry.RegisteredCount;
                 try
                 {
-                    if (primary.Any(other => other.Donor != route.Donor ||
-                        !other.RequiredFacts.SequenceEqual(route.RequiredFacts)))
+                    if (aliases.Any(other => other.Source == route.Source && other.PositiveHarm == route.PositiveHarm &&
+                        other.Donor != route.Donor))
                         throw new InvalidOperationException("Multiple different primary actions identify the same source and pool.");
-                    BlueprintFeature selective = BlueprintLibraryLookup.RequireExact<BlueprintFeature>(
-                        library, TurnUndeadSourceCatalog.SelectiveChannelGuid, "native Selective Channel");
+                    route.AlternateGrants = aliases;
                     RegisterAdditional(registry, set, route, undeadType, selective, icon);
                     installed.Add(route);
+                    considered.UnionWith(aliases);
                 }
                 catch (Exception exception)
                 {
@@ -301,10 +329,13 @@ namespace KingmakerGunslinger.TurnUndead
         }
 
         private static TurnUndeadChannelRoute BindLegacy(BlueprintFeature feature, BlueprintAbility donor,
-            BlueprintAbility direct, BlueprintAbility child, IEnumerable<TurnUndeadChannelRoute> candidates)
+            BlueprintAbility direct, BlueprintAbility child, IEnumerable<TurnUndeadChannelRoute> candidates,
+            IEnumerable<BlueprintFeature> features)
         {
             var route = candidates.FirstOrDefault(candidate => candidate.Source == feature && candidate.Donor == donor)
                 ?? new TurnUndeadChannelRoute(feature, donor, donor.Parent, null);
+            route.FindGrantingFeatures(features);
+            route.AlternateGrants = candidates.Where(candidate => candidate != route && candidate.SharesPayment(route)).ToArray();
             route.Direct = direct;
             route.Child = child;
             return route;
@@ -317,7 +348,8 @@ namespace KingmakerGunslinger.TurnUndead
         }
 
         private static void RegisterAdditional(BlueprintRegistry registry, TurnUndeadBlueprintSet set,
-            TurnUndeadChannelRoute channel, BlueprintFeature undeadType, BlueprintFeature selective, Sprite icon)
+            TurnUndeadChannelRoute channel, BlueprintFeature undeadType, BlueprintFeature selective, Sprite icon,
+            bool shippedChild = false)
         {
             var donor = channel.Donor;
             var calculator = donor.GetComponents<ContextAbilityParamsCalculator>().SingleOrDefault();
@@ -333,21 +365,25 @@ namespace KingmakerGunslinger.TurnUndead
                 return cloned;
             });
             var payment = channel.Payment;
-            string label = channel.Source.Name + ", " + donor.Name;
+            string label = channel.Source.Name;
+            BlueprintCharacterClass[] classes;
+            StatType stat;
+            if (ReadCalculator(calculator, out classes, out stat) && !string.IsNullOrEmpty(classes[0].Name))
+                label = classes[0].Name + " " + label;
             if (!payment.CostIsCustom) label += ", " + payment.Amount + (payment.Amount == 1 ? " use" : " uses");
             var route = new TurnUndeadRoute(channel.Key, label, donor, payment.RequiredResource,
                 payment.Amount, "the uses required by this channel", channel, selective);
             string key = "PositiveChannel." + channel.Key;
             channel.Direct = registry.RegisterDerived(TurnUndeadSourceCatalog.FeatSymbol, typeof(BlueprintFeature),
                 key + ".Ability", () => CreateAbility(null, route, plan, null, channel.Source, set.Feat, undeadType, set.Fleeing, icon, false));
-            if (channel.Wrapper != null)
+            if (!shippedChild && channel.Wrapper != null)
             {
                 string wrapper = BlueprintId.Parse(channel.Wrapper.AssetGuid, "channel wrapper").Value;
                 channel.Child = registry.RegisterDerived(TurnUndeadSourceCatalog.FeatSymbol, typeof(BlueprintFeature),
                     key + "." + wrapper + ".MenuChild",
                     () => CreateAbility(null, route, plan, null, channel.Source, set.Feat, undeadType, set.Fleeing, icon, true));
             }
-            set.AdditionalRoutes.Add(channel);
+            if (!shippedChild) set.AdditionalRoutes.Add(channel);
             TurnUndeadDiagnostics.Info("provider.route", "source=" + channel.Source.AssetGuid + ";channel=" +
                 donor.AssetGuid + ";pool=" + payment.RequiredResource.AssetGuid + ";cost=" +
                 (payment.CostIsCustom ? "custom" : payment.Amount.ToString()) + ";calculator=" + plan.Status +
@@ -603,7 +639,8 @@ namespace KingmakerGunslinger.TurnUndead
             var prerequisite = ScriptableObject.CreateInstance<PrerequisiteTurnUndeadChannel>();
             prerequisite.name = "$KMG_TurnUndead_Prerequisite";
             prerequisite.Routes = set.Routes;
-            prerequisite.Features = set.Routes.SelectMany(route => route.GrantingFeatures).Distinct().ToArray();
+            prerequisite.Features = set.Routes.SelectMany(route => route.GrantingFeatures
+                .Concat(route.AlternateGrants.SelectMany(path => path.GrantingFeatures))).Distinct().ToArray();
             prerequisite.Amount = 1;
             prerequisite.Group = Prerequisite.GroupType.All;
             var components = new List<BlueprintComponent> { prerequisite };
@@ -678,18 +715,28 @@ namespace KingmakerGunslinger.TurnUndead
                 (menuChild ? "_MenuChild" : "_Ability");
             BlueprintAbility result = Own(owned, BlueprintCloneService.Clone(harm, stem));
             BlueprintComponent parameters = Own(owned, dc.Create());
+            BlueprintCharacterClass[] progression;
+            StatType stat;
+            string savingDc = ReadCalculator(parameters, out progression, out stat)
+                ? "DC 10 + half your effective channel level (rounded down) + your " + stat + " modifier"
+                : "this channel's save DC";
             BlueprintUnitFactAccess.Resolve().Configure(result,
                 LocalizationService.Create("KMG.TurnUndead." + route.Key + ".Name",
                     "Turn Undead (" + route.DisplayName + ")"),
                 LocalizationService.Create("KMG.TurnUndead." + route.Key + ".Description",
                     "As a standard action, spend " + route.PoolText +
-                    " to turn undead within 30 feet for 1 minute. Each affected undead can attempt a Will save against this channel's DC. Selective Channel limits the burst to enemy undead. Intelligent undead repeat the save each round. Turning has no healing or damage effect."),
+                    " to turn undead within 30 feet for 1 minute. Each affected undead can attempt a Will save against " +
+                    savingDc + ". Selective Channel limits the burst to enemy undead. Intelligent undead repeat the save each round. Turning has no healing or damage effect."),
                 icon);
             result.Type = AbilityType.Supernatural;
             result.ActionType = UnitCommand.CommandType.Standard;
             result.AvailableMetamagic = 0;
             result.Range = AbilityRange.Personal;
             result.CanTargetSelf = true;
+            result.CanTargetEnemies = false;
+            result.CanTargetFriends = false;
+            result.CanTargetPoint = false;
+            result.SpellResistance = false;
             result.Parent = null;
             result.Hidden = false;
             result.LocalizedDuration = LocalizationService.Create(
@@ -709,7 +756,7 @@ namespace KingmakerGunslinger.TurnUndead
             else
             {
                 var payment = Own(owned, ScriptableObject.CreateInstance<TurnUndeadChannelPayment>());
-                payment.Route = route.Channel;
+                ConfigurePayment(payment, route.Channel, "$KMG_TurnUndead_" + route.Key + "_Resource");
                 resourceLogic = payment;
             }
             resourceLogic.name = "$KMG_TurnUndead_" + route.Key + "_Resource";
@@ -717,11 +764,10 @@ namespace KingmakerGunslinger.TurnUndead
             resourceLogic.IsSpendResource = true;
             resourceLogic.Amount = route.Cost;
             resourceLogic.CostIsCustom = route.Channel?.Payment.CostIsCustom ?? false;
-            resourceLogic.ResourceCostIncreasingFacts = new List<BlueprintUnitFact>();
+            if (route.Channel == null) resourceLogic.ResourceCostIncreasingFacts = new List<BlueprintUnitFact>();
             components.Add(resourceLogic);
 
-            AbilityTargetsAround around = native.OfType<AbilityTargetsAround>().Single();
-            AbilityTargetsAround targets = Own(owned, UnityEngine.Object.Instantiate(around));
+            AbilityTargetsAround targets = Own(owned, ScriptableObject.CreateInstance<AbilityTargetsAround>());
             targets.name = "$KMG_TurnUndead_" + route.Key + "_Targets";
             SetField(targets, "m_Radius", new Feet(30));
             SetField(targets, "m_TargetType", TargetType.Any);
@@ -848,6 +894,18 @@ namespace KingmakerGunslinger.TurnUndead
             }
             result.ComponentsArray = components.ToArray();
             return result;
+        }
+
+        private static void ConfigurePayment(TurnUndeadChannelPayment payment, TurnUndeadChannelRoute channel, string name)
+        {
+            payment.name = name;
+            payment.Route = channel;
+            payment.RequiredResource = channel.Payment.RequiredResource;
+            payment.Amount = channel.Payment.Amount;
+            payment.IsSpendResource = channel.Payment.IsSpendResource;
+            payment.CostIsCustom = channel.Payment.CostIsCustom;
+            payment.ResourceCostIncreasingFacts = channel.Payment.ResourceCostIncreasingFacts == null ?
+                new List<BlueprintUnitFact>() : new List<BlueprintUnitFact>(channel.Payment.ResourceCostIncreasingFacts);
         }
 
         private const string CotwClassesCalculator = "ContextCalculateAbilityParamsBasedOnClasses";

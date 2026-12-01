@@ -15,7 +15,9 @@
         "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
         "steps": [
           { "op": "kmgTurnUndead", "label": "contracts", "match": "contracts", "continueOnFailure": true, "timeoutSeconds": 100 },
-          { "op": "kmgTurnUndead", "label": "oracle", "match": "oracle-provider", "timeoutSeconds": 100 }
+          { "op": "kmgTurnUndead", "label": "oracle", "match": "oracle-provider", "continueOnFailure": true, "timeoutSeconds": 100 },
+          { "op": "kmgTurnUndead", "label": "same-level", "match": "provider-acquisition", "continueOnFailure": true, "timeoutSeconds": 75 },
+          { "op": "kmgTurnUndead", "label": "payments", "match": "provider-payments", "timeoutSeconds": 115 }
         ]
       }
     }

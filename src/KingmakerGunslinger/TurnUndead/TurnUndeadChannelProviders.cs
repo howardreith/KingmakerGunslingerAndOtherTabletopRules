@@ -7,6 +7,7 @@ using Kingmaker.Blueprints;
 using Kingmaker.Blueprints.Classes;
 using Kingmaker.Blueprints.Classes.Prerequisites;
 using Kingmaker.Blueprints.Facts;
+using Kingmaker.EntitySystem.Entities;
 using Kingmaker.PubSubSystem;
 using Kingmaker.UnitLogic;
 using Kingmaker.UnitLogic.Abilities;
@@ -68,6 +69,8 @@ namespace KingmakerGunslinger.TurnUndead
         internal BlueprintAbility Direct { get; set; }
         internal BlueprintAbility Child { get; set; }
         internal bool PositiveHarm { get; set; }
+        internal IReadOnlyList<TurnUndeadChannelRoute> AlternateGrants { get; set; } =
+            Array.Empty<TurnUndeadChannelRoute>();
 
         internal AbilityResourceLogic Payment
         {
@@ -85,33 +88,87 @@ namespace KingmakerGunslinger.TurnUndead
 
         internal bool IsAcquired(UnitDescriptor unit, FeatureSelectionState selection = null)
         {
-            return IsAcquired(unit, GrantingFeatures, RequiredFacts, selection);
+            if (unit == null) return false;
+            TurnUndeadChannelRoute ignored;
+            if (TryGetDonor(unit, out ignored) != null) return true;
+            return selection != null && Representations.Any(path => path.GrantingFeatures.Any(feature =>
+                selection.IsSelectedInChildren(feature)) && path.HasRequiredFacts(unit, selection));
         }
 
-        internal static bool IsAcquired(UnitDescriptor unit, BlueprintFeature[] grantingFeatures,
-            BlueprintUnitFact[] requiredFacts, FeatureSelectionState selection = null)
+        private bool HasRequiredFacts(UnitDescriptor unit, FeatureSelectionState selection)
         {
-            return unit != null &&
-                grantingFeatures.Any(feature => unit.HasFact(feature) ||
-                    (selection != null && selection.IsSelectedInChildren(feature))) &&
-                requiredFacts.All(fact => fact != null && (unit.HasFact(fact) ||
-                    (selection != null && fact is BlueprintFeature feature && selection.IsSelectedInChildren(feature))));
+            return RequiredFacts.All(fact => fact != null && (unit.HasFact(fact) ||
+                (selection != null && fact is BlueprintFeature feature && selection.IsSelectedInChildren(feature))));
         }
 
-        internal AbilityData DonorData(UnitDescriptor caster)
+        private IEnumerable<TurnUndeadChannelRoute> Representations
         {
-            var fact = caster.Abilities.GetAbility(Wrapper ?? Donor);
-            if (fact == null) return new AbilityData(Donor, caster);
-            return Wrapper == null ? fact.Data : new AbilityData(fact.Data, Donor);
+            get
+            {
+                yield return this;
+                foreach (var path in AlternateGrants) yield return path;
+            }
+        }
+
+        internal bool Watches(BlueprintFact fact)
+        {
+            return Representations.Any(path => path.Donor == fact || path.Wrapper == fact ||
+                path.GrantingFeatures.Contains(fact as BlueprintFeature) ||
+                path.RequiredFacts.Contains(fact as BlueprintUnitFact));
+        }
+
+        internal bool SharesPayment(TurnUndeadChannelRoute other)
+        {
+            return Payment.RequiredResource == other.Payment.RequiredResource &&
+                (Source == other.Source || Donor == other.Donor);
+        }
+
+        internal bool HasMenuFor(UnitDescriptor unit)
+        {
+            BlueprintAbility menu = Child?.Parent;
+            Ability wrapper = menu == null ? null : unit.Abilities.GetAbility(menu);
+            return wrapper != null && wrapper.Active && wrapper.SourceItem == null;
+        }
+
+        internal bool HasIndependentAlternateGrant
+        {
+            get { return AlternateGrants.Any(alternate => alternate.GrantingFeatures.Except(GrantingFeatures).Any()); }
+        }
+
+        internal AbilityData TryGetDonor(UnitDescriptor caster, out TurnUndeadChannelRoute representation)
+        {
+            representation = null;
+            if (caster == null) return null;
+            foreach (var path in Representations)
+            {
+                if (!path.HasRequiredFacts(caster, null) || !path.GrantingFeatures.Any(feature =>
+                    caster.GetFact(feature) is Fact grant && grant.Active && grant.SourceItem == null))
+                    continue;
+                Ability learned = path.OwnedAbility(caster);
+                if (learned == null) continue;
+                representation = path;
+                return learned.Blueprint == path.Donor ? learned.Data : new AbilityData(learned.Data, path.Donor);
+            }
+            return null;
+        }
+
+        private Ability OwnedAbility(UnitDescriptor caster)
+        {
+            Ability direct = caster.Abilities.GetAbility(Donor);
+            if (direct != null && direct.Active && direct.SourceItem == null) return direct;
+            Ability wrapper = Wrapper == null ? null : caster.Abilities.GetAbility(Wrapper);
+            return wrapper != null && wrapper.Active && wrapper.SourceItem == null ? wrapper : null;
         }
 
         internal void FindGrantingFeatures(IEnumerable<BlueprintFeature> features)
         {
             // CotW's Versatile Channeler grants the positive wrapper via a hidden feature.
             // Use that exact grant edge, including when the registry's original feature is absent.
-            BlueprintAbility granted = Wrapper ?? Donor;
-            GrantingFeatures = new[] { Source }.Concat(features.Where(feature => feature.GetComponents<AddFacts>()
-                .Any(add => add.Facts != null && add.Facts.Contains(granted)))).Distinct().ToArray();
+            var grants = features.Where(feature => feature.GetComponents<AddFacts>().Any(add => add.Facts != null &&
+                (add.Facts.Contains(Donor) || Wrapper != null && add.Facts.Contains(Wrapper))));
+            // The live acquired ability is checked independently, since conditional/custom
+            // grant components can also supply it from the registry's parent feature.
+            GrantingFeatures = new[] { Source }.Concat(grants).Distinct().ToArray();
         }
     }
 
@@ -190,23 +247,47 @@ namespace KingmakerGunslinger.TurnUndead
         public override string GetUIText() { return "Channel positive energy"; }
     }
 
-    internal sealed class TurnUndeadChannelAccess : BlueprintComponent, IAbilityAvailabilityProvider, IAbilityVisibilityProvider
+    internal sealed class TurnUndeadChannelAccess : BlueprintComponent, IAbilityAvailabilityProvider,
+        IAbilityVisibilityProvider, IAbilityCasterChecker
     {
         internal TurnUndeadChannelRoute Route;
 
         public bool IsAvailableFor(AbilityData ability)
         {
-            if (!IsAbilityVisible(ability)) return false;
-            AbilityData donor = Route.DonorData(ability.Caster);
-            return Route.Donor.AvailabilityProviders.All(provider => provider is AbilityResourceLogic ||
-                provider.IsAvailableFor(donor));
+            TurnUndeadChannelRoute representation;
+            AbilityData donor = Route.TryGetDonor(ability.Caster, out representation);
+            return donor != null && ChecksCaster(ability.Caster.Unit, donor) && DonorVisible(donor) &&
+                donor.Blueprint.AvailabilityProviders.All(provider => provider is AbilityResourceLogic ||
+                    provider.IsAvailableFor(donor)) &&
+                (donor.Fact == null || donor.Fact.Blueprint == donor.Blueprint ||
+                    donor.Fact.Blueprint.AvailabilityProviders.All(provider => provider.IsAvailableFor(donor.Fact.Data)));
         }
 
         public bool IsAbilityVisible(AbilityData ability)
         {
-            if (!Route.IsAcquired(ability.Caster)) return false;
-            AbilityData donor = Route.DonorData(ability.Caster);
-            return Route.Donor.GetComponents<IAbilityVisibilityProvider>().All(provider => provider.IsAbilityVisible(donor));
+            TurnUndeadChannelRoute representation;
+            AbilityData donor = Route.TryGetDonor(ability.Caster, out representation);
+            return donor != null && DonorVisible(donor) &&
+                (ability.Blueprint != Route.Direct || !Route.HasMenuFor(ability.Caster));
+        }
+
+        public bool CorrectCaster(UnitEntityData caster)
+        {
+            TurnUndeadChannelRoute representation;
+            AbilityData donor = Route.TryGetDonor(caster?.Descriptor, out representation);
+            return donor != null && ChecksCaster(caster, donor);
+        }
+
+        private static bool ChecksCaster(UnitEntityData caster, AbilityData donor)
+        {
+            return caster != null && donor.Blueprint.CasterCheckers.All(checker => checker.CorrectCaster(caster)) &&
+                (donor.Fact == null || donor.Fact.Blueprint == donor.Blueprint ||
+                    donor.Fact.Blueprint.CasterCheckers.All(checker => checker.CorrectCaster(caster)));
+        }
+
+        private static bool DonorVisible(AbilityData donor)
+        {
+            return donor.Blueprint.GetComponents<IAbilityVisibilityProvider>().All(provider => provider.IsAbilityVisible(donor));
         }
 
         public string GetReason() { return "Requires this positive channel and permission to use it."; }
@@ -218,18 +299,32 @@ namespace KingmakerGunslinger.TurnUndead
 
         public override int CalculateCost(AbilityData ability)
         {
-            return Route.Payment.CalculateCost(Route.DonorData(ability.Caster));
+            TurnUndeadChannelRoute representation;
+            AbilityData donor = Route.TryGetDonor(ability.Caster, out representation);
+            return donor == null ? Amount : representation.Payment.CalculateCost(donor);
+        }
+
+        public override bool IsAvailableFor(AbilityData ability)
+        {
+            TurnUndeadChannelRoute representation;
+            AbilityData donor = Route.TryGetDonor(ability.Caster, out representation);
+            return donor != null && representation.Payment.IsAvailableFor(donor);
+        }
+
+        public override void Spend(AbilityData ability)
+        {
+            TurnUndeadChannelRoute representation;
+            AbilityData donor = Route.TryGetDonor(ability.Caster, out representation);
+            if (donor != null) representation.Payment.Spend(donor);
         }
     }
 
     internal sealed class TurnUndeadChannelGrant : OwnedGameLogicComponent<UnitDescriptor>,
-        IUnitGainFactHandler, IUnitLostFactHandler, IUnitGainLevelHandler
+        IUnitGainFactHandler, IUnitLostFactHandler, IUnitGainLevelHandler, IAreaLoadingStagesHandler, IGlobalSubscriber
     {
         // Kingmaker instantiates a separate component per fact through Unity.
         // Blueprint references must survive that native clone.
         [SerializeField] private BlueprintAbility _action;
-        [SerializeField] private BlueprintFeature[] _grantingFeatures;
-        [SerializeField] private BlueprintUnitFact[] _requiredFacts;
 
         // Retain the shipped conditional grant's saved field and component name.
         [JsonProperty]
@@ -240,13 +335,20 @@ namespace KingmakerGunslinger.TurnUndead
         internal void Configure(TurnUndeadChannelRoute route)
         {
             _action = route.Direct;
-            _grantingFeatures = route.GrantingFeatures;
-            _requiredFacts = route.RequiredFacts;
         }
 
         public override void OnFactActivate() { Reconcile(); }
 
         public override void OnFactDeactivate() { Remove(); }
+
+        public override void OnTurnOn() { Reconcile(); }
+
+        public void OnAreaScenesLoaded() { }
+
+        public void OnAreaLoadingComplete()
+        {
+            if (Fact.Active && Fact.IsTurnedOn) Reconcile();
+        }
 
         public void HandleUnitGainFact(Fact fact) { OnSourceChange(fact); }
 
@@ -259,16 +361,17 @@ namespace KingmakerGunslinger.TurnUndead
 
         private void OnSourceChange(Fact fact)
         {
-            if (_grantingFeatures.Contains(fact.Blueprint as BlueprintFeature) ||
-                _requiredFacts.Contains(fact.Blueprint as BlueprintUnitFact)) Reconcile();
+            if (Route.Watches(fact.Blueprint)) Reconcile();
         }
+
+        private TurnUndeadChannelRoute Route { get { return _action.GetComponent<TurnUndeadChannelAccess>().Route; } }
 
         private void Reconcile()
         {
-            if (TurnUndeadChannelRoute.IsAcquired(Owner, _grantingFeatures, _requiredFacts))
+            if (Route.IsAcquired(Owner))
             {
-                if (m_AppliedFact == null)
-                    m_AppliedFact = (Fact)Owner.Abilities.GetAbility(_action) ?? Owner.AddFact(_action);
+                Ability current = Owner.Abilities.GetAbility(_action);
+                m_AppliedFact = (Fact)current ?? Owner.AddFact(_action);
                 return;
             }
             Remove();

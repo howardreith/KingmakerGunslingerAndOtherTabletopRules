@@ -654,14 +654,18 @@ namespace KmgLoaderCompatHarness
                 {
                     BlueprintAbility[] spells = ListAbilities(c, "spells").ToArray();
                     lists.Add(Shallow(c));
-                    membership.AddRange(TurnUndeadObserverRules.MembershipProblems(field, turnGuids,
+                    string[] turnForList = ((IEnumerable)Member(set, "Routes")).Cast<object>()
+                        .Where(route => spells.Contains((BlueprintAbility)Member(route, "Donor")))
+                        .SelectMany(route => new[] { (BlueprintAbility)Member(route, "Direct"), (BlueprintAbility)Member(route, "Child") })
+                        .Where(ability => ability != null).Select(ability => ability.AssetGuid).ToArray();
+                    membership.AddRange(TurnUndeadObserverRules.MembershipProblems(field, turnForList,
                         spells.Where(a => a != null && turnSet.Contains(a.AssetGuid)).Select(a => a.AssetGuid)));
                     if (field == "improved_channel" && mutationControl == null)
                     {
                         // A duplicate standing in for a missing identity must fail although the count still matches.
                         string direct = Direct("Cleric").AssetGuid, child = ((BlueprintAbility)Member(SourceOf("Cleric"), "MenuChild")).AssetGuid;
                         IEnumerable<string> mutated = spells.Where(a => a != null && turnSet.Contains(a.AssetGuid)).Select(a => a.AssetGuid == direct ? child : a.AssetGuid);
-                        mutationControl = new JArray(TurnUndeadObserverRules.MembershipProblems("mutated " + field, turnGuids, mutated).Cast<object>().ToArray());
+                        mutationControl = new JArray(TurnUndeadObserverRules.MembershipProblems("mutated " + field, turnForList, mutated).Cast<object>().ToArray());
                         if (mutationControl.Count == 0) problems.Add("the membership check accepted a duplicate in place of a missing identity");
                     }
                 }

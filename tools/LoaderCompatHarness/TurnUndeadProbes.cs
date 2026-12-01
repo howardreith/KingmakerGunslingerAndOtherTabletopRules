@@ -346,6 +346,8 @@ namespace KmgLoaderCompatHarness
                 mode == "final-sources" ? FinalSources() :
                 mode == "oracle-provider-baseline" ? OracleProvider(false) :
                 mode == "oracle-provider" ? OracleProvider(true) :
+                mode == "provider-payments" ? ProviderPayments() :
+                mode == "provider-acquisition" ? ProviderAcquisition() :
                 mode == "final-census" ? FinalCensus() :
                 mode == "first-turn" ? FirstTurn() :
                 mode == "undead-caster" ? UndeadCaster() :

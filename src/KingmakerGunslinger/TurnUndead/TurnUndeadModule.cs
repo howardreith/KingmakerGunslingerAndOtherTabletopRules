@@ -144,7 +144,7 @@ namespace KingmakerGunslinger.TurnUndead
                         TurnUndeadDiagnostics.Warning("provider.registry-unavailable", "Call of the Wild " +
                             "positive-channel registry: " + exception.GetType().Name + ": " + exception.Message);
                     }
-                    set = TurnUndeadBlueprints.Register(library, registry, routes);
+                    set = TurnUndeadBlueprints.RegisterWithProviders(library, registry, routes);
                     OwnedIconAssignments.ApplyTurnUndead(library, manifest, set.ExtraRouteStatus == "present");
                 },
                 () => { set = null; registry.RollbackAll(); },

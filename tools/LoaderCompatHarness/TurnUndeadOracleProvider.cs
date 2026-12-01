@@ -55,6 +55,10 @@ namespace KmgLoaderCompatHarness
                 problems.Add("The installed revelation did not grant its positive-channel wrapper and pool.");
                 yield break;
             }
+            int selectionPool = oracle.Descriptor.Resources.GetResourceAmount(pool);
+            oracle.Descriptor.Resources.Spend(pool, selectionPool);
+            row["poolAtSelection"] = oracle.Descriptor.Resources.GetResourceAmount(pool);
+            if ((int)row["poolAtSelection"] != 0) problems.Add("The Oracle acquisition pool was not empty.");
             row["withChannel"] = SelectOracleTurn(oracle, oracleClass, expectEligible);
             if ((bool)row["withChannel"]["selectable"] != expectEligible ||
                 (bool)row["withChannel"]["selected"] != expectEligible)
@@ -63,13 +67,15 @@ namespace KmgLoaderCompatHarness
                 yield break;
             }
             if (!expectEligible) yield break;
+            oracle.Descriptor.Resources.Restore(pool);
 
             var routes = ((IEnumerable)Member(set, "Routes")).Cast<object>().ToArray();
             var route = routes.Single(candidate => Member(candidate, "Donor") == (object)donor);
             var direct = (BlueprintAbility)Member(route, "Direct");
             var child = (BlueprintAbility)Member(route, "Child");
             var wrapperFact = oracle.Descriptor.Abilities.GetAbility(donor.Parent);
-            if (oracle.Descriptor.Abilities.GetAbility(direct) == null || child.Parent != donor.Parent || !direct.Hidden)
+            Ability directFact = oracle.Descriptor.Abilities.GetAbility(direct);
+            if (directFact == null || child.Parent != donor.Parent || !directFact.Hidden)
             {
                 problems.Add("Oracle Turn was not granted and published once under the native channel wrapper.");
                 yield break;

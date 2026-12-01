@@ -91,11 +91,15 @@ namespace KingmakerGunslinger.TurnUndead
             var result = new TurnUndeadCotwPublication { Availability = "present " + version };
             try
             {
-                foreach (TurnUndeadSourceBlueprints source in set.Sources) result.PlaceMenuChild(source);
+                foreach (TurnUndeadSourceBlueprints source in set.Sources)
+                {
+                    var route = set.Routes.FirstOrDefault(candidate => candidate.Direct == source.Direct);
+                    result.PlaceMenuChild(source, route?.HasIndependentAlternateGrant != true);
+                }
                 result.PlaceRegisteredMenus(set);
                 foreach (string name in DcBonusFields) result.AppendDcBonus(engine, name, set);
                 result.AppendResistances(engine, set);
-                result.AppendVersatileChanneler(engine, set);
+                result.PublishVersatileChanneler(engine, set);
             }
             catch
             {
@@ -111,7 +115,8 @@ namespace KingmakerGunslinger.TurnUndead
             {
                 BlueprintAbility wrapper = route.Wrapper;
                 AbilityVariants variants = wrapper.GetComponent<AbilityVariants>();
-                if (variants?.Variants?.Contains(route.Donor) != true || route.Child.Parent != null)
+                if (variants?.Variants?.Contains(route.Donor) != true ||
+                    route.Child.Parent != null && route.Child.Parent != wrapper)
                 {
                     _evidence.Add(route.Key + ":menu=unavailable;direct-visible");
                     TurnUndeadDiagnostics.Warning("provider.menu-unavailable",
@@ -120,46 +125,46 @@ namespace KingmakerGunslinger.TurnUndead
                 }
                 BlueprintAbility[] before = variants.Variants;
                 BlueprintAbility[] after = TurnUndeadListPolicy.AppendMissing(before, new[] { route.Child });
+                BlueprintAbility priorParent = route.Child.Parent;
                 if (after != null) variants.Variants = after;
                 route.Child.Parent = wrapper;
-                route.Direct.Hidden = true;
                 _undo.Add(() =>
                 {
                     if (after != null) variants.Variants = before;
-                    route.Child.Parent = null;
-                    route.Direct.Hidden = false;
+                    route.Child.Parent = priorParent;
                 });
                 MenuChildren++;
                 _evidence.Add(route.Key + ":menu=" + wrapper.AssetGuid);
             }
         }
 
-        private void AppendVersatileChanneler(Type engine, TurnUndeadBlueprintSet set)
+        private void PublishVersatileChanneler(Type engine, TurnUndeadBlueprintSet set)
         {
             foreach (string name in new[] { "versatile_channeler_positive", "versatile_channeler_positive_warpriest" })
             {
-                var feature = engine.GetField(name, Statics)?.GetValue(null) as BlueprintUnitFact;
-                if (feature == null) continue;
-                foreach (var component in feature.ComponentsArray.Where(value => value != null &&
-                    value.GetType().FullName == "CallOfTheWild.NewMechanics.ContextIncreaseCasterLevelForSelectedSpells"))
+                int checkpoint = _undo.Count;
+                int evidenceCheckpoint = _evidence.Count;
+                try
                 {
-                    FieldInfo field = component.GetType().GetField("spells", Instances);
-                    if (field == null || field.FieldType != typeof(BlueprintAbility[]))
-                        throw new MissingFieldException(component.GetType().FullName, "spells");
-                    var before = (BlueprintAbility[])field.GetValue(component);
-                    if (before == null) continue;
-                    var matches = set.Routes.Where(route => before.Contains(route.Donor))
-                        .SelectMany(route => new[] { route.Direct, route.Child }).Where(ability => ability != null);
-                    BlueprintAbility[] after = TurnUndeadListPolicy.AppendMissing(before, matches.ToArray());
-                    if (after == null) continue;
-                    field.SetValue(component, after);
-                    _undo.Add(() => field.SetValue(component, before));
-                    _evidence.Add(name + ":+" + (after.Length - before.Length));
+                    var feature = engine.GetField(name, Statics)?.GetValue(null) as BlueprintUnitFact;
+                    if (feature == null) continue;
+                    var components = feature.ComponentsArray.Where(value => value != null &&
+                        value.GetType().FullName == "CallOfTheWild.NewMechanics.ContextIncreaseCasterLevelForSelectedSpells").ToArray();
+                    if (components.Length == 0)
+                        throw new InvalidOperationException("The installed feature has no caster-level modifier.");
+                    foreach (var component in components)
+                        AppendAbilities(component, "spells", set, matchDonor: true);
+                }
+                catch (Exception exception)
+                {
+                    RollbackTo(checkpoint);
+                    _evidence.RemoveRange(evidenceCheckpoint, _evidence.Count - evidenceCheckpoint);
+                    TurnUndeadDiagnostics.Warning("cotw.versatile-channeler-unavailable", name + ": " + exception.Message);
                 }
             }
         }
 
-        private void PlaceMenuChild(TurnUndeadSourceBlueprints source)
+        private void PlaceMenuChild(TurnUndeadSourceBlueprints source, bool hideDirect)
         {
             BlueprintAbility[] wrappers = (source.SourceFeature.ComponentsArray ?? new BlueprintComponent[0])
                 .OfType<AddFacts>().Where(grant => grant.Facts != null)
@@ -191,7 +196,7 @@ namespace KingmakerGunslinger.TurnUndead
             bool priorHidden = source.Direct.Hidden;
             if (after != null) component.Variants = after;
             child.Parent = wrapper;
-            source.Direct.Hidden = true;
+            source.Direct.Hidden = hideDirect;
             _undo.Add(() =>
             {
                 if (after != null) component.Variants = before;
@@ -201,7 +206,7 @@ namespace KingmakerGunslinger.TurnUndead
             MenuChildren++;
             _evidence.Add(source.Contract.Key + ":menu=" + wrapper.AssetGuid + ":" + wrapper.name +
                 ";variants=" + (before == null ? 0 : before.Length) + "->" + component.Variants.Length +
-                ";direct-hidden");
+                (hideDirect ? ";direct-hidden" : ";direct-conditional"));
             if (source.ExtraMenuChild != null) PlaceExtraChild(source, wrapper, component);
         }
 
@@ -247,7 +252,7 @@ namespace KingmakerGunslinger.TurnUndead
                     return;
             }
             int changed = 0;
-            foreach (BlueprintComponent component in bonuses) changed += AppendAbilities(component, "spells", set);
+            foreach (BlueprintComponent component in bonuses) changed += AppendAbilities(component, "spells", set, matchDonor: true);
             _evidence.Add(fieldName + "=" + holder.AssetGuid + ":+" + changed);
         }
 
@@ -275,14 +280,18 @@ namespace KingmakerGunslinger.TurnUndead
             }
         }
 
-        private int AppendAbilities(object component, string fieldName, TurnUndeadBlueprintSet set)
+        private int AppendAbilities(object component, string fieldName, TurnUndeadBlueprintSet set, bool matchDonor = false)
         {
             FieldInfo field = component.GetType().GetField(fieldName, Instances);
             if (field == null || field.FieldType != typeof(BlueprintAbility[]))
                 throw new InvalidOperationException("Call of the Wild component " + component.GetType().FullName +
                     " lacks its BlueprintAbility[] " + fieldName + " list (contract drift).");
             var before = (BlueprintAbility[])field.GetValue(component);
-            BlueprintAbility[] after = TurnUndeadListPolicy.AppendMissing(before, set.AllAbilities.ToArray());
+            IEnumerable<BlueprintAbility> matches = set.AllAbilities;
+            if (matchDonor && set.Routes.Length != 0)
+                matches = set.Routes.Where(route => before != null && before.Contains(route.Donor))
+                    .SelectMany(route => new[] { route.Direct, route.Child }).Where(ability => ability != null);
+            BlueprintAbility[] after = TurnUndeadListPolicy.AppendMissing(before, matches.ToArray());
             if (after == null) return 0;
             field.SetValue(component, after);
             _undo.Add(() => field.SetValue(component, before));
@@ -291,8 +300,13 @@ namespace KingmakerGunslinger.TurnUndead
 
         internal void Rollback()
         {
-            for (int index = _undo.Count - 1; index >= 0; index--) _undo[index]();
-            _undo.Clear();
+            RollbackTo(0);
+        }
+
+        private void RollbackTo(int checkpoint)
+        {
+            for (int index = _undo.Count - 1; index >= checkpoint; index--) _undo[index]();
+            _undo.RemoveRange(checkpoint, _undo.Count - checkpoint);
         }
 
         internal static IEnumerable<UnityModManager.ModEntry> ReadEntries(UnityModManager.ModEntry self)
