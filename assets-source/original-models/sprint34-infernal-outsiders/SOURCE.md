@@ -1,3 +1,16 @@
+## Tabletop follow-up Sprint 4 Kyton face
+
+The Kyton's brow, eye apertures, nose bridge and mouth use 186 additional
+vertices rigidly weighted to Head. The existing geometry, all four chain
+receipt tables, and every pre-existing vertex and triangle record are
+byte-identical. A previously unused Kyton atlas tile provides the warmer
+facial planes. The other tiles and both Bearded Devil exports are unchanged.
+
+| Current Kyton export | Vertices / triangles | SHA-256 |
+| --- | --- | --- |
+| `kyton-chain-devil-mesh.json` | 18516 / 36144 | `19935a19b0d44d61bc1db61937c7ca0b03204612bf8cc02c67973955f4f2f61d` |
+| `kyton-chain-devil-albedo.png` | — | `97a9fc31e5e0dbb093b68aa7c0c395899fddf74d7c9cc9f65f5a56359d851dc1` |
+
 ## PR 96 review correction: original devil surfaces
 
 The review found and this revision reproduces 20 collapsed Kyton hanging links out of 64: minimum old short ellipse semi-axis 0.001627759 units against a 0.010 tube radius. The central link builder now projects the minor axis perpendicular to the chain tangent and selects a stable least-aligned fallback when necessary. All corrected centreline ellipses retain the authored 0.027 minor radius (0.017 clear opening after the tube). Four palm-owned attack regions and the native runtime contact/deformation logic are unchanged. New per-link vertex receipts permit checks of actual exported openings in addition to the existing ownership checks.

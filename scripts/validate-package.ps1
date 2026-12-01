@@ -278,8 +278,8 @@ try {
     $infernalExports = @{
         'bearded-devil-mesh.json'='22b4482f197f2d550cf583878ac8ad3072d74ff0baf1f1f899cf2f3a2e4b9b75'
         'bearded-devil-albedo.png'='fd61649a0caf17e9ccd8d66e55092d2c1d98df88509295de98958c5b78d4c888'
-        'kyton-chain-devil-mesh.json'='43822d0ac8c2633940fca537ab57ce9014cdce5602a22657e25c26734b2d266e'
-        'kyton-chain-devil-albedo.png'='0aa0b99b66dc92bd602e204f26c61c214b50dcc360390c39d77c15dadee97e3e'
+        'kyton-chain-devil-mesh.json'='19935a19b0d44d61bc1db61937c7ca0b03204612bf8cc02c67973955f4f2f61d'
+        'kyton-chain-devil-albedo.png'='97a9fc31e5e0dbb093b68aa7c0c395899fddf74d7c9cc9f65f5a56359d851dc1'
     }
     foreach ($entry in $infernalExports.GetEnumerator()) {
         if ((Get-KmgSha256 -Path (Join-Path $modDirectory ('assets\sprint34-infernal-outsiders\'+$entry.Key))) -cne $entry.Value) {

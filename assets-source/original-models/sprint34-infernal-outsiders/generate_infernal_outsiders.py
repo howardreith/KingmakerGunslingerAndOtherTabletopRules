@@ -231,6 +231,26 @@ def body(bm, weights, uvs, rig, kind):
                                  [.018,.002],[palm]*2,'limbs',6)
                 CHAINS.append(dict(bone=palm, origin=list(points[0]), tip=list(points[-1]),
                                    vertices=[v for v in bm.verts if v not in old],links=links))
+
+        # Head-owned facial planes over the fused skull. Keep the original
+        # skin weight solution and every chain index before these vertices.
+        for sign in (-1, 1):
+            tube([head + SIDE*sign*.015 + FRONT*.112 + UP*.045,
+                  head + SIDE*sign*.055 + FRONT*.123 + UP*.054,
+                  head + SIDE*sign*.091 + FRONT*.106 + UP*.048],
+                 [.006, .013, .004], ['Head']*3, 'membrane', 10)
+            tube([head + SIDE*sign*.019 + FRONT*.113 + UP*.029,
+                  head + SIDE*sign*.055 + FRONT*.121 + UP*.033,
+                  head + SIDE*sign*.087 + FRONT*.108 + UP*.032],
+                 [.004, .009, .003], ['Head']*3, 'crest', 10)
+        tube([head + FRONT*.105 + UP*.039,
+              head + FRONT*.125 + UP*.005,
+              head + FRONT*.112 - UP*.026],
+             [.011, .018, .008], ['Head']*3, 'membrane', 12)
+        tube([head - SIDE*.048 + FRONT*.093 - UP*.070,
+              head + FRONT*.114 - UP*.065,
+              head + SIDE*.048 + FRONT*.093 - UP*.070],
+             [.003, .007, .003], ['Head']*3, 'crest', 10)
     bm.verts.index_update()
     for chain in CHAINS:
         chain['vertices'] = [v.index for v in chain['vertices']]
@@ -244,7 +264,7 @@ def albedo(path):
         (y0,y1,x0,x1),u,v=paint.shared.region_canvas(size,region)
         base=np.array((.34,.405,.21) if args.kind=='bearded-devil' else (.43,.39,.36))
         if region=='limbs':base=np.array((.30,.25,.16) if args.kind=='bearded-devil' else (.27,.285,.30))
-        if region=='membrane':base=np.array((.105,.125,.075))
+        if region=='membrane':base=np.array((.105,.125,.075) if args.kind=='bearded-devil' else (.61,.55,.47))
         if region=='beak':base=np.array((.145,.105,.085) if args.kind=='bearded-devil' else (.19,.075,.065))
         if region=='crest':base=np.array((.85,.33,.06) if args.kind=='bearded-devil' else (.24,.08,.07))
         pixels=np.broadcast_to(base,(*u.shape,3)).copy()
