@@ -349,7 +349,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                 // unexpected new native unit is a failed census, not permission
                 // to destroy it. Never infer ownership from a missing snapshot.
                 int withdrawn = 0;
-                bool queuePreserved = true, queuedCasterAbsent = true;
+                bool queuePreserved = true, queuedCasterAbsent = true, queuedViewRetired = true;
                 IList<Kingmaker.Controllers.EntityCreationController.CreateEntry> queue = null;
                 Kingmaker.Controllers.EntityCreationController.CreateEntry[] otherCreations = null;
                 if (partial && fixture.OwnedSummonCapture != null && fixture.Caster != null)
@@ -368,7 +368,24 @@ namespace KingmakerGunslinger.RuntimeTesting
                     .Distinct().ToArray())
                 {
                     if (unit.IsInState) unit.Destroy();
-                    else unit.Dispose();
+                    else
+                    {
+                        var view = partial && withdrawn > 0 && ReferenceEquals(unit, fixture.Caster) ? unit.View : null;
+                        bool ownsView = view != null && ReferenceEquals(view.Data, unit);
+                        unit.Dispose();
+                        if (ownsView)
+                        {
+                            if (view != null)
+                            {
+                                var viewObject = view.gameObject;
+                                viewObject.SetActive(false);
+                                queuedViewRetired = !viewObject.activeSelf;
+                                UnityEngine.Object.Destroy(viewObject);
+                            }
+                            queuedViewRetired &= unit.View == null;
+                        }
+                        else if (view != null) queuedViewRetired = false;
+                    }
                 }
                 if (!partial || (fixture.Caster != null && (withdrawn == 0 || fixture.Caster.IsInState)))
                 {
@@ -414,6 +431,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                     ["pendingCasterEntriesWithdrawn"] = withdrawn,
                     ["unrelatedCreationsPreserved"] = queuePreserved,
                     ["queuedCasterAbsent"] = queuedCasterAbsent,
+                    ["queuedViewRetired"] = queuedViewRetired,
                     ["destroyerWorldCurrent"] = mayDrain,
                     ["casterAbsent"] = fixture.Caster == null || !ContainsReference(fixture.AllUnits, fixture.Caster),
                     // A unit whose retirement was already attempted elsewhere and that is still present is an extra unit above.
@@ -421,7 +439,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                         .Select(value => (object)(value.UniqueId + ":destroyed=" + value.Destroyed)).ToArray())
                 };
                 cleaned = cpuReleaseError == null && hookReleaseError == null && mayDrain &&
-                    queuePreserved && queuedCasterAbsent && unitsExact && partyExact &&
+                    queuePreserved && queuedCasterAbsent && queuedViewRetired && unitsExact && partyExact &&
                     areaChanges.Length == 0 &&
                     (bool)fixture.CleanupReceipt["casterAbsent"];
                 if (cpuReleaseError != null)
