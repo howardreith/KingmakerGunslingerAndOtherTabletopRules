@@ -42,6 +42,7 @@ namespace KmgLoaderCompatHarness
         internal const string RequireA = "b5196e4578684f349d5a82742f868793";
         internal const string RequireB = "93656305ad7042a6b26c75d3c534da32";
         internal const string Wrapper = "9ccd6523bff549e1866ca692fa2e52b";
+        internal const string ShipCost = "36a7432083174cf98c794f0b8624c0e8";
 
         private static bool checkConditional;
         private static bool addAlias;
@@ -70,6 +71,10 @@ namespace KmgLoaderCompatHarness
         {
             var donor = (BlueprintAbility)__instance.BlueprintsByAssetId["279447a6bf2d3544d93a0a39c3b8e91d"];
             var fighter = (BlueprintCharacterClass)__instance.BlueprintsByAssetId["48ac8db94d5de7645906c7d0ad3bcfbd"];
+            var higherCost = Add(__instance, ScriptableObject.CreateInstance<BlueprintFeature>(), ShipCost);
+            var payment = UnityEngine.Object.Instantiate(donor.GetComponent<AbilityResourceLogic>());
+            payment.ResourceCostIncreasingFacts = new List<BlueprintUnitFact> { higherCost };
+            donor.ComponentsArray = donor.ComponentsArray.Select(component => component is AbilityResourceLogic ? payment : component).ToArray();
             var original = donor.GetComponents<ContextAbilityParamsCalculator>().Single();
             if (installedDc == "provider-installed-cotw-dc")
             {
@@ -162,7 +167,11 @@ namespace KmgLoaderCompatHarness
             conditionalGrant.name = "$ConditionalChannel";
             conditionalGrant.CheckedFact = condition;
             conditionalGrant.Feature = donorGrant;
-            conditional.ComponentsArray = new BlueprintComponent[] { conditionalGrant };
+            var fund = ScriptableObject.CreateInstance<AddAbilityResources>();
+            fund.name = "$ConditionalChannelPool";
+            fund.Resource = ability.GetComponent<AbilityResourceLogic>().RequiredResource;
+            fund.RestoreAmount = true;
+            conditional.ComponentsArray = new BlueprintComponent[] { conditionalGrant, fund };
             registration.Invoke(null, new object[] { conditional, ability, Array.Empty<BlueprintUnitFact>() });
             var feats = (BlueprintFeatureSelection)library.BlueprintsByAssetId["247a4068296e8be42890143f451b4b45"];
             feats.AllFeatures = feats.AllFeatures.Concat(new[] { conditional }).ToArray();
@@ -254,6 +263,20 @@ namespace KmgLoaderCompatHarness
             row["checkerRefused"] = !turn.IsAvailableForCast;
             if (!(bool)row["checkerRefused"] || !donor.Blueprint.CasterCheckers.Any(checker => !checker.CorrectCaster(unit)))
                 problems.Add("Turn bypassed the donor's checker-only permission.");
+            var target = SpawnNative(Skeleton, "OutsideDonorBurstInsideTurn", Spot(6f, 0f));
+            var living = SpawnFriendly("LivingPositiveChannelControl", Spot(4.5f, 0f));
+            yield return null;
+            int funded = unit.Descriptor.Resources.GetResourceAmount(pool), refusedSeq = Seq;
+            turnSource = direct.AssetGuid;
+            var attempt = new UnitUseAbility(turn, new TargetWrapper(unit));
+            unit.Commands.Run(attempt);
+            foreach (object step in Settle(0, 12, () => attempt.IsFinished ||
+                !unit.Commands.Raw.Any(current => ReferenceEquals(current, attempt)))) yield return step;
+            row["refusedCommand"] = new JObject { ["result"] = attempt.Result.ToString(), ["before"] = funded,
+                ["after"] = unit.Descriptor.Resources.GetResourceAmount(pool), ["saves"] = Saves(target, refusedSeq) };
+            if (funded < 2 || attempt.Result.ToString() == "Success" ||
+                (int)row["refusedCommand"]["after"] != funded || Saves(target, refusedSeq).Count != 0)
+                problems.Add("The funded donor checker refused availability but allowed a Turn command or debit.");
             unit.Descriptor.AddFact(Blueprint<BlueprintFeature>(TurnChannelFixture.Permission));
             int remaining = unit.Descriptor.Resources.GetResourceAmount(pool);
             if (remaining > 1) unit.Descriptor.Resources.Spend(pool, remaining - 1);
@@ -265,8 +288,6 @@ namespace KmgLoaderCompatHarness
             if ((int)row["undiscounted"] != 2 || (bool)row["oneUseBeforeDiscount"] ||
                 (int)row["discounted"] != 1 || !(bool)row["oneUseAfterDiscount"] || donor.ResourceCost != turn.ResourceCost)
                 problems.Add("The registered caster-dependent cost did not mirror its donor.");
-            var target = SpawnNative(Skeleton, "OutsideDonorBurstInsideTurn", Spot(6f, 0f));
-            yield return null;
             float distance = Vector3.Distance(target.Position, unit.Position);
             row["distanceMeters"] = distance;
             if (distance <= 5.Feet().Meters || distance >= 30.Feet().Meters)
@@ -276,6 +297,7 @@ namespace KmgLoaderCompatHarness
             }
             int sequence = Seq;
             int dc = 10 + 2 / 2 + unit.Stats.Charisma.Bonus;
+            int undeadDamage = target.Descriptor.Damage, livingDamage = living.Descriptor.Damage;
             turnSource = direct.AssetGuid;
             var command = new UnitUseAbility(turn, new TargetWrapper(unit));
             unit.Commands.Run(command);
@@ -283,8 +305,12 @@ namespace KmgLoaderCompatHarness
             row["command"] = command.Result.ToString();
             row["poolAfter"] = unit.Descriptor.Resources.GetResourceAmount(pool);
             row["saves"] = Saves(target, sequence);
+            row["livingSaves"] = Saves(living, sequence);
+            row["unchangedHp"] = undeadDamage == target.Descriptor.Damage && livingDamage == living.Descriptor.Damage;
             if ((int)row["poolAfter"] != 0 || command.Result.ToString() != "Success")
                 problems.Add("The registered Turn route did not cast and debit its own pool.");
+            if (Saves(living, sequence).Count != 0 || !(bool)row["unchangedHp"])
+                problems.Add("Turn reapplied a donor effect or affected the living control.");
             Judge("unfamiliar-provider", target, true, sequence, dc);
         }
     }

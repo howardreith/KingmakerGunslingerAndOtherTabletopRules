@@ -50,6 +50,25 @@ namespace KmgLoaderCompatHarness
             var target = SpawnNative(Skeleton, "InstalledCalculatorDonor", Spot(3f, 0f));
             target.Descriptor.Faction = unit.Faction;
             yield return null;
+            var costFact = unit.Descriptor.AddFact(Blueprint<BlueprintFeature>(TurnChannelFixture.ShipCost));
+            unit.Descriptor.Resources.Spend(pool, unit.Descriptor.Resources.GetResourceAmount(pool) - 1);
+            int boundary = Seq;
+            turnSource = turn.Blueprint.AssetGuid;
+            var refused = new UnitUseAbility(turn, new TargetWrapper(unit));
+            bool donorAvailable = donor.IsAvailableForCast, turnAvailable = turn.IsAvailableForCast;
+            unit.Commands.Run(refused);
+            foreach (object step in Settle(0, 12, () => refused.IsFinished ||
+                !unit.Commands.Raw.Any(current => ReferenceEquals(current, refused)))) yield return step;
+            var payment = new JObject { ["donorCost"] = donor.ResourceCost, ["turnCost"] = turn.ResourceCost,
+                ["donorAvailable"] = donorAvailable, ["turnAvailable"] = turnAvailable,
+                ["command"] = refused.Result.ToString(), ["before"] = 1,
+                ["after"] = unit.Descriptor.Resources.GetResourceAmount(pool), ["saves"] = Saves(target, boundary) };
+            row["increasedCost"] = payment;
+            if ((int)payment["donorCost"] != 2 || (int)payment["turnCost"] != 2 || donorAvailable || turnAvailable ||
+                refused.Result.ToString() == "Success" || (int)payment["after"] != 1 || payment["saves"].HasValues)
+                problems.Add("The shipped Turn did not preserve the donor's increased-cost affordability boundary.");
+            unit.Descriptor.RemoveFact(costFact);
+            unit.Descriptor.Resources.Restore(pool);
             foreach (object step in CastAndRecordDc(unit, donor, target, expected, pool, row, "donor")) yield return step;
             target.Descriptor.RemoveFact(Blueprint<BlueprintFeature>(UndeadType));
             foreach (object step in CaptureTurnRecovery(unit, turn, expected, pool, row, () => unit.Stats.Wisdom.BaseValue = 8))

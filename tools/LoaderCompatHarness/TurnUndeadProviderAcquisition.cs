@@ -96,10 +96,12 @@ namespace KmgLoaderCompatHarness
                 bool acquired = controller.Preview.Abilities.GetAbility(donor) != null;
                 bool pending = selection.IsSelectedInChildren(conditional);
                 bool offered = selection.Selection.CanSelect(controller.Preview, controller.State, selection, turn);
+                var pool = Blueprint<BlueprintAbilityResource>(TurnChannelFixture.Resource);
+                int uses = controller.Preview.Resources.GetResourceAmount(pool);
                 result["conditionalSelection"] = new JObject { ["before"] = before, ["selected"] = selected,
                     ["pending"] = pending, ["parentFact"] = controller.Preview.HasFact(conditional),
-                    ["donorAcquired"] = acquired, ["turnSelectable"] = offered };
-                if (before || !selected || !pending || acquired || offered)
+                    ["donorAcquired"] = acquired, ["fundedUses"] = uses, ["turnSelectable"] = offered };
+                if (before || !selected || !pending || acquired || offered || uses <= 0)
                     problems.Add("Native selection offered Turn from a conditional parent without its channel.");
             }
             finally { controller.Cancel(); }
