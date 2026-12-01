@@ -1,0 +1,28 @@
+{
+    "scale":  "1:1",
+    "crop":  [
+                 508,
+                 212,
+                 350,
+                 305
+             ],
+    "inputs":  [
+                   {
+                       "Sha256":  "1ff6bcce7cc1bf56aa32c7b01612b5a09d248f72dd2bb18ce70148cc34262925",
+                       "filename":  "overhaul-lillend-casting.png",
+                       "size":  [
+                                    1280,
+                                    720
+                                ]
+                   },
+                   {
+                       "Sha256":  "c8ca190bed267bba63c3711c2834c955363cde84d9735974285900a76894e1bf",
+                       "filename":  "overhaul-lillend-casting.png",
+                       "size":  [
+                                    1280,
+                                    720
+                                ]
+                   }
+               ],
+    "outputSha256":  "dbb350659aab486bfa84bc258b606b5e6918b9dc251c776338ce7074faa2dc10"
+}
