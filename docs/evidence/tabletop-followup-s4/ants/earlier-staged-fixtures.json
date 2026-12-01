@@ -1,0 +1,92 @@
+[
+    {
+        "session":  "20261201T062614Z-owner-0.33.0-tabletop-s4-ant-stance",
+        "sessionSummarySha256":  "5657b075c714b7712cf92421b26c1cdfe289871d04c7e390755086219d1b12ee",
+        "files":  [
+                      {
+                          "filename":  "Manual_298_KMG_AUTOMATION_BASELINE.zks",
+                          "archivedSha256":  "cc7cbb0d08581873ed0ad2a6ac8ebd16a95333b5665cd74dcd0c538e16119c07",
+                          "stagedSha256":  "cc7cbb0d08581873ed0ad2a6ac8ebd16a95333b5665cd74dcd0c538e16119c07",
+                          "byteIdentical":  true
+                      },
+                      {
+                          "filename":  "Manual_299_KMG_AUTOMATION_WORKING.zks",
+                          "archivedSha256":  "b29c1ccb5dd0235cd8dddeee5e9d3c23a2d4357b426691a93f4d71ca574755b2",
+                          "stagedSha256":  "b29c1ccb5dd0235cd8dddeee5e9d3c23a2d4357b426691a93f4d71ca574755b2",
+                          "byteIdentical":  true
+                      }
+                  ]
+    },
+    {
+        "session":  "20261201T073729Z-owner-0.33.0-tabletop-s4-ant-foot-contact",
+        "sessionSummarySha256":  "b3bad149241a943693f07bf53c71c106b1447351983435786eec4a6e7360c19a",
+        "files":  [
+                      {
+                          "filename":  "Manual_298_KMG_AUTOMATION_BASELINE.zks",
+                          "archivedSha256":  "cc7cbb0d08581873ed0ad2a6ac8ebd16a95333b5665cd74dcd0c538e16119c07",
+                          "stagedSha256":  "cc7cbb0d08581873ed0ad2a6ac8ebd16a95333b5665cd74dcd0c538e16119c07",
+                          "byteIdentical":  true
+                      },
+                      {
+                          "filename":  "Manual_299_KMG_AUTOMATION_WORKING.zks",
+                          "archivedSha256":  "b29c1ccb5dd0235cd8dddeee5e9d3c23a2d4357b426691a93f4d71ca574755b2",
+                          "stagedSha256":  "b29c1ccb5dd0235cd8dddeee5e9d3c23a2d4357b426691a93f4d71ca574755b2",
+                          "byteIdentical":  true
+                      }
+                  ]
+    },
+    {
+        "session":  "20261201T082506Z-owner-0.33.0-tabletop-s4-ant-foot-contact-r02",
+        "sessionSummarySha256":  "b5e64dcf89871d5b849111a94f23eed74cc95add7141df7aa9b8d1c891ac7a49",
+        "files":  [
+                      {
+                          "filename":  "Manual_298_KMG_AUTOMATION_BASELINE.zks",
+                          "archivedSha256":  "cc7cbb0d08581873ed0ad2a6ac8ebd16a95333b5665cd74dcd0c538e16119c07",
+                          "stagedSha256":  "cc7cbb0d08581873ed0ad2a6ac8ebd16a95333b5665cd74dcd0c538e16119c07",
+                          "byteIdentical":  true
+                      },
+                      {
+                          "filename":  "Manual_299_KMG_AUTOMATION_WORKING.zks",
+                          "archivedSha256":  "b29c1ccb5dd0235cd8dddeee5e9d3c23a2d4357b426691a93f4d71ca574755b2",
+                          "stagedSha256":  "b29c1ccb5dd0235cd8dddeee5e9d3c23a2d4357b426691a93f4d71ca574755b2",
+                          "byteIdentical":  true
+                      }
+                  ]
+    },
+    {
+        "session":  "20261201T084225Z-owner-0.33.0-tabletop-s4-ant-foot-contact-r03",
+        "sessionSummarySha256":  "7b0f6750ec1d433c9b23a51c97ba59b303cf18a9b11f0c2c4fd6c83bc85ac3bb",
+        "files":  [
+                      {
+                          "filename":  "Manual_298_KMG_AUTOMATION_BASELINE.zks",
+                          "archivedSha256":  "cc7cbb0d08581873ed0ad2a6ac8ebd16a95333b5665cd74dcd0c538e16119c07",
+                          "stagedSha256":  "cc7cbb0d08581873ed0ad2a6ac8ebd16a95333b5665cd74dcd0c538e16119c07",
+                          "byteIdentical":  true
+                      },
+                      {
+                          "filename":  "Manual_299_KMG_AUTOMATION_WORKING.zks",
+                          "archivedSha256":  "b29c1ccb5dd0235cd8dddeee5e9d3c23a2d4357b426691a93f4d71ca574755b2",
+                          "stagedSha256":  "b29c1ccb5dd0235cd8dddeee5e9d3c23a2d4357b426691a93f4d71ca574755b2",
+                          "byteIdentical":  true
+                      }
+                  ]
+    },
+    {
+        "session":  "20261201T090348Z-owner-0.33.0-tabletop-s4-ant-foot-support-r04",
+        "sessionSummarySha256":  "94686ff6181c326a9f4dbb618498b31d0c359f8c32578a874677e4f9292b7b19",
+        "files":  [
+                      {
+                          "filename":  "Manual_298_KMG_AUTOMATION_BASELINE.zks",
+                          "archivedSha256":  "cc7cbb0d08581873ed0ad2a6ac8ebd16a95333b5665cd74dcd0c538e16119c07",
+                          "stagedSha256":  "cc7cbb0d08581873ed0ad2a6ac8ebd16a95333b5665cd74dcd0c538e16119c07",
+                          "byteIdentical":  true
+                      },
+                      {
+                          "filename":  "Manual_299_KMG_AUTOMATION_WORKING.zks",
+                          "archivedSha256":  "b29c1ccb5dd0235cd8dddeee5e9d3c23a2d4357b426691a93f4d71ca574755b2",
+                          "stagedSha256":  "b29c1ccb5dd0235cd8dddeee5e9d3c23a2d4357b426691a93f4d71ca574755b2",
+                          "byteIdentical":  true
+                      }
+                  ]
+    }
+]

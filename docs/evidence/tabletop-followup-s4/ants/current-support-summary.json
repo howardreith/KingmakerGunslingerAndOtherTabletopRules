@@ -1,0 +1,399 @@
+{
+  "session": "20261201T111509Z-owner-0.33.0-tabletop-s4-ant-foot-support-r06",
+  "producer": "859fc2bd106fddd3b4b7663493b6da1e9f0e5be3",
+  "variants": {
+    "worker": {
+      "sourceTraceSha256": "699155bd9a3c12851666e861507934b9dcac1660aba7eb31a1e8feb257647924",
+      "stages": {
+        "standing": {
+          "scheduledFrames": 1,
+          "renderedFrames": 1,
+          "speedAbove0p05Frames": 0,
+          "speedAbove0p05FramesWithRenderer": 0,
+          "floorQualifiedMeasurements": 6,
+          "drivenJointFloorQualifiedMeasurements": 6,
+          "supportedFootClearanceMeters": [
+            0.176912785,
+            0.25390625
+          ],
+          "drivenJointClearanceMeters": [
+            0.2912364,
+            0.36352396
+          ],
+          "inDeclaredBandMeasuredSole": 0,
+          "classifiedPlantCenters": 0,
+          "staticTuckDisplacementMeters": [
+            0.05978548500000003,
+            0.11849772999999986
+          ],
+          "terminalSegmentLengthChangeMeters": [
+            0.01375473100000002,
+            0.08263271999999999
+          ],
+          "originalLateralFootCoordinatesMeters": [
+            -1.17672384,
+            1.18497729
+          ],
+          "tuckedLateralFootCoordinatesMeters": [
+            -1.05905128,
+            1.06647956
+          ],
+          "observerMedianMilliseconds": 5.5336,
+          "nativeRenderMedianSeconds": null,
+          "crossCheckAgainstBakedNativeSkin": {
+            "transformPointMaxError": 0.349947184,
+            "rotationOnlyMaxError": 1.43051147e-06,
+            "skinWorldMaxError": 1.43051147e-06
+          },
+          "maxObservedRootDisplacementMeters": 0.0
+        },
+        "move-out": {
+          "scheduledFrames": 72,
+          "renderedFrames": 70,
+          "speedAbove0p05Frames": 71,
+          "speedAbove0p05FramesWithRenderer": 69,
+          "floorQualifiedMeasurements": 362,
+          "drivenJointFloorQualifiedMeasurements": 369,
+          "supportedFootClearanceMeters": [
+            0.1746149,
+            0.5719409
+          ],
+          "drivenJointClearanceMeters": [
+            0.288441181,
+            0.708528042
+          ],
+          "inDeclaredBandMeasuredSole": 0,
+          "classifiedPlantCenters": 0,
+          "staticTuckDisplacementMeters": [
+            0.03782755900000001,
+            0.11849664999999998
+          ],
+          "terminalSegmentLengthChangeMeters": [
+            0.013895254000000024,
+            0.11105089999999995
+          ],
+          "originalLateralFootCoordinatesMeters": [
+            -1.18142474,
+            1.19929135
+          ],
+          "tuckedLateralFootCoordinatesMeters": [
+            -1.06497192,
+            1.10243773
+          ],
+          "observerMedianMilliseconds": 0.33085,
+          "nativeRenderMedianSeconds": 0.17397530000000927,
+          "crossCheckAgainstBakedNativeSkin": {
+            "transformPointMaxError": 0.348767936,
+            "rotationOnlyMaxError": 1.43051147e-06,
+            "skinWorldMaxError": 1.43051147e-06
+          },
+          "maxObservedRootDisplacementMeters": 5.514495888998765
+        },
+        "move-back": {
+          "scheduledFrames": 72,
+          "renderedFrames": 54,
+          "speedAbove0p05Frames": 65,
+          "speedAbove0p05FramesWithRenderer": 47,
+          "floorQualifiedMeasurements": 252,
+          "drivenJointFloorQualifiedMeasurements": 255,
+          "supportedFootClearanceMeters": [
+            0.196015835,
+            0.5577779
+          ],
+          "drivenJointClearanceMeters": [
+            0.3157587,
+            0.69415
+          ],
+          "inDeclaredBandMeasuredSole": 0,
+          "classifiedPlantCenters": 0,
+          "staticTuckDisplacementMeters": [
+            0.03765338699999998,
+            0.11727228999999995
+          ],
+          "terminalSegmentLengthChangeMeters": [
+            0.030333900000000025,
+            0.11104416399999995
+          ],
+          "originalLateralFootCoordinatesMeters": [
+            -1.14248717,
+            1.19931459
+          ],
+          "tuckedLateralFootCoordinatesMeters": [
+            -1.05150473,
+            1.10252893
+          ],
+          "observerMedianMilliseconds": 0.30685000000000007,
+          "nativeRenderMedianSeconds": 0.1764399999999995,
+          "crossCheckAgainstBakedNativeSkin": {
+            "transformPointMaxError": 0.3476511,
+            "rotationOnlyMaxError": 1.43051147e-06,
+            "skinWorldMaxError": 1.43051147e-06
+          },
+          "maxObservedRootDisplacementMeters": 5.490647778584693
+        }
+      }
+    },
+    "soldier": {
+      "sourceTraceSha256": "fdb82a37977829cef50886b02327b6aeb05e4fe54454b28a7127c353ac94c6ce",
+      "stages": {
+        "standing": {
+          "scheduledFrames": 1,
+          "renderedFrames": 1,
+          "speedAbove0p05Frames": 0,
+          "speedAbove0p05FramesWithRenderer": 0,
+          "floorQualifiedMeasurements": 6,
+          "drivenJointFloorQualifiedMeasurements": 6,
+          "supportedFootClearanceMeters": [
+            0.17711544,
+            0.254235744
+          ],
+          "drivenJointClearanceMeters": [
+            0.2914772,
+            0.3639679
+          ],
+          "inDeclaredBandMeasuredSole": 0,
+          "classifiedPlantCenters": 0,
+          "staticTuckDisplacementMeters": [
+            0.059796199999999966,
+            0.11852490000000016
+          ],
+          "terminalSegmentLengthChangeMeters": [
+            0.013728900000000044,
+            0.08263552200000002
+          ],
+          "originalLateralFootCoordinatesMeters": [
+            -1.17685,
+            1.18524837
+          ],
+          "tuckedLateralFootCoordinatesMeters": [
+            -1.05916476,
+            1.06672347
+          ],
+          "observerMedianMilliseconds": 0.5543,
+          "nativeRenderMedianSeconds": null,
+          "crossCheckAgainstBakedNativeSkin": {
+            "transformPointMaxError": 0.350046217,
+            "rotationOnlyMaxError": 1.43051147e-06,
+            "skinWorldMaxError": 1.43051147e-06
+          },
+          "maxObservedRootDisplacementMeters": 0.0
+        },
+        "move-out": {
+          "scheduledFrames": 72,
+          "renderedFrames": 69,
+          "speedAbove0p05Frames": 71,
+          "speedAbove0p05FramesWithRenderer": 68,
+          "floorQualifiedMeasurements": 356,
+          "drivenJointFloorQualifiedMeasurements": 361,
+          "supportedFootClearanceMeters": [
+            0.1747055,
+            0.5753279
+          ],
+          "drivenJointClearanceMeters": [
+            0.2885542,
+            0.7119856
+          ],
+          "inDeclaredBandMeasuredSole": 0,
+          "classifiedPlantCenters": 0,
+          "staticTuckDisplacementMeters": [
+            0.037665957999999944,
+            0.11852407000000009
+          ],
+          "terminalSegmentLengthChangeMeters": [
+            0.01387090000000002,
+            0.11106819999999995
+          ],
+          "originalLateralFootCoordinatesMeters": [
+            -1.17962611,
+            1.19920731
+          ],
+          "tuckedLateralFootCoordinatesMeters": [
+            -1.06342065,
+            1.10240293
+          ],
+          "observerMedianMilliseconds": 0.3145,
+          "nativeRenderMedianSeconds": 0.17426999999999282,
+          "crossCheckAgainstBakedNativeSkin": {
+            "transformPointMaxError": 0.348817378,
+            "rotationOnlyMaxError": 1.43051147e-06,
+            "skinWorldMaxError": 1.43051147e-06
+          },
+          "maxObservedRootDisplacementMeters": 5.550434290288882
+        },
+        "move-back": {
+          "scheduledFrames": 72,
+          "renderedFrames": 52,
+          "speedAbove0p05Frames": 68,
+          "speedAbove0p05FramesWithRenderer": 48,
+          "floorQualifiedMeasurements": 253,
+          "drivenJointFloorQualifiedMeasurements": 257,
+          "supportedFootClearanceMeters": [
+            0.196914673,
+            0.5732031
+          ],
+          "drivenJointClearanceMeters": [
+            0.3164215,
+            0.7098131
+          ],
+          "inDeclaredBandMeasuredSole": 0,
+          "classifiedPlantCenters": 0,
+          "staticTuckDisplacementMeters": [
+            0.03764769999999995,
+            0.11729771
+          ],
+          "terminalSegmentLengthChangeMeters": [
+            0.030026000000000108,
+            0.11103350000000001
+          ],
+          "originalLateralFootCoordinatesMeters": [
+            -1.14225852,
+            1.19894886
+          ],
+          "tuckedLateralFootCoordinatesMeters": [
+            -1.0511477,
+            1.1021601
+          ],
+          "observerMedianMilliseconds": 0.28965,
+          "nativeRenderMedianSeconds": 0.17161500000000274,
+          "crossCheckAgainstBakedNativeSkin": {
+            "transformPointMaxError": 0.355002463,
+            "rotationOnlyMaxError": 1.43051147e-06,
+            "skinWorldMaxError": 1.43051147e-06
+          },
+          "maxObservedRootDisplacementMeters": 5.530550462539818
+        }
+      }
+    },
+    "drone": {
+      "sourceTraceSha256": "7969cd38888f4d041c155e2b5cc826c6f4171e1e9be882cc27b200616e788312",
+      "stages": {
+        "standing": {
+          "scheduledFrames": 1,
+          "renderedFrames": 1,
+          "speedAbove0p05Frames": 0,
+          "speedAbove0p05FramesWithRenderer": 0,
+          "floorQualifiedMeasurements": 6,
+          "drivenJointFloorQualifiedMeasurements": 6,
+          "supportedFootClearanceMeters": [
+            0.191642284,
+            0.275151253
+          ],
+          "drivenJointClearanceMeters": [
+            0.315217972,
+            0.393866062
+          ],
+          "inDeclaredBandMeasuredSole": 0,
+          "classifiedPlantCenters": 0,
+          "staticTuckDisplacementMeters": [
+            0.06459773499999999,
+            0.12805438000000002
+          ],
+          "terminalSegmentLengthChangeMeters": [
+            0.014782666999999972,
+            0.08925288900000006
+          ],
+          "originalLateralFootCoordinatesMeters": [
+            -1.27121866,
+            1.28054488
+          ],
+          "tuckedLateralFootCoordinatesMeters": [
+            -1.14409685,
+            1.1524905
+          ],
+          "observerMedianMilliseconds": 0.7687,
+          "nativeRenderMedianSeconds": null,
+          "crossCheckAgainstBakedNativeSkin": {
+            "transformPointMaxError": 0.300417244,
+            "rotationOnlyMaxError": 1.43051147e-06,
+            "skinWorldMaxError": 1.43051147e-06
+          },
+          "maxObservedRootDisplacementMeters": 0.0
+        },
+        "move-out": {
+          "scheduledFrames": 72,
+          "renderedFrames": 72,
+          "speedAbove0p05Frames": 71,
+          "speedAbove0p05FramesWithRenderer": 71,
+          "floorQualifiedMeasurements": 390,
+          "drivenJointFloorQualifiedMeasurements": 399,
+          "supportedFootClearanceMeters": [
+            0.189074039,
+            0.6204481
+          ],
+          "drivenJointClearanceMeters": [
+            0.3121233,
+            0.7681174
+          ],
+          "inDeclaredBandMeasuredSole": 0,
+          "classifiedPlantCenters": 0,
+          "staticTuckDisplacementMeters": [
+            0.04070384800000004,
+            0.12805295000000005
+          ],
+          "terminalSegmentLengthChangeMeters": [
+            0.014921426999999987,
+            0.11998675800000003
+          ],
+          "originalLateralFootCoordinatesMeters": [
+            -1.27860355,
+            1.29524624
+          ],
+          "tuckedLateralFootCoordinatesMeters": [
+            -1.15306127,
+            1.19055653
+          ],
+          "observerMedianMilliseconds": 0.32785,
+          "nativeRenderMedianSeconds": 0.17787000000001285,
+          "crossCheckAgainstBakedNativeSkin": {
+            "transformPointMaxError": 0.299391,
+            "rotationOnlyMaxError": 2.18514242e-06,
+            "skinWorldMaxError": 2.18514242e-06
+          },
+          "maxObservedRootDisplacementMeters": 4.690797525462686
+        },
+        "move-back": {
+          "scheduledFrames": 72,
+          "renderedFrames": 72,
+          "speedAbove0p05Frames": 71,
+          "speedAbove0p05FramesWithRenderer": 71,
+          "floorQualifiedMeasurements": 363,
+          "drivenJointFloorQualifiedMeasurements": 364,
+          "supportedFootClearanceMeters": [
+            0.21262598,
+            0.621038437
+          ],
+          "drivenJointClearanceMeters": [
+            0.342297077,
+            0.768619537
+          ],
+          "inDeclaredBandMeasuredSole": 0,
+          "classifiedPlantCenters": 0,
+          "staticTuckDisplacementMeters": [
+            0.04068589999999994,
+            0.12680819
+          ],
+          "terminalSegmentLengthChangeMeters": [
+            0.03243560000000001,
+            0.11998580000000003
+          ],
+          "originalLateralFootCoordinatesMeters": [
+            -1.23409748,
+            1.2951082
+          ],
+          "tuckedLateralFootCoordinatesMeters": [
+            -1.135785,
+            1.19025826
+          ],
+          "observerMedianMilliseconds": 0.32505,
+          "nativeRenderMedianSeconds": 0.17297300000001314,
+          "crossCheckAgainstBakedNativeSkin": {
+            "transformPointMaxError": 0.318697363,
+            "rotationOnlyMaxError": 1.1920929e-06,
+            "skinWorldMaxError": 1.1920929e-06
+          },
+          "maxObservedRootDisplacementMeters": 4.718953695036964
+        }
+      }
+    }
+  }
+}

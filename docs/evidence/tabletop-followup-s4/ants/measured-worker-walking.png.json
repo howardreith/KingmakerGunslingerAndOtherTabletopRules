@@ -1,0 +1,28 @@
+{
+    "scale":  "1:1",
+    "crop":  [
+                 170,
+                 112,
+                 298,
+                 176
+             ],
+    "inputs":  [
+                   {
+                       "Sha256":  "c536aa9ea427add2b399f339d3b0f125f4edfd9fe871ba3b83558a0aa19d1bea",
+                       "filename":  "giant-ant-worker-refine-move-out-020.png",
+                       "size":  [
+                                    640,
+                                    400
+                                ]
+                   },
+                   {
+                       "Sha256":  "50ecd5b2968c5638c52aa2fb72e0ecb752164ddc6fbc4fb6ea20fdfdbdc01832",
+                       "filename":  "giant-ant-worker-refine-move-out-020.png",
+                       "size":  [
+                                    640,
+                                    400
+                                ]
+                   }
+               ],
+    "outputSha256":  "221b2b46eb3e96fa0d7079d3c0a4f1626084d6129e8b069bd3ea4582878f5b2c"
+}

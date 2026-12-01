@@ -74,8 +74,11 @@ def foot_trace(rows, ordinal):
         sample = {"frame": row["frame"], "unityFrame": row["unityFrame"],
                   "realtime": row["realtime"], "phase": classification}
         if foot is not None:
+            clearance = foot["supportFloor"]["clearance"]
             sample.update(
-                point=foot["supportPoint"], clearance=foot["supportFloor"]["clearance"],
+                point=foot["supportPoint"], clearance=clearance,
+                clearanceState=("unknown" if clearance is None else "above-band" if clearance > BAND else
+                                "below-band" if clearance < -BAND else "in-band"),
                 floor=floor_info(foot, "supportFloor"), tuckPoint=foot["sameRigTuckPoint"],
                 tuckClearance=foot["sameRigTuckFloor"]["clearance"],
                 tuckFloor=floor_info(foot, "sameRigTuckFloor"),
@@ -118,6 +121,8 @@ def summarize(rows, stage):
     sample_times = [row["sampleMilliseconds"] for row in selected if "sampleMilliseconds" in row]
     intervals = [later["realtime"] - earlier["realtime"] for earlier, later in zip(selected, selected[1:])]
     return {"frames": len(selected), "visible": len(visible),
+            "rendererIdentities": sorted({row["renderer"] for row in visible}),
+            "meshIdentities": sorted({row["mesh"] for row in visible}),
             "unknownRendererFrames": [row["frame"] for row in selected if "feet" not in row],
             "rootTrack": [[row["frame"], row["root"], row["velocity"]] for row in selected],
             "rendererScales": sorted({tuple(row["rendererScale"]) for row in visible}),
