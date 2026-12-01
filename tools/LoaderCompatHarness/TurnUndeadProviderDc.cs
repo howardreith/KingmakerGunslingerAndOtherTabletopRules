@@ -170,10 +170,15 @@ namespace KmgLoaderCompatHarness
             var sorcerer = Blueprint<BlueprintCharacterClass>(source.ClassGuid);
             var fighter = Blueprint<BlueprintCharacterClass>(FighterClass);
             var harm = Blueprint<BlueprintAbility>(source.NativeHarm);
+            var baseline = FinalCaster("EmpyrealWithoutAddedClass", Alignment.TrueNeutral);
+            baseline.Stats.Wisdom.BaseValue = 22;
+            baseline.Stats.Charisma.BaseValue = 8;
+            Level(baseline, sorcerer, 4);
+            baseline.Descriptor.AddFact(Blueprint<BlueprintFeature>(source.Feature));
+            var before = EffectiveChannelParams(AcquiredDonor(baseline, harm));
             Level(unit, sorcerer, 4);
-            unit.Descriptor.AddFact(Blueprint<BlueprintFeature>(source.Feature));
-            var before = EffectiveChannelParams(AcquiredDonor(unit, harm));
             Level(unit, fighter, 4);
+            unit.Descriptor.AddFact(Blueprint<BlueprintFeature>(source.Feature));
             unit.Descriptor.AddFact(Feat);
             var donor = AcquiredDonor(unit, harm);
             var turn = ActionData(unit, source.Kind);

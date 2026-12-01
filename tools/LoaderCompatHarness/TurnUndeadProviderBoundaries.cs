@@ -100,19 +100,40 @@ namespace KmgLoaderCompatHarness
                 unit.Commands.Run(stale);
                 foreach (object step in Settle(0, 12, () => stale.IsFinished ||
                     !unit.Commands.Raw.Any(command => ReferenceEquals(command, stale)))) yield return step;
-                var denied = new JObject { ["wrapperVisible"] = PaletteSlot(group, child.Parent) != null,
+                var stillDrawn = PaletteSlot(group, child.Parent);
+                stillDrawn?.OnToggleGroupClick();
+                for (int frame = 0; frame < 20; frame++) yield return null;
+                menu = stillDrawn == null ? null : (ActionBarSpellsGroup)Member(stillDrawn, "SubGroup");
+                var deniedRows = MenuRows(menu).Select(SlotAbility).Where(data => data.Blueprint == child).ToArray();
+                var denied = new JObject { ["wrapperSlotStillDrawn"] = stillDrawn != null,
+                    ["nativeWrapperHidden"] = unit.Descriptor.Abilities.GetAbility(child.Parent)?.Hidden,
+                    ["turnDataVisible"] = turn.IsVisible(), ["turnMenuRows"] = deniedRows.Length,
+                    ["usableTurnMenuRows"] = deniedRows.Count(data => data.IsVisible() && data.IsAvailableForCast),
                     ["directVisible"] = PaletteSlot(group, direct) != null, ["available"] = allowedWithoutPermission,
                     ["command"] = stale.Result.ToString(), ["before"] = before,
                     ["after"] = unit.Descriptor.Resources.GetResourceAmount(pool), ["saves"] = Saves(target, seq) };
                 row["permissionRemoved"] = denied;
-                if ((bool)denied["wrapperVisible"] || (bool)denied["directVisible"] || allowedWithoutPermission ||
+                // The native palette can keep the wrapper icon cached. Judge its Turn rows
+                // and the real command, and record both the icon and the underlying hidden state.
+                if ((bool?)denied["nativeWrapperHidden"] != true || (bool)denied["turnDataVisible"] ||
+                    (int)denied["usableTurnMenuRows"] != 0 || (bool)denied["directVisible"] || allowedWithoutPermission ||
                     stale.Result.ToString() == "Success" || (int)denied["after"] != before || denied["saves"].HasValues)
                     problems.Add("Removing only wrapper visibility left a usable or paying Turn action.");
+                if (menu?.gameObject.activeInHierarchy == true) menu.Hide(true);
                 unit.Descriptor.AddFact(Blueprint<BlueprintFeature>(TurnChannelFixture.RequireB));
+                if (group.ToggleState) group.OnClick();
+                group.OnClick();
+                for (int frame = 0; frame < 20; frame++) yield return null;
+                var returnedSlot = PaletteSlot(group, child.Parent);
+                returnedSlot?.OnToggleGroupClick();
+                for (int frame = 0; frame < 20; frame++) yield return null;
+                menu = returnedSlot == null ? null : (ActionBarSpellsGroup)Member(returnedSlot, "SubGroup");
                 row["returned"] = turn.IsAvailableForCast;
                 row["returnedGrants"] = unit.Descriptor.Abilities.Enumerable.Count(ability => ability.Blueprint == direct);
-                if (!(bool)row["returned"] || (int)row["returnedGrants"] != 1)
-                    problems.Add("Restoring wrapper permission did not recover one Turn grant.");
+                row["returnedUsableRows"] = MenuRows(menu).Select(SlotAbility).Count(data =>
+                    data.Blueprint == child && data.IsVisible() && data.IsAvailableForCast);
+                if (!(bool)row["returned"] || (int)row["returnedGrants"] != 1 || (int)row["returnedUsableRows"] != 1)
+                    problems.Add("Restoring wrapper permission did not recover one usable Turn entry.");
             }
             finally
             {
