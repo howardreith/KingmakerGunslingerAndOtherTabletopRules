@@ -113,7 +113,8 @@ namespace KmgLoaderCompatHarness
                 problems.Add("Oracle route did not follow revelation loss and return.");
         }
 
-        private JObject SelectOracleTurn(UnitEntityData oracle, BlueprintCharacterClass oracleClass, bool learn)
+        private JObject SelectOracleTurn(UnitEntityData oracle, BlueprintCharacterClass oracleClass, bool learn,
+            BlueprintFeature heldSource = null, BlueprintAbility heldAbility = null)
         {
             var mode = LevelUpState.CharBuildMode.LevelUp;
             var controller = LevelUpController.StartWithoutAssigningStaticInstance(oracle.Descriptor, false, null, null, mode);
@@ -129,7 +130,13 @@ namespace KmgLoaderCompatHarness
                 bool selected = learn && selectable && controller.SelectFeature(selection, item);
                 if (selected)
                     typeof(LevelUpController).GetMethod("ApplyLevelup", Any).Invoke(controller, new object[] { oracle.Descriptor });
-                return new JObject { ["selectable"] = selectable, ["selected"] = selected };
+                var observed = new JObject { ["selectable"] = selectable, ["selected"] = selected };
+                if (heldSource != null)
+                {
+                    observed["sourceInPreview"] = controller.Preview.HasFact(heldSource);
+                    observed["abilityInPreview"] = controller.Preview.Abilities.GetAbility(heldAbility) != null;
+                }
+                return observed;
             }
             finally { controller.Cancel(); }
         }

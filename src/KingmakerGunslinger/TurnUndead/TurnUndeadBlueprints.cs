@@ -794,8 +794,8 @@ namespace KingmakerGunslinger.TurnUndead
             }
             string savingDc = fixedProgression
                 ? "DC 10 + half your effective channel level (rounded down) + your " + stat +
-                    " modifier. This progression counts " + string.Join(", ", progression.Select(value =>
-                        string.IsNullOrEmpty(value.Name) ? value.name : value.Name)) + " levels"
+                    " modifier. This progression counts " + string.Join(", ", progression.OrderBy(value => value.AssetGuid,
+                        StringComparer.Ordinal).Select(value => string.IsNullOrEmpty(value.Name) ? value.name : value.Name)) + " levels"
                 : "this channel's save DC";
             BlueprintUnitFactAccess.Resolve().Configure(result,
                 LocalizationService.Create("KMG.TurnUndead." + route.Key + ".Name",

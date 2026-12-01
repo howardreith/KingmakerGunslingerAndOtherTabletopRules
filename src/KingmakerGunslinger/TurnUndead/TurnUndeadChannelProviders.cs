@@ -17,6 +17,7 @@ using Kingmaker.UnitLogic.Abilities.Components;
 using Kingmaker.UnitLogic.Abilities.Components.Base;
 using Kingmaker.UnitLogic.Class.LevelUp;
 using Kingmaker.UnitLogic.FactLogic;
+using Kingmaker.UnitLogic.Mechanics;
 using Kingmaker.UnitLogic.Mechanics.Components;
 using KingmakerGunslinger.Blueprints;
 using Newtonsoft.Json;
@@ -324,18 +325,19 @@ namespace KingmakerGunslinger.TurnUndead
         public string GetReason() { return "Requires this positive channel and permission to use it."; }
     }
 
-    [HarmonyPatch(typeof(AbilityData), nameof(AbilityData.CalculateParams))]
+    [HarmonyPatch(typeof(MechanicsContext), nameof(MechanicsContext.RecalculateAbilityParams))]
     internal static class TurnUndeadDonorParameters
     {
-        private static bool Prefix(AbilityData __instance, ref AbilityParams __result)
+        private static bool Prefix(MechanicsContext __instance, ref AbilityParams ___m_Params)
         {
-            var route = __instance.Blueprint.GetComponent<TurnUndeadChannelAccess>()?.Route;
-            var donor = route?.TryGetDonor(__instance.Caster, out _);
-            if (donor == null || donor.Blueprint.GetComponents<ContextAbilityParamsCalculator>().Count() != 1)
-                return true;
-            // The native calculation uses the acquired ability identity. This carries its
-            // statistic replacements and ability-specific modifiers into a separate Turn context.
-            __result = donor.CalculateParams();
+            if (!(__instance is AbilityExecutionContext turn)) return true;
+            var route = turn.Ability.Blueprint.GetComponent<TurnUndeadChannelAccess>()?.Route;
+            var donor = route?.TryGetDonor(turn.Ability.Caster, out _);
+            var calculators = donor?.Blueprint.GetComponents<ContextAbilityParamsCalculator>().ToArray();
+            if (calculators?.Length != 1) return true;
+            // Kingmaker recalculates the context again in PrepareCast. Run the installed donor's
+            // calculator with its real ability identity so its rulebook modifiers see that donor.
+            ___m_Params = calculators[0].Calculate(donor.CreateExecutionContext(turn.ClickedTarget));
             return false;
         }
     }

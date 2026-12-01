@@ -28,6 +28,13 @@ namespace KmgLoaderCompatHarness
             return wrapper == null ? null : new AbilityData(wrapper.Data, donor);
         }
 
+        private static int EffectiveChannelDc(AbilityData ability)
+        {
+            var context = ability.CreateExecutionContext(new TargetWrapper(ability.Caster.Unit));
+            context.RecalculateAbilityParams();
+            return context.Params.DC;
+        }
+
         private IEnumerable<object> ProviderInstalledDc()
         {
             SilenceArea();
@@ -167,8 +174,8 @@ namespace KmgLoaderCompatHarness
             var pool = Blueprint<BlueprintAbilityResource>(source.Resource);
             unit.Descriptor.Resources.Restore(pool);
             int expected = 10 + (4 + 4) / 2 + unit.Stats.Wisdom.Bonus;
-            var row = new JObject { ["expected"] = expected, ["donorParams"] = donor?.CalculateParams().DC,
-                ["turnParams"] = turn?.CalculateParams().DC, ["description"] = turn?.Blueprint.Description,
+            var row = new JObject { ["expected"] = expected, ["donorParams"] = donor == null ? (int?)null : EffectiveChannelDc(donor),
+                ["turnParams"] = turn == null ? (int?)null : EffectiveChannelDc(turn), ["description"] = turn?.Blueprint.Description,
                 ["fighter"] = 4, ["sorcerer"] = 4, ["wisdomBonus"] = unit.Stats.Wisdom.Bonus,
                 ["charismaBonus"] = unit.Stats.Charisma.Bonus };
             result["empyreal"] = row;

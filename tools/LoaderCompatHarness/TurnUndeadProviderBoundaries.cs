@@ -153,7 +153,7 @@ namespace KmgLoaderCompatHarness
             var target = SpawnNative(Skeleton, "OverriddenChannelPaymentTarget", Spot(3f, 0f));
             target.Descriptor.Faction = unit.Faction;
             yield return null;
-            foreach (object step in CastAndRecordDc(unit, turn, target, donor.CalculateParams().DC, pool, row, "turn", 2))
+            foreach (object step in CastAndRecordDc(unit, turn, target, EffectiveChannelDc(donor), pool, row, "turn", 2))
                 yield return step;
         }
 
@@ -184,8 +184,12 @@ namespace KmgLoaderCompatHarness
             var chooser = FinalCaster("DirectClericGrantOnly", Alignment.TrueNeutral);
             var fighter = Blueprint<BlueprintCharacterClass>(FighterClass);
             Level(chooser, fighter, 2);
+            chooser.Stats.Charisma.BaseValue = 16;
             var acquired = chooser.Descriptor.AddFact(directAlias);
-            row["secondaryOnlySelection"] = SelectOracleTurn(chooser, fighter, true);
+            row["secondaryLivePrerequisite"] = Feat.GetComponents<Prerequisite>().Single().Check(null, chooser.Descriptor, null);
+            row["secondaryLiveDonor"] = chooser.Descriptor.Abilities.GetAbility(Blueprint<BlueprintAbility>(TurnChannelFixture.ClericHarm)) != null;
+            row["secondaryOnlySelection"] = SelectOracleTurn(chooser, fighter, true, directAlias,
+                Blueprint<BlueprintAbility>(TurnChannelFixture.ClericHarm));
             row["ordinaryAbsent"] = !chooser.Descriptor.HasFact(ordinary);
             row["grantedAfterSelection"] = chooser.Descriptor.Abilities.GetAbility(clericDirect) != null;
             chooser.Descriptor.RemoveFact(acquired);
@@ -217,7 +221,14 @@ namespace KmgLoaderCompatHarness
                 foreach (string owner in new[] { "ordinary", "both", "healOnly", "directOnly", "ordinaryReturned" })
                 {
                     if (owner == "both") heal = unit.Descriptor.AddFact(healAlias);
-                    if (owner == "healOnly") unit.Descriptor.RemoveFact(native);
+                    if (owner == "healOnly")
+                    {
+                        // Establish the alternate on its own native pool grant. The engine treats
+                        // consecutive Remove/AddAbilityResources for a shared pool as ownership changes.
+                        unit.Descriptor.RemoveFact(heal);
+                        unit.Descriptor.RemoveFact(native);
+                        heal = unit.Descriptor.AddFact(healAlias);
+                    }
                     if (owner == "directOnly")
                     {
                         unit.Descriptor.RemoveFact(heal);
@@ -242,7 +253,10 @@ namespace KmgLoaderCompatHarness
                     bool directVisible = paletteDirect != null && SlotAbility(paletteDirect).IsAvailableForCast;
                     bool expectMenu = owner != "healOnly" && owner != "directOnly";
                     int grantCount = unit.Descriptor.Abilities.Enumerable.Count(ability => ability.Blueprint == clericDirect);
-                    var witness = new JObject { ["directVisible"] = directVisible,
+                    var directFact = unit.Descriptor.Abilities.GetAbility(clericDirect);
+                    var witness = new JObject { ["directVisible"] = directVisible, ["nativeDirectHidden"] = directFact?.Hidden,
+                        ["nativeDirectAvailable"] = directFact?.Data.IsAvailableForCast,
+                        ["clericUses"] = unit.Descriptor.Resources.GetResourceAmount(pool),
                         ["menuRows"] = new JArray(menuRows.Select(data => data.Blueprint.AssetGuid)), ["grants"] = grantCount };
                     ownership[owner] = witness;
                     if (directVisible == expectMenu || menuRows.Length != (expectMenu ? 1 : 0) || grantCount != 1)
@@ -354,13 +368,14 @@ namespace KmgLoaderCompatHarness
             var first = SpawnNative(Skeleton, "ChangedBaseCostClericTarget", Spot(3f, 0f));
             first.Descriptor.Faction = unit.Faction;
             yield return null;
-            foreach (object step in CastAndRecordDc(unit, turn, first, donor.CalculateParams().DC, clericPool, row, "clericCast", 2))
+            foreach (object step in CastAndRecordDc(unit, turn, first, EffectiveChannelDc(donor), clericPool, row, "clericCast", 2))
                 yield return step;
             first.Descriptor.RemoveFact(Blueprint<BlueprintFeature>(UndeadType));
             var second = SpawnNative(Skeleton, "ChangedBaseCostOracleTarget", Spot(3f, 0f));
             second.Descriptor.Faction = unit.Faction;
             yield return null;
-            foreach (object step in CastAndRecordDc(unit, oracle, second, oracle.CalculateParams().DC, oraclePool, row, "oracleCast"))
+            var oracleDonor = AcquiredDonor(unit, Blueprint<BlueprintAbility>(OracleHarm));
+            foreach (object step in CastAndRecordDc(unit, oracle, second, EffectiveChannelDc(oracleDonor), oraclePool, row, "oracleCast"))
                 yield return step;
         }
     }

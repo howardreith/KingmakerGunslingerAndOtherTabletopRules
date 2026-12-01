@@ -106,7 +106,9 @@ namespace KmgLoaderCompatHarness
             foreach (var pair in new[] { (Id: ClericHealAlias, Donor: ClericHeal), (Id: ClericDirectGrant, Donor: ClericHarm) })
             {
                 var channel = (BlueprintAbility)__instance.BlueprintsByAssetId[pair.Donor];
-                var source = Add(__instance, ScriptableObject.CreateInstance<BlueprintFeature>(), pair.Id);
+                var template = (BlueprintFeature)__instance.BlueprintsByAssetId["a79013ff4bcd4864cb669622a29ddafb"];
+                var source = Add(__instance, UnityEngine.Object.Instantiate(template), pair.Id);
+                source.IsClassFeature = false;
                 var grant = ScriptableObject.CreateInstance<AddFacts>();
                 grant.name = "$FixtureClericSecondaryGrant";
                 grant.Facts = new BlueprintUnitFact[] { channel };
@@ -422,7 +424,7 @@ namespace KmgLoaderCompatHarness
                 }
                 if (witness.Name != "healAlias" || actions.Length != 1) continue;
                 var acquiredHeal = AcquiredDonor(unit, heal);
-                int dc = acquiredHeal.CalculateParams().DC;
+                int dc = EffectiveChannelDc(acquiredHeal);
                 int expected = 10 + 3 / 2 + unit.Stats.Wisdom.Bonus;
                 row["donorDc"] = dc;
                 row["expectedDc"] = expected;
