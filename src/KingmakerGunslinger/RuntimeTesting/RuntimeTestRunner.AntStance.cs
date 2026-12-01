@@ -10,8 +10,10 @@ namespace KingmakerGunslinger.RuntimeTesting
 {
     internal sealed partial class RuntimeTestRunner
     {
+        private const int AntStanceSupportStride = 4;
         private JArray _antStanceFrames;
         private int[] _antTarsusVertices;
+        private int[][] _antFootVertices;
 
         private bool ObserveAntStance(string key)
         {
@@ -23,7 +25,7 @@ namespace KingmakerGunslinger.RuntimeTesting
 
         private void SampleAntStance(UnitEntityData unit, string key, string stage, int frame)
         {
-            if (!ObserveAntStance(key)) return;
+            if (!ObserveAntStance(key) || frame % AntStanceSupportStride != 0) return;
             Vector3 velocity = unit.View.MovementAgent.Velocity;
             var sample = new JObject
             {
@@ -66,10 +68,12 @@ namespace KingmakerGunslinger.RuntimeTesting
                 var weights = mesh.boneWeights;
                 var vertices = mesh.vertices;
                 var bindposes = mesh.bindposes;
-                // Pick one stable distal point per foot in the measured bind
-                // frame. Do not re-pick a lowest vertex on each posed frame.
-                _antTarsusVertices = footBones.Select(bone => Enumerable.Range(0, vertices.Length)
+                _antFootVertices = footBones.Select(bone => Enumerable.Range(0, vertices.Length)
                     .Where(index => weights[index].boneIndex0 == bone && weights[index].weight0 >= .99f)
+                    .ToArray()).ToArray();
+                // Stable distal points track the stride. Their position alone
+                // does not identify the foot's lowest point in a posed frame.
+                _antTarsusVertices = footBones.Select((bone, i) => _antFootVertices[i]
                     .OrderByDescending(index => bindposes[bone].MultiplyPoint3x4(vertices[index]).sqrMagnitude)
                     .First()).ToArray();
             }
@@ -88,13 +92,28 @@ namespace KingmakerGunslinger.RuntimeTesting
                     Vector3 point = renderer.transform.TransformPoint(vertices[index]);
                     Vector3 ray = new Vector3(point.x, unit.Position.y, point.z);
                     bool supported = Cleanup2CreatureNativeGroundRoot(unit, ray, out Vector3 root, out JObject ground);
+                    int lowest = index;
+                    Vector3 support = point;
+                    foreach (int candidate in _antFootVertices[i])
+                    {
+                        Vector3 world = renderer.transform.TransformPoint(vertices[candidate]);
+                        if (world.y >= support.y) continue;
+                        lowest = candidate;
+                        support = world;
+                    }
+                    Vector3 supportRay = new Vector3(support.x, unit.Position.y, support.z);
+                    bool floor = Cleanup2CreatureNativeGroundRoot(unit, supportRay, out Vector3 floorRoot, out JObject floorGround);
                     feet.Add(new JObject
                     {
                         ["name"] = footNames[i], ["vertex"] = index, ["tarsus"] = SurveyVector(point),
                         ["footBone"] = SurveyVector(foot.position), ["parent"] = SurveyVector(foot.parent.position),
                         ["lateralFromRoot"] = Vector3.Dot(point - unit.Position, side),
                         ["heightAboveGround"] = supported ? (float?)(point.y - (root.y - unit.FlyHeight)) : null,
-                        ["ground"] = ground
+                        ["ground"] = ground,
+                        ["supportVertex"] = lowest, ["supportPoint"] = SurveyVector(support),
+                        ["supportLateralFromRoot"] = Vector3.Dot(support - unit.Position, side),
+                        ["supportHeightAboveGround"] = floor ? (float?)(support.y - (floorRoot.y - unit.FlyHeight)) : null,
+                        ["supportGround"] = floorGround
                     });
                 }
                 sample["feet"] = feet;
@@ -115,15 +134,17 @@ namespace KingmakerGunslinger.RuntimeTesting
                     var leg = frames.Where(row => (string)row["stage"] == stage).ToArray();
                     var moving = leg.Where(row => row["velocity"].Values<float>()
                         .Sum(value => value * value) > .0025f).ToArray();
-                    return leg.Length == RefinementLegFrames / RefinementStride &&
-                        moving.Length > 0 && moving.All(MeasuresAntStance);
+                    var visible = moving.Where(row => row["renderer"] != null).ToArray();
+                    return leg.Length == RefinementLegFrames / AntStanceSupportStride &&
+                        visible.Length > 0 && visible.All(MeasuresAntStance);
                 });
         }
 
         private static bool MeasuresAntStance(JToken row)
         {
             return row["feet"] is JArray feet && feet.Count == 6 &&
-                feet.All(foot => foot["heightAboveGround"].Type == JTokenType.Float);
+                feet.All(foot => foot["heightAboveGround"].Type == JTokenType.Float &&
+                    foot["supportHeightAboveGround"].Type == JTokenType.Float);
         }
     }
 }

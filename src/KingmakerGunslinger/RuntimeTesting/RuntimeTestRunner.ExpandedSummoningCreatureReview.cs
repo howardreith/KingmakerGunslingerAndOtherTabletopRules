@@ -1613,6 +1613,7 @@ namespace KingmakerGunslinger.RuntimeTesting
             _refinementStills.Clear();
             _antStanceFrames = ObserveAntStance(key) ? new JArray() : null;
             _antTarsusVertices = null;
+            _antFootVertices = null;
         }
 
         /// <summary>One step per update; true once the review is complete.</summary>
@@ -2275,7 +2276,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                 "request-local camera pose and pause state restored; image completeness only - images support art review, not mechanical proof"));
             if (ObserveAntStance(_refinementKey))
                 _creatureReviewAssertions.Add(Assertion("expanded-summoning-ant-foot-contact-" + _refinementKey,
-                    "six stable baked tarsus points over native ground in standing and both actual move legs",
+                    "six stance and support points with native ground readings at rest and on measured visible frames in both actual move legs",
                     _refinementKey + "-foot-contact.json", WriteAntStance(_refinementKey),
                     "Completeness and provenance; raw height and motion are observations, not a new collision or gait rule."));
             _refinementUnit = null;
