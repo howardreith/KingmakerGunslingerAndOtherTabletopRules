@@ -116,13 +116,22 @@ namespace KmgLoaderCompatHarness
             }
             unit.Stats.Charisma.BaseValue = 16;
             Level(unit, Blueprint<BlueprintCharacterClass>("32c02466b2364c8a906e6e4761175099"), 2);
-            Level(unit, shamanClass, 4);
+            for (int i = 0; i < 4; i++) unit.Descriptor.Progression.AddClassLevel(shamanClass);
             unit.Descriptor.AddFact(Blueprint<BlueprintFeature>(OracleRevelation));
             unit.Descriptor.AddFact(Feat);
             unit.Descriptor.Resources.Restore(oraclePool);
+            if (unit.Descriptor.HasFact(channel))
+            {
+                problems.Add("The source must be absent before the temporary Life carrier is applied.");
+                yield break;
+            }
 
             var life = Fresh<BlueprintBuff>("TemporaryLifeSpirit");
             var other = Fresh<BlueprintBuff>("TemporaryReplacementSpirit");
+            var guid = typeof(BlueprintScriptableObject).GetField("m_AssetGuid", Any);
+            guid.SetValue(life, "9fabe3384fb548abbee0481e872cbf8f");
+            guid.SetValue(other, "b69ae35eeb314c64adac565396fea4ab");
+            life.Stacking = other.Stacking = StackingType.Stack;
             var lifeGrant = (AddFacts)FreshComponent(typeof(AddFacts), "TemporaryLifeChannel");
             lifeGrant.Facts = new BlueprintUnitFact[] { channel };
             life.ComponentsArray = new BlueprintComponent[] { lifeGrant };
@@ -132,10 +141,18 @@ namespace KmgLoaderCompatHarness
                 ["fixture"] = "A timed native buff grants the installed Shaman Life channel to the disposable player. The native hotbar holds its Turn action and a separate Oracle channel remains funded." };
             var direct = RouteAction(shamanHarm.AssetGuid, "Direct");
             var child = RouteAction(shamanHarm.AssetGuid, "Child");
+            var buffs = unit.Descriptor.Buffs;
             AbilityData old = null;
             try
             {
-                var current = unit.Descriptor.Buffs.AddBuff(life, unit, TimeSpan.FromSeconds(9));
+                buffs.AddBuff(life, unit, TimeSpan.FromSeconds(9));
+                var current = buffs.GetBuff(life);
+                if (current == null || !current.Active || current.EndTime <= Game.Instance.TimeController.GameTime)
+                {
+                    problems.Add("The native buff collection did not contain the active timed Life carrier.");
+                    yield break;
+                }
+                double expiry = current.EndTime.TotalSeconds;
                 unit.Descriptor.Resources.Restore(shamanPool);
                 old = AcquiredDonor(unit, child);
                 if (old == null)
@@ -150,8 +167,17 @@ namespace KmgLoaderCompatHarness
                     problems.Add("The hotbar did not pin the granted temporary-spirit Turn action.");
                     yield break;
                 }
-                foreach (object step in Settle(0, 18, () => current.IsDisposed)) yield return step;
-                row.Add(SpiritPhase("expired", unit, channel, direct, old, oraclePool));
+                foreach (object step in Settle(0, 18, () => buffs.GetBuff(life) == null)) yield return step;
+                var expired = SpiritPhase("expired", unit, channel, direct, old, oraclePool);
+                expired["carrierRemoved"] = buffs.GetBuff(life) == null;
+                expired["carrierEndSeconds"] = expiry;
+                expired["observedSeconds"] = Now;
+                row.Add(expired);
+                if (!(bool)expired["carrierRemoved"] || Now < expiry)
+                {
+                    problems.Add("The native clock did not expire the timed carrier.");
+                    yield break;
+                }
                 int before = unit.Descriptor.Resources.GetResourceAmount(oraclePool);
                 int seq = Seq;
                 turnSource = child.AssetGuid;
@@ -167,14 +193,26 @@ namespace KmgLoaderCompatHarness
                     Saves(target, seq).Count != 0)
                     problems.Add("The stale Spirit command executed or borrowed from the Oracle's pool.");
 
-                var replacement = unit.Descriptor.Buffs.AddBuff(other, unit, TimeSpan.FromMinutes(1));
+                buffs.AddBuff(other, unit, TimeSpan.FromMinutes(1));
+                var replacement = buffs.GetBuff(other);
+                if (replacement == null || !replacement.Active)
+                {
+                    problems.Add("The replacement carrier was not active.");
+                    yield break;
+                }
                 row.Add(SpiritPhase("replacement", unit, channel, direct, old, oraclePool));
-                unit.Descriptor.Buffs.RemoveFact(replacement);
-                current = unit.Descriptor.Buffs.AddBuff(life, unit, TimeSpan.FromMinutes(1));
+                buffs.RemoveFact(replacement);
+                buffs.AddBuff(life, unit, TimeSpan.FromMinutes(1));
+                current = buffs.GetBuff(life);
+                if (current == null || !current.Active)
+                {
+                    problems.Add("The native Life carrier did not return.");
+                    yield break;
+                }
                 unit.Descriptor.Resources.Restore(shamanPool);
                 var restored = AcquiredDonor(unit, child);
                 row.Add(SpiritPhase("returned", unit, channel, direct, restored, oraclePool));
-                unit.Descriptor.Buffs.RemoveFact(current);
+                buffs.RemoveFact(current);
                 bool hasExactly(JToken witness, int expected) => (int)witness["directGrants"] == expected &&
                     (bool)witness["source"] == (expected == 1) && (bool)witness["available"] == (expected == 1);
                 if (!hasExactly(row[0], 1) || !hasExactly(row[1], 0) ||
