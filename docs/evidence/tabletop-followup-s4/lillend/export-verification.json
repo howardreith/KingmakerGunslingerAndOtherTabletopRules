@@ -1,0 +1,47 @@
+{
+    "authoringSource":  "2bace1d181193380bf338a5d6601923f65f9b9c0",
+    "authoringFiles":  [
+                           {
+                               "path":  "assets-source/original-models/sprint32-support/generate_lillend.py",
+                               "blob":  "d726d976b2b70c5c16bf452689dda47785070e51"
+                           },
+                           {
+                               "path":  "assets-source/original-models/sprint32-support/lillend_surfaces.py",
+                               "blob":  "8b89d0e5a0df2f01fa712cb9e3f84ee5abc3748c"
+                           },
+                           {
+                               "path":  "assets-source/original-models/sprint32-support/test_lillend_export.py",
+                               "blob":  "f4015cb90288ed2b911a859366295960445e20cc"
+                           }
+                       ],
+    "tool":  "Blender 4.5.10 LTS (6dc0b208d1b5)",
+    "measuredBindCaptureSha256":  "eb0d5eaaf4bec8bf68506d42f299ded5d3d86cb676ff72e53f15d0cfbce9bfd2",
+    "baseline":  {
+                     "source":  "832fdac4a3128a7b926ed1222acade78030f5a97",
+                     "assetSha256":  "12d2f82f0051b9933ab541c1e8d8c8050961d1335f0fc3a9cca7b394143c54b7",
+                     "exportLogSha256":  "b0a7d75a65863ead1baa44dae3e714c8580060a8c05b333ce9390ac7bbe416e1",
+                     "reportedVertices":  26332
+                 },
+    "candidate":  {
+                      "assetSha256":  "66afc04ba060089b4fee82c3ad02c8ca86cdfb6bf6cb53456c33cc828d98921d",
+                      "exportLogSha256":  "589ee50d6ad56da80309689ff7d06b7ef77429ebd7e8123fee68ec61d66bfb46",
+                      "reportedVertices":  26332
+                  },
+    "comparison":  {
+                       "changedPositionsOrNormals":  8036,
+                       "changedPointsAll":  "wing atlas region, original rigid Spine_3",
+                       "reportedTriangles":  52128,
+                       "sameUVsIndicesWeightsMetadataAndAlbedo":  true
+                   },
+    "namedChecks":  {
+                        "caseNames":  [
+                                          "test_foreign_body_rejected",
+                                          "test_geometry_weights_and_uvs",
+                                          "test_tail_motion_has_fixed_length_and_restores"
+                                      ],
+                        "count":  3,
+                        "failures":  0,
+                        "durationSeconds":  3.256,
+                        "logSha256":  "23e66cb85490cc03c8b01f35cd07add720a57c3fbef45c302bdf19d91b267d95"
+                    }
+}
