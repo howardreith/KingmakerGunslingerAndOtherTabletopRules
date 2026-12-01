@@ -1,0 +1,22 @@
+{
+  "name": "tabletop-s3-swallow-d2-close",
+  "description": "Ordinary VER-02 D2 reachability in a new controlled close lane: native worm AI bite establishes a hold; the caster uses the normal Dominate Person command before AI swallow, and the game decides combat and save eligibility. The loadable disposable fixture and existing observer isolate continuing-session ownership.",
+  "ownerMods": [],
+  "fixtureSaves": ["KMCS_AFTER_NORMAL_012_MODONLY.zks"],
+  "launches": [
+    {
+      "label": "close-lane-reach",
+      "gameArguments": ["locale=enGB"],
+      "conditions": {"observeHoldLifecycle": "true"},
+      "expectLog": {"present": ["[blueprints][initialize.complete]"], "absent": ["[initialize.failed]"]},
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {"op": "kmgModules", "label": "all-on", "match": ""},
+          {"op": "kmgInitialization", "label": "create", "expect": "completed"},
+          {"op": "kmgSwallow", "label": "reach-close", "match": "reach-close", "timeoutSeconds": 340}
+        ]
+      }
+    }
+  ]
+}

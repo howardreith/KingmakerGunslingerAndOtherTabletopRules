@@ -1,0 +1,561 @@
+{
+    "intake":  {
+                   "productSource":  "5adab6011f3f185ce0435d094d7fb70a2a0bac8c",
+                   "harnessSource":  "d53371b0474f8c65e6d5df737455384dbfd06c2e",
+                   "harnessSha256":  "851aff8813fb335a82fc4af96386460d4954c507b9ed43aa23f0b6f2faf92943",
+                   "profileSha256":  "8c05827e9841c97b170f9d7a481724dc11ebc2184ad5700063a0bfa80b8f48fe",
+                   "fixture":  "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+                   "fixtureSha256":  "0be64b3f58a0e0bea1b4951f0f6d145e27fd72e6da566acbf5b0b4aff8eda249",
+                   "packageSha256":  "eaa0f79e4ec27aec0b6396db702c3efac7f2135a780345c6b931a74944889cc9",
+                   "loader":  "umm-0.31.1",
+                   "providers":  null,
+                   "harnessInfoSha256":  "f153ae0747fc7e4b88ea3c5fac6d26e0fbfba0e60325a803e86184e6d5cb051e"
+               },
+    "game":  "Kingmaker Steam 2.1.7b",
+    "session":  {
+                    "id":  "20261130T190841Z-umm-0.31.1-tabletop-s3-swallow-d2-quickened",
+                    "status":  "PASS",
+                    "durationSeconds":  87,
+                    "candidate":  {
+                                      "mode":  "development",
+                                      "version":  "0.0.198",
+                                      "producerCommit":  "5adab6011f3f185ce0435d094d7fb70a2a0bac8c",
+                                      "releaseTag":  null,
+                                      "packageSha256":  "eaa0f79e4ec27aec0b6396db702c3efac7f2135a780345c6b931a74944889cc9",
+                                      "dllSha256":  "5c0a34cb515805d2a76c3c20c3dba8eebff5114c5bf4b75d4bae80216fecfa25",
+                                      "dllMvid":  "b6114a97-bd04-4c6b-8702-88fbd91b4254"
+                                  },
+                    "harnessSha256":  "851aff8813fb335a82fc4af96386460d4954c507b9ed43aa23f0b6f2faf92943",
+                    "loaderProfile":  "umm-0.31.1",
+                    "umm":  "0.31.1.0",
+                    "stagedMods":  {
+                                       "KingmakerGunslinger":  {
+                                                                   "zipSha256":  "eaa0f79e4ec27aec0b6396db702c3efac7f2135a780345c6b931a74944889cc9",
+                                                                   "dllSha256":  "5c0a34cb515805d2a76c3c20c3dba8eebff5114c5bf4b75d4bae80216fecfa25",
+                                                                   "managerVersion":  "0.31.1"
+                                                               },
+                                       "KmgLoaderCompatHarness":  {
+                                                                      "dllSha256":  "851aff8813fb335a82fc4af96386460d4954c507b9ed43aa23f0b6f2faf92943"
+                                                                  }
+                                   },
+                    "restored":  {
+                                     "runnerTransaction":  true,
+                                     "registryRestored":  true,
+                                     "ownerSavesUnchanged":  true,
+                                     "ownerSaveCount":  95,
+                                     "ownerInstallUnchanged":  true,
+                                     "harnessIsolationRestored":  true
+                                 },
+                    "originalSessionSha256":  "87e10fe001cf0540f8a77fa7463ed69519482077f3bc69b36ab92593d183667e",
+                    "originalHarnessSha256":  "41bc9e33e6408680ed28d188c2febd74a4f45c2e18d59c035c6234b61fd7dcee",
+                    "harnessResultStatus":  "passed",
+                    "observation":  null
+                },
+    "earlierRoutes":  [
+                          {
+                              "id":  "20261130T181730Z-umm-0.31.1-tabletop-s3-swallow-d2-close",
+                              "status":  "FAIL",
+                              "durationSeconds":  91,
+                              "harnessSha256":  "76b79fcf06a3f1ce1c4b9b35ad18d3fdefa0926067f50982416716b47c98bd8a",
+                              "originalSessionSha256":  "cfa14458cd3285a870452b5124a75a5c2994feac40e36cac7b3fa1e24cb1ace6",
+                              "originalHarnessSha256":  "517b50be5414a6c6719c9678fac1b66d46651651614d65ba9f670880351dd8f3",
+                              "restored":  {
+                                               "runnerTransaction":  true,
+                                               "registryRestored":  true,
+                                               "ownerSavesUnchanged":  true,
+                                               "ownerSaveCount":  95,
+                                               "ownerInstallUnchanged":  true,
+                                               "harnessIsolationRestored":  true
+                                           },
+                              "dominate":  [
+                                               {
+                                                   "attempt":  0,
+                                                   "targetableWhenIssued":  true,
+                                                   "distanceWhenIssued":  1.579425,
+                                                   "heldWhenIssued":  true,
+                                                   "result":  "Interrupt",
+                                                   "finished":  true,
+                                                   "hostileFaction":  "Bandits",
+                                                   "stillEnemy":  true,
+                                                   "distance":  0.673240066,
+                                                   "swallowedAlready":  true
+                                               }
+                                           ],
+                              "problem":  [
+                                              "reach: Dominate Person did not take the held enemy before the swallow ([{\"attempt\":0,\"targetableWhenIssued\":true,\"distanceWhenIssued\":1.579425,\"heldWhenIssued\":true,\"result\":\"Interrupt\",\"finished\":true,\"hostileFaction\":\"Bandits\",\"stillEnemy\":true,\"distance\":0.673240066,\"swallowedAlready\":true}])"
+                                          ]
+                          },
+                          {
+                              "id":  "20261130T184507Z-umm-0.31.1-tabletop-s3-swallow-d2-quickened",
+                              "status":  "FAIL",
+                              "durationSeconds":  75,
+                              "harnessSha256":  "2f2dba13231bf264e421643fa9240566fd0d1ca763ecc9910a0fc587993835cd",
+                              "originalSessionSha256":  "0850180aca8e97dc259b3424fe92e424eb793862c879b8e4a4e071c98b43e08f",
+                              "originalHarnessSha256":  "d01f59e834a33930fa1f476614829734ef9ad1b93fc03b9fce67b1a7345492db",
+                              "restored":  {
+                                               "runnerTransaction":  true,
+                                               "registryRestored":  true,
+                                               "ownerSavesUnchanged":  true,
+                                               "ownerSaveCount":  95,
+                                               "ownerInstallUnchanged":  true,
+                                               "harnessIsolationRestored":  true
+                                           },
+                              "dominate":  null,
+                              "problem":  [
+                                              "probe exception: System.InvalidOperationException: The Wizard book does not admit level-five Dominate Person."
+                                          ]
+                          },
+                          {
+                              "id":  "20261130T190158Z-umm-0.31.1-tabletop-s3-swallow-d2-quickened",
+                              "status":  "FAIL",
+                              "durationSeconds":  85,
+                              "harnessSha256":  "b71d0987753b9f8ddb804d9ca01e32b32d4ad629431ecb785988f6656086aff7",
+                              "originalSessionSha256":  "c6409877932f10329b5473a443d410e2810a01c7a0177ca2e6b6e5d3b6753d3b",
+                              "originalHarnessSha256":  "f9eccd7f8f7a50db1ac3ba7813349c211c3ed159100e9b7acb13664af498bf64",
+                              "restored":  {
+                                               "runnerTransaction":  true,
+                                               "registryRestored":  true,
+                                               "ownerSavesUnchanged":  true,
+                                               "ownerSaveCount":  95,
+                                               "ownerInstallUnchanged":  true,
+                                               "harnessIsolationRestored":  true
+                                           },
+                              "dominate":  [
+                                               {
+                                                   "attempt":  0,
+                                                   "targetableWhenIssued":  true,
+                                                   "distanceWhenIssued":  4.206022,
+                                                   "heldWhenIssued":  true,
+                                                   "result":  "Success",
+                                                   "finished":  true,
+                                                   "hostileFaction":  "Bandits",
+                                                   "stillEnemy":  true,
+                                                   "distance":  4.206022,
+                                                   "swallowedAlready":  false,
+                                                   "slotAfter":  false
+                                               }
+                                           ],
+                              "problem":  [
+                                              "reach: Dominate Person did not take the held enemy before the swallow ([{\"attempt\":0,\"targetableWhenIssued\":true,\"distanceWhenIssued\":4.206022,\"heldWhenIssued\":true,\"result\":\"Success\",\"finished\":true,\"hostileFaction\":\"Bandits\",\"stillEnemy\":true,\"distance\":4.206022,\"swallowedAlready\":false,\"slotAfter\":false}])"
+                                          ]
+                          }
+                      ],
+    "selectedObservation":  {
+                                "mode":  "reach-quickened",
+                                "area":  "JamandisMansionThroneroom",
+                                "turnBased":  false,
+                                "sequence":  [
+                                                 "summoned purple worm (brain active: True)",
+                                                 "spawned native hostile CR7_BanditFighterRangedLevel8 (unmodified faction Bandits)",
+                                                 "worm AI bite established the hold; saving refused in combat",
+                                                 "main character cast native Dominate Person on the held enemy (Success)",
+                                                 "combat ended; the worm swallowed the dominated victim; native admission permits saving"
+                                             ],
+                                "quickenedSpell":  {
+                                                       "caster":  "701c2236-bef3-464d-b953-1853eb906274",
+                                                       "book":  "5a38c9ac8607890409fcb8f6342da6f4",
+                                                       "spell":  "d7cbd2004ce66a042aeab2e95a3c5c61",
+                                                       "level":  9,
+                                                       "bookCasterLevel":  17,
+                                                       "action":  "Swift",
+                                                       "slotBefore":  true
+                                                   },
+                                "lane":  {
+                                             "casterToWorm":  2.05664635,
+                                             "casterToHostileSpawn":  4.0,
+                                             "wormToHostileSpawn":  2.05664444
+                                         },
+                                "hostile":  {
+                                                "blueprint":  "CR7_BanditFighterRangedLevel8",
+                                                "faction":  "Bandits",
+                                                "size":  "Medium"
+                                            },
+                                "atHold":  {
+                                               "state":  {
+                                                             "holder":  "b573a7d3-a9ce-4fff-ae20-0ca8b950a8b7",
+                                                             "holderDead":  false,
+                                                             "holderDestroyed":  false,
+                                                             "native.swallowedUnits":  null,
+                                                             "raw.links":  [
+                                                                               "a6ef7204-f020-4e24-8152-6461eae4ca13|1|-1|PurpleWormBite|0|0"
+                                                                           ],
+                                                             "live.reconciled":  [
+                                                                                     "a6ef7204-f020-4e24-8152-6461eae4ca13|engulfed=False"
+                                                                                 ],
+                                                             "live.heldCount":  1,
+                                                             "occupancy":  [
+                                                                               "a6ef7204-f020-4e24-8152-6461eae4ca13"
+                                                                           ],
+                                                             "holdBuff":  true,
+                                                             "traitsBuff":  true,
+                                                             "initiatorPart":  true,
+                                                             "gameSeconds":  43235.208999999995,
+                                                             "targets":  [
+                                                                             {
+                                                                                 "id":  "a6ef7204-f020-4e24-8152-6461eae4ca13",
+                                                                                 "dead":  false,
+                                                                                 "destroyed":  false,
+                                                                                 "native.swallowedPart":  false,
+                                                                                 "native.swallower":  null,
+                                                                                 "native.shouldBeFree":  false,
+                                                                                 "payload":  null,
+                                                                                 "heldBuff":  true,
+                                                                                 "targetPart":  true,
+                                                                                 "untargetable":  false,
+                                                                                 "cantMove":  true,
+                                                                                 "cantAct":  false,
+                                                                                 "entangled":  true,
+                                                                                 "prone":  false,
+                                                                                 "canMoveFlag":  false,
+                                                                                 "canActFlag":  true,
+                                                                                 "damage":  136,
+                                                                                 "buffs":  [
+                                                                                               "RapidShotBuff",
+                                                                                               "DeadlyAimBuff",
+                                                                                               "ImpatienceTickingBuff",
+                                                                                               "KMG_Summoning_Special_Grapple_Grappled",
+                                                                                               "EntangledBuff"
+                                                                                           ]
+                                                                             }
+                                                                         ]
+                                                         },
+                                               "inCombat":  true,
+                                               "saveAllowed":  false,
+                                               "events":  [
+                                                              {
+                                                                  "component":  "SummonHoldComponent",
+                                                                  "owner":  "b573a7d3-a9ce-4fff-ae20-0ca8b950a8b7",
+                                                                  "ownerName":  "",
+                                                                  "ownerTurnedOn":  true,
+                                                                  "instanceAreaUnloading":  false,
+                                                                  "instance":  314082048,
+                                                                  "initiatorTarget":  "a6ef7204-f020-4e24-8152-6461eae4ca13",
+                                                                  "targetPartNamesHolder":  false,
+                                                                  "seq":  56,
+                                                                  "what":  "hold.OnTurnOn",
+                                                                  "gameSeconds":  43235.208999999995,
+                                                                  "loading":  false,
+                                                                  "frame":  4073
+                                                              },
+                                                              {
+                                                                  "owner":  "b573a7d3-a9ce-4fff-ae20-0ca8b950a8b7",
+                                                                  "target":  "a6ef7204-f020-4e24-8152-6461eae4ca13",
+                                                                  "targetLifeState":  "Conscious",
+                                                                  "targetDamage":  136,
+                                                                  "targetHP":  100016,
+                                                                  "seq":  57,
+                                                                  "what":  "DealConstrict.begin",
+                                                                  "gameSeconds":  43235.208999999995,
+                                                                  "loading":  false,
+                                                                  "frame":  4073
+                                                              },
+                                                              {
+                                                                  "owner":  "b573a7d3-a9ce-4fff-ae20-0ca8b950a8b7",
+                                                                  "target":  "a6ef7204-f020-4e24-8152-6461eae4ca13",
+                                                                  "limb":  "1|-1",
+                                                                  "constrictDice":  0,
+                                                                  "weapon":  "PurpleWormBite",
+                                                                  "damageBefore":  136,
+                                                                  "damageAfter":  136,
+                                                                  "delta":  0,
+                                                                  "targetDead":  false,
+                                                                  "targetLifeState":  "Conscious",
+                                                                  "seq":  58,
+                                                                  "what":  "DealConstrict",
+                                                                  "gameSeconds":  43235.208999999995,
+                                                                  "loading":  false,
+                                                                  "frame":  4073
+                                                              }
+                                                          ]
+                                           },
+                                "dominate":  [
+                                                 {
+                                                     "attempt":  0,
+                                                     "targetableWhenIssued":  true,
+                                                     "distanceWhenIssued":  4.206022,
+                                                     "heldWhenIssued":  true,
+                                                     "nativeRules":  [
+                                                                         {
+                                                                             "type":  "spell-resistance",
+                                                                             "immune":  false,
+                                                                             "resisted":  false,
+                                                                             "resistance":  0
+                                                                         },
+                                                                         {
+                                                                             "type":  "Will",
+                                                                             "dc":  35,
+                                                                             "passed":  false,
+                                                                             "d20":  7,
+                                                                             "total":  12
+                                                                         }
+                                                                     ],
+                                                     "result":  "Success",
+                                                     "finished":  true,
+                                                     "hostileFaction":  "Player",
+                                                     "stillEnemy":  false,
+                                                     "distance":  4.206022,
+                                                     "swallowedAlready":  false,
+                                                     "slotAfter":  false
+                                                 }
+                                             ],
+                                "afterDominateAttempt":  {
+                                                             "state":  {
+                                                                           "holder":  "b573a7d3-a9ce-4fff-ae20-0ca8b950a8b7",
+                                                                           "holderDead":  false,
+                                                                           "holderDestroyed":  false,
+                                                                           "native.swallowedUnits":  null,
+                                                                           "raw.links":  [
+                                                                                             "a6ef7204-f020-4e24-8152-6461eae4ca13|1|-1|PurpleWormBite|0|0"
+                                                                                         ],
+                                                                           "live.reconciled":  [
+                                                                                                   "a6ef7204-f020-4e24-8152-6461eae4ca13|engulfed=False"
+                                                                                               ],
+                                                                           "live.heldCount":  1,
+                                                                           "occupancy":  [
+                                                                                             "a6ef7204-f020-4e24-8152-6461eae4ca13"
+                                                                                         ],
+                                                                           "holdBuff":  true,
+                                                                           "traitsBuff":  true,
+                                                                           "initiatorPart":  true,
+                                                                           "gameSeconds":  43235.242999999995,
+                                                                           "targets":  [
+                                                                                           {
+                                                                                               "id":  "a6ef7204-f020-4e24-8152-6461eae4ca13",
+                                                                                               "dead":  false,
+                                                                                               "destroyed":  false,
+                                                                                               "native.swallowedPart":  false,
+                                                                                               "native.swallower":  null,
+                                                                                               "native.shouldBeFree":  false,
+                                                                                               "payload":  null,
+                                                                                               "heldBuff":  true,
+                                                                                               "targetPart":  true,
+                                                                                               "untargetable":  false,
+                                                                                               "cantMove":  true,
+                                                                                               "cantAct":  false,
+                                                                                               "entangled":  true,
+                                                                                               "prone":  false,
+                                                                                               "canMoveFlag":  false,
+                                                                                               "canActFlag":  true,
+                                                                                               "damage":  136,
+                                                                                               "buffs":  [
+                                                                                                             "RapidShotBuff",
+                                                                                                             "DeadlyAimBuff",
+                                                                                                             "ImpatienceTickingBuff",
+                                                                                                             "KMG_Summoning_Special_Grapple_Grappled",
+                                                                                                             "EntangledBuff",
+                                                                                                             "DominatePersonBuff"
+                                                                                                         ]
+                                                                                           }
+                                                                                       ]
+                                                                       },
+                                                             "inCombat":  true,
+                                                             "saveAllowed":  false
+                                                         },
+                                "beforeSave":  {
+                                                   "state":  {
+                                                                 "holder":  "b573a7d3-a9ce-4fff-ae20-0ca8b950a8b7",
+                                                                 "holderDead":  false,
+                                                                 "holderDestroyed":  false,
+                                                                 "native.swallowedUnits":  [
+                                                                                               "a6ef7204-f020-4e24-8152-6461eae4ca13"
+                                                                                           ],
+                                                                 "raw.links":  [
+                                                                                   "a6ef7204-f020-4e24-8152-6461eae4ca13|1|-1|PurpleWormBite|1|0"
+                                                                               ],
+                                                                 "live.reconciled":  [
+                                                                                         "a6ef7204-f020-4e24-8152-6461eae4ca13|engulfed=True"
+                                                                                     ],
+                                                                 "live.heldCount":  1,
+                                                                 "occupancy":  [
+                                                                                   "a6ef7204-f020-4e24-8152-6461eae4ca13"
+                                                                               ],
+                                                                 "holdBuff":  true,
+                                                                 "traitsBuff":  true,
+                                                                 "initiatorPart":  true,
+                                                                 "gameSeconds":  43241.239,
+                                                                 "targets":  [
+                                                                                 {
+                                                                                     "id":  "a6ef7204-f020-4e24-8152-6461eae4ca13",
+                                                                                     "dead":  false,
+                                                                                     "destroyed":  false,
+                                                                                     "native.swallowedPart":  true,
+                                                                                     "native.swallower":  "b573a7d3-a9ce-4fff-ae20-0ca8b950a8b7",
+                                                                                     "native.shouldBeFree":  false,
+                                                                                     "payload":  {
+                                                                                                     "blueprint":  "KMG_Summoning_Special_PurpleWorm_Swallowed",
+                                                                                                     "caster":  "b573a7d3-a9ce-4fff-ae20-0ca8b950a8b7",
+                                                                                                     "roundNumber":  0,
+                                                                                                     "active":  true
+                                                                                                 },
+                                                                                     "heldBuff":  false,
+                                                                                     "targetPart":  false,
+                                                                                     "untargetable":  true,
+                                                                                     "cantMove":  true,
+                                                                                     "cantAct":  true,
+                                                                                     "entangled":  false,
+                                                                                     "prone":  false,
+                                                                                     "canMoveFlag":  false,
+                                                                                     "canActFlag":  false,
+                                                                                     "damage":  262,
+                                                                                     "buffs":  [
+                                                                                                   "RapidShotBuff",
+                                                                                                   "DeadlyAimBuff",
+                                                                                                   "ImpatienceTickingBuff",
+                                                                                                   "DominatePersonBuff",
+                                                                                                   "KMG_Summoning_Special_PurpleWorm_Swallowed"
+                                                                                               ]
+                                                                                 }
+                                                                             ]
+                                                             },
+                                                   "inCombat":  false,
+                                                   "saveAllowed":  true,
+                                                   "maintain":  [
+                                                                    {
+                                                                        "owner":  "b573a7d3-a9ce-4fff-ae20-0ca8b950a8b7",
+                                                                        "unit":  "a6ef7204-f020-4e24-8152-6461eae4ca13",
+                                                                        "seq":  65,
+                                                                        "what":  "native.Swallow",
+                                                                        "gameSeconds":  43241.239,
+                                                                        "loading":  false,
+                                                                        "frame":  4255
+                                                                    },
+                                                                    {
+                                                                        "owner":  "b573a7d3-a9ce-4fff-ae20-0ca8b950a8b7",
+                                                                        "target":  "a6ef7204-f020-4e24-8152-6461eae4ca13",
+                                                                        "result":  "swallowed:96",
+                                                                        "targetLifeState":  "Conscious",
+                                                                        "targetDamage":  262,
+                                                                        "seq":  66,
+                                                                        "what":  "MaintainLink",
+                                                                        "gameSeconds":  43241.239,
+                                                                        "loading":  false,
+                                                                        "frame":  4255
+                                                                    }
+                                                                ]
+                                               },
+                                "afterSave":  {
+                                                  "completed":  true,
+                                                  "gameClockUnchanged":  true,
+                                                  "state":  {
+                                                                "holder":  "b573a7d3-a9ce-4fff-ae20-0ca8b950a8b7",
+                                                                "holderDead":  false,
+                                                                "holderDestroyed":  false,
+                                                                "native.swallowedUnits":  [
+                                                                                              "a6ef7204-f020-4e24-8152-6461eae4ca13"
+                                                                                          ],
+                                                                "raw.links":  [
+                                                                                  "a6ef7204-f020-4e24-8152-6461eae4ca13|1|-1|PurpleWormBite|1|0"
+                                                                              ],
+                                                                "live.reconciled":  [
+                                                                                        "a6ef7204-f020-4e24-8152-6461eae4ca13|engulfed=True"
+                                                                                    ],
+                                                                "live.heldCount":  1,
+                                                                "occupancy":  [
+                                                                                  "a6ef7204-f020-4e24-8152-6461eae4ca13"
+                                                                              ],
+                                                                "holdBuff":  true,
+                                                                "traitsBuff":  true,
+                                                                "initiatorPart":  true,
+                                                                "gameSeconds":  43241.239,
+                                                                "targets":  [
+                                                                                {
+                                                                                    "id":  "a6ef7204-f020-4e24-8152-6461eae4ca13",
+                                                                                    "dead":  false,
+                                                                                    "destroyed":  false,
+                                                                                    "native.swallowedPart":  true,
+                                                                                    "native.swallower":  "b573a7d3-a9ce-4fff-ae20-0ca8b950a8b7",
+                                                                                    "native.shouldBeFree":  false,
+                                                                                    "payload":  {
+                                                                                                    "blueprint":  "KMG_Summoning_Special_PurpleWorm_Swallowed",
+                                                                                                    "caster":  "b573a7d3-a9ce-4fff-ae20-0ca8b950a8b7",
+                                                                                                    "roundNumber":  0,
+                                                                                                    "active":  true
+                                                                                                },
+                                                                                    "heldBuff":  false,
+                                                                                    "targetPart":  false,
+                                                                                    "untargetable":  true,
+                                                                                    "cantMove":  true,
+                                                                                    "cantAct":  true,
+                                                                                    "entangled":  false,
+                                                                                    "prone":  false,
+                                                                                    "canMoveFlag":  false,
+                                                                                    "canActFlag":  false,
+                                                                                    "damage":  262,
+                                                                                    "buffs":  [
+                                                                                                  "RapidShotBuff",
+                                                                                                  "DeadlyAimBuff",
+                                                                                                  "DominatePersonBuff",
+                                                                                                  "KMG_Summoning_Special_PurpleWorm_Swallowed"
+                                                                                              ]
+                                                                                }
+                                                                            ]
+                                                            },
+                                                  "callbacks":  [
+                                                                    {
+                                                                        "owner":  "b573a7d3-a9ce-4fff-ae20-0ca8b950a8b7",
+                                                                        "ownerTurnedOn":  false,
+                                                                        "instanceAreaUnloading":  false,
+                                                                        "swallowed":  [
+                                                                                          "a6ef7204-f020-4e24-8152-6461eae4ca13"
+                                                                                      ],
+                                                                        "seq":  67,
+                                                                        "what":  "swallow.OnTurnOff",
+                                                                        "gameSeconds":  43241.239,
+                                                                        "loading":  true,
+                                                                        "frame":  4259
+                                                                    },
+                                                                    {
+                                                                        "component":  "SummonHoldComponent",
+                                                                        "owner":  "b573a7d3-a9ce-4fff-ae20-0ca8b950a8b7",
+                                                                        "ownerName":  "",
+                                                                        "ownerTurnedOn":  false,
+                                                                        "instanceAreaUnloading":  false,
+                                                                        "instance":  314082048,
+                                                                        "initiatorTarget":  "a6ef7204-f020-4e24-8152-6461eae4ca13",
+                                                                        "targetPartNamesHolder":  false,
+                                                                        "seq":  68,
+                                                                        "what":  "hold.OnTurnOff",
+                                                                        "gameSeconds":  43241.239,
+                                                                        "loading":  true,
+                                                                        "frame":  4259
+                                                                    },
+                                                                    {
+                                                                        "component":  "SummonHoldComponent",
+                                                                        "owner":  "b573a7d3-a9ce-4fff-ae20-0ca8b950a8b7",
+                                                                        "ownerName":  "",
+                                                                        "ownerTurnedOn":  true,
+                                                                        "instanceAreaUnloading":  false,
+                                                                        "instance":  314082048,
+                                                                        "initiatorTarget":  "a6ef7204-f020-4e24-8152-6461eae4ca13",
+                                                                        "targetPartNamesHolder":  false,
+                                                                        "seq":  69,
+                                                                        "what":  "hold.OnTurnOn",
+                                                                        "gameSeconds":  43241.239,
+                                                                        "loading":  true,
+                                                                        "frame":  4263
+                                                                    }
+                                                                ]
+                                              },
+                                "originalPayloadRetained":  true,
+                                "foreignBuffsRetained":  true,
+                                "foreignBuffCountBeforeSave":  1,
+                                "problems":  [
+
+                                             ],
+                                "termination":  {
+                                                    "step":  "2|kmgSwallow_reach-quickened",
+                                                    "testFailure":  "",
+                                                    "passed":  true,
+                                                    "isolationRestored":  true,
+                                                    "cleanupAttempted":  [
+                                                                             "domination rule observer",
+                                                                             "awake registrations",
+                                                                             "disposable units"
+                                                                         ],
+                                                    "cleanupFailures":  [
+
+                                                                        ]
+                                                }
+                            },
+    "witnessNote":  "The Quickened caster is the independent disposable Wizard identified by quickenedSpell.caster. A step description in this recorded reader incorrectly says main character."
+}
