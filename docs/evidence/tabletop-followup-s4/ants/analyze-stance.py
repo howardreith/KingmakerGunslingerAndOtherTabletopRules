@@ -5,6 +5,7 @@ import hashlib
 import json
 import math
 from pathlib import Path
+from statistics import median
 
 
 FOOT_LABELS = tuple(f"{side}_Foot{leg}" for side in "LR" for leg in range(3))
@@ -79,6 +80,8 @@ def foot_trace(rows, ordinal):
                 tuckClearance=foot["sameRigTuckFloor"]["clearance"],
                 tuckFloor=floor_info(foot, "sameRigTuckFloor"),
                 tarsus=foot["tarsus"], tarsusClearance=foot["tarsusFloor"]["clearance"],
+                footBone=foot.get("footBone"),
+                footBoneClearance=(foot.get("footBoneFloor") or {}).get("clearance"),
                 jointToSupport=foot["jointToSupport"], jointToTuck=foot["jointToTuck"],
                 lateral=foot["supportLateralFromRoot"], tuckLateral=foot["sameRigTuckLateralFromRoot"])
         if classification == "planted-window":
@@ -111,13 +114,19 @@ def foot_trace(rows, ordinal):
 def summarize(rows, stage):
     selected = [row for row in rows if row["stage"] == stage]
     visible = [row for row in selected if "feet" in row]
+    bake_controls = [row for row in visible if "skinWorldMaxError" in row]
+    sample_times = [row["sampleMilliseconds"] for row in selected if "sampleMilliseconds" in row]
+    intervals = [later["realtime"] - earlier["realtime"] for earlier, later in zip(selected, selected[1:])]
     return {"frames": len(selected), "visible": len(visible),
             "unknownRendererFrames": [row["frame"] for row in selected if "feet" not in row],
             "rootTrack": [[row["frame"], row["root"], row["velocity"]] for row in selected],
             "rendererScales": sorted({tuple(row["rendererScale"]) for row in visible}),
+            "independentBakeControlFrames": [row["frame"] for row in bake_controls],
             "maxErrorsAgainstWeightedSkinMeters": {
-                field: max((row[field] for row in visible), default=None)
+                field: max((row[field] for row in bake_controls), default=None)
                 for field in ("transformPointMaxError", "rotationOnlyMaxError", "skinWorldMaxError")},
+            "callbackMillisecondsMedian": median(sample_times) if sample_times else None,
+            "nativeFrameIntervalSecondsMedian": median(intervals) if intervals else None,
             "feet": {name: foot_trace(selected, i) for i, name in enumerate(FOOT_LABELS)}}
 
 

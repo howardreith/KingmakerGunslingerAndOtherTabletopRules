@@ -597,15 +597,7 @@ namespace KingmakerGunslinger.RuntimeTesting
             // called by Translocate06008345. This is read-only: same native
             // mask/offsets/range/UseGlobal trigger overload, no unit translocate,
             // collider change, sampled offset calibration or interpolated Y.
-            const int groundMask = 2097409;
-            RaycastHit hit; float rayOffset = 1f;
-            bool found = Physics.Raycast(graphPosition + Vector3.up, Vector3.down, out hit, 100f, groundMask);
-            if (!found)
-                for (int step = 1; step < 20; step++)
-                {
-                    rayOffset = 5f * step;
-                    if (Physics.Raycast(graphPosition + Vector3.up * rayOffset, Vector3.down, out hit, 100f, groundMask)) { found = true; break; }
-                }
+            bool found = TryCleanup2StandingGroundHit(graphPosition, false, out RaycastHit hit, out float rayOffset);
             // Native no-hit leaves the original Y, but that is not positive
             // ground support. Prone's separate torso adjustment is not inferred.
             if (!found || hit.collider == null || !Cleanup2Finite(hit.point)) return false;
@@ -613,9 +605,26 @@ namespace KingmakerGunslinger.RuntimeTesting
             evidence = new JObject { ["graphSupport"] = SurveyVector(graphPosition), ["nativeGroundRoot"] = SurveyVector(root),
                 ["groundHit"] = SurveyVector(hit.point), ["groundHitNormal"] = SurveyVector(hit.normal),
                 ["collider"] = hit.collider.name, ["colliderInstance"] = hit.collider.GetInstanceID(),
-                ["nativeRayOriginUp"] = rayOffset, ["nativeRayRange"] = 100f, ["nativeGroundMask"] = groundMask,
+                ["nativeRayOriginUp"] = rayOffset, ["nativeRayRange"] = 100f, ["nativeGroundMask"] = Cleanup2StandingGroundMask,
                 ["nativeFlyHeight"] = actor.FlyHeight, ["contract"] = "Read-only standing ForcePlaceAboveGround06001848 ray sequence; placement endpoints separately confirmed against actual Translocate output." };
             return Cleanup2Finite(root);
+        }
+
+        private const int Cleanup2StandingGroundMask = 2097409;
+
+        private static bool TryCleanup2StandingGroundHit(Vector3 position, bool directOnly, out RaycastHit hit, out float offset)
+        {
+            offset = 1f;
+            if (Physics.Raycast(position + Vector3.up, Vector3.down, out hit, 100f, Cleanup2StandingGroundMask))
+                return true;
+            if (directOnly) return false;
+            for (int step = 1; step < 20; step++)
+            {
+                offset = 5f * step;
+                if (Physics.Raycast(position + Vector3.up * offset, Vector3.down, out hit, 100f, Cleanup2StandingGroundMask))
+                    return true;
+            }
+            return false;
         }
     }
 }
