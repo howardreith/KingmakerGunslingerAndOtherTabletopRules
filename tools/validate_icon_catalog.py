@@ -177,6 +177,30 @@ def runtime_mapping_errors(root, catalog, source_text=None):
         runtime = concepts[key].get("runtimeExport", {})
         if runtime != {"path": f"assets/game/icons/{key}.png", "installedPath": f"assets/icons/{key}.png", "cacheKey": key}:
             errors.append("Integrated icon path/cache contract mismatch: " + key)
+    visible_buffs = mapping.get("visibleBuffAssignments", [])
+    if visible_buffs:
+        # These addresses are typed, registered object references in the core
+        # cache's Apply stage, separate from late symbolic OwnedIconAssignments.
+        cache = (root / "src/KingmakerGunslinger/Blueprints/ProjectAssetIcons.cs").read_text(encoding="utf-8-sig")
+        source_targets = re.findall(
+            r'factAccess\.SetIcon\(\s*((?:gunslinger\.(?:Deadeye|BleedingWound)|easternWeapons\.Named\.Buffs\.FallingPetal)[^,\n]*),\s*Require\("([^"]+)"\)\)',
+            cache)
+        expected_targets = [(row["target"], row["cacheKey"]) for row in visible_buffs]
+        consumers = {row["symbol"]: row for row in catalog["consumers"]}
+        if source_targets != expected_targets or len({row["symbol"] for row in visible_buffs}) != len(visible_buffs):
+            errors.append("Selected visible buff cache bindings disagree with the catalog")
+        for row in visible_buffs:
+            consumer = consumers.get(row["symbol"], {})
+            concept = concepts.get(consumer.get("concept"), {})
+            cache_key = row["cacheKey"]
+            runtime = concept.get("runtimeExport", {})
+            source = catalog["currentArtSources"].get(consumer.get("currentArt"), {})
+            if (consumer.get("type") != "BlueprintBuff" or
+                    row["path"] != f"assets/game/icons/{cache_key}.png" or
+                    (runtime and (runtime.get("cacheKey") != cache_key or runtime.get("path") != row["path"])) or
+                    (not runtime and (consumer.get("disposition") != "intentional-family-share" or
+                                      source.get("source") != row["path"]))):
+                errors.append("Selected visible buff path or cache authority differs: " + row["symbol"])
     census = (root / "src/KingmakerGunslinger/RuntimeTesting/IconConsumerCensus.cs").read_text(encoding="utf-8-sig")
     prefix_region = census.split("string[] CoveragePrefixes = {", 1)[1].split("};", 1)[0]
     if re.findall(r'"([^"]+)"', prefix_region) != catalog["coveragePrefixes"]:

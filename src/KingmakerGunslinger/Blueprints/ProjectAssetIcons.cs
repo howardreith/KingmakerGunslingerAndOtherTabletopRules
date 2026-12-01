@@ -12,6 +12,7 @@ using Kingmaker.UnitLogic.Abilities.Blueprints;
 using Kingmaker.UnitLogic.FactLogic;
 using KingmakerGunslinger.Bootstrap;
 using KingmakerGunslinger.Acquisition;
+using KingmakerGunslinger.Deeds;
 using KingmakerGunslinger.Gunsmithing;
 using KingmakerGunslinger.EasternWeapons;
 using UnityEngine;
@@ -33,6 +34,8 @@ namespace KingmakerGunslinger.Blueprints
                 "gunsmithing", "grit", "deeds", "nimble", "bonus-feat",
                 "gun-training", "true-grit", "rapid-reload",
                 "weapon-focus-firearm", "deadeye", "gunslingers-dodge",
+                "bleeding-wound-hp", "bleeding-wound-strength",
+                "bleeding-wound-dexterity", "bleeding-wound-constitution",
                 "firearm-monogram-pistol", "firearm-monogram-musket",
                 "firearm-monogram-blunderbuss",
                 "quick-clear", "reload-firearm", "repair-firearm",
@@ -184,6 +187,14 @@ namespace KingmakerGunslinger.Blueprints
             factAccess.SetIcon(
                 elvenBranchedSpears.Named.Buffs.FirstPenalty, spearIcon);
             ApplyEasternWeapons(easternWeapons, items, factAccess);
+            // These are the registered recipients, including the hydration
+            // identities retained with either module's offerings disabled.
+            factAccess.SetIcon(gunslinger.Deadeye.ArmedBuff, Require("deadeye"));
+            factAccess.SetIcon(gunslinger.BleedingWound.GetBleed(BleedingWoundKind.HitPoints), Require("bleeding-wound-hp"));
+            factAccess.SetIcon(gunslinger.BleedingWound.GetBleed(BleedingWoundKind.Strength), Require("bleeding-wound-strength"));
+            factAccess.SetIcon(gunslinger.BleedingWound.GetBleed(BleedingWoundKind.Dexterity), Require("bleeding-wound-dexterity"));
+            factAccess.SetIcon(gunslinger.BleedingWound.GetBleed(BleedingWoundKind.Constitution), Require("bleeding-wound-constitution"));
+            factAccess.SetIcon(easternWeapons.Named.Buffs.FallingPetal, Require("wakizashi"));
             ValidateDistinctSupplyIcons(ammunition, repairKit, supplies);
         }
 
