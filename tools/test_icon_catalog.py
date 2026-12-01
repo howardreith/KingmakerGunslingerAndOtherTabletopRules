@@ -59,7 +59,10 @@ class IconCatalogTests(unittest.TestCase):
         for symbol, spec in direct.items():
             presentation[symbol] = {"guid": consumers[symbol]["guid"], "slotImageActive": True,
                                     "portrait": [{"shownIcon": "KMG_Icon_" + spec["cacheKey"]}],
-                                    "tooltipNamesExactFact": True}
+                                    "screen": "1920x1080",
+                                    "slotScreenRect": {"x": 676.9, "y": 955.4, "width": 19, "height": 19},
+                                    "tooltipNamesExactFact": True, "tooltipDrawsFactName": True,
+                                    "tooltipDrawsExactDescription": True}
             members.append({"path": f'KingmakerGunslinger/assets/icons/{spec["cacheKey"]}.png',
                             "sha256": hashlib.sha256((ROOT / spec["path"]).read_bytes()).hexdigest()})
         native = {"status": "PASS", "candidateZipSha256": "zip", "candidateDllSha256": "dll",
@@ -74,6 +77,18 @@ class IconCatalogTests(unittest.TestCase):
         inactive["observations"]["presentation"][next(iter(direct))]["slotImageActive"] = False
         self.assertTrue(any("native visibility" in error for error in
                             validate_visible_buff_evidence(self.catalog, inactive, package)))
+        for field in ("tooltipDrawsFactName", "tooltipDrawsExactDescription"):
+            with self.subTest(field=field):
+                absent_text = copy.deepcopy(native)
+                absent_text["observations"]["presentation"][next(iter(direct))][field] = False
+                self.assertTrue(any("rendered tooltip" in error for error in
+                                    validate_visible_buff_evidence(self.catalog, absent_text, package)))
+        for x in (-1, 1920, 1910, float("nan")):
+            with self.subTest(x=x):
+                off_screen = copy.deepcopy(native)
+                off_screen["observations"]["presentation"][next(iter(direct))]["slotScreenRect"]["x"] = x
+                self.assertTrue(any("native visibility" in error for error in
+                                    validate_visible_buff_evidence(self.catalog, off_screen, package)))
         members.pop()
         self.assertIn("NEW-04 measured package member set differs from its declared scope",
                       validate_visible_buff_evidence(self.catalog, native, package))

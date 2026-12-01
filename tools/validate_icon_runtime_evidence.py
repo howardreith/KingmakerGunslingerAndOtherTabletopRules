@@ -2,6 +2,7 @@
 import argparse
 import hashlib
 import json
+import re
 import sys
 from pathlib import Path
 sys.dont_write_bytecode = True
@@ -18,6 +19,20 @@ def census_contract(catalog):
     exports = {row["key"]: row for row in catalog["concepts"]
                if row.get("runtimeExport") and row["key"] not in direct_only}
     return legacy, exports, direct
+
+
+def visible_slot_bounds(row):
+    screen = row.get("screen")
+    size = re.fullmatch(r"([1-9][0-9]*)x([1-9][0-9]*)", screen) if isinstance(screen, str) else None
+    rect = row.get("slotScreenRect")
+    if not size or not isinstance(rect, dict):
+        return False
+    x, y, width, height = (rect.get(key) for key in ("x", "y", "width", "height"))
+    if any(type(value) not in (int, float) for value in (x, y, width, height)):
+        return False
+    screen_width, screen_height = map(int, size.groups())
+    return (0 <= x and 0 <= y and 0 < width and 0 < height and
+            x + width <= screen_width and y + height <= screen_height)
 
 
 def validate_visible_buff_evidence(catalog, native, package):
@@ -41,8 +56,11 @@ def validate_visible_buff_evidence(catalog, native, package):
         row = observations[guid]
         binding = from_guid[guid]
         if (len(row["portrait"]) != 1 or row["portrait"][0]["shownIcon"] != "KMG_Icon_" + binding["cacheKey"] or
-                row["slotImageActive"] is not True or row["tooltipNamesExactFact"] is not True):
+                row.get("slotImageActive") is not True or not visible_slot_bounds(row)):
             errors.append("NEW-04 native visibility or exact icon differs: " + binding["symbol"])
+        if any(row.get(field) is not True for field in
+               ("tooltipNamesExactFact", "tooltipDrawsFactName", "tooltipDrawsExactDescription")):
+            errors.append("NEW-04 rendered tooltip name or description differs: " + binding["symbol"])
     if (native["status"] != "PASS" or native["candidateZipSha256"] != package["zipSha256"] or
             native["candidateDllSha256"] != package["dllSha256"]):
         errors.append("NEW-04 native package identity differs")
