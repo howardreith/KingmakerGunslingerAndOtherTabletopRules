@@ -192,8 +192,9 @@ namespace KingmakerGunslinger.TurnUndead
                     TurnUndeadDiagnostics.Warning("provider.shipped-unavailable", contract.Key +
                         ": a required source, donor, class or spending contract is unavailable. Saved actions still resolve.");
                 var route = new TurnUndeadRoute(contract.DisplayName, contract.DisplayName,
-                    supported ? harm : null, payment?.RequiredResource, payment?.Amount ?? 0,
-                    DescribeShippedPayment(contract, payment), selective: selective);
+                    supported ? harm : null, supported ? payment.RequiredResource : null,
+                    supported ? payment.Amount : 0, DescribeShippedPayment(contract, supported ? payment : null),
+                    selective: selective);
                 var dc = supported ? PlanDcCalculator(contract, contract.DisplayName, harm, dcClass, true) :
                     new TurnUndeadDcPlan("unavailable", () =>
                     {
@@ -827,22 +828,25 @@ namespace KingmakerGunslinger.TurnUndead
 
             components.Add(parameters);
 
-            AbilityResourceLogic resourceLogic;
-            if (route.Channel == null)
-                resourceLogic = Own(owned, ScriptableObject.CreateInstance<AbilityResourceLogic>());
-            else
+            if (route.Resource != null)
             {
-                var payment = Own(owned, ScriptableObject.CreateInstance<TurnUndeadChannelPayment>());
-                ConfigurePayment(payment, route.Channel, "$KMG_TurnUndead_" + route.Key + "_Resource");
-                resourceLogic = payment;
+                AbilityResourceLogic resourceLogic;
+                if (route.Channel == null)
+                    resourceLogic = Own(owned, ScriptableObject.CreateInstance<AbilityResourceLogic>());
+                else
+                {
+                    var payment = Own(owned, ScriptableObject.CreateInstance<TurnUndeadChannelPayment>());
+                    ConfigurePayment(payment, route.Channel, "$KMG_TurnUndead_" + route.Key + "_Resource");
+                    resourceLogic = payment;
+                }
+                resourceLogic.name = "$KMG_TurnUndead_" + route.Key + "_Resource";
+                resourceLogic.RequiredResource = route.Resource;
+                resourceLogic.IsSpendResource = true;
+                resourceLogic.Amount = route.Cost;
+                resourceLogic.CostIsCustom = route.Channel?.Payment.CostIsCustom ?? false;
+                if (route.Channel == null) resourceLogic.ResourceCostIncreasingFacts = new List<BlueprintUnitFact>();
+                components.Add(resourceLogic);
             }
-            resourceLogic.name = "$KMG_TurnUndead_" + route.Key + "_Resource";
-            resourceLogic.RequiredResource = route.Resource;
-            resourceLogic.IsSpendResource = true;
-            resourceLogic.Amount = route.Cost;
-            resourceLogic.CostIsCustom = route.Channel?.Payment.CostIsCustom ?? false;
-            if (route.Channel == null) resourceLogic.ResourceCostIncreasingFacts = new List<BlueprintUnitFact>();
-            components.Add(resourceLogic);
 
             AbilityTargetsAround targets = Own(owned, ScriptableObject.CreateInstance<AbilityTargetsAround>());
             targets.name = "$KMG_TurnUndead_" + route.Key + "_Targets";
@@ -953,9 +957,9 @@ namespace KingmakerGunslinger.TurnUndead
             // Execution requires both the feat and this exact source. Two
             // single-fact checkers: the native NeedsAll mode only tests the last.
             components.Add(Own(owned, CasterHas("$KMG_TurnUndead_" + route.Key + "_RequiresFeat", feat)));
-            if (route.Channel == null)
+            if (route.Channel == null && sourceFeature != null)
                 components.Add(Own(owned, CasterHas("$KMG_TurnUndead_" + route.Key + "_RequiresSource", sourceFeature)));
-            else
+            if (route.Channel != null)
             {
                 var access = Own(owned, ScriptableObject.CreateInstance<TurnUndeadChannelAccess>());
                 access.name = "$KMG_TurnUndead_" + route.Key + "_Access";
@@ -966,7 +970,7 @@ namespace KingmakerGunslinger.TurnUndead
             {
                 // Variant menus show a child only when both facts are present.
                 components.Add(Own(owned, ShowIf("$KMG_TurnUndead_" + route.Key + "_ShowIfFeat", feat)));
-                if (route.Channel == null)
+                if (route.Channel == null && sourceFeature != null)
                     components.Add(Own(owned, ShowIf("$KMG_TurnUndead_" + route.Key + "_ShowIfSource", sourceFeature)));
             }
             result.ComponentsArray = components.ToArray();
