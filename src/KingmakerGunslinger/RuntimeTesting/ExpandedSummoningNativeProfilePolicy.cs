@@ -211,7 +211,7 @@ namespace KingmakerGunslinger.RuntimeTesting
         { return phase == Sprint32DruidInputPhase || phase == Sprint32WizardInputPhase || phase == Sprint32SorcererInputPhase; }
         internal static bool Sprint32NativeDefaultPhase(string phase)
         { return Sprint40Phase(phase) || WallFixturePhase(phase) || phase == Sprint39OverhaulReachPhase || phase == Sprint39OverhaulDaylightPhase || phase == Sprint39OverhaulMotionPhase || phase == Sprint39OverhaulOffPhase || phase == Sprint32InfernalBodiesPhase || phase == Sprint32ShadowMotionPhase || Sprint32NativeInputPhase(phase) || phase == Sprint32PerformancePhase ||
-            TabletopS4GlaivePhase(phase) || phase == Sprint32FascinatePhase || phase == Sprint32BardicSuggestionPhase || phase == Sprint32GrabPhase || phase == Sprint32PresentationPhase || phase == Sprint32SuggestionTerminalsPhase ||
+            phase == Sprint32FascinatePhase || phase == Sprint32BardicSuggestionPhase || phase == Sprint32GrabPhase || phase == Sprint32PresentationPhase || phase == Sprint32SuggestionTerminalsPhase ||
             // Repair R3: actual HUD/description screens need the established
             // non-narrative Oleg outdoor fixture, not the mansion storybook.
             phase == Sprint39PlaytestUiPhase ||
@@ -227,7 +227,7 @@ namespace KingmakerGunslinger.RuntimeTesting
             phase == Sprint39AlphabeticalMenusPhase ||
             phase == Sprint39ClericAlignmentPhase || phase == Sprint39CotwConversionPhase ||
             phase == Sprint39TrampleAiPhase ||
-            phase == Sprint39MenuOrderSunderPhase || Sprint7OutdoorPhase(phase); }
+            phase == Sprint39MenuOrderSunderPhase || Sprint7OutdoorPhase(phase) || TabletopS4GlaivePhase(phase); }
         // Repair R3 observer: a capture surface is owned only in the exact
         // native Default scope, without narrative, with no unrelated native
         // modal (desktop DialogMessageBox.IsShown), and on its exact surface.
