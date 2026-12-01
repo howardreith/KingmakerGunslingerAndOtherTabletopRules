@@ -17,10 +17,10 @@ namespace KingmakerGunslinger.RuntimeTesting
 {
     internal sealed partial class RuntimeTestRunner
     {
-        private Func<bool> CaptureKytonComparisonMode(string phase)
+        private ExpandedSummoningNativeProfilePolicy.KytonComparisonOwnership CaptureKytonComparisonMode(string phase)
         {
+            if (!ExpandedSummoningNativeProfilePolicy.IsKytonComparison(phase)) return null;
             bool interior = phase == ExpandedSummoningNativeProfilePolicy.TabletopS4KytonInteriorPhase;
-            if (!interior && phase != ExpandedSummoningNativeProfilePolicy.TabletopS4KytonOutdoorPhase) return null;
             string area = interior ? "0a89ba823d7eab045949d98cf22dcd2c" : "ead426a6c23d39548a670ee515d77df4";
             var expected = interior ? GameModeType.Dialog : GameModeType.Default;
             var game = Game.Instance;
@@ -34,24 +34,29 @@ namespace KingmakerGunslinger.RuntimeTesting
             var dialog = game.DialogController;
             var admittedDialog = dialog?.Dialog;
             bool recordedIntake = false, recordedLoss = false;
-            Func<bool> current = () =>
+            var ownership = new ExpandedSummoningNativeProfilePolicy.KytonComparisonOwnership(phase, boundary =>
             {
                 bool sameWorld = ReferenceEquals(Game.Instance, game) && ReferenceEquals(game.Player, player) &&
                     loadedArea != null && ReferenceEquals(game.State.LoadedAreaState, loadedArea) && game.CurrentlyLoadedArea?.AssetGuid == area;
                 bool sameAnchor = anchor != null && !anchor.Destroyed && scene != null && ReferenceEquals(anchor.HoldingState, scene) &&
                     player.Party.Any(unit => ReferenceEquals(unit, anchor)) &&
                     (_sprint25Fixture == null || ReferenceEquals(_sprint25Fixture.Scene, scene));
-                bool sameMode = before != null && before.Length > 0 && game.CurrentMode == expected &&
+                bool sameMode = before != null && before.Length > 0 && game.CurrentMode == expected && (interior || !game.IsPaused) &&
                     ReferenceEquals(modesField.GetValue(game), modes) && modes.Count == before.Length &&
                     modes.Zip(before, (actual, prior) => ReferenceEquals(actual, prior)).All(same => same);
                 var liveDialog = game.DialogController;
                 bool sameNarrative = ReferenceEquals(liveDialog, dialog) && ReferenceEquals(liveDialog?.Dialog, admittedDialog);
-                bool owned = sameWorld && sameAnchor && sameMode && sameNarrative;
+                bool checkOverlay = !interior && (boundary == "intake" || boundary == "fixture setup");
+                bool overlayAbsent = !checkOverlay || (sameWorld && sameMode && sameNarrative && Cleanup2NoNarrativeOverlay());
+                bool narrativeAdmitted = ExpandedSummoningNativeProfilePolicy.KytonNarrativeAdmitted(
+                    phase, liveDialog != null, liveDialog?.Dialog?.AssetGuid, overlayAbsent);
+                bool owned = sameWorld && sameAnchor && sameMode && sameNarrative && narrativeAdmitted;
                 if ((!recordedIntake && owned) || (!recordedLoss && !owned))
                 {
-                    var row = new JObject { ["phase"] = phase, ["frame"] = Time.frameCount, ["actualMode"] = game.CurrentMode.ToString(),
+                    var row = new JObject { ["phase"] = phase, ["boundary"] = boundary, ["frame"] = Time.frameCount, ["actualMode"] = game.CurrentMode.ToString(),
                         ["expectedMode"] = expected.ToString(), ["owned"] = owned, ["sameWorld"] = sameWorld,
                         ["sameAnchorAndScene"] = sameAnchor, ["sameModeStack"] = sameMode, ["sameNarrativeReferences"] = sameNarrative,
+                        ["narrativeAdmitted"] = narrativeAdmitted, ["overlayAbsent"] = checkOverlay ? (bool?)overlayAbsent : null,
                         ["admittedDialogControllerPresent"] = dialog != null, ["admittedDialog"] = admittedDialog?.AssetGuid,
                         ["liveDialog"] = liveDialog?.Dialog?.AssetGuid, ["fixtureCreated"] = _sprint25Fixture != null };
                     RuntimeTestResultWriter.WriteAtomic(Path.Combine(_request.EvidenceDirectory,
@@ -60,9 +65,9 @@ namespace KingmakerGunslinger.RuntimeTesting
                     else recordedLoss = true;
                 }
                 return owned;
-            };
-            ExpandedSummoningNativeProfilePolicy.RequireKytonComparisonMode(phase, current);
-            return current;
+            });
+            ownership.Require("intake");
+            return ownership;
         }
 
         private IEnumerable<int> ReviewTabletopS4KytonDaylightIdle(ExpandedSummoningCorrectionFixture fixture, string phase)
@@ -76,7 +81,8 @@ namespace KingmakerGunslinger.RuntimeTesting
 
             var frames = new JArray();
             var record = new JObject { ["phase"] = phase, ["area"] = area, ["frames"] = frames };
-            using (var mode = Cleanup2EnterNativeDefault(fixture, phase))
+            var mode = Cleanup2EnterNativeDefault(fixture, phase);
+            try
             {
                 UnitEntityData owner = CastExpandedSummoningOwnTier(fixture, InfernalVisualPolicy34.Kyton);
                 try
@@ -101,7 +107,8 @@ namespace KingmakerGunslinger.RuntimeTesting
                         ["surveyedTrailOrigin"] = SurveyVector(priorLaneOrigin), ["target"] = SurveyVector(point),
                         ["immediatePosition"] = SurveyVector(owner.Position), ["targetHeading"] = nativeHeading,
                         ["immediateHeading"] = owner.Orientation, ["support"] = floor };
-                    foreach (int frame in ExpandedSummoningNativeProfilePolicy.AdvanceOwnedKytonDaylight(() => mode.Current,
+                    foreach (int frame in ExpandedSummoningNativeProfilePolicy.AdvanceOwnedKytonDaylight(
+                        () => _kytonComparisonMode.Current("daylight capture") && mode.Current,
                         CaptureTabletopS4KytonDaylight(owner, point, nativeHeading, frames))) yield return frame;
                 }
                 finally
@@ -111,6 +118,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                     DisposeExpandedSummoningUnits(fixture.Created, new[] { owner });
                 }
             }
+            finally { mode.Release(restorePause: _kytonComparisonMode.Current("daylight cleanup")); }
         }
 
         private IEnumerable<int> CaptureTabletopS4KytonDaylight(UnitEntityData owner, Vector3 point,

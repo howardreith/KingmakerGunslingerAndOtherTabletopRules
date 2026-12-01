@@ -239,11 +239,10 @@ namespace KingmakerGunslinger.RuntimeTesting
                     {
                         string reviewPhase = RuntimeTestRequestParser.Sprint32ReviewPhase(_request);
                         _kytonComparisonMode = CaptureKytonComparisonMode(reviewPhase);
-                        if (reviewPhase == ExpandedSummoningNativeProfilePolicy.TabletopS4KytonOutdoorPhase)
+                        if (_kytonComparisonMode != null && reviewPhase != ExpandedSummoningNativeProfilePolicy.TabletopS4KytonInteriorPhase)
                         {
-                            // IsPaused=true requests a native Pause mode. Start this Default-mode
-                            // phase here so its setup runs before an ambient tick without that request.
-                            if (game.IsPaused) throw new InvalidOperationException("The matched outdoor fixture requires unpaused native Default at intake.");
+                            // Start these phases directly in their admitted Default mode.
+                            // The generic startup's IsPaused=true queues a different mode.
                             WriteLifecycleStage("summoning-profile-native-mechanics-start");
                             _summoningProfileStage = 4;
                             if (PollSprint25NativeReview(skipInitialManualPulse: true)) BeginSummoningProfileReset();

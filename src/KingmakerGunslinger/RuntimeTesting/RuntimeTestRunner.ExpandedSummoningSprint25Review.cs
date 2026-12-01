@@ -34,7 +34,7 @@ namespace KingmakerGunslinger.RuntimeTesting
         private ExpandedSummoningCorrectionFixture _sprint25Fixture;
         private Sprint22NativeClock _sprint25Clock;
         private IEnumerator<int> _sprint25Steps;
-        private Func<bool> _kytonComparisonMode;
+        private ExpandedSummoningNativeProfilePolicy.KytonComparisonOwnership _kytonComparisonMode;
         private bool _sprint25WaitingForUnityAppearance;
         private readonly List<RuntimeTestAssertion> _sprint25Assertions =
             new List<RuntimeTestAssertion>();
@@ -57,13 +57,17 @@ namespace KingmakerGunslinger.RuntimeTesting
 
         private bool PollSprint25NativeReview(bool skipInitialManualPulse = false)
         {
+            string phase = null;
             try
             {
-                string phase = IsSprint32Review ? RuntimeTestRequestParser.Sprint32ReviewPhase(_request) : null;
+                phase = IsSprint32Review ? RuntimeTestRequestParser.Sprint32ReviewPhase(_request) : null;
+                if (ExpandedSummoningNativeProfilePolicy.IsKytonComparison(phase) && _kytonComparisonMode == null)
+                    throw new InvalidOperationException(phase + " has no admitted native fixture ownership.");
                 if (_sprint25Steps == null)
                 {
-                    _sprint25Fixture = BeginExpandedSummoningCorrectionFixture(
+                    Func<ExpandedSummoningCorrectionFixture> beginFixture = () => BeginExpandedSummoningCorrectionFixture(
                         IsSprint32Review ? "KMG_Runtime_Sprint32_Caster" : IsSprints30And31Review ? "KMG_Runtime_Sprints30And31_Caster" : IsSummonCleanup2Review ? "KMG_Runtime_Cleanup2_Caster" : IsSprint29Review ? "KMG_Runtime_Sprint29_Caster" : IsSprint28Review ? "KMG_Runtime_Sprint28_Caster" : IsSprint27Review ? "KMG_Runtime_Sprint27_Caster" : _request.Scenario == RuntimeTestScenarioCatalog.DisposableExpandedSummoningSprint26NativeReview ? "KMG_Runtime_Sprint26_Caster" : "KMG_Runtime_Sprint25_Caster");
+                    _sprint25Fixture = _kytonComparisonMode == null ? beginFixture() : _kytonComparisonMode.BeginSetup(beginFixture);
                     _sprint25Clock = new Sprint22NativeClock(_sprint25Fixture,
                         (_request.Scenario == RuntimeTestScenarioCatalog.DisposableExpandedSummoningSprint26NativeReview || IsSprint27Review || IsSprint28Review || IsSprint29Review || IsSprint32Review || IsSprints30And31Review || IsSummonCleanup2Review) ? .05f : .25f,
                         IsSprint32Review ? (Action<UnitEntityData>)Sprint32TickLife :
@@ -81,13 +85,15 @@ namespace KingmakerGunslinger.RuntimeTesting
                     if (manualClock) _sprint25Clock.Pulse();
                     if (_sprint25Steps.MoveNext()) return false;
                 }
-                else if (ExpandedSummoningNativeProfilePolicy.StepOwnedKytonComparison(phase, _kytonComparisonMode,
-                    () => { if (manualClock) _sprint25Clock.Pulse(_kytonComparisonMode); }, _sprint25Steps.MoveNext))
+                else if (_kytonComparisonMode.Step(
+                    () => { if (manualClock) _sprint25Clock.Pulse(() => _kytonComparisonMode.Current("clock restoration")); },
+                    _sprint25Steps.MoveNext))
                     return false;
             }
             catch (Exception error)
             {
-                var failure = new JObject { ["exception"] = error.ToString() };
+                var failure = new JObject { ["exception"] = error.ToString(), ["phase"] = phase,
+                    ["fixtureCreated"] = _sprint25Fixture != null, ["kytonInterruption"] = _kytonComparisonMode?.Interruption };
                 if ((IsSprint28Review || IsSprint32Review) && _sprint25Clock != null &&
                     error.Message.Contains("native-clock-turn-order-coverage"))
                     failure["turnCoverage"] =
@@ -95,7 +101,12 @@ namespace KingmakerGunslinger.RuntimeTesting
                 Sprint25Check("execution", false, failure,
                     "The selected phase completes without setup or observer failure.");
             }
-            CleanupSprint25NativeReview();
+            try { CleanupSprint25NativeReview(); }
+            catch (Exception error) when (ExpandedSummoningNativeProfilePolicy.IsKytonComparison(phase))
+            {
+                Sprint25Check("cleanup", false, new JObject { ["exception"] = error.ToString(), ["phase"] = phase },
+                    "The selected fixture's iterator and exact-owned actors are released before native world reset.");
+            }
             string report = Path.Combine(_request.EvidenceDirectory,
                 IsSprint32Review ? "sprint32-review.json" : IsSprints30And31Review ? "sprints30-31-review.json" : IsSummonCleanup2Review ? "summon-cleanup2-review.json" : IsSprint29Review ? "sprint29-review.json" : IsSprint28Review ? "sprint28-review.json" : IsSprint27Review ? "sprint27-review.json" : _request.Scenario == RuntimeTestScenarioCatalog.DisposableExpandedSummoningSprint26NativeReview ? "sprint26-review.json" : "sprint25-review.json");
             RuntimeTestResultWriter.WriteAtomic(report,

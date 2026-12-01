@@ -86,7 +86,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                 try
                 {
                     if (groupedSettingsOwned) SettingsRoot.Instance.PauseOnEngagement.CurrentValue = groupedEngagement;
-                    if (groupedAnchor != null && !Cleanup2NativeDefaultPending && (_kytonComparisonMode?.Invoke() ?? true))
+                    if (groupedAnchor != null && !Cleanup2NativeDefaultPending && (_kytonComparisonMode?.Current("grouped actor restoration") ?? true))
                     {
                         if (groupedAnchor.Destroyed || !ReferenceEquals(groupedAnchor.Blueprint, _summoningProfileActor))
                             throw new InvalidOperationException("Grouped disposable anchor identity changed.");
@@ -95,7 +95,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                 }
                 finally
                 {
-                    if (!Cleanup2NativeDefaultPending && (_kytonComparisonMode?.Invoke() ?? true))
+                    if (!Cleanup2NativeDefaultPending && (_kytonComparisonMode?.Current("settings restoration") ?? true))
                     {
                         SettingsRoot.Instance.EnableTurnBasedMode.CurrentValue = oldMode;
                         Game.Instance.TurnBasedCombatController.Activate(); Game.Instance.IsPaused = oldPause;

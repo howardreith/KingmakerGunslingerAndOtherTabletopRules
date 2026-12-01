@@ -13,6 +13,7 @@ namespace KingmakerGunslinger.RuntimeTesting
         internal const string TabletopS4KytonInteriorPhase = "tabletop-s4-kyton-interior";
         internal const string TabletopS4KytonOutdoorPhase = "tabletop-s4-kyton-outdoor";
         internal const string TabletopS4KytonDaylightIdlePhase = "tabletop-s4-kyton-daylight-idle";
+        internal const string TabletopS4KytonMansionDialog = "92fb2c819ba16a24eaa73351e9708523";
         // Repair R1 (owner manual playtest): one save-free static-interior
         // observation of the five release cuts on fresh summons, the live
         // publication surface and the load fixer on an induced pre-R1 state.
@@ -458,17 +459,77 @@ namespace KingmakerGunslinger.RuntimeTesting
             }
         }
 
-        internal static bool StepOwnedKytonComparison(string phase, Func<bool> current, Action advanceClock, Func<bool> observe)
+        internal static bool IsKytonComparison(string phase)
         {
-            RequireKytonComparisonMode(phase, current);
-            advanceClock();
-            RequireKytonComparisonMode(phase, current);
-            return observe();
+            return phase == TabletopS4KytonInteriorPhase || phase == TabletopS4KytonOutdoorPhase ||
+                phase == TabletopS4KytonDaylightIdlePhase;
         }
 
-        internal static void RequireKytonComparisonMode(string phase, Func<bool> current)
+        internal static bool KytonNarrativeAdmitted(string phase, bool controllerPresent, string liveDialog, bool overlayAbsent)
         {
-            if (!current()) throw new InvalidOperationException(phase + " lost its exact native fixture mode.");
+            if (!controllerPresent) return false;
+            if (phase == TabletopS4KytonInteriorPhase) return liveDialog == TabletopS4KytonMansionDialog;
+            return (phase == TabletopS4KytonOutdoorPhase || phase == TabletopS4KytonDaylightIdlePhase) &&
+                liveDialog == null && overlayAbsent;
+        }
+
+        internal sealed class KytonComparisonOwnership
+        {
+            private readonly string _phase;
+            private readonly Func<string, bool> _fixtureCurrent;
+            internal string Interruption { get; private set; }
+
+            internal KytonComparisonOwnership(string phase, Func<string, bool> fixtureCurrent)
+            {
+                _phase = phase;
+                _fixtureCurrent = fixtureCurrent;
+            }
+
+            internal bool Current(string boundary)
+            {
+                if (Interruption != null) return false;
+                bool ownsFixture = false;
+                try
+                {
+                    ownsFixture = _fixtureCurrent(boundary);
+                    return ownsFixture;
+                }
+                finally { if (!ownsFixture) Interruption = boundary; }
+            }
+
+            internal void Require(string boundary)
+            {
+                if (!Current(boundary)) throw new InvalidOperationException(
+                    _phase + " lost its exact native fixture mode at " + Interruption + ".");
+            }
+
+            internal T BeginSetup<T>(Func<T> setup)
+            {
+                Require("fixture setup");
+                return setup();
+            }
+
+            internal bool Step(Action advanceClock, Func<bool> observe)
+            {
+                Require("before clock");
+                advanceClock();
+                Require("before observer");
+                bool continues = observe();
+                Require("after observer");
+                return continues;
+            }
+
+            internal bool AllowContact(Func<bool> ownsNativeDefault)
+            {
+                if (!Current("weapon-contact fixture")) return false;
+                bool ownsDefault = false;
+                try
+                {
+                    ownsDefault = ownsNativeDefault();
+                    return ownsDefault;
+                }
+                finally { if (!ownsDefault) Interruption = "weapon-contact native Default"; }
+            }
         }
     }
 }

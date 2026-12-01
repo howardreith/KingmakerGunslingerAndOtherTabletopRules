@@ -165,7 +165,9 @@ namespace KingmakerGunslinger.RuntimeTesting
                     throw;
                 }
             }
-            public void Dispose()
+            public void Dispose() => Release(restorePause: true);
+
+            internal void Release(bool restorePause)
             {
                 if(_closed)return;
                 if(!Current || _game.SelectedAbilityHandler.Ability!=null || !ImmediateBoundary(_game))
@@ -181,7 +183,8 @@ namespace KingmakerGunslinger.RuntimeTesting
                 if(_runner._sprint25Clock.Pulses!=_manualPulses)
                     throw new InvalidOperationException("Manual fixture clock advanced during native Default ownership.");
                 _nativeTicks?.Dispose();_nativeTicks=null;
-                _game.IsPaused=_paused;_closed=true;_runner._cleanup2NativeDefaultOwner=null;_runner._sprint25WaitingForUnityAppearance=_waiting;
+                if(restorePause)_game.IsPaused=_paused;
+                _closed=true;_runner._cleanup2NativeDefaultOwner=null;_runner._sprint25WaitingForUnityAppearance=_waiting;
                 _runner.Cleanup2Check("native-default-restored-"+_purpose,true,Describe(),
                     "The existing native mode was retained, or StopMode removed only the exact owned push; every prior mode/count/public controller matches before resuming the fixture clock.");
             }

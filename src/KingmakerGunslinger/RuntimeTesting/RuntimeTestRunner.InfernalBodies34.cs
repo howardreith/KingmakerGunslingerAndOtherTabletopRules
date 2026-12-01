@@ -221,6 +221,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                 phase != ExpandedSummoningNativeProfilePolicy.Sprint39OverhaulMotionPhase))
                 throw new InvalidOperationException("Infernal motion requires its exact owned presentation phase.");
             var mode = Cleanup2EnterNativeDefault(fixture, phase);
+            var kytonOwnership = phase == ExpandedSummoningNativeProfilePolicy.TabletopS4KytonOutdoorPhase ? _kytonComparisonMode : null;
             var observer = new Sprint16RuleObserver { Owner = owner, Target = target };
             var contacts = new JArray(); receipt[key + "-contacts"] = contacts;
             var errors = new JArray(); receipt[key + "-capture-errors"] = errors;
@@ -229,8 +230,11 @@ namespace KingmakerGunslinger.RuntimeTesting
             observer.ObserveWeaponContact = rule => {
                 if (!ReferenceEquals(rule.Target, target)) return;
                 try {
-                    if (phase == ExpandedSummoningNativeProfilePolicy.TabletopS4KytonOutdoorPhase)
-                        ExpandedSummoningNativeProfilePolicy.RequireKytonComparisonMode(phase, () => mode.Current);
+                    if (kytonOwnership != null && !kytonOwnership.AllowContact(() => mode.Current && Cleanup2NoNarrativeOverlay()))
+                    {
+                        receipt[key + "-contact-interruption"] = kytonOwnership.Interruption;
+                        return;
+                    }
                     var command = owner.Commands.Raw.OfType<UnitAttack>().FirstOrDefault(value => !value.IsFinished && ReferenceEquals(value.Target, target));
                     var chains = owner.View.GetComponent<KytonChainVisual34>();
                     var glaive = owner.View.GetComponent<BarbazuGlaiveView34>();
@@ -329,6 +333,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                         foreach (int frame in WaitPresentation32(mode, () => attack.IsFinished, 35, () => {
                             int lag = Time.frameCount - contactFrame;
                             if (sampledContact < 0 || lag < 1 || lag > 3) return;
+                            kytonOwnership?.Require("weapon-contact follow-through");
                             var rendered = InfernalRenderedGeometry34(owner, target);
                             rendered["contactIndex"] = sampledContact; rendered["framesAfterContact"] = lag;
                             rendered["capture"] = WriteExpandedSummoningPartyCameraCapture(owner, _request.EvidenceDirectory,
@@ -468,7 +473,9 @@ namespace KingmakerGunslinger.RuntimeTesting
                 EventBus.Unsubscribe(observer);
                 owner.Commands.InterruptAll(command => true); owner.Commands.RemoveFinishedAndUpdateQueue();
                 if (owner.IsInCombat) owner.LeaveCombat(); if (target.IsInCombat) target.LeaveCombat();
-                Game.Instance.Player.UpdateIsInCombat(); mode.Dispose();
+                bool ownsCleanup = kytonOwnership?.Current("motion cleanup") ?? true;
+                if (ownsCleanup) Game.Instance.Player.UpdateIsInCombat();
+                mode.Release(restorePause: ownsCleanup);
             }
         }
     }
