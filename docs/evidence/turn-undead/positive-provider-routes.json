@@ -1,0 +1,223 @@
+{
+  "schema": "kmg.turn-undead.positive-providers.v1",
+  "run": "20261201T052320Z-owner-0.33.0-turn-undead-positive-provider-corrections",
+  "producer": "e3ca8848eb8451ffd4657ae3cb25648f32c47816",
+  "packageSha256": "10e8c50262f3f6ab23afdef254e27c5616bed71853e0abe21440d4af8a5a2a9c",
+  "dllSha256": "4a84e4280e5991f36e090a1a1b67718cf5f4a68752c7ea19dd475169db102fdd",
+  "harnessSha256": "2ad6628eab485c1374dab3b45f7d459f5e1e6d673392d8475682d554214fd912",
+  "launch": "01-positive-providers",
+  "cotwSha256": "4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915",
+  "turnEntriesInCotw": 0,
+  "positiveHarmRoutes": [
+    {
+      "feature": "7d49d7f590dc9a948b3bd1c8b7979854",
+      "featureName": "ChannelEnergyEmpyrealFeature",
+      "donor": "e1536ee240c5d4141bf9f9485a665128",
+      "resource": "f9af9354fb8a79649a6e512569387dc5",
+      "poolName": "ChannelEnergyEmpyrealResource",
+      "uses": 1,
+      "wrapper": "c749d0f093554b918523fc2054a9d1d6",
+      "turn": "supported"
+    },
+    {
+      "feature": "cb6d55dda5ab906459d18a435994a760",
+      "featureName": "ChannelEnergyPaladinFeature",
+      "donor": "4937473d1cfd7774a979b625fb833b47",
+      "resource": "9dedf41d995ff4446a181f143c3db98c",
+      "poolName": "LayOnHandsResource",
+      "uses": 2,
+      "wrapper": "8704cf08891447819530919ec97f9187",
+      "turn": "supported"
+    },
+    {
+      "feature": "a9ab1bbc79ecb174d9a04699986ce8d5",
+      "featureName": "ChannelEnergyHospitalerFeature",
+      "donor": "cc17243b2185f814aa909ac6b6599eaa",
+      "resource": "b0e0c7716ab27c64fb4b131c9845c596",
+      "poolName": "ChannelEnergyHospitalerResource",
+      "uses": 1,
+      "wrapper": "f4f2311c4bf64f5ebbeca50ae200ebc2",
+      "turn": "supported"
+    },
+    {
+      "feature": "a79013ff4bcd4864cb669622a29ddafb",
+      "featureName": "ChannelEnergyFeature",
+      "donor": "279447a6bf2d3544d93a0a39c3b8e91d",
+      "resource": "5e2bba3e07c37be42909a12945c27de7",
+      "poolName": "ChannelEnergyResource",
+      "uses": 1,
+      "wrapper": "7168998a2f8342c088c5bf41263d4e60",
+      "turn": "supported"
+    },
+    {
+      "feature": "c9981441b724487da6427923ca4d02aa",
+      "featureName": "AntipaladinChannelPositiveEnergyFeature",
+      "donor": "8ea5dcf34e804f0faef4a67a111e3b1f",
+      "resource": "9dedf41d995ff4446a181f143c3db98c",
+      "poolName": "LayOnHandsResource",
+      "uses": 2,
+      "wrapper": "627a958c8a2744ddaca26ce30155fc56",
+      "turn": "supported"
+    },
+    {
+      "feature": "c9981441b724487da6427923ca4d02aa",
+      "featureName": "AntipaladinChannelPositiveEnergyFeature",
+      "donor": "b62dda5369c04761bcf3480da48565ac",
+      "resource": "f34eacb1fc8a4f1eb8316535b0043b04",
+      "poolName": "AntipaladinExtraChannelResource",
+      "uses": 1,
+      "wrapper": "627a958c8a2744ddaca26ce30155fc56",
+      "turn": "supported"
+    },
+    {
+      "feature": "f83b1d0f287747ed8104260084b94cda",
+      "featureName": "StonelordChannelEarthFeature",
+      "donor": "f1cf7fb96724480bbfc9b1d1c5ba0097",
+      "resource": "9dedf41d995ff4446a181f143c3db98c",
+      "poolName": "LayOnHandsResource",
+      "uses": 2,
+      "wrapper": "3b9bc8cd4a7a4ac18e875c446cbbb57a",
+      "turn": "Earth Channel"
+    },
+    {
+      "feature": "2cca6a04afd64ebd84ee6aad6d1cea5f",
+      "featureName": "WitchChannelPositive",
+      "donor": "4ca35352f0eb49a49faf4a1057ed5d6e",
+      "resource": "80b647a89e65445a9f85a6bcae6c7e01",
+      "poolName": "HexChannelerChannelResource",
+      "uses": 1,
+      "wrapper": "36666e13fd00479ba2208ada8e97ff44",
+      "turn": "supported"
+    },
+    {
+      "feature": "4b68d5e514ae4d85a4cb800090f27bc8",
+      "featureName": "SunsingerChannelPositiveEnergyFeature",
+      "donor": "51066c0e76364f5e8c734b676a66c667",
+      "resource": "996202e39774444585bcef9c5a1ecc2e",
+      "poolName": "SunsingerChannelEnergyResource",
+      "uses": 1,
+      "wrapper": "a4c37609ff354f2aab1f96ba5bcfa475",
+      "turn": "supported"
+    },
+    {
+      "feature": "98382c1e21e1444b9c5274f86a5d0ad4",
+      "featureName": "ChannelOracleRevelationFeature",
+      "donor": "0013d37dd8b247b496cfe4c5853e4cf6",
+      "resource": "984ee4f5f6a443a4a1680e536993f840",
+      "poolName": "ChannelOracleRevelationResource",
+      "uses": 1,
+      "wrapper": "1b61a561f2b14f348c3d76c1460fd9ae",
+      "turn": "supported"
+    },
+    {
+      "feature": "9756edeb41f04b27a1df1f9159fb1059",
+      "featureName": "OracleSpiritGuideLifeSpiritChannelPositiveEnergyFeature",
+      "donor": "2c8aea7216dd4d91b496d8687d83f244",
+      "resource": "22d59d672e3b445999eb84be09013746",
+      "poolName": "OracleSpiritGuideChannelResource",
+      "uses": 1,
+      "wrapper": "8d7193bb6a114bac8df125b819ac24d8",
+      "turn": "supported"
+    },
+    {
+      "feature": "9919611cba744dff9499874a1e704548",
+      "featureName": "PriestOfTheFallenChannelPositive",
+      "donor": "597a3cffea514de1b77c7e6ecd0d79cf",
+      "resource": "d31df7f724b343cfaaded714d08f9985",
+      "poolName": "PriestOfTheFallenChannelEnergyResource",
+      "uses": 1,
+      "wrapper": "69bb31ba70a3470aaf25be18a33c7bed",
+      "turn": "supported"
+    },
+    {
+      "feature": "708b7f1172bd48aca05454a9791447b3",
+      "featureName": "ShamanLifeSpiritChannelPositiveEnergyFeature",
+      "donor": "c1f06365791c4aa9a7481ea1253efaab",
+      "resource": "ea4bd0dea5f143bb989933ed698f53f0",
+      "poolName": "ShamanChannelResource",
+      "uses": 1,
+      "wrapper": "c6798facae234a6d9b16f3bc7c8ab28b",
+      "turn": "supported"
+    },
+    {
+      "feature": "a30b8954089a419f91ebe1469658728b",
+      "featureName": "ShamanWitchDoctorChannelPositiveEnergyFeature",
+      "donor": "54ae81c16e6d47d1b1951232c20f1956",
+      "resource": "81d6348ae8384aa4b5817f006326bdca",
+      "poolName": "WitchDoctorChannelResource",
+      "uses": 1,
+      "wrapper": "58d83a57914f4c1db22d1e3d010c2d63",
+      "turn": "supported"
+    },
+    {
+      "feature": "43472cbc1d424597afa8f8e254f4c35c",
+      "featureName": "ShamanSpiritWardenRebukeSpiritsFeature",
+      "donor": "d2d8193d87fa4e5a830516d9c009347a",
+      "resource": "3eb19cdd419e41faa2e5cd51e86fc895",
+      "poolName": "SpiritWardenRebukeChannelResource",
+      "uses": 1,
+      "wrapper": "68b9675d27a8471a94b7b312024eabef",
+      "turn": "supported"
+    },
+    {
+      "feature": "7d320a96a3c3474c85029a42ff192df6",
+      "featureName": "SpiritSummonerLifeSpiritChannelPositiveEnergyFeature",
+      "donor": "fab32600dbb14a07bb69834d56265e68",
+      "resource": "45a78dd209e0487e8264b8f250cb92fc",
+      "poolName": "SpiritSummonerChannelResource",
+      "uses": 1,
+      "wrapper": "22d35da44e7343f5af41d4676d65dbb1",
+      "turn": "supported"
+    },
+    {
+      "feature": "644a381bd7ad4418ac2045848ca34365",
+      "featureName": "WarpriestChannelPositiveEnergyFeature",
+      "donor": "a3a954850142480d843e650d578ff210",
+      "resource": "db35f46a44d346c4a895b8caa0b9a5e2",
+      "poolName": "WarpriestFervorResource",
+      "uses": 2,
+      "wrapper": "dc2c579a41c54b2bbfd0b0a1b69207d3",
+      "turn": "supported"
+    },
+    {
+      "feature": "644a381bd7ad4418ac2045848ca34365",
+      "featureName": "WarpriestChannelPositiveEnergyFeature",
+      "donor": "2f22717ec541494aa20cebc6ef6a4e89",
+      "resource": "8df1ddcf28974dfba7e5e40ab871b245",
+      "poolName": "WarpriestExtraChannelResource",
+      "uses": 1,
+      "wrapper": "dc2c579a41c54b2bbfd0b0a1b69207d3",
+      "turn": "supported"
+    },
+    {
+      "feature": "e64ceb2e13b44f3e9f94e973477d0f40",
+      "featureName": "EvangelistChannelPositiveEnergyFeature",
+      "donor": "441a66a2e5ca4b1d8751701318e99230",
+      "resource": "c207021bf0734f90a199d59c3af05622",
+      "poolName": "EvangelistChannelEnergyResource",
+      "uses": 1,
+      "wrapper": "ef88ba76471444039f2cc90926a5c749",
+      "turn": "supported"
+    },
+    {
+      "feature": "cb6d55dda5ab906459d18a435994a760",
+      "featureName": "ChannelEnergyPaladinFeature",
+      "donor": "c2d7e09fb9484d09932e62b6ed8339d1",
+      "resource": "e5995b0657a841f993052fdb1cc566dd",
+      "poolName": "PaladinExtraChannelResource",
+      "uses": 1,
+      "wrapper": "8704cf08891447819530919ec97f9187",
+      "turn": "supported"
+    },
+    {
+      "feature": "a67f458a469040228e312dd1cf646e45",
+      "featureName": "SpiritWhispererLifeSpiritChannelPositiveEnergyFeature",
+      "donor": "6192d947f56345b0a337a4e8c31a84a1",
+      "resource": "42b9e3f4cb1b429eb43e143987016619",
+      "poolName": "SpiritWhispererChannelResource",
+      "uses": 1,
+      "wrapper": "17574dd02aca442780f95f147bca89ad",
+      "turn": "supported"
+    }
+  ]
+}

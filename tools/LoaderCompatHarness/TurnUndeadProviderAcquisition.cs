@@ -69,5 +69,43 @@ namespace KmgLoaderCompatHarness
                     problems.Add("Oracle preview cancellation/commit kept the wrong facts.");
             }
         }
+
+        private IEnumerable<object> RavenerAcquisition()
+        {
+            var cotw = AppDomain.CurrentDomain.GetAssemblies().Single(assembly => assembly.GetName().Name == "CallOfTheWild");
+            var ravener = cotw.GetType("CallOfTheWild.Archetypes.RavenerHunter", true);
+            var archetype = (BlueprintArchetype)ravener.GetField("archetype", Any).GetValue(null);
+            var revelations = (BlueprintFeatureSelection)ravener.GetField("revelation_selection", Any).GetValue(null);
+            var revelation = Blueprint<BlueprintFeature>(OracleRevelation);
+            var life = revelations.AllFeatures.OfType<BlueprintFeatureSelection>().Single(choice => choice.AllFeatures.Contains(revelation));
+            var caster = FinalCaster("RavenerHunterChannel", Alignment.NeutralGood);
+            var characterClass = archetype.GetParentClass();
+            var controller = LevelUpController.StartWithoutAssigningStaticInstance(caster.Descriptor, false,
+                null, null, LevelUpState.CharBuildMode.CharGen);
+            try
+            {
+                if (!controller.SelectClass(characterClass, false) || !controller.AddArchetype(archetype))
+                {
+                    problems.Add("The native Ravener Hunter archetype was not selectable.");
+                    yield break;
+                }
+                controller.ApplyClassMechanics();
+                typeof(LevelUpController).GetMethod("ApplyLevelup", Any).Invoke(controller, new object[] { caster.Descriptor });
+            }
+            finally { controller.Cancel(); }
+            Level(caster, characterClass, 1);
+            bool archetypeApplied = caster.Descriptor.Progression.GetClassData(characterClass).Archetypes.Contains(archetype);
+            caster.Descriptor.AddFact(revelation);
+            var row = new JObject
+            {
+                ["class"] = characterClass.AssetGuid, ["archetype"] = archetype.AssetGuid,
+                ["actualArchetype"] = archetypeApplied, ["sourceInNativeSelection"] = life.AssetGuid,
+                ["fixture"] = "The installed shared revelation is applied to a native Ravener Hunter as fixture setup.",
+                ["turn"] = SelectOracleTurn(caster, characterClass, true)
+            };
+            result["ravener"] = row;
+            if (!archetypeApplied || !(bool)row["turn"]["selected"] || !caster.Descriptor.HasFact(Feat))
+                problems.Add("Ravener Hunter's shared revelation did not make Turn selectable.");
+        }
     }
 }

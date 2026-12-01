@@ -348,6 +348,8 @@ namespace KmgLoaderCompatHarness
                 mode == "oracle-provider" ? OracleProvider(true) :
                 mode == "provider-payments" ? ProviderPayments() :
                 mode == "provider-acquisition" ? ProviderAcquisition() :
+                mode == "ravener-acquisition" ? RavenerAcquisition() :
+                mode == "provider-extension" ? ProviderExtension() :
                 mode == "final-census" ? FinalCensus() :
                 mode == "first-turn" ? FirstTurn() :
                 mode == "undead-caster" ? UndeadCaster() :
