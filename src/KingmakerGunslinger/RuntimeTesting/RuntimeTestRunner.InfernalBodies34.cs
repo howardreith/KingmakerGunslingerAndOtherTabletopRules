@@ -242,6 +242,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                         ["chain"] = chains?.ContactChain, ["chainContacts"] = chains?.Contacts, ["chainContactGap"] = chains?.ContactGap,
                         ["renderedGeometry"] = InfernalRenderedGeometry34(owner, target),
                         ["glaiveVisible"] = glaive?.Model?.activeInHierarchy,
+                        ["glaiveWalkingPitch"] = glaive?.WalkingPitch,
                         ["glaiveRenderers"] = glaive?.Model == null ? null : new JArray(glaive.Model.GetComponentsInChildren<Renderer>(true)
                             .Select(renderer => new JObject { ["name"] = renderer.name, ["bounds"] = renderer.bounds.ToString(), ["enabled"] = renderer.enabled })),
                         ["capture"] = WriteExpandedSummoningPartyCameraCapture(owner, _request.EvidenceDirectory,
@@ -274,10 +275,20 @@ namespace KingmakerGunslinger.RuntimeTesting
                 owner.Commands.Run(move); float velocity = 0; bool movingCapture = false;
                 var movement = new JObject { ["start"] = SurveyVector(origin), ["goal"] = SurveyVector(destination),
                     ["lane"] = lane, ["queued"] = owner.Commands.Contains(move), ["before"] = Sprint27AiCommand(move) };
+                var carry = key == InfernalVisualPolicy34.Barbazu ? owner.View.GetComponent<BarbazuGlaiveView34>() : null;
+                var carryFrames = new JArray();
+                if (carry != null) movement["glaiveCarry"] = carryFrames;
                 receipt[key + "-move"] = movement;
                 if (!owner.Commands.Contains(move)) throw new InvalidOperationException("Native move was not queued.");
                 foreach (int frame in WaitPresentation32(mode, () => move.IsFinished, 25, () => {
                     velocity = Math.Max(velocity, owner.View.MovementAgent.Velocity.magnitude);
+                    if (carry?.WalkingCarrySampled == true && (carryFrames.Count == 0 ||
+                        (int)carryFrames.Last["frame"] != carry.LastRefreshUnityFrame))
+                    {
+                        carryFrames.Add(new JObject { ["frame"] = carry.LastRefreshUnityFrame,
+                            ["nativeGripLowEndHeight"] = carry.NativeLowEndHeight, ["renderedLowEndHeight"] = carry.RenderedLowEndHeight,
+                            ["pitch"] = carry.WalkingPitch });
+                    }
                     if (!movingCapture && Vector3.Distance(origin, owner.Position) > 1f) {
                         WriteExpandedSummoningPartyCameraCapture(owner, _request.EvidenceDirectory, capturePrefix + key + "-move.png", TheropodVisualPolicy.BodyRendererName);
                         movingCapture = true;
@@ -438,10 +449,25 @@ namespace KingmakerGunslinger.RuntimeTesting
                             if (!followThrough) throw new InvalidOperationException("Native chain contact has no rendered follow-through.");
                         }
                         if (!alternate && key == InfernalVisualPolicy34.Barbazu) {
-                            bool contact = observed.All(row => ((JArray)row["renderedGeometry"]["glaiveMeshes"]).Any(mesh =>
-                                (float)mesh["bladeTargetCenterGap"] <= target.Corpulence + .65f));
-                            Sprint25Check(assertionPrefix + "-glaive-measured-contact", contact, new JObject { ["contacts"] = new JArray(observed) },
-                                "The native glaive's measured blade endpoint reaches the target's body during its actual strike; screenshots remain required.");
+                            // The synchronous rule can precede Unity's presentation update. Keep
+                            // the rule sample and only the first following frame of that same event.
+                            var perStrike = new JArray();
+                            for (int index = contactStart; index < contacts.Count; index++) {
+                                var atRule = ((JArray)contacts[index]["renderedGeometry"]["glaiveMeshes"])
+                                    .Min(mesh => (float)mesh["bladeTargetCenterGap"]);
+                                var firstRendered = renderedFrames.FirstOrDefault(row => (int)row["contactIndex"] == index &&
+                                    (int)row["framesAfterContact"] == 1);
+                                float? next = firstRendered == null ? (float?)null :
+                                    ((JArray)firstRendered["glaiveMeshes"]).Min(mesh => (float)mesh["bladeTargetCenterGap"]);
+                                bool reaches = Math.Min(atRule, next ?? atRule) <= target.Corpulence + .65f &&
+                                    (float?)contacts[index]["glaiveWalkingPitch"] == 0f;
+                                perStrike.Add(new JObject { ["contactIndex"] = index, ["atRule"] = atRule,
+                                    ["firstRenderedFrame"] = next, ["reaches"] = reaches });
+                            }
+                            bool contact = perStrike.Count == observed.Length && perStrike.All(row => (bool)row["reaches"]);
+                            Sprint25Check(assertionPrefix + "-glaive-measured-contact", contact,
+                                new JObject { ["contacts"] = new JArray(observed), ["strikeSamples"] = perStrike },
+                                "Every attributed strike reaches in the rule frame or its first rendered frame, with the walking correction inactive.");
                             if (!contact) throw new InvalidOperationException("Native glaive blade misses its visual contact envelope.");
                         }
                         if (alternate && key == InfernalVisualPolicy34.Barbazu) {
