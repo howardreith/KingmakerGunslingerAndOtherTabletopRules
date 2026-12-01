@@ -118,9 +118,8 @@ namespace KingmakerGunslinger.Summoning
                 return;
 
             // Use the character's grounded walk height. Keep the held pivot,
-            // and apply a bounded presentation correction only while walking.
+            // and lift only the low end as far as the clearance needs.
             const float clearance = .075f;
-            const float maxPitch = 35f;
             Vector3 butt = model.TransformPoint(_buttInModel);
             Vector3 tip = model.TransformPoint(_tipInModel);
             Vector3 lowEnd = butt.y <= tip.y ? butt : tip;
@@ -129,12 +128,15 @@ namespace KingmakerGunslinger.Summoning
             if (NativeLowEndHeight >= clearance) return;
             Vector3 arm = lowEnd - model.position;
             Vector3 horizontal = Vector3.ProjectOnPlane(arm, Vector3.up);
-            if (arm.sqrMagnitude < .0001f || horizontal.sqrMagnitude < .0001f) return;
+            if (arm.sqrMagnitude < .0001f || model.position.y <= _owner.Position.y + clearance) return;
+            if (horizontal.sqrMagnitude < .0001f)
+                horizontal = -Vector3.ProjectOnPlane(_view.MovementAgent.Velocity, Vector3.up);
+            if (horizontal.sqrMagnitude < .0001f) return;
 
             float neededY = Mathf.Clamp(_owner.Position.y + clearance - model.position.y, -arm.magnitude, arm.magnitude);
             float neededHorizontal = Mathf.Sqrt(Mathf.Max(0f, arm.sqrMagnitude - neededY * neededY));
             Vector3 desired = horizontal.normalized * neededHorizontal + Vector3.up * neededY;
-            Quaternion lift = Quaternion.RotateTowards(Quaternion.identity, Quaternion.FromToRotation(arm, desired), maxPitch);
+            Quaternion lift = Quaternion.FromToRotation(arm, desired);
             model.rotation = lift * model.rotation;
             WalkingPitch = Quaternion.Angle(Quaternion.identity, lift);
             RenderedLowEndHeight = Mathf.Min(model.TransformPoint(_buttInModel).y,
