@@ -26,6 +26,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                 throw new InvalidOperationException("The selected fresh daylight Kyton fixture is required.");
 
             var frames = new JArray();
+            var record = new JObject { ["phase"] = phase, ["area"] = area, ["frames"] = frames };
             using (var mode = Cleanup2EnterNativeDefault(fixture, phase))
             {
                 UnitEntityData owner = CastExpandedSummoningOwnTier(fixture, InfernalVisualPolicy34.Kyton);
@@ -34,16 +35,26 @@ namespace KingmakerGunslinger.RuntimeTesting
                     Sprint28SetBrainActivePreservingActions(owner, false);
                     owner.Commands.InterruptAll(command => true);
                     owner.Commands.RemoveFinishedAndUpdateQueue();
-                    // Fixed open trail position from the retained outdoor lane.
-                    var point = ObstacleAnalyzer.GetNearestNode(new Vector3(12.75f, -5.75f, 21.915f)).clampedPosition;
+                    // Native summon entry and the first appearance settle before fixture placement.
+                    foreach (int frame in WaitPresentation32(mode, () => owner.View != null &&
+                        EntityFadedIn(owner) && DissolveAmount(owner) <= MotionReviewIntactDissolve &&
+                        owner.Descriptor.State.CanAct && owner.Commands.Empty, 20)) yield return frame;
+                    Vector3 start = owner.Position;
+                    // Use the already qualified trail origin shared by the earlier native walking lanes.
+                    Vector3 priorLaneOrigin = new Vector3(18.747345f, -5.912348f, 21.915474f);
+                    if (!Cleanup2CreatureNativeGroundRoot(owner, priorLaneOrigin, out Vector3 point, out JObject floor) ||
+                        Vector3.Distance(priorLaneOrigin, point) > .075f)
+                        throw new InvalidOperationException("The retained native trail origin has no matching standing support.");
                     PlaceExpandedSummoningUnit(owner, point);
+                    const float nativeHeading = 65f;
+                    owner.Orientation = nativeHeading;
+                    record["placement"] = new JObject { ["nativeSpawn"] = SurveyVector(start),
+                        ["surveyedTrailOrigin"] = SurveyVector(priorLaneOrigin), ["target"] = SurveyVector(point),
+                        ["immediatePosition"] = SurveyVector(owner.Position), ["targetHeading"] = nativeHeading,
+                        ["immediateHeading"] = owner.Orientation, ["support"] = floor };
                     foreach (int frame in SummonOverhaulSettlePartyCamera(owner)) yield return frame;
                     var camera = TeleportationCastingCamera()?.Camera;
                     if (camera == null) throw new InvalidOperationException("Native party camera missing.");
-                    Vector3 towardCamera = Vector3.ProjectOnPlane(camera.transform.position - owner.Position, Vector3.up);
-                    Vector3 facing = Quaternion.AngleAxis(20f, Vector3.up) * towardCamera.normalized;
-                    owner.ForceLookAt(owner.Position + facing);
-                    Vector3 settledPosition = owner.Position;
                     float started = Time.realtimeSinceStartup;
                     var body = owner.View.GetComponentsInChildren<SkinnedMeshRenderer>(true).Single(value =>
                         value.name == TheropodVisualPolicy.BodyRendererName &&
@@ -58,14 +69,18 @@ namespace KingmakerGunslinger.RuntimeTesting
                         bool visible = body.enabled && body.gameObject.activeInHierarchy && EntityFadedIn(owner) &&
                             DissolveAmount(owner) <= MotionReviewIntactDissolve;
                         Vector3 actualFacing = Vector3.ProjectOnPlane(owner.View.transform.forward, Vector3.up).normalized;
-                        bool idle = owner.Commands.Empty && owner.View.MovementAgent.Velocity.sqrMagnitude < .0001f &&
-                            Vector3.Distance(settledPosition, owner.Position) <= .035f &&
-                            Vector3.Dot(facing, actualFacing) >= .995f;
+                        bool commandsEmpty = owner.Commands.Empty;
+                        float speed = owner.View.MovementAgent.Velocity.magnitude;
+                        float positionGap = Vector3.Distance(point, owner.Position);
+                        float headingGap = Mathf.Abs(Mathf.DeltaAngle(nativeHeading, owner.Orientation));
+                        bool idle = commandsEmpty && speed < .01f && positionGap <= .035f && headingGap <= 2f;
                         string capture = visible ? WriteExpandedSummoningPartyCameraCapture(owner, _request.EvidenceDirectory,
                             "kyton-s4-daylight-idle-" + seconds + "s.png", TheropodVisualPolicy.BodyRendererName) : null;
                         var row = new JObject { ["sampleSeconds"] = seconds, ["actualSeconds"] = Time.realtimeSinceStartup - started,
                             ["frame"] = Time.frameCount, ["mesh"] = body.sharedMesh.name, ["visible"] = visible, ["idle"] = idle,
                             ["position"] = SurveyVector(owner.Position), ["facing"] = SurveyVector(actualFacing),
+                            ["nativeHeading"] = owner.Orientation, ["positionGap"] = positionGap, ["headingGap"] = headingGap,
+                            ["commandsEmpty"] = commandsEmpty, ["movementSpeed"] = speed,
                             ["rootScale"] = SurveyVector(owner.View.transform.localScale), ["dissolve"] = DissolveAmount(owner),
                             ["cameraPosition"] = SurveyVector(camera.transform.position), ["cameraForward"] = SurveyVector(camera.transform.forward),
                             ["cameraFieldOfView"] = camera.fieldOfView, ["capture"] = capture };
@@ -77,7 +92,6 @@ namespace KingmakerGunslinger.RuntimeTesting
                 }
                 finally
                 {
-                    var record = new JObject { ["phase"] = phase, ["area"] = area, ["frames"] = frames };
                     RuntimeTestResultWriter.WriteAtomic(Path.Combine(_request.EvidenceDirectory,
                         "kyton-s4-daylight-idle.json"), record.ToString(Formatting.Indented));
                     DisposeExpandedSummoningUnits(fixture.Created, new[] { owner });
