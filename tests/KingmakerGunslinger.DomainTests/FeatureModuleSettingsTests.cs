@@ -239,35 +239,46 @@ namespace KingmakerGunslinger.DomainTests
 
         internal static void AdditionalRootAfterCommentIsMalformed(int schema)
         {
-            WithDirectory(path =>
-            {
-                string settings = Path.Combine(path, FeatureModuleSettingsStore.FileName);
-                File.WriteAllText(settings, "{\"schemaVersion\":" + schema +
-                    ",\"gunslinger\":false}\n/* trailing comment */\n{\"unexpected\":true}");
-                byte[] original = File.ReadAllBytes(settings);
-                string warning = null;
-                FeatureModuleSettingsState state = FeatureModuleSettingsStore.Load(
-                    path, value => warning = value);
-                bool activeUnchanged = original.SequenceEqual(File.ReadAllBytes(settings));
-                string[] quarantines = Directory.GetFiles(path, "FeatureModules.json.malformed.*");
-                bool previous = File.Exists(settings + ".previous");
-                bool temporary = File.Exists(settings + ".tmp");
+            WithDirectory(path => AssertMalformedTrailingSettings(path,
+                "{\"schemaVersion\":" + schema +
+                ",\"gunslinger\":false}\n/* trailing comment */\n{\"unexpected\":true}"));
+        }
 
-                Assertions.True(state.Recovered && state.Source == "malformed-recovery",
-                    "An additional root after a comment must recover as malformed. Source: " +
-                    state.Source + ", active unchanged: " + activeUnchanged +
-                    ", quarantine count: " + quarantines.Length +
-                    ", migration .previous: " + previous + ", .tmp: " + temporary + ".");
-                Assertions.Equal(FeatureModuleConfiguration.Defaults, state.Active,
-                    "Malformed settings must recover ordinary defaults.");
-                Assertions.True(activeUnchanged, "Malformed recovery changed the active file.");
-                Assertions.True(quarantines.Length == 1 &&
-                    original.SequenceEqual(File.ReadAllBytes(quarantines[0])) &&
-                    warning != null && warning.Contains("quarantined=" + quarantines[0]),
-                    "Malformed recovery must write and report exactly one byte-identical quarantine.");
-                Assertions.False(previous || temporary,
-                    "Malformed recovery must not leave migration artifacts.");
-            });
+        private static void AssertMalformedTrailingSettings(string path, string json)
+        {
+            string settings = Path.Combine(path, FeatureModuleSettingsStore.FileName);
+            File.WriteAllText(settings, json);
+            byte[] original = File.ReadAllBytes(settings);
+            string warning = null;
+            FeatureModuleSettingsState state = FeatureModuleSettingsStore.Load(
+                path, value => warning = value);
+            bool activeUnchanged = original.SequenceEqual(File.ReadAllBytes(settings));
+            string[] quarantines = Directory.GetFiles(path, "FeatureModules.json.malformed.*");
+            bool previous = File.Exists(settings + ".previous");
+            bool temporary = File.Exists(settings + ".tmp");
+
+            Assertions.True(state.Recovered && state.Source == "malformed-recovery",
+                "An additional root after a comment must recover as malformed. Source: " +
+                state.Source + ", active unchanged: " + activeUnchanged +
+                ", quarantine count: " + quarantines.Length +
+                ", migration .previous: " + previous + ", .tmp: " + temporary + ".");
+            Assertions.Equal(FeatureModuleConfiguration.Defaults, state.Active,
+                "Malformed settings must recover ordinary defaults.");
+            Assertions.True(activeUnchanged, "Malformed recovery changed the active file.");
+            Assertions.True(quarantines.Length == 1 &&
+                original.SequenceEqual(File.ReadAllBytes(quarantines[0])) &&
+                warning != null && warning.Contains("quarantined=" + quarantines[0]),
+                "Malformed recovery must write and report exactly one byte-identical quarantine.");
+            Assertions.False(previous || temporary,
+                "Malformed recovery must not leave migration artifacts.");
+        }
+
+        internal static void OversizedNumberWithTrailingInput()
+        {
+            const string json = "{\"schemaVersion\":13,\"gunslinger\":false," +
+                "\"futureFlags\":18446744073709551615}\n/* trailing 1e and { braces } */\n// trailing 42";
+            WithDirectory(path => AssertNewerSchemaRefusal(path, json, "13", 0));
+            WithDirectory(path => AssertMalformedTrailingSettings(path, json + "\n{\"unexpected\":true}"));
         }
 
         internal static void TrailingCommentsAreAccepted()
@@ -311,42 +322,7 @@ namespace KingmakerGunslinger.DomainTests
                 string[] schemas = { "13", "13", "13", "13", "13", "13", "13",
                     "2147483648", "9223372036854775808" };
                 for (int index = 0; index < schemas.Length; index++)
-                {
-                    string found = schemas[index];
-                    File.WriteAllText(settings, newerSettings[index]);
-                    byte[] original = File.ReadAllBytes(settings);
-                    string[] originalEntries = Directory.GetFileSystemEntries(path);
-                    JsonException failure = Assertions.Throws<JsonException>(
-                        () => FeatureModuleSettingsStore.Load(path, warning =>
-                            { throw new InvalidOperationException(warning); }),
-                        "A future feature-module schema must fail closed.");
-                    Assertions.True(
-                        failure.Message.Contains("Found feature-module settings schema " + found + " ") &&
-                        failure.Message.Contains(Path.GetFullPath(settings)) &&
-                        failure.Message.Contains("supports schema 12") &&
-                        failure.Message.Contains("Keep the newer file") &&
-                        failure.Message.Contains("move it to a backup location or rename it") &&
-                        failure.Message.Contains("start with defaults"),
-                        "The refusal must describe the schemas, exact file and safe recovery.");
-                    Assertions.True(original.SequenceEqual(File.ReadAllBytes(settings)),
-                        "Refusal changed the newer settings file.");
-                    Assertions.True(originalEntries.OrderBy(entry => entry, StringComparer.Ordinal)
-                        .SequenceEqual(Directory.GetFileSystemEntries(path)
-                            .OrderBy(entry => entry, StringComparer.Ordinal)),
-                        "Refusal must not rename or quarantine the newer settings file.");
-
-                    string backup = settings + ".backup-" + index;
-                    File.Move(settings, backup);
-                    FeatureModuleSettingsState defaults = FeatureModuleSettingsStore.Load(path);
-                    Assertions.Equal("missing-defaults", defaults.Source,
-                        "An explicit rename must restore the normal missing-settings route.");
-                    Assertions.Equal(FeatureModuleConfiguration.Defaults, defaults.Active,
-                        "The missing-settings route must use the ordinary defaults.");
-                    Assertions.False(File.Exists(settings),
-                        "Loading defaults must not create a replacement at the store boundary.");
-                    Assertions.True(original.SequenceEqual(File.ReadAllBytes(backup)),
-                        "Loading defaults changed the backup.");
-                }
+                    AssertNewerSchemaRefusal(path, newerSettings[index], schemas[index], index);
 
                 foreach (string malformed in new[]
                 {
@@ -393,6 +369,44 @@ namespace KingmakerGunslinger.DomainTests
                     (bool)roundTrip["elemental-races"],
                     "A schema-12 Elemental Races value did not round-trip exactly.");
             });
+        }
+
+        private static void AssertNewerSchemaRefusal(string path, string json, string found, int index)
+        {
+            string settings = Path.Combine(path, FeatureModuleSettingsStore.FileName);
+            File.WriteAllText(settings, json);
+            byte[] original = File.ReadAllBytes(settings);
+            string[] originalEntries = Directory.GetFileSystemEntries(path);
+            JsonException failure = Assertions.Throws<JsonException>(
+                () => FeatureModuleSettingsStore.Load(path, warning =>
+                    { throw new InvalidOperationException(warning); }),
+                "A future feature-module schema must fail closed.");
+            Assertions.True(
+                failure.Message.Contains("Found feature-module settings schema " + found + " ") &&
+                failure.Message.Contains(Path.GetFullPath(settings)) &&
+                failure.Message.Contains("supports schema 12") &&
+                failure.Message.Contains("Keep the newer file") &&
+                failure.Message.Contains("move it to a backup location or rename it") &&
+                failure.Message.Contains("start with defaults"),
+                "The refusal must describe the schemas, exact file and safe recovery.");
+            Assertions.True(original.SequenceEqual(File.ReadAllBytes(settings)),
+                "Refusal changed the newer settings file.");
+            Assertions.True(originalEntries.OrderBy(entry => entry, StringComparer.Ordinal)
+                .SequenceEqual(Directory.GetFileSystemEntries(path)
+                    .OrderBy(entry => entry, StringComparer.Ordinal)),
+                "Refusal must not rename or quarantine the newer settings file.");
+
+            string backup = settings + ".backup-" + index;
+            File.Move(settings, backup);
+            FeatureModuleSettingsState defaults = FeatureModuleSettingsStore.Load(path);
+            Assertions.Equal("missing-defaults", defaults.Source,
+                "An explicit rename must restore the normal missing-settings route.");
+            Assertions.Equal(FeatureModuleConfiguration.Defaults, defaults.Active,
+                "The missing-settings route must use the ordinary defaults.");
+            Assertions.False(File.Exists(settings),
+                "Loading defaults must not create a replacement at the store boundary.");
+            Assertions.True(original.SequenceEqual(File.ReadAllBytes(backup)),
+                "Loading defaults changed the backup.");
         }
 
         internal static void ShowOriginalSummonElementalDefaultsOffAndRoundTrips()

@@ -22,6 +22,7 @@ namespace KingmakerGunslinger.FeatureModules
         private static readonly Regex RecoveryToken = new Regex(
             @"\G(?:(?<number>-?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?)|" +
             @"""(?:[^""\\\x00-\x1F]|\\(?:[""\\/bfnrt]|u[0-9A-Fa-f]{4}))*""|" +
+            @"/\*[\s\S]*?\*/|//[^\r\n]*|" +
             @"[{}\[\]:,]|true|false|null|[ \t\r\n]+)", RegexOptions.CultureInvariant);
 
         internal static FeatureModuleSettingsState Load(string modPath,
@@ -210,12 +211,7 @@ namespace KingmakerGunslinger.FeatureModules
                 using (JsonTextReader reader = CreateSettingsReader(json))
                 {
                     JObject root = JObject.Load(reader);
-                    // Trailing comments are allowed, but a comment is not the end of input.
-                    while (reader.Read())
-                    {
-                        if (reader.TokenType != JsonToken.Comment)
-                            throw new JsonReaderException("Additional text after the feature-module settings object.");
-                    }
+                    ReadTrailingCommentsToEnd(reader);
                     return root;
                 }
             }
@@ -248,7 +244,10 @@ namespace KingmakerGunslinger.FeatureModules
                     string schema = null;
                     while (reader.Read())
                     {
-                        if (reader.TokenType == JsonToken.Undefined) return null;
+                        // The numeric recovery pass still requires a strict JSON object.
+                        // Only the suffix follows the normal reader's comment convention.
+                        if (reader.TokenType == JsonToken.Undefined ||
+                            reader.TokenType == JsonToken.Comment) return null;
                         string number = null;
                         if (reader.TokenType == JsonToken.Integer)
                         {
@@ -269,7 +268,8 @@ namespace KingmakerGunslinger.FeatureModules
                         }
                         if (reader.TokenType == JsonToken.EndObject && reader.Depth == 0)
                         {
-                            if (reader.Read() || numberIndex != numbers.Count ||
+                            ReadTrailingCommentsToEnd(reader);
+                            if (numberIndex != numbers.Count ||
                                 string.IsNullOrEmpty(schema)) return null;
                             foreach (char digit in schema)
                                 if (digit < '0' || digit > '9') return null;
@@ -283,6 +283,15 @@ namespace KingmakerGunslinger.FeatureModules
                 return null;
             }
             return null;
+        }
+
+        private static void ReadTrailingCommentsToEnd(JsonTextReader reader)
+        {
+            while (reader.Read())
+            {
+                if (reader.TokenType != JsonToken.Comment)
+                    throw new JsonReaderException("Additional text after the feature-module settings object.");
+            }
         }
 
         private static JsonTextReader CreateSettingsReader(string json)

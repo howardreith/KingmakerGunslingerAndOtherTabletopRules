@@ -1832,6 +1832,8 @@ namespace KingmakerGunslinger.DomainTests
                 () => FeatureModuleSettingsTests.AdditionalRootAfterCommentIsMalformed(
                     FeatureModules.FeatureModuleSettingsStore.CurrentSchemaVersion)),
             Case("feature-settings.trailing-comments", FeatureModuleSettingsTests.TrailingCommentsAreAccepted),
+            Case("feature-settings.future-schema-oversized-trailing-input",
+                FeatureModuleSettingsTests.OversizedNumberWithTrailingInput),
             Case("feature-settings.future-schema-and-order", FeatureModuleSettingsTests.FutureSchemaIsRejectedAndSerializationIsOrdered),
             Case("feature-settings.failed-migration-write-preserves-values", FeatureModuleSettingsTests.FailedMigrationWritePreservesValidSettings),
             Case("feature-settings.successful-migration-write-persists", FeatureModuleSettingsTests.SuccessfulMigrationWriteStillPersists),
