@@ -1,0 +1,28 @@
+{
+    "scale":  "1:1",
+    "crop":  [
+                 522,
+                 222,
+                 246,
+                 204
+             ],
+    "inputs":  [
+                   {
+                       "Sha256":  "9b0d3522ff2121032ef3aff2d4010e717fa389d2b5c0fa60a15204c82e8535cc",
+                       "filename":  "kyton-s4-interior-6s.png",
+                       "size":  [
+                                    1280,
+                                    720
+                                ]
+                   },
+                   {
+                       "Sha256":  "fa351d8b643619600b5e66a83f714fbe0a592e36de9bd8b069f102ec6d01d7ec",
+                       "filename":  "kyton-s4-interior-6s.png",
+                       "size":  [
+                                    1280,
+                                    720
+                                ]
+                   }
+               ],
+    "outputSha256":  "7e1be34016a9cdbe5bc6b82073b7b8d97b252c77bd38c986ed2829e764427380"
+}
