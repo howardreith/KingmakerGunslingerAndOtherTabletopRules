@@ -13,28 +13,58 @@ The six assignments are provisional. The owner can accept or revise each assignm
 
 `ProjectAssetIcons.Apply` assigns the sprites to the exact registered blueprint recipients through the existing cache and fact facade. The four Bleeding Wound recipients are the effects on the struck target. The different arming markers live on the gunslinger and carry the prepared choice forward. The intake contract called those markers hidden. The construction source declares a gunslinger-visible marker, and the checkpoint leaves it alone. Deadeye’s earlier legacy marker also stays separate.
 
+## Registration, normal producers and publication
+
+Deadeye's visible buff is the `ContextActionApplyBuff` destination of `KMG.Deeds.DeadeyeAbility` (`984386dce5bf4788b508e9f61c7568e5`). The distinct migration identity `KMG.Deeds.DeadeyeArmed` (`3a822564e76844ea9003277086b05e9a`) is a hidden feature. Gunslinger registration retains both identities. `FeatureModulePublicationPlan.GunslingerClass` controls class publication and therefore ordinary access through this class. [Blueprint graph](../src/KingmakerGunslinger/Blueprints/DeadeyeBlueprints.cs), [publication plan](../src/KingmakerGunslinger/FeatureModules/FeatureModulePublicationPlan.cs), [bootstrap](../src/KingmakerGunslinger/Bootstrap/BlueprintBootstrap.cs).
+
+The four gunslinger-visible arming facts below remain outside the assigned target effects. Each arming action stores its choice on the gunslinger. `BleedingWoundRuntime` resolves the delivery target and exact marker, evaluates the eligible firearm hit, consumes the marker and attaches the corresponding effect to the target. The target effect is created with `BleedingWoundTick` for that same kind. [Registration and tick construction](../src/KingmakerGunslinger/Blueprints/BleedingWoundBlueprints.cs), [delivery](../src/KingmakerGunslinger/Deeds/BleedingWoundRuntime.cs), [tick](../src/KingmakerGunslinger/Deeds/BleedingWoundTick.cs).
+
+| Target effect | Gunslinger arming symbol | Arming GUID |
+| --- | --- | --- |
+| Hit Points | KMG.Deeds.BleedingWoundHitPointsArmed | `e563e8cdec324c59959c4dc8b9449702` |
+| Strength | KMG.Deeds.BleedingWoundStrengthArmed | `74749a03f92e4fabaec2830bd66f7731` |
+| Dexterity | KMG.Deeds.BleedingWoundDexterityArmed | `cd51a3e250094365b54929490a1d64b6` |
+| Constitution | KMG.Deeds.BleedingWoundConstitutionArmed | `479e8f2c4dc7480cac9664ac10232e21` |
+
+Falling Petal's exact Wakizashi is `KMG.EasternWeapons.Wakizashi.FallingPetal` (`c56dd11c12355a83b1cd9d833b2e5321`). Its `EffectEnchantment` (`1008f83705ce543f99b361a288797769`) applies the registered AC buff on an exact-weapon hit with a confirmed critical. Eastern Weapons gates selectors, commerce and authored presentation separately from retained registration. The first candidate used the project Wakizashi sprite for the buff in both modes. The correction copies the exact named item's final sprite after the module's presentation decision, including the native fallback when OFF. [Named item and effects](../src/KingmakerGunslinger/Blueprints/EasternWeaponNamedBlueprints.cs), [critical trigger](../src/KingmakerGunslinger/EasternWeapons/EasternWeaponNamedEffects.cs), [icon assignment](../src/KingmakerGunslinger/Blueprints/ProjectAssetIcons.cs).
+
+The [historical buff coverage ledger](GUNSLINGER-EFFECT-FREE-BUFF-LINKS.md#coverage-ledger) retains the separate real-trigger and lifecycle observations. Sprint 4's direct application is a native UI, expiry and hydration observation on these exact recipients.
+
 The [icon catalog](../assets-source/original-icons/icon-catalog.json), [production manifest](../assets-source/original-icons/icon-overhaul-v2/production/production-manifest.json) and [emblem authoring script](../tools/icon-art/New-BleedingWoundEmblems.ps1) retain the export, installed path, source and prompt lineage. The package writer and validator use the same declared top-level icon keys. The earlier writer refused the four otherwise valid additional files at its 460-file boundary. The corrected strict staging check expects 464 through the catalog and still verifies every existing path and required digest.
 
 ## Native baseline
 
-Launch master `832fdac4a3128a7b926ed1222acade78030f5a97` was built as a strict development candidate. The guarded UMM 0.31.1 session `20261201T061336Z-umm-0.31.1-tabletop-s4-buff-icons-baseline` loaded the product-only throneroom fixture and observed all six visible facts without sprite images. Each native tooltip showed the exact buff identity and rendered text. At 1920 × 1080 the portrait widget measured 19 × 19 pixels. AddBuff is the direct observation setup for presentation and expiry. Existing combat-route evidence retains its original inputs and attribution.
+Launch master `832fdac4a3128a7b926ed1222acade78030f5a97` was built as a strict development candidate. The guarded UMM 0.31.1 session `20261201T061336Z-umm-0.31.1-tabletop-s4-buff-icons-baseline` loaded the product-only throneroom fixture and observed all six visible facts without sprite images. Each native tooltip showed the exact buff identity and rendered text. At 1920 × 1080 the portrait widget measured 19 × 19 pixels. AddBuff is the direct observation setup for presentation and expiry. Existing combat-route evidence retains its original inputs and attribution. The baseline and first candidate used the existing disposable loader-compat copy and carry their original guarded transaction and owner-integrity results.
 
-## Native candidate presentation
+## Corrected candidate presentation
 
-At product source `48e8428fd2c4b0b4e74ae9b5dc6874fe446f1b43`, the strict build passed production compilation and 56 selected tests using `deadeye,bleeding-wound,eastern-weapons,feature-settings`. The baseline ZIP contained 460 paths and the candidate contained 464. Exactly the four new declared emblems were added, and every pre-existing installed icon stayed byte-identical.
+The corrected strict development source is `8f50d5f81483d9e59c5c269a471da75e93f9982b`. Production compilation and all 56 cases selected by `deadeye,bleeding-wound,eastern-weapons,feature-settings` passed. The ZIP inventory moved from 460 to 464 entries. The four additions are the declared Bleeding Wound PNGs. The 300 existing icon paths and their bytes were preserved. The [measured package receipt](evidence/tabletop-followup-s4/new04-package-r02.json) includes the six exact members, DLL MVID, individual sizes and SHA-256 digests.
 
-Candidate session `20261201T065533Z-umm-0.31.1-tabletop-s4-buff-icons-candidate` drew all six expected cache sprites on their exact native 19 × 19 portrait widgets in the same scene. The four Bleeding Wound silhouettes read as heart, arm, boot and ribs. The native buff tooltips displayed the exact names and descriptions. The tooltip template drew no matching sprite image in any candidate tooltip. Each direct test effect expired at 3.0 game seconds. The paired screenshots support aesthetic review at the actual game scale.
+Candidate session `20261201T080430Z-umm-0.31.1-tabletop-s4-buff-icons-candidate` used the same throneroom and native 1920 × 1080 UI. Each exact buff had one active, enabled and non-culled sprite image with nonzero opacity at a projected 19 × 19 slot. All six tooltips drew the exact buff name and its full description at native size. The native tooltip template drew text without a corresponding icon image. Each directly applied test effect expired at 3.0 game seconds.
 
-The source-safe receipts link the original screen and result digests by filename. The local native portrait comparison shows the same screenshot region at 1:1 and 4:1, preserving full original captures separately.
+[Native portrait slots at 1:1 and 4:1](evidence/tabletop-followup-s4/new04-native-panels/portrait-slots.png) isolates the original pixels for each assignment. The six full-size native tooltip crops below preserve the original scale and use the same screen region on both runs. The tooltip panels show the baseline on the left and the corrected candidate on the right. [Input and panel digests](evidence/tabletop-followup-s4/new04-native-panels/panel-digests.json) identify the original screenshot files.
+
+| Provisional assignment | Native before/after |
+| --- | --- |
+| Deadeye Armed shares its exact action family | [Deadeye Armed](evidence/tabletop-followup-s4/new04-native-panels/deadeye-armed.png) |
+| Bleeding Wound HP uses the heart and pulse | [Hit Points](evidence/tabletop-followup-s4/new04-native-panels/bleeding-hp.png) |
+| Bleeding Wound Strength uses the flexed arm | [Strength](evidence/tabletop-followup-s4/new04-native-panels/bleeding-strength.png) |
+| Bleeding Wound Dexterity uses the boot | [Dexterity](evidence/tabletop-followup-s4/new04-native-panels/bleeding-dexterity.png) |
+| Bleeding Wound Constitution uses the rib cage | [Constitution](evidence/tabletop-followup-s4/new04-native-panels/bleeding-constitution.png) |
+| Falling Petal uses the final exact named weapon sprite | [Falling Petal](evidence/tabletop-followup-s4/new04-native-panels/falling-petal.png) |
 
 ## Cold reload and restoration
 
-The candidate wrote one disposable save after it seeded exactly one active instance of each fact. A second fresh process toggled and saved Gunslinger and Eastern Weapons OFF through the native UMM panel. A third process correlated the load to that exact written save, saw both modules actively disabled, and recovered one active fact of each original GUID with its assigned icon. The three native launches passed in 130, 65 and 70 seconds. Registry, owner-save and owner-installation verification passed, and the transaction released its lab ownership.
+The corrected run seeded exactly one active fact per GUID and wrote one disposable save. In a fresh process the UMM panel turned and saved both Gunslinger and Eastern Weapons OFF. A third process loaded that exact written save, verified both active OFF settings and recovered one active instance of each original GUID. The five Gunslinger sprites kept their authored identities. The Falling Petal buff and named weapon resolved to the same sprite object in both modes. The ON sprite was `KMG_Icon_wakizashi`. The OFF sprite was the item's native fallback `Sword_Short_Bandits_LB_3`.
 
-- Strict candidate ZIP SHA-256 `73e2f34c9989a3234542ccc43c6131e28c0cf5c335bd2285905d988624be8f9f`.
-- Loaded product DLL SHA-256 `c44f01604ad2edd429297a91d46aae0d7277b2f341e3bdb38a003817f48230fd`.
-- Candidate observer DLL SHA-256 `86a84d8043d3a1d197882b8ca78bf418bb4bec9028968971b7e8b8e518a2671c`, built against the pinned UMM/Harmony and Kingmaker 2.1.7b references. The baseline observer had only the presentation operation.
-- Read-only product-only fixture SHA-256 `0be64b3f58a0e0bea1b4951f0f6d145e27fd72e6da566acbf5b0b4aff8eda249`.
-- [Baseline native receipt](evidence/tabletop-followup-s4/new04-baseline.json) and [candidate native receipt](evidence/tabletop-followup-s4/new04-candidate.json).
+All three launches passed (136, 64 and 71 seconds). The fresh named disposable copy was created without importing its source's active Mods directory. The guard verified lab transaction completion, registry restoration and unchanged owner installation and saves. The temporary copy was removed after verifying the exact guarded receipt. [Isolated-copy and restoration receipt](evidence/tabletop-followup-s4/new04-isolated-runtime.json).
 
-The checkpoint preserves the previous authoring record order and fails the catalog gate if the actual compiled bindings lose their declaration. The 38 catalog tests passed on those metadata and validation refinements. These refinements leave the runtime source, installed sprites, package scripts and harness bytes identical to the native candidate.
+- Corrected ZIP SHA-256 `d3b1c74db87fecc3c92f3468e297fa0112876ae501c5f2eb75851e550ff9cc2d`.
+- Loaded product DLL SHA-256 `03481642a61ff1b9426f0697eeb61a9a25cb6875d8ec2789f547c5d8c91feac7`.
+- Loaded observer DLL SHA-256 `1b636d39df85db6f0d937cbbc26598c81e7d4f18edcefcac31a3a6ca36af39da`, built against pinned UMM 0.31.1/Harmony and Kingmaker 2.1.7b references.
+- Product-only throneroom fixture SHA-256 `0be64b3f58a0e0bea1b4951f0f6d145e27fd72e6da566acbf5b0b4aff8eda249`.
+- [Baseline native receipt](evidence/tabletop-followup-s4/new04-baseline.json) and [corrected native receipt](evidence/tabletop-followup-s4/new04-candidate-r02.json).
+
+The [first candidate receipt](evidence/tabletop-followup-s4/new04-candidate.json) retains its original 48e8428fd2c4b0b4e74ae9b5dc6874fe446f1b43 package and the three launch results. It verified the selected facts, sprites, tooltip identities, expiry and hydration on its own bytes. The exact Falling Petal item-to-buff sprite comparison was added for the corrected run.
+
+The shared runtime reader retains the legacy census scope (567 consumers and 111 installed exports). The separate NEW-04 reader verifies the exact six original GUIDs, actual active sprite widgets, text-only tooltips and measured ZIP members. Forty catalog tests cover inventory and path protection, the isolated scope and failure controls. No UI or policy change is made for the tooltip template. Owner visual acceptance remains pending.
