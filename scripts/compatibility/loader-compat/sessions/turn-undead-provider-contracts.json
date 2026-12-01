@@ -70,6 +70,20 @@
                                                            "timeoutSeconds":  95,
                                                            "match":  "provider-extension",
                                                            "continueOnFailure":  true
+                                                       },
+                                                       {
+                                                           "op":  "kmgTurnUndead",
+                                                           "label":  "isolated-registration",
+                                                           "match":  "cotw-registration-boundary",
+                                                           "timeoutSeconds":  110,
+                                                           "continueOnFailure":  true
+                                                       },
+                                                       {
+                                                           "op":  "kmgTurnUndead",
+                                                           "label":  "isolated-publication",
+                                                           "match":  "cotw-rollback",
+                                                           "timeoutSeconds":  80,
+                                                           "continueOnFailure":  true
                                                        }
                                                    ]
                                      }

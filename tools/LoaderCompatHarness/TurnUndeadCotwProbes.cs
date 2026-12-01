@@ -33,6 +33,7 @@ namespace KmgLoaderCompatHarness
         public static BlueprintFeature sacred_conduit;
         public static BlueprintBuff consecrate_buff;
         public static BlueprintUnitFact[] channel_resistances;
+        public static BlueprintFeature versatile_channeler_positive;
     }
 
     internal static class TurnUndeadDriftEngine
@@ -449,6 +450,12 @@ namespace KmgLoaderCompatHarness
             List<PlacementCase> cases = CasesOf(isolated);
             PopulateIsolatedEngines(real);
             Type engine = typeof(TurnUndeadIsolatedEngine);
+            var badVersatile = Fresh<BlueprintFeature>("MalformedVersatile");
+            var badVersatileList = (CallOfTheWild.NewMechanics.ContextIncreaseCasterLevelForSelectedSpells)
+                FreshComponent(typeof(CallOfTheWild.NewMechanics.ContextIncreaseCasterLevelForSelectedSpells), "MalformedVersatileList");
+            badVersatileList.spells = "malformed";
+            badVersatile.ComponentsArray = new BlueprintComponent[] { badVersatileList };
+            TurnUndeadIsolatedEngine.versatile_channeler_positive = badVersatile;
             Snapshot original = Capture(cases, engine);
 
             // 1. Publication and rollback on the isolated surface.
@@ -468,7 +475,8 @@ namespace KmgLoaderCompatHarness
             steps["isolatedPublication"] = new JObject
             {
                 ["evidence"] = Strings((IEnumerable<string>)Member(first, "Evidence")), ["changed"] = Strings(publishedChanges),
-                ["placementProblems"] = Strings(placed), ["rollbackDifferences"] = Strings(rollbackDiff), ["checkerAfterRemoval"] = Strings(removed)
+                ["placementProblems"] = Strings(placed), ["rollbackDifferences"] = Strings(rollbackDiff), ["checkerAfterRemoval"] = Strings(removed),
+                ["malformedVersatileList"] = badVersatileList.spells
             };
             if (placed.Count != 0) problems.Add("isolated publication failed the placement checker: " + string.Join("; ", placed.ToArray()));
             if (publishedChanges.Count == 0) problems.Add("the isolated publication changed nothing");
@@ -1291,7 +1299,7 @@ namespace KmgLoaderCompatHarness
                 return new JObject { ["status"] = status, ["calculator"] = component.GetType().Name, ["classes"] = new JArray(classes ?? new string[0]), ["stat"] = stat.ToString() };
             };
 
-            // ---- core source calculator plan (cleric): healthy, drifted, strict, and a copy whose configuration throws
+            // ---- core source calculator plan (cleric): healthy, drifted, strict, and an unrelated calculator with the same simple name
             object clericContract = Member(SourceOf("Cleric"), "Contract");
             var clericHarm = Blueprint<BlueprintAbility>(ExpectedSources[0].NativeHarm);
             var clericClass = Blueprint<BlueprintCharacterClass>(ClericClass);
@@ -1300,7 +1308,7 @@ namespace KmgLoaderCompatHarness
             string strictCore = null;
             try { plan.Invoke(null, new object[] { clericContract, "IsolatedCleric", withSecondDc(isolatedDonor(clericHarm, "StrictCleric")), clericClass, false }); }
             catch (TargetInvocationException e) { strictCore = e.InnerException == null ? e.Message : e.InnerException.Message; }
-            // A calculator named like CotW's but without its StatType field: the product's copy is configured and throws.
+            // The same simple name is insufficient to identify the installed calculator contract.
             BlueprintAbility copyFailureDonor = isolatedDonor(clericHarm, "CopyFailureCleric");
             var unconfigurable = (BlueprintComponent)FreshComponent(typeof(KmgLoaderCompatHarness.CopyFailure.ContextCalculateAbilityParamsBasedOnClasses), "CopyFailureCleric_Dc");
             copyFailureDonor.ComponentsArray = copyFailureDonor.ComponentsArray.Where(c => !(c is ContextAbilityParamsCalculator)).Concat(new[] { unconfigurable }).ToArray();
@@ -1328,7 +1336,7 @@ namespace KmgLoaderCompatHarness
             int unconfigurableAfter = CalculatorInstances().Count();
             copyFailureCore["calculatorInstancesBefore"] = unconfigurableBefore;
             copyFailureCore["calculatorInstancesAfter"] = unconfigurableAfter;
-            copyFailureCore["copyAttempted"] = true;
+            copyFailureCore["sameNameContractChecked"] = true;
             copyFailureCore["donorCalculatorLive"] = unconfigurable != null;
             steps["coreCalculator"] = new JObject { ["healthy"] = healthyCore, ["drift"] = driftCore, ["strictModeRefusal"] = strictCore, ["copyConfigurationFailure"] = copyFailureCore };
             string[] cotwClasses = new[] { ClericClass }.Concat(CotwProgressionClasses).ToArray();
@@ -1338,8 +1346,8 @@ namespace KmgLoaderCompatHarness
                 !driftCore["classes"].Select(c => (string)c).SequenceEqual(new[] { ClericClass }) || (string)driftCore["stat"] != "Charisma")
                 problems.Add("a drifted cleric donor did not fall back to the cleric level with a report: " + driftCore.ToString(Newtonsoft.Json.Formatting.None));
             if (strictCore == null || strictCore.IndexOf("2 DC calculators", StringComparison.Ordinal) < 0) problems.Add("the strict plan did not refuse the drifted donor: " + strictCore);
-            if (!((string)copyFailureCore["status"]).StartsWith("fallback") || ((string)copyFailureCore["status"]).IndexOf("MissingFieldException", StringComparison.Ordinal) < 0)
-                problems.Add("a progression copy whose configuration throws did not fall back with a report: " + copyFailureCore.ToString(Newtonsoft.Json.Formatting.None));
+            if (!((string)copyFailureCore["status"]).StartsWith("fallback: unsupported DC calculator ", StringComparison.Ordinal))
+                problems.Add("an unrelated calculator with CotW's simple name did not fall back with a report: " + copyFailureCore.ToString(Newtonsoft.Json.Formatting.None));
             if (unconfigurableAfter != unconfigurableBefore) ObserveRestorationFailure("copy configuration: calculator instances " + unconfigurableBefore + " -> " + unconfigurableAfter);
             if (unconfigurable == null) ObserveRestorationFailure("copy configuration: the donor calculator was destroyed");
             if (stoppedOnCleanupFailure) { steps["stoppedAfter"] = "copy configuration"; yield break; }
@@ -2659,11 +2667,21 @@ namespace KmgLoaderCompatHarness
     }
 }
 
+namespace CallOfTheWild.NewMechanics
+{
+    // Substitute for the optional publication probe. It has the provider's expected type name
+    // and an incompatible list field. It is never part of a loaded provider's blueprints.
+    public sealed class ContextIncreaseCasterLevelForSelectedSpells : BlueprintComponent
+    {
+        public string spells;
+    }
+}
+
 namespace KmgLoaderCompatHarness.CopyFailure
 {
     /// <summary>
-    /// Named like Call of the Wild's multi-class DC calculator but without its StatType field, so the product's
-    /// progression copy is created and its configuration throws (an isolated donor component, never live).
+    /// Named like Call of the Wild's multi-class DC calculator, but an unrelated type with an incomplete
+    /// contract. The isolated probe verifies that it is rejected without cloning it.
     /// </summary>
     public sealed class ContextCalculateAbilityParamsBasedOnClasses : ContextAbilityParamsCalculator
     {

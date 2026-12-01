@@ -153,6 +153,8 @@ namespace KmgLoaderCompatHarness
                 grantPool.RestoreAmount = true;
                 feature.ComponentsArray = new BlueprintComponent[] { grantPool, grant };
                 registration.Invoke(null, new object[] { feature, pair.Item2, pair.Item3 });
+                if (pair.Item1 == ValidFeature)
+                    registration.Invoke(null, new object[] { feature, broken, pair.Item3 });
             }
             if (checkConditional) AddConditional(__instance, registration, ability,
                 (BlueprintFeature)__instance.BlueprintsByAssetId[ValidFeature], requiredA);
