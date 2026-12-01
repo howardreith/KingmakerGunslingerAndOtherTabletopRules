@@ -63,6 +63,7 @@ namespace KingmakerGunslinger.RuntimeTesting
             private const BindingFlags Members = BindingFlags.Instance |
                 BindingFlags.Public | BindingFlags.NonPublic;
             private readonly ExpandedSummoningCorrectionFixture _fixture;
+            private readonly Player _clockOwner;
             private readonly TimeSpan _timeBefore;
             private readonly float _step;
             private readonly bool _frameSynchronous;
@@ -94,7 +95,8 @@ namespace KingmakerGunslinger.RuntimeTesting
                 _frameSynchronous = frameSynchronous;
                 _lifeTick = lifeTick;
                 _fixture = fixture ?? throw new ArgumentNullException("fixture");
-                _timeBefore = Game.Instance.Player.GameTime;
+                _clockOwner = Game.Instance.Player;
+                _timeBefore = _clockOwner.GameTime;
                 _tickAction = typeof(UnitActionController).GetMethod(
                     "TickOnUnit", Members);
                 if (_tickAction == null)
@@ -114,6 +116,8 @@ namespace KingmakerGunslinger.RuntimeTesting
             internal void Pulse(Func<bool> ownedFixtureMode = null)
             {
                 if (_disposed || Game.Instance.IsPaused) return;
+                if (!ReferenceEquals(Game.Instance.Player, _clockOwner))
+                    throw new InvalidOperationException("The request-local clock player changed before its pulse.");
                 _tickGate?.AssertManualPulseAllowed();
                 float step = _frameSynchronous ? Time.deltaTime : _step;
                 if (float.IsNaN(step) || float.IsInfinity(step) || step < 0f || step > 1f)
@@ -130,7 +134,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                 TimeController time = Game.Instance.TimeController;
                 float delta = time.DeltaTime;
                 float gameDelta = time.GameDeltaTime;
-                double started = Game.Instance.Player.GameTime.TotalSeconds;
+                double started = _clockOwner.GameTime.TotalSeconds;
                 modes.Push(_tickMode);
                 try
                 {
@@ -166,7 +170,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                     }
                     else
                     {
-                        Game.Instance.Player.GameTime +=
+                        _clockOwner.GameTime +=
                             TimeSpan.FromSeconds(step);
                     }
                     foreach (UnitEntityData unit in tickUnits)
@@ -195,7 +199,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                         }
                     }
                     Pulses++;
-                    AdvancedSeconds += Game.Instance.Player.GameTime
+                    AdvancedSeconds += _clockOwner.GameTime
                         .TotalSeconds - started;
                 }
                 finally
@@ -290,12 +294,12 @@ namespace KingmakerGunslinger.RuntimeTesting
             {
                 if (_disposed) return;
                 _disposed = true;
-                try { Game.Instance.Player.GameTime = _timeBefore; }
-                finally { _tickGate?.Dispose(); }
-                Restored = Game.Instance.Player.GameTime == _timeBefore && (_tickGate == null || _tickGate.Restored);
+                Restored = ExpandedSummoningNativeProfilePolicy.RestoreFixtureClock(_clockOwner, () => Game.Instance?.Player,
+                    _timeBefore, player => player.GameTime, (player, time) => player.GameTime = time, () => _tickGate?.Dispose()) &&
+                    (_tickGate == null || _tickGate.Restored);
                 if (!Restored)
                     throw new InvalidOperationException(
-                        "Sprint 22 request-local GameTime did not restore.");
+                        "Sprint 22 request-local GameTime or its tick hooks did not restore to the admitted player.");
             }
 
             private sealed class Sprint22Cooldowns :

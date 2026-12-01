@@ -46,7 +46,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                     modes.Zip(before, (actual, prior) => ReferenceEquals(actual, prior)).All(same => same);
                 var liveDialog = game.DialogController;
                 bool sameNarrative = ReferenceEquals(liveDialog, dialog) && ReferenceEquals(liveDialog?.Dialog, admittedDialog);
-                bool checkOverlay = !interior && (boundary == "intake" || boundary == "fixture setup");
+                bool checkOverlay = !interior;
                 bool overlayAbsent = !checkOverlay || (sameWorld && sameMode && sameNarrative && Cleanup2NoNarrativeOverlay());
                 bool narrativeAdmitted = ExpandedSummoningNativeProfilePolicy.KytonNarrativeAdmitted(
                     phase, liveDialog != null, liveDialog?.Dialog?.AssetGuid, overlayAbsent);

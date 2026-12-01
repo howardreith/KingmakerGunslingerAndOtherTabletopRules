@@ -230,7 +230,7 @@ namespace KingmakerGunslinger.RuntimeTesting
             observer.ObserveWeaponContact = rule => {
                 if (!ReferenceEquals(rule.Target, target)) return;
                 try {
-                    if (kytonOwnership != null && !kytonOwnership.AllowContact(() => mode.Current && Cleanup2NoNarrativeOverlay()))
+                    if (kytonOwnership != null && !kytonOwnership.AllowNativeDefault("weapon-contact", () => mode.Current))
                     {
                         receipt[key + "-contact-interruption"] = kytonOwnership.Interruption;
                         return;

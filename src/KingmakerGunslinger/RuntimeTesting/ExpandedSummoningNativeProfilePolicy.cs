@@ -519,16 +519,46 @@ namespace KingmakerGunslinger.RuntimeTesting
                 return continues;
             }
 
-            internal bool AllowContact(Func<bool> ownsNativeDefault)
+            internal bool AllowNativeDefault(string boundary, Func<bool> ownsNativeDefault)
             {
-                if (!Current("weapon-contact fixture")) return false;
+                if (!Current(boundary + " fixture")) return false;
                 bool ownsDefault = false;
                 try
                 {
                     ownsDefault = ownsNativeDefault();
                     return ownsDefault;
                 }
-                finally { if (!ownsDefault) Interruption = "weapon-contact native Default"; }
+                finally { if (!ownsDefault) Interruption = boundary + " native Default"; }
+            }
+        }
+
+        internal static bool RestoreFixtureClock<T>(T owner, Func<T> current, TimeSpan intake,
+            Func<T, TimeSpan> read, Action<T, TimeSpan> write, Action releaseHooks) where T : class
+        {
+            bool restored = false;
+            try
+            {
+                if (ReferenceEquals(owner, current()))
+                {
+                    write(owner, intake);
+                    restored = read(owner) == intake;
+                }
+            }
+            finally { releaseHooks(); }
+            return restored && ReferenceEquals(owner, current());
+        }
+
+        internal static T CompleteFixtureSetup<T>(Func<T> setup, Action releasePartial)
+        {
+            try { return setup(); }
+            catch (Exception setupError)
+            {
+                try { releasePartial(); }
+                catch (Exception cleanupError)
+                {
+                    throw new AggregateException("Partial fixture construction and cleanup failed.", setupError, cleanupError);
+                }
+                throw;
             }
         }
     }

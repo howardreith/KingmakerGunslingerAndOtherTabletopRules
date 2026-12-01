@@ -93,7 +93,7 @@ namespace KingmakerGunslinger.DomainTests
                 var effects = new List<string>();
                 Action contact = () =>
                 {
-                    if (ownership.AllowContact(() => nativeDefault))
+                    if (ownership.AllowNativeDefault("weapon-contact", () => nativeDefault))
                         effects.Add("contact capture");
                 };
                 contact();
@@ -109,6 +109,118 @@ namespace KingmakerGunslinger.DomainTests
                     effects.SequenceEqual(new[] { "contact capture" }),
                     "The first loss survives mode recovery, suppresses another callback and follow-through, and reaches the phase failure boundary.");
             }
+        }
+
+        internal static void OutdoorOverlayLossStaysTerminal()
+        {
+            foreach (string phase in ComparisonPhases().Skip(1))
+            foreach (string panel in new[] { "book", "interchapter" })
+            {
+                string visiblePanel = null;
+                var ownership = new KytonOwnership(phase, _ =>
+                    ExpandedSummoningNativeProfilePolicy.KytonNarrativeAdmitted(phase, true, null, visiblePanel == null));
+                ownership.Require("intake");
+                ownership.BeginSetup(() => true);
+                int clocks = 0, samples = 0;
+                Action step = () => ownership.Step(() => clocks++, () => { samples++; return true; });
+                step();
+                visiblePanel = panel;
+                AssertModeFailure(phase, step);
+                visiblePanel = null;
+                AssertModeFailure(phase, step);
+                Assertions.True(clocks == 1 && samples == 1 && ownership.Interruption == "before clock",
+                    "A new overlay refuses the next effect even with the established mode and empty dialog. Closing it cannot resume sampling.");
+            }
+        }
+
+        internal static void TickLeaseObeysTheFirstInterruption()
+        {
+            foreach (string phase in ComparisonPhases().Skip(1))
+            foreach (bool lossFirstSeenByContact in new[] { true, false })
+            {
+                bool current = true;
+                var ownership = new KytonOwnership(phase, _ => true);
+                int ticks = 0;
+                Action tick = () =>
+                {
+                    if (ownership.AllowNativeDefault("native tick", () => current)) ticks++;
+                };
+                tick();
+                current = false;
+                if (lossFirstSeenByContact)
+                    Assertions.True(!ownership.AllowNativeDefault("weapon-contact", () => current), "The contact observes the lost lease.");
+                else tick();
+                current = true;
+                tick();
+                AssertModeFailure(phase, () => ownership.Step(() => ticks++, () => true));
+                Assertions.True(ticks == 1 && ownership.Interruption ==
+                    (lossFirstSeenByContact ? "weapon-contact native Default" : "native tick native Default"),
+                    "The real lease predicate retains the original refusal and suppresses a tick before the next guarded poll.");
+            }
+        }
+
+        internal static void ClockCleanupPreservesReplacement()
+        {
+            var intake = TimeSpan.FromSeconds(12);
+            var admitted = new TestClock { Time = TimeSpan.FromSeconds(18) };
+            var replacement = new TestClock { Time = TimeSpan.FromSeconds(89) };
+            var active = replacement;
+            int hooks = 1;
+            Func<bool> dispose = () => ExpandedSummoningNativeProfilePolicy.RestoreFixtureClock(admitted, () => active, intake,
+                player => player.Time, (player, value) => player.Time = value, () => hooks--);
+            Assertions.True(!dispose() && replacement.Time.TotalSeconds == 89 && admitted.Time.TotalSeconds == 18 && hooks == 0,
+                "A different current player prevents a time write and keeps the verdict false, while hook release still runs.");
+            active = admitted;
+            hooks = 1;
+            Assertions.True(dispose() && admitted.Time == intake && replacement.Time.TotalSeconds == 89 && hooks == 0,
+                "The exact original player gets its initial clock, with the foreign player and time left alone.");
+        }
+
+        internal static void PartialSetupReleasesOwnedResources()
+        {
+            foreach (bool acquiredCaster in new[] { false, true })
+            {
+                bool hook = false, capture = false, caster = false;
+                int releases = 0;
+                var failure = new InvalidOperationException(acquiredCaster ? "missing caster view" : "post-hook setup failure");
+                try
+                {
+                    ExpandedSummoningNativeProfilePolicy.CompleteFixtureSetup<int>(() =>
+                    {
+                        hook = capture = true;
+                        caster = acquiredCaster;
+                        throw failure;
+                    }, () =>
+                    {
+                        releases++;
+                        hook = capture = false;
+                        if (caster) caster = false;
+                    });
+                    throw new InvalidOperationException("Expected the original setup failure.");
+                }
+                catch (InvalidOperationException error) when (ReferenceEquals(error, failure))
+                {
+                    Assertions.True(releases == 1 && !hook && !capture && !caster,
+                        "The same constructor failure boundary performs one release and rethrows the original setup error.");
+                }
+            }
+            var setupError = new InvalidOperationException("setup");
+            var cleanupError = new InvalidOperationException("cleanup");
+            try
+            {
+                ExpandedSummoningNativeProfilePolicy.CompleteFixtureSetup<int>(() => { throw setupError; }, () => { throw cleanupError; });
+                throw new InvalidOperationException("Expected both setup and cleanup errors.");
+            }
+            catch (AggregateException error)
+            {
+                Assertions.True(error.InnerExceptions.SequenceEqual(new[] { setupError, cleanupError }),
+                    "A cleanup failure is preserved without masking the original setup failure.");
+            }
+        }
+
+        private sealed class TestClock
+        {
+            internal TimeSpan Time;
         }
 
         private static string[] ComparisonPhases() => new[] {

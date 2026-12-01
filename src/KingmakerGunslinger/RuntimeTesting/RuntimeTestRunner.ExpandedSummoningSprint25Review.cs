@@ -131,25 +131,26 @@ namespace KingmakerGunslinger.RuntimeTesting
                 _sprint25Steps = null;
                 _kytonComparisonMode = null;
                 _sprint25WaitingForUnityAppearance = false;
-                if (_sprint25Fixture != null)
+                var fixture = _sprint25Fixture;
+                var clock = _sprint25Clock;
+                _sprint25Fixture = null;
+                _sprint25Clock = null;
+                if (fixture != null)
                 {
                     bool cleaned = false, clockRestored = false;
                     JObject cleanupReceipt = null;
                     try
                     {
-                        EndExpandedSummoningCorrectionFixture(_sprint25Fixture,
-                            out cleaned);
-                        cleanupReceipt = _sprint25Fixture.CleanupReceipt;
+                        EndExpandedSummoningCorrectionFixture(fixture, out cleaned);
+                        cleanupReceipt = fixture.CleanupReceipt;
                     }
                     finally
                     {
-                        if (_sprint25Clock != null)
+                        if (clock != null)
                         {
-                            _sprint25Clock.Dispose();
-                            clockRestored = _sprint25Clock.Restored;
-                            _sprint25Clock = null;
+                            clock.Dispose();
+                            clockRestored = clock.Restored;
                         }
-                        _sprint25Fixture = null;
                     }
                     Sprint25Check("fixture-restored", cleaned && clockRestored,
                         new JObject { ["referencesRestored"] = cleaned,
@@ -157,7 +158,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                             ["cleanup"] = cleanupReceipt },
                         "Original world, party, area references and request-local clock are restored.");
                 }
-                else { _sprint25Clock?.Dispose(); _sprint25Clock = null; }
+                else clock?.Dispose();
             }
         }
 

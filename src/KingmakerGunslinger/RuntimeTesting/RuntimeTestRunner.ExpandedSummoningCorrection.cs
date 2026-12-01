@@ -77,6 +77,11 @@ namespace KingmakerGunslinger.RuntimeTesting
                 OriginalAreas = new Dictionary<UnitEntityData, Kingmaker.EntitySystem.SceneEntitiesState>();
             internal object[] ExactStart;
             internal MethodInfo SummonRuleMethod;
+            internal Game IntakeGame;
+            internal Player IntakePlayer;
+            internal HarmonyInstance OwnedSummonCapture;
+            internal string OwnedSummonCaptureId;
+            internal bool SummonCaptureAttempted;
             internal readonly List<UnitEntityData> Created = new List<UnitEntityData>();
             // Sprint 7 recovery C3 (R1-F1): units whose retirement the Sprint 7 effects phase already requested (whether the
             // request threw or returned); they stay owned and accounted for, and this teardown does not request them again.
@@ -99,6 +104,8 @@ namespace KingmakerGunslinger.RuntimeTesting
             string casterName)
         {
             var fixture = new ExpandedSummoningCorrectionFixture();
+            fixture.IntakeGame = Game.Instance;
+            fixture.IntakePlayer = fixture.IntakeGame.Player;
             fixture.Blueprints = BlueprintBootstrap.Library.GetAllBlueprints()
                 .Where(value => value != null).ToArray();
             // State has Units.All, not an AllUnits member. A missing reflection
@@ -120,9 +127,6 @@ namespace KingmakerGunslinger.RuntimeTesting
             MethodInfo capturePostfix = typeof(RuntimeTestRunner).GetMethod(
                 "ExpandedSummoningRuleCapturePostfix",
                 BindingFlags.NonPublic | BindingFlags.Static);
-            _context.Harmony.Patch(fixture.SummonRuleMethod, null,
-                new HarmonyMethod(capturePostfix), null);
-            _expandedSummoningRuleCaptureActive = true;
             UnitEntityData areaAnchor = fixture.PartyBefore.OfType<UnitEntityData>()
                 .FirstOrDefault(value => value.HoldingState != null);
             if (areaAnchor == null)
@@ -130,8 +134,20 @@ namespace KingmakerGunslinger.RuntimeTesting
                     "The guarded working save has no party unit in an exact area state.");
             fixture.Scene = areaAnchor.HoldingState;
             bool cpuReferenceRequested = Cleanup2CharacterCpuReference.RequestAllowed(_request);
-            try
+            bool kyton = _kytonComparisonMode != null;
+            if (kyton && _expandedSummoningRuleCaptureActive)
+                throw new InvalidOperationException("Another summon-rule capture is already active.");
+            Func<ExpandedSummoningCorrectionFixture> construct = () =>
             {
+                if (kyton)
+                {
+                    fixture.OwnedSummonCaptureId = "KMG.KytonFixture." + Guid.NewGuid().ToString("N");
+                    fixture.OwnedSummonCapture = HarmonyInstance.Create(fixture.OwnedSummonCaptureId);
+                }
+                fixture.SummonCaptureAttempted = true;
+                (fixture.OwnedSummonCapture ?? _context.Harmony).Patch(fixture.SummonRuleMethod, null,
+                    new HarmonyMethod(capturePostfix), null);
+                _expandedSummoningRuleCaptureActive = true;
                 fixture.CasterBlueprint = UnityEngine.Object.Instantiate(
                     BlueprintRoot.Instance.DefaultPlayerCharacter);
                 fixture.CasterBlueprint.name = casterName;
@@ -168,27 +184,17 @@ namespace KingmakerGunslinger.RuntimeTesting
                 PlaceExpandedSummoningUnit(fixture.Caster, fixture.Caster.Position);
                 fixture.ExactStart = SnapshotReferences(fixture.SceneEntities);
                 return fixture;
-            }
-            catch (Exception constructionError)
+            };
+            if (!kyton && !cpuReferenceRequested) return construct();
+            return ExpandedSummoningNativeProfilePolicy.CompleteFixtureSetup(construct, () =>
             {
-                // The caller cannot own a fixture which was never returned.
-                // This new request-only lease must still release on partial
-                // construction, using only this fixture's positive references.
-                if (cpuReferenceRequested)
-                {
-                    try
-                    {
-                        if (fixture.SceneEntities != null && fixture.ExactStart == null)
-                            fixture.ExactStart = SnapshotReferences(fixture.SceneEntities);
-                        bool cleaned;
-                        EndExpandedSummoningCorrectionFixture(fixture, out cleaned);
-                        if (!cleaned) throw new InvalidOperationException("Partial CPU-reference fixture did not restore its exact census.");
-                    }
-                    catch (Exception cleanupError)
-                    { throw new AggregateException("CPU-reference fixture construction and cleanup failed.", constructionError, cleanupError); }
-                }
-                throw;
-            }
+                bool cleaned;
+                EndExpandedSummoningCorrectionFixture(fixture, out cleaned, partial: true);
+                if (kyton)
+                    Sprint25Check("partial-fixture-released", cleaned, fixture.CleanupReceipt,
+                        "The exact partial summon hook, capture flag and acquired caster are accounted for.");
+                if (!cleaned) throw new InvalidOperationException("Partial fixture did not restore its exact census.");
+            });
         }
 
         /// <summary>
@@ -263,10 +269,13 @@ namespace KingmakerGunslinger.RuntimeTesting
         }
 
         private void EndExpandedSummoningCorrectionFixture(
-            ExpandedSummoningCorrectionFixture fixture, out bool cleaned)
+            ExpandedSummoningCorrectionFixture fixture, out bool cleaned, bool partial = false)
         {
             cleaned = false;
             if (fixture == null) return;
+            bool mayDrain = fixture.OwnedSummonCapture == null ||
+                (ReferenceEquals(Game.Instance, fixture.IntakeGame) &&
+                    ReferenceEquals(fixture.IntakeGame.Player, fixture.IntakePlayer));
             try
             {
                 foreach (UnitEntityData unit in Sprint7ObserverPolicy.FixtureTeardownCandidates(fixture.Created, fixture.RetirementAttempted))
@@ -275,7 +284,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                     fixture.Hostile.Destroy();
                 if (fixture.HostileBlueprint != null)
                     UnityEngine.Object.Destroy(fixture.HostileBlueprint);
-                if (fixture.SceneEntities != null)
+                if (mayDrain && fixture.SceneEntities != null && fixture.ExactStart != null)
                     DrainExpandedSummoningDestroyQueue(fixture.SceneEntities, fixture.ExactStart);
             }
             finally
@@ -293,11 +302,26 @@ namespace KingmakerGunslinger.RuntimeTesting
                     catch (Exception evidenceError)
                     { cpuReleaseError = cpuReleaseError == null ? evidenceError : new AggregateException(cpuReleaseError, evidenceError); }
                 }
-                _expandedSummoningRuleCaptureActive = false;
-                ExpandedSummoningRuleCapture.Clear();
-                if (fixture.SummonRuleMethod != null)
-                    _context.Harmony.Unpatch(fixture.SummonRuleMethod, HarmonyPatchType.All,
-                        _context.ModId);
+                Exception hookReleaseError = null;
+                if (fixture.SummonCaptureAttempted)
+                {
+                    _expandedSummoningRuleCaptureActive = false;
+                    ExpandedSummoningRuleCapture.Clear();
+                    try
+                    {
+                        if (fixture.OwnedSummonCapture != null)
+                        {
+                            fixture.OwnedSummonCapture.Unpatch(fixture.SummonRuleMethod, HarmonyPatchType.Postfix,
+                                fixture.OwnedSummonCaptureId);
+                            var remaining = fixture.OwnedSummonCapture.GetPatchInfo(fixture.SummonRuleMethod);
+                            if (remaining != null && remaining.Postfixes.Any(patch => patch.owner == fixture.OwnedSummonCaptureId))
+                                throw new InvalidOperationException("The request-owned summon hook remains installed.");
+                        }
+                        else
+                            _context.Harmony.Unpatch(fixture.SummonRuleMethod, HarmonyPatchType.All, _context.ModId);
+                    }
+                    catch (Exception error) { hookReleaseError = error; }
+                }
                 // Destroy only actors actually owned by this fixture. An
                 // unexpected new native unit is a failed census, not permission
                 // to destroy it. Never infer ownership from a missing snapshot.
@@ -310,7 +334,8 @@ namespace KingmakerGunslinger.RuntimeTesting
                     if (unit.IsInState) unit.Destroy();
                     else unit.Dispose();
                 }
-                Game.Instance.EntityDestroyer.Tick();
+                if (mayDrain && (!partial || fixture.Caster != null))
+                    fixture.IntakeGame.EntityDestroyer.Tick();
                 // An optional private fixture faction outlives all of its actors.
                 // Ordinary correction fixtures borrow their faction and leave this null.
                 if (fixture.OwnedHostileFaction != null)
@@ -339,16 +364,20 @@ namespace KingmakerGunslinger.RuntimeTesting
                     ["partyAfter"] = partyAfter.Length,
                     ["partyExact"] = partyExact,
                     ["areaChanges"] = new JArray(areaChanges),
+                    ["captureHookReleased"] = hookReleaseError == null,
+                    ["captureActive"] = _expandedSummoningRuleCaptureActive,
                     ["casterAbsent"] = fixture.Caster == null || !ContainsReference(fixture.AllUnits, fixture.Caster),
                     // A unit whose retirement was already attempted elsewhere and that is still present is an extra unit above.
                     ["retirementAttemptedElsewhere"] = new JArray(fixture.RetirementAttempted.Where(value => value != null)
                         .Select(value => (object)(value.UniqueId + ":destroyed=" + value.Destroyed)).ToArray())
                 };
-                cleaned = cpuReleaseError == null && unitsExact && partyExact &&
+                cleaned = cpuReleaseError == null && hookReleaseError == null && unitsExact && partyExact &&
                     areaChanges.Length == 0 &&
                     (bool)fixture.CleanupReceipt["casterAbsent"];
                 if (cpuReleaseError != null)
                     throw new InvalidOperationException("Exact CPU-reference lease teardown failed.", cpuReleaseError);
+                if (hookReleaseError != null)
+                    throw new InvalidOperationException("The request summon capture hook did not release.", hookReleaseError);
             }
         }
 
