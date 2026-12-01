@@ -91,10 +91,10 @@ namespace KingmakerGunslinger.TurnUndead
             var result = new TurnUndeadCotwPublication { Availability = "present " + version };
             try
             {
-                foreach (TurnUndeadSourceBlueprints source in set.Sources)
+                foreach (TurnUndeadSourceBlueprints source in set.Sources.Where(value => value.HasSpendingContract))
                 {
                     var route = set.Routes.FirstOrDefault(candidate => candidate.Direct == source.Direct);
-                    result.PlaceMenuChild(source, route?.HasIndependentAlternateGrant != true);
+                    result.PlaceMenuChild(source, hideDirect: route == null);
                 }
                 result.PlaceRegisteredMenus(set);
                 foreach (string name in DcBonusFields) result.AppendDcBonus(engine, name, set);
@@ -207,7 +207,18 @@ namespace KingmakerGunslinger.TurnUndead
             _evidence.Add(source.Contract.Key + ":menu=" + wrapper.AssetGuid + ":" + wrapper.name +
                 ";variants=" + (before == null ? 0 : before.Length) + "->" + component.Variants.Length +
                 (hideDirect ? ";direct-hidden" : ";direct-conditional"));
-            if (source.ExtraMenuChild != null) PlaceExtraChild(source, wrapper, component);
+            if (source.ExtraMenuChild != null)
+            {
+                int checkpoint = _undo.Count;
+                int evidenceCheckpoint = _evidence.Count;
+                try { PlaceExtraChild(source, wrapper, component); }
+                catch (Exception exception)
+                {
+                    RollbackTo(checkpoint);
+                    _evidence.RemoveRange(evidenceCheckpoint, _evidence.Count - evidenceCheckpoint);
+                    TurnUndeadDiagnostics.Warning("cotw.extra-menu-unavailable", exception.Message);
+                }
+            }
         }
 
         private void PlaceExtraChild(TurnUndeadSourceBlueprints source, BlueprintAbility wrapper, AbilityVariants component)

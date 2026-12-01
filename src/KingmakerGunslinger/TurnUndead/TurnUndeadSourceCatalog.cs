@@ -119,6 +119,7 @@ namespace KingmakerGunslinger.TurnUndead
         /// a matching paladin child that spends that pool; it exists only when CotW defines the
         /// route (no pool is created, refilled or borrowed).
         /// </summary>
+        internal const string PaladinExtraHealGuid = "f90d7ae6ed8b480cb72a93689bb8d88d";
         internal const string PaladinExtraHarmGuid = "c2d7e09fb9484d09932e62b6ed8339d1";
         internal const string PaladinExtraResourceGuid = "e5995b0657a841f993052fdb1cc566dd";
         internal const int PaladinExtraCost = 1;
