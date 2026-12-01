@@ -138,21 +138,20 @@ namespace KmgLoaderCompatHarness
             other.ComponentsArray = Array.Empty<BlueprintComponent>();
             var row = new JArray();
             result["temporarySpirit"] = new JObject { ["timeline"] = row, ["source"] = channel.AssetGuid,
-                ["fixture"] = "A timed native buff grants the installed Shaman Life channel to the disposable player. The native hotbar holds its Turn action and a separate Oracle channel remains funded." };
+                ["fixture"] = "A timed native buff grants the installed Shaman Life channel to the disposable player. The test releases that carrier through the native buff collection, as when switching a temporary grant. The native hotbar holds its Turn action and a separate Oracle channel remains funded." };
             var direct = RouteAction(shamanHarm.AssetGuid, "Direct");
             var child = RouteAction(shamanHarm.AssetGuid, "Child");
             var buffs = unit.Descriptor.Buffs;
             AbilityData old = null;
             try
             {
-                buffs.AddBuff(life, unit, TimeSpan.FromSeconds(9));
+                buffs.AddBuff(life, unit, TimeSpan.FromMinutes(1));
                 var current = buffs.GetBuff(life);
                 if (current == null || !current.Active || current.EndTime <= Game.Instance.TimeController.GameTime)
                 {
                     problems.Add("The native buff collection did not contain the active timed Life carrier.");
                     yield break;
                 }
-                double expiry = current.EndTime.TotalSeconds;
                 unit.Descriptor.Resources.Restore(shamanPool);
                 old = AcquiredDonor(unit, child);
                 if (old == null)
@@ -167,15 +166,15 @@ namespace KmgLoaderCompatHarness
                     problems.Add("The hotbar did not pin the granted temporary-spirit Turn action.");
                     yield break;
                 }
-                foreach (object step in Settle(0, 18, () => buffs.GetBuff(life) == null)) yield return step;
-                var expired = SpiritPhase("expired", unit, channel, direct, old, oraclePool);
-                expired["carrierRemoved"] = buffs.GetBuff(life) == null;
-                expired["carrierEndSeconds"] = expiry;
-                expired["observedSeconds"] = Now;
-                row.Add(expired);
-                if (!(bool)expired["carrierRemoved"] || Now < expiry)
+                buffs.RemoveFact(current);
+                yield return null;
+                var removed = SpiritPhase("carrier-released", unit, channel, direct, old, oraclePool);
+                removed["carrierRemoved"] = buffs.GetBuff(life) == null;
+                removed["carrierDisposed"] = current.IsDisposed;
+                row.Add(removed);
+                if (!(bool)removed["carrierRemoved"] || !(bool)removed["carrierDisposed"])
                 {
-                    problems.Add("The native clock did not expire the timed carrier.");
+                    problems.Add("The native collection did not release the temporary carrier.");
                     yield break;
                 }
                 int before = unit.Descriptor.Resources.GetResourceAmount(oraclePool);
