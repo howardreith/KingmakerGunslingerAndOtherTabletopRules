@@ -1,0 +1,41 @@
+{
+  "baselineSource": "832fdac4a3128a7b926ed1222acade78030f5a97",
+  "files": [
+    {
+      "path": "assets/sprint14-insects/giant-ant-worker-mesh.json",
+      "baselineSha256": "e6e3df7b477170b1f80bbd7ceefdfe573a6d31a3d70832fb4cb64e22841500fb",
+      "candidateSha256": "e6e3df7b477170b1f80bbd7ceefdfe573a6d31a3d70832fb4cb64e22841500fb",
+      "sameBytes": true
+    },
+    {
+      "path": "assets/sprint14-insects/giant-ant-worker-albedo.png",
+      "baselineSha256": "3e6ff6272b8ac0c8f348cfe3f2b535f18e545cbde72669744448db8439c8c4f6",
+      "candidateSha256": "3e6ff6272b8ac0c8f348cfe3f2b535f18e545cbde72669744448db8439c8c4f6",
+      "sameBytes": true
+    },
+    {
+      "path": "assets/sprint14-insects/giant-ant-soldier-mesh.json",
+      "baselineSha256": "0eb9a2ea895477581ef18dc0af05f6b3d9b645e071418c4ab121e34f16048d1a",
+      "candidateSha256": "0eb9a2ea895477581ef18dc0af05f6b3d9b645e071418c4ab121e34f16048d1a",
+      "sameBytes": true
+    },
+    {
+      "path": "assets/sprint14-insects/giant-ant-soldier-albedo.png",
+      "baselineSha256": "5a9cad953ff2e7a48a8b65593e9d339e534522935cf24fc81e7a5f0570477e27",
+      "candidateSha256": "5a9cad953ff2e7a48a8b65593e9d339e534522935cf24fc81e7a5f0570477e27",
+      "sameBytes": true
+    },
+    {
+      "path": "assets/sprint14-insects/giant-ant-drone-mesh.json",
+      "baselineSha256": "2aa85130a354e498acb17bb3663d21618eb6f1248cf67cd16f02ce20496f86e8",
+      "candidateSha256": "2aa85130a354e498acb17bb3663d21618eb6f1248cf67cd16f02ce20496f86e8",
+      "sameBytes": true
+    },
+    {
+      "path": "assets/sprint14-insects/giant-ant-drone-albedo.png",
+      "baselineSha256": "da736fab11db986088e324aa533a1feba2a20f22270b568f94dc801a0a567f30",
+      "candidateSha256": "da736fab11db986088e324aa533a1feba2a20f22270b568f94dc801a0a567f30",
+      "sameBytes": true
+    }
+  ]
+}

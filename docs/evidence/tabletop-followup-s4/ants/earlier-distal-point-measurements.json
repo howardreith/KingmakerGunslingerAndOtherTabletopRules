@@ -1,0 +1,1228 @@
+{
+  "session": "20261201T084225Z-owner-0.33.0-tabletop-s4-ant-foot-contact-r03",
+  "exactSource": "c2f0f09364fa1eedcd8835f5aad6f858ffa4311d",
+  "gameVersion": "2.1.7b",
+  "admission": {
+    "mode": "development",
+    "version": "0.0.199",
+    "producerCommit": "c2f0f09364fa1eedcd8835f5aad6f858ffa4311d",
+    "releaseTag": null,
+    "packageSha256": "b7daac47f0e593f792874bdcdf691222fbfbfe60613eca1d4434edfd9f051af2",
+    "dllSha256": "06dc36b3674cefc3c36e2077c5f6c6404e34aeccab8129c55b62a92cac1592b0",
+    "dllMvid": "9eb1af61-52da-4ee1-8326-be97183b1dcd"
+  },
+  "profile": "owner-0.33.0",
+  "sessionSummarySha256": "7b0f6750ec1d433c9b23a51c97ba59b303cf18a9b11f0c2c4fd6c83bc85ac3bb",
+  "runtimeResultSha256": "2ac846d53619af2a063149261146eca67e992eeb4b2f1f9f595f54a2a158825d",
+  "selectedGroundProximityBandMeters": 0.05,
+  "groundProximityMeaning": "Analysis band on measured baked geometry and native ground, not an engine contact event.",
+  "overallResult": "FAIL",
+  "assertionCounts": {
+    "PASS": 21,
+    "FAIL": 1
+  },
+  "failureNames": [
+    "expanded-summoning-ant-foot-contact-giant-ant-soldier"
+  ],
+  "variants": {
+    "worker": {
+      "originalFootTraceSha256": "01ef486a6f7768f620227f2a5a398918f54c2fd028d8e16d4acc9fc0e30897e3",
+      "phases": {
+        "standing": {
+          "sampleCount": 1,
+          "qualifyingMovementOrStandingCount": 1,
+          "validMeasuredFrames": 1,
+          "unavailable": [],
+          "bothSidesNearGroundFrames": 0,
+          "widestBothSidesNearGroundMeters": null,
+          "selectedFrameAnchors": [
+            {
+              "frame": 0,
+              "root": [
+                8.950837,
+                -6.00000238,
+                -9.337016
+              ],
+              "velocity": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "footHeights": {
+                "L_Foot0": 0.139696121,
+                "L_Foot1": 0.184408188,
+                "L_Foot2": 0.162148476,
+                "R_Foot0": 0.138244629,
+                "R_Foot1": 0.189921856,
+                "R_Foot2": 0.164649963
+              },
+              "footLateral": {
+                "L_Foot0": -0.452275366,
+                "L_Foot1": -0.7708904,
+                "L_Foot2": -0.853471339,
+                "R_Foot0": 0.443820864,
+                "R_Foot1": 0.809071,
+                "R_Foot2": 0.853527963
+              }
+            }
+          ],
+          "legs": {
+            "L_Foot0": {
+              "vertexIndex": 778,
+              "minHeight": 0.139696121,
+              "maxHeight": 0.139696121,
+              "medianLateral": -0.452275366,
+              "nearSurfaceCount": 0,
+              "medianNearSurfaceLateral": null,
+              "tarsusToFootBoneMeters": [
+                0.19644854501828282,
+                0.19644854501828282
+              ]
+            },
+            "L_Foot1": {
+              "vertexIndex": 829,
+              "minHeight": 0.184408188,
+              "maxHeight": 0.184408188,
+              "medianLateral": -0.7708904,
+              "nearSurfaceCount": 0,
+              "medianNearSurfaceLateral": null,
+              "tarsusToFootBoneMeters": [
+                0.2644783793823575,
+                0.2644783793823575
+              ]
+            },
+            "L_Foot2": {
+              "vertexIndex": 888,
+              "minHeight": 0.162148476,
+              "maxHeight": 0.162148476,
+              "medianLateral": -0.853471339,
+              "nearSurfaceCount": 0,
+              "medianNearSurfaceLateral": null,
+              "tarsusToFootBoneMeters": [
+                0.2945044743531066,
+                0.2945044743531066
+              ]
+            },
+            "R_Foot0": {
+              "vertexIndex": 492,
+              "minHeight": 0.138244629,
+              "maxHeight": 0.138244629,
+              "medianLateral": 0.443820864,
+              "nearSurfaceCount": 0,
+              "medianNearSurfaceLateral": null,
+              "tarsusToFootBoneMeters": [
+                0.21322479395477809,
+                0.21322479395477809
+              ]
+            },
+            "R_Foot1": {
+              "vertexIndex": 548,
+              "minHeight": 0.189921856,
+              "maxHeight": 0.189921856,
+              "medianLateral": 0.809071,
+              "nearSurfaceCount": 0,
+              "medianNearSurfaceLateral": null,
+              "tarsusToFootBoneMeters": [
+                0.2754142073222453,
+                0.2754142073222453
+              ]
+            },
+            "R_Foot2": {
+              "vertexIndex": 605,
+              "minHeight": 0.164649963,
+              "maxHeight": 0.164649963,
+              "medianLateral": 0.853527963,
+              "nearSurfaceCount": 0,
+              "medianNearSurfaceLateral": null,
+              "tarsusToFootBoneMeters": [
+                0.3084353016718672,
+                0.3084353016718672
+              ]
+            }
+          }
+        },
+        "move-out": {
+          "sampleCount": 36,
+          "qualifyingMovementOrStandingCount": 34,
+          "validMeasuredFrames": 34,
+          "unavailable": [],
+          "bothSidesNearGroundFrames": 0,
+          "widestBothSidesNearGroundMeters": null,
+          "selectedFrameAnchors": [
+            {
+              "frame": 20,
+              "root": [
+                7.86935949,
+                -6.00000238,
+                -10.232605
+              ],
+              "velocity": [
+                -4.907528,
+                0.0,
+                -1.3026948
+              ],
+              "footHeights": {
+                "L_Foot0": 0.28128767,
+                "L_Foot1": 0.222430229,
+                "L_Foot2": 0.301507473,
+                "R_Foot0": 0.189171791,
+                "R_Foot1": 0.378407,
+                "R_Foot2": 0.188700676
+              },
+              "footLateral": {
+                "L_Foot0": -0.518820763,
+                "L_Foot1": -0.766633749,
+                "L_Foot2": -0.659303844,
+                "R_Foot0": 0.454572171,
+                "R_Foot1": 0.856164157,
+                "R_Foot2": 0.754554868
+              }
+            }
+          ],
+          "legs": {
+            "L_Foot0": {
+              "vertexIndex": 778,
+              "minHeight": 0.14088726,
+              "maxHeight": 0.2860608,
+              "medianLateral": -0.488036811,
+              "nearSurfaceCount": 0,
+              "medianNearSurfaceLateral": null,
+              "tarsusToFootBoneMeters": [
+                0.19731202695065,
+                0.3129080134195809
+              ]
+            },
+            "L_Foot1": {
+              "vertexIndex": 829,
+              "minHeight": 0.183903217,
+              "maxHeight": 0.392598629,
+              "medianLateral": -0.7819036545,
+              "nearSurfaceCount": 0,
+              "medianNearSurfaceLateral": null,
+              "tarsusToFootBoneMeters": [
+                0.2639348559497942,
+                0.36567112546749403
+              ]
+            },
+            "L_Foot2": {
+              "vertexIndex": 888,
+              "minHeight": 0.16024065,
+              "maxHeight": 0.349811077,
+              "medianLateral": -0.69470945,
+              "nearSurfaceCount": 0,
+              "medianNearSurfaceLateral": null,
+              "tarsusToFootBoneMeters": [
+                0.23965625742239352,
+                0.33742568507587073
+              ]
+            },
+            "R_Foot0": {
+              "vertexIndex": 492,
+              "minHeight": 0.137041092,
+              "maxHeight": 0.309954643,
+              "medianLateral": 0.45172095300000004,
+              "nearSurfaceCount": 0,
+              "medianNearSurfaceLateral": null,
+              "tarsusToFootBoneMeters": [
+                0.21243083865708953,
+                0.3151512946384131
+              ]
+            },
+            "R_Foot1": {
+              "vertexIndex": 548,
+              "minHeight": 0.192480087,
+              "maxHeight": 0.4132638,
+              "medianLateral": 0.8300662935,
+              "nearSurfaceCount": 0,
+              "medianNearSurfaceLateral": null,
+              "tarsusToFootBoneMeters": [
+                0.2788199814673381,
+                0.4021148511916156
+              ]
+            },
+            "R_Foot2": {
+              "vertexIndex": 605,
+              "minHeight": 0.16328001,
+              "maxHeight": 0.3464036,
+              "medianLateral": 0.7813827200000001,
+              "nearSurfaceCount": 0,
+              "medianNearSurfaceLateral": null,
+              "tarsusToFootBoneMeters": [
+                0.30381327315553736,
+                0.3535180646209873
+              ]
+            }
+          }
+        },
+        "move-back": {
+          "sampleCount": 36,
+          "qualifyingMovementOrStandingCount": 26,
+          "validMeasuredFrames": 26,
+          "unavailable": [],
+          "bothSidesNearGroundFrames": 0,
+          "widestBothSidesNearGroundMeters": null,
+          "selectedFrameAnchors": [
+            {
+              "frame": 20,
+              "root": [
+                5.347521,
+                -6.00000238,
+                -10.832305
+              ],
+              "velocity": [
+                3.26508927,
+                0.0,
+                1.39561462
+              ],
+              "footHeights": {
+                "L_Foot0": 0.1990366,
+                "L_Foot1": 0.39068222,
+                "L_Foot2": 0.175487041,
+                "R_Foot0": 0.275661469,
+                "R_Foot1": 0.2299881,
+                "R_Foot2": 0.3497758
+              },
+              "footLateral": {
+                "L_Foot0": -0.489682227,
+                "L_Foot1": -0.7801645,
+                "L_Foot2": -0.675127149,
+                "R_Foot0": 0.443749577,
+                "R_Foot1": 0.8266943,
+                "R_Foot2": 0.763141453
+              }
+            }
+          ],
+          "legs": {
+            "L_Foot0": {
+              "vertexIndex": 778,
+              "minHeight": 0.157081127,
+              "maxHeight": 0.28680706,
+              "medianLateral": -0.491800323,
+              "nearSurfaceCount": 0,
+              "medianNearSurfaceLateral": null,
+              "tarsusToFootBoneMeters": [
+                0.2702774599447948,
+                0.29615113295781853
+              ]
+            },
+            "L_Foot1": {
+              "vertexIndex": 829,
+              "minHeight": 0.180481434,
+              "maxHeight": 0.393006325,
+              "medianLateral": -0.7924441195,
+              "nearSurfaceCount": 0,
+              "medianNearSurfaceLateral": null,
+              "tarsusToFootBoneMeters": [
+                0.2845180094300533,
+                0.3669219002804574
+              ]
+            },
+            "L_Foot2": {
+              "vertexIndex": 888,
+              "minHeight": 0.159535885,
+              "maxHeight": 0.34800005,
+              "medianLateral": -0.6787026245000001,
+              "nearSurfaceCount": 0,
+              "medianNearSurfaceLateral": null,
+              "tarsusToFootBoneMeters": [
+                0.23954237516194285,
+                0.3128562773597625
+              ]
+            },
+            "R_Foot0": {
+              "vertexIndex": 492,
+              "minHeight": 0.179533,
+              "maxHeight": 0.3109293,
+              "medianLateral": 0.464641109,
+              "nearSurfaceCount": 0,
+              "medianNearSurfaceLateral": null,
+              "tarsusToFootBoneMeters": [
+                0.25152283819084104,
+                0.31556401778993415
+              ]
+            },
+            "R_Foot1": {
+              "vertexIndex": 548,
+              "minHeight": 0.223735332,
+              "maxHeight": 0.400061131,
+              "medianLateral": 0.843041301,
+              "nearSurfaceCount": 0,
+              "medianNearSurfaceLateral": null,
+              "tarsusToFootBoneMeters": [
+                0.3218688757054918,
+                0.39898272693791226
+              ]
+            },
+            "R_Foot2": {
+              "vertexIndex": 605,
+              "minHeight": 0.181640625,
+              "maxHeight": 0.3497758,
+              "medianLateral": 0.767171717,
+              "nearSurfaceCount": 0,
+              "medianNearSurfaceLateral": null,
+              "tarsusToFootBoneMeters": [
+                0.3035997756653632,
+                0.3536597560333631
+              ]
+            }
+          }
+        }
+      },
+      "nativeRows": {
+        "expanded-summoning-creature-review-giant-ant-worker": "PASS",
+        "expanded-summoning-original-view-giant-ant-worker": "PASS",
+        "expanded-summoning-refinement-sequences-giant-ant-worker": "PASS",
+        "expanded-summoning-ant-foot-contact-giant-ant-worker": "PASS",
+        "expanded-summoning-creature-review-cleanup-giant-ant-worker": "PASS",
+        "expanded-summoning-giant-ant-worker-owned-view-resources": "PASS"
+      }
+    },
+    "soldier": {
+      "originalFootTraceSha256": "246a2ce7882f6be7991187dcdc64ce9bff2b7ed6f873d112392433120cacf830",
+      "phases": {
+        "standing": {
+          "sampleCount": 1,
+          "qualifyingMovementOrStandingCount": 1,
+          "validMeasuredFrames": 1,
+          "unavailable": [],
+          "bothSidesNearGroundFrames": 0,
+          "widestBothSidesNearGroundMeters": null,
+          "selectedFrameAnchors": [
+            {
+              "frame": 0,
+              "root": [
+                8.950837,
+                -6.00000238,
+                -9.337016
+              ],
+              "velocity": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "footHeights": {
+                "L_Foot0": 0.13969183,
+                "L_Foot1": 0.184402466,
+                "L_Foot2": 0.162144184,
+                "R_Foot0": 0.1382389,
+                "R_Foot1": 0.189911842,
+                "R_Foot2": 0.164639473
+              },
+              "footLateral": {
+                "L_Foot0": -0.452276051,
+                "L_Foot1": -0.7708865,
+                "L_Foot2": -0.853467166,
+                "R_Foot0": 0.443816781,
+                "R_Foot1": 0.8090628,
+                "R_Foot2": 0.8535195
+              }
+            }
+          ],
+          "legs": {
+            "L_Foot0": {
+              "vertexIndex": 794,
+              "minHeight": 0.13969183,
+              "maxHeight": 0.13969183,
+              "medianLateral": -0.452276051,
+              "nearSurfaceCount": 0,
+              "medianNearSurfaceLateral": null,
+              "tarsusToFootBoneMeters": [
+                0.19644417638200137,
+                0.19644417638200137
+              ]
+            },
+            "L_Foot1": {
+              "vertexIndex": 845,
+              "minHeight": 0.184402466,
+              "maxHeight": 0.184402466,
+              "medianLateral": -0.7708865,
+              "nearSurfaceCount": 0,
+              "medianNearSurfaceLateral": null,
+              "tarsusToFootBoneMeters": [
+                0.2644716183388616,
+                0.2644716183388616
+              ]
+            },
+            "L_Foot2": {
+              "vertexIndex": 904,
+              "minHeight": 0.162144184,
+              "maxHeight": 0.162144184,
+              "medianLateral": -0.853467166,
+              "nearSurfaceCount": 0,
+              "medianNearSurfaceLateral": null,
+              "tarsusToFootBoneMeters": [
+                0.2944969526530631,
+                0.2944969526530631
+              ]
+            },
+            "R_Foot0": {
+              "vertexIndex": 508,
+              "minHeight": 0.1382389,
+              "maxHeight": 0.1382389,
+              "medianLateral": 0.443816781,
+              "nearSurfaceCount": 0,
+              "medianNearSurfaceLateral": null,
+              "tarsusToFootBoneMeters": [
+                0.21322001156202913,
+                0.21322001156202913
+              ]
+            },
+            "R_Foot1": {
+              "vertexIndex": 564,
+              "minHeight": 0.189911842,
+              "maxHeight": 0.189911842,
+              "medianLateral": 0.8090628,
+              "nearSurfaceCount": 0,
+              "medianNearSurfaceLateral": null,
+              "tarsusToFootBoneMeters": [
+                0.27540056864234413,
+                0.27540056864234413
+              ]
+            },
+            "R_Foot2": {
+              "vertexIndex": 621,
+              "minHeight": 0.164639473,
+              "maxHeight": 0.164639473,
+              "medianLateral": 0.8535195,
+              "nearSurfaceCount": 0,
+              "medianNearSurfaceLateral": null,
+              "tarsusToFootBoneMeters": [
+                0.3084224224393805,
+                0.3084224224393805
+              ]
+            }
+          }
+        },
+        "move-out": {
+          "sampleCount": 36,
+          "qualifyingMovementOrStandingCount": 35,
+          "validMeasuredFrames": 35,
+          "unavailable": [],
+          "bothSidesNearGroundFrames": 0,
+          "widestBothSidesNearGroundMeters": null,
+          "selectedFrameAnchors": [
+            {
+              "frame": 20,
+              "root": [
+                8.040834,
+                -6.00000238,
+                -9.131941
+              ],
+              "velocity": [
+                -3.04151344,
+                0.0,
+                -1.80619538
+              ],
+              "footHeights": {
+                "L_Foot0": 0.257674217,
+                "L_Foot1": 0.2076683,
+                "L_Foot2": 0.338993073,
+                "R_Foot0": 0.18057251,
+                "R_Foot1": 0.259758949,
+                "R_Foot2": 0.192338467
+              },
+              "footLateral": {
+                "L_Foot0": -0.5004285,
+                "L_Foot1": -0.771080256,
+                "L_Foot2": -0.6692137,
+                "R_Foot0": 0.48397696,
+                "R_Foot1": 0.8572845,
+                "R_Foot2": 0.7438328
+              }
+            }
+          ],
+          "legs": {
+            "L_Foot0": {
+              "vertexIndex": 794,
+              "minHeight": 0.151670456,
+              "maxHeight": 0.285357475,
+              "medianLateral": -0.492497772,
+              "nearSurfaceCount": 0,
+              "medianNearSurfaceLateral": null,
+              "tarsusToFootBoneMeters": [
+                0.20250670126442757,
+                0.3143682684024204
+              ]
+            },
+            "L_Foot1": {
+              "vertexIndex": 845,
+              "minHeight": -0.252914429,
+              "maxHeight": 0.3923278,
+              "medianLateral": -0.7819315,
+              "nearSurfaceCount": 0,
+              "medianNearSurfaceLateral": null,
+              "tarsusToFootBoneMeters": [
+                0.26419934320578775,
+                0.3666974477713197
+              ]
+            },
+            "L_Foot2": {
+              "vertexIndex": 904,
+              "minHeight": 0.0610742569,
+              "maxHeight": 0.3513608,
+              "medianLateral": -0.677349865,
+              "nearSurfaceCount": 0,
+              "medianNearSurfaceLateral": null,
+              "tarsusToFootBoneMeters": [
+                0.2397615036106179,
+                0.3394893480629841
+              ]
+            },
+            "R_Foot0": {
+              "vertexIndex": 508,
+              "minHeight": 0.137265682,
+              "maxHeight": 0.311850548,
+              "medianLateral": 0.45289135,
+              "nearSurfaceCount": 0,
+              "medianNearSurfaceLateral": null,
+              "tarsusToFootBoneMeters": [
+                0.212644772836037,
+                0.31375497236284533
+              ]
+            },
+            "R_Foot1": {
+              "vertexIndex": 564,
+              "minHeight": 0.220099926,
+              "maxHeight": 0.4106722,
+              "medianLateral": 0.8547682,
+              "nearSurfaceCount": 0,
+              "medianNearSurfaceLateral": null,
+              "tarsusToFootBoneMeters": [
+                0.29378694551457174,
+                0.4008443081952343
+              ]
+            },
+            "R_Foot2": {
+              "vertexIndex": 621,
+              "minHeight": 0.163752556,
+              "maxHeight": 0.357451439,
+              "medianLateral": 0.766114,
+              "nearSurfaceCount": 0,
+              "medianNearSurfaceLateral": null,
+              "tarsusToFootBoneMeters": [
+                0.30376866524662155,
+                0.3536921824804278
+              ]
+            }
+          }
+        },
+        "move-back": {
+          "sampleCount": 36,
+          "qualifyingMovementOrStandingCount": 33,
+          "validMeasuredFrames": 25,
+          "unavailable": [
+            {
+              "frame": 0,
+              "velocity": [
+                2.37994027,
+                0.0,
+                -2.62541747
+              ],
+              "observation": "exact-active-renderer-unavailable",
+              "inState": true,
+              "dead": false,
+              "rendererEnabled": [
+                false
+              ],
+              "exactBodyMesh": [
+                "KMG_giant-ant-soldier_Original"
+              ]
+            },
+            {
+              "frame": 2,
+              "velocity": [
+                -2.28591919,
+                0.0,
+                2.72391462
+              ],
+              "observation": "exact-active-renderer-unavailable",
+              "inState": true,
+              "dead": false,
+              "rendererEnabled": [
+                false
+              ],
+              "exactBodyMesh": [
+                "KMG_giant-ant-soldier_Original"
+              ]
+            },
+            {
+              "frame": 4,
+              "velocity": [
+                -1.69015408,
+                0.0,
+                3.053662
+              ],
+              "observation": "exact-active-renderer-unavailable",
+              "inState": true,
+              "dead": false,
+              "rendererEnabled": [
+                false
+              ],
+              "exactBodyMesh": [
+                "KMG_giant-ant-soldier_Original"
+              ]
+            },
+            {
+              "frame": 6,
+              "velocity": [
+                -1.22613835,
+                0.0,
+                3.30098915
+              ],
+              "observation": "exact-active-renderer-unavailable",
+              "inState": true,
+              "dead": false,
+              "rendererEnabled": [
+                false
+              ],
+              "exactBodyMesh": [
+                "KMG_giant-ant-soldier_Original"
+              ]
+            },
+            {
+              "frame": 8,
+              "velocity": [
+                -1.038167,
+                0.0,
+                3.38992953
+              ],
+              "observation": "exact-active-renderer-unavailable",
+              "inState": true,
+              "dead": false,
+              "rendererEnabled": [
+                false
+              ],
+              "exactBodyMesh": [
+                "KMG_giant-ant-soldier_Original"
+              ]
+            },
+            {
+              "frame": 10,
+              "velocity": [
+                -1.40001476,
+                0.0,
+                4.87903547
+              ],
+              "observation": "exact-active-renderer-unavailable",
+              "inState": true,
+              "dead": false,
+              "rendererEnabled": [
+                false
+              ],
+              "exactBodyMesh": [
+                "KMG_giant-ant-soldier_Original"
+              ]
+            },
+            {
+              "frame": 12,
+              "velocity": [
+                -1.37030911,
+                0.0,
+                4.8906
+              ],
+              "observation": "exact-active-renderer-unavailable",
+              "inState": true,
+              "dead": false,
+              "rendererEnabled": [
+                false
+              ],
+              "exactBodyMesh": [
+                "KMG_giant-ant-soldier_Original"
+              ]
+            },
+            {
+              "frame": 14,
+              "velocity": [
+                -1.35717213,
+                0.0,
+                4.89507341
+              ],
+              "observation": "exact-active-renderer-unavailable",
+              "inState": true,
+              "dead": false,
+              "rendererEnabled": [
+                false
+              ],
+              "exactBodyMesh": [
+                "KMG_giant-ant-soldier_Original"
+              ]
+            }
+          ],
+          "bothSidesNearGroundFrames": 0,
+          "widestBothSidesNearGroundMeters": null,
+          "selectedFrameAnchors": [
+            {
+              "frame": 20,
+              "root": [
+                4.362624,
+                -6.00000238,
+                -11.2184076
+              ],
+              "velocity": [
+                0.6909177,
+                0.0,
+                1.560633
+              ],
+              "footHeights": {
+                "L_Foot0": 0.25425148,
+                "L_Foot1": 0.205249786,
+                "L_Foot2": 0.331606865,
+                "R_Foot0": 0.180417538,
+                "R_Foot1": 0.253889084,
+                "R_Foot2": 0.192507744
+              },
+              "footLateral": {
+                "L_Foot0": -0.498521149,
+                "L_Foot1": -0.7733086,
+                "L_Foot2": -0.6713911,
+                "R_Foot0": 0.4868144,
+                "R_Foot1": 0.8576542,
+                "R_Foot2": 0.743434131
+              }
+            }
+          ],
+          "legs": {
+            "L_Foot0": {
+              "vertexIndex": 794,
+              "minHeight": 0.151864529,
+              "maxHeight": 0.2866621,
+              "medianLateral": -0.4977577,
+              "nearSurfaceCount": 0,
+              "medianNearSurfaceLateral": null,
+              "tarsusToFootBoneMeters": [
+                0.27020787600649354,
+                0.29610656680027
+              ]
+            },
+            "L_Foot1": {
+              "vertexIndex": 845,
+              "minHeight": 0.1796999,
+              "maxHeight": 0.3910613,
+              "medianLateral": -0.79548,
+              "nearSurfaceCount": 0,
+              "medianNearSurfaceLateral": null,
+              "tarsusToFootBoneMeters": [
+                0.2844780400175949,
+                0.3665185045209003
+              ]
+            },
+            "L_Foot2": {
+              "vertexIndex": 904,
+              "minHeight": 0.161273956,
+              "maxHeight": 0.351178646,
+              "medianLateral": -0.6713911,
+              "nearSurfaceCount": 0,
+              "medianNearSurfaceLateral": null,
+              "tarsusToFootBoneMeters": [
+                0.24252598015754043,
+                0.31416285249332354
+              ]
+            },
+            "R_Foot0": {
+              "vertexIndex": 508,
+              "minHeight": 0.180403709,
+              "maxHeight": 0.313180923,
+              "medianLateral": 0.469521523,
+              "nearSurfaceCount": 0,
+              "medianNearSurfaceLateral": null,
+              "tarsusToFootBoneMeters": [
+                0.25647601621614696,
+                0.3114810522620477
+              ]
+            },
+            "R_Foot1": {
+              "vertexIndex": 564,
+              "minHeight": 0.223689556,
+              "maxHeight": 0.4162259,
+              "medianLateral": 0.856096864,
+              "nearSurfaceCount": 0,
+              "medianNearSurfaceLateral": null,
+              "tarsusToFootBoneMeters": [
+                0.32788166541279656,
+                0.40281951776721414
+              ]
+            },
+            "R_Foot2": {
+              "vertexIndex": 621,
+              "minHeight": 0.179108143,
+              "maxHeight": 0.353242874,
+              "medianLateral": 0.7575012,
+              "nearSurfaceCount": 0,
+              "medianNearSurfaceLateral": null,
+              "tarsusToFootBoneMeters": [
+                0.30328183697602645,
+                0.35369486971874425
+              ]
+            }
+          }
+        }
+      },
+      "nativeRows": {
+        "expanded-summoning-creature-review-giant-ant-soldier": "PASS",
+        "expanded-summoning-original-view-giant-ant-soldier": "PASS",
+        "expanded-summoning-refinement-sequences-giant-ant-soldier": "PASS",
+        "expanded-summoning-ant-foot-contact-giant-ant-soldier": "FAIL",
+        "expanded-summoning-creature-review-cleanup-giant-ant-soldier": "PASS",
+        "expanded-summoning-giant-ant-soldier-owned-view-resources": "PASS"
+      }
+    },
+    "drone": {
+      "originalFootTraceSha256": "344d7724d6264db08a45a3b95b11702c41bac476a0dc8cd76af6519ab4222cef",
+      "phases": {
+        "standing": {
+          "sampleCount": 1,
+          "qualifyingMovementOrStandingCount": 1,
+          "validMeasuredFrames": 1,
+          "unavailable": [],
+          "bothSidesNearGroundFrames": 0,
+          "widestBothSidesNearGroundMeters": null,
+          "selectedFrameAnchors": [
+            {
+              "frame": 0,
+              "root": [
+                8.950837,
+                -6.00000238,
+                -9.337016
+              ],
+              "velocity": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "footHeights": {
+                "L_Foot0": 0.162673473,
+                "L_Foot1": 0.214774609,
+                "L_Foot2": 0.188869,
+                "R_Foot0": 0.160893917,
+                "R_Foot1": 0.220952034,
+                "R_Foot2": 0.191456318
+              },
+              "footLateral": {
+                "L_Foot0": -0.527576268,
+                "L_Foot1": -0.8989294,
+                "L_Foot2": -0.9952503,
+                "R_Foot0": 0.5174754,
+                "R_Foot1": 0.9432222,
+                "R_Foot2": 0.995064139
+              }
+            }
+          ],
+          "legs": {
+            "L_Foot0": {
+              "vertexIndex": 874,
+              "minHeight": 0.162673473,
+              "maxHeight": 0.162673473,
+              "medianLateral": -0.527576268,
+              "nearSurfaceCount": 0,
+              "medianNearSurfaceLateral": null,
+              "tarsusToFootBoneMeters": [
+                0.1751216547888923,
+                0.1751216547888923
+              ]
+            },
+            "L_Foot1": {
+              "vertexIndex": 925,
+              "minHeight": 0.214774609,
+              "maxHeight": 0.214774609,
+              "medianLateral": -0.8989294,
+              "nearSurfaceCount": 0,
+              "medianNearSurfaceLateral": null,
+              "tarsusToFootBoneMeters": [
+                0.22646910066746304,
+                0.22646910066746304
+              ]
+            },
+            "L_Foot2": {
+              "vertexIndex": 984,
+              "minHeight": 0.188869,
+              "maxHeight": 0.188869,
+              "medianLateral": -0.9952503,
+              "nearSurfaceCount": 0,
+              "medianNearSurfaceLateral": null,
+              "tarsusToFootBoneMeters": [
+                0.25049051488351737,
+                0.25049051488351737
+              ]
+            },
+            "R_Foot0": {
+              "vertexIndex": 508,
+              "minHeight": 0.160893917,
+              "maxHeight": 0.160893917,
+              "medianLateral": 0.5174754,
+              "nearSurfaceCount": 0,
+              "medianNearSurfaceLateral": null,
+              "tarsusToFootBoneMeters": [
+                0.18579739259423814,
+                0.18579739259423814
+              ]
+            },
+            "R_Foot1": {
+              "vertexIndex": 564,
+              "minHeight": 0.220952034,
+              "maxHeight": 0.220952034,
+              "medianLateral": 0.9432222,
+              "nearSurfaceCount": 0,
+              "medianNearSurfaceLateral": null,
+              "tarsusToFootBoneMeters": [
+                0.23415697483338102,
+                0.23415697483338102
+              ]
+            },
+            "R_Foot2": {
+              "vertexIndex": 621,
+              "minHeight": 0.191456318,
+              "maxHeight": 0.191456318,
+              "medianLateral": 0.995064139,
+              "nearSurfaceCount": 0,
+              "medianNearSurfaceLateral": null,
+              "tarsusToFootBoneMeters": [
+                0.2650712270604442,
+                0.2650712270604442
+              ]
+            }
+          }
+        },
+        "move-out": {
+          "sampleCount": 36,
+          "qualifyingMovementOrStandingCount": 35,
+          "validMeasuredFrames": 35,
+          "unavailable": [],
+          "bothSidesNearGroundFrames": 0,
+          "widestBothSidesNearGroundMeters": null,
+          "selectedFrameAnchors": [
+            {
+              "frame": 20,
+              "root": [
+                8.593433,
+                -6.00000238,
+                -9.849008
+              ],
+              "velocity": [
+                -2.0193224,
+                0.0,
+                -0.6737369
+              ],
+              "footHeights": {
+                "L_Foot0": 0.315769672,
+                "L_Foot1": 0.248949528,
+                "L_Foot2": 0.409147739,
+                "R_Foot0": 0.211825371,
+                "R_Foot1": 0.3350792,
+                "R_Foot2": 0.223609924
+              },
+              "footLateral": {
+                "L_Foot0": -0.5910416,
+                "L_Foot1": -0.894468069,
+                "L_Foot2": -0.7748009,
+                "R_Foot0": 0.5549179,
+                "R_Foot1": 0.9996178,
+                "R_Foot2": 0.869657457
+              }
+            }
+          ],
+          "legs": {
+            "L_Foot0": {
+              "vertexIndex": 874,
+              "minHeight": 0.162490845,
+              "maxHeight": 0.443919182,
+              "medianLateral": -0.5841799,
+              "nearSurfaceCount": 0,
+              "medianNearSurfaceLateral": null,
+              "tarsusToFootBoneMeters": [
+                0.17470801112794432,
+                0.2985498314550523
+              ]
+            },
+            "L_Foot1": {
+              "vertexIndex": 925,
+              "minHeight": 0.208967209,
+              "maxHeight": 0.447907925,
+              "medianLateral": -0.923279643,
+              "nearSurfaceCount": 0,
+              "medianNearSurfaceLateral": null,
+              "tarsusToFootBoneMeters": [
+                0.2260945529766755,
+                0.3276564680246082
+              ]
+            },
+            "L_Foot2": {
+              "vertexIndex": 984,
+              "minHeight": 0.1882968,
+              "maxHeight": 0.409147739,
+              "medianLateral": -0.7800896,
+              "nearSurfaceCount": 0,
+              "medianNearSurfaceLateral": null,
+              "tarsusToFootBoneMeters": [
+                0.21587746083952003,
+                0.31902092132060744
+              ]
+            },
+            "R_Foot0": {
+              "vertexIndex": 508,
+              "minHeight": 0.15983057,
+              "maxHeight": 0.3622551,
+              "medianLateral": 0.5224826,
+              "nearSurfaceCount": 0,
+              "medianNearSurfaceLateral": null,
+              "tarsusToFootBoneMeters": [
+                0.18513685646377953,
+                0.28394025584820887
+              ]
+            },
+            "R_Foot1": {
+              "vertexIndex": 564,
+              "minHeight": 0.240242958,
+              "maxHeight": 0.4856248,
+              "medianLateral": 0.99562484,
+              "nearSurfaceCount": 0,
+              "medianNearSurfaceLateral": null,
+              "tarsusToFootBoneMeters": [
+                0.24460544249556243,
+                0.35889945933742473
+              ]
+            },
+            "R_Foot2": {
+              "vertexIndex": 621,
+              "minHeight": 0.190090656,
+              "maxHeight": 0.4170022,
+              "medianLateral": 0.8977686,
+              "nearSurfaceCount": 0,
+              "medianNearSurfaceLateral": null,
+              "tarsusToFootBoneMeters": [
+                0.26346446605118495,
+                0.3152343503833746
+              ]
+            }
+          }
+        },
+        "move-back": {
+          "sampleCount": 36,
+          "qualifyingMovementOrStandingCount": 35,
+          "validMeasuredFrames": 35,
+          "unavailable": [],
+          "bothSidesNearGroundFrames": 0,
+          "widestBothSidesNearGroundMeters": null,
+          "selectedFrameAnchors": [
+            {
+              "frame": 20,
+              "root": [
+                5.276665,
+                -6.00000238,
+                -11.2995653
+              ],
+              "velocity": [
+                2.68204284,
+                0.0,
+                1.4278872
+              ],
+              "footHeights": {
+                "L_Foot0": 0.234815121,
+                "L_Foot1": 0.279997826,
+                "L_Foot2": 0.191533566,
+                "R_Foot0": 0.23939991,
+                "R_Foot1": 0.470908165,
+                "R_Foot2": 0.214777
+              },
+              "footLateral": {
+                "L_Foot0": -0.6124444,
+                "L_Foot1": -0.927413,
+                "L_Foot2": -0.7568477,
+                "R_Foot0": 0.504534,
+                "R_Foot1": 1.00438118,
+                "R_Foot2": 0.903489232
+              }
+            }
+          ],
+          "legs": {
+            "L_Foot0": {
+              "vertexIndex": 874,
+              "minHeight": 0.177704334,
+              "maxHeight": 0.333430767,
+              "medianLateral": -0.5863626,
+              "nearSurfaceCount": 0,
+              "medianNearSurfaceLateral": null,
+              "tarsusToFootBoneMeters": [
+                0.23855604639534136,
+                0.2647315651469588
+              ]
+            },
+            "L_Foot1": {
+              "vertexIndex": 925,
+              "minHeight": 0.20958662,
+              "maxHeight": 0.458540916,
+              "medianLateral": -0.9238361,
+              "nearSurfaceCount": 0,
+              "medianNearSurfaceLateral": null,
+              "tarsusToFootBoneMeters": [
+                0.24632409425979437,
+                0.3282911308719558
+              ]
+            },
+            "L_Foot2": {
+              "vertexIndex": 984,
+              "minHeight": 0.18746376,
+              "maxHeight": 0.405601978,
+              "medianLateral": -0.77823776,
+              "nearSurfaceCount": 0,
+              "medianNearSurfaceLateral": null,
+              "tarsusToFootBoneMeters": [
+                0.21471944228276926,
+                0.280751470227579
+              ]
+            },
+            "R_Foot0": {
+              "vertexIndex": 508,
+              "minHeight": -0.285701275,
+              "maxHeight": 0.3674655,
+              "medianLateral": 0.526131451,
+              "nearSurfaceCount": 0,
+              "medianNearSurfaceLateral": null,
+              "tarsusToFootBoneMeters": [
+                0.2368187259339998,
+                0.2835327498028446
+              ]
+            },
+            "R_Foot1": {
+              "vertexIndex": 564,
+              "minHeight": -0.0689849854,
+              "maxHeight": 0.486937046,
+              "medianLateral": 0.996958554,
+              "nearSurfaceCount": 0,
+              "medianNearSurfaceLateral": null,
+              "tarsusToFootBoneMeters": [
+                0.2866838937550189,
+                0.35913823507878756
+              ]
+            },
+            "R_Foot2": {
+              "vertexIndex": 621,
+              "minHeight": -0.293756,
+              "maxHeight": 0.4156146,
+              "medianLateral": 0.8846616,
+              "nearSurfaceCount": 0,
+              "medianNearSurfaceLateral": null,
+              "tarsusToFootBoneMeters": [
+                0.26989752641443393,
+                0.31523019038700073
+              ]
+            }
+          }
+        }
+      },
+      "nativeRows": {
+        "expanded-summoning-creature-review-giant-ant-drone": "PASS",
+        "expanded-summoning-original-view-giant-ant-drone": "PASS",
+        "expanded-summoning-refinement-sequences-giant-ant-drone": "PASS",
+        "expanded-summoning-ant-foot-contact-giant-ant-drone": "PASS",
+        "expanded-summoning-creature-review-cleanup-giant-ant-drone": "PASS",
+        "expanded-summoning-giant-ant-drone-owned-view-resources": "PASS"
+      }
+    }
+  },
+  "restoration": {
+    "transactionSucceeded": true,
+    "registryRestored": true,
+    "ownerInstallUnchanged": true,
+    "ownerSavesUnchanged": true
+  }
+}
