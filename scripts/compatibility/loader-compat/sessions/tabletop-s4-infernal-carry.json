@@ -1,34 +1,54 @@
 {
-    "name":  "tabletop-s4-infernal-carry-r02",
-    "description":  "Observe the infernal bodies phase to qualify the native Bearded Devil carry and compare the Kyton on the same attack route.",
-    "ownerMods":  [
-
-                  ],
-    "fixtureSaves":  [
-
-                     ],
-    "launches":  [
-                     {
-                         "label":  "infernal-carry",
-                         "gameArguments":  [
-                                               "locale=enGB"
-                                           ],
-                         "expectLog":  {
-                                           "present":  [
-                                                           "[blueprints][initialize.complete]"
-                                                       ],
-                                           "absent":  [
-                                                          "[initialize.root-cause]",
-                                                          "[initialize.failed]"
-                                                      ]
-                                       },
-                         "product":  {
-                                         "scenario":  "disposable-expanded-summoning-sprint32-native-review",
-                                         "parameters":  {
-                                                            "reviewPhase":  "sprint34-infernal-bodies"
-                                                        },
-                                         "timeoutSeconds":  600
-                                     }
-                     }
-                 ]
+  "name": "tabletop-s4-infernal-floor",
+  "description": "Use the same save-free native infernal phase and admitted product for a native-grip control and corrected carry. Each records actual floor under both ends and exact attack-frame identity.",
+  "ownerMods": [],
+  "fixtureSaves": [],
+  "launches": [
+    {
+      "label": "native-grip-control",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]"
+        ]
+      },
+      "product": {
+        "scenario": "disposable-expanded-summoning-sprint32-native-review",
+        "parameters": {
+          "reviewPhase": "sprint34-infernal-bodies",
+          "glaiveCarryReview": "native-grip"
+        },
+        "timeoutSeconds": 600
+      }
+    },
+    {
+      "label": "corrected-carry",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]"
+        ]
+      },
+      "product": {
+        "scenario": "disposable-expanded-summoning-sprint32-native-review",
+        "parameters": {
+          "reviewPhase": "sprint34-infernal-bodies",
+          "glaiveCarryReview": "corrected"
+        },
+        "timeoutSeconds": 600
+      }
+    }
+  ]
 }

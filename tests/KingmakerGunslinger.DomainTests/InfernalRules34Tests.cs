@@ -10,6 +10,23 @@ namespace KingmakerGunslinger.DomainTests
 {
     internal static class InfernalRules34Tests
     {
+        internal static void GlaiveContactNeedsAQualifiedSampleOfTheSameStrike()
+        {
+            const float envelope = 1.15f;
+            Assertions.False(InfernalVisualPolicy34.GlaiveContactSample(2f, envelope, true, true, 0f),
+                "An out-of-envelope callback needs separate presentation evidence.");
+            Assertions.True(InfernalVisualPolicy34.GlaiveContactSample(.3f, envelope, true, true, 0f),
+                "A valid following sample of the same strike can qualify.");
+            Assertions.False(InfernalVisualPolicy34.GlaiveContactSample(.3f, envelope, false, true, 0f),
+                "Another attack, weapon or model cannot qualify by proximity.");
+            Assertions.False(InfernalVisualPolicy34.GlaiveContactSample(.3f, envelope, true, false, 0f),
+                "An invisible model cannot qualify by proximity.");
+            Assertions.False(InfernalVisualPolicy34.GlaiveContactSample(.3f, envelope, true, true, 1f),
+                "A walking-pitched model cannot qualify by proximity.");
+            Assertions.False(InfernalVisualPolicy34.GlaiveContactSample(null, envelope, true, true, 0f),
+                "A missing sample cannot qualify.");
+        }
+
         internal static void PublicRoutesHaveExactScopeAndQuantity()
         {
             foreach (string key in new[] { "bearded-devil", "kyton-chain-devil" }) {

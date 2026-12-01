@@ -41,6 +41,9 @@ namespace KingmakerGunslinger.Summoning
         internal float WalkingPitch { get; private set; }
         internal float NativeLowEndHeight { get; private set; }
         internal float RenderedLowEndHeight { get; private set; }
+        internal bool ObserveNativeWalkingGrip { get; set; }
+        internal Vector3 ButtPosition { get { return _model.transform.TransformPoint(_buttInModel); } }
+        internal Vector3 TipPosition { get { return _model.transform.TransformPoint(_tipInModel); } }
 
 
         internal void Configure(UnitEntityView view, SkinnedMeshRenderer body, bool iceDevil = false)
@@ -120,12 +123,12 @@ namespace KingmakerGunslinger.Summoning
             // Use the character's grounded walk height. Keep the held pivot,
             // and lift only the low end as far as the clearance needs.
             const float clearance = .075f;
-            Vector3 butt = model.TransformPoint(_buttInModel);
-            Vector3 tip = model.TransformPoint(_tipInModel);
+            Vector3 butt = ButtPosition;
+            Vector3 tip = TipPosition;
             Vector3 lowEnd = butt.y <= tip.y ? butt : tip;
             WalkingCarrySampled = true;
             NativeLowEndHeight = RenderedLowEndHeight = lowEnd.y - _owner.Position.y;
-            if (NativeLowEndHeight >= clearance) return;
+            if (ObserveNativeWalkingGrip || NativeLowEndHeight >= clearance) return;
             Vector3 arm = lowEnd - model.position;
             Vector3 horizontal = Vector3.ProjectOnPlane(arm, Vector3.up);
             if (arm.sqrMagnitude < .0001f || model.position.y <= _owner.Position.y + clearance) return;
@@ -139,8 +142,7 @@ namespace KingmakerGunslinger.Summoning
             Quaternion lift = Quaternion.FromToRotation(arm, desired);
             model.rotation = lift * model.rotation;
             WalkingPitch = Quaternion.Angle(Quaternion.identity, lift);
-            RenderedLowEndHeight = Mathf.Min(model.TransformPoint(_buttInModel).y,
-                model.TransformPoint(_tipInModel).y) - _owner.Position.y;
+            RenderedLowEndHeight = Mathf.Min(ButtPosition.y, TipPosition.y) - _owner.Position.y;
         }
         internal void Release()
         {

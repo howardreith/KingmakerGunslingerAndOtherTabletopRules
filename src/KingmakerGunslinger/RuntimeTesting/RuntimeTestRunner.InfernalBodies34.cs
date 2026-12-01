@@ -206,6 +206,51 @@ namespace KingmakerGunslinger.RuntimeTesting
             return result;
         }
 
+        private static JObject GlaivePresentationState34(UnitEntityData owner, UnitEntityData target, UnitAttack attack)
+        {
+            var glaive = owner.View.GetComponent<BarbazuGlaiveView34>();
+            var weapon = owner.Body.PrimaryHand.MaybeWeapon;
+            return new JObject
+            {
+                ["owner"] = owner.UniqueId, ["target"] = target.UniqueId,
+                ["command"] = attack == null ? (int?)null : System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(attack),
+                ["currentAttack"] = attack != null && !attack.IsFinished && ReferenceEquals(attack.Target, target) &&
+                    owner.Commands.Raw.Contains(attack),
+                ["weapon"] = weapon?.Blueprint.AssetGuid,
+                ["item"] = weapon == null ? (int?)null : System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(weapon),
+                ["model"] = glaive?.Model?.GetInstanceID(), ["pitch"] = glaive?.WalkingPitch,
+                ["visible"] = glaive?.Model?.activeInHierarchy == true &&
+                    glaive.Model.GetComponentsInChildren<Renderer>(true).Any(value => value.enabled && value.gameObject.activeInHierarchy)
+            };
+        }
+
+        private static bool GlaiveSameStrike34(JObject callback, JObject sample)
+        {
+            return callback != null && sample != null && (bool)sample["currentAttack"] &&
+                (string)sample["weapon"] == BarbazuGlaiveView34.GlaiveGuid &&
+                (bool?)sample["matchesContactReferences"] == true &&
+                sample["item"].Type == JTokenType.Integer && sample["model"].Type == JTokenType.Integer &&
+                new[] { "owner", "target", "command", "item", "model" }.All(field =>
+                    JToken.DeepEquals(callback[field], sample[field]));
+        }
+
+        private static float? GlaiveBladeGap34(JToken geometry)
+        {
+            var meshes = geometry?["glaiveMeshes"] as JArray;
+            return meshes?.Count == 1 ? (float?)meshes[0]["bladeTargetCenterGap"] : null;
+        }
+
+        private static JObject GlaiveEndFloor34(UnitEntityData owner, Vector3 end)
+        {
+            Vector3 query = new Vector3(end.x, owner.Position.y, end.z);
+            bool found = Cleanup2CreatureNativeGroundRoot(owner, query, out Vector3 root, out JObject floor);
+            return new JObject
+            {
+                ["end"] = SurveyVector(end), ["floor"] = floor,
+                ["signedClearance"] = found ? (float?)(end.y - (root.y - owner.FlyHeight)) : null
+            };
+        }
+
         private IEnumerable<int> ReviewInfernalMotion34(ExpandedSummoningCorrectionFixture fixture, UnitEntityData owner,
             string key, InfernalEvents34 trace, JObject receipt)
         {
@@ -224,6 +269,9 @@ namespace KingmakerGunslinger.RuntimeTesting
             var contacts = new JArray(); receipt[key + "-contacts"] = contacts;
             var errors = new JArray(); receipt[key + "-capture-errors"] = errors;
             int contactFrame = -100, sampledContact = -1;
+            object sampledWeapon = null;
+            UnitAttack sampledCommand = null;
+            GameObject sampledModel = null;
             var renderedFrames = new JArray(); receipt[key + "-rendered-contact-frames"] = renderedFrames;
             observer.ObserveWeaponContact = rule => {
                 if (!ReferenceEquals(rule.Target, target)) return;
@@ -232,6 +280,15 @@ namespace KingmakerGunslinger.RuntimeTesting
                     var chains = owner.View.GetComponent<KytonChainVisual34>();
                     var glaive = owner.View.GetComponent<BarbazuGlaiveView34>();
                     var clip = command?.Animation?.ActiveAnimation?.GetPlayableClip();
+                    JObject glaiveState = null;
+                    if (key == InfernalVisualPolicy34.Barbazu)
+                    {
+                        sampledWeapon = rule.Weapon;
+                        sampledCommand = command;
+                        sampledModel = glaive?.Model;
+                        glaiveState = GlaivePresentationState34(owner, target, command);
+                        glaiveState["matchesContactReferences"] = ReferenceEquals(owner.Body.PrimaryHand.MaybeWeapon, sampledWeapon);
+                    }
                     contacts.Add(new JObject { ["weapon"] = rule.Weapon.Blueprint.AssetGuid, ["hit"] = rule.AttackRoll?.IsHit,
                         ["owner"] = owner.UniqueId, ["target"] = target.UniqueId, ["nativeClip"] = clip?.name,
                         ["animationStarted"] = command?.Animation?.IsStarted == true,
@@ -241,6 +298,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                         ["animationStyle"] = rule.Weapon.GetAnimationStyle(false).ToString(), ["rangeFeet"] = rule.Weapon.AttackRange.Value,
                         ["chain"] = chains?.ContactChain, ["chainContacts"] = chains?.Contacts, ["chainContactGap"] = chains?.ContactGap,
                         ["renderedGeometry"] = InfernalRenderedGeometry34(owner, target),
+                        ["glaiveState"] = glaiveState,
                         ["glaiveVisible"] = glaive?.Model?.activeInHierarchy,
                         ["glaiveWalkingPitch"] = glaive?.WalkingPitch,
                         ["glaiveRenderers"] = glaive?.Model == null ? null : new JArray(glaive.Model.GetComponentsInChildren<Renderer>(true)
@@ -276,6 +334,8 @@ namespace KingmakerGunslinger.RuntimeTesting
                 var movement = new JObject { ["start"] = SurveyVector(origin), ["goal"] = SurveyVector(destination),
                     ["lane"] = lane, ["queued"] = owner.Commands.Contains(move), ["before"] = Sprint27AiCommand(move) };
                 var carry = key == InfernalVisualPolicy34.Barbazu ? owner.View.GetComponent<BarbazuGlaiveView34>() : null;
+                string carryMode = carry == null ? null : RuntimeTestRequestParser.GlaiveCarryReview(_request);
+                if (carry != null) carry.ObserveNativeWalkingGrip = carryMode == "native-grip";
                 var carryFrames = new JArray();
                 if (carry != null) movement["glaiveCarry"] = carryFrames;
                 receipt[key + "-move"] = movement;
@@ -285,12 +345,21 @@ namespace KingmakerGunslinger.RuntimeTesting
                     if (carry?.WalkingCarrySampled == true && (carryFrames.Count == 0 ||
                         (int)carryFrames.Last["frame"] != carry.LastRefreshUnityFrame))
                     {
-                        carryFrames.Add(new JObject { ["frame"] = carry.LastRefreshUnityFrame,
+                        var sample = new JObject { ["frame"] = carry.LastRefreshUnityFrame,
                             ["nativeGripLowEndHeight"] = carry.NativeLowEndHeight, ["renderedLowEndHeight"] = carry.RenderedLowEndHeight,
-                            ["pitch"] = carry.WalkingPitch });
+                            ["pitch"] = carry.WalkingPitch };
+                        if (carryMode != null)
+                        {
+                            sample["butt"] = GlaiveEndFloor34(owner, carry.ButtPosition);
+                            sample["tip"] = GlaiveEndFloor34(owner, carry.TipPosition);
+                        }
+                        carryFrames.Add(sample);
                     }
                     if (!movingCapture && Vector3.Distance(origin, owner.Position) > 1f) {
-                        WriteExpandedSummoningPartyCameraCapture(owner, _request.EvidenceDirectory, capturePrefix + key + "-move.png", TheropodVisualPolicy.BodyRendererName);
+                        movement["movingImage"] = WriteExpandedSummoningPartyCameraCapture(owner, _request.EvidenceDirectory,
+                            capturePrefix + key + "-move.png", TheropodVisualPolicy.BodyRendererName);
+                        movement["captureFrame"] = Time.frameCount;
+                        movement["captureCarryFrame"] = carry?.LastRefreshUnityFrame;
                         movingCapture = true;
                     }
                 })) yield return frame;
@@ -301,6 +370,19 @@ namespace KingmakerGunslinger.RuntimeTesting
                 Sprint25Check(assertionPrefix + "-move-" + key, moved, movement,
                     "Native movement completes on the surveyed lane with actual motion and a retained frame.");
                 if (!moved) throw new InvalidOperationException("Native infernal movement incomplete.");
+                if (carryMode != null)
+                {
+                    var recorded = carryFrames.SelectMany(row => new[] { row["butt"]["signedClearance"], row["tip"]["signedClearance"] }).ToArray();
+                    bool complete = recorded.Length > 0 && recorded.All(value => value.Type == JTokenType.Float);
+                    float? minimum = complete ? (float?)recorded.Min(value => (float)value) : null;
+                    bool valid = complete && (carryMode == "native-grip" ? minimum < -.005f : minimum >= -.005f);
+                    var floorResult = new JObject { ["mode"] = carryMode, ["samples"] = carryFrames.Count,
+                        ["missingFloor"] = recorded.Count(value => value.Type != JTokenType.Float),
+                        ["minimumClearance"] = minimum, ["captureCarryFrame"] = movement["captureCarryFrame"].DeepClone() };
+                    receipt["bearded-devil-floor"] = floorResult;
+                    Sprint25Check(assertionPrefix + "-glaive-local-floor", valid, floorResult,
+                        "The native-grip control dips below sampled support. All observed corrected weapon ends stay above that support within 5 mm.");
+                }
                 foreach (int frame in WaitPresentation32(mode, () => owner.Commands.Empty && owner.View.MovementAgent.Velocity.sqrMagnitude < .0001f, 12)) yield return frame;
                 var profile = InfernalMartialProfile34.For(owner);
                 // The owned disposable faction uses the native non-player
@@ -339,6 +421,14 @@ namespace KingmakerGunslinger.RuntimeTesting
                             if (sampledContact < 0 || lag < 1 || lag > 3) return;
                             var rendered = InfernalRenderedGeometry34(owner, target);
                             rendered["contactIndex"] = sampledContact; rendered["framesAfterContact"] = lag;
+                            if (key == InfernalVisualPolicy34.Barbazu)
+                            {
+                                var state = GlaivePresentationState34(owner, target, attack);
+                                state["matchesContactReferences"] = ReferenceEquals(attack, sampledCommand) &&
+                                    ReferenceEquals(owner.Body.PrimaryHand.MaybeWeapon, sampledWeapon) &&
+                                    ReferenceEquals(owner.View.GetComponent<BarbazuGlaiveView34>()?.Model, sampledModel);
+                                rendered["glaiveState"] = state;
+                            }
                             rendered["capture"] = WriteExpandedSummoningPartyCameraCapture(owner, _request.EvidenceDirectory,
                                 capturePrefix + key + "-contact-" + sampledContact + "-after-" + lag + ".png", TheropodVisualPolicy.BodyRendererName);
                             renderedFrames.Add(rendered);
@@ -453,16 +543,21 @@ namespace KingmakerGunslinger.RuntimeTesting
                             // the rule sample and only the first following frame of that same event.
                             var perStrike = new JArray();
                             for (int index = contactStart; index < contacts.Count; index++) {
-                                var atRule = ((JArray)contacts[index]["renderedGeometry"]["glaiveMeshes"])
-                                    .Min(mesh => (float)mesh["bladeTargetCenterGap"]);
+                                float? atRule = GlaiveBladeGap34(contacts[index]["renderedGeometry"]);
                                 var firstRendered = renderedFrames.FirstOrDefault(row => (int)row["contactIndex"] == index &&
                                     (int)row["framesAfterContact"] == 1);
-                                float? next = firstRendered == null ? (float?)null :
-                                    ((JArray)firstRendered["glaiveMeshes"]).Min(mesh => (float)mesh["bladeTargetCenterGap"]);
-                                bool reaches = Math.Min(atRule, next ?? atRule) <= target.Corpulence + .65f &&
-                                    (float?)contacts[index]["glaiveWalkingPitch"] == 0f;
+                                float? next = GlaiveBladeGap34(firstRendered);
+                                var ruleState = (JObject)contacts[index]["glaiveState"];
+                                var renderedState = (JObject)firstRendered?["glaiveState"];
+                                float limit = target.Corpulence + .65f;
+                                bool ruleQualifies = InfernalVisualPolicy34.GlaiveContactSample(atRule, limit,
+                                    GlaiveSameStrike34(ruleState, ruleState), (bool?)ruleState?["visible"] == true, (float?)ruleState?["pitch"]);
+                                bool renderedQualifies = InfernalVisualPolicy34.GlaiveContactSample(next, limit,
+                                    GlaiveSameStrike34(ruleState, renderedState), (bool?)renderedState?["visible"] == true, (float?)renderedState?["pitch"]);
+                                bool reaches = ruleQualifies || renderedQualifies;
                                 perStrike.Add(new JObject { ["contactIndex"] = index, ["atRule"] = atRule,
-                                    ["firstRenderedFrame"] = next, ["reaches"] = reaches });
+                                    ["firstRenderedFrame"] = next, ["ruleQualifies"] = ruleQualifies,
+                                    ["renderedQualifies"] = renderedQualifies, ["reaches"] = reaches });
                             }
                             bool contact = perStrike.Count == observed.Length && perStrike.All(row => (bool)row["reaches"]);
                             Sprint25Check(assertionPrefix + "-glaive-measured-contact", contact,

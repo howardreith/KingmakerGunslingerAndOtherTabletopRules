@@ -8,6 +8,10 @@ namespace KingmakerGunslinger.Summoning
         internal const string RigSha256 = "727645bba689fc6623b8a690d524d751c96d9072809d4c8ce22e8ed6191ad7a4";
         internal static readonly string[] Bones = { "Head", "L_Arm_Lower", "L_Arm_Upper", "L_Bfinger1", "L_Bfinger2", "L_Foot0", "L_Leg0_Lower", "L_Leg0_Upper", "L_Palm", "L_finger1", "L_finger2", "L_toe", "R_Arm_Lower", "R_Arm_Upper", "R_Bfinger1", "R_Bfinger2", "R_Foot0", "R_Leg0_Lower", "R_Leg0_Upper", "R_Palm", "R_finger1", "R_finger2", "R_toe", "Torso_Lower", "Torso_Upper", "neck", "neck1" };
         internal static bool Handles(string key) { return key == Barbazu || key == Kyton; }
+        internal static bool GlaiveContactSample(float? gap, float envelope, bool exactStrike, bool visible, float? walkingPitch)
+        {
+            return exactStrike && visible && walkingPitch == 0f && gap >= 0f && gap <= envelope;
+        }
         internal static bool IsExactIdentity(string key, string guid, string name, string prefab)
         {
             return Handles(key) && prefab == TheropodVisualPolicy.DonorPrefabGuid &&

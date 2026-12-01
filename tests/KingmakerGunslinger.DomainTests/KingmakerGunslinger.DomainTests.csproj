@@ -83,6 +83,7 @@
     <Compile Include="..\..\src\KingmakerGunslinger\RuntimeTesting\InfernalWallSteamPoolVerdict35.cs"><Link>RuntimeTesting\InfernalWallSteamPoolVerdict35.cs</Link></Compile>
     <Compile Include="..\..\src\KingmakerGunslinger\RuntimeTesting\InfernalAdjacentRoutineVerdict35.cs"><Link>RuntimeTesting\InfernalAdjacentRoutineVerdict35.cs</Link></Compile>
     <Compile Include="..\..\src\KingmakerGunslinger\Summoning\InfernalVisualPolicy35.cs"><Link>Summoning\InfernalVisualPolicy35.cs</Link></Compile>
+    <Compile Include="..\..\src\KingmakerGunslinger\Summoning\InfernalVisualPolicy34.cs"><Link>Summoning\InfernalVisualPolicy34.cs</Link></Compile>
     <Compile Include="..\..\src\KingmakerGunslinger\Summoning\InfernalRules34.cs"><Link>Summoning\InfernalRules34.cs</Link></Compile>
     <Compile Include="ExpandedSummoningSprint27Tests.cs" />
     <Compile Include="ExpandedSummoningSprint28Tests.cs" />
