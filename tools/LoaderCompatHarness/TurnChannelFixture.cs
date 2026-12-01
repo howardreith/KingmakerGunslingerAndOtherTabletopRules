@@ -41,7 +41,7 @@ namespace KmgLoaderCompatHarness
         internal const string AliasFeature = "5a3e13f183cb4b1ea94a966103956477";
         internal const string RequireA = "b5196e4578684f349d5a82742f868793";
         internal const string RequireB = "93656305ad7042a6b26c75d3c534da32";
-        internal const string Wrapper = "9ccd6523bff549e1866ca692fa2e52b";
+        internal const string Wrapper = "9ccd6523bff549e1866ca692fa2e52b0";
         internal const string ShipCost = "36a7432083174cf98c794f0b8624c0e8";
 
         private static bool checkConditional;
@@ -126,7 +126,7 @@ namespace KmgLoaderCompatHarness
                 wrapper.ComponentsArray = new BlueprintComponent[] { variants };
                 ability.Parent = wrapper;
             }
-            var broken = Add(__instance, UnityEngine.Object.Instantiate(ability), "d2b9597f01014952925faabce3598e6");
+            var broken = Add(__instance, UnityEngine.Object.Instantiate(ability), "d2b9597f01014952925faabce3598e60");
             broken.Parent = null;
             broken.ComponentsArray = ability.ComponentsArray.Where(component => !(component is ContextAbilityParamsCalculator)).ToArray();
 
