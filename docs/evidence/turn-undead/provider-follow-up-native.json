@@ -2954,6 +2954,146 @@
         }
       ],
       "harnessSourceCommit": "eb40cae1b355f1bafa176affac839793d6a0fb6e"
+    },
+    {
+      "run": "20261201T075133Z-owner-0.33.0-turn-undead-provider-temporary-spirit",
+      "sessionReceiptSha256": "084bb3af13ade2943c6a1ef751563afeaae2cf47b56db55e52d501230649b99f",
+      "status": "FAIL",
+      "producerCommit": "d6986bafae2fe916d8ebd0272da8973776b964d4",
+      "packageSha256": "e36f97eb4bddfb5c2beacfff6263c98363f32c6461f4b92a802c3302eff1f27e",
+      "productDllSha256": "6e20ca33fad6406bef10d8d3aba203d38b6d337754ad81af8fe4b805b629c044",
+      "harnessDllSha256": "bc8858623ea793bc32bceceb6403775df86a520140baf65771a4f9b6393b5940",
+      "loader": "owner-0.33.0",
+      "loaderDllSha256": "63e5baf7b1738e4091b5fd17ccb738ecdb4d1dbf246061dfd55dc52835d52691",
+      "mods": {
+        "CallOfTheWild": "4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915",
+        "RacesUnleashed": "6d18168cb90ffe60931addc8ee11e42b3ef647ef0e6d4b7ce8980d44659f4cb0",
+        "TweakOrTreat": "a518324e15632aba46d6c467b156a31e9afd282e9827dee3e79ad14673852b92",
+        "ZFavoredClass": "dcd3adf98d1a04c30d772381e7c56ce4beff35a98bcea165aff206a2f0aac26c"
+      },
+      "hostRestoration": {
+        "transactionSucceeded": true,
+        "settingsRestored": true,
+        "settingsReadback": "verified",
+        "settingsReadbackSha256": "5ffd592266de96ee065718826ba5667ec0da59412daa69e50c03486839fc6b38",
+        "settingsBackupSha256": "5ffd592266de96ee065718826ba5667ec0da59412daa69e50c03486839fc6b38",
+        "ownerInstallUnchanged": true,
+        "ownerSavesUnchanged": true,
+        "ownerSaveFiles": 95
+      },
+      "launches": [
+        {
+          "launch": "01-timed-carrier",
+          "pid": 57936,
+          "seconds": 124,
+          "verdict": "FAIL",
+          "fixture": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+          "receiptSha256": "1e96f601883e9945925fcee456bba14991ee06345786029a8b531012700b3e35",
+          "launchIsolationRestored": true,
+          "steps": [
+            {
+              "label": "temporary-spirit",
+              "mode": "provider-spirit",
+              "status": "Failed",
+              "failure": "The native clock did not expire the timed carrier.",
+              "probeIsolationRestored": true,
+              "cleanupFailures": [],
+              "observation": {
+                "temporarySpirit": {
+                  "timeline": [
+                    {"phase": "granted", "nativePin": "f4f6e20a222ab2fcc59f48023fce5481", "source": true, "directGrants": 1, "available": true, "independentPool": 4},
+                    {
+                      "phase": "expired",
+                      "nativePin": "f4f6e20a222ab2fcc59f48023fce5481",
+                      "source": true,
+                      "directGrants": 1,
+                      "available": true,
+                      "independentPool": 4,
+                      "carrierRemoved": false,
+                      "carrierEndSeconds": 43239.761999999995,
+                      "observedSeconds": 43248.746999999996
+                    }
+                  ],
+                  "source": "708b7f1172bd48aca05454a9791447b3",
+                  "fixture": "A timed native buff grants the installed Shaman Life channel to the disposable player. The native hotbar holds its Turn action and a separate Oracle channel remains funded."
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "harnessSourceCommit": "1bbea1dd3c06a76d6f657aecf90206742d894067"
+    },
+    {
+      "run": "20261201T081000Z-owner-0.33.0-turn-undead-provider-spirit-removal",
+      "sessionReceiptSha256": "b8d1fac08d8e6b88f5b19707fe5c4239caf49dcf91ad682cc81675792343b9f1",
+      "status": "PASS",
+      "producerCommit": "d6986bafae2fe916d8ebd0272da8973776b964d4",
+      "packageSha256": "e36f97eb4bddfb5c2beacfff6263c98363f32c6461f4b92a802c3302eff1f27e",
+      "productDllSha256": "6e20ca33fad6406bef10d8d3aba203d38b6d337754ad81af8fe4b805b629c044",
+      "harnessDllSha256": "7453184f9ce84559bbcdafb67c444fdc5488c937d82b1a4f6f0a1498502d8064",
+      "loader": "owner-0.33.0",
+      "loaderDllSha256": "63e5baf7b1738e4091b5fd17ccb738ecdb4d1dbf246061dfd55dc52835d52691",
+      "mods": {
+        "CallOfTheWild": "4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915",
+        "RacesUnleashed": "6d18168cb90ffe60931addc8ee11e42b3ef647ef0e6d4b7ce8980d44659f4cb0",
+        "TweakOrTreat": "a518324e15632aba46d6c467b156a31e9afd282e9827dee3e79ad14673852b92",
+        "ZFavoredClass": "dcd3adf98d1a04c30d772381e7c56ce4beff35a98bcea165aff206a2f0aac26c"
+      },
+      "hostRestoration": {
+        "transactionSucceeded": true,
+        "settingsRestored": true,
+        "settingsReadback": "verified",
+        "settingsReadbackSha256": "5ffd592266de96ee065718826ba5667ec0da59412daa69e50c03486839fc6b38",
+        "settingsBackupSha256": "5ffd592266de96ee065718826ba5667ec0da59412daa69e50c03486839fc6b38",
+        "ownerInstallUnchanged": true,
+        "ownerSavesUnchanged": true,
+        "ownerSaveFiles": 95
+      },
+      "launches": [
+        {
+          "launch": "01-carrier-removal",
+          "pid": 31584,
+          "seconds": 106,
+          "verdict": "PASS",
+          "fixture": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+          "receiptSha256": "7b26098f27a0c73eecfe23228f8d515638c9efd0d4169900c0796158eeb257bc",
+          "launchIsolationRestored": true,
+          "steps": [
+            {
+              "label": "temporary-spirit",
+              "mode": "provider-spirit",
+              "status": "Done",
+              "failure": null,
+              "probeIsolationRestored": true,
+              "cleanupFailures": [],
+              "observation": {
+                "temporarySpirit": {
+                  "timeline": [
+                    {"phase": "granted", "nativePin": "f4f6e20a222ab2fcc59f48023fce5481", "source": true, "directGrants": 1, "available": true, "independentPool": 4},
+                    {
+                      "phase": "carrier-released",
+                      "nativePin": null,
+                      "source": false,
+                      "directGrants": 0,
+                      "available": false,
+                      "independentPool": 4,
+                      "carrierRemoved": true,
+                      "carrierDisposed": true
+                    },
+                    {"phase": "refused-stale-command", "command": "Interrupt", "oracleBefore": 4, "oracleAfter": 4, "saves": []},
+                    {"phase": "replacement", "nativePin": null, "source": false, "directGrants": 0, "available": false, "independentPool": 4},
+                    {"phase": "returned", "nativePin": null, "source": true, "directGrants": 1, "available": true, "independentPool": 4}
+                  ],
+                  "source": "708b7f1172bd48aca05454a9791447b3",
+                  "fixture": "A timed native buff grants the installed Shaman Life channel to the disposable player. The test releases that carrier through the native buff collection, as when switching a temporary grant. The native hotbar holds its Turn action and a separate Oracle channel remains funded."
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "harnessSourceCommit": "53c918cd51c2b12254bfc71466c03dcc271d1c7b"
     }
   ]
 }
