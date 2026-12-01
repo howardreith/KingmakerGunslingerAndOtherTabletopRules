@@ -314,7 +314,10 @@ namespace KmgLoaderCompatHarness
 
                 if (FleeingOn(target) != null)
                     foreach (object step in FinalSheet(main, target, photos, visuals)) yield return step;
-                else problems.Add("the native status icon requires a target still affected by the UI cast");
+                else if (visuals["uiCast"]?["saves"] is JArray outcomes && outcomes.Count == 1 &&
+                    (int?)outcomes[0]["natural"] == 20 && (bool?)outcomes[0]["passed"] == true)
+                    visuals["statusControl"] = "The UI target passed on a natural 20.";
+                else problems.Add("the Turn save did not produce a valid status-icon control");
                 visuals["savePool"] = main.Descriptor.Resources.GetResourceAmount(resource);
                 int amount = (int)visuals["savePool"];
                 main.Descriptor.Resources.Spend(resource, amount);

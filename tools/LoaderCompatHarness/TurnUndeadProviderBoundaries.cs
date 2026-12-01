@@ -37,6 +37,7 @@ namespace KmgLoaderCompatHarness
                 yield break;
             }
 
+            unit.Stats.Charisma.BaseValue = 18;
             Level(unit, Blueprint<BlueprintCharacterClass>("32c02466b2364c8a906e6e4761175099"), 3);
             unit.Descriptor.AddFact(Blueprint<BlueprintFeature>(TurnChannelFixture.RequireA));
             unit.Descriptor.AddFact(Blueprint<BlueprintFeature>(TurnChannelFixture.Permission));
@@ -55,6 +56,8 @@ namespace KmgLoaderCompatHarness
                 ["child"] = child?.AssetGuid, ["wrapper"] = child?.Parent?.AssetGuid,
                 ["donorFullRound"] = original?.RequireFullRoundAction, ["childFullRound"] = turn?.RequireFullRoundAction,
                 ["directFullRound"] = AcquiredDonor(unit, direct)?.RequireFullRoundAction,
+                ["funded"] = unit.Descriptor.Resources.GetResourceAmount(pool),
+                ["turnCost"] = turn?.ResourceCost, ["donorAvailable"] = original?.IsAvailableForCast,
                 ["available"] = turn?.IsAvailableForCast };
             if ((bool?)row["donorFullRound"] != true || (bool?)row["childFullRound"] != false ||
                 (bool?)row["directFullRound"] != false)

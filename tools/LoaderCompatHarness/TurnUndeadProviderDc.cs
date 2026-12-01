@@ -28,11 +28,13 @@ namespace KmgLoaderCompatHarness
             return wrapper == null ? null : new AbilityData(wrapper.Data, donor);
         }
 
-        private static int EffectiveChannelDc(AbilityData ability)
+        private static int EffectiveChannelDc(AbilityData ability) => EffectiveChannelParams(ability).DC;
+
+        private static AbilityParams EffectiveChannelParams(AbilityData ability)
         {
             var context = ability.CreateExecutionContext(new TargetWrapper(ability.Caster.Unit));
             context.RecalculateAbilityParams();
-            return context.Params.DC;
+            return context.Params;
         }
 
         private IEnumerable<object> ProviderInstalledDc()
@@ -165,22 +167,39 @@ namespace KmgLoaderCompatHarness
             var unit = FinalCaster("ModifiedEmpyrealProgression", Alignment.TrueNeutral);
             unit.Stats.Wisdom.BaseValue = 22;
             unit.Stats.Charisma.BaseValue = 8;
-            Level(unit, Blueprint<BlueprintCharacterClass>(source.ClassGuid), 4);
-            Level(unit, Blueprint<BlueprintCharacterClass>(FighterClass), 4);
+            var sorcerer = Blueprint<BlueprintCharacterClass>(source.ClassGuid);
+            var fighter = Blueprint<BlueprintCharacterClass>(FighterClass);
+            var harm = Blueprint<BlueprintAbility>(source.NativeHarm);
+            Level(unit, sorcerer, 4);
             unit.Descriptor.AddFact(Blueprint<BlueprintFeature>(source.Feature));
+            var before = EffectiveChannelParams(AcquiredDonor(unit, harm));
+            Level(unit, fighter, 4);
             unit.Descriptor.AddFact(Feat);
-            var donor = AcquiredDonor(unit, Blueprint<BlueprintAbility>(source.NativeHarm));
+            var donor = AcquiredDonor(unit, harm);
             var turn = ActionData(unit, source.Kind);
             var pool = Blueprint<BlueprintAbilityResource>(source.Resource);
             unit.Descriptor.Resources.Restore(pool);
-            int expected = 10 + (4 + 4) / 2 + unit.Stats.Wisdom.Bonus;
-            var row = new JObject { ["expected"] = expected, ["donorParams"] = donor == null ? (int?)null : EffectiveChannelDc(donor),
+            var native = EffectiveChannelParams(donor);
+            int expected = native.DC;
+            int wisdom = unit.Stats.Wisdom.Bonus, charisma = unit.Stats.Charisma.Bonus;
+            unit.Stats.Charisma.BaseValue = 22;
+            int withMoreCharisma = EffectiveChannelDc(donor);
+            unit.Stats.Charisma.BaseValue = 8;
+            unit.Stats.Wisdom.BaseValue = 20;
+            int withLessWisdom = EffectiveChannelDc(donor);
+            unit.Stats.Wisdom.BaseValue = 22;
+            var row = new JObject { ["expected"] = expected, ["donorParams"] = native.DC,
                 ["turnParams"] = turn == null ? (int?)null : EffectiveChannelDc(turn), ["description"] = turn?.Blueprint.Description,
-                ["fighter"] = 4, ["sorcerer"] = 4, ["wisdomBonus"] = unit.Stats.Wisdom.Bonus,
-                ["charismaBonus"] = unit.Stats.Charisma.Bonus };
+                ["beforeFighterDc"] = before.DC, ["beforeFighterEffectiveLevel"] = before.CasterLevel,
+                ["effectiveLevel"] = native.CasterLevel, ["spellLevel"] = native.SpellLevel,
+                ["fighter"] = unit.Descriptor.Progression.GetClassLevel(fighter),
+                ["sorcerer"] = unit.Descriptor.Progression.GetClassLevel(sorcerer),
+                ["wisdomBonus"] = wisdom, ["charismaBonus"] = charisma,
+                ["raisedCharismaDc"] = withMoreCharisma, ["loweredWisdomDc"] = withLessWisdom };
             result["empyreal"] = row;
-            if ((int?)row["donorParams"] != expected || (int?)row["turnParams"] != expected)
-                problems.Add("The extended Empyreal donor and Turn did not use the acquired Wisdom replacement.");
+            if (native.CasterLevel <= before.CasterLevel || expected <= before.DC ||
+                (int?)row["turnParams"] != expected || withMoreCharisma != expected || withLessWisdom != expected - 1)
+                problems.Add("The extended Empyreal progression or its native Wisdom replacement did not carry over to Turn.");
             var target = SpawnNative(Skeleton, "EmpyrealDcDonorTarget", Spot(3f, 0f));
             target.Descriptor.Faction = unit.Faction;
             yield return null;

@@ -1543,8 +1543,8 @@ namespace KmgLoaderCompatHarness
                 {
                     if (!stoppedOnCleanupFailure)
                         isolatedSet = kind == "healthy" && registrationCollisionKey != null
-                            ? RegisterWithPrivateCollision(registrationCollisionKey, invoke, row)
-                            : invoke();
+                            ? RegisterWithPrivateLocalization(registrationCollisionKey, invoke, row)
+                            : kind == "changedPool" ? RegisterWithPrivateLocalization(null, invoke, row) : invoke();
                 }
                 catch (TargetInvocationException e) { thrown = (e.InnerException ?? e).GetType().Name + ": " + (e.InnerException ?? e).Message; }
                 if (!invoked)
@@ -2379,19 +2379,19 @@ namespace KmgLoaderCompatHarness
 
         // The original packs and dictionaries are never edited. The private copies are visible only during this
         // synchronous invocation of the actual factory on the private blueprint library.
-        private object RegisterWithPrivateCollision(string key, Func<object> invoke, JObject evidence)
+        private object RegisterWithPrivateLocalization(string key, Func<object> invoke, JObject evidence)
         {
             LocalizationPack current = LocalizationManager.CurrentPack, fast = LocalizationManager.CurrentPackFast;
             // The two controls exercise the Name literals built by TurnUndeadBlueprints.BuildAbility from
             // the source catalog or BuildPaladinExtra. Agreement between the packs alone is insufficient.
             string accepted = key == ClericNameKey ? "Turn Undead (Cleric)" : "Turn Undead (Paladin, Extra Channel)";
-            if (!ValidCorrectionBaseline(key, accepted, current?.Strings, fast?.Strings)) return null;
-            if (ReferenceEquals(current, fast))
+            if (key != null && !ValidCorrectionBaseline(key, accepted, current?.Strings, fast?.Strings)) return null;
+            if (current?.Strings == null || fast?.Strings == null || ReferenceEquals(current, fast))
             {
-                ObserveRestorationFailure("healthy: localization baseline does not contain two distinct packs for " + key);
+                ObserveRestorationFailure("The private registration baseline requires two distinct readable localization packs.");
                 return null;
             }
-            if (registrationLateBaselineFault != null)
+            if (key != null && registrationLateBaselineFault != null)
             {
                 // Simulate drift after entry using private inputs only. The live packs and their references stay intact.
                 var rejected = new Dictionary<string, string> { [key] = "Turn Undead (Paladin)" };
@@ -2404,9 +2404,12 @@ namespace KmgLoaderCompatHarness
                 Strings = new Dictionary<string, string>(current.Strings, current.Strings.Comparer) };
             var fastCopy = new LocalizationPack { Locale = fast.Locale, Source = fast.Source,
                 Strings = new Dictionary<string, string>(fast.Strings, fast.Strings.Comparer) };
-            currentCopy.Strings[key] = fastCopy.Strings[key] = ConflictingValueControl;
-            evidence["privateCollisionKey"] = key;
-            evidence["privateCollisionPacks"] = new JArray("CurrentPack", "CurrentPackFast");
+            if (key != null)
+            {
+                currentCopy.Strings[key] = fastCopy.Strings[key] = ConflictingValueControl;
+                evidence["privateCollisionKey"] = key;
+                evidence["privateCollisionPacks"] = new JArray("CurrentPack", "CurrentPackFast");
+            }
             try
             {
                 LocalizationManager.CurrentPack = currentCopy;
@@ -2417,12 +2420,16 @@ namespace KmgLoaderCompatHarness
             {
                 LocalizationManager.CurrentPack = current;
                 LocalizationManager.CurrentPackFast = fast;
+                if (key == null)
+                    evidence["privateNewTextKeys"] = new JArray(currentCopy.Strings.Keys.Except(current.Strings.Keys)
+                        .OrderBy(value => value, StringComparer.Ordinal));
                 bool restored = ReferenceEquals(LocalizationManager.CurrentPack, current) &&
                     ReferenceEquals(LocalizationManager.CurrentPackFast, fast) &&
-                    current.Strings.TryGetValue(key, out string restoredCurrent) && restoredCurrent == accepted &&
-                    fast.Strings.TryGetValue(key, out string restoredFast) && restoredFast == accepted;
+                    (key == null ||
+                        current.Strings.TryGetValue(key, out string restoredCurrent) && restoredCurrent == accepted &&
+                        fast.Strings.TryGetValue(key, out string restoredFast) && restoredFast == accepted);
                 evidence["privatePacksRestored"] = restored;
-                if (!restored) ObserveRestorationFailure("healthy: live localization packs were not restored after the private collision for " + key);
+                if (!restored) ObserveRestorationFailure("The live localization packs were not restored after private registration.");
             }
         }
 
