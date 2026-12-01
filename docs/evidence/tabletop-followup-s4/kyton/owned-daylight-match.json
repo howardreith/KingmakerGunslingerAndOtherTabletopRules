@@ -1,0 +1,111 @@
+{
+    "area":  "ead426a6c23d39548a670ee515d77df4",
+    "coordinates":  "native image pixels, unscaled",
+    "patches":  [
+                    [
+                        613,
+                        279,
+                        15,
+                        12
+                    ],
+                    [
+                        667,
+                        279,
+                        15,
+                        12
+                    ],
+                    [
+                        613,
+                        301,
+                        15,
+                        12
+                    ],
+                    [
+                        667,
+                        301,
+                        15,
+                        12
+                    ]
+                ],
+    "method":  "Mean Rec.709 encoded luma in fixed native pixels near the facial silhouette. Captures remain unmodified.",
+    "candidatePairs":  [
+                           {
+                               "sampleSeconds":  6,
+                               "image":  "kyton-s4-daylight-idle-6s.png",
+                               "baselineSha256":  "9b3d1a8e8f1b0d825c7e00706231db679a507180fe212fd8b485f409ea8c723c",
+                               "candidateSha256":  "81def9aef1f3c58cf252f5fe204aade385ebf9b431d44f622480adf8d48f80f3",
+                               "actorGapMeters":  0,
+                               "cameraGapMeters":  7.6E-06,
+                               "facingVectorGap":  0,
+                               "cameraForwardGap":  3.280243893371345E-07,
+                               "cameraFovGap":  0.0,
+                               "sameRootScale":  true,
+                               "bothVisibleIdle":  true,
+                               "baselinePatchLuma":  [
+                                                         153.149,
+                                                         142.505,
+                                                         105.292,
+                                                         151.643
+                                                     ],
+                               "candidatePatchLuma":  [
+                                                          152.985,
+                                                          142.364,
+                                                          105.889,
+                                                          151.064
+                                                      ],
+                               "maximumPatchLumaDifference":  0.5969999999999942
+                           },
+                           {
+                               "sampleSeconds":  7,
+                               "image":  "kyton-s4-daylight-idle-7s.png",
+                               "baselineSha256":  "8b83848805b48c11bc0798530f503af2f55d3bf337410a0272673c18938ce49c",
+                               "candidateSha256":  "41dbecaa0c4d2e1a8af4534a52012cfe54544651caf8aac2a69fc3299f0640c9",
+                               "actorGapMeters":  0,
+                               "cameraGapMeters":  2.5373608336222107E-05,
+                               "facingVectorGap":  0,
+                               "cameraForwardGap":  3.5766744330453115E-07,
+                               "cameraFovGap":  0.0,
+                               "sameRootScale":  true,
+                               "bothVisibleIdle":  true,
+                               "baselinePatchLuma":  [
+                                                         152.976,
+                                                         143.281,
+                                                         94.27,
+                                                         152.424
+                                                     ],
+                               "candidatePatchLuma":  [
+                                                          152.985,
+                                                          143.054,
+                                                          94.375,
+                                                          152.382
+                                                      ],
+                               "maximumPatchLumaDifference":  0.22700000000000387
+                           },
+                           {
+                               "sampleSeconds":  8,
+                               "image":  "kyton-s4-daylight-idle-8s.png",
+                               "baselineSha256":  "6c34195cea07ad7880dd7c0ab26a69526199ac49ba70b1597b48a5f37da5874e",
+                               "candidateSha256":  "669da311b1e2b3078006b696ed2ae2c5c0065018c4039df3ab504fe8c437f6c2",
+                               "actorGapMeters":  0,
+                               "cameraGapMeters":  3.3299099086912247E-05,
+                               "facingVectorGap":  0,
+                               "cameraForwardGap":  4.650526851873882E-07,
+                               "cameraFovGap":  0.0,
+                               "sameRootScale":  true,
+                               "bothVisibleIdle":  true,
+                               "baselinePatchLuma":  [
+                                                         152.943,
+                                                         143.954,
+                                                         94.624,
+                                                         153.244
+                                                     ],
+                               "candidatePatchLuma":  [
+                                                          152.952,
+                                                          143.739,
+                                                          94.831,
+                                                          153.019
+                                                      ],
+                               "maximumPatchLumaDifference":  0.22499999999999432
+                           }
+                       ]
+}
