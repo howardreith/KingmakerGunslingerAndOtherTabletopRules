@@ -26,19 +26,41 @@ namespace KingmakerGunslinger.RuntimeTesting
             var game = Game.Instance;
             var player = game.Player;
             var loadedArea = game.State.LoadedAreaState;
+            var anchor = player.Party.FirstOrDefault(unit => unit != null && unit.HoldingState != null);
+            var scene = anchor?.HoldingState;
             var modesField = typeof(Game).GetField("m_GameModes", Cleanup2Fields);
             var modes = modesField?.GetValue(game) as Stack<GameMode>;
             var before = modes?.ToArray();
             var dialog = game.DialogController;
-            Func<bool> current = () => before != null && before.Length > 0 && dialog != null && loadedArea != null &&
-                ReferenceEquals(Game.Instance, game) && ReferenceEquals(game.Player, player) &&
-                ReferenceEquals(game.State.LoadedAreaState, loadedArea) &&
-                game.CurrentlyLoadedArea?.AssetGuid == area && game.CurrentMode == expected &&
-                ReferenceEquals(game.DialogController, dialog) && dialog.Dialog == null &&
-                ReferenceEquals(modesField.GetValue(game), modes) && modes.Count == before.Length &&
-                modes.Zip(before, (actual, prior) => ReferenceEquals(actual, prior)).All(same => same) &&
-                (_sprint25Fixture == null || (_sprint25Fixture.Caster != null && !_sprint25Fixture.Caster.Destroyed &&
-                    ReferenceEquals(_sprint25Fixture.Caster.HoldingState, _sprint25Fixture.Scene)));
+            var admittedDialog = dialog?.Dialog;
+            bool recordedIntake = false, recordedLoss = false;
+            Func<bool> current = () =>
+            {
+                bool sameWorld = ReferenceEquals(Game.Instance, game) && ReferenceEquals(game.Player, player) &&
+                    loadedArea != null && ReferenceEquals(game.State.LoadedAreaState, loadedArea) && game.CurrentlyLoadedArea?.AssetGuid == area;
+                bool sameAnchor = anchor != null && !anchor.Destroyed && scene != null && ReferenceEquals(anchor.HoldingState, scene) &&
+                    player.Party.Any(unit => ReferenceEquals(unit, anchor)) &&
+                    (_sprint25Fixture == null || ReferenceEquals(_sprint25Fixture.Scene, scene));
+                bool sameMode = before != null && before.Length > 0 && game.CurrentMode == expected &&
+                    ReferenceEquals(modesField.GetValue(game), modes) && modes.Count == before.Length &&
+                    modes.Zip(before, (actual, prior) => ReferenceEquals(actual, prior)).All(same => same);
+                var liveDialog = game.DialogController;
+                bool sameNarrative = ReferenceEquals(liveDialog, dialog) && ReferenceEquals(liveDialog?.Dialog, admittedDialog);
+                bool owned = sameWorld && sameAnchor && sameMode && sameNarrative;
+                if ((!recordedIntake && owned) || (!recordedLoss && !owned))
+                {
+                    var row = new JObject { ["phase"] = phase, ["frame"] = Time.frameCount, ["actualMode"] = game.CurrentMode.ToString(),
+                        ["expectedMode"] = expected.ToString(), ["owned"] = owned, ["sameWorld"] = sameWorld,
+                        ["sameAnchorAndScene"] = sameAnchor, ["sameModeStack"] = sameMode, ["sameNarrativeReferences"] = sameNarrative,
+                        ["admittedDialogControllerPresent"] = dialog != null, ["admittedDialog"] = admittedDialog?.AssetGuid,
+                        ["liveDialog"] = liveDialog?.Dialog?.AssetGuid, ["fixtureCreated"] = _sprint25Fixture != null };
+                    RuntimeTestResultWriter.WriteAtomic(Path.Combine(_request.EvidenceDirectory,
+                        owned ? "kyton-matched-mode-intake.json" : "kyton-matched-mode-loss.json"), row.ToString(Formatting.Indented));
+                    if (owned) recordedIntake = true;
+                    else recordedLoss = true;
+                }
+                return owned;
+            };
             ExpandedSummoningNativeProfilePolicy.RequireKytonComparisonMode(phase, current);
             return current;
         }
