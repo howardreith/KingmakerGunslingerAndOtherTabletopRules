@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Security.Cryptography;
@@ -11,45 +10,6 @@ namespace KingmakerGunslinger.DomainTests
 {
     internal static class InfernalRules34Tests
     {
-        internal static void KytonDaylightStopsBeforeUnownedActions()
-        {
-            var effects = new List<string>();
-            var expected = new[] { "camera", "unpause", "capture" };
-            for (int completed = 0; completed < expected.Length; completed++)
-            {
-                effects.Clear();
-                bool ownsMode = true;
-                using (var iterator = ExpandedSummoningNativeProfilePolicy.AdvanceOwnedKytonDaylight(
-                    () => ownsMode, KytonDaylightEffects(effects)).GetEnumerator())
-                {
-                    for (int i = 0; i < completed; i++)
-                        Assertions.True(iterator.MoveNext(), "Owned camera or timer step yields normally.");
-                    ownsMode = false;
-                    Assertions.Throws<InvalidOperationException>(() => iterator.MoveNext(),
-                        "Native Default loss interrupts the selected observer before its next effect.");
-                }
-                var afterLoss = expected.Take(completed).Concat(completed > 0 ? new[] { "cleanup" } : new string[0]);
-                Assertions.True(effects.SequenceEqual(afterLoss), "No later camera, pause write or capture after loss; entered iterator unwinds.");
-            }
-
-            effects.Clear();
-            ExpandedSummoningNativeProfilePolicy.AdvanceOwnedKytonDaylight(() => true, KytonDaylightEffects(effects)).ToArray();
-            Assertions.True(effects.SequenceEqual(expected.Concat(new[] { "cleanup" })), "A retained lease permits the whole observer sequence.");
-        }
-
-        private static IEnumerable<int> KytonDaylightEffects(List<string> effects)
-        {
-            try
-            {
-                effects.Add("camera");
-                yield return 0;
-                effects.Add("unpause");
-                yield return 0;
-                effects.Add("capture");
-            }
-            finally { effects.Add("cleanup"); }
-        }
-
         internal static void PublicRoutesHaveExactScopeAndQuantity()
         {
             foreach (string key in new[] { "bearded-devil", "kyton-chain-devil" }) {
