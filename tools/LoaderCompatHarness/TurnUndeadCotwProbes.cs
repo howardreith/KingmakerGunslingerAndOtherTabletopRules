@@ -138,7 +138,10 @@ namespace KmgLoaderCompatHarness
                 {
                     if (c.Child.Parent != wrapper) issues.Add(c.Kind + ": child parent is " + (c.Child.Parent == null ? "none" : c.Child.Parent.name) + ", expected " + wrapper.name);
                     if (inExpected(c.Child) != 1) issues.Add(c.Kind + ": child appears " + inExpected(c.Child) + " times in " + wrapper.name);
-                    if (!c.Direct.Hidden) issues.Add(c.Kind + ": direct action visible beside the menu child");
+                    bool conditional = c.Direct.ComponentsArray.Any(component =>
+                        component.GetType().FullName == "KingmakerGunslinger.TurnUndead.TurnUndeadChannelAccess");
+                    if (!c.Direct.Hidden && !conditional)
+                        issues.Add(c.Kind + ": direct action visible beside the menu child");
                 }
                 else
                 {
@@ -487,6 +490,38 @@ namespace KmgLoaderCompatHarness
             isolatedRolledBack = true;
             if (LiveChangedAfter(steps, "isolated publication")) yield break;
             yield return null;
+
+            // A healthy donor whose optional extra wrapper entry is missing must not unwind working publication.
+            var extra = cases.Single(c => c.Kind == "Paladin");
+            var extraVariants = extra.Harm == null ? null : ExpectedWrapper(extra.Feature, extra.Harm, out _)
+                ?.GetComponent<AbilityVariants>();
+            if (extraVariants == null) { problems.Add("The isolated Paladin wrapper is missing."); yield break; }
+            var originalVariants = extraVariants.Variants;
+            try
+            {
+                extraVariants.Variants = originalVariants.Where(variant => variant != extra.ExtraHarm).ToArray();
+                Snapshot missingExtra = Capture(cases, engine);
+                object placement = publish.Invoke(null, new object[] { isolated, engine, "isolated-missing-extra-variant" });
+                try
+                {
+                    var ordinaryErrors = PlacementProblems(cases, null).Where(error =>
+                        !error.Contains("extra-channel harm is not in the source wrapper")).ToArray();
+                    var observations = (IEnumerable<string>)Member(placement, "Evidence");
+                    var row = new JObject { ["ordinaryPlacementProblems"] = Strings(ordinaryErrors),
+                        ["extraPlaced"] = extra.ExtraChild.Parent != null,
+                        ["integrations"] = Strings(observations), ["changes"] = Strings(Diff(missingExtra, Capture(cases, engine))) };
+                    steps["missingExtraVariant"] = row;
+                    if (ordinaryErrors.Length != 0 || (bool)row["extraPlaced"] ||
+                        !observations.Any(value => value.StartsWith("improved_channel=", StringComparison.Ordinal)))
+                        problems.Add("The malformed extra menu affected healthy ordinary menus or channel bonuses.");
+                }
+                finally { rollback.Invoke(placement, null); }
+                var differences = Diff(missingExtra, Capture(cases, engine));
+                steps["missingExtraVariant"]["rollbackDifferences"] = Strings(differences);
+                if (PrivateRollbackIncomplete(steps, "missing extra variant", differences)) yield break;
+            }
+            finally { extraVariants.Variants = originalVariants; }
+            if (LiveChangedAfter(steps, "missing extra variant")) yield break;
 
             // 2. Drift after mutation, through the product's own reporting boundary.
             object outcome = reported.Invoke(null, new object[] { isolated, typeof(TurnUndeadDriftEngine), "isolated-drift-test" });
@@ -1366,10 +1401,29 @@ namespace KmgLoaderCompatHarness
             var row0 = new JObject();
             steps["donorCalculatorClasses"] = row0;
             int registrationsStarted = 0;
-            foreach (string kind in new[] { "healthy", "duplicateFx", "singleClassDc", "noDc", "twoDc", "sameNameClass", "reorderedClasses", "archetypeRestriction", "unidentifiedArchetype", "registryCollision" })
+            foreach (string kind in new[] { "healthy", "duplicateFx", "singleClassDc", "noDc", "twoDc", "sameNameClass", "reorderedClasses", "archetypeRestriction", "unidentifiedArchetype", "registryCollision", "changedPool" })
             {
                 BlueprintAbility donor = isolatedDonor(liveExtraHarm, "Extra_" + kind);
-                if (kind == "duplicateFx")
+                BlueprintAbility changedExtraHeal = null, independentExtraPoolDonor = null;
+                if (kind == "changedPool")
+                {
+                    changedExtraHeal = isolatedDonor(Blueprint<BlueprintAbility>("f90d7ae6ed8b480cb72a93689bb8d88d"), "Extra_ChangedHeal");
+                    var differentPool = Blueprint<BlueprintAbilityResource>(ExpectedSources.Single(source => source.Kind == "Cleric").Resource);
+                    independentExtraPoolDonor = isolatedDonor(liveExtraHarm, "Independent_ExtraPool");
+                    independentExtraPoolDonor.Parent = null;
+                    typeof(BlueprintScriptableObject).GetField("m_AssetGuid", Any)
+                        .SetValue(independentExtraPoolDonor, "1498781efa3f4edf8245c7278b93bea");
+                    foreach (var extra in new[] { donor, changedExtraHeal })
+                    {
+                        var original = extra.GetComponent<AbilityResourceLogic>();
+                        var payment = UnityEngine.Object.Instantiate(original);
+                        payment.name = "KmgTurnUndeadIsolated_Extra_ChangedPool_Payment";
+                        payment.RequiredResource = differentPool;
+                        isolatedObjects.Add(payment);
+                        extra.ComponentsArray = extra.ComponentsArray.Select(value => value == original ? payment : value).ToArray();
+                    }
+                }
+                else if (kind == "duplicateFx")
                 {
                     Kingmaker.UnitLogic.Abilities.Components.Base.AbilitySpawnFx fx = donor.ComponentsArray.OfType<Kingmaker.UnitLogic.Abilities.Components.Base.AbilitySpawnFx>().First();
                     var second = UnityEngine.Object.Instantiate(fx);
@@ -1426,6 +1480,11 @@ namespace KmgLoaderCompatHarness
                 var baseline = new Dictionary<string, BlueprintScriptableObject>(liveEntries);
                 foreach (BlueprintScriptableObject identity in liveIdentities) baseline.Remove(identity.AssetGuid);
                 baseline[CotwPaladinExtraHarm] = donor;
+                if (changedExtraHeal != null)
+                {
+                    baseline[changedExtraHeal.AssetGuid] = changedExtraHeal;
+                    baseline[independentExtraPoolDonor.AssetGuid] = independentExtraPoolDonor;
+                }
                 if (kind == "registryCollision") baseline[liveExtraChild.AssetGuid] = Fresh<BlueprintAbility>("Extra_registryCollision_Placeholder");
                 var entries = new Dictionary<string, BlueprintScriptableObject>(baseline);
                 var library = Fresh<LibraryScriptableObject>("Library_" + kind);
@@ -1434,6 +1493,7 @@ namespace KmgLoaderCompatHarness
                 object registry = Activator.CreateInstance(registryType, BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic, null, new object[] { library, manifest, logger }, null);
                 var donorComponents = new HashSet<BlueprintComponent>(donor.ComponentsArray.Concat(liveExtraHarm.ComponentsArray).Concat(nativeFlight.ComponentsArray)
                     .Concat(ExpectedSources.SelectMany(e => Blueprint<BlueprintAbility>(e.NativeHarm).ComponentsArray)).Where(c => c != null));
+                if (changedExtraHeal != null) donorComponents.UnionWith(changedExtraHeal.ComponentsArray.Where(c => c != null));
 
                 // Turn-named objects alive before this run: anything new and alive after the run's release that is not in the
                 // registration result (for example partial objects a refused factory allocated) is found by this census.
@@ -1446,7 +1506,23 @@ namespace KmgLoaderCompatHarness
                 {
                     invoked = true;
                     steps["registrationsStarted"] = ++registrationsStarted;
-                    return register.Invoke(null, new object[] { library, registry });
+                    if (kind != "changedPool") return register.Invoke(null, new object[] { library, registry });
+                    Type routeType = blueprints.Assembly.GetType("KingmakerGunslinger.TurnUndead.TurnUndeadChannelRoute", true);
+                    var representations = new[] { donor, changedExtraHeal, independentExtraPoolDonor };
+                    Array routes = Array.CreateInstance(routeType, representations.Length);
+                    var paladin = Blueprint<BlueprintFeature>(ExpectedSources[1].Feature);
+                    var separate = Fresh<BlueprintFeature>("IndependentExtraPoolGrant");
+                    typeof(BlueprintScriptableObject).GetField("m_AssetGuid", Any)
+                        .SetValue(separate, "42716cb3c27e4d6fb71adbf193fe1a1");
+                    var grant = (AddFacts)FreshComponent(typeof(AddFacts), "IndependentExtraPoolGrant");
+                    grant.Facts = new BlueprintUnitFact[] { independentExtraPoolDonor };
+                    separate.ComponentsArray = new BlueprintComponent[] { grant };
+                    for (int i = 0; i < representations.Length; i++)
+                        routes.SetValue(Activator.CreateInstance(routeType, Any, null,
+                            new object[] { i < 2 ? paladin : separate, representations[i], representations[i].Parent, Array.Empty<BlueprintUnitFact>() }, null), i);
+                    row["registryDonors"] = new JArray(representations.Select(ability => ability.AssetGuid));
+                    row["changedPool"] = donor.GetComponent<AbilityResourceLogic>().RequiredResource.AssetGuid;
+                    return blueprints.GetMethod("RegisterWithProviders", Any).Invoke(null, new object[] { library, registry, routes });
                 };
                 // Re-read before every factory call, including the iterations after a frame yield. Check the
                 // original baseline before a deliberate collision substitutes its private packs.
@@ -1513,6 +1589,16 @@ namespace KmgLoaderCompatHarness
                             actions[sourceKind + "." + role] = resolvable((BlueprintAbility)Member(source, role), ((BlueprintAbility)Member(SourceOf(sourceKind), role)).AssetGuid);
                     }
                     row["coreActions"] = actions;
+                    if (kind == "changedPool")
+                    {
+                        var extraDonors = new[] { donor, changedExtraHeal };
+                        var paths = ((IEnumerable)Member(isolatedSet, "Routes")).Cast<object>()
+                            .SelectMany(value => new[] { value }.Concat(((IEnumerable)Member(value, "AlternateGrants")).Cast<object>()));
+                        var active = paths.Select(path => (BlueprintAbility)Member(path, "Donor")).ToArray();
+                        row["genericRoutes"] = new JArray(active.Where(extraDonors.Contains).Select(ability => ability.AssetGuid));
+                        row["independentExtraPoolAccepted"] = active.Contains(independentExtraPoolDonor);
+                        row["independentPool"] = independentExtraPoolDonor.GetComponent<AbilityResourceLogic>().RequiredResource.AssetGuid;
+                    }
                     var extraChild = isolatedPaladin == null ? null : (BlueprintAbility)Member(isolatedPaladin, "ExtraMenuChild");
                     // JValue.CreateNull: a null string assigned to a JObject becomes a String-typed token, not Null.
                     extraChildBuilt = extraChild != null;
@@ -1590,6 +1676,10 @@ namespace KmgLoaderCompatHarness
                     problems.Add("reorderedClasses: the same three classes in another order did not keep an equivalent progression: " + row.ToString(Newtonsoft.Json.Formatting.None));
                 if (kind == "twoDc" && !refused("2 DC calculators")) problems.Add("twoDc: the drifted extra donor was not refused: " + status);
                 if (kind == "registryCollision" && !refused("collision")) problems.Add("registryCollision: the registry failure was not contained: " + status);
+                if (kind == "changedPool" && (!refused("of the extra pool") ||
+                    !(row["genericRoutes"] is JArray generic) || generic.HasValues ||
+                    (bool?)row["independentExtraPoolAccepted"] != true))
+                    problems.Add("changedPool: a refused Extra Channel donor escaped into the generic routes: " + row.ToString(Newtonsoft.Json.Formatting.None));
                 // Each restoration term is its own observation (one per object), so a controlled fault on one identified
                 // object can never stand for, or hide, another.
                 foreach (string failure in releaseFailures) ObserveRestorationFailure(kind + ": " + failure);

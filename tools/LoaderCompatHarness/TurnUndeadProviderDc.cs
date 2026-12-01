@@ -50,6 +50,11 @@ namespace KmgLoaderCompatHarness
             var target = SpawnNative(Skeleton, "InstalledCalculatorDonor", Spot(3f, 0f));
             target.Descriptor.Faction = unit.Faction;
             yield return null;
+            row["description"] = turn.Blueprint.Description;
+            row["basePrices"] = new JArray(donor.ResourceCost, turn.ResourceCost);
+            if (!(turn.Blueprint.Description?.Contains("cost can vary") == true) ||
+                donor.ResourceCost != 1 || turn.ResourceCost != 1)
+                problems.Add("The shipped action did not accurately describe a variable price before the modifier.");
             var costFact = unit.Descriptor.AddFact(Blueprint<BlueprintFeature>(TurnChannelFixture.ShipCost));
             unit.Descriptor.Resources.Spend(pool, unit.Descriptor.Resources.GetResourceAmount(pool) - 1);
             int boundary = Seq;
@@ -76,7 +81,7 @@ namespace KmgLoaderCompatHarness
         }
 
         private IEnumerable<object> CastAndRecordDc(UnitEntityData unit, AbilityData action, UnitEntityData target,
-            int dc, BlueprintAbilityResource pool, JObject resultRow, string key)
+            int dc, BlueprintAbilityResource pool, JObject resultRow, string key, int cost = 1)
         {
             if (action?.IsAvailableForCast != true)
             {
@@ -93,9 +98,9 @@ namespace KmgLoaderCompatHarness
             int after = unit.Descriptor.Resources.GetResourceAmount(pool);
             resultRow[key] = new JObject { ["ability"] = turnSource, ["command"] = command.Result.ToString(),
                 ["before"] = before, ["after"] = after, ["saves"] = saves };
-            if (command.Result.ToString() != "Success" || before - after != 1 || saves.Count != 1 ||
+            if (command.Result.ToString() != "Success" || before - after != cost || saves.Count != 1 ||
                 (int)saves[0]["dc"] != dc || (string)saves[0]["type"] != "Will")
-                problems.Add(key + " did not spend a use and cause the expected native Will DC " + dc + ".");
+                problems.Add(key + " did not spend " + cost + " and cause the expected native Will DC " + dc + ".");
         }
 
         private IEnumerable<object> CaptureTurnRecovery(UnitEntityData unit, AbilityData turn, int expected,
@@ -143,6 +148,40 @@ namespace KmgLoaderCompatHarness
                 problems.Add("An intelligent undead did not repeat the captured Turn DC without spending.");
             foreach (var target in targets)
                 if (FleeingOn(target) is Kingmaker.UnitLogic.Buffs.Buff effect) target.Descriptor.Buffs.RemoveFact(effect);
+        }
+
+        private IEnumerable<object> ProviderEmpyrealDc()
+        {
+            SilenceArea();
+            Game.Instance.IsPaused = true;
+            var source = ExpectedSources.Single(value => value.Kind == "Empyreal");
+            var unit = FinalCaster("ModifiedEmpyrealProgression", Alignment.TrueNeutral);
+            unit.Stats.Wisdom.BaseValue = 22;
+            unit.Stats.Charisma.BaseValue = 8;
+            Level(unit, Blueprint<BlueprintCharacterClass>(source.ClassGuid), 4);
+            Level(unit, Blueprint<BlueprintCharacterClass>(FighterClass), 4);
+            unit.Descriptor.AddFact(Blueprint<BlueprintFeature>(source.Feature));
+            unit.Descriptor.AddFact(Feat);
+            var donor = AcquiredDonor(unit, Blueprint<BlueprintAbility>(source.NativeHarm));
+            var turn = ActionData(unit, source.Kind);
+            var pool = Blueprint<BlueprintAbilityResource>(source.Resource);
+            unit.Descriptor.Resources.Restore(pool);
+            int expected = 10 + (4 + 4) / 2 + unit.Stats.Wisdom.Bonus;
+            var row = new JObject { ["expected"] = expected, ["donorParams"] = donor?.CalculateParams().DC,
+                ["turnParams"] = turn?.CalculateParams().DC, ["description"] = turn?.Blueprint.Description,
+                ["fighter"] = 4, ["sorcerer"] = 4, ["wisdomBonus"] = unit.Stats.Wisdom.Bonus,
+                ["charismaBonus"] = unit.Stats.Charisma.Bonus };
+            result["empyreal"] = row;
+            if ((int?)row["donorParams"] != expected || (int?)row["turnParams"] != expected)
+                problems.Add("The extended Empyreal donor and Turn did not use the acquired Wisdom replacement.");
+            var target = SpawnNative(Skeleton, "EmpyrealDcDonorTarget", Spot(3f, 0f));
+            target.Descriptor.Faction = unit.Faction;
+            yield return null;
+            foreach (object step in CastAndRecordDc(unit, donor, target, expected, pool, row, "donor"))
+                yield return step;
+            target.Descriptor.RemoveFact(Blueprint<BlueprintFeature>(UndeadType));
+            foreach (object step in CaptureTurnRecovery(unit, turn, expected, pool, row, () => unit.Stats.Wisdom.BaseValue = 8))
+                yield return step;
         }
 
         private IEnumerable<object> ProviderFavoredDc()

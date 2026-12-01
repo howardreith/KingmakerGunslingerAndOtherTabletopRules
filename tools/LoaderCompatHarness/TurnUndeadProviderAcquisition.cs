@@ -103,6 +103,14 @@ namespace KmgLoaderCompatHarness
                     ["donorAcquired"] = acquired, ["fundedUses"] = uses, ["turnSelectable"] = offered };
                 if (before || !selected || !pending || acquired || offered || uses <= 0)
                     problems.Add("Native selection offered Turn from a conditional parent without its channel.");
+                controller.Preview.AddFact(Blueprint<BlueprintFeature>(TurnChannelFixture.ValidFeature));
+                var crossed = (JObject)result["conditionalSelection"];
+                crossed["otherPathGaveAbility"] = controller.Preview.Abilities.GetAbility(donor) != null;
+                crossed["otherPathRequiredFact"] = controller.Preview.HasFact(Blueprint<BlueprintFeature>(TurnChannelFixture.RequireA));
+                crossed["crossedTurnSelectable"] = selection.Selection.CanSelect(controller.Preview, controller.State, selection, turn);
+                if (!(bool)crossed["otherPathGaveAbility"] || (bool)crossed["otherPathRequiredFact"] ||
+                    (bool)crossed["crossedTurnSelectable"])
+                    problems.Add("A conditional parent borrowed the donor of an incomplete grant path.");
             }
             finally { controller.Cancel(); }
             yield break;

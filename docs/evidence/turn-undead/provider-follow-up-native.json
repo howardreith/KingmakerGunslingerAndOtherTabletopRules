@@ -1181,7 +1181,13 @@
                       "Empyreal: child appears 0 times in KmgTurnUndeadIsolated_Empyreal_Wrapper",
                       "Empyreal: direct action visible beside the menu child"
                     ],
-                    "malformedVersatileList": "malformed"
+                    "malformedVersatileList": "malformed",
+                  "malformedVersatileWarning": {
+                    "log": "20261201T063514Z-owner-0.33.0-turn-undead-provider-contracts/01-installed-routes/umm-log.txt",
+                    "line": 9206,
+                    "logSha256": "eec5cf5c0b512780f6024535b89be3dbe6d53d556a299d705084340ade98d24f",
+                    "message": "[WARN][turn-undead][cotw.versatile-channeler-unavailable] versatile_channeler_positive: Call of the Wild component CallOfTheWild.NewMechanics.ContextIncreaseCasterLevelForSelectedSpells lacks its BlueprintAbility[] spells list (contract drift)."
+                  }
                   },
                   "driftReported": {
                     "publication": "none",

@@ -20,6 +20,7 @@ using Kingmaker.UnitLogic.Abilities.Components;
 using Kingmaker.UnitLogic.Abilities.Components.Base;
 using Kingmaker.UnitLogic.Abilities.Components.CasterCheckers;
 using Kingmaker.UnitLogic.Commands;
+using Kingmaker.UnitLogic.Commands.Base;
 using Kingmaker.UnitLogic.FactLogic;
 using Kingmaker.UnitLogic.Mechanics.Components;
 using Kingmaker.Utility;
@@ -43,34 +44,127 @@ namespace KmgLoaderCompatHarness
         internal const string RequireB = "93656305ad7042a6b26c75d3c534da32";
         internal const string Wrapper = "9ccd6523bff549e1866ca692fa2e52b0";
         internal const string ShipCost = "36a7432083174cf98c794f0b8624c0e8";
+        internal const string HealAlias = "eb41f28376e84362a9b6617f58d3951a";
+        internal const string OracleHeal = "993d03a1c8b84a0c8d1ce3ee4c375a1e";
+        internal const string ClericHealAlias = "4567357ca1294699becc1af546a17093";
+        internal const string ClericDirectGrant = "80fea41495c04a00afad50cb27099dbe";
+        internal const string ClericHarm = "279447a6bf2d3544d93a0a39c3b8e91d";
+        internal const string ClericHeal = "f5fc9a1a2a3c1a946a31b320d1dd31b2";
+        internal const string EarthFeature = "f83b1d0f287747ed8104260084b94cda";
 
         private static bool checkConditional;
         private static bool addAlias;
         private static bool useWrapper;
         private static string installedDc;
+        private static bool lateWrapper;
+        private static bool overriddenPayment;
 
         internal static void Install(HarmonyInstance harmony, HarnessRequest request)
         {
             checkConditional = request.Steps.Any(step => step.Match == "provider-conditional");
             addAlias = request.Steps.Any(step => step.Match == "provider-alias" || step.Match == "provider-alias-reload");
-            useWrapper = request.Steps.Any(step => step.Match?.StartsWith("provider-alias", StringComparison.Ordinal) == true);
-            bool installProviders = checkConditional || useWrapper || request.Steps.Any(step =>
+            lateWrapper = request.Steps.Any(step => step.Match == "provider-late-wrapper");
+            overriddenPayment = request.Steps.Any(step => step.Match == "provider-override-payment");
+            useWrapper = lateWrapper || request.Steps.Any(step => step.Match?.StartsWith("provider-alias", StringComparison.Ordinal) == true);
+            bool installProviders = checkConditional || useWrapper || overriddenPayment || request.Steps.Any(step =>
                 step.Match == "provider-extension" || step.Match == "provider-menu" || step.Match == "provider-favored-dc");
             MethodInfo load = AccessTools.Method(typeof(LibraryScriptableObject), "LoadDictionary");
             if (installProviders)
                 harmony.Patch(load, postfix: new HarmonyMethod(AccessTools.Method(typeof(TurnChannelFixture), nameof(AddProviders)))
                     { prioritiy = Priority.Last });
+            if (request.Steps.Any(step => step.Match == "provider-heal-alias"))
+                harmony.Patch(load, postfix: new HarmonyMethod(AccessTools.Method(typeof(TurnChannelFixture), nameof(AddHealAlias)))
+                    { prioritiy = Priority.Last });
+            if (request.Steps.Any(step => step.Match == "provider-shipped-alias"))
+                harmony.Patch(load, postfix: new HarmonyMethod(AccessTools.Method(typeof(TurnChannelFixture), nameof(AddShippedAliases)))
+                    { prioritiy = Priority.Last });
+            if (request.Steps.Any(step => step.Match == "provider-extra-missing-menu"))
+                harmony.Patch(load, postfix: new HarmonyMethod(AccessTools.Method(typeof(TurnChannelFixture), nameof(RemoveExtraVariant)))
+                    { prioritiy = Priority.Last });
             installedDc = request.Steps.FirstOrDefault(step => step.Match == "provider-installed-dc" ||
-                step.Match == "provider-installed-cotw-dc")?.Match;
+                step.Match == "provider-installed-cotw-dc" || step.Match == "provider-shipped-cost" ||
+                step.Match == "provider-empyreal-dc" || step.Match == "provider-modified-tooltip")?.Match;
             if (installedDc != null)
                 harmony.Patch(load, postfix: new HarmonyMethod(AccessTools.Method(typeof(TurnChannelFixture), nameof(InstallCalculator)))
                     { prioritiy = Priority.Last });
         }
 
+        private static void RemoveExtraVariant(LibraryScriptableObject __instance)
+        {
+            var wrapper = (BlueprintAbility)__instance.BlueprintsByAssetId["8704cf08891447819530919ec97f9187"];
+            var extra = (BlueprintAbility)__instance.BlueprintsByAssetId["c2d7e09fb9484d09932e62b6ed8339d1"];
+            var variants = wrapper.GetComponent<AbilityVariants>();
+            if (variants.Variants.Contains(extra)) variants.Variants = variants.Variants.Where(value => value != extra).ToArray();
+        }
+
+        private static void AddShippedAliases(LibraryScriptableObject __instance)
+        {
+            if (__instance.BlueprintsByAssetId.ContainsKey(ClericHealAlias)) return;
+            var registration = ProductProbes.Entry().Assembly.GetType(
+                "KingmakerGunslinger.TurnUndead.TurnUndeadChannelProviders", true)
+                .GetMethod("Register", BindingFlags.Public | BindingFlags.Static);
+            foreach (var pair in new[] { (Id: ClericHealAlias, Donor: ClericHeal), (Id: ClericDirectGrant, Donor: ClericHarm) })
+            {
+                var channel = (BlueprintAbility)__instance.BlueprintsByAssetId[pair.Donor];
+                var source = Add(__instance, ScriptableObject.CreateInstance<BlueprintFeature>(), pair.Id);
+                var grant = ScriptableObject.CreateInstance<AddFacts>();
+                grant.name = "$FixtureClericSecondaryGrant";
+                grant.Facts = new BlueprintUnitFact[] { channel };
+                var pool = ScriptableObject.CreateInstance<AddAbilityResources>();
+                pool.name = "$FixtureClericSecondaryPool";
+                pool.Resource = channel.GetComponent<AbilityResourceLogic>().RequiredResource;
+                pool.RestoreAmount = true;
+                source.ComponentsArray = new BlueprintComponent[] { grant, pool };
+                if (pair.Id == ClericHealAlias)
+                    registration.Invoke(null, new object[] { source, channel, Array.Empty<BlueprintUnitFact>() });
+            }
+            var earth = (BlueprintFeature)__instance.BlueprintsByAssetId[EarthFeature];
+            var earthHarm = (BlueprintAbility)__instance.BlueprintsByAssetId["f1cf7fb96724480bbfc9b1d1c5ba0097"];
+            registration.Invoke(null, new object[] { earth, earthHarm, Array.Empty<BlueprintUnitFact>() });
+        }
+
+        private static void AddHealAlias(LibraryScriptableObject __instance)
+        {
+            if (__instance.BlueprintsByAssetId.ContainsKey(HealAlias)) return;
+            var heal = (BlueprintAbility)__instance.BlueprintsByAssetId[OracleHeal];
+            var originalCalculator = heal.GetComponents<ContextAbilityParamsCalculator>().Single();
+            var calculator = UnityEngine.Object.Instantiate(originalCalculator);
+            AccessTools.Field(calculator.GetType(), "StatType").SetValue(calculator, Kingmaker.EntitySystem.Stats.StatType.Wisdom);
+            heal.ComponentsArray = heal.ComponentsArray.Select(value => value == originalCalculator ? calculator : value).ToArray();
+            var original = (BlueprintFeature)__instance.BlueprintsByAssetId["98382c1e21e1444b9c5274f86a5d0ad4"];
+            var alias = Add(__instance, UnityEngine.Object.Instantiate(original), HealAlias);
+            var grant = ScriptableObject.CreateInstance<AddFacts>();
+            grant.name = "$FixtureOracleHealAliasGrant";
+            grant.Facts = new BlueprintUnitFact[] { heal.Parent ?? heal };
+            var pool = ScriptableObject.CreateInstance<AddAbilityResources>();
+            pool.name = "$FixtureOracleHealAliasPool";
+            pool.Resource = heal.GetComponent<AbilityResourceLogic>().RequiredResource;
+            pool.RestoreAmount = true;
+            alias.ComponentsArray = new BlueprintComponent[] { grant, pool };
+            ProductProbes.Entry().Assembly
+                .GetType("KingmakerGunslinger.TurnUndead.TurnUndeadChannelProviders", true)
+                .GetMethod("Register", BindingFlags.Public | BindingFlags.Static)
+                .Invoke(null, new object[] { alias, heal, Array.Empty<BlueprintUnitFact>() });
+        }
+
         private static void InstallCalculator(LibraryScriptableObject __instance)
         {
-            var donor = (BlueprintAbility)__instance.BlueprintsByAssetId["279447a6bf2d3544d93a0a39c3b8e91d"];
+            var donor = (BlueprintAbility)__instance.BlueprintsByAssetId[installedDc == "provider-empyreal-dc" ?
+                "e1536ee240c5d4141bf9f9485a665128" : "279447a6bf2d3544d93a0a39c3b8e91d"];
             var fighter = (BlueprintCharacterClass)__instance.BlueprintsByAssetId["48ac8db94d5de7645906c7d0ad3bcfbd"];
+            if (installedDc == "provider-empyreal-dc")
+            {
+                var progression = donor.GetComponents<ContextAbilityParamsCalculator>().Single();
+                var classes = AccessTools.Field(progression.GetType(), "CharacterClasses");
+                classes.SetValue(progression, ((BlueprintCharacterClass[])classes.GetValue(progression))
+                    .Concat(new[] { fighter }).ToArray());
+                return;
+            }
+            if (installedDc == "provider-shipped-cost")
+            {
+                donor.GetComponent<AbilityResourceLogic>().Amount = 2;
+                return;
+            }
             var higherCost = Add(__instance, ScriptableObject.CreateInstance<BlueprintFeature>(), ShipCost);
             var payment = UnityEngine.Object.Instantiate(donor.GetComponent<AbilityResourceLogic>());
             payment.ResourceCostIncreasingFacts = new List<BlueprintUnitFact> { higherCost };
@@ -98,11 +192,13 @@ namespace KmgLoaderCompatHarness
             var pool = Add(__instance, UnityEngine.Object.Instantiate(sourceResource), Resource);
             var permit = Add(__instance, ScriptableObject.CreateInstance<BlueprintFeature>(), Permission);
             var discount = Add(__instance, ScriptableObject.CreateInstance<BlueprintFeature>(), Discount);
-            var payer = ScriptableObject.CreateInstance<AbilityResourceLogic>();
+            var payer = overriddenPayment ? ScriptableObject.CreateInstance<FixtureOverriddenChannelPayment>() :
+                ScriptableObject.CreateInstance<AbilityResourceLogic>();
             payer.name = "$FixtureChannelPayment";
             payer.RequiredResource = pool;
-            payer.Amount = 2;
-            payer.IsSpendResource = payer.CostIsCustom = true;
+            payer.Amount = overriddenPayment ? 0 : 2;
+            payer.IsSpendResource = true;
+            payer.CostIsCustom = !overriddenPayment;
             var cost = ScriptableObject.CreateInstance<FixtureChannelCost>();
             cost.name = "$FixtureChannelCost";
             cost.Discount = discount;
@@ -113,9 +209,11 @@ namespace KmgLoaderCompatHarness
             AccessTools.Field(typeof(AbilityTargetsAround), "m_Radius").SetValue(burst, new Feet(5));
             var ability = Add(__instance, UnityEngine.Object.Instantiate(oracle), Ability);
             ability.Parent = null;
+            ability.SetIsFullRoundAction(true);
             ability.ComponentsArray = oracle.ComponentsArray.Where(component =>
                 !(component is AbilityResourceLogic) && !(component is AbilityTargetsAround))
-                .Concat(new BlueprintComponent[] { payer, cost, checker, burst }).ToArray();
+                .Concat(new BlueprintComponent[] { payer, checker, burst })
+                .Concat(overriddenPayment ? Array.Empty<BlueprintComponent>() : new BlueprintComponent[] { cost }).ToArray();
             BlueprintAbility wrapper = null;
             if (useWrapper)
             {
@@ -124,17 +222,32 @@ namespace KmgLoaderCompatHarness
                 variants.name = "$FixtureChannelVariants";
                 variants.Variants = new[] { ability };
                 wrapper.ComponentsArray = new BlueprintComponent[] { variants };
-                ability.Parent = wrapper;
+                if (!lateWrapper) ability.Parent = wrapper;
             }
             var broken = Add(__instance, UnityEngine.Object.Instantiate(ability), "d2b9597f01014952925faabce3598e60");
             broken.Parent = null;
-            broken.ComponentsArray = ability.ComponentsArray.Where(component => !(component is ContextAbilityParamsCalculator)).ToArray();
+            if (overriddenPayment)
+            {
+                var inherited = ScriptableObject.CreateInstance<FixtureInheritedChannelPayment>();
+                inherited.name = "$FixtureInheritedChannelPayment";
+                inherited.RequiredResource = pool;
+                inherited.IsSpendResource = inherited.CostIsCustom = true;
+                broken.ComponentsArray = ability.ComponentsArray.Select(component => component == payer ? inherited : component).ToArray();
+            }
+            else broken.ComponentsArray = ability.ComponentsArray.Where(component => !(component is ContextAbilityParamsCalculator)).ToArray();
 
             var product = ProductProbes.Entry().Assembly;
             var registration = product.GetType("KingmakerGunslinger.TurnUndead.TurnUndeadChannelProviders", true)
                 .GetMethod("Register", BindingFlags.Public | BindingFlags.Static);
             var requiredA = Add(__instance, ScriptableObject.CreateInstance<BlueprintFeature>(), RequireA);
             var requiredB = Add(__instance, ScriptableObject.CreateInstance<BlueprintFeature>(), RequireB);
+            if (lateWrapper)
+            {
+                var show = ScriptableObject.CreateInstance<AbilityShowIfCasterHasFact>();
+                show.name = "$FixtureLateWrapperPermission";
+                show.UnitFact = requiredB;
+                wrapper.ComponentsArray = wrapper.ComponentsArray.Concat(new BlueprintComponent[] { show }).ToArray();
+            }
             var grants = new List<Tuple<string, BlueprintAbility, BlueprintUnitFact[]>>
             {
                 Tuple.Create(ValidFeature, ability, new BlueprintUnitFact[] { requiredA }),
@@ -146,7 +259,7 @@ namespace KmgLoaderCompatHarness
                 var feature = Add(__instance, UnityEngine.Object.Instantiate(original), pair.Item1);
                 var grant = ScriptableObject.CreateInstance<AddFacts>();
                 grant.name = "$FixtureChannelGrant";
-                grant.Facts = new BlueprintUnitFact[] { pair.Item2 == ability && wrapper != null ? wrapper : pair.Item2 };
+                grant.Facts = new BlueprintUnitFact[] { pair.Item2 == ability && wrapper != null && !lateWrapper ? wrapper : pair.Item2 };
                 var grantPool = ScriptableObject.CreateInstance<AddAbilityResources>();
                 grantPool.name = "$FixtureChannelPool";
                 grantPool.Resource = pool;
@@ -154,7 +267,14 @@ namespace KmgLoaderCompatHarness
                 feature.ComponentsArray = new BlueprintComponent[] { grantPool, grant };
                 registration.Invoke(null, new object[] { feature, pair.Item2, pair.Item3 });
                 if (pair.Item1 == ValidFeature)
+                {
                     registration.Invoke(null, new object[] { feature, broken, pair.Item3 });
+                    if (lateWrapper)
+                    {
+                        ability.Parent = wrapper;
+                        grant.Facts = new BlueprintUnitFact[] { wrapper };
+                    }
+                }
             }
             if (checkConditional) AddConditional(__instance, registration, ability,
                 (BlueprintFeature)__instance.BlueprintsByAssetId[ValidFeature], requiredA);
@@ -188,6 +308,13 @@ namespace KmgLoaderCompatHarness
             return blueprint;
         }
     }
+
+    internal sealed class FixtureOverriddenChannelPayment : AbilityResourceLogic
+    {
+        public override int CalculateCost(AbilityData ability) { return 2; }
+    }
+
+    internal sealed class FixtureInheritedChannelPayment : AbilityResourceLogic { }
 
     internal sealed class FixtureChannelCost : BlueprintComponent, IAbilityResourceCostCalculator
     {
@@ -235,6 +362,77 @@ namespace KmgLoaderCompatHarness
             yield break;
         }
 
+        private IEnumerable<object> ProviderHealAlias()
+        {
+            SilenceArea();
+            Game.Instance.IsPaused = true;
+            var original = Blueprint<BlueprintFeature>(OracleRevelation);
+            var alias = Blueprint<BlueprintFeature>(TurnChannelFixture.HealAlias);
+            var heal = Blueprint<BlueprintAbility>(TurnChannelFixture.OracleHeal);
+            var pool = heal.GetComponent<AbilityResourceLogic>().RequiredResource;
+            var prerequisite = Feat.GetComponents<Prerequisite>().Single();
+            var routes = ((IEnumerable)Member(set, "Routes")).Cast<object>().Where(route =>
+                ((BlueprintAbility)Member(route, "Donor")).GetComponent<AbilityResourceLogic>().RequiredResource == pool).ToArray();
+            var rows = new JObject();
+            result["healAlias"] = rows;
+            rows["registered"] = new JArray(routes.Select(route => (BlueprintAbility)Member(route, "Direct"))
+                .Select(ability => ability.AssetGuid));
+            if (routes.Length != 1) problems.Add("The paired heal alias created a duplicate Oracle Turn route.");
+            var cases = new[] { (Name: "native", Facts: new[] { original }),
+                (Name: "healAlias", Facts: new[] { alias }), (Name: "both", Facts: new[] { original, alias }) };
+            foreach (var witness in cases)
+            {
+                var unit = FinalCaster("OracleHealAlias" + witness.Name, Alignment.TrueNeutral);
+                unit.Stats.Charisma.BaseValue = 16;
+                unit.Stats.Wisdom.BaseValue = 22;
+                Level(unit, Blueprint<BlueprintCharacterClass>("32c02466b2364c8a906e6e4761175099"), 3);
+                foreach (var fact in witness.Facts) unit.Descriptor.AddFact(fact);
+                bool qualified = prerequisite.Check(null, unit.Descriptor, null);
+                unit.Descriptor.AddFact(Feat);
+                unit.Descriptor.Resources.Restore(pool);
+                var actions = routes.SelectMany(route => new[] {
+                    (BlueprintAbility)Member(route, "Child"), (BlueprintAbility)Member(route, "Direct") })
+                    .Where(ability => ability != null).Select(ability => AcquiredDonor(unit, ability))
+                    .Where(data => data != null && data.IsAvailableForCast &&
+                        data.Blueprint.GetComponents<IAbilityVisibilityProvider>().All(provider => provider.IsAbilityVisible(data))).ToArray();
+                var row = new JObject { ["qualification"] = qualified, ["uses"] = unit.Descriptor.Resources.GetResourceAmount(pool),
+                    ["usable"] = new JArray(actions.Select(action => action.Blueprint.AssetGuid)) };
+                rows[witness.Name] = row;
+                if (!qualified || actions.Length != 1)
+                    problems.Add("Expected one usable Turn action for " + witness.Name + ".");
+                if (witness.Name == "native" && actions.Length == 1)
+                {
+                    var wrapper = unit.Descriptor.Abilities.GetAbility(actions[0].Blueprint.Parent);
+                    var direct = unit.Descriptor.Abilities.GetAbility(RouteAction(OracleHarm, "Direct"));
+                    if (wrapper == null || direct == null)
+                    {
+                        problems.Add("The hidden-menu control needs the Oracle wrapper and its direct fallback.");
+                    }
+                    else
+                    {
+                        wrapper.Hidden = true;
+                        try
+                        {
+                            row["hiddenMenuFallback"] = !direct.Hidden && direct.Data.IsAvailableForCast;
+                            if (!(bool)row["hiddenMenuFallback"])
+                                problems.Add("A hidden channel submenu suppressed its usable direct fallback.");
+                        }
+                        finally { wrapper.Hidden = false; }
+                    }
+                }
+                if (witness.Name != "healAlias" || actions.Length != 1) continue;
+                var acquiredHeal = AcquiredDonor(unit, heal);
+                int dc = acquiredHeal.CalculateParams().DC;
+                int expected = 10 + 3 / 2 + unit.Stats.Wisdom.Bonus;
+                row["donorDc"] = dc;
+                row["expectedDc"] = expected;
+                if (dc != expected || dc == 10 + 3 / 2 + unit.Stats.Charisma.Bonus)
+                    problems.Add("The alternate heal calculator did not distinguish the Wisdom and Charisma controls.");
+                foreach (object step in CaptureTurnRecovery(unit, actions[0], expected, pool, row,
+                    () => unit.Stats.Wisdom.BaseValue = 8)) yield return step;
+            }
+        }
+
         private IEnumerable<object> ProviderExtension()
         {
             SilenceArea();
@@ -262,6 +460,11 @@ namespace KmgLoaderCompatHarness
             if (acquired == null) { problems.Add("The unfamiliar provider did not grant a direct action."); yield break; }
             var turn = acquired.Data;
             var donor = unit.Descriptor.Abilities.GetAbility(Blueprint<BlueprintAbility>(TurnChannelFixture.Ability)).Data;
+            row["donorFullRound"] = donor.RequireFullRoundAction;
+            row["turnFullRound"] = turn.RequireFullRoundAction;
+            if (!donor.RequireFullRoundAction || turn.RequireFullRoundAction ||
+                direct.ActionType != UnitCommand.CommandType.Standard)
+                problems.Add("Turn inherited its donor's full-round action flag.");
             row["checkerRefused"] = !turn.IsAvailableForCast;
             if (!(bool)row["checkerRefused"] || !donor.Blueprint.CasterCheckers.Any(checker => !checker.CorrectCaster(unit)))
                 problems.Add("Turn bypassed the donor's checker-only permission.");

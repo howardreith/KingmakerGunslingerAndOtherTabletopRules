@@ -338,6 +338,7 @@ namespace KmgLoaderCompatHarness
                 mode == "final-feat-ui" ? FinalFeatPresentation() :
                 mode == "final-feat-ui-ineligible" ? FinalFeatPresentation(false) :
                 mode == "final-action-ui" ? FinalPresentation() :
+                mode == "provider-modified-tooltip" ? FinalPresentation(modifiedCalculator: true) :
                 mode == "final-action-ui-reload" ? FinalPresentationReload() :
                 mode == "final-respec" ? FinalRespec() :
                 (mode == "final-save" || mode == "final-save-unpinned") ? FinalSave() :
@@ -352,6 +353,13 @@ namespace KmgLoaderCompatHarness
                 mode == "provider-extension" ? ProviderExtension() :
                 mode == "provider-conditional" ? ProviderConditional() :
                 mode == "provider-alias" ? ProviderAlias() :
+                mode == "provider-heal-alias" ? ProviderHealAlias() :
+                mode == "provider-late-wrapper" ? ProviderLateWrapper() :
+                mode == "provider-override-payment" ? ProviderOverriddenPayment() :
+                mode == "provider-shipped-cost" ? ProviderShippedCost() :
+                mode == "provider-extra-missing-menu" ? ProviderExtraMissingMenu() :
+                mode == "provider-shipped-alias" ? ProviderShippedAlias() :
+                mode == "provider-empyreal-dc" ? ProviderEmpyrealDc() :
                 mode == "provider-pin-write" ? ProviderPinWrite() :
                 mode == "provider-pin-reload" ? ProviderPinReload() :
                 mode == "provider-pin-module-off" ? ProviderPinReload(moduleOff: true) :
