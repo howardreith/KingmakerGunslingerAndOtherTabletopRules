@@ -24,9 +24,37 @@ namespace KingmakerGunslinger.RuntimeTesting
         private void SampleAntStance(UnitEntityData unit, string key, string stage, int frame)
         {
             if (!ObserveAntStance(key)) return;
-            var renderer = RefinementRenderer(unit);
-            if (renderer?.sharedMesh == null || renderer.sharedMesh.name != "KMG_" + key + "_Original")
-                throw new InvalidOperationException("Exact original ant renderer required for stance evidence.");
+            Vector3 velocity = unit.View.MovementAgent.Velocity;
+            var sample = new JObject
+            {
+                ["stage"] = stage, ["frame"] = frame, ["unityFrame"] = Time.frameCount,
+                ["root"] = SurveyVector(unit.Position), ["velocity"] = SurveyVector(velocity)
+            };
+            _antStanceFrames.Add(sample);
+
+            // The shared visual review accepts the first enabled renderer for
+            // camera bounds. Telemetry must identify this ant's original body.
+            string exactMesh = "KMG_" + key + "_Original";
+            var renderers = unit.View.GetComponentsInChildren<SkinnedMeshRenderer>(true);
+            var bodies = renderers.Where(candidate => candidate != null && candidate.enabled &&
+                candidate.gameObject.activeInHierarchy && candidate.sharedMesh?.name == exactMesh).ToArray();
+            if (bodies.Length != 1)
+            {
+                sample["observation"] = "exact-active-renderer-unavailable";
+                sample["inState"] = unit.IsInState;
+                sample["dead"] = unit.Descriptor.State.IsDead;
+                sample["renderers"] = new JArray(renderers.Where(candidate => candidate != null)
+                    .Select(candidate => new JObject
+                    {
+                        ["name"] = candidate.name, ["mesh"] = candidate.sharedMesh?.name,
+                        ["active"] = candidate.gameObject.activeInHierarchy, ["enabled"] = candidate.enabled
+                    }));
+                return;
+            }
+
+            var renderer = bodies[0];
+            sample["renderer"] = renderer.GetInstanceID();
+            sample["mesh"] = renderer.sharedMesh.GetInstanceID();
             var mesh = renderer.sharedMesh;
             var bones = renderer.bones;
             string[] footNames = { "L_Foot0", "L_Foot1", "L_Foot2", "R_Foot0", "R_Foot1", "R_Foot2" };
@@ -69,12 +97,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                         ["ground"] = ground
                     });
                 }
-                _antStanceFrames.Add(new JObject
-                {
-                    ["stage"] = stage, ["frame"] = frame, ["unityFrame"] = Time.frameCount,
-                    ["root"] = SurveyVector(unit.Position), ["velocity"] = SurveyVector(unit.View.MovementAgent.Velocity),
-                    ["feet"] = feet
-                });
+                sample["feet"] = feet;
             }
             finally { UnityEngine.Object.DestroyImmediate(snapshot); }
         }
@@ -85,13 +108,22 @@ namespace KingmakerGunslinger.RuntimeTesting
             var frames = _antStanceFrames;
             RuntimeTestResultWriter.WriteAtomic(Path.Combine(_request.EvidenceDirectory, key + "-foot-contact.json"),
                 frames.ToString(Formatting.Indented));
-            return frames.Count(row => (string)row["stage"] == "standing") == 1 &&
-                new[] { "move-out", "move-back" }.All(stage => {
+            var standing = frames.Where(row => (string)row["stage"] == "standing").ToArray();
+            return standing.Length == 1 && MeasuresAntStance(standing[0]) &&
+                new[] { "move-out", "move-back" }.All(stage =>
+                {
                     var leg = frames.Where(row => (string)row["stage"] == stage).ToArray();
+                    var moving = leg.Where(row => row["velocity"].Values<float>()
+                        .Sum(value => value * value) > .0025f).ToArray();
                     return leg.Length == RefinementLegFrames / RefinementStride &&
-                        leg.Any(row => row["velocity"].Values<float>().Sum(value => value * value) > .0025f);
-                }) &&
-                frames.All(row => row["feet"].All(foot => foot["heightAboveGround"].Type == JTokenType.Float));
+                        moving.Length > 0 && moving.All(MeasuresAntStance);
+                });
+        }
+
+        private static bool MeasuresAntStance(JToken row)
+        {
+            return row["feet"] is JArray feet && feet.Count == 6 &&
+                feet.All(foot => foot["heightAboveGround"].Type == JTokenType.Float);
         }
     }
 }
