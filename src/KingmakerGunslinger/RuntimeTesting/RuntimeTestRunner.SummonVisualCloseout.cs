@@ -16,6 +16,75 @@ namespace KingmakerGunslinger.RuntimeTesting
 {
     internal sealed partial class RuntimeTestRunner
     {
+        private IEnumerable<int> ReviewTabletopS4KytonDaylightIdle(ExpandedSummoningCorrectionFixture fixture, string phase)
+        {
+            const string area = "ead426a6c23d39548a670ee515d77df4";
+            if (!IsSprint32Review || !_request.ExitAfterCompletion || !ReferenceEquals(fixture, _sprint25Fixture) ||
+                fixture?.Caster == null || Game.Instance.CurrentlyLoadedArea?.AssetGuid != area ||
+                phase != ExpandedSummoningNativeProfilePolicy.TabletopS4KytonDaylightIdlePhase ||
+                !_context.FeatureModules.Active.ExpandedSummoning)
+                throw new InvalidOperationException("The selected fresh daylight Kyton fixture is required.");
+
+            var frames = new JArray();
+            using (var mode = Cleanup2EnterNativeDefault(fixture, phase))
+            {
+                UnitEntityData owner = CastExpandedSummoningOwnTier(fixture, InfernalVisualPolicy34.Kyton);
+                try
+                {
+                    Sprint28SetBrainActivePreservingActions(owner, false);
+                    owner.Commands.InterruptAll(command => true);
+                    owner.Commands.RemoveFinishedAndUpdateQueue();
+                    // Fixed open trail position from the retained outdoor lane.
+                    var point = ObstacleAnalyzer.GetNearestNode(new Vector3(12.75f, -5.75f, 21.915f)).clampedPosition;
+                    PlaceExpandedSummoningUnit(owner, point);
+                    foreach (int frame in SummonOverhaulSettlePartyCamera(owner)) yield return frame;
+                    var camera = TeleportationCastingCamera()?.Camera;
+                    if (camera == null) throw new InvalidOperationException("Native party camera missing.");
+                    Vector3 towardCamera = Vector3.ProjectOnPlane(camera.transform.position - owner.Position, Vector3.up);
+                    Vector3 facing = Quaternion.AngleAxis(20f, Vector3.up) * towardCamera.normalized;
+                    owner.ForceLookAt(owner.Position + facing);
+                    Vector3 settledPosition = owner.Position;
+                    float started = Time.realtimeSinceStartup;
+                    var body = owner.View.GetComponentsInChildren<SkinnedMeshRenderer>(true).Single(value =>
+                        value.name == TheropodVisualPolicy.BodyRendererName &&
+                        value.sharedMesh?.name == "KMG_kyton-chain-devil_Original");
+                    foreach (int seconds in new[] { 6, 7, 8 })
+                    {
+                        while (Time.realtimeSinceStartup - started < seconds)
+                        {
+                            Game.Instance.IsPaused = false;
+                            yield return 0;
+                        }
+                        bool visible = body.enabled && body.gameObject.activeInHierarchy && EntityFadedIn(owner) &&
+                            DissolveAmount(owner) <= MotionReviewIntactDissolve;
+                        Vector3 actualFacing = Vector3.ProjectOnPlane(owner.View.transform.forward, Vector3.up).normalized;
+                        bool idle = owner.Commands.Empty && owner.View.MovementAgent.Velocity.sqrMagnitude < .0001f &&
+                            Vector3.Distance(settledPosition, owner.Position) <= .035f &&
+                            Vector3.Dot(facing, actualFacing) >= .995f;
+                        string capture = visible ? WriteExpandedSummoningPartyCameraCapture(owner, _request.EvidenceDirectory,
+                            "kyton-s4-daylight-idle-" + seconds + "s.png", TheropodVisualPolicy.BodyRendererName) : null;
+                        var row = new JObject { ["sampleSeconds"] = seconds, ["actualSeconds"] = Time.realtimeSinceStartup - started,
+                            ["frame"] = Time.frameCount, ["mesh"] = body.sharedMesh.name, ["visible"] = visible, ["idle"] = idle,
+                            ["position"] = SurveyVector(owner.Position), ["facing"] = SurveyVector(actualFacing),
+                            ["rootScale"] = SurveyVector(owner.View.transform.localScale), ["dissolve"] = DissolveAmount(owner),
+                            ["cameraPosition"] = SurveyVector(camera.transform.position), ["cameraForward"] = SurveyVector(camera.transform.forward),
+                            ["cameraFieldOfView"] = camera.fieldOfView, ["capture"] = capture };
+                        frames.Add(row);
+                        Sprint25Check("kyton-s4-daylight-idle-" + seconds + "s", visible && idle &&
+                            capture.Contains("inFrame=true") && capture.Contains("screenLit=true") && capture.Contains("intact=true"),
+                            row, "Fixed settled facing and pose under the lit ordinary native party camera.");
+                    }
+                }
+                finally
+                {
+                    var record = new JObject { ["phase"] = phase, ["area"] = area, ["frames"] = frames };
+                    RuntimeTestResultWriter.WriteAtomic(Path.Combine(_request.EvidenceDirectory,
+                        "kyton-s4-daylight-idle.json"), record.ToString(Formatting.Indented));
+                    DisposeExpandedSummoningUnits(fixture.Created, new[] { owner });
+                }
+            }
+        }
+
         private IEnumerable<int> ReviewTabletopS4KytonInterior(ExpandedSummoningCorrectionFixture fixture)
         {
             if (!IsSprint32Review || !_request.ExitAfterCompletion || !ReferenceEquals(fixture, _sprint25Fixture) ||

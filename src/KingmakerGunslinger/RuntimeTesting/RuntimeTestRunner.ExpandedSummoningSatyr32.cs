@@ -47,6 +47,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                     phase == ExpandedSummoningNativeProfilePolicy.Sprint32InfernalLifetimePhase ||
                     phase == ExpandedSummoningNativeProfilePolicy.Sprint32InfernalBodiesPhase ||
                     phase == ExpandedSummoningNativeProfilePolicy.TabletopS4KytonOutdoorPhase ||
+                    phase == ExpandedSummoningNativeProfilePolicy.TabletopS4KytonDaylightIdlePhase ||
                     phase == ExpandedSummoningNativeProfilePolicy.Sprint32ShadowMotionPhase ||
                     phase == ExpandedSummoningNativeProfilePolicy.Sprint32GrabPhase ||
                     phase == ExpandedSummoningNativeProfilePolicy.Sprint32PresentationPhase ||
@@ -128,6 +129,11 @@ namespace KingmakerGunslinger.RuntimeTesting
             if (phase == ExpandedSummoningNativeProfilePolicy.TabletopS4KytonInteriorPhase)
             {
                 foreach (int frame in ReviewTabletopS4KytonInterior(fixture)) yield return frame;
+                yield break;
+            }
+            if (phase == ExpandedSummoningNativeProfilePolicy.TabletopS4KytonDaylightIdlePhase)
+            {
+                foreach (int frame in ReviewTabletopS4KytonDaylightIdle(fixture, phase)) yield return frame;
                 yield break;
             }
             if (phase == ExpandedSummoningNativeProfilePolicy.Sprint39PlaytestCutsPhase)

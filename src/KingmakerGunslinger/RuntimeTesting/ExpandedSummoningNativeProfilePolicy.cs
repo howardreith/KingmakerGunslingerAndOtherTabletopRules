@@ -9,6 +9,7 @@ namespace KingmakerGunslinger.RuntimeTesting
         internal const string Sprint39VisualCloseoutPhase = "summon-visual-closeout";
         internal const string TabletopS4KytonInteriorPhase = "tabletop-s4-kyton-interior";
         internal const string TabletopS4KytonOutdoorPhase = "tabletop-s4-kyton-outdoor";
+        internal const string TabletopS4KytonDaylightIdlePhase = "tabletop-s4-kyton-daylight-idle";
         // Repair R1 (owner manual playtest): one save-free static-interior
         // observation of the five release cuts on fresh summons, the live
         // publication surface and the load fixer on an induced pre-R1 state.
@@ -206,7 +207,7 @@ namespace KingmakerGunslinger.RuntimeTesting
         internal static bool Sprint32NativeInputPhase(string phase)
         { return phase == Sprint32DruidInputPhase || phase == Sprint32WizardInputPhase || phase == Sprint32SorcererInputPhase; }
         internal static bool Sprint32NativeDefaultPhase(string phase)
-        { return Sprint40Phase(phase) || WallFixturePhase(phase) || phase == TabletopS4KytonOutdoorPhase || phase == Sprint39OverhaulReachPhase || phase == Sprint39OverhaulDaylightPhase || phase == Sprint39OverhaulMotionPhase || phase == Sprint39OverhaulOffPhase || phase == Sprint32InfernalBodiesPhase || phase == Sprint32ShadowMotionPhase || Sprint32NativeInputPhase(phase) || phase == Sprint32PerformancePhase ||
+        { return Sprint40Phase(phase) || WallFixturePhase(phase) || phase == TabletopS4KytonOutdoorPhase || phase == TabletopS4KytonDaylightIdlePhase || phase == Sprint39OverhaulReachPhase || phase == Sprint39OverhaulDaylightPhase || phase == Sprint39OverhaulMotionPhase || phase == Sprint39OverhaulOffPhase || phase == Sprint32InfernalBodiesPhase || phase == Sprint32ShadowMotionPhase || Sprint32NativeInputPhase(phase) || phase == Sprint32PerformancePhase ||
             phase == Sprint32FascinatePhase || phase == Sprint32BardicSuggestionPhase || phase == Sprint32GrabPhase || phase == Sprint32PresentationPhase || phase == Sprint32SuggestionTerminalsPhase ||
             // Repair R3: actual HUD/description screens need the established
             // non-narrative Oleg outdoor fixture, not the mansion storybook.
