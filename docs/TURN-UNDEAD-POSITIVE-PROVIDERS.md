@@ -264,3 +264,27 @@ The first adjacent transaction retained two observer failures in separate launch
 The exact development build took 288.291 seconds and passed 32 selected assertions and the separate exact-DLL loader-reference check. Each receipt names its own producer, program and artifact hash. [Round-eight build receipts](evidence/turn-undead/provider-round-eight-build.json)
 
 The pre-correction games wrote real disposable saves. Cold readers consumed the hash-verified saved files, and the local probe cleanup checks remained separate from the host settings, normal installation and 95 protected saves restoration. [Round-eight native observations and restoration receipts](evidence/turn-undead/provider-round-eight-native.json)
+
+### Round-nine provider boundaries
+
+The independent round-eight review verified five prior findings and kept two open for additional cases. The new candidate validates donors and their real pools independently of their granting paths, then validates each acquired feature, declared wrapper and required fact. A single unrestricted declaration can still follow a verified final wrapper. Competing declarations retain their own permission scopes.
+
+| Finding | Corrected path and guarded regression |
+| --- | --- |
+| R8-F1 | The genuine Spirit Warden donor remained discoverable after its original feature lost the grant. The original parent alone failed the picker. The exact secondary grant allowed normal selection and paid its own pool. Taking that grant away disabled the earlier action. |
+| R8-F2 | One active feature granted two separate wrappers. The restricted wrapper refused the command while the unrestricted sibling was hidden and its own requirement was absent. The probe observed the rows, actual balance, command and saves before and after granting that requirement. |
+| R7-F4 | One shared Cleric wrapper kept the released child after harm payment disappeared. The earlier heal-derived child under the same wrapper kept its ID after harm returned. A foreign occupant at the released direct ID remained intact while the archived heal-derived direct became the usable direct choice. |
+| R8-F3 | The game serializes the original variant source in AbilityData. The released pin kept its identity and could use the original acquired wrapper after the new native parent became grantable by another feature. The original owner never acquired the added feature. |
+| R8-F4 | The heal-only writer pinned the then-current direct and submenu actions. When the matching harm entry arrived, Kingmaker rebuilt the provider's old AddFacts grants. The saved-pin repair reconnected the same hotbar identities to the verified acquired channel. Both old pins used the original pool, debiting 3 to 2 and 2 to 1 with Will DC 16. The palette displayed one current choice. |
+| R7-F7 | Unlisted counterpart inference compares the native payer's availability override and treats any-of fact lists as sets. The separately gated entry appeared only while permitted. The original pair kept its saved heal pin and pool, and actual choices changed from one to two to one. |
+| R8-F5 | A same-GUID copy of a required fact could not enter the admitted declarations or pairing. The saved original heal pin stayed available and the current palette had one original choice. |
+| R8-F6 | The private registration probe registered the exact independent witness in its copied library. It checked refused harm and usable heal on different ordinary Paladin owners and kept the healthy Extra route. The central feat-name collision remained fatal in the narrow nested stop control. The factory now resolves owned text transactionally before allocating the feat and fleeing buff. |
+| R8-F7 | The live scoped fixture seeded its foreign description before Turn registration. The actual general-feat picker selected the collision-bearing feat while the foreign key remained present. The run separately recorded the localized fallback, a funded Oracle action and local restoration of the seeded key. |
+
+The installed inventory and earlier gameplay receipts describe different levels of coverage. The disposable Life Oracle received the installed revelation as fixture setup and selected Turn through the real picker with no uses left. After restoring the disposable pool, the native cast spent one use (4 to 3) and rolled Will at DC 14. The receipt names and hashes the rendered capture. The owner campaign Oracle on the other computer remains unverified.
+
+The exact build passed the focused strict filter and the separate exact-DLL loader-reference assertion. Its receipt identifies the selected and passed counts, filter, command, producer and package. [Round-nine build receipt](evidence/turn-undead/provider-round-nine-build.json)
+
+Native receipts retain original artifact and observer identities, failed observations, probe-owned cleanup, and the independent host checks of settings, installation and all 95 protected saves. [Round-nine native observations](evidence/turn-undead/provider-round-nine-native.json)
+
+The first live batch retained an overall failure because the fatal-name witness found an unregistered feat allocation. The first wrapped-reader batch retained an overall failure for the misplaced donor comparison and the lost heal-only pin. The later focused run rechecked both failures and the affected Oracle and contract controls on its separately identified product and observer. All four later launches passed. Their probe cleanup and the host settings, installation and saves were verified separately.
