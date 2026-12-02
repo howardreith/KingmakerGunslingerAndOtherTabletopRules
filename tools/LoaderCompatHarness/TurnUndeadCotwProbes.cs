@@ -1786,6 +1786,8 @@ namespace KmgLoaderCompatHarness
                                     extraDirectTextKey + ".Name", extraDirectTextKey + ".Description")
                             : kind == "brokenOrdinaryPayment"
                                 ? RegisterWithPrivateLocalization(null, invoke, row, "KMG.TurnUndead.Paladin.Description")
+                            : kind == "malformedShippedPool"
+                                ? RegisterWithPrivateLocalization(null, invoke, row, "KMG.TurnUndead.Cleric.Description")
                             : kind == "changedPool" || privateOracle
                                 ? RegisterWithPrivateLocalization(null, invoke, row) : invoke();
                 }
