@@ -1,0 +1,1971 @@
+{
+  "schema": "kmg.turn-undead.provider-contract-boundary.v1",
+  "coldPinFixtures": {
+    "Manual_2_kmgturnunplacedcleric.zks": "593e3aec9ac316d249c21adbc9e9181aef4d4c2f37ec5b073ced9b01aeb7acf8",
+    "Manual_3_kmgturnunlistedheal.zks": "e171b56790af481a5140ed76ecc3788128774d8571b1f52c1e2c1ee2d2ae00dd",
+    "Manual_1_kmgturnexplicitpair.zks": "8d7dd4dd093270549bb4bba63c3bcf47db48ac2e9f5da6479aa3702ecb303326",
+    "Manual_2_kmgturnextraheal.zks": "11117574f93728293e9869434593c13647fdcece1eccb0d0d1588acdfb96dfcf"
+  },
+  "runs": [
+    {
+      "run": "20261202T220644Z-owner-0.33.0-turn-undead-provider-round-eleven-writers",
+      "sessionReceiptSha256": "cf048334853d7b883deb9b4b0fff5da867c28b13b1e483fcc0c65d8ea72244c2",
+      "status": "PASS",
+      "producerCommit": "0269cda6a958bf34ad962f2dedf5732fedebc46c",
+      "packageSha256": "7c3fd2ccbafbb3f93d416fd590709d829f0c6f8ffa3b1ce8266eb36c872f86f1",
+      "productDllSha256": "b8f7fe60a9dfc0dd89c90104ae77bdf8a9078fe5dd851921cf2c8f1162e24f5f",
+      "harnessDllSha256": "7114a53f1a29c7d84673c456ef864a24354c939382ca056b78b9ff91c61ec76d",
+      "loader": "owner-0.33.0",
+      "loaderDllSha256": "63e5baf7b1738e4091b5fd17ccb738ecdb4d1dbf246061dfd55dc52835d52691",
+      "mods": {
+        "CallOfTheWild": "4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915",
+        "RacesUnleashed": "6d18168cb90ffe60931addc8ee11e42b3ef647ef0e6d4b7ce8980d44659f4cb0",
+        "TweakOrTreat": "a518324e15632aba46d6c467b156a31e9afd282e9827dee3e79ad14673852b92",
+        "ZFavoredClass": "dcd3adf98d1a04c30d772381e7c56ce4beff35a98bcea165aff206a2f0aac26c"
+      },
+      "hostRestoration": {
+        "transactionSucceeded": true,
+        "settingsRestored": true,
+        "settingsReadback": "verified",
+        "settingsReadbackSha256": "5ffd592266de96ee065718826ba5667ec0da59412daa69e50c03486839fc6b38",
+        "settingsBackupSha256": "5ffd592266de96ee065718826ba5667ec0da59412daa69e50c03486839fc6b38",
+        "ownerInstallUnchanged": true,
+        "ownerSavesUnchanged": true,
+        "ownerSaveFiles": 95
+      },
+      "launches": [
+        {
+          "warnings": [],
+          "launch": "01-older-explicit-pair-pins",
+          "pid": 64692,
+          "seconds": 128,
+          "verdict": "PASS",
+          "fixture": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+          "receiptSha256": "03a881ea560644afe90a9e53f82190eec3b71b76d39de37c72dcce8d6f457128",
+          "harnessFailure": null,
+          "launchIsolationRestored": true,
+          "steps": [
+            {
+              "label": "provider-acquisition",
+              "mode": "provider-acquisition",
+              "status": "Done",
+              "failure": null,
+              "probeIsolationRestored": true,
+              "cleanupFailures": [],
+              "observation": {
+                "acquisition": [
+                  {
+                    "mysterySelection": "896d48002fc54e8f8cec86755db77428",
+                    "lifeRevelations": "54e769b78fb844babb5d68ba9fdd5856",
+                    "channelSelection": "7de28255e4e346d68ab856fc61549709",
+                    "pendingRevelation": true,
+                    "pendingDonor": true,
+                    "turnSelectable": true,
+                    "turnSelected": true,
+                    "commit": false
+                  },
+                  {
+                    "mysterySelection": "896d48002fc54e8f8cec86755db77428",
+                    "lifeRevelations": "54e769b78fb844babb5d68ba9fdd5856",
+                    "channelSelection": "7de28255e4e346d68ab856fc61549709",
+                    "pendingRevelation": true,
+                    "pendingDonor": true,
+                    "turnSelectable": true,
+                    "turnSelected": true,
+                    "commit": true
+                  }
+                ]
+              }
+            },
+            {
+              "label": "provider-v11-unlisted-api-write",
+              "mode": "provider-v11-unlisted-api-write",
+              "status": "Done",
+              "failure": null,
+              "probeIsolationRestored": true,
+              "cleanupFailures": [],
+              "observation": {
+                "roundEightWrite": {
+                  "entryPaused": false,
+                  "nativeSaveAllowed": true,
+                  "capacity": 5,
+                  "recognized": "48d53e6334cf3e21168a1a46df906a84",
+                  "root": "a7e9503d633a4299a55bbc2f7939f009",
+                  "available": true,
+                  "directPin": "cb6dc5b31e23872f4ba814ac24bb73f7",
+                  "pin": "48d53e6334cf3e21168a1a46df906a84",
+                  "pool": "a7e9503d633a4299a55bbc2f7939f006",
+                  "uses": 3,
+                  "nativeSaveMode": "Pause",
+                  "saveFinished": true,
+                  "saveFilePresent": true,
+                  "pauseRestored": true
+                }
+              }
+            }
+          ]
+        },
+        {
+          "warnings": [
+            {
+              "line": 9016,
+              "message": "[KingmakerGunslinger] [KMG][KingmakerGunslinger][0.0.199-turn-undead][WARN][turn-undead][provider.unsupported] source=cb6d55dda5ab906459d18a435994a760;channel=6670f0f21a1d7f04db2b8b115e8e6abf; InvalidOperationException: The source has no verified AddFacts grant of this donor or a live wrapper."
+            }
+          ],
+          "launch": "02-older-released-extra-pin",
+          "pid": 57616,
+          "seconds": 116,
+          "verdict": "PASS",
+          "fixture": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+          "receiptSha256": "fe891151017b88b66db2e954edf51e59215129705a9cc43398c06ff27c447422",
+          "harnessFailure": null,
+          "launchIsolationRestored": true,
+          "steps": [
+            {
+              "label": "provider-v11-extra-write",
+              "mode": "provider-v11-extra-write",
+              "status": "Done",
+              "failure": null,
+              "probeIsolationRestored": true,
+              "cleanupFailures": [],
+              "observation": {
+                "roundEightWrite": {
+                  "entryPaused": false,
+                  "nativeSaveAllowed": true,
+                  "capacity": 2,
+                  "recognized": "6e07413d323c48dc83e3e376658ba1f7",
+                  "root": "8704cf08891447819530919ec97f9187",
+                  "available": true,
+                  "nativeVariantsBeforeSave": ["c2d7e09fb9484d09932e62b6ed8339d1", "f90d7ae6ed8b480cb72a93689bb8d88d"],
+                  "pin": "6e07413d323c48dc83e3e376658ba1f7",
+                  "pool": "e5995b0657a841f993052fdb1cc566dd",
+                  "uses": 1,
+                  "nativeSaveMode": "Pause",
+                  "saveFinished": true,
+                  "saveFilePresent": true,
+                  "pauseRestored": true
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "harnessSourceCommit": "4c04038f970ec9e0acb90575ef72d654c36a48c6"
+    },
+    {
+      "run": "20261202T221829Z-owner-0.33.0-turn-undead-provider-round-eleven-live",
+      "sessionReceiptSha256": "22b5e5ba78235bf7bc4718147c342105cfb598acce4bf71439329be7a6743a39",
+      "status": "FAIL",
+      "producerCommit": "4c04038f970ec9e0acb90575ef72d654c36a48c6",
+      "packageSha256": "4a1485e7b03586fb731245a75f1fa05ef23a79134e198693fa60a0f838dc74d5",
+      "productDllSha256": "abdf9dfa72e0acc28836fd3bc0e3bc21a3c57e9f2bde9eabcc3e1260c2028c4d",
+      "harnessDllSha256": "7114a53f1a29c7d84673c456ef864a24354c939382ca056b78b9ff91c61ec76d",
+      "loader": "owner-0.33.0",
+      "loaderDllSha256": "63e5baf7b1738e4091b5fd17ccb738ecdb4d1dbf246061dfd55dc52835d52691",
+      "mods": {
+        "CallOfTheWild": "4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915",
+        "RacesUnleashed": "6d18168cb90ffe60931addc8ee11e42b3ef647ef0e6d4b7ce8980d44659f4cb0",
+        "TweakOrTreat": "a518324e15632aba46d6c467b156a31e9afd282e9827dee3e79ad14673852b92",
+        "ZFavoredClass": "dcd3adf98d1a04c30d772381e7c56ce4beff35a98bcea165aff206a2f0aac26c"
+      },
+      "hostRestoration": {
+        "transactionSucceeded": true,
+        "settingsRestored": true,
+        "settingsReadback": "verified",
+        "settingsReadbackSha256": "5ffd592266de96ee065718826ba5667ec0da59412daa69e50c03486839fc6b38",
+        "settingsBackupSha256": "5ffd592266de96ee065718826ba5667ec0da59412daa69e50c03486839fc6b38",
+        "ownerInstallUnchanged": true,
+        "ownerSavesUnchanged": true,
+        "ownerSaveFiles": 95
+      },
+      "launches": [
+        {
+          "warnings": [
+            {
+              "line": 9018,
+              "message": "[KingmakerGunslinger] [KMG][KingmakerGunslinger][0.0.199-turn-undead][WARN][turn-undead][provider.unsupported] source=4f562119ce694954861856fd837ef102;channel=993d03a1c8b84a0c8d1ce3ee4c375a1e; InvalidOperationException: A channel requirement is not the registered fact for its GUID."
+            }
+          ],
+          "launch": "01-rejected-required-wrapper-and-direct-owner",
+          "pid": 67568,
+          "seconds": 138,
+          "verdict": "PASS",
+          "fixture": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+          "receiptSha256": "1303f99c924d7eb89d98dac36f89e8ed775f7a9d5b44f2f5d0f1d8a16cd4c3e3",
+          "harnessFailure": null,
+          "launchIsolationRestored": true,
+          "steps": [
+            {
+              "label": "provider-v11-rejected-wrapper",
+              "mode": "provider-v11-rejected-wrapper",
+              "status": "Done",
+              "failure": null,
+              "probeIsolationRestored": true,
+              "cleanupFailures": [],
+              "observation": {
+                "rejectedWrapper": {
+                  "initialChoices": [
+                    {
+                      "ability": "1b994900bf3cb3df2e3399b1fb163b7c",
+                      "name": "Turn Undead (Oracle Channel, Channel Oracle Revelation Resource [984ee4f5], 1 use)",
+                      "available": true,
+                      "pool": "984ee4f5f6a443a4a1680e536993f840",
+                      "wrapper": null
+                    }
+                  ],
+                  "requirementRejectedWitness": true,
+                  "wrapperTurnChildren": 0,
+                  "deniedChoices": [],
+                  "deniedMenus": [{"wrapper": "4f562119ce694954861856fd837ef103", "drawn": true, "wrapperSlotIndex": 0, "turnChoices": 0}],
+                  "deniedCommand": {"ability": "1b994900bf3cb3df2e3399b1fb163b7c", "available": false, "before": 5, "after": 5, "command": "Fail", "saves": []},
+                  "restoredChoices": [
+                    {
+                      "ability": "1b994900bf3cb3df2e3399b1fb163b7c",
+                      "name": "Turn Undead (Oracle Channel, Channel Oracle Revelation Resource [984ee4f5], 1 use)",
+                      "available": true,
+                      "pool": "984ee4f5f6a443a4a1680e536993f840",
+                      "wrapper": null
+                    }
+                  ],
+                  "restoredCast": {
+                    "ability": "1b994900bf3cb3df2e3399b1fb163b7c",
+                    "command": "Success",
+                    "before": 5,
+                    "after": 4,
+                    "saves": [
+                      {
+                        "unit": "e78aa161-08a3-4722-ac7a-925b5debf5ad",
+                        "type": "Will",
+                        "dc": 15,
+                        "natural": 8,
+                        "total": 11,
+                        "passed": false,
+                        "sourceAbility": "1b994900bf3cb3df2e3399b1fb163b7c",
+                        "reason": "context",
+                        "seq": 1,
+                        "what": "save",
+                        "gameSeconds": 43242.29
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "warnings": [
+            {
+              "line": 9016,
+              "message": "[KingmakerGunslinger] [KMG][KingmakerGunslinger][0.0.199-turn-undead][WARN][turn-undead][provider.unsupported] source=581a2559e9b1495db97e9ff0839fb201;channel=993d03a1c8b84a0c8d1ce3ee4c375a1e; InvalidOperationException: The channel source or declared root is not the registered blueprint for its GUID."
+            }
+          ],
+          "launch": "02-replacement-with-copied-root",
+          "pid": 45448,
+          "seconds": 123,
+          "verdict": "FAIL",
+          "fixture": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+          "receiptSha256": "025130ccbdab6cf76259c8ec1c14aa2609b6ff893e6e69568ba49c02f55a02a0",
+          "harnessFailure": "kmgTurnUndead[provider-v11-copied-root](provider-v11-copied-root): probe exception: System.InvalidOperationException: Sequence contains no matching element",
+          "launchIsolationRestored": true,
+          "steps": [
+            {
+              "label": "provider-v11-copied-root",
+              "mode": "provider-v11-copied-root",
+              "status": "Failed",
+              "failure": "probe exception: System.InvalidOperationException: Sequence contains no matching element",
+              "probeIsolationRestored": true,
+              "cleanupFailures": [],
+              "observation": {}
+            }
+          ]
+        },
+        {
+          "warnings": [],
+          "launch": "03-replacement-with-duplicate-row",
+          "pid": 63564,
+          "seconds": 107,
+          "verdict": "FAIL",
+          "fixture": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+          "receiptSha256": "2922c7cfb02111be8a20831210c5bf59204eff331da95a36cec36c3166b4b473",
+          "harnessFailure": "kmgTurnUndead[provider-v11-duplicate-root](provider-v11-duplicate-root): probe exception: System.InvalidOperationException: Sequence contains no matching element",
+          "launchIsolationRestored": true,
+          "steps": [
+            {
+              "label": "provider-v11-duplicate-root",
+              "mode": "provider-v11-duplicate-root",
+              "status": "Failed",
+              "failure": "probe exception: System.InvalidOperationException: Sequence contains no matching element",
+              "probeIsolationRestored": true,
+              "cleanupFailures": [],
+              "observation": {}
+            }
+          ]
+        },
+        {
+          "warnings": [],
+          "launch": "04-direct-and-wrapper-valid-sibling-control",
+          "pid": 48612,
+          "seconds": 132,
+          "verdict": "PASS",
+          "fixture": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+          "receiptSha256": "d7025bee6f1caf1aa862d60e5a7c6129c4aee29e418095d986707a2fd444b8b1",
+          "harnessFailure": null,
+          "launchIsolationRestored": true,
+          "steps": [
+            {
+              "label": "provider-v10-direct-scope",
+              "mode": "provider-v10-direct-scope",
+              "status": "Done",
+              "failure": null,
+              "probeIsolationRestored": true,
+              "cleanupFailures": [],
+              "observation": {
+                "wrapperOwnership": {
+                  "start": [
+                    {
+                      "ability": "1b994900bf3cb3df2e3399b1fb163b7c",
+                      "name": "Turn Undead (Oracle Channel, Channel Oracle Revelation Resource [984ee4f5], 1 use)",
+                      "available": true,
+                      "pool": "984ee4f5f6a443a4a1680e536993f840",
+                      "wrapper": null
+                    }
+                  ],
+                  "separateNativeFacts": true,
+                  "sameGrantSource": true,
+                  "directRoot": true,
+                  "firstWrapper": "993d03a1c8b84a0c8d1ce3ee4c375a1e",
+                  "secondWrapper": "4f562119ce694954861856fd837ef103",
+                  "denied": {"visible": [], "available": false, "before": 5, "after": 5, "command": "Fail", "saves": []},
+                  "allowed": [
+                    {
+                      "ability": "a568ea4ef42bbb9cc262997c29e13db2",
+                      "name": "Turn Undead (Oracle Channel, Channel Oracle Revelation Resource [984ee4f5], 1 use)",
+                      "available": true,
+                      "pool": "984ee4f5f6a443a4a1680e536993f840",
+                      "wrapper": "4f562119ce694954861856fd837ef103",
+                      "wrapperSlotIndex": 0
+                    }
+                  ],
+                  "allowedCast": {
+                    "ability": "a568ea4ef42bbb9cc262997c29e13db2",
+                    "command": "Success",
+                    "before": 5,
+                    "after": 4,
+                    "saves": [
+                      {
+                        "unit": "e25e4e98-e9a6-4047-8fb9-c11253275e26",
+                        "type": "Will",
+                        "dc": 15,
+                        "natural": 3,
+                        "total": 6,
+                        "passed": false,
+                        "sourceAbility": "a568ea4ef42bbb9cc262997c29e13db2",
+                        "reason": "context",
+                        "seq": 1,
+                        "what": "save",
+                        "gameSeconds": 43242.35
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "warnings": [
+            {
+              "line": 9160,
+              "message": "[KingmakerGunslinger] [KMG][KingmakerGunslinger][0.0.199-turn-undead][WARN][turn-undead][cotw.extra-menu-unavailable] c2d7e09fb9484d09932e62b6ed8339d1: no verified released submenu."
+            },
+            {
+              "line": 9193,
+              "message": "[KingmakerGunslinger] [KMG][KingmakerGunslinger][0.0.199-turn-undead][WARN][turn-undead][provider.direct-unavailable] c2d7e09fb9484d09932e62b6ed8339d1: Blueprint GUID collision: symbol='KMG.Feats.TurnUndead.Feat.Derived.PositiveChannel.c2d7e09fb9484d09932e62b6ed8339d1.e5995b0657a841f993052fdb1cc566dd.Ability', guid='a4ce328da0a480391c7a19a9453a9e67', existingName='KmgTurnUndeadIsolated_ExtraDirect_Occupant', existingType='BlueprintAbility'."
+            }
+          ],
+          "launch": "05-isolated-extra-and-provider-adjacent-controls",
+          "pid": 53464,
+          "seconds": 147,
+          "verdict": "PASS",
+          "fixture": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+          "receiptSha256": "411f4aa436d6439361bd96b891b575d05fc558bb68fae2e53cbd5d3bdb0ff41f",
+          "harnessFailure": null,
+          "launchIsolationRestored": true,
+          "steps": [
+            {
+              "label": "provider-v11-private",
+              "mode": "provider-v11-private",
+              "status": "Done",
+              "failure": null,
+              "probeIsolationRestored": true,
+              "cleanupFailures": [],
+              "observation": {
+                "registrationBoundary": {
+                  "coreCalculator": {
+                    "healthy": {
+                      "status": "progression",
+                      "calculator": "ContextCalculateAbilityParamsBasedOnClasses",
+                      "classes": ["67819271767a9dd4fbfd4ae700befea0", "88463e2b13924071a0f89b4b59591f38", "3bdfed13c1b747b38b4193faf0213423"],
+                      "stat": "Charisma"
+                    },
+                    "drift": {
+                      "status": "fallback: 2 DC calculators",
+                      "calculator": "ContextCalculateAbilityParamsBasedOnClass",
+                      "classes": ["67819271767a9dd4fbfd4ae700befea0"],
+                      "stat": "Charisma"
+                    },
+                    "strictModeRefusal": "the installed KmgTurnUndeadIsolated_StrictCleric DC calculator drifted: 2 DC calculators",
+                    "copyConfigurationFailure": {
+                      "status": "fallback: unsupported DC calculator KmgLoaderCompatHarness.CopyFailure.ContextCalculateAbilityParamsBasedOnClasses",
+                      "calculator": "ContextCalculateAbilityParamsBasedOnClass",
+                      "classes": ["67819271767a9dd4fbfd4ae700befea0"],
+                      "stat": "Charisma",
+                      "calculatorInstancesBefore": 1,
+                      "calculatorInstancesAfter": 1,
+                      "sameNameContractChecked": true,
+                      "donorCalculatorLive": true
+                    }
+                  },
+                  "registrationsStarted": 2,
+                  "fullRegistration": {
+                    "healthy": {
+                      "extraRouteStatus": "present",
+                      "extraChild": "resolvable",
+                      "entriesLeftAfterRollback": 0,
+                      "rollbackFailure": null,
+                      "releaseFailures": [],
+                      "donorComponentsDestroyed": 0,
+                      "privateObjectsLiveAfterRelease": 0,
+                      "dcSummary": "cleric:progression,paladin:progression,hospitaler:progression,empyreal:progression",
+                      "ordinaryUsable": true,
+                      "effectNames": ["$KMG_TurnUndead_PaladinExtra_Fx_4"],
+                      "nominalPayment": 1,
+                      "extraDirect": "resolvable",
+                      "liveExtraDirectUnchanged": true,
+                      "thrown": null,
+                      "feat": "resolvable",
+                      "fleeing": "resolvable",
+                      "coreActions": {
+                        "Cleric.Direct": "resolvable",
+                        "Cleric.MenuChild": "resolvable",
+                        "Paladin.Direct": "resolvable",
+                        "Paladin.MenuChild": "resolvable",
+                        "Hospitaler.Direct": "resolvable",
+                        "Hospitaler.MenuChild": "resolvable",
+                        "Empyreal.Direct": "resolvable",
+                        "Empyreal.MenuChild": "resolvable"
+                      }
+                    },
+                    "extraDirectCollision": {
+                      "extraRouteStatus": "present",
+                      "extraChild": "resolvable",
+                      "entriesLeftAfterRollback": 0,
+                      "rollbackFailure": null,
+                      "releaseFailures": [],
+                      "donorComponentsDestroyed": 0,
+                      "privateObjectsLiveAfterRelease": 0,
+                      "dcSummary": "cleric:progression,paladin:progression,hospitaler:progression,empyreal:progression",
+                      "ordinaryUsable": true,
+                      "effectNames": ["$KMG_TurnUndead_PaladinExtra_Fx_4"],
+                      "nominalPayment": 1,
+                      "extraDirect": "guid ",
+                      "liveExtraDirectUnchanged": true,
+                      "collisionOccupantPreserved": true,
+                      "directOnlySelectable": false,
+                      "wrapperOnlySelectable": true,
+                      "publishedChildCount": 1,
+                      "privatePlacementRestored": true,
+                      "fixtureWrapper": "e6e329b0cb5349398dcbaba30bc74499",
+                      "thrown": null
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "label": "contracts",
+              "mode": "contracts",
+              "status": "Done",
+              "failure": null,
+              "probeIsolationRestored": true,
+              "cleanupFailures": [],
+              "observation": {
+                "routeInventory": [
+                  {
+                    "ability": "e1536ee240c5d4141bf9f9485a665128:ChannelEnergyEmpyrealHarm",
+                    "resource": "f9af9354fb8a79649a6e512569387dc5:ChannelEnergyEmpyrealResource x1",
+                    "parentFeature": "7d49d7f590dc9a948b3bd1c8b7979854:ChannelEnergyEmpyrealFeature",
+                    "wrapper": "c749d0f093554b918523fc2054a9d1d6:EmpyrealSorcerorPositiveChannelHarmBase",
+                    "turnUndeadSupport": "supported",
+                    "turnMenu": {
+                      "direct": "e4174ef789e84c1ab1d7d9728be19043",
+                      "child": "be2eeaa2ea51420f83496d374689377d",
+                      "actualParent": "c749d0f093554b918523fc2054a9d1d6",
+                      "rows": 1,
+                      "label": "Turn Undead (Empyreal)"
+                    },
+                    "registeredSources": ["7d49d7f590dc9a948b3bd1c8b7979854:ChannelEnergyEmpyrealFeature"],
+                    "additionalDirectGrantFeatures": []
+                  },
+                  {
+                    "ability": "4937473d1cfd7774a979b625fb833b47:ChannelEnergyPaladinHarm",
+                    "resource": "9dedf41d995ff4446a181f143c3db98c:LayOnHandsResource x2",
+                    "parentFeature": "cb6d55dda5ab906459d18a435994a760:ChannelEnergyPaladinFeature",
+                    "wrapper": "8704cf08891447819530919ec97f9187:PaladinPositiveChannelHarmBase",
+                    "turnUndeadSupport": "supported",
+                    "turnMenu": {
+                      "direct": "7283033206e24c40bb5493e49f1caab5",
+                      "child": "1f5435313e6f44afa9b9f71b2001ef10",
+                      "actualParent": "8704cf08891447819530919ec97f9187",
+                      "rows": 1,
+                      "label": "Turn Undead (Paladin)"
+                    },
+                    "registeredSources": ["cb6d55dda5ab906459d18a435994a760:ChannelEnergyPaladinFeature"],
+                    "additionalDirectGrantFeatures": []
+                  },
+                  {
+                    "ability": "cc17243b2185f814aa909ac6b6599eaa:ChannelEnergyHospitalerHarm",
+                    "resource": "b0e0c7716ab27c64fb4b131c9845c596:ChannelEnergyHospitalerResource x1",
+                    "parentFeature": "a9ab1bbc79ecb174d9a04699986ce8d5:ChannelEnergyHospitalerFeature",
+                    "wrapper": "f4f2311c4bf64f5ebbeca50ae200ebc2:HospitalierPositiveChannelHarmBase",
+                    "turnUndeadSupport": "supported",
+                    "turnMenu": {
+                      "direct": "b5f405c1b3064a1fb3ad0f64fb81551d",
+                      "child": "f0d424709d034a198cb440ceefcc6f1e",
+                      "actualParent": "f4f2311c4bf64f5ebbeca50ae200ebc2",
+                      "rows": 1,
+                      "label": "Turn Undead (Hospitaler)"
+                    },
+                    "registeredSources": ["a9ab1bbc79ecb174d9a04699986ce8d5:ChannelEnergyHospitalerFeature"],
+                    "additionalDirectGrantFeatures": []
+                  },
+                  {
+                    "ability": "279447a6bf2d3544d93a0a39c3b8e91d:ChannelPositiveHarm",
+                    "resource": "5e2bba3e07c37be42909a12945c27de7:ChannelEnergyResource x1",
+                    "parentFeature": "a79013ff4bcd4864cb669622a29ddafb:ChannelEnergyFeature",
+                    "wrapper": "7168998a2f8342c088c5bf41263d4e60:ClericPositiveChannelHarmBase",
+                    "turnUndeadSupport": "supported",
+                    "turnMenu": {
+                      "direct": "8ec33a2aab964efc8b02448c2a3257c0",
+                      "child": "f912eecd256d4fec847a3176e46fb1ca",
+                      "actualParent": "7168998a2f8342c088c5bf41263d4e60",
+                      "rows": 1,
+                      "label": "Turn Undead (Cleric)"
+                    },
+                    "registeredSources": ["a79013ff4bcd4864cb669622a29ddafb:ChannelEnergyFeature"],
+                    "additionalDirectGrantFeatures": []
+                  },
+                  {
+                    "ability": "8ea5dcf34e804f0faef4a67a111e3b1f:AntipaladinChannelEnergyHarmUndead",
+                    "resource": "9dedf41d995ff4446a181f143c3db98c:LayOnHandsResource x2",
+                    "parentFeature": "c9981441b724487da6427923ca4d02aa:AntipaladinChannelPositiveEnergyFeature",
+                    "wrapper": "627a958c8a2744ddaca26ce30155fc56:AntipaladinPositiveHarmBase",
+                    "turnUndeadSupport": "supported",
+                    "turnMenu": {
+                      "direct": "806ed1904582de89d0167f38dc8f72be",
+                      "child": "fe9ac54cd71ae26555130e026fd78910",
+                      "actualParent": "627a958c8a2744ddaca26ce30155fc56",
+                      "rows": 1,
+                      "label": "Turn Undead (Antipaladin Channel Positive Energy, Lay on Hands, 2 uses)"
+                    },
+                    "registeredSources": ["c9981441b724487da6427923ca4d02aa:AntipaladinChannelPositiveEnergyFeature"],
+                    "additionalDirectGrantFeatures": []
+                  },
+                  {
+                    "ability": "b62dda5369c04761bcf3480da48565ac:AntipaladinChannelEnergyHarmUndeadExtra",
+                    "resource": "f34eacb1fc8a4f1eb8316535b0043b04:AntipaladinExtraChannelResource x1",
+                    "parentFeature": "c9981441b724487da6427923ca4d02aa:AntipaladinChannelPositiveEnergyFeature",
+                    "wrapper": "627a958c8a2744ddaca26ce30155fc56:AntipaladinPositiveHarmBase",
+                    "turnUndeadSupport": "supported",
+                    "turnMenu": {
+                      "direct": "a2d8ff2903b19eafd6a8d743f3178fdc",
+                      "child": "6a829f2352a68856f0ec732b808e4b4d",
+                      "actualParent": "627a958c8a2744ddaca26ce30155fc56",
+                      "rows": 1,
+                      "label": "Turn Undead (Antipaladin Channel Positive Energy, Antipaladin Extra Channel, 1 use)"
+                    },
+                    "registeredSources": ["c9981441b724487da6427923ca4d02aa:AntipaladinChannelPositiveEnergyFeature"],
+                    "additionalDirectGrantFeatures": []
+                  },
+                  {
+                    "ability": "f1cf7fb96724480bbfc9b1d1c5ba0097:StonelordChannelEarthHarm",
+                    "resource": "9dedf41d995ff4446a181f143c3db98c:LayOnHandsResource x2",
+                    "parentFeature": "f83b1d0f287747ed8104260084b94cda:StonelordChannelEarthFeature",
+                    "wrapper": "3b9bc8cd4a7a4ac18e875c446cbbb57a:StonelordChannelEarthHarmBase",
+                    "turnUndeadSupport": "Earth Channel"
+                  },
+                  {
+                    "ability": "4ca35352f0eb49a49faf4a1057ed5d6e:WitchPostiveHarm",
+                    "resource": "80b647a89e65445a9f85a6bcae6c7e01:HexChannelerChannelResource x1",
+                    "parentFeature": "2cca6a04afd64ebd84ee6aad6d1cea5f:WitchChannelPositive",
+                    "wrapper": "36666e13fd00479ba2208ada8e97ff44:WitchPositiveHarmBase",
+                    "turnUndeadSupport": "supported",
+                    "turnMenu": {
+                      "direct": "f2d5decdd0ee5732619de24abd4f6b58",
+                      "child": "2c2f5cc0b53887f96237814d3f77cdd0",
+                      "actualParent": "36666e13fd00479ba2208ada8e97ff44",
+                      "rows": 1,
+                      "label": "Turn Undead (Witch Channel Positive Energy, Hex Channeler Channel Resource [80b647a8], 1 use)"
+                    },
+                    "registeredSources": ["2cca6a04afd64ebd84ee6aad6d1cea5f:WitchChannelPositive"],
+                    "additionalDirectGrantFeatures": []
+                  },
+                  {
+                    "ability": "51066c0e76364f5e8c734b676a66c667:SunsingerChannelEnergyHarmUndead",
+                    "resource": "996202e39774444585bcef9c5a1ecc2e:SunsingerChannelEnergyResource x1",
+                    "parentFeature": "4b68d5e514ae4d85a4cb800090f27bc8:SunsingerChannelPositiveEnergyFeature",
+                    "wrapper": "a4c37609ff354f2aab1f96ba5bcfa475:SunsingerPositiveHarmBase",
+                    "turnUndeadSupport": "supported",
+                    "turnMenu": {
+                      "direct": "c7b4e0496e7842ee85b51abe58673679",
+                      "child": "ff9b832c0b8479ec82a8afcaeee2701e",
+                      "actualParent": "a4c37609ff354f2aab1f96ba5bcfa475",
+                      "rows": 1,
+                      "label": "Turn Undead (Skald Channel Solar Energy, Sunsinger Channel Energy Resource [996202e3], 1 use)"
+                    },
+                    "registeredSources": ["4b68d5e514ae4d85a4cb800090f27bc8:SunsingerChannelPositiveEnergyFeature"],
+                    "additionalDirectGrantFeatures": []
+                  },
+                  {
+                    "ability": "0013d37dd8b247b496cfe4c5853e4cf6:ChannelOracleRevelationChannelEnergyHarmUndead",
+                    "resource": "984ee4f5f6a443a4a1680e536993f840:ChannelOracleRevelationResource x1",
+                    "parentFeature": "98382c1e21e1444b9c5274f86a5d0ad4:ChannelOracleRevelationFeature",
+                    "wrapper": "1b61a561f2b14f348c3d76c1460fd9ae:ChannelOracleRevelationPositiveHarmBase",
+                    "turnUndeadSupport": "supported",
+                    "turnMenu": {
+                      "direct": "1b994900bf3cb3df2e3399b1fb163b7c",
+                      "child": "214b05271f8dec3a4ba97efa97974a49",
+                      "actualParent": "1b61a561f2b14f348c3d76c1460fd9ae",
+                      "rows": 1,
+                      "label": "Turn Undead (Oracle Channel, Channel Oracle Revelation Resource [984ee4f5], 1 use)"
+                    },
+                    "registeredSources": ["98382c1e21e1444b9c5274f86a5d0ad4:ChannelOracleRevelationFeature"],
+                    "additionalDirectGrantFeatures": []
+                  },
+                  {
+                    "ability": "2c8aea7216dd4d91b496d8687d83f244:OracleSpiritGuideLifeSpiritChannelEnergyHarmUndead",
+                    "resource": "22d59d672e3b445999eb84be09013746:OracleSpiritGuideChannelResource x1",
+                    "parentFeature": "9756edeb41f04b27a1df1f9159fb1059:OracleSpiritGuideLifeSpiritChannelPositiveEnergyFeature",
+                    "wrapper": "8d7193bb6a114bac8df125b819ac24d8:OracleSpiritGuideLifeSpiritPositiveHarmBase",
+                    "turnUndeadSupport": "supported",
+                    "turnMenu": {
+                      "direct": "c77b7cb983d09511792b5b5c560fe2f8",
+                      "child": "5e36871463f0db67b4a5beac538b7a50",
+                      "actualParent": "8d7193bb6a114bac8df125b819ac24d8",
+                      "rows": 1,
+                      "label": "Turn Undead (Oracle Channel Positive Energy, Oracle Spirit Guide Channel Resource [22d59d67], 1 use)"
+                    },
+                    "registeredSources": ["9756edeb41f04b27a1df1f9159fb1059:OracleSpiritGuideLifeSpiritChannelPositiveEnergyFeature"],
+                    "additionalDirectGrantFeatures": []
+                  },
+                  {
+                    "ability": "597a3cffea514de1b77c7e6ecd0d79cf:PriestOfTheFallenPostiveHarm",
+                    "resource": "d31df7f724b343cfaaded714d08f9985:PriestOfTheFallenChannelEnergyResource x1",
+                    "parentFeature": "9919611cba744dff9499874a1e704548:PriestOfTheFallenChannelPositive",
+                    "wrapper": "69bb31ba70a3470aaf25be18a33c7bed:PriestOfTheFallenPositiveHarmBase",
+                    "turnUndeadSupport": "supported",
+                    "turnMenu": {
+                      "direct": "154cafd94424b8bbbed8c458f9f530cd",
+                      "child": "2db7d1464434e324ad365be5e887e49c",
+                      "actualParent": "69bb31ba70a3470aaf25be18a33c7bed",
+                      "rows": 1,
+                      "label": "Turn Undead (Spiritualist Channel Positive Energy, Priest Of The Fallen Channel Energy Resource [d31df7f7], 1 use)"
+                    },
+                    "registeredSources": ["9919611cba744dff9499874a1e704548:PriestOfTheFallenChannelPositive"],
+                    "additionalDirectGrantFeatures": []
+                  },
+                  {
+                    "ability": "c1f06365791c4aa9a7481ea1253efaab:ShamanLifeSpiritChannelEnergyHarmUndead",
+                    "resource": "ea4bd0dea5f143bb989933ed698f53f0:ShamanChannelResource x1",
+                    "parentFeature": "708b7f1172bd48aca05454a9791447b3:ShamanLifeSpiritChannelPositiveEnergyFeature",
+                    "wrapper": "c6798facae234a6d9b16f3bc7c8ab28b:ShamanLifeSpiritPositiveHarmBase",
+                    "turnUndeadSupport": "supported",
+                    "turnMenu": {
+                      "direct": "105249b08a355fd3730ae2ad47ea6476",
+                      "child": "f4f6e20a222ab2fcc59f48023fce5481",
+                      "actualParent": "c6798facae234a6d9b16f3bc7c8ab28b",
+                      "rows": 1,
+                      "label": "Turn Undead (Shaman Channel Positive Energy, Shaman Channel Resource [ea4bd0de], 1 use)"
+                    },
+                    "registeredSources": ["708b7f1172bd48aca05454a9791447b3:ShamanLifeSpiritChannelPositiveEnergyFeature"],
+                    "additionalDirectGrantFeatures": []
+                  },
+                  {
+                    "ability": "54ae81c16e6d47d1b1951232c20f1956:ShamanWitchDoctorChannelEnergyHarmUndead",
+                    "resource": "81d6348ae8384aa4b5817f006326bdca:WitchDoctorChannelResource x1",
+                    "parentFeature": "a30b8954089a419f91ebe1469658728b:ShamanWitchDoctorChannelPositiveEnergyFeature",
+                    "wrapper": "58d83a57914f4c1db22d1e3d010c2d63:ShamanWitchDoctorPositiveHarmBase",
+                    "turnUndeadSupport": "supported",
+                    "turnMenu": {
+                      "direct": "5280ae1c5435d488e95c6e60d417f5fe",
+                      "child": "27752ed9ab13719899ebf11dd4097750",
+                      "actualParent": "58d83a57914f4c1db22d1e3d010c2d63",
+                      "rows": 1,
+                      "label": "Turn Undead (Shaman Channel Positive Energy, Witch Doctor Channel Resource [81d6348a], 1 use)"
+                    },
+                    "registeredSources": ["a30b8954089a419f91ebe1469658728b:ShamanWitchDoctorChannelPositiveEnergyFeature"],
+                    "additionalDirectGrantFeatures": []
+                  },
+                  {
+                    "ability": "d2d8193d87fa4e5a830516d9c009347a:ShamanSpiritWardenRebukeSpiritsHarmUndead",
+                    "resource": "3eb19cdd419e41faa2e5cd51e86fc895:SpiritWardenRebukeChannelResource x1",
+                    "parentFeature": "43472cbc1d424597afa8f8e254f4c35c:ShamanSpiritWardenRebukeSpiritsFeature",
+                    "wrapper": "68b9675d27a8471a94b7b312024eabef:ShamanSpiritWardenRebukeSpiritsHarmUndeadBase",
+                    "turnUndeadSupport": "supported",
+                    "turnMenu": {
+                      "direct": "79f34cdc678924a46eaf0b4f6c0f59d8",
+                      "child": "8de45bf299d0617770a3aa5b48f4bb0d",
+                      "actualParent": "68b9675d27a8471a94b7b312024eabef",
+                      "rows": 1,
+                      "label": "Turn Undead (Shaman Rebuke Spirits, Spirit Warden Rebuke Channel Resource [3eb19cdd], 1 use)"
+                    },
+                    "registeredSources": ["43472cbc1d424597afa8f8e254f4c35c:ShamanSpiritWardenRebukeSpiritsFeature"],
+                    "additionalDirectGrantFeatures": []
+                  },
+                  {
+                    "ability": "fab32600dbb14a07bb69834d56265e68:SpiritSummonerLifeSpiritChannelEnergyHarmUndead",
+                    "resource": "45a78dd209e0487e8264b8f250cb92fc:SpiritSummonerChannelResource x1",
+                    "parentFeature": "7d320a96a3c3474c85029a42ff192df6:SpiritSummonerLifeSpiritChannelPositiveEnergyFeature",
+                    "wrapper": "22d35da44e7343f5af41d4676d65dbb1:SpiritSummonerLifeSpiritPositiveHarmBase",
+                    "turnUndeadSupport": "supported",
+                    "turnMenu": {
+                      "direct": "669bb5305ef8eaee510378d9bb818af0",
+                      "child": "82e11858b74bc6e80084296b20c4dc38",
+                      "actualParent": "22d35da44e7343f5af41d4676d65dbb1",
+                      "rows": 1,
+                      "label": "Turn Undead (Summoner Channel Positive Energy, Spirit Summoner Channel Resource [45a78dd2], 1 use)"
+                    },
+                    "registeredSources": ["7d320a96a3c3474c85029a42ff192df6:SpiritSummonerLifeSpiritChannelPositiveEnergyFeature"],
+                    "additionalDirectGrantFeatures": []
+                  },
+                  {
+                    "ability": "a3a954850142480d843e650d578ff210:WarpriestChannelEnergyHarmUndead",
+                    "resource": "db35f46a44d346c4a895b8caa0b9a5e2:WarpriestFervorResource x2",
+                    "parentFeature": "644a381bd7ad4418ac2045848ca34365:WarpriestChannelPositiveEnergyFeature",
+                    "wrapper": "dc2c579a41c54b2bbfd0b0a1b69207d3:WarpriestPositiveHarmBase",
+                    "turnUndeadSupport": "supported",
+                    "turnMenu": {
+                      "direct": "2b184ba69d85fbaaebac72c34b4f08d4",
+                      "child": "28b2d9d1830c827c24d13b46068fdd66",
+                      "actualParent": "dc2c579a41c54b2bbfd0b0a1b69207d3",
+                      "rows": 1,
+                      "label": "Turn Undead (Warpriest Channel Positive Energy, Fervor, 2 uses)"
+                    },
+                    "registeredSources": ["644a381bd7ad4418ac2045848ca34365:WarpriestChannelPositiveEnergyFeature"],
+                    "additionalDirectGrantFeatures": []
+                  },
+                  {
+                    "ability": "2f22717ec541494aa20cebc6ef6a4e89:WarpriestChannelEnergyHarmUndeadExtra",
+                    "resource": "8df1ddcf28974dfba7e5e40ab871b245:WarpriestExtraChannelResource x1",
+                    "parentFeature": "644a381bd7ad4418ac2045848ca34365:WarpriestChannelPositiveEnergyFeature",
+                    "wrapper": "dc2c579a41c54b2bbfd0b0a1b69207d3:WarpriestPositiveHarmBase",
+                    "turnUndeadSupport": "supported",
+                    "turnMenu": {
+                      "direct": "e90b7c474fe79ed3e37290723051b4a0",
+                      "child": "b435ab77ae153a880594115550bad3fd",
+                      "actualParent": "dc2c579a41c54b2bbfd0b0a1b69207d3",
+                      "rows": 1,
+                      "label": "Turn Undead (Warpriest Channel Positive Energy, Warpriest Extra Channel, 1 use)"
+                    },
+                    "registeredSources": ["644a381bd7ad4418ac2045848ca34365:WarpriestChannelPositiveEnergyFeature"],
+                    "additionalDirectGrantFeatures": []
+                  },
+                  {
+                    "ability": "441a66a2e5ca4b1d8751701318e99230:EvangelistChannelEnergyHarmUndead",
+                    "resource": "c207021bf0734f90a199d59c3af05622:EvangelistChannelEnergyResource x1",
+                    "parentFeature": "e64ceb2e13b44f3e9f94e973477d0f40:EvangelistChannelPositiveEnergyFeature",
+                    "wrapper": "ef88ba76471444039f2cc90926a5c749:EvangelistPositiveHarmBase",
+                    "turnUndeadSupport": "supported",
+                    "turnMenu": {
+                      "direct": "1c050b424fcbf34ec99291fc2862261d",
+                      "child": "67e4966d892627eee6f2c05672290ed9",
+                      "actualParent": "ef88ba76471444039f2cc90926a5c749",
+                      "rows": 1,
+                      "label": "Turn Undead (Cleric Channel Positive Energy, Evangelist Channel Energy Resource [c207021b], 1 use)"
+                    },
+                    "registeredSources": ["e64ceb2e13b44f3e9f94e973477d0f40:EvangelistChannelPositiveEnergyFeature"],
+                    "additionalDirectGrantFeatures": []
+                  },
+                  {
+                    "ability": "c2d7e09fb9484d09932e62b6ed8339d1:PaladinChannelEnergyHarmUndeadExtra",
+                    "resource": "e5995b0657a841f993052fdb1cc566dd:PaladinExtraChannelResource x1",
+                    "parentFeature": "cb6d55dda5ab906459d18a435994a760:ChannelEnergyPaladinFeature",
+                    "wrapper": "8704cf08891447819530919ec97f9187:PaladinPositiveChannelHarmBase",
+                    "turnUndeadSupport": "supported",
+                    "turnMenu": {
+                      "direct": "a4ce328da0a480391c7a19a9453a9e67",
+                      "child": "6e07413d323c48dc83e3e376658ba1f7",
+                      "actualParent": "8704cf08891447819530919ec97f9187",
+                      "rows": 1,
+                      "label": "Turn Undead (Paladin, Extra Channel)"
+                    },
+                    "registeredSources": ["cb6d55dda5ab906459d18a435994a760:ChannelEnergyPaladinFeature"],
+                    "additionalDirectGrantFeatures": []
+                  },
+                  {
+                    "ability": "6192d947f56345b0a337a4e8c31a84a1:SpiritWhispererLifeSpiritChannelEnergyHarmUndead",
+                    "resource": "42b9e3f4cb1b429eb43e143987016619:SpiritWhispererChannelResource x1",
+                    "parentFeature": "a67f458a469040228e312dd1cf646e45:SpiritWhispererLifeSpiritChannelPositiveEnergyFeature",
+                    "wrapper": "17574dd02aca442780f95f147bca89ad:SpiritWhispererLifeSpiritPositiveHarmBase",
+                    "turnUndeadSupport": "supported",
+                    "turnMenu": {
+                      "direct": "9fa0126e397d02821d89006cbcd5b66e",
+                      "child": "7dffa22f94abda8468e91ea3f9ba78be",
+                      "actualParent": "17574dd02aca442780f95f147bca89ad",
+                      "rows": 1,
+                      "label": "Turn Undead (Wizard Channel Positive Energy, Spirit Whisperer Channel Resource [42b9e3f4], 1 use)"
+                    },
+                    "registeredSources": ["a67f458a469040228e312dd1cf646e45:SpiritWhispererLifeSpiritChannelPositiveEnergyFeature"],
+                    "additionalDirectGrantFeatures": []
+                  }
+                ],
+                "turnEntriesInCotw": 0,
+                "registeredMenuForms": [
+                  {"child": "f912eecd256d4fec847a3176e46fb1ca", "wrapper": "7168998a2f8342c088c5bf41263d4e60", "linked": true, "entries": 1},
+                  {"child": "148decf7773697293fe48eb335247529", "wrapper": "507ba29b9238431baf0ff39c215b5899", "linked": true, "entries": 1},
+                  {"child": "6ad93a6c99a4b1ca24d441b8ee45a44a", "wrapper": "7168998a2f8342c088c5bf41263d4e60", "linked": true, "entries": 1},
+                  {"child": "4af5e5614d5a193f63596cf6a7a9153a", "wrapper": "507ba29b9238431baf0ff39c215b5899", "linked": true, "entries": 1},
+                  {"child": "1f5435313e6f44afa9b9f71b2001ef10", "wrapper": "8704cf08891447819530919ec97f9187", "linked": true, "entries": 1},
+                  {"child": "c6194e12198413022095baafe82328d1", "wrapper": "ae3b3f4d7d9841059df91f578c726070", "linked": true, "entries": 1},
+                  {"child": "9c6c73da7a98403e7b4e2c328ffbac9f", "wrapper": "8704cf08891447819530919ec97f9187", "linked": true, "entries": 1},
+                  {"child": "b633bb96219cea8350f6bb1e889b548e", "wrapper": "ae3b3f4d7d9841059df91f578c726070", "linked": true, "entries": 1},
+                  {"child": "f0d424709d034a198cb440ceefcc6f1e", "wrapper": "f4f2311c4bf64f5ebbeca50ae200ebc2", "linked": true, "entries": 1},
+                  {"child": "5cd684b17f54937e99864d9e7e3ed443", "wrapper": "7abd51b4aa6048978262196686d91ea6", "linked": true, "entries": 1},
+                  {"child": "cd9a89b6a8ff0a9d8cde91e17d9655db", "wrapper": "f4f2311c4bf64f5ebbeca50ae200ebc2", "linked": true, "entries": 1},
+                  {"child": "584768042992257c75fb290467593eba", "wrapper": "7abd51b4aa6048978262196686d91ea6", "linked": true, "entries": 1},
+                  {"child": "be2eeaa2ea51420f83496d374689377d", "wrapper": "c749d0f093554b918523fc2054a9d1d6", "linked": true, "entries": 1},
+                  {"child": "9a8f923b0a80909a8699936a460a88a0", "wrapper": "54d15426306e4b079ab0e23434ed7462", "linked": true, "entries": 1},
+                  {"child": "3c5a77ffafc91eb541cc156c274bb2fd", "wrapper": "c749d0f093554b918523fc2054a9d1d6", "linked": true, "entries": 1},
+                  {"child": "0434ac882468774921c3eb4fe9f0db0f", "wrapper": "54d15426306e4b079ab0e23434ed7462", "linked": true, "entries": 1},
+                  {"child": "214b05271f8dec3a4ba97efa97974a49", "wrapper": "1b61a561f2b14f348c3d76c1460fd9ae", "linked": true, "entries": 1},
+                  {"child": "44e5682578fd06ca9f8abc35d55f32f3", "wrapper": "06838fe9f11c469ab7b9e08ea6b7f184", "linked": true, "entries": 1},
+                  {"child": "8ae7b602f11698218829b27ede5a10b7", "wrapper": "06838fe9f11c469ab7b9e08ea6b7f184", "linked": true, "entries": 1},
+                  {"child": "5e36871463f0db67b4a5beac538b7a50", "wrapper": "8d7193bb6a114bac8df125b819ac24d8", "linked": true, "entries": 1},
+                  {"child": "148957d2f94e872ea9f1dcfaf9737a1b", "wrapper": "ceb060c34e76412fb88f2af0ae7a208f", "linked": true, "entries": 1},
+                  {"child": "58a658dd83879e9c965dcc42605079ee", "wrapper": "ceb060c34e76412fb88f2af0ae7a208f", "linked": true, "entries": 1},
+                  {"child": "b435ab77ae153a880594115550bad3fd", "wrapper": "dc2c579a41c54b2bbfd0b0a1b69207d3", "linked": true, "entries": 1},
+                  {"child": "4ac91ecd85b4f5d8c6c8e61a1cb06909", "wrapper": "0ea2c6ea0bcd4675b6a25e2e6f51b2e7", "linked": true, "entries": 1},
+                  {"child": "1f0d0b7d6d04bc80eb58bb01766a6792", "wrapper": "0ea2c6ea0bcd4675b6a25e2e6f51b2e7", "linked": true, "entries": 1},
+                  {"child": "67e4966d892627eee6f2c05672290ed9", "wrapper": "ef88ba76471444039f2cc90926a5c749", "linked": true, "entries": 1},
+                  {"child": "7c25afff9a0922f06776b5cb3fb752e1", "wrapper": "1bb25315d68f4ecb99abe01c38e0e086", "linked": true, "entries": 1},
+                  {"child": "b93479870615948f55701b3305ac6b2d", "wrapper": "1bb25315d68f4ecb99abe01c38e0e086", "linked": true, "entries": 1},
+                  {"child": "2c2f5cc0b53887f96237814d3f77cdd0", "wrapper": "36666e13fd00479ba2208ada8e97ff44", "linked": true, "entries": 1},
+                  {"child": "759a587a90e40ada6e853f30ffd3166e", "wrapper": "bdad61ea3ed8446b85d895bf5032aab6", "linked": true, "entries": 1},
+                  {"child": "fbfca48d7c92c39a1c8913d4515a7c6c", "wrapper": "bdad61ea3ed8446b85d895bf5032aab6", "linked": true, "entries": 1},
+                  {"child": "ff9b832c0b8479ec82a8afcaeee2701e", "wrapper": "a4c37609ff354f2aab1f96ba5bcfa475", "linked": true, "entries": 1},
+                  {"child": "915f2b8696267f7bba2e6efb4c920a41", "wrapper": "5e5ddf03d8c64050a1ed69b36bbde8a0", "linked": true, "entries": 1},
+                  {"child": "cd7ad19d0a501cd598b0da3347414caa", "wrapper": "5e5ddf03d8c64050a1ed69b36bbde8a0", "linked": true, "entries": 1},
+                  {"child": "27752ed9ab13719899ebf11dd4097750", "wrapper": "58d83a57914f4c1db22d1e3d010c2d63", "linked": true, "entries": 1},
+                  {"child": "a0743252d5994873d3ae646a7861627c", "wrapper": "f18a667601074a39970c77d527104d60", "linked": true, "entries": 1},
+                  {"child": "491066e76fc57e216fe0ff359a0164c0", "wrapper": "f18a667601074a39970c77d527104d60", "linked": true, "entries": 1},
+                  {"child": "2db7d1464434e324ad365be5e887e49c", "wrapper": "69bb31ba70a3470aaf25be18a33c7bed", "linked": true, "entries": 1},
+                  {"child": "624ef432d1bf386605ab87197c64519e", "wrapper": "71ad07d1fe624d62b4b0426b743f7147", "linked": true, "entries": 1},
+                  {"child": "3ca1a835a005cdba6ecbad06307a8365", "wrapper": "71ad07d1fe624d62b4b0426b743f7147", "linked": true, "entries": 1},
+                  {"child": "7dffa22f94abda8468e91ea3f9ba78be", "wrapper": "17574dd02aca442780f95f147bca89ad", "linked": true, "entries": 1},
+                  {"child": "14276505a41a04ac05b7aa44cf6d1c94", "wrapper": "528ed0bb05e84bccbfb78fe6b082147d", "linked": true, "entries": 1},
+                  {"child": "9be5fb9373c44b1caf73096245270f18", "wrapper": "528ed0bb05e84bccbfb78fe6b082147d", "linked": true, "entries": 1},
+                  {"child": "fe9ac54cd71ae26555130e026fd78910", "wrapper": "627a958c8a2744ddaca26ce30155fc56", "linked": true, "entries": 1},
+                  {"child": "127f30d7cc3a61dbdfbfda1451863ae3", "wrapper": "069865fe81024550987e86a024f0c0aa", "linked": true, "entries": 1},
+                  {"child": "a8051919ee24e1a42a45a23f75c254c7", "wrapper": "069865fe81024550987e86a024f0c0aa", "linked": true, "entries": 1},
+                  {"child": "28b2d9d1830c827c24d13b46068fdd66", "wrapper": "dc2c579a41c54b2bbfd0b0a1b69207d3", "linked": true, "entries": 1},
+                  {"child": "0f4612c48a462336b569767909c9bf97", "wrapper": "0ea2c6ea0bcd4675b6a25e2e6f51b2e7", "linked": true, "entries": 1},
+                  {"child": "de82cc201f04210784de6e5e3e4bfc2e", "wrapper": "0ea2c6ea0bcd4675b6a25e2e6f51b2e7", "linked": true, "entries": 1},
+                  {"child": "6a829f2352a68856f0ec732b808e4b4d", "wrapper": "627a958c8a2744ddaca26ce30155fc56", "linked": true, "entries": 1},
+                  {"child": "537845abc2c202a7667b3f84f68a2f9c", "wrapper": "069865fe81024550987e86a024f0c0aa", "linked": true, "entries": 1},
+                  {"child": "e2291fb0b80b7480393969a16bc2d794", "wrapper": "069865fe81024550987e86a024f0c0aa", "linked": true, "entries": 1},
+                  {"child": "f4f6e20a222ab2fcc59f48023fce5481", "wrapper": "c6798facae234a6d9b16f3bc7c8ab28b", "linked": true, "entries": 1},
+                  {"child": "6e1e3ab4fbf5b5514fc8279b7eff669c", "wrapper": "329f58fe5cc245a8bdf66c338ce1b2ba", "linked": true, "entries": 1},
+                  {"child": "111b3d6ae572662e4b33dd735ee9700b", "wrapper": "329f58fe5cc245a8bdf66c338ce1b2ba", "linked": true, "entries": 1},
+                  {"child": "6e07413d323c48dc83e3e376658ba1f7", "wrapper": "8704cf08891447819530919ec97f9187", "linked": true, "entries": 1},
+                  {"child": "373b3cede2763188bf64e490f252ea8a", "wrapper": "ae3b3f4d7d9841059df91f578c726070", "linked": true, "entries": 1},
+                  {"child": "fc6a9f1598ba36f5351c9f83069cbe21", "wrapper": "8704cf08891447819530919ec97f9187", "linked": true, "entries": 1},
+                  {"child": "82e11858b74bc6e80084296b20c4dc38", "wrapper": "22d35da44e7343f5af41d4676d65dbb1", "linked": true, "entries": 1},
+                  {"child": "43f3146a9fdcf1221b39c1ca2cf4a06f", "wrapper": "a803e3ffe68446a89b7f2fb80d8836bd", "linked": true, "entries": 1},
+                  {"child": "861820f7786399f403a4fffc0d326e33", "wrapper": "a803e3ffe68446a89b7f2fb80d8836bd", "linked": true, "entries": 1},
+                  {"child": "8de45bf299d0617770a3aa5b48f4bb0d", "wrapper": "68b9675d27a8471a94b7b312024eabef", "linked": true, "entries": 1}
+                ],
+                "registeredSavedDirectForms": [
+                  {
+                    "source": "Cleric",
+                    "identity": "ce9686e7ae75978aba0df1588c581654",
+                    "expectedIdentity": "ce9686e7ae75978aba0df1588c581654",
+                    "pool": "5e2bba3e07c37be42909a12945c27de7",
+                    "sameResource": true
+                  },
+                  {
+                    "source": "Paladin",
+                    "identity": "d5a620f24ef64f32414da90ea70409ef",
+                    "expectedIdentity": "d5a620f24ef64f32414da90ea70409ef",
+                    "pool": "9dedf41d995ff4446a181f143c3db98c",
+                    "sameResource": true
+                  },
+                  {
+                    "source": "Hospitaler",
+                    "identity": "f5fbb387dc008bf32b2cce28406513f2",
+                    "expectedIdentity": "f5fbb387dc008bf32b2cce28406513f2",
+                    "pool": "b0e0c7716ab27c64fb4b131c9845c596",
+                    "sameResource": true
+                  },
+                  {
+                    "source": "Empyreal",
+                    "identity": "64bc7f850a4eefdf945fba5182aa2e5e",
+                    "expectedIdentity": "64bc7f850a4eefdf945fba5182aa2e5e",
+                    "pool": "f9af9354fb8a79649a6e512569387dc5",
+                    "sameResource": true
+                  },
+                  {
+                    "source": "98382c1e21e1444b9c5274f86a5d0ad4",
+                    "identity": "3e80da6ab7b25bdcb1c42591ccf8c7cd",
+                    "donor": "993d03a1c8b84a0c8d1ce3ee4c375a1e",
+                    "pool": "984ee4f5f6a443a4a1680e536993f840",
+                    "sameResource": true
+                  },
+                  {
+                    "source": "9756edeb41f04b27a1df1f9159fb1059",
+                    "identity": "b609dd6c82b673fe189e3ac93e43ae37",
+                    "donor": "0164b4d7a42542de94f9d4e67df55853",
+                    "pool": "22d59d672e3b445999eb84be09013746",
+                    "sameResource": true
+                  },
+                  {
+                    "source": "644a381bd7ad4418ac2045848ca34365",
+                    "identity": "0e0b574a3e708e0b9ba072ca6e28a135",
+                    "donor": "29494451353c421e90a7684b02858c43",
+                    "pool": "8df1ddcf28974dfba7e5e40ab871b245",
+                    "sameResource": true
+                  },
+                  {
+                    "source": "e64ceb2e13b44f3e9f94e973477d0f40",
+                    "identity": "e05637511dad1b5c2d39d818283d0afe",
+                    "donor": "0b7dc5c93862464786ca12278304fe8c",
+                    "pool": "c207021bf0734f90a199d59c3af05622",
+                    "sameResource": true
+                  },
+                  {
+                    "source": "2cca6a04afd64ebd84ee6aad6d1cea5f",
+                    "identity": "8edf7e1eac8230eab0f65b0b6744b1ba",
+                    "donor": "b305df2f8ec34684867db7402677388b",
+                    "pool": "80b647a89e65445a9f85a6bcae6c7e01",
+                    "sameResource": true
+                  },
+                  {
+                    "source": "4b68d5e514ae4d85a4cb800090f27bc8",
+                    "identity": "fbeec138af098b5ad0fd45de196902c7",
+                    "donor": "7ed616f7c4df4ac1add174c335f29217",
+                    "pool": "996202e39774444585bcef9c5a1ecc2e",
+                    "sameResource": true
+                  },
+                  {
+                    "source": "a30b8954089a419f91ebe1469658728b",
+                    "identity": "c44c543dc95c47674bb04387caa4cb78",
+                    "donor": "09750c9def1049e9a577ac732018eb6c",
+                    "pool": "81d6348ae8384aa4b5817f006326bdca",
+                    "sameResource": true
+                  },
+                  {
+                    "source": "9919611cba744dff9499874a1e704548",
+                    "identity": "0a7b3c985e8b6903f64a5da8d91986b9",
+                    "donor": "ca001ba32a274c9aaa06591c2a9ffcba",
+                    "pool": "d31df7f724b343cfaaded714d08f9985",
+                    "sameResource": true
+                  },
+                  {
+                    "source": "a67f458a469040228e312dd1cf646e45",
+                    "identity": "115035e93df8b67cb783c0cc654f377c",
+                    "donor": "b6cb421c14734585ade6acd6faf70143",
+                    "pool": "42b9e3f4cb1b429eb43e143987016619",
+                    "sameResource": true
+                  },
+                  {
+                    "source": "c9981441b724487da6427923ca4d02aa",
+                    "identity": "c69e64be29424cde73e43a8a7f9c0d81",
+                    "donor": "92b46cd51e2644aa9a30e9838ec2c0a8",
+                    "pool": "9dedf41d995ff4446a181f143c3db98c",
+                    "sameResource": true
+                  },
+                  {
+                    "source": "644a381bd7ad4418ac2045848ca34365",
+                    "identity": "491ea417014e957ccbd8847ed14b0bb0",
+                    "donor": "5d20cd71566d4e2d8a2fd2de5d63454b",
+                    "pool": "db35f46a44d346c4a895b8caa0b9a5e2",
+                    "sameResource": true
+                  },
+                  {
+                    "source": "c9981441b724487da6427923ca4d02aa",
+                    "identity": "94cb87f57ebb73178c171efc6d6acb24",
+                    "donor": "a00f85bbc97e4ea894ec75f2e05bd2c4",
+                    "pool": "f34eacb1fc8a4f1eb8316535b0043b04",
+                    "sameResource": true
+                  },
+                  {
+                    "source": "708b7f1172bd48aca05454a9791447b3",
+                    "identity": "980857a6b913bdf689b35651f31d3630",
+                    "donor": "dc6f1e4db2d946b199c76567d27d7e40",
+                    "pool": "ea4bd0dea5f143bb989933ed698f53f0",
+                    "sameResource": true
+                  },
+                  {
+                    "source": "7d320a96a3c3474c85029a42ff192df6",
+                    "identity": "178a82f6fcd3a76005ed0c8faab457e9",
+                    "donor": "f76af8187d9b4f6daad302e9cb1e468c",
+                    "pool": "45a78dd209e0487e8264b8f250cb92fc",
+                    "sameResource": true
+                  }
+                ],
+                "modifierMembership": {"improved_channel": [], "sacred_conduit": [], "consecrate_buff": []},
+                "duplicateForMissingControl": [
+                  "mutated improved_channel: Turn identity 8ec33a2aab964efc8b02448c2a3257c0 appears 0 time(s), expected once",
+                  "mutated improved_channel: Turn identity f912eecd256d4fec847a3176e46fb1ca appears 2 time(s), expected once"
+                ]
+              }
+            },
+            {
+              "label": "provider-acquisition",
+              "mode": "provider-acquisition",
+              "status": "Done",
+              "failure": null,
+              "probeIsolationRestored": true,
+              "cleanupFailures": [],
+              "observation": {
+                "acquisition": [
+                  {
+                    "mysterySelection": "896d48002fc54e8f8cec86755db77428",
+                    "lifeRevelations": "54e769b78fb844babb5d68ba9fdd5856",
+                    "channelSelection": "7de28255e4e346d68ab856fc61549709",
+                    "pendingRevelation": true,
+                    "pendingDonor": true,
+                    "turnSelectable": true,
+                    "turnSelected": true,
+                    "commit": false
+                  },
+                  {
+                    "mysterySelection": "896d48002fc54e8f8cec86755db77428",
+                    "lifeRevelations": "54e769b78fb844babb5d68ba9fdd5856",
+                    "channelSelection": "7de28255e4e346d68ab856fc61549709",
+                    "pendingRevelation": true,
+                    "pendingDonor": true,
+                    "turnSelectable": true,
+                    "turnSelected": true,
+                    "commit": true
+                  }
+                ]
+              }
+            },
+            {
+              "label": "oracle-provider",
+              "mode": "oracle-provider",
+              "status": "Done",
+              "failure": null,
+              "probeIsolationRestored": true,
+              "cleanupFailures": [],
+              "observation": {
+                "oracle": {
+                  "class": "32c02466b2364c8a906e6e4761175099",
+                  "revelation": "98382c1e21e1444b9c5274f86a5d0ad4",
+                  "donor": "0013d37dd8b247b496cfe4c5853e4cf6",
+                  "wrapper": "1b61a561f2b14f348c3d76c1460fd9ae",
+                  "pool": "984ee4f5f6a443a4a1680e536993f840",
+                  "fixtureSetup": "The isolated Oracle receives the installed Life Channel revelation directly. Turn uses the normal general-feat selection and ability command.",
+                  "withoutChannel": {"selectable": false, "selected": false},
+                  "poolAtSelection": 0,
+                  "withChannel": {"selectable": true, "selected": true},
+                  "cast": {
+                    "turn": "214b05271f8dec3a4ba97efa97974a49",
+                    "before": 4,
+                    "after": 3,
+                    "dc": 14,
+                    "saves": [
+                      {
+                        "unit": "ca1a8a63-5de0-4e6a-a468-ffddcd125bac",
+                        "type": "Will",
+                        "dc": 14,
+                        "natural": 4,
+                        "total": 7,
+                        "passed": false,
+                        "sourceAbility": "214b05271f8dec3a4ba97efa97974a49",
+                        "reason": "context",
+                        "seq": 1,
+                        "what": "save",
+                        "gameSeconds": 43236.4
+                      }
+                    ],
+                    "command": "Success"
+                  },
+                  "captures": [{"file": "turn-oracle-life-cast.png", "sha256": "652257515d5b16d9194689f4f373f48455639cbc4e2d2a3ebff9c0bb2c3b8e4f"}],
+                  "lostAction": true,
+                  "staleAvailable": false,
+                  "returnedAction": true
+                }
+              }
+            },
+            {
+              "label": "provider-payments",
+              "mode": "provider-payments",
+              "status": "Done",
+              "failure": null,
+              "probeIsolationRestored": true,
+              "cleanupFailures": [],
+              "observation": {
+                "payments": {
+                  "fixtureSetup": "Oracle 2 with six native Warpriest class-level entries. Installed Fervor, positive Channel, Extra Channel and Life Channel features applied as fixture setup.",
+                  "fervorOnlyQualified": false,
+                  "a3a954850142480d843e650d578ff210": {
+                    "before": [8, 2, 4],
+                    "after": [6, 2, 4],
+                    "expectedDc": 18,
+                    "saves": [
+                      {
+                        "unit": "cddbe269-9398-4d89-8647-f280155520da",
+                        "type": "Will",
+                        "dc": 18,
+                        "natural": 15,
+                        "total": 18,
+                        "passed": true,
+                        "sourceAbility": "28b2d9d1830c827c24d13b46068fdd66",
+                        "reason": "context",
+                        "seq": 1,
+                        "what": "save",
+                        "gameSeconds": 43239.52
+                      }
+                    ],
+                    "command": "Success"
+                  },
+                  "2f22717ec541494aa20cebc6ef6a4e89": {
+                    "before": [6, 2, 4],
+                    "after": [6, 1, 4],
+                    "expectedDc": 18,
+                    "saves": [
+                      {
+                        "unit": "17dd002f-bf2e-4cce-a70a-9d557457f254",
+                        "type": "Will",
+                        "dc": 18,
+                        "natural": 9,
+                        "total": 12,
+                        "passed": false,
+                        "sourceAbility": "b435ab77ae153a880594115550bad3fd",
+                        "reason": "context",
+                        "seq": 2,
+                        "what": "save",
+                        "gameSeconds": 43245.52
+                      }
+                    ],
+                    "command": "Success"
+                  },
+                  "0013d37dd8b247b496cfe4c5853e4cf6": {
+                    "before": [6, 1, 4],
+                    "after": [6, 1, 3],
+                    "expectedDc": 14,
+                    "saves": [
+                      {
+                        "unit": "07f0e02d-5c61-4eef-aac5-b916549c3ddb",
+                        "type": "Will",
+                        "dc": 14,
+                        "natural": 14,
+                        "total": 17,
+                        "passed": true,
+                        "sourceAbility": "214b05271f8dec3a4ba97efa97974a49",
+                        "reason": "context",
+                        "seq": 4,
+                        "what": "save",
+                        "gameSeconds": 43251.5
+                      }
+                    ],
+                    "command": "Success"
+                  },
+                  "exhaustedFervorAvailable": false,
+                  "fundedOracleAvailable": true
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "harnessSourceCommit": "4c04038f970ec9e0acb90575ef72d654c36a48c6"
+    },
+    {
+      "run": "20261202T222937Z-owner-0.33.0-turn-undead-provider-round-eleven-cold",
+      "sessionReceiptSha256": "c3e064228cd4e8831a111fbb72aef5e05c23d7ac1436df9063b39a5bc6087dd9",
+      "status": "FAIL",
+      "producerCommit": "4c04038f970ec9e0acb90575ef72d654c36a48c6",
+      "packageSha256": "4a1485e7b03586fb731245a75f1fa05ef23a79134e198693fa60a0f838dc74d5",
+      "productDllSha256": "abdf9dfa72e0acc28836fd3bc0e3bc21a3c57e9f2bde9eabcc3e1260c2028c4d",
+      "harnessDllSha256": "7114a53f1a29c7d84673c456ef864a24354c939382ca056b78b9ff91c61ec76d",
+      "loader": "owner-0.33.0",
+      "loaderDllSha256": "63e5baf7b1738e4091b5fd17ccb738ecdb4d1dbf246061dfd55dc52835d52691",
+      "mods": {
+        "CallOfTheWild": "4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915",
+        "RacesUnleashed": "6d18168cb90ffe60931addc8ee11e42b3ef647ef0e6d4b7ce8980d44659f4cb0",
+        "TweakOrTreat": "a518324e15632aba46d6c467b156a31e9afd282e9827dee3e79ad14673852b92",
+        "ZFavoredClass": "dcd3adf98d1a04c30d772381e7c56ce4beff35a98bcea165aff206a2f0aac26c"
+      },
+      "hostRestoration": {
+        "transactionSucceeded": true,
+        "settingsRestored": true,
+        "settingsReadback": "verified",
+        "settingsReadbackSha256": "5ffd592266de96ee065718826ba5667ec0da59412daa69e50c03486839fc6b38",
+        "settingsBackupSha256": "5ffd592266de96ee065718826ba5667ec0da59412daa69e50c03486839fc6b38",
+        "ownerInstallUnchanged": true,
+        "ownerSavesUnchanged": true,
+        "ownerSaveFiles": 95
+      },
+      "launches": [
+        {
+          "warnings": [
+            {
+              "line": 9018,
+              "message": "[KingmakerGunslinger] [KMG][KingmakerGunslinger][0.0.199-turn-undead][WARN][turn-undead][provider.unsupported] source=a7e9503d633a4299a55bbc2f7939f005;channel=a7e9503d633a4299a55bbc2f7939f007; InvalidOperationException: The declaration has no verified grant of this donor or a live wrapper."
+            }
+          ],
+          "launch": "01-unlisted-heal-without-harm-acquisition",
+          "pid": 25844,
+          "seconds": 130,
+          "verdict": "PASS",
+          "fixture": "Manual_3_kmgturnunlistedheal.zks",
+          "receiptSha256": "88330e8a7809805a0555732cc2e3f17db1b4bf3821a819b0bb9fc7acf4a6232d",
+          "harnessFailure": null,
+          "launchIsolationRestored": true,
+          "steps": [
+            {
+              "label": "provider-v11-unlisted-no-harm-read",
+              "mode": "provider-v11-unlisted-no-harm-read",
+              "status": "Done",
+              "failure": null,
+              "probeIsolationRestored": true,
+              "cleanupFailures": [],
+              "observation": {
+                "roundEightRead": {
+                  "pin": "43d7460be504da6e6b57be3ce0d7b156",
+                  "parent": "a7e9503d633a4299a55bbc2f7939f00a",
+                  "available": true,
+                  "variantOrigin": "a7e9503d633a4299a55bbc2f7939f00a",
+                  "pool": "a7e9503d633a4299a55bbc2f7939f006",
+                  "uses": 3,
+                  "visible": [
+                    {
+                      "ability": "43d7460be504da6e6b57be3ce0d7b156",
+                      "name": "Turn Undead (Oracle Channel, Turn Channel Fixture_a7e9503d633a4299a55bbc2f7939f006 [a7e9503d], 1 use)",
+                      "available": true,
+                      "pool": "a7e9503d633a4299a55bbc2f7939f006",
+                      "wrapper": "a7e9503d633a4299a55bbc2f7939f00a",
+                      "wrapperSlotIndex": 0
+                    }
+                  ],
+                  "menus": [{"wrapper": "a7e9503d633a4299a55bbc2f7939f00a", "drawn": true, "wrapperSlotIndex": 0, "turnChoices": 1}],
+                  "expectedDonor": "a7e9503d633a4299a55bbc2f7939f008",
+                  "donorPrice": 1,
+                  "cast": {
+                    "ability": "43d7460be504da6e6b57be3ce0d7b156",
+                    "command": "Success",
+                    "before": 3,
+                    "after": 2,
+                    "saves": [
+                      {
+                        "unit": "4bc0b8aa-d717-4828-8f7f-902a52f90627",
+                        "type": "Will",
+                        "dc": 16,
+                        "natural": 19,
+                        "total": 22,
+                        "passed": true,
+                        "sourceAbility": "43d7460be504da6e6b57be3ce0d7b156",
+                        "reason": "context",
+                        "seq": 1,
+                        "what": "save",
+                        "gameSeconds": 43236.16
+                      }
+                    ]
+                  },
+                  "harmStillGranted": false,
+                  "deniedWithoutNativeVisibility": {"ability": "43d7460be504da6e6b57be3ce0d7b156", "available": false, "before": 2, "after": 2, "command": "Fail", "saves": []}
+                }
+              }
+            }
+          ]
+        },
+        {
+          "warnings": [
+            {
+              "line": 9016,
+              "message": "[KingmakerGunslinger] [KMG][KingmakerGunslinger][0.0.199-turn-undead][WARN][turn-undead][provider.unsupported] source=a7e9503d633a4299a55bbc2f7939f005;channel=581a2559e9b1495db97e9ff0839fb204; InvalidOperationException: The declaration has no verified grant of this donor or a live wrapper."
+            }
+          ],
+          "launch": "02-unlisted-pins-after-explicit-secondary-registration",
+          "pid": 43744,
+          "seconds": 118,
+          "verdict": "FAIL",
+          "fixture": "Manual_1_kmgturnexplicitpair.zks",
+          "receiptSha256": "ce79d95e26695319300ad023074a28cd50be25556553ee3f1a559891157b76e1",
+          "harnessFailure": "kmgTurnUndead[provider-v11-unlisted-api-read](provider-v11-unlisted-api-read): The archived pair did not retain its two identities and the independent heal choice before permission.",
+          "launchIsolationRestored": true,
+          "steps": [
+            {
+              "label": "provider-v11-unlisted-api-read",
+              "mode": "provider-v11-unlisted-api-read",
+              "status": "Failed",
+              "failure": "The archived pair did not retain its two identities and the independent heal choice before permission.",
+              "probeIsolationRestored": true,
+              "cleanupFailures": [],
+              "observation": {
+                "roundEightRead": {
+                  "pin": null,
+                  "parent": null,
+                  "available": null,
+                  "variantOrigin": null,
+                  "pool": "a7e9503d633a4299a55bbc2f7939f006",
+                  "uses": 3,
+                  "visible": [
+                    {
+                      "ability": "f23fceefb2b506fa3c6a06fd511e8c5c",
+                      "name": "Turn Undead (Oracle Channel, Turn Channel Fixture_a7e9503d633a4299a55bbc2f7939f006 [a7e9503d], 1 use)",
+                      "available": true,
+                      "pool": "a7e9503d633a4299a55bbc2f7939f006",
+                      "wrapper": "a7e9503d633a4299a55bbc2f7939f00a",
+                      "wrapperSlotIndex": 0
+                    }
+                  ],
+                  "menus": [
+                    {"wrapper": "a7e9503d633a4299a55bbc2f7939f00a", "drawn": true, "wrapperSlotIndex": 0, "turnChoices": 1},
+                    {"wrapper": "a7e9503d633a4299a55bbc2f7939f009", "drawn": true, "wrapperSlotIndex": 0, "turnChoices": 0}
+                  ],
+                  "directPin": "cb6dc5b31e23872f4ba814ac24bb73f7",
+                  "expectedDirect": "cb6dc5b31e23872f4ba814ac24bb73f7",
+                  "originalPool": "a7e9503d633a4299a55bbc2f7939f006",
+                  "secondaryAlreadyOwned": true,
+                  "requirementInitiallyAbsent": true,
+                  "healSortsFirst": true
+                }
+              }
+            }
+          ]
+        },
+        {
+          "warnings": [],
+          "launch": "03-unlisted-pair-with-permitted-final-wrapper",
+          "pid": 69288,
+          "seconds": 121,
+          "verdict": "PASS",
+          "fixture": "Manual_3_kmgturnunlistedheal.zks",
+          "receiptSha256": "b8c1b13b88451f32b103a46d67d7a7ac9c003ff1e8446fe876a4e04f0177b5b0",
+          "harnessFailure": null,
+          "launchIsolationRestored": true,
+          "steps": [
+            {
+              "label": "provider-v11-unlisted-final-wrapper-read",
+              "mode": "provider-v11-unlisted-final-wrapper-read",
+              "status": "Done",
+              "failure": null,
+              "probeIsolationRestored": true,
+              "cleanupFailures": [],
+              "observation": {
+                "roundEightRead": {
+                  "pin": "43d7460be504da6e6b57be3ce0d7b156",
+                  "parent": "a7e9503d633a4299a55bbc2f7939f00a",
+                  "available": true,
+                  "variantOrigin": "a7e9503d633a4299a55bbc2f7939f00a",
+                  "pool": "a7e9503d633a4299a55bbc2f7939f006",
+                  "uses": 3,
+                  "visible": [
+                    {
+                      "ability": "9cf23f087bc5dfddb5b821bcdc357318",
+                      "name": "Turn Undead (Oracle Channel, Turn Channel Fixture_a7e9503d633a4299a55bbc2f7939f006 [a7e9503d], 1 use)",
+                      "available": true,
+                      "pool": "a7e9503d633a4299a55bbc2f7939f006",
+                      "wrapper": "a7e9503d633a4299a55bbc2f7939f009",
+                      "wrapperSlotIndex": 0
+                    }
+                  ],
+                  "menus": [
+                    {"wrapper": "a7e9503d633a4299a55bbc2f7939f009", "drawn": true, "wrapperSlotIndex": 0, "turnChoices": 1},
+                    {"wrapper": "a7e9503d633a4299a55bbc2f7939f00a", "drawn": true, "wrapperSlotIndex": 0, "turnChoices": 0},
+                    {"wrapper": "581a2559e9b1495db97e9ff0839fb205", "drawn": false}
+                  ],
+                  "extraBefore": false,
+                  "withPermission": [
+                    {
+                      "ability": "9cf23f087bc5dfddb5b821bcdc357318",
+                      "name": "Turn Undead (Oracle Channel, Turn Channel Fixture_a7e9503d633a4299a55bbc2f7939f006 [a7e9503d], 1 use)",
+                      "available": true,
+                      "pool": "a7e9503d633a4299a55bbc2f7939f006",
+                      "wrapper": "a7e9503d633a4299a55bbc2f7939f009",
+                      "wrapperSlotIndex": 0
+                    },
+                    {
+                      "ability": "20ab06c0543212e5062a10e3d069f8da",
+                      "name": "Turn Undead (Oracle Channel, Turn Channel Fixture_a7e9503d633a4299a55bbc2f7939f006 [a7e9503d], 1 use)",
+                      "available": true,
+                      "pool": "a7e9503d633a4299a55bbc2f7939f006",
+                      "wrapper": "581a2559e9b1495db97e9ff0839fb205",
+                      "wrapperSlotIndex": 0
+                    }
+                  ],
+                  "withMenus": [
+                    {"wrapper": "a7e9503d633a4299a55bbc2f7939f009", "drawn": true, "wrapperSlotIndex": 0, "turnChoices": 1},
+                    {"wrapper": "a7e9503d633a4299a55bbc2f7939f00a", "drawn": true, "wrapperSlotIndex": 0, "turnChoices": 0},
+                    {"wrapper": "581a2559e9b1495db97e9ff0839fb205", "drawn": true, "wrapperSlotIndex": 0, "turnChoices": 1}
+                  ],
+                  "pinWithPermission": true,
+                  "afterLoss": [
+                    {
+                      "ability": "9cf23f087bc5dfddb5b821bcdc357318",
+                      "name": "Turn Undead (Oracle Channel, Turn Channel Fixture_a7e9503d633a4299a55bbc2f7939f006 [a7e9503d], 1 use)",
+                      "available": true,
+                      "pool": "a7e9503d633a4299a55bbc2f7939f006",
+                      "wrapper": "a7e9503d633a4299a55bbc2f7939f009",
+                      "wrapperSlotIndex": 0
+                    }
+                  ],
+                  "menusAfterLoss": [
+                    {"wrapper": "a7e9503d633a4299a55bbc2f7939f009", "drawn": true, "wrapperSlotIndex": 0, "turnChoices": 1},
+                    {"wrapper": "a7e9503d633a4299a55bbc2f7939f00a", "drawn": true, "wrapperSlotIndex": 0, "turnChoices": 0},
+                    {"wrapper": "581a2559e9b1495db97e9ff0839fb205", "drawn": false}
+                  ],
+                  "extraAfterLoss": false,
+                  "pinAfterLoss": true,
+                  "usesAfterLoss": 3
+                }
+              }
+            }
+          ]
+        },
+        {
+          "warnings": [
+            {
+              "line": 9016,
+              "message": "[KingmakerGunslinger] [KMG][KingmakerGunslinger][0.0.199-turn-undead][WARN][turn-undead][provider.unsupported] source=cb6d55dda5ab906459d18a435994a760;channel=6670f0f21a1d7f04db2b8b115e8e6abf; InvalidOperationException: The declaration has no verified grant of this donor or a live wrapper."
+            },
+            {
+              "line": 9017,
+              "message": "[KingmakerGunslinger] [KMG][KingmakerGunslinger][0.0.199-turn-undead][WARN][turn-undead][provider.unsupported] source=cb6d55dda5ab906459d18a435994a760;channel=c2d7e09fb9484d09932e62b6ed8339d1; InvalidOperationException: The declaration has no verified grant of this donor or a live wrapper."
+            }
+          ],
+          "launch": "04-released-extra-pin-retains-heal",
+          "pid": 60696,
+          "seconds": 131,
+          "verdict": "PASS",
+          "fixture": "Manual_2_kmgturnextraheal.zks",
+          "receiptSha256": "1cf024ad1cd154c158fbf336709066bacf6cead42a2beba3dca59f7bdca0ad39",
+          "harnessFailure": null,
+          "launchIsolationRestored": true,
+          "steps": [
+            {
+              "label": "provider-v11-extra-read",
+              "mode": "provider-v11-extra-read",
+              "status": "Done",
+              "failure": null,
+              "probeIsolationRestored": true,
+              "cleanupFailures": [],
+              "observation": {
+                "roundEightRead": {
+                  "pin": "6e07413d323c48dc83e3e376658ba1f7",
+                  "parent": "8704cf08891447819530919ec97f9187",
+                  "available": true,
+                  "variantOrigin": "8704cf08891447819530919ec97f9187",
+                  "pool": "e5995b0657a841f993052fdb1cc566dd",
+                  "uses": 1,
+                  "visible": [
+                    {
+                      "ability": "6e07413d323c48dc83e3e376658ba1f7",
+                      "name": "Turn Undead (Paladin, Extra Channel)",
+                      "available": true,
+                      "pool": "e5995b0657a841f993052fdb1cc566dd",
+                      "wrapper": "8704cf08891447819530919ec97f9187",
+                      "wrapperSlotIndex": 0
+                    }
+                  ],
+                  "menus": [{"wrapper": "8704cf08891447819530919ec97f9187", "drawn": true, "wrapperSlotIndex": 0, "turnChoices": 1}],
+                  "expectedDonor": "f90d7ae6ed8b480cb72a93689bb8d88d",
+                  "donorPrice": 1,
+                  "layOnHandsBefore": 5,
+                  "nativePaymentsPresent": true,
+                  "healRetained": true,
+                  "cast": {
+                    "ability": "6e07413d323c48dc83e3e376658ba1f7",
+                    "command": "Success",
+                    "before": 1,
+                    "after": 0,
+                    "saves": [
+                      {
+                        "unit": "c9a0b675-6165-46b0-ad63-a8ee88592321",
+                        "type": "Will",
+                        "dc": 16,
+                        "natural": 13,
+                        "total": 16,
+                        "passed": true,
+                        "sourceAbility": "6e07413d323c48dc83e3e376658ba1f7",
+                        "reason": "context",
+                        "seq": 1,
+                        "what": "save",
+                        "gameSeconds": 43238.14
+                      }
+                    ]
+                  },
+                  "layOnHandsAfter": 5
+                }
+              }
+            }
+          ]
+        },
+        {
+          "warnings": [
+            {
+              "line": 9016,
+              "message": "[KingmakerGunslinger] [KMG][KingmakerGunslinger][0.0.199-turn-undead][WARN][turn-undead][provider.menu-unavailable] 279447a6bf2d3544d93a0a39c3b8e91d: no verified released submenu."
+            }
+          ],
+          "launch": "05-unplaced-released-child-resistance-control",
+          "pid": 46064,
+          "seconds": 151,
+          "verdict": "PASS",
+          "fixture": "Manual_2_kmgturnunplacedcleric.zks",
+          "receiptSha256": "dacb1071edad7091c3d2757fff6eba20ee77f1d43e675c25fff9bc87c164f36d",
+          "harnessFailure": null,
+          "launchIsolationRestored": true,
+          "steps": [
+            {
+              "label": "provider-v10-unplaced-pin-read",
+              "mode": "provider-v10-unplaced-pin-read",
+              "status": "Done",
+              "failure": null,
+              "probeIsolationRestored": true,
+              "cleanupFailures": [],
+              "observation": {
+                "roundEightRead": {
+                  "pin": "f912eecd256d4fec847a3176e46fb1ca",
+                  "parent": null,
+                  "available": true,
+                  "variantOrigin": "7168998a2f8342c088c5bf41263d4e60",
+                  "pool": "5e2bba3e07c37be42909a12945c27de7",
+                  "uses": 3,
+                  "visible": [
+                    {
+                      "ability": "6ad93a6c99a4b1ca24d441b8ee45a44a",
+                      "name": "Turn Undead (Cleric Channel Positive Energy, Channel Energy Resource [5e2bba3e], 1 use)",
+                      "available": true,
+                      "pool": "5e2bba3e07c37be42909a12945c27de7",
+                      "wrapper": "7168998a2f8342c088c5bf41263d4e60",
+                      "wrapperSlotIndex": 0
+                    }
+                  ],
+                  "menus": [
+                    {"wrapper": "507ba29b9238431baf0ff39c215b5899", "drawn": true, "wrapperSlotIndex": 0, "turnChoices": 0},
+                    {"wrapper": "7168998a2f8342c088c5bf41263d4e60", "drawn": true, "wrapperSlotIndex": 0, "turnChoices": 1},
+                    {"wrapper": "e9cd4baeabcf41f986ab55ab9638537f", "drawn": true, "wrapperSlotIndex": 0, "turnChoices": 0}
+                  ],
+                  "nativeWitnessWrapper": "7168998a2f8342c088c5bf41263d4e60",
+                  "expectedDonor": "279447a6bf2d3544d93a0a39c3b8e91d",
+                  "donorPrice": 1,
+                  "releasedChildUnplaced": true,
+                  "nativeResistanceMembership": [1],
+                  "cotwResistanceMembership": [
+                    {"fact": "a9ac84c6f48b491438f91bb237bc9212", "holder": "$SavingThrowBonusAgainstSpecificSpells$9976f458-287e-4994-bdbe-8947c75daa07", "count": 1},
+                    {"fact": "3e3e11e86c424c07ad4a828826dbe6c7", "holder": "$SavingThrowBonusAgainstSpecificSpells", "count": 1},
+                    {"fact": "ba52f596901a4d81bda1fa1cde98a435", "holder": "$SavingThrowBonusAgainstSpecificSpells", "count": 1},
+                    {"fact": "46e9d49fb19144c7a2eac503b6668f35", "holder": "$SavingThrowBonusAgainstSpecificSpells", "count": 1},
+                    {"fact": "4236f6aba59048f2818ae45357560460", "holder": "$ContextSavingThrowBonusAgainstSpecificSpells", "count": 1},
+                    {"fact": "8a2169d9140e469b80859ba5751eee72", "holder": "$SavingThrowBonusAgainstSpecificSpells", "count": 1},
+                    {"fact": "6b1e0646cc3f456eb062bcc41223f00d", "holder": "$ContextSavingThrowBonusAgainstSpecificSpells", "count": 1},
+                    {"fact": "810588bdfc7a4b9881d55eac7928fb84", "holder": "$SavingThrowBonusAgainstSpecificSpells", "count": 1},
+                    {"fact": "c666934425194680b58a11ea34a075fb", "holder": "$ContextSavingThrowBonusAgainstSpecificSpells", "count": 1},
+                    {"fact": "155e1823f0f44056a232016b25303dbd", "holder": "$SavingThrowBonusAgainstSpecificSpells", "count": 1},
+                    {"fact": "8147b423f6cc4d278b4c96812ab2be50", "holder": "$ContextSavingThrowBonusAgainstSpecificSpells", "count": 1},
+                    {"fact": "cb030f02e42646178ae1fb7af67972f1", "holder": "$SavingThrowBonusAgainstSpecificSpells", "count": 1},
+                    {"fact": "9e4f23599f964d269144c33d87ca9e54", "holder": "$ContextSavingThrowBonusAgainstSpecificSpells", "count": 1}
+                  ],
+                  "ordinaryWill": -30,
+                  "cast": {
+                    "ability": "f912eecd256d4fec847a3176e46fb1ca",
+                    "command": "Success",
+                    "before": 3,
+                    "after": 2,
+                    "saves": [
+                      {
+                        "unit": "6e76ab47-0fcc-41a1-9d76-b585fed2b891",
+                        "type": "Will",
+                        "dc": 16,
+                        "natural": 13,
+                        "total": -13,
+                        "passed": false,
+                        "sourceAbility": "f912eecd256d4fec847a3176e46fb1ca",
+                        "reason": "context",
+                        "seq": 1,
+                        "what": "save",
+                        "gameSeconds": 43238.09
+                      }
+                    ]
+                  },
+                  "observedResistanceBonus": 4
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "harnessSourceCommit": "4c04038f970ec9e0acb90575ef72d654c36a48c6"
+    },
+    {
+      "run": "20261202T230921Z-owner-0.33.0-turn-undead-provider-round-eleven-recheck",
+      "sessionReceiptSha256": "5310e1ad1b8b9aa2fe89ab7cb84f6b3f6c81b85af866894bb55a9a9d3dcfb831",
+      "status": "PASS",
+      "producerCommit": "0280afffc7ac4a80d852ba8eb0e742af173d3e1d",
+      "packageSha256": "43d5807c9442a4d5b4cbca960184137788f5604c0b31926693bb6c8af673769f",
+      "productDllSha256": "383b38a366c55f5e0783f32d6628a2f7d320b7281f16578f7118ada700344877",
+      "harnessDllSha256": "ef69fd1cfed6759f5d606b5a27f51001202a4f918379e90d7445351676cfd26c",
+      "loader": "owner-0.33.0",
+      "loaderDllSha256": "63e5baf7b1738e4091b5fd17ccb738ecdb4d1dbf246061dfd55dc52835d52691",
+      "mods": {
+        "CallOfTheWild": "4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915",
+        "RacesUnleashed": "6d18168cb90ffe60931addc8ee11e42b3ef647ef0e6d4b7ce8980d44659f4cb0",
+        "TweakOrTreat": "a518324e15632aba46d6c467b156a31e9afd282e9827dee3e79ad14673852b92",
+        "ZFavoredClass": "dcd3adf98d1a04c30d772381e7c56ce4beff35a98bcea165aff206a2f0aac26c"
+      },
+      "hostRestoration": {
+        "transactionSucceeded": true,
+        "settingsRestored": true,
+        "settingsReadback": "verified",
+        "settingsReadbackSha256": "5ffd592266de96ee065718826ba5667ec0da59412daa69e50c03486839fc6b38",
+        "settingsBackupSha256": "5ffd592266de96ee065718826ba5667ec0da59412daa69e50c03486839fc6b38",
+        "ownerInstallUnchanged": true,
+        "ownerSavesUnchanged": true,
+        "ownerSaveFiles": 95
+      },
+      "launches": [
+        {
+          "warnings": [
+            {
+              "line": 9018,
+              "message": "[KingmakerGunslinger] [KMG][KingmakerGunslinger][0.0.199-turn-undead][WARN][turn-undead][provider.unsupported] source=581a2559e9b1495db97e9ff0839fb201;channel=993d03a1c8b84a0c8d1ce3ee4c375a1e; InvalidOperationException: The channel source or declared root is not the registered blueprint for its GUID."
+            }
+          ],
+          "launch": "01-replacement-with-copied-root",
+          "pid": 64056,
+          "seconds": 113,
+          "verdict": "PASS",
+          "fixture": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+          "receiptSha256": "2d1f1dfeec115939a6f0b6b1f1f8be7acadb1db72a3fe2567a5d0290f582e7db",
+          "harnessFailure": null,
+          "launchIsolationRestored": true,
+          "steps": [
+            {
+              "label": "provider-v11-copied-root",
+              "mode": "provider-v11-copied-root",
+              "status": "Done",
+              "failure": null,
+              "probeIsolationRestored": true,
+              "cleanupFailures": [],
+              "observation": {
+                "rejectedSibling": {
+                  "sameGuidDifferentRequirement": false,
+                  "copiedRoot": true,
+                  "exactDuplicate": false,
+                  "levelBeforePicker": 4,
+                  "withoutRealPermission": true,
+                  "selection": {"selectable": true, "selected": true, "sourceInPreview": true, "abilityInPreview": true},
+                  "wrapper": "4f562119ce694954861856fd837ef103",
+                  "selectedChild": "a568ea4ef42bbb9cc262997c29e13db2",
+                  "visibleChoices": [
+                    {
+                      "ability": "a568ea4ef42bbb9cc262997c29e13db2",
+                      "name": "Turn Undead (Oracle Channel, Channel Oracle Revelation Resource [984ee4f5], 1 use)",
+                      "available": true,
+                      "pool": "984ee4f5f6a443a4a1680e536993f840",
+                      "wrapper": "4f562119ce694954861856fd837ef103",
+                      "wrapperSlotIndex": 0
+                    }
+                  ],
+                  "menus": [{"wrapper": "4f562119ce694954861856fd837ef103", "drawn": true, "wrapperSlotIndex": 0, "turnChoices": 1}],
+                  "cast": {
+                    "ability": "a568ea4ef42bbb9cc262997c29e13db2",
+                    "command": "Success",
+                    "before": 5,
+                    "after": 4,
+                    "saves": [
+                      {
+                        "unit": "82600237-f488-407f-9d76-7d2d5dae7724",
+                        "type": "Will",
+                        "dc": 16,
+                        "natural": 9,
+                        "total": 12,
+                        "passed": false,
+                        "sourceAbility": "a568ea4ef42bbb9cc262997c29e13db2",
+                        "reason": "context",
+                        "seq": 1,
+                        "what": "save",
+                        "gameSeconds": 43235.68
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "warnings": [],
+          "launch": "02-replacement-with-duplicate-row",
+          "pid": 65588,
+          "seconds": 109,
+          "verdict": "PASS",
+          "fixture": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+          "receiptSha256": "8f5e557f1acc1d4e163e17837844dde2460e13d232e0e68971ec9761c258d089",
+          "harnessFailure": null,
+          "launchIsolationRestored": true,
+          "steps": [
+            {
+              "label": "provider-v11-duplicate-root",
+              "mode": "provider-v11-duplicate-root",
+              "status": "Done",
+              "failure": null,
+              "probeIsolationRestored": true,
+              "cleanupFailures": [],
+              "observation": {
+                "rejectedSibling": {
+                  "sameGuidDifferentRequirement": false,
+                  "copiedRoot": false,
+                  "exactDuplicate": true,
+                  "levelBeforePicker": 4,
+                  "withoutRealPermission": true,
+                  "selection": {"selectable": true, "selected": true, "sourceInPreview": true, "abilityInPreview": true},
+                  "wrapper": "4f562119ce694954861856fd837ef103",
+                  "selectedChild": "a568ea4ef42bbb9cc262997c29e13db2",
+                  "visibleChoices": [
+                    {
+                      "ability": "a568ea4ef42bbb9cc262997c29e13db2",
+                      "name": "Turn Undead (Oracle Channel, Channel Oracle Revelation Resource [984ee4f5], 1 use)",
+                      "available": true,
+                      "pool": "984ee4f5f6a443a4a1680e536993f840",
+                      "wrapper": "4f562119ce694954861856fd837ef103",
+                      "wrapperSlotIndex": 0
+                    }
+                  ],
+                  "menus": [{"wrapper": "4f562119ce694954861856fd837ef103", "drawn": true, "wrapperSlotIndex": 0, "turnChoices": 1}],
+                  "cast": {
+                    "ability": "a568ea4ef42bbb9cc262997c29e13db2",
+                    "command": "Success",
+                    "before": 5,
+                    "after": 4,
+                    "saves": [
+                      {
+                        "unit": "968f13bd-c146-41ea-acf6-76d1099af3bd",
+                        "type": "Will",
+                        "dc": 16,
+                        "natural": 6,
+                        "total": 9,
+                        "passed": false,
+                        "sourceAbility": "a568ea4ef42bbb9cc262997c29e13db2",
+                        "reason": "context",
+                        "seq": 1,
+                        "what": "save",
+                        "gameSeconds": 43235.68
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "warnings": [
+            {
+              "line": 9016,
+              "message": "[KingmakerGunslinger] [KMG][KingmakerGunslinger][0.0.199-turn-undead][WARN][turn-undead][provider.unsupported] source=a7e9503d633a4299a55bbc2f7939f005;channel=a7e9503d633a4299a55bbc2f7939f007; InvalidOperationException: The declaration has no verified grant of this donor or a live wrapper."
+            }
+          ],
+          "launch": "03-unlisted-heal-without-harm-acquisition",
+          "pid": 53944,
+          "seconds": 123,
+          "verdict": "PASS",
+          "fixture": "Manual_3_kmgturnunlistedheal.zks",
+          "receiptSha256": "ec7afe9dada514ddc73cd38b88dc920247c9f35df1eb3216f2b82b57e4b0e532",
+          "harnessFailure": null,
+          "launchIsolationRestored": true,
+          "steps": [
+            {
+              "label": "provider-v11-unlisted-no-harm-read",
+              "mode": "provider-v11-unlisted-no-harm-read",
+              "status": "Done",
+              "failure": null,
+              "probeIsolationRestored": true,
+              "cleanupFailures": [],
+              "observation": {
+                "roundEightRead": {
+                  "pin": "43d7460be504da6e6b57be3ce0d7b156",
+                  "parent": "a7e9503d633a4299a55bbc2f7939f00a",
+                  "available": true,
+                  "variantOrigin": "a7e9503d633a4299a55bbc2f7939f00a",
+                  "pool": "a7e9503d633a4299a55bbc2f7939f006",
+                  "uses": 3,
+                  "visible": [
+                    {
+                      "ability": "43d7460be504da6e6b57be3ce0d7b156",
+                      "name": "Turn Undead (Oracle Channel, Turn Channel Fixture_a7e9503d633a4299a55bbc2f7939f006 [a7e9503d], 1 use)",
+                      "available": true,
+                      "pool": "a7e9503d633a4299a55bbc2f7939f006",
+                      "wrapper": "a7e9503d633a4299a55bbc2f7939f00a",
+                      "wrapperSlotIndex": 0
+                    }
+                  ],
+                  "menus": [{"wrapper": "a7e9503d633a4299a55bbc2f7939f00a", "drawn": true, "wrapperSlotIndex": 0, "turnChoices": 1}],
+                  "expectedDonor": "a7e9503d633a4299a55bbc2f7939f008",
+                  "donorPrice": 1,
+                  "cast": {
+                    "ability": "43d7460be504da6e6b57be3ce0d7b156",
+                    "command": "Success",
+                    "before": 3,
+                    "after": 2,
+                    "saves": [
+                      {
+                        "unit": "f19a36e7-fdb3-4f83-b037-a4a1d0930ff5",
+                        "type": "Will",
+                        "dc": 16,
+                        "natural": 1,
+                        "total": 4,
+                        "passed": false,
+                        "sourceAbility": "43d7460be504da6e6b57be3ce0d7b156",
+                        "reason": "context",
+                        "seq": 1,
+                        "what": "save",
+                        "gameSeconds": 43239.02
+                      }
+                    ]
+                  },
+                  "harmStillGranted": false,
+                  "deniedWithoutNativeVisibility": {"ability": "43d7460be504da6e6b57be3ce0d7b156", "available": false, "before": 2, "after": 2, "command": "Fail", "saves": []}
+                }
+              }
+            }
+          ]
+        },
+        {
+          "warnings": [
+            {
+              "line": 9016,
+              "message": "[KingmakerGunslinger] [KMG][KingmakerGunslinger][0.0.199-turn-undead][WARN][turn-undead][provider.unsupported] source=a7e9503d633a4299a55bbc2f7939f005;channel=581a2559e9b1495db97e9ff0839fb204; InvalidOperationException: The declaration has no verified grant of this donor or a live wrapper."
+            }
+          ],
+          "launch": "04-unlisted-pins-after-explicit-secondary-registration",
+          "pid": 53420,
+          "seconds": 137,
+          "verdict": "PASS",
+          "fixture": "Manual_1_kmgturnexplicitpair.zks",
+          "receiptSha256": "aee5f4dc69891e8039a4c3650a62666bf617883e61424dc8b4c97c183272ddc5",
+          "harnessFailure": null,
+          "launchIsolationRestored": true,
+          "steps": [
+            {
+              "label": "provider-v11-unlisted-api-read",
+              "mode": "provider-v11-unlisted-api-read",
+              "status": "Done",
+              "failure": null,
+              "probeIsolationRestored": true,
+              "cleanupFailures": [],
+              "observation": {
+                "roundEightRead": {
+                  "pin": "48d53e6334cf3e21168a1a46df906a84",
+                  "parent": "a7e9503d633a4299a55bbc2f7939f009",
+                  "available": false,
+                  "variantOrigin": "a7e9503d633a4299a55bbc2f7939f009",
+                  "pool": "a7e9503d633a4299a55bbc2f7939f006",
+                  "uses": 3,
+                  "visible": [
+                    {
+                      "ability": "f23fceefb2b506fa3c6a06fd511e8c5c",
+                      "name": "Turn Undead (Oracle Channel, Turn Channel Fixture_a7e9503d633a4299a55bbc2f7939f006 [a7e9503d], 1 use)",
+                      "available": true,
+                      "pool": "a7e9503d633a4299a55bbc2f7939f006",
+                      "wrapper": "a7e9503d633a4299a55bbc2f7939f00a",
+                      "wrapperSlotIndex": 0
+                    }
+                  ],
+                  "menus": [
+                    {"wrapper": "a7e9503d633a4299a55bbc2f7939f00a", "drawn": true, "wrapperSlotIndex": 0, "turnChoices": 1},
+                    {"wrapper": "a7e9503d633a4299a55bbc2f7939f009", "drawn": true, "wrapperSlotIndex": 0, "turnChoices": 0}
+                  ],
+                  "slotsBeforeObservation": [
+                    {
+                      "ability": "48d53e6334cf3e21168a1a46df906a84",
+                      "fact": "a7e9503d633a4299a55bbc2f7939f009",
+                      "active": true,
+                      "origin": "a7e9503d633a4299a55bbc2f7939f009"
+                    },
+                    {"ability": "cb6dc5b31e23872f4ba814ac24bb73f7", "fact": "cb6dc5b31e23872f4ba814ac24bb73f7", "active": true, "origin": null}
+                  ],
+                  "directPin": "cb6dc5b31e23872f4ba814ac24bb73f7",
+                  "expectedDirect": "cb6dc5b31e23872f4ba814ac24bb73f7",
+                  "registeredChild": "48d53e6334cf3e21168a1a46df906a84",
+                  "learnedHarmRoot": "a7e9503d633a4299a55bbc2f7939f009",
+                  "directAvailableViaHeal": true,
+                  "originalPool": "a7e9503d633a4299a55bbc2f7939f006",
+                  "secondaryAlreadyOwned": true,
+                  "requirementInitiallyAbsent": true,
+                  "healSortsFirst": true,
+                  "deniedChoices": [],
+                  "deniedChild": {"ability": "48d53e6334cf3e21168a1a46df906a84", "available": false, "before": 3, "after": 3, "command": "Fail", "saves": []},
+                  "deniedDirect": {"ability": "cb6dc5b31e23872f4ba814ac24bb73f7", "available": false, "before": 3, "after": 3, "command": "Fail", "saves": []},
+                  "withPermission": [
+                    {
+                      "ability": "48d53e6334cf3e21168a1a46df906a84",
+                      "name": "Turn Undead (Oracle Channel, Turn Channel Fixture_a7e9503d633a4299a55bbc2f7939f006 [a7e9503d], 1 use)",
+                      "available": true,
+                      "pool": "a7e9503d633a4299a55bbc2f7939f006",
+                      "wrapper": "a7e9503d633a4299a55bbc2f7939f009",
+                      "wrapperSlotIndex": 0
+                    }
+                  ],
+                  "withPermissionMenus": [
+                    {"wrapper": "a7e9503d633a4299a55bbc2f7939f00a", "drawn": true, "wrapperSlotIndex": 0, "turnChoices": 0},
+                    {"wrapper": "a7e9503d633a4299a55bbc2f7939f009", "drawn": true, "wrapperSlotIndex": 0, "turnChoices": 1}
+                  ],
+                  "wrappedCast": {
+                    "ability": "48d53e6334cf3e21168a1a46df906a84",
+                    "command": "Success",
+                    "before": 3,
+                    "after": 2,
+                    "saves": [
+                      {
+                        "unit": "9f762663-beb9-4181-8307-142e73ba9173",
+                        "type": "Will",
+                        "dc": 16,
+                        "natural": 1,
+                        "total": 4,
+                        "passed": false,
+                        "sourceAbility": "48d53e6334cf3e21168a1a46df906a84",
+                        "reason": "context",
+                        "seq": 1,
+                        "what": "save",
+                        "gameSeconds": 43251.72
+                      }
+                    ]
+                  },
+                  "directCast": {
+                    "ability": "cb6dc5b31e23872f4ba814ac24bb73f7",
+                    "command": "Success",
+                    "before": 2,
+                    "after": 1,
+                    "saves": [
+                      {
+                        "unit": "e81eefe7-3a30-4f7d-888f-2ac4b7394db6",
+                        "type": "Will",
+                        "dc": 16,
+                        "natural": 12,
+                        "total": 15,
+                        "passed": false,
+                        "sourceAbility": "cb6dc5b31e23872f4ba814ac24bb73f7",
+                        "reason": "context",
+                        "seq": 2,
+                        "what": "save",
+                        "gameSeconds": 43257.7
+                      }
+                    ]
+                  },
+                  "wrapperDeniedAfterLoss": true
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "harnessSourceCommit": "0280afffc7ac4a80d852ba8eb0e742af173d3e1d"
+    }
+  ]
+}
