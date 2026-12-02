@@ -394,9 +394,12 @@ namespace KmgLoaderCompatHarness
                 TurnChannelFixture.ClericHarm : contract.Donor));
             row["expectedDonor"] = donor?.Blueprint?.AssetGuid;
             if (donor == null) { problems.Add("The witness lacks its exact native channel."); yield break; }
+            int cost = mode == "provider-v8-wrapper-clone" ? 2 : 1;
+            row["donorPrice"] = donor.ResourceCost;
+            if (donor.ResourceCost != cost) problems.Add("The saved witness's native payment differs from the fixture contract.");
             var target = SpawnNative(Skeleton, "ReadArchivedTurnPin", NearCaster(hero, 3f, 0f));
             yield return null;
-            foreach (var step in CastAndRecordDc(hero, pin.Ability, target, EffectiveChannelDc(donor), contract.Pool, row, "cast", 1))
+            foreach (var step in CastAndRecordDc(hero, pin.Ability, target, EffectiveChannelDc(donor), contract.Pool, row, "cast", cost))
                 yield return step;
         }
 
