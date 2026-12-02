@@ -7,6 +7,7 @@ using Kingmaker.Blueprints;
 using Kingmaker.Blueprints.Classes;
 using Kingmaker.Blueprints.Facts;
 using Kingmaker.Enums;
+using Kingmaker.EntitySystem.Entities;
 using Kingmaker.UI.UnitSettings;
 using Kingmaker.UI.ActionBar;
 using Kingmaker.UI.Selection;
@@ -206,6 +207,111 @@ namespace KmgLoaderCompatHarness
             yield break;
         }
 
+        private IEnumerable<object> ObserveTurnChoices(UnitEntityData unit, BlueprintAbilityResource pool, JArray rows)
+        {
+            var group = ActionBarManager.Instance?.Group.GroupElements.SingleOrDefault(
+                value => value.SlotType == ActionBarSlotType.ActivatableAbility);
+            if (group == null || SelectionManager.Instance.GetSingleSelectedUnit() != unit)
+            {
+                problems.Add("The Turn choice count needs the selected character's abilities palette.");
+                yield break;
+            }
+            bool IsTurn(AbilityData action)
+            {
+                return action != null && action.Blueprint.GetComponent<AbilityResourceLogic>()?.RequiredResource == pool &&
+                    action.Blueprint.GetComponents<IAbilityVisibilityProvider>().Any(value =>
+                        value.GetType().Name == "TurnUndeadChannelAccess");
+            }
+            bool wasOpen = group.ToggleState;
+            ActionBarSpellsGroup menu = null;
+            try
+            {
+                if (group.ToggleState) group.OnClick();
+                group.OnClick();
+                for (int frame = 0; frame < 20; frame++) yield return null;
+                foreach (var fact in unit.Descriptor.Abilities.Enumerable)
+                {
+                    if (!fact.Active) continue;
+                    var slot = PaletteSlot(group, fact.Blueprint);
+                    if (slot == null) continue;
+                    var direct = SlotAbility(slot);
+                    if (IsTurn(direct))
+                    {
+                        var row = ObservePaletteAction(direct);
+                        row["wrapper"] = null;
+                        rows.Add(row);
+                    }
+                    var variants = fact.Blueprint.GetComponent<AbilityVariants>();
+                    if (variants?.Variants?.Any(child => child.GetComponent<AbilityResourceLogic>()?.RequiredResource == pool &&
+                        child.GetComponents<IAbilityVisibilityProvider>().Any(value => value.GetType().Name == "TurnUndeadChannelAccess")) != true)
+                        continue;
+                    slot.OnToggleGroupClick();
+                    for (int frame = 0; frame < 20; frame++) yield return null;
+                    menu = (ActionBarSpellsGroup)Member(slot, "SubGroup");
+                    foreach (var action in MenuRows(menu).Select(SlotAbility).Where(IsTurn))
+                    {
+                        var row = ObservePaletteAction(action);
+                        row["wrapper"] = fact.Blueprint.AssetGuid;
+                        rows.Add(row);
+                    }
+                    menu?.Hide(true);
+                }
+            }
+            finally
+            {
+                if (menu?.gameObject.activeInHierarchy == true) menu.Hide(true);
+                if (group.ToggleState != wasOpen) group.OnClick();
+            }
+        }
+
+        private IEnumerable<object> ProviderSecondWrapperPin(bool added)
+        {
+            const string originalId = "ecc8ea43e3ae9dadf6707604e41d9cd0";
+            var unit = Game.Instance.Player.MainCharacter.Value;
+            var pool = Blueprint<BlueprintAbilityResource>(TurnChannelFixture.Resource);
+            var original = Blueprint<BlueprintAbility>(originalId);
+            var originalWrapper = Blueprint<BlueprintAbility>(TurnChannelFixture.Wrapper);
+            var otherWrapper = Blueprint<BlueprintAbility>(TurnChannelFixture.UngrantedWrapper);
+            var otherGrant = ResourcesLibrary.TryGetBlueprint<BlueprintFeature>(TurnChannelFixture.AliasFeature);
+            var slot = unit.UISettings.GetSlot(TurnPinSlot, unit) as MechanicActionBarSlotAbility;
+            var before = new JArray();
+            foreach (var step in ObserveTurnChoices(unit, pool, before)) yield return step;
+            var row = new JObject { ["pin"] = slot?.Ability?.Blueprint?.AssetGuid,
+                ["available"] = slot?.Ability?.IsAvailableForCast, ["uses"] = unit.Descriptor.Resources.GetResourceAmount(pool),
+                ["noSecondFeatureOnLoad"] = otherGrant == null || !unit.Descriptor.HasFact(otherGrant),
+                ["secondGrantInstalled"] = otherGrant != null, ["before"] = before };
+            result["secondWrapperPin"] = row;
+            bool SingleUsable(JArray target) => target.Count == 1 && (bool)target[0]["available"];
+            if (slot?.Ability?.Blueprint != original || slot.Ability.IsAvailableForCast != true ||
+                original.Parent != originalWrapper || (int)row["uses"] != 3 || !(bool)row["noSecondFeatureOnLoad"] ||
+                (otherGrant != null) != added || !SingleUsable(before) || (string)before[0]["ability"] != originalId)
+                problems.Add("The original cold pin or its single acquired submenu row was lost.");
+            if (!added || otherGrant == null) yield break;
+
+            var secondChild = otherWrapper.GetComponent<AbilityVariants>().Variants
+                .Single(value => value.GetComponent<AbilityResourceLogic>()?.RequiredResource == pool &&
+                    value.GetComponents<IAbilityVisibilityProvider>().Any(component => component.GetType().Name == "TurnUndeadChannelAccess"));
+            Fact applied = unit.Descriptor.AddFact(otherGrant);
+            try
+            {
+                var dual = new JArray();
+                foreach (var step in ObserveTurnChoices(unit, pool, dual)) yield return step;
+                row["dual"] = dual;
+                row["secondChild"] = secondChild.AssetGuid;
+                row["secondChildAvailable"] = AcquiredDonor(unit, secondChild)?.IsAvailableForCast;
+                if (!SingleUsable(dual) || original == secondChild || (bool?)row["secondChildAvailable"] != true)
+                    problems.Add("The second legitimate wrapper did not resolve, or the dual owner saw duplicate choices.");
+            }
+            finally { unit.Descriptor.RemoveFact(applied); }
+            var restored = new JArray();
+            foreach (var step in ObserveTurnChoices(unit, pool, restored)) yield return step;
+            row["afterRemoval"] = restored;
+            row["afterRemovalUses"] = unit.Descriptor.Resources.GetResourceAmount(pool);
+            if (!SingleUsable(restored) || (string)restored[0]["ability"] != originalId ||
+                (int)row["afterRemovalUses"] != 3 || !slot.Ability.IsAvailableForCast)
+                problems.Add("Removing the second grant affected the original external channel.");
+        }
+
         private IEnumerable<object> ProviderPairedRegistryReload()
         {
             var unit = Game.Instance.Player.MainCharacter.Value;
@@ -214,31 +320,33 @@ namespace KmgLoaderCompatHarness
             var pool = Blueprint<BlueprintAbilityResource>(OraclePool);
             var slot = unit.UISettings.GetSlot(TurnPinSlot, unit) as MechanicActionBarSlotAbility;
             var permission = Blueprint<BlueprintFeature>(TurnChannelFixture.AddedOraclePermission);
-            int Uses() => unit.Descriptor.Resources.GetResourceAmount(pool);
-            int Visible()
-            {
-                return unit.Descriptor.Abilities.Enumerable.Count(ability => ability.Blueprint != original &&
-                    ability.Blueprint.GetComponents<AbilityResourceLogic>().Any(payment => payment.RequiredResource == pool) &&
-                    ability.Blueprint.GetComponents<IAbilityVisibilityProvider>().Any(provider => provider.GetType().Name == "TurnUndeadChannelAccess") &&
-                    ability.Data.IsVisible()) + (slot?.Ability?.IsAvailableForCast == true && slot.Ability.IsVisible() ? 1 : 0);
-            }
+            var before = new JArray();
+            foreach (var step in ObserveTurnChoices(unit, pool, before)) yield return step;
             var row = new JObject { ["pin"] = slot?.Ability?.Blueprint?.AssetGuid,
-                ["pinUsable"] = slot?.Ability?.IsAvailableForCast, ["uses"] = Uses(),
-                ["before"] = Visible(), ["extraAvailableBefore"] = AcquiredDonor(unit, extra)?.IsAvailableForCast ?? false };
+                ["pinUsable"] = slot?.Ability?.IsAvailableForCast, ["uses"] = unit.Descriptor.Resources.GetResourceAmount(pool),
+                ["before"] = before, ["extraAvailableBefore"] = AcquiredDonor(unit, extra)?.IsAvailableForCast ?? false };
             result["pairedRegistry"] = row;
             var applied = unit.Descriptor.AddFact(permission);
+            var after = new JArray();
             try
             {
-                row["after"] = Visible();
+                foreach (var step in ObserveTurnChoices(unit, pool, after)) yield return step;
+                row["after"] = after;
                 row["extraAvailableAfter"] = AcquiredDonor(unit, extra)?.IsAvailableForCast;
                 row["independent"] = extra.AssetGuid;
-                if (slot?.Ability?.Blueprint != original || !slot.Ability.IsAvailableForCast || Uses() != 3 ||
-                    (int)row["before"] != 1 || (bool)row["extraAvailableBefore"] ||
-                    (int)row["after"] != 2 || (bool?)row["extraAvailableAfter"] != true)
-                    problems.Add("A separately gated CotW registration split the existing heal/harm pair or lost its independent grant.");
             }
             finally { unit.Descriptor.RemoveFact(applied); }
-            yield break;
+            var lost = new JArray();
+            foreach (var step in ObserveTurnChoices(unit, pool, lost)) yield return step;
+            row["afterLoss"] = lost;
+            row["extraAvailableAfterLoss"] = AcquiredDonor(unit, extra)?.IsAvailableForCast ?? false;
+            bool OriginalOnly(JArray choices) => choices.Count == 1 &&
+                (string)choices[0]["ability"] == original.AssetGuid && (bool)choices[0]["available"];
+            if (slot?.Ability?.Blueprint != original || !slot.Ability.IsAvailableForCast || (int)row["uses"] != 3 ||
+                !OriginalOnly(before) || (bool)row["extraAvailableBefore"] || after.Count != 2 ||
+                !after.Any(choice => (string)choice["ability"] == extra.AssetGuid && (bool)choice["available"]) ||
+                (bool?)row["extraAvailableAfter"] != true || !OriginalOnly(lost) || (bool)row["extraAvailableAfterLoss"])
+                problems.Add("Actual direct or submenu choices split the Life pair, lost its pin or ignored the independent native gate.");
         }
 
         private IEnumerable<object> ProviderSharedPin(bool added)

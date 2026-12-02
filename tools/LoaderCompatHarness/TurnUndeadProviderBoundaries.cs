@@ -501,6 +501,129 @@ namespace KmgLoaderCompatHarness
                 () => unit.Stats.Charisma.BaseValue = 8)) yield return step;
         }
 
+        private IEnumerable<object> ProviderExtraHealWithoutHarm()
+        {
+            SilenceArea();
+            Game.Instance.IsPaused = true;
+            var unit = FinalCaster("IndependentExtraHeal", Alignment.LawfulGood);
+            var paladin = ExpectedSources.Single(source => source.Kind == "Paladin");
+            var paladinClass = Blueprint<BlueprintCharacterClass>(paladin.ClassGuid);
+            var fighter = Blueprint<BlueprintCharacterClass>("48ac8db94d5de7645906c7d0ad3bcfbd");
+            Level(unit, fighter, 2);
+            for (int i = 0; i < 4; i++) unit.Descriptor.Progression.AddClassLevel(paladinClass);
+            var grant = Blueprint<BlueprintFeature>(TurnChannelFixture.ExtraSecondary);
+            var heal = Blueprint<BlueprintAbility>(TurnChannelFixture.PaladinExtraHeal);
+            var pool = heal.GetComponent<AbilityResourceLogic>().RequiredResource;
+            unit.Descriptor.AddFact(grant);
+            var row = new JObject { ["selection"] = SelectOracleTurn(unit, fighter, true, grant, heal) };
+            result["independentExtraHeal"] = row;
+            var cotw = AppDomain.CurrentDomain.GetAssemblies().Single(assembly => assembly.GetName().Name == "CallOfTheWild");
+            var extraFeat = SafeTypes(cotw).Select(type => type.GetField("paladin_channel_extra", Any))
+                .First(field => field != null).GetValue(null) as BlueprintFeature;
+            unit.Descriptor.AddFact(extraFeat);
+            unit.Descriptor.Resources.Restore(pool);
+            var direct = RouteAction(heal.AssetGuid, "Direct");
+            var native = AcquiredDonor(unit, heal);
+            var action = AcquiredDonor(unit, direct);
+            row["direct"] = direct?.AssetGuid;
+            row["available"] = action?.IsAvailableForCast;
+            row["price"] = action?.ResourceCost;
+
+            var refused = FinalCaster("RejectedExtraHarm", Alignment.LawfulGood);
+            Level(refused, fighter, 2);
+            var brokenGrant = Blueprint<BlueprintFeature>(TurnChannelFixture.BrokenExtraHarmGrant);
+            var harm = Blueprint<BlueprintAbility>(CotwPaladinExtraHarm);
+            refused.Descriptor.AddFact(brokenGrant);
+            refused.Descriptor.AddFact(extraFeat);
+            row["brokenHarmSelection"] = SelectOracleTurn(refused, fighter, false, brokenGrant, harm);
+            refused.Descriptor.AddFact(Feat);
+            row["brokenHarmHasTurn"] = AcquiredDonor(refused, direct) != null;
+            if (!(bool)row["selection"]["selected"] || (bool)row["brokenHarmSelection"]["selectable"] ||
+                (bool)row["brokenHarmHasTurn"] || action?.IsAvailableForCast != true ||
+                harm.GetComponent<AbilityResourceLogic>() != null)
+            {
+                problems.Add("Extra heal and its rejected harm counterpart did not qualify independently.");
+                yield break;
+            }
+
+            var target = SpawnNative(Skeleton, "IndependentExtraHealTarget", NearCaster(unit, 3f, 0f));
+            target.Descriptor.Faction = unit.Faction;
+            yield return null;
+            foreach (var step in CastAndRecordDc(unit, action, target, EffectiveChannelDc(native), pool, row, "cast",
+                native.ResourceCost)) yield return step;
+        }
+
+        private IEnumerable<object> ProviderShippedPool()
+        {
+            SilenceArea();
+            Game.Instance.IsPaused = true;
+            var unit = Game.Instance.Player.MainCharacter.Value;
+            var paladin = ExpectedSources.Single(source => source.Kind == "Paladin");
+            unit.Descriptor.Alignment.Set(Alignment.LawfulGood);
+            Level(unit, Blueprint<BlueprintCharacterClass>(paladin.ClassGuid), 4);
+            unit.Descriptor.AddFact(Blueprint<BlueprintFeature>(paladin.Feature));
+            unit.Descriptor.AddFact(Blueprint<BlueprintFeature>(TurnChannelFixture.MovedPaladinPoolGrant));
+            unit.Descriptor.AddFact(Feat);
+            var moved = Blueprint<BlueprintAbilityResource>(TurnChannelFixture.MovedPaladinPool);
+            var ordinary = Blueprint<BlueprintAbilityResource>(paladin.Resource);
+            unit.Descriptor.Resources.Restore(moved);
+            unit.Descriptor.Resources.Restore(ordinary);
+            var native = AcquiredDonor(unit, Blueprint<BlueprintAbility>(paladin.NativeHarm));
+            var child = (BlueprintAbility)Member(SourceOf("Paladin"), "MenuChild");
+            var action = AcquiredDonor(unit, child);
+            var row = new JObject { ["releasedChild"] = child.AssetGuid, ["description"] = child.Description,
+                ["layOnHandsBefore"] = unit.Descriptor.Resources.GetResourceAmount(ordinary) };
+            result["movedPaladinPool"] = row;
+            if (action?.IsAvailableForCast != true || action.ResourceCost != 2 ||
+                native.Blueprint.GetComponent<AbilityResourceLogic>().RequiredResource != moved || child.Description.Contains("Lay on Hands"))
+            {
+                problems.Add("The released Paladin action did not identify its admitted replacement pool.");
+                yield break;
+            }
+            foreach (var step in RenderAcquiredChannelTooltip(unit, action, row, "Harbor Mercy Charge",
+                "2 uses of Harbor Mercy Charge", "turn-paladin-moved-pool")) yield return step;
+            var target = SpawnNative(Skeleton, "MovedPaladinPoolTarget", NearCaster(unit, 3f, 0f));
+            yield return null;
+            foreach (var step in CastAndRecordDc(unit, action, target, EffectiveChannelDc(native), moved, row, "cast", 2))
+                yield return step;
+            row["layOnHandsAfter"] = unit.Descriptor.Resources.GetResourceAmount(ordinary);
+            if ((int)row["layOnHandsBefore"] == 0 || (int)row["layOnHandsAfter"] != (int)row["layOnHandsBefore"])
+                problems.Add("The moved payment touched or failed to fund the stock Lay on Hands control.");
+        }
+
+        private IEnumerable<object> ProviderConflictingClericText()
+        {
+            SilenceArea();
+            Game.Instance.IsPaused = true;
+            var unit = Game.Instance.Player.MainCharacter.Value;
+            unit.Stats.Charisma.BaseValue = 18;
+            Level(unit, Blueprint<BlueprintCharacterClass>(ClericClass), 4);
+            unit.Descriptor.AddFact(Blueprint<BlueprintFeature>(TurnChannelFixture.ClericHealAlias));
+            unit.Descriptor.AddFact(Feat);
+            var donor = AcquiredDonor(unit, Blueprint<BlueprintAbility>(TurnChannelFixture.ClericHeal));
+            var pool = donor.Blueprint.GetComponent<AbilityResourceLogic>().RequiredResource;
+            unit.Descriptor.Resources.Restore(pool);
+            var action = AcquiredDonor(unit, Direct("Cleric"));
+            var row = new JObject { ["description"] = action?.Blueprint.Description, ["price"] = action?.ResourceCost };
+            result["clericTextFallback"] = row;
+            if (action?.IsAvailableForCast != true || action.ResourceCost != 2 ||
+                !action.Blueprint.Description.Contains("channel's own pool"))
+            {
+                problems.Add("The heal owner did not retain truthful payment text after the key collision.");
+                yield break;
+            }
+            foreach (var step in RenderAcquiredChannelTooltip(unit, action, row, "channel's own pool",
+                "cost can vary", "turn-cleric-conflict-fallback")) yield return step;
+            var target = SpawnNative(Skeleton, "TextFallbackHealTarget", NearCaster(unit, 3f, 0f));
+            yield return null;
+            foreach (var step in CastAndRecordDc(unit, action, target, EffectiveChannelDc(donor), pool, row, "cast", 2))
+                yield return step;
+            row["foreignEntriesPreserved"] = new[] { Kingmaker.Localization.LocalizationManager.CurrentPack,
+                Kingmaker.Localization.LocalizationManager.CurrentPackFast }.All(pack =>
+                    pack.Strings[TurnChannelFixture.ClericAcquiredConflictKey] == TurnChannelFixture.ForeignAcquiredText);
+            if (!(bool)row["foreignEntriesPreserved"]) problems.Add("The fallback overwrote a foreign description.");
+        }
+
         private IEnumerable<object> ProviderExtraSecondary(bool brokenOrdinary = false, bool fixedExtraPrice = false)
         {
             SilenceArea();

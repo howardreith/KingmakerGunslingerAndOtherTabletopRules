@@ -94,13 +94,15 @@ namespace KingmakerGunslinger.TurnUndead
             {
                 foreach (TurnUndeadSourceBlueprints source in set.Sources)
                 {
-                    var ordinary = set.Routes.FirstOrDefault(candidate => candidate.Direct == source.Direct);
-                    if (source.HasSpendingContract)
+                    // The private publication fixture builds just the released forms.
+                    if (source.HasSpendingContract && source.MenuChild != null &&
+                        source.MenuChild.GetComponent<TurnUndeadChannelAccess>() == null)
                         result.TryPlaceMenu(source.Contract.Key, source.SourceFeature, source.NativeHarm,
-                            source.MenuChild, ordinary, source.Direct);
-                    if (source.ExtraMenuChild != null)
+                            source.MenuChild, null, source.Direct);
+                    if (source.ExtraMenuChild != null &&
+                        source.ExtraMenuChild.GetComponent<TurnUndeadChannelAccess>() == null)
                         result.TryPlaceMenu(source.Contract.Key + "-extra", source.SourceFeature, source.ExtraHarm,
-                            source.ExtraMenuChild, set.Routes.FirstOrDefault(candidate => candidate.Child == source.ExtraMenuChild));
+                            source.ExtraMenuChild, null);
                 }
                 result.PlaceRegisteredMenus(set);
                 foreach (string name in DcBonusFields) result.AppendDcBonus(engine, name, set);
@@ -117,8 +119,12 @@ namespace KingmakerGunslinger.TurnUndead
 
         private void PlaceRegisteredMenus(TurnUndeadBlueprintSet set)
         {
-            foreach (var route in set.AdditionalRoutes.Where(value => value.Child != null))
-                TryPlaceMenu(route.Key, route.Source, route.Donor, route.Child, route);
+            foreach (var route in set.Routes)
+                foreach (var form in route.MenuForms)
+                {
+                    string key = form.Value.name == "KMG_TurnUndead_PaladinExtra_MenuChild" ? "paladin-extra" : route.Key;
+                    TryPlaceMenu(key, route.Source, route.Donor, form.Value, route, verifiedWrapper: form.Key);
+                }
         }
 
         private void PublishVersatileChanneler(Type engine, TurnUndeadBlueprintSet set)
@@ -148,7 +154,7 @@ namespace KingmakerGunslinger.TurnUndead
         }
 
         private void TryPlaceMenu(string name, BlueprintFeature source, BlueprintAbility donor, BlueprintAbility child,
-            TurnUndeadChannelRoute route, BlueprintAbility shippedDirect = null)
+            TurnUndeadChannelRoute route, BlueprintAbility shippedDirect = null, BlueprintAbility verifiedWrapper = null)
         {
             int checkpoint = _undo.Count;
             int evidenceCheckpoint = _evidence.Count;
@@ -157,9 +163,9 @@ namespace KingmakerGunslinger.TurnUndead
                 var wrappers = TurnUndeadChannelRoute.DirectGrants(source)
                     .Where(ability => HasVariant(ability, donor)).ToArray();
                 // A registered derived child already carries this wrapper's identity.
-                BlueprintAbility wrapper = route != null ? route.MenuWrapper :
+                BlueprintAbility wrapper = route != null ? verifiedWrapper :
                     wrappers.Contains(donor.Parent) ? donor.Parent : wrappers.Length == 1 ? wrappers[0] : null;
-                if (!HasVariant(wrapper, donor)) wrapper = null;
+                if (route != null ? !route.HasWrapper(wrapper) : !HasVariant(wrapper, donor)) wrapper = null;
                 if (wrapper == null)
                 {
                     if (wrappers.Length > 1)
@@ -265,7 +271,7 @@ namespace KingmakerGunslinger.TurnUndead
             IEnumerable<BlueprintAbility> matches = set.AllAbilities;
             if (matchDonor && set.Routes.Length != 0)
                 matches = set.Routes.Where(route => before != null && before.Contains(route.Donor))
-                    .SelectMany(route => new[] { route.Direct, route.Child }).Where(ability => ability != null);
+                    .SelectMany(route => route.Actions);
             BlueprintAbility[] after = TurnUndeadListPolicy.AppendMissing(before, matches.ToArray());
             if (after == null) return 0;
             field.SetValue(component, after);

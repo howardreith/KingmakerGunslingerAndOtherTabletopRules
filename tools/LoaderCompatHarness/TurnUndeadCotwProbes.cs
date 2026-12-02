@@ -1459,7 +1459,8 @@ namespace KmgLoaderCompatHarness
             steps["donorCalculatorClasses"] = row0;
             int registrationsStarted = 0;
             foreach (string kind in new[] { "healthy", "duplicateFx", "virtualPayment", "customWithoutCalculator", "brokenOrdinaryPayment", "singleClassDc", "noDc", "twoDc", "sameNameClass", "reorderedClasses", "archetypeRestriction", "unidentifiedArchetype", "registryCollision", "changedPool", "wrongHealPool", "invalidHealPool", "acquiredTextCollision",
-                "extraDirectCollision", "externalChildCollision" })
+                "extraDirectCollision", "externalChildCollision", "externalDirectCollision", "nullDonorGuid",
+                "malformedShippedPool", "baseExtraDescription", "clericAcquiredDescription" })
             {
                 BlueprintAbility donor = isolatedDonor(liveExtraHarm, "Extra_" + kind);
                 BlueprintAbility changedExtraHeal = null, independentExtraPoolDonor = null;
@@ -1578,6 +1579,50 @@ namespace KmgLoaderCompatHarness
                     return feature;
                 }
                 var extraOnly = default(BlueprintFeature);
+                var secondaryCleric = default(BlueprintFeature);
+                var nullDonor = default(BlueprintAbility);
+                var privateClericHeal = default(BlueprintAbility);
+                var originalCleric = Blueprint<BlueprintAbility>(TurnChannelFixture.ClericHarm);
+                var extraOwnerGrant = PrivateGrant("PrivateClonedExtraDonor", "0a4bf46235234f56bc241f1688087d04",
+                    donor);
+                if (kind == "nullDonorGuid")
+                {
+                    nullDonor = isolatedDonor(originalCleric, "RejectedNullGuidChannel");
+                    idField.SetValue(nullDonor, null);
+                    nullDonor.Parent = null;
+                    secondaryCleric = PrivateGrant("PrivateSecondaryCleric", "90a90cd59f18483d8d516e455c28c861",
+                        originalCleric);
+                }
+                if (kind == "malformedShippedPool")
+                {
+                    var broken = isolatedDonor(originalCleric, "MalformedShippedCleric");
+                    var payment = UnityEngine.Object.Instantiate(broken.GetComponent<AbilityResourceLogic>());
+                    isolatedObjects.Add(payment);
+                    var malformedPool = Fresh<BlueprintAbilityResource>("MalformedShippedPool");
+                    idField.SetValue(malformedPool, "malformed-stock-payment-pool");
+                    payment.RequiredResource = malformedPool;
+                    broken.ComponentsArray = broken.ComponentsArray.Select(value =>
+                        value is AbilityResourceLogic ? payment : value).ToArray();
+                    baseline[broken.AssetGuid] = broken;
+                    secondaryCleric = PrivateGrant("RejectedShippedCleric", "90a90cd59f18483d8d516e455c28c861",
+                        broken);
+                }
+                if (kind == "clericAcquiredDescription")
+                {
+                    var heal = Blueprint<BlueprintAbility>(TurnChannelFixture.ClericHeal);
+                    privateClericHeal = isolatedDonor(heal, "PrivateClericHealTwo");
+                    var payment = UnityEngine.Object.Instantiate(heal.GetComponent<AbilityResourceLogic>());
+                    isolatedObjects.Add(payment);
+                    payment.Amount = 2;
+                    privateClericHeal.ComponentsArray = privateClericHeal.ComponentsArray.Select(value =>
+                        value is AbilityResourceLogic ? payment : value).ToArray();
+                    baseline[heal.AssetGuid] = privateClericHeal;
+                    secondaryCleric = PrivateGrant("PrivateClericHealOnly", "90a90cd59f18483d8d516e455c28c861",
+                        privateClericHeal);
+                }
+                bool privateOracle = kind == "acquiredTextCollision" || kind == "externalChildCollision" ||
+                    kind == "externalDirectCollision" || kind == "nullDonorGuid" || kind == "malformedShippedPool" ||
+                    kind == "baseExtraDescription" || kind == "clericAcquiredDescription";
                 var wrapperOnly = default(BlueprintFeature);
                 var testWrapper = default(BlueprintAbility);
                 var occupant = default(BlueprintAbility);
@@ -1605,7 +1650,11 @@ namespace KmgLoaderCompatHarness
                     baseline[healId] = displaced;
                     extraOnly = PrivateGrant("DisplacedExtraHealOnly", localGrantId, displaced);
                 }
-                if (kind == "registryCollision") baseline[liveExtraChild.AssetGuid] = Fresh<BlueprintAbility>("Extra_registryCollision_Placeholder");
+                if (kind == "registryCollision")
+                {
+                    occupant = Fresh<BlueprintAbility>("Extra_registryCollision_Placeholder");
+                    baseline[liveExtraChild.AssetGuid] = occupant;
+                }
                 if (kind == "extraDirectCollision")
                 {
                     occupant = Fresh<BlueprintAbility>("ExtraDirect_Occupant");
@@ -1619,14 +1668,14 @@ namespace KmgLoaderCompatHarness
                     wrapperOnly = PrivateGrant("ExtraWrapperOnly", ExpectedSources[1].Feature, testWrapper);
                     extraOnly = PrivateGrant("ExtraDirectOnly", localGrantId, donor);
                 }
-                if (kind == "acquiredTextCollision" || kind == "externalChildCollision")
+                if (privateOracle)
                 {
                     baseline.Remove(externalDirect.AssetGuid);
                     baseline.Remove(externalChild.AssetGuid);
-                    if (kind == "externalChildCollision")
+                    if (kind == "externalChildCollision" || kind == "externalDirectCollision")
                     {
-                        occupant = Fresh<BlueprintAbility>("OracleChild_Occupant");
-                        baseline[externalChild.AssetGuid] = occupant;
+                        occupant = Fresh<BlueprintAbility>("OracleAction_Occupant");
+                        baseline[kind == "externalChildCollision" ? externalChild.AssetGuid : externalDirect.AssetGuid] = occupant;
                     }
                 }
                 var entries = new Dictionary<string, BlueprintScriptableObject>(baseline);
@@ -1649,28 +1698,49 @@ namespace KmgLoaderCompatHarness
                 {
                     invoked = true;
                     steps["registrationsStarted"] = ++registrationsStarted;
-                    if (kind == "acquiredTextCollision" || kind == "externalChildCollision")
+                    if (privateOracle)
                     {
-                        const string stem = "KMG_TurnUndead_PaladinExtra_MenuChild.Acquired";
-                        const string collision = "private acquired description conflict";
+                        const string acquiredStem = "KMG_TurnUndead_PaladinExtra_MenuChild.Acquired";
+                        const string extraStem = "KMG.TurnUndead.PaladinExtra";
+                        const string foreign = "private round-six description conflict";
                         var current = LocalizationManager.CurrentPack.Strings;
                         var fast = LocalizationManager.CurrentPackFast.Strings;
-                        if (kind == "acquiredTextCollision")
+                        string conflict = kind == "acquiredTextCollision" ? acquiredStem + ".Description" :
+                            kind == "baseExtraDescription" ? extraStem + ".Description" :
+                            kind == "clericAcquiredDescription" ? TurnChannelFixture.ClericAcquiredConflictKey : null;
+                        string vacantName = kind == "baseExtraDescription" ? extraStem + ".Name" :
+                            kind == "acquiredTextCollision" ? acquiredStem + ".Name" : null;
+                        if (vacantName != null)
                         {
-                            current.Remove(stem + ".Name");
-                            fast.Remove(stem + ".Name");
-                            current[stem + ".Description"] = fast[stem + ".Description"] = collision;
+                            current.Remove(vacantName);
+                            fast.Remove(vacantName);
                         }
-                        Type externalRouteType = blueprints.Assembly.GetType("KingmakerGunslinger.TurnUndead.TurnUndeadChannelRoute", true);
-                        Array externalRoutes = Array.CreateInstance(externalRouteType, 1);
+                        if (conflict != null) current[conflict] = fast[conflict] = foreign;
+
+                        Type route = blueprints.Assembly.GetType("KingmakerGunslinger.TurnUndead.TurnUndeadChannelRoute", true);
                         var oracle = Blueprint<BlueprintFeature>(OracleRevelation);
                         var channel = Blueprint<BlueprintAbility>(OracleHarm);
-                        externalRoutes.SetValue(Activator.CreateInstance(externalRouteType, Any, null,
-                            new object[] { oracle, channel, channel.Parent, Array.Empty<BlueprintUnitFact>() }, null), 0);
-                        object registered = blueprints.GetMethod("RegisterWithProviders", Any).Invoke(null, new object[] { library, registry, externalRoutes });
-                        if (kind == "acquiredTextCollision")
-                            row["conditionalTextRolledBack"] = current[stem + ".Description"] == collision &&
-                                fast[stem + ".Description"] == collision && !current.ContainsKey(stem + ".Name") && !fast.ContainsKey(stem + ".Name");
+                        object Declaration(BlueprintFeature source, BlueprintAbility ability)
+                        {
+                            return Activator.CreateInstance(route, Any, null,
+                                new object[] { source, ability, ability.Parent, Array.Empty<BlueprintUnitFact>() }, null);
+                        }
+                        var declarations = new List<object> { Declaration(oracle, channel) };
+                        if (nullDonor != null) declarations.Add(Declaration(secondaryCleric, nullDonor));
+                        if (kind == "malformedShippedPool")
+                            declarations.Add(Declaration(secondaryCleric, (BlueprintAbility)entries[originalCleric.AssetGuid]));
+                        Array registeredPaths = Array.CreateInstance(route, declarations.Count);
+                        for (int i = 0; i < declarations.Count; i++) registeredPaths.SetValue(declarations[i], i);
+                        object registered = blueprints.GetMethod("RegisterWithProviders", Any).Invoke(null, new object[] { library, registry, registeredPaths });
+                        if (conflict != null)
+                            row["conditionalTextRolledBack"] = current[conflict] == foreign &&
+                                fast[conflict] == foreign && (vacantName == null ||
+                                !current.ContainsKey(vacantName) && !fast.ContainsKey(vacantName));
+                        if (kind == "clericAcquiredDescription")
+                        {
+                            var direct = (BlueprintAbility)entries[Direct("Cleric").AssetGuid];
+                            row["clericFallback"] = direct.Description;
+                        }
                         return registered;
                     }
                     if (kind != "changedPool") return register.Invoke(null, new object[] { library, registry });
@@ -1716,7 +1786,8 @@ namespace KmgLoaderCompatHarness
                                     extraDirectTextKey + ".Name", extraDirectTextKey + ".Description")
                             : kind == "brokenOrdinaryPayment"
                                 ? RegisterWithPrivateLocalization(null, invoke, row, "KMG.TurnUndead.Paladin.Description")
-                            : kind == "changedPool" ? RegisterWithPrivateLocalization(null, invoke, row) : invoke();
+                            : kind == "changedPool" || privateOracle
+                                ? RegisterWithPrivateLocalization(null, invoke, row) : invoke();
                 }
                 catch (TargetInvocationException e) { thrown = (e.InnerException ?? e).GetType().Name + ": " + (e.InnerException ?? e).Message; }
                 if (!invoked)
@@ -1792,7 +1863,7 @@ namespace KmgLoaderCompatHarness
                         if ((bool)row["displacedHealSelectable"] || extraChild == null)
                             problems.Add(kind + ": an invalid heal alias qualified or removed the healthy Extra child.");
                     }
-                    if (kind == "acquiredTextCollision" || kind == "externalChildCollision")
+                    if (privateOracle && kind != "externalDirectCollision")
                     {
                         var owner = FinalCaster("PrivateExternalProvider", Alignment.TrueNeutral);
                         owner.Descriptor.AddFact(Blueprint<BlueprintFeature>(OracleRevelation));
@@ -1804,9 +1875,12 @@ namespace KmgLoaderCompatHarness
                             problems.Add(kind + ": optional failure changed a separate working provider or its pack baseline.");
                         if (kind == "externalChildCollision")
                         {
+                            owner.Descriptor.AddFact(feat);
+                            row["directGranted"] = privateDirect is BlueprintAbility action &&
+                                owner.Descriptor.Abilities.GetAbility(action) != null;
                             row["collisionOccupantPreserved"] = ReferenceEquals(entries[externalChild.AssetGuid], occupant);
-                            if (!(bool)row["collisionOccupantPreserved"])
-                                problems.Add(kind + ": registration did not preserve the original submenu occupant.");
+                            if (!(bool)row["collisionOccupantPreserved"] || !(bool)row["directGranted"])
+                                problems.Add(kind + ": registration lost the real direct grant or original submenu occupant.");
                         }
                     }
                     if (kind == "extraDirectCollision")
@@ -1820,7 +1894,7 @@ namespace KmgLoaderCompatHarness
                         Type placement = blueprints.Assembly.GetType("KingmakerGunslinger.TurnUndead.TurnUndeadCotwPublication", true);
                         var handle = Activator.CreateInstance(placement, true);
                         placement.GetMethod("TryPlaceMenu", Any).Invoke(handle,
-                            new object[] { "paladin-extra", wrapperOnly, donor, extraChild, route, null });
+                            new object[] { "paladin-extra", wrapperOnly, donor, extraChild, route, null, testWrapper });
                         try
                         {
                             var prerequisite = feat.GetComponents<Prerequisite>().Single();
@@ -1833,6 +1907,67 @@ namespace KmgLoaderCompatHarness
                         }
                         finally { placement.GetMethod("Rollback", Any).Invoke(handle, null); }
                     }
+                    if (kind == "externalDirectCollision")
+                    {
+                        var owner = FinalCaster("PrivateOracleWrapperOwner", Alignment.TrueNeutral);
+                        var oracle = Blueprint<BlueprintFeature>(OracleRevelation);
+                        owner.Descriptor.AddFact(oracle);
+                        var child = entries[externalChild.AssetGuid] as BlueprintAbility;
+                        var oracleDonor = Blueprint<BlueprintAbility>(OracleHarm);
+                        var route = ((IEnumerable)Member(isolatedSet, "Routes")).Cast<object>()
+                            .Single(value => (BlueprintAbility)Member(value, "Child") == child);
+                        Type placement = blueprints.Assembly.GetType("KingmakerGunslinger.TurnUndead.TurnUndeadCotwPublication", true);
+                        var handle = Activator.CreateInstance(placement, true);
+                        placement.GetMethod("TryPlaceMenu", Any).Invoke(handle,
+                            new object[] { "oracle", oracle, oracleDonor, child, route, null, oracleDonor.Parent });
+                        try
+                        {
+                            owner.Descriptor.Resources.Restore(oracleDonor.GetComponent<AbilityResourceLogic>().RequiredResource);
+                            owner.Descriptor.AddFact(feat);
+                            row["wrapperOnlySelectable"] = feat.GetComponents<Prerequisite>().Single().Check(null, owner.Descriptor, null);
+                            row["wrapperOnlyAvailable"] = AcquiredDonor(owner, child)?.IsAvailableForCast;
+                            row["collisionOccupantPreserved"] = ReferenceEquals(entries[externalDirect.AssetGuid], occupant);
+                            if (!(bool)row["wrapperOnlySelectable"] || (bool?)row["wrapperOnlyAvailable"] != true ||
+                                !(bool)row["collisionOccupantPreserved"])
+                                problems.Add(kind + ": the wrapper-only owner could not use its surviving child or the occupant changed.");
+                        }
+                        finally { placement.GetMethod("Rollback", Any).Invoke(handle, null); }
+                    }
+                    if (kind == "registryCollision" || kind == "baseExtraDescription")
+                    {
+                        var owner = FinalCaster("PrivateExtraSurvivingDirect", Alignment.LawfulGood);
+                        owner.Descriptor.AddFact(extraOwnerGrant);
+                        owner.Descriptor.AddFact(feat);
+                        row["directOnlySelectable"] = feat.GetComponents<Prerequisite>().Single().Check(null, owner.Descriptor, null);
+                        row["directGranted"] = extraDirect != null && owner.Descriptor.Abilities.GetAbility(extraDirect) != null;
+                        row["collisionOccupantPreserved"] = kind != "registryCollision" ||
+                            ReferenceEquals(entries[liveExtraChild.AssetGuid], occupant);
+                        if (!(bool)row["directOnlySelectable"] || !(bool)row["directGranted"] ||
+                            !(bool)row["collisionOccupantPreserved"] ||
+                            (kind == "baseExtraDescription" && (bool?)row["conditionalTextRolledBack"] != true))
+                            problems.Add(kind + ": the surviving direct grant, private pack or occupant failed.");
+                    }
+                    if (kind == "nullDonorGuid" || kind == "malformedShippedPool")
+                    {
+                        var owner = FinalCaster("PrivateClericAdmission", Alignment.TrueNeutral);
+                        owner.Descriptor.AddFact(secondaryCleric);
+                        owner.Descriptor.AddFact(feat);
+                        row["clericSelectable"] = feat.GetComponents<Prerequisite>().Single().Check(null, owner.Descriptor, null);
+                        row["clericDirectGranted"] = owner.Descriptor.Abilities.GetAbility(
+                            (BlueprintAbility)entries[Direct("Cleric").AssetGuid]) != null;
+                        row["rejectedDonorBound"] = ((IEnumerable)Member(isolatedSet, "Routes")).Cast<object>()
+                            .SelectMany(value => new[] { value }.Concat(((IEnumerable)Member(value, "AlternateGrants")).Cast<object>()))
+                            .Any(path => (BlueprintAbility)Member(path, "Donor") ==
+                                (kind == "nullDonorGuid" ? nullDonor : entries[originalCleric.AssetGuid]));
+                        bool healthy = kind == "nullDonorGuid";
+                        if ((bool)row["clericSelectable"] != healthy || (bool)row["clericDirectGranted"] != healthy ||
+                            (bool)row["rejectedDonorBound"] || ResolvedRegistrationActions(row).Count() != 8)
+                            problems.Add(kind + ": a rejected declaration revived or suppressed an independent stock grant.");
+                    }
+                    if (kind == "clericAcquiredDescription" &&
+                        ((bool?)row["conditionalTextRolledBack"] != true ||
+                            ((string)row["clericFallback"])?.Contains("channel's own pool") != true))
+                        problems.Add(kind + ": the acquired collision changed another pack entry or left fixed text.");
                     // JValue.CreateNull: a null string assigned to a JObject becomes a String-typed token, not Null.
                     extraChildBuilt = extraChild != null;
                     row["extraChild"] = extraChild == null ? JValue.CreateNull() : (JToken)resolvable(extraChild, liveExtraChild.AssetGuid);
@@ -1887,7 +2022,8 @@ namespace KmgLoaderCompatHarness
                 runs[kind] = row;
 
                 string status = (string)row["extraRouteStatus"];
-                string localizationCollision = TurnUndeadObserverRules.RegistrationLocalizationCollision(kind, thrown, status);
+                string localizationCollision = kind == "baseExtraDescription" ? null :
+                    TurnUndeadObserverRules.RegistrationLocalizationCollision(kind, thrown, status);
                 if (localizationCollision != null)
                 {
                     ObserveRestorationFailure(localizationCollision);
@@ -1899,7 +2035,7 @@ namespace KmgLoaderCompatHarness
                 {
                     if (localizationCollision == null) problems.Add(kind + ": complete registration threw: " + thrown);
                 }
-                else if (!coreIntact && kind != "brokenOrdinaryPayment") problems.Add(kind + ": the core feat, flight buff, actions or progression failed: " + row.ToString(Newtonsoft.Json.Formatting.None));
+                else if (!coreIntact && kind != "brokenOrdinaryPayment" && kind != "malformedShippedPool") problems.Add(kind + ": the core feat, flight buff, actions or progression failed: " + row.ToString(Newtonsoft.Json.Formatting.None));
                 if (kind == "healthy" && localizationCollision == null && (status != "present" || (string)row["extraChild"] != "resolvable" ||
                     !row["extraChildClasses"].Select(c => (string)c).SequenceEqual(row["paladinRouteClasses"].Select(c => (string)c)) ||
                     !row["extraChildClasses"].Select(c => (string)c).SequenceEqual(new[] { ExpectedSources[1].ClassGuid }.Concat(CotwProgressionClasses))))

@@ -1,0 +1,171 @@
+{
+  "name": "turn-undead-provider-round-six-native",
+  "description": "Check both Extra representations, the two pool text controls, and affected installed Oracle and payment integrations.",
+  "ownerMods": [
+    "CallOfTheWild",
+    "RacesUnleashed",
+    "TweakOrTreat",
+    "ZFavoredClass"
+  ],
+  "fixtureSaves": [
+    "KMCS_AFTER_NORMAL_012_MODONLY.zks"
+  ],
+  "launches": [
+    {
+      "label": "independent-extra-heal",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[turn-undead][initialize.complete]"
+        ],
+        "absent": [
+          "[turn-undead][initialize.failed]",
+          "[turn-undead][publication.failed]"
+        ]
+      },
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "kmgTurnUndead",
+            "label": "provider-extra-heal-without-harm",
+            "match": "provider-extra-heal-without-harm",
+            "timeoutSeconds": 145,
+            "continueOnFailure": true
+          }
+        ]
+      }
+    },
+    {
+      "label": "moved-ordinary-paladin-pool",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[turn-undead][initialize.complete]"
+        ],
+        "absent": [
+          "[turn-undead][initialize.failed]",
+          "[turn-undead][publication.failed]"
+        ]
+      },
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "kmgTurnUndead",
+            "label": "provider-shipped-pool",
+            "match": "provider-shipped-pool",
+            "timeoutSeconds": 145,
+            "continueOnFailure": true
+          }
+        ]
+      }
+    },
+    {
+      "label": "conflicting-cleric-text",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[turn-undead][initialize.complete]"
+        ],
+        "absent": [
+          "[turn-undead][initialize.failed]",
+          "[turn-undead][publication.failed]"
+        ]
+      },
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "kmgTurnUndead",
+            "label": "provider-conflicting-cleric-text",
+            "match": "provider-conflicting-cleric-text",
+            "timeoutSeconds": 145,
+            "continueOnFailure": true
+          }
+        ]
+      }
+    },
+    {
+      "label": "alternate-affordability",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[turn-undead][initialize.complete]"
+        ],
+        "absent": [
+          "[turn-undead][initialize.failed]",
+          "[turn-undead][publication.failed]"
+        ]
+      },
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "kmgTurnUndead",
+            "label": "provider-affordable-aliases",
+            "match": "provider-affordable-aliases",
+            "timeoutSeconds": 145,
+            "continueOnFailure": true
+          }
+        ]
+      }
+    },
+    {
+      "label": "adjacent-installed",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[turn-undead][initialize.complete]"
+        ],
+        "absent": [
+          "[turn-undead][initialize.failed]",
+          "[turn-undead][publication.failed]"
+        ]
+      },
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "kmgTurnUndead",
+            "label": "contracts",
+            "match": "contracts",
+            "timeoutSeconds": 145,
+            "continueOnFailure": true
+          },
+          {
+            "op": "kmgTurnUndead",
+            "label": "provider-payments",
+            "match": "provider-payments",
+            "timeoutSeconds": 145,
+            "continueOnFailure": true
+          },
+          {
+            "op": "kmgTurnUndead",
+            "label": "oracle-provider",
+            "match": "oracle-provider",
+            "timeoutSeconds": 145,
+            "continueOnFailure": true
+          },
+          {
+            "op": "kmgTurnUndead",
+            "label": "provider-acquisition",
+            "match": "provider-acquisition",
+            "timeoutSeconds": 145,
+            "continueOnFailure": true
+          }
+        ]
+      }
+    }
+  ]
+}

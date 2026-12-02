@@ -120,6 +120,9 @@ namespace KingmakerGunslinger.TurnUndead
         /// route (no pool is created, refilled or borrowed).
         /// </summary>
         internal const string PaladinExtraHealGuid = "f90d7ae6ed8b480cb72a93689bb8d88d";
+        internal const string OracleLifeHarmGuid = "0013d37dd8b247b496cfe4c5853e4cf6";
+        internal const string OracleLifeHealGuid = "993d03a1c8b84a0c8d1ce3ee4c375a1e";
+
         internal const string PaladinExtraHarmGuid = "c2d7e09fb9484d09932e62b6ed8339d1";
         internal const string PaladinExtraResourceGuid = "e5995b0657a841f993052fdb1cc566dd";
         internal const int PaladinExtraCost = 1;

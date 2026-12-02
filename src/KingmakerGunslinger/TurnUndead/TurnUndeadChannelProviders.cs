@@ -73,7 +73,21 @@ namespace KingmakerGunslinger.TurnUndead
         internal BlueprintAbility Wrapper { get; private set; }
         internal BlueprintUnitFact[] RequiredFacts { get; }
         internal BlueprintAbility Direct { get; set; }
-        internal BlueprintAbility Child { get; set; }
+        internal BlueprintAbility ReleasedChild { get; set; }
+        internal BlueprintAbility Child
+        {
+            get { return ReleasedChild ?? MenuForms.Select(form => form.Value).FirstOrDefault(); }
+        }
+
+        // Ordered for presentation only. Each successful child has its own saved identity.
+        internal List<KeyValuePair<BlueprintAbility, BlueprintAbility>> MenuForms { get; } =
+            new List<KeyValuePair<BlueprintAbility, BlueprintAbility>>();
+        internal IEnumerable<BlueprintAbility> Actions
+        {
+            get { return new[] { Direct }.Where(action => action != null).Concat(MenuForms.Select(form => form.Value)); }
+        }
+        internal string ValidatedDonorGuid { get; set; }
+        internal string CapabilityDonorGuid { get; set; }
         internal bool PositiveHarm { get; set; }
         internal bool CotwBaseRegistration { get; set; }
         internal BlueprintCharacterClass StockDcClass { get; set; }
@@ -90,7 +104,7 @@ namespace KingmakerGunslinger.TurnUndead
         {
             get
             {
-                return BlueprintId.Parse(Donor.AssetGuid, "channel donor").Value + "." +
+                return (CapabilityDonorGuid ?? ValidatedDonorGuid) + "." +
                     BlueprintId.Parse(Payment.RequiredResource.AssetGuid, "channel pool").Value;
             }
         }
@@ -112,16 +126,20 @@ namespace KingmakerGunslinger.TurnUndead
             return ability != null && ability.GetComponent<AbilityVariants>()?.Variants?.Contains(Donor) == true;
         }
 
-        // Bind before registering a child. Its GUID and publication use this exact parent.
-        internal BlueprintAbility MenuWrapper { get; private set; }
-
-        internal void BindMenu()
+        internal IEnumerable<BlueprintAbility> GrantedWrappers
         {
-            var wrappers = Representations.Where(path => path.Source != null)
-                .SelectMany(path => DirectGrants(path.Source).Where(path.IsWrapper))
-                .Where(IsWrapper).Distinct().ToArray();
-            var parent = Donor.Parent;
-            MenuWrapper = wrappers.Contains(parent) ? parent : wrappers.Length == 1 ? wrappers[0] : null;
+            get
+            {
+                return Representations.Select(path => path.Wrapper).Where(wrapper => wrapper != null)
+                    .Distinct().OrderByDescending(wrapper => wrapper == Wrapper)
+                    .ThenBy(wrapper => wrapper.AssetGuid, StringComparer.Ordinal);
+            }
+        }
+
+        internal bool HasWrapper(BlueprintAbility wrapper)
+        {
+            return wrapper != null && Representations.Any(path => path.Wrapper == wrapper &&
+                path.IsWrapper(wrapper) && DirectGrants(path.Source).Contains(wrapper));
         }
 
         internal bool IsAcquired(UnitDescriptor unit)
@@ -131,8 +149,14 @@ namespace KingmakerGunslinger.TurnUndead
 
         internal bool HasReachableAction(UnitDescriptor unit)
         {
-            return Direct != null && IsAcquired(unit) ||
-                Child?.Parent != null && FindDonor(unit, out _, menu: Child.Parent) != null;
+            return Direct != null && IsAcquired(unit) || MenuForms.Any(form =>
+                IsPublished(form) && FindDonor(unit, out _, menu: form.Key) != null);
+        }
+
+        private static bool IsPublished(KeyValuePair<BlueprintAbility, BlueprintAbility> form)
+        {
+            return form.Value.Parent == form.Key &&
+                form.Key.GetComponent<AbilityVariants>()?.Variants?.Contains(form.Value) == true;
         }
 
         internal bool HasDirectVariantGrantInPreview(UnitDescriptor unit)
@@ -151,7 +175,7 @@ namespace KingmakerGunslinger.TurnUndead
                 grant.Active && grant.SourceItem == null;
         }
 
-        private IEnumerable<TurnUndeadChannelRoute> Representations
+        internal IEnumerable<TurnUndeadChannelRoute> Representations
         {
             get
             {
@@ -167,24 +191,34 @@ namespace KingmakerGunslinger.TurnUndead
                 path.RequiredFacts.Contains(fact as BlueprintUnitFact));
         }
 
-        internal bool HasMenuFor(UnitDescriptor unit)
+        internal BlueprintAbility VisibleMenu(UnitDescriptor unit)
         {
-            var menu = Child?.Parent;
-            var wrapper = menu == null ? null : unit.Abilities.GetAbility(menu);
-            if (wrapper == null || wrapper.Hidden || menu.GetComponent<AbilityVariants>()?.Variants?.Contains(Child) != true ||
-                FindDonor(unit, out _, TurnUndeadChannelAccess.DonorVisible, menu) == null)
-                return false;
-            // Prefer a usable menu. Keep the visible, disabled menu when every
-            // path is exhausted or refused so there is still one visible action.
-            return Direct == null || FindDonor(unit, out _, TurnUndeadChannelAccess.CanCastDonor, menu) != null ||
-                FindDonor(unit, out _, TurnUndeadChannelAccess.CanCastDonor) == null;
+            BlueprintAbility disabled = null;
+            foreach (var form in MenuForms)
+            {
+                if (!IsPublished(form) ||
+                    FindDonor(unit, out _, TurnUndeadChannelAccess.DonorVisible, form.Key) == null)
+                    continue;
+                if (FindDonor(unit, out _, TurnUndeadChannelAccess.CanCastDonor, form.Key) != null)
+                    return form.Value;
+                if (disabled == null) disabled = form.Value;
+            }
+
+            // Keep one visible disabled choice when every acquired path is unavailable.
+            return Direct == null || FindDonor(unit, out _, TurnUndeadChannelAccess.CanCastDonor) == null
+                ? disabled : null;
+        }
+
+        internal bool IsMenu(BlueprintAbility ability)
+        {
+            return MenuForms.Any(form => form.Value == ability) || ReleasedChild == ability;
         }
 
         internal AbilityData FindCastDonor(AbilityData action, out TurnUndeadChannelRoute representation)
         {
             representation = null;
             var menu = action.Blueprint.Parent;
-            if (action.Blueprint == Child && menu == null) return null;
+            if (IsMenu(action.Blueprint) && menu == null) return null;
             return FindDonor(action.Caster, out representation, TurnUndeadChannelAccess.CanCastDonor, menu);
         }
 
@@ -212,7 +246,7 @@ namespace KingmakerGunslinger.TurnUndead
 
         internal static IEnumerable<BlueprintAbility> DirectGrants(BlueprintFeature feature)
         {
-            return feature.GetComponents<AddFacts>().Where(grant => grant.Facts != null)
+            return (feature?.GetComponents<AddFacts>() ?? Enumerable.Empty<AddFacts>()).Where(grant => grant.Facts != null)
                 .SelectMany(grant => grant.Facts).OfType<BlueprintAbility>().Distinct();
         }
     }
@@ -342,13 +376,14 @@ namespace KingmakerGunslinger.TurnUndead
         public bool IsAbilityVisible(AbilityData ability)
         {
             if (Route == null) return false;
-            return ability.Blueprint == Route.Child ? Route.HasMenuFor(ability.Caster) :
-                !Route.HasMenuFor(ability.Caster) && Route.FindDonor(ability.Caster, out _, DonorVisible) != null;
+            var menu = Route.VisibleMenu(ability.Caster);
+            return Route.IsMenu(ability.Blueprint) ? menu == ability.Blueprint :
+                menu == null && Route.FindDonor(ability.Caster, out _, DonorVisible) != null;
         }
 
         public bool CorrectCaster(UnitEntityData caster)
         {
-            return Route != null && (Action != Route.Child || Action.Parent != null) &&
+            return Route != null && (!Route.IsMenu(Action) || Action.Parent != null) &&
                 Route.FindDonor(caster?.Descriptor, out _, MayUseDonor, Action?.Parent) != null;
         }
 
