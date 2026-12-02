@@ -1,0 +1,37 @@
+{
+  "name": "turn-undead-provider-round-eight-stock-writer",
+  "description": "Write the released direct pin on a standalone Cleric heal-only owner using the prior producer.",
+  "ownerMods": [],
+  "fixtureSaves": [
+    "KMCS_AFTER_NORMAL_012_MODONLY.zks"
+  ],
+  "launches": [
+    {
+      "label": "stock-heal-only-direct-writer",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[turn-undead][initialize.complete]"
+        ],
+        "absent": [
+          "[turn-undead][initialize.failed]",
+          "[turn-undead][publication.failed]"
+        ]
+      },
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "kmgTurnUndead",
+            "label": "provider-v8-heal-direct-write",
+            "match": "provider-v8-heal-direct-write",
+            "timeoutSeconds": 170,
+            "continueOnFailure": true
+          }
+        ]
+      }
+    }
+  ]
+}

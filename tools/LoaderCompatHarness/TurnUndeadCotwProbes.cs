@@ -1460,6 +1460,7 @@ namespace KmgLoaderCompatHarness
             int registrationsStarted = 0;
             string[] cases = mode == "provider-fallback-localization" ? new[] {
                 "sharedFallbackCollision", "doubleFallbackCollision", "acquiredTextCollision", "malformedShippedPool" } :
+                mode == "provider-v8-base-text" ? new[] { "ordinaryBaseDescription", "baseExtraDescription", "clericAcquiredDescription" } :
                 new[] { "healthy", "duplicateFx", "virtualPayment", "customWithoutCalculator", "brokenOrdinaryPayment", "singleClassDc", "noDc", "twoDc", "sameNameClass", "reorderedClasses", "archetypeRestriction", "unidentifiedArchetype", "registryCollision", "changedPool", "wrongHealPool", "invalidHealPool", "acquiredTextCollision",
                 "extraDirectCollision", "externalChildCollision", "externalDirectCollision", "nullDonorGuid",
                 "malformedShippedPool", "baseExtraDescription", "clericAcquiredDescription" };
@@ -1626,7 +1627,7 @@ namespace KmgLoaderCompatHarness
                 bool privateOracle = kind == "acquiredTextCollision" || kind == "externalChildCollision" ||
                     kind == "externalDirectCollision" || kind == "nullDonorGuid" || kind == "malformedShippedPool" ||
                     kind == "baseExtraDescription" || kind == "clericAcquiredDescription" ||
-                    kind == "sharedFallbackCollision" || kind == "doubleFallbackCollision";
+                    kind == "sharedFallbackCollision" || kind == "doubleFallbackCollision" || kind == "ordinaryBaseDescription";
                 var wrapperOnly = default(BlueprintFeature);
                 var testWrapper = default(BlueprintAbility);
                 var occupant = default(BlueprintAbility);
@@ -1708,8 +1709,16 @@ namespace KmgLoaderCompatHarness
                         const string extraStem = "KMG.TurnUndead.PaladinExtra";
                         const string foreign = "private description conflict";
                         const string fallback = "KMG.TurnUndead.AcquiredChannel.Description";
+                        const string ordinaryBase = "KMG.TurnUndead.Cleric";
                         var current = LocalizationManager.CurrentPack.Strings;
                         var fast = LocalizationManager.CurrentPackFast.Strings;
+                        if (kind == "ordinaryBaseDescription")
+                        {
+                            current.Remove(ordinaryBase + ".Description");
+                            current.Remove(ordinaryBase + ".Name");
+                            fast.Remove(ordinaryBase + ".Name");
+                            fast[ordinaryBase + ".Description"] = foreign;
+                        }
                         string conflict = kind == "acquiredTextCollision" ? acquiredStem + ".Description" :
                             kind == "baseExtraDescription" ? extraStem + ".Description" :
                             (kind == "clericAcquiredDescription" || kind == "doubleFallbackCollision") ?
@@ -1756,6 +1765,13 @@ namespace KmgLoaderCompatHarness
                         if (fallbackCollision)
                             row["fallbackRolledBack"] = !current.ContainsKey(fallback) &&
                                 fast[fallback] == "foreign description in second pack only";
+                        if (kind == "ordinaryBaseDescription")
+                        {
+                            row["ordinaryTextRolledBack"] = !current.ContainsKey(ordinaryBase + ".Description") &&
+                                !current.ContainsKey(ordinaryBase + ".Name") && !fast.ContainsKey(ordinaryBase + ".Name") &&
+                                fast[ordinaryBase + ".Description"] == foreign;
+                            row["clericFallback"] = ((BlueprintAbility)entries[Direct("Cleric").AssetGuid]).Description;
+                        }
                         return registered;
                     }
                     if (kind != "changedPool") return register.Invoke(null, new object[] { library, registry });
@@ -2015,6 +2031,11 @@ namespace KmgLoaderCompatHarness
                         (bool?)row["conditionalTextRolledBack"] != true ||
                         ((string)row["clericFallback"])?.Contains("uses required by the acquired channel this action uses") != true))
                         problems.Add(kind + ": the fallback conflict leaked into a pack or left the wrong price.");
+                    if (kind == "ordinaryBaseDescription" && ((bool?)row["ordinaryTextRolledBack"] != true ||
+                        ((string)row["clericFallback"])?.Contains("1 use of channel positive energy") != true ||
+                        (bool?)row["oracleAvailable"] != true || ResolvedRegistrationActions(row).Count() != 8 ||
+                        (bool?)result["featPublished"] != true))
+                        problems.Add(kind + ": the ordinary fallback affected a foreign value, a released form, the feat or Oracle.");
                     // JValue.CreateNull: a null string assigned to a JObject becomes a String-typed token, not Null.
                     extraChildBuilt = extraChild != null;
                     row["extraChild"] = extraChild == null ? JValue.CreateNull() : (JToken)resolvable(extraChild, liveExtraChild.AssetGuid);

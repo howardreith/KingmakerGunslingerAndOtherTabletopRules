@@ -30,7 +30,7 @@ using UnityEngine;
 
 namespace KmgLoaderCompatHarness
 {
-    internal static class TurnChannelFixture
+    internal static partial class TurnChannelFixture
     {
         internal const string ValidFeature = "a808ba204ce14223a61cc7fd70c2228c";
         internal const string InvalidFeature = "4b98d1b920694bbc8facac9e20a13ad4";
@@ -97,6 +97,8 @@ namespace KmgLoaderCompatHarness
 
         internal static void Install(HarmonyInstance harmony, HarnessRequest request)
         {
+            roundEightMode = request.Steps.Select(step => step.Match).FirstOrDefault(match =>
+                match?.StartsWith("provider-v8-", StringComparison.Ordinal) == true);
             cloneFirst = request.Steps.Any(step => step.Match == "provider-clone-admission");
             shamanThird = request.Steps.Any(step => step.Match == "provider-shaman-heal-pin-third");
             redundantCleric = request.Steps.Any(step => step.Match == "provider-cleric-direct-pin-redundant");
@@ -117,10 +119,14 @@ namespace KmgLoaderCompatHarness
             stockWithoutHarm = request.Steps.Any(step => step.Match == "provider-stock-heal-no-harm");
             fixedExtraPrice = request.Steps.Any(step => step.Match == "provider-extra-fixed-two");
             overriddenPayment = request.Steps.Any(step => step.Match == "provider-override-payment");
-            useWrapper = lateWrapper || request.Steps.Any(step => step.Match?.StartsWith("provider-alias", StringComparison.Ordinal) == true);
+            useWrapper = lateWrapper || roundEightMode == "provider-v8-wrapper-clone" ||
+                request.Steps.Any(step => step.Match?.StartsWith("provider-alias", StringComparison.Ordinal) == true);
             bool installProviders = checkConditional || useWrapper || overriddenPayment || externalPools || cloneFirst || request.Steps.Any(step =>
                 step.Match == "provider-extension" || step.Match == "provider-menu" || step.Match == "provider-favored-dc");
             MethodInfo load = AccessTools.Method(typeof(LibraryScriptableObject), "LoadDictionary");
+            if (roundEightMode != null && roundEightMode != "provider-v8-base-text" && roundEightMode != "provider-v8-wrapper-clone")
+                harmony.Patch(load, postfix: new HarmonyMethod(AccessTools.Method(typeof(TurnChannelFixture), nameof(InstallRoundEight)))
+                    { prioritiy = Priority.Last });
             if (shamanThird || redundantCleric || wrongTypeOccupant ||
                 request.Steps.Any(step => step.Match == "provider-ordinary-direct-collision"))
                 harmony.Patch(load, postfix: new HarmonyMethod(AccessTools.Method(typeof(TurnChannelFixture), nameof(AddRoundSevenContract)))
@@ -582,6 +588,8 @@ namespace KmgLoaderCompatHarness
                     var cloneGrant = AddGrant(__instance, UnregisteredCloneGrant, original, clone);
                     registration.Invoke(null, new object[] { cloneGrant, clone, pair.Item3 });
                 }
+                if (roundEightMode == "provider-v8-wrapper-clone" && pair.Item1 == ValidFeature)
+                    AddUnregisteredWrapper(__instance, wrapper, original, ability, pair.Item3);
                 registration.Invoke(null, new object[] { feature, pair.Item2, pair.Item3 });
                 if (pair.Item1 == ValidFeature)
                 {

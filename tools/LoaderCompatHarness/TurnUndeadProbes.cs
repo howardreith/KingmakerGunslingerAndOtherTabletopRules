@@ -390,6 +390,7 @@ namespace KmgLoaderCompatHarness
                 mode == "provider-shaman-heal-pin-third" ? ProviderShamanThirdPin() :
                 mode == "provider-shaman-heal-pin-write" ? ProviderPairPinWrite(shaman: true) :
                 mode == "provider-cleric-direct-pin-write" ? ProviderPairPinWrite(shaman: false) :
+                mode.StartsWith("provider-v8-", StringComparison.Ordinal) ? RoundEightProvider() :
                 mode == "provider-pin-write" ? ProviderPinWrite() :
                 mode == "provider-pin-reload" ? ProviderPinReload() :
                 mode == "provider-pin-module-off" ? ProviderPinReload(moduleOff: true) :

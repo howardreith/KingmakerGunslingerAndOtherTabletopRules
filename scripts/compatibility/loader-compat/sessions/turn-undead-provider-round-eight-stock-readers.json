@@ -1,0 +1,104 @@
+{
+  "name": "turn-undead-provider-round-eight-stock-readers",
+  "description": "Cold standalone tests of the affordable stock sibling, healthy heal after missing harm, and a copied resource.",
+  "ownerMods": [],
+  "fixtureSaves": [
+    "Manual_1_kmgturnclericdirectpin.zks",
+    "Manual_1_kmgturnhealthyhealdirect.zks"
+  ],
+  "launches": [
+    {
+      "label": "affordable-harm-sibling",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[turn-undead][initialize.complete]"
+        ],
+        "absent": [
+          "[turn-undead][initialize.failed]",
+          "[turn-undead][publication.failed]"
+        ]
+      },
+      "harness": {
+        "save": "Manual_1_kmgturnclericdirectpin.zks",
+        "steps": [
+          {
+            "op": "expectLoadedFrom",
+            "match": "kmgturnclericdirectpin"
+          },
+          {
+            "op": "kmgTurnUndead",
+            "label": "provider-v8-stock-affordable",
+            "match": "provider-v8-stock-affordable",
+            "timeoutSeconds": 170,
+            "continueOnFailure": true
+          }
+        ]
+      }
+    },
+    {
+      "label": "heal-without-harm",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[turn-undead][initialize.complete]"
+        ],
+        "absent": [
+          "[turn-undead][initialize.failed]",
+          "[turn-undead][publication.failed]"
+        ]
+      },
+      "harness": {
+        "save": "Manual_1_kmgturnhealthyhealdirect.zks",
+        "steps": [
+          {
+            "op": "expectLoadedFrom",
+            "match": "kmgturnhealthyhealdirect"
+          },
+          {
+            "op": "kmgTurnUndead",
+            "label": "provider-v8-heal-direct-read",
+            "match": "provider-v8-heal-direct-read",
+            "timeoutSeconds": 170,
+            "continueOnFailure": true
+          }
+        ]
+      }
+    },
+    {
+      "label": "heal-with-copied-harm-pool",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[turn-undead][initialize.complete]"
+        ],
+        "absent": [
+          "[turn-undead][initialize.failed]",
+          "[turn-undead][publication.failed]"
+        ]
+      },
+      "harness": {
+        "save": "Manual_1_kmgturnhealthyhealdirect.zks",
+        "steps": [
+          {
+            "op": "expectLoadedFrom",
+            "match": "kmgturnhealthyhealdirect"
+          },
+          {
+            "op": "kmgTurnUndead",
+            "label": "provider-v8-pool-clone-read",
+            "match": "provider-v8-pool-clone-read",
+            "timeoutSeconds": 170,
+            "continueOnFailure": true
+          }
+        ]
+      }
+    }
+  ]
+}

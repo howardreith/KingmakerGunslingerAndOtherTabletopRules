@@ -59,11 +59,17 @@ namespace KingmakerGunslinger.TurnUndead
 
     internal sealed class TurnUndeadChannelRoute
     {
+        // Kingmaker 2.1.7b serializes the exact facts granted by each live AddFacts instance.
+        private static readonly FieldInfo AppliedFacts = AccessTools.Field(typeof(AddFacts), "m_AppliedFacts");
+        private readonly BlueprintAbility _declaredWrapper;
+        private BlueprintAbility[] _wrappers = Array.Empty<BlueprintAbility>();
+
         internal TurnUndeadChannelRoute(BlueprintFeature source, BlueprintAbility donor, BlueprintAbility wrapper,
             BlueprintUnitFact[] requiredFacts)
         {
             Source = source;
             Donor = donor;
+            _declaredWrapper = wrapper;
             Wrapper = wrapper;
             RequiredFacts = requiredFacts == null ? Array.Empty<BlueprintUnitFact>() : requiredFacts.ToArray();
         }
@@ -90,6 +96,7 @@ namespace KingmakerGunslinger.TurnUndead
         internal string CapabilityDonorGuid { get; set; }
         internal bool PositiveHarm { get; set; }
         internal bool CotwBaseRegistration { get; set; }
+        internal HashSet<string> PreviousPairKeys { get; } = new HashSet<string>(StringComparer.Ordinal);
         internal BlueprintCharacterClass StockDcClass { get; set; }
         internal StatType StockDcStat { get; set; }
         internal IReadOnlyList<TurnUndeadChannelRoute> AlternateGrants { get; set; } =
@@ -109,16 +116,20 @@ namespace KingmakerGunslinger.TurnUndead
             }
         }
 
-        internal void ResolveWrapper()
+        internal void ResolveWrappers(LibraryScriptableObject library)
         {
-            var parent = Donor.Parent;
-            if (Source == null || DirectGrants(Source).Contains(parent))
-            {
-                Wrapper = IsWrapper(parent) ? parent : null;
-                if (Wrapper != null || Source == null) return;
-            }
-            var wrappers = DirectGrants(Source).Where(IsWrapper).ToArray();
-            Wrapper = wrappers.Length == 1 ? wrappers[0] : null;
+            _wrappers = DirectGrants(Source).Where(IsWrapper)
+                .Where(wrapper =>
+                {
+                    if (TurnUndeadBlueprints.IsRegistered(library, wrapper)) return true;
+                    TurnUndeadDiagnostics.Warning("provider.menu-unavailable", ValidatedDonorGuid +
+                        ": the granted wrapper is not the registered blueprint for its GUID.");
+                    return false;
+                })
+                .OrderByDescending(wrapper => wrapper == Donor.Parent)
+                .ThenByDescending(wrapper => wrapper == _declaredWrapper)
+                .ThenBy(wrapper => wrapper.AssetGuid, StringComparer.Ordinal).ToArray();
+            Wrapper = _wrappers.FirstOrDefault();
         }
 
         private bool IsWrapper(BlueprintAbility ability)
@@ -130,16 +141,28 @@ namespace KingmakerGunslinger.TurnUndead
         {
             get
             {
-                return Representations.Select(path => path.Wrapper).Where(wrapper => wrapper != null)
+                return Representations.SelectMany(path => path._wrappers)
                     .Distinct().OrderByDescending(wrapper => wrapper == Wrapper)
                     .ThenBy(wrapper => wrapper.AssetGuid, StringComparer.Ordinal);
             }
         }
 
+        internal IEnumerable<BlueprintAbility> OwnWrappers => _wrappers;
+
+        internal BlueprintAbility ReleasedWrapper(BlueprintAbility donor, BlueprintFeature source)
+        {
+            if (donor == null) return null;
+            var paths = Representations.Where(path => path.Donor == donor).ToArray();
+            var wrappers = paths.SelectMany(path => path._wrappers).Distinct().ToArray();
+            if (wrappers.Contains(donor.Parent)) return donor.Parent;
+            var original = paths.Where(path => path.Source == source).SelectMany(path => path._wrappers).Distinct().ToArray();
+            if (original.Length == 1) return original[0];
+            return wrappers.Length == 1 ? wrappers[0] : null;
+        }
+
         internal bool HasWrapper(BlueprintAbility wrapper)
         {
-            return wrapper != null && Representations.Any(path => path.Wrapper == wrapper &&
-                path.IsWrapper(wrapper) && DirectGrants(path.Source).Contains(wrapper));
+            return wrapper != null && Representations.Any(path => path._wrappers.Contains(wrapper));
         }
 
         internal bool IsAcquired(UnitDescriptor unit)
@@ -164,15 +187,15 @@ namespace KingmakerGunslinger.TurnUndead
             // A real native preview can retain the granting fact and omit its directly
             // granted variant ability. Only an unconditional edge on that very fact
             // can resolve the missing variant for selection.
-            return Direct != null && Representations.Any(path => path.IsWrapper(path.Donor.Parent) && path.HasGrantFacts(unit) &&
+            return Direct != null && Representations.Any(path => path.IsWrapper(path.Donor.Parent) && path.FindGrantFact(unit) != null &&
                 path.Source.GetComponents<AddFacts>().Any(grant => !grant.DoNotRestoreMissingFacts &&
                     grant.Facts?.Contains(path.Donor) == true));
         }
 
-        private bool HasGrantFacts(UnitDescriptor unit)
+        private Fact FindGrantFact(UnitDescriptor unit)
         {
             return RequiredFacts.All(unit.HasFact) && unit.GetFact(Source) is Fact grant &&
-                grant.Active && grant.SourceItem == null;
+                grant.Active && grant.SourceItem == null ? grant : null;
         }
 
         internal IEnumerable<TurnUndeadChannelRoute> Representations
@@ -186,7 +209,7 @@ namespace KingmakerGunslinger.TurnUndead
 
         internal bool Watches(BlueprintFact fact)
         {
-            return Representations.Any(path => path.Donor == fact || path.IsWrapper(fact as BlueprintAbility) ||
+            return Representations.Any(path => path.Donor == fact || path._wrappers.Contains(fact as BlueprintAbility) ||
                 path.Source == fact ||
                 path.RequiredFacts.Contains(fact as BlueprintUnitFact));
         }
@@ -241,13 +264,16 @@ namespace KingmakerGunslinger.TurnUndead
             if (caster == null) return null;
             foreach (var path in Representations)
             {
-                if (!path.HasGrantFacts(caster)) continue;
-                foreach (var grant in DirectGrants(path.Source))
+                var grant = path.FindGrantFact(caster);
+                if (grant == null) continue;
+                foreach (var add in grant.SelectComponents<AddFacts>())
                 {
-                    if (menu != null && grant != menu || grant != path.Donor && !path.IsWrapper(grant)) continue;
-                    foreach (var learned in caster.Abilities.Enumerable)
+                    if (!(AppliedFacts?.GetValue(add) is IEnumerable<Fact> applied)) continue;
+                    foreach (var learned in applied.OfType<Ability>())
                     {
-                        if (learned.Blueprint != grant || !learned.Active || learned.SourceItem != null) continue;
+                        if (!learned.Active || learned.SourceItem != null ||
+                            (menu != null && learned.Blueprint != menu) ||
+                            (learned.Blueprint != path.Donor && !path._wrappers.Contains(learned.Blueprint))) continue;
                         AbilityData donor = learned.Blueprint == path.Donor ? learned.Data : new AbilityData(learned.Data, path.Donor);
                         if (accept != null && !accept(donor)) continue;
                         representation = path;
