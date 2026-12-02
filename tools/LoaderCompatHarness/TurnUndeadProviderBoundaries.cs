@@ -800,25 +800,45 @@ namespace KmgLoaderCompatHarness
             unit.Descriptor.Resources.Spend(pool, unit.Descriptor.Resources.GetResourceAmount(pool) - 1);
             var direct = AcquiredDonor(unit, RouteAction(OracleHarm, "Direct"));
             var menu = AcquiredDonor(unit, RouteAction(OracleHarm, "Child"));
+            var menuActions = unit.Descriptor.Abilities.Enumerable
+                .SelectMany(ability => ability.Blueprint.GetComponent<AbilityVariants>()?.Variants ?? Array.Empty<BlueprintAbility>())
+                .Where(ability => ability.GetComponent<AbilityResourceLogic>()?.RequiredResource == pool &&
+                    ability.GetComponents<IAbilityVisibilityProvider>().Any(value => value.GetType().Name == "TurnUndeadChannelAccess"))
+                .Distinct().Select(child => AcquiredDonor(unit, child));
+            var choices = new[] { direct }.Concat(menuActions).Where(action => action != null).ToArray();
+            var visible = choices.Where(action => action.IsVisible()).ToArray();
+            AbilityData chosen = visible.Length == 1 ? visible[0] : null;
             var harm = AcquiredDonor(unit, Blueprint<BlueprintAbility>(OracleHarm));
             var heal = AcquiredDonor(unit, Blueprint<BlueprintAbility>(TurnChannelFixture.OracleHeal));
             int dc = EffectiveChannelDc(heal);
             var row = new JObject { ["harmPrice"] = harm.ResourceCost, ["healPrice"] = heal.ResourceCost,
                 ["harmDc"] = EffectiveChannelDc(harm), ["healDc"] = dc,
-                ["directVisible"] = direct.IsVisible(), ["menuVisible"] = menu.IsVisible(), ["menuAffordable"] = menu.IsAvailableForCast };
+                ["directVisible"] = direct.IsVisible(), ["menuVisible"] = menu.IsVisible(), ["menuAffordable"] = menu.IsAvailableForCast,
+                ["choices"] = new JArray(choices.Select(action => new JObject
+                {
+                    ["ability"] = action.Blueprint.AssetGuid,
+                    ["wrapper"] = action.Blueprint.Parent?.AssetGuid,
+                    ["price"] = action.ResourceCost,
+                    ["visible"] = action.IsVisible(),
+                    ["available"] = action.IsAvailableForCast
+                })) };
             result["affordableAliases"] = row;
-            if (harm.ResourceCost != 2 || heal.ResourceCost != 1 || dc == (int)row["harmDc"] || direct.ResourceCost != 1 ||
-                !direct.IsVisible() || menu.IsVisible() || menu.IsAvailableForCast)
-                problems.Add("A higher-priced harm path masked its affordable heal counterpart.");
-            foreach (var step in CaptureTurnRecovery(unit, direct, dc, pool, row,
+            if (harm.ResourceCost != 2 || heal.ResourceCost != 1 || dc == (int)row["harmDc"] ||
+                chosen?.ResourceCost != 1 || chosen.IsAvailableForCast != true || menu.IsVisible() || menu.IsAvailableForCast)
+            {
+                problems.Add("A higher-priced harm path masked or duplicated its one usable heal counterpart.");
+                yield break;
+            }
+            row["selected"] = chosen.Blueprint.AssetGuid;
+            foreach (var step in CaptureTurnRecovery(unit, chosen, dc, pool, row,
                 () => unit.Stats.Wisdom.BaseValue = 8)) yield return step;
 
             var target = SpawnNative(Skeleton, "NoAffordableChannelTarget", NearCaster(unit, 3f, 0f));
             target.Descriptor.Faction = unit.Faction;
             yield return null;
             int before = unit.Descriptor.Resources.GetResourceAmount(pool), seq = Seq;
-            turnSource = direct.Blueprint.AssetGuid;
-            var refused = new UnitUseAbility(direct, new TargetWrapper(unit));
+            turnSource = chosen.Blueprint.AssetGuid;
+            var refused = new UnitUseAbility(chosen, new TargetWrapper(unit));
             unit.Commands.Run(refused);
             foreach (var step in Settle(0, 16, () => refused.IsFinished ||
                 !unit.Commands.Raw.Any(command => ReferenceEquals(command, refused)))) yield return step;
@@ -826,7 +846,8 @@ namespace KmgLoaderCompatHarness
             int after = unit.Descriptor.Resources.GetResourceAmount(pool);
             row["empty"] = new JObject { ["before"] = before, ["after"] = after,
                 ["command"] = refused.Result.ToString(), ["saves"] = saves,
-                ["visibleDisabled"] = menu.IsVisible() && !menu.IsAvailableForCast };
+                ["visibleDisabled"] = choices.Count(action => action.IsVisible()) == 1 &&
+                    choices.All(action => !action.IsVisible() || !action.IsAvailableForCast) };
             if (before != 0 || after != 0 || refused.Result.ToString() == "Success" || saves.Count != 0 ||
                 (bool?)row["empty"]["visibleDisabled"] != true)
                 problems.Add("The empty pool did not keep one visible disabled row and refuse the command.");

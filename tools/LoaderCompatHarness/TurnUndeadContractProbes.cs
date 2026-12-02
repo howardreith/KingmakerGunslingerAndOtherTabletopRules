@@ -670,6 +670,25 @@ namespace KmgLoaderCompatHarness
             // Modifier holders: exact per-identity membership on every list, with a mutation control.
             var holders = new JObject();
             JArray mutationControl = null;
+            var routes = ((IEnumerable)Member(set, "Routes")).Cast<object>().ToArray();
+            var menuActions = new Dictionary<object, BlueprintAbility[]>();
+            var observedMenuForms = new JArray();
+            foreach (object route in routes)
+            {
+                var forms = new List<BlueprintAbility>();
+                foreach (object form in (IEnumerable)Member(route, "MenuForms"))
+                {
+                    var parent = (BlueprintAbility)Member(form, "Key");
+                    var child = (BlueprintAbility)Member(form, "Value");
+                    int menuEntries = parent.GetComponent<AbilityVariants>()?.Variants?.Count(value => value == child) ?? 0;
+                    observedMenuForms.Add(new JObject { ["child"] = child.AssetGuid, ["wrapper"] = parent.AssetGuid,
+                        ["linked"] = child.Parent == parent, ["entries"] = menuEntries });
+                    if (child.Parent != parent || menuEntries != 1)
+                        problems.Add("Turn child " + child.AssetGuid + " was not published exactly once in its registered wrapper.");
+                    forms.Add(child);
+                }
+                menuActions.Add(route, forms.ToArray());
+            }
             foreach (string field in new[] { "improved_channel", "sacred_conduit", "consecrate_buff" })
             {
                 var holder = engineType.GetField(field, Any)?.GetValue(null) as BlueprintUnitFact;
@@ -680,9 +699,8 @@ namespace KmgLoaderCompatHarness
                 {
                     BlueprintAbility[] spells = ListAbilities(c, "spells").ToArray();
                     lists.Add(Shallow(c));
-                    string[] turnForList = ((IEnumerable)Member(set, "Routes")).Cast<object>()
-                        .Where(route => spells.Contains((BlueprintAbility)Member(route, "Donor")))
-                        .SelectMany(route => new[] { (BlueprintAbility)Member(route, "Direct"), (BlueprintAbility)Member(route, "Child") })
+                    string[] turnForList = routes.Where(route => spells.Contains((BlueprintAbility)Member(route, "Donor")))
+                        .SelectMany(route => new[] { (BlueprintAbility)Member(route, "Direct") }.Concat(menuActions[route]))
                         .Where(ability => ability != null).Select(ability => ability.AssetGuid).ToArray();
                     membership.AddRange(TurnUndeadObserverRules.MembershipProblems(field, turnForList,
                         spells.Where(a => a != null && turnSet.Contains(a.AssetGuid)).Select(a => a.AssetGuid)));
@@ -721,6 +739,7 @@ namespace KmgLoaderCompatHarness
             {
                 ["assemblyVersion"] = cotw.GetName().Version.ToString(), ["sha256"] = Sha256File(cotw.Location),
                 ["registryStatus"] = registryStatus, ["registryUnreadableControl"] = controlStatus,
+                ["registeredMenuForms"] = observedMenuForms,
                 ["channelEntriesByType"] = byType, ["channelEntriesThatAreTurn"] = turnEntries,
                 ["positiveHarmEntries"] = entries, ["turnIdentities"] = new JArray(turn.Select(a => (object)(a.AssetGuid + ":" + a.name)).ToArray()),
                 ["turnMenu"] = menu, ["dcHolders"] = holders, ["membershipMutationControl"] = mutationControl, ["channelResistances"] = resistances
