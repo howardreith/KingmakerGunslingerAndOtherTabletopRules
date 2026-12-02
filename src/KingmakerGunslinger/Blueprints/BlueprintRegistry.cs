@@ -51,6 +51,11 @@ namespace KingmakerGunslinger.Blueprints
             get { return _registrationOrder.Count; }
         }
 
+        internal BlueprintScriptableObject FindRegistered(string symbol)
+        {
+            return _registeredBySymbol.TryGetValue(symbol, out var blueprint) ? blueprint : null;
+        }
+
         internal string ResolveGuid(string symbol)
         {
             if (string.IsNullOrWhiteSpace(symbol))

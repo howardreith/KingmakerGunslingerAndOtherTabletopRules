@@ -381,6 +381,13 @@ namespace KmgLoaderCompatHarness
                 mode == "provider-extra-missing-menu" ? ProviderExtraMissingMenu() :
                 mode == "provider-shipped-alias" ? ProviderShippedAlias() :
                 mode == "provider-empyreal-dc" ? ProviderEmpyrealDc() :
+                mode == "provider-ordinary-direct-collision" ? ProviderOrdinaryCollision(wrongType: false) :
+                mode == "provider-ordinary-wrong-type-collision" ? ProviderOrdinaryCollision(wrongType: true) :
+                mode == "provider-clone-admission" ? ProviderExtension(cloneControl: true) :
+                mode == "provider-fallback-localization" ? CotwRegistrationBoundary() :
+                mode == "provider-cleric-direct-pin-plain" ? ProviderClericDirectPin(redundant: false) :
+                mode == "provider-cleric-direct-pin-redundant" ? ProviderClericDirectPin(redundant: true) :
+                mode == "provider-shaman-heal-pin-third" ? ProviderShamanThirdPin() :
                 mode == "provider-shaman-heal-pin-write" ? ProviderPairPinWrite(shaman: true) :
                 mode == "provider-cleric-direct-pin-write" ? ProviderPairPinWrite(shaman: false) :
                 mode == "provider-pin-write" ? ProviderPinWrite() :

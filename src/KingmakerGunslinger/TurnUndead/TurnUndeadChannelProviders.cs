@@ -412,7 +412,7 @@ namespace KingmakerGunslinger.TurnUndead
 
         internal static bool DonorVisible(AbilityData donor)
         {
-            return donor.IsVisible() && OwningWrapper(donor)?.IsVisible() != false;
+            return donor.Fact?.Hidden != true && donor.IsVisible() && OwningWrapper(donor)?.IsVisible() != false;
         }
 
         public string GetReason() { return "Requires this positive channel and permission to use it."; }

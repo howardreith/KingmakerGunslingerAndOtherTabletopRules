@@ -80,6 +80,12 @@ namespace KmgLoaderCompatHarness
 
         private static bool sharedGrant, extraSecondary, stockHeal, ambiguousWrapper, variedPrices, noVerifiedParent, brokenOrdinary;
 
+        internal const string UnregisteredCloneGrant = "2c91753339164cca87745eecb7d3336c";
+        internal const string ShamanIndependentDonor = "18253f35df714fd489d69f2441fadcfa";
+        internal const string ShamanIndependentPermission = "7a464f167164457b88e63929b2a5e60e";
+        internal static BlueprintUnitFact OrdinaryCollisionOccupant { get; private set; }
+        internal static Sprite OrdinaryCollisionIcon { get; private set; }
+        private static bool cloneFirst, shamanThird, redundantCleric, wrongTypeOccupant;
         private static bool checkConditional;
         private static bool addAlias;
         private static bool useWrapper;
@@ -91,6 +97,10 @@ namespace KmgLoaderCompatHarness
 
         internal static void Install(HarmonyInstance harmony, HarnessRequest request)
         {
+            cloneFirst = request.Steps.Any(step => step.Match == "provider-clone-admission");
+            shamanThird = request.Steps.Any(step => step.Match == "provider-shaman-heal-pin-third");
+            redundantCleric = request.Steps.Any(step => step.Match == "provider-cleric-direct-pin-redundant");
+            wrongTypeOccupant = request.Steps.Any(step => step.Match == "provider-ordinary-wrong-type-collision");
             checkConditional = request.Steps.Any(step => step.Match == "provider-conditional");
             addAlias = request.Steps.Any(step => step.Match == "provider-alias" || step.Match == "provider-alias-reload");
             visibleDenied = request.Steps.Any(step => step.Match == "provider-visible-alternate");
@@ -108,9 +118,13 @@ namespace KmgLoaderCompatHarness
             fixedExtraPrice = request.Steps.Any(step => step.Match == "provider-extra-fixed-two");
             overriddenPayment = request.Steps.Any(step => step.Match == "provider-override-payment");
             useWrapper = lateWrapper || request.Steps.Any(step => step.Match?.StartsWith("provider-alias", StringComparison.Ordinal) == true);
-            bool installProviders = checkConditional || useWrapper || overriddenPayment || externalPools || request.Steps.Any(step =>
+            bool installProviders = checkConditional || useWrapper || overriddenPayment || externalPools || cloneFirst || request.Steps.Any(step =>
                 step.Match == "provider-extension" || step.Match == "provider-menu" || step.Match == "provider-favored-dc");
             MethodInfo load = AccessTools.Method(typeof(LibraryScriptableObject), "LoadDictionary");
+            if (shamanThird || redundantCleric || wrongTypeOccupant ||
+                request.Steps.Any(step => step.Match == "provider-ordinary-direct-collision"))
+                harmony.Patch(load, postfix: new HarmonyMethod(AccessTools.Method(typeof(TurnChannelFixture), nameof(AddRoundSevenContract)))
+                    { prioritiy = Priority.Last });
             if (installProviders)
                 harmony.Patch(load, postfix: new HarmonyMethod(AccessTools.Method(typeof(TurnChannelFixture), nameof(AddProviders)))
                     { prioritiy = Priority.Last });
@@ -143,6 +157,31 @@ namespace KmgLoaderCompatHarness
             if (installedDc != null)
                 harmony.Patch(load, postfix: new HarmonyMethod(AccessTools.Method(typeof(TurnChannelFixture), nameof(InstallCalculator)))
                     { prioritiy = Priority.Last });
+        }
+
+        private static void AddRoundSevenContract(LibraryScriptableObject library)
+        {
+            if (shamanThird)
+            {
+                if (!library.BlueprintsByAssetId.ContainsKey(ShamanIndependentDonor))
+                    AddIndependentRegistryDonor(library, "c1f06365791c4aa9a7481ea1253efaab",
+                        "708b7f1172bd48aca05454a9791447b3", ShamanIndependentDonor, ShamanIndependentPermission);
+                return;
+            }
+            if (redundantCleric)
+            {
+                RegisterProvider((BlueprintFeature)library.BlueprintsByAssetId[ClericSource],
+                    (BlueprintAbility)library.BlueprintsByAssetId[ClericHeal]);
+                return;
+            }
+            const string releasedDirect = "8ec33a2aab964efc8b02448c2a3257c0";
+            if (library.BlueprintsByAssetId.ContainsKey(releasedDirect)) return;
+            var spell = (BlueprintAbility)library.BlueprintsByAssetId[ClericHarm];
+            OrdinaryCollisionOccupant = wrongTypeOccupant
+                ? (BlueprintUnitFact)Add(library, UnityEngine.Object.Instantiate(
+                    (BlueprintFeature)library.BlueprintsByAssetId[ClericSource]), releasedDirect)
+                : Add(library, UnityEngine.Object.Instantiate(spell), releasedDirect);
+            OrdinaryCollisionIcon = OrdinaryCollisionOccupant.Icon;
         }
 
         private static void AddRoundFourContracts(LibraryScriptableObject __instance)
@@ -265,34 +304,8 @@ namespace KmgLoaderCompatHarness
                 harm.Parent = noVerifiedParent ? null : replacement;
             }
             if (pairedRegistry && !__instance.BlueprintsByAssetId.ContainsKey(AddedOracleHarm))
-            {
-                var original = Ability("0013d37dd8b247b496cfe4c5853e4cf6");
-                var source = Feature("98382c1e21e1444b9c5274f86a5d0ad4");
-                var donor = Add(__instance, UnityEngine.Object.Instantiate(original), AddedOracleHarm);
-                donor.Parent = null;
-                var permission = Add(__instance, ScriptableObject.CreateInstance<BlueprintFeature>(), AddedOraclePermission);
-                var gate = ScriptableObject.CreateInstance<AbilityCasterHasFacts>();
-                gate.name = "$FixtureLifeCasterPermission";
-                gate.Facts = new BlueprintUnitFact[] { permission };
-                var show = ScriptableObject.CreateInstance<AbilityShowIfCasterHasFact>();
-                show.name = "$FixtureLifeCasterVisibility";
-                show.UnitFact = permission;
-                donor.ComponentsArray = donor.ComponentsArray.Concat(new BlueprintComponent[] { gate, show }).ToArray();
-                var linked = ScriptableObject.CreateInstance<AddFacts>();
-                linked.name = "$FixtureAdditionalLifeGrant";
-                linked.Facts = new BlueprintUnitFact[] { donor };
-                source.ComponentsArray = source.ComponentsArray.Concat(new BlueprintComponent[] { linked }).ToArray();
-
-                var engine = AppDomain.CurrentDomain.GetAssemblies().Single(value => value.GetName().Name == "CallOfTheWild")
-                    .GetType("CallOfTheWild.ChannelEnergyEngine", true);
-                var registry = (IList)AccessTools.Field(engine, "channel_entires").GetValue(null);
-                var entry = registry.Cast<object>().Single(value => ReferenceEquals(AccessTools.Field(value.GetType(), "ability").GetValue(value), original) &&
-                    AccessTools.Field(value.GetType(), "channel_type").GetValue(value).ToString() == "PositiveHarm");
-                var copy = typeof(object).GetMethod("MemberwiseClone", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(entry, null);
-                AccessTools.Field(copy.GetType(), "ability").SetValue(copy, donor);
-                AccessTools.Field(copy.GetType(), "base_ability").SetValue(copy, donor);
-                registry.Add(copy);
-            }
+                AddIndependentRegistryDonor(__instance, "0013d37dd8b247b496cfe4c5853e4cf6",
+                    "98382c1e21e1444b9c5274f86a5d0ad4", AddedOracleHarm, AddedOraclePermission);
             if (variedPrices)
             {
                 var high = __instance.BlueprintsByAssetId.TryGetValue(AlternateCost, out var existing)
@@ -303,6 +316,37 @@ namespace KmgLoaderCompatHarness
                     payment.ResourceCostIncreasingFacts = new List<BlueprintUnitFact> { high };
                 }
             }
+        }
+
+        private static void AddIndependentRegistryDonor(LibraryScriptableObject library,
+            string harmId, string sourceId, string independentId, string permissionId)
+        {
+            var original = (BlueprintAbility)library.BlueprintsByAssetId[harmId];
+            var source = (BlueprintFeature)library.BlueprintsByAssetId[sourceId];
+            var donor = Add(library, UnityEngine.Object.Instantiate(original), independentId);
+            donor.Parent = null;
+            var permission = Add(library, ScriptableObject.CreateInstance<BlueprintFeature>(), permissionId);
+            var gate = ScriptableObject.CreateInstance<AbilityCasterHasFacts>();
+            gate.name = "$FixtureIndependentCasterPermission";
+            gate.Facts = new BlueprintUnitFact[] { permission };
+            var show = ScriptableObject.CreateInstance<AbilityShowIfCasterHasFact>();
+            show.name = "$FixtureIndependentCasterVisibility";
+            show.UnitFact = permission;
+            donor.ComponentsArray = donor.ComponentsArray.Concat(new BlueprintComponent[] { gate, show }).ToArray();
+            var grant = ScriptableObject.CreateInstance<AddFacts>();
+            grant.name = "$FixtureIndependentChannelGrant";
+            grant.Facts = new BlueprintUnitFact[] { donor };
+            source.ComponentsArray = source.ComponentsArray.Concat(new BlueprintComponent[] { grant }).ToArray();
+
+            var engine = AppDomain.CurrentDomain.GetAssemblies().Single(value => value.GetName().Name == "CallOfTheWild")
+                .GetType("CallOfTheWild.ChannelEnergyEngine", true);
+            var registry = (IList)AccessTools.Field(engine, "channel_entires").GetValue(null);
+            var entry = registry.Cast<object>().Single(value => ReferenceEquals(AccessTools.Field(value.GetType(), "ability").GetValue(value), original) &&
+                AccessTools.Field(value.GetType(), "channel_type").GetValue(value).ToString() == "PositiveHarm");
+            var copy = typeof(object).GetMethod("MemberwiseClone", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(entry, null);
+            AccessTools.Field(copy.GetType(), "ability").SetValue(copy, donor);
+            AccessTools.Field(copy.GetType(), "base_ability").SetValue(copy, donor);
+            registry.Add(copy);
         }
 
         private static BlueprintFeature AddGrant(LibraryScriptableObject library, string id, BlueprintFeature template,
@@ -530,6 +574,14 @@ namespace KmgLoaderCompatHarness
                 grantPool.Resource = pool;
                 grantPool.RestoreAmount = true;
                 feature.ComponentsArray = new BlueprintComponent[] { grantPool, grant };
+                if (cloneFirst && pair.Item1 == ValidFeature)
+                {
+                    var clone = UnityEngine.Object.Instantiate(ability);
+                    clone.name = "$FixtureUnregisteredChannelClone";
+                    AccessTools.Field(typeof(BlueprintScriptableObject), "m_AssetGuid").SetValue(clone, ability.AssetGuid);
+                    var cloneGrant = AddGrant(__instance, UnregisteredCloneGrant, original, clone);
+                    registration.Invoke(null, new object[] { cloneGrant, clone, pair.Item3 });
+                }
                 registration.Invoke(null, new object[] { feature, pair.Item2, pair.Item3 });
                 if (pair.Item1 == ValidFeature)
                 {
@@ -684,7 +736,14 @@ namespace KmgLoaderCompatHarness
             result["healAlias"] = rows;
             rows["registered"] = new JArray(routes.Select(route => (BlueprintAbility)Member(route, "Direct"))
                 .Select(ability => ability.AssetGuid));
-            if (routes.Length != 1) problems.Add("The paired heal alias created a duplicate Oracle Turn route.");
+            if (routes.Length != 1)
+            {
+                problems.Add("The paired heal alias created a duplicate Oracle Turn route.");
+                yield break;
+            }
+            var forms = ((IEnumerable)Member(routes[0], "MenuForms")).Cast<object>()
+                .Select(form => (BlueprintAbility)Member(form, "Value"))
+                .Concat(new[] { (BlueprintAbility)Member(routes[0], "Direct") }).Where(value => value != null).ToArray();
             var cases = new[] { (Name: "native", Facts: new[] { original }),
                 (Name: "healAlias", Facts: new[] { alias }), (Name: "both", Facts: new[] { original, alias }) };
             foreach (var witness in cases)
@@ -698,38 +757,24 @@ namespace KmgLoaderCompatHarness
                 bool qualified = prerequisite.Check(null, unit.Descriptor, null);
                 unit.Descriptor.AddFact(Feat);
                 unit.Descriptor.Resources.Restore(pool);
-                var actions = routes.SelectMany(route => new[] {
-                    (BlueprintAbility)Member(route, "Child"), (BlueprintAbility)Member(route, "Direct") })
-                    .Where(ability => ability != null).Select(ability => AcquiredDonor(unit, ability))
-                    .Where(data => data != null && data.IsAvailableForCast &&
-                        data.Blueprint.GetComponents<IAbilityVisibilityProvider>().All(provider => provider.IsAbilityVisible(data))).ToArray();
+                var actions = forms.Select(ability => AcquiredDonor(unit, ability))
+                    .Where(data => data?.IsAvailableForCast == true && data.IsVisible()).ToArray();
                 var row = new JObject { ["qualification"] = qualified, ["uses"] = unit.Descriptor.Resources.GetResourceAmount(pool),
                     ["usable"] = new JArray(actions.Select(action => action.Blueprint.AssetGuid)) };
                 rows[witness.Name] = row;
                 if (!qualified || actions.Length != 1)
                     problems.Add("Expected one usable Turn action for " + witness.Name + ".");
-                if (witness.Name == "native" && actions.Length == 1)
-                {
-                    var wrapper = unit.Descriptor.Abilities.GetAbility(actions[0].Blueprint.Parent);
-                    var direct = unit.Descriptor.Abilities.GetAbility(RouteAction(OracleHarm, "Direct"));
-                    if (wrapper == null || direct == null)
-                    {
-                        problems.Add("The hidden-menu control needs the Oracle wrapper and its direct fallback.");
-                    }
-                    else
-                    {
-                        wrapper.Hidden = true;
-                        try
-                        {
-                            row["hiddenMenuFallback"] = !direct.Hidden && direct.Data.IsAvailableForCast;
-                            if (!(bool)row["hiddenMenuFallback"])
-                                problems.Add("A hidden channel submenu suppressed its usable direct fallback.");
-                        }
-                        finally { wrapper.Hidden = false; }
-                    }
-                }
                 if (witness.Name != "healAlias" || actions.Length != 1) continue;
                 unit.Descriptor.AddFact(Blueprint<BlueprintFeature>(TurnChannelFixture.AlternateCost));
+                var nativeChoices = new JArray();
+                var nativeMenus = new JArray();
+                foreach (var step in ObserveTurnChoices(unit, pool, nativeChoices, nativeMenus, reselect: true)) yield return step;
+                row["palette"] = nativeChoices;
+                row["menus"] = nativeMenus;
+                row["wrapper"] = actions[0].Blueprint.Parent?.AssetGuid;
+                if (nativeChoices.Count != 1 || (string)nativeChoices[0]["ability"] != actions[0].Blueprint.AssetGuid ||
+                    actions[0].Blueprint.Parent != heal.Parent)
+                    problems.Add("The heal-only owner did not have one usable row under its acquired heal wrapper.");
                 row["description"] = actions[0].Blueprint.Description;
                 row["cost"] = actions[0].ResourceCost;
                 if (!((string)row["description"]).Contains("cost can vary") ||
@@ -745,10 +790,39 @@ namespace KmgLoaderCompatHarness
                     problems.Add("The alternate heal calculator did not distinguish the Wisdom and Charisma controls.");
                 foreach (object step in CaptureTurnRecovery(unit, actions[0], expected, pool, row,
                     () => unit.Stats.Wisdom.BaseValue = 8, 2)) yield return step;
+                var added = unit.Descriptor.AddFact(original);
+                var preferred = RouteAction(OracleHarm, "Child");
+                var preferredWrapper = unit.Descriptor.Abilities.GetAbility(preferred.Parent);
+                if (preferredWrapper == null || AcquiredDonor(unit, (BlueprintAbility)Member(routes[0], "Direct")) == null)
+                {
+                    problems.Add("The hidden-wrapper control requires both acquired channels.");
+                    continue;
+                }
+                unit.Descriptor.Resources.Restore(pool);
+                var beforeHide = new JArray();
+                foreach (var step in ObserveTurnChoices(unit, pool, beforeHide, reselect: true)) yield return step;
+                bool wasHidden = preferredWrapper.Hidden;
+                try
+                {
+                    preferredWrapper.Hidden = true;
+                    var fallback = new JArray();
+                    foreach (var step in ObserveTurnChoices(unit, pool, fallback, reselect: true)) yield return step;
+                    row["hiddenMenuFallback"] = new JObject { ["preferred"] = preferred.AssetGuid,
+                        ["before"] = beforeHide, ["wrapperHidden"] = preferredWrapper.Hidden, ["visible"] = fallback };
+                    if (beforeHide.Count != 1 || (string)beforeHide[0]["ability"] != preferred.AssetGuid ||
+                        fallback.Count != 1 || (bool?)fallback[0]["available"] != true ||
+                        (string)fallback[0]["ability"] == preferred.AssetGuid)
+                        problems.Add("Hiding the preferred wrapper did not preserve one usable native choice.");
+                }
+                finally
+                {
+                    preferredWrapper.Hidden = wasHidden;
+                    if (added != null) unit.Descriptor.RemoveFact(added);
+                }
             }
         }
 
-        private IEnumerable<object> ProviderExtension()
+        private IEnumerable<object> ProviderExtension(bool cloneControl = false)
         {
             SilenceArea();
             Game.Instance.IsPaused = true;
@@ -761,6 +835,22 @@ namespace KmgLoaderCompatHarness
             unit.Descriptor.AddFact(invalid);
             var row = new JObject { ["invalidQualified"] = prerequisite.Check(null, unit.Descriptor, null) };
             result["extension"] = row;
+            if (cloneControl)
+            {
+                var cloneOwner = FinalCaster("ExternalUnregisteredDonorOwner", Alignment.TrueNeutral);
+                var cloneGrant = Blueprint<BlueprintFeature>(TurnChannelFixture.UnregisteredCloneGrant);
+                cloneOwner.Descriptor.AddFact(cloneGrant);
+                cloneOwner.Descriptor.AddFact(Blueprint<BlueprintFeature>(TurnChannelFixture.RequireA));
+                cloneOwner.Descriptor.AddFact(Blueprint<BlueprintFeature>(TurnChannelFixture.Permission));
+                var original = Blueprint<BlueprintAbility>(TurnChannelFixture.Ability);
+                var ghost = cloneGrant.GetComponent<AddFacts>().Facts.OfType<BlueprintAbility>().Single();
+                row["unregisteredCloneQualified"] = prerequisite.Check(null, cloneOwner.Descriptor, null);
+                row["cloneHadSameId"] = ghost.AssetGuid == original.AssetGuid;
+                row["cloneWasDifferentObject"] = !ReferenceEquals(ghost, original);
+                row["registeredDonor"] = original.AssetGuid;
+                if ((bool)row["unregisteredCloneQualified"] || !(bool)row["cloneHadSameId"] || !(bool)row["cloneWasDifferentObject"])
+                    problems.Add("The unregistered donor clone displaced the genuine registry path or the fixture cloned the wrong identity.");
+            }
             if ((bool)row["invalidQualified"]) problems.Add("The malformed optional route qualified.");
             unit.Descriptor.AddFact(Blueprint<BlueprintFeature>(TurnChannelFixture.RequireA));
             unit.Descriptor.AddFact(valid);
@@ -771,6 +861,9 @@ namespace KmgLoaderCompatHarness
             var route = routes.Single(entry => (BlueprintFeature)Member(entry, "Source") == valid);
             var direct = (BlueprintAbility)Member(route, "Direct");
             row["direct"] = direct.AssetGuid;
+            if (cloneControl && (direct.AssetGuid != "b51f247f31afe98188c9fa0c39dadc1e" ||
+                !ReferenceEquals(Member(route, "Donor"), Blueprint<BlueprintAbility>(TurnChannelFixture.Ability))))
+                problems.Add("The genuine direct-only donor lost its original saved identity.");
             var acquired = unit.Descriptor.Abilities.GetAbility(direct);
             if (acquired == null) { problems.Add("The unfamiliar provider did not grant a direct action."); yield break; }
             var turn = acquired.Data;

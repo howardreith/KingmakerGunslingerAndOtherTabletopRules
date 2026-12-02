@@ -5,6 +5,8 @@ using Kingmaker;
 using Kingmaker.Blueprints;
 using Kingmaker.UnitLogic;
 using Kingmaker.Blueprints.Classes;
+using Kingmaker.Blueprints.Classes.Prerequisites;
+using Kingmaker.Enums;
 using Kingmaker.Blueprints.Facts;
 using Kingmaker.UI.UnitSettings;
 using Kingmaker.UnitLogic.Abilities;
@@ -105,6 +107,123 @@ namespace KmgLoaderCompatHarness
             }
             row["pauseFrames"] = ticks;
             row["pauseRestored"] = game.IsPaused == entryPaused;
+        }
+
+        private IEnumerable<object> ProviderOrdinaryCollision(bool wrongType)
+        {
+            SilenceArea();
+            Game.Instance.IsPaused = true;
+            var hero = Game.Instance.Player.MainCharacter.Value;
+            Level(hero, Blueprint<BlueprintCharacterClass>(ClericClass), 4);
+            Level(hero, Blueprint<BlueprintCharacterClass>("32c02466b2364c8a906e6e4761175099"), 3);
+            hero.Stats.Charisma.BaseValue = 18;
+            hero.Descriptor.AddFact(Blueprint<BlueprintFeature>(ChannelPositive));
+            hero.Descriptor.AddFact(Blueprint<BlueprintFeature>(OracleRevelation));
+            var nativePool = Blueprint<BlueprintAbilityResource>(ChannelResource);
+            hero.Descriptor.Resources.Restore(nativePool);
+            hero.Descriptor.Resources.Restore(Blueprint<BlueprintAbilityResource>(OraclePool));
+
+            var released = SourceOf("Cleric");
+            var child = (BlueprintAbility)Member(released, "MenuChild");
+            var occupant = Blueprint<BlueprintUnitFact>(ClericSavedDirect);
+            bool selectable = Feat.GetComponents<Prerequisite>().Single().Check(null, hero.Descriptor, null);
+            hero.Descriptor.AddFact(Feat);
+            var oracle = AcquiredDonor(hero, RouteAction(OracleHarm, "Child"));
+            var row = new JObject { ["wrongType"] = wrongType, ["occupantType"] = occupant.GetType().Name,
+                ["occupantPreserved"] = ReferenceEquals(occupant, TurnChannelFixture.OrdinaryCollisionOccupant),
+                ["iconPreserved"] = ReferenceEquals(occupant.Icon, TurnChannelFixture.OrdinaryCollisionIcon),
+                ["differentIcon"] = occupant.Icon != child.Icon,
+                ["directAbsent"] = Member(released, "Direct") == null,
+                ["child"] = child.AssetGuid, ["childPublished"] = child.Parent != null,
+                ["childAvailable"] = AcquiredDonor(hero, child)?.IsAvailableForCast,
+                ["selectable"] = selectable, ["offered"] = (bool)result["featPublished"],
+                ["oracleAvailable"] = oracle?.IsAvailableForCast };
+            result["ordinaryCollision"] = row;
+            if ((occupant is BlueprintFeature) != wrongType ||
+                new[] { "occupantPreserved", "iconPreserved", "differentIcon", "directAbsent", "childPublished",
+                    "childAvailable", "selectable", "offered", "oracleAvailable" }.Any(name => (bool?)row[name] != true))
+                problems.Add("The ordinary collision altered a foreign icon or disabled the surviving form, feat or Oracle.");
+            yield break;
+        }
+
+        private IEnumerable<object> ProviderClericDirectPin(bool redundant)
+        {
+            SilenceArea();
+            Game.Instance.IsPaused = true;
+            var hero = Game.Instance.Player.MainCharacter.Value;
+            var pool = Blueprint<BlueprintAbilityResource>(ChannelResource);
+            var pin = hero.UISettings.GetSlot(TurnPinSlot, hero) as MechanicActionBarSlotAbility;
+            var action = Direct("Cleric");
+            var choices = new JArray();
+            foreach (var step in ObserveTurnChoices(hero, pool, choices, reselect: true)) yield return step;
+            var access = action.ComponentsArray.Single(component => component.GetType().Name == "TurnUndeadChannelAccess");
+            var route = Member(access, "Route");
+            var donor = route == null ? null : (BlueprintAbility)Member(route, "Donor");
+            var row = new JObject { ["redundantDeclaration"] = redundant, ["pin"] = pin?.Ability?.Blueprint?.AssetGuid,
+                ["uses"] = hero.Descriptor.Resources.GetResourceAmount(pool), ["choices"] = choices,
+                ["boundDonor"] = donor?.AssetGuid, ["pinAvailable"] = pin?.Ability?.IsAvailableForCast };
+            result["clericDirectPin"] = row;
+            string expectedDonor = redundant ? TurnChannelFixture.ClericHeal : TurnChannelFixture.ClericHarm;
+            if (pin?.Ability?.Blueprint != action || action.AssetGuid != ClericSavedDirect || (int)row["uses"] != 3 ||
+                (bool?)row["pinAvailable"] != true || choices.Count != 1 || (string)choices[0]["ability"] != ClericSavedDirect ||
+                donor?.AssetGuid != expectedDonor)
+            {
+                problems.Add("The released Cleric identity or admitted stock counterpart did not survive cold-load.");
+                yield break;
+            }
+            var nativeClass = Blueprint<BlueprintCharacterClass>(ClericClass);
+            int expectedDc = 10 + hero.Descriptor.Progression.GetClassLevel(nativeClass) / 2 + hero.Stats.Charisma.Bonus;
+            row["expectedDc"] = expectedDc;
+            var target = SpawnNative(Skeleton, "StockClericPinTarget", NearCaster(hero, 3f, 0f));
+            yield return null;
+            foreach (var step in CastAndRecordDc(hero, pin.Ability, target, expectedDc, pool, row, "cast", 1))
+                yield return step;
+        }
+
+        private IEnumerable<object> ProviderShamanThirdPin()
+        {
+            var hero = Game.Instance.Player.MainCharacter.Value;
+            var pool = Blueprint<BlueprintAbility>(ShamanPairHarm).GetComponent<AbilityResourceLogic>().RequiredResource;
+            var pin = hero.UISettings.GetSlot(TurnPinSlot, hero) as MechanicActionBarSlotAbility;
+            var original = RouteAction(ShamanPairHarm, "Child");
+            var additional = RouteAction(TurnChannelFixture.ShamanIndependentDonor, "Direct");
+            var permission = Blueprint<BlueprintFeature>(TurnChannelFixture.ShamanIndependentPermission);
+            var before = new JArray();
+            var beforeMenus = new JArray();
+            foreach (var step in ObserveTurnChoices(hero, pool, before, beforeMenus)) yield return step;
+            var row = new JObject { ["pin"] = pin?.Ability?.Blueprint?.AssetGuid,
+                ["pinWrapper"] = pin?.Ability?.Blueprint?.Parent?.AssetGuid, ["pinUsable"] = pin?.Ability?.IsAvailableForCast,
+                ["uses"] = hero.Descriptor.Resources.GetResourceAmount(pool), ["before"] = before, ["menusBefore"] = beforeMenus,
+                ["extraBefore"] = AcquiredDonor(hero, additional)?.IsAvailableForCast ?? false };
+            result["shamanHealPin"] = row;
+            var fact = hero.Descriptor.AddFact(permission);
+            var after = new JArray();
+            try
+            {
+                var menus = new JArray();
+                foreach (var step in ObserveTurnChoices(hero, pool, after, menus, reselect: true)) yield return step;
+                row["after"] = after;
+                row["menusAfter"] = menus;
+                row["extraAfter"] = AcquiredDonor(hero, additional)?.IsAvailableForCast;
+                row["pinUsableAfter"] = pin?.Ability?.IsAvailableForCast;
+            }
+            finally { hero.Descriptor.RemoveFact(fact); }
+            var lost = new JArray();
+            var lostMenus = new JArray();
+            foreach (var step in ObserveTurnChoices(hero, pool, lost, lostMenus, reselect: true)) yield return step;
+            row["afterLoss"] = lost;
+            row["menusAfterLoss"] = lostMenus;
+            row["extraAfterLoss"] = AcquiredDonor(hero, additional)?.IsAvailableForCast ?? false;
+            row["pinUsableAfterLoss"] = pin?.Ability?.IsAvailableForCast;
+            row["usesAfter"] = hero.Descriptor.Resources.GetResourceAmount(pool);
+            bool OriginalOnly(JArray rows) => rows.Count == 1 && (string)rows[0]["ability"] == original.AssetGuid &&
+                (bool)rows[0]["available"];
+            if ((string)row["pin"] != ShamanSavedHeal || (string)row["pinWrapper"] != "329f58fe5cc245a8bdf66c338ce1b2ba" ||
+                (int)row["uses"] != 3 || (int)row["usesAfter"] != 3 ||
+                new[] { "pinUsable", "pinUsableAfter", "pinUsableAfterLoss", "extraAfter" }.Any(name => (bool?)row[name] != true) ||
+                (bool)row["extraBefore"] || (bool)row["extraAfterLoss"] || !OriginalOnly(before) || !OriginalOnly(lost) ||
+                after.Count != 2 || !after.Any(choice => (string)choice["ability"] == additional.AssetGuid && (bool)choice["available"]))
+                problems.Add("The original Shaman heal pin or the independent ability-gated choices did not survive cold-load.");
         }
     }
 }

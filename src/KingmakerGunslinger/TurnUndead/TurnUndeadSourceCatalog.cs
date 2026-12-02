@@ -111,9 +111,26 @@ namespace KingmakerGunslinger.TurnUndead
         internal const string ChannelResistanceFourGuid = "a9ac84c6f48b491438f91bb237bc9212";
         internal const string BasicFeatSelectionGuid = "247a4068296e8be42890143f451b4b45";
 
-        // The installed CotW Life revelation explicitly registers these base counterparts.
-        internal const string OracleLifeHarmGuid = "0013d37dd8b247b496cfe4c5853e4cf6";
-        internal const string OracleLifeHealGuid = "993d03a1c8b84a0c8d1ce3ee4c375a1e";
+        // Exact base roles observed in the installed CotW registry. These are
+        // identity anchors for existing saved wrapper children, never admission rules.
+        // The native pairs and Paladin Extra are declared in their own contracts.
+        internal static readonly (string Harm, string Heal)[] VerifiedCotwCounterparts =
+        {
+            ("8ea5dcf34e804f0faef4a67a111e3b1f", "92b46cd51e2644aa9a30e9838ec2c0a8"), // AntipaladinChannelPositiveEnergyFeature
+            ("b62dda5369c04761bcf3480da48565ac", "a00f85bbc97e4ea894ec75f2e05bd2c4"), // AntipaladinChannelPositiveEnergyFeature
+            ("4ca35352f0eb49a49faf4a1057ed5d6e", "b305df2f8ec34684867db7402677388b"), // WitchChannelPositive
+            ("51066c0e76364f5e8c734b676a66c667", "7ed616f7c4df4ac1add174c335f29217"), // SunsingerChannelPositiveEnergyFeature
+            ("0013d37dd8b247b496cfe4c5853e4cf6", "993d03a1c8b84a0c8d1ce3ee4c375a1e"), // ChannelOracleRevelationFeature
+            ("2c8aea7216dd4d91b496d8687d83f244", "0164b4d7a42542de94f9d4e67df55853"), // OracleSpiritGuideLifeSpiritChannelPositiveEnergyFeature
+            ("597a3cffea514de1b77c7e6ecd0d79cf", "ca001ba32a274c9aaa06591c2a9ffcba"), // PriestOfTheFallenChannelPositive
+            ("c1f06365791c4aa9a7481ea1253efaab", "dc6f1e4db2d946b199c76567d27d7e40"), // ShamanLifeSpiritChannelPositiveEnergyFeature
+            ("54ae81c16e6d47d1b1951232c20f1956", "09750c9def1049e9a577ac732018eb6c"), // ShamanWitchDoctorChannelPositiveEnergyFeature
+            ("fab32600dbb14a07bb69834d56265e68", "f76af8187d9b4f6daad302e9cb1e468c"), // SpiritSummonerLifeSpiritChannelPositiveEnergyFeature
+            ("a3a954850142480d843e650d578ff210", "5d20cd71566d4e2d8a2fd2de5d63454b"), // WarpriestChannelPositiveEnergyFeature
+            ("2f22717ec541494aa20cebc6ef6a4e89", "29494451353c421e90a7684b02858c43"), // WarpriestChannelPositiveEnergyFeature
+            ("441a66a2e5ca4b1d8751701318e99230", "0b7dc5c93862464786ca12278304fe8c"), // EvangelistChannelPositiveEnergyFeature
+            ("6192d947f56345b0a337a4e8c31a84a1", "b6cb421c14734585ade6acd6faf70143"), // SpiritWhispererLifeSpiritChannelPositiveEnergyFeature
+        };
 
         /// <summary>
         /// Call of the Wild's alternate payment route for the ordinary paladin source (owner

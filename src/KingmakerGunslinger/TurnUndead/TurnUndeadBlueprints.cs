@@ -246,9 +246,7 @@ namespace KingmakerGunslinger.TurnUndead
             }
 
             var set = new TurnUndeadBlueprintSet(feat, fleeing, sources.ToArray()) { ExtraRouteStatus = extraStatus };
-            var safeDescription = CreateDescription("KMG.TurnUndead.AcquiredChannel.Description",
-                "the uses required by your acquired channel from that channel's own pool (cost can vary)",
-                "the save DC of your acquired channel");
+            var safeDescription = BlueprintUnitFactAccess.Resolve().GetDescription(feat);
             BindProviders(library, registry, set, discovered, undeadType, selective, actionIcon, safeDescription);
             Validate(set, featIcon);
             var released = set.Sources.SelectMany(source => new[] { source.Direct, source.MenuChild, source.ExtraMenuChild });
@@ -315,11 +313,16 @@ namespace KingmakerGunslinger.TurnUndead
             var considered = new HashSet<TurnUndeadChannelRoute>();
             foreach (var source in set.Sources.Where(source => source.HasSpendingContract))
             {
-                var primary = candidates.Where(path => path.Donor == source.NativeHarm)
-                    .OrderByDescending(path => path.Source == source.SourceFeature).FirstOrDefault();
+                var nativePool = ReadPayment(source.NativeHarm).RequiredResource;
+                var primary = candidates.Where(path => path.Donor == source.NativeHarm ||
+                        (path.ValidatedDonorGuid == source.Contract.NativeHealGuid &&
+                            path.Payment.RequiredResource == nativePool))
+                    .OrderByDescending(path => path.Donor == source.NativeHarm)
+                    .ThenByDescending(path => path.Source == source.SourceFeature).FirstOrDefault();
                 if (primary == null) continue;
+                primary.CapabilityDonorGuid = source.Contract.NativeHarmGuid;
                 primary.AlternateGrants = FindPaymentAliases(primary, candidates, pairs);
-                BindLegacy(primary, source.Direct, source.MenuChild, safeDescription);
+                BindLegacy(primary, source.Direct, source.MenuChild, source.NativeHarm, safeDescription);
                 RegisterAdditional(registry, set, primary, undeadType, selective, icon,
                     derivedDirect: false, reservedReleasedWrapper: primary.Wrapper);
                 if (primary.Actions.Any()) installed.Add(primary);
@@ -333,6 +336,9 @@ namespace KingmakerGunslinger.TurnUndead
             {
                 if (considered.Contains(route)) continue;
                 route.AlternateGrants = FindPaymentAliases(route, candidates, pairs);
+                var verified = TurnUndeadSourceCatalog.VerifiedCotwCounterparts
+                    .FirstOrDefault(pair => pair.Heal == route.ValidatedDonorGuid);
+                if (verified.Harm != null) route.CapabilityDonorGuid = verified.Harm;
                 bool originalExtra = route.ValidatedDonorGuid == TurnUndeadSourceCatalog.PaladinExtraHarmGuid;
                 if (IsPaladinExtraDonor(route.Donor))
                 {
@@ -340,7 +346,7 @@ namespace KingmakerGunslinger.TurnUndead
                     // only heal is admitted or the released child cannot register.
                     route.CapabilityDonorGuid = TurnUndeadSourceCatalog.PaladinExtraHarmGuid;
                     if (originalExtra && paladin.ExtraMenuChild != null)
-                        BindLegacy(route, null, paladin.ExtraMenuChild, safeDescription);
+                        BindLegacy(route, null, paladin.ExtraMenuChild, paladin.ExtraHarm, safeDescription);
                 }
                 considered.UnionWith(route.Representations);
                 RegisterAdditional(registry, set, route, undeadType, selective, icon,
@@ -354,41 +360,46 @@ namespace KingmakerGunslinger.TurnUndead
         }
 
         private static void BindLegacy(TurnUndeadChannelRoute route,
-            BlueprintAbility direct, BlueprintAbility child, LocalizedString safeDescription)
+            BlueprintAbility direct, BlueprintAbility child, BlueprintAbility builtFrom, LocalizedString safeDescription)
         {
             route.Direct = direct;
             route.ReleasedChild = child;
             foreach (var ability in new[] { direct, child }.Where(ability => ability != null))
             {
-                UpdateAcquiredPresentation(ability, route, safeDescription);
+                UpdateAcquiredPresentation(ability, route, builtFrom != route.Donor, safeDescription);
                 BindLegacyAccess(route, ability);
             }
         }
 
         private static void UpdateAcquiredPresentation(BlueprintAbility ability, TurnUndeadChannelRoute route,
-            LocalizedString safeDescription)
+            bool donorChanged, LocalizedString safeDescription)
         {
-            if (!route.AlternateGrants.Any(path => PaymentTermsDiffer(route, path) ||
+            if (!donorChanged && !route.AlternateGrants.Any(path => PaymentTermsDiffer(route, path) ||
                 ProgressionTermsDiffer(route, path))) return;
 
             var fields = BlueprintUnitFactAccess.Resolve();
             string price = PaymentText(route, DescribePool(route.Payment.RequiredResource));
-            string dc = SavingDcText(route, ability.GetComponent<ContextAbilityParamsCalculator>());
+            string dc = donorChanged ? "the save DC of your acquired channel" :
+                SavingDcText(route, ability.GetComponent<ContextAbilityParamsCalculator>());
+            var description = TryCreateChannelDescription(route, ability.name + ".Acquired.Description", price, dc) ??
+                TryCreateChannelDescription(route, "KMG.TurnUndead.AcquiredChannel.Description",
+                    "the uses required by your acquired channel from that channel's own pool (cost can vary)",
+                    "the save DC of your acquired channel") ??
+                safeDescription;
+            fields.Configure(ability, fields.GetDisplayName(ability), description, ability.Icon);
+        }
+
+        private static LocalizedString TryCreateChannelDescription(TurnUndeadChannelRoute route,
+            string key, string price, string dc)
+        {
             var undo = new List<Action>();
-            LocalizedString description;
-            try
-            {
-                description = CreateDescription(ability.name + ".Acquired.Description", price, dc, undo);
-            }
+            try { return CreateDescription(key, price, dc, undo); }
             catch (Exception exception)
             {
                 RollbackText(undo);
                 TurnUndeadDiagnostics.Warning("provider.presentation-unavailable", route.Donor.AssetGuid + ": " + exception.Message);
-                // A fixed description for the canonical donor can misstate an
-                // admitted alternate's charge. Use common, truthful wording.
-                description = safeDescription;
+                return null;
             }
-            fields.Configure(ability, fields.GetDisplayName(ability), description, ability.Icon);
         }
 
         private static void RollbackText(List<Action> undo)
@@ -403,7 +414,11 @@ namespace KingmakerGunslinger.TurnUndead
             {
                 if (route.Donor == null)
                     throw new InvalidOperationException("Channel registry entry has no donor.");
-                route.ValidatedDonorGuid = BlueprintId.Parse(route.Donor.AssetGuid, "channel donor").Value;
+                string donorGuid = BlueprintId.Parse(route.Donor.AssetGuid, "channel donor").Value;
+                if (!library.BlueprintsByAssetId.TryGetValue(donorGuid, out var registered) ||
+                    !ReferenceEquals(registered, route.Donor))
+                    throw new InvalidOperationException("The declared donor is not the registered blueprint for its GUID.");
+                route.ValidatedDonorGuid = donorGuid;
                 if ((!donorOnly && route.Source == null) || route.RequiredFacts.Any(fact => fact == null))
                     throw new InvalidOperationException("Channel registry entry is incomplete.");
                 if (TurnUndeadCotwChannels.IsStonelordEarthChannel(route.Donor))
@@ -462,10 +477,11 @@ namespace KingmakerGunslinger.TurnUndead
             pairs.Add(TurnUndeadSourceCatalog.PaladinExtraHarmGuid, TurnUndeadSourceCatalog.PaladinExtraHealGuid);
             pairs.Add(TurnUndeadSourceCatalog.PaladinExtraHealGuid, TurnUndeadSourceCatalog.PaladinExtraHarmGuid);
 
-            // Installed Life Channel has this exact base pair. Independent registry
-            // donors can share both its pool and its registry requirements.
-            pairs.Add(TurnUndeadSourceCatalog.OracleLifeHarmGuid, TurnUndeadSourceCatalog.OracleLifeHealGuid);
-            pairs.Add(TurnUndeadSourceCatalog.OracleLifeHealGuid, TurnUndeadSourceCatalog.OracleLifeHarmGuid);
+            foreach (var pair in TurnUndeadSourceCatalog.VerifiedCotwCounterparts)
+            {
+                pairs.Add(pair.Harm, pair.Heal);
+                pairs.Add(pair.Heal, pair.Harm);
+            }
             // Only the channel registry declares heal/harm representations. AddFacts supplies
             // acquisition edges and cannot establish equivalence between independent donors.
             var partnerOptions = new Dictionary<string, HashSet<string>>(StringComparer.Ordinal);
@@ -874,7 +890,7 @@ namespace KingmakerGunslinger.TurnUndead
             BlueprintUnitFactAccess.Resolve().Configure(feature,
                 LocalizationService.Create("KMG.Feat.TurnUndead.Name", "Turn Undead"),
                 LocalizationService.Create("KMG.Feat.TurnUndead.Description",
-                    "Requires an acquired ability to channel positive energy. As a standard action, spend the uses required by one of your channels to turn undead within 30 feet. Each affected undead attempts a Will save against that channel's DC or flees for 1 minute. Intelligent undead can repeat the save each round. Selective Channel limits the burst to enemy undead. Turning has no healing or damage effect."),
+                    "Requires an acquired ability to channel positive energy. As a standard action, spend the uses required by the acquired channel this action uses to turn undead within 30 feet. Each affected undead attempts a Will save against that channel's DC or flees for 1 minute. Intelligent undead can repeat the save each round. Selective Channel limits the burst to enemy undead. Turning has no healing or damage effect."),
                 icon);
             return feature;
         }

@@ -1458,9 +1458,12 @@ namespace KmgLoaderCompatHarness
             var row0 = new JObject();
             steps["donorCalculatorClasses"] = row0;
             int registrationsStarted = 0;
-            foreach (string kind in new[] { "healthy", "duplicateFx", "virtualPayment", "customWithoutCalculator", "brokenOrdinaryPayment", "singleClassDc", "noDc", "twoDc", "sameNameClass", "reorderedClasses", "archetypeRestriction", "unidentifiedArchetype", "registryCollision", "changedPool", "wrongHealPool", "invalidHealPool", "acquiredTextCollision",
+            string[] cases = mode == "provider-fallback-localization" ? new[] {
+                "sharedFallbackCollision", "doubleFallbackCollision", "acquiredTextCollision", "malformedShippedPool" } :
+                new[] { "healthy", "duplicateFx", "virtualPayment", "customWithoutCalculator", "brokenOrdinaryPayment", "singleClassDc", "noDc", "twoDc", "sameNameClass", "reorderedClasses", "archetypeRestriction", "unidentifiedArchetype", "registryCollision", "changedPool", "wrongHealPool", "invalidHealPool", "acquiredTextCollision",
                 "extraDirectCollision", "externalChildCollision", "externalDirectCollision", "nullDonorGuid",
-                "malformedShippedPool", "baseExtraDescription", "clericAcquiredDescription" })
+                "malformedShippedPool", "baseExtraDescription", "clericAcquiredDescription" };
+            foreach (string kind in cases)
             {
                 BlueprintAbility donor = isolatedDonor(liveExtraHarm, "Extra_" + kind);
                 BlueprintAbility changedExtraHeal = null, independentExtraPoolDonor = null;
@@ -1607,7 +1610,7 @@ namespace KmgLoaderCompatHarness
                     secondaryCleric = PrivateGrant("RejectedShippedCleric", "90a90cd59f18483d8d516e455c28c861",
                         broken);
                 }
-                if (kind == "clericAcquiredDescription")
+                if (kind == "clericAcquiredDescription" || kind == "doubleFallbackCollision")
                 {
                     var heal = Blueprint<BlueprintAbility>(TurnChannelFixture.ClericHeal);
                     privateClericHeal = isolatedDonor(heal, "PrivateClericHealTwo");
@@ -1622,7 +1625,8 @@ namespace KmgLoaderCompatHarness
                 }
                 bool privateOracle = kind == "acquiredTextCollision" || kind == "externalChildCollision" ||
                     kind == "externalDirectCollision" || kind == "nullDonorGuid" || kind == "malformedShippedPool" ||
-                    kind == "baseExtraDescription" || kind == "clericAcquiredDescription";
+                    kind == "baseExtraDescription" || kind == "clericAcquiredDescription" ||
+                    kind == "sharedFallbackCollision" || kind == "doubleFallbackCollision";
                 var wrapperOnly = default(BlueprintFeature);
                 var testWrapper = default(BlueprintAbility);
                 var occupant = default(BlueprintAbility);
@@ -1702,12 +1706,14 @@ namespace KmgLoaderCompatHarness
                     {
                         const string acquiredStem = "KMG_TurnUndead_PaladinExtra_MenuChild.Acquired";
                         const string extraStem = "KMG.TurnUndead.PaladinExtra";
-                        const string foreign = "private round-six description conflict";
+                        const string foreign = "private description conflict";
+                        const string fallback = "KMG.TurnUndead.AcquiredChannel.Description";
                         var current = LocalizationManager.CurrentPack.Strings;
                         var fast = LocalizationManager.CurrentPackFast.Strings;
                         string conflict = kind == "acquiredTextCollision" ? acquiredStem + ".Description" :
                             kind == "baseExtraDescription" ? extraStem + ".Description" :
-                            kind == "clericAcquiredDescription" ? TurnChannelFixture.ClericAcquiredConflictKey : null;
+                            (kind == "clericAcquiredDescription" || kind == "doubleFallbackCollision") ?
+                            TurnChannelFixture.ClericAcquiredConflictKey : null;
                         string vacantName = kind == "baseExtraDescription" ? extraStem + ".Name" :
                             kind == "acquiredTextCollision" ? acquiredStem + ".Name" : null;
                         if (vacantName != null)
@@ -1716,6 +1722,12 @@ namespace KmgLoaderCompatHarness
                             fast.Remove(vacantName);
                         }
                         if (conflict != null) current[conflict] = fast[conflict] = foreign;
+                        bool fallbackCollision = kind == "sharedFallbackCollision" || kind == "doubleFallbackCollision";
+                        if (fallbackCollision)
+                        {
+                            current.Remove(fallback);
+                            fast[fallback] = "foreign description in second pack only";
+                        }
 
                         Type route = blueprints.Assembly.GetType("KingmakerGunslinger.TurnUndead.TurnUndeadChannelRoute", true);
                         var oracle = Blueprint<BlueprintFeature>(OracleRevelation);
@@ -1736,11 +1748,14 @@ namespace KmgLoaderCompatHarness
                             row["conditionalTextRolledBack"] = current[conflict] == foreign &&
                                 fast[conflict] == foreign && (vacantName == null ||
                                 !current.ContainsKey(vacantName) && !fast.ContainsKey(vacantName));
-                        if (kind == "clericAcquiredDescription")
+                        if (kind == "clericAcquiredDescription" || fallbackCollision)
                         {
                             var direct = (BlueprintAbility)entries[Direct("Cleric").AssetGuid];
                             row["clericFallback"] = direct.Description;
                         }
+                        if (fallbackCollision)
+                            row["fallbackRolledBack"] = !current.ContainsKey(fallback) &&
+                                fast[fallback] == "foreign description in second pack only";
                         return registered;
                     }
                     if (kind != "changedPool") return register.Invoke(null, new object[] { library, registry });
@@ -1993,6 +2008,13 @@ namespace KmgLoaderCompatHarness
                         ((bool?)row["conditionalTextRolledBack"] != true ||
                             ((string)row["clericFallback"])?.Contains("channel's own pool") != true))
                         problems.Add(kind + ": the acquired collision changed another pack entry or left fixed text.");
+                    if (kind == "sharedFallbackCollision" && ((bool?)row["fallbackRolledBack"] != true ||
+                        ((string)row["clericFallback"])?.Contains("1 use of channel positive energy") != true))
+                        problems.Add(kind + ": an unused fallback changed a pack or the ordinary tooltip.");
+                    if (kind == "doubleFallbackCollision" && ((bool?)row["fallbackRolledBack"] != true ||
+                        (bool?)row["conditionalTextRolledBack"] != true ||
+                        ((string)row["clericFallback"])?.Contains("uses required by the acquired channel this action uses") != true))
+                        problems.Add(kind + ": the fallback conflict leaked into a pack or left the wrong price.");
                     // JValue.CreateNull: a null string assigned to a JObject becomes a String-typed token, not Null.
                     extraChildBuilt = extraChild != null;
                     row["extraChild"] = extraChild == null ? JValue.CreateNull() : (JToken)resolvable(extraChild, liveExtraChild.AssetGuid);
