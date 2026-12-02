@@ -94,7 +94,9 @@ namespace KmgLoaderCompatHarness
         {
             SilenceArea();
             Game.Instance.IsPaused = true;
-            var owner = FinalCaster("ReplacementAfterMalformedSibling", Alignment.TrueNeutral);
+            bool newControl = mode.StartsWith("provider-v11-", StringComparison.Ordinal);
+            var owner = newControl ? Game.Instance.Player.MainCharacter.Value :
+                FinalCaster("ReplacementAfterMalformedSibling", Alignment.TrueNeutral);
             var oracle = Blueprint<BlueprintCharacterClass>("32c02466b2364c8a906e6e4761175099");
             Level(owner, oracle, 2);
             owner.Stats.Charisma.BaseValue = 18;
@@ -109,7 +111,10 @@ namespace KmgLoaderCompatHarness
 
             var row = new JObject
             {
-                ["sameGuidDifferentRequirement"] = rejected != original && rejected.AssetGuid == original.AssetGuid,
+                ["sameGuidDifferentRequirement"] = rejected != null && rejected != original && rejected.AssetGuid == original.AssetGuid,
+                ["copiedRoot"] = TurnChannelFixture.GhostDeclaredRoot != null &&
+                    TurnChannelFixture.GhostDeclaredRoot != wrapper && TurnChannelFixture.GhostDeclaredRoot.AssetGuid == wrapper.AssetGuid,
+                ["exactDuplicate"] = mode == "provider-v11-duplicate-root",
                 ["withoutRealPermission"] = !owner.Descriptor.HasFact(original),
                 ["selection"] = SelectOracleTurn(owner, oracle, true, grant, wrapper),
                 ["wrapper"] = wrapper.AssetGuid
@@ -120,7 +125,18 @@ namespace KmgLoaderCompatHarness
                 .Where(ability => ability.ComponentsArray.Any(component => component.GetType().Name == "TurnUndeadChannelAccess"))
                 .Select(ability => new AbilityData(learned.Data, ability)).SingleOrDefault(ability => ability.IsVisible());
             row["selectedChild"] = action?.Blueprint.AssetGuid;
-            if ((bool?)row["sameGuidDifferentRequirement"] != true || (bool?)row["withoutRealPermission"] != true ||
+            if (newControl)
+            {
+                var choices = new JArray();
+                var menus = new JArray();
+                foreach (var step in ObserveTurnChoices(owner, pool, choices, menus, reselect: true)) yield return step;
+                row["visibleChoices"] = choices;
+                row["menus"] = menus;
+                if (choices.Count != 1 || (string)choices[0]["ability"] != action?.Blueprint.AssetGuid)
+                    problems.Add("The sole verified replacement did not produce one usable choice.");
+            }
+            if (!(bool)row["sameGuidDifferentRequirement"] && !(bool)row["copiedRoot"] && !(bool)row["exactDuplicate"] ||
+                (bool?)row["withoutRealPermission"] != true ||
                 (bool?)row["selection"]["selected"] != true || action?.IsAvailableForCast != true)
             {
                 problems.Add("The malformed sibling suppressed the admitted replacement wrapper.");

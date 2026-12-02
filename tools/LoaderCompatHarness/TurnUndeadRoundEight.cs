@@ -131,7 +131,7 @@ namespace KmgLoaderCompatHarness
             RegisterProviderWithRequirements(source, donor, permissions);
         }
 
-        private static void InstallUnlistedPair(LibraryScriptableObject library, bool includeHarm = true)
+        private static void InstallUnlistedPair(LibraryScriptableObject library, bool includeHarm = true, bool healFirst = false)
         {
             var oracle = (BlueprintFeature)library.BlueprintsByAssetId["98382c1e21e1444b9c5274f86a5d0ad4"];
             var registry = CotwRegistry();
@@ -155,8 +155,8 @@ namespace KmgLoaderCompatHarness
                 return ability;
             }
 
-            var harm = CreateDonor(templateHarm, UnlistedPairHarm, UnlistedHarmWrapper);
-            var heal = CreateDonor(templateHeal, UnlistedPairHeal, UnlistedHealWrapper);
+            var harm = CreateDonor(templateHarm, healFirst ? ApiPairHarm : UnlistedPairHarm, UnlistedHarmWrapper);
+            var heal = CreateDonor(templateHeal, healFirst ? ApiPairHeal : UnlistedPairHeal, UnlistedHealWrapper);
             var source = includeHarm ? AddGrant(library, UnlistedPairSource, oracle, harm.Parent, heal.Parent) :
                 AddGrant(library, UnlistedPairSource, oracle, heal.Parent);
             GrantFixturePool(source, pool);
@@ -235,6 +235,21 @@ namespace KmgLoaderCompatHarness
             var heal = Blueprint<BlueprintAbility>(TurnChannelFixture.ClericHeal);
             var harm = Blueprint<BlueprintAbility>(TurnChannelFixture.ClericHarm);
             var pool = heal.GetComponent<AbilityResourceLogic>().RequiredResource;
+            if (mode.StartsWith("provider-v11-extra-", StringComparison.Ordinal))
+            {
+                var extraHarm = Blueprint<BlueprintAbility>(CotwPaladinExtraHarm);
+                var extraPool = Blueprint<BlueprintAbilityResource>(CotwPaladinExtraResource);
+                return ("kmgturnextraheal", TurnChannelFixture.PaladinSource,
+                    mode.EndsWith("-write", StringComparison.Ordinal) ? CotwPaladinExtraHarm : TurnChannelFixture.PaladinExtraHeal,
+                    extraPool, "6e07413d323c48dc83e3e376658ba1f7", extraHarm.Parent);
+            }
+            if (mode.Contains("unlisted-api"))
+            {
+                var apiHarm = Blueprint<BlueprintAbility>(TurnChannelFixture.ApiPairHarm);
+                var apiPool = Blueprint<BlueprintAbilityResource>(TurnChannelFixture.UnlistedPairPool);
+                return ("kmgturnexplicitpair", TurnChannelFixture.UnlistedPairSource, apiHarm.AssetGuid,
+                    apiPool, DeriveWitnessForm(apiHarm, apiPool, apiHarm.Parent), apiHarm.Parent);
+            }
             if (mode.Contains("promoted-wrapper"))
             {
                 var wrapper = Blueprint<BlueprintAbility>(TurnChannelFixture.ArchivedStockWrapper);
@@ -310,8 +325,17 @@ namespace KmgLoaderCompatHarness
                     ? (BlueprintCharacterClass)AppDomain.CurrentDomain.GetAssemblies().Single(value => value.GetName().Name == "CallOfTheWild")
                         .GetType("CallOfTheWild.Shaman", true).GetField("shaman_class", Any).GetValue(null)
                     : Blueprint<BlueprintCharacterClass>(mode.Contains("unlisted") ? "32c02466b2364c8a906e6e4761175099" : ClericClass);
+                bool extra = mode == "provider-v11-extra-write";
+                if (extra)
+                {
+                    hero.Descriptor.Alignment.Set(Alignment.LawfulGood);
+                    levelClass = Blueprint<BlueprintCharacterClass>(ExpectedSources.Single(source => source.Kind == "Paladin").ClassGuid);
+                }
                 Level(hero, levelClass, 4);
                 hero.Descriptor.AddFact(feature);
+                if (mode == "provider-v11-unlisted-api-write")
+                    hero.Descriptor.AddFact(Blueprint<BlueprintFeature>(TurnChannelFixture.MovedUnlistedHarmSource));
+                if (extra) hero.Descriptor.AddFact(NativePaladinExtraFeat());
                 hero.Descriptor.AddFact(Feat);
                 hero.Descriptor.Resources.Restore(contract.Pool);
                 var blueprint = ResourcesLibrary.TryGetBlueprint<BlueprintAbility>(contract.Identity);
@@ -332,14 +356,15 @@ namespace KmgLoaderCompatHarness
                 row["recognized"] = blueprint?.AssetGuid;
                 row["root"] = blueprint?.Parent?.AssetGuid;
                 row["available"] = action?.IsAvailableForCast;
-                if (action?.IsAvailableForCast != true || blueprint.Parent != contract.Parent || capacity <= 3)
+                int savedUses = extra ? 1 : 3;
+                if (action?.IsAvailableForCast != true || blueprint.Parent != contract.Parent || capacity < savedUses)
                 {
                     problems.Add("The prior producer did not provide the requested usable pin and funded original pool.");
                     yield break;
                 }
-                hero.Descriptor.Resources.Spend(contract.Pool, capacity - 3);
+                hero.Descriptor.Resources.Spend(contract.Pool, capacity - savedUses);
                 hero.UISettings.SetSlot(new MechanicActionBarSlotAbility { Unit = hero, Ability = action }, TurnPinSlot);
-                if (mode == "provider-v9-unlisted-solo-write" || mode == "provider-v10-catalogued-heal-write")
+                if (mode == "provider-v9-unlisted-solo-write" || mode == "provider-v10-catalogued-heal-write" || mode == "provider-v11-unlisted-api-write")
                 {
                     var donor = Blueprint<BlueprintAbility>(contract.Donor);
                     string expected = DeriveWitnessForm(donor, contract.Pool, null);
@@ -354,6 +379,14 @@ namespace KmgLoaderCompatHarness
                     row["directPin"] = direct.Blueprint.AssetGuid;
                 }
                 hero.UISettings.SetDirty();
+                if (extra)
+                {
+                    row["nativeVariantsBeforeSave"] = new JArray(contract.Parent.GetComponent<AbilityVariants>().Variants
+                        .Where(variant => variant.AssetGuid == CotwPaladinExtraHarm || variant.AssetGuid == TurnChannelFixture.PaladinExtraHeal)
+                        .Select(variant => variant.AssetGuid));
+                    if (((JArray)row["nativeVariantsBeforeSave"]).Count != 2)
+                        problems.Add("The older Extra pin lacked one of its original native variants.");
+                }
                 row["pin"] = action.Blueprint.AssetGuid;
                 row["pool"] = contract.Pool.AssetGuid;
                 row["uses"] = hero.Descriptor.Resources.GetResourceAmount(contract.Pool);
@@ -392,16 +425,28 @@ namespace KmgLoaderCompatHarness
                 ["visible"] = before, ["menus"] = menus };
             if (savedSlots != null) row["slotsBeforeObservation"] = savedSlots;
             result["roundEightRead"] = row;
+            if (mode == "provider-v11-unlisted-api-read")
+            {
+                foreach (var step in ReadExplicitPairPins(hero, pin?.Ability, contract.Pool, contract.Identity, contract.Parent, row))
+                    yield return step;
+                yield break;
+            }
+            bool extraOnly = mode == "provider-v11-extra-read";
             bool unplaced = mode == "provider-v10-unplaced-pin-read";
             bool parentMatches = mode == "provider-v9-later-wrapper-read" || unplaced
                 ? pin?.Ability?.ConvertedFrom?.Blueprint == contract.Parent : pin?.Ability?.Blueprint?.Parent == contract.Parent;
             if ((string)row["pin"] != contract.Identity || !parentMatches ||
-                (bool?)row["available"] != true || (int)row["uses"] != 3 || before.Count != 1 || (bool?)before[0]["available"] != true)
+                (bool?)row["available"] != true || (int)row["uses"] != (extraOnly ? 1 : 3) || before.Count != 1 || (bool?)before[0]["available"] != true)
             {
                 problems.Add("The cold reader did not recover the exact pin, parent, uses and sole usable choice.");
                 yield break;
             }
 
+            if (mode == "provider-v11-unlisted-final-wrapper-read")
+            {
+                foreach (var step in ObserveUnlistedPermission(hero, pin.Ability, contract.Pool, row, wrapped: true)) yield return step;
+                yield break;
+            }
             if (mode == "provider-v8-unlisted-read" || mode == "provider-v9-unlisted-payment-read")
             {
                 if (anyAlternatives)
@@ -519,6 +564,20 @@ namespace KmgLoaderCompatHarness
             row["donorPrice"] = donor.ResourceCost;
             if (donor.ResourceCost != cost) problems.Add("The saved witness's native payment differs from the fixture contract.");
             var target = SpawnNative(Skeleton, "ReadArchivedTurnPin", NearCaster(hero, 3f, 0f));
+            var ordinaryPool = extraOnly ? Blueprint<BlueprintAbilityResource>(ExpectedSources.Single(source => source.Kind == "Paladin").Resource) : null;
+            if (extraOnly)
+            {
+                var nativeHarm = Blueprint<BlueprintAbility>(CotwPaladinExtraHarm);
+                var nativeHeal = Blueprint<BlueprintAbility>(TurnChannelFixture.PaladinExtraHeal);
+                var variants = contract.Parent.GetComponent<AbilityVariants>().Variants;
+                row["layOnHandsBefore"] = hero.Descriptor.Resources.GetResourceAmount(ordinaryPool);
+                row["nativePaymentsPresent"] = nativeHarm.GetComponent<AbilityResourceLogic>()?.RequiredResource == contract.Pool &&
+                    nativeHeal.GetComponent<AbilityResourceLogic>()?.RequiredResource == contract.Pool;
+                row["healRetained"] = variants.Contains(nativeHeal) && !variants.Contains(nativeHarm);
+                if (!(bool)row["nativePaymentsPresent"] || !(bool)row["healRetained"] ||
+                    (int)row["layOnHandsBefore"] <= 0 || (string)before[0]["ability"] != contract.Identity)
+                    problems.Add("The Extra reader did not isolate loss of the original harm variant.");
+            }
             if (unplaced)
             {
                 row["releasedChildUnplaced"] = pin.Ability.Blueprint.Parent == null;
@@ -531,6 +590,32 @@ namespace KmgLoaderCompatHarness
             yield return null;
             foreach (var step in CastAndRecordDc(hero, pin.Ability, target, EffectiveChannelDc(donor), contract.Pool, row, "cast", cost))
                 yield return step;
+            if (extraOnly)
+            {
+                row["layOnHandsAfter"] = hero.Descriptor.Resources.GetResourceAmount(ordinaryPool);
+                if (!JToken.DeepEquals(row["layOnHandsBefore"], row["layOnHandsAfter"]))
+                    problems.Add("The retained Extra pin charged Lay on Hands.");
+            }
+            if (mode == "provider-v11-unlisted-no-harm-read")
+            {
+                var learned = hero.Descriptor.Abilities.GetAbility(contract.Parent);
+                row["harmStillGranted"] = hero.Descriptor.Abilities.Enumerable.Any(fact =>
+                    fact.Blueprint == Blueprint<BlueprintAbility>(TurnChannelFixture.UnlistedHarmWrapper) ||
+                    fact.Blueprint == Blueprint<BlueprintAbility>(TurnChannelFixture.UnlistedPairHarm));
+                if ((bool)row["harmStillGranted"] || learned == null)
+                    problems.Add("The archived heal pin did not independently exercise the last surviving grant.");
+                else
+                {
+                    bool wasHidden = learned.Hidden;
+                    try
+                    {
+                        learned.Hidden = true;
+                        foreach (var step in ObserveDeniedTurn(hero, pin.Ability, target, contract.Pool, row, "deniedWithoutNativeVisibility"))
+                            yield return step;
+                    }
+                    finally { learned.Hidden = wasHidden; }
+                }
+            }
             if (unplaced)
             {
                 var saves = row["cast"]?["saves"] as JArray;
@@ -570,9 +655,9 @@ namespace KmgLoaderCompatHarness
         }
 
         private IEnumerable<object> ObserveUnlistedPermission(Kingmaker.EntitySystem.Entities.UnitEntityData hero,
-            AbilityData pin, BlueprintAbilityResource pool, JObject row)
+            AbilityData pin, BlueprintAbilityResource pool, JObject row, bool wrapped = false)
         {
-            var extra = RouteAction(TurnChannelFixture.UnlistedIndependent, "Direct");
+            var extra = RouteAction(TurnChannelFixture.UnlistedIndependent, wrapped ? "Child" : "Direct");
             var permission = Blueprint<BlueprintFeature>("a7e9503d633a4299a55bbc2f7939f00d");
             row["extraBefore"] = AcquiredDonor(hero, extra)?.IsAvailableForCast ?? false;
             var fact = hero.Descriptor.AddFact(permission);

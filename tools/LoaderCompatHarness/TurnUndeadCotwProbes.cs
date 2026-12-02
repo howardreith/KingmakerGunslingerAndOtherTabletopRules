@@ -1461,7 +1461,7 @@ namespace KmgLoaderCompatHarness
             string[] cases = mode == "provider-fallback-localization" ? new[] {
                 "sharedFallbackCollision", "doubleFallbackCollision", "acquiredTextCollision", "malformedShippedPool" } :
                 mode == "provider-v8-base-text" ? new[] { "ordinaryBaseDescription", "baseExtraDescription", "clericAcquiredDescription" } :
-                mode == "provider-v10-private" ? new[] { "healthy", "extraDirectCollision" } :
+                (mode == "provider-v10-private" || mode == "provider-v11-private") ? new[] { "healthy", "extraDirectCollision" } :
                 mode == "provider-v9-private-edges" ? new[] { "healthy", "changedPool", "brokenOrdinaryPayment", "ordinaryBaseDescription" } :
                 new[] { "healthy", "duplicateFx", "virtualPayment", "customWithoutCalculator", "brokenOrdinaryPayment", "singleClassDc", "noDc", "twoDc", "sameNameClass", "reorderedClasses", "archetypeRestriction", "unidentifiedArchetype", "registryCollision", "changedPool", "wrongHealPool", "invalidHealPool", "acquiredTextCollision",
                 "extraDirectCollision", "externalChildCollision", "externalDirectCollision", "nullDonorGuid",
@@ -1557,8 +1557,9 @@ namespace KmgLoaderCompatHarness
                 }
 
                 var baseline = new Dictionary<string, BlueprintScriptableObject>(liveEntries);
-                foreach (BlueprintScriptableObject identity in liveIdentities) baseline.Remove(identity.AssetGuid);
-                baseline.Remove(liveExtraDirect.AssetGuid);
+                foreach (var identity in liveIdentities.Concat(TurnIdentities()).Distinct())
+                    if (baseline.TryGetValue(identity.AssetGuid, out var existing) && ReferenceEquals(existing, identity))
+                        baseline.Remove(identity.AssetGuid);
                 baseline[CotwPaladinExtraHarm] = donor;
                 BlueprintAbility brokenOrdinaryDonor = null;
                 if (kind == "brokenOrdinaryPayment")

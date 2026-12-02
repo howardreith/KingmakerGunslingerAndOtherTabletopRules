@@ -72,7 +72,6 @@ namespace KingmakerGunslinger.TurnUndead
             Source = source;
             Donor = donor;
             _declaredWrapper = wrapper;
-            Wrapper = wrapper;
             RequiredFacts = requiredFacts == null ? Array.Empty<BlueprintUnitFact>() : requiredFacts.ToArray();
         }
 
@@ -106,7 +105,7 @@ namespace KingmakerGunslinger.TurnUndead
         internal string CapabilityDonorGuid { get; set; }
         internal bool PositiveHarm { get; set; }
         internal bool CotwBaseRegistration { get; set; }
-        internal HashSet<string> PreviousPairKeys { get; } = new HashSet<string>(StringComparer.Ordinal);
+        internal Dictionary<BlueprintAbility, string> SavedWrapperDonors { get; } = new Dictionary<BlueprintAbility, string>();
         internal BlueprintCharacterClass StockDcClass { get; set; }
         internal StatType StockDcStat { get; set; }
         internal IReadOnlyList<TurnUndeadChannelRoute> AlternateGrants { get; set; } =
@@ -135,41 +134,33 @@ namespace KingmakerGunslinger.TurnUndead
                     TurnUndeadBlueprints.IsRegistered(library, _declaredWrapper));
         }
 
-        internal void ResolveWrappers(LibraryScriptableObject library, BlueprintAbility[] claimedRoots = null)
+        internal BlueprintAbility[] ReadGrantRoots(LibraryScriptableObject library)
         {
             if (AppliedFacts?.FieldType != typeof(List<Fact>))
                 throw new InvalidOperationException("This Kingmaker version has no supported AddFacts ownership field.");
-            var grants = DirectGrants(Source).ToArray();
-            var wrappers = grants.Where(IsWrapper)
-                .Where(wrapper =>
-                {
-                    if (TurnUndeadBlueprints.IsRegistered(library, wrapper)) return true;
-                    TurnUndeadDiagnostics.Warning("provider.menu-unavailable", ValidatedDonorGuid +
-                        ": the granted wrapper is not the registered blueprint for its GUID.");
-                    return false;
-                })
+            return DirectGrants(Source).Where(root => root == Donor || IsWrapper(root)).Where(root =>
+            {
+                if (TurnUndeadBlueprints.IsRegistered(library, root)) return true;
+                TurnUndeadDiagnostics.Warning("provider.menu-unavailable", ValidatedDonorGuid +
+                    ": the granted root is not the registered blueprint for its GUID.");
+                return false;
+            }).ToArray();
+        }
+
+        internal void BindGrantRoots(IEnumerable<BlueprintAbility> roots)
+        {
+            var applicable = roots.ToArray();
+            _grantsDonorDirectly = applicable.Contains(Donor);
+            _wrappers = applicable.Where(root => root != Donor)
                 .OrderByDescending(wrapper => wrapper == Donor.Parent)
                 .ThenByDescending(wrapper => wrapper == _declaredWrapper)
                 .ThenBy(wrapper => wrapper.AssetGuid, StringComparer.Ordinal).ToArray();
-            bool competing = claimedRoots != null;
-            bool declaredDirect = _declaredWrapper == Donor;
-            bool grantedDeclaredWrapper = wrappers.Contains(_declaredWrapper);
-            if (competing && _declaredWrapper != null &&
-                (declaredDirect ? !grants.Contains(Donor) : !grantedDeclaredWrapper))
-                throw new InvalidOperationException("The declared root has no verified grant on this acquisition path.");
-            bool scopedWrapper = grantedDeclaredWrapper && (competing || RequiredFacts.Length != 0);
-            if (scopedWrapper)
-                _wrappers = new[] { _declaredWrapper };
-            else if (competing)
-                _wrappers = declaredDirect ? Array.Empty<BlueprintAbility>() : wrappers.Except(claimedRoots).ToArray();
-            else
-                _wrappers = wrappers;
-            _grantsDonorDirectly = !scopedWrapper && grants.Contains(Donor) &&
-                (!competing || declaredDirect || !claimedRoots.Contains(Donor));
             Wrapper = _wrappers.FirstOrDefault();
-            if (Wrapper == null && !_grantsDonorDirectly)
-                throw new InvalidOperationException("The source has no verified AddFacts grant of this donor or a live wrapper.");
         }
+
+        // A null wrapper denotes a verified direct grant and its lack of wrapper checks.
+        internal IEnumerable<BlueprintAbility> NativePermissionRoots =>
+            _grantsDonorDirectly ? _wrappers.Concat(new BlueprintAbility[] { null }) : _wrappers;
 
         private bool IsWrapper(BlueprintAbility ability)
         {

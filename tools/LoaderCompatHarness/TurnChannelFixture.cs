@@ -134,6 +134,11 @@ namespace KmgLoaderCompatHarness
             if (roundTenMode != null && roundTenMode != "provider-v10-private")
                 harmony.Patch(load, postfix: new HarmonyMethod(AccessTools.Method(typeof(TurnChannelFixture), nameof(InstallRoundTen)))
                     { prioritiy = Priority.Last });
+            roundElevenMode = request.Steps.Select(step => step.Match).FirstOrDefault(match =>
+                match?.StartsWith("provider-v11-", StringComparison.Ordinal) == true);
+            if (roundElevenMode != null && roundElevenMode != "provider-v11-private")
+                harmony.Patch(load, postfix: new HarmonyMethod(AccessTools.Method(typeof(TurnChannelFixture), nameof(InstallRoundEleven)))
+                    { prioritiy = Priority.Last });
             if (roundEightMode != null && roundEightMode != "provider-v8-base-text" && roundEightMode != "provider-v8-wrapper-clone")
                 harmony.Patch(load, postfix: new HarmonyMethod(AccessTools.Method(typeof(TurnChannelFixture), nameof(InstallRoundEight)))
                     { prioritiy = Priority.Last });
