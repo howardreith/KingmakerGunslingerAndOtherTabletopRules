@@ -207,8 +207,18 @@ namespace KmgLoaderCompatHarness
             yield break;
         }
 
-        private IEnumerable<object> ObserveTurnChoices(UnitEntityData unit, BlueprintAbilityResource pool, JArray rows)
+        private IEnumerable<object> ObserveTurnChoices(UnitEntityData unit, BlueprintAbilityResource pool, JArray rows,
+            JArray inspectedMenus = null, bool reselect = false)
         {
+            if (reselect)
+            {
+                // The native palette keeps its cached slots when only an ability's
+                // visibility changes. Rebuild them through the normal selection path.
+                SelectionFixture.Set("empty");
+                yield return null;
+                SelectionFixture.Set("main");
+                for (int frame = 0; frame < 20; frame++) yield return null;
+            }
             var group = ActionBarManager.Instance?.Group.GroupElements.SingleOrDefault(
                 value => value.SlotType == ActionBarSlotType.ActivatableAbility);
             if (group == null || SelectionManager.Instance.GetSingleSelectedUnit() != unit)
@@ -232,8 +242,15 @@ namespace KmgLoaderCompatHarness
                 foreach (var fact in unit.Descriptor.Abilities.Enumerable)
                 {
                     if (!fact.Active) continue;
+                    var variants = fact.Blueprint.GetComponent<AbilityVariants>();
+                    bool inspect = variants?.Variants?.Any(ability =>
+                        ability.GetComponent<AbilityResourceLogic>()?.RequiredResource == pool) == true;
                     var slot = PaletteSlot(group, fact.Blueprint);
-                    if (slot == null) continue;
+                    if (slot == null)
+                    {
+                        if (inspect) inspectedMenus?.Add(new JObject { ["wrapper"] = fact.Blueprint.AssetGuid, ["drawn"] = false });
+                        continue;
+                    }
                     var direct = SlotAbility(slot);
                     if (IsTurn(direct))
                     {
@@ -241,14 +258,14 @@ namespace KmgLoaderCompatHarness
                         row["wrapper"] = null;
                         rows.Add(row);
                     }
-                    var variants = fact.Blueprint.GetComponent<AbilityVariants>();
-                    if (variants?.Variants?.Any(child => child.GetComponent<AbilityResourceLogic>()?.RequiredResource == pool &&
-                        child.GetComponents<IAbilityVisibilityProvider>().Any(value => value.GetType().Name == "TurnUndeadChannelAccess")) != true)
-                        continue;
+                    if (!inspect) continue;
                     slot.OnToggleGroupClick();
                     for (int frame = 0; frame < 20; frame++) yield return null;
                     menu = (ActionBarSpellsGroup)Member(slot, "SubGroup");
-                    foreach (var action in MenuRows(menu).Select(SlotAbility).Where(IsTurn))
+                    var visible = MenuRows(menu).Select(SlotAbility).Where(IsTurn).ToArray();
+                    inspectedMenus?.Add(new JObject { ["wrapper"] = fact.Blueprint.AssetGuid, ["drawn"] = true,
+                        ["turnChoices"] = visible.Length });
+                    foreach (var action in visible)
                     {
                         var row = ObservePaletteAction(action);
                         row["wrapper"] = fact.Blueprint.AssetGuid;
@@ -321,24 +338,30 @@ namespace KmgLoaderCompatHarness
             var slot = unit.UISettings.GetSlot(TurnPinSlot, unit) as MechanicActionBarSlotAbility;
             var permission = Blueprint<BlueprintFeature>(TurnChannelFixture.AddedOraclePermission);
             var before = new JArray();
-            foreach (var step in ObserveTurnChoices(unit, pool, before)) yield return step;
+            var beforeMenus = new JArray();
+            foreach (var step in ObserveTurnChoices(unit, pool, before, beforeMenus)) yield return step;
             var row = new JObject { ["pin"] = slot?.Ability?.Blueprint?.AssetGuid,
                 ["pinUsable"] = slot?.Ability?.IsAvailableForCast, ["uses"] = unit.Descriptor.Resources.GetResourceAmount(pool),
-                ["before"] = before, ["extraAvailableBefore"] = AcquiredDonor(unit, extra)?.IsAvailableForCast ?? false };
+                ["before"] = before, ["menusBefore"] = beforeMenus, ["extraAvailableBefore"] = AcquiredDonor(unit, extra)?.IsAvailableForCast ?? false };
             result["pairedRegistry"] = row;
             var applied = unit.Descriptor.AddFact(permission);
             var after = new JArray();
             try
             {
-                foreach (var step in ObserveTurnChoices(unit, pool, after)) yield return step;
+                row["extraDataVisibleBeforeReselect"] = AcquiredDonor(unit, extra)?.IsVisible();
+                var afterMenus = new JArray();
+                foreach (var step in ObserveTurnChoices(unit, pool, after, afterMenus, reselect: true)) yield return step;
                 row["after"] = after;
+                row["menusAfter"] = afterMenus;
                 row["extraAvailableAfter"] = AcquiredDonor(unit, extra)?.IsAvailableForCast;
                 row["independent"] = extra.AssetGuid;
             }
             finally { unit.Descriptor.RemoveFact(applied); }
             var lost = new JArray();
-            foreach (var step in ObserveTurnChoices(unit, pool, lost)) yield return step;
+            var lostMenus = new JArray();
+            foreach (var step in ObserveTurnChoices(unit, pool, lost, lostMenus, reselect: true)) yield return step;
             row["afterLoss"] = lost;
+            row["menusAfterLoss"] = lostMenus;
             row["extraAvailableAfterLoss"] = AcquiredDonor(unit, extra)?.IsAvailableForCast ?? false;
             bool OriginalOnly(JArray choices) => choices.Count == 1 &&
                 (string)choices[0]["ability"] == original.AssetGuid && (bool)choices[0]["available"];
