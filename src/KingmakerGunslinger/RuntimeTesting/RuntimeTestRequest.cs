@@ -173,10 +173,20 @@ namespace KingmakerGunslinger.RuntimeTesting
         internal static string Sprint32ReviewPhase(RuntimeTestRequest request)
         {
             if (request == null || request.Scenario != RuntimeTestScenarioCatalog.DisposableExpandedSummoningSprint32NativeReview ||
-                request.Parameters == null || request.Parameters.Count != 1 ||
+                request.Parameters == null ||
                 request.Parameters["reviewPhase"]?.Type != JTokenType.String) return null;
             string phase = (string)request.Parameters["reviewPhase"];
-            return ExpandedSummoningNativeProfilePolicy.Sprint32Phase(phase) ? phase : null;
+            if (!ExpandedSummoningNativeProfilePolicy.Sprint32Phase(phase)) return null;
+            return request.Parameters.Count == 1 || KytonCleanupControl(request, phase) != null ? phase : null;
+        }
+
+        internal static string KytonCleanupControl(RuntimeTestRequest request, string phase)
+        {
+            if (request == null || request.Scenario != RuntimeTestScenarioCatalog.DisposableExpandedSummoningSprint32NativeReview ||
+                request.Parameters?["cleanupControl"]?.Type != JTokenType.String) return null;
+            string control = (string)request.Parameters["cleanupControl"];
+            return ExpandedSummoningNativeProfilePolicy.KytonCleanupControlAllowed(
+                phase, control, request.ExitAfterCompletion, request.Parameters.Count) ? control : null;
         }
         internal static string Sprints30And31ReviewPhase(RuntimeTestRequest request)
         {

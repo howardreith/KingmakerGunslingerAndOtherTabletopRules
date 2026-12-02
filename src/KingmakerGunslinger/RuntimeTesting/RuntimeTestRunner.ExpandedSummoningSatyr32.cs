@@ -800,7 +800,8 @@ namespace KingmakerGunslinger.RuntimeTesting
             foreach (int frame in ReviewSatyr32Control(fixture, true, true, turnBased)) yield return frame;
         }
 
-        private void CreateSprint32TurnHostile(ExpandedSummoningCorrectionFixture fixture)
+        private void CreateSprint32TurnHostile(ExpandedSummoningCorrectionFixture fixture,
+            KytonSetupProbe probe = KytonSetupProbe.None)
         {
             if (fixture.Hostile != null || fixture.HostileBlueprint != null || fixture.OwnedHostileFaction != null)
                 throw new InvalidOperationException("Sprint32 turn target is already owned.");
@@ -822,6 +823,15 @@ namespace KingmakerGunslinger.RuntimeTesting
             var target = Game.Instance.EntityCreator.SpawnUnit(blueprint,
                 fixture.Caster.Position + Vector3.forward * 40f, Quaternion.identity, fixture.Scene);
             fixture.Hostile = target;
+            if (probe == KytonSetupProbe.QueuedOutdoorTarget)
+            {
+                if (target == null || target.IsInState || target.View == null ||
+                    !ReferenceEquals(target.View.Data, target) ||
+                    !fixture.IntakeGame.EntityCreator.CreationQueue.Any(entry =>
+                        ReferenceEquals(entry.Entity, target) && ReferenceEquals(entry.State, fixture.Scene)))
+                    throw new InvalidOperationException("The outdoor target did not reach its queued, unregistered boundary.");
+                throw new KytonSetupProbeFailure(probe);
+            }
             target.Stats.HitPoints.BaseValue = 100000;
             fixture.HostileSize = target.Descriptor.State.Size;
             fixture.HostileDamage = target.Descriptor.Damage;

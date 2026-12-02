@@ -496,6 +496,14 @@ namespace KingmakerGunslinger.RuntimeTesting
             return removed;
         }
 
+        internal static bool KytonCleanupControlAllowed(string phase, string control, bool exitAfterCompletion, int parameterCount)
+        {
+            return exitAfterCompletion && parameterCount == 2 &&
+                (phase == TabletopS4KytonOutdoorPhase && control == "queued-target" ||
+                 phase == TabletopS4KytonDaylightIdlePhase &&
+                 (control == "iterator-same-world" || control == "iterator-replacement" || control == "residual-ownership"));
+        }
+
         internal sealed class KytonComparisonOwnership
         {
             private readonly string _phase;

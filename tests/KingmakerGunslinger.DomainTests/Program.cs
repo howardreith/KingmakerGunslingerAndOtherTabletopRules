@@ -1202,7 +1202,7 @@ namespace KingmakerGunslinger.DomainTests
             Case("expanded-summoning.sprint34-kyton-clock-cleanup-owner", KytonDaylightOwnershipTests.ClockCleanupPreservesReplacement),
             Case("expanded-summoning.sprint34-kyton-partial-setup-cleanup", KytonDaylightOwnershipTests.PartialSetupReleasesOwnedResources),
             Case("expanded-summoning.sprint34-kyton-queued-caster", KytonDaylightOwnershipTests.WithdrawsOnlyTheQueuedCaster),
-            Case("expanded-summoning.sprint34-kyton-iterator-cleanup-world", KytonDaylightOwnershipTests.IteratorTeardownRefusesReplacementDestroyer),
+            Case("expanded-summoning.sprint34-kyton-cleanup-control-admission", KytonDaylightOwnershipTests.CleanupControlsRequireMatchingPhaseAndDisposableExit),
             Case("expanded-summoning.sprint34-kyton-foreign-input", KytonDaylightOwnershipTests.ForeignInputDoesNotResumeTheObserver),
             Case("expanded-summoning.sprint35-public-routes", InfernalRules35Tests.HiddenRoutesHaveExactScopeAndQuantity),
             Case("expanded-summoning.sprint35-contact-predicates", InfernalRules35Tests.ContactPredicatesStayDistinct),

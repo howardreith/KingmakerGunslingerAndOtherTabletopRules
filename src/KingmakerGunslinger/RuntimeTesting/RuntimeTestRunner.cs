@@ -22029,19 +22029,34 @@ namespace KingmakerGunslinger.RuntimeTesting
         }
 
         private static void DisposeExpandedSummoningUnits(
-            List<UnitEntityData> created, IEnumerable<UnitEntityData> units,
-            ExpandedSummoningCorrectionFixture fixture = null)
+            List<UnitEntityData> created, IEnumerable<UnitEntityData> units)
         {
             foreach (UnitEntityData unit in units.ToArray())
             {
                 CleanupExpandedSummoningUnit(unit);
                 created.Remove(unit);
             }
-            if (fixture?.OwnedSummonCapture == null)
+            Game.Instance.EntityDestroyer.Tick();
+            Game.Instance.EntityDestroyer.Tick();
+        }
+
+        private static void DisposeKytonFixtureSummons(
+            ExpandedSummoningCorrectionFixture fixture, IEnumerable<UnitEntityData> units)
+        {
+            if (!CanUseKytonFixtureWorld(fixture))
             {
-                Game.Instance.EntityDestroyer.Tick();
-                Game.Instance.EntityDestroyer.Tick();
+                fixture.KytonIteratorSkippedRetirement = true;
                 return;
+            }
+            RememberKytonFixtureEffects(fixture);
+            foreach (UnitEntityData unit in units.ToArray())
+            {
+                if (!CanUseKytonFixtureWorld(fixture)) return;
+                if (unit == null || !fixture.Created.Any(owned => ReferenceEquals(owned, unit)))
+                    throw new InvalidOperationException("Kyton teardown was given a summon outside its owned roster.");
+                CleanupExpandedSummoningUnit(unit);
+                fixture.KytonRetiredSummons.Add(unit);
+                fixture.Created.Remove(unit);
             }
             for (int pass = 0; pass < 2; pass++)
             {
@@ -22142,7 +22157,8 @@ namespace KingmakerGunslinger.RuntimeTesting
         }
 
         private static void DrainExpandedSummoningDestroyQueue(
-            object sceneEntities, object[] expected, Func<bool> tickOwned = null)
+            object sceneEntities, object[] expected, Func<bool> tickOwned = null,
+            Func<object, bool> ownsResidual = null)
         {
             bool Tick()
             {
@@ -22170,6 +22186,12 @@ namespace KingmakerGunslinger.RuntimeTesting
                 value => expected == null || !expected.Any(prior =>
                     ReferenceEquals(prior, value))).ToArray())
             {
+                if (ownsResidual != null)
+                {
+                    if (ownsResidual(value) && value is Kingmaker.EntitySystem.EntityDataBase owned)
+                        owned.Destroy();
+                    continue;
+                }
                 AreaEffectEntityData area = value as AreaEffectEntityData;
                 UnitEntityData source = area == null || area.Context == null ?
                     null : area.Context.MaybeCaster;

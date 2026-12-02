@@ -114,7 +114,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                 _runner=runner;_game=Game.Instance;_purpose=purpose;
                 var admission=new JObject {
                     ["exactReview"]=runner._request.ExitAfterCompletion && (runner.IsSummonCleanup2Review ||
-                        (runner.IsSprint32Review && runner._request.Parameters?.Count == 1 &&
+                        (runner.IsSprint32Review &&
                         RuntimeTestRequestParser.Sprint32ReviewPhase(runner._request) == purpose &&
                         ExpandedSummoningNativeProfilePolicy.Sprint32NativeDefaultPhase(purpose))),
                     ["ownedFixture"]=fixture?.Caster!=null && fixture.Caster.Blueprint==fixture.CasterBlueprint &&

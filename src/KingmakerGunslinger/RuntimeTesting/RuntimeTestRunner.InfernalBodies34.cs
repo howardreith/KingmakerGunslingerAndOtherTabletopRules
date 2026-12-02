@@ -135,12 +135,17 @@ namespace KingmakerGunslinger.RuntimeTesting
                             if (!isolated) throw new InvalidOperationException("Sibling chain ownership changed during motion.");
                         }
                     } finally {
-                        foreach (var owner in owners.Where(value => !value.Destroyed && value.IsInState)) {
-                            owner.Commands.InterruptAll(command => true); owner.Commands.RemoveFinishedAndUpdateQueue();
-                            if (owner.IsInCombat) owner.LeaveCombat();
+                        var active = owners.Where(value =>
+                            value != null && !value.Destroyed && value.IsInState).ToArray();
+                        if (!kytonOnly || CanUseKytonFixtureWorld(fixture))
+                        {
+                            foreach (var owner in active) {
+                                owner.Commands.InterruptAll(command => true); owner.Commands.RemoveFinishedAndUpdateQueue();
+                                if (owner.IsInCombat) owner.LeaveCombat();
+                            }
+                            if (kytonOnly) DisposeKytonFixtureSummons(fixture, active);
+                            else DisposeExpandedSummoningUnits(fixture.Created, active);
                         }
-                        DisposeExpandedSummoningUnits(fixture.Created, owners.Where(value =>
-                            value != null && !value.Destroyed && value.IsInState).ToArray(), fixture);
                     }
                     for (int frame = 0; frame < 16; frame++) yield return 0;
                     bool clean = owners.All(value => value.Destroyed && !value.IsInState) && resources.All(value => value == null) &&

@@ -233,36 +233,25 @@ namespace KingmakerGunslinger.DomainTests
                 "Only the exact owned actor and scene entry are withdrawn, preserving the order of unrelated creation entries.");
         }
 
-        internal static void IteratorTeardownRefusesReplacementDestroyer()
+        internal static void CleanupControlsRequireMatchingPhaseAndDisposableExit()
         {
-            foreach (bool changeWorld in new[] { false, true })
+            string daylight = ExpandedSummoningNativeProfilePolicy.TabletopS4KytonDaylightIdlePhase;
+            string outdoor = ExpandedSummoningNativeProfilePolicy.TabletopS4KytonOutdoorPhase;
+            foreach (string control in new[] { "iterator-same-world", "iterator-replacement", "residual-ownership", "queued-target" })
             {
-                object admitted = new object(), current = admitted;
-                int originalPending = 1, replacementPending = 1, hooks = 1;
-                bool? ticked = null;
-                IEnumerable<int> Observe()
-                {
-                    try { yield return 0; }
-                    finally
-                    {
-                        ticked = ExpandedSummoningNativeProfilePolicy.TickFixtureDestroyer(
-                            () => ReferenceEquals(admitted, current), () =>
-                            {
-                                if (ReferenceEquals(admitted, current)) originalPending--;
-                                else replacementPending--;
-                            });
-                        hooks--;
-                    }
-                }
-                using (var observer = Observe().GetEnumerator())
-                {
-                    Assertions.True(observer.MoveNext(), "The observer is active before teardown.");
-                    if (changeWorld) current = new object();
-                }
-                Assertions.True(ticked == !changeWorld && replacementPending == 1 &&
-                    originalPending == (changeWorld ? 1 : 0) && hooks == 0,
-                    "Iterator teardown ticks the owned queue only, retains the refusal and releases its observer hook.");
+                string phase = control == "queued-target" ? outdoor : daylight;
+                Assertions.True(ExpandedSummoningNativeProfilePolicy.KytonCleanupControlAllowed(phase, control, true, 2),
+                    "The exact disposable cleanup control is admitted with its own phase.");
+                Assertions.False(ExpandedSummoningNativeProfilePolicy.KytonCleanupControlAllowed(
+                        phase == daylight ? outdoor : daylight, control, true, 2),
+                    "The other phase cannot select this cleanup control.");
+                Assertions.False(ExpandedSummoningNativeProfilePolicy.KytonCleanupControlAllowed(phase, control, false, 2),
+                    "A cleanup control cannot run without the required disposable exit.");
+                Assertions.False(ExpandedSummoningNativeProfilePolicy.KytonCleanupControlAllowed(phase, control, true, 3),
+                    "Additional parameters cannot accompany the exact cleanup control.");
             }
+            Assertions.False(ExpandedSummoningNativeProfilePolicy.KytonCleanupControlAllowed(daylight, "unknown", true, 2),
+                "Unknown cleanup controls cannot select a runtime route.");
         }
 
         internal static void ForeignInputDoesNotResumeTheObserver()

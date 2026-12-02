@@ -97,6 +97,13 @@ namespace KingmakerGunslinger.RuntimeTesting
                     Sprint28SetBrainActivePreservingActions(owner, false);
                     owner.Commands.InterruptAll(command => true);
                     owner.Commands.RemoveFinishedAndUpdateQueue();
+                    string control = RuntimeTestRequestParser.KytonCleanupControl(_request, phase);
+                    if (control != null)
+                    {
+                        fixture.KytonIteratorAtCleanupControl = true;
+                        yield return 0;
+                        throw new InvalidOperationException("The production Kyton iterator was not disposed at its control boundary.");
+                    }
                     // Native summon entry and the first appearance settle before fixture placement.
                     foreach (int frame in WaitPresentation32(mode, () => owner.View != null &&
                         EntityFadedIn(owner) && DissolveAmount(owner) <= MotionReviewIntactDissolve &&
@@ -120,9 +127,13 @@ namespace KingmakerGunslinger.RuntimeTesting
                 }
                 finally
                 {
-                    RuntimeTestResultWriter.WriteAtomic(Path.Combine(_request.EvidenceDirectory,
-                        "kyton-s4-daylight-idle.json"), record.ToString(Formatting.Indented));
-                    DisposeExpandedSummoningUnits(fixture.Created, new[] { owner }, fixture);
+                    try
+                    {
+                        if (!fixture.KytonIteratorAtCleanupControl)
+                            RuntimeTestResultWriter.WriteAtomic(Path.Combine(_request.EvidenceDirectory,
+                                "kyton-s4-daylight-idle.json"), record.ToString(Formatting.Indented));
+                    }
+                    finally { DisposeKytonFixtureSummons(fixture, new[] { owner }); }
                 }
             }
             finally { mode.Release(restorePause: _kytonComparisonMode.Current("daylight cleanup")); }
@@ -220,7 +231,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                     ["area"] = Game.Instance.CurrentlyLoadedArea?.AssetGuid, ["frames"] = frames };
                 RuntimeTestResultWriter.WriteAtomic(Path.Combine(_request.EvidenceDirectory,
                     "kyton-s4-interior.json"), receipt.ToString(Formatting.Indented));
-                DisposeExpandedSummoningUnits(fixture.Created, new[] { owner }, fixture);
+                DisposeKytonFixtureSummons(fixture, new[] { owner });
             }
         }
 

@@ -76,6 +76,7 @@ namespace KingmakerGunslinger.RuntimeTesting
             internal readonly Dictionary<UnitEntityData, Kingmaker.EntitySystem.SceneEntitiesState>
                 OriginalAreas = new Dictionary<UnitEntityData, Kingmaker.EntitySystem.SceneEntitiesState>();
             internal object[] ExactStart;
+            internal object[] KytonSceneBefore;
             internal MethodInfo SummonRuleMethod;
             internal Game IntakeGame;
             internal Player IntakePlayer;
@@ -85,7 +86,11 @@ namespace KingmakerGunslinger.RuntimeTesting
             internal string OwnedSummonCaptureId;
             internal bool SummonCaptureAttempted;
             internal bool DestroyerOwnershipLost;
+            internal bool KytonIteratorAtCleanupControl;
+            internal bool KytonIteratorSkippedRetirement;
             internal readonly List<UnitEntityData> Created = new List<UnitEntityData>();
+            internal readonly List<UnitEntityData> KytonRetiredSummons = new List<UnitEntityData>();
+            internal readonly HashSet<AreaEffectEntityData> KytonOwnedEffects = new HashSet<AreaEffectEntityData>();
             // Sprint 7 recovery C3 (R1-F1): units whose retirement the Sprint 7 effects phase already requested (whether the
             // request threw or returned); they stay owned and accounted for, and this teardown does not request them again.
             internal readonly List<UnitEntityData> RetirementAttempted = new List<UnitEntityData>();
@@ -99,7 +104,7 @@ namespace KingmakerGunslinger.RuntimeTesting
             internal int HostileDamage;
         }
 
-        private enum KytonSetupProbe { None, AfterHook, QueuedCaster }
+        private enum KytonSetupProbe { None, AfterHook, QueuedCaster, QueuedOutdoorTarget }
 
         private sealed class KytonSetupProbeFailure : Exception
         {
@@ -149,6 +154,11 @@ namespace KingmakerGunslinger.RuntimeTesting
             bool kyton = _kytonComparisonMode != null;
             if (kyton && _expandedSummoningRuleCaptureActive)
                 throw new InvalidOperationException("Another summon-rule capture is already active.");
+            if (kyton)
+            {
+                fixture.SceneEntities = fixture.Scene.AllEntityData;
+                fixture.KytonSceneBefore = SnapshotReferences(fixture.SceneEntities);
+            }
             Func<ExpandedSummoningCorrectionFixture> construct = () =>
             {
                 if (kyton)
@@ -300,15 +310,21 @@ namespace KingmakerGunslinger.RuntimeTesting
             bool kyton = fixture.OwnedSummonCapture != null;
             try
             {
-                foreach (UnitEntityData unit in Sprint7ObserverPolicy.FixtureTeardownCandidates(fixture.Created, fixture.RetirementAttempted))
-                    CleanupExpandedSummoningUnit(unit);
-                if (fixture.Hostile != null && !fixture.Hostile.Destroyed)
-                    fixture.Hostile.Destroy();
-                if (fixture.HostileBlueprint != null)
-                    UnityEngine.Object.Destroy(fixture.HostileBlueprint);
-                if (fixture.SceneEntities != null && fixture.ExactStart != null)
-                    DrainExpandedSummoningDestroyQueue(fixture.SceneEntities, fixture.ExactStart,
-                        kyton ? (Func<bool>)(() => TryTickKytonFixtureDestroyer(fixture)) : null);
+                if (!kyton || CanUseKytonFixtureWorld(fixture))
+                {
+                    if (kyton) RememberKytonFixtureEffects(fixture);
+                    foreach (UnitEntityData unit in Sprint7ObserverPolicy.FixtureTeardownCandidates(fixture.Created, fixture.RetirementAttempted))
+                        CleanupExpandedSummoningUnit(unit);
+                }
+                if (!kyton)
+                {
+                    if (fixture.Hostile != null && !fixture.Hostile.Destroyed)
+                        fixture.Hostile.Destroy();
+                    if (fixture.HostileBlueprint != null)
+                        UnityEngine.Object.Destroy(fixture.HostileBlueprint);
+                    if (fixture.SceneEntities != null && fixture.ExactStart != null)
+                        DrainExpandedSummoningDestroyQueue(fixture.SceneEntities, fixture.ExactStart);
+                }
             }
             finally
             {
@@ -344,22 +360,28 @@ namespace KingmakerGunslinger.RuntimeTesting
                             _context.Harmony.Unpatch(fixture.SummonRuleMethod, HarmonyPatchType.All, _context.ModId);
                     }
                     catch (Exception error) { hookReleaseError = error; }
+                    if (hookReleaseError == null) fixture.SummonCaptureAttempted = false;
                 }
                 // Destroy only actors actually owned by this fixture. An
                 // unexpected new native unit is a failed census, not permission
                 // to destroy it. Never infer ownership from a missing snapshot.
-                int withdrawn = 0;
-                bool queuePreserved = true, queuedCasterAbsent = true, queuedViewRetired = true;
+                int withdrawnCaster = 0, withdrawnTarget = 0;
+                bool queuePreserved = true, queuedCasterAbsent = true, queuedTargetAbsent = true;
+                bool queuedViewRetired = true;
                 IList<Kingmaker.Controllers.EntityCreationController.CreateEntry> queue = null;
                 Kingmaker.Controllers.EntityCreationController.CreateEntry[] otherCreations = null;
-                if (partial && fixture.OwnedSummonCapture != null && fixture.Caster != null)
+                if (kyton)
                 {
                     queue = fixture.IntakeGame.EntityCreator.CreationQueue as IList<Kingmaker.Controllers.EntityCreationController.CreateEntry>
                         ?? throw new InvalidOperationException("The installed native creation list is unavailable.");
-                    otherCreations = queue.Where(entry => !ReferenceEquals(entry.Entity, fixture.Caster) ||
-                        !ReferenceEquals(entry.State, fixture.Scene)).ToArray();
-                    withdrawn = ExpandedSummoningNativeProfilePolicy.RemoveOwnedCreation(queue, fixture.Caster, fixture.Scene,
-                        entry => entry.Entity, entry => entry.State);
+                    otherCreations = queue.Where(entry => !ReferenceEquals(entry.State, fixture.Scene) ||
+                        (!ReferenceEquals(entry.Entity, fixture.Caster) && !ReferenceEquals(entry.Entity, fixture.Hostile))).ToArray();
+                    if (fixture.Caster != null)
+                        withdrawnCaster = ExpandedSummoningNativeProfilePolicy.RemoveOwnedCreation(queue, fixture.Caster,
+                            fixture.Scene, entry => entry.Entity, entry => entry.State);
+                    if (fixture.Hostile != null)
+                        withdrawnTarget = ExpandedSummoningNativeProfilePolicy.RemoveOwnedCreation(queue, fixture.Hostile,
+                            fixture.Scene, entry => entry.Entity, entry => entry.State);
                 }
                 foreach (UnitEntityData unit in fixture.Created.Concat(
                     new[] { fixture.Caster, fixture.Hostile })
@@ -367,41 +389,58 @@ namespace KingmakerGunslinger.RuntimeTesting
                         !fixture.UnitsBefore.Any(prior => ReferenceEquals(prior, value)))
                     .Distinct().ToArray())
                 {
-                    if (unit.IsInState) unit.Destroy();
+                    if (kyton && queue.Any(entry => ReferenceEquals(entry.Entity, unit)))
+                        continue;
+                    if (unit.IsInState)
+                    {
+                        if (!kyton || CanUseKytonFixtureWorld(fixture)) unit.Destroy();
+                    }
                     else
                     {
-                        var view = partial && withdrawn > 0 && ReferenceEquals(unit, fixture.Caster) ? unit.View : null;
-                        bool ownsView = view != null && ReferenceEquals(view.Data, unit);
-                        unit.Dispose();
-                        if (ownsView)
-                        {
-                            if (view != null)
-                            {
-                                var viewObject = view.gameObject;
-                                viewObject.SetActive(false);
-                                queuedViewRetired = !viewObject.activeSelf;
-                                UnityEngine.Object.Destroy(viewObject);
-                            }
-                            queuedViewRetired &= unit.View == null;
-                        }
-                        else if (view != null) queuedViewRetired = false;
+                        if (kyton) queuedViewRetired &= RetireUnregisteredKytonActor(unit);
+                        else unit.Dispose();
                     }
                 }
-                if (!partial || (fixture.Caster != null && (withdrawn == 0 || fixture.Caster.IsInState)))
+                if (kyton)
                 {
-                    if (kyton) TryTickKytonFixtureDestroyer(fixture);
-                    else fixture.IntakeGame.EntityDestroyer.Tick();
+                    if ((fixture.Caster != null && fixture.Caster.IsInState) ||
+                        (fixture.Hostile != null && fixture.Hostile.IsInState) || fixture.Created.Count != 0 ||
+                        fixture.KytonRetiredSummons.Count != 0 || fixture.KytonOwnedEffects.Count != 0)
+                    {
+                        DrainExpandedSummoningDestroyQueue(fixture.SceneEntities, fixture.KytonSceneBefore,
+                            () => TryTickKytonFixtureDestroyer(fixture),
+                            value => value is AreaEffectEntityData effect &&
+                                (fixture.KytonOwnedEffects.Contains(effect) || KytonFixtureOwnsEffect(fixture, effect)));
+                    }
+                }
+                else if (!partial || fixture.Caster != null)
+                {
+                    fixture.IntakeGame.EntityDestroyer.Tick();
                 }
                 if (queue != null)
                 {
                     queuePreserved = queue.SequenceEqual(otherCreations);
                     queuedCasterAbsent = !queue.Any(entry => ReferenceEquals(entry.Entity, fixture.Caster));
+                    queuedTargetAbsent = !queue.Any(entry => ReferenceEquals(entry.Entity, fixture.Hostile));
                 }
+                object[] sceneAfter = kyton ? SnapshotReferences(fixture.SceneEntities) : null;
+                bool sceneExact = !kyton || SameReferences(fixture.KytonSceneBefore, sceneAfter);
+                bool casterAbsent = fixture.Caster == null ||
+                    (!ContainsReference(fixture.AllUnits, fixture.Caster) &&
+                        (!kyton || !ContainsReference(sceneAfter, fixture.Caster)));
+                bool targetAbsent = fixture.Hostile == null ||
+                    (!ContainsReference(fixture.AllUnits, fixture.Hostile) &&
+                        (!kyton || !ContainsReference(sceneAfter, fixture.Hostile)));
                 // An optional private fixture faction outlives all of its actors.
                 // Ordinary correction fixtures borrow their faction and leave this null.
-                if (fixture.OwnedHostileFaction != null)
-                    UnityEngine.Object.Destroy(fixture.OwnedHostileFaction);
-                if (fixture.CasterBlueprint != null)
+                if (!kyton || (queuedTargetAbsent && targetAbsent && queuedViewRetired))
+                {
+                    if (kyton && fixture.HostileBlueprint != null)
+                        UnityEngine.Object.Destroy(fixture.HostileBlueprint);
+                    if (fixture.OwnedHostileFaction != null)
+                        UnityEngine.Object.Destroy(fixture.OwnedHostileFaction);
+                }
+                if (fixture.CasterBlueprint != null && (!kyton || (queuedCasterAbsent && casterAbsent && queuedViewRetired)))
                     UnityEngine.Object.Destroy(fixture.CasterBlueprint);
                 object[] unitsAfter = SnapshotReferences(fixture.AllUnits);
                 object[] partyAfter = SnapshotReferences(fixture.Party);
@@ -428,18 +467,28 @@ namespace KingmakerGunslinger.RuntimeTesting
                     ["areaChanges"] = new JArray(areaChanges),
                     ["captureHookReleased"] = hookReleaseError == null,
                     ["captureActive"] = _expandedSummoningRuleCaptureActive,
-                    ["pendingCasterEntriesWithdrawn"] = withdrawn,
+                    ["pendingCasterEntriesWithdrawn"] = withdrawnCaster,
+                    ["pendingTargetEntriesWithdrawn"] = withdrawnTarget,
                     ["unrelatedCreationsPreserved"] = queuePreserved,
                     ["queuedCasterAbsent"] = queuedCasterAbsent,
+                    ["queuedTargetAbsent"] = queuedTargetAbsent,
                     ["queuedViewRetired"] = queuedViewRetired,
                     ["destroyerWorldCurrent"] = mayDrain,
-                    ["casterAbsent"] = fixture.Caster == null || !ContainsReference(fixture.AllUnits, fixture.Caster),
+                    ["iteratorSkippedRetirement"] = fixture.KytonIteratorSkippedRetirement,
+                    ["casterAbsent"] = casterAbsent,
+                    ["targetAbsent"] = targetAbsent,
+                    ["sceneExact"] = sceneExact,
+                    ["missingSceneEntities"] = kyton ? DescribeExpandedSummoningReferences(
+                        fixture.KytonSceneBefore.Where(value => !ContainsReference(sceneAfter, value))) : "",
+                    ["extraSceneEntities"] = kyton ? DescribeExpandedSummoningReferences(
+                        sceneAfter.Where(value => !ContainsReference(fixture.KytonSceneBefore, value))) : "",
                     // A unit whose retirement was already attempted elsewhere and that is still present is an extra unit above.
                     ["retirementAttemptedElsewhere"] = new JArray(fixture.RetirementAttempted.Where(value => value != null)
                         .Select(value => (object)(value.UniqueId + ":destroyed=" + value.Destroyed)).ToArray())
                 };
                 cleaned = cpuReleaseError == null && hookReleaseError == null && mayDrain &&
-                    queuePreserved && queuedCasterAbsent && queuedViewRetired && unitsExact && partyExact &&
+                    queuePreserved && queuedCasterAbsent && queuedTargetAbsent && queuedViewRetired &&
+                    unitsExact && partyExact && sceneExact && (!kyton || targetAbsent) &&
                     areaChanges.Length == 0 &&
                     (bool)fixture.CleanupReceipt["casterAbsent"];
                 if (cpuReleaseError != null)
@@ -447,6 +496,33 @@ namespace KingmakerGunslinger.RuntimeTesting
                 if (hookReleaseError != null)
                     throw new InvalidOperationException("The request summon capture hook did not release.", hookReleaseError);
             }
+        }
+
+        private static void RememberKytonFixtureEffects(ExpandedSummoningCorrectionFixture fixture)
+        {
+            foreach (var effect in SnapshotReferences(fixture.SceneEntities).OfType<AreaEffectEntityData>())
+                if (!ContainsReference(fixture.KytonSceneBefore, effect) && KytonFixtureOwnsEffect(fixture, effect))
+                    fixture.KytonOwnedEffects.Add(effect);
+        }
+
+        private static bool KytonFixtureOwnsEffect(ExpandedSummoningCorrectionFixture fixture, AreaEffectEntityData effect)
+        {
+            var source = effect.Context?.MaybeCaster;
+            return source != null && (ReferenceEquals(source, fixture.Caster) || ReferenceEquals(source, fixture.Hostile) ||
+                fixture.Created.Any(unit => ReferenceEquals(unit, source)) ||
+                fixture.KytonRetiredSummons.Any(unit => ReferenceEquals(unit, source)));
+        }
+
+        private static bool RetireUnregisteredKytonActor(UnitEntityData unit)
+        {
+            var view = unit.View;
+            if (view != null && !ReferenceEquals(view.Data, unit)) return false;
+            unit.Dispose();
+            if (view == null) return unit.View == null;
+            var viewObject = view.gameObject;
+            viewObject.SetActive(false);
+            UnityEngine.Object.Destroy(viewObject);
+            return !viewObject.activeSelf && unit.View == null;
         }
 
         private static bool KytonFixtureWorldCurrent(ExpandedSummoningCorrectionFixture fixture)
@@ -460,9 +536,13 @@ namespace KingmakerGunslinger.RuntimeTesting
 
         private static bool TryTickKytonFixtureDestroyer(ExpandedSummoningCorrectionFixture fixture)
         {
-            if (ExpandedSummoningNativeProfilePolicy.TickFixtureDestroyer(
-                () => !fixture.DestroyerOwnershipLost && KytonFixtureWorldCurrent(fixture),
-                fixture.IntakeGame.EntityDestroyer.Tick)) return true;
+            return ExpandedSummoningNativeProfilePolicy.TickFixtureDestroyer(
+                () => CanUseKytonFixtureWorld(fixture), fixture.IntakeGame.EntityDestroyer.Tick);
+        }
+
+        private static bool CanUseKytonFixtureWorld(ExpandedSummoningCorrectionFixture fixture)
+        {
+            if (!fixture.DestroyerOwnershipLost && KytonFixtureWorldCurrent(fixture)) return true;
             fixture.DestroyerOwnershipLost = true;
             return false;
         }
