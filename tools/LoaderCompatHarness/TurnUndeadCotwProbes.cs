@@ -1257,6 +1257,9 @@ namespace KmgLoaderCompatHarness
                     if (ability != null) liveIdentities.Add(ability);
                 }
             var liveExtraChild = (BlueprintAbility)Member(SourceOf("Paladin"), "ExtraMenuChild");
+            var liveExtraDirect = RouteAction(CotwPaladinExtraHarm, "Direct");
+            string extraDirectTextKey = "KMG.TurnUndead." + CotwPaladinExtraHarm + "." + CotwPaladinExtraResource;
+
             // Observe real pack failures before applying a control to a private view. An actual read failure
             // must go to the cleanup ledger even when it matches the control requested by the wrapper.
             var packInputs = LiveTurnTextInputs();
@@ -1546,6 +1549,7 @@ namespace KmgLoaderCompatHarness
 
                 var baseline = new Dictionary<string, BlueprintScriptableObject>(liveEntries);
                 foreach (BlueprintScriptableObject identity in liveIdentities) baseline.Remove(identity.AssetGuid);
+                baseline.Remove(liveExtraDirect.AssetGuid);
                 baseline[CotwPaladinExtraHarm] = donor;
                 if (kind == "brokenOrdinaryPayment")
                 {
@@ -1620,7 +1624,8 @@ namespace KmgLoaderCompatHarness
                         isolatedSet = kind == "healthy" && registrationCollisionKey != null
                             ? RegisterWithPrivateLocalization(registrationCollisionKey, invoke, row)
                             : kind == "virtualPayment"
-                                ? RegisterWithPrivateLocalization(null, invoke, row, "KMG.TurnUndead.PaladinExtra.Description")
+                                ? RegisterWithPrivateLocalization(null, invoke, row, "KMG.TurnUndead.PaladinExtra.Description",
+                                    extraDirectTextKey + ".Name", extraDirectTextKey + ".Description")
                             : kind == "brokenOrdinaryPayment"
                                 ? RegisterWithPrivateLocalization(null, invoke, row, "KMG.TurnUndead.Paladin.Description")
                             : kind == "changedPool" ? RegisterWithPrivateLocalization(null, invoke, row) : invoke();
@@ -1687,6 +1692,9 @@ namespace KmgLoaderCompatHarness
                     if (isolatedPaladin != null)
                         row["ordinaryUsable"] = (bool)Member(isolatedPaladin, "HasSpendingContract");
                     var extraChild = isolatedPaladin == null ? null : (BlueprintAbility)Member(isolatedPaladin, "ExtraMenuChild");
+                    var extraDirect = entries.TryGetValue(liveExtraDirect.AssetGuid, out var privateExtraDirect)
+                        ? privateExtraDirect as BlueprintAbility : null;
+                    row["extraDirect"] = extraDirect == null ? JValue.CreateNull() : (JToken)resolvable(extraDirect, liveExtraDirect.AssetGuid);
                     // JValue.CreateNull: a null string assigned to a JObject becomes a String-typed token, not Null.
                     extraChildBuilt = extraChild != null;
                     row["extraChild"] = extraChild == null ? JValue.CreateNull() : (JToken)resolvable(extraChild, liveExtraChild.AssetGuid);
@@ -1731,6 +1739,11 @@ namespace KmgLoaderCompatHarness
                 row["donorComponentsDestroyed"] = donorLost;
                 row["entriesLeftAfterRollback"] = entries.Count - baseline.Count;
                 row["rollbackFailure"] = rollback;
+                row["liveExtraDirectUnchanged"] = liveEntries.TryGetValue(liveExtraDirect.AssetGuid, out var unchangedExtraDirect) &&
+                    ReferenceEquals(unchangedExtraDirect, liveExtraDirect);
+                if ((bool?)row["liveExtraDirectUnchanged"] != true)
+                    ObserveRestorationFailure(kind + ": the live Extra direct action was not preserved.");
+
                 row["releaseFailures"] = Strings(releaseFailures);
                 row["extraRouteObjectsLive"] = new JArray(extraObjectsLive, extraObjectsAfter);
                 runs[kind] = row;
@@ -1758,12 +1771,14 @@ namespace KmgLoaderCompatHarness
                     row["effectNames"]?.Values<string>().Distinct().Count() != 2))
                     problems.Add("duplicateFx: both compatible spawn effects did not survive with distinct names: " + status);
                 if (kind == "virtualPayment" && (status != "present" || (string)row["extraChild"] != "resolvable" ||
-                    (int?)row["nominalPayment"] != 0))
+                    (string)row["extraDirect"] != "resolvable" || (int?)row["nominalPayment"] != 0))
                     problems.Add("virtualPayment: an admitted zero-nominal payment lost the released route: " + status);
-                if (kind == "customWithoutCalculator" && !refused("no supported spending contract"))
+                if (kind == "customWithoutCalculator" && (!refused("no supported spending contract") ||
+                    row["extraDirect"]?.Type != JTokenType.Null))
                     problems.Add("customWithoutCalculator: a rejected payment reached released binding: " + status);
                 if (kind == "brokenOrdinaryPayment" && (status != "present" || (string)row["extraChild"] != "resolvable" ||
-                    (bool?)row["ordinaryUsable"] != false || ResolvedRegistrationActions(row).Count() != 8))
+                    (string)row["extraDirect"] != "resolvable" || (bool?)row["ordinaryUsable"] != false ||
+                    ResolvedRegistrationActions(row).Count() != 8))
                     problems.Add("brokenOrdinaryPayment: the independent released Extra child or native definitions failed: " + status);
                 if ((kind == "singleClassDc" || kind == "noDc" || kind == "sameNameClass" || kind == "archetypeRestriction") && !refused("DC progression"))
                     problems.Add(kind + ": the extra route was not refused for a different DC progression: " + status);

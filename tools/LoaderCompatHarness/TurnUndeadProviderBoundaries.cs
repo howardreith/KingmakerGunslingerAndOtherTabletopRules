@@ -77,6 +77,8 @@ namespace KmgLoaderCompatHarness
             }
 
             bool wasOpen = group.ToggleState;
+            var initialSelection = SelectionManager.Instance.SelectedUnits.ToArray();
+            var initialCharacter = Kingmaker.UI.Group.GroupController.Instance?.GetCurrentCharacter();
             ActionBarSpellsGroup menu = null;
             try
             {
@@ -115,7 +117,7 @@ namespace KmgLoaderCompatHarness
                     var native = unit.Descriptor.Abilities.GetAbility(Blueprint<BlueprintAbility>(TurnChannelFixture.Ability)).Data;
                     foreach (object step in CastAndRecordDc(unit, visibleAction, alternateTarget,
                         EffectiveChannelDc(native), pool, alternateCast, "cast", visibleAction.ResourceCost)) yield return step;
-                    alternateTarget.Descriptor.RemoveFact(Blueprint<BlueprintFeature>(UndeadType));
+                    alternateTarget.Destroy();
                 }
                 int balance = unit.Descriptor.Resources.GetResourceAmount(pool);
                 if (balance > 0) unit.Descriptor.Resources.Spend(pool, balance);
@@ -158,19 +160,32 @@ namespace KmgLoaderCompatHarness
                     stale.Result.ToString() == "Success" || (int)denied["after"] != before || denied["saves"].HasValues)
                     problems.Add("Removing only wrapper visibility left a usable or paying Turn action.");
                 if (menu?.gameObject.activeInHierarchy == true) menu.Hide(true);
+                target.Destroy();
                 unit.Descriptor.AddFact(Blueprint<BlueprintFeature>(TurnChannelFixture.RequireB));
+                row["returnedFromAcquiredPath"] = turn.IsAvailableForCast;
+                row["returnedWrapperHidden"] = unit.Descriptor.Abilities.GetAbility(child.Parent)?.Hidden;
                 if (group.ToggleState) group.OnClick();
-                group.OnClick();
+                // Ask the native bar to rebuild its cached palette through the normal selection path.
+                SelectionFixture.Set("empty");
+                yield return null;
+                SelectionFixture.Set("main");
+                for (int frame = 0; frame < 20; frame++) yield return null;
+                group = ActionBarManager.Instance?.Group.GroupElements.SingleOrDefault(
+                    value => value.SlotType == ActionBarSlotType.ActivatableAbility) ?? group;
+                if (!group.ToggleState) group.OnClick();
                 for (int frame = 0; frame < 20; frame++) yield return null;
                 var returnedSlot = PaletteSlot(group, child.Parent);
                 returnedSlot?.OnToggleGroupClick();
                 for (int frame = 0; frame < 20; frame++) yield return null;
                 menu = returnedSlot == null ? null : (ActionBarSpellsGroup)Member(returnedSlot, "SubGroup");
                 row["returned"] = turn.IsAvailableForCast;
+                row["returnedWrapperSlot"] = returnedSlot != null;
+                row["returnedDirectVisible"] = PaletteSlot(group, direct) != null;
                 row["returnedGrants"] = unit.Descriptor.Abilities.Enumerable.Count(ability => ability.Blueprint == direct);
                 row["returnedUsableRows"] = MenuRows(menu).Select(SlotAbility).Count(data =>
                     data.Blueprint == child && data.IsVisible() && data.IsAvailableForCast);
-                if (!(bool)row["returned"] || (int)row["returnedGrants"] != 1 || (int)row["returnedUsableRows"] != 1)
+                if (!(bool)row["returned"] || (int)row["returnedGrants"] != 1 || (int)row["returnedUsableRows"] != 1 ||
+                    (bool)row["returnedDirectVisible"])
                     problems.Add("Restoring wrapper permission did not recover one usable Turn entry.");
             }
             finally
@@ -178,6 +193,7 @@ namespace KmgLoaderCompatHarness
                 if (menu?.gameObject.activeInHierarchy == true) menu.Hide(true);
                 if (group.ToggleState != wasOpen) group.OnClick();
                 unit.UISettings.SetSlot(pin, TurnPinSlot);
+                SelectionFixture.Restore(initialSelection, initialCharacter);
             }
         }
 
