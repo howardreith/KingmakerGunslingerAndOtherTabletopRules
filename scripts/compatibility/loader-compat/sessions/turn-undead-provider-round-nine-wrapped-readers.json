@@ -1,0 +1,205 @@
+{
+  "name": "turn-undead-provider-round-nine-wrapped-readers",
+  "description": "Cold-read prior wrapper pins as independent contracts and payment change.",
+  "ownerMods": [
+    "CallOfTheWild",
+    "RacesUnleashed",
+    "TweakOrTreat",
+    "ZFavoredClass"
+  ],
+  "fixtureSaves": [
+    "Manual_1_kmgturnsharedreleased.zks",
+    "Manual_2_kmgturnsharedlegacy.zks",
+    "Manual_3_kmgturnfirstsecondary.zks",
+    "Manual_4_kmgturnsolounlisted.zks",
+    "Manual_3_kmgturnunlistedheal.zks"
+  ],
+  "launches": [
+    {
+      "label": "released-shared-wrapper-without-harm",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[turn-undead][initialize.complete]"
+        ],
+        "absent": [
+          "[turn-undead][initialize.failed]",
+          "[turn-undead][publication.failed]"
+        ]
+      },
+      "harness": {
+        "save": "Manual_1_kmgturnsharedreleased.zks",
+        "steps": [
+          {
+            "op": "expectLoadedFrom",
+            "match": "kmgturnsharedreleased"
+          },
+          {
+            "op": "kmgTurnUndead",
+            "label": "provider-v9-shared-stock-released-read",
+            "match": "provider-v9-shared-stock-released-read",
+            "timeoutSeconds": 160,
+            "continueOnFailure": true
+          }
+        ]
+      }
+    },
+    {
+      "label": "legacy-shared-wrapper-with-restored-harm",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[turn-undead][initialize.complete]"
+        ],
+        "absent": [
+          "[turn-undead][initialize.failed]",
+          "[turn-undead][publication.failed]"
+        ]
+      },
+      "harness": {
+        "save": "Manual_2_kmgturnsharedlegacy.zks",
+        "steps": [
+          {
+            "op": "expectLoadedFrom",
+            "match": "kmgturnsharedlegacy"
+          },
+          {
+            "op": "kmgTurnUndead",
+            "label": "provider-v9-shared-stock-legacy-read",
+            "match": "provider-v9-shared-stock-legacy-read",
+            "timeoutSeconds": 160,
+            "continueOnFailure": true
+          }
+        ]
+      }
+    },
+    {
+      "label": "first-wrapper-with-new-grantable-parent",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[turn-undead][initialize.complete]"
+        ],
+        "absent": [
+          "[turn-undead][initialize.failed]",
+          "[turn-undead][publication.failed]"
+        ]
+      },
+      "harness": {
+        "save": "Manual_3_kmgturnfirstsecondary.zks",
+        "steps": [
+          {
+            "op": "expectLoadedFrom",
+            "match": "kmgturnfirstsecondary"
+          },
+          {
+            "op": "kmgTurnUndead",
+            "label": "provider-v9-later-wrapper-read",
+            "match": "provider-v9-later-wrapper-read",
+            "timeoutSeconds": 160,
+            "continueOnFailure": true
+          }
+        ]
+      }
+    },
+    {
+      "label": "heal-only-archive-with-new-harm-pair",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[turn-undead][initialize.complete]"
+        ],
+        "absent": [
+          "[turn-undead][initialize.failed]",
+          "[turn-undead][publication.failed]"
+        ]
+      },
+      "harness": {
+        "save": "Manual_4_kmgturnsolounlisted.zks",
+        "steps": [
+          {
+            "op": "expectLoadedFrom",
+            "match": "kmgturnsolounlisted"
+          },
+          {
+            "op": "kmgTurnUndead",
+            "label": "provider-v9-unlisted-solo-read",
+            "match": "provider-v9-unlisted-solo-read",
+            "timeoutSeconds": 160,
+            "continueOnFailure": true
+          }
+        ]
+      }
+    },
+    {
+      "label": "unlisted-pair-with-extra-payment-gate",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[turn-undead][initialize.complete]"
+        ],
+        "absent": [
+          "[turn-undead][initialize.failed]",
+          "[turn-undead][publication.failed]"
+        ]
+      },
+      "harness": {
+        "save": "Manual_3_kmgturnunlistedheal.zks",
+        "steps": [
+          {
+            "op": "expectLoadedFrom",
+            "match": "kmgturnunlistedheal"
+          },
+          {
+            "op": "kmgTurnUndead",
+            "label": "provider-v9-unlisted-payment-read",
+            "match": "provider-v9-unlisted-payment-read",
+            "timeoutSeconds": 160,
+            "continueOnFailure": true
+          }
+        ]
+      }
+    },
+    {
+      "label": "unlisted-pair-with-copied-requirement",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[turn-undead][initialize.complete]"
+        ],
+        "absent": [
+          "[turn-undead][initialize.failed]",
+          "[turn-undead][publication.failed]"
+        ]
+      },
+      "harness": {
+        "save": "Manual_3_kmgturnunlistedheal.zks",
+        "steps": [
+          {
+            "op": "expectLoadedFrom",
+            "match": "kmgturnunlistedheal"
+          },
+          {
+            "op": "kmgTurnUndead",
+            "label": "provider-v9-unlisted-required-copy-read",
+            "match": "provider-v9-unlisted-required-copy-read",
+            "timeoutSeconds": 160,
+            "continueOnFailure": true
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -330,9 +330,10 @@ namespace KingmakerGunslinger.TurnUndead
             var paladin = set.Sources.Single(source => source.Contract.Kind == TurnUndeadSourceKind.Paladin);
 
             var declarations = discovered.ToArray();
-            var candidates = declarations.Where(route => TryAdmitRoute(library, route, stockContracts)).ToList();
+            var donors = declarations.Where(route => TryAdmitDonor(library, route, stockContracts)).ToArray();
+            var candidates = donors.Where(route => TryAdmitAcquisition(library, route)).ToList();
             var pairs = FindDonorPairs(candidates, set.Sources);
-            AddVerifiedGrantPaths(library, declarations, candidates, stockContracts);
+            AddVerifiedGrantPaths(library, declarations, donors, candidates, stockContracts);
 
             var installed = new List<TurnUndeadChannelRoute>();
             var considered = new HashSet<TurnUndeadChannelRoute>();
@@ -351,7 +352,7 @@ namespace KingmakerGunslinger.TurnUndead
                 RegisterAdditional(registry, set, primary, undeadType, selective, icon, savedForms,
                     derivedDirect: false, reservedReleasedWrapper: primary.ReleasedWrapper(source.NativeHarm, source.SourceFeature),
                     previousHealGuid: source.Contract.NativeHealGuid);
-                if (primary.Actions.Any()) installed.Add(primary);
+                installed.Add(primary);
                 considered.UnionWith(primary.Representations);
             }
 
@@ -375,16 +376,18 @@ namespace KingmakerGunslinger.TurnUndead
                         BindLegacy(route, null, paladin.ExtraMenuChild, paladin.ExtraHarm, safeDescription);
                 }
                 considered.UnionWith(route.Representations);
+                string unlistedHeal = route.Representations.FirstOrDefault(path => path.PreviousPairKeys
+                    .Contains(route.CapabilityDonorGuid ?? route.ValidatedDonorGuid))?.ValidatedDonorGuid;
                 RegisterAdditional(registry, set, route, undeadType, selective, icon, savedForms,
                     derivedDirect: true, reservedReleasedWrapper: originalExtra ?
-                        route.ReleasedWrapper(route.Donor, paladin.SourceFeature) : null);
-                if (!route.Actions.Any()) continue;
+                        route.ReleasedWrapper(route.Donor, paladin.SourceFeature) : null, previousHealGuid: unlistedHeal);
                 installed.Add(route);
                 if (route.ReleasedChild == null) set.AdditionalRoutes.Add(route);
             }
             // A compatibility child can never reserve an identity ahead of a current form.
             foreach (var register in savedForms) register();
-            set.Routes = installed.ToArray();
+            set.Routes = installed.Where(route => route.Actions.Any()).ToArray();
+            set.AdditionalRoutes.RemoveAll(route => !route.Actions.Any());
             AttachFeatComponents(set);
         }
 
@@ -437,7 +440,11 @@ namespace KingmakerGunslinger.TurnUndead
         }
 
         private static bool TryAdmitRoute(LibraryScriptableObject library, TurnUndeadChannelRoute route,
-            IReadOnlyDictionary<string, TurnUndeadSourceContract> stockContracts, bool donorOnly = false)
+            IReadOnlyDictionary<string, TurnUndeadSourceContract> stockContracts, bool donorOnly = false) =>
+            TryAdmitDonor(library, route, stockContracts) && (donorOnly || TryAdmitAcquisition(library, route));
+
+        private static bool TryAdmitDonor(LibraryScriptableObject library, TurnUndeadChannelRoute route,
+            IReadOnlyDictionary<string, TurnUndeadSourceContract> stockContracts)
         {
             try
             {
@@ -447,8 +454,6 @@ namespace KingmakerGunslinger.TurnUndead
                 if (!IsRegistered(library, route.Donor))
                     throw new InvalidOperationException("The declared donor is not the registered blueprint for its GUID.");
                 route.ValidatedDonorGuid = donorGuid;
-                if ((!donorOnly && route.Source == null) || route.RequiredFacts.Any(fact => fact == null))
-                    throw new InvalidOperationException("Channel registry entry is incomplete.");
                 if (TurnUndeadCotwChannels.IsStonelordEarthChannel(route.Donor))
                     throw new InvalidOperationException("Earth Channel is a distinct non-positive capability.");
                 var payment = ReadPayment(route.Donor);
@@ -466,14 +471,25 @@ namespace KingmakerGunslinger.TurnUndead
                 }
                 if (!HasUsableCalculator(route))
                     throw new InvalidOperationException("The channel needs one base ability-parameter calculator.");
-                foreach (var fact in route.RequiredFacts) BlueprintId.Parse(fact.AssetGuid, "channel requirement");
                 _ = route.Key;
-                if (!donorOnly)
-                {
-                    if (!IsRegistered(library, route.Source))
-                        throw new InvalidOperationException("The channel source is not the registered feature for its GUID.");
-                    route.ResolveWrappers(library);
-                }
+                return true;
+            }
+            catch (Exception exception)
+            {
+                ReportUnsupported(route, exception);
+                return false;
+            }
+        }
+
+        private static bool TryAdmitAcquisition(LibraryScriptableObject library, TurnUndeadChannelRoute route)
+        {
+            try
+            {
+                if (!IsRegistered(library, route.Source))
+                    throw new InvalidOperationException("The channel source is not the registered feature for its GUID.");
+                if (route.RequiredFacts.Any(fact => !IsRegistered(library, fact)))
+                    throw new InvalidOperationException("A channel requirement is not the registered fact for its GUID.");
+                route.ResolveWrappers(library);
                 return true;
             }
             catch (Exception exception)
@@ -559,8 +575,9 @@ namespace KingmakerGunslinger.TurnUndead
         {
             IEnumerable<BlueprintComponent> Permissions(BlueprintAbility ability) =>
                 (ability?.ComponentsArray ?? Array.Empty<BlueprintComponent>()).Where(component =>
-                    !(component is AbilityResourceLogic) && (component is IAbilityCasterChecker ||
-                        component is IAbilityVisibilityProvider || component is IAbilityAvailabilityProvider));
+                    component is IAbilityCasterChecker || component is IAbilityVisibilityProvider ||
+                    (component is AbilityResourceLogic payment ? TurnUndeadChannelAccess.HasCustomPaymentAvailability(payment) :
+                        component is IAbilityAvailabilityProvider));
             var remaining = Permissions(right).ToList();
             foreach (var restriction in Permissions(left))
             {
@@ -576,8 +593,12 @@ namespace KingmakerGunslinger.TurnUndead
             if (ReferenceEquals(left, right)) return true;
             if (left.GetType() != right.GetType()) return false;
             if (left is AbilityCasterHasFacts facts && right is AbilityCasterHasFacts otherFacts)
-                return facts.NeedsAll == otherFacts.NeedsAll &&
-                    (facts.Facts ?? Array.Empty<BlueprintUnitFact>()).SequenceEqual(otherFacts.Facts ?? Array.Empty<BlueprintUnitFact>());
+            {
+                var required = facts.Facts ?? Array.Empty<BlueprintUnitFact>();
+                var other = otherFacts.Facts ?? Array.Empty<BlueprintUnitFact>();
+                return facts.NeedsAll == otherFacts.NeedsAll && (facts.NeedsAll
+                    ? required.SequenceEqual(other) : new HashSet<BlueprintUnitFact>(required).SetEquals(other));
+            }
             if (left is AbilityShowIfCasterHasFact visibility && right is AbilityShowIfCasterHasFact otherVisibility)
                 return visibility.UnitFact == otherVisibility.UnitFact;
             if (left is AbilityCasterAlignment alignment && right is AbilityCasterAlignment otherAlignment)
@@ -586,14 +607,14 @@ namespace KingmakerGunslinger.TurnUndead
         }
 
         private static void AddVerifiedGrantPaths(LibraryScriptableObject library,
-            TurnUndeadChannelRoute[] declarations, List<TurnUndeadChannelRoute> candidates,
+            TurnUndeadChannelRoute[] declarations, TurnUndeadChannelRoute[] donors, List<TurnUndeadChannelRoute> candidates,
             IReadOnlyDictionary<string, TurnUndeadSourceContract> stockContracts)
         {
             var stockDonors = stockContracts.Keys.Select(key => FindBlueprint<BlueprintAbility>(library, key))
                 .Where(donor => donor != null)
                 .Select(donor => new TurnUndeadChannelRoute(null, donor, null, null))
                 .Where(route => TryAdmitRoute(library, route, stockContracts, donorOnly: true));
-            var known = candidates.Concat(stockDonors).GroupBy(path => path.Donor).Select(group => group.First());
+            var known = donors.Concat(stockDonors).GroupBy(path => path.Donor).Select(group => group.First());
             var byDonor = known.ToDictionary(path => path.Donor);
             foreach (var feature in library.BlueprintsByAssetId.Values.OfType<BlueprintFeature>())
             {
@@ -681,11 +702,15 @@ namespace KingmakerGunslinger.TurnUndead
             }
 
             if (derivedDirect) channel.Direct = BuildForm(key + ".Ability", false);
-            if (channel.Direct != null && previousHealGuid != null &&
+            if (previousHealGuid != null &&
                 channel.Representations.Any(path => path.ValidatedDonorGuid == previousHealGuid))
             {
                 string previousDirectKey = "PositiveChannel." + previousHealGuid + "." + payment.RequiredResource.AssetGuid + ".Ability";
-                savedForms.Add(() => channel.SavedDirect = BuildForm(previousDirectKey, false));
+                savedForms.Add(() =>
+                {
+                    channel.SavedDirect = BuildForm(previousDirectKey, false);
+                    if (channel.Direct == null) channel.Direct = channel.SavedDirect;
+                });
             }
             var releasedWrapper = reservedReleasedWrapper;
             if (channel.ReleasedChild != null && releasedWrapper == null)
@@ -720,7 +745,7 @@ namespace KingmakerGunslinger.TurnUndead
                 path.PreviousPairKeys.Concat(path.ValidatedDonorGuid == previousHealGuid ? new[] { previousHealGuid } : Array.Empty<string>())
                     .Select(donorGuid => (Wrapper: wrapper, Donor: donorGuid)))).Distinct();
             foreach (var item in previous.Where(item => item.Donor != (channel.CapabilityDonorGuid ?? channel.ValidatedDonorGuid) &&
-                item.Wrapper != releasedWrapper && channel.MenuForms.Any(form => form.Key == item.Wrapper)))
+                (item.Donor == previousHealGuid || channel.MenuForms.Any(form => form.Key == item.Wrapper))))
             {
                 savedForms.Add(() =>
                 {

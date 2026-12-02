@@ -63,6 +63,7 @@ namespace KingmakerGunslinger.TurnUndead
         private static readonly FieldInfo AppliedFacts = AccessTools.Field(typeof(AddFacts), "m_AppliedFacts");
         private readonly BlueprintAbility _declaredWrapper;
         private BlueprintAbility[] _wrappers = Array.Empty<BlueprintAbility>();
+        private bool _grantsDonorDirectly;
 
         internal TurnUndeadChannelRoute(BlueprintFeature source, BlueprintAbility donor, BlueprintAbility wrapper,
             BlueprintUnitFact[] requiredFacts)
@@ -91,7 +92,7 @@ namespace KingmakerGunslinger.TurnUndead
             new List<KeyValuePair<BlueprintAbility, BlueprintAbility>>();
         internal IEnumerable<BlueprintAbility> Actions
         {
-            get { return new[] { Direct, SavedDirect }.Where(action => action != null).Concat(MenuForms.Select(form => form.Value)); }
+            get { return new[] { Direct, SavedDirect }.Where(action => action != null).Distinct().Concat(MenuForms.Select(form => form.Value)); }
         }
         internal string ValidatedDonorGuid { get; set; }
         internal string CapabilityDonorGuid { get; set; }
@@ -121,7 +122,8 @@ namespace KingmakerGunslinger.TurnUndead
         {
             if (AppliedFacts?.FieldType != typeof(List<Fact>))
                 throw new InvalidOperationException("This Kingmaker version has no supported AddFacts ownership field.");
-            _wrappers = DirectGrants(Source).Where(IsWrapper)
+            var grants = DirectGrants(Source).ToArray();
+            var wrappers = grants.Where(IsWrapper)
                 .Where(wrapper =>
                 {
                     if (TurnUndeadBlueprints.IsRegistered(library, wrapper)) return true;
@@ -132,8 +134,11 @@ namespace KingmakerGunslinger.TurnUndead
                 .OrderByDescending(wrapper => wrapper == Donor.Parent)
                 .ThenByDescending(wrapper => wrapper == _declaredWrapper)
                 .ThenBy(wrapper => wrapper.AssetGuid, StringComparer.Ordinal).ToArray();
+            bool scopedWrapper = wrappers.Contains(_declaredWrapper);
+            _wrappers = scopedWrapper ? new[] { _declaredWrapper } : wrappers;
+            _grantsDonorDirectly = !scopedWrapper && grants.Contains(Donor);
             Wrapper = _wrappers.FirstOrDefault();
-            if (Wrapper == null && !DirectGrants(Source).Contains(Donor))
+            if (Wrapper == null && !_grantsDonorDirectly)
                 throw new InvalidOperationException("The source has no verified AddFacts grant of this donor or a live wrapper.");
         }
 
@@ -159,9 +164,11 @@ namespace KingmakerGunslinger.TurnUndead
             if (donor == null) return null;
             var paths = Representations.Where(path => path.Donor == donor).ToArray();
             var wrappers = paths.SelectMany(path => path._wrappers).Distinct().ToArray();
-            if (wrappers.Contains(donor.Parent)) return donor.Parent;
             var original = paths.Where(path => path.Source == source).SelectMany(path => path._wrappers).Distinct().ToArray();
+            if (original.Contains(donor.Parent)) return donor.Parent;
             if (original.Length == 1) return original[0];
+            // The stock heal donor may retain the very same wrapper after harm loses payment.
+            if (HasWrapper(donor.Parent)) return donor.Parent;
             return wrappers.Length == 1 ? wrappers[0] : null;
         }
 
@@ -192,7 +199,8 @@ namespace KingmakerGunslinger.TurnUndead
             // A real native preview can retain the granting fact and omit its directly
             // granted variant ability. Only an unconditional edge on that very fact
             // can resolve the missing variant for selection.
-            return Direct != null && Representations.Any(path => path.IsWrapper(path.Donor.Parent) && path.FindGrantFact(unit) != null &&
+            return Direct != null && Representations.Any(path => path._grantsDonorDirectly &&
+                path.IsWrapper(path.Donor.Parent) && path.FindGrantFact(unit) != null &&
                 path.Source.GetComponents<AddFacts>().Any(grant => !grant.DoNotRestoreMissingFacts &&
                     grant.Facts?.Contains(path.Donor) == true));
         }
@@ -257,8 +265,14 @@ namespace KingmakerGunslinger.TurnUndead
         internal AbilityData FindCastDonor(AbilityData action, out TurnUndeadChannelRoute representation)
         {
             representation = null;
-            var menu = action.Blueprint.Parent;
-            if (IsMenu(action.Blueprint) && menu == null) return null;
+            BlueprintAbility menu = null;
+            if (IsMenu(action.Blueprint))
+            {
+                // The native variant origin is serialized even when the learned Fact is not.
+                menu = action.ConvertedFrom?.Blueprint ?? action.Fact?.Blueprint ?? action.Blueprint.Parent;
+                if (!HasWrapper(menu) || (action.Blueprint != ReleasedChild && menu != action.Blueprint.Parent))
+                    return null;
+            }
             return FindDonor(action.Caster, out representation, TurnUndeadChannelAccess.CanCastDonor, menu);
         }
 
@@ -278,7 +292,8 @@ namespace KingmakerGunslinger.TurnUndead
                     {
                         if (!learned.Active || learned.SourceItem != null ||
                             (menu != null && learned.Blueprint != menu) ||
-                            (learned.Blueprint != path.Donor && !path._wrappers.Contains(learned.Blueprint))) continue;
+                            (!(path._grantsDonorDirectly && learned.Blueprint == path.Donor) &&
+                                !path._wrappers.Contains(learned.Blueprint))) continue;
                         AbilityData donor = learned.Blueprint == path.Donor ? learned.Data : new AbilityData(learned.Data, path.Donor);
                         if (accept != null && !accept(donor)) continue;
                         representation = path;
@@ -433,13 +448,17 @@ namespace KingmakerGunslinger.TurnUndead
 
         public bool CorrectCaster(UnitEntityData caster)
         {
+            if (Route != null && Action == Route.ReleasedChild)
+                return Route.GrantedWrappers.Any(wrapper =>
+                    Route.FindDonor(caster?.Descriptor, out _, MayUseDonor, wrapper) != null);
             return Route != null && (!Route.IsMenu(Action) || Action.Parent != null) &&
                 Route.FindDonor(caster?.Descriptor, out _, MayUseDonor, Action?.Parent) != null;
         }
 
         internal static bool CanCastDonor(AbilityData donor)
         {
-            return MayUseDonor(donor) && donor.Blueprint.GetComponent<AbilityResourceLogic>()?.IsAvailableFor(donor) == true;
+            return MayUseDonor(donor) && (donor.Blueprint.GetComponent<AbilityResourceLogic>() as
+                IAbilityAvailabilityProvider)?.IsAvailableFor(donor) == true;
         }
 
         internal static bool MayUseDonor(AbilityData donor)
@@ -462,7 +481,22 @@ namespace KingmakerGunslinger.TurnUndead
 
         internal static bool DonorVisible(AbilityData donor)
         {
-            return donor.Fact?.Hidden != true && donor.IsVisible() && OwningWrapper(donor)?.IsVisible() != false;
+            if (donor.Fact?.Hidden == true || !donor.IsVisible() || OwningWrapper(donor)?.IsVisible() == false)
+                return false;
+            var payment = donor.Blueprint.GetComponent<AbilityResourceLogic>();
+            // Keep exhausted actions visible. A funded native payment refusal can also be a caster gate.
+            return !HasCustomPaymentAvailability(payment) ||
+                !donor.Caster.Resources.HasEnoughResource(payment.RequiredResource, payment.CalculateCost(donor)) ||
+                ((IAbilityAvailabilityProvider)payment).IsAvailableFor(donor);
+        }
+
+        internal static bool HasCustomPaymentAvailability(AbilityResourceLogic payment)
+        {
+            if (payment == null || payment.GetType() == typeof(AbilityResourceLogic)) return false;
+            var implementation = payment.GetType().GetInterfaceMap(typeof(IAbilityAvailabilityProvider));
+            int index = Array.FindIndex(implementation.InterfaceMethods, method =>
+                method.Name == nameof(IAbilityAvailabilityProvider.IsAvailableFor));
+            return index >= 0 && implementation.TargetMethods[index].DeclaringType != typeof(AbilityResourceLogic);
         }
 
         public string GetReason() { return "Requires this positive channel and permission to use it."; }

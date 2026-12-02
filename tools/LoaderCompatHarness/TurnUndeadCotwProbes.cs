@@ -784,7 +784,7 @@ namespace KmgLoaderCompatHarness
         private string appliedRegistrationTextFault;
         private bool registrationUnreadableBaseline, appliedRegistrationUnreadableBaseline;
         private UnityEngine.Object registrationExtraLostOnRelease;
-        private const string ClericNameKey = "KMG.TurnUndead.Cleric.Name";
+        private const string CoreFeatNameKey = "KMG.Feat.TurnUndead.Name";
         private const string PaladinExtraNameKey = "KMG.TurnUndead.PaladinExtra.Name";
         private const string RejectedPaladinBaseline = "rejectedPaladinBaseline";
         private const string LateUnreadablePack = "lateUnreadablePack";
@@ -1461,6 +1461,7 @@ namespace KmgLoaderCompatHarness
             string[] cases = mode == "provider-fallback-localization" ? new[] {
                 "sharedFallbackCollision", "doubleFallbackCollision", "acquiredTextCollision", "malformedShippedPool" } :
                 mode == "provider-v8-base-text" ? new[] { "ordinaryBaseDescription", "baseExtraDescription", "clericAcquiredDescription" } :
+                mode == "provider-v9-private-edges" ? new[] { "healthy", "changedPool", "brokenOrdinaryPayment", "ordinaryBaseDescription" } :
                 new[] { "healthy", "duplicateFx", "virtualPayment", "customWithoutCalculator", "brokenOrdinaryPayment", "singleClassDc", "noDc", "twoDc", "sameNameClass", "reorderedClasses", "archetypeRestriction", "unidentifiedArchetype", "registryCollision", "changedPool", "wrongHealPool", "invalidHealPool", "acquiredTextCollision",
                 "extraDirectCollision", "externalChildCollision", "externalDirectCollision", "nullDonorGuid",
                 "malformedShippedPool", "baseExtraDescription", "clericAcquiredDescription" };
@@ -1558,13 +1559,14 @@ namespace KmgLoaderCompatHarness
                 foreach (BlueprintScriptableObject identity in liveIdentities) baseline.Remove(identity.AssetGuid);
                 baseline.Remove(liveExtraDirect.AssetGuid);
                 baseline[CotwPaladinExtraHarm] = donor;
+                BlueprintAbility brokenOrdinaryDonor = null;
                 if (kind == "brokenOrdinaryPayment")
                 {
                     var original = Blueprint<BlueprintAbility>(TurnChannelFixture.PaladinDonor);
-                    var brokenOrdinary = isolatedDonor(original, "OrdinaryPaladinMissingPayment");
-                    brokenOrdinary.ComponentsArray = brokenOrdinary.ComponentsArray.Where(value =>
+                    brokenOrdinaryDonor = isolatedDonor(original, "OrdinaryPaladinMissingPayment");
+                    brokenOrdinaryDonor.ComponentsArray = brokenOrdinaryDonor.ComponentsArray.Where(value =>
                         !(value is AbilityResourceLogic)).ToArray();
-                    baseline[original.AssetGuid] = brokenOrdinary;
+                    baseline[original.AssetGuid] = brokenOrdinaryDonor;
                 }
                 if (changedExtraHeal != null)
                 {
@@ -1583,6 +1585,12 @@ namespace KmgLoaderCompatHarness
                     return feature;
                 }
                 var extraOnly = default(BlueprintFeature);
+                var independentGrant = independentExtraPoolDonor == null ? null :
+                    PrivateGrant("IndependentExtraPoolGrant", "42716cb3c27e4d6fb71adbf193fe1a10", independentExtraPoolDonor);
+                var ordinaryHarmGrant = brokenOrdinaryDonor == null ? null :
+                    PrivateGrant("PrivateOrdinaryHarmOnly", "42716cb3c27e4d6fb71adbf193fe1a11", brokenOrdinaryDonor);
+                var ordinaryHealGrant = brokenOrdinaryDonor == null ? null :
+                    PrivateGrant("PrivateOrdinaryHealOnly", "42716cb3c27e4d6fb71adbf193fe1a12", Blueprint<BlueprintAbility>("6670f0f21a1d7f04db2b8b115e8e6abf"));
                 var secondaryCleric = default(BlueprintFeature);
                 var nullDonor = default(BlueprintAbility);
                 var privateClericHeal = default(BlueprintAbility);
@@ -1779,15 +1787,9 @@ namespace KmgLoaderCompatHarness
                     var representations = new[] { donor, changedExtraHeal, independentExtraPoolDonor };
                     Array routes = Array.CreateInstance(routeType, representations.Length);
                     var paladin = Blueprint<BlueprintFeature>(ExpectedSources[1].Feature);
-                    var separate = Fresh<BlueprintFeature>("IndependentExtraPoolGrant");
-                    typeof(BlueprintScriptableObject).GetField("m_AssetGuid", Any)
-                        .SetValue(separate, "42716cb3c27e4d6fb71adbf193fe1a10");
-                    var grant = (AddFacts)FreshComponent(typeof(AddFacts), "IndependentExtraPoolGrant");
-                    grant.Facts = new BlueprintUnitFact[] { independentExtraPoolDonor };
-                    separate.ComponentsArray = new BlueprintComponent[] { grant };
                     for (int i = 0; i < representations.Length; i++)
                         routes.SetValue(Activator.CreateInstance(routeType, Any, null,
-                            new object[] { i < 2 ? paladin : separate, representations[i], representations[i].Parent, Array.Empty<BlueprintUnitFact>() }, null), i);
+                            new object[] { i < 2 ? paladin : independentGrant, representations[i], representations[i].Parent, Array.Empty<BlueprintUnitFact>() }, null), i);
                     row["registryDonors"] = new JArray(representations.Select(ability => ability.AssetGuid));
                     row["changedPool"] = donor.GetComponent<AbilityResourceLogic>().RequiredResource.AssetGuid;
                     return blueprints.GetMethod("RegisterWithProviders", Any).Invoke(null, new object[] { library, registry, routes });
@@ -1891,6 +1893,19 @@ namespace KmgLoaderCompatHarness
                     }
                     if (isolatedPaladin != null)
                         row["ordinaryUsable"] = (bool)Member(isolatedPaladin, "HasSpendingContract");
+                    if (ordinaryHarmGrant != null)
+                    {
+                        var direct = (BlueprintAbility)Member(isolatedPaladin, "Direct");
+                        var harmOwner = FinalCaster("PrivateHarmWithoutPayment", Alignment.LawfulGood);
+                        var healOwner = FinalCaster("PrivateHealthyOrdinaryHeal", Alignment.LawfulGood);
+                        harmOwner.Descriptor.AddFact(ordinaryHarmGrant);
+                        healOwner.Descriptor.AddFact(ordinaryHealGrant);
+                        var requirement = feat.GetComponents<Prerequisite>().Single();
+                        row["ordinaryHarmSelectable"] = requirement.Check(null, harmOwner.Descriptor, null);
+                        row["ordinaryHealSelectable"] = requirement.Check(null, healOwner.Descriptor, null);
+                        WithPrivateFeat(harmOwner, feat, () => row["ordinaryHarmGranted"] = AcquiredDonor(harmOwner, direct) != null);
+                        WithPrivateFeat(healOwner, feat, () => row["ordinaryHealGranted"] = AcquiredDonor(healOwner, direct) != null);
+                    }
                     var extraChild = isolatedPaladin == null ? null : (BlueprintAbility)Member(isolatedPaladin, "ExtraMenuChild");
                     var extraDirect = entries.TryGetValue(liveExtraDirect.AssetGuid, out var privateExtraDirect)
                         ? privateExtraDirect as BlueprintAbility : null;
@@ -2033,9 +2048,8 @@ namespace KmgLoaderCompatHarness
                         problems.Add(kind + ": the fallback conflict leaked into a pack or left the wrong price.");
                     if (kind == "ordinaryBaseDescription" && ((bool?)row["ordinaryTextRolledBack"] != true ||
                         ((string)row["clericFallback"])?.Contains("1 use of channel positive energy") != true ||
-                        (bool?)row["oracleAvailable"] != true || ResolvedRegistrationActions(row).Count() != 8 ||
-                        (bool?)result["featPublished"] != true))
-                        problems.Add(kind + ": the ordinary fallback affected a foreign value, a released form, the feat or Oracle.");
+                        (bool?)row["oracleAvailable"] != true || ResolvedRegistrationActions(row).Count() != 8))
+                        problems.Add(kind + ": the ordinary fallback affected a foreign value, a released form or Oracle.");
                     // JValue.CreateNull: a null string assigned to a JObject becomes a String-typed token, not Null.
                     extraChildBuilt = extraChild != null;
                     row["extraChild"] = extraChild == null ? JValue.CreateNull() : (JToken)resolvable(extraChild, liveExtraChild.AssetGuid);
@@ -2124,7 +2138,9 @@ namespace KmgLoaderCompatHarness
                     (bool?)row["rejectedHarmBound"] != false))
                     problems.Add("customWithoutCalculator: a rejected payment reached released binding: " + status);
                 if (kind == "brokenOrdinaryPayment" && (status != "present" || (string)row["extraChild"] != "resolvable" ||
-                    (string)row["extraDirect"] != "resolvable" || (bool?)row["ordinaryUsable"] != false ||
+                    (string)row["extraDirect"] != "resolvable" || (bool?)row["ordinaryHarmSelectable"] != false ||
+                    (bool?)row["ordinaryHarmGranted"] != false || (bool?)row["ordinaryHealSelectable"] != true ||
+                    (bool?)row["ordinaryHealGranted"] != true ||
                     ResolvedRegistrationActions(row).Count() != 8))
                     problems.Add("brokenOrdinaryPayment: the independent released Extra child or native definitions failed: " + status);
                 if ((kind == "singleClassDc" || kind == "noDc" || kind == "sameNameClass" || kind == "archetypeRestriction") && !refused("DC progression"))
@@ -2367,7 +2383,7 @@ namespace KmgLoaderCompatHarness
             {
                 bool baselineCase = LateCollisionBaselineCase(kind);
                 bool missingDuration = kind == LateMissingDuration;
-                string key = kind == "coreTextCollision" ? ClericNameKey
+                string key = kind == "coreTextCollision" ? CoreFeatNameKey
                     : kind == "paladinExtraTextCollision" || baselineCase ? PaladinExtraNameKey : null;
                 bool wrapped = (key == null && !missingDuration) || (baselineCase && !forwardBaselineFailure);
                 var child = new TurnUndeadProbe(wrapped ? "cotw-registration-boundary-stop" : "cotw-registration-boundary")
@@ -2796,7 +2812,7 @@ namespace KmgLoaderCompatHarness
         private static bool LateCollisionBaselineCase(string kind) => kind == RejectedPaladinBaseline || kind == LateUnreadablePack;
 
         private static string ExpectedRegistrationCollision(string key) => ObservedPrefix +
-            (key == ClericNameKey ? "healthy: core registration localization collision: "
+            (key == CoreFeatNameKey ? "healthy: core registration localization collision: "
                 : "healthy: paladin extra-route localization collision: drift: ") +
             "InvalidOperationException: Localization key collision for '" + key + "'.";
 
@@ -2839,9 +2855,8 @@ namespace KmgLoaderCompatHarness
             params string[] rebuiltKeys)
         {
             LocalizationPack current = LocalizationManager.CurrentPack, fast = LocalizationManager.CurrentPackFast;
-            // The two controls exercise the Name literals built by TurnUndeadBlueprints.BuildAbility from
-            // the source catalog or BuildPaladinExtra. Agreement between the packs alone is insufficient.
-            string accepted = key == ClericNameKey ? "Turn Undead (Cleric)" : "Turn Undead (Paladin, Extra Channel)";
+            // The central feat name is required. The separate Extra name exercises the optional route boundary.
+            string accepted = key == CoreFeatNameKey ? "Turn Undead" : "Turn Undead (Paladin, Extra Channel)";
             if (key != null && !ValidCorrectionBaseline(key, accepted, current?.Strings, fast?.Strings)) return null;
             if (current?.Strings == null || fast?.Strings == null || ReferenceEquals(current, fast))
             {

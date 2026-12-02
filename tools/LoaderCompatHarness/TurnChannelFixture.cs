@@ -124,6 +124,11 @@ namespace KmgLoaderCompatHarness
             bool installProviders = checkConditional || useWrapper || overriddenPayment || externalPools || cloneFirst || request.Steps.Any(step =>
                 step.Match == "provider-extension" || step.Match == "provider-menu" || step.Match == "provider-favored-dc");
             MethodInfo load = AccessTools.Method(typeof(LibraryScriptableObject), "LoadDictionary");
+            roundNineMode = request.Steps.Select(step => step.Match).FirstOrDefault(match =>
+                match?.StartsWith("provider-v9-", StringComparison.Ordinal) == true);
+            if (roundNineMode != null && roundNineMode != "provider-v9-private-edges" && roundNineMode != "provider-v9-fatal-text")
+                harmony.Patch(load, postfix: new HarmonyMethod(AccessTools.Method(typeof(TurnChannelFixture), nameof(InstallRoundNine)))
+                    { prioritiy = Priority.Last });
             if (roundEightMode != null && roundEightMode != "provider-v8-base-text" && roundEightMode != "provider-v8-wrapper-clone")
                 harmony.Patch(load, postfix: new HarmonyMethod(AccessTools.Method(typeof(TurnChannelFixture), nameof(InstallRoundEight)))
                     { prioritiy = Priority.Last });

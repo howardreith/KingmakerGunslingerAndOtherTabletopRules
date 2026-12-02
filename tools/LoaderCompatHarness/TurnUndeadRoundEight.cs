@@ -18,6 +18,7 @@ using Kingmaker.UnitLogic;
 using Kingmaker.UnitLogic.Abilities;
 using Kingmaker.UnitLogic.Abilities.Blueprints;
 using Kingmaker.UnitLogic.Abilities.Components;
+using Kingmaker.UnitLogic.Abilities.Components.CasterCheckers;
 using Kingmaker.UnitLogic.Commands;
 using Kingmaker.UnitLogic.FactLogic;
 using Kingmaker.Utility;
@@ -130,7 +131,7 @@ namespace KmgLoaderCompatHarness
             RegisterProviderWithRequirements(source, donor, permissions);
         }
 
-        private static void InstallUnlistedPair(LibraryScriptableObject library)
+        private static void InstallUnlistedPair(LibraryScriptableObject library, bool includeHarm = true)
         {
             var oracle = (BlueprintFeature)library.BlueprintsByAssetId["98382c1e21e1444b9c5274f86a5d0ad4"];
             var registry = CotwRegistry();
@@ -156,9 +157,10 @@ namespace KmgLoaderCompatHarness
 
             var harm = CreateDonor(templateHarm, UnlistedPairHarm, UnlistedHarmWrapper);
             var heal = CreateDonor(templateHeal, UnlistedPairHeal, UnlistedHealWrapper);
-            var source = AddGrant(library, UnlistedPairSource, oracle, harm.Parent, heal.Parent);
+            var source = includeHarm ? AddGrant(library, UnlistedPairSource, oracle, harm.Parent, heal.Parent) :
+                AddGrant(library, UnlistedPairSource, oracle, heal.Parent);
             GrantFixturePool(source, pool);
-            AddEntry(templateHarm, harm, "PositiveHarm");
+            if (includeHarm) AddEntry(templateHarm, harm, "PositiveHarm");
             AddEntry(templateHeal, heal, "PositiveHeal");
             if (roundEightMode == "provider-v8-unlisted-read")
                 AddIndependentRegistryDonor(library, UnlistedPairHarm, UnlistedPairSource, UnlistedIndependent,
@@ -233,6 +235,13 @@ namespace KmgLoaderCompatHarness
             var heal = Blueprint<BlueprintAbility>(TurnChannelFixture.ClericHeal);
             var harm = Blueprint<BlueprintAbility>(TurnChannelFixture.ClericHarm);
             var pool = heal.GetComponent<AbilityResourceLogic>().RequiredResource;
+            if (mode.Contains("shared-stock"))
+                return (mode.Contains("released") ? "kmgturnsharedreleased" : "kmgturnsharedlegacy",
+                    TurnChannelFixture.ClericHealAlias, heal.AssetGuid, pool,
+                    mode.Contains("released") ? StockClericChild : DeriveWitnessForm(heal, pool, heal.Parent), heal.Parent);
+            if (mode.Contains("later-wrapper"))
+                return ("kmgturnfirstsecondary", TurnChannelFixture.SecondaryStockWrapperGrant, harm.AssetGuid,
+                    pool, StockClericChild, Blueprint<BlueprintAbility>(TurnChannelFixture.ArchivedStockWrapper));
             if (mode.Contains("secondary"))
                 return ("kmgturnsecondaryreleased", TurnChannelFixture.SecondaryStockWrapperGrant, harm.AssetGuid,
                     pool, StockClericChild, harm.Parent);
@@ -244,11 +253,12 @@ namespace KmgLoaderCompatHarness
                     pool, DeriveWitnessForm(heal, pool, null), null);
             if (mode.Contains("unlisted"))
             {
-                var unfamiliarHarm = Blueprint<BlueprintAbility>(TurnChannelFixture.UnlistedPairHarm);
+                bool solo = mode.Contains("unlisted-solo");
+                var key = Blueprint<BlueprintAbility>(solo ? TurnChannelFixture.UnlistedPairHeal : TurnChannelFixture.UnlistedPairHarm);
                 var wrapper = Blueprint<BlueprintAbility>(TurnChannelFixture.UnlistedHealWrapper);
                 var ownPool = Blueprint<BlueprintAbilityResource>(TurnChannelFixture.UnlistedPairPool);
-                return ("kmgturnunlistedheal", TurnChannelFixture.UnlistedPairSource, TurnChannelFixture.UnlistedPairHeal,
-                    ownPool, DeriveWitnessForm(unfamiliarHarm, ownPool, wrapper), wrapper);
+                return (solo ? "kmgturnsolounlisted" : "kmgturnunlistedheal", TurnChannelFixture.UnlistedPairSource,
+                    TurnChannelFixture.UnlistedPairHeal, ownPool, DeriveWitnessForm(key, ownPool, wrapper), wrapper);
             }
             if (mode == "provider-v8-wrapper-clone")
                 return (AliasSaveLabel, TurnChannelFixture.ValidFeature, TurnChannelFixture.Ability,
@@ -299,6 +309,20 @@ namespace KmgLoaderCompatHarness
                 }
                 hero.Descriptor.Resources.Spend(contract.Pool, capacity - 3);
                 hero.UISettings.SetSlot(new MechanicActionBarSlotAbility { Unit = hero, Ability = action }, TurnPinSlot);
+                if (mode == "provider-v9-unlisted-solo-write")
+                {
+                    var donor = Blueprint<BlueprintAbility>(contract.Donor);
+                    string expected = DeriveWitnessForm(donor, contract.Pool, null);
+                    var direct = AcquiredDonor(hero, Blueprint<BlueprintAbility>(expected));
+                    if (!(hero.UISettings.GetSlot(TurnPinSlot + 1, hero) is MechanicActionBarSlotEmpty) ||
+                        direct?.IsAvailableForCast != true)
+                    {
+                        problems.Add("The old heal-only direct form or its second reserved slot is unavailable.");
+                        yield break;
+                    }
+                    hero.UISettings.SetSlot(new MechanicActionBarSlotAbility { Unit = hero, Ability = direct }, TurnPinSlot + 1);
+                    row["directPin"] = direct.Blueprint.AssetGuid;
+                }
                 hero.UISettings.SetDirty();
                 row["pin"] = action.Blueprint.AssetGuid;
                 row["pool"] = contract.Pool.AssetGuid;
@@ -316,26 +340,67 @@ namespace KmgLoaderCompatHarness
             Game.Instance.IsPaused = true;
             var contract = RoundEightPinContract();
             var hero = Game.Instance.Player.MainCharacter.Value;
+            bool anyAlternatives = mode == "provider-v9-unlisted-payment-read" || mode == "provider-v9-unlisted-required-copy-read";
+            if (anyAlternatives) hero.Descriptor.AddFact(Blueprint<BlueprintFeature>(TurnChannelFixture.AnyFactA));
             var pin = hero.UISettings.GetSlot(TurnPinSlot, hero) as MechanicActionBarSlotAbility;
             var before = new JArray();
             var menus = new JArray();
             foreach (var step in ObserveTurnChoices(hero, contract.Pool, before, menus, reselect: true)) yield return step;
             var row = new JObject { ["pin"] = pin?.Ability?.Blueprint?.AssetGuid,
                 ["parent"] = pin?.Ability?.Blueprint?.Parent?.AssetGuid, ["available"] = pin?.Ability?.IsAvailableForCast,
+                ["variantOrigin"] = pin?.Ability?.ConvertedFrom?.Blueprint?.AssetGuid,
                 ["pool"] = contract.Pool.AssetGuid, ["uses"] = hero.Descriptor.Resources.GetResourceAmount(contract.Pool),
                 ["visible"] = before, ["menus"] = menus };
             result["roundEightRead"] = row;
-            if ((string)row["pin"] != contract.Identity || pin?.Ability?.Blueprint?.Parent != contract.Parent ||
+            bool parentMatches = mode == "provider-v9-later-wrapper-read"
+                ? pin?.Ability?.ConvertedFrom?.Blueprint == contract.Parent : pin?.Ability?.Blueprint?.Parent == contract.Parent;
+            if ((string)row["pin"] != contract.Identity || !parentMatches ||
                 (bool?)row["available"] != true || (int)row["uses"] != 3 || before.Count != 1 || (bool?)before[0]["available"] != true)
             {
                 problems.Add("The cold reader did not recover the exact pin, parent, uses and sole usable choice.");
                 yield break;
             }
 
-            if (mode == "provider-v8-unlisted-read")
+            if (mode == "provider-v8-unlisted-read" || mode == "provider-v9-unlisted-payment-read")
             {
+                if (anyAlternatives)
+                {
+                    var donors = new[] { TurnChannelFixture.UnlistedPairHarm, TurnChannelFixture.UnlistedPairHeal };
+                    row["nativeAnyAlternatives"] = new JArray(donors.Select(id =>
+                    {
+                        var checker = Blueprint<BlueprintAbility>(id).GetComponents<AbilityCasterHasFacts>()
+                            .Single(value => value.name == "$FixtureAnyNativeAlternative");
+                        return new JObject { ["needsAll"] = checker.NeedsAll, ["facts"] = new JArray(checker.Facts.Select(value => value.AssetGuid)) };
+                    }));
+                    var payer = Blueprint<BlueprintAbility>(TurnChannelFixture.UnlistedIndependent).GetComponent<AbilityResourceLogic>();
+                    row["extraPaymentType"] = payer.GetType().Name;
+                    if (!(payer is FixtureChannelPaymentGate)) problems.Add("The independent permission was not on the installed payment logic.");
+                }
                 foreach (var step in ObserveUnlistedPermission(hero, pin.Ability, contract.Pool, row)) yield return step;
                 yield break;
+            }
+            if (mode == "provider-v9-unlisted-required-copy-read")
+            {
+                var actual = Blueprint<BlueprintFeature>(TurnChannelFixture.AnyFactA);
+                var copy = TurnChannelFixture.GhostRequirement;
+                row["copiedRequirementSameGuid"] = copy.AssetGuid == actual.AssetGuid && !ReferenceEquals(copy, actual);
+                row["copiedRequirementBound"] = ((IEnumerable)Member(set, "Routes")).Cast<object>().Any(route =>
+                    ((BlueprintAbility)Member(route, "Donor")).AssetGuid == TurnChannelFixture.UnlistedIndependent);
+                if (!(bool)row["copiedRequirementSameGuid"] || (bool)row["copiedRequirementBound"])
+                    problems.Add("A same-GUID required-fact copy entered a live route or the copy witness was invalid.");
+            }
+            if (mode == "provider-v9-later-wrapper-read")
+            {
+                row["newGrantAcquired"] = hero.Descriptor.HasFact(Blueprint<BlueprintFeature>(TurnChannelFixture.LaterStockGrant));
+                if ((bool)row["newGrantAcquired"] || pin.Ability.Blueprint.Parent == contract.Parent)
+                    problems.Add("The later-wrapper witness did not retain its original feature after global placement moved.");
+            }
+            if (mode == "provider-v9-collision-legacy-direct-read")
+            {
+                row["occupantPreserved"] = ReferenceEquals(TurnChannelFixture.SavedDirectOccupant,
+                    Blueprint<BlueprintAbility>(ClericSavedDirect));
+                if (!(bool)row["occupantPreserved"] || (string)before[0]["ability"] != contract.Identity)
+                    problems.Add("The released slot collision replaced the occupant or hid the earlier usable heal direct.");
             }
             if (mode == "provider-v8-stock-affordable")
             {
@@ -401,6 +466,21 @@ namespace KmgLoaderCompatHarness
             yield return null;
             foreach (var step in CastAndRecordDc(hero, pin.Ability, target, EffectiveChannelDc(donor), contract.Pool, row, "cast", cost))
                 yield return step;
+            if (mode == "provider-v9-unlisted-solo-read")
+            {
+                var direct = hero.UISettings.GetSlot(TurnPinSlot + 1, hero) as MechanicActionBarSlotAbility;
+                var expected = DeriveWitnessForm(donor.Blueprint, contract.Pool, null);
+                row["directPin"] = direct?.Ability?.Blueprint?.AssetGuid;
+                if ((string)row["directPin"] != expected || direct?.Ability?.IsAvailableForCast != true)
+                {
+                    problems.Add("Pairing a new harm donor did not preserve the old heal-only direct pin.");
+                    yield break;
+                }
+                var directTarget = SpawnNative(Skeleton, "ReadDerivedDirectPin", NearCaster(hero, 3f, 1f));
+                yield return null;
+                foreach (var step in CastAndRecordDc(hero, direct.Ability, directTarget, EffectiveChannelDc(donor),
+                    contract.Pool, row, "directCast", 1)) yield return step;
+            }
         }
 
         private IEnumerable<object> ObserveUnlistedPermission(Kingmaker.EntitySystem.Entities.UnitEntityData hero,
@@ -435,29 +515,33 @@ namespace KmgLoaderCompatHarness
                 problems.Add("The unlisted third donor changed the original pin or borrowed its permission.");
         }
 
-        private IEnumerable<object> ObserveWrapperOwnership()
+        private IEnumerable<object> ObserveWrapperOwnership(bool sameSource = false)
         {
             SilenceArea();
             Game.Instance.IsPaused = true;
             var hero = Game.Instance.Player.MainCharacter.Value;
             var heal = Blueprint<BlueprintAbility>(TurnChannelFixture.OracleHeal);
             var pool = heal.GetComponent<AbilityResourceLogic>().RequiredResource;
-            var unrest = Blueprint<BlueprintFeature>(TurnChannelFixture.UnrestrictedWrapperGrant);
-            var rest = Blueprint<BlueprintFeature>(TurnChannelFixture.RestrictedWrapperGrant);
+            var unrest = Blueprint<BlueprintFeature>(sameSource ? TurnChannelFixture.TwoWrappersGrant : TurnChannelFixture.UnrestrictedWrapperGrant);
+            var rest = sameSource ? null : Blueprint<BlueprintFeature>(TurnChannelFixture.RestrictedWrapperGrant);
             Level(hero, Blueprint<BlueprintCharacterClass>("32c02466b2364c8a906e6e4761175099"), 3);
             hero.Stats.Charisma.BaseValue = 18;
             hero.Descriptor.AddFact(unrest);
             var first = hero.Descriptor.Abilities.Enumerable.Single(fact => fact.Blueprint == heal.Parent);
-            hero.Descriptor.AddFact(rest);
-            var second = hero.Descriptor.Abilities.Enumerable.Single(fact => fact.Blueprint == heal.Parent && fact != first);
+            if (rest != null) hero.Descriptor.AddFact(rest);
+            var otherWrapper = sameSource ? Blueprint<BlueprintAbility>(TurnChannelFixture.ScopedWrapper) : heal.Parent;
+            var second = hero.Descriptor.Abilities.Enumerable.Single(fact => fact.Blueprint == otherWrapper && fact != first);
             hero.Descriptor.AddFact(Feat);
             hero.Descriptor.Resources.Restore(pool);
             var start = new JArray();
             foreach (var step in ObserveTurnChoices(hero, pool, start, reselect: true)) yield return step;
-            var child = heal.Parent.GetComponent<AbilityVariants>().Variants.Single(ability =>
-                start.Any(choice => (string)choice["ability"] == ability.AssetGuid));
+            var child = otherWrapper.GetComponent<AbilityVariants>().Variants.Single(ability => sameSource
+                ? ability.GetComponent<AbilityResourceLogic>()?.RequiredResource == pool && ability.ComponentsArray.Any(value =>
+                    value.GetType().Name == "TurnUndeadChannelAccess")
+                : start.Any(choice => (string)choice["ability"] == ability.AssetGuid));
             var forged = new AbilityData(second.Data, child);
-            var row = new JObject { ["start"] = start, ["separateNativeFacts"] = first != second };
+            var row = new JObject { ["start"] = start, ["separateNativeFacts"] = first != second,
+                ["sameGrantSource"] = sameSource, ["firstWrapper"] = first.Blueprint.AssetGuid, ["secondWrapper"] = second.Blueprint.AssetGuid };
             result["wrapperOwnership"] = row;
             bool hidden = first.Hidden;
             try
