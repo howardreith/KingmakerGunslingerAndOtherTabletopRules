@@ -331,7 +331,12 @@ namespace KingmakerGunslinger.TurnUndead
 
             var declarations = discovered.ToArray();
             var donors = declarations.Where(route => TryAdmitDonor(library, route, stockContracts)).ToArray();
-            var candidates = donors.Where(route => TryAdmitAcquisition(library, route)).ToList();
+            var candidates = donors.GroupBy(route => new { route.Source, route.Donor })
+                .SelectMany(group =>
+                {
+                    bool sharedDeclaration = group.Skip(1).Any();
+                    return group.Where(route => TryAdmitAcquisition(library, route, sharedDeclaration));
+                }).ToList();
             var pairs = FindDonorPairs(candidates, set.Sources);
             AddVerifiedGrantPaths(library, declarations, donors, candidates, stockContracts);
 
@@ -481,7 +486,7 @@ namespace KingmakerGunslinger.TurnUndead
             }
         }
 
-        private static bool TryAdmitAcquisition(LibraryScriptableObject library, TurnUndeadChannelRoute route)
+        private static bool TryAdmitAcquisition(LibraryScriptableObject library, TurnUndeadChannelRoute route, bool sharedDeclaration = false)
         {
             try
             {
@@ -489,7 +494,7 @@ namespace KingmakerGunslinger.TurnUndead
                     throw new InvalidOperationException("The channel source is not the registered feature for its GUID.");
                 if (route.RequiredFacts.Any(fact => !IsRegistered(library, fact)))
                     throw new InvalidOperationException("A channel requirement is not the registered fact for its GUID.");
-                route.ResolveWrappers(library);
+                route.ResolveWrappers(library, sharedDeclaration);
                 return true;
             }
             catch (Exception exception)

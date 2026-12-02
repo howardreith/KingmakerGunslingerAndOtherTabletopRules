@@ -118,7 +118,7 @@ namespace KingmakerGunslinger.TurnUndead
             }
         }
 
-        internal void ResolveWrappers(LibraryScriptableObject library)
+        internal void ResolveWrappers(LibraryScriptableObject library, bool sharedDeclaration)
         {
             if (AppliedFacts?.FieldType != typeof(List<Fact>))
                 throw new InvalidOperationException("This Kingmaker version has no supported AddFacts ownership field.");
@@ -134,7 +134,11 @@ namespace KingmakerGunslinger.TurnUndead
                 .OrderByDescending(wrapper => wrapper == Donor.Parent)
                 .ThenByDescending(wrapper => wrapper == _declaredWrapper)
                 .ThenBy(wrapper => wrapper.AssetGuid, StringComparer.Ordinal).ToArray();
-            bool scopedWrapper = wrappers.Contains(_declaredWrapper);
+            bool hasDeclaredWrapper = _declaredWrapper != null && _declaredWrapper != Donor;
+            bool grantedDeclaredWrapper = wrappers.Contains(_declaredWrapper);
+            if (sharedDeclaration && hasDeclaredWrapper && !grantedDeclaredWrapper)
+                throw new InvalidOperationException("The declared wrapper has no verified grant on this acquisition path.");
+            bool scopedWrapper = grantedDeclaredWrapper && (sharedDeclaration || RequiredFacts.Length != 0);
             _wrappers = scopedWrapper ? new[] { _declaredWrapper } : wrappers;
             _grantsDonorDirectly = !scopedWrapper && grants.Contains(Donor);
             Wrapper = _wrappers.FirstOrDefault();
