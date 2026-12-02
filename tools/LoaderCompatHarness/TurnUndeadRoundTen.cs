@@ -99,6 +99,7 @@ namespace KmgLoaderCompatHarness
                 FinalCaster("ReplacementAfterMalformedSibling", Alignment.TrueNeutral);
             var oracle = Blueprint<BlueprintCharacterClass>("32c02466b2364c8a906e6e4761175099");
             Level(owner, oracle, 2);
+            if (newControl && owner.Descriptor.Progression.CharacterLevel % 2 != 0) Level(owner, oracle, 1);
             owner.Stats.Charisma.BaseValue = 18;
             var grant = Blueprint<BlueprintFeature>(TurnChannelFixture.ReplacementOnlySource);
             var wrapper = Blueprint<BlueprintAbility>(TurnChannelFixture.ScopedWrapper);
@@ -115,6 +116,7 @@ namespace KmgLoaderCompatHarness
                 ["copiedRoot"] = TurnChannelFixture.GhostDeclaredRoot != null &&
                     TurnChannelFixture.GhostDeclaredRoot != wrapper && TurnChannelFixture.GhostDeclaredRoot.AssetGuid == wrapper.AssetGuid,
                 ["exactDuplicate"] = mode == "provider-v11-duplicate-root",
+                ["levelBeforePicker"] = owner.Descriptor.Progression.CharacterLevel,
                 ["withoutRealPermission"] = !owner.Descriptor.HasFact(original),
                 ["selection"] = SelectOracleTurn(owner, oracle, true, grant, wrapper),
                 ["wrapper"] = wrapper.AssetGuid

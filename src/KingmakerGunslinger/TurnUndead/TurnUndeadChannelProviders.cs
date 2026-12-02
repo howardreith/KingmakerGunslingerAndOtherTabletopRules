@@ -227,8 +227,12 @@ namespace KingmakerGunslinger.TurnUndead
 
         private Fact FindGrantFact(UnitDescriptor unit)
         {
-            return RequiredFacts.All(unit.HasFact) && unit.GetFact(Source) is Fact grant &&
-                grant.Active && grant.SourceItem == null ? grant : null;
+            return RequiredFacts.All(unit.HasFact) ? FindOwnedGrant(unit) : null;
+        }
+
+        private Fact FindOwnedGrant(UnitDescriptor unit)
+        {
+            return unit.GetFact(Source) is Fact grant && grant.Active && grant.SourceItem == null ? grant : null;
         }
 
         internal IEnumerable<TurnUndeadChannelRoute> Representations
@@ -308,27 +312,31 @@ namespace KingmakerGunslinger.TurnUndead
             {
                 var menu = FindActionMenu(action);
                 if (menu == null) return null;
-                var wrapper = FindDonor(action.Caster, out _, menu: menu)?.Fact;
+                var wrapper = FindLearnedDonor(action.Caster, out _, null, menu, requireFacts: false)?.Fact;
                 return wrapper == null ? null : new AbilityData(wrapper.Data, action.Blueprint);
             }
 
             if (action.Blueprint != Direct && action.Blueprint != SavedDirect) return null;
             var current = action.Caster.Abilities.GetAbility(action.Blueprint);
             if (current?.Active == true) return current.Data;
-            // A superseded direct identity can still be pinned. Keep it out of the
-            // palette, and resolve its current donor when the player casts it.
-            return action.Blueprint == SavedDirect && IsAcquired(action.Caster)
+            // A saved identity can keep its slot while its exact current grant is
+            // temporarily gated. The detached data cannot supply cast authority.
+            return FindLearnedDonor(action.Caster, out _, null, null, requireFacts: false) != null
                 ? new AbilityData(action.Blueprint, action.Caster) : null;
         }
 
         internal AbilityData FindDonor(UnitDescriptor caster, out TurnUndeadChannelRoute representation,
-            Predicate<AbilityData> accept = null, BlueprintAbility menu = null)
+            Predicate<AbilityData> accept = null, BlueprintAbility menu = null) =>
+            FindLearnedDonor(caster, out representation, accept, menu, requireFacts: true);
+
+        private AbilityData FindLearnedDonor(UnitDescriptor caster, out TurnUndeadChannelRoute representation,
+            Predicate<AbilityData> accept, BlueprintAbility menu, bool requireFacts)
         {
             representation = null;
             if (caster == null) return null;
             foreach (var path in Representations)
             {
-                var grant = path.FindGrantFact(caster);
+                var grant = requireFacts ? path.FindGrantFact(caster) : path.FindOwnedGrant(caster);
                 if (grant == null) continue;
                 foreach (var add in grant.SelectComponents<AddFacts>())
                 {

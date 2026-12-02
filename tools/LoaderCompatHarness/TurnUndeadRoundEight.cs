@@ -406,7 +406,7 @@ namespace KmgLoaderCompatHarness
             bool anyAlternatives = mode == "provider-v9-unlisted-payment-read" || mode == "provider-v9-unlisted-required-copy-read";
             if (anyAlternatives) hero.Descriptor.AddFact(Blueprint<BlueprintFeature>(TurnChannelFixture.AnyFactA));
             var rawSlots = Member(hero.UISettings, "Slots") as MechanicActionBarSlot[];
-            var savedSlots = mode == "provider-v9-unlisted-solo-read" && rawSlots?.Length > TurnPinSlot + 1
+            var savedSlots = (mode == "provider-v9-unlisted-solo-read" || mode == "provider-v11-unlisted-api-read") && rawSlots?.Length > TurnPinSlot + 1
                 ? new JArray(rawSlots.Skip(TurnPinSlot).Take(2).Select(slot =>
                 {
                     var data = (slot as MechanicActionBarSlotAbility)?.Ability;

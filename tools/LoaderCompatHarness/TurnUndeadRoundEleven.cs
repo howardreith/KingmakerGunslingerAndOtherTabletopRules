@@ -240,6 +240,9 @@ namespace KmgLoaderCompatHarness
             string directId = DeriveWitnessForm(harm, pool, null);
             row["directPin"] = direct?.Blueprint?.AssetGuid;
             row["expectedDirect"] = directId;
+            row["registeredChild"] = ResourcesLibrary.TryGetBlueprint<BlueprintAbility>(childId)?.AssetGuid;
+            row["learnedHarmRoot"] = learnedHarm?.Blueprint.AssetGuid;
+            row["directAvailableViaHeal"] = direct?.IsAvailableForCast;
             row["originalPool"] = pool.AssetGuid;
             row["secondaryAlreadyOwned"] = hero.Descriptor.HasFact(secondary);
             row["requirementInitiallyAbsent"] = !hero.Descriptor.HasFact(permission);
