@@ -1,0 +1,42 @@
+{
+  "commit": "acecc9fb20dab1db9efc8e0a939467d623757e6b",
+  "embeddedGitCommit": "acecc9fb20dab1db9efc8e0a939467d623757e6b",
+  "packageSha256": "d2e236a0caf0c475de1e27abda3890dad13a974ffe296dbc94c980ba367eadb6",
+  "dllSha256": "e6f3a1d56c517bf293779ed74535ca92584ae965259a504eafa670886f586eef",
+  "compilerDllSha256": "e6f3a1d56c517bf293779ed74535ca92584ae965259a504eafa670886f586eef",
+  "packagedDllSha256": "e6f3a1d56c517bf293779ed74535ca92584ae965259a504eafa670886f586eef",
+  "dllMvid": "519f4306-96ae-4ab0-9e80-950809835120",
+  "generatedAtUtc": "2026-12-02T06:14:09.2713744Z",
+  "candidateKind": "development",
+  "purpose": "turn-undead-positive-providers",
+  "releaseQualification": false,
+  "command": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/Build-Local.ps1 -DevelopmentPurpose turn-undead-positive-providers -DevelopmentTestFilter 'turn-undead,feature-modules,loader.production-dll-references-pinned-loader,favored-class.revelation' -ReferenceBundleDir <qualified private reference bundle>",
+  "wallSeconds": 267.3640301,
+  "exitCode": 0,
+  "developmentReceiptSha256": "2d3500c879e8d4655e15a30121ae3a5874b5d956b20db0b5eaa0cda979adaafa",
+  "selectedTests": {
+    "filter": "turn-undead,feature-modules,loader.production-dll-references-pinned-loader,favored-class.revelation",
+    "selected": 33,
+    "registered": 3254,
+    "failures": 0,
+    "passedNamesSha256": "382829c4026a5114638ecff3de38e18d2bb0caa6d1548b76796799ea2d353992",
+    "notApplicable": [
+      "loader.production-dll-references-pinned-loader"
+    ],
+    "logSha256": "0330b208e645cf4cba380ee916a6738354a4a3767d984317d05b40ddd3559487",
+    "passed": 32,
+    "elapsedSeconds": 1.5
+  },
+  "exactDllReferenceCheck": {
+    "filter": "loader.production-dll-references-pinned-loader",
+    "selected": 1,
+    "passed": 1,
+    "failures": 0,
+    "elapsedSeconds": 0.1,
+    "validatedDllSha256": "e6f3a1d56c517bf293779ed74535ca92584ae965259a504eafa670886f586eef"
+  },
+  "stagingRefusal": {
+    "producer": "d82f64ef58e2",
+    "reason": "Changed tracked harness and request material inputs. Candidate admission refused before acquiring or staging anything."
+  }
+}
