@@ -427,7 +427,13 @@ namespace KmgLoaderCompatHarness
                     }
                 }
             }
-            if (lateWrapper) AddGrant(__instance, DirectLateGrant, original, ability);
+            if (lateWrapper)
+            {
+                var direct = AddGrant(__instance, DirectLateGrant, original, ability);
+                // The original feature still owns this pool. Removing the alternate grant
+                // must only remove its direct ability, without touching the shared pool.
+                direct.ComponentsArray = direct.GetComponents<AddFacts>().ToArray();
+            }
             if (checkConditional) AddConditional(__instance, registration, ability,
                 (BlueprintFeature)__instance.BlueprintsByAssetId[ValidFeature], requiredA);
         }

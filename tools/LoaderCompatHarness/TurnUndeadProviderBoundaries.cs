@@ -109,8 +109,8 @@ namespace KmgLoaderCompatHarness
                     problems.Add("A hidden canonical wrapper displaced the acquired direct route.");
                 else
                 {
-                    var alternateTarget = SpawnNative(Skeleton, "VisibleAlternateTarget", Spot(3f, 0f));
-                    alternateTarget.Descriptor.Faction = unit.Faction;
+                    var alternateTarget = SpawnNative(Skeleton, "VisibleAlternateTarget", NearCaster(unit, 3f, 0f));
+                    alternateCast["targetEnemy"] = alternateTarget.IsEnemy(unit);
                     yield return null;
                     var native = unit.Descriptor.Abilities.GetAbility(Blueprint<BlueprintAbility>(TurnChannelFixture.Ability)).Data;
                     foreach (object step in CastAndRecordDc(unit, visibleAction, alternateTarget,
@@ -129,7 +129,7 @@ namespace KmgLoaderCompatHarness
                 if (group.ToggleState) group.OnClick();
                 group.OnClick();
                 for (int frame = 0; frame < 20; frame++) yield return null;
-                var target = SpawnNative(Skeleton, "WrapperVisibilityTarget", Spot(3f, 0f));
+                var target = SpawnNative(Skeleton, "WrapperVisibilityTarget", NearCaster(unit, 3f, 0f));
                 yield return null;
                 int before = unit.Descriptor.Resources.GetResourceAmount(pool), seq = Seq;
                 turnSource = child.AssetGuid;
@@ -512,7 +512,15 @@ namespace KmgLoaderCompatHarness
                 problems.Add("The secondary Extra grant, payment or repeated-component control failed its setup.");
                 yield break;
             }
+            row["usesBeforeNativeExtraFeat"] = unit.Descriptor.Resources.GetResourceAmount(pool);
+            var cotw = AppDomain.CurrentDomain.GetAssemblies().Single(assembly => assembly.GetName().Name == "CallOfTheWild");
+            var extraFeat = SafeTypes(cotw).Select(type => type.GetField("paladin_channel_extra", Any))
+                .First(field => field != null).GetValue(null) as BlueprintFeature;
+            unit.Descriptor.AddFact(extraFeat);
             unit.Descriptor.Resources.Restore(pool);
+            row["usesWithNativeExtraFeat"] = unit.Descriptor.Resources.GetResourceAmount(pool);
+            row["nativeExtraFeat"] = extraFeat.AssetGuid;
+            row["nativeDonorAvailable"] = AcquiredDonor(unit, extra)?.IsAvailableForCast;
             var target = SpawnNative(Skeleton, "PaladinExtraSecondaryTarget", Spot(3f, 0f));
             target.Descriptor.Faction = unit.Faction;
             yield return null;
@@ -548,28 +556,38 @@ namespace KmgLoaderCompatHarness
             paladinUnit.Descriptor.AddFact(Feat);
             var ordinaryPool = ordinary.GetComponent<AbilityResourceLogic>().RequiredResource;
             paladinUnit.Descriptor.Resources.Restore(ordinaryPool);
-            var ordinaryTurn = AcquiredDonor(paladinUnit, (BlueprintAbility)Member(SourceOf("Paladin"), "MenuChild"));
-            var permittedTarget = SpawnNative(Skeleton, "RepeatedPaladinRestrictionTarget", Spot(3f, 0f));
-            permittedTarget.Descriptor.Faction = paladinUnit.Faction;
-            yield return null;
-            foreach (object step in CastAndRecordDc(paladinUnit, ordinaryTurn, permittedTarget,
-                EffectiveChannelDc(AcquiredDonor(paladinUnit, ordinary)), ordinaryPool, row, "lawfulGoodCast", 2)) yield return step;
-            paladinUnit.Descriptor.Alignment.Set(Alignment.NeutralGood);
-            paladinUnit.Descriptor.Resources.Restore(ordinaryPool);
-            int before = paladinUnit.Descriptor.Resources.GetResourceAmount(ordinaryPool);
-            int seq = Seq;
-            turnSource = ordinaryTurn.Blueprint.AssetGuid;
-            bool available = ordinaryTurn.IsAvailableForCast;
-            var refused = new UnitUseAbility(ordinaryTurn, new TargetWrapper(paladinUnit));
-            paladinUnit.Commands.Run(refused);
-            foreach (var step in Settle(0, 14, () => refused.IsFinished ||
-                !paladinUnit.Commands.Raw.Any(command => ReferenceEquals(command, refused)))) yield return step;
-            int after = paladinUnit.Descriptor.Resources.GetResourceAmount(ordinaryPool);
-            var saves = Saves(permittedTarget, seq);
-            row["neutralGoodCast"] = new JObject { ["available"] = available, ["command"] = refused.Result.ToString(),
-                ["before"] = before, ["after"] = after, ["saves"] = saves };
-            if (available || refused.Result.ToString() == "Success" || before != after || saves.Count != 0)
-                problems.Add("The repeated alignment checker broadened the ordinary Paladin restriction.");
+            var controllable = Game.Instance.Player.ControllableCharacters;
+            bool newlyControlled = !controllable.Contains(paladinUnit);
+            if (newlyControlled) controllable.Add(paladinUnit);
+            try
+            {
+                var ordinaryTurn = AcquiredDonor(paladinUnit, (BlueprintAbility)Member(SourceOf("Paladin"), "MenuChild"));
+                var permittedTarget = SpawnNative(Skeleton, "RepeatedPaladinRestrictionTarget", Spot(3f, 0f));
+                permittedTarget.Descriptor.Faction = paladinUnit.Faction;
+                yield return null;
+                foreach (object step in CastAndRecordDc(paladinUnit, ordinaryTurn, permittedTarget,
+                    EffectiveChannelDc(AcquiredDonor(paladinUnit, ordinary)), ordinaryPool, row, "lawfulGoodCast", 2)) yield return step;
+                paladinUnit.Descriptor.Alignment.Set(Alignment.NeutralGood);
+                paladinUnit.Descriptor.Resources.Restore(ordinaryPool);
+                int before = paladinUnit.Descriptor.Resources.GetResourceAmount(ordinaryPool);
+                int seq = Seq;
+                turnSource = ordinaryTurn.Blueprint.AssetGuid;
+                bool available = ordinaryTurn.IsAvailableForCast;
+                var refused = new UnitUseAbility(ordinaryTurn, new TargetWrapper(paladinUnit));
+                paladinUnit.Commands.Run(refused);
+                foreach (var step in Settle(0, 14, () => refused.IsFinished ||
+                    !paladinUnit.Commands.Raw.Any(command => ReferenceEquals(command, refused)))) yield return step;
+                int after = paladinUnit.Descriptor.Resources.GetResourceAmount(ordinaryPool);
+                var saves = Saves(permittedTarget, seq);
+                row["neutralGoodCast"] = new JObject { ["available"] = available, ["command"] = refused.Result.ToString(),
+                    ["before"] = before, ["after"] = after, ["saves"] = saves,
+                    ["nativeAvailable"] = AcquiredDonor(paladinUnit, ordinary)?.IsAvailableForCast };
+                if ((bool?)row["neutralGoodCast"]["nativeAvailable"] != false)
+                    problems.Add("The native restricted Paladin witness is invalid.");
+                if (available || refused.Result.ToString() == "Success" || before != after || saves.Count != 0)
+                    problems.Add("The repeated alignment checker broadened the ordinary Paladin restriction.");
+            }
+            finally { if (newlyControlled) controllable.Remove(paladinUnit); }
 
             var clericOnly = FinalCaster("ClericWithUnrelatedRejectedDeclaration", Alignment.TrueNeutral);
             clericOnly.Descriptor.AddFact(Blueprint<BlueprintFeature>(TurnChannelFixture.ClericDirectGrant));

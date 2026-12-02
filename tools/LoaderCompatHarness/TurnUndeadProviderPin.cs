@@ -182,12 +182,15 @@ namespace KmgLoaderCompatHarness
                 ["antipaladin"] = antipaladin.AssetGuid,
                 ["paladin"] = paladin.AssetGuid,
                 ["antipaladinMenu"] = antipaladin.Parent?.AssetGuid,
-                ["paladinMenu"] = paladin.Parent?.AssetGuid
+                ["paladinMenu"] = paladin.Parent?.AssetGuid,
+                ["antipaladinMenuRows"] = antipaladin.Parent?.GetComponent<AbilityVariants>()?.Variants?.Count(ability => ability == antipaladin),
+                ["paladinMenuRows"] = paladin.Parent?.GetComponent<AbilityVariants>()?.Variants?.Count(ability => ability == paladin)
             };
             result["sharedPin"] = row;
             if ((shared != null) != added || (bool)row["addonAcquiredByPinOwner"] || slot?.Ability?.Blueprint != antipaladin ||
                 slot.Ability.IsAvailableForCast != true || (int)row["uses"] != 3 || antipaladin.AssetGuid != AntipaladinChildGuid ||
-                paladin == antipaladin || Blueprint<BlueprintAbility>(paladin.AssetGuid) != paladin ||
+                paladin.AssetGuid != "1f5435313e6f44afa9b9f71b2001ef10" ||
+                (int?)row["antipaladinMenuRows"] != 1 || (int?)row["paladinMenuRows"] != 1 ||
                 antipaladin.Parent != donor.Parent || paladin.Parent != Blueprint<BlueprintAbility>(TurnChannelFixture.PaladinDonor).Parent)
                 problems.Add("The independent channel identities or cold Antipaladin pin were changed by the shared grant.");
             if (!added || shared == null) yield break;
@@ -201,36 +204,47 @@ namespace KmgLoaderCompatHarness
             both.Descriptor.AddFact(shared);
             both.Descriptor.AddFact(Feat);
             both.Descriptor.Resources.Restore(pool);
-            var antiAction = AcquiredDonor(both, RouteAction(TurnChannelFixture.AntipaladinDonor, "Direct"));
-            var palAction = AcquiredDonor(both, Direct("Paladin"));
-            row["separateChoices"] = new JObject { ["antipaladin"] = antiAction?.Blueprint.AssetGuid,
-                ["paladin"] = palAction?.Blueprint.AssetGuid, ["nativeSharedGrantFacts"] = new JArray(shared.GetComponents<AddFacts>()
-                    .SelectMany(grant => grant.Facts).Select(fact => fact.AssetGuid)), ["antiWithoutInvocation"] = antiAction?.IsAvailableForCast,
-                ["paladinEvil"] = palAction?.IsAvailableForCast };
-            if (antiAction == null || palAction == null || antiAction.IsAvailableForCast || palAction.IsAvailableForCast)
+            var controllable = Game.Instance.Player.ControllableCharacters;
+            bool newlyControlled = !controllable.Contains(both);
+            if (newlyControlled) controllable.Add(both);
+            try
             {
-                problems.Add("The shared acquisition did not keep each donor's permission checks.");
-                yield break;
-            }
-            GrantInsinuatorInvocation(both);
-            var target = SpawnNative(Skeleton, "SharedChannelTarget", Spot(3f, 0f));
-            target.Descriptor.Faction = both.Faction;
-            yield return null;
-            foreach (object step in CastAndRecordDc(both, antiAction, target, EffectiveChannelDc(AcquiredDonor(both, donor)),
-                pool, row, "antipaladinCast", 2)) yield return step;
-            target.Descriptor.RemoveFact(Blueprint<BlueprintFeature>(UndeadType));
+                var antiAction = AcquiredDonor(both, RouteAction(TurnChannelFixture.AntipaladinDonor, "Direct"));
+                var palAction = AcquiredDonor(both, Direct("Paladin"));
+                row["separateChoices"] = new JObject { ["antipaladin"] = antiAction?.Blueprint.AssetGuid,
+                    ["paladin"] = palAction?.Blueprint.AssetGuid, ["nativeSharedGrantFacts"] = new JArray(shared.GetComponents<AddFacts>()
+                        .SelectMany(grant => grant.Facts).Select(fact => fact.AssetGuid)), ["antiWithoutInvocation"] = antiAction?.IsAvailableForCast,
+                    ["paladinEvil"] = palAction?.IsAvailableForCast, ["controlled"] = controllable.Contains(both),
+                    ["nativePaladinEvil"] = AcquiredDonor(both, Blueprint<BlueprintAbility>(TurnChannelFixture.PaladinDonor))?.IsAvailableForCast,
+                    ["nativeAntipaladinWithoutInvocation"] = AcquiredDonor(both, donor)?.IsAvailableForCast };
+                if (antiAction == null || palAction == null || antiAction.IsAvailableForCast || palAction.IsAvailableForCast ||
+                    (bool?)row["separateChoices"]["nativePaladinEvil"] != false ||
+                    (bool?)row["separateChoices"]["nativeAntipaladinWithoutInvocation"] != false)
+                {
+                    problems.Add("The shared acquisition did not keep each donor's permission checks.");
+                    yield break;
+                }
+                GrantInsinuatorInvocation(both);
+                var target = SpawnNative(Skeleton, "SharedChannelTarget", Spot(3f, 0f));
+                target.Descriptor.Faction = both.Faction;
+                yield return null;
+                foreach (object step in CastAndRecordDc(both, antiAction, target, EffectiveChannelDc(AcquiredDonor(both, donor)),
+                    pool, row, "antipaladinCast", 2)) yield return step;
+                target.Descriptor.RemoveFact(Blueprint<BlueprintFeature>(UndeadType));
 
-            // Keep the same shared grant, align for ordinary Paladin and fund its own native progression.
-            both.Descriptor.Alignment.Set(Alignment.LawfulGood);
-            for (int i = 0; i < 4; i++) both.Descriptor.Progression.AddClassLevel(
-                Blueprint<BlueprintCharacterClass>(ExpectedSources.Single(source => source.Kind == "Paladin").ClassGuid));
-            both.Descriptor.Resources.Restore(pool);
-            var other = SpawnNative(Skeleton, "SharedPaladinTarget", Spot(3f, 0f));
-            other.Descriptor.Faction = both.Faction;
-            yield return null;
-            foreach (object step in CastAndRecordDc(both, palAction, other,
-                EffectiveChannelDc(AcquiredDonor(both, Blueprint<BlueprintAbility>(TurnChannelFixture.PaladinDonor))),
-                pool, row, "paladinCast", 2)) yield return step;
+                // Keep the same shared grant, align for ordinary Paladin and fund its own native progression.
+                both.Descriptor.Alignment.Set(Alignment.LawfulGood);
+                for (int i = 0; i < 4; i++) both.Descriptor.Progression.AddClassLevel(
+                    Blueprint<BlueprintCharacterClass>(ExpectedSources.Single(source => source.Kind == "Paladin").ClassGuid));
+                both.Descriptor.Resources.Restore(pool);
+                var other = SpawnNative(Skeleton, "SharedPaladinTarget", Spot(3f, 0f));
+                other.Descriptor.Faction = both.Faction;
+                yield return null;
+                foreach (object step in CastAndRecordDc(both, palAction, other,
+                    EffectiveChannelDc(AcquiredDonor(both, Blueprint<BlueprintAbility>(TurnChannelFixture.PaladinDonor))),
+                    pool, row, "paladinCast", 2)) yield return step;
+            }
+            finally { if (newlyControlled) controllable.Remove(both); }
         }
 
         private IEnumerable<object> ProviderMigration()

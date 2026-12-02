@@ -112,6 +112,12 @@ namespace KmgLoaderCompatHarness
                 problems.Add(key + " did not spend " + cost + " and cause the expected native Will DC " + dc + ".");
         }
 
+        private UnityEngine.Vector3 NearCaster(UnitEntityData caster, float forwardMeters, float rightMeters)
+        {
+            return Kingmaker.View.ObstacleAnalyzer.TraceAlongNavmesh(caster.Position,
+                caster.Position + forward * forwardMeters + right * rightMeters);
+        }
+
         private IEnumerable<object> CaptureTurnRecovery(UnitEntityData unit, AbilityData turn, int expected,
             BlueprintAbilityResource pool, JObject row, Action changeCalculation, int cost = 1)
         {
@@ -123,8 +129,8 @@ namespace KmgLoaderCompatHarness
             // A natural 20 succeeds regardless of Will. Select a real failed initial save from three parallel targets.
             var targets = Enumerable.Range(0, 3).Select(index =>
             {
-                var target = SpawnNative(ZombieLord, "CapturedDc" + index, Spot(3.5f, index - 1));
-                target.Descriptor.Faction = unit.Faction;
+                var target = SpawnNative(ZombieLord, "CapturedDc" + index, NearCaster(unit, 3.5f, index - 1));
+                if (unit != Game.Instance.Player.MainCharacter.Value) target.Descriptor.Faction = unit.Faction;
                 target.Stats.SaveWill.BaseValue = -100;
                 return target;
             }).ToArray();

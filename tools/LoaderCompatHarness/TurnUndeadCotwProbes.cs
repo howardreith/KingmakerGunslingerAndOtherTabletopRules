@@ -1619,8 +1619,11 @@ namespace KmgLoaderCompatHarness
                     if (!stoppedOnCleanupFailure)
                         isolatedSet = kind == "healthy" && registrationCollisionKey != null
                             ? RegisterWithPrivateLocalization(registrationCollisionKey, invoke, row)
-                            : kind == "changedPool" || kind == "virtualPayment" || kind == "brokenOrdinaryPayment"
-                                ? RegisterWithPrivateLocalization(null, invoke, row) : invoke();
+                            : kind == "virtualPayment"
+                                ? RegisterWithPrivateLocalization(null, invoke, row, "KMG.TurnUndead.PaladinExtra.Description")
+                            : kind == "brokenOrdinaryPayment"
+                                ? RegisterWithPrivateLocalization(null, invoke, row, "KMG.TurnUndead.Paladin.Description")
+                            : kind == "changedPool" ? RegisterWithPrivateLocalization(null, invoke, row) : invoke();
                 }
                 catch (TargetInvocationException e) { thrown = (e.InnerException ?? e).GetType().Name + ": " + (e.InnerException ?? e).Message; }
                 if (!invoked)
@@ -2470,7 +2473,8 @@ namespace KmgLoaderCompatHarness
 
         // The original packs and dictionaries are never edited. The private copies are visible only during this
         // synchronous invocation of the actual factory on the private blueprint library.
-        private object RegisterWithPrivateLocalization(string key, Func<object> invoke, JObject evidence)
+        private object RegisterWithPrivateLocalization(string key, Func<object> invoke, JObject evidence,
+            params string[] rebuiltKeys)
         {
             LocalizationPack current = LocalizationManager.CurrentPack, fast = LocalizationManager.CurrentPackFast;
             // The two controls exercise the Name literals built by TurnUndeadBlueprints.BuildAbility from
@@ -2495,6 +2499,13 @@ namespace KmgLoaderCompatHarness
                 Strings = new Dictionary<string, string>(current.Strings, current.Strings.Comparer) };
             var fastCopy = new LocalizationPack { Locale = fast.Locale, Source = fast.Source,
                 Strings = new Dictionary<string, string>(fast.Strings, fast.Strings.Comparer) };
+            // A private candidate may legitimately generate different text for the exact changed contract.
+            foreach (string rebuiltKey in rebuiltKeys)
+            {
+                currentCopy.Strings.Remove(rebuiltKey);
+                fastCopy.Strings.Remove(rebuiltKey);
+            }
+            if (rebuiltKeys.Length != 0) evidence["rebuiltPrivateText"] = new JArray(rebuiltKeys);
             if (key != null)
             {
                 currentCopy.Strings[key] = fastCopy.Strings[key] = ConflictingValueControl;
