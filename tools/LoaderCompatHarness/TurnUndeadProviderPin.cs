@@ -239,39 +239,43 @@ namespace KmgLoaderCompatHarness
                 if (group.ToggleState) group.OnClick();
                 group.OnClick();
                 for (int frame = 0; frame < 20; frame++) yield return null;
-                foreach (var fact in unit.Descriptor.Abilities.Enumerable)
+                var abilities = unit.Descriptor.Abilities.Enumerable.Where(fact => fact.Active)
+                    .Select(fact => fact.Blueprint).Distinct().ToArray();
+                foreach (var ability in abilities)
                 {
-                    if (!fact.Active) continue;
-                    var variants = fact.Blueprint.GetComponent<AbilityVariants>();
-                    bool inspect = variants?.Variants?.Any(ability =>
-                        ability.GetComponent<AbilityResourceLogic>()?.RequiredResource == pool) == true;
-                    var slot = PaletteSlot(group, fact.Blueprint);
-                    if (slot == null)
+                    var variants = ability.GetComponent<AbilityVariants>();
+                    bool inspect = variants?.Variants?.Any(variant =>
+                        variant.GetComponent<AbilityResourceLogic>()?.RequiredResource == pool) == true;
+                    var slots = group.GetComponentsInChildren<ActionBarGroupSlot>(false)
+                        .Where(slot => SlotAbility(slot)?.Blueprint == ability).ToArray();
+                    if (slots.Length == 0 && inspect)
+                        inspectedMenus?.Add(new JObject { ["wrapper"] = ability.AssetGuid, ["drawn"] = false });
+                    for (int index = 0; index < slots.Length; index++)
                     {
-                        if (inspect) inspectedMenus?.Add(new JObject { ["wrapper"] = fact.Blueprint.AssetGuid, ["drawn"] = false });
-                        continue;
+                        var slot = slots[index];
+                        var direct = SlotAbility(slot);
+                        if (IsTurn(direct))
+                        {
+                            var row = ObservePaletteAction(direct);
+                            row["wrapper"] = null;
+                            rows.Add(row);
+                        }
+                        if (!inspect) continue;
+                        slot.OnToggleGroupClick();
+                        for (int frame = 0; frame < 20; frame++) yield return null;
+                        menu = (ActionBarSpellsGroup)Member(slot, "SubGroup");
+                        var visible = MenuRows(menu).Select(SlotAbility).Where(IsTurn).ToArray();
+                        inspectedMenus?.Add(new JObject { ["wrapper"] = ability.AssetGuid, ["drawn"] = true,
+                            ["wrapperSlotIndex"] = index, ["turnChoices"] = visible.Length });
+                        foreach (var child in visible)
+                        {
+                            var row = ObservePaletteAction(child);
+                            row["wrapper"] = ability.AssetGuid;
+                            row["wrapperSlotIndex"] = index;
+                            rows.Add(row);
+                        }
+                        menu?.Hide(true);
                     }
-                    var direct = SlotAbility(slot);
-                    if (IsTurn(direct))
-                    {
-                        var row = ObservePaletteAction(direct);
-                        row["wrapper"] = null;
-                        rows.Add(row);
-                    }
-                    if (!inspect) continue;
-                    slot.OnToggleGroupClick();
-                    for (int frame = 0; frame < 20; frame++) yield return null;
-                    menu = (ActionBarSpellsGroup)Member(slot, "SubGroup");
-                    var visible = MenuRows(menu).Select(SlotAbility).Where(IsTurn).ToArray();
-                    inspectedMenus?.Add(new JObject { ["wrapper"] = fact.Blueprint.AssetGuid, ["drawn"] = true,
-                        ["turnChoices"] = visible.Length });
-                    foreach (var action in visible)
-                    {
-                        var row = ObservePaletteAction(action);
-                        row["wrapper"] = fact.Blueprint.AssetGuid;
-                        rows.Add(row);
-                    }
-                    menu?.Hide(true);
                 }
             }
             finally

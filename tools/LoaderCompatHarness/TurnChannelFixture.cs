@@ -159,28 +159,28 @@ namespace KmgLoaderCompatHarness
                     { prioritiy = Priority.Last });
         }
 
-        private static void AddRoundSevenContract(LibraryScriptableObject library)
+        private static void AddRoundSevenContract(LibraryScriptableObject __instance)
         {
             if (shamanThird)
             {
-                if (!library.BlueprintsByAssetId.ContainsKey(ShamanIndependentDonor))
-                    AddIndependentRegistryDonor(library, "c1f06365791c4aa9a7481ea1253efaab",
+                if (!__instance.BlueprintsByAssetId.ContainsKey(ShamanIndependentDonor))
+                    AddIndependentRegistryDonor(__instance, "c1f06365791c4aa9a7481ea1253efaab",
                         "708b7f1172bd48aca05454a9791447b3", ShamanIndependentDonor, ShamanIndependentPermission);
                 return;
             }
             if (redundantCleric)
             {
-                RegisterProvider((BlueprintFeature)library.BlueprintsByAssetId[ClericSource],
-                    (BlueprintAbility)library.BlueprintsByAssetId[ClericHeal]);
+                RegisterProvider((BlueprintFeature)__instance.BlueprintsByAssetId[ClericSource],
+                    (BlueprintAbility)__instance.BlueprintsByAssetId[ClericHeal]);
                 return;
             }
             const string releasedDirect = "8ec33a2aab964efc8b02448c2a3257c0";
-            if (library.BlueprintsByAssetId.ContainsKey(releasedDirect)) return;
-            var spell = (BlueprintAbility)library.BlueprintsByAssetId[ClericHarm];
+            if (__instance.BlueprintsByAssetId.ContainsKey(releasedDirect)) return;
+            var spell = (BlueprintAbility)__instance.BlueprintsByAssetId[ClericHarm];
             OrdinaryCollisionOccupant = wrongTypeOccupant
-                ? (BlueprintUnitFact)Add(library, UnityEngine.Object.Instantiate(
-                    (BlueprintFeature)library.BlueprintsByAssetId[ClericSource]), releasedDirect)
-                : Add(library, UnityEngine.Object.Instantiate(spell), releasedDirect);
+                ? (BlueprintUnitFact)Add(__instance, UnityEngine.Object.Instantiate(
+                    (BlueprintFeature)__instance.BlueprintsByAssetId[ClericSource]), releasedDirect)
+                : Add(__instance, UnityEngine.Object.Instantiate(spell), releasedDirect);
             OrdinaryCollisionIcon = OrdinaryCollisionOccupant.Icon;
         }
 
