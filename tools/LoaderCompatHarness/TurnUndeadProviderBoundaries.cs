@@ -721,13 +721,16 @@ namespace KmgLoaderCompatHarness
                 problems.Add("The external pools control requires the selected hero's abilities palette.");
                 yield break;
             }
+            unit.Stats.Charisma.BaseValue = 18;
             Level(unit, Blueprint<BlueprintCharacterClass>("32c02466b2364c8a906e6e4761175099"), 3);
             unit.Descriptor.AddFact(Blueprint<BlueprintFeature>(TurnChannelFixture.RequireA));
             unit.Descriptor.AddFact(Blueprint<BlueprintFeature>(TurnChannelFixture.Permission));
             unit.Descriptor.AddFact(Blueprint<BlueprintFeature>(TurnChannelFixture.ValidFeature));
             unit.Descriptor.AddFact(Feat);
             var ids = new[] { TurnChannelFixture.Ability, TurnChannelFixture.ExternalSecondAbility };
-            var row = new JObject();
+            var pools = ids.Select(id => Blueprint<BlueprintAbility>(id).GetComponent<AbilityResourceLogic>().RequiredResource).ToArray();
+            foreach (var pool in pools) unit.Descriptor.Resources.Restore(pool);
+            var row = new JObject { ["funded"] = new JArray(pools.Select(pool => unit.Descriptor.Resources.GetResourceAmount(pool))) };
             result["externalPools"] = row;
             bool wasOpen = group.ToggleState;
             try
@@ -746,11 +749,22 @@ namespace KmgLoaderCompatHarness
                 for (int i = 0; i < actions.Length; i++)
                 {
                     var donor = AcquiredDonor(unit, Blueprint<BlueprintAbility>(ids[i]));
-                    var pool = donor.Blueprint.GetComponent<AbilityResourceLogic>().RequiredResource;
+                    var pool = pools[i];
+                    var otherPool = pools[1 - i];
+                    string poolName = i == 0 ? "Lantern Channel Resource" : "Beacon Channel Resource";
+                    var witness = new JObject { ["price"] = actions[i].ResourceCost, ["available"] = actions[i].IsAvailableForCast };
+                    row[pool.AssetGuid] = witness;
+                    foreach (var step in RenderAcquiredChannelTooltip(unit, actions[i], witness,
+                        poolName, "cost can vary", "turn-external-pool-" + i)) yield return step;
+                    int unrelatedBefore = unit.Descriptor.Resources.GetResourceAmount(otherPool);
                     var target = SpawnNative(Skeleton, "ExternalPoolTarget" + i, NearCaster(unit, 3f, 0f));
                     yield return null;
                     foreach (var step in CastAndRecordDc(unit, actions[i], target, EffectiveChannelDc(donor),
-                        pool, row, pool.AssetGuid, donor.ResourceCost)) yield return step;
+                        pool, witness, "cast", donor.ResourceCost)) yield return step;
+                    int unrelatedAfter = unit.Descriptor.Resources.GetResourceAmount(otherPool);
+                    witness["otherPoolBefore"] = unrelatedBefore;
+                    witness["otherPoolAfter"] = unrelatedAfter;
+                    if (unrelatedBefore != unrelatedAfter) problems.Add("The external cast spent the other supported pool.");
                     target.Destroy();
                 }
             }
