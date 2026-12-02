@@ -59,7 +59,7 @@ namespace KmgLoaderCompatHarness
     {
         private sealed class SourceExpectation
         {
-            internal string Kind, Feature, Resource, ClassGuid, NativeHarm;
+            internal string Kind, Feature, Resource, ClassGuid, NativeHarm, NativeHeal;
             internal int Cost;
             internal StatType Stat;
             internal bool LawfulGood;
@@ -69,13 +69,13 @@ namespace KmgLoaderCompatHarness
         private static readonly SourceExpectation[] ExpectedSources =
         {
             new SourceExpectation { Kind = "Cleric", Feature = "a79013ff4bcd4864cb669622a29ddafb", Resource = "5e2bba3e07c37be42909a12945c27de7",
-                Cost = 1, ClassGuid = "67819271767a9dd4fbfd4ae700befea0", Stat = StatType.Charisma, NativeHarm = "279447a6bf2d3544d93a0a39c3b8e91d", LawfulGood = false },
+                Cost = 1, ClassGuid = "67819271767a9dd4fbfd4ae700befea0", Stat = StatType.Charisma, NativeHarm = "279447a6bf2d3544d93a0a39c3b8e91d", NativeHeal = "f5fc9a1a2a3c1a946a31b320d1dd31b2", LawfulGood = false },
             new SourceExpectation { Kind = "Paladin", Feature = "cb6d55dda5ab906459d18a435994a760", Resource = "9dedf41d995ff4446a181f143c3db98c",
-                Cost = 2, ClassGuid = "bfa11238e7ae3544bbeb4d0b92e897ec", Stat = StatType.Charisma, NativeHarm = "4937473d1cfd7774a979b625fb833b47", LawfulGood = true },
+                Cost = 2, ClassGuid = "bfa11238e7ae3544bbeb4d0b92e897ec", Stat = StatType.Charisma, NativeHarm = "4937473d1cfd7774a979b625fb833b47", NativeHeal = "6670f0f21a1d7f04db2b8b115e8e6abf", LawfulGood = true },
             new SourceExpectation { Kind = "Hospitaler", Feature = "a9ab1bbc79ecb174d9a04699986ce8d5", Resource = "b0e0c7716ab27c64fb4b131c9845c596",
-                Cost = 1, ClassGuid = "bfa11238e7ae3544bbeb4d0b92e897ec", Stat = StatType.Charisma, NativeHarm = "cc17243b2185f814aa909ac6b6599eaa", LawfulGood = true },
+                Cost = 1, ClassGuid = "bfa11238e7ae3544bbeb4d0b92e897ec", Stat = StatType.Charisma, NativeHarm = "cc17243b2185f814aa909ac6b6599eaa", NativeHeal = "0c0cf7fcb356d2448b7d57f2c4db3c0c", LawfulGood = true },
             new SourceExpectation { Kind = "Empyreal", Feature = "7d49d7f590dc9a948b3bd1c8b7979854", Resource = "f9af9354fb8a79649a6e512569387dc5",
-                Cost = 1, ClassGuid = "b3a505fb61437dc4097f43c3f8f9a4cf", Stat = StatType.Wisdom, NativeHarm = "e1536ee240c5d4141bf9f9485a665128", LawfulGood = false }
+                Cost = 1, ClassGuid = "b3a505fb61437dc4097f43c3f8f9a4cf", Stat = StatType.Wisdom, NativeHarm = "e1536ee240c5d4141bf9f9485a665128", NativeHeal = "574cf074e8b65e84d9b69a8c6f1af27b", LawfulGood = false }
         };
         // Call of the Wild 1.14.4c: the paladin's extra-channel harm, its pool, and the prestige classes whose levels
         // CotW adds to every positive channel's DC progression (Holy Vindicator, Dawnflower Anchorite).
@@ -673,8 +673,29 @@ namespace KmgLoaderCompatHarness
             var routes = ((IEnumerable)Member(set, "Routes")).Cast<object>().ToArray();
             var menuActions = new Dictionary<object, BlueprintAbility[]>();
             var observedMenuForms = new JArray();
+            var observedSavedDirects = new JArray();
+            var savedDirects = new Dictionary<object, BlueprintAbility>();
             foreach (object route in routes)
             {
+                var native = (BlueprintAbility)Member(route, "Donor");
+                var stock = ExpectedSources.SingleOrDefault(source => source.NativeHarm == native.AssetGuid);
+                var savedProperty = route.GetType().GetProperty("SavedDirect", Any);
+                var saved = (BlueprintAbility)savedProperty?.GetValue(route);
+                savedDirects.Add(route, saved);
+                if (stock != null && savedProperty != null)
+                {
+                    var heal = Blueprint<BlueprintAbility>(stock.NativeHeal);
+                    var pool = heal.GetComponent<AbilityResourceLogic>().RequiredResource;
+                    string expectedId = DeriveWitnessForm(heal, pool, null);
+                    bool correct = saved?.AssetGuid == expectedId && saved.Parent == null &&
+                        saved.GetComponent<AbilityResourceLogic>()?.RequiredResource == pool;
+                    observedSavedDirects.Add(new JObject { ["source"] = stock.Kind,
+                        ["identity"] = saved?.AssetGuid, ["expectedIdentity"] = expectedId, ["pool"] = pool.AssetGuid,
+                        ["sameResource"] = correct });
+                    if (!correct) problems.Add(stock.Kind + " did not register the historical stock heal direct form.");
+                }
+                else if (saved != null)
+                    problems.Add("An unrelated route registered an undocumented stock heal identity.");
                 var forms = new List<BlueprintAbility>();
                 foreach (object form in (IEnumerable)Member(route, "MenuForms"))
                 {
@@ -700,7 +721,7 @@ namespace KmgLoaderCompatHarness
                     BlueprintAbility[] spells = ListAbilities(c, "spells").ToArray();
                     lists.Add(Shallow(c));
                     string[] turnForList = routes.Where(route => spells.Contains((BlueprintAbility)Member(route, "Donor")))
-                        .SelectMany(route => new[] { (BlueprintAbility)Member(route, "Direct") }.Concat(menuActions[route]))
+                        .SelectMany(route => new[] { (BlueprintAbility)Member(route, "Direct"), savedDirects[route] }.Concat(menuActions[route]))
                         .Where(ability => ability != null).Select(ability => ability.AssetGuid).ToArray();
                     membership.AddRange(TurnUndeadObserverRules.MembershipProblems(field, turnForList,
                         spells.Where(a => a != null && turnSet.Contains(a.AssetGuid)).Select(a => a.AssetGuid)));
@@ -739,7 +760,7 @@ namespace KmgLoaderCompatHarness
             {
                 ["assemblyVersion"] = cotw.GetName().Version.ToString(), ["sha256"] = Sha256File(cotw.Location),
                 ["registryStatus"] = registryStatus, ["registryUnreadableControl"] = controlStatus,
-                ["registeredMenuForms"] = observedMenuForms,
+                ["registeredMenuForms"] = observedMenuForms, ["registeredSavedDirectForms"] = observedSavedDirects,
                 ["channelEntriesByType"] = byType, ["channelEntriesThatAreTurn"] = turnEntries,
                 ["positiveHarmEntries"] = entries, ["turnIdentities"] = new JArray(turn.Select(a => (object)(a.AssetGuid + ":" + a.name)).ToArray()),
                 ["turnMenu"] = menu, ["dcHolders"] = holders, ["membershipMutationControl"] = mutationControl, ["channelResistances"] = resistances

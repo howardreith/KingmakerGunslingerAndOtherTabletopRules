@@ -800,11 +800,11 @@ namespace KmgLoaderCompatHarness
             unit.Descriptor.Resources.Spend(pool, unit.Descriptor.Resources.GetResourceAmount(pool) - 1);
             var direct = AcquiredDonor(unit, RouteAction(OracleHarm, "Direct"));
             var menu = AcquiredDonor(unit, RouteAction(OracleHarm, "Child"));
-            var menuActions = unit.Descriptor.Abilities.Enumerable
-                .SelectMany(ability => ability.Blueprint.GetComponent<AbilityVariants>()?.Variants ?? Array.Empty<BlueprintAbility>())
-                .Where(ability => ability.GetComponent<AbilityResourceLogic>()?.RequiredResource == pool &&
-                    ability.GetComponents<IAbilityVisibilityProvider>().Any(value => value.GetType().Name == "TurnUndeadChannelAccess"))
-                .Distinct().Select(child => AcquiredDonor(unit, child));
+            var menuActions = unit.Descriptor.Abilities.Enumerable.Where(wrapper => wrapper.Active)
+                .SelectMany(wrapper => (wrapper.Blueprint.GetComponent<AbilityVariants>()?.Variants ?? Array.Empty<BlueprintAbility>())
+                    .Where(child => child.GetComponent<AbilityResourceLogic>()?.RequiredResource == pool &&
+                        child.GetComponents<IAbilityVisibilityProvider>().Any(value => value.GetType().Name == "TurnUndeadChannelAccess"))
+                    .Select(child => new AbilityData(wrapper.Data, child)));
             var choices = new[] { direct }.Concat(menuActions).Where(action => action != null).ToArray();
             var visible = choices.Where(action => action.IsVisible()).ToArray();
             AbilityData chosen = visible.Length == 1 ? visible[0] : null;
