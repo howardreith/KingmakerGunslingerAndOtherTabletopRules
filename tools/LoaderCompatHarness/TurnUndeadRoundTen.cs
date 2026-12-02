@@ -23,8 +23,9 @@ namespace KmgLoaderCompatHarness
         internal const string CataloguedShamanHeal = "dc6f1e4db2d946b199c76567d27d7e40";
         private static string roundTenMode;
 
-        private static void InstallRoundTen(LibraryScriptableObject library)
+        private static void InstallRoundTen(LibraryScriptableObject __instance)
         {
+            var library = __instance;
             if (roundTenMode.StartsWith("provider-v10-promoted-wrapper-", StringComparison.Ordinal))
             {
                 roundNineMode = roundTenMode.EndsWith("-write", StringComparison.Ordinal)
