@@ -390,14 +390,16 @@ namespace KingmakerGunslinger.TurnUndead
     {
         internal sealed class Choice
         {
+            internal readonly UnitUseAbility Command;
             internal readonly AbilityData Action;
             internal readonly AbilityData Donor;
             internal readonly TurnUndeadChannelRoute Representation;
 
-            internal Choice(AbilityData action, TurnUndeadChannelRoute route)
+            internal Choice(UnitUseAbility command, TurnUndeadChannelRoute route)
             {
-                Action = action;
-                Donor = route.FindCastDonor(action, out Representation);
+                Command = command;
+                Action = command.Spell;
+                Donor = route.FindCastDonor(Action, out Representation);
             }
         }
 
@@ -407,21 +409,27 @@ namespace KingmakerGunslinger.TurnUndead
 
         private static void Prefix(UnitUseAbility __instance, out Choice __state)
         {
-            __state = _current;
+            __state = _current?.Command.IsRunning == true && !_current.Command.IsActed ? _current : null;
             AbilityData action = __instance.Spell;
             var route = action?.Blueprint.GetComponent<TurnUndeadChannelAccess>()?.Route;
-            _current = route == null ? null : new Choice(action, route);
+            _current = route == null ? null : new Choice(__instance, route);
         }
 
-        private static Exception Finalizer(Choice __state, Exception __exception)
+        private static void Postfix(Choice __state) { _current = __state; }
+
+        [HarmonyPatch(typeof(UnitUseAbility), "OnEnded")]
+        internal static class ReleaseCommand
         {
-            _current = __state;
-            return __exception;
+            private static void Postfix(UnitUseAbility __instance)
+            {
+                if (_current?.Command == __instance) _current = null;
+            }
         }
 
         internal static Choice ForAction(AbilityData action)
         {
-            return _current != null && ReferenceEquals(_current.Action, action) ? _current : null;
+            return _current?.Command.IsRunning == true && !_current.Command.IsActed &&
+                ReferenceEquals(_current.Action, action) ? _current : null;
         }
 
         internal static Choice ForContext(AbilityExecutionContext context)

@@ -124,10 +124,14 @@ namespace KmgLoaderCompatHarness
                 }
                 int balance = unit.Descriptor.Resources.GetResourceAmount(pool);
                 if (balance > 0) unit.Descriptor.Resources.Spend(pool, balance);
-                alternateCast["emptyVisible"] = visibleAction?.IsVisible();
-                alternateCast["emptyAvailable"] = visibleAction?.IsAvailableForCast;
-                if ((bool?)alternateCast["emptyVisible"] != true || (bool?)alternateCast["emptyAvailable"] != false)
-                    problems.Add("An exhausted acquired path failed the visibility or affordability control.");
+                bool emptyDirect = visibleAction?.IsVisible() == true;
+                bool emptyMenu = turn.IsVisible();
+                alternateCast["emptyDirectVisible"] = emptyDirect;
+                alternateCast["emptyMenuVisible"] = emptyMenu;
+                alternateCast["emptyAvailable"] = visibleAction?.IsAvailableForCast == true || turn.IsAvailableForCast;
+                if (emptyDirect == emptyMenu || (bool)alternateCast["emptyAvailable"] ||
+                    (visibleDenied ? !emptyMenu : !emptyDirect))
+                    problems.Add("An exhausted route must show one disabled action through its visible path.");
                 unit.Descriptor.Resources.Restore(pool);
                 unit.Descriptor.RemoveFact(alternate);
 
@@ -561,6 +565,8 @@ namespace KmgLoaderCompatHarness
             menuOwner.Descriptor.AddFact(Feat);
             menuOwner.Descriptor.Resources.Restore(pool);
             var released = AcquiredDonor(menuOwner, child);
+            var layOnHands = Blueprint<BlueprintAbilityResource>(paladin.Resource);
+            int ordinaryBefore = menuOwner.Descriptor.Resources.GetResourceAmount(layOnHands);
             row["released"] = new JObject { ["identity"] = child.AssetGuid, ["wrapper"] = child.Parent?.AssetGuid,
                 ["availability"] = released?.IsAvailableForCast, ["price"] = released?.ResourceCost,
                 ["description"] = child.Description };
@@ -577,6 +583,10 @@ namespace KmgLoaderCompatHarness
             foreach (var step in CastAndRecordDc(menuOwner, released, menuTarget,
                 EffectiveChannelDc(AcquiredDonor(menuOwner, extra)), pool, (JObject)row["released"], "cast", expectedPrice))
                 yield return step;
+            int ordinaryAfter = menuOwner.Descriptor.Resources.GetResourceAmount(layOnHands);
+            row["released"]["layOnHandsBefore"] = ordinaryBefore;
+            row["released"]["layOnHandsAfter"] = ordinaryAfter;
+            if (ordinaryAfter != ordinaryBefore) problems.Add("The released Extra child debited ordinary Lay on Hands.");
             menuTarget.Destroy();
 
             unit.Descriptor.RemoveFact(applied);

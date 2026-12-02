@@ -1583,7 +1583,7 @@ namespace KmgLoaderCompatHarness
                 var occupant = default(BlueprintAbility);
                 var externalDirect = RouteAction(OracleHarm, "Direct");
                 var externalChild = RouteAction(OracleHarm, "Child");
-                const string localGrantId = "f616e66b7aa24f9fb7cab635d6aa69";
+                const string localGrantId = "f616e66b7aa24f9fb7cab635d6aa6999";
                 bool testHealPool = kind == "wrongHealPool" || kind == "invalidHealPool";
                 if (testHealPool)
                 {
@@ -1611,7 +1611,7 @@ namespace KmgLoaderCompatHarness
                     occupant = Fresh<BlueprintAbility>("ExtraDirect_Occupant");
                     baseline[liveExtraDirect.AssetGuid] = occupant;
                     testWrapper = Fresh<BlueprintAbility>("ExtraFixtureWrapper");
-                    idField.SetValue(testWrapper, "e6e329b0cb5349398dcbaba30bc744");
+                    idField.SetValue(testWrapper, "e6e329b0cb5349398dcbaba30bc74499");
                     var variants = (AbilityVariants)FreshComponent(typeof(AbilityVariants), "ExtraFixtureVariants");
                     variants.Variants = new[] { donor };
                     testWrapper.ComponentsArray = new BlueprintComponent[] { variants };

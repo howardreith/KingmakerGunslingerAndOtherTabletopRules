@@ -57,11 +57,11 @@ namespace KmgLoaderCompatHarness
         internal const string DirectLateGrant = "380da356ca9c4ffc9e1845292f95fda7";
         internal const string ExtraSecondary = "51fc367ae94347cea9f4920cb3be5b05";
         internal const string AlternateCost = "91ebc954e71545278c0a9f6ac39b339e";
-        internal const string UngrantedWrapper = "5feb077d2e224e4baa9a78e4f75d842";
-        internal const string AddedOracleHarm = "90c55362f15d41d8845f65eaf01b242";
-        internal const string AddedOraclePermission = "72a694bde87a450dbd694c77d462095";
-        internal const string ExternalSecondAbility = "d25428a81d6541029485909349ed95f";
-        internal const string ExternalSecondPool = "690b4aad191644e992fdf0ccc215af0";
+        internal const string UngrantedWrapper = "5feb077d2e224e4baa9a78e4f75d8429";
+        internal const string AddedOracleHarm = "90c55362f15d41d8845f65eaf01b2429";
+        internal const string AddedOraclePermission = "72a694bde87a450dbd694c77d4620959";
+        internal const string ExternalSecondAbility = "d25428a81d6541029485909349ed95f9";
+        internal const string ExternalSecondPool = "690b4aad191644e992fdf0ccc215af09";
         internal const string ReplacementWrapper = "e9cd4baeabcf41f986ab55ab9638537f";
         internal const string PaladinDonor = "4937473d1cfd7774a979b625fb833b47";
         internal const string AntipaladinDonor = "8ea5dcf34e804f0faef4a67a111e3b1f";

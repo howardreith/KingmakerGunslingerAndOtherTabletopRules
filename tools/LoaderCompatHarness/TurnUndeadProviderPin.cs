@@ -8,6 +8,8 @@ using Kingmaker.Blueprints.Classes;
 using Kingmaker.Blueprints.Facts;
 using Kingmaker.Enums;
 using Kingmaker.UI.UnitSettings;
+using Kingmaker.UI.ActionBar;
+using Kingmaker.UI.Selection;
 using Kingmaker.UnitLogic;
 using Kingmaker.UnitLogic.Abilities;
 using Kingmaker.UnitLogic.Abilities.Blueprints;
@@ -170,6 +172,34 @@ namespace KmgLoaderCompatHarness
                 if (donor.Parent?.AssetGuid != TurnChannelFixture.UngrantedWrapper || child.Parent != granted ||
                     child.AssetGuid != "ecc8ea43e3ae9dadf6707604e41d9cd0" || rows != 1)
                     problems.Add("The donor's ungranted Parent changed the existing submenu pin identity or placement.");
+                var group = ActionBarManager.Instance?.Group.GroupElements.SingleOrDefault(
+                    value => value.SlotType == ActionBarSlotType.ActivatableAbility);
+                if (group == null || SelectionManager.Instance.GetSingleSelectedUnit() != unit)
+                    problems.Add("The ungranted parent control requires the main character's live abilities palette.");
+                else
+                {
+                    bool wasOpen = group.ToggleState;
+                    ActionBarSpellsGroup menu = null;
+                    try
+                    {
+                        if (!group.ToggleState) group.OnClick();
+                        for (int frame = 0; frame < 20; frame++) yield return null;
+                        var wrapperSlot = PaletteSlot(group, granted);
+                        wrapperSlot?.OnToggleGroupClick();
+                        for (int frame = 0; frame < 20; frame++) yield return null;
+                        menu = wrapperSlot == null ? null : (ActionBarSpellsGroup)Member(wrapperSlot, "SubGroup");
+                        row["usablePaletteRows"] = MenuRows(menu).Select(SlotAbility)
+                            .Count(action => action.Blueprint == child && action.IsAvailableForCast);
+                        row["ungrantedWrapperVisible"] = PaletteSlot(group, donor.Parent) != null;
+                        if ((int)row["usablePaletteRows"] != 1 || (bool)row["ungrantedWrapperVisible"])
+                            problems.Add("The real palette did not expose exactly one usable child under the granted wrapper.");
+                    }
+                    finally
+                    {
+                        if (menu?.gameObject.activeInHierarchy == true) menu.Hide(true);
+                        if (group.ToggleState != wasOpen) group.OnClick();
+                    }
+                }
             }
             if (!unit.Descriptor.HasFact(Feat) || !available || uses != 3 || offer == moduleOff)
                 problems.Add("The cold-loaded pin, partly spent native pool or expected module setting did not survive.");
