@@ -355,6 +355,7 @@ namespace KmgLoaderCompatHarness
                 mode == "provider-alias" ? ProviderAlias() :
                 mode == "provider-stock-heal" ? ProviderStockHeal() :
                 mode == "provider-extra-secondary" ? ProviderExtraSecondary() :
+                mode == "provider-extra-broken-ordinary" ? ProviderExtraSecondary(brokenOrdinary: true) :
                 mode == "provider-variable-labels" ? ProviderVariableLabels() :
                 mode == "provider-wrapper-replaced" ? ProviderWrapperReplacement(false) :
                 mode == "provider-wrapper-ambiguous" ? ProviderWrapperReplacement(true) :

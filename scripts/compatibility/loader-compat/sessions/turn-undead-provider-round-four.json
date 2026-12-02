@@ -139,6 +139,34 @@
       }
     },
     {
+      "label": "healthy-extra-broken-ordinary",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[turn-undead][initialize.complete]",
+          ";cotw=present"
+        ],
+        "absent": [
+          "[turn-undead][initialize.failed]",
+          "[turn-undead][publication.failed]"
+        ]
+      },
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "kmgTurnUndead",
+            "label": "provider-extra-broken-ordinary",
+            "match": "provider-extra-broken-ordinary",
+            "timeoutSeconds": 140,
+            "continueOnFailure": true
+          }
+        ]
+      }
+    },
+    {
       "label": "stock-heal-and-final-parent",
       "gameArguments": [
         "locale=enGB"

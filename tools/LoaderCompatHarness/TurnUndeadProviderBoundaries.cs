@@ -475,7 +475,7 @@ namespace KmgLoaderCompatHarness
                 () => unit.Stats.Charisma.BaseValue = 8)) yield return step;
         }
 
-        private IEnumerable<object> ProviderExtraSecondary()
+        private IEnumerable<object> ProviderExtraSecondary(bool brokenOrdinary = false)
         {
             SilenceArea();
             Game.Instance.IsPaused = true;
@@ -500,11 +500,13 @@ namespace KmgLoaderCompatHarness
                 ["nominal"] = extra.GetComponent<AbilityResourceLogic>().Amount, ["price"] = action?.ResourceCost,
                 ["distinctSpawnEffects"] = child.GetComponents<AbilitySpawnFx>().Select(fx => fx.name).Distinct().Count(),
                 ["ordinaryAlignmentChecks"] = ordinary.GetComponents<AbilityCasterAlignment>().Count(),
+                ["ordinaryPaymentPresent"] = ordinary.GetComponent<AbilityResourceLogic>() != null,
                 ["oracleMenu"] = RouteAction(OracleHarm, "Child").Parent?.AssetGuid };
             result["extraSecondary"] = row;
             if (!(bool)selection["selected"] || (bool)row["ordinaryGranted"] ||
-                (bool?)row["childResolves"] != true || (int)row["nominal"] != 0 || action?.ResourceCost != 1 ||
-                (int)row["distinctSpawnEffects"] != 2 || (int)row["ordinaryAlignmentChecks"] != 2 ||
+                (bool?)row["childResolves"] != true || (int)row["nominal"] != (brokenOrdinary ? 1 : 0) ||
+                action?.ResourceCost != 1 || (bool)row["ordinaryPaymentPresent"] == brokenOrdinary ||
+                !brokenOrdinary && ((int)row["distinctSpawnEffects"] != 2 || (int)row["ordinaryAlignmentChecks"] != 2) ||
                 row["oracleMenu"].Type == JTokenType.Null)
             {
                 problems.Add("The secondary Extra grant, payment or repeated-component control failed its setup.");
@@ -525,6 +527,19 @@ namespace KmgLoaderCompatHarness
             row["returnedCount"] = unit.Descriptor.Abilities.Enumerable.Count(ability => ability.Blueprint == direct);
             if (!(bool)row["lost"] || (bool?)row["returned"] != true || (int)row["returnedCount"] != 1)
                 problems.Add("The isolated Extra Channel grant did not reconcile on loss and return.");
+
+            if (brokenOrdinary)
+            {
+                var ordinaryOnly = FinalCaster("BrokenOrdinaryPaladinPayment", Alignment.LawfulGood);
+                ordinaryOnly.Descriptor.AddFact(Blueprint<BlueprintFeature>(paladin.Feature));
+                ordinaryOnly.Descriptor.AddFact(Feat);
+                var ordinaryChild = (BlueprintAbility)Member(SourceOf("Paladin"), "MenuChild");
+                row["ordinaryChildResolves"] = Blueprint<BlueprintAbility>(ordinaryChild.AssetGuid) == ordinaryChild;
+                row["ordinaryRouteDenied"] = AcquiredDonor(ordinaryOnly, Direct("Paladin")) == null;
+                if (!(bool)row["ordinaryChildResolves"] || !(bool)row["ordinaryRouteDenied"])
+                    problems.Add("A broken ordinary payment was executable or lost its released identity.");
+                yield break;
+            }
 
             var paladinUnit = FinalCaster("RepeatedPaladinAlignment", Alignment.LawfulGood);
             Level(paladinUnit, paladinClass, 4);

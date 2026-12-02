@@ -67,7 +67,7 @@ namespace KmgLoaderCompatHarness
         internal const string WarpriestFervorDonor = "a3a954850142480d843e650d578ff210";
         internal const string WarpriestExtraDonor = "2f22717ec541494aa20cebc6ef6a4e89";
 
-        private static bool sharedGrant, extraSecondary, stockHeal, ambiguousWrapper, variedPrices, noVerifiedParent;
+        private static bool sharedGrant, extraSecondary, stockHeal, ambiguousWrapper, variedPrices, noVerifiedParent, brokenOrdinary;
 
         private static bool checkConditional;
         private static bool addAlias;
@@ -99,7 +99,8 @@ namespace KmgLoaderCompatHarness
                 harmony.Patch(load, postfix: new HarmonyMethod(AccessTools.Method(typeof(TurnChannelFixture), nameof(RemoveExtraVariant)))
                     { prioritiy = Priority.Last });
             sharedGrant = request.Steps.Any(step => step.Match == "provider-shared-pin-added");
-            extraSecondary = request.Steps.Any(step => step.Match == "provider-extra-secondary");
+            brokenOrdinary = request.Steps.Any(step => step.Match == "provider-extra-broken-ordinary");
+            extraSecondary = brokenOrdinary || request.Steps.Any(step => step.Match == "provider-extra-secondary");
             stockHeal = request.Steps.Any(step => step.Match == "provider-stock-heal");
             ambiguousWrapper = request.Steps.Any(step => step.Match == "provider-wrapper-replaced" ||
                 step.Match == "provider-wrapper-ambiguous");
@@ -126,26 +127,31 @@ namespace KmgLoaderCompatHarness
             {
                 var paladin = Ability(PaladinDonor);
                 var antipaladin = Ability(AntipaladinDonor);
-                AddGrant(__instance, SharedGrant, Feature(PaladinSource), paladin.Parent, antipaladin.Parent);
+                AddGrant(__instance, SharedGrant, Feature(PaladinSource), paladin, antipaladin);
             }
             if (extraSecondary && !__instance.BlueprintsByAssetId.ContainsKey(ExtraSecondary))
             {
                 var extra = Ability(ExtraDonor);
-                var original = extra.GetComponent<AbilityResourceLogic>();
-                var payment = ScriptableObject.CreateInstance<FixtureOneUsePayment>();
-                payment.name = "$FixtureOneUseExtraPayment";
-                payment.RequiredResource = original.RequiredResource;
-                payment.IsSpendResource = true;
-                payment.Amount = 0;
-                var fx = UnityEngine.Object.Instantiate(extra.GetComponents<AbilitySpawnFx>().First());
-                fx.name = "$FixtureSecondSpawnFx";
-                extra.ComponentsArray = extra.ComponentsArray.Where(component => component != original)
-                    .Concat(new BlueprintComponent[] { payment, fx }).ToArray();
                 var paladin = Ability(PaladinDonor);
-                var alignment = UnityEngine.Object.Instantiate(paladin.GetComponents<AbilityCasterAlignment>().First());
-                alignment.name = "$FixtureSecondAlignment";
-                alignment.Alignment = (AlignmentMaskType)7; // Lawful, neutral and chaotic good.
-                paladin.ComponentsArray = paladin.ComponentsArray.Concat(new BlueprintComponent[] { alignment }).ToArray();
+                if (brokenOrdinary)
+                    paladin.ComponentsArray = paladin.ComponentsArray.Where(component => !(component is AbilityResourceLogic)).ToArray();
+                else
+                {
+                    var original = extra.GetComponent<AbilityResourceLogic>();
+                    var payment = ScriptableObject.CreateInstance<FixtureOneUsePayment>();
+                    payment.name = "$FixtureOneUseExtraPayment";
+                    payment.RequiredResource = original.RequiredResource;
+                    payment.IsSpendResource = true;
+                    payment.Amount = 0;
+                    var fx = UnityEngine.Object.Instantiate(extra.GetComponents<AbilitySpawnFx>().First());
+                    fx.name = "$FixtureSecondSpawnFx";
+                    extra.ComponentsArray = extra.ComponentsArray.Where(component => component != original)
+                        .Concat(new BlueprintComponent[] { payment, fx }).ToArray();
+                    var alignment = UnityEngine.Object.Instantiate(paladin.GetComponents<AbilityCasterAlignment>().First());
+                    alignment.name = "$FixtureSecondAlignment";
+                    alignment.Alignment = (AlignmentMaskType)7; // Lawful, neutral and chaotic good.
+                    paladin.ComponentsArray = paladin.ComponentsArray.Concat(new BlueprintComponent[] { alignment }).ToArray();
+                }
                 AddGrant(__instance, ExtraSecondary, Feature(PaladinSource), extra);
                 var malformed = Add(__instance, UnityEngine.Object.Instantiate(extra), "302c6ae6b11e47ebbb0634bfc31b6769");
                 var cleric = Ability(ClericHarm);

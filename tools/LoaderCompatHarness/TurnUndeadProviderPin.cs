@@ -12,6 +12,7 @@ using Kingmaker.UnitLogic;
 using Kingmaker.UnitLogic.Abilities;
 using Kingmaker.UnitLogic.Abilities.Blueprints;
 using Kingmaker.UnitLogic.Abilities.Components;
+using Kingmaker.UnitLogic.FactLogic;
 using Newtonsoft.Json.Linq;
 
 namespace KmgLoaderCompatHarness
@@ -200,10 +201,11 @@ namespace KmgLoaderCompatHarness
             both.Descriptor.AddFact(shared);
             both.Descriptor.AddFact(Feat);
             both.Descriptor.Resources.Restore(pool);
-            var antiAction = AcquiredDonor(both, antipaladin);
-            var palAction = AcquiredDonor(both, paladin);
+            var antiAction = AcquiredDonor(both, RouteAction(TurnChannelFixture.AntipaladinDonor, "Direct"));
+            var palAction = AcquiredDonor(both, Direct("Paladin"));
             row["separateChoices"] = new JObject { ["antipaladin"] = antiAction?.Blueprint.AssetGuid,
-                ["paladin"] = palAction?.Blueprint.AssetGuid, ["antiWithoutInvocation"] = antiAction?.IsAvailableForCast,
+                ["paladin"] = palAction?.Blueprint.AssetGuid, ["nativeSharedGrantFacts"] = new JArray(shared.GetComponents<AddFacts>()
+                    .SelectMany(grant => grant.Facts).Select(fact => fact.AssetGuid)), ["antiWithoutInvocation"] = antiAction?.IsAvailableForCast,
                 ["paladinEvil"] = palAction?.IsAvailableForCast };
             if (antiAction == null || palAction == null || antiAction.IsAvailableForCast || palAction.IsAvailableForCast)
             {

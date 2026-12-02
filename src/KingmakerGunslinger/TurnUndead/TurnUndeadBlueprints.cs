@@ -1318,6 +1318,7 @@ namespace KingmakerGunslinger.TurnUndead
                 case "db35f46a44d346c4a895b8caa0b9a5e2": return "Fervor";
                 case "8df1ddcf28974dfba7e5e40ab871b245": return "Warpriest Extra Channel";
                 case TurnUndeadSourceCatalog.PaladinExtraResourceGuid: return "Paladin Extra Channel";
+                case "f34eacb1fc8a4f1eb8316535b0043b04": return "Antipaladin Extra Channel";
                 case "9dedf41d995ff4446a181f143c3db98c": return "Lay on Hands";
                 default: return stock == null ? "this channel" : "channel positive energy";
             }
