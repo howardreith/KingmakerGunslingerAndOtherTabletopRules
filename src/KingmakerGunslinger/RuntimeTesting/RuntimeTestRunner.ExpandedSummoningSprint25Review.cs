@@ -5,6 +5,7 @@ using System.Linq;
 using Kingmaker;
 using Kingmaker.Blueprints;
 using Kingmaker.Blueprints.Classes;
+using Kingmaker.Blueprints.DirectSerialization;
 using Kingmaker.Blueprints.Root;
 using Kingmaker.Controllers;
 using Kingmaker.EntitySystem;
@@ -320,8 +321,29 @@ namespace KingmakerGunslinger.RuntimeTesting
             blueprint.ComponentsArray = Array.Empty<BlueprintComponent>();
             UnitEntityData unrelatedCaster = null;
             AreaEffectEntityData owned = null, unrelated = null;
+            var blueprints = BlueprintBootstrap.Library.BlueprintsByAssetId;
+            string guid = Guid.NewGuid().ToString("N");
+            bool registered = false;
             try
             {
+                // AreaEffectView resolves a BlueprintReference by GUID, even
+                // when the caller already supplies the blueprint instance.
+                bool originalUnresolved = new BlueprintReference(blueprint).Get() == null;
+                var assetGuid = typeof(BlueprintScriptableObject).GetField("m_AssetGuid",
+                    System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+                if (assetGuid == null || assetGuid.FieldType != typeof(string))
+                    throw new MissingFieldException(typeof(BlueprintScriptableObject).FullName, "m_AssetGuid");
+                assetGuid.SetValue(blueprint, guid);
+                blueprints.Add(guid, blueprint);
+                registered = true;
+                bool nativeResolved = ReferenceEquals(new BlueprintReference(blueprint).Get(), blueprint);
+                Sprint25Check("kyton-residual-control-blueprint", originalUnresolved && nativeResolved,
+                    new JObject { ["guid"] = guid, ["unpublishedUnresolved"] = originalUnresolved,
+                        ["publishedResolvedExact"] = nativeResolved },
+                    "The native view resolves this exact inert blueprint only while the disposable request owns its lookup entry.");
+                if (!originalUnresolved || !nativeResolved)
+                    throw new InvalidOperationException("The temporary Kyton control blueprint did not resolve as owned.");
+
                 unrelatedCaster = fixture.IntakeGame.EntityCreator.SpawnUnit(BlueprintRoot.Instance.DefaultPlayerCharacter,
                     fixture.Caster.Position, Quaternion.identity, fixture.Scene);
                 fixture.IntakeGame.EntityCreator.Tick();
@@ -359,13 +381,20 @@ namespace KingmakerGunslinger.RuntimeTesting
                 }
                 bool controlsRetired = (owned == null || owned.Destroyed) && (unrelated == null || unrelated.Destroyed) &&
                     (unrelatedCaster == null || unrelatedCaster.Destroyed);
+                bool registrationReleased = !registered;
                 if (controlsRetired)
+                {
+                    if (registered && blueprints.TryGetValue(guid, out var published) && ReferenceEquals(published, blueprint))
+                        registrationReleased = blueprints.Remove(guid);
                     UnityEngine.Object.Destroy(blueprint);
+                }
                 if (_sprint25Fixture == null)
-                    Sprint25Check("kyton-residual-control-sandbox-recovered", controlsRetired &&
+                    Sprint25Check("kyton-residual-control-sandbox-recovered", controlsRetired && registrationReleased &&
                         SameReferences(fixture.KytonSceneBefore, SnapshotReferences(fixture.SceneEntities)), new JObject {
-                            ["independentControlsRetired"] = controlsRetired },
+                            ["independentControlsRetired"] = controlsRetired, ["controlBlueprintReleased"] = registrationReleased },
                         "The independent control resources are retired after the enclosing failure has been captured.");
+                if (!controlsRetired || !registrationReleased)
+                    throw new InvalidOperationException("The Kyton residual control did not release all owned resources.");
             }
         }
 
