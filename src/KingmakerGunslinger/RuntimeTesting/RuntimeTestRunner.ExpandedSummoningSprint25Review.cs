@@ -12,6 +12,7 @@ using Kingmaker.EntitySystem.Entities;
 using Kingmaker.Enums;
 using Kingmaker.Items;
 using Kingmaker.PubSubSystem;
+using Kingmaker.ResourceLinks;
 using Kingmaker.RuleSystem;
 using Kingmaker.RuleSystem.Rules;
 using Kingmaker.RuleSystem.Rules.Damage;
@@ -312,6 +313,11 @@ namespace KingmakerGunslinger.RuntimeTesting
         {
             var blueprint = ScriptableObject.CreateInstance<BlueprintAbilityAreaEffect>();
             blueprint.name = "KMG_Runtime_KytonInertResidual";
+            // Native SpawnFxs loads the link even for an area with no visual.
+            blueprint.Fx = new PrefabLink();
+            blueprint.Shape = AreaEffectShape.Cylinder;
+            blueprint.Size = 1.Feet();
+            blueprint.ComponentsArray = Array.Empty<BlueprintComponent>();
             UnitEntityData unrelatedCaster = null;
             AreaEffectEntityData owned = null, unrelated = null;
             try
