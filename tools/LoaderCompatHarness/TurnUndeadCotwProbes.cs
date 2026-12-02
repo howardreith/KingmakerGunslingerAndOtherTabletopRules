@@ -1461,6 +1461,7 @@ namespace KmgLoaderCompatHarness
             string[] cases = mode == "provider-fallback-localization" ? new[] {
                 "sharedFallbackCollision", "doubleFallbackCollision", "acquiredTextCollision", "malformedShippedPool" } :
                 mode == "provider-v8-base-text" ? new[] { "ordinaryBaseDescription", "baseExtraDescription", "clericAcquiredDescription" } :
+                mode == "provider-v10-private" ? new[] { "healthy", "extraDirectCollision" } :
                 mode == "provider-v9-private-edges" ? new[] { "healthy", "changedPool", "brokenOrdinaryPayment", "ordinaryBaseDescription" } :
                 new[] { "healthy", "duplicateFx", "virtualPayment", "customWithoutCalculator", "brokenOrdinaryPayment", "singleClassDc", "noDc", "twoDc", "sameNameClass", "reorderedClasses", "archetypeRestriction", "unidentifiedArchetype", "registryCollision", "changedPool", "wrongHealPool", "invalidHealPool", "acquiredTextCollision",
                 "extraDirectCollision", "externalChildCollision", "externalDirectCollision", "nullDonorGuid",
@@ -1674,6 +1675,7 @@ namespace KmgLoaderCompatHarness
                     baseline[liveExtraDirect.AssetGuid] = occupant;
                     testWrapper = Fresh<BlueprintAbility>("ExtraFixtureWrapper");
                     idField.SetValue(testWrapper, "e6e329b0cb5349398dcbaba30bc74499");
+                    baseline.Add(testWrapper.AssetGuid, testWrapper);
                     var variants = (AbilityVariants)FreshComponent(typeof(AbilityVariants), "ExtraFixtureVariants");
                     variants.Variants = new[] { donor };
                     testWrapper.ComponentsArray = new BlueprintComponent[] { variants };
@@ -1961,12 +1963,19 @@ namespace KmgLoaderCompatHarness
                             var prerequisite = feat.GetComponents<Prerequisite>().Single();
                             row["directOnlySelectable"] = prerequisite.Check(null, directOwner.Descriptor, null);
                             row["wrapperOnlySelectable"] = prerequisite.Check(null, wrapperOwner.Descriptor, null);
+                            row["publishedChild"] = extraChild.Parent?.AssetGuid;
+                            row["fixtureWrapper"] = testWrapper.AssetGuid;
+                            row["publishedChildCount"] = testWrapper.GetComponent<AbilityVariants>().Variants.Count(value => value == extraChild);
                             row["collisionOccupantPreserved"] = ReferenceEquals(entries[liveExtraDirect.AssetGuid], occupant);
                             if ((bool)row["directOnlySelectable"] || !(bool)row["wrapperOnlySelectable"] ||
-                                !(bool)row["collisionOccupantPreserved"] || extraChild.Parent != testWrapper)
+                                !(bool)row["collisionOccupantPreserved"] || extraChild.Parent != testWrapper || (int)row["publishedChildCount"] != 1)
                                 problems.Add(kind + ": selection did not respect the only reachable action form.");
                         }
                         finally { placement.GetMethod("Rollback", Any).Invoke(handle, null); }
+                        row["privatePlacementRestored"] = extraChild.Parent == null &&
+                            testWrapper.GetComponent<AbilityVariants>().Variants.SequenceEqual(new[] { donor });
+                        if (!(bool)row["privatePlacementRestored"])
+                            problems.Add(kind + ": private wrapper placement did not restore.");
                     }
                     if (kind == "externalDirectCollision")
                     {

@@ -695,7 +695,19 @@ namespace KmgLoaderCompatHarness
                     if (!correct) problems.Add(stock.Kind + " did not register the historical stock heal direct form.");
                 }
                 else if (saved != null)
-                    problems.Add("An unrelated route registered an undocumented stock heal identity.");
+                {
+                    var pool = saved.GetComponent<AbilityResourceLogic>()?.RequiredResource;
+                    var acquiredDonors = ((IEnumerable)Member(route, "Representations")).Cast<object>()
+                        .Select(path => (BlueprintAbility)Member(path, "Donor")).Distinct();
+                    var donor = pool == null ? null : acquiredDonors.SingleOrDefault(ability =>
+                        ability.GetComponent<AbilityResourceLogic>()?.RequiredResource == pool &&
+                        DeriveWitnessForm(ability, pool, null) == saved.AssetGuid);
+                    bool correct = donor != null && saved.Parent == null;
+                    observedSavedDirects.Add(new JObject { ["source"] = ((BlueprintFeature)Member(route, "Source")).AssetGuid,
+                        ["identity"] = saved.AssetGuid, ["donor"] = donor?.AssetGuid, ["pool"] = pool?.AssetGuid,
+                        ["sameResource"] = correct });
+                    if (!correct) problems.Add("The earlier direct identity is not derived from an admitted donor and pool.");
+                }
                 var forms = new List<BlueprintAbility>();
                 foreach (object form in (IEnumerable)Member(route, "MenuForms"))
                 {

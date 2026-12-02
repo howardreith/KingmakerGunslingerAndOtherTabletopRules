@@ -1,0 +1,142 @@
+{
+  "name": "turn-undead-provider-round-ten-cold",
+  "description": "Read the exact earlier pins from fresh processes with changed acquired roots and native resistance.",
+  "ownerMods": [
+    "CallOfTheWild",
+    "RacesUnleashed",
+    "TweakOrTreat",
+    "ZFavoredClass"
+  ],
+  "fixtureSaves": [
+    "Manual_1_kmgturnpromotedwrapper.zks",
+    "Manual_3_kmgturnunlistedheal.zks",
+    "Manual_1_kmgturncataloguedheal.zks",
+    "Manual_2_kmgturnunplacedcleric.zks"
+  ],
+  "launches": [
+    {
+      "label": "promoted-stock-wrapper-child",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[turn-undead][initialize.complete]"
+        ],
+        "absent": [
+          "[turn-undead][initialize.failed]",
+          "[turn-undead][publication.failed]"
+        ]
+      },
+      "harness": {
+        "save": "Manual_1_kmgturnpromotedwrapper.zks",
+        "steps": [
+          {
+            "op": "expectLoadedFrom",
+            "match": "kmgturnpromotedwrapper"
+          },
+          {
+            "op": "kmgTurnUndead",
+            "label": "provider-v10-promoted-wrapper-read",
+            "match": "provider-v10-promoted-wrapper-read",
+            "timeoutSeconds": 160,
+            "continueOnFailure": true
+          }
+        ]
+      }
+    },
+    {
+      "label": "unlisted-counterpart-grant-moved",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[turn-undead][initialize.complete]"
+        ],
+        "absent": [
+          "[turn-undead][initialize.failed]",
+          "[turn-undead][publication.failed]"
+        ]
+      },
+      "harness": {
+        "save": "Manual_3_kmgturnunlistedheal.zks",
+        "steps": [
+          {
+            "op": "expectLoadedFrom",
+            "match": "kmgturnunlistedheal"
+          },
+          {
+            "op": "kmgTurnUndead",
+            "label": "provider-v10-moved-pair-read",
+            "match": "provider-v10-moved-pair-read",
+            "timeoutSeconds": 160,
+            "continueOnFailure": true
+          }
+        ]
+      }
+    },
+    {
+      "label": "catalogued-shaman-heal-only-upgrade",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[turn-undead][initialize.complete]"
+        ],
+        "absent": [
+          "[turn-undead][initialize.failed]",
+          "[turn-undead][publication.failed]"
+        ]
+      },
+      "harness": {
+        "save": "Manual_1_kmgturncataloguedheal.zks",
+        "steps": [
+          {
+            "op": "expectLoadedFrom",
+            "match": "kmgturncataloguedheal"
+          },
+          {
+            "op": "kmgTurnUndead",
+            "label": "provider-v10-catalogued-heal-read",
+            "match": "provider-v10-catalogued-heal-read",
+            "timeoutSeconds": 160,
+            "continueOnFailure": true
+          }
+        ]
+      }
+    },
+    {
+      "label": "unplaced-released-child-resistance",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[turn-undead][initialize.complete]"
+        ],
+        "absent": [
+          "[turn-undead][initialize.failed]",
+          "[turn-undead][publication.failed]"
+        ]
+      },
+      "harness": {
+        "save": "Manual_2_kmgturnunplacedcleric.zks",
+        "steps": [
+          {
+            "op": "expectLoadedFrom",
+            "match": "kmgturnunplacedcleric"
+          },
+          {
+            "op": "kmgTurnUndead",
+            "label": "provider-v10-unplaced-pin-read",
+            "match": "provider-v10-unplaced-pin-read",
+            "timeoutSeconds": 160,
+            "continueOnFailure": true
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -93,7 +93,14 @@ namespace KingmakerGunslinger.TurnUndead
             new List<KeyValuePair<BlueprintAbility, BlueprintAbility>>();
         internal IEnumerable<BlueprintAbility> Actions
         {
-            get { return new[] { Direct, SavedDirect }.Where(action => action != null).Distinct().Concat(MenuForms.Select(form => form.Value)); }
+            get
+            {
+                // An existing pin can still cast from a verified wrapper when its released
+                // child has no current menu placement.
+                var releasedPin = GrantedWrappers.Any() ? ReleasedChild : null;
+                return new[] { Direct, SavedDirect, releasedPin }.Concat(MenuForms.Select(form => form.Value))
+                    .Where(action => action != null).Distinct();
+            }
         }
         internal string ValidatedDonorGuid { get; set; }
         internal string CapabilityDonorGuid { get; set; }
@@ -119,7 +126,16 @@ namespace KingmakerGunslinger.TurnUndead
             }
         }
 
-        internal void ResolveWrappers(LibraryScriptableObject library, bool sharedDeclaration)
+        internal BlueprintAbility DeclaredRoot => _declaredWrapper;
+
+        internal bool HasVerifiedDeclaredRoot(LibraryScriptableObject library)
+        {
+            return _declaredWrapper == Donor ||
+                (_declaredWrapper != null && IsWrapper(_declaredWrapper) &&
+                    TurnUndeadBlueprints.IsRegistered(library, _declaredWrapper));
+        }
+
+        internal void ResolveWrappers(LibraryScriptableObject library, BlueprintAbility[] claimedRoots = null)
         {
             if (AppliedFacts?.FieldType != typeof(List<Fact>))
                 throw new InvalidOperationException("This Kingmaker version has no supported AddFacts ownership field.");
@@ -135,13 +151,21 @@ namespace KingmakerGunslinger.TurnUndead
                 .OrderByDescending(wrapper => wrapper == Donor.Parent)
                 .ThenByDescending(wrapper => wrapper == _declaredWrapper)
                 .ThenBy(wrapper => wrapper.AssetGuid, StringComparer.Ordinal).ToArray();
-            bool hasDeclaredWrapper = _declaredWrapper != null && _declaredWrapper != Donor;
+            bool competing = claimedRoots != null;
+            bool declaredDirect = _declaredWrapper == Donor;
             bool grantedDeclaredWrapper = wrappers.Contains(_declaredWrapper);
-            if (sharedDeclaration && hasDeclaredWrapper && !grantedDeclaredWrapper)
-                throw new InvalidOperationException("The declared wrapper has no verified grant on this acquisition path.");
-            bool scopedWrapper = grantedDeclaredWrapper && (sharedDeclaration || RequiredFacts.Length != 0);
-            _wrappers = scopedWrapper ? new[] { _declaredWrapper } : wrappers;
-            _grantsDonorDirectly = !scopedWrapper && grants.Contains(Donor);
+            if (competing && _declaredWrapper != null &&
+                (declaredDirect ? !grants.Contains(Donor) : !grantedDeclaredWrapper))
+                throw new InvalidOperationException("The declared root has no verified grant on this acquisition path.");
+            bool scopedWrapper = grantedDeclaredWrapper && (competing || RequiredFacts.Length != 0);
+            if (scopedWrapper)
+                _wrappers = new[] { _declaredWrapper };
+            else if (competing)
+                _wrappers = declaredDirect ? Array.Empty<BlueprintAbility>() : wrappers.Except(claimedRoots).ToArray();
+            else
+                _wrappers = wrappers;
+            _grantsDonorDirectly = !scopedWrapper && grants.Contains(Donor) &&
+                (!competing || declaredDirect || !claimedRoots.Contains(Donor));
             Wrapper = _wrappers.FirstOrDefault();
             if (Wrapper == null && !_grantsDonorDirectly)
                 throw new InvalidOperationException("The source has no verified AddFacts grant of this donor or a live wrapper.");

@@ -392,6 +392,7 @@ namespace KmgLoaderCompatHarness
                 mode == "provider-cleric-direct-pin-write" ? ProviderPairPinWrite(shaman: false) :
                 mode.StartsWith("provider-v8-", StringComparison.Ordinal) ? RoundEightProvider() :
                 mode.StartsWith("provider-v9-", StringComparison.Ordinal) ? RoundNineProvider() :
+                mode.StartsWith("provider-v10-", StringComparison.Ordinal) ? RoundTenProvider() :
                 mode == "provider-pin-write" ? ProviderPinWrite() :
                 mode == "provider-pin-reload" ? ProviderPinReload() :
                 mode == "provider-pin-module-off" ? ProviderPinReload(moduleOff: true) :

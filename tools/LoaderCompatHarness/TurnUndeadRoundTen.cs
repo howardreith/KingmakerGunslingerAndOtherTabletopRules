@@ -1,0 +1,154 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Harmony12;
+using Kingmaker;
+using Kingmaker.Blueprints;
+using Kingmaker.Blueprints.Classes;
+using Kingmaker.Blueprints.Facts;
+using Kingmaker.Enums;
+using Kingmaker.UnitLogic;
+using Kingmaker.UnitLogic.Abilities;
+using Kingmaker.UnitLogic.Abilities.Blueprints;
+using Kingmaker.UnitLogic.Abilities.Components;
+using Newtonsoft.Json.Linq;
+using UnityEngine;
+
+namespace KmgLoaderCompatHarness
+{
+    internal static partial class TurnChannelFixture
+    {
+        internal const string ReplacementOnlySource = "581a2559e9b1495db97e9ff0839fb201";
+        internal const string MovedUnlistedHarmSource = "581a2559e9b1495db97e9ff0839fb202";
+        internal const string CataloguedShamanHeal = "dc6f1e4db2d946b199c76567d27d7e40";
+        private static string roundTenMode;
+
+        private static void InstallRoundTen(LibraryScriptableObject library)
+        {
+            if (roundTenMode.StartsWith("provider-v10-promoted-wrapper-", StringComparison.Ordinal))
+            {
+                roundNineMode = roundTenMode.EndsWith("-write", StringComparison.Ordinal)
+                    ? "provider-v9-later-wrapper-read" : "provider-v9-later-wrapper-write";
+                InstallRoundNine(library);
+                return;
+            }
+            if (roundTenMode == "provider-v10-moved-pair-read")
+            {
+                if (library.BlueprintsByAssetId.ContainsKey(MovedUnlistedHarmSource)) return;
+                InstallUnlistedPair(library, includeHarm: true);
+                var source = (BlueprintFeature)library.BlueprintsByAssetId[UnlistedPairSource];
+                var harm = (BlueprintAbility)library.BlueprintsByAssetId[UnlistedPairHarm];
+                RemoveGrant(source, harm, harm.Parent);
+                GrantFixturePool(AddGrant(library, MovedUnlistedHarmSource, source, harm.Parent),
+                    harm.GetComponent<AbilityResourceLogic>().RequiredResource);
+                return;
+            }
+            if (roundTenMode.StartsWith("provider-v10-catalogued-heal-", StringComparison.Ordinal))
+            {
+                var donor = (BlueprintAbility)library.BlueprintsByAssetId["c1f06365791c4aa9a7481ea1253efaab"];
+                donor.ComponentsArray = donor.ComponentsArray.Where(component => !(component is AbilityResourceLogic)).ToArray();
+                return;
+            }
+            if (roundTenMode != "provider-v10-direct-scope" && roundTenMode != "provider-v10-rejected-sibling") return;
+            if (library.BlueprintsByAssetId.ContainsKey(ScopedWrapper)) return;
+
+            var cleric = (BlueprintFeature)library.BlueprintsByAssetId[ClericSource];
+            var heal = (BlueprintAbility)library.BlueprintsByAssetId[OracleHeal];
+            var wrapper = CloneWrapper(library, heal.Parent, heal, ScopedWrapper);
+            var permission = Add(library, ScriptableObject.CreateInstance<BlueprintFeature>(), ReviewPermission);
+            var original = FindCotwEntry(CotwRegistry(), heal, "PositiveHeal");
+            BlueprintFeature grant;
+            if (roundTenMode == "provider-v10-direct-scope")
+            {
+                grant = AddGrant(library, TwoWrappersGrant, cleric, heal, wrapper);
+                AppendRegistryEntry(original, heal, heal, grant);
+                AppendRegistryEntry(original, heal, wrapper, grant, permission);
+            }
+            else
+            {
+                grant = AddGrant(library, ReplacementOnlySource, cleric, wrapper);
+                GhostRequirement = UnityEngine.Object.Instantiate(permission);
+                AccessTools.Field(typeof(BlueprintScriptableObject), "m_AssetGuid").SetValue(GhostRequirement, permission.AssetGuid);
+                AppendRegistryEntry(original, heal, heal.Parent, grant);
+                AppendRegistryEntry(original, heal, wrapper, grant, GhostRequirement);
+            }
+            GrantFixturePool(grant, heal.GetComponent<AbilityResourceLogic>().RequiredResource);
+        }
+    }
+
+    internal sealed partial class TurnUndeadProbe
+    {
+        private IEnumerable<object> RoundTenProvider()
+        {
+            switch (mode)
+            {
+                case "provider-v10-direct-scope": return ObserveWrapperOwnership(sameSource: true, directRoot: true);
+                case "provider-v10-rejected-sibling": return ObserveReplacementAfterRejection();
+                case "provider-v10-private": return CotwRegistrationBoundary();
+                default: return RoundEightProvider();
+            }
+        }
+
+        private IEnumerable<object> ObserveReplacementAfterRejection()
+        {
+            SilenceArea();
+            Game.Instance.IsPaused = true;
+            var owner = FinalCaster("ReplacementAfterMalformedSibling", Alignment.TrueNeutral);
+            var oracle = Blueprint<BlueprintCharacterClass>("32c02466b2364c8a906e6e4761175099");
+            Level(owner, oracle, 3);
+            owner.Stats.Charisma.BaseValue = 18;
+            var grant = Blueprint<BlueprintFeature>(TurnChannelFixture.ReplacementOnlySource);
+            var wrapper = Blueprint<BlueprintAbility>(TurnChannelFixture.ScopedWrapper);
+            var heal = Blueprint<BlueprintAbility>(TurnChannelFixture.OracleHeal);
+            var pool = heal.GetComponent<AbilityResourceLogic>().RequiredResource;
+            owner.Descriptor.AddFact(grant);
+            owner.Descriptor.Resources.Restore(pool);
+            var rejected = TurnChannelFixture.GhostRequirement;
+            var original = Blueprint<BlueprintFeature>(TurnChannelFixture.ReviewPermission);
+
+            var row = new JObject
+            {
+                ["sameGuidDifferentRequirement"] = rejected != original && rejected.AssetGuid == original.AssetGuid,
+                ["withoutRealPermission"] = !owner.Descriptor.HasFact(original),
+                ["selection"] = SelectOracleTurn(owner, oracle, true, grant, wrapper),
+                ["wrapper"] = wrapper.AssetGuid
+            };
+            result["rejectedSibling"] = row;
+            var learned = owner.Descriptor.Abilities.GetAbility(wrapper);
+            var action = learned == null ? null : wrapper.GetComponent<AbilityVariants>().Variants
+                .Where(ability => ability.ComponentsArray.Any(component => component.GetType().Name == "TurnUndeadChannelAccess"))
+                .Select(ability => new AbilityData(learned.Data, ability)).SingleOrDefault(ability => ability.IsVisible());
+            row["selectedChild"] = action?.Blueprint.AssetGuid;
+            if ((bool?)row["sameGuidDifferentRequirement"] != true || (bool?)row["withoutRealPermission"] != true ||
+                (bool?)row["selection"]["selected"] != true || action?.IsAvailableForCast != true)
+            {
+                problems.Add("The malformed sibling suppressed the admitted replacement wrapper.");
+                yield break;
+            }
+            var target = SpawnNative(Skeleton, "ReplacementWrapperTarget", NearCaster(owner, 3f, 0f));
+            yield return null;
+            foreach (var step in CastAndRecordDc(owner, action, target, EffectiveChannelDc(new AbilityData(learned.Data, heal)),
+                pool, row, "cast", 1)) yield return step;
+        }
+
+        private void ObserveReleasedPinMembership(BlueprintAbility action, JObject row)
+        {
+            var native = Blueprint<BlueprintFeature>(ChannelResistance);
+            var cotw = AppDomain.CurrentDomain.GetAssemblies().Single(value => value.GetName().Name == "CallOfTheWild");
+            var engine = cotw.GetType("CallOfTheWild.ChannelEnergyEngine", true);
+            var cotwLists = ((IEnumerable<BlueprintUnitFact>)engine.GetField("channel_resistances", Any).GetValue(null))
+                .SelectMany(fact => fact.ComponentsArray
+                    .Where(component => component.GetType().Name == "SavingThrowBonusAgainstSpecificSpells" ||
+                        component.GetType().Name == "ContextSavingThrowBonusAgainstSpecificSpells")
+                    .Select(component => new JObject { ["fact"] = fact.AssetGuid, ["holder"] = component.name,
+                        ["count"] = ListAbilities(component, "Spells").Count(ability => ability == action) })).ToArray();
+            var nativeLists = native.ComponentsArray.Where(component => component.GetType().Name ==
+                "SavingThrowBonusAgainstSpecificSpells").Select(component =>
+                    ListAbilities(component, "Spells").Count(ability => ability == action)).ToArray();
+            row["nativeResistanceMembership"] = new JArray(nativeLists);
+            row["cotwResistanceMembership"] = new JArray(cotwLists);
+            if (nativeLists.Sum() != 1 || cotwLists.Length == 0 || cotwLists.Any(list => (int)list["count"] != 1))
+                problems.Add("The executable released pin did not have exact native and CotW resistance membership.");
+        }
+    }
+}

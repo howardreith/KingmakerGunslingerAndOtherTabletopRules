@@ -129,6 +129,11 @@ namespace KmgLoaderCompatHarness
             if (roundNineMode != null && roundNineMode != "provider-v9-private-edges" && roundNineMode != "provider-v9-fatal-text")
                 harmony.Patch(load, postfix: new HarmonyMethod(AccessTools.Method(typeof(TurnChannelFixture), nameof(InstallRoundNine)))
                     { prioritiy = Priority.Last });
+            roundTenMode = request.Steps.Select(step => step.Match).FirstOrDefault(match =>
+                match?.StartsWith("provider-v10-", StringComparison.Ordinal) == true);
+            if (roundTenMode != null && roundTenMode != "provider-v10-private")
+                harmony.Patch(load, postfix: new HarmonyMethod(AccessTools.Method(typeof(TurnChannelFixture), nameof(InstallRoundTen)))
+                    { prioritiy = Priority.Last });
             if (roundEightMode != null && roundEightMode != "provider-v8-base-text" && roundEightMode != "provider-v8-wrapper-clone")
                 harmony.Patch(load, postfix: new HarmonyMethod(AccessTools.Method(typeof(TurnChannelFixture), nameof(InstallRoundEight)))
                     { prioritiy = Priority.Last });
@@ -153,12 +158,12 @@ namespace KmgLoaderCompatHarness
             extraSecondary = fixedExtraPrice || brokenOrdinary || request.Steps.Any(step => step.Match == "provider-extra-secondary");
             stockHeal = stockWithoutHarm || request.Steps.Any(step => step.Match == "provider-stock-heal");
             ambiguousWrapper = request.Steps.Any(step => step.Match == "provider-wrapper-replaced" ||
-                step.Match == "provider-wrapper-ambiguous");
+                step.Match == "provider-wrapper-ambiguous" || step.Match == "provider-v10-unplaced-pin-read");
             variedPrices = request.Steps.Any(step => step.Match == "provider-variable-labels");
             if (sharedGrant || extraSecondary || stockHeal || ambiguousWrapper || variedPrices || pairedRegistry ||
                 extraHealWithoutHarm || movedPaladinPool || conflictingClericText)
             {
-                noVerifiedParent = request.Steps.Any(step => step.Match == "provider-wrapper-ambiguous");
+                noVerifiedParent = request.Steps.Any(step => step.Match == "provider-wrapper-ambiguous" || step.Match == "provider-v10-unplaced-pin-read");
                 harmony.Patch(load, postfix: new HarmonyMethod(AccessTools.Method(typeof(TurnChannelFixture), nameof(AddRoundFourContracts)))
                     { prioritiy = Priority.Last });
             }
