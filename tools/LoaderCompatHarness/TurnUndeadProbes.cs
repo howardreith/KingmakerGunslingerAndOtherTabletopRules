@@ -381,6 +381,8 @@ namespace KmgLoaderCompatHarness
                 mode == "provider-extra-missing-menu" ? ProviderExtraMissingMenu() :
                 mode == "provider-shipped-alias" ? ProviderShippedAlias() :
                 mode == "provider-empyreal-dc" ? ProviderEmpyrealDc() :
+                mode == "provider-shaman-heal-pin-write" ? ProviderPairPinWrite(shaman: true) :
+                mode == "provider-cleric-direct-pin-write" ? ProviderPairPinWrite(shaman: false) :
                 mode == "provider-pin-write" ? ProviderPinWrite() :
                 mode == "provider-pin-reload" ? ProviderPinReload() :
                 mode == "provider-pin-module-off" ? ProviderPinReload(moduleOff: true) :
