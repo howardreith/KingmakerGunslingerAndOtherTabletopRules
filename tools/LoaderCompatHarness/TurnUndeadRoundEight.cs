@@ -342,6 +342,15 @@ namespace KmgLoaderCompatHarness
             var hero = Game.Instance.Player.MainCharacter.Value;
             bool anyAlternatives = mode == "provider-v9-unlisted-payment-read" || mode == "provider-v9-unlisted-required-copy-read";
             if (anyAlternatives) hero.Descriptor.AddFact(Blueprint<BlueprintFeature>(TurnChannelFixture.AnyFactA));
+            var rawSlots = Member(hero.UISettings, "Slots") as MechanicActionBarSlot[];
+            var savedSlots = mode == "provider-v9-unlisted-solo-read" && rawSlots?.Length > TurnPinSlot + 1
+                ? new JArray(rawSlots.Skip(TurnPinSlot).Take(2).Select(slot =>
+                {
+                    var data = (slot as MechanicActionBarSlotAbility)?.Ability;
+                    return new JObject { ["ability"] = data?.Blueprint?.AssetGuid,
+                        ["fact"] = data?.Fact?.Blueprint?.AssetGuid, ["active"] = data?.Fact?.Active,
+                        ["origin"] = data?.ConvertedFrom?.Blueprint?.AssetGuid };
+                })) : null;
             var pin = hero.UISettings.GetSlot(TurnPinSlot, hero) as MechanicActionBarSlotAbility;
             var before = new JArray();
             var menus = new JArray();
@@ -351,6 +360,7 @@ namespace KmgLoaderCompatHarness
                 ["variantOrigin"] = pin?.Ability?.ConvertedFrom?.Blueprint?.AssetGuid,
                 ["pool"] = contract.Pool.AssetGuid, ["uses"] = hero.Descriptor.Resources.GetResourceAmount(contract.Pool),
                 ["visible"] = before, ["menus"] = menus };
+            if (savedSlots != null) row["slotsBeforeObservation"] = savedSlots;
             result["roundEightRead"] = row;
             bool parentMatches = mode == "provider-v9-later-wrapper-read"
                 ? pin?.Ability?.ConvertedFrom?.Blueprint == contract.Parent : pin?.Ability?.Blueprint?.Parent == contract.Parent;
@@ -455,8 +465,15 @@ namespace KmgLoaderCompatHarness
                     problems.Add("An unregistered wrapper copy retained a usable acquisition path.");
             }
 
-            var donor = AcquiredDonor(hero, Blueprint<BlueprintAbility>(mode == "provider-v8-stock-affordable" ?
-                TurnChannelFixture.ClericHarm : contract.Donor));
+            var nativeBlueprint = Blueprint<BlueprintAbility>(mode == "provider-v8-stock-affordable" ?
+                TurnChannelFixture.ClericHarm : contract.Donor);
+            var donor = AcquiredDonor(hero, nativeBlueprint);
+            if (mode == "provider-v9-later-wrapper-read")
+            {
+                var originalWrapper = hero.Descriptor.Abilities.GetAbility(contract.Parent);
+                donor = originalWrapper == null ? null : new AbilityData(originalWrapper.Data, nativeBlueprint);
+                row["nativeWitnessWrapper"] = donor?.Fact?.Blueprint?.AssetGuid;
+            }
             row["expectedDonor"] = donor?.Blueprint?.AssetGuid;
             if (donor == null) { problems.Add("The witness lacks its exact native channel."); yield break; }
             int cost = mode == "provider-v8-wrapper-clone" ? 2 : 1;

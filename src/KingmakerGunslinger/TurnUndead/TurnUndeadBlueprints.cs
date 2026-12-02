@@ -172,14 +172,7 @@ namespace KingmakerGunslinger.TurnUndead
                 "native FrightenedUndead buff");
             ValidateNativeFlight(nativeFlight);
 
-            BlueprintBuff fleeing = registry.Register<BlueprintBuff>(
-                TurnUndeadSourceCatalog.FleeingBuffSymbol,
-                () => CreateFleeingBuff(nativeFlight));
-
-            // The feat is registered before the abilities that check for it.
-            // Its grants are attached once every ability exists.
-            BlueprintFeature feat = registry.Register<BlueprintFeature>(
-                TurnUndeadSourceCatalog.FeatSymbol, () => CreateFeat(featIcon));
+            var (fleeing, feat) = RegisterCore(registry, nativeFlight, featIcon);
 
             BlueprintFeature selective = BlueprintLibraryLookup.RequireExact<BlueprintFeature>(
                 library, TurnUndeadSourceCatalog.SelectiveChannelGuid, "native Selective Channel");
@@ -986,38 +979,57 @@ namespace KingmakerGunslinger.TurnUndead
             return drift;
         }
 
-        private static BlueprintBuff CreateFleeingBuff(BlueprintBuff nativeFlight)
+        private static (BlueprintBuff Fleeing, BlueprintFeature Feat) RegisterCore(BlueprintRegistry registry,
+            BlueprintBuff nativeFlight, Sprite featIcon)
         {
-            // The clone keeps the native buff's empty FX links, stacking policy,
-            // presentation flags and its native Fear icon; only the logic changes.
-            BlueprintBuff result = BlueprintCloneService.Clone(nativeFlight,
-                "KMG_TurnUndead_Fleeing");
-            var state = ScriptableObject.CreateInstance<TurnUndeadFleeingState>();
-            state.name = TurnUndeadFleeingState.ComponentName;
-            result.ComponentsArray = new BlueprintComponent[] { state };
-            BlueprintUnitFactAccess.Resolve().Configure(result,
-                LocalizationService.Create("KMG.TurnUndead.Fleeing.Name", "Turned"),
-                LocalizationService.Create("KMG.TurnUndead.Fleeing.Description",
-                    "This undead creature was turned by channeled positive energy and flees in panic. Intelligent undead attempt a new Will save each round to end the effect; mindless undead do not. The effect lasts 1 minute."),
-                nativeFlight.Icon);
-            return result;
-        }
-
-        private static BlueprintFeature CreateFeat(Sprite icon)
-        {
-            var feature = ScriptableObject.CreateInstance<BlueprintFeature>();
-            feature.name = "KMG_TurnUndead_Feat";
-            feature.Ranks = 1;
-            feature.HideInUI = false;
-            feature.IsClassFeature = false;
-            feature.Groups = new[] { FeatureGroup.Feat };
-            feature.ComponentsArray = Array.Empty<BlueprintComponent>();
-            BlueprintUnitFactAccess.Resolve().Configure(feature,
-                LocalizationService.Create("KMG.Feat.TurnUndead.Name", "Turn Undead"),
-                LocalizationService.Create("KMG.Feat.TurnUndead.Description",
-                    "Requires an acquired ability to channel positive energy. As a standard action, spend the uses required by the acquired channel this action uses to turn undead within 30 feet. Each affected undead attempts a Will save against that channel's DC or flees for 1 minute. Intelligent undead can repeat the save each round. Selective Channel limits the burst to enemy undead. Turning has no healing or damage effect."),
-                icon);
-            return feature;
+            var undoText = new List<Action>();
+            int checkpoint = registry.RegisteredCount;
+            BlueprintFeature feat = null;
+            BlueprintBuff fleeing = null;
+            TurnUndeadFleeingState state = null;
+            try
+            {
+                // Resolve both required descriptions before constructing the saved Unity objects.
+                var featName = LocalizationService.Create("KMG.Feat.TurnUndead.Name", "Turn Undead", undoText);
+                var featDescription = LocalizationService.Create("KMG.Feat.TurnUndead.Description",
+                    "Requires an acquired ability to channel positive energy. As a standard action, spend the uses required by the acquired channel this action uses to turn undead within 30 feet. Each affected undead attempts a Will save against that channel's DC or flees for 1 minute. Intelligent undead can repeat the save each round. Selective Channel limits the burst to enemy undead. Turning has no healing or damage effect.", undoText);
+                var fleeingName = LocalizationService.Create("KMG.TurnUndead.Fleeing.Name", "Turned", undoText);
+                var fleeingDescription = LocalizationService.Create("KMG.TurnUndead.Fleeing.Description",
+                    "This undead creature was turned by channeled positive energy and flees in panic. Intelligent undead attempt a new Will save each round to end the effect; mindless undead do not. The effect lasts 1 minute.", undoText);
+                var fields = BlueprintUnitFactAccess.Resolve();
+                registry.Register(TurnUndeadSourceCatalog.FleeingBuffSymbol, () =>
+                {
+                    // Keep the native presentation, stacking and FX links. Own only the new logic.
+                    fleeing = BlueprintCloneService.Clone(nativeFlight, "KMG_TurnUndead_Fleeing");
+                    state = ScriptableObject.CreateInstance<TurnUndeadFleeingState>();
+                    state.name = TurnUndeadFleeingState.ComponentName;
+                    fleeing.ComponentsArray = new BlueprintComponent[] { state };
+                    fields.Configure(fleeing, fleeingName, fleeingDescription, nativeFlight.Icon);
+                    return fleeing;
+                });
+                registry.Register(TurnUndeadSourceCatalog.FeatSymbol, () =>
+                {
+                    feat = ScriptableObject.CreateInstance<BlueprintFeature>();
+                    feat.name = "KMG_TurnUndead_Feat";
+                    feat.Ranks = 1;
+                    feat.HideInUI = false;
+                    feat.IsClassFeature = false;
+                    feat.Groups = new[] { FeatureGroup.Feat };
+                    feat.ComponentsArray = Array.Empty<BlueprintComponent>();
+                    fields.Configure(feat, featName, featDescription, featIcon);
+                    return feat;
+                });
+                return (fleeing, feat);
+            }
+            catch
+            {
+                registry.RollbackTo(checkpoint);
+                RollbackText(undoText);
+                if (state != null) UnityEngine.Object.DestroyImmediate(state);
+                if (fleeing != null) UnityEngine.Object.DestroyImmediate(fleeing);
+                if (feat != null) UnityEngine.Object.DestroyImmediate(feat);
+                throw;
+            }
         }
 
         private static void AttachFeatComponents(TurnUndeadBlueprintSet set)

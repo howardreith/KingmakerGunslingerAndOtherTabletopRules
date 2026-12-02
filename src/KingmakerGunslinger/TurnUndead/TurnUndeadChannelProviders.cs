@@ -12,6 +12,7 @@ using Kingmaker.Blueprints.Facts;
 using Kingmaker.EntitySystem.Entities;
 using Kingmaker.EntitySystem.Stats;
 using Kingmaker.PubSubSystem;
+using Kingmaker.UI.UnitSettings;
 using Kingmaker.UnitLogic;
 using Kingmaker.UnitLogic.Abilities;
 using Kingmaker.UnitLogic.Abilities.Blueprints;
@@ -272,12 +273,37 @@ namespace KingmakerGunslinger.TurnUndead
             BlueprintAbility menu = null;
             if (IsMenu(action.Blueprint))
             {
-                // The native variant origin is serialized even when the learned Fact is not.
-                menu = action.ConvertedFrom?.Blueprint ?? action.Fact?.Blueprint ?? action.Blueprint.Parent;
-                if (!HasWrapper(menu) || (action.Blueprint != ReleasedChild && menu != action.Blueprint.Parent))
-                    return null;
+                menu = FindActionMenu(action);
+                if (menu == null) return null;
             }
             return FindDonor(action.Caster, out representation, TurnUndeadChannelAccess.CanCastDonor, menu);
+        }
+
+        private BlueprintAbility FindActionMenu(AbilityData action)
+        {
+            // The native variant origin is serialized even when the learned Fact is not.
+            var menu = action.ConvertedFrom?.Blueprint ?? action.Fact?.Blueprint ?? action.Blueprint.Parent;
+            return HasWrapper(menu) && (action.Blueprint == ReleasedChild || menu == action.Blueprint.Parent)
+                ? menu : null;
+        }
+
+        internal AbilityData RebindPin(AbilityData action)
+        {
+            if (IsMenu(action.Blueprint))
+            {
+                var menu = FindActionMenu(action);
+                if (menu == null) return null;
+                var wrapper = FindDonor(action.Caster, out _, menu: menu)?.Fact;
+                return wrapper == null ? null : new AbilityData(wrapper.Data, action.Blueprint);
+            }
+
+            if (action.Blueprint != Direct && action.Blueprint != SavedDirect) return null;
+            var current = action.Caster.Abilities.GetAbility(action.Blueprint);
+            if (current?.Active == true) return current.Data;
+            // A superseded direct identity can still be pinned. Keep it out of the
+            // palette, and resolve its current donor when the player casts it.
+            return action.Blueprint == SavedDirect && IsAcquired(action.Caster)
+                ? new AbilityData(action.Blueprint, action.Caster) : null;
         }
 
         internal AbilityData FindDonor(UnitDescriptor caster, out TurnUndeadChannelRoute representation,
@@ -504,6 +530,30 @@ namespace KingmakerGunslinger.TurnUndead
         }
 
         public string GetReason() { return "Requires this positive channel and permission to use it."; }
+    }
+
+    [HarmonyPatch(typeof(MechanicActionBarSlotAbility), nameof(MechanicActionBarSlotAbility.IsBad))]
+    internal static class TurnUndeadSavedPin
+    {
+        private static void Postfix(MechanicActionBarSlotAbility __instance, ref bool __result)
+        {
+            // A provider's AddFacts.PostLoad can replace an ability fact when its
+            // grant list changes. Native cleanup would discard the original child
+            // pin because it only searches for a learned fact of that child.
+            if (!__result) return;
+            var action = __instance.Ability;
+            if (action?.Fact?.Active != false || action.SourceItem != null ||
+                action.Caster == null || action.Caster.Unit != __instance.Unit)
+                return;
+            var access = action.Blueprint?.GetComponent<TurnUndeadChannelAccess>();
+            if (access?.Route == null || access.Action != action.Blueprint) return;
+            var feat = TurnUndeadModule.Blueprints?.Feat;
+            if (feat == null || !action.Caster.HasFact(feat)) return;
+            var rebound = access.Route.RebindPin(action);
+            if (rebound == null) return;
+            __instance.Ability = rebound;
+            __result = false;
+        }
     }
 
     // UnitUseAbility checks and spends synchronously. Its execution context can
