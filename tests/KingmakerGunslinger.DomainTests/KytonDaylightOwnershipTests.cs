@@ -235,6 +235,7 @@ namespace KingmakerGunslinger.DomainTests
 
         internal static void CleanupControlsRequireMatchingPhaseAndDisposableExit()
         {
+            const string scenario = RuntimeTestScenarioCatalog.DisposableExpandedSummoningSprint32NativeReview;
             string daylight = ExpandedSummoningNativeProfilePolicy.TabletopS4KytonDaylightIdlePhase;
             string outdoor = ExpandedSummoningNativeProfilePolicy.TabletopS4KytonOutdoorPhase;
             foreach (string control in new[] { "iterator-same-world", "iterator-replacement", "residual-ownership", "queued-target" })
@@ -249,9 +250,20 @@ namespace KingmakerGunslinger.DomainTests
                     "A cleanup control cannot run without the required disposable exit.");
                 Assertions.False(ExpandedSummoningNativeProfilePolicy.KytonCleanupControlAllowed(phase, control, true, 3),
                     "Additional parameters cannot accompany the exact cleanup control.");
+                Assertions.True(ExpandedSummoningNativeProfilePolicy.CanStart(true, scenario, 2, phase,
+                        0, 0, 0, false, false, false, false, true, control),
+                    "Native first-area admission must accept the exact selected cleanup control.");
+                Assertions.False(ExpandedSummoningNativeProfilePolicy.CanStart(true, scenario, 2, phase,
+                        0, 0, 0, true, false, false, false, true, control),
+                    "An exact cleanup control still requires the native empty menu, not an already loaded area.");
+                Assertions.False(ExpandedSummoningNativeProfilePolicy.SaveFreeParameterScope(scenario, 2, phase),
+                    "The two-parameter shape alone cannot admit another parameter.");
             }
             Assertions.False(ExpandedSummoningNativeProfilePolicy.KytonCleanupControlAllowed(daylight, "unknown", true, 2),
                 "Unknown cleanup controls cannot select a runtime route.");
+            Assertions.False(ExpandedSummoningNativeProfilePolicy.SaveFreeParameterScope(
+                RuntimeTestScenarioCatalog.DisposableExpandedSummoningNativeProfile, 0, null, "iterator-same-world"),
+                "Another save-free scenario cannot borrow a Kyton cleanup control.");
         }
 
         internal static void ForeignInputDoesNotResumeTheObserver()

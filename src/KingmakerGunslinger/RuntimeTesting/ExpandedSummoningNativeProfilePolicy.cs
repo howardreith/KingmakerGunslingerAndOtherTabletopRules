@@ -383,8 +383,11 @@ namespace KingmakerGunslinger.RuntimeTesting
             return baseMechanicsLoaded && exactArea && loadedAreaState && mainCharacter && partyWithHoldingState;
         }
         public static bool SaveFreeParameterScope(string scenario,
-            int parameters, string reviewPhase)
+            int parameters, string reviewPhase, string kytonCleanupControl = null)
         {
+            if (kytonCleanupControl != null)
+                return scenario == RuntimeTestScenarioCatalog.DisposableExpandedSummoningSprint32NativeReview &&
+                    KytonCleanupControlAllowed(reviewPhase, kytonCleanupControl, true, parameters);
             if (scenario == RuntimeTestScenarioCatalog
                     .DisposableExpandedSummoningNativeProfile ||
                 scenario == RuntimeTestScenarioCatalog
@@ -437,10 +440,10 @@ namespace KingmakerGunslinger.RuntimeTesting
             int parameters, string reviewPhase,
             int worldUnits, int partyCharacters, int crossSceneEntities,
             bool loadedArea, bool mainCharacter, bool importSave,
-            bool pendingNewGameUnit, bool idleSubscribedMenu)
+            bool pendingNewGameUnit, bool idleSubscribedMenu, string kytonCleanupControl = null)
         {
             return automaticExit && SaveFreeParameterScope(scenario,
-                parameters, reviewPhase) && worldUnits == 0 &&
+                parameters, reviewPhase, kytonCleanupControl) && worldUnits == 0 &&
                 partyCharacters == 0 && crossSceneEntities == 0 && !loadedArea &&
                 !mainCharacter && !importSave && !pendingNewGameUnit && idleSubscribedMenu;
         }
