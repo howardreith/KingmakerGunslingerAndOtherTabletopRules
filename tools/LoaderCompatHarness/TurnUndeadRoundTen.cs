@@ -96,7 +96,7 @@ namespace KmgLoaderCompatHarness
             Game.Instance.IsPaused = true;
             var owner = FinalCaster("ReplacementAfterMalformedSibling", Alignment.TrueNeutral);
             var oracle = Blueprint<BlueprintCharacterClass>("32c02466b2364c8a906e6e4761175099");
-            Level(owner, oracle, 3);
+            Level(owner, oracle, 2);
             owner.Stats.Charisma.BaseValue = 18;
             var grant = Blueprint<BlueprintFeature>(TurnChannelFixture.ReplacementOnlySource);
             var wrapper = Blueprint<BlueprintAbility>(TurnChannelFixture.ScopedWrapper);
