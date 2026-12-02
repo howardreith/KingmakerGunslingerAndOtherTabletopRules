@@ -208,7 +208,7 @@ namespace KmgLoaderCompatHarness
         }
 
         private IEnumerable<object> ObserveTurnChoices(UnitEntityData unit, BlueprintAbilityResource pool, JArray rows,
-            JArray inspectedMenus = null, bool reselect = false)
+            JArray inspectedMenus = null, bool reselect = false, ICollection<AbilityData> actions = null)
         {
             if (reselect)
             {
@@ -259,6 +259,7 @@ namespace KmgLoaderCompatHarness
                             var row = ObservePaletteAction(direct);
                             row["wrapper"] = null;
                             rows.Add(row);
+                            actions?.Add(direct);
                         }
                         if (!inspect) continue;
                         slot.OnToggleGroupClick();
@@ -273,6 +274,7 @@ namespace KmgLoaderCompatHarness
                             row["wrapper"] = ability.AssetGuid;
                             row["wrapperSlotIndex"] = index;
                             rows.Add(row);
+                            actions?.Add(child);
                         }
                         menu?.Hide(true);
                     }

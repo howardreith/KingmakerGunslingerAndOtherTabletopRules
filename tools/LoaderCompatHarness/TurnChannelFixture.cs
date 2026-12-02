@@ -806,13 +806,75 @@ namespace KmgLoaderCompatHarness
                 {
                     preferredWrapper.Hidden = true;
                     var fallback = new JArray();
-                    foreach (var step in ObserveTurnChoices(unit, pool, fallback, reselect: true)) yield return step;
-                    row["hiddenMenuFallback"] = new JObject { ["preferred"] = preferred.AssetGuid,
+                    var menuActions = new List<AbilityData>();
+                    foreach (var step in ObserveTurnChoices(unit, pool, fallback, reselect: true, actions: menuActions)) yield return step;
+                    var hidden = new JObject { ["preferred"] = preferred.AssetGuid,
                         ["before"] = beforeHide, ["wrapperHidden"] = preferredWrapper.Hidden, ["visible"] = fallback };
+                    row["hiddenMenuFallback"] = hidden;
                     if (beforeHide.Count != 1 || (string)beforeHide[0]["ability"] != preferred.AssetGuid ||
-                        fallback.Count != 1 || (bool?)fallback[0]["available"] != true ||
-                        (string)fallback[0]["ability"] == preferred.AssetGuid)
+                        menuActions.Count != 1 || menuActions[0].IsAvailableForCast != true ||
+                        menuActions[0].Blueprint.Parent != heal.Parent)
+                    {
                         problems.Add("Hiding the preferred wrapper did not preserve one usable native choice.");
+                        continue;
+                    }
+
+                    var chosen = menuActions[0];
+                    var healWrappers = unit.Descriptor.Abilities.Enumerable
+                        .Where(fact => fact.Active && fact.Blueprint == heal.Parent).ToArray();
+                    hidden["healWrapperCopies"] = healWrappers.Length;
+                    if (healWrappers.Length != 2 || !healWrappers.Contains(chosen.Fact))
+                    {
+                        problems.Add("The overlapping-grant fixture must show two acquired copies of the heal wrapper.");
+                        continue;
+                    }
+                    bool[] wrapperVisibility = healWrappers.Select(fact => fact.Hidden).ToArray();
+                    try
+                    {
+                        chosen.Fact.Hidden = true;
+                        var remaining = new JArray();
+                        var remainingActions = new List<AbilityData>();
+                        foreach (var step in ObserveTurnChoices(unit, pool, remaining, reselect: true, actions: remainingActions)) yield return step;
+                        hidden["afterHidingFirstHealCopy"] = remaining;
+                        if (remainingActions.Count != 1 || remainingActions[0].IsAvailableForCast != true ||
+                            remainingActions[0].Blueprint != chosen.Blueprint || remainingActions[0].Fact == chosen.Fact)
+                        {
+                            problems.Add("Hiding the selected heal wrapper did not expose the remaining acquired copy.");
+                            continue;
+                        }
+
+                        var remainingTurn = remainingActions[0];
+                        unit.Stats.Wisdom.BaseValue = 22;
+                        var actual = new JObject();
+                        hidden["survivingCopy"] = actual;
+                        foreach (object step in CaptureTurnRecovery(unit, remainingTurn, expected, pool, actual,
+                            () => unit.Stats.Wisdom.BaseValue = 8, 2)) yield return step;
+
+                        remainingTurn.Fact.Hidden = true;
+                        var absent = new JArray();
+                        foreach (var step in ObserveTurnChoices(unit, pool, absent, reselect: true)) yield return step;
+                        int before = unit.Descriptor.Resources.GetResourceAmount(pool), seq = Seq;
+                        var target = SpawnNative(Skeleton, "HiddenChannelRefusal", NearCaster(unit, 3f, 0f));
+                        yield return null;
+                        turnSource = remainingTurn.Blueprint.AssetGuid;
+                        var refused = new UnitUseAbility(remainingTurn, new TargetWrapper(unit));
+                        unit.Commands.Run(refused);
+                        foreach (var step in Settle(0, 16, () => refused.IsFinished ||
+                            !unit.Commands.Raw.Any(command => ReferenceEquals(command, refused)))) yield return step;
+                        int after = unit.Descriptor.Resources.GetResourceAmount(pool);
+                        var saves = Saves(target, seq);
+                        hidden["allWrappersHidden"] = new JObject { ["visible"] = absent,
+                            ["available"] = remainingTurn.IsAvailableForCast, ["command"] = refused.Result.ToString(),
+                            ["before"] = before, ["after"] = after, ["saves"] = saves };
+                        if (before < 2 || absent.Count != 0 || remainingTurn.IsAvailableForCast ||
+                            refused.Result.ToString() == "Success" || before != after || saves.Count != 0)
+                            problems.Add("A hidden final wrapper still permitted a funded Turn command.");
+                    }
+                    finally
+                    {
+                        for (int index = 0; index < healWrappers.Length; index++)
+                            healWrappers[index].Hidden = wrapperVisibility[index];
+                    }
                 }
                 finally
                 {

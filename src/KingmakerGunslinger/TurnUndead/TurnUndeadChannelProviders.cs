@@ -191,22 +191,34 @@ namespace KingmakerGunslinger.TurnUndead
                 path.RequiredFacts.Contains(fact as BlueprintUnitFact));
         }
 
-        internal BlueprintAbility VisibleMenu(UnitDescriptor unit)
+        internal BlueprintAbility VisibleMenu(UnitDescriptor unit, out Ability wrapperFact)
         {
+            wrapperFact = null;
             BlueprintAbility disabled = null;
+            Ability disabledWrapper = null;
             foreach (var form in MenuForms)
             {
-                if (!IsPublished(form) ||
-                    FindDonor(unit, out _, TurnUndeadChannelAccess.DonorVisible, form.Key) == null)
-                    continue;
-                if (FindDonor(unit, out _, TurnUndeadChannelAccess.CanCastDonor, form.Key) != null)
+                if (!IsPublished(form)) continue;
+                var visible = FindDonor(unit, out _, TurnUndeadChannelAccess.DonorVisible, form.Key);
+                if (visible == null) continue;
+                var available = FindDonor(unit, out _, TurnUndeadChannelAccess.CanCastDonor, form.Key);
+                if (available != null)
+                {
+                    wrapperFact = available.Fact;
                     return form.Value;
-                if (disabled == null) disabled = form.Value;
+                }
+                if (disabled == null)
+                {
+                    disabled = form.Value;
+                    disabledWrapper = visible.Fact;
+                }
             }
 
             // Keep one visible disabled choice when every acquired path is unavailable.
-            return Direct == null || FindDonor(unit, out _, TurnUndeadChannelAccess.CanCastDonor) == null
-                ? disabled : null;
+            if (Direct != null && FindDonor(unit, out _, TurnUndeadChannelAccess.CanCastDonor) != null)
+                return null;
+            wrapperFact = disabledWrapper;
+            return disabled;
         }
 
         internal bool IsMenu(BlueprintAbility ability)
@@ -233,12 +245,14 @@ namespace KingmakerGunslinger.TurnUndead
                 foreach (var grant in DirectGrants(path.Source))
                 {
                     if (menu != null && grant != menu || grant != path.Donor && !path.IsWrapper(grant)) continue;
-                    var learned = caster.Abilities.GetAbility(grant);
-                    if (learned == null || !learned.Active || learned.SourceItem != null) continue;
-                    AbilityData donor = learned.Blueprint == path.Donor ? learned.Data : new AbilityData(learned.Data, path.Donor);
-                    if (accept != null && !accept(donor)) continue;
-                    representation = path;
-                    return donor;
+                    foreach (var learned in caster.Abilities.Enumerable)
+                    {
+                        if (learned.Blueprint != grant || !learned.Active || learned.SourceItem != null) continue;
+                        AbilityData donor = learned.Blueprint == path.Donor ? learned.Data : new AbilityData(learned.Data, path.Donor);
+                        if (accept != null && !accept(donor)) continue;
+                        representation = path;
+                        return donor;
+                    }
                 }
             }
             return null;
@@ -376,9 +390,13 @@ namespace KingmakerGunslinger.TurnUndead
         public bool IsAbilityVisible(AbilityData ability)
         {
             if (Route == null) return false;
-            var menu = Route.VisibleMenu(ability.Caster);
-            return Route.IsMenu(ability.Blueprint) ? menu == ability.Blueprint :
-                menu == null && Route.FindDonor(ability.Caster, out _, DonorVisible) != null;
+            var menu = Route.VisibleMenu(ability.Caster, out var wrapperFact);
+            if (Route.IsMenu(ability.Blueprint))
+            {
+                // Multiple grants can place copies of the same wrapper in the palette.
+                return menu == ability.Blueprint && (ability.Fact == null || ReferenceEquals(ability.Fact, wrapperFact));
+            }
+            return menu == null && Route.FindDonor(ability.Caster, out _, DonorVisible) != null;
         }
 
         public bool CorrectCaster(UnitEntityData caster)
