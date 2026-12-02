@@ -12,6 +12,7 @@ using Kingmaker.UnitLogic;
 using Kingmaker.UnitLogic.Abilities;
 using Kingmaker.UnitLogic.Abilities.Blueprints;
 using Kingmaker.UnitLogic.Abilities.Components;
+using Kingmaker.UnitLogic.Abilities.Components.Base;
 using Kingmaker.UnitLogic.FactLogic;
 using Newtonsoft.Json.Linq;
 
@@ -139,7 +140,7 @@ namespace KmgLoaderCompatHarness
             // Run's ordinary release still verifies the original state, including on early failure.
         }
 
-        private IEnumerable<object> ProviderPinReload(bool alias = false, bool aliasPresent = false, bool moduleOff = false)
+        private IEnumerable<object> ProviderPinReload(bool alias = false, bool aliasPresent = false, bool moduleOff = false, bool displacedParent = false)
         {
             var unit = Game.Instance.Player.MainCharacter.Value;
             var pool = Blueprint<BlueprintAbilityResource>(alias ? TurnChannelFixture.Resource : OraclePool);
@@ -158,8 +159,55 @@ namespace KmgLoaderCompatHarness
                 row["aliasPresent"] = enrolled;
                 if (enrolled != aliasPresent) problems.Add("The saved-pin process loaded the wrong alias configuration.");
             }
+            if (displacedParent)
+            {
+                var donor = Blueprint<BlueprintAbility>(TurnChannelFixture.Ability);
+                var granted = Blueprint<BlueprintAbility>(TurnChannelFixture.Wrapper);
+                int rows = granted.GetComponent<AbilityVariants>().Variants.Count(ability => ability == child);
+                row["ungrantedFinalParent"] = donor.Parent?.AssetGuid;
+                row["grantedParent"] = child.Parent?.AssetGuid;
+                row["grantedRows"] = rows;
+                if (donor.Parent?.AssetGuid != TurnChannelFixture.UngrantedWrapper || child.Parent != granted ||
+                    child.AssetGuid != "ecc8ea43e3ae9dadf6707604e41d9cd0" || rows != 1)
+                    problems.Add("The donor's ungranted Parent changed the existing submenu pin identity or placement.");
+            }
             if (!unit.Descriptor.HasFact(Feat) || !available || uses != 3 || offer == moduleOff)
                 problems.Add("The cold-loaded pin, partly spent native pool or expected module setting did not survive.");
+            yield break;
+        }
+
+        private IEnumerable<object> ProviderPairedRegistryReload()
+        {
+            var unit = Game.Instance.Player.MainCharacter.Value;
+            var original = RouteAction(OracleHarm, "Child");
+            var extra = RouteAction(TurnChannelFixture.AddedOracleHarm, "Direct");
+            var pool = Blueprint<BlueprintAbilityResource>(OraclePool);
+            var slot = unit.UISettings.GetSlot(TurnPinSlot, unit) as MechanicActionBarSlotAbility;
+            var permission = Blueprint<BlueprintFeature>(TurnChannelFixture.AddedOraclePermission);
+            int Uses() => unit.Descriptor.Resources.GetResourceAmount(pool);
+            int Visible()
+            {
+                return unit.Descriptor.Abilities.Enumerable.Count(ability => ability.Blueprint != original &&
+                    ability.Blueprint.GetComponents<AbilityResourceLogic>().Any(payment => payment.RequiredResource == pool) &&
+                    ability.Blueprint.GetComponents<IAbilityVisibilityProvider>().Any(provider => provider.GetType().Name == "TurnUndeadChannelAccess") &&
+                    ability.Data.IsVisible()) + (slot?.Ability?.IsAvailableForCast == true && slot.Ability.IsVisible() ? 1 : 0);
+            }
+            var row = new JObject { ["pin"] = slot?.Ability?.Blueprint?.AssetGuid,
+                ["pinUsable"] = slot?.Ability?.IsAvailableForCast, ["uses"] = Uses(),
+                ["before"] = Visible(), ["extraAvailableBefore"] = AcquiredDonor(unit, extra)?.IsAvailableForCast ?? false };
+            result["pairedRegistry"] = row;
+            var applied = unit.Descriptor.AddFact(permission);
+            try
+            {
+                row["after"] = Visible();
+                row["extraAvailableAfter"] = AcquiredDonor(unit, extra)?.IsAvailableForCast;
+                row["independent"] = extra.AssetGuid;
+                if (slot?.Ability?.Blueprint != original || !slot.Ability.IsAvailableForCast || Uses() != 3 ||
+                    (int)row["before"] != 1 || (bool)row["extraAvailableBefore"] ||
+                    (int)row["after"] != 2 || (bool?)row["extraAvailableAfter"] != true)
+                    problems.Add("A separately gated CotW registration split the existing heal/harm pair or lost its independent grant.");
+            }
+            finally { unit.Descriptor.RemoveFact(applied); }
             yield break;
         }
 

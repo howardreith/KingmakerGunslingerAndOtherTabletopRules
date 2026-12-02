@@ -57,6 +57,11 @@ namespace KmgLoaderCompatHarness
         internal const string DirectLateGrant = "380da356ca9c4ffc9e1845292f95fda7";
         internal const string ExtraSecondary = "51fc367ae94347cea9f4920cb3be5b05";
         internal const string AlternateCost = "91ebc954e71545278c0a9f6ac39b339e";
+        internal const string UngrantedWrapper = "5feb077d2e224e4baa9a78e4f75d842";
+        internal const string AddedOracleHarm = "90c55362f15d41d8845f65eaf01b242";
+        internal const string AddedOraclePermission = "72a694bde87a450dbd694c77d462095";
+        internal const string ExternalSecondAbility = "d25428a81d6541029485909349ed95f";
+        internal const string ExternalSecondPool = "690b4aad191644e992fdf0ccc215af0";
         internal const string ReplacementWrapper = "e9cd4baeabcf41f986ab55ab9638537f";
         internal const string PaladinDonor = "4937473d1cfd7774a979b625fb833b47";
         internal const string AntipaladinDonor = "8ea5dcf34e804f0faef4a67a111e3b1f";
@@ -74,22 +79,30 @@ namespace KmgLoaderCompatHarness
         private static bool useWrapper;
         private static string installedDc;
         private static bool lateWrapper;
-        private static bool overriddenPayment;
+        private static bool overriddenPayment, visibleDenied, ungrantedParent, affordableAliases, pairedRegistry,
+            externalPools, stockWithoutHarm, fixedExtraPrice;
 
         internal static void Install(HarmonyInstance harmony, HarnessRequest request)
         {
             checkConditional = request.Steps.Any(step => step.Match == "provider-conditional");
             addAlias = request.Steps.Any(step => step.Match == "provider-alias" || step.Match == "provider-alias-reload");
-            lateWrapper = request.Steps.Any(step => step.Match == "provider-late-wrapper");
+            visibleDenied = request.Steps.Any(step => step.Match == "provider-visible-alternate");
+            lateWrapper = visibleDenied || request.Steps.Any(step => step.Match == "provider-late-wrapper");
+            ungrantedParent = request.Steps.Any(step => step.Match == "provider-alias-ungranted-parent");
+            affordableAliases = request.Steps.Any(step => step.Match == "provider-affordable-aliases");
+            pairedRegistry = request.Steps.Any(step => step.Match == "provider-paired-registry-reload");
+            externalPools = request.Steps.Any(step => step.Match == "provider-external-pools");
+            stockWithoutHarm = request.Steps.Any(step => step.Match == "provider-stock-heal-no-harm");
+            fixedExtraPrice = request.Steps.Any(step => step.Match == "provider-extra-fixed-two");
             overriddenPayment = request.Steps.Any(step => step.Match == "provider-override-payment");
             useWrapper = lateWrapper || request.Steps.Any(step => step.Match?.StartsWith("provider-alias", StringComparison.Ordinal) == true);
-            bool installProviders = checkConditional || useWrapper || overriddenPayment || request.Steps.Any(step =>
+            bool installProviders = checkConditional || useWrapper || overriddenPayment || externalPools || request.Steps.Any(step =>
                 step.Match == "provider-extension" || step.Match == "provider-menu" || step.Match == "provider-favored-dc");
             MethodInfo load = AccessTools.Method(typeof(LibraryScriptableObject), "LoadDictionary");
             if (installProviders)
                 harmony.Patch(load, postfix: new HarmonyMethod(AccessTools.Method(typeof(TurnChannelFixture), nameof(AddProviders)))
                     { prioritiy = Priority.Last });
-            if (request.Steps.Any(step => step.Match == "provider-heal-alias"))
+            if (affordableAliases || request.Steps.Any(step => step.Match == "provider-heal-alias"))
                 harmony.Patch(load, postfix: new HarmonyMethod(AccessTools.Method(typeof(TurnChannelFixture), nameof(AddHealAlias)))
                     { prioritiy = Priority.Last });
             if (request.Steps.Any(step => step.Match == "provider-shipped-alias"))
@@ -100,12 +113,12 @@ namespace KmgLoaderCompatHarness
                     { prioritiy = Priority.Last });
             sharedGrant = request.Steps.Any(step => step.Match == "provider-shared-pin-added");
             brokenOrdinary = request.Steps.Any(step => step.Match == "provider-extra-broken-ordinary");
-            extraSecondary = brokenOrdinary || request.Steps.Any(step => step.Match == "provider-extra-secondary");
-            stockHeal = request.Steps.Any(step => step.Match == "provider-stock-heal");
+            extraSecondary = fixedExtraPrice || brokenOrdinary || request.Steps.Any(step => step.Match == "provider-extra-secondary");
+            stockHeal = stockWithoutHarm || request.Steps.Any(step => step.Match == "provider-stock-heal");
             ambiguousWrapper = request.Steps.Any(step => step.Match == "provider-wrapper-replaced" ||
                 step.Match == "provider-wrapper-ambiguous");
             variedPrices = request.Steps.Any(step => step.Match == "provider-variable-labels");
-            if (sharedGrant || extraSecondary || stockHeal || ambiguousWrapper || variedPrices)
+            if (sharedGrant || extraSecondary || stockHeal || ambiguousWrapper || variedPrices || pairedRegistry)
             {
                 noVerifiedParent = request.Steps.Any(step => step.Match == "provider-wrapper-ambiguous");
                 harmony.Patch(load, postfix: new HarmonyMethod(AccessTools.Method(typeof(TurnChannelFixture), nameof(AddRoundFourContracts)))
@@ -133,7 +146,12 @@ namespace KmgLoaderCompatHarness
             {
                 var extra = Ability(ExtraDonor);
                 var paladin = Ability(PaladinDonor);
-                if (brokenOrdinary)
+                if (fixedExtraPrice)
+                {
+                    foreach (var variation in new[] { extra, Ability("f90d7ae6ed8b480cb72a93689bb8d88d") })
+                        variation.GetComponent<AbilityResourceLogic>().Amount = 2;
+                }
+                else if (brokenOrdinary)
                     paladin.ComponentsArray = paladin.ComponentsArray.Where(component => !(component is AbilityResourceLogic)).ToArray();
                 else
                 {
@@ -171,12 +189,17 @@ namespace KmgLoaderCompatHarness
                 var heal = Ability(ClericHeal);
                 heal.ComponentsArray = heal.ComponentsArray.Where(value => !(value is ContextAbilityParamsCalculator)).ToArray();
                 var harm = Ability(ClericHarm);
-                var calculator = ScriptableObject.CreateInstance<ContextCalculateAbilityParamsBasedOnClass>();
-                calculator.name = "$FixtureFighterWisdomHarm";
-                calculator.CharacterClass = (BlueprintCharacterClass)__instance.BlueprintsByAssetId["48ac8db94d5de7645906c7d0ad3bcfbd"];
-                calculator.StatType = Kingmaker.EntitySystem.Stats.StatType.Wisdom;
-                harm.ComponentsArray = harm.ComponentsArray.Where(value => !(value is ContextAbilityParamsCalculator))
-                    .Concat(new BlueprintComponent[] { calculator }).ToArray();
+                if (stockWithoutHarm)
+                    harm.ComponentsArray = harm.ComponentsArray.Where(value => !(value is AbilityResourceLogic)).ToArray();
+                else
+                {
+                    var calculator = ScriptableObject.CreateInstance<ContextCalculateAbilityParamsBasedOnClass>();
+                    calculator.name = "$FixtureFighterWisdomHarm";
+                    calculator.CharacterClass = (BlueprintCharacterClass)__instance.BlueprintsByAssetId["48ac8db94d5de7645906c7d0ad3bcfbd"];
+                    calculator.StatType = Kingmaker.EntitySystem.Stats.StatType.Wisdom;
+                    harm.ComponentsArray = harm.ComponentsArray.Where(value => !(value is ContextAbilityParamsCalculator))
+                        .Concat(new BlueprintComponent[] { calculator }).ToArray();
+                }
                 AddGrant(__instance, ClericHealAlias, Feature(ClericSource), heal);
             }
             if (ambiguousWrapper && !__instance.BlueprintsByAssetId.ContainsKey(ReplacementWrapper))
@@ -192,6 +215,29 @@ namespace KmgLoaderCompatHarness
                 extraGrant.Facts = new BlueprintUnitFact[] { replacement };
                 source.ComponentsArray = source.ComponentsArray.Concat(new BlueprintComponent[] { extraGrant }).ToArray();
                 harm.Parent = noVerifiedParent ? null : replacement;
+            }
+            if (pairedRegistry && !__instance.BlueprintsByAssetId.ContainsKey(AddedOracleHarm))
+            {
+                var original = Ability("0013d37dd8b247b496cfe4c5853e4cf6");
+                var source = Feature("98382c1e21e1444b9c5274f86a5d0ad4");
+                var donor = Add(__instance, UnityEngine.Object.Instantiate(original), AddedOracleHarm);
+                donor.Parent = null;
+                var permission = Add(__instance, ScriptableObject.CreateInstance<BlueprintFeature>(), AddedOraclePermission);
+                var linked = ScriptableObject.CreateInstance<AddFacts>();
+                linked.name = "$FixtureAdditionalLifeGrant";
+                linked.Facts = new BlueprintUnitFact[] { donor };
+                source.ComponentsArray = source.ComponentsArray.Concat(new BlueprintComponent[] { linked }).ToArray();
+
+                var engine = AppDomain.CurrentDomain.GetAssemblies().Single(value => value.GetName().Name == "CallOfTheWild")
+                    .GetType("CallOfTheWild.ChannelEnergyEngine", true);
+                var registry = (IList)AccessTools.Field(engine, "channel_entires").GetValue(null);
+                var entry = registry.Cast<object>().Single(value => ReferenceEquals(AccessTools.Field(value.GetType(), "ability").GetValue(value), original) &&
+                    AccessTools.Field(value.GetType(), "channel_type").GetValue(value).ToString() == "PositiveHarm");
+                var copy = typeof(object).GetMethod("MemberwiseClone", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(entry, null);
+                AccessTools.Field(copy.GetType(), "ability").SetValue(copy, donor);
+                AccessTools.Field(copy.GetType(), "base_ability").SetValue(copy, donor);
+                AccessTools.Field(copy.GetType(), "required_facts").SetValue(copy, new BlueprintUnitFact[] { permission });
+                registry.Add(copy);
             }
             if (variedPrices)
             {
@@ -277,7 +323,10 @@ namespace KmgLoaderCompatHarness
             var heal = (BlueprintAbility)__instance.BlueprintsByAssetId[OracleHeal];
             var higherCost = __instance.BlueprintsByAssetId.TryGetValue(AlternateCost, out var existing)
                 ? (BlueprintFeature)existing : Add(__instance, ScriptableObject.CreateInstance<BlueprintFeature>(), AlternateCost);
-            heal.GetComponent<AbilityResourceLogic>().ResourceCostIncreasingFacts = new List<BlueprintUnitFact> { higherCost };
+            if (affordableAliases)
+                ((BlueprintAbility)__instance.BlueprintsByAssetId["0013d37dd8b247b496cfe4c5853e4cf6"])
+                    .GetComponent<AbilityResourceLogic>().Amount = 2;
+            else heal.GetComponent<AbilityResourceLogic>().ResourceCostIncreasingFacts = new List<BlueprintUnitFact> { higherCost };
             var originalCalculator = heal.GetComponents<ContextAbilityParamsCalculator>().Single();
             var calculator = UnityEngine.Object.Instantiate(originalCalculator);
             AccessTools.Field(calculator.GetType(), "StatType").SetValue(calculator, Kingmaker.EntitySystem.Stats.StatType.Wisdom);
@@ -394,10 +443,21 @@ namespace KmgLoaderCompatHarness
             var requiredB = Add(__instance, ScriptableObject.CreateInstance<BlueprintFeature>(), RequireB);
             if (lateWrapper)
             {
-                var show = ScriptableObject.CreateInstance<AbilityShowIfCasterHasFact>();
-                show.name = "$FixtureLateWrapperPermission";
-                show.UnitFact = requiredB;
-                wrapper.ComponentsArray = wrapper.ComponentsArray.Concat(new BlueprintComponent[] { show }).ToArray();
+                BlueprintComponent restrict;
+                if (visibleDenied)
+                {
+                    var check = ScriptableObject.CreateInstance<AbilityCasterHasFacts>();
+                    check.Facts = new BlueprintUnitFact[] { requiredB };
+                    restrict = check;
+                }
+                else
+                {
+                    var show = ScriptableObject.CreateInstance<AbilityShowIfCasterHasFact>();
+                    show.UnitFact = requiredB;
+                    restrict = show;
+                }
+                restrict.name = "$FixtureLateWrapperPermission";
+                wrapper.ComponentsArray = wrapper.ComponentsArray.Concat(new[] { restrict }).ToArray();
             }
             var grants = new List<Tuple<string, BlueprintAbility, BlueprintUnitFact[]>>
             {
@@ -426,6 +486,31 @@ namespace KmgLoaderCompatHarness
                         grant.Facts = new BlueprintUnitFact[] { wrapper };
                     }
                 }
+            }
+            if (ungrantedParent)
+            {
+                var other = Add(__instance, UnityEngine.Object.Instantiate(wrapper), UngrantedWrapper);
+                other.ComponentsArray = new BlueprintComponent[] { UnityEngine.Object.Instantiate(wrapper.GetComponent<AbilityVariants>()) };
+                ability.Parent = other;
+            }
+            if (externalPools)
+            {
+                pool.name = "LanternChannelResource";
+                var otherPool = Add(__instance, UnityEngine.Object.Instantiate(pool), ExternalSecondPool);
+                otherPool.name = "BeaconChannelResource";
+                var donor = Add(__instance, UnityEngine.Object.Instantiate(ability), ExternalSecondAbility);
+                var otherPayment = UnityEngine.Object.Instantiate(payer);
+                otherPayment.RequiredResource = otherPool;
+                donor.ComponentsArray = ability.ComponentsArray.Select(value => value == payer ? otherPayment : value).ToArray();
+                var source = (BlueprintFeature)__instance.BlueprintsByAssetId[ValidFeature];
+                var grant = source.GetComponent<AddFacts>();
+                grant.Facts = grant.Facts.Concat(new BlueprintUnitFact[] { donor }).ToArray();
+                var more = ScriptableObject.CreateInstance<AddAbilityResources>();
+                more.name = "$FixtureBeaconPool";
+                more.Resource = otherPool;
+                more.RestoreAmount = true;
+                source.ComponentsArray = source.ComponentsArray.Concat(new BlueprintComponent[] { more }).ToArray();
+                registration.Invoke(null, new object[] { source, donor, new BlueprintUnitFact[] { requiredA } });
             }
             if (lateWrapper)
             {

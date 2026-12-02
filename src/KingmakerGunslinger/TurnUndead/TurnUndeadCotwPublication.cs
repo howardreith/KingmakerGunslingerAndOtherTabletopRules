@@ -156,10 +156,10 @@ namespace KingmakerGunslinger.TurnUndead
             {
                 var wrappers = TurnUndeadChannelRoute.DirectGrants(source)
                     .Where(ability => HasVariant(ability, donor)).ToArray();
-                var verified = route?.MenuWrapper ?? donor.Parent;
-                BlueprintAbility wrapper = HasVariant(verified, donor) &&
-                    (wrappers.Contains(verified) || route?.GrantsMenu(verified) == true)
-                    ? verified : wrappers.Length == 1 ? wrappers[0] : null;
+                // A registered derived child already carries this wrapper's identity.
+                BlueprintAbility wrapper = route != null ? route.MenuWrapper :
+                    wrappers.Contains(donor.Parent) ? donor.Parent : wrappers.Length == 1 ? wrappers[0] : null;
+                if (!HasVariant(wrapper, donor)) wrapper = null;
                 if (wrapper == null)
                 {
                     if (wrappers.Length > 1)

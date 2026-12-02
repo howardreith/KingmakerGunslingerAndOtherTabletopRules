@@ -29,7 +29,7 @@ namespace KmgLoaderCompatHarness
 {
     internal sealed partial class TurnUndeadProbe
     {
-        private IEnumerable<object> ProviderLateWrapper()
+        private IEnumerable<object> ProviderLateWrapper(bool visibleDenied = false)
         {
             SilenceArea();
             Game.Instance.IsPaused = true;
@@ -107,6 +107,9 @@ namespace KmgLoaderCompatHarness
                     ["visible"] = visibleAction?.IsVisible(), ["available"] = visibleAction?.IsAvailableForCast,
                     ["hiddenChildAvailable"] = turn.IsAvailableForCast };
                 row["alternateWhenWrapperHidden"] = alternateCast;
+                alternateCast["wrapperHidden"] = unit.Descriptor.Abilities.GetAbility(child.Parent)?.Hidden;
+                if ((bool?)alternateCast["wrapperHidden"] != !visibleDenied)
+                    problems.Add("The observer did not establish the requested wrapper visibility state.");
                 if (visibleAction?.IsAvailableForCast != true || turn.IsAvailableForCast)
                     problems.Add("A hidden canonical wrapper displaced the acquired direct route.");
                 else
@@ -155,7 +158,7 @@ namespace KmgLoaderCompatHarness
                 row["permissionRemoved"] = denied;
                 // The native palette can keep the wrapper icon cached. Judge its Turn rows
                 // and the real command, and record both the icon and the underlying hidden state.
-                if ((bool?)denied["nativeWrapperHidden"] != true || (bool)denied["turnDataVisible"] ||
+                if ((bool?)denied["nativeWrapperHidden"] != !visibleDenied || (bool)denied["turnDataVisible"] != visibleDenied ||
                     (int)denied["usableTurnMenuRows"] != 0 || (bool)denied["directVisible"] || allowedWithoutPermission ||
                     stale.Result.ToString() == "Success" || (int)denied["after"] != before || denied["saves"].HasValues)
                     problems.Add("Removing only wrapper visibility left a usable or paying Turn action.");
@@ -457,7 +460,7 @@ namespace KmgLoaderCompatHarness
                 yield return step;
         }
 
-        private IEnumerable<object> ProviderStockHeal()
+        private IEnumerable<object> ProviderStockHeal(bool missingHarm = false)
         {
             SilenceArea();
             Game.Instance.IsPaused = true;
@@ -474,14 +477,17 @@ namespace KmgLoaderCompatHarness
             var heal = Blueprint<BlueprintAbility>(TurnChannelFixture.ClericHeal);
             var payment = heal.GetComponent<AbilityResourceLogic>();
             unit.Descriptor.Resources.Restore(payment.RequiredResource);
-            var turn = AcquiredDonor(unit, Direct("Cleric"));
+            var turn = AcquiredDonor(unit, missingHarm ? RouteAction(TurnChannelFixture.ClericHeal, "Direct") : Direct("Cleric"));
             int stockDc = 10 + unit.Descriptor.Progression.GetClassLevel(cleric) / 2 + unit.Stats.Charisma.Bonus;
             int modifiedDc = 10 + unit.Descriptor.Progression.GetClassLevel(fighter) / 2 + unit.Stats.Wisdom.Bonus;
             var row = new JObject { ["heal"] = heal.AssetGuid, ["harmAcquired"] = AcquiredDonor(unit, harm) != null,
+                ["harmPayment"] = harm.GetComponent<AbilityResourceLogic>() != null,
+                ["qualified"] = Feat.GetComponents<Prerequisite>().Single().Check(null, unit.Descriptor, null),
                 ["healCalculators"] = heal.GetComponents<ContextAbilityParamsCalculator>().Count(), ["stockDc"] = stockDc,
                 ["independentHarmDc"] = modifiedDc, ["description"] = turn?.Blueprint.Description };
             result["stockHeal"] = row;
             if (stockDc == modifiedDc || (bool)row["harmAcquired"] || (int)row["healCalculators"] != 0 ||
+                !(bool)row["qualified"] || (bool)row["harmPayment"] == missingHarm ||
                 AcquiredDonor(unit, heal) == null || turn?.IsAvailableForCast != true)
             {
                 problems.Add("The stock heal witness did not isolate the calculator-free Cleric path.");
@@ -491,7 +497,7 @@ namespace KmgLoaderCompatHarness
                 () => unit.Stats.Charisma.BaseValue = 8)) yield return step;
         }
 
-        private IEnumerable<object> ProviderExtraSecondary(bool brokenOrdinary = false)
+        private IEnumerable<object> ProviderExtraSecondary(bool brokenOrdinary = false, bool fixedExtraPrice = false)
         {
             SilenceArea();
             Game.Instance.IsPaused = true;
@@ -510,6 +516,7 @@ namespace KmgLoaderCompatHarness
             var child = RouteAction(CotwPaladinExtraHarm, "Child");
             var action = AcquiredDonor(unit, direct);
             var ordinary = Blueprint<BlueprintAbility>(paladin.NativeHarm);
+            int expectedPrice = fixedExtraPrice ? 2 : 1;
             var row = new JObject { ["selection"] = selection, ["child"] = child.AssetGuid,
                 ["childResolves"] = ReferenceEquals(Blueprint<BlueprintAbility>(child.AssetGuid), child),
                 ["ordinaryGranted"] = unit.Descriptor.HasFact(Blueprint<BlueprintFeature>(paladin.Feature)),
@@ -520,9 +527,9 @@ namespace KmgLoaderCompatHarness
                 ["oracleMenu"] = RouteAction(OracleHarm, "Child").Parent?.AssetGuid };
             result["extraSecondary"] = row;
             if (!(bool)selection["selected"] || (bool)row["ordinaryGranted"] ||
-                (bool?)row["childResolves"] != true || (int)row["nominal"] != (brokenOrdinary ? 1 : 0) ||
-                action?.ResourceCost != 1 || (bool)row["ordinaryPaymentPresent"] == brokenOrdinary ||
-                !brokenOrdinary && ((int)row["distinctSpawnEffects"] != 2 || (int)row["ordinaryAlignmentChecks"] != 2) ||
+                (bool?)row["childResolves"] != true || (int)row["nominal"] != (fixedExtraPrice ? 2 : brokenOrdinary ? 1 : 0) ||
+                action?.ResourceCost != expectedPrice || (bool)row["ordinaryPaymentPresent"] == brokenOrdinary ||
+                !brokenOrdinary && !fixedExtraPrice && ((int)row["distinctSpawnEffects"] != 2 || (int)row["ordinaryAlignmentChecks"] != 2) ||
                 row["oracleMenu"].Type == JTokenType.Null)
             {
                 problems.Add("The secondary Extra grant, payment or repeated-component control failed its setup.");
@@ -541,17 +548,47 @@ namespace KmgLoaderCompatHarness
             target.Descriptor.Faction = unit.Faction;
             yield return null;
             foreach (object step in CastAndRecordDc(unit, action, target, EffectiveChannelDc(AcquiredDonor(unit, extra)),
-                pool, row, "cast")) yield return step;
+                pool, row, "cast", expectedPrice)) yield return step;
             target.Descriptor.RemoveFact(Blueprint<BlueprintFeature>(UndeadType));
+
+            var menuOwner = fixedExtraPrice ? Game.Instance.Player.MainCharacter.Value :
+                FinalCaster("ReleasedPaladinExtraMenu", Alignment.LawfulGood);
+            menuOwner.Descriptor.Alignment.Set(Alignment.LawfulGood);
+            Level(menuOwner, paladinClass, 4);
+            var ownedChannel = Blueprint<BlueprintFeature>(paladin.Feature);
+            if (!menuOwner.Descriptor.HasFact(ownedChannel)) menuOwner.Descriptor.AddFact(ownedChannel);
+            menuOwner.Descriptor.AddFact(extraFeat);
+            menuOwner.Descriptor.AddFact(Feat);
+            menuOwner.Descriptor.Resources.Restore(pool);
+            var released = AcquiredDonor(menuOwner, child);
+            row["released"] = new JObject { ["identity"] = child.AssetGuid, ["wrapper"] = child.Parent?.AssetGuid,
+                ["availability"] = released?.IsAvailableForCast, ["price"] = released?.ResourceCost,
+                ["description"] = child.Description };
+            if (child.AssetGuid != "6e07413d323c48dc83e3e376658ba1f7" || released?.ResourceCost != expectedPrice ||
+                released.IsAvailableForCast != true || fixedExtraPrice && !child.Description.Contains("2 uses of Paladin Extra Channel"))
+                problems.Add("The released Extra child did not expose its installed payment and description.");
+            if (fixedExtraPrice && released != null)
+                foreach (var step in RenderAcquiredChannelTooltip(menuOwner, released, (JObject)row["released"],
+                    "2 uses of Paladin Extra Channel", "2 uses of Paladin Extra Channel", "turn-extra-fixed-two-tooltip"))
+                    yield return step;
+            var menuTarget = SpawnNative(Skeleton, "ReleasedExtraMenuTarget", NearCaster(menuOwner, 3f, 0f));
+            if (!fixedExtraPrice) menuTarget.Descriptor.Faction = menuOwner.Faction;
+            yield return null;
+            foreach (var step in CastAndRecordDc(menuOwner, released, menuTarget,
+                EffectiveChannelDc(AcquiredDonor(menuOwner, extra)), pool, (JObject)row["released"], "cast", expectedPrice))
+                yield return step;
+            menuTarget.Destroy();
 
             unit.Descriptor.RemoveFact(applied);
             row["lost"] = AcquiredDonor(unit, direct) == null && !action.IsAvailableForCast;
             unit.Descriptor.AddFact(grant);
+            unit.Descriptor.Resources.Restore(pool);
             row["returned"] = AcquiredDonor(unit, direct)?.IsAvailableForCast;
             row["returnedCount"] = unit.Descriptor.Abilities.Enumerable.Count(ability => ability.Blueprint == direct);
             if (!(bool)row["lost"] || (bool?)row["returned"] != true || (int)row["returnedCount"] != 1)
                 problems.Add("The isolated Extra Channel grant did not reconcile on loss and return.");
 
+            if (fixedExtraPrice) yield break;
             if (brokenOrdinary)
             {
                 var ordinaryOnly = FinalCaster("BrokenOrdinaryPaladinPayment", Alignment.LawfulGood);
@@ -614,6 +651,102 @@ namespace KmgLoaderCompatHarness
                 problems.Add("A rejected unrelated same-pool donor suppressed the exact secondary Cleric grant.");
         }
 
+        private IEnumerable<object> ProviderAffordableAliases()
+        {
+            SilenceArea();
+            Game.Instance.IsPaused = true;
+            var unit = FinalCaster("FundedHealAndUnaffordableHarm", Alignment.TrueNeutral);
+            unit.Stats.Charisma.BaseValue = 16;
+            unit.Stats.Wisdom.BaseValue = 22;
+            Level(unit, Blueprint<BlueprintCharacterClass>("32c02466b2364c8a906e6e4761175099"), 3);
+            unit.Descriptor.AddFact(Blueprint<BlueprintFeature>(OracleRevelation));
+            unit.Descriptor.AddFact(Blueprint<BlueprintFeature>(TurnChannelFixture.HealAlias));
+            unit.Descriptor.AddFact(Feat);
+            var pool = Blueprint<BlueprintAbilityResource>(OraclePool);
+            unit.Descriptor.Resources.Restore(pool);
+            unit.Descriptor.Resources.Spend(pool, unit.Descriptor.Resources.GetResourceAmount(pool) - 1);
+            var direct = AcquiredDonor(unit, RouteAction(OracleHarm, "Direct"));
+            var menu = AcquiredDonor(unit, RouteAction(OracleHarm, "Child"));
+            var harm = AcquiredDonor(unit, Blueprint<BlueprintAbility>(OracleHarm));
+            var heal = AcquiredDonor(unit, Blueprint<BlueprintAbility>(TurnChannelFixture.OracleHeal));
+            int dc = EffectiveChannelDc(heal);
+            var row = new JObject { ["harmPrice"] = harm.ResourceCost, ["healPrice"] = heal.ResourceCost,
+                ["harmDc"] = EffectiveChannelDc(harm), ["healDc"] = dc,
+                ["directVisible"] = direct.IsVisible(), ["menuVisible"] = menu.IsVisible(), ["menuAffordable"] = menu.IsAvailableForCast };
+            result["affordableAliases"] = row;
+            if (harm.ResourceCost != 2 || heal.ResourceCost != 1 || dc == (int)row["harmDc"] || direct.ResourceCost != 1 ||
+                !direct.IsVisible() || menu.IsVisible() || menu.IsAvailableForCast)
+                problems.Add("A higher-priced harm path masked its affordable heal counterpart.");
+            foreach (var step in CaptureTurnRecovery(unit, direct, dc, pool, row,
+                () => unit.Stats.Wisdom.BaseValue = 8)) yield return step;
+
+            var target = SpawnNative(Skeleton, "NoAffordableChannelTarget", NearCaster(unit, 3f, 0f));
+            target.Descriptor.Faction = unit.Faction;
+            yield return null;
+            int before = unit.Descriptor.Resources.GetResourceAmount(pool), seq = Seq;
+            turnSource = direct.Blueprint.AssetGuid;
+            var refused = new UnitUseAbility(direct, new TargetWrapper(unit));
+            unit.Commands.Run(refused);
+            foreach (var step in Settle(0, 16, () => refused.IsFinished ||
+                !unit.Commands.Raw.Any(command => ReferenceEquals(command, refused)))) yield return step;
+            var saves = Saves(target, seq);
+            int after = unit.Descriptor.Resources.GetResourceAmount(pool);
+            row["empty"] = new JObject { ["before"] = before, ["after"] = after,
+                ["command"] = refused.Result.ToString(), ["saves"] = saves,
+                ["visibleDisabled"] = menu.IsVisible() && !menu.IsAvailableForCast };
+            if (before != 0 || after != 0 || refused.Result.ToString() == "Success" || saves.Count != 0 ||
+                (bool?)row["empty"]["visibleDisabled"] != true)
+                problems.Add("The empty pool did not keep one visible disabled row and refuse the command.");
+        }
+
+        private IEnumerable<object> ProviderExternalPools()
+        {
+            SilenceArea();
+            Game.Instance.IsPaused = true;
+            var unit = Game.Instance.Player.MainCharacter.Value;
+            var group = ActionBarManager.Instance?.Group.GroupElements.SingleOrDefault(
+                value => value.SlotType == ActionBarSlotType.ActivatableAbility);
+            if (group == null || SelectionManager.Instance.GetSingleSelectedUnit() != unit)
+            {
+                problems.Add("The external pools control requires the selected hero's abilities palette.");
+                yield break;
+            }
+            Level(unit, Blueprint<BlueprintCharacterClass>("32c02466b2364c8a906e6e4761175099"), 3);
+            unit.Descriptor.AddFact(Blueprint<BlueprintFeature>(TurnChannelFixture.RequireA));
+            unit.Descriptor.AddFact(Blueprint<BlueprintFeature>(TurnChannelFixture.Permission));
+            unit.Descriptor.AddFact(Blueprint<BlueprintFeature>(TurnChannelFixture.ValidFeature));
+            unit.Descriptor.AddFact(Feat);
+            var ids = new[] { TurnChannelFixture.Ability, TurnChannelFixture.ExternalSecondAbility };
+            var row = new JObject();
+            result["externalPools"] = row;
+            bool wasOpen = group.ToggleState;
+            try
+            {
+                if (group.ToggleState) group.OnClick();
+                group.OnClick();
+                for (int frame = 0; frame < 20; frame++) yield return null;
+                var actions = ids.Select(id => SlotAbility(PaletteSlot(group, RouteAction(id, "Direct")))).ToArray();
+                row["labels"] = new JArray(actions.Select(action => action?.Blueprint.Name));
+                if (actions.Any(action => action == null) || actions[0].Blueprint.Name == actions[1].Blueprint.Name ||
+                    !actions.All(action => action.Blueprint.Name.Contains("variable cost")))
+                {
+                    problems.Add("The two supported external pools did not display distinct live actions.");
+                    yield break;
+                }
+                for (int i = 0; i < actions.Length; i++)
+                {
+                    var donor = AcquiredDonor(unit, Blueprint<BlueprintAbility>(ids[i]));
+                    var pool = donor.Blueprint.GetComponent<AbilityResourceLogic>().RequiredResource;
+                    var target = SpawnNative(Skeleton, "ExternalPoolTarget" + i, NearCaster(unit, 3f, 0f));
+                    yield return null;
+                    foreach (var step in CastAndRecordDc(unit, actions[i], target, EffectiveChannelDc(donor),
+                        pool, row, pool.AssetGuid, donor.ResourceCost)) yield return step;
+                    target.Destroy();
+                }
+            }
+            finally { if (group.ToggleState != wasOpen) group.OnClick(); }
+        }
+
         private IEnumerable<object> ProviderWrapperReplacement(bool ambiguous)
         {
             var source = LiveCases().Single(value => value.Kind == "Cleric");
@@ -640,7 +773,9 @@ namespace KmgLoaderCompatHarness
             yield break;
         }
 
-        private IEnumerable<object> RenderAcquiredChannelTooltip(UnitEntityData unit, AbilityData action, JObject row)
+        private IEnumerable<object> RenderAcquiredChannelTooltip(UnitEntityData unit, AbilityData action, JObject row,
+            string expected = "save DC of your acquired channel", string price = "cost can vary",
+            string filename = "turn-heal-alias-tooltip")
         {
             var original = unit.UISettings.GetSlot(TurnPinSlot, unit);
             var bar = ActionBarManager.Instance;
@@ -663,14 +798,14 @@ namespace KmgLoaderCompatHarness
                 tooltip.ShowTooltipManual(true);
                 for (int frame = 0; frame < 25; frame++) yield return null;
                 string rendered = UnityEngine.Object.FindObjectsOfType<TMP_Text>()
-                    .Where(text => text.isActiveAndEnabled && text.text.Contains("save DC of your acquired channel"))
+                    .Where(text => text.isActiveAndEnabled && text.text.Contains(expected))
                     .Select(text => text.text).FirstOrDefault();
                 var photos = new JArray();
                 row["tooltip"] = new JObject { ["ability"] = tooltip.Data?.AbilityData?.Blueprint?.AssetGuid,
                     ["text"] = rendered, ["screenshots"] = photos };
-                if (tooltip.Data?.AbilityData?.Blueprint != action.Blueprint || rendered?.Contains("cost can vary") != true)
+                if (tooltip.Data?.AbilityData?.Blueprint != action.Blueprint || rendered?.Contains(price) != true)
                     problems.Add("The live tooltip failed to render the acquired calculation and variable payment.");
-                foreach (var step in CaptureFinalView(photos, "turn-heal-alias-tooltip")) yield return step;
+                foreach (var step in CaptureFinalView(photos, filename)) yield return step;
             }
             finally
             {

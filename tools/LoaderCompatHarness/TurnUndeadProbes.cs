@@ -354,6 +354,10 @@ namespace KmgLoaderCompatHarness
                 mode == "provider-conditional" ? ProviderConditional() :
                 mode == "provider-alias" ? ProviderAlias() :
                 mode == "provider-stock-heal" ? ProviderStockHeal() :
+                mode == "provider-stock-heal-no-harm" ? ProviderStockHeal(missingHarm: true) :
+                mode == "provider-affordable-aliases" ? ProviderAffordableAliases() :
+                mode == "provider-external-pools" ? ProviderExternalPools() :
+                mode == "provider-extra-fixed-two" ? ProviderExtraSecondary(fixedExtraPrice: true) :
                 mode == "provider-extra-secondary" ? ProviderExtraSecondary() :
                 mode == "provider-extra-broken-ordinary" ? ProviderExtraSecondary(brokenOrdinary: true) :
                 mode == "provider-variable-labels" ? ProviderVariableLabels() :
@@ -364,6 +368,9 @@ namespace KmgLoaderCompatHarness
                 mode == "provider-shared-pin-removed" ? ProviderSharedPin(added: false) :
                 mode == "provider-heal-alias" ? ProviderHealAlias() :
                 mode == "provider-late-wrapper" ? ProviderLateWrapper() :
+                mode == "provider-visible-alternate" ? ProviderLateWrapper(visibleDenied: true) :
+                mode == "provider-alias-ungranted-parent" ? ProviderPinReload(alias: true, displacedParent: true) :
+                mode == "provider-paired-registry-reload" ? ProviderPairedRegistryReload() :
                 mode == "provider-override-payment" ? ProviderOverriddenPayment() :
                 mode == "provider-shipped-cost" ? ProviderShippedCost() :
                 mode == "provider-extra-missing-menu" ? ProviderExtraMissingMenu() :
