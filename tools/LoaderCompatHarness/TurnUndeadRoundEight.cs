@@ -72,6 +72,8 @@ namespace KmgLoaderCompatHarness
 
                 case "provider-v8-heal-direct-write":
                 case "provider-v8-heal-direct-read":
+                case "provider-v8-legacy-direct-write":
+                case "provider-v8-legacy-direct-read":
                 case "provider-v8-pool-clone-read":
                 case "provider-v8-heal-child-write":
                 case "provider-v8-heal-child-read":
@@ -80,7 +82,8 @@ namespace KmgLoaderCompatHarness
                     if (wrapped) GrantFixturePool(healOwner, stockPool);
                     RegisterProvider(healOwner, heal);
                     var harmOwner = AddGrant(__instance, ClericDirectGrant, clerk, harm);
-                    if (roundEightMode == "provider-v8-heal-direct-read" || roundEightMode == "provider-v8-heal-child-write")
+                    if (roundEightMode == "provider-v8-heal-direct-read" || roundEightMode == "provider-v8-heal-child-write" ||
+                        roundEightMode == "provider-v8-legacy-direct-write")
                         harm.ComponentsArray = harm.ComponentsArray.Where(value => !(value is AbilityResourceLogic)).ToArray();
                     if (roundEightMode == "provider-v8-pool-clone-read")
                     {
@@ -215,11 +218,11 @@ namespace KmgLoaderCompatHarness
             return ReadRoundEightPin();
         }
 
-        private string DeriveWitnessChild(BlueprintAbility donorKey, BlueprintAbilityResource pool, BlueprintAbility wrapper)
+        private string DeriveWitnessForm(BlueprintAbility donorKey, BlueprintAbilityResource pool, BlueprintAbility wrapper)
         {
             // This is the documented earlier save format, independent of the current route registry.
             string input = Feat.AssetGuid + "/KMG.Feats.TurnUndead.Feat.Derived.PositiveChannel." +
-                donorKey.AssetGuid + "." + pool.AssetGuid + "." + wrapper.AssetGuid + ".MenuChild";
+                donorKey.AssetGuid + "." + pool.AssetGuid + (wrapper == null ? ".Ability" : "." + wrapper.AssetGuid + ".MenuChild");
             using (var sha = SHA256.Create())
                 return BitConverter.ToString(sha.ComputeHash(Encoding.UTF8.GetBytes(input)), 0, 16).Replace("-", "").ToLowerInvariant();
         }
@@ -235,14 +238,17 @@ namespace KmgLoaderCompatHarness
                     pool, StockClericChild, harm.Parent);
             if (mode.Contains("heal-child"))
                 return ("kmgturnlegacyhealchild", TurnChannelFixture.ClericHealAlias, heal.AssetGuid,
-                    pool, DeriveWitnessChild(heal, pool, heal.Parent), heal.Parent);
+                    pool, DeriveWitnessForm(heal, pool, heal.Parent), heal.Parent);
+            if (mode.Contains("legacy-direct"))
+                return ("kmgturnlegacyhealdirect", TurnChannelFixture.ClericHealAlias, heal.AssetGuid,
+                    pool, DeriveWitnessForm(heal, pool, null), null);
             if (mode.Contains("unlisted"))
             {
                 var unfamiliarHarm = Blueprint<BlueprintAbility>(TurnChannelFixture.UnlistedPairHarm);
                 var wrapper = Blueprint<BlueprintAbility>(TurnChannelFixture.UnlistedHealWrapper);
                 var ownPool = Blueprint<BlueprintAbilityResource>(TurnChannelFixture.UnlistedPairPool);
                 return ("kmgturnunlistedheal", TurnChannelFixture.UnlistedPairSource, TurnChannelFixture.UnlistedPairHeal,
-                    ownPool, DeriveWitnessChild(unfamiliarHarm, ownPool, wrapper), wrapper);
+                    ownPool, DeriveWitnessForm(unfamiliarHarm, ownPool, wrapper), wrapper);
             }
             if (mode == "provider-v8-wrapper-clone")
                 return (AliasSaveLabel, TurnChannelFixture.ValidFeature, TurnChannelFixture.Ability,
@@ -339,7 +345,12 @@ namespace KmgLoaderCompatHarness
                 row["harmPrice"] = AcquiredDonor(hero, harm).ResourceCost;
                 row["healPrice"] = AcquiredDonor(hero, heal).ResourceCost;
                 row["turnPrice"] = pin.Ability.ResourceCost;
-                if ((int)row["harmPrice"] != 1 || (int)row["healPrice"] != 2 || (int)row["turnPrice"] != 1)
+                var access = pin.Ability.Blueprint.ComponentsArray.Single(value => value.GetType().Name == "TurnUndeadChannelAccess");
+                var route = Member(access, "Route");
+                var chosen = (AbilityData)route.GetType().GetMethod("FindCastDonor", Any).Invoke(route, new object[] { pin.Ability, null });
+                row["selectedDonor"] = chosen?.Blueprint.AssetGuid;
+                if ((int)row["harmPrice"] != 1 || (int)row["healPrice"] != 2 || (int)row["turnPrice"] != 1 ||
+                    (string)row["selectedDonor"] != harm.AssetGuid)
                     problems.Add("The standalone pin did not select the affordable stock harm donor.");
                 var restricted = FinalCaster("GenuinelyRestrictedStockHeal", Alignment.TrueNeutral);
                 restricted.Descriptor.AddFact(Blueprint<BlueprintFeature>(TurnChannelFixture.ClericHealAlias));

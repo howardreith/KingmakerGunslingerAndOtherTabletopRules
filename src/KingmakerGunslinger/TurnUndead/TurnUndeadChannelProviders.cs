@@ -79,6 +79,7 @@ namespace KingmakerGunslinger.TurnUndead
         internal BlueprintAbility Wrapper { get; private set; }
         internal BlueprintUnitFact[] RequiredFacts { get; }
         internal BlueprintAbility Direct { get; set; }
+        internal BlueprintAbility SavedDirect { get; set; }
         internal BlueprintAbility ReleasedChild { get; set; }
         internal BlueprintAbility Child
         {
@@ -90,7 +91,7 @@ namespace KingmakerGunslinger.TurnUndead
             new List<KeyValuePair<BlueprintAbility, BlueprintAbility>>();
         internal IEnumerable<BlueprintAbility> Actions
         {
-            get { return new[] { Direct }.Where(action => action != null).Concat(MenuForms.Select(form => form.Value)); }
+            get { return new[] { Direct, SavedDirect }.Where(action => action != null).Concat(MenuForms.Select(form => form.Value)); }
         }
         internal string ValidatedDonorGuid { get; set; }
         internal string CapabilityDonorGuid { get; set; }
@@ -118,6 +119,8 @@ namespace KingmakerGunslinger.TurnUndead
 
         internal void ResolveWrappers(LibraryScriptableObject library)
         {
+            if (AppliedFacts?.FieldType != typeof(List<Fact>))
+                throw new InvalidOperationException("This Kingmaker version has no supported AddFacts ownership field.");
             _wrappers = DirectGrants(Source).Where(IsWrapper)
                 .Where(wrapper =>
                 {
@@ -130,6 +133,8 @@ namespace KingmakerGunslinger.TurnUndead
                 .ThenByDescending(wrapper => wrapper == _declaredWrapper)
                 .ThenBy(wrapper => wrapper.AssetGuid, StringComparer.Ordinal).ToArray();
             Wrapper = _wrappers.FirstOrDefault();
+            if (Wrapper == null && !DirectGrants(Source).Contains(Donor))
+                throw new InvalidOperationException("The source has no verified AddFacts grant of this donor or a live wrapper.");
         }
 
         private bool IsWrapper(BlueprintAbility ability)
@@ -422,7 +427,8 @@ namespace KingmakerGunslinger.TurnUndead
                 // Multiple grants can place copies of the same wrapper in the palette.
                 return menu == ability.Blueprint && (ability.Fact == null || ReferenceEquals(ability.Fact, wrapperFact));
             }
-            return menu == null && Route.FindDonor(ability.Caster, out _, DonorVisible) != null;
+            return ability.Blueprint == Route.Direct && menu == null &&
+                Route.FindDonor(ability.Caster, out _, DonorVisible) != null;
         }
 
         public bool CorrectCaster(UnitEntityData caster)
