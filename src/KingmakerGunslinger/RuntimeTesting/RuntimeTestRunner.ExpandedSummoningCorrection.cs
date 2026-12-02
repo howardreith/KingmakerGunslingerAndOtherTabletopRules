@@ -368,18 +368,20 @@ namespace KingmakerGunslinger.RuntimeTesting
                 int withdrawnCaster = 0, withdrawnTarget = 0;
                 bool queuePreserved = true, queuedCasterAbsent = true, queuedTargetAbsent = true;
                 bool queuedViewRetired = true;
+                bool mayChangeActors = !kyton || CanUseKytonFixtureWorld(fixture);
                 IList<Kingmaker.Controllers.EntityCreationController.CreateEntry> queue = null;
                 Kingmaker.Controllers.EntityCreationController.CreateEntry[] otherCreations = null;
                 if (kyton)
                 {
                     queue = fixture.IntakeGame.EntityCreator.CreationQueue as IList<Kingmaker.Controllers.EntityCreationController.CreateEntry>
                         ?? throw new InvalidOperationException("The installed native creation list is unavailable.");
-                    otherCreations = queue.Where(entry => !ReferenceEquals(entry.State, fixture.Scene) ||
+                    otherCreations = queue.Where(entry => !mayChangeActors ||
+                        !ReferenceEquals(entry.State, fixture.Scene) ||
                         (!ReferenceEquals(entry.Entity, fixture.Caster) && !ReferenceEquals(entry.Entity, fixture.Hostile))).ToArray();
-                    if (fixture.Caster != null)
+                    if (mayChangeActors && fixture.Caster != null)
                         withdrawnCaster = ExpandedSummoningNativeProfilePolicy.RemoveOwnedCreation(queue, fixture.Caster,
                             fixture.Scene, entry => entry.Entity, entry => entry.State);
-                    if (fixture.Hostile != null)
+                    if (mayChangeActors && fixture.Hostile != null)
                         withdrawnTarget = ExpandedSummoningNativeProfilePolicy.RemoveOwnedCreation(queue, fixture.Hostile,
                             fixture.Scene, entry => entry.Entity, entry => entry.State);
                 }
@@ -389,12 +391,12 @@ namespace KingmakerGunslinger.RuntimeTesting
                         !fixture.UnitsBefore.Any(prior => ReferenceEquals(prior, value)))
                     .Distinct().ToArray())
                 {
+                    if (!mayChangeActors || (kyton && !CanUseKytonFixtureWorld(fixture)))
+                        break;
                     if (kyton && queue.Any(entry => ReferenceEquals(entry.Entity, unit)))
                         continue;
                     if (unit.IsInState)
-                    {
-                        if (!kyton || CanUseKytonFixtureWorld(fixture)) unit.Destroy();
-                    }
+                        unit.Destroy();
                     else
                     {
                         if (kyton) queuedViewRetired &= RetireUnregisteredKytonActor(unit);
@@ -403,9 +405,9 @@ namespace KingmakerGunslinger.RuntimeTesting
                 }
                 if (kyton)
                 {
-                    if ((fixture.Caster != null && fixture.Caster.IsInState) ||
+                    if (mayChangeActors && ((fixture.Caster != null && fixture.Caster.IsInState) ||
                         (fixture.Hostile != null && fixture.Hostile.IsInState) || fixture.Created.Count != 0 ||
-                        fixture.KytonRetiredSummons.Count != 0 || fixture.KytonOwnedEffects.Count != 0)
+                        fixture.KytonRetiredSummons.Count != 0 || fixture.KytonOwnedEffects.Count != 0))
                     {
                         DrainExpandedSummoningDestroyQueue(fixture.SceneEntities, fixture.KytonSceneBefore,
                             () => TryTickKytonFixtureDestroyer(fixture),
@@ -433,14 +435,19 @@ namespace KingmakerGunslinger.RuntimeTesting
                         (!kyton || !ContainsReference(sceneAfter, fixture.Hostile)));
                 // An optional private fixture faction outlives all of its actors.
                 // Ordinary correction fixtures borrow their faction and leave this null.
-                if (!kyton || (queuedTargetAbsent && targetAbsent && queuedViewRetired))
+                bool mayReleaseTargetDependencies = !kyton ||
+                    (mayChangeActors && CanUseKytonFixtureWorld(fixture) && queuedTargetAbsent && targetAbsent && queuedViewRetired);
+                bool retiredTargetDependencies = mayReleaseTargetDependencies &&
+                    (fixture.HostileBlueprint != null || fixture.OwnedHostileFaction != null);
+                if (mayReleaseTargetDependencies)
                 {
                     if (kyton && fixture.HostileBlueprint != null)
                         UnityEngine.Object.Destroy(fixture.HostileBlueprint);
                     if (fixture.OwnedHostileFaction != null)
                         UnityEngine.Object.Destroy(fixture.OwnedHostileFaction);
                 }
-                if (fixture.CasterBlueprint != null && (!kyton || (queuedCasterAbsent && casterAbsent && queuedViewRetired)))
+                if (fixture.CasterBlueprint != null && (!kyton || (mayChangeActors &&
+                    CanUseKytonFixtureWorld(fixture) && queuedCasterAbsent && casterAbsent && queuedViewRetired)))
                     UnityEngine.Object.Destroy(fixture.CasterBlueprint);
                 object[] unitsAfter = SnapshotReferences(fixture.AllUnits);
                 object[] partyAfter = SnapshotReferences(fixture.Party);
@@ -473,6 +480,8 @@ namespace KingmakerGunslinger.RuntimeTesting
                     ["queuedCasterAbsent"] = queuedCasterAbsent,
                     ["queuedTargetAbsent"] = queuedTargetAbsent,
                     ["queuedViewRetired"] = queuedViewRetired,
+                    ["targetReference"] = fixture.Hostile?.UniqueId,
+                    ["targetDependenciesRetirementRequested"] = retiredTargetDependencies,
                     ["destroyerWorldCurrent"] = mayDrain,
                     ["iteratorSkippedRetirement"] = fixture.KytonIteratorSkippedRetirement,
                     ["casterAbsent"] = casterAbsent,

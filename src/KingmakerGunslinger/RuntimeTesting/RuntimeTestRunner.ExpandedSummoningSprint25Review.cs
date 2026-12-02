@@ -194,7 +194,10 @@ namespace KingmakerGunslinger.RuntimeTesting
                 {
                     fixture.CleanupReceipt["originalError"] = error.Message;
                     fixture.CleanupReceipt["controlActors"] = new JArray(controls.Select(unit => unit.UniqueId));
-                    Sprint25Check("kyton-queued-outdoor-target", (int)fixture.CleanupReceipt["pendingTargetEntriesWithdrawn"] == 1,
+                    bool targetRetired = (int)fixture.CleanupReceipt["pendingTargetEntriesWithdrawn"] == 1 &&
+                        !string.IsNullOrEmpty((string)fixture.CleanupReceipt["targetReference"]) &&
+                        (bool)fixture.CleanupReceipt["targetDependenciesRetirementRequested"];
+                    Sprint25Check("kyton-queued-outdoor-target", targetRetired,
                         fixture.CleanupReceipt, "The actual outdoor setup failure retains its original error and retires the exact queued target.");
                 }
             }
@@ -224,9 +227,11 @@ namespace KingmakerGunslinger.RuntimeTesting
                     var fixture = _sprint25Fixture;
                     CleanupSprint25NativeReview();
                     bool retired = fixture.KytonRetiredSummons.Count == 1 && fixture.KytonRetiredSummons.All(unit => unit.Destroyed);
-                    Sprint25Check("kyton-production-iterator-control", retired && !Cleanup2NativeDefaultPending,
+                    bool released = fixture.CleanupReceipt?["captureHookReleased"]?.Value<bool>() == true &&
+                        fixture.CleanupReceipt?["captureActive"]?.Value<bool>() == false && !Cleanup2NativeDefaultPending;
+                    Sprint25Check("kyton-production-iterator-control", retired && released,
                         new JObject { ["control"] = control, ["iteratorRetiredOwnedSummon"] = retired,
-                            ["defaultLeaseReleased"] = !Cleanup2NativeDefaultPending },
+                            ["requestHooksReleased"] = released },
                         "The active daylight iterator retired its summon and released its native Default lease through the ordinary enclosing cleanup.");
                     break;
                 case "iterator-replacement":
