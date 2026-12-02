@@ -1811,6 +1811,14 @@ namespace KmgLoaderCompatHarness
                 row["thrown"] = thrown;
                 row["registered"] = created.Count;
                 bool extraChildBuilt = false;
+                bool appliedPrivateFeat = false;
+                void WithPrivateFeat(UnitEntityData owner, BlueprintFeature feat, Action inspect)
+                {
+                    Fact applied = owner.Descriptor.AddFact(feat);
+                    appliedPrivateFeat = true;
+                    try { inspect(); }
+                    finally { if (applied != null) owner.Descriptor.RemoveFact(applied); }
+                }
                 if (isolatedSet != null)
                 {
                     row["extraRouteStatus"] = (string)Member(isolatedSet, "ExtraRouteStatus");
@@ -1866,18 +1874,23 @@ namespace KmgLoaderCompatHarness
                     if (privateOracle && kind != "externalDirectCollision")
                     {
                         var owner = FinalCaster("PrivateExternalProvider", Alignment.TrueNeutral);
+                        owner.Stats.Charisma.BaseValue = 18;
                         owner.Descriptor.AddFact(Blueprint<BlueprintFeature>(OracleRevelation));
+                        owner.Descriptor.Resources.Restore(Blueprint<BlueprintAbilityResource>(OraclePool));
                         row["independentOracleDirect"] = entries.TryGetValue(externalDirect.AssetGuid, out var privateDirect) &&
                             privateDirect != externalDirect;
                         row["oracleSelectable"] = feat.GetComponents<Prerequisite>().Single().Check(null, owner.Descriptor, null);
-                        if (!(bool)row["independentOracleDirect"] || !(bool)row["oracleSelectable"] ||
+                        WithPrivateFeat(owner, feat, () => row["oracleAvailable"] =
+                            privateDirect is BlueprintAbility directAction ?
+                                AcquiredDonor(owner, directAction)?.IsAvailableForCast : null);
+                        if ((bool?)row["oracleAvailable"] != true || !(bool)row["independentOracleDirect"] || !(bool)row["oracleSelectable"] ||
                             kind == "acquiredTextCollision" && ((bool?)row["conditionalTextRolledBack"] != true || extraChild == null))
                             problems.Add(kind + ": optional failure changed a separate working provider or its pack baseline.");
                         if (kind == "externalChildCollision")
                         {
-                            owner.Descriptor.AddFact(feat);
-                            row["directGranted"] = privateDirect is BlueprintAbility action &&
-                                owner.Descriptor.Abilities.GetAbility(action) != null;
+                            WithPrivateFeat(owner, feat, () =>
+                                row["directGranted"] = privateDirect is BlueprintAbility action &&
+                                    owner.Descriptor.Abilities.GetAbility(action) != null);
                             row["collisionOccupantPreserved"] = ReferenceEquals(entries[externalChild.AssetGuid], occupant);
                             if (!(bool)row["collisionOccupantPreserved"] || !(bool)row["directGranted"])
                                 problems.Add(kind + ": registration lost the real direct grant or original submenu occupant.");
@@ -1923,9 +1936,9 @@ namespace KmgLoaderCompatHarness
                         try
                         {
                             owner.Descriptor.Resources.Restore(oracleDonor.GetComponent<AbilityResourceLogic>().RequiredResource);
-                            owner.Descriptor.AddFact(feat);
                             row["wrapperOnlySelectable"] = feat.GetComponents<Prerequisite>().Single().Check(null, owner.Descriptor, null);
-                            row["wrapperOnlyAvailable"] = AcquiredDonor(owner, child)?.IsAvailableForCast;
+                            WithPrivateFeat(owner, feat, () => row["wrapperOnlyAvailable"] =
+                                AcquiredDonor(owner, child)?.IsAvailableForCast);
                             row["collisionOccupantPreserved"] = ReferenceEquals(entries[externalDirect.AssetGuid], occupant);
                             if (!(bool)row["wrapperOnlySelectable"] || (bool?)row["wrapperOnlyAvailable"] != true ||
                                 !(bool)row["collisionOccupantPreserved"])
@@ -1937,9 +1950,9 @@ namespace KmgLoaderCompatHarness
                     {
                         var owner = FinalCaster("PrivateExtraSurvivingDirect", Alignment.LawfulGood);
                         owner.Descriptor.AddFact(extraOwnerGrant);
-                        owner.Descriptor.AddFact(feat);
                         row["directOnlySelectable"] = feat.GetComponents<Prerequisite>().Single().Check(null, owner.Descriptor, null);
-                        row["directGranted"] = extraDirect != null && owner.Descriptor.Abilities.GetAbility(extraDirect) != null;
+                        WithPrivateFeat(owner, feat, () => row["directGranted"] =
+                            extraDirect != null && owner.Descriptor.Abilities.GetAbility(extraDirect) != null);
                         row["collisionOccupantPreserved"] = kind != "registryCollision" ||
                             ReferenceEquals(entries[liveExtraChild.AssetGuid], occupant);
                         if (!(bool)row["directOnlySelectable"] || !(bool)row["directGranted"] ||
@@ -1951,10 +1964,9 @@ namespace KmgLoaderCompatHarness
                     {
                         var owner = FinalCaster("PrivateClericAdmission", Alignment.TrueNeutral);
                         owner.Descriptor.AddFact(secondaryCleric);
-                        owner.Descriptor.AddFact(feat);
                         row["clericSelectable"] = feat.GetComponents<Prerequisite>().Single().Check(null, owner.Descriptor, null);
-                        row["clericDirectGranted"] = owner.Descriptor.Abilities.GetAbility(
-                            (BlueprintAbility)entries[Direct("Cleric").AssetGuid]) != null;
+                        WithPrivateFeat(owner, feat, () => row["clericDirectGranted"] = owner.Descriptor.Abilities.GetAbility(
+                            (BlueprintAbility)entries[Direct("Cleric").AssetGuid]) != null);
                         row["rejectedDonorBound"] = ((IEnumerable)Member(isolatedSet, "Routes")).Cast<object>()
                             .SelectMany(value => new[] { value }.Concat(((IEnumerable)Member(value, "AlternateGrants")).Cast<object>()))
                             .Any(path => (BlueprintAbility)Member(path, "Donor") ==
@@ -1963,6 +1975,17 @@ namespace KmgLoaderCompatHarness
                         if ((bool)row["clericSelectable"] != healthy || (bool)row["clericDirectGranted"] != healthy ||
                             (bool)row["rejectedDonorBound"] || ResolvedRegistrationActions(row).Count() != 8)
                             problems.Add(kind + ": a rejected declaration revived or suppressed an independent stock grant.");
+                    }
+                    if (kind == "customWithoutCalculator")
+                    {
+                        var owner = FinalCaster("PrivateRejectedExtraHarm", Alignment.LawfulGood);
+                        owner.Descriptor.AddFact(extraOwnerGrant);
+                        row["rejectedHarmSelectable"] = feat.GetComponents<Prerequisite>().Single().Check(null, owner.Descriptor, null);
+                        row["rejectedHarmBound"] = ((IEnumerable)Member(isolatedSet, "Routes")).Cast<object>()
+                            .SelectMany(value => new[] { value }.Concat(((IEnumerable)Member(value, "AlternateGrants")).Cast<object>()))
+                            .Any(path => (BlueprintAbility)Member(path, "Donor") == donor);
+                        WithPrivateFeat(owner, feat, () => row["rejectedHarmGranted"] =
+                            extraDirect != null && owner.Descriptor.Abilities.GetAbility(extraDirect) != null);
                     }
                     if (kind == "clericAcquiredDescription" &&
                         ((bool?)row["conditionalTextRolledBack"] != true ||
@@ -1983,6 +2006,10 @@ namespace KmgLoaderCompatHarness
                         row["paladinRouteClasses"] = new JArray(CalculatorShape(paladinDirect.ComponentsArray.FirstOrDefault(c => c is ContextAbilityParamsCalculator), out stat, out fixedStat) ?? new string[0]);
                     }
                 }
+
+                // The units cloned feat components while observing actual grants. Wait for
+                // the native disposal tick before checking the private object's ledger.
+                if (appliedPrivateFeat) yield return null;
 
                 // Release this run: unregister, destroy every private object, then verify with retained references.
                 string rollback = null;
@@ -2048,7 +2075,8 @@ namespace KmgLoaderCompatHarness
                     (string)row["extraDirect"] != "resolvable" || (int?)row["nominalPayment"] != 0))
                     problems.Add("virtualPayment: an admitted zero-nominal payment lost the released route: " + status);
                 if (kind == "customWithoutCalculator" && (!refused("no supported spending contract") ||
-                    row["extraDirect"]?.Type != JTokenType.Null))
+                    (bool?)row["rejectedHarmSelectable"] != false || (bool?)row["rejectedHarmGranted"] != false ||
+                    (bool?)row["rejectedHarmBound"] != false))
                     problems.Add("customWithoutCalculator: a rejected payment reached released binding: " + status);
                 if (kind == "brokenOrdinaryPayment" && (status != "present" || (string)row["extraChild"] != "resolvable" ||
                     (string)row["extraDirect"] != "resolvable" || (bool?)row["ordinaryUsable"] != false ||

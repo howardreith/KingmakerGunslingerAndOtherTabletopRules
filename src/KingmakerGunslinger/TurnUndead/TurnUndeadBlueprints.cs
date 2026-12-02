@@ -420,9 +420,13 @@ namespace KingmakerGunslinger.TurnUndead
                 }
                 if (!HasUsableCalculator(route))
                     throw new InvalidOperationException("The channel needs one base ability-parameter calculator.");
-                if (!donorOnly) BlueprintId.Parse(route.Source.AssetGuid, "channel source");
                 foreach (var fact in route.RequiredFacts) BlueprintId.Parse(fact.AssetGuid, "channel requirement");
                 _ = route.Key;
+                if (!donorOnly)
+                {
+                    BlueprintId.Parse(route.Source.AssetGuid, "channel source");
+                    route.ResolveWrapper();
+                }
                 return true;
             }
             catch (Exception exception)
