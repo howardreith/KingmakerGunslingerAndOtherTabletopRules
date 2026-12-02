@@ -6,6 +6,7 @@ using Kingmaker.Blueprints;
 using Kingmaker.Blueprints.Classes;
 using Kingmaker.Blueprints.Facts;
 using Kingmaker.Enums;
+using Kingmaker.EntitySystem.Entities;
 using Kingmaker.UI.UnitSettings;
 using Kingmaker.UnitLogic;
 using Kingmaker.UnitLogic.Abilities;
@@ -26,26 +27,9 @@ namespace KmgLoaderCompatHarness
         {
             SilenceArea();
             Game.Instance.IsPaused = true;
-            var cotw = AppDomain.CurrentDomain.GetAssemblies().Single(a => a.GetName().Name == "CallOfTheWild");
-            var anti = cotw.GetType("CallOfTheWild.Antipaladin", true);
-            var antipaladin = (BlueprintCharacterClass)anti.GetField("antipaladin_class", Any).GetValue(null);
-            var insinuator = (BlueprintArchetype)anti.GetField("insinuator", Any).GetValue(null);
             var unit = FinalCaster("InsinuatorChannel", Alignment.LawfulEvil);
-            var controller = LevelUpController.StartWithoutAssigningStaticInstance(unit.Descriptor, false,
-                null, null, LevelUpState.CharBuildMode.CharGen);
-            try
-            {
-                if (!controller.SelectClass(antipaladin, false) || !controller.AddArchetype(insinuator))
-                    throw new InvalidOperationException("The fixture could not select native Insinuator.");
-                controller.ApplyClassMechanics();
-                typeof(LevelUpController).GetMethod("ApplyLevelup", Any).Invoke(controller, new object[] { unit.Descriptor });
-            }
-            finally { controller.Cancel(); }
-            Level(unit, antipaladin, 5);
-            var corruption = (BlueprintFeature)anti.GetField("touch_of_corruption", Any).GetValue(null);
-            if (!unit.Descriptor.HasFact(corruption)) unit.Descriptor.AddFact(corruption);
-            var source = Blueprint<BlueprintFeature>("c9981441b724487da6427923ca4d02aa");
-            if (!unit.Descriptor.HasFact(source)) unit.Descriptor.AddFact(source);
+            BlueprintArchetype insinuator = PrepareInsinuator(unit);
+            var source = Blueprint<BlueprintFeature>(TurnChannelFixture.AntipaladinSource);
             unit.Descriptor.AddFact(Feat);
             var donorBlueprint = Blueprint<BlueprintAbility>("8ea5dcf34e804f0faef4a67a111e3b1f");
             var pool = donorBlueprint.GetComponent<AbilityResourceLogic>().RequiredResource;
@@ -68,13 +52,8 @@ namespace KmgLoaderCompatHarness
             {
                 if (permitted)
                 {
-                    var invocation = ResourcesLibrary.LibraryObject.GetAllBlueprints().OfType<BlueprintBuff>()
-                        .Select(buff => new { Buff = buff, Component = buff.ComponentsArray?.FirstOrDefault(component =>
-                            component != null && component.GetType().FullName == "CallOfTheWild.InsinuatorMechanics.InsinuatorOutsiderAlignment") })
-                        .First(value => value.Component != null &&
-                            (Convert.ToInt32(Member(value.Component, "alignment")) & 56) != 0);
-                    unit.Descriptor.Buffs.AddBuff(invocation.Buff, unit, TimeSpan.FromMinutes(10));
-                    row["invocation"] = invocation.Buff.AssetGuid;
+                    var invocation = GrantInsinuatorInvocation(unit);
+                    row["invocation"] = invocation.AssetGuid;
                 }
                 bool donorAvailable = donor.IsAvailableForCast;
                 bool turnAvailable = turn.IsAvailableForCast;
@@ -94,6 +73,42 @@ namespace KmgLoaderCompatHarness
                     saves.Count != (permitted ? 1 : 0))
                     problems.Add("The Antipaladin command did not honor its native conditional permission.");
             }
+        }
+
+        private BlueprintArchetype PrepareInsinuator(UnitEntityData unit)
+        {
+            unit.Descriptor.Alignment.Set(Alignment.LawfulEvil);
+            var cotw = AppDomain.CurrentDomain.GetAssemblies().Single(a => a.GetName().Name == "CallOfTheWild");
+            var anti = cotw.GetType("CallOfTheWild.Antipaladin", true);
+            var antipaladin = (BlueprintCharacterClass)anti.GetField("antipaladin_class", Any).GetValue(null);
+            var insinuator = (BlueprintArchetype)anti.GetField("insinuator", Any).GetValue(null);
+            var controller = LevelUpController.StartWithoutAssigningStaticInstance(unit.Descriptor, false,
+                null, null, LevelUpState.CharBuildMode.CharGen);
+            try
+            {
+                if (!controller.SelectClass(antipaladin, false) || !controller.AddArchetype(insinuator))
+                    throw new InvalidOperationException("The fixture could not select native Insinuator.");
+                controller.ApplyClassMechanics();
+                typeof(LevelUpController).GetMethod("ApplyLevelup", Any).Invoke(controller, new object[] { unit.Descriptor });
+            }
+            finally { controller.Cancel(); }
+            Level(unit, antipaladin, 5);
+            var corruption = (BlueprintFeature)anti.GetField("touch_of_corruption", Any).GetValue(null);
+            if (!unit.Descriptor.HasFact(corruption)) unit.Descriptor.AddFact(corruption);
+            var source = Blueprint<BlueprintFeature>("c9981441b724487da6427923ca4d02aa");
+            if (!unit.Descriptor.HasFact(source)) unit.Descriptor.AddFact(source);
+            return insinuator;
+        }
+
+        private BlueprintBuff GrantInsinuatorInvocation(UnitEntityData unit)
+        {
+            var invocation = ResourcesLibrary.LibraryObject.GetAllBlueprints().OfType<BlueprintBuff>()
+                .Select(buff => new { Buff = buff, Component = buff.ComponentsArray?.FirstOrDefault(component =>
+                    component != null && component.GetType().FullName == "CallOfTheWild.InsinuatorMechanics.InsinuatorOutsiderAlignment") })
+                .First(value => value.Component != null &&
+                    (Convert.ToInt32(Member(value.Component, "alignment")) & 56) != 0);
+            unit.Descriptor.Buffs.AddBuff(invocation.Buff, unit, TimeSpan.FromMinutes(10));
+            return invocation.Buff;
         }
 
         private IEnumerable<object> ProviderSpirit()

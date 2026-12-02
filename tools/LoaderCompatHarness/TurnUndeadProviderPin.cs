@@ -5,6 +5,8 @@ using System.Linq;
 using Kingmaker;
 using Kingmaker.Blueprints;
 using Kingmaker.Blueprints.Classes;
+using Kingmaker.Blueprints.Facts;
+using Kingmaker.Enums;
 using Kingmaker.UI.UnitSettings;
 using Kingmaker.UnitLogic;
 using Kingmaker.UnitLogic.Abilities;
@@ -18,6 +20,8 @@ namespace KmgLoaderCompatHarness
     {
         private const string ProviderSaveLabel = "kmgturnundeadoraclepin";
         private const string AliasSaveLabel = "kmgturnundeadaliaspin";
+        private const string SharedGrantSaveLabel = "kmgturnundeadantipin";
+        private const string AntipaladinChildGuid = "fe9ac54cd71ae26555130e026fd78910";
         private const string MigrationSaveLabel = "kmgturnundeadmigration";
 
         private BlueprintAbility RouteAction(string donorId, string member)
@@ -27,7 +31,7 @@ namespace KmgLoaderCompatHarness
             return (BlueprintAbility)Member(route, member);
         }
 
-        private IEnumerable<object> ProviderPinWrite(bool alias = false, bool preExpansion = false)
+        private IEnumerable<object> ProviderPinWrite(bool alias = false, bool preExpansion = false, bool sharedChannel = false)
         {
             var game = Game.Instance;
             bool entryPaused = game.IsPaused;
@@ -45,7 +49,8 @@ namespace KmgLoaderCompatHarness
             }
 
             var unit = game.Player.MainCharacter.Value;
-            var source = Blueprint<BlueprintFeature>(alias ? TurnChannelFixture.ValidFeature : OracleRevelation);
+            var source = Blueprint<BlueprintFeature>(sharedChannel ? TurnChannelFixture.AntipaladinSource :
+                alias ? TurnChannelFixture.ValidFeature : OracleRevelation);
             if (!(unit.UISettings.GetSlot(TurnPinSlot, unit) is MechanicActionBarSlotEmpty) ||
                 unit.Descriptor.HasFact(Feat) || unit.Descriptor.HasFact(source))
             {
@@ -53,7 +58,12 @@ namespace KmgLoaderCompatHarness
                 yield break;
             }
             unit.Stats.Charisma.BaseValue = 16;
-            Level(unit, Blueprint<BlueprintCharacterClass>("32c02466b2364c8a906e6e4761175099"), 3);
+            if (sharedChannel)
+            {
+                PrepareInsinuator(unit);
+                GrantInsinuatorInvocation(unit);
+            }
+            else Level(unit, Blueprint<BlueprintCharacterClass>("32c02466b2364c8a906e6e4761175099"), 3);
             if (alias)
             {
                 unit.Descriptor.AddFact(Blueprint<BlueprintFeature>(TurnChannelFixture.RequireA));
@@ -64,17 +74,20 @@ namespace KmgLoaderCompatHarness
                 Level(unit, Blueprint<BlueprintCharacterClass>(ClericClass), 1);
                 unit.Descriptor.AddFact(Blueprint<BlueprintFeature>(ChannelPositive));
             }
-            unit.Descriptor.AddFact(source);
+            if (!unit.Descriptor.HasFact(source)) unit.Descriptor.AddFact(source);
             unit.Descriptor.AddFact(Feat);
-            var pool = Blueprint<BlueprintAbilityResource>(alias ? TurnChannelFixture.Resource : OraclePool);
+            string donorId = sharedChannel ? TurnChannelFixture.AntipaladinDonor : alias ? TurnChannelFixture.Ability : OracleHarm;
+            var pool = Blueprint<BlueprintAbility>(donorId).GetComponent<AbilityResourceLogic>().RequiredResource;
             var resources = unit.Descriptor.Resources;
             resources.Restore(pool);
-            if (resources.GetResourceAmount(pool) != 4)
+            int capacity = resources.GetResourceAmount(pool);
+            row["capacity"] = capacity;
+            if ((!sharedChannel && capacity != 4) || (sharedChannel && capacity <= 3))
             {
                 problems.Add("The writer did not have the expected four native uses.");
                 yield break;
             }
-            resources.Spend(pool, 1);
+            resources.Spend(pool, capacity - 3);
             if (preExpansion)
             {
                 var oracleAbilities = unit.Descriptor.Abilities.Enumerable.Where(ability =>
@@ -91,7 +104,9 @@ namespace KmgLoaderCompatHarness
             }
             else
             {
-                var child = RouteAction(alias ? TurnChannelFixture.Ability : OracleHarm, "Child");
+                var child = RouteAction(donorId, "Child");
+                if (sharedChannel && child.AssetGuid != AntipaladinChildGuid)
+                    problems.Add("The writer changed the preexisting Antipaladin child identity.");
                 var wrapper = unit.Descriptor.Abilities.GetAbility(child.Parent);
                 var action = wrapper == null ? null : new AbilityData(wrapper.Data, child);
                 if (action?.IsAvailableForCast != true)
@@ -106,7 +121,8 @@ namespace KmgLoaderCompatHarness
             }
             row["pool"] = resources.GetResourceAmount(pool);
             row["feat"] = unit.Descriptor.HasFact(Feat);
-            string label = preExpansion ? MigrationSaveLabel : alias ? AliasSaveLabel : ProviderSaveLabel;
+            string label = sharedChannel ? SharedGrantSaveLabel :
+                preExpansion ? MigrationSaveLabel : alias ? AliasSaveLabel : ProviderSaveLabel;
             foreach (object step in WriteNamedTurnSave(label, row)) yield return step;
 
             game.IsPaused = entryPaused;
@@ -144,6 +160,75 @@ namespace KmgLoaderCompatHarness
             if (!unit.Descriptor.HasFact(Feat) || !available || uses != 3 || offer == moduleOff)
                 problems.Add("The cold-loaded pin, partly spent native pool or expected module setting did not survive.");
             yield break;
+        }
+
+        private IEnumerable<object> ProviderSharedPin(bool added)
+        {
+            var unit = Game.Instance.Player.MainCharacter.Value;
+            var antipaladin = RouteAction(TurnChannelFixture.AntipaladinDonor, "Child");
+            var paladin = (BlueprintAbility)Member(SourceOf("Paladin"), "MenuChild");
+            var shared = ResourcesLibrary.TryGetBlueprint<BlueprintFeature>(TurnChannelFixture.SharedGrant);
+            var slot = unit.UISettings.GetSlot(TurnPinSlot, unit) as MechanicActionBarSlotAbility;
+            var donor = Blueprint<BlueprintAbility>(TurnChannelFixture.AntipaladinDonor);
+            var pool = donor.GetComponent<AbilityResourceLogic>().RequiredResource;
+            var row = new JObject
+            {
+                ["addonPresent"] = shared != null,
+                ["addonAcquiredByPinOwner"] = shared != null && unit.Descriptor.HasFact(shared),
+                ["pin"] = slot?.Ability?.Blueprint?.AssetGuid,
+                ["pinAvailable"] = slot?.Ability?.IsAvailableForCast,
+                ["uses"] = unit.Descriptor.Resources.GetResourceAmount(pool),
+                ["antipaladin"] = antipaladin.AssetGuid,
+                ["paladin"] = paladin.AssetGuid,
+                ["antipaladinMenu"] = antipaladin.Parent?.AssetGuid,
+                ["paladinMenu"] = paladin.Parent?.AssetGuid
+            };
+            result["sharedPin"] = row;
+            if ((shared != null) != added || (bool)row["addonAcquiredByPinOwner"] || slot?.Ability?.Blueprint != antipaladin ||
+                slot.Ability.IsAvailableForCast != true || (int)row["uses"] != 3 || antipaladin.AssetGuid != AntipaladinChildGuid ||
+                paladin == antipaladin || Blueprint<BlueprintAbility>(paladin.AssetGuid) != paladin ||
+                antipaladin.Parent != donor.Parent || paladin.Parent != Blueprint<BlueprintAbility>(TurnChannelFixture.PaladinDonor).Parent)
+                problems.Add("The independent channel identities or cold Antipaladin pin were changed by the shared grant.");
+            if (!added || shared == null) yield break;
+
+            SilenceArea();
+            Game.Instance.IsPaused = true;
+            var both = FinalCaster("SharedChannelDonorWitness", Alignment.LawfulEvil);
+            PrepareInsinuator(both);
+            if (both.Descriptor.GetFact(Blueprint<BlueprintFeature>(TurnChannelFixture.AntipaladinSource)) is Fact own)
+                both.Descriptor.RemoveFact(own);
+            both.Descriptor.AddFact(shared);
+            both.Descriptor.AddFact(Feat);
+            both.Descriptor.Resources.Restore(pool);
+            var antiAction = AcquiredDonor(both, antipaladin);
+            var palAction = AcquiredDonor(both, paladin);
+            row["separateChoices"] = new JObject { ["antipaladin"] = antiAction?.Blueprint.AssetGuid,
+                ["paladin"] = palAction?.Blueprint.AssetGuid, ["antiWithoutInvocation"] = antiAction?.IsAvailableForCast,
+                ["paladinEvil"] = palAction?.IsAvailableForCast };
+            if (antiAction == null || palAction == null || antiAction.IsAvailableForCast || palAction.IsAvailableForCast)
+            {
+                problems.Add("The shared acquisition did not keep each donor's permission checks.");
+                yield break;
+            }
+            GrantInsinuatorInvocation(both);
+            var target = SpawnNative(Skeleton, "SharedChannelTarget", Spot(3f, 0f));
+            target.Descriptor.Faction = both.Faction;
+            yield return null;
+            foreach (object step in CastAndRecordDc(both, antiAction, target, EffectiveChannelDc(AcquiredDonor(both, donor)),
+                pool, row, "antipaladinCast", 2)) yield return step;
+            target.Descriptor.RemoveFact(Blueprint<BlueprintFeature>(UndeadType));
+
+            // Keep the same shared grant, align for ordinary Paladin and fund its own native progression.
+            both.Descriptor.Alignment.Set(Alignment.LawfulGood);
+            for (int i = 0; i < 4; i++) both.Descriptor.Progression.AddClassLevel(
+                Blueprint<BlueprintCharacterClass>(ExpectedSources.Single(source => source.Kind == "Paladin").ClassGuid));
+            both.Descriptor.Resources.Restore(pool);
+            var other = SpawnNative(Skeleton, "SharedPaladinTarget", Spot(3f, 0f));
+            other.Descriptor.Faction = both.Faction;
+            yield return null;
+            foreach (object step in CastAndRecordDc(both, palAction, other,
+                EffectiveChannelDc(AcquiredDonor(both, Blueprint<BlueprintAbility>(TurnChannelFixture.PaladinDonor))),
+                pool, row, "paladinCast", 2)) yield return step;
         }
 
         private IEnumerable<object> ProviderMigration()

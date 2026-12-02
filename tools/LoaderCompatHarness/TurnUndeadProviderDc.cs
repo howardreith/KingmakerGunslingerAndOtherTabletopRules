@@ -113,7 +113,7 @@ namespace KmgLoaderCompatHarness
         }
 
         private IEnumerable<object> CaptureTurnRecovery(UnitEntityData unit, AbilityData turn, int expected,
-            BlueprintAbilityResource pool, JObject row, Action changeCalculation)
+            BlueprintAbilityResource pool, JObject row, Action changeCalculation, int cost = 1)
         {
             if (turn?.IsAvailableForCast != true)
             {
@@ -140,9 +140,9 @@ namespace KmgLoaderCompatHarness
                 ["savesByTarget"] = new JArray(targets.Select(target => Saves(target, seq))) };
             foreach (var target in targets) Judge("captured-initial", target, true, seq, expected);
             var affected = targets.FirstOrDefault(target => FleeingOn(target) != null);
-            if (affected == null || before - after != 1 || command.Result.ToString() != "Success")
+            if (affected == null || before - after != cost || command.Result.ToString() != "Success")
             {
-                problems.Add("The Turn recovery probe had no initial failure or did not debit exactly one use.");
+                problems.Add("The Turn recovery probe had no initial failure or did not debit the acquired channel cost.");
                 yield break;
             }
             changeCalculation();

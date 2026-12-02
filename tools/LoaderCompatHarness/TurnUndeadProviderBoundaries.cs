@@ -6,9 +6,16 @@ using Kingmaker.Blueprints;
 using Kingmaker.Blueprints.Classes;
 using Kingmaker.Blueprints.Classes.Prerequisites;
 using Kingmaker.Blueprints.Facts;
+using Kingmaker.UnitLogic.FactLogic;
+using Kingmaker.UnitLogic.Mechanics.Components;
+using Kingmaker.UnitLogic.Abilities.Components.Base;
+using Kingmaker.UnitLogic.Abilities.Components.CasterCheckers;
 using Kingmaker.Enums;
+using Kingmaker.EntitySystem.Entities;
 using Kingmaker.UI.ActionBar;
 using Kingmaker.UI.Selection;
+using Kingmaker.UI.Tooltip;
+using TMPro;
 using Kingmaker.UI.UnitSettings;
 using Kingmaker.UnitLogic;
 using Kingmaker.UnitLogic.Abilities;
@@ -88,6 +95,37 @@ namespace KmgLoaderCompatHarness
                 menu?.Hide(true);
 
                 unit.Descriptor.RemoveFact(permission);
+                var alternate = unit.Descriptor.AddFact(Blueprint<BlueprintFeature>(TurnChannelFixture.DirectLateGrant));
+                if (group.ToggleState) group.OnClick();
+                group.OnClick();
+                for (int frame = 0; frame < 20; frame++) yield return null;
+                var visible = PaletteSlot(group, direct);
+                var visibleAction = SlotAbility(visible);
+                var alternateCast = new JObject { ["paletteCount"] = visible == null ? 0 : 1,
+                    ["visible"] = visibleAction?.IsVisible(), ["available"] = visibleAction?.IsAvailableForCast,
+                    ["hiddenChildAvailable"] = turn.IsAvailableForCast };
+                row["alternateWhenWrapperHidden"] = alternateCast;
+                if (visibleAction?.IsAvailableForCast != true || turn.IsAvailableForCast)
+                    problems.Add("A hidden canonical wrapper displaced the acquired direct route.");
+                else
+                {
+                    var alternateTarget = SpawnNative(Skeleton, "VisibleAlternateTarget", Spot(3f, 0f));
+                    alternateTarget.Descriptor.Faction = unit.Faction;
+                    yield return null;
+                    var native = unit.Descriptor.Abilities.GetAbility(Blueprint<BlueprintAbility>(TurnChannelFixture.Ability)).Data;
+                    foreach (object step in CastAndRecordDc(unit, visibleAction, alternateTarget,
+                        EffectiveChannelDc(native), pool, alternateCast, "cast", visibleAction.ResourceCost)) yield return step;
+                    alternateTarget.Descriptor.RemoveFact(Blueprint<BlueprintFeature>(UndeadType));
+                }
+                int balance = unit.Descriptor.Resources.GetResourceAmount(pool);
+                if (balance > 0) unit.Descriptor.Resources.Spend(pool, balance);
+                alternateCast["emptyVisible"] = visibleAction?.IsVisible();
+                alternateCast["emptyAvailable"] = visibleAction?.IsAvailableForCast;
+                if ((bool?)alternateCast["emptyVisible"] != true || (bool?)alternateCast["emptyAvailable"] != false)
+                    problems.Add("An exhausted acquired path failed the visibility or affordability control.");
+                unit.Descriptor.Resources.Restore(pool);
+                unit.Descriptor.RemoveFact(alternate);
+
                 if (group.ToggleState) group.OnClick();
                 group.OnClick();
                 for (int frame = 0; frame < 20; frame++) yield return null;
@@ -402,6 +440,251 @@ namespace KmgLoaderCompatHarness
             foreach (object step in CastAndRecordDc(unit, oracle, second, EffectiveChannelDc(oracleDonor), oraclePool, row, "oracleCast"))
                 yield return step;
         }
+
+        private IEnumerable<object> ProviderStockHeal()
+        {
+            SilenceArea();
+            Game.Instance.IsPaused = true;
+            var unit = FinalCaster("StockCalculatorFreeClericHeal", Alignment.TrueNeutral);
+            unit.Stats.Charisma.BaseValue = 18;
+            unit.Stats.Wisdom.BaseValue = 24;
+            var cleric = Blueprint<BlueprintCharacterClass>(ClericClass);
+            var fighter = Blueprint<BlueprintCharacterClass>("48ac8db94d5de7645906c7d0ad3bcfbd");
+            for (int i = 0; i < 4; i++) unit.Descriptor.Progression.AddClassLevel(cleric);
+            for (int i = 0; i < 2; i++) unit.Descriptor.Progression.AddClassLevel(fighter);
+            unit.Descriptor.AddFact(Blueprint<BlueprintFeature>(TurnChannelFixture.ClericHealAlias));
+            unit.Descriptor.AddFact(Feat);
+            var harm = Blueprint<BlueprintAbility>(TurnChannelFixture.ClericHarm);
+            var heal = Blueprint<BlueprintAbility>(TurnChannelFixture.ClericHeal);
+            var payment = heal.GetComponent<AbilityResourceLogic>();
+            unit.Descriptor.Resources.Restore(payment.RequiredResource);
+            var turn = AcquiredDonor(unit, Direct("Cleric"));
+            int stockDc = 10 + unit.Descriptor.Progression.GetClassLevel(cleric) / 2 + unit.Stats.Charisma.Bonus;
+            int modifiedDc = 10 + unit.Descriptor.Progression.GetClassLevel(fighter) / 2 + unit.Stats.Wisdom.Bonus;
+            var row = new JObject { ["heal"] = heal.AssetGuid, ["harmAcquired"] = AcquiredDonor(unit, harm) != null,
+                ["healCalculators"] = heal.GetComponents<ContextAbilityParamsCalculator>().Count(), ["stockDc"] = stockDc,
+                ["independentHarmDc"] = modifiedDc, ["description"] = turn?.Blueprint.Description };
+            result["stockHeal"] = row;
+            if (stockDc == modifiedDc || (bool)row["harmAcquired"] || (int)row["healCalculators"] != 0 ||
+                AcquiredDonor(unit, heal) == null || turn?.IsAvailableForCast != true)
+            {
+                problems.Add("The stock heal witness did not isolate the calculator-free Cleric path.");
+                yield break;
+            }
+            foreach (object step in CaptureTurnRecovery(unit, turn, stockDc, payment.RequiredResource, row,
+                () => unit.Stats.Charisma.BaseValue = 8)) yield return step;
+        }
+
+        private IEnumerable<object> ProviderExtraSecondary()
+        {
+            SilenceArea();
+            Game.Instance.IsPaused = true;
+            var unit = FinalCaster("PaladinExtraSecondary", Alignment.LawfulGood);
+            var paladin = ExpectedSources.Single(source => source.Kind == "Paladin");
+            var fighter = Blueprint<BlueprintCharacterClass>("48ac8db94d5de7645906c7d0ad3bcfbd");
+            var paladinClass = Blueprint<BlueprintCharacterClass>(paladin.ClassGuid);
+            Level(unit, fighter, 2);
+            for (int i = 0; i < 4; i++) unit.Descriptor.Progression.AddClassLevel(paladinClass);
+            var grant = Blueprint<BlueprintFeature>(TurnChannelFixture.ExtraSecondary);
+            var applied = unit.Descriptor.AddFact(grant);
+            var extra = Blueprint<BlueprintAbility>(CotwPaladinExtraHarm);
+            var pool = extra.GetComponent<AbilityResourceLogic>().RequiredResource;
+            var selection = SelectOracleTurn(unit, fighter, true, grant, extra);
+            var direct = RouteAction(CotwPaladinExtraHarm, "Direct");
+            var child = RouteAction(CotwPaladinExtraHarm, "Child");
+            var action = AcquiredDonor(unit, direct);
+            var ordinary = Blueprint<BlueprintAbility>(paladin.NativeHarm);
+            var row = new JObject { ["selection"] = selection, ["child"] = child.AssetGuid,
+                ["childResolves"] = ReferenceEquals(Blueprint<BlueprintAbility>(child.AssetGuid), child),
+                ["ordinaryGranted"] = unit.Descriptor.HasFact(Blueprint<BlueprintFeature>(paladin.Feature)),
+                ["nominal"] = extra.GetComponent<AbilityResourceLogic>().Amount, ["price"] = action?.ResourceCost,
+                ["distinctSpawnEffects"] = child.GetComponents<AbilitySpawnFx>().Select(fx => fx.name).Distinct().Count(),
+                ["ordinaryAlignmentChecks"] = ordinary.GetComponents<AbilityCasterAlignment>().Count(),
+                ["oracleMenu"] = RouteAction(OracleHarm, "Child").Parent?.AssetGuid };
+            result["extraSecondary"] = row;
+            if (!(bool)selection["selected"] || (bool)row["ordinaryGranted"] ||
+                (bool?)row["childResolves"] != true || (int)row["nominal"] != 0 || action?.ResourceCost != 1 ||
+                (int)row["distinctSpawnEffects"] != 2 || (int)row["ordinaryAlignmentChecks"] != 2 ||
+                row["oracleMenu"].Type == JTokenType.Null)
+            {
+                problems.Add("The secondary Extra grant, payment or repeated-component control failed its setup.");
+                yield break;
+            }
+            unit.Descriptor.Resources.Restore(pool);
+            var target = SpawnNative(Skeleton, "PaladinExtraSecondaryTarget", Spot(3f, 0f));
+            target.Descriptor.Faction = unit.Faction;
+            yield return null;
+            foreach (object step in CastAndRecordDc(unit, action, target, EffectiveChannelDc(AcquiredDonor(unit, extra)),
+                pool, row, "cast")) yield return step;
+            target.Descriptor.RemoveFact(Blueprint<BlueprintFeature>(UndeadType));
+
+            unit.Descriptor.RemoveFact(applied);
+            row["lost"] = AcquiredDonor(unit, direct) == null && !action.IsAvailableForCast;
+            unit.Descriptor.AddFact(grant);
+            row["returned"] = AcquiredDonor(unit, direct)?.IsAvailableForCast;
+            row["returnedCount"] = unit.Descriptor.Abilities.Enumerable.Count(ability => ability.Blueprint == direct);
+            if (!(bool)row["lost"] || (bool?)row["returned"] != true || (int)row["returnedCount"] != 1)
+                problems.Add("The isolated Extra Channel grant did not reconcile on loss and return.");
+
+            var paladinUnit = FinalCaster("RepeatedPaladinAlignment", Alignment.LawfulGood);
+            Level(paladinUnit, paladinClass, 4);
+            var ordinaryFeature = Blueprint<BlueprintFeature>(paladin.Feature);
+            if (!paladinUnit.Descriptor.HasFact(ordinaryFeature)) paladinUnit.Descriptor.AddFact(ordinaryFeature);
+            paladinUnit.Descriptor.AddFact(Feat);
+            var ordinaryPool = ordinary.GetComponent<AbilityResourceLogic>().RequiredResource;
+            paladinUnit.Descriptor.Resources.Restore(ordinaryPool);
+            var ordinaryTurn = AcquiredDonor(paladinUnit, (BlueprintAbility)Member(SourceOf("Paladin"), "MenuChild"));
+            var permittedTarget = SpawnNative(Skeleton, "RepeatedPaladinRestrictionTarget", Spot(3f, 0f));
+            permittedTarget.Descriptor.Faction = paladinUnit.Faction;
+            yield return null;
+            foreach (object step in CastAndRecordDc(paladinUnit, ordinaryTurn, permittedTarget,
+                EffectiveChannelDc(AcquiredDonor(paladinUnit, ordinary)), ordinaryPool, row, "lawfulGoodCast", 2)) yield return step;
+            paladinUnit.Descriptor.Alignment.Set(Alignment.NeutralGood);
+            paladinUnit.Descriptor.Resources.Restore(ordinaryPool);
+            int before = paladinUnit.Descriptor.Resources.GetResourceAmount(ordinaryPool);
+            int seq = Seq;
+            turnSource = ordinaryTurn.Blueprint.AssetGuid;
+            bool available = ordinaryTurn.IsAvailableForCast;
+            var refused = new UnitUseAbility(ordinaryTurn, new TargetWrapper(paladinUnit));
+            paladinUnit.Commands.Run(refused);
+            foreach (var step in Settle(0, 14, () => refused.IsFinished ||
+                !paladinUnit.Commands.Raw.Any(command => ReferenceEquals(command, refused)))) yield return step;
+            int after = paladinUnit.Descriptor.Resources.GetResourceAmount(ordinaryPool);
+            var saves = Saves(permittedTarget, seq);
+            row["neutralGoodCast"] = new JObject { ["available"] = available, ["command"] = refused.Result.ToString(),
+                ["before"] = before, ["after"] = after, ["saves"] = saves };
+            if (available || refused.Result.ToString() == "Success" || before != after || saves.Count != 0)
+                problems.Add("The repeated alignment checker broadened the ordinary Paladin restriction.");
+
+            var clericOnly = FinalCaster("ClericWithUnrelatedRejectedDeclaration", Alignment.TrueNeutral);
+            clericOnly.Descriptor.AddFact(Blueprint<BlueprintFeature>(TurnChannelFixture.ClericDirectGrant));
+            row["clericWithRejectedSamePoolDonor"] = Feat.GetComponents<Prerequisite>().Single().Check(null, clericOnly.Descriptor, null);
+            clericOnly.Descriptor.AddFact(Feat);
+            row["clericActionGranted"] = AcquiredDonor(clericOnly, Direct("Cleric")) != null;
+            if (!(bool)row["clericWithRejectedSamePoolDonor"] || !(bool)row["clericActionGranted"])
+                problems.Add("A rejected unrelated same-pool donor suppressed the exact secondary Cleric grant.");
+        }
+
+        private IEnumerable<object> ProviderWrapperReplacement(bool ambiguous)
+        {
+            var source = LiveCases().Single(value => value.Kind == "Cleric");
+            var reachable = source.Feature.GetComponents<AddFacts>().SelectMany(grant => grant.Facts)
+                .OfType<BlueprintAbility>().Where(wrapper => wrapper.GetComponent<AbilityVariants>()?.Variants?
+                    .Contains(source.Harm) == true).Distinct().ToArray();
+            var oracle = RouteAction(OracleHarm, "Child");
+            var engine = AppDomain.CurrentDomain.GetAssemblies().Single(a => a.GetName().Name == "CallOfTheWild")
+                .GetType("CallOfTheWild.ChannelEnergyEngine", true);
+            var holder = (BlueprintUnitFact)engine.GetField("improved_channel", Any).GetValue(null);
+            var bonus = holder.ComponentsArray.First(component => component.GetType().Name == "IncreaseSpecifiedSpellsDC");
+            var listed = (BlueprintAbility[])bonus.GetType().GetField("spells", Any).GetValue(bonus);
+            var row = new JObject { ["donorParent"] = source.Harm.Parent?.AssetGuid, ["turnParent"] = source.Child.Parent?.AssetGuid,
+                ["wrapperMemberships"] = new JObject(reachable.Select(wrapper =>
+                    new JProperty(wrapper.AssetGuid, wrapper.GetComponent<AbilityVariants>().Variants.Count(value => value == source.Child)))),
+                ["oracleMenu"] = oracle.Parent?.AssetGuid, ["oracleImproved"] = listed.Contains(oracle),
+                ["clericImproved"] = listed.Contains(source.Direct) };
+            result["wrapperReplacement"] = row;
+            if (reachable.Length != 2 || oracle.Parent == null || !listed.Contains(oracle) || !listed.Contains(source.Direct) ||
+                (ambiguous ? source.Child.Parent != null || source.Direct.Hidden
+                    : source.Child.Parent?.AssetGuid != TurnChannelFixture.ReplacementWrapper ||
+                        reachable.Sum(wrapper => wrapper.GetComponent<AbilityVariants>().Variants.Count(value => value == source.Child)) != 1))
+                problems.Add("Wrapper selection or local fallback affected independent publication.");
+            yield break;
+        }
+
+        private IEnumerable<object> RenderAcquiredChannelTooltip(UnitEntityData unit, AbilityData action, JObject row)
+        {
+            var original = unit.UISettings.GetSlot(TurnPinSlot, unit);
+            var bar = ActionBarManager.Instance;
+            if (!(original is MechanicActionBarSlotEmpty) || bar == null ||
+                SelectionManager.Instance.GetSingleSelectedUnit() != unit)
+            {
+                problems.Add("The alternate tooltip needs the selected hero and empty disposable pin.");
+                yield break;
+            }
+
+            TooltipTrigger tooltip = null;
+            try
+            {
+                unit.UISettings.SetSlot(new MechanicActionBarSlotAbility { Unit = unit, Ability = action }, TurnPinSlot);
+                unit.UISettings.SetDirty();
+                for (int frame = 0; frame < 25; frame++) yield return null;
+                var slot = bar.GetComponentsInChildren<ActionBarIndexSlot>(false)
+                    .Single(value => (int)Member(value, "m_Index") == TurnPinSlot);
+                tooltip = (TooltipTrigger)Member(slot, "Tooltip");
+                tooltip.ShowTooltipManual(true);
+                for (int frame = 0; frame < 25; frame++) yield return null;
+                string rendered = UnityEngine.Object.FindObjectsOfType<TMP_Text>()
+                    .Where(text => text.isActiveAndEnabled && text.text.Contains("save DC of your acquired channel"))
+                    .Select(text => text.text).FirstOrDefault();
+                var photos = new JArray();
+                row["tooltip"] = new JObject { ["ability"] = tooltip.Data?.AbilityData?.Blueprint?.AssetGuid,
+                    ["text"] = rendered, ["screenshots"] = photos };
+                if (tooltip.Data?.AbilityData?.Blueprint != action.Blueprint || rendered?.Contains("cost can vary") != true)
+                    problems.Add("The live tooltip failed to render the acquired calculation and variable payment.");
+                foreach (var step in CaptureFinalView(photos, "turn-heal-alias-tooltip")) yield return step;
+            }
+            finally
+            {
+                tooltip?.OnPointerExit(null);
+                unit.UISettings.SetSlot(original, TurnPinSlot);
+                unit.UISettings.SetDirty();
+            }
+        }
+
+        private IEnumerable<object> ProviderVariableLabels()
+        {
+            var unit = Game.Instance.Player.MainCharacter.Value;
+            var group = ActionBarManager.Instance?.Group.GroupElements.SingleOrDefault(
+                value => value.SlotType == ActionBarSlotType.ActivatableAbility);
+            var warpriest = AppDomain.CurrentDomain.GetAssemblies().Single(a => a.GetName().Name == "CallOfTheWild")
+                .GetType("CallOfTheWild.Warpriest", true);
+            var @class = (BlueprintCharacterClass)warpriest.GetField("warpriest_class", Any).GetValue(null);
+            for (int i = 0; i < 6; i++) unit.Descriptor.Progression.AddClassLevel(@class);
+            foreach (string name in new[] { "warpriest_fervor", "fervor_positive", "channel_positive_energy", "extra_channel" })
+            {
+                var feature = (BlueprintFeature)warpriest.GetField(name, Any).GetValue(null);
+                if (!unit.Descriptor.HasFact(feature)) unit.Descriptor.AddFact(feature);
+            }
+            unit.Descriptor.AddFact(Blueprint<BlueprintFeature>(TurnChannelFixture.AlternateCost));
+            unit.Descriptor.AddFact(Feat);
+            var routes = new[] { TurnChannelFixture.WarpriestFervorDonor, TurnChannelFixture.WarpriestExtraDonor };
+            var children = routes.Select(id => RouteAction(id, "Child")).ToArray();
+            foreach (string id in routes)
+                unit.Descriptor.Resources.Restore(Blueprint<BlueprintAbility>(id).GetComponent<AbilityResourceLogic>().RequiredResource);
+            if (group == null || SelectionManager.Instance.GetSingleSelectedUnit() != unit)
+            {
+                problems.Add("The variable labels control needs the selected fixture hero.");
+                yield break;
+            }
+
+            bool wasOpen = group.ToggleState;
+            ActionBarSpellsGroup menu = null;
+            try
+            {
+                if (group.ToggleState) group.OnClick();
+                group.OnClick();
+                for (int frame = 0; frame < 20; frame++) yield return null;
+                var wrapper = PaletteSlot(group, children[0].Parent);
+                wrapper?.OnToggleGroupClick();
+                for (int frame = 0; frame < 20; frame++) yield return null;
+                menu = wrapper == null ? null : (ActionBarSpellsGroup)Member(wrapper, "SubGroup");
+                var rows = MenuRows(menu).Select(SlotAbility).Where(data => children.Contains(data.Blueprint)).ToArray();
+                var photos = new JArray();
+                result["variableLabels"] = new JObject { ["rows"] = new JArray(rows.Select(data =>
+                    new JObject { ["name"] = data.Blueprint.Name, ["cost"] = data.ResourceCost,
+                    ["pool"] = data.Blueprint.GetComponent<AbilityResourceLogic>().RequiredResource.AssetGuid,
+                    ["available"] = data.IsAvailableForCast })), ["screenshots"] = photos };
+                if (rows.Length != 2 || !rows.All(value => value.Blueprint.Name.Contains("variable cost")) ||
+                    !rows.Any(value => value.Blueprint.Name.Contains("Fervor")) ||
+                    !rows.Any(value => value.Blueprint.Name.Contains("Warpriest Extra Channel")))
+                    problems.Add("Separate variable-cost pools were not distinguishable in the live submenu.");
+                foreach (object step in CaptureFinalView(photos, "turn-variable-warpriest-pools")) yield return step;
+            }
+            finally
+            {
+                if (menu?.gameObject.activeInHierarchy == true) menu.Hide(true);
+                if (group.ToggleState != wasOpen) group.OnClick();
+            }
+        }
     }
 }
-

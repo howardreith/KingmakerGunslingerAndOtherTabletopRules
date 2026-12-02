@@ -353,6 +353,14 @@ namespace KmgLoaderCompatHarness
                 mode == "provider-extension" ? ProviderExtension() :
                 mode == "provider-conditional" ? ProviderConditional() :
                 mode == "provider-alias" ? ProviderAlias() :
+                mode == "provider-stock-heal" ? ProviderStockHeal() :
+                mode == "provider-extra-secondary" ? ProviderExtraSecondary() :
+                mode == "provider-variable-labels" ? ProviderVariableLabels() :
+                mode == "provider-wrapper-replaced" ? ProviderWrapperReplacement(false) :
+                mode == "provider-wrapper-ambiguous" ? ProviderWrapperReplacement(true) :
+                mode == "provider-shared-pin-write" ? ProviderPinWrite(sharedChannel: true) :
+                mode == "provider-shared-pin-added" ? ProviderSharedPin(added: true) :
+                mode == "provider-shared-pin-removed" ? ProviderSharedPin(added: false) :
                 mode == "provider-heal-alias" ? ProviderHealAlias() :
                 mode == "provider-late-wrapper" ? ProviderLateWrapper() :
                 mode == "provider-override-payment" ? ProviderOverriddenPayment() :

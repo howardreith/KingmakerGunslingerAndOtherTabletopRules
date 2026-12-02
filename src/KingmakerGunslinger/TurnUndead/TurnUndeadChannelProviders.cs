@@ -9,6 +9,7 @@ using Kingmaker.Blueprints.Classes;
 using Kingmaker.Blueprints.Classes.Prerequisites;
 using Kingmaker.Blueprints.Facts;
 using Kingmaker.EntitySystem.Entities;
+using Kingmaker.EntitySystem.Stats;
 using Kingmaker.PubSubSystem;
 using Kingmaker.UnitLogic;
 using Kingmaker.UnitLogic.Abilities;
@@ -72,6 +73,9 @@ namespace KingmakerGunslinger.TurnUndead
         internal BlueprintAbility Direct { get; set; }
         internal BlueprintAbility Child { get; set; }
         internal bool PositiveHarm { get; set; }
+        internal bool CotwBaseRegistration { get; set; }
+        internal BlueprintCharacterClass StockDcClass { get; set; }
+        internal StatType StockDcStat { get; set; }
         internal IReadOnlyList<TurnUndeadChannelRoute> AlternateGrants { get; set; } =
             Array.Empty<TurnUndeadChannelRoute>();
 
@@ -92,13 +96,39 @@ namespace KingmakerGunslinger.TurnUndead
         internal void ResolveWrapper()
         {
             var parent = Donor.Parent;
-            Wrapper = parent != null && parent.GetComponent<AbilityVariants>()?.Variants?.Contains(Donor) == true
-                ? parent : null;
+            if (Source == null || DirectGrants(Source).Contains(parent))
+            {
+                Wrapper = IsWrapper(parent) ? parent : null;
+                if (Wrapper != null || Source == null) return;
+            }
+            var wrappers = DirectGrants(Source).Where(IsWrapper).ToArray();
+            Wrapper = wrappers.Length == 1 ? wrappers[0] : null;
+        }
+
+        private bool IsWrapper(BlueprintAbility ability)
+        {
+            return ability != null && ability.GetComponent<AbilityVariants>()?.Variants?.Contains(Donor) == true;
+        }
+
+        internal BlueprintAbility MenuWrapper
+        {
+            get
+            {
+                if (IsWrapper(Donor.Parent)) return Donor.Parent;
+                var wrappers = Representations.Select(path => path.Wrapper).Where(wrapper => wrapper != null).Distinct().ToArray();
+                return wrappers.Length == 1 ? wrappers[0] : null;
+            }
+        }
+
+        internal bool GrantsMenu(BlueprintAbility menu)
+        {
+            return Representations.Any(path => path.Source != null && path.IsWrapper(menu) &&
+                DirectGrants(path.Source).Contains(menu));
         }
 
         internal bool IsAcquired(UnitDescriptor unit)
         {
-            return TryGetDonor(unit, out _, requirePermission: false) != null;
+            return FindDonor(unit, out _) != null;
         }
 
         internal bool HasDirectVariantGrantInPreview(UnitDescriptor unit)
@@ -106,7 +136,7 @@ namespace KingmakerGunslinger.TurnUndead
             // A real native preview can retain the granting fact and omit its directly
             // granted variant ability. Only an unconditional edge on that very fact
             // can resolve the missing variant for selection.
-            return Representations.Any(path => path.Wrapper != null && path.HasGrantFacts(unit) &&
+            return Representations.Any(path => path.IsWrapper(path.Donor.Parent) && path.HasGrantFacts(unit) &&
                 path.Source.GetComponents<AddFacts>().Any(grant => !grant.DoNotRestoreMissingFacts &&
                     grant.Facts?.Contains(path.Donor) == true));
         }
@@ -128,49 +158,43 @@ namespace KingmakerGunslinger.TurnUndead
 
         internal bool Watches(BlueprintFact fact)
         {
-            return Representations.Any(path => path.Donor == fact || path.Wrapper == fact ||
+            return Representations.Any(path => path.Donor == fact || path.IsWrapper(fact as BlueprintAbility) ||
                 path.Source == fact ||
                 path.RequiredFacts.Contains(fact as BlueprintUnitFact));
         }
 
-        internal bool SharesPayment(TurnUndeadChannelRoute other)
-        {
-            return Payment.RequiredResource == other.Payment.RequiredResource &&
-                (Source == other.Source || Donor == other.Donor);
-        }
-
         internal bool HasMenuFor(UnitDescriptor unit)
         {
-            BlueprintAbility menu = Child?.Parent;
-            Ability wrapper = menu == null ? null : unit.Abilities.GetAbility(menu);
-            return wrapper != null && wrapper.Active && wrapper.SourceItem == null && !wrapper.Hidden &&
-                menu.GetComponent<AbilityVariants>()?.Variants?.Contains(Child) == true;
+            var menu = Child?.Parent;
+            var wrapper = menu == null ? null : unit.Abilities.GetAbility(menu);
+            return wrapper != null && !wrapper.Hidden && menu.GetComponent<AbilityVariants>()?.Variants?.Contains(Child) == true &&
+                FindDonor(unit, out _, TurnUndeadChannelAccess.DonorVisible, menu) != null;
         }
 
-        internal AbilityData TryGetDonor(UnitDescriptor caster, out TurnUndeadChannelRoute representation,
-            bool requirePermission = true)
+        internal AbilityData DonorFor(AbilityData action, out TurnUndeadChannelRoute representation)
+        {
+            return FindDonor(action.Caster, out representation, TurnUndeadChannelAccess.MayUseDonor, action.Blueprint.Parent);
+        }
+
+        internal AbilityData FindDonor(UnitDescriptor caster, out TurnUndeadChannelRoute representation,
+            Predicate<AbilityData> accept = null, BlueprintAbility menu = null)
         {
             representation = null;
             if (caster == null) return null;
             foreach (var path in Representations)
             {
                 if (!path.HasGrantFacts(caster)) continue;
-                Ability learned = path.OwnedAbility(caster);
-                if (learned == null) continue;
-                AbilityData donor = learned.Blueprint == path.Donor ? learned.Data : new AbilityData(learned.Data, path.Donor);
-                if (requirePermission && !TurnUndeadChannelAccess.MayUseDonor(donor)) continue;
-                representation = path;
-                return donor;
+                foreach (var grant in DirectGrants(path.Source))
+                {
+                    if (menu != null && grant != menu || grant != path.Donor && !path.IsWrapper(grant)) continue;
+                    var learned = caster.Abilities.GetAbility(grant);
+                    if (learned == null || !learned.Active || learned.SourceItem != null) continue;
+                    AbilityData donor = learned.Blueprint == path.Donor ? learned.Data : new AbilityData(learned.Data, path.Donor);
+                    if (accept != null && !accept(donor)) continue;
+                    representation = path;
+                    return donor;
+                }
             }
-            return null;
-        }
-
-        private Ability OwnedAbility(UnitDescriptor caster)
-        {
-            foreach (var ability in DirectGrants(Source))
-                if ((ability == Donor || ability == Wrapper) && caster.Abilities.GetAbility(ability) is Ability learned &&
-                    learned.Active && learned.SourceItem == null)
-                    return learned;
             return null;
         }
 
@@ -223,7 +247,7 @@ namespace KingmakerGunslinger.TurnUndead
                 if (IsStonelordEarthChannel(donor)) continue;
                 routes.Add(new TurnUndeadChannelRoute((BlueprintFeature)source.GetValue(entry),
                     donor, (BlueprintAbility)wrapper.GetValue(entry),
-                    (BlueprintUnitFact[])facts.GetValue(entry)) { PositiveHarm = Equals(flags, harm) });
+                    (BlueprintUnitFact[])facts.GetValue(entry)) { PositiveHarm = Equals(flags, harm), CotwBaseRegistration = true });
             }
             AddVersatileGrants(engine, routes);
             return routes.ToArray();
@@ -295,22 +319,23 @@ namespace KingmakerGunslinger.TurnUndead
         IAbilityVisibilityProvider, IAbilityCasterChecker
     {
         internal TurnUndeadChannelRoute Route;
+        internal BlueprintAbility Action;
 
         public bool IsAvailableFor(AbilityData ability)
         {
-            return Route?.TryGetDonor(ability.Caster, out _) != null;
+            return Route?.DonorFor(ability, out _) != null;
         }
 
         public bool IsAbilityVisible(AbilityData ability)
         {
-            AbilityData donor = Route?.TryGetDonor(ability.Caster, out _, requirePermission: false);
-            return donor != null && DonorVisible(donor) &&
+            if (Route == null) return false;
+            return Route.FindDonor(ability.Caster, out _, DonorVisible, ability.Blueprint.Parent) != null &&
                 (ability.Blueprint != Route.Direct || !Route.HasMenuFor(ability.Caster));
         }
 
         public bool CorrectCaster(UnitEntityData caster)
         {
-            return Route?.TryGetDonor(caster?.Descriptor, out _) != null;
+            return Route?.FindDonor(caster?.Descriptor, out _, MayUseDonor, Action?.Parent) != null;
         }
 
         internal static bool MayUseDonor(AbilityData donor)
@@ -331,7 +356,7 @@ namespace KingmakerGunslinger.TurnUndead
             return donor.Fact != null && donor.Fact.Blueprint != donor.Blueprint ? donor.Fact.Data : null;
         }
 
-        private static bool DonorVisible(AbilityData donor)
+        internal static bool DonorVisible(AbilityData donor)
         {
             return donor.IsVisible() && OwningWrapper(donor)?.IsVisible() != false;
         }
@@ -346,13 +371,28 @@ namespace KingmakerGunslinger.TurnUndead
         {
             if (!(__instance is AbilityExecutionContext turn)) return true;
             var route = turn.Ability.Blueprint.GetComponent<TurnUndeadChannelAccess>()?.Route;
-            var donor = route?.TryGetDonor(turn.Ability.Caster, out _);
-            var calculators = donor?.Blueprint.GetComponents<ContextAbilityParamsCalculator>().ToArray();
-            if (calculators?.Length != 1) return true;
-            // Kingmaker recalculates the context again in PrepareCast. Run the installed donor's
-            // calculator with its real ability identity so its rulebook modifiers see that donor.
-            ___m_Params = calculators[0].Calculate(donor.CreateExecutionContext(turn.ClickedTarget));
-            return false;
+            if (route == null) return true;
+            var donor = route.DonorFor(turn.Ability, out var representation);
+            if (donor == null) return true;
+            var calculators = donor.Blueprint.GetComponents<ContextAbilityParamsCalculator>().ToArray();
+            // PrepareCast runs this again. Use the acquired donor's identity so its
+            // ability-specific modifiers see the same channel they normally affect.
+            if (calculators.Length == 1)
+            {
+                ___m_Params = calculators[0].Calculate(donor.CreateExecutionContext(turn.ClickedTarget));
+                return false;
+            }
+            if (calculators.Length != 0 || representation.StockDcClass == null) return true;
+
+            var fallback = ScriptableObject.CreateInstance<ContextCalculateAbilityParamsBasedOnClass>();
+            try
+            {
+                fallback.CharacterClass = representation.StockDcClass;
+                fallback.StatType = representation.StockDcStat;
+                ___m_Params = fallback.Calculate(donor.CreateExecutionContext(turn.ClickedTarget));
+                return false;
+            }
+            finally { UnityEngine.Object.DestroyImmediate(fallback); }
         }
     }
 
@@ -363,21 +403,21 @@ namespace KingmakerGunslinger.TurnUndead
         public override int CalculateCost(AbilityData ability)
         {
             TurnUndeadChannelRoute representation;
-            AbilityData donor = Route.TryGetDonor(ability.Caster, out representation);
+            AbilityData donor = Route.DonorFor(ability, out representation);
             return donor == null ? Amount : representation.Payment.CalculateCost(donor);
         }
 
         public override bool IsAvailableFor(AbilityData ability)
         {
             TurnUndeadChannelRoute representation;
-            AbilityData donor = Route.TryGetDonor(ability.Caster, out representation);
+            AbilityData donor = Route.DonorFor(ability, out representation);
             return donor != null && representation.Payment.IsAvailableFor(donor);
         }
 
         public override void Spend(AbilityData ability)
         {
             TurnUndeadChannelRoute representation;
-            AbilityData donor = Route.TryGetDonor(ability.Caster, out representation);
+            AbilityData donor = Route.DonorFor(ability, out representation);
             if (donor != null) representation.Payment.Spend(donor);
         }
     }

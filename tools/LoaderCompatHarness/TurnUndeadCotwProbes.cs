@@ -16,6 +16,7 @@ using Kingmaker.UnitLogic;
 using Kingmaker.UnitLogic.Abilities;
 using Kingmaker.UnitLogic.Abilities.Blueprints;
 using Kingmaker.UnitLogic.Abilities.Components;
+using Kingmaker.UnitLogic.Abilities.Components.Base;
 using Kingmaker.UnitLogic.Buffs.Blueprints;
 using Kingmaker.UnitLogic.Commands;
 using Kingmaker.UnitLogic.FactLogic;
@@ -490,6 +491,58 @@ namespace KmgLoaderCompatHarness
             isolatedRolledBack = true;
             if (LiveChangedAfter(steps, "isolated publication")) yield break;
             yield return null;
+
+            var ambiguous = cases.Single(value => value.Kind == "Cleric");
+            var originalGrant = ambiguous.Feature.ComponentsArray;
+            var oldWrapper = ExpectedWrapper(ambiguous.Feature, ambiguous.Harm, out _);
+            var originalParent = ambiguous.Harm.Parent;
+            var oldVariants = oldWrapper.GetComponent<AbilityVariants>();
+            var oldMembers = oldVariants.Variants;
+            var newWrapper = Fresh<BlueprintAbility>("ReplacementClericWrapper");
+            var newVariants = (AbilityVariants)FreshComponent(typeof(AbilityVariants), "ReplacementClericVariants");
+            var newMembers = new[] { ambiguous.Harm };
+            newVariants.Variants = newMembers;
+            newWrapper.ComponentsArray = new BlueprintComponent[] { newVariants };
+            var replacementGrant = (AddFacts)FreshComponent(typeof(AddFacts), "ReplacementClericGrant");
+            replacementGrant.Facts = new BlueprintUnitFact[] { newWrapper };
+            ambiguous.Feature.ComponentsArray = originalGrant.Concat(new BlueprintComponent[] { replacementGrant }).ToArray();
+            var wrapperCases = new JObject();
+            steps["replacedWrapper"] = wrapperCases;
+            try
+            {
+                foreach (bool verified in new[] { true, false })
+                {
+                    ambiguous.Harm.Parent = verified ? newWrapper : null;
+                    var before = Capture(cases, engine);
+                    object replacement = publish.Invoke(null, new object[] { isolated, engine, "isolated-wrapper" });
+                    BlueprintAbility selected;
+                    int oldCount, newCount;
+                    bool independent;
+                    try
+                    {
+                        selected = ambiguous.Child.Parent;
+                        oldCount = oldVariants.Variants.Count(variant => variant == ambiguous.Child);
+                        newCount = newVariants.Variants.Count(variant => variant == ambiguous.Child);
+                        independent = cases.Where(value => value != ambiguous).All(value => value.Child.Parent != null);
+                    }
+                    finally { rollback.Invoke(replacement, null); }
+                    var differences = Diff(before, Capture(cases, engine));
+                    if (!ReferenceEquals(oldVariants.Variants, oldMembers)) differences.Add("old wrapper members");
+                    if (!ReferenceEquals(newVariants.Variants, newMembers)) differences.Add("new wrapper members");
+                    wrapperCases[verified ? "verified" : "ambiguous"] = new JObject { ["usedFinalParent"] = selected == newWrapper,
+                        ["usedDirectFallback"] = selected == null, ["oldRows"] = oldCount, ["newRows"] = newCount,
+                        ["independentMenus"] = independent, ["rollback"] = Strings(differences) };
+                    if (selected != (verified ? newWrapper : null) || oldCount != 0 || newCount != (verified ? 1 : 0) || !independent)
+                        problems.Add("An isolated wrapper ambiguity changed sibling menus or used the wrong parent.");
+                    if (PrivateRollbackIncomplete(steps, "replaced wrapper", differences)) yield break;
+                }
+            }
+            finally
+            {
+                ambiguous.Harm.Parent = originalParent;
+                ambiguous.Feature.ComponentsArray = originalGrant;
+            }
+            if (LiveChangedAfter(steps, "replaced wrapper")) yield break;
 
             // A healthy donor whose optional extra wrapper entry is missing must not unwind working publication.
             var extra = cases.Single(c => c.Kind == "Paladin");
@@ -1401,7 +1454,7 @@ namespace KmgLoaderCompatHarness
             var row0 = new JObject();
             steps["donorCalculatorClasses"] = row0;
             int registrationsStarted = 0;
-            foreach (string kind in new[] { "healthy", "duplicateFx", "singleClassDc", "noDc", "twoDc", "sameNameClass", "reorderedClasses", "archetypeRestriction", "unidentifiedArchetype", "registryCollision", "changedPool" })
+            foreach (string kind in new[] { "healthy", "duplicateFx", "virtualPayment", "customWithoutCalculator", "brokenOrdinaryPayment", "singleClassDc", "noDc", "twoDc", "sameNameClass", "reorderedClasses", "archetypeRestriction", "unidentifiedArchetype", "registryCollision", "changedPool" })
             {
                 BlueprintAbility donor = isolatedDonor(liveExtraHarm, "Extra_" + kind);
                 BlueprintAbility changedExtraHeal = null, independentExtraPoolDonor = null;
@@ -1422,6 +1475,20 @@ namespace KmgLoaderCompatHarness
                         isolatedObjects.Add(payment);
                         extra.ComponentsArray = extra.ComponentsArray.Select(value => value == original ? payment : value).ToArray();
                     }
+                }
+                else if (kind == "virtualPayment" || kind == "customWithoutCalculator")
+                {
+                    var original = donor.GetComponent<AbilityResourceLogic>();
+                    var payment = kind == "virtualPayment" ? (AbilityResourceLogic)ScriptableObject.CreateInstance<FixtureOneUsePayment>() :
+                        ScriptableObject.CreateInstance<AbilityResourceLogic>();
+                    payment.name = "KmgTurnUndeadIsolated_Extra_" + kind;
+                    payment.RequiredResource = original.RequiredResource;
+                    payment.IsSpendResource = true;
+                    payment.CostIsCustom = kind == "customWithoutCalculator";
+                    payment.Amount = payment.CostIsCustom ? 1 : 0;
+                    isolatedObjects.Add(payment);
+                    donor.ComponentsArray = donor.ComponentsArray.Where(value => value != original &&
+                        !(value is IAbilityResourceCostCalculator)).Concat(new BlueprintComponent[] { payment }).ToArray();
                 }
                 else if (kind == "duplicateFx")
                 {
@@ -1480,6 +1547,14 @@ namespace KmgLoaderCompatHarness
                 var baseline = new Dictionary<string, BlueprintScriptableObject>(liveEntries);
                 foreach (BlueprintScriptableObject identity in liveIdentities) baseline.Remove(identity.AssetGuid);
                 baseline[CotwPaladinExtraHarm] = donor;
+                if (kind == "brokenOrdinaryPayment")
+                {
+                    var original = Blueprint<BlueprintAbility>(TurnChannelFixture.PaladinDonor);
+                    var brokenOrdinary = isolatedDonor(original, "OrdinaryPaladinMissingPayment");
+                    brokenOrdinary.ComponentsArray = brokenOrdinary.ComponentsArray.Where(value =>
+                        !(value is AbilityResourceLogic)).ToArray();
+                    baseline[original.AssetGuid] = brokenOrdinary;
+                }
                 if (changedExtraHeal != null)
                 {
                     baseline[changedExtraHeal.AssetGuid] = changedExtraHeal;
@@ -1544,7 +1619,8 @@ namespace KmgLoaderCompatHarness
                     if (!stoppedOnCleanupFailure)
                         isolatedSet = kind == "healthy" && registrationCollisionKey != null
                             ? RegisterWithPrivateLocalization(registrationCollisionKey, invoke, row)
-                            : kind == "changedPool" ? RegisterWithPrivateLocalization(null, invoke, row) : invoke();
+                            : kind == "changedPool" || kind == "virtualPayment" || kind == "brokenOrdinaryPayment"
+                                ? RegisterWithPrivateLocalization(null, invoke, row) : invoke();
                 }
                 catch (TargetInvocationException e) { thrown = (e.InnerException ?? e).GetType().Name + ": " + (e.InnerException ?? e).Message; }
                 if (!invoked)
@@ -1605,6 +1681,8 @@ namespace KmgLoaderCompatHarness
                             ReferenceEquals(Member(component, "Action"), independentAction));
                         row["independentPool"] = independentExtraPoolDonor.GetComponent<AbilityResourceLogic>().RequiredResource.AssetGuid;
                     }
+                    if (isolatedPaladin != null)
+                        row["ordinaryUsable"] = (bool)Member(isolatedPaladin, "HasSpendingContract");
                     var extraChild = isolatedPaladin == null ? null : (BlueprintAbility)Member(isolatedPaladin, "ExtraMenuChild");
                     // JValue.CreateNull: a null string assigned to a JObject becomes a String-typed token, not Null.
                     extraChildBuilt = extraChild != null;
@@ -1614,6 +1692,9 @@ namespace KmgLoaderCompatHarness
                         StatType stat;
                         bool fixedStat;
                         var paladinDirect = (BlueprintAbility)Member(isolatedPaladin, "Direct");
+                        row["effectNames"] = new JArray(extraChild.GetComponents<Kingmaker.UnitLogic.Abilities.Components.Base.AbilitySpawnFx>()
+                            .Select(effect => effect.name));
+                        row["nominalPayment"] = extraChild.GetComponent<AbilityResourceLogic>().Amount;
                         row["extraChildClasses"] = new JArray(CalculatorShape(extraChild.ComponentsArray.FirstOrDefault(c => c is ContextAbilityParamsCalculator), out stat, out fixedStat) ?? new string[0]);
                         row["paladinRouteClasses"] = new JArray(CalculatorShape(paladinDirect.ComponentsArray.FirstOrDefault(c => c is ContextAbilityParamsCalculator), out stat, out fixedStat) ?? new string[0]);
                     }
@@ -1664,13 +1745,23 @@ namespace KmgLoaderCompatHarness
                 {
                     if (localizationCollision == null) problems.Add(kind + ": complete registration threw: " + thrown);
                 }
-                else if (!coreIntact) problems.Add(kind + ": the core feat, flight buff, actions or progression failed: " + row.ToString(Newtonsoft.Json.Formatting.None));
+                else if (!coreIntact && kind != "brokenOrdinaryPayment") problems.Add(kind + ": the core feat, flight buff, actions or progression failed: " + row.ToString(Newtonsoft.Json.Formatting.None));
                 if (kind == "healthy" && localizationCollision == null && (status != "present" || (string)row["extraChild"] != "resolvable" ||
                     !row["extraChildClasses"].Select(c => (string)c).SequenceEqual(row["paladinRouteClasses"].Select(c => (string)c)) ||
                     !row["extraChildClasses"].Select(c => (string)c).SequenceEqual(new[] { ExpectedSources[1].ClassGuid }.Concat(CotwProgressionClasses))))
                     problems.Add("healthy: the extra route was not registered with the paladin route's progression: " + row.ToString(Newtonsoft.Json.Formatting.None));
                 Func<string, bool> refused = needle => status != null && status.StartsWith("drift") && status.IndexOf(needle, StringComparison.Ordinal) >= 0 && !extraChildBuilt;
-                if (kind == "duplicateFx" && !refused("distinct component names")) problems.Add("duplicateFx: the malformed extra child was not refused by its own contract check: " + status);
+                if (kind == "duplicateFx" && (status != "present" || (string)row["extraChild"] != "resolvable" ||
+                    row["effectNames"]?.Values<string>().Distinct().Count() != 2))
+                    problems.Add("duplicateFx: both compatible spawn effects did not survive with distinct names: " + status);
+                if (kind == "virtualPayment" && (status != "present" || (string)row["extraChild"] != "resolvable" ||
+                    (int?)row["nominalPayment"] != 0))
+                    problems.Add("virtualPayment: an admitted zero-nominal payment lost the released route: " + status);
+                if (kind == "customWithoutCalculator" && !refused("no supported spending contract"))
+                    problems.Add("customWithoutCalculator: a rejected payment reached released binding: " + status);
+                if (kind == "brokenOrdinaryPayment" && (status != "present" || (string)row["extraChild"] != "resolvable" ||
+                    (bool?)row["ordinaryUsable"] != false || ResolvedRegistrationActions(row).Count() != 8))
+                    problems.Add("brokenOrdinaryPayment: the independent released Extra child or native definitions failed: " + status);
                 if ((kind == "singleClassDc" || kind == "noDc" || kind == "sameNameClass" || kind == "archetypeRestriction") && !refused("DC progression"))
                     problems.Add(kind + ": the extra route was not refused for a different DC progression: " + status);
                 if (kind == "unidentifiedArchetype" &&
@@ -1682,7 +1773,7 @@ namespace KmgLoaderCompatHarness
                     problems.Add("reorderedClasses: the same three classes in another order did not keep an equivalent progression: " + row.ToString(Newtonsoft.Json.Formatting.None));
                 if (kind == "twoDc" && !refused("2 DC calculators")) problems.Add("twoDc: the drifted extra donor was not refused: " + status);
                 if (kind == "registryCollision" && !refused("collision")) problems.Add("registryCollision: the registry failure was not contained: " + status);
-                if (kind == "changedPool" && (!refused("of the extra pool") ||
+                if (kind == "changedPool" && (!refused("on the extra pool") ||
                     !(row["genericRoutes"] is JArray generic) || generic.HasValues ||
                     (bool?)row["independentExtraPoolAccepted"] != true || (bool?)row["independentGrantBound"] != true))
                     problems.Add("changedPool: a refused Extra Channel donor escaped into the generic routes: " + row.ToString(Newtonsoft.Json.Formatting.None));

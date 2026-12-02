@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using Kingmaker.Blueprints;
+using Kingmaker.Blueprints.Classes;
 using Kingmaker.Blueprints.Facts;
 using Kingmaker.Designers.Mechanics.Facts;
 using Kingmaker.UnitLogic.Abilities.Blueprints;
@@ -91,10 +92,15 @@ namespace KingmakerGunslinger.TurnUndead
             var result = new TurnUndeadCotwPublication { Availability = "present " + version };
             try
             {
-                foreach (TurnUndeadSourceBlueprints source in set.Sources.Where(value => value.HasSpendingContract))
+                foreach (TurnUndeadSourceBlueprints source in set.Sources)
                 {
-                    var route = set.Routes.FirstOrDefault(candidate => candidate.Direct == source.Direct);
-                    result.PlaceMenuChild(source, hideDirect: route == null);
+                    var ordinary = set.Routes.FirstOrDefault(candidate => candidate.Direct == source.Direct);
+                    if (source.HasSpendingContract)
+                        result.TryPlaceMenu(source.Contract.Key, source.SourceFeature, source.NativeHarm,
+                            source.MenuChild, ordinary, source.Direct);
+                    if (source.ExtraMenuChild != null)
+                        result.TryPlaceMenu(source.Contract.Key + "-extra", source.SourceFeature, source.ExtraHarm,
+                            source.ExtraMenuChild, set.Routes.FirstOrDefault(candidate => candidate.Child == source.ExtraMenuChild));
                 }
                 result.PlaceRegisteredMenus(set);
                 foreach (string name in DcBonusFields) result.AppendDcBonus(engine, name, set);
@@ -112,30 +118,7 @@ namespace KingmakerGunslinger.TurnUndead
         private void PlaceRegisteredMenus(TurnUndeadBlueprintSet set)
         {
             foreach (var route in set.AdditionalRoutes.Where(value => value.Child != null))
-            {
-                BlueprintAbility wrapper = route.Wrapper;
-                AbilityVariants variants = wrapper.GetComponent<AbilityVariants>();
-                if (variants?.Variants?.Contains(route.Donor) != true ||
-                    route.Child.Parent != null && route.Child.Parent != wrapper)
-                {
-                    _evidence.Add(route.Key + ":menu=unavailable;direct-visible");
-                    TurnUndeadDiagnostics.Warning("provider.menu-unavailable",
-                        "Turn Undead uses the direct action for channel " + route.Donor.AssetGuid + ".");
-                    continue;
-                }
-                BlueprintAbility[] before = variants.Variants;
-                BlueprintAbility[] after = TurnUndeadListPolicy.AppendMissing(before, new[] { route.Child });
-                BlueprintAbility priorParent = route.Child.Parent;
-                if (after != null) variants.Variants = after;
-                route.Child.Parent = wrapper;
-                _undo.Add(() =>
-                {
-                    if (after != null) variants.Variants = before;
-                    route.Child.Parent = priorParent;
-                });
-                MenuChildren++;
-                _evidence.Add(route.Key + ":menu=" + wrapper.AssetGuid);
-            }
+                TryPlaceMenu(route.Key, route.Source, route.Donor, route.Child, route);
         }
 
         private void PublishVersatileChanneler(Type engine, TurnUndeadBlueprintSet set)
@@ -164,84 +147,65 @@ namespace KingmakerGunslinger.TurnUndead
             }
         }
 
-        private void PlaceMenuChild(TurnUndeadSourceBlueprints source, bool hideDirect)
+        private void TryPlaceMenu(string name, BlueprintFeature source, BlueprintAbility donor, BlueprintAbility child,
+            TurnUndeadChannelRoute route, BlueprintAbility shippedDirect = null)
         {
-            BlueprintAbility[] wrappers = (source.SourceFeature.ComponentsArray ?? new BlueprintComponent[0])
-                .OfType<AddFacts>().Where(grant => grant.Facts != null)
-                .SelectMany(grant => grant.Facts).OfType<BlueprintAbility>()
-                .Where(ability =>
+            int checkpoint = _undo.Count;
+            int evidenceCheckpoint = _evidence.Count;
+            try
+            {
+                var wrappers = TurnUndeadChannelRoute.DirectGrants(source)
+                    .Where(ability => HasVariant(ability, donor)).ToArray();
+                var verified = route?.MenuWrapper ?? donor.Parent;
+                BlueprintAbility wrapper = HasVariant(verified, donor) &&
+                    (wrappers.Contains(verified) || route?.GrantsMenu(verified) == true)
+                    ? verified : wrappers.Length == 1 ? wrappers[0] : null;
+                if (wrapper == null)
                 {
-                    AbilityVariants variants = ability.GetComponent<AbilityVariants>();
-                    return variants != null && variants.Variants != null &&
-                        variants.Variants.Contains(source.NativeHarm);
-                })
-                .Distinct().ToArray();
-            if (wrappers.Length == 0)
-            {
-                _evidence.Add(source.Contract.Key + ":menu=none;direct-visible");
-                return;
-            }
-            if (wrappers.Length != 1)
-                throw new InvalidOperationException("Ambiguous positive-harm wrapper for " +
-                    source.Contract.Key + ".");
-            BlueprintAbility wrapper = wrappers[0];
-            AbilityVariants component = wrapper.GetComponent<AbilityVariants>();
-            BlueprintAbility child = source.MenuChild;
-            if (child.Parent != null && !ReferenceEquals(child.Parent, wrapper))
-                throw new InvalidOperationException("The Turn Undead child of " + source.Contract.Key +
-                    " already belongs to another wrapper.");
-            BlueprintAbility[] before = component.Variants;
-            BlueprintAbility[] after = TurnUndeadListPolicy.AppendMissing(before, new[] { child });
-            BlueprintAbility priorParent = child.Parent;
-            bool priorHidden = source.Direct.Hidden;
-            if (after != null) component.Variants = after;
-            child.Parent = wrapper;
-            source.Direct.Hidden = hideDirect;
-            _undo.Add(() =>
-            {
-                if (after != null) component.Variants = before;
-                child.Parent = priorParent;
-                source.Direct.Hidden = priorHidden;
-            });
-            MenuChildren++;
-            _evidence.Add(source.Contract.Key + ":menu=" + wrapper.AssetGuid + ":" + wrapper.name +
-                ";variants=" + (before == null ? 0 : before.Length) + "->" + component.Variants.Length +
-                (hideDirect ? ";direct-hidden" : ";direct-conditional"));
-            if (source.ExtraMenuChild != null)
-            {
-                int checkpoint = _undo.Count;
-                int evidenceCheckpoint = _evidence.Count;
-                try { PlaceExtraChild(source, wrapper, component); }
-                catch (Exception exception)
-                {
-                    RollbackTo(checkpoint);
-                    _evidence.RemoveRange(evidenceCheckpoint, _evidence.Count - evidenceCheckpoint);
-                    TurnUndeadDiagnostics.Warning("cotw.extra-menu-unavailable", exception.Message);
+                    if (wrappers.Length > 1)
+                        throw new InvalidOperationException("Ambiguous positive channel wrapper for " + donor.AssetGuid + ".");
+                    if (name.EndsWith("-extra", StringComparison.Ordinal))
+                        throw new InvalidOperationException("The extra channel " + donor.AssetGuid + " has no matching submenu.");
+                    _evidence.Add(name + ":menu=none;direct-visible");
+                    return;
                 }
+                if (child.Parent != null && child.Parent != wrapper)
+                    throw new InvalidOperationException("The Turn Undead child already belongs to another wrapper.");
+
+                var component = wrapper.GetComponent<AbilityVariants>();
+                BlueprintAbility[] before = component.Variants;
+                BlueprintAbility[] after = TurnUndeadListPolicy.AppendMissing(before, new[] { child });
+                BlueprintAbility priorParent = child.Parent;
+                bool priorHidden = shippedDirect != null && shippedDirect.Hidden;
+                _undo.Add(() =>
+                {
+                    if (after != null) component.Variants = before;
+                    child.Parent = priorParent;
+                    if (shippedDirect != null) shippedDirect.Hidden = priorHidden;
+                });
+                if (after != null) component.Variants = after;
+                child.Parent = wrapper;
+                // The private legacy fixture does not have channel-access components.
+                bool hideDirect = shippedDirect != null && route == null;
+                if (hideDirect) shippedDirect.Hidden = true;
+                _evidence.Add(name + ":menu=" + wrapper.AssetGuid + ":" + wrapper.name +
+                    ";variants=" + before.Length + "->" + component.Variants.Length +
+                    (hideDirect ? ";direct-hidden" : ";direct-conditional"));
+                MenuChildren++;
+            }
+            catch (Exception exception)
+            {
+                RollbackTo(checkpoint);
+                _evidence.RemoveRange(evidenceCheckpoint, _evidence.Count - evidenceCheckpoint);
+                _evidence.Add(name + ":menu=unavailable;direct-visible");
+                TurnUndeadDiagnostics.Warning(name.EndsWith("-extra", StringComparison.Ordinal)
+                    ? "cotw.extra-menu-unavailable" : "provider.menu-unavailable", name + ": " + exception.Message);
             }
         }
 
-        private void PlaceExtraChild(TurnUndeadSourceBlueprints source, BlueprintAbility wrapper, AbilityVariants component)
+        private static bool HasVariant(BlueprintAbility wrapper, BlueprintAbility donor)
         {
-            BlueprintAbility child = source.ExtraMenuChild;
-            if (component.Variants == null || !component.Variants.Contains(source.ExtraHarm))
-                throw new InvalidOperationException("Call of the Wild's " + source.ExtraHarm.name + " is not under " +
-                    wrapper.name + "; the paladin extra-channel Turn child has no menu (contract drift).");
-            if (child.Parent != null && !ReferenceEquals(child.Parent, wrapper))
-                throw new InvalidOperationException("The paladin extra-channel Turn child already belongs to another wrapper.");
-            BlueprintAbility[] before = component.Variants;
-            BlueprintAbility[] after = TurnUndeadListPolicy.AppendMissing(before, new[] { child });
-            BlueprintAbility priorParent = child.Parent;
-            if (after != null) component.Variants = after;
-            child.Parent = wrapper;
-            _undo.Add(() =>
-            {
-                if (after != null) component.Variants = before;
-                child.Parent = priorParent;
-            });
-            MenuChildren++;
-            _evidence.Add(source.Contract.Key + "-extra:menu=" + wrapper.AssetGuid + ":" + wrapper.name +
-                ";variants=" + before.Length + "->" + component.Variants.Length);
+            return wrapper != null && wrapper.GetComponent<AbilityVariants>()?.Variants?.Contains(donor) == true;
         }
 
         private void AppendDcBonus(Type engine, string fieldName, TurnUndeadBlueprintSet set)
