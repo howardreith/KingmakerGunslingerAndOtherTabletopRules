@@ -85,8 +85,8 @@
         "steps": [
           {
             "op": "kmgTurnUndead",
-            "label": "provider-v11-rejected-wrapper",
-            "match": "provider-v11-rejected-wrapper",
+            "label": "provider-v12-rejected-wrapper",
+            "match": "provider-v12-rejected-wrapper",
             "timeoutSeconds": 160,
             "continueOnFailure": true
           }

@@ -330,7 +330,7 @@ namespace KingmakerGunslinger.TurnUndead
             {
                 var applicable = DistinctDeclarations(scope.Where(route => HasValidRequirements(library, route))).ToArray();
                 registryRows.AddRange(applicable.Where(route => route.CotwBaseRegistration));
-                ResolveGrantScopes(library, scope.Select(route => route.DeclaredRoot), applicable, candidates);
+                ResolveGrantScopes(library, scope, applicable, candidates);
             }
             AddVerifiedGrantPaths(library, identified, donors, candidates, stockContracts);
             set.ExtraRouteStatus = RegisterPaladinExtra(library, registry, set, paladin, candidates, stockContracts,
@@ -509,11 +509,10 @@ namespace KingmakerGunslinger.TurnUndead
                 .Distinct().OrderBy(value => value, StringComparer.Ordinal));
         }
 
-        private static void ResolveGrantScopes(LibraryScriptableObject library, IEnumerable<BlueprintAbility> claims,
+        private static void ResolveGrantScopes(LibraryScriptableObject library, IEnumerable<TurnUndeadChannelRoute> identified,
             IReadOnlyCollection<TurnUndeadChannelRoute> valid, ICollection<TurnUndeadChannelRoute> output)
         {
-            if (valid.Count == 0) return;
-            var representative = valid.First();
+            var representative = identified.First();
             BlueprintAbility[] acquired;
             try { acquired = representative.ReadGrantRoots(library); }
             catch (Exception exception)
@@ -522,7 +521,7 @@ namespace KingmakerGunslinger.TurnUndead
                 return;
             }
 
-            var claimed = new HashSet<BlueprintAbility>(claims);
+            var claimed = new HashSet<BlueprintAbility>(identified.Select(path => path.DeclaredRoot));
             bool hasUnspecified = claimed.Remove(null);
             var unclaimed = acquired.Where(root => !claimed.Contains(root)).ToArray();
             var stale = valid.Where(path => path.DeclaredRoot != null && !acquired.Contains(path.DeclaredRoot))
@@ -534,13 +533,7 @@ namespace KingmakerGunslinger.TurnUndead
                 if (root == null)
                     owned = unclaimed;
                 else if (acquired.Contains(root))
-                {
                     owned = new[] { root };
-                    // An unrestricted live declaration can also cover exact, unclaimed
-                    // AddFacts edges. Leave named reservations and stale replacement claims intact.
-                    if (path.RequiredFacts.Length == 0 && stale.Length == 0 && !hasUnspecified)
-                        owned = owned.Concat(unclaimed);
-                }
                 else
                     owned = !hasUnspecified && stale.Length == 1 && unclaimed.Length == 1
                         ? unclaimed : Array.Empty<BlueprintAbility>();
@@ -552,6 +545,21 @@ namespace KingmakerGunslinger.TurnUndead
                 }
                 path.BindGrantRoots(resolved);
                 output.Add(path);
+            }
+
+            // Unclaimed live edges can be inferred separately once every declaration
+            // has an exact scope. An unnamed or moved declaration may govern those edges.
+            if (!hasUnspecified && unclaimed.Length != 0 && claimed.All(acquired.Contains))
+            {
+                var independent = new TurnUndeadChannelRoute(representative.Source, representative.Donor, null, null)
+                {
+                    ValidatedDonorGuid = representative.ValidatedDonorGuid,
+                    StockDcClass = representative.StockDcClass,
+                    StockDcStat = representative.StockDcStat,
+                    PositiveHarm = identified.Any(path => path.PositiveHarm)
+                };
+                independent.BindGrantRoots(unclaimed);
+                output.Add(independent);
             }
         }
 
@@ -732,7 +740,7 @@ namespace KingmakerGunslinger.TurnUndead
                         PositiveHarm = knownPath.PositiveHarm
                     };
                     if (TryAdmitDonor(library, alias, stockContracts))
-                        ResolveGrantScopes(library, Array.Empty<BlueprintAbility>(), new[] { alias }, candidates);
+                        ResolveGrantScopes(library, new[] { alias }, new[] { alias }, candidates);
                 }
             }
         }

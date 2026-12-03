@@ -42,6 +42,7 @@ namespace KmgLoaderCompatHarness
             switch (roundElevenMode)
             {
                 case "provider-v11-rejected-wrapper":
+                case "provider-v12-rejected-wrapper":
                 case "provider-v11-copied-root":
                 case "provider-v11-duplicate-root":
                 case "provider-v12-unrelated-root":
@@ -101,12 +102,13 @@ namespace KmgLoaderCompatHarness
                 RegisterProviderWithRequirements(GatedVersatileGrant, heal, permission);
                 return;
             }
-            if (roundElevenMode == "provider-v11-rejected-wrapper")
+            if (roundElevenMode.EndsWith("-rejected-wrapper", StringComparison.Ordinal))
             {
                 var grant = AddGrant(library, TwoWrappersGrant, template, heal, wrapper);
                 GhostRequirement = UnityEngine.Object.Instantiate(permission);
                 AccessTools.Field(typeof(BlueprintScriptableObject), "m_AssetGuid").SetValue(GhostRequirement, permission.AssetGuid);
-                AppendRegistryEntry(original, heal, heal, grant);
+                if (roundElevenMode == "provider-v11-rejected-wrapper")
+                    AppendRegistryEntry(original, heal, heal, grant);
                 AppendRegistryEntry(original, heal, wrapper, grant, GhostRequirement);
                 GrantFixturePool(grant, heal.GetComponent<AbilityResourceLogic>().RequiredResource);
                 return;
@@ -214,7 +216,8 @@ namespace KmgLoaderCompatHarness
         {
             switch (mode)
             {
-                case "provider-v11-rejected-wrapper": return ObserveRejectedWrapper();
+                case "provider-v11-rejected-wrapper":
+                case "provider-v12-rejected-wrapper": return ObserveRejectedWrapper();
                 case "provider-v11-copied-root":
                 case "provider-v11-duplicate-root":
                 case "provider-v12-unrelated-root": return ObserveReplacementAfterRejection();
@@ -364,6 +367,7 @@ namespace KmgLoaderCompatHarness
             var actions = new List<AbilityData>();
             foreach (var step in ObserveTurnChoices(hero, pool, visible, reselect: true, actions: actions)) yield return step;
             var row = new JObject { ["initialChoices"] = visible,
+                ["directIndependentlyInferred"] = mode == "provider-v12-rejected-wrapper",
                 ["requirementRejectedWitness"] = TurnChannelFixture.GhostRequirement.AssetGuid ==
                     Blueprint<BlueprintFeature>(TurnChannelFixture.ReviewPermission).AssetGuid &&
                     TurnChannelFixture.GhostRequirement != Blueprint<BlueprintFeature>(TurnChannelFixture.ReviewPermission),
