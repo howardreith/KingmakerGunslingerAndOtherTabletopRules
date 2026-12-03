@@ -242,7 +242,7 @@ namespace KmgLoaderCompatHarness
                 return ("kmgturnextraheal", TurnChannelFixture.PaladinSource,
                     mode.EndsWith("-write", StringComparison.Ordinal) ? CotwPaladinExtraHarm : TurnChannelFixture.PaladinExtraHeal,
                     extraPool, "6e07413d323c48dc83e3e376658ba1f7",
-                    Blueprint<BlueprintAbility>("8704cf08891447819530919ec97f9187"));
+                    Blueprint<BlueprintAbility>(TurnChannelFixture.ExtraPairWrapper));
             }
             if (mode.Contains("unlisted-api"))
             {

@@ -27,6 +27,7 @@ namespace KmgLoaderCompatHarness
         internal const string ApiPairHeal = "581a2559e9b1495db97e9ff0839fb203";
         internal const string ApiPairHarm = "581a2559e9b1495db97e9ff0839fb204";
         internal const string ExtraPairHarm = "c2d7e09fb9484d09932e62b6ed8339d1";
+        internal const string ExtraPairWrapper = "8704cf08891447819530919ec97f9187";
         internal const string ThirdPermission = "a7e9503d633a4299a55bbc2f7939f00d";
         internal const string ThirdWrapper = "581a2559e9b1495db97e9ff0839fb205";
         internal const string UnrestrictedDirectGrant = "581a2559e9b1495db97e9ff0839fb206";
@@ -207,7 +208,8 @@ namespace KmgLoaderCompatHarness
             var source = (BlueprintFeature)library.BlueprintsByAssetId[PaladinSource];
             var harm = (BlueprintAbility)library.BlueprintsByAssetId[ExtraPairHarm];
             var heal = (BlueprintAbility)library.BlueprintsByAssetId[PaladinExtraHeal];
-            var wrapper = harm.Parent;
+            // LoadDictionary can run again against these same objects after harm was detached.
+            var wrapper = (BlueprintAbility)library.BlueprintsByAssetId[ExtraPairWrapper];
             var oldHealWrapper = heal.Parent;
             if (oldHealWrapper != wrapper) RemoveGrant(source, oldHealWrapper);
             RemoveGrant(source, harm, heal);
