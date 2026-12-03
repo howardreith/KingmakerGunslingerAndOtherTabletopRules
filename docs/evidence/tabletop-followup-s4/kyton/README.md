@@ -128,3 +128,17 @@ Round 2 extends the earlier four control receipts on a fresh admitted product. T
 | R1-F6 | The request-local Harmony observer counts entries to the installed native destroyer. The replacement windows record zero entries and keep the exact pending entity. Recovery records positive entries in the original world and removes the temporary observer. The same-world daylight control completes through the ordinary iterator teardown. |
 
 The original #248 findings remain in their own enrollment. The new native evidence qualifies RuntimeTesting teardown in the admitted save-free fixture with no provider mods. [Exact test inputs, guard results and deciding rows](native-teardown-round2.json) · [Round 1 native evidence and limits](native-teardown-completion.json)
+
+## Round 3 first-area and shared-route checks
+
+[Round 2](https://github.com/howardreith/KingmakerGunslingerAndOtherTabletopRules/pull/250#issuecomment-7364696863) independently verified the six round-one fixes. Its additional findings covered three boundaries outside those controls. The first native-area failure path could reach reset while Kyton's world was still unbound. The shared infernal setup occurred on a deferred poll. The overhaul motion wrapper reached the same infernal iterator and fixture cleanup through a separate admission phase.
+
+| Successor finding | Exact control and disposition |
+| --- | --- |
+| R2-F1 | Before first-area admission, a replacement player and loaded state hold an exact pending destruction entry. Production admission and reset both refuse, the request stays unbound, and the native reset observer counts zero calls. Reinstalling the original allows identification from the request's preset, private anchor and native area. The actual failure path resets that original after a deliberately incomplete observer-readiness input. |
+| R2-F2 | Both the shared deferred-setup and already-active-iterator controls install a replacement area with an exact pending creation. The shared production poll refuses before caster creation or resumed work. Queue order, live census, clock and observer state remain exact. Both interruptions appear in the enclosing execution verdict. The independent markers are then retired and the original world resets. |
+| R2-F3 | The real overhaul-motion wrapper calls its nested Kyton body iterator. The exact-world fixture retires its attributed area effect and preserves the effect from the destroyed foreign caster. The foreign entity's exact ID appears in the enclosing failed restoration. The observer subsequently recovers its independent inputs. |
+
+The exact-source batch also reran daylight replacement and same-world disposal to cover the stronger shared world admission. Art, outdoor walking and queued-target observations retain the package identities already recorded in their original evidence. The six new guarded host transactions passed and the dedicated copy was removed. [Round 3 receipts](native-teardown-round3.json) · [Round 2 receipts](native-teardown-round2.json) · [Visual review packet](visual-review-packet.md)
+
+The batch driver inherited exit 1 from its final, deliberately failed replacement scenario. The exact per-session observations, outer profile verdicts and host restoration receipts verified the expected results.
