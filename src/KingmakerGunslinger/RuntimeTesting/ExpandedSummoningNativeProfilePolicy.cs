@@ -538,8 +538,10 @@ namespace KingmakerGunslinger.RuntimeTesting
                      control == "overhaul-settings-input" || control == "overhaul-pushed-modal" ||
                      control == "overhaul-startup-expiry" || control == "overhaul-phase-activation-input" ||
                      control == "overhaul-settings-early-input" || control == "overhaul-lease-modal-intake" ||
-                     control == "overhaul-lease-pop-input" || control == "overhaul-idle-dialog-intake" ||
-                     control == "overhaul-residual-callback"));
+                     control == "overhaul-lease-pop-input" || control == "overhaul-lease-push-input" || control == "overhaul-idle-dialog-intake" ||
+                     control == "overhaul-residual-callback" || control == "overhaul-cast-input" ||
+                     control == "overhaul-residual-census" || control == "overhaul-residual-setup-fault" ||
+                     control == "overhaul-terminal-dialog-input"));
         }
 
         internal sealed class KytonComparisonOwnership

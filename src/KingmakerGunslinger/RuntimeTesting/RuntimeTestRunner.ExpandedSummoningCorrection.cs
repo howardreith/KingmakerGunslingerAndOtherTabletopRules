@@ -127,6 +127,12 @@ namespace KingmakerGunslinger.RuntimeTesting
             // Sprint 7 recovery C3 (R1-F1): units whose retirement the Sprint 7 effects phase already requested (whether the
             // request threw or returned); they stay owned and accounted for, and this teardown does not request them again.
             internal readonly List<UnitEntityData> RetirementAttempted = new List<UnitEntityData>();
+            internal readonly Dictionary<UnitEntityData, GameObject> KytonQueuedSummonViews =
+                new Dictionary<UnitEntityData, GameObject>();
+            internal readonly HashSet<UnitEntityData> KytonRetiredQueuedSummons = new HashSet<UnitEntityData>();
+            internal Action<RuleSummonUnit> KytonObserveCapturedSummon;
+            internal Func<bool> KytonRetireIndependentSummon;
+            internal Action KytonObserveIndependentQueue;
             internal readonly ExpandedSummoningMechanicalEvidence Evidence =
                 new ExpandedSummoningMechanicalEvidence();
             internal JObject CleanupReceipt;
@@ -371,6 +377,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                     foreach (UnitEntityData unit in Sprint7ObserverPolicy.FixtureTeardownCandidates(fixture.Created, fixture.RetirementAttempted))
                     {
                         if (kyton && !CanUseKytonFixtureWorld(fixture)) break;
+                        if (kyton && !unit.IsInState) continue;
                         CleanupExpandedSummoningUnit(unit);
                         if (kyton) fixture.RetirementAttempted.Add(unit);
                     }
@@ -449,8 +456,13 @@ namespace KingmakerGunslinger.RuntimeTesting
                             fixture.Scene, entry => entry.Entity, entry => entry.State);
                     if (ownsQueue)
                         foreach (var unit in fixture.Created.Where(value => value != null))
-                            ExpandedSummoningNativeProfilePolicy.RemoveOwnedCreation(queue, unit,
+                        {
+                            var view = unit.View?.gameObject;
+                            int withdrawn = ExpandedSummoningNativeProfilePolicy.RemoveOwnedCreation(queue, unit,
                                 fixture.Scene, entry => entry.Entity, entry => entry.State);
+                            if (withdrawn != 0 && !fixture.KytonQueuedSummonViews.ContainsKey(unit))
+                                fixture.KytonQueuedSummonViews.Add(unit, view);
+                        }
                 }
                 foreach (UnitEntityData unit in fixture.Created.Concat(
                     new[] { fixture.Caster, fixture.Hostile })
@@ -466,7 +478,14 @@ namespace KingmakerGunslinger.RuntimeTesting
                         unit.Destroy();
                     else
                     {
-                        if (kyton) queuedViewRetired &= RetireUnregisteredKytonActor(unit);
+                        if (kyton)
+                        {
+                            if (fixture.KytonRetiredQueuedSummons.Contains(unit)) continue;
+                            bool retired = RetireUnregisteredKytonActor(unit);
+                            if (retired && fixture.KytonQueuedSummonViews.ContainsKey(unit))
+                                fixture.KytonRetiredQueuedSummons.Add(unit);
+                            queuedViewRetired &= retired;
+                        }
                         else unit.Dispose();
                     }
                 }
@@ -493,6 +512,11 @@ namespace KingmakerGunslinger.RuntimeTesting
                     queuedCasterAbsent = !queue.Any(entry => ReferenceEquals(entry.Entity, fixture.Caster));
                     queuedTargetAbsent = !queue.Any(entry => ReferenceEquals(entry.Entity, fixture.Hostile));
                 }
+                bool queuedSummonsRetired = !kyton || fixture.KytonQueuedSummonViews.All(pair =>
+                    fixture.KytonRetiredQueuedSummons.Contains(pair.Key) && !pair.Key.IsInState &&
+                    pair.Key.View == null && (pair.Value == null || !pair.Value.activeSelf) &&
+                    !queue.Any(entry => ReferenceEquals(entry.Entity, pair.Key)));
+                queuedViewRetired &= queuedSummonsRetired;
                 object[] sceneAfter = kyton ? SnapshotReferences(fixture.SceneEntities) : null;
                 bool sceneExact = !kyton || SameReferences(fixture.KytonSceneBefore, sceneAfter);
                 object[] missingScene = kyton ? fixture.KytonSceneBefore
@@ -552,6 +576,8 @@ namespace KingmakerGunslinger.RuntimeTesting
                     ["queuedCasterAbsent"] = queuedCasterAbsent,
                     ["queuedTargetAbsent"] = queuedTargetAbsent,
                     ["queuedViewRetired"] = queuedViewRetired,
+                    ["withdrawnSummonRefs"] = new JArray(fixture.KytonQueuedSummonViews.Keys.Select(unit => unit.UniqueId)),
+                    ["withdrawnSummonActorsAndViewsRetired"] = queuedSummonsRetired,
                     ["targetReference"] = fixture.Hostile?.UniqueId,
                     ["targetDependenciesRetirementRequested"] = retiredTargetDependencies,
                     ["destroyerWorldCurrent"] = mayDrain,

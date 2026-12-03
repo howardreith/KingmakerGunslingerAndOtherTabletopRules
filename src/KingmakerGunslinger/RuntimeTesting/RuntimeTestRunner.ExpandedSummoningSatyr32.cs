@@ -91,12 +91,22 @@ namespace KingmakerGunslinger.RuntimeTesting
                     {
                         var anchor = groupedAnchor;
                         bool intakeMode = oldMode, intakeBrain = groupedAnchorBrain;
+                        var controlIntakeSteps = new Action[]
+                        {
+                            () => Sprint28SetBrainActivePreservingActions(anchor, intakeBrain),
+                            () => SettingsRoot.Instance.EnableTurnBasedMode.CurrentValue = intakeMode,
+                            () => fixture.IntakeGame.TurnBasedCombatController.Activate()
+                        };
+                        int intakeStep = 0;
                         fixture.RestoreKytonControlIntake = () =>
                         {
-                            Sprint28SetBrainActivePreservingActions(anchor, intakeBrain);
-                            SettingsRoot.Instance.EnableTurnBasedMode.CurrentValue = intakeMode;
-                            Game.Instance.TurnBasedCombatController.Activate();
-                            return anchor.IsBrainActive == intakeBrain &&
+                            while (intakeStep < controlIntakeSteps.Length)
+                            {
+                                if (!CanUseKytonFixtureWorld(fixture)) return false;
+                                controlIntakeSteps[intakeStep]();
+                                intakeStep++;
+                            }
+                            return CanUseKytonFixtureWorld(fixture) && anchor.IsBrainActive == intakeBrain &&
                                 SettingsRoot.Instance.EnableTurnBasedMode.CurrentValue == intakeMode;
                         };
                         Sprint28SetBrainActivePreservingActions(anchor, true);
@@ -218,6 +228,7 @@ namespace KingmakerGunslinger.RuntimeTesting
         {
             string phase = RuntimeTestRequestParser.Sprint32ReviewPhase(_request);
             if (KytonCleanupControl == "overhaul-lease-modal-intake" || KytonCleanupControl == "overhaul-lease-pop-input" ||
+                KytonCleanupControl == "overhaul-lease-push-input" ||
                 KytonCleanupControl == "overhaul-pushed-modal")
             {
                 foreach (int frame in ReviewKytonNativeLeaseBoundary(fixture, phase)) yield return frame;

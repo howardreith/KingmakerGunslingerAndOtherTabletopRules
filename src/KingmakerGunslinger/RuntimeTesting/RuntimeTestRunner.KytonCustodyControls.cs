@@ -210,14 +210,26 @@ namespace KingmakerGunslinger.RuntimeTesting
             Action release = null;
             Func<bool> visible = null;
             bool holding = true, handedOff = false;
+            Exception initiatingFailure = null;
             _kytonReleaseControlUi = () =>
             {
                 if (holding || !KytonFixtureWorldCurrent(fixture) ||
                     !ReferenceEquals(game.SelectedAbilityHandler, original) ||
                     !KytonModeStack(game).SequenceEqual(stack)) return false;
-                if (release != null) release();
-                if (ContainsReference(fixture.SceneEntities, marker)) fixture.Scene.RemoveEntityData(marker);
-                if (!marker.Destroyed) marker.Dispose();
+                Exception panelError = null;
+                try { release?.Invoke(); release = null; }
+                catch (Exception error) { panelError = error; }
+                try
+                {
+                    if (!KytonFixtureWorldCurrent(fixture) ||
+                        !ReferenceEquals(game.SelectedAbilityHandler, original) ||
+                        !KytonModeStack(game).SequenceEqual(stack)) return false;
+                    if (ContainsReference(fixture.SceneEntities, marker)) fixture.Scene.RemoveEntityData(marker);
+                    if (!marker.Destroyed) marker.Dispose();
+                }
+                catch (Exception markerError) when (panelError != null)
+                { throw new AggregateException(panelError, markerError); }
+                if (panelError != null) throw panelError;
                 return !ContainsReference(fixture.SceneEntities, marker);
             };
             int ticks = 0;
@@ -225,7 +237,10 @@ namespace KingmakerGunslinger.RuntimeTesting
             {
                 release = InstallKytonVisibleNarrative(game, out visible);
                 if (KytonCleanupControl == "iterator-narrative-setup-fault")
+                {
+                    game.UI.Common.DialogUIManager.Dialog.GetComponent<CanvasGroup>().alpha = 0.35f;
                     throw new InvalidOperationException("Controlled observer setup failure after native panel acquisition.");
+                }
                 WithKytonTeardownObservation(() =>
                 {
                     _kytonObserveDestroyerTick = destroyer => { if (ReferenceEquals(destroyer, game.EntityDestroyer)) ticks++; };
@@ -251,16 +266,25 @@ namespace KingmakerGunslinger.RuntimeTesting
                 }, released => Sprint25Check("kyton-daylight-narrative-observer-released", released,
                     new JObject { ["released"] = released }, "Both independent native teardown observers release."));
             }
+            catch (Exception error) { initiatingFailure = error; throw; }
             finally
             {
                 if (!handedOff)
                 {
                     holding = false;
-                    bool settled = TryReleaseKytonControlUi();
+                    bool settled = false;
+                    Exception cleanupError = null;
+                    try { settled = TryReleaseKytonControlUi(); }
+                    catch (Exception error) { cleanupError = error; }
                     Sprint25Check("kyton-daylight-control-acquisition-unwound",
                         settled && (visible == null || !visible()), new JObject {
-                            ["independentUiAndMarkerReleased"] = settled, ["panelStillVisible"] = visible?.Invoke() ?? false },
-                        "An observer setup interruption leaves the exact control panel and marker independently accounted for.");
+                            ["independentUiAndMarkerReleased"] = settled, ["panelStillVisible"] = visible?.Invoke() ?? false,
+                            ["markerRetired"] = !ContainsReference(fixture.SceneEntities, marker),
+                            ["unownedPanelAlpha"] = game.UI.Common.DialogUIManager.Dialog.GetComponent<CanvasGroup>()?.alpha,
+                            ["cleanupError"] = cleanupError?.Message },
+                        "The native panel and marker each retain their own cleanup outcome.");
+                    if (cleanupError != null)
+                        throw initiatingFailure == null ? cleanupError : new AggregateException(initiatingFailure, cleanupError);
                 }
             }
         }

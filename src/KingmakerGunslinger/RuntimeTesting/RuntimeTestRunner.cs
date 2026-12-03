@@ -21992,23 +21992,35 @@ namespace KingmakerGunslinger.RuntimeTesting
             ExpandedSummoningRuleCapture.Clear();
             UnitEntityData[] before = ExpandedSummoningKmgUnitsIn(caster.HoldingState);
             RequireCastContext();
+            var owned = new List<UnitEntityData>();
+            AbilityData cast = null;
+            var priorCapture = _kytonCastSummonCaptured;
             caster.Descriptor.AddFact(ability);
             try
             {
                 RequireCastContext();
-                ExecuteExpandedSummoningRuntimeAbility(caster, ability,
-                    variant.ParentTier);
+                if (kytonFixture != null)
+                    _kytonCastSummonCaptured = rule =>
+                    {
+                        var unit = rule.SummonedUnit;
+                        if (cast == null || !ReferenceEquals(rule.Initiator, caster) ||
+                            !ReferenceEquals(rule.Context?.SourceAbilityContext?.Ability, cast) ||
+                            !ReferenceEquals(unit.Blueprint, expected) || before.Contains(unit) || owned.Contains(unit)) return;
+                        owned.Add(unit);
+                        if (!kytonFixture.Created.Contains(unit)) kytonFixture.Created.Add(unit);
+                        kytonFixture.KytonObserveCapturedSummon?.Invoke(rule);
+                    };
+                ExecuteExpandedSummoningRuntimeAbility(caster, ability, variant.ParentTier,
+                    new TargetWrapper(caster.Position), true, requireContext: kytonFixture == null ? null : (Action)RequireCastContext,
+                    captureCast: data => cast = data);
             }
             finally
             {
-                if (kytonFixture != null)
-                    foreach (var unit in ExpandedSummoningRuleCapture.Where(value => value != null &&
-                        ReferenceEquals(value.Blueprint, expected) && !before.Contains(value)).ToArray())
-                        if (!kytonFixture.Created.Contains(unit)) kytonFixture.Created.Add(unit);
+                _kytonCastSummonCaptured = priorCapture;
                 if ((kytonFixture == null || CanUseKytonFixtureWorld(kytonFixture)) && caster.Descriptor.HasFact(ability))
                     caster.Descriptor.RemoveFact(ability);
             }
-            UnitEntityData[] units = ExpandedSummoningRuleCapture.ToArray();
+            UnitEntityData[] units = kytonFixture == null ? ExpandedSummoningRuleCapture.ToArray() : owned.ToArray();
             RequireCastContext();
             Game.Instance.EntityCreator.Tick();
             RequireCastContext();
@@ -22020,7 +22032,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                 // second (the same two witnesses as the mechanical run).
                 UnitEntityData[] appeared = ExpandedSummoningKmgUnitsIn(caster.HoldingState)
                     .Where(value => !before.Any(prior => ReferenceEquals(prior, value))).ToArray();
-                if (units.Length < 1 && appeared.Length >= 1 &&
+                if (kytonFixture == null && units.Length < 1 && appeared.Length >= 1 &&
                     appeared.All(value => ReferenceEquals(value.Blueprint, expected)))
                 {
                     _expandedSummoningLastAbilityExecution += ";capturedBy=state;ruleCaptured=0";
@@ -22273,6 +22285,8 @@ namespace KingmakerGunslinger.RuntimeTesting
             if (!unit.Destroyed) unit.Destroy();
         }
 
+        private static Action<RuleSummonUnit> _kytonCastSummonCaptured;
+
         private static void ExpandedSummoningRuleCapturePostfix(
             RuleSummonUnit __instance)
         {
@@ -22281,6 +22295,7 @@ namespace KingmakerGunslinger.RuntimeTesting
             if (ExpandedSummoningRuleCapture.Count == 0)
                 ExpandedSummoningRuleDurationCapture.Clear();
             ExpandedSummoningRuleCapture.Add(__instance.SummonedUnit);
+            _kytonCastSummonCaptured?.Invoke(__instance);
             ExpandedSummoningRuleDurationCapture.Add(
                 new ExpandedSummoningDurationCapture
                 {
@@ -23169,8 +23184,10 @@ namespace KingmakerGunslinger.RuntimeTesting
         private static void ExecuteExpandedSummoningRuntimeAbility(
             UnitEntityData caster, BlueprintAbility ability, int spellLevel,
             TargetWrapper target, bool overrideSpellParameters,
-            UnitEntityData synchronousEffectTarget = null)
+            UnitEntityData synchronousEffectTarget = null, Action requireContext = null,
+            Action<AbilityData> captureCast = null)
         {
+            requireContext?.Invoke();
             _expandedSummoningLastAbilityExecution = "ability=" +
                 (ability == null ? "<null>" : ability.name) + ";entered=False";
             Ability granted = caster.Descriptor.Abilities.GetAbility(ability);
@@ -23186,6 +23203,8 @@ namespace KingmakerGunslinger.RuntimeTesting
                 InterruptExpandedSummoningFixtureCommands(caster);
             }
             var data = new AbilityData(granted);
+            captureCast?.Invoke(data);
+            requireContext?.Invoke();
             UnitUseAbility command;
             var cutsceneParameters = new Kingmaker.AreaLogic.Cutscenes
                 .CutsceneParametersContext();
@@ -23197,10 +23216,14 @@ namespace KingmakerGunslinger.RuntimeTesting
                     ability.name + ";available=" + data.IsAvailable +
                     ";canStart=" + command.CanStart + ";canTarget=" +
                     data.CanTarget(target) + ".");
+            requireContext?.Invoke();
             command.IgnoreCooldown(TimeSpan.Zero);
+            requireContext?.Invoke();
             if (overrideSpellParameters) caster.Commands.Run(command);
             else command.Init(caster);
+            requireContext?.Invoke();
             command.Start();
+            requireContext?.Invoke();
             if (!command.IsRunning)
             {
                 bool immediateSuccess = !overrideSpellParameters &&
@@ -23233,7 +23256,9 @@ namespace KingmakerGunslinger.RuntimeTesting
                         targetUnit.Descriptor.State.IsConscious) + ".");
             }
             if (command.Animation != null) command.Animation.IsActed = true;
+            requireContext?.Invoke();
             command.Tick();
+            requireContext?.Invoke();
             if (!string.Equals(command.Result.ToString(), "Success",
                 StringComparison.Ordinal) || command.ExecutionProcess == null)
                 throw new InvalidOperationException(
@@ -23241,7 +23266,10 @@ namespace KingmakerGunslinger.RuntimeTesting
                     ability.name + ".");
             for (int tick = 0; tick < 5000 &&
                 !command.ExecutionProcess.IsEnded; tick++)
+            {
                 command.ExecutionProcess.Tick();
+                requireContext?.Invoke();
+            }
             bool endedAfterSynchronousTicks = command.ExecutionProcess.IsEnded;
             bool detachedRealTimeDelivery = false;
             int synchronousNativeEffects = 0;
@@ -23279,7 +23307,10 @@ namespace KingmakerGunslinger.RuntimeTesting
                     "The native Expanded Summoning process did not end: " +
                     ability.name + ".");
             if (command.Animation != null)
+            {
                 FinishExpandedSummoningAnimation(command.Animation);
+                requireContext?.Invoke();
+            }
             if (detachedRealTimeDelivery)
             {
                 _expandedSummoningLastAbilityExecution = "ability=" +
@@ -23292,7 +23323,11 @@ namespace KingmakerGunslinger.RuntimeTesting
                 InterruptExpandedSummoningFixtureCommands(caster);
                 return;
             }
-            if (!command.IsFinished) command.Tick();
+            if (!command.IsFinished)
+            {
+                command.Tick();
+                requireContext?.Invoke();
+            }
             if (!command.IsFinished) throw new InvalidOperationException(
                 "The Expanded Summoning command did not finish: " +
                 ability.name + ".");

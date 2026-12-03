@@ -45,7 +45,8 @@ namespace KingmakerGunslinger.RuntimeTesting
                 motion ? new[] { "glabrezu", "vrock", "babau", "hezrou", "barbed-devil", "bone-devil", "lillend-azata" } : new[] { "nalfeshnee" };
             try
             {
-                if (cleanupControl == "overhaul-residual-ownership" || cleanupControl == "overhaul-residual-callback")
+                if (cleanupControl == "overhaul-residual-ownership" || cleanupControl == "overhaul-residual-callback" ||
+                    cleanupControl == "overhaul-residual-census" || cleanupControl == "overhaul-residual-setup-fault")
                 {
                     foreach (int frame in ReviewInfernalBodies34(fixture)) yield return frame;
                     yield break;
@@ -67,7 +68,10 @@ namespace KingmakerGunslinger.RuntimeTesting
                     }
                     else
                     {
-                        owner = CastExpandedSummoningOwnTier(fixture, key); owned.Add(owner);
+                        owner = cleanupControl == "overhaul-cast-input"
+                            ? ObserveKytonCastAcquisition(fixture, () => CastExpandedSummoningOwnTier(fixture, key))
+                            : CastExpandedSummoningOwnTier(fixture, key);
+                        owned.Add(owner);
                         Sprint28SetBrainActivePreservingActions(owner, false);
                     }
                     owner.Commands.InterruptAll(command => true); owner.Commands.RemoveFinishedAndUpdateQueue();

@@ -113,6 +113,8 @@ namespace KingmakerGunslinger.RuntimeTesting
                 _activeControllers!=null && Controllers(_game).Select((value,index)=>
                     ReferenceEquals(value,_activeControllers[index])).All(value=>value) &&
                 _game.SelectedAbilityHandler!=null && _game.ClickEventsController!=null &&
+                (_kytonFixture == null || ReferenceEquals(_game.SelectedAbilityHandler,
+                    _game.DefaultPointerController?.GetHandler<Kingmaker.Controllers.Clicks.Handlers.ClickWithSelectedAbilityHandler>())) &&
                 ReferenceEquals(_game.ClickEventsController,_game.DefaultPointerController) &&
                 Stack.Count!=0 && Stack.Peek().Type==GameModeType.Default &&
                 ReferenceEquals(Stack.Peek().GetController<Kingmaker.Controllers.Clicks.PointerController>(),_game.DefaultPointerController); } }
@@ -155,7 +157,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                     ["same"]=_activeControllers!=null && ReferenceEquals(actualControllers[index],_activeControllers[index]) })) };
             }
             internal Cleanup2NativeDefaultScope(RuntimeTestRunner runner, ExpandedSummoningCorrectionFixture fixture,
-                string purpose, Func<bool> sourceContext = null)
+                string purpose)
             {
                 _runner=runner;_game=Game.Instance;_purpose=purpose;
                 _kytonFixture=runner._kytonProfileRequiresOwnedWorld ? fixture : null;
@@ -175,7 +177,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                     ["immediateBoundary"]=ImmediateBoundary(_game),
                     ["kytonSourceContext"]=_kytonFixture == null ||
                         (KytonFixtureWorldCurrent(_kytonFixture) && KytonRecoveryInputAvailable(_game) &&
-                            ((sourceContext ?? _kytonFixture.ComparisonTeardownModeCurrent ??
+                            ((_kytonFixture.ComparisonTeardownModeCurrent ??
                                 _kytonFixture.SharedRecoveryModeCurrent)?.Invoke() ?? false)) };
                 bool admitted=admission.Properties().All(value=>(bool)value.Value);
                 admission["mode"]=_game.CurrentMode.ToString();
@@ -205,6 +207,10 @@ namespace KingmakerGunslinger.RuntimeTesting
                     }
                     _activeCounts=((int[])Counts.GetValue(_game)).ToArray();
                     _activeControllers=Controllers(_game);
+                    if (_kytonFixture != null && _owned != null &&
+                        _owned.GetController<Kingmaker.Controllers.Clicks.PointerController>() is Kingmaker.Controllers.Clicks.PointerController pointer)
+                        _activeControllers[Array.IndexOf(PublicControllers, "SelectedAbilityHandler")] =
+                            pointer.GetHandler<Kingmaker.Controllers.Clicks.Handlers.ClickWithSelectedAbilityHandler>();
                     if(!Current) throw new InvalidOperationException("Native Default pointer/selected-ability controllers are absent.");
                     var kytonOwnership = runner._kytonComparisonMode;
                     _nativeTicks=runner._sprint25Clock.AllowOwnedNativeDefault(() =>
@@ -337,13 +343,11 @@ namespace KingmakerGunslinger.RuntimeTesting
                 if (_kytonFixture == null || !KytonFixtureWorldCurrent(_kytonFixture) ||
                     _clock.Pulses != _manualPulses || !ImmediateBoundary(_game) ||
                     !KytonLeaseInputCurrent) return false;
-                bool PhaseContextReturnedAfterPop() => _ownedModeWithdrawn &&
-                    ((_kytonFixture.ComparisonTeardownModeCurrent ?? _kytonFixture.SharedRecoveryModeCurrent)?.Invoke() ?? false);
-                if (!NativeIntakeModeCurrent() && !PhaseContextReturnedAfterPop())
+                if (!NativeIntakeModeCurrent())
                 {
                     if (_ownedModeWithdrawn || !NativeRollbackAllowed() || !RestoreNativeMode()) return false;
                 }
-                if (!KytonOriginalContextCurrent && !PhaseContextReturnedAfterPop()) return false;
+                if (!KytonOriginalContextCurrent) return false;
                 if (!_closed) ReleaseLocalLease();
                 _kytonFixture.TeardownNativeModeCurrent = null;
                 return true;
@@ -351,8 +355,8 @@ namespace KingmakerGunslinger.RuntimeTesting
         }
 
         private Cleanup2NativeDefaultScope Cleanup2EnterNativeDefault(ExpandedSummoningCorrectionFixture fixture,
-            string purpose, Func<bool> sourceContext = null)
-        { return new Cleanup2NativeDefaultScope(this, fixture, purpose, sourceContext); }
+            string purpose)
+        { return new Cleanup2NativeDefaultScope(this, fixture, purpose); }
 
         private IEnumerable<int> ReviewSummonCleanup2ElementalPresentation(ExpandedSummoningCorrectionFixture fixture,Spellbook book)
         {

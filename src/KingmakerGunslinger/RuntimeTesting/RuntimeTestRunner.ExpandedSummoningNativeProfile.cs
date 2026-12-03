@@ -168,7 +168,15 @@ namespace KingmakerGunslinger.RuntimeTesting
             if (_kytonProfileRequiresOwnedWorld && !TryIdentifyKytonProfileWorld(game))
                 throw new KytonProfileWorldRefused("native first-area admission");
             if (!ExpandedSummoningNativeProfilePolicy.ReadyForMechanics(baseLoaded, exactArea, loadedState, mainPresent, partyState))
+            {
+                if (_kytonProfileRequiresOwnedWorld && _kytonProfileResetContext == null)
+                {
+                    var reset = Cleanup2NativeDefaultScope.CaptureSharedMode(game,
+                        () => Cleanup2NoNarrativeOverlay(record: false), out _);
+                    if (reset()) _kytonProfileResetContext = reset;
+                }
                 throw new InvalidOperationException("Native first-level world/party was not registered exactly.");
+            }
         }
 
         private void PollExpandedSummoningNativeProfile()
@@ -340,7 +348,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                 {
                     bool ready = (_kytonDeferredModeFixture == null && _kytonNativeDefaultRecovery == null) ||
                         PollKytonModeRecovery();
-                    if (ready && _kytonQueuedRetirement != null && !PollKytonQueuedTargetControl()) return;
+                    if (ready && _kytonQueuedRetirement != null) ready = PollKytonQueuedTargetControl();
                     if (ready && TryReleaseKytonControlUi() && TryResetSummoningProfileNativeWorld()) return;
                     else
                     {
@@ -430,6 +438,11 @@ namespace KingmakerGunslinger.RuntimeTesting
                                 ObserveKytonIdleDialogNativeExit(game);
                                 ArmKytonIdleDialogAtIntake(game);
                             }
+                            else if (KytonCleanupControl == "overhaul-lease-modal-intake" ||
+                                KytonCleanupControl == "overhaul-lease-pop-input" ||
+                                KytonCleanupControl == "overhaul-lease-push-input" ||
+                                KytonCleanupControl == "overhaul-terminal-dialog-input")
+                                HoldKytonEmptyDialogForLeaseControl(game);
                             _kytonSharedStartupMode = Cleanup2NativeDefaultScope.CaptureSharedMode(game,
                                 () => Cleanup2NoNarrativeOverlay(record: false), out _kytonSharedStartupInput,
                                 KytonCleanupControl == "overhaul-idle-dialog-intake" ? ObserveKytonSharedIntakeOwnership : (Action<JObject>)null);
@@ -438,6 +451,8 @@ namespace KingmakerGunslinger.RuntimeTesting
                             _summoningProfileStage = 4;
                             if (KytonCleanupControl == "overhaul-startup-narrative")
                                 InstallKytonSharedStartupNarrativeControl(game);
+                            if (KytonCleanupControl == "overhaul-terminal-dialog-input")
+                                ObserveKytonTerminalDialogInput(game);
                             if (!_kytonSharedStartupMode())
                                 throw new KytonProfileWorldRefused("shared native context admission");
                             bool complete = KytonCleanupControl == "overhaul-startup-input" ||
@@ -916,7 +931,8 @@ namespace KingmakerGunslinger.RuntimeTesting
             _kytonResetPending = _kytonProfileLoadDispatched;
             _kytonRecoveryDeadline = KytonCleanupControl == "overhaul-startup-expiry"
                 ? Math.Min(_request.TimeoutSeconds, _summoningProfileClock.Elapsed.TotalSeconds + 1.5)
-                : KytonCleanupControl == "overhaul-idle-dialog-intake"
+                : KytonCleanupControl == "overhaul-idle-dialog-intake" ||
+                    KytonCleanupControl == "overhaul-terminal-dialog-input"
                 ? Math.Min(_request.TimeoutSeconds, _summoningProfileClock.Elapsed.TotalSeconds + 3)
                 : _request.TimeoutSeconds;
             _summoningProfileStage = 7;
@@ -1025,6 +1041,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                 Attempt("control-owned UI", () => TryReleaseKytonControlUi());
                 Attempt("control-owned intake Dialog", () => _kytonReleaseIntakeDialogAtTerminal?.Invoke());
                 Attempt("idle Dialog observer", () => _kytonReleaseIdleDialogObserver?.Invoke());
+                Attempt("empty Dialog control hook", () => _kytonReleaseEmptyDialogHold?.Invoke());
                 bool recoveryPending = _kytonResetPending || _kytonDeferredModeFixture != null ||
                     _kytonNativeDefaultRecovery != null || _kytonQueuedRetirement != null || _kytonReleaseControlUi != null;
                 bool mayRetirePreset = false;
