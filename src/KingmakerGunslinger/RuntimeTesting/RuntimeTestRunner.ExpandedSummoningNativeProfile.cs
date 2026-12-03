@@ -542,8 +542,12 @@ namespace KingmakerGunslinger.RuntimeTesting
                 _summoningProfileFailure = error.ToString();
                 if (_kytonProfileLoadDispatched)
                 {
-                    BeginSummoningProfileReset();
-                    return;
+                    try
+                    {
+                        BeginSummoningProfileReset();
+                        return;
+                    }
+                    catch (Exception reset) { _summoningProfileFailure += "\nreset: " + reset; }
                 }
                 FinishSummoningNativeProfile(false);
             }
@@ -677,6 +681,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                 _summoningProfileMenuDetached = false;
                 if (_summoningProfileActor != null) UnityEngine.Object.Destroy(_summoningProfileActor);
                 if (_summoningProfilePreset != null) UnityEngine.Object.Destroy(_summoningProfilePreset);
+                _summoningProfileEvidence["retainedPresetAfterWorldInterruption"] = false;
             }
             finally
             {
