@@ -887,11 +887,9 @@ namespace KingmakerGunslinger.RuntimeTesting
         private void BeginSummoningProfileReset()
         {
             if (_kytonDeferredModeFixture != null || _kytonNativeDefaultRecovery != null ||
-                (_kytonProfileResetContext != null && !_kytonProfileResetContext()) ||
                 _kytonAfterBlockedRecoveryPoll != null)
             {
-                _summoningProfileStage = 7;
-                WriteLifecycleStage("kyton-native-mode-recovery");
+                WaitForKytonProfileContext();
                 return;
             }
             if(_cleanup2OriginalController.HasValue && !_cleanup2ConsoleRestored)
@@ -902,9 +900,20 @@ namespace KingmakerGunslinger.RuntimeTesting
             }
             ResetSummoningProfileNativeWorld();
         }
+        private void WaitForKytonProfileContext()
+        {
+            _summoningProfileStage = 7;
+            WriteLifecycleStage("kyton-native-mode-recovery");
+        }
+
         private void ResetSummoningProfileNativeWorld()
         {
             if (TryResetSummoningProfileNativeWorld()) return;
+            if (_kytonProfileResetContext != null)
+            {
+                WaitForKytonProfileContext();
+                return;
+            }
             if (_kytonProfileLoadDispatched)
                 _summoningProfileFailure += "\nNative world reset refused because the admitted Kyton world is no longer current.";
             FinishSummoningNativeProfile(false);

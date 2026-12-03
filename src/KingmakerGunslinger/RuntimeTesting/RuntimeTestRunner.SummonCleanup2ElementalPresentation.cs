@@ -238,7 +238,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                 try
                 {
                     RestoreNativeMode();
-                    if (restorePause && _game.IsPaused != _paused)
+                    if (restorePause && (_kytonFixture == null || _game.IsPaused != _paused))
                     {
                         if (_kytonFixture != null && !KytonOriginalContextCurrent)
                         {
