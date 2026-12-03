@@ -466,13 +466,16 @@ namespace KmgLoaderCompatHarness
             SilenceArea();
             Game.Instance.IsPaused = true;
             var owner = Game.Instance.Player.MainCharacter.Value;
-            var oracle = Blueprint<BlueprintCharacterClass>("32c02466b2364c8a906e6e4761175099");
+            bool spiritWarden = mode == "provider-v24-spirit-warden-reparented-wrapper";
+            var oracle = Blueprint<BlueprintCharacterClass>(spiritWarden
+                ? "6b1d00511e824f0fbc27ec8f54b8edb2" : "32c02466b2364c8a906e6e4761175099");
             Level(owner, oracle, 2);
             if (owner.Descriptor.Progression.CharacterLevel % 2 != 0) Level(owner, oracle, 1);
             owner.Stats.Charisma.BaseValue = 18;
+            owner.Stats.Wisdom.BaseValue = 18;
             var source = Blueprint<BlueprintFeature>(TurnChannelFixture.TwoWrappersGrant);
-            var heal = Blueprint<BlueprintAbility>(TurnChannelFixture.OracleHeal);
-            var harm = Blueprint<BlueprintAbility>("0013d37dd8b247b496cfe4c5853e4cf6");
+            var heal = Blueprint<BlueprintAbility>(spiritWarden ? TurnChannelFixture.SpiritWardenPositive : TurnChannelFixture.OracleHeal);
+            var harm = spiritWarden ? heal : Blueprint<BlueprintAbility>("0013d37dd8b247b496cfe4c5853e4cf6");
             var pool = heal.GetComponent<AbilityResourceLogic>().RequiredResource;
             var replacement = Blueprint<BlueprintAbility>(TurnChannelFixture.ReplacementWrapper);
             var parent = source.GetComponent<AddFacts>().Facts.OfType<BlueprintAbility>()
@@ -486,11 +489,12 @@ namespace KmgLoaderCompatHarness
             var replacementGrant = owner.Descriptor.Abilities.GetAbility(replacement);
             var directGrant = owner.Descriptor.Abilities.GetAbility(heal);
             bool earlyParent = mode == "provider-v23-reparented-wrapper-before-public-with-direct";
-            bool reparented = earlyParent || mode.StartsWith("provider-v20-", StringComparison.Ordinal);
+            bool reparented = spiritWarden || earlyParent || mode.StartsWith("provider-v20-", StringComparison.Ordinal);
             bool expectDirect = earlyParent || mode == "provider-v20-reparented-wrapper-with-direct";
             var row = new JObject { ["publicWrapper"] = parent.AssetGuid, ["replacementWrapper"] = replacement.AssetGuid,
                 ["donorParent"] = heal.Parent.AssetGuid, ["directAcquired"] = directGrant != null,
-                ["oldWrapperRemoved"] = owner.Descriptor.Abilities.GetAbility(removed) == null, ["reparentBeforeRegister"] = earlyParent };
+                ["oldWrapperRemoved"] = owner.Descriptor.Abilities.GetAbility(removed) == null,
+                ["reparentBeforeRegister"] = spiritWarden || earlyParent, ["nativeDonor"] = harm.AssetGuid, ["pool"] = pool.AssetGuid };
             result["rejectedSibling"] = row;
             if (mode == "provider-v21-wrapper-also-declared-by-unowned-feature" || mode == "provider-v22-wrapper-on-unowned-paired-feature")
             {

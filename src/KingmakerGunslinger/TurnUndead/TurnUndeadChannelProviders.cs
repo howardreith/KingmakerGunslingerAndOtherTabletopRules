@@ -107,9 +107,6 @@ namespace KingmakerGunslinger.TurnUndead
         internal bool CotwBaseRegistration { get; set; }
         internal Dictionary<BlueprintAbility, HashSet<string>> SavedWrapperDonors { get; } =
             new Dictionary<BlueprintAbility, HashSet<string>>();
-        internal Dictionary<BlueprintAbility, string> ArchivedHealForms { get; } =
-            new Dictionary<BlueprintAbility, string>();
-        internal List<TurnUndeadArchivedPair> ArchivedPairs { get; } = new List<TurnUndeadArchivedPair>();
         internal HashSet<string> DormantSharedDirectDonors { get; } = new HashSet<string>(StringComparer.Ordinal);
         internal BlueprintCharacterClass StockDcClass { get; set; }
         internal StatType StockDcStat { get; set; }
@@ -260,31 +257,19 @@ namespace KingmakerGunslinger.TurnUndead
 
         internal bool Watches(BlueprintFact fact)
         {
-            var paths = Representations.Concat(ArchivedPairs.Where(pair => pair.Harm == this)
-                .SelectMany(pair => pair.Heal.Representations));
-            return paths.Any(path => path.Donor == fact || path._wrappers.Contains(fact as BlueprintAbility) ||
+            return Representations.Any(path => path.Donor == fact || path._wrappers.Contains(fact as BlueprintAbility) ||
                 path.Source == fact || path.RequiredFacts.Contains(fact as BlueprintUnitFact));
-        }
-
-        internal TurnUndeadArchivedPair FindArchivedPair(UnitDescriptor unit)
-        {
-            if (unit == null) return null;
-            var witnessed = ArchivedPairs.Where(pair => pair.IsWitnessedBy(unit)).Take(2).ToArray();
-            return witnessed.Length == 1 ? witnessed[0] : null;
         }
 
         internal BlueprintAbility VisibleMenu(UnitDescriptor unit, out Ability wrapperFact)
         {
-            var pair = FindArchivedPair(unit);
-            if (pair != null)
-                return pair.VisibleMenu(unit, out wrapperFact);
             var menu = FindLocalMenu(unit, out wrapperFact, funded: true);
             if (menu != null || Direct != null && FindDonor(unit, out _, TurnUndeadChannelAccess.CanCastDonor) != null)
                 return menu;
             return FindLocalMenu(unit, out wrapperFact, funded: false);
         }
 
-        internal BlueprintAbility FindLocalMenu(UnitDescriptor unit, out Ability wrapperFact, bool funded)
+        private BlueprintAbility FindLocalMenu(UnitDescriptor unit, out Ability wrapperFact, bool funded)
         {
             wrapperFact = null;
             Predicate<AbilityData> accept;
@@ -292,7 +277,7 @@ namespace KingmakerGunslinger.TurnUndead
             else accept = TurnUndeadChannelAccess.DonorVisible;
             foreach (var form in MenuForms)
             {
-                if (!IsPublished(form) || ArchivedHealForms.ContainsKey(form.Value)) continue;
+                if (!IsPublished(form)) continue;
                 var donor = FindDonor(unit, out _, accept, form.Key);
                 if (donor == null) continue;
                 wrapperFact = donor.Fact;
@@ -301,12 +286,8 @@ namespace KingmakerGunslinger.TurnUndead
             return null;
         }
 
-        internal bool IsDirectVisible(UnitDescriptor unit)
-        {
-            var pair = FindArchivedPair(unit);
-            return (pair == null || pair.Harm == this) &&
-                FindDirectDonor(unit, out _, TurnUndeadChannelAccess.DonorVisible) != null;
-        }
+        internal bool IsDirectVisible(UnitDescriptor unit) =>
+            FindDonor(unit, out _, TurnUndeadChannelAccess.DonorVisible) != null;
 
         internal bool IsMenu(BlueprintAbility ability)
         {
@@ -358,15 +339,8 @@ namespace KingmakerGunslinger.TurnUndead
             FindLearnedDonor(caster, out representation, accept, menu, requireFacts: true);
 
         internal AbilityData FindDirectDonor(UnitDescriptor caster, out TurnUndeadChannelRoute representation,
-            Predicate<AbilityData> accept = null, bool requireFacts = true)
-        {
-            var donor = FindLearnedDonor(caster, out representation, accept, null, requireFacts);
-            if (donor != null) return donor;
-            var pair = FindArchivedPair(caster);
-            return pair?.Harm == this
-                ? pair.Heal.FindLearnedDonor(caster, out representation, accept, null, requireFacts)
-                : null;
-        }
+            Predicate<AbilityData> accept = null, bool requireFacts = true) =>
+            FindLearnedDonor(caster, out representation, accept, null, requireFacts);
 
         private AbilityData FindLearnedDonor(UnitDescriptor caster, out TurnUndeadChannelRoute representation,
             Predicate<AbilityData> accept, BlueprintAbility menu, bool requireFacts)
@@ -400,51 +374,6 @@ namespace KingmakerGunslinger.TurnUndead
         {
             return (feature?.GetComponents<AddFacts>() ?? Enumerable.Empty<AddFacts>()).Where(grant => grant.Facts != null)
                 .SelectMany(grant => grant.Facts).OfType<BlueprintAbility>().Distinct();
-        }
-    }
-
-    // A native slot can attest which previously issued shared form this owner had.
-    // The witness never supplies a donor, ownership, or permission for a command.
-    internal sealed class TurnUndeadArchivedPair
-    {
-        internal TurnUndeadArchivedPair(TurnUndeadChannelRoute harm, TurnUndeadChannelRoute heal, BlueprintAbility child)
-        {
-            Harm = harm;
-            Heal = heal;
-            Child = child;
-        }
-
-        internal TurnUndeadChannelRoute Harm { get; }
-        internal TurnUndeadChannelRoute Heal { get; }
-        internal BlueprintAbility Child { get; }
-
-        internal bool IsWitnessedBy(UnitDescriptor unit)
-        {
-            var feat = TurnUndeadModule.Blueprints?.Feat;
-            var grant = feat == null ? null : unit.GetFact(feat)?.SelectComponents<TurnUndeadChannelGrant>()
-                .FirstOrDefault(component => component.Action == Harm.Direct);
-            return grant?.ArchivedHealChild == Child.AssetGuid || HasArchivedPin(unit);
-        }
-
-        internal bool HasArchivedPin(UnitDescriptor unit)
-        {
-            var origin = Child.Parent;
-            return origin != null && unit.Unit?.UISettings?.Slots?.OfType<MechanicActionBarSlotAbility>().Any(slot =>
-            {
-                var action = slot.Ability;
-                return action?.Blueprint == Child && action.SourceItem == null &&
-                    (action.ConvertedFrom?.Blueprint ?? action.Fact?.Blueprint) == origin;
-            }) == true;
-        }
-
-        internal BlueprintAbility VisibleMenu(UnitDescriptor unit, out Ability wrapper)
-        {
-            var menu = Harm.FindLocalMenu(unit, out wrapper, funded: true) ??
-                Heal.FindLocalMenu(unit, out wrapper, funded: true);
-            if (menu != null || Harm.FindDirectDonor(unit, out _, TurnUndeadChannelAccess.CanCastDonor) != null)
-                return menu;
-            return Harm.FindLocalMenu(unit, out wrapper, funded: false) ??
-                Heal.FindLocalMenu(unit, out wrapper, funded: false);
         }
     }
 
@@ -784,9 +713,6 @@ namespace KingmakerGunslinger.TurnUndead
         [JsonProperty]
         private Fact m_AppliedFact;
 
-        [JsonProperty]
-        internal string ArchivedHealChild { get; private set; }
-
         internal BlueprintAbility Action { get { return _action; } }
 
         internal void Configure(TurnUndeadChannelRoute route)
@@ -804,10 +730,7 @@ namespace KingmakerGunslinger.TurnUndead
 
         public void OnAreaLoadingComplete()
         {
-            if (!Fact.Active || !Fact.IsTurnedOn) return;
-            var pair = Route.FindArchivedPair(Owner);
-            if (pair?.Harm == Route) ArchivedHealChild = pair.Child.AssetGuid;
-            Reconcile();
+            if (Fact.Active && Fact.IsTurnedOn) Reconcile();
         }
 
         public void HandleUnitGainFact(Fact fact) { OnSourceChange(fact); }

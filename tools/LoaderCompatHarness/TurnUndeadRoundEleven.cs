@@ -26,6 +26,8 @@ namespace KmgLoaderCompatHarness
 {
     internal static partial class TurnChannelFixture
     {
+        internal const string SpiritWardenPositive = "d2d8193d87fa4e5a830516d9c009347a";
+        internal const string SpiritWardenOriginalWrapper = "68b9675d27a8471a94b7b312024eabef";
         internal const string ApiPairHeal = "581a2559e9b1495db97e9ff0839fb203";
         internal const string ApiPairHarm = "581a2559e9b1495db97e9ff0839fb204";
         internal const string ExtraPairHarm = "c2d7e09fb9484d09932e62b6ed8339d1";
@@ -67,6 +69,7 @@ namespace KmgLoaderCompatHarness
                 case "provider-v20-reparented-wrapper":
                 case "provider-v20-reparented-wrapper-with-direct":
                 case "provider-v21-wrapper-also-declared-by-unowned-feature":
+                case "provider-v24-spirit-warden-reparented-wrapper":
                 case "provider-v23-reparented-wrapper-before-public-with-direct":
                 case "provider-v22-wrapper-on-unowned-paired-feature":
                 case "provider-v12-unrestricted-grants":
@@ -118,6 +121,13 @@ namespace KmgLoaderCompatHarness
                 case "provider-v22-unlisted-api-secondary-direct-heal-acquire":
                 case "provider-v22-unlisted-api-secondary-direct-heal-read":
                 case "provider-v23-unlisted-api-secondary-direct-heal-rejected-read":
+                case "provider-v24-unlisted-third-pin-write":
+                case "provider-v24-unlisted-direct-only-write":
+                case "provider-v24-unlisted-third-pin-read":
+                case "provider-v24-unlisted-direct-only-dormant-read":
+                case "provider-v24-unlisted-rejected-harm-donor-named-heal-read":
+                case "provider-v24-unlisted-rejected-harm-shared-direct-read":
+                case "provider-v24-unlisted-moved-public-harm-with-third-read":
                     InstallRoundElevenPair(__instance);
                     break;
                 case "provider-v11-extra-write":
@@ -138,10 +148,12 @@ namespace KmgLoaderCompatHarness
         {
             if (library.BlueprintsByAssetId.ContainsKey(ScopedWrapper)) return;
             var template = (BlueprintFeature)library.BlueprintsByAssetId[ClericSource];
-            var heal = (BlueprintAbility)library.BlueprintsByAssetId[OracleHeal];
-            var wrapper = CloneWrapper(library, heal.Parent, heal, ScopedWrapper);
+            bool spiritWarden = roundElevenMode == "provider-v24-spirit-warden-reparented-wrapper";
+            var heal = (BlueprintAbility)library.BlueprintsByAssetId[spiritWarden ? SpiritWardenPositive : OracleHeal];
+            var nativeParent = spiritWarden ? (BlueprintAbility)library.BlueprintsByAssetId[SpiritWardenOriginalWrapper] : heal.Parent;
+            var wrapper = CloneWrapper(library, nativeParent, heal, ScopedWrapper);
             var permission = Add(library, ScriptableObject.CreateInstance<BlueprintFeature>(), ReviewPermission);
-            var original = FindCotwEntry(CotwRegistry(), heal, "PositiveHeal");
+            var original = FindCotwEntry(CotwRegistry(), heal, spiritWarden ? "PositiveHarm" : "PositiveHeal");
             var pool = heal.GetComponent<AbilityResourceLogic>().RequiredResource;
             if (roundElevenMode == "provider-v12-unrestricted-grants")
             {
@@ -185,18 +197,18 @@ namespace KmgLoaderCompatHarness
 
             bool unownedPaired = roundElevenMode == "provider-v22-wrapper-on-unowned-paired-feature";
             bool unownedDeclaration = unownedPaired || roundElevenMode == "provider-v21-wrapper-also-declared-by-unowned-feature";
-            if (unownedDeclaration || roundElevenMode == "provider-v19-moved-named-wrapper-keeps-public-parent" ||
+            if (spiritWarden || unownedDeclaration || roundElevenMode == "provider-v19-moved-named-wrapper-keeps-public-parent" ||
                 roundElevenMode.StartsWith("provider-v20-reparented-wrapper", StringComparison.Ordinal) ||
                 roundElevenMode == "provider-v23-reparented-wrapper-before-public-with-direct")
             {
-                var originalParent = heal.Parent;
+                var originalParent = nativeParent;
                 var replacement = CloneWrapper(library, originalParent, heal, ReplacementWrapper);
                 var roots = roundElevenMode.EndsWith("-with-direct", StringComparison.Ordinal)
                     ? new[] { originalParent, replacement, heal } : new[] { originalParent, replacement };
                 var source = AddGrant(library, TwoWrappersGrant, template, roots);
                 AppendRegistryEntry(original, heal, wrapper, source, permission);
                 var publicFact = Add(library, ScriptableObject.CreateInstance<BlueprintFeature>(), PublicDirectPermission);
-                if (roundElevenMode == "provider-v23-reparented-wrapper-before-public-with-direct")
+                if (spiritWarden || roundElevenMode == "provider-v23-reparented-wrapper-before-public-with-direct")
                     heal.Parent = replacement;
                 RegisterProviderWithRequirements(source, heal, publicFact);
                 GrantFixturePool(source, pool);
@@ -314,7 +326,8 @@ namespace KmgLoaderCompatHarness
             }
             bool casterOnlyGate = roundElevenMode == "provider-v22-unlisted-native-caster-only-shared-direct-read";
             bool nativeHardGate = casterOnlyGate || roundElevenMode == "provider-v21-unlisted-native-hard-gate-shared-direct-read";
-            bool donorGatedThird = roundElevenMode == "provider-v23-unlisted-co-granted-native-donor-gate-read";
+            bool donorGatedThird = roundElevenMode == "provider-v23-unlisted-co-granted-native-donor-gate-read" ||
+                roundElevenMode == "provider-v24-unlisted-third-pin-read";
             bool coGrantedRegistryHarm = donorGatedThird ||
                 roundElevenMode == "provider-v22-unlisted-co-granted-registry-harm-and-third-read";
             bool coGrantedThird = coGrantedRegistryHarm || roundElevenMode == "provider-v21-unlisted-co-granted-native-wrapper-third-read";
@@ -326,14 +339,19 @@ namespace KmgLoaderCompatHarness
             bool removeRegistryHarm = roundElevenMode == "provider-v20-unlisted-registry-harm-removed-read";
             bool nativeWrapperThird = registryHarmWithWrapperThird || coGrantedThird ||
                 roundElevenMode == "provider-v19-unlisted-learned-third-wrapper-native-gate-read";
-            bool sharedWrapperThird = roundElevenMode == "provider-v19-unlisted-shared-wrapper-third-registry-gate-read";
-            if (roundElevenMode == "provider-v19-unlisted-donor-named-heal-surviving-wrapper-read")
+            bool sharedWrapperThird = roundElevenMode == "provider-v19-unlisted-shared-wrapper-third-registry-gate-read" ||
+                roundElevenMode == "provider-v24-unlisted-third-pin-write";
+            if (roundElevenMode == "provider-v19-unlisted-donor-named-heal-surviving-wrapper-read" ||
+                roundElevenMode == "provider-v24-unlisted-rejected-harm-donor-named-heal-read")
             {
                 var declaration = FindCotwEntry(CotwRegistry(), heal, "PositiveHeal");
                 EntryField(declaration, "base_ability").SetValue(declaration, heal);
             }
             bool twoRejected = roundElevenMode == "provider-v22-unlisted-two-rejected-harm-rows-read";
-            bool separateValidThird = roundElevenMode == "provider-v23-unlisted-rejected-harm-valid-third-read";
+            bool separateValidThird = roundElevenMode == "provider-v23-unlisted-rejected-harm-valid-third-read" ||
+                roundElevenMode == "provider-v24-unlisted-rejected-harm-donor-named-heal-read" ||
+                roundElevenMode == "provider-v24-unlisted-rejected-harm-shared-direct-read";
+            bool publiclyMoved = roundElevenMode == "provider-v24-unlisted-moved-public-harm-with-third-read";
             bool wrappedThird = separateValidThird || mixedThird || nativeWrapperThird || sharedWrapperThird || twoRejected ||
                 roundElevenMode == "provider-v18-unlisted-wrapped-third-registry-gate-read" ||
                 roundElevenMode == "provider-v18-unlisted-rejected-wrapped-third-read";
@@ -343,7 +361,7 @@ namespace KmgLoaderCompatHarness
                 roundElevenMode == "provider-v17-unlisted-registry-gated-third-read";
             bool grantedThird = reciprocal || removeRegistryHarm ||
                 roundElevenMode == "provider-v16-unlisted-harm-requirement-with-third-read" ||
-                roundElevenMode == "provider-v16-unlisted-moved-harm-with-third-read" ||
+                publiclyMoved || roundElevenMode == "provider-v16-unlisted-moved-harm-with-third-read" ||
                 roundElevenMode == "provider-v16-unlisted-no-harm-with-third-read" || wrappedThird || thirdRegistryGate;
             if (grantedThird)
                 AddIndependentRegistryDonor(library, UnlistedPairHarm, UnlistedPairSource, UnlistedIndependent,
@@ -401,8 +419,9 @@ namespace KmgLoaderCompatHarness
                 return;
             }
             bool separateGrant = roundElevenMode == "provider-v15-unlisted-third-other-feature-harm-gate-read";
-            bool combined = separateGrant || roundElevenMode == "provider-v14-unlisted-dormant-third-harm-gate-read";
-            if (roundElevenMode.EndsWith("-harm-gate-read", StringComparison.Ordinal))
+            bool noArchivedHealPin = roundElevenMode == "provider-v24-unlisted-direct-only-dormant-read";
+            bool combined = separateGrant || noArchivedHealPin || roundElevenMode == "provider-v14-unlisted-dormant-third-harm-gate-read";
+            if (noArchivedHealPin || roundElevenMode.EndsWith("-harm-gate-read", StringComparison.Ordinal))
             {
                 var permission = Add(library, ScriptableObject.CreateInstance<BlueprintFeature>(), ThirdPermission);
                 AddChannelVisibilityRequirement(harm.Parent, permission);
@@ -444,11 +463,14 @@ namespace KmgLoaderCompatHarness
                 return;
             }
 
-            if (!roundElevenMode.EndsWith("-write", StringComparison.Ordinal)) RemoveGrant(source, harm, harm.Parent);
-            if (roundElevenMode == "provider-v16-unlisted-moved-harm-with-third-read")
+            if (roundElevenMode == "provider-v24-unlisted-third-pin-write" ||
+                !roundElevenMode.EndsWith("-write", StringComparison.Ordinal))
+                RemoveGrant(source, harm, harm.Parent);
+            if (publiclyMoved || roundElevenMode == "provider-v16-unlisted-moved-harm-with-third-read")
             {
                 var moved = AddGrant(library, MovedUnlistedHarmSource, source, harm.Parent);
-                GrantFixturePool(moved, harm.GetComponent<AbilityResourceLogic>().RequiredResource);
+                if (publiclyMoved) RegisterProvider(moved, harm);
+                else GrantFixturePool(moved, harm.GetComponent<AbilityResourceLogic>().RequiredResource);
             }
             if (!api) return;
             bool writing = roundElevenMode.EndsWith("-write", StringComparison.Ordinal);
@@ -626,13 +648,172 @@ namespace KmgLoaderCompatHarness
                 case "provider-v20-reparented-wrapper":
                 case "provider-v20-reparented-wrapper-with-direct":
                 case "provider-v21-wrapper-also-declared-by-unowned-feature":
+                case "provider-v24-spirit-warden-reparented-wrapper":
                 case "provider-v23-reparented-wrapper-before-public-with-direct":
                 case "provider-v22-wrapper-on-unowned-paired-feature": return ObserveMovedWrapperBesidePublicParent();
                 case "provider-v12-unrestricted-grants": return ObserveUnrestrictedGrantDirections();
                 case "provider-v12-versatile": return ObserveGatedVersatile();
                 case "provider-v11-private": return CotwRegistrationBoundary();
+                case "provider-v24-unlisted-third-pin-write": return WritePreviouslyOfferedThirdPin();
+                case "provider-v24-unlisted-third-pin-read": return ReadPreviouslyOfferedThirdPin();
+                case "provider-v24-unlisted-direct-only-dormant-read": return ReadUnlistedDirectWithoutHealPin();
                 default: return RoundEightProvider();
             }
+        }
+
+        private IEnumerable<object> WritePreviouslyOfferedThirdPin()
+        {
+            var game = Game.Instance;
+            var hero = game.Player.MainCharacter.Value;
+            var pool = Blueprint<BlueprintAbilityResource>(TurnChannelFixture.UnlistedPairPool);
+            var permission = Blueprint<BlueprintFeature>(TurnChannelFixture.ThirdPermission);
+            var original = hero.UISettings.GetSlot(TurnPinSlot, hero) as MechanicActionBarSlotAbility;
+            bool paused = game.IsPaused;
+            var row = new JObject { ["entryPaused"] = paused, ["originalPin"] = original?.Ability?.Blueprint.AssetGuid };
+            result["roundEightWrite"] = row;
+            if (!game.SaveManager.IsSaveAllowed() || original?.Ability?.Blueprint.AssetGuid != "43d7460be504da6e6b57be3ce0d7b156" ||
+                !(hero.UISettings.GetSlot(TurnPinSlot + 1, hero) is MechanicActionBarSlotEmpty) ||
+                hero.Descriptor.HasFact(permission) || hero.Descriptor.Resources.GetResourceAmount(pool) != 3)
+            {
+                problems.Add("The archived owner, funded pool and genuinely empty second pin slot are required.");
+                yield break;
+            }
+
+            game.IsPaused = true;
+            var allowed = hero.Descriptor.AddFact(permission);
+            try
+            {
+                for (int frame = 0; frame < 30 && !game.IsPaused; frame++) yield return null;
+                var choices = new JArray();
+                var actions = new List<AbilityData>();
+                foreach (var step in ObserveTurnChoices(hero, pool, choices, reselect: true, actions: actions)) yield return step;
+                var offered = actions.SingleOrDefault(action => action.Blueprint.AssetGuid == "7dd13a23b8092c25f7a8cebba22d38f6");
+                row["choices"] = choices;
+                row["legacyThirdOrigin"] = offered?.ConvertedFrom?.Blueprint?.AssetGuid;
+                if (offered?.IsAvailableForCast != true ||
+                    (string)row["legacyThirdOrigin"] != TurnChannelFixture.UnlistedHealWrapper || choices.Count != 2)
+                {
+                    problems.Add("The previous producer did not offer the independent Turn child on the acquired shared wrapper.");
+                    yield break;
+                }
+
+                hero.UISettings.SetSlot(new MechanicActionBarSlotAbility { Unit = hero, Ability = offered }, TurnPinSlot + 1);
+                hero.UISettings.SetDirty();
+                row["pin"] = offered.Blueprint.AssetGuid;
+                row["uses"] = hero.Descriptor.Resources.GetResourceAmount(pool);
+                foreach (var step in WriteNamedTurnSave("kmgturnthirdoldpin", row)) yield return step;
+            }
+            finally
+            {
+                hero.Descriptor.RemoveFact(allowed);
+                game.IsPaused = paused;
+            }
+            for (int frame = 0; frame < 30 && game.IsPaused != paused; frame++) yield return null;
+            row["pauseRestored"] = game.IsPaused == paused;
+        }
+
+        private IEnumerable<object> ReadPreviouslyOfferedThirdPin()
+        {
+            SilenceArea();
+            Game.Instance.IsPaused = true;
+            var hero = Game.Instance.Player.MainCharacter.Value;
+            var pool = Blueprint<BlueprintAbilityResource>(TurnChannelFixture.UnlistedPairPool);
+            var permission = Blueprint<BlueprintFeature>(TurnChannelFixture.ThirdPermission);
+            var third = Blueprint<BlueprintAbility>(TurnChannelFixture.UnlistedIndependent);
+            var raw = Member(hero.UISettings, "Slots") as MechanicActionBarSlot[];
+            var oldPin = (raw?[TurnPinSlot + 1] as MechanicActionBarSlotAbility)?.Ability;
+            var healPin = (hero.UISettings.GetSlot(TurnPinSlot, hero) as MechanicActionBarSlotAbility)?.Ability;
+            var direct = hero.Descriptor.Abilities.GetAbility(Blueprint<BlueprintAbility>("bb749282a818491d0bdb8abf900a4082"))?.Data;
+            var held = hero.Descriptor.GetFact(permission);
+            var row = new JObject { ["oldThirdPin"] = oldPin?.Blueprint?.AssetGuid,
+                ["oldThirdOrigin"] = oldPin?.ConvertedFrom?.Blueprint?.AssetGuid,
+                ["oldHealPin"] = healPin?.Blueprint?.AssetGuid, ["thirdDirect"] = direct?.Blueprint.AssetGuid,
+                ["nativeThirdWrapper"] = third.Parent?.AssetGuid, ["permissionHeldAtLoad"] = held?.Active == true,
+                ["uses"] = hero.Descriptor.Resources.GetResourceAmount(pool) };
+            result["roundEightRead"] = row;
+            if (oldPin?.Blueprint?.AssetGuid != "7dd13a23b8092c25f7a8cebba22d38f6" ||
+                (string)row["oldThirdOrigin"] != TurnChannelFixture.UnlistedHealWrapper || direct == null ||
+                healPin?.Blueprint.AssetGuid != "43d7460be504da6e6b57be3ce0d7b156" || held?.Active != true ||
+                third.Parent?.AssetGuid != TurnChannelFixture.ThirdWrapper || (int)row["uses"] != 3)
+            {
+                problems.Add("The exact prior third pin, learned third direct, original heal pin and funded permission witness were not restored.");
+                yield break;
+            }
+
+            var before = new JArray();
+            foreach (var step in ObserveTurnChoices(hero, pool, before, reselect: true)) yield return step;
+            row["permittedCurrentChoices"] = before;
+            hero.Descriptor.RemoveFact(held);
+            var after = new JArray();
+            foreach (var step in ObserveTurnChoices(hero, pool, after, reselect: true)) yield return step;
+            row["choicesWithoutThirdPermission"] = after;
+            if (before.Count != 2 || before.Any(choice => (bool?)choice["available"] != true) || after.Count != 1)
+                problems.Add("Revoking the independent permission did not leave only the original current choice.");
+
+            var target = SpawnNative(Skeleton, "PriorThirdPinScope", NearCaster(hero, 3f, 0f));
+            yield return null;
+            foreach (var step in ObserveDeniedTurn(hero, oldPin, target, pool, row, "oldThirdChildDenied")) yield return step;
+            foreach (var step in ObserveDeniedTurn(hero, direct, target, pool, row, "thirdDirectDenied")) yield return step;
+            var heal = Blueprint<BlueprintAbility>(TurnChannelFixture.UnlistedPairHeal);
+            var root = hero.Descriptor.Abilities.GetAbility(heal.Parent);
+            foreach (var step in CastAndRecordDc(hero, healPin, target, EffectiveChannelDc(new AbilityData(root.Data, heal)),
+                pool, row, "originalHealCast", 1)) yield return step;
+        }
+
+        private IEnumerable<object> ReadUnlistedDirectWithoutHealPin()
+        {
+            SilenceArea();
+            Game.Instance.IsPaused = true;
+            var hero = Game.Instance.Player.MainCharacter.Value;
+            var pool = Blueprint<BlueprintAbilityResource>(TurnChannelFixture.UnlistedPairPool);
+            var heal = Blueprint<BlueprintAbility>(TurnChannelFixture.UnlistedPairHeal);
+            var harm = Blueprint<BlueprintAbility>(TurnChannelFixture.UnlistedPairHarm);
+            var dormant = Blueprint<BlueprintAbility>(TurnChannelFixture.UnlistedIndependent);
+            var permission = Blueprint<BlueprintFeature>(TurnChannelFixture.ThirdPermission);
+            var slots = Member(hero.UISettings, "Slots") as MechanicActionBarSlot[];
+            var directPin = (hero.UISettings.GetSlot(TurnPinSlot, hero) as MechanicActionBarSlotAbility)?.Ability;
+            string healPinId = DeriveWitnessForm(harm, pool, heal.Parent);
+            var learnedHeal = hero.Descriptor.Abilities.GetAbility(heal.Parent);
+            var learnedHarm = hero.Descriptor.Abilities.GetAbility(harm.Parent);
+            var row = new JObject { ["pin"] = directPin?.Blueprint.AssetGuid,
+                ["archivedHealChildNeverPinned"] = slots != null && slots.OfType<MechanicActionBarSlotAbility>()
+                    .All(slot => slot.Ability?.Blueprint?.AssetGuid != healPinId),
+                ["dormantRootUnlearned"] = hero.Descriptor.Abilities.GetAbility(dormant.Parent) == null,
+                ["harmVisibleBeforePermission"] = learnedHarm?.Data.IsVisible(),
+                ["uses"] = hero.Descriptor.Resources.GetResourceAmount(pool) };
+            result["roundEightRead"] = row;
+            if (directPin?.Blueprint.AssetGuid != DeriveWitnessForm(harm, pool, null) ||
+                !(bool)row["archivedHealChildNeverPinned"] || !(bool)row["dormantRootUnlearned"] ||
+                (bool?)row["harmVisibleBeforePermission"] != false || learnedHeal?.Active != true || (int)row["uses"] != 3)
+            {
+                problems.Add("The prior direct-only archive did not retain the exact two acquired channel roots and dormant declaration.");
+                yield break;
+            }
+
+            var target = SpawnNative(Skeleton, "NoArchivedHealPin", NearCaster(hero, 3f, 0f));
+            yield return null;
+            foreach (var step in CastAndRecordDc(hero, directPin, target, EffectiveChannelDc(new AbilityData(learnedHeal.Data, heal)),
+                pool, row, "sharedDirectThroughHeal", 1)) yield return step;
+            bool hidden = learnedHeal.Hidden;
+            try
+            {
+                learnedHeal.Hidden = true;
+                foreach (var step in ObserveDeniedTurn(hero, directPin, target, pool, row, "sharedDirectBothRootsDenied"))
+                    yield return step;
+            }
+            finally { learnedHeal.Hidden = hidden; }
+            var held = hero.Descriptor.AddFact(permission);
+            try
+            {
+                var choices = new JArray();
+                var menus = new JArray();
+                foreach (var step in ObserveTurnChoices(hero, pool, choices, menus, reselect: true)) yield return step;
+                row["bothOriginalChoices"] = choices;
+                row["bothOriginalMenus"] = menus;
+                if (choices.Count != 1 || (bool?)choices[0]["available"] != true || !learnedHarm.Data.IsVisible())
+                    problems.Add("The two currently learned original roots did not produce one funded choice.");
+            }
+            finally { hero.Descriptor.RemoveFact(held); }
         }
 
         private void ObserveInactiveExtraParents(UnitEntityData hero, BlueprintAbility acquired, JObject row)

@@ -335,10 +335,7 @@ namespace KingmakerGunslinger.TurnUndead
             {
                 var applicable = DistinctDeclarations(scope.Where(route => HasValidRequirements(library, route))).ToArray();
                 registryRows.AddRange(scope.Where(route => route.CotwBaseRegistration));
-                var originalWrappers = TurnUndeadSourceCatalog.VerifiedCotwWrappers
-                    .Where(known => known.Donor == scope.Key.Donor.AssetGuid)
-                    .Select(known => FindBlueprint<BlueprintAbility>(library, known.Wrapper))
-                    .Where(wrapper => scope.Any(row => row.HasVerifiedWrapper(library, wrapper)));
+                var originalWrappers = FindOriginalWrappers(library, scope.Key.Source, scope.Key.Donor, identified);
                 ResolveGrantScopes(library, scope, applicable, candidates, originalWrappers);
             }
             AddVerifiedGrantPaths(library, identified, donors, candidates, stockContracts);
@@ -346,8 +343,16 @@ namespace KingmakerGunslinger.TurnUndead
             set.ExtraRouteStatus = RegisterPaladinExtra(library, registry, set, paladin, candidates, stockContracts,
                 undeadType, selective, icon);
             var pairs = FindDonorPairs(library, registryRows, candidates, set.Sources);
+            var knownHarm = new HashSet<BlueprintAbility>(registryRows.Where(row => row.PositiveHarm).Select(row => row.Donor));
             foreach (var path in candidates)
-                if (pairs.TryGetValue(path.ValidatedDonorGuid, out var pair)) path.CapabilityDonorGuid = pair.Harm;
+            {
+                if (pairs.TryGetValue(path.ValidatedDonorGuid, out var pair))
+                {
+                    path.CapabilityDonorGuid = pair.Harm;
+                    path.PositiveHarm = path.ValidatedDonorGuid == pair.Harm;
+                }
+                else if (knownHarm.Contains(path.Donor)) path.PositiveHarm = true;
+            }
 
             var installed = new List<TurnUndeadChannelRoute>();
             var considered = new HashSet<TurnUndeadChannelRoute>();
@@ -395,7 +400,6 @@ namespace KingmakerGunslinger.TurnUndead
             }
             // A compatibility form can never reserve an identity ahead of a current form.
             foreach (var register in savedForms) register();
-            BindArchivedPairs(installed, set.Feat, safeDescription);
             set.Routes = installed.Where(route => route.Actions.Any()).ToArray();
             set.AdditionalRoutes.RemoveAll(route => !route.Actions.Any());
             AttachFeatComponents(set);
@@ -589,6 +593,23 @@ namespace KingmakerGunslinger.TurnUndead
             }
         }
 
+        private static IEnumerable<BlueprintAbility> FindOriginalWrappers(LibraryScriptableObject library,
+            BlueprintFeature source, BlueprintAbility donor, IEnumerable<TurnUndeadChannelRoute> declarations)
+        {
+            var grants = new HashSet<BlueprintAbility>(TurnUndeadChannelRoute.DirectGrants(source));
+            var known = TurnUndeadSourceCatalog.VerifiedCotwWrappers.Where(entry => entry.Donor == donor.AssetGuid)
+                .Select(entry => FindBlueprint<BlueprintAbility>(library, entry.Wrapper)).Where(grants.Contains).ToArray();
+            if (known.Length != 0) return known;
+
+            // The public declaration has no named root. An independent registry entry
+            // with an actual matching, unqualified grant can verify the old root.
+            var original = declarations.Where(path => path.Donor == donor && path.CotwBaseRegistration &&
+                    path.Source != source && path.RequiredFacts.Length == 0 && path.DeclaredRoot != donor &&
+                    grants.Contains(path.DeclaredRoot) && TurnUndeadChannelRoute.DirectGrants(path.Source).Contains(path.DeclaredRoot))
+                .Select(path => path.DeclaredRoot).Distinct().ToArray();
+            return original.Length == 1 ? original : Array.Empty<BlueprintAbility>();
+        }
+
         private static void BindStockFallback(LibraryScriptableObject library, TurnUndeadChannelRoute route,
             IReadOnlyDictionary<string, TurnUndeadSourceContract> stockContracts)
         {
@@ -626,80 +647,113 @@ namespace KingmakerGunslinger.TurnUndead
                 .SelectMany(cohort => cohort.Where(row => !row.PositiveHarm).SelectMany(heal =>
                     cohort.Where(harm => harm.PositiveHarm && harm.Donor != heal.Donor).Select(harm => (Heal: heal, Harm: harm))))
                 .ToArray();
-            var harmsByHeal = historicalRoles.ToLookup(entry => entry.Heal.Donor, entry => entry.Harm.Donor);
-            var healsByHarm = historicalRoles.ToLookup(entry => entry.Harm.Donor, entry => entry.Heal.Donor);
             var pathsByDonor = candidates.ToLookup(path => path.Donor);
+            var activeRoles = new HashSet<BlueprintAbility>(candidates.Select(path => path.Donor));
 
-            // Only mutual, unambiguous registered roles establish a shared capability
-            // for every owner. Current requirements and wrapper placement can change.
-            foreach (var cohort in harmsByHeal)
+            BlueprintAbility[] SourceRoots(TurnUndeadChannelRoute role) =>
+                TurnUndeadChannelRoute.DirectGrants(role.Source).Where(root => root == role.Donor ||
+                    role.HasVerifiedWrapper(library, root)).Where(root =>
+                    role.DeclaredRoot == role.Donor || root == role.DeclaredRoot).ToArray();
+
+            IEnumerable<BlueprintAbility> PermissionRoots(TurnUndeadChannelRoute role)
             {
-                var heal = cohort.Key;
-                var harms = cohort.Distinct().ToArray();
-                if (harms.Length != 1 || !pathsByDonor[heal].Any()) continue;
-                var harm = harms[0];
-                if (healsByHarm[harm].Distinct().Count() == 1)
+                var roots = SourceRoots(role);
+                if (roots.Length == 0) return new[] { role.DeclaredRoot == role.Donor ? null : role.DeclaredRoot };
+                return roots.Select(root => root == role.Donor ? null : root);
+            }
+
+            // Co-grant layout corroborates registry role identity; it does not authorize
+            // either acquisition. Both native permissions still apply to the actual payer.
+            int Evidence(TurnUndeadChannelRoute heal, TurnUndeadChannelRoute harm)
+            {
+                var leftRoots = SourceRoots(heal);
+                var rightRoots = SourceRoots(harm);
+                bool coGranted = heal.Source.GetComponents<AddFacts>().Any(grant =>
+                    grant.Facts != null && leftRoots.Any(grant.Facts.Contains) && rightRoots.Any(grant.Facts.Contains));
+                bool sameDonorChecks = SamePermissions(heal.Donor, harm.Donor);
+                bool sameWrapperChecks = PermissionRoots(heal).Any(left => PermissionRoots(harm).Any(right =>
+                    (left == null) == (right == null) && SamePermissions(left, right)));
+                bool sameScopeRequirements = heal.RequiredFacts.All(fact => IsRegistered(library, fact)) &&
+                    harm.RequiredFacts.All(fact => IsRegistered(library, fact)) &&
+                    new HashSet<BlueprintUnitFact>(heal.RequiredFacts).SetEquals(harm.RequiredFacts);
+                return (coGranted ? 8 : 0) + (sameDonorChecks ? 4 : 0) + (sameWrapperChecks ? 2 : 0) +
+                    (sameScopeRequirements ? 1 : 0);
+            }
+
+            var matches = historicalRoles.GroupBy(role => (role.Heal.Donor, Harm: role.Harm.Donor))
+                .Select(group => (Heal: group.Key.Donor, Harm: group.Key.Harm,
+                    Score: group.Max(role => Evidence(role.Heal, role.Harm)))).ToArray();
+
+            BlueprintAbility Best(IEnumerable<(BlueprintAbility Donor, int Score)> options)
+            {
+                var ranked = options.OrderByDescending(option => option.Score).Take(2).ToArray();
+                if (ranked.Length == 0 || ranked.Length == 2 && ranked[0].Score == ranked[1].Score)
+                    return null;
+                return ranked[0].Donor;
+            }
+
+            foreach (var heal in matches.Select(match => match.Heal).Distinct())
+            {
+                var harm = Best(matches.Where(match => match.Heal == heal).Select(match => (match.Harm, match.Score)));
+                if (harm != null && Best(matches.Where(match => match.Harm == harm).Select(match => (match.Heal, match.Score))) == heal)
                     AddPair(harm.AssetGuid, heal.AssetGuid);
             }
 
-            // In an ambiguous cohort the registry can identify supported former key
-            // shapes, but cannot establish shared authority from current permissions.
+            // A competing valid historical role can explain an older serialized key.
+            // Keep that key inert; neither a saved slot nor an old wrapper proves pairing.
             foreach (var role in historicalRoles)
             {
                 if (pairs.TryGetValue(role.Heal.ValidatedDonorGuid, out var pair) && pair.Harm == role.Harm.ValidatedDonorGuid)
                     continue;
-                var wrapper = role.Heal.DeclaredRoot;
-                if (wrapper == role.Heal.Donor) continue;
-                foreach (var path in pathsByDonor[role.Heal.Donor].Where(path => path.OwnWrappers.Contains(wrapper)))
+                var roots = SourceRoots(role.Heal);
+                foreach (var path in pathsByDonor[role.Heal.Donor].Where(path => path.Source == role.Heal.Source))
                 {
-                    if (!path.SavedWrapperDonors.TryGetValue(wrapper, out var forms))
-                        path.SavedWrapperDonors.Add(wrapper, forms = new HashSet<string>(StringComparer.Ordinal));
-                    forms.Add(role.Harm.ValidatedDonorGuid);
-                    if (!pathsByDonor[role.Harm.Donor].Any())
+                    foreach (var wrapper in path.OwnWrappers.Where(roots.Contains))
+                    {
+                        if (!path.SavedWrapperDonors.TryGetValue(wrapper, out var forms))
+                            path.SavedWrapperDonors.Add(wrapper, forms = new HashSet<string>(StringComparer.Ordinal));
+                        forms.Add(role.Harm.ValidatedDonorGuid);
+                    }
+                    if (!activeRoles.Contains(role.Harm.Donor))
                         path.DormantSharedDirectDonors.Add(role.Harm.ValidatedDonorGuid);
                 }
             }
             return pairs;
         }
 
-        private static void BindArchivedPairs(IEnumerable<TurnUndeadChannelRoute> installed, BlueprintFeature feat,
-            LocalizedString safeDescription)
+        private static bool SamePermissions(BlueprintAbility left, BlueprintAbility right)
         {
-            var fields = BlueprintUnitFactAccess.Resolve();
-            var byDonor = installed.Where(route => route.Direct != null && route.PositiveHarm)
-                .ToLookup(route => (route.ValidatedDonorGuid, route.Payment.RequiredResource));
-            foreach (var heal in installed)
-                foreach (var form in heal.ArchivedHealForms)
-                {
-                    var matchingRoutes = byDonor[(form.Value, heal.Payment.RequiredResource)].ToArray();
-                    if (matchingRoutes.Length != 1 || matchingRoutes[0] == heal) continue;
-                    var harm = matchingRoutes[0];
-                    var pair = new TurnUndeadArchivedPair(harm, heal, form.Key);
-                    heal.ArchivedPairs.Add(pair);
-                    harm.ArchivedPairs.Add(pair);
-                }
-            foreach (var harm in installed.Where(route => route.ArchivedPairs.Any(pair => pair.Harm == route)))
+            IEnumerable<BlueprintComponent> Permissions(BlueprintAbility ability) =>
+                (ability?.ComponentsArray ?? Array.Empty<BlueprintComponent>()).Where(component =>
+                    component is IAbilityCasterChecker || component is IAbilityVisibilityProvider ||
+                    (component is AbilityResourceLogic payment ? TurnUndeadChannelAccess.HasCustomPaymentAvailability(payment) :
+                        component is IAbilityAvailabilityProvider));
+            var remaining = Permissions(right).ToList();
+            foreach (var restriction in Permissions(left))
             {
-                var action = harm.Direct;
-                var name = fields.GetDisplayName(action);
-                var payers = harm.ArchivedPairs.Where(pair => pair.Harm == harm).SelectMany(pair => pair.Heal.Representations);
-                if (payers.Any(path => PaymentTermsDiffer(harm, path)))
-                {
-                    var undo = new List<Action>();
-                    try
-                    {
-                        name = LocalizationService.Create(action.name + ".SharedPayment.Name",
-                            "Turn Undead (" + DescribePool(harm.Payment.RequiredResource) + ", variable cost)", undo);
-                    }
-                    catch (Exception exception)
-                    {
-                        RollbackText(undo);
-                        name = fields.GetDisplayName(feat);
-                        ReportUnsupported(harm, exception);
-                    }
-                }
-                fields.Configure(action, name, safeDescription, action.Icon);
+                int match = remaining.FindIndex(value => SamePermission(restriction, value));
+                if (match < 0) return false;
+                remaining.RemoveAt(match);
             }
+            return remaining.Count == 0;
+        }
+
+        private static bool SamePermission(BlueprintComponent left, BlueprintComponent right)
+        {
+            if (ReferenceEquals(left, right)) return true;
+            if (left.GetType() != right.GetType()) return false;
+            if (left is AbilityCasterHasFacts facts && right is AbilityCasterHasFacts otherFacts)
+            {
+                var required = facts.Facts ?? Array.Empty<BlueprintUnitFact>();
+                var other = otherFacts.Facts ?? Array.Empty<BlueprintUnitFact>();
+                return facts.NeedsAll == otherFacts.NeedsAll && (facts.NeedsAll
+                    ? required.SequenceEqual(other) : new HashSet<BlueprintUnitFact>(required).SetEquals(other));
+            }
+            if (left is AbilityShowIfCasterHasFact visibility && right is AbilityShowIfCasterHasFact otherVisibility)
+                return visibility.UnitFact == otherVisibility.UnitFact;
+            if (left is AbilityCasterAlignment alignment && right is AbilityCasterAlignment otherAlignment)
+                return alignment.Alignment == otherAlignment.Alignment;
+            return false;
         }
 
         private static void AddVerifiedGrantPaths(LibraryScriptableObject library,
@@ -869,23 +923,31 @@ namespace KingmakerGunslinger.TurnUndead
                 if (child != null) channel.MenuForms.Add(new KeyValuePair<BlueprintAbility, BlueprintAbility>(wrapper, child));
             }
 
-            // Stock heal used its own key when harm was rejected. Unlisted CotW heal could
-            // use a registry counterpart's key. Recover prior pins under the same live wrapper.
-            var previous = channel.Representations.SelectMany(path => path.OwnWrappers.SelectMany(wrapper =>
-                (path.SavedWrapperDonors.TryGetValue(wrapper, out var previousDonors) ? (IEnumerable<string>)previousDonors : Array.Empty<string>())
-                    .Concat(path.ValidatedDonorGuid == previousHealGuid ? new[] { previousHealGuid } : Array.Empty<string>())
-                    .Select(donorGuid => (Wrapper: wrapper, Donor: donorGuid)))).Distinct();
-            foreach (var item in previous.Where(item => item.Donor != (channel.CapabilityDonorGuid ?? channel.ValidatedDonorGuid)))
+            var retiredForms = channel.Representations.SelectMany(path => path.SavedWrapperDonors)
+                .SelectMany(entry => entry.Value.Select(donorGuid => (Wrapper: entry.Key, Donor: donorGuid))).Distinct();
+            foreach (var item in retiredForms)
             {
                 savedForms.Add(() =>
                 {
-                    var previousKey = "PositiveChannel." + item.Donor + "." + payment.RequiredResource.AssetGuid;
-                    var savedChild = BuildForm(previousKey + "." + item.Wrapper.AssetGuid + ".MenuChild", true);
-                    if (savedChild == null) return;
-                    channel.MenuForms.Add(new KeyValuePair<BlueprintAbility, BlueprintAbility>(item.Wrapper, savedChild));
-                    if (channel.Representations.Any(path => path.SavedWrapperDonors.TryGetValue(item.Wrapper, out var donors) &&
-                        donors.Contains(item.Donor)))
-                        channel.ArchivedHealForms.Add(savedChild, item.Donor);
+                    var retiredKey = "PositiveChannel." + item.Donor + "." + payment.RequiredResource.AssetGuid;
+                    string formKey = retiredKey + "." + item.Wrapper.AssetGuid + ".MenuChild";
+                    if (registry.FindRegistered(TurnUndeadSourceCatalog.FeatSymbol + ".Derived." + formKey) != null) return;
+                    var retired = BuildForm(formKey, true, identityOnly: true);
+                    if (retired != null) retired.Parent = item.Wrapper;
+                });
+            }
+
+            // Stock heal once used its own key if harm was rejected.
+            var formerHealRoots = channel.Representations.Where(path => path.ValidatedDonorGuid == previousHealGuid)
+                .SelectMany(path => path.OwnWrappers).Distinct();
+            foreach (var wrapper in formerHealRoots.Where(_ => previousHealGuid != (channel.CapabilityDonorGuid ?? channel.ValidatedDonorGuid)))
+            {
+                savedForms.Add(() =>
+                {
+                    var previousKey = "PositiveChannel." + previousHealGuid + "." + payment.RequiredResource.AssetGuid;
+                    var savedChild = BuildForm(previousKey + "." + wrapper.AssetGuid + ".MenuChild", true);
+                    if (savedChild != null)
+                        channel.MenuForms.Add(new KeyValuePair<BlueprintAbility, BlueprintAbility>(wrapper, savedChild));
                 });
             }
 

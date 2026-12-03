@@ -308,7 +308,9 @@ namespace KmgLoaderCompatHarness
                 var key = Blueprint<BlueprintAbility>(solo ? TurnChannelFixture.UnlistedPairHeal : TurnChannelFixture.UnlistedPairHarm);
                 var wrapper = Blueprint<BlueprintAbility>(TurnChannelFixture.UnlistedHealWrapper);
                 var ownPool = Blueprint<BlueprintAbilityResource>(TurnChannelFixture.UnlistedPairPool);
-                return (solo ? "kmgturnsolounlisted" : "kmgturnunlistedheal", TurnChannelFixture.UnlistedPairSource,
+                string label = mode == "provider-v24-unlisted-direct-only-write" ? "kmgturnunlisteddirectonly" :
+                    solo ? "kmgturnsolounlisted" : "kmgturnunlistedheal";
+                return (label, TurnChannelFixture.UnlistedPairSource,
                     TurnChannelFixture.UnlistedPairHeal, ownPool, DeriveWitnessForm(key, ownPool, wrapper), wrapper);
             }
             if (mode == "provider-v8-wrapper-clone")
@@ -377,8 +379,18 @@ namespace KmgLoaderCompatHarness
                 row["recognized"] = blueprint?.AssetGuid;
                 row["root"] = blueprint?.Parent?.AssetGuid;
                 row["available"] = action?.IsAvailableForCast;
+                bool directOnly = mode == "provider-v24-unlisted-direct-only-write";
+                if (directOnly)
+                {
+                    var directDonor = Blueprint<BlueprintAbility>(TurnChannelFixture.UnlistedPairHarm);
+                    blueprint = Blueprint<BlueprintAbility>(DeriveWitnessForm(directDonor, contract.Pool, null));
+                    action = AcquiredDonor(hero, blueprint);
+                    row["recognized"] = blueprint.AssetGuid;
+                    row["root"] = blueprint.Parent?.AssetGuid;
+                    row["available"] = action?.IsAvailableForCast;
+                }
                 int savedUses = extra ? 1 : 3;
-                if (action?.IsAvailableForCast != true || blueprint.Parent != contract.Parent || capacity <= savedUses)
+                if (action?.IsAvailableForCast != true || blueprint.Parent != (directOnly ? null : contract.Parent) || capacity <= savedUses)
                 {
                     problems.Add("The prior producer did not provide the requested usable pin and funded original pool.");
                     yield break;
@@ -400,6 +412,17 @@ namespace KmgLoaderCompatHarness
                     row["directPin"] = direct.Blueprint.AssetGuid;
                 }
                 hero.UISettings.SetDirty();
+                if (directOnly)
+                {
+                    var slots = Member(hero.UISettings, "Slots") as MechanicActionBarSlot[];
+                    row["originalHealChildNeverPinned"] = slots?.OfType<MechanicActionBarSlotAbility>().All(slot =>
+                        slot.Ability?.Blueprint.AssetGuid != contract.Identity) == true;
+                    if (!(bool)row["originalHealChildNeverPinned"])
+                    {
+                        problems.Add("The direct-only writer pinned a heal child.");
+                        yield break;
+                    }
+                }
                 if (extra)
                 {
                     row["nativeVariantsBeforeSave"] = new JArray(contract.Parent.GetComponent<AbilityVariants>().Variants
@@ -475,7 +498,9 @@ namespace KmgLoaderCompatHarness
                     yield return step;
                 yield break;
             }
-            bool separateValidThird = mode == "provider-v23-unlisted-rejected-harm-valid-third-read";
+            bool rejectedHarmSharedDirect = mode == "provider-v24-unlisted-rejected-harm-shared-direct-read";
+            bool separateValidThird = rejectedHarmSharedDirect || mode == "provider-v23-unlisted-rejected-harm-valid-third-read" ||
+                mode == "provider-v24-unlisted-rejected-harm-donor-named-heal-read";
             bool extraHarmDetached = mode == "provider-v13-extra-read";
             bool extraReplacement = mode == "provider-v14-extra-replacement-read";
             bool extraSecondHealWrapper = mode == "provider-v16-extra-second-heal-wrapper-read";
@@ -499,7 +524,8 @@ namespace KmgLoaderCompatHarness
                 yield break;
             }
 
-            bool movedHarmWithThird = mode == "provider-v16-unlisted-moved-harm-with-third-read";
+            bool publiclyMovedHarm = mode == "provider-v24-unlisted-moved-public-harm-with-third-read";
+            bool movedHarmWithThird = publiclyMovedHarm || mode == "provider-v16-unlisted-moved-harm-with-third-read";
             bool reciprocal = mode == "provider-v20-unlisted-reciprocal-shared-direct-read";
             bool registryHarmRemoved = mode == "provider-v20-unlisted-registry-harm-removed-read";
             bool donorGatedThird = mode == "provider-v23-unlisted-co-granted-native-donor-gate-read";
@@ -920,6 +946,39 @@ namespace KmgLoaderCompatHarness
                     (bool?)value["available"] == true);
                 if (!(bool)row["separateThirdGrantEdge"] || !(bool)row["distinctThirdAtLoad"])
                     problems.Add("The valid separate third grant did not remain independent of the archived pin.");
+            }
+            if (rejectedHarmSharedDirect || publiclyMovedHarm)
+            {
+                var originalHarm = Blueprint<BlueprintAbility>(TurnChannelFixture.UnlistedPairHarm);
+                var shared = Blueprint<BlueprintAbility>(DeriveWitnessForm(originalHarm, contract.Pool, null));
+                var action = hero.Descriptor.Abilities.GetAbility(shared)?.Data;
+                var third = Blueprint<BlueprintAbility>(TurnChannelFixture.UnlistedIndependent);
+                var thirdLearned = hero.Descriptor.Abilities.GetAbility(third.Parent ?? third);
+                var healLearned = hero.Descriptor.Abilities.GetAbility(contract.Parent);
+                if (action == null || thirdLearned == null || healLearned == null)
+                {
+                    problems.Add("The acquired shared direct and its two separate native controls were not present.");
+                    yield break;
+                }
+                bool hiddenThird = thirdLearned.Hidden;
+                bool hiddenHeal = healLearned.Hidden;
+                try
+                {
+                    thirdLearned.Hidden = true;
+                    foreach (var step in CastAndRecordDc(hero, action, target, EffectiveChannelDc(donor), contract.Pool,
+                        row, "sharedDirectThroughSurvivingHeal", 1)) yield return step;
+                    healLearned.Hidden = true;
+                    foreach (var step in ObserveDeniedTurn(hero, action, target, contract.Pool, row, "sharedDirectWithNoPermittedPayer"))
+                        yield return step;
+                }
+                finally
+                {
+                    thirdLearned.Hidden = hiddenThird;
+                    healLearned.Hidden = hiddenHeal;
+                }
+                if (rejectedHarmSharedDirect) yield break;
+                target = SpawnNative(Skeleton, "PublicMovedHarmThenArchivedHealPin", NearCaster(hero, 3f, 0f));
+                yield return null;
             }
             if (sharedDirect)
             {
