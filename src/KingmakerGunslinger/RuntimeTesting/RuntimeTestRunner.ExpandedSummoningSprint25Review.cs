@@ -426,7 +426,7 @@ namespace KingmakerGunslinger.RuntimeTesting
             UnitEntityData anchor, BlueprintAbilityAreaEffect blueprint)
         {
             var context = new MechanicsContext(caster, caster.Descriptor, BlueprintRoot.Instance.SystemMechanics.SummonedUnitBuff);
-            return AreaEffectsController.Spawn(context, blueprint, anchor, null, onUnit: true);
+            return AreaEffectsController.SpawnAttachedToTarget(context, blueprint, anchor, null);
         }
 
         private void CleanupSprint25NativeReview()
