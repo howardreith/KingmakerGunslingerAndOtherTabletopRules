@@ -208,6 +208,8 @@ namespace KingmakerGunslinger.RuntimeTesting
                 owner.Commands.RemoveFinishedAndUpdateQueue();
                 Vector3 point = ObstacleAnalyzer.GetNearestNode(fixture.Caster.Position - Vector3.forward * 4.5f).clampedPosition;
                 PlaceExpandedSummoningUnit(owner, point);
+                if (KytonCleanupControl == "iterator-interior-input")
+                    fixture.KytonIteratorAtCleanupControl = true;
                 float started = Time.realtimeSinceStartup;
                 SkinnedMeshRenderer body = null;
                 foreach (int seconds in new[] { 4, 6, 8 })

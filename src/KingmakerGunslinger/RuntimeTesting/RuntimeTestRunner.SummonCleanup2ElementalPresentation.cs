@@ -86,7 +86,8 @@ namespace KingmakerGunslinger.RuntimeTesting
             }
 
             private Stack<GameMode> Stack { get { return (Stack<GameMode>)Modes.GetValue(_game); } }
-            internal bool Current => !_closed && NativeModeCurrent;
+            internal bool Current => !_closed && NativeModeCurrent &&
+                (_kytonFixture == null || KytonRecoveryInputAvailable(_game));
             private bool NativeModeCurrent { get { return _game.CurrentMode==GameModeType.Default &&
                 (_owned==null ? Stack.SequenceEqual(_before) : Stack.Count==_before.Length+1 &&
                     ReferenceEquals(Stack.Peek(),_owned) && Stack.Skip(1).SequenceEqual(_before)) &&

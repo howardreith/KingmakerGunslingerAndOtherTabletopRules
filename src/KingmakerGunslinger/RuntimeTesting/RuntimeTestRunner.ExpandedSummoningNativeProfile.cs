@@ -44,6 +44,8 @@ namespace KingmakerGunslinger.RuntimeTesting
         // navigation/placement graph, then calls the unchanged mechanics case.
         // It is never a save-backed persistence or terrain-travel claim.
         private Func<bool> _kytonProfileWorldCurrent;
+        private Func<bool> _kytonSharedStartupMode;
+        private Func<bool> _kytonSharedStartupInput;
         private bool _kytonProfileRequiresOwnedWorld;
         private Game _kytonProfileLoadGame;
         private bool _kytonProfileLoadDispatched;
@@ -410,6 +412,19 @@ namespace KingmakerGunslinger.RuntimeTesting
                     if (IsSprint32Review)
                     {
                         _kytonComparisonMode = CaptureKytonComparisonMode(reviewPhase);
+                        if (_kytonComparisonMode == null && ExpandedSummoningNativeProfilePolicy.UsesKytonFixtureTeardown(reviewPhase))
+                        {
+                            if (game.IsPaused || !KytonRecoveryInputAvailable(game))
+                                throw new KytonProfileWorldRefused("shared native context admission");
+                            _kytonSharedStartupMode = Cleanup2NativeDefaultScope.CaptureSharedMode(game, out _kytonSharedStartupInput);
+                            WriteLifecycleStage("summoning-profile-native-mechanics-start");
+                            _summoningProfileStage = 4;
+                            bool complete = KytonCleanupControl == "overhaul-startup-input"
+                                ? ObserveKytonSharedStartupInput(game, () => PollSprint25NativeReview())
+                                : PollSprint25NativeReview();
+                            if (complete) BeginSummoningProfileReset();
+                            return;
+                        }
                         if (_kytonComparisonMode != null && reviewPhase != ExpandedSummoningNativeProfilePolicy.TabletopS4KytonInteriorPhase)
                         {
                             // Start these phases directly in their admitted Default mode.

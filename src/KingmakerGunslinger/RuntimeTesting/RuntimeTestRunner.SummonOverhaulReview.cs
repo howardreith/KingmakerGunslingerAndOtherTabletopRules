@@ -30,7 +30,8 @@ namespace KingmakerGunslinger.RuntimeTesting
             bool interleaseDisposal = cleanupControl == "overhaul-interlease-replacement" ||
                 cleanupControl == "overhaul-interlease-mode";
             bool interleasePulse = cleanupControl == "overhaul-interlease-input" ||
-                cleanupControl == "overhaul-interlease-same-context";
+                cleanupControl == "overhaul-interlease-same-context" || cleanupControl == "overhaul-early-input-return";
+            bool activeInputControl = cleanupControl == "overhaul-active-lease-input";
             if (!IsSprint32Review || !_request.ExitAfterCompletion || !ReferenceEquals(fixture, _sprint25Fixture) ||
                 fixture?.Scene == null || fixture.Caster == null || _context.FeatureModules.Active.ExpandedSummoning == off)
                 throw new InvalidOperationException("Exact fresh overhaul fixture and actual startup module state required.");
@@ -38,7 +39,7 @@ namespace KingmakerGunslinger.RuntimeTesting
             var owned = new List<UnitEntityData>();
             string[] keys = off ? new[] { "nalfeshnee", "glabrezu", "vrock", "hezrou", "bone-devil" } :
                 unwindControl ? new[] { "lillend-azata" } :
-                interleaseDisposal || interleasePulse ? new[] { "glabrezu" } :
+                interleaseDisposal || interleasePulse || activeInputControl ? new[] { "glabrezu" } :
                 motion ? new[] { "glabrezu", "vrock", "babau", "hezrou", "barbed-devil", "bone-devil", "lillend-azata" } : new[] { "nalfeshnee" };
             try
             {
@@ -165,7 +166,11 @@ namespace KingmakerGunslinger.RuntimeTesting
                                             owner.View.GetComponent<LillendHumanVisualAttachment>()?.Body?.name :
                                             TheropodVisualPolicy.BodyRendererName); captured = true;
                                 }
-                            })) yield return frame;
+                            }))
+                            {
+                                if (activeInputControl) fixture.KytonLeaseInputControlReady = true;
+                                yield return frame;
+                            }
                             bool moved = command.IsFinished && activeFrames >= 3 && activeTravel > 4f && peakVelocity > .05f;
                             row["movement"] = new JObject { ["command"] = Sprint27AiCommand(command), ["lane"] = lane,
                                 ["direction"] = direction, ["start"] = SurveyVector(start), ["destination"] = SurveyVector(destination),

@@ -522,14 +522,15 @@ namespace KingmakerGunslinger.RuntimeTesting
                     control == "iterator-targeting-recovery") ||
                  phase == TabletopS4KytonInteriorPhase &&
                  (control == "matched-clock-main-replacement" || control == "matched-clock-mode-replacement" ||
-                    control == "matched-clock-input-replacement" || control == "matched-clock-same-world") ||
+                    control == "matched-clock-input-replacement" || control == "matched-clock-same-world" || control == "iterator-interior-input") ||
                  phase == Sprint32InfernalBodiesPhase && (control == "shared-residual-ownership" ||
                     control == "shared-setup-replacement" || control == "shared-advance-replacement" || control == "shared-lease-contact" || control == "shared-mode-contact") ||
                  phase == Sprint39OverhaulMotionPhase &&
                     (control == "overhaul-residual-ownership" || control == "overhaul-unwind-replacement" ||
                      control == "overhaul-interlease-replacement" || control == "overhaul-interlease-mode" ||
                      control == "overhaul-interlease-input" || control == "overhaul-first-pulse-input" ||
-                     control == "overhaul-interlease-same-context"));
+                     control == "overhaul-interlease-same-context" || control == "overhaul-startup-input" ||
+                     control == "overhaul-active-lease-input" || control == "overhaul-early-input-return"));
         }
 
         internal sealed class KytonComparisonOwnership

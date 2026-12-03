@@ -97,6 +97,11 @@ namespace KingmakerGunslinger.RuntimeTesting
             internal Func<bool> SharedRecoveryModeCurrent;
             internal Func<bool> SharedPulseInputCurrent;
             internal bool KytonSharedPulseControlReady;
+            internal bool KytonLeaseInputControlReady;
+            internal Func<bool> ComparisonTeardownModeCurrent;
+            internal Action KytonRestorePhasePause;
+            internal Action KytonBeforeDestroyerAdmission;
+            internal bool KytonDeferredClockRestored;
             internal Func<bool> RestoreKytonControlIntake;
             internal UnitEntityData Sprint32GroupedAnchor;
             internal UnitEntityData InfernalMotionOwner;
@@ -578,6 +583,9 @@ namespace KingmakerGunslinger.RuntimeTesting
 
         private static bool TryTickKytonFixtureDestroyer(ExpandedSummoningCorrectionFixture fixture)
         {
+            var observe = fixture.KytonBeforeDestroyerAdmission;
+            fixture.KytonBeforeDestroyerAdmission = null;
+            observe?.Invoke();
             return ExpandedSummoningNativeProfilePolicy.TickFixtureDestroyer(
                 () => CanUseKytonFixtureWorld(fixture), fixture.IntakeGame.EntityDestroyer.Tick);
         }
@@ -585,7 +593,8 @@ namespace KingmakerGunslinger.RuntimeTesting
         private static bool CanUseKytonFixtureWorld(ExpandedSummoningCorrectionFixture fixture)
         {
             if (!fixture.DestroyerOwnershipLost && KytonFixtureWorldCurrent(fixture) &&
-                ((fixture.TeardownNativeModeCurrent ?? fixture.SharedRecoveryModeCurrent)?.Invoke() ?? true)) return true;
+                ((fixture.TeardownNativeModeCurrent ?? fixture.SharedRecoveryModeCurrent ??
+                    fixture.ComparisonTeardownModeCurrent)?.Invoke() ?? true)) return true;
             fixture.DestroyerOwnershipLost = true;
             return false;
         }
