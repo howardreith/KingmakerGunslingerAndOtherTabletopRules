@@ -242,3 +242,16 @@ The tables distinguish intentional request FAIL, structured ERROR, runner-local 
 | R3-F4 | The marker-only obstruction lets the fallback refresh a writable summary to match the structured ERROR. An obstructed summary remains independent of JSON publication. The output evidence links only a summary successfully written for that terminal result. |
 
 These are targeted teardown and publication controls. The prior art captures and their producer identities are unchanged. Intentional request FAIL and ERROR remain separate from protected-host restoration and isolated-copy retirement. [Exact native controls](native-kyton-shared-context-and-terminal.json) · [Build, loader and custody records](kyton-closure-qualification-receipts.json)
+
+## Fourth independent review and shared pulse admission
+
+[Round 4](https://github.com/howardreith/KingmakerGunslingerAndOtherTabletopRules/pull/250#issuecomment-7375525020) verified the earlier shared recovery, matched input-only refusal, occupied-path fallback and matching terminal summary. Its remaining findings concern scope at ordinary shared callbacks and the retained launcher's exit disposition.
+
+| Finding | Evidence |
+| --- | --- |
+| R3-F2 | The existing guarded launch recorded 68 seconds and only the expected request FAIL. Its exact launcher records a timeout and forced-stop receipt only when WaitForExit fails. Neither is present. That original launch already records terminal publication, prefix release, zero loads and protected restoration. No new run was needed. |
+| R4-F1 | The applicable shared mode and input guard now applies inside the actual nested teardown. The original MainCharacter remains selected while a native Pause is held at the ordinary post-lease yield. The observer checks zero request-driven destroyer ticks, the same foreign pending reference and local release, then verifies restoration once the original context returns. |
+| R4-F2 | Both the ordinary shared manual pulse and the outer iterator use the admitted context. A replacement unoccupied input handler on the first action leaves the original Player, MainCharacter and stack intact. It prevents later movement, actor and iterator entries. A paired same-context control uses the same post-lease dispatch and reaches the ordinary iterator. |
+| R4-F3 | The ordinary first shared update cannot pulse until the iterator has captured the admitted context. The first-update control enables unpaused scheduling and observes an actual iterator entry with zero actor entries before capture. It then interrupts the first admitted native action, checks that the request stays inert through the blocked poll, and verifies clock and fixture settlement after the original input returns. |
+
+The observed art and prior producer-specific claims are unchanged. Intentional request failures are separate from exact local recovery and protected host restoration. [Shared native controls](native-kyton-shared-pulse-controls.json) · [Retained 68-second launch](kyton-pre-registration-exit-receipt.json) · [Build and custody identities](kyton-closure-qualification-receipts.json)
