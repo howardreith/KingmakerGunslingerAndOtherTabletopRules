@@ -94,7 +94,8 @@ namespace KmgLoaderCompatHarness
         {
             SilenceArea();
             Game.Instance.IsPaused = true;
-            bool bothRoots = mode == "provider-v14-unrelated-root-with-direct";
+            bool movedRequired = mode == "provider-v15-moved-required-root-with-direct";
+            bool bothRoots = mode == "provider-v14-unrelated-root-with-direct" || movedRequired;
             bool unrelated = mode == "provider-v12-unrelated-root" || bothRoots;
             bool newControl = mode.StartsWith("provider-v11-", StringComparison.Ordinal) || unrelated;
             var owner = newControl ? Game.Instance.Player.MainCharacter.Value :
@@ -111,6 +112,7 @@ namespace KmgLoaderCompatHarness
             owner.Descriptor.Resources.Restore(pool);
             var rejected = TurnChannelFixture.GhostRequirement;
             var original = Blueprint<BlueprintFeature>(TurnChannelFixture.ReviewPermission);
+            var heldRequirement = movedRequired ? owner.Descriptor.AddFact(original) : null;
 
             var row = new JObject
             {
@@ -143,7 +145,7 @@ namespace KmgLoaderCompatHarness
             }
             if (!(bool)row["sameGuidDifferentRequirement"] && !(bool)row["copiedRoot"] &&
                 !(bool)row["exactDuplicate"] && !(bool)row["registeredUnrelatedRoot"] ||
-                (bool?)row["withoutRealPermission"] != true ||
+                (bool?)row["withoutRealPermission"] != !movedRequired ||
                 (bool?)row["selection"]["selected"] != true || action?.IsAvailableForCast != true)
             {
                 problems.Add("The malformed sibling suppressed the admitted replacement wrapper.");
@@ -156,6 +158,27 @@ namespace KmgLoaderCompatHarness
                 {
                     problems.Add("The exact native donor is missing from the direct grant.");
                     yield break;
+                }
+                if (movedRequired)
+                {
+                    bool hidden = direct.Hidden;
+                    direct.Hidden = true;
+                    owner.Descriptor.RemoveFact(heldRequirement);
+                    try
+                    {
+                        var denied = new JArray();
+                        foreach (var step in ObserveTurnChoices(owner, pool, denied, reselect: true)) yield return step;
+                        row["withoutMovedRequirementChoices"] = denied;
+                        if (denied.Count != 0) problems.Add("The replacement wrapper leaked its required-fact scope.");
+                        var witness = SpawnNative(Skeleton, "ReplacementMissingPublicFact", NearCaster(owner, 3f, 0f));
+                        yield return null;
+                        foreach (var step in ObserveDeniedTurn(owner, action, witness, pool, row, "withoutMovedRequirement")) yield return step;
+                    }
+                    finally
+                    {
+                        owner.Descriptor.AddFact(original);
+                        direct.Hidden = hidden;
+                    }
                 }
                 var roots = new[] { (Hide: direct, Cast: learned, Key: "wrapped"), (Hide: learned, Cast: direct, Key: "direct") };
                 foreach (var root in roots)

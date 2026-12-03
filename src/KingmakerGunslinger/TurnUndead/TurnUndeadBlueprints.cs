@@ -374,12 +374,8 @@ namespace KingmakerGunslinger.TurnUndead
                 if (IsPaladinExtraDonor(route.Donor) && paladin.ExtraMenuChild != null)
                 {
                     BindLegacy(route, null, paladin.ExtraMenuChild, paladin.ExtraConstructionDonor, safeDescription);
-                    // The released placement may still be vouched for by the original
-                    // wrapper or Extra heal's verified parent after harm is detached.
-                    var payerParent = paladin.ExtraConstructionDonor.Parent;
                     releasedWrapper = route.ReleasedWrapper(paladin.ExtraHarm, paladin.SourceFeature) ??
-                        (route.HasWrapper(originalExtraWrapper) ? originalExtraWrapper :
-                            route.HasWrapper(payerParent) ? payerParent : null);
+                        SurvivingExtraWrapper(route.Representations, paladin.ExtraHarm, paladin.SourceFeature, originalExtraWrapper);
                 }
                 considered.UnionWith(route.Representations);
                 RegisterAdditional(registry, set, route, undeadType, selective, icon, savedForms,
@@ -540,10 +536,9 @@ namespace KingmakerGunslinger.TurnUndead
                 else if (acquired.Contains(root))
                     owned = new[] { root };
                 else
-                    // Multiple unclaimed roots can safely share one moved declaration only if
-                    // it adds no requirements. Each root still supplies its own native checks.
-                    owned = !hasUnspecified && oneStaleRoot && (unclaimed.Length == 1 || onlyUnrestrictedStalePaths)
-                        ? unclaimed : Array.Empty<BlueprintAbility>();
+                    // The one moved scope can follow each verified root. It retains its
+                    // required facts, and each learned instance retains its native checks.
+                    owned = !hasUnspecified && oneStaleRoot ? unclaimed : Array.Empty<BlueprintAbility>();
                 var resolved = owned.ToArray();
                 if (resolved.Length == 0)
                 {
@@ -601,6 +596,7 @@ namespace KingmakerGunslinger.TurnUndead
 
             var currentOptions = new Dictionary<string, HashSet<string>>(StringComparer.Ordinal);
             var liveHistoryOptions = new Dictionary<string, HashSet<string>>(StringComparer.Ordinal);
+            var compatibleHistoryOptions = new Dictionary<string, HashSet<string>>(StringComparer.Ordinal);
             var historyOptions = new Dictionary<string, HashSet<string>>(StringComparer.Ordinal);
             var historicalHeals = new List<TurnUndeadChannelRoute>();
             var pathsByDonor = candidates.ToLookup(path => path.Donor);
@@ -617,36 +613,47 @@ namespace KingmakerGunslinger.TurnUndead
             BlueprintAbility[] CurrentRoots(TurnUndeadChannelRoute row)
             {
                 if (candidates.Contains(row)) return row.NativePermissionRoots.ToArray();
-                return pathsByDonor[row.Donor].SelectMany(path => path.NativePermissionRoots).Distinct().ToArray();
+                return pathsByDonor[row.Donor].Where(path => path.Source == row.Source)
+                    .SelectMany(path => path.NativePermissionRoots).Distinct().ToArray();
             }
 
             // Registry roles describe identities even if no current feature grants one of them.
             // A current grant supplies its own effective wrapper checks instead of its old root's.
             foreach (var cohort in registry.Where(row => !pairs.ContainsKey(row.ValidatedDonorGuid) &&
                 (candidates.Contains(row) || row.HasVerifiedDeclaredRoot(library)))
-                .GroupBy(row => new { row.Source, Pool = row.Payment.RequiredResource, Requirements = RequirementKey(row) }))
+                .GroupBy(row => new { row.Source, Pool = row.Payment.RequiredResource }))
             {
                 var harms = cohort.Where(row => row.PositiveHarm).ToArray();
                 foreach (var heal in cohort.Where(row => !row.PositiveHarm))
-                    foreach (var harm in harms.Where(row => row.Donor != heal.Donor && SamePermissions(heal.Donor, row.Donor)))
+                    foreach (var harm in harms.Where(row => row.Donor != heal.Donor))
                     {
                         var healRoots = CurrentRoots(heal);
                         var harmRoots = CurrentRoots(harm);
-                        // Exact registered roots establish possible saved identities. Prefer a
-                        // pair whose original roots both survive over a dormant declaration.
+                        bool compatiblePermissions = SamePermissions(heal.Donor, harm.Donor) &&
+                            RequirementKey(heal) == RequirementKey(harm);
                         if (heal.HasVerifiedDeclaredRoot(library) && harm.HasVerifiedDeclaredRoot(library))
                         {
-                            AddOption(historyOptions, heal.ValidatedDonorGuid, harm.ValidatedDonorGuid);
-                            AddOption(historyOptions, harm.ValidatedDonorGuid, heal.ValidatedDonorGuid);
+                            // The declaring feature's original roots establish live saved
+                            // identity even when one route's permission changes.
                             if (healRoots.Contains(HistoricalRoot(heal)) && harmRoots.Contains(HistoricalRoot(harm)))
                             {
                                 AddOption(liveHistoryOptions, heal.ValidatedDonorGuid, harm.ValidatedDonorGuid);
                                 AddOption(liveHistoryOptions, harm.ValidatedDonorGuid, heal.ValidatedDonorGuid);
                             }
+                            // Permission similarity can disambiguate older registrations.
+                            // It is not a condition for retaining a unique saved association.
+                            AddOption(historyOptions, heal.ValidatedDonorGuid, harm.ValidatedDonorGuid);
+                            AddOption(historyOptions, harm.ValidatedDonorGuid, heal.ValidatedDonorGuid);
+                            if (compatiblePermissions)
+                            {
+                                AddOption(compatibleHistoryOptions, heal.ValidatedDonorGuid, harm.ValidatedDonorGuid);
+                                AddOption(compatibleHistoryOptions, harm.ValidatedDonorGuid, heal.ValidatedDonorGuid);
+                            }
                             historicalHeals.Add(heal);
                         }
 
-                        if (!healRoots.Any(left => harmRoots.Any(right => SamePermissions(left, right)))) continue;
+                        if (!compatiblePermissions ||
+                            !healRoots.Any(left => harmRoots.Any(right => SamePermissions(left, right)))) continue;
                         AddOption(currentOptions, heal.ValidatedDonorGuid, harm.ValidatedDonorGuid);
                         AddOption(currentOptions, harm.ValidatedDonorGuid, heal.ValidatedDonorGuid);
                     }
@@ -660,7 +667,8 @@ namespace KingmakerGunslinger.TurnUndead
             }
 
             string HistoricalPartner(string heal) =>
-                UniquePartner(liveHistoryOptions, heal) ?? UniquePartner(historyOptions, heal);
+                UniquePartner(liveHistoryOptions, heal) ??
+                UniquePartner(compatibleHistoryOptions, heal) ?? UniquePartner(historyOptions, heal);
 
             var healRows = registry.Where(row => !row.PositiveHarm && currentOptions.ContainsKey(row.ValidatedDonorGuid));
             foreach (string heal in healRows.Select(row => row.ValidatedDonorGuid).Distinct())
@@ -900,6 +908,26 @@ namespace KingmakerGunslinger.TurnUndead
                 ";child=" + channel.Child?.AssetGuid);
         }
 
+        private static bool IsExtraHealPayer(TurnUndeadChannelRoute path) =>
+            path.ValidatedDonorGuid == TurnUndeadSourceCatalog.PaladinExtraHealGuid &&
+            path.Payment?.RequiredResource?.AssetGuid == TurnUndeadSourceCatalog.PaladinExtraResourceGuid;
+
+        private static BlueprintAbility SurvivingExtraWrapper(IEnumerable<TurnUndeadChannelRoute> paths,
+            BlueprintAbility harm, BlueprintFeature source, BlueprintAbility originalWrapper)
+        {
+            var healPaths = paths.Where(IsExtraHealPayer).ToArray();
+            var sourceWrappers = healPaths.Where(path => path.Source == source)
+                .SelectMany(path => path.OwnWrappers).Distinct().ToArray();
+            var harmParent = harm?.Parent;
+            if (harmParent != null && sourceWrappers.Contains(harmParent)) return harmParent;
+            if (sourceWrappers.Length == 1) return sourceWrappers[0];
+
+            var wrappers = healPaths.SelectMany(path => path.OwnWrappers).Distinct().ToArray();
+            var preferred = new[] { harmParent, originalWrapper, healPaths.FirstOrDefault()?.Donor.Parent };
+            return preferred.FirstOrDefault(wrapper => wrapper != null && wrappers.Contains(wrapper)) ??
+                (wrappers.Length == 1 ? wrappers[0] : null);
+        }
+
         private static string RegisterPaladinExtra(LibraryScriptableObject library, BlueprintRegistry registry,
             TurnUndeadBlueprintSet set, TurnUndeadSourceBlueprints paladin,
             IEnumerable<TurnUndeadChannelRoute> candidates,
@@ -913,14 +941,9 @@ namespace KingmakerGunslinger.TurnUndead
             var payer = new TurnUndeadChannelRoute(null, harm, null, null);
             if (harm == null || !TryAdmitDonor(library, payer, stockContracts))
             {
-                // A registered acquired wrapper that still owns Extra heal can support the
-                // released child on the current or original parent after harm loses payment.
-                payer = candidates.Where(path =>
-                        path.ValidatedDonorGuid == TurnUndeadSourceCatalog.PaladinExtraHealGuid &&
-                        path.Payment.RequiredResource == pool &&
-                        (path.OwnWrappers.Contains(harm?.Parent) || path.OwnWrappers.Contains(originalWrapper) ||
-                            path.OwnWrappers.Contains(path.Donor.Parent)))
-                    .OrderByDescending(path => path.OwnWrappers.Contains(harm?.Parent)).FirstOrDefault();
+                var wrapper = SurvivingExtraWrapper(candidates, harm, paladin.SourceFeature, originalWrapper);
+                payer = candidates.FirstOrDefault(path => IsExtraHealPayer(path) &&
+                    path.Payment.RequiredResource == pool && path.OwnWrappers.Contains(wrapper));
             }
 
             if (payer == null)

@@ -235,12 +235,14 @@ namespace KmgLoaderCompatHarness
             var heal = Blueprint<BlueprintAbility>(TurnChannelFixture.ClericHeal);
             var harm = Blueprint<BlueprintAbility>(TurnChannelFixture.ClericHarm);
             var pool = heal.GetComponent<AbilityResourceLogic>().RequiredResource;
-            bool extraReplacement = mode.StartsWith("provider-v14-extra-replacement-", StringComparison.Ordinal);
+            bool extraUnparented = mode.StartsWith("provider-v15-extra-unparented-replacement-", StringComparison.Ordinal);
+            bool extraReplacement = extraUnparented || mode.StartsWith("provider-v14-extra-replacement-", StringComparison.Ordinal);
             if (extraReplacement || mode.StartsWith("provider-v11-extra-", StringComparison.Ordinal) ||
                 mode == "provider-v12-extra-read" || mode == "provider-v13-extra-read")
             {
                 var extraPool = Blueprint<BlueprintAbilityResource>(CotwPaladinExtraResource);
-                return (extraReplacement ? "kmgturnextrareplacement" : "kmgturnextraheal", TurnChannelFixture.PaladinSource,
+                string label = extraUnparented ? "kmgturnextraunparented" : extraReplacement ? "kmgturnextrareplacement" : "kmgturnextraheal";
+                return (label, TurnChannelFixture.PaladinSource,
                     mode.EndsWith("-write", StringComparison.Ordinal) ? CotwPaladinExtraHarm : TurnChannelFixture.PaladinExtraHeal,
                     extraPool, "6e07413d323c48dc83e3e376658ba1f7",
                     Blueprint<BlueprintAbility>(extraReplacement ? TurnChannelFixture.ExtraReplacementWrapper : TurnChannelFixture.ExtraPairWrapper));
@@ -327,7 +329,8 @@ namespace KmgLoaderCompatHarness
                     ? (BlueprintCharacterClass)AppDomain.CurrentDomain.GetAssemblies().Single(value => value.GetName().Name == "CallOfTheWild")
                         .GetType("CallOfTheWild.Shaman", true).GetField("shaman_class", Any).GetValue(null)
                     : Blueprint<BlueprintCharacterClass>(mode.Contains("unlisted") ? "32c02466b2364c8a906e6e4761175099" : ClericClass);
-                bool extra = mode == "provider-v11-extra-write" || mode == "provider-v14-extra-replacement-write";
+                bool extra = mode == "provider-v11-extra-write" || mode == "provider-v14-extra-replacement-write" ||
+                    mode == "provider-v15-extra-unparented-replacement-write";
                 if (extra)
                 {
                     hero.Descriptor.Alignment.Set(Alignment.LawfulGood);
@@ -388,6 +391,8 @@ namespace KmgLoaderCompatHarness
                         .Select(variant => variant.AssetGuid));
                     if (((JArray)row["nativeVariantsBeforeSave"]).Count != 2)
                         problems.Add("The older Extra pin lacked one of its original native variants.");
+                    if (mode == "provider-v15-extra-unparented-replacement-write")
+                        ObserveInactiveExtraParents(hero, contract.Parent, row);
                 }
                 row["pin"] = action.Blueprint.AssetGuid;
                 row["pool"] = contract.Pool.AssetGuid;
@@ -442,7 +447,8 @@ namespace KmgLoaderCompatHarness
             }
             bool extraHarmDetached = mode == "provider-v13-extra-read";
             bool extraReplacement = mode == "provider-v14-extra-replacement-read";
-            bool extraHarmUnfunded = extraHarmDetached || extraReplacement || mode == "provider-v12-extra-read";
+            bool extraUnparented = mode == "provider-v15-extra-unparented-replacement-read";
+            bool extraHarmUnfunded = extraHarmDetached || extraReplacement || extraUnparented || mode == "provider-v12-extra-read";
             bool extraOnly = mode == "provider-v11-extra-read" || extraHarmUnfunded;
             bool unplaced = mode == "provider-v10-unplaced-pin-read";
             bool parentMatches = mode == "provider-v9-later-wrapper-read" || unplaced
@@ -596,15 +602,28 @@ namespace KmgLoaderCompatHarness
                     (extraHarmUnfunded ? harmPayment != null : harmPayment?.RequiredResource != contract.Pool) ||
                     (int)row["layOnHandsBefore"] <= 0 || (string)before[0]["ability"] != contract.Identity)
                     problems.Add("The Extra reader did not isolate the intended change to the original harm payer.");
+                if (extraUnparented) ObserveInactiveExtraParents(hero, contract.Parent, row);
             }
-            bool combined = mode == "provider-v14-unlisted-dormant-third-harm-gate-read";
+            bool separateGrant = mode == "provider-v15-unlisted-third-other-feature-harm-gate-read";
+            bool registryGate = mode == "provider-v15-unlisted-harm-requirement-read";
+            bool combined = separateGrant || mode == "provider-v14-unlisted-dormant-third-harm-gate-read";
             if (mode == "provider-v12-unlisted-dormant-third-read" || combined)
             {
                 var third = Blueprint<BlueprintAbility>(TurnChannelFixture.UnlistedIndependent);
                 row["thirdDonor"] = third.AssetGuid;
                 row["thirdRootDormant"] = third.Parent != null && hero.Descriptor.Abilities.GetAbility(third.Parent) == null &&
                     hero.Descriptor.Abilities.GetAbility(third) == null;
-                if (!(bool)row["thirdRootDormant"]) problems.Add("The third declaration was not dormant.");
+                if (!(bool)row["thirdRootDormant"]) problems.Add("The third declaration was not dormant for the loaded owner.");
+                if (separateGrant)
+                {
+                    var other = Blueprint<BlueprintFeature>(TurnChannelFixture.UnownedHarmGrant);
+                    row["separateThirdGrant"] = other.AssetGuid;
+                    row["separateThirdGrantOwned"] = hero.Descriptor.HasFact(other);
+                    row["separateThirdGrantHasExactWrapper"] = other.GetComponents<AddFacts>()
+                        .Any(grant => grant.Facts.Contains(third.Parent));
+                    if ((bool)row["separateThirdGrantOwned"] || !(bool)row["separateThirdGrantHasExactWrapper"])
+                        problems.Add("The unrelated granted wrapper was not present on a separate unowned feature.");
+                }
             }
             if (mode == "provider-v12-unlisted-harm-gate-read" || combined)
             {
@@ -625,13 +644,33 @@ namespace KmgLoaderCompatHarness
                 row["ordinaryWill"] = target.Stats.SaveWill.ModifiedValue;
             }
             yield return null;
-            if (extraHarmUnfunded || mode == "provider-v12-unlisted-harm-gate-read" || combined)
+            if (extraHarmUnfunded || mode == "provider-v12-unlisted-harm-gate-read" || combined || registryGate)
             {
                 var learned = hero.Descriptor.Abilities.GetAbility(contract.Parent);
                 bool hidden = learned.Hidden;
                 try
                 {
                     learned.Hidden = true;
+                    if (registryGate)
+                    {
+                        var required = Blueprint<BlueprintFeature>(TurnChannelFixture.ThirdPermission);
+                        row["harmRegistryRequirementAbsent"] = !hero.Descriptor.HasFact(required);
+                        var without = new JArray();
+                        foreach (var step in ObserveTurnChoices(hero, contract.Pool, without, reselect: true)) yield return step;
+                        row["harmWithoutRegistryRequirementChoices"] = without;
+                        if (!(bool)row["harmRegistryRequirementAbsent"] || without.Count != 0)
+                            problems.Add("The original harm grant leaked its new registry requirement.");
+                        var held = hero.Descriptor.AddFact(required);
+                        try
+                        {
+                            var with = new JArray();
+                            foreach (var step in ObserveTurnChoices(hero, contract.Pool, with, reselect: true)) yield return step;
+                            row["harmWithRegistryRequirementChoices"] = with;
+                            if (with.Count != 1 || (bool?)with[0]["available"] != true)
+                                problems.Add("The original harm grant did not follow its new requirement.");
+                        }
+                        finally { hero.Descriptor.RemoveFact(held); }
+                    }
                     foreach (var step in ObserveDeniedTurn(hero, pin.Ability, target, contract.Pool, row, "deniedWithSurvivingRootHidden"))
                         yield return step;
                 }
