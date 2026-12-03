@@ -48,6 +48,22 @@ namespace KingmakerGunslinger.RuntimeTesting
         private bool _kytonProfileLoadDispatched;
         private object _kytonEntryToken;
         private string _kytonObservationRefusal;
+        private Game _kytonEntryGame;
+        private Player _kytonEntryPlayer;
+        private double _kytonEntryDeadline;
+        private bool _kytonTerminal;
+
+        private bool KytonEntryTimeRemaining() =>
+            _summoningProfileClock.Elapsed.TotalSeconds < _kytonEntryDeadline;
+
+        private bool KytonNativeDefaultObservationCurrent(string boundary, Func<bool> current)
+        {
+            if (!KytonProfileWorldPermitsObservation(boundary)) return false;
+            bool leaseCurrent = current();
+            if (_kytonProfileRequiresOwnedWorld && !leaseCurrent)
+                _kytonObservationRefusal = boundary + " (Default lease)";
+            return leaseCurrent;
+        }
 
         private bool KytonProfileWorldExact() =>
             !_kytonProfileRequiresOwnedWorld || (_kytonProfileWorldCurrent?.Invoke() ?? false);
@@ -58,7 +74,9 @@ namespace KingmakerGunslinger.RuntimeTesting
                 ReferenceEquals(Game.Instance, game) && ReferenceEquals(game.Player, player) &&
                 ReferenceEquals(_summoningProfilePreset, preset) && preset != null &&
                 game.State.LoadedAreaState == null && game.CurrentlyLoadedArea == null &&
-                game.Player.MainCharacter.Value == null;
+                game.Player.MainCharacter.Value == null && game.Player.PartyCharacters.Count == 0 &&
+                game.Player.CrossSceneState.AllEntityData.Count == 0 && !game.State.Units.All.Any() &&
+                Game.ImportSave == null && Game.NewGameUnit == null && KytonEntryTimeRemaining();
         }
 
         private sealed class KytonProfileWorldRefused : InvalidOperationException
@@ -281,6 +299,8 @@ namespace KingmakerGunslinger.RuntimeTesting
                             var scene = UnityEngine.SceneManagement.SceneManager.GetSceneAt(index);
                             return scene.name + ":" + scene.isLoaded;
                         }));
+                    if (_kytonProfileRequiresOwnedWorld && !KytonEntryTimeRemaining())
+                        throw new TimeoutException("The admitted Kyton new-game callback did not finish before its deadline.");
                     if (!_summoningProfileEntryCallback || !registered)
                     {
                         if (_summoningProfileClock.Elapsed.TotalSeconds >= _request.TimeoutSeconds)
@@ -416,6 +436,19 @@ namespace KingmakerGunslinger.RuntimeTesting
             var player = game.Player;
             var preset = _summoningProfilePreset;
             object token = _kytonProfileRequiresOwnedWorld ? (_kytonEntryToken = new object()) : null;
+            if (token != null)
+            {
+                _kytonEntryGame = game;
+                _kytonEntryPlayer = player;
+                _kytonEntryDeadline = _request.TimeoutSeconds;
+                if (RuntimeTestRequestParser.KytonCleanupControl(_request,
+                    RuntimeTestRequestParser.Sprint32ReviewPhase(_request)) == "entry-menu-abort")
+                {
+                    CompleteKytonEntry(() => TryDispatchKytonLoad(token, game, player, preset,
+                        () => throw new InvalidOperationException("Controlled native observer setup failure before LoadNewGame.")));
+                    return;
+                }
+            }
             _summoningProfileMenu.EnterGame(() => {
                 if (token != null && !OwnsKytonEntry(token, game, player, preset))
                 {
@@ -425,12 +458,6 @@ namespace KingmakerGunslinger.RuntimeTesting
                 _summoningProfileEntryCallback=true;
                 _summoningProfileEvidence["baseEntryCallback"]=true;
                 LoadingProcess.Instance.StartLoadingProcess(AwaitSummoningProfileBaseScene(),()=>{
-                    if (token != null && RuntimeTestRequestParser.KytonCleanupControl(_request,
-                        RuntimeTestRequestParser.Sprint32ReviewPhase(_request)) == "delayed-dispatch-replacement")
-                    {
-                        RunKytonDelayedDispatchControl(token, game, player, preset);
-                        return;
-                    }
                     if (token == null)
                     {
                         _summoningProfileStage = 1; _summoningProfileClock.Restart();
@@ -439,31 +466,50 @@ namespace KingmakerGunslinger.RuntimeTesting
                     }
                     else
                     {
-                        try
+                        CompleteKytonEntry(() =>
                         {
-                            if (!TryDispatchKytonLoad(token, game, player, preset))
-                                RefuseKytonEntry("delayed new-game dispatch");
-                        }
-                        catch (Exception error)
-                        {
-                            _summoningProfileFailure = error.ToString();
-                            FinishSummoningNativeProfile(false);
-                        }
+                            if (!OwnsKytonEntry(token, game, player, preset)) return false;
+                            if (RuntimeTestRequestParser.KytonCleanupControl(_request,
+                                RuntimeTestRequestParser.Sprint32ReviewPhase(_request)) == "delayed-dispatch-replacement")
+                            {
+                                RunKytonDelayedDispatchControl(token, game, player, preset);
+                                return true;
+                            }
+                            return TryDispatchKytonLoad(token, game, player, preset);
+                        });
                     }
                 },LoadingProcessTag.None,0f);
             });
             WriteLifecycleStage("summoning-profile-native-base-entry-start");
         }
 
-        private bool TryDispatchKytonLoad(object token, Game game, Player player, BlueprintAreaPreset preset)
+        private void CompleteKytonEntry(Func<bool> complete)
+        {
+            if (_kytonTerminal || _kytonProfileLoadDispatched) return;
+            try
+            {
+                if (!complete()) RefuseKytonEntry("delayed new-game dispatch");
+            }
+            catch (Exception error)
+            {
+                _summoningProfileFailure = error.ToString();
+                FinishSummoningNativeProfile(false);
+            }
+        }
+
+        private bool TryDispatchKytonLoad(object token, Game game, Player player, BlueprintAreaPreset preset,
+            Action beforeNativeCall = null)
         {
             if (!OwnsKytonEntry(token, game, player, preset)) return false;
             _kytonEntryToken = null;
             _summoningProfileStage = 1;
             _summoningProfileClock.Restart();
             _kytonProfileLoadGame = game;
-            _kytonProfileLoadDispatched = true;
-            _summoningProfileScenes.DispatchKytonLoad(game, preset);
+            _summoningProfileScenes.DispatchKytonLoad(game, preset, () =>
+            {
+                beforeNativeCall?.Invoke();
+                _kytonProfileLoadDispatched = true;
+            });
             WriteLifecycleStage("summoning-profile-native-area-load-start");
             return true;
         }
@@ -526,6 +572,11 @@ namespace KingmakerGunslinger.RuntimeTesting
 
         private void FinishSummoningNativeProfile(bool emptyWorldRestored)
         {
+            if (_kytonProfileRequiresOwnedWorld)
+            {
+                if (_kytonTerminal) return;
+                _kytonTerminal = true;
+            }
             _summoningProfileStage = -1;
             emptyWorldRestored=emptyWorldRestored && Cleanup2ConsoleRestorationExact();
             if (_summoningProfileResult == null)
@@ -535,9 +586,14 @@ namespace KingmakerGunslinger.RuntimeTesting
                 bool ownsWorldOrRestored = emptyWorldRestored || KytonProfileWorldExact();
                 bool preDispatch = _kytonProfileRequiresOwnedWorld && !_kytonProfileLoadDispatched;
                 bool mayRetirePreset = ownsWorldOrRestored || preDispatch;
-                if (ownsWorldOrRestored && _summoningProfileMenuDetached &&
+                bool sameIntakeMenu = preDispatch && _summoningProfileMenu != null &&
+                    ReferenceEquals(Game.Instance, _kytonEntryGame) && ReferenceEquals(Game.Instance.Player, _kytonEntryPlayer) &&
+                    ReferenceEquals(Game.Instance.UI.MainMenu, _summoningProfileMenu);
+                if ((ownsWorldOrRestored || sameIntakeMenu) && _summoningProfileMenuDetached &&
                     ReferenceEquals(Game.Instance.UI.MainMenu, _summoningProfileMenu) &&
                     !EventBus.IsGloballySubscribed(_summoningProfileMenu)) EventBus.Subscribe(_summoningProfileMenu);
+                if (preDispatch) _summoningProfileEvidence["originalMenuSubscriptionRestored"] =
+                    sameIntakeMenu && EventBus.IsGloballySubscribed(_summoningProfileMenu);
                 _summoningProfileMenuDetached = false;
                 _kytonEntryToken = null;
                 if (preDispatch)
@@ -630,7 +686,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                 }
                 catch { Dispose(); throw; }
             }
-            internal void DispatchKytonLoad(Game game, BlueprintAreaPreset preset)
+            internal void DispatchKytonLoad(Game game, BlueprintAreaPreset preset, Action nativeHandoff)
             {
                 var factory = typeof(SceneLoader).GetMethod("LoadAreaCoroutine", BindingFlags.Public | BindingFlags.Instance);
                 var body = factory?.GetCustomAttribute<System.Runtime.CompilerServices.IteratorStateMachineAttribute>()?.StateMachineType;
@@ -645,6 +701,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                     _harmony.Patch(factory, null,
                         new HarmonyMethod(typeof(SummoningProfileSceneObservation).GetMethod(nameof(ObserveKytonAreaRoutine),
                             BindingFlags.NonPublic | BindingFlags.Static)), null);
+                    nativeHandoff();
                     game.LoadNewGame(preset, null);
                     if (_kytonAreaRoutine == null)
                         throw new InvalidOperationException("The exact native preset did not schedule its expected area coroutine.");

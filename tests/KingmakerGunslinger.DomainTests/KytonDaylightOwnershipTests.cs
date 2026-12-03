@@ -254,7 +254,10 @@ namespace KingmakerGunslinger.DomainTests
                 ["overhaul-residual-ownership"] = overhaul,
                 ["delayed-dispatch-replacement"] = outdoor,
                 ["shared-lease-contact"] = shared,
-                ["overhaul-unwind-replacement"] = overhaul
+                ["overhaul-unwind-replacement"] = overhaul,
+                ["entry-menu-abort"] = outdoor,
+                ["matched-clock-main-replacement"] = daylight,
+                ["shared-mode-contact"] = shared
             };
             foreach (var entry in phases)
             {

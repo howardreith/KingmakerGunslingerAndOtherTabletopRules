@@ -69,7 +69,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                     }
                 }
                 foreach (string key in iceDevil ? new[] { IceDevilVisualPolicy40.Key } :
-                    kytonOnly || control == "shared-lease-contact" ? new[] { InfernalVisualPolicy34.Kyton } :
+                    kytonOnly || control == "shared-lease-contact" || control == "shared-mode-contact" ? new[] { InfernalVisualPolicy34.Kyton } :
                     new[] { InfernalVisualPolicy34.Barbazu, InfernalVisualPolicy34.Kyton }) {
                     var owners = new List<UnitEntityData>(); var resources = new List<UnityEngine.Object>();
                     Mesh cache; Texture2D albedo; string[] bones; string status;
@@ -186,7 +186,7 @@ namespace KingmakerGunslinger.RuntimeTesting
         }
 
         private void ObserveKytonSharedLeaseAndContact(ExpandedSummoningCorrectionFixture fixture, UnitEntityData owner,
-            UnitEntityData target, Sprint16RuleObserver observer, JArray contacts)
+            UnitEntityData target, Sprint16RuleObserver observer, JArray contacts, bool replaceMode)
         {
             var state = fixture.IntakeGame.State;
             var original = state.LoadedAreaState;
@@ -204,10 +204,14 @@ namespace KingmakerGunslinger.RuntimeTesting
             Quaternion priorRotation = camera.transform.rotation;
             int before = contacts.Count, dispatches = observer.WeaponAttacks;
             int baselineRefusals = (int)_sprint25Clock.NativeDefaultGateSnapshot()["refusedStaleNativeTicks"];
-            bool foreignContactUnchanged;
+            bool foreignContactUnchanged, stimulus;
+            bool pause = fixture.IntakeGame.IsPaused;
             try
             {
-                SetExactProperty(state, "LoadedAreaState", replacement);
+                if (replaceMode) fixture.IntakeGame.IsPaused = true;
+                else SetExactProperty(state, "LoadedAreaState", replacement);
+                stimulus = replaceMode ? KytonProfileWorldExact() && ! _cleanup2NativeDefaultOwner.Current :
+                    ReferenceEquals(state.LoadedAreaState, replacement);
                 _sprint25Clock.ObserveExactNativeActionTick(owner);
                 observer.OnEventDidTrigger(rule);
                 foreignContactUnchanged = contacts.Count == before && camera.transform.position == priorPosition &&
@@ -215,7 +219,8 @@ namespace KingmakerGunslinger.RuntimeTesting
             }
             finally
             {
-                if (ReferenceEquals(state.LoadedAreaState, replacement)) SetExactProperty(state, "LoadedAreaState", original);
+                if (replaceMode) fixture.IntakeGame.IsPaused = pause;
+                else if (ReferenceEquals(state.LoadedAreaState, replacement)) SetExactProperty(state, "LoadedAreaState", original);
             }
             if (!KytonProfileWorldExact()) throw new InvalidOperationException("The shared contact original world did not return.");
             _sprint25Clock.ObserveExactNativeActionTick(owner);
@@ -224,9 +229,11 @@ namespace KingmakerGunslinger.RuntimeTesting
             bool laterContactUnchanged = contacts.Count == before && camera.transform.position == priorPosition &&
                 camera.transform.rotation == priorRotation;
             Sprint25Check("kyton-shared-lease-contact-sticky-refusal",
-                refused == 2 && observer.WeaponAttacks == dispatches + 2 && foreignContactUnchanged &&
-                    laterContactUnchanged && _kytonObservationRefusal == "native Default tick",
+                stimulus && refused == 2 && observer.WeaponAttacks == dispatches + 2 && foreignContactUnchanged &&
+                    laterContactUnchanged && _kytonObservationRefusal ==
+                        (replaceMode ? "native Default tick (Default lease)" : "native Default tick"),
                 new JObject { ["refusedNativeTicks"] = refused, ["firstRefusal"] = _kytonObservationRefusal,
+                    ["modeOnly"] = replaceMode, ["stimulusEstablished"] = stimulus,
                     ["registeredRulebookHandler"] = observerRegistered, ["nativeEquipmentWeapon"] = weapon.Blueprint.AssetGuid,
                     ["handlerDispatches"] = observer.WeaponAttacks - dispatches,
                     ["foreignCameraAndCapturesUnchanged"] = foreignContactUnchanged,
@@ -321,7 +328,8 @@ namespace KingmakerGunslinger.RuntimeTesting
             observer.ObserveWeaponContact = rule => {
                 if (!ReferenceEquals(rule.Target, target)) return;
                 try {
-                    if (!KytonProfileWorldPermitsObservation("infernal weapon contact")) return;
+                    if (_kytonProfileRequiresOwnedWorld &&
+                        !KytonNativeDefaultObservationCurrent("infernal weapon contact", () => mode.Current)) return;
                     if (kytonOwnership != null && !kytonOwnership.AllowNativeDefault("weapon-contact", () => mode.Current))
                     {
                         receipt[key + "-contact-interruption"] = kytonOwnership.Interruption;
@@ -375,8 +383,10 @@ namespace KingmakerGunslinger.RuntimeTesting
                     ["lane"] = lane, ["queued"] = owner.Commands.Contains(move), ["before"] = Sprint27AiCommand(move) };
                 receipt[key + "-move"] = movement;
                 if (!owner.Commands.Contains(move)) throw new InvalidOperationException("Native move was not queued.");
-                if (RuntimeTestRequestParser.KytonCleanupControl(_request, phase) == "shared-lease-contact")
-                    ObserveKytonSharedLeaseAndContact(fixture, owner, target, observer, contacts);
+                string cleanupControl = RuntimeTestRequestParser.KytonCleanupControl(_request, phase);
+                if (cleanupControl == "shared-lease-contact" || cleanupControl == "shared-mode-contact")
+                    ObserveKytonSharedLeaseAndContact(fixture, owner, target, observer, contacts,
+                        cleanupControl == "shared-mode-contact");
                 if (RuntimeTestRequestParser.KytonCleanupControl(_request, phase) == "motion-replacement")
                 {
                     fixture.InfernalMotionOwner = owner;

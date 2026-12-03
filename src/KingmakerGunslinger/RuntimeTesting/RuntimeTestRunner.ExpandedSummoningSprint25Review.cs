@@ -146,9 +146,26 @@ namespace KingmakerGunslinger.RuntimeTesting
             // A local appearance wait can finish while a native Default scope still owns time.
             bool manualClock = !skipInitialManualPulse && !_sprint25WaitingForUnityAppearance && !Cleanup2NativeDefaultPending;
             if (_kytonComparisonMode != null)
+            {
+                bool clockControl = RuntimeTestRequestParser.KytonCleanupControl(_request, phase) == "matched-clock-main-replacement";
+                if (clockControl && skipInitialManualPulse) return true;
                 return _kytonComparisonMode.Step(
-                    () => { if (manualClock) _sprint25Clock.Pulse(() => _kytonComparisonMode.Current("clock restoration")); },
-                    _sprint25Steps.MoveNext);
+                    () =>
+                    {
+                        RequireKytonProfileWorld("before matched clock");
+                        if (!manualClock) return;
+                        if (clockControl) RunKytonMatchedClockReplacementControl();
+                        else _sprint25Clock.Pulse(() => KytonProfileWorldPermitsObservation("matched clock restoration") &&
+                            _kytonComparisonMode.Current("clock restoration"));
+                    },
+                    () =>
+                    {
+                        RequireKytonProfileWorld("after matched clock");
+                        bool advanced = _sprint25Steps.MoveNext();
+                        RequireKytonProfileWorld("after matched observer");
+                        return advanced;
+                    });
+            }
             if (manualClock)
             {
                 if (_kytonProfileRequiresOwnedWorld)
@@ -159,6 +176,52 @@ namespace KingmakerGunslinger.RuntimeTesting
             bool continues = _sprint25Steps.MoveNext();
             RequireKytonProfileWorld("after fixture observer");
             return continues;
+        }
+
+        private void RunKytonMatchedClockReplacementControl()
+        {
+            var fixture = _sprint25Fixture;
+            var player = fixture.IntakePlayer;
+            var game = fixture.IntakeGame;
+            var oldAnchor = player.MainCharacter.Value;
+            var main = typeof(Player).GetField("m_MainCharacter", System.Reflection.BindingFlags.Instance |
+                System.Reflection.BindingFlags.NonPublic);
+            if (main?.FieldType != typeof(UnitReference)) throw new InvalidOperationException("Missing native main-character slot.");
+            var prior = (UnitReference)main.GetValue(player);
+            bool oldPause = game.IsPaused;
+            int rowsBefore = _sprint25Rows.Count;
+            bool changed = false, guardedPause = false;
+            Exception refused = null;
+            try
+            {
+                _sprint25Clock.Pulse(() => KytonProfileWorldPermitsObservation("matched clock restoration") &&
+                    _kytonComparisonMode.Current("clock restoration"), () =>
+                    {
+                        main.SetValue(player, (UnitReference)fixture.Caster);
+                        game.IsPaused = true;
+                        changed = ReferenceEquals(player.MainCharacter.Value, fixture.Caster) &&
+                            player.Party.Any(unit => ReferenceEquals(unit, oldAnchor));
+                    });
+            }
+            catch (InvalidOperationException error)
+            {
+                refused = error;
+                guardedPause = game.IsPaused;
+            }
+            finally
+            {
+                if (ReferenceEquals(player.MainCharacter.Value, fixture.Caster)) main.SetValue(player, prior);
+                if (KytonProfileWorldExact()) game.IsPaused = oldPause;
+            }
+            bool observerUnchanged = _sprint25Rows.Count == rowsBefore;
+            Sprint25Check("kyton-matched-clock-main-replacement",
+                changed && !oldPause && guardedPause && observerUnchanged && refused != null &&
+                    KytonProfileWorldExact() && _kytonObservationRefusal == "matched clock restoration",
+                new JObject { ["samePlayerOldAnchorRetained"] = changed, ["pauseRemainedForeign"] = guardedPause,
+                    ["observerUnchanged"] = observerUnchanged, ["firstRefusal"] = _kytonObservationRefusal },
+                "The exact matched native pulse refuses pause restoration and later observation after replacement of its main character.");
+            if (refused == null) throw new InvalidOperationException("The matched clock did not refuse at its native finally boundary.");
+            System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(refused).Throw();
         }
 
         private void RunKytonDelayedDispatchControl(object token, Game game, Player player, BlueprintAreaPreset preset)
@@ -178,17 +241,39 @@ namespace KingmakerGunslinger.RuntimeTesting
             {
                 if (ReferenceEquals(game.Player, replacement)) state.PlayerState = player;
             }
+            var pending = new KytonPendingDestroyControl();
+            player.CrossSceneState.AddEntityData(pending);
+            bool crossSceneRefused;
+            try
+            {
+                crossSceneRefused = !TryDispatchKytonLoad(token, game, player, preset) &&
+                    ReferenceEquals(game.Player, player) && game.State.LoadedAreaState == null &&
+                    game.Player.MainCharacter.Value == null &&
+                    ContainsReference(player.CrossSceneState.AllEntityData, pending);
+            }
+            finally
+            {
+                player.CrossSceneState.RemoveEntityData(pending);
+                pending.Dispose();
+            }
+            bool baseRegistered = (bool)_summoningProfileEvidence["baseRegisteredBeforeWorldLoad"];
+            _kytonEntryDeadline = _summoningProfileClock.Elapsed.TotalSeconds + .025;
+            System.Threading.Thread.Sleep(50);
+            bool expiredRefused = !KytonEntryTimeRemaining() && !TryDispatchKytonLoad(token, game, player, preset);
             _kytonEntryToken = null;
             bool staleRefused = !TryDispatchKytonLoad(token, game, player, preset);
             var row = new JObject {
                 ["replacementRefused"] = replacementRefused, ["cancelledTokenRefused"] = staleRefused,
+                ["samePlayerCrossSceneEntryPreserved"] = crossSceneRefused, ["crossSceneEntry"] = pending.UniqueId,
+                ["baseSceneRegisteredBeforeDelay"] = baseRegistered, ["expiredCallbackRefused"] = expiredRefused,
                 ["nativeLoadEntries"] = _summoningProfileScenes.NativeNewGameCalls,
                 ["loadDispatched"] = _kytonProfileLoadDispatched,
                 ["originalPlayerReturned"] = ReferenceEquals(game.Player, player) };
             _summoningProfileEvidence["kytonDelayedDispatchControl"] = row;
             _summoningProfileResult = CreateResult(RuntimeTestStatuses.Fail, new List<RuntimeTestAssertion> {
                 Assertion("kyton-delayed-dispatch-refused", "zero native loads after replacement and cancellation",
-                    row.ToString(Formatting.None), replacementRefused && staleRefused && !_kytonProfileLoadDispatched &&
+                    row.ToString(Formatting.None), replacementRefused && crossSceneRefused && expiredRefused &&
+                        baseRegistered && staleRefused && !_kytonProfileLoadDispatched &&
                         _summoningProfileScenes.NativeNewGameCalls == 0 && ReferenceEquals(game.Player, player),
                     "The actual delayed callback invokes the production dispatch boundary with both a replacement player and a cancelled transition.")
             }, null);
@@ -272,7 +357,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                     Assertion("kyton-first-area-replacement-control",
                         "foreign admission and reset refuse; identifiable partial original can reset",
                         row.ToString(Formatting.None), interrupted && identified && release,
-                        "Actual first-area admission and reset guards with the replacement player and loaded state held in place.")
+                        "Actual first-area admission and reset guards with the same player and a replacement loaded-area instance.")
                 }, null);
                 throw;
             }
@@ -580,7 +665,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                         ["damageBefore"] = beforeDamage, ["damageAfter"] = owner.Damage,
                         ["pausedBeforeReplacement"] = originalPause, ["pausedAfter"] = game.IsPaused, ["requestHooksReleased"] = requestReleased,
                         ["failedFixtureVerdictRetained"] = failed?["passed"]?.Value<bool>() == false },
-                        "The ordinary overhaul cast and native lease unwind while the original anchor remains in the replacement player's party.");
+                        "The ordinary overhaul cast and native lease unwind after a main-character substitution in the same player's party.");
                 }
                 finally
                 {

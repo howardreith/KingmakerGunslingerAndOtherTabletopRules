@@ -117,7 +117,7 @@ namespace KingmakerGunslinger.RuntimeTesting
 
             internal JObject NativeDefaultGateSnapshot()
             { return _tickGate?.Snapshot(); }
-            internal void Pulse(Func<bool> ownedFixtureMode = null)
+            internal void Pulse(Func<bool> ownedFixtureMode = null, Action beforeOwnedPauseRestore = null)
             {
                 if (_disposed || Game.Instance.IsPaused) return;
                 if (!ReferenceEquals(Game.Instance.Player, _clockOwner))
@@ -223,6 +223,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                             "Sprint 22 native mode restoration was not exact.");
                     if (ownedFixtureMode != null)
                     {
+                        beforeOwnedPauseRestore?.Invoke();
                         if (!ownedFixtureMode())
                             throw new InvalidOperationException("The matched Kyton clock lost its fixture before pause restoration.");
                         Game.Instance.IsPaused = pause;
