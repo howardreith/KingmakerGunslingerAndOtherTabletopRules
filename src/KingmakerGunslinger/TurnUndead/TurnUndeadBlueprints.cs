@@ -333,8 +333,9 @@ namespace KingmakerGunslinger.TurnUndead
                 ResolveGrantScopes(library, scope, applicable, candidates);
             }
             AddVerifiedGrantPaths(library, identified, donors, candidates, stockContracts);
+            var originalExtraWrapper = FindBlueprint<BlueprintAbility>(library, TurnUndeadSourceCatalog.PaladinExtraWrapperGuid);
             set.ExtraRouteStatus = RegisterPaladinExtra(library, registry, set, paladin, candidates, stockContracts,
-                undeadType, selective, icon);
+                originalExtraWrapper, undeadType, selective, icon);
             var pairs = FindDonorPairs(library, registryRows, candidates, set.Sources);
             foreach (var path in candidates)
                 if (pairs.TryGetValue(path.ValidatedDonorGuid, out var pair)) path.CapabilityDonorGuid = pair.Harm;
@@ -375,7 +376,8 @@ namespace KingmakerGunslinger.TurnUndead
                     BindLegacy(route, null, paladin.ExtraMenuChild, paladin.ExtraConstructionDonor, safeDescription);
                     // The released placement follows its original admitted capability and can
                     // use the original wrapper through the heal member of that capability.
-                    releasedWrapper = route.ReleasedWrapper(paladin.ExtraHarm, paladin.SourceFeature);
+                    releasedWrapper = route.ReleasedWrapper(paladin.ExtraHarm, paladin.SourceFeature) ??
+                        (route.HasWrapper(originalExtraWrapper) ? originalExtraWrapper : null);
                 }
                 considered.UnionWith(route.Representations);
                 RegisterAdditional(registry, set, route, undeadType, selective, icon, savedForms,
@@ -547,9 +549,9 @@ namespace KingmakerGunslinger.TurnUndead
                 output.Add(path);
             }
 
-            // Unclaimed live edges can be inferred separately once every declaration
-            // has an exact scope. An unnamed or moved declaration may govern those edges.
-            if (!hasUnspecified && unclaimed.Length != 0 && claimed.All(acquired.Contains))
+            // A usable unnamed or moved declaration can govern the unclaimed edges.
+            // A rejected named declaration reserves only its identified root, even after loss.
+            if (!hasUnspecified && unclaimed.Length != 0 && stale.Length == 0)
             {
                 var independent = new TurnUndeadChannelRoute(representative.Source, representative.Donor, null, null)
                 {
@@ -653,19 +655,17 @@ namespace KingmakerGunslinger.TurnUndead
                 if (harm != null && !pairs.ContainsKey(heal) && !pairs.ContainsKey(harm)) AddPair(harm, heal);
             }
 
-            var currentDonorIds = new HashSet<string>(candidates.Select(path => path.ValidatedDonorGuid), StringComparer.Ordinal);
             foreach (var heal in historicalHeals)
             {
                 string harm = UniquePartner(historyOptions, heal.ValidatedDonorGuid);
-                if (harm == null || pairs.ContainsKey(heal.ValidatedDonorGuid) || pairs.ContainsKey(harm) ||
-                    currentDonorIds.Contains(harm)) continue;
-                // With no executable harm grant, a proven historical pair can continue to
-                // identify its exact surviving heal root. Only that acquired heal can cast.
+                if (harm == null || pairs.ContainsKey(heal.ValidatedDonorGuid) || pairs.ContainsKey(harm)) continue;
+                // A unique, verified role association can retain the shared identity
+                // through the exact surviving heal root. Every cast still checks its own root.
                 if (pathsByDonor[heal.Donor].Any(path => path.NativePermissionRoots.Contains(HistoricalRoot(heal))))
                     AddPair(harm, heal.ValidatedDonorGuid);
             }
-            // When native permissions diverge, preserve only a known earlier child under its
-            // exact surviving wrapper. The retired association cannot group current casts.
+            // If the historical association cannot be the current pair, preserve only its
+            // earlier child on the exact surviving wrapper.
             foreach (var heal in historicalHeals)
             {
                 var wrapper = HistoricalRoot(heal);
@@ -889,8 +889,8 @@ namespace KingmakerGunslinger.TurnUndead
         private static string RegisterPaladinExtra(LibraryScriptableObject library, BlueprintRegistry registry,
             TurnUndeadBlueprintSet set, TurnUndeadSourceBlueprints paladin,
             IEnumerable<TurnUndeadChannelRoute> candidates,
-            IReadOnlyDictionary<string, TurnUndeadSourceContract> stockContracts, BlueprintFeature undeadType,
-            BlueprintFeature selective, Sprite icon)
+            IReadOnlyDictionary<string, TurnUndeadSourceContract> stockContracts, BlueprintAbility originalWrapper,
+            BlueprintFeature undeadType, BlueprintFeature selective, Sprite icon)
         {
             var harm = FindBlueprint<BlueprintAbility>(library, TurnUndeadSourceCatalog.PaladinExtraHarmGuid);
             var pool = FindBlueprint<BlueprintAbilityResource>(library, TurnUndeadSourceCatalog.PaladinExtraResourceGuid);
@@ -903,7 +903,7 @@ namespace KingmakerGunslinger.TurnUndead
                 // heal member may supply the construction contract even if harm cannot pay.
                 payer = candidates.FirstOrDefault(path =>
                     path.ValidatedDonorGuid == TurnUndeadSourceCatalog.PaladinExtraHealGuid &&
-                    path.Payment.RequiredResource == pool && path.OwnWrappers.Contains(harm?.Parent));
+                    path.Payment.RequiredResource == pool && path.OwnWrappers.Contains(originalWrapper));
             }
 
             if (payer == null)

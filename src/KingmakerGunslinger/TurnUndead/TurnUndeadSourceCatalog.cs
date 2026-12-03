@@ -143,6 +143,7 @@ namespace KingmakerGunslinger.TurnUndead
         internal const string PaladinExtraHealGuid = "f90d7ae6ed8b480cb72a93689bb8d88d";
         internal const string PaladinExtraHarmGuid = "c2d7e09fb9484d09932e62b6ed8339d1";
         internal const string PaladinExtraResourceGuid = "e5995b0657a841f993052fdb1cc566dd";
+        internal const string PaladinExtraWrapperGuid = "8704cf08891447819530919ec97f9187";
         internal const int PaladinExtraCost = 1;
         internal const string PaladinExtraMenuChildSymbol = "KMG.Feats.TurnUndead.PaladinExtra.MenuChild";
 

@@ -43,6 +43,7 @@ namespace KmgLoaderCompatHarness
             {
                 case "provider-v11-rejected-wrapper":
                 case "provider-v12-rejected-wrapper":
+                case "provider-v13-rejected-wrapper-removed":
                 case "provider-v11-copied-root":
                 case "provider-v11-duplicate-root":
                 case "provider-v12-unrelated-root":
@@ -57,11 +58,13 @@ namespace KmgLoaderCompatHarness
                 case "provider-v12-unlisted-dormant-third-read":
                 case "provider-v12-unlisted-api-read":
                 case "provider-v12-unlisted-harm-gate-read":
+                case "provider-v13-unlisted-api-harm-gate-read":
                     InstallRoundElevenPair(__instance);
                     break;
                 case "provider-v11-extra-write":
                 case "provider-v11-extra-read":
                 case "provider-v12-extra-read":
+                case "provider-v13-extra-read":
                     InstallExtraPair(__instance);
                     break;
             }
@@ -102,9 +105,11 @@ namespace KmgLoaderCompatHarness
                 RegisterProviderWithRequirements(GatedVersatileGrant, heal, permission);
                 return;
             }
-            if (roundElevenMode.EndsWith("-rejected-wrapper", StringComparison.Ordinal))
+            if (roundElevenMode.Contains("-rejected-wrapper"))
             {
-                var grant = AddGrant(library, TwoWrappersGrant, template, heal, wrapper);
+                var grant = roundElevenMode == "provider-v13-rejected-wrapper-removed"
+                    ? AddGrant(library, TwoWrappersGrant, template, heal)
+                    : AddGrant(library, TwoWrappersGrant, template, heal, wrapper);
                 GhostRequirement = UnityEngine.Object.Instantiate(permission);
                 AccessTools.Field(typeof(BlueprintScriptableObject), "m_AssetGuid").SetValue(GhostRequirement, permission.AssetGuid);
                 if (roundElevenMode == "provider-v11-rejected-wrapper")
@@ -136,10 +141,17 @@ namespace KmgLoaderCompatHarness
             InstallUnlistedPair(library, healFirst: api);
             var source = (BlueprintFeature)library.BlueprintsByAssetId[UnlistedPairSource];
             var harm = (BlueprintAbility)library.BlueprintsByAssetId[api ? ApiPairHarm : UnlistedPairHarm];
-            if (roundElevenMode == "provider-v12-unlisted-harm-gate-read")
+            if (roundElevenMode.EndsWith("-harm-gate-read", StringComparison.Ordinal))
             {
                 var permission = Add(library, ScriptableObject.CreateInstance<BlueprintFeature>(), ThirdPermission);
                 GateWrapper(harm.Parent, permission);
+                if (api)
+                {
+                    // Keep the writer's secondary feature and both original AddFacts roots.
+                    var original = AddGrant(library, MovedUnlistedHarmSource, source);
+                    GrantFixturePool(original, harm.GetComponent<AbilityResourceLogic>().RequiredResource);
+                    Add(library, ScriptableObject.CreateInstance<BlueprintFeature>(), ReviewPermission);
+                }
                 return;
             }
             if (roundElevenMode == "provider-v12-unlisted-dormant-third-read")
@@ -203,10 +215,13 @@ namespace KmgLoaderCompatHarness
             var healEntry = FindCotwEntry(CotwRegistry(), heal, "PositiveHeal");
             EntryField(healEntry, "base_ability").SetValue(healEntry, wrapper);
             var variants = wrapper.GetComponent<AbilityVariants>();
+            bool detachHarm = roundElevenMode == "provider-v13-extra-read";
+            bool removeHarmVariant = detachHarm || roundElevenMode == "provider-v11-extra-read";
             variants.Variants = variants.Variants.Concat(new[] { heal }).Distinct()
-                .Where(ability => roundElevenMode != "provider-v11-extra-read" || ability != harm).ToArray();
-            if (roundElevenMode == "provider-v12-extra-read")
+                .Where(ability => !removeHarmVariant || ability != harm).ToArray();
+            if (detachHarm || roundElevenMode == "provider-v12-extra-read")
                 harm.ComponentsArray = harm.ComponentsArray.Where(value => !(value is AbilityResourceLogic)).ToArray();
+            if (detachHarm) harm.Parent = null;
         }
     }
 
@@ -217,7 +232,8 @@ namespace KmgLoaderCompatHarness
             switch (mode)
             {
                 case "provider-v11-rejected-wrapper":
-                case "provider-v12-rejected-wrapper": return ObserveRejectedWrapper();
+                case "provider-v12-rejected-wrapper":
+                case "provider-v13-rejected-wrapper-removed": return ObserveRejectedWrapper();
                 case "provider-v11-copied-root":
                 case "provider-v11-duplicate-root":
                 case "provider-v12-unrelated-root": return ObserveReplacementAfterRejection();
@@ -356,10 +372,16 @@ namespace KmgLoaderCompatHarness
             var donor = Blueprint<BlueprintAbility>(TurnChannelFixture.OracleHeal);
             var wrapper = Blueprint<BlueprintAbility>(TurnChannelFixture.ScopedWrapper);
             var pool = donor.GetComponent<AbilityResourceLogic>().RequiredResource;
-            Level(hero, Blueprint<BlueprintCharacterClass>("32c02466b2364c8a906e6e4761175099"), 3);
+            bool wrapperRemoved = mode == "provider-v13-rejected-wrapper-removed";
+            var oracle = Blueprint<BlueprintCharacterClass>("32c02466b2364c8a906e6e4761175099");
+            Level(hero, oracle, 3);
+            if (wrapperRemoved && hero.Descriptor.Progression.CharacterLevel % 2 != 0) Level(hero, oracle, 1);
             hero.Stats.Charisma.BaseValue = 18;
-            hero.Descriptor.AddFact(Blueprint<BlueprintFeature>(TurnChannelFixture.TwoWrappersGrant));
-            hero.Descriptor.AddFact(Feat);
+            var source = Blueprint<BlueprintFeature>(TurnChannelFixture.TwoWrappersGrant);
+            hero.Descriptor.AddFact(source);
+            JObject selection = null;
+            if (wrapperRemoved) selection = SelectOracleTurn(hero, oracle, true, source, donor);
+            else hero.Descriptor.AddFact(Feat);
             hero.Descriptor.Resources.Restore(pool);
             var nativeDirect = hero.Descriptor.Abilities.GetAbility(donor);
             var learnedWrapper = hero.Descriptor.Abilities.GetAbility(wrapper);
@@ -367,16 +389,21 @@ namespace KmgLoaderCompatHarness
             var actions = new List<AbilityData>();
             foreach (var step in ObserveTurnChoices(hero, pool, visible, reselect: true, actions: actions)) yield return step;
             var row = new JObject { ["initialChoices"] = visible,
-                ["directIndependentlyInferred"] = mode == "provider-v12-rejected-wrapper",
+                ["directIndependentlyInferred"] = mode != "provider-v11-rejected-wrapper",
+                ["wrapperRemoved"] = wrapperRemoved,
+                ["wrapperLearned"] = learnedWrapper != null,
+                ["selection"] = selection,
                 ["requirementRejectedWitness"] = TurnChannelFixture.GhostRequirement.AssetGuid ==
                     Blueprint<BlueprintFeature>(TurnChannelFixture.ReviewPermission).AssetGuid &&
                     TurnChannelFixture.GhostRequirement != Blueprint<BlueprintFeature>(TurnChannelFixture.ReviewPermission),
                 ["wrapperTurnChildren"] = wrapper.GetComponent<AbilityVariants>().Variants.Count(ability =>
                     ability.ComponentsArray.Any(component => component.GetType().Name == "TurnUndeadChannelAccess")) };
             result["rejectedWrapper"] = row;
-            if (nativeDirect == null || learnedWrapper == null || actions.Count != 1 || !(bool)row["requirementRejectedWitness"])
+            if (nativeDirect == null || (learnedWrapper == null) != wrapperRemoved ||
+                wrapperRemoved && (bool?)selection["selected"] != true ||
+                actions.Count != 1 || !(bool)row["requirementRejectedWitness"])
             {
-                problems.Add("The rejected-wrapper control did not acquire both exact native roots and the one permitted choice.");
+                problems.Add("The rejected-wrapper control did not retain its expected native roots and permitted direct choice.");
                 yield break;
             }
 
@@ -422,6 +449,71 @@ namespace KmgLoaderCompatHarness
                 ["before"] = before, ["after"] = after, ["command"] = command.Result.ToString(), ["saves"] = saves };
             if (available || before <= 0 || before != after || saves.Count != 0 || command.Result.ToString() == "Success")
                 problems.Add("The denied saved action spent its pool or affected a target.");
+        }
+
+        private IEnumerable<object> ReadSharedPinAfterHarmGate(UnitEntityData hero, AbilityData child,
+            BlueprintAbilityResource pool, string childId, BlueprintAbility wrapper, JObject row)
+        {
+            var harm = Blueprint<BlueprintAbility>(TurnChannelFixture.ApiPairHarm);
+            var heal = Blueprint<BlueprintAbility>(TurnChannelFixture.ApiPairHeal);
+            var requirement = Blueprint<BlueprintFeature>(TurnChannelFixture.ThirdPermission);
+            var direct = (hero.UISettings.GetSlot(TurnPinSlot + 1, hero) as
+                Kingmaker.UI.UnitSettings.MechanicActionBarSlotAbility)?.Ability;
+            var learnedHeal = hero.Descriptor.Abilities.GetAbility(heal.Parent);
+            var learnedHarm = hero.Descriptor.Abilities.GetAbility(wrapper);
+            string directId = DeriveWitnessForm(harm, pool, null);
+            row["directPin"] = direct?.Blueprint.AssetGuid;
+            row["expectedDirect"] = directId;
+            row["directAvailableViaHeal"] = direct?.IsAvailableForCast;
+            row["harmVisibilityDenied"] = learnedHarm?.Data.IsVisible() == false;
+            if (child?.Blueprint.AssetGuid != childId || child.Blueprint.Parent != wrapper ||
+                direct?.Blueprint.AssetGuid != directId || learnedHeal == null || learnedHarm == null ||
+                !(bool)row["harmVisibilityDenied"] || child.IsAvailableForCast || !direct.IsAvailableForCast ||
+                (int)row["uses"] != 3 || ((JArray)row["visible"]).Count != 1)
+            {
+                problems.Add("The archived shared direct pin did not retain its heal payer while harm was gated.");
+                yield break;
+            }
+
+            var target = SpawnNative(Skeleton, "ArchivedDirectHealTarget", NearCaster(hero, 3f, 0f));
+            yield return null;
+            var healData = new AbilityData(learnedHeal.Data, heal);
+            foreach (var step in CastAndRecordDc(hero, direct, target, EffectiveChannelDc(healData), pool, row, "healDirectCast", 1))
+                yield return step;
+
+            bool hidden = learnedHeal.Hidden;
+            try
+            {
+                learnedHeal.Hidden = true;
+                var denied = new JArray();
+                foreach (var step in ObserveTurnChoices(hero, pool, denied, reselect: true)) yield return step;
+                row["bothDeniedChoices"] = denied;
+                if (denied.Count != 0) problems.Add("A native root bypassed its own visibility restriction.");
+                foreach (var step in ObserveDeniedTurn(hero, direct, target, pool, row, "bothDeniedDirect")) yield return step;
+                foreach (var step in ObserveDeniedTurn(hero, child, target, pool, row, "bothDeniedChild")) yield return step;
+            }
+            finally { learnedHeal.Hidden = hidden; }
+
+            var permission = hero.Descriptor.AddFact(requirement);
+            try
+            {
+                var allowed = new JArray();
+                var menus = new JArray();
+                foreach (var step in ObserveTurnChoices(hero, pool, allowed, menus, reselect: true)) yield return step;
+                row["bothAllowedChoices"] = allowed;
+                row["bothAllowedMenus"] = menus;
+                if (allowed.Count != 1 || !child.IsAvailableForCast || !direct.IsAvailableForCast)
+                {
+                    problems.Add("The two permitted roots did not retain one visible choice and both archived pins.");
+                    yield break;
+                }
+                var second = SpawnNative(Skeleton, "ArchivedHarmChildTarget", NearCaster(hero, 3f, 1f));
+                yield return null;
+                var harmData = new AbilityData(learnedHarm.Data, harm);
+                foreach (var step in CastAndRecordDc(hero, child, second, EffectiveChannelDc(harmData), pool, row, "harmChildCast", 1))
+                    yield return step;
+            }
+            finally { hero.Descriptor.RemoveFact(permission); }
         }
 
         private IEnumerable<object> ReadExplicitPairPins(UnitEntityData hero, AbilityData child,
