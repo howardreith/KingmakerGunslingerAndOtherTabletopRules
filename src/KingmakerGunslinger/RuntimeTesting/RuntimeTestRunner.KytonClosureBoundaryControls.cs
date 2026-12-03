@@ -1318,7 +1318,7 @@ namespace KingmakerGunslinger.RuntimeTesting
         private void ObserveKytonResidualMarkBoundary(ExpandedSummoningCorrectionFixture fixture,
             AreaEffectEntityData first, AreaEffectEntityData second, AreaEffectEntityData unrelated,
             Action releaseBlueprint, UnitEntityData independentCensusUnit = null,
-            Action retireIndependentQueueActor = null)
+            Func<bool> retireIndependentQueueActor = null)
         {
             var game = fixture.IntakeGame;
             var original = game.SelectedAbilityHandler;
@@ -1356,7 +1356,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                         ContainsReference(fixture.SceneEntities, unrelated))) return false;
                 if (!registrationReleased)
                 {
-                    retireIndependentQueueActor?.Invoke();
+                    if (retireIndependentQueueActor != null && !retireIndependentQueueActor()) return false;
                     releaseBlueprint();
                     registrationReleased = true;
                     Sprint25Check("kyton-residual-retirement-settled", true,

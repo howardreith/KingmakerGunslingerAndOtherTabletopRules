@@ -794,7 +794,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                         teardownAttempted = true;
                         EndExpandedSummoningCorrectionFixture(fixture, out cleaned, partial: true);
                         fixture.KytonQueuedTargetWithdrawals = fixture.CleanupReceipt["pendingTargetEntriesWithdrawn"]?.Value<int>() ?? 0;
-                        if (!cleaned && fixture.DestroyerOwnershipLost)
+                        if (!cleaned && (fixture.DestroyerOwnershipLost || fixture.KytonFixtureViewRetirementPending))
                         {
                             RetainKytonDeferredRecovery(fixture, null, _kytonComparisonMode);
                             RecordKytonDeferredTargetQueue(fixture, queue, controls);
@@ -1504,9 +1504,26 @@ namespace KingmakerGunslinger.RuntimeTesting
             bool registered = false, blueprintRetired = false;
             UnitEntityData lateQueueActor = null;
             EntityCreationController.CreateEntry lateQueueEntry = default;
+            bool removedLateQueueEntry = false, lateQueueActorRetired = false;
             bool ReleaseResidualAcquisition()
             {
                 if (!CanUseKytonFixtureWorld(fixture)) return false;
+                if (lateQueueActor != null && !lateQueueActorRetired)
+                {
+                    var lateQueue = (IList<EntityCreationController.CreateEntry>)fixture.IntakeGame.EntityCreator.CreationQueue;
+                    if (!removedLateQueueEntry)
+                    {
+                        bool initiallyPreserved = fixture.CleanupReceipt?["unrelatedCreationsPreserved"]?.Value<bool>() == true;
+                        if (!initiallyPreserved || !lateQueue.Remove(lateQueueEntry)) return false;
+                        removedLateQueueEntry = true;
+                        Sprint25Check("kyton-queue-loss-after-successful-census", true,
+                            new JObject { ["initialQueueExact"] = initiallyPreserved, ["removedLater"] = true,
+                                ["removedUnit"] = lateQueueActor.UniqueId },
+                            "The control removes its unrelated entry after the first successful ordered census.");
+                    }
+                    if (!RetireUnregisteredKytonActor(lateQueueActor, fixture)) return false;
+                    lateQueueActorRetired = true;
+                }
                 foreach (var effect in new[] { owned, siblingEffect, unrelated })
                 {
                     if (effect == null || effect.Destroyed || effect.ShouldBeDestroyed) continue;
@@ -1643,7 +1660,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                 if (!stimulus) throw new InvalidOperationException("The native residual did not outlive its exact foreign source.");
                 if (siblingEffect != null)
                 {
-                    Action retireIndependentQueueActor = null;
+                    Func<bool> retireIndependentQueueActor = null;
                     if (control == "overhaul-residual-queue")
                     {
                         var queue = (IList<EntityCreationController.CreateEntry>)fixture.IntakeGame.EntityCreator.CreationQueue;
@@ -1665,9 +1682,8 @@ namespace KingmakerGunslinger.RuntimeTesting
                         };
                         retireIndependentQueueActor = () =>
                         {
-                            if (!withdrawnByControl || queue.Any(value => ReferenceEquals(value.Entity, independent)) ||
-                                !RetireUnregisteredKytonActor(independent))
-                                throw new InvalidOperationException("The queue-loss control did not retire its exact unregistered actor.");
+                            return withdrawnByControl && !queue.Any(value => ReferenceEquals(value.Entity, independent)) &&
+                                RetireUnregisteredKytonActor(independent, fixture);
                         };
                     }
                     ObserveKytonResidualMarkBoundary(fixture, owned, siblingEffect, unrelated, () =>
@@ -1727,17 +1743,6 @@ namespace KingmakerGunslinger.RuntimeTesting
                 {
                     try
                     {
-                        if (CanUseKytonFixtureWorld(fixture) && lateQueueActor != null)
-                        {
-                            var queue = (IList<EntityCreationController.CreateEntry>)fixture.IntakeGame.EntityCreator.CreationQueue;
-                            bool initiallyPreserved = fixture.CleanupReceipt?["unrelatedCreationsPreserved"]?.Value<bool>() == true;
-                            bool removed = queue.Remove(lateQueueEntry);
-                            bool retired = removed && RetireUnregisteredKytonActor(lateQueueActor, fixture);
-                            Sprint25Check("kyton-queue-loss-after-successful-census", initiallyPreserved && retired,
-                                new JObject { ["initialQueueExact"] = initiallyPreserved, ["removedLater"] = removed,
-                                    ["exactControlActorRetired"] = retired, ["removedUnit"] = lateQueueActor.UniqueId },
-                                "The control removes its unrelated entry after the first successful ordered census.");
-                        }
                         if (!ReleaseResidualAcquisition())
                         {
                             fixture.KytonResidualAcquisitionDeferred = true;
@@ -1869,6 +1874,8 @@ namespace KingmakerGunslinger.RuntimeTesting
             }
         }
 
+        private bool _kytonResidualProgressFaultAttempted;
+
         private bool PollKytonModeRecovery()
         {
             var fixture = _kytonDeferredModeFixture;
@@ -1948,8 +1955,9 @@ namespace KingmakerGunslinger.RuntimeTesting
                 var settleResidual = fixture.KytonSettleResidualControl;
                 bool settled;
                 if (KytonCleanupControl == "overhaul-recovery-write-fault" &&
-                    _kytonRecoveryErrors.Count == 1)
+                    !_kytonResidualProgressFaultAttempted)
                 {
+                    _kytonResidualProgressFaultAttempted = true;
                     using (File.Open(Path.Combine(_request.EvidenceDirectory, "sprint32-review-progress.json"),
                         FileMode.Open, FileAccess.Read, FileShare.None))
                         settled = settleResidual();
@@ -1959,6 +1967,10 @@ namespace KingmakerGunslinger.RuntimeTesting
                 fixture.KytonSettleResidualControl = null;
                 if (!RecoveryContextCurrent()) return false;
                 EndExpandedSummoningCorrectionFixture(fixture, out cleaned);
+                if (KytonCleanupControl == "overhaul-late-queue")
+                    Sprint25Check("kyton-late-queue-verdict", !cleaned &&
+                        fixture.CleanupReceipt["unrelatedCreationsPreserved"]?.Value<bool>() == false,
+                        (JObject)fixture.CleanupReceipt.DeepClone(), "The second census preserves the earlier ordered queue baseline.");
             }
             if (fixture.KytonRetireIndependentSummon != null)
             {

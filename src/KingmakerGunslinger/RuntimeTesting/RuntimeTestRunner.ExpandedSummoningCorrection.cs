@@ -94,6 +94,10 @@ namespace KingmakerGunslinger.RuntimeTesting
                 new Dictionary<UnitEntityData, HashSet<ItemEntity>>();
             internal readonly Dictionary<UnitEntityData, GameObject> KytonPendingActorViews =
                 new Dictionary<UnitEntityData, GameObject>();
+            internal readonly HashSet<UnitEntityData> KytonActorViewDestructionRequested = new HashSet<UnitEntityData>();
+            internal bool KytonFixtureViewRetirementPending => KytonPendingActorViews.Keys.Any(unit =>
+                ReferenceEquals(unit, Caster) || ReferenceEquals(unit, Hostile) ||
+                Created.Any(actor => ReferenceEquals(unit, actor)));
             internal Action<UnitUseAbility> KytonObserveCastCommand;
             internal Player IntakePlayer;
             internal object IntakeArea;
@@ -525,7 +529,8 @@ namespace KingmakerGunslinger.RuntimeTesting
                 }
                 foreach (UnitEntityData unit in fixture.Created.Concat(
                     new[] { fixture.Caster, fixture.Hostile })
-                    .Where(value => value != null && !value.Destroyed && !fixture.RetirementAttempted.Contains(value) &&
+                    .Where(value => value != null && (!value.Destroyed || (kyton && fixture.KytonPendingActorViews.ContainsKey(value))) &&
+                        !fixture.RetirementAttempted.Contains(value) &&
                         !fixture.UnitsBefore.Any(prior => ReferenceEquals(prior, value)))
                     .Distinct().ToArray())
                 {
@@ -571,7 +576,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                     queuedCasterAbsent = !queue.Any(entry => ReferenceEquals(entry.Entity, fixture.Caster));
                     queuedTargetAbsent = !queue.Any(entry => ReferenceEquals(entry.Entity, fixture.Hostile));
                 }
-                queuedViewRetired &= !kyton || fixture.KytonPendingActorViews.Count == 0;
+                queuedViewRetired &= !kyton || !fixture.KytonFixtureViewRetirementPending;
                 bool queuedSummonsRetired = !kyton || fixture.KytonQueuedSummonViews.All(pair =>
                     fixture.KytonRetiredQueuedSummons.Contains(pair.Key) && !pair.Key.IsInState &&
                     pair.Key.View == null && pair.Value == null &&
@@ -642,7 +647,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                     ["queuedViewRetired"] = queuedViewRetired,
                     ["withdrawnSummonRefs"] = new JArray(fixture.KytonQueuedSummonViews.Keys.Select(unit => unit.UniqueId)),
                     ["withdrawnSummonActorsAndViewsRetired"] = queuedSummonsRetired,
-                    ["withdrawnSummonViewDestructionPending"] = fixture.KytonQueuedSummonViews.Any(pair =>
+                    ["withdrawnSummonViewDestructionPending"] = fixture.KytonFixtureViewRetirementPending || fixture.KytonQueuedSummonViews.Any(pair =>
                         fixture.KytonRetiredQueuedSummons.Contains(pair.Key) && pair.Value != null && !pair.Value.activeSelf),
                     ["targetReference"] = fixture.Hostile?.UniqueId,
                     ["targetDependenciesRetirementRequested"] = retiredTargetDependencies,
@@ -769,10 +774,15 @@ namespace KingmakerGunslinger.RuntimeTesting
                     if (nativeView != null && nativeView.Data != null) return false;
                     if (ownedView.activeSelf) ownedView.SetActive(false);
                     if (!CanUseKytonFixtureWorld(fixture)) return false;
-                    UnityEngine.Object.Destroy(ownedView);
-                    if (!CanUseKytonFixtureWorld(fixture)) return false;
+                    if (!fixture.KytonActorViewDestructionRequested.Contains(unit))
+                    {
+                        UnityEngine.Object.Destroy(ownedView);
+                        fixture.KytonActorViewDestructionRequested.Add(unit);
+                    }
+                    return false;
                 }
                 fixture.KytonPendingActorViews.Remove(unit);
+                fixture.KytonActorViewDestructionRequested.Remove(unit);
                 return true;
             }
             var view = unit.View;
