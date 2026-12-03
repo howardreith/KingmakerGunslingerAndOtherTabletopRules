@@ -721,18 +721,23 @@ namespace KmgLoaderCompatHarness
             var permission = Blueprint<BlueprintFeature>(TurnChannelFixture.ThirdPermission);
             var third = Blueprint<BlueprintAbility>(TurnChannelFixture.UnlistedIndependent);
             var raw = Member(hero.UISettings, "Slots") as MechanicActionBarSlot[];
-            var oldPin = (raw?[TurnPinSlot + 1] as MechanicActionBarSlotAbility)?.Ability;
+            var rawOldPin = (raw?[TurnPinSlot + 1] as MechanicActionBarSlotAbility)?.Ability;
+            var oldPin = (hero.UISettings.GetSlot(TurnPinSlot + 1, hero) as MechanicActionBarSlotAbility)?.Ability;
+            var nativeOldRoot = hero.Descriptor.Abilities.GetAbility(Blueprint<BlueprintAbility>(TurnChannelFixture.UnlistedHealWrapper));
             var healPin = (hero.UISettings.GetSlot(TurnPinSlot, hero) as MechanicActionBarSlotAbility)?.Ability;
             var direct = hero.Descriptor.Abilities.GetAbility(Blueprint<BlueprintAbility>("bb749282a818491d0bdb8abf900a4082"))?.Data;
             var held = hero.Descriptor.GetFact(permission);
             var row = new JObject { ["oldThirdPin"] = oldPin?.Blueprint?.AssetGuid,
+                ["oldThirdRawPin"] = rawOldPin?.Blueprint?.AssetGuid,
+                ["oldThirdPinUsesLiveOriginalWrapper"] = nativeOldRoot?.Active == true && ReferenceEquals(oldPin?.Fact, nativeOldRoot),
                 ["oldThirdOrigin"] = oldPin?.ConvertedFrom?.Blueprint?.AssetGuid,
                 ["oldHealPin"] = healPin?.Blueprint?.AssetGuid, ["thirdDirect"] = direct?.Blueprint.AssetGuid,
                 ["nativeThirdWrapper"] = third.Parent?.AssetGuid, ["permissionHeldAtLoad"] = held?.Active == true,
                 ["uses"] = hero.Descriptor.Resources.GetResourceAmount(pool) };
             result["roundEightRead"] = row;
             if (oldPin?.Blueprint?.AssetGuid != "7dd13a23b8092c25f7a8cebba22d38f6" ||
-                (string)row["oldThirdOrigin"] != TurnChannelFixture.UnlistedHealWrapper || direct == null ||
+                (string)row["oldThirdOrigin"] != TurnChannelFixture.UnlistedHealWrapper ||
+                !(bool)row["oldThirdPinUsesLiveOriginalWrapper"] || direct == null ||
                 healPin?.Blueprint.AssetGuid != "43d7460be504da6e6b57be3ce0d7b156" || held?.Active != true ||
                 third.Parent?.AssetGuid != TurnChannelFixture.ThirdWrapper || (int)row["uses"] != 3)
             {

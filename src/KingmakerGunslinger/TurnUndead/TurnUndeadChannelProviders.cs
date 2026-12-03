@@ -459,6 +459,7 @@ namespace KingmakerGunslinger.TurnUndead
     {
         internal TurnUndeadChannelRoute Route;
         internal BlueprintAbility Action;
+        internal BlueprintAbility RetiredMenuOrigin;
 
         public bool IsAvailableFor(AbilityData ability)
         {
@@ -534,7 +535,9 @@ namespace KingmakerGunslinger.TurnUndead
             return index >= 0 && implementation.TargetMethods[index].DeclaringType != typeof(AbilityResourceLogic);
         }
 
-        public string GetReason() { return "Requires this positive channel and permission to use it."; }
+        public string GetReason() => RetiredMenuOrigin == null
+            ? "Requires this positive channel and permission to use it."
+            : "The saved channel menu no longer grants this action.";
     }
 
     [HarmonyPatch(typeof(MechanicActionBarSlotAbility), nameof(MechanicActionBarSlotAbility.IsBad))]
@@ -547,14 +550,28 @@ namespace KingmakerGunslinger.TurnUndead
             // pin because it only searches for a learned fact of that child.
             if (!__result) return;
             var action = __instance.Ability;
-            if (action?.Fact?.Active != false || action.SourceItem != null ||
-                action.Caster == null || action.Caster.Unit != __instance.Unit)
-                return;
+            if (action == null || action.SourceItem != null || action.Caster == null ||
+                action.Caster.Unit != __instance.Unit) return;
             var access = action.Blueprint?.GetComponent<TurnUndeadChannelAccess>();
-            if (access?.Route == null || access.Action != action.Blueprint) return;
+            if (access == null) return;
             var feat = TurnUndeadModule.Blueprints?.Feat;
             if (feat == null || !action.Caster.HasFact(feat)) return;
-            var rebound = access.Route.RebindPin(action);
+
+            AbilityData rebound = null;
+            if (access.Route != null && access.Action == action.Blueprint && action.Fact?.Active == false)
+                rebound = access.Route.RebindPin(action);
+            else if (access.RetiredMenuOrigin != null)
+            {
+                // Keep the original obsolete slot through replacement of its exact
+                // wrapper fact. The retired blueprint still has no route or payment.
+                var origin = action.ConvertedFrom?.Blueprint ?? action.Fact?.Blueprint;
+                if (origin == access.RetiredMenuOrigin && action.Blueprint.Parent == origin)
+                {
+                    var learned = action.Caster.Abilities.GetAbility(origin);
+                    if (learned?.Active == true && learned.SourceItem == null)
+                        rebound = new AbilityData(learned.Data, action.Blueprint);
+                }
+            }
             if (rebound == null) return;
             __instance.Ability = rebound;
             __result = false;

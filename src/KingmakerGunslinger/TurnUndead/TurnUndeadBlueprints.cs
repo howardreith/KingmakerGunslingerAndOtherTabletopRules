@@ -933,7 +933,11 @@ namespace KingmakerGunslinger.TurnUndead
                     string formKey = retiredKey + "." + item.Wrapper.AssetGuid + ".MenuChild";
                     if (registry.FindRegistered(TurnUndeadSourceCatalog.FeatSymbol + ".Derived." + formKey) != null) return;
                     var retired = BuildForm(formKey, true, identityOnly: true);
-                    if (retired != null) retired.Parent = item.Wrapper;
+                    if (retired == null) return;
+                    retired.Parent = item.Wrapper;
+                    retired.GetComponent<TurnUndeadChannelAccess>().RetiredMenuOrigin = item.Wrapper;
+                    var fields = BlueprintUnitFactAccess.Resolve();
+                    fields.Configure(retired, fields.GetDisplayName(set.Feat), fields.GetDescription(set.Feat), icon);
                 });
             }
 
