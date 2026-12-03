@@ -284,6 +284,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                 if (unwindControl)
                 {
                     fixture.KytonOverhaulWoundOwner = owner;
+                    fixture.KytonOverhaulDamageIntake = oldDamage;
                     fixture.KytonIteratorAtCleanupControl = true;
                     yield return 0;
                     throw new InvalidOperationException("The ordinary overhaul cast was not disposed at its control boundary.");

@@ -562,8 +562,9 @@ namespace KingmakerGunslinger.RuntimeTesting
                         player.Party.Any(unit => ReferenceEquals(unit, anchor)) && game.IsPaused;
                     CleanupSprint25NativeReview();
                     var failed = _sprint25Rows.OfType<JObject>().LastOrDefault(row => (string)row["predicate"] == "fixture-restored");
-                    bool untouchedDamage = beforeDamage == 5 && owner.Damage == beforeDamage;
-                    bool untouchedPause = game.IsPaused;
+                    bool untouchedDamage = beforeDamage == 5 && fixture.KytonOverhaulDamageIntake != beforeDamage &&
+                        owner.Damage == beforeDamage;
+                    bool untouchedPause = !originalPause && game.IsPaused;
                     bool pendingPreserved = !marker.Destroyed && marker.ShouldBeDestroyed &&
                         ContainsReference(area.MainState.AllEntityData, marker);
                     bool requestReleased = !Cleanup2NativeDefaultPending &&
@@ -575,8 +576,9 @@ namespace KingmakerGunslinger.RuntimeTesting
                     Sprint25Check("kyton-ordinary-overhaul-unwind-guard", judged, new JObject {
                         ["replacementMainWithOriginalParty"] = replacementActive, ["foreignDestroyerTicks"] = foreignTicks,
                         ["pendingEntity"] = marker.UniqueId, ["pendingPreserved"] = pendingPreserved,
+                        ["damageAtCastingIntake"] = fixture.KytonOverhaulDamageIntake,
                         ["damageBefore"] = beforeDamage, ["damageAfter"] = owner.Damage,
-                        ["pausedAfter"] = untouchedPause, ["requestHooksReleased"] = requestReleased,
+                        ["pausedBeforeReplacement"] = originalPause, ["pausedAfter"] = game.IsPaused, ["requestHooksReleased"] = requestReleased,
                         ["failedFixtureVerdictRetained"] = failed?["passed"]?.Value<bool>() == false },
                         "The ordinary overhaul cast and native lease unwind while the original anchor remains in the replacement player's party.");
                 }

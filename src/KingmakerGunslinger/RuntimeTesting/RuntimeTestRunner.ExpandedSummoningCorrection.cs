@@ -97,6 +97,7 @@ namespace KingmakerGunslinger.RuntimeTesting
             internal UnitEntityData Sprint32GroupedAnchor;
             internal UnitEntityData InfernalMotionOwner;
             internal UnitEntityData KytonOverhaulWoundOwner;
+            internal int KytonOverhaulDamageIntake;
             internal bool InfernalMotionObserverReleased;
             internal bool InfernalMotionLeaseReleased;
             internal bool InfernalMotionCleanupApplied;

@@ -191,21 +191,25 @@ namespace KingmakerGunslinger.RuntimeTesting
             var state = fixture.IntakeGame.State;
             var original = state.LoadedAreaState;
             var replacement = new Kingmaker.EntitySystem.AreaPersistentState(original.AreaGuid);
-            var camera = TeleportationCastingCamera()?.Camera;
-            var weapon = owner.Body.PrimaryHand.MaybeWeapon;
-            if (camera == null || weapon == null || !EventBus.IsGloballySubscribed(observer))
-                throw new InvalidOperationException("The shared contact control requires its native camera, weapon and subscribed observer.");
+            var camera = TeleportationCastingCamera()?.Camera ?? Camera.main;
+            var chain = InfernalMartialProfile34.For(owner)?.Chain;
+            var weapon = owner.Body.HandsEquipmentSets.Select(set => set.PrimaryHand.MaybeWeapon)
+                .FirstOrDefault(item => item != null && ReferenceEquals(item.Blueprint, chain));
+            bool observerRegistered = InfernalContactObserverRegistered(observer);
+            if (camera == null || weapon == null || !observerRegistered)
+                throw new InvalidOperationException("Shared contact admission: native camera=" + (camera != null) +
+                    ", exact chain item=" + (weapon != null) + ", actual rulebook registration=" + observerRegistered + ".");
             var rule = new RuleAttackWithWeapon(owner, target, weapon, 0);
             Vector3 priorPosition = camera.transform.position;
             Quaternion priorRotation = camera.transform.rotation;
-            int before = contacts.Count;
+            int before = contacts.Count, dispatches = observer.WeaponAttacks;
             int baselineRefusals = (int)_sprint25Clock.NativeDefaultGateSnapshot()["refusedStaleNativeTicks"];
             bool foreignContactUnchanged;
             try
             {
                 SetExactProperty(state, "LoadedAreaState", replacement);
                 _sprint25Clock.ObserveExactNativeActionTick(owner);
-                observer.ObserveWeaponContact(rule);
+                observer.OnEventDidTrigger(rule);
                 foreignContactUnchanged = contacts.Count == before && camera.transform.position == priorPosition &&
                     camera.transform.rotation == priorRotation;
             }
@@ -215,17 +219,35 @@ namespace KingmakerGunslinger.RuntimeTesting
             }
             if (!KytonProfileWorldExact()) throw new InvalidOperationException("The shared contact original world did not return.");
             _sprint25Clock.ObserveExactNativeActionTick(owner);
-            observer.ObserveWeaponContact(rule);
+            observer.OnEventDidTrigger(rule);
             int refused = (int)_sprint25Clock.NativeDefaultGateSnapshot()["refusedStaleNativeTicks"] - baselineRefusals;
             bool laterContactUnchanged = contacts.Count == before && camera.transform.position == priorPosition &&
                 camera.transform.rotation == priorRotation;
             Sprint25Check("kyton-shared-lease-contact-sticky-refusal",
-                refused == 2 && foreignContactUnchanged && laterContactUnchanged && _kytonObservationRefusal == "native Default tick",
+                refused == 2 && observer.WeaponAttacks == dispatches + 2 && foreignContactUnchanged &&
+                    laterContactUnchanged && _kytonObservationRefusal == "native Default tick",
                 new JObject { ["refusedNativeTicks"] = refused, ["firstRefusal"] = _kytonObservationRefusal,
+                    ["registeredRulebookHandler"] = observerRegistered, ["nativeEquipmentWeapon"] = weapon.Blueprint.AssetGuid,
+                    ["handlerDispatches"] = observer.WeaponAttacks - dispatches,
                     ["foreignCameraAndCapturesUnchanged"] = foreignContactUnchanged,
                     ["recoveredCameraAndCapturesUnchanged"] = laterContactUnchanged, ["captureCount"] = contacts.Count },
                 "Actual native action gate refuses the replacement and remains refused after its return; the registered shared weapon-contact observer leaves the camera and captures alone.");
             RequireKytonProfileWorld("shared observer after native refusal");
+        }
+
+        private static bool InfernalContactObserverRegistered(Sprint16RuleObserver observer)
+        {
+            const System.Reflection.BindingFlags fields = System.Reflection.BindingFlags.Instance |
+                System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic;
+            var manager = RulebookEventBus.GlobalRulebookSubscribers;
+            var map = manager.GetType().GetField("m_Listeners", fields)?.GetValue(manager) as System.Collections.IDictionary;
+            if (map == null) throw new InvalidOperationException("The native rulebook subscription map is unavailable.");
+            var list = map[typeof(RuleAttackWithWeapon)];
+            if (list == null) return false;
+            var registrations = typeof(SubscribersList<IRulebookHandler<RuleAttackWithWeapon>>)
+                .GetField("List", fields)?.GetValue(list) as IEnumerable<IRulebookHandler<RuleAttackWithWeapon>>;
+            if (registrations == null) throw new InvalidOperationException("The native weapon-contact subscription list is unavailable.");
+            return registrations.Any(value => ReferenceEquals(value, observer));
         }
 
         private static JArray InfernalEquipment34(UnitEntityData owner)
@@ -553,7 +575,8 @@ namespace KingmakerGunslinger.RuntimeTesting
                 try
                 {
                     EventBus.Unsubscribe(observer);
-                    fixture.InfernalMotionObserverReleased = !EventBus.IsGloballySubscribed(observer);
+                    fixture.InfernalMotionObserverReleased = fixture.OwnedSummonCapture == null ||
+                        !InfernalContactObserverRegistered(observer);
                     ownsCleanup = (fixture.OwnedSummonCapture == null || CanUseKytonFixtureWorld(fixture)) &&
                         (kytonOwnership?.Current("motion cleanup") ?? true);
                     if (ownsCleanup)
