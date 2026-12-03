@@ -780,12 +780,12 @@ namespace KmgLoaderCompatHarness
                 }
                 finally { learned.Hidden = hidden; }
             }
-            foreach (var step in CastAndRecordDc(hero, pin.Ability, target, EffectiveChannelDc(donor), contract.Pool, row, "cast", cost))
-                yield return step;
             if (sharedDirect)
             {
                 foreach (var step in ObserveSharedDirectAfterGate(hero, donor, contract.Pool, row)) yield return step;
             }
+            foreach (var step in CastAndRecordDc(hero, pin.Ability, target, EffectiveChannelDc(donor), contract.Pool, row, "cast", cost))
+                yield return step;
             if (extraOnly)
             {
                 row["layOnHandsAfter"] = hero.Descriptor.Resources.GetResourceAmount(ordinaryPool);
@@ -855,19 +855,21 @@ namespace KmgLoaderCompatHarness
         {
             var harm = Blueprint<BlueprintAbility>(TurnChannelFixture.UnlistedPairHarm);
             var originalAction = ResourcesLibrary.TryGetBlueprint<BlueprintAbility>(DeriveWitnessForm(harm, pool, null));
+            var learnedDirect = originalAction == null ? null : hero.Descriptor.Abilities.GetAbility(originalAction);
             var harmRoot = hero.Descriptor.Abilities.GetAbility(harm.Parent);
             var permission = Blueprint<BlueprintFeature>(TurnChannelFixture.HarmRegistryPermission);
             var thirdPermission = Blueprint<BlueprintFeature>(TurnChannelFixture.ThirdPermission);
             row["sharedDirect"] = originalAction?.AssetGuid;
+            row["sharedDirectFactLearned"] = learnedDirect?.Active == true;
             row["bothIndependentFactsWithheld"] = !hero.Descriptor.HasFact(permission) && !hero.Descriptor.HasFact(thirdPermission);
-            if (originalAction == null || harmRoot == null || !(bool)row["bothIndependentFactsWithheld"])
+            if (!(bool)row["sharedDirectFactLearned"] || harmRoot == null || !(bool)row["bothIndependentFactsWithheld"])
             {
                 problems.Add("The original shared direct definition or the withheld-gate fixture was missing.");
                 yield break;
             }
             var target = SpawnNative(Skeleton, "ArchivedSharedDirectThroughHeal", NearCaster(hero, 3f, 1f));
             yield return null;
-            foreach (var step in CastAndRecordDc(hero, new AbilityData(originalAction, hero.Descriptor), target,
+            foreach (var step in CastAndRecordDc(hero, learnedDirect.Data, target,
                 EffectiveChannelDc(heal), pool, row, "sharedDirectThroughHeal", 1)) yield return step;
             var held = hero.Descriptor.AddFact(permission);
             try
