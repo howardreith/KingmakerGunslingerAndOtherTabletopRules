@@ -2759,6 +2759,594 @@
           ]
         }
       ]
+    },
+    {
+      "source": "3fec1f2cacd174c7ee2d1662e6b2e10b1348b539",
+      "strictDevelopmentBuild": {
+        "purpose": "s4-kyton-teardown-closure-r14",
+        "packageSha256": "71f6c239d7a765026db774dfe715fd5ec5262acba5134c298eb86f685a9cc878",
+        "dllSha256": "2114308d1f1fbe95a6a0be52d408b6c86d15316a33325e71a2d089d4f6e31416",
+        "dllMvid": "861ba14e-9fb2-477c-96d1-27c164cda025",
+        "sourceStateSha256": "439633cef52905d7d50f3702d19fc35f54a34fb872ac386447f9de18503fa51c",
+        "exactCompilerDllSha256": "2114308d1f1fbe95a6a0be52d408b6c86d15316a33325e71a2d089d4f6e31416",
+        "exactPackagedDllSha256": "2114308d1f1fbe95a6a0be52d408b6c86d15316a33325e71a2d089d4f6e31416",
+        "receiptSha256": "7759ad88d41ed79a20d99b03e25447545b292242cf4ea4e4a13c7c05525afcea",
+        "strictLogSha256": "df92e1443b4bfc73523a9add7e906d9d6bcd509fb4011baedf8f7168b63b4503",
+        "loaderPinsSha256": "b13bed40b1687c03ac256acdfd233cf2546bf7fcbde2d2ea3445fb0c52d88534",
+        "strictStandaloneValidation": "passed",
+        "validator": {
+          "wrapper": "scripts/validate-repository.ps1 -DevelopmentPurpose",
+          "validator": "tools/validate_development_candidate.py",
+          "purpose": "s4-kyton-teardown-closure-r14",
+          "releaseQualification": false,
+          "baselineCommit": "e53e56e4db3b833af72284f211b32634c9328db2",
+          "baselineVersion": "0.0.199",
+          "releasedIdentities": 7946,
+          "identities": 7946,
+          "appendedIdentities": 0,
+          "ledgerSha256": "8239a51801a72a49d890f3b2c33ee7d79e83df5ebc5b566edbe6b5a377feabda",
+          "summarySha256": "b6da8c1d9eed7ca7938dfe5b7cc87b6f576ea4e5f471c21f43605a74e038014f"
+        },
+        "selectedTests": {
+          "filter": "expanded-summoning.sprint34,expanded-summoning.sprint32,expanded-summoning.overhaul",
+          "selected": 31,
+          "registered": 3277,
+          "failures": 0,
+          "passedNamesSha256": "62f0ca7cf370b17ae7a45411176a4bfd747da11608af0826069a409222827642",
+          "notApplicable": [],
+          "logSha256": "99ca6eba152ca9c39d61724e2a6100168c9f41079f55fca837b2121e829ffdfb"
+        }
+      },
+      "fullHarnessCompilation": {
+        "source": "3fec1f2cacd174c7ee2d1662e6b2e10b1348b539",
+        "sourceTree": "1164239ae4df5ffb4c7379a7efa54d1f534a94e5",
+        "dllSha256": "b4677b22eb07a2d26484b1b75ab691d96f416ef7a7701430f41ac87bbacedbd0",
+        "manifestSha256": "f153ae0747fc7e4b88ea3c5fac6d26e0fbfba0e60325a803e86184e6d5cb051e",
+        "compilerReceiptSha256": "7cff06c5ab45133914a982c24c0d37ec42e8849611fcb49ca166e6417b26f355",
+        "references": [
+          {
+            "file": "mscorlib.dll",
+            "sha256": "d33b4c6f04319d41348244f2506bb787abe7afa0e2ee464693082817d4124de1"
+          },
+          {
+            "file": "System.dll",
+            "sha256": "e31e3988eaff4fdc9cb28ca6ba0980f7204c5be0cb79e2dc4e56682833fd55da"
+          },
+          {
+            "file": "System.Core.dll",
+            "sha256": "d2570c87ba2f6b7e9d577cf2f9c864bd523a34dcb13165122b2dc0eef8cf0278"
+          },
+          {
+            "file": "Assembly-CSharp.dll",
+            "sha256": "3b6450ffec440e296e586f71c711b195aed144b28d53e1cbb29406d18fef5afb"
+          },
+          {
+            "file": "Assembly-CSharp-firstpass.dll",
+            "sha256": "069a7362ce5e3ccd597206174aec13743c2db5a1bfbc2a42f15a5fbd1ea30d30"
+          },
+          {
+            "file": "Newtonsoft.Json.dll",
+            "sha256": "3a23988f473e9e8304fbbcfff16872cca919bd1a1f3dee1e374acc1f0cbbbc80"
+          },
+          {
+            "file": "UnityEngine.dll",
+            "sha256": "50b79c57f46bf4e060bb27461b6d4fac6f078e08b57e776c7a811554c4899fd6"
+          },
+          {
+            "file": "UnityEngine.CoreModule.dll",
+            "sha256": "3a76df7f709d465e3273502e08edbffb536b1c2f78c3a132b8668e59fddd2803"
+          },
+          {
+            "file": "UnityEngine.IMGUIModule.dll",
+            "sha256": "327b1d34eab0ada754186a03dac40f23de627867124777ec35c6c040b210079a"
+          },
+          {
+            "file": "UnityEngine.UI.dll",
+            "sha256": "4dee942e8974492511733e5482f89fde39e3964008f072ec9c12d05e40a9080d"
+          },
+          {
+            "file": "UnityEngine.UIModule.dll",
+            "sha256": "51b32055e2a03c78d3e7b2d7d8a6425ee80d415c1e07ea0ec7b1dd84eddc9f12"
+          },
+          {
+            "file": "UnityEngine.ScreenCaptureModule.dll",
+            "sha256": "814ede6a1cc2c267e477af7510c4731f91478f3b08fad6a20b829dc817896760"
+          },
+          {
+            "file": "UniRx.dll",
+            "sha256": "bfee7eca22156d8b95c149ba1383f065124b7b44a62ed4eafc32a5e67f6bc68a"
+          },
+          {
+            "file": "UnityModManager.dll",
+            "sha256": "2e038ff23ab01d538dfef792096e1f5c04802d1edac3660db20d0d54c167c2c4"
+          },
+          {
+            "file": "0Harmony12.dll",
+            "sha256": "aa1cd48317254985d8b700cc74953477d1b40c3022ce9aa4c95ed2b8327e1292"
+          }
+        ]
+      },
+      "loaderProfile": {
+        "id": "umm-0.31.1",
+        "configurationPath": "scripts/compatibility/loader-compat/loader-profiles.json",
+        "configurationSha256": "521e9a46dfb5636d018b1a7ed7396546e17ef99b55755b7bcff898a71e4bad13",
+        "version": "0.31.1",
+        "harmonyVersion": "2.3.1.1",
+        "pinnedFiles": {
+          "Kingmaker_Data/Managed/UnityModManager/UnityModManager.dll": "2e038ff23ab01d538dfef792096e1f5c04802d1edac3660db20d0d54c167c2c4",
+          "Kingmaker_Data/Managed/UnityModManager/UnityModManager.xml": "ba4af8d434406d027ff8c4b6abce6898a0dba2f86b668bd242471880e3545d16",
+          "Kingmaker_Data/Managed/UnityModManager/0Harmony.dll": "5f7ad0df1eb08e81f66d4006d3a9e5cb40fc05e381f36d7bd0513f334f6a251f",
+          "Kingmaker_Data/Managed/UnityModManager/0Harmony12.dll": "aa1cd48317254985d8b700cc74953477d1b40c3022ce9aa4c95ed2b8327e1292",
+          "Kingmaker_Data/Managed/UnityModManager/0Harmony-1.2.dll": "e6bf807993cace95c4c45d126fe2f85a10346bec4f3ee589cb7e63138072312d",
+          "Kingmaker_Data/Managed/UnityModManager/dnlib.dll": "54c7968cfbdda0e9fddfa0f844d2dbef3bb3a5a4d2d7462d5413eac3fd0614ca",
+          "winhttp.dll": "7e90398dd7154b41f76e0524aedb795a7bcbe2ed9a14e4ceee214235aa04e442"
+        }
+      },
+      "isolatedCopyTransactions": [
+        {
+          "scope": "loader-compat-tabletop-s4-kyton",
+          "createdUtc": "2026-12-03T16:25:09.8304633Z",
+          "exactInputHashes": {
+            "Kingmaker.exe": "94a779c5423199fcb0470bd89884a3b3875dee2072eb1a7b1d7bc8e67accb1a1",
+            "steam_appid.txt": "00bfa7ffbd133b0f18b1469b97df3d03e4830a74f5ee87590c2362e2f99d7903",
+            "Kingmaker_Data/Managed/Assembly-CSharp.dll": "3b6450ffec440e296e586f71c711b195aed144b28d53e1cbb29406d18fef5afb",
+            "Kingmaker_Data/Managed/UnityEngine.CoreModule.dll": "3a76df7f709d465e3273502e08edbffb536b1c2f78c3a132b8668e59fddd2803",
+            ".lab-pristine/UnityModManager/UnityModManager.dll": "63e5baf7b1738e4091b5fd17ccb738ecdb4d1dbf246061dfd55dc52835d52691",
+            ".lab-pristine/UnityModManager/0Harmony12.dll": "aa1cd48317254985d8b700cc74953477d1b40c3022ce9aa4c95ed2b8327e1292",
+            ".lab-pristine/winhttp.dll": "8c6cdbc38836dee87e3368f5de1994d7c0ccebf29e4ce7aba3c0981f9375412c",
+            ".lab-pristine/doorstop_config.ini": "ba2b102a596ac7da571bbf5f22af49abdaac517b35d67a7da759371be309c9f4"
+          },
+          "retired": true,
+          "retiredUtc": "2026-12-03T16:46:22.2957159Z",
+          "endingSettingsSha256": "bbed5a260a4e16eeba94f8514d695001e93649569d51eb42d0c5c178d95d29e5",
+          "cleanupReceiptSha256": "761fb565acfa98bb7764fb9aa58d216ed9ac7e039c2b2d880407fa4951668ab3",
+          "transactions": [
+            {
+              "sessionId": "20261203T162510Z-umm-0.31.1-s4-kfa",
+              "summarySha256": "f5c84462fac1151a295d6d95350a29e13de3af1f909d5007573ecdba83bdd1be",
+              "status": "FAIL",
+              "transactionSucceeded": true,
+              "registryRestored": true,
+              "ownerSavesUnchanged": true,
+              "ownerInstallUnchanged": true
+            },
+            {
+              "sessionId": "20261203T162653Z-umm-0.31.1-s4-kpa",
+              "summarySha256": "6ec743c8bbd38870b1b69222e2266ecda6ffdb633ae18cd093ea3dc2f48a0ed2",
+              "status": "FAIL",
+              "transactionSucceeded": true,
+              "registryRestored": true,
+              "ownerSavesUnchanged": true,
+              "ownerInstallUnchanged": true
+            },
+            {
+              "sessionId": "20261203T162816Z-umm-0.31.1-s4-kca",
+              "summarySha256": "4c4a945a4e18511395cd13d00146befff9884872e5f23ab810b8c3263fc9b9b6",
+              "status": "FAIL",
+              "transactionSucceeded": true,
+              "registryRestored": true,
+              "ownerSavesUnchanged": true,
+              "ownerInstallUnchanged": true
+            },
+            {
+              "sessionId": "20261203T163136Z-umm-0.31.1-s4-kx",
+              "summarySha256": "645ce8c454704a18cf775d225ecc411589c298ad20a0ed502fa0880594fde709",
+              "status": "FAIL",
+              "transactionSucceeded": true,
+              "registryRestored": true,
+              "ownerSavesUnchanged": true,
+              "ownerInstallUnchanged": true
+            },
+            {
+              "sessionId": "20261203T163306Z-umm-0.31.1-s4-klm",
+              "summarySha256": "b532cdf7f08ca11af5f2b5c2f0753188afd63dcecf256a271a8fba7de31370cb",
+              "status": "FAIL",
+              "transactionSucceeded": true,
+              "registryRestored": true,
+              "ownerSavesUnchanged": true,
+              "ownerInstallUnchanged": true
+            },
+            {
+              "sessionId": "20261203T163433Z-umm-0.31.1-s4-kpi",
+              "summarySha256": "c6d859c5870ac5989e5a7d79b9c6c6112afa2ce70b13784da83b11b3c597b465",
+              "status": "FAIL",
+              "transactionSucceeded": true,
+              "registryRestored": true,
+              "ownerSavesUnchanged": true,
+              "ownerInstallUnchanged": true
+            },
+            {
+              "sessionId": "20261203T163600Z-umm-0.31.1-s4-kpu",
+              "summarySha256": "3d09bc3dfd47d98d4d62825d0c390548d7c37410d05286838d4d6b5dd9673a42",
+              "status": "FAIL",
+              "transactionSucceeded": true,
+              "registryRestored": true,
+              "ownerSavesUnchanged": true,
+              "ownerInstallUnchanged": true
+            },
+            {
+              "sessionId": "20261203T163728Z-umm-0.31.1-s4-kqi",
+              "summarySha256": "000ecc8b28bb12ea342c2d183ff82b053718e02c7fe104170e3237d9829dbb72",
+              "status": "FAIL",
+              "transactionSucceeded": true,
+              "registryRestored": true,
+              "ownerSavesUnchanged": true,
+              "ownerInstallUnchanged": true
+            },
+            {
+              "sessionId": "20261203T163856Z-umm-0.31.1-s4-krd",
+              "summarySha256": "c9e92b2c5e671672c84cf1f7a25d2d37c13d9aadbbd585db7071835ff0d06be0",
+              "status": "FAIL",
+              "transactionSucceeded": true,
+              "registryRestored": true,
+              "ownerSavesUnchanged": true,
+              "ownerInstallUnchanged": true
+            },
+            {
+              "sessionId": "20261203T164020Z-umm-0.31.1-s4-krf",
+              "summarySha256": "4545fd6a83a311bd54e0c60a8bba134d61cda29f78f5247c8f25ee4715a18b43",
+              "status": "FAIL",
+              "transactionSucceeded": true,
+              "registryRestored": true,
+              "ownerSavesUnchanged": true,
+              "ownerInstallUnchanged": true
+            },
+            {
+              "sessionId": "20261203T164148Z-umm-0.31.1-s4-knf",
+              "summarySha256": "8206bbf8331f53d625629e52b97bb37a5fd7f8d71e9ad06f120448885acfc5b0",
+              "status": "FAIL",
+              "transactionSucceeded": true,
+              "registryRestored": true,
+              "ownerSavesUnchanged": true,
+              "ownerInstallUnchanged": true
+            },
+            {
+              "sessionId": "20261203T164312Z-umm-0.31.1-s4-kti",
+              "summarySha256": "5602c19a07829eb5ace1d6cc15ca7d1f1c40b34e760aa6fc62a46816043cf4da",
+              "status": "FAIL",
+              "transactionSucceeded": true,
+              "registryRestored": true,
+              "ownerSavesUnchanged": true,
+              "ownerInstallUnchanged": true
+            },
+            {
+              "sessionId": "20261203T164441Z-umm-0.31.1-s4-kop",
+              "summarySha256": "a445aeabce7a6e5542dc304316b8f71fb0f7d244809aa9c7b2b4df76b941a9af",
+              "status": "PASS",
+              "transactionSucceeded": true,
+              "registryRestored": true,
+              "ownerSavesUnchanged": true,
+              "ownerInstallUnchanged": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "source": "debd5d1f04aa9663060b3e341bb461ba9955933c",
+      "strictDevelopmentBuild": {
+        "purpose": "s4-kyton-teardown-closure-r15",
+        "packageSha256": "51cbbc89626f257b6189e6182dd6e44584a03ca522220a3b6bea9f37eddede23",
+        "dllSha256": "83fa4f75082bd9fe8ea03c999be5a1fa740a00103bf6704d7c5e58e12bbb6615",
+        "dllMvid": "d04aa065-b22f-43aa-9802-726dc2ced9e5",
+        "sourceStateSha256": "3235b90ac06c974f27926bdfb5fb5dc41f51fa6df84b6b8fda8db89fd1f15736",
+        "exactCompilerDllSha256": "83fa4f75082bd9fe8ea03c999be5a1fa740a00103bf6704d7c5e58e12bbb6615",
+        "exactPackagedDllSha256": "83fa4f75082bd9fe8ea03c999be5a1fa740a00103bf6704d7c5e58e12bbb6615",
+        "receiptSha256": "c0dd0f07afad472c7bfd496f4c7f392b6ade6b5bcf7b378ac7c801872e927db0",
+        "strictLogSha256": "6dfeabeb3688e6abbef869bd38fe828572a819e7561423a5059a5922baedfd9c",
+        "loaderPinsSha256": "b13bed40b1687c03ac256acdfd233cf2546bf7fcbde2d2ea3445fb0c52d88534",
+        "strictStandaloneValidation": "passed",
+        "validator": {
+          "wrapper": "scripts/validate-repository.ps1 -DevelopmentPurpose",
+          "validator": "tools/validate_development_candidate.py",
+          "purpose": "s4-kyton-teardown-closure-r15",
+          "releaseQualification": false,
+          "baselineCommit": "e53e56e4db3b833af72284f211b32634c9328db2",
+          "baselineVersion": "0.0.199",
+          "releasedIdentities": 7946,
+          "identities": 7946,
+          "appendedIdentities": 0,
+          "ledgerSha256": "8239a51801a72a49d890f3b2c33ee7d79e83df5ebc5b566edbe6b5a377feabda",
+          "summarySha256": "f23552dd3b2d42c25d5b71d3a25ec274bf80f7758e6760cedf2405eeb3fb2388"
+        },
+        "selectedTests": {
+          "filter": "expanded-summoning.sprint34,expanded-summoning.sprint32,expanded-summoning.overhaul",
+          "selected": 31,
+          "registered": 3277,
+          "failures": 0,
+          "passedNamesSha256": "62f0ca7cf370b17ae7a45411176a4bfd747da11608af0826069a409222827642",
+          "notApplicable": [],
+          "logSha256": "d3bdc9e74b380bcedbbdc915b17aacb89408b51b63875165062a25ec0ed12548"
+        }
+      },
+      "fullHarnessCompilation": {
+        "source": "debd5d1f04aa9663060b3e341bb461ba9955933c",
+        "sourceTree": "1164239ae4df5ffb4c7379a7efa54d1f534a94e5",
+        "dllSha256": "b4677b22eb07a2d26484b1b75ab691d96f416ef7a7701430f41ac87bbacedbd0",
+        "manifestSha256": "f153ae0747fc7e4b88ea3c5fac6d26e0fbfba0e60325a803e86184e6d5cb051e",
+        "compilerReceiptSha256": "d13975ab081471f14932b2f685ada7447bd2c181e2cd7e91fd70c5f0f01aff76",
+        "references": [
+          {
+            "file": "mscorlib.dll",
+            "sha256": "d33b4c6f04319d41348244f2506bb787abe7afa0e2ee464693082817d4124de1"
+          },
+          {
+            "file": "System.dll",
+            "sha256": "e31e3988eaff4fdc9cb28ca6ba0980f7204c5be0cb79e2dc4e56682833fd55da"
+          },
+          {
+            "file": "System.Core.dll",
+            "sha256": "d2570c87ba2f6b7e9d577cf2f9c864bd523a34dcb13165122b2dc0eef8cf0278"
+          },
+          {
+            "file": "Assembly-CSharp.dll",
+            "sha256": "3b6450ffec440e296e586f71c711b195aed144b28d53e1cbb29406d18fef5afb"
+          },
+          {
+            "file": "Assembly-CSharp-firstpass.dll",
+            "sha256": "069a7362ce5e3ccd597206174aec13743c2db5a1bfbc2a42f15a5fbd1ea30d30"
+          },
+          {
+            "file": "Newtonsoft.Json.dll",
+            "sha256": "3a23988f473e9e8304fbbcfff16872cca919bd1a1f3dee1e374acc1f0cbbbc80"
+          },
+          {
+            "file": "UnityEngine.dll",
+            "sha256": "50b79c57f46bf4e060bb27461b6d4fac6f078e08b57e776c7a811554c4899fd6"
+          },
+          {
+            "file": "UnityEngine.CoreModule.dll",
+            "sha256": "3a76df7f709d465e3273502e08edbffb536b1c2f78c3a132b8668e59fddd2803"
+          },
+          {
+            "file": "UnityEngine.IMGUIModule.dll",
+            "sha256": "327b1d34eab0ada754186a03dac40f23de627867124777ec35c6c040b210079a"
+          },
+          {
+            "file": "UnityEngine.UI.dll",
+            "sha256": "4dee942e8974492511733e5482f89fde39e3964008f072ec9c12d05e40a9080d"
+          },
+          {
+            "file": "UnityEngine.UIModule.dll",
+            "sha256": "51b32055e2a03c78d3e7b2d7d8a6425ee80d415c1e07ea0ec7b1dd84eddc9f12"
+          },
+          {
+            "file": "UnityEngine.ScreenCaptureModule.dll",
+            "sha256": "814ede6a1cc2c267e477af7510c4731f91478f3b08fad6a20b829dc817896760"
+          },
+          {
+            "file": "UniRx.dll",
+            "sha256": "bfee7eca22156d8b95c149ba1383f065124b7b44a62ed4eafc32a5e67f6bc68a"
+          },
+          {
+            "file": "UnityModManager.dll",
+            "sha256": "2e038ff23ab01d538dfef792096e1f5c04802d1edac3660db20d0d54c167c2c4"
+          },
+          {
+            "file": "0Harmony12.dll",
+            "sha256": "aa1cd48317254985d8b700cc74953477d1b40c3022ce9aa4c95ed2b8327e1292"
+          }
+        ]
+      },
+      "loaderProfile": {
+        "id": "umm-0.31.1",
+        "configurationPath": "scripts/compatibility/loader-compat/loader-profiles.json",
+        "configurationSha256": "521e9a46dfb5636d018b1a7ed7396546e17ef99b55755b7bcff898a71e4bad13",
+        "version": "0.31.1",
+        "harmonyVersion": "2.3.1.1",
+        "pinnedFiles": {
+          "Kingmaker_Data/Managed/UnityModManager/UnityModManager.dll": "2e038ff23ab01d538dfef792096e1f5c04802d1edac3660db20d0d54c167c2c4",
+          "Kingmaker_Data/Managed/UnityModManager/UnityModManager.xml": "ba4af8d434406d027ff8c4b6abce6898a0dba2f86b668bd242471880e3545d16",
+          "Kingmaker_Data/Managed/UnityModManager/0Harmony.dll": "5f7ad0df1eb08e81f66d4006d3a9e5cb40fc05e381f36d7bd0513f334f6a251f",
+          "Kingmaker_Data/Managed/UnityModManager/0Harmony12.dll": "aa1cd48317254985d8b700cc74953477d1b40c3022ce9aa4c95ed2b8327e1292",
+          "Kingmaker_Data/Managed/UnityModManager/0Harmony-1.2.dll": "e6bf807993cace95c4c45d126fe2f85a10346bec4f3ee589cb7e63138072312d",
+          "Kingmaker_Data/Managed/UnityModManager/dnlib.dll": "54c7968cfbdda0e9fddfa0f844d2dbef3bb3a5a4d2d7462d5413eac3fd0614ca",
+          "winhttp.dll": "7e90398dd7154b41f76e0524aedb795a7bcbe2ed9a14e4ceee214235aa04e442"
+        }
+      },
+      "isolatedCopyTransactions": [
+        {
+          "scope": "loader-compat-tabletop-s4-kyton",
+          "createdUtc": "2026-12-03T16:55:23.2149843Z",
+          "exactInputHashes": {
+            "Kingmaker.exe": "94a779c5423199fcb0470bd89884a3b3875dee2072eb1a7b1d7bc8e67accb1a1",
+            "steam_appid.txt": "00bfa7ffbd133b0f18b1469b97df3d03e4830a74f5ee87590c2362e2f99d7903",
+            "Kingmaker_Data/Managed/Assembly-CSharp.dll": "3b6450ffec440e296e586f71c711b195aed144b28d53e1cbb29406d18fef5afb",
+            "Kingmaker_Data/Managed/UnityEngine.CoreModule.dll": "3a76df7f709d465e3273502e08edbffb536b1c2f78c3a132b8668e59fddd2803",
+            ".lab-pristine/UnityModManager/UnityModManager.dll": "63e5baf7b1738e4091b5fd17ccb738ecdb4d1dbf246061dfd55dc52835d52691",
+            ".lab-pristine/UnityModManager/0Harmony12.dll": "aa1cd48317254985d8b700cc74953477d1b40c3022ce9aa4c95ed2b8327e1292",
+            ".lab-pristine/winhttp.dll": "8c6cdbc38836dee87e3368f5de1994d7c0ccebf29e4ce7aba3c0981f9375412c",
+            ".lab-pristine/doorstop_config.ini": "ba2b102a596ac7da571bbf5f22af49abdaac517b35d67a7da759371be309c9f4"
+          },
+          "retired": true,
+          "retiredUtc": "2026-12-03T17:02:04.3790700Z",
+          "endingSettingsSha256": "bbed5a260a4e16eeba94f8514d695001e93649569d51eb42d0c5c178d95d29e5",
+          "cleanupReceiptSha256": "4823593d528b9da94e4895ea1da0deaedfd16853e30c575cce18239da9771d52",
+          "transactions": [
+            {
+              "sessionId": "20261203T165523Z-umm-0.31.1-s4-kca",
+              "summarySha256": "9c11f655195519a9707ff36bf4ac6339a45b8c2d48ccabd29461d44ce4adda1c",
+              "status": "FAIL",
+              "transactionSucceeded": true,
+              "registryRestored": true,
+              "ownerSavesUnchanged": true,
+              "ownerInstallUnchanged": true
+            },
+            {
+              "sessionId": "20261203T165903Z-umm-0.31.1-s4-kx",
+              "summarySha256": "aa732f764e0c1c0039ddcfa65bf5405c0f677fd0bd7d024ec0e93a13893ceae2",
+              "status": "FAIL",
+              "transactionSucceeded": true,
+              "registryRestored": true,
+              "ownerSavesUnchanged": true,
+              "ownerInstallUnchanged": true
+            },
+            {
+              "sessionId": "20261203T170031Z-umm-0.31.1-s4-kpu",
+              "summarySha256": "d0ba555c5449438cde909062a3dbc85937b07eca4cdc80519953d089159074d3",
+              "status": "FAIL",
+              "transactionSucceeded": true,
+              "registryRestored": true,
+              "ownerSavesUnchanged": true,
+              "ownerInstallUnchanged": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "source": "68bcb219c04d1ec250fcc0f23de713cbb828a99a",
+      "strictDevelopmentBuild": {
+        "purpose": "s4-kyton-teardown-closure-r16",
+        "packageSha256": "f24ca5763d0d2d65cf22d39e2f93ee5ee08ba839cd030278bbc7596d3dcc20f8",
+        "dllSha256": "8413217d234c0932b1f162143a928208bafb6b2672da21382d3541858b1c60fe",
+        "dllMvid": "33d29b5d-9718-4de8-a02c-1dc96ceec5e9",
+        "sourceStateSha256": "62d062d51e5e6ee2a459c2fa337876d3f57e142d64f2699d8141597dd0bc4ab9",
+        "exactCompilerDllSha256": "8413217d234c0932b1f162143a928208bafb6b2672da21382d3541858b1c60fe",
+        "exactPackagedDllSha256": "8413217d234c0932b1f162143a928208bafb6b2672da21382d3541858b1c60fe",
+        "receiptSha256": "450daba931c9d41b4a6e02c1f0fd9994151b94eb72f0cd6d30c4ae23a3b0880e",
+        "strictLogSha256": "bea195573452df8247200abbf5be29cf23ea4dcd9b24a13c6f311a491f2dd271",
+        "loaderPinsSha256": "b13bed40b1687c03ac256acdfd233cf2546bf7fcbde2d2ea3445fb0c52d88534",
+        "strictStandaloneValidation": "passed",
+        "validator": {
+          "wrapper": "scripts/validate-repository.ps1 -DevelopmentPurpose",
+          "validator": "tools/validate_development_candidate.py",
+          "purpose": "s4-kyton-teardown-closure-r16",
+          "releaseQualification": false,
+          "baselineCommit": "e53e56e4db3b833af72284f211b32634c9328db2",
+          "baselineVersion": "0.0.199",
+          "releasedIdentities": 7946,
+          "identities": 7946,
+          "appendedIdentities": 0,
+          "ledgerSha256": "8239a51801a72a49d890f3b2c33ee7d79e83df5ebc5b566edbe6b5a377feabda",
+          "summarySha256": "3f34c6bb9a248219fd71f39971425042bf5148eb88ec1ac88da593d1d8b4ac0d"
+        },
+        "selectedTests": {
+          "filter": "expanded-summoning.sprint34,expanded-summoning.sprint32,expanded-summoning.overhaul",
+          "selected": 31,
+          "registered": 3277,
+          "failures": 0,
+          "passedNamesSha256": "62f0ca7cf370b17ae7a45411176a4bfd747da11608af0826069a409222827642",
+          "notApplicable": [],
+          "logSha256": "e26900a2d04bdeab31a4bf987ec509f0519d4fe41b278a723f26adc10f43bd48"
+        }
+      },
+      "fullHarnessCompilation": {
+        "source": "68bcb219c04d1ec250fcc0f23de713cbb828a99a",
+        "sourceTree": "1164239ae4df5ffb4c7379a7efa54d1f534a94e5",
+        "dllSha256": "b4677b22eb07a2d26484b1b75ab691d96f416ef7a7701430f41ac87bbacedbd0",
+        "manifestSha256": "f153ae0747fc7e4b88ea3c5fac6d26e0fbfba0e60325a803e86184e6d5cb051e",
+        "compilerReceiptSha256": "3d773ffb09bafceba4229ea7e05438b7e4d24933a98ae8ccac9a380f0e61d49c",
+        "references": [
+          {
+            "file": "mscorlib.dll",
+            "sha256": "d33b4c6f04319d41348244f2506bb787abe7afa0e2ee464693082817d4124de1"
+          },
+          {
+            "file": "System.dll",
+            "sha256": "e31e3988eaff4fdc9cb28ca6ba0980f7204c5be0cb79e2dc4e56682833fd55da"
+          },
+          {
+            "file": "System.Core.dll",
+            "sha256": "d2570c87ba2f6b7e9d577cf2f9c864bd523a34dcb13165122b2dc0eef8cf0278"
+          },
+          {
+            "file": "Assembly-CSharp.dll",
+            "sha256": "3b6450ffec440e296e586f71c711b195aed144b28d53e1cbb29406d18fef5afb"
+          },
+          {
+            "file": "Assembly-CSharp-firstpass.dll",
+            "sha256": "069a7362ce5e3ccd597206174aec13743c2db5a1bfbc2a42f15a5fbd1ea30d30"
+          },
+          {
+            "file": "Newtonsoft.Json.dll",
+            "sha256": "3a23988f473e9e8304fbbcfff16872cca919bd1a1f3dee1e374acc1f0cbbbc80"
+          },
+          {
+            "file": "UnityEngine.dll",
+            "sha256": "50b79c57f46bf4e060bb27461b6d4fac6f078e08b57e776c7a811554c4899fd6"
+          },
+          {
+            "file": "UnityEngine.CoreModule.dll",
+            "sha256": "3a76df7f709d465e3273502e08edbffb536b1c2f78c3a132b8668e59fddd2803"
+          },
+          {
+            "file": "UnityEngine.IMGUIModule.dll",
+            "sha256": "327b1d34eab0ada754186a03dac40f23de627867124777ec35c6c040b210079a"
+          },
+          {
+            "file": "UnityEngine.UI.dll",
+            "sha256": "4dee942e8974492511733e5482f89fde39e3964008f072ec9c12d05e40a9080d"
+          },
+          {
+            "file": "UnityEngine.UIModule.dll",
+            "sha256": "51b32055e2a03c78d3e7b2d7d8a6425ee80d415c1e07ea0ec7b1dd84eddc9f12"
+          },
+          {
+            "file": "UnityEngine.ScreenCaptureModule.dll",
+            "sha256": "814ede6a1cc2c267e477af7510c4731f91478f3b08fad6a20b829dc817896760"
+          },
+          {
+            "file": "UniRx.dll",
+            "sha256": "bfee7eca22156d8b95c149ba1383f065124b7b44a62ed4eafc32a5e67f6bc68a"
+          },
+          {
+            "file": "UnityModManager.dll",
+            "sha256": "2e038ff23ab01d538dfef792096e1f5c04802d1edac3660db20d0d54c167c2c4"
+          },
+          {
+            "file": "0Harmony12.dll",
+            "sha256": "aa1cd48317254985d8b700cc74953477d1b40c3022ce9aa4c95ed2b8327e1292"
+          }
+        ]
+      },
+      "loaderProfile": {
+        "id": "umm-0.31.1",
+        "configurationPath": "scripts/compatibility/loader-compat/loader-profiles.json",
+        "configurationSha256": "521e9a46dfb5636d018b1a7ed7396546e17ef99b55755b7bcff898a71e4bad13",
+        "version": "0.31.1",
+        "harmonyVersion": "2.3.1.1",
+        "pinnedFiles": {
+          "Kingmaker_Data/Managed/UnityModManager/UnityModManager.dll": "2e038ff23ab01d538dfef792096e1f5c04802d1edac3660db20d0d54c167c2c4",
+          "Kingmaker_Data/Managed/UnityModManager/UnityModManager.xml": "ba4af8d434406d027ff8c4b6abce6898a0dba2f86b668bd242471880e3545d16",
+          "Kingmaker_Data/Managed/UnityModManager/0Harmony.dll": "5f7ad0df1eb08e81f66d4006d3a9e5cb40fc05e381f36d7bd0513f334f6a251f",
+          "Kingmaker_Data/Managed/UnityModManager/0Harmony12.dll": "aa1cd48317254985d8b700cc74953477d1b40c3022ce9aa4c95ed2b8327e1292",
+          "Kingmaker_Data/Managed/UnityModManager/0Harmony-1.2.dll": "e6bf807993cace95c4c45d126fe2f85a10346bec4f3ee589cb7e63138072312d",
+          "Kingmaker_Data/Managed/UnityModManager/dnlib.dll": "54c7968cfbdda0e9fddfa0f844d2dbef3bb3a5a4d2d7462d5413eac3fd0614ca",
+          "winhttp.dll": "7e90398dd7154b41f76e0524aedb795a7bcbe2ed9a14e4ceee214235aa04e442"
+        }
+      },
+      "isolatedCopyTransactions": [
+        {
+          "scope": "loader-compat-tabletop-s4-kyton",
+          "createdUtc": "2026-12-03T17:11:30.0581663Z",
+          "exactInputHashes": {
+            "Kingmaker.exe": "94a779c5423199fcb0470bd89884a3b3875dee2072eb1a7b1d7bc8e67accb1a1",
+            "steam_appid.txt": "00bfa7ffbd133b0f18b1469b97df3d03e4830a74f5ee87590c2362e2f99d7903",
+            "Kingmaker_Data/Managed/Assembly-CSharp.dll": "3b6450ffec440e296e586f71c711b195aed144b28d53e1cbb29406d18fef5afb",
+            "Kingmaker_Data/Managed/UnityEngine.CoreModule.dll": "3a76df7f709d465e3273502e08edbffb536b1c2f78c3a132b8668e59fddd2803",
+            ".lab-pristine/UnityModManager/UnityModManager.dll": "63e5baf7b1738e4091b5fd17ccb738ecdb4d1dbf246061dfd55dc52835d52691",
+            ".lab-pristine/UnityModManager/0Harmony12.dll": "aa1cd48317254985d8b700cc74953477d1b40c3022ce9aa4c95ed2b8327e1292",
+            ".lab-pristine/winhttp.dll": "8c6cdbc38836dee87e3368f5de1994d7c0ccebf29e4ce7aba3c0981f9375412c",
+            ".lab-pristine/doorstop_config.ini": "ba2b102a596ac7da571bbf5f22af49abdaac517b35d67a7da759371be309c9f4"
+          },
+          "retired": true,
+          "retiredUtc": "2026-12-03T17:13:13.2750686Z",
+          "endingSettingsSha256": "bbed5a260a4e16eeba94f8514d695001e93649569d51eb42d0c5c178d95d29e5",
+          "cleanupReceiptSha256": "3f4dfe0ab5f2a41077542e05ad114ee1a06cb6a71cd53257228a253cc6611ae7",
+          "transactions": [
+            {
+              "sessionId": "20261203T171130Z-umm-0.31.1-s4-kca",
+              "summarySha256": "4f7f57688827dc2f3d2e8ddc8ae6f52bff36c8476800772d17603c095114bbae",
+              "status": "FAIL",
+              "transactionSucceeded": true,
+              "registryRestored": true,
+              "ownerSavesUnchanged": true,
+              "ownerInstallUnchanged": true
+            }
+          ]
+        }
+      ]
     }
   ],
   "historicalReceiptAttribution": [
