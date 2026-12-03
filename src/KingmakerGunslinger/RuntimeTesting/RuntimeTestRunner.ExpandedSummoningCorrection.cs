@@ -134,7 +134,9 @@ namespace KingmakerGunslinger.RuntimeTesting
             internal readonly HashSet<UnitEntityData> KytonRetiredQueuedSummons = new HashSet<UnitEntityData>();
             internal Action<RuleSummonUnit> KytonObserveCapturedSummon;
             internal Func<bool> KytonRetireIndependentSummon;
-            internal Action KytonObserveIndependentQueue;
+            internal Action<Kingmaker.Controllers.EntityCreationController.CreateEntry[],
+                Kingmaker.Controllers.EntityCreationController.CreateEntry[],
+                Kingmaker.Controllers.EntityCreationController.CreateEntry[]> KytonObserveIndependentQueueWithdrawal;
             internal readonly ExpandedSummoningMechanicalEvidence Evidence =
                 new ExpandedSummoningMechanicalEvidence();
             internal JObject CleanupReceipt;
@@ -446,6 +448,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                     // Detach only our exact queued work in the same world so that a
                     // subsequent ordinary native creator tick cannot register it.
                     bool ownsQueue = KytonFixtureWorldCurrent(fixture);
+                    var beforeWithdrawal = fixture.KytonObserveIndependentQueueWithdrawal == null ? null : queue.ToArray();
                     var ownedCreations = fixture.Created.Concat(new[] { fixture.Caster, fixture.Hostile })
                         .Where(value => value != null).ToArray();
                     otherCreations = queue.Where(entry => !ownsQueue || !ReferenceEquals(entry.State, fixture.Scene) ||
@@ -465,6 +468,12 @@ namespace KingmakerGunslinger.RuntimeTesting
                             if (withdrawn != 0 && !fixture.KytonQueuedSummonViews.ContainsKey(unit))
                                 fixture.KytonQueuedSummonViews.Add(unit, view);
                         }
+                    if (ownsQueue && beforeWithdrawal != null)
+                    {
+                        var observeWithdrawal = fixture.KytonObserveIndependentQueueWithdrawal;
+                        fixture.KytonObserveIndependentQueueWithdrawal = null;
+                        observeWithdrawal(beforeWithdrawal, otherCreations, queue.ToArray());
+                    }
                 }
                 foreach (UnitEntityData unit in fixture.Created.Concat(
                     new[] { fixture.Caster, fixture.Hostile })

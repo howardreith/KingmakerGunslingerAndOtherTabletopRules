@@ -580,7 +580,9 @@ namespace KingmakerGunslinger.RuntimeTesting
             var hook = HarmonyInstance.Create("KMG.KytonCapturedSummon." + _request.RunId);
             UnitEntityData owned = null, independent = null;
             int ticksAfterSubstitution = 0, creatorEntriesAfterSubstitution = 0;
-            bool substituted = false, foreignQueuePreserved = false;
+            bool substituted = false, foreignQueuePreserved = false, ownedQueued = false, foreignQueued = false;
+            bool ownedWithdrawn = false, otherEntriesPreserved = false, foreignViewAtWithdrawal = false;
+            int beforeCount = 0, afterCount = 0;
             _kytonCastCommandTick = observed => { if (substituted) ticksAfterSubstitution++; };
             _kytonPhaseCreatorEntered = observed =>
             { if (ReferenceEquals(observed, creator) && substituted) creatorEntriesAfterSubstitution++; };
@@ -596,8 +598,18 @@ namespace KingmakerGunslinger.RuntimeTesting
                 if (independent == null || ReferenceEquals(independent, owned) || fixture.Created.Contains(independent))
                     throw new InvalidOperationException("The foreign native summon was not distinguishable from the fixture acquisition.");
                 var foreignView = independent.View;
-                var before = queue.Where(entry => !fixture.Created.Contains(entry.Entity as UnitEntityData) &&
-                    !ReferenceEquals(entry.Entity, fixture.Caster) && !ReferenceEquals(entry.Entity, fixture.Hostile)).ToArray();
+                fixture.KytonObserveIndependentQueueWithdrawal = (before, expectedOthers, after) =>
+                {
+                    beforeCount = before.Length;
+                    afterCount = after.Length;
+                    ownedQueued = before.Any(entry => ReferenceEquals(entry.Entity, owned) && ReferenceEquals(entry.State, fixture.Scene));
+                    foreignQueued = before.Any(entry => ReferenceEquals(entry.Entity, independent));
+                    ownedWithdrawn = !after.Any(entry => ReferenceEquals(entry.Entity, owned));
+                    otherEntriesPreserved = expectedOthers.SequenceEqual(after);
+                    foreignViewAtWithdrawal = ReferenceEquals(independent.View, foreignView);
+                    foreignQueuePreserved = ownedQueued && foreignQueued && ownedWithdrawn && otherEntriesPreserved &&
+                        after.Any(entry => ReferenceEquals(entry.Entity, independent)) && foreignViewAtWithdrawal;
+                };
                 bool observationReported = false;
                 fixture.KytonRetireIndependentSummon = () =>
                 {
@@ -623,8 +635,6 @@ namespace KingmakerGunslinger.RuntimeTesting
                     independent.Destroy();
                     return TryTickKytonFixtureDestroyer(fixture) && independent.Destroyed;
                 };
-                fixture.KytonObserveIndependentQueue = () => foreignQueuePreserved = queue.SequenceEqual(before) &&
-                    ReferenceEquals(independent.View, foreignView);
                 SetExactProperty(game, nameof(Game.SelectedAbilityHandler), foreignInput);
                 substituted = true;
             };
@@ -644,15 +654,16 @@ namespace KingmakerGunslinger.RuntimeTesting
                 if (substituted)
                     _kytonAfterBlockedRecoveryPoll = () =>
                     {
-                        fixture.KytonObserveIndependentQueue?.Invoke();
-                        fixture.KytonObserveIndependentQueue = null;
                         bool held = foreignQueuePreserved && ReferenceEquals(game.SelectedAbilityHandler, foreignInput) &&
                             fixture.Created.Contains(owned) && !fixture.Created.Contains(independent) &&
-                            !owned.IsInState && !queue.Any(entry => ReferenceEquals(entry.Entity, owned)) &&
-                            queue.Any(entry => ReferenceEquals(entry.Entity, independent));
+                            !owned.IsInState && !queue.Any(entry => ReferenceEquals(entry.Entity, owned));
                         Sprint25Check("kyton-cast-refused-before-registration",
                             held && ticksAfterSubstitution == 0 && creatorEntriesAfterSubstitution == 0,
                             new JObject { ["ownedQueueWithdrawnAndForeignRetained"] = held,
+                                ["ownedQueuedBeforeWithdrawal"] = ownedQueued, ["foreignQueuedBeforeWithdrawal"] = foreignQueued,
+                                ["ownedWithdrawn"] = ownedWithdrawn, ["unrelatedQueueOrderPreserved"] = otherEntriesPreserved,
+                                ["foreignViewUnchangedAtWithdrawal"] = foreignViewAtWithdrawal,
+                                ["queueEntriesBefore"] = beforeCount, ["queueEntriesAfter"] = afterCount,
                                 ["commandTicksAfterTakeover"] = ticksAfterSubstitution,
                                 ["creatorEntriesAfterTakeover"] = creatorEntriesAfterSubstitution },
                             "No later request-driven command or creator tick advances the cast after the native summon callback changes input.");
