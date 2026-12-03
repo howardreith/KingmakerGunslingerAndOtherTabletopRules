@@ -35,6 +35,15 @@ namespace KingmakerGunslinger.RuntimeTesting
             var dialog = game.DialogController;
             var admittedDialog = dialog?.Dialog;
             var targeting = game.SelectedAbilityHandler;
+            bool NarrativeReferencesCurrent() => ReferenceEquals(game.DialogController, dialog) &&
+                ReferenceEquals(game.DialogController?.Dialog, admittedDialog);
+            bool InputCurrent() => ExpandedSummoningNativeProfilePolicy.KytonInputAdmitted(
+                ReferenceEquals(game.SelectedAbilityHandler, targeting), game.SelectedAbilityHandler?.Ability != null,
+                TeleportationConfirmationSurface.UnrelatedModalShown());
+            bool NarrativeCurrent(bool overlayAbsent) => NarrativeReferencesCurrent() &&
+                ExpandedSummoningNativeProfilePolicy.KytonNarrativeAdmitted(
+                    phase, game.DialogController != null, game.DialogController?.Dialog?.AssetGuid, overlayAbsent);
+            _kytonPulseInputCurrent = () => InputCurrent() && NarrativeCurrent(interior || Cleanup2NoNarrativeOverlay());
             bool recordedIntake = false, recordedLoss = false;
             var ownership = new ExpandedSummoningNativeProfilePolicy.KytonComparisonOwnership(phase, boundary =>
             {
@@ -47,15 +56,12 @@ namespace KingmakerGunslinger.RuntimeTesting
                     ReferenceEquals(modesField.GetValue(game), modes) && modes.Count == before.Length &&
                     modes.Zip(before, (actual, prior) => ReferenceEquals(actual, prior)).All(same => same);
                 var liveDialog = game.DialogController;
-                bool sameNarrative = ReferenceEquals(liveDialog, dialog) && ReferenceEquals(liveDialog?.Dialog, admittedDialog);
+                bool sameNarrative = NarrativeReferencesCurrent();
                 bool checkOverlay = !interior;
                 bool overlayAbsent = !checkOverlay || (sameWorld && sameMode && sameNarrative && Cleanup2NoNarrativeOverlay());
                 bool narrativeAdmitted = ExpandedSummoningNativeProfilePolicy.KytonNarrativeAdmitted(
                     phase, liveDialog != null, liveDialog?.Dialog?.AssetGuid, overlayAbsent);
-                var liveTargeting = game.SelectedAbilityHandler;
-                bool inputAdmitted = sameWorld && ExpandedSummoningNativeProfilePolicy.KytonInputAdmitted(
-                    ReferenceEquals(liveTargeting, targeting), liveTargeting?.Ability != null,
-                    TeleportationConfirmationSurface.UnrelatedModalShown());
+                bool inputAdmitted = sameWorld && InputCurrent();
                 bool owned = sameWorld && sameAnchor && sameMode && sameNarrative && narrativeAdmitted && inputAdmitted;
                 if ((!recordedIntake && owned) || (!recordedLoss && !owned))
                 {

@@ -70,6 +70,7 @@ namespace KingmakerGunslinger.RuntimeTesting
         private ExpandedSummoningCorrectionFixture _kytonQueuedRetirement;
         private int _kytonQueuedRetirementFrame;
         private int _kytonMatchedObserverEntries;
+        private Func<bool> _kytonPulseInputCurrent;
         private ExpandedSummoningCorrectionFixture _kytonDeferredModeFixture;
         private Sprint22NativeClock _kytonDeferredModeClock;
         private ExpandedSummoningNativeProfilePolicy.KytonComparisonOwnership _kytonDeferredComparison;
@@ -158,6 +159,7 @@ namespace KingmakerGunslinger.RuntimeTesting
             {
                 bool pulseControl = KytonCleanupControl == "matched-clock-main-replacement" ||
                     KytonCleanupControl == "matched-clock-mode-replacement" ||
+                    KytonCleanupControl == "matched-clock-input-replacement" ||
                     KytonCleanupControl == "matched-clock-same-world";
                 if (pulseControl && manualClock && !Game.Instance.IsPaused)
                     return ObserveKytonMatchedStep(() => AdvanceKytonMatchedStep(manualClock));
@@ -211,7 +213,10 @@ namespace KingmakerGunslinger.RuntimeTesting
             var prior = (UnitReference)main.GetValue(player);
             bool oldPause = game.IsPaused;
             bool replaceMain = KytonCleanupControl == "matched-clock-main-replacement";
-            bool substitute = replaceMain || KytonCleanupControl == "matched-clock-mode-replacement";
+            bool inputOnly = KytonCleanupControl == "matched-clock-input-replacement";
+            bool substitute = replaceMain || inputOnly || KytonCleanupControl == "matched-clock-mode-replacement";
+            var originalInput = game.SelectedAbilityHandler;
+            var substituteInput = inputOnly ? new Kingmaker.Controllers.Clicks.Handlers.ClickWithSelectedAbilityHandler() : null;
             int entries = _kytonMatchedObserverEntries, movement = _sprint25Clock.MovementTicks;
             int actors = _sprint25Clock.ActorTickEntries, actions = _sprint25Clock.ActionsEntered;
             bool changed = false, earlyActorHadMovement = false, stepReturned = false;
@@ -231,9 +236,11 @@ namespace KingmakerGunslinger.RuntimeTesting
                     if (++nativeActionReturns != 1 || !substitute) return;
                     earlyActorHadMovement = unit.View?.MovementAgent != null;
                     if (replaceMain) main.SetValue(player, (UnitReference)fixture.Caster);
-                    game.IsPaused = true;
+                    if (inputOnly) SetExactProperty(game, nameof(Game.SelectedAbilityHandler), substituteInput);
+                    else game.IsPaused = true;
                     foreignStack = modes.Where(mode => !clock.OwnsPulseToken(mode)).ToArray();
-                    changed = ReferenceEquals(game.Player, player) && game.IsPaused &&
+                    changed = ReferenceEquals(game.Player, player) &&
+                        (inputOnly ? ReferenceEquals(game.SelectedAbilityHandler, substituteInput) : game.IsPaused) &&
                         ReferenceEquals(player.MainCharacter.Value, replaceMain ? fixture.Caster : oldAnchor) &&
                         player.Party.Any(member => ReferenceEquals(member, oldAnchor));
                 };
@@ -250,11 +257,27 @@ namespace KingmakerGunslinger.RuntimeTesting
                 var actorEntries = _sprint25Clock.ActorTickEntries - actors;
                 var actionEntries = _sprint25Clock.ActionsEntered - actions;
                 bool preservedPause = game.IsPaused;
+                bool preservedInput = inputOnly && ReferenceEquals(game.SelectedAbilityHandler, substituteInput) &&
+                    modes.SequenceEqual(stackBefore) && ReferenceEquals(player.MainCharacter.Value, oldAnchor);
                 _kytonAfterNativeAction = null;
                 try { hook.Unpatch(nativeAction, HarmonyPatchType.Postfix, hook.Id); }
                 finally
                 {
-                    if (substitute && foreignStack != null)
+                    if (inputOnly && preservedInput)
+                    {
+                        _kytonAfterBlockedRecoveryPoll = () =>
+                        {
+                            bool held = ReferenceEquals(game.SelectedAbilityHandler, substituteInput) &&
+                                modes.SequenceEqual(stackBefore) && ReferenceEquals(player.MainCharacter.Value, oldAnchor) &&
+                                clock.PulseModePending && clock.HooksReleased;
+                            Sprint25Check("kyton-pulse-input-preserved-through-recovery", held, new JObject {
+                                ["originalWorldAndModes"] = held, ["nativeTimeStillPending"] = clock.PulseModePending },
+                                "Ordinary recovery retains the unoccupied replacement input handler and native time.");
+                            if (ReferenceEquals(game.SelectedAbilityHandler, substituteInput))
+                                SetExactProperty(game, nameof(Game.SelectedAbilityHandler), originalInput);
+                        };
+                    }
+                    else if (substitute && foreignStack != null)
                     {
                         bool exactBeforeUnpause = game.IsPaused && modes.SequenceEqual(foreignStack) &&
                             clock.PulseTokenRetiredUnderForeignMode && clock.PulseModePending;
@@ -309,17 +332,19 @@ namespace KingmakerGunslinger.RuntimeTesting
                 }
                 bool released = !(hook.GetPatchInfo(nativeAction)?.Postfixes.Any(patch => patch.owner == hook.Id) ?? false);
                 bool success = released && (substitute
-                    ? changed && earlyActorHadMovement && !oldPause && preservedPause && !stepReturned &&
+                    ? changed && earlyActorHadMovement && !oldPause && (inputOnly ? preservedInput : preservedPause) && !stepReturned &&
                         nativeActionReturns == 1 && actionEntries == 1 && actorEntries == 1 &&
                         _sprint25Clock.LastPulseActorCount > actorEntries && movementTicks == 0 && observerEntries == 0 &&
-                        clock.PulseModePending && clock.PulseTokenRetiredUnderForeignMode &&
-                        _kytonObservationRefusal == (replaceMain ? "after native action tick" : "after native action tick (manual pulse mode)")
+                        clock.PulseModePending && (inputOnly || clock.PulseTokenRetiredUnderForeignMode) &&
+                        _kytonObservationRefusal == (replaceMain ? "after native action tick" :
+                            inputOnly ? "after native action tick (manual pulse input)" : "after native action tick (manual pulse mode)")
                     : stepReturned && nativeActionReturns > 0 && actionEntries > 0 && actorEntries > 0 &&
                         movementTicks > 0 && observerEntries == 1);
                 Sprint25Check("kyton-ordinary-matched-step", success, new JObject {
                     ["control"] = KytonCleanupControl, ["oldAnchorRetained"] = changed, ["replacementMainSelected"] = replaceMain,
                     ["firstActorHadMovement"] = earlyActorHadMovement,
                     ["foreignPausePreserved"] = substitute && preservedPause,
+                    ["foreignInputWithOriginalWorldAndStack"] = preservedInput,
                     ["stepReturned"] = stepReturned, ["nativeActionReturns"] = nativeActionReturns,
                     ["actionEntries"] = actionEntries, ["actorEntries"] = actorEntries,
                     ["admittedActors"] = _sprint25Clock.LastPulseActorCount, ["movementTicks"] = movementTicks,
@@ -691,7 +716,8 @@ namespace KingmakerGunslinger.RuntimeTesting
                     RunKytonReplacementDestroyerControl(_sprint25Fixture, control == "motion-replacement");
                     break;
                 case "overhaul-unwind-replacement":
-                    RunKytonOverhaulUnwindControl(_sprint25Fixture);
+                case "overhaul-interlease-replacement":
+                    RunKytonOverhaulUnwindControl(_sprint25Fixture, control == "overhaul-interlease-replacement");
                     break;
                 case "shared-advance-replacement":
                     RunKytonSharedBoundaryControl(RuntimeTestRequestParser.Sprint32ReviewPhase(_request), setup: false);
@@ -831,9 +857,10 @@ namespace KingmakerGunslinger.RuntimeTesting
         private static bool ObserveKytonNativeReset(Game __instance)
             => _kytonAllowNativeReset?.Invoke(__instance) ?? true;
 
-        private void RunKytonOverhaulUnwindControl(ExpandedSummoningCorrectionFixture fixture)
+        private void RunKytonOverhaulUnwindControl(ExpandedSummoningCorrectionFixture fixture, bool betweenLeases = false)
         {
-            if (!KytonFixtureWorldCurrent(fixture) || fixture.KytonOverhaulWoundOwner == null || !Cleanup2NativeDefaultPending)
+            if (!KytonFixtureWorldCurrent(fixture) || Cleanup2NativeDefaultPending == betweenLeases ||
+                (betweenLeases ? _sprint25Clock.PulseModePending : fixture.KytonOverhaulWoundOwner == null))
                 throw new InvalidOperationException("The ordinary overhaul iterator did not retain its active cast and native lease.");
             var game = fixture.IntakeGame;
             var player = fixture.IntakePlayer;
@@ -844,7 +871,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                 throw new InvalidOperationException("The original reference and retained party are required.");
             var before = (UnitReference)field.GetValue(player);
             bool originalPause = game.IsPaused;
-            var owner = fixture.KytonOverhaulWoundOwner;
+            var owner = betweenLeases ? fixture.Caster : fixture.KytonOverhaulWoundOwner;
             var clock = _sprint25Clock;
             int beforeDamage = owner.Damage;
             var area = game.State.LoadedAreaState;
@@ -868,8 +895,8 @@ namespace KingmakerGunslinger.RuntimeTesting
                         player.Party.Any(unit => ReferenceEquals(unit, anchor)) && game.IsPaused;
                     CleanupSprint25NativeReview();
                     var failed = _sprint25Rows.OfType<JObject>().LastOrDefault(row => (string)row["predicate"] == "fixture-restored");
-                    bool untouchedDamage = beforeDamage == 5 && fixture.KytonOverhaulDamageIntake != beforeDamage &&
-                        owner.Damage == beforeDamage;
+                    bool untouchedDamage = owner.Damage == beforeDamage &&
+                        (betweenLeases || (beforeDamage == 5 && fixture.KytonOverhaulDamageIntake != beforeDamage));
                     bool untouchedPause = !originalPause && game.IsPaused;
                     bool pendingPreserved = !marker.Destroyed && marker.ShouldBeDestroyed &&
                         ContainsReference(area.MainState.AllEntityData, marker);
@@ -881,6 +908,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                         pendingPreserved && requestReleased && failed?["passed"]?.Value<bool>() == false;
                     Sprint25Check("kyton-ordinary-overhaul-unwind-guard", judged, new JObject {
                         ["replacementMainWithOriginalParty"] = replacementActive, ["foreignDestroyerTicks"] = foreignTicks,
+                        ["betweenNativeLeases"] = betweenLeases, ["pulsePending"] = clock.PulseModePending,
                         ["pendingEntity"] = marker.UniqueId, ["pendingPreserved"] = pendingPreserved,
                         ["damageAtCastingIntake"] = fixture.KytonOverhaulDamageIntake,
                         ["damageBefore"] = beforeDamage, ["damageAfter"] = owner.Damage,
@@ -907,7 +935,8 @@ namespace KingmakerGunslinger.RuntimeTesting
                             modes.SequenceEqual(pausedStack) && player.GameTime == pausedTime &&
                             settings.EnableTurnBasedMode.CurrentValue == pausedTurnBased &&
                             settings.PauseOnEngagement.CurrentValue == pausedEngagement &&
-                            ReferenceEquals(_kytonDeferredModeFixture, fixture) && _kytonNativeDefaultRecovery != null &&
+                            ReferenceEquals(_kytonDeferredModeFixture, fixture) &&
+                            (_kytonNativeDefaultRecovery == null) == betweenLeases &&
                             !fixture.Caster.Destroyed && owner.Damage == beforeDamage &&
                             !marker.Destroyed && ContainsReference(area.MainState.AllEntityData, marker) && resets == 0;
                         Sprint25Check("kyton-overhaul-original-world-foreign-pause", intact, new JObject {
@@ -1222,6 +1251,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                 _sprint25Steps = null;
                 var comparison = _kytonComparisonMode;
                 _kytonComparisonMode = null;
+                _kytonPulseInputCurrent = null;
                 _sprint25WaitingForUnityAppearance = false;
                 var fixture = _sprint25Fixture;
                 var clock = _sprint25Clock;
@@ -1287,7 +1317,8 @@ namespace KingmakerGunslinger.RuntimeTesting
             if (clock != null && !clock.TryWithdrawKytonPulseToken()) return false;
             var mode = _kytonNativeDefaultRecovery;
             if (mode != null && !mode.TryRecoverKytonNativeMode()) return false;
-            if (!(_kytonDeferredComparison?.ContextCurrentForRecovery() ?? true)) return false;
+            if (_kytonDeferredComparison != null ? !_kytonDeferredComparison.ContextCurrentForRecovery() :
+                !(fixture.SharedRecoveryModeCurrent?.Invoke() ?? false)) return false;
             if (clock != null && !clock.TryRestoreKytonPulseDeltas()) return false;
 
             fixture.DestroyerOwnershipLost = false;

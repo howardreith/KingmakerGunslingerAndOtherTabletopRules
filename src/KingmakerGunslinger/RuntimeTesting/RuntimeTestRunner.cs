@@ -36727,7 +36727,7 @@ namespace KingmakerGunslinger.RuntimeTesting
             return result;
         }
 
-        private void Complete(RuntimeTestResult result)
+        private void Complete(RuntimeTestResult result, Exception publicationSetupFailure = null, bool preserveSummary = false)
         {
             if (_kytonProfileRequiresOwnedWorld && _completed) return;
             _sprint26PersistenceRolls?.Dispose(); _sprint26PersistenceRolls = null;
@@ -36782,6 +36782,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                 // This record atomically commits and closes the immutable event
                 // trace before the summary and final result are published.
                 _trace.Record("final-result-created", "status=" + result.Status);
+                if (publicationSetupFailure != null) throw publicationSetupFailure;
                 RuntimeTestResultWriter.Write(result, _request.EvidenceDirectory);
                 WriteLifecycleStage("final-result-flushed");
                 string flushedPath = Path.Combine(_request.EvidenceDirectory,
@@ -36794,7 +36795,8 @@ namespace KingmakerGunslinger.RuntimeTesting
             }
             catch (Exception exception)
             {
-                bool recovered = TryWriteEvidenceFailure(exception, _kytonProfileRequiresOwnedWorld ? result : null);
+                bool recovered = TryWriteEvidenceFailure(exception,
+                    _kytonProfileRequiresOwnedWorld ? result : null, preserveSummary);
                 if (_kytonProfileRequiresOwnedWorld) _kytonFallbackDelivered = recovered;
                 _context.Logger.Failure(
                     "runtime-test",
@@ -36812,7 +36814,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                 Application.Quit();
         }
 
-        private bool TryWriteEvidenceFailure(Exception exception, RuntimeTestResult initiating = null)
+        private bool TryWriteEvidenceFailure(Exception exception, RuntimeTestResult initiating = null, bool preserveSummary = false)
         {
             try
             {
@@ -36840,7 +36842,8 @@ namespace KingmakerGunslinger.RuntimeTesting
                 failure.AutomaticExitRequested = _request.ExitAfterCompletion;
                 failure.AutomaticExitInitiated = false;
                 failure.EvidenceDirectory = _request.EvidenceDirectory;
-                RuntimeTestResultWriter.Write(failure, _request.EvidenceDirectory, writeSummary: initiating == null);
+                RuntimeTestResultWriter.Write(failure, _request.EvidenceDirectory, writeSummary: !preserveSummary,
+                    tolerateSummaryFailure: initiating != null);
                 WriteLifecycleStage("final-evidence-error-flushed");
                 return true;
             }

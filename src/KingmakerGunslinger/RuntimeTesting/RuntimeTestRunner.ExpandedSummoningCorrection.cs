@@ -94,6 +94,7 @@ namespace KingmakerGunslinger.RuntimeTesting
             internal bool KytonIteratorSkippedRetirement;
             internal Action RestoreSprint32Settings;
             internal Func<bool> TeardownNativeModeCurrent;
+            internal Func<bool> SharedRecoveryModeCurrent;
             internal Func<bool> RestoreKytonControlIntake;
             internal UnitEntityData Sprint32GroupedAnchor;
             internal UnitEntityData InfernalMotionOwner;

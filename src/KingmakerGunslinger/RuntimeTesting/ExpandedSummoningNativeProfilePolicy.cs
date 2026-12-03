@@ -514,18 +514,20 @@ namespace KingmakerGunslinger.RuntimeTesting
                     control == "entry-poll-expiry" || control == "entry-handoff-deadline" ||
                     control == "entry-menu-replacement" || control == "entry-finalization-write-failure" ||
                     control == "entry-waiter-expiry" || control == "entry-terminal-marker-failure" ||
-                    control == "entry-late-receipt-write-failure" || control == "entry-summary-write-failure") ||
+                    control == "entry-late-receipt-write-failure" || control == "entry-summary-write-failure" ||
+                    control == "entry-before-loader-registration-expiry" || control == "entry-occupied-summary") ||
                  phase == TabletopS4KytonDaylightIdlePhase &&
                  (control == "iterator-same-world" || control == "iterator-replacement" || control == "residual-ownership" ||
                     control == "iterator-mode-replacement" || control == "iterator-modal-recovery" ||
                     control == "iterator-targeting-recovery") ||
                  phase == TabletopS4KytonInteriorPhase &&
                  (control == "matched-clock-main-replacement" || control == "matched-clock-mode-replacement" ||
-                    control == "matched-clock-same-world") ||
+                    control == "matched-clock-input-replacement" || control == "matched-clock-same-world") ||
                  phase == Sprint32InfernalBodiesPhase && (control == "shared-residual-ownership" ||
                     control == "shared-setup-replacement" || control == "shared-advance-replacement" || control == "shared-lease-contact" || control == "shared-mode-contact") ||
                  phase == Sprint39OverhaulMotionPhase &&
-                    (control == "overhaul-residual-ownership" || control == "overhaul-unwind-replacement"));
+                    (control == "overhaul-residual-ownership" || control == "overhaul-unwind-replacement" ||
+                     control == "overhaul-interlease-replacement"));
         }
 
         internal sealed class KytonComparisonOwnership

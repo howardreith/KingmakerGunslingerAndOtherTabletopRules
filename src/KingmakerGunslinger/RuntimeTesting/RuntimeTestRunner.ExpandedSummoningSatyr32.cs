@@ -97,6 +97,8 @@ namespace KingmakerGunslinger.RuntimeTesting
                 // actors to a turn before the outer native clock is dismantled.
                 SettingsRoot.Instance.EnableTurnBasedMode.CurrentValue = false;
                 Game.Instance.TurnBasedCombatController.Activate(); Game.Instance.IsPaused = false;
+                if (fixture.OwnedSummonCapture != null && _kytonComparisonMode == null)
+                    fixture.SharedRecoveryModeCurrent = Cleanup2NativeDefaultScope.CaptureSharedMode(fixture.IntakeGame);
                 foreach (int frame in ReviewSprint32Core(fixture)) yield return frame;
             }
             finally
@@ -142,7 +144,8 @@ namespace KingmakerGunslinger.RuntimeTesting
             Cleanup2NativeDefaultScope recoveredMode = null)
         {
             if (Cleanup2NativeDefaultPending || !KytonFixtureWorldCurrent(fixture) ||
-                !KytonRecoveryInputAvailable(fixture.IntakeGame)) return false;
+                !KytonRecoveryInputAvailable(fixture.IntakeGame) ||
+                !(fixture.SharedRecoveryModeCurrent?.Invoke() ?? true)) return false;
             if (_kytonNativeDefaultRecovery != null &&
                 (!ReferenceEquals(recoveredMode, _kytonNativeDefaultRecovery) ||
                     !_kytonNativeDefaultRecovery.KytonOriginalContextCurrent)) return false;

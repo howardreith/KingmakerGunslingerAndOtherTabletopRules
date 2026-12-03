@@ -25,7 +25,9 @@ namespace KingmakerGunslinger.RuntimeTesting
             bool off = phase == ExpandedSummoningNativeProfilePolicy.Sprint39OverhaulOffPhase;
             bool indoor = phase == ExpandedSummoningNativeProfilePolicy.Sprint39OverhaulIndoorPhase;
             bool motion = phase == ExpandedSummoningNativeProfilePolicy.Sprint39OverhaulMotionPhase;
-            bool unwindControl = RuntimeTestRequestParser.KytonCleanupControl(_request, phase) == "overhaul-unwind-replacement";
+            string cleanupControl = RuntimeTestRequestParser.KytonCleanupControl(_request, phase);
+            bool unwindControl = cleanupControl == "overhaul-unwind-replacement";
+            bool interleaseControl = cleanupControl == "overhaul-interlease-replacement";
             if (!IsSprint32Review || !_request.ExitAfterCompletion || !ReferenceEquals(fixture, _sprint25Fixture) ||
                 fixture?.Scene == null || fixture.Caster == null || _context.FeatureModules.Active.ExpandedSummoning == off)
                 throw new InvalidOperationException("Exact fresh overhaul fixture and actual startup module state required.");
@@ -33,6 +35,7 @@ namespace KingmakerGunslinger.RuntimeTesting
             var owned = new List<UnitEntityData>();
             string[] keys = off ? new[] { "nalfeshnee", "glabrezu", "vrock", "hezrou", "bone-devil" } :
                 unwindControl ? new[] { "lillend-azata" } :
+                interleaseControl ? new[] { "glabrezu" } :
                 motion ? new[] { "glabrezu", "vrock", "babau", "hezrou", "barbed-devil", "bone-devil", "lillend-azata" } : new[] { "nalfeshnee" };
             try
             {
@@ -205,7 +208,11 @@ namespace KingmakerGunslinger.RuntimeTesting
                     }
                     if (fixture.OwnedSummonCapture != null) DisposeKytonFixtureSummons(fixture, new[] { owner });
                     else DisposeExpandedSummoningUnits(fixture.Created, new[] { owner });
-                    for (int frame = 0; frame < 8; frame++) yield return 0;
+                    for (int frame = 0; frame < 8; frame++)
+                    {
+                        if (interleaseControl && frame == 0) fixture.KytonIteratorAtCleanupControl = true;
+                        yield return 0;
+                    }
                 }
                 if (motion)
                     foreach (int frame in ReviewInfernalBodies34(fixture)) yield return frame;

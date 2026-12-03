@@ -67,6 +67,22 @@ namespace KingmakerGunslinger.RuntimeTesting
                     !(bool)typeof(Game).GetField("m_SwitchingModes",Cleanup2Fields).GetValue(game) &&
                     ((System.Collections.ICollection)typeof(Game).GetField("m_BeforeTickActions",Cleanup2Fields).GetValue(game)).Count==0;
             }
+            internal static Func<bool> CaptureSharedMode(Game game)
+            {
+                var stack = (Stack<GameMode>)Modes.GetValue(game);
+                var before = stack.ToArray();
+                var counts = ((int[])Counts.GetValue(game)).ToArray();
+                var controllers = Controllers(game);
+                var narrative = game.DialogController;
+                var dialog = narrative?.Dialog;
+                return () => ReferenceEquals(Game.Instance, game) &&
+                    ReferenceEquals(Modes.GetValue(game), stack) && stack.SequenceEqual(before) &&
+                    ((int[])Counts.GetValue(game)).SequenceEqual(counts) &&
+                    Controllers(game).Zip(controllers, (current, prior) => ReferenceEquals(current, prior)).All(same => same) &&
+                    ReferenceEquals(game.DialogController, narrative) && ReferenceEquals(game.DialogController?.Dialog, dialog) &&
+                    ImmediateBoundary(game) && KytonRecoveryInputAvailable(game);
+            }
+
             private Stack<GameMode> Stack { get { return (Stack<GameMode>)Modes.GetValue(_game); } }
             internal bool Current => !_closed && NativeModeCurrent;
             private bool NativeModeCurrent { get { return _game.CurrentMode==GameModeType.Default &&

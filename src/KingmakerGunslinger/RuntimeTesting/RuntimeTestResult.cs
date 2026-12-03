@@ -443,7 +443,8 @@ namespace KingmakerGunslinger.RuntimeTesting
 
     internal static class RuntimeTestResultWriter
     {
-        internal static void Write(RuntimeTestResult result, string evidenceDirectory, bool writeSummary = true)
+        internal static void Write(RuntimeTestResult result, string evidenceDirectory, bool writeSummary = true,
+            bool tolerateSummaryFailure = false)
         {
             if (result == null) throw new ArgumentNullException("result");
             if (!RuntimeTestStatuses.IsValid(result.Status))
@@ -460,12 +461,20 @@ namespace KingmakerGunslinger.RuntimeTesting
                 evidenceDirectory, "runtime-catalog-provider-captured.json");
             string urbanRageInventoryPath = Path.Combine(evidenceDirectory,
                 UrbanBarbarianRageInventoryObserver.EvidenceFileName);
-            if (writeSummary) WriteAtomic(summaryPath, BuildSummary(result));
+            if (writeSummary)
+            {
+                try { WriteAtomic(summaryPath, BuildSummary(result)); }
+                catch (Exception error) when (tolerateSummaryFailure)
+                {
+                    result.Diagnostics.Add("Terminal summary write failed: " + error.Message);
+                    writeSummary = false;
+                }
+            }
             result.EvidenceFiles = writeSummary ? new List<string> { summaryPath, resultPath } : new List<string> { resultPath };
             foreach (string path in scenarioEvidence.Where(value =>
                 !string.IsNullOrWhiteSpace(value) && File.Exists(value)))
-                if (!result.EvidenceFiles.Contains(path,
-                    StringComparer.OrdinalIgnoreCase))
+                if ((writeSummary || !string.Equals(path, summaryPath, StringComparison.OrdinalIgnoreCase)) &&
+                    !result.EvidenceFiles.Contains(path, StringComparer.OrdinalIgnoreCase))
                     result.EvidenceFiles.Add(path);
             if (File.Exists(readyPath)) result.EvidenceFiles.Add(readyPath);
             if (File.Exists(eventsPath)) result.EvidenceFiles.Add(eventsPath);
