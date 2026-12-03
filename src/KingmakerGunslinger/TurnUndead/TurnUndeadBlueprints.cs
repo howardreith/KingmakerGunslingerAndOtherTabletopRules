@@ -246,12 +246,16 @@ namespace KingmakerGunslinger.TurnUndead
             var released = set.Sources.SelectMany(source => new[] { source.Direct, source.MenuChild, source.ExtraMenuChild });
             foreach (var ability in released.Where(ability => ability != null &&
                 ability.GetComponent<TurnUndeadChannelAccess>() == null))
-            {
-                var access = ScriptableObject.CreateInstance<TurnUndeadChannelAccess>();
-                access.name = "$KMG_TurnUndead_Unavailable";
-                ability.ComponentsArray = ability.ComponentsArray.Concat(new BlueprintComponent[] { access }).ToArray();
-            }
+                MarkUnavailable(ability);
             return set;
+        }
+
+        private static void MarkUnavailable(BlueprintAbility ability)
+        {
+            var access = ScriptableObject.CreateInstance<TurnUndeadChannelAccess>();
+            access.name = "$KMG_TurnUndead_Unavailable";
+            ability.ComponentsArray = (ability.ComponentsArray ?? Array.Empty<BlueprintComponent>())
+                .Concat(new BlueprintComponent[] { access }).ToArray();
         }
 
         private static Dictionary<string, TurnUndeadSourceContract> StockContracts()
@@ -384,7 +388,7 @@ namespace KingmakerGunslinger.TurnUndead
                 installed.Add(route);
                 if (route.ReleasedChild == null) set.AdditionalRoutes.Add(route);
             }
-            // A compatibility child can never reserve an identity ahead of a current form.
+            // A compatibility form can never reserve an identity ahead of a current form.
             foreach (var register in savedForms) register();
             set.Routes = installed.Where(route => route.Actions.Any()).ToArray();
             set.AdditionalRoutes.RemoveAll(route => !route.Actions.Any());
@@ -619,6 +623,7 @@ namespace KingmakerGunslinger.TurnUndead
             var history = new Dictionary<string, Dictionary<string, CounterpartEvidence>>(StringComparer.Ordinal);
             var historicalHeals = new HashSet<TurnUndeadChannelRoute>();
             var pathsByDonor = candidates.ToLookup(path => path.Donor);
+            var currentDonorIds = new HashSet<string>(candidates.Select(path => path.ValidatedDonorGuid), StringComparer.Ordinal);
             void AddOption(Dictionary<string, HashSet<string>> options, string donor, string partner)
             {
                 if (!options.TryGetValue(donor, out var choices))
@@ -727,8 +732,9 @@ namespace KingmakerGunslinger.TurnUndead
                 if (pathsByDonor[heal.Donor].Any(path => SurvivingHealRoots(heal, path).Any()))
                     AddPair(harm, heal.ValidatedDonorGuid);
             }
-            // A verified declaration can supply a saved key without making the other donor a
-            // payer. Preserve only exact surviving wrappers when scope evidence is ambiguous.
+            // Verified roles can retain saved keys without making the other donor a payer.
+            // Recovery is anchored to the exact surviving heal wrapper, even for the direct
+            // fact that a saved character may own alongside a pinned submenu child.
             foreach (var heal in historicalHeals)
             {
                 string harm = HistoricalPartner(heal.ValidatedDonorGuid);
@@ -740,12 +746,16 @@ namespace KingmakerGunslinger.TurnUndead
                     .Select(option => option.Key);
                 if (pairs.TryGetValue(heal.ValidatedDonorGuid, out var pair))
                     priorDonors = priorDonors.Where(donor => donor != pair.Harm);
+                var recoverableDonors = priorDonors.ToArray();
+                var dormantDonors = recoverableDonors.Where(donor => !currentDonorIds.Contains(donor) &&
+                    (historyOptions[donor] & CounterpartEvidence.MatchingProfile) != 0).ToArray();
                 foreach (var path in pathsByDonor[heal.Donor])
                     foreach (var wrapper in SurvivingHealRoots(heal, path).Where(root => root != null))
                     {
                         if (!path.SavedWrapperDonors.TryGetValue(wrapper, out var forms))
                             path.SavedWrapperDonors.Add(wrapper, forms = new HashSet<string>(StringComparer.Ordinal));
-                        forms.UnionWith(priorDonors);
+                        forms.UnionWith(recoverableDonors);
+                        path.DormantSharedDirectDonors.UnionWith(dormantDonors);
                     }
             }
             return pairs;
@@ -863,7 +873,7 @@ namespace KingmakerGunslinger.TurnUndead
                 ", " + payment.Amount + (payment.Amount == 1 ? " use" : " uses"));
 
             string key = "PositiveChannel." + channel.Key;
-            BlueprintAbility BuildForm(string formKey, bool menuChild)
+            BlueprintAbility BuildForm(string formKey, bool menuChild, bool identityOnly = false)
             {
                 int checkpoint = registry.RegisteredCount;
                 var undo = new List<Action>();
@@ -872,9 +882,20 @@ namespace KingmakerGunslinger.TurnUndead
                 {
                     var route = new TurnUndeadRoute(channel.Key, label, donor, payment.RequiredResource,
                         payment.Amount, PaymentText(channel, pool), channel, selective, undo);
-                    return registry.RegisterDerived(TurnUndeadSourceCatalog.FeatSymbol, typeof(BlueprintFeature),
-                        formKey, () => created = CreateAbility(null, route, plan, null, channel.Source,
-                            set.Feat, undeadType, set.Fleeing, icon, menuChild));
+                    return registry.RegisterDerived(TurnUndeadSourceCatalog.FeatSymbol, typeof(BlueprintFeature), formKey, () =>
+                    {
+                        if (!identityOnly)
+                            return created = CreateAbility(null, route, plan, null, channel.Source, set.Feat,
+                                undeadType, set.Fleeing, icon, menuChild);
+
+                        created = ScriptableObject.CreateInstance<BlueprintAbility>();
+                        created.name = "KMG_TurnUndead_" + formKey;
+                        created.Range = AbilityRange.Personal;
+                        created.CanTargetSelf = true;
+                        created.Hidden = true;
+                        MarkUnavailable(created);
+                        return created;
+                    });
                 }
                 catch (Exception exception)
                 {
@@ -897,6 +918,13 @@ namespace KingmakerGunslinger.TurnUndead
                     channel.SavedDirect = BuildForm(previousDirectKey, false);
                     if (channel.Direct == null) channel.Direct = channel.SavedDirect;
                 });
+            }
+            foreach (string donorGuid in channel.Representations.SelectMany(path => path.DormantSharedDirectDonors).Distinct())
+            {
+                string savedKey = "PositiveChannel." + donorGuid + "." + payment.RequiredResource.AssetGuid + ".Ability";
+                // An ambiguous counterpart can be necessary to load an acquired fact, but
+                // cannot supply a payer or a new action. Unambiguous pairs use the normal form.
+                savedForms.Add(() => BuildForm(savedKey, menuChild: false, identityOnly: true));
             }
             var releasedWrapper = reservedReleasedWrapper;
             if (channel.ReleasedChild != null && releasedWrapper == null)

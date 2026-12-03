@@ -470,8 +470,9 @@ namespace KmgLoaderCompatHarness
 
             bool movedHarmWithThird = mode == "provider-v16-unlisted-moved-harm-with-third-read";
             bool sharedDirect = mode == "provider-v19-unlisted-shared-direct-after-divergent-gates-read";
+            bool learnedThirdWrapper = mode == "provider-v19-unlisted-learned-third-wrapper-native-gate-read";
             bool mixedThird = sharedDirect || mode == "provider-v18-unlisted-wrapped-third-and-native-harm-gates-read";
-            bool wrappedThird = mixedThird || mode == "provider-v19-unlisted-learned-third-wrapper-native-gate-read" ||
+            bool wrappedThird = mixedThird || learnedThirdWrapper ||
                 mode == "provider-v19-unlisted-shared-wrapper-third-registry-gate-read" ||
                 mode == "provider-v18-unlisted-wrapped-third-registry-gate-read" ||
                 mode == "provider-v18-unlisted-rejected-wrapped-third-read";
@@ -717,6 +718,20 @@ namespace KmgLoaderCompatHarness
                 row["ordinaryWill"] = target.Stats.SaveWill.ModifiedValue;
             }
             yield return null;
+            if (learnedThirdWrapper)
+            {
+                var harm = Blueprint<BlueprintAbility>(TurnChannelFixture.UnlistedPairHarm);
+                var savedDirect = ResourcesLibrary.TryGetBlueprint<BlueprintAbility>(DeriveWitnessForm(harm, contract.Pool, null));
+                row["archivedDirectDefinition"] = savedDirect?.AssetGuid;
+                if (savedDirect == null) problems.Add("The serialized shared direct fact had no loadable definition.");
+                else
+                {
+                    var savedFact = hero.Descriptor.Abilities.GetAbility(savedDirect);
+                    var action = savedFact?.Data ?? new AbilityData(savedDirect, hero.Descriptor);
+                    foreach (var step in ObserveDeniedTurn(hero, action, target, contract.Pool, row, "archivedDirectWithoutVerifiedPayer"))
+                        yield return step;
+                }
+            }
             if (mixedThird || mode == "provider-v17-unlisted-native-gated-harm-read" ||
                 mode == "provider-v18-unlisted-donor-named-harm-native-gate-read")
             {
@@ -783,6 +798,9 @@ namespace KmgLoaderCompatHarness
             if (sharedDirect)
             {
                 foreach (var step in ObserveSharedDirectAfterGate(hero, donor, contract.Pool, row)) yield return step;
+                // The first area cast can frighten the old witness out of the burst.
+                target = SpawnNative(Skeleton, "ReadArchivedTurnPinAfterSharedDirect", NearCaster(hero, 3f, 0f));
+                yield return null;
             }
             foreach (var step in CastAndRecordDc(hero, pin.Ability, target, EffectiveChannelDc(donor), contract.Pool, row, "cast", cost))
                 yield return step;
