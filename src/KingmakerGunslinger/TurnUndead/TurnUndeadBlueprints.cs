@@ -334,7 +334,7 @@ namespace KingmakerGunslinger.TurnUndead
             }
             AddVerifiedGrantPaths(library, identified, donors, candidates, stockContracts);
             set.ExtraRouteStatus = RegisterPaladinExtra(library, registry, set, paladin, candidates, stockContracts,
-                undeadType, icon);
+                undeadType, selective, icon);
             var pairs = FindDonorPairs(library, registryRows, candidates, set.Sources);
             foreach (var path in candidates)
                 if (pairs.TryGetValue(path.ValidatedDonorGuid, out var pair)) path.CapabilityDonorGuid = pair.Harm;
@@ -860,8 +860,7 @@ namespace KingmakerGunslinger.TurnUndead
                 (path.SavedWrapperDonors.TryGetValue(wrapper, out string previousDonor) ? new[] { previousDonor } : Array.Empty<string>())
                     .Concat(path.ValidatedDonorGuid == previousHealGuid ? new[] { previousHealGuid } : Array.Empty<string>())
                     .Select(donorGuid => (Wrapper: wrapper, Donor: donorGuid)))).Distinct();
-            foreach (var item in previous.Where(item => item.Donor != (channel.CapabilityDonorGuid ?? channel.ValidatedDonorGuid) &&
-                (item.Donor == previousHealGuid || channel.MenuForms.Any(form => form.Key == item.Wrapper))))
+            foreach (var item in previous.Where(item => item.Donor != (channel.CapabilityDonorGuid ?? channel.ValidatedDonorGuid)))
             {
                 savedForms.Add(() =>
                 {
@@ -882,7 +881,8 @@ namespace KingmakerGunslinger.TurnUndead
         private static string RegisterPaladinExtra(LibraryScriptableObject library, BlueprintRegistry registry,
             TurnUndeadBlueprintSet set, TurnUndeadSourceBlueprints paladin,
             IEnumerable<TurnUndeadChannelRoute> candidates,
-            IReadOnlyDictionary<string, TurnUndeadSourceContract> stockContracts, BlueprintFeature undeadType, Sprite icon)
+            IReadOnlyDictionary<string, TurnUndeadSourceContract> stockContracts, BlueprintFeature undeadType,
+            BlueprintFeature selective, Sprite icon)
         {
             var harm = FindBlueprint<BlueprintAbility>(library, TurnUndeadSourceCatalog.PaladinExtraHarmGuid);
             var pool = FindBlueprint<BlueprintAbilityResource>(library, TurnUndeadSourceCatalog.PaladinExtraResourceGuid);
@@ -916,13 +916,13 @@ namespace KingmakerGunslinger.TurnUndead
                 var dc = PlanExtraCalculator(contract, donor, pool, paladin.NativeHarm, dcClass);
                 var payment = payer.Payment;
                 var route = new TurnUndeadRoute("PaladinExtra", "Paladin, Extra Channel", donor, pool,
-                    payment.Amount, DescribeShippedPayment(contract, payment), undoText: undo);
+                    payment.Amount, DescribeShippedPayment(contract, payment), selective: selective, undoText: undo);
                 var child = registry.Register<BlueprintAbility>(TurnUndeadSourceCatalog.PaladinExtraMenuChildSymbol, () =>
                 {
                     produced = CreateAbility(contract, route, dc, dcClass, paladin.SourceFeature,
                         set.Feat, undeadType, set.Fleeing, icon, true);
                     ValidateAbility(contract, produced, donor, TurnUndeadSourceCatalog.PaladinExtraResourceGuid,
-                        payment.Amount, set.Fleeing, icon);
+                        payment.Amount, set.Fleeing, icon, selective);
                     return produced;
                 });
                 paladin.AttachExtraRoute(harm, donor, child);
