@@ -199,6 +199,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                     fixture.CasterBlueprint.Race = human;
                     fixture.CpuReference = Cleanup2CharacterCpuReference.Begin(_request, fixture.CasterBlueprint);
                 }
+                if (kyton) RequireKytonProfileWorld("before caster creation");
                 fixture.Caster = Game.Instance.EntityCreator.SpawnUnit(fixture.CasterBlueprint,
                     areaAnchor.Position, Quaternion.identity, fixture.Scene);
                 if (probe == KytonSetupProbe.QueuedCaster)
@@ -213,7 +214,9 @@ namespace KingmakerGunslinger.RuntimeTesting
                     fixture.Caster.View.Data == null)
                     throw new InvalidOperationException(
                         "Native entity creation did not produce a live caster view.");
+                if (kyton) RequireKytonProfileWorld("before caster registration");
                 Game.Instance.EntityCreator.Tick();
+                if (kyton) RequireKytonProfileWorld("after caster registration");
                 if (!fixture.Caster.IsInState)
                     throw new InvalidOperationException(
                         "The disposable caster did not enter the exact loaded-area state.");

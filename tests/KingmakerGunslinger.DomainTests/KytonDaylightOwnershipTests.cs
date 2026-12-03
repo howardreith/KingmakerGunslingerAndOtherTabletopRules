@@ -239,6 +239,7 @@ namespace KingmakerGunslinger.DomainTests
             string daylight = ExpandedSummoningNativeProfilePolicy.TabletopS4KytonDaylightIdlePhase;
             string outdoor = ExpandedSummoningNativeProfilePolicy.TabletopS4KytonOutdoorPhase;
             string shared = ExpandedSummoningNativeProfilePolicy.Sprint32InfernalBodiesPhase;
+            string overhaul = ExpandedSummoningNativeProfilePolicy.Sprint39OverhaulMotionPhase;
             var phases = new Dictionary<string, string>
             {
                 ["iterator-same-world"] = daylight,
@@ -246,14 +247,18 @@ namespace KingmakerGunslinger.DomainTests
                 ["residual-ownership"] = daylight,
                 ["queued-target"] = outdoor,
                 ["motion-replacement"] = outdoor,
-                ["shared-residual-ownership"] = shared
+                ["shared-residual-ownership"] = shared,
+                ["first-area-replacement"] = outdoor,
+                ["shared-setup-replacement"] = shared,
+                ["shared-advance-replacement"] = shared,
+                ["overhaul-residual-ownership"] = overhaul
             };
             foreach (var entry in phases)
             {
                 string phase = entry.Value, control = entry.Key;
                 Assertions.True(ExpandedSummoningNativeProfilePolicy.KytonCleanupControlAllowed(phase, control, true, 2),
                     "The exact disposable cleanup control is admitted with its own phase.");
-                foreach (string foreign in new[] { daylight, outdoor, shared }.Where(value => value != phase))
+                foreach (string foreign in new[] { daylight, outdoor, shared, overhaul }.Where(value => value != phase))
                     Assertions.False(ExpandedSummoningNativeProfilePolicy.KytonCleanupControlAllowed(foreign, control, true, 2),
                         "Another phase cannot select this cleanup control.");
                 Assertions.False(ExpandedSummoningNativeProfilePolicy.KytonCleanupControlAllowed(phase, control, false, 2),

@@ -42,6 +42,56 @@ namespace KingmakerGunslinger.RuntimeTesting
         // navigation/placement graph, then calls the unchanged mechanics case.
         // It is never a save-backed persistence or terrain-travel claim.
         private Func<bool> _kytonProfileWorldCurrent;
+        private bool _kytonProfileRequiresOwnedWorld;
+        private Game _kytonProfileLoadGame;
+
+        private sealed class KytonProfileWorldRefused : InvalidOperationException
+        {
+            internal KytonProfileWorldRefused(string boundary) : base("Kyton profile world ownership refused: " + boundary) { }
+        }
+
+        private bool TryIdentifyKytonProfileWorld(Game game)
+        {
+            if (_kytonProfileWorldCurrent != null) return _kytonProfileWorldCurrent();
+            var preset = _summoningProfilePreset;
+            var actor = _summoningProfileActor;
+            var player = game?.Player;
+            var anchor = player?.MainCharacter.Value;
+            var area = game?.State.LoadedAreaState;
+            if (!ReferenceEquals(game, _kytonProfileLoadGame) || preset == null || actor == null ||
+                !ReferenceEquals(preset.PlayerCharacter, actor) || area == null || area.Area == null ||
+                !ReferenceEquals(area.Blueprint, preset.Area) || !ReferenceEquals(game.CurrentlyLoadedArea, preset.Area) ||
+                anchor == null || anchor.Destroyed || !ReferenceEquals(anchor.Blueprint, actor))
+                return false;
+
+            // Even a partial load can own reset once the native area and the
+            // exact private preset actor identify it. Observer admission still
+            // requires the ordinary registered-world predicates below.
+            var anchorScene = anchor.HoldingState;
+            _kytonProfileWorldCurrent = () => ReferenceEquals(Game.Instance, game) &&
+                ReferenceEquals(game.Player, player) && ReferenceEquals(game.State.LoadedAreaState, area) &&
+                ReferenceEquals(game.CurrentlyLoadedArea, preset.Area) &&
+                ReferenceEquals(player.MainCharacter.Value, anchor) && !anchor.Destroyed &&
+                ReferenceEquals(anchor.HoldingState, anchorScene);
+            return _kytonProfileWorldCurrent();
+        }
+
+        private bool KytonProfileWorldPermitsObservation() =>
+            !_kytonProfileRequiresOwnedWorld || (_kytonProfileWorldCurrent?.Invoke() ?? false);
+
+        private void RequireKytonProfileWorld(string boundary)
+        {
+            if (!KytonProfileWorldPermitsObservation()) throw new KytonProfileWorldRefused(boundary);
+        }
+
+        private void RequireSummoningProfileFirstArea(Game game, bool baseLoaded, bool exactArea,
+            bool loadedState, bool mainPresent, bool partyState)
+        {
+            if (_kytonProfileRequiresOwnedWorld && !TryIdentifyKytonProfileWorld(game))
+                throw new KytonProfileWorldRefused("native first-area admission");
+            if (!ExpandedSummoningNativeProfilePolicy.ReadyForMechanics(baseLoaded, exactArea, loadedState, mainPresent, partyState))
+                throw new InvalidOperationException("Native first-level world/party was not registered exactly.");
+        }
 
         private void PollExpandedSummoningNativeProfile()
         {
@@ -86,6 +136,8 @@ namespace KingmakerGunslinger.RuntimeTesting
                             ? RuntimeTestRequestParser.Sprint23ReviewPhase(_request)
                             : RuntimeTestRequestParser.Sprint22ReviewPhase(_request);
                     string kytonCleanupControl = RuntimeTestRequestParser.KytonCleanupControl(_request, nativeReviewPhase);
+                    _kytonProfileRequiresOwnedWorld = IsSprint32Review &&
+                        ExpandedSummoningNativeProfilePolicy.UsesKytonFixtureTeardown(nativeReviewPhase);
                     int worldUnits=game.State.Units.All.Count(), partyCharacters=game.Player.PartyCharacters.Count,
                         crossSceneEntities=game.Player.CrossSceneState.AllEntityData.Count;
                     bool loadedArea=game.CurrentlyLoadedArea!=null || game.State.LoadedAreaState!=null,
@@ -235,28 +287,15 @@ namespace KingmakerGunslinger.RuntimeTesting
                     _summoningProfileEvidence["loadedAreaState"] = loadedState;
                     _summoningProfileEvidence["mainCharacterUid"] = game.Player.MainCharacter.Value?.UniqueId;
                     _summoningProfileEvidence["partyWithHoldingState"] = partyState;
-                    if (!ExpandedSummoningNativeProfilePolicy.ReadyForMechanics(baseLoaded, exactArea, loadedState, mainPresent, partyState))
-                        throw new InvalidOperationException("Native first-level world/party was not registered exactly.");
+                    string reviewPhase = IsSprint32Review ? RuntimeTestRequestParser.Sprint32ReviewPhase(_request) : null;
+                    if (RuntimeTestRequestParser.KytonCleanupControl(_request, reviewPhase) == "first-area-replacement")
+                        RunKytonFirstAreaReplacementControl(game, baseLoaded, exactArea, loadedState, mainPresent, partyState);
+                    RequireSummoningProfileFirstArea(game, baseLoaded, exactArea, loadedState, mainPresent, partyState);
                     _summoningProfileEvidence["nativeAreaLoaded"] = true;
                     _summoningProfileEvidence["nativeMode"] = game.CurrentMode.ToString();
                     _summoningProfileEvidence["partyCount"] = game.Player.Party.Count;
                     if (IsSprint32Review)
                     {
-                        string reviewPhase = RuntimeTestRequestParser.Sprint32ReviewPhase(_request);
-                        if (ExpandedSummoningNativeProfilePolicy.UsesKytonFixtureTeardown(reviewPhase))
-                        {
-                            var admittedPlayer = game.Player;
-                            var admittedArea = game.State.LoadedAreaState;
-                            var admittedAreaBlueprint = game.CurrentlyLoadedArea;
-                            var anchor = admittedPlayer.Party.First(unit => unit != null && unit.HoldingState != null);
-                            var admittedScene = anchor.HoldingState;
-                            _kytonProfileWorldCurrent = () => ReferenceEquals(Game.Instance, game) &&
-                                ReferenceEquals(game.Player, admittedPlayer) &&
-                                ReferenceEquals(game.State.LoadedAreaState, admittedArea) &&
-                                ReferenceEquals(game.CurrentlyLoadedArea, admittedAreaBlueprint) &&
-                                !anchor.Destroyed && ReferenceEquals(anchor.HoldingState, admittedScene) &&
-                                admittedPlayer.Party.Any(unit => ReferenceEquals(unit, anchor));
-                        }
                         _kytonComparisonMode = CaptureKytonComparisonMode(reviewPhase);
                         if (_kytonComparisonMode != null && reviewPhase != ExpandedSummoningNativeProfilePolicy.TabletopS4KytonInteriorPhase)
                         {
@@ -355,7 +394,9 @@ namespace KingmakerGunslinger.RuntimeTesting
                 _summoningProfileEvidence["baseEntryCallback"]=true;
                 LoadingProcess.Instance.StartLoadingProcess(AwaitSummoningProfileBaseScene(),()=>{
                     _summoningProfileStage=1;_summoningProfileClock.Restart();
-                    Game.Instance.LoadNewGame(_summoningProfilePreset,null);
+                    var game = Game.Instance;
+                    if (_kytonProfileRequiresOwnedWorld) _kytonProfileLoadGame = game;
+                    game.LoadNewGame(_summoningProfilePreset,null);
                     WriteLifecycleStage("summoning-profile-native-area-load-start");
                 },LoadingProcessTag.None,0f);
             });
@@ -399,7 +440,7 @@ namespace KingmakerGunslinger.RuntimeTesting
 
         private bool TryResetSummoningProfileNativeWorld()
         {
-            if (_kytonProfileWorldCurrent != null && !_kytonProfileWorldCurrent()) return false;
+            if (_kytonProfileRequiresOwnedWorld && !TryIdentifyKytonProfileWorld(Game.Instance)) return false;
             _summoningProfileStage = 2;
             _summoningProfileClock.Restart();
             // Native teardown owns the entire fresh, unsaved first-level world.
@@ -416,7 +457,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                 _summoningProfileResult = CreateResult(RuntimeTestStatuses.Fail, null, _summoningProfileFailure);
             try
             {
-                bool mayRetirePreset = emptyWorldRestored || (_kytonProfileWorldCurrent?.Invoke() ?? true);
+                bool mayRetirePreset = emptyWorldRestored || KytonProfileWorldPermitsObservation();
                 if (mayRetirePreset)
                 {
                     if (_summoningProfileMenuDetached && ReferenceEquals(Game.Instance.UI.MainMenu, _summoningProfileMenu) &&

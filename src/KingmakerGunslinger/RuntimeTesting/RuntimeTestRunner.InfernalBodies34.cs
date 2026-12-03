@@ -28,7 +28,7 @@ namespace KingmakerGunslinger.RuntimeTesting
         private IEnumerable<int> ReviewInfernalBodies34(ExpandedSummoningCorrectionFixture fixture, bool iceDevil = false, bool kytonOnly = false)
         {
             string phase = iceDevil ? ExpandedSummoningNativeProfilePolicy.Sprint40IceDevilPresentationPhase :
-                kytonOnly ? ExpandedSummoningNativeProfilePolicy.TabletopS4KytonOutdoorPhase : ExpandedSummoningNativeProfilePolicy.Sprint32InfernalBodiesPhase;
+                RuntimeTestRequestParser.Sprint32ReviewPhase(_request);
             string assertionPrefix = iceDevil ? "sprint40" : "sprint34";
             string capturePrefix = iceDevil ? "s40-" : "s34-";
             var trace = new InfernalEvents34();
@@ -37,12 +37,14 @@ namespace KingmakerGunslinger.RuntimeTesting
             var bodies = new JArray(); receipt["bodies"] = bodies;
             if (iceDevil) fixture.Hostile.Descriptor.State.AddConditionImmunity(UnitCondition.Frightened);
             try {
-                if (RuntimeTestRequestParser.KytonCleanupControl(_request, phase) == "shared-residual-ownership")
+                string control = RuntimeTestRequestParser.KytonCleanupControl(_request, phase);
+                if (control == "shared-residual-ownership" || control == "overhaul-residual-ownership" ||
+                    control == "shared-advance-replacement")
                 {
                     CastExpandedSummoningOwnTier(fixture, InfernalVisualPolicy34.Kyton);
                     fixture.KytonIteratorAtCleanupControl = true;
                     yield return 0;
-                    throw new InvalidOperationException("The shared infernal iterator was not disposed at its control boundary.");
+                    throw new InvalidOperationException("The infernal iterator was not disposed at its control boundary.");
                 }
                 if (iceDevil)
                 {

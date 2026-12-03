@@ -154,8 +154,9 @@ namespace KingmakerGunslinger.RuntimeTesting
                     _activeControllers=Controllers(_game);
                     if(!Current) throw new InvalidOperationException("Native Default pointer/selected-ability controllers are absent.");
                     var kytonOwnership = runner._kytonComparisonMode;
-                    _nativeTicks=runner._sprint25Clock.AllowOwnedNativeDefault(() => kytonOwnership == null
-                        ? Current : kytonOwnership.AllowNativeDefault("native tick", () => Current));
+                    _nativeTicks=runner._sprint25Clock.AllowOwnedNativeDefault(() =>
+                        runner.KytonProfileWorldPermitsObservation() && (kytonOwnership == null
+                            ? Current : kytonOwnership.AllowNativeDefault("native tick", () => Current)));
                     _game.IsPaused=false;
                     runner.Cleanup2Check("native-default-enter-"+purpose,true,Describe(),
                         "The exact existing or factory-created native Default mode and real input controllers own progression; the manual fixture clock is suspended.");

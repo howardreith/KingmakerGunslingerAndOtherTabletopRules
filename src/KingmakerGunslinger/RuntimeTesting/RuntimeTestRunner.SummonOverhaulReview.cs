@@ -34,6 +34,11 @@ namespace KingmakerGunslinger.RuntimeTesting
                 motion ? new[] { "glabrezu", "vrock", "babau", "hezrou", "barbed-devil", "bone-devil", "lillend-azata" } : new[] { "nalfeshnee" };
             try
             {
+                if (RuntimeTestRequestParser.KytonCleanupControl(_request, phase) == "overhaul-residual-ownership")
+                {
+                    foreach (int frame in ReviewInfernalBodies34(fixture)) yield return frame;
+                    yield break;
+                }
                 foreach (string key in keys)
                 {
                     UnitEntityData owner;
@@ -193,7 +198,8 @@ namespace KingmakerGunslinger.RuntimeTesting
                         Sprint25Check("overhaul-off-scale-" + key, exact, row, "Actual OFF construction retains the donor OriginalScale and native size-derived root scale.");
                         if (!exact) throw new InvalidOperationException("OFF donor view enlarged.");
                     }
-                    DisposeExpandedSummoningUnits(fixture.Created, new[] { owner });
+                    if (fixture.OwnedSummonCapture != null) DisposeKytonFixtureSummons(fixture, new[] { owner });
+                    else DisposeExpandedSummoningUnits(fixture.Created, new[] { owner });
                     for (int frame = 0; frame < 8; frame++) yield return 0;
                 }
                 if (motion)
@@ -204,12 +210,18 @@ namespace KingmakerGunslinger.RuntimeTesting
             }
             finally
             {
-                foreach (var owner in owned.Where(value => !value.Destroyed))
+                bool exactTeardown = fixture.OwnedSummonCapture != null;
+                if (!exactTeardown || CanUseKytonFixtureWorld(fixture))
                 {
-                    owner.Commands.InterruptAll(command => true); owner.Commands.RemoveFinishedAndUpdateQueue();
-                    if (owner.IsInCombat) owner.LeaveCombat();
+                    var active = owned.Where(value => !value.Destroyed).ToArray();
+                    foreach (var owner in active)
+                    {
+                        owner.Commands.InterruptAll(command => true); owner.Commands.RemoveFinishedAndUpdateQueue();
+                        if (owner.IsInCombat) owner.LeaveCombat();
+                    }
+                    if (exactTeardown) DisposeKytonFixtureSummons(fixture, active);
+                    else DisposeExpandedSummoningUnits(fixture.Created, active);
                 }
-                DisposeExpandedSummoningUnits(fixture.Created, owned.Where(value => !value.Destroyed).ToArray());
                 RuntimeTestResultWriter.WriteAtomic(Path.Combine(_request.EvidenceDirectory, phase + ".json"),
                     new JObject { ["phase"] = phase, ["moduleEnabled"] = !off, ["bodies"] = rows }.ToString(Formatting.Indented));
             }

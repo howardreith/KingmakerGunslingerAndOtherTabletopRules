@@ -74,7 +74,11 @@ namespace KingmakerGunslinger.RuntimeTesting
                 string cleanupControl = RuntimeTestRequestParser.KytonCleanupControl(_request, phase);
                 if (ExpandedSummoningNativeProfilePolicy.IsKytonComparison(phase) && _kytonComparisonMode == null)
                     throw new InvalidOperationException(phase + " has no admitted native fixture ownership.");
-                if (cleanupControl == "queued-target")
+                if (cleanupControl == "shared-setup-replacement")
+                {
+                    RunKytonSharedBoundaryControl(phase, setup: true);
+                }
+                else if (cleanupControl == "queued-target")
                 {
                     if (!PollKytonQueuedTargetControl()) return false;
                 }
@@ -121,6 +125,7 @@ namespace KingmakerGunslinger.RuntimeTesting
 
         private bool AdvanceSprint25Review(string phase, bool skipInitialManualPulse)
         {
+            RequireKytonProfileWorld(_sprint25Steps == null ? "before fixture setup" : "before fixture advance");
             if (_sprint25Steps == null)
             {
                     if (phase == ExpandedSummoningNativeProfilePolicy.TabletopS4KytonInteriorPhase)
@@ -143,8 +148,163 @@ namespace KingmakerGunslinger.RuntimeTesting
                 return _kytonComparisonMode.Step(
                     () => { if (manualClock) _sprint25Clock.Pulse(() => _kytonComparisonMode.Current("clock restoration")); },
                     _sprint25Steps.MoveNext);
-            if (manualClock) _sprint25Clock.Pulse();
-            return _sprint25Steps.MoveNext();
+            if (manualClock) _sprint25Clock.Pulse(KytonProfileWorldPermitsObservation);
+            RequireKytonProfileWorld("after fixture clock");
+            bool continues = _sprint25Steps.MoveNext();
+            RequireKytonProfileWorld("after fixture observer");
+            return continues;
+        }
+
+        private void RunKytonFirstAreaReplacementControl(Game game, bool baseLoaded, bool exactArea,
+            bool loadedState, bool mainPresent, bool partyState)
+        {
+            if (_kytonProfileWorldCurrent != null)
+                throw new InvalidOperationException("The initial control requires an unbound native profile.");
+            var state = game.State;
+            var original = state.LoadedAreaState;
+            var originalPlayer = game.Player;
+            var replacement = new AreaPersistentState(original.AreaGuid);
+            var foreignPlayer = new Player();
+            var pending = new KytonPendingDestroyControl();
+            replacement.MainState.AddEntityData(pending);
+            pending.Destroy();
+            var row = new JObject();
+            bool interrupted = false;
+            bool release = false;
+            WithKytonTeardownObservation(() =>
+            {
+                int foreignResets = 0;
+                _kytonAllowNativeReset = observed =>
+                {
+                    if (!ReferenceEquals(observed, game) || !ReferenceEquals(state.LoadedAreaState, replacement))
+                        return true;
+                    foreignResets++;
+                    return false;
+                };
+                try
+                {
+                    state.PlayerState = foreignPlayer;
+                    SetExactProperty(state, "LoadedAreaState", replacement);
+                    try { RequireSummoningProfileFirstArea(game, baseLoaded, exactArea, true, false, false); }
+                    catch (KytonProfileWorldRefused error) { row["admissionRefusal"] = error.Message; }
+                    bool resetRefused = !TryResetSummoningProfileNativeWorld();
+                    bool pendingPreserved = pending.ShouldBeDestroyed && !pending.Destroyed &&
+                        ReferenceEquals(pending.HoldingState, replacement.MainState) &&
+                        ContainsReference(replacement.MainState.AllEntityData, pending);
+                    bool replacementCurrent = ReferenceEquals(game.Player, foreignPlayer) &&
+                        ReferenceEquals(state.LoadedAreaState, replacement);
+                    interrupted = row["admissionRefusal"] != null && resetRefused && foreignResets == 0 &&
+                        pendingPreserved && replacementCurrent && _kytonProfileWorldCurrent == null;
+                    row["pendingEntity"] = pending.UniqueId;
+                    row["preservedPending"] = pendingPreserved;
+                    row["foreignResetCalls"] = foreignResets;
+                    row["resetRefused"] = resetRefused;
+                    row["replacementStillCurrent"] = replacementCurrent;
+                    row["profileStillUnbound"] = _kytonProfileWorldCurrent == null;
+                }
+                finally
+                {
+                    if (ReferenceEquals(state.LoadedAreaState, replacement)) SetExactProperty(state, "LoadedAreaState", original);
+                    if (ReferenceEquals(state.PlayerState, foreignPlayer)) state.PlayerState = originalPlayer;
+                    replacement.MainState.RemoveEntityData(pending);
+                    pending.Dispose();
+                }
+            }, released => release = released);
+
+            // Keep the original native world identifiable while withholding
+            // one observer-readiness predicate. Ordinary first-area failure
+            // then runs its real reset path on the original only.
+            try { RequireSummoningProfileFirstArea(game, false, exactArea, loadedState, mainPresent, partyState); }
+            catch (InvalidOperationException failure)
+            {
+                bool identified = !(failure is KytonProfileWorldRefused) && KytonProfileWorldPermitsObservation();
+                row["identifiedOriginalWithIncompleteReadiness"] = identified;
+                row["temporaryHooksReleased"] = release;
+                row["originalAdmissionFailure"] = failure.Message;
+                _summoningProfileEvidence["kytonFirstAreaReplacement"] = row;
+                _summoningProfileResult = CreateResult(RuntimeTestStatuses.Fail, new List<RuntimeTestAssertion> {
+                    Assertion("kyton-first-area-replacement-control",
+                        "foreign admission and reset refuse; identifiable partial original can reset",
+                        row.ToString(Formatting.None), interrupted && identified && release,
+                        "Actual first-area admission and reset guards with the replacement player and loaded state held in place.")
+                }, null);
+                throw;
+            }
+            throw new InvalidOperationException("The first-area control unexpectedly admitted incomplete readiness.");
+        }
+
+        private void RunKytonSharedBoundaryControl(string phase, bool setup)
+        {
+            RequireKytonProfileWorld("before shared replacement control");
+            var game = Game.Instance;
+            var state = game.State;
+            var original = state.LoadedAreaState;
+            var replacement = new AreaPersistentState(original.AreaGuid);
+            var anchor = game.Player.MainCharacter.Value;
+            var creator = game.EntityCreator;
+            var queue = creator.CreationQueue as IList<EntityCreationController.CreateEntry>;
+            if (queue == null) throw new InvalidOperationException("The native creation queue is unavailable.");
+            var originalQueue = queue.ToArray();
+            var originalUnits = SnapshotReferences(game.State.Units.All);
+            var fixture = _sprint25Fixture;
+            var iterator = _sprint25Steps;
+            int? pulses = _sprint25Clock?.Pulses;
+            int rows = _sprint25Rows.Count;
+            int? ownedActors = fixture?.Created.Count;
+            UnitEntityData marker = null;
+            KytonProfileWorldRefused refusal = null;
+            var row = new JObject { ["initialSetup"] = setup };
+            bool boundaryPreserved = false;
+            bool markerRetired = false;
+            try
+            {
+                marker = creator.SpawnUnit(BlueprintRoot.Instance.DefaultPlayerCharacter,
+                    anchor.Position, Quaternion.identity, replacement.MainState);
+                var withMarker = queue.ToArray();
+                if (marker == null || marker.IsInState ||
+                    withMarker.Count(entry => ReferenceEquals(entry.Entity, marker) &&
+                        ReferenceEquals(entry.State, replacement.MainState)) != 1)
+                    throw new InvalidOperationException("The replacement creation control was not pending under its exact state.");
+
+                SetExactProperty(state, "LoadedAreaState", replacement);
+                try { AdvanceSprint25Review(phase, skipInitialManualPulse: false); }
+                catch (KytonProfileWorldRefused error) { refusal = error; }
+                bool queuePreserved = queue.SequenceEqual(withMarker) && !marker.IsInState;
+                bool censusPreserved = SameReferences(originalUnits, SnapshotReferences(game.State.Units.All));
+                bool observerUnchanged = ReferenceEquals(iterator, _sprint25Steps) && rows == _sprint25Rows.Count &&
+                    pulses == _sprint25Clock?.Pulses && ownedActors == _sprint25Fixture?.Created.Count;
+                bool fixturePreserved = ReferenceEquals(fixture, _sprint25Fixture) && (fixture == null) == setup;
+                bool replacementCurrent = ReferenceEquals(state.LoadedAreaState, replacement);
+                boundaryPreserved = refusal != null && queuePreserved && censusPreserved &&
+                    observerUnchanged && fixturePreserved && replacementCurrent;
+                row["refusal"] = refusal?.Message;
+                row["replacementPendingActor"] = marker.UniqueId;
+                row["queuePreserved"] = queuePreserved;
+                row["unitCensusPreserved"] = censusPreserved;
+                row["observerUnchanged"] = observerUnchanged;
+                row["fixturePreserved"] = fixturePreserved;
+                row["replacementStillCurrent"] = replacementCurrent;
+                row["noCasterAtDeferredSetup"] = setup ? (bool?)(_sprint25Fixture == null) : null;
+            }
+            finally
+            {
+                if (ReferenceEquals(state.LoadedAreaState, replacement))
+                    SetExactProperty(state, "LoadedAreaState", original);
+                RequireKytonProfileWorld("shared control recovery");
+                if (marker != null && !marker.IsInState)
+                {
+                    int removed = ExpandedSummoningNativeProfilePolicy.RemoveOwnedCreation(queue, marker,
+                        replacement.MainState, entry => entry.Entity, entry => entry.State);
+                    markerRetired = removed == 1 && RetireUnregisteredKytonActor(marker);
+                }
+            }
+            row["exactControlMarkerRetired"] = markerRetired;
+            row["originalQueueRestored"] = queue.SequenceEqual(originalQueue);
+            Sprint25Check(setup ? "kyton-shared-deferred-setup-refused" : "kyton-shared-later-advance-refused",
+                boundaryPreserved && markerRetired && queue.SequenceEqual(originalQueue), row,
+                "Shared production polling refuses after world replacement before fixture creation, queue processing, manual clock or iterator advancement.");
+            if (refusal == null) throw new InvalidOperationException("The shared phase did not refuse a replaced world.");
+            System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(refusal).Throw();
         }
 
         private void RunKytonPartialSetupControls()
@@ -286,8 +446,12 @@ namespace KingmakerGunslinger.RuntimeTesting
                 case "motion-replacement":
                     RunKytonReplacementDestroyerControl(_sprint25Fixture, control == "motion-replacement");
                     break;
+                case "shared-advance-replacement":
+                    RunKytonSharedBoundaryControl(RuntimeTestRequestParser.Sprint32ReviewPhase(_request), setup: false);
+                    break;
                 case "residual-ownership":
                 case "shared-residual-ownership":
+                case "overhaul-residual-ownership":
                     RunKytonResidualOwnershipControl(_sprint25Fixture, control);
                     break;
                 default: throw new InvalidOperationException("Unexpected Kyton cleanup control.");
@@ -313,9 +477,16 @@ namespace KingmakerGunslinger.RuntimeTesting
 
         private void RunKytonReplacementDestroyerControl(ExpandedSummoningCorrectionFixture fixture, bool motion)
         {
-            if (_kytonObserveDestroyerTick != null)
-                throw new InvalidOperationException("A native destroyer observation is already installed.");
-            var destroyer = fixture.IntakeGame.EntityDestroyer;
+            WithKytonTeardownObservation(
+                () => ObserveKytonReplacementTeardown(fixture, motion, fixture.IntakeGame.EntityDestroyer),
+                released => Sprint25Check("kyton-native-destroyer-observer-released", released, new JObject {
+                    ["requestHookReleased"] = released }, "Both temporary native teardown prefixes belong only to this observation."));
+        }
+
+        private void WithKytonTeardownObservation(Action observe, Action<bool> reportRelease)
+        {
+            if (_kytonObserveDestroyerTick != null || _kytonAllowNativeReset != null)
+                throw new InvalidOperationException("Another native teardown observation is already installed.");
             var method = typeof(EntityDestructionController).GetMethod(nameof(EntityDestructionController.Tick));
             var prefix = typeof(RuntimeTestRunner).GetMethod(nameof(ObserveKytonDestroyerTick),
                 System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic);
@@ -331,7 +502,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                 if (!(hook.GetPatchInfo(method)?.Prefixes.Any(patch => patch.owner == hookId) ?? false) ||
                     !(hook.GetPatchInfo(resetMethod)?.Prefixes.Any(patch => patch.owner == hookId) ?? false))
                     throw new InvalidOperationException("The exact native destroyer/reset hooks were not installed.");
-                ObserveKytonReplacementTeardown(fixture, motion, destroyer);
+                observe();
             }
             finally
             {
@@ -341,8 +512,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                 finally { hook.Unpatch(resetMethod, HarmonyPatchType.Prefix, hookId); }
                 bool released = !(hook.GetPatchInfo(method)?.Prefixes.Any(patch => patch.owner == hookId) ?? false) &&
                     !(hook.GetPatchInfo(resetMethod)?.Prefixes.Any(patch => patch.owner == hookId) ?? false);
-                Sprint25Check("kyton-native-destroyer-observer-released", released, new JObject {
-                    ["requestHookReleased"] = released }, "Both temporary native teardown prefixes belong only to this observation.");
+                reportRelease(released);
             }
         }
 

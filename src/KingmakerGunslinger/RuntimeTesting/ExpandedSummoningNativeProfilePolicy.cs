@@ -501,17 +501,20 @@ namespace KingmakerGunslinger.RuntimeTesting
 
         internal static bool UsesKytonFixtureTeardown(string phase)
         {
-            return IsKytonComparison(phase) || phase == Sprint32InfernalBodiesPhase;
+            return IsKytonComparison(phase) || phase == Sprint32InfernalBodiesPhase ||
+                phase == Sprint39OverhaulMotionPhase;
         }
 
         internal static bool KytonCleanupControlAllowed(string phase, string control, bool exitAfterCompletion, int parameterCount)
         {
             return exitAfterCompletion && parameterCount == 2 &&
                 (phase == TabletopS4KytonOutdoorPhase &&
-                 (control == "queued-target" || control == "motion-replacement") ||
+                 (control == "queued-target" || control == "motion-replacement" || control == "first-area-replacement") ||
                  phase == TabletopS4KytonDaylightIdlePhase &&
                  (control == "iterator-same-world" || control == "iterator-replacement" || control == "residual-ownership") ||
-                 phase == Sprint32InfernalBodiesPhase && control == "shared-residual-ownership");
+                 phase == Sprint32InfernalBodiesPhase && (control == "shared-residual-ownership" ||
+                    control == "shared-setup-replacement" || control == "shared-advance-replacement") ||
+                 phase == Sprint39OverhaulMotionPhase && control == "overhaul-residual-ownership");
         }
 
         internal sealed class KytonComparisonOwnership
