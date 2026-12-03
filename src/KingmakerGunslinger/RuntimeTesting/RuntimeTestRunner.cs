@@ -36729,6 +36729,7 @@ namespace KingmakerGunslinger.RuntimeTesting
 
         private void Complete(RuntimeTestResult result)
         {
+            if (_kytonProfileRequiresOwnedWorld && _completed) return;
             _sprint26PersistenceRolls?.Dispose(); _sprint26PersistenceRolls = null;
             StopSprint17LoadResetTrace(result);
             StopSprint17Bodies(result);
@@ -36807,7 +36808,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                 "runtime-test",
                 "scenario.complete",
                 "runId=" + _request.RunId + "; status=" + result.Status);
-            if (_request.ExitAfterCompletion)
+            if (_request.ExitAfterCompletion && _kytonLateLoadObservation == null)
                 Application.Quit();
         }
 
@@ -36839,7 +36840,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                 failure.AutomaticExitRequested = _request.ExitAfterCompletion;
                 failure.AutomaticExitInitiated = false;
                 failure.EvidenceDirectory = _request.EvidenceDirectory;
-                RuntimeTestResultWriter.Write(failure, _request.EvidenceDirectory);
+                RuntimeTestResultWriter.Write(failure, _request.EvidenceDirectory, writeSummary: initiating == null);
                 WriteLifecycleStage("final-evidence-error-flushed");
                 return true;
             }

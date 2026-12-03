@@ -136,11 +136,11 @@ namespace KingmakerGunslinger.RuntimeTesting
             internal int LastPulseActorCount { get; private set; }
             internal MethodInfo NativeActionMethod => _tickAction;
 
-            internal void Pulse(Func<bool> ownedFixtureMode = null, Action<string> verifyWorld = null)
+            internal void Pulse(Func<bool> ownedFixtureMode = null, Action<string, bool> verifyBoundary = null)
             {
                 if (_disposed || Game.Instance.IsPaused) return;
                 if (PulseModePending) throw new InvalidOperationException("The interrupted Kyton pulse still owns a pending mode.");
-                verifyWorld?.Invoke("manual pulse entry");
+                verifyBoundary?.Invoke("manual pulse entry", true);
                 if (!ReferenceEquals(Game.Instance.Player, _clockOwner))
                     throw new InvalidOperationException("The request-local clock player changed before its pulse.");
                 _tickGate?.AssertManualPulseAllowed();
@@ -161,6 +161,13 @@ namespace KingmakerGunslinger.RuntimeTesting
                 float gameDelta = time.GameDeltaTime;
                 double started = _clockOwner.GameTime.TotalSeconds;
                 modes.Push(_tickMode);
+                void RequirePulseBoundary(string boundary)
+                {
+                    verifyBoundary?.Invoke(boundary, !Game.Instance.IsPaused &&
+                        ReferenceEquals(ModesForPulse(Game.Instance), modes) &&
+                        modes.Count == before.Length + 1 && OwnsPulseToken(modes.Peek()) &&
+                        modes.Skip(1).SequenceEqual(before));
+                }
                 Exception initiating = null;
                 try
                 {
@@ -168,17 +175,17 @@ namespace KingmakerGunslinger.RuntimeTesting
                     Game.Instance.IsPaused = false;
                     time.SetDeltaTime(step);
                     time.SetGameDeltaTime(step);
-                    verifyWorld?.Invoke("before native sleeping-unit tick");
+                    RequirePulseBoundary("before native sleeping-unit tick");
                     new SleepingUnitsController().Tick();
-                    verifyWorld?.Invoke("after native sleeping-unit tick");
+                    RequirePulseBoundary("after native sleeping-unit tick");
                     _join.Tick();
-                    verifyWorld?.Invoke("after native combat-join tick");
+                    RequirePulseBoundary("after native combat-join tick");
                     _prepare.Tick();
-                    verifyWorld?.Invoke("after native command preparation");
+                    RequirePulseBoundary("after native command preparation");
                     CombatController combat = Game.Instance
                         .TurnBasedCombatController;
                     UnitEntityData[] tickUnits = NativeProfileUnits();
-                    if (verifyWorld != null) LastPulseActorCount = tickUnits.Length;
+                    if (verifyBoundary != null) LastPulseActorCount = tickUnits.Length;
                     if (CombatController.IsInTurnBasedCombat())
                     {
                         UnitEntityData[] uncovered = combat.SortedUnits
@@ -197,9 +204,9 @@ namespace KingmakerGunslinger.RuntimeTesting
                                 ";event=turn-based-controller-tick" +
                                 ";owner=request-local-native-profile");
                         combat.Tick();
-                        verifyWorld?.Invoke("after native turn tick");
+                        RequirePulseBoundary("after native turn tick");
                         combat.TickTime();
-                        verifyWorld?.Invoke("after native turn-time tick");
+                        RequirePulseBoundary("after native turn-time tick");
                     }
                     else
                     {
@@ -208,19 +215,19 @@ namespace KingmakerGunslinger.RuntimeTesting
                     }
                     foreach (UnitEntityData unit in tickUnits)
                     {
-                        verifyWorld?.Invoke("before native actor progression");
-                        if (verifyWorld != null) ActorTickEntries++;
+                        RequirePulseBoundary("before native actor progression");
+                        if (verifyBoundary != null) ActorTickEntries++;
                         _cooldowns.TickExact(unit);
-                        verifyWorld?.Invoke("after native cooldown tick");
+                        RequirePulseBoundary("after native cooldown tick");
                         _buffs.TickExact(unit);
-                        verifyWorld?.Invoke("after native buff tick");
+                        RequirePulseBoundary("after native buff tick");
                         if (unit.Destroyed || !unit.IsInState ||
                             unit.Descriptor == null) continue;
                         _lifeTick?.Invoke(unit);
-                        verifyWorld?.Invoke("after native lifetime tick");
-                        if (verifyWorld != null) ActionsEntered++;
+                        RequirePulseBoundary("after native lifetime tick");
+                        if (verifyBoundary != null) ActionsEntered++;
                         _tickAction.Invoke(_actions, new object[] { unit });
-                        verifyWorld?.Invoke("after native action tick");
+                        RequirePulseBoundary("after native action tick");
                         // Unity's ordinary Default-mode view update supplies
                         // this native movement step in play.  The guarded
                         // profile is hosted beneath Dialog mode, so its
@@ -233,7 +240,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                         if (!unit.Destroyed && agent != null)
                         {
                             agent.TickMovement(step);
-                            verifyWorld?.Invoke("after native movement tick");
+                            RequirePulseBoundary("after native movement tick");
                             if (!unit.Destroyed && ReferenceEquals(unit.View,
                                 view)) unit.Position = view.transform.position;
                             MovementTicks++;
@@ -251,7 +258,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                 finally
                 {
                     _tickGate?.EndPulse();
-                    if (verifyWorld == null)
+                    if (verifyBoundary == null)
                     {
                         // Retain the unrelated fixture clock's original unwind order.
                         time.SetDeltaTime(delta);
@@ -275,9 +282,9 @@ namespace KingmakerGunslinger.RuntimeTesting
                         };
                         try
                         {
-                            if (!TryRetireKytonPulseMode())
-                                throw new InvalidOperationException("Kyton pulse mode retirement is pending the exact original world and stack.");
-                            if (ownedFixtureMode()) Game.Instance.IsPaused = pause;
+                            if (!TryWithdrawKytonPulseToken())
+                                throw new InvalidOperationException("Kyton pulse token custody is unresolved.");
+                            if (ownedFixtureMode() && TryRestoreKytonPulseDeltas()) Game.Instance.IsPaused = pause;
                         }
                         catch (Exception cleanup)
                         {
@@ -288,30 +295,32 @@ namespace KingmakerGunslinger.RuntimeTesting
                 }
             }
 
-            internal bool TryRetireKytonPulseMode(bool settlingInterruptedPulse = false)
+            internal bool TryWithdrawKytonPulseToken()
+            {
+                if (!PulseModePending || !_pulseModeStack.Contains(_tickMode)) return true;
+                // This token was inserted directly into the captured stack. Its
+                // custody follows that stack even when the Player changes.
+                if (!ReferenceEquals(ModesForPulse(_fixture.IntakeGame), _pulseModeStack) ||
+                    !PulseModeAtOriginalPosition) return false;
+                var above = _pulseModeStack.TakeWhile(mode => !OwnsPulseToken(mode)).ToArray();
+                foreach (var mode in above) _pulseModeStack.Pop();
+                _pulseModeStack.Pop();
+                foreach (var mode in above.Reverse()) _pulseModeStack.Push(mode);
+                PulseTokenRetiredUnderForeignMode = above.Length != 0;
+                return true;
+            }
+
+            internal bool TryRestoreKytonPulseDeltas()
             {
                 if (!PulseModePending) return true;
                 if (_fixture.ProfileWorldExact == null || !_fixture.ProfileWorldExact() ||
                     !ReferenceEquals(Game.Instance, _fixture.IntakeGame) ||
-                    !ReferenceEquals(ModesForPulse(Game.Instance), _pulseModeStack)) return false;
-                if (_pulseModeStack.Contains(_tickMode))
-                {
-                    var above = _pulseModeStack.TakeWhile(mode => !OwnsPulseToken(mode)).ToArray();
-                    if (!PulseModeAtOriginalPosition || (above.Length != 0 &&
-                        (!settlingInterruptedPulse || above.Length != 1 || above[0].Type != GameModeType.Pause))) return false;
-                    // The original world has returned. Remove only our uncounted,
-                    // empty mode. Preserve all foreign entries and their order
-                    // without running native mode transitions on those entries.
-                    foreach (var mode in above) _pulseModeStack.Pop();
-                    _pulseModeStack.Pop();
-                    foreach (var mode in above.Reverse()) _pulseModeStack.Push(mode);
-                    PulseTokenRetiredUnderForeignMode = above.Length != 0;
-                }
-                // Do not restore any native time while a foreign mode is still above intake.
-                if (!_pulseModeStack.SequenceEqual(_pulseModeIntake)) return false;
+                    !ReferenceEquals(ModesForPulse(Game.Instance), _pulseModeStack) ||
+                    !_pulseModeStack.SequenceEqual(_pulseModeIntake)) return false;
                 _restoreInterruptedPulseDeltas();
                 _restoreInterruptedPulseDeltas = null;
                 _pulseModeIntake = null;
+                _pulseModeStack = null;
                 return true;
             }
 

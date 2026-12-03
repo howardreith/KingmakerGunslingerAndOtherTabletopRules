@@ -189,8 +189,8 @@ namespace KingmakerGunslinger.RuntimeTesting
                 if (!_runner.KytonProfileWorldExact())
                 {
                     // Release the local lease without writing a replacement world.
-                    ReleaseLocalLease();
-                    if (_kytonFixture != null) _kytonFixture.TeardownNativeModeCurrent = null;
+                    if (_kytonFixture != null) DeferKytonNativeMode();
+                    else ReleaseLocalLease();
                     _runner.Cleanup2Check("native-default-hooks-released-after-world-loss", true,
                         new JObject { ["purpose"] = _purpose, ["borrowed"] = _owned == null },
                         "Release request-local native hooks without changing a replacement's pause or mode stack.");

@@ -443,7 +443,7 @@ namespace KingmakerGunslinger.RuntimeTesting
 
     internal static class RuntimeTestResultWriter
     {
-        internal static void Write(RuntimeTestResult result, string evidenceDirectory)
+        internal static void Write(RuntimeTestResult result, string evidenceDirectory, bool writeSummary = true)
         {
             if (result == null) throw new ArgumentNullException("result");
             if (!RuntimeTestStatuses.IsValid(result.Status))
@@ -460,8 +460,8 @@ namespace KingmakerGunslinger.RuntimeTesting
                 evidenceDirectory, "runtime-catalog-provider-captured.json");
             string urbanRageInventoryPath = Path.Combine(evidenceDirectory,
                 UrbanBarbarianRageInventoryObserver.EvidenceFileName);
-            WriteAtomic(summaryPath, BuildSummary(result));
-            result.EvidenceFiles = new List<string> { summaryPath, resultPath };
+            if (writeSummary) WriteAtomic(summaryPath, BuildSummary(result));
+            result.EvidenceFiles = writeSummary ? new List<string> { summaryPath, resultPath } : new List<string> { resultPath };
             foreach (string path in scenarioEvidence.Where(value =>
                 !string.IsNullOrWhiteSpace(value) && File.Exists(value)))
                 if (!result.EvidenceFiles.Contains(path,
