@@ -22253,12 +22253,17 @@ namespace KingmakerGunslinger.RuntimeTesting
                 detached = new HashSet<ItemEntity>();
                 fixture.KytonDetachedItems.Add(unit, detached);
             }
+            int nativeRetainedItems = 0;
             bool RemoveItem(ItemEntity item, Action detach, Func<bool> attached)
             {
                 if (!Current()) return false;
                 try { detach(); }
-                finally { if (!attached()) detached.Add(item); }
-                return Current() && !attached();
+                finally
+                {
+                    if (!attached()) detached.Add(item);
+                    else nativeRetainedItems++;
+                }
+                return Current();
             }
             var primary = unit.Body?.PrimaryHand;
             var primaryItem = primary?.MaybeItem;
@@ -22283,8 +22288,17 @@ namespace KingmakerGunslinger.RuntimeTesting
 
             BlueprintBuff summoned = BlueprintRoot.Instance.SystemMechanics.SummonedUnitBuff;
             var buffs = unit.Descriptor.Buffs.RawFacts.OfType<Buff>().ToArray();
+            // A native locked weapon can remain attached after RemoveItem.
+            // Leave the summon marker in place so native destruction owns
+            // those items without transferring them to an unrelated loot entity.
+            var summonMarkers = buffs.Where(value => ReferenceEquals(value.Blueprint, summoned)).ToArray();
+            if (nativeRetainedItems > 0)
+            {
+                if (summonMarkers.Length == 0) return false;
+                fixture.KytonRetirementsWithNativeItems.Add(unit);
+            }
             foreach (Buff buff in buffs.Where(value => value.Blueprint?.AssetGuid == "1ce4878b5e714f659d0854a12f4b3cf2")
-                .Concat(buffs.Where(value => ReferenceEquals(value.Blueprint, summoned))))
+                .Concat(nativeRetainedItems == 0 ? summonMarkers : Array.Empty<Buff>()))
             {
                 if (!Current()) return false;
                 buff.Remove();

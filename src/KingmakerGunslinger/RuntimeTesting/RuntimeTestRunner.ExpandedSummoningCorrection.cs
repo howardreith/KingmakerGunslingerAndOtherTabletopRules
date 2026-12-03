@@ -95,6 +95,7 @@ namespace KingmakerGunslinger.RuntimeTesting
             internal readonly Dictionary<UnitEntityData, GameObject> KytonPendingActorViews =
                 new Dictionary<UnitEntityData, GameObject>();
             internal readonly HashSet<UnitEntityData> KytonActorViewDestructionRequested = new HashSet<UnitEntityData>();
+            internal readonly HashSet<UnitEntityData> KytonRetirementsWithNativeItems = new HashSet<UnitEntityData>();
             internal bool KytonFixtureViewRetirementPending => KytonPendingActorViews.Keys.Any(unit =>
                 ReferenceEquals(unit, Caster) || ReferenceEquals(unit, Hostile) ||
                 Created.Any(actor => ReferenceEquals(unit, actor)));
@@ -539,7 +540,10 @@ namespace KingmakerGunslinger.RuntimeTesting
                     if (kyton && queue.Any(entry => ReferenceEquals(entry.Entity, unit)))
                         continue;
                     if (unit.IsInState)
+                    {
+                        if (kyton && fixture.Created.Any(owned => ReferenceEquals(owned, unit))) continue;
                         unit.Destroy();
+                    }
                     else
                     {
                         if (kyton)
@@ -663,6 +667,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                     ["missingSceneEntityIds"] = new JArray(missingScene.OfType<EntityDataBase>().Select(value => value.UniqueId)),
                     ["extraSceneEntityIds"] = new JArray(extraScene.OfType<EntityDataBase>().Select(value => value.UniqueId)),
                     // A unit whose retirement was already attempted elsewhere and that is still present is an extra unit above.
+                    ["nativeLockedItemRetirements"] = new JArray(fixture.KytonRetirementsWithNativeItems.Select(unit => unit.UniqueId)),
                     ["retirementAttemptedElsewhere"] = new JArray(fixture.RetirementAttempted.Where(value => value != null)
                         .Select(value => (object)(value.UniqueId + ":destroyed=" + value.Destroyed)).ToArray())
                 };
