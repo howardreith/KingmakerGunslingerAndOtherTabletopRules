@@ -59,6 +59,8 @@ namespace KmgLoaderCompatHarness
                 case "provider-v16-moved-required-independent-direct":
                 case "provider-v17-moved-wrapper-public-direct":
                 case "provider-v17-moved-wrapper-rejected-public-direct":
+                case "provider-v18-removed-named-direct-public-wrapper":
+                case "provider-v18-named-direct-wrapper-replacement":
                 case "provider-v12-unrestricted-grants":
                 case "provider-v12-versatile":
                     InstallDeclarationControl(__instance);
@@ -81,6 +83,11 @@ namespace KmgLoaderCompatHarness
                 case "provider-v17-unlisted-registry-gated-third-read":
                 case "provider-v17-unlisted-rejected-third-registry-read":
                 case "provider-v17-unlisted-native-gated-harm-read":
+                case "provider-v18-unlisted-wrapped-third-registry-gate-read":
+                case "provider-v18-unlisted-rejected-wrapped-third-read":
+                case "provider-v18-unlisted-wrapped-third-and-native-harm-gates-read":
+                case "provider-v18-unlisted-donor-named-harm-removed-read":
+                case "provider-v18-unlisted-donor-named-harm-native-gate-read":
                     InstallRoundElevenPair(__instance);
                     break;
                 case "provider-v11-extra-write":
@@ -146,6 +153,20 @@ namespace KmgLoaderCompatHarness
                 return;
             }
 
+            bool publicWrapper = roundElevenMode == "provider-v18-removed-named-direct-public-wrapper";
+            if (publicWrapper || roundElevenMode == "provider-v18-named-direct-wrapper-replacement")
+            {
+                var source = AddGrant(library, ReplacementOnlySource, template, wrapper);
+                AppendRegistryEntry(original, heal, heal, source, permission);
+                if (publicWrapper)
+                {
+                    var publicFact = Add(library, ScriptableObject.CreateInstance<BlueprintFeature>(), PublicDirectPermission);
+                    RegisterProviderWithRequirements(source, heal, publicFact);
+                }
+                GrantFixturePool(source, pool);
+                return;
+            }
+
             bool invalidMovedRequirement = roundElevenMode == "provider-v16-moved-invalid-requirement";
             bool rejectedPublic = roundElevenMode == "provider-v17-moved-wrapper-rejected-public-direct";
             bool publicDirect = rejectedPublic || roundElevenMode == "provider-v17-moved-wrapper-public-direct";
@@ -193,15 +214,30 @@ namespace KmgLoaderCompatHarness
             InstallUnlistedPair(library, healFirst: api);
             var source = (BlueprintFeature)library.BlueprintsByAssetId[UnlistedPairSource];
             var harm = (BlueprintAbility)library.BlueprintsByAssetId[api ? ApiPairHarm : UnlistedPairHarm];
-            bool rejectedThird = roundElevenMode == "provider-v17-unlisted-rejected-third-registry-read";
-            bool thirdRegistryGate = rejectedThird || roundElevenMode == "provider-v17-unlisted-registry-gated-third-read";
+            bool mixedThird = roundElevenMode == "provider-v18-unlisted-wrapped-third-and-native-harm-gates-read";
+            bool wrappedThird = mixedThird || roundElevenMode == "provider-v18-unlisted-wrapped-third-registry-gate-read" ||
+                roundElevenMode == "provider-v18-unlisted-rejected-wrapped-third-read";
+            bool rejectedThird = roundElevenMode == "provider-v17-unlisted-rejected-third-registry-read" ||
+                roundElevenMode == "provider-v18-unlisted-rejected-wrapped-third-read";
+            bool thirdRegistryGate = wrappedThird || rejectedThird || roundElevenMode == "provider-v17-unlisted-registry-gated-third-read";
             bool grantedThird = roundElevenMode == "provider-v16-unlisted-harm-requirement-with-third-read" ||
                 roundElevenMode == "provider-v16-unlisted-moved-harm-with-third-read" ||
                 roundElevenMode == "provider-v16-unlisted-no-harm-with-third-read" || thirdRegistryGate;
             if (grantedThird)
                 AddIndependentRegistryDonor(library, UnlistedPairHarm, UnlistedPairSource, UnlistedIndependent,
-                    ThirdPermission, registryPermission: thirdRegistryGate, rejectedRegistryPermission: rejectedThird);
-            if (roundElevenMode == "provider-v17-unlisted-native-gated-harm-read")
+                    ThirdPermission, registryPermission: thirdRegistryGate, rejectedRegistryPermission: rejectedThird, wrapped: wrappedThird);
+            if (mixedThird)
+            {
+                AddChannelVisibilityRequirement(harm, Add(library, ScriptableObject.CreateInstance<BlueprintFeature>(), HarmRegistryPermission));
+                return;
+            }
+            bool donorNamedGate = roundElevenMode == "provider-v18-unlisted-donor-named-harm-native-gate-read";
+            if (donorNamedGate || roundElevenMode == "provider-v18-unlisted-donor-named-harm-removed-read")
+            {
+                var declaration = FindCotwEntry(CotwRegistry(), harm, "PositiveHarm");
+                EntryField(declaration, "base_ability").SetValue(declaration, harm);
+            }
+            if (donorNamedGate || roundElevenMode == "provider-v17-unlisted-native-gated-harm-read")
             {
                 var permission = Add(library, ScriptableObject.CreateInstance<BlueprintFeature>(), ThirdPermission);
                 AddChannelVisibilityRequirement(harm, permission);
@@ -379,6 +415,8 @@ namespace KmgLoaderCompatHarness
                 case "provider-v16-moved-required-independent-direct": return ObserveMovedRequirementSplit(invalid: false);
                 case "provider-v17-moved-wrapper-public-direct": return ObservePublicAndMovedGrants(rejected: false);
                 case "provider-v17-moved-wrapper-rejected-public-direct": return ObservePublicAndMovedGrants(rejected: true);
+                case "provider-v18-removed-named-direct-public-wrapper": return ObserveReplacementOfDirectGrant(publicWrapper: true);
+                case "provider-v18-named-direct-wrapper-replacement": return ObserveReplacementOfDirectGrant(publicWrapper: false);
                 case "provider-v12-unrestricted-grants": return ObserveUnrestrictedGrantDirections();
                 case "provider-v12-versatile": return ObserveGatedVersatile();
                 case "provider-v11-private": return CotwRegistrationBoundary();

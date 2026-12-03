@@ -396,6 +396,70 @@ namespace KmgLoaderCompatHarness
             finally { direct.Hidden = false; }
         }
 
+        private IEnumerable<object> ObserveReplacementOfDirectGrant(bool publicWrapper)
+        {
+            SilenceArea();
+            Game.Instance.IsPaused = true;
+            var owner = Game.Instance.Player.MainCharacter.Value;
+            var oracle = Blueprint<BlueprintCharacterClass>("32c02466b2364c8a906e6e4761175099");
+            Level(owner, oracle, 2);
+            if (owner.Descriptor.Progression.CharacterLevel % 2 != 0) Level(owner, oracle, 1);
+            owner.Stats.Charisma.BaseValue = 18;
+            var source = Blueprint<BlueprintFeature>(TurnChannelFixture.ReplacementOnlySource);
+            var wrapper = Blueprint<BlueprintAbility>(TurnChannelFixture.ScopedWrapper);
+            var heal = Blueprint<BlueprintAbility>(TurnChannelFixture.OracleHeal);
+            var harm = Blueprint<BlueprintAbility>("0013d37dd8b247b496cfe4c5853e4cf6");
+            var pool = heal.GetComponent<AbilityResourceLogic>().RequiredResource;
+            var namedFact = Blueprint<BlueprintFeature>(TurnChannelFixture.ReviewPermission);
+            var wrapperFact = publicWrapper ? Blueprint<BlueprintFeature>(TurnChannelFixture.PublicDirectPermission) : namedFact;
+            owner.Descriptor.AddFact(source);
+            owner.Descriptor.Resources.Restore(pool);
+            var named = publicWrapper ? owner.Descriptor.AddFact(namedFact) : null;
+            var row = new JObject { ["publicWrapper"] = publicWrapper, ["namedFact"] = namedFact.AssetGuid,
+                ["wrapperFact"] = wrapperFact.AssetGuid,
+                ["directGrantRemoved"] = owner.Descriptor.Abilities.GetAbility(heal) == null,
+                ["withoutWrapperFact"] = SelectOracleTurn(owner, oracle, false, source, wrapper) };
+            result["rejectedSibling"] = row;
+            if (named != null) owner.Descriptor.RemoveFact(named);
+            var held = owner.Descriptor.AddFact(wrapperFact);
+            row["withWrapperFact"] = SelectOracleTurn(owner, oracle, true, source, wrapper);
+            var learned = owner.Descriptor.Abilities.GetAbility(wrapper);
+            var child = wrapper.GetComponent<AbilityVariants>().Variants
+                .SingleOrDefault(ability => ability.AssetGuid == DeriveWitnessForm(harm, pool, wrapper));
+            if (!(bool)row["directGrantRemoved"] || (bool?)row["withoutWrapperFact"]["selectable"] != false ||
+                (bool?)row["withWrapperFact"]["selected"] != true || learned == null || child == null)
+            {
+                problems.Add("The remaining wrapper did not qualify through its own declared scope.");
+                yield break;
+            }
+            var target = SpawnNative(Skeleton, "RemainingWrapperDenial", NearCaster(owner, 3f, 0f));
+            yield return null;
+            var command = new AbilityData(learned.Data, child);
+            owner.Descriptor.RemoveFact(held);
+            named = publicWrapper ? owner.Descriptor.AddFact(namedFact) : null;
+            try
+            {
+                var denied = new JArray();
+                foreach (var step in ObserveTurnChoices(owner, pool, denied, reselect: true)) yield return step;
+                row["withoutWrapperFactChoices"] = denied;
+                if (denied.Count != 0) problems.Add("The surviving wrapper borrowed the former direct scope.");
+                foreach (var step in ObserveDeniedTurn(owner, command, target, pool, row, "withoutWrapperFactCommand"))
+                    yield return step;
+            }
+            finally
+            {
+                if (named != null) owner.Descriptor.RemoveFact(named);
+                owner.Descriptor.AddFact(wrapperFact);
+            }
+            var choices = new JArray();
+            foreach (var step in ObserveTurnChoices(owner, pool, choices, reselect: true)) yield return step;
+            row["withWrapperFactChoices"] = choices;
+            if (choices.Count != 1 || (string)choices[0]["ability"] != child.AssetGuid)
+                problems.Add("The separately authorized wrapper did not have its own usable choice.");
+            foreach (var step in CastAndRecordDc(owner, command, target, EffectiveChannelDc(new AbilityData(learned.Data, heal)),
+                pool, row, "wrapperCast", 1)) yield return step;
+        }
+
         private void ObserveReleasedPinMembership(BlueprintAbility action, JObject row)
         {
             var native = Blueprint<BlueprintFeature>(ChannelResistance);

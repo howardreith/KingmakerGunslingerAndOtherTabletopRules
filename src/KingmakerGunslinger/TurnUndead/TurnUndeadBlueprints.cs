@@ -523,9 +523,13 @@ namespace KingmakerGunslinger.TurnUndead
 
             var claimed = new HashSet<BlueprintAbility>(identified.Select(path => path.DeclaredRoot));
             bool hasUnnamedDeclaration = claimed.Remove(null);
-            var stale = valid.Where(path => path.DeclaredRoot != null && !acquired.Contains(path.DeclaredRoot)).ToArray();
+            // An unnamed declaration could never have owned a separately named direct
+            // grant. Its residual wrapper remains its own when that direct grant disappears.
+            var unacquiredScopes = claimed.Except(acquired)
+                .Where(root => !hasUnnamedDeclaration || root != representative.Donor).ToArray();
+            var stale = valid.Where(path => unacquiredScopes.Contains(path.DeclaredRoot)).ToArray();
             var staleRoots = stale.Select(path => path.DeclaredRoot).Distinct().ToArray();
-            bool hasRejectedOldRoot = claimed.Except(acquired).Except(staleRoots).Any();
+            bool hasRejectedOldRoot = unacquiredScopes.Except(staleRoots).Any();
             bool moveNamedScope = staleRoots.Length == 1 && !hasRejectedOldRoot;
             // Allocate named scopes before applying unnamed declarations to leftover grants.
             // An old wrapper can reserve wrapped replacements. A separate direct grant remains residual.
@@ -542,7 +546,7 @@ namespace KingmakerGunslinger.TurnUndead
                 else if (acquired.Contains(root))
                     owned = new[] { root };
                 else
-                    owned = moveNamedScope ? replacementWrappers : Array.Empty<BlueprintAbility>();
+                    owned = moveNamedScope && staleRoots.Contains(root) ? replacementWrappers : Array.Empty<BlueprintAbility>();
                 var resolved = owned.ToArray();
                 if (resolved.Length == 0)
                 {
@@ -582,13 +586,17 @@ namespace KingmakerGunslinger.TurnUndead
             return count == 1 || count == 0 && route.StockDcClass != null;
         }
 
+        [Flags]
         private enum CounterpartEvidence
         {
-            EquivalentDeclaredGrants = 1,
-            RegisteredWrappers,
-            AcquiredRegisteredWrappers,
-            EquivalentRegisteredWrappers,
-            SharedRegisteredWrapper
+            RegisteredRoles = 1,
+            AcquiredDeclaredRoots = 2,
+            EquivalentLearnedPermissions = 4,
+            EquivalentDonorPermissions = 8,
+            MatchingRegisteredRequirements = 16,
+            RegisteredWrappers = 32,
+            EquivalentDeclaredPermissions = 64,
+            SharedRegisteredWrapper = 128
         }
 
         private static Dictionary<string, (string Harm, string Heal)> FindDonorPairs(LibraryScriptableObject library,
@@ -644,31 +652,34 @@ namespace KingmakerGunslinger.TurnUndead
                     {
                         var healRoots = CurrentRoots(heal);
                         var harmRoots = CurrentRoots(harm);
-                        bool equivalent = SamePermissions(heal.Donor, harm.Donor) &&
-                            healRoots.Any(left => harmRoots.Any(right => SamePermissions(left, right))) &&
-                            RequirementKey(heal) == RequirementKey(harm);
+                        bool matchingRequirements = heal.RequiredFacts.All(fact => IsRegistered(library, fact)) &&
+                            harm.RequiredFacts.All(fact => IsRegistered(library, fact)) &&
+                            new HashSet<BlueprintUnitFact>(heal.RequiredFacts).SetEquals(harm.RequiredFacts);
+                        bool matchingDonorPermissions = SamePermissions(heal.Donor, harm.Donor);
+                        bool equivalentDeclaration = matchingRequirements && matchingDonorPermissions;
+                        bool equivalent = equivalentDeclaration &&
+                            healRoots.Any(left => harmRoots.Any(right => SamePermissions(left, right)));
                         if (heal.HasVerifiedDeclaredRoot(library) && harm.HasVerifiedDeclaredRoot(library))
                         {
                             var healWrapper = HistoricalRoot(heal);
                             var harmWrapper = HistoricalRoot(harm);
-                            CounterpartEvidence? evidence = null;
-                            // Exact registered wrappers establish the identity independently of
-                            // grant permissions. A live direct declaration alone cannot replace it.
+                            var evidence = CounterpartEvidence.RegisteredRoles;
+                            // Corroborate identities with the exact declarations first. The
+                            // changing set of executable roots carries less weight.
+                            if (matchingRequirements) evidence |= CounterpartEvidence.MatchingRegisteredRequirements;
+                            if (matchingDonorPermissions) evidence |= CounterpartEvidence.EquivalentDonorPermissions;
+                            if (equivalentDeclaration) evidence |= CounterpartEvidence.EquivalentDeclaredPermissions;
+                            if (equivalent) evidence |= CounterpartEvidence.EquivalentLearnedPermissions;
+                            if (healRoots.Contains(healWrapper) && harmRoots.Contains(harmWrapper))
+                                evidence |= CounterpartEvidence.AcquiredDeclaredRoots;
                             if (healWrapper != null && harmWrapper != null)
                             {
-                                if (healWrapper == harmWrapper) evidence = CounterpartEvidence.SharedRegisteredWrapper;
-                                else if (equivalent) evidence = CounterpartEvidence.EquivalentRegisteredWrappers;
-                                else if (healRoots.Contains(healWrapper) && harmRoots.Contains(harmWrapper))
-                                    evidence = CounterpartEvidence.AcquiredRegisteredWrappers;
-                                else evidence = CounterpartEvidence.RegisteredWrappers;
+                                evidence |= CounterpartEvidence.RegisteredWrappers;
+                                if (healWrapper == harmWrapper) evidence |= CounterpartEvidence.SharedRegisteredWrapper;
                             }
-                            else if (equivalent) evidence = CounterpartEvidence.EquivalentDeclaredGrants;
-                            if (evidence.HasValue)
-                            {
-                                RecordCounterpart(heal.ValidatedDonorGuid, harm.ValidatedDonorGuid, evidence.Value);
-                                RecordCounterpart(harm.ValidatedDonorGuid, heal.ValidatedDonorGuid, evidence.Value);
-                                historicalHeals.Add(heal);
-                            }
+                            RecordCounterpart(heal.ValidatedDonorGuid, harm.ValidatedDonorGuid, evidence);
+                            RecordCounterpart(harm.ValidatedDonorGuid, heal.ValidatedDonorGuid, evidence);
+                            historicalHeals.Add(heal);
                         }
 
                         if (!equivalent) continue;
@@ -695,7 +706,14 @@ namespace KingmakerGunslinger.TurnUndead
             string HistoricalPartner(string heal)
             {
                 string harm = PreferredCounterpart(heal);
-                return harm != null && PreferredCounterpart(harm) == heal ? harm : null;
+                if (harm == null || PreferredCounterpart(harm) != heal) return null;
+                var evidence = history[heal][harm];
+                const CounterpartEvidence shared = CounterpartEvidence.SharedRegisteredWrapper |
+                    CounterpartEvidence.EquivalentDeclaredPermissions;
+                const CounterpartEvidence partialAgreement = CounterpartEvidence.MatchingRegisteredRequirements |
+                    CounterpartEvidence.EquivalentDonorPermissions;
+                bool unique = history[heal].Count == 1 && history[harm].Count == 1;
+                return (evidence & shared) != 0 || unique && (evidence & partialAgreement) != 0 ? harm : null;
             }
 
             var healRows = registry.Where(row => !row.PositiveHarm && currentOptions.ContainsKey(row.ValidatedDonorGuid));
@@ -716,16 +734,27 @@ namespace KingmakerGunslinger.TurnUndead
                 if (pathsByDonor[heal.Donor].Any(path => path.NativePermissionRoots.Contains(HistoricalRoot(heal))))
                     AddPair(harm, heal.ValidatedDonorGuid);
             }
-            // If the historical association cannot be the current pair, preserve only its
-            // earlier child on the exact surviving wrapper.
+            // A verified declaration can supply a saved key without making the other donor a
+            // payer. Preserve only exact surviving wrappers when scope evidence is ambiguous.
             foreach (var heal in historicalHeals)
             {
                 var wrapper = HistoricalRoot(heal);
+                if (wrapper == null) continue;
                 string harm = HistoricalPartner(heal.ValidatedDonorGuid);
-                if (wrapper == null || harm == null ||
-                    pairs.TryGetValue(heal.ValidatedDonorGuid, out var pair) && pair.Harm == harm) continue;
+                var historyOptions = history[heal.ValidatedDonorGuid];
+                const CounterpartEvidence relevantEvidence = CounterpartEvidence.MatchingRegisteredRequirements |
+                    CounterpartEvidence.EquivalentDonorPermissions;
+                IEnumerable<string> priorDonors = harm != null ? new[] { harm } : historyOptions
+                    .Where(option => historyOptions.Count == 1 || (option.Value & relevantEvidence) != 0)
+                    .Select(option => option.Key);
+                if (pairs.TryGetValue(heal.ValidatedDonorGuid, out var pair))
+                    priorDonors = priorDonors.Where(donor => donor != pair.Harm);
                 foreach (var path in pathsByDonor[heal.Donor].Where(path => path.OwnWrappers.Contains(wrapper)))
-                    path.SavedWrapperDonors[wrapper] = harm;
+                {
+                    if (!path.SavedWrapperDonors.TryGetValue(wrapper, out var forms))
+                        path.SavedWrapperDonors.Add(wrapper, forms = new HashSet<string>(StringComparer.Ordinal));
+                    forms.UnionWith(priorDonors);
+                }
             }
             return pairs;
         }
@@ -917,7 +946,7 @@ namespace KingmakerGunslinger.TurnUndead
             // Stock heal used its own key when harm was rejected. Unlisted CotW heal could
             // use a registry counterpart's key. Recover prior pins under the same live wrapper.
             var previous = channel.Representations.SelectMany(path => path.OwnWrappers.SelectMany(wrapper =>
-                (path.SavedWrapperDonors.TryGetValue(wrapper, out string previousDonor) ? new[] { previousDonor } : Array.Empty<string>())
+                (path.SavedWrapperDonors.TryGetValue(wrapper, out var previousDonors) ? (IEnumerable<string>)previousDonors : Array.Empty<string>())
                     .Concat(path.ValidatedDonorGuid == previousHealGuid ? new[] { previousHealGuid } : Array.Empty<string>())
                     .Select(donorGuid => (Wrapper: wrapper, Donor: donorGuid)))).Distinct();
             foreach (var item in previous.Where(item => item.Donor != (channel.CapabilityDonorGuid ?? channel.ValidatedDonorGuid)))

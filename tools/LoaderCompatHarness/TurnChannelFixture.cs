@@ -141,7 +141,8 @@ namespace KmgLoaderCompatHarness
                 match?.StartsWith("provider-v14-", StringComparison.Ordinal) == true ||
                 match?.StartsWith("provider-v15-", StringComparison.Ordinal) == true ||
                 match?.StartsWith("provider-v16-", StringComparison.Ordinal) == true ||
-                match?.StartsWith("provider-v17-", StringComparison.Ordinal) == true);
+                match?.StartsWith("provider-v17-", StringComparison.Ordinal) == true ||
+                match?.StartsWith("provider-v18-", StringComparison.Ordinal) == true);
             if (roundElevenMode != null && roundElevenMode != "provider-v11-private")
                 harmony.Patch(load, postfix: new HarmonyMethod(AccessTools.Method(typeof(TurnChannelFixture), nameof(InstallRoundEleven)))
                     { prioritiy = Priority.Last });
@@ -347,12 +348,12 @@ namespace KmgLoaderCompatHarness
 
         private static void AddIndependentRegistryDonor(LibraryScriptableObject library,
             string harmId, string sourceId, string independentId, string permissionId,
-            bool registryPermission = false, bool rejectedRegistryPermission = false)
+            bool registryPermission = false, bool rejectedRegistryPermission = false, bool wrapped = false)
         {
             var original = (BlueprintAbility)library.BlueprintsByAssetId[harmId];
             var source = (BlueprintFeature)library.BlueprintsByAssetId[sourceId];
             var donor = Add(library, UnityEngine.Object.Instantiate(original), independentId);
-            donor.Parent = null;
+            donor.Parent = wrapped ? CloneWrapper(library, original.Parent, donor, ThirdWrapper) : null;
             var permission = Add(library, ScriptableObject.CreateInstance<BlueprintFeature>(), permissionId);
             if (!registryPermission)
             {
@@ -366,7 +367,8 @@ namespace KmgLoaderCompatHarness
             }
             var grant = ScriptableObject.CreateInstance<AddFacts>();
             grant.name = "$FixtureIndependentChannelGrant";
-            grant.Facts = new BlueprintUnitFact[] { donor };
+            var root = donor.Parent ?? donor;
+            grant.Facts = new BlueprintUnitFact[] { root };
             source.ComponentsArray = source.ComponentsArray.Concat(new BlueprintComponent[] { grant }).ToArray();
 
             var engine = AppDomain.CurrentDomain.GetAssemblies().Single(value => value.GetName().Name == "CallOfTheWild")
@@ -376,7 +378,7 @@ namespace KmgLoaderCompatHarness
                 AccessTools.Field(value.GetType(), "channel_type").GetValue(value).ToString() == "PositiveHarm");
             var copy = typeof(object).GetMethod("MemberwiseClone", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(entry, null);
             AccessTools.Field(copy.GetType(), "ability").SetValue(copy, donor);
-            AccessTools.Field(copy.GetType(), "base_ability").SetValue(copy, donor);
+            AccessTools.Field(copy.GetType(), "base_ability").SetValue(copy, root);
             if (registryPermission)
             {
                 if (rejectedRegistryPermission)

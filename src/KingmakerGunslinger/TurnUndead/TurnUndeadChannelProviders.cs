@@ -105,7 +105,8 @@ namespace KingmakerGunslinger.TurnUndead
         internal string CapabilityDonorGuid { get; set; }
         internal bool PositiveHarm { get; set; }
         internal bool CotwBaseRegistration { get; set; }
-        internal Dictionary<BlueprintAbility, string> SavedWrapperDonors { get; } = new Dictionary<BlueprintAbility, string>();
+        internal Dictionary<BlueprintAbility, HashSet<string>> SavedWrapperDonors { get; } =
+            new Dictionary<BlueprintAbility, HashSet<string>>();
         internal BlueprintCharacterClass StockDcClass { get; set; }
         internal StatType StockDcStat { get; set; }
         internal IReadOnlyList<TurnUndeadChannelRoute> AlternateGrants { get; set; } =
