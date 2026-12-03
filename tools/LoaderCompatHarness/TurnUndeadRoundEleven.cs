@@ -137,6 +137,8 @@ namespace KmgLoaderCompatHarness
                 case "provider-v25-unlisted-ambiguous-independent-read":
                 case "provider-v26-unlisted-broken-harm-payment-read":
                 case "provider-v26-unlisted-retired-third-public-read":
+                case "provider-v26-unlisted-archive-rewrite":
+                case "provider-v26-unlisted-rewritten-read":
                 case "provider-v25-unlisted-retired-slot-spare-root-read":
                 case "provider-v25-unlisted-direct-only-verified-pair-read":
                     InstallRoundElevenPair(__instance);
@@ -324,6 +326,8 @@ namespace KmgLoaderCompatHarness
                 case "provider-v25-unlisted-shared-wrapper-verified-pair-read":
                 case "provider-v25-unlisted-ambiguous-independent-read":
                 case "provider-v26-unlisted-broken-harm-payment-read":
+                case "provider-v26-unlisted-archive-rewrite":
+                case "provider-v26-unlisted-rewritten-read":
                     return "provider-v19-unlisted-shared-wrapper-third-registry-gate-read";
                 case "provider-v25-unlisted-co-granted-wrapper-verified-pair-read":
                     return "provider-v21-unlisted-co-granted-native-wrapper-third-read";
@@ -756,8 +760,77 @@ namespace KmgLoaderCompatHarness
                 case "provider-v24-unlisted-direct-only-dormant-read":
                 case "provider-v25-unlisted-direct-only-verified-pair-read": return ReadUnlistedDirectWithoutHealPin();
                 case "provider-v25-unlisted-ambiguous-independent-read": return ReadAmbiguousChannelsWithoutPair();
+                case "provider-v26-unlisted-archive-rewrite": return ReSaveArchivedPair();
+                case "provider-v26-unlisted-rewritten-read": return ReadReSavedArchivedPair();
                 default: return RoundEightProvider();
             }
+        }
+
+        private IEnumerable<object> ReSaveArchivedPair()
+        {
+            var game = Game.Instance;
+            var hero = game.Player.MainCharacter.Value;
+            var pool = Blueprint<BlueprintAbilityResource>(TurnChannelFixture.UnlistedPairPool);
+            var harmWrapper = Blueprint<BlueprintAbility>(TurnChannelFixture.UnlistedHarmWrapper);
+            var pin = (hero.UISettings.GetSlot(TurnPinSlot, hero) as MechanicActionBarSlotAbility)?.Ability;
+            var row = new JObject { ["pin"] = pin?.Blueprint?.AssetGuid,
+                ["originalHarmAcquired"] = hero.Descriptor.Abilities.GetAbility(harmWrapper) != null,
+                ["usesBefore"] = hero.Descriptor.Resources.GetResourceAmount(pool) };
+            result["roundEightWrite"] = row;
+            if ((string)row["pin"] != "43d7460be504da6e6b57be3ce0d7b156" || pin?.IsAvailableForCast != true ||
+                (bool)row["originalHarmAcquired"] || (int)row["usesBefore"] != 3 || !game.SaveManager.IsSaveAllowed())
+            {
+                problems.Add("The archived heal pin must be available before writing without its original harm wrapper.");
+                yield break;
+            }
+            bool paused = game.IsPaused;
+            game.IsPaused = true;
+            try
+            {
+                hero.Descriptor.Resources.Spend(pool, 1);
+                row["uses"] = hero.Descriptor.Resources.GetResourceAmount(pool);
+                foreach (var step in WriteNamedTurnSave("kmgturnarchivepair", row)) yield return step;
+            }
+            finally { game.IsPaused = paused; }
+            for (int frame = 0; frame < 30 && game.IsPaused != paused; frame++) yield return null;
+            row["pauseRestored"] = game.IsPaused == paused;
+        }
+
+        private IEnumerable<object> ReadReSavedArchivedPair()
+        {
+            SilenceArea();
+            Game.Instance.IsPaused = true;
+            var hero = Game.Instance.Player.MainCharacter.Value;
+            var pool = Blueprint<BlueprintAbilityResource>(TurnChannelFixture.UnlistedPairPool);
+            var harmWrapper = Blueprint<BlueprintAbility>(TurnChannelFixture.UnlistedHarmWrapper);
+            var heal = Blueprint<BlueprintAbility>(TurnChannelFixture.UnlistedPairHeal);
+            var wrapper = hero.Descriptor.Abilities.GetAbility(heal.Parent);
+            var pin = (hero.UISettings.GetSlot(TurnPinSlot, hero) as MechanicActionBarSlotAbility)?.Ability;
+            var choices = new JArray();
+            foreach (var step in ObserveTurnChoices(hero, pool, choices)) yield return step;
+            var row = new JObject { ["pin"] = pin?.Blueprint?.AssetGuid,
+                ["originalHarmAcquired"] = hero.Descriptor.Abilities.GetAbility(harmWrapper) != null,
+                ["uses"] = hero.Descriptor.Resources.GetResourceAmount(pool), ["choices"] = choices };
+            result["roundEightRead"] = row;
+            if ((string)row["pin"] != "43d7460be504da6e6b57be3ce0d7b156" || pin?.IsAvailableForCast != true ||
+                !ReferenceEquals(pin.Fact, wrapper) || (bool)row["originalHarmAcquired"] ||
+                (int)row["uses"] != 2 || choices.Count != 1)
+            {
+                problems.Add("The re-saved owner lost the exact archived heal pin, paid balance, or one-choice presentation.");
+                yield break;
+            }
+            var target = SpawnNative(Skeleton, "ReSavedArchivedPair", NearCaster(hero, 3f, 0f));
+            yield return null;
+            foreach (var step in CastAndRecordDc(hero, pin, target, EffectiveChannelDc(new AbilityData(wrapper.Data, heal)),
+                pool, row, "cast", 1)) yield return step;
+            bool hidden = wrapper.Hidden;
+            try
+            {
+                wrapper.Hidden = true;
+                foreach (var step in ObserveDeniedTurn(hero, pin, target, pool, row, "hiddenHealDenied"))
+                    yield return step;
+            }
+            finally { wrapper.Hidden = hidden; }
         }
 
         private IEnumerable<object> WritePreviouslyOfferedThirdPin()

@@ -11,8 +11,7 @@
     "Manual_3_kmgturnunlistedheal.zks",
     "Manual_24_kmgturnthirdoldpin.zks",
     "KMCS_AFTER_NORMAL_012_MODONLY.zks",
-    "Manual_25_kmgturnunlisteddirectonly.zks",
-    "Manual_22_kmgturnsecondaryactive.zks"
+    "Manual_25_kmgturnunlisteddirectonly.zks"
   ],
   "launches": [
     {
@@ -276,6 +275,37 @@
             "op": "kmgTurnUndead",
             "label": "provider-v22-wrapper-on-unowned-paired-feature",
             "match": "provider-v22-wrapper-on-unowned-paired-feature",
+            "timeoutSeconds": 160,
+            "continueOnFailure": true
+          }
+        ]
+      }
+    },
+    {
+      "label": "write-archived-owner-after-native-reconciliation",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[turn-undead][initialize.complete]"
+        ],
+        "absent": [
+          "[turn-undead][initialize.failed]",
+          "[turn-undead][publication.failed]"
+        ]
+      },
+      "harness": {
+        "save": "Manual_3_kmgturnunlistedheal.zks",
+        "steps": [
+          {
+            "op": "expectLoadedFrom",
+            "match": "kmgturnunlistedheal"
+          },
+          {
+            "op": "kmgTurnUndead",
+            "label": "provider-v26-unlisted-archive-rewrite",
+            "match": "provider-v26-unlisted-archive-rewrite",
             "timeoutSeconds": 160,
             "continueOnFailure": true
           }
