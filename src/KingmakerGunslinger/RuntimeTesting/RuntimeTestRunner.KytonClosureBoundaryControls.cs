@@ -270,6 +270,55 @@ namespace KingmakerGunslinger.RuntimeTesting
         }
 
 
+        private void ArmKytonControlIntakeTakeover(ExpandedSummoningCorrectionFixture fixture,
+            Sprint22NativeClock clock)
+        {
+            var game = fixture.IntakeGame;
+            var original = game.SelectedAbilityHandler;
+            var foreign = new ClickWithSelectedAbilityHandler();
+            var turnBased = SettingsRoot.Instance.EnableTurnBasedMode;
+            var setter = turnBased.GetType().GetProperty("CurrentValue", Cleanup2Fields).GetSetMethod(true);
+            var activate = game.TurnBasedCombatController.GetType().GetMethod("Activate", Cleanup2Fields,
+                null, Type.EmptyTypes, null);
+            var flags = BindingFlags.Static | BindingFlags.NonPublic;
+            fixture.KytonObserveControlIntake = restore =>
+            {
+                int setterReturns = 0, activations = 0, writesBefore = clock.KytonFinalClockWrites;
+                var hook = HarmonyInstance.Create("KMG.KytonControlIntakeRecovery." + _request.RunId);
+                _kytonSettingsSetterReturned = observed =>
+                {
+                    if (!ReferenceEquals(observed, turnBased)) return;
+                    setterReturns++;
+                    SetExactProperty(game, nameof(Game.SelectedAbilityHandler), foreign);
+                };
+                _kytonPhaseActivateReturned = () => activations++;
+                try
+                {
+                    hook.Patch(setter, null, new HarmonyMethod(typeof(RuntimeTestRunner).GetMethod(nameof(KytonSettingsSetterReturned), flags)), null);
+                    hook.Patch(activate, new HarmonyMethod(typeof(RuntimeTestRunner).GetMethod(nameof(KytonPhaseActivateReturned), flags)), null, null);
+                    restore();
+                }
+                finally
+                {
+                    _kytonSettingsSetterReturned = null;
+                    _kytonPhaseActivateReturned = null;
+                    try { hook.Unpatch(setter, HarmonyPatchType.Postfix, hook.Id); }
+                    finally { hook.Unpatch(activate, HarmonyPatchType.Prefix, hook.Id); }
+                }
+                _kytonAfterBlockedRecoveryPoll = () =>
+                {
+                    bool held = ReferenceEquals(foreign, game.SelectedAbilityHandler) &&
+                        fixture.RestoreKytonControlIntake != null && fixture.KytonObservedDistinctControlSettings;
+                    int writes = clock.KytonFinalClockWrites - writesBefore;
+                    Sprint25Check("kyton-matched-intake-resume-required", held && setterReturns == 1 && activations == 0 && writes == 0,
+                        new JObject { ["setterReturns"] = setterReturns, ["laterActivations"] = activations,
+                            ["clockWrites"] = writes, ["pendingIntakeRetained"] = held },
+                        "The matched control's pre-control restoration stops after the native settings callback until original input returns.");
+                    if (held) SetExactProperty(game, nameof(Game.SelectedAbilityHandler), original);
+                };
+            };
+        }
+
         private void ObserveKytonIdleDialogNativeExit(Game game)
         {
             var method = typeof(Game).GetMethod(nameof(Game.StopMode));
@@ -410,6 +459,8 @@ namespace KingmakerGunslinger.RuntimeTesting
         {
             var game = fixture.IntakeGame;
             var foreign = new ClickWithSelectedAbilityHandler();
+            var clock = _sprint25Clock;
+            var gateBefore = clock?.NativeDefaultGateSnapshot();
             ClickWithSelectedAbilityHandler native = null;
             int pushes = 0, pops = 0, pauseWrites = 0;
             var start = typeof(Game).GetMethod(nameof(Game.StartMode));
@@ -450,10 +501,15 @@ namespace KingmakerGunslinger.RuntimeTesting
                     var lease = _kytonNativeDefaultRecovery;
                     bool held = ReferenceEquals(game.SelectedAbilityHandler, foreign) && lease != null &&
                         lease.OwnsNativePush && !lease.OwnedModeWithdrawn && !Cleanup2NativeDefaultPending;
+                    var gateAfter = clock?.NativeDefaultGateSnapshot();
+                    var tickFields = new[] { "nativeDefaultActions", "nativeDefaultCooldowns", "nativeDefaultExecutions" };
+                    bool measured = gateBefore != null && gateAfter != null;
+                    int? admittedTicks = measured ? tickFields.Sum(key =>
+                        gateAfter[key].Value<int>() - gateBefore[key].Value<int>()) : (int?)null;
                     Sprint25Check("kyton-native-push-foreign-handler-refused",
-                        held && native != null && pushes == 1 && pops == 0 && pauseWrites == 0,
+                        held && native != null && pushes == 1 && pops == 0 && pauseWrites == 0 && admittedTicks == 0,
                         new JObject { ["pushes"] = pushes, ["popsHeld"] = pops, ["pauseWritesHeld"] = pauseWrites,
-                            ["handlerPreservedAndLocalLeaseReleased"] = held },
+                            ["requestNativeTicksHeld"] = admittedTicks, ["handlerPreservedAndLocalLeaseReleased"] = held },
                         "The owned factory mode stays pending while its public selected-ability handler is foreign.");
                     if (held) SetExactProperty(game, nameof(Game.SelectedAbilityHandler), native);
                 };
@@ -540,7 +596,9 @@ namespace KingmakerGunslinger.RuntimeTesting
                 if (independent == null || ReferenceEquals(independent, owned) || fixture.Created.Contains(independent))
                     throw new InvalidOperationException("The foreign native summon was not distinguishable from the fixture acquisition.");
                 var foreignView = independent.View;
-                var before = queue.Where(entry => !ReferenceEquals(entry.Entity, owned)).ToArray();
+                var before = queue.Where(entry => !fixture.Created.Contains(entry.Entity as UnitEntityData) &&
+                    !ReferenceEquals(entry.Entity, fixture.Caster) && !ReferenceEquals(entry.Entity, fixture.Hostile)).ToArray();
+                bool observationReported = false;
                 fixture.KytonRetireIndependentSummon = () =>
                 {
                     var receipt = fixture.CleanupReceipt;
@@ -548,11 +606,15 @@ namespace KingmakerGunslinger.RuntimeTesting
                         !independent.Destroyed && !fixture.Created.Contains(independent);
                     bool retired = receipt["withdrawnSummonActorsAndViewsRetired"]?.Value<bool>() == true &&
                         receipt["withdrawnSummonRefs"].Values<string>().Contains(owned.UniqueId);
-                    Sprint25Check("kyton-captured-summon-retirement", preserved && retired, new JObject {
-                        ["owned"] = owned.UniqueId, ["independent"] = independent.UniqueId,
-                        ["independentViewPresent"] = foreignView != null, ["foreignQueueViewAndOrderPreserved"] = preserved,
-                        ["ownedActorAndViewRetired"] = retired },
-                        "The exact native cast owns its summon. The same-blueprint independent rule keeps its own queue position and view.");
+                    if (!observationReported || (preserved && retired))
+                    {
+                        observationReported = true;
+                        Sprint25Check("kyton-captured-summon-retirement", preserved && retired, new JObject {
+                            ["owned"] = owned.UniqueId, ["independent"] = independent.UniqueId,
+                            ["independentViewPresent"] = foreignView != null, ["foreignQueueViewAndOrderPreserved"] = preserved,
+                            ["ownedActorAndViewRetired"] = retired },
+                            "The exact native cast owns its summon. The same-blueprint independent rule keeps its own queue position and view.");
+                    }
                     if (!preserved || !retired) return false;
                     int removed = ExpandedSummoningNativeProfilePolicy.RemoveOwnedCreation(queue, independent,
                         fixture.Scene, entry => entry.Entity, entry => entry.State);

@@ -1446,7 +1446,10 @@ namespace KingmakerGunslinger.RuntimeTesting
                 if (_sprint25Fixture == null)
                 {
                     if (KytonCleanupControl == "iterator-replacement")
+                    {
                         ArmKytonEarlySettingsTakeover(fixture, clock);
+                        ArmKytonControlIntakeTakeover(fixture, clock);
+                    }
                     bool recovered = PollKytonModeRecovery();
                     if (recovered)
                     {
@@ -1650,7 +1653,9 @@ namespace KingmakerGunslinger.RuntimeTesting
                         }
                         finally
                         {
-                            if (!recoveringMode && fixture.OwnedSummonCapture != null && !CanUseKytonFixtureWorld(fixture))
+                            if (!recoveringMode && fixture.OwnedSummonCapture != null &&
+                                (cleanupReceipt?["withdrawnSummonViewDestructionPending"]?.Value<bool>() == true ||
+                                    !CanUseKytonFixtureWorld(fixture)))
                             {
                                 recoveringMode = true;
                                 RetainKytonDeferredRecovery(fixture, clock, comparison);
@@ -1719,10 +1724,18 @@ namespace KingmakerGunslinger.RuntimeTesting
                 fixture.DestroyerOwnershipLost = true;
                 return false;
             }
+            // Remember the completed observation before the resumable control replays its intake.
+            // A later interruption can leave one of those final writes already committed.
+            fixture.KytonObservedDistinctControlSettings |= fixture.RestoreKytonControlIntake != null &&
+                SettingsRoot.Instance.EnableTurnBasedMode.CurrentValue && fixture.Sprint32GroupedAnchor.IsBrainActive;
             bool distinctControlSettingsRestored = fixture.RestoreKytonControlIntake == null ||
-                (SettingsRoot.Instance.EnableTurnBasedMode.CurrentValue &&
-                    fixture.Sprint32GroupedAnchor.IsBrainActive);
-            bool controlIntakeRestored = fixture.RestoreKytonControlIntake?.Invoke() ?? true;
+                fixture.KytonObservedDistinctControlSettings;
+            bool controlIntakeRestored = false;
+            var observeIntake = fixture.KytonObserveControlIntake;
+            fixture.KytonObserveControlIntake = null;
+            void RestoreControlIntake() => controlIntakeRestored = fixture.RestoreKytonControlIntake?.Invoke() ?? true;
+            if (observeIntake == null) RestoreControlIntake();
+            else observeIntake(RestoreControlIntake);
             if (!controlIntakeRestored || !RecoveryContextCurrent()) return false;
             fixture.RestoreKytonControlIntake = null;
             bool clockRestored = fixture.KytonDeferredClockRestored ||
@@ -1734,7 +1747,8 @@ namespace KingmakerGunslinger.RuntimeTesting
                 return false;
             }
             bool cleaned = RetireDeferredKytonFixture(fixture);
-            if (!cleaned && fixture.DestroyerOwnershipLost) return false;
+            if (!cleaned && (fixture.DestroyerOwnershipLost ||
+                fixture.CleanupReceipt?["withdrawnSummonViewDestructionPending"]?.Value<bool>() == true)) return false;
             if (fixture.KytonSettleResidualControl != null)
             {
                 if (!RecoveryContextCurrent()) return false;

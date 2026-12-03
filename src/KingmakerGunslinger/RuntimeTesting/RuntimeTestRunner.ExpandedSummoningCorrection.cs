@@ -113,6 +113,8 @@ namespace KingmakerGunslinger.RuntimeTesting
             internal Action<Action> KytonObserveDeferredRetirement;
             internal bool KytonDeferredClockRestored;
             internal Func<bool> RestoreKytonControlIntake;
+            internal bool KytonObservedDistinctControlSettings;
+            internal Action<Action> KytonObserveControlIntake;
             internal UnitEntityData Sprint32GroupedAnchor;
             internal UnitEntityData InfernalMotionOwner;
             internal UnitEntityData KytonOverhaulWoundOwner;
@@ -514,7 +516,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                 }
                 bool queuedSummonsRetired = !kyton || fixture.KytonQueuedSummonViews.All(pair =>
                     fixture.KytonRetiredQueuedSummons.Contains(pair.Key) && !pair.Key.IsInState &&
-                    pair.Key.View == null && (pair.Value == null || !pair.Value.activeSelf) &&
+                    pair.Key.View == null && pair.Value == null &&
                     !queue.Any(entry => ReferenceEquals(entry.Entity, pair.Key)));
                 queuedViewRetired &= queuedSummonsRetired;
                 object[] sceneAfter = kyton ? SnapshotReferences(fixture.SceneEntities) : null;
@@ -578,6 +580,8 @@ namespace KingmakerGunslinger.RuntimeTesting
                     ["queuedViewRetired"] = queuedViewRetired,
                     ["withdrawnSummonRefs"] = new JArray(fixture.KytonQueuedSummonViews.Keys.Select(unit => unit.UniqueId)),
                     ["withdrawnSummonActorsAndViewsRetired"] = queuedSummonsRetired,
+                    ["withdrawnSummonViewDestructionPending"] = fixture.KytonQueuedSummonViews.Any(pair =>
+                        fixture.KytonRetiredQueuedSummons.Contains(pair.Key) && pair.Value != null && !pair.Value.activeSelf),
                     ["targetReference"] = fixture.Hostile?.UniqueId,
                     ["targetDependenciesRetirementRequested"] = retiredTargetDependencies,
                     ["destroyerWorldCurrent"] = mayDrain,
