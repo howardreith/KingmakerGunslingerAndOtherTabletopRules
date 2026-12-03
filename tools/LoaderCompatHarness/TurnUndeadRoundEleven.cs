@@ -6,6 +6,7 @@ using Kingmaker;
 using Kingmaker.Blueprints;
 using Kingmaker.Blueprints.Classes;
 using Kingmaker.Blueprints.Facts;
+using Kingmaker.Designers.Mechanics.Facts;
 using Kingmaker.EntitySystem.Entities;
 using Kingmaker.Enums;
 using Kingmaker.UnitLogic;
@@ -14,6 +15,7 @@ using Kingmaker.UnitLogic.Abilities.Blueprints;
 using Kingmaker.UnitLogic.Abilities.Components;
 using Kingmaker.UnitLogic.Abilities.Components.Base;
 using Kingmaker.UnitLogic.Commands;
+using Kingmaker.UnitLogic.FactLogic;
 using Kingmaker.Utility;
 using Newtonsoft.Json.Linq;
 using UnityEngine;
@@ -26,9 +28,14 @@ namespace KmgLoaderCompatHarness
         internal const string ApiPairHarm = "581a2559e9b1495db97e9ff0839fb204";
         internal const string ExtraPairHarm = "c2d7e09fb9484d09932e62b6ed8339d1";
         internal const string ThirdPermission = "a7e9503d633a4299a55bbc2f7939f00d";
-        private const string ThirdWrapper = "581a2559e9b1495db97e9ff0839fb205";
+        internal const string ThirdWrapper = "581a2559e9b1495db97e9ff0839fb205";
+        internal const string UnrestrictedDirectGrant = "581a2559e9b1495db97e9ff0839fb206";
+        internal const string UnrestrictedWrappedGrant = "581a2559e9b1495db97e9ff0839fb207";
+        private const string UnrestrictedSecondWrapper = "581a2559e9b1495db97e9ff0839fb208";
+        internal const string UnownedHarmGrant = "581a2559e9b1495db97e9ff0839fb209";
         private static string roundElevenMode;
         internal static BlueprintAbility GhostDeclaredRoot;
+        internal static BlueprintFeature GatedVersatileGrant;
 
         private static void InstallRoundEleven(LibraryScriptableObject __instance)
         {
@@ -37,16 +44,23 @@ namespace KmgLoaderCompatHarness
                 case "provider-v11-rejected-wrapper":
                 case "provider-v11-copied-root":
                 case "provider-v11-duplicate-root":
+                case "provider-v12-unrelated-root":
+                case "provider-v12-unrestricted-grants":
+                case "provider-v12-versatile":
                     InstallDeclarationControl(__instance);
                     break;
                 case "provider-v11-unlisted-no-harm-read":
                 case "provider-v11-unlisted-final-wrapper-read":
                 case "provider-v11-unlisted-api-write":
                 case "provider-v11-unlisted-api-read":
+                case "provider-v12-unlisted-dormant-third-read":
+                case "provider-v12-unlisted-api-read":
+                case "provider-v12-unlisted-harm-gate-read":
                     InstallRoundElevenPair(__instance);
                     break;
                 case "provider-v11-extra-write":
                 case "provider-v11-extra-read":
+                case "provider-v12-extra-read":
                     InstallExtraPair(__instance);
                     break;
             }
@@ -60,6 +74,33 @@ namespace KmgLoaderCompatHarness
             var wrapper = CloneWrapper(library, heal.Parent, heal, ScopedWrapper);
             var permission = Add(library, ScriptableObject.CreateInstance<BlueprintFeature>(), ReviewPermission);
             var original = FindCotwEntry(CotwRegistry(), heal, "PositiveHeal");
+            var pool = heal.GetComponent<AbilityResourceLogic>().RequiredResource;
+            if (roundElevenMode == "provider-v12-unrestricted-grants")
+            {
+                var second = CloneWrapper(library, heal.Parent, heal, UnrestrictedSecondWrapper);
+                var direct = AddGrant(library, UnrestrictedDirectGrant, template, heal, wrapper);
+                var wrapped = AddGrant(library, UnrestrictedWrappedGrant, template, heal, second);
+                AppendRegistryEntry(original, heal, heal, direct);
+                AppendRegistryEntry(original, heal, second, wrapped);
+                GrantFixturePool(direct, pool);
+                GrantFixturePool(wrapped, pool);
+                return;
+            }
+            if (roundElevenMode == "provider-v12-versatile")
+            {
+                var engine = AppDomain.CurrentDomain.GetAssemblies().Single(value => value.GetName().Name == "CallOfTheWild")
+                    .GetType("CallOfTheWild.ChannelEnergyEngine", true);
+                GatedVersatileGrant = (BlueprintFeature)AccessTools.Field(engine, "versatile_channeler_positive").GetValue(null);
+                var grant = ScriptableObject.CreateInstance<AddFacts>();
+                grant.name = "$FixtureVersatileDirectGrant";
+                grant.Facts = new BlueprintUnitFact[] { heal };
+                GatedVersatileGrant.ComponentsArray = GatedVersatileGrant.ComponentsArray
+                    .Where(value => !(value is AddFacts) && !(value is AddAbilityResources))
+                    .Concat(new BlueprintComponent[] { grant }).ToArray();
+                GrantFixturePool(GatedVersatileGrant, pool);
+                RegisterProviderWithRequirements(GatedVersatileGrant, heal, permission);
+                return;
+            }
             if (roundElevenMode == "provider-v11-rejected-wrapper")
             {
                 var grant = AddGrant(library, TwoWrappersGrant, template, heal, wrapper);
@@ -79,9 +120,11 @@ namespace KmgLoaderCompatHarness
                 AccessTools.Field(typeof(BlueprintScriptableObject), "m_AssetGuid").SetValue(GhostDeclaredRoot, wrapper.AssetGuid);
                 AppendRegistryEntry(original, heal, GhostDeclaredRoot, owner, permission);
             }
+            else if (roundElevenMode == "provider-v12-unrelated-root")
+                AppendRegistryEntry(original, heal, (BlueprintAbility)library.BlueprintsByAssetId[PaladinDonor], owner, permission);
             else
                 AppendRegistryEntry(original, heal, heal.Parent, owner);
-            GrantFixturePool(owner, heal.GetComponent<AbilityResourceLogic>().RequiredResource);
+            GrantFixturePool(owner, pool);
         }
 
         private static void InstallRoundElevenPair(LibraryScriptableObject library)
@@ -91,17 +134,27 @@ namespace KmgLoaderCompatHarness
             InstallUnlistedPair(library, healFirst: api);
             var source = (BlueprintFeature)library.BlueprintsByAssetId[UnlistedPairSource];
             var harm = (BlueprintAbility)library.BlueprintsByAssetId[api ? ApiPairHarm : UnlistedPairHarm];
+            if (roundElevenMode == "provider-v12-unlisted-harm-gate-read")
+            {
+                var permission = Add(library, ScriptableObject.CreateInstance<BlueprintFeature>(), ThirdPermission);
+                GateWrapper(harm.Parent, permission);
+                return;
+            }
+            if (roundElevenMode == "provider-v12-unlisted-dormant-third-read")
+            {
+                var third = Add(library, UnityEngine.Object.Instantiate(harm), UnlistedIndependent);
+                third.Parent = CloneWrapper(library, harm.Parent, third, ThirdWrapper);
+                AppendRegistryEntry(FindCotwEntry(CotwRegistry(), harm, "PositiveHarm"), third, third.Parent, source);
+                return;
+            }
             if (roundElevenMode == "provider-v11-unlisted-final-wrapper-read")
             {
                 var third = Add(library, UnityEngine.Object.Instantiate(harm), UnlistedIndependent);
                 var wrapper = CloneWrapper(library, harm.Parent, third, ThirdWrapper);
                 var permission = Add(library, ScriptableObject.CreateInstance<BlueprintFeature>(), ThirdPermission);
-                var gate = ScriptableObject.CreateInstance<AbilityShowIfCasterHasFact>();
-                gate.name = "$FixtureFinalWrapperVisibility";
-                gate.UnitFact = permission;
-                wrapper.ComponentsArray = wrapper.ComponentsArray.Concat(new BlueprintComponent[] { gate }).ToArray();
+                GateWrapper(wrapper, permission);
                 third.Parent = wrapper;
-                var grant = ScriptableObject.CreateInstance<Kingmaker.UnitLogic.FactLogic.AddFacts>();
+                var grant = ScriptableObject.CreateInstance<AddFacts>();
                 grant.name = "$FixtureFinalWrapperGrant";
                 grant.Facts = new BlueprintUnitFact[] { wrapper };
                 source.ComponentsArray = source.ComponentsArray.Concat(new BlueprintComponent[] { grant }).ToArray();
@@ -117,6 +170,22 @@ namespace KmgLoaderCompatHarness
             GrantFixturePool(secondary, harm.GetComponent<AbilityResourceLogic>().RequiredResource);
             var requirement = Add(library, ScriptableObject.CreateInstance<BlueprintFeature>(), ReviewPermission);
             if (!writing) RegisterProviderWithRequirements(secondary, harm, requirement);
+            if (roundElevenMode == "provider-v12-unlisted-api-read")
+            {
+                var wrapper = CloneWrapper(library, harm.Parent, harm, ThirdWrapper);
+                var permission = Add(library, ScriptableObject.CreateInstance<BlueprintFeature>(), ThirdPermission);
+                GateWrapper(wrapper, permission);
+                var alternate = AddGrant(library, UnownedHarmGrant, source, wrapper);
+                GrantFixturePool(alternate, harm.GetComponent<AbilityResourceLogic>().RequiredResource);
+            }
+        }
+
+        private static void GateWrapper(BlueprintAbility wrapper, BlueprintFeature permission)
+        {
+            var gate = ScriptableObject.CreateInstance<AbilityShowIfCasterHasFact>();
+            gate.name = "$FixtureFinalWrapperVisibility";
+            gate.UnitFact = permission;
+            wrapper.ComponentsArray = wrapper.ComponentsArray.Concat(new BlueprintComponent[] { gate }).ToArray();
         }
 
         private static void InstallExtraPair(LibraryScriptableObject library)
@@ -133,7 +202,9 @@ namespace KmgLoaderCompatHarness
             EntryField(healEntry, "base_ability").SetValue(healEntry, wrapper);
             var variants = wrapper.GetComponent<AbilityVariants>();
             variants.Variants = variants.Variants.Concat(new[] { heal }).Distinct()
-                .Where(ability => roundElevenMode == "provider-v11-extra-write" || ability != harm).ToArray();
+                .Where(ability => roundElevenMode != "provider-v11-extra-read" || ability != harm).ToArray();
+            if (roundElevenMode == "provider-v12-extra-read")
+                harm.ComponentsArray = harm.ComponentsArray.Where(value => !(value is AbilityResourceLogic)).ToArray();
         }
     }
 
@@ -145,10 +216,133 @@ namespace KmgLoaderCompatHarness
             {
                 case "provider-v11-rejected-wrapper": return ObserveRejectedWrapper();
                 case "provider-v11-copied-root":
-                case "provider-v11-duplicate-root": return ObserveReplacementAfterRejection();
+                case "provider-v11-duplicate-root":
+                case "provider-v12-unrelated-root": return ObserveReplacementAfterRejection();
+                case "provider-v12-unrestricted-grants": return ObserveUnrestrictedGrantDirections();
+                case "provider-v12-versatile": return ObserveGatedVersatile();
                 case "provider-v11-private": return CotwRegistrationBoundary();
                 default: return RoundEightProvider();
             }
+        }
+
+        private IEnumerable<object> ObserveUnrestrictedGrantDirections()
+        {
+            SilenceArea();
+            Game.Instance.IsPaused = true;
+            var hero = Game.Instance.Player.MainCharacter.Value;
+            var donor = Blueprint<BlueprintAbility>(TurnChannelFixture.OracleHeal);
+            var pool = donor.GetComponent<AbilityResourceLogic>().RequiredResource;
+            Level(hero, Blueprint<BlueprintCharacterClass>("32c02466b2364c8a906e6e4761175099"), 3);
+            hero.Stats.Charisma.BaseValue = 18;
+            hero.Descriptor.AddFact(Feat);
+            var directions = new JArray();
+            result["unrestrictedGrantDirections"] = directions;
+            foreach (bool namedDirect in new[] { true, false })
+            {
+                var source = Blueprint<BlueprintFeature>(namedDirect ? TurnChannelFixture.UnrestrictedDirectGrant :
+                    TurnChannelFixture.UnrestrictedWrappedGrant);
+                var wrapper = source.GetComponent<AddFacts>().Facts.OfType<BlueprintAbility>().Single(value => value != donor);
+                var acquired = hero.Descriptor.AddFact(source);
+                var hiddenRoot = hero.Descriptor.Abilities.GetAbility(namedDirect ? donor : wrapper);
+                var survivingRoot = hero.Descriptor.Abilities.GetAbility(namedDirect ? wrapper : donor);
+                var row = new JObject { ["namedRoot"] = hiddenRoot?.Blueprint.AssetGuid,
+                    ["survivingRoot"] = survivingRoot?.Blueprint.AssetGuid, ["namedDirect"] = namedDirect };
+                directions.Add(row);
+                if (hiddenRoot == null || survivingRoot == null)
+                {
+                    problems.Add("The fixture did not learn both native roots.");
+                    hero.Descriptor.RemoveFact(acquired);
+                    yield break;
+                }
+                bool hidden = hiddenRoot.Hidden;
+                try
+                {
+                    hero.Descriptor.Resources.Restore(pool);
+                    var initial = new JArray();
+                    foreach (var step in ObserveTurnChoices(hero, pool, initial, reselect: true)) yield return step;
+                    hiddenRoot.Hidden = true;
+                    var actions = new List<AbilityData>();
+                    var choices = new JArray();
+                    var menus = new JArray();
+                    foreach (var step in ObserveTurnChoices(hero, pool, choices, menus, reselect: true, actions: actions))
+                        yield return step;
+                    row["initialChoices"] = initial;
+                    row["survivingChoices"] = choices;
+                    row["menus"] = menus;
+                    if (initial.Count != 1 || actions.Count != 1 || !actions[0].IsAvailableForCast ||
+                        actions[0].Blueprint.Parent != (namedDirect ? wrapper : null))
+                    {
+                        problems.Add("An unrestricted native sibling did not retain exactly one visible usable choice.");
+                        continue;
+                    }
+                    var target = SpawnNative(Skeleton, "UnrestrictedGrantTarget", NearCaster(hero, 3f, 0f));
+                    yield return null;
+                    var native = namedDirect ? new AbilityData(survivingRoot.Data, donor) : survivingRoot.Data;
+                    foreach (var step in CastAndRecordDc(hero, actions[0], target, EffectiveChannelDc(native),
+                        pool, row, "cast", 1)) yield return step;
+                }
+                finally
+                {
+                    hiddenRoot.Hidden = hidden;
+                    hero.Descriptor.RemoveFact(acquired);
+                }
+            }
+        }
+
+        private IEnumerable<object> ObserveGatedVersatile()
+        {
+            SilenceArea();
+            Game.Instance.IsPaused = true;
+            var hero = Game.Instance.Player.MainCharacter.Value;
+            var oracle = Blueprint<BlueprintCharacterClass>("32c02466b2364c8a906e6e4761175099");
+            var donor = Blueprint<BlueprintAbility>(TurnChannelFixture.OracleHeal);
+            var pool = donor.GetComponent<AbilityResourceLogic>().RequiredResource;
+            var source = TurnChannelFixture.GatedVersatileGrant;
+            var requirement = Blueprint<BlueprintFeature>(TurnChannelFixture.ReviewPermission);
+            Level(hero, oracle, 2);
+            if (hero.Descriptor.Progression.CharacterLevel % 2 != 0) Level(hero, oracle, 1);
+            hero.Stats.Charisma.BaseValue = 18;
+            hero.Descriptor.AddFact(source);
+            hero.Descriptor.Resources.Restore(pool);
+            var native = hero.Descriptor.Abilities.GetAbility(donor);
+            var row = new JObject { ["versatileFeature"] = source.AssetGuid, ["nativeDonor"] = native?.Blueprint.AssetGuid,
+                ["withoutRequirement"] = SelectOracleTurn(hero, oracle, false, source, donor) };
+            result["gatedVersatile"] = row;
+            if (native == null || (bool?)row["withoutRequirement"]["selectable"] != false ||
+                (bool?)row["withoutRequirement"]["sourceInPreview"] != true)
+                problems.Add("The explicit Versatile requirement did not govern normal selection.");
+            hero.Descriptor.AddFact(Feat);
+            var harm = Blueprint<BlueprintAbility>("0013d37dd8b247b496cfe4c5853e4cf6");
+            var direct = ResourcesLibrary.TryGetBlueprint<BlueprintAbility>(DeriveWitnessForm(harm, pool, null));
+            if (direct == null || native == null)
+            {
+                problems.Add("The known Versatile donor or its registered Turn definition is unavailable.");
+                yield break;
+            }
+            var target = SpawnNative(Skeleton, "GatedVersatileTarget", NearCaster(hero, 3f, 0f));
+            yield return null;
+            var deniedChoices = new JArray();
+            foreach (var step in ObserveTurnChoices(hero, pool, deniedChoices, reselect: true)) yield return step;
+            row["deniedChoices"] = deniedChoices;
+            if (deniedChoices.Count != 0) problems.Add("The missing permission exposed a Versatile Turn choice.");
+            var refused = new AbilityData(direct, hero.Descriptor);
+            foreach (var step in ObserveDeniedTurn(hero, refused, target, pool, row, "deniedCast")) yield return step;
+            var required = hero.Descriptor.AddFact(requirement);
+            try
+            {
+                var choices = new JArray();
+                var actions = new List<AbilityData>();
+                foreach (var step in ObserveTurnChoices(hero, pool, choices, reselect: true, actions: actions)) yield return step;
+                row["allowedChoices"] = choices;
+                if (actions.Count != 1 || !actions[0].IsAvailableForCast)
+                {
+                    problems.Add("The Versatile requirement did not enable exactly one usable choice.");
+                    yield break;
+                }
+                foreach (var step in CastAndRecordDc(hero, actions[0], target, EffectiveChannelDc(native.Data),
+                    pool, row, "cast", 1)) yield return step;
+            }
+            finally { hero.Descriptor.RemoveFact(required); }
         }
 
         private IEnumerable<object> ObserveRejectedWrapper()
@@ -233,6 +427,16 @@ namespace KmgLoaderCompatHarness
             var heal = Blueprint<BlueprintAbility>(TurnChannelFixture.ApiPairHeal);
             var secondary = Blueprint<BlueprintFeature>(TurnChannelFixture.MovedUnlistedHarmSource);
             var permission = Blueprint<BlueprintFeature>(TurnChannelFixture.ReviewPermission);
+            if (mode == "provider-v12-unlisted-api-read")
+            {
+                var additional = Blueprint<BlueprintFeature>(TurnChannelFixture.UnownedHarmGrant);
+                var additionalWrapper = Blueprint<BlueprintAbility>(TurnChannelFixture.ThirdWrapper);
+                var independentPermission = Blueprint<BlueprintFeature>(TurnChannelFixture.ThirdPermission);
+                row["unownedGatedAlias"] = !hero.Descriptor.HasFact(additional) &&
+                    additional.GetComponent<AddFacts>().Facts.Contains(additionalWrapper) &&
+                    additionalWrapper.GetComponent<AbilityShowIfCasterHasFact>().UnitFact == independentPermission;
+                if (!(bool)row["unownedGatedAlias"]) problems.Add("The additional gated acquisition was not isolated.");
+            }
             var direct = (hero.UISettings.GetSlot(TurnPinSlot + 1, hero) as
                 Kingmaker.UI.UnitSettings.MechanicActionBarSlotAbility)?.Ability;
             var oldHeal = hero.Descriptor.Abilities.GetAbility(heal.Parent);

@@ -374,7 +374,7 @@ namespace KmgLoaderCompatHarness
                 {
                     var extraHarm = Fresh<BlueprintAbility>(kind + "_ExtraHarm");
                     variants.Variants = new[] { harm, extraHarm };
-                    sourceType.GetMethod("AttachExtraRoute", Any).Invoke(source, new object[] { extraHarm, Fresh<BlueprintAbility>(kind + "_ExtraChild") });
+                    sourceType.GetMethod("AttachExtraRoute", Any).Invoke(source, new object[] { extraHarm, extraHarm, Fresh<BlueprintAbility>(kind + "_ExtraChild") });
                 }
                 isolated.SetValue(source, i);
             }

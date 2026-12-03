@@ -408,40 +408,7 @@ namespace KingmakerGunslinger.TurnUndead
                     donor, (BlueprintAbility)wrapper.GetValue(entry),
                     (BlueprintUnitFact[])facts.GetValue(entry)) { PositiveHarm = Equals(flags, harm), CotwBaseRegistration = true });
             }
-            AddVersatileGrants(engine, routes);
             return routes.ToArray();
-        }
-
-        private static void AddVersatileGrants(Type engine, List<TurnUndeadChannelRoute> routes)
-        {
-            // CotW's hidden Versatile features grant the ability independently of the channel
-            // registry's parent feature. Read those exact grant edges without broadening any
-            // registered path or inheriting another path's required facts.
-            var registered = routes.ToArray();
-            foreach (string name in new[] { "versatile_channeler_positive", "versatile_channeler_positive_warpriest" })
-            {
-                try
-                {
-                    var feature = engine.GetField(name, BindingFlags.Public | BindingFlags.NonPublic |
-                        BindingFlags.Static)?.GetValue(null) as BlueprintFeature;
-                    if (feature == null) continue;
-                    var grants = feature.GetComponents<AddFacts>().Where(add => add.Facts != null)
-                        .SelectMany(add => add.Facts).OfType<BlueprintAbility>().ToArray();
-                    foreach (var path in registered.Where(path => grants.Contains(path.Donor) ||
-                        path.Wrapper != null && grants.Contains(path.Wrapper)))
-                    {
-                        if (!routes.Any(route => route.Source == feature && route.Donor == path.Donor))
-                            routes.Add(new TurnUndeadChannelRoute(feature, path.Donor, path.Wrapper, null)
-                            {
-                                PositiveHarm = path.PositiveHarm
-                            });
-                    }
-                }
-                catch (Exception exception)
-                {
-                    TurnUndeadDiagnostics.Warning("cotw.versatile-channeler-grant-unavailable", name + ": " + exception.Message);
-                }
-            }
         }
 
         private static bool Accept<T>(T _) { return true; }

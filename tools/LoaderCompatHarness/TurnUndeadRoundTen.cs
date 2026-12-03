@@ -94,7 +94,8 @@ namespace KmgLoaderCompatHarness
         {
             SilenceArea();
             Game.Instance.IsPaused = true;
-            bool newControl = mode.StartsWith("provider-v11-", StringComparison.Ordinal);
+            bool unrelated = mode == "provider-v12-unrelated-root";
+            bool newControl = mode.StartsWith("provider-v11-", StringComparison.Ordinal) || unrelated;
             var owner = newControl ? Game.Instance.Player.MainCharacter.Value :
                 FinalCaster("ReplacementAfterMalformedSibling", Alignment.TrueNeutral);
             var oracle = Blueprint<BlueprintCharacterClass>("32c02466b2364c8a906e6e4761175099");
@@ -116,6 +117,8 @@ namespace KmgLoaderCompatHarness
                 ["copiedRoot"] = TurnChannelFixture.GhostDeclaredRoot != null &&
                     TurnChannelFixture.GhostDeclaredRoot != wrapper && TurnChannelFixture.GhostDeclaredRoot.AssetGuid == wrapper.AssetGuid,
                 ["exactDuplicate"] = mode == "provider-v11-duplicate-root",
+                ["registeredUnrelatedRoot"] = unrelated && Blueprint<BlueprintAbility>(TurnChannelFixture.PaladinDonor)
+                    .GetComponent<AbilityVariants>() == null,
                 ["levelBeforePicker"] = owner.Descriptor.Progression.CharacterLevel,
                 ["withoutRealPermission"] = !owner.Descriptor.HasFact(original),
                 ["selection"] = SelectOracleTurn(owner, oracle, true, grant, wrapper),
@@ -137,7 +140,8 @@ namespace KmgLoaderCompatHarness
                 if (choices.Count != 1 || (string)choices[0]["ability"] != action?.Blueprint.AssetGuid)
                     problems.Add("The sole verified replacement did not produce one usable choice.");
             }
-            if (!(bool)row["sameGuidDifferentRequirement"] && !(bool)row["copiedRoot"] && !(bool)row["exactDuplicate"] ||
+            if (!(bool)row["sameGuidDifferentRequirement"] && !(bool)row["copiedRoot"] &&
+                !(bool)row["exactDuplicate"] && !(bool)row["registeredUnrelatedRoot"] ||
                 (bool?)row["withoutRealPermission"] != true ||
                 (bool?)row["selection"]["selected"] != true || action?.IsAvailableForCast != true)
             {

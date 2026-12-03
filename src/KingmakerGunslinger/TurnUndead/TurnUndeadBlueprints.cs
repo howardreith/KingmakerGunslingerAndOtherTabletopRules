@@ -55,6 +55,7 @@ namespace KingmakerGunslinger.TurnUndead
         /// (the donor) and Turn's child that spends the same extra pool. Null otherwise.
         /// </summary>
         internal BlueprintAbility ExtraHarm { get; private set; }
+        internal BlueprintAbility ExtraConstructionDonor { get; private set; }
         internal BlueprintAbility ExtraMenuChild { get; private set; }
 
         /// <summary>
@@ -65,9 +66,10 @@ namespace KingmakerGunslinger.TurnUndead
         internal string DcStatus { get; set; }
         internal bool HasSpendingContract { get; set; } = true;
 
-        internal void AttachExtraRoute(BlueprintAbility harm, BlueprintAbility child)
+        internal void AttachExtraRoute(BlueprintAbility harm, BlueprintAbility payer, BlueprintAbility child)
         {
             ExtraHarm = harm;
+            ExtraConstructionDonor = payer;
             ExtraMenuChild = child;
         }
 
@@ -178,7 +180,6 @@ namespace KingmakerGunslinger.TurnUndead
                 library, TurnUndeadSourceCatalog.SelectiveChannelGuid, "native Selective Channel");
             var stockContracts = StockContracts();
             var sources = new List<TurnUndeadSourceBlueprints>();
-            string extraStatus = "absent";
             foreach (TurnUndeadSourceContract contract in TurnUndeadSourceCatalog.All)
             {
                 var sourceFeature = FindBlueprint<BlueprintFeature>(library, contract.SourceFeatureGuid);
@@ -235,13 +236,10 @@ namespace KingmakerGunslinger.TurnUndead
                 if (direct == null && child == null) RollbackText(undoText);
                 var built = new TurnUndeadSourceBlueprints(contract, sourceFeature, harm, direct, child)
                 { DcStatus = dc.Status, HasSpendingContract = supported, ConstructionDonor = donor };
-                if (contract.Kind == TurnUndeadSourceKind.Paladin && sourceFeature != null && dcClass != null)
-                    extraStatus = RegisterPaladinExtra(library, registry, contract, built, dcClass,
-                        feat, undeadType, fleeing, actionIcon);
                 sources.Add(built);
             }
 
-            var set = new TurnUndeadBlueprintSet(feat, fleeing, sources.ToArray()) { ExtraRouteStatus = extraStatus };
+            var set = new TurnUndeadBlueprintSet(feat, fleeing, sources.ToArray());
             var safeDescription = BlueprintUnitFactAccess.Resolve().GetDescription(feat);
             BindProviders(library, registry, set, discovered, stockContracts, undeadType, selective, actionIcon, safeDescription);
             Validate(set, featIcon);
@@ -324,18 +322,19 @@ namespace KingmakerGunslinger.TurnUndead
 
             var declarations = discovered.ToArray();
             var donors = declarations.Where(route => TryAdmitDonor(library, route, stockContracts)).ToArray();
-            var scopes = donors.Where(route => TryIdentifyGrant(library, route))
-                .GroupBy(route => new { route.Source, route.Donor }).ToArray();
+            var identified = donors.Where(route => TryIdentifyGrant(library, route)).ToArray();
+            var scopes = identified.GroupBy(route => new { route.Source, route.Donor });
             var registryRows = new List<TurnUndeadChannelRoute>();
             var candidates = new List<TurnUndeadChannelRoute>();
             foreach (var scope in scopes)
             {
                 var applicable = DistinctDeclarations(scope.Where(route => HasValidRequirements(library, route))).ToArray();
                 registryRows.AddRange(applicable.Where(route => route.CotwBaseRegistration));
-                ResolveGrantScopes(library, scope.Select(route => route.DeclaredRoot).Where(root => root != null),
-                    applicable, candidates);
+                ResolveGrantScopes(library, scope.Select(route => route.DeclaredRoot), applicable, candidates);
             }
-            AddVerifiedGrantPaths(library, declarations, donors, candidates, stockContracts);
+            AddVerifiedGrantPaths(library, identified, donors, candidates, stockContracts);
+            set.ExtraRouteStatus = RegisterPaladinExtra(library, registry, set, paladin, candidates, stockContracts,
+                undeadType, icon);
             var pairs = FindDonorPairs(library, registryRows, candidates, set.Sources);
             foreach (var path in candidates)
                 if (pairs.TryGetValue(path.ValidatedDonorGuid, out var pair)) path.CapabilityDonorGuid = pair.Harm;
@@ -373,7 +372,7 @@ namespace KingmakerGunslinger.TurnUndead
                 BlueprintAbility releasedWrapper = null;
                 if (IsPaladinExtraDonor(route.Donor) && paladin.ExtraMenuChild != null)
                 {
-                    BindLegacy(route, null, paladin.ExtraMenuChild, paladin.ExtraHarm, safeDescription);
+                    BindLegacy(route, null, paladin.ExtraMenuChild, paladin.ExtraConstructionDonor, safeDescription);
                     // The released placement follows its original admitted capability and can
                     // use the original wrapper through the heal member of that capability.
                     releasedWrapper = route.ReleasedWrapper(paladin.ExtraHarm, paladin.SourceFeature);
@@ -482,8 +481,9 @@ namespace KingmakerGunslinger.TurnUndead
         private static bool TryIdentifyGrant(LibraryScriptableObject library, TurnUndeadChannelRoute route)
         {
             if (IsRegistered(library, route.Source) &&
-                (route.DeclaredRoot == null || IsRegistered(library, route.DeclaredRoot))) return true;
-            ReportUnsupported(route, new InvalidOperationException("The channel source or declared root is not the registered blueprint for its GUID."));
+                (route.DeclaredRoot == null || route.HasVerifiedDeclaredRoot(library))) return true;
+            ReportUnsupported(route, new InvalidOperationException(
+                "The source must be registered and a declared root must be the registered donor or a wrapper for it."));
             return false;
         }
 
@@ -523,10 +523,10 @@ namespace KingmakerGunslinger.TurnUndead
             }
 
             var claimed = new HashSet<BlueprintAbility>(claims);
+            bool hasUnspecified = claimed.Remove(null);
             var unclaimed = acquired.Where(root => !claimed.Contains(root)).ToArray();
             var stale = valid.Where(path => path.DeclaredRoot != null && !acquired.Contains(path.DeclaredRoot))
                 .Select(path => path.DeclaredRoot).Distinct().ToArray();
-            bool hasUnspecified = valid.Any(path => path.DeclaredRoot == null);
             foreach (var path in valid)
             {
                 var root = path.DeclaredRoot;
@@ -536,10 +536,10 @@ namespace KingmakerGunslinger.TurnUndead
                 else if (acquired.Contains(root))
                 {
                     owned = new[] { root };
-                    // An unrestricted wrapper can retain additional, undeclared menus on
-                    // its own feature. A separately declared root always keeps its scope.
-                    if (root != path.Donor && path.RequiredFacts.Length == 0 && claimed.Count == 1 && !hasUnspecified)
-                        owned = owned.Concat(unclaimed.Where(extra => extra != path.Donor));
+                    // An unrestricted live declaration can also cover exact, unclaimed
+                    // AddFacts edges. Leave named reservations and stale replacement claims intact.
+                    if (path.RequiredFacts.Length == 0 && stale.Length == 0 && !hasUnspecified)
+                        owned = owned.Concat(unclaimed);
                 }
                 else
                     owned = !hasUnspecified && stale.Length == 1 && unclaimed.Length == 1
@@ -601,9 +601,7 @@ namespace KingmakerGunslinger.TurnUndead
             BlueprintAbility[] CurrentRoots(TurnUndeadChannelRoute row)
             {
                 if (candidates.Contains(row)) return row.NativePermissionRoots.ToArray();
-                var moved = pathsByDonor[row.Donor].SelectMany(path => path.NativePermissionRoots).ToArray();
-                return moved.Length != 0 ? moved : row.HasVerifiedDeclaredRoot(library)
-                    ? new[] { HistoricalRoot(row) } : Array.Empty<BlueprintAbility>();
+                return pathsByDonor[row.Donor].SelectMany(path => path.NativePermissionRoots).Distinct().ToArray();
             }
 
             // Registry roles describe identities even if no current feature grants one of them.
@@ -616,8 +614,9 @@ namespace KingmakerGunslinger.TurnUndead
                 foreach (var heal in cohort.Where(row => !row.PositiveHarm))
                     foreach (var harm in harms.Where(row => row.Donor != heal.Donor && SamePermissions(heal.Donor, row.Donor)))
                     {
-                        if (heal.HasVerifiedDeclaredRoot(library) && harm.HasVerifiedDeclaredRoot(library) &&
-                            SamePermissions(HistoricalRoot(heal), HistoricalRoot(harm)))
+                        // Exact registered roots establish possible saved identities. The
+                        // mutable native permissions on those roots govern current casts.
+                        if (heal.HasVerifiedDeclaredRoot(library) && harm.HasVerifiedDeclaredRoot(library))
                         {
                             AddOption(historyOptions, heal.ValidatedDonorGuid, harm.ValidatedDonorGuid);
                             AddOption(historyOptions, harm.ValidatedDonorGuid, heal.ValidatedDonorGuid);
@@ -626,9 +625,7 @@ namespace KingmakerGunslinger.TurnUndead
 
                         var healRoots = CurrentRoots(heal);
                         var harmRoots = CurrentRoots(harm);
-                        if (healRoots.Length == 0 || harmRoots.Length == 0 ||
-                            !healRoots.All(left => harmRoots.Any(right => SamePermissions(left, right))) ||
-                            !harmRoots.All(right => healRoots.Any(left => SamePermissions(left, right)))) continue;
+                        if (!healRoots.Any(left => harmRoots.Any(right => SamePermissions(left, right)))) continue;
                         AddOption(currentOptions, heal.ValidatedDonorGuid, harm.ValidatedDonorGuid);
                         AddOption(currentOptions, harm.ValidatedDonorGuid, heal.ValidatedDonorGuid);
                     }
@@ -727,8 +724,8 @@ namespace KingmakerGunslinger.TurnUndead
                     .Where(ability => ability != null && byDonor.ContainsKey(ability)).Distinct()
                     .Select(ability => byDonor[ability]))
                 {
-                    // A declaration governs that exact donor on that feature, including a rejected
-                    // declaration. Its counterpart still needs its own verified acquisition edge.
+                    // An identifiable declaration reserves its scope even if its requirements
+                    // were rejected. Infer only where no such declaration governs these edges.
                     if (declarations.Any(path => path.Source == feature && path.Donor == knownPath.Donor)) continue;
                     var alias = new TurnUndeadChannelRoute(feature, knownPath.Donor, null, null)
                     {
@@ -882,71 +879,64 @@ namespace KingmakerGunslinger.TurnUndead
                 ";child=" + channel.Child?.AssetGuid);
         }
 
-        /// <summary>
-        /// The CotW paladin extra-channel route: present only when Call of the Wild defines both its
-        /// extra harm channel and pool. A defined but drifted route is skipped and reported; it never
-        /// blocks the four native sources.
-        /// </summary>
         private static string RegisterPaladinExtra(LibraryScriptableObject library, BlueprintRegistry registry,
-            TurnUndeadSourceContract contract, TurnUndeadSourceBlueprints paladin, BlueprintCharacterClass dcClass,
-            BlueprintFeature feat, BlueprintFeature undeadType, BlueprintBuff fleeing, Sprite actionIcon)
+            TurnUndeadBlueprintSet set, TurnUndeadSourceBlueprints paladin,
+            IEnumerable<TurnUndeadChannelRoute> candidates,
+            IReadOnlyDictionary<string, TurnUndeadSourceContract> stockContracts, BlueprintFeature undeadType, Sprite icon)
         {
-            BlueprintScriptableObject harmValue, resourceValue;
-            library.BlueprintsByAssetId.TryGetValue(TurnUndeadSourceCatalog.PaladinExtraHarmGuid, out harmValue);
-            library.BlueprintsByAssetId.TryGetValue(TurnUndeadSourceCatalog.PaladinExtraResourceGuid, out resourceValue);
-            if (harmValue == null && resourceValue == null) return "absent";
-            return BuildPaladinExtra(contract, paladin, harmValue as BlueprintAbility, resourceValue as BlueprintAbilityResource,
-                dcClass, feat, undeadType, fleeing, actionIcon,
-                factory => registry.Register<BlueprintAbility>(TurnUndeadSourceCatalog.PaladinExtraMenuChildSymbol, factory));
-        }
+            var harm = FindBlueprint<BlueprintAbility>(library, TurnUndeadSourceCatalog.PaladinExtraHarmGuid);
+            var pool = FindBlueprint<BlueprintAbilityResource>(library, TurnUndeadSourceCatalog.PaladinExtraResourceGuid);
+            if (harm == null && pool == null) return "absent";
 
-        /// <summary>
-        /// Builds the CotW paladin extra-channel child inside its own failure boundary: any drift in the
-        /// donor's payment, alignment, targeting, selective structure or DC calculator, a constructed child
-        /// that fails the per-source ability validation or whose DC progression differs from the ordinary paladin route's, or a failure while
-        /// constructing or registering the child, leaves the route unavailable and reported
-        /// (cotw.extra-route-unavailable) and returns normally, so the core Turn identities registered
-        /// before it are never rolled back. The child is validated inside the registry factory, which runs
-        /// before the registry changes the library, so a rejected child is never registered, attached or
-        /// placed; this method owns every object it constructed until the registry accepts it and destroys
-        /// them on failure, leaving the donor's components untouched. Registration and the harness use this
-        /// same method.
-        /// </summary>
-        internal static string BuildPaladinExtra(TurnUndeadSourceContract contract, TurnUndeadSourceBlueprints paladin,
-            BlueprintAbility harm, BlueprintAbilityResource resource, BlueprintCharacterClass dcClass,
-            BlueprintFeature feat, BlueprintFeature undeadType, BlueprintBuff fleeing, Sprite actionIcon,
-            Func<Func<BlueprintAbility>, BlueprintAbility> register)
-        {
-            string drift;
+            var payer = new TurnUndeadChannelRoute(null, harm, null, null);
+            if (harm == null || !TryAdmitDonor(library, payer, stockContracts))
+            {
+                // The released child belongs to the original Extra wrapper. Its verified
+                // heal member may supply the construction contract even if harm cannot pay.
+                payer = candidates.FirstOrDefault(path =>
+                    path.ValidatedDonorGuid == TurnUndeadSourceCatalog.PaladinExtraHealGuid &&
+                    path.Payment.RequiredResource == pool && path.OwnWrappers.Contains(harm?.Parent));
+            }
+
+            if (payer == null)
+            {
+                const string drift = "No supported payer for the released Extra Channel child.";
+                TurnUndeadDiagnostics.Warning("cotw.extra-route-unavailable", drift);
+                return "drift: " + drift;
+            }
+
             BlueprintAbility produced = null;
             var undo = new List<Action>();
+            var donor = payer.Donor;
+            var contract = paladin.Contract;
+            var dcClass = payer.StockDcClass;
+            int checkpoint = registry.RegisteredCount;
             try
             {
-                TurnUndeadDcPlan dc = PlanExtraCalculator(contract, harm, resource, paladin.NativeHarm, dcClass);
-                var payment = ReadPayment(harm);
-                var route = new TurnUndeadRoute("PaladinExtra", "Paladin, Extra Channel", harm, resource,
+                var dc = PlanExtraCalculator(contract, donor, pool, paladin.NativeHarm, dcClass);
+                var payment = payer.Payment;
+                var route = new TurnUndeadRoute("PaladinExtra", "Paladin, Extra Channel", donor, pool,
                     payment.Amount, DescribeShippedPayment(contract, payment), undoText: undo);
-                BlueprintAbility child = register(() =>
+                var child = registry.Register<BlueprintAbility>(TurnUndeadSourceCatalog.PaladinExtraMenuChildSymbol, () =>
                 {
-                    produced = CreateAbility(contract, route, dc,
-                        dcClass, paladin.SourceFeature, feat, undeadType, fleeing, actionIcon, true);
-                    ValidateAbility(contract, produced, harm, TurnUndeadSourceCatalog.PaladinExtraResourceGuid,
-                        payment.Amount, fleeing, actionIcon);
+                    produced = CreateAbility(contract, route, dc, dcClass, paladin.SourceFeature,
+                        set.Feat, undeadType, set.Fleeing, icon, true);
+                    ValidateAbility(contract, produced, donor, TurnUndeadSourceCatalog.PaladinExtraResourceGuid,
+                        payment.Amount, set.Fleeing, icon);
                     return produced;
                 });
-                paladin.AttachExtraRoute(harm, child);
+                paladin.AttachExtraRoute(harm, donor, child);
                 return "present";
             }
             catch (Exception exception)
             {
-                drift = exception.GetType().Name + ": " + exception.Message;
-                if (produced != null) DestroyConstructed(produced, harm);
+                registry.RollbackTo(checkpoint);
+                if (produced != null) DestroyConstructed(produced, donor);
                 RollbackText(undo);
+                string drift = exception.GetType().Name + ": " + exception.Message;
+                TurnUndeadDiagnostics.Warning("cotw.extra-route-unavailable", donor.AssetGuid + ": " + drift);
+                return "drift: " + drift;
             }
-            TurnUndeadDiagnostics.Warning("cotw.extra-route-unavailable",
-                "Call of the Wild's paladin extra-channel route was not given a Turn Undead action (" +
-                (harm == null ? "no extra harm" : harm.name) + "): " + drift + ". The four native sources are unaffected.");
-            return "drift: " + drift;
         }
 
         private static TurnUndeadDcPlan PlanExtraCalculator(TurnUndeadSourceContract contract,

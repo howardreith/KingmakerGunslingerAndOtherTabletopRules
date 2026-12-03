@@ -235,7 +235,7 @@ namespace KmgLoaderCompatHarness
             var heal = Blueprint<BlueprintAbility>(TurnChannelFixture.ClericHeal);
             var harm = Blueprint<BlueprintAbility>(TurnChannelFixture.ClericHarm);
             var pool = heal.GetComponent<AbilityResourceLogic>().RequiredResource;
-            if (mode.StartsWith("provider-v11-extra-", StringComparison.Ordinal))
+            if (mode.StartsWith("provider-v11-extra-", StringComparison.Ordinal) || mode == "provider-v12-extra-read")
             {
                 var extraHarm = Blueprint<BlueprintAbility>(CotwPaladinExtraHarm);
                 var extraPool = Blueprint<BlueprintAbilityResource>(CotwPaladinExtraResource);
@@ -357,7 +357,7 @@ namespace KmgLoaderCompatHarness
                 row["root"] = blueprint?.Parent?.AssetGuid;
                 row["available"] = action?.IsAvailableForCast;
                 int savedUses = extra ? 1 : 3;
-                if (action?.IsAvailableForCast != true || blueprint.Parent != contract.Parent || capacity < savedUses)
+                if (action?.IsAvailableForCast != true || blueprint.Parent != contract.Parent || capacity <= savedUses)
                 {
                     problems.Add("The prior producer did not provide the requested usable pin and funded original pool.");
                     yield break;
@@ -406,7 +406,8 @@ namespace KmgLoaderCompatHarness
             bool anyAlternatives = mode == "provider-v9-unlisted-payment-read" || mode == "provider-v9-unlisted-required-copy-read";
             if (anyAlternatives) hero.Descriptor.AddFact(Blueprint<BlueprintFeature>(TurnChannelFixture.AnyFactA));
             var rawSlots = Member(hero.UISettings, "Slots") as MechanicActionBarSlot[];
-            var savedSlots = (mode == "provider-v9-unlisted-solo-read" || mode == "provider-v11-unlisted-api-read") && rawSlots?.Length > TurnPinSlot + 1
+            bool apiPair = mode.Contains("unlisted-api");
+            var savedSlots = (mode == "provider-v9-unlisted-solo-read" || apiPair) && rawSlots?.Length > TurnPinSlot + 1
                 ? new JArray(rawSlots.Skip(TurnPinSlot).Take(2).Select(slot =>
                 {
                     var data = (slot as MechanicActionBarSlotAbility)?.Ability;
@@ -425,13 +426,14 @@ namespace KmgLoaderCompatHarness
                 ["visible"] = before, ["menus"] = menus };
             if (savedSlots != null) row["slotsBeforeObservation"] = savedSlots;
             result["roundEightRead"] = row;
-            if (mode == "provider-v11-unlisted-api-read")
+            if (apiPair)
             {
                 foreach (var step in ReadExplicitPairPins(hero, pin?.Ability, contract.Pool, contract.Identity, contract.Parent, row))
                     yield return step;
                 yield break;
             }
-            bool extraOnly = mode == "provider-v11-extra-read";
+            bool extraHarmUnfunded = mode == "provider-v12-extra-read";
+            bool extraOnly = mode == "provider-v11-extra-read" || extraHarmUnfunded;
             bool unplaced = mode == "provider-v10-unplaced-pin-read";
             bool parentMatches = mode == "provider-v9-later-wrapper-read" || unplaced
                 ? pin?.Ability?.ConvertedFrom?.Blueprint == contract.Parent : pin?.Ability?.Blueprint?.Parent == contract.Parent;
@@ -571,12 +573,33 @@ namespace KmgLoaderCompatHarness
                 var nativeHeal = Blueprint<BlueprintAbility>(TurnChannelFixture.PaladinExtraHeal);
                 var variants = contract.Parent.GetComponent<AbilityVariants>().Variants;
                 row["layOnHandsBefore"] = hero.Descriptor.Resources.GetResourceAmount(ordinaryPool);
-                row["nativePaymentsPresent"] = nativeHarm.GetComponent<AbilityResourceLogic>()?.RequiredResource == contract.Pool &&
-                    nativeHeal.GetComponent<AbilityResourceLogic>()?.RequiredResource == contract.Pool;
-                row["healRetained"] = variants.Contains(nativeHeal) && !variants.Contains(nativeHarm);
-                if (!(bool)row["nativePaymentsPresent"] || !(bool)row["healRetained"] ||
+                var harmPayment = nativeHarm.GetComponent<AbilityResourceLogic>();
+                row["nativeHarmPayment"] = harmPayment?.RequiredResource?.AssetGuid;
+                row["nativeHealPayment"] = nativeHeal.GetComponent<AbilityResourceLogic>()?.RequiredResource?.AssetGuid;
+                row["nativeHarmVariantRetained"] = variants.Contains(nativeHarm);
+                row["healRetained"] = variants.Contains(nativeHeal);
+                if ((string)row["nativeHealPayment"] != contract.Pool.AssetGuid || !(bool)row["healRetained"] ||
+                    (bool)row["nativeHarmVariantRetained"] != extraHarmUnfunded ||
+                    (extraHarmUnfunded ? harmPayment != null : harmPayment?.RequiredResource != contract.Pool) ||
                     (int)row["layOnHandsBefore"] <= 0 || (string)before[0]["ability"] != contract.Identity)
-                    problems.Add("The Extra reader did not isolate loss of the original harm variant.");
+                    problems.Add("The Extra reader did not isolate the intended change to the original harm payer.");
+            }
+            if (mode == "provider-v12-unlisted-dormant-third-read")
+            {
+                var third = Blueprint<BlueprintAbility>(TurnChannelFixture.UnlistedIndependent);
+                row["thirdDonor"] = third.AssetGuid;
+                row["thirdRootDormant"] = third.Parent != null && hero.Descriptor.Abilities.GetAbility(third.Parent) == null &&
+                    hero.Descriptor.Abilities.GetAbility(third) == null;
+                if (!(bool)row["thirdRootDormant"]) problems.Add("The third declaration was not dormant.");
+            }
+            if (mode == "provider-v12-unlisted-harm-gate-read")
+            {
+                var harmWrapper = Blueprint<BlueprintAbility>(TurnChannelFixture.UnlistedHarmWrapper);
+                var learned = hero.Descriptor.Abilities.GetAbility(harmWrapper);
+                row["harmRootLearned"] = learned != null;
+                row["harmVisibilityDenied"] = learned?.Data.IsVisible() == false;
+                if (!(bool)row["harmRootLearned"] || !(bool)row["harmVisibilityDenied"])
+                    problems.Add("The original acquired harm wrapper did not enforce its new visibility requirement.");
             }
             if (unplaced)
             {
@@ -588,6 +611,18 @@ namespace KmgLoaderCompatHarness
                 row["ordinaryWill"] = target.Stats.SaveWill.ModifiedValue;
             }
             yield return null;
+            if (extraHarmUnfunded || mode == "provider-v12-unlisted-harm-gate-read")
+            {
+                var learned = hero.Descriptor.Abilities.GetAbility(contract.Parent);
+                bool hidden = learned.Hidden;
+                try
+                {
+                    learned.Hidden = true;
+                    foreach (var step in ObserveDeniedTurn(hero, pin.Ability, target, contract.Pool, row, "deniedWithSurvivingRootHidden"))
+                        yield return step;
+                }
+                finally { learned.Hidden = hidden; }
+            }
             foreach (var step in CastAndRecordDc(hero, pin.Ability, target, EffectiveChannelDc(donor), contract.Pool, row, "cast", cost))
                 yield return step;
             if (extraOnly)
