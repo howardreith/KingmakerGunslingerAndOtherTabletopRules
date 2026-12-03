@@ -540,6 +540,7 @@ namespace KingmakerGunslinger.TurnUndead
             var publicWrapper = hasUnnamedDeclaration && !unclaimed.Contains(representative.Donor) &&
                 unclaimed.Contains(representative.Donor.Parent) ? representative.Donor.Parent : null;
             var replacementWrappers = unclaimed.Where(root => root != representative.Donor && root != publicWrapper).ToArray();
+            bool hasVerifiedReplacement = moveNamedScope && (!hasUnnamedDeclaration || replacementWrappers.Length == 1);
             var residual = reserveReplacements ? unclaimed.Except(replacementWrappers).ToArray() : unclaimed;
             foreach (var path in valid)
             {
@@ -550,7 +551,7 @@ namespace KingmakerGunslinger.TurnUndead
                 else if (acquired.Contains(root))
                     owned = new[] { root };
                 else
-                    owned = moveNamedScope && staleRoots.Contains(root) ? replacementWrappers : Array.Empty<BlueprintAbility>();
+                    owned = hasVerifiedReplacement && staleRoots.Contains(root) ? replacementWrappers : Array.Empty<BlueprintAbility>();
                 var resolved = owned.ToArray();
                 if (resolved.Length == 0)
                 {
