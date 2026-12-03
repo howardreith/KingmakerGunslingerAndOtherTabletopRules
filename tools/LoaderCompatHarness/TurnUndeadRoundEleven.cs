@@ -259,7 +259,11 @@ namespace KmgLoaderCompatHarness
             if (roundElevenMode == "provider-v21-unlisted-api-secondary-direct-heal-read")
             {
                 RemoveGrant(source, heal, heal.Parent);
-                var secondaryHeal = AddGrant(library, MovedUnlistedHarmSource, source, heal);
+                // Match the archived secondary feature's component layout. AddGrant's
+                // normal paid-ability shortcut would introduce a second resource component.
+                var secondaryHeal = AddGrant(library, MovedUnlistedHarmSource, source);
+                secondaryHeal.GetComponent<AddFacts>().Facts = new BlueprintUnitFact[] { heal };
+                heal.Parent = null;
                 GrantFixturePool(secondaryHeal, heal.GetComponent<AbilityResourceLogic>().RequiredResource);
                 var healPermission = Add(library, ScriptableObject.CreateInstance<BlueprintFeature>(), ReviewPermission);
                 RegisterProviderWithRequirements(secondaryHeal, heal, healPermission);
@@ -894,11 +898,19 @@ namespace KmgLoaderCompatHarness
             var directPin = (hero.UISettings.GetSlot(TurnPinSlot + 1, hero) as MechanicActionBarSlotAbility)?.Ability;
             var learnedHeal = hero.Descriptor.Abilities.GetAbility(heal);
             var learnedHarm = hero.Descriptor.Abilities.GetAbility(harmWrapper);
+            var secondaryFact = hero.Descriptor.GetFact(secondary);
+            var grant = secondaryFact?.SelectComponents<AddFacts>().SingleOrDefault();
+            var applied = grant == null ? null : AccessTools.Field(typeof(AddFacts), "m_AppliedFacts").GetValue(grant) as IEnumerable<Fact>;
             row["directPin"] = directPin?.Blueprint.AssetGuid;
             row["harmPin"] = child?.Blueprint.AssetGuid;
-            row["secondaryDirectOwned"] = hero.Descriptor.HasFact(secondary) && learnedHeal?.Active == true &&
-                secondary.GetComponents<AddFacts>().Any(grant => grant.Facts.Contains(heal));
-            row["oldHealWrapperGone"] = hero.Descriptor.Abilities.GetAbility(heal.Parent)?.Active != true;
+            row["secondaryFactActive"] = secondaryFact?.Active == true;
+            row["secondaryDeclaredRoots"] = new JArray(grant?.Facts.Select(fact => fact.AssetGuid) ?? Array.Empty<string>());
+            row["secondaryAppliedRoots"] = new JArray(applied?.Select(fact => fact?.Blueprint?.AssetGuid) ?? Array.Empty<string>());
+            row["secondaryDirectLearned"] = learnedHeal?.Active == true;
+            row["secondaryDirectOwned"] = secondaryFact?.Active == true && learnedHeal?.Active == true &&
+                grant?.Facts.Contains(heal) == true && applied?.Any(fact => ReferenceEquals(fact, learnedHeal)) == true;
+            var previousWrapper = Blueprint<BlueprintAbility>(TurnChannelFixture.UnlistedHealWrapper);
+            row["oldHealWrapperGone"] = hero.Descriptor.Abilities.GetAbility(previousWrapper)?.Active != true;
             row["secondaryPermissionInitiallyAbsent"] = !hero.Descriptor.HasFact(permission);
             if (directPin?.Blueprint.AssetGuid != DeriveWitnessForm(harm, pool, null) ||
                 child?.Blueprint.AssetGuid != DeriveWitnessForm(harm, pool, harmWrapper) || learnedHarm?.Active != true ||
