@@ -326,3 +326,7 @@ The original face, mesh, albedo, native chain and visual review evidence remain 
 | R7-F7 | The earlier panel failure kept the original control surface unchanged. The correction separately attempts marker release if the native panel has changed, preserves both failures, and checks exact selected-handler identity before removing the request-owned Dialog. |
 
 [Native results](native-kyton-round8-correction-controls.json) · [Strict build, harness and protected-host receipts](kyton-closure-qualification-receipts.json). Intentional request failures retain those verdicts. Art and native capture producers are unchanged.
+
+## Ordinary foreground teardown qualification
+
+The completed work and each inherited finding cue are in the [E1–E3 criterion evidence](ordinary-kyton-criterion-evidence.md). The [guarded receipts](native-kyton-ordinary-teardown.json) bind 18 control executions to the same strict package, loaded DLL, complete pinned harness, runner and per-launch save-free fixture. Fifteen induced interruptions retain request FAIL. Three same-world controls passed. Each request delivered one terminal result and verified enclosing host protection. The loaded world settled within the runner in 14 controls. Four negative controls retained a disallowed reset condition in the disposable process. Both isolated copies were retired after their guards settled. The existing face art and matched captures retain their original producers.
