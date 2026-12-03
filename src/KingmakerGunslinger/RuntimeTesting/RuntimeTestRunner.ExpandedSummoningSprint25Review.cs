@@ -958,23 +958,44 @@ namespace KingmakerGunslinger.RuntimeTesting
         {
             var game = fixture.IntakeGame;
             var original = game.SelectedAbilityHandler;
-            var stack = KytonModeStack(game).ToArray();
             var foreign = new Kingmaker.Controllers.Clicks.Handlers.ClickWithSelectedAbilityHandler();
-            fixture.KytonBeforeDestroyerAdmission = () =>
+            fixture.KytonBeforeDeferredDestroyerAdmission = () =>
             {
+                var stack = KytonModeStack(game).ToArray();
+                bool pause = game.IsPaused;
+                int actions = clock.ActionsEntered, movement = clock.MovementTicks, actors = clock.ActorTickEntries;
+                bool alreadySettled = ReferenceEquals(game.SelectedAbilityHandler, original) &&
+                    fixture.KytonDeferredClockRestored && clock.HooksReleased && !clock.PulseModePending;
                 SetExactProperty(game, nameof(Game.SelectedAbilityHandler), foreign);
-                _kytonAfterBlockedRecoveryPoll = () =>
+                int blockedPolls = 0;
+                void ObserveBlockedRecovery()
                 {
-                    bool held = ReferenceEquals(game.SelectedAbilityHandler, foreign) && KytonModeStack(game).SequenceEqual(stack) &&
-                        clock.Pulses == completedPulses && clock.HooksReleased && !clock.PulseModePending &&
-                        fixture.KytonDeferredClockRestored && fixture.DestroyerOwnershipLost;
-                    Sprint25Check("kyton-final-retirement-foreign-input-retained", held, new JObject {
-                        ["inputAndModePreserved"] = held, ["clockSettledAndInert"] = fixture.KytonDeferredClockRestored &&
-                            !clock.PulseModePending && clock.Pulses == completedPulses },
-                        "A second takeover at the final retirement leaves the already settled clock inert.");
-                    if (ReferenceEquals(game.SelectedAbilityHandler, foreign))
-                        SetExactProperty(game, nameof(Game.SelectedAbilityHandler), original);
-                };
+                    if (++blockedPolls == 1)
+                    {
+                        _kytonAfterBlockedRecoveryPoll = ObserveBlockedRecovery;
+                        return;
+                    }
+                    try
+                    {
+                        bool inert = clock.Pulses == completedPulses && actions == clock.ActionsEntered &&
+                            movement == clock.MovementTicks && actors == clock.ActorTickEntries &&
+                            fixture.KytonDeferredClockRestored && !clock.PulseModePending;
+                        bool held = ReferenceEquals(game.SelectedAbilityHandler, foreign) &&
+                            KytonModeStack(game).SequenceEqual(stack) && game.IsPaused == pause &&
+                            fixture.DestroyerOwnershipLost;
+                        Sprint25Check("kyton-final-retirement-foreign-input-retained",
+                            alreadySettled && held && inert, new JObject {
+                            ["inputAndModePreserved"] = held, ["clockSettledAndInert"] = alreadySettled && inert,
+                            ["blockedRecoveryPolls"] = blockedPolls },
+                            "A second takeover at final retirement leaves the settled clock inert through the next recovery update.");
+                    }
+                    finally
+                    {
+                        if (ReferenceEquals(game.SelectedAbilityHandler, foreign))
+                            SetExactProperty(game, nameof(Game.SelectedAbilityHandler), original);
+                    }
+                }
+                _kytonAfterBlockedRecoveryPoll = ObserveBlockedRecovery;
             };
         }
 
@@ -1623,12 +1644,14 @@ namespace KingmakerGunslinger.RuntimeTesting
 
         private bool RetireDeferredKytonFixture(ExpandedSummoningCorrectionFixture fixture)
         {
-            if (fixture.KytonBeforeDestroyerAdmission == null)
+            var observe = fixture.KytonBeforeDeferredDestroyerAdmission;
+            fixture.KytonBeforeDeferredDestroyerAdmission = null;
+            if (observe == null)
             {
                 EndExpandedSummoningCorrectionFixture(fixture, out bool cleaned);
                 return cleaned;
             }
-            bool result = false;
+            bool result = false, actionReached = false;
             int ticks = 0;
             WithKytonTeardownObservation(() =>
             {
@@ -1636,10 +1659,15 @@ namespace KingmakerGunslinger.RuntimeTesting
                 {
                     if (ReferenceEquals(destroyer, fixture.IntakeGame.EntityDestroyer)) ticks++;
                 };
-                EndExpandedSummoningCorrectionFixture(fixture, out result);
-                Sprint25Check("kyton-final-destroyer-refused", !result && fixture.DestroyerOwnershipLost &&
-                    fixture.KytonBeforeDestroyerAdmission == null && ticks == 0,
-                    new JObject { ["actionReached"] = fixture.KytonBeforeDestroyerAdmission == null,
+                EndExpandedSummoningCorrectionFixture(fixture, out result, beforeDestroyerAdmission: () =>
+                {
+                    if (actionReached) return;
+                    actionReached = true;
+                    observe();
+                });
+                Sprint25Check("kyton-final-destroyer-refused",
+                    !result && fixture.DestroyerOwnershipLost && actionReached && ticks == 0,
+                    new JObject { ["actionReached"] = actionReached,
                         ["nativeDestroyerTicks"] = ticks, ["ownershipLost"] = fixture.DestroyerOwnershipLost },
                     "The ordinary final destroyer check refuses the new input takeover before ticking native destruction.");
             }, released => Sprint25Check("kyton-final-destroyer-observer-released", released,

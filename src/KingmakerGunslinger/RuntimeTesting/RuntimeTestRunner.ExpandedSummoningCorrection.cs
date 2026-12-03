@@ -100,7 +100,7 @@ namespace KingmakerGunslinger.RuntimeTesting
             internal bool KytonLeaseInputControlReady;
             internal Func<bool> ComparisonTeardownModeCurrent;
             internal Action KytonRestorePhasePause;
-            internal Action KytonBeforeDestroyerAdmission;
+            internal Action KytonBeforeDeferredDestroyerAdmission;
             internal bool KytonDeferredClockRestored;
             internal Func<bool> RestoreKytonControlIntake;
             internal UnitEntityData Sprint32GroupedAnchor;
@@ -331,7 +331,8 @@ namespace KingmakerGunslinger.RuntimeTesting
         }
 
         private void EndExpandedSummoningCorrectionFixture(
-            ExpandedSummoningCorrectionFixture fixture, out bool cleaned, bool partial = false)
+            ExpandedSummoningCorrectionFixture fixture, out bool cleaned, bool partial = false,
+            Action beforeDestroyerAdmission = null)
         {
             cleaned = false;
             if (fixture == null) return;
@@ -438,7 +439,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                         fixture.KytonRetiredSummons.Count != 0 || fixture.KytonOwnedEffects.Count != 0))
                     {
                         DrainExpandedSummoningDestroyQueue(fixture.SceneEntities, fixture.KytonSceneBefore,
-                            () => TryTickKytonFixtureDestroyer(fixture),
+                            () => TryTickKytonFixtureDestroyer(fixture, beforeDestroyerAdmission),
                             value => value is AreaEffectEntityData effect &&
                                 (fixture.KytonOwnedEffects.Contains(effect) || KytonFixtureOwnsEffect(fixture, effect)));
                     }
@@ -581,11 +582,10 @@ namespace KingmakerGunslinger.RuntimeTesting
                 fixture.IntakePlayer.Party.Any(unit => ReferenceEquals(unit, fixture.IntakeAnchor));
         }
 
-        private static bool TryTickKytonFixtureDestroyer(ExpandedSummoningCorrectionFixture fixture)
+        private static bool TryTickKytonFixtureDestroyer(ExpandedSummoningCorrectionFixture fixture,
+            Action beforeAdmission = null)
         {
-            var observe = fixture.KytonBeforeDestroyerAdmission;
-            fixture.KytonBeforeDestroyerAdmission = null;
-            observe?.Invoke();
+            if (beforeAdmission != null && CanUseKytonFixtureWorld(fixture)) beforeAdmission();
             return ExpandedSummoningNativeProfilePolicy.TickFixtureDestroyer(
                 () => CanUseKytonFixtureWorld(fixture), fixture.IntakeGame.EntityDestroyer.Tick);
         }
