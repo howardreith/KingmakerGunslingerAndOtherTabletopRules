@@ -69,6 +69,8 @@ namespace KmgLoaderCompatHarness
                 case "provider-v20-reparented-wrapper":
                 case "provider-v20-reparented-wrapper-with-direct":
                 case "provider-v21-wrapper-also-declared-by-unowned-feature":
+                case "provider-v25-unlisted-base-required-secondary-wrappers":
+                case "provider-v25-unlisted-base-donor-named-secondary-wrappers":
                 case "provider-v24-spirit-warden-reparented-wrapper":
                 case "provider-v23-reparented-wrapper-before-public-with-direct":
                 case "provider-v22-wrapper-on-unowned-paired-feature":
@@ -128,6 +130,11 @@ namespace KmgLoaderCompatHarness
                 case "provider-v24-unlisted-rejected-harm-donor-named-heal-read":
                 case "provider-v24-unlisted-rejected-harm-shared-direct-read":
                 case "provider-v24-unlisted-moved-public-harm-with-third-read":
+                case "provider-v25-unlisted-shared-wrapper-verified-pair-read":
+                case "provider-v25-unlisted-co-granted-wrapper-verified-pair-read":
+                case "provider-v25-unlisted-ambiguous-independent-read":
+                case "provider-v25-unlisted-retired-slot-spare-root-read":
+                case "provider-v25-unlisted-direct-only-verified-pair-read":
                     InstallRoundElevenPair(__instance);
                     break;
                 case "provider-v11-extra-write":
@@ -149,12 +156,22 @@ namespace KmgLoaderCompatHarness
             if (library.BlueprintsByAssetId.ContainsKey(ScopedWrapper)) return;
             var template = (BlueprintFeature)library.BlueprintsByAssetId[ClericSource];
             bool spiritWarden = roundElevenMode == "provider-v24-spirit-warden-reparented-wrapper";
-            var heal = (BlueprintAbility)library.BlueprintsByAssetId[spiritWarden ? SpiritWardenPositive : OracleHeal];
+            bool unlisted = IsUnlistedSecondaryWrapperControl(roundElevenMode);
+            if (unlisted) InstallUnlistedPair(library);
+            var heal = (BlueprintAbility)library.BlueprintsByAssetId[unlisted ? UnlistedPairHeal :
+                spiritWarden ? SpiritWardenPositive : OracleHeal];
             var nativeParent = spiritWarden ? (BlueprintAbility)library.BlueprintsByAssetId[SpiritWardenOriginalWrapper] : heal.Parent;
             var wrapper = CloneWrapper(library, nativeParent, heal, ScopedWrapper);
             var permission = Add(library, ScriptableObject.CreateInstance<BlueprintFeature>(), ReviewPermission);
             var original = FindCotwEntry(CotwRegistry(), heal, spiritWarden ? "PositiveHarm" : "PositiveHeal");
             var pool = heal.GetComponent<AbilityResourceLogic>().RequiredResource;
+            if (unlisted)
+            {
+                var baseRequirement = Add(library, ScriptableObject.CreateInstance<BlueprintFeature>(), ThirdPermission);
+                EntryField(original, "required_facts").SetValue(original, new BlueprintUnitFact[] { baseRequirement });
+                if (roundElevenMode == "provider-v25-unlisted-base-donor-named-secondary-wrappers")
+                    EntryField(original, "base_ability").SetValue(original, heal);
+            }
             if (roundElevenMode == "provider-v12-unrestricted-grants")
             {
                 var second = CloneWrapper(library, heal.Parent, heal, UnrestrictedSecondWrapper);
@@ -197,7 +214,7 @@ namespace KmgLoaderCompatHarness
 
             bool unownedPaired = roundElevenMode == "provider-v22-wrapper-on-unowned-paired-feature";
             bool unownedDeclaration = unownedPaired || roundElevenMode == "provider-v21-wrapper-also-declared-by-unowned-feature";
-            if (spiritWarden || unownedDeclaration || roundElevenMode == "provider-v19-moved-named-wrapper-keeps-public-parent" ||
+            if (unlisted || spiritWarden || unownedDeclaration || roundElevenMode == "provider-v19-moved-named-wrapper-keeps-public-parent" ||
                 roundElevenMode.StartsWith("provider-v20-reparented-wrapper", StringComparison.Ordinal) ||
                 roundElevenMode == "provider-v23-reparented-wrapper-before-public-with-direct")
             {
@@ -208,7 +225,7 @@ namespace KmgLoaderCompatHarness
                 var source = AddGrant(library, TwoWrappersGrant, template, roots);
                 AppendRegistryEntry(original, heal, wrapper, source, permission);
                 var publicFact = Add(library, ScriptableObject.CreateInstance<BlueprintFeature>(), PublicDirectPermission);
-                if (spiritWarden || roundElevenMode == "provider-v23-reparented-wrapper-before-public-with-direct")
+                if (unlisted || spiritWarden || roundElevenMode == "provider-v23-reparented-wrapper-before-public-with-direct")
                     heal.Parent = replacement;
                 RegisterProviderWithRequirements(source, heal, publicFact);
                 GrantFixturePool(source, pool);
@@ -282,15 +299,60 @@ namespace KmgLoaderCompatHarness
             GrantFixturePool(owner, pool);
         }
 
+        internal static bool IsUnlistedSecondaryWrapperControl(string selection) =>
+            selection == "provider-v25-unlisted-base-required-secondary-wrappers" ||
+            selection == "provider-v25-unlisted-base-donor-named-secondary-wrappers";
+
+        internal static string UnlistedLayout(string selection)
+        {
+            switch (selection)
+            {
+                case "provider-v25-unlisted-shared-wrapper-verified-pair-read":
+                case "provider-v25-unlisted-ambiguous-independent-read":
+                    return "provider-v19-unlisted-shared-wrapper-third-registry-gate-read";
+                case "provider-v25-unlisted-co-granted-wrapper-verified-pair-read":
+                    return "provider-v21-unlisted-co-granted-native-wrapper-third-read";
+                case "provider-v25-unlisted-retired-slot-spare-root-read":
+                    return "provider-v24-unlisted-third-pin-read";
+                case "provider-v25-unlisted-direct-only-verified-pair-read":
+                    return "provider-v24-unlisted-direct-only-dormant-read";
+                default:
+                    return selection;
+            }
+        }
+
+        private static void RegisterFixtureCounterparts(BlueprintAbility harm, BlueprintAbility heal)
+        {
+            var providerApi = ProductProbes.Entry().Assembly.GetType(
+                "KingmakerGunslinger.TurnUndead.TurnUndeadChannelProviders", true);
+            var declare = providerApi.GetMethod("RegisterCounterparts", System.Reflection.BindingFlags.Static |
+                System.Reflection.BindingFlags.Public);
+            if (declare == null) throw new InvalidOperationException("The provider counterpart contract is unavailable.");
+            declare.Invoke(null, new object[] { harm, heal });
+        }
+
         private static void InstallRoundElevenPair(LibraryScriptableObject library)
         {
             if (library.BlueprintsByAssetId.ContainsKey(UnlistedPairSource)) return;
-            bool api = roundElevenMode.Contains("-api-");
+            string selected = roundElevenMode;
+            string layout = UnlistedLayout(selected);
+            bool api = layout.Contains("-api-");
             InstallUnlistedPair(library, healFirst: api);
             var source = (BlueprintFeature)library.BlueprintsByAssetId[UnlistedPairSource];
             var harm = (BlueprintAbility)library.BlueprintsByAssetId[api ? ApiPairHarm : UnlistedPairHarm];
             var heal = (BlueprintAbility)library.BlueprintsByAssetId[api ? ApiPairHeal : UnlistedPairHeal];
-            if (roundElevenMode == "provider-v23-unlisted-api-secondary-wrapped-heal-read")
+            if (selected == "provider-v25-unlisted-shared-wrapper-verified-pair-read" ||
+                selected == "provider-v25-unlisted-co-granted-wrapper-verified-pair-read" ||
+                selected == "provider-v25-unlisted-retired-slot-spare-root-read" ||
+                selected == "provider-v25-unlisted-direct-only-verified-pair-read")
+                RegisterFixtureCounterparts(harm, heal);
+            if (selected == "provider-v25-unlisted-retired-slot-spare-root-read")
+            {
+                var old = CloneWrapper(library, heal.Parent, heal, ScopedWrapper);
+                var row = FindCotwEntry(CotwRegistry(), heal, "PositiveHeal");
+                EntryField(row, "base_ability").SetValue(row, old);
+            }
+            if (layout == "provider-v23-unlisted-api-secondary-wrapped-heal-read")
             {
                 RemoveGrant(source, heal, heal.Parent);
                 var replacement = CloneWrapper(library, heal.Parent, heal, ThirdWrapper);
@@ -300,10 +362,10 @@ namespace KmgLoaderCompatHarness
                 RegisterProviderWithRequirements(secondaryHeal, heal, healPermission);
                 return;
             }
-            bool rejectedSecondary = roundElevenMode == "provider-v23-unlisted-api-secondary-direct-heal-rejected-read";
+            bool rejectedSecondary = layout == "provider-v23-unlisted-api-secondary-direct-heal-rejected-read";
             bool activeSecondary = rejectedSecondary ||
-                roundElevenMode.StartsWith("provider-v22-unlisted-api-secondary-direct-heal-", StringComparison.Ordinal);
-            if (activeSecondary || roundElevenMode == "provider-v21-unlisted-api-secondary-direct-heal-read")
+                layout.StartsWith("provider-v22-unlisted-api-secondary-direct-heal-", StringComparison.Ordinal);
+            if (activeSecondary || layout == "provider-v21-unlisted-api-secondary-direct-heal-read")
             {
                 RemoveGrant(source, heal, heal.Parent);
                 // Match the archived secondary feature's component layout. AddGrant's
@@ -324,45 +386,45 @@ namespace KmgLoaderCompatHarness
                 RegisterProviderWithRequirements(secondaryHeal, heal, healPermission);
                 return;
             }
-            bool casterOnlyGate = roundElevenMode == "provider-v22-unlisted-native-caster-only-shared-direct-read";
-            bool nativeHardGate = casterOnlyGate || roundElevenMode == "provider-v21-unlisted-native-hard-gate-shared-direct-read";
-            bool donorGatedThird = roundElevenMode == "provider-v23-unlisted-co-granted-native-donor-gate-read" ||
-                roundElevenMode == "provider-v24-unlisted-third-pin-read";
+            bool casterOnlyGate = layout == "provider-v22-unlisted-native-caster-only-shared-direct-read";
+            bool nativeHardGate = casterOnlyGate || layout == "provider-v21-unlisted-native-hard-gate-shared-direct-read";
+            bool donorGatedThird = layout == "provider-v23-unlisted-co-granted-native-donor-gate-read" ||
+                layout == "provider-v24-unlisted-third-pin-read";
             bool coGrantedRegistryHarm = donorGatedThird ||
-                roundElevenMode == "provider-v22-unlisted-co-granted-registry-harm-and-third-read";
-            bool coGrantedThird = coGrantedRegistryHarm || roundElevenMode == "provider-v21-unlisted-co-granted-native-wrapper-third-read";
-            bool mixedThird = roundElevenMode == "provider-v18-unlisted-wrapped-third-and-native-harm-gates-read" ||
-                roundElevenMode == "provider-v19-unlisted-shared-direct-after-divergent-gates-read" || nativeHardGate;
+                layout == "provider-v22-unlisted-co-granted-registry-harm-and-third-read";
+            bool coGrantedThird = coGrantedRegistryHarm || layout == "provider-v21-unlisted-co-granted-native-wrapper-third-read";
+            bool mixedThird = layout == "provider-v18-unlisted-wrapped-third-and-native-harm-gates-read" ||
+                layout == "provider-v19-unlisted-shared-direct-after-divergent-gates-read" || nativeHardGate;
             bool registryHarmWithWrapperThird = coGrantedRegistryHarm ||
-                roundElevenMode == "provider-v20-unlisted-registry-harm-native-wrapper-third-read";
-            bool reciprocal = roundElevenMode == "provider-v20-unlisted-reciprocal-shared-direct-read";
-            bool removeRegistryHarm = roundElevenMode == "provider-v20-unlisted-registry-harm-removed-read";
+                layout == "provider-v20-unlisted-registry-harm-native-wrapper-third-read";
+            bool reciprocal = layout == "provider-v20-unlisted-reciprocal-shared-direct-read";
+            bool removeRegistryHarm = layout == "provider-v20-unlisted-registry-harm-removed-read";
             bool nativeWrapperThird = registryHarmWithWrapperThird || coGrantedThird ||
-                roundElevenMode == "provider-v19-unlisted-learned-third-wrapper-native-gate-read";
-            bool sharedWrapperThird = roundElevenMode == "provider-v19-unlisted-shared-wrapper-third-registry-gate-read" ||
-                roundElevenMode == "provider-v24-unlisted-third-pin-write";
-            if (roundElevenMode == "provider-v19-unlisted-donor-named-heal-surviving-wrapper-read" ||
-                roundElevenMode == "provider-v24-unlisted-rejected-harm-donor-named-heal-read")
+                layout == "provider-v19-unlisted-learned-third-wrapper-native-gate-read";
+            bool sharedWrapperThird = layout == "provider-v19-unlisted-shared-wrapper-third-registry-gate-read" ||
+                layout == "provider-v24-unlisted-third-pin-write";
+            if (layout == "provider-v19-unlisted-donor-named-heal-surviving-wrapper-read" ||
+                layout == "provider-v24-unlisted-rejected-harm-donor-named-heal-read")
             {
                 var declaration = FindCotwEntry(CotwRegistry(), heal, "PositiveHeal");
                 EntryField(declaration, "base_ability").SetValue(declaration, heal);
             }
-            bool twoRejected = roundElevenMode == "provider-v22-unlisted-two-rejected-harm-rows-read";
-            bool separateValidThird = roundElevenMode == "provider-v23-unlisted-rejected-harm-valid-third-read" ||
-                roundElevenMode == "provider-v24-unlisted-rejected-harm-donor-named-heal-read" ||
-                roundElevenMode == "provider-v24-unlisted-rejected-harm-shared-direct-read";
-            bool publiclyMoved = roundElevenMode == "provider-v24-unlisted-moved-public-harm-with-third-read";
+            bool twoRejected = layout == "provider-v22-unlisted-two-rejected-harm-rows-read";
+            bool separateValidThird = layout == "provider-v23-unlisted-rejected-harm-valid-third-read" ||
+                layout == "provider-v24-unlisted-rejected-harm-donor-named-heal-read" ||
+                layout == "provider-v24-unlisted-rejected-harm-shared-direct-read";
+            bool publiclyMoved = layout == "provider-v24-unlisted-moved-public-harm-with-third-read";
             bool wrappedThird = separateValidThird || mixedThird || nativeWrapperThird || sharedWrapperThird || twoRejected ||
-                roundElevenMode == "provider-v18-unlisted-wrapped-third-registry-gate-read" ||
-                roundElevenMode == "provider-v18-unlisted-rejected-wrapped-third-read";
-            bool rejectedThird = twoRejected || roundElevenMode == "provider-v17-unlisted-rejected-third-registry-read" ||
-                roundElevenMode == "provider-v18-unlisted-rejected-wrapped-third-read";
+                layout == "provider-v18-unlisted-wrapped-third-registry-gate-read" ||
+                layout == "provider-v18-unlisted-rejected-wrapped-third-read";
+            bool rejectedThird = twoRejected || layout == "provider-v17-unlisted-rejected-third-registry-read" ||
+                layout == "provider-v18-unlisted-rejected-wrapped-third-read";
             bool thirdRegistryGate = wrappedThird && !nativeWrapperThird || rejectedThird ||
-                roundElevenMode == "provider-v17-unlisted-registry-gated-third-read";
+                layout == "provider-v17-unlisted-registry-gated-third-read";
             bool grantedThird = reciprocal || removeRegistryHarm ||
-                roundElevenMode == "provider-v16-unlisted-harm-requirement-with-third-read" ||
-                publiclyMoved || roundElevenMode == "provider-v16-unlisted-moved-harm-with-third-read" ||
-                roundElevenMode == "provider-v16-unlisted-no-harm-with-third-read" || wrappedThird || thirdRegistryGate;
+                layout == "provider-v16-unlisted-harm-requirement-with-third-read" ||
+                publiclyMoved || layout == "provider-v16-unlisted-moved-harm-with-third-read" ||
+                layout == "provider-v16-unlisted-no-harm-with-third-read" || wrappedThird || thirdRegistryGate;
             if (grantedThird)
                 AddIndependentRegistryDonor(library, UnlistedPairHarm, UnlistedPairSource, UnlistedIndependent,
                     ThirdPermission, registryPermission: thirdRegistryGate && !separateValidThird,
@@ -384,25 +446,25 @@ namespace KmgLoaderCompatHarness
                 }
                 return;
             }
-            bool donorNamedGate = roundElevenMode == "provider-v18-unlisted-donor-named-harm-native-gate-read";
-            if (donorNamedGate || roundElevenMode == "provider-v18-unlisted-donor-named-harm-removed-read")
+            bool donorNamedGate = layout == "provider-v18-unlisted-donor-named-harm-native-gate-read";
+            if (donorNamedGate || layout == "provider-v18-unlisted-donor-named-harm-removed-read")
             {
                 var declaration = FindCotwEntry(CotwRegistry(), harm, "PositiveHarm");
                 EntryField(declaration, "base_ability").SetValue(declaration, harm);
             }
-            if (donorNamedGate || roundElevenMode == "provider-v17-unlisted-native-gated-harm-read")
+            if (donorNamedGate || layout == "provider-v17-unlisted-native-gated-harm-read")
             {
                 var permission = Add(library, ScriptableObject.CreateInstance<BlueprintFeature>(), ThirdPermission);
                 AddChannelVisibilityRequirement(harm, permission);
                 return;
             }
-            bool invalidHarmWithNativeWrapper = twoRejected || separateValidThird || roundElevenMode == "provider-v21-unlisted-rejected-harm-native-wrapper-read";
-            bool solePairGates = roundElevenMode == "provider-v22-unlisted-sole-pair-permissions-differ-read";
+            bool invalidHarmWithNativeWrapper = twoRejected || separateValidThird || layout == "provider-v21-unlisted-rejected-harm-native-wrapper-read";
+            bool solePairGates = layout == "provider-v22-unlisted-sole-pair-permissions-differ-read";
             bool invalidHarmRequirement = invalidHarmWithNativeWrapper ||
-                roundElevenMode == "provider-v16-unlisted-rejected-harm-requirement-read";
+                layout == "provider-v16-unlisted-rejected-harm-requirement-read";
             if (registryHarmWithWrapperThird || reciprocal || removeRegistryHarm || invalidHarmRequirement || solePairGates ||
-                roundElevenMode == "provider-v15-unlisted-harm-requirement-read" ||
-                roundElevenMode == "provider-v16-unlisted-harm-requirement-with-third-read")
+                layout == "provider-v15-unlisted-harm-requirement-read" ||
+                layout == "provider-v16-unlisted-harm-requirement-with-third-read")
             {
                 var required = Add(library, ScriptableObject.CreateInstance<BlueprintFeature>(),
                     grantedThird || solePairGates ? HarmRegistryPermission : ThirdPermission);
@@ -418,10 +480,10 @@ namespace KmgLoaderCompatHarness
                 if (removeRegistryHarm) RemoveGrant(source, harm, harm.Parent);
                 return;
             }
-            bool separateGrant = roundElevenMode == "provider-v15-unlisted-third-other-feature-harm-gate-read";
-            bool noArchivedHealPin = roundElevenMode == "provider-v24-unlisted-direct-only-dormant-read";
-            bool combined = separateGrant || noArchivedHealPin || roundElevenMode == "provider-v14-unlisted-dormant-third-harm-gate-read";
-            if (noArchivedHealPin || roundElevenMode.EndsWith("-harm-gate-read", StringComparison.Ordinal))
+            bool separateGrant = layout == "provider-v15-unlisted-third-other-feature-harm-gate-read";
+            bool noArchivedHealPin = layout == "provider-v24-unlisted-direct-only-dormant-read";
+            bool combined = separateGrant || noArchivedHealPin || layout == "provider-v14-unlisted-dormant-third-harm-gate-read";
+            if (noArchivedHealPin || layout.EndsWith("-harm-gate-read", StringComparison.Ordinal))
             {
                 var permission = Add(library, ScriptableObject.CreateInstance<BlueprintFeature>(), ThirdPermission);
                 AddChannelVisibilityRequirement(harm.Parent, permission);
@@ -434,7 +496,7 @@ namespace KmgLoaderCompatHarness
                 }
                 if (!combined) return;
             }
-            if (roundElevenMode == "provider-v12-unlisted-dormant-third-read" || combined)
+            if (layout == "provider-v12-unlisted-dormant-third-read" || combined)
             {
                 var third = Add(library, UnityEngine.Object.Instantiate(harm), UnlistedIndependent);
                 third.Parent = CloneWrapper(library, harm.Parent, third, ThirdWrapper);
@@ -448,7 +510,7 @@ namespace KmgLoaderCompatHarness
                 }
                 return;
             }
-            if (roundElevenMode == "provider-v11-unlisted-final-wrapper-read")
+            if (layout == "provider-v11-unlisted-final-wrapper-read")
             {
                 var third = Add(library, UnityEngine.Object.Instantiate(harm), UnlistedIndependent);
                 var wrapper = CloneWrapper(library, harm.Parent, third, ThirdWrapper);
@@ -463,23 +525,23 @@ namespace KmgLoaderCompatHarness
                 return;
             }
 
-            if (roundElevenMode == "provider-v24-unlisted-third-pin-write" ||
-                !roundElevenMode.EndsWith("-write", StringComparison.Ordinal))
+            if (layout == "provider-v24-unlisted-third-pin-write" ||
+                !layout.EndsWith("-write", StringComparison.Ordinal))
                 RemoveGrant(source, harm, harm.Parent);
-            if (publiclyMoved || roundElevenMode == "provider-v16-unlisted-moved-harm-with-third-read")
+            if (publiclyMoved || layout == "provider-v16-unlisted-moved-harm-with-third-read")
             {
                 var moved = AddGrant(library, MovedUnlistedHarmSource, source, harm.Parent);
                 if (publiclyMoved) RegisterProvider(moved, harm);
                 else GrantFixturePool(moved, harm.GetComponent<AbilityResourceLogic>().RequiredResource);
             }
             if (!api) return;
-            bool writing = roundElevenMode.EndsWith("-write", StringComparison.Ordinal);
+            bool writing = layout.EndsWith("-write", StringComparison.Ordinal);
             var secondary = AddGrant(library, MovedUnlistedHarmSource, source,
                 writing ? Array.Empty<BlueprintAbility>() : new[] { harm.Parent });
             GrantFixturePool(secondary, harm.GetComponent<AbilityResourceLogic>().RequiredResource);
             var requirement = Add(library, ScriptableObject.CreateInstance<BlueprintFeature>(), ReviewPermission);
             if (!writing) RegisterProviderWithRequirements(secondary, harm, requirement);
-            if (roundElevenMode == "provider-v12-unlisted-api-read")
+            if (layout == "provider-v12-unlisted-api-read")
             {
                 var wrapper = CloneWrapper(library, harm.Parent, harm, ThirdWrapper);
                 var permission = Add(library, ScriptableObject.CreateInstance<BlueprintFeature>(), ThirdPermission);
@@ -648,6 +710,8 @@ namespace KmgLoaderCompatHarness
                 case "provider-v20-reparented-wrapper":
                 case "provider-v20-reparented-wrapper-with-direct":
                 case "provider-v21-wrapper-also-declared-by-unowned-feature":
+                case "provider-v25-unlisted-base-required-secondary-wrappers":
+                case "provider-v25-unlisted-base-donor-named-secondary-wrappers":
                 case "provider-v24-spirit-warden-reparented-wrapper":
                 case "provider-v23-reparented-wrapper-before-public-with-direct":
                 case "provider-v22-wrapper-on-unowned-paired-feature": return ObserveMovedWrapperBesidePublicParent();
@@ -655,8 +719,11 @@ namespace KmgLoaderCompatHarness
                 case "provider-v12-versatile": return ObserveGatedVersatile();
                 case "provider-v11-private": return CotwRegistrationBoundary();
                 case "provider-v24-unlisted-third-pin-write": return WritePreviouslyOfferedThirdPin();
-                case "provider-v24-unlisted-third-pin-read": return ReadPreviouslyOfferedThirdPin();
-                case "provider-v24-unlisted-direct-only-dormant-read": return ReadUnlistedDirectWithoutHealPin();
+                case "provider-v24-unlisted-third-pin-read":
+                case "provider-v25-unlisted-retired-slot-spare-root-read": return ReadPreviouslyOfferedThirdPin();
+                case "provider-v24-unlisted-direct-only-dormant-read":
+                case "provider-v25-unlisted-direct-only-verified-pair-read": return ReadUnlistedDirectWithoutHealPin();
+                case "provider-v25-unlisted-ambiguous-independent-read": return ReadAmbiguousChannelsWithoutPair();
                 default: return RoundEightProvider();
             }
         }
@@ -763,6 +830,43 @@ namespace KmgLoaderCompatHarness
             var root = hero.Descriptor.Abilities.GetAbility(heal.Parent);
             foreach (var step in CastAndRecordDc(hero, healPin, target, EffectiveChannelDc(new AbilityData(root.Data, heal)),
                 pool, row, "originalHealCast", 1)) yield return step;
+        }
+
+        private IEnumerable<object> ReadAmbiguousChannelsWithoutPair()
+        {
+            SilenceArea();
+            Game.Instance.IsPaused = true;
+            var hero = Game.Instance.Player.MainCharacter.Value;
+            var pool = Blueprint<BlueprintAbilityResource>(TurnChannelFixture.UnlistedPairPool);
+            var heal = Blueprint<BlueprintAbility>(TurnChannelFixture.UnlistedPairHeal);
+            var originalHarm = Blueprint<BlueprintAbility>(TurnChannelFixture.UnlistedPairHarm);
+            var retired = (hero.UISettings.GetSlot(TurnPinSlot, hero) as MechanicActionBarSlotAbility)?.Ability;
+            var options = new JArray();
+            var actions = new List<AbilityData>();
+            foreach (var step in ObserveTurnChoices(hero, pool, options, reselect: true, actions: actions))
+                yield return step;
+            string currentHealId = DeriveWitnessForm(heal, pool, heal.Parent);
+            var current = actions.SingleOrDefault(action => action.Blueprint.AssetGuid == currentHealId);
+            var row = new JObject { ["archivedUnverifiedChild"] = retired?.Blueprint.AssetGuid,
+                ["archivedUnverifiedAvailable"] = retired?.IsAvailableForCast,
+                ["visible"] = options, ["currentHealId"] = currentHealId,
+                ["originalHarmWithoutGrant"] = hero.Descriptor.Abilities.GetAbility(originalHarm.Parent) == null,
+                ["uses"] = hero.Descriptor.Resources.GetResourceAmount(pool) };
+            result["roundEightRead"] = row;
+            if (retired?.Blueprint.AssetGuid != DeriveWitnessForm(originalHarm, pool, heal.Parent) ||
+                (bool?)row["archivedUnverifiedAvailable"] != false || current?.IsAvailableForCast != true ||
+                !(bool)row["originalHarmWithoutGrant"] || options.Count != 1 || (int)row["uses"] != 3)
+            {
+                problems.Add("The ambiguous archive did not retain its inert historical identity and independent current heal choice.");
+                yield break;
+            }
+
+            foreach (var step in ObserveUnlistedPermission(hero, current, pool, row, wrapped: true, tryDeniedCommand: true))
+                yield return step;
+            var target = SpawnNative(Skeleton, "AmbiguousIndependentHeal", NearCaster(hero, 3f, 0f));
+            yield return null;
+            foreach (var step in CastAndRecordDc(hero, current, target, EffectiveChannelDc(new AbilityData(current.Fact.Data, heal)),
+                pool, row, "independentHealCast", 1)) yield return step;
         }
 
         private IEnumerable<object> ReadUnlistedDirectWithoutHealPin()

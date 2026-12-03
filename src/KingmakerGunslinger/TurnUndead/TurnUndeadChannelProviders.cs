@@ -38,6 +38,8 @@ namespace KingmakerGunslinger.TurnUndead
     public static class TurnUndeadChannelProviders
     {
         private static readonly List<TurnUndeadChannelRoute> Providers = new List<TurnUndeadChannelRoute>();
+        private static readonly List<(BlueprintAbility Harm, BlueprintAbility Heal)> Counterparts =
+            new List<(BlueprintAbility Harm, BlueprintAbility Heal)>();
         private static bool _closed;
 
         public static void Register(BlueprintFeature source, BlueprintAbility channel, params BlueprintUnitFact[] requiredFacts)
@@ -50,6 +52,23 @@ namespace KingmakerGunslinger.TurnUndead
                 requirements.SetEquals(entry.RequiredFacts)))
                 Providers.Add(route);
         }
+
+        /// <summary>
+        /// Identifies two already declared positive-channel donors as representations
+        /// of one capability and resource pool when a registry has competing roles.
+        /// This declares identity only. Each donor keeps its own acquired grants and checks.
+        /// </summary>
+        public static void RegisterCounterparts(BlueprintAbility positiveHarm, BlueprintAbility positiveHeal)
+        {
+            if (_closed)
+                throw new InvalidOperationException("Register channel counterparts before KMG's first blueprint-ready update.");
+            if (positiveHarm == null || positiveHeal == null || positiveHarm == positiveHeal)
+                throw new ArgumentException("Channel counterparts must be two distinct positive-channel abilities.");
+            var pair = (positiveHarm, positiveHeal);
+            if (!Counterparts.Contains(pair)) Counterparts.Add(pair);
+        }
+
+        internal static IReadOnlyList<(BlueprintAbility Harm, BlueprintAbility Heal)> DeclaredCounterparts => Counterparts;
 
         internal static TurnUndeadChannelRoute[] CloseRegistration()
         {

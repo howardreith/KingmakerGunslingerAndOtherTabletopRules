@@ -445,15 +445,16 @@ namespace KmgLoaderCompatHarness
 
         private IEnumerable<object> ReadRoundEightPin()
         {
+            string layout = TurnChannelFixture.UnlistedLayout(mode);
             SilenceArea();
             Game.Instance.IsPaused = true;
             var contract = RoundEightPinContract();
             var hero = Game.Instance.Player.MainCharacter.Value;
-            bool anyAlternatives = mode == "provider-v9-unlisted-payment-read" || mode == "provider-v9-unlisted-required-copy-read";
+            bool anyAlternatives = layout == "provider-v9-unlisted-payment-read" || layout == "provider-v9-unlisted-required-copy-read";
             if (anyAlternatives) hero.Descriptor.AddFact(Blueprint<BlueprintFeature>(TurnChannelFixture.AnyFactA));
             var rawSlots = Member(hero.UISettings, "Slots") as MechanicActionBarSlot[];
-            bool apiPair = mode.Contains("unlisted-api");
-            var savedSlots = (mode == "provider-v9-unlisted-solo-read" || apiPair) && rawSlots?.Length > TurnPinSlot + 1
+            bool apiPair = layout.Contains("unlisted-api");
+            var savedSlots = (layout == "provider-v9-unlisted-solo-read" || apiPair) && rawSlots?.Length > TurnPinSlot + 1
                 ? new JArray(rawSlots.Skip(TurnPinSlot).Take(2).Select(slot =>
                 {
                     var data = (slot as MechanicActionBarSlotAbility)?.Ability;
@@ -472,21 +473,21 @@ namespace KmgLoaderCompatHarness
                 ["visible"] = before, ["menus"] = menus };
             if (savedSlots != null) row["slotsBeforeObservation"] = savedSlots;
             result["roundEightRead"] = row;
-            if (mode == "provider-v13-unlisted-api-harm-gate-read")
+            if (layout == "provider-v13-unlisted-api-harm-gate-read")
             {
                 foreach (var step in ReadSharedPinAfterHarmGate(hero, pin?.Ability, contract.Pool, contract.Identity, contract.Parent, row))
                     yield return step;
                 yield break;
             }
-            if (mode == "provider-v21-unlisted-api-secondary-direct-heal-read" ||
-                mode == "provider-v23-unlisted-api-secondary-direct-heal-rejected-read" ||
-                mode.StartsWith("provider-v22-unlisted-api-secondary-direct-heal-", StringComparison.Ordinal))
+            if (layout == "provider-v21-unlisted-api-secondary-direct-heal-read" ||
+                layout == "provider-v23-unlisted-api-secondary-direct-heal-rejected-read" ||
+                layout.StartsWith("provider-v22-unlisted-api-secondary-direct-heal-", StringComparison.Ordinal))
             {
                 foreach (var step in ReadSecondaryDirectHeal(hero, pin?.Ability, contract.Pool, contract.Parent, row))
                     yield return step;
                 yield break;
             }
-            if (mode == "provider-v23-unlisted-api-secondary-wrapped-heal-read")
+            if (layout == "provider-v23-unlisted-api-secondary-wrapped-heal-read")
             {
                 foreach (var step in ReadSecondaryWrappedHeal(hero, pin?.Ability, contract.Pool, contract.Parent, row))
                     yield return step;
@@ -498,17 +499,17 @@ namespace KmgLoaderCompatHarness
                     yield return step;
                 yield break;
             }
-            bool rejectedHarmSharedDirect = mode == "provider-v24-unlisted-rejected-harm-shared-direct-read";
-            bool separateValidThird = rejectedHarmSharedDirect || mode == "provider-v23-unlisted-rejected-harm-valid-third-read" ||
-                mode == "provider-v24-unlisted-rejected-harm-donor-named-heal-read";
-            bool extraHarmDetached = mode == "provider-v13-extra-read";
-            bool extraReplacement = mode == "provider-v14-extra-replacement-read";
-            bool extraSecondHealWrapper = mode == "provider-v16-extra-second-heal-wrapper-read";
-            bool extraUnparented = extraSecondHealWrapper || mode == "provider-v15-extra-unparented-replacement-read";
-            bool extraHarmUnfunded = extraHarmDetached || extraReplacement || extraUnparented || mode == "provider-v12-extra-read";
-            bool extraOnly = mode == "provider-v11-extra-read" || extraHarmUnfunded;
-            bool unplaced = mode == "provider-v10-unplaced-pin-read";
-            bool parentMatches = mode == "provider-v9-later-wrapper-read" || unplaced
+            bool rejectedHarmSharedDirect = layout == "provider-v24-unlisted-rejected-harm-shared-direct-read";
+            bool separateValidThird = rejectedHarmSharedDirect || layout == "provider-v23-unlisted-rejected-harm-valid-third-read" ||
+                layout == "provider-v24-unlisted-rejected-harm-donor-named-heal-read";
+            bool extraHarmDetached = layout == "provider-v13-extra-read";
+            bool extraReplacement = layout == "provider-v14-extra-replacement-read";
+            bool extraSecondHealWrapper = layout == "provider-v16-extra-second-heal-wrapper-read";
+            bool extraUnparented = extraSecondHealWrapper || layout == "provider-v15-extra-unparented-replacement-read";
+            bool extraHarmUnfunded = extraHarmDetached || extraReplacement || extraUnparented || layout == "provider-v12-extra-read";
+            bool extraOnly = layout == "provider-v11-extra-read" || extraHarmUnfunded;
+            bool unplaced = layout == "provider-v10-unplaced-pin-read";
+            bool parentMatches = layout == "provider-v9-later-wrapper-read" || unplaced
                 ? pin?.Ability?.ConvertedFrom?.Blueprint == contract.Parent : pin?.Ability?.Blueprint?.Parent == contract.Parent;
             if ((string)row["pin"] != contract.Identity || !parentMatches ||
                 (bool?)row["available"] != true || (int)row["uses"] != (extraOnly ? 1 : 3) || before.Count != (separateValidThird ? 2 : 1) ||
@@ -518,41 +519,41 @@ namespace KmgLoaderCompatHarness
                 yield break;
             }
 
-            if (mode == "provider-v11-unlisted-final-wrapper-read")
+            if (layout == "provider-v11-unlisted-final-wrapper-read")
             {
                 foreach (var step in ObserveUnlistedPermission(hero, pin.Ability, contract.Pool, row, wrapped: true)) yield return step;
                 yield break;
             }
 
-            bool publiclyMovedHarm = mode == "provider-v24-unlisted-moved-public-harm-with-third-read";
-            bool movedHarmWithThird = publiclyMovedHarm || mode == "provider-v16-unlisted-moved-harm-with-third-read";
-            bool reciprocal = mode == "provider-v20-unlisted-reciprocal-shared-direct-read";
-            bool registryHarmRemoved = mode == "provider-v20-unlisted-registry-harm-removed-read";
-            bool donorGatedThird = mode == "provider-v23-unlisted-co-granted-native-donor-gate-read";
+            bool publiclyMovedHarm = layout == "provider-v24-unlisted-moved-public-harm-with-third-read";
+            bool movedHarmWithThird = publiclyMovedHarm || layout == "provider-v16-unlisted-moved-harm-with-third-read";
+            bool reciprocal = layout == "provider-v20-unlisted-reciprocal-shared-direct-read";
+            bool registryHarmRemoved = layout == "provider-v20-unlisted-registry-harm-removed-read";
+            bool donorGatedThird = layout == "provider-v23-unlisted-co-granted-native-donor-gate-read";
             bool registryHarmWithWrappedThird = donorGatedThird ||
-                mode == "provider-v20-unlisted-registry-harm-native-wrapper-third-read" ||
-                mode == "provider-v22-unlisted-co-granted-registry-harm-and-third-read";
-            bool casterOnlyHarm = mode == "provider-v22-unlisted-native-caster-only-shared-direct-read";
-            bool solePairGates = mode == "provider-v22-unlisted-sole-pair-permissions-differ-read";
-            bool hardHarmSharedDirect = casterOnlyHarm || mode == "provider-v21-unlisted-native-hard-gate-shared-direct-read";
-            bool nativeHarmSharedDirect = hardHarmSharedDirect || mode == "provider-v19-unlisted-shared-direct-after-divergent-gates-read";
-            bool dormantThird = mode == "provider-v14-unlisted-dormant-third-harm-gate-read";
+                layout == "provider-v20-unlisted-registry-harm-native-wrapper-third-read" ||
+                layout == "provider-v22-unlisted-co-granted-registry-harm-and-third-read";
+            bool casterOnlyHarm = layout == "provider-v22-unlisted-native-caster-only-shared-direct-read";
+            bool solePairGates = layout == "provider-v22-unlisted-sole-pair-permissions-differ-read";
+            bool hardHarmSharedDirect = casterOnlyHarm || layout == "provider-v21-unlisted-native-hard-gate-shared-direct-read";
+            bool nativeHarmSharedDirect = hardHarmSharedDirect || layout == "provider-v19-unlisted-shared-direct-after-divergent-gates-read";
+            bool dormantThird = layout == "provider-v14-unlisted-dormant-third-harm-gate-read";
             bool sharedDirect = reciprocal || nativeHarmSharedDirect || solePairGates || dormantThird;
-            bool coGrantedRegistryHarm = donorGatedThird || mode == "provider-v22-unlisted-co-granted-registry-harm-and-third-read";
-            bool coGrantedThird = coGrantedRegistryHarm || mode == "provider-v21-unlisted-co-granted-native-wrapper-third-read";
-            bool learnedThirdWrapper = coGrantedThird || mode == "provider-v19-unlisted-learned-third-wrapper-native-gate-read";
-            bool mixedThird = nativeHarmSharedDirect || mode == "provider-v18-unlisted-wrapped-third-and-native-harm-gates-read";
+            bool coGrantedRegistryHarm = donorGatedThird || layout == "provider-v22-unlisted-co-granted-registry-harm-and-third-read";
+            bool coGrantedThird = coGrantedRegistryHarm || layout == "provider-v21-unlisted-co-granted-native-wrapper-third-read";
+            bool learnedThirdWrapper = coGrantedThird || layout == "provider-v19-unlisted-learned-third-wrapper-native-gate-read";
+            bool mixedThird = nativeHarmSharedDirect || layout == "provider-v18-unlisted-wrapped-third-and-native-harm-gates-read";
             bool wrappedThird = mixedThird || learnedThirdWrapper || registryHarmWithWrappedThird ||
-                mode == "provider-v19-unlisted-shared-wrapper-third-registry-gate-read" ||
-                mode == "provider-v18-unlisted-wrapped-third-registry-gate-read" ||
-                mode == "provider-v18-unlisted-rejected-wrapped-third-read";
-            bool registryThird = mode == "provider-v17-unlisted-registry-gated-third-read" || wrappedThird;
-            bool rejectedRegistryThird = mode == "provider-v17-unlisted-rejected-third-registry-read" ||
-                mode == "provider-v18-unlisted-rejected-wrapped-third-read";
-            bool noHarmWithThird = registryHarmRemoved || mode == "provider-v16-unlisted-no-harm-with-third-read" ||
+                layout == "provider-v19-unlisted-shared-wrapper-third-registry-gate-read" ||
+                layout == "provider-v18-unlisted-wrapped-third-registry-gate-read" ||
+                layout == "provider-v18-unlisted-rejected-wrapped-third-read";
+            bool registryThird = layout == "provider-v17-unlisted-registry-gated-third-read" || wrappedThird;
+            bool rejectedRegistryThird = layout == "provider-v17-unlisted-rejected-third-registry-read" ||
+                layout == "provider-v18-unlisted-rejected-wrapped-third-read";
+            bool noHarmWithThird = registryHarmRemoved || layout == "provider-v16-unlisted-no-harm-with-third-read" ||
                 !mixedThird && !registryHarmWithWrappedThird && (registryThird || rejectedRegistryThird);
             if (mixedThird || movedHarmWithThird || noHarmWithThird || reciprocal || registryHarmWithWrappedThird ||
-                mode == "provider-v16-unlisted-harm-requirement-with-third-read")
+                layout == "provider-v16-unlisted-harm-requirement-with-third-read")
             {
                 var independent = Blueprint<BlueprintAbility>(TurnChannelFixture.UnlistedIndependent);
                 var thirdRoot = wrappedThird ? independent.Parent : independent;
@@ -618,7 +619,7 @@ namespace KmgLoaderCompatHarness
                             reciprocal || registryHarmWithWrappedThird))
                         yield return step;
             }
-            if (mode == "provider-v8-unlisted-read" || mode == "provider-v9-unlisted-payment-read")
+            if (layout == "provider-v8-unlisted-read" || layout == "provider-v9-unlisted-payment-read")
             {
                 if (anyAlternatives)
                 {
@@ -636,7 +637,7 @@ namespace KmgLoaderCompatHarness
                 foreach (var step in ObserveUnlistedPermission(hero, pin.Ability, contract.Pool, row)) yield return step;
                 yield break;
             }
-            if (mode == "provider-v9-unlisted-required-copy-read")
+            if (layout == "provider-v9-unlisted-required-copy-read")
             {
                 var actual = Blueprint<BlueprintFeature>(TurnChannelFixture.AnyFactA);
                 var copy = TurnChannelFixture.GhostRequirement;
@@ -646,7 +647,7 @@ namespace KmgLoaderCompatHarness
                 if (!(bool)row["copiedRequirementSameGuid"] || (bool)row["copiedRequirementBound"])
                     problems.Add("A same-GUID required-fact copy entered a live route or the copy witness was invalid.");
             }
-            if (mode == "provider-v10-promoted-wrapper-read")
+            if (layout == "provider-v10-promoted-wrapper-read")
             {
                 var added = ResourcesLibrary.TryGetBlueprint<BlueprintFeature>(TurnChannelFixture.LaterStockGrant);
                 row["otherFeatureExists"] = added != null;
@@ -654,20 +655,20 @@ namespace KmgLoaderCompatHarness
                 if ((bool)row["otherFeatureExists"] || !(bool)row["displayedReleasedChild"])
                     problems.Add("The sole remaining wrapper did not display the released child once.");
             }
-            if (mode == "provider-v9-later-wrapper-read")
+            if (layout == "provider-v9-later-wrapper-read")
             {
                 row["newGrantAcquired"] = hero.Descriptor.HasFact(Blueprint<BlueprintFeature>(TurnChannelFixture.LaterStockGrant));
                 if ((bool)row["newGrantAcquired"] || pin.Ability.Blueprint.Parent == contract.Parent)
                     problems.Add("The later-wrapper witness did not retain its original feature after global placement moved.");
             }
-            if (mode == "provider-v9-collision-legacy-direct-read")
+            if (layout == "provider-v9-collision-legacy-direct-read")
             {
                 row["occupantPreserved"] = ReferenceEquals(TurnChannelFixture.SavedDirectOccupant,
                     Blueprint<BlueprintAbility>(ClericSavedDirect));
                 if (!(bool)row["occupantPreserved"] || (string)before[0]["ability"] != contract.Identity)
                     problems.Add("The released slot collision replaced the occupant or hid the earlier usable heal direct.");
             }
-            if (mode == "provider-v8-stock-affordable")
+            if (layout == "provider-v8-stock-affordable")
             {
                 hero.Descriptor.Resources.Spend(contract.Pool, 2);
                 var harm = Blueprint<BlueprintAbility>(TurnChannelFixture.ClericHarm);
@@ -692,7 +693,7 @@ namespace KmgLoaderCompatHarness
                 if ((bool)row["restrictedWithoutFact"] || !(bool)row["restrictedWithFact"])
                     problems.Add("Discovering the sibling donor bypassed an exact declaration's requirement.");
             }
-            if (mode == "provider-v8-heal-direct-read" || mode == "provider-v8-pool-clone-read")
+            if (layout == "provider-v8-heal-direct-read" || layout == "provider-v8-pool-clone-read")
             {
                 var rejected = FinalCaster("RejectedStockHarmOnly", Alignment.TrueNeutral);
                 rejected.Descriptor.AddFact(Blueprint<BlueprintFeature>(TurnChannelFixture.ClericDirectGrant));
@@ -704,10 +705,10 @@ namespace KmgLoaderCompatHarness
                 row["copiedPoolSameGuid"] = wrongPool != null && !ReferenceEquals(wrongPool, contract.Pool) &&
                     wrongPool.AssetGuid == contract.Pool.AssetGuid;
                 if ((bool)row["brokenHarmSelectable"] || (bool)row["brokenHarmAction"] ||
-                    ((bool)row["copiedPoolSameGuid"] != (mode == "provider-v8-pool-clone-read")))
+                    ((bool)row["copiedPoolSameGuid"] != (layout == "provider-v8-pool-clone-read")))
                     problems.Add("The refused stock harm route revived or the copied-pool witness was invalid.");
             }
-            if (mode == "provider-v8-wrapper-clone")
+            if (layout == "provider-v8-wrapper-clone")
             {
                 var feature = Blueprint<BlueprintFeature>(TurnChannelFixture.UnregisteredWrapperGrant);
                 var wrapper = feature.GetComponent<AddFacts>().Facts.OfType<BlueprintAbility>().Single();
@@ -720,10 +721,10 @@ namespace KmgLoaderCompatHarness
                     problems.Add("An unregistered wrapper copy retained a usable acquisition path.");
             }
 
-            var nativeBlueprint = Blueprint<BlueprintAbility>(mode == "provider-v8-stock-affordable" ?
+            var nativeBlueprint = Blueprint<BlueprintAbility>(layout == "provider-v8-stock-affordable" ?
                 TurnChannelFixture.ClericHarm : contract.Donor);
             var donor = AcquiredDonor(hero, nativeBlueprint);
-            if (extraUnparented || mode == "provider-v9-later-wrapper-read" || mode == "provider-v10-promoted-wrapper-read" || unplaced)
+            if (extraUnparented || layout == "provider-v9-later-wrapper-read" || layout == "provider-v10-promoted-wrapper-read" || unplaced)
             {
                 var originalWrapper = hero.Descriptor.Abilities.GetAbility(contract.Parent);
                 if (extraUnparented && contract.Parent.GetComponent<AbilityVariants>()?.Variants?.Contains(nativeBlueprint) != true)
@@ -733,7 +734,7 @@ namespace KmgLoaderCompatHarness
             }
             row["expectedDonor"] = donor?.Blueprint?.AssetGuid;
             if (donor == null) { problems.Add("The witness lacks its exact native channel."); yield break; }
-            int cost = mode == "provider-v8-wrapper-clone" ? 2 : 1;
+            int cost = layout == "provider-v8-wrapper-clone" ? 2 : 1;
             row["donorPrice"] = donor.ResourceCost;
             if (donor.ResourceCost != cost) problems.Add("The saved witness's native payment differs from the fixture contract.");
             var target = SpawnNative(Skeleton, "ReadArchivedTurnPin", NearCaster(hero, 3f, 0f));
@@ -772,18 +773,18 @@ namespace KmgLoaderCompatHarness
                         problems.Add("The second Extra wrapper was not learned with the exact heal donor or changed the serialized origin.");
                 }
             }
-            bool separateGrant = mode == "provider-v15-unlisted-third-other-feature-harm-gate-read";
-            bool twoRejected = mode == "provider-v22-unlisted-two-rejected-harm-rows-read";
-            bool invalidWithNativeWrapper = twoRejected || separateValidThird || mode == "provider-v21-unlisted-rejected-harm-native-wrapper-read";
+            bool separateGrant = layout == "provider-v15-unlisted-third-other-feature-harm-gate-read";
+            bool twoRejected = layout == "provider-v22-unlisted-two-rejected-harm-rows-read";
+            bool invalidWithNativeWrapper = twoRejected || separateValidThird || layout == "provider-v21-unlisted-rejected-harm-native-wrapper-read";
             bool invalidRegistryGate = invalidWithNativeWrapper ||
-                mode == "provider-v16-unlisted-rejected-harm-requirement-read";
+                layout == "provider-v16-unlisted-rejected-harm-requirement-read";
             bool registryGate = invalidRegistryGate || reciprocal || registryHarmWithWrappedThird ||
-                mode == "provider-v15-unlisted-harm-requirement-read" ||
-                mode == "provider-v16-unlisted-harm-requirement-with-third-read";
-            bool donorNamedHarmRemoved = mode == "provider-v18-unlisted-donor-named-harm-removed-read" ||
-                mode == "provider-v19-unlisted-donor-named-heal-surviving-wrapper-read";
-            bool combined = separateGrant || mode == "provider-v14-unlisted-dormant-third-harm-gate-read";
-            if (mode == "provider-v12-unlisted-dormant-third-read" || combined)
+                layout == "provider-v15-unlisted-harm-requirement-read" ||
+                layout == "provider-v16-unlisted-harm-requirement-with-third-read";
+            bool donorNamedHarmRemoved = layout == "provider-v18-unlisted-donor-named-harm-removed-read" ||
+                layout == "provider-v19-unlisted-donor-named-heal-surviving-wrapper-read";
+            bool combined = separateGrant || layout == "provider-v14-unlisted-dormant-third-harm-gate-read";
+            if (layout == "provider-v12-unlisted-dormant-third-read" || combined)
             {
                 var third = Blueprint<BlueprintAbility>(TurnChannelFixture.UnlistedIndependent);
                 row["thirdDonor"] = third.AssetGuid;
@@ -801,7 +802,7 @@ namespace KmgLoaderCompatHarness
                         problems.Add("The unrelated granted wrapper was not present on a separate unowned feature.");
                 }
             }
-            if (mode == "provider-v12-unlisted-harm-gate-read" || combined)
+            if (layout == "provider-v12-unlisted-harm-gate-read" || combined)
             {
                 var harmWrapper = Blueprint<BlueprintAbility>(TurnChannelFixture.UnlistedHarmWrapper);
                 var learned = hero.Descriptor.Abilities.GetAbility(harmWrapper);
@@ -841,8 +842,8 @@ namespace KmgLoaderCompatHarness
                     finally { learned.Hidden = hidden; }
                 }
             }
-            if (mixedThird || solePairGates || mode == "provider-v17-unlisted-native-gated-harm-read" ||
-                mode == "provider-v18-unlisted-donor-named-harm-native-gate-read")
+            if (mixedThird || solePairGates || layout == "provider-v17-unlisted-native-gated-harm-read" ||
+                layout == "provider-v18-unlisted-donor-named-harm-native-gate-read")
             {
                 string permissionId = mixedThird || solePairGates ? TurnChannelFixture.HarmRegistryPermission : TurnChannelFixture.ThirdPermission;
                 foreach (var step in ObserveNativeGateOnPairedHarm(hero, target, contract.Pool, contract.Parent, permissionId, row))
@@ -855,7 +856,7 @@ namespace KmgLoaderCompatHarness
                     hero.Descriptor.Abilities.GetAbility(originalHarm.Parent) == null;
                 if (!(bool)row["originalHarmWithoutGrant"]) problems.Add("The named harm donor still had its removed native grant.");
             }
-            if (extraHarmUnfunded || mode == "provider-v12-unlisted-harm-gate-read" || combined || registryGate || donorNamedHarmRemoved)
+            if (extraHarmUnfunded || layout == "provider-v12-unlisted-harm-gate-read" || combined || registryGate || donorNamedHarmRemoved)
             {
                 var learned = hero.Descriptor.Abilities.GetAbility(contract.Parent);
                 var distinctThird = separateValidThird ? Blueprint<BlueprintAbility>(TurnChannelFixture.UnlistedIndependent) : null;
@@ -878,7 +879,7 @@ namespace KmgLoaderCompatHarness
                     {
                         var required = Blueprint<BlueprintFeature>(reciprocal || registryHarmWithWrappedThird ||
                             twoRejected || separateValidThird ||
-                            mode == "provider-v16-unlisted-harm-requirement-with-third-read"
+                            layout == "provider-v16-unlisted-harm-requirement-with-third-read"
                             ? TurnChannelFixture.HarmRegistryPermission : TurnChannelFixture.ThirdPermission);
                         row["harmRegistryRequirementAbsent"] = !hero.Descriptor.HasFact(required);
                         if (invalidRegistryGate)
@@ -995,7 +996,7 @@ namespace KmgLoaderCompatHarness
                 if (!JToken.DeepEquals(row["layOnHandsBefore"], row["layOnHandsAfter"]))
                     problems.Add("The retained Extra pin charged Lay on Hands.");
             }
-            if (mode == "provider-v11-unlisted-no-harm-read")
+            if (layout == "provider-v11-unlisted-no-harm-read")
             {
                 var learned = hero.Descriptor.Abilities.GetAbility(contract.Parent);
                 row["harmStillGranted"] = hero.Descriptor.Abilities.Enumerable.Any(fact =>
@@ -1022,7 +1023,7 @@ namespace KmgLoaderCompatHarness
                 row["observedResistanceBonus"] = bonus;
                 if (bonus != 4) problems.Add("The actual resistant undead save did not receive the native bonus of four.");
             }
-            if (mode == "provider-v10-moved-pair-read" || movedHarmWithThird)
+            if (layout == "provider-v10-moved-pair-read" || movedHarmWithThird)
             {
                 var secondary = Blueprint<BlueprintFeature>(TurnChannelFixture.MovedUnlistedHarmSource);
                 if (hero.Descriptor.HasFact(secondary)) problems.Add("The original saved owner already held the moved grant.");
@@ -1036,7 +1037,7 @@ namespace KmgLoaderCompatHarness
                 if (both.Count != 1 || (bool?)both[0]["available"] != true || !(bool)row["dualPinAvailable"])
                     problems.Add("Owning both acquired counterparts did not preserve a single usable choice.");
             }
-            if (mode == "provider-v9-unlisted-solo-read" || mode == "provider-v10-catalogued-heal-read")
+            if (layout == "provider-v9-unlisted-solo-read" || layout == "provider-v10-catalogued-heal-read")
             {
                 var direct = hero.UISettings.GetSlot(TurnPinSlot + 1, hero) as MechanicActionBarSlotAbility;
                 var expected = DeriveWitnessForm(donor.Blueprint, contract.Pool, null);

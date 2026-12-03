@@ -467,6 +467,7 @@ namespace KmgLoaderCompatHarness
             Game.Instance.IsPaused = true;
             var owner = Game.Instance.Player.MainCharacter.Value;
             bool spiritWarden = mode == "provider-v24-spirit-warden-reparented-wrapper";
+            bool unlisted = TurnChannelFixture.IsUnlistedSecondaryWrapperControl(mode);
             var oracle = Blueprint<BlueprintCharacterClass>(spiritWarden
                 ? "6b1d00511e824f0fbc27ec8f54b8edb2" : "32c02466b2364c8a906e6e4761175099");
             Level(owner, oracle, 2);
@@ -474,8 +475,10 @@ namespace KmgLoaderCompatHarness
             owner.Stats.Charisma.BaseValue = 18;
             owner.Stats.Wisdom.BaseValue = 18;
             var source = Blueprint<BlueprintFeature>(TurnChannelFixture.TwoWrappersGrant);
-            var heal = Blueprint<BlueprintAbility>(spiritWarden ? TurnChannelFixture.SpiritWardenPositive : TurnChannelFixture.OracleHeal);
-            var harm = spiritWarden ? heal : Blueprint<BlueprintAbility>("0013d37dd8b247b496cfe4c5853e4cf6");
+            var heal = Blueprint<BlueprintAbility>(unlisted ? TurnChannelFixture.UnlistedPairHeal :
+                spiritWarden ? TurnChannelFixture.SpiritWardenPositive : TurnChannelFixture.OracleHeal);
+            var harm = spiritWarden ? heal : Blueprint<BlueprintAbility>(unlisted ? TurnChannelFixture.UnlistedPairHarm :
+                "0013d37dd8b247b496cfe4c5853e4cf6");
             var pool = heal.GetComponent<AbilityResourceLogic>().RequiredResource;
             var replacement = Blueprint<BlueprintAbility>(TurnChannelFixture.ReplacementWrapper);
             var parent = source.GetComponent<AddFacts>().Facts.OfType<BlueprintAbility>()
@@ -489,13 +492,21 @@ namespace KmgLoaderCompatHarness
             var replacementGrant = owner.Descriptor.Abilities.GetAbility(replacement);
             var directGrant = owner.Descriptor.Abilities.GetAbility(heal);
             bool earlyParent = mode == "provider-v23-reparented-wrapper-before-public-with-direct";
-            bool reparented = spiritWarden || earlyParent || mode.StartsWith("provider-v20-", StringComparison.Ordinal);
+            bool reparented = unlisted || spiritWarden || earlyParent || mode.StartsWith("provider-v20-", StringComparison.Ordinal);
             bool expectDirect = earlyParent || mode == "provider-v20-reparented-wrapper-with-direct";
             var row = new JObject { ["publicWrapper"] = parent.AssetGuid, ["replacementWrapper"] = replacement.AssetGuid,
                 ["donorParent"] = heal.Parent.AssetGuid, ["directAcquired"] = directGrant != null,
                 ["oldWrapperRemoved"] = owner.Descriptor.Abilities.GetAbility(removed) == null,
-                ["reparentBeforeRegister"] = spiritWarden || earlyParent, ["nativeDonor"] = harm.AssetGuid, ["pool"] = pool.AssetGuid };
+                ["reparentBeforeRegister"] = unlisted || spiritWarden || earlyParent, ["nativeDonor"] = heal.AssetGuid, ["pool"] = pool.AssetGuid };
             result["rejectedSibling"] = row;
+            if (unlisted)
+            {
+                row["baseSourceAbsent"] = !owner.Descriptor.HasFact(Blueprint<BlueprintFeature>(TurnChannelFixture.UnlistedPairSource));
+                row["baseRequirementAbsent"] = !owner.Descriptor.HasFact(Blueprint<BlueprintFeature>(TurnChannelFixture.ThirdPermission));
+                row["donorNamedBase"] = mode == "provider-v25-unlisted-base-donor-named-secondary-wrappers";
+                if (!(bool)row["baseSourceAbsent"] || !(bool)row["baseRequirementAbsent"])
+                    problems.Add("The secondary fixture acquired the corroborating base source or its unrelated requirement.");
+            }
             if (mode == "provider-v21-wrapper-also-declared-by-unowned-feature" || mode == "provider-v22-wrapper-on-unowned-paired-feature")
             {
                 var unrelated = Blueprint<BlueprintFeature>(TurnChannelFixture.UnownedHarmGrant);
