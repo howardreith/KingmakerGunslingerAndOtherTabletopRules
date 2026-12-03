@@ -409,7 +409,10 @@ namespace KingmakerGunslinger.TurnUndead
             foreach (var group in set.ArchivedPairs.Where(pair => pair.HarmRoute == null && pair.HealRoute != null)
                 .GroupBy(pair => new { pair.Harm, pair.Pool }))
             {
-                var seed = group.First().HealRoute;
+                // The seed supplies blueprint construction data only. The saved
+                // owner's exact association and current donor determine the cast.
+                var seed = group.OrderBy(pair => pair.Heal.AssetGuid, StringComparer.Ordinal)
+                    .ThenBy(pair => pair.Source.AssetGuid, StringComparer.Ordinal).First().HealRoute;
                 var route = new TurnUndeadChannelRoute(seed.Source, seed.Donor, null, null)
                 {
                     ValidatedDonorGuid = seed.ValidatedDonorGuid,
@@ -911,8 +914,10 @@ namespace KingmakerGunslinger.TurnUndead
                 });
             var payment = channel.Payment;
             string pool = DescribePool(payment.RequiredResource);
-            string label = IsPaladinExtraDonor(donor) ? "Extra Channel" : channel.Source.Name;
-            if (ReadCalculator(calculator, out var classes, out _) && !string.IsNullOrEmpty(classes[0].Name))
+            string label = channel.ArchivedOnly ? "Saved Positive Channel" :
+                IsPaladinExtraDonor(donor) ? "Extra Channel" : channel.Source.Name;
+            if (!channel.ArchivedOnly && ReadCalculator(calculator, out var classes, out _) &&
+                !string.IsNullOrEmpty(classes[0].Name))
                 label = classes[0].Name + " " + label;
             label += ", " + pool + (CostsVary(channel) ? ", variable cost" :
                 ", " + payment.Amount + (payment.Amount == 1 ? " use" : " uses"));
