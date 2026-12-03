@@ -683,8 +683,21 @@ namespace KingmakerGunslinger.TurnUndead
             AddPair(TurnUndeadSourceCatalog.PaladinExtraHarmGuid, TurnUndeadSourceCatalog.PaladinExtraHealGuid);
             foreach (var pair in TurnUndeadSourceCatalog.VerifiedCotwCounterparts) AddPair(pair.Harm, pair.Heal);
 
-            var registered = registry.Where(row => !pairs.ContainsKey(row.ValidatedDonorGuid) &&
-                row.HasVerifiedDeclaredRoot(library)).ToArray();
+            var registeredRoles = registry.ToLookup(path => path.Donor, path => path.PositiveHarm);
+            var knownRows = new List<TurnUndeadChannelRoute>(registry.Where(row =>
+                !pairs.ContainsKey(row.ValidatedDonorGuid) && row.HasVerifiedDeclaredRoot(library)));
+            foreach (var row in identified.Where(path => !path.CotwBaseRegistration &&
+                !pairs.ContainsKey(path.ValidatedDonorGuid)))
+            {
+                var role = registeredRoles[row.Donor].Distinct().ToArray();
+                if (role.Length != 1 || !(TurnUndeadChannelRoute.DirectGrants(row.Source).Contains(row.Donor) ||
+                    FindCorroboratedRoot(library, row) != null)) continue;
+                // Public acquisition does not declare a role. An existing role
+                // belongs to the exact donor and survives this publication path.
+                row.PositiveHarm = role[0];
+                knownRows.Add(row);
+            }
+            var registered = knownRows.ToArray();
             var conflictingRoles = new HashSet<BlueprintAbility>(registered.GroupBy(row => row.Donor)
                 .Where(donor => donor.Select(row => row.PositiveHarm).Distinct().Count() != 1).Select(donor => donor.Key));
             // A donor without a payment can still be a competing declaration on
@@ -697,7 +710,6 @@ namespace KingmakerGunslinger.TurnUndead
             var activeRoles = new HashSet<BlueprintAbility>(candidates.Select(path => path.Donor));
 
             var admitted = identified.ToLookup(path => path.Donor);
-            var registeredRoles = registry.ToLookup(path => path.Donor, path => path.PositiveHarm);
             bool RoleMatches(BlueprintAbility donor, bool harm) =>
                 !registeredRoles[donor].Any() || registeredRoles[donor].All(value => value == harm);
 
