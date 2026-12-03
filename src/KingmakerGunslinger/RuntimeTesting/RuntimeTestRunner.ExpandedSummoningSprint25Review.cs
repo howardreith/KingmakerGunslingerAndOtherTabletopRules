@@ -6,6 +6,7 @@ using Harmony12;
 using Kingmaker;
 using Kingmaker.Blueprints;
 using Kingmaker.Blueprints.Classes;
+using Kingmaker.Blueprints.Area;
 using Kingmaker.Blueprints.DirectSerialization;
 using Kingmaker.Blueprints.Root;
 using Kingmaker.Controllers;
@@ -148,11 +149,50 @@ namespace KingmakerGunslinger.RuntimeTesting
                 return _kytonComparisonMode.Step(
                     () => { if (manualClock) _sprint25Clock.Pulse(() => _kytonComparisonMode.Current("clock restoration")); },
                     _sprint25Steps.MoveNext);
-            if (manualClock) _sprint25Clock.Pulse(KytonProfileWorldPermitsObservation);
+            if (manualClock)
+            {
+                if (_kytonProfileRequiresOwnedWorld)
+                    _sprint25Clock.Pulse(() => KytonProfileWorldPermitsObservation("manual clock restoration"));
+                else _sprint25Clock.Pulse();
+            }
             RequireKytonProfileWorld("after fixture clock");
             bool continues = _sprint25Steps.MoveNext();
             RequireKytonProfileWorld("after fixture observer");
             return continues;
+        }
+
+        private void RunKytonDelayedDispatchControl(object token, Game game, Player player, BlueprintAreaPreset preset)
+        {
+            if (!OwnsKytonEntry(token, game, player, preset))
+                throw new InvalidOperationException("The normal delayed callback did not reach its exact dispatch boundary.");
+            var state = game.State;
+            var replacement = new Player();
+            bool replacementRefused;
+            try
+            {
+                state.PlayerState = replacement;
+                replacementRefused = !TryDispatchKytonLoad(token, game, player, preset) &&
+                    ReferenceEquals(game.Player, replacement);
+            }
+            finally
+            {
+                if (ReferenceEquals(game.Player, replacement)) state.PlayerState = player;
+            }
+            _kytonEntryToken = null;
+            bool staleRefused = !TryDispatchKytonLoad(token, game, player, preset);
+            var row = new JObject {
+                ["replacementRefused"] = replacementRefused, ["cancelledTokenRefused"] = staleRefused,
+                ["nativeLoadEntries"] = _summoningProfileScenes.NativeNewGameCalls,
+                ["loadDispatched"] = _kytonProfileLoadDispatched,
+                ["originalPlayerReturned"] = ReferenceEquals(game.Player, player) };
+            _summoningProfileEvidence["kytonDelayedDispatchControl"] = row;
+            _summoningProfileResult = CreateResult(RuntimeTestStatuses.Fail, new List<RuntimeTestAssertion> {
+                Assertion("kyton-delayed-dispatch-refused", "zero native loads after replacement and cancellation",
+                    row.ToString(Formatting.None), replacementRefused && staleRefused && !_kytonProfileLoadDispatched &&
+                        _summoningProfileScenes.NativeNewGameCalls == 0 && ReferenceEquals(game.Player, player),
+                    "The actual delayed callback invokes the production dispatch boundary with both a replacement player and a cancelled transition.")
+            }, null);
+            RefuseKytonEntry("delayed native dispatch control");
         }
 
         private void RunKytonFirstAreaReplacementControl(Game game, bool baseLoaded, bool exactArea,
@@ -163,8 +203,8 @@ namespace KingmakerGunslinger.RuntimeTesting
             var state = game.State;
             var original = state.LoadedAreaState;
             var originalPlayer = game.Player;
-            var replacement = new AreaPersistentState(original.AreaGuid);
-            var foreignPlayer = new Player();
+            var replacement = new AreaPersistentState(original.Blueprint);
+            var originalAnchor = originalPlayer.MainCharacter.Value;
             var pending = new KytonPendingDestroyControl();
             replacement.MainState.AddEntityData(pending);
             pending.Destroy();
@@ -183,18 +223,23 @@ namespace KingmakerGunslinger.RuntimeTesting
                 };
                 try
                 {
-                    state.PlayerState = foreignPlayer;
                     SetExactProperty(state, "LoadedAreaState", replacement);
-                    try { RequireSummoningProfileFirstArea(game, baseLoaded, exactArea, true, false, false); }
+                    try { RequireSummoningProfileFirstArea(game, baseLoaded, exactArea, loadedState, mainPresent, partyState); }
                     catch (KytonProfileWorldRefused error) { row["admissionRefusal"] = error.Message; }
                     bool resetRefused = !TryResetSummoningProfileNativeWorld();
                     bool pendingPreserved = pending.ShouldBeDestroyed && !pending.Destroyed &&
                         ReferenceEquals(pending.HoldingState, replacement.MainState) &&
                         ContainsReference(replacement.MainState.AllEntityData, pending);
-                    bool replacementCurrent = ReferenceEquals(game.Player, foreignPlayer) &&
-                        ReferenceEquals(state.LoadedAreaState, replacement);
+                    bool replacementCurrent = ReferenceEquals(state.LoadedAreaState, replacement);
+                    bool samePlayerAndAnchor = ReferenceEquals(game.Player, originalPlayer) &&
+                        ReferenceEquals(game.Player.MainCharacter.Value, originalAnchor);
+                    bool sameResolvableArea = replacement.Area != null && ReferenceEquals(replacement.Blueprint, original.Blueprint) &&
+                        !ReferenceEquals(_summoningProfileScenes.InstalledKytonArea, replacement);
                     interrupted = row["admissionRefusal"] != null && resetRefused && foreignResets == 0 &&
-                        pendingPreserved && replacementCurrent && _kytonProfileWorldCurrent == null;
+                        pendingPreserved && replacementCurrent && samePlayerAndAnchor && sameResolvableArea &&
+                        _kytonProfileWorldCurrent == null;
+                    row["samePlayerAndPrivateAnchor"] = samePlayerAndAnchor;
+                    row["replacementHasSameResolvableBlueprint"] = sameResolvableArea;
                     row["pendingEntity"] = pending.UniqueId;
                     row["preservedPending"] = pendingPreserved;
                     row["foreignResetCalls"] = foreignResets;
@@ -205,9 +250,9 @@ namespace KingmakerGunslinger.RuntimeTesting
                 finally
                 {
                     if (ReferenceEquals(state.LoadedAreaState, replacement)) SetExactProperty(state, "LoadedAreaState", original);
-                    if (ReferenceEquals(state.PlayerState, foreignPlayer)) state.PlayerState = originalPlayer;
                     replacement.MainState.RemoveEntityData(pending);
                     pending.Dispose();
+                    replacement.Dispose();
                 }
             }, released => release = released);
 
@@ -217,7 +262,8 @@ namespace KingmakerGunslinger.RuntimeTesting
             try { RequireSummoningProfileFirstArea(game, false, exactArea, loadedState, mainPresent, partyState); }
             catch (InvalidOperationException failure)
             {
-                bool identified = !(failure is KytonProfileWorldRefused) && KytonProfileWorldPermitsObservation();
+                bool identified = !(failure is KytonProfileWorldRefused) && KytonProfileWorldExact() &&
+                    ReferenceEquals(_summoningProfileScenes.InstalledKytonArea, original);
                 row["identifiedOriginalWithIncompleteReadiness"] = identified;
                 row["temporaryHooksReleased"] = release;
                 row["originalAdmissionFailure"] = failure.Message;
@@ -290,7 +336,8 @@ namespace KingmakerGunslinger.RuntimeTesting
             {
                 if (ReferenceEquals(state.LoadedAreaState, replacement))
                     SetExactProperty(state, "LoadedAreaState", original);
-                RequireKytonProfileWorld("shared control recovery");
+                if (!KytonProfileWorldExact())
+                    throw new InvalidOperationException("The shared control's original world did not return.");
                 if (marker != null && !marker.IsInState)
                 {
                     int removed = ExpandedSummoningNativeProfilePolicy.RemoveOwnedCreation(queue, marker,
@@ -446,6 +493,9 @@ namespace KingmakerGunslinger.RuntimeTesting
                 case "motion-replacement":
                     RunKytonReplacementDestroyerControl(_sprint25Fixture, control == "motion-replacement");
                     break;
+                case "overhaul-unwind-replacement":
+                    RunKytonOverhaulUnwindControl(_sprint25Fixture);
+                    break;
                 case "shared-advance-replacement":
                     RunKytonSharedBoundaryControl(RuntimeTestRequestParser.Sprint32ReviewPhase(_request), setup: false);
                     break;
@@ -474,6 +524,85 @@ namespace KingmakerGunslinger.RuntimeTesting
 
         private static bool ObserveKytonNativeReset(Game __instance)
             => _kytonAllowNativeReset?.Invoke(__instance) ?? true;
+
+        private void RunKytonOverhaulUnwindControl(ExpandedSummoningCorrectionFixture fixture)
+        {
+            if (!KytonFixtureWorldCurrent(fixture) || fixture.KytonOverhaulWoundOwner == null || !Cleanup2NativeDefaultPending)
+                throw new InvalidOperationException("The ordinary overhaul iterator did not retain its active cast and native lease.");
+            var game = fixture.IntakeGame;
+            var player = fixture.IntakePlayer;
+            var anchor = player.MainCharacter.Value;
+            var field = typeof(Player).GetField("m_MainCharacter", System.Reflection.BindingFlags.Instance |
+                System.Reflection.BindingFlags.NonPublic);
+            if (field?.FieldType != typeof(UnitReference) || !player.Party.Any(unit => ReferenceEquals(unit, anchor)))
+                throw new InvalidOperationException("The original reference and retained party are required.");
+            var before = (UnitReference)field.GetValue(player);
+            bool originalPause = game.IsPaused;
+            var owner = fixture.KytonOverhaulWoundOwner;
+            var clock = _sprint25Clock;
+            int beforeDamage = owner.Damage;
+            var area = game.State.LoadedAreaState;
+            var marker = new KytonPendingDestroyControl();
+            area.MainState.AddEntityData(marker);
+            marker.Destroy();
+            int foreignTicks = 0;
+            bool judged = false, hooksReleased = false;
+            WithKytonTeardownObservation(() =>
+            {
+                _kytonObserveDestroyerTick = observed =>
+                {
+                    if (ReferenceEquals(observed, game.EntityDestroyer) && ReferenceEquals(player.MainCharacter.Value, fixture.Caster))
+                        foreignTicks++;
+                };
+                try
+                {
+                    field.SetValue(player, (UnitReference)fixture.Caster);
+                    game.IsPaused = true;
+                    bool replacementActive = ReferenceEquals(player.MainCharacter.Value, fixture.Caster) &&
+                        player.Party.Any(unit => ReferenceEquals(unit, anchor)) && game.IsPaused;
+                    CleanupSprint25NativeReview();
+                    var failed = _sprint25Rows.OfType<JObject>().LastOrDefault(row => (string)row["predicate"] == "fixture-restored");
+                    bool untouchedDamage = beforeDamage == 5 && owner.Damage == beforeDamage;
+                    bool untouchedPause = game.IsPaused;
+                    bool pendingPreserved = !marker.Destroyed && marker.ShouldBeDestroyed &&
+                        ContainsReference(area.MainState.AllEntityData, marker);
+                    bool requestReleased = !Cleanup2NativeDefaultPending &&
+                        fixture.CleanupReceipt?["captureHookReleased"]?.Value<bool>() == true &&
+                        failed?["clockHooksReleased"]?.Value<bool>() == true &&
+                        failed?["clockRestored"]?.Value<bool>() == false;
+                    judged = replacementActive && foreignTicks == 0 && untouchedDamage && untouchedPause &&
+                        pendingPreserved && requestReleased && failed?["passed"]?.Value<bool>() == false;
+                    Sprint25Check("kyton-ordinary-overhaul-unwind-guard", judged, new JObject {
+                        ["replacementMainWithOriginalParty"] = replacementActive, ["foreignDestroyerTicks"] = foreignTicks,
+                        ["pendingEntity"] = marker.UniqueId, ["pendingPreserved"] = pendingPreserved,
+                        ["damageBefore"] = beforeDamage, ["damageAfter"] = owner.Damage,
+                        ["pausedAfter"] = untouchedPause, ["requestHooksReleased"] = requestReleased,
+                        ["failedFixtureVerdictRetained"] = failed?["passed"]?.Value<bool>() == false },
+                        "The ordinary overhaul cast and native lease unwind while the original anchor remains in the replacement player's party.");
+                }
+                finally
+                {
+                    if (ReferenceEquals(player.MainCharacter.Value, fixture.Caster)) field.SetValue(player, before);
+                    if (!KytonFixtureWorldCurrent(fixture))
+                        throw new InvalidOperationException("The exact overhaul original world did not return.");
+                    game.IsPaused = originalPause;
+                    area.MainState.RemoveEntityData(marker);
+                    marker.Dispose();
+                    if (_sprint25Fixture == null)
+                    {
+                        fixture.DestroyerOwnershipLost = false;
+                        bool settingsSettled = RestoreKytonSprint32Settings(fixture);
+                        bool clockSettled = clock.RecoverExactClockAfterWorldReturns();
+                        EndExpandedSummoningCorrectionFixture(fixture, out bool recovered);
+                        fixture.CleanupReceipt["clockSettled"] = clockSettled;
+                        Sprint25Check("kyton-ordinary-overhaul-recovered", recovered && settingsSettled && clockSettled,
+                            fixture.CleanupReceipt, "Recover only the exact restored original world.");
+                    }
+                }
+            }, released => hooksReleased = released);
+            Sprint25Check("kyton-overhaul-control-observer-released", hooksReleased,
+                new JObject { ["requestHookReleased"] = hooksReleased }, "The bounded control removes only its own native observer prefixes.");
+        }
 
         private void RunKytonReplacementDestroyerControl(ExpandedSummoningCorrectionFixture fixture, bool motion)
         {
@@ -543,6 +672,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                 if (ReferenceEquals(state.LoadedAreaState, intake)) recoveredTicks++;
             };
             var grouped = fixture.Sprint32GroupedAnchor;
+            var clock = _sprint25Clock;
             var settings = SettingsRoot.Instance.EnableTurnBasedMode;
             bool distinguishableSettingsActive = !motion && grouped != null && !grouped.IsBrainActive &&
                 !settings.CurrentValue && fixture.RestoreKytonControlIntake != null;
@@ -569,7 +699,8 @@ namespace KingmakerGunslinger.RuntimeTesting
                 var enclosing = _sprint25Rows.OfType<JObject>().LastOrDefault(row => (string)row["predicate"] == "fixture-restored");
                 bool released = receipt != null && (bool)receipt["captureHookReleased"] &&
                     !(bool)receipt["captureActive"] && !Cleanup2NativeDefaultPending &&
-                    enclosing?["clockRestored"]?.Value<bool>() == true;
+                    enclosing?["clockHooksReleased"]?.Value<bool>() == true &&
+                    enclosing?["clockRestored"]?.Value<bool>() == false;
                 bool interrupted = receipt != null && !(bool)receipt["destroyerWorldCurrent"] &&
                     (motion || receipt["iteratorSkippedRetirement"]?.Value<bool>() == true) &&
                     enclosing?["passed"]?.Value<bool>() == false;
@@ -616,16 +747,18 @@ namespace KingmakerGunslinger.RuntimeTesting
                 {
                     fixture.DestroyerOwnershipLost = false;
                     bool settingsSettled = RestoreKytonSprint32Settings(fixture);
+                    bool clockSettled = clock.RecoverExactClockAfterWorldReturns();
                     bool restoredDistinctSettings = motion || (distinguishableSettingsActive &&
                         grouped.IsBrainActive && settings.CurrentValue);
                     bool intakeSettled = fixture.RestoreKytonControlIntake?.Invoke() ?? motion;
                     fixture.RestoreKytonControlIntake = null;
                     EndExpandedSummoningCorrectionFixture(fixture, out bool recovered);
                     fixture.CleanupReceipt["restoredDistinctSettings"] = restoredDistinctSettings;
+                    fixture.CleanupReceipt["clockSettled"] = clockSettled;
                     fixture.CleanupReceipt["preControlIntakeRestored"] = intakeSettled;
                     fixture.CleanupReceipt["sameWorldDestroyerTicks"] = recoveredTicks;
                     Sprint25Check("kyton-replacement-control-sandbox-recovered",
-                        recovered && settingsSettled && restoredDistinctSettings && intakeSettled && recoveredTicks > 0,
+                        recovered && settingsSettled && clockSettled && restoredDistinctSettings && intakeSettled && recoveredTicks > 0,
                         fixture.CleanupReceipt, "Apply exact captured settings and observe the original world's native destroyer only after the original sandbox is current.");
                 }
             }
@@ -798,7 +931,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                     }
                     Sprint25Check("fixture-restored", cleaned && clockRestored,
                         new JObject { ["referencesRestored"] = cleaned,
-                            ["clockRestored"] = clockRestored,
+                            ["clockRestored"] = clockRestored, ["clockHooksReleased"] = clock?.HooksReleased ?? true,
                             ["cleanup"] = cleanupReceipt },
                         "Original world, party, area references and request-local clock are restored.");
                 }

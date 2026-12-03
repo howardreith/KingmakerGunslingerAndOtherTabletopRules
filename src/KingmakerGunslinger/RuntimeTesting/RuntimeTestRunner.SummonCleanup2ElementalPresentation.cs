@@ -155,7 +155,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                     if(!Current) throw new InvalidOperationException("Native Default pointer/selected-ability controllers are absent.");
                     var kytonOwnership = runner._kytonComparisonMode;
                     _nativeTicks=runner._sprint25Clock.AllowOwnedNativeDefault(() =>
-                        runner.KytonProfileWorldPermitsObservation() && (kytonOwnership == null
+                        runner.KytonProfileWorldPermitsObservation("native Default tick") && (kytonOwnership == null
                             ? Current : kytonOwnership.AllowNativeDefault("native tick", () => Current)));
                     _game.IsPaused=false;
                     runner.Cleanup2Check("native-default-enter-"+purpose,true,Describe(),
@@ -173,6 +173,19 @@ namespace KingmakerGunslinger.RuntimeTesting
             internal void Release(bool restorePause)
             {
                 if(_closed)return;
+                if (!_runner.KytonProfileWorldExact())
+                {
+                    // Release only the request's tick lease. Native mode and
+                    // pause are now properties of a world we no longer own.
+                    _nativeTicks?.Dispose(); _nativeTicks = null;
+                    _closed = true;
+                    _runner._cleanup2NativeDefaultOwner = null;
+                    _runner._sprint25WaitingForUnityAppearance = _waiting;
+                    _runner.Cleanup2Check("native-default-hooks-released-after-world-loss", true,
+                        new JObject { ["purpose"] = _purpose, ["borrowed"] = _owned == null },
+                        "Release request-local native hooks without changing a replacement's pause or mode stack.");
+                    return;
+                }
                 if(!Current || _game.SelectedAbilityHandler.Ability!=null || !ImmediateBoundary(_game))
                 {
                     _runner.Cleanup2Check("native-default-disposal-refused-"+_purpose,false,Describe(),

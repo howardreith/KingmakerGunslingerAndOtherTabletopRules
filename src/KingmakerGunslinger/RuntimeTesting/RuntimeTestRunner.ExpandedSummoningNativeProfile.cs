@@ -13,6 +13,7 @@ using Kingmaker.Globalmap.Blueprints;
 using KingmakerGunslinger.Blueprints;
 using KingmakerGunslinger.Bootstrap;
 using Kingmaker.ElementsSystem;
+using Kingmaker.EntitySystem;
 using Kingmaker.EntitySystem.Persistence;
 using Kingmaker.EntitySystem.Persistence.Scenes;
 using Kingmaker.PubSubSystem;
@@ -44,6 +45,21 @@ namespace KingmakerGunslinger.RuntimeTesting
         private Func<bool> _kytonProfileWorldCurrent;
         private bool _kytonProfileRequiresOwnedWorld;
         private Game _kytonProfileLoadGame;
+        private bool _kytonProfileLoadDispatched;
+        private object _kytonEntryToken;
+        private string _kytonObservationRefusal;
+
+        private bool KytonProfileWorldExact() =>
+            !_kytonProfileRequiresOwnedWorld || (_kytonProfileWorldCurrent?.Invoke() ?? false);
+
+        private bool OwnsKytonEntry(object token, Game game, Player player, BlueprintAreaPreset preset)
+        {
+            return token != null && ReferenceEquals(token, _kytonEntryToken) && _summoningProfileStage == 3 &&
+                ReferenceEquals(Game.Instance, game) && ReferenceEquals(game.Player, player) &&
+                ReferenceEquals(_summoningProfilePreset, preset) && preset != null &&
+                game.State.LoadedAreaState == null && game.CurrentlyLoadedArea == null &&
+                game.Player.MainCharacter.Value == null;
+        }
 
         private sealed class KytonProfileWorldRefused : InvalidOperationException
         {
@@ -60,6 +76,7 @@ namespace KingmakerGunslinger.RuntimeTesting
             var area = game?.State.LoadedAreaState;
             if (!ReferenceEquals(game, _kytonProfileLoadGame) || preset == null || actor == null ||
                 !ReferenceEquals(preset.PlayerCharacter, actor) || area == null || area.Area == null ||
+                !ReferenceEquals(_summoningProfileScenes?.InstalledKytonArea, area) ||
                 !ReferenceEquals(area.Blueprint, preset.Area) || !ReferenceEquals(game.CurrentlyLoadedArea, preset.Area) ||
                 anchor == null || anchor.Destroyed || !ReferenceEquals(anchor.Blueprint, actor))
                 return false;
@@ -76,12 +93,18 @@ namespace KingmakerGunslinger.RuntimeTesting
             return _kytonProfileWorldCurrent();
         }
 
-        private bool KytonProfileWorldPermitsObservation() =>
-            !_kytonProfileRequiresOwnedWorld || (_kytonProfileWorldCurrent?.Invoke() ?? false);
+        private bool KytonProfileWorldPermitsObservation(string boundary)
+        {
+            if (_kytonObservationRefusal != null) return false;
+            if (KytonProfileWorldExact()) return true;
+            _kytonObservationRefusal = boundary;
+            return false;
+        }
 
         private void RequireKytonProfileWorld(string boundary)
         {
-            if (!KytonProfileWorldPermitsObservation()) throw new KytonProfileWorldRefused(boundary);
+            if (!KytonProfileWorldPermitsObservation(boundary))
+                throw new KytonProfileWorldRefused(_kytonObservationRefusal);
         }
 
         private void RequireSummoningProfileFirstArea(Game game, bool baseLoaded, bool exactArea,
@@ -161,7 +184,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                         _summoningProfileOriginal.EnterPoint == null)
                         throw new InvalidOperationException("Native first-level preset/area/entry is unavailable.");
                     _summoningProfileSaveGuard = new CircleProfileSaveGuard(_request.RunId);
-                    _summoningProfileScenes = new SummoningProfileSceneObservation(_request.RunId);
+                    _summoningProfileScenes = new SummoningProfileSceneObservation(_request.RunId, _kytonProfileRequiresOwnedWorld);
                     _summoningProfilePreset = UnityEngine.Object.Instantiate(_summoningProfileOriginal);
                     _summoningProfilePreset.name = "KMG_Runtime_Summoning_Native_Profile";
                     _summoningProfilePreset.MakeAutosave = false;
@@ -389,18 +412,68 @@ namespace KingmakerGunslinger.RuntimeTesting
         private void StartSummoningProfileMenuEntry()
         {
             _summoningProfileStage=3;
+            var game = Game.Instance;
+            var player = game.Player;
+            var preset = _summoningProfilePreset;
+            object token = _kytonProfileRequiresOwnedWorld ? (_kytonEntryToken = new object()) : null;
             _summoningProfileMenu.EnterGame(() => {
+                if (token != null && !OwnsKytonEntry(token, game, player, preset))
+                {
+                    RefuseKytonEntry("native menu entry");
+                    return;
+                }
                 _summoningProfileEntryCallback=true;
                 _summoningProfileEvidence["baseEntryCallback"]=true;
                 LoadingProcess.Instance.StartLoadingProcess(AwaitSummoningProfileBaseScene(),()=>{
-                    _summoningProfileStage=1;_summoningProfileClock.Restart();
-                    var game = Game.Instance;
-                    if (_kytonProfileRequiresOwnedWorld) _kytonProfileLoadGame = game;
-                    game.LoadNewGame(_summoningProfilePreset,null);
-                    WriteLifecycleStage("summoning-profile-native-area-load-start");
+                    if (token != null && RuntimeTestRequestParser.KytonCleanupControl(_request,
+                        RuntimeTestRequestParser.Sprint32ReviewPhase(_request)) == "delayed-dispatch-replacement")
+                    {
+                        RunKytonDelayedDispatchControl(token, game, player, preset);
+                        return;
+                    }
+                    if (token == null)
+                    {
+                        _summoningProfileStage = 1; _summoningProfileClock.Restart();
+                        Game.Instance.LoadNewGame(_summoningProfilePreset, null);
+                        WriteLifecycleStage("summoning-profile-native-area-load-start");
+                    }
+                    else
+                    {
+                        try
+                        {
+                            if (!TryDispatchKytonLoad(token, game, player, preset))
+                                RefuseKytonEntry("delayed new-game dispatch");
+                        }
+                        catch (Exception error)
+                        {
+                            _summoningProfileFailure = error.ToString();
+                            FinishSummoningNativeProfile(false);
+                        }
+                    }
                 },LoadingProcessTag.None,0f);
             });
             WriteLifecycleStage("summoning-profile-native-base-entry-start");
+        }
+
+        private bool TryDispatchKytonLoad(object token, Game game, Player player, BlueprintAreaPreset preset)
+        {
+            if (!OwnsKytonEntry(token, game, player, preset)) return false;
+            _kytonEntryToken = null;
+            _summoningProfileStage = 1;
+            _summoningProfileClock.Restart();
+            _kytonProfileLoadGame = game;
+            _kytonProfileLoadDispatched = true;
+            _summoningProfileScenes.DispatchKytonLoad(game, preset);
+            WriteLifecycleStage("summoning-profile-native-area-load-start");
+            return true;
+        }
+
+        private void RefuseKytonEntry(string boundary)
+        {
+            if (_summoningProfileStage != 3 || _kytonProfileLoadDispatched) return;
+            _kytonEntryToken = null;
+            _summoningProfileFailure = new KytonProfileWorldRefused(boundary).Message;
+            FinishSummoningNativeProfile(false);
         }
 
         private IEnumerator<object> AwaitSummoningProfileBaseScene()
@@ -434,7 +507,8 @@ namespace KingmakerGunslinger.RuntimeTesting
         private void ResetSummoningProfileNativeWorld()
         {
             if (TryResetSummoningProfileNativeWorld()) return;
-            _summoningProfileFailure += "\nNative world reset refused because the admitted Kyton world is no longer current.";
+            if (_kytonProfileLoadDispatched)
+                _summoningProfileFailure += "\nNative world reset refused because the admitted Kyton world is no longer current.";
             FinishSummoningNativeProfile(false);
         }
 
@@ -452,17 +526,29 @@ namespace KingmakerGunslinger.RuntimeTesting
 
         private void FinishSummoningNativeProfile(bool emptyWorldRestored)
         {
+            _summoningProfileStage = -1;
             emptyWorldRestored=emptyWorldRestored && Cleanup2ConsoleRestorationExact();
             if (_summoningProfileResult == null)
                 _summoningProfileResult = CreateResult(RuntimeTestStatuses.Fail, null, _summoningProfileFailure);
             try
             {
-                bool mayRetirePreset = emptyWorldRestored || KytonProfileWorldPermitsObservation();
-                if (mayRetirePreset)
+                bool ownsWorldOrRestored = emptyWorldRestored || KytonProfileWorldExact();
+                bool preDispatch = _kytonProfileRequiresOwnedWorld && !_kytonProfileLoadDispatched;
+                bool mayRetirePreset = ownsWorldOrRestored || preDispatch;
+                if (ownsWorldOrRestored && _summoningProfileMenuDetached &&
+                    ReferenceEquals(Game.Instance.UI.MainMenu, _summoningProfileMenu) &&
+                    !EventBus.IsGloballySubscribed(_summoningProfileMenu)) EventBus.Subscribe(_summoningProfileMenu);
+                _summoningProfileMenuDetached = false;
+                _kytonEntryToken = null;
+                if (preDispatch)
                 {
-                    if (_summoningProfileMenuDetached && ReferenceEquals(Game.Instance.UI.MainMenu, _summoningProfileMenu) &&
-                        !EventBus.IsGloballySubscribed(_summoningProfileMenu)) EventBus.Subscribe(_summoningProfileMenu);
-                    _summoningProfileMenuDetached = false;
+                    UnityEngine.Object.DestroyImmediate(_summoningProfileActor);
+                    UnityEngine.Object.DestroyImmediate(_summoningProfilePreset);
+                    _summoningProfileEvidence["preDispatchResourcesRetired"] =
+                        _summoningProfileActor == null && _summoningProfilePreset == null;
+                }
+                else if (mayRetirePreset)
+                {
                     if (_summoningProfileActor != null) UnityEngine.Object.Destroy(_summoningProfileActor);
                     if (_summoningProfilePreset != null) UnityEngine.Object.Destroy(_summoningProfilePreset);
                 }
@@ -488,6 +574,12 @@ namespace KingmakerGunslinger.RuntimeTesting
             _summoningProfileEvidence["blockedSaveOrLoadAttempts"] = _summoningProfileSaveGuard?.Blocked;
             _summoningProfileEvidence["guardRemoved"] = _summoningProfileSaveGuard?.Removed;
             _summoningProfileEvidence["sceneObserverRemoved"] = sceneObserverRemoved;
+            if (_kytonProfileRequiresOwnedWorld)
+            {
+                _summoningProfileEvidence["ownedNativeLoadCalls"] = _summoningProfileScenes?.NativeNewGameCalls;
+                _summoningProfileEvidence["observedOwnedAreaRoutine"] = _summoningProfileScenes?.ObservedKytonAreaRoutine;
+                _summoningProfileEvidence["firstWorldObservationRefusal"] = _kytonObservationRefusal;
+            }
             _summoningProfileEvidence["sceneHistory"] = _summoningProfileScenes?.Events;
             _summoningProfileEvidence["exception"] = _summoningProfileFailure;
             string report = Path.Combine(_request.EvidenceDirectory, "expanded-summoning-native-profile.json");
@@ -506,7 +598,16 @@ namespace KingmakerGunslinger.RuntimeTesting
             private readonly HarmonyInstance _harmony;
             internal readonly JArray Events = new JArray();
             internal bool Removed;
-            internal SummoningProfileSceneObservation(string runId)
+            private BlueprintAreaPreset _dispatchPreset;
+            private SceneLoader _dispatchLoader;
+            private IEnumerator<object> _kytonAreaRoutine;
+            private FieldInfo _kytonAreaField;
+            internal int NativeNewGameCalls { get; private set; }
+            internal bool ObservedKytonAreaRoutine => _kytonAreaRoutine != null;
+            internal AreaPersistentState InstalledKytonArea =>
+                _kytonAreaRoutine == null ? null : (AreaPersistentState)_kytonAreaField.GetValue(_kytonAreaRoutine);
+
+            internal SummoningProfileSceneObservation(string runId, bool observeKytonLoad)
             {
                 if (_active != null) throw new InvalidOperationException("Native scene observer already owned.");
                 _harmony = HarmonyInstance.Create("kmg.summoning.profile.scene." + runId);
@@ -518,12 +619,59 @@ namespace KingmakerGunslinger.RuntimeTesting
                             new HarmonyMethod(typeof(SummoningProfileSceneObservation).GetMethod(nameof(LoaderCall), BindingFlags.NonPublic | BindingFlags.Static)), null, null);
                     _harmony.Patch(typeof(Game).GetMethod("ResetToMainMenu", BindingFlags.Public | BindingFlags.Instance),
                         new HarmonyMethod(typeof(SummoningProfileSceneObservation).GetMethod(nameof(ResetCall), BindingFlags.NonPublic | BindingFlags.Static)), null, null);
+                    if (observeKytonLoad)
+                        _harmony.Patch(typeof(Game).GetMethod(nameof(Game.LoadNewGame),
+                            new[] { typeof(BlueprintAreaPreset), typeof(SaveInfo) }),
+                            new HarmonyMethod(typeof(SummoningProfileSceneObservation).GetMethod(nameof(NewGameCall),
+                                BindingFlags.NonPublic | BindingFlags.Static)), null, null);
                     SceneManager.sceneLoaded += Loaded;
                     SceneManager.sceneUnloaded += Unloaded;
                     Record("observer-start", null, null);
                 }
                 catch { Dispose(); throw; }
             }
+            internal void DispatchKytonLoad(Game game, BlueprintAreaPreset preset)
+            {
+                var factory = typeof(SceneLoader).GetMethod("LoadAreaCoroutine", BindingFlags.Public | BindingFlags.Instance);
+                var body = factory?.GetCustomAttribute<System.Runtime.CompilerServices.IteratorStateMachineAttribute>()?.StateMachineType;
+                _kytonAreaField = body?.GetField("<state>5__3", BindingFlags.NonPublic | BindingFlags.Instance);
+                _dispatchLoader = (SceneLoader)typeof(Game).GetField("m_SceneLoader",
+                    BindingFlags.Instance | BindingFlags.NonPublic)?.GetValue(game);
+                if (factory == null || _kytonAreaField?.FieldType != typeof(AreaPersistentState) || _dispatchLoader == null)
+                    throw new InvalidOperationException("The pinned native area load observation is unavailable.");
+                _dispatchPreset = preset;
+                try
+                {
+                    _harmony.Patch(factory, null,
+                        new HarmonyMethod(typeof(SummoningProfileSceneObservation).GetMethod(nameof(ObserveKytonAreaRoutine),
+                            BindingFlags.NonPublic | BindingFlags.Static)), null);
+                    game.LoadNewGame(preset, null);
+                    if (_kytonAreaRoutine == null)
+                        throw new InvalidOperationException("The exact native preset did not schedule its expected area coroutine.");
+                }
+                finally
+                {
+                    _dispatchPreset = null;
+                    _dispatchLoader = null;
+                    _harmony.Unpatch(factory, HarmonyPatchType.Postfix, _harmony.Id);
+                }
+            }
+
+            private static void NewGameCall()
+            { if (_active != null) _active.NativeNewGameCalls++; }
+
+            private static void ObserveKytonAreaRoutine(SceneLoader __instance, BlueprintArea area,
+                BlueprintAreaEnterPoint enterPoint, IEnumerator<object> __result)
+            {
+                var observer = _active;
+                if (observer?._dispatchPreset == null || !ReferenceEquals(observer._dispatchLoader, __instance) ||
+                    !ReferenceEquals(observer._dispatchPreset.Area, area) ||
+                    !ReferenceEquals(observer._dispatchPreset.EnterPoint, enterPoint)) return;
+                if (observer._kytonAreaRoutine != null || __result == null)
+                    throw new InvalidOperationException("The admitted native load generated an ambiguous area coroutine.");
+                observer._kytonAreaRoutine = __result;
+            }
+
             private static void LoaderCall(string sceneName, MethodBase __originalMethod)
             {
                 _active?.Record(__originalMethod.Name, sceneName, Environment.StackTrace);

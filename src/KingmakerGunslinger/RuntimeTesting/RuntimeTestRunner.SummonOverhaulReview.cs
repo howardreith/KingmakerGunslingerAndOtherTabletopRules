@@ -25,12 +25,14 @@ namespace KingmakerGunslinger.RuntimeTesting
             bool off = phase == ExpandedSummoningNativeProfilePolicy.Sprint39OverhaulOffPhase;
             bool indoor = phase == ExpandedSummoningNativeProfilePolicy.Sprint39OverhaulIndoorPhase;
             bool motion = phase == ExpandedSummoningNativeProfilePolicy.Sprint39OverhaulMotionPhase;
+            bool unwindControl = RuntimeTestRequestParser.KytonCleanupControl(_request, phase) == "overhaul-unwind-replacement";
             if (!IsSprint32Review || !_request.ExitAfterCompletion || !ReferenceEquals(fixture, _sprint25Fixture) ||
                 fixture?.Scene == null || fixture.Caster == null || _context.FeatureModules.Active.ExpandedSummoning == off)
                 throw new InvalidOperationException("Exact fresh overhaul fixture and actual startup module state required.");
             var rows = new JArray();
             var owned = new List<UnitEntityData>();
             string[] keys = off ? new[] { "nalfeshnee", "glabrezu", "vrock", "hezrou", "bone-devil" } :
+                unwindControl ? new[] { "lillend-azata" } :
                 motion ? new[] { "glabrezu", "vrock", "babau", "hezrou", "barbed-devil", "bone-devil", "lillend-azata" } : new[] { "nalfeshnee" };
             try
             {
@@ -87,6 +89,9 @@ namespace KingmakerGunslinger.RuntimeTesting
                     {
                         if (!off) using (var mode = Cleanup2EnterNativeDefault(fixture, phase))
                         {
+                            if (unwindControl)
+                                foreach (int frame in SummonOverhaulLillendCast(fixture, owner, mode, row, unwindControl: true))
+                                    yield return frame;
                             Vector3 referenceBeforeMovement = fixture.Caster.Position;
                             Vector3 destination; string lane, direction;
                             var start = Sprint24AiCombatLane(fixture.Caster, owner, fixture.Hostile ?? fixture.Caster,
@@ -164,7 +169,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                                 ["shapesAfterMovement"] = Cleanup2ShapeHierarchy(owner) };
                             if (!moved || !captured) throw new InvalidOperationException("Actual native movement/clearance incomplete.");
                             if (key == "lillend-azata")
-                                foreach (int frame in SummonOverhaulLillendCast(owner, mode, row)) yield return frame;
+                                foreach (int frame in SummonOverhaulLillendCast(fixture, owner, mode, row)) yield return frame;
                             PlaceExpandedSummoningUnit(fixture.Caster, referenceBeforeMovement);
                         }
                         if (key == "nalfeshnee")
@@ -265,7 +270,8 @@ namespace KingmakerGunslinger.RuntimeTesting
                 ["scope"] = "Read-only native soft/core Collider.Raycast from the real party camera toward each center. Confirms selectable geometric surfaces; no synthetic UI click or selection-state mutation." };
         }
 
-        private IEnumerable<int> SummonOverhaulLillendCast(UnitEntityData owner, Cleanup2NativeDefaultScope mode, JObject row)
+        private IEnumerable<int> SummonOverhaulLillendCast(ExpandedSummoningCorrectionFixture fixture,
+            UnitEntityData owner, Cleanup2NativeDefaultScope mode, JObject row, bool unwindControl = false)
         {
             var creation = owner.Blueprint.GetComponents<LillendBardBook32>().Single();
             var book = owner.Descriptor.GetSpellbook(creation.Book);
@@ -275,6 +281,13 @@ namespace KingmakerGunslinger.RuntimeTesting
             {
                 foreach (int frame in SummonOverhaulSettlePartyCamera(owner)) yield return frame;
                 owner.Damage = 5;
+                if (unwindControl)
+                {
+                    fixture.KytonOverhaulWoundOwner = owner;
+                    fixture.KytonIteratorAtCleanupControl = true;
+                    yield return 0;
+                    throw new InvalidOperationException("The ordinary overhaul cast was not disposed at its control boundary.");
+                }
                 if (!cure.IsAvailable || !cure.CanTarget(new TargetWrapper(owner))) throw new InvalidOperationException("Native Lillend self-cure unavailable.");
                 var cast = new UnitUseAbility(cure, new TargetWrapper(owner)); owner.Commands.Run(cast);
                 foreach (int frame in WaitPresentation32(mode, () => cast.IsFinished && cast.ExecutionProcess?.IsEnded == true &&
@@ -291,7 +304,11 @@ namespace KingmakerGunslinger.RuntimeTesting
                     ["damage"] = owner.Damage, ["slotsBefore"] = slots, ["slotsAfter"] = book.GetSpontaneousSlots(1) };
                 if (!pass) throw new InvalidOperationException("Native Lillend casting presentation incomplete.");
             }
-            finally { owner.Damage = oldDamage; }
+            finally
+            {
+                if (fixture.OwnedSummonCapture == null || CanUseKytonFixtureWorld(fixture))
+                    owner.Damage = oldDamage;
+            }
         }
     }
 }

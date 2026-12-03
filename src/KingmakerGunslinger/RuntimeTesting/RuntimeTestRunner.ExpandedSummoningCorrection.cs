@@ -80,6 +80,7 @@ namespace KingmakerGunslinger.RuntimeTesting
             internal object[] KytonSceneBefore;
             internal MethodInfo SummonRuleMethod;
             internal Game IntakeGame;
+            internal Func<bool> ProfileWorldExact;
             internal Player IntakePlayer;
             internal object IntakeArea;
             internal object IntakeAreaBlueprint;
@@ -95,6 +96,7 @@ namespace KingmakerGunslinger.RuntimeTesting
             internal Func<bool> RestoreKytonControlIntake;
             internal UnitEntityData Sprint32GroupedAnchor;
             internal UnitEntityData InfernalMotionOwner;
+            internal UnitEntityData KytonOverhaulWoundOwner;
             internal bool InfernalMotionObserverReleased;
             internal bool InfernalMotionLeaseReleased;
             internal bool InfernalMotionCleanupApplied;
@@ -164,6 +166,7 @@ namespace KingmakerGunslinger.RuntimeTesting
             fixture.IntakeAnchor = areaAnchor;
             bool cpuReferenceRequested = Cleanup2CharacterCpuReference.RequestAllowed(_request);
             bool kyton = _kytonComparisonMode != null || ownsKytonTeardown;
+            if (kyton) fixture.ProfileWorldExact = KytonProfileWorldExact;
             if (kyton && _expandedSummoningRuleCaptureActive)
                 throw new InvalidOperationException("Another summon-rule capture is already active.");
             if (kyton)
@@ -559,7 +562,8 @@ namespace KingmakerGunslinger.RuntimeTesting
         private static bool KytonFixtureWorldCurrent(ExpandedSummoningCorrectionFixture fixture)
         {
             var game = Game.Instance;
-            return ReferenceEquals(game, fixture.IntakeGame) && ReferenceEquals(game.Player, fixture.IntakePlayer) &&
+            return (fixture.ProfileWorldExact?.Invoke() ?? true) &&
+                ReferenceEquals(game, fixture.IntakeGame) && ReferenceEquals(game.Player, fixture.IntakePlayer) &&
                 ReferenceEquals(game.State.LoadedAreaState, fixture.IntakeArea) &&
                 ReferenceEquals(game.CurrentlyLoadedArea, fixture.IntakeAreaBlueprint) &&
                 fixture.IntakeAnchor != null && !fixture.IntakeAnchor.Destroyed &&

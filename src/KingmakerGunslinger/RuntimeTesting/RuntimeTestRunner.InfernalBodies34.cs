@@ -69,7 +69,8 @@ namespace KingmakerGunslinger.RuntimeTesting
                     }
                 }
                 foreach (string key in iceDevil ? new[] { IceDevilVisualPolicy40.Key } :
-                    kytonOnly ? new[] { InfernalVisualPolicy34.Kyton } : new[] { InfernalVisualPolicy34.Barbazu, InfernalVisualPolicy34.Kyton }) {
+                    kytonOnly || control == "shared-lease-contact" ? new[] { InfernalVisualPolicy34.Kyton } :
+                    new[] { InfernalVisualPolicy34.Barbazu, InfernalVisualPolicy34.Kyton }) {
                     var owners = new List<UnitEntityData>(); var resources = new List<UnityEngine.Object>();
                     Mesh cache; Texture2D albedo; string[] bones; string status;
                     bool loaded = iceDevil ?
@@ -184,6 +185,49 @@ namespace KingmakerGunslinger.RuntimeTesting
             }
         }
 
+        private void ObserveKytonSharedLeaseAndContact(ExpandedSummoningCorrectionFixture fixture, UnitEntityData owner,
+            UnitEntityData target, Sprint16RuleObserver observer, JArray contacts)
+        {
+            var state = fixture.IntakeGame.State;
+            var original = state.LoadedAreaState;
+            var replacement = new Kingmaker.EntitySystem.AreaPersistentState(original.AreaGuid);
+            var camera = TeleportationCastingCamera()?.Camera;
+            var weapon = owner.Body.PrimaryHand.MaybeWeapon;
+            if (camera == null || weapon == null || !EventBus.IsGloballySubscribed(observer))
+                throw new InvalidOperationException("The shared contact control requires its native camera, weapon and subscribed observer.");
+            var rule = new RuleAttackWithWeapon(owner, target, weapon, 0);
+            Vector3 priorPosition = camera.transform.position;
+            Quaternion priorRotation = camera.transform.rotation;
+            int before = contacts.Count;
+            int baselineRefusals = (int)_sprint25Clock.NativeDefaultGateSnapshot()["refusedStaleNativeTicks"];
+            bool foreignContactUnchanged;
+            try
+            {
+                SetExactProperty(state, "LoadedAreaState", replacement);
+                _sprint25Clock.ObserveExactNativeActionTick(owner);
+                observer.ObserveWeaponContact(rule);
+                foreignContactUnchanged = contacts.Count == before && camera.transform.position == priorPosition &&
+                    camera.transform.rotation == priorRotation;
+            }
+            finally
+            {
+                if (ReferenceEquals(state.LoadedAreaState, replacement)) SetExactProperty(state, "LoadedAreaState", original);
+            }
+            if (!KytonProfileWorldExact()) throw new InvalidOperationException("The shared contact original world did not return.");
+            _sprint25Clock.ObserveExactNativeActionTick(owner);
+            observer.ObserveWeaponContact(rule);
+            int refused = (int)_sprint25Clock.NativeDefaultGateSnapshot()["refusedStaleNativeTicks"] - baselineRefusals;
+            bool laterContactUnchanged = contacts.Count == before && camera.transform.position == priorPosition &&
+                camera.transform.rotation == priorRotation;
+            Sprint25Check("kyton-shared-lease-contact-sticky-refusal",
+                refused == 2 && foreignContactUnchanged && laterContactUnchanged && _kytonObservationRefusal == "native Default tick",
+                new JObject { ["refusedNativeTicks"] = refused, ["firstRefusal"] = _kytonObservationRefusal,
+                    ["foreignCameraAndCapturesUnchanged"] = foreignContactUnchanged,
+                    ["recoveredCameraAndCapturesUnchanged"] = laterContactUnchanged, ["captureCount"] = contacts.Count },
+                "Actual native action gate refuses the replacement and remains refused after its return; the registered shared weapon-contact observer leaves the camera and captures alone.");
+            RequireKytonProfileWorld("shared observer after native refusal");
+        }
+
         private static JArray InfernalEquipment34(UnitEntityData owner)
         {
             return new JArray(owner.Body.HandsEquipmentSets.Select((set, index) => new JObject {
@@ -255,6 +299,7 @@ namespace KingmakerGunslinger.RuntimeTesting
             observer.ObserveWeaponContact = rule => {
                 if (!ReferenceEquals(rule.Target, target)) return;
                 try {
+                    if (!KytonProfileWorldPermitsObservation("infernal weapon contact")) return;
                     if (kytonOwnership != null && !kytonOwnership.AllowNativeDefault("weapon-contact", () => mode.Current))
                     {
                         receipt[key + "-contact-interruption"] = kytonOwnership.Interruption;
@@ -308,6 +353,8 @@ namespace KingmakerGunslinger.RuntimeTesting
                     ["lane"] = lane, ["queued"] = owner.Commands.Contains(move), ["before"] = Sprint27AiCommand(move) };
                 receipt[key + "-move"] = movement;
                 if (!owner.Commands.Contains(move)) throw new InvalidOperationException("Native move was not queued.");
+                if (RuntimeTestRequestParser.KytonCleanupControl(_request, phase) == "shared-lease-contact")
+                    ObserveKytonSharedLeaseAndContact(fixture, owner, target, observer, contacts);
                 if (RuntimeTestRequestParser.KytonCleanupControl(_request, phase) == "motion-replacement")
                 {
                     fixture.InfernalMotionOwner = owner;

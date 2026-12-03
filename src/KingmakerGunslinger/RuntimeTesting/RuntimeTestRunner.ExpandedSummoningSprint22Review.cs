@@ -86,6 +86,7 @@ namespace KingmakerGunslinger.RuntimeTesting
             internal int MovementTicks { get; private set; }
             internal double AdvancedSeconds { get; private set; }
             internal bool Restored { get; private set; }
+            internal bool HooksReleased => _disposed && (_tickGate == null || _tickGate.Restored);
 
             internal Sprint22NativeClock(
                 ExpandedSummoningCorrectionFixture fixture, float step = .25f, Action<UnitEntityData> lifeTick = null, bool frameSynchronous = false)
@@ -111,6 +112,9 @@ namespace KingmakerGunslinger.RuntimeTesting
                 if(_disposed || _tickGate==null)throw new InvalidOperationException("Exact active frame-synchronous fixture gate required.");
                 return _tickGate.AllowOwnedNativeDefault(current);
             }
+            internal void ObserveExactNativeActionTick(UnitEntityData unit) =>
+                _tickAction.Invoke(_actions, new object[] { unit });
+
             internal JObject NativeDefaultGateSnapshot()
             { return _tickGate?.Snapshot(); }
             internal void Pulse(Func<bool> ownedFixtureMode = null)
@@ -281,6 +285,14 @@ namespace KingmakerGunslinger.RuntimeTesting
                 };
             }
 
+            internal bool RecoverExactClockAfterWorldReturns()
+            {
+                if (!HooksReleased || _fixture.ProfileWorldExact == null || !_fixture.ProfileWorldExact() ||
+                    !ReferenceEquals(_clockOwner, Game.Instance.Player)) return false;
+                _clockOwner.GameTime = _timeBefore;
+                return _clockOwner.GameTime == _timeBefore;
+            }
+
             internal JObject DescribeTickOwnership()
             {
                 var row = _tickGate == null ? new JObject() : _tickGate.Snapshot();
@@ -294,6 +306,11 @@ namespace KingmakerGunslinger.RuntimeTesting
             {
                 if (_disposed) return;
                 _disposed = true;
+                if (_fixture.ProfileWorldExact != null && !_fixture.ProfileWorldExact())
+                {
+                    _tickGate?.Dispose();
+                    return;
+                }
                 Restored = ExpandedSummoningNativeProfilePolicy.RestoreFixtureClock(_clockOwner, () => Game.Instance?.Player,
                     _timeBefore, player => player.GameTime, (player, time) => player.GameTime = time, () => _tickGate?.Dispose()) &&
                     (_tickGate == null || _tickGate.Restored);
