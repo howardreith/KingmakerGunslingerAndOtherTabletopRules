@@ -265,7 +265,6 @@ namespace KmgLoaderCompatHarness
                 secondaryHeal.GetComponent<AddFacts>().Facts = new BlueprintUnitFact[] { heal };
                 heal.Parent = null;
                 GrantFixturePool(secondaryHeal, heal.GetComponent<AbilityResourceLogic>().RequiredResource);
-                secondaryHeal.GetComponent<AddAbilityResources>().RestoreAmount = false;
                 var healPermission = Add(library, ScriptableObject.CreateInstance<BlueprintFeature>(), ReviewPermission);
                 RegisterProviderWithRequirements(secondaryHeal, heal, healPermission);
                 return;
@@ -915,17 +914,17 @@ namespace KmgLoaderCompatHarness
             row["coldAppliedHealActive"] = learnedHeal?.Active;
             row["coldExactSecondaryAbilityLearned"] = HasActiveHeal();
             row["coldPaletteHealActive"] = hero.Descriptor.Abilities.GetAbility(heal)?.Active;
-            if (!HasActiveHeal() && secondaryFact?.Active == true)
+            var grant = secondaryFact?.SelectComponents<AddFacts>().SingleOrDefault();
+            if (!HasActiveHeal() && secondaryFact?.Active == true && grant?.Facts.Contains(heal) == true)
             {
-                // Exercise ordinary acquisition if native save restoration left the new
-                // grant inactive. Keep the original loaded pins and do not refill the pool.
-                hero.Descriptor.RemoveFact(secondaryFact);
-                secondaryFact = hero.Descriptor.AddFact(secondary);
+                // Reapply only the owned native grant if save restoration did not learn it.
+                // Reapplying the whole feature would run its independent pool component.
+                grant.OnFactDeactivate();
+                grant.OnFactActivate();
                 yield return null;
                 learnedHeal = ReadGrantedHeal(secondaryFact);
                 row["secondaryReappliedAfterLoad"] = true;
             }
-            var grant = secondaryFact?.SelectComponents<AddFacts>().SingleOrDefault();
             var applied = grant == null ? null : appliedFacts.GetValue(grant) as IEnumerable<Fact>;
             row["secondaryFactActive"] = secondaryFact?.Active == true;
             row["secondaryDeclaredRoots"] = new JArray(grant?.Facts.Select(fact => fact.AssetGuid) ?? Array.Empty<string>());
