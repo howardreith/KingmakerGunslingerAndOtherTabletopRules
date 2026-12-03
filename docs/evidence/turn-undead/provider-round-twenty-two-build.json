@@ -1,0 +1,44 @@
+{
+  "schema": "kmg.turn-undead.strict-development-receipts.v1",
+  "builds": [
+    {
+      "commit": "05a8845a64f73fdac514865835c1fb16d8a87212",
+      "embeddedGitCommit": "05a8845a64f73fdac514865835c1fb16d8a87212",
+      "packageSha256": "ab706b0c2fd506e11cdc5b14b6de66ac78dd6e848f2218354df1bc32e6601e1a",
+      "dllSha256": "ef00de61b43e3fb36f4bf6178ffe6450698817cd02b0515c983052c43e146047",
+      "compilerDllSha256": "ef00de61b43e3fb36f4bf6178ffe6450698817cd02b0515c983052c43e146047",
+      "packagedDllSha256": "ef00de61b43e3fb36f4bf6178ffe6450698817cd02b0515c983052c43e146047",
+      "dllMvid": "e21b53aa-8d7a-42e1-9ac2-7fafbad22995",
+      "generatedAtUtc": "2026-12-03T17:48:18.3035237Z",
+      "candidateKind": "development",
+      "purpose": "turn-undead-positive-providers",
+      "releaseQualification": false,
+      "command": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/Build-Local.ps1 -DevelopmentPurpose turn-undead-positive-providers -DevelopmentTestFilter 'turn-undead,feature-modules,loader.production-dll-references-pinned-loader,favored-class.revelation' -ReferenceBundleDir <qualified private reference bundle>",
+      "exitCode": 0,
+      "wallSeconds": 279.4702063,
+      "developmentReceiptSha256": "4c979ed6f82f195103898d79ca422993f21c11b74f4aae04d84c7aafc8991da4",
+      "selectedTests": {
+        "filter": "turn-undead,feature-modules,loader.production-dll-references-pinned-loader,favored-class.revelation",
+        "selected": 33,
+        "registered": 3254,
+        "failures": 0,
+        "passedNamesSha256": "382829c4026a5114638ecff3de38e18d2bb0caa6d1548b76796799ea2d353992",
+        "notApplicable": [
+          "loader.production-dll-references-pinned-loader"
+        ],
+        "logSha256": "e2908714adb22e4b09fb1aae428593839e1758f0a65901797bbf19d0ec7526ed",
+        "passed": 32,
+        "elapsedSeconds": 1.7
+      },
+      "exactDllReferenceCheck": {
+        "filter": "loader.production-dll-references-pinned-loader",
+        "selected": 1,
+        "passed": 1,
+        "failures": 0,
+        "elapsedSeconds": 0.1,
+        "validatedDllSha256": "ef00de61b43e3fb36f4bf6178ffe6450698817cd02b0515c983052c43e146047",
+        "output": "PASS loader.production-dll-references-pinned-loader"
+      }
+    }
+  ]
+}
