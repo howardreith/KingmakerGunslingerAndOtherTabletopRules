@@ -11,6 +11,7 @@ using Kingmaker.UnitLogic;
 using Kingmaker.UnitLogic.Abilities;
 using Kingmaker.UnitLogic.Abilities.Blueprints;
 using Kingmaker.UnitLogic.Abilities.Components;
+using Kingmaker.UnitLogic.FactLogic;
 using Newtonsoft.Json.Linq;
 using UnityEngine;
 
@@ -473,8 +474,9 @@ namespace KmgLoaderCompatHarness
             var heal = Blueprint<BlueprintAbility>(TurnChannelFixture.OracleHeal);
             var harm = Blueprint<BlueprintAbility>("0013d37dd8b247b496cfe4c5853e4cf6");
             var pool = heal.GetComponent<AbilityResourceLogic>().RequiredResource;
-            var parent = heal.Parent;
             var replacement = Blueprint<BlueprintAbility>(TurnChannelFixture.ReplacementWrapper);
+            var parent = source.GetComponent<AddFacts>().Facts.OfType<BlueprintAbility>()
+                .Single(ability => ability != heal && ability != replacement);
             var removed = Blueprint<BlueprintAbility>(TurnChannelFixture.ScopedWrapper);
             var publicFact = Blueprint<BlueprintFeature>(TurnChannelFixture.PublicDirectPermission);
             var namedFact = Blueprint<BlueprintFeature>(TurnChannelFixture.ReviewPermission);
@@ -482,10 +484,15 @@ namespace KmgLoaderCompatHarness
             owner.Descriptor.Resources.Restore(pool);
             var publicGrant = owner.Descriptor.Abilities.GetAbility(parent);
             var replacementGrant = owner.Descriptor.Abilities.GetAbility(replacement);
+            var directGrant = owner.Descriptor.Abilities.GetAbility(heal);
+            bool reparented = mode.StartsWith("provider-v20-", StringComparison.Ordinal);
+            bool expectDirect = mode == "provider-v20-reparented-wrapper-with-direct";
             var row = new JObject { ["publicWrapper"] = parent.AssetGuid, ["replacementWrapper"] = replacement.AssetGuid,
+                ["donorParent"] = heal.Parent.AssetGuid, ["directAcquired"] = directGrant != null,
                 ["oldWrapperRemoved"] = owner.Descriptor.Abilities.GetAbility(removed) == null };
             result["rejectedSibling"] = row;
-            if (publicGrant == null || replacementGrant == null || !(bool)row["oldWrapperRemoved"])
+            if (publicGrant == null || replacementGrant == null || !(bool)row["oldWrapperRemoved"] ||
+                heal.Parent != (reparented ? replacement : parent) || (directGrant != null) != expectDirect)
             {
                 problems.Add("The two-wrapper fixture did not retain its actual public and replacement roots.");
                 yield break;
@@ -517,8 +524,10 @@ namespace KmgLoaderCompatHarness
                 var right = owner.Descriptor.AddFact(scope.Permission);
                 var target = SpawnNative(Skeleton, "ScopedWrapper_" + scope.Key, NearCaster(owner, 3f, 0f));
                 yield return null;
+                bool directWasHidden = directGrant?.Hidden ?? false;
                 try
                 {
+                    if (directGrant != null) directGrant.Hidden = true;
                     root.Hidden = true;
                     var deniedChoices = new JArray();
                     foreach (var step in ObserveTurnChoices(owner, pool, deniedChoices, reselect: true)) yield return step;
@@ -538,9 +547,49 @@ namespace KmgLoaderCompatHarness
                 }
                 finally
                 {
+                    if (directGrant != null) directGrant.Hidden = directWasHidden;
                     root.Hidden = false;
                     other.Hidden = false;
                     owner.Descriptor.RemoveFact(right);
+                }
+            }
+            if (directGrant != null)
+            {
+                var target = SpawnNative(Skeleton, "ReparentedDirectSibling", NearCaster(owner, 3f, 0f));
+                yield return null;
+                var direct = ResourcesLibrary.TryGetBlueprint<BlueprintAbility>(DeriveWitnessForm(harm, pool, null));
+                if (direct == null)
+                {
+                    problems.Add("The public direct sibling has no registered Turn definition.");
+                    yield break;
+                }
+                var heldNamed = owner.Descriptor.AddFact(namedFact);
+                try
+                {
+                    publicGrant.Hidden = replacementGrant.Hidden = true;
+                    foreach (var step in ObserveDeniedTurn(owner, new AbilityData(direct, owner.Descriptor),
+                        target, pool, row, "directWithOnlyNamedFact")) yield return step;
+                }
+                finally { owner.Descriptor.RemoveFact(heldNamed); }
+
+                var heldPublic = owner.Descriptor.AddFact(publicFact);
+                try
+                {
+                    var choices = new JArray();
+                    var actions = new List<AbilityData>();
+                    foreach (var step in ObserveTurnChoices(owner, pool, choices, reselect: true, actions: actions))
+                        yield return step;
+                    row["directWithPublicFact"] = choices;
+                    if (actions.Count != 1 || actions[0].Blueprint != direct)
+                        problems.Add("The additional native direct grant did not retain the public permission.");
+                    else
+                        foreach (var step in CastAndRecordDc(owner, actions[0], target, EffectiveChannelDc(directGrant.Data),
+                            pool, row, "directPublicCast", 1)) yield return step;
+                }
+                finally
+                {
+                    publicGrant.Hidden = replacementGrant.Hidden = false;
+                    owner.Descriptor.RemoveFact(heldPublic);
                 }
             }
         }

@@ -469,19 +469,24 @@ namespace KmgLoaderCompatHarness
             }
 
             bool movedHarmWithThird = mode == "provider-v16-unlisted-moved-harm-with-third-read";
-            bool sharedDirect = mode == "provider-v19-unlisted-shared-direct-after-divergent-gates-read";
+            bool reciprocal = mode == "provider-v20-unlisted-reciprocal-shared-direct-read";
+            bool registryHarmRemoved = mode == "provider-v20-unlisted-registry-harm-removed-read";
+            bool registryHarmWithWrappedThird = mode == "provider-v20-unlisted-registry-harm-native-wrapper-third-read";
+            bool nativeHarmSharedDirect = mode == "provider-v19-unlisted-shared-direct-after-divergent-gates-read";
+            bool sharedDirect = reciprocal || nativeHarmSharedDirect;
             bool learnedThirdWrapper = mode == "provider-v19-unlisted-learned-third-wrapper-native-gate-read";
-            bool mixedThird = sharedDirect || mode == "provider-v18-unlisted-wrapped-third-and-native-harm-gates-read";
-            bool wrappedThird = mixedThird || learnedThirdWrapper ||
+            bool mixedThird = nativeHarmSharedDirect || mode == "provider-v18-unlisted-wrapped-third-and-native-harm-gates-read";
+            bool wrappedThird = mixedThird || learnedThirdWrapper || registryHarmWithWrappedThird ||
                 mode == "provider-v19-unlisted-shared-wrapper-third-registry-gate-read" ||
                 mode == "provider-v18-unlisted-wrapped-third-registry-gate-read" ||
                 mode == "provider-v18-unlisted-rejected-wrapped-third-read";
             bool registryThird = mode == "provider-v17-unlisted-registry-gated-third-read" || wrappedThird;
             bool rejectedRegistryThird = mode == "provider-v17-unlisted-rejected-third-registry-read" ||
                 mode == "provider-v18-unlisted-rejected-wrapped-third-read";
-            bool noHarmWithThird = mode == "provider-v16-unlisted-no-harm-with-third-read" ||
-                !mixedThird && (registryThird || rejectedRegistryThird);
-            if (mixedThird || movedHarmWithThird || noHarmWithThird || mode == "provider-v16-unlisted-harm-requirement-with-third-read")
+            bool noHarmWithThird = registryHarmRemoved || mode == "provider-v16-unlisted-no-harm-with-third-read" ||
+                !mixedThird && !registryHarmWithWrappedThird && (registryThird || rejectedRegistryThird);
+            if (mixedThird || movedHarmWithThird || noHarmWithThird || reciprocal || registryHarmWithWrappedThird ||
+                mode == "provider-v16-unlisted-harm-requirement-with-third-read")
             {
                 var independent = Blueprint<BlueprintAbility>(TurnChannelFixture.UnlistedIndependent);
                 var thirdRoot = wrappedThird ? independent.Parent : independent;
@@ -517,7 +522,8 @@ namespace KmgLoaderCompatHarness
                 }
                 else
                     foreach (var step in ObserveUnlistedPermission(hero, pin.Ability, contract.Pool, row,
-                        wrapped: wrappedThird, tryDeniedCommand: mixedThird || movedHarmWithThird || noHarmWithThird))
+                        wrapped: wrappedThird, tryDeniedCommand: mixedThird || movedHarmWithThird || noHarmWithThird ||
+                            reciprocal || registryHarmWithWrappedThird))
                         yield return step;
             }
             if (mode == "provider-v8-unlisted-read" || mode == "provider-v9-unlisted-payment-read")
@@ -676,7 +682,8 @@ namespace KmgLoaderCompatHarness
             }
             bool separateGrant = mode == "provider-v15-unlisted-third-other-feature-harm-gate-read";
             bool invalidRegistryGate = mode == "provider-v16-unlisted-rejected-harm-requirement-read";
-            bool registryGate = invalidRegistryGate || mode == "provider-v15-unlisted-harm-requirement-read" ||
+            bool registryGate = invalidRegistryGate || reciprocal || registryHarmWithWrappedThird ||
+                mode == "provider-v15-unlisted-harm-requirement-read" ||
                 mode == "provider-v16-unlisted-harm-requirement-with-third-read";
             bool donorNamedHarmRemoved = mode == "provider-v18-unlisted-donor-named-harm-removed-read" ||
                 mode == "provider-v19-unlisted-donor-named-heal-surviving-wrapper-read";
@@ -718,7 +725,7 @@ namespace KmgLoaderCompatHarness
                 row["ordinaryWill"] = target.Stats.SaveWill.ModifiedValue;
             }
             yield return null;
-            if (learnedThirdWrapper)
+            if (learnedThirdWrapper || registryHarmRemoved)
             {
                 var harm = Blueprint<BlueprintAbility>(TurnChannelFixture.UnlistedPairHarm);
                 var savedDirect = ResourcesLibrary.TryGetBlueprint<BlueprintAbility>(DeriveWitnessForm(harm, contract.Pool, null));
@@ -728,8 +735,15 @@ namespace KmgLoaderCompatHarness
                 {
                     var savedFact = hero.Descriptor.Abilities.GetAbility(savedDirect);
                     var action = savedFact?.Data ?? new AbilityData(savedDirect, hero.Descriptor);
-                    foreach (var step in ObserveDeniedTurn(hero, action, target, contract.Pool, row, "archivedDirectWithoutVerifiedPayer"))
-                        yield return step;
+                    var learned = hero.Descriptor.Abilities.GetAbility(contract.Parent);
+                    bool hidden = learned.Hidden;
+                    try
+                    {
+                        learned.Hidden = true;
+                        foreach (var step in ObserveDeniedTurn(hero, action, target, contract.Pool, row, "archivedDirectWithoutVisiblePayer"))
+                            yield return step;
+                    }
+                    finally { learned.Hidden = hidden; }
                 }
             }
             if (mixedThird || mode == "provider-v17-unlisted-native-gated-harm-read" ||
@@ -763,7 +777,8 @@ namespace KmgLoaderCompatHarness
                     }
                     if (registryGate)
                     {
-                        var required = Blueprint<BlueprintFeature>(mode == "provider-v16-unlisted-harm-requirement-with-third-read"
+                        var required = Blueprint<BlueprintFeature>(reciprocal || registryHarmWithWrappedThird ||
+                            mode == "provider-v16-unlisted-harm-requirement-with-third-read"
                             ? TurnChannelFixture.HarmRegistryPermission : TurnChannelFixture.ThirdPermission);
                         row["harmRegistryRequirementAbsent"] = !hero.Descriptor.HasFact(required);
                         if (invalidRegistryGate)
@@ -889,6 +904,14 @@ namespace KmgLoaderCompatHarness
             yield return null;
             foreach (var step in CastAndRecordDc(hero, learnedDirect.Data, target,
                 EffectiveChannelDc(heal), pool, row, "sharedDirectThroughHeal", 1)) yield return step;
+            bool hidden = heal.Fact.Hidden;
+            try
+            {
+                heal.Fact.Hidden = true;
+                foreach (var step in ObserveDeniedTurn(hero, learnedDirect.Data, target, pool, row, "sharedDirectWithHealHidden"))
+                    yield return step;
+            }
+            finally { heal.Fact.Hidden = hidden; }
             var held = hero.Descriptor.AddFact(permission);
             try
             {

@@ -62,6 +62,8 @@ namespace KmgLoaderCompatHarness
                 case "provider-v18-removed-named-direct-public-wrapper":
                 case "provider-v18-named-direct-wrapper-replacement":
                 case "provider-v19-moved-named-wrapper-keeps-public-parent":
+                case "provider-v20-reparented-wrapper":
+                case "provider-v20-reparented-wrapper-with-direct":
                 case "provider-v12-unrestricted-grants":
                 case "provider-v12-versatile":
                     InstallDeclarationControl(__instance);
@@ -93,6 +95,9 @@ namespace KmgLoaderCompatHarness
                 case "provider-v19-unlisted-shared-wrapper-third-registry-gate-read":
                 case "provider-v19-unlisted-shared-direct-after-divergent-gates-read":
                 case "provider-v19-unlisted-donor-named-heal-surviving-wrapper-read":
+                case "provider-v20-unlisted-registry-harm-native-wrapper-third-read":
+                case "provider-v20-unlisted-reciprocal-shared-direct-read":
+                case "provider-v20-unlisted-registry-harm-removed-read":
                     InstallRoundElevenPair(__instance);
                     break;
                 case "provider-v11-extra-write":
@@ -158,14 +163,19 @@ namespace KmgLoaderCompatHarness
                 return;
             }
 
-            if (roundElevenMode == "provider-v19-moved-named-wrapper-keeps-public-parent")
+            if (roundElevenMode == "provider-v19-moved-named-wrapper-keeps-public-parent" ||
+                roundElevenMode.StartsWith("provider-v20-reparented-wrapper", StringComparison.Ordinal))
             {
-                var replacement = CloneWrapper(library, heal.Parent, heal, ReplacementWrapper);
-                var source = AddGrant(library, TwoWrappersGrant, template, heal.Parent, replacement);
+                var originalParent = heal.Parent;
+                var replacement = CloneWrapper(library, originalParent, heal, ReplacementWrapper);
+                var roots = roundElevenMode.EndsWith("-with-direct", StringComparison.Ordinal)
+                    ? new[] { originalParent, replacement, heal } : new[] { originalParent, replacement };
+                var source = AddGrant(library, TwoWrappersGrant, template, roots);
                 AppendRegistryEntry(original, heal, wrapper, source, permission);
                 var publicFact = Add(library, ScriptableObject.CreateInstance<BlueprintFeature>(), PublicDirectPermission);
                 RegisterProviderWithRequirements(source, heal, publicFact);
                 GrantFixturePool(source, pool);
+                if (roundElevenMode.StartsWith("provider-v20-", StringComparison.Ordinal)) heal.Parent = replacement;
                 return;
             }
 
@@ -232,7 +242,11 @@ namespace KmgLoaderCompatHarness
             var harm = (BlueprintAbility)library.BlueprintsByAssetId[api ? ApiPairHarm : UnlistedPairHarm];
             bool mixedThird = roundElevenMode == "provider-v18-unlisted-wrapped-third-and-native-harm-gates-read" ||
                 roundElevenMode == "provider-v19-unlisted-shared-direct-after-divergent-gates-read";
-            bool nativeWrapperThird = roundElevenMode == "provider-v19-unlisted-learned-third-wrapper-native-gate-read";
+            bool registryHarmWithWrapperThird = roundElevenMode == "provider-v20-unlisted-registry-harm-native-wrapper-third-read";
+            bool reciprocal = roundElevenMode == "provider-v20-unlisted-reciprocal-shared-direct-read";
+            bool removeRegistryHarm = roundElevenMode == "provider-v20-unlisted-registry-harm-removed-read";
+            bool nativeWrapperThird = registryHarmWithWrapperThird ||
+                roundElevenMode == "provider-v19-unlisted-learned-third-wrapper-native-gate-read";
             bool sharedWrapperThird = roundElevenMode == "provider-v19-unlisted-shared-wrapper-third-registry-gate-read";
             var heal = (BlueprintAbility)library.BlueprintsByAssetId[api ? ApiPairHeal : UnlistedPairHeal];
             if (roundElevenMode == "provider-v19-unlisted-donor-named-heal-surviving-wrapper-read")
@@ -247,7 +261,8 @@ namespace KmgLoaderCompatHarness
                 roundElevenMode == "provider-v18-unlisted-rejected-wrapped-third-read";
             bool thirdRegistryGate = wrappedThird && !nativeWrapperThird || rejectedThird ||
                 roundElevenMode == "provider-v17-unlisted-registry-gated-third-read";
-            bool grantedThird = roundElevenMode == "provider-v16-unlisted-harm-requirement-with-third-read" ||
+            bool grantedThird = reciprocal || removeRegistryHarm ||
+                roundElevenMode == "provider-v16-unlisted-harm-requirement-with-third-read" ||
                 roundElevenMode == "provider-v16-unlisted-moved-harm-with-third-read" ||
                 roundElevenMode == "provider-v16-unlisted-no-harm-with-third-read" || wrappedThird || thirdRegistryGate;
             if (grantedThird)
@@ -272,7 +287,8 @@ namespace KmgLoaderCompatHarness
                 return;
             }
             bool invalidHarmRequirement = roundElevenMode == "provider-v16-unlisted-rejected-harm-requirement-read";
-            if (invalidHarmRequirement || roundElevenMode == "provider-v15-unlisted-harm-requirement-read" ||
+            if (registryHarmWithWrapperThird || reciprocal || removeRegistryHarm || invalidHarmRequirement ||
+                roundElevenMode == "provider-v15-unlisted-harm-requirement-read" ||
                 roundElevenMode == "provider-v16-unlisted-harm-requirement-with-third-read")
             {
                 var required = Add(library, ScriptableObject.CreateInstance<BlueprintFeature>(),
@@ -285,6 +301,7 @@ namespace KmgLoaderCompatHarness
                 }
                 var entry = FindCotwEntry(CotwRegistry(), harm, "PositiveHarm");
                 EntryField(entry, "required_facts").SetValue(entry, new BlueprintUnitFact[] { required });
+                if (removeRegistryHarm) RemoveGrant(source, harm, harm.Parent);
                 return;
             }
             bool separateGrant = roundElevenMode == "provider-v15-unlisted-third-other-feature-harm-gate-read";
@@ -445,7 +462,9 @@ namespace KmgLoaderCompatHarness
                 case "provider-v17-moved-wrapper-rejected-public-direct": return ObservePublicAndMovedGrants(rejected: true);
                 case "provider-v18-removed-named-direct-public-wrapper": return ObserveReplacementOfDirectGrant(publicWrapper: true);
                 case "provider-v18-named-direct-wrapper-replacement": return ObserveReplacementOfDirectGrant(publicWrapper: false);
-                case "provider-v19-moved-named-wrapper-keeps-public-parent": return ObserveMovedWrapperBesidePublicParent();
+                case "provider-v19-moved-named-wrapper-keeps-public-parent":
+                case "provider-v20-reparented-wrapper":
+                case "provider-v20-reparented-wrapper-with-direct": return ObserveMovedWrapperBesidePublicParent();
                 case "provider-v12-unrestricted-grants": return ObserveUnrestrictedGrantDirections();
                 case "provider-v12-versatile": return ObserveGatedVersatile();
                 case "provider-v11-private": return CotwRegistrationBoundary();

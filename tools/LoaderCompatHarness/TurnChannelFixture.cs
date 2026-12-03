@@ -143,7 +143,8 @@ namespace KmgLoaderCompatHarness
                 match?.StartsWith("provider-v16-", StringComparison.Ordinal) == true ||
                 match?.StartsWith("provider-v17-", StringComparison.Ordinal) == true ||
                 match?.StartsWith("provider-v18-", StringComparison.Ordinal) == true ||
-                match?.StartsWith("provider-v19-", StringComparison.Ordinal) == true);
+                match?.StartsWith("provider-v19-", StringComparison.Ordinal) == true ||
+                match?.StartsWith("provider-v20-", StringComparison.Ordinal) == true);
             if (roundElevenMode != null && roundElevenMode != "provider-v11-private")
                 harmony.Patch(load, postfix: new HarmonyMethod(AccessTools.Method(typeof(TurnChannelFixture), nameof(InstallRoundEleven)))
                     { prioritiy = Priority.Last });
