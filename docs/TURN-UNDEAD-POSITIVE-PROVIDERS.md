@@ -546,3 +546,18 @@ The same configured AddFacts component can carry a real heal and harm pair or an
 The adjacent controls retained the original direct on the direct-only archive, independent Oracle wrapper requirements, and the verified CotW direct-channel migration. The prior writer's saved pins and prior exact-host receipts remain attributed to their original runs. Individual results and independent restoration of settings, installation and all 95 protected saves are in the compact native record.
 
 [Guarded native evidence](evidence/turn-undead/provider-round-twenty-five-native.json) · [Strict package receipt](evidence/turn-undead/provider-round-twenty-five-build.json)
+
+## Round twenty-six archived ownership and payer admission
+
+The unchanged old saves contain two distinct native wrapper facts owned by the original channel feature and a matching direct action owned by the Turn feat. The current code reads that serialized ownership before native grant reconciliation. It restores the previous association for the matching saved owner, retains a record on the feat when saved again, and checks current acquisition and native permissions on every cast. Ordinary actors with an ambiguous registry still receive separate routes until the provider identifies the pair.
+
+| Finding | Guarded evidence |
+| --- | --- |
+| R15-F2 | Both original layouts used their existing declarations and the unchanged prior archive. The exact old heal child spent three to two at Will DC 16 in each. The third command refused while funded, with zero saves. The menus changed from one to two and back to one as the independent permission was granted and removed. The direct-only archive retained its exact older direct action under the same ownership rule. |
+| R25-F1 | Removing only the original harm's spending logic did not transfer the surviving heal payer. The independently gated third command refused at three uses without a target save. The healthy heal pin spent one use and rolled a Will save at DC 16. |
+| R25-F2 | The owner held only the secondary feature. Tests with an added unowned declaration and with the base grant published through the public API each preserved the original and replacement wrapper paths. The paths enabled normal feat selection on their own requirements and debited one use per permitted command at Will DC 16. Each opposite-wrapper command refused without a debit or a save. |
+| R25-F3 | Moving the third declaration to the public API retained the exact retired child in its original slot. Its definition registered before initialization completed. Both third commands refused with a funded pool when permission was absent, and the original heal pin spent three to two at Will DC 16. |
+
+The separate writer saved the migrated owner without its old harm wrapper and with two uses left. The copied archive contained the recognized association. A fresh process loaded the same heal pin and pool, spent two to one at Will DC 16, and refused without spending when the remaining heal wrapper was hidden. The isolated sessions recorded probe cleanup separately from the host's restored settings, installation files and 95 protected saves. No prior archive was replaced by a new one for the initial migration tests.
+
+[Guarded native observations](evidence/turn-undead/provider-round-twenty-six-native.json) · [Strict build receipt](evidence/turn-undead/provider-round-twenty-six-build.json)
