@@ -117,6 +117,7 @@ namespace KmgLoaderCompatHarness
                 case "provider-v22-unlisted-api-secondary-direct-heal-prepare":
                 case "provider-v22-unlisted-api-secondary-direct-heal-acquire":
                 case "provider-v22-unlisted-api-secondary-direct-heal-read":
+                case "provider-v23-unlisted-api-secondary-direct-heal-rejected-read":
                     InstallRoundElevenPair(__instance);
                     break;
                 case "provider-v11-extra-write":
@@ -287,7 +288,9 @@ namespace KmgLoaderCompatHarness
                 RegisterProviderWithRequirements(secondaryHeal, heal, healPermission);
                 return;
             }
-            bool activeSecondary = roundElevenMode.StartsWith("provider-v22-unlisted-api-secondary-direct-heal-", StringComparison.Ordinal);
+            bool rejectedSecondary = roundElevenMode == "provider-v23-unlisted-api-secondary-direct-heal-rejected-read";
+            bool activeSecondary = rejectedSecondary ||
+                roundElevenMode.StartsWith("provider-v22-unlisted-api-secondary-direct-heal-", StringComparison.Ordinal);
             if (activeSecondary || roundElevenMode == "provider-v21-unlisted-api-secondary-direct-heal-read")
             {
                 RemoveGrant(source, heal, heal.Parent);
@@ -300,6 +303,12 @@ namespace KmgLoaderCompatHarness
                 // secondary acquisition changes only the capability in this fixture.
                 if (!activeSecondary) GrantFixturePool(secondaryHeal, heal.GetComponent<AbilityResourceLogic>().RequiredResource);
                 var healPermission = Add(library, ScriptableObject.CreateInstance<BlueprintFeature>(), ReviewPermission);
+                if (rejectedSecondary)
+                {
+                    GhostRequirement = UnityEngine.Object.Instantiate(healPermission);
+                    AccessTools.Field(typeof(BlueprintScriptableObject), "m_AssetGuid").SetValue(GhostRequirement, healPermission.AssetGuid);
+                    healPermission = GhostRequirement;
+                }
                 RegisterProviderWithRequirements(secondaryHeal, heal, healPermission);
                 return;
             }
@@ -339,10 +348,10 @@ namespace KmgLoaderCompatHarness
             if (grantedThird)
                 AddIndependentRegistryDonor(library, UnlistedPairHarm, UnlistedPairSource, UnlistedIndependent,
                     ThirdPermission, registryPermission: thirdRegistryGate && !separateValidThird,
-                    rejectedRegistryPermission: rejectedThird, wrapped: wrappedThird && !donorGatedThird,
+                    rejectedRegistryPermission: rejectedThird, wrapped: wrappedThird,
                     wrapperPermission: nativeWrapperThird && !donorGatedThird,
                     sharedWrapper: sharedWrapperThird ? heal.Parent : null, coGranted: coGrantedThird,
-                    separateSource: separateValidThird ? UnownedHarmGrant : null);
+                    unrestricted: separateValidThird, visibilityOnDonor: donorGatedThird);
 
             if (mixedThird)
             {
@@ -1064,7 +1073,8 @@ namespace KmgLoaderCompatHarness
             BlueprintAbilityResource pool, BlueprintAbility harmWrapper, JObject row)
         {
             bool prepare = mode == "provider-v22-unlisted-api-secondary-direct-heal-prepare";
-            bool coldReader = mode == "provider-v22-unlisted-api-secondary-direct-heal-read";
+            bool rejectedColdReader = mode == "provider-v23-unlisted-api-secondary-direct-heal-rejected-read";
+            bool coldReader = rejectedColdReader || mode == "provider-v22-unlisted-api-secondary-direct-heal-read";
             bool acquire = mode == "provider-v22-unlisted-api-secondary-direct-heal-acquire";
             var heal = Blueprint<BlueprintAbility>(TurnChannelFixture.ApiPairHeal);
             var harm = Blueprint<BlueprintAbility>(TurnChannelFixture.ApiPairHarm);
@@ -1091,6 +1101,47 @@ namespace KmgLoaderCompatHarness
             row["coldPaletteHealActive"] = hero.Descriptor.Abilities.GetAbility(heal)?.Active;
             if (coldReader || acquire)
                 row["secondaryLifecycleAtEntry"] = TurnChannelFixture.SecondaryHealLifecycle.DeepClone();
+            if (coldReader && !rejectedColdReader)
+            {
+                row["retainedThroughCotwMigration"] = TurnChannelFixture.SecondaryHealLifecycle.Any(entry =>
+                    (string)entry["operation"] == "owner-after-post-load" && (bool?)entry["active"] == true &&
+                    (bool?)entry["inCollection"] == true) && !TurnChannelFixture.SecondaryHealLifecycle.Any(entry =>
+                    (string)entry["operation"] == "deactivate");
+                if (!(bool)row["retainedThroughCotwMigration"])
+                    problems.Add("The native secondary was not retained through the original cold migration.");
+            }
+            if (rejectedColdReader)
+            {
+                var copy = TurnChannelFixture.GhostRequirement;
+                row["rejectedRequirementWasExactGuidCopy"] = copy != null && copy != permission && copy.AssetGuid == permission.AssetGuid;
+                row["cotwRemovedUnadmittedDirectGrant"] = TurnChannelFixture.SecondaryHealLifecycle.Any(entry =>
+                    (string)entry["operation"] == "deactivate" && entry["callers"].Any(frame =>
+                        ((string)frame).StartsWith("CallOfTheWild.SaveGameFix", StringComparison.Ordinal)));
+                if (!(bool)row["rejectedRequirementWasExactGuidCopy"] || !(bool)row["cotwRemovedUnadmittedDirectGrant"] ||
+                    HasActiveHeal() || secondaryFact?.Active != true || (int)row["uses"] != 3 ||
+                    directPin?.Blueprint.AssetGuid != DeriveWitnessForm(harm, pool, null) || learnedHarm?.Active != true)
+                {
+                    problems.Add("The rejected direct edge did not retain the original CotW cleanup or the funded archive.");
+                    yield break;
+                }
+
+                var denied = SpawnNative(Skeleton, "RejectedColdSecondaryDirectGrant", NearCaster(hero, 3f, 0f));
+                yield return null;
+                bool wasHidden = learnedHarm.Hidden;
+                var heldRequirement = hero.Descriptor.AddFact(permission);
+                try
+                {
+                    learnedHarm.Hidden = true;
+                    foreach (var step in ObserveDeniedTurn(hero, directPin, denied, pool, row, "rejectedColdGrantCommand"))
+                        yield return step;
+                }
+                finally
+                {
+                    learnedHarm.Hidden = wasHidden;
+                    hero.Descriptor.RemoveFact(heldRequirement);
+                }
+                yield break;
+            }
             var grant = secondaryFact?.SelectComponents<AddFacts>().SingleOrDefault();
             if ((prepare || acquire) && secondaryFact?.Active == true && grant?.Facts.Contains(heal) == true &&
                 directPin?.Blueprint.AssetGuid == DeriveWitnessForm(harm, pool, null) && (int)row["uses"] == 3)

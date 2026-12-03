@@ -194,6 +194,18 @@ namespace KingmakerGunslinger.TurnUndead
             return wrappers.Length == 1 ? wrappers[0] : null;
         }
 
+        internal bool GrantsNativeDirectly => _grantsDonorDirectly;
+
+        internal bool OwnsExactDirectGrant(UnitDescriptor unit, Ability ability)
+        {
+            if (!_grantsDonorDirectly || ability?.Active != true || ability.SourceItem != null ||
+                ability.Blueprint != Donor) return false;
+            var grant = FindOwnedGrant(unit);
+            return grant != null && grant.SelectComponents<AddFacts>().Any(add =>
+                add.Facts?.Contains(Donor) == true && AppliedFacts?.GetValue(add) is IEnumerable<Fact> applied &&
+                applied.Any(fact => ReferenceEquals(fact, ability)));
+        }
+
         internal bool HasWrapper(BlueprintAbility wrapper)
         {
             return wrapper != null && Representations.Any(path => path._wrappers.Contains(wrapper));

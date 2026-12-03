@@ -456,6 +456,7 @@ namespace KmgLoaderCompatHarness
                 yield break;
             }
             if (mode == "provider-v21-unlisted-api-secondary-direct-heal-read" ||
+                mode == "provider-v23-unlisted-api-secondary-direct-heal-rejected-read" ||
                 mode.StartsWith("provider-v22-unlisted-api-secondary-direct-heal-", StringComparison.Ordinal))
             {
                 foreach (var step in ReadSecondaryDirectHeal(hero, pin?.Ability, contract.Pool, contract.Parent, row))
@@ -474,6 +475,7 @@ namespace KmgLoaderCompatHarness
                     yield return step;
                 yield break;
             }
+            bool separateValidThird = mode == "provider-v23-unlisted-rejected-harm-valid-third-read";
             bool extraHarmDetached = mode == "provider-v13-extra-read";
             bool extraReplacement = mode == "provider-v14-extra-replacement-read";
             bool extraSecondHealWrapper = mode == "provider-v16-extra-second-heal-wrapper-read";
@@ -484,7 +486,8 @@ namespace KmgLoaderCompatHarness
             bool parentMatches = mode == "provider-v9-later-wrapper-read" || unplaced
                 ? pin?.Ability?.ConvertedFrom?.Blueprint == contract.Parent : pin?.Ability?.Blueprint?.Parent == contract.Parent;
             if ((string)row["pin"] != contract.Identity || !parentMatches ||
-                (bool?)row["available"] != true || (int)row["uses"] != (extraOnly ? 1 : 3) || before.Count != 1 || (bool?)before[0]["available"] != true)
+                (bool?)row["available"] != true || (int)row["uses"] != (extraOnly ? 1 : 3) || before.Count != (separateValidThird ? 2 : 1) ||
+                before.Any(choice => (bool?)choice["available"] != true))
             {
                 problems.Add("The cold reader did not recover the exact pin, parent, uses and sole usable choice.");
                 yield break;
@@ -500,7 +503,6 @@ namespace KmgLoaderCompatHarness
             bool reciprocal = mode == "provider-v20-unlisted-reciprocal-shared-direct-read";
             bool registryHarmRemoved = mode == "provider-v20-unlisted-registry-harm-removed-read";
             bool donorGatedThird = mode == "provider-v23-unlisted-co-granted-native-donor-gate-read";
-            bool separateValidThird = mode == "provider-v23-unlisted-rejected-harm-valid-third-read";
             bool registryHarmWithWrappedThird = donorGatedThird ||
                 mode == "provider-v20-unlisted-registry-harm-native-wrapper-third-read" ||
                 mode == "provider-v22-unlisted-co-granted-registry-harm-and-third-read";
@@ -514,10 +516,10 @@ namespace KmgLoaderCompatHarness
             bool coGrantedThird = coGrantedRegistryHarm || mode == "provider-v21-unlisted-co-granted-native-wrapper-third-read";
             bool learnedThirdWrapper = coGrantedThird || mode == "provider-v19-unlisted-learned-third-wrapper-native-gate-read";
             bool mixedThird = nativeHarmSharedDirect || mode == "provider-v18-unlisted-wrapped-third-and-native-harm-gates-read";
-            bool wrappedThird = !donorGatedThird && (mixedThird || learnedThirdWrapper || registryHarmWithWrappedThird ||
+            bool wrappedThird = mixedThird || learnedThirdWrapper || registryHarmWithWrappedThird ||
                 mode == "provider-v19-unlisted-shared-wrapper-third-registry-gate-read" ||
                 mode == "provider-v18-unlisted-wrapped-third-registry-gate-read" ||
-                mode == "provider-v18-unlisted-rejected-wrapped-third-read");
+                mode == "provider-v18-unlisted-rejected-wrapped-third-read";
             bool registryThird = mode == "provider-v17-unlisted-registry-gated-third-read" || wrappedThird;
             bool rejectedRegistryThird = mode == "provider-v17-unlisted-rejected-third-registry-read" ||
                 mode == "provider-v18-unlisted-rejected-wrapped-third-read";
@@ -531,9 +533,9 @@ namespace KmgLoaderCompatHarness
                 if (donorGatedThird)
                 {
                     var gate = Blueprint<BlueprintFeature>(TurnChannelFixture.ThirdPermission);
-                    row["thirdGateOnLearnedDonor"] = independent.Parent == null &&
-                        independent.GetComponents<AbilityShowIfCasterHasFact>().Any(check => check.UnitFact == gate) &&
-                        independent.GetComponents<AbilityCasterHasFacts>().Any(check => check.Facts.Contains(gate));
+                    row["thirdGateOnLearnedDonor"] = thirdRoot == independent.Parent && thirdRoot != null &&
+                        !thirdRoot.GetComponents<AbilityShowIfCasterHasFact>().Any(check => check.UnitFact == gate) &&
+                        independent.GetComponents<AbilityShowIfCasterHasFact>().Any(check => check.UnitFact == gate);
                     if (!(bool)row["thirdGateOnLearnedDonor"])
                         problems.Add("The independent visibility and caster requirements were not on its learned donor.");
                 }
@@ -830,10 +832,14 @@ namespace KmgLoaderCompatHarness
             if (extraHarmUnfunded || mode == "provider-v12-unlisted-harm-gate-read" || combined || registryGate || donorNamedHarmRemoved)
             {
                 var learned = hero.Descriptor.Abilities.GetAbility(contract.Parent);
+                var distinctThird = separateValidThird ? Blueprint<BlueprintAbility>(TurnChannelFixture.UnlistedIndependent) : null;
+                var thirdLearned = distinctThird == null ? null : hero.Descriptor.Abilities.GetAbility(distinctThird.Parent);
+                bool thirdHidden = thirdLearned?.Hidden == true;
                 bool hidden = learned.Hidden;
                 try
                 {
                     learned.Hidden = true;
+                    if (thirdLearned != null) thirdLearned.Hidden = true;
                     if (extraSecondHealWrapper)
                     {
                         var otherChoices = new JArray();
@@ -897,27 +903,23 @@ namespace KmgLoaderCompatHarness
                     foreach (var step in ObserveDeniedTurn(hero, pin.Ability, target, contract.Pool, row, "deniedWithSurvivingRootHidden"))
                         yield return step;
                 }
-                finally { learned.Hidden = hidden; }
+                finally
+                {
+                    learned.Hidden = hidden;
+                    if (thirdLearned != null) thirdLearned.Hidden = thirdHidden;
+                }
             }
             if (separateValidThird)
             {
-                var source = Blueprint<BlueprintFeature>(TurnChannelFixture.UnownedHarmGrant);
                 var third = Blueprint<BlueprintAbility>(TurnChannelFixture.UnlistedIndependent);
+                var source = Blueprint<BlueprintFeature>(TurnChannelFixture.UnlistedPairSource);
                 row["archivedChildDefinition"] = ResourcesLibrary.TryGetBlueprint<BlueprintAbility>(contract.Identity)?.AssetGuid;
-                row["separateThirdNotOwnedAtLoad"] = !hero.Descriptor.HasFact(source);
-                var held = hero.Descriptor.AddFact(source);
-                try
-                {
-                    var choices = new JArray();
-                    foreach (var step in ObserveTurnChoices(hero, contract.Pool, choices, reselect: true)) yield return step;
-                    row["withIndependentThirdGrant"] = choices;
-                    if (!(bool)row["separateThirdNotOwnedAtLoad"] || choices.Count != 2 ||
-                        !choices.Any(value => (string)value["wrapper"] == third.Parent.AssetGuid && (bool?)value["available"] == true))
-                        problems.Add("The valid secondary third grant did not remain independent of the archived pin.");
-                }
-                finally { hero.Descriptor.RemoveFact(held); }
-                if (hero.Descriptor.Resources.GetResourceAmount(contract.Pool) != 3)
-                    problems.Add("The separate acquisition changed the archived pool before its cast.");
+                row["separateThirdGrantEdge"] = source.GetComponents<AddFacts>().Any(grant =>
+                    grant.Facts.Contains(third.Parent) && !grant.Facts.Contains(contract.Parent));
+                row["distinctThirdAtLoad"] = before.Any(value => (string)value["wrapper"] == third.Parent.AssetGuid &&
+                    (bool?)value["available"] == true);
+                if (!(bool)row["separateThirdGrantEdge"] || !(bool)row["distinctThirdAtLoad"])
+                    problems.Add("The valid separate third grant did not remain independent of the archived pin.");
             }
             if (sharedDirect)
             {

@@ -152,7 +152,8 @@ namespace KmgLoaderCompatHarness
                 harmony.Patch(load, postfix: new HarmonyMethod(AccessTools.Method(typeof(TurnChannelFixture), nameof(InstallRoundEleven)))
                     { prioritiy = Priority.Last });
             if (roundElevenMode == "provider-v22-unlisted-api-secondary-direct-heal-acquire" ||
-                roundElevenMode == "provider-v22-unlisted-api-secondary-direct-heal-read")
+                roundElevenMode == "provider-v22-unlisted-api-secondary-direct-heal-read" ||
+                roundElevenMode == "provider-v23-unlisted-api-secondary-direct-heal-rejected-read")
                 WatchSecondaryHealLifecycle(harmony);
             if (roundEightMode != null && roundEightMode != "provider-v8-base-text" && roundEightMode != "provider-v8-wrapper-clone")
                 harmony.Patch(load, postfix: new HarmonyMethod(AccessTools.Method(typeof(TurnChannelFixture), nameof(InstallRoundEight)))
@@ -358,15 +359,16 @@ namespace KmgLoaderCompatHarness
             string harmId, string sourceId, string independentId, string permissionId,
             bool registryPermission = false, bool rejectedRegistryPermission = false, bool wrapped = false,
             bool wrapperPermission = false, BlueprintAbility sharedWrapper = null, bool coGranted = false,
-            string separateSource = null)
+            bool unrestricted = false, bool visibilityOnDonor = false)
         {
             var original = (BlueprintAbility)library.BlueprintsByAssetId[harmId];
             var source = (BlueprintFeature)library.BlueprintsByAssetId[sourceId];
             var donor = Add(library, UnityEngine.Object.Instantiate(original), independentId);
             donor.Parent = sharedWrapper ?? (wrapped ? CloneWrapper(library, original.Parent, donor, ThirdWrapper) : null);
             var permission = Add(library, ScriptableObject.CreateInstance<BlueprintFeature>(), permissionId);
-            if (wrapperPermission) AddChannelVisibilityRequirement(donor.Parent, permission);
-            else if (!registryPermission && separateSource == null)
+            if (visibilityOnDonor || wrapperPermission)
+                AddChannelVisibilityRequirement(visibilityOnDonor ? donor : donor.Parent, permission);
+            else if (!registryPermission && !unrestricted)
             {
                 var gate = ScriptableObject.CreateInstance<AbilityCasterHasFacts>();
                 gate.name = "$FixtureIndependentCasterPermission";
@@ -377,9 +379,7 @@ namespace KmgLoaderCompatHarness
                 donor.ComponentsArray = donor.ComponentsArray.Concat(new BlueprintComponent[] { gate, show }).ToArray();
             }
             var root = donor.Parent ?? donor;
-            if (separateSource != null)
-                AddGrant(library, separateSource, source, root);
-            else if (coGranted)
+            if (coGranted)
             {
                 var grant = source.GetComponents<AddFacts>().Single(component =>
                     component.Facts.Contains((BlueprintUnitFact)library.BlueprintsByAssetId[UnlistedHealWrapper]));

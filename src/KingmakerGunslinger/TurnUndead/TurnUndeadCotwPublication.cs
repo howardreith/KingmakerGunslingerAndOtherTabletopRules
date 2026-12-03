@@ -3,10 +3,12 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
+using Harmony12;
 using Kingmaker.Blueprints;
 using Kingmaker.Blueprints.Classes;
 using Kingmaker.Blueprints.Facts;
 using Kingmaker.Designers.Mechanics.Facts;
+using Kingmaker.UnitLogic;
 using Kingmaker.UnitLogic.Abilities.Blueprints;
 using Kingmaker.UnitLogic.Abilities.Components;
 using Kingmaker.UnitLogic.FactLogic;
@@ -108,6 +110,7 @@ namespace KingmakerGunslinger.TurnUndead
                 foreach (string name in DcBonusFields) result.AppendDcBonus(engine, name, set);
                 result.AppendResistances(engine, set);
                 result.PublishVersatileChanneler(engine, set);
+                result.PreserveNativeDirectGrants(engine, version, set);
             }
             catch
             {
@@ -115,6 +118,19 @@ namespace KingmakerGunslinger.TurnUndead
                 throw;
             }
             return result;
+        }
+
+        private void PreserveNativeDirectGrants(Type engine, string version, TurnUndeadBlueprintSet set)
+        {
+            try
+            {
+                var undo = TurnUndeadCotwDirectGrantRetention.Install(engine.Assembly, version, set.Routes);
+                if (undo != null) _undo.Add(undo);
+            }
+            catch (Exception exception)
+            {
+                TurnUndeadDiagnostics.Warning("cotw.direct-grant-retention-unavailable", version + ": " + exception.Message);
+            }
         }
 
         private void PlaceRegisteredMenus(TurnUndeadBlueprintSet set)
@@ -301,4 +317,72 @@ namespace KingmakerGunslinger.TurnUndead
                 .Where(value => value != null).ToArray();
         }
     }
+
+    // CotW 1.14.4c-2.1 removes directly learned registry donors during migration.
+    // Only retain an exact, restored ability still owned by an admitted native
+    // AddFacts edge. Wrapped and obsolete grants follow CotW's original cleanup.
+    [HarmonyPatch(typeof(FactCollection), "RemoveFact", new[] { typeof(BlueprintFact) })]
+    internal static class TurnUndeadCotwDirectGrantRetention
+    {
+        private const string InstalledVersion = "1.14.4c-2.1";
+        private const string CleanupTypeName = "CallOfTheWild.SaveGameFix+<>c";
+        private const string CleanupMethodName = "<FixMissingAssets>b__5_1";
+
+        private struct Cleanup
+        {
+            internal UnitDescriptor Owner;
+            internal ILookup<BlueprintAbility, TurnUndeadChannelRoute> Grants;
+        }
+
+        [ThreadStatic] private static Cleanup _cleanup;
+
+        internal static Action Install(Assembly assembly, string version, IEnumerable<TurnUndeadChannelRoute> routes)
+        {
+            if (assembly.GetName().Name != TurnUndeadCotwPublication.ModId) return null;
+            var grants = routes.SelectMany(route => route.Representations)
+                .Where(path => path.GrantsNativeDirectly).Distinct().ToLookup(path => path.Donor);
+            if (grants.Count == 0) return null;
+            if (version != InstalledVersion)
+                throw new InvalidOperationException("Direct grant restoration has no verified CotW migration contract.");
+
+            const BindingFlags staticFields = BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic;
+            var migration = assembly.GetType("CallOfTheWild.SaveGameFix", throwOnError: true);
+            var actions = migration.GetField("save_game_actions", staticFields)?.GetValue(null) as List<Action<UnitDescriptor>>;
+            if (actions == null) throw new InvalidOperationException("The CotW save migration action list has changed.");
+            var original = actions.SingleOrDefault(action => action?.Method.DeclaringType?.FullName == CleanupTypeName &&
+                action.Method.Name == CleanupMethodName);
+            if (original == null) throw new InvalidOperationException("The CotW channel migration action was not found.");
+            Action<UnitDescriptor> scoped = owner =>
+            {
+                var previous = _cleanup;
+                _cleanup = new Cleanup { Owner = owner, Grants = grants };
+                try { original(owner); }
+                finally { _cleanup = previous; }
+            };
+            int index = actions.IndexOf(original);
+            actions[index] = scoped;
+            return () =>
+            {
+                int current = actions.IndexOf(scoped);
+                if (current >= 0) actions[current] = original;
+            };
+        }
+
+        private static bool Prefix(FactCollection __instance, BlueprintFact __0)
+        {
+            var owner = _cleanup.Owner;
+            if (owner == null || !ReferenceEquals(owner.Abilities, __instance) || !(__0 is BlueprintAbility ability))
+                return true;
+            var paths = _cleanup.Grants[ability];
+            if (!paths.Any()) return true;
+
+            var learned = owner.Abilities.Enumerable.Where(fact => fact.Blueprint == ability).ToArray();
+            var obsolete = learned.Where(fact => !paths.Any(path => path.OwnsExactDirectGrant(owner, fact))).ToArray();
+            if (learned.Length == obsolete.Length) return true;
+
+            foreach (var fact in obsolete) __instance.RemoveFact(fact);
+            return false;
+        }
+    }
+
 }

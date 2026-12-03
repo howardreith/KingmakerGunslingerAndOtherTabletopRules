@@ -395,7 +395,7 @@ namespace KingmakerGunslinger.TurnUndead
             }
             // A compatibility form can never reserve an identity ahead of a current form.
             foreach (var register in savedForms) register();
-            BindArchivedPairs(installed, safeDescription);
+            BindArchivedPairs(installed, set.Feat, safeDescription);
             set.Routes = installed.Where(route => route.Actions.Any()).ToArray();
             set.AdditionalRoutes.RemoveAll(route => !route.Actions.Any());
             AttachFeatComponents(set);
@@ -662,7 +662,8 @@ namespace KingmakerGunslinger.TurnUndead
             return pairs;
         }
 
-        private static void BindArchivedPairs(IEnumerable<TurnUndeadChannelRoute> installed, LocalizedString safeDescription)
+        private static void BindArchivedPairs(IEnumerable<TurnUndeadChannelRoute> installed, BlueprintFeature feat,
+            LocalizedString safeDescription)
         {
             var fields = BlueprintUnitFactAccess.Resolve();
             var byDonor = installed.Where(route => route.Direct != null && route.PositiveHarm)
@@ -676,8 +677,29 @@ namespace KingmakerGunslinger.TurnUndead
                     var pair = new TurnUndeadArchivedPair(harm, heal, form.Key);
                     heal.ArchivedPairs.Add(pair);
                     harm.ArchivedPairs.Add(pair);
-                    fields.Configure(harm.Direct, fields.GetDisplayName(harm.Direct), safeDescription, harm.Direct.Icon);
                 }
+            foreach (var harm in installed.Where(route => route.ArchivedPairs.Any(pair => pair.Harm == route)))
+            {
+                var action = harm.Direct;
+                var name = fields.GetDisplayName(action);
+                var payers = harm.ArchivedPairs.Where(pair => pair.Harm == harm).SelectMany(pair => pair.Heal.Representations);
+                if (payers.Any(path => PaymentTermsDiffer(harm, path)))
+                {
+                    var undo = new List<Action>();
+                    try
+                    {
+                        name = LocalizationService.Create(action.name + ".SharedPayment.Name",
+                            "Turn Undead (" + DescribePool(harm.Payment.RequiredResource) + ", variable cost)", undo);
+                    }
+                    catch (Exception exception)
+                    {
+                        RollbackText(undo);
+                        name = fields.GetDisplayName(feat);
+                        ReportUnsupported(harm, exception);
+                    }
+                }
+                fields.Configure(action, name, safeDescription, action.Icon);
+            }
         }
 
         private static void AddVerifiedGrantPaths(LibraryScriptableObject library,
