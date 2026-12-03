@@ -485,11 +485,12 @@ namespace KmgLoaderCompatHarness
             var publicGrant = owner.Descriptor.Abilities.GetAbility(parent);
             var replacementGrant = owner.Descriptor.Abilities.GetAbility(replacement);
             var directGrant = owner.Descriptor.Abilities.GetAbility(heal);
-            bool reparented = mode.StartsWith("provider-v20-", StringComparison.Ordinal);
-            bool expectDirect = mode == "provider-v20-reparented-wrapper-with-direct";
+            bool earlyParent = mode == "provider-v23-reparented-wrapper-before-public-with-direct";
+            bool reparented = earlyParent || mode.StartsWith("provider-v20-", StringComparison.Ordinal);
+            bool expectDirect = earlyParent || mode == "provider-v20-reparented-wrapper-with-direct";
             var row = new JObject { ["publicWrapper"] = parent.AssetGuid, ["replacementWrapper"] = replacement.AssetGuid,
                 ["donorParent"] = heal.Parent.AssetGuid, ["directAcquired"] = directGrant != null,
-                ["oldWrapperRemoved"] = owner.Descriptor.Abilities.GetAbility(removed) == null };
+                ["oldWrapperRemoved"] = owner.Descriptor.Abilities.GetAbility(removed) == null, ["reparentBeforeRegister"] = earlyParent };
             result["rejectedSibling"] = row;
             if (mode == "provider-v21-wrapper-also-declared-by-unowned-feature" || mode == "provider-v22-wrapper-on-unowned-paired-feature")
             {

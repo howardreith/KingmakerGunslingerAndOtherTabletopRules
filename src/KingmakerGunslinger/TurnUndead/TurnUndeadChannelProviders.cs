@@ -44,10 +44,7 @@ namespace KingmakerGunslinger.TurnUndead
         {
             if (_closed)
                 throw new InvalidOperationException("Register positive channels before KMG's first blueprint-ready update.");
-            var route = new TurnUndeadChannelRoute(source, channel, null, requiredFacts)
-            {
-                RegistrationWrapper = channel?.Parent
-            };
+            var route = new TurnUndeadChannelRoute(source, channel, null, requiredFacts);
             var requirements = new HashSet<BlueprintUnitFact>(route.RequiredFacts);
             if (!Providers.Any(entry => entry.Source == source && entry.Donor == channel &&
                 requirements.SetEquals(entry.RequiredFacts)))
@@ -110,6 +107,9 @@ namespace KingmakerGunslinger.TurnUndead
         internal bool CotwBaseRegistration { get; set; }
         internal Dictionary<BlueprintAbility, HashSet<string>> SavedWrapperDonors { get; } =
             new Dictionary<BlueprintAbility, HashSet<string>>();
+        internal Dictionary<BlueprintAbility, string> ArchivedHealForms { get; } =
+            new Dictionary<BlueprintAbility, string>();
+        internal List<TurnUndeadArchivedPair> ArchivedPairs { get; } = new List<TurnUndeadArchivedPair>();
         internal HashSet<string> DormantSharedDirectDonors { get; } = new HashSet<string>(StringComparer.Ordinal);
         internal BlueprintCharacterClass StockDcClass { get; set; }
         internal StatType StockDcStat { get; set; }
@@ -131,14 +131,14 @@ namespace KingmakerGunslinger.TurnUndead
         }
 
         internal BlueprintAbility DeclaredRoot => _declaredWrapper;
-        internal BlueprintAbility RegistrationWrapper { get; set; }
 
         internal bool HasVerifiedDeclaredRoot(LibraryScriptableObject library)
         {
-            return _declaredWrapper == Donor ||
-                (_declaredWrapper != null && IsWrapper(_declaredWrapper) &&
-                    TurnUndeadBlueprints.IsRegistered(library, _declaredWrapper));
+            return _declaredWrapper == Donor || HasVerifiedWrapper(library, _declaredWrapper);
         }
+
+        internal bool HasVerifiedWrapper(LibraryScriptableObject library, BlueprintAbility wrapper) =>
+            IsWrapper(wrapper) && TurnUndeadBlueprints.IsRegistered(library, wrapper);
 
         internal BlueprintAbility[] ReadGrantRoots(LibraryScriptableObject library)
         {
@@ -163,10 +163,6 @@ namespace KingmakerGunslinger.TurnUndead
                 .ThenBy(wrapper => wrapper.AssetGuid, StringComparer.Ordinal).ToArray();
             Wrapper = _wrappers.FirstOrDefault();
         }
-
-        // A null wrapper denotes a verified direct grant and its lack of wrapper checks.
-        internal IEnumerable<BlueprintAbility> NativePermissionRoots =>
-            _grantsDonorDirectly ? _wrappers.Concat(new BlueprintAbility[] { null }) : _wrappers;
 
         private bool IsWrapper(BlueprintAbility ability)
         {
@@ -205,7 +201,7 @@ namespace KingmakerGunslinger.TurnUndead
 
         internal bool IsAcquired(UnitDescriptor unit)
         {
-            return FindDonor(unit, out _) != null;
+            return FindDirectDonor(unit, out _) != null;
         }
 
         internal bool HasReachableAction(UnitDescriptor unit)
@@ -252,39 +248,52 @@ namespace KingmakerGunslinger.TurnUndead
 
         internal bool Watches(BlueprintFact fact)
         {
-            return Representations.Any(path => path.Donor == fact || path._wrappers.Contains(fact as BlueprintAbility) ||
-                path.Source == fact ||
-                path.RequiredFacts.Contains(fact as BlueprintUnitFact));
+            var paths = Representations.Concat(ArchivedPairs.Where(pair => pair.Harm == this)
+                .SelectMany(pair => pair.Heal.Representations));
+            return paths.Any(path => path.Donor == fact || path._wrappers.Contains(fact as BlueprintAbility) ||
+                path.Source == fact || path.RequiredFacts.Contains(fact as BlueprintUnitFact));
+        }
+
+        internal TurnUndeadArchivedPair FindArchivedPair(UnitDescriptor unit)
+        {
+            if (unit == null) return null;
+            var witnessed = ArchivedPairs.Where(pair => pair.IsWitnessedBy(unit)).Take(2).ToArray();
+            return witnessed.Length == 1 ? witnessed[0] : null;
         }
 
         internal BlueprintAbility VisibleMenu(UnitDescriptor unit, out Ability wrapperFact)
         {
+            var pair = FindArchivedPair(unit);
+            if (pair != null)
+                return pair.VisibleMenu(unit, out wrapperFact);
+            var menu = FindLocalMenu(unit, out wrapperFact, funded: true);
+            if (menu != null || Direct != null && FindDonor(unit, out _, TurnUndeadChannelAccess.CanCastDonor) != null)
+                return menu;
+            return FindLocalMenu(unit, out wrapperFact, funded: false);
+        }
+
+        internal BlueprintAbility FindLocalMenu(UnitDescriptor unit, out Ability wrapperFact, bool funded)
+        {
             wrapperFact = null;
-            BlueprintAbility disabled = null;
-            Ability disabledWrapper = null;
+            Predicate<AbilityData> accept;
+            if (funded) accept = TurnUndeadChannelAccess.CanCastDonor;
+            else accept = TurnUndeadChannelAccess.DonorVisible;
             foreach (var form in MenuForms)
             {
-                if (!IsPublished(form)) continue;
-                var visible = FindDonor(unit, out _, TurnUndeadChannelAccess.DonorVisible, form.Key);
-                if (visible == null) continue;
-                var available = FindDonor(unit, out _, TurnUndeadChannelAccess.CanCastDonor, form.Key);
-                if (available != null)
-                {
-                    wrapperFact = available.Fact;
-                    return form.Value;
-                }
-                if (disabled == null)
-                {
-                    disabled = form.Value;
-                    disabledWrapper = visible.Fact;
-                }
+                if (!IsPublished(form) || ArchivedHealForms.ContainsKey(form.Value)) continue;
+                var donor = FindDonor(unit, out _, accept, form.Key);
+                if (donor == null) continue;
+                wrapperFact = donor.Fact;
+                return form.Value;
             }
+            return null;
+        }
 
-            // Keep one visible disabled choice when every acquired path is unavailable.
-            if (Direct != null && FindDonor(unit, out _, TurnUndeadChannelAccess.CanCastDonor) != null)
-                return null;
-            wrapperFact = disabledWrapper;
-            return disabled;
+        internal bool IsDirectVisible(UnitDescriptor unit)
+        {
+            var pair = FindArchivedPair(unit);
+            return (pair == null || pair.Harm == this) &&
+                FindDirectDonor(unit, out _, TurnUndeadChannelAccess.DonorVisible) != null;
         }
 
         internal bool IsMenu(BlueprintAbility ability)
@@ -292,16 +301,17 @@ namespace KingmakerGunslinger.TurnUndead
             return MenuForms.Any(form => form.Value == ability) || ReleasedChild == ability;
         }
 
-        internal AbilityData FindCastDonor(AbilityData action, out TurnUndeadChannelRoute representation)
+        internal AbilityData FindCastDonor(AbilityData action, out TurnUndeadChannelRoute representation) =>
+            FindActionDonor(action, out representation, TurnUndeadChannelAccess.CanCastDonor);
+
+        internal AbilityData FindActionDonor(AbilityData action, out TurnUndeadChannelRoute representation,
+            Predicate<AbilityData> accept)
         {
+            if (!IsMenu(action.Blueprint))
+                return FindDirectDonor(action.Caster, out representation, accept);
+            var menu = FindActionMenu(action);
             representation = null;
-            BlueprintAbility menu = null;
-            if (IsMenu(action.Blueprint))
-            {
-                menu = FindActionMenu(action);
-                if (menu == null) return null;
-            }
-            return FindDonor(action.Caster, out representation, TurnUndeadChannelAccess.CanCastDonor, menu);
+            return menu == null ? null : FindDonor(action.Caster, out representation, accept, menu);
         }
 
         private BlueprintAbility FindActionMenu(AbilityData action)
@@ -327,13 +337,24 @@ namespace KingmakerGunslinger.TurnUndead
             if (current?.Active == true) return current.Data;
             // A saved identity can keep its slot while its exact current grant is
             // temporarily gated. The detached data cannot supply cast authority.
-            return FindLearnedDonor(action.Caster, out _, null, null, requireFacts: false) != null
+            return FindDirectDonor(action.Caster, out _, requireFacts: false) != null
                 ? new AbilityData(action.Blueprint, action.Caster) : null;
         }
 
         internal AbilityData FindDonor(UnitDescriptor caster, out TurnUndeadChannelRoute representation,
             Predicate<AbilityData> accept = null, BlueprintAbility menu = null) =>
             FindLearnedDonor(caster, out representation, accept, menu, requireFacts: true);
+
+        internal AbilityData FindDirectDonor(UnitDescriptor caster, out TurnUndeadChannelRoute representation,
+            Predicate<AbilityData> accept = null, bool requireFacts = true)
+        {
+            var donor = FindLearnedDonor(caster, out representation, accept, null, requireFacts);
+            if (donor != null) return donor;
+            var pair = FindArchivedPair(caster);
+            return pair?.Harm == this
+                ? pair.Heal.FindLearnedDonor(caster, out representation, accept, null, requireFacts)
+                : null;
+        }
 
         private AbilityData FindLearnedDonor(UnitDescriptor caster, out TurnUndeadChannelRoute representation,
             Predicate<AbilityData> accept, BlueprintAbility menu, bool requireFacts)
@@ -367,6 +388,51 @@ namespace KingmakerGunslinger.TurnUndead
         {
             return (feature?.GetComponents<AddFacts>() ?? Enumerable.Empty<AddFacts>()).Where(grant => grant.Facts != null)
                 .SelectMany(grant => grant.Facts).OfType<BlueprintAbility>().Distinct();
+        }
+    }
+
+    // A native slot can attest which previously issued shared form this owner had.
+    // The witness never supplies a donor, ownership, or permission for a command.
+    internal sealed class TurnUndeadArchivedPair
+    {
+        internal TurnUndeadArchivedPair(TurnUndeadChannelRoute harm, TurnUndeadChannelRoute heal, BlueprintAbility child)
+        {
+            Harm = harm;
+            Heal = heal;
+            Child = child;
+        }
+
+        internal TurnUndeadChannelRoute Harm { get; }
+        internal TurnUndeadChannelRoute Heal { get; }
+        internal BlueprintAbility Child { get; }
+
+        internal bool IsWitnessedBy(UnitDescriptor unit)
+        {
+            var feat = TurnUndeadModule.Blueprints?.Feat;
+            var grant = feat == null ? null : unit.GetFact(feat)?.SelectComponents<TurnUndeadChannelGrant>()
+                .FirstOrDefault(component => component.Action == Harm.Direct);
+            return grant?.ArchivedHealChild == Child.AssetGuid || HasArchivedPin(unit);
+        }
+
+        internal bool HasArchivedPin(UnitDescriptor unit)
+        {
+            var origin = Child.Parent;
+            return origin != null && unit.Unit?.UISettings?.Slots?.OfType<MechanicActionBarSlotAbility>().Any(slot =>
+            {
+                var action = slot.Ability;
+                return action?.Blueprint == Child && action.SourceItem == null &&
+                    (action.ConvertedFrom?.Blueprint ?? action.Fact?.Blueprint) == origin;
+            }) == true;
+        }
+
+        internal BlueprintAbility VisibleMenu(UnitDescriptor unit, out Ability wrapper)
+        {
+            var menu = Harm.FindLocalMenu(unit, out wrapper, funded: true) ??
+                Heal.FindLocalMenu(unit, out wrapper, funded: true);
+            if (menu != null || Harm.FindDirectDonor(unit, out _, TurnUndeadChannelAccess.CanCastDonor) != null)
+                return menu;
+            return Harm.FindLocalMenu(unit, out wrapper, funded: false) ??
+                Heal.FindLocalMenu(unit, out wrapper, funded: false);
         }
     }
 
@@ -469,7 +535,7 @@ namespace KingmakerGunslinger.TurnUndead
                 return menu == ability.Blueprint && (ability.Fact == null || ReferenceEquals(ability.Fact, wrapperFact));
             }
             return ability.Blueprint == Route.Direct && menu == null &&
-                Route.FindDonor(ability.Caster, out _, DonorVisible) != null;
+                Route.IsDirectVisible(ability.Caster);
         }
 
         public bool CorrectCaster(UnitEntityData caster)
@@ -477,8 +543,10 @@ namespace KingmakerGunslinger.TurnUndead
             if (Route != null && Action == Route.ReleasedChild)
                 return Route.GrantedWrappers.Any(wrapper =>
                     Route.FindDonor(caster?.Descriptor, out _, MayUseDonor, wrapper) != null);
-            return Route != null && (!Route.IsMenu(Action) || Action.Parent != null) &&
-                Route.FindDonor(caster?.Descriptor, out _, MayUseDonor, Action?.Parent) != null;
+            if (Route == null) return false;
+            return Route.IsMenu(Action)
+                ? Action.Parent != null && Route.FindDonor(caster?.Descriptor, out _, MayUseDonor, Action.Parent) != null
+                : Route.FindDirectDonor(caster?.Descriptor, out _, MayUseDonor) != null;
         }
 
         internal static bool CanCastDonor(AbilityData donor)
@@ -631,8 +699,7 @@ namespace KingmakerGunslinger.TurnUndead
             if (choice == null)
             {
                 donor = route.FindCastDonor(turn.Ability, out representation) ??
-                    route.FindDonor(turn.Ability.Caster, out representation, TurnUndeadChannelAccess.MayUseDonor,
-                        turn.Ability.Blueprint.Parent);
+                    route.FindActionDonor(turn.Ability, out representation, TurnUndeadChannelAccess.MayUseDonor);
             }
             else
             {
@@ -671,7 +738,7 @@ namespace KingmakerGunslinger.TurnUndead
             var choice = TurnUndeadCastDonor.ForAction(ability);
             if (choice != null) return choice.Donor == null ? Amount : choice.Representation.Payment.CalculateCost(choice.Donor);
             var donor = Route.FindCastDonor(ability, out var representation) ??
-                Route.FindDonor(ability.Caster, out representation, TurnUndeadChannelAccess.MayUseDonor, ability.Blueprint.Parent);
+                Route.FindActionDonor(ability, out representation, TurnUndeadChannelAccess.MayUseDonor);
             return donor == null ? Amount : representation.Payment.CalculateCost(donor);
         }
 
@@ -705,6 +772,9 @@ namespace KingmakerGunslinger.TurnUndead
         [JsonProperty]
         private Fact m_AppliedFact;
 
+        [JsonProperty]
+        internal string ArchivedHealChild { get; private set; }
+
         internal BlueprintAbility Action { get { return _action; } }
 
         internal void Configure(TurnUndeadChannelRoute route)
@@ -722,7 +792,10 @@ namespace KingmakerGunslinger.TurnUndead
 
         public void OnAreaLoadingComplete()
         {
-            if (Fact.Active && Fact.IsTurnedOn) Reconcile();
+            if (!Fact.Active || !Fact.IsTurnedOn) return;
+            var pair = Route.FindArchivedPair(Owner);
+            if (pair?.Harm == Route) ArchivedHealChild = pair.Child.AssetGuid;
+            Reconcile();
         }
 
         public void HandleUnitGainFact(Fact fact) { OnSourceChange(fact); }

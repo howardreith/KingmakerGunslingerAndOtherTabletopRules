@@ -132,6 +132,40 @@ namespace KingmakerGunslinger.TurnUndead
             ("6192d947f56345b0a337a4e8c31a84a1", "b6cb421c14734585ade6acd6faf70143"), // SpiritWhispererLifeSpiritChannelPositiveEnergyFeature
         };
 
+        // Observed native submenu identities. Used only to resolve ownership of an
+        // already verified AddFacts edge when a named acquisition moves.
+        internal static readonly (string Donor, string Wrapper)[] VerifiedCotwWrappers =
+        {
+            ("8ea5dcf34e804f0faef4a67a111e3b1f", "627a958c8a2744ddaca26ce30155fc56"),
+            ("b62dda5369c04761bcf3480da48565ac", "627a958c8a2744ddaca26ce30155fc56"),
+            ("4ca35352f0eb49a49faf4a1057ed5d6e", "36666e13fd00479ba2208ada8e97ff44"),
+            ("51066c0e76364f5e8c734b676a66c667", "a4c37609ff354f2aab1f96ba5bcfa475"),
+            ("0013d37dd8b247b496cfe4c5853e4cf6", "1b61a561f2b14f348c3d76c1460fd9ae"),
+            ("2c8aea7216dd4d91b496d8687d83f244", "8d7193bb6a114bac8df125b819ac24d8"),
+            ("597a3cffea514de1b77c7e6ecd0d79cf", "69bb31ba70a3470aaf25be18a33c7bed"),
+            ("c1f06365791c4aa9a7481ea1253efaab", "c6798facae234a6d9b16f3bc7c8ab28b"),
+            ("54ae81c16e6d47d1b1951232c20f1956", "58d83a57914f4c1db22d1e3d010c2d63"),
+            ("fab32600dbb14a07bb69834d56265e68", "22d35da44e7343f5af41d4676d65dbb1"),
+            ("a3a954850142480d843e650d578ff210", "dc2c579a41c54b2bbfd0b0a1b69207d3"),
+            ("2f22717ec541494aa20cebc6ef6a4e89", "dc2c579a41c54b2bbfd0b0a1b69207d3"),
+            ("441a66a2e5ca4b1d8751701318e99230", "ef88ba76471444039f2cc90926a5c749"),
+            ("6192d947f56345b0a337a4e8c31a84a1", "17574dd02aca442780f95f147bca89ad"),
+            ("92b46cd51e2644aa9a30e9838ec2c0a8", "069865fe81024550987e86a024f0c0aa"),
+            ("a00f85bbc97e4ea894ec75f2e05bd2c4", "069865fe81024550987e86a024f0c0aa"),
+            ("b305df2f8ec34684867db7402677388b", "bdad61ea3ed8446b85d895bf5032aab6"),
+            ("7ed616f7c4df4ac1add174c335f29217", "5e5ddf03d8c64050a1ed69b36bbde8a0"),
+            ("993d03a1c8b84a0c8d1ce3ee4c375a1e", "06838fe9f11c469ab7b9e08ea6b7f184"),
+            ("0164b4d7a42542de94f9d4e67df55853", "ceb060c34e76412fb88f2af0ae7a208f"),
+            ("ca001ba32a274c9aaa06591c2a9ffcba", "71ad07d1fe624d62b4b0426b743f7147"),
+            ("dc6f1e4db2d946b199c76567d27d7e40", "329f58fe5cc245a8bdf66c338ce1b2ba"),
+            ("09750c9def1049e9a577ac732018eb6c", "f18a667601074a39970c77d527104d60"),
+            ("f76af8187d9b4f6daad302e9cb1e468c", "a803e3ffe68446a89b7f2fb80d8836bd"),
+            ("5d20cd71566d4e2d8a2fd2de5d63454b", "0ea2c6ea0bcd4675b6a25e2e6f51b2e7"),
+            ("29494451353c421e90a7684b02858c43", "0ea2c6ea0bcd4675b6a25e2e6f51b2e7"),
+            ("0b7dc5c93862464786ca12278304fe8c", "1bb25315d68f4ecb99abe01c38e0e086"),
+            ("b6cb421c14734585ade6acd6faf70143", "528ed0bb05e84bccbfb78fe6b082147d"),
+        };
+
         /// <summary>
         /// Call of the Wild's alternate payment route for the ordinary paladin source (owner
         /// amendment 1, 2026-11-28): CotW's PaladinChannelEnergyHarmUndeadExtra spends one use of

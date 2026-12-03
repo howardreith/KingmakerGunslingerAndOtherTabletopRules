@@ -146,11 +146,13 @@ namespace KmgLoaderCompatHarness
                 match?.StartsWith("provider-v19-", StringComparison.Ordinal) == true ||
                 match?.StartsWith("provider-v20-", StringComparison.Ordinal) == true ||
                 match?.StartsWith("provider-v21-", StringComparison.Ordinal) == true ||
-                match?.StartsWith("provider-v22-", StringComparison.Ordinal) == true);
+                match?.StartsWith("provider-v22-", StringComparison.Ordinal) == true ||
+                match?.StartsWith("provider-v23-", StringComparison.Ordinal) == true);
             if (roundElevenMode != null && roundElevenMode != "provider-v11-private")
                 harmony.Patch(load, postfix: new HarmonyMethod(AccessTools.Method(typeof(TurnChannelFixture), nameof(InstallRoundEleven)))
                     { prioritiy = Priority.Last });
-            if (roundElevenMode == "provider-v22-unlisted-api-secondary-direct-heal-acquire")
+            if (roundElevenMode == "provider-v22-unlisted-api-secondary-direct-heal-acquire" ||
+                roundElevenMode == "provider-v22-unlisted-api-secondary-direct-heal-read")
                 WatchSecondaryHealLifecycle(harmony);
             if (roundEightMode != null && roundEightMode != "provider-v8-base-text" && roundEightMode != "provider-v8-wrapper-clone")
                 harmony.Patch(load, postfix: new HarmonyMethod(AccessTools.Method(typeof(TurnChannelFixture), nameof(InstallRoundEight)))
@@ -355,7 +357,8 @@ namespace KmgLoaderCompatHarness
         private static void AddIndependentRegistryDonor(LibraryScriptableObject library,
             string harmId, string sourceId, string independentId, string permissionId,
             bool registryPermission = false, bool rejectedRegistryPermission = false, bool wrapped = false,
-            bool wrapperPermission = false, BlueprintAbility sharedWrapper = null, bool coGranted = false)
+            bool wrapperPermission = false, BlueprintAbility sharedWrapper = null, bool coGranted = false,
+            string separateSource = null)
         {
             var original = (BlueprintAbility)library.BlueprintsByAssetId[harmId];
             var source = (BlueprintFeature)library.BlueprintsByAssetId[sourceId];
@@ -363,7 +366,7 @@ namespace KmgLoaderCompatHarness
             donor.Parent = sharedWrapper ?? (wrapped ? CloneWrapper(library, original.Parent, donor, ThirdWrapper) : null);
             var permission = Add(library, ScriptableObject.CreateInstance<BlueprintFeature>(), permissionId);
             if (wrapperPermission) AddChannelVisibilityRequirement(donor.Parent, permission);
-            else if (!registryPermission)
+            else if (!registryPermission && separateSource == null)
             {
                 var gate = ScriptableObject.CreateInstance<AbilityCasterHasFacts>();
                 gate.name = "$FixtureIndependentCasterPermission";
@@ -374,7 +377,9 @@ namespace KmgLoaderCompatHarness
                 donor.ComponentsArray = donor.ComponentsArray.Concat(new BlueprintComponent[] { gate, show }).ToArray();
             }
             var root = donor.Parent ?? donor;
-            if (coGranted)
+            if (separateSource != null)
+                AddGrant(library, separateSource, source, root);
+            else if (coGranted)
             {
                 var grant = source.GetComponents<AddFacts>().Single(component =>
                     component.Facts.Contains((BlueprintUnitFact)library.BlueprintsByAssetId[UnlistedHealWrapper]));
