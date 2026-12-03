@@ -491,6 +491,15 @@ namespace KmgLoaderCompatHarness
                 ["donorParent"] = heal.Parent.AssetGuid, ["directAcquired"] = directGrant != null,
                 ["oldWrapperRemoved"] = owner.Descriptor.Abilities.GetAbility(removed) == null };
             result["rejectedSibling"] = row;
+            if (mode == "provider-v21-wrapper-also-declared-by-unowned-feature")
+            {
+                var unrelated = Blueprint<BlueprintFeature>(TurnChannelFixture.UnownedHarmGrant);
+                row["unownedOtherFeature"] = unrelated.AssetGuid;
+                row["unownedFeatureGrantsExactReplacement"] = !owner.Descriptor.HasFact(unrelated) &&
+                    unrelated.GetComponents<AddFacts>().Any(grant => grant.Facts.Contains(replacement));
+                if (!(bool)row["unownedFeatureGrantsExactReplacement"])
+                    problems.Add("The independent declaration did not remain on an unowned feature granting the exact replacement.");
+            }
             if (publicGrant == null || replacementGrant == null || !(bool)row["oldWrapperRemoved"] ||
                 heal.Parent != (reparented ? replacement : parent) || (directGrant != null) != expectDirect)
             {

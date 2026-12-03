@@ -440,6 +440,12 @@ namespace KmgLoaderCompatHarness
                     yield return step;
                 yield break;
             }
+            if (mode == "provider-v21-unlisted-api-secondary-direct-heal-read")
+            {
+                foreach (var step in ReadSecondaryDirectHeal(hero, pin?.Ability, contract.Pool, contract.Parent, row))
+                    yield return step;
+                yield break;
+            }
             if (apiPair)
             {
                 foreach (var step in ReadExplicitPairPins(hero, pin?.Ability, contract.Pool, contract.Identity, contract.Parent, row))
@@ -472,9 +478,11 @@ namespace KmgLoaderCompatHarness
             bool reciprocal = mode == "provider-v20-unlisted-reciprocal-shared-direct-read";
             bool registryHarmRemoved = mode == "provider-v20-unlisted-registry-harm-removed-read";
             bool registryHarmWithWrappedThird = mode == "provider-v20-unlisted-registry-harm-native-wrapper-third-read";
-            bool nativeHarmSharedDirect = mode == "provider-v19-unlisted-shared-direct-after-divergent-gates-read";
+            bool hardHarmSharedDirect = mode == "provider-v21-unlisted-native-hard-gate-shared-direct-read";
+            bool nativeHarmSharedDirect = hardHarmSharedDirect || mode == "provider-v19-unlisted-shared-direct-after-divergent-gates-read";
             bool sharedDirect = reciprocal || nativeHarmSharedDirect;
-            bool learnedThirdWrapper = mode == "provider-v19-unlisted-learned-third-wrapper-native-gate-read";
+            bool coGrantedThird = mode == "provider-v21-unlisted-co-granted-native-wrapper-third-read";
+            bool learnedThirdWrapper = coGrantedThird || mode == "provider-v19-unlisted-learned-third-wrapper-native-gate-read";
             bool mixedThird = nativeHarmSharedDirect || mode == "provider-v18-unlisted-wrapped-third-and-native-harm-gates-read";
             bool wrappedThird = mixedThird || learnedThirdWrapper || registryHarmWithWrappedThird ||
                 mode == "provider-v19-unlisted-shared-wrapper-third-registry-gate-read" ||
@@ -493,6 +501,13 @@ namespace KmgLoaderCompatHarness
                 row["thirdLearnedRoot"] = thirdRoot?.AssetGuid;
                 row["thirdDonorLearned"] = thirdRoot != null && hero.Descriptor.Abilities.GetAbility(thirdRoot) != null;
                 if (!(bool)row["thirdDonorLearned"]) problems.Add("The native third donor was not learned on the saved owner.");
+                if (coGrantedThird)
+                {
+                    var source = Blueprint<BlueprintFeature>(TurnChannelFixture.UnlistedPairSource);
+                    row["thirdAndHealShareAddFacts"] = source.GetComponents<AddFacts>().Any(grant =>
+                        grant.Facts.Contains(thirdRoot) && grant.Facts.Contains(contract.Parent));
+                    if (!(bool)row["thirdAndHealShareAddFacts"]) problems.Add("The two exact wrappers did not share a single AddFacts.");
+                }
                 if (movedHarmWithThird || noHarmWithThird)
                 {
                     var originalHarm = Blueprint<BlueprintAbility>(TurnChannelFixture.UnlistedPairHarm);
@@ -681,7 +696,9 @@ namespace KmgLoaderCompatHarness
                 }
             }
             bool separateGrant = mode == "provider-v15-unlisted-third-other-feature-harm-gate-read";
-            bool invalidRegistryGate = mode == "provider-v16-unlisted-rejected-harm-requirement-read";
+            bool invalidWithNativeWrapper = mode == "provider-v21-unlisted-rejected-harm-native-wrapper-read";
+            bool invalidRegistryGate = invalidWithNativeWrapper ||
+                mode == "provider-v16-unlisted-rejected-harm-requirement-read";
             bool registryGate = invalidRegistryGate || reciprocal || registryHarmWithWrappedThird ||
                 mode == "provider-v15-unlisted-harm-requirement-read" ||
                 mode == "provider-v16-unlisted-harm-requirement-with-third-read";
@@ -802,6 +819,22 @@ namespace KmgLoaderCompatHarness
                             if (with.Count != (invalidRegistryGate ? 0 : 1) ||
                                 !invalidRegistryGate && (bool?)with[0]["available"] != true)
                                 problems.Add("The original harm grant did not follow its requirement's admission verdict.");
+                            if (invalidWithNativeWrapper)
+                            {
+                                var harm = Blueprint<BlueprintAbility>(TurnChannelFixture.UnlistedPairHarm);
+                                var harmRoot = hero.Descriptor.Abilities.GetAbility(harm.Parent);
+                                var saved = ResourcesLibrary.TryGetBlueprint<BlueprintAbility>(DeriveWitnessForm(harm, contract.Pool, null));
+                                row["harmNativeGateSatisfied"] = harmRoot?.Data.IsVisible() == true;
+                                row["archivedDirectDefinition"] = saved?.AssetGuid;
+                                if (saved == null || !(bool)row["harmNativeGateSatisfied"])
+                                    problems.Add("The archive lacked its original direct definition or the real native gate remained withheld.");
+                                else
+                                {
+                                    var action = hero.Descriptor.Abilities.GetAbility(saved)?.Data ?? new AbilityData(saved, hero.Descriptor);
+                                    foreach (var step in ObserveDeniedTurn(hero, action, target, contract.Pool, row, "archivedDirectWithRejectedHarmOnly"))
+                                        yield return step;
+                                }
+                            }
                         }
                         finally { hero.Descriptor.RemoveFact(held); }
                     }
@@ -892,6 +925,14 @@ namespace KmgLoaderCompatHarness
             var harmRoot = hero.Descriptor.Abilities.GetAbility(harm.Parent);
             var permission = Blueprint<BlueprintFeature>(TurnChannelFixture.HarmRegistryPermission);
             var thirdPermission = Blueprint<BlueprintFeature>(TurnChannelFixture.ThirdPermission);
+            if (mode == "provider-v21-unlisted-native-hard-gate-shared-direct-read")
+            {
+                row["nativeHardGateUsesSameFact"] = harm.GetComponents<AbilityCasterHasFacts>().Any(checker =>
+                    checker.Facts.SequenceEqual(new[] { permission })) &&
+                    harm.GetComponents<AbilityShowIfCasterHasFact>().Any(gate => gate.UnitFact == permission);
+                if (!(bool)row["nativeHardGateUsesSameFact"])
+                    problems.Add("The added native checker did not mirror the original visibility requirement.");
+            }
             row["sharedDirect"] = originalAction?.AssetGuid;
             row["sharedDirectFactLearned"] = learnedDirect?.Active == true;
             row["bothIndependentFactsWithheld"] = !hero.Descriptor.HasFact(permission) && !hero.Descriptor.HasFact(thirdPermission);

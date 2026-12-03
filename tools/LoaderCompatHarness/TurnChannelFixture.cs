@@ -144,7 +144,8 @@ namespace KmgLoaderCompatHarness
                 match?.StartsWith("provider-v17-", StringComparison.Ordinal) == true ||
                 match?.StartsWith("provider-v18-", StringComparison.Ordinal) == true ||
                 match?.StartsWith("provider-v19-", StringComparison.Ordinal) == true ||
-                match?.StartsWith("provider-v20-", StringComparison.Ordinal) == true);
+                match?.StartsWith("provider-v20-", StringComparison.Ordinal) == true ||
+                match?.StartsWith("provider-v21-", StringComparison.Ordinal) == true);
             if (roundElevenMode != null && roundElevenMode != "provider-v11-private")
                 harmony.Patch(load, postfix: new HarmonyMethod(AccessTools.Method(typeof(TurnChannelFixture), nameof(InstallRoundEleven)))
                     { prioritiy = Priority.Last });
@@ -351,7 +352,7 @@ namespace KmgLoaderCompatHarness
         private static void AddIndependentRegistryDonor(LibraryScriptableObject library,
             string harmId, string sourceId, string independentId, string permissionId,
             bool registryPermission = false, bool rejectedRegistryPermission = false, bool wrapped = false,
-            bool wrapperPermission = false, BlueprintAbility sharedWrapper = null)
+            bool wrapperPermission = false, BlueprintAbility sharedWrapper = null, bool coGranted = false)
         {
             var original = (BlueprintAbility)library.BlueprintsByAssetId[harmId];
             var source = (BlueprintFeature)library.BlueprintsByAssetId[sourceId];
@@ -370,7 +371,13 @@ namespace KmgLoaderCompatHarness
                 donor.ComponentsArray = donor.ComponentsArray.Concat(new BlueprintComponent[] { gate, show }).ToArray();
             }
             var root = donor.Parent ?? donor;
-            if (sharedWrapper == null)
+            if (coGranted)
+            {
+                var grant = source.GetComponents<AddFacts>().Single(component =>
+                    component.Facts.Contains((BlueprintUnitFact)library.BlueprintsByAssetId[UnlistedHealWrapper]));
+                grant.Facts = grant.Facts.Concat(new BlueprintUnitFact[] { root }).ToArray();
+            }
+            else if (sharedWrapper == null)
             {
                 var grant = ScriptableObject.CreateInstance<AddFacts>();
                 grant.name = "$FixtureIndependentChannelGrant";
