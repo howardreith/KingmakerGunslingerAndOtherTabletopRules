@@ -1,0 +1,257 @@
+{
+  "name": "turn-undead-provider-round-seventeen-checks",
+  "description": "Check named and public grant ownership, registered third-donor requirements, and archived counterpart actions after a native gate.",
+  "ownerMods": [
+    "CallOfTheWild",
+    "RacesUnleashed",
+    "TweakOrTreat",
+    "ZFavoredClass"
+  ],
+  "fixtureSaves": [
+    "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+    "Manual_3_kmgturnunlistedheal.zks",
+    "Manual_1_kmgturnextraunparented.zks"
+  ],
+  "launches": [
+    {
+      "label": "public-and-moved-wrapper-permissions",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[turn-undead][initialize.complete]"
+        ],
+        "absent": [
+          "[turn-undead][initialize.failed]",
+          "[turn-undead][publication.failed]"
+        ]
+      },
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "kmgTurnUndead",
+            "label": "provider-v17-moved-wrapper-public-direct",
+            "match": "provider-v17-moved-wrapper-public-direct",
+            "timeoutSeconds": 160,
+            "continueOnFailure": true
+          }
+        ]
+      }
+    },
+    {
+      "label": "rejected-public-grant-keeps-moved-wrapper",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[turn-undead][initialize.complete]"
+        ],
+        "absent": [
+          "[turn-undead][initialize.failed]",
+          "[turn-undead][publication.failed]"
+        ]
+      },
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "kmgTurnUndead",
+            "label": "provider-v17-moved-wrapper-rejected-public-direct",
+            "match": "provider-v17-moved-wrapper-rejected-public-direct",
+            "timeoutSeconds": 160,
+            "continueOnFailure": true
+          }
+        ]
+      }
+    },
+    {
+      "label": "archived-heal-pin-registry-gated-third",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[turn-undead][initialize.complete]"
+        ],
+        "absent": [
+          "[turn-undead][initialize.failed]",
+          "[turn-undead][publication.failed]"
+        ]
+      },
+      "harness": {
+        "save": "Manual_3_kmgturnunlistedheal.zks",
+        "steps": [
+          {
+            "op": "expectLoadedFrom",
+            "match": "kmgturnunlistedheal"
+          },
+          {
+            "op": "kmgTurnUndead",
+            "label": "provider-v17-unlisted-registry-gated-third-read",
+            "match": "provider-v17-unlisted-registry-gated-third-read",
+            "timeoutSeconds": 160,
+            "continueOnFailure": true
+          }
+        ]
+      }
+    },
+    {
+      "label": "archived-heal-pin-rejected-third-requirement",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[turn-undead][initialize.complete]"
+        ],
+        "absent": [
+          "[turn-undead][initialize.failed]",
+          "[turn-undead][publication.failed]"
+        ]
+      },
+      "harness": {
+        "save": "Manual_3_kmgturnunlistedheal.zks",
+        "steps": [
+          {
+            "op": "expectLoadedFrom",
+            "match": "kmgturnunlistedheal"
+          },
+          {
+            "op": "kmgTurnUndead",
+            "label": "provider-v17-unlisted-rejected-third-registry-read",
+            "match": "provider-v17-unlisted-rejected-third-registry-read",
+            "timeoutSeconds": 160,
+            "continueOnFailure": true
+          }
+        ]
+      }
+    },
+    {
+      "label": "archived-heal-pin-gated-native-harm-ability",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[turn-undead][initialize.complete]"
+        ],
+        "absent": [
+          "[turn-undead][initialize.failed]",
+          "[turn-undead][publication.failed]"
+        ]
+      },
+      "harness": {
+        "save": "Manual_3_kmgturnunlistedheal.zks",
+        "steps": [
+          {
+            "op": "expectLoadedFrom",
+            "match": "kmgturnunlistedheal"
+          },
+          {
+            "op": "kmgTurnUndead",
+            "label": "provider-v17-unlisted-native-gated-harm-read",
+            "match": "provider-v17-unlisted-native-gated-harm-read",
+            "timeoutSeconds": 160,
+            "continueOnFailure": true
+          }
+        ]
+      }
+    },
+    {
+      "label": "native-gated-third-retained-control",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[turn-undead][initialize.complete]"
+        ],
+        "absent": [
+          "[turn-undead][initialize.failed]",
+          "[turn-undead][publication.failed]"
+        ]
+      },
+      "harness": {
+        "save": "Manual_3_kmgturnunlistedheal.zks",
+        "steps": [
+          {
+            "op": "expectLoadedFrom",
+            "match": "kmgturnunlistedheal"
+          },
+          {
+            "op": "kmgTurnUndead",
+            "label": "provider-v16-unlisted-no-harm-with-third-read",
+            "match": "provider-v16-unlisted-no-harm-with-third-read",
+            "timeoutSeconds": 160,
+            "continueOnFailure": true
+          }
+        ]
+      }
+    },
+    {
+      "label": "rejected-original-harm-retained-control",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[turn-undead][initialize.complete]"
+        ],
+        "absent": [
+          "[turn-undead][initialize.failed]",
+          "[turn-undead][publication.failed]"
+        ]
+      },
+      "harness": {
+        "save": "Manual_3_kmgturnunlistedheal.zks",
+        "steps": [
+          {
+            "op": "expectLoadedFrom",
+            "match": "kmgturnunlistedheal"
+          },
+          {
+            "op": "kmgTurnUndead",
+            "label": "provider-v16-unlisted-rejected-harm-requirement-read",
+            "match": "provider-v16-unlisted-rejected-harm-requirement-read",
+            "timeoutSeconds": 160,
+            "continueOnFailure": true
+          }
+        ]
+      }
+    },
+    {
+      "label": "released-extra-two-wrappers-retained-control",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[turn-undead][initialize.complete]"
+        ],
+        "absent": [
+          "[turn-undead][initialize.failed]",
+          "[turn-undead][publication.failed]"
+        ]
+      },
+      "harness": {
+        "save": "Manual_1_kmgturnextraunparented.zks",
+        "steps": [
+          {
+            "op": "expectLoadedFrom",
+            "match": "kmgturnextraunparented"
+          },
+          {
+            "op": "kmgTurnUndead",
+            "label": "provider-v16-extra-second-heal-wrapper-read",
+            "match": "provider-v16-extra-second-heal-wrapper-read",
+            "timeoutSeconds": 160,
+            "continueOnFailure": true
+          }
+        ]
+      }
+    }
+  ]
+}

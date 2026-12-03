@@ -469,7 +469,9 @@ namespace KmgLoaderCompatHarness
             }
 
             bool movedHarmWithThird = mode == "provider-v16-unlisted-moved-harm-with-third-read";
-            bool noHarmWithThird = mode == "provider-v16-unlisted-no-harm-with-third-read";
+            bool registryThird = mode == "provider-v17-unlisted-registry-gated-third-read";
+            bool rejectedRegistryThird = mode == "provider-v17-unlisted-rejected-third-registry-read";
+            bool noHarmWithThird = mode == "provider-v16-unlisted-no-harm-with-third-read" || registryThird || rejectedRegistryThird;
             if (movedHarmWithThird || noHarmWithThird || mode == "provider-v16-unlisted-harm-requirement-with-third-read")
             {
                 var independent = Blueprint<BlueprintAbility>(TurnChannelFixture.UnlistedIndependent);
@@ -482,9 +484,29 @@ namespace KmgLoaderCompatHarness
                         hero.Descriptor.Abilities.GetAbility(originalHarm.Parent) == null;
                     if (!(bool)row["originalHarmWithoutGrant"]) problems.Add("The archived owner still had the original harm grant.");
                 }
-                foreach (var step in ObserveUnlistedPermission(hero, pin.Ability, contract.Pool, row,
-                    tryDeniedCommand: movedHarmWithThird || noHarmWithThird))
-                    yield return step;
+                if (rejectedRegistryThird)
+                {
+                    var genuine = Blueprint<BlueprintFeature>(TurnChannelFixture.ThirdPermission);
+                    var copy = TurnChannelFixture.GhostRequirement;
+                    row["copiedThirdRequirement"] = copy != null && copy != genuine && copy.AssetGuid == genuine.AssetGuid;
+                    var held = hero.Descriptor.AddFact(genuine);
+                    try
+                    {
+                        var after = new JArray();
+                        foreach (var step in ObserveTurnChoices(hero, contract.Pool, after, reselect: true)) yield return step;
+                        row["rejectedThirdChoicesWithRealFact"] = after;
+                        row["rejectedThirdHasDefinition"] = ResourcesLibrary.TryGetBlueprint<BlueprintAbility>(
+                            DeriveWitnessForm(independent, contract.Pool, null)) != null;
+                        if (!(bool)row["copiedThirdRequirement"] || (bool)row["rejectedThirdHasDefinition"] ||
+                            !JToken.DeepEquals(after, before))
+                            problems.Add("The rejected third declaration affected the surviving heal route or became executable.");
+                    }
+                    finally { hero.Descriptor.RemoveFact(held); }
+                }
+                else
+                    foreach (var step in ObserveUnlistedPermission(hero, pin.Ability, contract.Pool, row,
+                        tryDeniedCommand: movedHarmWithThird || noHarmWithThird))
+                        yield return step;
             }
             if (mode == "provider-v8-unlisted-read" || mode == "provider-v9-unlisted-payment-read")
             {
@@ -682,6 +704,11 @@ namespace KmgLoaderCompatHarness
                 row["ordinaryWill"] = target.Stats.SaveWill.ModifiedValue;
             }
             yield return null;
+            if (mode == "provider-v17-unlisted-native-gated-harm-read")
+            {
+                foreach (var step in ObserveNativeGateOnPairedHarm(hero, target, contract.Pool, contract.Parent, row))
+                    yield return step;
+            }
             if (extraHarmUnfunded || mode == "provider-v12-unlisted-harm-gate-read" || combined || registryGate)
             {
                 var learned = hero.Descriptor.Abilities.GetAbility(contract.Parent);
@@ -795,6 +822,44 @@ namespace KmgLoaderCompatHarness
                 foreach (var step in CastAndRecordDc(hero, direct.Ability, directTarget, EffectiveChannelDc(donor),
                     contract.Pool, row, "directCast", 1)) yield return step;
             }
+        }
+
+        private IEnumerable<object> ObserveNativeGateOnPairedHarm(Kingmaker.EntitySystem.Entities.UnitEntityData hero,
+            Kingmaker.EntitySystem.Entities.UnitEntityData target, BlueprintAbilityResource pool, BlueprintAbility healWrapper, JObject row)
+        {
+            var harm = Blueprint<BlueprintAbility>(TurnChannelFixture.UnlistedPairHarm);
+            var nativeWrapper = hero.Descriptor.Abilities.GetAbility(harm.Parent);
+            var heal = hero.Descriptor.Abilities.GetAbility(healWrapper);
+            var permission = Blueprint<BlueprintFeature>(TurnChannelFixture.ThirdPermission);
+            var child = harm.Parent.GetComponent<AbilityVariants>().Variants
+                .SingleOrDefault(ability => ability.AssetGuid == DeriveWitnessForm(harm, pool, harm.Parent));
+            if (nativeWrapper == null || heal == null || child == null)
+            {
+                problems.Add("The paired native harm gate had no learned wrapper or distinct command to inspect.");
+                yield break;
+            }
+            bool hidden = heal.Hidden;
+            heal.Hidden = true;
+            try
+            {
+                var denied = new JArray();
+                foreach (var step in ObserveTurnChoices(hero, pool, denied, reselect: true)) yield return step;
+                row["nativeHarmChoicesWithoutFact"] = denied;
+                if (denied.Count != 0) problems.Add("The paired harm ability's native visibility rule was bypassed.");
+                var command = new AbilityData(nativeWrapper.Data, child);
+                foreach (var step in ObserveDeniedTurn(hero, command, target, pool, row, "nativeHarmDenied")) yield return step;
+                var held = hero.Descriptor.AddFact(permission);
+                try
+                {
+                    var allowed = new JArray();
+                    foreach (var step in ObserveTurnChoices(hero, pool, allowed, reselect: true)) yield return step;
+                    row["nativeHarmChoicesWithFact"] = allowed;
+                    if (allowed.Count != 1 || (string)allowed[0]["ability"] != child.AssetGuid || !command.IsAvailableForCast)
+                        problems.Add("The original harm ability did not follow its own native permission.");
+                }
+                finally { hero.Descriptor.RemoveFact(held); }
+            }
+            finally { heal.Hidden = hidden; }
         }
 
         private IEnumerable<object> ObserveUnlistedPermission(Kingmaker.EntitySystem.Entities.UnitEntityData hero,

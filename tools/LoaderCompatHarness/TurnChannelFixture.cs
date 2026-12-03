@@ -140,7 +140,8 @@ namespace KmgLoaderCompatHarness
                 match?.StartsWith("provider-v13-", StringComparison.Ordinal) == true ||
                 match?.StartsWith("provider-v14-", StringComparison.Ordinal) == true ||
                 match?.StartsWith("provider-v15-", StringComparison.Ordinal) == true ||
-                match?.StartsWith("provider-v16-", StringComparison.Ordinal) == true);
+                match?.StartsWith("provider-v16-", StringComparison.Ordinal) == true ||
+                match?.StartsWith("provider-v17-", StringComparison.Ordinal) == true);
             if (roundElevenMode != null && roundElevenMode != "provider-v11-private")
                 harmony.Patch(load, postfix: new HarmonyMethod(AccessTools.Method(typeof(TurnChannelFixture), nameof(InstallRoundEleven)))
                     { prioritiy = Priority.Last });
@@ -345,20 +346,24 @@ namespace KmgLoaderCompatHarness
         }
 
         private static void AddIndependentRegistryDonor(LibraryScriptableObject library,
-            string harmId, string sourceId, string independentId, string permissionId)
+            string harmId, string sourceId, string independentId, string permissionId,
+            bool registryPermission = false, bool rejectedRegistryPermission = false)
         {
             var original = (BlueprintAbility)library.BlueprintsByAssetId[harmId];
             var source = (BlueprintFeature)library.BlueprintsByAssetId[sourceId];
             var donor = Add(library, UnityEngine.Object.Instantiate(original), independentId);
             donor.Parent = null;
             var permission = Add(library, ScriptableObject.CreateInstance<BlueprintFeature>(), permissionId);
-            var gate = ScriptableObject.CreateInstance<AbilityCasterHasFacts>();
-            gate.name = "$FixtureIndependentCasterPermission";
-            gate.Facts = new BlueprintUnitFact[] { permission };
-            var show = ScriptableObject.CreateInstance<AbilityShowIfCasterHasFact>();
-            show.name = "$FixtureIndependentCasterVisibility";
-            show.UnitFact = permission;
-            donor.ComponentsArray = donor.ComponentsArray.Concat(new BlueprintComponent[] { gate, show }).ToArray();
+            if (!registryPermission)
+            {
+                var gate = ScriptableObject.CreateInstance<AbilityCasterHasFacts>();
+                gate.name = "$FixtureIndependentCasterPermission";
+                gate.Facts = new BlueprintUnitFact[] { permission };
+                var show = ScriptableObject.CreateInstance<AbilityShowIfCasterHasFact>();
+                show.name = "$FixtureIndependentCasterVisibility";
+                show.UnitFact = permission;
+                donor.ComponentsArray = donor.ComponentsArray.Concat(new BlueprintComponent[] { gate, show }).ToArray();
+            }
             var grant = ScriptableObject.CreateInstance<AddFacts>();
             grant.name = "$FixtureIndependentChannelGrant";
             grant.Facts = new BlueprintUnitFact[] { donor };
@@ -372,6 +377,16 @@ namespace KmgLoaderCompatHarness
             var copy = typeof(object).GetMethod("MemberwiseClone", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(entry, null);
             AccessTools.Field(copy.GetType(), "ability").SetValue(copy, donor);
             AccessTools.Field(copy.GetType(), "base_ability").SetValue(copy, donor);
+            if (registryPermission)
+            {
+                if (rejectedRegistryPermission)
+                {
+                    GhostRequirement = UnityEngine.Object.Instantiate(permission);
+                    AccessTools.Field(typeof(BlueprintScriptableObject), "m_AssetGuid").SetValue(GhostRequirement, permission.AssetGuid);
+                    permission = GhostRequirement;
+                }
+                AccessTools.Field(copy.GetType(), "required_facts").SetValue(copy, new BlueprintUnitFact[] { permission });
+            }
             registry.Add(copy);
         }
 

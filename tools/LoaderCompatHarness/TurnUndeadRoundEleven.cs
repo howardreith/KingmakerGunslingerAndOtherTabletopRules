@@ -33,6 +33,7 @@ namespace KmgLoaderCompatHarness
         internal const string ExtraInactiveParent = "e6e329b0cb5349398dcbaba30bc74498";
         internal const string ThirdPermission = "a7e9503d633a4299a55bbc2f7939f00d";
         internal const string HarmRegistryPermission = "a7e9503d633a4299a55bbc2f7939f011";
+        internal const string PublicDirectPermission = "a7e9503d633a4299a55bbc2f7939f012";
         internal const string ThirdWrapper = "581a2559e9b1495db97e9ff0839fb205";
         internal const string UnrestrictedDirectGrant = "581a2559e9b1495db97e9ff0839fb206";
         internal const string UnrestrictedWrappedGrant = "581a2559e9b1495db97e9ff0839fb207";
@@ -56,6 +57,8 @@ namespace KmgLoaderCompatHarness
                 case "provider-v15-moved-required-root-with-direct":
                 case "provider-v16-moved-invalid-requirement":
                 case "provider-v16-moved-required-independent-direct":
+                case "provider-v17-moved-wrapper-public-direct":
+                case "provider-v17-moved-wrapper-rejected-public-direct":
                 case "provider-v12-unrestricted-grants":
                 case "provider-v12-versatile":
                     InstallDeclarationControl(__instance);
@@ -75,6 +78,9 @@ namespace KmgLoaderCompatHarness
                 case "provider-v16-unlisted-moved-harm-with-third-read":
                 case "provider-v16-unlisted-no-harm-with-third-read":
                 case "provider-v16-unlisted-rejected-harm-requirement-read":
+                case "provider-v17-unlisted-registry-gated-third-read":
+                case "provider-v17-unlisted-rejected-third-registry-read":
+                case "provider-v17-unlisted-native-gated-harm-read":
                     InstallRoundElevenPair(__instance);
                     break;
                 case "provider-v11-extra-write":
@@ -141,8 +147,10 @@ namespace KmgLoaderCompatHarness
             }
 
             bool invalidMovedRequirement = roundElevenMode == "provider-v16-moved-invalid-requirement";
+            bool rejectedPublic = roundElevenMode == "provider-v17-moved-wrapper-rejected-public-direct";
+            bool publicDirect = rejectedPublic || roundElevenMode == "provider-v17-moved-wrapper-public-direct";
             bool movedRequired = invalidMovedRequirement || roundElevenMode == "provider-v15-moved-required-root-with-direct" ||
-                roundElevenMode == "provider-v16-moved-required-independent-direct";
+                roundElevenMode == "provider-v16-moved-required-independent-direct" || publicDirect;
             bool addDirect = roundElevenMode == "provider-v14-unrelated-root-with-direct" || movedRequired;
             var owner = AddGrant(library, ReplacementOnlySource, template, addDirect ? new[] { wrapper, heal } : new[] { wrapper });
             BlueprintUnitFact required = permission;
@@ -154,6 +162,17 @@ namespace KmgLoaderCompatHarness
             }
             AppendRegistryEntry(original, heal, heal.Parent, owner,
                 movedRequired ? new[] { required } : Array.Empty<BlueprintUnitFact>());
+            if (publicDirect)
+            {
+                var directPermission = Add(library, ScriptableObject.CreateInstance<BlueprintFeature>(), PublicDirectPermission);
+                if (rejectedPublic)
+                {
+                    GhostRequirement = UnityEngine.Object.Instantiate(directPermission);
+                    AccessTools.Field(typeof(BlueprintScriptableObject), "m_AssetGuid").SetValue(GhostRequirement, directPermission.AssetGuid);
+                    directPermission = GhostRequirement;
+                }
+                RegisterProviderWithRequirements(owner, heal, directPermission);
+            }
             if (roundElevenMode == "provider-v11-copied-root")
             {
                 GhostDeclaredRoot = UnityEngine.Object.Instantiate(wrapper);
@@ -174,12 +193,20 @@ namespace KmgLoaderCompatHarness
             InstallUnlistedPair(library, healFirst: api);
             var source = (BlueprintFeature)library.BlueprintsByAssetId[UnlistedPairSource];
             var harm = (BlueprintAbility)library.BlueprintsByAssetId[api ? ApiPairHarm : UnlistedPairHarm];
+            bool rejectedThird = roundElevenMode == "provider-v17-unlisted-rejected-third-registry-read";
+            bool thirdRegistryGate = rejectedThird || roundElevenMode == "provider-v17-unlisted-registry-gated-third-read";
             bool grantedThird = roundElevenMode == "provider-v16-unlisted-harm-requirement-with-third-read" ||
                 roundElevenMode == "provider-v16-unlisted-moved-harm-with-third-read" ||
-                roundElevenMode == "provider-v16-unlisted-no-harm-with-third-read";
+                roundElevenMode == "provider-v16-unlisted-no-harm-with-third-read" || thirdRegistryGate;
             if (grantedThird)
                 AddIndependentRegistryDonor(library, UnlistedPairHarm, UnlistedPairSource, UnlistedIndependent,
-                    "a7e9503d633a4299a55bbc2f7939f00d");
+                    ThirdPermission, registryPermission: thirdRegistryGate, rejectedRegistryPermission: rejectedThird);
+            if (roundElevenMode == "provider-v17-unlisted-native-gated-harm-read")
+            {
+                var permission = Add(library, ScriptableObject.CreateInstance<BlueprintFeature>(), ThirdPermission);
+                AddChannelVisibilityRequirement(harm, permission);
+                return;
+            }
             bool invalidHarmRequirement = roundElevenMode == "provider-v16-unlisted-rejected-harm-requirement-read";
             if (invalidHarmRequirement || roundElevenMode == "provider-v15-unlisted-harm-requirement-read" ||
                 roundElevenMode == "provider-v16-unlisted-harm-requirement-with-third-read")
@@ -201,7 +228,7 @@ namespace KmgLoaderCompatHarness
             if (roundElevenMode.EndsWith("-harm-gate-read", StringComparison.Ordinal))
             {
                 var permission = Add(library, ScriptableObject.CreateInstance<BlueprintFeature>(), ThirdPermission);
-                GateWrapper(harm.Parent, permission);
+                AddChannelVisibilityRequirement(harm.Parent, permission);
                 if (api)
                 {
                     // Keep the writer's secondary feature and both original AddFacts roots.
@@ -230,7 +257,7 @@ namespace KmgLoaderCompatHarness
                 var third = Add(library, UnityEngine.Object.Instantiate(harm), UnlistedIndependent);
                 var wrapper = CloneWrapper(library, harm.Parent, third, ThirdWrapper);
                 var permission = Add(library, ScriptableObject.CreateInstance<BlueprintFeature>(), ThirdPermission);
-                GateWrapper(wrapper, permission);
+                AddChannelVisibilityRequirement(wrapper, permission);
                 third.Parent = wrapper;
                 var grant = ScriptableObject.CreateInstance<AddFacts>();
                 grant.name = "$FixtureFinalWrapperGrant";
@@ -257,18 +284,18 @@ namespace KmgLoaderCompatHarness
             {
                 var wrapper = CloneWrapper(library, harm.Parent, harm, ThirdWrapper);
                 var permission = Add(library, ScriptableObject.CreateInstance<BlueprintFeature>(), ThirdPermission);
-                GateWrapper(wrapper, permission);
+                AddChannelVisibilityRequirement(wrapper, permission);
                 var alternate = AddGrant(library, UnownedHarmGrant, source, wrapper);
                 GrantFixturePool(alternate, harm.GetComponent<AbilityResourceLogic>().RequiredResource);
             }
         }
 
-        private static void GateWrapper(BlueprintAbility wrapper, BlueprintFeature permission)
+        private static void AddChannelVisibilityRequirement(BlueprintAbility ability, BlueprintFeature permission)
         {
             var gate = ScriptableObject.CreateInstance<AbilityShowIfCasterHasFact>();
             gate.name = "$FixtureFinalWrapperVisibility";
             gate.UnitFact = permission;
-            wrapper.ComponentsArray = wrapper.ComponentsArray.Concat(new BlueprintComponent[] { gate }).ToArray();
+            ability.ComponentsArray = ability.ComponentsArray.Concat(new BlueprintComponent[] { gate }).ToArray();
         }
 
         private static void InstallExtraPair(LibraryScriptableObject library)
@@ -350,6 +377,8 @@ namespace KmgLoaderCompatHarness
                 case "provider-v15-moved-required-root-with-direct": return ObserveReplacementAfterRejection();
                 case "provider-v16-moved-invalid-requirement": return ObserveMovedRequirementSplit(invalid: true);
                 case "provider-v16-moved-required-independent-direct": return ObserveMovedRequirementSplit(invalid: false);
+                case "provider-v17-moved-wrapper-public-direct": return ObservePublicAndMovedGrants(rejected: false);
+                case "provider-v17-moved-wrapper-rejected-public-direct": return ObservePublicAndMovedGrants(rejected: true);
                 case "provider-v12-unrestricted-grants": return ObserveUnrestrictedGrantDirections();
                 case "provider-v12-versatile": return ObserveGatedVersatile();
                 case "provider-v11-private": return CotwRegistrationBoundary();

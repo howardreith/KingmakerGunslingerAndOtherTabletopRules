@@ -302,6 +302,100 @@ namespace KmgLoaderCompatHarness
             }
         }
 
+        private IEnumerable<object> ObservePublicAndMovedGrants(bool rejected)
+        {
+            SilenceArea();
+            Game.Instance.IsPaused = true;
+            var owner = Game.Instance.Player.MainCharacter.Value;
+            var oracle = Blueprint<BlueprintCharacterClass>("32c02466b2364c8a906e6e4761175099");
+            Level(owner, oracle, 2);
+            if (owner.Descriptor.Progression.CharacterLevel % 2 != 0) Level(owner, oracle, 1);
+            owner.Stats.Charisma.BaseValue = 18;
+            var source = Blueprint<BlueprintFeature>(TurnChannelFixture.ReplacementOnlySource);
+            var wrapper = Blueprint<BlueprintAbility>(TurnChannelFixture.ScopedWrapper);
+            var heal = Blueprint<BlueprintAbility>(TurnChannelFixture.OracleHeal);
+            var harm = Blueprint<BlueprintAbility>("0013d37dd8b247b496cfe4c5853e4cf6");
+            var pool = heal.GetComponent<AbilityResourceLogic>().RequiredResource;
+            var publicPermission = Blueprint<BlueprintFeature>(TurnChannelFixture.PublicDirectPermission);
+            var wrapperPermission = Blueprint<BlueprintFeature>(TurnChannelFixture.ReviewPermission);
+            var copied = TurnChannelFixture.GhostRequirement;
+            owner.Descriptor.AddFact(source);
+            var heldPublic = owner.Descriptor.AddFact(publicPermission);
+            owner.Descriptor.Resources.Restore(pool);
+            var direct = owner.Descriptor.Abilities.GetAbility(heal);
+            var wrapped = owner.Descriptor.Abilities.GetAbility(wrapper);
+            var directAction = ResourcesLibrary.TryGetBlueprint<BlueprintAbility>(DeriveWitnessForm(harm, pool, null));
+            var child = wrapper.GetComponent<AbilityVariants>().Variants
+                .SingleOrDefault(ability => ability.AssetGuid == DeriveWitnessForm(harm, pool, wrapper));
+            var row = new JObject { ["copiedPublicRequirement"] = copied != null && copied != publicPermission && copied.AssetGuid == publicPermission.AssetGuid,
+                ["publicRequirement"] = publicPermission.AssetGuid, ["wrapperRequirement"] = wrapperPermission.AssetGuid,
+                ["publicOnlySelection"] = SelectOracleTurn(owner, oracle, !rejected, source, wrapper) };
+            result["rejectedSibling"] = row;
+            if ((bool)row["copiedPublicRequirement"] != rejected ||
+                (bool?)row["publicOnlySelection"]["selected"] != !rejected || direct == null || wrapped == null || child == null || directAction == null)
+            {
+                problems.Add("The public and moved grants did not retain distinct definitions and selection permissions.");
+                yield break;
+            }
+
+            var directCommand = AcquiredDonor(owner, directAction) ?? new AbilityData(directAction, owner.Descriptor);
+            var wrappedCommand = new AbilityData(wrapped.Data, child);
+            var target = SpawnNative(Skeleton, "PublicAndMovedChannelGrant", NearCaster(owner, 3f, 0f));
+            yield return null;
+            if (!rejected)
+            {
+                direct.Hidden = true;
+                try
+                {
+                    foreach (var step in ObserveDeniedTurn(owner, wrappedCommand, target, pool, row, "wrapperWithOnlyPublicFact"))
+                        yield return step;
+                }
+                finally { direct.Hidden = false; }
+                wrapped.Hidden = true;
+                try
+                {
+                    foreach (var step in CastAndRecordDc(owner, directCommand, target, EffectiveChannelDc(direct.Data),
+                        pool, row, "directWithPublicFact", 1)) yield return step;
+                }
+                finally { wrapped.Hidden = false; }
+                owner.Descriptor.RemoveFact(heldPublic);
+            }
+
+            owner.Descriptor.AddFact(wrapperPermission);
+            if (rejected)
+            {
+                row["wrappedSelection"] = SelectOracleTurn(owner, oracle, true, source, wrapper);
+                if ((bool?)row["wrappedSelection"]["selected"] != true)
+                    problems.Add("The rejected public declaration displaced the permitted wrapper in normal selection.");
+            }
+            wrapped.Hidden = true;
+            try
+            {
+                var deniedChoices = new JArray();
+                foreach (var step in ObserveTurnChoices(owner, pool, deniedChoices, reselect: true)) yield return step;
+                row["withoutValidPublicPermissionChoices"] = deniedChoices;
+                if (deniedChoices.Count != 0) problems.Add("The direct root borrowed the wrapper's permission.");
+                foreach (var step in ObserveDeniedTurn(owner, directCommand, target, pool, row, "directWithOnlyWrapperPermission"))
+                    yield return step;
+            }
+            finally { wrapped.Hidden = false; }
+            direct.Hidden = true;
+            try
+            {
+                var choices = new JArray();
+                foreach (var step in ObserveTurnChoices(owner, pool, choices, reselect: true)) yield return step;
+                row["wrappedChoices"] = choices;
+                if (choices.Count != 1 || (string)choices[0]["ability"] != child.AssetGuid)
+                    problems.Add("The admitted wrapper did not expose its own single choice.");
+                var wrappedTarget = SpawnNative(Skeleton, "MovedGrantWithoutPublicPermission", NearCaster(owner, 3f, 1f));
+                yield return null;
+                foreach (var step in CastAndRecordDc(owner, wrappedCommand, wrappedTarget,
+                    EffectiveChannelDc(new AbilityData(wrapped.Data, heal)), pool, row, "castThroughNamedWrapper", 1))
+                    yield return step;
+            }
+            finally { direct.Hidden = false; }
+        }
+
         private void ObserveReleasedPinMembership(BlueprintAbility action, JObject row)
         {
             var native = Blueprint<BlueprintFeature>(ChannelResistance);
