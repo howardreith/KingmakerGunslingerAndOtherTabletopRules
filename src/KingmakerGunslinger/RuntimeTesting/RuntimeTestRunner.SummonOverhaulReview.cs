@@ -30,8 +30,10 @@ namespace KingmakerGunslinger.RuntimeTesting
             bool interleaseDisposal = cleanupControl == "overhaul-interlease-replacement" ||
                 cleanupControl == "overhaul-interlease-mode";
             bool interleasePulse = cleanupControl == "overhaul-interlease-input" ||
-                cleanupControl == "overhaul-interlease-same-context" || cleanupControl == "overhaul-early-input-return";
+                cleanupControl == "overhaul-interlease-same-context" || cleanupControl == "overhaul-early-input-return" ||
+                cleanupControl == "overhaul-settings-input";
             bool activeInputControl = cleanupControl == "overhaul-active-lease-input";
+            bool pushedModalControl = cleanupControl == "overhaul-pushed-modal";
             if (!IsSprint32Review || !_request.ExitAfterCompletion || !ReferenceEquals(fixture, _sprint25Fixture) ||
                 fixture?.Scene == null || fixture.Caster == null || _context.FeatureModules.Active.ExpandedSummoning == off)
                 throw new InvalidOperationException("Exact fresh overhaul fixture and actual startup module state required.");
@@ -39,7 +41,7 @@ namespace KingmakerGunslinger.RuntimeTesting
             var owned = new List<UnitEntityData>();
             string[] keys = off ? new[] { "nalfeshnee", "glabrezu", "vrock", "hezrou", "bone-devil" } :
                 unwindControl ? new[] { "lillend-azata" } :
-                interleaseDisposal || interleasePulse || activeInputControl ? new[] { "glabrezu" } :
+                interleaseDisposal || interleasePulse || activeInputControl || pushedModalControl ? new[] { "glabrezu" } :
                 motion ? new[] { "glabrezu", "vrock", "babau", "hezrou", "barbed-devil", "bone-devil", "lillend-azata" } : new[] { "nalfeshnee" };
             try
             {
@@ -169,6 +171,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                             }))
                             {
                                 if (activeInputControl) fixture.KytonLeaseInputControlReady = true;
+                                if (pushedModalControl) fixture.KytonIteratorAtCleanupControl = true;
                                 yield return frame;
                             }
                             bool moved = command.IsFinished && activeFrames >= 3 && activeTravel > 4f && peakVelocity > .05f;

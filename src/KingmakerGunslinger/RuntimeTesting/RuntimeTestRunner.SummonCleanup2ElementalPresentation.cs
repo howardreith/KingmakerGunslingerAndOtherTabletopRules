@@ -67,27 +67,29 @@ namespace KingmakerGunslinger.RuntimeTesting
                     !(bool)typeof(Game).GetField("m_SwitchingModes",Cleanup2Fields).GetValue(game) &&
                     ((System.Collections.ICollection)typeof(Game).GetField("m_BeforeTickActions",Cleanup2Fields).GetValue(game)).Count==0;
             }
-            internal static Func<bool> CaptureSharedMode(Game game, out Func<bool> pulseInputCurrent)
+            internal static Func<bool> CaptureSharedMode(Game game, Func<bool> narrativeAbsent, out Func<bool> pulseInputCurrent)
             {
                 var stack = (Stack<GameMode>)Modes.GetValue(game);
                 var before = stack.ToArray();
                 var counts = ((int[])Counts.GetValue(game)).ToArray();
                 var controllers = Controllers(game);
                 var narrative = game.DialogController;
-                var dialog = narrative?.Dialog;
                 bool InputCurrent() => ReferenceEquals(Game.Instance, game) &&
                     Controllers(game).Zip(controllers, (current, prior) => ReferenceEquals(current, prior)).All(same => same) &&
-                    ReferenceEquals(game.DialogController, narrative) && ReferenceEquals(game.DialogController?.Dialog, dialog) &&
-                    KytonRecoveryInputAvailable(game);
+                    ReferenceEquals(game.DialogController, narrative) && KytonRecoveryInputAvailable(game) &&
+                    narrativeAbsent();
                 pulseInputCurrent = InputCurrent;
-                return () => InputCurrent() && ReferenceEquals(Modes.GetValue(game), stack) &&
+                return () => !game.IsPaused && (game.CurrentMode == GameModeType.Default || game.CurrentMode == GameModeType.Dialog) &&
+                    InputCurrent() && ReferenceEquals(Modes.GetValue(game), stack) &&
                     stack.SequenceEqual(before) && ((int[])Counts.GetValue(game)).SequenceEqual(counts) &&
                     ImmediateBoundary(game);
             }
 
             private Stack<GameMode> Stack { get { return (Stack<GameMode>)Modes.GetValue(_game); } }
-            internal bool Current => !_closed && NativeModeCurrent &&
-                (_kytonFixture == null || KytonRecoveryInputAvailable(_game));
+            private bool KytonLeaseInputCurrent => KytonRecoveryInputAvailable(_game) &&
+                (_kytonFixture.ComparisonTeardownModeCurrent?.Invoke() ?? _runner.Cleanup2NoNarrativeOverlay(record: false));
+            internal bool OwnsNativePush => _owned != null;
+            internal bool Current => !_closed && NativeModeCurrent && (_kytonFixture == null || KytonLeaseInputCurrent);
             private bool NativeModeCurrent { get { return _game.CurrentMode==GameModeType.Default &&
                 (_owned==null ? Stack.SequenceEqual(_before) : Stack.Count==_before.Length+1 &&
                     ReferenceEquals(Stack.Peek(),_owned) && Stack.Skip(1).SequenceEqual(_before)) &&
@@ -189,7 +191,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                             ? Current : kytonOwnership.AllowNativeDefault("native tick", () => Current)));
                     _game.IsPaused=false;
                     if (_kytonFixture != null)
-                        _kytonFixture.TeardownNativeModeCurrent = () => Current && KytonRecoveryInputAvailable(_game);
+                        _kytonFixture.TeardownNativeModeCurrent = () => Current;
                     runner.Cleanup2Check("native-default-enter-"+purpose,true,Describe(),
                         "The exact existing or factory-created native Default mode and real input controllers own progression; the manual fixture clock is suspended.");
                 }
@@ -219,7 +221,14 @@ namespace KingmakerGunslinger.RuntimeTesting
                 {
                     if (_kytonFixture != null)
                     {
-                        DeferKytonNativeMode();
+                        if (_owned == null && _game.SelectedAbilityHandler?.Ability == null &&
+                            NativeIntakeModeCurrent() && (!restorePause || _game.IsPaused == _paused))
+                        {
+                            // Borrowed mode needs no native rollback. Release only our local hook.
+                            ReleaseLocalLease();
+                            _kytonFixture.TeardownNativeModeCurrent = null;
+                        }
+                        else DeferKytonNativeMode();
                         return;
                     }
                     _runner.Cleanup2Check("native-default-disposal-refused-"+_purpose,false,Describe(),
@@ -229,7 +238,15 @@ namespace KingmakerGunslinger.RuntimeTesting
                 try
                 {
                     RestoreNativeMode();
-                    if (restorePause) _game.IsPaused = _paused;
+                    if (restorePause && _game.IsPaused != _paused)
+                    {
+                        if (_kytonFixture != null && !KytonOriginalContextCurrent)
+                        {
+                            DeferKytonNativeMode();
+                            return;
+                        }
+                        _game.IsPaused = _paused;
+                    }
                 }
                 catch when (_kytonFixture != null)
                 {
@@ -243,7 +260,8 @@ namespace KingmakerGunslinger.RuntimeTesting
             }
 
             private bool NativeRollbackAllowed() =>
-                NativeModeCurrent && _game.SelectedAbilityHandler.Ability == null && ImmediateBoundary(_game);
+                NativeModeCurrent && _game.SelectedAbilityHandler.Ability == null && ImmediateBoundary(_game) &&
+                (_kytonFixture == null || KytonLeaseInputCurrent);
 
             private void RestoreNativeMode()
             {
@@ -278,13 +296,13 @@ namespace KingmakerGunslinger.RuntimeTesting
 
             internal bool KytonOriginalContextCurrent =>
                 _kytonFixture != null && KytonFixtureWorldCurrent(_kytonFixture) &&
-                ImmediateBoundary(_game) && KytonRecoveryInputAvailable(_game) && NativeIntakeModeCurrent();
+                ImmediateBoundary(_game) && KytonLeaseInputCurrent && NativeIntakeModeCurrent();
 
             internal bool TryRecoverKytonNativeMode()
             {
                 if (_kytonFixture == null || !KytonFixtureWorldCurrent(_kytonFixture) ||
                     _clock.Pulses != _manualPulses || !ImmediateBoundary(_game) ||
-                    !KytonRecoveryInputAvailable(_game)) return false;
+                    !KytonLeaseInputCurrent) return false;
                 if (!NativeIntakeModeCurrent())
                 {
                     if (!NativeRollbackAllowed()) return false;

@@ -382,11 +382,14 @@ namespace KingmakerGunslinger.RuntimeTesting
                 };
             }
 
-            internal bool RecoverExactClockAfterWorldReturns()
+            internal int KytonFinalClockWrites { get; private set; }
+
+            internal bool RecoverExactClockAfterWorldReturns(Func<bool> contextCurrent = null)
             {
                 if (!HooksReleased || PulseModePending || _fixture.ProfileWorldExact == null || !_fixture.ProfileWorldExact() ||
-                    !ReferenceEquals(_clockOwner, Game.Instance.Player)) return false;
+                    !ReferenceEquals(_clockOwner, Game.Instance.Player) || !(contextCurrent?.Invoke() ?? true)) return false;
                 _clockOwner.GameTime = _timeBefore;
+                KytonFinalClockWrites++;
                 return _clockOwner.GameTime == _timeBefore;
             }
 

@@ -38,10 +38,8 @@ namespace KingmakerGunslinger.RuntimeTesting
                 string phase = RuntimeTestRequestParser.Sprint32ReviewPhase(_request);
                 if (fixture.OwnedSummonCapture != null && _kytonComparisonMode == null)
                 {
-                    if (!(_kytonSharedStartupMode?.Invoke() ?? false))
-                        throw new KytonProfileWorldRefused("before shared phase settings");
-                    fixture.SharedRecoveryModeCurrent = _kytonSharedStartupMode;
-                    fixture.SharedPulseInputCurrent = _kytonSharedStartupInput;
+                    RequireKytonFixtureSetup(fixture, "before shared phase settings");
+                    fixture.KytonSharedPhaseAdmitted = true;
                 }
                 if (fixture.OwnedSummonCapture != null)
                     fixture.KytonRestorePhasePause = () => fixture.IntakeGame.IsPaused = oldPause;

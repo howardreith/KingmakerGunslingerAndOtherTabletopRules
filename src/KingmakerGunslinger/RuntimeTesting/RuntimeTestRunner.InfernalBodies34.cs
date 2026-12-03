@@ -387,7 +387,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                 if (cleanupControl == "shared-lease-contact" || cleanupControl == "shared-mode-contact")
                     ObserveKytonSharedLeaseAndContact(fixture, owner, target, observer, contacts,
                         cleanupControl == "shared-mode-contact");
-                if (RuntimeTestRequestParser.KytonCleanupControl(_request, phase) == "motion-replacement")
+                if (cleanupControl == "motion-replacement" || cleanupControl == "shared-two-actor-retirement")
                 {
                     fixture.InfernalMotionOwner = owner;
                     fixture.KytonIteratorAtCleanupControl = true;

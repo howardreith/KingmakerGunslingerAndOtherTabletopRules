@@ -45,6 +45,7 @@ namespace KingmakerGunslinger.RuntimeTesting
         // It is never a save-backed persistence or terrain-travel claim.
         private Func<bool> _kytonProfileWorldCurrent;
         private Func<bool> _kytonSharedStartupMode;
+        private Func<bool> _kytonProfileResetContext;
         private Func<bool> _kytonSharedStartupInput;
         private bool _kytonProfileRequiresOwnedWorld;
         private Game _kytonProfileLoadGame;
@@ -334,7 +335,9 @@ namespace KingmakerGunslinger.RuntimeTesting
                 }
                 if (_summoningProfileStage == 7)
                 {
-                    if (PollKytonModeRecovery()) ResetSummoningProfileNativeWorld();
+                    bool ready = (_kytonDeferredModeFixture == null && _kytonNativeDefaultRecovery == null) ||
+                        PollKytonModeRecovery();
+                    if (ready && TryResetSummoningProfileNativeWorld()) return;
                     else
                     {
                         var afterBlockedPoll = _kytonAfterBlockedRecoveryPoll;
@@ -412,13 +415,21 @@ namespace KingmakerGunslinger.RuntimeTesting
                     if (IsSprint32Review)
                     {
                         _kytonComparisonMode = CaptureKytonComparisonMode(reviewPhase);
-                        if (_kytonComparisonMode == null && ExpandedSummoningNativeProfilePolicy.UsesKytonFixtureTeardown(reviewPhase))
+                        if (_kytonComparisonMode != null)
+                            _kytonProfileResetContext = _kytonComparisonMode.ContextCurrentForRecovery;
+                        else if (ExpandedSummoningNativeProfilePolicy.UsesKytonFixtureTeardown(reviewPhase))
                         {
-                            if (game.IsPaused || !KytonRecoveryInputAvailable(game))
-                                throw new KytonProfileWorldRefused("shared native context admission");
-                            _kytonSharedStartupMode = Cleanup2NativeDefaultScope.CaptureSharedMode(game, out _kytonSharedStartupInput);
+                            if (KytonCleanupControl == "overhaul-pushed-modal")
+                                game.StartMode(Kingmaker.GameModes.GameModeType.Dialog);
+                            _kytonSharedStartupMode = Cleanup2NativeDefaultScope.CaptureSharedMode(game,
+                                () => Cleanup2NoNarrativeOverlay(record: false), out _kytonSharedStartupInput);
+                            _kytonProfileResetContext = _kytonSharedStartupMode;
                             WriteLifecycleStage("summoning-profile-native-mechanics-start");
                             _summoningProfileStage = 4;
+                            if (KytonCleanupControl == "overhaul-startup-narrative")
+                                InstallKytonSharedStartupNarrativeControl(game);
+                            if (!_kytonSharedStartupMode())
+                                throw new KytonProfileWorldRefused("shared native context admission");
                             bool complete = KytonCleanupControl == "overhaul-startup-input"
                                 ? ObserveKytonSharedStartupInput(game, () => PollSprint25NativeReview())
                                 : PollSprint25NativeReview();
@@ -876,6 +887,7 @@ namespace KingmakerGunslinger.RuntimeTesting
         private void BeginSummoningProfileReset()
         {
             if (_kytonDeferredModeFixture != null || _kytonNativeDefaultRecovery != null ||
+                (_kytonProfileResetContext != null && !_kytonProfileResetContext()) ||
                 _kytonAfterBlockedRecoveryPoll != null)
             {
                 _summoningProfileStage = 7;
@@ -901,7 +913,9 @@ namespace KingmakerGunslinger.RuntimeTesting
         private bool TryResetSummoningProfileNativeWorld()
         {
             if (_kytonProfileRequiresOwnedWorld && (_kytonDeferredModeFixture != null ||
-                _kytonNativeDefaultRecovery != null || !TryIdentifyKytonProfileWorld(Game.Instance))) return false;
+                _kytonNativeDefaultRecovery != null || !TryIdentifyKytonProfileWorld(Game.Instance) ||
+                !(_kytonProfileResetContext?.Invoke() ??
+                    (KytonRecoveryInputAvailable(Game.Instance) && Cleanup2NoNarrativeOverlay(record: false))))) return false;
             _summoningProfileStage = 2;
             _summoningProfileClock.Restart();
             // Native teardown owns the entire fresh, unsaved first-level world.
