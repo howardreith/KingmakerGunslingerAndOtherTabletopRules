@@ -260,9 +260,13 @@ namespace KingmakerGunslinger.DomainTests
                 ["entry-handoff-deadline"] = outdoor,
                 ["entry-menu-replacement"] = outdoor,
                 ["entry-finalization-write-failure"] = outdoor,
-                ["matched-clock-main-replacement"] = daylight,
-                ["matched-clock-same-world"] = daylight,
+                ["entry-waiter-expiry"] = outdoor,
+                ["entry-terminal-marker-failure"] = outdoor,
+                ["matched-clock-main-replacement"] = ExpandedSummoningNativeProfilePolicy.TabletopS4KytonInteriorPhase,
+                ["matched-clock-same-world"] = ExpandedSummoningNativeProfilePolicy.TabletopS4KytonInteriorPhase,
                 ["iterator-mode-replacement"] = daylight,
+                ["iterator-modal-recovery"] = daylight,
+                ["iterator-targeting-recovery"] = daylight,
                 ["shared-mode-contact"] = shared
             };
             foreach (var entry in phases)
@@ -270,7 +274,8 @@ namespace KingmakerGunslinger.DomainTests
                 string phase = entry.Value, control = entry.Key;
                 Assertions.True(ExpandedSummoningNativeProfilePolicy.KytonCleanupControlAllowed(phase, control, true, 2),
                     "The exact disposable cleanup control is admitted with its own phase.");
-                foreach (string foreign in new[] { daylight, outdoor, shared, overhaul }.Where(value => value != phase))
+                foreach (string foreign in new[] { daylight, outdoor, shared, overhaul,
+                    ExpandedSummoningNativeProfilePolicy.TabletopS4KytonInteriorPhase }.Where(value => value != phase))
                     Assertions.False(ExpandedSummoningNativeProfilePolicy.KytonCleanupControlAllowed(foreign, control, true, 2),
                         "Another phase cannot select this cleanup control.");
                 Assertions.False(ExpandedSummoningNativeProfilePolicy.KytonCleanupControlAllowed(phase, control, false, 2),

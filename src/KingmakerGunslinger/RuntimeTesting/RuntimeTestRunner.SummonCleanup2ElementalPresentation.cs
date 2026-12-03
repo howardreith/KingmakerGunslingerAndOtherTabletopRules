@@ -27,6 +27,10 @@ namespace KingmakerGunslinger.RuntimeTesting
     {
         private Cleanup2NativeDefaultScope _cleanup2NativeDefaultOwner;
         private Cleanup2NativeDefaultScope _kytonNativeDefaultRecovery;
+
+        private static bool KytonRecoveryInputAvailable(Game game) =>
+            game?.UI != null && game.SelectedAbilityHandler?.Ability == null &&
+            !KingmakerGunslinger.Spells.Teleportation.TeleportationConfirmationSurface.UnrelatedModalShown();
         private bool Cleanup2NativeDefaultPending { get { return _cleanup2NativeDefaultOwner!=null; } }
         // This lease calls the actual GameModesFactory through StartMode. It
         // never installs an empty GameMode or assigns a synthetic controller.
@@ -165,7 +169,8 @@ namespace KingmakerGunslinger.RuntimeTesting
                         runner.KytonNativeDefaultObservationCurrent("native Default tick", () => kytonOwnership == null
                             ? Current : kytonOwnership.AllowNativeDefault("native tick", () => Current)));
                     _game.IsPaused=false;
-                    if (_kytonFixture != null) _kytonFixture.TeardownNativeModeCurrent = () => Current;
+                    if (_kytonFixture != null)
+                        _kytonFixture.TeardownNativeModeCurrent = () => Current && KytonRecoveryInputAvailable(_game);
                     runner.Cleanup2Check("native-default-enter-"+purpose,true,Describe(),
                         "The exact existing or factory-created native Default mode and real input controllers own progression; the manual fixture clock is suspended.");
                 }
@@ -254,12 +259,13 @@ namespace KingmakerGunslinger.RuntimeTesting
 
             internal bool KytonOriginalContextCurrent =>
                 _kytonFixture != null && KytonFixtureWorldCurrent(_kytonFixture) &&
-                ImmediateBoundary(_game) && NativeIntakeModeCurrent();
+                ImmediateBoundary(_game) && KytonRecoveryInputAvailable(_game) && NativeIntakeModeCurrent();
 
             internal bool TryRecoverKytonNativeMode()
             {
                 if (_kytonFixture == null || !KytonFixtureWorldCurrent(_kytonFixture) ||
-                    _clock.Pulses != _manualPulses || !ImmediateBoundary(_game)) return false;
+                    _clock.Pulses != _manualPulses || !ImmediateBoundary(_game) ||
+                    !KytonRecoveryInputAvailable(_game)) return false;
                 if (!NativeIntakeModeCurrent())
                 {
                     if (!NativeRollbackAllowed()) return false;

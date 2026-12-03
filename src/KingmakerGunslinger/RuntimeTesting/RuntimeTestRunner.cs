@@ -36793,7 +36793,8 @@ namespace KingmakerGunslinger.RuntimeTesting
             }
             catch (Exception exception)
             {
-                TryWriteEvidenceFailure(exception);
+                bool recovered = TryWriteEvidenceFailure(exception, _kytonProfileRequiresOwnedWorld ? result : null);
+                if (_kytonProfileRequiresOwnedWorld) _kytonFallbackDelivered = recovered;
                 _context.Logger.Failure(
                     "runtime-test",
                     "result.write-failed",
@@ -36801,6 +36802,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                     exception);
                 return;
             }
+            if (_kytonProfileRequiresOwnedWorld) _kytonResultDelivered = true;
             _context.Logger.Info(
                 "runtime-test",
                 "scenario.complete",
@@ -36809,13 +36811,22 @@ namespace KingmakerGunslinger.RuntimeTesting
                 Application.Quit();
         }
 
-        private void TryWriteEvidenceFailure(Exception exception)
+        private bool TryWriteEvidenceFailure(Exception exception, RuntimeTestResult initiating = null)
         {
             try
             {
                 RuntimeTestResult failure = CreateResult(
-                    RuntimeTestStatuses.Error, null,
+                    RuntimeTestStatuses.Error, initiating?.Assertions,
                     "Evidence write failure: " + ExceptionSummary(exception));
+                if (initiating != null)
+                {
+                    failure.EvidenceFiles.AddRange(initiating.EvidenceFiles);
+                    failure.Diagnostics.AddRange(initiating.Diagnostics);
+                    if (!string.IsNullOrEmpty(initiating.ExceptionSummary))
+                        failure.Diagnostics.Add("Initiating Kyton failure: " + initiating.ExceptionSummary);
+                    if (!string.IsNullOrEmpty(_summoningProfileFailure))
+                        failure.Diagnostics.Add("Retained Kyton execution failure: " + _summoningProfileFailure);
+                }
                 failure.EndUtc = DateTime.UtcNow.ToString("o");
                 failure.DurationMilliseconds = _elapsed.ElapsedMilliseconds;
                 failure.ErrorStage = "final-evidence-write";
@@ -36830,6 +36841,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                 failure.EvidenceDirectory = _request.EvidenceDirectory;
                 RuntimeTestResultWriter.Write(failure, _request.EvidenceDirectory);
                 WriteLifecycleStage("final-evidence-error-flushed");
+                return true;
             }
             catch (Exception fallbackException)
             {
@@ -36837,6 +36849,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                     "runtime-test", "result.error-write-failed",
                     "Structured ERROR evidence also could not be committed; the game remains running.",
                     fallbackException);
+                return false;
             }
         }
 

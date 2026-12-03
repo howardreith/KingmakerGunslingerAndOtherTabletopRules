@@ -70,8 +70,8 @@ namespace KingmakerGunslinger.RuntimeTesting
                     SettingsRoot.Instance.PauseOnEngagement.CurrentValue = false; groupedSettingsOwned = true;
                     groupedAnchorBrain = groupedAnchor.IsBrainActive;
                     fixture.Sprint32GroupedAnchor = groupedAnchor;
-                    if (RuntimeTestRequestParser.KytonCleanupControl(_request, phase) == "iterator-replacement" ||
-                        RuntimeTestRequestParser.KytonCleanupControl(_request, phase) == "iterator-mode-replacement")
+                    if (KytonCleanupControl == "iterator-replacement" || KytonCleanupControl == "iterator-mode-replacement" ||
+                        KytonCleanupControl == "iterator-modal-recovery" || KytonCleanupControl == "iterator-targeting-recovery")
                     {
                         var anchor = groupedAnchor;
                         bool intakeMode = oldMode, intakeBrain = groupedAnchorBrain;
@@ -130,7 +130,8 @@ namespace KingmakerGunslinger.RuntimeTesting
                 else
                 {
                     fixture.RestoreSprint32Settings = RestoreSettings;
-                    if (!Cleanup2NativeDefaultPending && _kytonNativeDefaultRecovery == null && CanUseKytonFixtureWorld(fixture) &&
+                    if (!Cleanup2NativeDefaultPending && _kytonNativeDefaultRecovery == null &&
+                        KytonRecoveryInputAvailable(fixture.IntakeGame) && CanUseKytonFixtureWorld(fixture) &&
                         (_kytonComparisonMode?.Current("settings restoration") ?? true))
                         RestoreKytonSprint32Settings(fixture);
                 }
@@ -140,7 +141,8 @@ namespace KingmakerGunslinger.RuntimeTesting
         private bool RestoreKytonSprint32Settings(ExpandedSummoningCorrectionFixture fixture,
             Cleanup2NativeDefaultScope recoveredMode = null)
         {
-            if (Cleanup2NativeDefaultPending || !KytonFixtureWorldCurrent(fixture)) return false;
+            if (Cleanup2NativeDefaultPending || !KytonFixtureWorldCurrent(fixture) ||
+                !KytonRecoveryInputAvailable(fixture.IntakeGame)) return false;
             if (_kytonNativeDefaultRecovery != null &&
                 (!ReferenceEquals(recoveredMode, _kytonNativeDefaultRecovery) ||
                     !_kytonNativeDefaultRecovery.KytonOriginalContextCurrent)) return false;

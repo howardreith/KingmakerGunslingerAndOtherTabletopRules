@@ -82,6 +82,18 @@ namespace KingmakerGunslinger.RuntimeTesting
             private readonly Sprint22Buffs _buffs = new Sprint22Buffs();
             private readonly MethodInfo _tickAction;
             private bool _disposed;
+            private GameMode[] _pulseModeIntake;
+            private Stack<GameMode> _pulseModeStack;
+            private Action _restoreInterruptedPulseDeltas;
+            internal bool PulseModePending => _pulseModeIntake != null;
+            internal string PulseUnwindFailure { get; private set; }
+            internal bool PulseModeAtOriginalPosition =>
+                _pulseModeStack != null && _pulseModeStack.Contains(_tickMode) &&
+                _pulseModeStack.SkipWhile(mode => !ReferenceEquals(mode, _tickMode)).Skip(1).SequenceEqual(_pulseModeIntake);
+            internal JObject PulseModeRecoveryState => new JObject {
+                ["pending"] = PulseModePending, ["ownedAtOriginalPosition"] = PulseModeAtOriginalPosition,
+                ["stack"] = new JArray(_pulseModeStack?.Select(mode => mode.Type.ToString()) ?? Enumerable.Empty<string>()) };
+
             internal int Pulses { get; private set; }
             internal int MovementTicks { get; private set; }
             internal double AdvancedSeconds { get; private set; }
@@ -122,10 +134,10 @@ namespace KingmakerGunslinger.RuntimeTesting
             internal int LastPulseActorCount { get; private set; }
             internal MethodInfo NativeActionMethod => _tickAction;
 
-            internal void Pulse(Func<bool> ownedFixtureMode = null, Action<string> verifyWorld = null,
-                Action observeLocalModeReleased = null)
+            internal void Pulse(Func<bool> ownedFixtureMode = null, Action<string> verifyWorld = null)
             {
                 if (_disposed || Game.Instance.IsPaused) return;
+                if (PulseModePending) throw new InvalidOperationException("The interrupted Kyton pulse still owns a pending mode.");
                 verifyWorld?.Invoke("manual pulse entry");
                 if (!ReferenceEquals(Game.Instance.Player, _clockOwner))
                     throw new InvalidOperationException("The request-local clock player changed before its pulse.");
@@ -147,12 +159,14 @@ namespace KingmakerGunslinger.RuntimeTesting
                 float gameDelta = time.GameDeltaTime;
                 double started = _clockOwner.GameTime.TotalSeconds;
                 modes.Push(_tickMode);
+                Exception initiating = null;
                 try
                 {
                     _tickGate?.BeginPulse();
                     Game.Instance.IsPaused = false;
                     time.SetDeltaTime(step);
                     time.SetGameDeltaTime(step);
+                    verifyWorld?.Invoke("before native sleeping-unit tick");
                     new SleepingUnitsController().Tick();
                     verifyWorld?.Invoke("after native sleeping-unit tick");
                     _join.Tick();
@@ -227,28 +241,69 @@ namespace KingmakerGunslinger.RuntimeTesting
                     AdvancedSeconds += _clockOwner.GameTime
                         .TotalSeconds - started;
                 }
+                catch (Exception error)
+                {
+                    initiating = error;
+                    throw;
+                }
                 finally
                 {
                     _tickGate?.EndPulse();
-                    time.SetDeltaTime(delta);
-                    time.SetGameDeltaTime(gameDelta);
-                    if (ownedFixtureMode == null) Game.Instance.IsPaused = pause;
-                    if (modes.Count != before.Length + 1 ||
-                        !ReferenceEquals(modes.Peek(), _tickMode))
-                        throw new InvalidOperationException(
-                            "A native controller changed the Sprint 22 " +
-                            "request-local mode stack.");
-                    modes.Pop();
-                    if (!before.SequenceEqual(modes.ToArray()))
-                        throw new InvalidOperationException(
-                            "Sprint 22 native mode restoration was not exact.");
-                    if (ownedFixtureMode != null)
+                    if (verifyWorld == null)
                     {
-                        observeLocalModeReleased?.Invoke();
-                        if (ownedFixtureMode()) Game.Instance.IsPaused = pause;
+                        // Retain the unrelated fixture clock's original unwind order.
+                        time.SetDeltaTime(delta);
+                        time.SetGameDeltaTime(gameDelta);
+                        Game.Instance.IsPaused = pause;
+                        if (modes.Count != before.Length + 1 || !ReferenceEquals(modes.Peek(), _tickMode))
+                            throw new InvalidOperationException("A native controller changed the Sprint 22 request-local mode stack.");
+                        modes.Pop();
+                        if (!before.SequenceEqual(modes.ToArray()))
+                            throw new InvalidOperationException("Sprint 22 native mode restoration was not exact.");
+                    }
+                    else
+                    {
+                        _pulseModeIntake = before;
+                        _pulseModeStack = modes;
+                        _restoreInterruptedPulseDeltas = () =>
+                        {
+                            time.SetDeltaTime(delta);
+                            time.SetGameDeltaTime(gameDelta);
+                        };
+                        try
+                        {
+                            if (!TryRetireKytonPulseMode())
+                                throw new InvalidOperationException("Kyton pulse mode retirement is pending the exact original world and stack.");
+                            if (ownedFixtureMode()) Game.Instance.IsPaused = pause;
+                        }
+                        catch (Exception cleanup)
+                        {
+                            PulseUnwindFailure = cleanup.Message;
+                            if (initiating == null) throw;
+                        }
                     }
                 }
             }
+
+            internal bool TryRetireKytonPulseMode()
+            {
+                if (!PulseModePending) return true;
+                if (_fixture.ProfileWorldExact == null || !_fixture.ProfileWorldExact() ||
+                    !ReferenceEquals(Game.Instance, _fixture.IntakeGame) ||
+                    !ReferenceEquals(ModesForPulse(Game.Instance), _pulseModeStack)) return false;
+                if (_pulseModeStack.Count == _pulseModeIntake.Length + 1 &&
+                    ReferenceEquals(_pulseModeStack.Peek(), _tickMode) &&
+                    _pulseModeStack.Skip(1).SequenceEqual(_pulseModeIntake))
+                    _pulseModeStack.Pop();
+                if (!_pulseModeStack.SequenceEqual(_pulseModeIntake)) return false;
+                _restoreInterruptedPulseDeltas();
+                _restoreInterruptedPulseDeltas = null;
+                _pulseModeIntake = null;
+                return true;
+            }
+
+            private static Stack<GameMode> ModesForPulse(Game game) =>
+                typeof(Game).GetField("m_GameModes", Members)?.GetValue(game) as Stack<GameMode>;
 
             /// <summary>
             /// Every actor advanced by the request-local native clock. The
@@ -307,7 +362,7 @@ namespace KingmakerGunslinger.RuntimeTesting
 
             internal bool RecoverExactClockAfterWorldReturns()
             {
-                if (!HooksReleased || _fixture.ProfileWorldExact == null || !_fixture.ProfileWorldExact() ||
+                if (!HooksReleased || PulseModePending || _fixture.ProfileWorldExact == null || !_fixture.ProfileWorldExact() ||
                     !ReferenceEquals(_clockOwner, Game.Instance.Player)) return false;
                 _clockOwner.GameTime = _timeBefore;
                 return _clockOwner.GameTime == _timeBefore;

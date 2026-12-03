@@ -49,21 +49,29 @@ namespace KingmakerGunslinger.RuntimeTesting
         private object _kytonEntryToken;
         private string _kytonObservationRefusal;
         private Func<bool> _kytonIntakeMenuCurrent;
+        private Stopwatch _kytonEntryClock;
         private double _kytonEntryDeadline;
         private bool _kytonFinalizing;
         private bool _kytonResultDelivered;
-        private int _kytonResultDeliveries;
+        private int _kytonTerminalAttempts;
+        private bool _kytonFallbackDelivered;
         private int _kytonEntryCompletionsAdmitted;
         private Action _kytonHeldEntryCompletion;
+        private IEnumerator<object> _kytonHeldBaseWaiter;
+        private bool _kytonBaseWaiterHeld;
+        private KytonLateNativeLoadObservation _kytonLateLoadObservation;
         private Func<bool> _kytonReplacementPlayerCurrent;
 
         private string KytonCleanupControl => RuntimeTestRequestParser.KytonCleanupControl(_request,
             RuntimeTestRequestParser.Sprint32ReviewPhase(_request));
 
-        private bool KytonEntryClosed => _kytonFinalizing || _kytonResultDeliveries != 0 || _kytonProfileLoadDispatched;
+        private bool KytonEntryClosed => _kytonFinalizing || _kytonTerminalAttempts != 0 || _kytonProfileLoadDispatched;
 
         private bool KytonEntryTimeRemaining() =>
-            _summoningProfileClock.Elapsed.TotalSeconds < _kytonEntryDeadline;
+            _kytonEntryClock.Elapsed.TotalSeconds < _kytonEntryDeadline;
+
+        private bool KytonEntryAlive(object token) =>
+            !KytonEntryClosed && _summoningProfileStage == 3 && token != null && ReferenceEquals(token, _kytonEntryToken);
 
         private bool KytonNativeDefaultObservationCurrent(string boundary, Func<bool> current)
         {
@@ -79,7 +87,7 @@ namespace KingmakerGunslinger.RuntimeTesting
 
         private bool OwnsKytonEntry(object token, Game game, Player player, BlueprintAreaPreset preset)
         {
-            return token != null && ReferenceEquals(token, _kytonEntryToken) && _summoningProfileStage == 3 &&
+            return KytonEntryAlive(token) &&
                 ReferenceEquals(Game.Instance, game) && ReferenceEquals(game.Player, player) &&
                 ReferenceEquals(_summoningProfilePreset, preset) && preset != null &&
                 game.State.LoadedAreaState == null && game.CurrentlyLoadedArea == null &&
@@ -304,10 +312,16 @@ namespace KingmakerGunslinger.RuntimeTesting
                 if (_summoningProfileStage == 7)
                 {
                     if (PollKytonModeRecovery()) ResetSummoningProfileNativeWorld();
-                    else if (_summoningProfileClock.Elapsed.TotalSeconds >= _request.TimeoutSeconds)
+                    else
                     {
-                        _summoningProfileFailure += "\nThe original Kyton mode did not return; deferred settings remain unsettled.";
-                        FinishSummoningNativeProfile(false);
+                        var afterBlockedPoll = _kytonAfterBlockedRecoveryPoll;
+                        _kytonAfterBlockedRecoveryPoll = null;
+                        afterBlockedPoll?.Invoke();
+                        if (_summoningProfileClock.Elapsed.TotalSeconds >= _request.TimeoutSeconds)
+                        {
+                            _summoningProfileFailure += "\nThe original Kyton context did not return; deferred settings or mode remain unsettled.";
+                            FinishSummoningNativeProfile(false);
+                        }
                     }
                     return;
                 }
@@ -331,6 +345,8 @@ namespace KingmakerGunslinger.RuntimeTesting
                     {
                         _summoningProfileFailure = "The admitted Kyton new-game callback did not finish before its deadline.";
                         _summoningProfileEvidence["stageThreeExpiryPoll"] = true;
+                        _summoningProfileEvidence["entryDeadlineAtExpiryPoll"] = _kytonEntryDeadline;
+                        _summoningProfileEvidence["entryElapsedAtExpiryPoll"] = _kytonEntryClock.Elapsed.TotalSeconds;
                         FinishSummoningNativeProfile(false);
                         return;
                     }
@@ -460,6 +476,10 @@ namespace KingmakerGunslinger.RuntimeTesting
                 }
                 FinishSummoningNativeProfile(false);
             }
+            finally
+            {
+                if (_kytonTerminalAttempts != 0) ObserveKytonEntryAfterTerminal();
+            }
         }
 
         private void StartSummoningProfileMenuEntry()
@@ -471,16 +491,27 @@ namespace KingmakerGunslinger.RuntimeTesting
             object token = _kytonProfileRequiresOwnedWorld ? (_kytonEntryToken = new object()) : null;
             if (token != null)
             {
-                _kytonEntryDeadline = _request.TimeoutSeconds;
+                _kytonEntryClock = _summoningProfileClock;
+                // The boundary controls admit their bounded budget once, at entry.
+                bool bounded = KytonCleanupControl == "entry-poll-expiry" || KytonCleanupControl == "entry-handoff-deadline" ||
+                    KytonCleanupControl == "entry-waiter-expiry" || KytonCleanupControl == "delayed-dispatch-replacement";
+                _kytonEntryDeadline = bounded ? Math.Min(6, _request.TimeoutSeconds) : _request.TimeoutSeconds;
+                _summoningProfileEvidence["admittedEntryDeadline"] = _kytonEntryDeadline;
+                if (KytonCleanupControl == "entry-poll-expiry" || KytonCleanupControl == "entry-waiter-expiry" ||
+                    KytonCleanupControl == "entry-terminal-marker-failure")
+                    _kytonLateLoadObservation = new KytonLateNativeLoadObservation(game, _request.RunId);
                 if (KytonCleanupControl == "entry-menu-replacement")
                 {
                     RunKytonSurvivingMenuControl(token, game, player, preset);
                     return;
                 }
-                if (KytonCleanupControl == "entry-menu-abort" || KytonCleanupControl == "entry-finalization-write-failure")
+                if (KytonCleanupControl == "entry-menu-abort" || KytonCleanupControl == "entry-finalization-write-failure" ||
+                    KytonCleanupControl == "entry-terminal-marker-failure")
                 {
-                    CompleteKytonEntry(() => TryDispatchKytonLoad(token, game, player, preset,
+                    Action complete = () => CompleteKytonEntry(() => TryDispatchKytonLoad(token, game, player, preset,
                         () => throw new InvalidOperationException("Controlled native observer setup failure before LoadNewGame.")));
+                    if (KytonCleanupControl == "entry-terminal-marker-failure") _kytonHeldEntryCompletion = complete;
+                    complete();
                     return;
                 }
             }
@@ -496,35 +527,31 @@ namespace KingmakerGunslinger.RuntimeTesting
                 }
                 _summoningProfileEntryCallback=true;
                 _summoningProfileEvidence["baseEntryCallback"]=true;
-                LoadingProcess.Instance.StartLoadingProcess(AwaitSummoningProfileBaseScene(),()=>{
-                    if (token == null)
+                Action completion = token == null
+                    ? (Action)(() =>
                     {
-                        _summoningProfileStage = 1; _summoningProfileClock.Restart();
+                        _summoningProfileStage = 1;
+                        _summoningProfileClock.Restart();
                         Game.Instance.LoadNewGame(_summoningProfilePreset, null);
                         WriteLifecycleStage("summoning-profile-native-area-load-start");
-                    }
-                    else
+                    })
+                    : () => CompleteKytonEntry(() =>
                     {
-                        Action completion = () => CompleteKytonEntry(() =>
+                        if (!OwnsKytonEntry(token, game, player, preset)) return false;
+                        if (KytonCleanupControl == "delayed-dispatch-replacement")
                         {
-                            if (!OwnsKytonEntry(token, game, player, preset)) return false;
-                            if (KytonCleanupControl == "delayed-dispatch-replacement")
-                            {
-                                RunKytonDelayedDispatchControl(token, game, player, preset);
-                                return true;
-                            }
-                            return TryDispatchKytonLoad(token, game, player, preset,
-                                KytonCleanupControl == "entry-handoff-deadline" ? (Action)CrossKytonHandoffDeadline : null);
-                        });
-                        if (KytonCleanupControl == "entry-poll-expiry")
-                        {
-                            _kytonHeldEntryCompletion = completion;
-                            _kytonEntryDeadline = Math.Min(_kytonEntryDeadline, _summoningProfileClock.Elapsed.TotalSeconds);
-                            _summoningProfileEvidence["heldAcrossPoll"] = true;
+                            RunKytonDelayedDispatchControl(token, game, player, preset);
+                            return true;
                         }
-                        else completion();
-                    }
-                },LoadingProcessTag.None,0f);
+                        return TryDispatchKytonLoad(token, game, player, preset,
+                            KytonCleanupControl == "entry-handoff-deadline" ? (Action)WaitForKytonHandoffDeadline : null);
+                    });
+                var waiter = AwaitSummoningProfileBaseScene(token);
+                if (token != null && KytonCleanupControl == "entry-waiter-expiry") _kytonHeldBaseWaiter = waiter;
+                Action delivered = token != null && KytonCleanupControl == "entry-poll-expiry"
+                    ? (Action)(() => _kytonHeldEntryCompletion = completion)
+                    : completion;
+                LoadingProcess.Instance.StartLoadingProcess(waiter, delivered, LoadingProcessTag.None, 0f);
             });
             WriteLifecycleStage("summoning-profile-native-base-entry-start");
         }
@@ -551,20 +578,28 @@ namespace KingmakerGunslinger.RuntimeTesting
                 }
                 FinishSummoningNativeProfile(false);
             }
+            finally
+            {
+                if (_kytonTerminalAttempts != 0) ObserveKytonEntryAfterTerminal();
+            }
         }
 
         private bool TryDispatchKytonLoad(object token, Game game, Player player, BlueprintAreaPreset preset,
             Action beforeNativeCall = null)
         {
             if (!OwnsKytonEntry(token, game, player, preset)) return false;
+            _summoningProfileEvidence["entryDeadlineBeforeObserverSetup"] = _kytonEntryDeadline;
+            _summoningProfileEvidence["entryElapsedBeforeObserverSetup"] = _kytonEntryClock.Elapsed.TotalSeconds;
             bool dispatched = _summoningProfileScenes.DispatchKytonLoad(game, preset, () =>
             {
                 beforeNativeCall?.Invoke();
+                _summoningProfileEvidence["entryDeadlineAtHandoff"] = _kytonEntryDeadline;
+                _summoningProfileEvidence["entryElapsedAtHandoff"] = _kytonEntryClock.Elapsed.TotalSeconds;
                 if (!OwnsKytonEntry(token, game, player, preset)) return false;
                 _kytonEntryToken = null;
                 _kytonProfileLoadGame = game;
                 _summoningProfileStage = 1;
-                _summoningProfileClock.Restart();
+                _summoningProfileClock = Stopwatch.StartNew();
                 _kytonProfileLoadDispatched = true;
                 return true;
             });
@@ -572,11 +607,91 @@ namespace KingmakerGunslinger.RuntimeTesting
             return dispatched;
         }
 
-        private void CrossKytonHandoffDeadline()
+        private void WaitForKytonHandoffDeadline()
         {
-            _summoningProfileEvidence["entryTimeAvailableBeforeHandoffControl"] = KytonEntryTimeRemaining();
-            _kytonEntryDeadline = Math.Min(_kytonEntryDeadline, _summoningProfileClock.Elapsed.TotalSeconds);
-            _summoningProfileEvidence["entryExpiredAfterObserverSetup"] = !KytonEntryTimeRemaining();
+            var remaining = TimeSpan.FromSeconds(_kytonEntryDeadline - _kytonEntryClock.Elapsed.TotalSeconds);
+            if (remaining > TimeSpan.Zero) System.Threading.Thread.Sleep(remaining + TimeSpan.FromMilliseconds(40));
+        }
+
+        private void ObserveKytonEntryAfterTerminal()
+        {
+            var loads = _kytonLateLoadObservation;
+            if (loads == null) return;
+            _kytonLateLoadObservation = null;
+            Action late = _kytonHeldEntryCompletion;
+            _kytonHeldEntryCompletion = null;
+            var waiter = _kytonHeldBaseWaiter;
+            _kytonHeldBaseWaiter = null;
+            var receipt = new JObject {
+                ["control"] = KytonCleanupControl,
+                ["terminalResultFlushedBeforeReplay"] = _kytonResultDelivered,
+                ["fallbackResultFlushedBeforeReplay"] = _kytonFallbackDelivered,
+                ["terminalAttemptsBeforeReplay"] = _kytonTerminalAttempts,
+                ["productionGuardsReleasedBeforeReplay"] = (_summoningProfileScenes?.Removed ?? false) &&
+                    (_summoningProfileSaveGuard?.Removed ?? false),
+                ["registeredWaiterHeld"] = _kytonBaseWaiterHeld,
+                ["completionWasOutstanding"] = late != null,
+                ["nativeLoadsBeforeReplay"] = loads.Entries,
+                ["entryCompletionsBeforeReplay"] = _kytonEntryCompletionsAdmitted };
+            try
+            {
+                string stageEvidence = _summoningProfileEvidence.ToString(Newtonsoft.Json.Formatting.None);
+                if (waiter != null)
+                {
+                    receipt["waiterRetired"] = !waiter.MoveNext();
+                    receipt["evidenceUnchangedByWaiter"] =
+                        stageEvidence == _summoningProfileEvidence.ToString(Newtonsoft.Json.Formatting.None);
+                }
+                late?.Invoke();
+            }
+            catch (Exception failure) { receipt["replayError"] = failure.Message; }
+            finally
+            {
+                receipt["nativeLoadsAfterReplay"] = loads.Entries;
+                receipt["entryCompletionsAfterReplay"] = _kytonEntryCompletionsAdmitted;
+                receipt["terminalAttemptsAfterReplay"] = _kytonTerminalAttempts;
+                loads.Dispose();
+                receipt["lateNativeObserverReleased"] = loads.Removed;
+                RuntimeTestResultWriter.WriteAtomic(Path.Combine(_request.EvidenceDirectory, "kyton-late-entry.json"),
+                    receipt.ToString(Newtonsoft.Json.Formatting.Indented));
+            }
+        }
+
+        private sealed class KytonLateNativeLoadObservation : IDisposable
+        {
+            private static KytonLateNativeLoadObservation _active;
+            private readonly Game _game;
+            private readonly HarmonyInstance _hook;
+            private readonly MethodInfo _method;
+            internal int Entries { get; private set; }
+            internal bool Removed { get; private set; }
+
+            internal KytonLateNativeLoadObservation(Game game, string runId)
+            {
+                if (_active != null) throw new InvalidOperationException("A late native-entry observer is already installed.");
+                _game = game;
+                _hook = HarmonyInstance.Create("kmg.kyton.late-entry." + runId);
+                _method = typeof(Game).GetMethod(nameof(Game.LoadNewGame), new[] { typeof(BlueprintAreaPreset), typeof(SaveInfo) });
+                try
+                {
+                    _hook.Patch(_method, new HarmonyMethod(typeof(KytonLateNativeLoadObservation).GetMethod(nameof(Observe),
+                        BindingFlags.NonPublic | BindingFlags.Static)), null, null);
+                    _active = this;
+                }
+                catch { Dispose(); throw; }
+            }
+
+            private static void Observe(Game __instance)
+            {
+                if (_active != null && ReferenceEquals(_active._game, __instance)) _active.Entries++;
+            }
+
+            public void Dispose()
+            {
+                _hook.Unpatch(_method, HarmonyPatchType.Prefix, _hook.Id);
+                if (ReferenceEquals(this, _active)) _active = null;
+                Removed = !(_hook.GetPatchInfo(_method)?.Prefixes.Any(patch => patch.owner == _hook.Id) ?? false);
+            }
         }
 
         private void RunKytonSurvivingMenuControl(object token, Game game, Player original, BlueprintAreaPreset preset)
@@ -609,10 +724,21 @@ namespace KingmakerGunslinger.RuntimeTesting
             FinishSummoningNativeProfile(false);
         }
 
-        private IEnumerator<object> AwaitSummoningProfileBaseScene()
+        private IEnumerator<object> AwaitSummoningProfileBaseScene(object token)
         {
             while (true)
             {
+                if (token != null)
+                {
+                    if (!KytonEntryAlive(token)) yield break;
+                    // Stage three owns the terminal expiry decision for Kyton.
+                    if (!KytonEntryTimeRemaining() || KytonCleanupControl == "entry-waiter-expiry")
+                    {
+                        if (KytonCleanupControl == "entry-waiter-expiry") _kytonBaseWaiterHeld = true;
+                        yield return null;
+                        continue;
+                    }
+                }
                 var scene = SceneManager.GetSceneByName(SceneName.BaseMechanics);
                 bool ready = ExpandedSummoningNativeProfilePolicy.ReadyForWorldLoad(
                     _summoningProfileEntryCallback, scene.IsValid() && scene.isLoaded,
@@ -621,7 +747,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                 _summoningProfileEvidence["baseSceneHandleBeforeWorldLoad"] = scene.handle;
                 _summoningProfileEvidence["nativeLoadingOwnsEntry"] = LoadingProcess.Instance.IsLoadingInProcess;
                 if (ready) yield break;
-                if (_summoningProfileClock.Elapsed.TotalSeconds >= _request.TimeoutSeconds)
+                if (token == null && _summoningProfileClock.Elapsed.TotalSeconds >= _request.TimeoutSeconds)
                     throw new TimeoutException("Native base scene/entry loader ownership was not established.");
                 yield return null;
             }
@@ -629,7 +755,8 @@ namespace KingmakerGunslinger.RuntimeTesting
 
         private void BeginSummoningProfileReset()
         {
-            if (_kytonDeferredModeFixture != null || _kytonNativeDefaultRecovery != null)
+            if (_kytonDeferredModeFixture != null || _kytonNativeDefaultRecovery != null ||
+                _kytonAfterBlockedRecoveryPoll != null)
             {
                 _summoningProfileStage = 7;
                 WriteLifecycleStage("kyton-native-mode-recovery");
@@ -653,7 +780,8 @@ namespace KingmakerGunslinger.RuntimeTesting
 
         private bool TryResetSummoningProfileNativeWorld()
         {
-            if (_kytonProfileRequiresOwnedWorld && !TryIdentifyKytonProfileWorld(Game.Instance)) return false;
+            if (_kytonProfileRequiresOwnedWorld && (_kytonDeferredModeFixture != null ||
+                _kytonNativeDefaultRecovery != null || !TryIdentifyKytonProfileWorld(Game.Instance))) return false;
             _summoningProfileStage = 2;
             _summoningProfileClock.Restart();
             // Native teardown owns the entire fresh, unsaved first-level world.
@@ -715,7 +843,7 @@ namespace KingmakerGunslinger.RuntimeTesting
 
         private void FinishKytonNativeProfile(bool emptyWorldRestored)
         {
-            if (_kytonFinalizing || _kytonResultDeliveries != 0) return;
+            if (_kytonFinalizing || _kytonTerminalAttempts != 0) return;
             _kytonFinalizing = true;
             _kytonEntryToken = null;
             _summoningProfileStage = -1;
@@ -768,15 +896,6 @@ namespace KingmakerGunslinger.RuntimeTesting
                 Attempt("scene observer", () => _summoningProfileScenes?.Dispose());
                 Attempt("save guard", () => _summoningProfileSaveGuard?.Dispose());
 
-                var late = _kytonHeldEntryCompletion;
-                _kytonHeldEntryCompletion = null;
-                if (late != null)
-                {
-                    int before = _kytonEntryCompletionsAdmitted;
-                    Attempt("late native completion", late);
-                    _summoningProfileEvidence["deliveredAfterExpiryPoll"] = true;
-                    _summoningProfileEvidence["lateCompletionAdmitted"] = _kytonEntryCompletionsAdmitted != before;
-                }
                 if (_summoningProfileResult == null)
                     _summoningProfileResult = CreateResult(RuntimeTestStatuses.Fail, null, _summoningProfileFailure);
                 if (_kytonReplacementPlayerCurrent != null)
@@ -795,7 +914,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                 _summoningProfileEvidence["sceneHistory"] = _summoningProfileScenes?.Events;
                 _summoningProfileEvidence["exception"] = _summoningProfileFailure;
                 _summoningProfileEvidence["cleanupErrors"] = new JArray(errors);
-                _summoningProfileEvidence["terminalDeliveryAttempt"] = _kytonResultDeliveries + 1;
+                _summoningProfileEvidence["terminalDeliveryAttempt"] = _kytonTerminalAttempts + 1;
                 _summoningProfileResult.Assertions.Add(Assertion("expanded-summoning-native-profile-restored",
                     "native empty world restored; no save load/write/delete attempted; guards released",
                     "emptyWorld=" + restored + ";blocked=" + _summoningProfileSaveGuard?.Blocked +
@@ -824,13 +943,17 @@ namespace KingmakerGunslinger.RuntimeTesting
                 }
                 _summoningProfileResult.Status = _summoningProfileResult.Assertions.All(row => row.Status == RuntimeTestStatuses.Pass)
                     ? RuntimeTestStatuses.Pass : RuntimeTestStatuses.Fail;
-                _kytonResultDeliveries++;
-                Complete(_summoningProfileResult);
-                _kytonResultDelivered = File.Exists(Path.Combine(_request.EvidenceDirectory,
-                    "runtime-stage-final-result-flushed.json"));
-                if (!_kytonResultDelivered)
-                    _context.Logger.Info("runtime-test", "kyton-terminal-delivery-unverified",
-                        "The Kyton request is inert but its terminal result could not be verified.");
+                _kytonTerminalAttempts++;
+                string marker = Path.Combine(_request.EvidenceDirectory, "runtime-stage-final-result-flushed.json");
+                bool obstructMarker = KytonCleanupControl == "entry-terminal-marker-failure";
+                if (obstructMarker)
+                {
+                    if (File.Exists(marker) || Directory.Exists(marker))
+                        throw new InvalidOperationException("The marker control needs an unused terminal destination.");
+                    Directory.CreateDirectory(marker);
+                }
+                try { Complete(_summoningProfileResult); }
+                finally { if (obstructMarker) Directory.Delete(marker); }
             }
             finally { _kytonFinalizing = false; }
         }

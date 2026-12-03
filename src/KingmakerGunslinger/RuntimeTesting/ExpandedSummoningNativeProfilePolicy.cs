@@ -512,11 +512,14 @@ namespace KingmakerGunslinger.RuntimeTesting
                  (control == "queued-target" || control == "motion-replacement" || control == "first-area-replacement" ||
                     control == "delayed-dispatch-replacement" || control == "entry-menu-abort" ||
                     control == "entry-poll-expiry" || control == "entry-handoff-deadline" ||
-                    control == "entry-menu-replacement" || control == "entry-finalization-write-failure") ||
+                    control == "entry-menu-replacement" || control == "entry-finalization-write-failure" ||
+                    control == "entry-waiter-expiry" || control == "entry-terminal-marker-failure") ||
                  phase == TabletopS4KytonDaylightIdlePhase &&
                  (control == "iterator-same-world" || control == "iterator-replacement" || control == "residual-ownership" ||
-                    control == "matched-clock-main-replacement" || control == "matched-clock-same-world" ||
-                    control == "iterator-mode-replacement") ||
+                    control == "iterator-mode-replacement" || control == "iterator-modal-recovery" ||
+                    control == "iterator-targeting-recovery") ||
+                 phase == TabletopS4KytonInteriorPhase &&
+                 (control == "matched-clock-main-replacement" || control == "matched-clock-same-world") ||
                  phase == Sprint32InfernalBodiesPhase && (control == "shared-residual-ownership" ||
                     control == "shared-setup-replacement" || control == "shared-advance-replacement" || control == "shared-lease-contact" || control == "shared-mode-contact") ||
                  phase == Sprint39OverhaulMotionPhase &&
@@ -546,6 +549,10 @@ namespace KingmakerGunslinger.RuntimeTesting
                 }
                 finally { if (!ownsFixture) Interruption = boundary; }
             }
+
+            // Restore captured state only in the original live context. This check
+            // does not clear a prior refusal or re-admit the request's observer.
+            internal bool ContextCurrentForRecovery() => _fixtureCurrent("settlement context");
 
             internal void Require(string boundary)
             {
