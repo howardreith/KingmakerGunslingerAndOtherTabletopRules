@@ -32,6 +32,7 @@ namespace KmgLoaderCompatHarness
         internal const string ExtraSecondHealWrapper = "e6e329b0cb5349398dcbaba30bc74497";
         internal const string ExtraInactiveParent = "e6e329b0cb5349398dcbaba30bc74498";
         internal const string ThirdPermission = "a7e9503d633a4299a55bbc2f7939f00d";
+        internal const string HarmRegistryPermission = "a7e9503d633a4299a55bbc2f7939f011";
         internal const string ThirdWrapper = "581a2559e9b1495db97e9ff0839fb205";
         internal const string UnrestrictedDirectGrant = "581a2559e9b1495db97e9ff0839fb206";
         internal const string UnrestrictedWrappedGrant = "581a2559e9b1495db97e9ff0839fb207";
@@ -183,7 +184,8 @@ namespace KmgLoaderCompatHarness
             if (invalidHarmRequirement || roundElevenMode == "provider-v15-unlisted-harm-requirement-read" ||
                 roundElevenMode == "provider-v16-unlisted-harm-requirement-with-third-read")
             {
-                var required = Add(library, ScriptableObject.CreateInstance<BlueprintFeature>(), ThirdPermission);
+                var required = Add(library, ScriptableObject.CreateInstance<BlueprintFeature>(),
+                    grantedThird ? HarmRegistryPermission : ThirdPermission);
                 if (invalidHarmRequirement)
                 {
                     GhostRequirement = UnityEngine.Object.Instantiate(required);

@@ -699,7 +699,8 @@ namespace KmgLoaderCompatHarness
                     }
                     if (registryGate)
                     {
-                        var required = Blueprint<BlueprintFeature>(TurnChannelFixture.ThirdPermission);
+                        var required = Blueprint<BlueprintFeature>(mode == "provider-v16-unlisted-harm-requirement-with-third-read"
+                            ? TurnChannelFixture.HarmRegistryPermission : TurnChannelFixture.ThirdPermission);
                         row["harmRegistryRequirementAbsent"] = !hero.Descriptor.HasFact(required);
                         if (invalidRegistryGate)
                         {
