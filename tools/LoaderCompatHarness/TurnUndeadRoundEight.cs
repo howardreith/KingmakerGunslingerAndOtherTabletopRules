@@ -235,14 +235,15 @@ namespace KmgLoaderCompatHarness
             var heal = Blueprint<BlueprintAbility>(TurnChannelFixture.ClericHeal);
             var harm = Blueprint<BlueprintAbility>(TurnChannelFixture.ClericHarm);
             var pool = heal.GetComponent<AbilityResourceLogic>().RequiredResource;
-            if (mode.StartsWith("provider-v11-extra-", StringComparison.Ordinal) ||
+            bool extraReplacement = mode.StartsWith("provider-v14-extra-replacement-", StringComparison.Ordinal);
+            if (extraReplacement || mode.StartsWith("provider-v11-extra-", StringComparison.Ordinal) ||
                 mode == "provider-v12-extra-read" || mode == "provider-v13-extra-read")
             {
                 var extraPool = Blueprint<BlueprintAbilityResource>(CotwPaladinExtraResource);
-                return ("kmgturnextraheal", TurnChannelFixture.PaladinSource,
+                return (extraReplacement ? "kmgturnextrareplacement" : "kmgturnextraheal", TurnChannelFixture.PaladinSource,
                     mode.EndsWith("-write", StringComparison.Ordinal) ? CotwPaladinExtraHarm : TurnChannelFixture.PaladinExtraHeal,
                     extraPool, "6e07413d323c48dc83e3e376658ba1f7",
-                    Blueprint<BlueprintAbility>(TurnChannelFixture.ExtraPairWrapper));
+                    Blueprint<BlueprintAbility>(extraReplacement ? TurnChannelFixture.ExtraReplacementWrapper : TurnChannelFixture.ExtraPairWrapper));
             }
             if (mode.Contains("unlisted-api"))
             {
@@ -326,7 +327,7 @@ namespace KmgLoaderCompatHarness
                     ? (BlueprintCharacterClass)AppDomain.CurrentDomain.GetAssemblies().Single(value => value.GetName().Name == "CallOfTheWild")
                         .GetType("CallOfTheWild.Shaman", true).GetField("shaman_class", Any).GetValue(null)
                     : Blueprint<BlueprintCharacterClass>(mode.Contains("unlisted") ? "32c02466b2364c8a906e6e4761175099" : ClericClass);
-                bool extra = mode == "provider-v11-extra-write";
+                bool extra = mode == "provider-v11-extra-write" || mode == "provider-v14-extra-replacement-write";
                 if (extra)
                 {
                     hero.Descriptor.Alignment.Set(Alignment.LawfulGood);
@@ -440,7 +441,8 @@ namespace KmgLoaderCompatHarness
                 yield break;
             }
             bool extraHarmDetached = mode == "provider-v13-extra-read";
-            bool extraHarmUnfunded = extraHarmDetached || mode == "provider-v12-extra-read";
+            bool extraReplacement = mode == "provider-v14-extra-replacement-read";
+            bool extraHarmUnfunded = extraHarmDetached || extraReplacement || mode == "provider-v12-extra-read";
             bool extraOnly = mode == "provider-v11-extra-read" || extraHarmUnfunded;
             bool unplaced = mode == "provider-v10-unplaced-pin-read";
             bool parentMatches = mode == "provider-v9-later-wrapper-read" || unplaced
@@ -590,11 +592,13 @@ namespace KmgLoaderCompatHarness
                 if ((string)row["nativeHealPayment"] != contract.Pool.AssetGuid || !(bool)row["healRetained"] ||
                     (bool)row["nativeHarmVariantRetained"] != (extraHarmUnfunded && !extraHarmDetached) ||
                     extraHarmDetached && nativeHarm.Parent != null ||
+                    extraReplacement && nativeHarm.Parent != contract.Parent ||
                     (extraHarmUnfunded ? harmPayment != null : harmPayment?.RequiredResource != contract.Pool) ||
                     (int)row["layOnHandsBefore"] <= 0 || (string)before[0]["ability"] != contract.Identity)
                     problems.Add("The Extra reader did not isolate the intended change to the original harm payer.");
             }
-            if (mode == "provider-v12-unlisted-dormant-third-read")
+            bool combined = mode == "provider-v14-unlisted-dormant-third-harm-gate-read";
+            if (mode == "provider-v12-unlisted-dormant-third-read" || combined)
             {
                 var third = Blueprint<BlueprintAbility>(TurnChannelFixture.UnlistedIndependent);
                 row["thirdDonor"] = third.AssetGuid;
@@ -602,7 +606,7 @@ namespace KmgLoaderCompatHarness
                     hero.Descriptor.Abilities.GetAbility(third) == null;
                 if (!(bool)row["thirdRootDormant"]) problems.Add("The third declaration was not dormant.");
             }
-            if (mode == "provider-v12-unlisted-harm-gate-read")
+            if (mode == "provider-v12-unlisted-harm-gate-read" || combined)
             {
                 var harmWrapper = Blueprint<BlueprintAbility>(TurnChannelFixture.UnlistedHarmWrapper);
                 var learned = hero.Descriptor.Abilities.GetAbility(harmWrapper);
@@ -621,7 +625,7 @@ namespace KmgLoaderCompatHarness
                 row["ordinaryWill"] = target.Stats.SaveWill.ModifiedValue;
             }
             yield return null;
-            if (extraHarmUnfunded || mode == "provider-v12-unlisted-harm-gate-read")
+            if (extraHarmUnfunded || mode == "provider-v12-unlisted-harm-gate-read" || combined)
             {
                 var learned = hero.Descriptor.Abilities.GetAbility(contract.Parent);
                 bool hidden = learned.Hidden;

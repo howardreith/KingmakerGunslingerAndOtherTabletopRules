@@ -374,10 +374,12 @@ namespace KingmakerGunslinger.TurnUndead
                 if (IsPaladinExtraDonor(route.Donor) && paladin.ExtraMenuChild != null)
                 {
                     BindLegacy(route, null, paladin.ExtraMenuChild, paladin.ExtraConstructionDonor, safeDescription);
-                    // The released placement follows its original admitted capability and can
-                    // use the original wrapper through the heal member of that capability.
+                    // The released placement may still be vouched for by the original
+                    // wrapper or Extra heal's verified parent after harm is detached.
+                    var payerParent = paladin.ExtraConstructionDonor.Parent;
                     releasedWrapper = route.ReleasedWrapper(paladin.ExtraHarm, paladin.SourceFeature) ??
-                        (route.HasWrapper(originalExtraWrapper) ? originalExtraWrapper : null);
+                        (route.HasWrapper(originalExtraWrapper) ? originalExtraWrapper :
+                            route.HasWrapper(payerParent) ? payerParent : null);
                 }
                 considered.UnionWith(route.Representations);
                 RegisterAdditional(registry, set, route, undeadType, selective, icon, savedForms,
@@ -526,8 +528,9 @@ namespace KingmakerGunslinger.TurnUndead
             var claimed = new HashSet<BlueprintAbility>(identified.Select(path => path.DeclaredRoot));
             bool hasUnspecified = claimed.Remove(null);
             var unclaimed = acquired.Where(root => !claimed.Contains(root)).ToArray();
-            var stale = valid.Where(path => path.DeclaredRoot != null && !acquired.Contains(path.DeclaredRoot))
-                .Select(path => path.DeclaredRoot).Distinct().ToArray();
+            var stale = valid.Where(path => path.DeclaredRoot != null && !acquired.Contains(path.DeclaredRoot)).ToArray();
+            bool oneStaleRoot = stale.Select(path => path.DeclaredRoot).Distinct().Count() == 1;
+            bool onlyUnrestrictedStalePaths = stale.All(path => path.RequiredFacts.Length == 0);
             foreach (var path in valid)
             {
                 var root = path.DeclaredRoot;
@@ -537,7 +540,9 @@ namespace KingmakerGunslinger.TurnUndead
                 else if (acquired.Contains(root))
                     owned = new[] { root };
                 else
-                    owned = !hasUnspecified && stale.Length == 1 && unclaimed.Length == 1
+                    // Multiple unclaimed roots can safely share one moved declaration only if
+                    // it adds no requirements. Each root still supplies its own native checks.
+                    owned = !hasUnspecified && oneStaleRoot && (unclaimed.Length == 1 || onlyUnrestrictedStalePaths)
                         ? unclaimed : Array.Empty<BlueprintAbility>();
                 var resolved = owned.ToArray();
                 if (resolved.Length == 0)
@@ -549,9 +554,9 @@ namespace KingmakerGunslinger.TurnUndead
                 output.Add(path);
             }
 
-            // A usable unnamed or moved declaration can govern the unclaimed edges.
-            // A rejected named declaration reserves only its identified root, even after loss.
-            if (!hasUnspecified && unclaimed.Length != 0 && stale.Length == 0)
+            // No potentially restricted edge may be inferred while an unnamed or moved
+            // restriction can govern it. Multiple unrestricted old roots add no restrictions.
+            if (!hasUnspecified && unclaimed.Length != 0 && !oneStaleRoot && onlyUnrestrictedStalePaths)
             {
                 var independent = new TurnUndeadChannelRoute(representative.Source, representative.Donor, null, null)
                 {
@@ -595,6 +600,7 @@ namespace KingmakerGunslinger.TurnUndead
             foreach (var pair in TurnUndeadSourceCatalog.VerifiedCotwCounterparts) AddPair(pair.Harm, pair.Heal);
 
             var currentOptions = new Dictionary<string, HashSet<string>>(StringComparer.Ordinal);
+            var liveHistoryOptions = new Dictionary<string, HashSet<string>>(StringComparer.Ordinal);
             var historyOptions = new Dictionary<string, HashSet<string>>(StringComparer.Ordinal);
             var historicalHeals = new List<TurnUndeadChannelRoute>();
             var pathsByDonor = candidates.ToLookup(path => path.Donor);
@@ -624,17 +630,22 @@ namespace KingmakerGunslinger.TurnUndead
                 foreach (var heal in cohort.Where(row => !row.PositiveHarm))
                     foreach (var harm in harms.Where(row => row.Donor != heal.Donor && SamePermissions(heal.Donor, row.Donor)))
                     {
-                        // Exact registered roots establish possible saved identities. The
-                        // mutable native permissions on those roots govern current casts.
+                        var healRoots = CurrentRoots(heal);
+                        var harmRoots = CurrentRoots(harm);
+                        // Exact registered roots establish possible saved identities. Prefer a
+                        // pair whose original roots both survive over a dormant declaration.
                         if (heal.HasVerifiedDeclaredRoot(library) && harm.HasVerifiedDeclaredRoot(library))
                         {
                             AddOption(historyOptions, heal.ValidatedDonorGuid, harm.ValidatedDonorGuid);
                             AddOption(historyOptions, harm.ValidatedDonorGuid, heal.ValidatedDonorGuid);
+                            if (healRoots.Contains(HistoricalRoot(heal)) && harmRoots.Contains(HistoricalRoot(harm)))
+                            {
+                                AddOption(liveHistoryOptions, heal.ValidatedDonorGuid, harm.ValidatedDonorGuid);
+                                AddOption(liveHistoryOptions, harm.ValidatedDonorGuid, heal.ValidatedDonorGuid);
+                            }
                             historicalHeals.Add(heal);
                         }
 
-                        var healRoots = CurrentRoots(heal);
-                        var harmRoots = CurrentRoots(harm);
                         if (!healRoots.Any(left => harmRoots.Any(right => SamePermissions(left, right)))) continue;
                         AddOption(currentOptions, heal.ValidatedDonorGuid, harm.ValidatedDonorGuid);
                         AddOption(currentOptions, harm.ValidatedDonorGuid, heal.ValidatedDonorGuid);
@@ -648,6 +659,9 @@ namespace KingmakerGunslinger.TurnUndead
                 return options[partner].Count == 1 ? partner : null;
             }
 
+            string HistoricalPartner(string heal) =>
+                UniquePartner(liveHistoryOptions, heal) ?? UniquePartner(historyOptions, heal);
+
             var healRows = registry.Where(row => !row.PositiveHarm && currentOptions.ContainsKey(row.ValidatedDonorGuid));
             foreach (string heal in healRows.Select(row => row.ValidatedDonorGuid).Distinct())
             {
@@ -657,7 +671,7 @@ namespace KingmakerGunslinger.TurnUndead
 
             foreach (var heal in historicalHeals)
             {
-                string harm = UniquePartner(historyOptions, heal.ValidatedDonorGuid);
+                string harm = HistoricalPartner(heal.ValidatedDonorGuid);
                 if (harm == null || pairs.ContainsKey(heal.ValidatedDonorGuid) || pairs.ContainsKey(harm)) continue;
                 // A unique, verified role association can retain the shared identity
                 // through the exact surviving heal root. Every cast still checks its own root.
@@ -669,7 +683,7 @@ namespace KingmakerGunslinger.TurnUndead
             foreach (var heal in historicalHeals)
             {
                 var wrapper = HistoricalRoot(heal);
-                string harm = UniquePartner(historyOptions, heal.ValidatedDonorGuid);
+                string harm = HistoricalPartner(heal.ValidatedDonorGuid);
                 if (wrapper == null || harm == null ||
                     pairs.TryGetValue(heal.ValidatedDonorGuid, out var pair) && pair.Harm == harm) continue;
                 foreach (var path in pathsByDonor[heal.Donor].Where(path => path.OwnWrappers.Contains(wrapper)))
@@ -899,11 +913,14 @@ namespace KingmakerGunslinger.TurnUndead
             var payer = new TurnUndeadChannelRoute(null, harm, null, null);
             if (harm == null || !TryAdmitDonor(library, payer, stockContracts))
             {
-                // The released child belongs to the original Extra wrapper. Its verified
-                // heal member may supply the construction contract even if harm cannot pay.
-                payer = candidates.FirstOrDefault(path =>
-                    path.ValidatedDonorGuid == TurnUndeadSourceCatalog.PaladinExtraHealGuid &&
-                    path.Payment.RequiredResource == pool && path.OwnWrappers.Contains(originalWrapper));
+                // A registered acquired wrapper that still owns Extra heal can support the
+                // released child on the current or original parent after harm loses payment.
+                payer = candidates.Where(path =>
+                        path.ValidatedDonorGuid == TurnUndeadSourceCatalog.PaladinExtraHealGuid &&
+                        path.Payment.RequiredResource == pool &&
+                        (path.OwnWrappers.Contains(harm?.Parent) || path.OwnWrappers.Contains(originalWrapper) ||
+                            path.OwnWrappers.Contains(path.Donor.Parent)))
+                    .OrderByDescending(path => path.OwnWrappers.Contains(harm?.Parent)).FirstOrDefault();
             }
 
             if (payer == null)

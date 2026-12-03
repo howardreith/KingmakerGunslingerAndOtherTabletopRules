@@ -94,7 +94,8 @@ namespace KmgLoaderCompatHarness
         {
             SilenceArea();
             Game.Instance.IsPaused = true;
-            bool unrelated = mode == "provider-v12-unrelated-root";
+            bool bothRoots = mode == "provider-v14-unrelated-root-with-direct";
+            bool unrelated = mode == "provider-v12-unrelated-root" || bothRoots;
             bool newControl = mode.StartsWith("provider-v11-", StringComparison.Ordinal) || unrelated;
             var owner = newControl ? Game.Instance.Player.MainCharacter.Value :
                 FinalCaster("ReplacementAfterMalformedSibling", Alignment.TrueNeutral);
@@ -146,6 +147,47 @@ namespace KmgLoaderCompatHarness
                 (bool?)row["selection"]["selected"] != true || action?.IsAvailableForCast != true)
             {
                 problems.Add("The malformed sibling suppressed the admitted replacement wrapper.");
+                yield break;
+            }
+            if (bothRoots)
+            {
+                var direct = owner.Descriptor.Abilities.GetAbility(heal);
+                if (direct == null)
+                {
+                    problems.Add("The exact native donor is missing from the direct grant.");
+                    yield break;
+                }
+                var roots = new[] { (Hide: direct, Cast: learned, Key: "wrapped"), (Hide: learned, Cast: direct, Key: "direct") };
+                foreach (var root in roots)
+                {
+                    bool wasHidden = root.Hide.Hidden;
+                    try
+                    {
+                        root.Hide.Hidden = true;
+                        var alternatives = new JArray();
+                        foreach (var step in ObserveTurnChoices(owner, pool, alternatives, reselect: true)) yield return step;
+                        row[root.Key + "Choices"] = alternatives;
+                        var visible = alternatives.Count == 1 ? Blueprint<BlueprintAbility>((string)alternatives[0]["ability"]) : null;
+                        bool wrapped = root.Cast == learned;
+                        if (visible == null || (wrapped ? visible.Parent != wrapper : visible.Parent != null))
+                        {
+                            problems.Add("The other native grant did not provide exactly one correct Turn choice.");
+                            yield break;
+                        }
+                        var usable = wrapped ? new AbilityData(learned.Data, visible) : AcquiredDonor(owner, visible);
+                        if (usable?.IsAvailableForCast != true)
+                        {
+                            problems.Add("The remaining root could not cast its Turn action.");
+                            yield break;
+                        }
+                        var witness = SpawnNative(Skeleton, "ReplacementRoot" + root.Key, NearCaster(owner, 3f, 0f));
+                        yield return null;
+                        var dc = EffectiveChannelDc(wrapped ? new AbilityData(learned.Data, heal) : direct.Data);
+                        foreach (var step in CastAndRecordDc(owner, usable, witness, dc, pool, row, root.Key + "Cast", 1))
+                            yield return step;
+                    }
+                    finally { root.Hide.Hidden = wasHidden; }
+                }
                 yield break;
             }
             var target = SpawnNative(Skeleton, "ReplacementWrapperTarget", NearCaster(owner, 3f, 0f));
