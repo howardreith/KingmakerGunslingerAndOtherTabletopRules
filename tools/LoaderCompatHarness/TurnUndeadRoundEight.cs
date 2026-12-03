@@ -570,9 +570,11 @@ namespace KmgLoaderCompatHarness
             var nativeBlueprint = Blueprint<BlueprintAbility>(mode == "provider-v8-stock-affordable" ?
                 TurnChannelFixture.ClericHarm : contract.Donor);
             var donor = AcquiredDonor(hero, nativeBlueprint);
-            if (mode == "provider-v9-later-wrapper-read" || mode == "provider-v10-promoted-wrapper-read" || unplaced)
+            if (extraUnparented || mode == "provider-v9-later-wrapper-read" || mode == "provider-v10-promoted-wrapper-read" || unplaced)
             {
                 var originalWrapper = hero.Descriptor.Abilities.GetAbility(contract.Parent);
+                if (extraUnparented && contract.Parent.GetComponent<AbilityVariants>()?.Variants?.Contains(nativeBlueprint) != true)
+                    originalWrapper = null;
                 donor = originalWrapper == null ? null : new AbilityData(originalWrapper.Data, nativeBlueprint);
                 row["nativeWitnessWrapper"] = donor?.Fact?.Blueprint?.AssetGuid;
             }
