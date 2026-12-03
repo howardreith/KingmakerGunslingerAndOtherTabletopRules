@@ -154,7 +154,8 @@ namespace KingmakerGunslinger.RuntimeTesting
                     ["actualInstance"]=actualControllers[index]==null ? 0 : System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(actualControllers[index]),
                     ["same"]=_activeControllers!=null && ReferenceEquals(actualControllers[index],_activeControllers[index]) })) };
             }
-            internal Cleanup2NativeDefaultScope(RuntimeTestRunner runner,ExpandedSummoningCorrectionFixture fixture,string purpose)
+            internal Cleanup2NativeDefaultScope(RuntimeTestRunner runner, ExpandedSummoningCorrectionFixture fixture,
+                string purpose, Func<bool> sourceContext = null)
             {
                 _runner=runner;_game=Game.Instance;_purpose=purpose;
                 _kytonFixture=runner._kytonProfileRequiresOwnedWorld ? fixture : null;
@@ -174,7 +175,8 @@ namespace KingmakerGunslinger.RuntimeTesting
                     ["immediateBoundary"]=ImmediateBoundary(_game),
                     ["kytonSourceContext"]=_kytonFixture == null ||
                         (KytonFixtureWorldCurrent(_kytonFixture) && KytonRecoveryInputAvailable(_game) &&
-                            ((_kytonFixture.ComparisonTeardownModeCurrent ?? _kytonFixture.SharedRecoveryModeCurrent)?.Invoke() ?? false)) };
+                            ((sourceContext ?? _kytonFixture.ComparisonTeardownModeCurrent ??
+                                _kytonFixture.SharedRecoveryModeCurrent)?.Invoke() ?? false)) };
                 bool admitted=admission.Properties().All(value=>(bool)value.Value);
                 admission["mode"]=_game.CurrentMode.ToString();
                 admission["controller"]=_game.ControllerMode.ToString();
@@ -335,19 +337,22 @@ namespace KingmakerGunslinger.RuntimeTesting
                 if (_kytonFixture == null || !KytonFixtureWorldCurrent(_kytonFixture) ||
                     _clock.Pulses != _manualPulses || !ImmediateBoundary(_game) ||
                     !KytonLeaseInputCurrent) return false;
-                if (!NativeIntakeModeCurrent())
+                bool PhaseContextReturnedAfterPop() => _ownedModeWithdrawn &&
+                    ((_kytonFixture.ComparisonTeardownModeCurrent ?? _kytonFixture.SharedRecoveryModeCurrent)?.Invoke() ?? false);
+                if (!NativeIntakeModeCurrent() && !PhaseContextReturnedAfterPop())
                 {
                     if (_ownedModeWithdrawn || !NativeRollbackAllowed() || !RestoreNativeMode()) return false;
                 }
-                if (!KytonOriginalContextCurrent) return false;
+                if (!KytonOriginalContextCurrent && !PhaseContextReturnedAfterPop()) return false;
                 if (!_closed) ReleaseLocalLease();
                 _kytonFixture.TeardownNativeModeCurrent = null;
                 return true;
             }
         }
 
-        private Cleanup2NativeDefaultScope Cleanup2EnterNativeDefault(ExpandedSummoningCorrectionFixture fixture,string purpose)
-        { return new Cleanup2NativeDefaultScope(this,fixture,purpose); }
+        private Cleanup2NativeDefaultScope Cleanup2EnterNativeDefault(ExpandedSummoningCorrectionFixture fixture,
+            string purpose, Func<bool> sourceContext = null)
+        { return new Cleanup2NativeDefaultScope(this, fixture, purpose, sourceContext); }
 
         private IEnumerable<int> ReviewSummonCleanup2ElementalPresentation(ExpandedSummoningCorrectionFixture fixture,Spellbook book)
         {

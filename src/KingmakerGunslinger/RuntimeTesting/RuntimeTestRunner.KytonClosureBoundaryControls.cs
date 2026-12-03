@@ -25,6 +25,8 @@ namespace KingmakerGunslinger.RuntimeTesting
     {
         private Func<bool> _kytonReleaseControlUi;
         private Action _kytonReleaseIntakeDialogAtTerminal;
+        private Action _kytonReleaseIdleDialogObserver;
+        private Action _kytonReleaseTransientDialog;
         private readonly JArray _kytonIdleDialogObservations = new JArray();
         private string _kytonLastIdleDialogObservation;
         private Action _kytonQueueInputRelease;
@@ -155,6 +157,8 @@ namespace KingmakerGunslinger.RuntimeTesting
 
         private static Action _kytonPhaseActivateReturned;
         private static void KytonPhaseActivateReturned() => _kytonPhaseActivateReturned?.Invoke();
+        private static Action<Game> _kytonPhasePauseWrite;
+        private static void KytonPhasePauseWrite(Game __instance) => _kytonPhasePauseWrite?.Invoke(__instance);
         private static Action<EntityCreationController> _kytonPhaseCreatorEntered;
         private static void KytonPhaseCreatorEntered(EntityCreationController __instance) => _kytonPhaseCreatorEntered?.Invoke(__instance);
 
@@ -165,40 +169,49 @@ namespace KingmakerGunslinger.RuntimeTesting
             var foreign = new ClickWithSelectedAbilityHandler();
             var activate = game.TurnBasedCombatController.GetType().GetMethod("Activate", Cleanup2Fields, null, Type.EmptyTypes, null);
             var creatorTick = typeof(EntityCreationController).GetMethod(nameof(EntityCreationController.Tick));
+            var pauseSetter = typeof(Game).GetProperty(nameof(Game.IsPaused), Cleanup2Fields).GetSetMethod(true);
             var flags = BindingFlags.Static | BindingFlags.NonPublic;
             var hook = HarmonyInstance.Create("KMG.KytonPhaseActivation." + _request.RunId);
-            GameMode[] pauseStack = null;
-            int activations = 0, creatorEntries = 0;
+            GameMode[] stack = null;
+            bool capturedPause = false;
+            int activations = 0, creatorEntries = 0, pauseWrites = 0;
             _kytonPhaseActivateReturned = () =>
             {
                 activations++;
                 SetExactProperty(game, nameof(Game.SelectedAbilityHandler), foreign);
-                game.IsPaused = true;
-                pauseStack = KytonModeStack(game).ToArray();
+                capturedPause = game.IsPaused;
+                stack = KytonModeStack(game).ToArray();
             };
+            _kytonPhasePauseWrite = observed => { if (ReferenceEquals(observed, game) && activations > 0) pauseWrites++; };
             _kytonPhaseCreatorEntered = observed => { if (ReferenceEquals(observed, game.EntityCreator)) creatorEntries++; };
             try
             {
                 hook.Patch(activate, null, new HarmonyMethod(typeof(RuntimeTestRunner).GetMethod(nameof(KytonPhaseActivateReturned), flags)), null);
                 hook.Patch(creatorTick, new HarmonyMethod(typeof(RuntimeTestRunner).GetMethod(nameof(KytonPhaseCreatorEntered), flags)), null, null);
+                hook.Patch(pauseSetter, new HarmonyMethod(typeof(RuntimeTestRunner).GetMethod(nameof(KytonPhasePauseWrite), flags)), null, null);
                 return step();
             }
             finally
             {
                 _kytonPhaseActivateReturned = null;
                 _kytonPhaseCreatorEntered = null;
+                _kytonPhasePauseWrite = null;
                 try { hook.Unpatch(activate, HarmonyPatchType.Postfix, hook.Id); }
-                finally { hook.Unpatch(creatorTick, HarmonyPatchType.Prefix, hook.Id); }
-                bool held = pauseStack != null && game.IsPaused && KytonModeStack(game).SequenceEqual(pauseStack) &&
+                finally
+                {
+                    try { hook.Unpatch(creatorTick, HarmonyPatchType.Prefix, hook.Id); }
+                    finally { hook.Unpatch(pauseSetter, HarmonyPatchType.Prefix, hook.Id); }
+                }
+                bool held = stack != null && game.IsPaused == capturedPause && KytonModeStack(game).SequenceEqual(stack) &&
                     ReferenceEquals(game.SelectedAbilityHandler, foreign) && fixture.Hostile == null;
-                Sprint25Check("kyton-phase-activation-setup-refused", held && activations == 1 && creatorEntries == 0,
+                Sprint25Check("kyton-phase-activation-setup-refused", held && activations == 1 && creatorEntries == 0 && pauseWrites == 0,
                     new JObject { ["actualActivationReturns"] = activations, ["creatorEntries"] = creatorEntries,
-                        ["foreignPauseAndInputPreserved"] = held, ["targetNeverAcquired"] = fixture.Hostile == null },
+                        ["pauseSetterCallsAfterActivation"] = pauseWrites, ["foreignInputAndNativePausePreserved"] = held,
+                        ["targetNeverAcquired"] = fixture.Hostile == null },
                     "The ordinary phase step makes no native creation or pause write after its activation changes custody.");
-                if (pauseStack != null)
+                if (stack != null)
                     _kytonAfterBlockedRecoveryPoll = () =>
                     {
-                        if (game.IsPaused && KytonModeStack(game).SequenceEqual(pauseStack)) game.IsPaused = false;
                         if (ReferenceEquals(game.SelectedAbilityHandler, foreign))
                             SetExactProperty(game, nameof(Game.SelectedAbilityHandler), handler);
                     };
@@ -250,14 +263,57 @@ namespace KingmakerGunslinger.RuntimeTesting
             };
         }
 
+
+        private void ObserveKytonIdleDialogNativeExit(Game game)
+        {
+            var method = typeof(Game).GetMethod(nameof(Game.StopMode));
+            var callback = typeof(RuntimeTestRunner).GetMethod(nameof(KytonModeCallback), BindingFlags.Static | BindingFlags.NonPublic);
+            var hook = HarmonyInstance.Create("KMG.KytonObserveIdleStop." + _request.RunId);
+            var exits = new JArray();
+            _kytonModeCallback = (seen, mode) =>
+            {
+                if (!ReferenceEquals(game, seen) || mode != GameModeType.Dialog || exits.Count >= 8) return;
+                var callers = new System.Diagnostics.StackTrace().GetFrames().Select(frame => {
+                    var member = frame.GetMethod();
+                    return member.DeclaringType?.FullName + "." + member.Name;
+                });
+                exits.Add(new JObject { ["frame"] = Time.frameCount, ["nativeDialogPresent"] = game.DialogController.Dialog != null,
+                    ["callers"] = new JArray(callers) });
+                RuntimeTestResultWriter.WriteAtomic(Path.Combine(_request.EvidenceDirectory, "kyton-idle-dialog-exit.json"),
+                    exits.ToString(Newtonsoft.Json.Formatting.Indented));
+            };
+            _kytonReleaseIdleDialogObserver = () =>
+            {
+                _kytonModeCallback = null;
+                hook.Unpatch(method, HarmonyPatchType.Prefix, hook.Id);
+                _kytonReleaseIdleDialogObserver = null;
+            };
+            hook.Patch(method, new HarmonyMethod(callback), null, null);
+        }
+
         private static Action<Game, GameModeType> _kytonModeCallback;
         private static void KytonModeCallback(Game __instance, GameModeType __0) => _kytonModeCallback?.Invoke(__instance, __0);
 
         private IEnumerable<int> ReviewKytonNativeLeaseBoundary(ExpandedSummoningCorrectionFixture fixture, string phase)
         {
             var game = fixture.IntakeGame;
-            if (game.CurrentMode != GameModeType.Dialog)
-                throw new InvalidOperationException("This native lease control requires the already admitted idle Dialog context.");
+            if (!CanUseKytonFixtureWorld(fixture))
+                throw new InvalidOperationException("The fixture is no longer admitted before entering its test-owned native Dialog.");
+            var originalStack = KytonModeStack(game).ToArray();
+            var originalInput = game.SelectedAbilityHandler;
+            ArmKytonIdleDialogAtIntake(game);
+            var dialogStack = KytonModeStack(game).ToArray();
+            var dialogContext = Cleanup2NativeDefaultScope.CaptureSharedMode(game,
+                () => Cleanup2NoNarrativeOverlay(record: false), out _);
+            _kytonReleaseTransientDialog = () =>
+            {
+                if (!KytonFixtureWorldCurrent(fixture) || !dialogContext())
+                    throw new InvalidOperationException("The exact transient native Dialog is not eligible for local release.");
+                game.StopMode(GameModeType.Dialog);
+                if (!KytonModeStack(game).SequenceEqual(originalStack) || !ReferenceEquals(game.SelectedAbilityHandler, originalInput))
+                    throw new InvalidOperationException("The original shared context did not return after the test Dialog.");
+                _kytonReleaseTransientDialog = null;
+            };
             if (KytonCleanupControl == "overhaul-lease-modal-intake")
             {
                 var modal = TeleportationConfirmationSurface.Available();
@@ -282,25 +338,29 @@ namespace KingmakerGunslinger.RuntimeTesting
                 try
                 {
                     hook.Patch(start, new HarmonyMethod(observe), null, null);
-                    using (var lease = Cleanup2EnterNativeDefault(fixture, phase)) { }
+                        using (var lease = Cleanup2EnterNativeDefault(fixture, phase, dialogContext)) { }
                 }
                 finally
                 {
                     _kytonModeCallback = null;
                     hook.Unpatch(start, HarmonyPatchType.Prefix, hook.Id);
-                    _kytonAfterBlockedRecoveryPoll = () =>
+                    try
                     {
-                        bool held = modal.Shown && modal.Owns(owner) && KytonModeStack(game).SequenceEqual(stack);
+                        bool held = modal.Shown && modal.Owns(owner) && KytonModeStack(game).SequenceEqual(dialogStack);
                         Sprint25Check("kyton-lease-modal-before-push", held && nativePushes == 0,
                             new JObject { ["nativePushes"] = nativePushes, ["modalAndStackPreserved"] = held },
                             "The real lease entry refuses an occupied native modal before calling StartMode.");
+                    }
+                    finally
+                    {
                         readyToRelease = true;
                         TryReleaseKytonControlUi();
-                    };
+                        _kytonReleaseTransientDialog?.Invoke();
+                    }
                 }
                 yield break;
             }
-            using (var lease = Cleanup2EnterNativeDefault(fixture, phase))
+            using (var lease = Cleanup2EnterNativeDefault(fixture, phase, dialogContext))
             {
                 fixture.KytonIteratorAtCleanupControl = true;
                 yield return 0;
@@ -345,6 +405,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                             ["withdrawnWhileInputPending"] = held },
                         "The real native pop occurs once. The changed input remains and the lease stays pending until its exact controllers return.");
                     restoreInput?.Invoke();
+                    _kytonReleaseTransientDialog?.Invoke();
                 };
             };
         }

@@ -425,11 +425,11 @@ namespace KingmakerGunslinger.RuntimeTesting
                             _kytonProfileResetContext = _kytonComparisonMode.ContextCurrentForRecovery;
                         else if (ExpandedSummoningNativeProfilePolicy.UsesKytonFixtureTeardown(reviewPhase))
                         {
-                            if (KytonCleanupControl == "overhaul-idle-dialog-intake" ||
-                                KytonCleanupControl == "overhaul-lease-modal-intake" ||
-                                KytonCleanupControl == "overhaul-lease-pop-input" ||
-                                KytonCleanupControl == "overhaul-pushed-modal")
+                            if (KytonCleanupControl == "overhaul-idle-dialog-intake")
+                            {
+                                ObserveKytonIdleDialogNativeExit(game);
                                 ArmKytonIdleDialogAtIntake(game);
+                            }
                             _kytonSharedStartupMode = Cleanup2NativeDefaultScope.CaptureSharedMode(game,
                                 () => Cleanup2NoNarrativeOverlay(record: false), out _kytonSharedStartupInput,
                                 KytonCleanupControl == "overhaul-idle-dialog-intake" ? ObserveKytonSharedIntakeOwnership : (Action<JObject>)null);
@@ -1024,6 +1024,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                 bool preDispatch = !_kytonProfileLoadDispatched;
                 Attempt("control-owned UI", () => TryReleaseKytonControlUi());
                 Attempt("control-owned intake Dialog", () => _kytonReleaseIntakeDialogAtTerminal?.Invoke());
+                Attempt("idle Dialog observer", () => _kytonReleaseIdleDialogObserver?.Invoke());
                 bool recoveryPending = _kytonResetPending || _kytonDeferredModeFixture != null ||
                     _kytonNativeDefaultRecovery != null || _kytonQueuedRetirement != null || _kytonReleaseControlUi != null;
                 bool mayRetirePreset = false;
