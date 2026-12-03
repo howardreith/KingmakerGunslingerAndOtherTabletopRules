@@ -27,7 +27,10 @@ namespace KingmakerGunslinger.RuntimeTesting
             bool motion = phase == ExpandedSummoningNativeProfilePolicy.Sprint39OverhaulMotionPhase;
             string cleanupControl = RuntimeTestRequestParser.KytonCleanupControl(_request, phase);
             bool unwindControl = cleanupControl == "overhaul-unwind-replacement";
-            bool interleaseControl = cleanupControl == "overhaul-interlease-replacement";
+            bool interleaseDisposal = cleanupControl == "overhaul-interlease-replacement" ||
+                cleanupControl == "overhaul-interlease-mode";
+            bool interleasePulse = cleanupControl == "overhaul-interlease-input" ||
+                cleanupControl == "overhaul-interlease-same-context";
             if (!IsSprint32Review || !_request.ExitAfterCompletion || !ReferenceEquals(fixture, _sprint25Fixture) ||
                 fixture?.Scene == null || fixture.Caster == null || _context.FeatureModules.Active.ExpandedSummoning == off)
                 throw new InvalidOperationException("Exact fresh overhaul fixture and actual startup module state required.");
@@ -35,7 +38,7 @@ namespace KingmakerGunslinger.RuntimeTesting
             var owned = new List<UnitEntityData>();
             string[] keys = off ? new[] { "nalfeshnee", "glabrezu", "vrock", "hezrou", "bone-devil" } :
                 unwindControl ? new[] { "lillend-azata" } :
-                interleaseControl ? new[] { "glabrezu" } :
+                interleaseDisposal || interleasePulse ? new[] { "glabrezu" } :
                 motion ? new[] { "glabrezu", "vrock", "babau", "hezrou", "barbed-devil", "bone-devil", "lillend-azata" } : new[] { "nalfeshnee" };
             try
             {
@@ -210,7 +213,11 @@ namespace KingmakerGunslinger.RuntimeTesting
                     else DisposeExpandedSummoningUnits(fixture.Created, new[] { owner });
                     for (int frame = 0; frame < 8; frame++)
                     {
-                        if (interleaseControl && frame == 0) fixture.KytonIteratorAtCleanupControl = true;
+                        if (frame == 0)
+                        {
+                            if (interleaseDisposal) fixture.KytonIteratorAtCleanupControl = true;
+                            if (interleasePulse) fixture.KytonSharedPulseControlReady = true;
+                        }
                         yield return 0;
                     }
                 }

@@ -150,7 +150,8 @@ namespace KingmakerGunslinger.RuntimeTesting
         private void RequireKytonPulseBoundary(string boundary, bool pulseModeCurrent)
         {
             RequireKytonProfileWorld(boundary);
-            if (pulseModeCurrent && (_kytonPulseInputCurrent?.Invoke() ?? true)) return;
+            var inputCurrent = _kytonPulseInputCurrent ?? _sprint25Fixture?.SharedPulseInputCurrent;
+            if (pulseModeCurrent && (inputCurrent?.Invoke() ?? true)) return;
             _kytonObservationRefusal = boundary + (pulseModeCurrent ? " (manual pulse input)" : " (manual pulse mode)");
             throw new KytonProfileWorldRefused(_kytonObservationRefusal);
         }

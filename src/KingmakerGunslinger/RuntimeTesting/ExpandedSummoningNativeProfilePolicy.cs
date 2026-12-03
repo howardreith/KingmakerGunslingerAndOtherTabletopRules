@@ -527,7 +527,9 @@ namespace KingmakerGunslinger.RuntimeTesting
                     control == "shared-setup-replacement" || control == "shared-advance-replacement" || control == "shared-lease-contact" || control == "shared-mode-contact") ||
                  phase == Sprint39OverhaulMotionPhase &&
                     (control == "overhaul-residual-ownership" || control == "overhaul-unwind-replacement" ||
-                     control == "overhaul-interlease-replacement"));
+                     control == "overhaul-interlease-replacement" || control == "overhaul-interlease-mode" ||
+                     control == "overhaul-interlease-input" || control == "overhaul-first-pulse-input" ||
+                     control == "overhaul-interlease-same-context"));
         }
 
         internal sealed class KytonComparisonOwnership

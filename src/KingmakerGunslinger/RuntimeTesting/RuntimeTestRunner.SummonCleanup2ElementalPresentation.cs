@@ -67,7 +67,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                     !(bool)typeof(Game).GetField("m_SwitchingModes",Cleanup2Fields).GetValue(game) &&
                     ((System.Collections.ICollection)typeof(Game).GetField("m_BeforeTickActions",Cleanup2Fields).GetValue(game)).Count==0;
             }
-            internal static Func<bool> CaptureSharedMode(Game game)
+            internal static Func<bool> CaptureSharedMode(Game game, out Func<bool> pulseInputCurrent)
             {
                 var stack = (Stack<GameMode>)Modes.GetValue(game);
                 var before = stack.ToArray();
@@ -75,12 +75,14 @@ namespace KingmakerGunslinger.RuntimeTesting
                 var controllers = Controllers(game);
                 var narrative = game.DialogController;
                 var dialog = narrative?.Dialog;
-                return () => ReferenceEquals(Game.Instance, game) &&
-                    ReferenceEquals(Modes.GetValue(game), stack) && stack.SequenceEqual(before) &&
-                    ((int[])Counts.GetValue(game)).SequenceEqual(counts) &&
+                bool InputCurrent() => ReferenceEquals(Game.Instance, game) &&
                     Controllers(game).Zip(controllers, (current, prior) => ReferenceEquals(current, prior)).All(same => same) &&
                     ReferenceEquals(game.DialogController, narrative) && ReferenceEquals(game.DialogController?.Dialog, dialog) &&
-                    ImmediateBoundary(game) && KytonRecoveryInputAvailable(game);
+                    KytonRecoveryInputAvailable(game);
+                pulseInputCurrent = InputCurrent;
+                return () => InputCurrent() && ReferenceEquals(Modes.GetValue(game), stack) &&
+                    stack.SequenceEqual(before) && ((int[])Counts.GetValue(game)).SequenceEqual(counts) &&
+                    ImmediateBoundary(game);
             }
 
             private Stack<GameMode> Stack { get { return (Stack<GameMode>)Modes.GetValue(_game); } }

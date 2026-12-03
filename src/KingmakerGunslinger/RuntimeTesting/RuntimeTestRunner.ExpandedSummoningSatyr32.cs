@@ -98,7 +98,15 @@ namespace KingmakerGunslinger.RuntimeTesting
                 SettingsRoot.Instance.EnableTurnBasedMode.CurrentValue = false;
                 Game.Instance.TurnBasedCombatController.Activate(); Game.Instance.IsPaused = false;
                 if (fixture.OwnedSummonCapture != null && _kytonComparisonMode == null)
-                    fixture.SharedRecoveryModeCurrent = Cleanup2NativeDefaultScope.CaptureSharedMode(fixture.IntakeGame);
+                {
+                    fixture.SharedRecoveryModeCurrent = Cleanup2NativeDefaultScope.CaptureSharedMode(fixture.IntakeGame,
+                        out fixture.SharedPulseInputCurrent);
+                    if (KytonCleanupControl == "overhaul-first-pulse-input")
+                    {
+                        fixture.KytonSharedPulseControlReady = true;
+                        yield return 0;
+                    }
+                }
                 foreach (int frame in ReviewSprint32Core(fixture)) yield return frame;
             }
             finally
@@ -151,6 +159,8 @@ namespace KingmakerGunslinger.RuntimeTesting
                     !_kytonNativeDefaultRecovery.KytonOriginalContextCurrent)) return false;
             fixture.RestoreSprint32Settings?.Invoke();
             fixture.RestoreSprint32Settings = null;
+            fixture.SharedRecoveryModeCurrent = null;
+            fixture.SharedPulseInputCurrent = null;
             return true;
         }
 

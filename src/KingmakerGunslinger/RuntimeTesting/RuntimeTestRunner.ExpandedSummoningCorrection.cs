@@ -95,6 +95,8 @@ namespace KingmakerGunslinger.RuntimeTesting
             internal Action RestoreSprint32Settings;
             internal Func<bool> TeardownNativeModeCurrent;
             internal Func<bool> SharedRecoveryModeCurrent;
+            internal Func<bool> SharedPulseInputCurrent;
+            internal bool KytonSharedPulseControlReady;
             internal Func<bool> RestoreKytonControlIntake;
             internal UnitEntityData Sprint32GroupedAnchor;
             internal UnitEntityData InfernalMotionOwner;
@@ -583,7 +585,7 @@ namespace KingmakerGunslinger.RuntimeTesting
         private static bool CanUseKytonFixtureWorld(ExpandedSummoningCorrectionFixture fixture)
         {
             if (!fixture.DestroyerOwnershipLost && KytonFixtureWorldCurrent(fixture) &&
-                (fixture.TeardownNativeModeCurrent?.Invoke() ?? true)) return true;
+                ((fixture.TeardownNativeModeCurrent ?? fixture.SharedRecoveryModeCurrent)?.Invoke() ?? true)) return true;
             fixture.DestroyerOwnershipLost = true;
             return false;
         }
