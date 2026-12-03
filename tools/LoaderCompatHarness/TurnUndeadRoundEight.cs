@@ -214,10 +214,25 @@ namespace KmgLoaderCompatHarness
 
         private IEnumerable<object> RoundEightProvider()
         {
+            if (mode == "provider-v22-unlisted-api-secondary-direct-heal-prepare") return PrepareArchivedHealSave();
             if (mode == "provider-v8-base-text") return CotwRegistrationBoundary();
             if (mode == "provider-v8-wrapper-ownership") return ObserveWrapperOwnership();
             if (mode.EndsWith("-write", StringComparison.Ordinal)) return WriteRoundEightPin();
             return ReadRoundEightPin();
+        }
+
+        private IEnumerable<object> PrepareArchivedHealSave()
+        {
+            Game game = Game.Instance;
+            bool paused = game.IsPaused;
+            try
+            {
+                foreach (var step in ReadRoundEightPin()) yield return step;
+            }
+            finally { game.IsPaused = paused; }
+            for (int frame = 0; frame < 30 && game.IsPaused != paused; frame++) yield return null;
+            if (result["roundEightRead"] is JObject row)
+                row["pauseRestored"] = game.IsPaused == paused;
         }
 
         private string DeriveWitnessForm(BlueprintAbility donorKey, BlueprintAbilityResource pool, BlueprintAbility wrapper)
