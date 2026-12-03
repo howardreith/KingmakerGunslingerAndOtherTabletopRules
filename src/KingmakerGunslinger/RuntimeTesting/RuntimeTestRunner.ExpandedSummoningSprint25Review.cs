@@ -282,22 +282,27 @@ namespace KingmakerGunslinger.RuntimeTesting
                                     ["replacementPreserved"] = held, ["recoveryState"] = clock.PulseModeRecoveryState },
                                     "The real recovery poll preserves the replacement and retains the native time obligation.");
                                 if (!held) throw new InvalidOperationException("The first recovery poll changed the substituted world.");
-                                // Now return world identity while a separate native Pause owns the same world.
-                                game.IsPaused = true;
-                                var heldModes = modes.ToArray();
+                                // Return the world under the same mode stack with an
+                                // unoccupied but different native input handler.
+                                var originalHandler = game.SelectedAbilityHandler;
+                                var foreignHandler = new Kingmaker.Controllers.Clicks.Handlers.ClickWithSelectedAbilityHandler();
+                                SetExactProperty(game, nameof(Game.SelectedAbilityHandler), foreignHandler);
                                 main.SetValue(player, prior);
                                 _kytonAfterBlockedRecoveryPoll = () =>
                                 {
-                                    bool deferred = KytonFixtureWorldCurrent(fixture) && game.IsPaused &&
-                                        modes.SequenceEqual(heldModes) && clock.PulseModePending &&
+                                    bool foreignInputStillPresent = ReferenceEquals(game.SelectedAbilityHandler, foreignHandler);
+                                    bool deferred = KytonFixtureWorldCurrent(fixture) && modes.SequenceEqual(stackBefore) &&
+                                        foreignInputStillPresent && KytonRecoveryInputAvailable(game) && clock.PulseModePending &&
                                         ReferenceEquals(_kytonDeferredModeFixture, fixture);
                                     Sprint25Check("kyton-pulse-deltas-held-in-foreign-comparison-context", deferred,
                                         new JObject { ["worldCurrent"] = KytonFixtureWorldCurrent(fixture),
-                                            ["foreignPausePreserved"] = deferred,
+                                            ["originalStackUnchanged"] = modes.SequenceEqual(stackBefore),
+                                            ["unoccupiedForeignHandlerPreserved"] = foreignInputStillPresent && KytonRecoveryInputAvailable(game),
                                             ["pulseDeltasStillPending"] = clock.PulseModePending },
-                                        "The comparison remains foreign after the exact world returns, so the ordinary poll still defers captured deltas.");
-                                    if (game.IsPaused && modes.SequenceEqual(heldModes)) game.IsPaused = oldPause;
-                                };
+                                        "World and mode have returned. Only the exact comparison's input identity prevents restoration of native time.");
+                                    if (foreignInputStillPresent)
+                                        SetExactProperty(game, nameof(Game.SelectedAbilityHandler), originalHandler);
+                            };
                             };
                         }
                     }

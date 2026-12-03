@@ -670,8 +670,8 @@ namespace KingmakerGunslinger.RuntimeTesting
                     stageEvidence == _summoningProfileEvidence.ToString(Newtonsoft.Json.Formatting.None);
             });
             string resultPath = Path.Combine(_request.EvidenceDirectory, "runtime-result.json");
-            string resultBefore = null;
-            Observe("read terminal result before delivery", () => resultBefore = File.ReadAllText(resultPath));
+            byte[] resultBefore = null;
+            Observe("read terminal result before delivery", () => resultBefore = File.ReadAllBytes(resultPath));
             Observe("completion delivery", () => late?.Invoke());
             receipt["nativeLoadsAfterReplay"] = loads.Entries;
             receipt["entryCompletionsAfterReplay"] = _kytonEntryCompletionsAdmitted;
@@ -679,7 +679,7 @@ namespace KingmakerGunslinger.RuntimeTesting
             Observe("late native observer release", loads.Dispose);
             receipt["lateNativeObserverReleased"] = loads.Removed;
             Observe("verify unchanged terminal result", () => receipt["terminalBytesUnchanged"] =
-                resultBefore != null && File.ReadAllText(resultPath) == resultBefore);
+                resultBefore != null && File.ReadAllBytes(resultPath).SequenceEqual(resultBefore));
             string path = Path.Combine(_request.EvidenceDirectory, "kyton-late-entry.json");
             Observe("late entry receipt", () =>
             {
@@ -689,6 +689,8 @@ namespace KingmakerGunslinger.RuntimeTesting
                     if (File.Exists(path) || Directory.Exists(path))
                         throw new InvalidOperationException("The late receipt control requires an unused path.");
                     Directory.CreateDirectory(path);
+                    receipt["obstructedReceiptLeaf"] = Path.GetFileName(path);
+                    receipt["obstructionPresentBeforeWrite"] = Directory.Exists(path);
                 }
                 try { RuntimeTestResultWriter.WriteAtomic(path, receipt.ToString(Newtonsoft.Json.Formatting.Indented)); }
                 finally { if (obstruct) Directory.Delete(path); }
@@ -997,18 +999,43 @@ namespace KingmakerGunslinger.RuntimeTesting
                 string obstructed = KytonCleanupControl == "entry-terminal-marker-failure" ? marker :
                     KytonCleanupControl == "entry-summary-write-failure"
                         ? Path.Combine(_request.EvidenceDirectory, "runtime-summary.txt") : null;
-                if (obstructed != null)
-                {
-                    if (File.Exists(obstructed) || Directory.Exists(obstructed))
-                        throw new InvalidOperationException("The terminal write control needs an unused destination.");
-                    Directory.CreateDirectory(obstructed);
-                }
-                try { Complete(_summoningProfileResult); }
-                finally { if (obstructed != null) Directory.Delete(obstructed); }
+                if (obstructed == null) Complete(_summoningProfileResult);
+                else RunKytonTerminalWriteControl(obstructed);
                 if (_kytonLateLoadObservation != null && !KytonHoldsNativeEntry)
                     _context.ModEntry.OnUpdate += ObserveKytonEntryOnNextUpdate;
             }
             finally { _kytonFinalizing = false; }
+        }
+
+        private void RunKytonTerminalWriteControl(string obstructed)
+        {
+            if (File.Exists(obstructed) || Directory.Exists(obstructed))
+                throw new InvalidOperationException("The terminal write control needs an unused destination.");
+            string resultPath = Path.Combine(_request.EvidenceDirectory, "runtime-result.json");
+            bool unusedResult = !File.Exists(resultPath) && !Directory.Exists(resultPath);
+            Directory.CreateDirectory(obstructed);
+            try
+            {
+                Complete(_summoningProfileResult);
+                var receipt = new JObject {
+                    ["obstructedLeaf"] = Path.GetFileName(obstructed),
+                    ["obstructionHeldThroughPublication"] = Directory.Exists(obstructed),
+                    ["resultWasAbsent"] = unusedResult,
+                    ["structuredResultPresent"] = File.Exists(resultPath),
+                    ["fallbackResultFlushed"] = _kytonFallbackDelivered,
+                    ["normalResultFlushed"] = _kytonResultDelivered,
+                    ["terminalAttempts"] = _kytonTerminalAttempts };
+                try
+                {
+                    RuntimeTestResultWriter.WriteAtomic(Path.Combine(_request.EvidenceDirectory, "kyton-terminal-write-control.json"),
+                        receipt.ToString(Newtonsoft.Json.Formatting.Indented));
+                }
+                catch (Exception error)
+                {
+                    _context.Logger.Info("runtime-test", "kyton.terminal-write-observation-failed", error.ToString());
+                }
+            }
+            finally { Directory.Delete(obstructed); }
         }
 
         private void WriteKytonProfileEvidence(string report)
