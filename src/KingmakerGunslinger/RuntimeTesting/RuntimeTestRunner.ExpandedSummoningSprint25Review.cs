@@ -386,7 +386,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                 var receipt = fixture.CleanupReceipt;
                 var enclosing = _sprint25Rows.OfType<JObject>().LastOrDefault(row => (string)row["predicate"] == "fixture-restored");
                 bool diagnosed = receipt != null && !(bool)receipt["sceneExact"] &&
-                    ((string)receipt["extraSceneEntities"]).Contains(unrelated.UniqueId) &&
+                    receipt["extraSceneEntityIds"].Values<string>().Contains(unrelated.UniqueId, StringComparer.Ordinal) &&
                     enclosing?["passed"]?.Value<bool>() == false;
                 Sprint25Check("kyton-native-residual-ownership-control", ownedRetired && unrelatedSurvived && diagnosed,
                     new JObject { ["owned"] = owned.UniqueId, ["ownedRetired"] = ownedRetired,

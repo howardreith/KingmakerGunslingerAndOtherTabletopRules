@@ -427,6 +427,10 @@ namespace KingmakerGunslinger.RuntimeTesting
                 }
                 object[] sceneAfter = kyton ? SnapshotReferences(fixture.SceneEntities) : null;
                 bool sceneExact = !kyton || SameReferences(fixture.KytonSceneBefore, sceneAfter);
+                object[] missingScene = kyton ? fixture.KytonSceneBefore
+                    .Where(value => !ContainsReference(sceneAfter, value)).ToArray() : Array.Empty<object>();
+                object[] extraScene = kyton ? sceneAfter
+                    .Where(value => !ContainsReference(fixture.KytonSceneBefore, value)).ToArray() : Array.Empty<object>();
                 bool casterAbsent = fixture.Caster == null ||
                     (!ContainsReference(fixture.AllUnits, fixture.Caster) &&
                         (!kyton || !ContainsReference(sceneAfter, fixture.Caster)));
@@ -487,10 +491,10 @@ namespace KingmakerGunslinger.RuntimeTesting
                     ["casterAbsent"] = casterAbsent,
                     ["targetAbsent"] = targetAbsent,
                     ["sceneExact"] = sceneExact,
-                    ["missingSceneEntities"] = kyton ? DescribeExpandedSummoningReferences(
-                        fixture.KytonSceneBefore.Where(value => !ContainsReference(sceneAfter, value))) : "",
-                    ["extraSceneEntities"] = kyton ? DescribeExpandedSummoningReferences(
-                        sceneAfter.Where(value => !ContainsReference(fixture.KytonSceneBefore, value))) : "",
+                    ["missingSceneEntities"] = DescribeExpandedSummoningReferences(missingScene),
+                    ["extraSceneEntities"] = DescribeExpandedSummoningReferences(extraScene),
+                    ["missingSceneEntityIds"] = new JArray(missingScene.OfType<EntityDataBase>().Select(value => value.UniqueId)),
+                    ["extraSceneEntityIds"] = new JArray(extraScene.OfType<EntityDataBase>().Select(value => value.UniqueId)),
                     // A unit whose retirement was already attempted elsewhere and that is still present is an extra unit above.
                     ["retirementAttemptedElsewhere"] = new JArray(fixture.RetirementAttempted.Where(value => value != null)
                         .Select(value => (object)(value.UniqueId + ":destroyed=" + value.Destroyed)).ToArray())
