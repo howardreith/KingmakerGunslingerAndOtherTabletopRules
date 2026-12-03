@@ -46,7 +46,9 @@ namespace KingmakerGunslinger.RuntimeTesting
             try
             {
                 if (cleanupControl == "overhaul-residual-ownership" || cleanupControl == "overhaul-residual-callback" ||
-                    cleanupControl == "overhaul-residual-census" || cleanupControl == "overhaul-residual-setup-fault")
+                    cleanupControl == "overhaul-residual-census" || cleanupControl == "overhaul-residual-setup-fault" ||
+                    cleanupControl == "overhaul-residual-resume" || cleanupControl == "overhaul-residual-deferred-fault" ||
+                    cleanupControl == "overhaul-residual-queue" || cleanupControl == "overhaul-synchronous-census")
                 {
                     foreach (int frame in ReviewInfernalBodies34(fixture)) yield return frame;
                     yield break;
@@ -68,9 +70,11 @@ namespace KingmakerGunslinger.RuntimeTesting
                     }
                     else
                     {
-                        owner = cleanupControl == "overhaul-cast-input"
-                            ? ObserveKytonCastAcquisition(fixture, () => CastExpandedSummoningOwnTier(fixture, key))
-                            : CastExpandedSummoningOwnTier(fixture, key);
+                        if (cleanupControl == "overhaul-cast-input")
+                            owner = ObserveKytonCastAcquisition(fixture, () => CastExpandedSummoningOwnTier(fixture, key));
+                        else if (cleanupControl == "overhaul-placement-input")
+                            owner = ObserveKytonPlacement(fixture, () => CastExpandedSummoningOwnTier(fixture, key));
+                        else owner = CastExpandedSummoningOwnTier(fixture, key);
                         owned.Add(owner);
                         Sprint28SetBrainActivePreservingActions(owner, false);
                     }

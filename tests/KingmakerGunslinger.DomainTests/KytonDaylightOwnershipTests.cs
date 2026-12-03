@@ -299,7 +299,18 @@ namespace KingmakerGunslinger.DomainTests
                 ["iterator-mode-replacement"] = daylight,
                 ["iterator-modal-recovery"] = daylight,
                 ["iterator-targeting-recovery"] = daylight,
-                ["shared-mode-contact"] = shared
+                ["shared-mode-contact"] = shared,
+                ["first-area-outdoor-default"] = outdoor,
+                ["first-area-outdoor-empty-dialog"] = outdoor,
+                ["first-area-interior-dialog"] = ExpandedSummoningNativeProfilePolicy.TabletopS4KytonInteriorPhase,
+                ["iterator-narrative-progress-fault"] = daylight,
+                ["iterator-control-setting-input"] = daylight,
+                ["overhaul-lease-push-hand-equipment"] = overhaul,
+                ["overhaul-synchronous-census"] = overhaul,
+                ["overhaul-residual-queue"] = overhaul,
+                ["overhaul-residual-resume"] = overhaul,
+                ["overhaul-residual-deferred-fault"] = overhaul,
+                ["overhaul-placement-input"] = overhaul
             };
             foreach (var entry in phases)
             {

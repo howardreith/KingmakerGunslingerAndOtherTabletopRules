@@ -18,7 +18,7 @@ namespace KingmakerGunslinger.RuntimeTesting
 {
     internal sealed partial class RuntimeTestRunner
     {
-        private ExpandedSummoningNativeProfilePolicy.KytonComparisonOwnership CaptureKytonComparisonMode(string phase)
+        private ExpandedSummoningNativeProfilePolicy.KytonComparisonOwnership CaptureKytonComparisonMode(string phase, bool resetOnly = false)
         {
             if (!ExpandedSummoningNativeProfilePolicy.IsKytonComparison(phase)) return null;
             bool interior = phase == ExpandedSummoningNativeProfilePolicy.TabletopS4KytonInteriorPhase;
@@ -43,13 +43,15 @@ namespace KingmakerGunslinger.RuntimeTesting
             bool NarrativeCurrent(bool overlayAbsent) => NarrativeReferencesCurrent() &&
                 ExpandedSummoningNativeProfilePolicy.KytonNarrativeAdmitted(
                     phase, game.DialogController != null, game.DialogController?.Dialog?.AssetGuid, overlayAbsent);
-            _kytonPulseInputCurrent = () => InputCurrent() && NarrativeCurrent(interior || Cleanup2NoNarrativeOverlay());
+            if (!resetOnly)
+                _kytonPulseInputCurrent = () => InputCurrent() && NarrativeCurrent(interior || Cleanup2NoNarrativeOverlay());
             bool recordedIntake = false, recordedLoss = false;
             var ownership = new ExpandedSummoningNativeProfilePolicy.KytonComparisonOwnership(phase, boundary =>
             {
                 bool sameWorld = ReferenceEquals(Game.Instance, game) && ReferenceEquals(game.Player, player) &&
                     loadedArea != null && ReferenceEquals(game.State.LoadedAreaState, loadedArea) && game.CurrentlyLoadedArea?.AssetGuid == area;
-                bool sameAnchor = anchor != null && !anchor.Destroyed && scene != null && ReferenceEquals(anchor.HoldingState, scene) &&
+                bool sameAnchor = resetOnly ? KytonProfileWorldExact() :
+                    anchor != null && !anchor.Destroyed && scene != null && ReferenceEquals(anchor.HoldingState, scene) &&
                     player.Party.Any(unit => ReferenceEquals(unit, anchor)) &&
                     (_sprint25Fixture == null || ReferenceEquals(_sprint25Fixture.Scene, scene));
                 bool sameMode = before != null && before.Length > 0 && game.CurrentMode == expected && (interior || !game.IsPaused) &&
@@ -79,7 +81,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                 }
                 return owned;
             });
-            ownership.Require("intake");
+            if (!resetOnly) ownership.Require("intake");
             return ownership;
         }
 

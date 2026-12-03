@@ -13,6 +13,7 @@ using Kingmaker.PubSubSystem;
 using Kingmaker.UI;
 using Kingmaker.UI._ConsoleUI.DialogMessageBox;
 using Kingmaker.UI.SettingsUI;
+using Kingmaker.UnitLogic.Abilities;
 using Kingmaker.UnitLogic.Commands;
 using Kingmaker.UnitLogic.Commands.Base;
 using Kingmaker.Utility;
@@ -397,7 +398,7 @@ namespace KingmakerGunslinger.RuntimeTesting
             if (game.CurrentMode != GameModeType.Dialog || !CanUseKytonFixtureWorld(fixture))
                 throw new InvalidOperationException("The ordinary shared fixture did not bind its exact native Dialog.");
             var dialogStack = KytonModeStack(game).ToArray();
-            if (KytonCleanupControl == "overhaul-lease-push-input")
+            if (KytonCleanupControl == "overhaul-lease-push-input" || KytonCleanupControl == "overhaul-lease-push-hand-equipment")
             {
                 ObserveKytonLeasePush(fixture, phase);
                 yield break;
@@ -455,13 +456,20 @@ namespace KingmakerGunslinger.RuntimeTesting
             }
         }
 
+        private Action _kytonReleaseLeasePushObservers;
+
         private void ObserveKytonLeasePush(ExpandedSummoningCorrectionFixture fixture, string phase)
         {
             var game = fixture.IntakeGame;
-            var foreign = new ClickWithSelectedAbilityHandler();
+            string propertyName = KytonCleanupControl == "overhaul-lease-push-hand-equipment"
+                ? nameof(Game.HandsEquipmentController) : nameof(Game.SelectedAbilityHandler);
+            var property = typeof(Game).GetProperty(propertyName, Cleanup2Fields);
+            object foreign = propertyName == nameof(Game.HandsEquipmentController)
+                ? (object)new Kingmaker.Controllers.Units.UnitHandEquipmentController()
+                : new ClickWithSelectedAbilityHandler();
+            object native = null;
             var clock = _sprint25Clock;
-            var gateBefore = clock?.NativeDefaultGateSnapshot();
-            ClickWithSelectedAbilityHandler native = null;
+            JObject gateAtSubstitution = null;
             int pushes = 0, pops = 0, pauseWrites = 0;
             var start = typeof(Game).GetMethod(nameof(Game.StartMode));
             var stop = typeof(Game).GetMethod(nameof(Game.StopMode));
@@ -472,12 +480,27 @@ namespace KingmakerGunslinger.RuntimeTesting
             {
                 if (!ReferenceEquals(game, observed) || type != GameModeType.Default) return;
                 pushes++;
-                native = game.SelectedAbilityHandler;
-                SetExactProperty(game, nameof(Game.SelectedAbilityHandler), foreign);
+                native = property.GetValue(game, null);
+                gateAtSubstitution = clock?.NativeDefaultGateSnapshot();
+                SetExactProperty(game, propertyName, foreign);
             };
+            bool ForeignHeld() => pushes > 0 && ReferenceEquals(property.GetValue(game, null), foreign);
             _kytonModeCallback = (observed, type) =>
-            { if (ReferenceEquals(game, observed) && type == GameModeType.Default) pops++; };
-            _kytonPhasePauseWrite = observed => { if (ReferenceEquals(game, observed)) pauseWrites++; };
+            { if (ReferenceEquals(game, observed) && type == GameModeType.Default && ForeignHeld()) pops++; };
+            _kytonPhasePauseWrite = observed => { if (ReferenceEquals(game, observed) && ForeignHeld()) pauseWrites++; };
+            _kytonReleaseLeasePushObservers = () =>
+            {
+                _kytonModeCallback = null;
+                _kytonPhasePauseWrite = null;
+                _kytonObserveLeasePush = null;
+                try { hook.Unpatch(start, HarmonyPatchType.Postfix, hook.Id); }
+                finally
+                {
+                    try { hook.Unpatch(stop, HarmonyPatchType.Prefix, hook.Id); }
+                    finally { hook.Unpatch(pause, HarmonyPatchType.Prefix, hook.Id); }
+                }
+                _kytonReleaseLeasePushObservers = null;
+            };
             try
             {
                 hook.Patch(start, null, new HarmonyMethod(typeof(RuntimeTestRunner).GetMethod(nameof(KytonOnLeasePush), flags)), null);
@@ -487,32 +510,40 @@ namespace KingmakerGunslinger.RuntimeTesting
             }
             finally
             {
-                _kytonObserveLeasePush = null;
-                _kytonModeCallback = null;
-                _kytonPhasePauseWrite = null;
-                try { hook.Unpatch(start, HarmonyPatchType.Postfix, hook.Id); }
-                finally
-                {
-                    try { hook.Unpatch(stop, HarmonyPatchType.Prefix, hook.Id); }
-                    finally { hook.Unpatch(pause, HarmonyPatchType.Prefix, hook.Id); }
-                }
-                _kytonAfterBlockedRecoveryPoll = () =>
-                {
-                    var lease = _kytonNativeDefaultRecovery;
-                    bool held = ReferenceEquals(game.SelectedAbilityHandler, foreign) && lease != null &&
-                        lease.OwnsNativePush && !lease.OwnedModeWithdrawn && !Cleanup2NativeDefaultPending;
-                    var gateAfter = clock?.NativeDefaultGateSnapshot();
-                    var tickFields = new[] { "nativeDefaultActions", "nativeDefaultCooldowns", "nativeDefaultExecutions" };
-                    bool measured = gateBefore != null && gateAfter != null;
-                    int? admittedTicks = measured ? tickFields.Sum(key =>
-                        gateAfter[key].Value<int>() - gateBefore[key].Value<int>()) : (int?)null;
-                    Sprint25Check("kyton-native-push-foreign-handler-refused",
-                        held && native != null && pushes == 1 && pops == 0 && pauseWrites == 0 && admittedTicks == 0,
-                        new JObject { ["pushes"] = pushes, ["popsHeld"] = pops, ["pauseWritesHeld"] = pauseWrites,
-                            ["requestNativeTicksHeld"] = admittedTicks, ["handlerPreservedAndLocalLeaseReleased"] = held },
-                        "The owned factory mode stays pending while its public selected-ability handler is foreign.");
-                    if (held) SetExactProperty(game, nameof(Game.SelectedAbilityHandler), native);
-                };
+                if (!ForeignHeld()) _kytonReleaseLeasePushObservers();
+                else
+                    _kytonAfterBlockedRecoveryPoll = () =>
+                    {
+                        try
+                        {
+                            var lease = _kytonNativeDefaultRecovery;
+                            bool held = ForeignHeld() && lease != null && lease.OwnsNativePush &&
+                                !lease.OwnedModeWithdrawn && !Cleanup2NativeDefaultPending;
+                            var gateAfter = clock?.NativeDefaultGateSnapshot();
+                            var tickFields = new[] { "nativeDefaultActions", "nativeDefaultCooldowns", "nativeDefaultExecutions" };
+                            bool measured = gateAtSubstitution != null && gateAfter != null;
+                            int? admittedTicks = measured ? tickFields.Sum(key =>
+                                gateAfter[key].Value<int>() - gateAtSubstitution[key].Value<int>()) : (int?)null;
+                            bool Observed(MethodBase method) => hook.GetPatchInfo(method)?.Prefixes.Any(patch => patch.owner == hook.Id) == true;
+                            bool fullIntervalObserved = Observed(stop) && Observed(pause);
+                            Sprint25Check("kyton-native-push-foreign-handler-refused",
+                                held && native != null && pushes == 1 && pops == 0 && pauseWrites == 0 &&
+                                    admittedTicks == 0 && fullIntervalObserved,
+                                new JObject { ["property"] = propertyName, ["pushes"] = pushes, ["popsHeld"] = pops,
+                                    ["pauseWritesHeld"] = pauseWrites, ["requestNativeTicksHeld"] = admittedTicks,
+                                    ["fullIntervalObserved"] = fullIntervalObserved,
+                                    ["handlerPreservedAndLocalLeaseReleased"] = held },
+                                "The factory-owned mode stays pending through the deciding poll while the exact public controller is foreign.");
+                        }
+                        finally
+                        {
+                            try
+                            {
+                                if (ForeignHeld() && native != null) SetExactProperty(game, propertyName, native);
+                            }
+                            finally { _kytonReleaseLeasePushObservers?.Invoke(); }
+                        }
+                    };
             }
         }
 
@@ -562,7 +593,12 @@ namespace KingmakerGunslinger.RuntimeTesting
         }
 
         private static Action<object> _kytonCastCommandTick;
+        private static Action<object> _kytonCastCommandReturned;
+        private static Action<AbilityExecutionProcess, bool> _kytonCastProcessTick;
         private static void KytonCastCommandTick(object __instance) => _kytonCastCommandTick?.Invoke(__instance);
+        private static void KytonCastCommandReturned(object __instance) => _kytonCastCommandReturned?.Invoke(__instance);
+        private static void KytonCastProcessEntered(AbilityExecutionProcess __instance) => _kytonCastProcessTick?.Invoke(__instance, false);
+        private static void KytonCastProcessReturned(AbilityExecutionProcess __instance) => _kytonCastProcessTick?.Invoke(__instance, true);
 
         private UnitEntityData ObserveKytonCastAcquisition(ExpandedSummoningCorrectionFixture fixture,
             Func<UnitEntityData> cast)
@@ -576,20 +612,40 @@ namespace KingmakerGunslinger.RuntimeTesting
             var nativeCreatorTick = typeof(EntityCreationController).GetMethod(nameof(EntityCreationController.Tick));
             var nativeCommandTick = typeof(Kingmaker.UnitLogic.Commands.Base.UnitCommand).GetMethod("Tick", Cleanup2Fields,
                 null, Type.EmptyTypes, null);
+            var nativeProcessTick = typeof(AbilityExecutionProcess).GetMethod("Tick", Cleanup2Fields,
+                null, Type.EmptyTypes, null);
             var flags = BindingFlags.Static | BindingFlags.NonPublic;
             var hook = HarmonyInstance.Create("KMG.KytonCapturedSummon." + _request.RunId);
             UnitEntityData owned = null, independent = null;
-            int ticksAfterSubstitution = 0, creatorEntriesAfterSubstitution = 0;
+            UnitUseAbility command = null;
+            GameObject ownedView = null;
+            int? ownedViewId = null, independentViewId = null, processIdentity = null;
+            bool ownedViewLiveAtWithdrawal = false;
+            object processContext = null;
+            int ticksAfterSubstitution = 0, creatorEntriesAfterSubstitution = 0, lastAdmittedProcessReturn = 0;
+            int processesAfterSubstitution = 0;
+            fixture.KytonObserveCastCommand = acquired => command = acquired;
             bool substituted = false, foreignQueuePreserved = false, ownedQueued = false, foreignQueued = false;
             bool ownedWithdrawn = false, otherEntriesPreserved = false, foreignViewAtWithdrawal = false;
             int beforeCount = 0, afterCount = 0;
-            _kytonCastCommandTick = observed => { if (substituted) ticksAfterSubstitution++; };
+            _kytonCastCommandTick = observed => { if (substituted && ReferenceEquals(observed, command)) ticksAfterSubstitution++; };
+            int exactCommandsReturned = 0;
+            _kytonCastCommandReturned = observed => { if (ReferenceEquals(observed, command)) exactCommandsReturned++; };
+            _kytonCastProcessTick = (process, returned) =>
+            {
+                if (!ReferenceEquals(process, command?.ExecutionProcess) &&
+                    (processContext == null || !ReferenceEquals(process.Context, processContext))) return;
+                processIdentity = System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(process);
+                if (returned) lastAdmittedProcessReturn++;
+                else if (substituted) processesAfterSubstitution++;
+            };
             _kytonPhaseCreatorEntered = observed =>
             { if (ReferenceEquals(observed, creator) && substituted) creatorEntriesAfterSubstitution++; };
             fixture.KytonObserveCapturedSummon = rule =>
             {
                 if (owned != null) return;
                 owned = rule.SummonedUnit;
+                processContext = rule.Context?.SourceAbilityContext;
                 var competing = new Kingmaker.RuleSystem.Rules.RuleSummonUnit(fixture.IntakeAnchor, owned.Blueprint,
                     fixture.IntakeAnchor.Position + Vector3.forward * 3, 10.Rounds(), 1)
                     { Context = rule.Context, Reason = rule.Context };
@@ -598,10 +654,15 @@ namespace KingmakerGunslinger.RuntimeTesting
                 if (independent == null || ReferenceEquals(independent, owned) || fixture.Created.Contains(independent))
                     throw new InvalidOperationException("The foreign native summon was not distinguishable from the fixture acquisition.");
                 var foreignView = independent.View;
+                independentViewId = foreignView == null ? (int?)null : foreignView.gameObject.GetInstanceID();
                 fixture.KytonObserveIndependentQueueWithdrawal = (before, expectedOthers, after) =>
                 {
                     beforeCount = before.Length;
                     afterCount = after.Length;
+                    var view = owned.View;
+                    ownedView = view == null ? null : view.gameObject;
+                    ownedViewLiveAtWithdrawal = ownedView != null && ReferenceEquals(view.Data, owned);
+                    if (ownedViewLiveAtWithdrawal) ownedViewId = ownedView.GetInstanceID();
                     ownedQueued = before.Any(entry => ReferenceEquals(entry.Entity, owned) && ReferenceEquals(entry.State, fixture.Scene));
                     foreignQueued = before.Any(entry => ReferenceEquals(entry.Entity, independent));
                     ownedWithdrawn = !after.Any(entry => ReferenceEquals(entry.Entity, owned));
@@ -616,7 +677,10 @@ namespace KingmakerGunslinger.RuntimeTesting
                     var receipt = fixture.CleanupReceipt;
                     bool preserved = foreignQueuePreserved && ReferenceEquals(independent.View, foreignView) &&
                         !independent.Destroyed && !fixture.Created.Contains(independent);
-                    bool retired = receipt["withdrawnSummonActorsAndViewsRetired"]?.Value<bool>() == true &&
+                    bool exactViewDestroyed = ownedViewLiveAtWithdrawal && ownedView == null &&
+                        fixture.KytonQueuedSummonViews.TryGetValue(owned, out var trackedView) &&
+                        ReferenceEquals(trackedView, ownedView);
+                    bool retired = exactViewDestroyed && receipt["withdrawnSummonActorsAndViewsRetired"]?.Value<bool>() == true &&
                         receipt["withdrawnSummonRefs"].Values<string>().Contains(owned.UniqueId);
                     if (!observationReported || (preserved && retired))
                     {
@@ -624,7 +688,9 @@ namespace KingmakerGunslinger.RuntimeTesting
                         Sprint25Check("kyton-captured-summon-retirement", preserved && retired, new JObject {
                             ["owned"] = owned.UniqueId, ["independent"] = independent.UniqueId,
                             ["independentViewPresent"] = foreignView != null, ["foreignQueueViewAndOrderPreserved"] = preserved,
-                            ["ownedActorAndViewRetired"] = retired },
+                            ["ownedViewIdentity"] = ownedViewId, ["independentViewIdentity"] = independentViewId,
+                            ["ownedViewLiveAtWithdrawal"] = ownedViewLiveAtWithdrawal,
+                            ["exactOwnedViewDestroyed"] = exactViewDestroyed, ["ownedActorAndViewRetired"] = retired },
                             "The exact native cast owns its summon. The same-blueprint independent rule keeps its own queue position and view.");
                     }
                     if (!preserved || !retired) return false;
@@ -641,35 +707,198 @@ namespace KingmakerGunslinger.RuntimeTesting
             try
             {
                 hook.Patch(nativeCreatorTick, new HarmonyMethod(typeof(RuntimeTestRunner).GetMethod(nameof(KytonPhaseCreatorEntered), flags)), null, null);
-                hook.Patch(nativeCommandTick, new HarmonyMethod(typeof(RuntimeTestRunner).GetMethod(nameof(KytonCastCommandTick), flags)), null, null);
+                hook.Patch(nativeCommandTick,
+                    new HarmonyMethod(typeof(RuntimeTestRunner).GetMethod(nameof(KytonCastCommandTick), flags)),
+                    new HarmonyMethod(typeof(RuntimeTestRunner).GetMethod(nameof(KytonCastCommandReturned), flags)), null);
+                hook.Patch(nativeProcessTick,
+                    new HarmonyMethod(typeof(RuntimeTestRunner).GetMethod(nameof(KytonCastProcessEntered), flags)),
+                    new HarmonyMethod(typeof(RuntimeTestRunner).GetMethod(nameof(KytonCastProcessReturned), flags)), null);
                 return cast();
             }
             finally
             {
                 fixture.KytonObserveCapturedSummon = null;
+                fixture.KytonObserveCastCommand = null;
+                if (processIdentity == null && command?.ExecutionProcess != null &&
+                    ReferenceEquals(command.ExecutionProcess.Context, processContext))
+                    processIdentity = System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(command.ExecutionProcess);
                 _kytonPhaseCreatorEntered = null;
                 _kytonCastCommandTick = null;
+                _kytonCastCommandReturned = null;
+                _kytonCastProcessTick = null;
                 try { hook.Unpatch(nativeCreatorTick, HarmonyPatchType.Prefix, hook.Id); }
-                finally { hook.Unpatch(nativeCommandTick, HarmonyPatchType.Prefix, hook.Id); }
+                finally
+                {
+                    try { hook.Unpatch(nativeCommandTick, HarmonyPatchType.All, hook.Id); }
+                    finally { hook.Unpatch(nativeProcessTick, HarmonyPatchType.All, hook.Id); }
+                }
                 if (substituted)
                     _kytonAfterBlockedRecoveryPoll = () =>
                     {
-                        bool held = foreignQueuePreserved && ReferenceEquals(game.SelectedAbilityHandler, foreignInput) &&
-                            fixture.Created.Contains(owned) && !fixture.Created.Contains(independent) &&
-                            !owned.IsInState && !queue.Any(entry => ReferenceEquals(entry.Entity, owned));
-                        Sprint25Check("kyton-cast-refused-before-registration",
-                            held && ticksAfterSubstitution == 0 && creatorEntriesAfterSubstitution == 0,
-                            new JObject { ["ownedQueueWithdrawnAndForeignRetained"] = held,
-                                ["ownedQueuedBeforeWithdrawal"] = ownedQueued, ["foreignQueuedBeforeWithdrawal"] = foreignQueued,
-                                ["ownedWithdrawn"] = ownedWithdrawn, ["unrelatedQueueOrderPreserved"] = otherEntriesPreserved,
-                                ["foreignViewUnchangedAtWithdrawal"] = foreignViewAtWithdrawal,
-                                ["queueEntriesBefore"] = beforeCount, ["queueEntriesAfter"] = afterCount,
-                                ["commandTicksAfterTakeover"] = ticksAfterSubstitution,
-                                ["creatorEntriesAfterTakeover"] = creatorEntriesAfterSubstitution },
-                            "No later request-driven command or creator tick advances the cast after the native summon callback changes input.");
-                        if (ReferenceEquals(game.SelectedAbilityHandler, foreignInput))
-                            SetExactProperty(game, nameof(Game.SelectedAbilityHandler), original);
+                        try
+                        {
+                            bool held = foreignQueuePreserved && ReferenceEquals(game.SelectedAbilityHandler, foreignInput) &&
+                                fixture.Created.Contains(owned) && !fixture.Created.Contains(independent) &&
+                                !owned.IsInState && !queue.Any(entry => ReferenceEquals(entry.Entity, owned));
+                            Sprint25Check("kyton-cast-refused-before-registration",
+                                held && processIdentity != null && (lastAdmittedProcessReturn > 0 || exactCommandsReturned > 0) &&
+                                    ticksAfterSubstitution == 0 &&
+                                    processesAfterSubstitution == 0 && creatorEntriesAfterSubstitution == 0,
+                                new JObject { ["ownedQueueWithdrawnAndForeignRetained"] = held,
+                                    ["exactExecutionProcess"] = processIdentity, ["matchingProcessReturns"] = lastAdmittedProcessReturn,
+                                    ["matchingCommandReturns"] = exactCommandsReturned,
+                                    ["executionEntriesAfterTakeover"] = processesAfterSubstitution,
+                                    ["ownedQueuedBeforeWithdrawal"] = ownedQueued, ["foreignQueuedBeforeWithdrawal"] = foreignQueued,
+                                    ["ownedWithdrawn"] = ownedWithdrawn, ["unrelatedQueueOrderPreserved"] = otherEntriesPreserved,
+                                    ["foreignViewUnchangedAtWithdrawal"] = foreignViewAtWithdrawal,
+                                    ["queueEntriesBefore"] = beforeCount, ["queueEntriesAfter"] = afterCount,
+                                    ["commandTicksAfterTakeover"] = ticksAfterSubstitution,
+                                    ["creatorEntriesAfterTakeover"] = creatorEntriesAfterSubstitution },
+                                "No later request-driven command, exact ability execution, or creator tick advances the cast after native summon input changes.");
+                        }
+                        finally
+                        {
+                            if (ReferenceEquals(game.SelectedAbilityHandler, foreignInput))
+                                SetExactProperty(game, nameof(Game.SelectedAbilityHandler), original);
+                        }
                     };
+            }
+        }
+
+        private Action _kytonReleaseSetupObserver;
+        private static Action<UnitEntityData> _kytonSetupActorReturned;
+        private static Action<object> _kytonSetupSettingEntered;
+
+        private static void KytonSetupActorReturned(UnitEntityData __instance) => _kytonSetupActorReturned?.Invoke(__instance);
+        private static void KytonSetupSettingEntered(object __instance) => _kytonSetupSettingEntered?.Invoke(__instance);
+
+        private UnitEntityData ObserveKytonPlacement(ExpandedSummoningCorrectionFixture fixture, Func<UnitEntityData> cast)
+        {
+            var area = fixture.IntakeGame.CurrentScene.Area;
+            var originalGrid = fixture.KytonPlacementGrid;
+            if (originalGrid == null || !ReferenceEquals(area.InteractiveObjectGrid, originalGrid))
+                throw new InvalidOperationException("The placement control requires the exact live intake grid.");
+            var replacementGrid = new SparseGrid<Kingmaker.EntitySystem.EntityDataBase>(1);
+            var gridEntries = replacementGrid.GetType().GetField("m_Entries", Cleanup2Fields);
+            var entries = gridEntries?.GetValue(replacementGrid) as System.Collections.IDictionary;
+            if (entries == null || entries.Count != 0)
+                throw new InvalidOperationException("The replacement grid cannot be measured.");
+            var translocate = typeof(UnitEntityData).GetMethod(nameof(UnitEntityData.Translocate),
+                new[] { typeof(Vector3), typeof(float?) });
+            if (translocate == null) throw new MissingMethodException(nameof(UnitEntityData.Translocate));
+            var observer = typeof(RuntimeTestRunner).GetMethod(nameof(KytonSetupActorReturned),
+                BindingFlags.Static | BindingFlags.NonPublic);
+            var hook = HarmonyInstance.Create("KMG.KytonPlacement." + _request.RunId);
+            UnitEntityData acquired = null;
+            string refusal = null;
+            int expectedCount = -1;
+
+            _kytonSetupActorReturned = actor =>
+            {
+                if (acquired != null || !fixture.Created.Any(unit => ReferenceEquals(unit, actor)) ||
+                    !ReferenceEquals(area.InteractiveObjectGrid, originalGrid)) return;
+                acquired = actor;
+                expectedCount = entries.Count;
+                area.InteractiveObjectGrid = replacementGrid;
+            };
+            try
+            {
+                hook.Patch(translocate, null, new HarmonyMethod(observer), null);
+                return cast();
+            }
+            catch (KytonProfileWorldRefused error)
+            {
+                refusal = error.Message;
+                throw;
+            }
+            finally
+            {
+                bool replacementHeld = ReferenceEquals(area.InteractiveObjectGrid, replacementGrid);
+                try
+                {
+                    if (replacementHeld) area.InteractiveObjectGrid = originalGrid;
+                }
+                finally
+                {
+                    _kytonSetupActorReturned = null;
+                    hook.Unpatch(translocate, HarmonyPatchType.Postfix, hook.Id);
+                }
+                Sprint25Check("kyton-placement-grid-custody",
+                    acquired != null && refusal != null && replacementHeld && entries.Count == expectedCount &&
+                    !entries.Contains(acquired) && fixture.Created.Any(unit => ReferenceEquals(unit, acquired)),
+                    new JObject { ["exactAcquiredActor"] = acquired?.UniqueId, ["replacementStillInstalledAtRefusal"] = replacementHeld,
+                        ["replacementEntriesBefore"] = expectedCount, ["replacementEntriesAfter"] = entries.Count,
+                        ["actorRetainedForTeardown"] = acquired != null && fixture.Created.Any(unit => ReferenceEquals(unit, acquired)),
+                        ["refusal"] = refusal },
+                    "A replacement grid installed by the actual Translocate return received no actor entry.");
+            }
+        }
+
+        private void ObserveKytonControlSettingSetup(ExpandedSummoningCorrectionFixture fixture,
+            UnitEntityData anchor, Action setup)
+        {
+            var game = fixture.IntakeGame;
+            var originalInput = game.SelectedAbilityHandler;
+            var replacementInput = new ClickWithSelectedAbilityHandler();
+            var setting = SettingsRoot.Instance.EnableTurnBasedMode;
+            var brain = typeof(UnitEntityData).GetProperty(nameof(UnitEntityData.IsBrainActive), Cleanup2Fields)?.GetSetMethod(true);
+            var setter = setting.GetType().GetProperty("CurrentValue", Cleanup2Fields)?.GetSetMethod(true);
+            if (brain == null || setter == null) throw new MissingMethodException("Exact Kyton setup observation boundary");
+            const BindingFlags flags = BindingFlags.Static | BindingFlags.NonPublic;
+            var hook = HarmonyInstance.Create("KMG.KytonControlSettingSetup." + _request.RunId);
+            int settingWrites = 0;
+            bool held = false;
+            bool intakeValue = setting.CurrentValue;
+            _kytonReleaseSetupObserver = () =>
+            {
+                try
+                {
+                    if (ReferenceEquals(game.SelectedAbilityHandler, replacementInput))
+                        SetExactProperty(game, nameof(Game.SelectedAbilityHandler), originalInput);
+                }
+                finally
+                {
+                    _kytonSetupSettingEntered = null;
+                    hook.Unpatch(setter, HarmonyPatchType.Prefix, hook.Id);
+                    _kytonReleaseSetupObserver = null;
+                }
+            };
+            _kytonSetupSettingEntered = observed =>
+            {
+                if (held && ReferenceEquals(observed, setting)) settingWrites++;
+            };
+            _kytonSetupActorReturned = actor =>
+            {
+                if (held || !ReferenceEquals(actor, anchor)) return;
+                SetExactProperty(game, nameof(Game.SelectedAbilityHandler), replacementInput);
+                held = true;
+                _kytonAfterBlockedRecoveryPoll = () =>
+                {
+                    try
+                    {
+                        bool stillHeld = ReferenceEquals(game.SelectedAbilityHandler, replacementInput);
+                        Sprint25Check("kyton-control-setting-custody",
+                            stillHeld && settingWrites == 0 && setting.CurrentValue == intakeValue &&
+                            fixture.RestoreKytonControlIntake != null && anchor.IsBrainActive,
+                            new JObject { ["heldThroughRecoveryPoll"] = stillHeld, ["foreignSettingWrites"] = settingWrites,
+                                ["intakeSettingPreserved"] = setting.CurrentValue == intakeValue, ["acquiredBrainState"] = anchor.IsBrainActive,
+                                ["originalIntakeRecoveryRetained"] = fixture.RestoreKytonControlIntake != null },
+                            "The actual anchor brain setter changed custody before the next setup setting was written.");
+                    }
+                    finally { _kytonReleaseSetupObserver?.Invoke(); }
+                };
+            };
+            try
+            {
+                hook.Patch(setter, new HarmonyMethod(typeof(RuntimeTestRunner).GetMethod(nameof(KytonSetupSettingEntered), flags)), null, null);
+                hook.Patch(brain, null, new HarmonyMethod(typeof(RuntimeTestRunner).GetMethod(nameof(KytonSetupActorReturned), flags)), null);
+                setup();
+            }
+            finally
+            {
+                _kytonSetupActorReturned = null;
+                try { hook.Unpatch(brain, HarmonyPatchType.Postfix, hook.Id); }
+                finally { if (!held) _kytonReleaseSetupObserver?.Invoke(); }
             }
         }
 
@@ -740,32 +969,52 @@ namespace KingmakerGunslinger.RuntimeTesting
 
         private void ObserveKytonResidualMarkBoundary(ExpandedSummoningCorrectionFixture fixture,
             AreaEffectEntityData first, AreaEffectEntityData second, AreaEffectEntityData unrelated,
-            Action releaseBlueprint, UnitEntityData independentCensusUnit = null)
+            Action releaseBlueprint, UnitEntityData independentCensusUnit = null,
+            Action retireIndependentQueueActor = null)
         {
             var game = fixture.IntakeGame;
             var original = game.SelectedAbilityHandler;
             var foreign = new ClickWithSelectedAbilityHandler();
             AreaEffectEntityData marked = null;
             int ownedMarks = 0;
-            bool released = false;
+            bool released = false, preservationObserved = false, retirementRequested = false, registrationReleased = false;
             var method = typeof(Kingmaker.EntitySystem.EntityDataBase).GetMethod("Destroy", Cleanup2Fields | BindingFlags.DeclaredOnly);
             var observer = typeof(RuntimeTestRunner).GetMethod(nameof(KytonResidualMarked), BindingFlags.Static | BindingFlags.NonPublic);
             var hook = HarmonyInstance.Create("KMG.KytonResidualMark." + _request.RunId);
             fixture.KytonSettleResidualControl = () =>
             {
-                bool attributableSettled = first.Destroyed && second.Destroyed &&
-                    !ContainsReference(fixture.SceneEntities, first) && !ContainsReference(fixture.SceneEntities, second);
-                bool unrelatedSurvived = !unrelated.Destroyed && !unrelated.ShouldBeDestroyed &&
-                    ContainsReference(fixture.SceneEntities, unrelated) &&
-                    fixture.CleanupReceipt["extraSceneEntityIds"].Values<string>().Contains(unrelated.UniqueId);
-                Sprint25Check("kyton-residual-recovery-ownership-exact", attributableSettled && unrelatedSurvived,
-                    new JObject { ["bothOwnedRetired"] = attributableSettled, ["unrelatedPreservedAndReported"] = unrelatedSurvived },
-                    "Ordinary recovery retires both attributable effects and leaves the unrelated reference in the measured census.");
-                if (!attributableSettled || !unrelatedSurvived) return false;
-                unrelated.Destroy();
-                if (!TryTickKytonFixtureDestroyer(fixture) || !unrelated.Destroyed ||
-                    ContainsReference(fixture.SceneEntities, unrelated)) return false;
-                releaseBlueprint();
+                if (!preservationObserved)
+                {
+                    bool attributableSettled = first.Destroyed && second.Destroyed &&
+                        !ContainsReference(fixture.SceneEntities, first) && !ContainsReference(fixture.SceneEntities, second);
+                    bool unrelatedSurvived = !unrelated.Destroyed && !unrelated.ShouldBeDestroyed &&
+                        ContainsReference(fixture.SceneEntities, unrelated) &&
+                        fixture.CleanupReceipt["extraSceneEntityIds"].Values<string>().Contains(unrelated.UniqueId);
+                    preservationObserved = attributableSettled && unrelatedSurvived;
+                    Sprint25Check("kyton-residual-recovery-ownership-exact", preservationObserved,
+                        new JObject { ["bothOwnedRetired"] = attributableSettled, ["unrelatedPreservedAndReported"] = unrelatedSurvived },
+                        "Ordinary recovery retires both attributable effects and leaves the unrelated reference in the measured census.");
+                    if (!preservationObserved) return false;
+                }
+                if (!retirementRequested)
+                {
+                    try { RequestKytonResidualControlRetirement(fixture, unrelated); }
+                    finally { retirementRequested = unrelated.ShouldBeDestroyed || unrelated.Destroyed; }
+                    if (!retirementRequested) return false;
+                }
+                if (!CanUseKytonFixtureWorld(fixture)) return false;
+                if ((!unrelated.Destroyed || ContainsReference(fixture.SceneEntities, unrelated)) &&
+                    (!TryTickKytonFixtureDestroyer(fixture) || !unrelated.Destroyed ||
+                        ContainsReference(fixture.SceneEntities, unrelated))) return false;
+                if (!registrationReleased)
+                {
+                    retireIndependentQueueActor?.Invoke();
+                    releaseBlueprint();
+                    registrationReleased = true;
+                    Sprint25Check("kyton-residual-retirement-settled", true,
+                        new JObject { ["effectRemoved"] = true, ["exactRegistrationReleased"] = true },
+                        "The control-owned residual and its exact temporary registration settled.");
+                }
                 if (independentCensusUnit != null)
                 {
                     bool survives = independentCensusUnit.IsInState && !independentCensusUnit.Destroyed &&
@@ -783,6 +1032,25 @@ namespace KingmakerGunslinger.RuntimeTesting
                 if (++ownedMarks != 1) return;
                 marked = (AreaEffectEntityData)candidate;
                 SetExactProperty(game, nameof(Game.SelectedAbilityHandler), foreign);
+                _kytonAfterBlockedRecoveryPoll = () =>
+                {
+                    try
+                    {
+                        var sibling = ReferenceEquals(first, marked) ? second : first;
+                        bool untouched = !sibling.ShouldBeDestroyed && !sibling.Destroyed &&
+                            ContainsReference(fixture.SceneEntities, sibling) && !unrelated.ShouldBeDestroyed && !unrelated.Destroyed;
+                        Sprint25Check("kyton-residual-sibling-unmarked", ownedMarks == 1 && untouched && released &&
+                            ReferenceEquals(game.SelectedAbilityHandler, foreign),
+                            new JObject { ["nativeOwnedMarks"] = ownedMarks, ["siblingAndUnrelatedUnmarked"] = untouched,
+                                ["observerReleased"] = released, ["deferredReleaseRetained"] = fixture.KytonSettleResidualControl != null },
+                            "A takeover at the first actual residual mark prevents marking the second attributable effect.");
+                    }
+                    finally
+                    {
+                        if (ReferenceEquals(game.SelectedAbilityHandler, foreign))
+                            SetExactProperty(game, nameof(Game.SelectedAbilityHandler), original);
+                    }
+                };
             };
             try
             {
@@ -790,6 +1058,9 @@ namespace KingmakerGunslinger.RuntimeTesting
                     throw new InvalidOperationException("Controlled residual observer failure after native effect and registry acquisition.");
                 hook.Patch(method, null, new HarmonyMethod(observer), null);
                 CleanupSprint25NativeReview();
+                if (KytonCleanupControl == "overhaul-residual-deferred-fault" &&
+                    ReferenceEquals(_kytonDeferredModeFixture, fixture))
+                    throw new InvalidOperationException("Controlled observer failure after residual recovery accepted custody.");
             }
             finally
             {
@@ -797,19 +1068,74 @@ namespace KingmakerGunslinger.RuntimeTesting
                 hook.Unpatch(method, HarmonyPatchType.Postfix, hook.Id);
                 released = !(hook.GetPatchInfo(method)?.Postfixes.Any(patch => patch.owner == hook.Id) ?? false);
             }
-            var sibling = ReferenceEquals(first, marked) ? second : first;
-            _kytonAfterBlockedRecoveryPoll = () =>
+        }
+
+        private Action _kytonReleaseResidualRetirementObserver;
+
+        private void RequestKytonResidualControlRetirement(ExpandedSummoningCorrectionFixture fixture, AreaEffectEntityData effect)
+        {
+            if (KytonCleanupControl != "overhaul-residual-resume")
             {
-                bool untouched = !sibling.ShouldBeDestroyed && !sibling.Destroyed &&
-                    ContainsReference(fixture.SceneEntities, sibling) && !unrelated.ShouldBeDestroyed && !unrelated.Destroyed;
-                Sprint25Check("kyton-residual-sibling-unmarked", ownedMarks == 1 && untouched && released &&
-                    ReferenceEquals(game.SelectedAbilityHandler, foreign),
-                    new JObject { ["nativeOwnedMarks"] = ownedMarks, ["siblingAndUnrelatedUnmarked"] = untouched,
-                        ["observerReleased"] = released },
-                    "A takeover at the first actual residual mark prevents marking the second attributable effect.");
-                if (ReferenceEquals(game.SelectedAbilityHandler, foreign))
-                    SetExactProperty(game, nameof(Game.SelectedAbilityHandler), original);
+                effect.Destroy();
+                return;
+            }
+
+            var game = fixture.IntakeGame;
+            var original = game.SelectedAbilityHandler;
+            var foreign = new ClickWithSelectedAbilityHandler();
+            var destroy = typeof(Kingmaker.EntitySystem.EntityDataBase).GetMethod("Destroy", Cleanup2Fields | BindingFlags.DeclaredOnly);
+            var postfix = typeof(RuntimeTestRunner).GetMethod(nameof(KytonResidualMarked), BindingFlags.Static | BindingFlags.NonPublic);
+            var tick = typeof(EntityDestructionController).GetMethod(nameof(EntityDestructionController.Tick));
+            var tickPrefix = typeof(RuntimeTestRunner).GetMethod(nameof(ObserveKytonDestroyerTick), BindingFlags.Static | BindingFlags.NonPublic);
+            var hook = HarmonyInstance.Create("KMG.KytonResidualRetirement." + _request.RunId);
+            int foreignTicks = 0;
+            bool substituted = false;
+            _kytonReleaseResidualRetirementObserver = () =>
+            {
+                try { hook.Unpatch(tick, HarmonyPatchType.Prefix, hook.Id); }
+                finally
+                {
+                    _kytonObserveDestroyerTick = null;
+                    if (ReferenceEquals(game.SelectedAbilityHandler, foreign))
+                        SetExactProperty(game, nameof(Game.SelectedAbilityHandler), original);
+                    _kytonReleaseResidualRetirementObserver = null;
+                }
             };
+            _kytonObserveDestroyerTick = seen =>
+            { if (substituted && ReferenceEquals(game.EntityDestroyer, seen)) foreignTicks++; };
+            _kytonResidualMarked = candidate =>
+            {
+                if (!ReferenceEquals(candidate, effect)) return;
+                SetExactProperty(game, nameof(Game.SelectedAbilityHandler), foreign);
+                substituted = true;
+                _kytonAfterBlockedRecoveryPoll = () =>
+                {
+                    try
+                    {
+                        bool held = ReferenceEquals(game.SelectedAbilityHandler, foreign) && effect.ShouldBeDestroyed &&
+                            !effect.Destroyed && ContainsReference(fixture.SceneEntities, effect);
+                        Sprint25Check("kyton-independent-residual-mark-pending", held && foreignTicks == 0,
+                            new JObject { ["markedEffectRetained"] = held, ["foreignDestroyerTicks"] = foreignTicks },
+                            "An actual retirement callback changes input and prevents unauthorized destroyer advancement.");
+                    }
+                    finally { _kytonReleaseResidualRetirementObserver?.Invoke(); }
+                };
+            };
+            try
+            {
+                hook.Patch(tick, new HarmonyMethod(tickPrefix), null, null);
+                hook.Patch(destroy, null, new HarmonyMethod(postfix), null);
+                effect.Destroy();
+            }
+            finally
+            {
+                _kytonResidualMarked = null;
+                try { hook.Unpatch(destroy, HarmonyPatchType.Postfix, hook.Id); }
+                finally
+                {
+                    if (!substituted) _kytonReleaseResidualRetirementObserver?.Invoke();
+                }
+            }
         }
     }
 }

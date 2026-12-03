@@ -211,6 +211,7 @@ namespace KingmakerGunslinger.RuntimeTesting
             Func<bool> visible = null;
             bool holding = true, handedOff = false;
             Exception initiatingFailure = null;
+            FileStream obstructedProgress = null;
             _kytonReleaseControlUi = () =>
             {
                 if (holding || !KytonFixtureWorldCurrent(fixture) ||
@@ -219,26 +220,32 @@ namespace KingmakerGunslinger.RuntimeTesting
                 Exception panelError = null;
                 try { release?.Invoke(); release = null; }
                 catch (Exception error) { panelError = error; }
+                bool canReleaseMarker = KytonFixtureWorldCurrent(fixture) &&
+                    ReferenceEquals(game.SelectedAbilityHandler, original) && KytonModeStack(game).SequenceEqual(stack);
                 try
                 {
-                    if (!KytonFixtureWorldCurrent(fixture) ||
-                        !ReferenceEquals(game.SelectedAbilityHandler, original) ||
-                        !KytonModeStack(game).SequenceEqual(stack)) return false;
-                    if (ContainsReference(fixture.SceneEntities, marker)) fixture.Scene.RemoveEntityData(marker);
-                    if (!marker.Destroyed) marker.Dispose();
+                    if (canReleaseMarker)
+                    {
+                        if (ContainsReference(fixture.SceneEntities, marker)) fixture.Scene.RemoveEntityData(marker);
+                        if (!marker.Destroyed) marker.Dispose();
+                    }
                 }
                 catch (Exception markerError) when (panelError != null)
                 { throw new AggregateException(panelError, markerError); }
                 if (panelError != null) throw panelError;
-                return !ContainsReference(fixture.SceneEntities, marker);
+                return canReleaseMarker && !ContainsReference(fixture.SceneEntities, marker);
             };
             int ticks = 0;
             try
             {
                 release = InstallKytonVisibleNarrative(game, out visible);
-                if (KytonCleanupControl == "iterator-narrative-setup-fault")
+                if (KytonCleanupControl == "iterator-narrative-setup-fault" ||
+                    KytonCleanupControl == "iterator-narrative-progress-fault")
                 {
                     game.UI.Common.DialogUIManager.Dialog.GetComponent<CanvasGroup>().alpha = 0.35f;
+                    if (KytonCleanupControl == "iterator-narrative-progress-fault")
+                        obstructedProgress = File.Open(Path.Combine(_request.EvidenceDirectory, "sprint32-review-progress.json"),
+                            FileMode.Open, FileAccess.Read, FileShare.None);
                     throw new InvalidOperationException("Controlled observer setup failure after native panel acquisition.");
                 }
                 WithKytonTeardownObservation(() =>
@@ -276,15 +283,35 @@ namespace KingmakerGunslinger.RuntimeTesting
                     Exception cleanupError = null;
                     try { settled = TryReleaseKytonControlUi(); }
                     catch (Exception error) { cleanupError = error; }
-                    Sprint25Check("kyton-daylight-control-acquisition-unwound",
-                        settled && (visible == null || !visible()), new JObject {
-                            ["independentUiAndMarkerReleased"] = settled, ["panelStillVisible"] = visible?.Invoke() ?? false,
-                            ["markerRetired"] = !ContainsReference(fixture.SceneEntities, marker),
-                            ["unownedPanelAlpha"] = game.UI.Common.DialogUIManager.Dialog.GetComponent<CanvasGroup>()?.alpha,
-                            ["cleanupError"] = cleanupError?.Message },
-                        "The native panel and marker each retain their own cleanup outcome.");
-                    if (cleanupError != null)
-                        throw initiatingFailure == null ? cleanupError : new AggregateException(initiatingFailure, cleanupError);
+                    Exception evidenceError = null;
+                    try
+                    {
+                        var panel = game.UI?.Common?.DialogUIManager?.Dialog;
+                        var canvas = panel == null ? null : panel.GetComponent<CanvasGroup>();
+                        bool stillVisible = visible?.Invoke() ?? false;
+                        Sprint25Check("kyton-daylight-control-acquisition-unwound",
+                            settled && !stillVisible, new JObject {
+                                ["independentUiAndMarkerReleased"] = settled, ["panelStillVisible"] = stillVisible,
+                                ["markerRetired"] = !ContainsReference(fixture.SceneEntities, marker),
+                                ["unownedPanelAlpha"] = canvas == null ? (float?)null : canvas.alpha,
+                                ["cleanupError"] = cleanupError?.Message },
+                            "The native panel and marker each retain their own cleanup outcome.");
+                    }
+                    catch (Exception error)
+                    {
+                        evidenceError = new InvalidOperationException("Kyton unwind evidence publication failed.", error);
+                    }
+                    finally
+                    {
+                        try { obstructedProgress?.Dispose(); }
+                        catch (Exception error)
+                        {
+                            evidenceError = evidenceError == null ? error : new AggregateException(evidenceError, error);
+                        }
+                    }
+                    if (cleanupError != null || evidenceError != null)
+                        throw new AggregateException("Kyton observer, resource release and diagnostic outcomes.",
+                            new[] { initiatingFailure, cleanupError, evidenceError }.Where(error => error != null));
                 }
             }
         }

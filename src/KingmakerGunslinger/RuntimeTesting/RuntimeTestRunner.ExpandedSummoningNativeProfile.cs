@@ -171,9 +171,17 @@ namespace KingmakerGunslinger.RuntimeTesting
             {
                 if (_kytonProfileRequiresOwnedWorld && _kytonProfileResetContext == null)
                 {
-                    var reset = Cleanup2NativeDefaultScope.CaptureSharedMode(game,
-                        () => Cleanup2NoNarrativeOverlay(record: false), out _);
-                    if (reset()) _kytonProfileResetContext = reset;
+                    string phase = RuntimeTestRequestParser.Sprint32ReviewPhase(_request);
+                    var matched = CaptureKytonComparisonMode(phase, resetOnly: true);
+                    Func<bool> reset = matched == null
+                        ? Cleanup2NativeDefaultScope.CaptureSharedMode(game,
+                            () => Cleanup2NoNarrativeOverlay(record: false), out _)
+                        : (Func<bool>)matched.ContextCurrentForRecovery;
+                    bool admitted = reset();
+                    _summoningProfileEvidence["partialWorldResetAdmitted"] = admitted;
+                    _summoningProfileEvidence["partialWorldResetPhase"] = phase;
+                    _summoningProfileEvidence["partialWorldResetMode"] = game.CurrentMode.ToString();
+                    if (admitted) _kytonProfileResetContext = reset;
                 }
                 throw new InvalidOperationException("Native first-level world/party was not registered exactly.");
             }
@@ -419,9 +427,14 @@ namespace KingmakerGunslinger.RuntimeTesting
                     _summoningProfileEvidence["mainCharacterUid"] = game.Player.MainCharacter.Value?.UniqueId;
                     _summoningProfileEvidence["partyWithHoldingState"] = partyState;
                     string reviewPhase = IsSprint32Review ? RuntimeTestRequestParser.Sprint32ReviewPhase(_request) : null;
-                    if (RuntimeTestRequestParser.KytonCleanupControl(_request, reviewPhase) == "first-area-replacement")
+                    string firstAreaControl = RuntimeTestRequestParser.KytonCleanupControl(_request, reviewPhase);
+                    if (firstAreaControl == "first-area-replacement")
                         RunKytonFirstAreaReplacementControl(game, baseLoaded, exactArea, loadedState, mainPresent, partyState);
-                    RequireSummoningProfileFirstArea(game, baseLoaded, exactArea, loadedState, mainPresent, partyState);
+                    if (firstAreaControl == "first-area-outdoor-empty-dialog" && TryIdentifyKytonProfileWorld(game))
+                        HoldKytonEmptyDialogForLeaseControl(game);
+                    bool withholdReadiness = firstAreaControl == "first-area-outdoor-empty-dialog" ||
+                        firstAreaControl == "first-area-interior-dialog" || firstAreaControl == "first-area-outdoor-default";
+                    RequireSummoningProfileFirstArea(game, baseLoaded && !withholdReadiness, exactArea, loadedState, mainPresent, partyState);
                     _summoningProfileEvidence["nativeAreaLoaded"] = true;
                     _summoningProfileEvidence["nativeMode"] = game.CurrentMode.ToString();
                     _summoningProfileEvidence["partyCount"] = game.Player.Party.Count;
@@ -439,8 +452,10 @@ namespace KingmakerGunslinger.RuntimeTesting
                                 ArmKytonIdleDialogAtIntake(game);
                             }
                             else if (KytonCleanupControl == "overhaul-lease-modal-intake" ||
+                                KytonCleanupControl == "overhaul-pushed-modal" ||
                                 KytonCleanupControl == "overhaul-lease-pop-input" ||
                                 KytonCleanupControl == "overhaul-lease-push-input" ||
+                                KytonCleanupControl == "overhaul-lease-push-hand-equipment" ||
                                 KytonCleanupControl == "overhaul-terminal-dialog-input")
                                 HoldKytonEmptyDialogForLeaseControl(game);
                             _kytonSharedStartupMode = Cleanup2NativeDefaultScope.CaptureSharedMode(game,
@@ -942,6 +957,12 @@ namespace KingmakerGunslinger.RuntimeTesting
         private void ResetSummoningProfileNativeWorld()
         {
             if (TryResetSummoningProfileNativeWorld()) return;
+            if (_kytonUnverifiedFixtures.Count != 0 && _kytonDeferredModeFixture == null)
+            {
+                _summoningProfileFailure += "\nNative world reset refused because fixture restoration remains unverified.";
+                FinishSummoningNativeProfile(false);
+                return;
+            }
             if (_kytonProfileResetContext != null)
             {
                 WaitForKytonProfileContext();
@@ -956,6 +977,7 @@ namespace KingmakerGunslinger.RuntimeTesting
         {
             if (_kytonProfileRequiresOwnedWorld && (_kytonDeferredModeFixture != null ||
                 _kytonNativeDefaultRecovery != null || _kytonQueuedRetirement != null ||
+                _kytonUnverifiedFixtures.Count != 0 || _kytonReleaseControlUi != null ||
                 !TryIdentifyKytonProfileWorld(Game.Instance) ||
                 !(_kytonProfileResetContext?.Invoke() ?? false)))
             {
@@ -1042,7 +1064,10 @@ namespace KingmakerGunslinger.RuntimeTesting
                 Attempt("control-owned intake Dialog", () => _kytonReleaseIntakeDialogAtTerminal?.Invoke());
                 Attempt("idle Dialog observer", () => _kytonReleaseIdleDialogObserver?.Invoke());
                 Attempt("empty Dialog control hook", () => _kytonReleaseEmptyDialogHold?.Invoke());
-                bool recoveryPending = _kytonResetPending || _kytonDeferredModeFixture != null ||
+                Attempt("lease push observers", () => _kytonReleaseLeasePushObservers?.Invoke());
+                Attempt("setup custody observer", () => _kytonReleaseSetupObserver?.Invoke());
+                Attempt("residual retirement observer", () => _kytonReleaseResidualRetirementObserver?.Invoke());
+                bool recoveryPending = _kytonResetPending || _kytonUnverifiedFixtures.Count != 0 || _kytonDeferredModeFixture != null ||
                     _kytonNativeDefaultRecovery != null || _kytonQueuedRetirement != null || _kytonReleaseControlUi != null;
                 bool mayRetirePreset = false;
                 bool restored = false;
@@ -1053,6 +1078,8 @@ namespace KingmakerGunslinger.RuntimeTesting
                     restored = !recoveryPending && emptyWorldRestored && Cleanup2ConsoleRestorationExact();
                 });
                 _summoningProfileEvidence["kytonModeRecoveryPending"] = recoveryPending;
+                _summoningProfileEvidence["unverifiedFixtureRestorations"] = new JArray(_kytonUnverifiedFixtures.Select(
+                    fixture => fixture.CleanupReceipt == null ? new JObject { ["receiptMissing"] = true } : fixture.CleanupReceipt.DeepClone()));
                 _summoningProfileEvidence["kytonResetPending"] = _kytonResetPending;
                 _summoningProfileEvidence["kytonResetContextBound"] = _kytonProfileResetContext != null;
 

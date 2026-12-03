@@ -20782,12 +20782,18 @@ namespace KingmakerGunslinger.RuntimeTesting
         /// hold a fresh summon still while it materialises) from a fixture
         /// unit and returns how many were removed.
         /// </summary>
-        private static int RemoveExpandedSummoningAppearanceBuffs(UnitEntityData unit)
+        private static int RemoveExpandedSummoningAppearanceBuffs(UnitEntityData unit, Action requireCustody = null)
         {
+            requireCustody?.Invoke();
             Buff[] appearance = unit.Descriptor.Buffs.RawFacts.OfType<Buff>()
                 .Where(value => value.Blueprint != null &&
                     value.Blueprint.name == "SummonedUnitAppearBuff").ToArray();
-            foreach (Buff buff in appearance) unit.Descriptor.Buffs.RemoveFact(buff);
+            foreach (Buff buff in appearance)
+            {
+                requireCustody?.Invoke();
+                unit.Descriptor.Buffs.RemoveFact(buff);
+            }
+            requireCustody?.Invoke();
             return appearance.Length;
         }
 
@@ -22012,7 +22018,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                     };
                 ExecuteExpandedSummoningRuntimeAbility(caster, ability, variant.ParentTier,
                     new TargetWrapper(caster.Position), true, requireContext: kytonFixture == null ? null : (Action)RequireCastContext,
-                    captureCast: data => cast = data);
+                    captureCast: data => cast = data, captureCommand: kytonFixture?.KytonObserveCastCommand);
             }
             finally
             {
@@ -23185,7 +23191,7 @@ namespace KingmakerGunslinger.RuntimeTesting
             UnitEntityData caster, BlueprintAbility ability, int spellLevel,
             TargetWrapper target, bool overrideSpellParameters,
             UnitEntityData synchronousEffectTarget = null, Action requireContext = null,
-            Action<AbilityData> captureCast = null)
+            Action<AbilityData> captureCast = null, Action<UnitUseAbility> captureCommand = null)
         {
             requireContext?.Invoke();
             _expandedSummoningLastAbilityExecution = "ability=" +
@@ -23210,6 +23216,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                 .CutsceneParametersContext();
             using (cutsceneParameters.Data)
                 command = new UnitUseAbility(data, target);
+            captureCommand?.Invoke(command);
             if (!command.Cutscene || !data.IsAvailable || !command.CanStart)
                 throw new InvalidOperationException(
                     "The native Expanded Summoning command was unavailable: " +

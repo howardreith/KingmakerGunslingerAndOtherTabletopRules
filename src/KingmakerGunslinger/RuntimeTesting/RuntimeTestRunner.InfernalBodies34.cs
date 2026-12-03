@@ -40,7 +40,9 @@ namespace KingmakerGunslinger.RuntimeTesting
                 string control = RuntimeTestRequestParser.KytonCleanupControl(_request, phase);
                 if (control == "shared-residual-ownership" || control == "overhaul-residual-ownership" ||
                     control == "shared-advance-replacement" || control == "overhaul-residual-callback" ||
-                    control == "overhaul-residual-census" || control == "overhaul-residual-setup-fault")
+                    control == "overhaul-residual-census" || control == "overhaul-residual-setup-fault" ||
+                    control == "overhaul-residual-resume" || control == "overhaul-residual-deferred-fault" ||
+                    control == "overhaul-residual-queue" || control == "overhaul-synchronous-census")
                 {
                     CastExpandedSummoningOwnTier(fixture, InfernalVisualPolicy34.Kyton);
                     fixture.KytonIteratorAtCleanupControl = true;

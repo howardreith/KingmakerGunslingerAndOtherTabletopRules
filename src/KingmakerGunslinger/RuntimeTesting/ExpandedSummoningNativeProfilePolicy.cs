@@ -510,6 +510,7 @@ namespace KingmakerGunslinger.RuntimeTesting
             return exitAfterCompletion && parameterCount == 2 &&
                 (phase == TabletopS4KytonOutdoorPhase &&
                  (control == "queued-target" || control == "motion-replacement" || control == "first-area-replacement" ||
+                    control == "first-area-outdoor-empty-dialog" || control == "first-area-outdoor-default" ||
                     control == "delayed-dispatch-replacement" || control == "entry-menu-abort" ||
                     control == "entry-poll-expiry" || control == "entry-handoff-deadline" ||
                     control == "entry-menu-replacement" || control == "entry-finalization-write-failure" ||
@@ -521,10 +522,12 @@ namespace KingmakerGunslinger.RuntimeTesting
                  (control == "iterator-same-world" || control == "iterator-replacement" || control == "residual-ownership" ||
                     control == "iterator-mode-replacement" || control == "iterator-modal-recovery" ||
                     control == "iterator-targeting-recovery" || control == "iterator-narrative-recovery" ||
-                    control == "iterator-narrative-setup-fault") ||
+                    control == "iterator-narrative-setup-fault" || control == "iterator-narrative-progress-fault" ||
+                    control == "iterator-control-setting-input") ||
                  phase == TabletopS4KytonInteriorPhase &&
                  (control == "matched-clock-main-replacement" || control == "matched-clock-mode-replacement" ||
-                    control == "matched-clock-input-replacement" || control == "matched-clock-same-world" || control == "iterator-interior-input") ||
+                    control == "matched-clock-input-replacement" || control == "matched-clock-same-world" || control == "iterator-interior-input" ||
+                    control == "first-area-interior-dialog") ||
                  phase == Sprint32InfernalBodiesPhase && (control == "shared-residual-ownership" ||
                     control == "shared-setup-replacement" || control == "shared-advance-replacement" || control == "shared-lease-contact" ||
                     control == "shared-mode-contact" || control == "shared-two-actor-retirement" || control == "shared-combat-input") ||
@@ -538,9 +541,13 @@ namespace KingmakerGunslinger.RuntimeTesting
                      control == "overhaul-settings-input" || control == "overhaul-pushed-modal" ||
                      control == "overhaul-startup-expiry" || control == "overhaul-phase-activation-input" ||
                      control == "overhaul-settings-early-input" || control == "overhaul-lease-modal-intake" ||
-                     control == "overhaul-lease-pop-input" || control == "overhaul-lease-push-input" || control == "overhaul-idle-dialog-intake" ||
+                     control == "overhaul-lease-pop-input" || control == "overhaul-lease-push-input" ||
+                     control == "overhaul-lease-push-hand-equipment" || control == "overhaul-idle-dialog-intake" ||
                      control == "overhaul-residual-callback" || control == "overhaul-cast-input" ||
                      control == "overhaul-residual-census" || control == "overhaul-residual-setup-fault" ||
+                     control == "overhaul-residual-resume" || control == "overhaul-residual-deferred-fault" ||
+                     control == "overhaul-synchronous-census" || control == "overhaul-residual-queue" ||
+                     control == "overhaul-placement-input" ||
                      control == "overhaul-terminal-dialog-input"));
         }
 

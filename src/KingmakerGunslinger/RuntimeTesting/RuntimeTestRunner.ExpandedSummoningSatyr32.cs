@@ -87,7 +87,8 @@ namespace KingmakerGunslinger.RuntimeTesting
                     groupedAnchorBrain = groupedAnchor.IsBrainActive;
                     fixture.Sprint32GroupedAnchor = groupedAnchor;
                     if (KytonCleanupControl == "iterator-replacement" || KytonCleanupControl == "iterator-mode-replacement" ||
-                        KytonCleanupControl == "iterator-modal-recovery" || KytonCleanupControl == "iterator-targeting-recovery")
+                        KytonCleanupControl == "iterator-modal-recovery" || KytonCleanupControl == "iterator-targeting-recovery" ||
+                        KytonCleanupControl == "iterator-control-setting-input")
                     {
                         var anchor = groupedAnchor;
                         bool intakeMode = oldMode, intakeBrain = groupedAnchorBrain;
@@ -109,12 +110,18 @@ namespace KingmakerGunslinger.RuntimeTesting
                             return CanUseKytonFixtureWorld(fixture) && anchor.IsBrainActive == intakeBrain &&
                                 SettingsRoot.Instance.EnableTurnBasedMode.CurrentValue == intakeMode;
                         };
-                        Sprint28SetBrainActivePreservingActions(anchor, true);
+                        RequirePhase("before control brain setup");
+                        if (KytonCleanupControl == "iterator-control-setting-input")
+                            ObserveKytonControlSettingSetup(fixture, anchor, () => Sprint28SetBrainActivePreservingActions(anchor, true));
+                        else Sprint28SetBrainActivePreservingActions(anchor, true);
+                        RequirePhase("after control brain setup");
                         SettingsRoot.Instance.EnableTurnBasedMode.CurrentValue = true;
+                        RequirePhase("after control setting setup");
                         groupedAnchorBrain = anchor.IsBrainActive;
                         oldMode = SettingsRoot.Instance.EnableTurnBasedMode.CurrentValue;
                         if (!groupedAnchorBrain || !oldMode)
                             throw new InvalidOperationException("The replacement control requires distinguishable native settings intake.");
+                        fixture.KytonDistinctControlIntakeAcquired = true;
                     }
                     groupedBrainOwned = true;
                     Sprint28SetBrainActivePreservingActions(groupedAnchor, false);
@@ -228,7 +235,7 @@ namespace KingmakerGunslinger.RuntimeTesting
         {
             string phase = RuntimeTestRequestParser.Sprint32ReviewPhase(_request);
             if (KytonCleanupControl == "overhaul-lease-modal-intake" || KytonCleanupControl == "overhaul-lease-pop-input" ||
-                KytonCleanupControl == "overhaul-lease-push-input" ||
+                KytonCleanupControl == "overhaul-lease-push-input" || KytonCleanupControl == "overhaul-lease-push-hand-equipment" ||
                 KytonCleanupControl == "overhaul-pushed-modal")
             {
                 foreach (int frame in ReviewKytonNativeLeaseBoundary(fixture, phase)) yield return frame;

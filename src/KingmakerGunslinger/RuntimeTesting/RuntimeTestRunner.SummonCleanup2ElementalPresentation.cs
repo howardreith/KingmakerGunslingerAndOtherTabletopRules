@@ -61,6 +61,22 @@ namespace KingmakerGunslinger.RuntimeTesting
                 "HandsEquipmentController", "CameraController" };
             private static object[] Controllers(Game game)
             { return PublicControllers.Select(name => typeof(Game).GetProperty(name,Cleanup2Fields).GetValue(game,null)).ToArray(); }
+            private static object[] ControllersInstalledByDefault(GameMode mode)
+            {
+                // Kingmaker 2.1.7b: Game.SetupPublicControllers reads these references
+                // from the top mode and its pointer's handlers, before public callbacks.
+                var pointer = mode.GetController<Kingmaker.Controllers.Clicks.PointerController>();
+                return new object[] {
+                    pointer,
+                    pointer?.GetHandler<Kingmaker.Controllers.Clicks.Handlers.ClickWithSelectedAbilityHandler>(),
+                    pointer?.GetHandler<Kingmaker.Controllers.Clicks.Handlers.PlaceRestMarkerHandler>(),
+                    mode.GetController<Kingmaker.Controllers.MapObjects.InteractionHighlightController>(),
+                    mode.GetController<Kingmaker.Controllers.Combat.UnitCombatEngagementController>(),
+                    mode.GetController<Kingmaker.Controllers.Units.UnitHandEquipmentController>(),
+                    mode.GetController<Kingmaker.Controllers.Rest.CameraController>()
+                };
+            }
+
             private static bool ImmediateBoundary(Game game)
             {
                 return !(bool)typeof(Game).GetField("m_GameModeTicking",Cleanup2Fields).GetValue(game) &&
@@ -206,19 +222,19 @@ namespace KingmakerGunslinger.RuntimeTesting
                             throw new InvalidOperationException("Native Default factory push did not preserve the exact prior stack/counts.");
                     }
                     _activeCounts=((int[])Counts.GetValue(_game)).ToArray();
-                    _activeControllers=Controllers(_game);
-                    if (_kytonFixture != null && _owned != null &&
-                        _owned.GetController<Kingmaker.Controllers.Clicks.PointerController>() is Kingmaker.Controllers.Clicks.PointerController pointer)
-                        _activeControllers[Array.IndexOf(PublicControllers, "SelectedAbilityHandler")] =
-                            pointer.GetHandler<Kingmaker.Controllers.Clicks.Handlers.ClickWithSelectedAbilityHandler>();
-                    if(!Current) throw new InvalidOperationException("Native Default pointer/selected-ability controllers are absent.");
+                    _activeControllers = _kytonFixture == null ? Controllers(_game) :
+                        _owned == null ? _controllers : ControllersInstalledByDefault(_owned);
+                    if (!Current) throw new InvalidOperationException("The native Default public controllers do not match the admitted mode.");
                     var kytonOwnership = runner._kytonComparisonMode;
                     _nativeTicks=runner._sprint25Clock.AllowOwnedNativeDefault(() =>
                         runner.KytonNativeDefaultObservationCurrent("native Default tick", () => kytonOwnership == null
                             ? Current : kytonOwnership.AllowNativeDefault("native tick", () => Current)));
                     _game.IsPaused=false;
                     if (_kytonFixture != null)
+                    {
+                        if (!Current) throw new InvalidOperationException("Native Default custody changed during pause setup.");
                         _kytonFixture.TeardownNativeModeCurrent = () => Current;
+                    }
                     runner.Cleanup2Check("native-default-enter-"+purpose,true,Describe(),
                         "The exact existing or factory-created native Default mode and real input controllers own progression; the manual fixture clock is suspended.");
                 }
