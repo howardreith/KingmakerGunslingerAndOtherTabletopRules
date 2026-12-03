@@ -1125,6 +1125,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                         ["selectedAbility"] = chosen?.Blueprint.AssetGuid },
                     "The real recovery poll leaves foreign input intact and defers all settings and native reset writes.");
                 RemoveSubstitution();
+                if (requirePushedLease) _kytonAfterBlockedRecoveryPoll = fixture.KytonReleaseIdleDialogControl;
             };
             // Use the exact ordinary iterator teardown while the input is still installed.
             CleanupSprint25NativeReview();
@@ -1614,12 +1615,14 @@ namespace KingmakerGunslinger.RuntimeTesting
             var clock = _kytonDeferredModeClock;
             bool temporaryModeHeld = clock?.PulseModePending ?? false;
             if (clock != null && !clock.TryWithdrawKytonPulseToken()) return false;
-            var mode = _kytonNativeDefaultRecovery;
-            if (mode != null && !mode.TryRecoverKytonNativeMode()) return false;
+            if (_kytonNativeDefaultRecovery != null)
+            {
+                if (!_kytonNativeDefaultRecovery.TryRecoverKytonNativeMode()) return false;
+                _kytonNativeDefaultRecovery = null;
+            }
             bool RecoveryContextCurrent() => KytonFixtureWorldCurrent(fixture) &&
                 KytonRecoveryInputAvailable(fixture.IntakeGame) &&
-                (_kytonDeferredComparison?.ContextCurrentForRecovery() ?? fixture.SharedRecoveryModeCurrent?.Invoke() ?? false) &&
-                (mode == null || mode.KytonOriginalContextCurrent);
+                (_kytonDeferredComparison?.ContextCurrentForRecovery() ?? fixture.SharedRecoveryModeCurrent?.Invoke() ?? false);
             if (!RecoveryContextCurrent()) return false;
             if (clock != null && !clock.TryRestoreKytonPulseDeltas()) return false;
 
@@ -1627,8 +1630,8 @@ namespace KingmakerGunslinger.RuntimeTesting
             bool settingsRestored = false;
             var observeSettings = fixture.KytonObserveDeferredSettings;
             fixture.KytonObserveDeferredSettings = null;
-            if (observeSettings == null) settingsRestored = RestoreKytonSprint32Settings(fixture, mode);
-            else observeSettings(() => settingsRestored = RestoreKytonSprint32Settings(fixture, mode));
+            if (observeSettings == null) settingsRestored = RestoreKytonSprint32Settings(fixture);
+            else observeSettings(() => settingsRestored = RestoreKytonSprint32Settings(fixture));
             if (!settingsRestored || !RecoveryContextCurrent())
             {
                 fixture.DestroyerOwnershipLost = true;

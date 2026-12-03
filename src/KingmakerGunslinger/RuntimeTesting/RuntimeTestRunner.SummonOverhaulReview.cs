@@ -96,6 +96,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                         throw new InvalidOperationException("Native body or selection surface unavailable.");
                     if (!indoor)
                     {
+                        if (pushedModalControl) PrepareKytonPushedModalLeaseControl(fixture);
                         if (!off) using (var mode = Cleanup2EnterNativeDefault(fixture, phase))
                         {
                             if (unwindControl)

@@ -419,8 +419,6 @@ namespace KingmakerGunslinger.RuntimeTesting
                             _kytonProfileResetContext = _kytonComparisonMode.ContextCurrentForRecovery;
                         else if (ExpandedSummoningNativeProfilePolicy.UsesKytonFixtureTeardown(reviewPhase))
                         {
-                            if (KytonCleanupControl == "overhaul-pushed-modal")
-                                game.StartMode(Kingmaker.GameModes.GameModeType.Dialog);
                             _kytonSharedStartupMode = Cleanup2NativeDefaultScope.CaptureSharedMode(game,
                                 () => Cleanup2NoNarrativeOverlay(record: false), out _kytonSharedStartupInput);
                             _kytonProfileResetContext = _kytonSharedStartupMode;

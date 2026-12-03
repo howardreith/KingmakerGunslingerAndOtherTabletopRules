@@ -197,6 +197,38 @@ namespace KingmakerGunslinger.RuntimeTesting
             }
         }
 
+        private void PrepareKytonPushedModalLeaseControl(ExpandedSummoningCorrectionFixture fixture)
+        {
+            var game = fixture.IntakeGame;
+            var before = KytonModeStack(game).ToArray();
+            var originalInput = game.SelectedAbilityHandler;
+            if (!CanUseKytonFixtureWorld(fixture) || game.CurrentMode != Kingmaker.GameModes.GameModeType.Default ||
+                !Cleanup2NoNarrativeOverlay(record: false))
+                throw new InvalidOperationException("An exact idle Default context is required before the control-owned Dialog.");
+            game.StartMode(Kingmaker.GameModes.GameModeType.Dialog);
+            var dialogStack = KytonModeStack(game).ToArray();
+            if (game.CurrentMode != Kingmaker.GameModes.GameModeType.Dialog ||
+                dialogStack.Length != before.Length + 1 || !dialogStack.Skip(1).SequenceEqual(before) ||
+                !Cleanup2NoNarrativeOverlay(record: false))
+                throw new InvalidOperationException("The native controller did not enter the isolated idle Dialog.");
+            fixture.KytonReleaseIdleDialogControl = () =>
+            {
+                bool restoredToDialog = KytonFixtureWorldCurrent(fixture) &&
+                    _kytonNativeDefaultRecovery == null && !Cleanup2NativeDefaultPending &&
+                    game.CurrentMode == Kingmaker.GameModes.GameModeType.Dialog &&
+                    KytonModeStack(game).SequenceEqual(dialogStack) && KytonRecoveryInputAvailable(game);
+                if (!restoredToDialog)
+                    throw new InvalidOperationException("The production native Default lease did not settle back to the exact idle Dialog.");
+                game.StopMode(Kingmaker.GameModes.GameModeType.Dialog);
+                bool original = KytonModeStack(game).SequenceEqual(before) &&
+                    ReferenceEquals(game.SelectedAbilityHandler, originalInput);
+                Sprint25Check("kyton-pushed-default-settled-before-phase", original, new JObject {
+                    ["productionDefaultSettledToExactDialog"] = restoredToDialog, ["initialPhaseContextRestored"] = original },
+                    "The real lease settles to its intake before the test releases its separate native Dialog.");
+                fixture.KytonReleaseIdleDialogControl = null;
+            };
+        }
+
         private void ObserveKytonDaylightNarrativeDisposal(ExpandedSummoningCorrectionFixture fixture)
         {
             var game = fixture.IntakeGame;
@@ -318,7 +350,8 @@ namespace KingmakerGunslinger.RuntimeTesting
             };
             fixture.KytonObserveDeferredRetirement = retire =>
             {
-                var destroy = first.GetType().GetMethod(nameof(EntityDataBase.Destroy), Cleanup2Fields);
+                var destroy = typeof(EntityDataBase).GetMethod(nameof(EntityDataBase.Destroy),
+                    Cleanup2Fields | BindingFlags.DeclaredOnly, null, Type.EmptyTypes, null);
                 var postfix = typeof(RuntimeTestRunner).GetMethod(nameof(ObserveKytonActorRetirement), BindingFlags.Static | BindingFlags.NonPublic);
                 var observer = HarmonyInstance.Create("KMG.KytonActorControl." + _request.RunId);
                 int firstReturns = 0, secondReturns = 0;
@@ -328,16 +361,27 @@ namespace KingmakerGunslinger.RuntimeTesting
                         SetExactProperty(game, nameof(Game.SelectedAbilityHandler), replacement);
                     if (ReferenceEquals(actor, second)) secondReturns++;
                 };
+                bool installed = false;
                 try
                 {
                     observer.Patch(destroy, null, new HarmonyMethod(postfix), null);
+                    installed = observer.GetPatchInfo(destroy)?.Postfixes.Any(patch => patch.owner == observer.Id) == true;
+                    if (!installed) throw new InvalidOperationException("The exact native actor destroy observer was not installed.");
+                    retire();
+                }
+                catch (Exception error) when (!installed)
+                {
+                    _kytonObserveActorRetirement = null;
+                    Sprint25Check("kyton-two-actor-destroy-observer-admission", false,
+                        new JObject { ["error"] = error.Message }, "The observer could not attach to the declared native method.");
                     retire();
                 }
                 finally
                 {
                     _kytonObserveActorRetirement = null;
-                    observer.Unpatch(destroy, HarmonyPatchType.Postfix, observer.Id);
+                    if (destroy != null) observer.Unpatch(destroy, HarmonyPatchType.Postfix, observer.Id);
                 }
+                if (!installed) return;
                 bool released = !(observer.GetPatchInfo(destroy)?.Postfixes.Any(patch => patch.owner == observer.Id) ?? false);
                 _kytonAfterBlockedRecoveryPoll = () =>
                 {

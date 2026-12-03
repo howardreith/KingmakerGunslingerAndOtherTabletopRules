@@ -103,6 +103,7 @@ namespace KingmakerGunslinger.RuntimeTesting
             internal Action KytonBeforeDeferredDestroyerAdmission;
             internal bool KytonSharedPhaseAdmitted;
             internal Action KytonAfterPartialSetupCleanup;
+            internal Action KytonReleaseIdleDialogControl;
             internal Action<Action> KytonObserveDeferredSettings;
             internal Action<Action> KytonObserveDeferredRetirement;
             internal bool KytonDeferredClockRestored;
