@@ -42,7 +42,9 @@ namespace KingmakerGunslinger.RuntimeTesting
                     control == "shared-advance-replacement" || control == "overhaul-residual-callback" ||
                     control == "overhaul-residual-census" || control == "overhaul-residual-setup-fault" ||
                     control == "overhaul-residual-resume" || control == "overhaul-residual-deferred-fault" ||
-                    control == "overhaul-residual-queue" || control == "overhaul-synchronous-census")
+                    control == "overhaul-residual-queue" || control == "overhaul-synchronous-census" ||
+                    control == "overhaul-late-queue" || control == "overhaul-residual-acquisition-input" ||
+                    control == "overhaul-recovery-write-fault")
                 {
                     CastExpandedSummoningOwnTier(fixture, InfernalVisualPolicy34.Kyton);
                     fixture.KytonIteratorAtCleanupControl = true;
@@ -361,7 +363,8 @@ namespace KingmakerGunslinger.RuntimeTesting
             try {
                 Vector3 destination; string lane, direction;
                 Vector3 origin = Sprint24AiCombatLane(fixture.Caster, owner, target, 6f, out destination, out lane, out direction);
-                PlaceExpandedSummoningUnit(owner, origin); PlaceExpandedSummoningUnit(target, fixture.Caster.Position + Vector3.forward * 40f);
+                PlaceExpandedSummoningUnit(owner, origin, fixture);
+                PlaceExpandedSummoningUnit(target, fixture.Caster.Position + Vector3.forward * 40f, fixture);
                 // Translocate grounds the view and the native agent settles on a
                 // later frame. Reuse the presentation fixture's quiet boundary;
                 // never count that placement correction as observed locomotion.

@@ -30,7 +30,8 @@ namespace KingmakerGunslinger.RuntimeTesting
             bool interleaseDisposal = cleanupControl == "overhaul-interlease-replacement" ||
                 cleanupControl == "overhaul-interlease-mode" || cleanupControl == "overhaul-idle-dialog-intake";
             bool interleasePulse = cleanupControl == "overhaul-interlease-input" ||
-                cleanupControl == "overhaul-interlease-same-context" || cleanupControl == "overhaul-early-input-return" ||
+                cleanupControl == "overhaul-interlease-same-context" || cleanupControl == "overhaul-final-census" ||
+                cleanupControl == "overhaul-early-input-return" ||
                 cleanupControl == "overhaul-settings-input" || cleanupControl == "overhaul-settings-early-input";
             bool activeInputControl = cleanupControl == "overhaul-active-lease-input";
 
@@ -48,7 +49,9 @@ namespace KingmakerGunslinger.RuntimeTesting
                 if (cleanupControl == "overhaul-residual-ownership" || cleanupControl == "overhaul-residual-callback" ||
                     cleanupControl == "overhaul-residual-census" || cleanupControl == "overhaul-residual-setup-fault" ||
                     cleanupControl == "overhaul-residual-resume" || cleanupControl == "overhaul-residual-deferred-fault" ||
-                    cleanupControl == "overhaul-residual-queue" || cleanupControl == "overhaul-synchronous-census")
+                    cleanupControl == "overhaul-residual-queue" || cleanupControl == "overhaul-synchronous-census" ||
+                    cleanupControl == "overhaul-late-queue" || cleanupControl == "overhaul-residual-acquisition-input" ||
+                    cleanupControl == "overhaul-recovery-write-fault")
                 {
                     foreach (int frame in ReviewInfernalBodies34(fixture)) yield return frame;
                     yield break;
@@ -70,7 +73,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                     }
                     else
                     {
-                        if (cleanupControl == "overhaul-cast-input")
+                        if (cleanupControl == "overhaul-cast-input" || cleanupControl == "overhaul-independent-retirement-takeover")
                             owner = ObserveKytonCastAcquisition(fixture, () => CastExpandedSummoningOwnTier(fixture, key));
                         else if (cleanupControl == "overhaul-placement-input")
                             owner = ObserveKytonPlacement(fixture, () => CastExpandedSummoningOwnTier(fixture, key));

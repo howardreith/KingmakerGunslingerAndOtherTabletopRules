@@ -310,7 +310,16 @@ namespace KingmakerGunslinger.DomainTests
                 ["overhaul-residual-queue"] = overhaul,
                 ["overhaul-residual-resume"] = overhaul,
                 ["overhaul-residual-deferred-fault"] = overhaul,
-                ["overhaul-placement-input"] = overhaul
+                ["overhaul-placement-input"] = overhaul,
+                ["queued-target-dispose-input"] = outdoor,
+                ["iterator-presentation-placement-grid"] = daylight,
+                ["iterator-narrative-lost-surface"] = daylight,
+                ["overhaul-late-queue"] = overhaul,
+                ["overhaul-final-census"] = overhaul,
+                ["overhaul-residual-acquisition-input"] = overhaul,
+                ["overhaul-recovery-write-fault"] = overhaul,
+                ["overhaul-lease-push-throws"] = overhaul,
+                ["overhaul-independent-retirement-takeover"] = overhaul
             };
             foreach (var entry in phases)
             {

@@ -214,16 +214,37 @@ namespace KingmakerGunslinger.RuntimeTesting
                 {
                     if(_game.CurrentMode!=GameModeType.Default)
                     {
-                        _game.StartMode(GameModeType.Default);
-                        if(Stack.Count==_before.Length+1 && Stack.Skip(1).SequenceEqual(_before)) _owned=Stack.Peek();
-                        int[] actual=(int[])Counts.GetValue(_game);
-                        if(_owned==null || actual.Length!=_counts.Length || !actual.Select((count,index)=>
-                            count==_counts[index]+(index==(int)GameModeType.Default?1:0)).All(value=>value))
-                            throw new InvalidOperationException("Native Default factory push did not preserve the exact prior stack/counts.");
+                        Exception pushError = null;
+                        try { _game.StartMode(GameModeType.Default); }
+                        catch (Exception error) { pushError = error; throw; }
+                        finally
+                        {
+                            try
+                            {
+                                int[] actual = (int[])Counts.GetValue(_game);
+                                if (Stack.Count == _before.Length + 1 && Stack.Skip(1).SequenceEqual(_before) &&
+                                    _game.CurrentMode == GameModeType.Default && actual.Length == _counts.Length &&
+                                    actual.Select((count, index) => count == _counts[index] +
+                                        (index == (int)GameModeType.Default ? 1 : 0)).All(value => value))
+                                {
+                                    _owned = Stack.Peek();
+                                    _activeCounts = actual.ToArray();
+                                    _activeControllers = _kytonFixture == null ? Controllers(_game) : ControllersInstalledByDefault(_owned);
+                                }
+                            }
+                            catch (Exception reconciliationError) when (pushError != null)
+                            {
+                                throw new AggregateException("Native Default push and ownership reconciliation failed.",
+                                    pushError, reconciliationError);
+                            }
+                        }
+                        if (_owned == null) throw new InvalidOperationException("Native Default factory push did not preserve the exact prior stack/counts.");
                     }
-                    _activeCounts=((int[])Counts.GetValue(_game)).ToArray();
-                    _activeControllers = _kytonFixture == null ? Controllers(_game) :
-                        _owned == null ? _controllers : ControllersInstalledByDefault(_owned);
+                    if (_owned == null)
+                    {
+                        _activeCounts = ((int[])Counts.GetValue(_game)).ToArray();
+                        _activeControllers = _kytonFixture == null ? Controllers(_game) : _controllers;
+                    }
                     if (!Current) throw new InvalidOperationException("The native Default public controllers do not match the admitted mode.");
                     var kytonOwnership = runner._kytonComparisonMode;
                     _nativeTicks=runner._sprint25Clock.AllowOwnedNativeDefault(() =>

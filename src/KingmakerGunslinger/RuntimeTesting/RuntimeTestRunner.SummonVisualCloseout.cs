@@ -106,7 +106,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                     owner.Commands.InterruptAll(command => true);
                     owner.Commands.RemoveFinishedAndUpdateQueue();
                     string control = RuntimeTestRequestParser.KytonCleanupControl(_request, phase);
-                    if (control != null)
+                    if (control != null && control != "iterator-presentation-placement-grid")
                     {
                         fixture.KytonIteratorAtCleanupControl = true;
                         yield return 0;
@@ -122,9 +122,17 @@ namespace KingmakerGunslinger.RuntimeTesting
                     if (!Cleanup2CreatureNativeGroundRoot(owner, priorLaneOrigin, out Vector3 point, out JObject floor) ||
                         Vector3.Distance(priorLaneOrigin, point) > .075f)
                         throw new InvalidOperationException("The retained native trail origin has no matching standing support.");
-                    PlaceExpandedSummoningUnit(owner, point);
+                    if (control == "iterator-presentation-placement-grid")
+                        ObserveKytonPlacement(fixture, () =>
+                        {
+                            PlaceExpandedSummoningUnit(owner, point, fixture);
+                            return owner;
+                        }, owner);
+                    else PlaceExpandedSummoningUnit(owner, point, fixture);
                     const float nativeHeading = 65f;
+                    RequireKytonPlacementActor(fixture, owner, "before daylight orientation");
                     owner.Orientation = nativeHeading;
+                    RequireKytonPlacementActor(fixture, owner, "after daylight orientation");
                     record["placement"] = new JObject { ["nativeSpawn"] = SurveyVector(start),
                         ["surveyedTrailOrigin"] = SurveyVector(priorLaneOrigin), ["target"] = SurveyVector(point),
                         ["immediatePosition"] = SurveyVector(owner.Position), ["targetHeading"] = nativeHeading,
@@ -209,7 +217,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                 owner.Commands.InterruptAll(command => true);
                 owner.Commands.RemoveFinishedAndUpdateQueue();
                 Vector3 point = ObstacleAnalyzer.GetNearestNode(fixture.Caster.Position - Vector3.forward * 4.5f).clampedPosition;
-                PlaceExpandedSummoningUnit(owner, point);
+                PlaceExpandedSummoningUnit(owner, point, fixture);
                 if (KytonCleanupControl == "iterator-interior-input")
                     fixture.KytonIteratorAtCleanupControl = true;
                 float started = Time.realtimeSinceStartup;
@@ -288,7 +296,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                     owner.Commands.InterruptAll(command => true); owner.Commands.RemoveFinishedAndUpdateQueue();
                     float angle = index * (360f / SummonVisualCloseoutKeys.Length);
                     Vector3 offset = Quaternion.Euler(0f, angle, 0f) * Vector3.forward * 4.5f;
-                    PlaceExpandedSummoningUnit(owner, ObstacleAnalyzer.GetNearestNode(centre + offset).clampedPosition);
+                    PlaceExpandedSummoningUnit(owner, ObstacleAnalyzer.GetNearestNode(centre + offset).clampedPosition, fixture);
                 }
                 bool oldWaiting = _sprint25WaitingForUnityAppearance;
                 DateTime deadline = DateTime.UtcNow.AddSeconds(20);
@@ -406,7 +414,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                     if (owner.IsInCombat) owner.LeaveCombat();
                 }
                 fixture.Caster.Commands.InterruptAll(command => true); fixture.Caster.Commands.RemoveFinishedAndUpdateQueue();
-                PlaceExpandedSummoningUnit(fixture.Caster, centre);
+                PlaceExpandedSummoningUnit(fixture.Caster, centre, fixture);
                 DisposeExpandedSummoningUnits(fixture.Created, owned.Where(value => !value.Destroyed).ToArray());
                 RuntimeTestResultWriter.WriteAtomic(Path.Combine(_request.EvidenceDirectory, phase + ".json"),
                     record.ToString(Formatting.Indented));

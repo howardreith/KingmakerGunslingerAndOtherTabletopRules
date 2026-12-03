@@ -50,33 +50,44 @@ namespace KingmakerGunslinger.RuntimeTesting
             _kytonAfterBlockedRecoveryPoll = Observe;
         }
 
-        private static Action InstallKytonVisibleNarrative(Game game, out Func<bool> isVisible)
+        private static void InstallKytonVisibleNarrative(Game game, out Action release, out Func<bool> isVisible,
+            Action<CanvasGroup> afterActivation = null)
         {
-            var panel = game.UI.Common.DialogUIManager.Dialog;
-            var canvas = panel.GetComponent<CanvasGroup>();
+            release = null;
+            isVisible = null;
+            var panel = game.UI?.Common?.DialogUIManager?.Dialog;
+            var canvas = panel == null ? null : panel.GetComponent<CanvasGroup>();
             if (canvas == null || game.DialogController.Dialog != null || !KytonRecoveryInputAvailable(game))
                 throw new InvalidOperationException("The control needs an idle exact native narrative panel.");
             bool active = panel.gameObject.activeSelf;
             float alpha = canvas.alpha;
-            bool Visible() => ReferenceEquals(game.UI.Common.DialogUIManager.Dialog, panel) &&
-                ReferenceEquals(panel.GetComponent<CanvasGroup>(), canvas) && panel.gameObject.activeInHierarchy &&
-                Mathf.Approximately(canvas.alpha, 1f);
-            void Restore()
+            bool writingAlpha = false, alphaRestored = false;
+            bool Current() => panel != null && canvas != null &&
+                ReferenceEquals(game.UI?.Common?.DialogUIManager?.Dialog, panel) &&
+                ReferenceEquals(panel.GetComponent<CanvasGroup>(), canvas);
+            bool Visible() => Current() && panel.gameObject.activeInHierarchy && Mathf.Approximately(canvas.alpha, 1f);
+            release = () =>
             {
-                if (!Visible()) throw new InvalidOperationException("The control no longer owns the exact visible panel.");
-                canvas.alpha = alpha;
-                panel.gameObject.SetActive(active);
-            }
-            panel.gameObject.SetActive(true);
-            canvas.alpha = 1f;
-            if (!Visible())
-            {
-                canvas.alpha = alpha;
-                panel.gameObject.SetActive(active);
-                throw new InvalidOperationException("The exact native narrative panel did not become visible.");
-            }
+                if (!Current() || (!alphaRestored && !(Mathf.Approximately(canvas.alpha, alpha) ||
+                    (writingAlpha && Mathf.Approximately(canvas.alpha, 1f)))))
+                    throw new InvalidOperationException("The control no longer owns the exact visible panel.");
+                if (!alphaRestored)
+                {
+                    if (writingAlpha && !Mathf.Approximately(canvas.alpha, alpha)) canvas.alpha = alpha;
+                    alphaRestored = true;
+                }
+                if (!Current()) throw new InvalidOperationException("Native panel ownership changed restoring alpha.");
+                if (panel.gameObject.activeSelf != active) panel.gameObject.SetActive(active);
+                if (!Current() || panel.gameObject.activeSelf != active)
+                    throw new InvalidOperationException("Native panel activation did not restore exactly.");
+            };
             isVisible = Visible;
-            return Restore;
+            panel.gameObject.SetActive(true);
+            afterActivation?.Invoke(canvas);
+            if (!Current()) throw new InvalidOperationException("The native narrative surface disappeared after activation.");
+            writingAlpha = true;
+            canvas.alpha = 1f;
+            if (!Visible()) throw new InvalidOperationException("The exact native narrative panel did not become visible.");
         }
 
         private void InstallKytonSharedStartupNarrativeControl(Game game)
@@ -89,13 +100,21 @@ namespace KingmakerGunslinger.RuntimeTesting
             var settings = SettingsRoot.Instance;
             bool mode = settings.EnableTurnBasedMode.CurrentValue;
             bool engagement = settings.PauseOnEngagement.CurrentValue;
-            var release = InstallKytonVisibleNarrative(game, out var visible);
+            Action release = null;
+            _kytonReleaseControlUi = () =>
+            {
+                release?.Invoke();
+                release = null;
+                return true;
+            };
+            InstallKytonVisibleNarrative(game, out release, out var visible);
             ObserveKytonBlockedReset("kyton-shared-startup-narrative-refused", () =>
                 visible() && ReferenceEquals(game.Player, player) && ReferenceEquals(game.State.LoadedAreaState, area) &&
                 ReferenceEquals(game.SelectedAbilityHandler, handler) && KytonRecoveryInputAvailable(game) &&
                 KytonModeStack(game).SequenceEqual(stack) && game.State.Units.All.SequenceEqual(actors) &&
                 _sprint25Fixture == null && _kytonSharedIteratorEntries == 0 &&
-                settings.EnableTurnBasedMode.CurrentValue == mode && settings.PauseOnEngagement.CurrentValue == engagement, release);
+                settings.EnableTurnBasedMode.CurrentValue == mode && settings.PauseOnEngagement.CurrentValue == engagement,
+                () => TryReleaseKytonControlUi());
         }
 
         private static Action<EntityCreationController> _kytonObserveCreatorTick;
@@ -238,7 +257,9 @@ namespace KingmakerGunslinger.RuntimeTesting
             int ticks = 0;
             try
             {
-                release = InstallKytonVisibleNarrative(game, out visible);
+                InstallKytonVisibleNarrative(game, out release, out visible,
+                    KytonCleanupControl == "iterator-narrative-lost-surface"
+                        ? (Action<CanvasGroup>)(canvas => UnityEngine.Object.DestroyImmediate(canvas)) : null);
                 if (KytonCleanupControl == "iterator-narrative-setup-fault" ||
                     KytonCleanupControl == "iterator-narrative-progress-fault")
                 {
@@ -293,6 +314,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                             settled && !stillVisible, new JObject {
                                 ["independentUiAndMarkerReleased"] = settled, ["panelStillVisible"] = stillVisible,
                                 ["markerRetired"] = !ContainsReference(fixture.SceneEntities, marker),
+                                ["panelReleasePending"] = release != null, ["nativePanelSurfacePresent"] = canvas != null,
                                 ["unownedPanelAlpha"] = canvas == null ? (float?)null : canvas.alpha,
                                 ["cleanupError"] = cleanupError?.Message },
                             "The native panel and marker each retain their own cleanup outcome.");

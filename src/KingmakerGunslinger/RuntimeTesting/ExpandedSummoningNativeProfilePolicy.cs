@@ -517,13 +517,14 @@ namespace KingmakerGunslinger.RuntimeTesting
                     control == "entry-waiter-expiry" || control == "entry-terminal-marker-failure" ||
                     control == "entry-late-receipt-write-failure" || control == "entry-summary-write-failure" ||
                     control == "entry-before-loader-registration-expiry" || control == "entry-occupied-summary" ||
-                    control == "entry-matched-paused" || control == "queued-target-input") ||
+                    control == "entry-matched-paused" || control == "queued-target-input" || control == "queued-target-dispose-input") ||
                  phase == TabletopS4KytonDaylightIdlePhase &&
                  (control == "iterator-same-world" || control == "iterator-replacement" || control == "residual-ownership" ||
                     control == "iterator-mode-replacement" || control == "iterator-modal-recovery" ||
                     control == "iterator-targeting-recovery" || control == "iterator-narrative-recovery" ||
                     control == "iterator-narrative-setup-fault" || control == "iterator-narrative-progress-fault" ||
-                    control == "iterator-control-setting-input") ||
+                    control == "iterator-control-setting-input" || control == "iterator-presentation-placement-grid" ||
+                    control == "iterator-narrative-lost-surface") ||
                  phase == TabletopS4KytonInteriorPhase &&
                  (control == "matched-clock-main-replacement" || control == "matched-clock-mode-replacement" ||
                     control == "matched-clock-input-replacement" || control == "matched-clock-same-world" || control == "iterator-interior-input" ||
@@ -547,7 +548,9 @@ namespace KingmakerGunslinger.RuntimeTesting
                      control == "overhaul-residual-census" || control == "overhaul-residual-setup-fault" ||
                      control == "overhaul-residual-resume" || control == "overhaul-residual-deferred-fault" ||
                      control == "overhaul-synchronous-census" || control == "overhaul-residual-queue" ||
-                     control == "overhaul-placement-input" ||
+                     control == "overhaul-placement-input" || control == "overhaul-late-queue" || control == "overhaul-final-census" ||
+                     control == "overhaul-residual-acquisition-input" || control == "overhaul-recovery-write-fault" ||
+                     control == "overhaul-lease-push-throws" || control == "overhaul-independent-retirement-takeover" ||
                      control == "overhaul-terminal-dialog-input"));
         }
 

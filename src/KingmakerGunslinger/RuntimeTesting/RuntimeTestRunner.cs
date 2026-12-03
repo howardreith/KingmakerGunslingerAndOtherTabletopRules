@@ -22085,7 +22085,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                 if (!CanUseKytonFixtureWorld(fixture)) return;
                 if (unit == null || !fixture.Created.Any(owned => ReferenceEquals(owned, unit)))
                     throw new InvalidOperationException("Kyton teardown was given a summon outside its owned roster.");
-                CleanupExpandedSummoningUnit(unit);
+                if (!CleanupKytonFixtureUnit(fixture, unit)) return;
                 fixture.KytonRetiredSummons.Add(unit);
                 fixture.Created.Remove(unit);
             }
@@ -22241,6 +22241,59 @@ namespace KingmakerGunslinger.RuntimeTesting
                 }
             }
             Tick();
+        }
+
+        private static bool CleanupKytonFixtureUnit(ExpandedSummoningCorrectionFixture fixture, UnitEntityData unit)
+        {
+            bool Current() => CanUseKytonFixtureWorld(fixture) && (unit.Destroyed ||
+                ReferenceEquals(unit.HoldingState, fixture.Scene));
+            if (!Current()) return false;
+            if (!fixture.KytonDetachedItems.TryGetValue(unit, out var detached))
+            {
+                detached = new HashSet<ItemEntity>();
+                fixture.KytonDetachedItems.Add(unit, detached);
+            }
+            bool RemoveItem(ItemEntity item, Action detach, Func<bool> attached)
+            {
+                if (!Current()) return false;
+                try { detach(); }
+                finally { if (!attached()) detached.Add(item); }
+                return Current() && !attached();
+            }
+            var primary = unit.Body?.PrimaryHand;
+            var primaryItem = primary?.MaybeItem;
+            if (primaryItem != null && !RemoveItem(primaryItem, () => primary.RemoveItem(false),
+                () => ReferenceEquals(primary.MaybeItem, primaryItem))) return false;
+            var secondary = unit.Body?.SecondaryHand;
+            var secondaryItem = secondary?.MaybeItem;
+            if (secondaryItem != null && !RemoveItem(secondaryItem, () => secondary.RemoveItem(false),
+                () => ReferenceEquals(secondary.MaybeItem, secondaryItem))) return false;
+            var inventory = unit.Descriptor.Inventory;
+            if (inventory != null)
+                foreach (ItemEntity item in inventory.Items.ToArray())
+                    if (!RemoveItem(item, () => inventory.Remove(item),
+                        () => inventory.Items.Any(value => ReferenceEquals(value, item)))) return false;
+            foreach (var item in detached.ToArray())
+            {
+                if (!Current()) return false;
+                item.Dispose();
+                detached.Remove(item);
+                if (!Current()) return false;
+            }
+
+            BlueprintBuff summoned = BlueprintRoot.Instance.SystemMechanics.SummonedUnitBuff;
+            var buffs = unit.Descriptor.Buffs.RawFacts.OfType<Buff>().ToArray();
+            foreach (Buff buff in buffs.Where(value => value.Blueprint?.AssetGuid == "1ce4878b5e714f659d0854a12f4b3cf2")
+                .Concat(buffs.Where(value => ReferenceEquals(value.Blueprint, summoned))))
+            {
+                if (!Current()) return false;
+                buff.Remove();
+            }
+            if (!Current()) return false;
+            if (!unit.Destroyed && !unit.ShouldBeDestroyed) unit.Destroy();
+            if (!Current()) return false;
+            fixture.KytonDetachedItems.Remove(unit);
+            return unit.Destroyed || unit.ShouldBeDestroyed;
         }
 
         private static void CleanupExpandedSummoningUnit(UnitEntityData unit)

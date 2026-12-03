@@ -235,7 +235,7 @@ namespace KingmakerGunslinger.RuntimeTesting
         {
             string phase = RuntimeTestRequestParser.Sprint32ReviewPhase(_request);
             if (KytonCleanupControl == "overhaul-lease-modal-intake" || KytonCleanupControl == "overhaul-lease-pop-input" ||
-                KytonCleanupControl == "overhaul-lease-push-input" || KytonCleanupControl == "overhaul-lease-push-hand-equipment" ||
+                KytonCleanupControl == "overhaul-lease-push-input" || KytonCleanupControl == "overhaul-lease-push-hand-equipment" || KytonCleanupControl == "overhaul-lease-push-throws" ||
                 KytonCleanupControl == "overhaul-pushed-modal")
             {
                 foreach (int frame in ReviewKytonNativeLeaseBoundary(fixture, phase)) yield return frame;
@@ -877,7 +877,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                 CreateSprint32TurnHostile(fixture);
                 // Keep the added owned hostile outside printed Fascinate range
                 // until this second case has naturally selected Competence.
-                PlaceExpandedSummoningUnit(fixture.Hostile, fixture.Caster.Position + Vector3.forward * 80f);
+                PlaceExpandedSummoningUnit(fixture.Hostile, fixture.Caster.Position + Vector3.forward * 80f, fixture);
                 foreach (int frame in ReviewLillendCompetence32(fixture, true)) yield return frame;
                 yield break;
             }
@@ -916,7 +916,7 @@ namespace KingmakerGunslinger.RuntimeTesting
             if (RuntimeTestRequestParser.Sprint32ReviewPhase(_request) == ExpandedSummoningNativeProfilePolicy.Sprint32SuggestionPhase)
             {
                 CreateExpandedSummoningCorrectionHostile(fixture);
-                PlaceExpandedSummoningUnit(fixture.Hostile, fixture.Caster.Position + Vector3.forward * 40f);
+                PlaceExpandedSummoningUnit(fixture.Hostile, fixture.Caster.Position + Vector3.forward * 40f, fixture);
                 foreach (bool lillend in new[] { false, true })
                     foreach (int frame in ReviewSuggestion32(fixture, lillend)) yield return frame;
                 yield break;
@@ -928,7 +928,7 @@ namespace KingmakerGunslinger.RuntimeTesting
             else CreateExpandedSummoningCorrectionHostile(fixture);
             // Keep the fresh hostile away from the fixture party during setup;
             // only the surveyed lane later establishes the intended encounter.
-            PlaceExpandedSummoningUnit(fixture.Hostile, fixture.Caster.Position + Vector3.forward * 40f);
+            PlaceExpandedSummoningUnit(fixture.Hostile, fixture.Caster.Position + Vector3.forward * 40f, fixture);
             foreach (bool immune in new[] { false, true })
                 foreach (int frame in ReviewSatyr32Control(fixture, immune, false, turnBased)) yield return frame;
             foreach (int frame in ReviewSatyr32Control(fixture, true, true, turnBased)) yield return frame;
@@ -966,14 +966,16 @@ namespace KingmakerGunslinger.RuntimeTesting
                         ReferenceEquals(entry.Entity, target) && ReferenceEquals(entry.State, fixture.Scene)))
                     throw new InvalidOperationException("The outdoor target did not reach its queued, unregistered boundary.");
                 if (KytonCleanupControl == "queued-target-input") ArmKytonQueuedTargetInput(fixture);
+                if (KytonCleanupControl == "queued-target-dispose-input") ArmKytonQueuedActorDisposeInput(fixture);
                 throw new KytonSetupProbeFailure(probe);
             }
             if (fixture.OwnedSummonCapture != null) RequireKytonFixtureSetup(fixture, "after target acquisition");
             target.Stats.HitPoints.BaseValue = 100000;
+            if (fixture.OwnedSummonCapture != null) RequireKytonFixtureSetup(fixture, "after target hit points");
             fixture.HostileSize = target.Descriptor.State.Size;
             fixture.HostileDamage = target.Descriptor.Damage;
             SetExpandedSummoningBrainActive(target, false);
-            PlaceExpandedSummoningUnit(target, target.Position);
+            PlaceExpandedSummoningUnit(target, target.Position, fixture);
             var neutrals = fixture.UnitsBefore.OfType<UnitEntityData>().Where(value => value != null &&
                 !value.Destroyed && value.Blueprint.Faction != fixture.Caster.Blueprint.Faction).ToArray();
             bool isolated = target.IsEnemy(fixture.Caster) && fixture.Caster.IsEnemy(target) &&
@@ -1038,7 +1040,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                 var origin = Sprint24AiCombatLane(fixture.Caster, owner, target, melee ? 1.4f : 8f,
                     out far, out lane, out direction,
                     originAllyExclusionRadius: new Feet(30).Meters + 1f);
-                PlaceExpandedSummoningUnit(owner, origin); PlaceExpandedSummoningUnit(target, far);
+                PlaceExpandedSummoningUnit(owner, origin, fixture); PlaceExpandedSummoningUnit(target, far, fixture);
                 if (sibling != null)
                 {
                     // The later effect-only isolation probe vacates this point.
@@ -1059,7 +1061,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                     }
                     if (!siblingPoint.HasValue)
                         throw new InvalidOperationException("Satyr sibling has no separate surveyed point behind the Fear lane.");
-                    PlaceExpandedSummoningUnit(sibling, siblingPoint.Value);
+                    PlaceExpandedSummoningUnit(sibling, siblingPoint.Value, fixture);
                     surveyedSiblingProbe = siblingPoint.Value;
                 }
                 bool protectedClear = Game.Instance.Player.Party.Where(value => value != null && value.IsInGame)

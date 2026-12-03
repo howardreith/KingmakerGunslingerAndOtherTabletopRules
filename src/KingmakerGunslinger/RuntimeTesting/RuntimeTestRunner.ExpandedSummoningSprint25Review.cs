@@ -62,7 +62,7 @@ namespace KingmakerGunslinger.RuntimeTesting
             _sprint25Assertions.Add(Assertion((IsSprint32Review ? "sprint32-" : IsSprints30And31Review ? "sprints30-31-" : IsSummonCleanup2Review ? "summon-cleanup2-" : IsSprint29Review ? "sprint29-" : IsSprint28Review ? "sprint28-" : IsSprint27Review ? "sprint27-" : _request.Scenario == RuntimeTestScenarioCatalog.DisposableExpandedSummoningSprint26NativeReview ? "sprint26-" : "sprint25-") + predicate,
                 expected, row.ToString(Formatting.None), passed,
                 "Exact request-owned summons in the native first-area fixture."));
-            RuntimeTestResultWriter.WriteAtomic(Path.Combine(
+            WriteKytonRecoveryEvidence(Path.Combine(
                 _request.EvidenceDirectory, IsSprint32Review ? "sprint32-review-progress.json" : IsSprints30And31Review ? "sprints30-31-review-progress.json" : IsSummonCleanup2Review ? "summon-cleanup2-review-progress.json" : IsSprint29Review ? "sprint29-review-progress.json" : IsSprint28Review ? "sprint28-review-progress.json" : IsSprint27Review ? "sprint27-review-progress.json" : _request.Scenario == RuntimeTestScenarioCatalog.DisposableExpandedSummoningSprint26NativeReview ? "sprint26-review-progress.json" : "sprint25-review-progress.json"),
                 _sprint25Rows.ToString(Formatting.Indented));
         }
@@ -95,7 +95,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                 {
                     RunKytonSharedBoundaryControl(phase, setup: true);
                 }
-                else if (cleanupControl == "queued-target" || cleanupControl == "queued-target-input")
+                else if (cleanupControl == "queued-target" || cleanupControl == "queued-target-input" || cleanupControl == "queued-target-dispose-input")
                 {
                     if (!PollKytonQueuedTargetControl()) return false;
                 }
@@ -273,7 +273,8 @@ namespace KingmakerGunslinger.RuntimeTesting
             var prior = (UnitReference)main.GetValue(player);
             bool oldPause = game.IsPaused;
             bool replaceMain = KytonCleanupControl == "matched-clock-main-replacement";
-            bool inputOnly = (shared && KytonCleanupControl != "overhaul-interlease-same-context") ||
+            bool inputOnly = (shared && KytonCleanupControl != "overhaul-interlease-same-context" &&
+                KytonCleanupControl != "overhaul-final-census") ||
                 KytonCleanupControl == "matched-clock-input-replacement";
             bool substitute = replaceMain || inputOnly || KytonCleanupControl == "matched-clock-mode-replacement";
             var originalInput = game.SelectedAbilityHandler;
@@ -735,6 +736,31 @@ namespace KingmakerGunslinger.RuntimeTesting
             var queue = creator.CreationQueue as IList<Kingmaker.Controllers.EntityCreationController.CreateEntry>;
             var before = queue?.ToArray();
             var controls = new List<UnitEntityData>();
+            var controlEntriesWithdrawn = new HashSet<UnitEntityData>();
+            bool SettleQueueControls()
+            {
+                if (before == null) return false;
+                foreach (var control in controls.Where(unit => unit != null).ToArray())
+                {
+                    if (!CanUseKytonFixtureWorld(fixture) || control.IsInState) return false;
+                    if (!controlEntriesWithdrawn.Contains(control))
+                    {
+                        var entries = queue.Where(entry => ReferenceEquals(entry.Entity, control) &&
+                            ReferenceEquals(entry.State, fixture.Scene)).ToArray();
+                        if (entries.Length != 1 || !queue.Remove(entries[0])) return false;
+                        controlEntriesWithdrawn.Add(control);
+                        AccountKytonControlCreation(fixture, entries[0]);
+                    }
+                    if (!RetireUnregisteredKytonActor(control, fixture)) return false;
+                    controls.Remove(control);
+                }
+                if (!queue.SequenceEqual(before)) return false;
+                Sprint25Check("kyton-queued-outdoor-controls-retired", controlEntriesWithdrawn.Count == 2, new JObject {
+                    ["controlCount"] = controlEntriesWithdrawn.Count, ["intakeQueuePreserved"] = true },
+                    "The independently owned queue controls were withdrawn after the outdoor rollback was measured.");
+                return true;
+            }
+            fixture.KytonSettleQueueControls = SettleQueueControls;
             bool teardownAttempted = false;
             try
             {
@@ -790,18 +816,8 @@ namespace KingmakerGunslinger.RuntimeTesting
             finally
             {
                 if (!teardownAttempted) EndExpandedSummoningCorrectionFixture(fixture, out _, partial: true);
-                foreach (var control in controls.Where(unit => unit != null))
-                {
-                    int removed = ExpandedSummoningNativeProfilePolicy.RemoveOwnedCreation(queue, control, fixture.Scene,
-                        entry => entry.Entity, entry => entry.State);
-                    if (control.IsInState || !RetireUnregisteredKytonActor(control) || removed != 1)
-                        throw new InvalidOperationException("An independent creation-queue control did not retire.");
-                }
-                if (before != null && !queue.SequenceEqual(before))
-                    throw new InvalidOperationException("The outdoor creation controls changed the intake queue.");
-                Sprint25Check("kyton-queued-outdoor-controls-retired", controls.Count == 2, new JObject {
-                    ["controlCount"] = controls.Count, ["intakeQueuePreserved"] = true },
-                    "The independently owned queue controls were withdrawn after the outdoor rollback was measured.");
+                if (SettleQueueControls()) fixture.KytonSettleQueueControls = null;
+                else RetainKytonDeferredRecovery(fixture, null, _kytonComparisonMode);
             }
         }
 
@@ -812,6 +828,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                 case "iterator-same-world":
                 case "overhaul-idle-dialog-intake":
                 case "overhaul-interlease-same-context":
+                case "overhaul-final-census":
                 case "matched-clock-same-world":
                     var fixture = _sprint25Fixture;
                     CleanupSprint25NativeReview();
@@ -828,6 +845,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                     break;
                 case "iterator-narrative-setup-fault":
                 case "iterator-narrative-progress-fault":
+                case "iterator-narrative-lost-surface":
                 case "iterator-narrative-recovery":
                     ObserveKytonDaylightNarrativeDisposal(_sprint25Fixture);
                     break;
@@ -869,6 +887,9 @@ namespace KingmakerGunslinger.RuntimeTesting
                 case "overhaul-residual-setup-fault":
                 case "overhaul-residual-resume":
                 case "overhaul-residual-deferred-fault":
+                case "overhaul-late-queue":
+                case "overhaul-residual-acquisition-input":
+                case "overhaul-recovery-write-fault":
                 case "overhaul-residual-queue":
                 case "overhaul-synchronous-census":
                     RunKytonResidualOwnershipControl(_sprint25Fixture, control);
@@ -1480,9 +1501,69 @@ namespace KingmakerGunslinger.RuntimeTesting
             Exception initiatingFailure = null;
             var blueprints = BlueprintBootstrap.Library.BlueprintsByAssetId;
             string guid = Guid.NewGuid().ToString("N");
-            bool registered = false;
+            bool registered = false, blueprintRetired = false;
+            UnitEntityData lateQueueActor = null;
+            EntityCreationController.CreateEntry lateQueueEntry = default;
+            bool ReleaseResidualAcquisition()
+            {
+                if (!CanUseKytonFixtureWorld(fixture)) return false;
+                foreach (var effect in new[] { owned, siblingEffect, unrelated })
+                {
+                    if (effect == null || effect.Destroyed || effect.ShouldBeDestroyed) continue;
+                    if (!CanUseKytonFixtureWorld(fixture) || !ReferenceEquals(effect.HoldingState, fixture.Scene)) return false;
+                    effect.Destroy();
+                }
+                var queue = (IList<EntityCreationController.CreateEntry>)fixture.IntakeGame.EntityCreator.CreationQueue;
+                if (unrelatedCaster != null && !unrelatedCaster.Destroyed)
+                {
+                    if (!CanUseKytonFixtureWorld(fixture)) return false;
+                    if (unrelatedCaster.IsInState)
+                    {
+                        if (!ReferenceEquals(unrelatedCaster.HoldingState, fixture.Scene)) return false;
+                        if (!unrelatedCaster.ShouldBeDestroyed) unrelatedCaster.Destroy();
+                    }
+                    else
+                    {
+                        var entries = queue.Where(entry => ReferenceEquals(entry.Entity, unrelatedCaster) &&
+                            ReferenceEquals(entry.State, fixture.Scene)).ToArray();
+                        if (entries.Length > 1) return false;
+                        if (entries.Length == 1)
+                        {
+                            if (!queue.Remove(entries[0])) return false;
+                            AccountKytonControlCreation(fixture, entries[0]);
+                        }
+                        if (!RetireUnregisteredKytonActor(unrelatedCaster, fixture)) return false;
+                    }
+                }
+                if (!TryTickKytonFixtureDestroyer(fixture) ||
+                    new[] { owned, siblingEffect, unrelated }.Any(effect => effect != null &&
+                        (!effect.Destroyed || ContainsReference(fixture.SceneEntities, effect))) ||
+                    (unrelatedCaster != null && (ContainsReference(fixture.AllUnits, unrelatedCaster) ||
+                        queue.Any(entry => ReferenceEquals(entry.Entity, unrelatedCaster)) || unrelatedCaster.View != null))) return false;
+                if (!CanUseKytonFixtureWorld(fixture)) return false;
+                if (registered)
+                {
+                    if (!blueprints.TryGetValue(guid, out var published) || !ReferenceEquals(published, blueprint) ||
+                        !blueprints.Remove(guid)) return false;
+                    registered = false;
+                }
+                if (!blueprintRetired)
+                {
+                    UnityEngine.Object.Destroy(blueprint);
+                    blueprintRetired = true;
+                }
+                bool recovered = CanUseKytonFixtureWorld(fixture);
+                if (recovered && control == "overhaul-residual-acquisition-input")
+                    Sprint25Check("kyton-residual-acquisition-released", !blueprints.ContainsKey(guid),
+                        new JObject { ["exactCaster"] = unrelatedCaster?.UniqueId, ["ownedCasterAndViewRemoved"] = true,
+                            ["effectsAbsent"] = true, ["registrationRemoved"] = !blueprints.ContainsKey(guid) },
+                        "The original context settles the resources retained from the interrupted acquisition.");
+                return recovered;
+            }
+            fixture.KytonSettleResidualControl = ReleaseResidualAcquisition;
             try
             {
+                RequireKytonFixtureSetup(fixture, "before residual registration");
                 // AreaEffectView resolves a BlueprintReference by GUID, even
                 // when the caller already supplies the blueprint instance.
                 bool originalUnresolved = new BlueprintReference(blueprint).Get() == null;
@@ -1501,23 +1582,34 @@ namespace KingmakerGunslinger.RuntimeTesting
                 if (!originalUnresolved || !nativeResolved)
                     throw new InvalidOperationException("The temporary Kyton control blueprint did not resolve as owned.");
 
-                unrelatedCaster = fixture.IntakeGame.EntityCreator.SpawnUnit(BlueprintRoot.Instance.DefaultPlayerCharacter,
-                    fixture.Caster.Position, Quaternion.identity, fixture.Scene);
+                RequireKytonFixtureSetup(fixture, "before independent residual caster");
+                Func<UnitEntityData> spawnCaster = () => fixture.IntakeGame.EntityCreator.SpawnUnit(
+                    BlueprintRoot.Instance.DefaultPlayerCharacter, fixture.Caster.Position, Quaternion.identity, fixture.Scene);
+                unrelatedCaster = control == "overhaul-residual-acquisition-input"
+                    ? ObserveKytonResidualCasterAcquisition(fixture, spawnCaster, guid, blueprint)
+                    : spawnCaster();
+                RequireKytonFixtureSetup(fixture, "after independent residual caster");
                 fixture.IntakeGame.EntityCreator.Tick();
+                RequireKytonFixtureSetup(fixture, "after independent residual registration");
                 // Native point effects select CurrentScene.MainState. Target
                 // placement selects the already admitted anchor's exact scene.
                 owned = SpawnKytonControlEffect(fixture.Caster, fixture.IntakeAnchor, blueprint);
+                RequireKytonFixtureSetup(fixture, "after owned residual creation");
                 unrelated = SpawnKytonControlEffect(unrelatedCaster, fixture.IntakeAnchor, blueprint);
+                RequireKytonFixtureSetup(fixture, "after independent residual creation");
                 bool residualControl = control == "overhaul-residual-callback" ||
                     control == "overhaul-residual-census" || control == "overhaul-residual-setup-fault" ||
                     control == "overhaul-residual-resume" || control == "overhaul-residual-deferred-fault" ||
-                    control == "overhaul-residual-queue";
+                    control == "overhaul-residual-queue" || control == "overhaul-recovery-write-fault";
                 siblingEffect = residualControl ? SpawnKytonControlEffect(fixture.Caster, fixture.IntakeAnchor, blueprint) : null;
+                RequireKytonFixtureSetup(fixture, "after sibling residual creation");
                 UnitEntityData extra = control == "overhaul-residual-census" || control == "overhaul-synchronous-census"
                     ? fixture.IntakeGame.EntityCreator.SpawnUnit(fixture.IntakeAnchor.Blueprint,
                         fixture.IntakeAnchor.Position + Vector3.right * 4, Quaternion.identity, fixture.Scene)
                     : null;
+                RequireKytonFixtureSetup(fixture, "before residual actor registration");
                 fixture.IntakeGame.EntityCreator.Tick();
+                RequireKytonFixtureSetup(fixture, "after residual actor registration");
                 bool ownedInScene = ReferenceEquals(owned.HoldingState, fixture.Scene) &&
                     ContainsReference(fixture.SceneEntities, owned);
                 bool unrelatedInScene = ReferenceEquals(unrelated.HoldingState, fixture.Scene) &&
@@ -1533,8 +1625,11 @@ namespace KingmakerGunslinger.RuntimeTesting
                     "Identical inert area effects are in the exact admitted scene, with two distinct native source casters.");
                 if (!acquired) throw new InvalidOperationException("The native residual acquisition was not exact.");
 
+                RequireKytonFixtureSetup(fixture, "before independent caster disposal");
                 unrelatedCaster.Destroy();
+                RequireKytonFixtureSetup(fixture, "after independent caster disposal");
                 TryTickKytonFixtureDestroyer(fixture);
+                RequireKytonFixtureSetup(fixture, "after disposing independent caster");
                 bool foreignSourceDestroyed = unrelatedCaster.Destroyed;
                 bool foreignSourceRetained = ReferenceEquals(unrelated.Context?.MaybeCaster, unrelatedCaster);
                 bool foreignStillPresent = ContainsReference(fixture.SceneEntities, unrelated);
@@ -1579,12 +1674,23 @@ namespace KingmakerGunslinger.RuntimeTesting
                     {
                         if (!ReferenceEquals(blueprints[guid], blueprint))
                             throw new InvalidOperationException("The independent control blueprint ownership changed.");
-                        blueprints.Remove(guid);
+                        if (!blueprints.Remove(guid)) throw new InvalidOperationException("The residual registry did not release.");
+                        registered = false;
                         UnityEngine.Object.Destroy(blueprint);
+                        blueprintRetired = true;
                     }, extra, retireIndependentQueueActor);
                     if (!ReferenceEquals(_kytonDeferredModeFixture, fixture))
                         throw new InvalidOperationException("Residual control recovery did not accept its fixture.");
                     return;
+                }
+                if (control == "overhaul-late-queue")
+                {
+                    RequireKytonFixtureSetup(fixture, "before late queue witness");
+                    lateQueueActor = fixture.IntakeGame.EntityCreator.SpawnUnit(fixture.IntakeAnchor.Blueprint,
+                        fixture.IntakeAnchor.Position + Vector3.right * 5, Quaternion.identity, fixture.Scene);
+                    RequireKytonFixtureSetup(fixture, "after late queue witness");
+                    lateQueueEntry = fixture.IntakeGame.EntityCreator.CreationQueue.Single(entry =>
+                        ReferenceEquals(entry.Entity, lateQueueActor) && ReferenceEquals(entry.State, fixture.Scene));
                 }
                 CleanupSprint25NativeReview();
                 bool ownedRetired = owned.Destroyed && !ContainsReference(fixture.SceneEntities, owned);
@@ -1621,42 +1727,52 @@ namespace KingmakerGunslinger.RuntimeTesting
                 {
                     try
                     {
-                        fixture.KytonSettleResidualControl = null;
-                        if (CanUseKytonFixtureWorld(fixture))
+                        if (CanUseKytonFixtureWorld(fixture) && lateQueueActor != null)
                         {
-                            if (owned != null && !owned.Destroyed) owned.Destroy();
-                            if (siblingEffect != null && !siblingEffect.Destroyed && CanUseKytonFixtureWorld(fixture)) siblingEffect.Destroy();
-                            if (unrelated != null && !unrelated.Destroyed) unrelated.Destroy();
-                            if (unrelatedCaster != null && !unrelatedCaster.Destroyed) unrelatedCaster.Destroy();
-                            TryTickKytonFixtureDestroyer(fixture);
+                            var queue = (IList<EntityCreationController.CreateEntry>)fixture.IntakeGame.EntityCreator.CreationQueue;
+                            bool initiallyPreserved = fixture.CleanupReceipt?["unrelatedCreationsPreserved"]?.Value<bool>() == true;
+                            bool removed = queue.Remove(lateQueueEntry);
+                            bool retired = removed && RetireUnregisteredKytonActor(lateQueueActor, fixture);
+                            Sprint25Check("kyton-queue-loss-after-successful-census", initiallyPreserved && retired,
+                                new JObject { ["initialQueueExact"] = initiallyPreserved, ["removedLater"] = removed,
+                                    ["exactControlActorRetired"] = retired, ["removedUnit"] = lateQueueActor.UniqueId },
+                                "The control removes its unrelated entry after the first successful ordered census.");
                         }
-                        bool controlsRetired = (owned == null || owned.Destroyed) && (siblingEffect == null || siblingEffect.Destroyed) &&
-                            (unrelated == null || unrelated.Destroyed) &&
-                            (unrelatedCaster == null || unrelatedCaster.Destroyed);
-                        bool registrationReleased = !registered;
-                        if (controlsRetired)
+                        if (!ReleaseResidualAcquisition())
                         {
-                            if (registered && blueprints.TryGetValue(guid, out var published) && ReferenceEquals(published, blueprint))
-                                registrationReleased = blueprints.Remove(guid);
-                            UnityEngine.Object.Destroy(blueprint);
+                            fixture.KytonResidualAcquisitionDeferred = true;
+                            if (_sprint25Fixture == null) RetainKytonDeferredRecovery(fixture, null, null);
                         }
-                        if (_sprint25Fixture == null || control == "overhaul-residual-setup-fault")
-                            Sprint25Check("kyton-residual-control-sandbox-recovered", controlsRetired && registrationReleased &&
-                                (_sprint25Fixture != null || SameReferences(fixture.KytonSceneBefore, SnapshotReferences(fixture.SceneEntities))), new JObject {
-                                    ["independentControlsRetired"] = controlsRetired, ["controlBlueprintReleased"] = registrationReleased },
-                                "The independent control resources are retired after the enclosing failure has been captured.");
-                        if (!controlsRetired || !registrationReleased)
-                            throw new InvalidOperationException("The Kyton residual control did not release all owned resources.");
-                        if (_sprint25Fixture == null && fixture.CleanupReceipt != null && CanUseKytonFixtureWorld(fixture))
+                        else
                         {
-                            EndExpandedSummoningCorrectionFixture(fixture, out bool exactCensus);
-                            if (!exactCensus || !fixture.KytonSynchronousClockRestored || !SettleKytonPhasePause(fixture))
-                                _kytonUnverifiedFixtures.Add(fixture);
+                            fixture.KytonSettleResidualControl = null;
+                            if (_sprint25Fixture == null || control == "overhaul-residual-setup-fault")
+                                Sprint25Check("kyton-residual-control-sandbox-recovered",
+                                    _sprint25Fixture != null || SameReferences(fixture.KytonSceneBefore, SnapshotReferences(fixture.SceneEntities)),
+                                    new JObject { ["independentControlsRetired"] = true, ["controlBlueprintReleased"] = !registered },
+                                    "The independent control resources retire after the enclosing failure is captured.");
+                            if (_sprint25Fixture == null && fixture.CleanupReceipt != null && CanUseKytonFixtureWorld(fixture))
+                            {
+                                EndExpandedSummoningCorrectionFixture(fixture, out bool exactCensus);
+                                if (!exactCensus || !fixture.KytonSynchronousClockRestored || !SettleKytonPhasePause(fixture))
+                                    _kytonUnverifiedFixtures.Add(fixture);
+                                if (control == "overhaul-late-queue")
+                                    Sprint25Check("kyton-late-queue-verdict", !exactCensus &&
+                                        fixture.CleanupReceipt["unrelatedCreationsPreserved"]?.Value<bool>() == false,
+                                        (JObject)fixture.CleanupReceipt.DeepClone(), "The second census preserves the earlier ordered queue baseline.");
+                            }
                         }
                     }
-                    catch (Exception cleanupError) when (initiatingFailure != null)
+                    catch (Exception cleanupError)
                     {
-                        throw new AggregateException("The residual control and its local cleanup failed.", initiatingFailure, cleanupError);
+                        if (fixture.KytonSettleResidualControl != null)
+                        {
+                            fixture.KytonResidualAcquisitionDeferred = true;
+                            if (_sprint25Fixture == null) RetainKytonDeferredRecovery(fixture, null, null);
+                        }
+                        if (initiatingFailure != null)
+                            throw new AggregateException("The residual control and its local cleanup failed.", initiatingFailure, cleanupError);
+                        throw;
                     }
                 }
             }
@@ -1692,7 +1808,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                     {
                         bool recoveringMode = fixture.OwnedSummonCapture != null &&
                             (_kytonNativeDefaultRecovery != null || fixture.RestoreSprint32Settings != null ||
-                                (clock?.PulseModePending ?? false));
+                                fixture.KytonResidualAcquisitionDeferred || (clock?.PulseModePending ?? false));
                         if (recoveringMode) RetainKytonDeferredRecovery(fixture, clock, comparison);
                         bool cleaned = false, clockRestored = false;
                         JObject cleanupReceipt = null;
@@ -1772,7 +1888,8 @@ namespace KingmakerGunslinger.RuntimeTesting
                 if (!settled) return false;
                 _kytonNativeDefaultRecovery = null;
                 if (KytonCleanupControl == "overhaul-lease-pop-input" || KytonCleanupControl == "overhaul-lease-push-input" ||
-                    KytonCleanupControl == "overhaul-lease-push-hand-equipment" || KytonCleanupControl == "overhaul-pushed-modal")
+                    KytonCleanupControl == "overhaul-lease-push-hand-equipment" || KytonCleanupControl == "overhaul-pushed-modal" ||
+                    KytonCleanupControl == "overhaul-lease-push-throws")
                     Sprint25Check("kyton-native-pop-settled-once", mode.NativeStopRequests == 1 && mode.KytonOriginalContextCurrent,
                         new JObject { ["nativeStopRequests"] = mode.NativeStopRequests, ["originalIntakeCurrent"] = mode.KytonOriginalContextCurrent },
                         "The later exact input settles the same lease without popping its mode again.");
@@ -1819,10 +1936,26 @@ namespace KingmakerGunslinger.RuntimeTesting
             bool cleaned = RetireDeferredKytonFixture(fixture);
             if (!cleaned && (fixture.DestroyerOwnershipLost ||
                 fixture.CleanupReceipt?["withdrawnSummonViewDestructionPending"]?.Value<bool>() == true)) return false;
+            if (fixture.KytonSettleQueueControls != null)
+            {
+                if (!RecoveryContextCurrent() || !fixture.KytonSettleQueueControls()) return false;
+                fixture.KytonSettleQueueControls = null;
+                EndExpandedSummoningCorrectionFixture(fixture, out cleaned);
+            }
             if (fixture.KytonSettleResidualControl != null)
             {
                 if (!RecoveryContextCurrent()) return false;
-                if (!fixture.KytonSettleResidualControl()) return false;
+                var settleResidual = fixture.KytonSettleResidualControl;
+                bool settled;
+                if (KytonCleanupControl == "overhaul-recovery-write-fault" &&
+                    _kytonRecoveryErrors.Count == 1)
+                {
+                    using (File.Open(Path.Combine(_request.EvidenceDirectory, "sprint32-review-progress.json"),
+                        FileMode.Open, FileAccess.Read, FileShare.None))
+                        settled = settleResidual();
+                }
+                else settled = settleResidual();
+                if (!settled) return false;
                 fixture.KytonSettleResidualControl = null;
                 if (!RecoveryContextCurrent()) return false;
                 EndExpandedSummoningCorrectionFixture(fixture, out cleaned);
@@ -1849,7 +1982,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                 ["engagementRestoreWrites"] = fixture.KytonGroupEngagementRestoreWrites,
                 ["playerCombatRefreshes"] = fixture.KytonCombatRefreshes },
                 "Only after recovery of the original identified world, mode and input are the settings and fixture settled.");
-            RuntimeTestResultWriter.WriteAtomic(Path.Combine(_request.EvidenceDirectory, "sprint32-review.json"),
+            WriteKytonRecoveryEvidence(Path.Combine(_request.EvidenceDirectory, "sprint32-review.json"),
                 _sprint25Rows.ToString(Formatting.Indented));
             if (!recovered)
                 throw new InvalidOperationException("The admitted Kyton context returned but its deferred restoration is unverified.");
@@ -1871,9 +2004,11 @@ namespace KingmakerGunslinger.RuntimeTesting
         {
             if (fixture.KytonRestorePhasePause == null) return true;
             if (!CanUseKytonFixtureWorld(fixture)) return false;
-            fixture.KytonRestorePhasePause();
+            var restorePause = fixture.KytonRestorePhasePause;
+            if (KytonCleanupControl == "overhaul-final-census") ObserveKytonFinalPauseCensus(fixture, restorePause);
+            else restorePause();
             fixture.KytonRestorePhasePause = null;
-            return true;
+            return CanUseKytonFixtureWorld(fixture);
         }
 
         private bool RetireDeferredKytonFixture(ExpandedSummoningCorrectionFixture fixture)

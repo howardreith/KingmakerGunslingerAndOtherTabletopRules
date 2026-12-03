@@ -64,6 +64,8 @@ namespace KingmakerGunslinger.RuntimeTesting
     {
         private readonly HashSet<ExpandedSummoningCorrectionFixture> _kytonUnverifiedFixtures =
             new HashSet<ExpandedSummoningCorrectionFixture>();
+        private readonly HashSet<ExpandedSummoningCorrectionFixture> _kytonFixturesForFinalCensus =
+            new HashSet<ExpandedSummoningCorrectionFixture>();
 
         private sealed class ExpandedSummoningCorrectionFixture
         {
@@ -86,6 +88,12 @@ namespace KingmakerGunslinger.RuntimeTesting
             internal Func<bool> ProfileWorldExact;
             internal Func<bool> KytonPlacementSceneCurrent;
             internal SparseGrid<Kingmaker.EntitySystem.EntityDataBase> KytonPlacementGrid;
+            internal List<Kingmaker.Controllers.EntityCreationController.CreateEntry> KytonExpectedOtherCreations;
+            internal Func<Kingmaker.Controllers.EntityCreationController.CreateEntry, bool> KytonKnownControlRegistration;
+            internal readonly Dictionary<UnitEntityData, HashSet<ItemEntity>> KytonDetachedItems =
+                new Dictionary<UnitEntityData, HashSet<ItemEntity>>();
+            internal readonly Dictionary<UnitEntityData, GameObject> KytonPendingActorViews =
+                new Dictionary<UnitEntityData, GameObject>();
             internal Action<UnitUseAbility> KytonObserveCastCommand;
             internal Player IntakePlayer;
             internal object IntakeArea;
@@ -103,6 +111,8 @@ namespace KingmakerGunslinger.RuntimeTesting
             internal int KytonCombatRefreshes, KytonGroupEngagementRestoreWrites;
             internal Action<Action> KytonObserveModeRecovery;
             internal Func<bool> KytonSettleResidualControl;
+            internal Func<bool> KytonSettleQueueControls;
+            internal bool KytonResidualAcquisitionDeferred;
             internal Kingmaker.Controllers.EntityCreationController.CreateEntry[] KytonFirstQueueExpected;
             internal Kingmaker.Controllers.EntityCreationController.CreateEntry[] KytonFirstQueueObserved;
             internal string KytonQueuedTargetOriginalError;
@@ -336,7 +346,7 @@ namespace KingmakerGunslinger.RuntimeTesting
             fixture.HostileSize = fixture.Hostile.Descriptor.State.Size;
             fixture.HostileDamage = fixture.Hostile.Descriptor.Damage;
             SetExpandedSummoningBrainActive(fixture.Hostile, false);
-            PlaceExpandedSummoningUnit(fixture.Hostile, fixture.Hostile.Position);
+            PlaceExpandedSummoningUnit(fixture.Hostile, fixture.Hostile.Position, fixture);
             DisposeExpandedSummoningUnits(fixture.Created, new[] { pixie });
         }
 
@@ -390,7 +400,11 @@ namespace KingmakerGunslinger.RuntimeTesting
             Action beforeDestroyerAdmission = null)
         {
             bool trackRestoration = fixture?.OwnedSummonCapture != null;
-            if (trackRestoration) _kytonUnverifiedFixtures.Add(fixture);
+            if (trackRestoration)
+            {
+                _kytonUnverifiedFixtures.Add(fixture);
+                _kytonFixturesForFinalCensus.Add(fixture);
+            }
             EndExpandedSummoningCorrectionFixtureCore(fixture, out cleaned, partial, beforeDestroyerAdmission);
             if (trackRestoration && cleaned) _kytonUnverifiedFixtures.Remove(fixture);
         }
@@ -410,8 +424,12 @@ namespace KingmakerGunslinger.RuntimeTesting
                     {
                         if (kyton && !CanUseKytonFixtureWorld(fixture)) break;
                         if (kyton && !unit.IsInState) continue;
-                        CleanupExpandedSummoningUnit(unit);
-                        if (kyton) fixture.RetirementAttempted.Add(unit);
+                        if (kyton)
+                        {
+                            if (!CleanupKytonFixtureUnit(fixture, unit)) break;
+                            fixture.RetirementAttempted.Add(unit);
+                        }
+                        else CleanupExpandedSummoningUnit(unit);
                     }
                 }
                 if (!kyton)
@@ -479,8 +497,10 @@ namespace KingmakerGunslinger.RuntimeTesting
                     var beforeWithdrawal = fixture.KytonObserveIndependentQueueWithdrawal == null ? null : queue.ToArray();
                     var ownedCreations = fixture.Created.Concat(new[] { fixture.Caster, fixture.Hostile })
                         .Where(value => value != null).ToArray();
-                    otherCreations = queue.Where(entry => !ownsQueue || !ReferenceEquals(entry.State, fixture.Scene) ||
+                    otherCreations = queue.Where(entry => !ReferenceEquals(entry.State, fixture.Scene) ||
                         !ownedCreations.Any(unit => ReferenceEquals(entry.Entity, unit))).ToArray();
+                    if (ownsQueue && fixture.KytonExpectedOtherCreations == null)
+                        fixture.KytonExpectedOtherCreations = otherCreations.ToList();
                     if (ownsQueue && fixture.Caster != null)
                         withdrawnCaster = ExpandedSummoningNativeProfilePolicy.RemoveOwnedCreation(queue, fixture.Caster,
                             fixture.Scene, entry => entry.Entity, entry => entry.State);
@@ -520,7 +540,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                         if (kyton)
                         {
                             if (fixture.KytonRetiredQueuedSummons.Contains(unit)) continue;
-                            bool retired = RetireUnregisteredKytonActor(unit);
+                            bool retired = RetireUnregisteredKytonActor(unit, fixture);
                             if (retired && fixture.KytonQueuedSummonViews.ContainsKey(unit))
                                 fixture.KytonRetiredQueuedSummons.Add(unit);
                             queuedViewRetired &= retired;
@@ -547,16 +567,11 @@ namespace KingmakerGunslinger.RuntimeTesting
                 }
                 if (queue != null)
                 {
-                    bool currentQueuePreserved = queue.SequenceEqual(otherCreations);
-                    if (!currentQueuePreserved && fixture.KytonFirstQueueExpected == null)
-                    {
-                        fixture.KytonFirstQueueExpected = otherCreations;
-                        fixture.KytonFirstQueueObserved = queue.ToArray();
-                    }
-                    queuePreserved = currentQueuePreserved && fixture.KytonFirstQueueExpected == null;
+                    queuePreserved = KytonOtherCreationsPreserved(fixture, queue);
                     queuedCasterAbsent = !queue.Any(entry => ReferenceEquals(entry.Entity, fixture.Caster));
                     queuedTargetAbsent = !queue.Any(entry => ReferenceEquals(entry.Entity, fixture.Hostile));
                 }
+                queuedViewRetired &= !kyton || fixture.KytonPendingActorViews.Count == 0;
                 bool queuedSummonsRetired = !kyton || fixture.KytonQueuedSummonViews.All(pair =>
                     fixture.KytonRetiredQueuedSummons.Contains(pair.Key) && !pair.Key.IsInState &&
                     pair.Key.View == null && pair.Value == null &&
@@ -659,6 +674,63 @@ namespace KingmakerGunslinger.RuntimeTesting
             }
         }
 
+        private static bool KytonOtherCreationsPreserved(ExpandedSummoningCorrectionFixture fixture,
+            IEnumerable<Kingmaker.Controllers.EntityCreationController.CreateEntry> current)
+        {
+            var expected = fixture.KytonExpectedOtherCreations;
+            if (expected == null) return false;
+            var observed = current.ToArray();
+            if (fixture.KytonKnownControlRegistration != null)
+                expected.RemoveAll(entry => !observed.Contains(entry) && fixture.KytonKnownControlRegistration(entry));
+            if (expected.SequenceEqual(observed)) return fixture.KytonFirstQueueExpected == null;
+            if (fixture.KytonFirstQueueExpected == null)
+            {
+                fixture.KytonFirstQueueExpected = expected.ToArray();
+                fixture.KytonFirstQueueObserved = observed;
+            }
+            return false;
+        }
+
+        private static void AccountKytonControlCreation(ExpandedSummoningCorrectionFixture fixture,
+            Kingmaker.Controllers.EntityCreationController.CreateEntry entry)
+        {
+            fixture.KytonExpectedOtherCreations?.Remove(entry);
+        }
+
+        private bool CheckKytonPreResetCensus()
+        {
+            var rows = new JArray();
+            foreach (var fixture in _kytonFixturesForFinalCensus)
+            {
+                bool current = KytonFixtureWorldCurrent(fixture);
+                var units = SnapshotReferences(fixture.AllUnits);
+                var party = SnapshotReferences(fixture.Party);
+                var scene = SnapshotReferences(fixture.SceneEntities);
+                bool unitsExact = SameReferences(fixture.UnitsBefore, units);
+                bool partyExact = SameReferences(fixture.PartyBefore, party);
+                bool sceneExact = SameReferences(fixture.KytonSceneBefore, scene);
+                bool areasExact = fixture.OriginalAreas.All(pair =>
+                    !pair.Key.Destroyed && ReferenceEquals(pair.Key.HoldingState, pair.Value));
+                bool queueExact = current && KytonOtherCreationsPreserved(fixture, fixture.IntakeGame.EntityCreator.CreationQueue);
+                if (!(current && unitsExact && partyExact && sceneExact && areasExact && queueExact))
+                    _kytonUnverifiedFixtures.Add(fixture);
+                rows.Add(new JObject {
+                    ["intakeWorldCurrent"] = current, ["unitsExact"] = unitsExact, ["partyExact"] = partyExact,
+                    ["sceneExact"] = sceneExact, ["areasExact"] = areasExact, ["unrelatedCreationsPreserved"] = queueExact,
+                    ["extraUnits"] = new JArray(units.OfType<UnitEntityData>().Where(unit => !ContainsReference(fixture.UnitsBefore, unit))
+                        .Select(unit => unit.UniqueId)),
+                    ["extraSceneEntities"] = new JArray(scene.OfType<Kingmaker.EntitySystem.EntityDataBase>().Where(entity =>
+                        !ContainsReference(fixture.KytonSceneBefore, entity)).Select(entity => entity.UniqueId)),
+                    ["firstUnrelatedQueueExpected"] = fixture.KytonFirstQueueExpected == null ? null :
+                        new JArray(fixture.KytonFirstQueueExpected.Select(entry => entry.Entity?.UniqueId)),
+                    ["firstUnrelatedQueueObserved"] = fixture.KytonFirstQueueObserved == null ? null :
+                        new JArray(fixture.KytonFirstQueueObserved.Select(entry => entry.Entity?.UniqueId))
+                });
+            }
+            _summoningProfileEvidence["finalPreResetCensus"] = rows;
+            return _kytonUnverifiedFixtures.Count == 0;
+        }
+
         private static void RememberKytonFixtureEffects(ExpandedSummoningCorrectionFixture fixture)
         {
             foreach (var effect in SnapshotReferences(fixture.SceneEntities).OfType<AreaEffectEntityData>())
@@ -674,8 +746,35 @@ namespace KingmakerGunslinger.RuntimeTesting
                 fixture.KytonRetiredSummons.Any(unit => ReferenceEquals(unit, source)));
         }
 
-        private static bool RetireUnregisteredKytonActor(UnitEntityData unit)
+        private static bool RetireUnregisteredKytonActor(UnitEntityData unit, ExpandedSummoningCorrectionFixture fixture = null)
         {
+            if (fixture != null)
+            {
+                if (!CanUseKytonFixtureWorld(fixture)) return false;
+                if (!fixture.KytonPendingActorViews.TryGetValue(unit, out var ownedView))
+                {
+                    var currentView = unit.View;
+                    if (currentView != null && !ReferenceEquals(currentView.Data, unit)) return false;
+                    ownedView = currentView == null ? null : currentView.gameObject;
+                    fixture.KytonPendingActorViews.Add(unit, ownedView);
+                }
+                if (unit.View != null && (!ReferenceEquals(unit.View.Data, unit) ||
+                    !ReferenceEquals(unit.View.gameObject, ownedView))) return false;
+                if (unit.View != null || ReferenceEquals(ownedView, null)) unit.Dispose();
+                if (!CanUseKytonFixtureWorld(fixture)) return false;
+                if (unit.View != null) return false;
+                if (ownedView != null)
+                {
+                    var nativeView = ownedView.GetComponent<Kingmaker.View.EntityViewBase>();
+                    if (nativeView != null && nativeView.Data != null) return false;
+                    if (ownedView.activeSelf) ownedView.SetActive(false);
+                    if (!CanUseKytonFixtureWorld(fixture)) return false;
+                    UnityEngine.Object.Destroy(ownedView);
+                    if (!CanUseKytonFixtureWorld(fixture)) return false;
+                }
+                fixture.KytonPendingActorViews.Remove(unit);
+                return true;
+            }
             var view = unit.View;
             if (view != null && !ReferenceEquals(view.Data, unit)) return false;
             unit.Dispose();
@@ -693,6 +792,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                 ReferenceEquals(game, fixture.IntakeGame) && ReferenceEquals(game.Player, fixture.IntakePlayer) &&
                 ReferenceEquals(game.State.LoadedAreaState, fixture.IntakeArea) &&
                 ReferenceEquals(game.CurrentlyLoadedArea, fixture.IntakeAreaBlueprint) &&
+                (fixture.KytonPlacementSceneCurrent?.Invoke() ?? true) &&
                 fixture.IntakeAnchor != null && !fixture.IntakeAnchor.Destroyed &&
                 ReferenceEquals(fixture.IntakeAnchor.HoldingState, fixture.Scene) &&
                 fixture.IntakePlayer.Party.Any(unit => ReferenceEquals(unit, fixture.IntakeAnchor));
@@ -915,25 +1015,35 @@ namespace KingmakerGunslinger.RuntimeTesting
         /// </summary>
         private static void RequireKytonPlacement(ExpandedSummoningCorrectionFixture fixture, string boundary)
         {
-            if (!CanUseKytonFixtureWorld(fixture) || !fixture.KytonPlacementSceneCurrent())
-                throw new KytonProfileWorldRefused(boundary);
+            if (!CanUseKytonFixtureWorld(fixture)) throw new KytonProfileWorldRefused(boundary);
+        }
+
+        private static void RequireKytonPlacementActor(ExpandedSummoningCorrectionFixture fixture, UnitEntityData actor,
+            string boundary)
+        {
+            RequireKytonPlacement(fixture, boundary);
+            bool captured = ReferenceEquals(actor, fixture.Caster) || ReferenceEquals(actor, fixture.Hostile) ||
+                fixture.Created.Any(unit => ReferenceEquals(unit, actor));
+            bool exact = captured && !actor.Destroyed && (actor.IsInState
+                ? ReferenceEquals(actor.HoldingState, fixture.Scene)
+                : fixture.IntakeGame.EntityCreator.CreationQueue.Any(entry =>
+                    ReferenceEquals(entry.Entity, actor) && ReferenceEquals(entry.State, fixture.Scene)));
+            if (exact) return;
+            fixture.DestroyerOwnershipLost = true;
+            throw new KytonProfileWorldRefused(boundary + " actor scene or queue");
         }
 
         private static void PlaceExpandedSummoningUnit(UnitEntityData unit, Vector3 position,
             ExpandedSummoningCorrectionFixture kyton = null)
         {
             if (unit == null) return;
-            if (kyton != null)
-            {
-                RequireKytonPlacement(kyton, "before actor placement");
-                if (!ReferenceEquals(unit.HoldingState, kyton.Scene))
-                    throw new KytonProfileWorldRefused("actor outside its admitted placement scene");
-            }
+            var admitted = kyton?.OwnedSummonCapture == null ? null : kyton;
+            if (admitted != null) RequireKytonPlacementActor(admitted, unit, "before actor placement");
             unit.Translocate(position, null);
-            if (kyton != null) RequireKytonPlacement(kyton, "after native actor placement");
-            var grid = kyton == null ? ExpandedSummoningAreaGrid() : kyton.KytonPlacementGrid;
+            if (admitted != null) RequireKytonPlacementActor(admitted, unit, "after native actor placement");
+            var grid = admitted == null ? ExpandedSummoningAreaGrid() : admitted.KytonPlacementGrid;
             if (grid != null) grid.MoveTo(unit, unit.Position.x, unit.Position.z);
-            if (kyton != null) RequireKytonPlacement(kyton, "after native actor grid update");
+            if (admitted != null) RequireKytonPlacementActor(admitted, unit, "after native actor grid update");
         }
 
         private static SparseGrid<Kingmaker.EntitySystem.EntityDataBase> ExpandedSummoningAreaGrid()
