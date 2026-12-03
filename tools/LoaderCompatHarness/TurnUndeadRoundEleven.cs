@@ -111,6 +111,7 @@ namespace KmgLoaderCompatHarness
                 case "provider-v22-unlisted-two-rejected-harm-rows-read":
                 case "provider-v22-unlisted-sole-pair-permissions-differ-read":
                 case "provider-v22-unlisted-api-secondary-direct-heal-prepare":
+                case "provider-v22-unlisted-api-secondary-direct-heal-acquire":
                 case "provider-v22-unlisted-api-secondary-direct-heal-read":
                     InstallRoundElevenPair(__instance);
                     break;
@@ -440,6 +441,31 @@ namespace KmgLoaderCompatHarness
             gate.name = "$FixtureFinalWrapperVisibility";
             gate.UnitFact = permission;
             ability.ComponentsArray = ability.ComponentsArray.Concat(new BlueprintComponent[] { gate }).ToArray();
+        }
+
+        internal static readonly JArray SecondaryHealLifecycle = new JArray();
+
+        private static void WatchSecondaryHealLifecycle(HarmonyInstance harmony)
+        {
+            SecondaryHealLifecycle.Clear();
+            harmony.Patch(AccessTools.Method(typeof(FactCollection), "RemoveFact", new[] { typeof(Fact) }),
+                prefix: new HarmonyMethod(AccessTools.Method(typeof(TurnChannelFixture), nameof(OnSecondaryHealRemoved))));
+            harmony.Patch(AccessTools.Method(typeof(Fact), "Activate"),
+                postfix: new HarmonyMethod(AccessTools.Method(typeof(TurnChannelFixture), nameof(OnSecondaryHealActivated))));
+        }
+
+        private static void OnSecondaryHealRemoved(Fact __0) => RecordSecondaryHeal(__0, "remove");
+
+        private static void OnSecondaryHealActivated(Fact __instance) => RecordSecondaryHeal(__instance, "activate");
+
+        private static void RecordSecondaryHeal(Fact fact, string operation)
+        {
+            if (fact?.Blueprint?.AssetGuid != ApiPairHeal || SecondaryHealLifecycle.Count >= 20) return;
+            var callers = new System.Diagnostics.StackTrace().GetFrames()
+                .Select(frame => frame.GetMethod()).Where(method => method?.DeclaringType != typeof(TurnChannelFixture))
+                .Take(14).Select(method => method?.DeclaringType?.FullName + "." + method?.Name);
+            SecondaryHealLifecycle.Add(new JObject { ["operation"] = operation, ["active"] = fact.Active,
+                ["callers"] = new JArray(callers) });
         }
 
         private static void InstallExtraPair(LibraryScriptableObject library)
@@ -915,6 +941,7 @@ namespace KmgLoaderCompatHarness
         {
             bool prepare = mode == "provider-v22-unlisted-api-secondary-direct-heal-prepare";
             bool coldReader = mode == "provider-v22-unlisted-api-secondary-direct-heal-read";
+            bool acquire = mode == "provider-v22-unlisted-api-secondary-direct-heal-acquire";
             var heal = Blueprint<BlueprintAbility>(TurnChannelFixture.ApiPairHeal);
             var harm = Blueprint<BlueprintAbility>(TurnChannelFixture.ApiPairHarm);
             var secondary = Blueprint<BlueprintFeature>(TurnChannelFixture.MovedUnlistedHarmSource);
@@ -938,8 +965,10 @@ namespace KmgLoaderCompatHarness
             row["coldAppliedHealActive"] = learnedHeal?.Active;
             row["coldExactSecondaryAbilityLearned"] = HasActiveHeal();
             row["coldPaletteHealActive"] = hero.Descriptor.Abilities.GetAbility(heal)?.Active;
+            if (coldReader || acquire)
+                row["secondaryLifecycleAtEntry"] = TurnChannelFixture.SecondaryHealLifecycle.DeepClone();
             var grant = secondaryFact?.SelectComponents<AddFacts>().SingleOrDefault();
-            if (prepare && secondaryFact?.Active == true && grant?.Facts.Contains(heal) == true &&
+            if ((prepare || acquire) && secondaryFact?.Active == true && grant?.Facts.Contains(heal) == true &&
                 directPin?.Blueprint.AssetGuid == DeriveWitnessForm(harm, pool, null) && (int)row["uses"] == 3)
             {
                 // Select the real secondary feature through the native fact collection.
@@ -954,7 +983,7 @@ namespace KmgLoaderCompatHarness
                     (hero.UISettings.GetSlot(TurnPinSlot, hero) as MechanicActionBarSlotAbility)?.Ability?.Blueprint == child?.Blueprint &&
                     (hero.UISettings.GetSlot(TurnPinSlot + 1, hero) as MechanicActionBarSlotAbility)?.Ability?.Blueprint == directPin?.Blueprint;
             }
-            else if (!prepare && !coldReader && !HasActiveHeal() && secondaryFact?.Active == true && grant?.Facts.Contains(heal) == true)
+            else if (!prepare && !coldReader && !acquire && !HasActiveHeal() && secondaryFact?.Active == true && grant?.Facts.Contains(heal) == true)
             {
                 // Reapply only the owned native grant if save restoration did not learn it.
                 // Reapplying the whole feature would run its independent pool component.
@@ -984,14 +1013,16 @@ namespace KmgLoaderCompatHarness
                 problems.Add("The archived pair did not retain its original actions beside the secondary direct heal acquisition.");
                 yield break;
             }
-            if (prepare)
+            if (prepare || acquire)
             {
                 if ((bool?)row["nativeSecondaryAcquired"] != true || (bool?)row["originalPinSlotsRetained"] != true)
                 {
                     problems.Add("The ordinary secondary acquisition did not preserve the two original archived slots.");
                     yield break;
                 }
-                foreach (var step in WriteNamedTurnSave("kmgturnsecondaryactive", row)) yield return step;
+                if (prepare)
+                    foreach (var step in WriteNamedTurnSave("kmgturnsecondaryactive", row)) yield return step;
+                else row["secondaryLifecycleAfterNativeAcquisition"] = TurnChannelFixture.SecondaryHealLifecycle.DeepClone();
                 yield break;
             }
 

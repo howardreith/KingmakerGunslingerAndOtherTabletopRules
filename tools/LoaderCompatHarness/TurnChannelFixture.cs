@@ -150,6 +150,8 @@ namespace KmgLoaderCompatHarness
             if (roundElevenMode != null && roundElevenMode != "provider-v11-private")
                 harmony.Patch(load, postfix: new HarmonyMethod(AccessTools.Method(typeof(TurnChannelFixture), nameof(InstallRoundEleven)))
                     { prioritiy = Priority.Last });
+            if (roundElevenMode == "provider-v22-unlisted-api-secondary-direct-heal-acquire")
+                WatchSecondaryHealLifecycle(harmony);
             if (roundEightMode != null && roundEightMode != "provider-v8-base-text" && roundEightMode != "provider-v8-wrapper-clone")
                 harmony.Patch(load, postfix: new HarmonyMethod(AccessTools.Method(typeof(TurnChannelFixture), nameof(InstallRoundEight)))
                     { prioritiy = Priority.Last });

@@ -1035,7 +1035,9 @@ namespace KmgLoaderCompatHarness
                 var denied = new JArray();
                 foreach (var step in ObserveTurnChoices(hero, pool, denied, reselect: true)) yield return step;
                 row["nativeHarmChoicesWithoutFact"] = denied;
-                if (denied.Count != 0) problems.Add("The paired harm ability's native visibility rule was bypassed.");
+                bool casterOnly = mode == "provider-v22-unlisted-native-caster-only-shared-direct-read";
+                if (denied.Any(choice => (bool?)choice["available"] != false) || !casterOnly && denied.Count != 0)
+                    problems.Add("The paired harm ability's native permission was bypassed.");
                 foreach (var step in ObserveDeniedTurn(hero, command, target, pool, row, "nativeHarmDenied")) yield return step;
                 var held = hero.Descriptor.AddFact(permission);
                 try
