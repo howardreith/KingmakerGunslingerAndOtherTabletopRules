@@ -515,17 +515,19 @@ namespace KingmakerGunslinger.RuntimeTesting
                     control == "entry-menu-replacement" || control == "entry-finalization-write-failure" ||
                     control == "entry-waiter-expiry" || control == "entry-terminal-marker-failure" ||
                     control == "entry-late-receipt-write-failure" || control == "entry-summary-write-failure" ||
-                    control == "entry-before-loader-registration-expiry" || control == "entry-occupied-summary") ||
+                    control == "entry-before-loader-registration-expiry" || control == "entry-occupied-summary" ||
+                    control == "entry-matched-paused" || control == "queued-target-input") ||
                  phase == TabletopS4KytonDaylightIdlePhase &&
                  (control == "iterator-same-world" || control == "iterator-replacement" || control == "residual-ownership" ||
                     control == "iterator-mode-replacement" || control == "iterator-modal-recovery" ||
-                    control == "iterator-targeting-recovery" || control == "iterator-narrative-recovery") ||
+                    control == "iterator-targeting-recovery" || control == "iterator-narrative-recovery" ||
+                    control == "iterator-narrative-setup-fault") ||
                  phase == TabletopS4KytonInteriorPhase &&
                  (control == "matched-clock-main-replacement" || control == "matched-clock-mode-replacement" ||
                     control == "matched-clock-input-replacement" || control == "matched-clock-same-world" || control == "iterator-interior-input") ||
                  phase == Sprint32InfernalBodiesPhase && (control == "shared-residual-ownership" ||
                     control == "shared-setup-replacement" || control == "shared-advance-replacement" || control == "shared-lease-contact" ||
-                    control == "shared-mode-contact" || control == "shared-two-actor-retirement") ||
+                    control == "shared-mode-contact" || control == "shared-two-actor-retirement" || control == "shared-combat-input") ||
                  phase == Sprint39OverhaulMotionPhase &&
                     (control == "overhaul-residual-ownership" || control == "overhaul-unwind-replacement" ||
                      control == "overhaul-interlease-replacement" || control == "overhaul-interlease-mode" ||
@@ -533,7 +535,11 @@ namespace KingmakerGunslinger.RuntimeTesting
                      control == "overhaul-interlease-same-context" || control == "overhaul-startup-input" ||
                      control == "overhaul-active-lease-input" || control == "overhaul-early-input-return" ||
                      control == "overhaul-startup-narrative" || control == "overhaul-caster-queue-input" ||
-                     control == "overhaul-settings-input" || control == "overhaul-pushed-modal"));
+                     control == "overhaul-settings-input" || control == "overhaul-pushed-modal" ||
+                     control == "overhaul-startup-expiry" || control == "overhaul-phase-activation-input" ||
+                     control == "overhaul-settings-early-input" || control == "overhaul-lease-modal-intake" ||
+                     control == "overhaul-lease-pop-input" || control == "overhaul-idle-dialog-intake" ||
+                     control == "overhaul-residual-callback"));
         }
 
         internal sealed class KytonComparisonOwnership

@@ -21976,8 +21976,13 @@ namespace KingmakerGunslinger.RuntimeTesting
         private static UnitEntityData[] CastExpandedSummoningVariant(
             BlueprintScriptableObject[] blueprints, UnitEntityData caster,
             SummonVariantSpec variant, string executionSuffix,
-            ExpandedSummoningMechanicalEvidence evidence)
+            ExpandedSummoningMechanicalEvidence evidence, ExpandedSummoningCorrectionFixture kytonFixture = null)
         {
+            void RequireCastContext()
+            {
+                if (kytonFixture != null && !CanUseKytonFixtureWorld(kytonFixture))
+                    throw new KytonProfileWorldRefused("native summon creation or registration");
+            }
             BlueprintAbility ability = ResolveExpandedSummoningExecution(
                 blueprints, variant, executionSuffix);
             BlueprintUnit expected = blueprints.OfType<BlueprintUnit>().Single(
@@ -21986,19 +21991,27 @@ namespace KingmakerGunslinger.RuntimeTesting
                         variant.Creature)));
             ExpandedSummoningRuleCapture.Clear();
             UnitEntityData[] before = ExpandedSummoningKmgUnitsIn(caster.HoldingState);
+            RequireCastContext();
             caster.Descriptor.AddFact(ability);
             try
             {
+                RequireCastContext();
                 ExecuteExpandedSummoningRuntimeAbility(caster, ability,
                     variant.ParentTier);
             }
             finally
             {
-                if (caster.Descriptor.HasFact(ability))
+                if (kytonFixture != null)
+                    foreach (var unit in ExpandedSummoningRuleCapture.Where(value => value != null &&
+                        ReferenceEquals(value.Blueprint, expected) && !before.Contains(value)).ToArray())
+                        if (!kytonFixture.Created.Contains(unit)) kytonFixture.Created.Add(unit);
+                if ((kytonFixture == null || CanUseKytonFixtureWorld(kytonFixture)) && caster.Descriptor.HasFact(ability))
                     caster.Descriptor.RemoveFact(ability);
             }
             UnitEntityData[] units = ExpandedSummoningRuleCapture.ToArray();
+            RequireCastContext();
             Game.Instance.EntityCreator.Tick();
+            RequireCastContext();
             if (units.Length < 1 || units.Any(value =>
                     !ReferenceEquals(value.Blueprint, expected)))
             {
@@ -22158,7 +22171,7 @@ namespace KingmakerGunslinger.RuntimeTesting
 
         private static void DrainExpandedSummoningDestroyQueue(
             object sceneEntities, object[] expected, Func<bool> tickOwned = null,
-            Func<object, bool> ownsResidual = null)
+            Func<object, bool> ownsResidual = null, Func<bool> currentForResidual = null)
         {
             bool Tick()
             {
@@ -22188,6 +22201,7 @@ namespace KingmakerGunslinger.RuntimeTesting
             {
                 if (ownsResidual != null)
                 {
+                    if (currentForResidual != null && !currentForResidual()) return;
                     if (ownsResidual(value) && value is Kingmaker.EntitySystem.EntityDataBase owned)
                         owned.Destroy();
                     continue;
@@ -36810,7 +36824,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                 "runtime-test",
                 "scenario.complete",
                 "runId=" + _request.RunId + "; status=" + result.Status);
-            if (_request.ExitAfterCompletion && _kytonLateLoadObservation == null)
+            if (_request.ExitAfterCompletion && _kytonLateLoadObservation == null && _kytonAfterTerminalFrame == null)
                 Application.Quit();
         }
 

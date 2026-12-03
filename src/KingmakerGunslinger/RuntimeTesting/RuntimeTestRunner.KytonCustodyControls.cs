@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
@@ -197,37 +197,6 @@ namespace KingmakerGunslinger.RuntimeTesting
             }
         }
 
-        private void PrepareKytonPushedModalLeaseControl(ExpandedSummoningCorrectionFixture fixture)
-        {
-            var game = fixture.IntakeGame;
-            var before = KytonModeStack(game).ToArray();
-            var originalInput = game.SelectedAbilityHandler;
-            if (!CanUseKytonFixtureWorld(fixture) || game.CurrentMode != Kingmaker.GameModes.GameModeType.Default ||
-                !Cleanup2NoNarrativeOverlay(record: false))
-                throw new InvalidOperationException("An exact idle Default context is required before the control-owned Dialog.");
-            game.StartMode(Kingmaker.GameModes.GameModeType.Dialog);
-            var dialogStack = KytonModeStack(game).ToArray();
-            if (game.CurrentMode != Kingmaker.GameModes.GameModeType.Dialog ||
-                dialogStack.Length != before.Length + 1 || !dialogStack.Skip(1).SequenceEqual(before) ||
-                !Cleanup2NoNarrativeOverlay(record: false))
-                throw new InvalidOperationException("The native controller did not enter the isolated idle Dialog.");
-            fixture.KytonReleaseIdleDialogControl = () =>
-            {
-                bool restoredToDialog = KytonFixtureWorldCurrent(fixture) &&
-                    _kytonNativeDefaultRecovery == null && !Cleanup2NativeDefaultPending &&
-                    game.CurrentMode == Kingmaker.GameModes.GameModeType.Dialog &&
-                    KytonModeStack(game).SequenceEqual(dialogStack) && KytonRecoveryInputAvailable(game);
-                if (!restoredToDialog)
-                    throw new InvalidOperationException("The production native Default lease did not settle back to the exact idle Dialog.");
-                game.StopMode(Kingmaker.GameModes.GameModeType.Dialog);
-                bool original = KytonModeStack(game).SequenceEqual(before) &&
-                    ReferenceEquals(game.SelectedAbilityHandler, originalInput);
-                Sprint25Check("kyton-pushed-default-settled-before-phase", original, new JObject {
-                    ["productionDefaultSettledToExactDialog"] = restoredToDialog, ["initialPhaseContextRestored"] = original },
-                    "The real lease settles to its intake before the test releases its separate native Dialog.");
-                fixture.KytonReleaseIdleDialogControl = null;
-            };
-        }
 
         private void ObserveKytonDaylightNarrativeDisposal(ExpandedSummoningCorrectionFixture fixture)
         {
@@ -238,35 +207,62 @@ namespace KingmakerGunslinger.RuntimeTesting
             var marker = new KytonPendingDestroyControl();
             fixture.Scene.AddEntityData(marker);
             marker.Destroy();
-            var release = InstallKytonVisibleNarrative(game, out var visible);
-            int ticks = 0;
-            WithKytonTeardownObservation(() =>
+            Action release = null;
+            Func<bool> visible = null;
+            bool holding = true, handedOff = false;
+            _kytonReleaseControlUi = () =>
             {
-                _kytonObserveDestroyerTick = destroyer => { if (ReferenceEquals(destroyer, game.EntityDestroyer)) ticks++; };
-                CleanupSprint25NativeReview();
-                bool held = visible() && ReferenceEquals(original, game.SelectedAbilityHandler) &&
-                    KytonModeStack(game).SequenceEqual(stack) && ticks == 0 && !summon.Destroyed &&
-                    marker.ShouldBeDestroyed && !marker.Destroyed && ContainsReference(fixture.SceneEntities, marker) &&
-                    !Cleanup2NativeDefaultPending && fixture.CleanupReceipt?["captureHookReleased"]?.Value<bool>() == true;
-                Sprint25Check("kyton-daylight-narrative-disposal", held, new JObject {
-                    ["marksPreserved"] = held, ["destroyerTicks"] = ticks, ["summon"] = summon.UniqueId,
-                    ["foreignPanelVisible"] = visible(), ["leaseAndCaptureReleased"] = !Cleanup2NativeDefaultPending &&
-                        fixture.CleanupReceipt?["captureHookReleased"]?.Value<bool>() == true },
-                    "Actual daylight disposal releases local hooks while preserving the visible panel and pending entity.");
-                _kytonAfterBlockedRecoveryPoll = () =>
+                if (holding || !KytonFixtureWorldCurrent(fixture) ||
+                    !ReferenceEquals(game.SelectedAbilityHandler, original) ||
+                    !KytonModeStack(game).SequenceEqual(stack)) return false;
+                if (release != null) release();
+                if (ContainsReference(fixture.SceneEntities, marker)) fixture.Scene.RemoveEntityData(marker);
+                if (!marker.Destroyed) marker.Dispose();
+                return !ContainsReference(fixture.SceneEntities, marker);
+            };
+            int ticks = 0;
+            try
+            {
+                release = InstallKytonVisibleNarrative(game, out visible);
+                if (KytonCleanupControl == "iterator-narrative-setup-fault")
+                    throw new InvalidOperationException("Controlled observer setup failure after native panel acquisition.");
+                WithKytonTeardownObservation(() =>
                 {
-                    bool remained = visible() && ReferenceEquals(_kytonDeferredModeFixture, fixture);
-                    Sprint25Check("kyton-daylight-narrative-recovery-held", remained,
-                        new JObject { ["foreignPanelVisible"] = visible() }, "The ordinary recovery poll waits for the exact idle narrative state.");
-                    try { release(); }
-                    finally
+                    _kytonObserveDestroyerTick = destroyer => { if (ReferenceEquals(destroyer, game.EntityDestroyer)) ticks++; };
+                    CleanupSprint25NativeReview();
+                    bool held = visible() && ReferenceEquals(original, game.SelectedAbilityHandler) &&
+                        KytonModeStack(game).SequenceEqual(stack) && ticks == 0 && !summon.Destroyed &&
+                        marker.ShouldBeDestroyed && !marker.Destroyed && ContainsReference(fixture.SceneEntities, marker) &&
+                        !Cleanup2NativeDefaultPending && fixture.CleanupReceipt?["captureHookReleased"]?.Value<bool>() == true;
+                    Sprint25Check("kyton-daylight-narrative-disposal", held, new JObject {
+                        ["marksPreserved"] = held, ["destroyerTicks"] = ticks, ["summon"] = summon.UniqueId,
+                        ["foreignPanelVisible"] = visible(), ["leaseAndCaptureReleased"] = !Cleanup2NativeDefaultPending &&
+                            fixture.CleanupReceipt?["captureHookReleased"]?.Value<bool>() == true },
+                        "Actual daylight disposal releases local hooks while preserving the visible panel and pending entity.");
+                    _kytonAfterBlockedRecoveryPoll = () =>
                     {
-                        if (ContainsReference(fixture.SceneEntities, marker)) fixture.Scene.RemoveEntityData(marker);
-                        if (!marker.Destroyed) marker.Dispose();
-                    }
-                };
-            }, released => Sprint25Check("kyton-daylight-narrative-observer-released", released,
-                new JObject { ["released"] = released }, "Both independent native teardown observers release."));
+                        bool remained = visible() && ReferenceEquals(_kytonDeferredModeFixture, fixture);
+                        Sprint25Check("kyton-daylight-narrative-recovery-held", remained,
+                            new JObject { ["foreignPanelVisible"] = visible() }, "The ordinary recovery poll waits for the exact idle narrative state.");
+                        holding = false;
+                        TryReleaseKytonControlUi();
+                    };
+                    handedOff = true;
+                }, released => Sprint25Check("kyton-daylight-narrative-observer-released", released,
+                    new JObject { ["released"] = released }, "Both independent native teardown observers release."));
+            }
+            finally
+            {
+                if (!handedOff)
+                {
+                    holding = false;
+                    bool settled = TryReleaseKytonControlUi();
+                    Sprint25Check("kyton-daylight-control-acquisition-unwound",
+                        settled && (visible == null || !visible()), new JObject {
+                            ["independentUiAndMarkerReleased"] = settled, ["panelStillVisible"] = visible?.Invoke() ?? false },
+                        "An observer setup interruption leaves the exact control panel and marker independently accounted for.");
+                }
+            }
         }
 
         private static Action _kytonObserveSettingsActivation;

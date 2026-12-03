@@ -39,7 +39,7 @@ namespace KingmakerGunslinger.RuntimeTesting
             try {
                 string control = RuntimeTestRequestParser.KytonCleanupControl(_request, phase);
                 if (control == "shared-residual-ownership" || control == "overhaul-residual-ownership" ||
-                    control == "shared-advance-replacement")
+                    control == "shared-advance-replacement" || control == "overhaul-residual-callback")
                 {
                     CastExpandedSummoningOwnTier(fixture, InfernalVisualPolicy34.Kyton);
                     fixture.KytonIteratorAtCleanupControl = true;
@@ -150,10 +150,8 @@ namespace KingmakerGunslinger.RuntimeTesting
                         bool exactTeardown = fixture.OwnedSummonCapture != null;
                         if (!exactTeardown || CanUseKytonFixtureWorld(fixture))
                         {
-                            foreach (var owner in active) {
-                                owner.Commands.InterruptAll(command => true); owner.Commands.RemoveFinishedAndUpdateQueue();
-                                if (owner.IsInCombat) owner.LeaveCombat();
-                            }
+                            foreach (var owner in active)
+                                if (!CleanKytonActorCommands(fixture, owner)) break;
                             if (exactTeardown) DisposeKytonFixtureSummons(fixture, active);
                             else DisposeExpandedSummoningUnits(fixture.Created, active);
                         }
@@ -387,7 +385,8 @@ namespace KingmakerGunslinger.RuntimeTesting
                 if (cleanupControl == "shared-lease-contact" || cleanupControl == "shared-mode-contact")
                     ObserveKytonSharedLeaseAndContact(fixture, owner, target, observer, contacts,
                         cleanupControl == "shared-mode-contact");
-                if (cleanupControl == "motion-replacement" || cleanupControl == "shared-two-actor-retirement")
+                if (cleanupControl == "motion-replacement" || cleanupControl == "shared-two-actor-retirement" ||
+                    cleanupControl == "shared-combat-input")
                 {
                     fixture.InfernalMotionOwner = owner;
                     fixture.KytonIteratorAtCleanupControl = true;
@@ -591,11 +590,13 @@ namespace KingmakerGunslinger.RuntimeTesting
                         (kytonOwnership?.Current("motion cleanup") ?? true);
                     if (ownsCleanup)
                     {
-                        owner.Commands.InterruptAll(command => true); owner.Commands.RemoveFinishedAndUpdateQueue();
-                        if (owner.IsInCombat) owner.LeaveCombat();
-                        if (target.IsInCombat) target.LeaveCombat();
-                        Game.Instance.Player.UpdateIsInCombat();
-                        fixture.InfernalMotionCleanupApplied = true;
+                        bool kyton = fixture.OwnedSummonCapture != null;
+                        if (kyton) fixture.KytonCombatRefreshPending = true;
+                        ownsCleanup = CleanKytonActorCommands(fixture, owner);
+                        if (ownsCleanup && target.IsInCombat) target.LeaveCombat();
+                        if (kyton) ownsCleanup = ownsCleanup && RefreshKytonCombatIfOwed(fixture);
+                        else Game.Instance.Player.UpdateIsInCombat();
+                        fixture.InfernalMotionCleanupApplied = ownsCleanup;
                     }
                 }
                 finally

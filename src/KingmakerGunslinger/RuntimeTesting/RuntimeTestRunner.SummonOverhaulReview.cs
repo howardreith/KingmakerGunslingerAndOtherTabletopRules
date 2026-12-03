@@ -28,12 +28,12 @@ namespace KingmakerGunslinger.RuntimeTesting
             string cleanupControl = RuntimeTestRequestParser.KytonCleanupControl(_request, phase);
             bool unwindControl = cleanupControl == "overhaul-unwind-replacement";
             bool interleaseDisposal = cleanupControl == "overhaul-interlease-replacement" ||
-                cleanupControl == "overhaul-interlease-mode";
+                cleanupControl == "overhaul-interlease-mode" || cleanupControl == "overhaul-idle-dialog-intake";
             bool interleasePulse = cleanupControl == "overhaul-interlease-input" ||
                 cleanupControl == "overhaul-interlease-same-context" || cleanupControl == "overhaul-early-input-return" ||
-                cleanupControl == "overhaul-settings-input";
+                cleanupControl == "overhaul-settings-input" || cleanupControl == "overhaul-settings-early-input";
             bool activeInputControl = cleanupControl == "overhaul-active-lease-input";
-            bool pushedModalControl = cleanupControl == "overhaul-pushed-modal";
+
             if (!IsSprint32Review || !_request.ExitAfterCompletion || !ReferenceEquals(fixture, _sprint25Fixture) ||
                 fixture?.Scene == null || fixture.Caster == null || _context.FeatureModules.Active.ExpandedSummoning == off)
                 throw new InvalidOperationException("Exact fresh overhaul fixture and actual startup module state required.");
@@ -41,11 +41,11 @@ namespace KingmakerGunslinger.RuntimeTesting
             var owned = new List<UnitEntityData>();
             string[] keys = off ? new[] { "nalfeshnee", "glabrezu", "vrock", "hezrou", "bone-devil" } :
                 unwindControl ? new[] { "lillend-azata" } :
-                interleaseDisposal || interleasePulse || activeInputControl || pushedModalControl ? new[] { "glabrezu" } :
+                interleaseDisposal || interleasePulse || activeInputControl ? new[] { "glabrezu" } :
                 motion ? new[] { "glabrezu", "vrock", "babau", "hezrou", "barbed-devil", "bone-devil", "lillend-azata" } : new[] { "nalfeshnee" };
             try
             {
-                if (RuntimeTestRequestParser.KytonCleanupControl(_request, phase) == "overhaul-residual-ownership")
+                if (cleanupControl == "overhaul-residual-ownership" || cleanupControl == "overhaul-residual-callback")
                 {
                     foreach (int frame in ReviewInfernalBodies34(fixture)) yield return frame;
                     yield break;
@@ -96,7 +96,6 @@ namespace KingmakerGunslinger.RuntimeTesting
                         throw new InvalidOperationException("Native body or selection surface unavailable.");
                     if (!indoor)
                     {
-                        if (pushedModalControl) PrepareKytonPushedModalLeaseControl(fixture);
                         if (!off) using (var mode = Cleanup2EnterNativeDefault(fixture, phase))
                         {
                             if (unwindControl)
@@ -172,7 +171,6 @@ namespace KingmakerGunslinger.RuntimeTesting
                             }))
                             {
                                 if (activeInputControl) fixture.KytonLeaseInputControlReady = true;
-                                if (pushedModalControl) fixture.KytonIteratorAtCleanupControl = true;
                                 yield return frame;
                             }
                             bool moved = command.IsFinished && activeFrames >= 3 && activeTravel > 4f && peakVelocity > .05f;
@@ -243,10 +241,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                 {
                     var active = owned.Where(value => !value.Destroyed).ToArray();
                     foreach (var owner in active)
-                    {
-                        owner.Commands.InterruptAll(command => true); owner.Commands.RemoveFinishedAndUpdateQueue();
-                        if (owner.IsInCombat) owner.LeaveCombat();
-                    }
+                        if (!CleanKytonActorCommands(fixture, owner)) break;
                     if (exactTeardown) DisposeKytonFixtureSummons(fixture, active);
                     else DisposeExpandedSummoningUnits(fixture.Created, active);
                 }

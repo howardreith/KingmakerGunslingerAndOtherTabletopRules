@@ -92,7 +92,13 @@ namespace KingmakerGunslinger.RuntimeTesting
             internal bool DestroyerOwnershipLost;
             internal bool KytonIteratorAtCleanupControl;
             internal bool KytonIteratorSkippedRetirement;
-            internal Action RestoreSprint32Settings;
+            internal Func<bool> RestoreSprint32Settings;
+            internal bool KytonCombatRefreshPending;
+            internal int KytonCombatRefreshes, KytonGroupEngagementRestoreWrites;
+            internal Action<Action> KytonObserveModeRecovery;
+            internal Func<bool> KytonSettleResidualControl;
+            internal string KytonQueuedTargetOriginalError;
+            internal int KytonQueuedTargetWithdrawals;
             internal Func<bool> TeardownNativeModeCurrent;
             internal Func<bool> SharedRecoveryModeCurrent;
             internal Func<bool> SharedPulseInputCurrent;
@@ -103,7 +109,6 @@ namespace KingmakerGunslinger.RuntimeTesting
             internal Action KytonBeforeDeferredDestroyerAdmission;
             internal bool KytonSharedPhaseAdmitted;
             internal Action KytonAfterPartialSetupCleanup;
-            internal Action KytonReleaseIdleDialogControl;
             internal Action<Action> KytonObserveDeferredSettings;
             internal Action<Action> KytonObserveDeferredRetirement;
             internal bool KytonDeferredClockRestored;
@@ -432,15 +437,20 @@ namespace KingmakerGunslinger.RuntimeTesting
                     // Detach only our exact queued work in the same world so that a
                     // subsequent ordinary native creator tick cannot register it.
                     bool ownsQueue = KytonFixtureWorldCurrent(fixture);
-                    otherCreations = queue.Where(entry => !ownsQueue ||
-                        !ReferenceEquals(entry.State, fixture.Scene) ||
-                        (!ReferenceEquals(entry.Entity, fixture.Caster) && !ReferenceEquals(entry.Entity, fixture.Hostile))).ToArray();
+                    var ownedCreations = fixture.Created.Concat(new[] { fixture.Caster, fixture.Hostile })
+                        .Where(value => value != null).ToArray();
+                    otherCreations = queue.Where(entry => !ownsQueue || !ReferenceEquals(entry.State, fixture.Scene) ||
+                        !ownedCreations.Any(unit => ReferenceEquals(entry.Entity, unit))).ToArray();
                     if (ownsQueue && fixture.Caster != null)
                         withdrawnCaster = ExpandedSummoningNativeProfilePolicy.RemoveOwnedCreation(queue, fixture.Caster,
                             fixture.Scene, entry => entry.Entity, entry => entry.State);
                     if (ownsQueue && fixture.Hostile != null)
                         withdrawnTarget = ExpandedSummoningNativeProfilePolicy.RemoveOwnedCreation(queue, fixture.Hostile,
                             fixture.Scene, entry => entry.Entity, entry => entry.State);
+                    if (ownsQueue)
+                        foreach (var unit in fixture.Created.Where(value => value != null))
+                            ExpandedSummoningNativeProfilePolicy.RemoveOwnedCreation(queue, unit,
+                                fixture.Scene, entry => entry.Entity, entry => entry.State);
                 }
                 foreach (UnitEntityData unit in fixture.Created.Concat(
                     new[] { fixture.Caster, fixture.Hostile })
@@ -469,7 +479,8 @@ namespace KingmakerGunslinger.RuntimeTesting
                         DrainExpandedSummoningDestroyQueue(fixture.SceneEntities, fixture.KytonSceneBefore,
                             () => TryTickKytonFixtureDestroyer(fixture, beforeDestroyerAdmission),
                             value => value is AreaEffectEntityData effect &&
-                                (fixture.KytonOwnedEffects.Contains(effect) || KytonFixtureOwnsEffect(fixture, effect)));
+                                (fixture.KytonOwnedEffects.Contains(effect) || KytonFixtureOwnsEffect(fixture, effect)),
+                            () => CanUseKytonFixtureWorld(fixture));
                     }
                 }
                 else if (!partial || fixture.Caster != null)
@@ -626,6 +637,28 @@ namespace KingmakerGunslinger.RuntimeTesting
             throw new KytonProfileWorldRefused(_kytonObservationRefusal);
         }
 
+        private static bool CleanKytonActorCommands(ExpandedSummoningCorrectionFixture fixture, UnitEntityData actor)
+        {
+            bool Required() => fixture.OwnedSummonCapture == null || CanUseKytonFixtureWorld(fixture);
+            if (!Required()) return false;
+            actor.Commands.InterruptAll(command => true);
+            if (!Required()) return false;
+            actor.Commands.RemoveFinishedAndUpdateQueue();
+            if (!Required()) return false;
+            if (actor.IsInCombat) actor.LeaveCombat();
+            return Required();
+        }
+
+        private static bool RefreshKytonCombatIfOwed(ExpandedSummoningCorrectionFixture fixture)
+        {
+            if (!fixture.KytonCombatRefreshPending) return true;
+            if (!CanUseKytonFixtureWorld(fixture)) return false;
+            fixture.IntakePlayer.UpdateIsInCombat();
+            fixture.KytonCombatRefreshes++;
+            fixture.KytonCombatRefreshPending = false;
+            return CanUseKytonFixtureWorld(fixture);
+        }
+
         private static bool CanUseKytonFixtureWorld(ExpandedSummoningCorrectionFixture fixture)
         {
             if (!fixture.DestroyerOwnershipLost && KytonFixtureWorldCurrent(fixture) &&
@@ -668,8 +701,8 @@ namespace KingmakerGunslinger.RuntimeTesting
         {
             UnitEntityData unit = CastExpandedSummoningVariant(fixture.Blueprints, caster,
                 ExpandedSummoningOwnTierVariant(creatureKey, SummonMultiplicity.One), null,
-                fixture.Evidence).Single();
-            fixture.Created.Add(unit);
+                fixture.Evidence, fixture.OwnedSummonCapture == null ? null : fixture).Single();
+            if (!fixture.Created.Contains(unit)) fixture.Created.Add(unit);
             RemoveExpandedSummoningAppearanceBuffs(unit);
             // A summoned unit enters the area's spatial grid before it is
             // positioned; the game re-indexes it on its first walk, so the

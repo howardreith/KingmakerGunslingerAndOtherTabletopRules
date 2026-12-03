@@ -33,6 +33,12 @@ namespace KingmakerGunslinger.RuntimeTesting
             bool oldMode = SettingsRoot.Instance.EnableTurnBasedMode.CurrentValue, oldPause = Game.Instance.IsPaused;
             UnitEntityData groupedAnchor = null; bool groupedAnchorBrain = false;
             bool groupedSettingsOwned = false, groupedEngagement = false;
+            bool groupedBrainOwned = false, turnBasedOwned = false, activationOwned = false;
+            bool kyton = fixture.OwnedSummonCapture != null;
+            void RequirePhase(string boundary)
+            {
+                if (kyton) RequireKytonFixtureSetup(fixture, boundary);
+            }
             try
             {
                 string phase = RuntimeTestRequestParser.Sprint32ReviewPhase(_request);
@@ -74,7 +80,10 @@ namespace KingmakerGunslinger.RuntimeTesting
                     // cell's readiness wait; no existing command is interrupted.
                     groupedAnchor = Sprint32OwnedQuietAnchor(fixture, phase + "-group");
                     groupedEngagement = SettingsRoot.Instance.PauseOnEngagement.CurrentValue;
-                    SettingsRoot.Instance.PauseOnEngagement.CurrentValue = false; groupedSettingsOwned = true;
+                    RequirePhase("before engagement setup");
+                    groupedSettingsOwned = true;
+                    SettingsRoot.Instance.PauseOnEngagement.CurrentValue = false;
+                    RequirePhase("after engagement setup");
                     groupedAnchorBrain = groupedAnchor.IsBrainActive;
                     fixture.Sprint32GroupedAnchor = groupedAnchor;
                     if (KytonCleanupControl == "iterator-replacement" || KytonCleanupControl == "iterator-mode-replacement" ||
@@ -97,13 +106,22 @@ namespace KingmakerGunslinger.RuntimeTesting
                         if (!groupedAnchorBrain || !oldMode)
                             throw new InvalidOperationException("The replacement control requires distinguishable native settings intake.");
                     }
+                    groupedBrainOwned = true;
                     Sprint28SetBrainActivePreservingActions(groupedAnchor, false);
+                    RequirePhase("after grouped brain setup");
                 }
                 // Own mode for the whole phase, including post-disposal frames.
                 // Restoring the intake between nested iterators can admit ambient
                 // actors to a turn before the outer native clock is dismantled.
+                RequirePhase("before turn-based setup");
+                turnBasedOwned = true;
                 SettingsRoot.Instance.EnableTurnBasedMode.CurrentValue = false;
-                Game.Instance.TurnBasedCombatController.Activate(); Game.Instance.IsPaused = false;
+                RequirePhase("after turn-based setup");
+                activationOwned = true;
+                Game.Instance.TurnBasedCombatController.Activate();
+                RequirePhase("after phase activation");
+                Game.Instance.IsPaused = false;
+                RequirePhase("after phase pause setup");
                 if (KytonCleanupControl == "overhaul-first-pulse-input")
                 {
                     fixture.KytonSharedPulseControlReady = true;
@@ -142,7 +160,38 @@ namespace KingmakerGunslinger.RuntimeTesting
                 if (fixture.OwnedSummonCapture == null) RestoreSettings();
                 else
                 {
-                    fixture.RestoreSprint32Settings = RestoreSettings;
+                    bool RestoreKytonSteps()
+                    {
+                        if (groupedSettingsOwned)
+                        {
+                            if (!CanUseKytonFixtureWorld(fixture)) return false;
+                            SettingsRoot.Instance.PauseOnEngagement.CurrentValue = groupedEngagement;
+                            fixture.KytonGroupEngagementRestoreWrites++;
+                            groupedSettingsOwned = false;
+                        }
+                        if (groupedBrainOwned)
+                        {
+                            if (!CanUseKytonFixtureWorld(fixture)) return false;
+                            if (groupedAnchor.Destroyed || !ReferenceEquals(groupedAnchor.Blueprint, _summoningProfileActor))
+                                throw new InvalidOperationException("Grouped disposable anchor identity changed.");
+                            Sprint28SetBrainActivePreservingActions(groupedAnchor, groupedAnchorBrain);
+                            groupedBrainOwned = false;
+                        }
+                        if (turnBasedOwned)
+                        {
+                            if (!CanUseKytonFixtureWorld(fixture)) return false;
+                            SettingsRoot.Instance.EnableTurnBasedMode.CurrentValue = oldMode;
+                            turnBasedOwned = false;
+                        }
+                        if (activationOwned)
+                        {
+                            if (!CanUseKytonFixtureWorld(fixture)) return false;
+                            fixture.IntakeGame.TurnBasedCombatController.Activate();
+                            activationOwned = false;
+                        }
+                        return true;
+                    }
+                    fixture.RestoreSprint32Settings = RestoreKytonSteps;
                     if (!Cleanup2NativeDefaultPending && _kytonNativeDefaultRecovery == null &&
                         !(_sprint25Clock?.PulseModePending ?? false) && KytonRecoveryInputAvailable(fixture.IntakeGame) && CanUseKytonFixtureWorld(fixture) &&
                         (_kytonComparisonMode?.Current("settings restoration") ?? true))
@@ -160,7 +209,7 @@ namespace KingmakerGunslinger.RuntimeTesting
             if (_kytonNativeDefaultRecovery != null &&
                 (!ReferenceEquals(recoveredMode, _kytonNativeDefaultRecovery) ||
                     !_kytonNativeDefaultRecovery.KytonOriginalContextCurrent)) return false;
-            fixture.RestoreSprint32Settings?.Invoke();
+            if (!(fixture.RestoreSprint32Settings?.Invoke() ?? true)) return false;
             fixture.RestoreSprint32Settings = null;
             return true;
         }
@@ -168,6 +217,12 @@ namespace KingmakerGunslinger.RuntimeTesting
         private IEnumerable<int> ReviewSprint32Core(ExpandedSummoningCorrectionFixture fixture)
         {
             string phase = RuntimeTestRequestParser.Sprint32ReviewPhase(_request);
+            if (KytonCleanupControl == "overhaul-lease-modal-intake" || KytonCleanupControl == "overhaul-lease-pop-input" ||
+                KytonCleanupControl == "overhaul-pushed-modal")
+            {
+                foreach (int frame in ReviewKytonNativeLeaseBoundary(fixture, phase)) yield return frame;
+                yield break;
+            }
             if (ExpandedSummoningNativeProfilePolicy.WallFixturePhase(phase))
             {
                 CreateSprint32TurnHostile(fixture);
@@ -866,6 +921,7 @@ namespace KingmakerGunslinger.RuntimeTesting
         {
             if (fixture.Hostile != null || fixture.HostileBlueprint != null || fixture.OwnedHostileFaction != null)
                 throw new InvalidOperationException("Sprint32 turn target is already owned.");
+            if (fixture.OwnedSummonCapture != null) RequireKytonFixtureSetup(fixture, "before target acquisition");
             // The general hostile donor can attack neutral civilians and enroll them
             // through native group memory. Use the already proven ElementalTraitNativeTurn
             // private-faction seam; never change an intake actor or widen clock ownership.
@@ -891,8 +947,10 @@ namespace KingmakerGunslinger.RuntimeTesting
                     !fixture.IntakeGame.EntityCreator.CreationQueue.Any(entry =>
                         ReferenceEquals(entry.Entity, target) && ReferenceEquals(entry.State, fixture.Scene)))
                     throw new InvalidOperationException("The outdoor target did not reach its queued, unregistered boundary.");
+                if (KytonCleanupControl == "queued-target-input") ArmKytonQueuedTargetInput(fixture);
                 throw new KytonSetupProbeFailure(probe);
             }
+            if (fixture.OwnedSummonCapture != null) RequireKytonFixtureSetup(fixture, "after target acquisition");
             target.Stats.HitPoints.BaseValue = 100000;
             fixture.HostileSize = target.Descriptor.State.Size;
             fixture.HostileDamage = target.Descriptor.Damage;
