@@ -347,15 +347,39 @@ namespace KingmakerGunslinger.RuntimeTesting
                 unrelatedCaster = fixture.IntakeGame.EntityCreator.SpawnUnit(BlueprintRoot.Instance.DefaultPlayerCharacter,
                     fixture.Caster.Position, Quaternion.identity, fixture.Scene);
                 fixture.IntakeGame.EntityCreator.Tick();
-                owned = SpawnKytonControlEffect(fixture.Caster, blueprint);
-                unrelated = SpawnKytonControlEffect(unrelatedCaster, blueprint);
+                // Native point effects select CurrentScene.MainState. Target
+                // placement selects the already admitted anchor's exact scene.
+                owned = SpawnKytonControlEffect(fixture.Caster, fixture.IntakeAnchor, blueprint);
+                unrelated = SpawnKytonControlEffect(unrelatedCaster, fixture.IntakeAnchor, blueprint);
                 fixture.IntakeGame.EntityCreator.Tick();
+                bool ownedInScene = ReferenceEquals(owned.HoldingState, fixture.Scene) &&
+                    ContainsReference(fixture.SceneEntities, owned);
+                bool unrelatedInScene = ReferenceEquals(unrelated.HoldingState, fixture.Scene) &&
+                    ContainsReference(fixture.SceneEntities, unrelated);
+                bool ownedCasterExact = ReferenceEquals(owned.Context?.MaybeCaster, fixture.Caster);
+                bool unrelatedCasterExact = ReferenceEquals(unrelated.Context?.MaybeCaster, unrelatedCaster);
+                bool acquired = ownedInScene && unrelatedInScene && ownedCasterExact && unrelatedCasterExact &&
+                    KytonFixtureOwnsEffect(fixture, owned) && !KytonFixtureOwnsEffect(fixture, unrelated);
+                Sprint25Check("kyton-residual-control-acquisition", acquired,
+                    new JObject { ["ownedInAdmittedScene"] = ownedInScene, ["foreignInAdmittedScene"] = unrelatedInScene,
+                        ["ownedCasterExact"] = ownedCasterExact, ["foreignCasterExact"] = unrelatedCasterExact,
+                        ["placementAnchor"] = fixture.IntakeAnchor.UniqueId },
+                    "Identical inert area effects are in the exact admitted scene, with two distinct native source casters.");
+                if (!acquired) throw new InvalidOperationException("The native residual acquisition was not exact.");
+
                 unrelatedCaster.Destroy();
                 TryTickKytonFixtureDestroyer(fixture);
-                if (!ContainsReference(fixture.SceneEntities, owned) || !ContainsReference(fixture.SceneEntities, unrelated) ||
-                    !KytonFixtureOwnsEffect(fixture, owned) || KytonFixtureOwnsEffect(fixture, unrelated) ||
-                    !unrelatedCaster.Destroyed || !ReferenceEquals(unrelated.Context?.MaybeCaster, unrelatedCaster))
-                    throw new InvalidOperationException("The two native residuals do not have the required scene and caster identities.");
+                bool foreignSourceDestroyed = unrelatedCaster.Destroyed;
+                bool foreignSourceRetained = ReferenceEquals(unrelated.Context?.MaybeCaster, unrelatedCaster);
+                bool foreignStillPresent = ContainsReference(fixture.SceneEntities, unrelated);
+                bool ownedStillPresent = ContainsReference(fixture.SceneEntities, owned);
+                bool stimulus = foreignSourceDestroyed && foreignSourceRetained && foreignStillPresent && ownedStillPresent;
+                Sprint25Check("kyton-residual-control-destroyed-source", stimulus,
+                    new JObject { ["foreignSourceDestroyed"] = foreignSourceDestroyed,
+                        ["foreignSourceReferenceRetained"] = foreignSourceRetained,
+                        ["foreignEffectRetained"] = foreignStillPresent, ["ownedEffectRetained"] = ownedStillPresent },
+                    "A real scene residual with a destroyed foreign caster remains alongside the owned effect.");
+                if (!stimulus) throw new InvalidOperationException("The native residual did not outlive its exact foreign source.");
                 CleanupSprint25NativeReview();
                 bool ownedRetired = owned.Destroyed && !ContainsReference(fixture.SceneEntities, owned);
                 bool unrelatedSurvived = !unrelated.Destroyed && ContainsReference(fixture.SceneEntities, unrelated);
@@ -398,10 +422,11 @@ namespace KingmakerGunslinger.RuntimeTesting
             }
         }
 
-        private static AreaEffectEntityData SpawnKytonControlEffect(UnitEntityData caster, BlueprintAbilityAreaEffect blueprint)
+        private static AreaEffectEntityData SpawnKytonControlEffect(UnitEntityData caster,
+            UnitEntityData anchor, BlueprintAbilityAreaEffect blueprint)
         {
             var context = new MechanicsContext(caster, caster.Descriptor, BlueprintRoot.Instance.SystemMechanics.SummonedUnitBuff);
-            return AreaEffectsController.Spawn(context, blueprint, caster.Position, null);
+            return AreaEffectsController.Spawn(context, blueprint, anchor, null, onUnit: true);
         }
 
         private void CleanupSprint25NativeReview()
