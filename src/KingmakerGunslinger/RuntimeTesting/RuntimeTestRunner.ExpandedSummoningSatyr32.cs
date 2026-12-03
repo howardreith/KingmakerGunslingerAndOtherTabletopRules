@@ -69,6 +69,26 @@ namespace KingmakerGunslinger.RuntimeTesting
                     groupedEngagement = SettingsRoot.Instance.PauseOnEngagement.CurrentValue;
                     SettingsRoot.Instance.PauseOnEngagement.CurrentValue = false; groupedSettingsOwned = true;
                     groupedAnchorBrain = groupedAnchor.IsBrainActive;
+                    fixture.Sprint32GroupedAnchor = groupedAnchor;
+                    if (RuntimeTestRequestParser.KytonCleanupControl(_request, phase) == "iterator-replacement")
+                    {
+                        var anchor = groupedAnchor;
+                        bool intakeMode = oldMode, intakeBrain = groupedAnchorBrain;
+                        fixture.RestoreKytonControlIntake = () =>
+                        {
+                            Sprint28SetBrainActivePreservingActions(anchor, intakeBrain);
+                            SettingsRoot.Instance.EnableTurnBasedMode.CurrentValue = intakeMode;
+                            Game.Instance.TurnBasedCombatController.Activate();
+                            return anchor.IsBrainActive == intakeBrain &&
+                                SettingsRoot.Instance.EnableTurnBasedMode.CurrentValue == intakeMode;
+                        };
+                        Sprint28SetBrainActivePreservingActions(anchor, true);
+                        SettingsRoot.Instance.EnableTurnBasedMode.CurrentValue = true;
+                        groupedAnchorBrain = anchor.IsBrainActive;
+                        oldMode = SettingsRoot.Instance.EnableTurnBasedMode.CurrentValue;
+                        if (!groupedAnchorBrain || !oldMode)
+                            throw new InvalidOperationException("The replacement control requires distinguishable native settings intake.");
+                    }
                     Sprint28SetBrainActivePreservingActions(groupedAnchor, false);
                 }
                 // Own mode for the whole phase, including post-disposal frames.
@@ -80,28 +100,48 @@ namespace KingmakerGunslinger.RuntimeTesting
             }
             finally
             {
-                // A constructor can retain Default ownership even when its local
-                // scope was never returned. Preserve a foreign mode for outer
-                // transaction rollback instead of changing pause through Activate.
-                try
+                // The owned fixture can defer writes while a replacement world is
+                // active. A recovery may settle these exact captured settings only
+                // after positively re-establishing the original world.
+                void RestoreSettings()
                 {
-                    if (groupedSettingsOwned) SettingsRoot.Instance.PauseOnEngagement.CurrentValue = groupedEngagement;
-                    if (groupedAnchor != null && !Cleanup2NativeDefaultPending && (_kytonComparisonMode?.Current("grouped actor restoration") ?? true))
+                    try
                     {
-                        if (groupedAnchor.Destroyed || !ReferenceEquals(groupedAnchor.Blueprint, _summoningProfileActor))
-                            throw new InvalidOperationException("Grouped disposable anchor identity changed.");
-                        Sprint28SetBrainActivePreservingActions(groupedAnchor, groupedAnchorBrain);
+                        if (groupedSettingsOwned) SettingsRoot.Instance.PauseOnEngagement.CurrentValue = groupedEngagement;
+                        if (groupedAnchor != null && !Cleanup2NativeDefaultPending)
+                        {
+                            if (groupedAnchor.Destroyed || !ReferenceEquals(groupedAnchor.Blueprint, _summoningProfileActor))
+                                throw new InvalidOperationException("Grouped disposable anchor identity changed.");
+                            Sprint28SetBrainActivePreservingActions(groupedAnchor, groupedAnchorBrain);
+                        }
+                    }
+                    finally
+                    {
+                        if (!Cleanup2NativeDefaultPending)
+                        {
+                            SettingsRoot.Instance.EnableTurnBasedMode.CurrentValue = oldMode;
+                            Game.Instance.TurnBasedCombatController.Activate(); Game.Instance.IsPaused = oldPause;
+                        }
                     }
                 }
-                finally
+
+                if (fixture.OwnedSummonCapture == null) RestoreSettings();
+                else
                 {
-                    if (!Cleanup2NativeDefaultPending && (_kytonComparisonMode?.Current("settings restoration") ?? true))
-                    {
-                        SettingsRoot.Instance.EnableTurnBasedMode.CurrentValue = oldMode;
-                        Game.Instance.TurnBasedCombatController.Activate(); Game.Instance.IsPaused = oldPause;
-                    }
+                    fixture.RestoreSprint32Settings = RestoreSettings;
+                    if (!Cleanup2NativeDefaultPending && CanUseKytonFixtureWorld(fixture) &&
+                        (_kytonComparisonMode?.Current("settings restoration") ?? true))
+                        RestoreKytonSprint32Settings(fixture);
                 }
             }
+        }
+
+        private bool RestoreKytonSprint32Settings(ExpandedSummoningCorrectionFixture fixture)
+        {
+            if (Cleanup2NativeDefaultPending || !KytonFixtureWorldCurrent(fixture)) return false;
+            fixture.RestoreSprint32Settings?.Invoke();
+            fixture.RestoreSprint32Settings = null;
+            return true;
         }
 
         private IEnumerable<int> ReviewSprint32Core(ExpandedSummoningCorrectionFixture fixture)

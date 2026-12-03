@@ -82,6 +82,8 @@ namespace KingmakerGunslinger.RuntimeTesting
             internal Game IntakeGame;
             internal Player IntakePlayer;
             internal object IntakeArea;
+            internal object IntakeAreaBlueprint;
+            internal GameObject QueuedHostileView;
             internal UnitEntityData IntakeAnchor;
             internal HarmonyInstance OwnedSummonCapture;
             internal string OwnedSummonCaptureId;
@@ -89,6 +91,14 @@ namespace KingmakerGunslinger.RuntimeTesting
             internal bool DestroyerOwnershipLost;
             internal bool KytonIteratorAtCleanupControl;
             internal bool KytonIteratorSkippedRetirement;
+            internal Action RestoreSprint32Settings;
+            internal Func<bool> RestoreKytonControlIntake;
+            internal UnitEntityData Sprint32GroupedAnchor;
+            internal UnitEntityData InfernalMotionOwner;
+            internal bool InfernalMotionObserverReleased;
+            internal bool InfernalMotionLeaseReleased;
+            internal bool InfernalMotionCleanupApplied;
+            internal bool InfernalBodyCleanupApplied;
             internal readonly List<UnitEntityData> Created = new List<UnitEntityData>();
             internal readonly List<UnitEntityData> KytonRetiredSummons = new List<UnitEntityData>();
             internal readonly HashSet<AreaEffectEntityData> KytonOwnedEffects = new HashSet<AreaEffectEntityData>();
@@ -117,12 +127,13 @@ namespace KingmakerGunslinger.RuntimeTesting
         /// capture and the exact snapshots every correction scenario shares.
         /// </summary>
         private ExpandedSummoningCorrectionFixture BeginExpandedSummoningCorrectionFixture(
-            string casterName, KytonSetupProbe probe = KytonSetupProbe.None)
+            string casterName, KytonSetupProbe probe = KytonSetupProbe.None, bool ownsKytonTeardown = false)
         {
             var fixture = new ExpandedSummoningCorrectionFixture();
             fixture.IntakeGame = Game.Instance;
             fixture.IntakePlayer = fixture.IntakeGame.Player;
             fixture.IntakeArea = fixture.IntakeGame.State.LoadedAreaState;
+            fixture.IntakeAreaBlueprint = fixture.IntakeGame.CurrentlyLoadedArea;
             fixture.Blueprints = BlueprintBootstrap.Library.GetAllBlueprints()
                 .Where(value => value != null).ToArray();
             // State has Units.All, not an AllUnits member. A missing reflection
@@ -152,7 +163,7 @@ namespace KingmakerGunslinger.RuntimeTesting
             fixture.Scene = areaAnchor.HoldingState;
             fixture.IntakeAnchor = areaAnchor;
             bool cpuReferenceRequested = Cleanup2CharacterCpuReference.RequestAllowed(_request);
-            bool kyton = _kytonComparisonMode != null;
+            bool kyton = _kytonComparisonMode != null || ownsKytonTeardown;
             if (kyton && _expandedSummoningRuleCaptureActive)
                 throw new InvalidOperationException("Another summon-rule capture is already active.");
             if (kyton)
@@ -491,6 +502,8 @@ namespace KingmakerGunslinger.RuntimeTesting
                     ["iteratorSkippedRetirement"] = fixture.KytonIteratorSkippedRetirement,
                     ["casterAbsent"] = casterAbsent,
                     ["targetAbsent"] = targetAbsent,
+                    ["sprint32SettingsSettled"] = fixture.RestoreSprint32Settings == null,
+                    ["exactSceneCleanupSelected"] = kyton,
                     ["sceneExact"] = sceneExact,
                     ["missingSceneEntities"] = DescribeExpandedSummoningReferences(missingScene),
                     ["extraSceneEntities"] = DescribeExpandedSummoningReferences(extraScene),
@@ -502,7 +515,8 @@ namespace KingmakerGunslinger.RuntimeTesting
                 };
                 cleaned = cpuReleaseError == null && hookReleaseError == null && mayDrain &&
                     queuePreserved && queuedCasterAbsent && queuedTargetAbsent && queuedViewRetired &&
-                    unitsExact && partyExact && sceneExact && (!kyton || targetAbsent) &&
+                    unitsExact && partyExact && sceneExact &&
+                    (!kyton || (targetAbsent && fixture.RestoreSprint32Settings == null)) &&
                     areaChanges.Length == 0 &&
                     (bool)fixture.CleanupReceipt["casterAbsent"];
                 if (cpuReleaseError != null)
@@ -544,8 +558,10 @@ namespace KingmakerGunslinger.RuntimeTesting
             var game = Game.Instance;
             return ReferenceEquals(game, fixture.IntakeGame) && ReferenceEquals(game.Player, fixture.IntakePlayer) &&
                 ReferenceEquals(game.State.LoadedAreaState, fixture.IntakeArea) &&
+                ReferenceEquals(game.CurrentlyLoadedArea, fixture.IntakeAreaBlueprint) &&
                 fixture.IntakeAnchor != null && !fixture.IntakeAnchor.Destroyed &&
-                ReferenceEquals(fixture.IntakeAnchor.HoldingState, fixture.Scene);
+                ReferenceEquals(fixture.IntakeAnchor.HoldingState, fixture.Scene) &&
+                fixture.IntakePlayer.Party.Any(unit => ReferenceEquals(unit, fixture.IntakeAnchor));
         }
 
         private static bool TryTickKytonFixtureDestroyer(ExpandedSummoningCorrectionFixture fixture)

@@ -41,6 +41,8 @@ namespace KingmakerGunslinger.RuntimeTesting
         // save. This fixture loads the real first native area, including its
         // navigation/placement graph, then calls the unchanged mechanics case.
         // It is never a save-backed persistence or terrain-travel claim.
+        private Func<bool> _kytonProfileWorldCurrent;
+
         private void PollExpandedSummoningNativeProfile()
         {
             try
@@ -241,6 +243,20 @@ namespace KingmakerGunslinger.RuntimeTesting
                     if (IsSprint32Review)
                     {
                         string reviewPhase = RuntimeTestRequestParser.Sprint32ReviewPhase(_request);
+                        if (ExpandedSummoningNativeProfilePolicy.UsesKytonFixtureTeardown(reviewPhase))
+                        {
+                            var admittedPlayer = game.Player;
+                            var admittedArea = game.State.LoadedAreaState;
+                            var admittedAreaBlueprint = game.CurrentlyLoadedArea;
+                            var anchor = admittedPlayer.Party.First(unit => unit != null && unit.HoldingState != null);
+                            var admittedScene = anchor.HoldingState;
+                            _kytonProfileWorldCurrent = () => ReferenceEquals(Game.Instance, game) &&
+                                ReferenceEquals(game.Player, admittedPlayer) &&
+                                ReferenceEquals(game.State.LoadedAreaState, admittedArea) &&
+                                ReferenceEquals(game.CurrentlyLoadedArea, admittedAreaBlueprint) &&
+                                !anchor.Destroyed && ReferenceEquals(anchor.HoldingState, admittedScene) &&
+                                admittedPlayer.Party.Any(unit => ReferenceEquals(unit, anchor));
+                        }
                         _kytonComparisonMode = CaptureKytonComparisonMode(reviewPhase);
                         if (_kytonComparisonMode != null && reviewPhase != ExpandedSummoningNativeProfilePolicy.TabletopS4KytonInteriorPhase)
                         {
@@ -376,12 +392,21 @@ namespace KingmakerGunslinger.RuntimeTesting
         }
         private void ResetSummoningProfileNativeWorld()
         {
+            if (TryResetSummoningProfileNativeWorld()) return;
+            _summoningProfileFailure += "\nNative world reset refused because the admitted Kyton world is no longer current.";
+            FinishSummoningNativeProfile(false);
+        }
+
+        private bool TryResetSummoningProfileNativeWorld()
+        {
+            if (_kytonProfileWorldCurrent != null && !_kytonProfileWorldCurrent()) return false;
             _summoningProfileStage = 2;
             _summoningProfileClock.Restart();
             // Native teardown owns the entire fresh, unsaved first-level world.
             // The mechanics case already retires its exact units/resources.
             Game.Instance.ResetToMainMenu();
             WriteLifecycleStage("summoning-profile-native-reset-start");
+            return true;
         }
 
         private void FinishSummoningNativeProfile(bool emptyWorldRestored)
@@ -391,11 +416,16 @@ namespace KingmakerGunslinger.RuntimeTesting
                 _summoningProfileResult = CreateResult(RuntimeTestStatuses.Fail, null, _summoningProfileFailure);
             try
             {
-                if (_summoningProfileMenuDetached && ReferenceEquals(Game.Instance.UI.MainMenu, _summoningProfileMenu) &&
-                    !EventBus.IsGloballySubscribed(_summoningProfileMenu)) EventBus.Subscribe(_summoningProfileMenu);
-                _summoningProfileMenuDetached = false;
-                if (_summoningProfileActor != null) UnityEngine.Object.Destroy(_summoningProfileActor);
-                if (_summoningProfilePreset != null) UnityEngine.Object.Destroy(_summoningProfilePreset);
+                bool mayRetirePreset = emptyWorldRestored || (_kytonProfileWorldCurrent?.Invoke() ?? true);
+                if (mayRetirePreset)
+                {
+                    if (_summoningProfileMenuDetached && ReferenceEquals(Game.Instance.UI.MainMenu, _summoningProfileMenu) &&
+                        !EventBus.IsGloballySubscribed(_summoningProfileMenu)) EventBus.Subscribe(_summoningProfileMenu);
+                    _summoningProfileMenuDetached = false;
+                    if (_summoningProfileActor != null) UnityEngine.Object.Destroy(_summoningProfileActor);
+                    if (_summoningProfilePreset != null) UnityEngine.Object.Destroy(_summoningProfilePreset);
+                }
+                _summoningProfileEvidence["retainedPresetAfterWorldInterruption"] = !mayRetirePreset;
             }
             finally
             {

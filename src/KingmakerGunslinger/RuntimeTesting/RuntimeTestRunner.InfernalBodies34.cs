@@ -37,6 +37,13 @@ namespace KingmakerGunslinger.RuntimeTesting
             var bodies = new JArray(); receipt["bodies"] = bodies;
             if (iceDevil) fixture.Hostile.Descriptor.State.AddConditionImmunity(UnitCondition.Frightened);
             try {
+                if (RuntimeTestRequestParser.KytonCleanupControl(_request, phase) == "shared-residual-ownership")
+                {
+                    CastExpandedSummoningOwnTier(fixture, InfernalVisualPolicy34.Kyton);
+                    fixture.KytonIteratorAtCleanupControl = true;
+                    yield return 0;
+                    throw new InvalidOperationException("The shared infernal iterator was not disposed at its control boundary.");
+                }
                 if (iceDevil)
                 {
                     var frost = fixture.Blueprints.OfType<BlueprintWeaponEnchantment>().Single(x =>
@@ -137,13 +144,14 @@ namespace KingmakerGunslinger.RuntimeTesting
                     } finally {
                         var active = owners.Where(value =>
                             value != null && !value.Destroyed && value.IsInState).ToArray();
-                        if (!kytonOnly || CanUseKytonFixtureWorld(fixture))
+                        bool exactTeardown = fixture.OwnedSummonCapture != null;
+                        if (!exactTeardown || CanUseKytonFixtureWorld(fixture))
                         {
                             foreach (var owner in active) {
                                 owner.Commands.InterruptAll(command => true); owner.Commands.RemoveFinishedAndUpdateQueue();
                                 if (owner.IsInCombat) owner.LeaveCombat();
                             }
-                            if (kytonOnly) DisposeKytonFixtureSummons(fixture, active);
+                            if (exactTeardown) DisposeKytonFixtureSummons(fixture, active);
                             else DisposeExpandedSummoningUnits(fixture.Created, active);
                         }
                     }
@@ -156,11 +164,21 @@ namespace KingmakerGunslinger.RuntimeTesting
                     if (!clean) throw new InvalidOperationException("Infernal private resource teardown mismatch.");
                 }
             } finally {
-                trace.Dispose();
-                if (iceDevil) fixture.Hostile.Descriptor.State.RemoveConditionImmunity(UnitCondition.Frightened);
-                RuntimeTestResultWriter.WriteAtomic(Path.Combine(_request.EvidenceDirectory,
-                    iceDevil ? "sprint40-ice-devil-presentation.json" : "sprint34-infernal-bodies.json"), receipt.ToString(Formatting.Indented));
-                ResetExpandedSummoningHostile(fixture);
+                try
+                {
+                    trace.Dispose();
+                    RuntimeTestResultWriter.WriteAtomic(Path.Combine(_request.EvidenceDirectory,
+                        iceDevil ? "sprint40-ice-devil-presentation.json" : "sprint34-infernal-bodies.json"), receipt.ToString(Formatting.Indented));
+                }
+                finally
+                {
+                    if (fixture.OwnedSummonCapture == null || CanUseKytonFixtureWorld(fixture))
+                    {
+                        if (iceDevil) fixture.Hostile.Descriptor.State.RemoveConditionImmunity(UnitCondition.Frightened);
+                        ResetExpandedSummoningHostile(fixture);
+                        fixture.InfernalBodyCleanupApplied = true;
+                    }
+                }
             }
         }
 
@@ -288,6 +306,13 @@ namespace KingmakerGunslinger.RuntimeTesting
                     ["lane"] = lane, ["queued"] = owner.Commands.Contains(move), ["before"] = Sprint27AiCommand(move) };
                 receipt[key + "-move"] = movement;
                 if (!owner.Commands.Contains(move)) throw new InvalidOperationException("Native move was not queued.");
+                if (RuntimeTestRequestParser.KytonCleanupControl(_request, phase) == "motion-replacement")
+                {
+                    fixture.InfernalMotionOwner = owner;
+                    fixture.KytonIteratorAtCleanupControl = true;
+                    yield return 0;
+                    throw new InvalidOperationException("The outdoor motion iterator was not disposed at its control boundary.");
+                }
                 foreach (int frame in WaitPresentation32(mode, () => move.IsFinished, 25, () => {
                     velocity = Math.Max(velocity, owner.View.MovementAgent.Velocity.magnitude);
                     if (!movingCapture && Vector3.Distance(origin, owner.Position) > 1f) {
@@ -475,12 +500,27 @@ namespace KingmakerGunslinger.RuntimeTesting
                         (owner.View.GetComponent<KytonChainVisual34>()?.Resting ?? true), 10)) yield return frame;
                 }
             } finally {
-                EventBus.Unsubscribe(observer);
-                owner.Commands.InterruptAll(command => true); owner.Commands.RemoveFinishedAndUpdateQueue();
-                if (owner.IsInCombat) owner.LeaveCombat(); if (target.IsInCombat) target.LeaveCombat();
-                bool ownsCleanup = kytonOwnership?.Current("motion cleanup") ?? true;
-                if (ownsCleanup) Game.Instance.Player.UpdateIsInCombat();
-                mode.Release(restorePause: ownsCleanup);
+                bool ownsCleanup = false;
+                try
+                {
+                    EventBus.Unsubscribe(observer);
+                    fixture.InfernalMotionObserverReleased = !EventBus.IsGloballySubscribed(observer);
+                    ownsCleanup = (fixture.OwnedSummonCapture == null || CanUseKytonFixtureWorld(fixture)) &&
+                        (kytonOwnership?.Current("motion cleanup") ?? true);
+                    if (ownsCleanup)
+                    {
+                        owner.Commands.InterruptAll(command => true); owner.Commands.RemoveFinishedAndUpdateQueue();
+                        if (owner.IsInCombat) owner.LeaveCombat();
+                        if (target.IsInCombat) target.LeaveCombat();
+                        Game.Instance.Player.UpdateIsInCombat();
+                        fixture.InfernalMotionCleanupApplied = true;
+                    }
+                }
+                finally
+                {
+                    mode.Release(restorePause: ownsCleanup);
+                    fixture.InfernalMotionLeaseReleased = !Cleanup2NativeDefaultPending;
+                }
             }
         }
     }

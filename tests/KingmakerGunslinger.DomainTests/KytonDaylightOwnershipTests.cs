@@ -238,14 +238,24 @@ namespace KingmakerGunslinger.DomainTests
             const string scenario = RuntimeTestScenarioCatalog.DisposableExpandedSummoningSprint32NativeReview;
             string daylight = ExpandedSummoningNativeProfilePolicy.TabletopS4KytonDaylightIdlePhase;
             string outdoor = ExpandedSummoningNativeProfilePolicy.TabletopS4KytonOutdoorPhase;
-            foreach (string control in new[] { "iterator-same-world", "iterator-replacement", "residual-ownership", "queued-target" })
+            string shared = ExpandedSummoningNativeProfilePolicy.Sprint32InfernalBodiesPhase;
+            var phases = new Dictionary<string, string>
             {
-                string phase = control == "queued-target" ? outdoor : daylight;
+                ["iterator-same-world"] = daylight,
+                ["iterator-replacement"] = daylight,
+                ["residual-ownership"] = daylight,
+                ["queued-target"] = outdoor,
+                ["motion-replacement"] = outdoor,
+                ["shared-residual-ownership"] = shared
+            };
+            foreach (var entry in phases)
+            {
+                string phase = entry.Value, control = entry.Key;
                 Assertions.True(ExpandedSummoningNativeProfilePolicy.KytonCleanupControlAllowed(phase, control, true, 2),
                     "The exact disposable cleanup control is admitted with its own phase.");
-                Assertions.False(ExpandedSummoningNativeProfilePolicy.KytonCleanupControlAllowed(
-                        phase == daylight ? outdoor : daylight, control, true, 2),
-                    "The other phase cannot select this cleanup control.");
+                foreach (string foreign in new[] { daylight, outdoor, shared }.Where(value => value != phase))
+                    Assertions.False(ExpandedSummoningNativeProfilePolicy.KytonCleanupControlAllowed(foreign, control, true, 2),
+                        "Another phase cannot select this cleanup control.");
                 Assertions.False(ExpandedSummoningNativeProfilePolicy.KytonCleanupControlAllowed(phase, control, false, 2),
                     "A cleanup control cannot run without the required disposable exit.");
                 Assertions.False(ExpandedSummoningNativeProfilePolicy.KytonCleanupControlAllowed(phase, control, true, 3),
