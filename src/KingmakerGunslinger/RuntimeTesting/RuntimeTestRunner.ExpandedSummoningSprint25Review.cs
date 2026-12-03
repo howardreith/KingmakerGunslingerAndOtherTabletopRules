@@ -1509,13 +1509,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                     bool recoveringMode = fixture.OwnedSummonCapture != null &&
                         (_kytonNativeDefaultRecovery != null || fixture.RestoreSprint32Settings != null ||
                             (clock?.PulseModePending ?? false));
-                    if (recoveringMode)
-                    {
-                        _kytonDeferredModeFixture = fixture;
-                        _kytonDeferredModeClock = clock;
-                        _kytonDeferredComparison = comparison;
-                        fixture.DestroyerOwnershipLost = true;
-                    }
+                    if (recoveringMode) RetainKytonDeferredRecovery(fixture, clock, comparison);
                     bool cleaned = false, clockRestored = false;
                     JObject cleanupReceipt = null;
                     try
@@ -1537,6 +1531,11 @@ namespace KingmakerGunslinger.RuntimeTesting
                         }
                         finally
                         {
+                            if (!recoveringMode && fixture.OwnedSummonCapture != null && fixture.DestroyerOwnershipLost)
+                            {
+                                recoveringMode = true;
+                                RetainKytonDeferredRecovery(fixture, clock, comparison);
+                            }
                             if (clock != null)
                             {
                                 clock.Dispose(restoreTime: !recoveringMode);
@@ -1544,8 +1543,13 @@ namespace KingmakerGunslinger.RuntimeTesting
                             }
                         }
                     }
-                    if (!recoveringMode && cleaned && clockRestored && fixture.OwnedSummonCapture != null)
-                        cleaned = SettleKytonPhasePause(fixture);
+                    if (!recoveringMode && cleaned && clockRestored && fixture.OwnedSummonCapture != null &&
+                        !SettleKytonPhasePause(fixture))
+                    {
+                        recoveringMode = true;
+                        fixture.KytonDeferredClockRestored = clockRestored;
+                        RetainKytonDeferredRecovery(fixture, clock, comparison);
+                    }
                     Sprint25Check("fixture-restored", !recoveringMode && cleaned && clockRestored,
                         new JObject { ["referencesRestored"] = cleaned,
                             ["clockRestored"] = clockRestored, ["clockHooksReleased"] = clock?.HooksReleased ?? true,
@@ -1584,6 +1588,7 @@ namespace KingmakerGunslinger.RuntimeTesting
             if (!cleaned && fixture.DestroyerOwnershipLost) return false;
             bool recovered = cleaned && settingsRestored && distinctControlSettingsRestored &&
                 controlIntakeRestored && clockRestored && SettleKytonPhasePause(fixture);
+            if (!recovered && fixture.DestroyerOwnershipLost) return false;
             Sprint25Check("kyton-original-context-recovery", recovered, new JObject {
                 ["settingsRestored"] = settingsRestored, ["distinctCapturedSettingsObserved"] = distinctControlSettingsRestored,
                 ["beforeControlSettingsRestored"] = controlIntakeRestored, ["clockRestored"] = clockRestored,
@@ -1596,6 +1601,15 @@ namespace KingmakerGunslinger.RuntimeTesting
                 _sprint25Rows.ToString(Formatting.Indented));
             ClearKytonDeferredRecovery(fixture);
             return true;
+        }
+
+        private void RetainKytonDeferredRecovery(ExpandedSummoningCorrectionFixture fixture, Sprint22NativeClock clock,
+            ExpandedSummoningNativeProfilePolicy.KytonComparisonOwnership comparison)
+        {
+            _kytonDeferredModeFixture = fixture;
+            _kytonDeferredModeClock = clock;
+            _kytonDeferredComparison = comparison;
+            fixture.DestroyerOwnershipLost = true;
         }
 
         private bool SettleKytonPhasePause(ExpandedSummoningCorrectionFixture fixture)
