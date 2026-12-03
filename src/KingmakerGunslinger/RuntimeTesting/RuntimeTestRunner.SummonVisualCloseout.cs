@@ -136,7 +136,12 @@ namespace KingmakerGunslinger.RuntimeTesting
                     finally { DisposeKytonFixtureSummons(fixture, new[] { owner }); }
                 }
             }
-            finally { mode.Release(restorePause: _kytonComparisonMode.Current("daylight cleanup")); }
+            finally
+            {
+                bool restorePause = false;
+                try { restorePause = _kytonComparisonMode.Current("daylight cleanup"); }
+                finally { mode.Release(restorePause); }
+            }
         }
 
         private IEnumerable<int> CaptureTabletopS4KytonDaylight(UnitEntityData owner, Vector3 point,
