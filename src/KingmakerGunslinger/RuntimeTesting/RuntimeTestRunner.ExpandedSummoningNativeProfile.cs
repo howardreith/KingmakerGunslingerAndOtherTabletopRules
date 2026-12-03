@@ -548,10 +548,9 @@ namespace KingmakerGunslinger.RuntimeTesting
                     });
                 var waiter = AwaitSummoningProfileBaseScene(token);
                 if (token != null && KytonCleanupControl == "entry-waiter-expiry") _kytonHeldBaseWaiter = waiter;
-                Action delivered = token != null && KytonCleanupControl == "entry-poll-expiry"
-                    ? (Action)(() => _kytonHeldEntryCompletion = completion)
-                    : completion;
-                LoadingProcess.Instance.StartLoadingProcess(waiter, delivered, LoadingProcessTag.None, 0f);
+                if (token != null && KytonCleanupControl == "entry-poll-expiry")
+                    _kytonHeldEntryCompletion = completion;
+                LoadingProcess.Instance.StartLoadingProcess(waiter, completion, LoadingProcessTag.None, 0f);
             });
             WriteLifecycleStage("summoning-profile-native-base-entry-start");
         }
@@ -746,7 +745,13 @@ namespace KingmakerGunslinger.RuntimeTesting
                 _summoningProfileEvidence["baseRegisteredBeforeWorldLoad"] = scene.IsValid() && scene.isLoaded;
                 _summoningProfileEvidence["baseSceneHandleBeforeWorldLoad"] = scene.handle;
                 _summoningProfileEvidence["nativeLoadingOwnsEntry"] = LoadingProcess.Instance.IsLoadingInProcess;
-                if (ready) yield break;
+                if (ready)
+                {
+                    if (token == null || KytonCleanupControl != "entry-poll-expiry") yield break;
+                    // Hold the registered callback at the native boundary without
+                    // releasing the LoadingProcess while the Stage 3 poll waits.
+                    _summoningProfileEvidence["baseReadyWhileCompletionHeld"] = true;
+                }
                 if (token == null && _summoningProfileClock.Elapsed.TotalSeconds >= _request.TimeoutSeconds)
                     throw new TimeoutException("Native base scene/entry loader ownership was not established.");
                 yield return null;

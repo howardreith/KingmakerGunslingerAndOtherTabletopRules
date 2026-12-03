@@ -87,6 +87,8 @@ namespace KingmakerGunslinger.RuntimeTesting
             private Action _restoreInterruptedPulseDeltas;
             internal bool PulseModePending => _pulseModeIntake != null;
             internal string PulseUnwindFailure { get; private set; }
+            internal bool OwnsPulseToken(GameMode mode) => ReferenceEquals(mode, _tickMode);
+            internal bool PulseTokenRetiredUnderForeignMode { get; private set; }
             internal bool PulseModeAtOriginalPosition =>
                 _pulseModeStack != null && _pulseModeStack.Contains(_tickMode) &&
                 _pulseModeStack.SkipWhile(mode => !ReferenceEquals(mode, _tickMode)).Skip(1).SequenceEqual(_pulseModeIntake);
@@ -265,6 +267,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                     {
                         _pulseModeIntake = before;
                         _pulseModeStack = modes;
+                        PulseTokenRetiredUnderForeignMode = false;
                         _restoreInterruptedPulseDeltas = () =>
                         {
                             time.SetDeltaTime(delta);
@@ -285,16 +288,26 @@ namespace KingmakerGunslinger.RuntimeTesting
                 }
             }
 
-            internal bool TryRetireKytonPulseMode()
+            internal bool TryRetireKytonPulseMode(bool settlingInterruptedPulse = false)
             {
                 if (!PulseModePending) return true;
                 if (_fixture.ProfileWorldExact == null || !_fixture.ProfileWorldExact() ||
                     !ReferenceEquals(Game.Instance, _fixture.IntakeGame) ||
                     !ReferenceEquals(ModesForPulse(Game.Instance), _pulseModeStack)) return false;
-                if (_pulseModeStack.Count == _pulseModeIntake.Length + 1 &&
-                    ReferenceEquals(_pulseModeStack.Peek(), _tickMode) &&
-                    _pulseModeStack.Skip(1).SequenceEqual(_pulseModeIntake))
+                if (_pulseModeStack.Contains(_tickMode))
+                {
+                    var above = _pulseModeStack.TakeWhile(mode => !OwnsPulseToken(mode)).ToArray();
+                    if (!PulseModeAtOriginalPosition || (above.Length != 0 &&
+                        (!settlingInterruptedPulse || above.Length != 1 || above[0].Type != GameModeType.Pause))) return false;
+                    // The original world has returned. Remove only our uncounted,
+                    // empty mode. Preserve all foreign entries and their order
+                    // without running native mode transitions on those entries.
+                    foreach (var mode in above) _pulseModeStack.Pop();
                     _pulseModeStack.Pop();
+                    foreach (var mode in above.Reverse()) _pulseModeStack.Push(mode);
+                    PulseTokenRetiredUnderForeignMode = above.Length != 0;
+                }
+                // Do not restore any native time while a foreign mode is still above intake.
                 if (!_pulseModeStack.SequenceEqual(_pulseModeIntake)) return false;
                 _restoreInterruptedPulseDeltas();
                 _restoreInterruptedPulseDeltas = null;

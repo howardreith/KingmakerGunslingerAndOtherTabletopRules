@@ -268,7 +268,22 @@ namespace KingmakerGunslinger.RuntimeTesting
                             if (!foreignPreserved)
                                 throw new InvalidOperationException("The pulse control cannot retire a changed substitute.");
                             main.SetValue(player, prior);
-                            if (KytonFixtureWorldCurrent(fixture)) game.IsPaused = oldPause;
+                            _kytonAfterBlockedRecoveryPoll = () =>
+                            {
+                                bool exactStackWithoutToken = KytonFixtureWorldCurrent(fixture) && game.IsPaused &&
+                                    modes.SequenceEqual(foreignStack.Where(mode => !clock.OwnsPulseToken(mode)));
+                                bool tokenRetired = clock.PulseTokenRetiredUnderForeignMode && clock.PulseModePending;
+                                Sprint25Check("kyton-exact-pulse-token-retired-beneath-foreign-pause",
+                                    exactStackWithoutToken && tokenRetired, new JObject {
+                                        ["foreignStackAndPausePreserved"] = exactStackWithoutToken,
+                                        ["privateTokenRetired"] = tokenRetired,
+                                        ["nativeTimeStillPending"] = clock.PulseModePending,
+                                        ["remainingStack"] = new JArray(modes.Select(mode => mode.Type.ToString())) },
+                                    "With the exact original world back, ordinary recovery removed only its private token while leaving foreign Pause and time untouched.");
+                                if (!exactStackWithoutToken || !tokenRetired)
+                                    throw new InvalidOperationException("The control cannot return the substitute Pause while the private clock token is unsettled.");
+                                game.IsPaused = oldPause;
+                            };
                         };
                 }
                 bool released = !(hook.GetPatchInfo(nativeAction)?.Postfixes.Any(patch => patch.owner == hook.Id) ?? false);
@@ -1234,7 +1249,7 @@ namespace KingmakerGunslinger.RuntimeTesting
             if (mode != null && !mode.TryRecoverKytonNativeMode()) return false;
             var clock = _kytonDeferredModeClock;
             bool temporaryModeHeld = clock?.PulseModePending ?? false;
-            if (clock != null && !clock.TryRetireKytonPulseMode()) return false;
+            if (clock != null && !clock.TryRetireKytonPulseMode(settlingInterruptedPulse: true)) return false;
             if (!(_kytonDeferredComparison?.ContextCurrentForRecovery() ?? true)) return false;
 
             fixture.DestroyerOwnershipLost = false;
