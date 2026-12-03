@@ -44,7 +44,10 @@ namespace KingmakerGunslinger.TurnUndead
         {
             if (_closed)
                 throw new InvalidOperationException("Register positive channels before KMG's first blueprint-ready update.");
-            var route = new TurnUndeadChannelRoute(source, channel, null, requiredFacts);
+            var route = new TurnUndeadChannelRoute(source, channel, null, requiredFacts)
+            {
+                RegistrationWrapper = channel?.Parent
+            };
             var requirements = new HashSet<BlueprintUnitFact>(route.RequiredFacts);
             if (!Providers.Any(entry => entry.Source == source && entry.Donor == channel &&
                 requirements.SetEquals(entry.RequiredFacts)))
@@ -128,6 +131,7 @@ namespace KingmakerGunslinger.TurnUndead
         }
 
         internal BlueprintAbility DeclaredRoot => _declaredWrapper;
+        internal BlueprintAbility RegistrationWrapper { get; set; }
 
         internal bool HasVerifiedDeclaredRoot(LibraryScriptableObject library)
         {

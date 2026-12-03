@@ -491,7 +491,7 @@ namespace KmgLoaderCompatHarness
                 ["donorParent"] = heal.Parent.AssetGuid, ["directAcquired"] = directGrant != null,
                 ["oldWrapperRemoved"] = owner.Descriptor.Abilities.GetAbility(removed) == null };
             result["rejectedSibling"] = row;
-            if (mode == "provider-v21-wrapper-also-declared-by-unowned-feature")
+            if (mode == "provider-v21-wrapper-also-declared-by-unowned-feature" || mode == "provider-v22-wrapper-on-unowned-paired-feature")
             {
                 var unrelated = Blueprint<BlueprintFeature>(TurnChannelFixture.UnownedHarmGrant);
                 row["unownedOtherFeature"] = unrelated.AssetGuid;
@@ -499,6 +499,13 @@ namespace KmgLoaderCompatHarness
                     unrelated.GetComponents<AddFacts>().Any(grant => grant.Facts.Contains(replacement));
                 if (!(bool)row["unownedFeatureGrantsExactReplacement"])
                     problems.Add("The independent declaration did not remain on an unowned feature granting the exact replacement.");
+                if (mode == "provider-v22-wrapper-on-unowned-paired-feature")
+                {
+                    row["unownedFeatureAlsoGrantsNativeHarm"] = unrelated.GetComponents<AddFacts>()
+                        .Any(grant => grant.Facts.Contains(harm.Parent));
+                    if (!(bool)row["unownedFeatureAlsoGrantsNativeHarm"])
+                        problems.Add("The unowned fixture did not also grant the original harm wrapper.");
+                }
             }
             if (publicGrant == null || replacementGrant == null || !(bool)row["oldWrapperRemoved"] ||
                 heal.Parent != (reparented ? replacement : parent) || (directGrant != null) != expectDirect)

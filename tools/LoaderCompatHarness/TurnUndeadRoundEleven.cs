@@ -67,6 +67,7 @@ namespace KmgLoaderCompatHarness
                 case "provider-v20-reparented-wrapper":
                 case "provider-v20-reparented-wrapper-with-direct":
                 case "provider-v21-wrapper-also-declared-by-unowned-feature":
+                case "provider-v22-wrapper-on-unowned-paired-feature":
                 case "provider-v12-unrestricted-grants":
                 case "provider-v12-versatile":
                     InstallDeclarationControl(__instance);
@@ -105,6 +106,12 @@ namespace KmgLoaderCompatHarness
                 case "provider-v21-unlisted-native-hard-gate-shared-direct-read":
                 case "provider-v21-unlisted-rejected-harm-native-wrapper-read":
                 case "provider-v21-unlisted-api-secondary-direct-heal-read":
+                case "provider-v22-unlisted-co-granted-registry-harm-and-third-read":
+                case "provider-v22-unlisted-native-caster-only-shared-direct-read":
+                case "provider-v22-unlisted-two-rejected-harm-rows-read":
+                case "provider-v22-unlisted-sole-pair-permissions-differ-read":
+                case "provider-v22-unlisted-api-secondary-direct-heal-prepare":
+                case "provider-v22-unlisted-api-secondary-direct-heal-read":
                     InstallRoundElevenPair(__instance);
                     break;
                 case "provider-v11-extra-write":
@@ -170,7 +177,8 @@ namespace KmgLoaderCompatHarness
                 return;
             }
 
-            bool unownedDeclaration = roundElevenMode == "provider-v21-wrapper-also-declared-by-unowned-feature";
+            bool unownedPaired = roundElevenMode == "provider-v22-wrapper-on-unowned-paired-feature";
+            bool unownedDeclaration = unownedPaired || roundElevenMode == "provider-v21-wrapper-also-declared-by-unowned-feature";
             if (unownedDeclaration || roundElevenMode == "provider-v19-moved-named-wrapper-keeps-public-parent" ||
                 roundElevenMode.StartsWith("provider-v20-reparented-wrapper", StringComparison.Ordinal))
             {
@@ -185,9 +193,14 @@ namespace KmgLoaderCompatHarness
                 GrantFixturePool(source, pool);
                 if (unownedDeclaration)
                 {
-                    var unowned = AddGrant(library, UnownedHarmGrant, template, replacement);
+                    var harm = (BlueprintAbility)library.BlueprintsByAssetId["0013d37dd8b247b496cfe4c5853e4cf6"];
+                    var rootsOnUnowned = unownedPaired ? new[] { replacement, harm.Parent } : new[] { replacement };
+                    var unowned = AddGrant(library, UnownedHarmGrant, template, rootsOnUnowned);
                     var alternatePermission = Add(library, ScriptableObject.CreateInstance<BlueprintFeature>(), ThirdPermission);
                     AppendRegistryEntry(original, heal, replacement, unowned, alternatePermission);
+                    if (unownedPaired)
+                        AppendRegistryEntry(FindCotwEntry(CotwRegistry(), harm, "PositiveHarm"), harm,
+                            harm.Parent, unowned, alternatePermission);
                     GrantFixturePool(unowned, pool);
                 }
                 if (roundElevenMode.StartsWith("provider-v20-", StringComparison.Ordinal)) heal.Parent = replacement;
@@ -256,7 +269,8 @@ namespace KmgLoaderCompatHarness
             var source = (BlueprintFeature)library.BlueprintsByAssetId[UnlistedPairSource];
             var harm = (BlueprintAbility)library.BlueprintsByAssetId[api ? ApiPairHarm : UnlistedPairHarm];
             var heal = (BlueprintAbility)library.BlueprintsByAssetId[api ? ApiPairHeal : UnlistedPairHeal];
-            if (roundElevenMode == "provider-v21-unlisted-api-secondary-direct-heal-read")
+            bool activeSecondary = roundElevenMode.StartsWith("provider-v22-unlisted-api-secondary-direct-heal-", StringComparison.Ordinal);
+            if (activeSecondary || roundElevenMode == "provider-v21-unlisted-api-secondary-direct-heal-read")
             {
                 RemoveGrant(source, heal, heal.Parent);
                 // Match the archived secondary feature's component layout. AddGrant's
@@ -264,16 +278,21 @@ namespace KmgLoaderCompatHarness
                 var secondaryHeal = AddGrant(library, MovedUnlistedHarmSource, source);
                 secondaryHeal.GetComponent<AddFacts>().Facts = new BlueprintUnitFact[] { heal };
                 heal.Parent = null;
-                GrantFixturePool(secondaryHeal, heal.GetComponent<AbilityResourceLogic>().RequiredResource);
+                // The original feature still owns the archived pool. The normal
+                // secondary acquisition changes only the capability in this fixture.
+                if (!activeSecondary) GrantFixturePool(secondaryHeal, heal.GetComponent<AbilityResourceLogic>().RequiredResource);
                 var healPermission = Add(library, ScriptableObject.CreateInstance<BlueprintFeature>(), ReviewPermission);
                 RegisterProviderWithRequirements(secondaryHeal, heal, healPermission);
                 return;
             }
-            bool nativeHardGate = roundElevenMode == "provider-v21-unlisted-native-hard-gate-shared-direct-read";
-            bool coGrantedThird = roundElevenMode == "provider-v21-unlisted-co-granted-native-wrapper-third-read";
+            bool casterOnlyGate = roundElevenMode == "provider-v22-unlisted-native-caster-only-shared-direct-read";
+            bool nativeHardGate = casterOnlyGate || roundElevenMode == "provider-v21-unlisted-native-hard-gate-shared-direct-read";
+            bool coGrantedRegistryHarm = roundElevenMode == "provider-v22-unlisted-co-granted-registry-harm-and-third-read";
+            bool coGrantedThird = coGrantedRegistryHarm || roundElevenMode == "provider-v21-unlisted-co-granted-native-wrapper-third-read";
             bool mixedThird = roundElevenMode == "provider-v18-unlisted-wrapped-third-and-native-harm-gates-read" ||
                 roundElevenMode == "provider-v19-unlisted-shared-direct-after-divergent-gates-read" || nativeHardGate;
-            bool registryHarmWithWrapperThird = roundElevenMode == "provider-v20-unlisted-registry-harm-native-wrapper-third-read";
+            bool registryHarmWithWrapperThird = coGrantedRegistryHarm ||
+                roundElevenMode == "provider-v20-unlisted-registry-harm-native-wrapper-third-read";
             bool reciprocal = roundElevenMode == "provider-v20-unlisted-reciprocal-shared-direct-read";
             bool removeRegistryHarm = roundElevenMode == "provider-v20-unlisted-registry-harm-removed-read";
             bool nativeWrapperThird = registryHarmWithWrapperThird || coGrantedThird ||
@@ -284,10 +303,11 @@ namespace KmgLoaderCompatHarness
                 var declaration = FindCotwEntry(CotwRegistry(), heal, "PositiveHeal");
                 EntryField(declaration, "base_ability").SetValue(declaration, heal);
             }
-            bool wrappedThird = mixedThird || nativeWrapperThird || sharedWrapperThird ||
+            bool twoRejected = roundElevenMode == "provider-v22-unlisted-two-rejected-harm-rows-read";
+            bool wrappedThird = mixedThird || nativeWrapperThird || sharedWrapperThird || twoRejected ||
                 roundElevenMode == "provider-v18-unlisted-wrapped-third-registry-gate-read" ||
                 roundElevenMode == "provider-v18-unlisted-rejected-wrapped-third-read";
-            bool rejectedThird = roundElevenMode == "provider-v17-unlisted-rejected-third-registry-read" ||
+            bool rejectedThird = twoRejected || roundElevenMode == "provider-v17-unlisted-rejected-third-registry-read" ||
                 roundElevenMode == "provider-v18-unlisted-rejected-wrapped-third-read";
             bool thirdRegistryGate = wrappedThird && !nativeWrapperThird || rejectedThird ||
                 roundElevenMode == "provider-v17-unlisted-registry-gated-third-read";
@@ -303,7 +323,7 @@ namespace KmgLoaderCompatHarness
             if (mixedThird)
             {
                 var fact = Add(library, ScriptableObject.CreateInstance<BlueprintFeature>(), HarmRegistryPermission);
-                AddChannelVisibilityRequirement(harm, fact);
+                if (!casterOnlyGate) AddChannelVisibilityRequirement(harm, fact);
                 if (nativeHardGate)
                 {
                     var checker = ScriptableObject.CreateInstance<AbilityCasterHasFacts>();
@@ -325,16 +345,17 @@ namespace KmgLoaderCompatHarness
                 AddChannelVisibilityRequirement(harm, permission);
                 return;
             }
-            bool invalidHarmWithNativeWrapper = roundElevenMode == "provider-v21-unlisted-rejected-harm-native-wrapper-read";
+            bool invalidHarmWithNativeWrapper = twoRejected || roundElevenMode == "provider-v21-unlisted-rejected-harm-native-wrapper-read";
+            bool solePairGates = roundElevenMode == "provider-v22-unlisted-sole-pair-permissions-differ-read";
             bool invalidHarmRequirement = invalidHarmWithNativeWrapper ||
                 roundElevenMode == "provider-v16-unlisted-rejected-harm-requirement-read";
-            if (registryHarmWithWrapperThird || reciprocal || removeRegistryHarm || invalidHarmRequirement ||
+            if (registryHarmWithWrapperThird || reciprocal || removeRegistryHarm || invalidHarmRequirement || solePairGates ||
                 roundElevenMode == "provider-v15-unlisted-harm-requirement-read" ||
                 roundElevenMode == "provider-v16-unlisted-harm-requirement-with-third-read")
             {
                 var required = Add(library, ScriptableObject.CreateInstance<BlueprintFeature>(),
-                    grantedThird ? HarmRegistryPermission : ThirdPermission);
-                if (invalidHarmWithNativeWrapper) AddChannelVisibilityRequirement(harm.Parent, required);
+                    grantedThird || solePairGates ? HarmRegistryPermission : ThirdPermission);
+                if (invalidHarmWithNativeWrapper || solePairGates) AddChannelVisibilityRequirement(harm.Parent, required);
                 if (invalidHarmRequirement)
                 {
                     GhostRequirement = UnityEngine.Object.Instantiate(required);
@@ -507,7 +528,8 @@ namespace KmgLoaderCompatHarness
                 case "provider-v19-moved-named-wrapper-keeps-public-parent":
                 case "provider-v20-reparented-wrapper":
                 case "provider-v20-reparented-wrapper-with-direct":
-                case "provider-v21-wrapper-also-declared-by-unowned-feature": return ObserveMovedWrapperBesidePublicParent();
+                case "provider-v21-wrapper-also-declared-by-unowned-feature":
+                case "provider-v22-wrapper-on-unowned-paired-feature": return ObserveMovedWrapperBesidePublicParent();
                 case "provider-v12-unrestricted-grants": return ObserveUnrestrictedGrantDirections();
                 case "provider-v12-versatile": return ObserveGatedVersatile();
                 case "provider-v11-private": return CotwRegistrationBoundary();
@@ -891,6 +913,8 @@ namespace KmgLoaderCompatHarness
         private IEnumerable<object> ReadSecondaryDirectHeal(UnitEntityData hero, AbilityData child,
             BlueprintAbilityResource pool, BlueprintAbility harmWrapper, JObject row)
         {
+            bool prepare = mode == "provider-v22-unlisted-api-secondary-direct-heal-prepare";
+            bool coldReader = mode == "provider-v22-unlisted-api-secondary-direct-heal-read";
             var heal = Blueprint<BlueprintAbility>(TurnChannelFixture.ApiPairHeal);
             var harm = Blueprint<BlueprintAbility>(TurnChannelFixture.ApiPairHarm);
             var secondary = Blueprint<BlueprintFeature>(TurnChannelFixture.MovedUnlistedHarmSource);
@@ -915,7 +939,22 @@ namespace KmgLoaderCompatHarness
             row["coldExactSecondaryAbilityLearned"] = HasActiveHeal();
             row["coldPaletteHealActive"] = hero.Descriptor.Abilities.GetAbility(heal)?.Active;
             var grant = secondaryFact?.SelectComponents<AddFacts>().SingleOrDefault();
-            if (!HasActiveHeal() && secondaryFact?.Active == true && grant?.Facts.Contains(heal) == true)
+            if (prepare && secondaryFact?.Active == true && grant?.Facts.Contains(heal) == true &&
+                directPin?.Blueprint.AssetGuid == DeriveWitnessForm(harm, pool, null) && (int)row["uses"] == 3)
+            {
+                // Select the real secondary feature through the native fact collection.
+                // The original feature remains the pool owner, and these slots are never rewritten.
+                hero.Descriptor.RemoveFact(secondaryFact);
+                secondaryFact = hero.Descriptor.AddFact(secondary);
+                yield return null;
+                learnedHeal = ReadGrantedHeal(secondaryFact);
+                grant = secondaryFact?.SelectComponents<AddFacts>().SingleOrDefault();
+                row["nativeSecondaryAcquired"] = secondaryFact?.Active == true;
+                row["originalPinSlotsRetained"] =
+                    (hero.UISettings.GetSlot(TurnPinSlot, hero) as MechanicActionBarSlotAbility)?.Ability?.Blueprint == child?.Blueprint &&
+                    (hero.UISettings.GetSlot(TurnPinSlot + 1, hero) as MechanicActionBarSlotAbility)?.Ability?.Blueprint == directPin?.Blueprint;
+            }
+            else if (!prepare && !coldReader && !HasActiveHeal() && secondaryFact?.Active == true && grant?.Facts.Contains(heal) == true)
             {
                 // Reapply only the owned native grant if save restoration did not learn it.
                 // Reapplying the whole feature would run its independent pool component.
@@ -943,6 +982,16 @@ namespace KmgLoaderCompatHarness
                 (int)row["usesAfterSecondaryAcquisition"] != 3)
             {
                 problems.Add("The archived pair did not retain its original actions beside the secondary direct heal acquisition.");
+                yield break;
+            }
+            if (prepare)
+            {
+                if ((bool?)row["nativeSecondaryAcquired"] != true || (bool?)row["originalPinSlotsRetained"] != true)
+                {
+                    problems.Add("The ordinary secondary acquisition did not preserve the two original archived slots.");
+                    yield break;
+                }
+                foreach (var step in WriteNamedTurnSave("kmgturnsecondaryactive", row)) yield return step;
                 yield break;
             }
 

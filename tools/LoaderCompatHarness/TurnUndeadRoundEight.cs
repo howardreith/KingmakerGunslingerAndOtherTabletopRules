@@ -440,7 +440,8 @@ namespace KmgLoaderCompatHarness
                     yield return step;
                 yield break;
             }
-            if (mode == "provider-v21-unlisted-api-secondary-direct-heal-read")
+            if (mode == "provider-v21-unlisted-api-secondary-direct-heal-read" ||
+                mode.StartsWith("provider-v22-unlisted-api-secondary-direct-heal-", StringComparison.Ordinal))
             {
                 foreach (var step in ReadSecondaryDirectHeal(hero, pin?.Ability, contract.Pool, contract.Parent, row))
                     yield return step;
@@ -477,11 +478,15 @@ namespace KmgLoaderCompatHarness
             bool movedHarmWithThird = mode == "provider-v16-unlisted-moved-harm-with-third-read";
             bool reciprocal = mode == "provider-v20-unlisted-reciprocal-shared-direct-read";
             bool registryHarmRemoved = mode == "provider-v20-unlisted-registry-harm-removed-read";
-            bool registryHarmWithWrappedThird = mode == "provider-v20-unlisted-registry-harm-native-wrapper-third-read";
-            bool hardHarmSharedDirect = mode == "provider-v21-unlisted-native-hard-gate-shared-direct-read";
+            bool registryHarmWithWrappedThird = mode == "provider-v20-unlisted-registry-harm-native-wrapper-third-read" ||
+                mode == "provider-v22-unlisted-co-granted-registry-harm-and-third-read";
+            bool casterOnlyHarm = mode == "provider-v22-unlisted-native-caster-only-shared-direct-read";
+            bool solePairGates = mode == "provider-v22-unlisted-sole-pair-permissions-differ-read";
+            bool hardHarmSharedDirect = casterOnlyHarm || mode == "provider-v21-unlisted-native-hard-gate-shared-direct-read";
             bool nativeHarmSharedDirect = hardHarmSharedDirect || mode == "provider-v19-unlisted-shared-direct-after-divergent-gates-read";
-            bool sharedDirect = reciprocal || nativeHarmSharedDirect;
-            bool coGrantedThird = mode == "provider-v21-unlisted-co-granted-native-wrapper-third-read";
+            bool sharedDirect = reciprocal || nativeHarmSharedDirect || solePairGates;
+            bool coGrantedRegistryHarm = mode == "provider-v22-unlisted-co-granted-registry-harm-and-third-read";
+            bool coGrantedThird = coGrantedRegistryHarm || mode == "provider-v21-unlisted-co-granted-native-wrapper-third-read";
             bool learnedThirdWrapper = coGrantedThird || mode == "provider-v19-unlisted-learned-third-wrapper-native-gate-read";
             bool mixedThird = nativeHarmSharedDirect || mode == "provider-v18-unlisted-wrapped-third-and-native-harm-gates-read";
             bool wrappedThird = mixedThird || learnedThirdWrapper || registryHarmWithWrappedThird ||
@@ -526,11 +531,21 @@ namespace KmgLoaderCompatHarness
                         var after = new JArray();
                         foreach (var step in ObserveTurnChoices(hero, contract.Pool, after, reselect: true)) yield return step;
                         row["rejectedThirdChoicesWithRealFact"] = after;
-                        row["rejectedThirdHasDefinition"] = ResourcesLibrary.TryGetBlueprint<BlueprintAbility>(
-                            DeriveWitnessForm(independent, contract.Pool, null)) != null || wrappedThird &&
-                            ResourcesLibrary.TryGetBlueprint<BlueprintAbility>(DeriveWitnessForm(independent, contract.Pool, thirdRoot)) != null;
-                        if (!(bool)row["copiedThirdRequirement"] || (bool)row["rejectedThirdHasDefinition"] ||
-                            !JToken.DeepEquals(after, before))
+                        var savedDirect = ResourcesLibrary.TryGetBlueprint<BlueprintAbility>(
+                            DeriveWitnessForm(independent, contract.Pool, null));
+                        var savedChild = wrappedThird ? ResourcesLibrary.TryGetBlueprint<BlueprintAbility>(
+                            DeriveWitnessForm(independent, contract.Pool, thirdRoot)) : null;
+                        row["rejectedThirdHasDefinition"] = savedDirect != null || savedChild != null;
+                        var command = savedDirect != null ? new AbilityData(savedDirect, hero.Descriptor) :
+                            savedChild != null ? new AbilityData(hero.Descriptor.Abilities.GetAbility(thirdRoot).Data, savedChild) : null;
+                        if (command != null)
+                        {
+                            var deniedTarget = SpawnNative(Skeleton, "RejectedThirdSavedIdentity", NearCaster(hero, 3f, 0f));
+                            yield return null;
+                            foreach (var step in ObserveDeniedTurn(hero, command, deniedTarget, contract.Pool, row, "rejectedThirdCommand"))
+                                yield return step;
+                        }
+                        if (!(bool)row["copiedThirdRequirement"] || !JToken.DeepEquals(after, before))
                             problems.Add("The rejected third declaration affected the surviving heal route or became executable.");
                     }
                     finally { hero.Descriptor.RemoveFact(held); }
@@ -696,7 +711,8 @@ namespace KmgLoaderCompatHarness
                 }
             }
             bool separateGrant = mode == "provider-v15-unlisted-third-other-feature-harm-gate-read";
-            bool invalidWithNativeWrapper = mode == "provider-v21-unlisted-rejected-harm-native-wrapper-read";
+            bool twoRejected = mode == "provider-v22-unlisted-two-rejected-harm-rows-read";
+            bool invalidWithNativeWrapper = twoRejected || mode == "provider-v21-unlisted-rejected-harm-native-wrapper-read";
             bool invalidRegistryGate = invalidWithNativeWrapper ||
                 mode == "provider-v16-unlisted-rejected-harm-requirement-read";
             bool registryGate = invalidRegistryGate || reciprocal || registryHarmWithWrappedThird ||
@@ -742,7 +758,7 @@ namespace KmgLoaderCompatHarness
                 row["ordinaryWill"] = target.Stats.SaveWill.ModifiedValue;
             }
             yield return null;
-            if (learnedThirdWrapper || registryHarmRemoved)
+            if (learnedThirdWrapper && !coGrantedRegistryHarm || registryHarmRemoved)
             {
                 var harm = Blueprint<BlueprintAbility>(TurnChannelFixture.UnlistedPairHarm);
                 var savedDirect = ResourcesLibrary.TryGetBlueprint<BlueprintAbility>(DeriveWitnessForm(harm, contract.Pool, null));
@@ -763,10 +779,10 @@ namespace KmgLoaderCompatHarness
                     finally { learned.Hidden = hidden; }
                 }
             }
-            if (mixedThird || mode == "provider-v17-unlisted-native-gated-harm-read" ||
+            if (mixedThird || solePairGates || mode == "provider-v17-unlisted-native-gated-harm-read" ||
                 mode == "provider-v18-unlisted-donor-named-harm-native-gate-read")
             {
-                string permissionId = mixedThird ? TurnChannelFixture.HarmRegistryPermission : TurnChannelFixture.ThirdPermission;
+                string permissionId = mixedThird || solePairGates ? TurnChannelFixture.HarmRegistryPermission : TurnChannelFixture.ThirdPermission;
                 foreach (var step in ObserveNativeGateOnPairedHarm(hero, target, contract.Pool, contract.Parent, permissionId, row))
                     yield return step;
             }
@@ -794,7 +810,7 @@ namespace KmgLoaderCompatHarness
                     }
                     if (registryGate)
                     {
-                        var required = Blueprint<BlueprintFeature>(reciprocal || registryHarmWithWrappedThird ||
+                        var required = Blueprint<BlueprintFeature>(reciprocal || registryHarmWithWrappedThird || twoRejected ||
                             mode == "provider-v16-unlisted-harm-requirement-with-third-read"
                             ? TurnChannelFixture.HarmRegistryPermission : TurnChannelFixture.ThirdPermission);
                         row["harmRegistryRequirementAbsent"] = !hero.Descriptor.HasFact(required);
@@ -811,6 +827,7 @@ namespace KmgLoaderCompatHarness
                         if (!(bool)row["harmRegistryRequirementAbsent"] || without.Count != 0)
                             problems.Add("The original harm grant leaked its new registry requirement.");
                         var held = hero.Descriptor.AddFact(required);
+                        var heldThird = twoRejected ? hero.Descriptor.AddFact(Blueprint<BlueprintFeature>(TurnChannelFixture.ThirdPermission)) : null;
                         try
                         {
                             var with = new JArray();
@@ -836,7 +853,11 @@ namespace KmgLoaderCompatHarness
                                 }
                             }
                         }
-                        finally { hero.Descriptor.RemoveFact(held); }
+                        finally
+                        {
+                            if (heldThird != null) hero.Descriptor.RemoveFact(heldThird);
+                            hero.Descriptor.RemoveFact(held);
+                        }
                     }
                     foreach (var step in ObserveDeniedTurn(hero, pin.Ability, target, contract.Pool, row, "deniedWithSurvivingRootHidden"))
                         yield return step;
@@ -924,18 +945,22 @@ namespace KmgLoaderCompatHarness
             var learnedDirect = originalAction == null ? null : hero.Descriptor.Abilities.GetAbility(originalAction);
             var harmRoot = hero.Descriptor.Abilities.GetAbility(harm.Parent);
             var permission = Blueprint<BlueprintFeature>(TurnChannelFixture.HarmRegistryPermission);
-            var thirdPermission = Blueprint<BlueprintFeature>(TurnChannelFixture.ThirdPermission);
-            if (mode == "provider-v21-unlisted-native-hard-gate-shared-direct-read")
+            var thirdPermission = ResourcesLibrary.TryGetBlueprint<BlueprintFeature>(TurnChannelFixture.ThirdPermission);
+            if (mode == "provider-v21-unlisted-native-hard-gate-shared-direct-read" ||
+                mode == "provider-v22-unlisted-native-caster-only-shared-direct-read")
             {
-                row["nativeHardGateUsesSameFact"] = harm.GetComponents<AbilityCasterHasFacts>().Any(checker =>
-                    checker.Facts.SequenceEqual(new[] { permission })) &&
+                bool casterOnly = mode == "provider-v22-unlisted-native-caster-only-shared-direct-read";
+                row["nativeHardGateUsesExpectedFact"] = harm.GetComponents<AbilityCasterHasFacts>().Any(checker =>
+                    checker.Facts.SequenceEqual(new[] { permission }));
+                row["nativeMatchingVisibilityGate"] =
                     harm.GetComponents<AbilityShowIfCasterHasFact>().Any(gate => gate.UnitFact == permission);
-                if (!(bool)row["nativeHardGateUsesSameFact"])
-                    problems.Add("The added native checker did not mirror the original visibility requirement.");
+                if (!(bool)row["nativeHardGateUsesExpectedFact"] || (bool)row["nativeMatchingVisibilityGate"] == casterOnly)
+                    problems.Add("The original harm fixture had the wrong native caster or visibility contract.");
             }
             row["sharedDirect"] = originalAction?.AssetGuid;
             row["sharedDirectFactLearned"] = learnedDirect?.Active == true;
-            row["bothIndependentFactsWithheld"] = !hero.Descriptor.HasFact(permission) && !hero.Descriptor.HasFact(thirdPermission);
+            row["bothIndependentFactsWithheld"] = !hero.Descriptor.HasFact(permission) &&
+                (thirdPermission == null || !hero.Descriptor.HasFact(thirdPermission));
             if (!(bool)row["sharedDirectFactLearned"] || harmRoot == null || !(bool)row["bothIndependentFactsWithheld"])
             {
                 problems.Add("The original shared direct definition or the withheld-gate fixture was missing.");
@@ -983,6 +1008,11 @@ namespace KmgLoaderCompatHarness
                 problems.Add("The paired native harm gate had no learned wrapper or distinct command to inspect.");
                 yield break;
             }
+            var command = new AbilityData(nativeWrapper.Data, child);
+            if (mode == "provider-v22-unlisted-sole-pair-permissions-differ-read" ||
+                mode == "provider-v22-unlisted-native-caster-only-shared-direct-read")
+                foreach (var step in ObserveDeniedTurn(hero, command, target, pool, row, "harmCommandWithHealVisible"))
+                    yield return step;
             bool hidden = heal.Hidden;
             heal.Hidden = true;
             try
@@ -991,7 +1021,6 @@ namespace KmgLoaderCompatHarness
                 foreach (var step in ObserveTurnChoices(hero, pool, denied, reselect: true)) yield return step;
                 row["nativeHarmChoicesWithoutFact"] = denied;
                 if (denied.Count != 0) problems.Add("The paired harm ability's native visibility rule was bypassed.");
-                var command = new AbilityData(nativeWrapper.Data, child);
                 foreach (var step in ObserveDeniedTurn(hero, command, target, pool, row, "nativeHarmDenied")) yield return step;
                 var held = hero.Descriptor.AddFact(permission);
                 try
