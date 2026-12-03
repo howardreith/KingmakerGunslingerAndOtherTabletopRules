@@ -70,7 +70,8 @@ namespace KingmakerGunslinger.RuntimeTesting
                     SettingsRoot.Instance.PauseOnEngagement.CurrentValue = false; groupedSettingsOwned = true;
                     groupedAnchorBrain = groupedAnchor.IsBrainActive;
                     fixture.Sprint32GroupedAnchor = groupedAnchor;
-                    if (RuntimeTestRequestParser.KytonCleanupControl(_request, phase) == "iterator-replacement")
+                    if (RuntimeTestRequestParser.KytonCleanupControl(_request, phase) == "iterator-replacement" ||
+                        RuntimeTestRequestParser.KytonCleanupControl(_request, phase) == "iterator-mode-replacement")
                     {
                         var anchor = groupedAnchor;
                         bool intakeMode = oldMode, intakeBrain = groupedAnchorBrain;
@@ -129,7 +130,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                 else
                 {
                     fixture.RestoreSprint32Settings = RestoreSettings;
-                    if (!Cleanup2NativeDefaultPending && CanUseKytonFixtureWorld(fixture) &&
+                    if (!Cleanup2NativeDefaultPending && _kytonNativeDefaultRecovery == null && CanUseKytonFixtureWorld(fixture) &&
                         (_kytonComparisonMode?.Current("settings restoration") ?? true))
                         RestoreKytonSprint32Settings(fixture);
                 }
@@ -138,7 +139,8 @@ namespace KingmakerGunslinger.RuntimeTesting
 
         private bool RestoreKytonSprint32Settings(ExpandedSummoningCorrectionFixture fixture)
         {
-            if (Cleanup2NativeDefaultPending || !KytonFixtureWorldCurrent(fixture)) return false;
+            if (Cleanup2NativeDefaultPending || _kytonNativeDefaultRecovery != null ||
+                !KytonFixtureWorldCurrent(fixture)) return false;
             fixture.RestoreSprint32Settings?.Invoke();
             fixture.RestoreSprint32Settings = null;
             return true;

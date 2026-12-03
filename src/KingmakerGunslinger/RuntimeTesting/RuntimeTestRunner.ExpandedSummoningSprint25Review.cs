@@ -65,6 +65,9 @@ namespace KingmakerGunslinger.RuntimeTesting
 
         private ExpandedSummoningCorrectionFixture _kytonQueuedRetirement;
         private int _kytonQueuedRetirementFrame;
+        private int _kytonMatchedObserverEntries;
+        private ExpandedSummoningCorrectionFixture _kytonDeferredModeFixture;
+        private Sprint22NativeClock _kytonDeferredModeClock;
 
         private bool PollSprint25NativeReview(bool skipInitialManualPulse = false)
         {
@@ -147,29 +150,18 @@ namespace KingmakerGunslinger.RuntimeTesting
             bool manualClock = !skipInitialManualPulse && !_sprint25WaitingForUnityAppearance && !Cleanup2NativeDefaultPending;
             if (_kytonComparisonMode != null)
             {
-                bool clockControl = RuntimeTestRequestParser.KytonCleanupControl(_request, phase) == "matched-clock-main-replacement";
-                if (clockControl && skipInitialManualPulse) return true;
-                return _kytonComparisonMode.Step(
-                    () =>
-                    {
-                        RequireKytonProfileWorld("before matched clock");
-                        if (!manualClock) return;
-                        if (clockControl) RunKytonMatchedClockReplacementControl();
-                        else _sprint25Clock.Pulse(() => KytonProfileWorldPermitsObservation("matched clock restoration") &&
-                            _kytonComparisonMode.Current("clock restoration"));
-                    },
-                    () =>
-                    {
-                        RequireKytonProfileWorld("after matched clock");
-                        bool advanced = _sprint25Steps.MoveNext();
-                        RequireKytonProfileWorld("after matched observer");
-                        return advanced;
-                    });
+                bool pulseControl = KytonCleanupControl == "matched-clock-main-replacement" ||
+                    KytonCleanupControl == "matched-clock-same-world";
+                if (pulseControl && skipInitialManualPulse) return true;
+                return pulseControl && manualClock
+                    ? ObserveKytonMatchedStep(observeReleased => AdvanceKytonMatchedStep(manualClock, observeReleased))
+                    : AdvanceKytonMatchedStep(manualClock);
             }
             if (manualClock)
             {
                 if (_kytonProfileRequiresOwnedWorld)
-                    _sprint25Clock.Pulse(() => KytonProfileWorldPermitsObservation("manual clock restoration"));
+                    _sprint25Clock.Pulse(() => KytonProfileWorldPermitsObservation("manual clock restoration"),
+                        RequireKytonProfileWorld);
                 else _sprint25Clock.Pulse();
             }
             RequireKytonProfileWorld("after fixture clock");
@@ -178,7 +170,30 @@ namespace KingmakerGunslinger.RuntimeTesting
             return continues;
         }
 
-        private void RunKytonMatchedClockReplacementControl()
+        private bool AdvanceKytonMatchedStep(bool manualClock, Action observeLocalModeReleased = null) =>
+            _kytonComparisonMode.Step(
+                () =>
+                {
+                    RequireKytonProfileWorld("before matched clock");
+                    if (manualClock)
+                        _sprint25Clock.Pulse(() => KytonProfileWorldPermitsObservation("matched clock restoration") &&
+                            _kytonComparisonMode.Current("clock restoration"), RequireKytonProfileWorld,
+                            observeLocalModeReleased);
+                },
+                () =>
+                {
+                    RequireKytonProfileWorld("after matched clock");
+                    _kytonMatchedObserverEntries++;
+                    bool advanced = _sprint25Steps.MoveNext();
+                    RequireKytonProfileWorld("after matched observer");
+                    return advanced;
+                });
+
+        private static Action<UnitEntityData> _kytonAfterNativeAction;
+
+        private static void ObserveKytonNativeAction(UnitEntityData __0) => _kytonAfterNativeAction?.Invoke(__0);
+
+        private bool ObserveKytonMatchedStep(Func<Action, bool> step)
         {
             var fixture = _sprint25Fixture;
             var player = fixture.IntakePlayer;
@@ -186,42 +201,74 @@ namespace KingmakerGunslinger.RuntimeTesting
             var oldAnchor = player.MainCharacter.Value;
             var main = typeof(Player).GetField("m_MainCharacter", System.Reflection.BindingFlags.Instance |
                 System.Reflection.BindingFlags.NonPublic);
-            if (main?.FieldType != typeof(UnitReference)) throw new InvalidOperationException("Missing native main-character slot.");
+            if (main?.FieldType != typeof(UnitReference) || _kytonAfterNativeAction != null)
+                throw new InvalidOperationException("The native matched-action observation cannot be installed.");
             var prior = (UnitReference)main.GetValue(player);
-            bool oldPause = game.IsPaused;
-            int rowsBefore = _sprint25Rows.Count;
-            bool changed = false, guardedPause = false;
-            Exception refused = null;
+            bool oldPause = game.IsPaused, substitute = KytonCleanupControl == "matched-clock-main-replacement";
+            int entries = _kytonMatchedObserverEntries, movement = _sprint25Clock.MovementTicks;
+            int actors = _sprint25Clock.ActorTickEntries, actions = _sprint25Clock.ActionsEntered;
+            bool changed = false, earlyActorHadMovement = false, stepReturned = false;
+            int nativeActionReturns = 0;
+            var nativeAction = _sprint25Clock.NativeActionMethod;
+            var hook = HarmonyInstance.Create("KMG.KytonMatchedAction." + _request.RunId);
+            var postfix = typeof(RuntimeTestRunner).GetMethod(nameof(ObserveKytonNativeAction),
+                System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic);
             try
             {
-                _sprint25Clock.Pulse(() => KytonProfileWorldPermitsObservation("matched clock restoration") &&
-                    _kytonComparisonMode.Current("clock restoration"), () =>
-                    {
-                        main.SetValue(player, (UnitReference)fixture.Caster);
-                        game.IsPaused = true;
-                        changed = ReferenceEquals(player.MainCharacter.Value, fixture.Caster) &&
-                            player.Party.Any(unit => ReferenceEquals(unit, oldAnchor));
-                    });
-            }
-            catch (InvalidOperationException error)
-            {
-                refused = error;
-                guardedPause = game.IsPaused;
+                _kytonAfterNativeAction = unit =>
+                {
+                    if (++nativeActionReturns != 1 || !substitute) return;
+                    earlyActorHadMovement = unit.View?.MovementAgent != null;
+                    main.SetValue(player, (UnitReference)fixture.Caster);
+                    changed = ReferenceEquals(game.Player, player) &&
+                        ReferenceEquals(player.MainCharacter.Value, fixture.Caster) &&
+                        player.Party.Any(member => ReferenceEquals(member, oldAnchor));
+                };
+                hook.Patch(nativeAction, null, new HarmonyMethod(postfix), null);
+                bool result = step(() =>
+                {
+                    // Set the foreign pause only after the actual temporary tick mode
+                    // has been released. MainCharacter changed inside the native callback.
+                    if (changed) game.IsPaused = true;
+                });
+                stepReturned = true;
+                return result;
             }
             finally
             {
-                if (ReferenceEquals(player.MainCharacter.Value, fixture.Caster)) main.SetValue(player, prior);
-                if (KytonProfileWorldExact()) game.IsPaused = oldPause;
+                var observerEntries = _kytonMatchedObserverEntries - entries;
+                var movementTicks = _sprint25Clock.MovementTicks - movement;
+                var actorEntries = _sprint25Clock.ActorTickEntries - actors;
+                var actionEntries = _sprint25Clock.ActionsEntered - actions;
+                bool preservedPause = game.IsPaused;
+                _kytonAfterNativeAction = null;
+                try { hook.Unpatch(nativeAction, HarmonyPatchType.Postfix, hook.Id); }
+                finally
+                {
+                    if (substitute && ReferenceEquals(game.Player, player) &&
+                        ReferenceEquals(player.MainCharacter.Value, fixture.Caster))
+                        main.SetValue(player, prior);
+                    if (substitute && KytonProfileWorldExact()) game.IsPaused = oldPause;
+                }
+                bool released = !(hook.GetPatchInfo(nativeAction)?.Postfixes.Any(patch => patch.owner == hook.Id) ?? false);
+                bool success = released && (substitute
+                    ? changed && earlyActorHadMovement && !oldPause && preservedPause && !stepReturned &&
+                        nativeActionReturns == 1 && actionEntries == 1 && actorEntries == 1 &&
+                        _sprint25Clock.LastPulseActorCount > actorEntries && movementTicks == 0 && observerEntries == 0 &&
+                        _kytonObservationRefusal == "after native action tick"
+                    : stepReturned && nativeActionReturns > 0 && actionEntries > 0 && actorEntries > 0 &&
+                        movementTicks > 0 && observerEntries == 1);
+                Sprint25Check("kyton-ordinary-matched-step", success, new JObject {
+                    ["control"] = KytonCleanupControl, ["oldAnchorRetained"] = changed,
+                    ["firstActorHadMovement"] = earlyActorHadMovement,
+                    ["foreignPausePreserved"] = substitute && preservedPause,
+                    ["stepReturned"] = stepReturned, ["nativeActionReturns"] = nativeActionReturns,
+                    ["actionEntries"] = actionEntries, ["actorEntries"] = actorEntries,
+                    ["admittedActors"] = _sprint25Clock.LastPulseActorCount, ["movementTicks"] = movementTicks,
+                    ["observerEntries"] = observerEntries, ["hookReleased"] = released,
+                    ["firstRefusal"] = _kytonObservationRefusal },
+                    "The ordinary matched step reaches or refuses the actual clock progression and presentation iterator at the observed native boundary.");
             }
-            bool observerUnchanged = _sprint25Rows.Count == rowsBefore;
-            Sprint25Check("kyton-matched-clock-main-replacement",
-                changed && !oldPause && guardedPause && observerUnchanged && refused != null &&
-                    KytonProfileWorldExact() && _kytonObservationRefusal == "matched clock restoration",
-                new JObject { ["samePlayerOldAnchorRetained"] = changed, ["pauseRemainedForeign"] = guardedPause,
-                    ["observerUnchanged"] = observerUnchanged, ["firstRefusal"] = _kytonObservationRefusal },
-                "The exact matched native pulse refuses pause restoration and later observation after replacement of its main character.");
-            if (refused == null) throw new InvalidOperationException("The matched clock did not refuse at its native finally boundary.");
-            System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(refused).Throw();
         }
 
         private void RunKytonDelayedDispatchControl(object token, Game game, Player player, BlueprintAreaPreset preset)
@@ -564,6 +611,7 @@ namespace KingmakerGunslinger.RuntimeTesting
             switch (control)
             {
                 case "iterator-same-world":
+                case "matched-clock-same-world":
                     var fixture = _sprint25Fixture;
                     CleanupSprint25NativeReview();
                     bool retired = fixture.KytonRetiredSummons.Count == 1 && fixture.KytonRetiredSummons.All(unit => unit.Destroyed);
@@ -573,6 +621,9 @@ namespace KingmakerGunslinger.RuntimeTesting
                         new JObject { ["control"] = control, ["iteratorRetiredOwnedSummon"] = retired,
                             ["requestHooksReleased"] = released },
                         "The active daylight iterator retired its summon and released its native Default lease through the ordinary enclosing cleanup.");
+                    break;
+                case "iterator-mode-replacement":
+                    ObserveKytonModeDisposalControl(_sprint25Fixture);
                     break;
                 case "iterator-replacement":
                 case "motion-replacement":
@@ -590,6 +641,46 @@ namespace KingmakerGunslinger.RuntimeTesting
                     RunKytonResidualOwnershipControl(_sprint25Fixture, control);
                     break;
                 default: throw new InvalidOperationException("Unexpected Kyton cleanup control.");
+            }
+        }
+
+        private void ObserveKytonModeDisposalControl(ExpandedSummoningCorrectionFixture fixture)
+        {
+            var lease = _cleanup2NativeDefaultOwner;
+            var game = fixture.IntakeGame;
+            var stack = (Stack<Kingmaker.GameModes.GameMode>)typeof(Game).GetField("m_GameModes", Cleanup2Fields).GetValue(game);
+            var originalStack = stack.ToArray();
+            bool intakePause = game.IsPaused;
+            var settings = SettingsRoot.Instance.EnableTurnBasedMode;
+            var grouped = fixture.Sprint32GroupedAnchor;
+            if (lease == null || !lease.Current || intakePause || grouped == null ||
+                grouped.IsBrainActive || settings.CurrentValue || fixture.RestoreKytonControlIntake == null)
+                throw new InvalidOperationException("The production iterator did not reach its exact native lease with distinguishable settings.");
+
+            game.IsPaused = true;
+            var replacementStack = stack.ToArray();
+            try
+            {
+                bool replacement = game.IsPaused && !lease.Current &&
+                    !replacementStack.SequenceEqual(originalStack) && KytonFixtureWorldCurrent(fixture);
+                CleanupSprint25NativeReview();
+                bool noLocalLease = !Cleanup2NativeDefaultPending && _sprint25Steps == null &&
+                    fixture.CleanupReceipt?["captureHookReleased"]?.Value<bool>() == true;
+                bool pending = ReferenceEquals(_kytonNativeDefaultRecovery, lease) &&
+                    ReferenceEquals(_kytonDeferredModeFixture, fixture) && fixture.RestoreSprint32Settings != null &&
+                    !settings.CurrentValue && !grouped.IsBrainActive;
+                bool foreignModePreserved = game.IsPaused && stack.SequenceEqual(replacementStack);
+                Sprint25Check("kyton-production-mode-disposal", replacement && noLocalLease && pending && foreignModePreserved,
+                    new JObject { ["replacementModeActive"] = replacement, ["foreignModeAndPausePreserved"] = foreignModePreserved,
+                        ["localLeaseAndHooksReleased"] = noLocalLease, ["settingsPendingAfterDisposal"] = pending,
+                        ["modeBefore"] = originalStack.FirstOrDefault()?.Type.ToString(),
+                        ["modeDuringDisposal"] = replacementStack.FirstOrDefault()?.Type.ToString() },
+                    "The ordinary iterator releases its local lease and hooks while a distinct native mode remains installed.");
+            }
+            finally
+            {
+                if (KytonFixtureWorldCurrent(fixture) && game.IsPaused && stack.SequenceEqual(replacementStack))
+                    game.IsPaused = intakePause; // remove only this control's independently owned pause
             }
         }
 
@@ -988,6 +1079,13 @@ namespace KingmakerGunslinger.RuntimeTesting
                 _sprint25Clock = null;
                 if (fixture != null)
                 {
+                    bool recoveringMode = _kytonNativeDefaultRecovery != null;
+                    if (recoveringMode)
+                    {
+                        // Retain unpublished settings and native time after the iterator is gone.
+                        _kytonDeferredModeFixture = fixture;
+                        _kytonDeferredModeClock = clock;
+                    }
                     bool cleaned = false, clockRestored = false;
                     JObject cleanupReceipt = null;
                     try
@@ -1011,12 +1109,12 @@ namespace KingmakerGunslinger.RuntimeTesting
                         {
                             if (clock != null)
                             {
-                                clock.Dispose();
+                                clock.Dispose(restoreTime: !recoveringMode);
                                 clockRestored = clock.Restored;
                             }
                         }
                     }
-                    Sprint25Check("fixture-restored", cleaned && clockRestored,
+                    Sprint25Check("fixture-restored", !recoveringMode && cleaned && clockRestored,
                         new JObject { ["referencesRestored"] = cleaned,
                             ["clockRestored"] = clockRestored, ["clockHooksReleased"] = clock?.HooksReleased ?? true,
                             ["cleanup"] = cleanupReceipt },
@@ -1024,6 +1122,41 @@ namespace KingmakerGunslinger.RuntimeTesting
                 }
                 else clock?.Dispose();
             }
+        }
+
+        private bool PollKytonModeRecovery()
+        {
+            var fixture = _kytonDeferredModeFixture;
+            if (fixture == null || !KytonFixtureWorldCurrent(fixture)) return false;
+            if (_kytonNativeDefaultRecovery != null)
+            {
+                if (!_kytonNativeDefaultRecovery.TryRecoverKytonNativeMode()) return false;
+                _kytonNativeDefaultRecovery = null;
+            }
+
+            fixture.DestroyerOwnershipLost = false;
+            bool settingsRestored = RestoreKytonSprint32Settings(fixture);
+            bool distinctControlSettingsRestored = fixture.RestoreKytonControlIntake == null ||
+                (SettingsRoot.Instance.EnableTurnBasedMode.CurrentValue &&
+                    fixture.Sprint32GroupedAnchor.IsBrainActive);
+            bool controlIntakeRestored = fixture.RestoreKytonControlIntake?.Invoke() ?? true;
+            if (controlIntakeRestored) fixture.RestoreKytonControlIntake = null;
+            bool clockRestored = _kytonDeferredModeClock?.RecoverExactClockAfterWorldReturns() ?? true;
+            EndExpandedSummoningCorrectionFixture(fixture, out bool cleaned);
+            bool recovered = cleaned && settingsRestored && distinctControlSettingsRestored &&
+                controlIntakeRestored && clockRestored;
+            Sprint25Check("kyton-original-context-recovery", recovered, new JObject {
+                ["settingsRestored"] = settingsRestored, ["distinctCapturedSettingsObserved"] = distinctControlSettingsRestored,
+                ["beforeControlSettingsRestored"] = controlIntakeRestored, ["clockRestored"] = clockRestored,
+                ["referencesRestored"] = cleaned, ["cleanup"] = fixture.CleanupReceipt },
+                "Only after recovery of the original identified world and mode are the original settings and fixture settled.");
+            if (!recovered)
+                throw new InvalidOperationException("The admitted Kyton context returned but its deferred restoration is unverified.");
+            RuntimeTestResultWriter.WriteAtomic(Path.Combine(_request.EvidenceDirectory, "sprint32-review.json"),
+                _sprint25Rows.ToString(Formatting.Indented));
+            _kytonDeferredModeFixture = null;
+            _kytonDeferredModeClock = null;
+            return true;
         }
 
         private IEnumerable<int> ReviewSprint25(

@@ -117,9 +117,16 @@ namespace KingmakerGunslinger.RuntimeTesting
 
             internal JObject NativeDefaultGateSnapshot()
             { return _tickGate?.Snapshot(); }
-            internal void Pulse(Func<bool> ownedFixtureMode = null, Action beforeOwnedPauseRestore = null)
+            internal int ActorTickEntries { get; private set; }
+            internal int ActionsEntered { get; private set; }
+            internal int LastPulseActorCount { get; private set; }
+            internal MethodInfo NativeActionMethod => _tickAction;
+
+            internal void Pulse(Func<bool> ownedFixtureMode = null, Action<string> verifyWorld = null,
+                Action observeLocalModeReleased = null)
             {
                 if (_disposed || Game.Instance.IsPaused) return;
+                verifyWorld?.Invoke("manual pulse entry");
                 if (!ReferenceEquals(Game.Instance.Player, _clockOwner))
                     throw new InvalidOperationException("The request-local clock player changed before its pulse.");
                 _tickGate?.AssertManualPulseAllowed();
@@ -147,11 +154,15 @@ namespace KingmakerGunslinger.RuntimeTesting
                     time.SetDeltaTime(step);
                     time.SetGameDeltaTime(step);
                     new SleepingUnitsController().Tick();
+                    verifyWorld?.Invoke("after native sleeping-unit tick");
                     _join.Tick();
+                    verifyWorld?.Invoke("after native combat-join tick");
                     _prepare.Tick();
+                    verifyWorld?.Invoke("after native command preparation");
                     CombatController combat = Game.Instance
                         .TurnBasedCombatController;
                     UnitEntityData[] tickUnits = NativeProfileUnits();
+                    if (verifyWorld != null) LastPulseActorCount = tickUnits.Length;
                     if (CombatController.IsInTurnBasedCombat())
                     {
                         UnitEntityData[] uncovered = combat.SortedUnits
@@ -170,7 +181,9 @@ namespace KingmakerGunslinger.RuntimeTesting
                                 ";event=turn-based-controller-tick" +
                                 ";owner=request-local-native-profile");
                         combat.Tick();
+                        verifyWorld?.Invoke("after native turn tick");
                         combat.TickTime();
+                        verifyWorld?.Invoke("after native turn-time tick");
                     }
                     else
                     {
@@ -179,12 +192,19 @@ namespace KingmakerGunslinger.RuntimeTesting
                     }
                     foreach (UnitEntityData unit in tickUnits)
                     {
+                        verifyWorld?.Invoke("before native actor progression");
+                        if (verifyWorld != null) ActorTickEntries++;
                         _cooldowns.TickExact(unit);
+                        verifyWorld?.Invoke("after native cooldown tick");
                         _buffs.TickExact(unit);
+                        verifyWorld?.Invoke("after native buff tick");
                         if (unit.Destroyed || !unit.IsInState ||
                             unit.Descriptor == null) continue;
                         _lifeTick?.Invoke(unit);
+                        verifyWorld?.Invoke("after native lifetime tick");
+                        if (verifyWorld != null) ActionsEntered++;
                         _tickAction.Invoke(_actions, new object[] { unit });
+                        verifyWorld?.Invoke("after native action tick");
                         // Unity's ordinary Default-mode view update supplies
                         // this native movement step in play.  The guarded
                         // profile is hosted beneath Dialog mode, so its
@@ -197,6 +217,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                         if (!unit.Destroyed && agent != null)
                         {
                             agent.TickMovement(step);
+                            verifyWorld?.Invoke("after native movement tick");
                             if (!unit.Destroyed && ReferenceEquals(unit.View,
                                 view)) unit.Position = view.transform.position;
                             MovementTicks++;
@@ -223,10 +244,8 @@ namespace KingmakerGunslinger.RuntimeTesting
                             "Sprint 22 native mode restoration was not exact.");
                     if (ownedFixtureMode != null)
                     {
-                        beforeOwnedPauseRestore?.Invoke();
-                        if (!ownedFixtureMode())
-                            throw new InvalidOperationException("The matched Kyton clock lost its fixture before pause restoration.");
-                        Game.Instance.IsPaused = pause;
+                        observeLocalModeReleased?.Invoke();
+                        if (ownedFixtureMode()) Game.Instance.IsPaused = pause;
                     }
                 }
             }
@@ -303,11 +322,13 @@ namespace KingmakerGunslinger.RuntimeTesting
                 return row;
             }
 
-            public void Dispose()
+            public void Dispose() => Dispose(restoreTime: true);
+
+            internal void Dispose(bool restoreTime)
             {
                 if (_disposed) return;
                 _disposed = true;
-                if (_fixture.ProfileWorldExact != null && !_fixture.ProfileWorldExact())
+                if (!restoreTime || (_fixture.ProfileWorldExact != null && !_fixture.ProfileWorldExact()))
                 {
                     _tickGate?.Dispose();
                     return;

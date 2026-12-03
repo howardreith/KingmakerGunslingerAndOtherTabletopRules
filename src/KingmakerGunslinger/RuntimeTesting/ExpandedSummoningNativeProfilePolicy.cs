@@ -510,10 +510,13 @@ namespace KingmakerGunslinger.RuntimeTesting
             return exitAfterCompletion && parameterCount == 2 &&
                 (phase == TabletopS4KytonOutdoorPhase &&
                  (control == "queued-target" || control == "motion-replacement" || control == "first-area-replacement" ||
-                    control == "delayed-dispatch-replacement" || control == "entry-menu-abort") ||
+                    control == "delayed-dispatch-replacement" || control == "entry-menu-abort" ||
+                    control == "entry-poll-expiry" || control == "entry-handoff-deadline" ||
+                    control == "entry-menu-replacement" || control == "entry-finalization-write-failure") ||
                  phase == TabletopS4KytonDaylightIdlePhase &&
                  (control == "iterator-same-world" || control == "iterator-replacement" || control == "residual-ownership" ||
-                    control == "matched-clock-main-replacement") ||
+                    control == "matched-clock-main-replacement" || control == "matched-clock-same-world" ||
+                    control == "iterator-mode-replacement") ||
                  phase == Sprint32InfernalBodiesPhase && (control == "shared-residual-ownership" ||
                     control == "shared-setup-replacement" || control == "shared-advance-replacement" || control == "shared-lease-contact" || control == "shared-mode-contact") ||
                  phase == Sprint39OverhaulMotionPhase &&

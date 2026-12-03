@@ -256,7 +256,13 @@ namespace KingmakerGunslinger.DomainTests
                 ["shared-lease-contact"] = shared,
                 ["overhaul-unwind-replacement"] = overhaul,
                 ["entry-menu-abort"] = outdoor,
+                ["entry-poll-expiry"] = outdoor,
+                ["entry-handoff-deadline"] = outdoor,
+                ["entry-menu-replacement"] = outdoor,
+                ["entry-finalization-write-failure"] = outdoor,
                 ["matched-clock-main-replacement"] = daylight,
+                ["matched-clock-same-world"] = daylight,
+                ["iterator-mode-replacement"] = daylight,
                 ["shared-mode-contact"] = shared
             };
             foreach (var entry in phases)

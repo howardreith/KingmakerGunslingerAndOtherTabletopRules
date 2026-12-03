@@ -93,6 +93,7 @@ namespace KingmakerGunslinger.RuntimeTesting
             internal bool KytonIteratorAtCleanupControl;
             internal bool KytonIteratorSkippedRetirement;
             internal Action RestoreSprint32Settings;
+            internal Func<bool> TeardownNativeModeCurrent;
             internal Func<bool> RestoreKytonControlIntake;
             internal UnitEntityData Sprint32GroupedAnchor;
             internal UnitEntityData InfernalMotionOwner;
@@ -580,7 +581,8 @@ namespace KingmakerGunslinger.RuntimeTesting
 
         private static bool CanUseKytonFixtureWorld(ExpandedSummoningCorrectionFixture fixture)
         {
-            if (!fixture.DestroyerOwnershipLost && KytonFixtureWorldCurrent(fixture)) return true;
+            if (!fixture.DestroyerOwnershipLost && KytonFixtureWorldCurrent(fixture) &&
+                (fixture.TeardownNativeModeCurrent?.Invoke() ?? true)) return true;
             fixture.DestroyerOwnershipLost = true;
             return false;
         }
