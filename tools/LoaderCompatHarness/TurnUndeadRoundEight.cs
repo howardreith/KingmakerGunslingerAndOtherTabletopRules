@@ -469,8 +469,11 @@ namespace KmgLoaderCompatHarness
             }
 
             bool movedHarmWithThird = mode == "provider-v16-unlisted-moved-harm-with-third-read";
-            bool mixedThird = mode == "provider-v18-unlisted-wrapped-third-and-native-harm-gates-read";
-            bool wrappedThird = mixedThird || mode == "provider-v18-unlisted-wrapped-third-registry-gate-read" ||
+            bool sharedDirect = mode == "provider-v19-unlisted-shared-direct-after-divergent-gates-read";
+            bool mixedThird = sharedDirect || mode == "provider-v18-unlisted-wrapped-third-and-native-harm-gates-read";
+            bool wrappedThird = mixedThird || mode == "provider-v19-unlisted-learned-third-wrapper-native-gate-read" ||
+                mode == "provider-v19-unlisted-shared-wrapper-third-registry-gate-read" ||
+                mode == "provider-v18-unlisted-wrapped-third-registry-gate-read" ||
                 mode == "provider-v18-unlisted-rejected-wrapped-third-read";
             bool registryThird = mode == "provider-v17-unlisted-registry-gated-third-read" || wrappedThird;
             bool rejectedRegistryThird = mode == "provider-v17-unlisted-rejected-third-registry-read" ||
@@ -674,7 +677,8 @@ namespace KmgLoaderCompatHarness
             bool invalidRegistryGate = mode == "provider-v16-unlisted-rejected-harm-requirement-read";
             bool registryGate = invalidRegistryGate || mode == "provider-v15-unlisted-harm-requirement-read" ||
                 mode == "provider-v16-unlisted-harm-requirement-with-third-read";
-            bool donorNamedHarmRemoved = mode == "provider-v18-unlisted-donor-named-harm-removed-read";
+            bool donorNamedHarmRemoved = mode == "provider-v18-unlisted-donor-named-harm-removed-read" ||
+                mode == "provider-v19-unlisted-donor-named-heal-surviving-wrapper-read";
             bool combined = separateGrant || mode == "provider-v14-unlisted-dormant-third-harm-gate-read";
             if (mode == "provider-v12-unlisted-dormant-third-read" || combined)
             {
@@ -778,6 +782,10 @@ namespace KmgLoaderCompatHarness
             }
             foreach (var step in CastAndRecordDc(hero, pin.Ability, target, EffectiveChannelDc(donor), contract.Pool, row, "cast", cost))
                 yield return step;
+            if (sharedDirect)
+            {
+                foreach (var step in ObserveSharedDirectAfterGate(hero, donor, contract.Pool, row)) yield return step;
+            }
             if (extraOnly)
             {
                 row["layOnHandsAfter"] = hero.Descriptor.Resources.GetResourceAmount(ordinaryPool);
@@ -840,6 +848,40 @@ namespace KmgLoaderCompatHarness
                 foreach (var step in CastAndRecordDc(hero, direct.Ability, directTarget, EffectiveChannelDc(donor),
                     contract.Pool, row, "directCast", 1)) yield return step;
             }
+        }
+
+        private IEnumerable<object> ObserveSharedDirectAfterGate(Kingmaker.EntitySystem.Entities.UnitEntityData hero,
+            AbilityData heal, BlueprintAbilityResource pool, JObject row)
+        {
+            var harm = Blueprint<BlueprintAbility>(TurnChannelFixture.UnlistedPairHarm);
+            var originalAction = ResourcesLibrary.TryGetBlueprint<BlueprintAbility>(DeriveWitnessForm(harm, pool, null));
+            var harmRoot = hero.Descriptor.Abilities.GetAbility(harm.Parent);
+            var permission = Blueprint<BlueprintFeature>(TurnChannelFixture.HarmRegistryPermission);
+            var thirdPermission = Blueprint<BlueprintFeature>(TurnChannelFixture.ThirdPermission);
+            row["sharedDirect"] = originalAction?.AssetGuid;
+            row["bothIndependentFactsWithheld"] = !hero.Descriptor.HasFact(permission) && !hero.Descriptor.HasFact(thirdPermission);
+            if (originalAction == null || harmRoot == null || !(bool)row["bothIndependentFactsWithheld"])
+            {
+                problems.Add("The original shared direct definition or the withheld-gate fixture was missing.");
+                yield break;
+            }
+            var target = SpawnNative(Skeleton, "ArchivedSharedDirectThroughHeal", NearCaster(hero, 3f, 1f));
+            yield return null;
+            foreach (var step in CastAndRecordDc(hero, new AbilityData(originalAction, hero.Descriptor), target,
+                EffectiveChannelDc(heal), pool, row, "sharedDirectThroughHeal", 1)) yield return step;
+            var held = hero.Descriptor.AddFact(permission);
+            try
+            {
+                var choices = new JArray();
+                var menus = new JArray();
+                foreach (var step in ObserveTurnChoices(hero, pool, choices, menus, reselect: true)) yield return step;
+                row["pairChoicesWithNativeHarmFact"] = choices;
+                row["pairMenusWithNativeHarmFact"] = menus;
+                row["bothOriginalDonorsVisible"] = heal.IsVisible() && new AbilityData(harmRoot.Data, harm).IsVisible();
+                if (choices.Count != 1 || !(bool)row["bothOriginalDonorsVisible"])
+                    problems.Add("The two permitted original variants did not share a single visible choice.");
+            }
+            finally { hero.Descriptor.RemoveFact(held); }
         }
 
         private IEnumerable<object> ObserveNativeGateOnPairedHarm(Kingmaker.EntitySystem.Entities.UnitEntityData hero,

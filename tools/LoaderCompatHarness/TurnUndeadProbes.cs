@@ -400,7 +400,8 @@ namespace KmgLoaderCompatHarness
                     mode.StartsWith("provider-v15-", StringComparison.Ordinal) ||
                     mode.StartsWith("provider-v16-", StringComparison.Ordinal) ||
                     mode.StartsWith("provider-v17-", StringComparison.Ordinal) ||
-                    mode.StartsWith("provider-v18-", StringComparison.Ordinal) ? RoundElevenProvider() :
+                    mode.StartsWith("provider-v18-", StringComparison.Ordinal) ||
+                    mode.StartsWith("provider-v19-", StringComparison.Ordinal) ? RoundElevenProvider() :
                 mode == "provider-pin-write" ? ProviderPinWrite() :
                 mode == "provider-pin-reload" ? ProviderPinReload() :
                 mode == "provider-pin-module-off" ? ProviderPinReload(moduleOff: true) :

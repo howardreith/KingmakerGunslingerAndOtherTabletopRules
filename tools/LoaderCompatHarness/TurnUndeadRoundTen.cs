@@ -460,6 +460,91 @@ namespace KmgLoaderCompatHarness
                 pool, row, "wrapperCast", 1)) yield return step;
         }
 
+        private IEnumerable<object> ObserveMovedWrapperBesidePublicParent()
+        {
+            SilenceArea();
+            Game.Instance.IsPaused = true;
+            var owner = Game.Instance.Player.MainCharacter.Value;
+            var oracle = Blueprint<BlueprintCharacterClass>("32c02466b2364c8a906e6e4761175099");
+            Level(owner, oracle, 2);
+            if (owner.Descriptor.Progression.CharacterLevel % 2 != 0) Level(owner, oracle, 1);
+            owner.Stats.Charisma.BaseValue = 18;
+            var source = Blueprint<BlueprintFeature>(TurnChannelFixture.TwoWrappersGrant);
+            var heal = Blueprint<BlueprintAbility>(TurnChannelFixture.OracleHeal);
+            var harm = Blueprint<BlueprintAbility>("0013d37dd8b247b496cfe4c5853e4cf6");
+            var pool = heal.GetComponent<AbilityResourceLogic>().RequiredResource;
+            var parent = heal.Parent;
+            var replacement = Blueprint<BlueprintAbility>(TurnChannelFixture.ReplacementWrapper);
+            var removed = Blueprint<BlueprintAbility>(TurnChannelFixture.ScopedWrapper);
+            var publicFact = Blueprint<BlueprintFeature>(TurnChannelFixture.PublicDirectPermission);
+            var namedFact = Blueprint<BlueprintFeature>(TurnChannelFixture.ReviewPermission);
+            owner.Descriptor.AddFact(source);
+            owner.Descriptor.Resources.Restore(pool);
+            var publicGrant = owner.Descriptor.Abilities.GetAbility(parent);
+            var replacementGrant = owner.Descriptor.Abilities.GetAbility(replacement);
+            var row = new JObject { ["publicWrapper"] = parent.AssetGuid, ["replacementWrapper"] = replacement.AssetGuid,
+                ["oldWrapperRemoved"] = owner.Descriptor.Abilities.GetAbility(removed) == null };
+            result["rejectedSibling"] = row;
+            if (publicGrant == null || replacementGrant == null || !(bool)row["oldWrapperRemoved"])
+            {
+                problems.Add("The two-wrapper fixture did not retain its actual public and replacement roots.");
+                yield break;
+            }
+
+            var held = owner.Descriptor.AddFact(namedFact);
+            row["namedPicker"] = SelectOracleTurn(owner, oracle, false, source, replacement);
+            owner.Descriptor.RemoveFact(held);
+            held = owner.Descriptor.AddFact(publicFact);
+            row["publicPicker"] = SelectOracleTurn(owner, oracle, true, source, parent);
+            owner.Descriptor.RemoveFact(held);
+            if ((bool?)row["namedPicker"]["selectable"] != true || (bool?)row["publicPicker"]["selected"] != true)
+                problems.Add("A wrapper lost its independent normal selection permission.");
+
+            foreach (var scope in new[] { (Key: "public", Root: parent, Other: replacement, Permission: publicFact),
+                                          (Key: "named", Root: replacement, Other: parent, Permission: namedFact) })
+            {
+                var root = owner.Descriptor.Abilities.GetAbility(scope.Root);
+                var other = owner.Descriptor.Abilities.GetAbility(scope.Other);
+                var child = root.Blueprint.GetComponent<AbilityVariants>().Variants.SingleOrDefault(ability =>
+                    ability.AssetGuid == DeriveWitnessForm(harm, pool, scope.Root));
+                var otherChild = other.Blueprint.GetComponent<AbilityVariants>().Variants.SingleOrDefault(ability =>
+                    ability.AssetGuid == DeriveWitnessForm(harm, pool, scope.Other));
+                if (child == null || otherChild == null)
+                {
+                    problems.Add("A verified wrapper lacks its own Turn definition.");
+                    yield break;
+                }
+                var right = owner.Descriptor.AddFact(scope.Permission);
+                var target = SpawnNative(Skeleton, "ScopedWrapper_" + scope.Key, NearCaster(owner, 3f, 0f));
+                yield return null;
+                try
+                {
+                    root.Hidden = true;
+                    var deniedChoices = new JArray();
+                    foreach (var step in ObserveTurnChoices(owner, pool, deniedChoices, reselect: true)) yield return step;
+                    row[scope.Key + "OtherWrapperChoices"] = deniedChoices;
+                    if (deniedChoices.Count != 0) problems.Add("The other wrapper borrowed this scope's requirement.");
+                    foreach (var step in ObserveDeniedTurn(owner, new AbilityData(other.Data, otherChild), target,
+                        pool, row, scope.Key + "DeniedOtherWrapper")) yield return step;
+                    root.Hidden = false;
+                    other.Hidden = true;
+                    var allowedChoices = new JArray();
+                    foreach (var step in ObserveTurnChoices(owner, pool, allowedChoices, reselect: true)) yield return step;
+                    row[scope.Key + "Choices"] = allowedChoices;
+                    if (allowedChoices.Count != 1 || (string)allowedChoices[0]["ability"] != child.AssetGuid)
+                        problems.Add("The owner's verified wrapper did not expose exactly its own choice.");
+                    foreach (var step in CastAndRecordDc(owner, new AbilityData(root.Data, child), target,
+                        EffectiveChannelDc(new AbilityData(root.Data, heal)), pool, row, scope.Key + "Cast", 1)) yield return step;
+                }
+                finally
+                {
+                    root.Hidden = false;
+                    other.Hidden = false;
+                    owner.Descriptor.RemoveFact(right);
+                }
+            }
+        }
+
         private void ObserveReleasedPinMembership(BlueprintAbility action, JObject row)
         {
             var native = Blueprint<BlueprintFeature>(ChannelResistance);
