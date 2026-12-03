@@ -235,7 +235,8 @@ namespace KmgLoaderCompatHarness
             var heal = Blueprint<BlueprintAbility>(TurnChannelFixture.ClericHeal);
             var harm = Blueprint<BlueprintAbility>(TurnChannelFixture.ClericHarm);
             var pool = heal.GetComponent<AbilityResourceLogic>().RequiredResource;
-            bool extraUnparented = mode.StartsWith("provider-v15-extra-unparented-replacement-", StringComparison.Ordinal);
+            bool extraUnparented = mode == "provider-v16-extra-second-heal-wrapper-read" ||
+                mode.StartsWith("provider-v15-extra-unparented-replacement-", StringComparison.Ordinal);
             bool extraReplacement = extraUnparented || mode.StartsWith("provider-v14-extra-replacement-", StringComparison.Ordinal);
             if (extraReplacement || mode.StartsWith("provider-v11-extra-", StringComparison.Ordinal) ||
                 mode == "provider-v12-extra-read" || mode == "provider-v13-extra-read")
@@ -447,7 +448,8 @@ namespace KmgLoaderCompatHarness
             }
             bool extraHarmDetached = mode == "provider-v13-extra-read";
             bool extraReplacement = mode == "provider-v14-extra-replacement-read";
-            bool extraUnparented = mode == "provider-v15-extra-unparented-replacement-read";
+            bool extraSecondHealWrapper = mode == "provider-v16-extra-second-heal-wrapper-read";
+            bool extraUnparented = extraSecondHealWrapper || mode == "provider-v15-extra-unparented-replacement-read";
             bool extraHarmUnfunded = extraHarmDetached || extraReplacement || extraUnparented || mode == "provider-v12-extra-read";
             bool extraOnly = mode == "provider-v11-extra-read" || extraHarmUnfunded;
             bool unplaced = mode == "provider-v10-unplaced-pin-read";
@@ -464,6 +466,25 @@ namespace KmgLoaderCompatHarness
             {
                 foreach (var step in ObserveUnlistedPermission(hero, pin.Ability, contract.Pool, row, wrapped: true)) yield return step;
                 yield break;
+            }
+
+            bool movedHarmWithThird = mode == "provider-v16-unlisted-moved-harm-with-third-read";
+            bool noHarmWithThird = mode == "provider-v16-unlisted-no-harm-with-third-read";
+            if (movedHarmWithThird || noHarmWithThird || mode == "provider-v16-unlisted-harm-requirement-with-third-read")
+            {
+                var independent = Blueprint<BlueprintAbility>(TurnChannelFixture.UnlistedIndependent);
+                row["thirdDonorLearned"] = hero.Descriptor.Abilities.GetAbility(independent) != null;
+                if (!(bool)row["thirdDonorLearned"]) problems.Add("The native third donor was not learned on the saved owner.");
+                if (movedHarmWithThird || noHarmWithThird)
+                {
+                    var originalHarm = Blueprint<BlueprintAbility>(TurnChannelFixture.UnlistedPairHarm);
+                    row["originalHarmWithoutGrant"] = hero.Descriptor.Abilities.GetAbility(originalHarm) == null &&
+                        hero.Descriptor.Abilities.GetAbility(originalHarm.Parent) == null;
+                    if (!(bool)row["originalHarmWithoutGrant"]) problems.Add("The archived owner still had the original harm grant.");
+                }
+                foreach (var step in ObserveUnlistedPermission(hero, pin.Ability, contract.Pool, row,
+                    tryDeniedCommand: movedHarmWithThird || noHarmWithThird))
+                    yield return step;
             }
             if (mode == "provider-v8-unlisted-read" || mode == "provider-v9-unlisted-payment-read")
             {
@@ -605,9 +626,24 @@ namespace KmgLoaderCompatHarness
                     (int)row["layOnHandsBefore"] <= 0 || (string)before[0]["ability"] != contract.Identity)
                     problems.Add("The Extra reader did not isolate the intended change to the original harm payer.");
                 if (extraUnparented) ObserveInactiveExtraParents(hero, contract.Parent, row);
+                if (extraSecondHealWrapper)
+                {
+                    var second = Blueprint<BlueprintAbility>(TurnChannelFixture.ExtraSecondHealWrapper);
+                    var acquired = hero.Descriptor.Abilities.GetAbility(second);
+                    row["secondHealWrapper"] = second.AssetGuid;
+                    row["secondHealWrapperAcquired"] = acquired?.Active == true;
+                    row["secondHasOnlyNativeHeal"] = second.GetComponent<AbilityVariants>().Variants
+                        .Where(ability => !ability.ComponentsArray.Any(component => component.GetType().Name == "TurnUndeadChannelAccess"))
+                        .SequenceEqual(new[] { nativeHeal });
+                    if (!(bool)row["secondHealWrapperAcquired"] || !(bool)row["secondHasOnlyNativeHeal"] ||
+                        (string)row["variantOrigin"] != contract.Parent.AssetGuid)
+                        problems.Add("The second Extra wrapper was not learned with the exact heal donor or changed the serialized origin.");
+                }
             }
             bool separateGrant = mode == "provider-v15-unlisted-third-other-feature-harm-gate-read";
-            bool registryGate = mode == "provider-v15-unlisted-harm-requirement-read";
+            bool invalidRegistryGate = mode == "provider-v16-unlisted-rejected-harm-requirement-read";
+            bool registryGate = invalidRegistryGate || mode == "provider-v15-unlisted-harm-requirement-read" ||
+                mode == "provider-v16-unlisted-harm-requirement-with-third-read";
             bool combined = separateGrant || mode == "provider-v14-unlisted-dormant-third-harm-gate-read";
             if (mode == "provider-v12-unlisted-dormant-third-read" || combined)
             {
@@ -653,10 +689,25 @@ namespace KmgLoaderCompatHarness
                 try
                 {
                     learned.Hidden = true;
+                    if (extraSecondHealWrapper)
+                    {
+                        var otherChoices = new JArray();
+                        foreach (var step in ObserveTurnChoices(hero, contract.Pool, otherChoices, reselect: true)) yield return step;
+                        row["secondWrapperChoicesWhileSavedRootHidden"] = otherChoices;
+                        if (otherChoices.Count != 1 || (string)otherChoices[0]["wrapper"] != TurnChannelFixture.ExtraSecondHealWrapper)
+                            problems.Add("Hiding the saved Extra origin did not leave the independent wrapper's own choice.");
+                    }
                     if (registryGate)
                     {
                         var required = Blueprint<BlueprintFeature>(TurnChannelFixture.ThirdPermission);
                         row["harmRegistryRequirementAbsent"] = !hero.Descriptor.HasFact(required);
+                        if (invalidRegistryGate)
+                        {
+                            var copy = TurnChannelFixture.GhostRequirement;
+                            row["invalidHarmFactIsSameGuidCopy"] = copy != null && copy != required && copy.AssetGuid == required.AssetGuid;
+                            if (!(bool)row["invalidHarmFactIsSameGuidCopy"])
+                                problems.Add("The rejected harm fact was not the intended same-GUID copy.");
+                        }
                         var without = new JArray();
                         foreach (var step in ObserveTurnChoices(hero, contract.Pool, without, reselect: true)) yield return step;
                         row["harmWithoutRegistryRequirementChoices"] = without;
@@ -668,8 +719,9 @@ namespace KmgLoaderCompatHarness
                             var with = new JArray();
                             foreach (var step in ObserveTurnChoices(hero, contract.Pool, with, reselect: true)) yield return step;
                             row["harmWithRegistryRequirementChoices"] = with;
-                            if (with.Count != 1 || (bool?)with[0]["available"] != true)
-                                problems.Add("The original harm grant did not follow its new requirement.");
+                            if (with.Count != (invalidRegistryGate ? 0 : 1) ||
+                                !invalidRegistryGate && (bool?)with[0]["available"] != true)
+                                problems.Add("The original harm grant did not follow its requirement's admission verdict.");
                         }
                         finally { hero.Descriptor.RemoveFact(held); }
                     }
@@ -713,7 +765,7 @@ namespace KmgLoaderCompatHarness
                 row["observedResistanceBonus"] = bonus;
                 if (bonus != 4) problems.Add("The actual resistant undead save did not receive the native bonus of four.");
             }
-            if (mode == "provider-v10-moved-pair-read")
+            if (mode == "provider-v10-moved-pair-read" || movedHarmWithThird)
             {
                 var secondary = Blueprint<BlueprintFeature>(TurnChannelFixture.MovedUnlistedHarmSource);
                 if (hero.Descriptor.HasFact(secondary)) problems.Add("The original saved owner already held the moved grant.");
@@ -745,11 +797,18 @@ namespace KmgLoaderCompatHarness
         }
 
         private IEnumerable<object> ObserveUnlistedPermission(Kingmaker.EntitySystem.Entities.UnitEntityData hero,
-            AbilityData pin, BlueprintAbilityResource pool, JObject row, bool wrapped = false)
+            AbilityData pin, BlueprintAbilityResource pool, JObject row, bool wrapped = false, bool tryDeniedCommand = false)
         {
             var extra = RouteAction(TurnChannelFixture.UnlistedIndependent, wrapped ? "Child" : "Direct");
             var permission = Blueprint<BlueprintFeature>("a7e9503d633a4299a55bbc2f7939f00d");
             row["extraBefore"] = AcquiredDonor(hero, extra)?.IsAvailableForCast ?? false;
+            if (tryDeniedCommand)
+            {
+                var target = SpawnNative(Skeleton, "IndependentThirdWithheld", NearCaster(hero, 3f, 0f));
+                yield return null;
+                foreach (var step in ObserveDeniedTurn(hero, new AbilityData(extra, hero.Descriptor), target, pool,
+                    row, "thirdWithoutPermissionCast")) yield return step;
+            }
             var fact = hero.Descriptor.AddFact(permission);
             var withPermission = new JArray();
             var withMenus = new JArray();

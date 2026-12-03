@@ -29,6 +29,7 @@ namespace KmgLoaderCompatHarness
         internal const string ExtraPairHarm = "c2d7e09fb9484d09932e62b6ed8339d1";
         internal const string ExtraPairWrapper = "8704cf08891447819530919ec97f9187";
         internal const string ExtraReplacementWrapper = "e6e329b0cb5349398dcbaba30bc74499";
+        internal const string ExtraSecondHealWrapper = "e6e329b0cb5349398dcbaba30bc74497";
         internal const string ExtraInactiveParent = "e6e329b0cb5349398dcbaba30bc74498";
         internal const string ThirdPermission = "a7e9503d633a4299a55bbc2f7939f00d";
         internal const string ThirdWrapper = "581a2559e9b1495db97e9ff0839fb205";
@@ -52,6 +53,8 @@ namespace KmgLoaderCompatHarness
                 case "provider-v12-unrelated-root":
                 case "provider-v14-unrelated-root-with-direct":
                 case "provider-v15-moved-required-root-with-direct":
+                case "provider-v16-moved-invalid-requirement":
+                case "provider-v16-moved-required-independent-direct":
                 case "provider-v12-unrestricted-grants":
                 case "provider-v12-versatile":
                     InstallDeclarationControl(__instance);
@@ -67,6 +70,10 @@ namespace KmgLoaderCompatHarness
                 case "provider-v14-unlisted-dormant-third-harm-gate-read":
                 case "provider-v15-unlisted-third-other-feature-harm-gate-read":
                 case "provider-v15-unlisted-harm-requirement-read":
+                case "provider-v16-unlisted-harm-requirement-with-third-read":
+                case "provider-v16-unlisted-moved-harm-with-third-read":
+                case "provider-v16-unlisted-no-harm-with-third-read":
+                case "provider-v16-unlisted-rejected-harm-requirement-read":
                     InstallRoundElevenPair(__instance);
                     break;
                 case "provider-v11-extra-write":
@@ -77,6 +84,7 @@ namespace KmgLoaderCompatHarness
                 case "provider-v14-extra-replacement-read":
                 case "provider-v15-extra-unparented-replacement-write":
                 case "provider-v15-extra-unparented-replacement-read":
+                case "provider-v16-extra-second-heal-wrapper-read":
                     InstallExtraPair(__instance);
                     break;
             }
@@ -131,11 +139,20 @@ namespace KmgLoaderCompatHarness
                 return;
             }
 
-            bool movedRequired = roundElevenMode == "provider-v15-moved-required-root-with-direct";
+            bool invalidMovedRequirement = roundElevenMode == "provider-v16-moved-invalid-requirement";
+            bool movedRequired = invalidMovedRequirement || roundElevenMode == "provider-v15-moved-required-root-with-direct" ||
+                roundElevenMode == "provider-v16-moved-required-independent-direct";
             bool addDirect = roundElevenMode == "provider-v14-unrelated-root-with-direct" || movedRequired;
             var owner = AddGrant(library, ReplacementOnlySource, template, addDirect ? new[] { wrapper, heal } : new[] { wrapper });
+            BlueprintUnitFact required = permission;
+            if (invalidMovedRequirement)
+            {
+                GhostRequirement = UnityEngine.Object.Instantiate(permission);
+                AccessTools.Field(typeof(BlueprintScriptableObject), "m_AssetGuid").SetValue(GhostRequirement, permission.AssetGuid);
+                required = GhostRequirement;
+            }
             AppendRegistryEntry(original, heal, heal.Parent, owner,
-                movedRequired ? new BlueprintUnitFact[] { permission } : Array.Empty<BlueprintUnitFact>());
+                movedRequired ? new[] { required } : Array.Empty<BlueprintUnitFact>());
             if (roundElevenMode == "provider-v11-copied-root")
             {
                 GhostDeclaredRoot = UnityEngine.Object.Instantiate(wrapper);
@@ -156,9 +173,23 @@ namespace KmgLoaderCompatHarness
             InstallUnlistedPair(library, healFirst: api);
             var source = (BlueprintFeature)library.BlueprintsByAssetId[UnlistedPairSource];
             var harm = (BlueprintAbility)library.BlueprintsByAssetId[api ? ApiPairHarm : UnlistedPairHarm];
-            if (roundElevenMode == "provider-v15-unlisted-harm-requirement-read")
+            bool grantedThird = roundElevenMode == "provider-v16-unlisted-harm-requirement-with-third-read" ||
+                roundElevenMode == "provider-v16-unlisted-moved-harm-with-third-read" ||
+                roundElevenMode == "provider-v16-unlisted-no-harm-with-third-read";
+            if (grantedThird)
+                AddIndependentRegistryDonor(library, UnlistedPairHarm, UnlistedPairSource, UnlistedIndependent,
+                    "a7e9503d633a4299a55bbc2f7939f00d");
+            bool invalidHarmRequirement = roundElevenMode == "provider-v16-unlisted-rejected-harm-requirement-read";
+            if (invalidHarmRequirement || roundElevenMode == "provider-v15-unlisted-harm-requirement-read" ||
+                roundElevenMode == "provider-v16-unlisted-harm-requirement-with-third-read")
             {
                 var required = Add(library, ScriptableObject.CreateInstance<BlueprintFeature>(), ThirdPermission);
+                if (invalidHarmRequirement)
+                {
+                    GhostRequirement = UnityEngine.Object.Instantiate(required);
+                    AccessTools.Field(typeof(BlueprintScriptableObject), "m_AssetGuid").SetValue(GhostRequirement, required.AssetGuid);
+                    required = GhostRequirement;
+                }
                 var entry = FindCotwEntry(CotwRegistry(), harm, "PositiveHarm");
                 EntryField(entry, "required_facts").SetValue(entry, new BlueprintUnitFact[] { required });
                 return;
@@ -208,6 +239,11 @@ namespace KmgLoaderCompatHarness
             }
 
             if (!roundElevenMode.EndsWith("-write", StringComparison.Ordinal)) RemoveGrant(source, harm, harm.Parent);
+            if (roundElevenMode == "provider-v16-unlisted-moved-harm-with-third-read")
+            {
+                var moved = AddGrant(library, MovedUnlistedHarmSource, source, harm.Parent);
+                GrantFixturePool(moved, harm.GetComponent<AbilityResourceLogic>().RequiredResource);
+            }
             if (!api) return;
             bool writing = roundElevenMode.EndsWith("-write", StringComparison.Ordinal);
             var secondary = AddGrant(library, MovedUnlistedHarmSource, source,
@@ -241,7 +277,9 @@ namespace KmgLoaderCompatHarness
             // LoadDictionary can run again against these same objects after harm was detached.
             var stockWrapper = (BlueprintAbility)library.BlueprintsByAssetId[ExtraPairWrapper];
             var wrapper = stockWrapper;
-            bool unparented = roundElevenMode.StartsWith("provider-v15-extra-unparented-replacement-", StringComparison.Ordinal);
+            bool secondHealWrapper = roundElevenMode == "provider-v16-extra-second-heal-wrapper-read";
+            bool unparented = secondHealWrapper ||
+                roundElevenMode.StartsWith("provider-v15-extra-unparented-replacement-", StringComparison.Ordinal);
             bool replacement = unparented || roundElevenMode.StartsWith("provider-v14-extra-replacement-", StringComparison.Ordinal);
             if (replacement)
             {
@@ -273,7 +311,7 @@ namespace KmgLoaderCompatHarness
                 .Where(ability => !removeHarmVariant || ability != harm).ToArray();
             if (detachHarm || roundElevenMode == "provider-v12-extra-read" ||
                 roundElevenMode == "provider-v14-extra-replacement-read" ||
-                roundElevenMode == "provider-v15-extra-unparented-replacement-read")
+                roundElevenMode == "provider-v15-extra-unparented-replacement-read" || secondHealWrapper)
                 harm.ComponentsArray = harm.ComponentsArray.Where(value => !(value is AbilityResourceLogic)).ToArray();
             if (detachHarm) harm.Parent = null;
             if (unparented)
@@ -283,6 +321,13 @@ namespace KmgLoaderCompatHarness
                 inactive.GetComponent<AbilityVariants>().Variants = new[] { harm, heal };
                 harm.Parent = inactive;
                 heal.Parent = inactive;
+            }
+            if (secondHealWrapper)
+            {
+                var second = library.BlueprintsByAssetId.TryGetValue(ExtraSecondHealWrapper, out var existingSecond)
+                    ? (BlueprintAbility)existingSecond : CloneWrapper(library, stockWrapper, heal, ExtraSecondHealWrapper);
+                var grant = source.GetComponents<AddFacts>().Single(value => value.Facts.Contains(wrapper));
+                grant.Facts = grant.Facts.Concat(new[] { second }).Distinct().ToArray();
             }
         }
     }
@@ -301,6 +346,8 @@ namespace KmgLoaderCompatHarness
                 case "provider-v12-unrelated-root":
                 case "provider-v14-unrelated-root-with-direct":
                 case "provider-v15-moved-required-root-with-direct": return ObserveReplacementAfterRejection();
+                case "provider-v16-moved-invalid-requirement": return ObserveMovedRequirementSplit(invalid: true);
+                case "provider-v16-moved-required-independent-direct": return ObserveMovedRequirementSplit(invalid: false);
                 case "provider-v12-unrestricted-grants": return ObserveUnrestrictedGrantDirections();
                 case "provider-v12-versatile": return ObserveGatedVersatile();
                 case "provider-v11-private": return CotwRegistrationBoundary();

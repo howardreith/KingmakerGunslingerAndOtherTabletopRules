@@ -219,6 +219,89 @@ namespace KmgLoaderCompatHarness
                 pool, row, "cast", 1)) yield return step;
         }
 
+        private IEnumerable<object> ObserveMovedRequirementSplit(bool invalid)
+        {
+            SilenceArea();
+            Game.Instance.IsPaused = true;
+            var owner = Game.Instance.Player.MainCharacter.Value;
+            var oracle = Blueprint<BlueprintCharacterClass>("32c02466b2364c8a906e6e4761175099");
+            Level(owner, oracle, 2);
+            if (owner.Descriptor.Progression.CharacterLevel % 2 != 0) Level(owner, oracle, 1);
+            owner.Stats.Charisma.BaseValue = 18;
+            var source = Blueprint<BlueprintFeature>(TurnChannelFixture.ReplacementOnlySource);
+            var wrapper = Blueprint<BlueprintAbility>(TurnChannelFixture.ScopedWrapper);
+            var heal = Blueprint<BlueprintAbility>(TurnChannelFixture.OracleHeal);
+            var real = Blueprint<BlueprintFeature>(TurnChannelFixture.ReviewPermission);
+            var copied = TurnChannelFixture.GhostRequirement;
+            var pool = heal.GetComponent<AbilityResourceLogic>().RequiredResource;
+            owner.Descriptor.AddFact(source);
+            owner.Descriptor.Resources.Restore(pool);
+            var selection = SelectOracleTurn(owner, oracle, true, source, wrapper);
+            var direct = owner.Descriptor.Abilities.GetAbility(heal);
+            var wrapped = owner.Descriptor.Abilities.GetAbility(wrapper);
+            var before = new JArray();
+            var commands = new List<AbilityData>();
+            foreach (var step in ObserveTurnChoices(owner, pool, before, reselect: true, actions: commands)) yield return step;
+            var row = new JObject { ["selection"] = selection, ["wrapper"] = wrapper.AssetGuid,
+                ["invalidMovedRequirement"] = invalid,
+                ["sameGuidDifferentRequirement"] = copied != null && copied != real && copied.AssetGuid == real.AssetGuid,
+                ["withoutRealPermission"] = !owner.Descriptor.HasFact(real), ["before"] = before };
+            result["rejectedSibling"] = row;
+            if ((bool)row["sameGuidDifferentRequirement"] != invalid || !(bool)row["withoutRealPermission"] ||
+                (bool?)selection["selected"] != true || direct == null || wrapped == null || commands.Count != 1 ||
+                commands[0].Blueprint.Parent != null || !commands[0].IsAvailableForCast)
+            {
+                problems.Add("The moved wrapper's permission governed the independently learned direct action.");
+                yield break;
+            }
+            var target = SpawnNative(Skeleton, "RejectedMovedRequirement", NearCaster(owner, 3f, 0f));
+            yield return null;
+            var action = commands[0];
+            var harm = Blueprint<BlueprintAbility>("0013d37dd8b247b496cfe4c5853e4cf6");
+            var child = wrapper.GetComponent<AbilityVariants>().Variants
+                .SingleOrDefault(ability => ability.AssetGuid == DeriveWitnessForm(harm, pool, wrapper));
+            row["replacementChild"] = child?.AssetGuid;
+            if ((child == null) != invalid) problems.Add("The replacement wrapper's child did not match its admission verdict.");
+            bool hidden = direct.Hidden;
+            try
+            {
+                direct.Hidden = true;
+                var denied = new JArray();
+                var menus = new JArray();
+                foreach (var step in ObserveTurnChoices(owner, pool, denied, menus, reselect: true)) yield return step;
+                row["deniedChoices"] = denied;
+                row["deniedMenus"] = menus;
+                if (denied.Count != 0) problems.Add("The moved wrapper's unmet requirement exposed a choice.");
+                var command = child == null ? action : new AbilityData(wrapped.Data, child);
+                foreach (var step in ObserveDeniedTurn(owner, command, target, pool, row, "deniedCast")) yield return step;
+            }
+            finally { direct.Hidden = hidden; }
+            foreach (var step in CastAndRecordDc(owner, action, target, EffectiveChannelDc(direct.Data),
+                pool, row, "directCast", 1)) yield return step;
+            var allowed = owner.Descriptor.AddFact(real);
+            try
+            {
+                direct.Hidden = true;
+                var choices = new JArray();
+                foreach (var step in ObserveTurnChoices(owner, pool, choices, reselect: true)) yield return step;
+                row["wrappedChoicesWithRealFact"] = choices;
+                if (choices.Count != (invalid ? 0 : 1))
+                    problems.Add("The real fact did not distinguish the admitted and rejected wrapper requirements.");
+                if (!invalid && child != null)
+                {
+                    var alternate = SpawnNative(Skeleton, "AdmittedMovedWrapper", NearCaster(owner, 3f, 1f));
+                    yield return null;
+                    foreach (var step in CastAndRecordDc(owner, new AbilityData(wrapped.Data, child), alternate,
+                        EffectiveChannelDc(new AbilityData(wrapped.Data, heal)), pool, row, "wrappedCast", 1)) yield return step;
+                }
+            }
+            finally
+            {
+                direct.Hidden = hidden;
+                owner.Descriptor.RemoveFact(allowed);
+            }
+        }
+
         private void ObserveReleasedPinMembership(BlueprintAbility action, JObject row)
         {
             var native = Blueprint<BlueprintFeature>(ChannelResistance);

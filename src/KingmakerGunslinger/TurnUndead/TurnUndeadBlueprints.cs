@@ -329,13 +329,13 @@ namespace KingmakerGunslinger.TurnUndead
             foreach (var scope in scopes)
             {
                 var applicable = DistinctDeclarations(scope.Where(route => HasValidRequirements(library, route))).ToArray();
-                registryRows.AddRange(applicable.Where(route => route.CotwBaseRegistration));
+                registryRows.AddRange(scope.Where(route => route.CotwBaseRegistration));
                 ResolveGrantScopes(library, scope, applicable, candidates);
             }
             AddVerifiedGrantPaths(library, identified, donors, candidates, stockContracts);
             var originalExtraWrapper = FindBlueprint<BlueprintAbility>(library, TurnUndeadSourceCatalog.PaladinExtraWrapperGuid);
             set.ExtraRouteStatus = RegisterPaladinExtra(library, registry, set, paladin, candidates, stockContracts,
-                originalExtraWrapper, undeadType, selective, icon);
+                undeadType, selective, icon);
             var pairs = FindDonorPairs(library, registryRows, candidates, set.Sources);
             foreach (var path in candidates)
                 if (pairs.TryGetValue(path.ValidatedDonorGuid, out var pair)) path.CapabilityDonorGuid = pair.Harm;
@@ -523,8 +523,13 @@ namespace KingmakerGunslinger.TurnUndead
 
             var claimed = new HashSet<BlueprintAbility>(identified.Select(path => path.DeclaredRoot));
             bool hasUnspecified = claimed.Remove(null);
-            var unclaimed = acquired.Where(root => !claimed.Contains(root)).ToArray();
             var stale = valid.Where(path => path.DeclaredRoot != null && !acquired.Contains(path.DeclaredRoot)).ToArray();
+            var rejectedOldRoots = claimed.Except(acquired).Except(stale.Select(path => path.DeclaredRoot)).ToArray();
+            // A rejected old root cannot pass its possible replacements to an unrestricted path.
+            // An old wrapper has no claim over a genuine direct grant when that wrapper disappears.
+            var unclaimed = acquired.Where(root => !claimed.Contains(root) &&
+                (rejectedOldRoots.Length == 0 || root == representative.Donor)).ToArray();
+            var replacementWrappers = unclaimed.Where(root => root != representative.Donor).ToArray();
             bool oneStaleRoot = stale.Select(path => path.DeclaredRoot).Distinct().Count() == 1;
             bool onlyUnrestrictedStalePaths = stale.All(path => path.RequiredFacts.Length == 0);
             foreach (var path in valid)
@@ -536,9 +541,9 @@ namespace KingmakerGunslinger.TurnUndead
                 else if (acquired.Contains(root))
                     owned = new[] { root };
                 else
-                    // The one moved scope can follow each verified root. It retains its
-                    // required facts, and each learned instance retains its native checks.
-                    owned = !hasUnspecified && oneStaleRoot ? unclaimed : Array.Empty<BlueprintAbility>();
+                    // A moved declaration follows replacement wrappers with its own rules.
+                    // A separately granted direct donor retains its independent grant.
+                    owned = !hasUnspecified && oneStaleRoot ? replacementWrappers : Array.Empty<BlueprintAbility>();
                 var resolved = owned.ToArray();
                 if (resolved.Length == 0)
                 {
@@ -549,9 +554,11 @@ namespace KingmakerGunslinger.TurnUndead
                 output.Add(path);
             }
 
-            // No potentially restricted edge may be inferred while an unnamed or moved
-            // restriction can govern it. Multiple unrestricted old roots add no restrictions.
-            if (!hasUnspecified && unclaimed.Length != 0 && !oneStaleRoot && onlyUnrestrictedStalePaths)
+            // Unnamed declarations own their unclaimed grants. Former wrapper permissions
+            // reserve possible wrapped replacements, even when their requirement was rejected.
+            var independentRoots = unclaimed.Where(root => root == representative.Donor ||
+                !oneStaleRoot && onlyUnrestrictedStalePaths).ToArray();
+            if (!hasUnspecified && independentRoots.Length != 0)
             {
                 var independent = new TurnUndeadChannelRoute(representative.Source, representative.Donor, null, null)
                 {
@@ -560,7 +567,7 @@ namespace KingmakerGunslinger.TurnUndead
                     StockDcStat = representative.StockDcStat,
                     PositiveHarm = identified.Any(path => path.PositiveHarm)
                 };
-                independent.BindGrantRoots(unclaimed);
+                independent.BindGrantRoots(independentRoots);
                 output.Add(independent);
             }
         }
@@ -596,7 +603,7 @@ namespace KingmakerGunslinger.TurnUndead
 
             var currentOptions = new Dictionary<string, HashSet<string>>(StringComparer.Ordinal);
             var liveHistoryOptions = new Dictionary<string, HashSet<string>>(StringComparer.Ordinal);
-            var compatibleHistoryOptions = new Dictionary<string, HashSet<string>>(StringComparer.Ordinal);
+            var nativeHistoryOptions = new Dictionary<string, HashSet<string>>(StringComparer.Ordinal);
             var historyOptions = new Dictionary<string, HashSet<string>>(StringComparer.Ordinal);
             var historicalHeals = new List<TurnUndeadChannelRoute>();
             var pathsByDonor = candidates.ToLookup(path => path.Donor);
@@ -610,12 +617,9 @@ namespace KingmakerGunslinger.TurnUndead
             BlueprintAbility HistoricalRoot(TurnUndeadChannelRoute path) =>
                 path.DeclaredRoot == path.Donor ? null : path.DeclaredRoot;
 
-            BlueprintAbility[] CurrentRoots(TurnUndeadChannelRoute row)
-            {
-                if (candidates.Contains(row)) return row.NativePermissionRoots.ToArray();
-                return pathsByDonor[row.Donor].Where(path => path.Source == row.Source)
-                    .SelectMany(path => path.NativePermissionRoots).Distinct().ToArray();
-            }
+            var acquiredDeclarations = new HashSet<TurnUndeadChannelRoute>(candidates);
+            BlueprintAbility[] CurrentRoots(TurnUndeadChannelRoute row) => acquiredDeclarations.Contains(row)
+                ? row.NativePermissionRoots.ToArray() : Array.Empty<BlueprintAbility>();
 
             // Registry roles describe identities even if no current feature grants one of them.
             // A current grant supplies its own effective wrapper checks instead of its old root's.
@@ -625,35 +629,31 @@ namespace KingmakerGunslinger.TurnUndead
             {
                 var harms = cohort.Where(row => row.PositiveHarm).ToArray();
                 foreach (var heal in cohort.Where(row => !row.PositiveHarm))
-                    foreach (var harm in harms.Where(row => row.Donor != heal.Donor))
+                    foreach (var harm in harms.Where(row => row.Donor != heal.Donor && SamePermissions(heal.Donor, row.Donor)))
                     {
                         var healRoots = CurrentRoots(heal);
                         var harmRoots = CurrentRoots(harm);
-                        bool compatiblePermissions = SamePermissions(heal.Donor, harm.Donor) &&
-                            RequirementKey(heal) == RequirementKey(harm);
+                        bool matchingNativeRoots = healRoots.Any(left => harmRoots.Any(right => SamePermissions(left, right)));
                         if (heal.HasVerifiedDeclaredRoot(library) && harm.HasVerifiedDeclaredRoot(library))
                         {
-                            // The declaring feature's original roots establish live saved
-                            // identity even when one route's permission changes.
+                            // Registry requirements are acquisition-specific. A different native
+                            // donor permission is evidence of a separate channel.
                             if (healRoots.Contains(HistoricalRoot(heal)) && harmRoots.Contains(HistoricalRoot(harm)))
                             {
                                 AddOption(liveHistoryOptions, heal.ValidatedDonorGuid, harm.ValidatedDonorGuid);
                                 AddOption(liveHistoryOptions, harm.ValidatedDonorGuid, heal.ValidatedDonorGuid);
                             }
-                            // Permission similarity can disambiguate older registrations.
-                            // It is not a condition for retaining a unique saved association.
                             AddOption(historyOptions, heal.ValidatedDonorGuid, harm.ValidatedDonorGuid);
                             AddOption(historyOptions, harm.ValidatedDonorGuid, heal.ValidatedDonorGuid);
-                            if (compatiblePermissions)
+                            if (matchingNativeRoots)
                             {
-                                AddOption(compatibleHistoryOptions, heal.ValidatedDonorGuid, harm.ValidatedDonorGuid);
-                                AddOption(compatibleHistoryOptions, harm.ValidatedDonorGuid, heal.ValidatedDonorGuid);
+                                AddOption(nativeHistoryOptions, heal.ValidatedDonorGuid, harm.ValidatedDonorGuid);
+                                AddOption(nativeHistoryOptions, harm.ValidatedDonorGuid, heal.ValidatedDonorGuid);
                             }
                             historicalHeals.Add(heal);
                         }
 
-                        if (!compatiblePermissions ||
-                            !healRoots.Any(left => harmRoots.Any(right => SamePermissions(left, right)))) continue;
+                        if (!matchingNativeRoots || RequirementKey(heal) != RequirementKey(harm)) continue;
                         AddOption(currentOptions, heal.ValidatedDonorGuid, harm.ValidatedDonorGuid);
                         AddOption(currentOptions, harm.ValidatedDonorGuid, heal.ValidatedDonorGuid);
                     }
@@ -667,14 +667,16 @@ namespace KingmakerGunslinger.TurnUndead
             }
 
             string HistoricalPartner(string heal) =>
-                UniquePartner(liveHistoryOptions, heal) ??
-                UniquePartner(compatibleHistoryOptions, heal) ?? UniquePartner(historyOptions, heal);
+                UniquePartner(nativeHistoryOptions, heal) ??
+                UniquePartner(liveHistoryOptions, heal) ?? UniquePartner(historyOptions, heal);
 
             var healRows = registry.Where(row => !row.PositiveHarm && currentOptions.ContainsKey(row.ValidatedDonorGuid));
             foreach (string heal in healRows.Select(row => row.ValidatedDonorGuid).Distinct())
             {
                 string harm = UniquePartner(currentOptions, heal);
-                if (harm != null && !pairs.ContainsKey(heal) && !pairs.ContainsKey(harm)) AddPair(harm, heal);
+                string establishedHarm = HistoricalPartner(heal);
+                if (harm != null && (establishedHarm == null || harm == establishedHarm) &&
+                    !pairs.ContainsKey(heal) && !pairs.ContainsKey(harm)) AddPair(harm, heal);
             }
 
             foreach (var heal in historicalHeals)
@@ -923,15 +925,22 @@ namespace KingmakerGunslinger.TurnUndead
             if (sourceWrappers.Length == 1) return sourceWrappers[0];
 
             var wrappers = healPaths.SelectMany(path => path.OwnWrappers).Distinct().ToArray();
-            var preferred = new[] { harmParent, originalWrapper, healPaths.FirstOrDefault()?.Donor.Parent };
-            return preferred.FirstOrDefault(wrapper => wrapper != null && wrappers.Contains(wrapper)) ??
-                (wrappers.Length == 1 ? wrappers[0] : null);
+            // The exact harm variant is placement evidence even when it cannot pay.
+            var placementCandidates = sourceWrappers.Length > 1 ? sourceWrappers : wrappers;
+            var harmWrappers = placementCandidates.Where(wrapper => harm != null &&
+                wrapper.GetComponent<AbilityVariants>()?.Variants?.Contains(harm) == true).ToArray();
+            if (harmWrappers.Length == 1) return harmWrappers[0];
+            if (wrappers.Contains(harmParent)) return harmParent;
+            if (wrappers.Contains(originalWrapper)) return originalWrapper;
+            var healParent = healPaths.FirstOrDefault()?.Donor.Parent;
+            if (wrappers.Contains(healParent)) return healParent;
+            return wrappers.Length == 1 ? wrappers[0] : null;
         }
 
         private static string RegisterPaladinExtra(LibraryScriptableObject library, BlueprintRegistry registry,
             TurnUndeadBlueprintSet set, TurnUndeadSourceBlueprints paladin,
             IEnumerable<TurnUndeadChannelRoute> candidates,
-            IReadOnlyDictionary<string, TurnUndeadSourceContract> stockContracts, BlueprintAbility originalWrapper,
+            IReadOnlyDictionary<string, TurnUndeadSourceContract> stockContracts,
             BlueprintFeature undeadType, BlueprintFeature selective, Sprite icon)
         {
             var harm = FindBlueprint<BlueprintAbility>(library, TurnUndeadSourceCatalog.PaladinExtraHarmGuid);
@@ -941,9 +950,8 @@ namespace KingmakerGunslinger.TurnUndead
             var payer = new TurnUndeadChannelRoute(null, harm, null, null);
             if (harm == null || !TryAdmitDonor(library, payer, stockContracts))
             {
-                var wrapper = SurvivingExtraWrapper(candidates, harm, paladin.SourceFeature, originalWrapper);
                 payer = candidates.FirstOrDefault(path => IsExtraHealPayer(path) &&
-                    path.Payment.RequiredResource == pool && path.OwnWrappers.Contains(wrapper));
+                    path.Payment.RequiredResource == pool);
             }
 
             if (payer == null)
