@@ -137,10 +137,13 @@ namespace KingmakerGunslinger.RuntimeTesting
             }
         }
 
-        private bool RestoreKytonSprint32Settings(ExpandedSummoningCorrectionFixture fixture)
+        private bool RestoreKytonSprint32Settings(ExpandedSummoningCorrectionFixture fixture,
+            Cleanup2NativeDefaultScope recoveredMode = null)
         {
-            if (Cleanup2NativeDefaultPending || _kytonNativeDefaultRecovery != null ||
-                !KytonFixtureWorldCurrent(fixture)) return false;
+            if (Cleanup2NativeDefaultPending || !KytonFixtureWorldCurrent(fixture)) return false;
+            if (_kytonNativeDefaultRecovery != null &&
+                (!ReferenceEquals(recoveredMode, _kytonNativeDefaultRecovery) ||
+                    !_kytonNativeDefaultRecovery.KytonOriginalContextCurrent)) return false;
             fixture.RestoreSprint32Settings?.Invoke();
             fixture.RestoreSprint32Settings = null;
             return true;

@@ -1128,14 +1128,11 @@ namespace KingmakerGunslinger.RuntimeTesting
         {
             var fixture = _kytonDeferredModeFixture;
             if (fixture == null || !KytonFixtureWorldCurrent(fixture)) return false;
-            if (_kytonNativeDefaultRecovery != null)
-            {
-                if (!_kytonNativeDefaultRecovery.TryRecoverKytonNativeMode()) return false;
-                _kytonNativeDefaultRecovery = null;
-            }
+            var mode = _kytonNativeDefaultRecovery;
+            if (mode == null || !mode.TryRecoverKytonNativeMode()) return false;
 
             fixture.DestroyerOwnershipLost = false;
-            bool settingsRestored = RestoreKytonSprint32Settings(fixture);
+            bool settingsRestored = RestoreKytonSprint32Settings(fixture, mode);
             bool distinctControlSettingsRestored = fixture.RestoreKytonControlIntake == null ||
                 (SettingsRoot.Instance.EnableTurnBasedMode.CurrentValue &&
                     fixture.Sprint32GroupedAnchor.IsBrainActive);
@@ -1156,6 +1153,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                 _sprint25Rows.ToString(Formatting.Indented));
             _kytonDeferredModeFixture = null;
             _kytonDeferredModeClock = null;
+            _kytonNativeDefaultRecovery = null;
             return true;
         }
 

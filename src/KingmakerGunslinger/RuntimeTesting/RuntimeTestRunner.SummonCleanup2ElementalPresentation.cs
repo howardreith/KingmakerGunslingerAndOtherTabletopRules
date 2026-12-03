@@ -252,16 +252,20 @@ namespace KingmakerGunslinger.RuntimeTesting
                 _runner._sprint25WaitingForUnityAppearance = _waiting;
             }
 
+            internal bool KytonOriginalContextCurrent =>
+                _kytonFixture != null && KytonFixtureWorldCurrent(_kytonFixture) &&
+                ImmediateBoundary(_game) && NativeIntakeModeCurrent();
+
             internal bool TryRecoverKytonNativeMode()
             {
                 if (_kytonFixture == null || !KytonFixtureWorldCurrent(_kytonFixture) ||
-                    !ImmediateBoundary(_game)) return false;
+                    _clock.Pulses != _manualPulses || !ImmediateBoundary(_game)) return false;
                 if (!NativeIntakeModeCurrent())
                 {
                     if (!NativeRollbackAllowed()) return false;
                     RestoreNativeMode();
                 }
-                if (!KytonFixtureWorldCurrent(_kytonFixture)) return false;
+                if (!KytonOriginalContextCurrent) return false;
                 if (!_closed) ReleaseLocalLease();
                 _kytonFixture.TeardownNativeModeCurrent = null;
                 return true;
