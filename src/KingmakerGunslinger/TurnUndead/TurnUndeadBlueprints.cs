@@ -101,6 +101,7 @@ namespace KingmakerGunslinger.TurnUndead
         internal TurnUndeadSourceBlueprints[] Sources { get; private set; }
         internal TurnUndeadChannelRoute[] Routes { get; set; } = Array.Empty<TurnUndeadChannelRoute>();
         internal List<TurnUndeadChannelRoute> AdditionalRoutes { get; } = new List<TurnUndeadChannelRoute>();
+        internal List<TurnUndeadArchivedPair> ArchivedPairs { get; } = new List<TurnUndeadArchivedPair>();
 
         /// <summary>Why the CotW paladin extra route is or is not present ("absent", "present", or a drift reason).</summary>
         internal string ExtraRouteStatus { get; set; }
@@ -329,12 +330,14 @@ namespace KingmakerGunslinger.TurnUndead
             var donors = declarations.Where(route => TryAdmitDonor(library, route, stockContracts)).ToArray();
             var identified = donors.Where(route => TryIdentifyGrant(library, route)).ToArray();
             var scopes = identified.GroupBy(route => new { route.Source, route.Donor });
-            var registryRows = new List<TurnUndeadChannelRoute>();
+            // Payment admission must not erase competing registered roles. These rows
+            // identify the provider but do not pass a failed donor into grant resolution.
+            var registryRows = declarations.Where(route => route.CotwBaseRegistration &&
+                route.ValidatedDonorGuid != null && TryIdentifyGrant(library, route)).ToArray();
             var candidates = new List<TurnUndeadChannelRoute>();
             foreach (var scope in scopes)
             {
                 var applicable = DistinctDeclarations(scope.Where(route => HasValidRequirements(library, route))).ToArray();
-                registryRows.AddRange(scope.Where(route => route.CotwBaseRegistration));
                 var originalWrappers = FindOriginalWrappers(library, scope.Key.Source, scope.Key.Donor, identified);
                 ResolveGrantScopes(library, scope, applicable, candidates, originalWrappers);
             }
@@ -342,7 +345,7 @@ namespace KingmakerGunslinger.TurnUndead
             var originalExtraWrapper = FindBlueprint<BlueprintAbility>(library, TurnUndeadSourceCatalog.PaladinExtraWrapperGuid);
             set.ExtraRouteStatus = RegisterPaladinExtra(library, registry, set, paladin, candidates, stockContracts,
                 undeadType, selective, icon);
-            var pairs = FindDonorPairs(library, registryRows, donors, candidates, set.Sources);
+            var pairs = FindDonorPairs(library, registryRows, identified, candidates, set.Sources, set.ArchivedPairs);
             var knownHarm = new HashSet<BlueprintAbility>(registryRows.Where(row => row.PositiveHarm).Select(row => row.Donor));
             foreach (var path in candidates)
             {
@@ -392,12 +395,35 @@ namespace KingmakerGunslinger.TurnUndead
                         SurvivingExtraWrapper(route.Representations, paladin.ExtraHarm, paladin.SourceFeature, originalExtraWrapper);
                 }
                 considered.UnionWith(route.Representations);
+                foreach (var archive in set.ArchivedPairs.Where(candidate => candidate.Pool == route.Payment.RequiredResource))
+                {
+                    if (archive.Harm == route.Donor) archive.BindHarm(route);
+                    if (archive.Heal == route.Donor) archive.BindHeal(route);
+                }
                 RegisterAdditional(registry, set, route, undeadType, selective, icon, savedForms,
                     derivedDirect: true, reservedReleasedWrapper: releasedWrapper,
                     previousHealGuid: IsPaladinExtraDonor(route.Donor) ? null : pair.Heal);
                 installed.Add(route);
                 if (route.ReleasedChild == null) set.AdditionalRoutes.Add(route);
             }
+            foreach (var group in set.ArchivedPairs.Where(pair => pair.HarmRoute == null && pair.HealRoute != null)
+                .GroupBy(pair => new { pair.Harm, pair.Pool }))
+            {
+                var seed = group.First().HealRoute;
+                var route = new TurnUndeadChannelRoute(seed.Source, seed.Donor, null, null)
+                {
+                    ValidatedDonorGuid = seed.ValidatedDonorGuid,
+                    CapabilityDonorGuid = group.Key.Harm.AssetGuid,
+                    StockDcClass = seed.StockDcClass,
+                    StockDcStat = seed.StockDcStat,
+                    ArchivedOnly = true
+                };
+                foreach (var archive in group) archive.BindHarm(route);
+                RegisterAdditional(registry, set, route, undeadType, selective, icon, savedForms, derivedDirect: true);
+                installed.Add(route);
+                set.AdditionalRoutes.Add(route);
+            }
+            set.ArchivedPairs.RemoveAll(pair => pair.HarmRoute?.Direct == null || pair.HealRoute == null);
             // A compatibility form can never reserve an identity ahead of a current form.
             foreach (var register in savedForms) register();
             set.Routes = installed.Where(route => route.Actions.Any()).ToArray();
@@ -603,10 +629,17 @@ namespace KingmakerGunslinger.TurnUndead
 
             // Independently verified grants identify a wrapper. A requirement
             // on the corroborating declaration belongs to that other source.
-            var original = declarations.Where(path => path.Donor == donor && path.CotwBaseRegistration &&
-                    path.Source != source)
+            var original = declarations.Where(path => path.Donor == donor && path.Source != source)
                 .Select(path => FindCorroboratedRoot(library, path)).Where(grants.Contains).Distinct().ToArray();
-            return original.Length == 1 ? original : Array.Empty<BlueprintAbility>();
+            if (original.Length == 1) return original;
+            // When an old named root has moved, the verified final parent is its
+            // replacement. An independently corroborated alternative remains public.
+            var staleNamed = declarations.Where(path => path.Source == source && path.Donor == donor &&
+                    path.DeclaredRoot != null && path.DeclaredRoot != donor && !grants.Contains(path.DeclaredRoot))
+                .Select(path => path.DeclaredRoot).Distinct();
+            if (original.Length == 2 && original.Contains(donor.Parent) && staleNamed.Count() == 1)
+                return original.Where(wrapper => wrapper != donor.Parent);
+            return Array.Empty<BlueprintAbility>();
         }
 
         private static BlueprintAbility FindCorroboratedRoot(LibraryScriptableObject library, TurnUndeadChannelRoute path)
@@ -632,8 +665,9 @@ namespace KingmakerGunslinger.TurnUndead
         }
 
         private static Dictionary<string, (string Harm, string Heal)> FindDonorPairs(LibraryScriptableObject library,
-            IReadOnlyCollection<TurnUndeadChannelRoute> registry, IReadOnlyCollection<TurnUndeadChannelRoute> donors,
-            IReadOnlyCollection<TurnUndeadChannelRoute> candidates, IEnumerable<TurnUndeadSourceBlueprints> sources)
+            IReadOnlyCollection<TurnUndeadChannelRoute> registry, IReadOnlyCollection<TurnUndeadChannelRoute> identified,
+            IReadOnlyCollection<TurnUndeadChannelRoute> candidates, IEnumerable<TurnUndeadSourceBlueprints> sources,
+            ICollection<TurnUndeadArchivedPair> archivedPairs)
         {
             var pairs = new Dictionary<string, (string Harm, string Heal)>(StringComparer.Ordinal);
             void AddPair(string harm, string heal)
@@ -650,14 +684,16 @@ namespace KingmakerGunslinger.TurnUndead
                 row.HasVerifiedDeclaredRoot(library)).ToArray();
             var conflictingRoles = new HashSet<BlueprintAbility>(registered.GroupBy(row => row.Donor)
                 .Where(donor => donor.Select(row => row.PositiveHarm).Distinct().Count() != 1).Select(donor => donor.Key));
-            var historicalRoles = registered.Where(row => !conflictingRoles.Contains(row.Donor)).GroupBy(row => new { row.Source, Pool = row.Payment.RequiredResource })
-                .SelectMany(cohort => cohort.Where(row => !row.PositiveHarm).SelectMany(heal =>
-                    cohort.Where(harm => harm.PositiveHarm && harm.Donor != heal.Donor).Select(harm => (Heal: heal, Harm: harm))))
-                .ToArray();
+            // A donor without a payment can still be a competing declaration on
+            // its original feature. A remaining live payer cannot take its place.
+            var historicalRoles = registered.Where(row => !conflictingRoles.Contains(row.Donor))
+                .GroupBy(row => row.Source).SelectMany(cohort => cohort.Where(row => !row.PositiveHarm)
+                    .SelectMany(heal => cohort.Where(harm => harm.PositiveHarm && harm.Donor != heal.Donor &&
+                        CouldShareDeclaredPool(library, harm, heal)).Select(harm => (Heal: heal, Harm: harm)))).ToArray();
             var pathsByDonor = candidates.ToLookup(path => path.Donor);
             var activeRoles = new HashSet<BlueprintAbility>(candidates.Select(path => path.Donor));
 
-            var admitted = donors.ToLookup(path => path.Donor);
+            var admitted = identified.ToLookup(path => path.Donor);
             var registeredRoles = registry.ToLookup(path => path.Donor, path => path.PositiveHarm);
             bool RoleMatches(BlueprintAbility donor, bool harm) =>
                 !registeredRoles[donor].Any() || registeredRoles[donor].All(value => value == harm);
@@ -665,10 +701,11 @@ namespace KingmakerGunslinger.TurnUndead
             var declared = new List<(BlueprintAbility Harm, BlueprintAbility Heal)>();
             foreach (var pair in TurnUndeadChannelProviders.DeclaredCounterparts)
             {
+                var harmClaims = registry.Where(row => row.Donor == pair.Harm).Concat(admitted[pair.Harm]).Distinct();
+                var healClaims = registry.Where(row => row.Donor == pair.Heal).Concat(admitted[pair.Heal]).Distinct();
                 if (!IsRegistered(library, pair.Harm) || !IsRegistered(library, pair.Heal) ||
                     !RoleMatches(pair.Harm, true) || !RoleMatches(pair.Heal, false) ||
-                    !admitted[pair.Harm].Any(harm => admitted[pair.Heal].Any(heal =>
-                        harm.Payment.RequiredResource == heal.Payment.RequiredResource)))
+                    !harmClaims.Any(harm => healClaims.Any(heal => ShareVerifiedIdentityPool(library, harm, heal))))
                 {
                     TurnUndeadDiagnostics.Warning("provider.counterpart-unavailable",
                         pair.Harm.AssetGuid + "/" + pair.Heal.AssetGuid + ": unsupported counterpart declaration.");
@@ -717,13 +754,40 @@ namespace KingmakerGunslinger.TurnUndead
                     continue;
                 }
                 var harm = possible[0];
-                if (declaredByDonor[harm].Any() || healByHarm[harm].Distinct().Count() != 1) continue;
+                if (declaredByDonor[harm].Any() || healByHarm[harm].Distinct().Count() != 1 ||
+                    !historicalRoles.Any(role => role.Harm.Donor == harm && role.Heal.Donor == heal &&
+                        ShareVerifiedIdentityPool(library, role.Harm, role.Heal))) continue;
                 AddPair(harm.AssetGuid, heal.AssetGuid);
+            }
+
+            foreach (var role in historicalRoles)
+            {
+                // Installed or affirmatively declared pairs already have their canonical forms.
+                // The old unlisted association is usable only for a matching saved owner.
+                if (pairs.ContainsKey(role.Heal.ValidatedDonorGuid) || pairs.ContainsKey(role.Harm.ValidatedDonorGuid) ||
+                    !ShareVerifiedIdentityPool(library, role.Harm, role.Heal)) continue;
+                var healRoot = ReadArchivedOrigin(library, role.Heal);
+                var harmRoot = ReadArchivedOrigin(library, role.Harm);
+                if (healRoot == null || harmRoot == null || harmRoot == healRoot ||
+                    !pathsByDonor[role.Heal.Donor].Any(path => path.Source == role.Heal.Source && path.OwnWrappers.Contains(healRoot)))
+                    continue;
+                if (archivedPairs.Any(pair => pair.Source == role.Heal.Source && pair.Heal == role.Heal.Donor &&
+                    pair.Harm == role.Harm.Donor && pair.HealOrigin == healRoot && pair.HarmOrigin == harmRoot)) continue;
+                archivedPairs.Add(new TurnUndeadArchivedPair(role.Heal.Source, role.Harm.Donor, harmRoot,
+                    role.Heal.Donor, healRoot, ReadIdentityPool(library, role.Heal)));
             }
 
             // A competing valid historical role can explain an older serialized key.
             // Keep that key inert; neither a saved slot nor an old wrapper proves pairing.
-            foreach (var role in historicalRoles)
+            var publicDonorsBySource = identified.Where(row => !row.CotwBaseRegistration)
+                .ToLookup(row => row.Source);
+            var possibleRetiredRoles = historicalRoles.Concat(registered.Where(row => !row.PositiveHarm)
+                .SelectMany(heal => publicDonorsBySource[heal.Source].Where(other => other.Donor != heal.Donor &&
+                        ShareVerifiedIdentityPool(library, other, heal) &&
+                        (TurnUndeadChannelRoute.DirectGrants(other.Source).Contains(other.Donor) ||
+                            FindCorroboratedRoot(library, other) != null))
+                    .Select(other => (Heal: heal, Harm: other))));
+            foreach (var role in possibleRetiredRoles)
             {
                 if (pairs.TryGetValue(role.Heal.ValidatedDonorGuid, out var pair) && pair.Harm == role.Harm.ValidatedDonorGuid)
                     continue;
@@ -742,6 +806,39 @@ namespace KingmakerGunslinger.TurnUndead
                 }
             }
             return pairs;
+        }
+
+        private static BlueprintAbility ReadArchivedOrigin(LibraryScriptableObject library, TurnUndeadChannelRoute role)
+        {
+            if (role.HasVerifiedWrapper(library, role.DeclaredRoot)) return role.DeclaredRoot;
+            return role.HasVerifiedWrapper(library, role.Donor.Parent) ? role.Donor.Parent : null;
+        }
+
+        private static BlueprintAbilityResource ReadIdentityPool(LibraryScriptableObject library,
+            TurnUndeadChannelRoute route)
+        {
+            var resource = route.Payment?.RequiredResource;
+            if (resource != null) return IsRegistered(library, resource) ? resource : null;
+            // A broken donor can still have an exact pool on its original grant.
+            // This is identity evidence only and never contributes spending logic.
+            var pools = route.Source.GetComponents<AddAbilityResources>()
+                .Select(grant => grant.Resource).Where(pool => IsRegistered(library, pool)).Distinct().ToArray();
+            return pools.Length == 1 ? pools[0] : null;
+        }
+
+        private static bool CouldShareDeclaredPool(LibraryScriptableObject library,
+            TurnUndeadChannelRoute harm, TurnUndeadChannelRoute heal)
+        {
+            var harmPool = ReadIdentityPool(library, harm);
+            var healPool = ReadIdentityPool(library, heal);
+            return harmPool == null || healPool == null || harmPool == healPool;
+        }
+
+        private static bool ShareVerifiedIdentityPool(LibraryScriptableObject library,
+            TurnUndeadChannelRoute harm, TurnUndeadChannelRoute heal)
+        {
+            var pool = ReadIdentityPool(library, harm);
+            return pool != null && pool == ReadIdentityPool(library, heal);
         }
 
         private static void AddVerifiedGrantPaths(LibraryScriptableObject library,
@@ -872,7 +969,11 @@ namespace KingmakerGunslinger.TurnUndead
                 string savedKey = "PositiveChannel." + donorGuid + "." + payment.RequiredResource.AssetGuid + ".Ability";
                 // An ambiguous counterpart can be necessary to load an acquired fact, but
                 // cannot supply a payer or a new action. Unambiguous pairs use the normal form.
-                savedForms.Add(() => BuildForm(savedKey, menuChild: false, identityOnly: true));
+                savedForms.Add(() =>
+                {
+                    if (registry.FindRegistered(TurnUndeadSourceCatalog.FeatSymbol + ".Derived." + savedKey) == null)
+                        BuildForm(savedKey, menuChild: false, identityOnly: true);
+                });
             }
             var releasedWrapper = reservedReleasedWrapper;
             if (channel.ReleasedChild != null && releasedWrapper == null)
@@ -880,7 +981,8 @@ namespace KingmakerGunslinger.TurnUndead
                 string warning = IsPaladinExtraDonor(donor) ? "cotw.extra-menu-unavailable" : "provider.menu-unavailable";
                 TurnUndeadDiagnostics.Warning(warning, donor.AssetGuid + ": no verified released submenu.");
             }
-            foreach (var wrapper in channel.GrantedWrappers.OrderByDescending(wrapper => wrapper == releasedWrapper))
+            foreach (var wrapper in channel.GrantedWrappers.Concat(channel.ArchivedAsHarm
+                .Select(pair => pair.HealOrigin)).Distinct().OrderByDescending(wrapper => wrapper == releasedWrapper))
             {
                 BlueprintAbility child;
                 if (wrapper == releasedWrapper)
@@ -1256,6 +1358,12 @@ namespace KingmakerGunslinger.TurnUndead
                 grant.name = "$KMG_TurnUndead_Grant_" + (shipped == null ? route.Key : shipped.Contract.DisplayName);
                 grant.Configure(route);
                 components.Add(grant);
+            }
+            foreach (TurnUndeadArchivedPair pair in set.ArchivedPairs)
+            {
+                var state = ScriptableObject.CreateInstance<TurnUndeadArchivedPairState>();
+                state.Configure(pair.StateKey);
+                components.Add(state);
             }
             set.Feat.ComponentsArray = components.ToArray();
         }
@@ -1753,7 +1861,8 @@ namespace KingmakerGunslinger.TurnUndead
 
         private static bool CostsVary(TurnUndeadChannelRoute route)
         {
-            return HasVariableCost(route.Payment) || route.AlternateGrants.Any(path => PaymentTermsDiffer(route, path));
+            return route.ArchivedAsHarm.Count != 0 || HasVariableCost(route.Payment) ||
+                route.AlternateGrants.Any(path => PaymentTermsDiffer(route, path));
         }
 
         private static string PaymentText(TurnUndeadChannelRoute route, string pool)
@@ -1786,7 +1895,7 @@ namespace KingmakerGunslinger.TurnUndead
 
         private static string SavingDcText(TurnUndeadChannelRoute route, BlueprintComponent parameters)
         {
-            return route.AlternateGrants.Any(path => ProgressionTermsDiffer(route, path))
+            return route.ArchivedAsHarm.Count != 0 || route.AlternateGrants.Any(path => ProgressionTermsDiffer(route, path))
                 ? "the save DC of your acquired channel (the statistic and progression can depend on how you gained it)"
                 : SavingDcText(parameters, route.Source, route.Donor);
         }

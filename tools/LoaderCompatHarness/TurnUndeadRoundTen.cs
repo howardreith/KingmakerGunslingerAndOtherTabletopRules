@@ -504,10 +504,12 @@ namespace KmgLoaderCompatHarness
                 row["baseSourceAbsent"] = !owner.Descriptor.HasFact(Blueprint<BlueprintFeature>(TurnChannelFixture.UnlistedPairSource));
                 row["baseRequirementAbsent"] = !owner.Descriptor.HasFact(Blueprint<BlueprintFeature>(TurnChannelFixture.ThirdPermission));
                 row["donorNamedBase"] = mode == "provider-v25-unlisted-base-donor-named-secondary-wrappers";
+                row["publicBase"] = mode == "provider-v26-unlisted-public-base-wrapper";
                 if (!(bool)row["baseSourceAbsent"] || !(bool)row["baseRequirementAbsent"])
                     problems.Add("The secondary fixture acquired the corroborating base source or its unrelated requirement.");
             }
-            if (mode == "provider-v21-wrapper-also-declared-by-unowned-feature" || mode == "provider-v22-wrapper-on-unowned-paired-feature")
+            if (mode == "provider-v21-wrapper-also-declared-by-unowned-feature" || mode == "provider-v22-wrapper-on-unowned-paired-feature" ||
+                mode == "provider-v26-unlisted-with-unowned-wrapper-declaration")
             {
                 var unrelated = Blueprint<BlueprintFeature>(TurnChannelFixture.UnownedHarmGrant);
                 row["unownedOtherFeature"] = unrelated.AssetGuid;

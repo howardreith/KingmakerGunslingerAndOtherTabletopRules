@@ -71,6 +71,8 @@ namespace KmgLoaderCompatHarness
                 case "provider-v21-wrapper-also-declared-by-unowned-feature":
                 case "provider-v25-unlisted-base-required-secondary-wrappers":
                 case "provider-v25-unlisted-base-donor-named-secondary-wrappers":
+                case "provider-v26-unlisted-with-unowned-wrapper-declaration":
+                case "provider-v26-unlisted-public-base-wrapper":
                 case "provider-v24-spirit-warden-reparented-wrapper":
                 case "provider-v23-reparented-wrapper-before-public-with-direct":
                 case "provider-v22-wrapper-on-unowned-paired-feature":
@@ -133,6 +135,8 @@ namespace KmgLoaderCompatHarness
                 case "provider-v25-unlisted-shared-wrapper-verified-pair-read":
                 case "provider-v25-unlisted-co-granted-wrapper-verified-pair-read":
                 case "provider-v25-unlisted-ambiguous-independent-read":
+                case "provider-v26-unlisted-broken-harm-payment-read":
+                case "provider-v26-unlisted-retired-third-public-read":
                 case "provider-v25-unlisted-retired-slot-spare-root-read":
                 case "provider-v25-unlisted-direct-only-verified-pair-read":
                     InstallRoundElevenPair(__instance);
@@ -171,6 +175,12 @@ namespace KmgLoaderCompatHarness
                 EntryField(original, "required_facts").SetValue(original, new BlueprintUnitFact[] { baseRequirement });
                 if (roundElevenMode == "provider-v25-unlisted-base-donor-named-secondary-wrappers")
                     EntryField(original, "base_ability").SetValue(original, heal);
+                if (roundElevenMode == "provider-v26-unlisted-public-base-wrapper")
+                {
+                    CotwRegistry().Remove(original);
+                    RegisterProviderWithRequirements((BlueprintFeature)library.BlueprintsByAssetId[UnlistedPairSource],
+                        heal, baseRequirement);
+                }
             }
             if (roundElevenMode == "provider-v12-unrestricted-grants")
             {
@@ -213,7 +223,8 @@ namespace KmgLoaderCompatHarness
             }
 
             bool unownedPaired = roundElevenMode == "provider-v22-wrapper-on-unowned-paired-feature";
-            bool unownedDeclaration = unownedPaired || roundElevenMode == "provider-v21-wrapper-also-declared-by-unowned-feature";
+            bool unownedDeclaration = unownedPaired || roundElevenMode == "provider-v21-wrapper-also-declared-by-unowned-feature" ||
+                roundElevenMode == "provider-v26-unlisted-with-unowned-wrapper-declaration";
             if (unlisted || spiritWarden || unownedDeclaration || roundElevenMode == "provider-v19-moved-named-wrapper-keeps-public-parent" ||
                 roundElevenMode.StartsWith("provider-v20-reparented-wrapper", StringComparison.Ordinal) ||
                 roundElevenMode == "provider-v23-reparented-wrapper-before-public-with-direct")
@@ -234,7 +245,8 @@ namespace KmgLoaderCompatHarness
                     var harm = (BlueprintAbility)library.BlueprintsByAssetId["0013d37dd8b247b496cfe4c5853e4cf6"];
                     var rootsOnUnowned = unownedPaired ? new[] { replacement, harm.Parent } : new[] { replacement };
                     var unowned = AddGrant(library, UnownedHarmGrant, template, rootsOnUnowned);
-                    var alternatePermission = Add(library, ScriptableObject.CreateInstance<BlueprintFeature>(), ThirdPermission);
+                    var alternatePermission = Add(library, ScriptableObject.CreateInstance<BlueprintFeature>(),
+                        unlisted ? AnyFactB : ThirdPermission);
                     AppendRegistryEntry(original, heal, replacement, unowned, alternatePermission);
                     if (unownedPaired)
                         AppendRegistryEntry(FindCotwEntry(CotwRegistry(), harm, "PositiveHarm"), harm,
@@ -301,7 +313,9 @@ namespace KmgLoaderCompatHarness
 
         internal static bool IsUnlistedSecondaryWrapperControl(string selection) =>
             selection == "provider-v25-unlisted-base-required-secondary-wrappers" ||
-            selection == "provider-v25-unlisted-base-donor-named-secondary-wrappers";
+            selection == "provider-v25-unlisted-base-donor-named-secondary-wrappers" ||
+            selection == "provider-v26-unlisted-with-unowned-wrapper-declaration" ||
+            selection == "provider-v26-unlisted-public-base-wrapper";
 
         internal static string UnlistedLayout(string selection)
         {
@@ -309,10 +323,12 @@ namespace KmgLoaderCompatHarness
             {
                 case "provider-v25-unlisted-shared-wrapper-verified-pair-read":
                 case "provider-v25-unlisted-ambiguous-independent-read":
+                case "provider-v26-unlisted-broken-harm-payment-read":
                     return "provider-v19-unlisted-shared-wrapper-third-registry-gate-read";
                 case "provider-v25-unlisted-co-granted-wrapper-verified-pair-read":
                     return "provider-v21-unlisted-co-granted-native-wrapper-third-read";
                 case "provider-v25-unlisted-retired-slot-spare-root-read":
+                case "provider-v26-unlisted-retired-third-public-read":
                     return "provider-v24-unlisted-third-pin-read";
                 case "provider-v25-unlisted-direct-only-verified-pair-read":
                     return "provider-v24-unlisted-direct-only-dormant-read";
@@ -344,9 +360,12 @@ namespace KmgLoaderCompatHarness
             if (selected == "provider-v25-unlisted-shared-wrapper-verified-pair-read" ||
                 selected == "provider-v25-unlisted-co-granted-wrapper-verified-pair-read" ||
                 selected == "provider-v25-unlisted-retired-slot-spare-root-read" ||
-                selected == "provider-v25-unlisted-direct-only-verified-pair-read")
+                selected == "provider-v25-unlisted-direct-only-verified-pair-read" ||
+                selected == "provider-v26-unlisted-broken-harm-payment-read" ||
+                selected == "provider-v26-unlisted-retired-third-public-read")
                 RegisterFixtureCounterparts(harm, heal);
-            if (selected == "provider-v25-unlisted-retired-slot-spare-root-read")
+            if (selected == "provider-v25-unlisted-retired-slot-spare-root-read" ||
+                selected == "provider-v26-unlisted-retired-third-public-read")
             {
                 var old = CloneWrapper(library, heal.Parent, heal, ScopedWrapper);
                 var row = FindCotwEntry(CotwRegistry(), heal, "PositiveHeal");
@@ -432,6 +451,16 @@ namespace KmgLoaderCompatHarness
                     wrapperPermission: nativeWrapperThird && !donorGatedThird,
                     sharedWrapper: sharedWrapperThird ? heal.Parent : null, coGranted: coGrantedThird,
                     unrestricted: separateValidThird, visibilityOnDonor: donorGatedThird);
+
+            if (selected == "provider-v26-unlisted-broken-harm-payment-read")
+                harm.ComponentsArray = harm.ComponentsArray.Where(component => !(component is AbilityResourceLogic)).ToArray();
+            if (selected == "provider-v26-unlisted-retired-third-public-read")
+            {
+                var third = (BlueprintAbility)library.BlueprintsByAssetId[UnlistedIndependent];
+                var registry = CotwRegistry();
+                registry.Remove(FindCotwEntry(registry, third, "PositiveHarm"));
+                RegisterProvider(source, third);
+            }
 
             if (mixedThird)
             {
@@ -712,6 +741,8 @@ namespace KmgLoaderCompatHarness
                 case "provider-v21-wrapper-also-declared-by-unowned-feature":
                 case "provider-v25-unlisted-base-required-secondary-wrappers":
                 case "provider-v25-unlisted-base-donor-named-secondary-wrappers":
+                case "provider-v26-unlisted-with-unowned-wrapper-declaration":
+                case "provider-v26-unlisted-public-base-wrapper":
                 case "provider-v24-spirit-warden-reparented-wrapper":
                 case "provider-v23-reparented-wrapper-before-public-with-direct":
                 case "provider-v22-wrapper-on-unowned-paired-feature": return ObserveMovedWrapperBesidePublicParent();
@@ -720,7 +751,8 @@ namespace KmgLoaderCompatHarness
                 case "provider-v11-private": return CotwRegistrationBoundary();
                 case "provider-v24-unlisted-third-pin-write": return WritePreviouslyOfferedThirdPin();
                 case "provider-v24-unlisted-third-pin-read":
-                case "provider-v25-unlisted-retired-slot-spare-root-read": return ReadPreviouslyOfferedThirdPin();
+                case "provider-v25-unlisted-retired-slot-spare-root-read":
+                case "provider-v26-unlisted-retired-third-public-read": return ReadPreviouslyOfferedThirdPin();
                 case "provider-v24-unlisted-direct-only-dormant-read":
                 case "provider-v25-unlisted-direct-only-verified-pair-read": return ReadUnlistedDirectWithoutHealPin();
                 case "provider-v25-unlisted-ambiguous-independent-read": return ReadAmbiguousChannelsWithoutPair();

@@ -124,6 +124,9 @@ namespace KingmakerGunslinger.TurnUndead
         internal string CapabilityDonorGuid { get; set; }
         internal bool PositiveHarm { get; set; }
         internal bool CotwBaseRegistration { get; set; }
+        internal bool ArchivedOnly { get; set; }
+        internal List<TurnUndeadArchivedPair> ArchivedAsHarm { get; } = new List<TurnUndeadArchivedPair>();
+        internal List<TurnUndeadArchivedPair> ArchivedAsHeal { get; } = new List<TurnUndeadArchivedPair>();
         internal Dictionary<BlueprintAbility, HashSet<string>> SavedWrapperDonors { get; } =
             new Dictionary<BlueprintAbility, HashSet<string>>();
         internal HashSet<string> DormantSharedDirectDonors { get; } = new HashSet<string>(StringComparer.Ordinal);
@@ -224,7 +227,8 @@ namespace KingmakerGunslinger.TurnUndead
 
         internal bool HasWrapper(BlueprintAbility wrapper)
         {
-            return wrapper != null && Representations.Any(path => path._wrappers.Contains(wrapper));
+            return wrapper != null && (Representations.Any(path => path._wrappers.Contains(wrapper)) ||
+                ArchivedAsHarm.Any(pair => pair.HealOrigin == wrapper));
         }
 
         internal bool IsAcquired(UnitDescriptor unit)
@@ -276,9 +280,15 @@ namespace KingmakerGunslinger.TurnUndead
 
         internal bool Watches(BlueprintFact fact)
         {
-            return Representations.Any(path => path.Donor == fact || path._wrappers.Contains(fact as BlueprintAbility) ||
-                path.Source == fact || path.RequiredFacts.Contains(fact as BlueprintUnitFact));
+            return Representations.Concat(ArchivedAsHarm.Where(pair => pair.HealRoute != null)
+                    .SelectMany(pair => pair.HealRoute.Representations))
+                .Any(path => path.Donor == fact || path._wrappers.Contains(fact as BlueprintAbility) ||
+                    path.Source == fact || path.RequiredFacts.Contains(fact as BlueprintUnitFact));
         }
+
+        internal bool ShownByArchivedPair(UnitDescriptor unit) => ArchivedAsHeal.Any(pair => pair.Recognized(unit) &&
+            (pair.HarmRoute.VisibleMenu(unit, out _) != null ||
+                pair.HarmRoute.Direct != null && pair.HarmRoute.IsDirectVisible(unit)));
 
         internal BlueprintAbility VisibleMenu(UnitDescriptor unit, out Ability wrapperFact)
         {
@@ -366,7 +376,10 @@ namespace KingmakerGunslinger.TurnUndead
         {
             representation = null;
             if (caster == null) return null;
-            foreach (var path in Representations)
+            var ordinary = ArchivedOnly ? Enumerable.Empty<TurnUndeadChannelRoute>() : Representations;
+            var migrated = ArchivedAsHarm.Where(pair => pair.Recognized(caster))
+                .SelectMany(pair => pair.HealRoute.Representations);
+            foreach (var path in ordinary.Concat(migrated))
             {
                 var grant = requireFacts ? path.FindGrantFact(caster) : path.FindOwnedGrant(caster);
                 if (grant == null) continue;
@@ -473,6 +486,151 @@ namespace KingmakerGunslinger.TurnUndead
         public override string GetUIText() { return "Channel positive energy"; }
     }
 
+    // A legacy derived key proves neither a pair nor casting permission. For an
+    // ambiguous unlisted provider require the old owner's exact engine-owned
+    // native grants and matching feat-granted direct before associating its roles.
+    internal sealed class TurnUndeadArchivedPair
+    {
+        private readonly ConditionalWeakTable<UnitDescriptor, object> _owners = new ConditionalWeakTable<UnitDescriptor, object>();
+
+        internal TurnUndeadArchivedPair(BlueprintFeature source, BlueprintAbility harm, BlueprintAbility harmOrigin,
+            BlueprintAbility heal, BlueprintAbility healOrigin, BlueprintAbilityResource pool)
+        {
+            Source = source;
+            Harm = harm;
+            HarmOrigin = harmOrigin;
+            Heal = heal;
+            HealOrigin = healOrigin;
+            Pool = pool;
+        }
+
+        internal BlueprintFeature Source { get; }
+        internal BlueprintAbility Harm { get; }
+        internal BlueprintAbility HarmOrigin { get; }
+        internal BlueprintAbility Heal { get; }
+        internal BlueprintAbility HealOrigin { get; }
+        internal BlueprintAbilityResource Pool { get; }
+        internal TurnUndeadChannelRoute HarmRoute { get; private set; }
+        internal TurnUndeadChannelRoute HealRoute { get; private set; }
+
+        internal string StateKey => "$KMG_TurnUndead_ArchivedPair_" + Source.AssetGuid + "." +
+            Harm.AssetGuid + "." + HarmOrigin.AssetGuid + "." + Heal.AssetGuid + "." + HealOrigin.AssetGuid + "." + Pool.AssetGuid;
+
+        internal void BindHarm(TurnUndeadChannelRoute route)
+        {
+            HarmRoute = route;
+            route.ArchivedAsHarm.Add(this);
+        }
+
+        internal void BindHeal(TurnUndeadChannelRoute route)
+        {
+            HealRoute = route;
+            route.ArchivedAsHeal.Add(this);
+        }
+
+        internal bool Recognized(UnitDescriptor owner) => owner != null && _owners.TryGetValue(owner, out _);
+
+        internal void Recognize(UnitDescriptor owner) => _owners.GetValue(owner, _ => new object());
+
+        internal bool HasSavedMarker(Fact feat) =>
+            ReadField(feat, StateKey, nameof(TurnUndeadArchivedPairState.Preserved)) is bool preserved && preserved;
+
+        internal bool HasSavedDirect(Fact feat, HashSet<Ability> abilities)
+        {
+            string grant = "$KMG_TurnUndead_Grant_" + Harm.AssetGuid + "." + Pool.AssetGuid;
+            return ReadField(feat, grant, "m_AppliedFact") is Ability direct &&
+                direct.Blueprint == HarmRoute.Direct && direct.SourceItem == null && abilities.Contains(direct);
+        }
+
+        internal bool HasSavedRoots(UnitDescriptor owner, HashSet<Ability> abilities)
+        {
+            var native = owner.GetFact(Source);
+            if (native == null || native.SourceItem != null) return false;
+            var saved = Source.GetComponents<AddFacts>().SelectMany(add =>
+                (ReadField(native, add.name, "m_AppliedFacts") as IEnumerable<Fact> ?? Enumerable.Empty<Fact>())
+                    .OfType<Ability>()).Where(ability => ability.SourceItem == null && abilities.Contains(ability)).ToArray();
+            return saved.Any(ability => ability.Blueprint == HarmOrigin) &&
+                saved.Any(ability => ability.Blueprint == HealOrigin);
+        }
+
+        private static readonly FieldInfo SavedComponents = AccessTools.Field(typeof(Fact), "m_ComponentsData");
+
+        private static object ReadField(Fact fact, string name, string member)
+        {
+            if (!(SavedComponents?.GetValue(fact) is IEnumerable entries)) return null;
+            foreach (object entry in entries)
+            {
+                var type = entry.GetType();
+                if (!Equals(type.GetField("ComponentName")?.GetValue(entry), name)) continue;
+                return (type.GetField("Data")?.GetValue(entry) as IDictionary)?[member];
+            }
+            return null;
+        }
+    }
+
+    internal sealed class TurnUndeadArchivedPairState : OwnedGameLogicComponent<UnitDescriptor>
+    {
+        [SerializeField]
+        private string _stateKey;
+        [JsonProperty]
+        internal bool Preserved;
+
+        internal string StateKey => _stateKey;
+
+        internal void Configure(string key)
+        {
+            name = key;
+            _stateKey = key;
+        }
+    }
+
+    [HarmonyPatch(typeof(UnitDescriptor), nameof(UnitDescriptor.PostLoad))]
+    internal static class TurnUndeadArchivedPairLoad
+    {
+        private static void Prefix(UnitDescriptor __instance)
+        {
+            var set = TurnUndeadModule.Blueprints;
+            if (set == null || set.ArchivedPairs.Count == 0) return;
+            try
+            {
+                if (!(__instance.GetFact(set.Feat) is Fact feat) || feat.SourceItem != null) return;
+                var abilities = new HashSet<Ability>(__instance.Abilities.Enumerable);
+                var owned = set.ArchivedPairs.Where(pair => pair.HasSavedDirect(feat, abilities)).ToArray();
+                var witnessed = set.ArchivedPairs.Where(pair => pair.HasSavedMarker(feat) ||
+                    (owned.Contains(pair) && !owned.Any(other => other.Harm != pair.Harm &&
+                        other.Heal == pair.Heal && other.Pool == pair.Pool) && pair.HasSavedRoots(__instance, abilities))).ToArray();
+                foreach (var pair in witnessed)
+                {
+                    if (witnessed.Count(other => other.Pool == pair.Pool &&
+                        (other.Harm == pair.Harm || other.Heal == pair.Heal)) != 1) continue;
+                    pair.Recognize(__instance);
+                    TurnUndeadDiagnostics.Info("provider.archived-pair-restored", "harm=" + pair.Harm.AssetGuid +
+                        ";heal=" + pair.Heal.AssetGuid + ";pool=" + pair.Pool.AssetGuid);
+                }
+            }
+            catch (Exception exception)
+            {
+                TurnUndeadDiagnostics.Warning("provider.archived-pair-unavailable", exception.GetType().Name + ": " + exception.Message);
+            }
+        }
+
+        private static void Postfix(UnitDescriptor __instance)
+        {
+            var set = TurnUndeadModule.Blueprints;
+            if (set == null || set.ArchivedPairs.Count == 0) return;
+            try
+            {
+                if (!(__instance.GetFact(set.Feat) is Fact feat)) return;
+                foreach (var marker in feat.SelectComponents<TurnUndeadArchivedPairState>())
+                    marker.Preserved = set.ArchivedPairs.Any(pair => pair.StateKey == marker.StateKey && pair.Recognized(__instance));
+            }
+            catch (Exception exception)
+            {
+                TurnUndeadDiagnostics.Warning("provider.archived-pair-unavailable", exception.GetType().Name + ": " + exception.Message);
+            }
+        }
+    }
+
     internal sealed class TurnUndeadChannelAccess : BlueprintComponent, IAbilityAvailabilityProvider,
         IAbilityVisibilityProvider, IAbilityCasterChecker
     {
@@ -488,7 +646,7 @@ namespace KingmakerGunslinger.TurnUndead
 
         public bool IsAbilityVisible(AbilityData ability)
         {
-            if (Route == null) return false;
+            if (Route == null || Route.ShownByArchivedPair(ability.Caster)) return false;
             var menu = Route.VisibleMenu(ability.Caster, out var wrapperFact);
             if (Route.IsMenu(ability.Blueprint))
             {
