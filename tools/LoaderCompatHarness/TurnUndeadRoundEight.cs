@@ -473,6 +473,25 @@ namespace KmgLoaderCompatHarness
                 ["visible"] = before, ["menus"] = menus };
             if (savedSlots != null) row["slotsBeforeObservation"] = savedSlots;
             result["roundEightRead"] = row;
+            if (mode == "provider-v27-unlisted-rejected-spender")
+            {
+                var rejected = Blueprint<BlueprintAbility>(TurnChannelFixture.UnlistedPairHarm).GetComponent<AbilityResourceLogic>();
+                row["rejectedHarmSpends"] = rejected?.IsSpendResource;
+                row["rejectedHarmPool"] = rejected?.RequiredResource?.AssetGuid;
+                if (rejected == null || rejected.IsSpendResource || rejected.RequiredResource == null ||
+                    rejected.RequiredResource == contract.Pool)
+                    problems.Add("The original harm did not keep a non-spending component naming a different pool.");
+            }
+            if (mode == "provider-v27-unlisted-spare-heal-root")
+            {
+                var spare = ResourcesLibrary.TryGetBlueprint<BlueprintAbility>(TurnChannelFixture.ScopedWrapper);
+                row["spareHealRootRegistered"] = spare != null;
+                row["spareHealRootLearned"] = spare != null && hero.Descriptor.Abilities.GetAbility(spare) != null;
+                row["spareHealRootGranted"] = spare != null && Blueprint<BlueprintFeature>(TurnChannelFixture.UnlistedPairSource)
+                    .GetComponents<AddFacts>().Any(grant => grant.Facts.Contains(spare));
+                if (spare == null || (bool)row["spareHealRootLearned"] || (bool)row["spareHealRootGranted"])
+                    problems.Add("The declared spare heal root was not a registered but ungranted wrapper.");
+            }
             if (layout == "provider-v13-unlisted-api-harm-gate-read")
             {
                 foreach (var step in ReadSharedPinAfterHarmGate(hero, pin?.Ability, contract.Pool, contract.Identity, contract.Parent, row))

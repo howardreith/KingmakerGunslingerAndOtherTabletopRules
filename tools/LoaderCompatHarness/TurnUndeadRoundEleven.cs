@@ -72,6 +72,7 @@ namespace KmgLoaderCompatHarness
                 case "provider-v25-unlisted-base-required-secondary-wrappers":
                 case "provider-v25-unlisted-base-donor-named-secondary-wrappers":
                 case "provider-v26-unlisted-with-unowned-wrapper-declaration":
+                case "provider-v27-unlisted-unowned-original-parent":
                 case "provider-v26-unlisted-public-base-wrapper":
                 case "provider-v24-spirit-warden-reparented-wrapper":
                 case "provider-v23-reparented-wrapper-before-public-with-direct":
@@ -141,6 +142,13 @@ namespace KmgLoaderCompatHarness
                 case "provider-v26-unlisted-rewritten-read":
                 case "provider-v25-unlisted-retired-slot-spare-root-read":
                 case "provider-v25-unlisted-direct-only-verified-pair-read":
+                case "provider-v27-unlisted-spare-heal-root":
+                case "provider-v27-unlisted-rejected-spender":
+                case "provider-v27-unlisted-retired-both-public":
+                case "provider-v27-unlisted-fresh-independent-write":
+                case "provider-v27-unlisted-fresh-independent-read":
+                case "provider-v27-unlisted-original-only-pair":
+                case "provider-v27-unlisted-pair-with-unowned-public":
                     InstallRoundElevenPair(__instance);
                     break;
                 case "provider-v11-extra-write":
@@ -226,7 +234,8 @@ namespace KmgLoaderCompatHarness
 
             bool unownedPaired = roundElevenMode == "provider-v22-wrapper-on-unowned-paired-feature";
             bool unownedDeclaration = unownedPaired || roundElevenMode == "provider-v21-wrapper-also-declared-by-unowned-feature" ||
-                roundElevenMode == "provider-v26-unlisted-with-unowned-wrapper-declaration";
+                roundElevenMode == "provider-v26-unlisted-with-unowned-wrapper-declaration" ||
+                roundElevenMode == "provider-v27-unlisted-unowned-original-parent";
             if (unlisted || spiritWarden || unownedDeclaration || roundElevenMode == "provider-v19-moved-named-wrapper-keeps-public-parent" ||
                 roundElevenMode.StartsWith("provider-v20-reparented-wrapper", StringComparison.Ordinal) ||
                 roundElevenMode == "provider-v23-reparented-wrapper-before-public-with-direct")
@@ -238,7 +247,8 @@ namespace KmgLoaderCompatHarness
                 var source = AddGrant(library, TwoWrappersGrant, template, roots);
                 AppendRegistryEntry(original, heal, wrapper, source, permission);
                 var publicFact = Add(library, ScriptableObject.CreateInstance<BlueprintFeature>(), PublicDirectPermission);
-                if (unlisted || spiritWarden || roundElevenMode == "provider-v23-reparented-wrapper-before-public-with-direct")
+                if (unlisted && roundElevenMode != "provider-v27-unlisted-unowned-original-parent" ||
+                    spiritWarden || roundElevenMode == "provider-v23-reparented-wrapper-before-public-with-direct")
                     heal.Parent = replacement;
                 RegisterProviderWithRequirements(source, heal, publicFact);
                 GrantFixturePool(source, pool);
@@ -317,7 +327,8 @@ namespace KmgLoaderCompatHarness
             selection == "provider-v25-unlisted-base-required-secondary-wrappers" ||
             selection == "provider-v25-unlisted-base-donor-named-secondary-wrappers" ||
             selection == "provider-v26-unlisted-with-unowned-wrapper-declaration" ||
-            selection == "provider-v26-unlisted-public-base-wrapper";
+            selection == "provider-v26-unlisted-public-base-wrapper" ||
+            selection == "provider-v27-unlisted-unowned-original-parent";
 
         internal static string UnlistedLayout(string selection)
         {
@@ -326,13 +337,18 @@ namespace KmgLoaderCompatHarness
                 case "provider-v25-unlisted-shared-wrapper-verified-pair-read":
                 case "provider-v25-unlisted-ambiguous-independent-read":
                 case "provider-v26-unlisted-broken-harm-payment-read":
+                case "provider-v27-unlisted-spare-heal-root":
+                case "provider-v27-unlisted-rejected-spender":
                 case "provider-v26-unlisted-archive-rewrite":
                 case "provider-v26-unlisted-rewritten-read":
                     return "provider-v19-unlisted-shared-wrapper-third-registry-gate-read";
                 case "provider-v25-unlisted-co-granted-wrapper-verified-pair-read":
+                case "provider-v27-unlisted-fresh-independent-write":
+                case "provider-v27-unlisted-fresh-independent-read":
                     return "provider-v21-unlisted-co-granted-native-wrapper-third-read";
                 case "provider-v25-unlisted-retired-slot-spare-root-read":
                 case "provider-v26-unlisted-retired-third-public-read":
+                case "provider-v27-unlisted-retired-both-public":
                     return "provider-v24-unlisted-third-pin-read";
                 case "provider-v25-unlisted-direct-only-verified-pair-read":
                     return "provider-v24-unlisted-direct-only-dormant-read";
@@ -366,14 +382,36 @@ namespace KmgLoaderCompatHarness
                 selected == "provider-v25-unlisted-retired-slot-spare-root-read" ||
                 selected == "provider-v25-unlisted-direct-only-verified-pair-read" ||
                 selected == "provider-v26-unlisted-broken-harm-payment-read" ||
-                selected == "provider-v26-unlisted-retired-third-public-read")
+                selected == "provider-v26-unlisted-retired-third-public-read" ||
+                selected == "provider-v27-unlisted-rejected-spender" ||
+                selected == "provider-v27-unlisted-retired-both-public")
                 RegisterFixtureCounterparts(harm, heal);
             if (selected == "provider-v25-unlisted-retired-slot-spare-root-read" ||
-                selected == "provider-v26-unlisted-retired-third-public-read")
+                selected == "provider-v26-unlisted-retired-third-public-read" ||
+                selected == "provider-v27-unlisted-spare-heal-root" ||
+                selected == "provider-v27-unlisted-retired-both-public")
             {
                 var old = CloneWrapper(library, heal.Parent, heal, ScopedWrapper);
                 var row = FindCotwEntry(CotwRegistry(), heal, "PositiveHeal");
                 EntryField(row, "base_ability").SetValue(row, old);
+            }
+            if (selected == "provider-v27-unlisted-original-only-pair" || selected == "provider-v27-unlisted-pair-with-unowned-public")
+            {
+                var unownedSecondary = AddGrant(library, UnownedHarmGrant, source, heal.Parent);
+                GrantFixturePool(unownedSecondary, heal.GetComponent<AbilityResourceLogic>().RequiredResource);
+                AddIndependentRegistryDonor(library, UnlistedPairHarm, UnownedHarmGrant, UnlistedIndependent,
+                    ThirdPermission, wrapped: true, wrapperPermission: true);
+                var third = (BlueprintAbility)library.BlueprintsByAssetId[UnlistedIndependent];
+                var row = FindCotwEntry(CotwRegistry(), third, "PositiveHarm");
+                EntryField(row, "parent_feature").SetValue(row, unownedSecondary);
+                var harmRequirement = Add(library, ScriptableObject.CreateInstance<BlueprintFeature>(), HarmRegistryPermission);
+                AddChannelVisibilityRequirement(harm.Parent, harmRequirement);
+                if (selected == "provider-v27-unlisted-pair-with-unowned-public")
+                {
+                    var secondaryRequirement = Add(library, ScriptableObject.CreateInstance<BlueprintFeature>(), ReviewPermission);
+                    RegisterProviderWithRequirements(unownedSecondary, heal, secondaryRequirement);
+                }
+                return;
             }
             if (layout == "provider-v23-unlisted-api-secondary-wrapped-heal-read")
             {
@@ -458,12 +496,25 @@ namespace KmgLoaderCompatHarness
 
             if (selected == "provider-v26-unlisted-broken-harm-payment-read")
                 harm.ComponentsArray = harm.ComponentsArray.Where(component => !(component is AbilityResourceLogic)).ToArray();
-            if (selected == "provider-v26-unlisted-retired-third-public-read")
+            if (selected == "provider-v27-unlisted-rejected-spender")
+            {
+                var payment = harm.GetComponent<AbilityResourceLogic>();
+                payment.IsSpendResource = false;
+                payment.RequiredResource = ((BlueprintAbility)library.BlueprintsByAssetId[ClericHarm])
+                    .GetComponent<AbilityResourceLogic>().RequiredResource;
+            }
+            if (selected == "provider-v26-unlisted-retired-third-public-read" ||
+                selected == "provider-v27-unlisted-retired-both-public")
             {
                 var third = (BlueprintAbility)library.BlueprintsByAssetId[UnlistedIndependent];
                 var registry = CotwRegistry();
                 registry.Remove(FindCotwEntry(registry, third, "PositiveHarm"));
                 RegisterProvider(source, third);
+                if (selected == "provider-v27-unlisted-retired-both-public")
+                {
+                    registry.Remove(FindCotwEntry(registry, heal, "PositiveHeal"));
+                    RegisterProvider(source, heal);
+                }
             }
 
             if (mixedThird)
@@ -746,6 +797,7 @@ namespace KmgLoaderCompatHarness
                 case "provider-v25-unlisted-base-required-secondary-wrappers":
                 case "provider-v25-unlisted-base-donor-named-secondary-wrappers":
                 case "provider-v26-unlisted-with-unowned-wrapper-declaration":
+                case "provider-v27-unlisted-unowned-original-parent":
                 case "provider-v26-unlisted-public-base-wrapper":
                 case "provider-v24-spirit-warden-reparented-wrapper":
                 case "provider-v23-reparented-wrapper-before-public-with-direct":
@@ -756,12 +808,17 @@ namespace KmgLoaderCompatHarness
                 case "provider-v24-unlisted-third-pin-write": return WritePreviouslyOfferedThirdPin();
                 case "provider-v24-unlisted-third-pin-read":
                 case "provider-v25-unlisted-retired-slot-spare-root-read":
-                case "provider-v26-unlisted-retired-third-public-read": return ReadPreviouslyOfferedThirdPin();
+                case "provider-v26-unlisted-retired-third-public-read":
+                case "provider-v27-unlisted-retired-both-public": return ReadPreviouslyOfferedThirdPin();
                 case "provider-v24-unlisted-direct-only-dormant-read":
                 case "provider-v25-unlisted-direct-only-verified-pair-read": return ReadUnlistedDirectWithoutHealPin();
                 case "provider-v25-unlisted-ambiguous-independent-read": return ReadAmbiguousChannelsWithoutPair();
                 case "provider-v26-unlisted-archive-rewrite": return ReSaveArchivedPair();
                 case "provider-v26-unlisted-rewritten-read": return ReadReSavedArchivedPair();
+                case "provider-v27-unlisted-fresh-independent-write": return WriteFreshIndependentChannels();
+                case "provider-v27-unlisted-fresh-independent-read": return ReadFreshIndependentChannels();
+                case "provider-v27-unlisted-original-only-pair":
+                case "provider-v27-unlisted-pair-with-unowned-public": return ObserveUnaffectedOriginalPair();
                 default: return RoundEightProvider();
             }
         }

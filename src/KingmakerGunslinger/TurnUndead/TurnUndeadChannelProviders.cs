@@ -121,6 +121,7 @@ namespace KingmakerGunslinger.TurnUndead
             }
         }
         internal string ValidatedDonorGuid { get; set; }
+        internal BlueprintAbilityResource AdmittedPool { get; set; }
         internal string CapabilityDonorGuid { get; set; }
         internal bool PositiveHarm { get; set; }
         internal bool CotwBaseRegistration { get; set; }
@@ -377,7 +378,7 @@ namespace KingmakerGunslinger.TurnUndead
             representation = null;
             if (caster == null) return null;
             var ordinary = ArchivedOnly ? Enumerable.Empty<TurnUndeadChannelRoute>() : Representations;
-            var migrated = ArchivedAsHarm.Where(pair => pair.Recognized(caster))
+            var migrated = ArchivedAsHarm.Where(pair => pair.Allows(caster, menu))
                 .SelectMany(pair => pair.HealRoute.Representations);
             foreach (var path in ordinary.Concat(migrated))
             {
@@ -491,7 +492,18 @@ namespace KingmakerGunslinger.TurnUndead
     // native grants and matching feat-granted direct before associating its roles.
     internal sealed class TurnUndeadArchivedPair
     {
-        private readonly ConditionalWeakTable<UnitDescriptor, object> _owners = new ConditionalWeakTable<UnitDescriptor, object>();
+        // Dormant is only an inference result: native evidence of an older shared
+        // heal menu whose harm donor was not owned. Each load resolves it again.
+        internal enum Access { None, Wrapper, Capability, Dormant }
+
+        private sealed class Recognition
+        {
+            internal Access Scope;
+            internal bool DormantCandidate;
+        }
+
+        private readonly ConditionalWeakTable<UnitDescriptor, Recognition> _owners =
+            new ConditionalWeakTable<UnitDescriptor, Recognition>();
 
         internal TurnUndeadArchivedPair(BlueprintFeature source, BlueprintAbility harm, BlueprintAbility harmOrigin,
             BlueprintAbility heal, BlueprintAbility healOrigin, BlueprintAbilityResource pool)
@@ -528,34 +540,76 @@ namespace KingmakerGunslinger.TurnUndead
             route.ArchivedAsHeal.Add(this);
         }
 
-        internal bool Recognized(UnitDescriptor owner) => owner != null && _owners.TryGetValue(owner, out _);
+        internal Access RecognizedScope(UnitDescriptor owner) =>
+            owner != null && _owners.TryGetValue(owner, out var value) ? value.Scope : Access.None;
 
-        internal void Recognize(UnitDescriptor owner) => _owners.GetValue(owner, _ => new object());
+        internal bool Recognized(UnitDescriptor owner) => RecognizedScope(owner) != Access.None;
 
-        internal bool HasSavedMarker(Fact feat) =>
-            ReadField(feat, StateKey, nameof(TurnUndeadArchivedPairState.Preserved)) is bool preserved && preserved;
-
-        internal bool HasSavedDirect(Fact feat, HashSet<Ability> abilities)
+        internal bool Allows(UnitDescriptor owner, BlueprintAbility menu)
         {
-            string grant = "$KMG_TurnUndead_Grant_" + Harm.AssetGuid + "." + Pool.AssetGuid;
-            return ReadField(feat, grant, "m_AppliedFact") is Ability direct &&
-                direct.Blueprint == HarmRoute.Direct && direct.SourceItem == null && abilities.Contains(direct);
+            var scope = RecognizedScope(owner);
+            return scope == Access.Capability || scope == Access.Wrapper && menu == HealOrigin;
         }
 
-        internal bool HasSavedRoots(UnitDescriptor owner, HashSet<Ability> abilities)
+        internal void Recognize(UnitDescriptor owner, Access scope) =>
+            _owners.GetValue(owner, _ => new Recognition()).Scope = scope;
+
+        internal bool IsDormantCandidate(UnitDescriptor owner) =>
+            owner != null && _owners.TryGetValue(owner, out var value) && value.DormantCandidate;
+
+        // The saved native evidence is fixed; current acquirability is not.
+        // Re-resolve it on every load rather than persisting either outcome.
+        internal Access ResolveDormant(UnitDescriptor owner)
         {
+            _owners.GetValue(owner, _ => new Recognition()).DormantCandidate = true;
+            return CanAcquireHarm(owner) ? Access.None : Access.Wrapper;
+        }
+
+        internal bool? ReadPreviousMarker(Fact feat) => ReadField(feat, StateKey, "Preserved") as bool?;
+
+        private bool HasGrant(Fact feat, HashSet<Ability> abilities, BlueprintAbility donor)
+        {
+            string grant = "$KMG_TurnUndead_Grant_" + donor.AssetGuid + "." + Pool.AssetGuid;
+            return ReadField(feat, grant, "m_AppliedFact") is Ability direct &&
+                direct.Blueprint == (donor == Harm ? HarmRoute.Direct : HealRoute.Direct) &&
+                direct.SourceItem == null && abilities.Contains(direct);
+        }
+
+        internal Access InferOldScope(UnitDescriptor owner, Fact feat, HashSet<Ability> abilities)
+        {
+            if (!HasGrant(feat, abilities, Harm) || HasGrant(feat, abilities, Heal)) return Access.None;
             var native = owner.GetFact(Source);
-            if (native == null || native.SourceItem != null) return false;
+            if (native == null || native.SourceItem != null) return Access.None;
             var saved = Source.GetComponents<AddFacts>().SelectMany(add =>
                 (ReadField(native, add.name, "m_AppliedFacts") as IEnumerable<Fact> ?? Enumerable.Empty<Fact>())
                     .OfType<Ability>()).Where(ability => ability.SourceItem == null && abilities.Contains(ability)).ToArray();
-            return saved.Any(ability => ability.Blueprint == HarmOrigin) &&
-                saved.Any(ability => ability.Blueprint == HealOrigin);
+            if (!saved.Any(ability => ability.Blueprint == HealOrigin)) return Access.None;
+            if (saved.Any(ability => ability.Blueprint == HarmOrigin)) return Access.Capability;
+            // An older shared menu can survive only while this owner has no usable
+            // acquisition of its harm donor; ResolveDormant decides that per load.
+            return Access.Dormant;
         }
+
+        // Read before native PostLoad replaces granted facts: the owned source
+        // and declared requirements decide whether a live acquisition exists.
+        private bool CanAcquireHarm(UnitDescriptor owner) => !HarmRoute.ArchivedOnly &&
+            HarmRoute.Representations.Any(path => path.Donor == Harm && path.RequiredFacts.All(owner.HasFact) &&
+                owner.GetFact(path.Source) is Fact grant && grant.SourceItem == null);
 
         private static readonly FieldInfo SavedComponents = AccessTools.Field(typeof(Fact), "m_ComponentsData");
 
-        private static object ReadField(Fact fact, string name, string member)
+        // A saved Turn feat with grant components predates the current format
+        // only when the format component itself is absent from its saved data.
+        internal static bool HasSavedTurnState(Fact feat)
+        {
+            if (!(SavedComponents?.GetValue(feat) is IEnumerable entries)) return false;
+            foreach (object entry in entries)
+                if (entry.GetType().GetField("ComponentName")?.GetValue(entry) is string name &&
+                    name.StartsWith("$KMG_TurnUndead_Grant_", StringComparison.Ordinal)) return true;
+            return false;
+        }
+
+        internal static object ReadField(Fact fact, string name, string member)
         {
             if (!(SavedComponents?.GetValue(fact) is IEnumerable entries)) return null;
             foreach (object entry in entries)
@@ -568,20 +622,49 @@ namespace KingmakerGunslinger.TurnUndead
         }
     }
 
-    internal sealed class TurnUndeadArchivedPairState : OwnedGameLogicComponent<UnitDescriptor>
+    internal sealed class TurnUndeadArchiveState : OwnedGameLogicComponent<UnitDescriptor>
     {
-        [SerializeField]
-        private string _stateKey;
-        [JsonProperty]
-        internal bool Preserved;
+        internal const string ComponentName = "$KMG_TurnUndead_GrantFormat";
+        internal const string CurrentFormat = "verified-acquisitions-v1";
+        [JsonProperty] internal string Format;
+        [JsonProperty] internal string CapabilityPairs;
+        [JsonProperty] internal string WrapperPairs;
 
-        internal string StateKey => _stateKey;
+        // A loaded legacy feat whose inference did not run keeps its native
+        // evidence available to a later load instead of becoming current-format.
+        // Keyed by the loaded fact: a later new acquisition is stamped normally.
+        private static readonly ConditionalWeakTable<Fact, object> UnevaluatedLegacy =
+            new ConditionalWeakTable<Fact, object>();
 
-        internal void Configure(string key)
+        internal static void MarkUnevaluated(Fact feat) => UnevaluatedLegacy.GetValue(feat, _ => new object());
+
+        internal static bool IsUnevaluated(Fact feat) => feat != null && UnevaluatedLegacy.TryGetValue(feat, out _);
+
+        public override void OnFactActivate()
         {
-            name = key;
-            _stateKey = key;
+            if (!IsUnevaluated(Fact)) Format = CurrentFormat;
         }
+
+        internal static string[] ReadKeys(object value) =>
+            (value as string ?? string.Empty).Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries);
+
+        internal void Save(UnitDescriptor owner, IEnumerable<TurnUndeadArchivedPair> pairs)
+        {
+            if (IsUnevaluated(Fact))
+            {
+                Format = null;
+                return;
+            }
+            Format = CurrentFormat;
+            var recognized = pairs.ToArray();
+            CapabilityPairs = WriteKeys(CapabilityPairs, recognized.Where(pair =>
+                pair.RecognizedScope(owner) == TurnUndeadArchivedPair.Access.Capability));
+            // WrapperPairs records dormant candidates, whatever this load resolved.
+            WrapperPairs = WriteKeys(WrapperPairs, recognized.Where(pair => pair.IsDormantCandidate(owner)));
+        }
+
+        private static string WriteKeys(string previous, IEnumerable<TurnUndeadArchivedPair> pairs) =>
+            string.Join(",", ReadKeys(previous).Concat(pairs.Select(pair => pair.StateKey)).Distinct());
     }
 
     [HarmonyPatch(typeof(UnitDescriptor), nameof(UnitDescriptor.PostLoad))]
@@ -590,26 +673,68 @@ namespace KingmakerGunslinger.TurnUndead
         private static void Prefix(UnitDescriptor __instance)
         {
             var set = TurnUndeadModule.Blueprints;
-            if (set == null || set.ArchivedPairs.Count == 0) return;
+            if (set == null) return;
+            object format = null;
+            Fact feat = null;
             try
             {
-                if (!(__instance.GetFact(set.Feat) is Fact feat) || feat.SourceItem != null) return;
-                var abilities = new HashSet<Ability>(__instance.Abilities.Enumerable);
-                var owned = set.ArchivedPairs.Where(pair => pair.HasSavedDirect(feat, abilities)).ToArray();
-                var witnessed = set.ArchivedPairs.Where(pair => pair.HasSavedMarker(feat) ||
-                    (owned.Contains(pair) && !owned.Any(other => other.Harm != pair.Harm &&
-                        other.Heal == pair.Heal && other.Pool == pair.Pool) && pair.HasSavedRoots(__instance, abilities))).ToArray();
-                foreach (var pair in witnessed)
+                feat = __instance.GetFact(set.Feat) as Fact;
+                if (feat == null || feat.SourceItem != null) return;
+                string component = TurnUndeadArchiveState.ComponentName;
+                format = TurnUndeadArchivedPair.ReadField(feat, component, nameof(TurnUndeadArchiveState.Format));
+                // Components are not yet instantiated on a deserialized fact here.
+                if (format == null && set.Feat.GetComponent<TurnUndeadArchiveState>() != null &&
+                    TurnUndeadArchivedPair.HasSavedTurnState(feat) && set.ArchivedPairs.Count == 0)
                 {
-                    if (witnessed.Count(other => other.Pool == pair.Pool &&
-                        (other.Harm == pair.Harm || other.Heal == pair.Heal)) != 1) continue;
-                    pair.Recognize(__instance);
+                    TurnUndeadArchiveState.MarkUnevaluated(feat);
+                    return;
+                }
+                if (set.ArchivedPairs.Count == 0) return;
+                var capabilities = TurnUndeadArchiveState.ReadKeys(
+                    TurnUndeadArchivedPair.ReadField(feat, component, nameof(TurnUndeadArchiveState.CapabilityPairs)));
+                var wrappers = TurnUndeadArchiveState.ReadKeys(
+                    TurnUndeadArchivedPair.ReadField(feat, component, nameof(TurnUndeadArchiveState.WrapperPairs)));
+                var abilities = new HashSet<Ability>(__instance.Abilities.Enumerable);
+
+                TurnUndeadArchivedPair.Access ReadScope(TurnUndeadArchivedPair pair)
+                {
+                    if (format != null)
+                    {
+                        if (!Equals(format, TurnUndeadArchiveState.CurrentFormat)) return TurnUndeadArchivedPair.Access.None;
+                        if (capabilities.Contains(pair.StateKey)) return TurnUndeadArchivedPair.Access.Capability;
+                        return wrappers.Contains(pair.StateKey) ? TurnUndeadArchivedPair.Access.Dormant
+                            : TurnUndeadArchivedPair.Access.None;
+                    }
+                    var previous = pair.ReadPreviousMarker(feat);
+                    if (previous.HasValue)
+                        return previous.Value ? TurnUndeadArchivedPair.Access.Capability : TurnUndeadArchivedPair.Access.None;
+                    return pair.InferOldScope(__instance, feat, abilities);
+                }
+
+                TurnUndeadArchivedPair.Access Resolve(TurnUndeadArchivedPair pair)
+                {
+                    var scope = ReadScope(pair);
+                    return scope == TurnUndeadArchivedPair.Access.Dormant ? pair.ResolveDormant(__instance) : scope;
+                }
+
+                var witnessed = set.ArchivedPairs.Select(pair => (Pair: pair, Scope: Resolve(pair)))
+                    .Where(entry => entry.Scope != TurnUndeadArchivedPair.Access.None).ToArray();
+                foreach (var entry in witnessed)
+                {
+                    var pair = entry.Pair;
+                    // The same harm/heal association can be archived on several heal
+                    // wrappers. Only a different counterpart makes it ambiguous.
+                    if (witnessed.Where(other => other.Pair.Pool == pair.Pool &&
+                            (other.Pair.Harm == pair.Harm || other.Pair.Heal == pair.Heal))
+                        .Select(other => (other.Pair.Harm, other.Pair.Heal)).Distinct().Count() != 1) continue;
+                    pair.Recognize(__instance, entry.Scope);
                     TurnUndeadDiagnostics.Info("provider.archived-pair-restored", "harm=" + pair.Harm.AssetGuid +
-                        ";heal=" + pair.Heal.AssetGuid + ";pool=" + pair.Pool.AssetGuid);
+                        ";heal=" + pair.Heal.AssetGuid + ";pool=" + pair.Pool.AssetGuid + ";scope=" + entry.Scope);
                 }
             }
             catch (Exception exception)
             {
+                if (format == null && feat != null) TurnUndeadArchiveState.MarkUnevaluated(feat);
                 TurnUndeadDiagnostics.Warning("provider.archived-pair-unavailable", exception.GetType().Name + ": " + exception.Message);
             }
         }
@@ -617,12 +742,11 @@ namespace KingmakerGunslinger.TurnUndead
         private static void Postfix(UnitDescriptor __instance)
         {
             var set = TurnUndeadModule.Blueprints;
-            if (set == null || set.ArchivedPairs.Count == 0) return;
+            if (set == null) return;
             try
             {
                 if (!(__instance.GetFact(set.Feat) is Fact feat)) return;
-                foreach (var marker in feat.SelectComponents<TurnUndeadArchivedPairState>())
-                    marker.Preserved = set.ArchivedPairs.Any(pair => pair.StateKey == marker.StateKey && pair.Recognized(__instance));
+                feat.SelectComponents<TurnUndeadArchiveState>().SingleOrDefault()?.Save(__instance, set.ArchivedPairs);
             }
             catch (Exception exception)
             {
@@ -712,9 +836,9 @@ namespace KingmakerGunslinger.TurnUndead
             return index >= 0 && implementation.TargetMethods[index].DeclaringType != typeof(AbilityResourceLogic);
         }
 
-        public string GetReason() => RetiredMenuOrigin == null
-            ? "Requires this positive channel and permission to use it."
-            : "The saved channel menu no longer grants this action.";
+        public string GetReason() => Route == null && RetiredMenuOrigin != null
+            ? "The saved channel menu no longer grants this action."
+            : "Requires this positive channel and permission to use it.";
     }
 
     [HarmonyPatch(typeof(MechanicActionBarSlotAbility), nameof(MechanicActionBarSlotAbility.IsBad))]
@@ -737,7 +861,7 @@ namespace KingmakerGunslinger.TurnUndead
             AbilityData rebound = null;
             if (access.Route != null && access.Action == action.Blueprint && action.Fact?.Active == false)
                 rebound = access.Route.RebindPin(action);
-            else if (access.RetiredMenuOrigin != null)
+            if (rebound == null && access.RetiredMenuOrigin != null)
             {
                 // Keep the original obsolete slot through replacement of its exact
                 // wrapper fact. The retired blueprint still has no route or payment.

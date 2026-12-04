@@ -492,12 +492,16 @@ namespace KmgLoaderCompatHarness
             var replacementGrant = owner.Descriptor.Abilities.GetAbility(replacement);
             var directGrant = owner.Descriptor.Abilities.GetAbility(heal);
             bool earlyParent = mode == "provider-v23-reparented-wrapper-before-public-with-direct";
-            bool reparented = unlisted || spiritWarden || earlyParent || mode.StartsWith("provider-v20-", StringComparison.Ordinal);
+            bool originalParentRetained = mode == "provider-v27-unlisted-unowned-original-parent";
+            bool reparentedBeforeRegister = unlisted && !originalParentRetained || spiritWarden || earlyParent;
+            bool reparented = reparentedBeforeRegister || mode.StartsWith("provider-v20-", StringComparison.Ordinal);
             bool expectDirect = earlyParent || mode == "provider-v20-reparented-wrapper-with-direct";
             var row = new JObject { ["publicWrapper"] = parent.AssetGuid, ["replacementWrapper"] = replacement.AssetGuid,
                 ["donorParent"] = heal.Parent.AssetGuid, ["directAcquired"] = directGrant != null,
                 ["oldWrapperRemoved"] = owner.Descriptor.Abilities.GetAbility(removed) == null,
-                ["reparentBeforeRegister"] = unlisted || spiritWarden || earlyParent, ["nativeDonor"] = heal.AssetGuid, ["pool"] = pool.AssetGuid };
+                ["reparentBeforeRegister"] = reparentedBeforeRegister,
+                ["donorParentIsPublicWrapper"] = heal.Parent == parent,
+                ["nativeDonor"] = heal.AssetGuid, ["pool"] = pool.AssetGuid };
             result["rejectedSibling"] = row;
             if (unlisted)
             {
@@ -509,7 +513,8 @@ namespace KmgLoaderCompatHarness
                     problems.Add("The secondary fixture acquired the corroborating base source or its unrelated requirement.");
             }
             if (mode == "provider-v21-wrapper-also-declared-by-unowned-feature" || mode == "provider-v22-wrapper-on-unowned-paired-feature" ||
-                mode == "provider-v26-unlisted-with-unowned-wrapper-declaration")
+                mode == "provider-v26-unlisted-with-unowned-wrapper-declaration" ||
+                mode == "provider-v27-unlisted-unowned-original-parent")
             {
                 var unrelated = Blueprint<BlueprintFeature>(TurnChannelFixture.UnownedHarmGrant);
                 row["unownedOtherFeature"] = unrelated.AssetGuid;
