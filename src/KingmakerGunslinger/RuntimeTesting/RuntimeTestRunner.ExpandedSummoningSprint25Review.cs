@@ -737,12 +737,42 @@ namespace KingmakerGunslinger.RuntimeTesting
             var before = queue?.ToArray();
             var controls = new List<UnitEntityData>();
             var controlEntriesWithdrawn = new HashSet<UnitEntityData>();
+            // While input is held, ordinary engine creator ticks can register these
+            // control-owned entries in the exact fixture scene. That registration is
+            // attributable to the control, not a cleanup loss of an unrelated entry.
+            var controlsRegisteredNatively = new HashSet<UnitEntityData>();
+            bool RegisteredInFixtureScene(UnitEntityData unit) => unit != null && unit.IsInState &&
+                ReferenceEquals(unit.HoldingState, fixture.Scene);
+            var priorKnownRegistration = fixture.KytonKnownControlRegistration;
+            fixture.KytonKnownControlRegistration = entry =>
+                (priorKnownRegistration?.Invoke(entry) ?? false) ||
+                (ReferenceEquals(entry.State, fixture.Scene) && entry.Entity is UnitEntityData unit &&
+                    controls.Any(control => ReferenceEquals(control, unit)) && RegisteredInFixtureScene(unit));
             bool SettleQueueControls()
             {
                 if (before == null) return false;
                 foreach (var control in controls.Where(unit => unit != null).ToArray())
                 {
-                    if (!CanUseKytonFixtureWorld(fixture) || control.IsInState) return false;
+                    if (!CanUseKytonFixtureWorld(fixture)) return false;
+                    if (control.IsInState || controlsRegisteredNatively.Contains(control))
+                    {
+                        if (!controlsRegisteredNatively.Contains(control))
+                        {
+                            if (!RegisteredInFixtureScene(control) ||
+                                queue.Any(entry => ReferenceEquals(entry.Entity, control))) return false;
+                            controlsRegisteredNatively.Add(control);
+                        }
+                        if (!control.Destroyed && !control.ShouldBeDestroyed)
+                        {
+                            if (!RegisteredInFixtureScene(control)) return false;
+                            control.Destroy();
+                        }
+                        if (!CanUseKytonFixtureWorld(fixture) || !TryTickKytonFixtureDestroyer(fixture) ||
+                            !control.Destroyed || control.IsInState || ContainsReference(fixture.AllUnits, control) ||
+                            control.View != null) return false;
+                        controls.Remove(control);
+                        continue;
+                    }
                     if (!controlEntriesWithdrawn.Contains(control))
                     {
                         var entries = queue.Where(entry => ReferenceEquals(entry.Entity, control) &&
@@ -755,9 +785,13 @@ namespace KingmakerGunslinger.RuntimeTesting
                     controls.Remove(control);
                 }
                 if (!queue.SequenceEqual(before)) return false;
-                Sprint25Check("kyton-queued-outdoor-controls-retired", controlEntriesWithdrawn.Count == 2, new JObject {
-                    ["controlCount"] = controlEntriesWithdrawn.Count, ["intakeQueuePreserved"] = true },
-                    "The independently owned queue controls were withdrawn after the outdoor rollback was measured.");
+                Sprint25Check("kyton-queued-outdoor-controls-retired",
+                    controlEntriesWithdrawn.Count + controlsRegisteredNatively.Count == 2 &&
+                    !controlEntriesWithdrawn.Overlaps(controlsRegisteredNatively), new JObject {
+                    ["controlCount"] = controlEntriesWithdrawn.Count + controlsRegisteredNatively.Count,
+                    ["withdrawnFromQueue"] = controlEntriesWithdrawn.Count,
+                    ["registeredByEngineThenRetired"] = controlsRegisteredNatively.Count, ["intakeQueuePreserved"] = true },
+                    "The independently owned queue controls were withdrawn, or retired after native registration, once the outdoor rollback was measured.");
                 return true;
             }
             fixture.KytonSettleQueueControls = SettleQueueControls;
@@ -1578,6 +1612,14 @@ namespace KingmakerGunslinger.RuntimeTesting
                 return recovered;
             }
             fixture.KytonSettleResidualControl = ReleaseResidualAcquisition;
+            // An ordinary engine creator tick can register this control's own queued
+            // caster while input is held. Account only that exact native registration.
+            var priorKnownRegistration = fixture.KytonKnownControlRegistration;
+            fixture.KytonKnownControlRegistration = entry =>
+                (priorKnownRegistration?.Invoke(entry) ?? false) ||
+                (unrelatedCaster != null && ReferenceEquals(entry.Entity, unrelatedCaster) &&
+                    ReferenceEquals(entry.State, fixture.Scene) && unrelatedCaster.IsInState &&
+                    ReferenceEquals(unrelatedCaster.HoldingState, fixture.Scene));
             try
             {
                 RequireKytonFixtureSetup(fixture, "before residual registration");

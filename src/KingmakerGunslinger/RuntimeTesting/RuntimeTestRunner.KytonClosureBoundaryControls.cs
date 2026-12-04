@@ -798,11 +798,22 @@ namespace KingmakerGunslinger.RuntimeTesting
                             try
                             {
                                 if (registeredRetirement)
-                                    ObserveKytonIndependentSummonDestroy(fixture, independent, () =>
+                                {
+                                    bool returnObserved = ObserveKytonIndependentSummonDestroy(fixture, independent, () =>
                                     {
                                         independentRetirementReturns++;
                                         retirementInterrupted = true;
                                     });
+                                    if (!returnObserved)
+                                    {
+                                        // Record the missed injection, then let the ordinary retirement settle.
+                                        Sprint25Check("kyton-independent-summon-destroy-held", false,
+                                            new JObject { ["nativeDestroyReturnObserved"] = false,
+                                                ["destroyRequested"] = independent.ShouldBeDestroyed || independent.Destroyed },
+                                            "The actual registered summon Destroy return transfers input through the recovery poll.");
+                                        retirementInterrupted = true;
+                                    }
+                                }
                                 else independent.Destroy();
                             }
                             finally { independentRetirementRequested = independent.ShouldBeDestroyed || independent.Destroyed; }
@@ -882,7 +893,7 @@ namespace KingmakerGunslinger.RuntimeTesting
             }
         }
 
-        private void ObserveKytonIndependentSummonDestroy(ExpandedSummoningCorrectionFixture fixture,
+        private bool ObserveKytonIndependentSummonDestroy(ExpandedSummoningCorrectionFixture fixture,
             UnitEntityData independent, Action returned)
         {
             var game = fixture.IntakeGame;
@@ -913,16 +924,31 @@ namespace KingmakerGunslinger.RuntimeTesting
                     }
                 };
             };
+            bool postfixObserved = false;
+            var observe = _kytonResidualMarked;
+            _kytonResidualMarked = unit =>
+            {
+                if (ReferenceEquals(unit, independent)) postfixObserved = true;
+                observe(unit);
+            };
             try
             {
                 hook.Patch(nativeDestroy, null, new HarmonyMethod(observer), null);
-                independent.Destroy();
+                // EntityDataBase.Destroy only sets a flag; a direct call compiled
+                // before the hook can be inlined and bypass the postfix. Enter the
+                // patched native method itself so its actual return is observed.
+                try { nativeDestroy.Invoke(independent, null); }
+                catch (TargetInvocationException wrapped) when (wrapped.InnerException != null)
+                {
+                    System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(wrapped.InnerException).Throw();
+                }
             }
             finally
             {
                 _kytonResidualMarked = null;
                 hook.Unpatch(nativeDestroy, HarmonyPatchType.Postfix, hook.Id);
             }
+            return postfixObserved;
         }
 
         private Action _kytonReleaseSetupObserver;
@@ -933,6 +959,10 @@ namespace KingmakerGunslinger.RuntimeTesting
         private static void KytonSetupSettingEntered(object __instance) => _kytonSetupSettingEntered?.Invoke(__instance);
 
         private Action _kytonReleasePlacementGrid;
+        private static Action _kytonPlacementMoveEntered;
+        private static Action _kytonPlacementMoveReturned;
+        private static void KytonPlacementMoveEntered() => _kytonPlacementMoveEntered?.Invoke();
+        private static void KytonPlacementMoveReturned() => _kytonPlacementMoveReturned?.Invoke();
         private UnitEntityData ObserveKytonPlacement(ExpandedSummoningCorrectionFixture fixture, Func<UnitEntityData> cast,
             UnitEntityData exactPresentationActor = null)
         {
@@ -955,6 +985,52 @@ namespace KingmakerGunslinger.RuntimeTesting
             string refusal = null;
             int expectedCount = -1;
             float orientationBefore = 0;
+            // The native UnitMoveController re-files every awake unit into the
+            // current InteractiveObjectGrid on each controller tick, so a held
+            // replacement grid fills from engine progression alone. Attribute
+            // each grid change: engine controller ticks outside request dispatch
+            // are ordinary progression; any change between them, or a controller
+            // tick entered from request dispatch, is a request-attributable write.
+            var moveTick = typeof(Kingmaker.Controllers.Units.UnitMoveController).GetMethod(
+                nameof(Kingmaker.Controllers.Units.UnitMoveController.Tick), Type.EmptyTypes);
+            var movePrefix = typeof(RuntimeTestRunner).GetMethod(nameof(KytonPlacementMoveEntered),
+                BindingFlags.Static | BindingFlags.NonPublic);
+            var movePostfix = typeof(RuntimeTestRunner).GetMethod(nameof(KytonPlacementMoveReturned),
+                BindingFlags.Static | BindingFlags.NonPublic);
+            if (moveTick == null || movePrefix == null || movePostfix == null)
+                throw new MissingMethodException("Exact native unit movement grid boundary");
+            var gridHook = HarmonyInstance.Create("KMG.KytonPlacementGridWrites." + _request.RunId);
+            bool gridObserved = false;
+            int engineMoveTicks = 0, requestMoveTicks = 0, nonEngineGridWrites = 0;
+            string lastGridState = null;
+            string GridState()
+            {
+                var cells = new List<string>();
+                foreach (System.Collections.DictionaryEntry entry in entries)
+                {
+                    var position = entry.Value;
+                    var type = position?.GetType();
+                    object row = type?.GetField("Row", Cleanup2Fields)?.GetValue(position);
+                    object col = type?.GetField("Col", Cleanup2Fields)?.GetValue(position);
+                    cells.Add(System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(entry.Key) + ":" + row + ":" + col);
+                }
+                cells.Sort(StringComparer.Ordinal);
+                return string.Join("|", cells.ToArray());
+            }
+            void NoteOutsideEngine()
+            {
+                string state = GridState();
+                if (!string.Equals(state, lastGridState, StringComparison.Ordinal)) nonEngineGridWrites++;
+                lastGridState = state;
+            }
+            void ReleaseGridObserver()
+            {
+                _kytonPlacementMoveEntered = null;
+                _kytonPlacementMoveReturned = null;
+                if (!gridObserved) return;
+                gridObserved = false;
+                gridHook.Unpatch(moveTick, HarmonyPatchType.All, gridHook.Id);
+            }
 
             _kytonSetupActorReturned = actor =>
             {
@@ -964,12 +1040,29 @@ namespace KingmakerGunslinger.RuntimeTesting
                 acquired = actor;
                 orientationBefore = actor.Orientation;
                 expectedCount = entries.Count;
+                lastGridState = GridState();
+                _kytonPlacementMoveEntered = () =>
+                {
+                    if (_kytonNativeProfileDispatch) requestMoveTicks++;
+                    NoteOutsideEngine();
+                };
+                _kytonPlacementMoveReturned = () =>
+                {
+                    if (!_kytonNativeProfileDispatch) engineMoveTicks++;
+                    lastGridState = GridState();
+                };
+                gridHook.Patch(moveTick, new HarmonyMethod(movePrefix), new HarmonyMethod(movePostfix), null);
+                gridObserved = true;
                 _kytonReleasePlacementGrid = () =>
                 {
-                    if (!ReferenceEquals(area.InteractiveObjectGrid, replacementGrid))
-                        throw new InvalidOperationException("The replacement placement grid no longer belongs to this control.");
-                    area.InteractiveObjectGrid = originalGrid;
-                    _kytonReleasePlacementGrid = null;
+                    try { ReleaseGridObserver(); }
+                    finally
+                    {
+                        if (!ReferenceEquals(area.InteractiveObjectGrid, replacementGrid))
+                            throw new InvalidOperationException("The replacement placement grid no longer belongs to this control.");
+                        area.InteractiveObjectGrid = originalGrid;
+                        _kytonReleasePlacementGrid = null;
+                    }
                 };
                 area.InteractiveObjectGrid = replacementGrid;
             };
@@ -998,16 +1091,27 @@ namespace KingmakerGunslinger.RuntimeTesting
                                 bool orientationUnchanged = acquired != null && Mathf.Approximately(acquired.Orientation, orientationBefore);
                                 bool actorRetained = acquired != null && !acquired.Destroyed &&
                                     fixture.Created.Any(unit => ReferenceEquals(unit, acquired));
+                                bool observedThroughPoll = gridObserved &&
+                                    gridHook.GetPatchInfo(moveTick)?.Prefixes.Any(patch => patch.owner == gridHook.Id) == true &&
+                                    gridHook.GetPatchInfo(moveTick)?.Postfixes.Any(patch => patch.owner == gridHook.Id) == true;
+                                // The final interval since the last engine tick is request-attributable too.
+                                if (observedThroughPoll) NoteOutsideEngine();
                                 Sprint25Check("kyton-placement-grid-custody",
-                                    actorRetained && refusal != null && replacementHeld && entries.Count == expectedCount &&
-                                    !entries.Contains(acquired) && orientationUnchanged && KytonResetEntries() == 0,
+                                    actorRetained && refusal != null && replacementHeld && expectedCount == 0 &&
+                                    observedThroughPoll && nonEngineGridWrites == 0 && requestMoveTicks == 0 &&
+                                    orientationUnchanged && KytonResetEntries() == 0,
                                     new JObject { ["exactAcquiredActor"] = acquired?.UniqueId,
                                         ["ordinaryPostCastPresentation"] = exactPresentationActor != null,
                                         ["replacementStillInstalledThroughPoll"] = replacementHeld,
                                         ["replacementEntriesBefore"] = expectedCount, ["replacementEntriesAfter"] = entries.Count,
+                                        ["gridWriteObserverLiveThroughPoll"] = observedThroughPoll,
+                                        ["engineMovementTicksWhileHeld"] = engineMoveTicks,
+                                        ["requestDrivenMovementTicksWhileHeld"] = requestMoveTicks,
+                                        ["requestAttributableGridWrites"] = nonEngineGridWrites,
+                                        ["acquiredActorFiledByEngine"] = entries.Contains(acquired),
                                         ["actorRetainedForTeardown"] = actorRetained, ["orientationUnchanged"] = orientationUnchanged,
                                         ["nativeResetsWhileHeld"] = KytonResetEntries(), ["refusal"] = refusal },
-                                    "The replacement grid remains unchanged across the actual post-placement refusal, disposal and recovery poll.");
+                                    "Across the post-placement refusal, disposal and recovery poll, the replacement grid changes only inside engine movement ticks outside request dispatch.");
                             }
                             finally { _kytonReleasePlacementGrid?.Invoke(); }
                         };
