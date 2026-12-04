@@ -1,5 +1,16 @@
 # Original Lillend body
 
+## Tabletop follow-up Sprint 4 wing fit
+
+The current wing mesh uses wider inner vanes and closer layered coverts. The outer
+tips stay distinct. The revised mesh SHA-256 is
+`66afc04ba060089b4fee82c3ad02c8ca86cdfb6bf6cb53456c33cc828d98921d`.
+It uses the existing measured capture and documented exporter below. It retains
+the same UVs, albedo, index buffer, skin weights, bind names and tail data. The
+older hashes and results below identify the preceding revision.
+
+## Previous body revision
+
 Project-authored geometry and procedural paint, revised for the November 2026
 summoned-creature visual-overhaul review. The winged
 elven upper body and serpent lower body follow the printed
