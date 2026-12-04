@@ -664,3 +664,21 @@ This change applies the owner-supplied patch `Simplify Turn Undead tooltips and 
 **Retained failures.** Session `20261204T142621Z` on producer `c92e1fa2b6` passed five of six launches. The modified-tooltip launch failed its precondition, because the copied launch ran the installed-DC step first and that step leaves the feat on the main character. The `20261201T120507Z` order is now restored. Rerun `20261204T143951Z` in that order then failed the patch-supplied formula expectation. Master baseline `20261204T145456Z` (`6b0613e52`, package `9857d366…9692`, master harness) failed the same launch with "the displayed tooltip did not show the installed progression, statistic and payment wording". Its screenshot shows "Turn Undead (Cleric)", "Channel Energy Resource [5e2bba3e]", the parenthetical progression note, and a floating "Turn Undead (Cleric)" above the caster.
 
 **Not covered.** No gamepad UI was driven. That handler's coverage is the installed-prefix check plus the shared predicate. The complete domain suite, the compatibility matrix and the owner's copied-save trial were not run. Owner visual approval of the new wording remains separate.
+
+### Owner review corrections (2026-12-04)
+
+The owner's Pro review of `823a5dc34` accepted the Oracle wording and cast behavior. It raised two findings.
+
+| Finding | Correction and evidence |
+| --- | --- |
+| A third-party pool label such as "Beacon of Hope [984ee4f5]", or a bare resource GUID, reached the tooltip unchanged. | `TurnUndeadPoolLabelPolicy.Localized` now trims before comparing with the localization key. It removes a trailing bracketed identifier (8 to 36 hex digits, with or without dashes) and falls back for a bare GUID, dashed or not. `turn-undead.pool-labels` covers those inputs and readable names such as "Lantern of Dawn" and "Ki Pool [Monk]". The guarded external-pool launch still renders "Lantern Channel" and "Beacon of Hope". |
+| The general Oracle check depended on the player's floating-name setting. | `oracle-provider` now runs with floating names off and makes no display comparison. The new `oracle-cast-name-ui` scenario sets them to All and compares the Turn cast with the native Life Channel control. Both restore the previous setting and remove the observer patch in `finally`. The runner also restores and verifies the game-settings registry key. |
+
+**Validation.**
+- **Focused gate:** `Invoke-KmgGate.ps1 -Filter turn-undead` passed 26/26 in 29 s.
+- **Development candidate:** `81b6738ee`, package `ca2395784fc81f3ff144a523a94f7e2ef0843cf88675b5a915f35c747fd743d9`. Build-Local took 327 s. Two earlier attempts refused because a peer lab game was running, and they produced no package.
+- **Guarded session** `20261204T155109Z-owner-0.33.0-turn-undead-ui-cleanup-review`: passed 3/3 in 430 s, with verified restoration ([record](evidence/turn-undead/ui-cleanup-review-native.json)).
+  - With floating names off, the Oracle selected Turn and the cast spent 4 → 3 with a DC 14 Will save. Revelation loss and return still governed the action.
+  - With names on, nothing was drawn over the caster for Turn, while "Channel Positive Energy — Damage Undead" was drawn. The prefix was present on both handlers.
+
+The full compatibility matrix and the protected icon-catalog labels stay outside this change, as the review recommended.

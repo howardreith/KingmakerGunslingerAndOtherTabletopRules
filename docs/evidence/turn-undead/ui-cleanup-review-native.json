@@ -1,0 +1,88 @@
+{
+  "schemaVersion": 1,
+  "subject": "Turn Undead UI cleanup, owner Pro review corrections (PR #256)",
+  "session": "20261204T155109Z-owner-0.33.0-turn-undead-ui-cleanup-review",
+  "recipe": "turn-undead-ui-cleanup.json launches oracle-acquisition-and-cast, oracle-cast-name-ui and external-pool-labels",
+  "producer": "81b6738eec02883fde18199af507826914358c9c",
+  "packageSha256": "ca2395784fc81f3ff144a523a94f7e2ef0843cf88675b5a915f35c747fd743d9",
+  "dllSha256": "93e05efbc577ad878e3c4c8fc9cfa1cd4716c436c829b6c618d056276adf0ec0",
+  "harnessSha256": "25ff5bb0cb1882312e7809f16d6d80a32e08b35343c0f6136396302a50776205",
+  "build": {
+    "command": "Build-Local -DevelopmentPurpose turn-undead-ui-cleanup",
+    "selectedTests": "34 of 3280",
+    "wallSeconds": 327,
+    "refusedAttempts": [
+      "15:42Z and 15:44Z: a peer lab game was running; the builds refused at preflight or in the source-only test guard and produced no package"
+    ]
+  },
+  "verdict": "PASS 3/3",
+  "wallSeconds": 430,
+  "restoration": {
+    "transactionSucceeded": true,
+    "registryRestored": true,
+    "ownerInstallUnchanged": true,
+    "ownerSavesUnchanged": true
+  },
+  "oracleAcquisitionAndCast": {
+    "floatingNames": "None",
+    "title": "Turn Undead",
+    "description": "Spend 1 use of Life Channel. Undead within 30 feet must succeed at a Will save against DC 10 + half your effective channel level (rounded down) + your Charisma modifier or flee for 1 minute. Intelligent undead can save again each round to end the effect. With Selective Channel, only enemy undead are affected. This ability deals no damage and restores no hit points.",
+    "cast": {
+      "poolBefore": 4,
+      "poolAfter": 3,
+      "command": "Success",
+      "saves": [
+        {
+          "type": "Will",
+          "dc": 14,
+          "natural": 10,
+          "total": 13,
+          "passed": false
+        }
+      ]
+    },
+    "castNameObserved": false,
+    "revelationLossAndReturn": {
+      "lostAction": true,
+      "staleAvailable": false,
+      "returnedAction": true
+    }
+  },
+  "oracleCastNameUi": {
+    "floatingNames": "All",
+    "castName": {
+      "setting": "All",
+      "turnName": "Turn Undead",
+      "turnTexts": [],
+      "controlName": "Channel Positive Energy — Damage Undead",
+      "controlTexts": [
+        "Channel Positive Energy — Damage Undead"
+      ],
+      "controlCommand": "Success",
+      "productPrefixes": {
+        "CombatTextManager": true,
+        "OvertipsVM": true
+      }
+    },
+    "cast": {
+      "poolBefore": 4,
+      "poolAfter": 3,
+      "saves": [
+        {
+          "type": "Will",
+          "dc": 14,
+          "natural": 13,
+          "total": 16,
+          "passed": true
+        }
+      ]
+    }
+  },
+  "externalPools": {
+    "40d91cddb6814b4e9510e8d0bd9cc761": "Spend the required uses of Lantern Channel (cost can vary). Undead within 30 feet must succeed at a Will save against DC 10 + half your effective channel level (rounded down) + your Charisma modifier or flee for 1 minute. Intelligent undead can save again each round to end the effect. With Selective Channel, only enemy undead are affected. This ability deals no damage and restores no hit points.",
+    "690b4aad191644e992fdf0ccc215af09": "Spend the required uses of Beacon of Hope (cost can vary). Undead within 30 feet must succeed at a Will save against DC 10 + half your effective channel level (rounded down) + your Charisma modifier or flee for 1 minute. Intelligent undead can save again each round to end the effect. With Selective Channel, only enemy undead are affected. This ability deals no damage and restores no hit points."
+  },
+  "umm": {
+    "liveParamsXmlSha256BeforeAndAfter": "18c2d3c1d4fbbaeafb82914a72f226018dd9c90bc08c42e85f2407cb3506c88c"
+  }
+}
