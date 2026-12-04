@@ -561,9 +561,12 @@ namespace KingmakerGunslinger.DomainTests
             string source = File.ReadAllText(Path.Combine(Environment.CurrentDirectory,
                 "src", "KingmakerGunslinger", "RuntimeTesting",
                 "RuntimeTestRunner.ExpandedSummoningSprint25Review.cs"));
-            Assertions.Equal(2, CountOccurrences(source,
+            // Progress, final and the deferred Kyton recovery's final sprint32-review.json write.
+            Assertions.Equal(3, CountOccurrences(source,
                 "_sprint25Rows.ToString(Formatting.Indented)"),
-                "Progress and final evidence write the actual JArray, bypassing game serializer defaults.");
+                "Progress, final and deferred-recovery evidence write the actual JArray, bypassing game serializer defaults.");
+            Assertions.Equal(0, CountOccurrences(source, "SerializeObject(_sprint25Rows"),
+                "No evidence write routes the rows through the game serializer.");
             var rows = new JArray(new JObject { ["predicate"] = "native-rule",
                 ["passed"] = false, ["damage"] = new JArray(new JObject {
                     ["unit"] = "exact-owner", ["bonus"] = -3 }) });
