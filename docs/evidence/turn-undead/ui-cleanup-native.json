@@ -1,0 +1,182 @@
+{
+  "schemaVersion": 1,
+  "subject": "Turn Undead tooltip and cast-name cleanup (branch codex/turn-undead-ui-cleanup)",
+  "loaderProfile": "owner-0.33.0",
+  "ownerMods": [
+    "CallOfTheWild",
+    "RacesUnleashed",
+    "TweakOrTreat",
+    "ZFavoredClass"
+  ],
+  "session": "scripts/compatibility/loader-compat/sessions/turn-undead-ui-cleanup.json",
+  "final": {
+    "session": "20261204T145753Z-owner-0.33.0-turn-undead-ui-cleanup",
+    "producer": "ea59059f4a92927daa5548d3e7534b1ae4d3f587",
+    "packageSha256": "29d4f3cbb3f4455e710ca1a3e3bff405984a406bcedecaa4287e7403690b9da7",
+    "dllSha256": "d38c799ea4082ae1c508ddf04f4a43445b0ad663c8fde602893a87efcd20af31",
+    "harnessSha256": "cca59cea97307e19bebf1cf184147ea37d68534ac78ad117836b966138770e0f",
+    "verdict": "PASS 6/6 launches",
+    "wallSeconds": 749,
+    "restoration": {
+      "transactionSucceeded": true,
+      "registryRestored": true,
+      "ownerInstallUnchanged": true,
+      "ownerSavesUnchanged": true
+    },
+    "oracle": {
+      "title": "Turn Undead",
+      "description": "Spend 1 use of Life Channel. Undead within 30 feet must succeed at a Will save against DC 10 + half your effective channel level (rounded down) + your Charisma modifier or flee for 1 minute. Intelligent undead can save again each round to end the effect. With Selective Channel, only enemy undead are affected. This ability deals no damage and restores no hit points.",
+      "cast": {
+        "poolBefore": 4,
+        "poolAfter": 3,
+        "command": "Success",
+        "saves": [
+          {
+            "type": "Will",
+            "dc": 14,
+            "natural": 7,
+            "total": 10,
+            "passed": false
+          }
+        ]
+      },
+      "castName": {
+        "setting": "All",
+        "turnName": "Turn Undead",
+        "turnTexts": [],
+        "controlName": "Channel Positive Energy — Damage Undead",
+        "controlTexts": [
+          "Channel Positive Energy — Damage Undead"
+        ],
+        "controlCommand": "Success",
+        "productPrefixes": {
+          "CombatTextManager": true,
+          "OvertipsVM": true
+        }
+      },
+      "revelationLossAndReturn": {
+        "lostAction": true,
+        "staleAvailable": false,
+        "returnedAction": true
+      },
+      "screenshot": {
+        "file": "turn-oracle-life-cast.png",
+        "sha256": "2fb8483cdb5e1bd99fac47b30ec8f806d314823305a88e85817ed37455233bd7"
+      }
+    },
+    "externalPools": {
+      "40d91cddb6814b4e9510e8d0bd9cc761": {
+        "price": 2,
+        "tooltip": "Spend the required uses of Lantern Channel (cost can vary). Undead within 30 feet must succeed at a Will save against DC 10 + half your effective channel level (rounded down) + your Charisma modifier or flee for 1 minute. Intelligent undead can save again each round to end the effect. With Selective Channel, only enemy undead are affected. This ability deals no damage and restores no hit points."
+      },
+      "690b4aad191644e992fdf0ccc215af09": {
+        "price": 2,
+        "tooltip": "Spend the required uses of Beacon of Hope (cost can vary). Undead within 30 feet must succeed at a Will save against DC 10 + half your effective channel level (rounded down) + your Charisma modifier or flee for 1 minute. Intelligent undead can save again each round to end the effect. With Selective Channel, only enemy undead are affected. This ability deals no damage and restores no hit points."
+      }
+    },
+    "variableWarpriestRows": [
+      {
+        "name": "Turn Undead",
+        "description": "Spend the required uses of Warpriest Extra Channel (cost can vary). Undead within 30 feet must succeed at a Will save against DC 10 + half your effective channel level (rounded down) + your Wisdom modifier or flee for 1 minute. Intelligent undead can save again each round to end the effect. With Selective Channel, only enemy undead are affected. This ability deals no damage and restores no hit points.",
+        "cost": 2,
+        "pool": "8df1ddcf28974dfba7e5e40ab871b245"
+      },
+      {
+        "name": "Turn Undead",
+        "description": "Spend the required uses of Fervor (cost can vary). Undead within 30 feet must succeed at a Will save against DC 10 + half your effective channel level (rounded down) + your Wisdom modifier or flee for 1 minute. Intelligent undead can save again each round to end the effect. With Selective Channel, only enemy undead are affected. This ability deals no damage and restores no hit points.",
+        "cost": 3,
+        "pool": "db35f46a44d346c4a895b8caa0b9a5e2"
+      }
+    ],
+    "movedPaladinPool": {
+      "tooltip": "Spend 2 uses of Harbor Mercy Charge. Undead within 30 feet must succeed at a Will save against DC 10 + half your effective channel level (rounded down) + your Charisma modifier or flee for 1 minute. Intelligent undead can save again each round to end the effect. With Selective Channel, only enemy undead are affected. This ability deals no damage and restores no hit points."
+    },
+    "ordinaryClericTooltip": {
+      "rendered": "Spend 1 use of channel positive energy. Undead within 30 feet must succeed at a Will save against DC 10 + half your effective channel level (rounded down) + your Charisma modifier or flee for 1 minute. Intelligent undead can save again each round to end the effect. With Selective Channel, only enemy undead are affected. This ability deals no damage and restores no hit points.",
+      "uiCast": {
+        "result": "Success",
+        "poolBefore": 4,
+        "poolAfter": 3
+      },
+      "saveDcs": [
+        15
+      ],
+      "screenshot": {
+        "file": "turn-undead-hotbar-tooltip.png",
+        "sha256": "5ee9c7d3edc0fecc097a9755b7ad31868daad134a61f661e7e5e8e8377835dba"
+      }
+    },
+    "modifiedCalculatorTooltip": {
+      "rendered": "Spend the required uses of Channel Energy (cost can vary). Undead within 30 feet must succeed at a Will save against the save DC of your acquired channel or flee for 1 minute. Intelligent undead can save again each round to end the effect. With Selective Channel, only enemy undead are affected. This ability deals no damage and restores no hit points.",
+      "previewDc": 16,
+      "uiCast": {
+        "result": "Success",
+        "poolBefore": 4,
+        "poolAfter": 3
+      },
+      "saveDcs": [
+        17
+      ],
+      "screenshot": {
+        "file": "turn-undead-hotbar-tooltip.png",
+        "sha256": "c47fb592a069dfe27a9825b6774a065c1d2fefea845e4bd4b3ec894af758fc21"
+      }
+    }
+  },
+  "retainedFailures": [
+    {
+      "session": "20261204T142621Z-owner-0.33.0-turn-undead-ui-cleanup",
+      "producer": "c92e1fa2b604b94faf9a35eb960799f5e15f8b27",
+      "packageSha256": "b0358ee2df2c00f712ed747b3daa025318a05cfdb061861625e7120f81b448ed",
+      "harnessSha256": "16a40496d312880a78cbe447e41fb6563ec1ac977455096fd2ba64175bff955c",
+      "verdict": "FAIL 5/6",
+      "failure": "06-modified-tooltip: precondition refused (the installed-dc step ran first and left the feat on the main character); the changed assertion never ran",
+      "restoration": {
+        "transactionSucceeded": true,
+        "registryRestored": true,
+        "ownerInstallUnchanged": true,
+        "ownerSavesUnchanged": true
+      }
+    },
+    {
+      "session": "20261204T143951Z-owner-0.33.0-turn-undead-ui-cleanup-modified-rerun",
+      "producer": "c92e1fa2b604b94faf9a35eb960799f5e15f8b27",
+      "verdict": "FAIL",
+      "failure": "modified-tooltip in the 20261201 order: the patch-supplied expectation required a DC 10 + formula; the product rendered the acquired-channel wording (since d82f64ef5)",
+      "screenshot": {
+        "file": "turn-undead-hotbar-tooltip.png",
+        "sha256": "ef9abfea5717c9b0f406bb2028565a93ce09c4e0885be87a0d6edf69e538e815"
+      },
+      "restoration": {
+        "transactionSucceeded": true,
+        "registryRestored": true,
+        "ownerInstallUnchanged": true,
+        "ownerSavesUnchanged": true
+      }
+    }
+  ],
+  "masterBaseline": {
+    "session": "20261204T145456Z-owner-0.33.0-turn-undead-ui-cleanup-modified-rerun",
+    "producer": "6b0613e52d51d14821f7ec2ebf77cf80e22488b9",
+    "packageSha256": "9857d3667f4e4e52d1dfdaa09d0d874684abe68361d382aa97a5985935719692",
+    "harnessSha256": "4f6dbf3efa241df40b67ce4e1cceeb8fe4b9136adf789d26b3763f8db513fc3c",
+    "verdict": "FAIL",
+    "failure": [
+      "the displayed tooltip did not show the installed progression, statistic and payment wording"
+    ],
+    "observedOnScreen": "Title \"Turn Undead (Cleric)\"; payment \"Channel Energy Resource [5e2bba3e] (cost can vary)\"; DC \"the save DC of your acquired channel (the statistic and progression can depend on how you gained it)\"; floating \"Turn Undead (Cleric)\" above the caster.",
+    "screenshot": {
+      "file": "turn-undead-hotbar-tooltip.png",
+      "sha256": "3a3bdeb91b875d787da5439259d99ab57b5f96d62389499cefe429b8c34cf820"
+    },
+    "restoration": {
+      "transactionSucceeded": true,
+      "registryRestored": true,
+      "ownerInstallUnchanged": true,
+      "ownerSavesUnchanged": true
+    }
+  },
+  "umm": {
+    "liveParamsXmlSha256BeforeAndAfter": "18c2d3c1d4fbbaeafb82914a72f226018dd9c90bc08c42e85f2407cb3506c88c"
+  }
+}

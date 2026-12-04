@@ -1886,6 +1886,7 @@ namespace KingmakerGunslinger.DomainTests
             Case("turn-undead.lifecycle", TurnUndeadPolicyTests.LifecycleRegistersIndependentlyOfPublication),
             Case("turn-undead.cotw-seams", TurnUndeadPolicyTests.CotwSeamsSeparateShapeFromOptionalValues),
             Case("turn-undead.repeat-saves", TurnUndeadPolicyTests.RepeatSavesAreIntelligentOnly),
+            Case("turn-undead.pool-labels", TurnUndeadPolicyTests.PoolLabelsNeverExposeResourceIdentifiers),
             Case("turn-undead.classification-inventory", TurnUndeadPolicyTests.ClassificationMatchesReviewedNativeInventory),
             Case("turn-undead.classification-counterexamples", TurnUndeadPolicyTests.IntelligenceNameAndBrainAreNotEvidence),
             Case("turn-undead.list-append", TurnUndeadPolicyTests.ForeignListAppendIsIdempotentAndPreserving),

@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "builds": [
+    {
+      "purpose": "turn-undead-ui-cleanup",
+      "commit": "c92e1fa2b604b94faf9a35eb960799f5e15f8b27",
+      "packageSha256": "b0358ee2df2c00f712ed747b3daa025318a05cfdb061861625e7120f81b448ed",
+      "dllSha256": "ff49e766d7924a297c8b98f90598f5347b52182013ac82690dcf37d388529aa4",
+      "selectedTests": "34 of 3280",
+      "wallSeconds": 370
+    },
+    {
+      "purpose": "turn-undead-ui-cleanup",
+      "commit": "ea59059f4a92927daa5548d3e7534b1ae4d3f587",
+      "packageSha256": "29d4f3cbb3f4455e710ca1a3e3bff405984a406bcedecaa4287e7403690b9da7",
+      "dllSha256": "d38c799ea4082ae1c508ddf04f4a43445b0ad663c8fde602893a87efcd20af31",
+      "selectedTests": "34 of 3280",
+      "wallSeconds": 282
+    },
+    {
+      "purpose": "turn-undead-ui-baseline",
+      "commit": "6b0613e52d51d14821f7ec2ebf77cf80e22488b9",
+      "packageSha256": "9857d3667f4e4e52d1dfdaa09d0d874684abe68361d382aa97a5985935719692",
+      "dllSha256": "5092eb2e07a4f05eb14235546bb4703c4d4e0b5c7cf2347f3b39a3eb07052529",
+      "selectedTests": "33 of 3279",
+      "wallSeconds": 309
+    }
+  ],
+  "testFilter": "turn-undead,feature-modules,loader.production-dll-references-pinned-loader,favored-class.revelation",
+  "command": "scripts/Build-Local.ps1 -DevelopmentPurpose <purpose> -DevelopmentTestFilter <filter> -ReferenceBundleDir <turn-private-input bundle> -LoaderReferenceDir <pinned loader refs>",
+  "note": "Development candidates only; no release receipt; no deployment."
+}

@@ -884,10 +884,10 @@ namespace KmgLoaderCompatHarness
                 for (int frame = 0; frame < 20; frame++) yield return null;
                 var actions = ids.Select(id => SlotAbility(PaletteSlot(group, RouteAction(id, "Direct")))).ToArray();
                 row["labels"] = new JArray(actions.Select(action => action?.Blueprint.Name));
-                if (actions.Any(action => action == null) || actions[0].Blueprint.Name == actions[1].Blueprint.Name ||
-                    !actions.All(action => action.Blueprint.Name.Contains("variable cost")))
+                if (actions.Any(action => action?.Blueprint.Name != "Turn Undead") ||
+                    actions[0].Blueprint == actions[1].Blueprint)
                 {
-                    problems.Add("The two supported external pools did not display distinct live actions.");
+                    problems.Add("The two external pools did not each present their own Turn Undead action.");
                     yield break;
                 }
                 for (int i = 0; i < actions.Length; i++)
@@ -895,7 +895,7 @@ namespace KmgLoaderCompatHarness
                     var donor = AcquiredDonor(unit, Blueprint<BlueprintAbility>(ids[i]));
                     var pool = pools[i];
                     var otherPool = pools[1 - i];
-                    string poolName = i == 0 ? "Lantern Channel Resource" : "Beacon Channel Resource";
+                    string poolName = i == 0 ? "Lantern Channel" : "Beacon of Hope";
                     var witness = new JObject { ["price"] = actions[i].ResourceCost, ["available"] = actions[i].IsAvailableForCast };
                     row[pool.AssetGuid] = witness;
                     foreach (var step in RenderAcquiredChannelTooltip(unit, actions[i], witness,
@@ -971,8 +971,10 @@ namespace KmgLoaderCompatHarness
                 var photos = new JArray();
                 row["tooltip"] = new JObject { ["ability"] = tooltip.Data?.AbilityData?.Blueprint?.AssetGuid,
                     ["text"] = rendered, ["screenshots"] = photos };
-                if (tooltip.Data?.AbilityData?.Blueprint != action.Blueprint || rendered?.Contains(price) != true)
-                    problems.Add("The live tooltip failed to render the acquired calculation and variable payment.");
+                string poolId = action.Blueprint.GetComponent<AbilityResourceLogic>().RequiredResource.AssetGuid;
+                if (tooltip.Data?.AbilityData?.Blueprint != action.Blueprint || action.Blueprint.Name != "Turn Undead" ||
+                    rendered?.Contains(price) != true || rendered.Contains(poolId.Substring(0, 8)))
+                    problems.Add("The live Turn Undead tooltip had an incorrect heading, payment description, or exposed resource ID.");
                 foreach (var step in CaptureFinalView(photos, filename)) yield return step;
             }
             finally
@@ -1023,13 +1025,14 @@ namespace KmgLoaderCompatHarness
                 var rows = MenuRows(menu).Select(SlotAbility).Where(data => children.Contains(data.Blueprint)).ToArray();
                 var photos = new JArray();
                 result["variableLabels"] = new JObject { ["rows"] = new JArray(rows.Select(data =>
-                    new JObject { ["name"] = data.Blueprint.Name, ["cost"] = data.ResourceCost,
+                    new JObject { ["name"] = data.Blueprint.Name, ["description"] = data.Blueprint.Description, ["cost"] = data.ResourceCost,
                     ["pool"] = data.Blueprint.GetComponent<AbilityResourceLogic>().RequiredResource.AssetGuid,
                     ["available"] = data.IsAvailableForCast })), ["screenshots"] = photos };
-                if (rows.Length != 2 || !rows.All(value => value.Blueprint.Name.Contains("variable cost")) ||
-                    !rows.Any(value => value.Blueprint.Name.Contains("Fervor")) ||
-                    !rows.Any(value => value.Blueprint.Name.Contains("Warpriest Extra Channel")))
-                    problems.Add("Separate variable-cost pools were not distinguishable in the live submenu.");
+                if (rows.Length != 2 || !rows.All(value => value.Blueprint.Name == "Turn Undead" &&
+                        value.Blueprint.Description.Contains("cost can vary")) ||
+                    !rows.Any(value => value.Blueprint == children[0] && value.Blueprint.Description.Contains("Fervor")) ||
+                    !rows.Any(value => value.Blueprint == children[1] && value.Blueprint.Description.Contains("Warpriest Extra Channel")))
+                    problems.Add("The Turn Undead submenu actions did not describe their respective variable-cost pools.");
                 foreach (object step in CaptureFinalView(photos, "turn-variable-warpriest-pools")) yield return step;
             }
             finally

@@ -347,6 +347,7 @@ namespace KmgLoaderCompatHarness
                 mode == "final-sources" ? FinalSources() :
                 mode == "oracle-provider-baseline" ? OracleProvider(false) :
                 mode == "oracle-provider" ? OracleProvider(true) :
+                mode == "oracle-cast-name-ui" ? OracleProvider(true, castNameUi: true) :
                 mode == "provider-payments" ? ProviderPayments() :
                 mode == "provider-acquisition" ? ProviderAcquisition() :
                 mode == "ravener-acquisition" ? RavenerAcquisition() :

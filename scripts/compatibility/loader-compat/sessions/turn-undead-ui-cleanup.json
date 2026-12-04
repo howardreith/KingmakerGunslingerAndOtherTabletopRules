@@ -1,0 +1,218 @@
+{
+  "name": "turn-undead-ui-cleanup",
+  "description": "Turn Undead tooltip and cast-name cleanup: the Oracle's plain title, Life Channel cost, cast spend and Will save with floating names off; the dedicated mouse-UI comparison of the Turn cast name against a native-channel control with floating names on; external, variable-cost and moved pool labels; ordinary and modified rendered tooltips.",
+  "ownerMods": [
+    "CallOfTheWild",
+    "RacesUnleashed",
+    "TweakOrTreat",
+    "ZFavoredClass"
+  ],
+  "fixtureSaves": [
+    "KMCS_AFTER_NORMAL_012_MODONLY.zks"
+  ],
+  "launches": [
+    {
+      "label": "oracle-acquisition-and-cast",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[turn-undead][initialize.complete]",
+          ";cotw=present"
+        ],
+        "absent": [
+          "[turn-undead][initialize.failed]",
+          "[turn-undead][publication.failed]"
+        ]
+      },
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "kmgTurnUndead",
+            "label": "oracle-provider",
+            "match": "oracle-provider",
+            "timeoutSeconds": 140,
+            "continueOnFailure": true
+          }
+        ]
+      }
+    },
+    {
+      "label": "oracle-cast-name-ui",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[turn-undead][initialize.complete]",
+          ";cotw=present"
+        ],
+        "absent": [
+          "[turn-undead][initialize.failed]",
+          "[turn-undead][publication.failed]"
+        ]
+      },
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "kmgTurnUndead",
+            "label": "oracle-cast-name-ui",
+            "match": "oracle-cast-name-ui",
+            "timeoutSeconds": 140,
+            "continueOnFailure": true
+          }
+        ]
+      }
+    },
+    {
+      "label": "external-pool-labels",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[turn-undead][initialize.complete]",
+          ";cotw=present"
+        ],
+        "absent": [
+          "[turn-undead][initialize.failed]",
+          "[turn-undead][publication.failed]"
+        ]
+      },
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "kmgTurnUndead",
+            "label": "provider-external-pools",
+            "match": "provider-external-pools",
+            "timeoutSeconds": 140,
+            "continueOnFailure": true
+          }
+        ]
+      }
+    },
+    {
+      "label": "variable-warpriest-menu",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[turn-undead][initialize.complete]",
+          ";cotw=present"
+        ],
+        "absent": [
+          "[turn-undead][initialize.failed]",
+          "[turn-undead][publication.failed]"
+        ]
+      },
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "kmgTurnUndead",
+            "label": "provider-variable-labels",
+            "match": "provider-variable-labels",
+            "timeoutSeconds": 140,
+            "continueOnFailure": true
+          }
+        ]
+      }
+    },
+    {
+      "label": "moved-ordinary-paladin-pool",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[turn-undead][initialize.complete]",
+          ";cotw=present"
+        ],
+        "absent": [
+          "[turn-undead][initialize.failed]",
+          "[turn-undead][publication.failed]"
+        ]
+      },
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "kmgTurnUndead",
+            "label": "provider-shipped-pool",
+            "match": "provider-shipped-pool",
+            "timeoutSeconds": 140,
+            "continueOnFailure": true
+          }
+        ]
+      }
+    },
+    {
+      "label": "ordinary-tooltip",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[turn-undead][initialize.complete]",
+          ";cotw=present"
+        ],
+        "absent": [
+          "[turn-undead][initialize.failed]",
+          "[turn-undead][publication.failed]"
+        ]
+      },
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "kmgTurnUndead",
+            "label": "ordinary-rendered-tooltip",
+            "match": "final-action-ui",
+            "timeoutSeconds": 140,
+            "continueOnFailure": true
+          }
+        ]
+      }
+    },
+    {
+      "label": "modified-tooltip",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[turn-undead][initialize.complete]",
+          ";cotw=present"
+        ],
+        "absent": [
+          "[turn-undead][initialize.failed]",
+          "[turn-undead][publication.failed]"
+        ]
+      },
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "kmgTurnUndead",
+            "label": "modified-rendered-tooltip",
+            "match": "provider-modified-tooltip",
+            "timeoutSeconds": 140,
+            "continueOnFailure": true
+          },
+          {
+            "op": "kmgTurnUndead",
+            "label": "modified-donor-and-recovery",
+            "match": "provider-installed-dc",
+            "timeoutSeconds": 140,
+            "continueOnFailure": true
+          }
+        ]
+      }
+    }
+  ]
+}

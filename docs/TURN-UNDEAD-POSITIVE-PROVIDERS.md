@@ -32,7 +32,7 @@ Installed CotW DLL SHA-256 is `4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e
 
 CotW's public `getChannels(Predicate<ChannelEntry>)` supplies the base channel entries. Turn reads the exact positive-harm and positive-heal tags and offers one visible action per verified channel capability and payment pool. The harm presentation takes precedence when both exist. A registered positive-harm route can stand alone. Turn appends compatible menu children and ability-list integrations directly.
 
-Mods can grant an already recognized positive channel using a native `AddFacts` edge to its ability or final wrapper. For a new positive channel or an acquisition path with extra permission facts, call `TurnUndeadChannelProviders.Register(source, channel, requiredFacts)` before KMG's first blueprint-ready update. Supply the feature whose `AddFacts` actually grants the channel, its base ability, and that path's required facts. Turn reads the final parent and variant membership when blueprints are ready. Register independent payment pools separately. Set recognizable resource blueprint names for external pools. Turn displays the resource name and an identity prefix when it has no localized pool label. Conditional parents qualify through the feature that actually grants the channel when the condition is met.
+Mods can grant an already recognized positive channel using a native `AddFacts` edge to its ability or final wrapper. For a new positive channel or an acquisition path with extra permission facts, call `TurnUndeadChannelProviders.Register(source, channel, requiredFacts)` before KMG's first blueprint-ready update. Supply the feature whose `AddFacts` actually grants the channel, its base ability, and that path's required facts. Turn reads the final parent and variant membership when blueprints are ready. Register independent payment pools separately. The action title is Turn Undead on every route. Its tooltip gives the cost and pool. Give external pools distinct localized names so players can tell them apart. If a localized label is missing, Turn uses a readable asset name when available, then falls back to “channel positive energy.” Conditional parents qualify through the feature that actually grants the channel when the condition is met.
 
 CotW identifies a channel's role and owner but does not expose a heal-to-harm link. Installed pairs and mutual, unambiguous registry roles resolve automatically. A provider with competing unlisted roles can call `TurnUndeadChannelProviders.RegisterCounterparts(positiveHarm, positiveHeal)` before the same blueprint-ready boundary. Both ability objects must already be admitted positive-channel donors and use the same verified pool. This call identifies an exact pair. Each acquisition still needs its own native grant and permission. Without a verified current association, each donor keeps its independent action. An older save can preserve its own association when the original feature's serialized AddFacts owns both distinct native wrapper facts and the Turn feat owns the corresponding prior direct action. The saved association applies to that character. Current grants and caster permissions still govern availability and spending. Older keys without that evidence remain resolvable as unavailable.
 
@@ -632,3 +632,53 @@ The agent-review controller stopped this PR after its round-26 review. R15-F2 ha
 ## Owner acceptance (2026-12-04)
 
 The owner's Pro review accepted the product changes at `6a1e0476a`. It found all seven round-26 findings resolved under owner amendment 3. The owner accepted a one-time re-pin for an ambiguous action saved by an unreleased development build. The review found the evidence sufficient and asked to finish with the existing package from producer `5e5735478cae94c2f6d1b2bb0361f3eda2adcd92`. That package's ZIP SHA-256 is `c606c60a0e287a426a219bb4c6f75e792e28716209639b811315a5302979eaee`, and the packaged DLL's SHA-256 is `4686ba5338d56fc0509de4bd4a1cc051b44b84f59c7a319901e77da99f67200d`. Both were re-hashed from the local ZIP at handoff. The R25-F1 wording above was corrected at the same review: a rejected donor's spending component cannot authorize payment, and the granting feature's sole registered native resource may corroborate pool identity. The owner's copied-save Oracle trial remains an owner check.
+
+## Tooltip and cast-name cleanup (2026-12-04)
+
+This change applies the owner-supplied patch `Simplify Turn Undead tooltips and hide its floating cast name`, prepared against `6b0613e52`, and adds review corrections.
+
+**Player-visible behavior.** Every Turn action is titled Turn Undead. Its description begins with the cost and pool, for example "Spend 1 use of Life Channel." It then gives the Will save, the 1-minute flight, the intelligent-undead repeat save, the Selective Channel rule and the absence of damage or healing. The tooltip lists no resource identifier and no contributing classes. Alternate payment routes are told apart by the pool named in the body. Casting Turn no longer draws its name above the caster, in the mouse UI (`CombatTextManager`) or the gamepad UI (`OvertipsVM`). The combat-log entry, the saving-throw text above each target, and other abilities' cast names are unchanged.
+
+**Pool names.** Known installed pools keep fixed labels, now including Life Channel. Any other pool uses its localized name, resolved as the native `LocalizedString` does: through its `Shared` chain into the current pack, including any appended pack. A missing key or template text falls back to a letters-only asset name, for example `LanternChannelResource` → "Lantern Channel". After that the text is "channel positive energy". `TurnUndeadPoolLabelPolicy` holds these engine-free rules. The domain test `turn-undead.pool-labels` shows that identifiers and symbolic names never reach the text.
+
+**Review corrections to the supplied patch.**
+- The patch read only a pool name's raw key, so shared-string names were missed. It now uses the native resolution described above.
+- Harness fixtures set `BlueprintAbilityResource.LocalizedName` to null. That field is `[NotNull]` in 2.1.7b, so they now assign an empty `LocalizedString`.
+- The patch's modified-calculator tooltip check required a `DC 10 +` formula. Since `d82f64ef5` (2026-12-02), that replaced fighter/Wisdom calculator is an acquired donor contract and shows the acquired-channel wording. The check now expects that wording, and the ordinary Cleric case still requires the Charisma formula. Master fails this launch with its own harness (baseline below). The expectation was stale before this change.
+- The Oracle probe now observes the cast name directly. It records every combat-text line drawn over the caster during the Turn cast and during a control cast of the Oracle's native Life Channel. It also checks that the product prefix is installed on both handlers.
+
+**Validation.**
+- The focused gate `scripts/Invoke-KmgGate.ps1 -Filter turn-undead` compiled production and passed 26 of 26 tests in about 25 s.
+- Development candidates were built with `Build-Local -DevelopmentPurpose turn-undead-ui-cleanup`, about 5–6 min each. Their identities are in the [build record](evidence/turn-undead/ui-cleanup-build.json).
+- The guarded owner-0.33.0 session `turn-undead-ui-cleanup` ran on producer `ea59059f4a`, package `29d4f3cb…9da7`. It passed 6 of 6 launches in 750 s, with verified restoration ([native record](evidence/turn-undead/ui-cleanup-native.json)).
+
+| Launch | Observation |
+| --- | --- |
+| Oracle | Title "Turn Undead". Text "Spend 1 use of Life Channel. …". The native selection succeeded. The cast spent 4 → 3 and rolled a DC 14 Will save. Nothing was drawn over the caster during Turn. The native control "Channel Positive Energy — Damage Undead" drew its name. The setting was All, and the prefix was present on both handlers. Revelation loss and return still governed the action. |
+| External pools | Two actions titled Turn Undead. Each charged two uses. Their tooltips named "Lantern Channel" (asset-name fallback) and "Beacon of Hope" (localized name). |
+| Warpriest menu | Two Turn Undead rows. One described Fervor and the other Warpriest Extra Channel, both "(cost can vary)" with the Wisdom formula. |
+| Moved Paladin pool | "Spend 2 uses of Harbor Mercy Charge." Lay on Hands was not named. |
+| Ordinary Cleric tooltip | The Charisma formula and "1 use of channel positive energy" were rendered. The native click spent 4 → 3 at DC 15. |
+| Modified calculator | The acquired-channel wording and "Channel Energy (cost can vary)" were rendered. The native click spent 4 → 3 at DC 17. |
+
+**Retained failures.** Session `20261204T142621Z` on producer `c92e1fa2b6` passed five of six launches. The modified-tooltip launch failed its precondition, because the copied launch ran the installed-DC step first and that step leaves the feat on the main character. The `20261201T120507Z` order is now restored. Rerun `20261204T143951Z` in that order then failed the patch-supplied formula expectation. Master baseline `20261204T145456Z` (`6b0613e52`, package `9857d366…9692`, master harness) failed the same launch with "the displayed tooltip did not show the installed progression, statistic and payment wording". Its screenshot shows "Turn Undead (Cleric)", "Channel Energy Resource [5e2bba3e]", the parenthetical progression note, and a floating "Turn Undead (Cleric)" above the caster.
+
+**Not covered.** No gamepad UI was driven. That handler's coverage is the installed-prefix check plus the shared predicate. The complete domain suite, the compatibility matrix and the owner's copied-save trial were not run. Owner visual approval of the new wording remains separate.
+
+### Owner review corrections (2026-12-04)
+
+The owner's Pro review of `823a5dc34` accepted the Oracle wording and cast behavior. It raised two findings.
+
+| Finding | Correction and evidence |
+| --- | --- |
+| A third-party pool label such as "Beacon of Hope [984ee4f5]", or a bare resource GUID, reached the tooltip unchanged. | `TurnUndeadPoolLabelPolicy.Localized` now trims before comparing with the localization key. It removes a trailing bracketed identifier (8 to 36 hex digits, with or without dashes) and falls back for a bare GUID, dashed or not. `turn-undead.pool-labels` covers those inputs and readable names such as "Lantern of Dawn" and "Ki Pool [Monk]". The guarded external-pool launch still renders "Lantern Channel" and "Beacon of Hope". |
+| The general Oracle check depended on the player's floating-name setting. | `oracle-provider` now runs with floating names off and makes no display comparison. The new `oracle-cast-name-ui` scenario sets them to All and compares the Turn cast with the native Life Channel control. Both restore the previous setting and remove the observer patch in `finally`. The runner also restores and verifies the game-settings registry key. |
+
+**Validation.**
+- **Focused gate:** `Invoke-KmgGate.ps1 -Filter turn-undead` passed 26/26 in 29 s.
+- **Development candidate:** `81b6738ee`, package `ca2395784fc81f3ff144a523a94f7e2ef0843cf88675b5a915f35c747fd743d9`. Build-Local took 327 s. Two earlier attempts refused because a peer lab game was running, and they produced no package.
+- **Guarded session** `20261204T155109Z-owner-0.33.0-turn-undead-ui-cleanup-review`: passed 3/3 in 430 s, with verified restoration ([record](evidence/turn-undead/ui-cleanup-review-native.json)).
+  - With floating names off, the Oracle selected Turn and the cast spent 4 → 3 with a DC 14 Will save. Revelation loss and return still governed the action.
+  - With names on, nothing was drawn over the caster for Turn, while "Channel Positive Energy — Damage Undead" was drawn. The prefix was present on both handlers.
+
+The full compatibility matrix and the protected icon-catalog labels stay outside this change, as the review recommended.

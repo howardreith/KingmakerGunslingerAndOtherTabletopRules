@@ -1,4 +1,5 @@
 using System;
+using System.Text.RegularExpressions;
 
 namespace KingmakerGunslinger.TurnUndead
 {
@@ -22,6 +23,40 @@ namespace KingmakerGunslinger.TurnUndead
             if (!initialized) return TurnUndeadRoundDecision.NotOwned;
             return mindless ? TurnUndeadRoundDecision.NoRepeatSave :
                 TurnUndeadRoundDecision.RollRepeatSave;
+        }
+    }
+
+    /// <summary>
+    /// Player-facing pool names for Turn Undead tooltips. No resource identifier reaches the text:
+    /// an unusable name gives null, and the caller falls back to its generic pool wording.
+    /// </summary>
+    internal static class TurnUndeadPoolLabelPolicy
+    {
+        /// <summary>
+        /// A localized pool name without a trailing bracketed resource identifier, e.g. "Beacon of Hope [984ee4f5]".
+        /// Null when it is blank, echoes its key, holds template markup or is only a resource identifier.
+        /// </summary>
+        internal static string Localized(string text, string key)
+        {
+            string label = text?.Trim();
+            if (string.IsNullOrEmpty(label) || label == key?.Trim() || label.Contains("{")) return null;
+            label = Regex.Replace(label, @"\s*\[\s*[0-9A-Fa-f][0-9A-Fa-f-]{7,35}\s*\]$", "").Trim();
+            return label.Length == 0 || IsResourceIdentifier(label) ? null : label;
+        }
+
+        /// <summary>A bare asset GUID, with or without dashes.</summary>
+        private static bool IsResourceIdentifier(string text)
+        {
+            return Regex.IsMatch(text, @"^(?:[0-9A-Fa-f]{32}|[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12})$");
+        }
+
+        /// <summary>Readable words from a letters-only asset name, without a trailing "Resource" word.</summary>
+        internal static string FromAssetName(string name)
+        {
+            if (name == null || !Regex.IsMatch(name, "^[A-Za-z ]+$")) return null;
+            string words = Regex.Replace(name, "([a-z])([A-Z])", "$1 $2");
+            words = Regex.Replace(words, "(?:^| )Resource$", "").Trim();
+            return words.Length == 0 || Regex.IsMatch(words, @"\b[A-Fa-f]{8,}\b") ? null : words;
         }
     }
 

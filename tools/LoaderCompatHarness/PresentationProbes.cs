@@ -421,7 +421,7 @@ namespace KmgLoaderCompatHarness
             return new JObject { ["environment"] = Environment(), ["cases"] = cases };
         }
 
-        private static LocalizedString Keyed(string key)
+        internal static LocalizedString Keyed(string key)
         {
             LocalizedString value = new LocalizedString();
             typeof(LocalizedString).GetField("m_Key", Any).SetValue(value, key);
