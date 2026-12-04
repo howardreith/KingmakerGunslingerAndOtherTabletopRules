@@ -789,6 +789,26 @@ namespace KingmakerGunslinger.RuntimeTesting
                             var currentView = control.View;
                             if (currentView != null && !ReferenceEquals(currentView.Data, control)) return false;
                             nativeControlViews[control] = currentView == null ? null : currentView.gameObject;
+                            if (KytonCleanupControl == "queued-target-input" && witnessActor == null &&
+                                currentView != null && currentView.gameObject.activeSelf)
+                            {
+                                // The native destroyer schedules a still-linked view for end-of-frame destruction.
+                                // For this control only, unlink its exact back-reference before native actor removal.
+                                witnessActor = control;
+                                witnessView = currentView.gameObject;
+                                witnessViewId = witnessView.GetInstanceID();
+                                ((Kingmaker.View.EntityViewBase)currentView).Data = null;
+                                bool exactUnlinked = currentView != null && ReferenceEquals(control.View, currentView) &&
+                                    currentView.Data == null && witnessView != null && witnessView.activeSelf;
+                                Sprint25Check("kyton-detached-control-view-prepared", exactUnlinked,
+                                    new JObject { ["viewInstanceId"] = witnessViewId, ["exactViewUnlinked"] = exactUnlinked },
+                                    "The original active native view survives the control's actor removal for guarded retirement.");
+                            }
+                        }
+                        if (!CanUseKytonFixtureWorld(fixture)) return false;
+                        if (!control.Destroyed && !control.ShouldBeDestroyed)
+                        {
+                            if (!RegisteredInFixtureScene(control)) return false;
                             control.Destroy();
                         }
                         if (!CanUseKytonFixtureWorld(fixture)) return false;
@@ -799,10 +819,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                         nativeControlViews.TryGetValue(control, out var controlView);
                         if (!RetireKytonDetachedView(fixture, control, controlView, nativeControlViewDestroyRequested, () =>
                         {
-                            if (KytonCleanupControl != "queued-target-input" || witnessActor != null) return;
-                            witnessActor = control;
-                            witnessView = controlView;
-                            witnessViewId = controlView.GetInstanceID();
+                            if (!ReferenceEquals(control, witnessActor) || !ReferenceEquals(controlView, witnessView)) return;
                             var game = fixture.IntakeGame;
                             var original = game.SelectedAbilityHandler;
                             var foreign = new Kingmaker.Controllers.Clicks.Handlers.ClickWithSelectedAbilityHandler();
