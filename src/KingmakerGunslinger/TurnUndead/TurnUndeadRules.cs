@@ -32,10 +32,22 @@ namespace KingmakerGunslinger.TurnUndead
     /// </summary>
     internal static class TurnUndeadPoolLabelPolicy
     {
-        /// <summary>A localized pool name, or null when it is blank, echoes its key or holds template markup.</summary>
+        /// <summary>
+        /// A localized pool name without a trailing bracketed resource identifier, e.g. "Beacon of Hope [984ee4f5]".
+        /// Null when it is blank, echoes its key, holds template markup or is only a resource identifier.
+        /// </summary>
         internal static string Localized(string text, string key)
         {
-            return string.IsNullOrWhiteSpace(text) || text == key || text.Contains("{") ? null : text.Trim();
+            string label = text?.Trim();
+            if (string.IsNullOrEmpty(label) || label == key?.Trim() || label.Contains("{")) return null;
+            label = Regex.Replace(label, @"\s*\[\s*[0-9A-Fa-f][0-9A-Fa-f-]{7,35}\s*\]$", "").Trim();
+            return label.Length == 0 || IsResourceIdentifier(label) ? null : label;
+        }
+
+        /// <summary>A bare asset GUID, with or without dashes.</summary>
+        private static bool IsResourceIdentifier(string text)
+        {
+            return Regex.IsMatch(text, @"^(?:[0-9A-Fa-f]{32}|[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12})$");
         }
 
         /// <summary>Readable words from a letters-only asset name, without a trailing "Resource" word.</summary>

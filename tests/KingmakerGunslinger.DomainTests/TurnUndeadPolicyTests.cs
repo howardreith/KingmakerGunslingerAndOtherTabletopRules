@@ -153,7 +153,17 @@ namespace KingmakerGunslinger.DomainTests
 
             Assertions.Equal("Beacon of Hope", TurnUndeadPoolLabelPolicy.Localized(" Beacon of Hope ", "Pool.Key"),
                 "A localized pool name is used as written.");
-            foreach (string unusable in new[] { null, "", "  ", "Pool.Key", "{g|Encyclopedia:Channel}Channel{/g}" })
+            Assertions.Equal("Lantern of Dawn", TurnUndeadPoolLabelPolicy.Localized("Lantern of Dawn", "Mod.Lantern.Name"),
+                "A readable third-party pool name is kept.");
+            Assertions.Equal("Ki Pool [Monk]", TurnUndeadPoolLabelPolicy.Localized("Ki Pool [Monk]", "Pool.Key"),
+                "A bracketed word that is not an identifier is kept.");
+            foreach (string suffixed in new[] { "Beacon of Hope [984ee4f5]", "Beacon of Hope[984EE4F5]",
+                "Beacon of Hope [984ee4f5f6a443a4a1680e536993f840]", " Beacon of Hope [984ee4f5-f6a4-43a4-a168-0e536993f840] " })
+                Assertions.Equal("Beacon of Hope", TurnUndeadPoolLabelPolicy.Localized(suffixed, "Pool.Key"),
+                    "A trailing bracketed resource identifier is removed: " + suffixed);
+            foreach (string unusable in new[] { null, "", "  ", "Pool.Key", " Pool.Key ", "{g|Encyclopedia:Channel}Channel{/g}",
+                "984ee4f5f6a443a4a1680e536993f840", "984EE4F5-F6A4-43A4-A168-0E536993F840", "[984ee4f5]",
+                " 984ee4f5f6a443a4a1680e536993f840 " })
                 Assertions.Equal((string)null, TurnUndeadPoolLabelPolicy.Localized(unusable, "Pool.Key"),
                     "A missing, blank, key-echo or template pool name falls back: " + (unusable ?? "<null>"));
         }

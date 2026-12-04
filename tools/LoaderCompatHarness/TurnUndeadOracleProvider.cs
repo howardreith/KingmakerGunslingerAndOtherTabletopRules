@@ -31,7 +31,30 @@ namespace KmgLoaderCompatHarness
         private const string OracleHarm = "0013d37dd8b247b496cfe4c5853e4cf6";
         private const string OraclePool = "984ee4f5f6a443a4a1680e536993f840";
 
-        private IEnumerable<object> OracleProvider(bool expectEligible)
+        /// <summary>
+        /// Oracle acquisition and casting. The general check runs with floating names off, so it never depends on the
+        /// player's display setting. The dedicated mouse-UI scenario turns floating names on and compares the Turn cast
+        /// with a native Life Channel control. Both restore the setting and clear the observer on any exit.
+        /// </summary>
+        private IEnumerable<object> OracleProvider(bool expectEligible, bool castNameUi = false)
+        {
+            var names = SettingsRoot.Instance?.ShowSpellNameInCombatText;
+            SettingsEntityDropdownState.DropdownState? previous = names?.CurrentState;
+            try
+            {
+                if (names != null)
+                    names.CurrentState = castNameUi ? SettingsEntityDropdownState.DropdownState.All
+                        : SettingsEntityDropdownState.DropdownState.None;
+                foreach (object step in OracleProviderBody(expectEligible, castNameUi, names)) yield return step;
+            }
+            finally
+            {
+                ClearCastNameObserver();
+                if (names != null && previous.HasValue && names.CurrentState != previous.Value) names.CurrentState = previous.Value;
+            }
+        }
+
+        private IEnumerable<object> OracleProviderBody(bool expectEligible, bool castNameUi, SettingsEntityDropdownState names)
         {
             SilenceArea();
             Game.Instance.IsPaused = true;
@@ -51,6 +74,13 @@ namespace KmgLoaderCompatHarness
             row["wrapper"] = donor.Parent?.AssetGuid;
             row["pool"] = pool.AssetGuid;
             row["fixtureSetup"] = "The isolated Oracle receives the installed Life Channel revelation directly. Turn uses the normal general-feat selection and ability command.";
+            row["floatingNames"] = names?.CurrentState.ToString();
+            if (names == null || names.CurrentState != (castNameUi ? SettingsEntityDropdownState.DropdownState.All
+                : SettingsEntityDropdownState.DropdownState.None))
+            {
+                problems.Add("The floating-name setting could not be set for this scenario.");
+                yield break;
+            }
             row["withoutChannel"] = SelectOracleTurn(oracle, oracleClass, false);
             if ((bool)row["withoutChannel"]["selectable"]) problems.Add("Oracle without the revelation qualifies.");
             oracle.Descriptor.AddFact(revelation);
@@ -99,10 +129,10 @@ namespace KmgLoaderCompatHarness
             int sequence = Seq;
             turnSource = child.AssetGuid;
             var command = new UnitUseAbility(action, new TargetWrapper(oracle));
-            OpenCastNameWindow(oracle);
+            if (castNameUi) OpenCastNameWindow(oracle);
             oracle.Commands.Run(command);
             foreach (object step in WaitFor(new ProbeCastResult { Command = command })) yield return step;
-            var turnTexts = CloseCastNameWindow();
+            var turnTexts = castNameUi ? CloseCastNameWindow() : null;
             int after = oracle.Descriptor.Resources.GetResourceAmount(pool);
             row["cast"] = new JObject
             {
@@ -124,6 +154,7 @@ namespace KmgLoaderCompatHarness
             row["returnedAction"] = oracle.Descriptor.Abilities.GetAbility(direct) != null;
             if (!(bool)row["lostAction"] || (bool)row["staleAvailable"] || !(bool)row["returnedAction"])
                 problems.Add("Oracle route did not follow revelation loss and return.");
+            if (!castNameUi) yield break;
 
             // Control: the Oracle's own native channel, cast from the same wrapper, must still show its name through
             // the same mouse-UI handler. Without that, an absent Turn name proves nothing.
@@ -135,7 +166,7 @@ namespace KmgLoaderCompatHarness
             var prefixes = CastNamePrefixes();
             row["castName"] = new JObject
             {
-                ["setting"] = SettingsRoot.Instance?.ShowSpellNameInCombatText?.CurrentState.ToString(),
+                ["setting"] = names.CurrentState.ToString(),
                 ["turnName"] = child.Name, ["turnTexts"] = turnTexts,
                 ["controlName"] = donor.Name, ["controlTexts"] = controlTexts,
                 ["controlCommand"] = control.Problem ?? control.Command?.Result.ToString() ?? "unavailable",
@@ -154,12 +185,13 @@ namespace KmgLoaderCompatHarness
         private static readonly List<string> castNameTexts = new List<string>();
         private static UnitEntityData castNameSubject;
         private static bool castNameObserverInstalled;
+        private const string CastNameObserverId = "KmgLoaderCompatHarness.TurnCastName";
 
         private static void OpenCastNameWindow(UnitEntityData subject)
         {
             if (!castNameObserverInstalled)
             {
-                HarmonyInstance.Create("KmgLoaderCompatHarness.TurnCastName").Patch(
+                HarmonyInstance.Create(CastNameObserverId).Patch(
                     AccessTools.Method(typeof(CombatTextManager), nameof(CombatTextManager.AddCombatText)),
                     new HarmonyMethod(AccessTools.Method(typeof(TurnUndeadProbe), nameof(ObserveCombatText))), null, null);
                 castNameObserverInstalled = true;
@@ -172,6 +204,18 @@ namespace KmgLoaderCompatHarness
         {
             castNameSubject = null;
             return new JArray(castNameTexts.Cast<object>().ToArray());
+        }
+
+        /// <summary>Stops recording and removes the observer patch; safe on every exit, including an interrupted probe.</summary>
+        private static void ClearCastNameObserver()
+        {
+            castNameSubject = null;
+            castNameTexts.Clear();
+            if (!castNameObserverInstalled) return;
+            HarmonyInstance.Create(CastNameObserverId).Unpatch(
+                AccessTools.Method(typeof(CombatTextManager), nameof(CombatTextManager.AddCombatText)),
+                HarmonyPatchType.Prefix, CastNameObserverId);
+            castNameObserverInstalled = false;
         }
 
         private static void ObserveCombatText(CombatTextManager __instance, string text)
