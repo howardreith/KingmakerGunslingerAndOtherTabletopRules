@@ -1,3 +1,9 @@
+## 0.0.202 - Turn Undead: plain tooltips and no floating cast name
+
+- Every Turn Undead action is titled "Turn Undead", and its tooltip starts with the cost and pool, for example "Spend 1 use of Life Channel."
+- Tooltips no longer show resource identifiers or class lists. Casting Turn no longer shows its name above the caster; the combat log and saving-throw results are unchanged.
+- All 7,946 released blueprint identities are preserved. See [release notes](docs/RELEASE-NOTES-0.0.202.md).
+
 ## 0.0.201 - Visible buff icons and summoned-creature model refinements
 
 - Six buffs that showed blank portrait icons now have them: Deadeye Armed, Falling Petal and the four Bleeding Wound effects.
