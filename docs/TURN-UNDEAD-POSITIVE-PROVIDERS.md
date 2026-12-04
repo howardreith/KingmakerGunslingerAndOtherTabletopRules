@@ -494,20 +494,20 @@ The passive trace reached Kingmaker's native fact and unit post-load callbacks w
 
 The initial batch remains a failure. Four new probe names were refused by the observer dispatcher, and the passive cold trace observed CotW removing the legitimate grant. The after-registration parent change, the dormant third and moved harm shared-choice controls, and the unrelated unowned-feature checks passed independently. Local probe cleanup and separate protected host restoration are recorded for each batch.
 
-[Strict development receipts](evidence/turn-undead/provider-round-twenty-three-build.json) ? [Guarded native observations and restoration](evidence/turn-undead/provider-round-twenty-three-native.json)
+[Strict development receipts](evidence/turn-undead/provider-round-twenty-three-build.json) · [Guarded native observations and restoration](evidence/turn-undead/provider-round-twenty-three-native.json)
 
 ### Closure matrix
 
 | Finding | Guarded observation |
 | --- | --- |
-| R15-F2 | The native visibility check lives on the real third donor, with both original wrappers intact. The third direct refused at three uses with zero saves. Visible choices went 1 ? 2 ? 1 as its permission changed. The original pin spent 3 ? 2 at DC 16. |
-| R21-F1 | The valid independent third edge kept its own menu choice. The exact original direct and heal child registered before load. With the other payers hidden, original harm?s real native permission passed while its rejected registry scope denied the command. The archived heal pin spent 3 ? 2 at DC 16. |
+| R15-F2 | The native visibility check lives on the real third donor, with both original wrappers intact. The third direct refused at three uses with zero saves. Visible choices went 1 → 2 → 1 as its permission changed. The original pin spent 3 → 2 at DC 16. |
+| R21-F1 | The valid independent third edge kept its own menu choice. The exact original direct and heal child registered before load. With the other payers hidden, original harm's real native permission passed while its rejected registry scope denied the command. The archived heal pin spent 3 → 2 at DC 16. |
 | R22-F1 | Assigning Parent before or after public registration gave identical ownership of the two real wrapper grants. Both native picker states and the funded correct and incorrect wrapper commands were observed. |
-| R22-F2 | The dormant-third fixture?s original learned direct spent 3 ? 2 through heal at DC 16. After restoring harm permission, the two menus presented one total choice. The moved-harm case likewise showed one choice for the owner with both grants. |
-| R22-F3 | The archived direct used the independently acquired secondary heal wrapper at DC 16 and spent 3 ? 2. It refused before permission and after permission loss. The combined menus showed one choice with both payers available. |
-| R20-F2 | A fresh process restored the original two pins and the same active native direct heal with 3 uses. The original pinned direct spent 3 ? 2 at DC 16 and refused after secondary permission loss. The matched rejected edge still underwent CotW?s original removal and could not debit its funded pool or affect a target. |
+| R22-F2 | The dormant-third fixture's original learned direct spent 3 → 2 through heal at DC 16. After restoring harm permission, the two menus presented one total choice. The moved-harm case likewise showed one choice for the owner with both grants. |
+| R22-F3 | The archived direct used the independently acquired secondary heal wrapper at DC 16 and spent 3 → 2. It refused before permission and after permission loss. The combined menus showed one choice with both payers available. |
+| R20-F2 | A fresh process restored the original two pins and the same active native direct heal with 3 uses. The original pinned direct spent 3 → 2 at DC 16 and refused after secondary permission loss. The matched rejected edge still underwent CotW's original removal and could not debit its funded pool or affect a target. |
 
-The early-reparent, donor-gated third, mixed rejected/valid grants, dormant direct, independently wrapped heal and cold migration controls used producer 954dabda885391c0b42fba44bd2cadbd6e3b2f4a. The late-reparent, moved-harm and unowned-feature controls, and the initial identified cold removal, remain attributed to producer 9ccc81f754821305a38785d7c6e2e019e86f3b8d. The final batch passed all seven launches. Both guarded transactions independently restored settings and verified the installed files and all 95 protected saves. The strict development filter exercised 32 assertions and verified the packaged DLL?s loader references in a separate exact-DLL check.
+The early-reparent, donor-gated third, mixed rejected/valid grants, dormant direct, independently wrapped heal and cold migration controls used producer 954dabda885391c0b42fba44bd2cadbd6e3b2f4a. The late-reparent, moved-harm and unowned-feature controls, and the initial identified cold removal, remain attributed to producer 9ccc81f754821305a38785d7c6e2e019e86f3b8d. The final batch passed all seven launches. Both guarded transactions independently restored settings and verified the installed files and all 95 protected saves. The strict development filter exercised 32 assertions and verified the packaged DLL's loader references in a separate exact-DLL check.
 
 ## Round twenty-four native role and saved-origin correction
 
@@ -519,17 +519,17 @@ All 20 inventoried harm routes now contribute their verified wrapper identities.
 
 The earlier product wrote the two missing native transition saves. Its independent child was selected from the actual rendered choices and saved in slot 12 alongside the unmodified original heal pin in slot 11. A different owner saved only the shared direct in slot 11 and never pinned its heal child. Both archive copies match the writer files byte for byte. Saved ownership and native commands in the cold readers were inspected separately from the game, settings and protected-save restoration checks.
 
-[Native observations and restoration](evidence/turn-undead/provider-round-twenty-four-native.json) ? [Strict build receipt](evidence/turn-undead/provider-round-twenty-four-build.json)
+[Native observations and restoration](evidence/turn-undead/provider-round-twenty-four-native.json) · [Strict build receipt](evidence/turn-undead/provider-round-twenty-four-build.json)
 
 ### Closure matrix
 
 | Finding | Native outcome |
 | --- | --- |
-| R15-F2 | The former independent child and its direct form were both refused with a funded three-use pool and zero saves after its fact was removed. The original archived heal pin spent 3 ? 2 at Will DC 16. |
-| R21-F1 | Both original forms registered before the donor-named heal fixture loaded. The independently valid third remained visible. The rejected original harm could not debit the pool when it was the sole visible donor. The original heal pin spent 3 ? 2 at Will DC 16. |
-| R22-F2 | The direct-only archive held no heal-child slot. The original direct spent 3 ? 2 through heal at Will DC 16, refused with both roots denied, and the menus returned one choice after harm permission. |
-| R23-F1 | Spirit Warden?s installed original wrapper and its named replacement were both selectable through their own requirements. Each permitted command paid one use at its native Will DC. The opposite wrapper refused while funded. There was no learned bare direct donor. |
-| R23-F2 | A rejected original harm and a separately public-registered moved harm were tested in fresh processes. Each retained the shared direct. It spent 3 ? 2 through the surviving heal at Will DC 16 and refused with all appropriate payers hidden. The public move allowed one visible choice with both owned paths. |
+| R15-F2 | The former independent child and its direct form were both refused with a funded three-use pool and zero saves after its fact was removed. The original archived heal pin spent 3 → 2 at Will DC 16. |
+| R21-F1 | Both original forms registered before the donor-named heal fixture loaded. The independently valid third remained visible. The rejected original harm could not debit the pool when it was the sole visible donor. The original heal pin spent 3 → 2 at Will DC 16. |
+| R22-F2 | The direct-only archive held no heal-child slot. The original direct spent 3 → 2 through heal at Will DC 16, refused with both roots denied, and the menus returned one choice after harm permission. |
+| R23-F1 | Spirit Warden's installed original wrapper and its named replacement were both selectable through their own requirements. Each permitted command paid one use at its native Will DC. The opposite wrapper refused while funded. There was no learned bare direct donor. |
+| R23-F2 | A rejected original harm and a separately public-registered moved harm were tested in fresh processes. Each retained the shared direct. It spent 3 → 2 through the surviving heal at Will DC 16 and refused with all appropriate payers hidden. The public move allowed one visible choice with both owned paths. |
 
 The candidate also passed the unowned Oracle wrapper control and a fresh read of the accepted native CotW migration case. The first independent pin reader timed out before loader identity or fixture load. An unchanged-product replay resolved the retired blueprint but reproduced the loss of its slot when Kingmaker replaced the old wrapper fact. The final package preserves the same disabled pin against its active original wrapper, with no casting route attached. Its three cold readers include the retired child and two active archived-pin controls. Each guarded session separately verified restored settings, installation and all 95 protected saves.
 
