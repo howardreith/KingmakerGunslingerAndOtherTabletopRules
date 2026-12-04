@@ -157,14 +157,24 @@ namespace KingmakerGunslinger.RuntimeTesting
             var pixels = new Texture2D(S5BabauWidth, S5BabauHeight, TextureFormat.RGB24, false, false);
             try
             {
-                Color32[] with = S5BabauRender(camera, texture, pixels);
+                // The saved still is the ordinary render, shadow included.
+                S5BabauRender(camera, texture, pixels);
                 byte[] jpg = (byte[])Type.GetType("UnityEngine.ImageConversion, UnityEngine.ImageConversionModule", true)
                     .GetMethod("EncodeToJPG", new[] { typeof(Texture2D), typeof(int) }).Invoke(null, new object[] { pixels, 92 });
                 File.WriteAllBytes(Path.Combine(_request.EvidenceDirectory, name + ".jpg"), jpg);
+                // The two metric renders drop only the body's own cast shadow, so
+                // the mask holds body pixels, not the shadow it throws.
                 bool enabled = body.enabled;
-                Color32[] without;
-                try { body.enabled = false; without = S5BabauRender(camera, texture, pixels); }
-                finally { body.enabled = enabled; }
+                var casting = body.shadowCastingMode;
+                Color32[] with, without;
+                try
+                {
+                    body.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                    with = S5BabauRender(camera, texture, pixels);
+                    body.enabled = false;
+                    without = S5BabauRender(camera, texture, pixels);
+                }
+                finally { body.enabled = enabled; body.shadowCastingMode = casting; }
                 Func<Color32, double> luma = c => .2126 * c.r + .7152 * c.g + .0722 * c.b;
                 var mask = new bool[with.Length];
                 int minX = int.MaxValue, minY = int.MaxValue, maxX = -1, maxY = -1, count = 0;
