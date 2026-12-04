@@ -25,10 +25,10 @@ namespace KingmakerGunslinger.RuntimeTesting
 {
     internal sealed partial class RuntimeTestRunner
     {
-        private IEnumerable<int> ReviewInfernalBodies34(ExpandedSummoningCorrectionFixture fixture, bool iceDevil = false)
+        private IEnumerable<int> ReviewInfernalBodies34(ExpandedSummoningCorrectionFixture fixture, bool iceDevil = false, bool kytonOnly = false)
         {
             string phase = iceDevil ? ExpandedSummoningNativeProfilePolicy.Sprint40IceDevilPresentationPhase :
-                ExpandedSummoningNativeProfilePolicy.Sprint32InfernalBodiesPhase;
+                RuntimeTestRequestParser.Sprint32ReviewPhase(_request);
             string assertionPrefix = iceDevil ? "sprint40" : "sprint34";
             string capturePrefix = iceDevil ? "s40-" : "s34-";
             string requestPhase = RuntimeTestRequestParser.Sprint32ReviewPhase(_request);
@@ -40,6 +40,20 @@ namespace KingmakerGunslinger.RuntimeTesting
             var bodies = new JArray(); receipt["bodies"] = bodies;
             if (iceDevil) fixture.Hostile.Descriptor.State.AddConditionImmunity(UnitCondition.Frightened);
             try {
+                string control = RuntimeTestRequestParser.KytonCleanupControl(_request, phase);
+                if (control == "shared-residual-ownership" || control == "overhaul-residual-ownership" ||
+                    control == "shared-advance-replacement" || control == "overhaul-residual-callback" ||
+                    control == "overhaul-residual-census" || control == "overhaul-residual-setup-fault" ||
+                    control == "overhaul-residual-resume" || control == "overhaul-residual-deferred-fault" ||
+                    control == "overhaul-residual-queue" || control == "overhaul-synchronous-census" ||
+                    control == "overhaul-late-queue" || control == "overhaul-residual-acquisition-input" ||
+                    control == "overhaul-recovery-write-fault")
+                {
+                    CastExpandedSummoningOwnTier(fixture, InfernalVisualPolicy34.Kyton);
+                    fixture.KytonIteratorAtCleanupControl = true;
+                    yield return 0;
+                    throw new InvalidOperationException("The infernal iterator was not disposed at its control boundary.");
+                }
                 if (iceDevil)
                 {
                     var frost = fixture.Blueprints.OfType<BlueprintWeaponEnchantment>().Single(x =>
@@ -63,6 +77,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                     }
                 }
                 foreach (string key in iceDevil ? new[] { IceDevilVisualPolicy40.Key } :
+                    kytonOnly || control == "shared-lease-contact" || control == "shared-mode-contact" ? new[] { InfernalVisualPolicy34.Kyton } :
                     new[] { InfernalVisualPolicy34.Barbazu, InfernalVisualPolicy34.Kyton }) {
                     var owners = new List<UnitEntityData>(); var resources = new List<UnityEngine.Object>();
                     if (key == InfernalVisualPolicy34.Kyton && glaiveOnly)
@@ -140,12 +155,16 @@ namespace KingmakerGunslinger.RuntimeTesting
                             if (!isolated) throw new InvalidOperationException("Sibling chain ownership changed during motion.");
                         }
                     } finally {
-                        foreach (var owner in owners.Where(value => !value.Destroyed && value.IsInState)) {
-                            owner.Commands.InterruptAll(command => true); owner.Commands.RemoveFinishedAndUpdateQueue();
-                            if (owner.IsInCombat) owner.LeaveCombat();
+                        var active = owners.Where(value =>
+                            value != null && !value.Destroyed && value.IsInState).ToArray();
+                        bool exactTeardown = fixture.OwnedSummonCapture != null;
+                        if (!exactTeardown || CanUseKytonFixtureWorld(fixture))
+                        {
+                            foreach (var owner in active)
+                                if (!CleanKytonActorCommands(fixture, owner)) break;
+                            if (exactTeardown) DisposeKytonFixtureSummons(fixture, active);
+                            else DisposeExpandedSummoningUnits(fixture.Created, active);
                         }
-                        DisposeExpandedSummoningUnits(fixture.Created, owners.Where(value =>
-                            value != null && !value.Destroyed && value.IsInState).ToArray());
                     }
                     for (int frame = 0; frame < 16; frame++) yield return 0;
                     bool clean = owners.All(value => value.Destroyed && !value.IsInState) && resources.All(value => value == null) &&
@@ -156,12 +175,94 @@ namespace KingmakerGunslinger.RuntimeTesting
                     if (!clean) throw new InvalidOperationException("Infernal private resource teardown mismatch.");
                 }
             } finally {
-                trace.Dispose();
-                if (iceDevil) fixture.Hostile.Descriptor.State.RemoveConditionImmunity(UnitCondition.Frightened);
-                RuntimeTestResultWriter.WriteAtomic(Path.Combine(_request.EvidenceDirectory,
-                    iceDevil ? "sprint40-ice-devil-presentation.json" : "sprint34-infernal-bodies.json"), receipt.ToString(Formatting.Indented));
-                ResetExpandedSummoningHostile(fixture);
+                try
+                {
+                    trace.Dispose();
+                    RuntimeTestResultWriter.WriteAtomic(Path.Combine(_request.EvidenceDirectory,
+                        iceDevil ? "sprint40-ice-devil-presentation.json" : "sprint34-infernal-bodies.json"), receipt.ToString(Formatting.Indented));
+                }
+                finally
+                {
+                    if (fixture.OwnedSummonCapture == null || CanUseKytonFixtureWorld(fixture))
+                    {
+                        if (iceDevil) fixture.Hostile.Descriptor.State.RemoveConditionImmunity(UnitCondition.Frightened);
+                        ResetExpandedSummoningHostile(fixture);
+                        fixture.InfernalBodyCleanupApplied = true;
+                    }
+                }
             }
+        }
+
+        private void ObserveKytonSharedLeaseAndContact(ExpandedSummoningCorrectionFixture fixture, UnitEntityData owner,
+            UnitEntityData target, Sprint16RuleObserver observer, JArray contacts, bool replaceMode)
+        {
+            var state = fixture.IntakeGame.State;
+            var original = state.LoadedAreaState;
+            var replacement = new Kingmaker.EntitySystem.AreaPersistentState(original.AreaGuid);
+            var camera = TeleportationCastingCamera()?.Camera ?? Camera.main;
+            var chain = InfernalMartialProfile34.For(owner)?.Chain;
+            var weapon = owner.Body.HandsEquipmentSets.Select(set => set.PrimaryHand.MaybeWeapon)
+                .FirstOrDefault(item => item != null && ReferenceEquals(item.Blueprint, chain));
+            bool observerRegistered = InfernalContactObserverRegistered(observer);
+            if (camera == null || weapon == null || !observerRegistered)
+                throw new InvalidOperationException("Shared contact admission: native camera=" + (camera != null) +
+                    ", exact chain item=" + (weapon != null) + ", actual rulebook registration=" + observerRegistered + ".");
+            var rule = new RuleAttackWithWeapon(owner, target, weapon, 0);
+            Vector3 priorPosition = camera.transform.position;
+            Quaternion priorRotation = camera.transform.rotation;
+            int before = contacts.Count, dispatches = observer.WeaponAttacks;
+            int baselineRefusals = (int)_sprint25Clock.NativeDefaultGateSnapshot()["refusedStaleNativeTicks"];
+            bool foreignContactUnchanged, stimulus;
+            bool pause = fixture.IntakeGame.IsPaused;
+            try
+            {
+                if (replaceMode) fixture.IntakeGame.IsPaused = true;
+                else SetExactProperty(state, "LoadedAreaState", replacement);
+                stimulus = replaceMode ? KytonProfileWorldExact() && ! _cleanup2NativeDefaultOwner.Current :
+                    ReferenceEquals(state.LoadedAreaState, replacement);
+                _sprint25Clock.ObserveExactNativeActionTick(owner);
+                observer.OnEventDidTrigger(rule);
+                foreignContactUnchanged = contacts.Count == before && camera.transform.position == priorPosition &&
+                    camera.transform.rotation == priorRotation;
+            }
+            finally
+            {
+                if (replaceMode) fixture.IntakeGame.IsPaused = pause;
+                else if (ReferenceEquals(state.LoadedAreaState, replacement)) SetExactProperty(state, "LoadedAreaState", original);
+            }
+            if (!KytonProfileWorldExact()) throw new InvalidOperationException("The shared contact original world did not return.");
+            _sprint25Clock.ObserveExactNativeActionTick(owner);
+            observer.OnEventDidTrigger(rule);
+            int refused = (int)_sprint25Clock.NativeDefaultGateSnapshot()["refusedStaleNativeTicks"] - baselineRefusals;
+            bool laterContactUnchanged = contacts.Count == before && camera.transform.position == priorPosition &&
+                camera.transform.rotation == priorRotation;
+            Sprint25Check("kyton-shared-lease-contact-sticky-refusal",
+                stimulus && refused == 2 && observer.WeaponAttacks == dispatches + 2 && foreignContactUnchanged &&
+                    laterContactUnchanged && _kytonObservationRefusal ==
+                        (replaceMode ? "native Default tick (Default lease)" : "native Default tick"),
+                new JObject { ["refusedNativeTicks"] = refused, ["firstRefusal"] = _kytonObservationRefusal,
+                    ["modeOnly"] = replaceMode, ["stimulusEstablished"] = stimulus,
+                    ["registeredRulebookHandler"] = observerRegistered, ["nativeEquipmentWeapon"] = weapon.Blueprint.AssetGuid,
+                    ["handlerDispatches"] = observer.WeaponAttacks - dispatches,
+                    ["foreignCameraAndCapturesUnchanged"] = foreignContactUnchanged,
+                    ["recoveredCameraAndCapturesUnchanged"] = laterContactUnchanged, ["captureCount"] = contacts.Count },
+                "Actual native action gate refuses the replacement and remains refused after its return; the registered shared weapon-contact observer leaves the camera and captures alone.");
+            RequireKytonProfileWorld("shared observer after native refusal");
+        }
+
+        private static bool InfernalContactObserverRegistered(Sprint16RuleObserver observer)
+        {
+            const System.Reflection.BindingFlags fields = System.Reflection.BindingFlags.Instance |
+                System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic;
+            var manager = RulebookEventBus.GlobalRulebookSubscribers;
+            var map = manager.GetType().GetField("m_Listeners", fields)?.GetValue(manager) as System.Collections.IDictionary;
+            if (map == null) throw new InvalidOperationException("The native rulebook subscription map is unavailable.");
+            var list = map[typeof(RuleAttackWithWeapon)];
+            if (list == null) return false;
+            var registrations = typeof(SubscribersList<IRulebookHandler<RuleAttackWithWeapon>>)
+                .GetField("List", fields)?.GetValue(list) as IEnumerable<IRulebookHandler<RuleAttackWithWeapon>>;
+            if (registrations == null) throw new InvalidOperationException("The native weapon-contact subscription list is unavailable.");
+            return registrations.Any(value => ReferenceEquals(value, observer));
         }
 
         private static JArray InfernalEquipment34(UnitEntityData owner)
@@ -356,9 +457,11 @@ namespace KingmakerGunslinger.RuntimeTesting
             string expected = iceDevil ? ExpandedSummoningNativeProfilePolicy.Sprint40IceDevilPresentationPhase : phase;
             if ((iceDevil && phase != expected) || (!iceDevil && !ExpandedSummoningNativeProfilePolicy.TabletopS4GlaivePhase(phase) &&
                 phase != ExpandedSummoningNativeProfilePolicy.Sprint32InfernalBodiesPhase &&
+                phase != ExpandedSummoningNativeProfilePolicy.TabletopS4KytonOutdoorPhase &&
                 phase != ExpandedSummoningNativeProfilePolicy.Sprint39OverhaulMotionPhase))
                 throw new InvalidOperationException("Infernal motion requires its exact owned presentation phase.");
             var mode = Cleanup2EnterNativeDefault(fixture, phase);
+            var kytonOwnership = phase == ExpandedSummoningNativeProfilePolicy.TabletopS4KytonOutdoorPhase ? _kytonComparisonMode : null;
             var observer = new Sprint16RuleObserver { Owner = owner, Target = target };
             var contacts = new JArray(); receipt[key + "-contacts"] = contacts;
             var errors = new JArray(); receipt[key + "-capture-errors"] = errors;
@@ -372,6 +475,13 @@ namespace KingmakerGunslinger.RuntimeTesting
             observer.ObserveWeaponContact = rule => {
                 if (!ReferenceEquals(rule.Target, target)) return;
                 try {
+                    if (_kytonProfileRequiresOwnedWorld &&
+                        !KytonNativeDefaultObservationCurrent("infernal weapon contact", () => mode.Current)) return;
+                    if (kytonOwnership != null && !kytonOwnership.AllowNativeDefault("weapon-contact", () => mode.Current))
+                    {
+                        receipt[key + "-contact-interruption"] = kytonOwnership.Interruption;
+                        return;
+                    }
                     var command = owner.Commands.Raw.OfType<UnitAttack>().FirstOrDefault(value => !value.IsFinished && ReferenceEquals(value.Target, target));
                     var chains = owner.View.GetComponent<KytonChainVisual34>();
                     var glaive = owner.View.GetComponent<BarbazuGlaiveView34>();
@@ -418,7 +528,8 @@ namespace KingmakerGunslinger.RuntimeTesting
             try {
                 Vector3 destination; string lane, direction;
                 Vector3 origin = Sprint24AiCombatLane(fixture.Caster, owner, target, 6f, out destination, out lane, out direction);
-                PlaceExpandedSummoningUnit(owner, origin); PlaceExpandedSummoningUnit(target, fixture.Caster.Position + Vector3.forward * 40f);
+                PlaceExpandedSummoningUnit(owner, origin, fixture);
+                PlaceExpandedSummoningUnit(target, fixture.Caster.Position + Vector3.forward * 40f, fixture);
                 // Translocate grounds the view and the native agent settles on a
                 // later frame. Reuse the presentation fixture's quiet boundary;
                 // never count that placement correction as observed locomotion.
@@ -447,6 +558,18 @@ namespace KingmakerGunslinger.RuntimeTesting
                 if (carry != null) movement["glaiveCarry"] = carryFrames;
                 receipt[key + "-move"] = movement;
                 if (!owner.Commands.Contains(move)) throw new InvalidOperationException("Native move was not queued.");
+                string cleanupControl = RuntimeTestRequestParser.KytonCleanupControl(_request, phase);
+                if (cleanupControl == "shared-lease-contact" || cleanupControl == "shared-mode-contact")
+                    ObserveKytonSharedLeaseAndContact(fixture, owner, target, observer, contacts,
+                        cleanupControl == "shared-mode-contact");
+                if (cleanupControl == "motion-replacement" || cleanupControl == "shared-two-actor-retirement" ||
+                    cleanupControl == "shared-combat-input")
+                {
+                    fixture.InfernalMotionOwner = owner;
+                    fixture.KytonIteratorAtCleanupControl = true;
+                    yield return 0;
+                    throw new InvalidOperationException("The outdoor motion iterator was not disposed at its control boundary.");
+                }
                 foreach (int frame in WaitPresentation32(mode, () => move.IsFinished, 25, () => {
                     velocity = Math.Max(velocity, owner.View.MovementAgent.Velocity.magnitude);
                     if (carry?.WalkingCarrySampled == true && (carryFrames.Count == 0 ||
@@ -549,6 +672,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                         foreach (int frame in WaitPresentation32(mode, () => attack.IsFinished, 35, () => {
                             int lag = Time.frameCount - contactFrame;
                             if (sampledContact < 0 || lag < 1 || lag > 3) return;
+                            kytonOwnership?.Require("weapon-contact follow-through");
                             var rendered = InfernalRenderedGeometry34(owner, target);
                             rendered["contactIndex"] = sampledContact; rendered["framesAfterContact"] = lag;
                             if (key == InfernalVisualPolicy34.Barbazu)
@@ -733,10 +857,30 @@ namespace KingmakerGunslinger.RuntimeTesting
                         (owner.View.GetComponent<KytonChainVisual34>()?.Resting ?? true), 10)) yield return frame;
                 }
             } finally {
-                EventBus.Unsubscribe(observer);
-                owner.Commands.InterruptAll(command => true); owner.Commands.RemoveFinishedAndUpdateQueue();
-                if (owner.IsInCombat) owner.LeaveCombat(); if (target.IsInCombat) target.LeaveCombat();
-                Game.Instance.Player.UpdateIsInCombat(); mode.Dispose();
+                bool ownsCleanup = false;
+                try
+                {
+                    EventBus.Unsubscribe(observer);
+                    fixture.InfernalMotionObserverReleased = fixture.OwnedSummonCapture == null ||
+                        !InfernalContactObserverRegistered(observer);
+                    ownsCleanup = (fixture.OwnedSummonCapture == null || CanUseKytonFixtureWorld(fixture)) &&
+                        (kytonOwnership?.Current("motion cleanup") ?? true);
+                    if (ownsCleanup)
+                    {
+                        bool kyton = fixture.OwnedSummonCapture != null;
+                        if (kyton) fixture.KytonCombatRefreshPending = true;
+                        ownsCleanup = CleanKytonActorCommands(fixture, owner);
+                        if (ownsCleanup && target.IsInCombat) target.LeaveCombat();
+                        if (kyton) ownsCleanup = ownsCleanup && RefreshKytonCombatIfOwed(fixture);
+                        else Game.Instance.Player.UpdateIsInCombat();
+                        fixture.InfernalMotionCleanupApplied = ownsCleanup;
+                    }
+                }
+                finally
+                {
+                    mode.Release(restorePause: ownsCleanup);
+                    fixture.InfernalMotionLeaseReleased = !Cleanup2NativeDefaultPending;
+                }
             }
         }
     }

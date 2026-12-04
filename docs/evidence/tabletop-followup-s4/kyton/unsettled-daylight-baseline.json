@@ -1,0 +1,241 @@
+{
+  "sessionId": "20261201T105103Z-umm-0.31.1-tabletop-s4-kyton-daylight-idle",
+  "loaderProfile": "umm-0.31.1",
+  "candidateZipSha256": "b0d3e17439ea8f22c7c6619bacde91ec17ef72af27784c1cc9d30e3ced194733",
+  "candidateDllSha256": "27d4096ed5b5e5809a1a9ce2307592f244977d7198cdabec66b84a76c19d3bf1",
+  "candidateVersion": "0.0.199",
+  "git": "7bffd6a6294808d0743e987281ebdc90975a3d12",
+  "status": "FAIL",
+  "runtimeLease": "runtime-20261201T105111Z-ce957cb4f4a94df7bb3b0c549b8b7572",
+  "scenarioPassed": false,
+  "transactionSucceeded": true,
+  "registryRestored": true,
+  "ownerSavesUnchanged": true,
+  "ownerInstallUnchanged": true,
+  "hostConflict": null,
+  "sessionSummarySha256": "57b54eb681aaafb953c6ec3a9e83078c0d7e27c15fe5b65c68d4c8b3c06e1eb6",
+  "launches": [
+    {
+      "label": "01-kyton-daylight-idle",
+      "seconds": 86,
+      "files": {
+        "product/runtime-result.json": "dc3051a56695b42684724f138e69f64d15c7cce8cf4144987510953f7e097541",
+        "product/expanded-summoning-native-profile.json": "7adf9972c0dae5038577a6d2571b4828bf5d90515ebc280722893c1268222464",
+        "product/kyton-s4-daylight-idle.json": "f074cab446f0f2b44e07ecb18ada59a66b2c14b741edd3e16f213011088408cd",
+        "product/kyton-s4-daylight-idle-6s.png": "053f2a1897621fdccbaed9aaa12d60a59cf7dd0e9b9efa34d6fe2346e6933daf",
+        "product/kyton-s4-daylight-idle-7s.png": "e9385428952e578106e8b36e0ed48839807dee4655497c7e75509a2253514df5",
+        "product/kyton-s4-daylight-idle-8s.png": "cc67eacf0f1d399a17cddc48cd2a91de4a67586086ddfb63a1990b531c445a92",
+        "harness/harness-result.json": "24390d6b59f840f48fb5b0c70ead7a7f626acd2af523d56245f0fd702c246d00",
+        "harness/loader-identity.json": "9c1259bf5e1a1ed48d42b578541fb73c76826797d4163b570e90208ff1d905ec",
+        "product-request.json": "a84e32344a62cc19b49a84ea2f7d73646537b902128da721da21695b4993ed55",
+        "launch-summary.json": "52639600e44d5b3e8952f063ef27c0ec74ff46f11c9038dee3f71e314e849f4b",
+        "runtime-loaded-build-identity.json": "a8397c42e3ae315738ba04544f0ba038640ecfda940f4193dabb726511dd13a0"
+      },
+      "assertionCounts": {
+        "PASS": 6,
+        "FAIL": 3
+      },
+      "failedAssertions": [
+        "sprint32-kyton-s4-daylight-idle-6s",
+        "sprint32-kyton-s4-daylight-idle-7s",
+        "sprint32-kyton-s4-daylight-idle-8s"
+      ],
+      "gameVersion": "2.1.7b",
+      "scenario": "disposable-expanded-summoning-sprint32-native-review",
+      "loadedIdentities": {
+        "unityModManager": {
+          "version": "0.31.1.0",
+          "sha256": "2e038ff23ab01d538dfef792096e1f5c04802d1edac3660db20d0d54c167c2c4"
+        },
+        "harmony12": {
+          "version": "1.2.0.1",
+          "sha256": "aa1cd48317254985d8b700cc74953477d1b40c3022ce9aa4c95ed2b8327e1292"
+        }
+      },
+      "activeMods": [
+        {
+          "id": "KingmakerGunslinger",
+          "version": "0.0.199",
+          "dllSha256": "27d4096ed5b5e5809a1a9ce2307592f244977d7198cdabec66b84a76c19d3bf1"
+        },
+        {
+          "id": "KmgLoaderCompatHarness",
+          "version": "0.1.0",
+          "dllSha256": "b4677b22eb07a2d26484b1b75ab691d96f416ef7a7701430f41ac87bbacedbd0"
+        }
+      ],
+      "request": {
+        "scenario": "disposable-expanded-summoning-sprint32-native-review",
+        "parameters": {
+          "reviewPhase": "tabletop-s4-kyton-daylight-idle"
+        },
+        "exitAfterCompletion": true
+      },
+      "assertionStatuses": {
+        "sprint32-tabletop-s4-kyton-daylight-idle-group-quiet-anchor": "PASS",
+        "sprint32-cleanup2-native-default-admission-tabletop-s4-kyton-daylight-idle": "PASS",
+        "sprint32-cleanup2-native-default-enter-tabletop-s4-kyton-daylight-idle": "PASS",
+        "sprint32-kyton-s4-daylight-idle-6s": "FAIL",
+        "sprint32-kyton-s4-daylight-idle-7s": "FAIL",
+        "sprint32-kyton-s4-daylight-idle-8s": "FAIL",
+        "sprint32-cleanup2-native-default-restored-tabletop-s4-kyton-daylight-idle": "PASS",
+        "sprint32-fixture-restored": "PASS",
+        "expanded-summoning-native-profile-restored": "PASS"
+      },
+      "exceptions": {
+        "sprint32-kyton-s4-daylight-idle-6s": "{\"sampleSeconds\":6,\"actualSeconds\":6.289322,\"frame\":4137,\"mesh\":\"KMG_kyton-chain-devil_Original\",\"visible\":true,\"idle\":false,\"position\":[27.7097359,-5.55596161,16.6992989],\"facing\":[0.0,0.0,1.0],\"rootScale\":[1.0,1.0,1.0],\"dissolve\":0.0,\"cameraPosition\":[47.9213028,21.08759,36.9109077],\"cameraForward\":[-0.5172437,-0.68184793,-0.517244637],\"cameraFieldOfView\":22.0,\"capture\":\"png=kyton-s4-daylight-idle-6s.png;bytes=3687468;viewport=0.5,0.5;inFrame=true;screenFade=0;luma=57.1;screenLit=true;rendererEnabled=true;faderVisible=true;mesh=KMG_kyton-chain-devil_Original;dissolve=0/listed=true;intact=true;material=PF/StandardDynamic[_TintColor,_MainTex,_DissolveColor,_Dissolve,_Metallic];visual=visual:attached\",\"predicate\":\"kyton-s4-daylight-idle-6s\",\"passed\":false,\"runId\":\"lc-20261201T105103Z-umm-0.31.1-tabletop-s4-kyton-daylight-idle-01-kyton-daylight-idle\"}",
+        "sprint32-kyton-s4-daylight-idle-7s": "{\"sampleSeconds\":7,\"actualSeconds\":7.2697525,\"frame\":4166,\"mesh\":\"KMG_kyton-chain-devil_Original\",\"visible\":true,\"idle\":false,\"position\":[27.7097359,-5.55596161,16.6992989],\"facing\":[0.0,0.0,1.0],\"rootScale\":[1.0,1.0,1.0],\"dissolve\":0.0,\"cameraPosition\":[47.9213142,21.0875816,36.9109154],\"cameraForward\":[-0.5172439,-0.6818477,-0.5172448],\"cameraFieldOfView\":22.0,\"capture\":\"png=kyton-s4-daylight-idle-7s.png;bytes=3687468;viewport=0.5,0.5;inFrame=true;screenFade=0;luma=57.1;screenLit=true;rendererEnabled=true;faderVisible=true;mesh=KMG_kyton-chain-devil_Original;dissolve=0/listed=true;intact=true;material=PF/StandardDynamic[_TintColor,_MainTex,_DissolveColor,_Dissolve,_Metallic];visual=visual:attached\",\"predicate\":\"kyton-s4-daylight-idle-7s\",\"passed\":false,\"runId\":\"lc-20261201T105103Z-umm-0.31.1-tabletop-s4-kyton-daylight-idle-01-kyton-daylight-idle\"}",
+        "sprint32-kyton-s4-daylight-idle-8s": "{\"sampleSeconds\":8,\"actualSeconds\":8.263771,\"frame\":4194,\"mesh\":\"KMG_kyton-chain-devil_Original\",\"visible\":true,\"idle\":false,\"position\":[27.7097359,-5.55596161,16.6992989],\"facing\":[0.0,0.0,1.0],\"rootScale\":[1.0,1.0,1.0],\"dissolve\":0.0,\"cameraPosition\":[47.9212875,21.0875931,36.910923],\"cameraForward\":[-0.5172435,-0.6818478,-0.5172448],\"cameraFieldOfView\":22.0,\"capture\":\"png=kyton-s4-daylight-idle-8s.png;bytes=3687468;viewport=0.5,0.5;inFrame=true;screenFade=0;luma=56.8;screenLit=true;rendererEnabled=true;faderVisible=true;mesh=KMG_kyton-chain-devil_Original;dissolve=0/listed=true;intact=true;material=PF/StandardDynamic[_TintColor,_MainTex,_DissolveColor,_Dissolve,_Metallic];visual=visual:attached\",\"predicate\":\"kyton-s4-daylight-idle-8s\",\"passed\":false,\"runId\":\"lc-20261201T105103Z-umm-0.31.1-tabletop-s4-kyton-daylight-idle-01-kyton-daylight-idle\"}"
+      },
+      "profile": {
+        "admission": {
+          "scenario": "disposable-expanded-summoning-sprint32-native-review",
+          "phase": "tabletop-s4-kyton-daylight-idle",
+          "parameters": 1,
+          "parameterScope": true,
+          "automaticExit": true,
+          "worldUnits": 0,
+          "partyCharacters": 0,
+          "crossSceneEntities": 0,
+          "loadedArea": false,
+          "mainCharacter": false,
+          "importSave": false,
+          "pendingNewGameUnit": false,
+          "idleSubscribedMenu": true
+        },
+        "areaGuid": "ead426a6c23d39548a670ee515d77df4",
+        "entryGuid": "9092006db68574847ba3c2ac558a1d25",
+        "actualArea": "ead426a6c23d39548a670ee515d77df4",
+        "nativeMode": "Default",
+        "emptyWorldRestored": true,
+        "blockedSaveOrLoadAttempts": 0,
+        "guardRemoved": true,
+        "sceneObserverRemoved": true
+      },
+      "daylightIdle": {
+        "phase": "tabletop-s4-kyton-daylight-idle",
+        "area": "ead426a6c23d39548a670ee515d77df4",
+        "frames": [
+          {
+            "sampleSeconds": 6,
+            "actualSeconds": 6.289322,
+            "frame": 4137,
+            "mesh": "KMG_kyton-chain-devil_Original",
+            "visible": true,
+            "idle": false,
+            "position": [
+              27.7097359,
+              -5.55596161,
+              16.6992989
+            ],
+            "facing": [
+              0.0,
+              0.0,
+              1.0
+            ],
+            "rootScale": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "dissolve": 0.0,
+            "cameraPosition": [
+              47.9213028,
+              21.08759,
+              36.9109077
+            ],
+            "cameraForward": [
+              -0.5172437,
+              -0.68184793,
+              -0.517244637
+            ],
+            "cameraFieldOfView": 22.0,
+            "capture": "png=kyton-s4-daylight-idle-6s.png;bytes=3687468;viewport=0.5,0.5;inFrame=true;screenFade=0;luma=57.1;screenLit=true;rendererEnabled=true;faderVisible=true;mesh=KMG_kyton-chain-devil_Original;dissolve=0/listed=true;intact=true;material=PF/StandardDynamic[_TintColor,_MainTex,_DissolveColor,_Dissolve,_Metallic];visual=visual:attached",
+            "predicate": "kyton-s4-daylight-idle-6s",
+            "passed": false,
+            "runId": "lc-20261201T105103Z-umm-0.31.1-tabletop-s4-kyton-daylight-idle-01-kyton-daylight-idle"
+          },
+          {
+            "sampleSeconds": 7,
+            "actualSeconds": 7.2697525,
+            "frame": 4166,
+            "mesh": "KMG_kyton-chain-devil_Original",
+            "visible": true,
+            "idle": false,
+            "position": [
+              27.7097359,
+              -5.55596161,
+              16.6992989
+            ],
+            "facing": [
+              0.0,
+              0.0,
+              1.0
+            ],
+            "rootScale": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "dissolve": 0.0,
+            "cameraPosition": [
+              47.9213142,
+              21.0875816,
+              36.9109154
+            ],
+            "cameraForward": [
+              -0.5172439,
+              -0.6818477,
+              -0.5172448
+            ],
+            "cameraFieldOfView": 22.0,
+            "capture": "png=kyton-s4-daylight-idle-7s.png;bytes=3687468;viewport=0.5,0.5;inFrame=true;screenFade=0;luma=57.1;screenLit=true;rendererEnabled=true;faderVisible=true;mesh=KMG_kyton-chain-devil_Original;dissolve=0/listed=true;intact=true;material=PF/StandardDynamic[_TintColor,_MainTex,_DissolveColor,_Dissolve,_Metallic];visual=visual:attached",
+            "predicate": "kyton-s4-daylight-idle-7s",
+            "passed": false,
+            "runId": "lc-20261201T105103Z-umm-0.31.1-tabletop-s4-kyton-daylight-idle-01-kyton-daylight-idle"
+          },
+          {
+            "sampleSeconds": 8,
+            "actualSeconds": 8.263771,
+            "frame": 4194,
+            "mesh": "KMG_kyton-chain-devil_Original",
+            "visible": true,
+            "idle": false,
+            "position": [
+              27.7097359,
+              -5.55596161,
+              16.6992989
+            ],
+            "facing": [
+              0.0,
+              0.0,
+              1.0
+            ],
+            "rootScale": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "dissolve": 0.0,
+            "cameraPosition": [
+              47.9212875,
+              21.0875931,
+              36.910923
+            ],
+            "cameraForward": [
+              -0.5172435,
+              -0.6818478,
+              -0.5172448
+            ],
+            "cameraFieldOfView": 22.0,
+            "capture": "png=kyton-s4-daylight-idle-8s.png;bytes=3687468;viewport=0.5,0.5;inFrame=true;screenFade=0;luma=56.8;screenLit=true;rendererEnabled=true;faderVisible=true;mesh=KMG_kyton-chain-devil_Original;dissolve=0/listed=true;intact=true;material=PF/StandardDynamic[_TintColor,_MainTex,_DissolveColor,_Dissolve,_Metallic];visual=visual:attached",
+            "predicate": "kyton-s4-daylight-idle-8s",
+            "passed": false,
+            "runId": "lc-20261201T105103Z-umm-0.31.1-tabletop-s4-kyton-daylight-idle-01-kyton-daylight-idle"
+          }
+        ]
+      },
+      "loadedBuildIdentitySha256": "a8397c42e3ae315738ba04544f0ba038640ecfda940f4193dabb726511dd13a0"
+    }
+  ]
+}

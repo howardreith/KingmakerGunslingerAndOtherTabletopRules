@@ -1,3 +1,6 @@
+using System;
+using System.Collections.Generic;
+
 namespace KingmakerGunslinger.RuntimeTesting
 {
     // Admission to a save-free first-level fixture must never replace a
@@ -7,6 +10,10 @@ namespace KingmakerGunslinger.RuntimeTesting
         internal const string Sprint39OverhaulIndoorPhase = "summon-overhaul-indoor";
         // Visual closeout: static interior mixed group, close-ups, hover picks and a confined move.
         internal const string Sprint39VisualCloseoutPhase = "summon-visual-closeout";
+        internal const string TabletopS4KytonInteriorPhase = "tabletop-s4-kyton-interior";
+        internal const string TabletopS4KytonOutdoorPhase = "tabletop-s4-kyton-outdoor";
+        internal const string TabletopS4KytonDaylightIdlePhase = "tabletop-s4-kyton-daylight-idle";
+        internal const string TabletopS4KytonMansionDialog = "92fb2c819ba16a24eaa73351e9708523";
         // Repair R1 (owner manual playtest): one save-free static-interior
         // observation of the five release cuts on fresh summons, the live
         // publication surface and the load fixer on an induced pre-R1 state.
@@ -210,7 +217,7 @@ namespace KingmakerGunslinger.RuntimeTesting
         internal static bool Sprint32NativeInputPhase(string phase)
         { return phase == Sprint32DruidInputPhase || phase == Sprint32WizardInputPhase || phase == Sprint32SorcererInputPhase; }
         internal static bool Sprint32NativeDefaultPhase(string phase)
-        { return Sprint40Phase(phase) || WallFixturePhase(phase) || phase == Sprint39OverhaulReachPhase || phase == Sprint39OverhaulDaylightPhase || phase == Sprint39OverhaulMotionPhase || phase == Sprint39OverhaulOffPhase || phase == Sprint32InfernalBodiesPhase || phase == Sprint32ShadowMotionPhase || Sprint32NativeInputPhase(phase) || phase == Sprint32PerformancePhase ||
+        { return Sprint40Phase(phase) || WallFixturePhase(phase) || phase == TabletopS4KytonOutdoorPhase || phase == TabletopS4KytonDaylightIdlePhase || phase == Sprint39OverhaulReachPhase || phase == Sprint39OverhaulDaylightPhase || phase == Sprint39OverhaulMotionPhase || phase == Sprint39OverhaulOffPhase || phase == Sprint32InfernalBodiesPhase || phase == Sprint32ShadowMotionPhase || Sprint32NativeInputPhase(phase) || phase == Sprint32PerformancePhase ||
             phase == Sprint32FascinatePhase || phase == Sprint32BardicSuggestionPhase || phase == Sprint32GrabPhase || phase == Sprint32PresentationPhase || phase == Sprint32SuggestionTerminalsPhase ||
             // Repair R3: actual HUD/description screens need the established
             // non-narrative Oleg outdoor fixture, not the mansion storybook.
@@ -237,7 +244,7 @@ namespace KingmakerGunslinger.RuntimeTesting
         { return scenario == RuntimeTestScenarioCatalog.DisposableExpandedSummoningSprint32NativeReview && Sprint32NativeDefaultPhase(phase); }
         internal static bool Sprint32Phase(string phase)
         { return Sprint40Phase(phase) || phase == Sprint32InfernalHealingPhase || phase == Sprint32InfernalAiPhase || phase == Sprint32InfernalEffectsPhase || phase == Sprint32InfernalLifetimePhase || phase == Sprint32InfernalCombatPhase || phase == Sprint32InfernalRoutesPhase || phase == Sprint32InfernalMechanicsPhase || phase == Sprint32InfernalEarlyPhase || phase == Sprint35InfernalEarlyPhase || phase == Sprint35InfernalBarbedPhase || phase == Sprint35InfernalBarbedCombatPhase || phase == Sprint35InfernalBonePhase || phase == Sprint35InfernalPublicPhase || phase == Sprint36InfernalCorePhase || phase == Sprint36InfernalCombatPhase || phase == Sprint36InfernalTurnsPhase || phase == Sprint36InfernalPublicPhase || phase == Sprint37VrockCorePhase || phase == Sprint37VrockSporesPhase || phase == Sprint37VrockGeometryPhase || phase == Sprint37VrockScreechPhase || phase == Sprint37VrockTurnsPhase || phase == Sprint37VrockAiPhase || phase == Sprint37VrockPublicPhase || phase == Sprint37VrockReleasePhase || phase == Sprint38GlabrezuCorePhase || phase == Sprint38GlabrezuRendPhase || phase == Sprint38GlabrezuStunPhase || phase == Sprint38GlabrezuSpellsPhase || phase == Sprint38GlabrezuAiPhase || phase == Sprint38GlabrezuPublicPhase || phase == Sprint38GlabrezuReleasePhase || phase == Sprint39NalfeshneeCorePhase || phase == Sprint39NalfeshneeNimbusPhase || phase == Sprint39NalfeshneeTurnsPhase || phase == Sprint39NalfeshneeSpellsPhase || phase == Sprint39NalfeshneeIntegrationPhase || phase == Sprint39NalfeshneePublicPhase || phase == Sprint39NalfeshneeReleasePhase || phase == Sprint32ShadowDrainPhase || phase == Sprint32ShadowPreservationPhase || phase == Sprint32StalkerPurgePhase || phase == Sprint32ShadowOutsidersPhase || phase == Sprint32SatyrControlPhase || phase == Sprint32LillendSupportPhase ||
-            phase == Sprint39OverhaulIndoorPhase || phase == Sprint39VisualCloseoutPhase || phase == Sprint39PlaytestModelsPhase || phase == Sprint39AlphabeticalMenusPhase || phase == Sprint39ClericAlignmentPhase || phase == Sprint39CotwConversionPhase || phase == Sprint39TrampleAiPhase || phase == Sprint39MenuOrderSunderPhase || phase == Sprint39SpiderWebPhase || phase == Sprint39SpiderMechanicsPhase || phase == Sprint39SpiderModuleOffPhase || phase == Sprint39SpiderRoutesPhase || phase == Sprint39PlaytestModelsInteriorPhase || phase == Sprint39PlaytestPresentationPhase || phase == Sprint39PlaytestCutsPhase || phase == Sprint39PlaytestFearPhase || phase == Sprint39PlaytestUiPhase || phase == Sprint39PlaytestMephitPhase || phase == Sprint39PlaytestMephitFinishPhase || phase == Sprint39PlaytestSpellsPhase || phase == Sprint32SatyrTurnPhase || phase == Sprint32LillendTurnPhase || phase == Sprint32SuggestionPhase ||
+            phase == TabletopS4KytonInteriorPhase || phase == Sprint39OverhaulIndoorPhase || phase == Sprint39VisualCloseoutPhase || phase == Sprint39PlaytestModelsPhase || phase == Sprint39AlphabeticalMenusPhase || phase == Sprint39ClericAlignmentPhase || phase == Sprint39CotwConversionPhase || phase == Sprint39TrampleAiPhase || phase == Sprint39MenuOrderSunderPhase || phase == Sprint39SpiderWebPhase || phase == Sprint39SpiderMechanicsPhase || phase == Sprint39SpiderModuleOffPhase || phase == Sprint39SpiderRoutesPhase || phase == Sprint39PlaytestModelsInteriorPhase || phase == Sprint39PlaytestPresentationPhase || phase == Sprint39PlaytestCutsPhase || phase == Sprint39PlaytestFearPhase || phase == Sprint39PlaytestUiPhase || phase == Sprint39PlaytestMephitPhase || phase == Sprint39PlaytestMephitFinishPhase || phase == Sprint39PlaytestSpellsPhase || phase == Sprint32SatyrTurnPhase || phase == Sprint32LillendTurnPhase || phase == Sprint32SuggestionPhase ||
             phase == Sprint32SatyrRoutesPhase || phase == Sprint32LillendRoutesPhase || phase == Sprint32LifecyclePhase ||
             phase == Sprint32CantripPhase || phase == Sprint32HoldPhase || phase == Sprint32HoldTurnPhase ||
             phase == Sprint32ControlsPhase || phase == Sprint32ControlsTurnPhase ||
@@ -382,8 +389,11 @@ namespace KingmakerGunslinger.RuntimeTesting
             return baseMechanicsLoaded && exactArea && loadedAreaState && mainCharacter && partyWithHoldingState;
         }
         public static bool SaveFreeParameterScope(string scenario,
-            int parameters, string reviewPhase)
+            int parameters, string reviewPhase, string kytonCleanupControl = null)
         {
+            if (kytonCleanupControl != null)
+                return scenario == RuntimeTestScenarioCatalog.DisposableExpandedSummoningSprint32NativeReview &&
+                    KytonCleanupControlAllowed(reviewPhase, kytonCleanupControl, true, parameters);
             if (scenario == RuntimeTestScenarioCatalog
                     .DisposableExpandedSummoningNativeProfile ||
                 scenario == RuntimeTestScenarioCatalog
@@ -436,12 +446,211 @@ namespace KingmakerGunslinger.RuntimeTesting
             int parameters, string reviewPhase,
             int worldUnits, int partyCharacters, int crossSceneEntities,
             bool loadedArea, bool mainCharacter, bool importSave,
-            bool pendingNewGameUnit, bool idleSubscribedMenu)
+            bool pendingNewGameUnit, bool idleSubscribedMenu, string kytonCleanupControl = null)
         {
             return automaticExit && SaveFreeParameterScope(scenario,
-                parameters, reviewPhase) && worldUnits == 0 &&
+                parameters, reviewPhase, kytonCleanupControl) && worldUnits == 0 &&
                 partyCharacters == 0 && crossSceneEntities == 0 && !loadedArea &&
                 !mainCharacter && !importSave && !pendingNewGameUnit && idleSubscribedMenu;
+        }
+
+        internal static IEnumerable<int> AdvanceOwnedKytonDaylight(Func<bool> ownsMode, IEnumerable<int> actions)
+        {
+            using (var steps = actions.GetEnumerator())
+            {
+                while (true)
+                {
+                    if (!ownsMode())
+                        throw new InvalidOperationException("Kyton daylight native Default ownership changed.");
+                    if (!steps.MoveNext()) yield break;
+                    yield return steps.Current;
+                }
+            }
+        }
+
+        internal static bool IsKytonComparison(string phase)
+        {
+            return phase == TabletopS4KytonInteriorPhase || phase == TabletopS4KytonOutdoorPhase ||
+                phase == TabletopS4KytonDaylightIdlePhase;
+        }
+
+        internal static bool KytonNarrativeAdmitted(string phase, bool controllerPresent, string liveDialog, bool overlayAbsent)
+        {
+            if (!controllerPresent) return false;
+            if (phase == TabletopS4KytonInteriorPhase) return liveDialog == TabletopS4KytonMansionDialog;
+            return (phase == TabletopS4KytonOutdoorPhase || phase == TabletopS4KytonDaylightIdlePhase) &&
+                liveDialog == null && overlayAbsent;
+        }
+
+        internal static bool KytonInputAdmitted(bool exactHandler, bool selectionPresent, bool unrelatedModalShown)
+            => exactHandler && !selectionPresent && !unrelatedModalShown;
+
+        internal static bool TickFixtureDestroyer(Func<bool> ownsWorld, Action tick)
+        {
+            if (!ownsWorld()) return false;
+            tick();
+            return true;
+        }
+
+        internal static int RemoveOwnedCreation<T>(IList<T> queue, object actor, object scene,
+            Func<T, object> entity, Func<T, object> target)
+        {
+            int removed = 0;
+            for (int i = queue.Count - 1; i >= 0; i--)
+            {
+                if (!ReferenceEquals(entity(queue[i]), actor) || !ReferenceEquals(target(queue[i]), scene)) continue;
+                queue.RemoveAt(i);
+                removed++;
+            }
+            return removed;
+        }
+
+        internal static bool UsesKytonFixtureTeardown(string phase)
+        {
+            return IsKytonComparison(phase) || phase == Sprint32InfernalBodiesPhase ||
+                phase == Sprint39OverhaulMotionPhase;
+        }
+
+        internal static bool KytonCleanupControlAllowed(string phase, string control, bool exitAfterCompletion, int parameterCount)
+        {
+            return exitAfterCompletion && parameterCount == 2 &&
+                (phase == TabletopS4KytonOutdoorPhase &&
+                 (control == "queued-target" || control == "motion-replacement" || control == "first-area-replacement" ||
+                    control == "first-area-outdoor-empty-dialog" || control == "first-area-outdoor-default" ||
+                    control == "delayed-dispatch-replacement" || control == "entry-menu-abort" ||
+                    control == "entry-poll-expiry" || control == "entry-handoff-deadline" ||
+                    control == "entry-menu-replacement" || control == "entry-finalization-write-failure" ||
+                    control == "entry-waiter-expiry" || control == "entry-terminal-marker-failure" ||
+                    control == "entry-late-receipt-write-failure" || control == "entry-summary-write-failure" ||
+                    control == "entry-before-loader-registration-expiry" || control == "entry-occupied-summary" ||
+                    control == "entry-matched-paused" || control == "queued-target-input" || control == "queued-target-dispose-input") ||
+                 phase == TabletopS4KytonDaylightIdlePhase &&
+                 (control == "iterator-same-world" || control == "iterator-replacement" || control == "residual-ownership" ||
+                    control == "iterator-mode-replacement" || control == "iterator-modal-recovery" ||
+                    control == "iterator-targeting-recovery" || control == "iterator-narrative-recovery" ||
+                    control == "iterator-narrative-setup-fault" || control == "iterator-narrative-progress-fault" ||
+                    control == "iterator-control-setting-input" || control == "iterator-presentation-placement-grid" ||
+                    control == "iterator-narrative-lost-surface") ||
+                 phase == TabletopS4KytonInteriorPhase &&
+                 (control == "matched-clock-main-replacement" || control == "matched-clock-mode-replacement" ||
+                    control == "matched-clock-input-replacement" || control == "matched-clock-same-world" || control == "iterator-interior-input" ||
+                    control == "first-area-interior-dialog") ||
+                 phase == Sprint32InfernalBodiesPhase && (control == "shared-residual-ownership" ||
+                    control == "shared-setup-replacement" || control == "shared-advance-replacement" || control == "shared-lease-contact" ||
+                    control == "shared-mode-contact" || control == "shared-two-actor-retirement" || control == "shared-combat-input") ||
+                 phase == Sprint39OverhaulMotionPhase &&
+                    (control == "overhaul-residual-ownership" || control == "overhaul-unwind-replacement" ||
+                     control == "overhaul-interlease-replacement" || control == "overhaul-interlease-mode" ||
+                     control == "overhaul-interlease-input" || control == "overhaul-first-pulse-input" ||
+                     control == "overhaul-interlease-same-context" || control == "overhaul-startup-input" ||
+                     control == "overhaul-active-lease-input" || control == "overhaul-early-input-return" ||
+                     control == "overhaul-startup-narrative" || control == "overhaul-caster-queue-input" ||
+                     control == "overhaul-settings-input" || control == "overhaul-pushed-modal" ||
+                     control == "overhaul-startup-expiry" || control == "overhaul-phase-activation-input" ||
+                     control == "overhaul-settings-early-input" || control == "overhaul-lease-modal-intake" ||
+                     control == "overhaul-lease-pop-input" || control == "overhaul-lease-push-input" ||
+                     control == "overhaul-lease-push-hand-equipment" || control == "overhaul-idle-dialog-intake" ||
+                     control == "overhaul-residual-callback" || control == "overhaul-cast-input" ||
+                     control == "overhaul-residual-census" || control == "overhaul-residual-setup-fault" ||
+                     control == "overhaul-residual-resume" || control == "overhaul-residual-deferred-fault" ||
+                     control == "overhaul-synchronous-census" || control == "overhaul-residual-queue" ||
+                     control == "overhaul-placement-input" || control == "overhaul-late-queue" || control == "overhaul-final-census" ||
+                     control == "overhaul-residual-acquisition-input" || control == "overhaul-recovery-write-fault" ||
+                     control == "overhaul-lease-push-throws" || control == "overhaul-independent-retirement-takeover" ||
+                     control == "overhaul-terminal-dialog-input"));
+        }
+
+        internal sealed class KytonComparisonOwnership
+        {
+            private readonly string _phase;
+            private readonly Func<string, bool> _fixtureCurrent;
+            internal string Interruption { get; private set; }
+
+            internal KytonComparisonOwnership(string phase, Func<string, bool> fixtureCurrent)
+            {
+                _phase = phase;
+                _fixtureCurrent = fixtureCurrent;
+            }
+
+            internal bool Current(string boundary)
+            {
+                if (Interruption != null) return false;
+                bool ownsFixture = false;
+                try
+                {
+                    ownsFixture = _fixtureCurrent(boundary);
+                    return ownsFixture;
+                }
+                finally { if (!ownsFixture) Interruption = boundary; }
+            }
+
+            // Restore captured state only in the original live context. This check
+            // does not clear a prior refusal or re-admit the request's observer.
+            internal bool ContextCurrentForRecovery() => _fixtureCurrent("settlement context");
+
+            internal void Require(string boundary)
+            {
+                if (!Current(boundary)) throw new InvalidOperationException(
+                    _phase + " lost its exact native fixture mode at " + Interruption + ".");
+            }
+
+            internal T BeginSetup<T>(Func<T> setup)
+            {
+                Require("fixture setup");
+                return setup();
+            }
+
+            internal bool Step(Action advanceClock, Func<bool> observe)
+            {
+                Require("before clock");
+                advanceClock();
+                Require("before observer");
+                bool continues = observe();
+                Require("after observer");
+                return continues;
+            }
+
+            internal bool AllowNativeDefault(string boundary, Func<bool> ownsNativeDefault)
+            {
+                if (!Current(boundary + " fixture")) return false;
+                bool ownsDefault = false;
+                try
+                {
+                    ownsDefault = ownsNativeDefault();
+                    return ownsDefault;
+                }
+                finally { if (!ownsDefault) Interruption = boundary + " native Default"; }
+            }
+        }
+
+        internal static bool RestoreFixtureClock<T>(T owner, Func<T> current, TimeSpan intake,
+            Func<T, TimeSpan> read, Action<T, TimeSpan> write, Action releaseHooks) where T : class
+        {
+            bool restored = false;
+            try
+            {
+                if (ReferenceEquals(owner, current()))
+                {
+                    write(owner, intake);
+                    restored = read(owner) == intake;
+                }
+            }
+            finally { releaseHooks(); }
+            return restored && ReferenceEquals(owner, current());
+        }
+
+        internal static T CompleteFixtureSetup<T>(Func<T> setup, Action releasePartial)
+        {
+            try { return setup(); }
+            catch (Exception setupError)
+            {
+                try { releasePartial(); }
+                catch (Exception cleanupError)
+                {
+                    throw new AggregateException("Partial fixture construction and cleanup failed.", setupError, cleanupError);
+                }
+                throw;
+            }
         }
     }
 }

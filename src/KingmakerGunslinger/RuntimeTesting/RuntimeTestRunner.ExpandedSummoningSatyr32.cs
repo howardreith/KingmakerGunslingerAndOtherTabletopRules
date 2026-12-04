@@ -33,9 +33,22 @@ namespace KingmakerGunslinger.RuntimeTesting
             bool oldMode = SettingsRoot.Instance.EnableTurnBasedMode.CurrentValue, oldPause = Game.Instance.IsPaused;
             UnitEntityData groupedAnchor = null; bool groupedAnchorBrain = false;
             bool groupedSettingsOwned = false, groupedEngagement = false;
+            bool groupedBrainOwned = false, turnBasedOwned = false, activationOwned = false;
+            bool kyton = fixture.OwnedSummonCapture != null;
+            void RequirePhase(string boundary)
+            {
+                if (kyton) RequireKytonFixtureSetup(fixture, boundary);
+            }
             try
             {
                 string phase = RuntimeTestRequestParser.Sprint32ReviewPhase(_request);
+                if (fixture.OwnedSummonCapture != null && _kytonComparisonMode == null)
+                {
+                    RequireKytonFixtureSetup(fixture, "before shared phase settings");
+                    fixture.KytonSharedPhaseAdmitted = true;
+                }
+                if (fixture.OwnedSummonCapture != null)
+                    fixture.KytonRestorePhasePause = () => fixture.IntakeGame.IsPaused = oldPause;
                 if (ExpandedSummoningNativeProfilePolicy.WallFixturePhase(phase) ||
                     phase == ExpandedSummoningNativeProfilePolicy.Sprint39OverhaulReachPhase ||
                     phase == ExpandedSummoningNativeProfilePolicy.Sprint39OverhaulDaylightPhase ||
@@ -46,6 +59,8 @@ namespace KingmakerGunslinger.RuntimeTesting
                     phase == ExpandedSummoningNativeProfilePolicy.Sprint32InfernalEffectsPhase ||
                     phase == ExpandedSummoningNativeProfilePolicy.Sprint32InfernalLifetimePhase ||
                     phase == ExpandedSummoningNativeProfilePolicy.Sprint32InfernalBodiesPhase ||
+                    phase == ExpandedSummoningNativeProfilePolicy.TabletopS4KytonOutdoorPhase ||
+                    phase == ExpandedSummoningNativeProfilePolicy.TabletopS4KytonDaylightIdlePhase ||
                     phase == ExpandedSummoningNativeProfilePolicy.Sprint32ShadowMotionPhase ||
                     phase == ExpandedSummoningNativeProfilePolicy.Sprint32GrabPhase ||
                     phase == ExpandedSummoningNativeProfilePolicy.Sprint32PresentationPhase ||
@@ -66,46 +81,167 @@ namespace KingmakerGunslinger.RuntimeTesting
                     // cell's readiness wait; no existing command is interrupted.
                     groupedAnchor = Sprint32OwnedQuietAnchor(fixture, phase + "-group");
                     groupedEngagement = SettingsRoot.Instance.PauseOnEngagement.CurrentValue;
-                    SettingsRoot.Instance.PauseOnEngagement.CurrentValue = false; groupedSettingsOwned = true;
+                    RequirePhase("before engagement setup");
+                    groupedSettingsOwned = true;
+                    SettingsRoot.Instance.PauseOnEngagement.CurrentValue = false;
+                    RequirePhase("after engagement setup");
                     groupedAnchorBrain = groupedAnchor.IsBrainActive;
+                    fixture.Sprint32GroupedAnchor = groupedAnchor;
+                    if (KytonCleanupControl == "iterator-replacement" || KytonCleanupControl == "iterator-mode-replacement" ||
+                        KytonCleanupControl == "iterator-modal-recovery" || KytonCleanupControl == "iterator-targeting-recovery" ||
+                        KytonCleanupControl == "iterator-control-setting-input")
+                    {
+                        var anchor = groupedAnchor;
+                        bool intakeMode = oldMode, intakeBrain = groupedAnchorBrain;
+                        var controlIntakeSteps = new Action[]
+                        {
+                            () => Sprint28SetBrainActivePreservingActions(anchor, intakeBrain),
+                            () => SettingsRoot.Instance.EnableTurnBasedMode.CurrentValue = intakeMode,
+                            () => fixture.IntakeGame.TurnBasedCombatController.Activate()
+                        };
+                        int intakeStep = 0;
+                        fixture.RestoreKytonControlIntake = () =>
+                        {
+                            while (intakeStep < controlIntakeSteps.Length)
+                            {
+                                if (!CanUseKytonFixtureWorld(fixture)) return false;
+                                controlIntakeSteps[intakeStep]();
+                                intakeStep++;
+                            }
+                            return CanUseKytonFixtureWorld(fixture) && anchor.IsBrainActive == intakeBrain &&
+                                SettingsRoot.Instance.EnableTurnBasedMode.CurrentValue == intakeMode;
+                        };
+                        RequirePhase("before control brain setup");
+                        if (KytonCleanupControl == "iterator-control-setting-input")
+                            ObserveKytonControlSettingSetup(fixture, anchor, () => Sprint28SetBrainActivePreservingActions(anchor, true));
+                        else Sprint28SetBrainActivePreservingActions(anchor, true);
+                        RequirePhase("after control brain setup");
+                        SettingsRoot.Instance.EnableTurnBasedMode.CurrentValue = true;
+                        RequirePhase("after control setting setup");
+                        groupedAnchorBrain = anchor.IsBrainActive;
+                        oldMode = SettingsRoot.Instance.EnableTurnBasedMode.CurrentValue;
+                        if (!groupedAnchorBrain || !oldMode)
+                            throw new InvalidOperationException("The replacement control requires distinguishable native settings intake.");
+                        fixture.KytonDistinctControlIntakeAcquired = true;
+                    }
+                    groupedBrainOwned = true;
                     Sprint28SetBrainActivePreservingActions(groupedAnchor, false);
+                    RequirePhase("after grouped brain setup");
                 }
                 // Own mode for the whole phase, including post-disposal frames.
                 // Restoring the intake between nested iterators can admit ambient
                 // actors to a turn before the outer native clock is dismantled.
+                RequirePhase("before turn-based setup");
+                turnBasedOwned = true;
                 SettingsRoot.Instance.EnableTurnBasedMode.CurrentValue = false;
-                Game.Instance.TurnBasedCombatController.Activate(); Game.Instance.IsPaused = false;
+                RequirePhase("after turn-based setup");
+                activationOwned = true;
+                Game.Instance.TurnBasedCombatController.Activate();
+                RequirePhase("after phase activation");
+                Game.Instance.IsPaused = false;
+                RequirePhase("after phase pause setup");
+                if (KytonCleanupControl == "overhaul-first-pulse-input")
+                {
+                    fixture.KytonSharedPulseControlReady = true;
+                    yield return 0;
+                }
                 foreach (int frame in ReviewSprint32Core(fixture)) yield return frame;
             }
             finally
             {
-                // A constructor can retain Default ownership even when its local
-                // scope was never returned. Preserve a foreign mode for outer
-                // transaction rollback instead of changing pause through Activate.
-                try
+                // The owned fixture can defer writes while a replacement world is
+                // active. A recovery may settle these exact captured settings only
+                // after positively re-establishing the original world.
+                void RestoreSettings()
                 {
-                    if (groupedSettingsOwned) SettingsRoot.Instance.PauseOnEngagement.CurrentValue = groupedEngagement;
-                    if (groupedAnchor != null && !Cleanup2NativeDefaultPending)
+                    try
                     {
-                        if (groupedAnchor.Destroyed || !ReferenceEquals(groupedAnchor.Blueprint, _summoningProfileActor))
-                            throw new InvalidOperationException("Grouped disposable anchor identity changed.");
-                        Sprint28SetBrainActivePreservingActions(groupedAnchor, groupedAnchorBrain);
+                        if (groupedSettingsOwned) SettingsRoot.Instance.PauseOnEngagement.CurrentValue = groupedEngagement;
+                        if (groupedAnchor != null && !Cleanup2NativeDefaultPending)
+                        {
+                            if (groupedAnchor.Destroyed || !ReferenceEquals(groupedAnchor.Blueprint, _summoningProfileActor))
+                                throw new InvalidOperationException("Grouped disposable anchor identity changed.");
+                            Sprint28SetBrainActivePreservingActions(groupedAnchor, groupedAnchorBrain);
+                        }
+                    }
+                    finally
+                    {
+                        if (!Cleanup2NativeDefaultPending)
+                        {
+                            SettingsRoot.Instance.EnableTurnBasedMode.CurrentValue = oldMode;
+                            Game.Instance.TurnBasedCombatController.Activate();
+                            if (fixture.OwnedSummonCapture == null) Game.Instance.IsPaused = oldPause;
+                        }
                     }
                 }
-                finally
+
+                if (fixture.OwnedSummonCapture == null) RestoreSettings();
+                else
                 {
-                    if (!Cleanup2NativeDefaultPending)
+                    bool RestoreKytonSteps()
                     {
-                        SettingsRoot.Instance.EnableTurnBasedMode.CurrentValue = oldMode;
-                        Game.Instance.TurnBasedCombatController.Activate(); Game.Instance.IsPaused = oldPause;
+                        if (groupedSettingsOwned)
+                        {
+                            if (!CanUseKytonFixtureWorld(fixture)) return false;
+                            SettingsRoot.Instance.PauseOnEngagement.CurrentValue = groupedEngagement;
+                            fixture.KytonGroupEngagementRestoreWrites++;
+                            groupedSettingsOwned = false;
+                        }
+                        if (groupedBrainOwned)
+                        {
+                            if (!CanUseKytonFixtureWorld(fixture)) return false;
+                            if (groupedAnchor.Destroyed || !ReferenceEquals(groupedAnchor.Blueprint, _summoningProfileActor))
+                                throw new InvalidOperationException("Grouped disposable anchor identity changed.");
+                            Sprint28SetBrainActivePreservingActions(groupedAnchor, groupedAnchorBrain);
+                            groupedBrainOwned = false;
+                        }
+                        if (turnBasedOwned)
+                        {
+                            if (!CanUseKytonFixtureWorld(fixture)) return false;
+                            SettingsRoot.Instance.EnableTurnBasedMode.CurrentValue = oldMode;
+                            turnBasedOwned = false;
+                        }
+                        if (activationOwned)
+                        {
+                            if (!CanUseKytonFixtureWorld(fixture)) return false;
+                            fixture.IntakeGame.TurnBasedCombatController.Activate();
+                            activationOwned = false;
+                        }
+                        return true;
                     }
+                    fixture.RestoreSprint32Settings = RestoreKytonSteps;
+                    if (!Cleanup2NativeDefaultPending && _kytonNativeDefaultRecovery == null &&
+                        !(_sprint25Clock?.PulseModePending ?? false) && KytonRecoveryInputAvailable(fixture.IntakeGame) && CanUseKytonFixtureWorld(fixture) &&
+                        (_kytonComparisonMode?.Current("settings restoration") ?? true))
+                        RestoreKytonSprint32Settings(fixture);
                 }
             }
+        }
+
+        private bool RestoreKytonSprint32Settings(ExpandedSummoningCorrectionFixture fixture,
+            Cleanup2NativeDefaultScope recoveredMode = null)
+        {
+            if (Cleanup2NativeDefaultPending || !KytonFixtureWorldCurrent(fixture) ||
+                !KytonRecoveryInputAvailable(fixture.IntakeGame) ||
+                !(fixture.SharedRecoveryModeCurrent?.Invoke() ?? true)) return false;
+            if (_kytonNativeDefaultRecovery != null &&
+                (!ReferenceEquals(recoveredMode, _kytonNativeDefaultRecovery) ||
+                    !_kytonNativeDefaultRecovery.KytonOriginalContextCurrent)) return false;
+            if (!(fixture.RestoreSprint32Settings?.Invoke() ?? true)) return false;
+            fixture.RestoreSprint32Settings = null;
+            return true;
         }
 
         private IEnumerable<int> ReviewSprint32Core(ExpandedSummoningCorrectionFixture fixture)
         {
             string phase = RuntimeTestRequestParser.Sprint32ReviewPhase(_request);
+            if (KytonCleanupControl == "overhaul-lease-modal-intake" || KytonCleanupControl == "overhaul-lease-pop-input" ||
+                KytonCleanupControl == "overhaul-lease-push-input" || KytonCleanupControl == "overhaul-lease-push-hand-equipment" || KytonCleanupControl == "overhaul-lease-push-throws" ||
+                KytonCleanupControl == "overhaul-pushed-modal")
+            {
+                foreach (int frame in ReviewKytonNativeLeaseBoundary(fixture, phase)) yield return frame;
+                yield break;
+            }
             if (ExpandedSummoningNativeProfilePolicy.WallFixturePhase(phase))
             {
                 CreateSprint32TurnHostile(fixture);
@@ -123,6 +259,16 @@ namespace KingmakerGunslinger.RuntimeTesting
             if (phase == ExpandedSummoningNativeProfilePolicy.Sprint39VisualCloseoutPhase)
             {
                 foreach (int frame in ReviewSummonVisualCloseout(fixture, phase)) yield return frame;
+                yield break;
+            }
+            if (phase == ExpandedSummoningNativeProfilePolicy.TabletopS4KytonInteriorPhase)
+            {
+                foreach (int frame in ReviewTabletopS4KytonInterior(fixture)) yield return frame;
+                yield break;
+            }
+            if (phase == ExpandedSummoningNativeProfilePolicy.TabletopS4KytonDaylightIdlePhase)
+            {
+                foreach (int frame in ReviewTabletopS4KytonDaylightIdle(fixture, phase)) yield return frame;
                 yield break;
             }
             if (phase == ExpandedSummoningNativeProfilePolicy.Sprint39PlaytestCutsPhase)
@@ -305,10 +451,12 @@ namespace KingmakerGunslinger.RuntimeTesting
                 foreach (int frame in ReviewInfernalMechanics34(fixture)) yield return frame;
                 yield break;
             }
-            if (phase == ExpandedSummoningNativeProfilePolicy.Sprint32InfernalBodiesPhase)
+            if (phase == ExpandedSummoningNativeProfilePolicy.Sprint32InfernalBodiesPhase ||
+                phase == ExpandedSummoningNativeProfilePolicy.TabletopS4KytonOutdoorPhase)
             {
                 CreateSprint32TurnHostile(fixture);
-                foreach (int frame in ReviewInfernalBodies34(fixture)) yield return frame;
+                foreach (int frame in ReviewInfernalBodies34(fixture,
+                    kytonOnly: phase == ExpandedSummoningNativeProfilePolicy.TabletopS4KytonOutdoorPhase)) yield return frame;
                 yield break;
             }
             if (phase == ExpandedSummoningNativeProfilePolicy.Sprint32InfernalEarlyPhase)
@@ -736,7 +884,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                 CreateSprint32TurnHostile(fixture);
                 // Keep the added owned hostile outside printed Fascinate range
                 // until this second case has naturally selected Competence.
-                PlaceExpandedSummoningUnit(fixture.Hostile, fixture.Caster.Position + Vector3.forward * 80f);
+                PlaceExpandedSummoningUnit(fixture.Hostile, fixture.Caster.Position + Vector3.forward * 80f, fixture);
                 foreach (int frame in ReviewLillendCompetence32(fixture, true)) yield return frame;
                 yield break;
             }
@@ -775,7 +923,7 @@ namespace KingmakerGunslinger.RuntimeTesting
             if (RuntimeTestRequestParser.Sprint32ReviewPhase(_request) == ExpandedSummoningNativeProfilePolicy.Sprint32SuggestionPhase)
             {
                 CreateExpandedSummoningCorrectionHostile(fixture);
-                PlaceExpandedSummoningUnit(fixture.Hostile, fixture.Caster.Position + Vector3.forward * 40f);
+                PlaceExpandedSummoningUnit(fixture.Hostile, fixture.Caster.Position + Vector3.forward * 40f, fixture);
                 foreach (bool lillend in new[] { false, true })
                     foreach (int frame in ReviewSuggestion32(fixture, lillend)) yield return frame;
                 yield break;
@@ -787,16 +935,18 @@ namespace KingmakerGunslinger.RuntimeTesting
             else CreateExpandedSummoningCorrectionHostile(fixture);
             // Keep the fresh hostile away from the fixture party during setup;
             // only the surveyed lane later establishes the intended encounter.
-            PlaceExpandedSummoningUnit(fixture.Hostile, fixture.Caster.Position + Vector3.forward * 40f);
+            PlaceExpandedSummoningUnit(fixture.Hostile, fixture.Caster.Position + Vector3.forward * 40f, fixture);
             foreach (bool immune in new[] { false, true })
                 foreach (int frame in ReviewSatyr32Control(fixture, immune, false, turnBased)) yield return frame;
             foreach (int frame in ReviewSatyr32Control(fixture, true, true, turnBased)) yield return frame;
         }
 
-        private void CreateSprint32TurnHostile(ExpandedSummoningCorrectionFixture fixture)
+        private void CreateSprint32TurnHostile(ExpandedSummoningCorrectionFixture fixture,
+            KytonSetupProbe probe = KytonSetupProbe.None)
         {
             if (fixture.Hostile != null || fixture.HostileBlueprint != null || fixture.OwnedHostileFaction != null)
                 throw new InvalidOperationException("Sprint32 turn target is already owned.");
+            if (fixture.OwnedSummonCapture != null) RequireKytonFixtureSetup(fixture, "before target acquisition");
             // The general hostile donor can attack neutral civilians and enroll them
             // through native group memory. Use the already proven ElementalTraitNativeTurn
             // private-faction seam; never change an intake actor or widen clock ownership.
@@ -815,11 +965,24 @@ namespace KingmakerGunslinger.RuntimeTesting
             var target = Game.Instance.EntityCreator.SpawnUnit(blueprint,
                 fixture.Caster.Position + Vector3.forward * 40f, Quaternion.identity, fixture.Scene);
             fixture.Hostile = target;
+            if (probe == KytonSetupProbe.QueuedOutdoorTarget)
+            {
+                if (target == null || target.IsInState || target.View == null ||
+                    !ReferenceEquals(target.View.Data, target) ||
+                    !fixture.IntakeGame.EntityCreator.CreationQueue.Any(entry =>
+                        ReferenceEquals(entry.Entity, target) && ReferenceEquals(entry.State, fixture.Scene)))
+                    throw new InvalidOperationException("The outdoor target did not reach its queued, unregistered boundary.");
+                if (KytonCleanupControl == "queued-target-input") ArmKytonQueuedTargetInput(fixture);
+                if (KytonCleanupControl == "queued-target-dispose-input") ArmKytonQueuedActorDisposeInput(fixture);
+                throw new KytonSetupProbeFailure(probe);
+            }
+            if (fixture.OwnedSummonCapture != null) RequireKytonFixtureSetup(fixture, "after target acquisition");
             target.Stats.HitPoints.BaseValue = 100000;
+            if (fixture.OwnedSummonCapture != null) RequireKytonFixtureSetup(fixture, "after target hit points");
             fixture.HostileSize = target.Descriptor.State.Size;
             fixture.HostileDamage = target.Descriptor.Damage;
             SetExpandedSummoningBrainActive(target, false);
-            PlaceExpandedSummoningUnit(target, target.Position);
+            PlaceExpandedSummoningUnit(target, target.Position, fixture);
             var neutrals = fixture.UnitsBefore.OfType<UnitEntityData>().Where(value => value != null &&
                 !value.Destroyed && value.Blueprint.Faction != fixture.Caster.Blueprint.Faction).ToArray();
             bool isolated = target.IsEnemy(fixture.Caster) && fixture.Caster.IsEnemy(target) &&
@@ -884,7 +1047,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                 var origin = Sprint24AiCombatLane(fixture.Caster, owner, target, melee ? 1.4f : 8f,
                     out far, out lane, out direction,
                     originAllyExclusionRadius: new Feet(30).Meters + 1f);
-                PlaceExpandedSummoningUnit(owner, origin); PlaceExpandedSummoningUnit(target, far);
+                PlaceExpandedSummoningUnit(owner, origin, fixture); PlaceExpandedSummoningUnit(target, far, fixture);
                 if (sibling != null)
                 {
                     // The later effect-only isolation probe vacates this point.
@@ -905,7 +1068,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                     }
                     if (!siblingPoint.HasValue)
                         throw new InvalidOperationException("Satyr sibling has no separate surveyed point behind the Fear lane.");
-                    PlaceExpandedSummoningUnit(sibling, siblingPoint.Value);
+                    PlaceExpandedSummoningUnit(sibling, siblingPoint.Value, fixture);
                     surveyedSiblingProbe = siblingPoint.Value;
                 }
                 bool protectedClear = Game.Instance.Player.Party.Where(value => value != null && value.IsInGame)

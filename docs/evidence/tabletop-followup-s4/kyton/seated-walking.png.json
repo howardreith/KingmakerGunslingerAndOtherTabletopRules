@@ -1,0 +1,28 @@
+{
+    "scale":  "1:1",
+    "crop":  [
+                 516,
+                 202,
+                 280,
+                 225
+             ],
+    "inputs":  [
+                   {
+                       "Sha256":  "44648bf8519ec3114805c8743637d21091721ee117e609455c26a87404759a64",
+                       "filename":  "s34-kyton-chain-devil-move.png",
+                       "size":  [
+                                    1280,
+                                    720
+                                ]
+                   },
+                   {
+                       "Sha256":  "883fb3122d3d1b4258de3426b2efbf801c85553afdeb0892a026c1ec8ff2ffd8",
+                       "filename":  "s34-kyton-chain-devil-move.png",
+                       "size":  [
+                                    1280,
+                                    720
+                                ]
+                   }
+               ],
+    "outputSha256":  "94363400b3a3c894b24b6c5c7888e7eb42d36a7781817a01743989e29770a335"
+}

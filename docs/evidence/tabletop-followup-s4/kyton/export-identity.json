@@ -1,0 +1,52 @@
+{
+    "baselineSource":  "832fdac4a3128a7b926ed1222acade78030f5a97",
+    "files":  [
+                  {
+                      "path":  "assets/sprint34-infernal-outsiders/kyton-chain-devil-mesh.json",
+                      "baselineSha256":  "43822d0ac8c2633940fca537ab57ce9014cdce5602a22657e25c26734b2d266e",
+                      "candidateSha256":  "19935a19b0d44d61bc1db61937c7ca0b03204612bf8cc02c67973955f4f2f61d",
+                      "sameBytes":  false
+                  },
+                  {
+                      "path":  "assets/sprint34-infernal-outsiders/kyton-chain-devil-albedo.png",
+                      "baselineSha256":  "0aa0b99b66dc92bd602e204f26c61c214b50dcc360390c39d77c15dadee97e3e",
+                      "candidateSha256":  "97a9fc31e5e0dbb093b68aa7c0c395899fddf74d7c9cc9f65f5a56359d851dc1",
+                      "sameBytes":  false
+                  },
+                  {
+                      "path":  "assets/sprint34-infernal-outsiders/bearded-devil-mesh.json",
+                      "baselineSha256":  "22b4482f197f2d550cf583878ac8ad3072d74ff0baf1f1f899cf2f3a2e4b9b75",
+                      "candidateSha256":  "22b4482f197f2d550cf583878ac8ad3072d74ff0baf1f1f899cf2f3a2e4b9b75",
+                      "sameBytes":  true
+                  },
+                  {
+                      "path":  "assets/sprint34-infernal-outsiders/bearded-devil-albedo.png",
+                      "baselineSha256":  "fd61649a0caf17e9ccd8d66e55092d2c1d98df88509295de98958c5b78d4c888",
+                      "candidateSha256":  "fd61649a0caf17e9ccd8d66e55092d2c1d98df88509295de98958c5b78d4c888",
+                      "sameBytes":  true
+                  }
+              ],
+    "exportComparison":  {
+                             "rigSha256":  "6443b580c8019d2a32de616ef610df3c2aa851c7c998044b56e0c29b4494e65d",
+                             "oldPositionsNormalsUvTrianglesAndWeightsAreExactPrefixes":  true,
+                             "unchangedChainTables":  4,
+                             "newHeadOnlyVertices":  186,
+                             "newTriangles":  348,
+                             "unchangedPreexistingVertices":  18330,
+                             "unchangedPreexistingTriangles":  35796
+                         },
+    "checkedAuthoring":  {
+                             "authoringRevision":  "085226317a5ca41274f1756e28285ea016755a83",
+                             "generator":  "assets-source/original-models/sprint34-infernal-outsiders/generate_infernal_outsiders.py",
+                             "generatorBlob":  "ede1df00a0a63c8e1b121afaf13fdf2b5abaf373",
+                             "tool":  "Blender 4.5.10 LTS (6dc0b208d1b5)",
+                             "namedChecks":  [
+                                                 "test_bad_tangent_refuses",
+                                                 "test_exported_hanging_link_openings_and_owner_regions",
+                                                 "test_vertical_and_near_vertical_openings"
+                                             ],
+                             "logSha256":  "7385e03897e3e0fa1efe6d2309fe6a96f3be71189ae40303cb556e7a7912bb3c",
+                             "caseCount":  3,
+                             "failures":  0
+                         }
+}

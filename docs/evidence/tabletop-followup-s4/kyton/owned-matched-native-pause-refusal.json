@@ -1,0 +1,106 @@
+{
+  "isolatedCopyRemoved": true,
+  "attempts": [
+    {
+      "side": "baseline",
+      "session": "20261201T140929Z-umm-0.31.1-tabletop-s4-kyton-face-matched",
+      "source": "434629e6770298b215f46956d42531e78bdcaa2b",
+      "packageSha256": "b90c855be98a9fc36a5bdae53c45696bf0a93e97cf91218aaa2a7c6acb1dc20b",
+      "dllSha256": "5b7c1af1ad5f781a6efdba0e86f373c87ce0cf5f18874e91ff04753b9ec7c95c",
+      "restored": {
+        "sessionId": "20261201T140929Z-umm-0.31.1-tabletop-s4-kyton-face-matched",
+        "summarySha256": "d5e2433b529ff83321cb8587a1ea408463d9a1062654d627fdb6e2667d14b720",
+        "status": "FAIL",
+        "transactionSucceeded": true,
+        "registryRestored": true,
+        "ownerSavesUnchanged": true,
+        "ownerInstallUnchanged": true
+      },
+      "launches": [
+        {
+          "label": "01-kyton-interior",
+          "durationSeconds": 87,
+          "actualArea": "0a89ba823d7eab045949d98cf22dcd2c",
+          "admittedMode": "Dialog",
+          "result": "PASS",
+          "emptyWorldRestored": true,
+          "runtimeResultSha256": "c9716ab7645cd1ea9f53f04c84b49cc9c0e5559d03897aea143299a76d1c8743",
+          "nativeProfileSha256": "8a4b5c5d05b0962d43f90db082bb1756a7e547e5b45c609c642c811dafaa2368",
+          "phaseRefusals": [],
+          "fixtureException": null,
+          "intake": {
+            "sha256": "4681dfe183ba8382af8a2670ac1f8246ee0f0be8a76c16471b35a181ac85926c",
+            "observation": {
+              "phase": "tabletop-s4-kyton-interior",
+              "frame": 3898,
+              "actualMode": "Dialog",
+              "expectedMode": "Dialog",
+              "owned": true,
+              "sameWorld": true,
+              "sameAnchorAndScene": true,
+              "sameModeStack": true,
+              "sameNarrativeReferences": true,
+              "admittedDialogControllerPresent": true,
+              "admittedDialog": "92fb2c819ba16a24eaa73351e9708523",
+              "liveDialog": "92fb2c819ba16a24eaa73351e9708523",
+              "fixtureCreated": false
+            }
+          }
+        },
+        {
+          "label": "02-kyton-outdoor",
+          "durationSeconds": 71,
+          "actualArea": "ead426a6c23d39548a670ee515d77df4",
+          "admittedMode": "Default",
+          "result": "FAIL",
+          "emptyWorldRestored": true,
+          "runtimeResultSha256": "f60ff5ebdfef0836878bb81368f673773be0374f0c46c08f008cf6c2e7303911",
+          "nativeProfileSha256": "722b3db182b4c0317b8b59d85c5d53f7fceb374717eeda368d2e7e430050e7fe",
+          "phaseRefusals": [
+            {
+              "name": "sprint32-execution",
+              "observed": "{\"exception\":\"System.InvalidOperationException: tabletop-s4-kyton-outdoor lost its exact native fixture mode.\\r\\n  at KingmakerGunslinger.RuntimeTesting.ExpandedSummoningNativeProfilePolicy.RequireKytonComparisonMode (System.String phase, System.Func`1[TResult] current) [0x00013] in <a303ab33538d424eb99d96d40e3734c3>:0 \\r\\n  at KingmakerGunslinger.RuntimeTesting.ExpandedSummoningNativeProfilePolicy.StepOwnedKytonComparison (System.String phase, System.Func`1[TResult] current, System.Action advanceClock, System.Func`1[TResult] observe) [0x00000] in <a303ab33538d424eb99d96d40e3734c3>:0 \\r\\n  at KingmakerGunslinger.RuntimeTesting.RuntimeTestRunner.PollSprint25NativeReview () [0x002d8] in <a303ab33538d424eb99d96d40e3734c3>:0 \",\"predicate\":\"execution\",\"passed\":false,\"runId\":\"lc-20261201T140929Z-umm-0.31.1-tabletop-s4-kyton-face-matched-02-kyton-outdoor\"}"
+            }
+          ],
+          "fixtureException": null,
+          "intake": {
+            "sha256": "945db9eac6dec4fb2d5c92e15bcd44e1a7cf883ad2f3ead574bc1cdf79ba733b",
+            "observation": {
+              "phase": "tabletop-s4-kyton-outdoor",
+              "frame": 3889,
+              "actualMode": "Default",
+              "expectedMode": "Default",
+              "owned": true,
+              "sameWorld": true,
+              "sameAnchorAndScene": true,
+              "sameModeStack": true,
+              "sameNarrativeReferences": true,
+              "admittedDialogControllerPresent": true,
+              "admittedDialog": null,
+              "liveDialog": null,
+              "fixtureCreated": false
+            }
+          },
+          "loss": {
+            "sha256": "35d86c743f1a93e7543b6443cd811b6a7e445348f0f1fbf429934045fbc06a0a",
+            "observation": {
+              "phase": "tabletop-s4-kyton-outdoor",
+              "frame": 3890,
+              "actualMode": "Pause",
+              "expectedMode": "Default",
+              "owned": false,
+              "sameWorld": true,
+              "sameAnchorAndScene": true,
+              "sameModeStack": false,
+              "sameNarrativeReferences": true,
+              "admittedDialogControllerPresent": true,
+              "admittedDialog": null,
+              "liveDialog": null,
+              "fixtureCreated": true
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

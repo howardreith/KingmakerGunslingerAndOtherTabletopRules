@@ -1,0 +1,170 @@
+{
+    "current":  [
+                    {
+                        "sessionId":  "20261201T082847Z-umm-0.31.1-tabletop-s4-kyton-interior-baseline",
+                        "phase":  "summon-visual-closeout",
+                        "status":  "PASS",
+                        "selectedAssertions":  [
+                                                   "sprint32-closeout-group-appeared PASS",
+                                                   "sprint32-closeout-move-target PASS",
+                                                   "sprint32-closeout-group-move PASS",
+                                                   "sprint32-fixture-restored PASS",
+                                                   "expanded-summoning-native-profile-restored PASS"
+                                               ],
+                        "source":  "832fdac4a3128a7b926ed1222acade78030f5a97",
+                        "admission":  {
+                                          "mode":  "development",
+                                          "version":  "0.0.199",
+                                          "producerCommit":  "832fdac4a3128a7b926ed1222acade78030f5a97",
+                                          "releaseTag":  null,
+                                          "packageSha256":  "ee0ca5334c05ffb96bf8af0f5a418a0e357ac81e27decc2e7e1e24096fd6afb0",
+                                          "dllSha256":  "9397a196c72cbce57e3d8b60ad63661c562eabf91be269284d2d149a20075aeb",
+                                          "dllMvid":  "c4d46ebe-fbcd-413a-a193-72d270097dea"
+                                      },
+                        "harnessDllSha256":  "b4677b22eb07a2d26484b1b75ab691d96f416ef7a7701430f41ac87bbacedbd0",
+                        "summarySha256":  "3c0dbdb5ca4ae323284877e557e85162fa9fdd082fb03374782ac734f2c37dd2",
+                        "phaseSha256":  "dd024a10eb65e70cfb640d9c412e912aa5d87e5818489e63de7bc0c65466b5f3",
+                        "resultSha256":  "792889f7684fb2125df0bfba9aee681e659cf6331bc9afcef038575449a31e32",
+                        "actor":  {
+                                      "key":  "kyton-chain-devil",
+                                      "unit":  "4a1215e3-6f5b-4ae6-b5d4-2ea8634ff3bd",
+                                      "position":  [
+                                                       20.008,
+                                                       2.25259233,
+                                                       -6.902
+                                                   ],
+                                      "distanceToReference":  4.5,
+                                      "invisible":  false,
+                                      "directlyControllable":  false,
+                                      "selection":  {
+                                                        "unit":  "4a1215e3-6f5b-4ae6-b5d4-2ea8634ff3bd",
+                                                        "selectionSurface":  true,
+                                                        "directlyControllable":  false,
+                                                        "softCollider":  "UnityEngine.CapsuleCollider",
+                                                        "softEnabled":  true,
+                                                        "softRadius":  1.17,
+                                                        "softHeight":  2.4,
+                                                        "coreCollider":  "UnityEngine.MeshCollider",
+                                                        "coreEnabled":  true,
+                                                        "clickable":  null,
+                                                        "selectionRoute":  "unit-view-idetecthover",
+                                                        "cameraBounds":  [
+                                                                             2.34449387,
+                                                                             2.62826228,
+                                                                             0.0
+                                                                         ],
+                                                        "cameraCoreBounds":  [
+                                                                                 1.888874,
+                                                                                 0.7045908,
+                                                                                 0.0
+                                                                             ],
+                                                        "corpulence":  0.9
+                                                    },
+                                      "pick":  {
+                                                   "available":  true,
+                                                   "pickedSelf":  true,
+                                                   "firstHitUnit":  "4a1215e3-6f5b-4ae6-b5d4-2ea8634ff3bd"
+                                               },
+                                      "rootScale":  [
+                                                        1.0,
+                                                        1.0,
+                                                        1.0
+                                                    ],
+                                      "interiorImage":  "png=closeout-kyton-chain-devil-interior.png;bytes=3687468;viewport=0.5,0.5;inFrame=true;screenFade=0;luma=36.2;screenLit=true;rendererEnabled=false;faderVisible=true;mesh=_ammunition04;dissolve=0/listed=true;intact=true;material=PF/StandardDynamic[_TintColor,_MainTex,_DissolveColor,_Dissolve,_Metallic];visual=visual:attached"
+                                  },
+                        "verifiedTransaction":  true,
+                        "verifiedRegistry":  true,
+                        "ownerInstallUnchanged":  true,
+                        "ownerSavesUnchanged":  true
+                    },
+                    {
+                        "sessionId":  "20261201T083036Z-umm-0.31.1-tabletop-s4-kyton-interior-candidate",
+                        "phase":  "summon-visual-closeout",
+                        "status":  "PASS",
+                        "selectedAssertions":  [
+                                                   "sprint32-closeout-group-appeared PASS",
+                                                   "sprint32-closeout-move-target PASS",
+                                                   "sprint32-closeout-group-move PASS",
+                                                   "sprint32-fixture-restored PASS",
+                                                   "expanded-summoning-native-profile-restored PASS"
+                                               ],
+                        "source":  "e777d6b0f9322431f973db086055fad85cf7e31d",
+                        "admission":  {
+                                          "mode":  "development",
+                                          "version":  "0.0.199",
+                                          "producerCommit":  "e777d6b0f9322431f973db086055fad85cf7e31d",
+                                          "releaseTag":  null,
+                                          "packageSha256":  "033082898d0e5976361fe3db47bcc8c976bf582d6dd0d3888f8aa83d68de720c",
+                                          "dllSha256":  "20c9844358c8c38dd53dd32bdbfcc75e8140df699bc0e0085b96d1725927d3de",
+                                          "dllMvid":  "dc4c05e5-efe4-4f3a-977e-81d282bd30ca"
+                                      },
+                        "harnessDllSha256":  "b4677b22eb07a2d26484b1b75ab691d96f416ef7a7701430f41ac87bbacedbd0",
+                        "summarySha256":  "fcccc92e5c53594e71d13d8a1aab6761238e434eaaf1bfad356cd61b58088ee1",
+                        "phaseSha256":  "7824622b700a9d017900448eb85a31411e688aefa388f62e48dddccd44d521e9",
+                        "resultSha256":  "326e40faee0e20b8d2edcd0e725cce49312e19e5013ea2e27c7e3ec560527dfe",
+                        "actor":  {
+                                      "key":  "kyton-chain-devil",
+                                      "unit":  "9af8e0d2-6607-41a2-89a5-a7ab52909adf",
+                                      "position":  [
+                                                       20.008,
+                                                       2.25259233,
+                                                       -6.902
+                                                   ],
+                                      "distanceToReference":  4.5,
+                                      "invisible":  false,
+                                      "directlyControllable":  false,
+                                      "selection":  {
+                                                        "unit":  "9af8e0d2-6607-41a2-89a5-a7ab52909adf",
+                                                        "selectionSurface":  true,
+                                                        "directlyControllable":  false,
+                                                        "softCollider":  "UnityEngine.CapsuleCollider",
+                                                        "softEnabled":  true,
+                                                        "softRadius":  1.17,
+                                                        "softHeight":  2.4,
+                                                        "coreCollider":  "UnityEngine.MeshCollider",
+                                                        "coreEnabled":  true,
+                                                        "clickable":  null,
+                                                        "selectionRoute":  "unit-view-idetecthover",
+                                                        "cameraBounds":  [
+                                                                             2.34457016,
+                                                                             2.62593627,
+                                                                             0.0
+                                                                         ],
+                                                        "cameraCoreBounds":  [
+                                                                                 1.888874,
+                                                                                 0.7045908,
+                                                                                 0.0
+                                                                             ],
+                                                        "corpulence":  0.9
+                                                    },
+                                      "pick":  {
+                                                   "available":  true,
+                                                   "pickedSelf":  true,
+                                                   "firstHitUnit":  "9af8e0d2-6607-41a2-89a5-a7ab52909adf"
+                                               },
+                                      "rootScale":  [
+                                                        1.0,
+                                                        1.0,
+                                                        1.0
+                                                    ],
+                                      "interiorImage":  "png=closeout-kyton-chain-devil-interior.png;bytes=3687468;viewport=0.5,0.5;inFrame=true;screenFade=0;luma=36;screenLit=true;rendererEnabled=false;faderVisible=true;mesh=_ammunition04;dissolve=0/listed=true;intact=true;material=PF/StandardDynamic[_TintColor,_MainTex,_DissolveColor,_Dissolve,_Metallic];visual=visual:attached"
+                                  },
+                        "verifiedTransaction":  true,
+                        "verifiedRegistry":  true,
+                        "ownerInstallUnchanged":  true,
+                        "ownerSavesUnchanged":  true
+                    }
+                ],
+    "earlierDaylightAndMotion":  {
+                                     "session":  "20261105T1454564587308Z-disposable-expanded-summoning-sprint32-native-review",
+                                     "source":  "59603558d754c0fe3c8aa5767430030b218daa2b",
+                                     "version":  "0.0.177",
+                                     "gameVersion":  "2.1.7b",
+                                     "status":  "PASS",
+                                     "passingAssertions":  62,
+                                     "observedProductDll":  "70388f8470318ce2005640ba358bb5a3214dac10391f23ca8bc3dc15726d2ae6",
+                                     "runtimeResultSha256":  "dc1f559313ecb03f04aa59428d6a4ea16cecb668c9011a0538fa07de2eb08aac",
+                                     "originalBuildIdentitySha256":  "93ab94763b135d746ddb86fdbebb1cf63bac75dd8717778331fbe6aba4dd2493",
+                                     "evidenceLimitation":  "Original package and timing. Only exact model/adapter bytes and the native party-camera route are carried into the comparison."
+                                 }
+}

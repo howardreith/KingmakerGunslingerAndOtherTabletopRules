@@ -164,6 +164,26 @@ namespace KingmakerGunslinger.DomainTests
             Assertions.False(first.Record(new object(), next, next, 1, target, true), "Round boundary forgets the previous claw.");
         }
 
+        internal static void KytonFaceObservationsChooseTheirExactFixtures()
+        {
+            var inside = ExpandedSummoningNativeProfilePolicy.TabletopS4KytonInteriorPhase;
+            var outside = ExpandedSummoningNativeProfilePolicy.TabletopS4KytonOutdoorPhase;
+            Assertions.True(ExpandedSummoningNativeProfilePolicy.Sprint32Phase(inside), "The exact solo interior phase is admitted.");
+            Assertions.False(ExpandedSummoningNativeProfilePolicy.Sprint32NativeDefaultPhase(inside), "The interior observation retains the save-free mansion fixture.");
+            Assertions.True(ExpandedSummoningNativeProfilePolicy.Sprint32NativeDefaultPhase(outside), "The motion observation enters the native outdoor fixture.");
+            const string idle = ExpandedSummoningNativeProfilePolicy.TabletopS4KytonDaylightIdlePhase;
+            const string scenario = RuntimeTestScenarioCatalog.DisposableExpandedSummoningSprint32NativeReview;
+            Assertions.True(ExpandedSummoningNativeProfilePolicy.Sprint32NativeDefaultOutdoor(scenario, idle),
+                "The exact fixed idle frame uses the same outdoor fixture as motion.");
+            Assertions.True(ExpandedSummoningNativeProfilePolicy.SaveFreeParameterScope(scenario, 1, idle),
+                "The fixed idle route has the existing single-parameter scope.");
+            Assertions.False(ExpandedSummoningNativeProfilePolicy.SaveFreeParameterScope(scenario, 2, idle),
+                "An extra parameter remains inadmissible.");
+            Assertions.False(ExpandedSummoningNativeProfilePolicy.Sprint32Phase(idle.ToUpperInvariant()),
+                "A differently cased idle route cannot enter.");
+            Assertions.False(ExpandedSummoningNativeProfilePolicy.Sprint32Phase("tabletop-s4-kyton"), "No unsuffixed fallback phase is admitted.");
+        }
+
         internal static void MixedPersistenceOwnsOnlyTheTwoSelectedCreatures()
         {
             const string scope = ExpandedSummoningRosterPersistencePolicy.InfernalOutsidersScope;

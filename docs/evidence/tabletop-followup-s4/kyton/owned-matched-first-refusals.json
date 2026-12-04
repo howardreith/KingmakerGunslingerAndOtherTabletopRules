@@ -1,0 +1,109 @@
+{
+  "isolatedCopyRemoved": true,
+  "attempts": [
+    {
+      "side": "baseline",
+      "session": "20261201T134717Z-umm-0.31.1-tabletop-s4-kyton-face-matched",
+      "source": "6848a749674873eb6948929e3b29b4d39cb558de",
+      "packageSha256": "0cd6761eff5deabbb534d62f29cda55e01f21e59b695d33806509b1163ddbe05",
+      "dllSha256": "be3bafcb162a122b978d15caac461e829c63ce0c1101953836833232cf86f90c",
+      "restored": {
+        "sessionId": "20261201T134717Z-umm-0.31.1-tabletop-s4-kyton-face-matched",
+        "summarySha256": "e69e5b552640507f4593a202689ed8e8f044badd722888520f36c2fad38c7142",
+        "status": "FAIL",
+        "transactionSucceeded": true,
+        "registryRestored": true,
+        "ownerSavesUnchanged": true,
+        "ownerInstallUnchanged": true
+      },
+      "launches": [
+        {
+          "label": "01-kyton-interior",
+          "durationSeconds": 78,
+          "actualArea": "0a89ba823d7eab045949d98cf22dcd2c",
+          "admittedMode": "Dialog",
+          "result": "FAIL",
+          "emptyWorldRestored": true,
+          "runtimeResultSha256": "fdfe3c23ae77263e0379224dad4bdc85a35effd606e35f30333b40363f2d5780",
+          "nativeProfileSha256": "f604e8efd506c300556d2f3486421f6482f79ad1339b74693ecf4a3444790657",
+          "phaseRefusals": [
+            {
+              "name": "expanded-summoning-native-profile-execution",
+              "observed": "failure"
+            }
+          ],
+          "fixtureException": "\nSystem.InvalidOperationException: tabletop-s4-kyton-interior lost its exact native fixture mode.\r\n  at KingmakerGunslinger.RuntimeTesting.ExpandedSummoningNativeProfilePolicy.RequireKytonComparisonMode (System.String phase, System.Func`1[TResult] current) [0x00013] in <c69bd17d8c584a8e87396848a0c578cd>:0 \r\n  at KingmakerGunslinger.RuntimeTesting.RuntimeTestRunner.CaptureKytonComparisonMode (System.String phase) [0x000f4] in <c69bd17d8c584a8e87396848a0c578cd>:0 \r\n  at KingmakerGunslinger.RuntimeTesting.RuntimeTestRunner.PollExpandedSummoningNativeProfile () [0x00e76] in <c69bd17d8c584a8e87396848a0c578cd>:0 "
+        },
+        {
+          "label": "02-kyton-outdoor",
+          "durationSeconds": 74,
+          "actualArea": "ead426a6c23d39548a670ee515d77df4",
+          "admittedMode": "Default",
+          "result": "FAIL",
+          "emptyWorldRestored": true,
+          "runtimeResultSha256": "779c05cba9cf43debf7afd6b80c66051a4a3fd5a51efe535f0f188c8542e834f",
+          "nativeProfileSha256": "5d0c00766bab15f385b7a43c0988d5fac23d0215abde20fcb763eae245244e7c",
+          "phaseRefusals": [
+            {
+              "name": "sprint32-execution",
+              "observed": "{\"exception\":\"System.InvalidOperationException: tabletop-s4-kyton-outdoor lost its exact native fixture mode.\\r\\n  at KingmakerGunslinger.RuntimeTesting.ExpandedSummoningNativeProfilePolicy.RequireKytonComparisonMode (System.String phase, System.Func`1[TResult] current) [0x00013] in <c69bd17d8c584a8e87396848a0c578cd>:0 \\r\\n  at KingmakerGunslinger.RuntimeTesting.ExpandedSummoningNativeProfilePolicy.StepOwnedKytonComparison (System.String phase, System.Func`1[TResult] current, System.Action advanceClock, System.Func`1[TResult] observe) [0x00000] in <c69bd17d8c584a8e87396848a0c578cd>:0 \\r\\n  at KingmakerGunslinger.RuntimeTesting.RuntimeTestRunner.PollSprint25NativeReview () [0x002d8] in <c69bd17d8c584a8e87396848a0c578cd>:0 \",\"predicate\":\"execution\",\"passed\":false,\"runId\":\"lc-20261201T134717Z-umm-0.31.1-tabletop-s4-kyton-face-matched-02-kyton-outdoor\"}"
+            }
+          ],
+          "fixtureException": null
+        }
+      ]
+    },
+    {
+      "side": "candidate",
+      "session": "20261201T135004Z-umm-0.31.1-tabletop-s4-kyton-face-matched",
+      "source": "da4b424cb3450e235e9b59696fa1003f46d26871",
+      "packageSha256": "185eda43cfe810aa937affd1eb1ed2190bd01aeb373d545b73fc3be8adc8565b",
+      "dllSha256": "6acc4e3136e82a0a75a7fe67bf0c3309b8725e99a6fc4414b4c3464e4d82ba9c",
+      "restored": {
+        "sessionId": "20261201T135004Z-umm-0.31.1-tabletop-s4-kyton-face-matched",
+        "summarySha256": "7b178707cff89db658741206323067cd7fa4296364d390e5301c49f14ac87888",
+        "status": "FAIL",
+        "transactionSucceeded": true,
+        "registryRestored": true,
+        "ownerSavesUnchanged": true,
+        "ownerInstallUnchanged": true
+      },
+      "launches": [
+        {
+          "label": "01-kyton-interior",
+          "durationSeconds": 73,
+          "actualArea": "0a89ba823d7eab045949d98cf22dcd2c",
+          "admittedMode": "Dialog",
+          "result": "FAIL",
+          "emptyWorldRestored": true,
+          "runtimeResultSha256": "0b6b165857462a4c2926eb03b87caeb34dab6c634025021ae90a6858cfc8c08e",
+          "nativeProfileSha256": "48ed8dbf2fa4161b473e36323889b75aad9660675cf7043710bb19cc5b6c225f",
+          "phaseRefusals": [
+            {
+              "name": "expanded-summoning-native-profile-execution",
+              "observed": "failure"
+            }
+          ],
+          "fixtureException": "\nSystem.InvalidOperationException: tabletop-s4-kyton-interior lost its exact native fixture mode.\r\n  at KingmakerGunslinger.RuntimeTesting.ExpandedSummoningNativeProfilePolicy.RequireKytonComparisonMode (System.String phase, System.Func`1[TResult] current) [0x00013] in <33ec3792f90d4234af78ff1725870944>:0 \r\n  at KingmakerGunslinger.RuntimeTesting.RuntimeTestRunner.CaptureKytonComparisonMode (System.String phase) [0x000f4] in <33ec3792f90d4234af78ff1725870944>:0 \r\n  at KingmakerGunslinger.RuntimeTesting.RuntimeTestRunner.PollExpandedSummoningNativeProfile () [0x00e76] in <33ec3792f90d4234af78ff1725870944>:0 "
+        },
+        {
+          "label": "02-kyton-outdoor",
+          "durationSeconds": 73,
+          "actualArea": "ead426a6c23d39548a670ee515d77df4",
+          "admittedMode": "Default",
+          "result": "FAIL",
+          "emptyWorldRestored": true,
+          "runtimeResultSha256": "8bd8f52d7c2abe445858c943f45266ff59964784cfd2d74c5e3abea2ce78901e",
+          "nativeProfileSha256": "cad1b98801d91b242d006af8e643539985ea75a9a542aa355df0c2dc47881c42",
+          "phaseRefusals": [
+            {
+              "name": "sprint32-execution",
+              "observed": "{\"exception\":\"System.InvalidOperationException: tabletop-s4-kyton-outdoor lost its exact native fixture mode.\\r\\n  at KingmakerGunslinger.RuntimeTesting.ExpandedSummoningNativeProfilePolicy.RequireKytonComparisonMode (System.String phase, System.Func`1[TResult] current) [0x00013] in <33ec3792f90d4234af78ff1725870944>:0 \\r\\n  at KingmakerGunslinger.RuntimeTesting.ExpandedSummoningNativeProfilePolicy.StepOwnedKytonComparison (System.String phase, System.Func`1[TResult] current, System.Action advanceClock, System.Func`1[TResult] observe) [0x00000] in <33ec3792f90d4234af78ff1725870944>:0 \\r\\n  at KingmakerGunslinger.RuntimeTesting.RuntimeTestRunner.PollSprint25NativeReview () [0x002d8] in <33ec3792f90d4234af78ff1725870944>:0 \",\"predicate\":\"execution\",\"passed\":false,\"runId\":\"lc-20261201T135004Z-umm-0.31.1-tabletop-s4-kyton-face-matched-02-kyton-outdoor\"}"
+            }
+          ],
+          "fixtureException": null
+        }
+      ]
+    }
+  ]
+}

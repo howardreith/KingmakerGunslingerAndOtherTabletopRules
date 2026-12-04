@@ -1,0 +1,83 @@
+{
+  "sourceRecord": "https://github.com/howardreith/KingmakerGunslingerAndOtherTabletopRules/blob/3b2349240820205f17cdcfe40f48a12f1fd1c68b/docs/evidence/tabletop-followup-s4/lillend/harness-compiler-provenance.json",
+  "sourceRecordSha256": "4099104e473e1a12c641f4fabd8fcec2dfec258252297458a64ed7f38b87fe4e",
+  "compiler": {
+    "originalLoadedSha256": "b4677b22eb07a2d26484b1b75ab691d96f416ef7a7701430f41ac87bbacedbd0",
+    "reproducedCompilerOutput": {
+      "schemaVersion": 1,
+      "source": "e777d6b0f9322431f973db086055fad85cf7e31d",
+      "sourceTree": "1164239ae4df5ffb4c7379a7efa54d1f534a94e5",
+      "dllSha256": "b4677b22eb07a2d26484b1b75ab691d96f416ef7a7701430f41ac87bbacedbd0",
+      "manifestSha256": "f153ae0747fc7e4b88ea3c5fac6d26e0fbfba0e60325a803e86184e6d5cb051e",
+      "references": [
+        {
+          "file": "mscorlib.dll",
+          "sha256": "d33b4c6f04319d41348244f2506bb787abe7afa0e2ee464693082817d4124de1"
+        },
+        {
+          "file": "System.dll",
+          "sha256": "e31e3988eaff4fdc9cb28ca6ba0980f7204c5be0cb79e2dc4e56682833fd55da"
+        },
+        {
+          "file": "System.Core.dll",
+          "sha256": "d2570c87ba2f6b7e9d577cf2f9c864bd523a34dcb13165122b2dc0eef8cf0278"
+        },
+        {
+          "file": "Assembly-CSharp.dll",
+          "sha256": "3b6450ffec440e296e586f71c711b195aed144b28d53e1cbb29406d18fef5afb"
+        },
+        {
+          "file": "Assembly-CSharp-firstpass.dll",
+          "sha256": "069a7362ce5e3ccd597206174aec13743c2db5a1bfbc2a42f15a5fbd1ea30d30"
+        },
+        {
+          "file": "Newtonsoft.Json.dll",
+          "sha256": "3a23988f473e9e8304fbbcfff16872cca919bd1a1f3dee1e374acc1f0cbbbc80"
+        },
+        {
+          "file": "UnityEngine.dll",
+          "sha256": "50b79c57f46bf4e060bb27461b6d4fac6f078e08b57e776c7a811554c4899fd6"
+        },
+        {
+          "file": "UnityEngine.CoreModule.dll",
+          "sha256": "3a76df7f709d465e3273502e08edbffb536b1c2f78c3a132b8668e59fddd2803"
+        },
+        {
+          "file": "UnityEngine.IMGUIModule.dll",
+          "sha256": "327b1d34eab0ada754186a03dac40f23de627867124777ec35c6c040b210079a"
+        },
+        {
+          "file": "UnityEngine.UI.dll",
+          "sha256": "4dee942e8974492511733e5482f89fde39e3964008f072ec9c12d05e40a9080d"
+        },
+        {
+          "file": "UnityEngine.UIModule.dll",
+          "sha256": "51b32055e2a03c78d3e7b2d7d8a6425ee80d415c1e07ea0ec7b1dd84eddc9f12"
+        },
+        {
+          "file": "UnityEngine.ScreenCaptureModule.dll",
+          "sha256": "814ede6a1cc2c267e477af7510c4731f91478f3b08fad6a20b829dc817896760"
+        },
+        {
+          "file": "UniRx.dll",
+          "sha256": "bfee7eca22156d8b95c149ba1383f065124b7b44a62ed4eafc32a5e67f6bc68a"
+        },
+        {
+          "file": "UnityModManager.dll",
+          "sha256": "2e038ff23ab01d538dfef792096e1f5c04802d1edac3660db20d0d54c167c2c4"
+        },
+        {
+          "file": "0Harmony12.dll",
+          "sha256": "aa1cd48317254985d8b700cc74953477d1b40c3022ce9aa4c95ed2b8327e1292"
+        }
+      ]
+    },
+    "receiptSha256": "af0ae0d605a329abcf7f833c457e571b97342c5abe1331c8d6ab5969be8df2db",
+    "reproductionLogSha256": "d7bdeec559ff9c1c33334318b88f177dad8163b0d1a7f38b1f76ef324068c146",
+    "originalLogSha256": "7a27b2e62f80305683e3057bf4227fc646b2e354919d9a70bad9e7f644e4997b",
+    "command": "Build-LoaderCompatHarness.ps1 -SourceDir <original model composition tools/LoaderCompatHarness> -OutputDir <isolated reproduction> -LoaderReferenceDir <same pinned references> -ManagedDir <same supported disposable game Managed path> -SuggestionReceipt",
+    "note": "The existing SuggestionReceipt option writes provenance after compilation. Compiled byte identity matches the original observed DLL."
+  },
+  "result": "Successful complete harness build. The reproduced DLL bytes agree with the original model harness.",
+  "sourceRecordWorkingCopySha256": "988ef0aadf8562007c6274beb95980f0297894163441e2f83fb15f677247b490"
+}

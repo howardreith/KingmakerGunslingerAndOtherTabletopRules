@@ -1,0 +1,21 @@
+{
+  "name": "tabletop-s4-kyton-daylight-idle",
+  "description": "Capture only the selected Kyton in a fixed outdoor idle pose using the ordinary native party camera.",
+  "ownerMods": [],
+  "fixtureSaves": [],
+  "launches": [
+    {
+      "label": "kyton-daylight-idle",
+      "gameArguments": ["locale=enGB"],
+      "expectLog": {
+        "present": ["[blueprints][initialize.complete]"],
+        "absent": ["[initialize.root-cause]", "[initialize.failed]"]
+      },
+      "product": {
+        "scenario": "disposable-expanded-summoning-sprint32-native-review",
+        "parameters": { "reviewPhase": "tabletop-s4-kyton-daylight-idle" },
+        "timeoutSeconds": 420
+      }
+    }
+  ]
+}

@@ -63,6 +63,7 @@ namespace KingmakerGunslinger.RuntimeTesting
             private const BindingFlags Members = BindingFlags.Instance |
                 BindingFlags.Public | BindingFlags.NonPublic;
             private readonly ExpandedSummoningCorrectionFixture _fixture;
+            private readonly Player _clockOwner;
             private readonly TimeSpan _timeBefore;
             private readonly float _step;
             private readonly bool _frameSynchronous;
@@ -81,10 +82,25 @@ namespace KingmakerGunslinger.RuntimeTesting
             private readonly Sprint22Buffs _buffs = new Sprint22Buffs();
             private readonly MethodInfo _tickAction;
             private bool _disposed;
+            private GameMode[] _pulseModeIntake;
+            private Stack<GameMode> _pulseModeStack;
+            private Action _restoreInterruptedPulseDeltas;
+            internal bool PulseModePending => _pulseModeIntake != null;
+            internal string PulseUnwindFailure { get; private set; }
+            internal bool OwnsPulseToken(GameMode mode) => ReferenceEquals(mode, _tickMode);
+            internal bool PulseTokenRetiredUnderForeignMode { get; private set; }
+            internal bool PulseModeAtOriginalPosition =>
+                _pulseModeStack != null && _pulseModeStack.Contains(_tickMode) &&
+                _pulseModeStack.SkipWhile(mode => !ReferenceEquals(mode, _tickMode)).Skip(1).SequenceEqual(_pulseModeIntake);
+            internal JObject PulseModeRecoveryState => new JObject {
+                ["pending"] = PulseModePending, ["ownedAtOriginalPosition"] = PulseModeAtOriginalPosition,
+                ["stack"] = new JArray(_pulseModeStack?.Select(mode => mode.Type.ToString()) ?? Enumerable.Empty<string>()) };
+
             internal int Pulses { get; private set; }
             internal int MovementTicks { get; private set; }
             internal double AdvancedSeconds { get; private set; }
             internal bool Restored { get; private set; }
+            internal bool HooksReleased => _disposed && (_tickGate == null || _tickGate.Restored);
 
             internal Sprint22NativeClock(
                 ExpandedSummoningCorrectionFixture fixture, float step = .25f, Action<UnitEntityData> lifeTick = null, bool frameSynchronous = false)
@@ -94,7 +110,8 @@ namespace KingmakerGunslinger.RuntimeTesting
                 _frameSynchronous = frameSynchronous;
                 _lifeTick = lifeTick;
                 _fixture = fixture ?? throw new ArgumentNullException("fixture");
-                _timeBefore = Game.Instance.Player.GameTime;
+                _clockOwner = Game.Instance.Player;
+                _timeBefore = _clockOwner.GameTime;
                 _tickAction = typeof(UnitActionController).GetMethod(
                     "TickOnUnit", Members);
                 if (_tickAction == null)
@@ -109,11 +126,23 @@ namespace KingmakerGunslinger.RuntimeTesting
                 if(_disposed || _tickGate==null)throw new InvalidOperationException("Exact active frame-synchronous fixture gate required.");
                 return _tickGate.AllowOwnedNativeDefault(current);
             }
+            internal void ObserveExactNativeActionTick(UnitEntityData unit) =>
+                _tickAction.Invoke(_actions, new object[] { unit });
+
             internal JObject NativeDefaultGateSnapshot()
             { return _tickGate?.Snapshot(); }
-            internal void Pulse()
+            internal int ActorTickEntries { get; private set; }
+            internal int ActionsEntered { get; private set; }
+            internal int LastPulseActorCount { get; private set; }
+            internal MethodInfo NativeActionMethod => _tickAction;
+
+            internal void Pulse(Func<bool> ownedFixtureMode = null, Action<string, bool> verifyBoundary = null)
             {
                 if (_disposed || Game.Instance.IsPaused) return;
+                if (PulseModePending) throw new InvalidOperationException("The interrupted Kyton pulse still owns a pending mode.");
+                verifyBoundary?.Invoke("manual pulse entry", true);
+                if (!ReferenceEquals(Game.Instance.Player, _clockOwner))
+                    throw new InvalidOperationException("The request-local clock player changed before its pulse.");
                 _tickGate?.AssertManualPulseAllowed();
                 float step = _frameSynchronous ? Time.deltaTime : _step;
                 if (float.IsNaN(step) || float.IsInfinity(step) || step < 0f || step > 1f)
@@ -130,20 +159,33 @@ namespace KingmakerGunslinger.RuntimeTesting
                 TimeController time = Game.Instance.TimeController;
                 float delta = time.DeltaTime;
                 float gameDelta = time.GameDeltaTime;
-                double started = Game.Instance.Player.GameTime.TotalSeconds;
+                double started = _clockOwner.GameTime.TotalSeconds;
                 modes.Push(_tickMode);
+                void RequirePulseBoundary(string boundary)
+                {
+                    verifyBoundary?.Invoke(boundary, !Game.Instance.IsPaused &&
+                        ReferenceEquals(ModesForPulse(Game.Instance), modes) &&
+                        modes.Count == before.Length + 1 && OwnsPulseToken(modes.Peek()) &&
+                        modes.Skip(1).SequenceEqual(before));
+                }
+                Exception initiating = null;
                 try
                 {
                     _tickGate?.BeginPulse();
                     Game.Instance.IsPaused = false;
                     time.SetDeltaTime(step);
                     time.SetGameDeltaTime(step);
+                    RequirePulseBoundary("before native sleeping-unit tick");
                     new SleepingUnitsController().Tick();
+                    RequirePulseBoundary("after native sleeping-unit tick");
                     _join.Tick();
+                    RequirePulseBoundary("after native combat-join tick");
                     _prepare.Tick();
+                    RequirePulseBoundary("after native command preparation");
                     CombatController combat = Game.Instance
                         .TurnBasedCombatController;
                     UnitEntityData[] tickUnits = NativeProfileUnits();
+                    if (verifyBoundary != null) LastPulseActorCount = tickUnits.Length;
                     if (CombatController.IsInTurnBasedCombat())
                     {
                         UnitEntityData[] uncovered = combat.SortedUnits
@@ -162,21 +204,30 @@ namespace KingmakerGunslinger.RuntimeTesting
                                 ";event=turn-based-controller-tick" +
                                 ";owner=request-local-native-profile");
                         combat.Tick();
+                        RequirePulseBoundary("after native turn tick");
                         combat.TickTime();
+                        RequirePulseBoundary("after native turn-time tick");
                     }
                     else
                     {
-                        Game.Instance.Player.GameTime +=
+                        _clockOwner.GameTime +=
                             TimeSpan.FromSeconds(step);
                     }
                     foreach (UnitEntityData unit in tickUnits)
                     {
+                        RequirePulseBoundary("before native actor progression");
+                        if (verifyBoundary != null) ActorTickEntries++;
                         _cooldowns.TickExact(unit);
+                        RequirePulseBoundary("after native cooldown tick");
                         _buffs.TickExact(unit);
+                        RequirePulseBoundary("after native buff tick");
                         if (unit.Destroyed || !unit.IsInState ||
                             unit.Descriptor == null) continue;
                         _lifeTick?.Invoke(unit);
+                        RequirePulseBoundary("after native lifetime tick");
+                        if (verifyBoundary != null) ActionsEntered++;
                         _tickAction.Invoke(_actions, new object[] { unit });
+                        RequirePulseBoundary("after native action tick");
                         // Unity's ordinary Default-mode view update supplies
                         // this native movement step in play.  The guarded
                         // profile is hosted beneath Dialog mode, so its
@@ -189,32 +240,92 @@ namespace KingmakerGunslinger.RuntimeTesting
                         if (!unit.Destroyed && agent != null)
                         {
                             agent.TickMovement(step);
+                            RequirePulseBoundary("after native movement tick");
                             if (!unit.Destroyed && ReferenceEquals(unit.View,
                                 view)) unit.Position = view.transform.position;
                             MovementTicks++;
                         }
                     }
                     Pulses++;
-                    AdvancedSeconds += Game.Instance.Player.GameTime
+                    AdvancedSeconds += _clockOwner.GameTime
                         .TotalSeconds - started;
+                }
+                catch (Exception error)
+                {
+                    initiating = error;
+                    throw;
                 }
                 finally
                 {
                     _tickGate?.EndPulse();
-                    time.SetDeltaTime(delta);
-                    time.SetGameDeltaTime(gameDelta);
-                    Game.Instance.IsPaused = pause;
-                    if (modes.Count != before.Length + 1 ||
-                        !ReferenceEquals(modes.Peek(), _tickMode))
-                        throw new InvalidOperationException(
-                            "A native controller changed the Sprint 22 " +
-                            "request-local mode stack.");
-                    modes.Pop();
-                    if (!before.SequenceEqual(modes.ToArray()))
-                        throw new InvalidOperationException(
-                            "Sprint 22 native mode restoration was not exact.");
+                    if (verifyBoundary == null)
+                    {
+                        // Retain the unrelated fixture clock's original unwind order.
+                        time.SetDeltaTime(delta);
+                        time.SetGameDeltaTime(gameDelta);
+                        Game.Instance.IsPaused = pause;
+                        if (modes.Count != before.Length + 1 || !ReferenceEquals(modes.Peek(), _tickMode))
+                            throw new InvalidOperationException("A native controller changed the Sprint 22 request-local mode stack.");
+                        modes.Pop();
+                        if (!before.SequenceEqual(modes.ToArray()))
+                            throw new InvalidOperationException("Sprint 22 native mode restoration was not exact.");
+                    }
+                    else
+                    {
+                        _pulseModeIntake = before;
+                        _pulseModeStack = modes;
+                        PulseTokenRetiredUnderForeignMode = false;
+                        _restoreInterruptedPulseDeltas = () =>
+                        {
+                            time.SetDeltaTime(delta);
+                            time.SetGameDeltaTime(gameDelta);
+                        };
+                        try
+                        {
+                            if (!TryWithdrawKytonPulseToken())
+                                throw new InvalidOperationException("Kyton pulse token custody is unresolved.");
+                            if (ownedFixtureMode() && TryRestoreKytonPulseDeltas()) Game.Instance.IsPaused = pause;
+                        }
+                        catch (Exception cleanup)
+                        {
+                            PulseUnwindFailure = cleanup.Message;
+                            if (initiating == null) throw;
+                        }
+                    }
                 }
             }
+
+            internal bool TryWithdrawKytonPulseToken()
+            {
+                if (!PulseModePending || !_pulseModeStack.Contains(_tickMode)) return true;
+                // This token was inserted directly into the captured stack. Its
+                // custody follows that stack even when the Player changes.
+                if (!ReferenceEquals(ModesForPulse(_fixture.IntakeGame), _pulseModeStack) ||
+                    !PulseModeAtOriginalPosition) return false;
+                var above = _pulseModeStack.TakeWhile(mode => !OwnsPulseToken(mode)).ToArray();
+                foreach (var mode in above) _pulseModeStack.Pop();
+                _pulseModeStack.Pop();
+                foreach (var mode in above.Reverse()) _pulseModeStack.Push(mode);
+                PulseTokenRetiredUnderForeignMode = above.Length != 0;
+                return true;
+            }
+
+            internal bool TryRestoreKytonPulseDeltas()
+            {
+                if (!PulseModePending) return true;
+                if (_fixture.ProfileWorldExact == null || !_fixture.ProfileWorldExact() ||
+                    !ReferenceEquals(Game.Instance, _fixture.IntakeGame) ||
+                    !ReferenceEquals(ModesForPulse(Game.Instance), _pulseModeStack) ||
+                    !_pulseModeStack.SequenceEqual(_pulseModeIntake)) return false;
+                _restoreInterruptedPulseDeltas();
+                _restoreInterruptedPulseDeltas = null;
+                _pulseModeIntake = null;
+                _pulseModeStack = null;
+                return true;
+            }
+
+            private static Stack<GameMode> ModesForPulse(Game game) =>
+                typeof(Game).GetField("m_GameModes", Members)?.GetValue(game) as Stack<GameMode>;
 
             /// <summary>
             /// Every actor advanced by the request-local native clock. The
@@ -271,6 +382,17 @@ namespace KingmakerGunslinger.RuntimeTesting
                 };
             }
 
+            internal int KytonFinalClockWrites { get; private set; }
+
+            internal bool RecoverExactClockAfterWorldReturns(Func<bool> contextCurrent = null)
+            {
+                if (!HooksReleased || PulseModePending || _fixture.ProfileWorldExact == null || !_fixture.ProfileWorldExact() ||
+                    !ReferenceEquals(_clockOwner, Game.Instance.Player) || !(contextCurrent?.Invoke() ?? true)) return false;
+                _clockOwner.GameTime = _timeBefore;
+                KytonFinalClockWrites++;
+                return _clockOwner.GameTime == _timeBefore;
+            }
+
             internal JObject DescribeTickOwnership()
             {
                 var row = _tickGate == null ? new JObject() : _tickGate.Snapshot();
@@ -280,16 +402,23 @@ namespace KingmakerGunslinger.RuntimeTesting
                 return row;
             }
 
-            public void Dispose()
+            public void Dispose() => Dispose(restoreTime: true);
+
+            internal void Dispose(bool restoreTime)
             {
                 if (_disposed) return;
                 _disposed = true;
-                try { Game.Instance.Player.GameTime = _timeBefore; }
-                finally { _tickGate?.Dispose(); }
-                Restored = Game.Instance.Player.GameTime == _timeBefore && (_tickGate == null || _tickGate.Restored);
+                if (!restoreTime || (_fixture.ProfileWorldExact != null && !_fixture.ProfileWorldExact()))
+                {
+                    _tickGate?.Dispose();
+                    return;
+                }
+                Restored = ExpandedSummoningNativeProfilePolicy.RestoreFixtureClock(_clockOwner, () => Game.Instance?.Player,
+                    _timeBefore, player => player.GameTime, (player, time) => player.GameTime = time, () => _tickGate?.Dispose()) &&
+                    (_tickGate == null || _tickGate.Restored);
                 if (!Restored)
                     throw new InvalidOperationException(
-                        "Sprint 22 request-local GameTime did not restore.");
+                        "Sprint 22 request-local GameTime or its tick hooks did not restore to the admitted player.");
             }
 
             private sealed class Sprint22Cooldowns :

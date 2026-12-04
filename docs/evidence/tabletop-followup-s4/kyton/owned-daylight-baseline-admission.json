@@ -1,0 +1,112 @@
+{
+  "session": "20261201T130828Z-umm-0.31.1-tabletop-s4-kyton-daylight-idle",
+  "sessionSummarySha256": "d45de2650fd7d11ab81a0de96eb96cce80b562d85a2c7cd64d46beeabb40a23b",
+  "purpose": "tabletop-s4-kyton-owned-launch",
+  "producerTreeStateSha256": "68f96b052ee0f221235a9a1b694fe9704b700d92a9c1c07c8ba7f5bb1ba5d932",
+  "admission": {
+    "mode": "development",
+    "version": "0.0.199",
+    "producerCommit": "652cb3dab91befa1542184f4f632d36b293b0539",
+    "releaseTag": null,
+    "packageSha256": "4996a57e7f7722a0d14385f47a2c39423e08342902ca8108a78320e2cb07dea6",
+    "dllSha256": "bc86bd3210dd7329073ed62d80cae7e1c7be6b3dbc6541eb440d5586c831574e",
+    "dllMvid": "6a1fc11a-e42e-4964-9c85-777f11f0c8e0"
+  },
+  "developmentReceiptSha256": "989cfcd4b571c0a5bba6f31d357c5124d1573545b0bc439be4536611b752b2e8",
+  "strictBuildLogName": "tabletop-s4-kyton-owned-launch-strict.log",
+  "strictBuildLogSha256": "358961dbc0aa5c2014f92db749d400b77e87c2d006281fe7c855de33e79f5983",
+  "selected": {
+    "filter": "expanded-summoning.sprint34,expanded-summoning.sprint32,expanded-summoning.overhaul",
+    "selected": 20,
+    "registered": 3266,
+    "failures": 0,
+    "passedNamesSha256": "a7aac78822d61a00e22b45c011c6ea800094ed4f23336a3570a41ac0f089bc81",
+    "notApplicable": [],
+    "logSha256": "6607603ffbb96bef0a87dd0e306f8518f69b3af669a0b7d9d9e4056ac17ccc01"
+  },
+  "pinnedLoaderAndManagedCompileReferences": [
+    {
+      "path": "Assembly-CSharp.dll",
+      "sha256": "3b6450ffec440e296e586f71c711b195aed144b28d53e1cbb29406d18fef5afb",
+      "role": "installed-game"
+    },
+    {
+      "path": "Assembly-CSharp-firstpass.dll",
+      "sha256": "069a7362ce5e3ccd597206174aec13743c2db5a1bfbc2a42f15a5fbd1ea30d30",
+      "role": "installed-game"
+    },
+    {
+      "path": "UniRx.dll",
+      "sha256": "bfee7eca22156d8b95c149ba1383f065124b7b44a62ed4eafc32a5e67f6bc68a",
+      "role": "installed-game"
+    },
+    {
+      "path": "Newtonsoft.Json.dll",
+      "sha256": "3a23988f473e9e8304fbbcfff16872cca919bd1a1f3dee1e374acc1f0cbbbc80",
+      "role": "installed-game"
+    },
+    {
+      "path": "UnityEngine.dll",
+      "sha256": "50b79c57f46bf4e060bb27461b6d4fac6f078e08b57e776c7a811554c4899fd6",
+      "role": "installed-game"
+    },
+    {
+      "path": "UnityEngine.AnimationModule.dll",
+      "sha256": "18636cc226c7e6299e80210d4ae808eb2552cbcdb92c8713caee6a7f0e1be1a5",
+      "role": "installed-game"
+    },
+    {
+      "path": "UnityEngine.AudioModule.dll",
+      "sha256": "fb42210ac3bc75107fed62ec1e9ef4aeee500318af14aae1a47eadb4c5fd7dd9",
+      "role": "installed-game"
+    },
+    {
+      "path": "UnityEngine.AssetBundleModule.dll",
+      "sha256": "a11128e604a59eadd61ea870f2017ea18d4c19240dd1c1b8b6d4ffb7976b569b",
+      "role": "installed-game"
+    },
+    {
+      "path": "UnityEngine.CoreModule.dll",
+      "sha256": "3a76df7f709d465e3273502e08edbffb536b1c2f78c3a132b8668e59fddd2803",
+      "role": "installed-game"
+    },
+    {
+      "path": "UnityEngine.ClothModule.dll",
+      "sha256": "390e7edea7c242f764c4645c8582cf02bfdb3d2d86f51d4ea8d8b91ac5e57e91",
+      "role": "installed-game"
+    },
+    {
+      "path": "UnityEngine.PhysicsModule.dll",
+      "sha256": "724ac786e5dceae9d24521b6dcfb3c595de7529b4a7096e70fd6871809ad2ac7",
+      "role": "installed-game"
+    },
+    {
+      "path": "UnityEngine.UI.dll",
+      "sha256": "4dee942e8974492511733e5482f89fde39e3964008f072ec9c12d05e40a9080d",
+      "role": "installed-game"
+    },
+    {
+      "path": "UnityEngine.UIModule.dll",
+      "sha256": "51b32055e2a03c78d3e7b2d7d8a6425ee80d415c1e07ea0ec7b1dd84eddc9f12",
+      "role": "installed-game"
+    },
+    {
+      "path": "UnityEngine.TextRenderingModule.dll",
+      "sha256": "9ece6f5f1d1221809aeee9c591d67a38d51cde32dc6f525719f2ae2b20bf7fac",
+      "role": "installed-game"
+    },
+    {
+      "path": "UnityModManager/UnityModManager.dll",
+      "sha256": "2e038ff23ab01d538dfef792096e1f5c04802d1edac3660db20d0d54c167c2c4",
+      "role": "pinned-loader"
+    },
+    {
+      "path": "UnityModManager/0Harmony12.dll",
+      "sha256": "aa1cd48317254985d8b700cc74953477d1b40c3022ce9aa4c95ed2b8327e1292",
+      "role": "pinned-loader"
+    }
+  ],
+  "loaderPinsSha256": "b13bed40b1687c03ac256acdfd233cf2546bf7fcbde2d2ea3445fb0c52d88534",
+  "profile": "umm-0.31.1",
+  "status": "PASS"
+}

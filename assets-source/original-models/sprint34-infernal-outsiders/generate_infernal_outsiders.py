@@ -11,6 +11,7 @@ import bpy
 import bmesh
 import numpy as np
 from mathutils import Vector
+from mathutils.bvhtree import BVHTree
 
 sys.dont_write_bytecode = True
 parser = argparse.ArgumentParser()
@@ -37,6 +38,7 @@ ARMS = ('Arm_Upper', 'Arm_Lower', 'Palm', 'finger1', 'finger2', 'Bfinger1', 'Bfi
 LEGS = ('Leg0_Upper', 'Leg0_Lower', 'Foot0', 'toe')
 BONES = TORSO + tuple(side + '_' + part for side in ('L', 'R') for part in ARMS + LEGS)
 CHAINS = []
+BROWS = []
 
 
 def body(bm, weights, uvs, rig, kind):
@@ -231,7 +233,40 @@ def body(bm, weights, uvs, rig, kind):
                                  [.018,.002],[palm]*2,'limbs',6)
                 CHAINS.append(dict(bone=palm, origin=list(points[0]), tip=list(points[-1]),
                                    vertices=[v for v in bm.verts if v not in old],links=links))
+
+        # Head-owned facial planes over the fused skull. Keep the original
+        # skin weight solution and every chain index before these vertices.
+        skull = BVHTree.FromBMesh(bm)
+
+        def brow_site(x, z, inset):
+            start = head + SIDE*x + UP*z + FRONT*.24
+            surface, _, _, _ = skull.ray_cast(start, -FRONT, .22)
+            if surface is None:
+                raise ValueError(f'No fused forehead at Kyton brow coordinate {x}, {z}')
+            return surface - FRONT*inset
+
+        for sign in (-1, 1):
+            old = set(bm.verts)
+            tube([brow_site(sign*.015, .045, .009),
+                  brow_site(sign*.055, .054, .003),
+                  brow_site(sign*.091, .048, .007)],
+                 [.006, .013, .004], ['Head']*3, 'membrane', 10)
+            BROWS.append([vertex for vertex in bm.verts if vertex not in old])
+            tube([head + SIDE*sign*.019 + FRONT*.113 + UP*.029,
+                  head + SIDE*sign*.055 + FRONT*.121 + UP*.033,
+                  head + SIDE*sign*.087 + FRONT*.108 + UP*.032],
+                 [.004, .009, .003], ['Head']*3, 'crest', 10)
+        tube([head + FRONT*.105 + UP*.039,
+              head + FRONT*.125 + UP*.005,
+              head + FRONT*.112 - UP*.026],
+             [.011, .018, .008], ['Head']*3, 'membrane', 12)
+        tube([head - SIDE*.048 + FRONT*.093 - UP*.070,
+              head + FRONT*.114 - UP*.065,
+              head + SIDE*.048 + FRONT*.093 - UP*.070],
+             [.003, .007, .003], ['Head']*3, 'crest', 10)
     bm.verts.index_update()
+    for i, vertices in enumerate(BROWS):
+        BROWS[i] = [vertex.index for vertex in vertices]
     for chain in CHAINS:
         chain['vertices'] = [v.index for v in chain['vertices']]
         for link in chain['links']:
@@ -244,7 +279,7 @@ def albedo(path):
         (y0,y1,x0,x1),u,v=paint.shared.region_canvas(size,region)
         base=np.array((.34,.405,.21) if args.kind=='bearded-devil' else (.43,.39,.36))
         if region=='limbs':base=np.array((.30,.25,.16) if args.kind=='bearded-devil' else (.27,.285,.30))
-        if region=='membrane':base=np.array((.105,.125,.075))
+        if region=='membrane':base=np.array((.105,.125,.075) if args.kind=='bearded-devil' else (.61,.55,.47))
         if region=='beak':base=np.array((.145,.105,.085) if args.kind=='bearded-devil' else (.19,.075,.065))
         if region=='crest':base=np.array((.85,.33,.06) if args.kind=='bearded-devil' else (.24,.08,.07))
         pixels=np.broadcast_to(base,(*u.shape,3)).copy()
@@ -270,6 +305,11 @@ payload.update(creature=args.kind,nativeDonor=donor.DONOR_GUID,nativePrefab=dono
                visibleBeard=args.kind=='bearded-devil',visibleChains=len(CHAINS),chains=CHAINS,
                jawSeparated=False,triangleWinding='authored-outward-sprint34')
 path.write_text(json.dumps(payload,indent=1)+'\n',encoding='utf-8',newline='\n')
+if BROWS:
+    report = Path(args.report)
+    details = json.loads(report.read_text(encoding='utf-8'))
+    details['browExportVertices'] = BROWS
+    report.write_text(json.dumps(details, indent=2)+'\n', encoding='utf-8')
 scene=bpy.context.scene;scene.render.engine='CYCLES';scene.cycles.samples=16
 scene.world=scene.world or bpy.data.worlds.new('InfernalPreviewWorld');scene.world.color=(.14,.14,.14)
 bpy.ops.object.camera_add(location=(3.2,5,3));camera=bpy.context.object
