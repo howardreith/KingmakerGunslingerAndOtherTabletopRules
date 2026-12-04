@@ -103,7 +103,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                 {
                     if (AdvanceSprint25Review(phase, skipInitialManualPulse))
                     {
-                        if (cleanupControl == null || !_sprint25Fixture.KytonIteratorAtCleanupControl) return false;
+                        if (cleanupControl == null || _sprint25Fixture == null || !_sprint25Fixture.KytonIteratorAtCleanupControl) return false;
                         RunKytonIteratorCleanupControl(cleanupControl);
                     }
                     else if (cleanupControl != null)
@@ -146,7 +146,15 @@ namespace KingmakerGunslinger.RuntimeTesting
             if (_sprint25Steps == null)
             {
                     if (phase == ExpandedSummoningNativeProfilePolicy.TabletopS4KytonInteriorPhase)
-                        RunKytonPartialSetupControls();
+                    {
+                        if (!_kytonPartialSetupControlsStarted)
+                        {
+                            _kytonPartialSetupControlsStarted = true;
+                            RunKytonPartialSetupControls();
+                        }
+                        // Begin the main fixture only after the exact partial caster view is observed retired.
+                        if (!SettleKytonPartialViewFixture()) return true;
+                    }
                     Func<ExpandedSummoningCorrectionFixture> beginFixture = () => BeginExpandedSummoningCorrectionFixture(
                         IsSprint32Review ? "KMG_Runtime_Sprint32_Caster" : IsSprints30And31Review ? "KMG_Runtime_Sprints30And31_Caster" : IsSummonCleanup2Review ? "KMG_Runtime_Cleanup2_Caster" : IsSprint29Review ? "KMG_Runtime_Sprint29_Caster" : IsSprint28Review ? "KMG_Runtime_Sprint28_Caster" : IsSprint27Review ? "KMG_Runtime_Sprint27_Caster" : _request.Scenario == RuntimeTestScenarioCatalog.DisposableExpandedSummoningSprint26NativeReview ? "KMG_Runtime_Sprint26_Caster" : "KMG_Runtime_Sprint25_Caster",
                         ownsKytonTeardown: ExpandedSummoningNativeProfilePolicy.UsesKytonFixtureTeardown(phase));
@@ -654,20 +662,25 @@ namespace KingmakerGunslinger.RuntimeTesting
 
         private void RunKytonPartialSetupControls()
         {
-            foreach (var probe in new[] { KytonSetupProbe.AfterHook, KytonSetupProbe.QueuedCaster })
+            _kytonPartialSetupControlsActive = true;
+            try
             {
-                try
+                foreach (var probe in new[] { KytonSetupProbe.AfterHook, KytonSetupProbe.QueuedCaster })
                 {
-                    _kytonComparisonMode.BeginSetup(() =>
-                        BeginExpandedSummoningCorrectionFixture("KMG_Runtime_KytonRollback", probe));
-                    throw new InvalidOperationException("The selected native rollback probe returned a fixture.");
-                }
-                catch (KytonSetupProbeFailure error)
-                {
-                    Sprint25Check("kyton-partial-setup-control-" + probe, true, new JObject { ["originalError"] = error.Message },
-                        "The original induced setup exception survives exact request-owned cleanup.");
+                    try
+                    {
+                        _kytonComparisonMode.BeginSetup(() =>
+                            BeginExpandedSummoningCorrectionFixture("KMG_Runtime_KytonRollback", probe));
+                        throw new InvalidOperationException("The selected native rollback probe returned a fixture.");
+                    }
+                    catch (KytonSetupProbeFailure error)
+                    {
+                        Sprint25Check("kyton-partial-setup-control-" + probe, true, new JObject { ["originalError"] = error.Message },
+                            "The original induced setup exception survives exact request-owned cleanup.");
+                    }
                 }
             }
+            finally { _kytonPartialSetupControlsActive = false; }
         }
 
         private bool PollKytonQueuedTargetControl()

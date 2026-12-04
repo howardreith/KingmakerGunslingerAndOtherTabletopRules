@@ -313,20 +313,60 @@ namespace KingmakerGunslinger.RuntimeTesting
             {
                 bool cleaned;
                 EndExpandedSummoningCorrectionFixture(fixture, out cleaned, partial: true);
-                if (kyton)
+                fixture.CleanupReceipt["inducedSetupBoundary"] = probe.ToString();
+                // Unity completes the exact caster view's Destroy at the end of
+                // this frame. During the interior partial-setup controls, keep
+                // that one obligation and decide the release on a later frame.
+                if (kyton && !cleaned && _kytonPartialSetupControlsActive && probe == KytonSetupProbe.QueuedCaster &&
+                    !fixture.DestroyerOwnershipLost && fixture.KytonFixtureViewRetirementPending)
                 {
-                    if (!cleaned && fixture.DestroyerOwnershipLost)
-                        RetainKytonDeferredRecovery(fixture, null, _kytonComparisonMode);
-                    fixture.CleanupReceipt["inducedSetupBoundary"] = probe.ToString();
-                    Sprint25Check("partial-fixture-released", cleaned, fixture.CleanupReceipt,
-                        "The exact partial summon hook, capture flag and acquired caster are accounted for.");
-                    var afterCleanup = fixture.KytonAfterPartialSetupCleanup;
-                    fixture.KytonAfterPartialSetupCleanup = null;
-                    afterCleanup?.Invoke();
+                    _kytonPartialViewFixture = fixture;
+                    _kytonPartialViewFrame = Time.frameCount;
+                    // Reset stays refused until a later frame verifies the exact release.
+                    _kytonUnverifiedFixtures.Add(fixture);
+                    return;
                 }
-                if (!cleaned && !(kyton && fixture.DestroyerOwnershipLost))
-                    throw new InvalidOperationException("Partial fixture did not restore its exact census.");
+                FinishKytonPartialFixtureRelease(fixture, kyton, cleaned);
             });
+        }
+
+        private ExpandedSummoningCorrectionFixture _kytonPartialViewFixture;
+        private int _kytonPartialViewFrame;
+        private bool _kytonPartialSetupControlsActive;
+        private bool _kytonPartialSetupControlsStarted;
+
+        private void FinishKytonPartialFixtureRelease(ExpandedSummoningCorrectionFixture fixture, bool kyton, bool cleaned)
+        {
+            if (kyton)
+            {
+                if (!cleaned && fixture.DestroyerOwnershipLost)
+                    RetainKytonDeferredRecovery(fixture, null, _kytonComparisonMode);
+                Sprint25Check("partial-fixture-released", cleaned, fixture.CleanupReceipt,
+                    "The exact partial summon hook, capture flag and acquired caster are accounted for.");
+                var afterCleanup = fixture.KytonAfterPartialSetupCleanup;
+                fixture.KytonAfterPartialSetupCleanup = null;
+                afterCleanup?.Invoke();
+            }
+            if (!cleaned && !(kyton && fixture.DestroyerOwnershipLost))
+                throw new InvalidOperationException("Partial fixture did not restore its exact census.");
+        }
+
+        /// <summary>Returns false while the deferred partial caster view is still awaiting Unity destruction.</summary>
+        private bool SettleKytonPartialViewFixture()
+        {
+            var fixture = _kytonPartialViewFixture;
+            if (fixture == null) return true;
+            if (Time.frameCount <= _kytonPartialViewFrame) return false;
+            EndExpandedSummoningCorrectionFixture(fixture, out bool cleaned, partial: true);
+            if (!cleaned && !fixture.DestroyerOwnershipLost && fixture.KytonFixtureViewRetirementPending &&
+                Time.frameCount <= _kytonPartialViewFrame + 3) return false;
+            _kytonPartialViewFixture = null;
+            fixture.CleanupReceipt["inducedSetupBoundary"] = KytonSetupProbe.QueuedCaster.ToString();
+            fixture.CleanupReceipt["viewDestructionRequestedFrame"] = _kytonPartialViewFrame;
+            fixture.CleanupReceipt["releaseDecidedFrame"] = Time.frameCount;
+            if (cleaned) _kytonUnverifiedFixtures.Remove(fixture);
+            FinishKytonPartialFixtureRelease(fixture, true, cleaned);
+            return true;
         }
 
         /// <summary>
