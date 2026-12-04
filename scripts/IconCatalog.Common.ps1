@@ -50,6 +50,21 @@ function Assert-KmgIntegratedIconFiles {
     }
 }
 
+function Get-KmgPackageIconKeys {
+    param([Parameter(Mandatory = $true)][object[]]$IntegratedRecords)
+    $legacy = @('gunslinger-class','firearm-proficiency','gunsmithing','grit',
+        'deeds','nimble','bonus-feat','gun-training','true-grit','rapid-reload',
+        'weapon-focus-firearm','deadeye','gunslingers-dodge','quick-clear','reload-firearm',
+        'firearm-monogram-pistol','firearm-monogram-musket','firearm-monogram-blunderbuss',
+        'repair-firearm','overhaul-firearm','early-pistol','musket','blunderbuss',
+        'rifle','revolver','lead-ball','black-powder','repair-kit',
+        'gunsmith-kit','overhaul-kit','paper-cartridge','focused-aim',
+        'cord-of-stubborn-resolve','shield-other','elven-branched-spear',
+        'wakizashi','katana','nodachi','night-without-moon',
+        'heavens-measure','world-tree-severer')
+    $legacy + @($IntegratedRecords | ForEach-Object { $_.Key }) | Select-Object -Unique
+}
+
 # Summon counts come from the hash-pinned authoring authority, rather than a
 # second roster total in each build/package consumer.
 function Get-KmgSummonIconManifest {

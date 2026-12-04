@@ -335,14 +335,14 @@ if (Test-Path -LiteralPath $checksumPath) {
 $python = (Get-Command python -ErrorAction Stop).Source
 $hasFirearmSoundBank = Test-Path -LiteralPath (Join-Path $modDirectory `
     'assets\soundbanks\KMG_Firearms.bnk') -PathType Leaf
-# Count every declared summon icon, including authorized new creatures. The
-# other 280 paths include the two exact Sprint32 Lillend exports, v170/v171 notes and
-# the two Turn Undead icon exports (turn-undead-feat, turn-undead-action);
-# strict package validation below still requires its exact complete path/hash
-# set. The optional soundbank and manifest remain a two-file delta.
+# Count the declared top-level and summon icons using the strict validator's
+# authorities. The 129 fixed paths exclude those icons and the file groups
+# counted below. The optional soundbank and manifest remain a two-file delta.
 . (Join-Path $PSScriptRoot 'IconCatalog.Common.ps1')
 $summonManifest = Get-KmgSummonIconManifest -RepositoryRoot $repositoryRoot
-$basePackageFileCount = 280 + @($summonManifest.icons).Count +
+$integratedIcons = @(Get-KmgIntegratedIconRecords -RepositoryRoot $repositoryRoot)
+$iconKeys = @(Get-KmgPackageIconKeys -IntegratedRecords $integratedIcons)
+$basePackageFileCount = 129 + $iconKeys.Count + @($summonManifest.icons).Count +
     $s3031OriginalBodyParts.Count + $shadowOutsiderFiles.Count +
     $infernalFiles.Count + $infernal35Files.Count + $infernal36Files.Count +
     $vrock37Files.Count + $glabrezu38Files.Count + $nalfeshnee39Files.Count +

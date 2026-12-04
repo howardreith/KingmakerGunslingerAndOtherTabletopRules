@@ -100,6 +100,22 @@ namespace KmgLoaderCompatHarness
             string[] missing = Screenshots.Select(token => (string)token).Where(path => !File.Exists(path) || new FileInfo(path).Length == 0).ToArray();
             return missing.Length == 0 ? null : "screenshots were not written: " + string.Join(", ", missing);
         }
+
+        /// <summary>Where a UI rectangle is drawn, in screenshot pixels from the top-left corner.</summary>
+        protected static JObject ScreenRect(RectTransform rect)
+        {
+            Canvas canvas = rect.GetComponentInParent<Canvas>();
+            Camera camera = canvas == null || canvas.rootCanvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : canvas.rootCanvas.worldCamera;
+            var corners = new Vector3[4];
+            rect.GetWorldCorners(corners);
+            Vector2 min = RectTransformUtility.WorldToScreenPoint(camera, corners[0]);
+            Vector2 max = RectTransformUtility.WorldToScreenPoint(camera, corners[2]);
+            return new JObject
+            {
+                ["x"] = Math.Round(min.x, 1), ["y"] = Math.Round(Screen.height - max.y, 1),
+                ["width"] = Math.Round(max.x - min.x, 1), ["height"] = Math.Round(max.y - min.y, 1)
+            };
+        }
     }
 
     /// <summary>
@@ -828,21 +844,6 @@ namespace KmgLoaderCompatHarness
             return string.Join("/", names.ToArray());
         }
 
-        /// <summary>Where a UI rectangle is drawn, in screenshot pixels from the top-left corner.</summary>
-        private static JObject ScreenRect(RectTransform rect)
-        {
-            Canvas canvas = rect.GetComponentInParent<Canvas>();
-            Camera camera = canvas == null || canvas.rootCanvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : canvas.rootCanvas.worldCamera;
-            var corners = new Vector3[4];
-            rect.GetWorldCorners(corners);
-            Vector2 min = RectTransformUtility.WorldToScreenPoint(camera, corners[0]);
-            Vector2 max = RectTransformUtility.WorldToScreenPoint(camera, corners[2]);
-            return new JObject
-            {
-                ["x"] = Math.Round(min.x, 1), ["y"] = Math.Round(Screen.height - max.y, 1),
-                ["width"] = Math.Round(max.x - min.x, 1), ["height"] = Math.Round(max.y - min.y, 1)
-            };
-        }
     }
 
     /// <summary>
@@ -852,7 +853,7 @@ namespace KmgLoaderCompatHarness
     /// </summary>
     internal sealed class TimedBuffProbe : ScreenProbe
     {
-        private enum Stage { Start, PartyBar, Resume, WaitEnd, Finish }
+        private enum Stage { Start, PartyBar, OpenTooltip, ReadTooltip, Resume, WaitEnd, Finish }
 
         private readonly string[] guids;
         private readonly double seconds;
@@ -868,13 +869,16 @@ namespace KmgLoaderCompatHarness
         private int pausesLifted;
 
         private readonly bool unchangedWhileActive;
+        private readonly bool showTooltip;
+        private TooltipTrigger tooltip;
 
-        public TimedBuffProbe(string directory, string label, IEnumerable<string> guids, double seconds, string expectedIcon, bool unchangedWhileActive = false) : base(directory, label)
+        public TimedBuffProbe(string directory, string label, IEnumerable<string> guids, double seconds, string expectedIcon, bool unchangedWhileActive = false, bool showTooltip = false) : base(directory, label)
         {
             this.guids = guids.ToArray();
             this.seconds = seconds;
             this.expectedIcon = expectedIcon;
             this.unchangedWhileActive = unchangedWhileActive;
+            this.showTooltip = showTooltip;
         }
 
         protected override string Step()
@@ -886,8 +890,10 @@ namespace KmgLoaderCompatHarness
                     unit = Game.Instance.Player.MainCharacter.Value;
                     if (unit == null) return "no main character; this probe needs a loaded save";
                     if (guids.Length == 0) return "no buffs were named";
+                    if (showTooltip && guids.Length != 1) return "tooltip observation needs exactly one buff";
                     if (seconds <= 0) return "the duration must be positive";
                     Record["unit"] = unit.CharacterName;
+                    if (showTooltip) Record["screen"] = Screen.width + "x" + Screen.height;
                     Record["durationSeconds"] = seconds;
                     Game.Instance.IsPaused = true;
                     statsBefore = Stats();
@@ -948,21 +954,91 @@ namespace KmgLoaderCompatHarness
                         if (shown && blueprint.IsHiddenInUI) findings.Add("hidden buff " + blueprint.name + " is in the party bar");
                         if (blueprint.IsHiddenInUI) continue;
                         if (!shown) findings.Add(blueprint.name + " is not in the party bar");
+                        else if (showTooltip && expectedIcon == "none")
+                        {
+                            if (blueprint.Icon != null || sprite != null)
+                                findings.Add(blueprint.name + " already has an icon in the baseline");
+                        }
                         else if (sprite == null) findings.Add(blueprint.name + " has no icon, so its slot draws a blank square");
                         else if (!ReferenceEquals(sprite, blueprint.Icon)) findings.Add(blueprint.name + " party-bar icon is " + sprite.name + ", not its blueprint's");
                         else if (!string.IsNullOrEmpty(expectedIcon) && sprite.name != expectedIcon) findings.Add(blueprint.name + " icon is " + sprite.name + ", expected " + expectedIcon);
+                        if (showTooltip && widget != null)
+                        {
+                            tooltip = widget.GetComponent<TooltipTrigger>() ??
+                                widget.GetComponentInChildren<TooltipTrigger>(true);
+                            var icon = widget.Icon;
+                            bool draws = icon != null && icon.isActiveAndEnabled && !icon.canvasRenderer.cull &&
+                                icon.color.a > 0f && icon.canvasRenderer.GetInheritedAlpha() > 0f;
+                            Record["slotImageActive"] = draws;
+                            if (!draws)
+                                findings.Add(blueprint.name + " portrait image is inactive or culled");
+                            else
+                            {
+                                var bounds = ScreenRect(icon.rectTransform);
+                                Record["slotScreenRect"] = bounds;
+                                double x = (double)bounds["x"], y = (double)bounds["y"];
+                                double width = (double)bounds["width"], height = (double)bounds["height"];
+                                if (width <= 0 || height <= 0 || x < 0 || y < 0 ||
+                                    x + width > Screen.width || y + height > Screen.height)
+                                    findings.Add(blueprint.name + " portrait image is outside the screenshot");
+                            }
+                        }
                     }
 
                     Record["partyBar"] = slots;
                     Record["partyBarWidgets"] = widgets.Count;
-                    if (widgets.Count >= 6) bar.OnTriggerPointerEnter();
+                    if (widgets.Count >= 6 || showTooltip) bar.OnTriggerPointerEnter();
+                    stage = showTooltip ? Stage.OpenTooltip : Stage.Resume;
+                    Wait(15);
+                    return null;
+                }
+
+                case Stage.OpenTooltip:
+                    Capture("party-bar");
+                    if (tooltip == null)
+                    {
+                        findings.Add("no native tooltip trigger on the selected buff slot");
+                        stage = Stage.Resume;
+                        return null;
+                    }
+                    tooltip.OnPointerEnter(null);
+                    stage = Stage.ReadTooltip;
+                    Wait(120);
+                    return null;
+
+                case Stage.ReadTooltip:
+                {
+                    BlueprintBuff blueprint = blueprints.Single();
+                    var data = tooltip.Data;
+                    var root = Game.Instance.UI.TooltipsController;
+                    string[] texts = root.GetComponentsInChildren<TextMeshProUGUI>(false)
+                        .Where(text => text.isActiveAndEnabled && !string.IsNullOrEmpty(text.text))
+                        .Select(text => PlainTooltipText(text.text)).ToArray();
+                    var sprites = root.GetComponentsInChildren<Image>(false)
+                        .Where(item => item.isActiveAndEnabled && blueprint.Icon != null &&
+                            ReferenceEquals(item.sprite, blueprint.Icon))
+                        .Select(item => ScreenRect(item.rectTransform));
+                    bool exact = data != null && data.Buff != null && ReferenceEquals(data.Buff.Blueprint, blueprint);
+                    string description = PlainTooltipText(blueprint.Description);
+                    bool drawsDescription = description.Length > 0 && texts.Any(text => text.Contains(description));
+                    Record["tooltip"] = new JObject
+                    {
+                        ["exactBuff"] = exact,
+                        ["drawnTexts"] = new JArray(texts),
+                        ["drawsExactDescription"] = drawsDescription,
+                        ["iconRects"] = new JArray(sprites)
+                    };
+                    if (!exact || !texts.Any(text => text.Contains(blueprint.Name)) || !drawsDescription)
+                        findings.Add("the native tooltip does not show the name and description for " + blueprint.Name);
+                    Capture("tooltip");
                     stage = Stage.Resume;
                     Wait(15);
                     return null;
                 }
 
                 case Stage.Resume:
-                    Capture("party-bar");
+                    if (tooltip != null) tooltip.OnPointerExit(null);
+                    if (!showTooltip) Capture("party-bar");
                     Game.Instance.IsPaused = false;
                     resumedAt = Time.realtimeSinceStartup;
                     resumedAtGameTime = Game.Instance.TimeController.GameTime;
@@ -1011,6 +1087,11 @@ namespace KmgLoaderCompatHarness
                     if (missing != null) findings.Add(missing);
                     return findings.Count == 0 ? string.Empty : string.Join("; ", findings.ToArray());
             }
+        }
+
+        private static string PlainTooltipText(string value)
+        {
+            return Regex.Replace(Regex.Replace(value ?? string.Empty, "<[^>]+>", string.Empty), @"\s+", " ").Trim();
         }
 
         private Buff OnUnit(BlueprintBuff blueprint)

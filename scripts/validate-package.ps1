@@ -348,19 +348,8 @@ try {
     if ((Get-KmgSha256 -Path $humanMesh) -cne '0837e7964404188a592d20f4cae77dc9b5a459d93360b9474174bc4f4c9ae30e') {
         throw 'The separately packaged Salamander human/tail mesh differs from its reviewed original export.'
     }
-    $iconNames = @('gunslinger-class','firearm-proficiency','gunsmithing','grit',
-        'deeds','nimble','bonus-feat','gun-training','true-grit','rapid-reload',
-        'weapon-focus-firearm','deadeye','gunslingers-dodge','quick-clear','reload-firearm',
-        'firearm-monogram-pistol','firearm-monogram-musket',
-        'firearm-monogram-blunderbuss',
-        'repair-firearm','overhaul-firearm','early-pistol','musket','blunderbuss',
-        'rifle','revolver','lead-ball','black-powder','repair-kit',
-        'gunsmith-kit','overhaul-kit','paper-cartridge','focused-aim',
-        'cord-of-stubborn-resolve','shield-other','elven-branched-spear',
-        'wakizashi','katana','nodachi','night-without-moon',
-        'heavens-measure','world-tree-severer')
     $integratedIcons = @(Get-KmgIntegratedIconRecords -RepositoryRoot $repositoryRoot)
-    $iconNames = @($iconNames + @($integratedIcons | ForEach-Object { $_.Key }) | Select-Object -Unique)
+    $iconNames = @(Get-KmgPackageIconKeys -IntegratedRecords $integratedIcons)
     Assert-KmgIntegratedIconFiles -ModDirectory $modDirectory -Records $integratedIcons
     $expected += @($iconNames | ForEach-Object { "assets\icons\$_.png" })
     foreach ($name in @('firearm-monogram-rifle','firearm-monogram-revolver')) {

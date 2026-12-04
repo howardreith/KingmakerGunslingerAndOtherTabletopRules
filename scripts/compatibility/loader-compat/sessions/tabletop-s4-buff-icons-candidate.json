@@ -1,0 +1,201 @@
+{
+  "name": "tabletop-s4-buff-icons-candidate",
+  "description": "Observe the six exact effects in the native portrait slots and tooltips. Each effect is applied directly to the disposable character while paused, then expires using native timing. This tests presentation, not combat triggers. Save a separate fixture with all six facts active, then cold-load it after turning off both owning modules.",
+  "ownerMods": [],
+  "fixtureSaves": [
+    "KMCS_AFTER_NORMAL_012_MODONLY.zks"
+  ],
+  "launches": [
+    {
+      "label": "buff-icons",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]"
+        ]
+      },
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "kmgModules",
+            "label": "all-on",
+            "match": "Gunslinger=true,EasternWeapons=true"
+          },
+          {
+            "op": "kmgBuffCensus",
+            "label": "registered-buffs",
+            "expect": "linked",
+            "type": "88ca4220e3944b65b2b9fb3afea35b08,7fcfa24d2dcb4044bc2fbe23a1937626,fe07b11676904019b1471905708764eb,9252d6155b3e4c258cbc7a1e794b8a5a,de789d99a1a742b5a7ac3da9c666a804,921d9f64271d507c9ae00c74a405b937"
+          },
+          {
+            "op": "kmgTimedBuffs",
+            "label": "deadeye-armed",
+            "type": "88ca4220e3944b65b2b9fb3afea35b08",
+            "match": "3",
+            "expect": "KMG_Icon_deadeye",
+            "timeoutSeconds": 60,
+            "continueOnFailure": true,
+            "invariants": {
+              "tooltip": "native"
+            }
+          },
+          {
+            "op": "kmgTimedBuffs",
+            "label": "bleeding-hp",
+            "type": "7fcfa24d2dcb4044bc2fbe23a1937626",
+            "match": "3",
+            "expect": "KMG_Icon_bleeding-wound-hp",
+            "timeoutSeconds": 60,
+            "continueOnFailure": true,
+            "invariants": {
+              "tooltip": "native"
+            }
+          },
+          {
+            "op": "kmgTimedBuffs",
+            "label": "bleeding-strength",
+            "type": "fe07b11676904019b1471905708764eb",
+            "match": "3",
+            "expect": "KMG_Icon_bleeding-wound-strength",
+            "timeoutSeconds": 60,
+            "continueOnFailure": true,
+            "invariants": {
+              "tooltip": "native"
+            }
+          },
+          {
+            "op": "kmgTimedBuffs",
+            "label": "bleeding-dexterity",
+            "type": "9252d6155b3e4c258cbc7a1e794b8a5a",
+            "match": "3",
+            "expect": "KMG_Icon_bleeding-wound-dexterity",
+            "timeoutSeconds": 60,
+            "continueOnFailure": true,
+            "invariants": {
+              "tooltip": "native"
+            }
+          },
+          {
+            "op": "kmgTimedBuffs",
+            "label": "bleeding-constitution",
+            "type": "de789d99a1a742b5a7ac3da9c666a804",
+            "match": "3",
+            "expect": "KMG_Icon_bleeding-wound-constitution",
+            "timeoutSeconds": 60,
+            "continueOnFailure": true,
+            "invariants": {
+              "tooltip": "native"
+            }
+          },
+          {
+            "op": "kmgTimedBuffs",
+            "label": "falling-petal",
+            "type": "921d9f64271d507c9ae00c74a405b937",
+            "match": "3",
+            "expect": "KMG_Icon_wakizashi",
+            "timeoutSeconds": 60,
+            "continueOnFailure": true,
+            "invariants": {
+              "tooltip": "native"
+            }
+          },
+          {
+            "op": "kmgBuffSaveHydration",
+            "label": "seed-six",
+            "match": "seed",
+            "type": "88ca4220e3944b65b2b9fb3afea35b08,7fcfa24d2dcb4044bc2fbe23a1937626,fe07b11676904019b1471905708764eb,9252d6155b3e4c258cbc7a1e794b8a5a,de789d99a1a742b5a7ac3da9c666a804,921d9f64271d507c9ae00c74a405b937",
+            "expect": "KMG_Icon_deadeye,KMG_Icon_bleeding-wound-hp,KMG_Icon_bleeding-wound-strength,KMG_Icon_bleeding-wound-dexterity,KMG_Icon_bleeding-wound-constitution,KMG_Icon_wakizashi",
+            "invariants": {
+              "shareBuff": "921d9f64271d507c9ae00c74a405b937",
+              "shareItem": "c56dd11c12355a83b1cd9d833b2e5321"
+            }
+          },
+          {
+            "op": "saveGame",
+            "label": "sixbuffs",
+            "timeoutSeconds": 120
+          }
+        ]
+      }
+    },
+    {
+      "label": "disable-modules",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "harness": {
+        "steps": [
+          {
+            "op": "ummPanel",
+            "label": "gunslinger-off",
+            "match": "KingmakerGunslinger",
+            "type": "Gunslinger",
+            "save": true,
+            "seconds": 2
+          },
+          {
+            "op": "ummPanel",
+            "label": "eastern-off",
+            "match": "KingmakerGunslinger",
+            "type": "Eastern Weapons",
+            "save": true,
+            "seconds": 2
+          },
+          {
+            "op": "kmgModules",
+            "label": "both-saved-off",
+            "match": "",
+            "expect": "gunslinger=false,eastern-weapons=false"
+          }
+        ]
+      }
+    },
+    {
+      "label": "read-six-with-modules-off",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]"
+        ]
+      },
+      "harness": {
+        "save": "$written:sixbuffs",
+        "steps": [
+          {
+            "op": "expectLoadedFrom",
+            "match": "sixbuffs"
+          },
+          {
+            "op": "kmgModules",
+            "label": "both-active-off",
+            "match": "Gunslinger=false,EasternWeapons=false"
+          },
+          {
+            "op": "kmgBuffSaveHydration",
+            "label": "read-six",
+            "match": "reload",
+            "type": "88ca4220e3944b65b2b9fb3afea35b08,7fcfa24d2dcb4044bc2fbe23a1937626,fe07b11676904019b1471905708764eb,9252d6155b3e4c258cbc7a1e794b8a5a,de789d99a1a742b5a7ac3da9c666a804,921d9f64271d507c9ae00c74a405b937",
+            "expect": "KMG_Icon_deadeye,KMG_Icon_bleeding-wound-hp,KMG_Icon_bleeding-wound-strength,KMG_Icon_bleeding-wound-dexterity,KMG_Icon_bleeding-wound-constitution,@item",
+            "invariants": {
+              "shareBuff": "921d9f64271d507c9ae00c74a405b937",
+              "shareItem": "c56dd11c12355a83b1cd9d833b2e5321"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,5 +1,6 @@
 """Focused corruption fixtures for the icon authoring gate; never mutate originals."""
 import copy
+import hashlib
 import re
 import sys
 import unittest
@@ -9,6 +10,7 @@ from pathlib import Path
 sys.dont_write_bytecode = True
 import validate_icon_catalog as validator
 from validate_icon_catalog import CATALOG, PILOT, PRODUCTION, REFERENCES, read_json, validate, presentation_delta_matches, production_brief_errors, runtime_mapping_errors
+from validate_icon_runtime_evidence import census_contract, validate_visible_buff_evidence
 ROOT = Path(__file__).resolve().parents[1]
 
 class IconCatalogTests(unittest.TestCase):
@@ -33,6 +35,63 @@ class IconCatalogTests(unittest.TestCase):
 
     def test_current_candidate_is_technically_consistent(self):
         self.assertEqual([], validate(ROOT))
+
+    def test_visible_buff_bindings_cannot_lose_catalog_authority(self):
+        missing = copy.deepcopy(self.catalog)
+        del missing["runtimeMapping"]["visibleBuffAssignments"]
+        self.rejects("Selected visible buff cache bindings disagree", catalog=missing)
+
+    def test_visible_buff_export_refuses_wrong_installed_path(self):
+        stale = copy.deepcopy(self.catalog)
+        concept = next(row for row in stale["concepts"] if row["key"] == "bleeding-wound-hp")
+        concept["runtimeExport"]["installedPath"] = "assets/icons/bleeding-wound-health.png"
+        self.rejects("Selected visible buff path or cache authority differs", catalog=stale)
+
+    def test_visible_buffs_have_a_closed_native_evidence_scope(self):
+        legacy, legacy_exports, direct = census_contract(self.catalog)
+        consumers = {row["symbol"]: row for row in self.catalog["consumers"]}
+        self.assertEqual(set(consumers), legacy.keys() | direct.keys())
+        self.assertEqual(set(), legacy.keys() & direct.keys())
+        for symbol in direct:
+            self.assertNotIn(consumers[symbol]["concept"], legacy_exports)
+        presentation = {}
+        members = []
+        for symbol, spec in direct.items():
+            presentation[symbol] = {"guid": consumers[symbol]["guid"], "slotImageActive": True,
+                                    "portrait": [{"shownIcon": "KMG_Icon_" + spec["cacheKey"]}],
+                                    "screen": "1920x1080",
+                                    "slotScreenRect": {"x": 676.9, "y": 955.4, "width": 19, "height": 19},
+                                    "tooltipNamesExactFact": True, "tooltipDrawsFactName": True,
+                                    "tooltipDrawsExactDescription": True}
+            members.append({"path": f'KingmakerGunslinger/assets/icons/{spec["cacheKey"]}.png',
+                            "sha256": hashlib.sha256((ROOT / spec["path"]).read_bytes()).hexdigest()})
+        native = {"status": "PASS", "candidateZipSha256": "zip", "candidateDllSha256": "dll",
+                  "observations": {"presentation": presentation}}
+        package = {"zipSha256": "zip", "dllSha256": "dll", "measuredMembers": members}
+        self.assertEqual([], validate_visible_buff_evidence(self.catalog, native, package))
+        missing = copy.deepcopy(native)
+        del missing["observations"]["presentation"][next(iter(direct))]
+        self.assertIn("NEW-04 native consumer set differs from its declared scope",
+                      validate_visible_buff_evidence(self.catalog, missing, package))
+        inactive = copy.deepcopy(native)
+        inactive["observations"]["presentation"][next(iter(direct))]["slotImageActive"] = False
+        self.assertTrue(any("native visibility" in error for error in
+                            validate_visible_buff_evidence(self.catalog, inactive, package)))
+        for field in ("tooltipDrawsFactName", "tooltipDrawsExactDescription"):
+            with self.subTest(field=field):
+                absent_text = copy.deepcopy(native)
+                absent_text["observations"]["presentation"][next(iter(direct))][field] = False
+                self.assertTrue(any("rendered tooltip" in error for error in
+                                    validate_visible_buff_evidence(self.catalog, absent_text, package)))
+        for x in (-1, 1920, 1910, float("nan")):
+            with self.subTest(x=x):
+                off_screen = copy.deepcopy(native)
+                off_screen["observations"]["presentation"][next(iter(direct))]["slotScreenRect"]["x"] = x
+                self.assertTrue(any("native visibility" in error for error in
+                                    validate_visible_buff_evidence(self.catalog, off_screen, package)))
+        members.pop()
+        self.assertIn("NEW-04 measured package member set differs from its declared scope",
+                      validate_visible_buff_evidence(self.catalog, native, package))
 
     def test_registry_authority_pin_matches_exact_disk_bytes(self):
         import hashlib

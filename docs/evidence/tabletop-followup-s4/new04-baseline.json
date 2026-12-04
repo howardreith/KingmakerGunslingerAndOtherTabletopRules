@@ -1,0 +1,272 @@
+{
+  "sessionId": "20261201T061336Z-umm-0.31.1-tabletop-s4-buff-icons-baseline",
+  "loaderProfile": "umm-0.31.1",
+  "candidateZipSha256": "ee0ca5334c05ffb96bf8af0f5a418a0e357ac81e27decc2e7e1e24096fd6afb0",
+  "candidateDllSha256": "9397a196c72cbce57e3d8b60ad63661c562eabf91be269284d2d149a20075aeb",
+  "candidateVersion": "0.0.199",
+  "git": "832fdac4a3128a7b926ed1222acade78030f5a97",
+  "status": "PASS",
+  "runtimeLease": "runtime-20261201T061343Z-8f8c4313edc44bc39d159bb86e18920d",
+  "scenarioPassed": true,
+  "transactionSucceeded": true,
+  "registryRestored": true,
+  "ownerSavesUnchanged": true,
+  "ownerInstallUnchanged": true,
+  "hostConflict": null,
+  "sessionSummarySha256": "31240efd45c3095c50bacaa842e6a1cb236e424e24d2cf42282b6eb332c2b424",
+  "launches": [
+    {
+      "label": "01-buff-icons",
+      "seconds": 129,
+      "files": {
+        "harness/harness-result.json": "677b99c7a4fe3947dcdc9d871a9fdb13e41bab152f784d95fe8d8d608911be90",
+        "harness/loader-identity.json": "6efd66bd310968a80ac590789f436699f89d40dc098a77b04618f61d3b22c2b1",
+        "harness/bleeding-constitution-party-bar.png": "dc09fa34546607e32a1d62ef81a4ea08e078f8944d4613e880d0cb5680b85b83",
+        "harness/bleeding-dexterity-party-bar.png": "b8bd6590e2e124cdbf386c741500465168ebfcb0334c216f5aedfbd9de677703",
+        "harness/bleeding-hp-party-bar.png": "2ae240554f5c76ac5d65bdd7994837de68c0c0a2f78b34f0b9e4ff2aa2858fe1",
+        "harness/bleeding-strength-party-bar.png": "e0d7bd4ec30fa5bf2fdf641500a7cf551e9129f6ad2b7e6906d8996b355b47c5",
+        "harness/deadeye-armed-party-bar.png": "daab082b3eea05d2143d316794b7e1f38d4c8e98f78e6117f34f0e58e17b47a7",
+        "harness/falling-petal-party-bar.png": "c0a4bb7b46e3216de89f9bc0d96dc604b9f74f3ee0f5b2721b39ae0cd6888c96",
+        "harness/bleeding-constitution-tooltip.png": "f9c150d76f8e19ed10fef43bf6aca2e3d3925639c6e2b3153453ed25e316133d",
+        "harness/bleeding-dexterity-tooltip.png": "8e28ea0a6f587fa0309d5eb49ba9ef4f7d7921daab2601b78e2f162c56ac0e9d",
+        "harness/bleeding-hp-tooltip.png": "f6841b3a801f56ea4f603fb6739f534afec9ce18ea9884934573071b822f8f99",
+        "harness/bleeding-strength-tooltip.png": "3581bada561bf0b1c46ce6597c660c665db9d8c154859597bb3314ac2b785981",
+        "harness/deadeye-armed-tooltip.png": "42d956738308165b150a0ffe2949dec52905dc5580c7db694a3c79e0d771a749",
+        "harness/falling-petal-tooltip.png": "19555201d5a624de8f5fd4308f59c173be76e22f356121c7227741f69fcd1226"
+      },
+      "loadedIdentities": {
+        "unityModManager": {
+          "version": "0.31.1.0",
+          "sha256": "2e038ff23ab01d538dfef792096e1f5c04802d1edac3660db20d0d54c167c2c4"
+        },
+        "harmony12": {
+          "version": "1.2.0.1",
+          "sha256": "aa1cd48317254985d8b700cc74953477d1b40c3022ce9aa4c95ed2b8327e1292"
+        }
+      },
+      "activeMods": [
+        {
+          "id": "KingmakerGunslinger",
+          "version": "0.0.199",
+          "dllSha256": "9397a196c72cbce57e3d8b60ad63661c562eabf91be269284d2d149a20075aeb"
+        },
+        {
+          "id": "KmgLoaderCompatHarness",
+          "version": "0.1.0",
+          "dllSha256": "947161edaa7d86058df545b65a0ffaf5d10fe7b0f7dce2541d109c1918ca1789"
+        }
+      ]
+    }
+  ],
+  "observations": {
+    "presentation": {
+      "deadeye-armed": {
+        "guid": "88ca4220e3944b65b2b9fb3afea35b08",
+        "name": "Deadeye Armed",
+        "screen": "1920x1080",
+        "portrait": [
+          {
+            "blueprint": "KMG_Deadeye_Armed_Buff",
+            "hiddenInUi": false,
+            "inPartyBar": true,
+            "shownIcon": null,
+            "blueprintIcon": null
+          }
+        ],
+        "slotSize": [
+          19.0,
+          19.0
+        ],
+        "tooltipNamesExactFact": true,
+        "tooltipDrawsFactName": true,
+        "tooltipSpriteRects": [],
+        "nativeExpiry": [
+          {
+            "blueprint": "KMG_Deadeye_Armed_Buff",
+            "ended": true,
+            "gameSecondsAfterResume": 3.0
+          }
+        ]
+      },
+      "bleeding-hp": {
+        "guid": "7fcfa24d2dcb4044bc2fbe23a1937626",
+        "name": "Bleeding Wound \u2014 Hit Points",
+        "screen": "1920x1080",
+        "portrait": [
+          {
+            "blueprint": "KMG_BleedingWound_HitPoints_Buff",
+            "hiddenInUi": false,
+            "inPartyBar": true,
+            "shownIcon": null,
+            "blueprintIcon": null
+          }
+        ],
+        "slotSize": [
+          19.0,
+          19.0
+        ],
+        "tooltipNamesExactFact": true,
+        "tooltipDrawsFactName": true,
+        "tooltipSpriteRects": [],
+        "nativeExpiry": [
+          {
+            "blueprint": "KMG_BleedingWound_HitPoints_Buff",
+            "ended": true,
+            "gameSecondsAfterResume": 3.0
+          }
+        ]
+      },
+      "bleeding-strength": {
+        "guid": "fe07b11676904019b1471905708764eb",
+        "name": "Bleeding Wound \u2014 Strength",
+        "screen": "1920x1080",
+        "portrait": [
+          {
+            "blueprint": "KMG_BleedingWound_Strength_Buff",
+            "hiddenInUi": false,
+            "inPartyBar": true,
+            "shownIcon": null,
+            "blueprintIcon": null
+          }
+        ],
+        "slotSize": [
+          19.0,
+          19.0
+        ],
+        "tooltipNamesExactFact": true,
+        "tooltipDrawsFactName": true,
+        "tooltipSpriteRects": [],
+        "nativeExpiry": [
+          {
+            "blueprint": "KMG_BleedingWound_Strength_Buff",
+            "ended": true,
+            "gameSecondsAfterResume": 3.0
+          }
+        ]
+      },
+      "bleeding-dexterity": {
+        "guid": "9252d6155b3e4c258cbc7a1e794b8a5a",
+        "name": "Bleeding Wound \u2014 Dexterity",
+        "screen": "1920x1080",
+        "portrait": [
+          {
+            "blueprint": "KMG_BleedingWound_Dexterity_Buff",
+            "hiddenInUi": false,
+            "inPartyBar": true,
+            "shownIcon": null,
+            "blueprintIcon": null
+          }
+        ],
+        "slotSize": [
+          19.0,
+          19.0
+        ],
+        "tooltipNamesExactFact": true,
+        "tooltipDrawsFactName": true,
+        "tooltipSpriteRects": [],
+        "nativeExpiry": [
+          {
+            "blueprint": "KMG_BleedingWound_Dexterity_Buff",
+            "ended": true,
+            "gameSecondsAfterResume": 3.0
+          }
+        ]
+      },
+      "bleeding-constitution": {
+        "guid": "de789d99a1a742b5a7ac3da9c666a804",
+        "name": "Bleeding Wound \u2014 Constitution",
+        "screen": "1920x1080",
+        "portrait": [
+          {
+            "blueprint": "KMG_BleedingWound_Constitution_Buff",
+            "hiddenInUi": false,
+            "inPartyBar": true,
+            "shownIcon": null,
+            "blueprintIcon": null
+          }
+        ],
+        "slotSize": [
+          19.0,
+          19.0
+        ],
+        "tooltipNamesExactFact": true,
+        "tooltipDrawsFactName": true,
+        "tooltipSpriteRects": [],
+        "nativeExpiry": [
+          {
+            "blueprint": "KMG_BleedingWound_Constitution_Buff",
+            "ended": true,
+            "gameSecondsAfterResume": 3.0
+          }
+        ]
+      },
+      "falling-petal": {
+        "guid": "921d9f64271d507c9ae00c74a405b937",
+        "name": "Falling Petal",
+        "screen": "1920x1080",
+        "portrait": [
+          {
+            "blueprint": "KMG_FallingPetal_AC_Buff",
+            "hiddenInUi": false,
+            "inPartyBar": true,
+            "shownIcon": null,
+            "blueprintIcon": null
+          }
+        ],
+        "slotSize": [
+          19.0,
+          19.0
+        ],
+        "tooltipNamesExactFact": true,
+        "tooltipDrawsFactName": true,
+        "tooltipSpriteRects": [],
+        "nativeExpiry": [
+          {
+            "blueprint": "KMG_FallingPetal_AC_Buff",
+            "ended": true,
+            "gameSecondsAfterResume": 3.0
+          }
+        ]
+      }
+    },
+    "moduleAndSaveSteps": {
+      "01-buff-icons": {
+        "kmgModules_all-on": {
+          "active": {
+            "Gunslinger": true,
+            "AcadamaeGraduate": true,
+            "ShieldOther": true,
+            "ExpandedSummoning": true,
+            "ElvenBranchedSpears": true,
+            "EasternWeapons": true,
+            "BrownFurTransmuter": true,
+            "UrbanBarbarian": true,
+            "BodyguardFeats": true,
+            "ProtectionFromAlignmentControlImmunity": true,
+            "ElementalRaces": true,
+            "MagicCircleSpells": true,
+            "TeleportationSpells": true
+          },
+          "pending": {
+            "Gunslinger": true,
+            "AcadamaeGraduate": true,
+            "ShieldOther": true,
+            "ExpandedSummoning": true,
+            "ElvenBranchedSpears": true,
+            "EasternWeapons": true,
+            "BrownFurTransmuter": true,
+            "UrbanBarbarian": true,
+            "BodyguardFeats": true,
+            "ProtectionFromAlignmentControlImmunity": true,
+            "ElementalRaces": true,
+            "MagicCircleSpells": true,
+            "TeleportationSpells": true
+          },
+          "restartRequired": false,
+          "file": null,
+          "fileSha256": null
+        }
+      }
+    }
+  }
+}

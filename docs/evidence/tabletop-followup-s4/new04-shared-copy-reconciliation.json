@@ -1,0 +1,146 @@
+{
+  "copy": "loader-compat",
+  "historicalSessions": [
+    {
+      "sessionId": "20261201T061336Z-umm-0.31.1-tabletop-s4-buff-icons-baseline",
+      "sessionSummarySha256": "31240efd45c3095c50bacaa842e6a1cb236e424e24d2cf42282b6eb332c2b424",
+      "transactionId": "6216b40e70984c14b37debbd6515d1e2",
+      "result": "PASS",
+      "hostChecks": {
+        "transactionSucceeded": true,
+        "registryRestored": true,
+        "ownerSavesUnchanged": true,
+        "ownerInstallUnchanged": true
+      },
+      "retainedIntakeFileClasses": [
+        "owner-install.intake.txt",
+        "owner-saves.intake.txt"
+      ],
+      "guardWroteLoaderProfile": "umm-0.31.1",
+      "stagedLoaderAndProxySha256": {
+        "0Harmony-1.2.dll": "e6bf807993cace95c4c45d126fe2f85a10346bec4f3ee589cb7e63138072312d",
+        "0Harmony.dll": "5f7ad0df1eb08e81f66d4006d3a9e5cb40fc05e381f36d7bd0513f334f6a251f",
+        "0Harmony12.dll": "aa1cd48317254985d8b700cc74953477d1b40c3022ce9aa4c95ed2b8327e1292",
+        "Config.xml": "12d1609e57ac027e1635df01b3af41318b9c8685e2f7a262cb504542288466a1",
+        "dnlib.dll": "54c7968cfbdda0e9fddfa0f844d2dbef3bb3a5a4d2d7462d5413eac3fd0614ca",
+        "UnityModManager.dll": "2e038ff23ab01d538dfef792096e1f5c04802d1edac3660db20d0d54c167c2c4",
+        "UnityModManager.xml": "ba4af8d434406d027ff8c4b6abce6898a0dba2f86b668bd242471880e3545d16",
+        "winhttp.dll": "7e90398dd7154b41f76e0524aedb795a7bcbe2ed9a14e4ceee214235aa04e442",
+        "doorstop_config.ini": "ba2b102a596ac7da571bbf5f22af49abdaac517b35d67a7da759371be309c9f4"
+      },
+      "stagedProductAndHarness": {
+        "KingmakerGunslinger": {
+          "zipSha256": "ee0ca5334c05ffb96bf8af0f5a418a0e357ac81e27decc2e7e1e24096fd6afb0",
+          "dllSha256": "9397a196c72cbce57e3d8b60ad63661c562eabf91be269284d2d149a20075aeb",
+          "managerVersion": "0.31.1"
+        },
+        "KmgLoaderCompatHarness": {
+          "dllSha256": "947161edaa7d86058df545b65a0ffaf5d10fe7b0f7dce2541d109c1918ca1789"
+        }
+      },
+      "launches": [
+        {
+          "label": "01-buff-icons",
+          "verdict": "PASS",
+          "seconds": 129
+        }
+      ]
+    },
+    {
+      "sessionId": "20261201T065533Z-umm-0.31.1-tabletop-s4-buff-icons-candidate",
+      "sessionSummarySha256": "ee4d71b2ec1dadd315c1682fa6c4ce5d7f8c5532cd7efe1ff0cf559a00c12c06",
+      "transactionId": "0361511bb2284b36a9728325bbc0ae2b",
+      "result": "PASS",
+      "hostChecks": {
+        "transactionSucceeded": true,
+        "registryRestored": true,
+        "ownerSavesUnchanged": true,
+        "ownerInstallUnchanged": true
+      },
+      "retainedIntakeFileClasses": [
+        "owner-install.intake.txt",
+        "owner-saves.intake.txt"
+      ],
+      "guardWroteLoaderProfile": "umm-0.31.1",
+      "stagedLoaderAndProxySha256": {
+        "0Harmony-1.2.dll": "e6bf807993cace95c4c45d126fe2f85a10346bec4f3ee589cb7e63138072312d",
+        "0Harmony.dll": "5f7ad0df1eb08e81f66d4006d3a9e5cb40fc05e381f36d7bd0513f334f6a251f",
+        "0Harmony12.dll": "aa1cd48317254985d8b700cc74953477d1b40c3022ce9aa4c95ed2b8327e1292",
+        "Config.xml": "12d1609e57ac027e1635df01b3af41318b9c8685e2f7a262cb504542288466a1",
+        "dnlib.dll": "54c7968cfbdda0e9fddfa0f844d2dbef3bb3a5a4d2d7462d5413eac3fd0614ca",
+        "UnityModManager.dll": "2e038ff23ab01d538dfef792096e1f5c04802d1edac3660db20d0d54c167c2c4",
+        "UnityModManager.xml": "ba4af8d434406d027ff8c4b6abce6898a0dba2f86b668bd242471880e3545d16",
+        "winhttp.dll": "7e90398dd7154b41f76e0524aedb795a7bcbe2ed9a14e4ceee214235aa04e442",
+        "doorstop_config.ini": "ba2b102a596ac7da571bbf5f22af49abdaac517b35d67a7da759371be309c9f4"
+      },
+      "stagedProductAndHarness": {
+        "KingmakerGunslinger": {
+          "zipSha256": "73e2f34c9989a3234542ccc43c6131e28c0cf5c335bd2285905d988624be8f9f",
+          "dllSha256": "c44f01604ad2edd429297a91d46aae0d7277b2f341e3bdb38a003817f48230fd",
+          "managerVersion": "0.31.1"
+        },
+        "KmgLoaderCompatHarness": {
+          "dllSha256": "86a84d8043d3a1d197882b8ca78bf418bb4bec9028968971b7e8b8e518a2671c"
+        }
+      },
+      "launches": [
+        {
+          "label": "01-buff-icons",
+          "verdict": "PASS",
+          "seconds": 130
+        },
+        {
+          "label": "02-disable-modules",
+          "verdict": "PASS",
+          "seconds": 65
+        },
+        {
+          "label": "03-read-six-with-modules-off",
+          "verdict": "PASS",
+          "seconds": 70
+        }
+      ]
+    }
+  ],
+  "verifiedOriginalHostRestoration": true,
+  "exactOriginalSharedCopyRestoration": "not-established",
+  "finding": "The successful runner installs a selected profile and stages replacement Mods in the shared disposable copy. Completion restores registry and verifies protected owner files. The launcher does not restore the prior disposable loader, proxies or Mods following a successful session. A previous active Mods tree, if present, is removed after successful staging.",
+  "unrecoverableFromRetainedRecords": [
+    "active managed UnityModManager directory and root proxy bytes immediately before each historical session",
+    "prior shared Mods inventory and files",
+    "prior staged product FeatureModules.json presence and bytes"
+  ],
+  "recoveryDecision": "Owner may identify a contemporaneous backup or choose an explicitly authorized reprovision of the shared disposable copy under the existing quiet lease and peer protocol. Later staged bytes or the pristine provisioning template cannot establish either exact historical intake.",
+  "currentReadback": {
+    "observedAtUtc": "2026-12-01T08:39:12.469485+00:00",
+    "scope": "Read-only measurement after subsequent guarded sessions. It is not a historical intake or restoration check.",
+    "loaderAndProxySha256": {
+      "0Harmony-1.2.dll": "e6bf807993cace95c4c45d126fe2f85a10346bec4f3ee589cb7e63138072312d",
+      "0Harmony.dll": "df043f05c6e43602fa8e8f38f52a3a2cf962aab7a65a9d85573ea25f01a63e80",
+      "0Harmony12.dll": "aa1cd48317254985d8b700cc74953477d1b40c3022ce9aa4c95ed2b8327e1292",
+      "Config.xml": "12d1609e57ac027e1635df01b3af41318b9c8685e2f7a262cb504542288466a1",
+      "UnityModManager.dll": "63e5baf7b1738e4091b5fd17ccb738ecdb4d1dbf246061dfd55dc52835d52691",
+      "UnityModManager.xml": "17f3935444d3fa6d95f3754c522062a8a510bbf5682a659c35e1e0c2248c7ba8",
+      "dnlib.dll": "54c7968cfbdda0e9fddfa0f844d2dbef3bb3a5a4d2d7462d5413eac3fd0614ca",
+      "doorstop_config.ini": "ba2b102a596ac7da571bbf5f22af49abdaac517b35d67a7da759371be309c9f4",
+      "winhttp.dll": "8c6cdbc38836dee87e3368f5de1994d7c0ccebf29e4ce7aba3c0981f9375412c"
+    },
+    "modsPresent": true,
+    "modsFiles": 1139,
+    "modsManifestSha256": "b14bf689574c4ca2c653be63b2fa3a3f1a0d44896a821657ac93de93e67476cd",
+    "installedFeatureModulesSha256": "bbed5a260a4e16eeba94f8514d695001e93649569d51eb42d0c5c178d95d29e5",
+    "historicalBackupLocationsChecked": [
+      "retained lease intake",
+      "session summary",
+      "shared ModBackups",
+      "shared Mods.kmg-previous staging siblings"
+    ],
+    "priorStagingSiblingCount": 0
+  },
+  "laterCandidateCopy": "The corrected observed run used a fresh dedicated copy and a verified separate cleanup. See new04-isolated-runtime.json.",
+  "sourceProof": {
+    "successfulActiveCopyStaging": "scripts/compatibility/loader-compat/LoaderCompat.Common.ps1",
+    "protectedIntake": "scripts/compatibility/loader-compat/LoaderCompat.Transaction.ps1",
+    "finalizationScope": "scripts/compatibility/loader-compat/Invoke-LoaderCompatSession.ps1"
+  }
+}

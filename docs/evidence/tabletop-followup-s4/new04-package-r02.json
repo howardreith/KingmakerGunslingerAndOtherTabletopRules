@@ -1,0 +1,80 @@
+{
+  "producerCommit": "8f50d5f81483d9e59c5c269a471da75e93f9982b",
+  "producerTreeState": "4cd641b57c09d7ebadd3805e59fbffc1d83d49dfe28026ca94c842760ab6fccd",
+  "purpose": "tabletop-s4-icons",
+  "candidateKind": "development",
+  "releaseQualification": false,
+  "packageReceiptSha256": "3b4bd9e02af6d0f42a4e50f07f0d382a9d1ff56b2862fa0dd5133c66fa393a46",
+  "sessionSummarySha256": "5986bf151d4471ca724f6a52d0ac0249147691f0eab0aa60cb102c1873399444",
+  "zipSha256": "d3b1c74db87fecc3c92f3468e297fa0112876ae501c5f2eb75851e550ff9cc2d",
+  "dllSha256": "03481642a61ff1b9426f0697eeb61a9a25cb6875d8ec2789f547c5d8c91feac7",
+  "dllMvid": "597233b7-009b-401f-8ca9-3ceca92e89f5",
+  "selectedTests": {
+    "filter": "deadeye,bleeding-wound,eastern-weapons,feature-settings",
+    "selected": 56,
+    "registered": 3264,
+    "failures": 0,
+    "passedNamesSha256": "106dbb68979a21123008501647f8752604c0c85206ff78b001036a6f736101b8",
+    "notApplicable": [],
+    "logSha256": "6a01a42c036e4a4833a072a568444d788a837f38482ab4d9dc5b587668c49bd4"
+  },
+  "strictAdmission": {
+    "mode": "development",
+    "version": "0.0.199",
+    "producerCommit": "8f50d5f81483d9e59c5c269a471da75e93f9982b",
+    "releaseTag": null,
+    "packageSha256": "d3b1c74db87fecc3c92f3468e297fa0112876ae501c5f2eb75851e550ff9cc2d",
+    "dllSha256": "03481642a61ff1b9426f0697eeb61a9a25cb6875d8ec2789f547c5d8c91feac7",
+    "dllMvid": "597233b7-009b-401f-8ca9-3ceca92e89f5"
+  },
+  "baselineZipSha256": "ee0ca5334c05ffb96bf8af0f5a418a0e357ac81e27decc2e7e1e24096fd6afb0",
+  "baselineEntries": 460,
+  "candidateEntries": 464,
+  "addedPaths": [
+    "KingmakerGunslinger/assets/icons/bleeding-wound-constitution.png",
+    "KingmakerGunslinger/assets/icons/bleeding-wound-dexterity.png",
+    "KingmakerGunslinger/assets/icons/bleeding-wound-hp.png",
+    "KingmakerGunslinger/assets/icons/bleeding-wound-strength.png"
+  ],
+  "removedPaths": [],
+  "preExistingIconsCompared": 300,
+  "preExistingIconDifferences": [],
+  "measuredMembers": [
+    {
+      "symbol": "KMG.Deeds.DeadeyeArmedBuff",
+      "path": "KingmakerGunslinger/assets/icons/deadeye.png",
+      "sha256": "0ad757a54720788d64328b101f3905ac5e9c8720a686baa32a9436f92418bcb5",
+      "length": 22657
+    },
+    {
+      "symbol": "KMG.Deeds.BleedingWoundHitPointsBuff",
+      "path": "KingmakerGunslinger/assets/icons/bleeding-wound-hp.png",
+      "sha256": "ce9e1b029caef330a176e4ba551a09db34523e8efd0acc180abbbb3d7dc3d43a",
+      "length": 3259
+    },
+    {
+      "symbol": "KMG.Deeds.BleedingWoundStrengthBuff",
+      "path": "KingmakerGunslinger/assets/icons/bleeding-wound-strength.png",
+      "sha256": "1e7455ed518febd7a648209763e19332ea109d6099f5a2c1736999cc36eeecec",
+      "length": 3244
+    },
+    {
+      "symbol": "KMG.Deeds.BleedingWoundDexterityBuff",
+      "path": "KingmakerGunslinger/assets/icons/bleeding-wound-dexterity.png",
+      "sha256": "83a9137a5e3b49dd677256cb3e76a4c8bd21675dc47deca1e99c58c9768db2e0",
+      "length": 3053
+    },
+    {
+      "symbol": "KMG.Deeds.BleedingWoundConstitutionBuff",
+      "path": "KingmakerGunslinger/assets/icons/bleeding-wound-constitution.png",
+      "sha256": "1769ad2c95dca70657f3b78948f26debbe233cf2ce92d95097243a4b0c9c38f6",
+      "length": 3259
+    },
+    {
+      "symbol": "KMG.EasternWeapons.Wakizashi.FallingPetal.ArmorClassBuff",
+      "path": "KingmakerGunslinger/assets/icons/wakizashi.png",
+      "sha256": "cb32f5afdc9522bebf45d863b7a2f153c8ea908292c96cb30601f739a27d9dc1",
+      "length": 3252
+    }
+  ]
+}
