@@ -46,7 +46,7 @@ namespace KmgLoaderCompatHarness
             ((JArray)identity["recognition"]).Count >= 2 &&
             ((JArray)identity["recognition"]).All(pair => (string)pair["scope"] == "None") && (int)identity["uses"] == 3;
 
-        private IEnumerable<object> ReadAmbiguousThirdPin(bool swapped)
+        private IEnumerable<object> ReadAmbiguousThirdPin(bool swapped, bool upgrade = false)
         {
             SilenceArea();
             Game.Instance.IsPaused = true;
@@ -68,6 +68,9 @@ namespace KmgLoaderCompatHarness
             row["savedFormat"] = marker?["data"]?["Format"];
             row["savedCapabilityPairs"] = marker?["data"]?["CapabilityPairs"];
             row["savedWrapperPairs"] = marker?["data"]?["WrapperPairs"];
+            row["originalHarmWrapper"] = harm.Parent?.AssetGuid;
+            row["independentThirdWrapper"] = third.Parent?.AssetGuid;
+            row["upgradingV1Candidates"] = upgrade;
             row["thirdPermissionAtLoad"] = hero.Descriptor.HasFact(thirdPermission);
             row["originalHarmRequirementAtLoad"] = hero.Descriptor.HasFact(harmPermission);
             row["harmWrapperLearned"] = harmRoot?.Active == true;
@@ -77,6 +80,15 @@ namespace KmgLoaderCompatHarness
                 ? (string)row["savedFormat"] == CurrentTurnGrantFormat && string.IsNullOrEmpty((string)row["savedCapabilityPairs"]) &&
                     string.IsNullOrEmpty((string)row["savedWrapperPairs"])
                 : marker == null;
+            if (upgrade)
+            {
+                var oldPairs = ((string)row["savedWrapperPairs"] ?? string.Empty).Split(',');
+                markerExpected = (string)row["savedFormat"] == CurrentTurnGrantFormat &&
+                    oldPairs.Length == 2 && oldPairs.Distinct().Count() == 2 &&
+                    oldPairs.Any(key => key.Contains("." + harm.AssetGuid + "." + TurnChannelFixture.UnlistedHarmWrapper + ".")) &&
+                    oldPairs.Any(key => key.Contains("." + third.AssetGuid + "." + third.Parent.AssetGuid + ".")) &&
+                    harm.Parent.AssetGuid == TurnChannelFixture.ReplacementWrapper;
+            }
             if (!IdentityKeptUnrecognized(row) || !markerExpected || (bool)row["thirdPermissionAtLoad"] == swapped ||
                 (bool)row["originalHarmRequirementAtLoad"] != swapped || !(bool)row["harmWrapperLearned"] ||
                 !(bool)row["thirdDirectLearned"] || healRoot?.Active != true)
@@ -109,6 +121,11 @@ namespace KmgLoaderCompatHarness
                     problems.Add("Removing the third permission did not leave only the current heal action.");
             }
 
+            if (upgrade)
+            {
+                // Capture the migrated state before the disposable combat target exists.
+                foreach (var step in WriteNamedTurnSave("kmgturnv1upgraded", row)) yield return step;
+            }
             var target = SpawnNative(Skeleton, swapped ? "SwappedThirdPinScope" : "AmbiguousThirdPinScope", NearCaster(hero, 3f, 0f));
             yield return null;
             var oldHeal = (hero.UISettings.GetSlot(TurnPinSlot, hero) as MechanicActionBarSlotAbility)?.Ability;
@@ -120,6 +137,36 @@ namespace KmgLoaderCompatHarness
             var current = actions.Single(action => action.Blueprint.AssetGuid == currentHealId);
             foreach (var step in CastAndRecordDc(hero, current, target, EffectiveChannelDc(new AbilityData(healRoot.Data, heal)),
                 pool, row, "currentHealCast", 1)) yield return step;
+        }
+
+        private IEnumerable<object> WriteV1Candidates()
+        {
+            var game = Game.Instance;
+            bool paused = game.IsPaused;
+            var hero = game.Player.MainCharacter.Value;
+            var pool = Blueprint<BlueprintAbilityResource>(TurnChannelFixture.UnlistedPairPool);
+            var third = Blueprint<BlueprintFeature>(TurnChannelFixture.ThirdPermission);
+            var harm = Blueprint<BlueprintFeature>(TurnChannelFixture.HarmRegistryPermission);
+            var row = ObserveThirdPinIdentity(hero, pool);
+            result["roundEightWrite"] = row;
+            if ((string)row["slot11"]["raw"] != OldSharedHealChild || (string)row["slot12"]["raw"] != OldThirdChild ||
+                (int)row["uses"] != 3 || !hero.Descriptor.HasFact(third) || !game.SaveManager.IsSaveAllowed())
+            {
+                problems.Add("The round-27 writer needs the funded, unchanged two-pin archive.");
+                yield break;
+            }
+            game.IsPaused = true;
+            try
+            {
+                hero.Descriptor.RemoveFact(hero.Descriptor.GetFact(third));
+                hero.Descriptor.AddFact(harm);
+                row["thirdPermissionBeforeSave"] = hero.Descriptor.HasFact(third);
+                row["originalHarmRequirementBeforeSave"] = hero.Descriptor.HasFact(harm);
+                foreach (var step in WriteNamedTurnSave("kmgturnv1candidates", row)) yield return step;
+            }
+            finally { game.IsPaused = paused; }
+            for (int frame = 0; frame < 30 && game.IsPaused != paused; frame++) yield return null;
+            row["pauseRestored"] = game.IsPaused == paused;
         }
 
         private IEnumerable<object> WriteSwappedThirdPinPermissions()

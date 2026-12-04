@@ -151,6 +151,8 @@ namespace KmgLoaderCompatHarness
                 case "provider-v27-unlisted-pair-with-unowned-public":
                 case "provider-v28-unlisted-third-pin-ambiguous-read":
                 case "provider-v28-unlisted-third-pin-permissions-write":
+                case "provider-v29-write-v1-candidates":
+                case "provider-v29-upgrade-v1-candidates":
                 case "provider-v28-unlisted-third-pin-swapped-read":
                     InstallRoundElevenPair(__instance);
                     break;
@@ -354,6 +356,8 @@ namespace KmgLoaderCompatHarness
                 case "provider-v27-unlisted-retired-both-public":
                 case "provider-v28-unlisted-third-pin-ambiguous-read":
                 case "provider-v28-unlisted-third-pin-permissions-write":
+                case "provider-v29-write-v1-candidates":
+                case "provider-v29-upgrade-v1-candidates":
                 case "provider-v28-unlisted-third-pin-swapped-read":
                     return "provider-v24-unlisted-third-pin-read";
                 case "provider-v25-unlisted-direct-only-verified-pair-read":
@@ -572,6 +576,15 @@ namespace KmgLoaderCompatHarness
                 }
                 var entry = FindCotwEntry(CotwRegistry(), harm, "PositiveHarm");
                 EntryField(entry, "required_facts").SetValue(entry, new BlueprintUnitFact[] { required });
+                if (selected == "provider-v29-upgrade-v1-candidates")
+                {
+                    var originalWrapper = harm.Parent;
+                    var replacement = CloneWrapper(library, originalWrapper, harm, ReplacementWrapper);
+                    foreach (var grant in source.GetComponents<AddFacts>().Where(value => value.Facts.Contains(originalWrapper)))
+                        grant.Facts = grant.Facts.Select(value => value == originalWrapper ? replacement : value).ToArray();
+                    harm.Parent = replacement;
+                    EntryField(entry, "base_ability").SetValue(entry, replacement);
+                }
                 if (removeRegistryHarm) RemoveGrant(source, harm, harm.Parent);
                 return;
             }
@@ -833,6 +846,8 @@ namespace KmgLoaderCompatHarness
                 case "provider-v28-unlisted-third-pin-ambiguous-read": return ReadAmbiguousThirdPin(swapped: false);
                 case "provider-v28-unlisted-third-pin-permissions-write": return WriteSwappedThirdPinPermissions();
                 case "provider-v28-unlisted-third-pin-swapped-read": return ReadAmbiguousThirdPin(swapped: true);
+                case "provider-v29-write-v1-candidates": return WriteV1Candidates();
+                case "provider-v29-upgrade-v1-candidates": return ReadAmbiguousThirdPin(swapped: true, upgrade: true);
                 default: return RoundEightProvider();
             }
         }

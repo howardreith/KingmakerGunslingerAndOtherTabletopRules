@@ -1,0 +1,78 @@
+{
+  "name": "turn-undead-provider-round-twenty-nine-checks",
+  "description": "Cold-load both round-27 candidate keys after moving only original harm. Preserve the verified-capability control.",
+  "ownerMods": [
+    "CallOfTheWild",
+    "RacesUnleashed",
+    "TweakOrTreat",
+    "ZFavoredClass"
+  ],
+  "fixtureSaves": [
+    "Manual_29_kmgturnv1candidates.zks",
+    "Manual_26_kmgturnarchivepair.zks"
+  ],
+  "launches": [
+    {
+      "label": "upgrade-v1-candidates-after-original-wrapper-move",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[turn-undead][initialize.complete]"
+        ],
+        "absent": [
+          "[turn-undead][initialize.failed]",
+          "[turn-undead][publication.failed]"
+        ]
+      },
+      "harness": {
+        "save": "Manual_29_kmgturnv1candidates.zks",
+        "steps": [
+          {
+            "op": "expectLoadedFrom",
+            "match": "kmgturnv1candidates"
+          },
+          {
+            "op": "kmgTurnUndead",
+            "label": "provider-v29-upgrade-v1-candidates",
+            "match": "provider-v29-upgrade-v1-candidates",
+            "timeoutSeconds": 160,
+            "continueOnFailure": true
+          }
+        ]
+      }
+    },
+    {
+      "label": "cold-rewritten-archived-owner",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[turn-undead][initialize.complete]"
+        ],
+        "absent": [
+          "[turn-undead][initialize.failed]",
+          "[turn-undead][publication.failed]"
+        ]
+      },
+      "harness": {
+        "save": "Manual_26_kmgturnarchivepair.zks",
+        "steps": [
+          {
+            "op": "expectLoadedFrom",
+            "match": "kmgturnarchivepair"
+          },
+          {
+            "op": "kmgTurnUndead",
+            "label": "provider-v26-unlisted-rewritten-read",
+            "match": "provider-v26-unlisted-rewritten-read",
+            "timeoutSeconds": 160,
+            "continueOnFailure": true
+          }
+        ]
+      }
+    }
+  ]
+}

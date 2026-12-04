@@ -152,12 +152,14 @@ namespace KmgLoaderCompatHarness
                 match?.StartsWith("provider-v25-", StringComparison.Ordinal) == true ||
                 match?.StartsWith("provider-v26-", StringComparison.Ordinal) == true ||
                 match?.StartsWith("provider-v27-", StringComparison.Ordinal) == true ||
-                match?.StartsWith("provider-v28-", StringComparison.Ordinal) == true);
+                match?.StartsWith("provider-v28-", StringComparison.Ordinal) == true ||
+                match?.StartsWith("provider-v29-", StringComparison.Ordinal) == true);
             if (roundElevenMode != null && roundElevenMode != "provider-v11-private")
                 harmony.Patch(load, postfix: new HarmonyMethod(AccessTools.Method(typeof(TurnChannelFixture), nameof(InstallRoundEleven)))
                     { prioritiy = Priority.Last });
             if (roundElevenMode?.StartsWith("provider-v27-", StringComparison.Ordinal) == true ||
-                roundElevenMode?.StartsWith("provider-v28-", StringComparison.Ordinal) == true)
+                roundElevenMode?.StartsWith("provider-v28-", StringComparison.Ordinal) == true ||
+                roundElevenMode?.StartsWith("provider-v29-", StringComparison.Ordinal) == true)
                 WatchSavedTurnState(harmony);
             if (roundElevenMode == "provider-v22-unlisted-api-secondary-direct-heal-acquire" ||
                 roundElevenMode == "provider-v22-unlisted-api-secondary-direct-heal-read" ||

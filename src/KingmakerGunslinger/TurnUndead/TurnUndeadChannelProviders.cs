@@ -612,7 +612,10 @@ namespace KingmakerGunslinger.TurnUndead
         internal const string CurrentFormat = "verified-acquisitions-v1";
         [JsonProperty] internal string Format;
         [JsonProperty] internal string CapabilityPairs;
+        // Round 27 wrote possible counterparts into this field. Keep the field
+        // readable for migration, but never use it to restore authority.
         [JsonProperty] internal string WrapperPairs;
+        [JsonProperty] internal string VerifiedWrapperPairs;
 
         // A loaded legacy feat whose inference did not run keeps its native
         // evidence available to a later load instead of becoming current-format.
@@ -634,6 +637,7 @@ namespace KingmakerGunslinger.TurnUndead
 
         internal void Save(UnitDescriptor owner, IEnumerable<TurnUndeadArchivedPair> pairs)
         {
+            WrapperPairs = null;
             if (IsUnevaluated(Fact))
             {
                 Format = null;
@@ -645,7 +649,7 @@ namespace KingmakerGunslinger.TurnUndead
                 pair.RecognizedScope(owner) == TurnUndeadArchivedPair.Access.Capability));
             // Only a uniquely identified association is persisted. An ambiguous
             // candidate is never trusted on a later load or after a permission change.
-            WrapperPairs = WriteKeys(WrapperPairs, recognized.Where(pair =>
+            VerifiedWrapperPairs = WriteKeys(VerifiedWrapperPairs, recognized.Where(pair =>
                 pair.RecognizedScope(owner) == TurnUndeadArchivedPair.Access.Wrapper));
         }
 
@@ -679,7 +683,7 @@ namespace KingmakerGunslinger.TurnUndead
                 var capabilities = TurnUndeadArchiveState.ReadKeys(
                     TurnUndeadArchivedPair.ReadField(feat, component, nameof(TurnUndeadArchiveState.CapabilityPairs)));
                 var wrappers = TurnUndeadArchiveState.ReadKeys(
-                    TurnUndeadArchivedPair.ReadField(feat, component, nameof(TurnUndeadArchiveState.WrapperPairs)));
+                    TurnUndeadArchivedPair.ReadField(feat, component, nameof(TurnUndeadArchiveState.VerifiedWrapperPairs)));
                 var abilities = new HashSet<Ability>(__instance.Abilities.Enumerable);
 
                 TurnUndeadArchivedPair.Access ReadScope(TurnUndeadArchivedPair pair)
