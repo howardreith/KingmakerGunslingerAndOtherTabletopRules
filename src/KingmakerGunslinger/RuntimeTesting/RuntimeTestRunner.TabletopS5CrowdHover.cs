@@ -209,6 +209,16 @@ namespace KingmakerGunslinger.RuntimeTesting
             try
             {
                 Physics.SyncTransforms();
+                // BakeMesh output carries the renderer's scale; the probe must
+                // cover the rendered body, so its bounds are recorded beside the
+                // renderer's for every unit.
+                survey["probeBounds"] = new JArray(hostileProbes.Concat(largeProbes).Select(probe => {
+                    var collider = probe.GetComponent<MeshCollider>();
+                    return new JObject { ["owner"] = hostileProbes.Contains(probe) ? "hostile" : "large",
+                        ["probeSize"] = SurveyVector(collider.bounds.size) };
+                }));
+                survey["rendererBounds"] = new JObject { ["hostile"] = SurveyVector(S5RenderBounds(hostile).size),
+                    ["large"] = large == null ? null : SurveyVector(S5RenderBounds(large).size) };
                 var boxes = new List<KeyValuePair<string, Rect>> { new KeyValuePair<string, Rect>("hostile", S5ScreenBox(camera, S5RenderBounds(hostile))) };
                 if (large != null) boxes.Add(new KeyValuePair<string, Rect>("large", S5ScreenBox(camera, S5RenderBounds(large))));
                 survey["screenBoxes"] = new JObject(boxes.Select(box => new JProperty(box.Key,
