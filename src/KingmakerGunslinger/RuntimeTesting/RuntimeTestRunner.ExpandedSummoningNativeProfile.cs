@@ -383,6 +383,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                 if (_summoningProfileStage == 7)
                 {
                     RetryKytonResidualObserverRelease();
+                    RetryKytonPlacementAcquisitionRelease();
                     bool ready = (_kytonDeferredModeFixture == null && _kytonNativeDefaultRecovery == null) ||
                         PollKytonModeRecovery();
                     if (ready && _kytonQueuedRetirement != null) ready = PollKytonQueuedTargetControl();
@@ -1008,7 +1009,7 @@ namespace KingmakerGunslinger.RuntimeTesting
             if (_kytonProfileRequiresOwnedWorld && (_kytonDeferredModeFixture != null ||
                 _kytonNativeDefaultRecovery != null || _kytonQueuedRetirement != null ||
                 _kytonUnverifiedFixtures.Count != 0 || _kytonReleaseControlUi != null ||
-                _kytonReleaseResidualMarkObserver != null ||
+                _kytonReleaseResidualMarkObserver != null || _kytonReleasePlacementAcquisition != null ||
                 !TryIdentifyKytonProfileWorld(Game.Instance) ||
                 !(_kytonProfileResetContext?.Invoke() ?? false) || !CheckKytonPreResetCensus()))
             {
@@ -1099,13 +1100,14 @@ namespace KingmakerGunslinger.RuntimeTesting
                 Attempt("cast advancement observers", () => _kytonReleaseCastObservers?.Invoke());
                 Attempt("setup custody observer", () => _kytonReleaseSetupObserver?.Invoke());
                 Attempt("placement grid control", () => _kytonReleasePlacementGrid?.Invoke());
+                Attempt("placement acquisition postfix", () => _kytonReleasePlacementAcquisition?.Invoke());
                 Attempt("queued actor disposal observer", () => _kytonReleaseActorDisposeObserver?.Invoke());
                 Attempt("residual retirement observer", () => _kytonReleaseResidualRetirementObserver?.Invoke());
                 Attempt("residual mark observer", () => _kytonReleaseResidualMarkObserver?.Invoke());
                 Attempt("residual acquisition observers", () => _kytonReleaseResidualAcquisitionObservers?.Invoke());
                 bool recoveryPending = _kytonResetPending || _kytonUnverifiedFixtures.Count != 0 || _kytonDeferredModeFixture != null ||
                     _kytonNativeDefaultRecovery != null || _kytonQueuedRetirement != null || _kytonReleaseControlUi != null ||
-                    _kytonReleaseResidualMarkObserver != null;
+                    _kytonReleaseResidualMarkObserver != null || _kytonReleasePlacementAcquisition != null;
                 bool mayRetirePreset = false;
                 bool restored = false;
                 Attempt("native restoration state", () =>

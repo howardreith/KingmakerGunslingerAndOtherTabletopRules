@@ -758,6 +758,10 @@ namespace KingmakerGunslinger.RuntimeTesting
             var nativeControlViewDestroyRequested = new HashSet<UnitEntityData>();
             bool RegisteredInFixtureScene(UnitEntityData unit) => unit != null && unit.IsInState &&
                 ReferenceEquals(unit.HoldingState, fixture.Scene);
+            UnitEntityData witnessActor = null;
+            GameObject witnessView = null;
+            int witnessViewId = 0;
+            bool witnessSettled = false;
             var priorKnownRegistration = fixture.KytonKnownControlRegistration;
             fixture.KytonKnownControlRegistration = entry =>
                 (priorKnownRegistration?.Invoke(entry) ?? false) ||
@@ -782,7 +786,9 @@ namespace KingmakerGunslinger.RuntimeTesting
                         {
                             if (!RegisteredInFixtureScene(control)) return false;
                             // Keep the exact view: Dispose detaches it before Unity destroys it at frame end.
-                            nativeControlViews[control] = control.View == null ? null : control.View.gameObject;
+                            var currentView = control.View;
+                            if (currentView != null && !ReferenceEquals(currentView.Data, control)) return false;
+                            nativeControlViews[control] = currentView == null ? null : currentView.gameObject;
                             control.Destroy();
                         }
                         if (!CanUseKytonFixtureWorld(fixture)) return false;
@@ -790,14 +796,45 @@ namespace KingmakerGunslinger.RuntimeTesting
                         if (!(control.Destroyed && !control.IsInState) && !TryTickKytonFixtureDestroyer(fixture)) return false;
                         if (!control.Destroyed || control.IsInState || ContainsReference(fixture.AllUnits, control) ||
                             control.View != null) return false;
-                        if (nativeControlViews.TryGetValue(control, out var controlView) && controlView != null)
+                        nativeControlViews.TryGetValue(control, out var controlView);
+                        if (!RetireKytonDetachedView(fixture, control, controlView, nativeControlViewDestroyRequested, () =>
                         {
-                            // Write only to a detached view that no entity owns.
-                            var nativeView = controlView.GetComponent<Kingmaker.View.EntityViewBase>();
-                            if (nativeView != null && nativeView.Data != null) return false;
-                            if (controlView.activeSelf) controlView.SetActive(false);
-                            if (nativeControlViewDestroyRequested.Add(control)) UnityEngine.Object.Destroy(controlView);
-                            return false;
+                            if (KytonCleanupControl != "queued-target-input" || witnessActor != null) return;
+                            witnessActor = control;
+                            witnessView = controlView;
+                            witnessViewId = controlView.GetInstanceID();
+                            var game = fixture.IntakeGame;
+                            var original = game.SelectedAbilityHandler;
+                            var foreign = new Kingmaker.Controllers.Clicks.Handlers.ClickWithSelectedAbilityHandler();
+                            SetExactProperty(game, nameof(Game.SelectedAbilityHandler), foreign);
+                            _kytonAfterBlockedRecoveryPoll = () =>
+                            {
+                                try
+                                {
+                                    bool held = ReferenceEquals(game.SelectedAbilityHandler, foreign);
+                                    bool exactPending = nativeControlViews.TryGetValue(control, out var pending) &&
+                                        ReferenceEquals(pending, witnessView) && pending != null && !pending.activeSelf &&
+                                        control.View == null;
+                                    int requests = nativeControlViewDestroyRequested.Contains(control) ? 1 : 0;
+                                    Sprint25Check("kyton-detached-control-view-held", held && exactPending && requests == 0,
+                                        new JObject { ["viewInstanceId"] = witnessViewId, ["foreignInputHeld"] = held,
+                                            ["exactViewPending"] = exactPending, ["destructionRequests"] = requests },
+                                        "The held recovery poll leaves the same deactivated detached view pending without requesting destruction.");
+                                }
+                                finally
+                                {
+                                    if (ReferenceEquals(game.SelectedAbilityHandler, foreign))
+                                        SetExactProperty(game, nameof(Game.SelectedAbilityHandler), original);
+                                }
+                            };
+                        })) return false;
+                        if (ReferenceEquals(control, witnessActor))
+                        {
+                            witnessSettled = ReferenceEquals(controlView, witnessView) && witnessView == null &&
+                                nativeControlViewDestroyRequested.Contains(control);
+                            Sprint25Check("kyton-detached-control-view-recovered", witnessSettled,
+                                new JObject { ["viewInstanceId"] = witnessViewId, ["exactViewDestroyed"] = witnessSettled },
+                                "After original custody returns, cleanup requests and verifies retirement of that same view.");
                         }
                         nativeControlViews.Remove(control);
                         controls.Remove(control);
@@ -815,6 +852,10 @@ namespace KingmakerGunslinger.RuntimeTesting
                     controls.Remove(control);
                 }
                 if (!queue.SequenceEqual(before)) return false;
+                if (KytonCleanupControl == "queued-target-input")
+                    Sprint25Check("kyton-detached-control-view-control-reached", witnessSettled,
+                        new JObject { ["exactRetirementObserved"] = witnessSettled },
+                        "The deactivation takeover control reaches verified retirement.");
                 Sprint25Check("kyton-queued-outdoor-controls-retired",
                     controlEntriesWithdrawn.Count + controlsRegisteredNatively.Count == 2 &&
                     !controlEntriesWithdrawn.Overlaps(controlsRegisteredNatively), new JObject {

@@ -852,6 +852,37 @@ namespace KingmakerGunslinger.RuntimeTesting
                 fixture.KytonRetiredSummons.Any(unit => ReferenceEquals(unit, source)));
         }
 
+        // A retained view remains pending until Unity confirms destruction. Deactivation
+        // can invoke engine callbacks, including a change in input or view ownership.
+        private static bool RetireKytonDetachedView(ExpandedSummoningCorrectionFixture fixture,
+            UnitEntityData actor, GameObject view, HashSet<UnitEntityData> destructionRequested,
+            Action afterDeactivation = null)
+        {
+            bool OwnsDetachedView()
+            {
+                if (!CanUseKytonFixtureWorld(fixture) || actor.IsInState || actor.View != null) return false;
+                var component = view.GetComponent<Kingmaker.View.EntityViewBase>();
+                return component == null || component.Data == null;
+            }
+            if (!CanUseKytonFixtureWorld(fixture) || actor.IsInState || actor.View != null) return false;
+            if (view == null) return true;
+            if (!OwnsDetachedView()) return false;
+            if (view.activeSelf)
+            {
+                view.SetActive(false);
+                afterDeactivation?.Invoke();
+                if (!CanUseKytonFixtureWorld(fixture) || actor.IsInState || actor.View != null) return false;
+                if (view == null) return true;
+                if (!OwnsDetachedView()) return false;
+            }
+            if (!destructionRequested.Contains(actor))
+            {
+                UnityEngine.Object.Destroy(view);
+                destructionRequested.Add(actor);
+            }
+            return false;
+        }
+
         private static bool RetireUnregisteredKytonActor(UnitEntityData unit, ExpandedSummoningCorrectionFixture fixture = null)
         {
             if (fixture != null)
@@ -867,21 +898,8 @@ namespace KingmakerGunslinger.RuntimeTesting
                 if (unit.View != null && (!ReferenceEquals(unit.View.Data, unit) ||
                     !ReferenceEquals(unit.View.gameObject, ownedView))) return false;
                 if (unit.View != null || ReferenceEquals(ownedView, null)) unit.Dispose();
-                if (!CanUseKytonFixtureWorld(fixture)) return false;
-                if (unit.View != null) return false;
-                if (ownedView != null)
-                {
-                    var nativeView = ownedView.GetComponent<Kingmaker.View.EntityViewBase>();
-                    if (nativeView != null && nativeView.Data != null) return false;
-                    if (ownedView.activeSelf) ownedView.SetActive(false);
-                    if (!CanUseKytonFixtureWorld(fixture)) return false;
-                    if (!fixture.KytonActorViewDestructionRequested.Contains(unit))
-                    {
-                        UnityEngine.Object.Destroy(ownedView);
-                        fixture.KytonActorViewDestructionRequested.Add(unit);
-                    }
+                if (!RetireKytonDetachedView(fixture, unit, ownedView, fixture.KytonActorViewDestructionRequested))
                     return false;
-                }
                 fixture.KytonPendingActorViews.Remove(unit);
                 fixture.KytonActorViewDestructionRequested.Remove(unit);
                 return true;

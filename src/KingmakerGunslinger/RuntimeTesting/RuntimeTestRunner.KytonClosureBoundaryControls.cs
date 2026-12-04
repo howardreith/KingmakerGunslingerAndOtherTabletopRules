@@ -964,6 +964,13 @@ namespace KingmakerGunslinger.RuntimeTesting
         private static void KytonSetupSettingEntered(object __instance) => _kytonSetupSettingEntered?.Invoke(__instance);
 
         private Action _kytonReleasePlacementGrid;
+        private Action _kytonReleasePlacementAcquisition;
+
+        private void RetryKytonPlacementAcquisitionRelease()
+        {
+            try { _kytonReleasePlacementAcquisition?.Invoke(); }
+            catch (Exception error) { RecordKytonRecoveryError("placement acquisition postfix release", error); }
+        }
         private static Action _kytonPlacementMoveEntered;
         private static Action _kytonPlacementMoveReturned;
         private static void KytonPlacementMoveEntered() => _kytonPlacementMoveEntered?.Invoke();
@@ -1108,6 +1115,23 @@ namespace KingmakerGunslinger.RuntimeTesting
                 ReleaseGridObserver();
                 _kytonReleasePlacementGrid = null;
             };
+            bool interruptRelease = KytonCleanupControl == "iterator-presentation-placement-grid";
+            _kytonReleasePlacementAcquisition = () =>
+            {
+                _kytonSetupActorReturned = null;
+                if (interruptRelease && acquired != null)
+                {
+                    interruptRelease = false;
+                    _summoningProfileEvidence["placementAcquisitionReleaseInterrupted"] = true;
+                    throw new IOException("Controlled interruption before removing the acquired placement postfix.");
+                }
+                hook.Unpatch(translocate, HarmonyPatchType.Postfix, hook.Id);
+                if (hook.GetPatchInfo(translocate)?.Postfixes.Any(patch => patch.owner == hook.Id) == true)
+                    throw new InvalidOperationException("The placement acquisition postfix remains installed.");
+                _kytonReleasePlacementAcquisition = null;
+                if (_summoningProfileEvidence["placementAcquisitionReleaseInterrupted"]?.Value<bool>() == true)
+                    _summoningProfileEvidence["placementAcquisitionRetryReleased"] = true;
+            };
             try
             {
                 gridHook.Patch(translocate, new HarmonyMethod(translocatePrefix), null, null);
@@ -1122,9 +1146,7 @@ namespace KingmakerGunslinger.RuntimeTesting
             }
             finally
             {
-                _kytonSetupActorReturned = null;
-                try { hook.Unpatch(translocate, HarmonyPatchType.Postfix, hook.Id); }
-                finally
+                RetryKytonPlacementAcquisitionRelease();
                 {
                     // Without an acquisition there is no held interval: release the observers now.
                     // A failed removal stays with the retained delegate for the terminal retry and
@@ -1168,7 +1190,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                                         ["acquiredActorFiledByEngine"] = entries.Contains(acquired),
                                         ["actorRetainedForTeardown"] = actorRetained, ["orientationUnchanged"] = orientationUnchanged,
                                         ["nativeResetsWhileHeld"] = KytonResetEntries(), ["refusal"] = refusal },
-                                    "Across the post-placement refusal, disposal and recovery poll, the replacement grid changes only inside engine movement ticks outside request dispatch.");
+                                    "The control treats changes outside observed UnitMoveController ticks as request-attributable. Other native controllers can therefore cause a conservative refusal.");
                             }
                             finally { _kytonReleasePlacementGrid?.Invoke(); }
                         };
