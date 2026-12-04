@@ -48,6 +48,10 @@ namespace KingmakerGunslinger.Summoning
         private Vector3 _lastPosition;
         private bool _hasLastPosition;
         private float _gaitPhase, _gaitSpeed, _gaitWeight;
+        private SalamanderTailTrail _trail;
+        private bool _slapping;
+        private Vector3[] _lastPose;
+        private Quaternion[] _lastTurn;
         private string _name;
         private bool _swapped, _released;
         internal SkinnedMeshRenderer Body { get; private set; }
@@ -222,10 +226,17 @@ namespace KingmakerGunslinger.Summoning
             Outcome = "human-tail:attached;nativeDrivers=26;originalDrivers=10;nativeActions=24;ownedTail=1;" + adopted;
         }
 
-        // Presentation-only tail gait (SalamanderTailGait): while the authored
-        // slap is not playing, the owned tail bones follow a horizontal wave
-        // whose strength follows the view's planar speed. Native bones, the
-        // slap clip and every mechanic are untouched; a failure stops the gait.
+        // Presentation-only tail. The tail lies along a world-space trail
+        // (SalamanderTailTrail): the authored coil at rest, uncoiling along the
+        // path the waist travels, so laid tail points do not skate sideways and
+        // a turn in place leaves the coil where it lies. Heights follow the
+        // floor under each point relative to the floor under the waist. A small
+        // idle sway remains (SalamanderTailGait). The authored slap takes over
+        // the owned bones: its first SlapBlendSeconds blend from the last trail
+        // pose into the clip, whose rest hold ends at 0.15 s and whose contact
+        // is at 0.6 s; when it ends the coil is laid at rest again. Native
+        // bones, the slap clip and every mechanic are untouched; a failure
+        // stops the tail driver.
         private void LateUpdate()
         {
             if (_tail == null || _tailRest == null || TailAction == null || !Live) return;
@@ -234,36 +245,137 @@ namespace KingmakerGunslinger.Summoning
                 float deltaTime = Time.deltaTime;
                 Vector3 position = _view.transform.position;
                 float speed = 0;
+                bool placed = false;
                 if (_hasLastPosition && deltaTime > 0)
                 {
                     Vector3 travel = position - _lastPosition;
                     travel.y = 0;
                     float meters = travel.magnitude;
-                    speed = meters > SalamanderTailGait.PlacementMeters ? 0 : meters / deltaTime;
+                    placed = meters > SalamanderTailGait.PlacementMeters;
+                    speed = placed ? 0 : meters / deltaTime;
                 }
                 _lastPosition = position;
                 _hasLastPosition = true;
-                if (TailAction.PlayingOwnedClip) { _gaitWeight = 0; return; }
+                if (LegacyGaitForReview) { _trail = null; LegacyGait(deltaTime, speed); return; }
+                float clipTime = TailAction.OwnedClipTime;
+                if (clipTime >= 0)
+                {
+                    if (!_slapping) { _slapping = true; SlapsBlended++; }
+                    float blend = Mathf.Clamp01(clipTime / SlapBlendSeconds);
+                    if (blend < 1f && _lastPose != null)
+                    {
+                        float w = blend * blend * (3f - 2f * blend);
+                        for (int bone = 0; bone < _tail.Length; bone++)
+                        {
+                            _tail[bone].localPosition = Vector3.Lerp(_lastPose[bone], _tail[bone].localPosition, w);
+                            _tail[bone].localRotation = Quaternion.Slerp(_lastTurn[bone], _tail[bone].localRotation, w);
+                        }
+                    }
+                    return;
+                }
+                if (_slapping) { _slapping = false; _trail = null; }
                 if (Game.Instance == null || Game.Instance.IsPaused) return;
+                Transform frame = _tailRoot.transform;
+                Vector3 waist = frame.TransformPoint(Point(_tailRest[0]));
+                if (_trail == null || placed)
+                {
+                    _trail = new SalamanderTailTrail(_tailRest);
+                    _trail.Seed(_tailRest.Select(point => {
+                        Vector3 placedPoint = frame.TransformPoint(Point(point));
+                        return new double[] { placedPoint.x, placedPoint.z };
+                    }).ToArray());
+                    TrailSeeds++;
+                }
+                else _trail.Advance(waist.x, waist.z);
                 _gaitSpeed = SalamanderTailGait.Follow(_gaitSpeed, SalamanderTailGait.SpeedFactor(speed), deltaTime);
                 _gaitPhase = SalamanderTailGait.Advance(_gaitPhase, _gaitSpeed, deltaTime);
-                _gaitWeight = Math.Min(1f, _gaitWeight + deltaTime / SalamanderTailGait.BlendSeconds);
-                float[][] points = SalamanderTailGait.Points(_tailRest,
-                    SalamanderTailGait.Amplitude(_gaitSpeed) * _gaitWeight, _gaitPhase);
+                double[][] plan = _trail.Points(SalamanderTailGait.IdleAmplitude * (1f - _gaitSpeed), _gaitPhase);
+                float waistFloor;
+                bool waistGround = Floor(waist, out waistFloor);
+                var local = new Vector3[plan.Length];
+                for (int i = 0; i < plan.Length; i++)
+                {
+                    Vector3 rest = frame.TransformPoint(Point(_tailRest[i]));
+                    var world = new Vector3((float)plan[i][0], rest.y, (float)plan[i][1]);
+                    float floor;
+                    if (i > 0 && waistGround && Floor(world, out floor)) world.y += floor - waistFloor;
+                    local[i] = frame.InverseTransformPoint(world);
+                }
+                if (_lastPose == null) { _lastPose = new Vector3[_tail.Length]; _lastTurn = new Quaternion[_tail.Length]; }
                 for (int bone = 0; bone < _tail.Length; bone++)
                 {
-                    Vector3 from = Point(points[bone]), to = Point(points[bone + 1]);
-                    _tail[bone].localPosition = from;
+                    _tail[bone].localPosition = local[bone];
                     _tail[bone].localRotation = Quaternion.FromToRotation(
-                        Point(_tailRest[bone + 1]) - Point(_tailRest[bone]), to - from);
+                        Point(_tailRest[bone + 1]) - Point(_tailRest[bone]), local[bone + 1] - local[bone]);
+                    _lastPose[bone] = _tail[bone].localPosition;
+                    _lastTurn[bone] = _tail[bone].localRotation;
                 }
                 GaitFrames++;
                 GaitPeakSpeed = Math.Max(GaitPeakSpeed, _gaitSpeed);
-                for (int i = 0; i < points.Length; i++)
-                    GaitPeakOffset = Math.Max(GaitPeakOffset, (Point(points[i]) - Point(_tailRest[i])).magnitude);
+                TrailPeakTravel = Math.Max(TrailPeakTravel, (float)_trail.Travelled);
+                for (int i = 0; i < local.Length; i++)
+                    GaitPeakOffset = Math.Max(GaitPeakOffset, (local[i] - Point(_tailRest[i])).magnitude);
             }
             catch (Exception) { _tail = null; }
         }
+
+        // The released VIS-029 wave, kept only so a review can film it against
+        // the trail on the same live view (LegacyGaitForReview).
+        private void LegacyGait(float deltaTime, float speed)
+        {
+            if (TailAction.PlayingOwnedClip) { _gaitWeight = 0; return; }
+            if (Game.Instance == null || Game.Instance.IsPaused) return;
+            _gaitSpeed = SalamanderTailGait.Follow(_gaitSpeed, SalamanderTailGait.SpeedFactor(speed), deltaTime);
+            _gaitPhase = SalamanderTailGait.Advance(_gaitPhase, _gaitSpeed, deltaTime);
+            _gaitWeight = Math.Min(1f, _gaitWeight + deltaTime / SalamanderTailGait.BlendSeconds);
+            float[][] points = SalamanderTailGait.Points(_tailRest,
+                SalamanderTailGait.Amplitude(_gaitSpeed) * _gaitWeight, _gaitPhase);
+            for (int bone = 0; bone < _tail.Length; bone++)
+            {
+                Vector3 from = Point(points[bone]), to = Point(points[bone + 1]);
+                _tail[bone].localPosition = from;
+                _tail[bone].localRotation = Quaternion.FromToRotation(
+                    Point(_tailRest[bone + 1]) - Point(_tailRest[bone]), to - from);
+            }
+            GaitFrames++;
+            GaitPeakSpeed = Math.Max(GaitPeakSpeed, _gaitSpeed);
+        }
+
+        // The native movement agent's floor ray (from 2 m above, 100 m down, on
+        // the layers it uses), ignoring this unit's own colliders: the highest
+        // other surface under the point.
+        private bool Floor(Vector3 point, out float height)
+        {
+            height = 0;
+            bool found = false;
+            foreach (RaycastHit hit in Physics.RaycastAll(point + Vector3.up * 2f, Vector3.down, 100f, FloorMask))
+            {
+                if (hit.collider == null || hit.collider.transform.IsChildOf(_view.transform)) continue;
+                if (!found || hit.point.y > height) { height = hit.point.y; found = true; }
+            }
+            return found;
+        }
+
+        internal const int FloorMask = 0x200101;
+        /// <summary>Seconds of the slap over which the tail blends from its last trail pose into the clip.</summary>
+        internal const float SlapBlendSeconds = .4f;
+        /// <summary>Review-only: film the released VIS-029 wave on the same view. Never set by gameplay.</summary>
+        internal static bool LegacyGaitForReview { get; set; }
+
+        /// <summary>World positions of the eleven tail points (waist first), from the owned bones; null when not driven.</summary>
+        internal Vector3[] TailWorldPoints()
+        {
+            if (_tail == null || _tailRest == null) return null;
+            var result = new Vector3[_tailRest.Length];
+            for (int bone = 0; bone < _tail.Length; bone++) result[bone] = _tail[bone].position;
+            int last = _tail.Length - 1;
+            result[_tailRest.Length - 1] = _tail[last].TransformPoint(Point(_tailRest[last + 1]) - Point(_tailRest[last]));
+            return result;
+        }
+
+        internal int SlapsBlended { get; private set; }
+        internal int TrailSeeds { get; private set; }
+        internal float TrailPeakTravel { get; private set; }
 
         internal int GaitFrames { get; private set; }
         internal float GaitPeakSpeed { get; private set; }
@@ -275,7 +387,9 @@ namespace KingmakerGunslinger.Summoning
             return "frames=" + GaitFrames + ",peakSpeed=" +
                 GaitPeakSpeed.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture) +
                 ",peakOffset=" + GaitPeakOffset.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture) +
-                ",stopped=" + (_tail == null && _tailRest != null);
+                ",stopped=" + (_tail == null && _tailRest != null) +
+                ",trail=" + (LegacyGaitForReview ? "legacy" : "on") + ",seeds=" + TrailSeeds + ",slaps=" + SlapsBlended +
+                ",travel=" + TrailPeakTravel.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture);
         }
 
         private static Vector3 Point(float[] value) { return new Vector3(value[0], value[1], value[2]); }
