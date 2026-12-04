@@ -171,15 +171,15 @@
         "steps": [
           {
             "op": "kmgTurnUndead",
-            "label": "modified-donor-and-recovery",
-            "match": "provider-installed-dc",
+            "label": "modified-rendered-tooltip",
+            "match": "provider-modified-tooltip",
             "timeoutSeconds": 140,
             "continueOnFailure": true
           },
           {
             "op": "kmgTurnUndead",
-            "label": "modified-rendered-tooltip",
-            "match": "provider-modified-tooltip",
+            "label": "modified-donor-and-recovery",
+            "match": "provider-installed-dc",
             "timeoutSeconds": 140,
             "continueOnFailure": true
           }
