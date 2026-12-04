@@ -754,6 +754,8 @@ namespace KingmakerGunslinger.RuntimeTesting
             // control-owned entries in the exact fixture scene. That registration is
             // attributable to the control, not a cleanup loss of an unrelated entry.
             var controlsRegisteredNatively = new HashSet<UnitEntityData>();
+            var nativeControlViews = new Dictionary<UnitEntityData, GameObject>();
+            var nativeControlViewDestroyRequested = new HashSet<UnitEntityData>();
             bool RegisteredInFixtureScene(UnitEntityData unit) => unit != null && unit.IsInState &&
                 ReferenceEquals(unit.HoldingState, fixture.Scene);
             var priorKnownRegistration = fixture.KytonKnownControlRegistration;
@@ -773,16 +775,29 @@ namespace KingmakerGunslinger.RuntimeTesting
                         {
                             if (!RegisteredInFixtureScene(control) ||
                                 queue.Any(entry => ReferenceEquals(entry.Entity, control))) return false;
+                            AccountKytonNativeControlRegistration(fixture, control);
                             controlsRegisteredNatively.Add(control);
                         }
                         if (!control.Destroyed && !control.ShouldBeDestroyed)
                         {
                             if (!RegisteredInFixtureScene(control)) return false;
+                            // Keep the exact view: Dispose detaches it before Unity destroys it at frame end.
+                            nativeControlViews[control] = control.View == null ? null : control.View.gameObject;
                             control.Destroy();
                         }
                         if (!CanUseKytonFixtureWorld(fixture) || !TryTickKytonFixtureDestroyer(fixture) ||
                             !control.Destroyed || control.IsInState || ContainsReference(fixture.AllUnits, control) ||
                             control.View != null) return false;
+                        if (nativeControlViews.TryGetValue(control, out var controlView) && controlView != null)
+                        {
+                            if (controlView.activeSelf) controlView.SetActive(false);
+                            var nativeView = controlView.GetComponent<Kingmaker.View.EntityViewBase>();
+                            if ((nativeView == null || nativeView.Data == null) &&
+                                nativeControlViewDestroyRequested.Add(control))
+                                UnityEngine.Object.Destroy(controlView);
+                            return false;
+                        }
+                        nativeControlViews.Remove(control);
                         controls.Remove(control);
                         continue;
                     }
@@ -1584,6 +1599,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                     if (unrelatedCaster.IsInState)
                     {
                         if (!ReferenceEquals(unrelatedCaster.HoldingState, fixture.Scene)) return false;
+                        AccountKytonNativeControlRegistration(fixture, unrelatedCaster);
                         if (!unrelatedCaster.ShouldBeDestroyed) unrelatedCaster.Destroy();
                     }
                     else
@@ -1847,6 +1863,13 @@ namespace KingmakerGunslinger.RuntimeTesting
 
         private void CleanupSprint25NativeReview()
         {
+            // A phase that failed while the interior partial caster view was pending still decides it.
+            try { SettleKytonPartialViewFixture(force: true); }
+            catch (Exception error)
+            {
+                Sprint25Check("partial-fixture-released", false, new JObject { ["exception"] = error.ToString() },
+                    "The exact partial summon hook, capture flag and acquired caster are accounted for.");
+            }
             // Disposing the iterator executes its command/settings finally
             // blocks before the shared exact-owned fixture is dismantled.
             try { _sprint25Steps?.Dispose(); }

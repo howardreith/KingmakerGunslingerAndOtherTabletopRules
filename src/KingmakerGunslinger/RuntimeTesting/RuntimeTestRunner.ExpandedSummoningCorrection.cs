@@ -322,6 +322,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                 {
                     _kytonPartialViewFixture = fixture;
                     _kytonPartialViewFrame = Time.frameCount;
+                    _kytonPartialInitialRelease = (JObject)fixture.CleanupReceipt.DeepClone();
                     // Reset stays refused until a later frame verifies the exact release.
                     _kytonUnverifiedFixtures.Add(fixture);
                     return;
@@ -332,6 +333,7 @@ namespace KingmakerGunslinger.RuntimeTesting
 
         private ExpandedSummoningCorrectionFixture _kytonPartialViewFixture;
         private int _kytonPartialViewFrame;
+        private JObject _kytonPartialInitialRelease;
         private bool _kytonPartialSetupControlsActive;
         private bool _kytonPartialSetupControlsStarted;
 
@@ -351,20 +353,34 @@ namespace KingmakerGunslinger.RuntimeTesting
                 throw new InvalidOperationException("Partial fixture did not restore its exact census.");
         }
 
-        /// <summary>Returns false while the deferred partial caster view is still awaiting Unity destruction.</summary>
-        private bool SettleKytonPartialViewFixture()
+        /// <summary>Returns false while the deferred partial caster view is still awaiting Unity destruction.
+        /// With force, decides now: an unsettled release is retained for deferred recovery when that slot is free,
+        /// and otherwise stays in the unverified set, which keeps native reset refused.</summary>
+        private bool SettleKytonPartialViewFixture(bool force = false)
         {
             var fixture = _kytonPartialViewFixture;
             if (fixture == null) return true;
-            if (Time.frameCount <= _kytonPartialViewFrame) return false;
+            if (!force && Time.frameCount <= _kytonPartialViewFrame) return false;
             EndExpandedSummoningCorrectionFixture(fixture, out bool cleaned, partial: true);
-            if (!cleaned && !fixture.DestroyerOwnershipLost && fixture.KytonFixtureViewRetirementPending &&
+            if (!force && !cleaned && !fixture.DestroyerOwnershipLost && fixture.KytonFixtureViewRetirementPending &&
                 Time.frameCount <= _kytonPartialViewFrame + 3) return false;
             _kytonPartialViewFixture = null;
             fixture.CleanupReceipt["inducedSetupBoundary"] = KytonSetupProbe.QueuedCaster.ToString();
+            fixture.CleanupReceipt["initialRelease"] = _kytonPartialInitialRelease;
             fixture.CleanupReceipt["viewDestructionRequestedFrame"] = _kytonPartialViewFrame;
             fixture.CleanupReceipt["releaseDecidedFrame"] = Time.frameCount;
+            fixture.CleanupReceipt["releaseDecisionForced"] = force;
+            _kytonPartialInitialRelease = null;
             if (cleaned) _kytonUnverifiedFixtures.Remove(fixture);
+            else if (!fixture.DestroyerOwnershipLost && _kytonDeferredModeFixture == null)
+                RetainKytonDeferredRecovery(fixture, null, _kytonComparisonMode);
+            if (!cleaned && !fixture.DestroyerOwnershipLost)
+            {
+                // Recovery is occupied: record the refusal; the unverified set keeps reset refused.
+                Sprint25Check("partial-fixture-released", false, fixture.CleanupReceipt,
+                    "The exact partial summon hook, capture flag and acquired caster are accounted for.");
+                return true;
+            }
             FinishKytonPartialFixtureRelease(fixture, true, cleaned);
             return true;
         }
@@ -745,6 +761,22 @@ namespace KingmakerGunslinger.RuntimeTesting
             Kingmaker.Controllers.EntityCreationController.CreateEntry entry)
         {
             fixture.KytonExpectedOtherCreations?.Remove(entry);
+        }
+
+        /// <summary>
+        /// Latch an observed native registration of a control-owned queued unit: its entries
+        /// leave the expected unrelated queue only when the unit is live in the exact fixture
+        /// scene and the entry is gone from the live queue, so a later census cannot count it as loss.
+        /// </summary>
+        private static void AccountKytonNativeControlRegistration(ExpandedSummoningCorrectionFixture fixture,
+            UnitEntityData unit)
+        {
+            var expected = fixture.KytonExpectedOtherCreations;
+            if (expected == null || unit == null || !unit.IsInState ||
+                !ReferenceEquals(unit.HoldingState, fixture.Scene)) return;
+            var observed = fixture.IntakeGame.EntityCreator.CreationQueue.ToArray();
+            expected.RemoveAll(entry => ReferenceEquals(entry.Entity, unit) &&
+                ReferenceEquals(entry.State, fixture.Scene) && !observed.Contains(entry));
         }
 
         private bool CheckKytonPreResetCensus()
