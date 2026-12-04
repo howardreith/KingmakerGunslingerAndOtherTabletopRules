@@ -1912,19 +1912,25 @@ namespace KingmakerGunslinger.TurnUndead
                 case "9dedf41d995ff4446a181f143c3db98c": return "Lay on Hands";
                 default:
                     if (resource.AssetGuid == stock?.ResourceGuid) return "channel positive energy";
-                    string key = resource.LocalizedName?.Key;
-                    var strings = LocalizationManager.CurrentPack?.Strings;
-                    if (!string.IsNullOrEmpty(key) && strings != null && strings.TryGetValue(key, out var label) &&
-                        !string.IsNullOrWhiteSpace(label) && label != key) return label;
-
                     // Some providers name only the asset, e.g. LanternChannelResource.
-                    string name = resource.name ?? "";
-                    if (!Regex.IsMatch(name, @"^[A-Za-z ]+$")) return "channel positive energy";
-                    string words = Regex.Replace(name, "([a-z])([A-Z])", "$1 $2");
-                    words = Regex.Replace(words, @"(?:^| )Resource$", "").Trim();
-                    return words.Length == 0 || Regex.IsMatch(words, @"\b[A-Fa-f]{8,}\b")
-                        ? "channel positive energy" : words;
+                    return LocalizedPoolName(resource.LocalizedName) ??
+                        TurnUndeadPoolLabelPolicy.FromAssetName(resource.name) ?? "channel positive energy";
             }
+        }
+
+        /// <summary>
+        /// Reads a pool's localized name as the native LocalizedString does: it follows the Shared
+        /// chain (at most 50 links) into the current pack, including its appended pack. A missing key
+        /// gives null instead of the native "[unknown key: ...]" text. Template text is not expanded here.
+        /// </summary>
+        private static string LocalizedPoolName(LocalizedString name)
+        {
+            var pack = LocalizationManager.CurrentPack;
+            if (name == null || pack == null) return null;
+            for (int link = 0; name?.Shared != null && link < 50; link++)
+                name = name.Shared.String;
+            string key = name?.Key;
+            return string.IsNullOrEmpty(key) ? null : TurnUndeadPoolLabelPolicy.Localized(pack.GetText(key, false), key);
         }
 
         private static bool PaymentTermsDiffer(TurnUndeadChannelRoute left, TurnUndeadChannelRoute right)

@@ -140,6 +140,24 @@ namespace KingmakerGunslinger.DomainTests
                 "Intelligent undead roll each round.");
         }
 
+        internal static void PoolLabelsNeverExposeResourceIdentifiers()
+        {
+            Assertions.Equal("Lantern Channel", TurnUndeadPoolLabelPolicy.FromAssetName("LanternChannelResource"),
+                "A provider asset name becomes readable words without its Resource suffix.");
+            Assertions.Equal("Harbor Mercy Charge", TurnUndeadPoolLabelPolicy.FromAssetName("HarborMercyCharge"),
+                "A letters-only asset name without the suffix is kept.");
+            foreach (string unusable in new[] { null, "", "Resource", "$FixtureBeaconPool", "Pool_690b4aad",
+                "LanternChannelResource2", "abcdefabResource", "984ee4f5f6a443a4a1680e536993f840" })
+                Assertions.Equal((string)null, TurnUndeadPoolLabelPolicy.FromAssetName(unusable),
+                    "An empty, symbolic, numbered or identifier-like asset name is not shown: " + (unusable ?? "<null>"));
+
+            Assertions.Equal("Beacon of Hope", TurnUndeadPoolLabelPolicy.Localized(" Beacon of Hope ", "Pool.Key"),
+                "A localized pool name is used as written.");
+            foreach (string unusable in new[] { null, "", "  ", "Pool.Key", "{g|Encyclopedia:Channel}Channel{/g}" })
+                Assertions.Equal((string)null, TurnUndeadPoolLabelPolicy.Localized(unusable, "Pool.Key"),
+                    "A missing, blank, key-echo or template pool name falls back: " + (unusable ?? "<null>"));
+        }
+
         internal static void ClassificationMatchesReviewedNativeInventory()
         {
             JObject fixture = JObject.Parse(File.ReadAllText(Path.Combine(

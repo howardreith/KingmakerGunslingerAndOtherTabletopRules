@@ -297,7 +297,7 @@ namespace KmgLoaderCompatHarness
                 var originalPool = donor.GetComponent<AbilityResourceLogic>().RequiredResource;
                 var pool = Add(__instance, UnityEngine.Object.Instantiate(originalPool), MovedPaladinPool);
                 pool.name = "HarborMercyCharge";
-                pool.LocalizedName = null;
+                pool.LocalizedName = new LocalizedString(); // Unnamed, but non-null as the engine requires.
                 var heal = Ability("6670f0f21a1d7f04db2b8b115e8e6abf");
                 foreach (var channel in new[] { donor, heal })
                 {
@@ -691,7 +691,7 @@ namespace KmgLoaderCompatHarness
             if (externalPools)
             {
                 pool.name = "LanternChannelResource";
-                pool.LocalizedName = null;
+                pool.LocalizedName = new LocalizedString(); // Unnamed, but non-null as the engine requires.
                 var otherPool = Add(__instance, UnityEngine.Object.Instantiate(pool), ExternalSecondPool);
                 otherPool.name = "BeaconChannelResource";
                 SetPoolDisplayName(otherPool, "Beacon of Hope");
