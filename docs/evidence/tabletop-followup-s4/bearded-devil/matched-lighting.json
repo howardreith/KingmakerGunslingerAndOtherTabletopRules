@@ -1,0 +1,50 @@
+{
+    "session":  "20261201T103231Z-umm-0.31.1-tabletop-s4-infernal-floor",
+    "method":  "Mean Rec.709 encoded luma in fixed native pixels away from the active bodies and the glaive. Captures keep their original pixels.",
+    "rectangles":  [
+                       [
+                           511,
+                           337,
+                           38,
+                           33
+                       ],
+                       [
+                           732,
+                           367,
+                           35,
+                           28
+                       ],
+                       [
+                           647,
+                           407,
+                           38,
+                           25
+                       ],
+                       [
+                           533,
+                           423,
+                           55,
+                           32
+                       ]
+                   ],
+    "strikeIndex":  1,
+    "phase":  "native-rule-callback",
+    "baselineImageSha256":  "779271212c7b09f07332d93d094d8d69047910833197c87e99b9531bd292cbef",
+    "candidateImageSha256":  "5a8719a9f2aee8fdc64af4810d5fd07ef5c2595a2a48f700883fd90f1b24871a",
+    "nativeViewLuma":  [
+                           65.8,
+                           68.5
+                       ],
+    "baselinePatchLuma":  [
+                              99.5,
+                              132.5,
+                              100.2,
+                              135.4
+                          ],
+    "candidatePatchLuma":  [
+                               101.5,
+                               146,
+                               103.1,
+                               148.3
+                           ]
+}

@@ -1,0 +1,28 @@
+{
+    "scale":  "1:1",
+    "crop":  [
+                 495,
+                 215,
+                 324,
+                 247
+             ],
+    "inputs":  [
+                   {
+                       "Sha256":  "6670f31b53dbf9556ea2c5ceb12f97cbcfff5e94601a8f68af9aa929f1c40a1a",
+                       "filename":  "s34-glaive-same-frame-native-grip.png",
+                       "size":  [
+                                    1280,
+                                    720
+                                ]
+                   },
+                   {
+                       "Sha256":  "6670f31b53dbf9556ea2c5ceb12f97cbcfff5e94601a8f68af9aa929f1c40a1a",
+                       "filename":  "s34-glaive-same-frame-corrected-grip.png",
+                       "size":  [
+                                    1280,
+                                    720
+                                ]
+                   }
+               ],
+    "outputSha256":  "0c1e6b23d6593224300420094c52796504fb4be5b4179636bc65472ce8ad158c"
+}

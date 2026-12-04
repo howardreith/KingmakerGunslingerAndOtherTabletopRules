@@ -10,6 +10,33 @@ namespace KingmakerGunslinger.DomainTests
 {
     internal static class InfernalRules34Tests
     {
+        internal static void GlaiveContactNeedsAQualifiedSampleOfTheSameStrike()
+        {
+            const float envelope = 1.15f;
+            Assertions.False(InfernalVisualPolicy34.GlaiveContactSample(2f, envelope, true, true, 0f),
+                "An out-of-envelope callback needs separate presentation evidence.");
+            Assertions.True(InfernalVisualPolicy34.GlaiveContactSample(.3f, envelope, true, true, 0f),
+                "A valid following sample of the same strike can qualify.");
+            Assertions.False(InfernalVisualPolicy34.GlaiveContactSample(.3f, envelope, false, true, 0f),
+                "Another attack, weapon or model cannot qualify by proximity.");
+            Assertions.False(InfernalVisualPolicy34.GlaiveContactSample(.3f, envelope, true, false, 0f),
+                "An invisible model cannot qualify by proximity.");
+            Assertions.False(InfernalVisualPolicy34.GlaiveContactSample(.3f, envelope, true, true, 1f),
+                "A walking-pitched model cannot qualify by proximity.");
+            Assertions.False(InfernalVisualPolicy34.GlaiveContactSample(null, envelope, true, true, 0f),
+                "A missing sample cannot qualify.");
+            var attackInfo = new object(); var handle = new object(); var animation = new object(); var clip = new object();
+            var previous = new InfernalVisualPolicy34.GlaiveSwingFrame(0, attackInfo, handle, animation, clip, .3d);
+            var following = new InfernalVisualPolicy34.GlaiveSwingFrame(0, attackInfo, handle, animation, clip, .32d);
+            var reusedClipNextAttack = new InfernalVisualPolicy34.GlaiveSwingFrame(1, new object(), new object(), animation, clip, .32d);
+            var clipRestartInHandle = new InfernalVisualPolicy34.GlaiveSwingFrame(0, attackInfo, handle, animation, clip, .01d);
+            Assertions.True(InfernalVisualPolicy34.GlaiveContactSample(.3f, envelope, previous.Continues(following), true, 0f),
+                "A continued native swing with the same attack information and advancing animation can qualify.");
+            Assertions.False(InfernalVisualPolicy34.GlaiveContactSample(.3f, envelope, previous.Continues(reusedClipNextAttack), true, 0f),
+                "The next swing in the same command cannot borrow the prior strike even with the same weapon, renderer and clip.");
+            Assertions.False(previous.Continues(clipRestartInHandle), "Reset animation progression cannot continue the prior strike.");
+        }
+
         internal static void PublicRoutesHaveExactScopeAndQuantity()
         {
             foreach (string key in new[] { "bearded-devil", "kyton-chain-devil" }) {
@@ -68,6 +95,22 @@ namespace KingmakerGunslinger.DomainTests
             Assertions.True(ExpandedSummoningNativeProfilePolicy.Sprint32Phase("sprint34-infernal-bodies") &&
                 ExpandedSummoningNativeProfilePolicy.Sprint32NativeDefaultPhase("sprint34-infernal-bodies"), "Native rendering phase admitted to the existing owned clock.");
             Assertions.False(ExpandedSummoningNativeProfilePolicy.Sprint32Phase("sprint34-infernal-bodies-extra"), "Broader visual phase refused.");
+            const string scenario = RuntimeTestScenarioCatalog.DisposableExpandedSummoningSprint32NativeReview;
+            foreach (string grip in new[] { "tabletop-s4-glaive-native-grip", "tabletop-s4-glaive-corrected" })
+            {
+                Assertions.True(ExpandedSummoningNativeProfilePolicy.CanStart(true, scenario, 1, grip,
+                    0, 0, 0, false, false, false, false, true), "Exact glaive comparison starts in a fresh process.");
+                Assertions.True(ExpandedSummoningNativeProfilePolicy.Sprint32NativeDefaultOutdoor(scenario, grip),
+                    "The same one-parameter phase uses the outdoor fixture and exact native Default consumer.");
+                Assertions.False(ExpandedSummoningNativeProfilePolicy.CanStart(true, scenario, 1, grip,
+                    1, 0, 0, false, false, false, false, true), "A live world still refuses.");
+                Assertions.False(ExpandedSummoningNativeProfilePolicy.CanStart(false, scenario, 1, grip,
+                    0, 0, 0, false, false, false, false, true), "A comparison still requires automatic exit.");
+                Assertions.False(ExpandedSummoningNativeProfilePolicy.SaveFreeParameterScope(scenario, 2, grip),
+                    "An additional parameter must still be refused.");
+                Assertions.False(ExpandedSummoningNativeProfilePolicy.Sprint32Phase(grip.ToUpperInvariant()),
+                    "A case variation must be refused.");
+            }
             foreach (string phase in new[] { "sprint34-infernal-healing", "sprint34-infernal-ai", "sprint34-infernal-effects", "sprint34-infernal-lifetime" }) {
                 Assertions.True(ExpandedSummoningNativeProfilePolicy.Sprint32Phase(phase), "Exact scoped native phase admitted.");
                 Assertions.False(ExpandedSummoningNativeProfilePolicy.Sprint32Phase(phase + "-extra"), "Broader native scope refused.");

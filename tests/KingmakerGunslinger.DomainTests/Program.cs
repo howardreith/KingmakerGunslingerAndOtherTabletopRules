@@ -1185,6 +1185,7 @@ namespace KingmakerGunslinger.DomainTests
             Case("expanded-summoning.sprint17-two-palm-spear-mount", ExpandedSummoningSprint17Tests.TwoPalmSpearMountFitsExistingShaftWithoutRescaling),
             Case("expanded-summoning.sprint34-public-routes", InfernalRules34Tests.PublicRoutesHaveExactScopeAndQuantity),
             Case("expanded-summoning.sprint34-original-models", InfernalRules34Tests.OwnedBodiesDecodeAndHaveMatchingAlbedos),
+            Case("expanded-summoning.sprint34-glaive-same-strike-sample", InfernalRules34Tests.GlaiveContactNeedsAQualifiedSampleOfTheSameStrike),
             Case("expanded-summoning.sprint34-native-admission", InfernalRules34Tests.EarlyNativePhaseRetainsClosedAdmission),
             Case("expanded-summoning.sprint34-beard-same-target", InfernalRules34Tests.BeardNeedsTwoDistinctClawsAndOneTarget),
             Case("expanded-summoning.sprint34-beard-miss-duplicate", InfernalRules34Tests.BeardRejectsMissesAndDuplicateEvents),

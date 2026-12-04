@@ -58,6 +58,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                     phase == ExpandedSummoningNativeProfilePolicy.Sprint39PlaytestModelsPhase ||
                     phase == ExpandedSummoningNativeProfilePolicy.Sprint32PerformancePhase ||
                     phase == ExpandedSummoningNativeProfilePolicy.Sprint32FascinatePhase ||
+                    ExpandedSummoningNativeProfilePolicy.TabletopS4GlaivePhase(phase) ||
                     ExpandedSummoningNativeProfilePolicy.Sprint7OutdoorPhase(phase))
                 {
                     // One exact disposable anchor owns the grouped cells. Do
@@ -284,6 +285,12 @@ namespace KingmakerGunslinger.RuntimeTesting
             if (phase == ExpandedSummoningNativeProfilePolicy.Sprint32InfernalRoutesPhase)
             {
                 ReviewInfernalRoutes34(fixture);
+                yield break;
+            }
+            if (ExpandedSummoningNativeProfilePolicy.TabletopS4GlaivePhase(phase))
+            {
+                CreateSprint32TurnHostile(fixture);
+                foreach (int frame in ReviewInfernalBodies34(fixture)) yield return frame;
                 yield break;
             }
             if (phase == ExpandedSummoningNativeProfilePolicy.Sprint32InfernalCombatPhase)

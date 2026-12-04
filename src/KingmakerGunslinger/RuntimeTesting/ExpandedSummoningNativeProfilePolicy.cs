@@ -79,6 +79,12 @@ namespace KingmakerGunslinger.RuntimeTesting
         internal const string Sprint32InfernalRoutesPhase = "sprint34-infernal-routes";
         internal const string Sprint32InfernalMechanicsPhase = "sprint34-infernal-mechanics";
         internal const string Sprint32InfernalBodiesPhase = "sprint34-infernal-bodies";
+        internal const string TabletopS4GlaiveNativeGripPhase = "tabletop-s4-glaive-native-grip";
+        internal const string TabletopS4GlaiveCorrectedPhase = "tabletop-s4-glaive-corrected";
+        internal static bool TabletopS4GlaivePhase(string phase)
+        {
+            return phase == TabletopS4GlaiveNativeGripPhase || phase == TabletopS4GlaiveCorrectedPhase;
+        }
         internal const string Sprint32InfernalEarlyPhase = "sprint34-infernal-early";
         internal const string Sprint35InfernalEarlyPhase = "sprint35-infernal-early";
         internal const string Sprint35InfernalBarbedPhase = "sprint35-infernal-barbed";
@@ -221,7 +227,7 @@ namespace KingmakerGunslinger.RuntimeTesting
             phase == Sprint39AlphabeticalMenusPhase ||
             phase == Sprint39ClericAlignmentPhase || phase == Sprint39CotwConversionPhase ||
             phase == Sprint39TrampleAiPhase ||
-            phase == Sprint39MenuOrderSunderPhase || Sprint7OutdoorPhase(phase); }
+            phase == Sprint39MenuOrderSunderPhase || Sprint7OutdoorPhase(phase) || TabletopS4GlaivePhase(phase); }
         // Repair R3 observer: a capture surface is owned only in the exact
         // native Default scope, without narrative, with no unrelated native
         // modal (desktop DialogMessageBox.IsShown), and on its exact surface.

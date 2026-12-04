@@ -1,0 +1,259 @@
+{
+  "sessionId": "20261201T095420Z-umm-0.31.1-tabletop-s4-infernal-floor",
+  "loaderProfile": "umm-0.31.1",
+  "candidateZipSha256": "ac3536c4a3a9a170e82b974a0646a2ecb9a9044b652f7c38f6d26360c805e8d6",
+  "candidateDllSha256": "869e33c98b1ca77b6894b925e8a33a0583eabb3f9998d8c5c24557613f01efbe",
+  "candidateVersion": "0.0.199",
+  "git": "9cfe89284fee3e340438ac7f5f1c49080e541fd9",
+  "status": "FAIL",
+  "runtimeLease": "runtime-20261201T095428Z-f2f4ceebf42f495382a1fed7b10119b8",
+  "scenarioPassed": false,
+  "transactionSucceeded": true,
+  "registryRestored": true,
+  "ownerSavesUnchanged": true,
+  "ownerInstallUnchanged": true,
+  "hostConflict": null,
+  "sessionSummarySha256": "49491b047943679029d31c0fd070a0492a96d1aeddedfe7380e06bf590b93b11",
+  "launches": [
+    {
+      "label": "01-native-grip-control",
+      "seconds": 87,
+      "files": {
+        "product/runtime-result.json": "84114c257aac4d24af80744ab14d197c504c136a065291f00684dc359c1105b1",
+        "product/expanded-summoning-native-profile.json": "25382ccd686eea11879c542e259d2ffb95673a943fe52b147814be1667c5dab5",
+        "product/sprint34-infernal-bodies.json": "f9f4ca7f8812a59dfe14c29e1d7321c7f646e7f5a5d02d4e2c34e36490830a22",
+        "product/s34-bearded-devil-body-0.png": "78cce062d0df198d3d4a728cf42d261732fb5344ae01e239c08ed198483ce2ea",
+        "product/s34-bearded-devil-body-1.png": "5a82732528a8cfa5e0db6b1707f2692bcff44809650e4e9ab8258f70bf334761",
+        "harness/harness-result.json": "b47a004af18479b749d4b1ab62b1c9e365c39dea58bccc580f0ebd16b5ca75cd",
+        "harness/loader-identity.json": "93fe0f7a778c96d712d700ef32074747de5f0780983c7f0db15b5be1fcc662f4",
+        "product-request.json": "0a6ea843d39e10ad5008802c533a4f93453818fd4aa149e6241e38c7c8f45997",
+        "launch-summary.json": "cb7c763bbdff167d6cb182cdb4ba881aeab9c2b965901163b70005ab353dc0ff",
+        "runtime-loaded-build-identity.json": "d8f4e6f20c63f464a65b6c07bad640f56a76ab62173b355523cf8535176d246b"
+      },
+      "assertionCounts": {
+        "PASS": 7,
+        "FAIL": 2
+      },
+      "failedAssertions": [
+        "sprint32-cleanup2-native-default-admission-sprint34-infernal-bodies",
+        "sprint32-execution"
+      ],
+      "gameVersion": "2.1.7b",
+      "scenario": "disposable-expanded-summoning-sprint32-native-review",
+      "loadedIdentities": {
+        "unityModManager": {
+          "version": "0.31.1.0",
+          "sha256": "2e038ff23ab01d538dfef792096e1f5c04802d1edac3660db20d0d54c167c2c4"
+        },
+        "harmony12": {
+          "version": "1.2.0.1",
+          "sha256": "aa1cd48317254985d8b700cc74953477d1b40c3022ce9aa4c95ed2b8327e1292"
+        }
+      },
+      "activeMods": [
+        {
+          "id": "KingmakerGunslinger",
+          "version": "0.0.199",
+          "dllSha256": "869e33c98b1ca77b6894b925e8a33a0583eabb3f9998d8c5c24557613f01efbe"
+        },
+        {
+          "id": "KmgLoaderCompatHarness",
+          "version": "0.1.0",
+          "dllSha256": "b4677b22eb07a2d26484b1b75ab691d96f416ef7a7701430f41ac87bbacedbd0"
+        }
+      ],
+      "request": {
+        "scenario": "disposable-expanded-summoning-sprint32-native-review",
+        "parameters": {
+          "reviewPhase": "sprint34-infernal-bodies",
+          "glaiveCarryReview": "native-grip"
+        },
+        "exitAfterCompletion": true
+      },
+      "assertionStatuses": {
+        "sprint32-sprint34-infernal-bodies-group-quiet-anchor": "PASS",
+        "sprint32-sprint32-turn-hostile-faction": "PASS",
+        "sprint32-sprint34-body-bearded-devil-0": "PASS",
+        "sprint32-sprint34-body-bearded-devil-1": "PASS",
+        "sprint32-sprint34-private-pair-bearded-devil": "PASS",
+        "sprint32-cleanup2-native-default-admission-sprint34-infernal-bodies": "FAIL",
+        "sprint32-execution": "FAIL",
+        "sprint32-fixture-restored": "PASS",
+        "expanded-summoning-native-profile-restored": "PASS"
+      },
+      "exceptions": {
+        "sprint32-cleanup2-native-default-admission-sprint34-infernal-bodies": "{\"exactReview\":false,\"ownedFixture\":true,\"saveFree\":true,\"narrativeAbsent\":true,\"inputModeAdmitted\":true,\"nativeModeAdmitted\":true,\"noSelectedAbility\":true,\"immediateBoundary\":true,\"mode\":\"Default\",\"controller\":\"Mouse\",\"runId\":\"lc-20261201T095420Z-umm-0.31.1-tabletop-s4-infernal-floor-01-native-grip-control\",\"frame\":4264,\"utc\":\"2026-12-01T09:55:54.4957264Z\",\"gameSeconds\":43209.945999999996,\"predicate\":\"cleanup2-native-default-admission-sprint34-infernal-bodies\",\"passed\":false}",
+        "sprint32-execution": "{\"exception\":\"System.InvalidOperationException: Exact idle save-free owned fixture and immediate native mode boundary required.\\r\\n  at KingmakerGunslinger.RuntimeTesting.RuntimeTestRunner+Cleanup2NativeDefaultScope..ctor (KingmakerGunslinger.RuntimeTesting.RuntimeTestRunner runner, KingmakerGunslinger.RuntimeTesting.RuntimeTestRunner+ExpandedSummoningCorrectionFixture fixture, System.String purpose) [0x0029f] in <6adbb808a2b34dd6828975c5a1a1b729>:0 \\r\\n  at KingmakerGunslinger.RuntimeTesting.RuntimeTestRunner.Cleanup2EnterNativeDefault (KingmakerGunslinger.RuntimeTesting.RuntimeTestRunner+ExpandedSummoningCorrectionFixture fixture, System.String purpose) [0x00000] in <6adbb808a2b34dd6828975c5a1a1b729>:0 \\r\\n  at KingmakerGunslinger.RuntimeTesting.RuntimeTestRunner+<ReviewInfernalMotion34>d__390.MoveNext () [0x0014e] in <6adbb808a2b34dd6828975c5a1a1b729>:0 \\r\\n  at KingmakerGunslinger.RuntimeTesting.RuntimeTestRunner+<ReviewInfernalBodies34>d__383.MoveNext () [0x00b26] in <6adbb808a2b34dd6828975c5a1a1b729>:0 \\r\\n  at KingmakerGunslinger.RuntimeTesting.RuntimeTestRunner+<ReviewSprint32Core>d__4565.MoveNext () [0x015ec] in <6adbb808a2b34dd6828975c5a1a1b729>:0 \\r\\n  at KingmakerGunslinger.RuntimeTesting.RuntimeTestRunner+<ReviewSprint32>d__4564.MoveNext () [0x00299] in <6adbb808a2b34dd6828975c5a1a1b729>:0 \\r\\n  at KingmakerGunslinger.RuntimeTesting.RuntimeTestRunner.PollSprint25NativeReview () [0x00285] in <6adbb808a2b34dd6828975c5a1a1b729>:0 \",\"predicate\":\"execution\",\"passed\":false,\"runId\":\"lc-20261201T095420Z-umm-0.31.1-tabletop-s4-infernal-floor-01-native-grip-control\"}"
+      },
+      "profile": {
+        "admission": {
+          "scenario": "disposable-expanded-summoning-sprint32-native-review",
+          "phase": "sprint34-infernal-bodies",
+          "parameters": 2,
+          "parameterScope": true,
+          "automaticExit": true,
+          "worldUnits": 0,
+          "partyCharacters": 0,
+          "crossSceneEntities": 0,
+          "loadedArea": false,
+          "mainCharacter": false,
+          "importSave": false,
+          "pendingNewGameUnit": false,
+          "idleSubscribedMenu": true
+        }
+      },
+      "motionAndStrike": {
+        "motion": null,
+        "contacts": [],
+        "bodyPresentation": [
+          {
+            "key": "bearded-devil",
+            "mesh": "KMG_bearded-devil_Original",
+            "vertices": 4439,
+            "enabled": true,
+            "dissolve": 0.0146075487,
+            "capture": "png=s34-bearded-devil-body-0.png;bytes=3687468;viewport=0.5,0.5;inFrame=true;screenFade=0;luma=66.8;screenLit=true;rendererEnabled=true;faderVisible=true;mesh=KMG_bearded-devil_Original;dissolve=0.015/listed=true;intact=true;material=PF/StandardDynamic[_TintColor,_MainTex,_DissolveColor,_Dissolve,_Metallic];visual=visual:attached",
+            "bounds": "Center: (22.7, -5.1, 21.7), Extents: (1.0, 1.2, 1.2)",
+            "glaive": "native-model:owned-palm",
+            "chainComponent": false
+          },
+          {
+            "key": "bearded-devil",
+            "mesh": "KMG_bearded-devil_Original",
+            "vertices": 4439,
+            "enabled": true,
+            "dissolve": 0.0174715519,
+            "capture": "png=s34-bearded-devil-body-1.png;bytes=3687468;viewport=0.5,0.5;inFrame=true;screenFade=0;luma=58;screenLit=true;rendererEnabled=true;faderVisible=true;mesh=KMG_bearded-devil_Original;dissolve=0.017/listed=true;intact=true;material=PF/StandardDynamic[_TintColor,_MainTex,_DissolveColor,_Dissolve,_Metallic];visual=visual:attached",
+            "bounds": "Center: (26.6, -5.3, 21.9), Extents: (1.0, 1.2, 1.2)",
+            "glaive": "native-model:owned-palm",
+            "chainComponent": false
+          }
+        ],
+        "floor": null,
+        "floorFrames": [],
+        "impactEvidence": {}
+      },
+      "loadedBuildIdentitySha256": "d8f4e6f20c63f464a65b6c07bad640f56a76ab62173b355523cf8535176d246b"
+    },
+    {
+      "label": "02-corrected-carry",
+      "seconds": 81,
+      "files": {
+        "product/runtime-result.json": "e715a813119266998b30478a4ec2093dd182efe667198e041f2baacf694e2ac4",
+        "product/expanded-summoning-native-profile.json": "5847460b5aae715dc9c32667f998915551d6b7fcc67e298f85f9cec9a92dc97a",
+        "product/sprint34-infernal-bodies.json": "f1af6757684cfa3dfbce561e917f7692acbf507fb3bc263167e6a5f0b5ba7976",
+        "product/s34-bearded-devil-body-0.png": "e7c5583ea5417beecb9cb92f9195edd9a295d4330ba04fa0d20892459c6f8984",
+        "product/s34-bearded-devil-body-1.png": "1c2fb421b1bad47c7ac2537642b54eda0b7ad3c0479ca99ff844ebd251d6337a",
+        "harness/harness-result.json": "1d6220785085c3e9f890036ea01c387298712407da3cb1d737234e6f8cabe1b4",
+        "harness/loader-identity.json": "79336647a66f02839faba0881d7e3f206511b0c4b14cac9bc8e3c4432c63b288",
+        "product-request.json": "65443cb5d20d9438807a61acf1a4d788a4e7deedd31bd3eb688e1a86bf92f3d6",
+        "launch-summary.json": "eac2566ead91ce07909e64687ca71b46b369b41bf68eb0fc4225b8e3c20252b8",
+        "runtime-loaded-build-identity.json": "aee8b455b65a2937bb3cac8b556b6adf6ed6fcce45b14ba83cb528a1a913c87b"
+      },
+      "assertionCounts": {
+        "PASS": 7,
+        "FAIL": 2
+      },
+      "failedAssertions": [
+        "sprint32-cleanup2-native-default-admission-sprint34-infernal-bodies",
+        "sprint32-execution"
+      ],
+      "gameVersion": "2.1.7b",
+      "scenario": "disposable-expanded-summoning-sprint32-native-review",
+      "loadedIdentities": {
+        "unityModManager": {
+          "version": "0.31.1.0",
+          "sha256": "2e038ff23ab01d538dfef792096e1f5c04802d1edac3660db20d0d54c167c2c4"
+        },
+        "harmony12": {
+          "version": "1.2.0.1",
+          "sha256": "aa1cd48317254985d8b700cc74953477d1b40c3022ce9aa4c95ed2b8327e1292"
+        }
+      },
+      "activeMods": [
+        {
+          "id": "KingmakerGunslinger",
+          "version": "0.0.199",
+          "dllSha256": "869e33c98b1ca77b6894b925e8a33a0583eabb3f9998d8c5c24557613f01efbe"
+        },
+        {
+          "id": "KmgLoaderCompatHarness",
+          "version": "0.1.0",
+          "dllSha256": "b4677b22eb07a2d26484b1b75ab691d96f416ef7a7701430f41ac87bbacedbd0"
+        }
+      ],
+      "request": {
+        "scenario": "disposable-expanded-summoning-sprint32-native-review",
+        "parameters": {
+          "reviewPhase": "sprint34-infernal-bodies",
+          "glaiveCarryReview": "corrected"
+        },
+        "exitAfterCompletion": true
+      },
+      "assertionStatuses": {
+        "sprint32-sprint34-infernal-bodies-group-quiet-anchor": "PASS",
+        "sprint32-sprint32-turn-hostile-faction": "PASS",
+        "sprint32-sprint34-body-bearded-devil-0": "PASS",
+        "sprint32-sprint34-body-bearded-devil-1": "PASS",
+        "sprint32-sprint34-private-pair-bearded-devil": "PASS",
+        "sprint32-cleanup2-native-default-admission-sprint34-infernal-bodies": "FAIL",
+        "sprint32-execution": "FAIL",
+        "sprint32-fixture-restored": "PASS",
+        "expanded-summoning-native-profile-restored": "PASS"
+      },
+      "exceptions": {
+        "sprint32-cleanup2-native-default-admission-sprint34-infernal-bodies": "{\"exactReview\":false,\"ownedFixture\":true,\"saveFree\":true,\"narrativeAbsent\":true,\"inputModeAdmitted\":true,\"nativeModeAdmitted\":true,\"noSelectedAbility\":true,\"immediateBoundary\":true,\"mode\":\"Default\",\"controller\":\"Mouse\",\"runId\":\"lc-20261201T095420Z-umm-0.31.1-tabletop-s4-infernal-floor-02-corrected-carry\",\"frame\":4211,\"utc\":\"2026-12-01T09:57:15.3674647Z\",\"gameSeconds\":43209.898,\"predicate\":\"cleanup2-native-default-admission-sprint34-infernal-bodies\",\"passed\":false}",
+        "sprint32-execution": "{\"exception\":\"System.InvalidOperationException: Exact idle save-free owned fixture and immediate native mode boundary required.\\r\\n  at KingmakerGunslinger.RuntimeTesting.RuntimeTestRunner+Cleanup2NativeDefaultScope..ctor (KingmakerGunslinger.RuntimeTesting.RuntimeTestRunner runner, KingmakerGunslinger.RuntimeTesting.RuntimeTestRunner+ExpandedSummoningCorrectionFixture fixture, System.String purpose) [0x0029f] in <6adbb808a2b34dd6828975c5a1a1b729>:0 \\r\\n  at KingmakerGunslinger.RuntimeTesting.RuntimeTestRunner.Cleanup2EnterNativeDefault (KingmakerGunslinger.RuntimeTesting.RuntimeTestRunner+ExpandedSummoningCorrectionFixture fixture, System.String purpose) [0x00000] in <6adbb808a2b34dd6828975c5a1a1b729>:0 \\r\\n  at KingmakerGunslinger.RuntimeTesting.RuntimeTestRunner+<ReviewInfernalMotion34>d__390.MoveNext () [0x0014e] in <6adbb808a2b34dd6828975c5a1a1b729>:0 \\r\\n  at KingmakerGunslinger.RuntimeTesting.RuntimeTestRunner+<ReviewInfernalBodies34>d__383.MoveNext () [0x00b26] in <6adbb808a2b34dd6828975c5a1a1b729>:0 \\r\\n  at KingmakerGunslinger.RuntimeTesting.RuntimeTestRunner+<ReviewSprint32Core>d__4565.MoveNext () [0x015ec] in <6adbb808a2b34dd6828975c5a1a1b729>:0 \\r\\n  at KingmakerGunslinger.RuntimeTesting.RuntimeTestRunner+<ReviewSprint32>d__4564.MoveNext () [0x00299] in <6adbb808a2b34dd6828975c5a1a1b729>:0 \\r\\n  at KingmakerGunslinger.RuntimeTesting.RuntimeTestRunner.PollSprint25NativeReview () [0x00285] in <6adbb808a2b34dd6828975c5a1a1b729>:0 \",\"predicate\":\"execution\",\"passed\":false,\"runId\":\"lc-20261201T095420Z-umm-0.31.1-tabletop-s4-infernal-floor-02-corrected-carry\"}"
+      },
+      "profile": {
+        "admission": {
+          "scenario": "disposable-expanded-summoning-sprint32-native-review",
+          "phase": "sprint34-infernal-bodies",
+          "parameters": 2,
+          "parameterScope": true,
+          "automaticExit": true,
+          "worldUnits": 0,
+          "partyCharacters": 0,
+          "crossSceneEntities": 0,
+          "loadedArea": false,
+          "mainCharacter": false,
+          "importSave": false,
+          "pendingNewGameUnit": false,
+          "idleSubscribedMenu": true
+        }
+      },
+      "motionAndStrike": {
+        "motion": null,
+        "contacts": [],
+        "bodyPresentation": [
+          {
+            "key": "bearded-devil",
+            "mesh": "KMG_bearded-devil_Original",
+            "vertices": 4439,
+            "enabled": true,
+            "dissolve": 0.0171629786,
+            "capture": "png=s34-bearded-devil-body-0.png;bytes=3687468;viewport=0.5,0.5;inFrame=true;screenFade=0;luma=65.5;screenLit=true;rendererEnabled=true;faderVisible=true;mesh=KMG_bearded-devil_Original;dissolve=0.017/listed=true;intact=true;material=PF/StandardDynamic[_TintColor,_MainTex,_DissolveColor,_Dissolve,_Metallic];visual=visual:attached",
+            "bounds": "Center: (23.0, -5.1, 22.5), Extents: (1.0, 1.2, 1.2)",
+            "glaive": "native-model:owned-palm",
+            "chainComponent": false
+          },
+          {
+            "key": "bearded-devil",
+            "mesh": "KMG_bearded-devil_Original",
+            "vertices": 4439,
+            "enabled": true,
+            "dissolve": 0.0169715881,
+            "capture": "png=s34-bearded-devil-body-1.png;bytes=3687468;viewport=0.5,0.5;inFrame=true;screenFade=0;luma=66.6;screenLit=true;rendererEnabled=true;faderVisible=true;mesh=KMG_bearded-devil_Original;dissolve=0.017/listed=true;intact=true;material=PF/StandardDynamic[_TintColor,_MainTex,_DissolveColor,_Dissolve,_Metallic];visual=visual:attached",
+            "bounds": "Center: (24.5, -5.4, 19.4), Extents: (1.0, 1.2, 1.2)",
+            "glaive": "native-model:owned-palm",
+            "chainComponent": false
+          }
+        ],
+        "floor": null,
+        "floorFrames": [],
+        "impactEvidence": {}
+      },
+      "loadedBuildIdentitySha256": "aee8b455b65a2937bb3cac8b556b6adf6ed6fcce45b14ba83cb528a1a913c87b"
+    }
+  ]
+}
