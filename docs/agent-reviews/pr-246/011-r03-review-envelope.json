@@ -1,0 +1,132 @@
+{
+  "B": "832fdac4a3128a7b926ed1222acade78030f5a97",
+  "H": "3b2349240820205f17cdcfe40f48a12f1fd1c68b",
+  "M": "832fdac4a3128a7b926ed1222acade78030f5a97",
+  "amendment_revision": null,
+  "amendment_sha256": "none",
+  "checkpoint_id": "final",
+  "checkpoint_type": "final",
+  "fatal": false,
+  "guidance_revision": null,
+  "guidance_sha256": "none",
+  "invocation": {
+    "completed": true,
+    "duration_s": 348.4,
+    "errors": [],
+    "exit_code": 0,
+    "failed": false,
+    "observed": {
+      "approval_policy": "never",
+      "cli_version": "0.172.0",
+      "network": "restricted",
+      "observed_effort": "max",
+      "observed_model": "gpt-6.2-astra",
+      "plan_type": "pro",
+      "rollout_found": true,
+      "sandbox": "read-only",
+      "source": "Codex session rollout (CLI-recorded thread settings; not model-authored)",
+      "subagent_suspected": false,
+      "turn_efforts": [
+        "max"
+      ],
+      "turn_models": [
+        "gpt-6.2-astra"
+      ],
+      "usage": {
+        "cache_write_input_tokens": 0,
+        "cached_input_tokens": 708608,
+        "input_tokens": 780163,
+        "output_tokens": 10573,
+        "reasoning_output_tokens": 2870,
+        "total_tokens": 790736
+      }
+    },
+    "requested": {
+      "effort": "max",
+      "model": "gpt-6.2-astra",
+      "sandbox": "read-only"
+    },
+    "thread_id": "01a230cc-afdc-74d2-84fb-e2787e0fe724",
+    "timed_out": false
+  },
+  "mission": {
+    "id": "lillend-wings",
+    "sha256": "7cfbab42a184b5c9821da18e73df1b26585f9d01e96b318627dfa27cffc639f6"
+  },
+  "ok": true,
+  "path": "C:\\Dev\\KingmakerGunslingerLab\\agent-review-state\\kmg-codex-tabletop-followup-s4-lillend-wings-20261201025136-1885\\rounds\\r03\\envelope-1.json",
+  "pr": 246,
+  "project_sha256": "f7716b77e768a15bbafafbe36bd3702c7ab50fcca11f212bdfe41566f8135adc",
+  "protocol": "agent-review.v1",
+  "publication": "r03-review",
+  "published": [
+    {
+      "comment_id": 7305996014,
+      "of": 1,
+      "part": 1,
+      "url": "https://github.com/howardreith/KingmakerGunslingerAndOtherTabletopRules/pull/246#issuecomment-7305996014"
+    }
+  ],
+  "raw_result_if_rejected": null,
+  "reasons": [],
+  "repository": "howardreith/KingmakerGunslingerAndOtherTabletopRules",
+  "request_id": "kmg-codex-tabletop-followup-s4-lillend-wings-20261201025136-1885-r03-f980e1",
+  "response_sha256": "0d9daef6ccf4bbbfa57d9c26e07a7f44cf06debec1d227ea6458e6b7e9a6e29f",
+  "result": {
+    "candidate_commit": "3b2349240820205f17cdcfe40f48a12f1fd1c68b",
+    "checkpoint_id": "final",
+    "checkpoint_type": "final",
+    "decision": "ready_for_owner_review",
+    "decision_rationale": "Both pending fixes are verified. The harness receipt identifies the compiler inputs behind the observed candidate DLL. The reduced native extract preserves the movement, self-cure, collider and capture evidence while removing the full actor hierarchies. C1\u2013C3 are satisfied for the selected Lillend change.",
+    "evidence_assessment": {
+      "executed_verification": [
+        "The controller receipt records production compilation and 9 of 9 selected expanded-summoning.sprint32 tests passing at the exact candidate commit in 2.4 seconds.",
+        "I compared the launch and candidate mesh bytes. All 8,036 changed position or normal records fall in the wing atlas and carry full Spine_3 weight. The UVs, indices, weights, bind metadata and tail data match.",
+        "I reproduced the compiler receipt digest from its recorded fields and matched its manifest and output DLL identities to the harness manifest and candidate session record.",
+        "I compared both reduced native rows with their round 2 records, including each retained collider measurement, movement and cast command, phase digest, failure detail and image association. Both comparison-panel hashes match their sidecars.",
+        "Retained records document three passing exporter checks, strict package admission and both guarded captures. The Lillend moved 5.913 m and 5.948 m respectively. Both self-cures completed and spent one slot. Each session records registry restoration and unchanged owner saves and installation. The fresh candidate copy has a separate cleanup record."
+      ],
+      "inspected": [
+        "Mission C1\u2013C3, repository validation instructions, prior findings, round 3 repair diff and controller gate receipt.",
+        "Lillend authoring and binding changes, package pins, November wing disclosure, harness build script, compiler provenance, native session extracts, cleanup record and both native comparison panels."
+      ],
+      "limitations": [
+        "The historical baseline identifies its loaded harness DLL and compiler log. Its working source snapshot and individual compiler-reference hashes were not retained.",
+        "Native observations belong to the launch package and the identified shared-model package. Both sessions later failed outside the Lillend sequence, on Barbazu contact and the Kyton wait respectively. The read-only review used the retained extracts.",
+        "The angled camera limits inspection of the far wing attachment, and shader dissolve differs slightly between paired frames."
+      ],
+      "required_gaps": [],
+      "source_inspection_only": [
+        "Git comparison confirms that the captured shared-model composition and the child candidate use identical Lillend authoring, mesh, binding policy and harness source tree. The round 3 repair changes evidence files only."
+      ]
+    },
+    "findings": [],
+    "prior_finding_assessments": [
+      {
+        "assessment": "fix_verified",
+        "finding_id": "R1-F2",
+        "rationale": "The candidate receipt lists all 15 references passed by the harness build script, including the three framework assemblies and both previously omitted Unity modules. Its reproduced DLL SHA-256 matches the loaded observer at b4677b22eb07a2d26484b1b75ab691d96f416ef7a7701430f41ac87bbacedbd0. The 16 product references and the historical baseline limitations are separately identified."
+      },
+      {
+        "assessment": "fix_verified",
+        "finding_id": "R2-F1",
+        "rationale": "The current packet removes all 2,000 prior hierarchy entries and both sessions\u2019 full collider inventories. For the reference actor and the summon before and after movement, the retained soft and core collider values match the corresponding original entries. The unit, completed self-targeted cast, slot debit, movement and capture identities also match."
+      }
+    ],
+    "request_id": "kmg-codex-tabletop-followup-s4-lillend-wings-20261201025136-1885-r03-f980e1",
+    "round": 3,
+    "schema_version": "agent-review.review.v1",
+    "summary": {
+      "delivered_behavior": "The Lillend\u2019s central feather vanes overlap more while the tips remain distinct. The mesh retains its torso-driven bind, and the paired native views show the revised surface during movement and self-casting.",
+      "pending_later_phase_work": [],
+      "remaining_owner_review": [
+        "Judge whether the wider central vanes and remaining tip separation give the preferred silhouette in the movement and casting panels."
+      ],
+      "scope_reviewed": "Final Lillend wing acceptance C1\u2013C3, including the historical baseline, selected mesh change, native comparison, restoration and both round 3 repairs.",
+      "unresolved_questions": []
+    }
+  },
+  "round": 3,
+  "validated_at": "2026-12-01T08:56:41Z",
+  "workflow_fingerprint": "c768f06dc76a91c58bec4b8ba75ee102ade64e69ec779f06facb09ca96c61518"
+}
