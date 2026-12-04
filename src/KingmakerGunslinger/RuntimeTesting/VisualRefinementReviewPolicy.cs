@@ -20,6 +20,13 @@ namespace KingmakerGunslinger.RuntimeTesting
     /// </summary>
     internal static class VisualRefinementReviewPolicy
     {
+        internal const string AntStanceRoster = "giant-ant-worker,giant-ant-soldier,giant-ant-drone";
+
+        internal static bool AdmitsAntStance(bool automaticExit, string creatures, bool? sampleFeet)
+        {
+            return automaticExit && creatures == AntStanceRoster && sampleFeet == true;
+        }
+
         internal static readonly string[] Keys =
             { "dire-rat", "rhinoceros", "tyrannosaurus",
               "woolly-rhinoceros", "aurochs", "bison",

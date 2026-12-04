@@ -714,11 +714,17 @@ namespace KingmakerGunslinger.RuntimeTesting
                     (request.Parameters["quantity"].Type != JTokenType.String ||
                     (string)request.Parameters["quantity"] != "OneD4PlusOne"))
                     return "creature-review-quantity-invalid";
+                bool antStance = creatureReview && request.Parameters?["antFootContact"] != null;
+                if (antStance && (dispelUi || crowdReview ||
+                    !VisualRefinementReviewPolicy.AdmitsAntStance(request.ExitAfterCompletion,
+                        (string)request.Parameters["creatures"], request.Parameters["antFootContact"].Type == JTokenType.Boolean
+                            ? (bool?)request.Parameters["antFootContact"] : null)))
+                    return "creature-review-ant-stance-invalid";
                 bool circleBound = MagicCirclePreparationBinding.RequiresBinding(request.Scenario);
                 if (circleBound && (!request.ExitAfterCompletion || request.Parameters?["preparationBinding"]?.Type != JTokenType.String ||
                     !MagicCirclePreparationBinding.Valid((string)request.Parameters["preparationBinding"], request.ExpectedModVersion)))
                     return "magic-circle-preparation-binding-required";
-                if (request.Parameters == null || request.Parameters.Count != (abortDrill != null ? MotionOuterAbortDrill.RequestParameterCount : circleBound ? 2 : suggestionTransition || spiderCheckpoint || persistence || fcbPersistence || traitSave || weaponSave ? 3 : nativeActionCase ? 5 : request.Scenario == RuntimeTestScenarioCatalog.WorkingSaveNereidRespec ? 5 : creatorRegression || sceneRoundtrip || visualLifecycle ? 4 : surpriseEntry || treacherousEffect || crowdReview || dispelUi ? 3 : readinessCreature || nereidPersistence || deferredMarkers || targetedSummonPersistence || creatureReview || flightActivation || weaponRoute || representativePlayerPaths ? 2 : 1) ||
+                if (request.Parameters == null || request.Parameters.Count != (abortDrill != null ? MotionOuterAbortDrill.RequestParameterCount : circleBound ? 2 : suggestionTransition || spiderCheckpoint || persistence || fcbPersistence || traitSave || weaponSave ? 3 : nativeActionCase ? 5 : request.Scenario == RuntimeTestScenarioCatalog.WorkingSaveNereidRespec ? 5 : creatorRegression || sceneRoundtrip || visualLifecycle ? 4 : surpriseEntry || treacherousEffect || crowdReview || dispelUi || antStance ? 3 : readinessCreature || nereidPersistence || deferredMarkers || targetedSummonPersistence || creatureReview || flightActivation || weaponRoute || representativePlayerPaths ? 2 : 1) ||
                     request.Parameters.Property("saveName") == null ||
                     request.Parameters["saveName"].Type != JTokenType.String)
                     return "save-name-required";

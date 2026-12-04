@@ -1,0 +1,125 @@
+{
+  "sessionId": "20261201T111509Z-owner-0.33.0-tabletop-s4-ant-foot-support-r06",
+  "loaderProfile": "owner-0.33.0",
+  "candidateZipSha256": "b4e5de2aa3d0cbfce55507f1120356ea2fbea216b32662ec910fde433448a1c5",
+  "candidateDllSha256": "9f4ff492194c9d3540cdf9e33e41e98d444ca44f645e88f0a3b05dcbbca32ad6",
+  "candidateVersion": "0.0.199",
+  "git": "859fc2bd106fddd3b4b7663493b6da1e9f0e5be3",
+  "status": "PASS",
+  "runtimeLease": "runtime-20261201T111517Z-559ea77c75a24f6cb5464922fcc65490",
+  "scenarioPassed": true,
+  "transactionSucceeded": true,
+  "registryRestored": true,
+  "ownerSavesUnchanged": true,
+  "ownerInstallUnchanged": true,
+  "hostConflict": null,
+  "sessionSummarySha256": "018f9e4c8c5ef475aaa3f17f64970c664328726971ea96b8c9ac15d9b56259df",
+  "launches": [
+    {
+      "label": "01-three-native-ants",
+      "seconds": 184,
+      "files": {
+        "product/runtime-result.json": "383037ad923f0828e7894f734dae7aa90e9ef721a006382f0a3e816846b53d2b",
+        "product/giant-ant-drone-foot-contact.json": "7969cd38888f4d041c155e2b5cc826c6f4171e1e9be882cc27b200616e788312",
+        "product/giant-ant-soldier-foot-contact.json": "fdb82a37977829cef50886b02327b6aeb05e4fe54454b28a7127c353ac94c6ce",
+        "product/giant-ant-worker-foot-contact.json": "699155bd9a3c12851666e861507934b9dcac1660aba7eb31a1e8feb257647924",
+        "product/giant-ant-drone-refine-view-rear-low.png": "d5f0af3218b0887530be60a13b51cb04637ae28d5275b1638630564b7c5da032",
+        "product/giant-ant-soldier-refine-view-rear-low.png": "f282fedcea8c8ec93ec4bdac830d0827976e32a3175bcb42f5f25473425b55fa",
+        "product/giant-ant-worker-refine-view-rear-low.png": "8dce8f5015aefa9b83bd2360cf008937ab20600de0298bbfe68fc225f0fbb892",
+        "product/giant-ant-drone-refine-move-out-020.png": "1c4e758ce59a24ced967775300e8e578ad856b6e50e717723bc4bbc86520fd75",
+        "product/giant-ant-soldier-refine-move-out-020.png": "87ec600f89193a12bab553282cfd6aa4f2f4f4b7fcd61b91286fe91ef685d835",
+        "product/giant-ant-worker-refine-move-out-020.png": "50ecd5b2968c5638c52aa2fb72e0ecb752164ddc6fbc4fb6ea20fdfdbdc01832",
+        "harness/harness-result.json": "1cd58c25896847920e9ed2fbd49c30364a2b71558113b1cadc70d65d1aa7e96a",
+        "harness/loader-identity.json": "1d82f47119a4a15b6f7de94bd4e96a27814ea45c7f8d7680f032d8d559d86d65"
+      },
+      "assertionCounts": {
+        "PASS": 22
+      },
+      "failedAssertions": [],
+      "gameVersion": "2.1.7b",
+      "scenario": "working-save-expanded-summoning-creature-review",
+      "loadedIdentities": {
+        "unityModManager": {
+          "version": "0.33.0.0",
+          "sha256": "63e5baf7b1738e4091b5fd17ccb738ecdb4d1dbf246061dfd55dc52835d52691"
+        },
+        "harmony12": {
+          "version": "1.2.0.1",
+          "sha256": "aa1cd48317254985d8b700cc74953477d1b40c3022ce9aa4c95ed2b8327e1292"
+        }
+      },
+      "activeMods": [
+        {
+          "id": "BagOfTricks",
+          "version": "1.16.4",
+          "dllSha256": "d03626594ece0f339aeef03ec7259684af7ddeb8b2edf41936f144848059a0e6"
+        },
+        {
+          "id": "BetterVendors",
+          "version": "2.0.8",
+          "dllSha256": "8843509852964d9016d2996a3050bfbe6f068360c4f2f6b8ff7f6440ca712009"
+        },
+        {
+          "id": "CallOfTheWild",
+          "version": "1.14.4c-2.1",
+          "dllSha256": "4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915"
+        },
+        {
+          "id": "CheatMenu",
+          "version": "1.2.3",
+          "dllSha256": "25133020b6cf2291d4b8be9b78d0abee3860f3f2b02e22c9936a1ecd94eaef6b"
+        },
+        {
+          "id": "CraftMagicItems",
+          "version": "2.1.0",
+          "dllSha256": "f7c06f32f18932e67bd8e36fa380bf593ec1e88a262c9f9ddb0812bc1d8b209a"
+        },
+        {
+          "id": "EddicKingmakerRespec",
+          "version": "1.0",
+          "dllSha256": "71be8a5f02e52b4db419e041f6a272abd4fcead11b676537c21b9e1aebb98e17"
+        },
+        {
+          "id": "KingmakerBugfixes",
+          "version": "1.3.3",
+          "dllSha256": "87888cbe4ca1b62e151560a8697bf07073dff4446a2e2bc522fac1804b63dca1"
+        },
+        {
+          "id": "KingmakerGunslinger",
+          "version": "0.0.199",
+          "dllSha256": "9f4ff492194c9d3540cdf9e33e41e98d444ca44f645e88f0a3b05dcbbca32ad6"
+        },
+        {
+          "id": "KmgLoaderCompatHarness",
+          "version": "0.1.0",
+          "dllSha256": "b4677b22eb07a2d26484b1b75ab691d96f416ef7a7701430f41ac87bbacedbd0"
+        },
+        {
+          "id": "ProperFlanking2",
+          "version": "1.2.3-2.1",
+          "dllSha256": "b12baf538f0568b51c3b0e26d8d061d0cc3ad61a18b3e63c8b008c439b8a2666"
+        },
+        {
+          "id": "RacesUnleashed",
+          "version": "1.0.11",
+          "dllSha256": "6d18168cb90ffe60931addc8ee11e42b3ef647ef0e6d4b7ce8980d44659f4cb0"
+        },
+        {
+          "id": "SkipIntro",
+          "version": "1.3.1",
+          "dllSha256": "a868a50700887f68fec6c8d0776925029c7bd2f80bb536a8419cdc639f617037"
+        },
+        {
+          "id": "TweakOrTreat",
+          "version": "1.1.0",
+          "dllSha256": "a518324e15632aba46d6c467b156a31e9afd282e9827dee3e79ad14673852b92"
+        },
+        {
+          "id": "ZFavoredClass",
+          "version": "1.3.1",
+          "dllSha256": "dcd3adf98d1a04c30d772381e7c56ce4beff35a98bcea165aff206a2f0aac26c"
+        }
+      ]
+    }
+  ]
+}

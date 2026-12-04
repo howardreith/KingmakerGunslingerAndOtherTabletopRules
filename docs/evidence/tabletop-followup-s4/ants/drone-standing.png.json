@@ -1,0 +1,28 @@
+{
+    "scale":  "1:1",
+    "crop":  [
+                 181,
+                 120,
+                 277,
+                 149
+             ],
+    "inputs":  [
+                   {
+                       "Sha256":  "bd4837b802d4c014ae0d2b4cc9a6262c098a532b8e24efc045a1c3071aaaf5ad",
+                       "filename":  "giant-ant-drone-refine-view-rear-low.png",
+                       "size":  [
+                                    640,
+                                    400
+                                ]
+                   },
+                   {
+                       "Sha256":  "710d4b3c87302d1f66d3b07a88dcf4f817ee91dacdd6ae54f9ffffb5ec496e5e",
+                       "filename":  "giant-ant-drone-refine-view-rear-low.png",
+                       "size":  [
+                                    640,
+                                    400
+                                ]
+                   }
+               ],
+    "outputSha256":  "7b9befd2b2543462ed081d8e3aa2199b20b8940f7a7bc005c2a2f0ddc5995ca1"
+}
