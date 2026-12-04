@@ -319,6 +319,8 @@
     <Compile Include="Sprint7VisualRepairTests.cs" />
     <Compile Include="..\..\src\KingmakerGunslinger\Summoning\SalamanderTailGait.cs"><Link>Summoning\SalamanderTailGait.cs</Link></Compile>
     <Compile Include="SalamanderTailGaitTests.cs" />
+    <Compile Include="BabauReadabilityTests.cs" />
+    <Compile Include="..\..\src\KingmakerGunslinger\Summoning\BabauReadabilityPolicy.cs"><Link>Summoning\BabauReadabilityPolicy.cs</Link></Compile>
     <Compile Include="RepairedBodyTests.cs" />
     <Compile Include="..\..\src\KingmakerGunslinger\RuntimeTesting\VisualRefinementReviewPolicy.cs"><Link>RuntimeTesting\VisualRefinementReviewPolicy.cs</Link></Compile>
     <Compile Include="VisualRefinementReviewTests.cs" />

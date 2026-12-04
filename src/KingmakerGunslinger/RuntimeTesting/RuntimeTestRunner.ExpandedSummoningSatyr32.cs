@@ -340,6 +340,18 @@ namespace KingmakerGunslinger.RuntimeTesting
                 foreach (int frame in ReviewSpiderSummonerCompletion(fixture, phase)) yield return frame;
                 yield break;
             }
+            if (phase == ExpandedSummoningNativeProfilePolicy.Sprint39TabletopFiveBabauBrightPhase)
+            {
+                CreateSprint32TurnHostile(fixture);
+                using (var mode = Cleanup2EnterNativeDefault(fixture, phase))
+                    foreach (int frame in ReviewTabletopS5Babau(fixture, phase, mode)) yield return frame;
+                yield break;
+            }
+            if (phase == ExpandedSummoningNativeProfilePolicy.Sprint39TabletopFiveBabauDimPhase)
+            {
+                foreach (int frame in ReviewTabletopS5Babau(fixture, phase)) yield return frame;
+                yield break;
+            }
             if (phase == ExpandedSummoningNativeProfilePolicy.Sprint39S7ModelsPhase)
             {
                 CreateSprint32TurnHostile(fixture);
