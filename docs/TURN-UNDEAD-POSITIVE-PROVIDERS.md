@@ -632,3 +632,35 @@ The agent-review controller stopped this PR after its round-26 review. R15-F2 ha
 ## Owner acceptance (2026-12-04)
 
 The owner's Pro review accepted the product changes at `6a1e0476a`. It found all seven round-26 findings resolved under owner amendment 3. The owner accepted a one-time re-pin for an ambiguous action saved by an unreleased development build. The review found the evidence sufficient and asked to finish with the existing package from producer `5e5735478cae94c2f6d1b2bb0361f3eda2adcd92`. That package's ZIP SHA-256 is `c606c60a0e287a426a219bb4c6f75e792e28716209639b811315a5302979eaee`, and the packaged DLL's SHA-256 is `4686ba5338d56fc0509de4bd4a1cc051b44b84f59c7a319901e77da99f67200d`. Both were re-hashed from the local ZIP at handoff. The R25-F1 wording above was corrected at the same review: a rejected donor's spending component cannot authorize payment, and the granting feature's sole registered native resource may corroborate pool identity. The owner's copied-save Oracle trial remains an owner check.
+
+## Tooltip and cast-name cleanup (2026-12-04)
+
+This change applies the owner-supplied patch `Simplify Turn Undead tooltips and hide its floating cast name`, prepared against `6b0613e52`, and adds review corrections.
+
+**Player-visible behavior.** Every Turn action is titled Turn Undead. Its description begins with the cost and pool, for example "Spend 1 use of Life Channel." It then gives the Will save, the 1-minute flight, the intelligent-undead repeat save, the Selective Channel rule and the absence of damage or healing. The tooltip lists no resource identifier and no contributing classes. Alternate payment routes are told apart by the pool named in the body. Casting Turn no longer draws its name above the caster, in the mouse UI (`CombatTextManager`) or the gamepad UI (`OvertipsVM`). The combat-log entry, the saving-throw text above each target, and other abilities' cast names are unchanged.
+
+**Pool names.** Known installed pools keep fixed labels, now including Life Channel. Any other pool uses its localized name, resolved as the native `LocalizedString` does: through its `Shared` chain into the current pack, including any appended pack. A missing key or template text falls back to a letters-only asset name, for example `LanternChannelResource` → "Lantern Channel". After that the text is "channel positive energy". `TurnUndeadPoolLabelPolicy` holds these engine-free rules. The domain test `turn-undead.pool-labels` shows that identifiers and symbolic names never reach the text.
+
+**Review corrections to the supplied patch.**
+- The patch read only a pool name's raw key, so shared-string names were missed. It now uses the native resolution described above.
+- Harness fixtures set `BlueprintAbilityResource.LocalizedName` to null. That field is `[NotNull]` in 2.1.7b, so they now assign an empty `LocalizedString`.
+- The patch's modified-calculator tooltip check required a `DC 10 +` formula. Since `d82f64ef5` (2026-12-02), that replaced fighter/Wisdom calculator is an acquired donor contract and shows the acquired-channel wording. The check now expects that wording, and the ordinary Cleric case still requires the Charisma formula. Master fails this launch with its own harness (baseline below). The expectation was stale before this change.
+- The Oracle probe now observes the cast name directly. It records every combat-text line drawn over the caster during the Turn cast and during a control cast of the Oracle's native Life Channel. It also checks that the product prefix is installed on both handlers.
+
+**Validation.**
+- The focused gate `scripts/Invoke-KmgGate.ps1 -Filter turn-undead` compiled production and passed 26 of 26 tests in about 25 s.
+- Development candidates were built with `Build-Local -DevelopmentPurpose turn-undead-ui-cleanup`, about 5–6 min each. Their identities are in the [build record](evidence/turn-undead/ui-cleanup-build.json).
+- The guarded owner-0.33.0 session `turn-undead-ui-cleanup` ran on producer `ea59059f4a`, package `29d4f3cb…9da7`. It passed 6 of 6 launches in 750 s, with verified restoration ([native record](evidence/turn-undead/ui-cleanup-native.json)).
+
+| Launch | Observation |
+| --- | --- |
+| Oracle | Title "Turn Undead". Text "Spend 1 use of Life Channel. …". The native selection succeeded. The cast spent 4 → 3 and rolled a DC 14 Will save. Nothing was drawn over the caster during Turn. The native control "Channel Positive Energy — Damage Undead" drew its name. The setting was All, and the prefix was present on both handlers. Revelation loss and return still governed the action. |
+| External pools | Two actions titled Turn Undead. Each charged two uses. Their tooltips named "Lantern Channel" (asset-name fallback) and "Beacon of Hope" (localized name). |
+| Warpriest menu | Two Turn Undead rows. One described Fervor and the other Warpriest Extra Channel, both "(cost can vary)" with the Wisdom formula. |
+| Moved Paladin pool | "Spend 2 uses of Harbor Mercy Charge." Lay on Hands was not named. |
+| Ordinary Cleric tooltip | The Charisma formula and "1 use of channel positive energy" were rendered. The native click spent 4 → 3 at DC 15. |
+| Modified calculator | The acquired-channel wording and "Channel Energy (cost can vary)" were rendered. The native click spent 4 → 3 at DC 17. |
+
+**Retained failures.** Session `20261204T142621Z` on producer `c92e1fa2b6` passed five of six launches. The modified-tooltip launch failed its precondition, because the copied launch ran the installed-DC step first and that step leaves the feat on the main character. The `20261201T120507Z` order is now restored. Rerun `20261204T143951Z` in that order then failed the patch-supplied formula expectation. Master baseline `20261204T145456Z` (`6b0613e52`, package `9857d366…9692`, master harness) failed the same launch with "the displayed tooltip did not show the installed progression, statistic and payment wording". Its screenshot shows "Turn Undead (Cleric)", "Channel Energy Resource [5e2bba3e]", the parenthetical progression note, and a floating "Turn Undead (Cleric)" above the caster.
+
+**Not covered.** No gamepad UI was driven. That handler's coverage is the installed-prefix check plus the shared predicate. The complete domain suite, the compatibility matrix and the owner's copied-save trial were not run. Owner visual approval of the new wording remains separate.
