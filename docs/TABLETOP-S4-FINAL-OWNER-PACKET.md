@@ -66,6 +66,10 @@ The native slot is 19 × 19 px. [All six portrait slots](https://github.com/howa
 - Screenshots support presentation only. Mechanical claims rest on the structured native observations at their recorded producers.
 - Draft predecessors #245 (icons) and #248 (Kyton face) stay open as preserved history. Close them only if you choose to.
 
+## Release
+
+The Sprint 4 work is published as [v0.0.201](https://github.com/howardreith/KingmakerGunslingerAndOtherTabletopRules/releases/tag/v0.0.201) from release commit `2e97c941d4` (PR #254). The package SHA-256 is `658b75596c5010c4dda27c134763dd02e89a6a96af9afb846aa09e5a8d28aa91` and the DLL SHA-256 is `985870136a36d963abbeb8ceaa74efb3cfaf8ff0ed0f25886120f32e829c093a`. The publisher's complete suite passed 3,279/3,279. See [the publication record](BUILD-AND-RELEASE.md#00201-publication-authorization). No deployment was performed. The visual decisions above remain open for later refinement.
+
 ## Master integration
 
 The owner approved master integration and release on 2026-12-04, after accepting #250.

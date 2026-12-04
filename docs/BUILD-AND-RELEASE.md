@@ -1,5 +1,29 @@
 # Build, package, and publish
 
+## 0.0.201 publication authorization
+
+**Published (completed).** Stable [v0.0.201](https://github.com/howardreith/KingmakerGunslingerAndOtherTabletopRules/releases/tag/v0.0.201) is Latest and not a prerelease. The tag peels to the release commit `2e97c941d4` (PR #254), which was `origin/master` when the publisher ran.
+
+- **Authorization.** On 2026-12-04 the owner accepted Kyton PR #250 through an in-thread Pro review of `81d6291a05`. The owner then wrote: "This is approved. Wait for the turn undead work to be merged and released, then merge it in and start working on merging and release your work."
+- **Integration.** PR #253 merged the verified Sprint 4 archive overlay `3dd54e0071` onto v0.0.200 (`25e46a6da2`) as `15f0d214fe`. The overlay holds the source composition `cc21edfc40` of #251, #247, #246, #249 and #250. See [the Sprint 4 owner packet](TABLETOP-S4-FINAL-OWNER-PACKET.md).
+- **Release branch.** PR #254 contains:
+  - the version metadata, changelog, release notes and the release201 validator, which seals the product to `15f0d214fe`;
+  - test-only commit `c40cb20a24`. It updates `expanded-summoning.sprint25-native-evidence-array` for the deferred Kyton recovery's third direct `JArray` write. That test also failed on the accepted Kyton source; behaviour was unchanged.
+
+  The release branch's complete suite passed 3,279/3,279 with repository validation (349 s).
+- **Gate.** The publisher's complete suite passed 3,279/3,279 with 0 failures, and the release201 validator passed.
+- **Builds.** There were two deterministic exact-reference builds against the pinned UMM 0.31.1 loader references:
+  - package SHA-256 `658b75596c5010c4dda27c134763dd02e89a6a96af9afb846aa09e5a8d28aa91`;
+  - DLL SHA-256 `985870136a36d963abbeb8ceaa74efb3cfaf8ff0ed0f25886120f32e829c093a`.
+- **Reference bundle.** `artifacts/turn-undead-positive-providers/artifacts/turn-private-input/KingmakerGunslinger-private-build-references`, as for v0.0.200.
+- **Public download test.** A fresh download of the three assets matched `SHA256SUMS.txt`.
+  - The manifest names the release commit `2e97c941d44f230c2ba2a64b60514b2167e4686d` with two deterministic builds and a validated package.
+  - The package has one `KingmakerGunslinger` root (464 files).
+  - Its `Info.json` reads 0.0.201.
+- **Native evidence.** The Sprint 4 native observations belong to their recorded development producers. They ran in disposable game copies and are listed in the owner packet. No session ran on the published bytes, and none ran on the merged master product.
+- **Timing.** The publisher run took 695 s.
+- **Installation.** No deployment was performed, and the live installation was not touched.
+
 ## 0.0.198 publication authorization
 
 **Published (completed).** Stable
