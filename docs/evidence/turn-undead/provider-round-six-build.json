@@ -1,0 +1,79 @@
+{
+  "command": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/Build-Local.ps1 -DevelopmentPurpose turn-undead-positive-providers -DevelopmentTestFilter 'turn-undead,feature-modules,loader.production-dll-references-pinned-loader,favored-class.revelation' -ReferenceBundleDir <qualified private reference bundle>",
+  "originalProducer": {
+    "commit": "ac39fd764dbcc615f2f819c499dc95db99c56c43",
+    "embeddedGitCommit": "ac39fd764dbcc615f2f819c499dc95db99c56c43",
+    "packageSha256": "2765c3a31ca7cc012f1fb60fafce8593a02b81eed4e7c01765146bea54c70ee0",
+    "dllSha256": "ce7d9e4e3b4bdbfee759b3338287da39843bbd984e94ef56da1cb32567b17f4f",
+    "compilerDllSha256": "ce7d9e4e3b4bdbfee759b3338287da39843bbd984e94ef56da1cb32567b17f4f",
+    "packagedDllSha256": "ce7d9e4e3b4bdbfee759b3338287da39843bbd984e94ef56da1cb32567b17f4f",
+    "dllMvid": "8602845e-f35e-4385-bed6-aa46549c7c57",
+    "generatedAtUtc": "2026-12-02T14:16:02.0373353Z",
+    "candidateKind": "development",
+    "purpose": "turn-undead-positive-providers",
+    "releaseQualification": false,
+    "wallSeconds": 433.8883431,
+    "exitCode": 0,
+    "developmentReceiptSha256": "7dcbdbeed52fb792d8392f6e19ca994fe81d02d7d191b41946cac488412cff72",
+    "selectedTests": {
+      "filter": "turn-undead,feature-modules,loader.production-dll-references-pinned-loader,favored-class.revelation",
+      "selected": 33,
+      "registered": 3254,
+      "failures": 0,
+      "passedNamesSha256": "382829c4026a5114638ecff3de38e18d2bb0caa6d1548b76796799ea2d353992",
+      "notApplicable": [
+        "loader.production-dll-references-pinned-loader"
+      ],
+      "logSha256": "b2a94aa3974bc122b79ac03cf1b91d7892b9172cd3a54373cec17f8e48b603e5",
+      "passed": 32,
+      "elapsedSeconds": 2.1
+    },
+    "exactDllReferenceCheck": {
+      "filter": "loader.production-dll-references-pinned-loader",
+      "selected": 1,
+      "passed": 1,
+      "failures": 0,
+      "elapsedSeconds": 0.1,
+      "validatedDllSha256": "ce7d9e4e3b4bdbfee759b3338287da39843bbd984e94ef56da1cb32567b17f4f",
+      "output": "PASS loader.production-dll-references-pinned-loader"
+    }
+  },
+  "wrapperCorrectionProducer": {
+    "commit": "70c4aa16e4c000bbdf16ac030d2468e5466ae254",
+    "embeddedGitCommit": "70c4aa16e4c000bbdf16ac030d2468e5466ae254",
+    "packageSha256": "f9296591528ffb7ca0d49df9131c7eed8a0365d9d4b6db0bcae5418948dad5cf",
+    "dllSha256": "01a59be6877654a120362f598f4d0f51dd4d1d35e9ef4249ce64579d815de8aa",
+    "compilerDllSha256": "01a59be6877654a120362f598f4d0f51dd4d1d35e9ef4249ce64579d815de8aa",
+    "packagedDllSha256": "01a59be6877654a120362f598f4d0f51dd4d1d35e9ef4249ce64579d815de8aa",
+    "dllMvid": "23380ecb-2108-41a2-9a36-59a41e368966",
+    "generatedAtUtc": "2026-12-02T14:31:37.2422568Z",
+    "candidateKind": "development",
+    "purpose": "turn-undead-positive-providers",
+    "releaseQualification": false,
+    "exitCode": 0,
+    "wallSeconds": 358.8032096,
+    "developmentReceiptSha256": "219cf7f7f1487be13cafad8bcff6e455c9e1c1b492f2186b77f5a4c63ecd30b0",
+    "selectedTests": {
+      "filter": "turn-undead,feature-modules,loader.production-dll-references-pinned-loader,favored-class.revelation",
+      "selected": 33,
+      "registered": 3254,
+      "failures": 0,
+      "passedNamesSha256": "382829c4026a5114638ecff3de38e18d2bb0caa6d1548b76796799ea2d353992",
+      "notApplicable": [
+        "loader.production-dll-references-pinned-loader"
+      ],
+      "logSha256": "5a9f9b2ac6365c66c34d2dc19291f6de70e3ce95c6da792956896fec5633214a",
+      "passed": 32,
+      "elapsedSeconds": 2.3
+    },
+    "exactDllReferenceCheck": {
+      "filter": "loader.production-dll-references-pinned-loader",
+      "selected": 1,
+      "passed": 1,
+      "failures": 0,
+      "elapsedSeconds": 0.1,
+      "validatedDllSha256": "01a59be6877654a120362f598f4d0f51dd4d1d35e9ef4249ce64579d815de8aa",
+      "output": "PASS loader.production-dll-references-pinned-loader"
+    }
+  }
+}

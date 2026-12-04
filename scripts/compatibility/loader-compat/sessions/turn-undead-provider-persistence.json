@@ -1,0 +1,222 @@
+{
+  "name": "turn-undead-provider-persistence",
+  "description": "Clean Oracle pin writer, fresh reload and saved-feat module switch; canonical registered route pin across separate processes adding and removing a lower grant alias.",
+  "ownerMods": [
+    "CallOfTheWild",
+    "RacesUnleashed",
+    "TweakOrTreat",
+    "ZFavoredClass"
+  ],
+  "fixtureSaves": [
+    "KMCS_AFTER_NORMAL_012_MODONLY.zks"
+  ],
+  "launches": [
+    {
+      "label": "oracle-write",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[turn-undead][initialize.complete]",
+          ";cotw=present"
+        ],
+        "absent": [
+          "[turn-undead][initialize.failed]",
+          "[turn-undead][publication.failed]"
+        ]
+      },
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "kmgTurnUndead",
+            "label": "write",
+            "match": "provider-pin-write",
+            "timeoutSeconds": 115,
+            "continueOnFailure": true
+          }
+        ]
+      }
+    },
+    {
+      "label": "oracle-cold",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[turn-undead][initialize.complete]",
+          ";cotw=present"
+        ],
+        "absent": [
+          "[turn-undead][initialize.failed]",
+          "[turn-undead][publication.failed]"
+        ]
+      },
+      "harness": {
+        "save": "$written:kmgturnundeadoraclepin",
+        "steps": [
+          {
+            "op": "expectLoadedFrom",
+            "match": "kmgturnundeadoraclepin"
+          },
+          {
+            "op": "kmgTurnUndead",
+            "label": "cold",
+            "match": "provider-pin-reload",
+            "timeoutSeconds": 95,
+            "continueOnFailure": true
+          },
+          {
+            "op": "ummPanel",
+            "label": "disable-offer",
+            "match": "KingmakerGunslinger",
+            "type": "Turn Undead feat",
+            "save": true,
+            "seconds": 2
+          }
+        ]
+      }
+    },
+    {
+      "label": "oracle-module-off",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[turn-undead][initialize.complete]",
+          ";cotw=present"
+        ],
+        "absent": [
+          "[turn-undead][initialize.failed]",
+          "[turn-undead][publication.failed]"
+        ]
+      },
+      "harness": {
+        "save": "$written:kmgturnundeadoraclepin",
+        "steps": [
+          {
+            "op": "expectLoadedFrom",
+            "match": "kmgturnundeadoraclepin"
+          },
+          {
+            "op": "kmgTurnUndead",
+            "label": "cold-module-off",
+            "match": "provider-pin-module-off",
+            "timeoutSeconds": 95,
+            "continueOnFailure": true
+          },
+          {
+            "op": "ummPanel",
+            "label": "restore-offer",
+            "match": "KingmakerGunslinger",
+            "type": "Turn Undead feat",
+            "save": true,
+            "seconds": 2
+          }
+        ]
+      }
+    },
+    {
+      "label": "alias-write",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[turn-undead][initialize.complete]",
+          ";cotw=present"
+        ],
+        "absent": [
+          "[turn-undead][initialize.failed]",
+          "[turn-undead][publication.failed]"
+        ]
+      },
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "kmgTurnUndead",
+            "label": "write-before-alias",
+            "match": "provider-alias-write",
+            "timeoutSeconds": 115,
+            "continueOnFailure": true
+          }
+        ]
+      }
+    },
+    {
+      "label": "alias-added",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[turn-undead][initialize.complete]",
+          ";cotw=present"
+        ],
+        "absent": [
+          "[turn-undead][initialize.failed]",
+          "[turn-undead][publication.failed]"
+        ]
+      },
+      "harness": {
+        "save": "$written:kmgturnundeadaliaspin",
+        "steps": [
+          {
+            "op": "expectLoadedFrom",
+            "match": "kmgturnundeadaliaspin"
+          },
+          {
+            "op": "kmgTurnUndead",
+            "label": "cold-added",
+            "match": "provider-alias-reload",
+            "timeoutSeconds": 95,
+            "continueOnFailure": true
+          },
+          {
+            "op": "kmgTurnUndead",
+            "label": "acquisition-permission-matrix",
+            "match": "provider-alias",
+            "timeoutSeconds": 95,
+            "continueOnFailure": true
+          }
+        ]
+      }
+    },
+    {
+      "label": "alias-removed",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[turn-undead][initialize.complete]",
+          ";cotw=present"
+        ],
+        "absent": [
+          "[turn-undead][initialize.failed]",
+          "[turn-undead][publication.failed]"
+        ]
+      },
+      "harness": {
+        "save": "$written:kmgturnundeadaliaspin",
+        "steps": [
+          {
+            "op": "expectLoadedFrom",
+            "match": "kmgturnundeadaliaspin"
+          },
+          {
+            "op": "kmgTurnUndead",
+            "label": "cold-removed",
+            "match": "provider-alias-removed",
+            "timeoutSeconds": 95,
+            "continueOnFailure": true
+          }
+        ]
+      }
+    }
+  ]
+}

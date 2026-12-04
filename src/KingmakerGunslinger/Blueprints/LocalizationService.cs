@@ -27,7 +27,7 @@ namespace KingmakerGunslinger.Blueprints
         private static readonly FieldInfo CurrentPackFastField =
             typeof(LocalizationManager).GetField("CurrentPackFast", StaticFields);
 
-        internal static LocalizedString Create(string key, string value)
+        internal static LocalizedString Create(string key, string value, ICollection<Action> undo = null)
         {
             if (string.IsNullOrWhiteSpace(key))
             {
@@ -47,8 +47,8 @@ namespace KingmakerGunslinger.Blueprints
             }
 
             int registeredPackCount = 0;
-            registeredPackCount += RegisterInPack(CurrentPackField, key, value);
-            registeredPackCount += RegisterInPack(CurrentPackFastField, key, value);
+            registeredPackCount += RegisterInPack(CurrentPackField, key, value, undo);
+            registeredPackCount += RegisterInPack(CurrentPackFastField, key, value, undo);
             if (registeredPackCount == 0)
             {
                 throw new InvalidOperationException(
@@ -108,7 +108,8 @@ namespace KingmakerGunslinger.Blueprints
         private static int RegisterInPack(
             FieldInfo packField,
             string key,
-            string value)
+            string value,
+            ICollection<Action> undo)
         {
             if (packField == null || !typeof(LocalizationPack).IsAssignableFrom(packField.FieldType))
             {
@@ -139,7 +140,9 @@ namespace KingmakerGunslinger.Blueprints
                 return 1;
             }
 
-            pack.Strings.Add(key, value);
+            var strings = pack.Strings;
+            strings.Add(key, value);
+            undo?.Add(() => strings.Remove(key));
             return 1;
         }
     }

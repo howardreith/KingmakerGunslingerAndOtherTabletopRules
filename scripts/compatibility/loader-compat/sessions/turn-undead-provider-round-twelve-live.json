@@ -1,0 +1,178 @@
+{
+  "name": "turn-undead-provider-round-twelve-live",
+  "description": "Check isolated Extra registration, the installed Oracle and payment controls, and native declaration ownership.",
+  "ownerMods": [
+    "CallOfTheWild",
+    "RacesUnleashed",
+    "TweakOrTreat",
+    "ZFavoredClass"
+  ],
+  "fixtureSaves": [
+    "KMCS_AFTER_NORMAL_012_MODONLY.zks"
+  ],
+  "launches": [
+    {
+      "label": "isolated-extra-and-provider-adjacent-controls",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[turn-undead][initialize.complete]"
+        ],
+        "absent": [
+          "[turn-undead][initialize.failed]",
+          "[turn-undead][publication.failed]"
+        ]
+      },
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "kmgTurnUndead",
+            "label": "provider-v11-private",
+            "match": "provider-v11-private",
+            "timeoutSeconds": 160,
+            "continueOnFailure": true
+          },
+          {
+            "op": "kmgTurnUndead",
+            "label": "contracts",
+            "match": "contracts",
+            "timeoutSeconds": 160,
+            "continueOnFailure": true
+          },
+          {
+            "op": "kmgTurnUndead",
+            "label": "provider-acquisition",
+            "match": "provider-acquisition",
+            "timeoutSeconds": 160,
+            "continueOnFailure": true
+          },
+          {
+            "op": "kmgTurnUndead",
+            "label": "oracle-provider",
+            "match": "oracle-provider",
+            "timeoutSeconds": 160,
+            "continueOnFailure": true
+          },
+          {
+            "op": "kmgTurnUndead",
+            "label": "provider-payments",
+            "match": "provider-payments",
+            "timeoutSeconds": 160,
+            "continueOnFailure": true
+          }
+        ]
+      }
+    },
+    {
+      "label": "rejected-required-wrapper-and-direct-owner",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[turn-undead][initialize.complete]"
+        ],
+        "absent": [
+          "[turn-undead][initialize.failed]",
+          "[turn-undead][publication.failed]"
+        ]
+      },
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "kmgTurnUndead",
+            "label": "provider-v12-rejected-wrapper",
+            "match": "provider-v12-rejected-wrapper",
+            "timeoutSeconds": 160,
+            "continueOnFailure": true
+          }
+        ]
+      }
+    },
+    {
+      "label": "replacement-after-unrelated-registered-root",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[turn-undead][initialize.complete]"
+        ],
+        "absent": [
+          "[turn-undead][initialize.failed]",
+          "[turn-undead][publication.failed]"
+        ]
+      },
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "kmgTurnUndead",
+            "label": "provider-v12-unrelated-root",
+            "match": "provider-v12-unrelated-root",
+            "timeoutSeconds": 160,
+            "continueOnFailure": true
+          }
+        ]
+      }
+    },
+    {
+      "label": "unrestricted-acquisition-in-both-directions",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[turn-undead][initialize.complete]"
+        ],
+        "absent": [
+          "[turn-undead][initialize.failed]",
+          "[turn-undead][publication.failed]"
+        ]
+      },
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "kmgTurnUndead",
+            "label": "provider-v12-unrestricted-grants",
+            "match": "provider-v12-unrestricted-grants",
+            "timeoutSeconds": 160,
+            "continueOnFailure": true
+          }
+        ]
+      }
+    },
+    {
+      "label": "explicit-versatile-channeler-permission",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[turn-undead][initialize.complete]"
+        ],
+        "absent": [
+          "[turn-undead][initialize.failed]",
+          "[turn-undead][publication.failed]"
+        ]
+      },
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "kmgTurnUndead",
+            "label": "provider-v12-versatile",
+            "match": "provider-v12-versatile",
+            "timeoutSeconds": 160,
+            "continueOnFailure": true
+          }
+        ]
+      }
+    }
+  ]
+}

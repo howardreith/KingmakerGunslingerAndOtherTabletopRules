@@ -1,0 +1,74 @@
+{
+  "name": "turn-undead-provider-round-twenty-seven-reruns",
+  "description": "Rerun the two round-27 checks whose observers failed on harness defects: the rejected spender with its own payment copy, and the original-only pair.",
+  "ownerMods": [
+    "CallOfTheWild",
+    "RacesUnleashed",
+    "TweakOrTreat",
+    "ZFavoredClass"
+  ],
+  "fixtureSaves": [
+    "Manual_3_kmgturnunlistedheal.zks",
+    "KMCS_AFTER_NORMAL_012_MODONLY.zks"
+  ],
+  "launches": [
+    {
+      "label": "rejected-non-spending-harm-component",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[turn-undead][initialize.complete]"
+        ],
+        "absent": [
+          "[turn-undead][initialize.failed]",
+          "[turn-undead][publication.failed]"
+        ]
+      },
+      "harness": {
+        "save": "Manual_3_kmgturnunlistedheal.zks",
+        "steps": [
+          {
+            "op": "expectLoadedFrom",
+            "match": "kmgturnunlistedheal"
+          },
+          {
+            "op": "kmgTurnUndead",
+            "label": "provider-v27-unlisted-rejected-spender",
+            "match": "provider-v27-unlisted-rejected-spender",
+            "timeoutSeconds": 160,
+            "continueOnFailure": true
+          }
+        ]
+      }
+    },
+    {
+      "label": "original-pair-without-secondary-registration",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[turn-undead][initialize.complete]"
+        ],
+        "absent": [
+          "[turn-undead][initialize.failed]",
+          "[turn-undead][publication.failed]"
+        ]
+      },
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "kmgTurnUndead",
+            "label": "provider-v27-unlisted-original-only-pair",
+            "match": "provider-v27-unlisted-original-only-pair",
+            "timeoutSeconds": 160,
+            "continueOnFailure": true
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,404 @@
+{
+  "schema": "kmg.turn-undead.provider-contract-boundary.v1",
+  "round27CandidateSave": {
+    "filename": "Manual_25_kmgturnv1candidates.zks",
+    "sha256": "33b59347d3bee51beb30593bbc4bde2f36f80c69238939fbad8b2a0458865508",
+    "Format": "verified-acquisitions-v1",
+    "CapabilityPairs": "",
+    "WrapperPairs": "$KMG_TurnUndead_ArchivedPair_a7e9503d633a4299a55bbc2f7939f005.a7e9503d633a4299a55bbc2f7939f007.a7e9503d633a4299a55bbc2f7939f009.a7e9503d633a4299a55bbc2f7939f008.a7e9503d633a4299a55bbc2f7939f00a.a7e9503d633a4299a55bbc2f7939f006,$KMG_TurnUndead_ArchivedPair_a7e9503d633a4299a55bbc2f7939f005.a7e9503d633a4299a55bbc2f7939f00b.581a2559e9b1495db97e9ff0839fb205.a7e9503d633a4299a55bbc2f7939f008.a7e9503d633a4299a55bbc2f7939f00a.a7e9503d633a4299a55bbc2f7939f006",
+    "VerifiedWrapperPairs": null
+  },
+  "upgradedSave": {
+    "filename": "Manual_30_kmgturnv1upgraded.zks",
+    "sha256": "2de90257a3a79be33bd1020f8a67186ac14952fc9a99d65fa89320b3bd1a3618",
+    "Format": "verified-acquisitions-v1",
+    "CapabilityPairs": "",
+    "WrapperPairs": null,
+    "VerifiedWrapperPairs": ""
+  },
+  "inputs": {
+    "Manual_24_kmgturnthirdoldpin.zks": "32e72fe937a09bc6a62d14939ee1816693d2d1eb5340a87942f7b1dd0388077a",
+    "Manual_26_kmgturnarchivepair.zks": "ed58ac9a59e521810f5c46103ba10f457bebe174919a83eac9d1c7e9e8084cb1",
+    "Manual_29_kmgturnv1candidates.zks": "33b59347d3bee51beb30593bbc4bde2f36f80c69238939fbad8b2a0458865508"
+  },
+  "runs": [
+    {
+      "run": "20261204T110329Z-owner-0.33.0-turn-undead-provider-round-twenty-nine-writer",
+      "sessionReceiptSha256": "b88917897910b3180e08851a68b4ebc7f67fe7a488f9899f15c9a0b3d7dda0f7",
+      "status": "PASS",
+      "producerCommit": "70e670eb14d920cd2f5852fd002e339680e80955",
+      "packageSha256": "dabe398d9053db631c3674816de74402f258378f0d1aa5da3f79a0aee58d40e5",
+      "productDllSha256": "2df45e825b15534fd89050aeee4900baff6484a3a0510d8b3557a786dac56bab",
+      "harnessDllSha256": "8da90336a28d2cd81a39074760abcf2fda3bb2171a65404d63d1218e310a18b1",
+      "loader": "owner-0.33.0",
+      "loaderDllSha256": "63e5baf7b1738e4091b5fd17ccb738ecdb4d1dbf246061dfd55dc52835d52691",
+      "mods": {
+        "CallOfTheWild": "4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915",
+        "RacesUnleashed": "6d18168cb90ffe60931addc8ee11e42b3ef647ef0e6d4b7ce8980d44659f4cb0",
+        "TweakOrTreat": "a518324e15632aba46d6c467b156a31e9afd282e9827dee3e79ad14673852b92",
+        "ZFavoredClass": "dcd3adf98d1a04c30d772381e7c56ce4beff35a98bcea165aff206a2f0aac26c"
+      },
+      "hostRestoration": {
+        "transactionSucceeded": true,
+        "settingsRestored": true,
+        "settingsReadback": "verified",
+        "settingsReadbackSha256": "5ffd592266de96ee065718826ba5667ec0da59412daa69e50c03486839fc6b38",
+        "settingsBackupSha256": "5ffd592266de96ee065718826ba5667ec0da59412daa69e50c03486839fc6b38",
+        "ownerInstallUnchanged": true,
+        "ownerSavesUnchanged": true,
+        "ownerSaveFiles": 95
+      },
+      "launches": [
+        {
+          "warnings": [
+            {
+              "line": 9017,
+              "message": "[KingmakerGunslinger] [KMG][KingmakerGunslinger][0.0.199-turn-undead][WARN][turn-undead][provider.counterpart-ambiguous] a7e9503d633a4299a55bbc2f7939f008: competing harm donors a7e9503d633a4299a55bbc2f7939f007,a7e9503d633a4299a55bbc2f7939f00b. Register the exact counterparts to share a Turn action."
+            }
+          ],
+          "fixtureStartupExceptions": [],
+          "engineLoadExceptions": [],
+          "archivedFormRegistrationLines": {"6a1a2f6d5e5b0245b28c70388dfc9c8f": [12335], "43d7460be504da6e6b57be3ce0d7b156": [12425], "7dd13a23b8092c25f7a8cebba22d38f6": [12561]},
+          "initializationLogLine": 14590,
+          "archivedPairsRestored": [
+            "[KingmakerGunslinger] [KMG][KingmakerGunslinger][0.0.199-turn-undead][INFO][turn-undead][provider.archived-pair-restored] harm=a7e9503d633a4299a55bbc2f7939f007;heal=a7e9503d633a4299a55bbc2f7939f008;pool=a7e9503d633a4299a55bbc2f7939f006;scope=Wrapper"
+          ],
+          "archivedPairsAmbiguous": [],
+          "launch": "01-write-both-v1-candidate-keys",
+          "pid": 72324,
+          "seconds": 119,
+          "verdict": "PASS",
+          "fixture": "Manual_24_kmgturnthirdoldpin.zks",
+          "receiptSha256": "c823de245f0026735def62753c628def3fffd16899aa2bab2a8bdbfa67ca5a40",
+          "harnessFailure": null,
+          "launchIsolationRestored": true,
+          "steps": [
+            {
+              "label": "provider-v29-write-v1-candidates",
+              "mode": "provider-v29-write-v1-candidates",
+              "status": "Done",
+              "failure": null,
+              "probeIsolationRestored": true,
+              "cleanupFailures": [],
+              "observation": {
+                "roundEightWrite": {
+                  "slot11": {
+                    "raw": "43d7460be504da6e6b57be3ce0d7b156",
+                    "resolved": "43d7460be504da6e6b57be3ce0d7b156",
+                    "origin": "a7e9503d633a4299a55bbc2f7939f00a",
+                    "onLiveOriginalWrapper": true,
+                    "available": true
+                  },
+                  "slot12": {
+                    "raw": "7dd13a23b8092c25f7a8cebba22d38f6",
+                    "resolved": "7dd13a23b8092c25f7a8cebba22d38f6",
+                    "origin": "a7e9503d633a4299a55bbc2f7939f00a",
+                    "onLiveOriginalWrapper": true,
+                    "available": false
+                  },
+                  "recognition": [
+                    {
+                      "harm": "a7e9503d633a4299a55bbc2f7939f007",
+                      "harmOrigin": "a7e9503d633a4299a55bbc2f7939f009",
+                      "heal": "a7e9503d633a4299a55bbc2f7939f008",
+                      "healOrigin": "a7e9503d633a4299a55bbc2f7939f00a",
+                      "scope": "Wrapper"
+                    },
+                    {
+                      "harm": "a7e9503d633a4299a55bbc2f7939f00b",
+                      "harmOrigin": "581a2559e9b1495db97e9ff0839fb205",
+                      "heal": "a7e9503d633a4299a55bbc2f7939f008",
+                      "healOrigin": "a7e9503d633a4299a55bbc2f7939f00a",
+                      "scope": "None"
+                    }
+                  ],
+                  "uses": 3,
+                  "thirdPermissionBeforeSave": false,
+                  "originalHarmRequirementBeforeSave": true,
+                  "nativeSaveMode": "Pause",
+                  "nativeSaveAllowed": true,
+                  "saveFinished": true,
+                  "saveFilePresent": true,
+                  "pauseRestored": true
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "harnessSourceCommit": "5e5735478cae94c2f6d1b2bb0361f3eda2adcd92"
+    },
+    {
+      "run": "20261204T111204Z-owner-0.33.0-turn-undead-provider-round-twenty-nine-checks",
+      "sessionReceiptSha256": "bb61f5556680639aa0898ac0a67ce53ef9fb3b7436ae1f7f45e2b3c024b471fd",
+      "status": "FAIL",
+      "producerCommit": "5e5735478cae94c2f6d1b2bb0361f3eda2adcd92",
+      "packageSha256": "c606c60a0e287a426a219bb4c6f75e792e28716209639b811315a5302979eaee",
+      "productDllSha256": "4686ba5338d56fc0509de4bd4a1cc051b44b84f59c7a319901e77da99f67200d",
+      "harnessDllSha256": "8da90336a28d2cd81a39074760abcf2fda3bb2171a65404d63d1218e310a18b1",
+      "loader": "owner-0.33.0",
+      "loaderDllSha256": "63e5baf7b1738e4091b5fd17ccb738ecdb4d1dbf246061dfd55dc52835d52691",
+      "mods": {
+        "CallOfTheWild": "4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915",
+        "RacesUnleashed": "6d18168cb90ffe60931addc8ee11e42b3ef647ef0e6d4b7ce8980d44659f4cb0",
+        "TweakOrTreat": "a518324e15632aba46d6c467b156a31e9afd282e9827dee3e79ad14673852b92",
+        "ZFavoredClass": "dcd3adf98d1a04c30d772381e7c56ce4beff35a98bcea165aff206a2f0aac26c"
+      },
+      "hostRestoration": {
+        "transactionSucceeded": true,
+        "settingsRestored": true,
+        "settingsReadback": "verified",
+        "settingsReadbackSha256": "5ffd592266de96ee065718826ba5667ec0da59412daa69e50c03486839fc6b38",
+        "settingsBackupSha256": "5ffd592266de96ee065718826ba5667ec0da59412daa69e50c03486839fc6b38",
+        "ownerInstallUnchanged": true,
+        "ownerSavesUnchanged": true,
+        "ownerSaveFiles": 95
+      },
+      "launches": [
+        {
+          "warnings": [
+            {
+              "line": 9017,
+              "message": "[KingmakerGunslinger] [KMG][KingmakerGunslinger][0.0.199-turn-undead][WARN][turn-undead][provider.counterpart-ambiguous] a7e9503d633a4299a55bbc2f7939f008: competing harm donors a7e9503d633a4299a55bbc2f7939f007,a7e9503d633a4299a55bbc2f7939f00b. Register the exact counterparts to share a Turn action."
+            }
+          ],
+          "fixtureStartupExceptions": [],
+          "engineLoadExceptions": [],
+          "archivedFormRegistrationLines": {"6a1a2f6d5e5b0245b28c70388dfc9c8f": [12335], "43d7460be504da6e6b57be3ce0d7b156": [12425], "7dd13a23b8092c25f7a8cebba22d38f6": [12561]},
+          "initializationLogLine": 14590,
+          "archivedPairsRestored": [],
+          "archivedPairsAmbiguous": [],
+          "launch": "01-upgrade-v1-candidates-after-original-wrapper-move",
+          "pid": 61584,
+          "seconds": 147,
+          "verdict": "PASS",
+          "fixture": "Manual_29_kmgturnv1candidates.zks",
+          "receiptSha256": "e683e669029e03e9a28aa3bf4095a8311dea3da1cc37885a9fa59e10936ae9be",
+          "harnessFailure": null,
+          "launchIsolationRestored": true,
+          "steps": [
+            {
+              "label": "provider-v29-upgrade-v1-candidates",
+              "mode": "provider-v29-upgrade-v1-candidates",
+              "status": "Done",
+              "failure": null,
+              "probeIsolationRestored": true,
+              "cleanupFailures": [],
+              "observation": {
+                "roundEightRead": {
+                  "slot11": {
+                    "raw": "43d7460be504da6e6b57be3ce0d7b156",
+                    "resolved": "43d7460be504da6e6b57be3ce0d7b156",
+                    "origin": "a7e9503d633a4299a55bbc2f7939f00a",
+                    "onLiveOriginalWrapper": true,
+                    "available": false
+                  },
+                  "slot12": {
+                    "raw": "7dd13a23b8092c25f7a8cebba22d38f6",
+                    "resolved": "7dd13a23b8092c25f7a8cebba22d38f6",
+                    "origin": "a7e9503d633a4299a55bbc2f7939f00a",
+                    "onLiveOriginalWrapper": true,
+                    "available": false
+                  },
+                  "recognition": [
+                    {
+                      "harm": "a7e9503d633a4299a55bbc2f7939f007",
+                      "harmOrigin": "e9cd4baeabcf41f986ab55ab9638537f",
+                      "heal": "a7e9503d633a4299a55bbc2f7939f008",
+                      "healOrigin": "a7e9503d633a4299a55bbc2f7939f00a",
+                      "scope": "None"
+                    },
+                    {
+                      "harm": "a7e9503d633a4299a55bbc2f7939f00b",
+                      "harmOrigin": "581a2559e9b1495db97e9ff0839fb205",
+                      "heal": "a7e9503d633a4299a55bbc2f7939f008",
+                      "healOrigin": "a7e9503d633a4299a55bbc2f7939f00a",
+                      "scope": "None"
+                    }
+                  ],
+                  "uses": 3,
+                  "swappedPermissions": true,
+                  "savedFormat": "verified-acquisitions-v1",
+                  "savedCapabilityPairs": "",
+                  "savedWrapperPairs": "$KMG_TurnUndead_ArchivedPair_a7e9503d633a4299a55bbc2f7939f005.a7e9503d633a4299a55bbc2f7939f007.a7e9503d633a4299a55bbc2f7939f009.a7e9503d633a4299a55bbc2f7939f008.a7e9503d633a4299a55bbc2f7939f00a.a7e9503d633a4299a55bbc2f7939f006,$KMG_TurnUndead_ArchivedPair_a7e9503d633a4299a55bbc2f7939f005.a7e9503d633a4299a55bbc2f7939f00b.581a2559e9b1495db97e9ff0839fb205.a7e9503d633a4299a55bbc2f7939f008.a7e9503d633a4299a55bbc2f7939f00a.a7e9503d633a4299a55bbc2f7939f006",
+                  "originalHarmWrapper": "e9cd4baeabcf41f986ab55ab9638537f",
+                  "independentThirdWrapper": "581a2559e9b1495db97e9ff0839fb205",
+                  "upgradingV1Candidates": true,
+                  "thirdPermissionAtLoad": false,
+                  "originalHarmRequirementAtLoad": true,
+                  "harmWrapperLearned": true,
+                  "thirdDirectLearned": true,
+                  "choicesAtLoad": [
+                    {
+                      "ability": "384581c5e03f0337803df6088ba04948",
+                      "name": "Turn Undead (Oracle Channel, Turn Channel Fixture_a7e9503d633a4299a55bbc2f7939f006 [a7e9503d], variable cost)",
+                      "available": true,
+                      "pool": "a7e9503d633a4299a55bbc2f7939f006",
+                      "wrapper": "e9cd4baeabcf41f986ab55ab9638537f",
+                      "wrapperSlotIndex": 0
+                    },
+                    {
+                      "ability": "5fc59c89d2fcc09369567d86005b7d93",
+                      "name": "Turn Undead (Oracle Channel, Turn Channel Fixture_a7e9503d633a4299a55bbc2f7939f006 [a7e9503d], 1 use)",
+                      "available": true,
+                      "pool": "a7e9503d633a4299a55bbc2f7939f006",
+                      "wrapper": "a7e9503d633a4299a55bbc2f7939f00a",
+                      "wrapperSlotIndex": 0
+                    }
+                  ],
+                  "nativeSaveMode": "Pause",
+                  "nativeSaveAllowed": true,
+                  "saveFinished": true,
+                  "saveFilePresent": true,
+                  "oldThirdChildDenied": {"ability": "7dd13a23b8092c25f7a8cebba22d38f6", "available": false, "before": 3, "after": 3, "command": "Fail", "saves": []},
+                  "thirdDirectDenied": {"ability": "bb749282a818491d0bdb8abf900a4082", "available": false, "before": 3, "after": 3, "command": "Fail", "saves": []},
+                  "ambiguousOldHealChildUnavailable": {"ability": "43d7460be504da6e6b57be3ce0d7b156", "available": false, "before": 3, "after": 3, "command": "Fail", "saves": []},
+                  "currentHealCast": {
+                    "ability": "5fc59c89d2fcc09369567d86005b7d93",
+                    "command": "Success",
+                    "before": 3,
+                    "after": 2,
+                    "saves": [
+                      {
+                        "unit": "4507926d-bad1-488e-b03a-ba611f21bdab",
+                        "type": "Will",
+                        "dc": 16,
+                        "natural": 14,
+                        "total": 17,
+                        "passed": true,
+                        "sourceAbility": "5fc59c89d2fcc09369567d86005b7d93",
+                        "reason": "context",
+                        "seq": 3,
+                        "what": "save",
+                        "gameSeconds": 43251.39
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "launch": "02-cold-rewritten-archived-owner",
+          "pid": 53748,
+          "seconds": 23,
+          "verdict": "FAIL",
+          "problems": ["no in-process loader identity was recorded", "no harness result", "no loader log was captured for expectLog"],
+          "launchReceiptSha256": "3422a7402304c7621a9a4d739e7c63f0ce0fb7ec1e2ca4f1213b745e16329bc5",
+          "launchIsolationRestored": null,
+          "steps": [],
+          "startupCrashLogSha256": "933a1395f4e3cbe07a30e85c80fb592469e46fc9d7ff0e5bb42098e3f5a73ccf"
+        }
+      ],
+      "harnessSourceCommit": "5e5735478cae94c2f6d1b2bb0361f3eda2adcd92"
+    },
+    {
+      "run": "20261204T111552Z-owner-0.33.0-turn-undead-provider-round-twenty-nine-control-replay",
+      "sessionReceiptSha256": "f6d55fac2de78639d87c21c151e0ef71ae5f6d20ac5514897379428bab1bdbb6",
+      "status": "PASS",
+      "producerCommit": "5e5735478cae94c2f6d1b2bb0361f3eda2adcd92",
+      "packageSha256": "c606c60a0e287a426a219bb4c6f75e792e28716209639b811315a5302979eaee",
+      "productDllSha256": "4686ba5338d56fc0509de4bd4a1cc051b44b84f59c7a319901e77da99f67200d",
+      "harnessDllSha256": "8da90336a28d2cd81a39074760abcf2fda3bb2171a65404d63d1218e310a18b1",
+      "loader": "owner-0.33.0",
+      "loaderDllSha256": "63e5baf7b1738e4091b5fd17ccb738ecdb4d1dbf246061dfd55dc52835d52691",
+      "mods": {
+        "CallOfTheWild": "4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915",
+        "RacesUnleashed": "6d18168cb90ffe60931addc8ee11e42b3ef647ef0e6d4b7ce8980d44659f4cb0",
+        "TweakOrTreat": "a518324e15632aba46d6c467b156a31e9afd282e9827dee3e79ad14673852b92",
+        "ZFavoredClass": "dcd3adf98d1a04c30d772381e7c56ce4beff35a98bcea165aff206a2f0aac26c"
+      },
+      "hostRestoration": {
+        "transactionSucceeded": true,
+        "settingsRestored": true,
+        "settingsReadback": "verified",
+        "settingsReadbackSha256": "5ffd592266de96ee065718826ba5667ec0da59412daa69e50c03486839fc6b38",
+        "settingsBackupSha256": "5ffd592266de96ee065718826ba5667ec0da59412daa69e50c03486839fc6b38",
+        "ownerInstallUnchanged": true,
+        "ownerSavesUnchanged": true,
+        "ownerSaveFiles": 95
+      },
+      "launches": [
+        {
+          "warnings": [
+            {
+              "line": 9017,
+              "message": "[KingmakerGunslinger] [KMG][KingmakerGunslinger][0.0.199-turn-undead][WARN][turn-undead][provider.counterpart-ambiguous] a7e9503d633a4299a55bbc2f7939f008: competing harm donors a7e9503d633a4299a55bbc2f7939f007,a7e9503d633a4299a55bbc2f7939f00b. Register the exact counterparts to share a Turn action."
+            },
+            {
+              "line": 9018,
+              "message": "[KingmakerGunslinger] [KMG][KingmakerGunslinger][0.0.199-turn-undead][WARN][turn-undead][provider.unsupported] source=a7e9503d633a4299a55bbc2f7939f005;channel=a7e9503d633a4299a55bbc2f7939f007; InvalidOperationException: The declaration has no verified grant of this donor or a live wrapper."
+            }
+          ],
+          "fixtureStartupExceptions": [],
+          "engineLoadExceptions": [],
+          "archivedFormRegistrationLines": {"6a1a2f6d5e5b0245b28c70388dfc9c8f": [12609], "43d7460be504da6e6b57be3ce0d7b156": [12654], "7dd13a23b8092c25f7a8cebba22d38f6": [12381]},
+          "initializationLogLine": 14501,
+          "archivedPairsRestored": [
+            "[KingmakerGunslinger] [KMG][KingmakerGunslinger][0.0.199-turn-undead][INFO][turn-undead][provider.archived-pair-restored] harm=a7e9503d633a4299a55bbc2f7939f007;heal=a7e9503d633a4299a55bbc2f7939f008;pool=a7e9503d633a4299a55bbc2f7939f006;scope=Capability"
+          ],
+          "archivedPairsAmbiguous": [],
+          "launch": "01-cold-rewritten-archived-owner",
+          "pid": 72388,
+          "seconds": 139,
+          "verdict": "PASS",
+          "fixture": "Manual_26_kmgturnarchivepair.zks",
+          "receiptSha256": "233d2fc1a45da5c3987cdcb4f2c7a93347aa96fb5f96ae48500167104c6cb039",
+          "harnessFailure": null,
+          "launchIsolationRestored": true,
+          "steps": [
+            {
+              "label": "provider-v26-unlisted-rewritten-read",
+              "mode": "provider-v26-unlisted-rewritten-read",
+              "status": "Done",
+              "failure": null,
+              "probeIsolationRestored": true,
+              "cleanupFailures": [],
+              "observation": {
+                "roundEightRead": {
+                  "pin": "43d7460be504da6e6b57be3ce0d7b156",
+                  "originalHarmAcquired": false,
+                  "uses": 2,
+                  "choices": [
+                    {
+                      "ability": "43d7460be504da6e6b57be3ce0d7b156",
+                      "name": "Turn Undead (Saved Positive Channel, Turn Channel Fixture_a7e9503d633a4299a55bbc2f7939f006 [a7e9503d], variable cost)",
+                      "available": true,
+                      "pool": "a7e9503d633a4299a55bbc2f7939f006",
+                      "wrapper": "a7e9503d633a4299a55bbc2f7939f00a",
+                      "wrapperSlotIndex": 0
+                    }
+                  ],
+                  "cast": {
+                    "ability": "43d7460be504da6e6b57be3ce0d7b156",
+                    "command": "Success",
+                    "before": 2,
+                    "after": 1,
+                    "saves": [
+                      {
+                        "unit": "f32daed2-39cf-46c1-81a5-41bde64c9197",
+                        "type": "Will",
+                        "dc": 16,
+                        "natural": 8,
+                        "total": 11,
+                        "passed": false,
+                        "sourceAbility": "43d7460be504da6e6b57be3ce0d7b156",
+                        "reason": "context",
+                        "seq": 1,
+                        "what": "save",
+                        "gameSeconds": 43241.64
+                      }
+                    ]
+                  },
+                  "hiddenHealDenied": {"ability": "43d7460be504da6e6b57be3ce0d7b156", "available": false, "before": 1, "after": 1, "command": "Fail", "saves": []}
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "harnessSourceCommit": "5e5735478cae94c2f6d1b2bb0361f3eda2adcd92"
+    }
+  ]
+}

@@ -1,0 +1,110 @@
+{
+  "name": "turn-undead-provider-round-twenty-four-slot-rebind",
+  "description": "Check the retired independent slot across exact wrapper fact replacement and the adjacent active archived pins on the final candidate.",
+  "ownerMods": [
+    "CallOfTheWild",
+    "RacesUnleashed",
+    "TweakOrTreat",
+    "ZFavoredClass"
+  ],
+  "fixtureSaves": [
+    "Manual_24_kmgturnthirdoldpin.zks",
+    "Manual_3_kmgturnunlistedheal.zks",
+    "Manual_22_kmgturnsecondaryactive.zks"
+  ],
+  "launches": [
+    {
+      "label": "prior-independent-child-keeps-own-permission",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[turn-undead][initialize.complete]"
+        ],
+        "absent": [
+          "[turn-undead][initialize.failed]",
+          "[turn-undead][publication.failed]"
+        ]
+      },
+      "harness": {
+        "save": "Manual_24_kmgturnthirdoldpin.zks",
+        "steps": [
+          {
+            "op": "expectLoadedFrom",
+            "match": "kmgturnthirdoldpin"
+          },
+          {
+            "op": "kmgTurnUndead",
+            "label": "provider-v24-unlisted-third-pin-read",
+            "match": "provider-v24-unlisted-third-pin-read",
+            "timeoutSeconds": 160,
+            "continueOnFailure": true
+          }
+        ]
+      }
+    },
+    {
+      "label": "donor-named-heal-survives-rejected-harm",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[turn-undead][initialize.complete]"
+        ],
+        "absent": [
+          "[turn-undead][initialize.failed]",
+          "[turn-undead][publication.failed]"
+        ]
+      },
+      "harness": {
+        "save": "Manual_3_kmgturnunlistedheal.zks",
+        "steps": [
+          {
+            "op": "expectLoadedFrom",
+            "match": "kmgturnunlistedheal"
+          },
+          {
+            "op": "kmgTurnUndead",
+            "label": "provider-v24-unlisted-rejected-harm-donor-named-heal-read",
+            "match": "provider-v24-unlisted-rejected-harm-donor-named-heal-read",
+            "timeoutSeconds": 160,
+            "continueOnFailure": true
+          }
+        ]
+      }
+    },
+    {
+      "label": "exact-secondary-grant-remains-native-on-cold",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[turn-undead][initialize.complete]"
+        ],
+        "absent": [
+          "[turn-undead][initialize.failed]",
+          "[turn-undead][publication.failed]"
+        ]
+      },
+      "harness": {
+        "save": "Manual_22_kmgturnsecondaryactive.zks",
+        "steps": [
+          {
+            "op": "expectLoadedFrom",
+            "match": "kmgturnsecondaryactive"
+          },
+          {
+            "op": "kmgTurnUndead",
+            "label": "provider-v22-unlisted-api-secondary-direct-heal-read",
+            "match": "provider-v22-unlisted-api-secondary-direct-heal-read",
+            "timeoutSeconds": 160,
+            "continueOnFailure": true
+          }
+        ]
+      }
+    }
+  ]
+}

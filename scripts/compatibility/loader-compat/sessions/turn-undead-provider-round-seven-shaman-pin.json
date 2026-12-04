@@ -1,0 +1,46 @@
+{
+  "name": "turn-undead-provider-round-seven-shaman-pin",
+  "description": "Cold-load the prior producer's exact Shaman heal-wrapper pin when an independently gated registry donor shares its registry fields.",
+  "ownerMods": [
+    "CallOfTheWild",
+    "RacesUnleashed",
+    "TweakOrTreat",
+    "ZFavoredClass"
+  ],
+  "fixtureSaves": [
+    "Manual_1_kmgturnshamanhealpin.zks"
+  ],
+  "launches": [
+    {
+      "label": "shaman-heal-child-with-third-donor",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[turn-undead][initialize.complete]"
+        ],
+        "absent": [
+          "[turn-undead][initialize.failed]",
+          "[turn-undead][publication.failed]"
+        ]
+      },
+      "harness": {
+        "save": "Manual_1_kmgturnshamanhealpin.zks",
+        "steps": [
+          {
+            "op": "expectLoadedFrom",
+            "match": "kmgturnshamanhealpin"
+          },
+          {
+            "op": "kmgTurnUndead",
+            "label": "provider-shaman-heal-pin-third",
+            "match": "provider-shaman-heal-pin-third",
+            "timeoutSeconds": 150,
+            "continueOnFailure": true
+          }
+        ]
+      }
+    }
+  ]
+}

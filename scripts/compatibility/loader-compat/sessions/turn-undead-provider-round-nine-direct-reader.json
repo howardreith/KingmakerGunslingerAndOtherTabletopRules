@@ -1,0 +1,41 @@
+{
+  "name": "turn-undead-provider-round-nine-direct-reader",
+  "description": "Cold-read the old stock heal direct with a foreign blueprint at the released ID.",
+  "ownerMods": [],
+  "fixtureSaves": [
+    "Manual_1_kmgturnlegacyhealdirect.zks"
+  ],
+  "launches": [
+    {
+      "label": "archived-heal-direct-with-released-collision",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[turn-undead][initialize.complete]"
+        ],
+        "absent": [
+          "[turn-undead][initialize.failed]",
+          "[turn-undead][publication.failed]"
+        ]
+      },
+      "harness": {
+        "save": "Manual_1_kmgturnlegacyhealdirect.zks",
+        "steps": [
+          {
+            "op": "expectLoadedFrom",
+            "match": "kmgturnlegacyhealdirect"
+          },
+          {
+            "op": "kmgTurnUndead",
+            "label": "provider-v9-collision-legacy-direct-read",
+            "match": "provider-v9-collision-legacy-direct-read",
+            "timeoutSeconds": 160,
+            "continueOnFailure": true
+          }
+        ]
+      }
+    }
+  ]
+}

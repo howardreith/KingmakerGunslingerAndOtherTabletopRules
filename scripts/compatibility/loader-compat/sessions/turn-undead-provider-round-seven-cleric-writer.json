@@ -1,0 +1,37 @@
+{
+  "name": "turn-undead-provider-round-seven-cleric-writer",
+  "description": "Record a prior-producer native Turn pin in a disposable save before adding any alternate provider.",
+  "ownerMods": [],
+  "fixtureSaves": [
+    "KMCS_AFTER_NORMAL_012_MODONLY.zks"
+  ],
+  "launches": [
+    {
+      "label": "cleric-pair-pin-writer",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[turn-undead][initialize.complete]"
+        ],
+        "absent": [
+          "[turn-undead][initialize.failed]",
+          "[turn-undead][publication.failed]"
+        ]
+      },
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "kmgTurnUndead",
+            "label": "provider-cleric-direct-pin-write",
+            "match": "provider-cleric-direct-pin-write",
+            "timeoutSeconds": 145,
+            "continueOnFailure": true
+          }
+        ]
+      }
+    }
+  ]
+}

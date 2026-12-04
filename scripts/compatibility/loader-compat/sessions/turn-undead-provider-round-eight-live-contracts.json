@@ -1,0 +1,117 @@
+{
+  "name": "turn-undead-provider-round-eight-live-contracts",
+  "description": "Exercise ownership, localized fallback, installed routes, native feat selection, and applicable payment.",
+  "ownerMods": [
+    "CallOfTheWild",
+    "RacesUnleashed",
+    "TweakOrTreat",
+    "ZFavoredClass"
+  ],
+  "fixtureSaves": [
+    "KMCS_AFTER_NORMAL_012_MODONLY.zks"
+  ],
+  "launches": [
+    {
+      "label": "ownership-and-native-oracle",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[turn-undead][initialize.complete]"
+        ],
+        "absent": [
+          "[turn-undead][initialize.failed]",
+          "[turn-undead][publication.failed]"
+        ]
+      },
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "kmgTurnUndead",
+            "label": "provider-v8-wrapper-ownership",
+            "match": "provider-v8-wrapper-ownership",
+            "timeoutSeconds": 170,
+            "continueOnFailure": true
+          }
+        ]
+      }
+    },
+    {
+      "label": "copied-packs-and-installed-paths",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[turn-undead][initialize.complete]"
+        ],
+        "absent": [
+          "[turn-undead][initialize.failed]",
+          "[turn-undead][publication.failed]"
+        ]
+      },
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "kmgTurnUndead",
+            "label": "provider-v8-base-text",
+            "match": "provider-v8-base-text",
+            "timeoutSeconds": 170,
+            "continueOnFailure": true
+          },
+          {
+            "op": "kmgTurnUndead",
+            "label": "contracts",
+            "match": "contracts",
+            "timeoutSeconds": 170,
+            "continueOnFailure": true
+          },
+          {
+            "op": "kmgTurnUndead",
+            "label": "provider-acquisition",
+            "match": "provider-acquisition",
+            "timeoutSeconds": 170,
+            "continueOnFailure": true
+          },
+          {
+            "op": "kmgTurnUndead",
+            "label": "oracle-provider",
+            "match": "oracle-provider",
+            "timeoutSeconds": 170,
+            "continueOnFailure": true
+          }
+        ]
+      }
+    },
+    {
+      "label": "price-and-captured-save",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[turn-undead][initialize.complete]"
+        ],
+        "absent": [
+          "[turn-undead][initialize.failed]",
+          "[turn-undead][publication.failed]"
+        ]
+      },
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "kmgTurnUndead",
+            "label": "provider-affordable-aliases",
+            "match": "provider-affordable-aliases",
+            "timeoutSeconds": 170,
+            "continueOnFailure": true
+          }
+        ]
+      }
+    }
+  ]
+}

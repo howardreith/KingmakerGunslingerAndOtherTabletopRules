@@ -1,0 +1,184 @@
+{
+  "name": "turn-undead-provider-round-seven-native",
+  "description": "Bounded ordinary-form collision, pack rollback, provider identity, and acquired heal-wrapper controls.",
+  "ownerMods": [
+    "CallOfTheWild",
+    "RacesUnleashed",
+    "TweakOrTreat",
+    "ZFavoredClass"
+  ],
+  "fixtureSaves": [
+    "KMCS_AFTER_NORMAL_012_MODONLY.zks"
+  ],
+  "launches": [
+    {
+      "label": "foreign-ability-occupant",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[turn-undead][initialize.complete]"
+        ],
+        "absent": [
+          "[turn-undead][initialize.failed]",
+          "[turn-undead][publication.failed]"
+        ]
+      },
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "kmgTurnUndead",
+            "label": "provider-ordinary-direct-collision",
+            "match": "provider-ordinary-direct-collision",
+            "timeoutSeconds": 150,
+            "continueOnFailure": true
+          }
+        ]
+      }
+    },
+    {
+      "label": "wrong-type-occupant",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[turn-undead][initialize.complete]"
+        ],
+        "absent": [
+          "[turn-undead][initialize.failed]",
+          "[turn-undead][publication.failed]"
+        ]
+      },
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "kmgTurnUndead",
+            "label": "provider-ordinary-wrong-type-collision",
+            "match": "provider-ordinary-wrong-type-collision",
+            "timeoutSeconds": 150,
+            "continueOnFailure": true
+          }
+        ]
+      }
+    },
+    {
+      "label": "fallback-text-transaction",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[turn-undead][initialize.complete]"
+        ],
+        "absent": [
+          "[turn-undead][initialize.failed]",
+          "[turn-undead][publication.failed]"
+        ]
+      },
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "kmgTurnUndead",
+            "label": "provider-fallback-localization",
+            "match": "provider-fallback-localization",
+            "timeoutSeconds": 150,
+            "continueOnFailure": true
+          }
+        ]
+      }
+    },
+    {
+      "label": "real-donor-after-clone",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[turn-undead][initialize.complete]"
+        ],
+        "absent": [
+          "[turn-undead][initialize.failed]",
+          "[turn-undead][publication.failed]"
+        ]
+      },
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "kmgTurnUndead",
+            "label": "provider-clone-admission",
+            "match": "provider-clone-admission",
+            "timeoutSeconds": 150,
+            "continueOnFailure": true
+          }
+        ]
+      }
+    },
+    {
+      "label": "acquired-heal-and-hidden-menu",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[turn-undead][initialize.complete]"
+        ],
+        "absent": [
+          "[turn-undead][initialize.failed]",
+          "[turn-undead][publication.failed]"
+        ]
+      },
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "kmgTurnUndead",
+            "label": "provider-heal-alias",
+            "match": "provider-heal-alias",
+            "timeoutSeconds": 150,
+            "continueOnFailure": true
+          }
+        ]
+      }
+    },
+    {
+      "label": "installed-provider-contracts",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[turn-undead][initialize.complete]"
+        ],
+        "absent": [
+          "[turn-undead][initialize.failed]",
+          "[turn-undead][publication.failed]"
+        ]
+      },
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "kmgTurnUndead",
+            "label": "contracts",
+            "match": "contracts",
+            "timeoutSeconds": 150,
+            "continueOnFailure": true
+          },
+          {
+            "op": "kmgTurnUndead",
+            "label": "oracle-provider",
+            "match": "oracle-provider",
+            "timeoutSeconds": 150,
+            "continueOnFailure": true
+          }
+        ]
+      }
+    }
+  ]
+}

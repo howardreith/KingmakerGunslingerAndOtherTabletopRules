@@ -332,65 +332,74 @@ namespace KmgLoaderCompatHarness
                 problems.Add("the pre-respec character did not have a usable channel action");
                 yield break;
             }
-            var originalOwner = screen.Unit;
-            var originalController = game.UI.LevelUpController;
-            LevelUpController controller = null;
-            var closedByCommit = false;
-            restorePresentation = () =>
+            if (!(main.UISettings.GetSlot(TurnPinSlot, main) is MechanicActionBarSlotEmpty))
             {
-                if (screen.IsShow && controller != null)
-                {
-                    if (screen.LevelUpController != null && !ReferenceEquals(screen.LevelUpController, controller))
-                        throw new InvalidOperationException("another level-up controller replaced the owned respec screen");
-                    screen.Show(false);
-                }
-                if (!closedByCommit && controller != null) controller.Cancel();
-                game.UI.LevelUpController = originalController;
-                screen.Unit = originalOwner;
-                restorePresentation = null;
+                problems.Add("the disposable respec pin slot is already occupied");
+                yield break;
+            }
+            main.UISettings.SetSlot(new MechanicActionBarSlotAbility { Unit = main, Ability = previousAction }, TurnPinSlot);
+            var product = ProductProbes.Entry().Assembly;
+            var runner = product.GetType("KingmakerGunslinger.RuntimeTesting.RuntimeTestRunner", true);
+            var handlerType = runner.GetNestedType("FcbRespecHandler", Any);
+            var handler = Activator.CreateInstance(handlerType, true);
+            var levelFixture = product.GetType("KingmakerGunslinger.RuntimeTesting.FavoredClassLevelUpHarness", true);
+            var configure = levelFixture.GetMethod("Configure", Any, null,
+                new[] { typeof(LevelUpController), typeof(UnitDescriptor), typeof(BlueprintRace), typeof(BlueprintCharacterClass),
+                    typeof(string), typeof(BlueprintArchetype) }, null);
+            var preparation = new JObject();
+            Func<LevelUpController, JObject, bool> drive = (controller, row) =>
+            {
+                preparation["mode"] = controller.State.Mode.ToString();
+                if (controller.State.Mode != LevelUpState.CharBuildMode.Respec || controller.Unit.Unit == main ||
+                    controller.Unit.Unit.UniqueId != main.UniqueId)
+                    return false;
+                configure.Invoke(null, new object[] { controller, controller.Unit, main.Descriptor.Progression.Race,
+                    fighter, main.CharacterName, null });
+                levelFixture.GetMethod("ChooseFavoredClass", Any).Invoke(null, new object[] { controller, fighter, preparation });
+                preparation["toughness"] = SelectProgressionGrant(controller,
+                    Blueprint<BlueprintFeature>("d09b20029e9abfe4480b356c92095623"));
+                preparation["choices"] = (JObject)levelFixture.GetMethod("FillOthers", Any).Invoke(null,
+                    new object[] { controller, new string[0] });
+                preparation["complete"] = controller.State.IsComplete();
+                preparation["previewTurnAvailable"] = new AbilityData(Direct("Cleric"), controller.Preview).IsAvailableForCast;
+                return (bool)preparation["complete"] && !(bool)preparation["previewTurnAvailable"];
             };
+            handlerType.GetField("Drive", Any).SetValue(handler, drive);
+            int callbacks = 0;
+            // Use the existing respec fixture's native backend driver. Only the fixture presenter is
+            // detached so its widgets do not reenter the native controller during scripted choices.
+            EventBus.Unsubscribe(screen);
             try
             {
-                int callbacks = 0;
+                EventBus.Subscribe(handler);
                 game.Player.RespecCompanion(main, () => callbacks++);
-                controller = screen.LevelUpController;
-                var record = new JObject { ["acquisition"] = acquisition, ["ownerHadTurn"] = true, ["levelBefore"] = previousLevel, ["mode"] = controller?.State.Mode.ToString() };
-                result["respec"] = record;
-                if (controller == null || controller.State.Mode != LevelUpState.CharBuildMode.Respec ||
-                    controller.Unit.Unit == main || controller.Unit.Unit.UniqueId != main.UniqueId)
-                {
-                    problems.Add("the native respec did not start for the exact disposable character");
-                    yield break;
-                }
-                var levelFixture = ProductProbes.Entry().Assembly.GetType("KingmakerGunslinger.RuntimeTesting.FavoredClassLevelUpHarness", true);
-                var configure = levelFixture.GetMethod("Configure", Any, null,
-                    new[] { typeof(LevelUpController), typeof(UnitDescriptor), typeof(BlueprintRace), typeof(BlueprintCharacterClass),
-                        typeof(string), typeof(BlueprintArchetype) }, null);
-                configure.Invoke(null, new object[] { controller, controller.Unit, main.Descriptor.Progression.Race, fighter, main.CharacterName, null });
-                record["preparation"] = (JObject)levelFixture.GetMethod("FillOthers", Any).Invoke(null,
-                    new object[] { controller, new string[0] });
-                bool complete = controller.State.IsComplete();
-                record["nativeComplete"] = complete;
-                record["previewTurnAvailable"] = new AbilityData(Direct("Cleric"), controller.Preview).IsAvailableForCast;
-                if (!complete || (bool)record["previewTurnAvailable"])
-                {
-                    problems.Add("the native fighter respec could not commit without the old channel action");
-                    yield break;
-                }
-                controller.Commit();
-                for (int frame = 0; frame < 60 && callbacks == 0; frame++) yield return null;
-                closedByCommit = callbacks == 1;
-                var current = game.Player.MainCharacter.Value;
-                record["callbacks"] = callbacks;
-                record["sameCharacter"] = current.UniqueId == main.UniqueId;
-                record["newClassLevel"] = current.Descriptor.Progression.GetClassLevel(fighter);
-                record["declinedOldSource"] = !current.Descriptor.HasFact(channel);
-                record["staleTurnAvailable"] = new AbilityData(Direct("Cleric"), current.Descriptor).IsAvailableForCast;
-                if (!closedByCommit || !(bool)record["sameCharacter"] || (int)record["newClassLevel"] == 0 ||
-                    !(bool)record["declinedOldSource"] || (bool)record["staleTurnAvailable"])
-                    problems.Add("native respec completion left the old source or a usable Turn action");
             }
-            finally { restorePresentation(); }
+            finally
+            {
+                EventBus.Unsubscribe(handler);
+                EventBus.Subscribe(screen);
+            }
+            for (int frame = 0; frame < 60 && callbacks == 0 && (bool)Member(handler, "Committed"); frame++)
+                yield return null;
+            var current = game.Player.MainCharacter.Value;
+            var actualPin = current.UISettings.GetSlot(TurnPinSlot, current) as MechanicActionBarSlotAbility;
+            var record = new JObject { ["acquisition"] = acquisition, ["levelBefore"] = previousLevel,
+                ["pinnedBefore"] = previousAction.Blueprint.AssetGuid, ["preparation"] = preparation,
+                ["nativeDrive"] = (JObject)Member(handler, "Evidence"), ["invoked"] = (bool)Member(handler, "Invoked"),
+                ["committed"] = (bool)Member(handler, "Committed"), ["callbacks"] = callbacks,
+                ["sameCharacter"] = current.UniqueId == main.UniqueId,
+                ["newClassLevel"] = current.Descriptor.Progression.GetClassLevel(fighter),
+                ["declinedOldSource"] = !current.Descriptor.HasFact(channel),
+                ["staleTurnAvailable"] = new AbilityData(Direct("Cleric"), current.Descriptor).IsAvailableForCast,
+                ["pinnedAfter"] = actualPin?.Ability?.Blueprint?.AssetGuid,
+                ["savedPinStillUsable"] = actualPin?.Ability?.Blueprint == previousAction.Blueprint && actualPin.Ability.IsAvailableForCast };
+            result["respec"] = record;
+            if (Member(handler, "Failure") is Exception error)
+                problems.Add("The native respec driver failed: " + error);
+            if (!(bool)record["invoked"] || !(bool)record["committed"] || callbacks != 1 ||
+                !(bool)record["sameCharacter"] || (int)record["newClassLevel"] == 0 ||
+                !(bool)record["declinedOldSource"] || (bool)record["staleTurnAvailable"] || (bool)record["savedPinStillUsable"])
+                problems.Add("Native respec completion left the old source or a usable Turn action.");
             if (pausedBefore.HasValue)
             {
                 game.IsPaused = pausedBefore.Value;

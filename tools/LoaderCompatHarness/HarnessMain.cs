@@ -54,6 +54,7 @@ namespace KmgLoaderCompatHarness
                 result["loggerExceptionHooks"] = LoggedExceptions.Patched;
                 ThornstepFixture.ProfileDir = request.ProfileDir;
                 result["conditions"] = ReproductionConditions.Apply(harmony, request.Conditions);
+                TurnChannelFixture.Install(harmony, request);
             }
             catch (Exception exception)
             {

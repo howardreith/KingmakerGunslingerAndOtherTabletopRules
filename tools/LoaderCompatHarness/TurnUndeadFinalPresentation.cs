@@ -149,7 +149,7 @@ namespace KmgLoaderCompatHarness
             finally { restorePresentation(); }
         }
 
-        private IEnumerable<object> FinalPresentation()
+        private IEnumerable<object> FinalPresentation(bool modifiedCalculator = false)
         {
             var game = Game.Instance;
             var bar = ActionBarManager.Instance;
@@ -183,6 +183,10 @@ namespace KmgLoaderCompatHarness
             Level(main, fighter, 2 - main.Descriptor.Progression.GetClassLevel(fighter));
             Level(main, cleric, 4 - main.Descriptor.Progression.GetClassLevel(cleric));
             main.Stats.Charisma.BaseValue = 16;
+            if (modifiedCalculator) main.Stats.Wisdom.BaseValue = 22;
+            int expectedDc = modifiedCalculator ? 10 + main.Descriptor.Progression.GetClassLevel(fighter) / 2 +
+                main.Stats.Wisdom.Bonus : 15;
+            visuals["expectedDc"] = expectedDc;
             var menu = default(ActionBarSpellsGroup);
             var tooltip = default(TooltipTrigger);
             restorePresentation = () =>
@@ -279,7 +283,7 @@ namespace KmgLoaderCompatHarness
                     rowToUse = MenuRows(menu).SingleOrDefault(row => SlotAbility(row).Blueprint == ownedBlueprint);
                     if (rowToUse == null) { problems.Add("the native channel child was absent when reopened for activation"); yield break; }
                 }
-                foreach (object step in ClickTurnUi(rowToUse, target, main, resource, visuals)) yield return step;
+                foreach (object step in ClickTurnUi(rowToUse, target, main, resource, visuals, expectedDc)) yield return step;
                 if (menu != null && menu.gameObject.activeInHierarchy) menu.Hide(true);
                 if (group.ToggleState) group.OnClick();
                 for (int frame = 0; frame < 20; frame++) yield return null;
@@ -298,17 +302,22 @@ namespace KmgLoaderCompatHarness
                     problems.Add("the drawn hotbar image did not match the distinct execution sprite");
                 visuals["tooltipAbility"] = tooltip.Data?.AbilityData?.Blueprint?.AssetGuid;
                 visuals["previewDc"] = action.CalculateParams().DC;
-                var rendered = FindTooltipFormula();
+                string expectedClass = modifiedCalculator ? fighter.Name : cleric.Name;
+                var rendered = FindTooltipFormula(modifiedCalculator ? "Wisdom" : "Charisma", expectedClass);
                 visuals["renderedTooltipFormula"] = rendered;
-                if ((string)visuals["tooltipAbility"] != action.Blueprint.AssetGuid || string.IsNullOrEmpty(rendered))
-                    problems.Add("the displayed tooltip did not show the exact action and its DC formula");
+                if ((string)visuals["tooltipAbility"] != action.Blueprint.AssetGuid || string.IsNullOrEmpty(rendered) ||
+                    (modifiedCalculator && !rendered.Contains("cost can vary")))
+                    problems.Add("the displayed tooltip did not show the installed progression, statistic and payment wording");
                 foreach (object step in CaptureFinalView(photos, "turn-undead-hotbar-tooltip")) yield return step;
                 tooltip.OnPointerExit(null);
                 tooltip = null;
 
                 if (FleeingOn(target) != null)
                     foreach (object step in FinalSheet(main, target, photos, visuals)) yield return step;
-                else problems.Add("the native status icon requires a target still affected by the UI cast");
+                else if (visuals["uiCast"]?["saves"] is JArray outcomes && outcomes.Count == 1 &&
+                    (int?)outcomes[0]["natural"] == 20 && (bool?)outcomes[0]["passed"] == true)
+                    visuals["statusControl"] = "The UI target passed on a natural 20.";
+                else problems.Add("the Turn save did not produce a valid status-icon control");
                 visuals["savePool"] = main.Descriptor.Resources.GetResourceAmount(resource);
                 int amount = (int)visuals["savePool"];
                 main.Descriptor.Resources.Spend(resource, amount);
@@ -330,7 +339,7 @@ namespace KmgLoaderCompatHarness
                         member.CombatState.LeaveCombat();
                     game.Player.UpdateIsInCombat();
                 }
-                if (parent != null && problems.Count == 0)
+                if (!modifiedCalculator && parent != null && problems.Count == 0)
                 {
                     restorePresentation();
                     const string label = "kmgturnundeadcotwpin";
@@ -352,12 +361,14 @@ namespace KmgLoaderCompatHarness
 
         private static AbilityData SlotAbility(ActionBarSlot slot) => slot?.MechanicSlot?.GetContentData() as AbilityData;
 
-        private static string FindTooltipFormula() => UnityEngine.Object.FindObjectsOfType<TMP_Text>()
-            .Where(text => text.isActiveAndEnabled && text.text.Contains("DC 10 +") && text.text.Contains("Charisma"))
+        private static string FindTooltipFormula(string statistic, string characterClass) =>
+            UnityEngine.Object.FindObjectsOfType<TMP_Text>()
+            .Where(text => text.isActiveAndEnabled && text.text.Contains("DC 10 +") &&
+                text.text.Contains(statistic) && text.text.Contains(characterClass))
             .Select(text => text.text).FirstOrDefault();
 
         private IEnumerable<object> ClickTurnUi(ActionBarSlot slot, UnitEntityData target, UnitEntityData caster,
-            BlueprintAbilityResource resource, JObject row)
+            BlueprintAbilityResource resource, JObject row, int expectedDc = 15)
         {
             var action = SlotAbility(slot);
             turnSource = action.Blueprint.AssetGuid;
@@ -375,8 +386,8 @@ namespace KmgLoaderCompatHarness
                 ["saves"] = saves, ["poolBefore"] = before, ["poolAfter"] = after
             };
             if (command == null || command.Spell.Blueprint != action.Blueprint || command.Result.ToString() != "Success" ||
-                before - after != 1 || saves.Count != 1 || (int)saves[0]["dc"] != 15)
-                problems.Add("the native slot click did not queue the correct source, spend one use, and roll the expected DC 15");
+                before - after != 1 || saves.Count != 1 || (int)saves[0]["dc"] != expectedDc)
+                problems.Add("the native slot click did not queue the correct source, spend one use, and roll DC " + expectedDc);
         }
 
         private IEnumerable<object> FinalSheet(UnitEntityData caster, UnitEntityData target, JArray photos, JObject record)

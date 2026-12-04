@@ -51,6 +51,11 @@ namespace KingmakerGunslinger.Blueprints
             get { return _registrationOrder.Count; }
         }
 
+        internal BlueprintScriptableObject FindRegistered(string symbol)
+        {
+            return _registeredBySymbol.TryGetValue(symbol, out var blueprint) ? blueprint : null;
+        }
+
         internal string ResolveGuid(string symbol)
         {
             if (string.IsNullOrWhiteSpace(symbol))
@@ -77,12 +82,37 @@ namespace KingmakerGunslinger.Blueprints
         internal T Register<T>(string symbol, Func<T> factory)
             where T : BlueprintScriptableObject
         {
+            return Register(_manifest.ResolveActive(symbol, typeof(T)), factory);
+        }
+
+        // The immutable manifest entry owns this identity family. Derived IDs
+        // cannot take the place of a published or reserved manifest entry.
+        internal T RegisterDerived<T>(string anchor, Type anchorType, string key, Func<T> factory)
+            where T : BlueprintScriptableObject
+        {
+            BlueprintManifestEntry family = _manifest.ResolveActive(anchor, anchorType);
+            string symbol = family.Symbol + ".Derived." + key;
+            string guid;
+            using (var hash = System.Security.Cryptography.SHA256.Create())
+            {
+                byte[] bytes = hash.ComputeHash(System.Text.Encoding.UTF8.GetBytes(family.Id.Value + "/" + symbol));
+                guid = BitConverter.ToString(bytes, 0, 16).Replace("-", "").ToLowerInvariant();
+            }
+            BlueprintId id = BlueprintId.Parse(guid, symbol);
+            if (_manifest.Reserves(id))
+                throw new InvalidOperationException("Derived blueprint collides with a manifest ID: " + symbol);
+            var entry = new BlueprintManifestEntry(symbol, id, typeof(T).Name, "active", family.Milestone, null);
+            return Register(entry, factory);
+        }
+
+        private T Register<T>(BlueprintManifestEntry entry, Func<T> factory)
+            where T : BlueprintScriptableObject
+        {
             if (factory == null)
             {
                 throw new ArgumentNullException("factory");
             }
 
-            BlueprintManifestEntry entry = _manifest.ResolveActive(symbol, typeof(T));
             if (_registeredBySymbol.ContainsKey(entry.Symbol))
             {
                 throw new InvalidOperationException(
@@ -194,7 +224,14 @@ namespace KingmakerGunslinger.Blueprints
 
         internal void RollbackAll()
         {
-            if (_registrationOrder.Count == 0)
+            RollbackTo(0);
+        }
+
+        internal void RollbackTo(int count)
+        {
+            if (count < 0 || count > _registrationOrder.Count)
+                throw new ArgumentOutOfRangeException("count");
+            if (_registrationOrder.Count == count)
             {
                 return;
             }
@@ -207,7 +244,7 @@ namespace KingmakerGunslinger.Blueprints
             }
 
             int removed = 0;
-            for (int index = _registrationOrder.Count - 1; index >= 0; index--)
+            for (int index = _registrationOrder.Count - 1; index >= count; index--)
             {
                 RegistrationRecord record = _registrationOrder[index];
                 bool dictionaryOwned = false;
@@ -228,7 +265,7 @@ namespace KingmakerGunslinger.Blueprints
                 _registeredBySymbol.Remove(record.Entry.Symbol);
             }
 
-            _registrationOrder.Clear();
+            _registrationOrder.RemoveRange(count, _registrationOrder.Count - count);
             _logger.Warning(
                 "blueprints",
                 "registry.rollback",

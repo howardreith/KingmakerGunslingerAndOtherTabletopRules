@@ -1,0 +1,113 @@
+{
+  "name": "turn-undead-provider-round-twenty-two-replays",
+  "description": "Replay caster-only visibility, diagnose and verify secondary native acquisition before the independent cast observer, and retry the pre-loader startup timeout.",
+  "ownerMods": [
+    "CallOfTheWild",
+    "RacesUnleashed",
+    "TweakOrTreat",
+    "ZFavoredClass"
+  ],
+  "fixtureSaves": [
+    "Manual_3_kmgturnunlistedheal.zks",
+    "Manual_22_kmgturnsecondaryactive.zks",
+    "KMCS_AFTER_NORMAL_012_MODONLY.zks"
+  ],
+  "launches": [
+    {
+      "label": "native-caster-only-gate-keeps-shared-direct",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[turn-undead][initialize.complete]"
+        ],
+        "absent": [
+          "[turn-undead][initialize.failed]",
+          "[turn-undead][publication.failed]"
+        ]
+      },
+      "harness": {
+        "save": "Manual_3_kmgturnunlistedheal.zks",
+        "steps": [
+          {
+            "op": "expectLoadedFrom",
+            "match": "kmgturnunlistedheal"
+          },
+          {
+            "op": "kmgTurnUndead",
+            "label": "provider-v22-unlisted-native-caster-only-shared-direct-read",
+            "match": "provider-v22-unlisted-native-caster-only-shared-direct-read",
+            "timeoutSeconds": 160,
+            "continueOnFailure": true
+          }
+        ]
+      }
+    },
+    {
+      "label": "secondary-native-acquisition-before-cast-observer",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[turn-undead][initialize.complete]"
+        ],
+        "absent": [
+          "[turn-undead][initialize.failed]",
+          "[turn-undead][publication.failed]"
+        ]
+      },
+      "harness": {
+        "save": "Manual_22_kmgturnsecondaryactive.zks",
+        "steps": [
+          {
+            "op": "expectLoadedFrom",
+            "match": "kmgturnsecondaryactive"
+          },
+          {
+            "op": "kmgTurnUndead",
+            "label": "provider-v22-unlisted-api-secondary-direct-heal-acquire",
+            "match": "provider-v22-unlisted-api-secondary-direct-heal-acquire",
+            "timeoutSeconds": 160,
+            "continueOnFailure": true
+          },
+          {
+            "op": "kmgTurnUndead",
+            "label": "provider-v22-unlisted-api-secondary-direct-heal-read",
+            "match": "provider-v22-unlisted-api-secondary-direct-heal-read",
+            "timeoutSeconds": 160,
+            "continueOnFailure": true
+          }
+        ]
+      }
+    },
+    {
+      "label": "reparented-wrapper-with-public-direct-sibling",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[turn-undead][initialize.complete]"
+        ],
+        "absent": [
+          "[turn-undead][initialize.failed]",
+          "[turn-undead][publication.failed]"
+        ]
+      },
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "kmgTurnUndead",
+            "label": "provider-v20-reparented-wrapper-with-direct",
+            "match": "provider-v20-reparented-wrapper-with-direct",
+            "timeoutSeconds": 160,
+            "continueOnFailure": true
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -256,15 +256,14 @@ namespace KingmakerGunslinger.Blueprints
         }
 
         /// <summary>Applies the exact Turn Undead bindings once its identities exist.</summary>
-        internal static void ApplyTurnUndead(LibraryScriptableObject library, BlueprintManifest manifest,
-            bool paladinExtraRouteRegistered)
+        internal static void ApplyTurnUndead(BlueprintRegistry registry)
         {
-            if (library == null || manifest == null) throw new ArgumentNullException("library/manifest");
-            // The CotW paladin extra-channel child exists only when Call of the Wild defines that route.
-            var targets = Entries.Where(value => value.IsTurnUndead && (paladinExtraRouteRegistered ||
-                    value.Symbol != KingmakerGunslinger.TurnUndead.TurnUndeadSourceCatalog.PaladinExtraMenuChildSymbol))
+            if (registry == null) throw new ArgumentNullException(nameof(registry));
+            var targets = Entries.Where(value => value.IsTurnUndead)
+                .Select(value => new { Blueprint = registry.FindRegistered(value.Symbol), value.Key })
+                .Where(value => value.Blueprint != null)
                 .Select(value => new KeyValuePair<BlueprintScriptableObject, UnityEngine.Sprite>(
-                    value.Resolve(library, manifest), ProjectAssetIcons.RequireIcon(value.Key))).ToArray();
+                    value.Blueprint, ProjectAssetIcons.RequireIcon(value.Key)));
             ApplyTargets(targets);
         }
 

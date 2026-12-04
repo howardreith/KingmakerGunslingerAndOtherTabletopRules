@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "commit": "e58b287d5c7fad67bbc5057e3222766967fcb279",
+  "embeddedGitCommit": "e58b287d5c7fad67bbc5057e3222766967fcb279",
+  "packageSha256": "ae6bfbac936a06932b3681a0353d15b2410af1a66577dad7a8d70676450f8f91",
+  "dllSha256": "2e708c3f2bb97f6fd346cf34f9611f7dd7110ba6e5b5ab198bd4aa27c1354db3",
+  "packagedDllSha256": "2e708c3f2bb97f6fd346cf34f9611f7dd7110ba6e5b5ab198bd4aa27c1354db3",
+  "compilerDllSha256": "2e708c3f2bb97f6fd346cf34f9611f7dd7110ba6e5b5ab198bd4aa27c1354db3",
+  "candidateKind": "development",
+  "purpose": "turn-undead-positive-providers",
+  "selectedTests": {
+    "filter": "turn-undead,feature-modules,loader.production-dll-references-pinned-loader,favored-class.revelation",
+    "selected": 33,
+    "registered": 3254,
+    "failures": 0,
+    "passedNamesSha256": "382829c4026a5114638ecff3de38e18d2bb0caa6d1548b76796799ea2d353992",
+    "notApplicable": [
+      "loader.production-dll-references-pinned-loader"
+    ],
+    "logSha256": "57912b27bf135ece421ab59da86c21996c4587af00b476eb8f28b9cf2b8a23d6",
+    "passed": 32,
+    "elapsedSeconds": 1.6
+  },
+  "generatedAtUtc": "2026-12-01T11:23:39.0347927Z",
+  "releaseQualification": false,
+  "developmentReceiptSha256": "40b54c8d2a8dda7e5d9548dff414255fd27659607530cf765970d0b4f933f990",
+  "command": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/Build-Local.ps1 -DevelopmentPurpose turn-undead-positive-providers -DevelopmentTestFilter 'turn-undead,feature-modules,loader.production-dll-references-pinned-loader,favored-class.revelation' -ReferenceBundleDir <qualified private reference bundle>",
+  "exactDllReferenceCheck": {
+    "filter": "loader.production-dll-references-pinned-loader",
+    "selected": 1,
+    "passed": 1,
+    "failures": 0,
+    "elapsedSeconds": 0.1,
+    "validatedDllSha256": "2e708c3f2bb97f6fd346cf34f9611f7dd7110ba6e5b5ab198bd4aa27c1354db3",
+    "scope": "Separate Build-Local invocation on the exact compiler DLL before package assembly."
+  },
+  "duration": {
+    "recordedCandidateValidationToReceiptSeconds": 259.8584724,
+    "start": "2026-12-01T11:19:19.1763203Z",
+    "end": "2026-12-01T11:23:39.0347927Z",
+    "scope": "Elapsed from completion of candidate manifest validation to the package receipt. The original launch timestamp was unavailable."
+  }
+}

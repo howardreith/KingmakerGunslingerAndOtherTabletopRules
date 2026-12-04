@@ -1,0 +1,46 @@
+{
+  "name": "turn-undead-provider-round-thirteen-cold-extra",
+  "description": "Recheck the original Extra pin with the same production package and an initialization-safe fixture.",
+  "ownerMods": [
+    "CallOfTheWild",
+    "RacesUnleashed",
+    "TweakOrTreat",
+    "ZFavoredClass"
+  ],
+  "fixtureSaves": [
+    "Manual_2_kmgturnextraheal.zks"
+  ],
+  "launches": [
+    {
+      "label": "released-extra-child-after-rejected-harm-detaches",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[turn-undead][initialize.complete]"
+        ],
+        "absent": [
+          "[turn-undead][initialize.failed]",
+          "[turn-undead][publication.failed]"
+        ]
+      },
+      "harness": {
+        "save": "Manual_2_kmgturnextraheal.zks",
+        "steps": [
+          {
+            "op": "expectLoadedFrom",
+            "match": "kmgturnextraheal"
+          },
+          {
+            "op": "kmgTurnUndead",
+            "label": "provider-v13-extra-read",
+            "match": "provider-v13-extra-read",
+            "timeoutSeconds": 160,
+            "continueOnFailure": true
+          }
+        ]
+      }
+    }
+  ]
+}

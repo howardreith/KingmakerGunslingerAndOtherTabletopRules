@@ -338,12 +338,93 @@ namespace KmgLoaderCompatHarness
                 mode == "final-feat-ui" ? FinalFeatPresentation() :
                 mode == "final-feat-ui-ineligible" ? FinalFeatPresentation(false) :
                 mode == "final-action-ui" ? FinalPresentation() :
+                mode == "provider-modified-tooltip" ? FinalPresentation(modifiedCalculator: true) :
                 mode == "final-action-ui-reload" ? FinalPresentationReload() :
                 mode == "final-respec" ? FinalRespec() :
                 (mode == "final-save" || mode == "final-save-unpinned") ? FinalSave() :
                 mode == "final-reload" ? FinalReload() :
                 mode == "final-wizard" ? FinalWizard() :
                 mode == "final-sources" ? FinalSources() :
+                mode == "oracle-provider-baseline" ? OracleProvider(false) :
+                mode == "oracle-provider" ? OracleProvider(true) :
+                mode == "provider-payments" ? ProviderPayments() :
+                mode == "provider-acquisition" ? ProviderAcquisition() :
+                mode == "ravener-acquisition" ? RavenerAcquisition() :
+                mode == "provider-extension" ? ProviderExtension() :
+                mode == "provider-conditional" ? ProviderConditional() :
+                mode == "provider-alias" ? ProviderAlias() :
+                mode == "provider-stock-heal" ? ProviderStockHeal() :
+                mode == "provider-stock-heal-no-harm" ? ProviderStockHeal(missingHarm: true) :
+                mode == "provider-affordable-aliases" ? ProviderAffordableAliases() :
+                mode == "provider-external-pools" ? ProviderExternalPools() :
+                mode == "provider-extra-heal-without-harm" ? ProviderExtraHealWithoutHarm() :
+                mode == "provider-shipped-pool" ? ProviderShippedPool() :
+                mode == "provider-conflicting-cleric-text" ? ProviderConflictingClericText() :
+                mode == "provider-extra-fixed-two" ? ProviderExtraSecondary(fixedExtraPrice: true) :
+                mode == "provider-extra-secondary" ? ProviderExtraSecondary() :
+                mode == "provider-extra-broken-ordinary" ? ProviderExtraSecondary(brokenOrdinary: true) :
+                mode == "provider-variable-labels" ? ProviderVariableLabels() :
+                mode == "provider-wrapper-replaced" ? ProviderWrapperReplacement(false) :
+                mode == "provider-wrapper-ambiguous" ? ProviderWrapperReplacement(true) :
+                mode == "provider-shared-pin-write" ? ProviderPinWrite(sharedChannel: true) :
+                mode == "provider-shared-pin-added" ? ProviderSharedPin(added: true) :
+                mode == "provider-shared-pin-removed" ? ProviderSharedPin(added: false) :
+                mode == "provider-heal-alias" ? ProviderHealAlias() :
+                mode == "provider-late-wrapper" ? ProviderLateWrapper() :
+                mode == "provider-visible-alternate" ? ProviderLateWrapper(visibleDenied: true) :
+                mode == "provider-alias-ungranted-parent" ? ProviderPinReload(alias: true, displacedParent: true) :
+                mode == "provider-alias-second-wrapper" ? ProviderSecondWrapperPin(added: true) :
+                mode == "provider-alias-second-removed" ? ProviderSecondWrapperPin(added: false) :
+                mode == "provider-paired-registry-reload" ? ProviderPairedRegistryReload() :
+                mode == "provider-override-payment" ? ProviderOverriddenPayment() :
+                mode == "provider-shipped-cost" ? ProviderShippedCost() :
+                mode == "provider-extra-missing-menu" ? ProviderExtraMissingMenu() :
+                mode == "provider-shipped-alias" ? ProviderShippedAlias() :
+                mode == "provider-empyreal-dc" ? ProviderEmpyrealDc() :
+                mode == "provider-ordinary-direct-collision" ? ProviderOrdinaryCollision(wrongType: false) :
+                mode == "provider-ordinary-wrong-type-collision" ? ProviderOrdinaryCollision(wrongType: true) :
+                mode == "provider-clone-admission" ? ProviderExtension(cloneControl: true) :
+                mode == "provider-fallback-localization" ? CotwRegistrationBoundary() :
+                mode == "provider-cleric-direct-pin-plain" ? ProviderClericDirectPin(redundant: false) :
+                mode == "provider-cleric-direct-pin-redundant" ? ProviderClericDirectPin(redundant: true) :
+                mode == "provider-shaman-heal-pin-third" ? ProviderShamanThirdPin() :
+                mode == "provider-shaman-heal-pin-write" ? ProviderPairPinWrite(shaman: true) :
+                mode == "provider-cleric-direct-pin-write" ? ProviderPairPinWrite(shaman: false) :
+                mode.StartsWith("provider-v8-", StringComparison.Ordinal) ? RoundEightProvider() :
+                mode.StartsWith("provider-v9-", StringComparison.Ordinal) ? RoundNineProvider() :
+                mode.StartsWith("provider-v10-", StringComparison.Ordinal) ? RoundTenProvider() :
+                mode.StartsWith("provider-v11-", StringComparison.Ordinal) ||
+                    mode.StartsWith("provider-v12-", StringComparison.Ordinal) ||
+                    mode.StartsWith("provider-v13-", StringComparison.Ordinal) ||
+                    mode.StartsWith("provider-v14-", StringComparison.Ordinal) ||
+                    mode.StartsWith("provider-v15-", StringComparison.Ordinal) ||
+                    mode.StartsWith("provider-v16-", StringComparison.Ordinal) ||
+                    mode.StartsWith("provider-v17-", StringComparison.Ordinal) ||
+                    mode.StartsWith("provider-v18-", StringComparison.Ordinal) ||
+                    mode.StartsWith("provider-v19-", StringComparison.Ordinal) ||
+                    mode.StartsWith("provider-v20-", StringComparison.Ordinal) ||
+                    mode.StartsWith("provider-v21-", StringComparison.Ordinal) ||
+                    mode.StartsWith("provider-v22-", StringComparison.Ordinal) ||
+                    mode.StartsWith("provider-v23-", StringComparison.Ordinal) ||
+                    mode.StartsWith("provider-v24-", StringComparison.Ordinal) ||
+                    mode.StartsWith("provider-v25-", StringComparison.Ordinal) ||
+                    mode.StartsWith("provider-v26-", StringComparison.Ordinal) ||
+                    mode.StartsWith("provider-v27-", StringComparison.Ordinal) ||
+                    mode.StartsWith("provider-v28-", StringComparison.Ordinal) ||
+                    mode.StartsWith("provider-v29-", StringComparison.Ordinal) ? RoundElevenProvider() :
+                mode == "provider-pin-write" ? ProviderPinWrite() :
+                mode == "provider-pin-reload" ? ProviderPinReload() :
+                mode == "provider-pin-module-off" ? ProviderPinReload(moduleOff: true) :
+                mode == "provider-alias-write" ? ProviderPinWrite(alias: true) :
+                mode == "provider-alias-reload" ? ProviderPinReload(alias: true, aliasPresent: true) :
+                mode == "provider-alias-removed" ? ProviderPinReload(alias: true) :
+                mode == "provider-migration-write" ? ProviderPinWrite(preExpansion: true) :
+                mode == "provider-migration-load" ? ProviderMigration() :
+                mode == "provider-menu" ? ProviderMenu() :
+                (mode == "provider-installed-dc" || mode == "provider-installed-cotw-dc") ? ProviderInstalledDc() :
+                mode == "provider-favored-dc" ? ProviderFavoredDc() :
+                mode == "provider-antipaladin" ? ProviderAntipaladin() :
+                mode == "provider-spirit" ? ProviderSpirit() :
                 mode == "final-census" ? FinalCensus() :
                 mode == "first-turn" ? FirstTurn() :
                 mode == "undead-caster" ? UndeadCaster() :

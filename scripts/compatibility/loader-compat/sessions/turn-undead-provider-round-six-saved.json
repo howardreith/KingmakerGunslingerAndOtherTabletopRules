@@ -1,0 +1,109 @@
+{
+  "name": "turn-undead-provider-round-six-saved",
+  "description": "Cold-read retained pins in separate processes across grant and native permission changes.",
+  "ownerMods": [
+    "CallOfTheWild",
+    "RacesUnleashed",
+    "TweakOrTreat",
+    "ZFavoredClass"
+  ],
+  "fixtureSaves": [
+    "Manual_1_kmgturnundeadaliaspin.zks",
+    "Manual_2_kmgturnundeadoraclepin.zks"
+  ],
+  "launches": [
+    {
+      "label": "external-pin-with-second-wrapper",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[turn-undead][initialize.complete]"
+        ],
+        "absent": [
+          "[turn-undead][initialize.failed]",
+          "[turn-undead][publication.failed]"
+        ]
+      },
+      "harness": {
+        "save": "Manual_1_kmgturnundeadaliaspin.zks",
+        "steps": [
+          {
+            "op": "expectLoadedFrom",
+            "match": "kmgturnundeadaliaspin"
+          },
+          {
+            "op": "kmgTurnUndead",
+            "label": "provider-alias-second-wrapper",
+            "match": "provider-alias-second-wrapper",
+            "timeoutSeconds": 145,
+            "continueOnFailure": true
+          }
+        ]
+      }
+    },
+    {
+      "label": "external-pin-after-second-grant-removal",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[turn-undead][initialize.complete]"
+        ],
+        "absent": [
+          "[turn-undead][initialize.failed]",
+          "[turn-undead][publication.failed]"
+        ]
+      },
+      "harness": {
+        "save": "Manual_1_kmgturnundeadaliaspin.zks",
+        "steps": [
+          {
+            "op": "expectLoadedFrom",
+            "match": "kmgturnundeadaliaspin"
+          },
+          {
+            "op": "kmgTurnUndead",
+            "label": "provider-alias-second-removed",
+            "match": "provider-alias-second-removed",
+            "timeoutSeconds": 145,
+            "continueOnFailure": true
+          }
+        ]
+      }
+    },
+    {
+      "label": "oracle-pin-with-independent-ability-gate",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[turn-undead][initialize.complete]"
+        ],
+        "absent": [
+          "[turn-undead][initialize.failed]",
+          "[turn-undead][publication.failed]"
+        ]
+      },
+      "harness": {
+        "save": "Manual_2_kmgturnundeadoraclepin.zks",
+        "steps": [
+          {
+            "op": "expectLoadedFrom",
+            "match": "kmgturnundeadoraclepin"
+          },
+          {
+            "op": "kmgTurnUndead",
+            "label": "provider-paired-registry-reload",
+            "match": "provider-paired-registry-reload",
+            "timeoutSeconds": 145,
+            "continueOnFailure": true
+          }
+        ]
+      }
+    }
+  ]
+}

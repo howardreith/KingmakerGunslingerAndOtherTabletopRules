@@ -1,0 +1,46 @@
+{
+  "name": "turn-undead-provider-round-twenty-six-resave",
+  "description": "Cold read the migrated owner re-saved without its original harm wrapper.",
+  "ownerMods": [
+    "CallOfTheWild",
+    "RacesUnleashed",
+    "TweakOrTreat",
+    "ZFavoredClass"
+  ],
+  "fixtureSaves": [
+    "Manual_26_kmgturnarchivepair.zks"
+  ],
+  "launches": [
+    {
+      "label": "cold-rewritten-archived-owner",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[turn-undead][initialize.complete]"
+        ],
+        "absent": [
+          "[turn-undead][initialize.failed]",
+          "[turn-undead][publication.failed]"
+        ]
+      },
+      "harness": {
+        "save": "Manual_26_kmgturnarchivepair.zks",
+        "steps": [
+          {
+            "op": "expectLoadedFrom",
+            "match": "kmgturnarchivepair"
+          },
+          {
+            "op": "kmgTurnUndead",
+            "label": "provider-v26-unlisted-rewritten-read",
+            "match": "provider-v26-unlisted-rewritten-read",
+            "timeoutSeconds": 160,
+            "continueOnFailure": true
+          }
+        ]
+      }
+    }
+  ]
+}

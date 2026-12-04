@@ -1,0 +1,148 @@
+{
+  "name": "turn-undead-provider-alias-boundaries",
+  "description": "Guarded paired-heal identity, shipped grants and changed base payment.",
+  "ownerMods": [
+    "CallOfTheWild",
+    "RacesUnleashed",
+    "TweakOrTreat",
+    "ZFavoredClass"
+  ],
+  "fixtureSaves": [
+    "KMCS_AFTER_NORMAL_012_MODONLY.zks"
+  ],
+  "launches": [
+    {
+      "label": "paired-heal",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[turn-undead][initialize.complete]",
+          ";cotw=present"
+        ],
+        "absent": [
+          "[turn-undead][initialize.failed]",
+          "[turn-undead][publication.failed]"
+        ]
+      },
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "kmgTurnUndead",
+            "label": "paired-heal-alias",
+            "match": "provider-heal-alias",
+            "timeoutSeconds": 140,
+            "continueOnFailure": true
+          },
+          {
+            "op": "kmgTurnUndead",
+            "label": "shipped-extra-pool",
+            "match": "cotw-registration-boundary",
+            "timeoutSeconds": 140,
+            "continueOnFailure": true
+          }
+        ]
+      }
+    },
+    {
+      "label": "shipped-alias",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[turn-undead][initialize.complete]",
+          ";cotw=present"
+        ],
+        "absent": [
+          "[turn-undead][initialize.failed]",
+          "[turn-undead][publication.failed]"
+        ]
+      },
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "kmgTurnUndead",
+            "label": "shipped-alias-palette",
+            "match": "provider-shipped-alias",
+            "timeoutSeconds": 140,
+            "continueOnFailure": true
+          },
+          {
+            "op": "kmgTurnUndead",
+            "label": "optional-menu-isolation",
+            "match": "cotw-rollback",
+            "timeoutSeconds": 140,
+            "continueOnFailure": true
+          }
+        ]
+      }
+    },
+    {
+      "label": "shipped-cost",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[turn-undead][initialize.complete]",
+          ";cotw=present"
+        ],
+        "absent": [
+          "[turn-undead][initialize.failed]",
+          "[turn-undead][publication.failed]"
+        ]
+      },
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "kmgTurnUndead",
+            "label": "shipped-base-cost",
+            "match": "provider-shipped-cost",
+            "timeoutSeconds": 140,
+            "continueOnFailure": true
+          },
+          {
+            "op": "kmgTurnUndead",
+            "label": "conditional-grant-crossing",
+            "match": "provider-conditional",
+            "timeoutSeconds": 140,
+            "continueOnFailure": true
+          }
+        ]
+      }
+    },
+    {
+      "label": "missing-extra-menu",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[turn-undead][initialize.complete]",
+          ";cotw=present",
+          "[turn-undead][cotw.extra-menu-unavailable]"
+        ],
+        "absent": [
+          "[turn-undead][initialize.failed]",
+          "[turn-undead][publication.failed]"
+        ]
+      },
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "kmgTurnUndead",
+            "label": "independent-menus",
+            "match": "provider-extra-missing-menu",
+            "timeoutSeconds": 100
+          }
+        ]
+      }
+    }
+  ]
+}

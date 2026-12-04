@@ -1,0 +1,23 @@
+{
+  "name": "turn-undead-provider-extension",
+  "description": "An unfamiliar registered channel with a checker-only permission, a custom cost, direct action fallback, and a malformed companion. The same launch checks Turn selection for a Ravener Hunter with the installed shared revelation.",
+  "ownerMods": ["CallOfTheWild", "RacesUnleashed", "TweakOrTreat", "ZFavoredClass"],
+  "fixtureSaves": ["KMCS_AFTER_NORMAL_012_MODONLY.zks"],
+  "launches": [
+    {
+      "label": "extension",
+      "gameArguments": ["locale=enGB"],
+      "expectLog": {
+        "present": ["[turn-undead][initialize.complete]", ";cotw=present", "[turn-undead][provider.unsupported] source=4b98d1b920694bbc8facac9e20a13ad4"],
+        "absent": ["[turn-undead][initialize.failed]", "[turn-undead][publication.failed]", "[turn-undead][provider.registry-unavailable]"]
+      },
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          { "op": "kmgTurnUndead", "label": "extension", "match": "provider-extension", "continueOnFailure": true, "timeoutSeconds": 110 },
+          { "op": "kmgTurnUndead", "label": "ravener", "match": "ravener-acquisition", "timeoutSeconds": 90 }
+        ]
+      }
+    }
+  ]
+}

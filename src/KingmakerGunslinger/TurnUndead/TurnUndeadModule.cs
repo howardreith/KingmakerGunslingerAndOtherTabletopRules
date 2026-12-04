@@ -134,8 +134,18 @@ namespace KingmakerGunslinger.TurnUndead
             TurnUndeadInstallOutcome outcome = TurnUndeadLifecyclePolicy.Install(
                 () =>
                 {
-                    set = TurnUndeadBlueprints.Register(library, registry);
-                    OwnedIconAssignments.ApplyTurnUndead(library, manifest, set.ExtraRouteStatus == "present");
+                    var routes = TurnUndeadChannelProviders.CloseRegistration();
+                    try
+                    {
+                        routes = routes.Concat(TurnUndeadCotwChannels.Read(context.ModEntry)).ToArray();
+                    }
+                    catch (Exception exception)
+                    {
+                        TurnUndeadDiagnostics.Warning("provider.registry-unavailable", "Call of the Wild " +
+                            "positive-channel registry: " + exception.GetType().Name + ": " + exception.Message);
+                    }
+                    set = TurnUndeadBlueprints.RegisterWithProviders(library, registry, routes);
+                    OwnedIconAssignments.ApplyTurnUndead(registry);
                 },
                 () => { set = null; registry.RollbackAll(); },
                 () =>
@@ -240,13 +250,13 @@ namespace KingmakerGunslinger.TurnUndead
             Publication = publication;
             Failure = failure;
             Warning = warning;
-            VisibleDirectActions = set.Sources.Count(source => !source.Direct.Hidden);
+            VisibleDirectActions = set.Sources.Count(source => source.Direct != null && !source.Direct.Hidden);
         }
 
         internal TurnUndeadCotwPublication Publication { get; private set; }
         internal string Failure { get; private set; }
         internal string Warning { get; private set; }
-        /// <summary>Directly granted actions left visible after the attempt (all four after a failure).</summary>
+        /// <summary>Registered ordinary direct actions left visible after the attempt.</summary>
         internal int VisibleDirectActions { get; private set; }
 
         internal string StatusText

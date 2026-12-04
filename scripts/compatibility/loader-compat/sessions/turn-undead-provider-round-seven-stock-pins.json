@@ -1,0 +1,72 @@
+{
+  "name": "turn-undead-provider-round-seven-stock-pins",
+  "description": "Separate no-CotW processes cold-load the same native Cleric direct pin before and after a redundant heal declaration.",
+  "ownerMods": [],
+  "fixtureSaves": [
+    "Manual_1_kmgturnclericdirectpin.zks"
+  ],
+  "launches": [
+    {
+      "label": "stock-direct-without-declaration",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[turn-undead][initialize.complete]"
+        ],
+        "absent": [
+          "[turn-undead][initialize.failed]",
+          "[turn-undead][publication.failed]"
+        ]
+      },
+      "harness": {
+        "save": "Manual_1_kmgturnclericdirectpin.zks",
+        "steps": [
+          {
+            "op": "expectLoadedFrom",
+            "match": "kmgturnclericdirectpin"
+          },
+          {
+            "op": "kmgTurnUndead",
+            "label": "provider-cleric-direct-pin-plain",
+            "match": "provider-cleric-direct-pin-plain",
+            "timeoutSeconds": 150,
+            "continueOnFailure": true
+          }
+        ]
+      }
+    },
+    {
+      "label": "stock-direct-with-redundant-heal",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[turn-undead][initialize.complete]"
+        ],
+        "absent": [
+          "[turn-undead][initialize.failed]",
+          "[turn-undead][publication.failed]"
+        ]
+      },
+      "harness": {
+        "save": "Manual_1_kmgturnclericdirectpin.zks",
+        "steps": [
+          {
+            "op": "expectLoadedFrom",
+            "match": "kmgturnclericdirectpin"
+          },
+          {
+            "op": "kmgTurnUndead",
+            "label": "provider-cleric-direct-pin-redundant",
+            "match": "provider-cleric-direct-pin-redundant",
+            "timeoutSeconds": 150,
+            "continueOnFailure": true
+          }
+        ]
+      }
+    }
+  ]
+}

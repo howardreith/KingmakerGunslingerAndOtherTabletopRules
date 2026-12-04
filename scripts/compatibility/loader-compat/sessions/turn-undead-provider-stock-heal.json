@@ -1,0 +1,37 @@
+{
+  "name": "turn-undead-provider-stock-heal",
+  "description": "Healthy stock heal grant with a broken harm payment and no optional integrations.",
+  "ownerMods": [],
+  "fixtureSaves": [
+    "KMCS_AFTER_NORMAL_012_MODONLY.zks"
+  ],
+  "launches": [
+    {
+      "label": "stock-heal-without-harm-payment",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[turn-undead][initialize.complete]"
+        ],
+        "absent": [
+          "[turn-undead][initialize.failed]",
+          "[turn-undead][publication.failed]"
+        ]
+      },
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "kmgTurnUndead",
+            "label": "provider-stock-heal-no-harm",
+            "match": "provider-stock-heal-no-harm",
+            "timeoutSeconds": 140,
+            "continueOnFailure": true
+          }
+        ]
+      }
+    }
+  ]
+}

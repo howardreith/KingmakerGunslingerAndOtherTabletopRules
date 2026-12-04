@@ -5,6 +5,8 @@ using Kingmaker.Designers.Mechanics.Facts;
 using Kingmaker.PubSubSystem;
 using Kingmaker.RuleSystem.Rules.Abilities;
 using Kingmaker.UnitLogic;
+using Kingmaker.UnitLogic.Abilities.Blueprints;
+using KingmakerGunslinger.TurnUndead;
 
 namespace KingmakerGunslinger.FavoredClass.Mechanics
 {
@@ -33,7 +35,11 @@ namespace KingmakerGunslinger.FavoredClass.Mechanics
             if (evt == null || !evt.ReplaceCasterLevel.HasValue || Owner == null)
                 return;
             FavoredClassRevelationScope scope = FavoredClassRevelationScopes.ForKey(TargetKey);
-            if (scope == null || evt.Blueprint == null || !scope.ParamsAbilities.Contains(evt.Blueprint))
+            if (scope == null || evt.Blueprint == null)
+                return;
+            var route = (evt.Blueprint as BlueprintAbility)?.GetComponent<TurnUndeadChannelAccess>()?.Route;
+            if (!scope.ParamsAbilities.Contains(evt.Blueprint) &&
+                (route == null || !scope.ParamsAbilities.Contains(route.Donor)))
                 return;
             int earned = scope.EarnedSteps(Owner);
             if (earned <= 0)
