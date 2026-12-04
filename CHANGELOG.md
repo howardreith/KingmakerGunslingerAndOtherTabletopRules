@@ -1,3 +1,9 @@
+## 0.0.200 - Turn Undead for acquired positive channels
+
+- Turn Undead now qualifies through any genuine acquired positive channel, including Oracle revelations, archetypes, spirits and other mods. Each action uses its channel's own pool, cost, permission and DC.
+- Turn appears in the acquired channel's submenu or as a direct action. Other mods can grant a recognized channel natively or register a new one through the documented API.
+- A newer feature-settings file is left unchanged with recovery guidance. All 7,946 released blueprint identities are preserved. See [release notes](docs/RELEASE-NOTES-0.0.200.md).
+
 ## 0.0.199 - Turn Undead
 
 - Adds the Turn Undead feat and source-specific channel actions for clerics, paladins, Hospitalers, and Empyreal Sorcerers. Intelligent undead can save again each round.
