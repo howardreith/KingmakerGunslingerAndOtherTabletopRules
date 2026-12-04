@@ -478,9 +478,12 @@ namespace KmgLoaderCompatHarness
                 var rejected = Blueprint<BlueprintAbility>(TurnChannelFixture.UnlistedPairHarm).GetComponent<AbilityResourceLogic>();
                 row["rejectedHarmSpends"] = rejected?.IsSpendResource;
                 row["rejectedHarmPool"] = rejected?.RequiredResource?.AssetGuid;
+                var thirdPayment = Blueprint<BlueprintAbility>(TurnChannelFixture.UnlistedIndependent).GetComponent<AbilityResourceLogic>();
+                row["thirdPaymentSpendsFixturePool"] = thirdPayment != null && thirdPayment != rejected &&
+                    thirdPayment.IsSpendResource && thirdPayment.RequiredResource == contract.Pool;
                 if (rejected == null || rejected.IsSpendResource || rejected.RequiredResource == null ||
-                    rejected.RequiredResource == contract.Pool)
-                    problems.Add("The original harm did not keep a non-spending component naming a different pool.");
+                    rejected.RequiredResource == contract.Pool || !(bool)row["thirdPaymentSpendsFixturePool"])
+                    problems.Add("The original harm alone did not keep a non-spending component naming a different pool.");
             }
             if (mode == "provider-v27-unlisted-spare-heal-root")
             {

@@ -282,8 +282,11 @@ namespace KmgLoaderCompatHarness
                     .Any(grant => grant.Facts.Contains(heal.Parent)),
                 ["secondaryGrantsThirdWrapper"] = third.Parent != null && secondary.GetComponents<Kingmaker.UnitLogic.FactLogic.AddFacts>()
                     .Any(grant => grant.Facts.Contains(third.Parent)),
+                // The secondary requirement exists only in the public-registration variant.
+                ["secondaryRequirementRegistered"] = ResourcesLibrary.TryGetBlueprint<BlueprintFeature>(TurnChannelFixture.ReviewPermission) != null,
                 ["permissionsAbsent"] = !hero.Descriptor.HasFact(thirdPermission) && !hero.Descriptor.HasFact(harmPermission) &&
-                    !hero.Descriptor.HasFact(Blueprint<BlueprintFeature>(TurnChannelFixture.ReviewPermission)),
+                    (ResourcesLibrary.TryGetBlueprint<BlueprintFeature>(TurnChannelFixture.ReviewPermission) is BlueprintFeature review
+                        ? !hero.Descriptor.HasFact(review) : true),
                 ["harmWrapperLearned"] = harmRoot?.Active == true, ["harmWrapperGated"] = harmRoot?.Data.IsVisible() == false,
                 ["healWrapperLearned"] = healRoot?.Active == true, ["sharedDirect"] = directId,
                 ["sharedDirectLearned"] = direct?.Active == true,

@@ -498,10 +498,15 @@ namespace KmgLoaderCompatHarness
                 harm.ComponentsArray = harm.ComponentsArray.Where(component => !(component is AbilityResourceLogic)).ToArray();
             if (selected == "provider-v27-unlisted-rejected-spender")
             {
-                var payment = harm.GetComponent<AbilityResourceLogic>();
+                // The independent third was cloned from harm and shares its component
+                // instances. Change only the original harm's own copy.
+                var shared = harm.GetComponent<AbilityResourceLogic>();
+                var payment = UnityEngine.Object.Instantiate(shared);
+                payment.name = shared.name;
                 payment.IsSpendResource = false;
                 payment.RequiredResource = ((BlueprintAbility)library.BlueprintsByAssetId[ClericHarm])
                     .GetComponent<AbilityResourceLogic>().RequiredResource;
+                harm.ComponentsArray = harm.ComponentsArray.Select(value => value == shared ? payment : value).ToArray();
             }
             if (selected == "provider-v26-unlisted-retired-third-public-read" ||
                 selected == "provider-v27-unlisted-retired-both-public")
