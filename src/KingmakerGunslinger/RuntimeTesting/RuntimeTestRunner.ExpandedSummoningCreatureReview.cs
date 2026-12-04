@@ -1611,6 +1611,15 @@ namespace KingmakerGunslinger.RuntimeTesting
             _refinementRecords.Clear();
             _refinementLowWritten = 0;
             _refinementStills.Clear();
+            _antStanceFrames = ObserveAntStance(key) ? new JArray() : null;
+            _antTarsusVertices = null;
+            _antFootVertices = null;
+            _antWeightedJointPaths = null;
+            _antSkinVertices = null;
+            _antSourceVertices = null;
+            _antWeights = null;
+            _antBindPoses = null;
+            _antLocalTuck = null;
         }
 
         /// <summary>One step per update; true once the review is complete.</summary>
@@ -1669,6 +1678,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                         // Let the placement settle before the still views.
                         if (_refinementFrame++ < 3) return false;
                         WriteRefinementStills(unit, key);
+                        SampleAntStance(unit, key, "standing", 0);
                         _refinementOrigin = unit.Position;
                         RunRefinementMove(unit, _refinementOrigin +
                             RefinementTurn(unit, 135f) * 6f);
@@ -1683,9 +1693,12 @@ namespace KingmakerGunslinger.RuntimeTesting
                             Cleanup2RecordRefinementMove(unit, "leg-" + _refinementPhase + "-frame-" + _refinementFrame);
                         _refinementTravel = Mathf.Max(_refinementTravel,
                             Vector3.Distance(_refinementOrigin, unit.Position));
+                        SampleAntStance(unit, key, _refinementPhase == 2 ? "move-out" : "move-back", _refinementFrame);
                         if (_refinementFrame % RefinementStride == 0)
+                        {
                             WriteRefinementFrame(unit, key, _refinementPhase == 2 ?
                                 "move-out" : "move-back", _refinementFrame);
+                        }
                         if (++_refinementFrame < RefinementLegFrames) return false;
                         if (_cleanup2RefinementMove != null) Cleanup2RecordRefinementMove(unit, "before-native-interrupt");
                         unit.Commands.InterruptMove();
@@ -2267,6 +2280,11 @@ namespace KingmakerGunslinger.RuntimeTesting
                     ";records=" + string.Join("|", _refinementRecords.ToArray()),
                 complete,
                 "request-local camera pose and pause state restored; image completeness only - images support art review, not mechanical proof"));
+            if (ObserveAntStance(_refinementKey))
+                _creatureReviewAssertions.Add(Assertion("expanded-summoning-ant-foot-telemetry-" + _refinementKey,
+                    "six foot regions and connected weighted mesh paths across their lower-leg joints, reconciled with the renderer bake at rest and on both actual move legs",
+                    _refinementKey + "-foot-contact.json", WriteAntStance(_refinementKey),
+                    "Telemetry completeness only. Missing renderers and unqualified floor hits cannot establish planted contact."));
             _refinementUnit = null;
             return true;
         }

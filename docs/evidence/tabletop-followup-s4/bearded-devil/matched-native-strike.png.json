@@ -1,0 +1,28 @@
+{
+    "scale":  "1:1",
+    "crop":  [
+                 495,
+                 215,
+                 324,
+                 247
+             ],
+    "inputs":  [
+                   {
+                       "Sha256":  "779271212c7b09f07332d93d094d8d69047910833197c87e99b9531bd292cbef",
+                       "filename":  "s34-bearded-devil-contact-1.png",
+                       "size":  [
+                                    1280,
+                                    720
+                                ]
+                   },
+                   {
+                       "Sha256":  "5a8719a9f2aee8fdc64af4810d5fd07ef5c2595a2a48f700883fd90f1b24871a",
+                       "filename":  "s34-bearded-devil-contact-1.png",
+                       "size":  [
+                                    1280,
+                                    720
+                                ]
+                   }
+               ],
+    "outputSha256":  "594726769ad0d5ba1afba3d408224031b95491feb47ea7c166689863c24a1f61"
+}

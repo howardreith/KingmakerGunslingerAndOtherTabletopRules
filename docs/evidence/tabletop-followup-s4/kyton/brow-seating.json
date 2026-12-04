@@ -1,0 +1,59 @@
+{
+  "bindDataSha256": "6443b580c8019d2a32de616ef610df3c2aa851c7c998044b56e0c29b4494e65d",
+  "launchMeshSha256": "43822d0ac8c2633940fca537ab57ce9014cdce5602a22657e25c26734b2d266e",
+  "priorCandidateMeshSha256": "19935a19b0d44d61bc1db61937c7ca0b03204612bf8cc02c67973955f4f2f61d",
+  "correctedMeshSha256": "566c80d6dc38a067bc4b750517be81313e6b1f97976dde9badcf9c42bf91208a",
+  "preservedPriorTableCounts": [
+    18330,
+    35796
+  ],
+  "preservedPalmRegions": 4,
+  "newHeadVertices": 186,
+  "check": "Forward-ray comparison against the actual unchanged exported skin. Negative gap lies behind the old front skin surface.",
+  "brows": [
+    {
+      "firstExportedIndex": 18330,
+      "lastExportedIndex": 18359,
+      "priorDetached": {
+        "embeddedBeyond1mm": 0,
+        "visibleBeyond2mm": 30,
+        "noOriginalSkinRay": 0,
+        "frontGapRangeMeters": [
+          0.009608939290046692,
+          0.05765041708946228
+        ]
+      },
+      "correctedIntersectingForehead": {
+        "embeddedBeyond1mm": 22,
+        "visibleBeyond2mm": 5,
+        "noOriginalSkinRay": 0,
+        "frontGapRangeMeters": [
+          -0.021530359983444214,
+          0.024536028504371643
+        ]
+      }
+    },
+    {
+      "firstExportedIndex": 18390,
+      "lastExportedIndex": 18419,
+      "priorDetached": {
+        "embeddedBeyond1mm": 0,
+        "visibleBeyond2mm": 30,
+        "noOriginalSkinRay": 0,
+        "frontGapRangeMeters": [
+          0.009307235479354858,
+          0.05632320046424866
+        ]
+      },
+      "correctedIntersectingForehead": {
+        "embeddedBeyond1mm": 23,
+        "visibleBeyond2mm": 5,
+        "noOriginalSkinRay": 0,
+        "frontGapRangeMeters": [
+          -0.018459632992744446,
+          0.025164425373077393
+        ]
+      }
+    }
+  ]
+}

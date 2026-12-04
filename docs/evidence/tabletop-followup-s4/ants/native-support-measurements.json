@@ -1,0 +1,1655 @@
+{
+  "session": "20261201T090348Z-owner-0.33.0-tabletop-s4-ant-foot-support-r04",
+  "observedSource": "fbaa1c10d592d9004ff214f8201239f02218706d",
+  "packageAdmission": {
+    "mode": "development",
+    "version": "0.0.199",
+    "producerCommit": "fbaa1c10d592d9004ff214f8201239f02218706d",
+    "releaseTag": null,
+    "packageSha256": "05d57aac4f7558715f90caa15d6c22b2406b3739c2b9207b6bf397054406706b",
+    "dllSha256": "cf0f33dbd7bfb37d5c36debb46498a2175621a03f075de4d64a1d22a075ba331",
+    "dllMvid": "8616adbe-702a-41e5-b1b4-77a814529717"
+  },
+  "profile": "owner-0.33.0",
+  "gameVersion": "2.1.7b",
+  "status": "PASS",
+  "sessionSha256": "94686ff6181c326a9f4dbb618498b31d0c359f8c32578a874677e4f9292b7b19",
+  "runtimeResultSha256": "44d27474a9989961151dd626b081a3f09c50b940e4e863cfe54e9d83b3dca943",
+  "launchSeconds": 186,
+  "assertionCounts": {
+    "PASS": 22
+  },
+  "nonPassingAssertions": [],
+  "nearGroundBandMeters": 0.05,
+  "meaning": "Each support point is the lowest visible, skinned mesh vertex in the named fully weighted foot region, compared with the native standing floor query at that world position. The analysis band is not an engine footfall event.",
+  "variants": {
+    "worker": {
+      "traceSha256": "1f06323bdefb055d3e6876e63709b39917ce5cc39bcfc412de67138d25468b21",
+      "phases": {
+        "standing": {
+          "sampled": 1,
+          "movingOrStanding": 1,
+          "measured": 1,
+          "unavailable": [],
+          "perLeg": {
+            "L_Foot0": {
+              "lowestHeight": 0.128552437,
+              "highestHeight": 0.128552437,
+              "medianSupportLateral": -0.443748951,
+              "nearSupportSamples": 0,
+              "medianVerticalDifferenceFromPriorDistalPoint": 0.011472280000000445,
+              "distinctLowestVertexCount": 1
+            },
+            "L_Foot1": {
+              "lowestHeight": 0.180150509,
+              "highestHeight": 0.180150509,
+              "medianSupportLateral": -0.76508075,
+              "nearSupportSamples": 0,
+              "medianVerticalDifferenceFromPriorDistalPoint": 0.004650999999999961,
+              "distinctLowestVertexCount": 1
+            },
+            "L_Foot2": {
+              "lowestHeight": 0.157673359,
+              "highestHeight": 0.157673359,
+              "medianSupportLateral": -0.84768,
+              "nearSupportSamples": 0,
+              "medianVerticalDifferenceFromPriorDistalPoint": 0.004795000000000549,
+              "distinctLowestVertexCount": 1
+            },
+            "R_Foot0": {
+              "lowestHeight": 0.128085613,
+              "highestHeight": 0.128085613,
+              "medianSupportLateral": 0.430819333,
+              "nearSupportSamples": 0,
+              "medianVerticalDifferenceFromPriorDistalPoint": 0.010591999999999935,
+              "distinctLowestVertexCount": 1
+            },
+            "R_Foot1": {
+              "lowestHeight": 0.183952808,
+              "highestHeight": 0.183952808,
+              "medianSupportLateral": 0.8018872,
+              "nearSupportSamples": 0,
+              "medianVerticalDifferenceFromPriorDistalPoint": 0.006659989999999283,
+              "distinctLowestVertexCount": 1
+            },
+            "R_Foot2": {
+              "lowestHeight": 0.165372372,
+              "highestHeight": 0.165372372,
+              "medianSupportLateral": 0.8541322,
+              "nearSupportSamples": 0,
+              "medianVerticalDifferenceFromPriorDistalPoint": 0.0,
+              "distinctLowestVertexCount": 1
+            }
+          },
+          "exactFrameAnchors": [
+            {
+              "frame": 0,
+              "root": [
+                8.950837,
+                -6.00000238,
+                -9.337016
+              ],
+              "velocity": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "feet": [
+                {
+                  "name": "L_Foot0",
+                  "vertex": 774,
+                  "point": [
+                    9.030508,
+                    -5.87145,
+                    -8.701906
+                  ],
+                  "nativeGroundHit": [
+                    9.030508,
+                    -6.00000238,
+                    -8.701906
+                  ],
+                  "signedClearance": 0.128552437,
+                  "lateral": -0.443748951
+                },
+                {
+                  "name": "L_Foot1",
+                  "vertex": 827,
+                  "point": [
+                    8.642939,
+                    -5.819852,
+                    -8.602068
+                  ],
+                  "nativeGroundHit": [
+                    8.642939,
+                    -6.00000238,
+                    -8.602068
+                  ],
+                  "signedClearance": 0.180150509,
+                  "lateral": -0.76508075
+                },
+                {
+                  "name": "L_Foot2",
+                  "vertex": 881,
+                  "point": [
+                    8.38071,
+                    -5.842329,
+                    -8.707894
+                  ],
+                  "nativeGroundHit": [
+                    8.380711,
+                    -6.00000238,
+                    -8.707894
+                  ],
+                  "signedClearance": 0.157673359,
+                  "lateral": -0.84768
+                },
+                {
+                  "name": "R_Foot0",
+                  "vertex": 496,
+                  "point": [
+                    9.674782,
+                    -5.871917,
+                    -9.305649
+                  ],
+                  "nativeGroundHit": [
+                    9.674782,
+                    -6.00000238,
+                    -9.305649
+                  ],
+                  "signedClearance": 0.128085613,
+                  "lateral": 0.430819333
+                },
+                {
+                  "name": "R_Foot1",
+                  "vertex": 550,
+                  "point": [
+                    9.624926,
+                    -5.81604958,
+                    -9.823177
+                  ],
+                  "nativeGroundHit": [
+                    9.624926,
+                    -6.00000238,
+                    -9.823177
+                  ],
+                  "signedClearance": 0.183952808,
+                  "lateral": 0.8018872
+                },
+                {
+                  "name": "R_Foot2",
+                  "vertex": 605,
+                  "point": [
+                    9.452169,
+                    -5.83463,
+                    -10.0300674
+                  ],
+                  "nativeGroundHit": [
+                    9.452169,
+                    -6.00000238,
+                    -10.0300674
+                  ],
+                  "signedClearance": 0.165372372,
+                  "lateral": 0.8541322
+                }
+              ]
+            }
+          ],
+          "bothSidesNearGroundFrames": 0,
+          "widestBothSidesNearGroundMeters": null
+        },
+        "move-out": {
+          "sampled": 18,
+          "movingOrStanding": 17,
+          "measured": 17,
+          "unavailable": [],
+          "perLeg": {
+            "L_Foot0": {
+              "lowestHeight": 0.142670155,
+              "highestHeight": 0.267416,
+              "medianSupportLateral": -0.483030856,
+              "nearSupportSamples": 0,
+              "medianVerticalDifferenceFromPriorDistalPoint": 0.006958960000000403,
+              "distinctLowestVertexCount": 2
+            },
+            "L_Foot1": {
+              "lowestHeight": -0.255385876,
+              "highestHeight": 0.388764381,
+              "medianSupportLateral": -0.776728153,
+              "nearSupportSamples": 0,
+              "medianVerticalDifferenceFromPriorDistalPoint": 0.004598239999999976,
+              "distinctLowestVertexCount": 2
+            },
+            "L_Foot2": {
+              "lowestHeight": 0.157458782,
+              "highestHeight": 0.34376,
+              "medianSupportLateral": -0.6730644,
+              "nearSupportSamples": 0,
+              "medianVerticalDifferenceFromPriorDistalPoint": 0.002262319999999818,
+              "distinctLowestVertexCount": 2
+            },
+            "R_Foot0": {
+              "lowestHeight": 0.128533363,
+              "highestHeight": 0.3090067,
+              "medianSupportLateral": 0.438925624,
+              "nearSupportSamples": 0,
+              "medianVerticalDifferenceFromPriorDistalPoint": 0.006118489999999532,
+              "distinctLowestVertexCount": 2
+            },
+            "R_Foot1": {
+              "lowestHeight": 0.218623161,
+              "highestHeight": 0.401651859,
+              "medianSupportLateral": 0.8478399,
+              "nearSupportSamples": 0,
+              "medianVerticalDifferenceFromPriorDistalPoint": 0.0046820600000003765,
+              "distinctLowestVertexCount": 2
+            },
+            "R_Foot2": {
+              "lowestHeight": 0.167316437,
+              "highestHeight": 0.357406616,
+              "medianSupportLateral": 0.7675458,
+              "nearSupportSamples": 0,
+              "medianVerticalDifferenceFromPriorDistalPoint": 0.0,
+              "distinctLowestVertexCount": 2
+            }
+          },
+          "exactFrameAnchors": [
+            {
+              "frame": 20,
+              "root": [
+                8.013966,
+                -6.00000238,
+                -9.148275
+              ],
+              "velocity": [
+                -3.03942537,
+                0.0,
+                -1.81419265
+              ],
+              "feet": [
+                {
+                  "name": "L_Foot0",
+                  "vertex": 775,
+                  "point": [
+                    7.848709,
+                    -5.74496174,
+                    -9.822929
+                  ],
+                  "nativeGroundHit": [
+                    7.848709,
+                    -6.000003,
+                    -9.822929
+                  ],
+                  "signedClearance": 0.255041122,
+                  "lateral": -0.494606376
+                },
+                {
+                  "name": "L_Foot1",
+                  "vertex": 827,
+                  "point": [
+                    8.160964,
+                    -5.79603434,
+                    -9.945234
+                  ],
+                  "nativeGroundHit": [
+                    8.160965,
+                    -6.000002,
+                    -9.945234
+                  ],
+                  "signedClearance": 0.203967571,
+                  "lateral": -0.7596656
+                },
+                {
+                  "name": "L_Foot2",
+                  "vertex": 889,
+                  "point": [
+                    8.436462,
+                    -5.65624237,
+                    -9.66823
+                  ],
+                  "nativeGroundHit": [
+                    8.436462,
+                    -6.00000238,
+                    -9.66823
+                  ],
+                  "signedClearance": 0.34376,
+                  "lateral": -0.6630113
+                },
+                {
+                  "name": "R_Foot0",
+                  "vertex": 495,
+                  "point": [
+                    7.173477,
+                    -5.82671356,
+                    -9.101017
+                  ],
+                  "nativeGroundHit": [
+                    7.173477,
+                    -6.00000238,
+                    -9.101017
+                  ],
+                  "signedClearance": 0.173288822,
+                  "lateral": 0.471354067
+                },
+                {
+                  "name": "R_Foot1",
+                  "vertex": 551,
+                  "point": [
+                    7.536035,
+                    -5.735379,
+                    -8.441102
+                  ],
+                  "nativeGroundHit": [
+                    7.53603554,
+                    -6.00000238,
+                    -8.441103
+                  ],
+                  "signedClearance": 0.264623165,
+                  "lateral": 0.8521818
+                },
+                {
+                  "name": "R_Foot2",
+                  "vertex": 604,
+                  "point": [
+                    7.70372248,
+                    -5.808198,
+                    -8.468022
+                  ],
+                  "nativeGroundHit": [
+                    7.703723,
+                    -6.00000238,
+                    -8.468022
+                  ],
+                  "signedClearance": 0.191804409,
+                  "lateral": 0.743121445
+                }
+              ]
+            }
+          ],
+          "bothSidesNearGroundFrames": 0,
+          "widestBothSidesNearGroundMeters": null
+        },
+        "move-back": {
+          "sampled": 18,
+          "movingOrStanding": 16,
+          "measured": 12,
+          "unavailable": [
+            {
+              "frame": 0,
+              "observation": "exact-active-renderer-unavailable",
+              "inState": true,
+              "dead": false,
+              "visibleExactBody": [
+                false
+              ]
+            },
+            {
+              "frame": 4,
+              "observation": "exact-active-renderer-unavailable",
+              "inState": true,
+              "dead": false,
+              "visibleExactBody": [
+                false
+              ]
+            },
+            {
+              "frame": 8,
+              "observation": "exact-active-renderer-unavailable",
+              "inState": true,
+              "dead": false,
+              "visibleExactBody": [
+                false
+              ]
+            },
+            {
+              "frame": 12,
+              "observation": "exact-active-renderer-unavailable",
+              "inState": true,
+              "dead": false,
+              "visibleExactBody": [
+                false
+              ]
+            }
+          ],
+          "perLeg": {
+            "L_Foot0": {
+              "lowestHeight": 0.151263237,
+              "highestHeight": 0.249663353,
+              "medianSupportLateral": -0.490176822,
+              "nearSupportSamples": 0,
+              "medianVerticalDifferenceFromPriorDistalPoint": 0.007509745000000123,
+              "distinctLowestVertexCount": 2
+            },
+            "L_Foot1": {
+              "lowestHeight": 0.174144268,
+              "highestHeight": 0.365609646,
+              "medianSupportLateral": -0.7850423,
+              "nearSupportSamples": 0,
+              "medianVerticalDifferenceFromPriorDistalPoint": 0.004789780000000299,
+              "distinctLowestVertexCount": 2
+            },
+            "L_Foot2": {
+              "lowestHeight": 0.162525177,
+              "highestHeight": 0.329919815,
+              "medianSupportLateral": -0.6609504829999999,
+              "nearSupportSamples": 0,
+              "medianVerticalDifferenceFromPriorDistalPoint": 0.0023111000000004545,
+              "distinctLowestVertexCount": 1
+            },
+            "R_Foot0": {
+              "lowestHeight": 0.172324181,
+              "highestHeight": 0.297467232,
+              "medianSupportLateral": 0.439175216,
+              "nearSupportSamples": 0,
+              "medianVerticalDifferenceFromPriorDistalPoint": 0.005639630000000118,
+              "distinctLowestVertexCount": 2
+            },
+            "R_Foot1": {
+              "lowestHeight": 0.220536232,
+              "highestHeight": 0.4106164,
+              "medianSupportLateral": 0.84596105,
+              "nearSupportSamples": 0,
+              "medianVerticalDifferenceFromPriorDistalPoint": 0.004456744999999707,
+              "distinctLowestVertexCount": 2
+            },
+            "R_Foot2": {
+              "lowestHeight": 0.184423923,
+              "highestHeight": 0.355466366,
+              "medianSupportLateral": 0.75970705,
+              "nearSupportSamples": 0,
+              "medianVerticalDifferenceFromPriorDistalPoint": 0.0,
+              "distinctLowestVertexCount": 2
+            }
+          },
+          "exactFrameAnchors": [
+            {
+              "frame": 20,
+              "root": [
+                4.370278,
+                -6.00000238,
+                -11.2466536
+              ],
+              "velocity": [
+                0.7388154,
+                0.0,
+                1.60911131
+              ],
+              "feet": [
+                {
+                  "name": "L_Foot0",
+                  "vertex": 775,
+                  "point": [
+                    4.11978531,
+                    -5.752429,
+                    -10.6197433
+                  ],
+                  "nativeGroundHit": [
+                    4.11978531,
+                    -6.00000238,
+                    -10.6197433
+                  ],
+                  "signedClearance": 0.247573376,
+                  "lateral": -0.4892311
+                },
+                {
+                  "name": "L_Foot1",
+                  "vertex": 827,
+                  "point": [
+                    3.798969,
+                    -5.80076933,
+                    -10.6604462
+                  ],
+                  "nativeGroundHit": [
+                    3.79896927,
+                    -6.00000238,
+                    -10.6604462
+                  ],
+                  "signedClearance": 0.199233055,
+                  "lateral": -0.7638004
+                },
+                {
+                  "name": "L_Foot2",
+                  "vertex": 889,
+                  "point": [
+                    3.715159,
+                    -5.67008257,
+                    -11.07492
+                  ],
+                  "nativeGroundHit": [
+                    3.71515942,
+                    -6.00000238,
+                    -11.07492
+                  ],
+                  "signedClearance": 0.329919815,
+                  "lateral": -0.6670208
+                },
+                {
+                  "name": "R_Foot0",
+                  "vertex": 496,
+                  "point": [
+                    5.10423,
+                    -5.827678,
+                    -10.782567
+                  ],
+                  "nativeGroundHit": [
+                    5.10423,
+                    -6.00000238,
+                    -10.782567
+                  ],
+                  "signedClearance": 0.172324181,
+                  "lateral": 0.4733581
+                },
+                {
+                  "name": "R_Foot1",
+                  "vertex": 551,
+                  "point": [
+                    5.14951658,
+                    -5.750778,
+                    -11.5937624
+                  ],
+                  "nativeGroundHit": [
+                    5.14951658,
+                    -6.00000238,
+                    -11.5937624
+                  ],
+                  "signedClearance": 0.249224186,
+                  "lateral": 0.8529967
+                },
+                {
+                  "name": "R_Foot2",
+                  "vertex": 604,
+                  "point": [
+                    5.01848745,
+                    -5.807972,
+                    -11.614109
+                  ],
+                  "nativeGroundHit": [
+                    5.01848745,
+                    -6.00000238,
+                    -11.614109
+                  ],
+                  "signedClearance": 0.19203043,
+                  "lateral": 0.7424093
+                }
+              ]
+            }
+          ],
+          "bothSidesNearGroundFrames": 0,
+          "widestBothSidesNearGroundMeters": null
+        }
+      }
+    },
+    "soldier": {
+      "traceSha256": "4fb51f121001fa95ffe3cdfa24129a33e8d7c1fa206150842556ce66e9f55e88",
+      "phases": {
+        "standing": {
+          "sampled": 1,
+          "movingOrStanding": 1,
+          "measured": 1,
+          "unavailable": [],
+          "perLeg": {
+            "L_Foot0": {
+              "lowestHeight": 0.128112316,
+              "highestHeight": 0.128112316,
+              "medianSupportLateral": -0.443832636,
+              "nearSupportSamples": 0,
+              "medianVerticalDifferenceFromPriorDistalPoint": 0.01148836999999947,
+              "distinctLowestVertexCount": 1
+            },
+            "L_Foot1": {
+              "lowestHeight": 0.179624081,
+              "highestHeight": 0.179624081,
+              "medianSupportLateral": -0.7647189,
+              "nearSupportSamples": 0,
+              "medianVerticalDifferenceFromPriorDistalPoint": 0.004670299999999905,
+              "distinctLowestVertexCount": 1
+            },
+            "L_Foot2": {
+              "lowestHeight": 0.157246113,
+              "highestHeight": 0.157246113,
+              "medianSupportLateral": -0.847319,
+              "nearSupportSamples": 0,
+              "medianVerticalDifferenceFromPriorDistalPoint": 0.004809859999999944,
+              "distinctLowestVertexCount": 1
+            },
+            "R_Foot0": {
+              "lowestHeight": 0.1275034,
+              "highestHeight": 0.1275034,
+              "medianSupportLateral": 0.430521965,
+              "nearSupportSamples": 0,
+              "medianVerticalDifferenceFromPriorDistalPoint": 0.01061450999999991,
+              "distinctLowestVertexCount": 1
+            },
+            "R_Foot1": {
+              "lowestHeight": 0.183017731,
+              "highestHeight": 0.183017731,
+              "medianSupportLateral": 0.801158547,
+              "nearSupportSamples": 0,
+              "medianVerticalDifferenceFromPriorDistalPoint": 0.0066990800000006345,
+              "distinctLowestVertexCount": 1
+            },
+            "R_Foot2": {
+              "lowestHeight": 0.1644392,
+              "highestHeight": 0.1644392,
+              "medianSupportLateral": 0.85335356,
+              "nearSupportSamples": 0,
+              "medianVerticalDifferenceFromPriorDistalPoint": 0.0,
+              "distinctLowestVertexCount": 1
+            }
+          },
+          "exactFrameAnchors": [
+            {
+              "frame": 0,
+              "root": [
+                8.950837,
+                -6.00000238,
+                -9.337016
+              ],
+              "velocity": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "feet": [
+                {
+                  "name": "L_Foot0",
+                  "vertex": 790,
+                  "point": [
+                    9.017383,
+                    -5.87189,
+                    -8.70060349
+                  ],
+                  "nativeGroundHit": [
+                    9.017383,
+                    -6.00000238,
+                    -8.70060349
+                  ],
+                  "signedClearance": 0.128112316,
+                  "lateral": -0.443832636
+                },
+                {
+                  "name": "L_Foot1",
+                  "vertex": 843,
+                  "point": [
+                    8.628341,
+                    -5.8203783,
+                    -8.608779
+                  ],
+                  "nativeGroundHit": [
+                    8.628341,
+                    -6.00000238,
+                    -8.608779
+                  ],
+                  "signedClearance": 0.179624081,
+                  "lateral": -0.7647189
+                },
+                {
+                  "name": "L_Foot2",
+                  "vertex": 897,
+                  "point": [
+                    8.368351,
+                    -5.84275627,
+                    -8.71981
+                  ],
+                  "nativeGroundHit": [
+                    8.368351,
+                    -6.00000238,
+                    -8.71981
+                  ],
+                  "signedClearance": 0.157246113,
+                  "lateral": -0.847319
+                },
+                {
+                  "name": "R_Foot0",
+                  "vertex": 512,
+                  "point": [
+                    9.67373,
+                    -5.87249851,
+                    -9.290935
+                  ],
+                  "nativeGroundHit": [
+                    9.67373,
+                    -6.000002,
+                    -9.290935
+                  ],
+                  "signedClearance": 0.1275034,
+                  "lateral": 0.430521965
+                },
+                {
+                  "name": "R_Foot1",
+                  "vertex": 566,
+                  "point": [
+                    9.63411,
+                    -5.81698465,
+                    -9.808952
+                  ],
+                  "nativeGroundHit": [
+                    9.63411,
+                    -6.00000238,
+                    -9.808952
+                  ],
+                  "signedClearance": 0.183017731,
+                  "lateral": 0.801158547
+                },
+                {
+                  "name": "R_Foot2",
+                  "vertex": 621,
+                  "point": [
+                    9.465616,
+                    -5.835563,
+                    -10.0191555
+                  ],
+                  "nativeGroundHit": [
+                    9.465615,
+                    -6.00000238,
+                    -10.0191555
+                  ],
+                  "signedClearance": 0.1644392,
+                  "lateral": 0.85335356
+                }
+              ]
+            }
+          ],
+          "bothSidesNearGroundFrames": 0,
+          "widestBothSidesNearGroundMeters": null
+        },
+        "move-out": {
+          "sampled": 18,
+          "movingOrStanding": 17,
+          "measured": 17,
+          "unavailable": [],
+          "perLeg": {
+            "L_Foot0": {
+              "lowestHeight": 0.142431259,
+              "highestHeight": 0.2782364,
+              "medianSupportLateral": -0.48546207,
+              "nearSupportSamples": 0,
+              "medianVerticalDifferenceFromPriorDistalPoint": 0.007214000000000276,
+              "distinctLowestVertexCount": 2
+            },
+            "L_Foot1": {
+              "lowestHeight": 0.177276611,
+              "highestHeight": 0.389306068,
+              "medianSupportLateral": -0.774915636,
+              "nearSupportSamples": 0,
+              "medianVerticalDifferenceFromPriorDistalPoint": 0.004915730000000451,
+              "distinctLowestVertexCount": 2
+            },
+            "L_Foot2": {
+              "lowestHeight": 0.156513214,
+              "highestHeight": 0.3413806,
+              "medianSupportLateral": -0.675893247,
+              "nearSupportSamples": 0,
+              "medianVerticalDifferenceFromPriorDistalPoint": 0.0023015000000006225,
+              "distinctLowestVertexCount": 2
+            },
+            "R_Foot0": {
+              "lowestHeight": 0.128408909,
+              "highestHeight": 0.297004223,
+              "medianSupportLateral": 0.445779145,
+              "nearSupportSamples": 0,
+              "medianVerticalDifferenceFromPriorDistalPoint": 0.006905750000000488,
+              "distinctLowestVertexCount": 2
+            },
+            "R_Foot1": {
+              "lowestHeight": 0.219762325,
+              "highestHeight": 0.412729263,
+              "medianSupportLateral": 0.8424552,
+              "nearSupportSamples": 0,
+              "medianVerticalDifferenceFromPriorDistalPoint": 0.004639150000000036,
+              "distinctLowestVertexCount": 2
+            },
+            "R_Foot2": {
+              "lowestHeight": 0.167056561,
+              "highestHeight": 0.3571086,
+              "medianSupportLateral": 0.767898858,
+              "nearSupportSamples": 0,
+              "medianVerticalDifferenceFromPriorDistalPoint": 0.0,
+              "distinctLowestVertexCount": 2
+            }
+          },
+          "exactFrameAnchors": [
+            {
+              "frame": 20,
+              "root": [
+                8.009347,
+                -6.00000238,
+                -9.151822
+              ],
+              "velocity": [
+                -3.040285,
+                0.0,
+                -1.814685
+              ],
+              "feet": [
+                {
+                  "name": "L_Foot0",
+                  "vertex": 791,
+                  "point": [
+                    7.84777927,
+                    -5.746895,
+                    -9.822765
+                  ],
+                  "nativeGroundHit": [
+                    7.84777975,
+                    -6.00000238,
+                    -9.822765
+                  ],
+                  "signedClearance": 0.253107548,
+                  "lateral": -0.493313283
+                },
+                {
+                  "name": "L_Foot1",
+                  "vertex": 843,
+                  "point": [
+                    8.154535,
+                    -5.79700375,
+                    -9.950737
+                  ],
+                  "nativeGroundHit": [
+                    8.154536,
+                    -6.00000238,
+                    -9.950737
+                  ],
+                  "signedClearance": 0.202998638,
+                  "lateral": -0.7604191
+                },
+                {
+                  "name": "L_Foot2",
+                  "vertex": 905,
+                  "point": [
+                    8.436172,
+                    -5.658622,
+                    -9.670102
+                  ],
+                  "nativeGroundHit": [
+                    8.436172,
+                    -6.00000238,
+                    -9.670103
+                  ],
+                  "signedClearance": 0.3413806,
+                  "lateral": -0.663791
+                },
+                {
+                  "name": "R_Foot0",
+                  "vertex": 512,
+                  "point": [
+                    7.162786,
+                    -5.82695627,
+                    -9.112173
+                  ],
+                  "nativeGroundHit": [
+                    7.16278648,
+                    -6.00000238,
+                    -9.112173
+                  ],
+                  "signedClearance": 0.173046112,
+                  "lateral": 0.467928857
+                },
+                {
+                  "name": "R_Foot1",
+                  "vertex": 567,
+                  "point": [
+                    7.53729057,
+                    -5.7396884,
+                    -8.441062
+                  ],
+                  "nativeGroundHit": [
+                    7.537291,
+                    -6.00000238,
+                    -8.441062
+                  ],
+                  "signedClearance": 0.260314,
+                  "lateral": 0.8522509
+                },
+                {
+                  "name": "R_Foot2",
+                  "vertex": 620,
+                  "point": [
+                    7.69571447,
+                    -5.808154,
+                    -8.473833
+                  ],
+                  "nativeGroundHit": [
+                    7.695715,
+                    -6.00000238,
+                    -8.473833
+                  ],
+                  "signedClearance": 0.191848278,
+                  "lateral": 0.742915034
+                }
+              ]
+            }
+          ],
+          "bothSidesNearGroundFrames": 0,
+          "widestBothSidesNearGroundMeters": null
+        },
+        "move-back": {
+          "sampled": 18,
+          "movingOrStanding": 15,
+          "measured": 11,
+          "unavailable": [
+            {
+              "frame": 0,
+              "observation": "exact-active-renderer-unavailable",
+              "inState": true,
+              "dead": false,
+              "visibleExactBody": [
+                false
+              ]
+            },
+            {
+              "frame": 4,
+              "observation": "exact-active-renderer-unavailable",
+              "inState": true,
+              "dead": false,
+              "visibleExactBody": [
+                false
+              ]
+            },
+            {
+              "frame": 8,
+              "observation": "exact-active-renderer-unavailable",
+              "inState": true,
+              "dead": false,
+              "visibleExactBody": [
+                false
+              ]
+            },
+            {
+              "frame": 12,
+              "observation": "exact-active-renderer-unavailable",
+              "inState": true,
+              "dead": false,
+              "visibleExactBody": [
+                false
+              ]
+            }
+          ],
+          "perLeg": {
+            "L_Foot0": {
+              "lowestHeight": 0.14372921,
+              "highestHeight": 0.268145561,
+              "medianSupportLateral": -0.49065575,
+              "nearSupportSamples": 0,
+              "medianVerticalDifferenceFromPriorDistalPoint": 0.007725240000000078,
+              "distinctLowestVertexCount": 2
+            },
+            "L_Foot1": {
+              "lowestHeight": 0.1791091,
+              "highestHeight": 0.3821478,
+              "medianSupportLateral": -0.7784716,
+              "nearSupportSamples": 0,
+              "medianVerticalDifferenceFromPriorDistalPoint": 0.004775999999999669,
+              "distinctLowestVertexCount": 2
+            },
+            "L_Foot2": {
+              "lowestHeight": 0.158213615,
+              "highestHeight": 0.3272338,
+              "medianSupportLateral": -0.6597868,
+              "nearSupportSamples": 0,
+              "medianVerticalDifferenceFromPriorDistalPoint": 0.0023059999999999192,
+              "distinctLowestVertexCount": 1
+            },
+            "R_Foot0": {
+              "lowestHeight": 0.172080517,
+              "highestHeight": 0.303349018,
+              "medianSupportLateral": 0.439873755,
+              "nearSupportSamples": 0,
+              "medianVerticalDifferenceFromPriorDistalPoint": 0.005278590000000527,
+              "distinctLowestVertexCount": 2
+            },
+            "R_Foot1": {
+              "lowestHeight": 0.219293118,
+              "highestHeight": 0.382156372,
+              "medianSupportLateral": 0.84826237,
+              "nearSupportSamples": 0,
+              "medianVerticalDifferenceFromPriorDistalPoint": 0.004501589999999389,
+              "distinctLowestVertexCount": 2
+            },
+            "R_Foot2": {
+              "lowestHeight": 0.181254387,
+              "highestHeight": 0.356642246,
+              "medianSupportLateral": 0.758560658,
+              "nearSupportSamples": 0,
+              "medianVerticalDifferenceFromPriorDistalPoint": 0.0,
+              "distinctLowestVertexCount": 2
+            }
+          },
+          "exactFrameAnchors": [
+            {
+              "frame": 20,
+              "root": [
+                4.50452471,
+                -6.00000238,
+                -11.1159868
+              ],
+              "velocity": [
+                1.84498072,
+                0.0,
+                1.2574302
+              ],
+              "feet": [
+                {
+                  "name": "L_Foot0",
+                  "vertex": 791,
+                  "point": [
+                    4.52312946,
+                    -5.7638464,
+                    -10.5343342
+                  ],
+                  "nativeGroundHit": [
+                    4.52312946,
+                    -6.00000238,
+                    -10.5343342
+                  ],
+                  "signedClearance": 0.236155987,
+                  "lateral": -0.470161438
+                },
+                {
+                  "name": "L_Foot1",
+                  "vertex": 843,
+                  "point": [
+                    4.38747025,
+                    -5.82089329,
+                    -10.2321
+                  ],
+                  "nativeGroundHit": [
+                    4.38747072,
+                    -6.00000238,
+                    -10.2321
+                  ],
+                  "signedClearance": 0.1791091,
+                  "lateral": -0.7963088
+                },
+                {
+                  "name": "L_Foot2",
+                  "vertex": 905,
+                  "point": [
+                    3.86075854,
+                    -5.816985,
+                    -10.71009
+                  ],
+                  "nativeGroundHit": [
+                    3.86075878,
+                    -6.00000238,
+                    -10.7100906
+                  ],
+                  "signedClearance": 0.183017254,
+                  "lateral": -0.6979632
+                },
+                {
+                  "name": "R_Foot0",
+                  "vertex": 512,
+                  "point": [
+                    5.34647465,
+                    -5.769199,
+                    -11.13857
+                  ],
+                  "nativeGroundHit": [
+                    5.346475,
+                    -6.00000238,
+                    -11.1385708
+                  ],
+                  "signedClearance": 0.23080349,
+                  "lateral": 0.492830962
+                },
+                {
+                  "name": "R_Foot1",
+                  "vertex": 566,
+                  "point": [
+                    5.07110167,
+                    -5.771285,
+                    -11.7317743
+                  ],
+                  "nativeGroundHit": [
+                    5.07110167,
+                    -6.00000238,
+                    -11.7317743
+                  ],
+                  "signedClearance": 0.228717327,
+                  "lateral": 0.8279312
+                },
+                {
+                  "name": "R_Foot2",
+                  "vertex": 620,
+                  "point": [
+                    4.982833,
+                    -5.79877472,
+                    -11.6935329
+                  ],
+                  "nativeGroundHit": [
+                    4.982833,
+                    -6.00000238,
+                    -11.6935329
+                  ],
+                  "signedClearance": 0.201227665,
+                  "lateral": 0.7466198
+                }
+              ]
+            }
+          ],
+          "bothSidesNearGroundFrames": 0,
+          "widestBothSidesNearGroundMeters": null
+        }
+      }
+    },
+    "drone": {
+      "traceSha256": "799fbf614f78c9cbe4f391f7d642fe1d94e2766fcbcba1197ae1c8e881712bc6",
+      "phases": {
+        "standing": {
+          "sampled": 1,
+          "movingOrStanding": 1,
+          "measured": 1,
+          "unavailable": [],
+          "perLeg": {
+            "L_Foot0": {
+              "lowestHeight": 0.1495862,
+              "highestHeight": 0.1495862,
+              "medianSupportLateral": -0.517656147,
+              "nearSupportSamples": 0,
+              "medianVerticalDifferenceFromPriorDistalPoint": 0.013393999999999906,
+              "distinctLowestVertexCount": 1
+            },
+            "L_Foot1": {
+              "lowestHeight": 0.209699154,
+              "highestHeight": 0.209699154,
+              "medianSupportLateral": -0.892096341,
+              "nearSupportSamples": 0,
+              "medianVerticalDifferenceFromPriorDistalPoint": 0.005440000000000111,
+              "distinctLowestVertexCount": 1
+            },
+            "L_Foot2": {
+              "lowestHeight": 0.183562279,
+              "highestHeight": 0.183562279,
+              "medianSupportLateral": -0.9884415,
+              "nearSupportSamples": 0,
+              "medianVerticalDifferenceFromPriorDistalPoint": 0.005605000000000082,
+              "distinctLowestVertexCount": 1
+            },
+            "R_Foot0": {
+              "lowestHeight": 0.148926735,
+              "highestHeight": 0.148926735,
+              "medianSupportLateral": 0.502266347,
+              "nearSupportSamples": 0,
+              "medianVerticalDifferenceFromPriorDistalPoint": 0.012372970000000372,
+              "distinctLowestVertexCount": 1
+            },
+            "R_Foot1": {
+              "lowestHeight": 0.2138071,
+              "highestHeight": 0.2138071,
+              "medianSupportLateral": 0.934727669,
+              "nearSupportSamples": 0,
+              "medianVerticalDifferenceFromPriorDistalPoint": 0.007800109999999805,
+              "distinctLowestVertexCount": 1
+            },
+            "R_Foot2": {
+              "lowestHeight": 0.192132,
+              "highestHeight": 0.192132,
+              "medianSupportLateral": 0.995626,
+              "nearSupportSamples": 0,
+              "medianVerticalDifferenceFromPriorDistalPoint": 0.0,
+              "distinctLowestVertexCount": 1
+            }
+          },
+          "exactFrameAnchors": [
+            {
+              "frame": 0,
+              "root": [
+                8.950837,
+                -6.00000238,
+                -9.337016
+              ],
+              "velocity": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "feet": [
+                {
+                  "name": "L_Foot0",
+                  "vertex": 870,
+                  "point": [
+                    9.673705,
+                    -5.850416,
+                    -9.182863
+                  ],
+                  "nativeGroundHit": [
+                    9.673705,
+                    -6.00000238,
+                    -9.182863
+                  ],
+                  "signedClearance": 0.1495862,
+                  "lateral": -0.517656147
+                },
+                {
+                  "name": "L_Foot1",
+                  "vertex": 923,
+                  "point": [
+                    9.639675,
+                    -5.790303,
+                    -8.717685
+                  ],
+                  "nativeGroundHit": [
+                    9.639676,
+                    -6.00000238,
+                    -8.717685
+                  ],
+                  "signedClearance": 0.209699154,
+                  "lateral": -0.892096341
+                },
+                {
+                  "name": "L_Foot2",
+                  "vertex": 977,
+                  "point": [
+                    9.425096,
+                    -5.81644,
+                    -8.46728
+                  ],
+                  "nativeGroundHit": [
+                    9.425096,
+                    -6.00000238,
+                    -8.46728
+                  ],
+                  "signedClearance": 0.183562279,
+                  "lateral": -0.9884415
+                },
+                {
+                  "name": "R_Foot0",
+                  "vertex": 512,
+                  "point": [
+                    9.246578,
+                    -5.85107565,
+                    -10.1198235
+                  ],
+                  "nativeGroundHit": [
+                    9.246578,
+                    -6.00000238,
+                    -10.1198235
+                  ],
+                  "signedClearance": 0.148926735,
+                  "lateral": 0.502266347
+                },
+                {
+                  "name": "R_Foot1",
+                  "vertex": 566,
+                  "point": [
+                    8.656229,
+                    -5.78619576,
+                    -10.2572117
+                  ],
+                  "nativeGroundHit": [
+                    8.656229,
+                    -6.000003,
+                    -10.2572117
+                  ],
+                  "signedClearance": 0.2138071,
+                  "lateral": 0.934727669
+                },
+                {
+                  "name": "R_Foot2",
+                  "vertex": 621,
+                  "point": [
+                    8.363319,
+                    -5.80787039,
+                    -10.1433353
+                  ],
+                  "nativeGroundHit": [
+                    8.363319,
+                    -6.00000238,
+                    -10.1433353
+                  ],
+                  "signedClearance": 0.192132,
+                  "lateral": 0.995626
+                }
+              ]
+            }
+          ],
+          "bothSidesNearGroundFrames": 0,
+          "widestBothSidesNearGroundMeters": null
+        },
+        "move-out": {
+          "sampled": 18,
+          "movingOrStanding": 17,
+          "measured": 17,
+          "unavailable": [],
+          "perLeg": {
+            "L_Foot0": {
+              "lowestHeight": 0.168745041,
+              "highestHeight": 0.36498642,
+              "medianSupportLateral": -0.569136739,
+              "nearSupportSamples": 0,
+              "medianVerticalDifferenceFromPriorDistalPoint": 0.008998379999999528,
+              "distinctLowestVertexCount": 2
+            },
+            "L_Foot1": {
+              "lowestHeight": 0.202744,
+              "highestHeight": 0.448860168,
+              "medianSupportLateral": -0.913314462,
+              "nearSupportSamples": 0,
+              "medianVerticalDifferenceFromPriorDistalPoint": 0.005558970000000052,
+              "distinctLowestVertexCount": 2
+            },
+            "L_Foot2": {
+              "lowestHeight": 0.1827755,
+              "highestHeight": 0.406847477,
+              "medianSupportLateral": -0.779452443,
+              "nearSupportSamples": 0,
+              "medianVerticalDifferenceFromPriorDistalPoint": 0.0027504700000005045,
+              "distinctLowestVertexCount": 2
+            },
+            "R_Foot0": {
+              "lowestHeight": 0.149436474,
+              "highestHeight": 0.3459406,
+              "medianSupportLateral": 0.503353536,
+              "nearSupportSamples": 0,
+              "medianVerticalDifferenceFromPriorDistalPoint": 0.008449699999999893,
+              "distinctLowestVertexCount": 2
+            },
+            "R_Foot1": {
+              "lowestHeight": 0.2461443,
+              "highestHeight": 0.480282784,
+              "medianSupportLateral": 0.988952935,
+              "nearSupportSamples": 0,
+              "medianVerticalDifferenceFromPriorDistalPoint": 0.00546826999999972,
+              "distinctLowestVertexCount": 2
+            },
+            "R_Foot2": {
+              "lowestHeight": 0.194488049,
+              "highestHeight": 0.41530323,
+              "medianSupportLateral": 0.8909315,
+              "nearSupportSamples": 0,
+              "medianVerticalDifferenceFromPriorDistalPoint": 0.0,
+              "distinctLowestVertexCount": 2
+            }
+          },
+          "exactFrameAnchors": [
+            {
+              "frame": 20,
+              "root": [
+                8.279774,
+                -6.00000238,
+                -9.797013
+              ],
+              "velocity": [
+                -3.00618243,
+                0.0,
+                -0.494600356
+              ],
+              "feet": [
+                {
+                  "name": "L_Foot0",
+                  "vertex": 871,
+                  "point": [
+                    7.76671839,
+                    -5.680327,
+                    -10.4794388
+                  ],
+                  "nativeGroundHit": [
+                    7.76671839,
+                    -6.00000238,
+                    -10.4794388
+                  ],
+                  "signedClearance": 0.319675446,
+                  "lateral": -0.590080738
+                },
+                {
+                  "name": "L_Foot1",
+                  "vertex": 931,
+                  "point": [
+                    8.128679,
+                    -5.75422955,
+                    -10.7144079
+                  ],
+                  "nativeGroundHit": [
+                    8.12868,
+                    -6.00000238,
+                    -10.7144089
+                  ],
+                  "signedClearance": 0.245772839,
+                  "lateral": -0.8806952
+                },
+                {
+                  "name": "L_Foot2",
+                  "vertex": 985,
+                  "point": [
+                    8.478233,
+                    -5.59816,
+                    -10.5420609
+                  ],
+                  "nativeGroundHit": [
+                    8.478233,
+                    -6.00000238,
+                    -10.5420609
+                  ],
+                  "signedClearance": 0.4018426,
+                  "lateral": -0.7673827
+                },
+                {
+                  "name": "R_Foot0",
+                  "vertex": 511,
+                  "point": [
+                    7.460676,
+                    -5.7946167,
+                    -9.392223
+                  ],
+                  "nativeGroundHit": [
+                    7.46067667,
+                    -6.00000238,
+                    -9.392223
+                  ],
+                  "signedClearance": 0.205385685,
+                  "lateral": 0.5323961
+                },
+                {
+                  "name": "R_Foot1",
+                  "vertex": 567,
+                  "point": [
+                    8.007769,
+                    -5.62907648,
+                    -8.836606
+                  ],
+                  "nativeGroundHit": [
+                    8.007769,
+                    -6.00000238,
+                    -8.836606
+                  ],
+                  "signedClearance": 0.3709259,
+                  "lateral": 0.9918251
+                },
+                {
+                  "name": "R_Foot2",
+                  "vertex": 620,
+                  "point": [
+                    8.286464,
+                    -5.778242,
+                    -8.913824
+                  ],
+                  "nativeGroundHit": [
+                    8.286465,
+                    -6.00000238,
+                    -8.913824
+                  ],
+                  "signedClearance": 0.221760273,
+                  "lateral": 0.8703868
+                }
+              ]
+            }
+          ],
+          "bothSidesNearGroundFrames": 0,
+          "widestBothSidesNearGroundMeters": null
+        },
+        "move-back": {
+          "sampled": 18,
+          "movingOrStanding": 17,
+          "measured": 17,
+          "unavailable": [],
+          "perLeg": {
+            "L_Foot0": {
+              "lowestHeight": 0.165058613,
+              "highestHeight": 0.32215786,
+              "medianSupportLateral": -0.575438559,
+              "nearSupportSamples": 0,
+              "medianVerticalDifferenceFromPriorDistalPoint": 0.009105210000000419,
+              "distinctLowestVertexCount": 2
+            },
+            "L_Foot1": {
+              "lowestHeight": 0.203319073,
+              "highestHeight": 0.4483018,
+              "medianSupportLateral": -0.9186844,
+              "nearSupportSamples": 0,
+              "medianVerticalDifferenceFromPriorDistalPoint": 0.005673879999999798,
+              "distinctLowestVertexCount": 2
+            },
+            "L_Foot2": {
+              "lowestHeight": 0.183973312,
+              "highestHeight": 0.407542229,
+              "medianSupportLateral": -0.7699848,
+              "nearSupportSamples": 0,
+              "medianVerticalDifferenceFromPriorDistalPoint": 0.0026284500000004485,
+              "distinctLowestVertexCount": 1
+            },
+            "R_Foot0": {
+              "lowestHeight": 0.2002573,
+              "highestHeight": 0.3626175,
+              "medianSupportLateral": 0.5225044,
+              "nearSupportSamples": 0,
+              "medianVerticalDifferenceFromPriorDistalPoint": 0.006617649999999919,
+              "distinctLowestVertexCount": 2
+            },
+            "R_Foot1": {
+              "lowestHeight": 0.2547593,
+              "highestHeight": 0.4673643,
+              "medianSupportLateral": 0.9885866,
+              "nearSupportSamples": 0,
+              "medianVerticalDifferenceFromPriorDistalPoint": 0.005286690000000149,
+              "distinctLowestVertexCount": 2
+            },
+            "R_Foot2": {
+              "lowestHeight": 0.210975647,
+              "highestHeight": 0.41268158,
+              "medianSupportLateral": 0.882682145,
+              "nearSupportSamples": 0,
+              "medianVerticalDifferenceFromPriorDistalPoint": 0.0,
+              "distinctLowestVertexCount": 2
+            }
+          },
+          "exactFrameAnchors": [
+            {
+              "frame": 20,
+              "root": [
+                5.324868,
+                -6.00000238,
+                -10.1875715
+              ],
+              "velocity": [
+                2.96745157,
+                0.0,
+                0.6960851
+              ],
+              "feet": [
+                {
+                  "name": "L_Foot0",
+                  "vertex": 870,
+                  "point": [
+                    6.101847,
+                    -5.834944,
+                    -9.383301
+                  ],
+                  "nativeGroundHit": [
+                    6.101848,
+                    -6.00000238,
+                    -9.383301
+                  ],
+                  "signedClearance": 0.165058613,
+                  "lateral": -0.6055745
+                },
+                {
+                  "name": "L_Foot1",
+                  "vertex": 931,
+                  "point": [
+                    5.18287945,
+                    -5.711615,
+                    -9.240232
+                  ],
+                  "nativeGroundHit": [
+                    5.1828804,
+                    -6.00000238,
+                    -9.240232
+                  ],
+                  "signedClearance": 0.2883873,
+                  "lateral": -0.9547307
+                },
+                {
+                  "name": "L_Foot2",
+                  "vertex": 985,
+                  "point": [
+                    5.1440115,
+                    -5.814506,
+                    -9.459331
+                  ],
+                  "nativeGroundHit": [
+                    5.1440115,
+                    -6.00000238,
+                    -9.459331
+                  ],
+                  "signedClearance": 0.18549633,
+                  "lateral": -0.750299037
+                },
+                {
+                  "name": "R_Foot0",
+                  "vertex": 511,
+                  "point": [
+                    5.91531658,
+                    -5.75102234,
+                    -10.5419273
+                  ],
+                  "nativeGroundHit": [
+                    5.915317,
+                    -6.00000238,
+                    -10.5419273
+                  ],
+                  "signedClearance": 0.248980045,
+                  "lateral": 0.479834646
+                },
+                {
+                  "name": "R_Foot1",
+                  "vertex": 566,
+                  "point": [
+                    5.929428,
+                    -5.652983,
+                    -11.0758038
+                  ],
+                  "nativeGroundHit": [
+                    5.929428,
+                    -6.00000238,
+                    -11.0758038
+                  ],
+                  "signedClearance": 0.3470192,
+                  "lateral": 1.00282526
+                },
+                {
+                  "name": "R_Foot2",
+                  "vertex": 621,
+                  "point": [
+                    5.153536,
+                    -5.78902674,
+                    -11.173625
+                  ],
+                  "nativeGroundHit": [
+                    5.153536,
+                    -6.00000238,
+                    -11.173625
+                  ],
+                  "signedClearance": 0.210975647,
+                  "lateral": 0.9208675
+                }
+              ]
+            }
+          ],
+          "bothSidesNearGroundFrames": 0,
+          "widestBothSidesNearGroundMeters": null
+        }
+      }
+    }
+  }
+}

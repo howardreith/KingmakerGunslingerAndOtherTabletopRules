@@ -1979,7 +1979,7 @@ namespace KingmakerGunslinger.RuntimeTesting
 
         private string _summonCleanup2NarrativeStateRunId;
 
-        private bool Cleanup2NoNarrativeOverlay()
+        private bool Cleanup2NoNarrativeOverlay(bool record = true)
         {
             // Read-only admission proof. Native Dialog.Show(false) normally
             // fades its CanvasGroup and moves the panel without deactivating
@@ -2050,7 +2050,7 @@ namespace KingmakerGunslinger.RuntimeTesting
             // returning to the caller. A later successful read never overwrites
             // a refusal. Ownership predicates call this during each UI capture;
             // successful repeated reads do not create per-frame disk writes.
-            if (_summonCleanup2NarrativeStateRunId != _request?.RunId || !absent)
+            if (record && (_summonCleanup2NarrativeStateRunId != _request?.RunId || !absent))
             {
                 row["snapshotReason"] = absent ? "first-closed-observation" : "refusal";
                 bool sprint32Input = IsSprint32Review && _request.ExitAfterCompletion &&

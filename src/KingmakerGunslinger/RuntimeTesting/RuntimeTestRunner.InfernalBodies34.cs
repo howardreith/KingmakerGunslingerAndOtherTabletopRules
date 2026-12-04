@@ -25,18 +25,35 @@ namespace KingmakerGunslinger.RuntimeTesting
 {
     internal sealed partial class RuntimeTestRunner
     {
-        private IEnumerable<int> ReviewInfernalBodies34(ExpandedSummoningCorrectionFixture fixture, bool iceDevil = false)
+        private IEnumerable<int> ReviewInfernalBodies34(ExpandedSummoningCorrectionFixture fixture, bool iceDevil = false, bool kytonOnly = false)
         {
             string phase = iceDevil ? ExpandedSummoningNativeProfilePolicy.Sprint40IceDevilPresentationPhase :
-                ExpandedSummoningNativeProfilePolicy.Sprint32InfernalBodiesPhase;
+                RuntimeTestRequestParser.Sprint32ReviewPhase(_request);
             string assertionPrefix = iceDevil ? "sprint40" : "sprint34";
             string capturePrefix = iceDevil ? "s40-" : "s34-";
+            string requestPhase = RuntimeTestRequestParser.Sprint32ReviewPhase(_request);
+            bool glaiveOnly = ExpandedSummoningNativeProfilePolicy.TabletopS4GlaivePhase(requestPhase);
+            if (glaiveOnly) phase = requestPhase;
             var trace = new InfernalEvents34();
             var receipt = new JObject { ["phase"] = phase,
                 ["events"] = trace.Rows };
             var bodies = new JArray(); receipt["bodies"] = bodies;
             if (iceDevil) fixture.Hostile.Descriptor.State.AddConditionImmunity(UnitCondition.Frightened);
             try {
+                string control = RuntimeTestRequestParser.KytonCleanupControl(_request, phase);
+                if (control == "shared-residual-ownership" || control == "overhaul-residual-ownership" ||
+                    control == "shared-advance-replacement" || control == "overhaul-residual-callback" ||
+                    control == "overhaul-residual-census" || control == "overhaul-residual-setup-fault" ||
+                    control == "overhaul-residual-resume" || control == "overhaul-residual-deferred-fault" ||
+                    control == "overhaul-residual-queue" || control == "overhaul-synchronous-census" ||
+                    control == "overhaul-late-queue" || control == "overhaul-residual-acquisition-input" ||
+                    control == "overhaul-recovery-write-fault")
+                {
+                    CastExpandedSummoningOwnTier(fixture, InfernalVisualPolicy34.Kyton);
+                    fixture.KytonIteratorAtCleanupControl = true;
+                    yield return 0;
+                    throw new InvalidOperationException("The infernal iterator was not disposed at its control boundary.");
+                }
                 if (iceDevil)
                 {
                     var frost = fixture.Blueprints.OfType<BlueprintWeaponEnchantment>().Single(x =>
@@ -60,8 +77,11 @@ namespace KingmakerGunslinger.RuntimeTesting
                     }
                 }
                 foreach (string key in iceDevil ? new[] { IceDevilVisualPolicy40.Key } :
+                    kytonOnly || control == "shared-lease-contact" || control == "shared-mode-contact" ? new[] { InfernalVisualPolicy34.Kyton } :
                     new[] { InfernalVisualPolicy34.Barbazu, InfernalVisualPolicy34.Kyton }) {
                     var owners = new List<UnitEntityData>(); var resources = new List<UnityEngine.Object>();
+                    if (key == InfernalVisualPolicy34.Kyton && glaiveOnly)
+                        continue;
                     Mesh cache; Texture2D albedo; string[] bones; string status;
                     bool loaded = iceDevil ?
                         PteranodonAssetRuntime.TryGetIceDevilVisual40(key, out cache, out bones, out albedo, out status) :
@@ -135,12 +155,16 @@ namespace KingmakerGunslinger.RuntimeTesting
                             if (!isolated) throw new InvalidOperationException("Sibling chain ownership changed during motion.");
                         }
                     } finally {
-                        foreach (var owner in owners.Where(value => !value.Destroyed && value.IsInState)) {
-                            owner.Commands.InterruptAll(command => true); owner.Commands.RemoveFinishedAndUpdateQueue();
-                            if (owner.IsInCombat) owner.LeaveCombat();
+                        var active = owners.Where(value =>
+                            value != null && !value.Destroyed && value.IsInState).ToArray();
+                        bool exactTeardown = fixture.OwnedSummonCapture != null;
+                        if (!exactTeardown || CanUseKytonFixtureWorld(fixture))
+                        {
+                            foreach (var owner in active)
+                                if (!CleanKytonActorCommands(fixture, owner)) break;
+                            if (exactTeardown) DisposeKytonFixtureSummons(fixture, active);
+                            else DisposeExpandedSummoningUnits(fixture.Created, active);
                         }
-                        DisposeExpandedSummoningUnits(fixture.Created, owners.Where(value =>
-                            value != null && !value.Destroyed && value.IsInState).ToArray());
                     }
                     for (int frame = 0; frame < 16; frame++) yield return 0;
                     bool clean = owners.All(value => value.Destroyed && !value.IsInState) && resources.All(value => value == null) &&
@@ -151,12 +175,94 @@ namespace KingmakerGunslinger.RuntimeTesting
                     if (!clean) throw new InvalidOperationException("Infernal private resource teardown mismatch.");
                 }
             } finally {
-                trace.Dispose();
-                if (iceDevil) fixture.Hostile.Descriptor.State.RemoveConditionImmunity(UnitCondition.Frightened);
-                RuntimeTestResultWriter.WriteAtomic(Path.Combine(_request.EvidenceDirectory,
-                    iceDevil ? "sprint40-ice-devil-presentation.json" : "sprint34-infernal-bodies.json"), receipt.ToString(Formatting.Indented));
-                ResetExpandedSummoningHostile(fixture);
+                try
+                {
+                    trace.Dispose();
+                    RuntimeTestResultWriter.WriteAtomic(Path.Combine(_request.EvidenceDirectory,
+                        iceDevil ? "sprint40-ice-devil-presentation.json" : "sprint34-infernal-bodies.json"), receipt.ToString(Formatting.Indented));
+                }
+                finally
+                {
+                    if (fixture.OwnedSummonCapture == null || CanUseKytonFixtureWorld(fixture))
+                    {
+                        if (iceDevil) fixture.Hostile.Descriptor.State.RemoveConditionImmunity(UnitCondition.Frightened);
+                        ResetExpandedSummoningHostile(fixture);
+                        fixture.InfernalBodyCleanupApplied = true;
+                    }
+                }
             }
+        }
+
+        private void ObserveKytonSharedLeaseAndContact(ExpandedSummoningCorrectionFixture fixture, UnitEntityData owner,
+            UnitEntityData target, Sprint16RuleObserver observer, JArray contacts, bool replaceMode)
+        {
+            var state = fixture.IntakeGame.State;
+            var original = state.LoadedAreaState;
+            var replacement = new Kingmaker.EntitySystem.AreaPersistentState(original.AreaGuid);
+            var camera = TeleportationCastingCamera()?.Camera ?? Camera.main;
+            var chain = InfernalMartialProfile34.For(owner)?.Chain;
+            var weapon = owner.Body.HandsEquipmentSets.Select(set => set.PrimaryHand.MaybeWeapon)
+                .FirstOrDefault(item => item != null && ReferenceEquals(item.Blueprint, chain));
+            bool observerRegistered = InfernalContactObserverRegistered(observer);
+            if (camera == null || weapon == null || !observerRegistered)
+                throw new InvalidOperationException("Shared contact admission: native camera=" + (camera != null) +
+                    ", exact chain item=" + (weapon != null) + ", actual rulebook registration=" + observerRegistered + ".");
+            var rule = new RuleAttackWithWeapon(owner, target, weapon, 0);
+            Vector3 priorPosition = camera.transform.position;
+            Quaternion priorRotation = camera.transform.rotation;
+            int before = contacts.Count, dispatches = observer.WeaponAttacks;
+            int baselineRefusals = (int)_sprint25Clock.NativeDefaultGateSnapshot()["refusedStaleNativeTicks"];
+            bool foreignContactUnchanged, stimulus;
+            bool pause = fixture.IntakeGame.IsPaused;
+            try
+            {
+                if (replaceMode) fixture.IntakeGame.IsPaused = true;
+                else SetExactProperty(state, "LoadedAreaState", replacement);
+                stimulus = replaceMode ? KytonProfileWorldExact() && ! _cleanup2NativeDefaultOwner.Current :
+                    ReferenceEquals(state.LoadedAreaState, replacement);
+                _sprint25Clock.ObserveExactNativeActionTick(owner);
+                observer.OnEventDidTrigger(rule);
+                foreignContactUnchanged = contacts.Count == before && camera.transform.position == priorPosition &&
+                    camera.transform.rotation == priorRotation;
+            }
+            finally
+            {
+                if (replaceMode) fixture.IntakeGame.IsPaused = pause;
+                else if (ReferenceEquals(state.LoadedAreaState, replacement)) SetExactProperty(state, "LoadedAreaState", original);
+            }
+            if (!KytonProfileWorldExact()) throw new InvalidOperationException("The shared contact original world did not return.");
+            _sprint25Clock.ObserveExactNativeActionTick(owner);
+            observer.OnEventDidTrigger(rule);
+            int refused = (int)_sprint25Clock.NativeDefaultGateSnapshot()["refusedStaleNativeTicks"] - baselineRefusals;
+            bool laterContactUnchanged = contacts.Count == before && camera.transform.position == priorPosition &&
+                camera.transform.rotation == priorRotation;
+            Sprint25Check("kyton-shared-lease-contact-sticky-refusal",
+                stimulus && refused == 2 && observer.WeaponAttacks == dispatches + 2 && foreignContactUnchanged &&
+                    laterContactUnchanged && _kytonObservationRefusal ==
+                        (replaceMode ? "native Default tick (Default lease)" : "native Default tick"),
+                new JObject { ["refusedNativeTicks"] = refused, ["firstRefusal"] = _kytonObservationRefusal,
+                    ["modeOnly"] = replaceMode, ["stimulusEstablished"] = stimulus,
+                    ["registeredRulebookHandler"] = observerRegistered, ["nativeEquipmentWeapon"] = weapon.Blueprint.AssetGuid,
+                    ["handlerDispatches"] = observer.WeaponAttacks - dispatches,
+                    ["foreignCameraAndCapturesUnchanged"] = foreignContactUnchanged,
+                    ["recoveredCameraAndCapturesUnchanged"] = laterContactUnchanged, ["captureCount"] = contacts.Count },
+                "Actual native action gate refuses the replacement and remains refused after its return; the registered shared weapon-contact observer leaves the camera and captures alone.");
+            RequireKytonProfileWorld("shared observer after native refusal");
+        }
+
+        private static bool InfernalContactObserverRegistered(Sprint16RuleObserver observer)
+        {
+            const System.Reflection.BindingFlags fields = System.Reflection.BindingFlags.Instance |
+                System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic;
+            var manager = RulebookEventBus.GlobalRulebookSubscribers;
+            var map = manager.GetType().GetField("m_Listeners", fields)?.GetValue(manager) as System.Collections.IDictionary;
+            if (map == null) throw new InvalidOperationException("The native rulebook subscription map is unavailable.");
+            var list = map[typeof(RuleAttackWithWeapon)];
+            if (list == null) return false;
+            var registrations = typeof(SubscribersList<IRulebookHandler<RuleAttackWithWeapon>>)
+                .GetField("List", fields)?.GetValue(list) as IEnumerable<IRulebookHandler<RuleAttackWithWeapon>>;
+            if (registrations == null) throw new InvalidOperationException("The native weapon-contact subscription list is unavailable.");
+            return registrations.Any(value => ReferenceEquals(value, observer));
         }
 
         private static JArray InfernalEquipment34(UnitEntityData owner)
@@ -194,6 +300,8 @@ namespace KingmakerGunslinger.RuntimeTesting
             if (glaive?.Model != null) result["glaiveMeshes"] = new JArray(glaive.Model.GetComponentsInChildren<MeshFilter>(true)
                 .Where(filter => filter.sharedMesh != null).Select(filter => new JObject {
                     ["name"] = filter.sharedMesh.name, ["readable"] = filter.sharedMesh.isReadable,
+                    ["renderer"] = filter.GetComponent<MeshRenderer>()?.GetInstanceID(),
+                    ["rendererActive"] = GlaiveGeometryRendererActive34(filter.GetComponent<MeshRenderer>()),
                     ["localBounds"] = filter.sharedMesh.bounds.ToString(),
                     ["origin"] = SurveyVector(filter.transform.position), ["scale"] = SurveyVector(filter.transform.lossyScale),
                     ["right"] = SurveyVector(filter.transform.right), ["up"] = SurveyVector(filter.transform.up),
@@ -206,6 +314,137 @@ namespace KingmakerGunslinger.RuntimeTesting
             return result;
         }
 
+        private static bool GlaiveGeometryRendererActive34(MeshRenderer renderer)
+        {
+            return renderer != null && renderer.enabled && renderer.gameObject.activeInHierarchy;
+        }
+
+        private static InfernalVisualPolicy34.GlaiveSwingFrame? ReadGlaiveSwing34(UnitAttack attack, object weapon)
+        {
+            var handle = attack?.Animation;
+            var active = handle?.ActiveAnimation;
+            var clip = active?.GetPlayableClip();
+            if (handle == null || !handle.IsStarted || handle.IsFinished || active == null || clip == null) return null;
+            int index = attack.GetAttackIndex();
+            var info = attack.PlannedAttack;
+            if (!ReferenceEquals(info?.AnimationHandle, handle))
+            {
+                info = attack.LastExecutedAttack;
+                index--;
+            }
+            if (index < 0 || index >= attack.AllAttacks.Count || !ReferenceEquals(info, attack.AllAttacks[index]) ||
+                !ReferenceEquals(info?.AnimationHandle, handle) || !ReferenceEquals(info?.Weapon, weapon)) return null;
+            return new InfernalVisualPolicy34.GlaiveSwingFrame(index, info, handle, active, clip, active.GetTime());
+        }
+
+        private static JObject DescribeGlaiveSwing34(InfernalVisualPolicy34.GlaiveSwingFrame? swing)
+        {
+            if (!swing.HasValue) return null;
+            var state = swing.Value;
+            return new JObject { ["index"] = state.Index, ["clipTime"] = state.Time,
+                ["attackInfo"] = System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(state.AttackInfo),
+                ["handle"] = System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(state.Handle),
+                ["animation"] = System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(state.ActiveAnimation),
+                ["clip"] = System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(state.Clip) };
+        }
+
+        private static JObject GlaivePresentationState34(UnitEntityData owner, UnitEntityData target, UnitAttack attack)
+        {
+            var glaive = owner.View.GetComponent<BarbazuGlaiveView34>();
+            var weapon = owner.Body.PrimaryHand.MaybeWeapon;
+            var renderer = glaive?.BladeMesh?.GetComponent<MeshRenderer>();
+            return new JObject
+            {
+                ["owner"] = owner.UniqueId, ["target"] = target.UniqueId,
+                ["command"] = attack == null ? (int?)null : System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(attack),
+                ["currentAttack"] = attack != null && !attack.IsFinished && ReferenceEquals(attack.Target, target) &&
+                    owner.Commands.Raw.Contains(attack),
+                ["weapon"] = weapon?.Blueprint.AssetGuid,
+                ["item"] = weapon == null ? (int?)null : System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(weapon),
+                ["model"] = glaive?.Model?.GetInstanceID(), ["pitch"] = glaive?.WalkingPitch,
+                ["renderer"] = renderer?.GetInstanceID(), ["visible"] = GlaiveGeometryRendererActive34(renderer)
+            };
+        }
+
+        private static bool GlaiveSameStrike34(JObject callback, JObject sample)
+        {
+            return callback != null && sample != null && (bool)sample["currentAttack"] &&
+                (string)sample["weapon"] == BarbazuGlaiveView34.GlaiveGuid &&
+                (bool?)sample["matchesContactReferences"] == true &&
+                (bool?)sample["matchesContactSwing"] == true &&
+                sample["item"].Type == JTokenType.Integer && sample["model"].Type == JTokenType.Integer &&
+                sample["renderer"].Type == JTokenType.Integer &&
+                new[] { "owner", "target", "command", "item", "model", "renderer" }.All(field =>
+                    JToken.DeepEquals(callback[field], sample[field]));
+        }
+
+        private static float? GlaiveBladeGap34(JToken geometry, JObject state)
+        {
+            var meshes = geometry?["glaiveMeshes"] as JArray;
+            return meshes?.Count == 1 && (bool?)meshes[0]["rendererActive"] == true &&
+                JToken.DeepEquals(meshes[0]["renderer"], state?["renderer"]) ? (float?)meshes[0]["bladeTargetCenterGap"] : null;
+        }
+
+        private static JObject GlaiveEndFloor34(UnitEntityData owner, Vector3 end)
+        {
+            Vector3 query = new Vector3(end.x, owner.Position.y, end.z);
+            bool found = Cleanup2CreatureNativeGroundRoot(owner, query, out Vector3 root, out JObject floor);
+            return new JObject
+            {
+                ["end"] = SurveyVector(end), ["floor"] = floor,
+                ["signedClearance"] = found ? (float?)(end.y - (root.y - owner.FlyHeight)) : null
+            };
+        }
+
+        private void CaptureSameFrameGlaiveGrip34(UnitEntityData owner, UnitEntityData target, UnitAttack attack,
+            int contactIndex, string phase, JObject receipt)
+        {
+            var glaive = owner.View.GetComponent<BarbazuGlaiveView34>();
+            if (glaive?.Model == null) return;
+            var renderer = glaive.BladeMesh?.GetComponent<MeshRenderer>();
+            var original = glaive.Model.transform.localRotation;
+            bool intake = glaive.ObserveNativeWalkingGrip;
+            var sourceSwing = ReadGlaiveSwing34(attack, owner.Body.PrimaryHand.MaybeWeapon);
+            int frame = Time.frameCount;
+            try
+            {
+                glaive.ObserveNativeWalkingGrip = true;
+                glaive.RefreshGripForReview();
+                var controlRotation = glaive.Model.transform.localRotation;
+                bool controlVisible = GlaiveGeometryRendererActive34(renderer) && glaive.WalkingPitch == 0f;
+                string control = WriteExpandedSummoningPartyCameraCapture(owner, _request.EvidenceDirectory,
+                    "s34-glaive-same-frame-native-grip.png", TheropodVisualPolicy.BodyRendererName);
+
+                glaive.ObserveNativeWalkingGrip = false;
+                glaive.RefreshGripForReview();
+                var correctedRotation = glaive.Model.transform.localRotation;
+                bool correctedVisible = GlaiveGeometryRendererActive34(renderer) && glaive.WalkingPitch == 0f;
+                string corrected = WriteExpandedSummoningPartyCameraCapture(owner, _request.EvidenceDirectory,
+                    "s34-glaive-same-frame-corrected-grip.png", TheropodVisualPolicy.BodyRendererName);
+
+                var finalSwing = ReadGlaiveSwing34(attack, owner.Body.PrimaryHand.MaybeWeapon);
+                bool sameSwing = sourceSwing.HasValue && finalSwing.HasValue && sourceSwing.Value.Continues(finalSwing.Value);
+                float gripGap = Quaternion.Angle(controlRotation, correctedRotation);
+                float controlGap = Quaternion.Angle(original, controlRotation);
+                float correctedGap = Quaternion.Angle(original, correctedRotation);
+                bool identicalGrip = gripGap <= .01f && controlGap <= .01f && correctedGap <= .01f;
+                receipt["bearded-devil-matched-strike"] = new JObject { ["frame"] = frame, ["sameNativeFrame"] = frame == Time.frameCount,
+                    ["contactIndex"] = contactIndex, ["phase"] = phase, ["target"] = target.UniqueId,
+                    ["swing"] = DescribeGlaiveSwing34(sourceSwing), ["sameSwing"] = sameSwing, ["gripGapDegrees"] = gripGap,
+                    ["gapToOriginalControlDegrees"] = controlGap, ["gapToOriginalCorrectedDegrees"] = correctedGap,
+                    ["controlVisible"] = controlVisible, ["correctedVisible"] = correctedVisible,
+                    ["nativeGripCapture"] = control, ["correctedGripCapture"] = corrected,
+                    ["sameVisibleGrip"] = frame == Time.frameCount && sameSwing && identicalGrip && controlVisible && correctedVisible &&
+                        control.Contains("inFrame=true") && corrected.Contains("inFrame=true") &&
+                        control.Contains("screenLit=true") && corrected.Contains("screenLit=true") };
+            }
+            finally
+            {
+                glaive.ObserveNativeWalkingGrip = intake;
+                glaive.RefreshGripForReview();
+            }
+        }
+
         private IEnumerable<int> ReviewInfernalMotion34(ExpandedSummoningCorrectionFixture fixture, UnitEntityData owner,
             string key, InfernalEvents34 trace, JObject receipt)
         {
@@ -214,24 +453,54 @@ namespace KingmakerGunslinger.RuntimeTesting
             string assertionPrefix = iceDevil ? "sprint40" : "sprint34";
             string capturePrefix = iceDevil ? "s40-" : "s34-";
             string phase = RuntimeTestRequestParser.Sprint32ReviewPhase(_request);
+            bool compareAttackGrip = phase == ExpandedSummoningNativeProfilePolicy.TabletopS4GlaiveCorrectedPhase;
             string expected = iceDevil ? ExpandedSummoningNativeProfilePolicy.Sprint40IceDevilPresentationPhase : phase;
-            if ((iceDevil && phase != expected) || (!iceDevil &&
+            if ((iceDevil && phase != expected) || (!iceDevil && !ExpandedSummoningNativeProfilePolicy.TabletopS4GlaivePhase(phase) &&
                 phase != ExpandedSummoningNativeProfilePolicy.Sprint32InfernalBodiesPhase &&
+                phase != ExpandedSummoningNativeProfilePolicy.TabletopS4KytonOutdoorPhase &&
                 phase != ExpandedSummoningNativeProfilePolicy.Sprint39OverhaulMotionPhase))
                 throw new InvalidOperationException("Infernal motion requires its exact owned presentation phase.");
             var mode = Cleanup2EnterNativeDefault(fixture, phase);
+            var kytonOwnership = phase == ExpandedSummoningNativeProfilePolicy.TabletopS4KytonOutdoorPhase ? _kytonComparisonMode : null;
             var observer = new Sprint16RuleObserver { Owner = owner, Target = target };
             var contacts = new JArray(); receipt[key + "-contacts"] = contacts;
             var errors = new JArray(); receipt[key + "-capture-errors"] = errors;
             int contactFrame = -100, sampledContact = -1;
+            object sampledWeapon = null;
+            UnitAttack sampledCommand = null;
+            GameObject sampledModel = null;
+            MeshRenderer sampledRenderer = null;
+            InfernalVisualPolicy34.GlaiveSwingFrame? sampledSwing = null;
             var renderedFrames = new JArray(); receipt[key + "-rendered-contact-frames"] = renderedFrames;
             observer.ObserveWeaponContact = rule => {
                 if (!ReferenceEquals(rule.Target, target)) return;
                 try {
+                    if (_kytonProfileRequiresOwnedWorld &&
+                        !KytonNativeDefaultObservationCurrent("infernal weapon contact", () => mode.Current)) return;
+                    if (kytonOwnership != null && !kytonOwnership.AllowNativeDefault("weapon-contact", () => mode.Current))
+                    {
+                        receipt[key + "-contact-interruption"] = kytonOwnership.Interruption;
+                        return;
+                    }
                     var command = owner.Commands.Raw.OfType<UnitAttack>().FirstOrDefault(value => !value.IsFinished && ReferenceEquals(value.Target, target));
                     var chains = owner.View.GetComponent<KytonChainVisual34>();
                     var glaive = owner.View.GetComponent<BarbazuGlaiveView34>();
                     var clip = command?.Animation?.ActiveAnimation?.GetPlayableClip();
+                    JObject glaiveState = null;
+                    if (key == InfernalVisualPolicy34.Barbazu)
+                    {
+                        sampledWeapon = rule.Weapon;
+                        sampledCommand = command;
+                        sampledModel = glaive?.Model;
+                        sampledRenderer = glaive?.BladeMesh?.GetComponent<MeshRenderer>();
+                        sampledSwing = ReadGlaiveSwing34(command, sampledWeapon);
+                        glaiveState = GlaivePresentationState34(owner, target, command);
+                        glaiveState["matchesContactReferences"] = ReferenceEquals(owner.Body.PrimaryHand.MaybeWeapon, sampledWeapon);
+                        glaiveState["matchesContactSwing"] = sampledSwing.HasValue;
+                        glaiveState["swing"] = DescribeGlaiveSwing34(sampledSwing);
+                    }
+                    var geometry = InfernalRenderedGeometry34(owner, target);
+                    int index = contacts.Count;
                     contacts.Add(new JObject { ["weapon"] = rule.Weapon.Blueprint.AssetGuid, ["hit"] = rule.AttackRoll?.IsHit,
                         ["owner"] = owner.UniqueId, ["target"] = target.UniqueId, ["nativeClip"] = clip?.name,
                         ["animationStarted"] = command?.Animation?.IsStarted == true,
@@ -240,20 +509,27 @@ namespace KingmakerGunslinger.RuntimeTesting
                             owner.Descriptor.ActivatableAbilities.Enumerable.Single(value => value.Blueprint.AssetGuid == "a7b339e4f6ff93a4697df5d7a87ff619")) : null,
                         ["animationStyle"] = rule.Weapon.GetAnimationStyle(false).ToString(), ["rangeFeet"] = rule.Weapon.AttackRange.Value,
                         ["chain"] = chains?.ContactChain, ["chainContacts"] = chains?.Contacts, ["chainContactGap"] = chains?.ContactGap,
-                        ["renderedGeometry"] = InfernalRenderedGeometry34(owner, target),
+                        ["renderedGeometry"] = geometry,
+                        ["glaiveState"] = glaiveState,
                         ["glaiveVisible"] = glaive?.Model?.activeInHierarchy,
+                        ["glaiveWalkingPitch"] = glaive?.WalkingPitch,
                         ["glaiveRenderers"] = glaive?.Model == null ? null : new JArray(glaive.Model.GetComponentsInChildren<Renderer>(true)
                             .Select(renderer => new JObject { ["name"] = renderer.name, ["bounds"] = renderer.bounds.ToString(), ["enabled"] = renderer.enabled })),
                         ["capture"] = WriteExpandedSummoningPartyCameraCapture(owner, _request.EvidenceDirectory,
                             capturePrefix + key + "-contact-" + contacts.Count + ".png", TheropodVisualPolicy.BodyRendererName) });
                     contactFrame = Time.frameCount; sampledContact = contacts.Count - 1;
+                    if (compareAttackGrip && receipt["bearded-devil-matched-strike"] == null &&
+                        InfernalVisualPolicy34.GlaiveContactSample(GlaiveBladeGap34(geometry, glaiveState), target.Corpulence + .65f,
+                            GlaiveSameStrike34(glaiveState, glaiveState), (bool?)glaiveState?["visible"] == true, (float?)glaiveState?["pitch"]))
+                        CaptureSameFrameGlaiveGrip34(owner, target, command, index, "rule-callback", receipt);
                 } catch (Exception error) { errors.Add(error.ToString()); }
             };
             EventBus.Subscribe(observer);
             try {
                 Vector3 destination; string lane, direction;
                 Vector3 origin = Sprint24AiCombatLane(fixture.Caster, owner, target, 6f, out destination, out lane, out direction);
-                PlaceExpandedSummoningUnit(owner, origin); PlaceExpandedSummoningUnit(target, fixture.Caster.Position + Vector3.forward * 40f);
+                PlaceExpandedSummoningUnit(owner, origin, fixture);
+                PlaceExpandedSummoningUnit(target, fixture.Caster.Position + Vector3.forward * 40f, fixture);
                 // Translocate grounds the view and the native agent settles on a
                 // later frame. Reuse the presentation fixture's quiet boundary;
                 // never count that placement correction as observed locomotion.
@@ -274,12 +550,54 @@ namespace KingmakerGunslinger.RuntimeTesting
                 owner.Commands.Run(move); float velocity = 0; bool movingCapture = false;
                 var movement = new JObject { ["start"] = SurveyVector(origin), ["goal"] = SurveyVector(destination),
                     ["lane"] = lane, ["queued"] = owner.Commands.Contains(move), ["before"] = Sprint27AiCommand(move) };
+                var carry = key == InfernalVisualPolicy34.Barbazu ? owner.View.GetComponent<BarbazuGlaiveView34>() : null;
+                string carryMode = carry == null || !ExpandedSummoningNativeProfilePolicy.TabletopS4GlaivePhase(phase)
+                    ? null : phase == ExpandedSummoningNativeProfilePolicy.TabletopS4GlaiveNativeGripPhase ? "native-grip" : "corrected";
+                if (carry != null) carry.ObserveNativeWalkingGrip = carryMode == "native-grip";
+                var carryFrames = new JArray();
+                if (carry != null) movement["glaiveCarry"] = carryFrames;
                 receipt[key + "-move"] = movement;
                 if (!owner.Commands.Contains(move)) throw new InvalidOperationException("Native move was not queued.");
+                string cleanupControl = RuntimeTestRequestParser.KytonCleanupControl(_request, phase);
+                if (cleanupControl == "shared-lease-contact" || cleanupControl == "shared-mode-contact")
+                    ObserveKytonSharedLeaseAndContact(fixture, owner, target, observer, contacts,
+                        cleanupControl == "shared-mode-contact");
+                if (cleanupControl == "motion-replacement" || cleanupControl == "shared-two-actor-retirement" ||
+                    cleanupControl == "shared-combat-input")
+                {
+                    fixture.InfernalMotionOwner = owner;
+                    fixture.KytonIteratorAtCleanupControl = true;
+                    yield return 0;
+                    throw new InvalidOperationException("The outdoor motion iterator was not disposed at its control boundary.");
+                }
                 foreach (int frame in WaitPresentation32(mode, () => move.IsFinished, 25, () => {
                     velocity = Math.Max(velocity, owner.View.MovementAgent.Velocity.magnitude);
+                    if (carry?.WalkingCarrySampled == true && (carryFrames.Count == 0 ||
+                        (int)carryFrames.Last["frame"] != carry.LastRefreshUnityFrame))
+                    {
+                        var sample = new JObject { ["frame"] = carry.LastRefreshUnityFrame,
+                            ["nativeGripLowEndHeight"] = carry.NativeLowEndHeight, ["renderedLowEndHeight"] = carry.RenderedLowEndHeight,
+                            ["pitch"] = carry.WalkingPitch };
+                        if (carryMode != null)
+                        {
+                            sample["butt"] = GlaiveEndFloor34(owner, carry.ButtPosition);
+                            sample["tip"] = GlaiveEndFloor34(owner, carry.TipPosition);
+                            var bound = new JArray();
+                            for (int corner = 0; corner < carry.BoundCornerCount; corner++)
+                            {
+                                var point = GlaiveEndFloor34(owner, carry.BoundCorner(corner));
+                                point["index"] = corner;
+                                bound.Add(point);
+                            }
+                            sample["stockBoundCorners"] = bound;
+                        }
+                        carryFrames.Add(sample);
+                    }
                     if (!movingCapture && Vector3.Distance(origin, owner.Position) > 1f) {
-                        WriteExpandedSummoningPartyCameraCapture(owner, _request.EvidenceDirectory, capturePrefix + key + "-move.png", TheropodVisualPolicy.BodyRendererName);
+                        movement["movingImage"] = WriteExpandedSummoningPartyCameraCapture(owner, _request.EvidenceDirectory,
+                            capturePrefix + key + "-move.png", TheropodVisualPolicy.BodyRendererName);
+                        movement["captureFrame"] = Time.frameCount;
+                        movement["captureCarryFrame"] = carry?.LastRefreshUnityFrame;
                         movingCapture = true;
                     }
                 })) yield return frame;
@@ -290,6 +608,34 @@ namespace KingmakerGunslinger.RuntimeTesting
                 Sprint25Check(assertionPrefix + "-move-" + key, moved, movement,
                     "Native movement completes on the surveyed lane with actual motion and a retained frame.");
                 if (!moved) throw new InvalidOperationException("Native infernal movement incomplete.");
+                if (carryMode != null)
+                {
+                    var recorded = carryFrames.SelectMany(row => (JArray)row["stockBoundCorners"]).ToArray();
+                    var missing = recorded.Count(value => value["signedClearance"].Type != JTokenType.Float);
+                    bool complete = recorded.Length == carryFrames.Count * carry.BoundCornerCount && recorded.Length > 0 && missing == 0;
+                    foreach (var row in carryFrames)
+                    {
+                        var corners = (JArray)row["stockBoundCorners"];
+                        if (!complete) break;
+                        var margins = new[] { corners.Take(4), corners.Skip(4) }.Select(end =>
+                            end.Min(sample => (float)sample["end"][1]) - end.Max(sample => (float)sample["floor"]["groundHit"][1])).ToArray();
+                        row["buttBoundClearance"] = margins[0];
+                        row["bladeBoundClearance"] = margins[1];
+                    }
+                    float? minimum = complete ? (float?)carryFrames.Min(row =>
+                        Math.Min((float)row["buttBoundClearance"], (float)row["bladeBoundClearance"])) : null;
+                    bool valid = complete && (carryMode == "native-grip" ? minimum < -.005f : minimum >= -.005f);
+                    var floorResult = new JObject { ["mode"] = carryMode, ["samples"] = carryFrames.Count,
+                        ["missingFloor"] = missing, ["corners"] = recorded.Length,
+                        ["meshName"] = carry.BladeMesh.sharedMesh.name,
+                        ["meshReadable"] = carry.BladeMesh.sharedMesh.isReadable,
+                        ["meshBoundsMin"] = SurveyVector(carry.BladeMesh.sharedMesh.bounds.min),
+                        ["meshBoundsMax"] = SurveyVector(carry.BladeMesh.sharedMesh.bounds.max),
+                        ["minimumClearance"] = minimum, ["captureCarryFrame"] = movement["captureCarryFrame"].DeepClone() };
+                    receipt["bearded-devil-floor"] = floorResult;
+                    Sprint25Check(assertionPrefix + "-glaive-local-floor", valid, floorResult,
+                        "Control dips below local floor. Both stock bounding ends of every observed corrected sample clear the highest queried floor under their corners within 5 mm.");
+                }
                 foreach (int frame in WaitPresentation32(mode, () => owner.Commands.Empty && owner.View.MovementAgent.Velocity.sqrMagnitude < .0001f, 12)) yield return frame;
                 var profile = InfernalMartialProfile34.For(owner);
                 // The owned disposable faction uses the native non-player
@@ -326,11 +672,34 @@ namespace KingmakerGunslinger.RuntimeTesting
                         foreach (int frame in WaitPresentation32(mode, () => attack.IsFinished, 35, () => {
                             int lag = Time.frameCount - contactFrame;
                             if (sampledContact < 0 || lag < 1 || lag > 3) return;
+                            kytonOwnership?.Require("weapon-contact follow-through");
                             var rendered = InfernalRenderedGeometry34(owner, target);
                             rendered["contactIndex"] = sampledContact; rendered["framesAfterContact"] = lag;
+                            if (key == InfernalVisualPolicy34.Barbazu)
+                            {
+                                var state = GlaivePresentationState34(owner, target, attack);
+                                var heldModel = owner.View.GetComponent<BarbazuGlaiveView34>();
+                                var currentSwing = ReadGlaiveSwing34(attack, owner.Body.PrimaryHand.MaybeWeapon);
+                                state["matchesContactReferences"] = ReferenceEquals(attack, sampledCommand) &&
+                                    ReferenceEquals(owner.Body.PrimaryHand.MaybeWeapon, sampledWeapon) &&
+                                    ReferenceEquals(heldModel?.Model, sampledModel) &&
+                                    ReferenceEquals(heldModel?.BladeMesh?.GetComponent<MeshRenderer>(), sampledRenderer);
+                                state["matchesContactSwing"] = sampledSwing.HasValue && currentSwing.HasValue &&
+                                    sampledSwing.Value.Continues(currentSwing.Value);
+                                state["swing"] = DescribeGlaiveSwing34(currentSwing);
+                                rendered["glaiveState"] = state;
+                            }
                             rendered["capture"] = WriteExpandedSummoningPartyCameraCapture(owner, _request.EvidenceDirectory,
                                 capturePrefix + key + "-contact-" + sampledContact + "-after-" + lag + ".png", TheropodVisualPolicy.BodyRendererName);
                             renderedFrames.Add(rendered);
+                            if (compareAttackGrip && lag == 1 && receipt["bearded-devil-matched-strike"] == null)
+                            {
+                                var callback = (JObject)contacts[sampledContact]["glaiveState"];
+                                var state = (JObject)rendered["glaiveState"];
+                                if (InfernalVisualPolicy34.GlaiveContactSample(GlaiveBladeGap34(rendered, state), target.Corpulence + .65f,
+                                    GlaiveSameStrike34(callback, state), (bool?)state?["visible"] == true, (float?)state?["pitch"]))
+                                    CaptureSameFrameGlaiveGrip34(owner, target, attack, sampledContact, "first-rendered-update", receipt);
+                            }
                         })) yield return frame;
                         var rows = trace.Rows.Skip(start).Where(row => (string)row["event"] == "attack" && (string)row["owner"] == owner.UniqueId).ToArray();
                         var observed = contacts.Skip(contactStart).ToArray();
@@ -438,11 +807,37 @@ namespace KingmakerGunslinger.RuntimeTesting
                             if (!followThrough) throw new InvalidOperationException("Native chain contact has no rendered follow-through.");
                         }
                         if (!alternate && key == InfernalVisualPolicy34.Barbazu) {
-                            bool contact = observed.All(row => ((JArray)row["renderedGeometry"]["glaiveMeshes"]).Any(mesh =>
-                                (float)mesh["bladeTargetCenterGap"] <= target.Corpulence + .65f));
-                            Sprint25Check(assertionPrefix + "-glaive-measured-contact", contact, new JObject { ["contacts"] = new JArray(observed) },
-                                "The native glaive's measured blade endpoint reaches the target's body during its actual strike; screenshots remain required.");
+                            // The synchronous rule can precede Unity's presentation update. Keep
+                            // the rule sample and only the first following frame of that same event.
+                            var perStrike = new JArray();
+                            for (int index = contactStart; index < contacts.Count; index++) {
+                                var ruleState = (JObject)contacts[index]["glaiveState"];
+                                float? atRule = GlaiveBladeGap34(contacts[index]["renderedGeometry"], ruleState);
+                                var firstRendered = renderedFrames.FirstOrDefault(row => (int)row["contactIndex"] == index &&
+                                    (int)row["framesAfterContact"] == 1);
+                                var renderedState = (JObject)firstRendered?["glaiveState"];
+                                float? next = GlaiveBladeGap34(firstRendered, renderedState);
+                                float limit = target.Corpulence + .65f;
+                                bool ruleQualifies = InfernalVisualPolicy34.GlaiveContactSample(atRule, limit,
+                                    GlaiveSameStrike34(ruleState, ruleState), (bool?)ruleState?["visible"] == true, (float?)ruleState?["pitch"]);
+                                bool renderedQualifies = InfernalVisualPolicy34.GlaiveContactSample(next, limit,
+                                    GlaiveSameStrike34(ruleState, renderedState), (bool?)renderedState?["visible"] == true, (float?)renderedState?["pitch"]);
+                                bool reaches = ruleQualifies || renderedQualifies;
+                                perStrike.Add(new JObject { ["contactIndex"] = index, ["atRule"] = atRule,
+                                    ["firstRenderedFrame"] = next, ["ruleQualifies"] = ruleQualifies,
+                                    ["renderedQualifies"] = renderedQualifies, ["reaches"] = reaches });
+                            }
+                            bool contact = perStrike.Count == observed.Length && perStrike.All(row => (bool)row["reaches"]);
+                            Sprint25Check(assertionPrefix + "-glaive-measured-contact", contact,
+                                new JObject { ["contacts"] = new JArray(observed), ["strikeSamples"] = perStrike },
+                                "Every attributed strike reaches in the rule frame or its first rendered frame, with the walking correction inactive.");
                             if (!contact) throw new InvalidOperationException("Native glaive blade misses its visual contact envelope.");
+                            if (compareAttackGrip)
+                            {
+                                var sameFrame = (JObject)receipt["bearded-devil-matched-strike"];
+                                Sprint25Check(assertionPrefix + "-glaive-matched-strike-grip", (bool?)sameFrame?["sameVisibleGrip"] == true,
+                                    sameFrame ?? new JObject(), "The two walking-control states preserve one visible native strike grip under identical frame lighting.");
+                            }
                         }
                         if (alternate && key == InfernalVisualPolicy34.Barbazu) {
                             bool bothHit = rows.All(row => (bool)row["hit"]);
@@ -462,10 +857,30 @@ namespace KingmakerGunslinger.RuntimeTesting
                         (owner.View.GetComponent<KytonChainVisual34>()?.Resting ?? true), 10)) yield return frame;
                 }
             } finally {
-                EventBus.Unsubscribe(observer);
-                owner.Commands.InterruptAll(command => true); owner.Commands.RemoveFinishedAndUpdateQueue();
-                if (owner.IsInCombat) owner.LeaveCombat(); if (target.IsInCombat) target.LeaveCombat();
-                Game.Instance.Player.UpdateIsInCombat(); mode.Dispose();
+                bool ownsCleanup = false;
+                try
+                {
+                    EventBus.Unsubscribe(observer);
+                    fixture.InfernalMotionObserverReleased = fixture.OwnedSummonCapture == null ||
+                        !InfernalContactObserverRegistered(observer);
+                    ownsCleanup = (fixture.OwnedSummonCapture == null || CanUseKytonFixtureWorld(fixture)) &&
+                        (kytonOwnership?.Current("motion cleanup") ?? true);
+                    if (ownsCleanup)
+                    {
+                        bool kyton = fixture.OwnedSummonCapture != null;
+                        if (kyton) fixture.KytonCombatRefreshPending = true;
+                        ownsCleanup = CleanKytonActorCommands(fixture, owner);
+                        if (ownsCleanup && target.IsInCombat) target.LeaveCombat();
+                        if (kyton) ownsCleanup = ownsCleanup && RefreshKytonCombatIfOwed(fixture);
+                        else Game.Instance.Player.UpdateIsInCombat();
+                        fixture.InfernalMotionCleanupApplied = ownsCleanup;
+                    }
+                }
+                finally
+                {
+                    mode.Release(restorePause: ownsCleanup);
+                    fixture.InfernalMotionLeaseReleased = !Cleanup2NativeDefaultPending;
+                }
             }
         }
     }

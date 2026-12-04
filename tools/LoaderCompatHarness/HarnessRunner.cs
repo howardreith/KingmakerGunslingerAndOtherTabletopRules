@@ -445,10 +445,11 @@ namespace KmgLoaderCompatHarness
                     // speed, Reflex and Initiative are the same while the buffs are on as before them.
                     if (timedBuffProbe == null)
                     {
-                        string whileActive;
+                        string whileActive, tooltip;
                         timedBuffProbe = new TimedBuffProbe(evidence.Directory, step.Label ?? stepIndex.ToString(), List(step.Type),
                             double.Parse(step.Match, System.Globalization.CultureInfo.InvariantCulture), step.Expect,
-                            step.Invariants != null && step.Invariants.TryGetValue("whileActive", out whileActive) && whileActive == "unchanged");
+                            step.Invariants != null && step.Invariants.TryGetValue("whileActive", out whileActive) && whileActive == "unchanged",
+                            step.Invariants != null && step.Invariants.TryGetValue("tooltip", out tooltip) && tooltip == "native");
                     }
                     string outcome;
                     try { outcome = timedBuffProbe.Poll(); }
@@ -467,6 +468,14 @@ namespace KmgLoaderCompatHarness
                     System.Collections.Generic.List<string> failures = BuffCensus.Run(List(step.Type), step.Own, step.Expect == "linked", census);
                     result["kmgBuffCensus_" + (step.Label ?? stepIndex.ToString())] = census;
                     return failures.Count == 0 ? StepStatus.Done : Fail(string.Join("; ", failures.ToArray()));
+                }
+
+                case "kmgBuffSaveHydration":
+                {
+                    var rows = new JArray();
+                    result["kmgBuffSaveHydration_" + step.Label] = rows;
+                    string failure = BuffSaveHydration.Check(step.Match, List(step.Type), List(step.Expect), step.Invariants, rows);
+                    return failure == null ? StepStatus.Done : Fail(failure);
                 }
 
                 case "kmgSuggestionEffects":

@@ -1,0 +1,282 @@
+{
+  "sessionId": "20261201T082137Z-umm-0.31.1-tabletop-s4-infernal-carry-r02",
+  "measuredSource": "ff6e41f9bbbc7c273057d47fb280f8d8d13a94d1",
+  "product": "ae1fa864006bf055820bb4b0e996477b128e4c546953d5762014f920fc32afda",
+  "ZIP": "9018e76bbf21914b271b1aa9d6c06951c4b6fb9ef8666ec83df4185a6da88e88",
+  "scopedAssertionStatuses": {
+    "sprint32-sprint34-body-kyton-chain-devil-0": "PASS",
+    "sprint32-sprint34-body-kyton-chain-devil-1": "PASS",
+    "sprint32-sprint34-private-pair-kyton-chain-devil": "PASS",
+    "sprint32-sprint34-move-kyton-chain-devil": "PASS",
+    "sprint32-sprint34-native-lane-KMG_Summoning_Unit_KytonChainDevil-8": "PASS",
+    "sprint32-sprint34-native-contact-kyton-chain-devil-False": "PASS",
+    "sprint32-sprint34-chain-rendered-follow-through-False": "PASS",
+    "sprint32-sprint34-native-lane-KMG_Summoning_Unit_KytonChainDevil-20": "PASS",
+    "sprint32-sprint34-native-contact-kyton-chain-devil-True": "PASS",
+    "sprint32-sprint34-chain-rendered-follow-through-True": "PASS",
+    "sprint32-sprint34-chain-motion-sibling-isolation": "PASS",
+    "sprint32-sprint34-body-cleanup-kyton-chain-devil": "PASS"
+  },
+  "phaseControls": {
+    "PASS": 33
+  },
+  "sourceFiles": {
+    "session-summary.json": "27257f5041ff914b30788e8a2c77029868c787cf7fca769e81c07d6c973c64d6",
+    "runtime-result.json": "20495308a932976e89d08ebaabba801b3341b084ca0c99cdc991d4c6eab1588b",
+    "sprint34-infernal-bodies.json": "29b27643c973bcfb4ee99f75aedb6026146396ff266027cda681666f63df0329"
+  },
+  "relevantRows": {
+    "movement": {
+      "start": [
+        18.747345,
+        -5.912348,
+        21.9154739
+      ],
+      "goal": [
+        12.747345,
+        -5.749453,
+        21.9154739
+      ],
+      "end": [
+        12.790472,
+        -5.94873667,
+        21.9154739
+      ],
+      "lane": "searchRadiusMeters=15;originCandidates=9;laneCandidates=10;nativeLosCandidates=10;allyClearCandidates=10;partyGap=6.02;anchorGap=6;direction=dir1@6m(graph-and-sight);origin=(18.7, -5.7, 21.9);target=(12.7, -5.7, 21.9)",
+      "travel": 5.956984,
+      "velocity": 3.048,
+      "goalGap": 0.203896776,
+      "movingCapture": true
+    },
+    "contacts": [
+      {
+        "weapon": "00d62f48e15e4b8ca19f480fd8dd07b1",
+        "hit": true,
+        "owner": "2d2d3739-86b4-4fe6-8a88-cdddd4fe41a6",
+        "target": "17a8308b-58d2-4e74-9277-34ee44601df2",
+        "nativeClip": "Attack_01_1",
+        "animationStarted": true,
+        "rangeFeet": 10,
+        "chain": 0,
+        "chainContacts": 1,
+        "chainContactGap": 0.0109187132,
+        "glaiveVisible": null,
+        "glaiveWalkingPitch": null,
+        "capture": "png=s34-kyton-chain-devil-contact-0.png;bytes=3687468;viewport=0.5,0.5;inFrame=true;screenFade=0;luma=66;screenLit=true;rendererEnabled=true;faderVisible=true;mesh=KMG_kyton-chain-devil_Original;dissolve=0/listed=true;intact=true;material=PF/StandardDynamic[_TintColor,_MainTex,_DissolveColor,_Dissolve,_Metallic];visual=visual:attached",
+        "ruleFrame": 5379,
+        "followingFrame": 5380,
+        "targetRadius": 0.5,
+        "glaiveRuleGap": null,
+        "glaiveFollowingGap": null,
+        "followingCapture": "png=s34-kyton-chain-devil-contact-0-after-1.png;bytes=3687468;viewport=0.5,0.5;inFrame=true;screenFade=0;luma=66.1;screenLit=true;rendererEnabled=true;faderVisible=true;mesh=KMG_kyton-chain-devil_Original;dissolve=0/listed=true;intact=true;material=PF/StandardDynamic[_TintColor,_MainTex,_DissolveColor,_Dissolve,_Metallic];visual=visual:attached",
+        "followingChain": 0
+      },
+      {
+        "weapon": "00d62f48e15e4b8ca19f480fd8dd07b1",
+        "hit": true,
+        "owner": "2d2d3739-86b4-4fe6-8a88-cdddd4fe41a6",
+        "target": "17a8308b-58d2-4e74-9277-34ee44601df2",
+        "nativeClip": "Attack_01_2",
+        "animationStarted": true,
+        "rangeFeet": 10,
+        "chain": 1,
+        "chainContacts": 2,
+        "chainContactGap": 0.0045835,
+        "glaiveVisible": null,
+        "glaiveWalkingPitch": null,
+        "capture": "png=s34-kyton-chain-devil-contact-1.png;bytes=3687468;viewport=0.5,0.5;inFrame=true;screenFade=0;luma=66.1;screenLit=true;rendererEnabled=true;faderVisible=true;mesh=KMG_kyton-chain-devil_Original;dissolve=0/listed=true;intact=true;material=PF/StandardDynamic[_TintColor,_MainTex,_DissolveColor,_Dissolve,_Metallic];visual=visual:attached",
+        "ruleFrame": 5434,
+        "followingFrame": 5435,
+        "targetRadius": 0.5,
+        "glaiveRuleGap": null,
+        "glaiveFollowingGap": null,
+        "followingCapture": "png=s34-kyton-chain-devil-contact-1-after-1.png;bytes=3687468;viewport=0.5,0.5;inFrame=true;screenFade=0;luma=66.1;screenLit=true;rendererEnabled=true;faderVisible=true;mesh=KMG_kyton-chain-devil_Original;dissolve=0/listed=true;intact=true;material=PF/StandardDynamic[_TintColor,_MainTex,_DissolveColor,_Dissolve,_Metallic];visual=visual:attached",
+        "followingChain": 1
+      },
+      {
+        "weapon": "00d62f48e15e4b8ca19f480fd8dd07b1",
+        "hit": true,
+        "owner": "2d2d3739-86b4-4fe6-8a88-cdddd4fe41a6",
+        "target": "17a8308b-58d2-4e74-9277-34ee44601df2",
+        "nativeClip": "Attack_01_1",
+        "animationStarted": true,
+        "rangeFeet": 10,
+        "chain": 2,
+        "chainContacts": 3,
+        "chainContactGap": 0.008939698,
+        "glaiveVisible": null,
+        "glaiveWalkingPitch": null,
+        "capture": "png=s34-kyton-chain-devil-contact-2.png;bytes=3687468;viewport=0.5,0.5;inFrame=true;screenFade=0;luma=65.8;screenLit=true;rendererEnabled=true;faderVisible=true;mesh=KMG_kyton-chain-devil_Original;dissolve=0/listed=true;intact=true;material=PF/StandardDynamic[_TintColor,_MainTex,_DissolveColor,_Dissolve,_Metallic];visual=visual:attached",
+        "ruleFrame": 5481,
+        "followingFrame": 5482,
+        "targetRadius": 0.5,
+        "glaiveRuleGap": null,
+        "glaiveFollowingGap": null,
+        "followingCapture": "png=s34-kyton-chain-devil-contact-2-after-1.png;bytes=3687468;viewport=0.5,0.5;inFrame=true;screenFade=0;luma=66;screenLit=true;rendererEnabled=true;faderVisible=true;mesh=KMG_kyton-chain-devil_Original;dissolve=0/listed=true;intact=true;material=PF/StandardDynamic[_TintColor,_MainTex,_DissolveColor,_Dissolve,_Metallic];visual=visual:attached",
+        "followingChain": 2
+      },
+      {
+        "weapon": "00d62f48e15e4b8ca19f480fd8dd07b1",
+        "hit": true,
+        "owner": "2d2d3739-86b4-4fe6-8a88-cdddd4fe41a6",
+        "target": "17a8308b-58d2-4e74-9277-34ee44601df2",
+        "nativeClip": "Attack_01_2",
+        "animationStarted": true,
+        "rangeFeet": 10,
+        "chain": 3,
+        "chainContacts": 4,
+        "chainContactGap": 0.00458386447,
+        "glaiveVisible": null,
+        "glaiveWalkingPitch": null,
+        "capture": "png=s34-kyton-chain-devil-contact-3.png;bytes=3687468;viewport=0.5,0.5;inFrame=true;screenFade=0;luma=66.1;screenLit=true;rendererEnabled=true;faderVisible=true;mesh=KMG_kyton-chain-devil_Original;dissolve=0/listed=true;intact=true;material=PF/StandardDynamic[_TintColor,_MainTex,_DissolveColor,_Dissolve,_Metallic];visual=visual:attached",
+        "ruleFrame": 5541,
+        "followingFrame": 5542,
+        "targetRadius": 0.5,
+        "glaiveRuleGap": null,
+        "glaiveFollowingGap": null,
+        "followingCapture": "png=s34-kyton-chain-devil-contact-3-after-1.png;bytes=3687468;viewport=0.5,0.5;inFrame=true;screenFade=0;luma=66.1;screenLit=true;rendererEnabled=true;faderVisible=true;mesh=KMG_kyton-chain-devil_Original;dissolve=0/listed=true;intact=true;material=PF/StandardDynamic[_TintColor,_MainTex,_DissolveColor,_Dissolve,_Metallic];visual=visual:attached",
+        "followingChain": 3
+      },
+      {
+        "weapon": "00d62f48e15e4b8ca19f480fd8dd07b1",
+        "hit": true,
+        "owner": "2d2d3739-86b4-4fe6-8a88-cdddd4fe41a6",
+        "target": "17a8308b-58d2-4e74-9277-34ee44601df2",
+        "nativeClip": "Attack_01_1",
+        "animationStarted": true,
+        "rangeFeet": 25,
+        "chain": 0,
+        "chainContacts": 5,
+        "chainContactGap": 0.01457144,
+        "glaiveVisible": null,
+        "glaiveWalkingPitch": null,
+        "capture": "png=s34-kyton-chain-devil-contact-4.png;bytes=3687468;viewport=0.5,0.5;inFrame=true;screenFade=0;luma=69.2;screenLit=true;rendererEnabled=true;faderVisible=true;mesh=KMG_kyton-chain-devil_Original;dissolve=0/listed=true;intact=true;material=PF/StandardDynamic[_TintColor,_MainTex,_DissolveColor,_Dissolve,_Metallic];visual=visual:attached",
+        "ruleFrame": 5813,
+        "followingFrame": 5814,
+        "targetRadius": 0.5,
+        "glaiveRuleGap": null,
+        "glaiveFollowingGap": null,
+        "followingCapture": "png=s34-kyton-chain-devil-contact-4-after-1.png;bytes=3687468;viewport=0.5,0.5;inFrame=true;screenFade=0;luma=69.2;screenLit=true;rendererEnabled=true;faderVisible=true;mesh=KMG_kyton-chain-devil_Original;dissolve=0/listed=true;intact=true;material=PF/StandardDynamic[_TintColor,_MainTex,_DissolveColor,_Dissolve,_Metallic];visual=visual:attached",
+        "followingChain": 0
+      },
+      {
+        "weapon": "00d62f48e15e4b8ca19f480fd8dd07b1",
+        "hit": true,
+        "owner": "2d2d3739-86b4-4fe6-8a88-cdddd4fe41a6",
+        "target": "17a8308b-58d2-4e74-9277-34ee44601df2",
+        "nativeClip": "Attack_01_2",
+        "animationStarted": true,
+        "rangeFeet": 25,
+        "chain": 1,
+        "chainContacts": 6,
+        "chainContactGap": 0.00458110264,
+        "glaiveVisible": null,
+        "glaiveWalkingPitch": null,
+        "capture": "png=s34-kyton-chain-devil-contact-5.png;bytes=3687468;viewport=0.5,0.5;inFrame=true;screenFade=0;luma=69.2;screenLit=true;rendererEnabled=true;faderVisible=true;mesh=KMG_kyton-chain-devil_Original;dissolve=0/listed=true;intact=true;material=PF/StandardDynamic[_TintColor,_MainTex,_DissolveColor,_Dissolve,_Metallic];visual=visual:attached",
+        "ruleFrame": 5866,
+        "followingFrame": 5867,
+        "targetRadius": 0.5,
+        "glaiveRuleGap": null,
+        "glaiveFollowingGap": null,
+        "followingCapture": "png=s34-kyton-chain-devil-contact-5-after-1.png;bytes=3687468;viewport=0.5,0.5;inFrame=true;screenFade=0;luma=69.2;screenLit=true;rendererEnabled=true;faderVisible=true;mesh=KMG_kyton-chain-devil_Original;dissolve=0/listed=true;intact=true;material=PF/StandardDynamic[_TintColor,_MainTex,_DissolveColor,_Dissolve,_Metallic];visual=visual:attached",
+        "followingChain": 1
+      },
+      {
+        "weapon": "00d62f48e15e4b8ca19f480fd8dd07b1",
+        "hit": true,
+        "owner": "2d2d3739-86b4-4fe6-8a88-cdddd4fe41a6",
+        "target": "17a8308b-58d2-4e74-9277-34ee44601df2",
+        "nativeClip": "Attack_01_1",
+        "animationStarted": true,
+        "rangeFeet": 25,
+        "chain": 2,
+        "chainContacts": 7,
+        "chainContactGap": 0.0173012614,
+        "glaiveVisible": null,
+        "glaiveWalkingPitch": null,
+        "capture": "png=s34-kyton-chain-devil-contact-6.png;bytes=3687468;viewport=0.5,0.5;inFrame=true;screenFade=0;luma=69.1;screenLit=true;rendererEnabled=true;faderVisible=true;mesh=KMG_kyton-chain-devil_Original;dissolve=0/listed=true;intact=true;material=PF/StandardDynamic[_TintColor,_MainTex,_DissolveColor,_Dissolve,_Metallic];visual=visual:attached",
+        "ruleFrame": 5918,
+        "followingFrame": 5919,
+        "targetRadius": 0.5,
+        "glaiveRuleGap": null,
+        "glaiveFollowingGap": null,
+        "followingCapture": "png=s34-kyton-chain-devil-contact-6-after-1.png;bytes=3687468;viewport=0.5,0.5;inFrame=true;screenFade=0;luma=68.9;screenLit=true;rendererEnabled=true;faderVisible=true;mesh=KMG_kyton-chain-devil_Original;dissolve=0/listed=true;intact=true;material=PF/StandardDynamic[_TintColor,_MainTex,_DissolveColor,_Dissolve,_Metallic];visual=visual:attached",
+        "followingChain": 2
+      },
+      {
+        "weapon": "00d62f48e15e4b8ca19f480fd8dd07b1",
+        "hit": false,
+        "owner": "2d2d3739-86b4-4fe6-8a88-cdddd4fe41a6",
+        "target": "17a8308b-58d2-4e74-9277-34ee44601df2",
+        "nativeClip": "Attack_01_2",
+        "animationStarted": true,
+        "rangeFeet": 25,
+        "chain": 3,
+        "chainContacts": 8,
+        "chainContactGap": 0.004581329,
+        "glaiveVisible": null,
+        "glaiveWalkingPitch": null,
+        "capture": "png=s34-kyton-chain-devil-contact-7.png;bytes=3687468;viewport=0.5,0.5;inFrame=true;screenFade=0;luma=69.3;screenLit=true;rendererEnabled=true;faderVisible=true;mesh=KMG_kyton-chain-devil_Original;dissolve=0/listed=true;intact=true;material=PF/StandardDynamic[_TintColor,_MainTex,_DissolveColor,_Dissolve,_Metallic];visual=visual:attached",
+        "ruleFrame": 5979,
+        "followingFrame": 5980,
+        "targetRadius": 0.5,
+        "glaiveRuleGap": null,
+        "glaiveFollowingGap": null,
+        "followingCapture": "png=s34-kyton-chain-devil-contact-7-after-1.png;bytes=3687468;viewport=0.5,0.5;inFrame=true;screenFade=0;luma=69.6;screenLit=true;rendererEnabled=true;faderVisible=true;mesh=KMG_kyton-chain-devil_Original;dissolve=0/listed=true;intact=true;material=PF/StandardDynamic[_TintColor,_MainTex,_DissolveColor,_Dissolve,_Metallic];visual=visual:attached",
+        "followingChain": 3
+      }
+    ]
+  },
+  "restored": {
+    "transactionSucceeded": true,
+    "registryRestored": true,
+    "ownerSavesUnchanged": true,
+    "ownerInstallUnchanged": true
+  },
+  "harness": {
+    "sourceTree": "1164239ae4df5ffb4c7379a7efa54d1f534a94e5",
+    "loadedDllSha256": "b4677b22eb07a2d26484b1b75ab691d96f416ef7a7701430f41ac87bbacedbd0",
+    "buildLogSha256": "7a27b2e62f80305683e3057bf4227fc646b2e354919d9a70bad9e7f644e4997b"
+  },
+  "earlierAttempt": {
+    "sessionId": "20261201T073307Z-umm-0.31.1-tabletop-s4-summon-motion-candidate",
+    "source": "e777d6b0f9322431f973db086055fad85cf7e31d",
+    "ZIP": "033082898d0e5976361fe3db47bcc8c976bf582d6dd0d3888f8aa83d68de720c",
+    "product": "20c9844358c8c38dd53dd32bdbfcc75e8140df699bc0e0085b96d1725927d3de",
+    "status": "FAIL",
+    "counts": {
+      "PASS": 54,
+      "FAIL": 1
+    },
+    "movement": {
+      "start": [
+        31.22777,
+        -5.891186,
+        31.7275944
+      ],
+      "goal": [
+        25.2871761,
+        -5.19671774,
+        31.7275944
+      ],
+      "end": [
+        25.3087349,
+        -5.28364563,
+        31.72614
+      ],
+      "lane": "searchRadiusMeters=15;originCandidates=17;laneCandidates=32;nativeLosCandidates=32;allyClearCandidates=32;partyGap=9.83;anchorGap=0;direction=dir1@6m(graph-and-sight);origin=(31.2, -5.8, 31.7);target=(25.3, -5.2, 31.7)",
+      "travel": 5.950133,
+      "velocity": 3.04800034,
+      "goalGap": 0.08957319,
+      "movingCapture": true
+    },
+    "firstFailure": "sprint32-execution",
+    "sourceFiles": {
+      "session-summary.json": "ff44ca2adf846af9e4e503414fea547f482bd0d398aa3948a744648b77812ff0",
+      "runtime-result.json": "5ebea0c57d4c44d53ad8dc63b559f6652cb0946abc26ac860bb65e314bf4a905",
+      "sprint34-infernal-bodies.json": "d81b7370ee6321d86dd949c9c4f374894fbce10e24317003707c991eee033352"
+    },
+    "contactRecords": 0,
+    "failureLocation": "Native Kyton attack wait after successful native motion and lane admission."
+  }
+}

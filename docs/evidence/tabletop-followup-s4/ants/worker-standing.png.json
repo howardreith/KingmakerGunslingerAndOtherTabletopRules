@@ -1,0 +1,28 @@
+{
+    "scale":  "1:1",
+    "crop":  [
+                 181,
+                 120,
+                 277,
+                 149
+             ],
+    "inputs":  [
+                   {
+                       "Sha256":  "fcac9475566b12a7e89a304445b112b51798d4bfc8ade742b7c8453d0f02ebd8",
+                       "filename":  "giant-ant-worker-refine-view-rear-low.png",
+                       "size":  [
+                                    640,
+                                    400
+                                ]
+                   },
+                   {
+                       "Sha256":  "104008661b076314697db91441295d64a2c0ca6e14dcc1de638c5397d2c2fbdd",
+                       "filename":  "giant-ant-worker-refine-view-rear-low.png",
+                       "size":  [
+                                    640,
+                                    400
+                                ]
+                   }
+               ],
+    "outputSha256":  "a741be1149aa265a1183a249cbc72c07c7ee72993ee95064298a46c0cbc62566"
+}

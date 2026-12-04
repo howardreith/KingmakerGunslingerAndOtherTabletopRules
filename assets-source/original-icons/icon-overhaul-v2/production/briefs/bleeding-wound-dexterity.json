@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "key": "bleeding-wound-dexterity",
+  "behavior": "Low-profile laced boot with the shared blood drop indicates recurring Dexterity bleed.",
+  "implementationReferences": [
+    "src/KingmakerGunslinger/Blueprints/ProjectAssetIcons.cs",
+    "src/KingmakerGunslinger/Deeds/BleedingWoundTick.cs"
+  ],
+  "source": "assets-source/original-icons/icon-overhaul-v2/production/sources/bleeding-wound-dexterity.png",
+  "sourceSha256": "694c8d9109e69399bccdc23a1f007000050c9d1a152907c4168ed803d43484ec",
+  "tool": "Original vector composition in tools/icon-art/New-BleedingWoundEmblems.ps1 on Windows System.Drawing GDI+",
+  "referenceImages": [
+    {
+      "path": "assets/game/icons/rapid-reload.png",
+      "role": "Approved emblem scaffold and ink; no copied pixels."
+    },
+    {
+      "path": "assets/game/icons/dire-crocodile-swallowed.png",
+      "role": "Existing victim condition emblem, a contrast reference."
+    }
+  ],
+  "prompt": "Low-profile laced boot with the shared blood drop indicates recurring Dexterity bleed. Muted #A6533F ink, 3px round scaffold at 64px, transparent negative space. No lettering, square frame, or baked overlays.",
+  "visualStatus": "HumanReview: NOT_PERFORMED_NONBLOCKING",
+  "subjectAndSilhouette": "Low-profile laced boot with the shared blood drop indicates recurring Dexterity bleed.",
+  "artFamily": "combat-emblem",
+  "reviewGroup": "sprint4-visible-buffs",
+  "confusedWith": [
+    "bleeding-wound-hp",
+    "bleeding-wound-strength",
+    "bleeding-wound-constitution"
+  ],
+  "uiSurfaces": [
+    "visible buff slot and tooltip"
+  ],
+  "exportProfile": "combat-emblem-64",
+  "forbiddenInterpretations": [
+    "No active firearm arming marker or an ability button.",
+    "No assertion of owner visual approval."
+  ]
+}

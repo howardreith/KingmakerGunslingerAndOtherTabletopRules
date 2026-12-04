@@ -1,0 +1,157 @@
+{
+  "sessionId": "20261201T091724Z-umm-0.31.1-tabletop-s4-infernal-floor",
+  "loaderProfile": "umm-0.31.1",
+  "candidateZipSha256": "a5971eff9c072a4ae8d65ba1804f34750004fad8ce04b51d2a96f2cff3409b45",
+  "candidateDllSha256": "815e608434df3d0f9953c50b465b38702eec08a2475db57c50a232eafaa63786",
+  "candidateVersion": "0.0.199",
+  "git": "0775d09d4ce2cba710f18032e3da3d1a441d9342",
+  "status": "FAIL",
+  "runtimeLease": "runtime-20261201T091733Z-22f069e250704e1a90ccf24eb9888e83",
+  "scenarioPassed": false,
+  "transactionSucceeded": true,
+  "registryRestored": true,
+  "ownerSavesUnchanged": true,
+  "ownerInstallUnchanged": true,
+  "hostConflict": null,
+  "sessionSummarySha256": "75916bebdeb47eb70971d826e6deede12cbe097d044b2fa16b03a148a2d7a30e",
+  "launches": [
+    {
+      "label": "01-native-grip-control",
+      "seconds": 67,
+      "files": {
+        "product/runtime-result.json": "028927d4646306b2eb8343559d878b5ef3a5225f3b1fc62260b1fedd52c35231",
+        "product/expanded-summoning-native-profile.json": "c2300767fe2c899277c5bbe312ba3e5ec6e34152813d1f3e83ac45c25e40bfa7",
+        "harness/harness-result.json": "a550c500562669afce875fe6ed37341de92a59b45dd256d1960d73d7c615df66",
+        "harness/loader-identity.json": "1170308d44c74de9b02382c0a01ab0b8979a593bd2c4d0bbf5b645ffbf615248",
+        "runtime-loaded-build-identity.json": "9505cdf25cb690d315050c9daa8a20029f07b19d3365cc1f26eda38e1adb60e1"
+      },
+      "assertionCounts": {
+        "FAIL": 2
+      },
+      "failedAssertions": [
+        "expanded-summoning-native-profile-restored",
+        "expanded-summoning-native-profile-execution"
+      ],
+      "gameVersion": "2.1.7b",
+      "scenario": "disposable-expanded-summoning-sprint32-native-review",
+      "loadedIdentities": {
+        "unityModManager": {
+          "version": "0.31.1.0",
+          "sha256": "2e038ff23ab01d538dfef792096e1f5c04802d1edac3660db20d0d54c167c2c4"
+        },
+        "harmony12": {
+          "version": "1.2.0.1",
+          "sha256": "aa1cd48317254985d8b700cc74953477d1b40c3022ce9aa4c95ed2b8327e1292"
+        }
+      },
+      "activeMods": [
+        {
+          "id": "KingmakerGunslinger",
+          "version": "0.0.199",
+          "dllSha256": "815e608434df3d0f9953c50b465b38702eec08a2475db57c50a232eafaa63786"
+        },
+        {
+          "id": "KmgLoaderCompatHarness",
+          "version": "0.1.0",
+          "dllSha256": "b4677b22eb07a2d26484b1b75ab691d96f416ef7a7701430f41ac87bbacedbd0"
+        }
+      ],
+      "assertionStatuses": {
+        "expanded-summoning-native-profile-restored": "FAIL",
+        "expanded-summoning-native-profile-execution": "FAIL"
+      },
+      "exceptions": {
+        "expanded-summoning-native-profile-restored": "emptyWorld=False;blocked=;guardRemoved=",
+        "expanded-summoning-native-profile-execution": "failure"
+      },
+      "observations": {},
+      "profile": {
+        "admission": {
+          "scenario": "disposable-expanded-summoning-sprint32-native-review",
+          "phase": "sprint34-infernal-bodies",
+          "parameters": 2,
+          "parameterScope": false,
+          "automaticExit": true,
+          "worldUnits": 0,
+          "partyCharacters": 0,
+          "crossSceneEntities": 0,
+          "loadedArea": false,
+          "mainCharacter": false,
+          "importSave": false,
+          "pendingNewGameUnit": false,
+          "idleSubscribedMenu": true
+        }
+      },
+      "loadedBuildIdentitySha256": "9505cdf25cb690d315050c9daa8a20029f07b19d3365cc1f26eda38e1adb60e1"
+    },
+    {
+      "label": "02-corrected-carry",
+      "seconds": 63,
+      "files": {
+        "product/runtime-result.json": "0b999e8f61abc5c49b8d78f4eb9836cf4de7a126dcc154448e0c4fa16537bd81",
+        "product/expanded-summoning-native-profile.json": "c2300767fe2c899277c5bbe312ba3e5ec6e34152813d1f3e83ac45c25e40bfa7",
+        "harness/harness-result.json": "2f99ac8244b8adc65a1a32221cddee5f04fe68414457e436e595c94122eee923",
+        "harness/loader-identity.json": "c2544d3fe6951ebfa3eae4cc5f359510946f39f807fba21c9573f6e90aba57ed",
+        "runtime-loaded-build-identity.json": "1180ed81b29673ae8f9bbdbb3d8cf041e1a3b0b584ffb372eed0d6ade94512f9"
+      },
+      "assertionCounts": {
+        "FAIL": 2
+      },
+      "failedAssertions": [
+        "expanded-summoning-native-profile-restored",
+        "expanded-summoning-native-profile-execution"
+      ],
+      "gameVersion": "2.1.7b",
+      "scenario": "disposable-expanded-summoning-sprint32-native-review",
+      "loadedIdentities": {
+        "unityModManager": {
+          "version": "0.31.1.0",
+          "sha256": "2e038ff23ab01d538dfef792096e1f5c04802d1edac3660db20d0d54c167c2c4"
+        },
+        "harmony12": {
+          "version": "1.2.0.1",
+          "sha256": "aa1cd48317254985d8b700cc74953477d1b40c3022ce9aa4c95ed2b8327e1292"
+        }
+      },
+      "activeMods": [
+        {
+          "id": "KingmakerGunslinger",
+          "version": "0.0.199",
+          "dllSha256": "815e608434df3d0f9953c50b465b38702eec08a2475db57c50a232eafaa63786"
+        },
+        {
+          "id": "KmgLoaderCompatHarness",
+          "version": "0.1.0",
+          "dllSha256": "b4677b22eb07a2d26484b1b75ab691d96f416ef7a7701430f41ac87bbacedbd0"
+        }
+      ],
+      "assertionStatuses": {
+        "expanded-summoning-native-profile-restored": "FAIL",
+        "expanded-summoning-native-profile-execution": "FAIL"
+      },
+      "exceptions": {
+        "expanded-summoning-native-profile-restored": "emptyWorld=False;blocked=;guardRemoved=",
+        "expanded-summoning-native-profile-execution": "failure"
+      },
+      "observations": {},
+      "profile": {
+        "admission": {
+          "scenario": "disposable-expanded-summoning-sprint32-native-review",
+          "phase": "sprint34-infernal-bodies",
+          "parameters": 2,
+          "parameterScope": false,
+          "automaticExit": true,
+          "worldUnits": 0,
+          "partyCharacters": 0,
+          "crossSceneEntities": 0,
+          "loadedArea": false,
+          "mainCharacter": false,
+          "importSave": false,
+          "pendingNewGameUnit": false,
+          "idleSubscribedMenu": true
+        }
+      },
+      "loadedBuildIdentitySha256": "1180ed81b29673ae8f9bbdbb3d8cf041e1a3b0b584ffb372eed0d6ade94512f9"
+    }
+  ]
+}

@@ -256,7 +256,7 @@ try {
     # Owner visual overhaul: fixed reviewed pins for the ten revised bodies.
     # Unrelated protected exports and the preserved shadow outsiders stay pinned.
     $lillendExports = @{
-        'lillend-mesh.json'='12d2f82f0051b9933ab541c1e8d8c8050961d1335f0fc3a9cca7b394143c54b7'
+        'lillend-mesh.json'='66afc04ba060089b4fee82c3ad02c8ca86cdfb6bf6cb53456c33cc828d98921d'
         'lillend-albedo.png'='f8538166f01434f5522e15bc8bd70be601154ea7ae2878fa0fd489859114c7de'
     }
     foreach ($entry in $lillendExports.GetEnumerator()) {
@@ -278,8 +278,8 @@ try {
     $infernalExports = @{
         'bearded-devil-mesh.json'='22b4482f197f2d550cf583878ac8ad3072d74ff0baf1f1f899cf2f3a2e4b9b75'
         'bearded-devil-albedo.png'='fd61649a0caf17e9ccd8d66e55092d2c1d98df88509295de98958c5b78d4c888'
-        'kyton-chain-devil-mesh.json'='43822d0ac8c2633940fca537ab57ce9014cdce5602a22657e25c26734b2d266e'
-        'kyton-chain-devil-albedo.png'='0aa0b99b66dc92bd602e204f26c61c214b50dcc360390c39d77c15dadee97e3e'
+        'kyton-chain-devil-mesh.json'='566c80d6dc38a067bc4b750517be81313e6b1f97976dde9badcf9c42bf91208a'
+        'kyton-chain-devil-albedo.png'='97a9fc31e5e0dbb093b68aa7c0c395899fddf74d7c9cc9f65f5a56359d851dc1'
     }
     foreach ($entry in $infernalExports.GetEnumerator()) {
         if ((Get-KmgSha256 -Path (Join-Path $modDirectory ('assets\sprint34-infernal-outsiders\'+$entry.Key))) -cne $entry.Value) {
@@ -348,19 +348,8 @@ try {
     if ((Get-KmgSha256 -Path $humanMesh) -cne '0837e7964404188a592d20f4cae77dc9b5a459d93360b9474174bc4f4c9ae30e') {
         throw 'The separately packaged Salamander human/tail mesh differs from its reviewed original export.'
     }
-    $iconNames = @('gunslinger-class','firearm-proficiency','gunsmithing','grit',
-        'deeds','nimble','bonus-feat','gun-training','true-grit','rapid-reload',
-        'weapon-focus-firearm','deadeye','gunslingers-dodge','quick-clear','reload-firearm',
-        'firearm-monogram-pistol','firearm-monogram-musket',
-        'firearm-monogram-blunderbuss',
-        'repair-firearm','overhaul-firearm','early-pistol','musket','blunderbuss',
-        'rifle','revolver','lead-ball','black-powder','repair-kit',
-        'gunsmith-kit','overhaul-kit','paper-cartridge','focused-aim',
-        'cord-of-stubborn-resolve','shield-other','elven-branched-spear',
-        'wakizashi','katana','nodachi','night-without-moon',
-        'heavens-measure','world-tree-severer')
     $integratedIcons = @(Get-KmgIntegratedIconRecords -RepositoryRoot $repositoryRoot)
-    $iconNames = @($iconNames + @($integratedIcons | ForEach-Object { $_.Key }) | Select-Object -Unique)
+    $iconNames = @(Get-KmgPackageIconKeys -IntegratedRecords $integratedIcons)
     Assert-KmgIntegratedIconFiles -ModDirectory $modDirectory -Records $integratedIcons
     $expected += @($iconNames | ForEach-Object { "assets\icons\$_.png" })
     foreach ($name in @('firearm-monogram-rifle','firearm-monogram-revolver')) {

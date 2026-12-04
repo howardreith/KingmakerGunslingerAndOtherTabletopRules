@@ -1,0 +1,38 @@
+{
+    "originalCleanupSha256":  "971a2571d606ea1f5a49a80468a5ff0094758c94e60cd65a8e2791949afffe2d",
+    "records":  {
+                    "creation":  {
+                                     "child":  "ant",
+                                     "source":  "loader-compat",
+                                     "labCopy":  "loader-compat-tabletop-s4-ant",
+                                     "createdUtc":  "2026-12-01T08:33:38.2325516Z",
+                                     "completedUtc":  "2026-12-01T08:37:03.4778108Z",
+                                     "copyExitCode":  1,
+                                     "noActiveModsAtIntake":  true,
+                                     "verifiedInputSha256":  {
+                                                                 "Kingmaker.exe":  "94a779c5423199fcb0470bd89884a3b3875dee2072eb1a7b1d7bc8e67accb1a1",
+                                                                 "steam_appid.txt":  "00bfa7ffbd133b0f18b1469b97df3d03e4830a74f5ee87590c2362e2f99d7903",
+                                                                 "Kingmaker_Data/Managed/Assembly-CSharp.dll":  "3b6450ffec440e296e586f71c711b195aed144b28d53e1cbb29406d18fef5afb",
+                                                                 "Kingmaker_Data/Managed/UnityEngine.CoreModule.dll":  "3a76df7f709d465e3273502e08edbffb536b1c2f78c3a132b8668e59fddd2803",
+                                                                 ".lab-pristine/UnityModManager/UnityModManager.dll":  "63e5baf7b1738e4091b5fd17ccb738ecdb4d1dbf246061dfd55dc52835d52691",
+                                                                 ".lab-pristine/UnityModManager/0Harmony12.dll":  "aa1cd48317254985d8b700cc74953477d1b40c3022ce9aa4c95ed2b8327e1292",
+                                                                 ".lab-pristine/winhttp.dll":  "8c6cdbc38836dee87e3368f5de1994d7c0ccebf29e4ce7aba3c0981f9375412c",
+                                                                 ".lab-pristine/doorstop_config.ini":  "ba2b102a596ac7da571bbf5f22af49abdaac517b35d67a7da759371be309c9f4"
+                                                             }
+                                 },
+                    "sessions":  [
+                                     {
+                                         "sessionId":  "20261201T084225Z-owner-0.33.0-tabletop-s4-ant-foot-contact-r03",
+                                         "summarySha256":  "7b0f6750ec1d433c9b23a51c97ba59b303cf18a9b11f0c2c4fd6c83bc85ac3bb",
+                                         "status":  "FAIL",
+                                         "transactionSucceeded":  true,
+                                         "registryRestored":  true,
+                                         "ownerSavesUnchanged":  true,
+                                         "ownerInstallUnchanged":  true
+                                     }
+                                 ],
+                    "endingCopyModuleSettingsSha256":  "bbed5a260a4e16eeba94f8514d695001e93649569d51eb42d0c5c178d95d29e5",
+                    "removedIsolatedCopy":  true,
+                    "removedUtc":  "2026-12-01T08:47:48.8161911Z"
+                }
+}

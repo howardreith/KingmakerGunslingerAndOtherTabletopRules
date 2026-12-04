@@ -1,0 +1,330 @@
+{
+  "scope": "Selected callback and lease tests on the disposable save-free native environment, with art and earlier observations attributed separately.",
+  "copyCleanup": {
+    "creation": {
+      "child": "kyton",
+      "source": "loader-compat",
+      "labCopy": "loader-compat-tabletop-s4-kyton",
+      "createdUtc": "2026-12-03T03:30:49.7876107Z",
+      "completedUtc": "2026-12-03T03:34:11.9512669Z",
+      "copyExitCode": 1,
+      "noActiveModsAtIntake": true,
+      "verifiedInputSha256": {
+        "Kingmaker.exe": "94a779c5423199fcb0470bd89884a3b3875dee2072eb1a7b1d7bc8e67accb1a1",
+        "steam_appid.txt": "00bfa7ffbd133b0f18b1469b97df3d03e4830a74f5ee87590c2362e2f99d7903",
+        "Kingmaker_Data/Managed/Assembly-CSharp.dll": "3b6450ffec440e296e586f71c711b195aed144b28d53e1cbb29406d18fef5afb",
+        "Kingmaker_Data/Managed/UnityEngine.CoreModule.dll": "3a76df7f709d465e3273502e08edbffb536b1c2f78c3a132b8668e59fddd2803",
+        ".lab-pristine/UnityModManager/UnityModManager.dll": "63e5baf7b1738e4091b5fd17ccb738ecdb4d1dbf246061dfd55dc52835d52691",
+        ".lab-pristine/UnityModManager/0Harmony12.dll": "aa1cd48317254985d8b700cc74953477d1b40c3022ce9aa4c95ed2b8327e1292",
+        ".lab-pristine/winhttp.dll": "8c6cdbc38836dee87e3368f5de1994d7c0ccebf29e4ce7aba3c0981f9375412c",
+        ".lab-pristine/doorstop_config.ini": "ba2b102a596ac7da571bbf5f22af49abdaac517b35d67a7da759371be309c9f4"
+      }
+    },
+    "sessions": [
+      {
+        "sessionId": "20261203T033412Z-umm-0.31.1-s4-ks",
+        "summarySha256": "0bc1382f12bc7ed3e836ed5752e110a9e6f7ea02ebcf5e161a0ac3fd5d6c1d1f",
+        "status": "PASS",
+        "transactionSucceeded": true,
+        "registryRestored": true,
+        "ownerSavesUnchanged": true,
+        "ownerInstallUnchanged": true
+      },
+      {
+        "sessionId": "20261203T033519Z-umm-0.31.1-s4-kld",
+        "summarySha256": "fcc4d18854a785c27a77f46f306d2eb41837cbbc8b406179549bc4b2c139390b",
+        "status": "FAIL",
+        "transactionSucceeded": true,
+        "registryRestored": true,
+        "ownerSavesUnchanged": true,
+        "ownerInstallUnchanged": true
+      },
+      {
+        "sessionId": "20261203T033640Z-umm-0.31.1-s4-kma",
+        "summarySha256": "4a27783a3c45cc1725f1125bb3b9b99393c4bfa56f0b9c8eb72dfe2af9419ac9",
+        "status": "FAIL",
+        "transactionSucceeded": true,
+        "registryRestored": true,
+        "ownerSavesUnchanged": true,
+        "ownerInstallUnchanged": true
+      },
+      {
+        "sessionId": "20261203T033800Z-umm-0.31.1-s4-kmc",
+        "summarySha256": "892d417334cd298c1e47aca74588fd63f8c6cae92aa927fe9cc1c38c305d16c5",
+        "status": "FAIL",
+        "transactionSucceeded": true,
+        "registryRestored": true,
+        "ownerSavesUnchanged": true,
+        "ownerInstallUnchanged": true
+      },
+      {
+        "sessionId": "20261203T033930Z-umm-0.31.1-s4-kmo",
+        "summarySha256": "4cb3dca051be58aeda303929c558063bde6f33c028bfcb228319d57520fc917d",
+        "status": "FAIL",
+        "transactionSucceeded": true,
+        "registryRestored": true,
+        "ownerSavesUnchanged": true,
+        "ownerInstallUnchanged": true
+      }
+    ],
+    "endingCopyModuleSettingsSha256": "bbed5a260a4e16eeba94f8514d695001e93649569d51eb42d0c5c178d95d29e5",
+    "removedIsolatedCopy": true,
+    "removedUtc": "2026-12-03T03:41:14.0652594Z"
+  },
+  "copyCleanupSha256": "5ba318f91363967e24116753888cf5f6205b85a1468e7bfb96bb9bf11dc355bf",
+  "controls": [
+    {
+      "control": "iterator-same-world",
+      "source": "e83d4f83584a1798a54358005a79d64e1b37c503",
+      "wantedScenarioVerdict": "PASS",
+      "guardExit": 0,
+      "recordedVerdict": "PASS",
+      "manifestSha256": "b278f3277f7942a7d36dbec245e03a6e747e6c702761a196f715cdafb3605fd7",
+      "summarySha256": "0bc1382f12bc7ed3e836ed5752e110a9e6f7ea02ebcf5e161a0ac3fd5d6c1d1f",
+      "session": "20261203T033412Z-umm-0.31.1-s4-ks",
+      "admission": {
+        "mode": "development",
+        "version": "0.0.199",
+        "producerCommit": "e83d4f83584a1798a54358005a79d64e1b37c503",
+        "releaseTag": null,
+        "packageSha256": "3f2476c8baba57401273bb7198dcc4a2e4e88134d86f7ac5c96dd219b531bfed",
+        "dllSha256": "a19b83c66c2e1d2ebc349ceafdf17ea1ef650d3d1897380b6ffd54b84e82364a",
+        "dllMvid": "7829a3ed-6f28-44c9-9b65-af5e9d2074be"
+      },
+      "harnessSha256": "b4677b22eb07a2d26484b1b75ab691d96f416ef7a7701430f41ac87bbacedbd0",
+      "runnerSha256": "a8c2eaf3ea89f60b4bd6ad13d9a61ed6c40c824842c09f7d2b084fb54c8656c4",
+      "loaderProfile": "umm-0.31.1",
+      "emptyFixtureSaves": true,
+      "transactionSucceeded": true,
+      "registryRestored": true,
+      "ownerSavesUnchanged": true,
+      "ownerInstallUnchanged": true,
+      "gameVersion": "2.1.7b",
+      "nativeLoadCalls": 1,
+      "exactOriginalWorldRestored": true,
+      "nativeResetFrames": [
+        689
+      ],
+      "preDispatchResourcesRetired": null,
+      "failedAssertionNames": [],
+      "passedAssertions": 7,
+      "nativeTraceSha256": "103191dff927ce2e41de103080f2c0054347837adb7657fe700692a1ba5c38ef",
+      "requestSha256": "dcb0c4c7a2d8d1899bbde8e415eb023a57253bdfb16ab7c99e88cd93b78d51f1",
+      "loaderIdentitySha256": "a5670e024ac2a360389757d3a834b44fb6fe88060ceca0c7d187f24a3794ba32",
+      "runtimeResultSha256": "6e267184270734201cd477ded871772830dd5f966841bca51df34995fffb1f5e",
+      "decisiveObservation": {
+        "control": "iterator-same-world",
+        "iteratorRetiredOwnedSummon": true,
+        "requestHooksReleased": true,
+        "predicate": "kyton-production-iterator-control",
+        "passed": true,
+        "runId": "lc-20261203T033412Z-umm-0.31.1-s4-ks-01-kyton"
+      }
+    },
+    {
+      "control": "delayed-dispatch-replacement",
+      "source": "e83d4f83584a1798a54358005a79d64e1b37c503",
+      "wantedScenarioVerdict": "FAIL",
+      "guardExit": 1,
+      "recordedVerdict": "FAIL",
+      "manifestSha256": "3c2f352d7a9584c48589202c51605137cdee22e57a6f765af94f523f7ab06e24",
+      "summarySha256": "fcc4d18854a785c27a77f46f306d2eb41837cbbc8b406179549bc4b2c139390b",
+      "session": "20261203T033519Z-umm-0.31.1-s4-kld",
+      "admission": {
+        "mode": "development",
+        "version": "0.0.199",
+        "producerCommit": "e83d4f83584a1798a54358005a79d64e1b37c503",
+        "releaseTag": null,
+        "packageSha256": "3f2476c8baba57401273bb7198dcc4a2e4e88134d86f7ac5c96dd219b531bfed",
+        "dllSha256": "a19b83c66c2e1d2ebc349ceafdf17ea1ef650d3d1897380b6ffd54b84e82364a",
+        "dllMvid": "7829a3ed-6f28-44c9-9b65-af5e9d2074be"
+      },
+      "harnessSha256": "b4677b22eb07a2d26484b1b75ab691d96f416ef7a7701430f41ac87bbacedbd0",
+      "runnerSha256": "a8c2eaf3ea89f60b4bd6ad13d9a61ed6c40c824842c09f7d2b084fb54c8656c4",
+      "loaderProfile": "umm-0.31.1",
+      "emptyFixtureSaves": true,
+      "transactionSucceeded": true,
+      "registryRestored": true,
+      "ownerSavesUnchanged": true,
+      "ownerInstallUnchanged": true,
+      "gameVersion": "2.1.7b",
+      "nativeLoadCalls": 0,
+      "exactOriginalWorldRestored": false,
+      "nativeResetFrames": [],
+      "preDispatchResourcesRetired": true,
+      "failedAssertionNames": [
+        "expanded-summoning-native-profile-restored",
+        "expanded-summoning-native-profile-execution"
+      ],
+      "passedAssertions": 1,
+      "nativeTraceSha256": "dee4614ca5ce4d21173a7ce6b111ee7bd94c61719f675ba799b2dccaa47f3149",
+      "requestSha256": "3a9812624c60fee4181de1aaad9357aa01e474466ccb6f6dd8ec5fb4fc1ce22e",
+      "loaderIdentitySha256": "c99720572be44ab7e9e8120d4f2239482d8c1a7f243c37198119dd4eb64e51ef",
+      "runtimeResultSha256": "1fd18df7e5059dc6dd8b1f47528ae459cf56e3949fadc80eed0f27a61e3d41e9",
+      "decisiveObservation": {
+        "replacementRefused": true,
+        "cancelledTokenRefused": true,
+        "samePlayerCrossSceneEntryPreserved": true,
+        "crossSceneEntry": "KMG.KytonDestroyControl.2b4f1761e0a84788a1b5d144c7ff330e",
+        "baseSceneRegisteredBeforeDelay": true,
+        "expiredCallbackRefused": true,
+        "nativeLoadEntries": 0,
+        "loadDispatched": false,
+        "originalPlayerReturned": true
+      }
+    },
+    {
+      "control": "entry-menu-abort",
+      "source": "e83d4f83584a1798a54358005a79d64e1b37c503",
+      "wantedScenarioVerdict": "FAIL",
+      "guardExit": 1,
+      "recordedVerdict": "FAIL",
+      "manifestSha256": "9fc22371a115ef1d19b0e2d542e4eeb55936891fca8b23394159e1f77efd6306",
+      "summarySha256": "4a27783a3c45cc1725f1125bb3b9b99393c4bfa56f0b9c8eb72dfe2af9419ac9",
+      "session": "20261203T033640Z-umm-0.31.1-s4-kma",
+      "admission": {
+        "mode": "development",
+        "version": "0.0.199",
+        "producerCommit": "e83d4f83584a1798a54358005a79d64e1b37c503",
+        "releaseTag": null,
+        "packageSha256": "3f2476c8baba57401273bb7198dcc4a2e4e88134d86f7ac5c96dd219b531bfed",
+        "dllSha256": "a19b83c66c2e1d2ebc349ceafdf17ea1ef650d3d1897380b6ffd54b84e82364a",
+        "dllMvid": "7829a3ed-6f28-44c9-9b65-af5e9d2074be"
+      },
+      "harnessSha256": "b4677b22eb07a2d26484b1b75ab691d96f416ef7a7701430f41ac87bbacedbd0",
+      "runnerSha256": "a8c2eaf3ea89f60b4bd6ad13d9a61ed6c40c824842c09f7d2b084fb54c8656c4",
+      "loaderProfile": "umm-0.31.1",
+      "emptyFixtureSaves": true,
+      "transactionSucceeded": true,
+      "registryRestored": true,
+      "ownerSavesUnchanged": true,
+      "ownerInstallUnchanged": true,
+      "gameVersion": "2.1.7b",
+      "nativeLoadCalls": 0,
+      "exactOriginalWorldRestored": false,
+      "nativeResetFrames": [],
+      "preDispatchResourcesRetired": true,
+      "failedAssertionNames": [
+        "expanded-summoning-native-profile-restored",
+        "expanded-summoning-native-profile-execution"
+      ],
+      "passedAssertions": 0,
+      "nativeTraceSha256": "13c4c3def6e7dfb12f19c22ab632b31e70dd71ba17c2687873b07353ab45569e",
+      "requestSha256": "5b2e74a6b4d41aed253953b2a22c1fa6c833077dd6c59bda3daa638193dc9217",
+      "loaderIdentitySha256": "19ac6f0e4e80c6e3e6419824b8e1659340fd2b3e5bdeac1af02f228fb09a79a9",
+      "runtimeResultSha256": "42c75153e2c2ab06bcd9f4b0f621b694fa78da0fa7e135ee2bd539c7f0fe9c0b",
+      "decisiveObservation": {
+        "originalMenuSubscriptionRestored": true,
+        "exception": "System.InvalidOperationException: Controlled native observer setup failure before LoadNewGame.\r\n  at KingmakerGunslinger.RuntimeTesting.RuntimeTestRunner+<>c.<StartSummoningProfileMenuEntry>b__1765_2 () [0x00000] in <7829a3ed6f2844c99b65af5e9d2074be>:0 \r\n  at KingmakerGunslinger.RuntimeTesting.RuntimeTestRunner+<>c__DisplayClass1767_0.<TryDispatchKytonLoad>b__0 () [0x0000a] in <7829a3ed6f2844c99b65af5e9d2074be>:0 \r\n  at KingmakerGunslinger.RuntimeTesting.RuntimeTestRunner+SummoningProfileSceneObservation.DispatchKytonLoad (Kingmaker.Game game, Kingmaker.Blueprints.Area.BlueprintAreaPreset preset, System.Action nativeHandoff) [0x000e7] in <7829a3ed6f2844c99b65af5e9d2074be>:0 \r\n  at KingmakerGunslinger.RuntimeTesting.RuntimeTestRunner.TryDispatchKytonLoad (System.Object token, Kingmaker.Game game, Kingmaker.Player player, Kingmaker.Blueprints.Area.BlueprintAreaPreset preset, System.Action beforeNativeCall) [0x00044] in <7829a3ed6f2844c99b65af5e9d2074be>:0 \r\n  at KingmakerGunslinger.RuntimeTesting.RuntimeTestRunner+<>c__DisplayClass1765_0.<StartSummoningProfileMenuEntry>b__0 () [0x00000] in <7829a3ed6f2844c99b65af5e9d2074be>:0 \r\n  at KingmakerGunslinger.RuntimeTesting.RuntimeTestRunner.CompleteKytonEntry (System.Func`1[TResult] complete) [0x00012] in <7829a3ed6f2844c99b65af5e9d2074be>:0 "
+      }
+    },
+    {
+      "control": "matched-clock-main-replacement",
+      "source": "e83d4f83584a1798a54358005a79d64e1b37c503",
+      "wantedScenarioVerdict": "FAIL",
+      "guardExit": 1,
+      "recordedVerdict": "FAIL",
+      "manifestSha256": "1f5ff04dd842a93dd0908c53d42de2dd6a46b18986fd007e7514f7d3a6f02da7",
+      "summarySha256": "892d417334cd298c1e47aca74588fd63f8c6cae92aa927fe9cc1c38c305d16c5",
+      "session": "20261203T033800Z-umm-0.31.1-s4-kmc",
+      "admission": {
+        "mode": "development",
+        "version": "0.0.199",
+        "producerCommit": "e83d4f83584a1798a54358005a79d64e1b37c503",
+        "releaseTag": null,
+        "packageSha256": "3f2476c8baba57401273bb7198dcc4a2e4e88134d86f7ac5c96dd219b531bfed",
+        "dllSha256": "a19b83c66c2e1d2ebc349ceafdf17ea1ef650d3d1897380b6ffd54b84e82364a",
+        "dllMvid": "7829a3ed-6f28-44c9-9b65-af5e9d2074be"
+      },
+      "harnessSha256": "b4677b22eb07a2d26484b1b75ab691d96f416ef7a7701430f41ac87bbacedbd0",
+      "runnerSha256": "a8c2eaf3ea89f60b4bd6ad13d9a61ed6c40c824842c09f7d2b084fb54c8656c4",
+      "loaderProfile": "umm-0.31.1",
+      "emptyFixtureSaves": true,
+      "transactionSucceeded": true,
+      "registryRestored": true,
+      "ownerSavesUnchanged": true,
+      "ownerInstallUnchanged": true,
+      "gameVersion": "2.1.7b",
+      "nativeLoadCalls": 1,
+      "exactOriginalWorldRestored": true,
+      "nativeResetFrames": [
+        3850
+      ],
+      "preDispatchResourcesRetired": null,
+      "failedAssertionNames": [
+        "sprint32-execution"
+      ],
+      "passedAssertions": 3,
+      "nativeTraceSha256": "91f9f2aa6b91c5f2619130877b78c6402edbd66997e62671c4b2511ebf8a29c8",
+      "requestSha256": "8b1cc8e60dfe170a05cbaa59c86cf0835259a7093d7db18c34eb4ca5276ce3e0",
+      "loaderIdentitySha256": "807c4c971dc1c3b9016d8caab51dfdeb7534631ea054e5ecca7f6c15d2030a4a",
+      "runtimeResultSha256": "3b91b3f0593f716294dccc93d927bf93af426c39f9ca9f00d09401572e5d2fc9",
+      "decisiveObservation": {
+        "samePlayerOldAnchorRetained": true,
+        "pauseRemainedForeign": true,
+        "observerUnchanged": true,
+        "firstRefusal": "matched clock restoration",
+        "predicate": "kyton-matched-clock-main-replacement",
+        "passed": true,
+        "runId": "lc-20261203T033800Z-umm-0.31.1-s4-kmc-01-kyton"
+      }
+    },
+    {
+      "control": "shared-mode-contact",
+      "source": "e83d4f83584a1798a54358005a79d64e1b37c503",
+      "wantedScenarioVerdict": "FAIL",
+      "guardExit": 1,
+      "recordedVerdict": "FAIL",
+      "manifestSha256": "6d36a1fb40a09385dbe06b8c7ec274a49cc6ee914e77720e126003bd63e4c71c",
+      "summarySha256": "4cb3dca051be58aeda303929c558063bde6f33c028bfcb228319d57520fc917d",
+      "session": "20261203T033930Z-umm-0.31.1-s4-kmo",
+      "admission": {
+        "mode": "development",
+        "version": "0.0.199",
+        "producerCommit": "e83d4f83584a1798a54358005a79d64e1b37c503",
+        "releaseTag": null,
+        "packageSha256": "3f2476c8baba57401273bb7198dcc4a2e4e88134d86f7ac5c96dd219b531bfed",
+        "dllSha256": "a19b83c66c2e1d2ebc349ceafdf17ea1ef650d3d1897380b6ffd54b84e82364a",
+        "dllMvid": "7829a3ed-6f28-44c9-9b65-af5e9d2074be"
+      },
+      "harnessSha256": "b4677b22eb07a2d26484b1b75ab691d96f416ef7a7701430f41ac87bbacedbd0",
+      "runnerSha256": "a8c2eaf3ea89f60b4bd6ad13d9a61ed6c40c824842c09f7d2b084fb54c8656c4",
+      "loaderProfile": "umm-0.31.1",
+      "emptyFixtureSaves": true,
+      "transactionSucceeded": true,
+      "registryRestored": true,
+      "ownerSavesUnchanged": true,
+      "ownerInstallUnchanged": true,
+      "gameVersion": "2.1.7b",
+      "nativeLoadCalls": 1,
+      "exactOriginalWorldRestored": true,
+      "nativeResetFrames": [
+        4295
+      ],
+      "preDispatchResourcesRetired": null,
+      "failedAssertionNames": [
+        "sprint32-execution"
+      ],
+      "passedAssertions": 11,
+      "nativeTraceSha256": "8cb9a7c3a24993e30e6f0e05b7e45b1c02de6df33595a4d4db8f2fb93ee23385",
+      "requestSha256": "9b4f95d206801d82df628efce23eab8ae508b5fa8aa3e59bd88341d96c0c62c1",
+      "loaderIdentitySha256": "e3d751f07d86d4d553f72bdce118a8a04a829f72ab0549649333974f1bacd9fd",
+      "runtimeResultSha256": "f62c7dc1986b5dd7ed57e41973589157b4b171d45e647d542af0698b727a216e",
+      "decisiveObservation": {
+        "refusedNativeTicks": 2,
+        "firstRefusal": "native Default tick (Default lease)",
+        "modeOnly": true,
+        "stimulusEstablished": true,
+        "registeredRulebookHandler": true,
+        "nativeEquipmentWeapon": "00d62f48e15e4b8ca19f480fd8dd07b1",
+        "handlerDispatches": 2,
+        "foreignCameraAndCapturesUnchanged": true,
+        "recoveredCameraAndCapturesUnchanged": true,
+        "captureCount": 0,
+        "predicate": "kyton-shared-lease-contact-sticky-refusal",
+        "passed": true,
+        "runId": "lc-20261203T033930Z-umm-0.31.1-s4-kmo-01-kyton"
+      }
+    }
+  ]
+}

@@ -1,0 +1,213 @@
+{
+  "session": "20261201T100727Z-owner-0.33.0-tabletop-s4-ant-foot-support-r05",
+  "producer": "879f3aa5c4921f2f6db9d629deb27e5070bbb51e",
+  "admission": {
+    "mode": "development",
+    "version": "0.0.199",
+    "producerCommit": "879f3aa5c4921f2f6db9d629deb27e5070bbb51e",
+    "releaseTag": null,
+    "packageSha256": "69e3ad754cf1580c22d8bf49dd8c5e952d18d5756688a89ea9a54b0af8834424",
+    "dllSha256": "8a2d067c7fef657681dd95546084dcaf86bfe0f31437d554e9cd51f97b71a43c",
+    "dllMvid": "ee182bc9-03cd-49f8-8266-24b89c1f7437"
+  },
+  "summarySha256": "00b074f2ddf425f707ebb96e156a5f19407ee0b15e424286cd5d2ba9df4b60c8",
+  "resultSha256": "f3f641d685437e03561cd203aeaf78389e799026eea61560fdb26991c0eba077",
+  "assertions": {
+    "PASS": 22
+  },
+  "restoration": {
+    "transactionSucceeded": true,
+    "registryRestored": true,
+    "ownerInstallUnchanged": true,
+    "ownerSavesUnchanged": true
+  },
+  "scope": "Corrected world coordinates and finite measured floor clearances. Consecutive Unity frame numbers still had slow wall-clock cadence, so no uninterrupted plant timing is inferred.",
+  "variants": {
+    "worker": {
+      "traceSha256": "9f66495f991a90c685e27d2096c9e3a979599e5901f024471c7d5d719260e7fc",
+      "stages": {
+        "standing": {
+          "frames": 1,
+          "visible": 1,
+          "rendererScale": [
+            0.72,
+            0.72,
+            0.72
+          ],
+          "rotationOnlyMaxErrorMeters": 1.43051147e-06,
+          "incorrectDoubleScaleMaxErrorMeters": 0.350353718,
+          "medianSecondsBetweenNativeFrames": null,
+          "maximumSecondsBetweenNativeFrames": null,
+          "qualifiedFloorPoints": 6,
+          "floorClearanceBoundsMeters": [
+            0.1777544,
+            0.255262852
+          ],
+          "nearFloorPointsWithinFiveCentimeters": 0
+        },
+        "move-out": {
+          "frames": 72,
+          "visible": 71,
+          "rendererScale": [
+            0.72,
+            0.72,
+            0.72
+          ],
+          "rotationOnlyMaxErrorMeters": 2.431402e-06,
+          "incorrectDoubleScaleMaxErrorMeters": 0.383931369,
+          "medianSecondsBetweenNativeFrames": 0.1760100000000051,
+          "maximumSecondsBetweenNativeFrames": 0.45154999999999745,
+          "qualifiedFloorPoints": 373,
+          "floorClearanceBoundsMeters": [
+            0.175272942,
+            0.5749049
+          ],
+          "nearFloorPointsWithinFiveCentimeters": 0
+        },
+        "move-back": {
+          "frames": 72,
+          "visible": 56,
+          "rendererScale": [
+            0.72,
+            0.72,
+            0.72
+          ],
+          "rotationOnlyMaxErrorMeters": 3.015783e-06,
+          "incorrectDoubleScaleMaxErrorMeters": 0.383979768,
+          "medianSecondsBetweenNativeFrames": 0.17681609999999637,
+          "maximumSecondsBetweenNativeFrames": 0.457579999999993,
+          "qualifiedFloorPoints": 297,
+          "floorClearanceBoundsMeters": [
+            0.179231644,
+            0.572248
+          ],
+          "nearFloorPointsWithinFiveCentimeters": 0
+        }
+      }
+    },
+    "soldier": {
+      "traceSha256": "5ab8a9882c4c6d9f038ca0c19441670ae8ede8bc30be84d430d9fbdae1b103ea",
+      "stages": {
+        "standing": {
+          "frames": 1,
+          "visible": 1,
+          "rendererScale": [
+            0.72,
+            0.72,
+            0.72
+          ],
+          "rotationOnlyMaxErrorMeters": 2.18514242e-06,
+          "incorrectDoubleScaleMaxErrorMeters": 0.350115359,
+          "medianSecondsBetweenNativeFrames": null,
+          "maximumSecondsBetweenNativeFrames": null,
+          "qualifiedFloorPoints": 6,
+          "floorClearanceBoundsMeters": [
+            0.177258968,
+            0.2544675
+          ],
+          "nearFloorPointsWithinFiveCentimeters": 0
+        },
+        "move-out": {
+          "frames": 72,
+          "visible": 69,
+          "rendererScale": [
+            0.72,
+            0.72,
+            0.72
+          ],
+          "rotationOnlyMaxErrorMeters": 3.05324761e-06,
+          "incorrectDoubleScaleMaxErrorMeters": 0.383988738,
+          "medianSecondsBetweenNativeFrames": 0.17525899999999695,
+          "maximumSecondsBetweenNativeFrames": 0.45115700000000913,
+          "qualifiedFloorPoints": 386,
+          "floorClearanceBoundsMeters": [
+            0.174908638,
+            0.576046
+          ],
+          "nearFloorPointsWithinFiveCentimeters": 0
+        },
+        "move-back": {
+          "frames": 72,
+          "visible": 42,
+          "rendererScale": [
+            0.72,
+            0.72,
+            0.72
+          ],
+          "rotationOnlyMaxErrorMeters": 2.38418579e-06,
+          "incorrectDoubleScaleMaxErrorMeters": 0.383970618,
+          "medianSecondsBetweenNativeFrames": 0.17604800000000864,
+          "maximumSecondsBetweenNativeFrames": 0.46607199999999693,
+          "qualifiedFloorPoints": 220,
+          "floorClearanceBoundsMeters": [
+            0.196000576,
+            0.573796749
+          ],
+          "nearFloorPointsWithinFiveCentimeters": 0
+        }
+      }
+    },
+    "drone": {
+      "traceSha256": "8771a50e15691293573b550190b6b51fa91cc66474b5439e34623cedf6166690",
+      "stages": {
+        "standing": {
+          "frames": 1,
+          "visible": 1,
+          "rendererScale": [
+            0.7776,
+            0.77760005,
+            0.7776
+          ],
+          "rotationOnlyMaxErrorMeters": 2.13248063e-06,
+          "incorrectDoubleScaleMaxErrorMeters": 0.300391525,
+          "medianSecondsBetweenNativeFrames": null,
+          "maximumSecondsBetweenNativeFrames": null,
+          "qualifiedFloorPoints": 6,
+          "floorClearanceBoundsMeters": [
+            0.191576481,
+            0.275045872
+          ],
+          "nearFloorPointsWithinFiveCentimeters": 0
+        },
+        "move-out": {
+          "frames": 72,
+          "visible": 72,
+          "rendererScale": [
+            0.7776,
+            0.77760005,
+            0.7776
+          ],
+          "rotationOnlyMaxErrorMeters": 2.18514242e-06,
+          "incorrectDoubleScaleMaxErrorMeters": 0.32942453,
+          "medianSecondsBetweenNativeFrames": 0.17505900000000452,
+          "maximumSecondsBetweenNativeFrames": 0.4828640000000064,
+          "qualifiedFloorPoints": 417,
+          "floorClearanceBoundsMeters": [
+            0.189077854,
+            0.621221542
+          ],
+          "nearFloorPointsWithinFiveCentimeters": 0
+        },
+        "move-back": {
+          "frames": 72,
+          "visible": 72,
+          "rendererScale": [
+            0.777600169,
+            0.77760005,
+            0.777600169
+          ],
+          "rotationOnlyMaxErrorMeters": 3.05324761e-06,
+          "incorrectDoubleScaleMaxErrorMeters": 0.329354584,
+          "medianSecondsBetweenNativeFrames": 0.17488599999998655,
+          "maximumSecondsBetweenNativeFrames": 0.4623109999999997,
+          "qualifiedFloorPoints": 418,
+          "floorClearanceBoundsMeters": [
+            0.1896429,
+            0.618201733
+          ],
+          "nearFloorPointsWithinFiveCentimeters": 0
+        }
+      }
+    }
+  }
+}

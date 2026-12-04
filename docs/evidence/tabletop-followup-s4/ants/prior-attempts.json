@@ -1,0 +1,99 @@
+[
+    {
+        "sessionId":  "20261201T073729Z-owner-0.33.0-tabletop-s4-ant-foot-contact",
+        "producer":  "e777d6b0f9322431f973db086055fad85cf7e31d",
+        "admission":  {
+                          "mode":  "development",
+                          "version":  "0.0.199",
+                          "producerCommit":  "e777d6b0f9322431f973db086055fad85cf7e31d",
+                          "releaseTag":  null,
+                          "packageSha256":  "033082898d0e5976361fe3db47bcc8c976bf582d6dd0d3888f8aa83d68de720c",
+                          "dllSha256":  "20c9844358c8c38dd53dd32bdbfcc75e8140df699bc0e0085b96d1725927d3de",
+                          "dllMvid":  "dc4c05e5-efe4-4f3a-977e-81d282bd30ca"
+                      },
+        "status":  "FAIL",
+        "summarySha256":  "b3bad149241a943693f07bf53c71c106b1447351983435786eec4a6e7360c19a",
+        "transactionSucceeded":  true,
+        "registryRestored":  true,
+        "ownerInstallUnchanged":  true,
+        "ownerSavesUnchanged":  true,
+        "scenario":  [
+                         {
+                             "verdict":  "FAIL",
+                             "seconds":  784,
+                             "failureNames":  [
+                                                  ""
+                                              ],
+                             "problems":  [
+                                              "launch timeout",
+                                              "no product result for working-save-expanded-summoning-creature-review"
+                                          ]
+                         }
+                     ]
+    },
+    {
+        "sessionId":  "20261201T082506Z-owner-0.33.0-tabletop-s4-ant-foot-contact-r02",
+        "producer":  "ff6e41f9bbbc7c273057d47fb280f8d8d13a94d1",
+        "admission":  {
+                          "mode":  "development",
+                          "version":  "0.0.199",
+                          "producerCommit":  "ff6e41f9bbbc7c273057d47fb280f8d8d13a94d1",
+                          "releaseTag":  null,
+                          "packageSha256":  "9018e76bbf21914b271b1aa9d6c06951c4b6fb9ef8666ec83df4185a6da88e88",
+                          "dllSha256":  "ae1fa864006bf055820bb4b0e996477b128e4c546953d5762014f920fc32afda",
+                          "dllMvid":  "487cc7f6-6331-4d8a-b910-a0a6b6dbba28"
+                      },
+        "status":  "FAIL",
+        "summarySha256":  "b5e64dcf89871d5b849111a94f23eed74cc95add7141df7aa9b8d1c891ac7a49",
+        "transactionSucceeded":  true,
+        "registryRestored":  true,
+        "ownerInstallUnchanged":  true,
+        "ownerSavesUnchanged":  true,
+        "scenario":  [
+                         {
+                             "verdict":  "FAIL",
+                             "seconds":  152,
+                             "failureNames":  [
+                                                  "expanded-summoning-refinement-sequences-giant-ant-worker",
+                                                  "expanded-summoning-ant-foot-contact-giant-ant-worker",
+                                                  "expanded-summoning-refinement-sequences-giant-ant-soldier",
+                                                  "expanded-summoning-ant-foot-contact-giant-ant-soldier"
+                                              ],
+                             "problems":  [
+                                              "product working-save-expanded-summoning-creature-review: FAIL"
+                                          ]
+                         }
+                     ]
+    },
+    {
+        "sessionId":  "20261201T084225Z-owner-0.33.0-tabletop-s4-ant-foot-contact-r03",
+        "producer":  "c2f0f09364fa1eedcd8835f5aad6f858ffa4311d",
+        "admission":  {
+                          "mode":  "development",
+                          "version":  "0.0.199",
+                          "producerCommit":  "c2f0f09364fa1eedcd8835f5aad6f858ffa4311d",
+                          "releaseTag":  null,
+                          "packageSha256":  "b7daac47f0e593f792874bdcdf691222fbfbfe60613eca1d4434edfd9f051af2",
+                          "dllSha256":  "06dc36b3674cefc3c36e2077c5f6c6404e34aeccab8129c55b62a92cac1592b0",
+                          "dllMvid":  "9eb1af61-52da-4ee1-8326-be97183b1dcd"
+                      },
+        "status":  "FAIL",
+        "summarySha256":  "7b0f6750ec1d433c9b23a51c97ba59b303cf18a9b11f0c2c4fd6c83bc85ac3bb",
+        "transactionSucceeded":  true,
+        "registryRestored":  true,
+        "ownerInstallUnchanged":  true,
+        "ownerSavesUnchanged":  true,
+        "scenario":  [
+                         {
+                             "verdict":  "FAIL",
+                             "seconds":  193,
+                             "failureNames":  [
+                                                  "expanded-summoning-ant-foot-contact-giant-ant-soldier"
+                                              ],
+                             "problems":  [
+                                              "product working-save-expanded-summoning-creature-review: FAIL"
+                                          ]
+                         }
+                     ]
+    }
+]

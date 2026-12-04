@@ -1,0 +1,62 @@
+{
+  "creation": {
+    "child": "kyton",
+    "source": "loader-compat",
+    "labCopy": "loader-compat-tabletop-s4-kyton",
+    "createdUtc": "2026-12-01T16:59:52.1590984Z",
+    "completedUtc": "2026-12-01T17:03:22.169259Z",
+    "copyExitCode": 1,
+    "noActiveModsAtIntake": true,
+    "verifiedInputSha256": {
+      "Kingmaker.exe": "94a779c5423199fcb0470bd89884a3b3875dee2072eb1a7b1d7bc8e67accb1a1",
+      "steam_appid.txt": "00bfa7ffbd133b0f18b1469b97df3d03e4830a74f5ee87590c2362e2f99d7903",
+      "Kingmaker_Data/Managed/Assembly-CSharp.dll": "3b6450ffec440e296e586f71c711b195aed144b28d53e1cbb29406d18fef5afb",
+      "Kingmaker_Data/Managed/UnityEngine.CoreModule.dll": "3a76df7f709d465e3273502e08edbffb536b1c2f78c3a132b8668e59fddd2803",
+      ".lab-pristine/UnityModManager/UnityModManager.dll": "63e5baf7b1738e4091b5fd17ccb738ecdb4d1dbf246061dfd55dc52835d52691",
+      ".lab-pristine/UnityModManager/0Harmony12.dll": "aa1cd48317254985d8b700cc74953477d1b40c3022ce9aa4c95ed2b8327e1292",
+      ".lab-pristine/winhttp.dll": "8c6cdbc38836dee87e3368f5de1994d7c0ccebf29e4ce7aba3c0981f9375412c",
+      ".lab-pristine/doorstop_config.ini": "ba2b102a596ac7da571bbf5f22af49abdaac517b35d67a7da759371be309c9f4"
+    }
+  },
+  "sessions": [
+    {
+      "sessionId": "20261201T170322Z-umm-0.31.1-tabletop-s4-kyton-face-matched",
+      "summarySha256": "f214dae6ee0fc9ce348b37b27e5fd523a343627c9f227c134db5a95058737ca8",
+      "status": "PASS",
+      "transactionSucceeded": true,
+      "registryRestored": true,
+      "ownerSavesUnchanged": true,
+      "ownerInstallUnchanged": true
+    },
+    {
+      "sessionId": "20261201T170717Z-umm-0.31.1-tabletop-s4-kyton-face-matched",
+      "summarySha256": "9b7245494f9c5e782bc6be192e0808cb2dd774be2d43182ce24c53e24b9d6e19",
+      "status": "PASS",
+      "transactionSucceeded": true,
+      "registryRestored": true,
+      "ownerSavesUnchanged": true,
+      "ownerInstallUnchanged": true
+    },
+    {
+      "sessionId": "20261201T171055Z-umm-0.31.1-tabletop-s4-kyton-daylight-idle",
+      "summarySha256": "4ecc690e6c1f41ead277e99704a7b5c818d8fd47fae7cccee5541c96bd346843",
+      "status": "PASS",
+      "transactionSucceeded": true,
+      "registryRestored": true,
+      "ownerSavesUnchanged": true,
+      "ownerInstallUnchanged": true
+    },
+    {
+      "sessionId": "20261201T171236Z-umm-0.31.1-tabletop-s4-kyton-daylight-idle",
+      "summarySha256": "1b07892a633c0ebc4803790b87325bc8b3966f8b734a9089297e5289534a3a4c",
+      "status": "PASS",
+      "transactionSucceeded": true,
+      "registryRestored": true,
+      "ownerSavesUnchanged": true,
+      "ownerInstallUnchanged": true
+    }
+  ],
+  "endingCopyModuleSettingsSha256": "bbed5a260a4e16eeba94f8514d695001e93649569d51eb42d0c5c178d95d29e5",
+  "removedIsolatedCopy": true,
+  "removedUtc": "2026-12-01T17:14:22.9021468Z"
+}

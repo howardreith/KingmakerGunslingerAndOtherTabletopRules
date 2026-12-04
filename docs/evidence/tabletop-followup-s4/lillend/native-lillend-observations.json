@@ -1,0 +1,953 @@
+{
+  "baseline": {
+    "sessionId": "20261201T061601Z-umm-0.31.1-tabletop-s4-summon-motion-baseline",
+    "runId": "lc-20261201T061601Z-umm-0.31.1-tabletop-s4-summon-motion-baseline-01-summon-motion",
+    "packageProducer": "832fdac4a3128a7b926ed1222acade78030f5a97",
+    "sessionSummarySha256": "09a2db930003ab2003d672b1f14babecbda9bf149933bc346714cc7b550c3feb",
+    "phaseFileSha256": "ba12284bd975b9afaa4f3bf15b17709e915be0ffc9c365f49d025bf70563e296",
+    "infernalPhaseSha256": "b5dd92170e695f7782650dacf437d669f2cfeed41ef98cd6ac8218856ef3489d",
+    "runtimeResultSha256": "f1a98bed3b7f27031ee27b89c16328101b452fe707fdf1ea5434d26e2f5a0bf9",
+    "loaderIdentitySha256": "b8c4987a83e2fe96154bf397e13e5187fd56c5bb2cbeefdae4ccbf1c085fb733",
+    "status": "FAIL",
+    "assertionCounts": {
+      "PASS": 41,
+      "FAIL": 2
+    },
+    "failureDetails": [
+      {
+        "name": "sprint32-sprint34-glaive-measured-contact",
+        "expected": "The native glaive's measured blade endpoint reaches the target's body during its actual strike; screenshots remain required.",
+        "status": "FAIL",
+        "predicate": "sprint34-glaive-measured-contact",
+        "runId": "lc-20261201T061601Z-umm-0.31.1-tabletop-s4-summon-motion-baseline-01-summon-motion",
+        "callbackGapsMeters": [
+          2.19251752,
+          0.7994288
+        ]
+      },
+      {
+        "name": "sprint32-execution",
+        "expected": "The selected phase completes without setup or observer failure.",
+        "status": "FAIL",
+        "predicate": "execution",
+        "runId": "lc-20261201T061601Z-umm-0.31.1-tabletop-s4-summon-motion-baseline-01-summon-motion",
+        "exceptionAndLeadingFrames": [
+          "System.InvalidOperationException: Native glaive blade misses its visual contact envelope.",
+          "  at KingmakerGunslinger.RuntimeTesting.RuntimeTestRunner+<ReviewInfernalMotion34>d__386.MoveNext () [0x01ead] in <c4d46ebefbcd413aa19372d270097dea>:0 ",
+          "  at KingmakerGunslinger.RuntimeTesting.RuntimeTestRunner+<ReviewInfernalBodies34>d__383.MoveNext () [0x00b04] in <c4d46ebefbcd413aa19372d270097dea>:0 ",
+          "  at KingmakerGunslinger.RuntimeTesting.RuntimeTestRunner+<ReviewSummonOverhaul>d__387.MoveNext () [0x01616] in <c4d46ebefbcd413aa19372d270097dea>:0 "
+        ]
+      }
+    ],
+    "phaseReached": {
+      "bearded-devil": "present",
+      "kyton-chain-devil": "absent"
+    },
+    "request": {
+      "recipeName": "tabletop-s4-summon-motion-baseline.json",
+      "recipeSha256": "5837819e21506b33736c4ac1dac972b606e5be07778172deebb9146419fd6cec",
+      "profile": "umm-0.31.1",
+      "arguments": [
+        "locale=enGB"
+      ],
+      "ownerMods": [],
+      "fixtureSaves": [],
+      "scenario": "disposable-expanded-summoning-sprint32-native-review",
+      "parameters": {
+        "reviewPhase": "summon-overhaul-motion"
+      },
+      "timeoutSeconds": 600,
+      "fixtureOwner": "Exact request-owned summons in the native first-area fixture.",
+      "cameraScope": "Native party camera after scroll and twelve Unity presentation frames; no overhead pose, depth-of-field, brightness or material override."
+    },
+    "lillend": {
+      "key": "lillend-azata",
+      "unit": "ab24a201-bacd-44fc-8c32-ae331c57c46e",
+      "referenceBlueprint": "KMG_Runtime_Sprint32_Caster",
+      "moduleEnabled": true,
+      "rootScale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "originalScale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "referenceDistanceMeters": 1.60000062,
+      "matchedImage": "png=overhaul-lillend-azata-daylight-reference.png;bytes=3687468;viewport=0.5,0.5;inFrame=true;screenFade=0;luma=66;screenLit=true;rendererEnabled=true;faderVisible=true;mesh=KMG_LillendHuman_-227886_Mesh;dissolve=1/listed=true;intact=false;material=PF/StandardDynamic[_TintColor,_MainTex,_DissolveColor,_Dissolve,_Metallic];visual=not-attempted",
+      "movingImage": "png=overhaul-lillend-azata-moving.png;bytes=3687468;viewport=0.5,0.5;inFrame=true;screenFade=0;luma=51.5;screenLit=true;rendererEnabled=true;faderVisible=true;mesh=KMG_LillendHuman_-227886_Mesh;dissolve=0.353/listed=true;intact=false;material=PF/StandardDynamic[_TintColor,_MainTex,_DissolveColor,_Dissolve,_Metallic];visual=not-attempted",
+      "castingImage": "png=overhaul-lillend-casting.png;bytes=3687468;viewport=0.5,0.5;inFrame=true;screenFade=0;luma=41.2;screenLit=true;rendererEnabled=true;faderVisible=true;mesh=KMG_LillendHuman_-227886_Mesh;dissolve=0.571/listed=true;intact=false;material=PF/StandardDynamic[_TintColor,_MainTex,_DissolveColor,_Dissolve,_Metallic];visual=not-attempted",
+      "casting": {
+        "pass": true,
+        "command": {
+          "type": "UnitUseAbility",
+          "aiAction": null,
+          "target": "ab24a201-bacd-44fc-8c32-ae331c57c46e",
+          "started": true,
+          "acted": true,
+          "finished": true,
+          "result": "Success",
+          "canStart": true,
+          "shouldApproach": false,
+          "enoughClose": true,
+          "approachRadius": 9.144,
+          "nextApproachTime": "00:00:00"
+        },
+        "damage": 0,
+        "slotsBefore": 5,
+        "slotsAfter": 4
+      },
+      "reference": {
+        "viewCorpulence": 0.5,
+        "nativeSizeScale": 1.0,
+        "movementAgentCorpulence": 0.5,
+        "selectedColliders": {
+          "soft": {
+            "type": "UnityEngine.CapsuleCollider",
+            "active": true,
+            "enabled": true,
+            "layer": 10,
+            "center": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "radius": 0.65,
+            "height": 1.8,
+            "direction": 1,
+            "localScale": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "boundsSize": [
+              1.30412292,
+              1.79959011,
+              1.31981277
+            ]
+          },
+          "core": {
+            "type": "UnityEngine.MeshCollider",
+            "active": true,
+            "enabled": true,
+            "layer": 10,
+            "localScale": [
+              1.0,
+              1.0,
+              2.49899983
+            ],
+            "boundsSize": [
+              1.04937363,
+              0.7045908,
+              1.04937363
+            ]
+          }
+        }
+      },
+      "shapes": {
+        "viewCorpulence": 0.5,
+        "nativeSizeScale": 1.0,
+        "movementAgentCorpulence": 0.5,
+        "selectedColliders": {
+          "soft": {
+            "type": "UnityEngine.CapsuleCollider",
+            "active": true,
+            "enabled": true,
+            "layer": 10,
+            "center": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "radius": 0.65,
+            "height": 1.8,
+            "direction": 1,
+            "localScale": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "boundsSize": [
+              1.303894,
+              1.799634,
+              1.31872177
+            ]
+          },
+          "core": {
+            "type": "UnityEngine.MeshCollider",
+            "active": true,
+            "enabled": true,
+            "layer": 10,
+            "localScale": [
+              1.0,
+              1.0,
+              2.49899983
+            ],
+            "boundsSize": [
+              1.04937363,
+              0.7045908,
+              1.04937363
+            ]
+          }
+        }
+      },
+      "movement": {
+        "command": {
+          "type": "UnitMoveTo",
+          "aiAction": null,
+          "target": null,
+          "started": true,
+          "acted": true,
+          "finished": true,
+          "result": "Success",
+          "canStart": true,
+          "shouldApproach": false,
+          "enoughClose": true,
+          "approachRadius": 0.5,
+          "nextApproachTime": "12:00:50.5190000"
+        },
+        "lane": "searchRadiusMeters=15;originCandidates=9;laneCandidates=10;nativeLosCandidates=10;allyClearCandidates=10;partyGap=6.02;anchorGap=6;direction=dir1@6m(graph-and-sight);origin=(18.7, -5.7, 21.9);target=(12.7, -5.7, 21.9)",
+        "direction": "dir1@6m(graph-and-sight)",
+        "start": [
+          18.747345,
+          -5.912348,
+          21.9154739
+        ],
+        "destination": [
+          12.747345,
+          -5.749453,
+          21.9154739
+        ],
+        "end": [
+          12.7721872,
+          -5.949015,
+          21.9165115
+        ],
+        "moved": true,
+        "captured": true,
+        "exactActiveFrames": 76,
+        "activeTravelMeters": 5.913271,
+        "peakNativeVelocity": 3.04800034,
+        "preciseArrivalClaimed": false,
+        "shapesAfterMovement": {
+          "viewCorpulence": 0.5,
+          "nativeSizeScale": 1.0,
+          "movementAgentCorpulence": 0.5,
+          "selectedColliders": {
+            "soft": {
+              "type": "UnityEngine.CapsuleCollider",
+              "active": true,
+              "enabled": true,
+              "layer": 10,
+              "center": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "radius": 0.65,
+              "height": 1.8,
+              "direction": 1,
+              "localScale": [
+                1.0,
+                1.0,
+                1.0
+              ],
+              "boundsSize": [
+                1.31928253,
+                1.79961777,
+                1.30318069
+              ]
+            },
+            "core": {
+              "type": "UnityEngine.MeshCollider",
+              "active": true,
+              "enabled": true,
+              "layer": 10,
+              "localScale": [
+                1.0,
+                1.0,
+                2.49899983
+              ],
+              "boundsSize": [
+                1.09226418,
+                0.7045908,
+                1.09226227
+              ]
+            }
+          }
+        }
+      }
+    },
+    "nativePresentationChecks": [
+      {
+        "name": "sprint32-summon-overhaul-motion-group-quiet-anchor",
+        "status": "PASS"
+      },
+      {
+        "name": "sprint32-cleanup2-settled-summon-overhaul-motion-glabrezu",
+        "status": "PASS"
+      },
+      {
+        "name": "sprint32-cleanup2-native-default-admission-summon-overhaul-motion",
+        "status": "PASS"
+      },
+      {
+        "name": "sprint32-cleanup2-native-default-enter-summon-overhaul-motion",
+        "status": "PASS"
+      },
+      {
+        "name": "sprint32-cleanup2-native-default-restored-summon-overhaul-motion",
+        "status": "PASS"
+      },
+      {
+        "name": "sprint32-cleanup2-settled-summon-overhaul-motion-vrock",
+        "status": "PASS"
+      },
+      {
+        "name": "sprint32-cleanup2-native-default-admission-summon-overhaul-motion",
+        "status": "PASS"
+      },
+      {
+        "name": "sprint32-cleanup2-native-default-enter-summon-overhaul-motion",
+        "status": "PASS"
+      },
+      {
+        "name": "sprint32-cleanup2-native-default-restored-summon-overhaul-motion",
+        "status": "PASS"
+      },
+      {
+        "name": "sprint32-cleanup2-settled-summon-overhaul-motion-babau",
+        "status": "PASS"
+      },
+      {
+        "name": "sprint32-cleanup2-native-default-admission-summon-overhaul-motion",
+        "status": "PASS"
+      },
+      {
+        "name": "sprint32-cleanup2-native-default-enter-summon-overhaul-motion",
+        "status": "PASS"
+      },
+      {
+        "name": "sprint32-cleanup2-native-default-restored-summon-overhaul-motion",
+        "status": "PASS"
+      },
+      {
+        "name": "sprint32-cleanup2-settled-summon-overhaul-motion-hezrou",
+        "status": "PASS"
+      },
+      {
+        "name": "sprint32-cleanup2-native-default-admission-summon-overhaul-motion",
+        "status": "PASS"
+      },
+      {
+        "name": "sprint32-cleanup2-native-default-enter-summon-overhaul-motion",
+        "status": "PASS"
+      },
+      {
+        "name": "sprint32-cleanup2-native-default-restored-summon-overhaul-motion",
+        "status": "PASS"
+      },
+      {
+        "name": "sprint32-cleanup2-settled-summon-overhaul-motion-barbed-devil",
+        "status": "PASS"
+      },
+      {
+        "name": "sprint32-cleanup2-native-default-admission-summon-overhaul-motion",
+        "status": "PASS"
+      },
+      {
+        "name": "sprint32-cleanup2-native-default-enter-summon-overhaul-motion",
+        "status": "PASS"
+      },
+      {
+        "name": "sprint32-cleanup2-native-default-restored-summon-overhaul-motion",
+        "status": "PASS"
+      },
+      {
+        "name": "sprint32-cleanup2-settled-summon-overhaul-motion-bone-devil",
+        "status": "PASS"
+      },
+      {
+        "name": "sprint32-cleanup2-native-default-admission-summon-overhaul-motion",
+        "status": "PASS"
+      },
+      {
+        "name": "sprint32-cleanup2-native-default-enter-summon-overhaul-motion",
+        "status": "PASS"
+      },
+      {
+        "name": "sprint32-cleanup2-native-default-restored-summon-overhaul-motion",
+        "status": "PASS"
+      },
+      {
+        "name": "sprint32-cleanup2-settled-summon-overhaul-motion-lillend-azata",
+        "status": "PASS"
+      },
+      {
+        "name": "sprint32-cleanup2-native-default-admission-summon-overhaul-motion",
+        "status": "PASS"
+      },
+      {
+        "name": "sprint32-cleanup2-native-default-enter-summon-overhaul-motion",
+        "status": "PASS"
+      },
+      {
+        "name": "sprint32-cleanup2-native-default-restored-summon-overhaul-motion",
+        "status": "PASS"
+      },
+      {
+        "name": "sprint32-cleanup2-native-default-admission-summon-overhaul-motion",
+        "status": "PASS"
+      },
+      {
+        "name": "sprint32-cleanup2-native-default-enter-summon-overhaul-motion",
+        "status": "PASS"
+      },
+      {
+        "name": "sprint32-cleanup2-native-default-restored-summon-overhaul-motion",
+        "status": "PASS"
+      }
+    ],
+    "product": {
+      "purpose": "tabletop-s4-visual-baseline",
+      "receiptSha256": "0a3f05ce63af5279ee783256064bb1c19bb86363d5405e17a92bc67c261c3d56",
+      "strictAdmission": {
+        "mode": "development",
+        "version": "0.0.199",
+        "producerCommit": "832fdac4a3128a7b926ed1222acade78030f5a97",
+        "releaseTag": null,
+        "packageSha256": "ee0ca5334c05ffb96bf8af0f5a418a0e357ac81e27decc2e7e1e24096fd6afb0",
+        "dllSha256": "9397a196c72cbce57e3d8b60ad63661c562eabf91be269284d2d149a20075aeb",
+        "dllMvid": "c4d46ebe-fbcd-413a-a193-72d270097dea"
+      },
+      "strictPackageValidation": "PASS in retained strict log",
+      "buildLogName": "baseline-build-quiet-window.log",
+      "buildLogSha256": "136345b41400172befbc4a0f63e8e0ec025a4f98b0771139afe856984d29aab3",
+      "baselineVersion": "0.0.199",
+      "selectedTests": {
+        "filter": "deadeye,bleeding-wound,eastern-named,expanded-summoning.overhaul,expanded-summoning.sprint14,expanded-summoning.sprint32,expanded-summoning.sprint34",
+        "selected": 60,
+        "registered": 3264,
+        "failures": 0,
+        "passedNamesSha256": "4937d4ade6ac41248698d8b8ac5b5dafe9fdcd187ef609e28e294ffdfd84b407",
+        "notApplicable": [],
+        "logSha256": "0c2668b33201f8744f0702674e5b07a4c94ed7b9ca7781e50934cd09356fc480"
+      },
+      "productBuildReferences": {
+        "Assembly-CSharp.dll": "3b6450ffec440e296e586f71c711b195aed144b28d53e1cbb29406d18fef5afb",
+        "Assembly-CSharp-firstpass.dll": "069a7362ce5e3ccd597206174aec13743c2db5a1bfbc2a42f15a5fbd1ea30d30",
+        "UniRx.dll": "bfee7eca22156d8b95c149ba1383f065124b7b44a62ed4eafc32a5e67f6bc68a",
+        "Newtonsoft.Json.dll": "3a23988f473e9e8304fbbcfff16872cca919bd1a1f3dee1e374acc1f0cbbbc80",
+        "UnityEngine.dll": "50b79c57f46bf4e060bb27461b6d4fac6f078e08b57e776c7a811554c4899fd6",
+        "UnityEngine.AnimationModule.dll": "18636cc226c7e6299e80210d4ae808eb2552cbcdb92c8713caee6a7f0e1be1a5",
+        "UnityEngine.AudioModule.dll": "fb42210ac3bc75107fed62ec1e9ef4aeee500318af14aae1a47eadb4c5fd7dd9",
+        "UnityEngine.AssetBundleModule.dll": "a11128e604a59eadd61ea870f2017ea18d4c19240dd1c1b8b6d4ffb7976b569b",
+        "UnityEngine.CoreModule.dll": "3a76df7f709d465e3273502e08edbffb536b1c2f78c3a132b8668e59fddd2803",
+        "UnityEngine.ClothModule.dll": "390e7edea7c242f764c4645c8582cf02bfdb3d2d86f51d4ea8d8b91ac5e57e91",
+        "UnityEngine.PhysicsModule.dll": "724ac786e5dceae9d24521b6dcfb3c595de7529b4a7096e70fd6871809ad2ac7",
+        "UnityEngine.UI.dll": "4dee942e8974492511733e5482f89fde39e3964008f072ec9c12d05e40a9080d",
+        "UnityEngine.UIModule.dll": "51b32055e2a03c78d3e7b2d7d8a6425ee80d415c1e07ea0ec7b1dd84eddc9f12",
+        "UnityEngine.TextRenderingModule.dll": "9ece6f5f1d1221809aeee9c591d67a38d51cde32dc6f525719f2ae2b20bf7fac",
+        "UnityModManager/UnityModManager.dll": "2e038ff23ab01d538dfef792096e1f5c04802d1edac3660db20d0d54c167c2c4",
+        "UnityModManager/0Harmony12.dll": "aa1cd48317254985d8b700cc74953477d1b40c3022ce9aa4c95ed2b8327e1292"
+      }
+    },
+    "harness": {
+      "sourceTree": null,
+      "sourceAttribution": "NEW-04 working presentation-observer harness build at intake. The exact loaded DLL and compile log are retained. No stored Git tree identifies that precommit harness snapshot.",
+      "harnessControlledSelectedGameRoute": false,
+      "version": "0.1.0",
+      "loadedDllSha256": "947161edaa7d86058df545b65a0ffaf5d10fe7b0f7dce2541d109c1918ca1789",
+      "compilerSummary": "Microsoft (R) Visual C# Compiler version 4.11.0-3.25569.22 (3fb752d4)",
+      "warningCount": 3,
+      "buildLogName": "buff-harness-build.log",
+      "buildLogSha256": "ba2b1843c0f83be3ae8b03e58a15a4747115c7595f64f29bd8ea637ce5223ccd",
+      "loaderPinsSha256": "b13bed40b1687c03ac256acdfd233cf2546bf7fcbde2d2ea3445fb0c52d88534",
+      "compilerReferenceRecord": "harness-compiler-provenance.json"
+    },
+    "restoration": {
+      "transactionSucceeded": true,
+      "registryRestored": true,
+      "ownerSavesUnchanged": true,
+      "ownerInstallUnchanged": true
+    }
+  },
+  "candidate": {
+    "sessionId": "20261201T073307Z-umm-0.31.1-tabletop-s4-summon-motion-candidate",
+    "runId": "lc-20261201T073307Z-umm-0.31.1-tabletop-s4-summon-motion-candidate-01-summon-motion",
+    "packageProducer": "e777d6b0f9322431f973db086055fad85cf7e31d",
+    "sessionSummarySha256": "ff44ca2adf846af9e4e503414fea547f482bd0d398aa3948a744648b77812ff0",
+    "phaseFileSha256": "7f81fa4ee7d28f182ffc196ce06cfbc67e0d811fa00ea4e2fceb1f7b993fb2ef",
+    "infernalPhaseSha256": "d81b7370ee6321d86dd949c9c4f374894fbce10e24317003707c991eee033352",
+    "runtimeResultSha256": "5ebea0c57d4c44d53ad8dc63b559f6652cb0946abc26ac860bb65e314bf4a905",
+    "loaderIdentitySha256": "2fc4efcfd2d479e9ed02474d47a9c8dff9c3a54ac0f9d63f85a350f7410cb8da",
+    "status": "FAIL",
+    "assertionCounts": {
+      "PASS": 54,
+      "FAIL": 1
+    },
+    "failureDetails": [
+      {
+        "name": "sprint32-execution",
+        "expected": "The selected phase completes without setup or observer failure.",
+        "status": "FAIL",
+        "predicate": "execution",
+        "runId": "lc-20261201T073307Z-umm-0.31.1-tabletop-s4-summon-motion-candidate-01-summon-motion",
+        "exceptionAndLeadingFrames": [
+          "System.InvalidOperationException: Presentation native wait expired.",
+          "  at KingmakerGunslinger.RuntimeTesting.RuntimeTestRunner+<WaitPresentation32>d__4648.MoveNext () [0x0006d] in <dc4c05e5efe44f3a977e81d282bd30ca>:0 ",
+          "  at KingmakerGunslinger.RuntimeTesting.RuntimeTestRunner+<ReviewInfernalMotion34>d__386.MoveNext () [0x010e9] in <dc4c05e5efe44f3a977e81d282bd30ca>:0 ",
+          "  at KingmakerGunslinger.RuntimeTesting.RuntimeTestRunner+<ReviewInfernalBodies34>d__383.MoveNext () [0x00b04] in <dc4c05e5efe44f3a977e81d282bd30ca>:0 "
+        ]
+      }
+    ],
+    "phaseReached": {
+      "bearded-devil": "present",
+      "kyton-chain-devil": "present"
+    },
+    "request": {
+      "recipeName": "tabletop-s4-summon-motion-candidate.json",
+      "recipeSha256": "a75111ca568707b5275548a3b1213548768e28699c38962a5caae9e1935ef1cb",
+      "profile": "umm-0.31.1",
+      "arguments": [
+        "locale=enGB"
+      ],
+      "ownerMods": [],
+      "fixtureSaves": [],
+      "scenario": "disposable-expanded-summoning-sprint32-native-review",
+      "parameters": {
+        "reviewPhase": "summon-overhaul-motion"
+      },
+      "timeoutSeconds": 600,
+      "fixtureOwner": "Exact request-owned summons in the native first-area fixture.",
+      "cameraScope": "Native party camera after scroll and twelve Unity presentation frames; no overhead pose, depth-of-field, brightness or material override."
+    },
+    "lillend": {
+      "key": "lillend-azata",
+      "unit": "283221d3-6bbb-4f6d-b2d1-12bbe5b3ab79",
+      "referenceBlueprint": "KMG_Runtime_Sprint32_Caster",
+      "moduleEnabled": true,
+      "rootScale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "originalScale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "referenceDistanceMeters": 1.60000074,
+      "matchedImage": "png=overhaul-lillend-azata-daylight-reference.png;bytes=3687468;viewport=0.5,0.5;inFrame=true;screenFade=0;luma=60.8;screenLit=true;rendererEnabled=true;faderVisible=true;mesh=KMG_LillendHuman_-228406_Mesh;dissolve=1/listed=true;intact=false;material=PF/StandardDynamic[_TintColor,_MainTex,_DissolveColor,_Dissolve,_Metallic];visual=not-attempted",
+      "movingImage": "png=overhaul-lillend-azata-moving.png;bytes=3687468;viewport=0.5,0.5;inFrame=true;screenFade=0;luma=51;screenLit=true;rendererEnabled=true;faderVisible=true;mesh=KMG_LillendHuman_-228406_Mesh;dissolve=0.369/listed=true;intact=false;material=PF/StandardDynamic[_TintColor,_MainTex,_DissolveColor,_Dissolve,_Metallic];visual=not-attempted",
+      "castingImage": "png=overhaul-lillend-casting.png;bytes=3687468;viewport=0.5,0.5;inFrame=true;screenFade=0;luma=40.9;screenLit=true;rendererEnabled=true;faderVisible=true;mesh=KMG_LillendHuman_-228406_Mesh;dissolve=0.578/listed=true;intact=false;material=PF/StandardDynamic[_TintColor,_MainTex,_DissolveColor,_Dissolve,_Metallic];visual=not-attempted",
+      "casting": {
+        "pass": true,
+        "command": {
+          "type": "UnitUseAbility",
+          "aiAction": null,
+          "target": "283221d3-6bbb-4f6d-b2d1-12bbe5b3ab79",
+          "started": true,
+          "acted": true,
+          "finished": true,
+          "result": "Success",
+          "canStart": true,
+          "shouldApproach": false,
+          "enoughClose": true,
+          "approachRadius": 9.144,
+          "nextApproachTime": "00:00:00"
+        },
+        "damage": 0,
+        "slotsBefore": 5,
+        "slotsAfter": 4
+      },
+      "reference": {
+        "viewCorpulence": 0.5,
+        "nativeSizeScale": 1.0,
+        "movementAgentCorpulence": 0.5,
+        "selectedColliders": {
+          "soft": {
+            "type": "UnityEngine.CapsuleCollider",
+            "active": true,
+            "enabled": true,
+            "layer": 10,
+            "center": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "radius": 0.65,
+            "height": 1.8,
+            "direction": 1,
+            "localScale": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "boundsSize": [
+              1.306797,
+              1.7988739,
+              1.33284
+            ]
+          },
+          "core": {
+            "type": "UnityEngine.MeshCollider",
+            "active": true,
+            "enabled": true,
+            "layer": 10,
+            "localScale": [
+              1.0,
+              1.0,
+              2.49899983
+            ],
+            "boundsSize": [
+              1.04937363,
+              0.7045908,
+              1.04937363
+            ]
+          }
+        }
+      },
+      "shapes": {
+        "viewCorpulence": 0.5,
+        "nativeSizeScale": 1.0,
+        "movementAgentCorpulence": 0.5,
+        "selectedColliders": {
+          "soft": {
+            "type": "UnityEngine.CapsuleCollider",
+            "active": true,
+            "enabled": true,
+            "layer": 10,
+            "center": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "radius": 0.65,
+            "height": 1.8,
+            "direction": 1,
+            "localScale": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "boundsSize": [
+              1.30392075,
+              1.79965043,
+              1.31827545
+            ]
+          },
+          "core": {
+            "type": "UnityEngine.MeshCollider",
+            "active": true,
+            "enabled": true,
+            "layer": 10,
+            "localScale": [
+              1.0,
+              1.0,
+              2.49899983
+            ],
+            "boundsSize": [
+              1.04937363,
+              0.7045908,
+              1.04937363
+            ]
+          }
+        }
+      },
+      "movement": {
+        "command": {
+          "type": "UnitMoveTo",
+          "aiAction": null,
+          "target": null,
+          "started": true,
+          "acted": true,
+          "finished": true,
+          "result": "Success",
+          "canStart": true,
+          "shouldApproach": false,
+          "enoughClose": true,
+          "approachRadius": 0.5,
+          "nextApproachTime": "12:00:50.2630000"
+        },
+        "lane": "searchRadiusMeters=15;originCandidates=9;laneCandidates=10;nativeLosCandidates=10;allyClearCandidates=10;partyGap=6.02;anchorGap=6;direction=dir1@6m(graph-and-sight);origin=(18.7, -5.7, 21.9);target=(12.7, -5.7, 21.9)",
+        "direction": "dir1@6m(graph-and-sight)",
+        "start": [
+          18.747345,
+          -5.912348,
+          21.9154739
+        ],
+        "destination": [
+          12.747345,
+          -5.749453,
+          21.9154739
+        ],
+        "end": [
+          12.7622766,
+          -5.94922447,
+          21.9160919
+        ],
+        "moved": true,
+        "captured": true,
+        "exactActiveFrames": 73,
+        "activeTravelMeters": 5.94847631,
+        "peakNativeVelocity": 3.048,
+        "preciseArrivalClaimed": false,
+        "shapesAfterMovement": {
+          "viewCorpulence": 0.5,
+          "nativeSizeScale": 1.0,
+          "movementAgentCorpulence": 0.5,
+          "selectedColliders": {
+            "soft": {
+              "type": "UnityEngine.CapsuleCollider",
+              "active": true,
+              "enabled": true,
+              "layer": 10,
+              "center": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "radius": 0.65,
+              "height": 1.8,
+              "direction": 1,
+              "localScale": [
+                1.0,
+                1.0,
+                1.0
+              ],
+              "boundsSize": [
+                1.31786537,
+                1.79967117,
+                1.30306625
+              ]
+            },
+            "core": {
+              "type": "UnityEngine.MeshCollider",
+              "active": true,
+              "enabled": true,
+              "layer": 10,
+              "localScale": [
+                1.0,
+                1.0,
+                2.49899983
+              ],
+              "boundsSize": [
+                1.0919342,
+                0.7045908,
+                1.0919342
+              ]
+            }
+          }
+        }
+      }
+    },
+    "nativePresentationChecks": [
+      {
+        "name": "sprint32-summon-overhaul-motion-group-quiet-anchor",
+        "status": "PASS"
+      },
+      {
+        "name": "sprint32-cleanup2-settled-summon-overhaul-motion-glabrezu",
+        "status": "PASS"
+      },
+      {
+        "name": "sprint32-cleanup2-native-default-admission-summon-overhaul-motion",
+        "status": "PASS"
+      },
+      {
+        "name": "sprint32-cleanup2-native-default-enter-summon-overhaul-motion",
+        "status": "PASS"
+      },
+      {
+        "name": "sprint32-cleanup2-native-default-restored-summon-overhaul-motion",
+        "status": "PASS"
+      },
+      {
+        "name": "sprint32-cleanup2-settled-summon-overhaul-motion-vrock",
+        "status": "PASS"
+      },
+      {
+        "name": "sprint32-cleanup2-native-default-admission-summon-overhaul-motion",
+        "status": "PASS"
+      },
+      {
+        "name": "sprint32-cleanup2-native-default-enter-summon-overhaul-motion",
+        "status": "PASS"
+      },
+      {
+        "name": "sprint32-cleanup2-native-default-restored-summon-overhaul-motion",
+        "status": "PASS"
+      },
+      {
+        "name": "sprint32-cleanup2-settled-summon-overhaul-motion-babau",
+        "status": "PASS"
+      },
+      {
+        "name": "sprint32-cleanup2-native-default-admission-summon-overhaul-motion",
+        "status": "PASS"
+      },
+      {
+        "name": "sprint32-cleanup2-native-default-enter-summon-overhaul-motion",
+        "status": "PASS"
+      },
+      {
+        "name": "sprint32-cleanup2-native-default-restored-summon-overhaul-motion",
+        "status": "PASS"
+      },
+      {
+        "name": "sprint32-cleanup2-settled-summon-overhaul-motion-hezrou",
+        "status": "PASS"
+      },
+      {
+        "name": "sprint32-cleanup2-native-default-admission-summon-overhaul-motion",
+        "status": "PASS"
+      },
+      {
+        "name": "sprint32-cleanup2-native-default-enter-summon-overhaul-motion",
+        "status": "PASS"
+      },
+      {
+        "name": "sprint32-cleanup2-native-default-restored-summon-overhaul-motion",
+        "status": "PASS"
+      },
+      {
+        "name": "sprint32-cleanup2-settled-summon-overhaul-motion-barbed-devil",
+        "status": "PASS"
+      },
+      {
+        "name": "sprint32-cleanup2-native-default-admission-summon-overhaul-motion",
+        "status": "PASS"
+      },
+      {
+        "name": "sprint32-cleanup2-native-default-enter-summon-overhaul-motion",
+        "status": "PASS"
+      },
+      {
+        "name": "sprint32-cleanup2-native-default-restored-summon-overhaul-motion",
+        "status": "PASS"
+      },
+      {
+        "name": "sprint32-cleanup2-settled-summon-overhaul-motion-bone-devil",
+        "status": "PASS"
+      },
+      {
+        "name": "sprint32-cleanup2-native-default-admission-summon-overhaul-motion",
+        "status": "PASS"
+      },
+      {
+        "name": "sprint32-cleanup2-native-default-enter-summon-overhaul-motion",
+        "status": "PASS"
+      },
+      {
+        "name": "sprint32-cleanup2-native-default-restored-summon-overhaul-motion",
+        "status": "PASS"
+      },
+      {
+        "name": "sprint32-cleanup2-settled-summon-overhaul-motion-lillend-azata",
+        "status": "PASS"
+      },
+      {
+        "name": "sprint32-cleanup2-native-default-admission-summon-overhaul-motion",
+        "status": "PASS"
+      },
+      {
+        "name": "sprint32-cleanup2-native-default-enter-summon-overhaul-motion",
+        "status": "PASS"
+      },
+      {
+        "name": "sprint32-cleanup2-native-default-restored-summon-overhaul-motion",
+        "status": "PASS"
+      },
+      {
+        "name": "sprint32-cleanup2-native-default-admission-summon-overhaul-motion",
+        "status": "PASS"
+      },
+      {
+        "name": "sprint32-cleanup2-native-default-enter-summon-overhaul-motion",
+        "status": "PASS"
+      },
+      {
+        "name": "sprint32-cleanup2-native-default-restored-summon-overhaul-motion",
+        "status": "PASS"
+      },
+      {
+        "name": "sprint32-cleanup2-native-default-admission-summon-overhaul-motion",
+        "status": "PASS"
+      },
+      {
+        "name": "sprint32-cleanup2-native-default-enter-summon-overhaul-motion",
+        "status": "PASS"
+      },
+      {
+        "name": "sprint32-cleanup2-native-default-restored-summon-overhaul-motion",
+        "status": "PASS"
+      }
+    ],
+    "product": {
+      "purpose": "tabletop-s4-model-composition",
+      "receiptSha256": "4eac1cd7b0f767692e2b59e879b98a06907f3dc6b4b2de31394d0f31ff3ad76a",
+      "strictAdmission": {
+        "mode": "development",
+        "version": "0.0.199",
+        "producerCommit": "e777d6b0f9322431f973db086055fad85cf7e31d",
+        "releaseTag": null,
+        "packageSha256": "033082898d0e5976361fe3db47bcc8c976bf582d6dd0d3888f8aa83d68de720c",
+        "dllSha256": "20c9844358c8c38dd53dd32bdbfcc75e8140df699bc0e0085b96d1725927d3de",
+        "dllMvid": "dc4c05e5-efe4-4f3a-977e-81d282bd30ca"
+      },
+      "strictPackageValidation": "PASS in retained strict log",
+      "buildLogName": "tabletop-s4-model-composition-strict.log",
+      "buildLogSha256": "5b1da2ad0bc9ade839ba13cce991dec83f969bd5c646df0d1ea6dd5febbb301a",
+      "baselineVersion": "0.0.199",
+      "selectedTests": {
+        "filter": "expanded-summoning.sprint14,visual-refinement,expanded-summoning.sprint32,expanded-summoning.sprint34,expanded-summoning.sprint40,expanded-summoning.overhaul",
+        "selected": 43,
+        "registered": 3264,
+        "failures": 0,
+        "passedNamesSha256": "cae591d49d5ae08022eab54ca289a2a42949da36da3aa70c4bc59900cd0d15c7",
+        "notApplicable": [],
+        "logSha256": "1ed972c9d2d309cebc3031faf4b1fb08db6a5269d47e836f001d0e2e97a54e82"
+      },
+      "productBuildReferences": {
+        "Assembly-CSharp.dll": "3b6450ffec440e296e586f71c711b195aed144b28d53e1cbb29406d18fef5afb",
+        "Assembly-CSharp-firstpass.dll": "069a7362ce5e3ccd597206174aec13743c2db5a1bfbc2a42f15a5fbd1ea30d30",
+        "UniRx.dll": "bfee7eca22156d8b95c149ba1383f065124b7b44a62ed4eafc32a5e67f6bc68a",
+        "Newtonsoft.Json.dll": "3a23988f473e9e8304fbbcfff16872cca919bd1a1f3dee1e374acc1f0cbbbc80",
+        "UnityEngine.dll": "50b79c57f46bf4e060bb27461b6d4fac6f078e08b57e776c7a811554c4899fd6",
+        "UnityEngine.AnimationModule.dll": "18636cc226c7e6299e80210d4ae808eb2552cbcdb92c8713caee6a7f0e1be1a5",
+        "UnityEngine.AudioModule.dll": "fb42210ac3bc75107fed62ec1e9ef4aeee500318af14aae1a47eadb4c5fd7dd9",
+        "UnityEngine.AssetBundleModule.dll": "a11128e604a59eadd61ea870f2017ea18d4c19240dd1c1b8b6d4ffb7976b569b",
+        "UnityEngine.CoreModule.dll": "3a76df7f709d465e3273502e08edbffb536b1c2f78c3a132b8668e59fddd2803",
+        "UnityEngine.ClothModule.dll": "390e7edea7c242f764c4645c8582cf02bfdb3d2d86f51d4ea8d8b91ac5e57e91",
+        "UnityEngine.PhysicsModule.dll": "724ac786e5dceae9d24521b6dcfb3c595de7529b4a7096e70fd6871809ad2ac7",
+        "UnityEngine.UI.dll": "4dee942e8974492511733e5482f89fde39e3964008f072ec9c12d05e40a9080d",
+        "UnityEngine.UIModule.dll": "51b32055e2a03c78d3e7b2d7d8a6425ee80d415c1e07ea0ec7b1dd84eddc9f12",
+        "UnityEngine.TextRenderingModule.dll": "9ece6f5f1d1221809aeee9c591d67a38d51cde32dc6f525719f2ae2b20bf7fac",
+        "UnityModManager/UnityModManager.dll": "2e038ff23ab01d538dfef792096e1f5c04802d1edac3660db20d0d54c167c2c4",
+        "UnityModManager/0Harmony12.dll": "aa1cd48317254985d8b700cc74953477d1b40c3022ce9aa4c95ed2b8327e1292"
+      }
+    },
+    "harness": {
+      "sourceTree": "1164239ae4df5ffb4c7379a7efa54d1f534a94e5",
+      "sourceAttribution": "Complete unchanged model composition harness sources.",
+      "harnessControlledSelectedGameRoute": false,
+      "version": "0.1.0",
+      "loadedDllSha256": "b4677b22eb07a2d26484b1b75ab691d96f416ef7a7701430f41ac87bbacedbd0",
+      "compilerSummary": "Microsoft (R) Visual C# Compiler version 4.11.0-3.25569.22 (3fb752d4)",
+      "warningCount": 3,
+      "buildLogName": "model-harness-build.log",
+      "buildLogSha256": "7a27b2e62f80305683e3057bf4227fc646b2e354919d9a70bad9e7f644e4997b",
+      "loaderPinsSha256": "b13bed40b1687c03ac256acdfd233cf2546bf7fcbde2d2ea3445fb0c52d88534",
+      "compilerReferenceRecord": "harness-compiler-provenance.json"
+    },
+    "restoration": {
+      "transactionSucceeded": true,
+      "registryRestored": true,
+      "ownerSavesUnchanged": true,
+      "ownerInstallUnchanged": true
+    }
+  }
+}

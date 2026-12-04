@@ -3,6 +3,7 @@ using System.Linq;
 using Kingmaker.Assets.Visual;
 using Kingmaker.EntitySystem.Entities;
 using Kingmaker.Blueprints.Items.Weapons;
+using Kingmaker.UnitLogic.Commands;
 using Kingmaker.View;
 using UnityEngine;
 
@@ -26,6 +27,10 @@ namespace KingmakerGunslinger.Summoning
         private UnitEntityView _view;
         private UnitEntityData _owner;
         private GameObject _model;
+        private Vector3 _buttInModel;
+        private Vector3 _tipInModel;
+        private Vector3[] _boundsInModel;
+        private Quaternion _nativeGripRotation;
         private string _weaponGuid = GlaiveGuid;
         internal GameObject Model { get { return _model; } }
         internal string Status { get; private set; }
@@ -33,6 +38,16 @@ namespace KingmakerGunslinger.Summoning
         internal int ObservedEquipmentSet { get; private set; }
         internal string ObservedWeaponGuid { get; private set; }
         internal int LastRefreshUnityFrame { get; private set; }
+        internal bool WalkingCarrySampled { get; private set; }
+        internal float WalkingPitch { get; private set; }
+        internal float NativeLowEndHeight { get; private set; }
+        internal float RenderedLowEndHeight { get; private set; }
+        internal bool ObserveNativeWalkingGrip { get; set; }
+        internal Vector3 ButtPosition { get { return _model.transform.TransformPoint(_buttInModel); } }
+        internal Vector3 TipPosition { get { return _model.transform.TransformPoint(_tipInModel); } }
+        internal MeshFilter BladeMesh { get; private set; }
+        internal int BoundCornerCount { get { return _boundsInModel.Length; } }
+        internal Vector3 BoundCorner(int index) { return _model.transform.TransformPoint(_boundsInModel[index]); }
 
 
         internal void Configure(UnitEntityView view, SkinnedMeshRenderer body, bool iceDevil = false)
@@ -67,14 +82,37 @@ namespace KingmakerGunslinger.Summoning
             _model.transform.localRotation = GripRotation;
             _model.transform.localScale = Vector3.one;
             var blade = _model.GetComponentsInChildren<MeshFilter>(true).Single(value => value.sharedMesh != null);
+            BladeMesh = blade;
             Quaternion meshFrame = Quaternion.Inverse(_model.transform.rotation) * blade.transform.rotation;
-            _model.transform.localRotation = GripRotation * meshFrame * BladeAxisCorrection * Quaternion.Inverse(meshFrame);
+            _nativeGripRotation = GripRotation * meshFrame * BladeAxisCorrection * Quaternion.Inverse(meshFrame);
+            _model.transform.localRotation = _nativeGripRotation;
+            Bounds bounds = blade.sharedMesh.bounds;
+            // The measured native glaive's blade is at local max Y.
+            _buttInModel = _model.transform.InverseTransformPoint(blade.transform.TransformPoint(
+                new Vector3(bounds.center.x, bounds.min.y, bounds.center.z)));
+            _tipInModel = _model.transform.InverseTransformPoint(blade.transform.TransformPoint(
+                new Vector3(bounds.center.x, bounds.max.y, bounds.center.z)));
+            if (!iceDevil)
+            {
+                // Stock mesh vertices are unreadable. Its complete transformed
+                // bounds enclose its visible thickness, unlike the centerline.
+                _boundsInModel = new Vector3[8];
+                for (int index = 0; index < _boundsInModel.Length; index++)
+                {
+                    Vector3 corner = new Vector3(
+                        (index & 1) == 0 ? bounds.min.x : bounds.max.x,
+                        (index & 4) == 0 ? bounds.min.y : bounds.max.y,
+                        (index & 2) == 0 ? bounds.min.z : bounds.max.z);
+                    _boundsInModel[index] = _model.transform.InverseTransformPoint(blade.transform.TransformPoint(corner));
+                }
+            }
             // Only this clone's optional legacy snap can write its transform.
             foreach (var snap in _model.GetComponentsInChildren<WeaponSnap>(true)) snap.enabled = false;
             Status = "native-model:owned-palm";
             Refresh();
         }
         private void LateUpdate() { Refresh(); LateUpdates++; }
+        internal void RefreshGripForReview() { Refresh(); }
         private void Refresh()
         {
             if (_model == null) return;
@@ -87,12 +125,66 @@ namespace KingmakerGunslinger.Summoning
             ObservedWeaponGuid = weapon?.Blueprint?.AssetGuid;
             LastRefreshUnityFrame = Time.frameCount;
             if (_model.activeSelf != visible) _model.SetActive(visible);
+            if (_weaponGuid == GlaiveGuid) RefreshBarbazuCarry(visible);
+        }
+
+        private void RefreshBarbazuCarry(bool visible)
+        {
+            var model = _model.transform;
+            model.localRotation = _nativeGripRotation;
+            WalkingCarrySampled = false;
+            WalkingPitch = 0f;
+            NativeLowEndHeight = RenderedLowEndHeight = 0f;
+            if (!visible || !(_owner.Commands.Move is UnitMoveTo move) || move.IsFinished ||
+                _view.MovementAgent == null || _view.MovementAgent.Velocity.sqrMagnitude < .0025f ||
+                _owner.Commands.Raw.OfType<UnitAttack>().Any(attack => !attack.IsFinished))
+                return;
+
+            // The selected trail rose up to about 0.074 m above the actor
+            // beneath the old centerline. Leave margin on the full bound.
+            const float clearance = .10f;
+            Vector3 lowEnd = LowestBoundCorner();
+            WalkingCarrySampled = true;
+            NativeLowEndHeight = RenderedLowEndHeight = lowEnd.y - _owner.Position.y;
+            if (ObserveNativeWalkingGrip || NativeLowEndHeight >= clearance) return;
+            float targetHeight = _owner.Position.y + clearance;
+            if (model.position.y <= targetHeight) return;
+            Quaternion grip = model.rotation;
+            // Raising a corner can expose another low corner. Re-evaluate the
+            // same stock bound after each small, held-pivot correction.
+            for (int adjustment = 0; adjustment < 3 && lowEnd.y < targetHeight - .0001f; adjustment++)
+            {
+                Vector3 arm = lowEnd - model.position;
+                Vector3 horizontal = Vector3.ProjectOnPlane(arm, Vector3.up);
+                if (arm.sqrMagnitude < .0001f) break;
+                if (horizontal.sqrMagnitude < .0001f)
+                    horizontal = -Vector3.ProjectOnPlane(_view.MovementAgent.Velocity, Vector3.up);
+                if (horizontal.sqrMagnitude < .0001f) break;
+                float neededY = Mathf.Clamp(targetHeight - model.position.y, -arm.magnitude, arm.magnitude);
+                float neededHorizontal = Mathf.Sqrt(Mathf.Max(0f, arm.sqrMagnitude - neededY * neededY));
+                Vector3 desired = horizontal.normalized * neededHorizontal + Vector3.up * neededY;
+                model.rotation = Quaternion.FromToRotation(arm, desired) * model.rotation;
+                lowEnd = LowestBoundCorner();
+            }
+            WalkingPitch = Quaternion.Angle(grip, model.rotation);
+            RenderedLowEndHeight = lowEnd.y - _owner.Position.y;
+        }
+
+        private Vector3 LowestBoundCorner()
+        {
+            Vector3 lowest = BoundCorner(0);
+            for (int index = 1; index < BoundCornerCount; index++)
+            {
+                Vector3 corner = BoundCorner(index);
+                if (corner.y < lowest.y) lowest = corner;
+            }
+            return lowest;
         }
         internal void Release()
         {
             enabled = false;
             if (_model != null) UnityEngine.Object.DestroyImmediate(_model);
-            _model = null; _view = null; _owner = null; Status = "released";
+            _model = null; BladeMesh = null; _view = null; _owner = null; Status = "released";
         }
         private void OnDestroy() { Release(); }
     }

@@ -25,15 +25,37 @@ namespace KingmakerGunslinger.RuntimeTesting
             bool off = phase == ExpandedSummoningNativeProfilePolicy.Sprint39OverhaulOffPhase;
             bool indoor = phase == ExpandedSummoningNativeProfilePolicy.Sprint39OverhaulIndoorPhase;
             bool motion = phase == ExpandedSummoningNativeProfilePolicy.Sprint39OverhaulMotionPhase;
+            string cleanupControl = RuntimeTestRequestParser.KytonCleanupControl(_request, phase);
+            bool unwindControl = cleanupControl == "overhaul-unwind-replacement";
+            bool interleaseDisposal = cleanupControl == "overhaul-interlease-replacement" ||
+                cleanupControl == "overhaul-interlease-mode" || cleanupControl == "overhaul-idle-dialog-intake";
+            bool interleasePulse = cleanupControl == "overhaul-interlease-input" ||
+                cleanupControl == "overhaul-interlease-same-context" || cleanupControl == "overhaul-final-census" ||
+                cleanupControl == "overhaul-early-input-return" ||
+                cleanupControl == "overhaul-settings-input" || cleanupControl == "overhaul-settings-early-input";
+            bool activeInputControl = cleanupControl == "overhaul-active-lease-input";
+
             if (!IsSprint32Review || !_request.ExitAfterCompletion || !ReferenceEquals(fixture, _sprint25Fixture) ||
                 fixture?.Scene == null || fixture.Caster == null || _context.FeatureModules.Active.ExpandedSummoning == off)
                 throw new InvalidOperationException("Exact fresh overhaul fixture and actual startup module state required.");
             var rows = new JArray();
             var owned = new List<UnitEntityData>();
             string[] keys = off ? new[] { "nalfeshnee", "glabrezu", "vrock", "hezrou", "bone-devil" } :
+                unwindControl ? new[] { "lillend-azata" } :
+                interleaseDisposal || interleasePulse || activeInputControl ? new[] { "glabrezu" } :
                 motion ? new[] { "glabrezu", "vrock", "babau", "hezrou", "barbed-devil", "bone-devil", "lillend-azata" } : new[] { "nalfeshnee" };
             try
             {
+                if (cleanupControl == "overhaul-residual-ownership" || cleanupControl == "overhaul-residual-callback" ||
+                    cleanupControl == "overhaul-residual-census" || cleanupControl == "overhaul-residual-setup-fault" ||
+                    cleanupControl == "overhaul-residual-resume" || cleanupControl == "overhaul-residual-deferred-fault" ||
+                    cleanupControl == "overhaul-residual-queue" || cleanupControl == "overhaul-synchronous-census" ||
+                    cleanupControl == "overhaul-late-queue" || cleanupControl == "overhaul-residual-acquisition-input" ||
+                    cleanupControl == "overhaul-recovery-write-fault")
+                {
+                    foreach (int frame in ReviewInfernalBodies34(fixture)) yield return frame;
+                    yield break;
+                }
                 foreach (string key in keys)
                 {
                     UnitEntityData owner;
@@ -51,7 +73,12 @@ namespace KingmakerGunslinger.RuntimeTesting
                     }
                     else
                     {
-                        owner = CastExpandedSummoningOwnTier(fixture, key); owned.Add(owner);
+                        if (cleanupControl == "overhaul-cast-input" || cleanupControl == "overhaul-independent-retirement-takeover")
+                            owner = ObserveKytonCastAcquisition(fixture, () => CastExpandedSummoningOwnTier(fixture, key));
+                        else if (cleanupControl == "overhaul-placement-input")
+                            owner = ObserveKytonPlacement(fixture, () => CastExpandedSummoningOwnTier(fixture, key));
+                        else owner = CastExpandedSummoningOwnTier(fixture, key);
+                        owned.Add(owner);
                         Sprint28SetBrainActivePreservingActions(owner, false);
                     }
                     owner.Commands.InterruptAll(command => true); owner.Commands.RemoveFinishedAndUpdateQueue();
@@ -82,6 +109,9 @@ namespace KingmakerGunslinger.RuntimeTesting
                     {
                         if (!off) using (var mode = Cleanup2EnterNativeDefault(fixture, phase))
                         {
+                            if (unwindControl)
+                                foreach (int frame in SummonOverhaulLillendCast(fixture, owner, mode, row, unwindControl: true))
+                                    yield return frame;
                             Vector3 referenceBeforeMovement = fixture.Caster.Position;
                             Vector3 destination; string lane, direction;
                             var start = Sprint24AiCombatLane(fixture.Caster, owner, fixture.Hostile ?? fixture.Caster,
@@ -149,7 +179,11 @@ namespace KingmakerGunslinger.RuntimeTesting
                                             owner.View.GetComponent<LillendHumanVisualAttachment>()?.Body?.name :
                                             TheropodVisualPolicy.BodyRendererName); captured = true;
                                 }
-                            })) yield return frame;
+                            }))
+                            {
+                                if (activeInputControl) fixture.KytonLeaseInputControlReady = true;
+                                yield return frame;
+                            }
                             bool moved = command.IsFinished && activeFrames >= 3 && activeTravel > 4f && peakVelocity > .05f;
                             row["movement"] = new JObject { ["command"] = Sprint27AiCommand(command), ["lane"] = lane,
                                 ["direction"] = direction, ["start"] = SurveyVector(start), ["destination"] = SurveyVector(destination),
@@ -159,7 +193,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                                 ["shapesAfterMovement"] = Cleanup2ShapeHierarchy(owner) };
                             if (!moved || !captured) throw new InvalidOperationException("Actual native movement/clearance incomplete.");
                             if (key == "lillend-azata")
-                                foreach (int frame in SummonOverhaulLillendCast(owner, mode, row)) yield return frame;
+                                foreach (int frame in SummonOverhaulLillendCast(fixture, owner, mode, row)) yield return frame;
                             PlaceExpandedSummoningUnit(fixture.Caster, referenceBeforeMovement);
                         }
                         if (key == "nalfeshnee")
@@ -193,8 +227,17 @@ namespace KingmakerGunslinger.RuntimeTesting
                         Sprint25Check("overhaul-off-scale-" + key, exact, row, "Actual OFF construction retains the donor OriginalScale and native size-derived root scale.");
                         if (!exact) throw new InvalidOperationException("OFF donor view enlarged.");
                     }
-                    DisposeExpandedSummoningUnits(fixture.Created, new[] { owner });
-                    for (int frame = 0; frame < 8; frame++) yield return 0;
+                    if (fixture.OwnedSummonCapture != null) DisposeKytonFixtureSummons(fixture, new[] { owner });
+                    else DisposeExpandedSummoningUnits(fixture.Created, new[] { owner });
+                    for (int frame = 0; frame < 8; frame++)
+                    {
+                        if (frame == 0)
+                        {
+                            if (interleaseDisposal) fixture.KytonIteratorAtCleanupControl = true;
+                            if (interleasePulse) fixture.KytonSharedPulseControlReady = true;
+                        }
+                        yield return 0;
+                    }
                 }
                 if (motion)
                     foreach (int frame in ReviewInfernalBodies34(fixture)) yield return frame;
@@ -204,12 +247,15 @@ namespace KingmakerGunslinger.RuntimeTesting
             }
             finally
             {
-                foreach (var owner in owned.Where(value => !value.Destroyed))
+                bool exactTeardown = fixture.OwnedSummonCapture != null;
+                if (!exactTeardown || CanUseKytonFixtureWorld(fixture))
                 {
-                    owner.Commands.InterruptAll(command => true); owner.Commands.RemoveFinishedAndUpdateQueue();
-                    if (owner.IsInCombat) owner.LeaveCombat();
+                    var active = owned.Where(value => !value.Destroyed).ToArray();
+                    foreach (var owner in active)
+                        if (!CleanKytonActorCommands(fixture, owner)) break;
+                    if (exactTeardown) DisposeKytonFixtureSummons(fixture, active);
+                    else DisposeExpandedSummoningUnits(fixture.Created, active);
                 }
-                DisposeExpandedSummoningUnits(fixture.Created, owned.Where(value => !value.Destroyed).ToArray());
                 RuntimeTestResultWriter.WriteAtomic(Path.Combine(_request.EvidenceDirectory, phase + ".json"),
                     new JObject { ["phase"] = phase, ["moduleEnabled"] = !off, ["bodies"] = rows }.ToString(Formatting.Indented));
             }
@@ -253,7 +299,8 @@ namespace KingmakerGunslinger.RuntimeTesting
                 ["scope"] = "Read-only native soft/core Collider.Raycast from the real party camera toward each center. Confirms selectable geometric surfaces; no synthetic UI click or selection-state mutation." };
         }
 
-        private IEnumerable<int> SummonOverhaulLillendCast(UnitEntityData owner, Cleanup2NativeDefaultScope mode, JObject row)
+        private IEnumerable<int> SummonOverhaulLillendCast(ExpandedSummoningCorrectionFixture fixture,
+            UnitEntityData owner, Cleanup2NativeDefaultScope mode, JObject row, bool unwindControl = false)
         {
             var creation = owner.Blueprint.GetComponents<LillendBardBook32>().Single();
             var book = owner.Descriptor.GetSpellbook(creation.Book);
@@ -263,6 +310,14 @@ namespace KingmakerGunslinger.RuntimeTesting
             {
                 foreach (int frame in SummonOverhaulSettlePartyCamera(owner)) yield return frame;
                 owner.Damage = 5;
+                if (unwindControl)
+                {
+                    fixture.KytonOverhaulWoundOwner = owner;
+                    fixture.KytonOverhaulDamageIntake = oldDamage;
+                    fixture.KytonIteratorAtCleanupControl = true;
+                    yield return 0;
+                    throw new InvalidOperationException("The ordinary overhaul cast was not disposed at its control boundary.");
+                }
                 if (!cure.IsAvailable || !cure.CanTarget(new TargetWrapper(owner))) throw new InvalidOperationException("Native Lillend self-cure unavailable.");
                 var cast = new UnitUseAbility(cure, new TargetWrapper(owner)); owner.Commands.Run(cast);
                 foreach (int frame in WaitPresentation32(mode, () => cast.IsFinished && cast.ExecutionProcess?.IsEnded == true &&
@@ -279,7 +334,11 @@ namespace KingmakerGunslinger.RuntimeTesting
                     ["damage"] = owner.Damage, ["slotsBefore"] = slots, ["slotsAfter"] = book.GetSpontaneousSlots(1) };
                 if (!pass) throw new InvalidOperationException("Native Lillend casting presentation incomplete.");
             }
-            finally { owner.Damage = oldDamage; }
+            finally
+            {
+                if (fixture.OwnedSummonCapture == null || CanUseKytonFixtureWorld(fixture))
+                    owner.Damage = oldDamage;
+            }
         }
     }
 }

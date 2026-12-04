@@ -1,0 +1,22 @@
+{
+  "control": "entry-before-loader-registration-expiry",
+  "session": "20261203T100407Z-umm-0.31.1-s4-kpr",
+  "source": "9bd773b1cc583b6ddb72c0eeb4562f0c09eef509",
+  "guardSummarySha256": "939d58a7987d4dba64853822c99456394070e71280c0e2f2cfd88e45979ad179",
+  "launchSummarySha256": "6f38d81e617d50a1b0506361ed40ae3badce69153e8782728815d70336904f99",
+  "runner": "scripts/compatibility/loader-compat/Invoke-LoaderCompatSession.ps1",
+  "guardedLaunch": {
+    "label": "01-kyton",
+    "durationSeconds": 68,
+    "guardLaunchLimitSeconds": 540,
+    "problems": [
+      "product disposable-expanded-summoning-sprint32-native-review: FAIL"
+    ],
+    "requestVerdict": "FAIL",
+    "timeoutProblemPresent": false,
+    "forcedStopRecordPresent": false,
+    "exitDisposition": "WaitForExit completed before the launch guard needed to stop the process."
+  },
+  "interpretation": "The exact runner records launch timeout and a Stop-LcOwnedProcess result only if WaitForExit returns false. Both are absent from the guarded launch record. The sole problem is the expected request failure.",
+  "scope": "Extracted from the retained launch; no replay or new native qualification."
+}
