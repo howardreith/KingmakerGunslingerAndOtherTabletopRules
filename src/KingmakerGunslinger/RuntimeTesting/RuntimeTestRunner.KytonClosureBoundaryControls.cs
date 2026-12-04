@@ -1032,6 +1032,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                 // A request position write is filed into the grid only by a later engine tick,
                 // so the fixture actors' positions belong to the attributed state as well.
                 var positions = fixture.Created.Concat(new[] { fixture.Caster, fixture.Hostile })
+                    .Concat(fixture.IntakeGame.State.AwakeUnits)
                     .Where(unit => unit != null).Distinct()
                     .Select(unit => System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(unit) + "@" +
                         unit.Position.x.ToString("R") + "," + unit.Position.y.ToString("R") + "," + unit.Position.z.ToString("R"))
@@ -1318,7 +1319,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                 }
                 finally
                 {
-                    // Each flag clears only after its removal succeeds; a failure keeps this delegate for the terminal retry.
+                    // Each flag clears only after its removal succeeds.
                     if (creatorObserved)
                     {
                         hook.Unpatch(creatorTick, HarmonyPatchType.Prefix, hook.Id);
@@ -1329,7 +1330,9 @@ namespace KingmakerGunslinger.RuntimeTesting
                         hook.Unpatch(nativeDispose, HarmonyPatchType.Postfix, hook.Id);
                         disposeObserved = false;
                     }
-                    _kytonReleaseActorDisposeObserver = null;
+                    // Keep this delegate for the terminal retry until input and both hooks are released.
+                    if (!ReferenceEquals(game.SelectedAbilityHandler, replacementInput))
+                        _kytonReleaseActorDisposeObserver = null;
                 }
             };
             _kytonActorDisposeReturned = observed =>

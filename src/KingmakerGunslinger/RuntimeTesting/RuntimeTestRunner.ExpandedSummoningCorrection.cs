@@ -335,6 +335,7 @@ namespace KingmakerGunslinger.RuntimeTesting
         private ExpandedSummoningCorrectionFixture _kytonPartialViewFixture;
         private int _kytonPartialViewFrame;
         private JObject _kytonPartialInitialRelease;
+        private bool _kytonPartialReleaseErrorRecorded;
         private bool _kytonPartialSetupControlsActive;
         private bool _kytonPartialSetupControlsStarted;
 
@@ -375,6 +376,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                 Sprint25Check("partial-fixture-release-error", false, new JObject {
                     ["exception"] = error.ToString(), ["retainedForRecovery"] = ReferenceEquals(_kytonDeferredModeFixture, fixture) },
                     "A partial caster release that throws keeps its obligation for bounded recovery.");
+                _kytonPartialReleaseErrorRecorded = true;
                 throw;
             }
             bool pending = !cleaned && !fixture.DestroyerOwnershipLost && fixture.KytonFixtureViewRetirementPending;
@@ -393,7 +395,9 @@ namespace KingmakerGunslinger.RuntimeTesting
             if (cleaned) _kytonUnverifiedFixtures.Remove(fixture);
             else if (!fixture.DestroyerOwnershipLost && _kytonDeferredModeFixture == null)
                 RetainKytonDeferredRecovery(fixture, null, _kytonComparisonMode);
-            fixture.CleanupReceipt["retainedForRecovery"] = ReferenceEquals(_kytonDeferredModeFixture, fixture);
+            // Report recovery ownership on the receipt the release row records.
+            fixture.CleanupReceipt["retainedForRecovery"] = ReferenceEquals(_kytonDeferredModeFixture, fixture) ||
+                (!cleaned && fixture.DestroyerOwnershipLost && _kytonDeferredModeFixture == null);
             // Unsettled with recovery occupied: record the refusal and keep reset refused via the unverified set.
             FinishKytonPartialFixtureRelease(fixture, true, cleaned, throwWhenUnsettled: false);
             if (!force && !cleaned)
@@ -786,7 +790,7 @@ namespace KingmakerGunslinger.RuntimeTesting
         /// leave the expected unrelated queue only when the unit is live in the exact fixture
         /// scene and the entry is gone from the live queue, so a later census cannot count it as loss.
         /// The unit is control-owned, so its registration is never an unrelated loss whoever ticked the
-        /// creator; the held controls measure request creator ticks separately.
+        /// creator. Where a control claims engine attribution, it measures request creator ticks itself.
         /// </summary>
         private static void AccountKytonNativeControlRegistration(ExpandedSummoningCorrectionFixture fixture,
             UnitEntityData unit)

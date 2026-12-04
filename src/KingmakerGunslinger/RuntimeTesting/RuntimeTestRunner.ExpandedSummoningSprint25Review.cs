@@ -1867,12 +1867,15 @@ namespace KingmakerGunslinger.RuntimeTesting
         {
             // A phase that failed while the interior partial caster view was pending still decides it.
             // (The main fixture begins only after that decision, so no main fixture exists here.)
+            _kytonPartialReleaseErrorRecorded = false;
             try { SettleKytonPartialViewFixture(force: true); }
             catch (Exception error)
             {
-                Sprint25Check("partial-fixture-release-error", false, new JObject { ["exception"] = error.ToString(),
-                    ["stage"] = "forced decision during phase cleanup" },
-                    "A partial caster release that throws keeps its obligation for bounded recovery.");
+                // A release that threw inside its census already recorded its own row.
+                if (!_kytonPartialReleaseErrorRecorded)
+                    Sprint25Check("partial-fixture-release-error", false, new JObject { ["exception"] = error.ToString(),
+                        ["stage"] = "forced decision during phase cleanup" },
+                        "A partial caster release that throws keeps its obligation for bounded recovery.");
             }
             // Disposing the iterator executes its command/settings finally
             // blocks before the shared exact-owned fixture is dismantled.
