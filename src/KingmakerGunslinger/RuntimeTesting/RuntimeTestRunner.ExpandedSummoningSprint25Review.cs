@@ -785,16 +785,18 @@ namespace KingmakerGunslinger.RuntimeTesting
                             nativeControlViews[control] = control.View == null ? null : control.View.gameObject;
                             control.Destroy();
                         }
-                        if (!CanUseKytonFixtureWorld(fixture) || !TryTickKytonFixtureDestroyer(fixture) ||
-                            !control.Destroyed || control.IsInState || ContainsReference(fixture.AllUnits, control) ||
+                        if (!CanUseKytonFixtureWorld(fixture)) return false;
+                        // Tick the destroyer only until the exact actor is retired.
+                        if (!(control.Destroyed && !control.IsInState) && !TryTickKytonFixtureDestroyer(fixture)) return false;
+                        if (!control.Destroyed || control.IsInState || ContainsReference(fixture.AllUnits, control) ||
                             control.View != null) return false;
                         if (nativeControlViews.TryGetValue(control, out var controlView) && controlView != null)
                         {
-                            if (controlView.activeSelf) controlView.SetActive(false);
+                            // Write only to a detached view that no entity owns.
                             var nativeView = controlView.GetComponent<Kingmaker.View.EntityViewBase>();
-                            if ((nativeView == null || nativeView.Data == null) &&
-                                nativeControlViewDestroyRequested.Add(control))
-                                UnityEngine.Object.Destroy(controlView);
+                            if (nativeView != null && nativeView.Data != null) return false;
+                            if (controlView.activeSelf) controlView.SetActive(false);
+                            if (nativeControlViewDestroyRequested.Add(control)) UnityEngine.Object.Destroy(controlView);
                             return false;
                         }
                         nativeControlViews.Remove(control);
@@ -1864,11 +1866,13 @@ namespace KingmakerGunslinger.RuntimeTesting
         private void CleanupSprint25NativeReview()
         {
             // A phase that failed while the interior partial caster view was pending still decides it.
+            // (The main fixture begins only after that decision, so no main fixture exists here.)
             try { SettleKytonPartialViewFixture(force: true); }
             catch (Exception error)
             {
-                Sprint25Check("partial-fixture-released", false, new JObject { ["exception"] = error.ToString() },
-                    "The exact partial summon hook, capture flag and acquired caster are accounted for.");
+                Sprint25Check("partial-fixture-release-error", false, new JObject { ["exception"] = error.ToString(),
+                    ["stage"] = "forced decision during phase cleanup" },
+                    "A partial caster release that throws keeps its obligation for bounded recovery.");
             }
             // Disposing the iterator executes its command/settings finally
             // blocks before the shared exact-owned fixture is dismantled.

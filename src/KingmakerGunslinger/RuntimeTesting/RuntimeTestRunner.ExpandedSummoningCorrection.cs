@@ -122,6 +122,7 @@ namespace KingmakerGunslinger.RuntimeTesting
             internal Kingmaker.Controllers.EntityCreationController.CreateEntry[] KytonFirstQueueObserved;
             internal string KytonQueuedTargetOriginalError;
             internal int KytonQueuedTargetWithdrawals;
+            internal bool KytonTargetDependenciesRetirementRequested;
             internal Func<bool> TeardownNativeModeCurrent;
             internal Func<bool> SharedRecoveryModeCurrent;
             internal Func<bool> SharedPulseInputCurrent;
@@ -337,7 +338,8 @@ namespace KingmakerGunslinger.RuntimeTesting
         private bool _kytonPartialSetupControlsActive;
         private bool _kytonPartialSetupControlsStarted;
 
-        private void FinishKytonPartialFixtureRelease(ExpandedSummoningCorrectionFixture fixture, bool kyton, bool cleaned)
+        private void FinishKytonPartialFixtureRelease(ExpandedSummoningCorrectionFixture fixture, bool kyton, bool cleaned,
+            bool throwWhenUnsettled = true)
         {
             if (kyton)
             {
@@ -349,21 +351,38 @@ namespace KingmakerGunslinger.RuntimeTesting
                 fixture.KytonAfterPartialSetupCleanup = null;
                 afterCleanup?.Invoke();
             }
-            if (!cleaned && !(kyton && fixture.DestroyerOwnershipLost))
+            if (throwWhenUnsettled && !cleaned && !(kyton && fixture.DestroyerOwnershipLost))
                 throw new InvalidOperationException("Partial fixture did not restore its exact census.");
         }
 
-        /// <summary>Returns false while the deferred partial caster view is still awaiting Unity destruction.
-        /// With force, decides now: an unsettled release is retained for deferred recovery when that slot is free,
-        /// and otherwise stays in the unverified set, which keeps native reset refused.</summary>
+        /// <summary>Returns false while the deferred partial caster view is still awaiting Unity destruction, and
+        /// throws (keeping the obligation pending) if it is not retired within three frames. With force, decides
+        /// now: an unsettled release is handed to deferred recovery when that slot is free; otherwise it stays in
+        /// the unverified set, which keeps native reset refused.</summary>
         private bool SettleKytonPartialViewFixture(bool force = false)
         {
             var fixture = _kytonPartialViewFixture;
             if (fixture == null) return true;
             if (!force && Time.frameCount <= _kytonPartialViewFrame) return false;
-            EndExpandedSummoningCorrectionFixture(fixture, out bool cleaned, partial: true);
-            if (!force && !cleaned && !fixture.DestroyerOwnershipLost && fixture.KytonFixtureViewRetirementPending &&
-                Time.frameCount <= _kytonPartialViewFrame + 3) return false;
+            bool cleaned;
+            try { EndExpandedSummoningCorrectionFixture(fixture, out cleaned, partial: true); }
+            catch (Exception error)
+            {
+                // The obligation leaves this slot exactly once; recovery owns it if it can.
+                _kytonPartialViewFixture = null;
+                _kytonUnverifiedFixtures.Add(fixture);
+                if (_kytonDeferredModeFixture == null) RetainKytonDeferredRecovery(fixture, null, _kytonComparisonMode);
+                Sprint25Check("partial-fixture-release-error", false, new JObject {
+                    ["exception"] = error.ToString(), ["retainedForRecovery"] = ReferenceEquals(_kytonDeferredModeFixture, fixture) },
+                    "A partial caster release that throws keeps its obligation for bounded recovery.");
+                throw;
+            }
+            bool pending = !cleaned && !fixture.DestroyerOwnershipLost && fixture.KytonFixtureViewRetirementPending;
+            if (!force && pending)
+            {
+                if (Time.frameCount <= _kytonPartialViewFrame + 3) return false;
+                throw new InvalidOperationException("The exact partial caster view was not retired within three frames.");
+            }
             _kytonPartialViewFixture = null;
             fixture.CleanupReceipt["inducedSetupBoundary"] = KytonSetupProbe.QueuedCaster.ToString();
             fixture.CleanupReceipt["initialRelease"] = _kytonPartialInitialRelease;
@@ -374,14 +393,11 @@ namespace KingmakerGunslinger.RuntimeTesting
             if (cleaned) _kytonUnverifiedFixtures.Remove(fixture);
             else if (!fixture.DestroyerOwnershipLost && _kytonDeferredModeFixture == null)
                 RetainKytonDeferredRecovery(fixture, null, _kytonComparisonMode);
-            if (!cleaned && !fixture.DestroyerOwnershipLost)
-            {
-                // Recovery is occupied: record the refusal; the unverified set keeps reset refused.
-                Sprint25Check("partial-fixture-released", false, fixture.CleanupReceipt,
-                    "The exact partial summon hook, capture flag and acquired caster are accounted for.");
-                return true;
-            }
-            FinishKytonPartialFixtureRelease(fixture, true, cleaned);
+            fixture.CleanupReceipt["retainedForRecovery"] = ReferenceEquals(_kytonDeferredModeFixture, fixture);
+            // Unsettled with recovery occupied: record the refusal and keep reset refused via the unverified set.
+            FinishKytonPartialFixtureRelease(fixture, true, cleaned, throwWhenUnsettled: false);
+            if (!force && !cleaned)
+                throw new InvalidOperationException("The partial caster release is unsettled; the interior fixture does not begin.");
             return true;
         }
 
@@ -660,6 +676,8 @@ namespace KingmakerGunslinger.RuntimeTesting
                     (mayChangeActors && CanUseKytonFixtureWorld(fixture) && queuedTargetAbsent && targetAbsent && queuedViewRetired);
                 bool retiredTargetDependencies = mayReleaseTargetDependencies &&
                     (fixture.HostileBlueprint != null || fixture.OwnedHostileFaction != null);
+                // A later census re-taken after deferred settlement must keep this one-time request.
+                fixture.KytonTargetDependenciesRetirementRequested |= retiredTargetDependencies;
                 if (mayReleaseTargetDependencies)
                 {
                     if (kyton && fixture.HostileBlueprint != null)
@@ -710,7 +728,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                     ["withdrawnSummonViewDestructionPending"] = fixture.KytonFixtureViewRetirementPending || fixture.KytonQueuedSummonViews.Any(pair =>
                         fixture.KytonRetiredQueuedSummons.Contains(pair.Key) && pair.Value != null && !pair.Value.activeSelf),
                     ["targetReference"] = fixture.Hostile?.UniqueId,
-                    ["targetDependenciesRetirementRequested"] = retiredTargetDependencies,
+                    ["targetDependenciesRetirementRequested"] = fixture.KytonTargetDependenciesRetirementRequested,
                     ["destroyerWorldCurrent"] = mayDrain,
                     ["iteratorSkippedRetirement"] = fixture.KytonIteratorSkippedRetirement,
                     ["casterAbsent"] = casterAbsent,
@@ -767,6 +785,8 @@ namespace KingmakerGunslinger.RuntimeTesting
         /// Latch an observed native registration of a control-owned queued unit: its entries
         /// leave the expected unrelated queue only when the unit is live in the exact fixture
         /// scene and the entry is gone from the live queue, so a later census cannot count it as loss.
+        /// The unit is control-owned, so its registration is never an unrelated loss whoever ticked the
+        /// creator; the held controls measure request creator ticks separately.
         /// </summary>
         private static void AccountKytonNativeControlRegistration(ExpandedSummoningCorrectionFixture fixture,
             UnitEntityData unit)

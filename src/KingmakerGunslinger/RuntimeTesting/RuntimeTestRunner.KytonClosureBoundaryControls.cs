@@ -745,9 +745,11 @@ namespace KingmakerGunslinger.RuntimeTesting
                 var independentViewObject = foreignView?.gameObject;
                 // Both variants: while input is held (request creator ticks are measured as zero above),
                 // an ordinary engine creator tick can register this control's own competing summon.
-                fixture.KytonKnownControlRegistration = entry => ReferenceEquals(entry.Entity, independent) &&
+                var priorKnownRegistration = fixture.KytonKnownControlRegistration;
+                fixture.KytonKnownControlRegistration = entry => (priorKnownRegistration?.Invoke(entry) ?? false) ||
+                    (ReferenceEquals(entry.Entity, independent) &&
                     ReferenceEquals(entry.State, fixture.Scene) && independent.IsInState &&
-                    ReferenceEquals(independent.HoldingState, fixture.Scene) && ReferenceEquals(independent.View, foreignView);
+                    ReferenceEquals(independent.HoldingState, fixture.Scene) && ReferenceEquals(independent.View, foreignView));
                 fixture.KytonRetireIndependentSummon = () =>
                 {
                     var receipt = fixture.CleanupReceipt;
@@ -1027,7 +1029,14 @@ namespace KingmakerGunslinger.RuntimeTesting
                     cells.Add(System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(entry.Key) + ":" + row + ":" + col);
                 }
                 cells.Sort(StringComparer.Ordinal);
-                return string.Join("|", cells.ToArray());
+                // A request position write is filed into the grid only by a later engine tick,
+                // so the fixture actors' positions belong to the attributed state as well.
+                var positions = fixture.Created.Concat(new[] { fixture.Caster, fixture.Hostile })
+                    .Where(unit => unit != null).Distinct()
+                    .Select(unit => System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(unit) + "@" +
+                        unit.Position.x.ToString("R") + "," + unit.Position.y.ToString("R") + "," + unit.Position.z.ToString("R"))
+                    .OrderBy(value => value, StringComparer.Ordinal);
+                return string.Join("|", cells.ToArray()) + "#" + string.Join("|", positions.ToArray());
             }
             void NoteOutsideEngine()
             {
@@ -1092,6 +1101,12 @@ namespace KingmakerGunslinger.RuntimeTesting
                 area.InteractiveObjectGrid = replacementGrid;
             };
             _kytonPlacementTranslocateEntered = () => { if (_kytonNativeProfileDispatch) requestTranslocations++; };
+            // Retained from the first patch; an acquisition replaces it with the grid release.
+            _kytonReleasePlacementGrid = () =>
+            {
+                ReleaseGridObserver();
+                _kytonReleasePlacementGrid = null;
+            };
             try
             {
                 gridHook.Patch(translocate, new HarmonyMethod(translocatePrefix), null, null);
@@ -1111,8 +1126,14 @@ namespace KingmakerGunslinger.RuntimeTesting
                 finally
                 {
                     // Without an acquisition there is no held interval: release the observers now.
-                    if (_kytonReleasePlacementGrid == null) ReleaseGridObserver();
-                    if (_kytonReleasePlacementGrid != null)
+                    // A failed removal stays with the retained delegate for the terminal retry and
+                    // does not replace the exception already propagating from the cast.
+                    if (acquired == null)
+                    {
+                        try { _kytonReleasePlacementGrid?.Invoke(); }
+                        catch (Exception releaseError) { RecordKytonRecoveryError("placement observer release", releaseError); }
+                    }
+                    else if (_kytonReleasePlacementGrid != null)
                         _kytonAfterBlockedRecoveryPoll = () =>
                         {
                             try
@@ -1141,7 +1162,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                                         ["gridWriteObserverLiveThroughPoll"] = observedThroughPoll,
                                         ["engineMovementTicksWhileHeld"] = engineMoveTicks,
                                         ["requestDrivenMovementTicksWhileHeld"] = requestMoveTicks,
-                                        ["requestAttributableGridWrites"] = nonEngineGridWrites,
+                                        ["requestAttributableGridOrPositionWrites"] = nonEngineGridWrites,
                                         ["requestTranslocationsWhileHeld"] = requestTranslocationsHeld,
                                         ["acquiredActorFiledByEngine"] = entries.Contains(acquired),
                                         ["actorRetainedForTeardown"] = actorRetained, ["orientationUnchanged"] = orientationUnchanged,
@@ -1284,7 +1305,7 @@ namespace KingmakerGunslinger.RuntimeTesting
             var creatorObserver = typeof(RuntimeTestRunner).GetMethod(nameof(KytonHeldDisposeCreatorEntered),
                 BindingFlags.NonPublic | BindingFlags.Static);
             if (creatorTick == null || creatorObserver == null) throw new MissingMethodException("Exact native creator tick boundary");
-            bool creatorObserved = false;
+            bool creatorObserved = false, disposeObserved = false;
             int requestCreatorTicksHeld = 0, engineCreatorTicksHeld = 0;
             _kytonReleaseActorDisposeObserver = () =>
             {
@@ -1292,21 +1313,23 @@ namespace KingmakerGunslinger.RuntimeTesting
                 _kytonHeldDisposeCreatorEntered = null;
                 try
                 {
+                    if (ReferenceEquals(game.SelectedAbilityHandler, replacementInput))
+                        SetExactProperty(game, nameof(Game.SelectedAbilityHandler), startingInput);
+                }
+                finally
+                {
+                    // Each flag clears only after its removal succeeds; a failure keeps this delegate for the terminal retry.
                     if (creatorObserved)
                     {
                         hook.Unpatch(creatorTick, HarmonyPatchType.Prefix, hook.Id);
                         creatorObserved = false;
                     }
-                }
-                finally
-                {
-                    try { hook.Unpatch(nativeDispose, HarmonyPatchType.Postfix, hook.Id); }
-                    finally
+                    if (disposeObserved)
                     {
-                        if (ReferenceEquals(game.SelectedAbilityHandler, replacementInput))
-                            SetExactProperty(game, nameof(Game.SelectedAbilityHandler), startingInput);
-                        _kytonReleaseActorDisposeObserver = null;
+                        hook.Unpatch(nativeDispose, HarmonyPatchType.Postfix, hook.Id);
+                        disposeObserved = false;
                     }
+                    _kytonReleaseActorDisposeObserver = null;
                 }
             };
             _kytonActorDisposeReturned = observed =>
@@ -1352,6 +1375,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                 };
             };
             hook.Patch(nativeDispose, null, new HarmonyMethod(method), null);
+            disposeObserved = true;
         }
 
         private static Action<object> _kytonCombatCommandReturned;
