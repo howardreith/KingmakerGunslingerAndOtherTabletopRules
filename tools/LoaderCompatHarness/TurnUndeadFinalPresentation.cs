@@ -302,12 +302,12 @@ namespace KmgLoaderCompatHarness
                     problems.Add("the drawn hotbar image did not match the distinct execution sprite");
                 visuals["tooltipAbility"] = tooltip.Data?.AbilityData?.Blueprint?.AssetGuid;
                 visuals["previewDc"] = action.CalculateParams().DC;
-                string expectedClass = modifiedCalculator ? fighter.Name : cleric.Name;
-                var rendered = FindTooltipFormula(modifiedCalculator ? "Wisdom" : "Charisma", expectedClass);
+                var rendered = FindTooltipFormula(modifiedCalculator ? "Wisdom" : "Charisma");
                 visuals["renderedTooltipFormula"] = rendered;
-                if ((string)visuals["tooltipAbility"] != action.Blueprint.AssetGuid || string.IsNullOrEmpty(rendered) ||
+                if ((string)visuals["tooltipAbility"] != action.Blueprint.AssetGuid || action.Blueprint.Name != "Turn Undead" ||
+                    string.IsNullOrEmpty(rendered) || rendered.Contains("This progression counts") ||
                     (modifiedCalculator && !rendered.Contains("cost can vary")))
-                    problems.Add("the displayed tooltip did not show the installed progression, statistic and payment wording");
+                    problems.Add("the pinned Turn Undead tooltip had an incorrect heading, DC formula, or payment description");
                 foreach (object step in CaptureFinalView(photos, "turn-undead-hotbar-tooltip")) yield return step;
                 tooltip.OnPointerExit(null);
                 tooltip = null;
@@ -361,10 +361,10 @@ namespace KmgLoaderCompatHarness
 
         private static AbilityData SlotAbility(ActionBarSlot slot) => slot?.MechanicSlot?.GetContentData() as AbilityData;
 
-        private static string FindTooltipFormula(string statistic, string characterClass) =>
+        private static string FindTooltipFormula(string statistic) =>
             UnityEngine.Object.FindObjectsOfType<TMP_Text>()
             .Where(text => text.isActiveAndEnabled && text.text.Contains("DC 10 +") &&
-                text.text.Contains(statistic) && text.text.Contains(characterClass))
+                text.text.Contains(statistic))
             .Select(text => text.text).FirstOrDefault();
 
         private IEnumerable<object> ClickTurnUi(ActionBarSlot slot, UnitEntityData target, UnitEntityData caster,

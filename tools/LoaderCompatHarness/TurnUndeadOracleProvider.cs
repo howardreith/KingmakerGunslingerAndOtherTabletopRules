@@ -80,6 +80,12 @@ namespace KmgLoaderCompatHarness
                 problems.Add("Oracle Turn was not granted and published once under the native channel wrapper.");
                 yield break;
             }
+            row["actionTitle"] = child.Name;
+            row["actionDescription"] = child.Description;
+            if (child.Name != "Turn Undead" || direct.Name != "Turn Undead" ||
+                child.Description?.Contains("1 use of Life Channel") != true ||
+                child.Description.Contains(OraclePool.Substring(0, 8)) || child.Description.Contains("This progression counts"))
+                problems.Add("The Oracle Turn action did not present its plain name and Life Channel cost.");
             var action = new AbilityData(wrapperFact.Data, child);
             var target = SpawnNative(Skeleton, "TurnOracleTarget", Spot(2.5f, 0));
             yield return null;

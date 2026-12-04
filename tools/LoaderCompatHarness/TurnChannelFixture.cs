@@ -13,6 +13,7 @@ using Kingmaker.UnitLogic.Class.LevelUp;
 using Kingmaker.Blueprints.Facts;
 using Kingmaker.Designers.Mechanics.Facts;
 using Kingmaker.Enums;
+using Kingmaker.Localization;
 using Kingmaker.UnitLogic;
 using Kingmaker.UnitLogic.Abilities;
 using Kingmaker.UnitLogic.Abilities.Blueprints;
@@ -296,6 +297,7 @@ namespace KmgLoaderCompatHarness
                 var originalPool = donor.GetComponent<AbilityResourceLogic>().RequiredResource;
                 var pool = Add(__instance, UnityEngine.Object.Instantiate(originalPool), MovedPaladinPool);
                 pool.name = "HarborMercyCharge";
+                pool.LocalizedName = null;
                 var heal = Ability("6670f0f21a1d7f04db2b8b115e8e6abf");
                 foreach (var channel in new[] { donor, heal })
                 {
@@ -689,8 +691,10 @@ namespace KmgLoaderCompatHarness
             if (externalPools)
             {
                 pool.name = "LanternChannelResource";
+                pool.LocalizedName = null;
                 var otherPool = Add(__instance, UnityEngine.Object.Instantiate(pool), ExternalSecondPool);
                 otherPool.name = "BeaconChannelResource";
+                SetPoolDisplayName(otherPool, "Beacon of Hope");
                 var donor = Add(__instance, UnityEngine.Object.Instantiate(ability), ExternalSecondAbility);
                 var otherPayment = UnityEngine.Object.Instantiate(payer);
                 otherPayment.RequiredResource = otherPool;
@@ -714,6 +718,14 @@ namespace KmgLoaderCompatHarness
             }
             if (checkConditional) AddConditional(__instance, registration, ability,
                 (BlueprintFeature)__instance.BlueprintsByAssetId[ValidFeature], requiredA);
+        }
+
+        private static void SetPoolDisplayName(BlueprintAbilityResource pool, string label)
+        {
+            string key = "KmgLoaderCompatHarness.Turn.Pool." + pool.AssetGuid;
+            LocalizationManager.CurrentPack.Strings[key] = label;
+            LocalizationManager.CurrentPackFast.Strings[key] = label;
+            pool.LocalizedName = PresentationProbes.Keyed(key);
         }
 
         private static void AddConditional(LibraryScriptableObject library, MethodInfo registration, BlueprintAbility ability,

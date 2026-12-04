@@ -12,6 +12,9 @@ using Kingmaker.Blueprints.Facts;
 using Kingmaker.EntitySystem.Entities;
 using Kingmaker.EntitySystem.Stats;
 using Kingmaker.PubSubSystem;
+using Kingmaker.RuleSystem.Rules.Abilities;
+using Kingmaker.UI._ConsoleUI.Overtips;
+using Kingmaker.UI.CombatText;
 using Kingmaker.UI.UnitSettings;
 using Kingmaker.UnitLogic;
 using Kingmaker.UnitLogic.Abilities;
@@ -834,6 +837,25 @@ namespace KingmakerGunslinger.TurnUndead
         public string GetReason() => Route == null && RetiredMenuOrigin != null
             ? "The saved channel menu no longer grants this action."
             : "Requires this positive channel and permission to use it.";
+    }
+
+    // Both interfaces display the cast name above the caster. The rule and
+    // its combat-log and saving-throw handlers run independently.
+    [HarmonyPatch]
+    internal static class TurnUndeadCastName
+    {
+        private static IEnumerable<MethodBase> TargetMethods()
+        {
+            var cast = new[] { typeof(RuleCastSpell) };
+            yield return AccessTools.Method(typeof(CombatTextManager), nameof(CombatTextManager.OnEventDidTrigger), cast);
+            yield return AccessTools.Method(typeof(OvertipsVM), nameof(OvertipsVM.OnEventDidTrigger), cast);
+        }
+
+        private static bool Prefix(RuleCastSpell evt)
+        {
+            var ability = evt?.Spell?.Blueprint;
+            return ability == null || ability.GetComponent<TurnUndeadChannelAccess>()?.Action != ability;
+        }
     }
 
     [HarmonyPatch(typeof(MechanicActionBarSlotAbility), nameof(MechanicActionBarSlotAbility.IsBad))]

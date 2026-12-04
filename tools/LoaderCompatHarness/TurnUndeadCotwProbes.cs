@@ -2866,7 +2866,7 @@ namespace KmgLoaderCompatHarness
         {
             LocalizationPack current = LocalizationManager.CurrentPack, fast = LocalizationManager.CurrentPackFast;
             // The central feat name is required. The separate Extra name exercises the optional route boundary.
-            string accepted = key == CoreFeatNameKey ? "Turn Undead" : "Turn Undead (Paladin, Extra Channel)";
+            const string accepted = "Turn Undead";
             if (key != null && !ValidCorrectionBaseline(key, accepted, current?.Strings, fast?.Strings)) return null;
             if (current?.Strings == null || fast?.Strings == null || ReferenceEquals(current, fast))
             {

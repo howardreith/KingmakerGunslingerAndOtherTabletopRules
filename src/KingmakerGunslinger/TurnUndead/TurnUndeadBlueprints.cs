@@ -198,7 +198,7 @@ namespace KingmakerGunslinger.TurnUndead
                     try
                     {
                         dc = PlanDcCalculator(contract, contract.DisplayName, donor, dcClass, true);
-                        var route = new TurnUndeadRoute(contract.DisplayName, contract.DisplayName, donor,
+                        var route = new TurnUndeadRoute(contract.DisplayName, donor,
                             payment.RequiredResource, payment.Amount, DescribeShippedPayment(contract, payment),
                             selective: selective, undoText: undoText, ordinaryPresentation: true);
                         direct = CreateAbility(contract, route, dc, dcClass, sourceFeature, feat, undeadType, fleeing, actionIcon, false);
@@ -228,7 +228,7 @@ namespace KingmakerGunslinger.TurnUndead
                         calculator.name = "$KMG_TurnUndead_" + contract.Key + "_UnavailableDc";
                         return calculator;
                     });
-                    var route = new TurnUndeadRoute(contract.DisplayName, contract.DisplayName, null, null, 0,
+                    var route = new TurnUndeadRoute(contract.DisplayName, null, null, 0,
                         "your channel's required uses", selective: selective, undoText: undoText, ordinaryPresentation: true);
                     direct = CreateAbility(contract, route, dc, dcClass, sourceFeature, feat, undeadType, fleeing, actionIcon, false);
                     child = CreateAbility(contract, route, dc, dcClass, sourceFeature, feat, undeadType, fleeing, actionIcon, true);
@@ -982,14 +982,6 @@ namespace KingmakerGunslinger.TurnUndead
                 });
             var payment = channel.Payment;
             string pool = DescribePool(payment.RequiredResource);
-            string label = channel.ArchivedOnly ? "Saved Positive Channel" :
-                IsPaladinExtraDonor(donor) ? "Extra Channel" : channel.Source.Name;
-            if (!channel.ArchivedOnly && ReadCalculator(calculator, out var classes, out _) &&
-                !string.IsNullOrEmpty(classes[0].Name))
-                label = classes[0].Name + " " + label;
-            label += ", " + pool + (CostsVary(channel) ? ", variable cost" :
-                ", " + payment.Amount + (payment.Amount == 1 ? " use" : " uses"));
-
             string key = "PositiveChannel." + channel.Key;
             BlueprintAbility BuildForm(string formKey, bool menuChild, bool identityOnly = false)
             {
@@ -998,7 +990,7 @@ namespace KingmakerGunslinger.TurnUndead
                 BlueprintAbility created = null;
                 try
                 {
-                    var route = new TurnUndeadRoute(channel.Key, label, donor, payment.RequiredResource,
+                    var route = new TurnUndeadRoute(channel.Key, donor, payment.RequiredResource,
                         payment.Amount, PaymentText(channel, pool), channel, selective, undo);
                     return registry.RegisterDerived(TurnUndeadSourceCatalog.FeatSymbol, typeof(BlueprintFeature), formKey, () =>
                     {
@@ -1189,7 +1181,7 @@ namespace KingmakerGunslinger.TurnUndead
             {
                 var dc = PlanExtraCalculator(contract, donor, pool, paladin.NativeHarm, dcClass);
                 var payment = payer.Payment;
-                var route = new TurnUndeadRoute("PaladinExtra", "Paladin, Extra Channel", donor, pool,
+                var route = new TurnUndeadRoute("PaladinExtra", donor, pool,
                     payment.Amount, DescribeShippedPayment(contract, payment), selective: selective, undoText: undo);
                 var child = registry.Register<BlueprintAbility>(TurnUndeadSourceCatalog.PaladinExtraMenuChildSymbol, () =>
                 {
@@ -1444,11 +1436,11 @@ namespace KingmakerGunslinger.TurnUndead
         /// <summary>One payment route of a source: the harm channel it mirrors, the pool it spends and its cost.</summary>
         private sealed class TurnUndeadRoute
         {
-            internal TurnUndeadRoute(string key, string displayName, BlueprintAbility harm,
+            internal TurnUndeadRoute(string key, BlueprintAbility harm,
                 BlueprintAbilityResource resource, int cost, string poolText, TurnUndeadChannelRoute channel = null,
                 BlueprintFeature selective = null, ICollection<Action> undoText = null, bool ordinaryPresentation = false)
             {
-                Key = key; DisplayName = displayName; Harm = harm; Resource = resource; Cost = cost; PoolText = poolText;
+                Key = key; Harm = harm; Resource = resource; Cost = cost; PoolText = poolText;
                 Channel = channel;
                 Selective = selective;
                 UndoText = undoText;
@@ -1456,7 +1448,6 @@ namespace KingmakerGunslinger.TurnUndead
             }
 
             internal string Key { get; private set; }
-            internal string DisplayName { get; private set; }
             internal BlueprintAbility Harm { get; private set; }
             internal BlueprintAbilityResource Resource { get; private set; }
             internal int Cost { get; private set; }
@@ -1510,7 +1501,7 @@ namespace KingmakerGunslinger.TurnUndead
             string savingDc = route.Channel == null
                 ? SavingDcText(parameters, sourceFeature, harm) : SavingDcText(route.Channel, parameters);
             if (route.OrdinaryPresentation) SetOrdinaryPresentation(result, route, savingDc, icon, feat);
-            else SetPresentation(result, "KMG.TurnUndead." + route.Key, route.DisplayName, route.PoolText,
+            else SetPresentation(result, "KMG.TurnUndead." + route.Key, route.PoolText,
                     savingDc, icon, route.UndoText);
             result.Type = AbilityType.Supernatural;
             result.ActionType = UnitCommand.CommandType.Standard;
@@ -1913,6 +1904,7 @@ namespace KingmakerGunslinger.TurnUndead
             // These labels describe installed resource contracts. They play no role in admission.
             switch (resource.AssetGuid)
             {
+                case "984ee4f5f6a443a4a1680e536993f840": return "Life Channel";
                 case "db35f46a44d346c4a895b8caa0b9a5e2": return "Fervor";
                 case "8df1ddcf28974dfba7e5e40ab871b245": return "Warpriest Extra Channel";
                 case TurnUndeadSourceCatalog.PaladinExtraResourceGuid: return "Paladin Extra Channel";
@@ -1920,8 +1912,18 @@ namespace KingmakerGunslinger.TurnUndead
                 case "9dedf41d995ff4446a181f143c3db98c": return "Lay on Hands";
                 default:
                     if (resource.AssetGuid == stock?.ResourceGuid) return "channel positive energy";
-                    string label = Regex.Replace(resource.name ?? "", "([a-z0-9])([A-Z])", "$1 $2").Trim();
-                    return (label.Length == 0 ? "channel pool" : label) + " [" + GuidPrefix(resource.AssetGuid) + "]";
+                    string key = resource.LocalizedName?.Key;
+                    var strings = LocalizationManager.CurrentPack?.Strings;
+                    if (!string.IsNullOrEmpty(key) && strings != null && strings.TryGetValue(key, out var label) &&
+                        !string.IsNullOrWhiteSpace(label) && label != key) return label;
+
+                    // Some providers name only the asset, e.g. LanternChannelResource.
+                    string name = resource.name ?? "";
+                    if (!Regex.IsMatch(name, @"^[A-Za-z ]+$")) return "channel positive energy";
+                    string words = Regex.Replace(name, "([a-z])([A-Z])", "$1 $2");
+                    words = Regex.Replace(words, @"(?:^| )Resource$", "").Trim();
+                    return words.Length == 0 || Regex.IsMatch(words, @"\b[A-Fa-f]{8,}\b")
+                        ? "channel positive energy" : words;
             }
         }
 
@@ -1969,24 +1971,23 @@ namespace KingmakerGunslinger.TurnUndead
         private static string SavingDcText(TurnUndeadChannelRoute route, BlueprintComponent parameters)
         {
             return route.ArchivedAsHarm.Count != 0 || route.AlternateGrants.Any(path => ProgressionTermsDiffer(route, path))
-                ? "the save DC of your acquired channel (the statistic and progression can depend on how you gained it)"
+                ? "the save DC of your acquired channel"
                 : SavingDcText(parameters, route.Source, route.Donor);
         }
 
         private static string SavingDcText(BlueprintComponent parameters, BlueprintFeature source, BlueprintAbility donor)
         {
-            if (!ReadCalculator(parameters, out var progression, out var stat)) return "this channel's save DC";
+            if (!ReadCalculator(parameters, out _, out var stat)) return "this channel's save DC";
             stat = ReplacementStat(source, donor) ?? stat;
             return "DC 10 + half your effective channel level (rounded down) + your " + stat +
-                " modifier. This progression counts " + string.Join(", ", progression.OrderBy(value => value.AssetGuid,
-                    StringComparer.Ordinal).Select(value => string.IsNullOrEmpty(value.Name) ? value.name : value.Name)) + " levels";
+                " modifier";
         }
 
-        private static void SetPresentation(BlueprintAbility ability, string key, string label, string price,
+        private static void SetPresentation(BlueprintAbility ability, string key, string price,
             string savingDc, Sprite icon, ICollection<Action> undo = null)
         {
             BlueprintUnitFactAccess.Resolve().Configure(ability,
-                LocalizationService.Create(key + ".Name", "Turn Undead (" + label + ")", undo),
+                LocalizationService.Create(key + ".Name", "Turn Undead", undo),
                 CreateDescription(key + ".Description", price, savingDc, undo), icon);
         }
 
@@ -1999,7 +2000,7 @@ namespace KingmakerGunslinger.TurnUndead
                 var inserted = new List<Action>();
                 try
                 {
-                    SetPresentation(ability, attemptKey, route.DisplayName, route.PoolText, savingDc, icon, inserted);
+                    SetPresentation(ability, attemptKey, route.PoolText, savingDc, icon, inserted);
                     foreach (var undo in inserted) route.UndoText.Add(undo);
                     return;
                 }
@@ -2016,9 +2017,9 @@ namespace KingmakerGunslinger.TurnUndead
         private static LocalizedString CreateDescription(string key, string price, string savingDc, ICollection<Action> undo = null)
         {
             return LocalizationService.Create(key,
-                "As a standard action, spend " + price +
-                " to turn undead within 30 feet for 1 minute. Each affected undead can attempt a Will save against " +
-                savingDc + ". Selective Channel limits the burst to enemy undead. Intelligent undead repeat the save each round. Turning has no healing or damage effect.",
+                "Spend " + price + ". Undead within 30 feet must succeed at a Will save against " +
+                savingDc + " or flee for 1 minute. Intelligent undead can save again each round to end the effect. " +
+                "With Selective Channel, only enemy undead are affected. This ability deals no damage and restores no hit points.",
                 undo);
         }
 
