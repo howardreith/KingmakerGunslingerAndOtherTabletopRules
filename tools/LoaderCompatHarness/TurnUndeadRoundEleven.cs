@@ -149,6 +149,9 @@ namespace KmgLoaderCompatHarness
                 case "provider-v27-unlisted-fresh-independent-read":
                 case "provider-v27-unlisted-original-only-pair":
                 case "provider-v27-unlisted-pair-with-unowned-public":
+                case "provider-v28-unlisted-third-pin-ambiguous-read":
+                case "provider-v28-unlisted-third-pin-permissions-write":
+                case "provider-v28-unlisted-third-pin-swapped-read":
                     InstallRoundElevenPair(__instance);
                     break;
                 case "provider-v11-extra-write":
@@ -349,6 +352,9 @@ namespace KmgLoaderCompatHarness
                 case "provider-v25-unlisted-retired-slot-spare-root-read":
                 case "provider-v26-unlisted-retired-third-public-read":
                 case "provider-v27-unlisted-retired-both-public":
+                case "provider-v28-unlisted-third-pin-ambiguous-read":
+                case "provider-v28-unlisted-third-pin-permissions-write":
+                case "provider-v28-unlisted-third-pin-swapped-read":
                     return "provider-v24-unlisted-third-pin-read";
                 case "provider-v25-unlisted-direct-only-verified-pair-read":
                     return "provider-v24-unlisted-direct-only-dormant-read";
@@ -824,6 +830,9 @@ namespace KmgLoaderCompatHarness
                 case "provider-v27-unlisted-fresh-independent-read": return ReadFreshIndependentChannels();
                 case "provider-v27-unlisted-original-only-pair":
                 case "provider-v27-unlisted-pair-with-unowned-public": return ObserveUnaffectedOriginalPair();
+                case "provider-v28-unlisted-third-pin-ambiguous-read": return ReadAmbiguousThirdPin(swapped: false);
+                case "provider-v28-unlisted-third-pin-permissions-write": return WriteSwappedThirdPinPermissions();
+                case "provider-v28-unlisted-third-pin-swapped-read": return ReadAmbiguousThirdPin(swapped: true);
                 default: return RoundEightProvider();
             }
         }

@@ -492,14 +492,14 @@ namespace KingmakerGunslinger.TurnUndead
     // native grants and matching feat-granted direct before associating its roles.
     internal sealed class TurnUndeadArchivedPair
     {
-        // Dormant is only an inference result: native evidence of an older shared
-        // heal menu whose harm donor was not owned. Each load resolves it again.
+        // Dormant is only an inference result: saved evidence of an older shared
+        // heal menu without saved native ownership of its harm root. When that
+        // evidence is unique it is recognized with wrapper scope.
         internal enum Access { None, Wrapper, Capability, Dormant }
 
         private sealed class Recognition
         {
             internal Access Scope;
-            internal bool DormantCandidate;
         }
 
         private readonly ConditionalWeakTable<UnitDescriptor, Recognition> _owners =
@@ -554,16 +554,6 @@ namespace KingmakerGunslinger.TurnUndead
         internal void Recognize(UnitDescriptor owner, Access scope) =>
             _owners.GetValue(owner, _ => new Recognition()).Scope = scope;
 
-        internal bool IsDormantCandidate(UnitDescriptor owner) =>
-            owner != null && _owners.TryGetValue(owner, out var value) && value.DormantCandidate;
-
-        // The saved native evidence is fixed; current acquirability is not.
-        // Re-resolve it on every load rather than persisting either outcome.
-        internal Access ResolveDormant(UnitDescriptor owner)
-        {
-            _owners.GetValue(owner, _ => new Recognition()).DormantCandidate = true;
-            return CanAcquireHarm(owner) ? Access.None : Access.Wrapper;
-        }
 
         internal bool? ReadPreviousMarker(Fact feat) => ReadField(feat, StateKey, "Preserved") as bool?;
 
@@ -585,16 +575,10 @@ namespace KingmakerGunslinger.TurnUndead
                     .OfType<Ability>()).Where(ability => ability.SourceItem == null && abilities.Contains(ability)).ToArray();
             if (!saved.Any(ability => ability.Blueprint == HealOrigin)) return Access.None;
             if (saved.Any(ability => ability.Blueprint == HarmOrigin)) return Access.Capability;
-            // An older shared menu can survive only while this owner has no usable
-            // acquisition of its harm donor; ResolveDormant decides that per load.
+            // Identity is decided from saved evidence only. Current permissions or
+            // availability never choose between competing historical counterparts.
             return Access.Dormant;
         }
-
-        // Read before native PostLoad replaces granted facts: the owned source
-        // and declared requirements decide whether a live acquisition exists.
-        private bool CanAcquireHarm(UnitDescriptor owner) => !HarmRoute.ArchivedOnly &&
-            HarmRoute.Representations.Any(path => path.Donor == Harm && path.RequiredFacts.All(owner.HasFact) &&
-                owner.GetFact(path.Source) is Fact grant && grant.SourceItem == null);
 
         private static readonly FieldInfo SavedComponents = AccessTools.Field(typeof(Fact), "m_ComponentsData");
 
@@ -659,8 +643,10 @@ namespace KingmakerGunslinger.TurnUndead
             var recognized = pairs.ToArray();
             CapabilityPairs = WriteKeys(CapabilityPairs, recognized.Where(pair =>
                 pair.RecognizedScope(owner) == TurnUndeadArchivedPair.Access.Capability));
-            // WrapperPairs records dormant candidates, whatever this load resolved.
-            WrapperPairs = WriteKeys(WrapperPairs, recognized.Where(pair => pair.IsDormantCandidate(owner)));
+            // Only a uniquely identified association is persisted. An ambiguous
+            // candidate is never trusted on a later load or after a permission change.
+            WrapperPairs = WriteKeys(WrapperPairs, recognized.Where(pair =>
+                pair.RecognizedScope(owner) == TurnUndeadArchivedPair.Access.Wrapper));
         }
 
         private static string WriteKeys(string previous, IEnumerable<TurnUndeadArchivedPair> pairs) =>
@@ -702,7 +688,7 @@ namespace KingmakerGunslinger.TurnUndead
                     {
                         if (!Equals(format, TurnUndeadArchiveState.CurrentFormat)) return TurnUndeadArchivedPair.Access.None;
                         if (capabilities.Contains(pair.StateKey)) return TurnUndeadArchivedPair.Access.Capability;
-                        return wrappers.Contains(pair.StateKey) ? TurnUndeadArchivedPair.Access.Dormant
+                        return wrappers.Contains(pair.StateKey) ? TurnUndeadArchivedPair.Access.Wrapper
                             : TurnUndeadArchivedPair.Access.None;
                     }
                     var previous = pair.ReadPreviousMarker(feat);
@@ -711,13 +697,9 @@ namespace KingmakerGunslinger.TurnUndead
                     return pair.InferOldScope(__instance, feat, abilities);
                 }
 
-                TurnUndeadArchivedPair.Access Resolve(TurnUndeadArchivedPair pair)
-                {
-                    var scope = ReadScope(pair);
-                    return scope == TurnUndeadArchivedPair.Access.Dormant ? pair.ResolveDormant(__instance) : scope;
-                }
-
-                var witnessed = set.ArchivedPairs.Select(pair => (Pair: pair, Scope: Resolve(pair)))
+                // Every candidate with saved evidence takes part in the uniqueness
+                // decision before any scope is granted.
+                var witnessed = set.ArchivedPairs.Select(pair => (Pair: pair, Scope: ReadScope(pair)))
                     .Where(entry => entry.Scope != TurnUndeadArchivedPair.Access.None).ToArray();
                 foreach (var entry in witnessed)
                 {
@@ -726,10 +708,19 @@ namespace KingmakerGunslinger.TurnUndead
                     // wrappers. Only a different counterpart makes it ambiguous.
                     if (witnessed.Where(other => other.Pair.Pool == pair.Pool &&
                             (other.Pair.Harm == pair.Harm || other.Pair.Heal == pair.Heal))
-                        .Select(other => (other.Pair.Harm, other.Pair.Heal)).Distinct().Count() != 1) continue;
-                    pair.Recognize(__instance, entry.Scope);
+                        .Select(other => (other.Pair.Harm, other.Pair.Heal)).Distinct().Count() != 1)
+                    {
+                        // The old action keeps its identity but stays unavailable; the
+                        // current Turn actions are offered through the normal menu.
+                        TurnUndeadDiagnostics.Info("provider.archived-pair-ambiguous", "harm=" + pair.Harm.AssetGuid +
+                            ";heal=" + pair.Heal.AssetGuid + ";pool=" + pair.Pool.AssetGuid + ";evidence=" + entry.Scope);
+                        continue;
+                    }
+                    var scope = entry.Scope == TurnUndeadArchivedPair.Access.Dormant
+                        ? TurnUndeadArchivedPair.Access.Wrapper : entry.Scope;
+                    pair.Recognize(__instance, scope);
                     TurnUndeadDiagnostics.Info("provider.archived-pair-restored", "harm=" + pair.Harm.AssetGuid +
-                        ";heal=" + pair.Heal.AssetGuid + ";pool=" + pair.Pool.AssetGuid + ";scope=" + entry.Scope);
+                        ";heal=" + pair.Heal.AssetGuid + ";pool=" + pair.Pool.AssetGuid + ";scope=" + scope);
                 }
             }
             catch (Exception exception)
