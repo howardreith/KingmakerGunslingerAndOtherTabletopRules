@@ -1,3 +1,9 @@
+## 0.0.201 - Visible buff icons and summoned-creature model refinements
+
+- Six buffs that showed blank portrait icons now have them: Deadeye Armed, Falling Petal and the four Bleeding Wound effects.
+- Summoned Kyton, Lillend and Bearded Devil models are refined (seated face, fuller wing vanes, raised glaive while walking). Giant ants keep their existing stance.
+- All 7,946 released blueprint identities are preserved. See [release notes](docs/RELEASE-NOTES-0.0.201.md).
+
 ## 0.0.200 - Turn Undead for acquired positive channels
 
 - Turn Undead now qualifies through any genuine acquired positive channel, including Oracle revelations, archetypes, spirits and other mods. Each action uses its channel's own pool, cost, permission and DC.
