@@ -1,0 +1,300 @@
+{
+  "sessionId": "20261201T115943Z-umm-0.31.1-tabletop-s4-kyton-daylight-idle",
+  "loaderProfile": "umm-0.31.1",
+  "candidateZipSha256": "ec1011077ac53355e193c1cf7c93d6cb0328b3815183eab3520fc7017994ce17",
+  "candidateDllSha256": "4348a8d11c50697f1e62dd8bdf2ed0e51885fecc30c5ba7eb699a353aefe1c2a",
+  "candidateVersion": "0.0.199",
+  "git": "43bd9c528b52b53714ae8f773fbd07e491fbdb29",
+  "status": "PASS",
+  "runtimeLease": "runtime-20261201T115951Z-478ae3a74a4d48debf51665428a68885",
+  "scenarioPassed": true,
+  "transactionSucceeded": true,
+  "registryRestored": true,
+  "ownerSavesUnchanged": true,
+  "ownerInstallUnchanged": true,
+  "hostConflict": null,
+  "sessionSummarySha256": "8cfc025022a3fb294f8d20f3a1380b7ce411887ad71b2abf584854e171af3a30",
+  "launches": [
+    {
+      "label": "01-kyton-daylight-idle",
+      "seconds": 91,
+      "files": {
+        "product/runtime-result.json": "cf3b61fc6f7b97d879a62c8cc6d94294841018d45ba85072c786be43947d4f90",
+        "product/expanded-summoning-native-profile.json": "991446c4326b7f1f5fcf814c6410edcccbb5e39d87e6d9a01b2378a23159c959",
+        "product/kyton-s4-daylight-idle.json": "1cc20e5b56302df9f23400b214f0a6b0ea8f9001e97e8a560d017246a83e082d",
+        "product/kyton-s4-daylight-idle-6s.png": "af9be34c685ddee1e7560a98cb5ba3d928e150192c87459b3e3edc9315ad0d2e",
+        "product/kyton-s4-daylight-idle-7s.png": "53553f1edaf6720643fc54cc66f99d2d195049a13837dd977163c4dd8205b908",
+        "product/kyton-s4-daylight-idle-8s.png": "24e577b9837943f4a59df0d6cb2926afb345fccedb6d0781a1aecd2056754dbc",
+        "harness/harness-result.json": "747ba0b63ff0e65d63afe692ad4862c8259170ab56e46f38067495d6152e7826",
+        "harness/loader-identity.json": "b85cf4167bcb6ac54ce6d065a026e1323d69905d2ad0fb142e55fd855e228a25",
+        "product-request.json": "d7dc3b0abf53de8ecd8a37dcb4c6c566c7016a376eef4ad002c21d502a34f4f8",
+        "launch-summary.json": "1e3a7eb24d7149c09ea2cb6cdc19bc3e106f1398fc7161ed6ed8c290b48a1139",
+        "runtime-loaded-build-identity.json": "beb346faaf9ef904fdee6e8959a846f8e7e9a4e7e4dd35ce1805dea3a3b21f70"
+      },
+      "assertionCounts": {
+        "PASS": 9
+      },
+      "failedAssertions": [],
+      "gameVersion": "2.1.7b",
+      "scenario": "disposable-expanded-summoning-sprint32-native-review",
+      "loadedIdentities": {
+        "unityModManager": {
+          "version": "0.31.1.0",
+          "sha256": "2e038ff23ab01d538dfef792096e1f5c04802d1edac3660db20d0d54c167c2c4"
+        },
+        "harmony12": {
+          "version": "1.2.0.1",
+          "sha256": "aa1cd48317254985d8b700cc74953477d1b40c3022ce9aa4c95ed2b8327e1292"
+        }
+      },
+      "activeMods": [
+        {
+          "id": "KingmakerGunslinger",
+          "version": "0.0.199",
+          "dllSha256": "4348a8d11c50697f1e62dd8bdf2ed0e51885fecc30c5ba7eb699a353aefe1c2a"
+        },
+        {
+          "id": "KmgLoaderCompatHarness",
+          "version": "0.1.0",
+          "dllSha256": "b4677b22eb07a2d26484b1b75ab691d96f416ef7a7701430f41ac87bbacedbd0"
+        }
+      ],
+      "request": {
+        "scenario": "disposable-expanded-summoning-sprint32-native-review",
+        "parameters": {
+          "reviewPhase": "tabletop-s4-kyton-daylight-idle"
+        },
+        "exitAfterCompletion": true
+      },
+      "assertionStatuses": {
+        "sprint32-tabletop-s4-kyton-daylight-idle-group-quiet-anchor": "PASS",
+        "sprint32-cleanup2-native-default-admission-tabletop-s4-kyton-daylight-idle": "PASS",
+        "sprint32-cleanup2-native-default-enter-tabletop-s4-kyton-daylight-idle": "PASS",
+        "sprint32-kyton-s4-daylight-idle-6s": "PASS",
+        "sprint32-kyton-s4-daylight-idle-7s": "PASS",
+        "sprint32-kyton-s4-daylight-idle-8s": "PASS",
+        "sprint32-cleanup2-native-default-restored-tabletop-s4-kyton-daylight-idle": "PASS",
+        "sprint32-fixture-restored": "PASS",
+        "expanded-summoning-native-profile-restored": "PASS"
+      },
+      "exceptions": {},
+      "profile": {
+        "admission": {
+          "scenario": "disposable-expanded-summoning-sprint32-native-review",
+          "phase": "tabletop-s4-kyton-daylight-idle",
+          "parameters": 1,
+          "parameterScope": true,
+          "automaticExit": true,
+          "worldUnits": 0,
+          "partyCharacters": 0,
+          "crossSceneEntities": 0,
+          "loadedArea": false,
+          "mainCharacter": false,
+          "importSave": false,
+          "pendingNewGameUnit": false,
+          "idleSubscribedMenu": true
+        },
+        "areaGuid": "ead426a6c23d39548a670ee515d77df4",
+        "entryGuid": "9092006db68574847ba3c2ac558a1d25",
+        "actualArea": "ead426a6c23d39548a670ee515d77df4",
+        "nativeMode": "Default",
+        "emptyWorldRestored": true,
+        "blockedSaveOrLoadAttempts": 0,
+        "guardRemoved": true,
+        "sceneObserverRemoved": true
+      },
+      "daylightIdle": {
+        "phase": "tabletop-s4-kyton-daylight-idle",
+        "area": "ead426a6c23d39548a670ee515d77df4",
+        "frames": [
+          {
+            "sampleSeconds": 6,
+            "actualSeconds": 6.25647736,
+            "frame": 4337,
+            "mesh": "KMG_kyton-chain-devil_Original",
+            "visible": true,
+            "idle": true,
+            "position": [
+              18.747345,
+              -5.912348,
+              21.9154739
+            ],
+            "facing": [
+              0.9063078,
+              0.0,
+              0.4226182
+            ],
+            "nativeHeading": 65.0,
+            "positionGap": 0.0,
+            "headingGap": 0.0,
+            "commandsEmpty": true,
+            "movementSpeed": 0.0,
+            "rootScale": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "dissolve": 0.0,
+            "cameraPosition": [
+              38.68524,
+              20.3704338,
+              41.8533478
+            ],
+            "cameraForward": [
+              -0.517244339,
+              -0.681848168,
+              -0.5172436
+            ],
+            "cameraFieldOfView": 22.0,
+            "capture": "png=kyton-s4-daylight-idle-6s.png;bytes=3687468;viewport=0.5,0.5;inFrame=true;screenFade=0;luma=65.1;screenLit=true;rendererEnabled=true;faderVisible=true;mesh=KMG_kyton-chain-devil_Original;dissolve=0/listed=true;intact=true;material=PF/StandardDynamic[_TintColor,_MainTex,_DissolveColor,_Dissolve,_Metallic];visual=visual:attached",
+            "predicate": "kyton-s4-daylight-idle-6s",
+            "passed": true,
+            "runId": "lc-20261201T115943Z-umm-0.31.1-tabletop-s4-kyton-daylight-idle-01-kyton-daylight-idle"
+          },
+          {
+            "sampleSeconds": 7,
+            "actualSeconds": 7.235222,
+            "frame": 4362,
+            "mesh": "KMG_kyton-chain-devil_Original",
+            "visible": true,
+            "idle": true,
+            "position": [
+              18.747345,
+              -5.912348,
+              21.9154739
+            ],
+            "facing": [
+              0.9063078,
+              0.0,
+              0.4226182
+            ],
+            "nativeHeading": 65.0,
+            "positionGap": 0.0,
+            "headingGap": 0.0,
+            "commandsEmpty": true,
+            "movementSpeed": 0.0,
+            "rootScale": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "dissolve": 0.0,
+            "cameraPosition": [
+              38.685257,
+              20.3704357,
+              41.853363
+            ],
+            "cameraForward": [
+              -0.517244458,
+              -0.681848,
+              -0.517244
+            ],
+            "cameraFieldOfView": 22.0,
+            "capture": "png=kyton-s4-daylight-idle-7s.png;bytes=3687468;viewport=0.5,0.5;inFrame=true;screenFade=0;luma=65.2;screenLit=true;rendererEnabled=true;faderVisible=true;mesh=KMG_kyton-chain-devil_Original;dissolve=0/listed=true;intact=true;material=PF/StandardDynamic[_TintColor,_MainTex,_DissolveColor,_Dissolve,_Metallic];visual=visual:attached",
+            "predicate": "kyton-s4-daylight-idle-7s",
+            "passed": true,
+            "runId": "lc-20261201T115943Z-umm-0.31.1-tabletop-s4-kyton-daylight-idle-01-kyton-daylight-idle"
+          },
+          {
+            "sampleSeconds": 8,
+            "actualSeconds": 8.245552,
+            "frame": 4392,
+            "mesh": "KMG_kyton-chain-devil_Original",
+            "visible": true,
+            "idle": true,
+            "position": [
+              18.747345,
+              -5.912348,
+              21.9154739
+            ],
+            "facing": [
+              0.9063078,
+              0.0,
+              0.4226182
+            ],
+            "nativeHeading": 65.0,
+            "positionGap": 0.0,
+            "headingGap": 0.0,
+            "commandsEmpty": true,
+            "movementSpeed": 0.0,
+            "rootScale": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "dissolve": 0.0,
+            "cameraPosition": [
+              38.685257,
+              20.3704338,
+              41.853363
+            ],
+            "cameraForward": [
+              -0.5172445,
+              -0.6818479,
+              -0.5172439
+            ],
+            "cameraFieldOfView": 22.0,
+            "capture": "png=kyton-s4-daylight-idle-8s.png;bytes=3687468;viewport=0.5,0.5;inFrame=true;screenFade=0;luma=65.1;screenLit=true;rendererEnabled=true;faderVisible=true;mesh=KMG_kyton-chain-devil_Original;dissolve=0/listed=true;intact=true;material=PF/StandardDynamic[_TintColor,_MainTex,_DissolveColor,_Dissolve,_Metallic];visual=visual:attached",
+            "predicate": "kyton-s4-daylight-idle-8s",
+            "passed": true,
+            "runId": "lc-20261201T115943Z-umm-0.31.1-tabletop-s4-kyton-daylight-idle-01-kyton-daylight-idle"
+          }
+        ],
+        "placement": {
+          "nativeSpawn": [
+            26.1886368,
+            -6.33212566,
+            20.5771
+          ],
+          "surveyedTrailOrigin": [
+            18.747345,
+            -5.912348,
+            21.9154739
+          ],
+          "target": [
+            18.747345,
+            -5.912348,
+            21.9154739
+          ],
+          "immediatePosition": [
+            18.747345,
+            -5.912348,
+            21.9154739
+          ],
+          "targetHeading": 65.0,
+          "immediateHeading": 65.0,
+          "support": {
+            "graphSupport": [
+              18.747345,
+              -5.912348,
+              21.9154739
+            ],
+            "nativeGroundRoot": [
+              18.747345,
+              -5.912348,
+              21.9154739
+            ],
+            "groundHit": [
+              18.747345,
+              -5.912348,
+              21.9154739
+            ],
+            "groundHitNormal": [
+              0.0227742437,
+              0.9972848,
+              -0.07003066
+            ],
+            "collider": "oleg_trading_post_3_4",
+            "colliderInstance": 1188122,
+            "nativeRayOriginUp": 1.0,
+            "nativeRayRange": 100.0,
+            "nativeGroundMask": 2097409,
+            "nativeFlyHeight": 0.0,
+            "contract": "Read-only standing ForcePlaceAboveGround06001848 ray sequence; placement endpoints separately confirmed against actual Translocate output."
+          }
+        }
+      },
+      "loadedBuildIdentitySha256": "beb346faaf9ef904fdee6e8959a846f8e7e9a4e7e4dd35ce1805dea3a3b21f70"
+    }
+  ]
+}

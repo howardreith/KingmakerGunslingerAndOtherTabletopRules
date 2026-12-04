@@ -1,0 +1,181 @@
+{
+    "session":  "20261201T090348Z-owner-0.33.0-tabletop-s4-ant-foot-support-r04",
+    "rawTraceSha256":  "1f06323bdefb055d3e6876e63709b39917ce5cc39bcfc412de67138d25468b21",
+    "recordedFrame":  68,
+    "unityFrame":  711,
+    "wallCandidate":  {
+                          "name":  "L_Foot1",
+                          "vertex":  829,
+                          "tarsus":  [
+                                         5.41619062,
+                                         -5.724754,
+                                         -12.3904524
+                                     ],
+                          "footBone":  [
+                                           5.65943527,
+                                           -5.486518,
+                                           -12.2605982
+                                       ],
+                          "parent":  [
+                                         5.23393536,
+                                         -5.079006,
+                                         -12.6645937
+                                     ],
+                          "lateralFromRoot":  -0.8199266,
+                          "heightAboveGround":  -0.250938416,
+                          "ground":  {
+                                         "graphSupport":  [
+                                                              5.41619062,
+                                                              -6.00000238,
+                                                              -12.3904524
+                                                          ],
+                                         "nativeGroundRoot":  [
+                                                                  5.41619062,
+                                                                  -5.47381544,
+                                                                  -12.3904524
+                                                              ],
+                                         "groundHit":  [
+                                                           5.41619,
+                                                           -5.47381544,
+                                                           -12.3904514
+                                                       ],
+                                         "groundHitNormal":  [
+                                                                 0.0,
+                                                                 1.0,
+                                                                 0.0
+                                                             ],
+                                         "collider":  "palace_wall_01_03:palace_wall_01_03 18",
+                                         "colliderInstance":  1239308,
+                                         "nativeRayOriginUp":  1.0,
+                                         "nativeRayRange":  100.0,
+                                         "nativeGroundMask":  2097409,
+                                         "nativeFlyHeight":  0.0,
+                                         "contract":  "Read-only standing ForcePlaceAboveGround06001848 ray sequence; placement endpoints separately confirmed against actual Translocate output."
+                                     },
+                          "supportVertex":  835,
+                          "supportPoint":  [
+                                               5.42179346,
+                                               -5.72920132,
+                                               -12.404644
+                                           ],
+                          "supportLateralFromRoot":  -0.8167815,
+                          "supportHeightAboveGround":  -0.255385876,
+                          "supportGround":  {
+                                                "graphSupport":  [
+                                                                     5.42179346,
+                                                                     -6.00000238,
+                                                                     -12.404644
+                                                                 ],
+                                                "nativeGroundRoot":  [
+                                                                         5.42179346,
+                                                                         -5.47381544,
+                                                                         -12.404644
+                                                                     ],
+                                                "groundHit":  [
+                                                                  5.421793,
+                                                                  -5.47381544,
+                                                                  -12.404644
+                                                              ],
+                                                "groundHitNormal":  [
+                                                                        0.0,
+                                                                        1.0,
+                                                                        0.0
+                                                                    ],
+                                                "collider":  "palace_wall_01_03:palace_wall_01_03 18",
+                                                "colliderInstance":  1239308,
+                                                "nativeRayOriginUp":  1.0,
+                                                "nativeRayRange":  100.0,
+                                                "nativeGroundMask":  2097409,
+                                                "nativeFlyHeight":  0.0,
+                                                "contract":  "Read-only standing ForcePlaceAboveGround06001848 ray sequence; placement endpoints separately confirmed against actual Translocate output."
+                                            }
+                      },
+    "comparisonFoot":  {
+                           "name":  "L_Foot0",
+                           "vertex":  778,
+                           "tarsus":  [
+                                          5.51851273,
+                                          -5.838527,
+                                          -13.0868015
+                                      ],
+                           "footBone":  [
+                                            5.7357235,
+                                            -5.66691351,
+                                            -13.1172295
+                                        ],
+                           "parent":  [
+                                          5.335354,
+                                          -5.17841625,
+                                          -13.0358772
+                                      ],
+                           "lateralFromRoot":  -0.521579742,
+                           "heightAboveGround":  0.161475182,
+                           "ground":  {
+                                          "graphSupport":  [
+                                                               5.51851273,
+                                                               -6.00000238,
+                                                               -13.0868015
+                                                           ],
+                                          "nativeGroundRoot":  [
+                                                                   5.51851273,
+                                                                   -6.00000238,
+                                                                   -13.0868015
+                                                               ],
+                                          "groundHit":  [
+                                                            5.51851273,
+                                                            -6.00000238,
+                                                            -13.0868015
+                                                        ],
+                                          "groundHitNormal":  [
+                                                                  0.0,
+                                                                  1.0,
+                                                                  0.0
+                                                              ],
+                                          "collider":  "Jamandis_Manson_02",
+                                          "colliderInstance":  1239576,
+                                          "nativeRayOriginUp":  1.0,
+                                          "nativeRayRange":  100.0,
+                                          "nativeGroundMask":  2097409,
+                                          "nativeFlyHeight":  0.0,
+                                          "contract":  "Read-only standing ForcePlaceAboveGround06001848 ray sequence; placement endpoints separately confirmed against actual Translocate output."
+                                      },
+                           "supportVertex":  774,
+                           "supportPoint":  [
+                                                5.50573874,
+                                                -5.848604,
+                                                -13.0813684
+                                            ],
+                           "supportLateralFromRoot":  -0.5139142,
+                           "supportHeightAboveGround":  0.151398182,
+                           "supportGround":  {
+                                                 "graphSupport":  [
+                                                                      5.50573874,
+                                                                      -6.00000238,
+                                                                      -13.0813684
+                                                                  ],
+                                                 "nativeGroundRoot":  [
+                                                                          5.50573874,
+                                                                          -6.00000238,
+                                                                          -13.0813684
+                                                                      ],
+                                                 "groundHit":  [
+                                                                   5.505739,
+                                                                   -6.00000238,
+                                                                   -13.0813675
+                                                               ],
+                                                 "groundHitNormal":  [
+                                                                         0.0,
+                                                                         1.0,
+                                                                         0.0
+                                                                     ],
+                                                 "collider":  "Jamandis_Manson_02",
+                                                 "colliderInstance":  1239576,
+                                                 "nativeRayOriginUp":  1.0,
+                                                 "nativeRayRange":  100.0,
+                                                 "nativeGroundMask":  2097409,
+                                                 "nativeFlyHeight":  0.0,
+                                                 "contract":  "Read-only standing ForcePlaceAboveGround06001848 ray sequence; placement endpoints separately confirmed against actual Translocate output."
+                                             }
+                       },
+    "disposition":  "Superseded world conversion. The wall top is 0.526 m above the comparison surface and is a different collider; an upward normal alone is insufficient to claim walk-floor support."
+}

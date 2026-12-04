@@ -1,0 +1,28 @@
+{
+    "scale":  "1:1",
+    "crop":  [
+                 461,
+                 199,
+                 353,
+                 280
+             ],
+    "inputs":  [
+                   {
+                       "Sha256":  "962e23b06d29164507167037f04b1b38eef9392b4ff6f0ed57b48f69f8619c2e",
+                       "filename":  "s34-bearded-devil-move.png",
+                       "size":  [
+                                    1280,
+                                    720
+                                ]
+                   },
+                   {
+                       "Sha256":  "569e1dae67dffad24407a0d8e4a92a2011c38976dec3da601836a4769cba1796",
+                       "filename":  "s34-bearded-devil-move.png",
+                       "size":  [
+                                    1280,
+                                    720
+                                ]
+                   }
+               ],
+    "outputSha256":  "42ae83cc8fa06b9a0aadf208cf1ccae853ffdca7290bd86275ad505c64a8d3f1"
+}

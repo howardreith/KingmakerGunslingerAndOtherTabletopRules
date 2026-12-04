@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Security.Cryptography;
@@ -169,28 +170,68 @@ namespace KingmakerGunslinger.DomainTests
                 runtime.Contains("nativeTopLevelIconsPreserved") &&
                 runtime.Contains("rapidChoiceIconsExact"),
                 "Guarded runtime does not inspect native menus and Rapid Reload icons.");
-            foreach (string validator in new[] { "validate-build-output.ps1",
-                "validate-package.ps1" })
+            string looseOutput = File.ReadAllText(Path.Combine(root, "scripts", "validate-build-output.ps1"));
+            string package = File.ReadAllText(Path.Combine(root, "scripts", "validate-package.ps1"));
+            var packagedKeys = ReadPackageIconKeys(root);
+            Assertions.True(package.Contains("Get-KmgPackageIconKeys -IntegratedRecords $integratedIcons") &&
+                package.Contains("$expected += @($iconNames | ForEach-Object"),
+                "The package validator does not consume the shared icon inventory.");
+            foreach (string key in keys.Take(3))
             {
-                string source = File.ReadAllText(Path.Combine(root, "scripts", validator));
-                foreach (string key in keys.Take(3))
-                    Assertions.True(source.Contains("'" + key + "'"),
-                        validator + " does not require icon " + key);
-                int listStart = Math.Max(source.IndexOf("$requiredIcons",
-                    StringComparison.Ordinal), source.IndexOf("$iconNames",
-                    StringComparison.Ordinal));
-                int retiredCheck = source.IndexOf(
-                    "foreach ($name in @('firearm-monogram-rifle'",
-                    StringComparison.Ordinal);
-                Assertions.True(listStart >= 0 && retiredCheck > listStart &&
-                    source.Contains("Retired player-facing selector exists"),
-                    validator + " lacks the retired-selector package rejection.");
-                string requiredRegion = source.Substring(listStart,
-                    retiredCheck - listStart);
-                Assertions.False(requiredRegion.Contains("firearm-monogram-rifle") ||
-                    requiredRegion.Contains("firearm-monogram-revolver"),
-                    validator + " still requires a retired selector icon.");
+                Assertions.True(looseOutput.Contains("'" + key + "'"),
+                    "The build-output validator does not require icon " + key);
+                Assertions.True(packagedKeys.Contains(key),
+                    "The effective package inventory does not require icon " + key);
             }
+            foreach (string retired in new[] { "firearm-monogram-rifle", "firearm-monogram-revolver" })
+                Assertions.False(packagedKeys.Contains(retired),
+                    "The effective package inventory requires a retired selector icon: " + retired);
+            AssertRetiredSelectorsRejected(looseOutput, "$requiredIcons");
+            AssertRetiredSelectorsRejected(package, "$iconNames");
+        }
+
+        private static HashSet<string> ReadPackageIconKeys(string root)
+        {
+            const string command = "$ErrorActionPreference = 'Stop'; . ./scripts/IconCatalog.Common.ps1; " +
+                "$records = @(Get-KmgIntegratedIconRecords -RepositoryRoot (Get-Location).Path); " +
+                "Get-KmgPackageIconKeys -IntegratedRecords $records";
+            using (var shell = Process.Start(new ProcessStartInfo
+            {
+                FileName = "powershell.exe",
+                Arguments = "-NoProfile -NonInteractive -ExecutionPolicy Bypass -Command \"" + command + "\"",
+                WorkingDirectory = root,
+                UseShellExecute = false,
+                CreateNoWindow = true,
+                RedirectStandardOutput = true,
+                RedirectStandardError = true
+            }))
+            {
+                var output = shell.StandardOutput.ReadToEndAsync();
+                var errors = shell.StandardError.ReadToEndAsync();
+                if (!shell.WaitForExit(30000))
+                {
+                    shell.Kill();
+                    throw new InvalidOperationException("Reading the effective package icon inventory timed out.");
+                }
+                Assertions.Equal(0, shell.ExitCode, "The shared icon inventory failed: " + errors.GetAwaiter().GetResult());
+                return new HashSet<string>(output.GetAwaiter().GetResult()
+                    .Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries), StringComparer.Ordinal);
+            }
+        }
+
+        private static void AssertRetiredSelectorsRejected(string source, string listVariable)
+        {
+            int listStart = source.IndexOf(listVariable, StringComparison.Ordinal);
+            int retiredCheck = source.IndexOf(
+                "foreach ($name in @('firearm-monogram-rifle','firearm-monogram-revolver'))",
+                StringComparison.Ordinal);
+            Assertions.True(listStart >= 0 && retiredCheck > listStart &&
+                source.Contains("Retired player-facing selector exists"),
+                "The validator lacks the rejection for both retired selectors.");
+            string requiredRegion = source.Substring(listStart, retiredCheck - listStart);
+            Assertions.False(requiredRegion.Contains("firearm-monogram-rifle") ||
+                requiredRegion.Contains("firearm-monogram-revolver"),
+                "The validator explicitly requires a retired selector icon.");
         }
 
         internal static void RuntimeVisualEvidenceIsGuardedAndLive()

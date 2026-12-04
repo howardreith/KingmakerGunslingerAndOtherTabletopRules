@@ -1,0 +1,197 @@
+{
+    "scale":  "1:1",
+    "sourceCrop":  [
+                       552,
+                       670,
+                       615,
+                       410
+                   ],
+    "sourceFrame":  [
+                        1920,
+                        1080
+                    ],
+    "panels":  [
+                   {
+                       "panelSha256":  "9fb7651187b83543399796d6edb227d2c547a72ee7ce47919749bfed536bfc82",
+                       "inputs":  [
+                                      {
+                                          "sha256":  "42d956738308165b150a0ffe2949dec52905dc5580c7db694a3c79e0d771a749",
+                                          "filename":  "deadeye-armed-tooltip.png",
+                                          "stage":  "before",
+                                          "sessionId":  "20261201T061336Z-umm-0.31.1-tabletop-s4-buff-icons-baseline"
+                                      },
+                                      {
+                                          "sha256":  "9ebe60ac6166af94de448cb4023d9de62905d0a154fad8d693840e80fc9f6828",
+                                          "filename":  "deadeye-armed-tooltip.png",
+                                          "stage":  "after",
+                                          "sessionId":  "20261201T080430Z-umm-0.31.1-tabletop-s4-buff-icons-candidate"
+                                      }
+                                  ],
+                       "panel":  "deadeye-armed.png"
+                   },
+                   {
+                       "panelSha256":  "50f142b916bc3dbc9fa7b3ab2aef3ccf744df358d74a659fdba1142e0a3c104f",
+                       "inputs":  [
+                                      {
+                                          "sha256":  "f6841b3a801f56ea4f603fb6739f534afec9ce18ea9884934573071b822f8f99",
+                                          "filename":  "bleeding-hp-tooltip.png",
+                                          "stage":  "before",
+                                          "sessionId":  "20261201T061336Z-umm-0.31.1-tabletop-s4-buff-icons-baseline"
+                                      },
+                                      {
+                                          "sha256":  "be1c1b15ff2e3da3a8ac9d2bcc0f90bbe6d2cbb16a174ad66f054849ce7646da",
+                                          "filename":  "bleeding-hp-tooltip.png",
+                                          "stage":  "after",
+                                          "sessionId":  "20261201T080430Z-umm-0.31.1-tabletop-s4-buff-icons-candidate"
+                                      }
+                                  ],
+                       "panel":  "bleeding-hp.png"
+                   },
+                   {
+                       "panelSha256":  "6208e231cd86f4db441999e2bf6561d0107345be7035245dbc32b9e08b0c8052",
+                       "inputs":  [
+                                      {
+                                          "sha256":  "3581bada561bf0b1c46ce6597c660c665db9d8c154859597bb3314ac2b785981",
+                                          "filename":  "bleeding-strength-tooltip.png",
+                                          "stage":  "before",
+                                          "sessionId":  "20261201T061336Z-umm-0.31.1-tabletop-s4-buff-icons-baseline"
+                                      },
+                                      {
+                                          "sha256":  "17c6c60de5864a7a32d33697aaecdc79ca0c6668e9dcfb5ef008e72598c94267",
+                                          "filename":  "bleeding-strength-tooltip.png",
+                                          "stage":  "after",
+                                          "sessionId":  "20261201T080430Z-umm-0.31.1-tabletop-s4-buff-icons-candidate"
+                                      }
+                                  ],
+                       "panel":  "bleeding-strength.png"
+                   },
+                   {
+                       "panelSha256":  "824278112c5239dd6f1364ad0039c83b7f0a683bcffb2aba0986dcce5fbab9a0",
+                       "inputs":  [
+                                      {
+                                          "sha256":  "8e28ea0a6f587fa0309d5eb49ba9ef4f7d7921daab2601b78e2f162c56ac0e9d",
+                                          "filename":  "bleeding-dexterity-tooltip.png",
+                                          "stage":  "before",
+                                          "sessionId":  "20261201T061336Z-umm-0.31.1-tabletop-s4-buff-icons-baseline"
+                                      },
+                                      {
+                                          "sha256":  "283fe8f5b9e2815bd2cbff9a0653999b05c46a72d6ba2d15dd108b2770a41e95",
+                                          "filename":  "bleeding-dexterity-tooltip.png",
+                                          "stage":  "after",
+                                          "sessionId":  "20261201T080430Z-umm-0.31.1-tabletop-s4-buff-icons-candidate"
+                                      }
+                                  ],
+                       "panel":  "bleeding-dexterity.png"
+                   },
+                   {
+                       "panelSha256":  "c0d3313f98d19cdbe41b2a44b6ea06dd81b3dad4ad355166ec79e86a1ee0210a",
+                       "inputs":  [
+                                      {
+                                          "sha256":  "f9c150d76f8e19ed10fef43bf6aca2e3d3925639c6e2b3153453ed25e316133d",
+                                          "filename":  "bleeding-constitution-tooltip.png",
+                                          "stage":  "before",
+                                          "sessionId":  "20261201T061336Z-umm-0.31.1-tabletop-s4-buff-icons-baseline"
+                                      },
+                                      {
+                                          "sha256":  "feada0429d9d44cc829de55c856d746d365fc0d24809481c43a4f35bfe593ff2",
+                                          "filename":  "bleeding-constitution-tooltip.png",
+                                          "stage":  "after",
+                                          "sessionId":  "20261201T080430Z-umm-0.31.1-tabletop-s4-buff-icons-candidate"
+                                      }
+                                  ],
+                       "panel":  "bleeding-constitution.png"
+                   },
+                   {
+                       "panelSha256":  "92034f25816e5874c241985eec261cd0dbf6efa422109e667e63aa0cdf270088",
+                       "inputs":  [
+                                      {
+                                          "sha256":  "19555201d5a624de8f5fd4308f59c173be76e22f356121c7227741f69fcd1226",
+                                          "filename":  "falling-petal-tooltip.png",
+                                          "stage":  "before",
+                                          "sessionId":  "20261201T061336Z-umm-0.31.1-tabletop-s4-buff-icons-baseline"
+                                      },
+                                      {
+                                          "sha256":  "b83c99625e1beeebb697c336dc2c0635dc55c66cb76cabd897cdb5d4152af218",
+                                          "filename":  "falling-petal-tooltip.png",
+                                          "stage":  "after",
+                                          "sessionId":  "20261201T080430Z-umm-0.31.1-tabletop-s4-buff-icons-candidate"
+                                      }
+                                  ],
+                       "panel":  "falling-petal.png"
+                   }
+               ],
+    "portraitSlots":  {
+                          "filename":  "portrait-slots.png",
+                          "sha256":  "0004385daa17469117bfb705d76a15af5292f49aae150a570cf4ff6c3d59eaa2",
+                          "scales":  [
+                                         "1:1",
+                                         "4:1 nearest neighbor"
+                                     ],
+                          "sourceCrop":  [
+                                             672,
+                                             951,
+                                             27,
+                                             27
+                                         ],
+                          "inputs":  [
+                                         {
+                                             "sessionId":  "20261201T061336Z-umm-0.31.1-tabletop-s4-buff-icons-baseline",
+                                             "files":  [
+                                                           {
+                                                               "filename":  "deadeye-armed-party-bar.png",
+                                                               "sha256":  "daab082b3eea05d2143d316794b7e1f38d4c8e98f78e6117f34f0e58e17b47a7"
+                                                           },
+                                                           {
+                                                               "filename":  "bleeding-hp-party-bar.png",
+                                                               "sha256":  "2ae240554f5c76ac5d65bdd7994837de68c0c0a2f78b34f0b9e4ff2aa2858fe1"
+                                                           },
+                                                           {
+                                                               "filename":  "bleeding-strength-party-bar.png",
+                                                               "sha256":  "e0d7bd4ec30fa5bf2fdf641500a7cf551e9129f6ad2b7e6906d8996b355b47c5"
+                                                           },
+                                                           {
+                                                               "filename":  "bleeding-dexterity-party-bar.png",
+                                                               "sha256":  "b8bd6590e2e124cdbf386c741500465168ebfcb0334c216f5aedfbd9de677703"
+                                                           },
+                                                           {
+                                                               "filename":  "bleeding-constitution-party-bar.png",
+                                                               "sha256":  "dc09fa34546607e32a1d62ef81a4ea08e078f8944d4613e880d0cb5680b85b83"
+                                                           },
+                                                           {
+                                                               "filename":  "falling-petal-party-bar.png",
+                                                               "sha256":  "c0a4bb7b46e3216de89f9bc0d96dc604b9f74f3ee0f5b2721b39ae0cd6888c96"
+                                                           }
+                                                       ]
+                                         },
+                                         {
+                                             "sessionId":  "20261201T080430Z-umm-0.31.1-tabletop-s4-buff-icons-candidate",
+                                             "files":  [
+                                                           {
+                                                               "filename":  "deadeye-armed-party-bar.png",
+                                                               "sha256":  "b5b12c9898f05db93bb74adae2c76f32df9a554cddf299419cbc52074b7cfede"
+                                                           },
+                                                           {
+                                                               "filename":  "bleeding-hp-party-bar.png",
+                                                               "sha256":  "53a1da0225d186171cb99691eb32d8c2af438be3a428bb0d7f6bc2001bf5366d"
+                                                           },
+                                                           {
+                                                               "filename":  "bleeding-strength-party-bar.png",
+                                                               "sha256":  "7b72aff87a9b3c161c3e3118585e249fb98c53d81cfc8291bb7d2d768560cea0"
+                                                           },
+                                                           {
+                                                               "filename":  "bleeding-dexterity-party-bar.png",
+                                                               "sha256":  "47edc14036607260335bf96389d40059e11692867d12f83de54b5443cecab8f9"
+                                                           },
+                                                           {
+                                                               "filename":  "bleeding-constitution-party-bar.png",
+                                                               "sha256":  "8dfc796a5976a5406570e24592570639cb63788ed6633ac020560c9933f83ac4"
+                                                           },
+                                                           {
+                                                               "filename":  "falling-petal-party-bar.png",
+                                                               "sha256":  "11a3893581abada4d33a1a7ccac70866ee7c7b5160186340371c8f9149b802cb"
+                                                           }
+                                                       ]
+                                         }
+                                     ]
+                      }
+}

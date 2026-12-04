@@ -1,0 +1,28 @@
+{
+    "scale":  "1:1",
+    "crop":  [
+                 516,
+                 215,
+                 282,
+                 245
+             ],
+    "inputs":  [
+                   {
+                       "Sha256":  "108128003d3b9e917322de665942374a6e869604f9cc83f78e6c630020492612",
+                       "filename":  "kyton-s4-daylight-idle-7s.png",
+                       "size":  [
+                                    1280,
+                                    720
+                                ]
+                   },
+                   {
+                       "Sha256":  "60730f0102656510a1951f6d38ed25e5e86bc31b612ac962a835e5b917ba63ed",
+                       "filename":  "kyton-s4-daylight-idle-7s.png",
+                       "size":  [
+                                    1280,
+                                    720
+                                ]
+                   }
+               ],
+    "outputSha256":  "7f6a3d1ae8d2bad4aefbf958bb86e1998fd8618e6032892082255fbedcf2cf43"
+}

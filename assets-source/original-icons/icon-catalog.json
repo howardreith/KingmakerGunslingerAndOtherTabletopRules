@@ -834,6 +834,18 @@
     }
   ],
   "currentArtSources": {
+    "sprint4-bleeding-wound-emblems": {
+      "source": "tools/icon-art/New-BleedingWoundEmblems.ps1",
+      "scope": "Original combat-emblem-64 vector compositions; no incorporated native reference pixels."
+    },
+    "sprint4-existing-deadeye": {
+      "source": "assets/game/icons/deadeye.png",
+      "scope": "Exact pre-existing project image; source pixels are protected."
+    },
+    "sprint4-existing-wakizashi": {
+      "source": "assets/game/icons/wakizashi.png",
+      "scope": "Exact pre-existing project image; source pixels are protected."
+    },
     "crocodilian-emblems": {
       "source": "tools/icon-art/New-CrocodilianEmblems.ps1",
       "scope": "Three original combat-emblem-64 concepts; native reference pixels are not included; owner visual review is nonblocking and not performed."
@@ -1515,6 +1527,126 @@
     }
   },
   "concepts": [
+    {
+      "key": "sprint4-deadeye-buff-share",
+      "name": "Deadeye Armed",
+      "family": "established-project-share",
+      "sharingReason": "The same armed shot as the existing Deadeye activation; share its exact reticle-and-firearm artwork.",
+      "exportProfile": "existing-runtime",
+      "technicalStatus": "Sprint 4 provisional assignment; current native evidence has separate provenance.",
+      "visualReview": {
+        "status": "HumanReview: NOT_PERFORMED_NONBLOCKING",
+        "reviewedExportSha256": null,
+        "evidence": null
+      },
+      "reviewGroup": "sprint4-visible-buffs"
+    },
+    {
+      "key": "bleeding-wound-hp",
+      "name": "Bleeding Wound — Hit Points",
+      "family": "combat-emblem",
+      "sharingReason": "Heart and pulse with the shared blood drop indicate recurring hit point bleed.",
+      "exportProfile": "combat-emblem-64",
+      "technicalStatus": "Sprint 4 provisional assignment; current native evidence has separate provenance.",
+      "visualReview": {
+        "status": "HumanReview: NOT_PERFORMED_NONBLOCKING",
+        "reviewedExportSha256": null,
+        "evidence": null
+      },
+      "reviewGroup": "sprint4-visible-buffs",
+      "assetAuthority": {
+        "manifest": "assets-source/original-icons/icon-overhaul-v2/production/production-manifest.json",
+        "key": "bleeding-wound-hp"
+      },
+      "runtimeExport": {
+        "path": "assets/game/icons/bleeding-wound-hp.png",
+        "installedPath": "assets/icons/bleeding-wound-hp.png",
+        "cacheKey": "bleeding-wound-hp"
+      }
+    },
+    {
+      "key": "bleeding-wound-strength",
+      "name": "Bleeding Wound — Strength",
+      "family": "combat-emblem",
+      "sharingReason": "Flexed arm with the shared blood drop indicates recurring Strength bleed.",
+      "exportProfile": "combat-emblem-64",
+      "technicalStatus": "Sprint 4 provisional assignment; current native evidence has separate provenance.",
+      "visualReview": {
+        "status": "HumanReview: NOT_PERFORMED_NONBLOCKING",
+        "reviewedExportSha256": null,
+        "evidence": null
+      },
+      "reviewGroup": "sprint4-visible-buffs",
+      "assetAuthority": {
+        "manifest": "assets-source/original-icons/icon-overhaul-v2/production/production-manifest.json",
+        "key": "bleeding-wound-strength"
+      },
+      "runtimeExport": {
+        "path": "assets/game/icons/bleeding-wound-strength.png",
+        "installedPath": "assets/icons/bleeding-wound-strength.png",
+        "cacheKey": "bleeding-wound-strength"
+      }
+    },
+    {
+      "key": "bleeding-wound-dexterity",
+      "name": "Bleeding Wound — Dexterity",
+      "family": "combat-emblem",
+      "sharingReason": "Low-profile laced boot with the shared blood drop indicates recurring Dexterity bleed.",
+      "exportProfile": "combat-emblem-64",
+      "technicalStatus": "Sprint 4 provisional assignment; current native evidence has separate provenance.",
+      "visualReview": {
+        "status": "HumanReview: NOT_PERFORMED_NONBLOCKING",
+        "reviewedExportSha256": null,
+        "evidence": null
+      },
+      "reviewGroup": "sprint4-visible-buffs",
+      "assetAuthority": {
+        "manifest": "assets-source/original-icons/icon-overhaul-v2/production/production-manifest.json",
+        "key": "bleeding-wound-dexterity"
+      },
+      "runtimeExport": {
+        "path": "assets/game/icons/bleeding-wound-dexterity.png",
+        "installedPath": "assets/icons/bleeding-wound-dexterity.png",
+        "cacheKey": "bleeding-wound-dexterity"
+      }
+    },
+    {
+      "key": "bleeding-wound-constitution",
+      "name": "Bleeding Wound — Constitution",
+      "family": "combat-emblem",
+      "sharingReason": "Upright ribcage with the shared blood drop indicates recurring Constitution bleed.",
+      "exportProfile": "combat-emblem-64",
+      "technicalStatus": "Sprint 4 provisional assignment; current native evidence has separate provenance.",
+      "visualReview": {
+        "status": "HumanReview: NOT_PERFORMED_NONBLOCKING",
+        "reviewedExportSha256": null,
+        "evidence": null
+      },
+      "reviewGroup": "sprint4-visible-buffs",
+      "assetAuthority": {
+        "manifest": "assets-source/original-icons/icon-overhaul-v2/production/production-manifest.json",
+        "key": "bleeding-wound-constitution"
+      },
+      "runtimeExport": {
+        "path": "assets/game/icons/bleeding-wound-constitution.png",
+        "installedPath": "assets/icons/bleeding-wound-constitution.png",
+        "cacheKey": "bleeding-wound-constitution"
+      }
+    },
+    {
+      "key": "sprint4-wakizashi-buff-share",
+      "name": "Falling Petal",
+      "family": "established-project-share",
+      "sharingReason": "The dodge bonus belongs to the exact equipped Falling Petal Wakizashi; share its existing weapon-family silhouette.",
+      "exportProfile": "existing-runtime",
+      "technicalStatus": "Sprint 4 provisional assignment; current native evidence has separate provenance.",
+      "visualReview": {
+        "status": "HumanReview: NOT_PERFORMED_NONBLOCKING",
+        "reviewedExportSha256": null,
+        "evidence": null
+      },
+      "reviewGroup": "sprint4-visible-buffs"
+    },
     {
       "key": "crocodilian-sprint",
       "name": "Crocodilian Sprint",
@@ -4687,6 +4819,84 @@
     }
   ],
   "consumers": [
+    {
+      "symbol": "KMG.Deeds.DeadeyeArmedBuff",
+      "guid": "88ca4220e3944b65b2b9fb3afea35b08",
+      "type": "BlueprintBuff",
+      "name": "Deadeye Armed",
+      "module": "Gunslinger",
+      "publication": "Exact owned visible effect; existing registration and publication paths.",
+      "surface": "visible buff slot and tooltip",
+      "currentArt": "sprint4-existing-deadeye",
+      "concept": "sprint4-deadeye-buff-share",
+      "disposition": "intentional-family-share",
+      "reason": "The same armed shot as the existing Deadeye activation; share its exact reticle-and-firearm artwork."
+    },
+    {
+      "symbol": "KMG.Deeds.BleedingWoundHitPointsBuff",
+      "guid": "7fcfa24d2dcb4044bc2fbe23a1937626",
+      "type": "BlueprintBuff",
+      "name": "Bleeding Wound — Hit Points",
+      "module": "Gunslinger",
+      "publication": "Exact owned visible effect; existing registration and publication paths.",
+      "surface": "visible buff slot and tooltip",
+      "currentArt": "sprint4-bleeding-wound-emblems",
+      "concept": "bleeding-wound-hp",
+      "disposition": "original-required",
+      "reason": "Heart and pulse with the shared blood drop indicate recurring hit point bleed."
+    },
+    {
+      "symbol": "KMG.Deeds.BleedingWoundStrengthBuff",
+      "guid": "fe07b11676904019b1471905708764eb",
+      "type": "BlueprintBuff",
+      "name": "Bleeding Wound — Strength",
+      "module": "Gunslinger",
+      "publication": "Exact owned visible effect; existing registration and publication paths.",
+      "surface": "visible buff slot and tooltip",
+      "currentArt": "sprint4-bleeding-wound-emblems",
+      "concept": "bleeding-wound-strength",
+      "disposition": "original-required",
+      "reason": "Flexed arm with the shared blood drop indicates recurring Strength bleed."
+    },
+    {
+      "symbol": "KMG.Deeds.BleedingWoundDexterityBuff",
+      "guid": "9252d6155b3e4c258cbc7a1e794b8a5a",
+      "type": "BlueprintBuff",
+      "name": "Bleeding Wound — Dexterity",
+      "module": "Gunslinger",
+      "publication": "Exact owned visible effect; existing registration and publication paths.",
+      "surface": "visible buff slot and tooltip",
+      "currentArt": "sprint4-bleeding-wound-emblems",
+      "concept": "bleeding-wound-dexterity",
+      "disposition": "original-required",
+      "reason": "Low-profile laced boot with the shared blood drop indicates recurring Dexterity bleed."
+    },
+    {
+      "symbol": "KMG.Deeds.BleedingWoundConstitutionBuff",
+      "guid": "de789d99a1a742b5a7ac3da9c666a804",
+      "type": "BlueprintBuff",
+      "name": "Bleeding Wound — Constitution",
+      "module": "Gunslinger",
+      "publication": "Exact owned visible effect; existing registration and publication paths.",
+      "surface": "visible buff slot and tooltip",
+      "currentArt": "sprint4-bleeding-wound-emblems",
+      "concept": "bleeding-wound-constitution",
+      "disposition": "original-required",
+      "reason": "Upright ribcage with the shared blood drop indicates recurring Constitution bleed."
+    },
+    {
+      "symbol": "KMG.EasternWeapons.Wakizashi.FallingPetal.ArmorClassBuff",
+      "guid": "921d9f64271d507c9ae00c74a405b937",
+      "type": "BlueprintBuff",
+      "name": "Falling Petal",
+      "module": "EasternWeapons",
+      "publication": "Exact owned visible effect; existing registration and publication paths.",
+      "surface": "visible buff slot and tooltip",
+      "currentArt": "sprint4-existing-wakizashi",
+      "concept": "sprint4-wakizashi-buff-share",
+      "disposition": "intentional-family-share",
+      "reason": "The dodge bonus belongs to the exact equipped Falling Petal Wakizashi; share its existing weapon-family silhouette."
+    },
     {
       "symbol": "KMG.Summoning.Special.Crocodile.CombatTraits",
       "guid": "a254feca264547ce9157b781c83de88c",
@@ -13541,6 +13751,21 @@
       "authorization": "Icon overhaul v2 mission section 7; exact cache extension / post-registration owned mapping and guarded read-only census. Entire remaining source must match baseline.",
       "authorizedFeatureEdits": [
         {
+          "before": "using KingmakerGunslinger.Acquisition;\nusing KingmakerGunslinger.Gunsmithing;\n",
+          "after": "using KingmakerGunslinger.Acquisition;\nusing KingmakerGunslinger.Deeds;\nusing KingmakerGunslinger.Gunsmithing;\n",
+          "authorization": "Sprint 4 NEW-04: the six visible buff consumers and their exact four new cache keys."
+        },
+        {
+          "before": "                \"weapon-focus-firearm\", \"deadeye\", \"gunslingers-dodge\",\n                \"firearm-monogram-pistol\", \"firearm-monogram-musket\",\n",
+          "after": "                \"weapon-focus-firearm\", \"deadeye\", \"gunslingers-dodge\",\n                \"bleeding-wound-hp\", \"bleeding-wound-strength\",\n                \"bleeding-wound-dexterity\", \"bleeding-wound-constitution\",\n                \"firearm-monogram-pistol\", \"firearm-monogram-musket\",\n",
+          "authorization": "Sprint 4 NEW-04: the six visible buff consumers and their exact four new cache keys."
+        },
+        {
+          "before": "            ApplyEasternWeapons(easternWeapons, items, factAccess);\n            ValidateDistinctSupplyIcons(ammunition, repairKit, supplies);\n",
+          "after": "            ApplyEasternWeapons(easternWeapons, items, factAccess);\n            // These are the registered recipients, including the hydration\n            // identities retained with either module's offerings disabled.\n            factAccess.SetIcon(gunslinger.Deadeye.ArmedBuff, Require(\"deadeye\"));\n            factAccess.SetIcon(gunslinger.BleedingWound.GetBleed(BleedingWoundKind.HitPoints), Require(\"bleeding-wound-hp\"));\n            factAccess.SetIcon(gunslinger.BleedingWound.GetBleed(BleedingWoundKind.Strength), Require(\"bleeding-wound-strength\"));\n            factAccess.SetIcon(gunslinger.BleedingWound.GetBleed(BleedingWoundKind.Dexterity), Require(\"bleeding-wound-dexterity\"));\n            factAccess.SetIcon(gunslinger.BleedingWound.GetBleed(BleedingWoundKind.Constitution), Require(\"bleeding-wound-constitution\"));\n            var fallingPetal = easternWeapons.Named.Require(EasternWeaponNamedKind.FallingPetal);\n            factAccess.SetIcon(easternWeapons.Named.Buffs.FallingPetal, fallingPetal.Item.Icon);\n            ValidateDistinctSupplyIcons(ammunition, repairKit, supplies);\n",
+          "authorization": "Sprint 4 NEW-04: the six visible buff consumers and their exact four new cache keys."
+        },
+        {
           "before": "                elvenBranchedSpears.Named.Buffs.Boughkeeper, spearIcon);\n            ApplyEasternWeapons(easternWeapons, items, factAccess);\n",
           "after": "                elvenBranchedSpears.Named.Buffs.Boughkeeper, spearIcon);\n            // So do the visible penalties the other named spears inflict.\n            factAccess.SetIcon(\n                elvenBranchedSpears.Named.Buffs.ThornPenalty, spearIcon);\n            factAccess.SetIcon(\n                elvenBranchedSpears.Named.Buffs.ViperPenalty, spearIcon);\n            factAccess.SetIcon(\n                elvenBranchedSpears.Named.Buffs.FirstPenalty, spearIcon);\n            ApplyEasternWeapons(easternWeapons, items, factAccess);\n",
           "authorization": "Owner direction 2026-11-15, named-spear penalty buff icons: three exact presentation assignments of the existing cached elven-branched-spear sprite to KMG.ElvenBranchedSpear.ThornstepSpeedPenaltyBuff (339e83672ea2116e55640d175fec0c84), KMG.ElvenBranchedSpear.VipersReachReflexPenaltyBuff (6ac410ab82b81915d64249a213e1815a) and KMG.ElvenBranchedSpear.FirstBranchSpeedPenaltyBuff (27d76fe829cc0234b7e120b19462848b) through the existing BlueprintUnitFactAccess.SetIcon. No new cache key, PNG, helper or other assignment. Listed first so it is reversed before the Boughkeeper hunk, whose record is unchanged."
@@ -13674,6 +13899,45 @@
   ],
   "artProductionStatus": "complete-main-scope-owner-approved-images",
   "runtimeMapping": {
+    "visibleBuffAssignments": [
+      {
+        "symbol": "KMG.Deeds.DeadeyeArmedBuff",
+        "target": "gunslinger.Deadeye.ArmedBuff",
+        "cacheKey": "deadeye",
+        "path": "assets/game/icons/deadeye.png"
+      },
+      {
+        "symbol": "KMG.Deeds.BleedingWoundHitPointsBuff",
+        "target": "gunslinger.BleedingWound.GetBleed(BleedingWoundKind.HitPoints)",
+        "cacheKey": "bleeding-wound-hp",
+        "path": "assets/game/icons/bleeding-wound-hp.png"
+      },
+      {
+        "symbol": "KMG.Deeds.BleedingWoundStrengthBuff",
+        "target": "gunslinger.BleedingWound.GetBleed(BleedingWoundKind.Strength)",
+        "cacheKey": "bleeding-wound-strength",
+        "path": "assets/game/icons/bleeding-wound-strength.png"
+      },
+      {
+        "symbol": "KMG.Deeds.BleedingWoundDexterityBuff",
+        "target": "gunslinger.BleedingWound.GetBleed(BleedingWoundKind.Dexterity)",
+        "cacheKey": "bleeding-wound-dexterity",
+        "path": "assets/game/icons/bleeding-wound-dexterity.png"
+      },
+      {
+        "symbol": "KMG.Deeds.BleedingWoundConstitutionBuff",
+        "target": "gunslinger.BleedingWound.GetBleed(BleedingWoundKind.Constitution)",
+        "cacheKey": "bleeding-wound-constitution",
+        "path": "assets/game/icons/bleeding-wound-constitution.png"
+      },
+      {
+        "symbol": "KMG.EasternWeapons.Wakizashi.FallingPetal.ArmorClassBuff",
+        "target": "easternWeapons.Named.Buffs.FallingPetal",
+        "sharedFrom": "KMG.EasternWeapons.Wakizashi.FallingPetal",
+        "cacheKey": "wakizashi",
+        "path": "assets/game/icons/wakizashi.png"
+      }
+    ],
     "source": "src/KingmakerGunslinger/Blueprints/OwnedIconAssignments.cs",
     "stage": "after existing registration/publication, immediately before BlueprintInitializationResult in InitializeCore",
     "paintedConceptCount": 105,

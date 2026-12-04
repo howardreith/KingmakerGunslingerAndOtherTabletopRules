@@ -1,0 +1,28 @@
+{
+    "scale":  "1:1",
+    "crop":  [
+                 508,
+                 212,
+                 350,
+                 305
+             ],
+    "inputs":  [
+                   {
+                       "Sha256":  "46a8b3982d0c14a00d1ff27916b102b585551e24ab92442329db5567bbcab61d",
+                       "filename":  "overhaul-lillend-azata-moving.png",
+                       "size":  [
+                                    1280,
+                                    720
+                                ]
+                   },
+                   {
+                       "Sha256":  "a692a17b886ecc6e8d703f46c4b39e8ee7ee91ab7865bd3d9a2c028702336c81",
+                       "filename":  "overhaul-lillend-azata-moving.png",
+                       "size":  [
+                                    1280,
+                                    720
+                                ]
+                   }
+               ],
+    "outputSha256":  "00f29d4fe849f321db8011bf3a2ac45fe2d9c5b0c6b580353b7472988c1f2efc"
+}

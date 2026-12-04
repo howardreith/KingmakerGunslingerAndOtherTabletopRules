@@ -1,0 +1,191 @@
+{
+  "sessionId": "20261201T073307Z-umm-0.31.1-tabletop-s4-summon-motion-candidate",
+  "loaderProfile": "umm-0.31.1",
+  "candidateZipSha256": "033082898d0e5976361fe3db47bcc8c976bf582d6dd0d3888f8aa83d68de720c",
+  "candidateDllSha256": "20c9844358c8c38dd53dd32bdbfcc75e8140df699bc0e0085b96d1725927d3de",
+  "candidateVersion": "0.0.199",
+  "git": "e777d6b0f9322431f973db086055fad85cf7e31d",
+  "status": "FAIL",
+  "runtimeLease": "runtime-20261201T073315Z-7dbc239909e74204bf922127f7b350dd",
+  "scenarioPassed": false,
+  "transactionSucceeded": true,
+  "registryRestored": true,
+  "ownerSavesUnchanged": true,
+  "ownerInstallUnchanged": true,
+  "hostConflict": null,
+  "sessionSummarySha256": "ff44ca2adf846af9e4e503414fea547f482bd0d398aa3948a744648b77812ff0",
+  "launches": [
+    {
+      "label": "01-summon-motion",
+      "seconds": 227,
+      "files": {
+        "product/runtime-result.json": "5ebea0c57d4c44d53ad8dc63b559f6652cb0946abc26ac860bb65e314bf4a905",
+        "product/expanded-summoning-native-profile.json": "07c81b994ac2c1496711cf0b56d20969866be60739b50e2ad60eaf6c919c7808",
+        "product/sprint34-infernal-bodies.json": "d81b7370ee6321d86dd949c9c4f374894fbce10e24317003707c991eee033352",
+        "product/s34-bearded-devil-body-0.png": "a523d2822041b93e96982f195c1e595e9a71b0ffea48d0d9e4db16441b92edcd",
+        "product/s34-bearded-devil-body-1.png": "8d35600009297c1242ce3912b13aa53537d8ce031a7ace2510044acdce7ac49a",
+        "product/s34-bearded-devil-contact-0-after-1.png": "68efaab8d990b038550c40cce7a7e3f2a77decf0ddd20035d524929afae45e34",
+        "product/s34-bearded-devil-contact-0-after-2.png": "8b62da336e95aba6ba7b71eb715fc5ebe51b66038bf21d0b2019492143d9168a",
+        "product/s34-bearded-devil-contact-0-after-3.png": "d7d3e72283e796c152872ef0d52e1a0b4b5e4f0b23b08dbb59cdf58528cbfce6",
+        "product/s34-bearded-devil-contact-0.png": "393baf81996c3af43e242b912bcf729811934998f6c0af1e1caa35023684b48e",
+        "product/s34-bearded-devil-contact-1-after-1.png": "0ac27b9fb29f2fbc586f565f5577dcb0135e46fc1f9065610f72cca58da940d3",
+        "product/s34-bearded-devil-contact-1-after-2.png": "5025b34f90ba878cb81a5db9320adb03fce677fa26119ab2a3905e91c91461e5",
+        "product/s34-bearded-devil-contact-1-after-3.png": "a9857b5fe8729ea224edc2a7a1803c3a3b1640649f90e3f0a30cbbd2c8db2540",
+        "product/s34-bearded-devil-contact-1.png": "07a5f655a8cc110b57bcef1b60e1eefd8d9bdee70eaf42527ee18c505f3a647f",
+        "product/s34-bearded-devil-contact-2-after-1.png": "a60aa8e8b0c2e2a2dc432b355dcb64db79f1bcb43ec60016a2f62d607ae22a7a",
+        "product/s34-bearded-devil-contact-2-after-2.png": "b6f7663ff3f389965cf3c16bc215fd9dd6131d20c8b7627ed6e011c593fdf2c3",
+        "product/s34-bearded-devil-contact-2-after-3.png": "54dad64926b3fd35a51ff4480de8a7b41bb07224df07b41cf2c0d4299f8c6ff3",
+        "product/s34-bearded-devil-contact-2.png": "681844a3123a7853e00d6c06c3bb5e36dcb45139a78dbe5f05b41ca265ac918e",
+        "product/s34-bearded-devil-contact-3-after-1.png": "255cb1d2b1292b297f24f907302f8c62bf99868871019200538cc7c62296b3d6",
+        "product/s34-bearded-devil-contact-3-after-2.png": "f3f9685fd1450126f9445a1e8f1d86af439696aef9302b59c3b371c99b949526",
+        "product/s34-bearded-devil-contact-3-after-3.png": "096529ce006ca0af197ef7d6ace27c7af0c0f2b5fbc28052042f746b0982d1ad",
+        "product/s34-bearded-devil-contact-3.png": "01d2dd1f0ab5164ff1aab156ea10f52877d3ce9b7eafa3187da91cfceae6f0a0",
+        "product/s34-bearded-devil-move.png": "aaeeb53132147468ed8ff44a509dadda8370f4780d234d1f2f9f3ef2c51a36c6",
+        "product/s34-kyton-chain-devil-body-0.png": "f850f8f8baa4a6b077e78b8b88b21b5461ef407d2ac447acdf12130da5acc70b",
+        "product/s34-kyton-chain-devil-body-1.png": "27032ab2d55dab7a8a737863ec9adc16915810889b9ade5770e4feb5b91b1bf0",
+        "product/s34-kyton-chain-devil-move.png": "1a4b32d1b1004c420d24844b73547e2b57b080dd0bfd85b0c34bf5a2a9d55253",
+        "harness/harness-result.json": "25d849f0de2725ac49edba60ce8c943b2dac6bc5e047683d3f82ac9e94f889c6",
+        "harness/loader-identity.json": "2fc4efcfd2d479e9ed02474d47a9c8dff9c3a54ac0f9d63f85a350f7410cb8da",
+        "runtime-loaded-build-identity.json": "38e61311dbb53659d73fa258d11a1cfdb564af85b9d8477ad7824e8b2c56ab90"
+      },
+      "assertionCounts": {
+        "PASS": 54,
+        "FAIL": 1
+      },
+      "failedAssertions": [
+        "sprint32-execution"
+      ],
+      "gameVersion": "2.1.7b",
+      "scenario": "disposable-expanded-summoning-sprint32-native-review",
+      "loadedIdentities": {
+        "unityModManager": {
+          "version": "0.31.1.0",
+          "sha256": "2e038ff23ab01d538dfef792096e1f5c04802d1edac3660db20d0d54c167c2c4"
+        },
+        "harmony12": {
+          "version": "1.2.0.1",
+          "sha256": "aa1cd48317254985d8b700cc74953477d1b40c3022ce9aa4c95ed2b8327e1292"
+        }
+      },
+      "activeMods": [
+        {
+          "id": "KingmakerGunslinger",
+          "version": "0.0.199",
+          "dllSha256": "20c9844358c8c38dd53dd32bdbfcc75e8140df699bc0e0085b96d1725927d3de"
+        },
+        {
+          "id": "KmgLoaderCompatHarness",
+          "version": "0.1.0",
+          "dllSha256": "b4677b22eb07a2d26484b1b75ab691d96f416ef7a7701430f41ac87bbacedbd0"
+        }
+      ],
+      "assertionStatuses": {
+        "sprint32-summon-overhaul-motion-group-quiet-anchor": "PASS",
+        "sprint32-sprint32-turn-hostile-faction": "PASS",
+        "sprint32-cleanup2-settled-summon-overhaul-motion-glabrezu": "PASS",
+        "sprint32-cleanup2-native-default-admission-summon-overhaul-motion": "PASS",
+        "sprint32-cleanup2-native-default-enter-summon-overhaul-motion": "PASS",
+        "sprint32-cleanup2-native-default-restored-summon-overhaul-motion": "PASS",
+        "sprint32-cleanup2-settled-summon-overhaul-motion-vrock": "PASS",
+        "sprint32-cleanup2-settled-summon-overhaul-motion-babau": "PASS",
+        "sprint32-cleanup2-settled-summon-overhaul-motion-hezrou": "PASS",
+        "sprint32-cleanup2-settled-summon-overhaul-motion-barbed-devil": "PASS",
+        "sprint32-cleanup2-settled-summon-overhaul-motion-bone-devil": "PASS",
+        "sprint32-cleanup2-settled-summon-overhaul-motion-lillend-azata": "PASS",
+        "sprint32-sprint34-body-bearded-devil-0": "PASS",
+        "sprint32-sprint34-body-bearded-devil-1": "PASS",
+        "sprint32-sprint34-private-pair-bearded-devil": "PASS",
+        "sprint32-sprint34-move-bearded-devil": "PASS",
+        "sprint32-sprint34-native-lane-KMG_Summoning_Unit_BeardedDevil-8": "PASS",
+        "sprint32-sprint34-native-contact-bearded-devil-False": "PASS",
+        "sprint32-sprint34-glaive-measured-contact": "PASS",
+        "sprint32-sprint34-native-lane-KMG_Summoning_Unit_BeardedDevil-3": "PASS",
+        "sprint32-sprint34-native-contact-bearded-devil-True": "PASS",
+        "sprint32-sprint34-beard-observed-condition": "PASS",
+        "sprint32-sprint34-body-cleanup-bearded-devil": "PASS",
+        "sprint32-sprint34-body-kyton-chain-devil-0": "PASS",
+        "sprint32-sprint34-body-kyton-chain-devil-1": "PASS",
+        "sprint32-sprint34-private-pair-kyton-chain-devil": "PASS",
+        "sprint32-sprint34-move-kyton-chain-devil": "PASS",
+        "sprint32-sprint34-native-lane-KMG_Summoning_Unit_KytonChainDevil-8": "PASS",
+        "sprint32-execution": "FAIL",
+        "sprint32-fixture-restored": "PASS",
+        "expanded-summoning-native-profile-restored": "PASS"
+      },
+      "exceptions": {
+        "sprint32-execution": "{\"exception\":\"System.InvalidOperationException: Presentation native wait expired.\\r\\n  at KingmakerGunslinger.RuntimeTesting.RuntimeTestRunner+<WaitPresentation32>d__4648.MoveNext () [0x0006d] in <dc4c05e5efe44f3a977e81d282bd30ca>:0 \\r\\n  at KingmakerGunslinger.RuntimeTesting.RuntimeTestRunner+<ReviewInfernalMotion34>d__386.MoveNext () [0x010e9] in <dc4c05e5efe44f3a977e81d282bd30ca>:0 \\r\\n  at KingmakerGunslinger.RuntimeTesting.RuntimeTestRunner+<ReviewInfernalBodies34>d__383.MoveNext () [0x00b04] in <dc4c05e5efe44f3a977e81d282bd30ca>:0 \\r\\n  at KingmakerGunslinger.RuntimeTesting.RuntimeTestRunner+<ReviewSummonOverhaul>d__387.MoveNext () [0x01616] in <dc4c05e5efe44f3a977e81d282bd30ca>:0 \\r\\n  at KingmakerGunslinger.RuntimeTesting.RuntimeTestRunner+<ReviewSprint32Core>d__4566.MoveNext () [0x0120a] in <dc4c05e5efe44f3a977e81d282bd30ca>:0 \\r\\n  at KingmakerGunslinger.RuntimeTesting.RuntimeTestRunner+<ReviewSprint32>d__4565.MoveNext () [0x00299] in <dc4c05e5efe44f3a977e81d282bd30ca>:0 \\r\\n  at KingmakerGunslinger.RuntimeTesting.RuntimeTestRunner.PollSprint25NativeReview () [0x00285] in <dc4c05e5efe44f3a977e81d282bd30ca>:0 \",\"predicate\":\"execution\",\"passed\":false,\"runId\":\"lc-20261201T073307Z-umm-0.31.1-tabletop-s4-summon-motion-candidate-01-summon-motion\"}"
+      },
+      "observations": {},
+      "profile": {
+        "admission": {
+          "scenario": "disposable-expanded-summoning-sprint32-native-review",
+          "phase": "summon-overhaul-motion",
+          "parameters": 1,
+          "parameterScope": true,
+          "automaticExit": true,
+          "worldUnits": 0,
+          "partyCharacters": 0,
+          "crossSceneEntities": 0,
+          "loadedArea": false,
+          "mainCharacter": false,
+          "importSave": false,
+          "pendingNewGameUnit": false,
+          "idleSubscribedMenu": true
+        }
+      },
+      "motionAndStrike": {
+        "motion": {
+          "start": [
+            31.22777,
+            -5.891186,
+            31.7275944
+          ],
+          "goal": [
+            25.2871761,
+            -5.19671774,
+            31.7275944
+          ],
+          "end": [
+            25.3087349,
+            -5.28364563,
+            31.72614
+          ],
+          "lane": "searchRadiusMeters=15;originCandidates=17;laneCandidates=32;nativeLosCandidates=32;allyClearCandidates=32;partyGap=9.83;anchorGap=0;direction=dir1@6m(graph-and-sight);origin=(31.2, -5.8, 31.7);target=(25.3, -5.2, 31.7)",
+          "travel": 5.950133,
+          "velocity": 3.04800034,
+          "goalGap": 0.08957319,
+          "movingCapture": true,
+          "movingImage": null,
+          "captureCarryFrame": null,
+          "captureFrame": null
+        },
+        "contacts": [],
+        "bodyPresentation": [
+          {
+            "key": "kyton-chain-devil",
+            "mesh": "KMG_kyton-chain-devil_Original",
+            "vertices": 18516,
+            "enabled": true,
+            "dissolve": 0.0156771541,
+            "capture": "png=s34-kyton-chain-devil-body-0.png;bytes=3687468;viewport=0.5,0.5;inFrame=true;screenFade=0;luma=22.2;screenLit=true;rendererEnabled=true;faderVisible=true;mesh=KMG_kyton-chain-devil_Original;dissolve=0.016/listed=true;intact=true;material=PF/StandardDynamic[_TintColor,_MainTex,_DissolveColor,_Dissolve,_Metallic];visual=visual:attached",
+            "bounds": "Center: (31.9, -5.1, 29.7), Extents: (1.0, 1.2, 1.2)",
+            "glaive": null,
+            "chainComponent": true
+          },
+          {
+            "key": "kyton-chain-devil",
+            "mesh": "KMG_kyton-chain-devil_Original",
+            "vertices": 18516,
+            "enabled": true,
+            "dissolve": 0.0199969411,
+            "capture": "png=s34-kyton-chain-devil-body-1.png;bytes=3687468;viewport=0.5,0.5;inFrame=true;screenFade=0;luma=18.5;screenLit=true;rendererEnabled=true;faderVisible=true;mesh=KMG_kyton-chain-devil_Original;dissolve=0.02/listed=true;intact=true;material=PF/StandardDynamic[_TintColor,_MainTex,_DissolveColor,_Dissolve,_Metallic];visual=visual:attached",
+            "bounds": "Center: (31.9, -4.9, 30.8), Extents: (1.0, 1.2, 1.2)",
+            "glaive": null,
+            "chainComponent": true
+          }
+        ]
+      },
+      "loadedBuildIdentitySha256": "38e61311dbb53659d73fa258d11a1cfdb564af85b9d8477ad7824e8b2c56ab90"
+    }
+  ]
+}

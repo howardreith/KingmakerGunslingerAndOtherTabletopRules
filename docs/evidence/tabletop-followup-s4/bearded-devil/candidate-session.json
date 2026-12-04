@@ -1,0 +1,76 @@
+{
+  "sessionId": "20261201T082137Z-umm-0.31.1-tabletop-s4-infernal-carry-r02",
+  "loaderProfile": "umm-0.31.1",
+  "candidateZipSha256": "9018e76bbf21914b271b1aa9d6c06951c4b6fb9ef8666ec83df4185a6da88e88",
+  "candidateDllSha256": "ae1fa864006bf055820bb4b0e996477b128e4c546953d5762014f920fc32afda",
+  "candidateVersion": "0.0.199",
+  "git": "ff6e41f9bbbc7c273057d47fb280f8d8d13a94d1",
+  "status": "PASS",
+  "runtimeLease": "runtime-20261201T082145Z-4a25f2652f474f44826e852947ff5220",
+  "scenarioPassed": true,
+  "transactionSucceeded": true,
+  "registryRestored": true,
+  "ownerSavesUnchanged": true,
+  "ownerInstallUnchanged": true,
+  "hostConflict": null,
+  "sessionSummarySha256": "27257f5041ff914b30788e8a2c77029868c787cf7fca769e81c07d6c973c64d6",
+  "launches": [
+    {
+      "label": "01-infernal-carry",
+      "seconds": 148,
+      "files": {
+        "product/runtime-result.json": "20495308a932976e89d08ebaabba801b3341b084ca0c99cdc991d4c6eab1588b",
+        "product/s34-bearded-devil-body-0.png": "d71924633b862ccea247d015a99f03da0972797e8a4d44442aae9d6e89f3c290",
+        "product/s34-bearded-devil-body-1.png": "37fb67106a0ce0cd390fc148c642a4988985f5eca5b21bba542b42d7b07817b2",
+        "product/s34-bearded-devil-contact-0-after-1.png": "8dfc9d117471e518ba055e96fb3e686ae3835e6e235a36feb2b533471626df11",
+        "product/s34-bearded-devil-contact-0-after-2.png": "4699a1884f7cf86a97ef8b352d2038315e0c12838b7e220fe664d5f9e208ff62",
+        "product/s34-bearded-devil-contact-0-after-3.png": "1dd553cedd5f300d63ca4fc697bd7d396f34affbbe84688293ea8372ac790d97",
+        "product/s34-bearded-devil-contact-0.png": "66fb5805127058361c4d5812230e41fcfef5fbc4f158018084a358405659a1b6",
+        "product/s34-bearded-devil-contact-1-after-1.png": "4bb5be5fe5561ed766d106d55b0900cb5c1f60616a9790ce83708c8aae8634fd",
+        "product/s34-bearded-devil-contact-1-after-2.png": "afde870b8060b3f19a136a90ff211be4b63a0dd29704803212eaeab429d61326",
+        "product/s34-bearded-devil-contact-1-after-3.png": "bd18d91b2adcab40b45a9fb68581f46afc2b8c6064c6dd4046e939870554de77",
+        "product/s34-bearded-devil-contact-1.png": "872fec7eca5249c800799c4e84923593d22fd78828813bbaf31b13ca13655b07",
+        "product/s34-bearded-devil-contact-2-after-1.png": "98485bbe4872c3e2cfdf0df5ee48d634531d77990806eb208b2a2dfc135516b5",
+        "product/s34-bearded-devil-contact-2-after-2.png": "a6f68a02a17f0bee4eda49b0e0510489c184355bf7570943474228fd12ed3b26",
+        "product/s34-bearded-devil-contact-2-after-3.png": "6beee20074f55912fbc6c3f55dc78deb3c829a4a415154132674e408aebd89e7",
+        "product/s34-bearded-devil-contact-2.png": "1e62e2d45c4dd3b9d5456f6d52623636b51033935863fc92081d9970d1d04ea2",
+        "product/s34-bearded-devil-contact-3-after-1.png": "f9ffbdb812b337be1fa1409c31634247a0ba53038e536473152490a515c3839c",
+        "product/s34-bearded-devil-contact-3-after-2.png": "b1812bf8e66143e58d66ff48a40bc4ff1d6101802a271eb2ef16df9903022d6e",
+        "product/s34-bearded-devil-contact-3-after-3.png": "5e5feea9b7eca2477e528f82133847118b1081cc24f7d537b64eaff771de66c4",
+        "product/s34-bearded-devil-contact-3.png": "fd60edc488d11be1894138c8ebcdc6a07ec9895d842a3a248312dfae2f8a5602",
+        "product/s34-bearded-devil-move.png": "1617f7768bc6368ca8bda9f14961bb22f77484050380889befea80f0cf5f23e0",
+        "product/sprint34-infernal-bodies.json": "29b27643c973bcfb4ee99f75aedb6026146396ff266027cda681666f63df0329",
+        "harness/harness-result.json": "c028d5a4e654ecba6a639364fce757c4089ae846cea1ecd507ffe2a9c4e26dbd",
+        "harness/loader-identity.json": "806478c25b4fe64ae60674397b2943efb446c01f474e575ed0883f9ea78de995"
+      },
+      "assertionCounts": {
+        "PASS": 33
+      },
+      "failedAssertions": [],
+      "gameVersion": "2.1.7b",
+      "scenario": "disposable-expanded-summoning-sprint32-native-review",
+      "loadedIdentities": {
+        "unityModManager": {
+          "version": "0.31.1.0",
+          "sha256": "2e038ff23ab01d538dfef792096e1f5c04802d1edac3660db20d0d54c167c2c4"
+        },
+        "harmony12": {
+          "version": "1.2.0.1",
+          "sha256": "aa1cd48317254985d8b700cc74953477d1b40c3022ce9aa4c95ed2b8327e1292"
+        }
+      },
+      "activeMods": [
+        {
+          "id": "KingmakerGunslinger",
+          "version": "0.0.199",
+          "dllSha256": "ae1fa864006bf055820bb4b0e996477b128e4c546953d5762014f920fc32afda"
+        },
+        {
+          "id": "KmgLoaderCompatHarness",
+          "version": "0.1.0",
+          "dllSha256": "b4677b22eb07a2d26484b1b75ab691d96f416ef7a7701430f41ac87bbacedbd0"
+        }
+      ]
+    }
+  ]
+}

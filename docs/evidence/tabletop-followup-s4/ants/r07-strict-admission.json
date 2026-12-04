@@ -1,0 +1,112 @@
+{
+  "session": "20261201T123233Z-owner-0.33.0-tabletop-s4-ant-foot-support-r07",
+  "sessionSummarySha256": "9812e30c6d1412641b71ce7eed3995f69d0eb5fce4c6608f96bcd0b63da6841d",
+  "purpose": "tabletop-s4-ant-r07",
+  "producerTreeStateSha256": "72d97cae5c0e3c20d01e57d883f43136b29ac19adecb9e9bc63d6ba96387e343",
+  "admission": {
+    "mode": "development",
+    "version": "0.0.199",
+    "producerCommit": "456b02a5815de62f084426483cf1ac4cfa87c2bb",
+    "releaseTag": null,
+    "packageSha256": "b0b8112044965194a9e95f16d8eafa413e01ea7f8f89e366f7b387e5de81ceab",
+    "dllSha256": "e2a23473ac651b82271e234912d0c79a3c4cd7d9c178feeda5adfecc7c17f758",
+    "dllMvid": "cf4a86b8-2ba1-49c5-8833-5acec4bdd103"
+  },
+  "developmentReceiptSha256": "ad8e5169af18f3a793ac6c59d8355a24a2eace85211c3e54d53b759f1c78a5bd",
+  "strictBuildLogName": "tabletop-s4-ant-r07-strict.log",
+  "strictBuildLogSha256": "86d5e881bb18acaf7d4f48c1b5223a45145398ceb5ffd177126ba76c29c76d51",
+  "selected": {
+    "filter": "expanded-summoning.refinement,expanded-summoning.sprint14,visual-refinement",
+    "selected": 23,
+    "registered": 3265,
+    "failures": 0,
+    "passedNamesSha256": "b061a50de1725e7c46ebe45ae68db19bbd094e7fc60406554fa361dfdd533c1b",
+    "notApplicable": [],
+    "logSha256": "6ded83e73c1c744528f77677ab35bc6b87e9ace96898bc81ca0d8025728cbe3b"
+  },
+  "pinnedLoaderAndManagedCompileReferences": [
+    {
+      "path": "Assembly-CSharp.dll",
+      "sha256": "3b6450ffec440e296e586f71c711b195aed144b28d53e1cbb29406d18fef5afb",
+      "role": "installed-game"
+    },
+    {
+      "path": "Assembly-CSharp-firstpass.dll",
+      "sha256": "069a7362ce5e3ccd597206174aec13743c2db5a1bfbc2a42f15a5fbd1ea30d30",
+      "role": "installed-game"
+    },
+    {
+      "path": "UniRx.dll",
+      "sha256": "bfee7eca22156d8b95c149ba1383f065124b7b44a62ed4eafc32a5e67f6bc68a",
+      "role": "installed-game"
+    },
+    {
+      "path": "Newtonsoft.Json.dll",
+      "sha256": "3a23988f473e9e8304fbbcfff16872cca919bd1a1f3dee1e374acc1f0cbbbc80",
+      "role": "installed-game"
+    },
+    {
+      "path": "UnityEngine.dll",
+      "sha256": "50b79c57f46bf4e060bb27461b6d4fac6f078e08b57e776c7a811554c4899fd6",
+      "role": "installed-game"
+    },
+    {
+      "path": "UnityEngine.AnimationModule.dll",
+      "sha256": "18636cc226c7e6299e80210d4ae808eb2552cbcdb92c8713caee6a7f0e1be1a5",
+      "role": "installed-game"
+    },
+    {
+      "path": "UnityEngine.AudioModule.dll",
+      "sha256": "fb42210ac3bc75107fed62ec1e9ef4aeee500318af14aae1a47eadb4c5fd7dd9",
+      "role": "installed-game"
+    },
+    {
+      "path": "UnityEngine.AssetBundleModule.dll",
+      "sha256": "a11128e604a59eadd61ea870f2017ea18d4c19240dd1c1b8b6d4ffb7976b569b",
+      "role": "installed-game"
+    },
+    {
+      "path": "UnityEngine.CoreModule.dll",
+      "sha256": "3a76df7f709d465e3273502e08edbffb536b1c2f78c3a132b8668e59fddd2803",
+      "role": "installed-game"
+    },
+    {
+      "path": "UnityEngine.ClothModule.dll",
+      "sha256": "390e7edea7c242f764c4645c8582cf02bfdb3d2d86f51d4ea8d8b91ac5e57e91",
+      "role": "installed-game"
+    },
+    {
+      "path": "UnityEngine.PhysicsModule.dll",
+      "sha256": "724ac786e5dceae9d24521b6dcfb3c595de7529b4a7096e70fd6871809ad2ac7",
+      "role": "installed-game"
+    },
+    {
+      "path": "UnityEngine.UI.dll",
+      "sha256": "4dee942e8974492511733e5482f89fde39e3964008f072ec9c12d05e40a9080d",
+      "role": "installed-game"
+    },
+    {
+      "path": "UnityEngine.UIModule.dll",
+      "sha256": "51b32055e2a03c78d3e7b2d7d8a6425ee80d415c1e07ea0ec7b1dd84eddc9f12",
+      "role": "installed-game"
+    },
+    {
+      "path": "UnityEngine.TextRenderingModule.dll",
+      "sha256": "9ece6f5f1d1221809aeee9c591d67a38d51cde32dc6f525719f2ae2b20bf7fac",
+      "role": "installed-game"
+    },
+    {
+      "path": "UnityModManager/UnityModManager.dll",
+      "sha256": "2e038ff23ab01d538dfef792096e1f5c04802d1edac3660db20d0d54c167c2c4",
+      "role": "pinned-loader"
+    },
+    {
+      "path": "UnityModManager/0Harmony12.dll",
+      "sha256": "aa1cd48317254985d8b700cc74953477d1b40c3022ce9aa4c95ed2b8327e1292",
+      "role": "pinned-loader"
+    }
+  ],
+  "loaderPinsSha256": "b13bed40b1687c03ac256acdfd233cf2546bf7fcbde2d2ea3445fb0c52d88534",
+  "profile": "owner-0.33.0",
+  "status": "PASS"
+}

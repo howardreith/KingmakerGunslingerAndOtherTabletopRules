@@ -1,0 +1,28 @@
+<!-- agent-review:v1 enrollment=kmg-codex-tabletop-followup-s4-bearded-glaive-20261201033628-f0a4 key=r01-dispositions-aaf9205d6b part=1/1 sha256=aaf9205d6b1ee12fdf112f36414fabacd38bebebc83f4bad264be3cf2f927822 -->
+### Codex gpt-6.2-sol — finding dispositions — round 1
+
+Candidate after corrections: `8d0901e4268cacbb6ce9bc2d90bfbf884f471fb8`
+
+- **R1-F1** — `fixed` — commits: `ac78199b17`, `8d0901e426`
+  Every scoped sampled weapon end includes a native hit coordinate, collider and signed clearance. The two walk crops link to their model refreshes and recorded tip/butt values. https://github.com/howardreith/KingmakerGunslingerAndOtherTabletopRules/blob/8d0901e4268cacbb6ce9bc2d90bfbf884f471fb8/docs/evidence/tabletop-followup-s4/bearded-devil/current-native-observations.json https://github.com/howardreith/KingmakerGunslingerAndOtherTabletopRules/blob/8d0901e4268cacbb6ce9bc2d90bfbf884f471fb8/docs/evidence/tabletop-followup-s4/bearded-devil/matched-native-walk.png.json
+- **R1-F2** — `fixed` — commits: `ac78199b17`, `8d0901e426`
+  The focused test rejects hidden, pitched and mismatched states, and the native candidate physically distinguishes a refused 2.165 m callback from the attributed visible first update at 0.429 m. https://github.com/howardreith/KingmakerGunslingerAndOtherTabletopRules/blob/8d0901e4268cacbb6ce9bc2d90bfbf884f471fb8/docs/evidence/tabletop-followup-s4/bearded-devil/current-native-observations.json
+- **R1-F3** — `fixed` — commits: `8d0901e426`
+  Same save-free fixture, camera and trail, both native cases and paired source payloads. Walking capture matches first update after 1 m. The strike pair is the exact second rule frame of the same animation and trial, with recorded luma and environmental patch comparison. https://github.com/howardreith/KingmakerGunslingerAndOtherTabletopRules/blob/8d0901e4268cacbb6ce9bc2d90bfbf884f471fb8/docs/evidence/tabletop-followup-s4/bearded-devil/matched-lighting.json https://github.com/howardreith/KingmakerGunslingerAndOtherTabletopRules/blob/8d0901e4268cacbb6ce9bc2d90bfbf884f471fb8/docs/evidence/tabletop-followup-s4/bearded-devil/matched-native-strike.png.json
+- **R1-F4** — `fixed` — commits: `8d0901e426`
+  Distinguished 10/5 ft weapon reach, 8/3 ft beyond-bodies lane setup, and 3.838 m centre separation at the observed glaive rule. Separate exact outcomes from stochastic rolls. https://github.com/howardreith/KingmakerGunslingerAndOtherTabletopRules/blob/8d0901e4268cacbb6ce9bc2d90bfbf884f471fb8/docs/evidence/tabletop-followup-s4/bearded-devil/README.md https://github.com/howardreith/KingmakerGunslingerAndOtherTabletopRules/blob/8d0901e4268cacbb6ce9bc2d90bfbf884f471fb8/docs/evidence/tabletop-followup-s4/bearded-devil/current-native-observations.json
+- **R1-F5** — `fixed` — commits: `8d0901e426`
+  Exact standalone independent producer, ZIP, DLL and MVID bound to passing strict admission. https://github.com/howardreith/KingmakerGunslingerAndOtherTabletopRules/blob/8d0901e4268cacbb6ce9bc2d90bfbf884f471fb8/docs/evidence/tabletop-followup-s4/bearded-devil/current-strict-admission.json
+- **R1-F6** — `fixed` — commits: `8d0901e426`
+  Exact 15-reference complete harness compiler receipt, invocation and successful same-binary reproduction whose DLL hash equals the loaded harness. https://github.com/howardreith/KingmakerGunslingerAndOtherTabletopRules/blob/8d0901e4268cacbb6ce9bc2d90bfbf884f471fb8/docs/evidence/tabletop-followup-s4/bearded-devil/model-harness-compiler.json
+
+**Validation (developer-reported):**
+
+| Command | Required | Result | Duration | Scope and limits |
+|---|---|---|---|---|
+| agent_review.py verify --enrollment kmg-codex-tabletop-followup-s4-bearded-glaive-20261201033628-f0a4 --gate focused -- -Filter expanded-summoning.sprint34 | yes | pass | 7.2s | Production compilation and 9 selected cases passed for 8d0901e4268cacbb6ce9bc2d90bfbf884f471fb8. The same-strike sample test rejects hidden, pitched and mismatched frames. Native admission keeps the single-parameter contract. |
+| scripts/Build-Local.ps1 -DevelopmentPurpose tabletop-s4-glaive-floor-phases-r03 -DevelopmentTestFilter expanded-summoning.sprint34,expanded-summoning.sprint40,expanded-summoning.sprint32 | no | pass | 23 selected tests | Independent clean producer ac78199b176ee18369ab6b89e5b8a3b48bbbe37b, exact standalone strict package validation and loaded DLL/MVID in the admission record. Later commit adds evidence and register links. |
+| Invoke-LoaderCompatSession.ps1 -SessionFile sessions/tabletop-s4-infernal-carry.json -LoaderProfile umm-0.31.1 with exact standalone development package and admitted complete harness | no | pass | 111s and 107s | 19 native assertions per launch. The selected 65 and 64 walking samples each recorded native floor under both ends. Minima -0.43257 m and +0.00133 m. The candidate first strike rejects its distant rule frame and accepts only the same visible, unpitched strike on its next update. Kept 10-ft weapon and separate 5-ft claw routes, four events per launch, matching attack trial centre positions, protected-host checks and copy removal. Other terrain and intermediate blade points remain outside this measurement. |
+| Build-LoaderCompatHarness.ps1 with pinned 15 refs, isolated output and -SuggestionReceipt for the successful retained deterministic reproduction | no | pass | isolated reproduction reused | Complete exact harness tree 1164239ae4df5ffb4c7379a7efa54d1f534a94e5 produced DLL b4677b22eb07a2d26484b1b75ab691d96f416ef7a7701430f41ac87bbacedbd0, matching both native launches. |
+
+_Model-generated developer response (Codex gpt-6.2-sol / high), posted by the agent-review controller through the owner's GitHub account; not a human review._

@@ -1,0 +1,72 @@
+{
+  "sessionId": "20261201T061601Z-umm-0.31.1-tabletop-s4-summon-motion-baseline",
+  "loaderProfile": "umm-0.31.1",
+  "candidateZipSha256": "ee0ca5334c05ffb96bf8af0f5a418a0e357ac81e27decc2e7e1e24096fd6afb0",
+  "candidateDllSha256": "9397a196c72cbce57e3d8b60ad63661c562eabf91be269284d2d149a20075aeb",
+  "candidateVersion": "0.0.199",
+  "git": "832fdac4a3128a7b926ed1222acade78030f5a97",
+  "status": "FAIL",
+  "runtimeLease": "runtime-20261201T061609Z-bdfb169444a44b5d9fe21ebd8c69d52b",
+  "scenarioPassed": false,
+  "transactionSucceeded": true,
+  "registryRestored": true,
+  "ownerSavesUnchanged": true,
+  "ownerInstallUnchanged": true,
+  "hostConflict": null,
+  "sessionSummarySha256": "09a2db930003ab2003d672b1f14babecbda9bf149933bc346714cc7b550c3feb",
+  "launches": [
+    {
+      "label": "01-summon-motion",
+      "seconds": 154,
+      "files": {
+        "product/runtime-result.json": "f1a98bed3b7f27031ee27b89c16328101b452fe707fdf1ea5434d26e2f5a0bf9",
+        "product/s34-bearded-devil-body-0.png": "176653fed15c4837f07b45ce0b40fb22987dae060c0690f98096903e0b51642e",
+        "product/s34-bearded-devil-body-1.png": "ff125c9504abe9ffc76b00ec80d1110a880b4fc937587629dfc492e73cb293cf",
+        "product/s34-bearded-devil-contact-0-after-1.png": "41ccd2a151f2dd2f1d90685ff27d8d3420e9d88d5adc34cf6a46817c7307fd6d",
+        "product/s34-bearded-devil-contact-0-after-2.png": "118bcac443bd4f95cfc3d910e1d89e81421644309d53ed6ff0b6568ca23245f0",
+        "product/s34-bearded-devil-contact-0-after-3.png": "6a55d5aaaa155180f1629182342aa6109584b287b0c549e86ebb1aac6a534f18",
+        "product/s34-bearded-devil-contact-0.png": "1df3b104ad5376fb0ea0601b87c9dc2628f04351eea393697b38e2b110bbbf6c",
+        "product/s34-bearded-devil-contact-1-after-1.png": "f9cc7b02bce9540e3825eeae6b7731e57de1e89c8686a120fd9022e47a5b69e5",
+        "product/s34-bearded-devil-contact-1-after-2.png": "d460aa2e4b190d45d5108c2f10cb3aba678b0d7294618a10698ce3f3b4b55930",
+        "product/s34-bearded-devil-contact-1-after-3.png": "7569303c6bc5bafc8c16cb20f8c12efa6669d75eb716125ed715bf477950cd4c",
+        "product/s34-bearded-devil-contact-1.png": "710f477a92bd74c53803a0a7e921739d0b1828197f856224af9259e2aecfae53",
+        "product/s34-bearded-devil-move.png": "631116b175d4f5967df0427912c8b49068d709f97c61019d64f1ea178eb4865a",
+        "product/sprint34-infernal-bodies.json": "b5dd92170e695f7782650dacf437d669f2cfeed41ef98cd6ac8218856ef3489d",
+        "harness/harness-result.json": "77575052c33e63ffdd2e56e96f97963847986e07f6c003b525802e0840787009",
+        "harness/loader-identity.json": "b8c4987a83e2fe96154bf397e13e5187fd56c5bb2cbeefdae4ccbf1c085fb733"
+      },
+      "assertionCounts": {
+        "PASS": 41,
+        "FAIL": 2
+      },
+      "failedAssertions": [
+        "sprint32-sprint34-glaive-measured-contact",
+        "sprint32-execution"
+      ],
+      "gameVersion": "2.1.7b",
+      "scenario": "disposable-expanded-summoning-sprint32-native-review",
+      "loadedIdentities": {
+        "unityModManager": {
+          "version": "0.31.1.0",
+          "sha256": "2e038ff23ab01d538dfef792096e1f5c04802d1edac3660db20d0d54c167c2c4"
+        },
+        "harmony12": {
+          "version": "1.2.0.1",
+          "sha256": "aa1cd48317254985d8b700cc74953477d1b40c3022ce9aa4c95ed2b8327e1292"
+        }
+      },
+      "activeMods": [
+        {
+          "id": "KingmakerGunslinger",
+          "version": "0.0.199",
+          "dllSha256": "9397a196c72cbce57e3d8b60ad63661c562eabf91be269284d2d149a20075aeb"
+        },
+        {
+          "id": "KmgLoaderCompatHarness",
+          "version": "0.1.0",
+          "dllSha256": "947161edaa7d86058df545b65a0ffaf5d10fe7b0f7dce2541d109c1918ca1789"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+    "scale":  "1:1",
+    "crop":  [
+                 181,
+                 120,
+                 277,
+                 149
+             ],
+    "inputs":  [
+                   {
+                       "Sha256":  "4efac07f419ed7e447c0aaf63c4d0ebdd41abb24ba1c57cf59d6cd96f063b78b",
+                       "filename":  "giant-ant-soldier-refine-view-rear-low.png",
+                       "size":  [
+                                    640,
+                                    400
+                                ]
+                   },
+                   {
+                       "Sha256":  "7f9a973c4bacebc1764a3c59fc6c936cec55d76668e8dbe3b547dd3ec015783c",
+                       "filename":  "giant-ant-soldier-refine-view-rear-low.png",
+                       "size":  [
+                                    640,
+                                    400
+                                ]
+                   }
+               ],
+    "outputSha256":  "390c038d96247569d35c26148e5a14e5bb8dcd53b07aafd8fe4ff60948c1ecf5"
+}

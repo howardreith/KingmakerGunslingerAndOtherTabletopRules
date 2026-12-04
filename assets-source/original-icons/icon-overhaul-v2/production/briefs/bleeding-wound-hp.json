@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "key": "bleeding-wound-hp",
+  "behavior": "Heart and pulse with the shared blood drop indicate recurring hit point bleed.",
+  "implementationReferences": [
+    "src/KingmakerGunslinger/Blueprints/ProjectAssetIcons.cs",
+    "src/KingmakerGunslinger/Deeds/BleedingWoundTick.cs"
+  ],
+  "source": "assets-source/original-icons/icon-overhaul-v2/production/sources/bleeding-wound-hp.png",
+  "sourceSha256": "ae8a4ab9c84ae00f2867a65975b85ba2314908473fd12be6067445ac651931bf",
+  "tool": "Original vector composition in tools/icon-art/New-BleedingWoundEmblems.ps1 on Windows System.Drawing GDI+",
+  "referenceImages": [
+    {
+      "path": "assets/game/icons/rapid-reload.png",
+      "role": "Approved emblem scaffold and ink; no copied pixels."
+    },
+    {
+      "path": "assets/game/icons/dire-crocodile-swallowed.png",
+      "role": "Existing victim condition emblem, a contrast reference."
+    }
+  ],
+  "prompt": "Heart and pulse with the shared blood drop indicate recurring hit point bleed. Muted #A6533F ink, 3px round scaffold at 64px, transparent negative space. No lettering, square frame, or baked overlays.",
+  "visualStatus": "HumanReview: NOT_PERFORMED_NONBLOCKING",
+  "subjectAndSilhouette": "Heart and pulse with the shared blood drop indicate recurring hit point bleed.",
+  "artFamily": "combat-emblem",
+  "reviewGroup": "sprint4-visible-buffs",
+  "confusedWith": [
+    "bleeding-wound-strength",
+    "bleeding-wound-dexterity",
+    "bleeding-wound-constitution"
+  ],
+  "uiSurfaces": [
+    "visible buff slot and tooltip"
+  ],
+  "exportProfile": "combat-emblem-64",
+  "forbiddenInterpretations": [
+    "No active firearm arming marker or an ability button.",
+    "No assertion of owner visual approval."
+  ]
+}

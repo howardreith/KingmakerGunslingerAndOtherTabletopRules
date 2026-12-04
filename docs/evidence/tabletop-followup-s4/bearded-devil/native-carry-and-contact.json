@@ -1,0 +1,414 @@
+{
+    "baseline":  {
+                     "sessionId":  "20261201T061601Z-umm-0.31.1-tabletop-s4-summon-motion-baseline",
+                     "producer":  "832fdac4a3128a7b926ed1222acade78030f5a97",
+                     "profile":  "umm-0.31.1",
+                     "gameVersion":  "2.1.7b",
+                     "zipSha256":  "ee0ca5334c05ffb96bf8af0f5a418a0e357ac81e27decc2e7e1e24096fd6afb0",
+                     "dllSha256":  "9397a196c72cbce57e3d8b60ad63661c562eabf91be269284d2d149a20075aeb",
+                     "sessionCounts":  {
+                                           "PASS":  41,
+                                           "FAIL":  2
+                                       },
+                     "sourceFiles":  {
+                                         "session-summary.json":  "09a2db930003ab2003d672b1f14babecbda9bf149933bc346714cc7b550c3feb",
+                                         "runtime-result.json":  "f1a98bed3b7f27031ee27b89c16328101b452fe707fdf1ea5434d26e2f5a0bf9",
+                                         "sprint34-infernal-bodies.json":  "b5dd92170e695f7782650dacf437d669f2cfeed41ef98cd6ac8218856ef3489d"
+                                     },
+                     "failureNames":  [
+                                          "sprint32-sprint34-glaive-measured-contact",
+                                          "sprint32-execution"
+                                      ],
+                     "selectedAssertionStatuses":  {
+                                                       "sprint32-sprint34-body-bearded-devil-0":  "PASS",
+                                                       "sprint32-sprint34-body-bearded-devil-1":  "PASS",
+                                                       "sprint32-sprint34-private-pair-bearded-devil":  "PASS",
+                                                       "sprint32-sprint34-move-bearded-devil":  "PASS",
+                                                       "sprint32-sprint34-native-contact-bearded-devil-False":  "PASS",
+                                                       "sprint32-sprint34-glaive-measured-contact":  "FAIL"
+                                                   },
+                     "movement":  {
+                                      "start":  [
+                                                    18.747345,
+                                                    -5.912348,
+                                                    21.9154739
+                                                ],
+                                      "goal":  [
+                                                   12.747345,
+                                                   -5.749453,
+                                                   21.9154739
+                                               ],
+                                      "end":  [
+                                                  12.9775925,
+                                                  -5.944484,
+                                                  21.9284115
+                                              ],
+                                      "lane":  "searchRadiusMeters=15;originCandidates=9;laneCandidates=10;nativeLosCandidates=10;allyClearCandidates=10;partyGap=6.02;anchorGap=6;direction=dir1@6m(graph-and-sight);origin=(18.7, -5.7, 21.9);target=(12.7, -5.7, 21.9)",
+                                      "travel":  5.76985645,
+                                      "velocity":  4.064,
+                                      "goalGap":  0.302023917,
+                                      "movingCapture":  true
+                                  },
+                     "contacts":  [
+                                      {
+                                          "weapon":  "804dc1aecc9f43b9bcad0c48547c8b28",
+                                          "hit":  true,
+                                          "owner":  "1cbfb7d3-7225-41b4-aabd-716f2a079966",
+                                          "target":  "9ceda7cc-2b48-4136-8445-98840d9ed05a",
+                                          "nativeClip":  "Attack_01_3",
+                                          "animationStarted":  true,
+                                          "rangeFeet":  10,
+                                          "chain":  null,
+                                          "chainContacts":  null,
+                                          "chainContactGap":  null,
+                                          "glaiveVisible":  true,
+                                          "glaiveWalkingPitch":  null,
+                                          "capture":  "png=s34-bearded-devil-contact-0.png;bytes=3687468;viewport=0.5,0.5;inFrame=true;screenFade=0;luma=52.5;screenLit=true;rendererEnabled=true;faderVisible=true;mesh=KMG_bearded-devil_Original;dissolve=0/listed=true;intact=true;material=PF/StandardDynamic[_TintColor,_MainTex,_DissolveColor,_Dissolve,_Metallic];visual=visual:attached",
+                                          "ruleFrame":  6360,
+                                          "followingFrame":  6361,
+                                          "targetRadius":  0.5,
+                                          "glaiveRuleGap":  2.19251752,
+                                          "glaiveFollowingGap":  0.337567627,
+                                          "followingCapture":  "png=s34-bearded-devil-contact-0-after-1.png;bytes=3687468;viewport=0.5,0.5;inFrame=true;screenFade=0;luma=52.6;screenLit=true;rendererEnabled=true;faderVisible=true;mesh=KMG_bearded-devil_Original;dissolve=0/listed=true;intact=true;material=PF/StandardDynamic[_TintColor,_MainTex,_DissolveColor,_Dissolve,_Metallic];visual=visual:attached",
+                                          "followingChain":  null
+                                      },
+                                      {
+                                          "weapon":  "804dc1aecc9f43b9bcad0c48547c8b28",
+                                          "hit":  true,
+                                          "owner":  "1cbfb7d3-7225-41b4-aabd-716f2a079966",
+                                          "target":  "9ceda7cc-2b48-4136-8445-98840d9ed05a",
+                                          "nativeClip":  "Attack_01_3",
+                                          "animationStarted":  true,
+                                          "rangeFeet":  10,
+                                          "chain":  null,
+                                          "chainContacts":  null,
+                                          "chainContactGap":  null,
+                                          "glaiveVisible":  true,
+                                          "glaiveWalkingPitch":  null,
+                                          "capture":  "png=s34-bearded-devil-contact-1.png;bytes=3687468;viewport=0.5,0.5;inFrame=true;screenFade=0;luma=52.7;screenLit=true;rendererEnabled=true;faderVisible=true;mesh=KMG_bearded-devil_Original;dissolve=0/listed=true;intact=true;material=PF/StandardDynamic[_TintColor,_MainTex,_DissolveColor,_Dissolve,_Metallic];visual=visual:attached",
+                                          "ruleFrame":  6461,
+                                          "followingFrame":  6462,
+                                          "targetRadius":  0.5,
+                                          "glaiveRuleGap":  0.7994288,
+                                          "glaiveFollowingGap":  1.50655711,
+                                          "followingCapture":  "png=s34-bearded-devil-contact-1-after-1.png;bytes=3687468;viewport=0.5,0.5;inFrame=true;screenFade=0;luma=52.6;screenLit=true;rendererEnabled=true;faderVisible=true;mesh=KMG_bearded-devil_Original;dissolve=0/listed=true;intact=true;material=PF/StandardDynamic[_TintColor,_MainTex,_DissolveColor,_Dissolve,_Metallic];visual=visual:attached",
+                                          "followingChain":  null
+                                      }
+                                  ],
+                     "verifiedRestoration":  {
+                                                 "transactionSucceeded":  true,
+                                                 "registryRestored":  true,
+                                                 "ownerSavesUnchanged":  true,
+                                                 "ownerInstallUnchanged":  true
+                                             }
+                 },
+    "r01":  {
+                "sessionId":  "20261201T073307Z-umm-0.31.1-tabletop-s4-summon-motion-candidate",
+                "producer":  "e777d6b0f9322431f973db086055fad85cf7e31d",
+                "profile":  "umm-0.31.1",
+                "gameVersion":  "2.1.7b",
+                "zipSha256":  "033082898d0e5976361fe3db47bcc8c976bf582d6dd0d3888f8aa83d68de720c",
+                "dllSha256":  "20c9844358c8c38dd53dd32bdbfcc75e8140df699bc0e0085b96d1725927d3de",
+                "sessionCounts":  {
+                                      "PASS":  54,
+                                      "FAIL":  1
+                                  },
+                "sourceFiles":  {
+                                    "session-summary.json":  "ff44ca2adf846af9e4e503414fea547f482bd0d398aa3948a744648b77812ff0",
+                                    "runtime-result.json":  "5ebea0c57d4c44d53ad8dc63b559f6652cb0946abc26ac860bb65e314bf4a905",
+                                    "sprint34-infernal-bodies.json":  "d81b7370ee6321d86dd949c9c4f374894fbce10e24317003707c991eee033352"
+                                },
+                "failureNames":  [
+                                     "sprint32-execution"
+                                 ],
+                "selectedAssertionStatuses":  {
+                                                  "sprint32-sprint34-body-bearded-devil-0":  "PASS",
+                                                  "sprint32-sprint34-body-bearded-devil-1":  "PASS",
+                                                  "sprint32-sprint34-private-pair-bearded-devil":  "PASS",
+                                                  "sprint32-sprint34-move-bearded-devil":  "PASS",
+                                                  "sprint32-sprint34-native-contact-bearded-devil-False":  "PASS",
+                                                  "sprint32-sprint34-glaive-measured-contact":  "PASS",
+                                                  "sprint32-sprint34-native-contact-bearded-devil-True":  "PASS",
+                                                  "sprint32-sprint34-body-cleanup-bearded-devil":  "PASS"
+                                              },
+                "movement":  {
+                                 "start":  [
+                                               18.747345,
+                                               -5.912348,
+                                               21.9154739
+                                           ],
+                                 "goal":  [
+                                              12.747345,
+                                              -5.749453,
+                                              21.9154739
+                                          ],
+                                 "end":  [
+                                             12.9505444,
+                                             -5.94507074,
+                                             21.9270134
+                                         ],
+                                 "lane":  "searchRadiusMeters=15;originCandidates=9;laneCandidates=10;nativeLosCandidates=10;allyClearCandidates=10;partyGap=6.02;anchorGap=6;direction=dir1@6m(graph-and-sight);origin=(18.7, -5.7, 21.9);target=(12.7, -5.7, 21.9)",
+                                 "travel":  5.79690456,
+                                 "velocity":  4.06400061,
+                                 "goalGap":  0.282293171,
+                                 "movingCapture":  true,
+                                 "glaiveCarry":  {
+                                                     "frames":  58,
+                                                     "rotatedFrames":  58,
+                                                     "minNativeLowEnd":  -0.404469,
+                                                     "minRenderedLowEnd":  -0.136443615,
+                                                     "maxRotation":  35.01588
+                                                 }
+                             },
+                "contacts":  [
+                                 {
+                                     "weapon":  "804dc1aecc9f43b9bcad0c48547c8b28",
+                                     "hit":  true,
+                                     "owner":  "1f6e5c74-3f3b-4cfe-9e62-dfd81fa883b4",
+                                     "target":  "3c5c0209-75b5-4fee-be25-12ccce1b2881",
+                                     "nativeClip":  "Attack_01_3",
+                                     "animationStarted":  true,
+                                     "rangeFeet":  10,
+                                     "chain":  null,
+                                     "chainContacts":  null,
+                                     "chainContactGap":  null,
+                                     "glaiveVisible":  true,
+                                     "glaiveWalkingPitch":  0.0,
+                                     "capture":  "png=s34-bearded-devil-contact-0.png;bytes=3687468;viewport=0.5,0.5;inFrame=true;screenFade=0;luma=69.2;screenLit=true;rendererEnabled=true;faderVisible=true;mesh=KMG_bearded-devil_Original;dissolve=0/listed=true;intact=true;material=PF/StandardDynamic[_TintColor,_MainTex,_DissolveColor,_Dissolve,_Metallic];visual=visual:attached",
+                                     "ruleFrame":  6464,
+                                     "followingFrame":  6465,
+                                     "targetRadius":  0.5,
+                                     "glaiveRuleGap":  0.7696034,
+                                     "glaiveFollowingGap":  0.914751351,
+                                     "followingCapture":  "png=s34-bearded-devil-contact-0-after-1.png;bytes=3687468;viewport=0.5,0.5;inFrame=true;screenFade=0;luma=69.1;screenLit=true;rendererEnabled=true;faderVisible=true;mesh=KMG_bearded-devil_Original;dissolve=0/listed=true;intact=true;material=PF/StandardDynamic[_TintColor,_MainTex,_DissolveColor,_Dissolve,_Metallic];visual=visual:attached",
+                                     "followingChain":  null
+                                 },
+                                 {
+                                     "weapon":  "804dc1aecc9f43b9bcad0c48547c8b28",
+                                     "hit":  true,
+                                     "owner":  "1f6e5c74-3f3b-4cfe-9e62-dfd81fa883b4",
+                                     "target":  "3c5c0209-75b5-4fee-be25-12ccce1b2881",
+                                     "nativeClip":  "Attack_01_3",
+                                     "animationStarted":  true,
+                                     "rangeFeet":  10,
+                                     "chain":  null,
+                                     "chainContacts":  null,
+                                     "chainContactGap":  null,
+                                     "glaiveVisible":  true,
+                                     "glaiveWalkingPitch":  0.0,
+                                     "capture":  "png=s34-bearded-devil-contact-1.png;bytes=3687468;viewport=0.5,0.5;inFrame=true;screenFade=0;luma=69.1;screenLit=true;rendererEnabled=true;faderVisible=true;mesh=KMG_bearded-devil_Original;dissolve=0/listed=true;intact=true;material=PF/StandardDynamic[_TintColor,_MainTex,_DissolveColor,_Dissolve,_Metallic];visual=visual:attached",
+                                     "ruleFrame":  6560,
+                                     "followingFrame":  6561,
+                                     "targetRadius":  0.5,
+                                     "glaiveRuleGap":  0.357645482,
+                                     "glaiveFollowingGap":  0.840610147,
+                                     "followingCapture":  "png=s34-bearded-devil-contact-1-after-1.png;bytes=3687468;viewport=0.5,0.5;inFrame=true;screenFade=0;luma=69.1;screenLit=true;rendererEnabled=true;faderVisible=true;mesh=KMG_bearded-devil_Original;dissolve=0/listed=true;intact=true;material=PF/StandardDynamic[_TintColor,_MainTex,_DissolveColor,_Dissolve,_Metallic];visual=visual:attached",
+                                     "followingChain":  null
+                                 },
+                                 {
+                                     "weapon":  "5e14ac33c7d1442ab29285bb3901b66f",
+                                     "hit":  true,
+                                     "owner":  "1f6e5c74-3f3b-4cfe-9e62-dfd81fa883b4",
+                                     "target":  "3c5c0209-75b5-4fee-be25-12ccce1b2881",
+                                     "nativeClip":  "Attack_01_1",
+                                     "animationStarted":  true,
+                                     "rangeFeet":  5,
+                                     "chain":  null,
+                                     "chainContacts":  null,
+                                     "chainContactGap":  null,
+                                     "glaiveVisible":  false,
+                                     "glaiveWalkingPitch":  0.0,
+                                     "capture":  "png=s34-bearded-devil-contact-2.png;bytes=3687468;viewport=0.5,0.5;inFrame=true;screenFade=0;luma=27.1;screenLit=true;rendererEnabled=true;faderVisible=true;mesh=KMG_bearded-devil_Original;dissolve=0/listed=true;intact=true;material=PF/StandardDynamic[_TintColor,_MainTex,_DissolveColor,_Dissolve,_Metallic];visual=visual:attached",
+                                     "ruleFrame":  6646,
+                                     "followingFrame":  6647,
+                                     "targetRadius":  0.5,
+                                     "glaiveRuleGap":  2.33718681,
+                                     "glaiveFollowingGap":  2.56111813,
+                                     "followingCapture":  "png=s34-bearded-devil-contact-2-after-1.png;bytes=3687468;viewport=0.5,0.5;inFrame=true;screenFade=0;luma=27.1;screenLit=true;rendererEnabled=true;faderVisible=true;mesh=KMG_bearded-devil_Original;dissolve=0/listed=true;intact=true;material=PF/StandardDynamic[_TintColor,_MainTex,_DissolveColor,_Dissolve,_Metallic];visual=visual:attached",
+                                     "followingChain":  null
+                                 },
+                                 {
+                                     "weapon":  "5e14ac33c7d1442ab29285bb3901b66f",
+                                     "hit":  true,
+                                     "owner":  "1f6e5c74-3f3b-4cfe-9e62-dfd81fa883b4",
+                                     "target":  "3c5c0209-75b5-4fee-be25-12ccce1b2881",
+                                     "nativeClip":  "Attack_01_2",
+                                     "animationStarted":  true,
+                                     "rangeFeet":  5,
+                                     "chain":  null,
+                                     "chainContacts":  null,
+                                     "chainContactGap":  null,
+                                     "glaiveVisible":  false,
+                                     "glaiveWalkingPitch":  0.0,
+                                     "capture":  "png=s34-bearded-devil-contact-3.png;bytes=3687468;viewport=0.5,0.5;inFrame=true;screenFade=0;luma=27;screenLit=true;rendererEnabled=true;faderVisible=true;mesh=KMG_bearded-devil_Original;dissolve=0/listed=true;intact=true;material=PF/StandardDynamic[_TintColor,_MainTex,_DissolveColor,_Dissolve,_Metallic];visual=visual:attached",
+                                     "ruleFrame":  6771,
+                                     "followingFrame":  6772,
+                                     "targetRadius":  0.5,
+                                     "glaiveRuleGap":  3.608884,
+                                     "glaiveFollowingGap":  3.61580324,
+                                     "followingCapture":  "png=s34-bearded-devil-contact-3-after-1.png;bytes=3687468;viewport=0.5,0.5;inFrame=true;screenFade=0;luma=27;screenLit=true;rendererEnabled=true;faderVisible=true;mesh=KMG_bearded-devil_Original;dissolve=0/listed=true;intact=true;material=PF/StandardDynamic[_TintColor,_MainTex,_DissolveColor,_Dissolve,_Metallic];visual=visual:attached",
+                                     "followingChain":  null
+                                 }
+                             ],
+                "verifiedRestoration":  {
+                                            "transactionSucceeded":  true,
+                                            "registryRestored":  true,
+                                            "ownerSavesUnchanged":  true,
+                                            "ownerInstallUnchanged":  true
+                                        }
+            },
+    "r02":  {
+                "sessionId":  "20261201T082137Z-umm-0.31.1-tabletop-s4-infernal-carry-r02",
+                "producer":  "ff6e41f9bbbc7c273057d47fb280f8d8d13a94d1",
+                "profile":  "umm-0.31.1",
+                "gameVersion":  "2.1.7b",
+                "zipSha256":  "9018e76bbf21914b271b1aa9d6c06951c4b6fb9ef8666ec83df4185a6da88e88",
+                "dllSha256":  "ae1fa864006bf055820bb4b0e996477b128e4c546953d5762014f920fc32afda",
+                "sessionCounts":  {
+                                      "PASS":  33
+                                  },
+                "sourceFiles":  {
+                                    "session-summary.json":  "27257f5041ff914b30788e8a2c77029868c787cf7fca769e81c07d6c973c64d6",
+                                    "runtime-result.json":  "20495308a932976e89d08ebaabba801b3341b084ca0c99cdc991d4c6eab1588b",
+                                    "sprint34-infernal-bodies.json":  "29b27643c973bcfb4ee99f75aedb6026146396ff266027cda681666f63df0329"
+                                },
+                "failureNames":  [
+
+                                 ],
+                "selectedAssertionStatuses":  {
+                                                  "sprint32-sprint34-body-bearded-devil-0":  "PASS",
+                                                  "sprint32-sprint34-body-bearded-devil-1":  "PASS",
+                                                  "sprint32-sprint34-private-pair-bearded-devil":  "PASS",
+                                                  "sprint32-sprint34-move-bearded-devil":  "PASS",
+                                                  "sprint32-sprint34-native-contact-bearded-devil-False":  "PASS",
+                                                  "sprint32-sprint34-glaive-measured-contact":  "PASS",
+                                                  "sprint32-sprint34-native-contact-bearded-devil-True":  "PASS",
+                                                  "sprint32-sprint34-body-cleanup-bearded-devil":  "PASS"
+                                              },
+                "movement":  {
+                                 "start":  [
+                                               18.747345,
+                                               -5.912348,
+                                               21.9154739
+                                           ],
+                                 "goal":  [
+                                              12.747345,
+                                              -5.749453,
+                                              21.9154739
+                                          ],
+                                 "end":  [
+                                             13.01892,
+                                             -5.943566,
+                                             21.9309139
+                                         ],
+                                 "lane":  "searchRadiusMeters=15;originCandidates=9;laneCandidates=10;nativeLosCandidates=10;allyClearCandidates=10;partyGap=6.02;anchorGap=6;direction=dir1@6m(graph-and-sight);origin=(18.7, -5.7, 21.9);target=(12.7, -5.7, 21.9)",
+                                 "travel":  5.728531,
+                                 "velocity":  4.06400061,
+                                 "goalGap":  0.3341723,
+                                 "movingCapture":  true,
+                                 "glaiveCarry":  {
+                                                     "frames":  68,
+                                                     "rotatedFrames":  68,
+                                                     "minNativeLowEnd":  -0.404510021,
+                                                     "minRenderedLowEnd":  0.0749988556,
+                                                     "maxRotation":  51.4627876
+                                                 }
+                             },
+                "contacts":  [
+                                 {
+                                     "weapon":  "804dc1aecc9f43b9bcad0c48547c8b28",
+                                     "hit":  true,
+                                     "owner":  "eb81d7ed-4987-4ead-9d5e-ee94656d359b",
+                                     "target":  "17a8308b-58d2-4e74-9277-34ee44601df2",
+                                     "nativeClip":  "Attack_01_3",
+                                     "animationStarted":  true,
+                                     "rangeFeet":  10,
+                                     "chain":  null,
+                                     "chainContacts":  null,
+                                     "chainContactGap":  null,
+                                     "glaiveVisible":  true,
+                                     "glaiveWalkingPitch":  0.0,
+                                     "capture":  "png=s34-bearded-devil-contact-0.png;bytes=3687468;viewport=0.5,0.5;inFrame=true;screenFade=0;luma=66.7;screenLit=true;rendererEnabled=true;faderVisible=true;mesh=KMG_bearded-devil_Original;dissolve=0/listed=true;intact=true;material=PF/StandardDynamic[_TintColor,_MainTex,_DissolveColor,_Dissolve,_Metallic];visual=visual:attached",
+                                     "ruleFrame":  4560,
+                                     "followingFrame":  4561,
+                                     "targetRadius":  0.5,
+                                     "glaiveRuleGap":  0.364562631,
+                                     "glaiveFollowingGap":  0.3180744,
+                                     "followingCapture":  "png=s34-bearded-devil-contact-0-after-1.png;bytes=3687468;viewport=0.5,0.5;inFrame=true;screenFade=0;luma=66.7;screenLit=true;rendererEnabled=true;faderVisible=true;mesh=KMG_bearded-devil_Original;dissolve=0/listed=true;intact=true;material=PF/StandardDynamic[_TintColor,_MainTex,_DissolveColor,_Dissolve,_Metallic];visual=visual:attached",
+                                     "followingChain":  null
+                                 },
+                                 {
+                                     "weapon":  "804dc1aecc9f43b9bcad0c48547c8b28",
+                                     "hit":  true,
+                                     "owner":  "eb81d7ed-4987-4ead-9d5e-ee94656d359b",
+                                     "target":  "17a8308b-58d2-4e74-9277-34ee44601df2",
+                                     "nativeClip":  "Attack_01_3",
+                                     "animationStarted":  true,
+                                     "rangeFeet":  10,
+                                     "chain":  null,
+                                     "chainContacts":  null,
+                                     "chainContactGap":  null,
+                                     "glaiveVisible":  true,
+                                     "glaiveWalkingPitch":  0.0,
+                                     "capture":  "png=s34-bearded-devil-contact-1.png;bytes=3687468;viewport=0.5,0.5;inFrame=true;screenFade=0;luma=66.5;screenLit=true;rendererEnabled=true;faderVisible=true;mesh=KMG_bearded-devil_Original;dissolve=0/listed=true;intact=true;material=PF/StandardDynamic[_TintColor,_MainTex,_DissolveColor,_Dissolve,_Metallic];visual=visual:attached",
+                                     "ruleFrame":  4671,
+                                     "followingFrame":  4672,
+                                     "targetRadius":  0.5,
+                                     "glaiveRuleGap":  0.344343752,
+                                     "glaiveFollowingGap":  0.834002435,
+                                     "followingCapture":  "png=s34-bearded-devil-contact-1-after-1.png;bytes=3687468;viewport=0.5,0.5;inFrame=true;screenFade=0;luma=66.4;screenLit=true;rendererEnabled=true;faderVisible=true;mesh=KMG_bearded-devil_Original;dissolve=0/listed=true;intact=true;material=PF/StandardDynamic[_TintColor,_MainTex,_DissolveColor,_Dissolve,_Metallic];visual=visual:attached",
+                                     "followingChain":  null
+                                 },
+                                 {
+                                     "weapon":  "5e14ac33c7d1442ab29285bb3901b66f",
+                                     "hit":  true,
+                                     "owner":  "eb81d7ed-4987-4ead-9d5e-ee94656d359b",
+                                     "target":  "17a8308b-58d2-4e74-9277-34ee44601df2",
+                                     "nativeClip":  "Attack_01_1",
+                                     "animationStarted":  true,
+                                     "rangeFeet":  5,
+                                     "chain":  null,
+                                     "chainContacts":  null,
+                                     "chainContactGap":  null,
+                                     "glaiveVisible":  false,
+                                     "glaiveWalkingPitch":  0.0,
+                                     "capture":  "png=s34-bearded-devil-contact-2.png;bytes=3687468;viewport=0.5,0.5;inFrame=true;screenFade=0;luma=64.8;screenLit=true;rendererEnabled=true;faderVisible=true;mesh=KMG_bearded-devil_Original;dissolve=0/listed=true;intact=true;material=PF/StandardDynamic[_TintColor,_MainTex,_DissolveColor,_Dissolve,_Metallic];visual=visual:attached",
+                                     "ruleFrame":  4762,
+                                     "followingFrame":  4763,
+                                     "targetRadius":  0.5,
+                                     "glaiveRuleGap":  2.42535543,
+                                     "glaiveFollowingGap":  3.01881075,
+                                     "followingCapture":  "png=s34-bearded-devil-contact-2-after-1.png;bytes=3687468;viewport=0.5,0.5;inFrame=true;screenFade=0;luma=64.8;screenLit=true;rendererEnabled=true;faderVisible=true;mesh=KMG_bearded-devil_Original;dissolve=0/listed=true;intact=true;material=PF/StandardDynamic[_TintColor,_MainTex,_DissolveColor,_Dissolve,_Metallic];visual=visual:attached",
+                                     "followingChain":  null
+                                 },
+                                 {
+                                     "weapon":  "5e14ac33c7d1442ab29285bb3901b66f",
+                                     "hit":  true,
+                                     "owner":  "eb81d7ed-4987-4ead-9d5e-ee94656d359b",
+                                     "target":  "17a8308b-58d2-4e74-9277-34ee44601df2",
+                                     "nativeClip":  "Attack_01_2",
+                                     "animationStarted":  true,
+                                     "rangeFeet":  5,
+                                     "chain":  null,
+                                     "chainContacts":  null,
+                                     "chainContactGap":  null,
+                                     "glaiveVisible":  false,
+                                     "glaiveWalkingPitch":  0.0,
+                                     "capture":  "png=s34-bearded-devil-contact-3.png;bytes=3687468;viewport=0.5,0.5;inFrame=true;screenFade=0;luma=65.1;screenLit=true;rendererEnabled=true;faderVisible=true;mesh=KMG_bearded-devil_Original;dissolve=0/listed=true;intact=true;material=PF/StandardDynamic[_TintColor,_MainTex,_DissolveColor,_Dissolve,_Metallic];visual=visual:attached",
+                                     "ruleFrame":  4879,
+                                     "followingFrame":  4880,
+                                     "targetRadius":  0.5,
+                                     "glaiveRuleGap":  3.591157,
+                                     "glaiveFollowingGap":  3.58663964,
+                                     "followingCapture":  "png=s34-bearded-devil-contact-3-after-1.png;bytes=3687468;viewport=0.5,0.5;inFrame=true;screenFade=0;luma=65.1;screenLit=true;rendererEnabled=true;faderVisible=true;mesh=KMG_bearded-devil_Original;dissolve=0/listed=true;intact=true;material=PF/StandardDynamic[_TintColor,_MainTex,_DissolveColor,_Dissolve,_Metallic];visual=visual:attached",
+                                     "followingChain":  null
+                                 }
+                             ],
+                "verifiedRestoration":  {
+                                            "transactionSucceeded":  true,
+                                            "registryRestored":  true,
+                                            "ownerSavesUnchanged":  true,
+                                            "ownerInstallUnchanged":  true
+                                        }
+            }
+}

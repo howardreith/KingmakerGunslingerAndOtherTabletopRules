@@ -1,0 +1,594 @@
+{
+  "scope": "Selected native teardown controls only. Art and earlier native observations retain their existing producer identities.",
+  "copyCleanup": {
+    "creation": {
+      "child": "kyton",
+      "source": "loader-compat",
+      "labCopy": "loader-compat-tabletop-s4-kyton",
+      "createdUtc": "2026-12-03T00:36:14.7842475Z",
+      "completedUtc": "2026-12-03T00:39:38.997743Z",
+      "copyExitCode": 1,
+      "noActiveModsAtIntake": true,
+      "verifiedInputSha256": {
+        "Kingmaker.exe": "94a779c5423199fcb0470bd89884a3b3875dee2072eb1a7b1d7bc8e67accb1a1",
+        "steam_appid.txt": "00bfa7ffbd133b0f18b1469b97df3d03e4830a74f5ee87590c2362e2f99d7903",
+        "Kingmaker_Data/Managed/Assembly-CSharp.dll": "3b6450ffec440e296e586f71c711b195aed144b28d53e1cbb29406d18fef5afb",
+        "Kingmaker_Data/Managed/UnityEngine.CoreModule.dll": "3a76df7f709d465e3273502e08edbffb536b1c2f78c3a132b8668e59fddd2803",
+        ".lab-pristine/UnityModManager/UnityModManager.dll": "63e5baf7b1738e4091b5fd17ccb738ecdb4d1dbf246061dfd55dc52835d52691",
+        ".lab-pristine/UnityModManager/0Harmony12.dll": "aa1cd48317254985d8b700cc74953477d1b40c3022ce9aa4c95ed2b8327e1292",
+        ".lab-pristine/winhttp.dll": "8c6cdbc38836dee87e3368f5de1994d7c0ccebf29e4ce7aba3c0981f9375412c",
+        ".lab-pristine/doorstop_config.ini": "ba2b102a596ac7da571bbf5f22af49abdaac517b35d67a7da759371be309c9f4"
+      }
+    },
+    "sessions": [
+      {
+        "sessionId": "20261203T003939Z-umm-0.31.1-s4-kr",
+        "summarySha256": "eb89233c909797f14841bd61b9c7732e5115a9437a1ca80a75506bae1f40b2ab",
+        "status": "FAIL",
+        "transactionSucceeded": true,
+        "registryRestored": true,
+        "ownerSavesUnchanged": true,
+        "ownerInstallUnchanged": true
+      },
+      {
+        "sessionId": "20261203T004120Z-umm-0.31.1-s4-kq",
+        "summarySha256": "bf1c44a489e4e9debd4bfb35ecad3f99065146cfa2ecc3f0575d0839231d49c3",
+        "status": "PASS",
+        "transactionSucceeded": true,
+        "registryRestored": true,
+        "ownerSavesUnchanged": true,
+        "ownerInstallUnchanged": true
+      },
+      {
+        "sessionId": "20261203T004247Z-umm-0.31.1-s4-kx",
+        "summarySha256": "ad6499e1036a259151c3f8dcb9c979b045c82330ef944145eb147f35f5b0dc39",
+        "status": "FAIL",
+        "transactionSucceeded": true,
+        "registryRestored": true,
+        "ownerSavesUnchanged": true,
+        "ownerInstallUnchanged": true
+      },
+      {
+        "sessionId": "20261203T004415Z-umm-0.31.1-s4-ks",
+        "summarySha256": "af2804fc3e607b6003396dcbc94ae1185924d1cd9f2586e681a84a6c4bf4ca8b",
+        "status": "PASS",
+        "transactionSucceeded": true,
+        "registryRestored": true,
+        "ownerSavesUnchanged": true,
+        "ownerInstallUnchanged": true
+      }
+    ],
+    "endingCopyModuleSettingsSha256": "bbed5a260a4e16eeba94f8514d695001e93649569d51eb42d0c5c178d95d29e5",
+    "removedIsolatedCopy": true,
+    "removedUtc": "2026-12-03T00:45:47.8266409Z"
+  },
+  "copyCleanupSha256": "d91a7fa53d95b05f88ba8e61cd82abca1a2078d3364e4effae4ad3c2ae3bfe90",
+  "controls": [
+    {
+      "control": "queued-target",
+      "source": "fccc4df9066666c6f345eca2c0a0684d4d4d8215",
+      "wantedScenarioVerdict": "PASS",
+      "guardExit": 0,
+      "recordedVerdict": "PASS",
+      "manifestSha256": "06e7c4dd2115aaf652d40518021a2cd229e43012de25b36b8f24121efbc4c468",
+      "summarySha256": "bf1c44a489e4e9debd4bfb35ecad3f99065146cfa2ecc3f0575d0839231d49c3",
+      "session": "20261203T004120Z-umm-0.31.1-s4-kq",
+      "admission": {
+        "mode": "development",
+        "version": "0.0.199",
+        "producerCommit": "fccc4df9066666c6f345eca2c0a0684d4d4d8215",
+        "releaseTag": null,
+        "packageSha256": "b4be79f1d2a7ae336301e1c79913d3c296e2903972bd72cf92dd845e165b21ce",
+        "dllSha256": "2037edb25762015f6ac47aa046838fdc93d3382c2636124af2d25866f1c8ccd5",
+        "dllMvid": "f7e0bd70-7faa-47c2-a076-6af77a6d488f"
+      },
+      "harnessSha256": "b4677b22eb07a2d26484b1b75ab691d96f416ef7a7701430f41ac87bbacedbd0",
+      "runnerSha256": "a8c2eaf3ea89f60b4bd6ad13d9a61ed6c40c824842c09f7d2b084fb54c8656c4",
+      "loaderProfile": "umm-0.31.1",
+      "emptyFixtureSaves": true,
+      "transactionSucceeded": true,
+      "registryRestored": true,
+      "ownerSavesUnchanged": true,
+      "ownerInstallUnchanged": true,
+      "fixture": "Guarded save-free native first area; no staged save and no provider mods",
+      "requestSha256": "b0a96ab05c5ab0f41eef3c2f103e3178cf9c1d50b90fa82e97f5773d6ead82e3",
+      "observedLoaderIdentitySha256": "73bd847f3fe591c99774274a92e070542a5d444443665fa1aaf6f4fa43a345b1",
+      "rowsSha256": "f0dd3dab2bbe5d7490a640568a56ee6a6132d50bc8091ecd204bd8347b3bc1a1",
+      "runtimeResultSha256": "7227382b51fa0cf26cbc84ce2a640076af0bd7c695fa24da0ba6b7863f42b149",
+      "outerNativeRestoration": {
+        "$id": "4",
+        "name": "expanded-summoning-native-profile-restored",
+        "expected": "native empty world restored; no save load/write/delete attempted; guards released",
+        "observed": "emptyWorld=True;blocked=0;guardRemoved=True",
+        "status": "PASS",
+        "evidence": "native LoadNewGame/ResetToMainMenu with request-owned preset and independent save/load guard"
+      },
+      "assertions": {
+        "passed": 3,
+        "failed": 0
+      },
+      "decidingRows": [
+        {
+          "unitsBefore": 1,
+          "unitsAfter": 1,
+          "unitsExact": true,
+          "missingUnits": "",
+          "extraUnits": "",
+          "partyBefore": 1,
+          "partyAfter": 1,
+          "partyExact": true,
+          "areaChanges": [],
+          "captureHookReleased": true,
+          "captureActive": false,
+          "pendingCasterEntriesWithdrawn": 0,
+          "pendingTargetEntriesWithdrawn": 1,
+          "unrelatedCreationsPreserved": true,
+          "queuedCasterAbsent": true,
+          "queuedTargetAbsent": true,
+          "queuedViewRetired": true,
+          "targetReference": "e1fe8ff7-2a88-4d71-9d1a-652a7af9fb4f",
+          "targetDependenciesRetirementRequested": true,
+          "destroyerWorldCurrent": true,
+          "iteratorSkippedRetirement": false,
+          "casterAbsent": true,
+          "targetAbsent": true,
+          "sceneExact": true,
+          "missingSceneEntities": "",
+          "extraSceneEntities": "",
+          "missingSceneEntityIds": [],
+          "extraSceneEntityIds": [],
+          "retirementAttemptedElsewhere": [],
+          "originalError": "Kyton setup control: QueuedOutdoorTarget",
+          "controlActors": [
+            "39ffc9b2-5452-4c7e-b1bf-4d3c78637aa4",
+            "36e9a5c3-c576-4de2-8936-920aeba91ae2"
+          ],
+          "predicate": "kyton-queued-outdoor-target",
+          "passed": true,
+          "runId": "lc-20261203T004120Z-umm-0.31.1-s4-kq-01-kyton"
+        },
+        {
+          "controlCount": 2,
+          "intakeQueuePreserved": true,
+          "predicate": "kyton-queued-outdoor-controls-retired",
+          "passed": true,
+          "runId": "lc-20261203T004120Z-umm-0.31.1-s4-kq-01-kyton"
+        }
+      ]
+    },
+    {
+      "control": "residual-ownership",
+      "source": "fccc4df9066666c6f345eca2c0a0684d4d4d8215",
+      "wantedScenarioVerdict": "FAIL",
+      "guardExit": 1,
+      "recordedVerdict": "FAIL",
+      "manifestSha256": "d0f8a111f74b224421aa650bfe6deb6ad770379be52eff035a7209ea09465646",
+      "summarySha256": "eb89233c909797f14841bd61b9c7732e5115a9437a1ca80a75506bae1f40b2ab",
+      "session": "20261203T003939Z-umm-0.31.1-s4-kr",
+      "admission": {
+        "mode": "development",
+        "version": "0.0.199",
+        "producerCommit": "fccc4df9066666c6f345eca2c0a0684d4d4d8215",
+        "releaseTag": null,
+        "packageSha256": "b4be79f1d2a7ae336301e1c79913d3c296e2903972bd72cf92dd845e165b21ce",
+        "dllSha256": "2037edb25762015f6ac47aa046838fdc93d3382c2636124af2d25866f1c8ccd5",
+        "dllMvid": "f7e0bd70-7faa-47c2-a076-6af77a6d488f"
+      },
+      "harnessSha256": "b4677b22eb07a2d26484b1b75ab691d96f416ef7a7701430f41ac87bbacedbd0",
+      "runnerSha256": "a8c2eaf3ea89f60b4bd6ad13d9a61ed6c40c824842c09f7d2b084fb54c8656c4",
+      "loaderProfile": "umm-0.31.1",
+      "emptyFixtureSaves": true,
+      "transactionSucceeded": true,
+      "registryRestored": true,
+      "ownerSavesUnchanged": true,
+      "ownerInstallUnchanged": true,
+      "fixture": "Guarded save-free native first area; no staged save and no provider mods",
+      "requestSha256": "364653dc3783f2be1f08fcaa331f1a4f2e5b82215239e1359cc356e85c0b8745",
+      "observedLoaderIdentitySha256": "7c0024b63798b5c25c8ed1b681ad2b03cbe99258cee3f0ea831cc697fb2c35b3",
+      "rowsSha256": "8acf0413582eb95bb2d7bdbcff4788f42e23a4dada6f26e7408a055c38aae099",
+      "runtimeResultSha256": "edeb6c516277c0c63a98174fddd15d8220245fb2bc02b1e5750956bf79c34b66",
+      "outerNativeRestoration": {
+        "$id": "12",
+        "name": "expanded-summoning-native-profile-restored",
+        "expected": "native empty world restored; no save load/write/delete attempted; guards released",
+        "observed": "emptyWorld=True;blocked=0;guardRemoved=True",
+        "status": "PASS",
+        "evidence": "native LoadNewGame/ResetToMainMenu with request-owned preset and independent save/load guard"
+      },
+      "assertions": {
+        "passed": 10,
+        "failed": 1
+      },
+      "decidingRows": [
+        {
+          "guid": "9c1b6869e5064d93bb93d9aec6416587",
+          "unpublishedUnresolved": true,
+          "publishedResolvedExact": true,
+          "predicate": "kyton-residual-control-blueprint",
+          "passed": true,
+          "runId": "lc-20261203T003939Z-umm-0.31.1-s4-kr-01-kyton"
+        },
+        {
+          "ownedInAdmittedScene": true,
+          "foreignInAdmittedScene": true,
+          "ownedCasterExact": true,
+          "foreignCasterExact": true,
+          "placementAnchor": "2cb77c0f-ea0e-4d11-94e7-76b0aa3b3daf",
+          "predicate": "kyton-residual-control-acquisition",
+          "passed": true,
+          "runId": "lc-20261203T003939Z-umm-0.31.1-s4-kr-01-kyton"
+        },
+        {
+          "foreignSourceDestroyed": true,
+          "foreignSourceReferenceRetained": true,
+          "foreignEffectRetained": true,
+          "ownedEffectRetained": true,
+          "predicate": "kyton-residual-control-destroyed-source",
+          "passed": true,
+          "runId": "lc-20261203T003939Z-umm-0.31.1-s4-kr-01-kyton"
+        },
+        {
+          "referencesRestored": false,
+          "clockRestored": true,
+          "cleanup": {
+            "unitsBefore": 1,
+            "unitsAfter": 1,
+            "unitsExact": true,
+            "missingUnits": "",
+            "extraUnits": "",
+            "partyBefore": 1,
+            "partyAfter": 1,
+            "partyExact": true,
+            "areaChanges": [],
+            "captureHookReleased": true,
+            "captureActive": false,
+            "pendingCasterEntriesWithdrawn": 0,
+            "pendingTargetEntriesWithdrawn": 0,
+            "unrelatedCreationsPreserved": true,
+            "queuedCasterAbsent": true,
+            "queuedTargetAbsent": true,
+            "queuedViewRetired": true,
+            "targetReference": null,
+            "targetDependenciesRetirementRequested": false,
+            "destroyerWorldCurrent": true,
+            "iteratorSkippedRetirement": false,
+            "casterAbsent": true,
+            "targetAbsent": true,
+            "sceneExact": false,
+            "missingSceneEntities": "",
+            "extraSceneEntities": "Kingmaker.EntitySystem.Entities.AreaEffectEntityData",
+            "missingSceneEntityIds": [],
+            "extraSceneEntityIds": [
+              "aa0bb1d5-3e42-4a50-ada6-0e33f554ca34"
+            ],
+            "retirementAttemptedElsewhere": []
+          },
+          "predicate": "fixture-restored",
+          "passed": false,
+          "runId": "lc-20261203T003939Z-umm-0.31.1-s4-kr-01-kyton"
+        },
+        {
+          "owned": "2b491588-27bf-442c-8864-6f8bf24ddc4d",
+          "ownedRetired": true,
+          "unrelated": "aa0bb1d5-3e42-4a50-ada6-0e33f554ca34",
+          "unrelatedPreserved": true,
+          "reportedInFinalScene": true,
+          "predicate": "kyton-native-residual-ownership-control",
+          "passed": true,
+          "runId": "lc-20261203T003939Z-umm-0.31.1-s4-kr-01-kyton"
+        },
+        {
+          "independentControlsRetired": true,
+          "controlBlueprintReleased": true,
+          "predicate": "kyton-residual-control-sandbox-recovered",
+          "passed": true,
+          "runId": "lc-20261203T003939Z-umm-0.31.1-s4-kr-01-kyton"
+        }
+      ]
+    },
+    {
+      "control": "iterator-replacement",
+      "source": "fccc4df9066666c6f345eca2c0a0684d4d4d8215",
+      "wantedScenarioVerdict": "FAIL",
+      "guardExit": 1,
+      "recordedVerdict": "FAIL",
+      "manifestSha256": "264a5a9b0917c78cbe1e26d49d591a3a4d6f340843a7bbff4a56c306bfe5607b",
+      "summarySha256": "ad6499e1036a259151c3f8dcb9c979b045c82330ef944145eb147f35f5b0dc39",
+      "session": "20261203T004247Z-umm-0.31.1-s4-kx",
+      "admission": {
+        "mode": "development",
+        "version": "0.0.199",
+        "producerCommit": "fccc4df9066666c6f345eca2c0a0684d4d4d8215",
+        "releaseTag": null,
+        "packageSha256": "b4be79f1d2a7ae336301e1c79913d3c296e2903972bd72cf92dd845e165b21ce",
+        "dllSha256": "2037edb25762015f6ac47aa046838fdc93d3382c2636124af2d25866f1c8ccd5",
+        "dllMvid": "f7e0bd70-7faa-47c2-a076-6af77a6d488f"
+      },
+      "harnessSha256": "b4677b22eb07a2d26484b1b75ab691d96f416ef7a7701430f41ac87bbacedbd0",
+      "runnerSha256": "a8c2eaf3ea89f60b4bd6ad13d9a61ed6c40c824842c09f7d2b084fb54c8656c4",
+      "loaderProfile": "umm-0.31.1",
+      "emptyFixtureSaves": true,
+      "transactionSucceeded": true,
+      "registryRestored": true,
+      "ownerSavesUnchanged": true,
+      "ownerInstallUnchanged": true,
+      "fixture": "Guarded save-free native first area; no staged save and no provider mods",
+      "requestSha256": "0a6dea538035e6fb657b144c05e20ec5874f765f5552ef544900c1dec2cb8a96",
+      "observedLoaderIdentitySha256": "ebe2e6be930eb3346c380ddbb5f4217e0a1e2d51cf7c953c0935ca0ed3ccceab",
+      "rowsSha256": "835ad72fd09d08b2a6e0ed878507164388cadded86340c5345794588e1b985a9",
+      "runtimeResultSha256": "808e8d1450e10463e233ef26840f31d2b8c244bb296d9ba7e51520daf889c24a",
+      "outerNativeRestoration": {
+        "$id": "9",
+        "name": "expanded-summoning-native-profile-restored",
+        "expected": "native empty world restored; no save load/write/delete attempted; guards released",
+        "observed": "emptyWorld=True;blocked=0;guardRemoved=True",
+        "status": "PASS",
+        "evidence": "native LoadNewGame/ResetToMainMenu with request-owned preset and independent save/load guard"
+      },
+      "assertions": {
+        "passed": 7,
+        "failed": 1
+      },
+      "decidingRows": [
+        {
+          "referencesRestored": false,
+          "clockRestored": true,
+          "cleanup": {
+            "unitsBefore": 1,
+            "unitsAfter": 3,
+            "unitsExact": false,
+            "missingUnits": "",
+            "extraUnits": "unit:KMG_Runtime_Sprint32_Caster:destroyed=False:inState=True,unit:KMG_Summoning_Unit_KytonChainDevil:destroyed=False:inState=True",
+            "partyBefore": 1,
+            "partyAfter": 1,
+            "partyExact": true,
+            "areaChanges": [],
+            "captureHookReleased": true,
+            "captureActive": false,
+            "pendingCasterEntriesWithdrawn": 0,
+            "pendingTargetEntriesWithdrawn": 0,
+            "unrelatedCreationsPreserved": true,
+            "queuedCasterAbsent": true,
+            "queuedTargetAbsent": true,
+            "queuedViewRetired": true,
+            "targetReference": null,
+            "targetDependenciesRetirementRequested": false,
+            "destroyerWorldCurrent": false,
+            "iteratorSkippedRetirement": true,
+            "casterAbsent": false,
+            "targetAbsent": true,
+            "sceneExact": false,
+            "missingSceneEntities": "",
+            "extraSceneEntities": "unit:KMG_Runtime_Sprint32_Caster:destroyed=False:inState=True,unit:KMG_Summoning_Unit_KytonChainDevil:destroyed=False:inState=True",
+            "missingSceneEntityIds": [],
+            "extraSceneEntityIds": [
+              "d71603ea-25ed-4a7e-95c2-2ccc6910299b",
+              "ddf097f1-5a76-4c53-8f55-a3242881dd0e"
+            ],
+            "retirementAttemptedElsewhere": []
+          },
+          "predicate": "fixture-restored",
+          "passed": false,
+          "runId": "lc-20261203T004247Z-umm-0.31.1-s4-kx-01-kyton"
+        },
+        {
+          "pendingReference": "KMG.KytonDestroyControl.a5d497ae08a247f4babc3cfe56653fb7",
+          "pendingAfterIterator": true,
+          "captureReleased": true,
+          "productionRetirementRefused": true,
+          "predicate": "kyton-production-iterator-replacement-control",
+          "passed": true,
+          "runId": "lc-20261203T004247Z-umm-0.31.1-s4-kx-01-kyton"
+        },
+        {
+          "unitsBefore": 1,
+          "unitsAfter": 1,
+          "unitsExact": true,
+          "missingUnits": "",
+          "extraUnits": "",
+          "partyBefore": 1,
+          "partyAfter": 1,
+          "partyExact": true,
+          "areaChanges": [],
+          "captureHookReleased": true,
+          "captureActive": false,
+          "pendingCasterEntriesWithdrawn": 0,
+          "pendingTargetEntriesWithdrawn": 0,
+          "unrelatedCreationsPreserved": true,
+          "queuedCasterAbsent": true,
+          "queuedTargetAbsent": true,
+          "queuedViewRetired": true,
+          "targetReference": null,
+          "targetDependenciesRetirementRequested": false,
+          "destroyerWorldCurrent": true,
+          "iteratorSkippedRetirement": true,
+          "casterAbsent": true,
+          "targetAbsent": true,
+          "sceneExact": true,
+          "missingSceneEntities": "",
+          "extraSceneEntities": "",
+          "missingSceneEntityIds": [],
+          "extraSceneEntityIds": [],
+          "retirementAttemptedElsewhere": [],
+          "predicate": "kyton-replacement-control-sandbox-recovered",
+          "passed": true,
+          "runId": "lc-20261203T004247Z-umm-0.31.1-s4-kx-01-kyton"
+        }
+      ]
+    },
+    {
+      "control": "iterator-same-world",
+      "source": "fccc4df9066666c6f345eca2c0a0684d4d4d8215",
+      "wantedScenarioVerdict": "PASS",
+      "guardExit": 0,
+      "recordedVerdict": "PASS",
+      "manifestSha256": "84ad4868a518ec6371a16c67adeedee5a0de31cda307fc89a4e7a38a563f1a4e",
+      "summarySha256": "af2804fc3e607b6003396dcbc94ae1185924d1cd9f2586e681a84a6c4bf4ca8b",
+      "session": "20261203T004415Z-umm-0.31.1-s4-ks",
+      "admission": {
+        "mode": "development",
+        "version": "0.0.199",
+        "producerCommit": "fccc4df9066666c6f345eca2c0a0684d4d4d8215",
+        "releaseTag": null,
+        "packageSha256": "b4be79f1d2a7ae336301e1c79913d3c296e2903972bd72cf92dd845e165b21ce",
+        "dllSha256": "2037edb25762015f6ac47aa046838fdc93d3382c2636124af2d25866f1c8ccd5",
+        "dllMvid": "f7e0bd70-7faa-47c2-a076-6af77a6d488f"
+      },
+      "harnessSha256": "b4677b22eb07a2d26484b1b75ab691d96f416ef7a7701430f41ac87bbacedbd0",
+      "runnerSha256": "a8c2eaf3ea89f60b4bd6ad13d9a61ed6c40c824842c09f7d2b084fb54c8656c4",
+      "loaderProfile": "umm-0.31.1",
+      "emptyFixtureSaves": true,
+      "transactionSucceeded": true,
+      "registryRestored": true,
+      "ownerSavesUnchanged": true,
+      "ownerInstallUnchanged": true,
+      "fixture": "Guarded save-free native first area; no staged save and no provider mods",
+      "requestSha256": "90db04ad1b269dd2b91d3facde99e3577fa54caf2c2f770dbd5922e266e9e9af",
+      "observedLoaderIdentitySha256": "5520cae95ce8b86d19b896f0ab5b2be4ac7861134aa185bef6ed5efa61f1bc87",
+      "rowsSha256": "f3ab0e3281cb88ce73be2f95496603db244f846e10bda971a64ec9912c7fdce7",
+      "runtimeResultSha256": "67582509051b97ac3a9b0376fee0f57ddcb9b6adf8de28fa784418f212bb7630",
+      "outerNativeRestoration": {
+        "$id": "8",
+        "name": "expanded-summoning-native-profile-restored",
+        "expected": "native empty world restored; no save load/write/delete attempted; guards released",
+        "observed": "emptyWorld=True;blocked=0;guardRemoved=True",
+        "status": "PASS",
+        "evidence": "native LoadNewGame/ResetToMainMenu with request-owned preset and independent save/load guard"
+      },
+      "assertions": {
+        "passed": 7,
+        "failed": 0
+      },
+      "decidingRows": [
+        {
+          "referencesRestored": true,
+          "clockRestored": true,
+          "cleanup": {
+            "unitsBefore": 1,
+            "unitsAfter": 1,
+            "unitsExact": true,
+            "missingUnits": "",
+            "extraUnits": "",
+            "partyBefore": 1,
+            "partyAfter": 1,
+            "partyExact": true,
+            "areaChanges": [],
+            "captureHookReleased": true,
+            "captureActive": false,
+            "pendingCasterEntriesWithdrawn": 0,
+            "pendingTargetEntriesWithdrawn": 0,
+            "unrelatedCreationsPreserved": true,
+            "queuedCasterAbsent": true,
+            "queuedTargetAbsent": true,
+            "queuedViewRetired": true,
+            "targetReference": null,
+            "targetDependenciesRetirementRequested": false,
+            "destroyerWorldCurrent": true,
+            "iteratorSkippedRetirement": false,
+            "casterAbsent": true,
+            "targetAbsent": true,
+            "sceneExact": true,
+            "missingSceneEntities": "",
+            "extraSceneEntities": "",
+            "missingSceneEntityIds": [],
+            "extraSceneEntityIds": [],
+            "retirementAttemptedElsewhere": []
+          },
+          "predicate": "fixture-restored",
+          "passed": true,
+          "runId": "lc-20261203T004415Z-umm-0.31.1-s4-ks-01-kyton"
+        },
+        {
+          "control": "iterator-same-world",
+          "iteratorRetiredOwnedSummon": true,
+          "requestHooksReleased": true,
+          "predicate": "kyton-production-iterator-control",
+          "passed": true,
+          "runId": "lc-20261203T004415Z-umm-0.31.1-s4-ks-01-kyton"
+        }
+      ]
+    }
+  ],
+  "strictBuild": {
+    "producerSource": "fccc4df9066666c6f345eca2c0a0684d4d4d8215",
+    "producerTree": "402f63af5acc8fcb8a5011160ea0e520536a6964",
+    "purpose": "s4-kyton-teardown-receipt",
+    "command": "scripts/Build-Local.ps1 -DevelopmentPurpose s4-kyton-teardown-receipt -DevelopmentTestFilter expanded-summoning.sprint34,expanded-summoning.sprint32,expanded-summoning.overhaul -ReferenceBundleDir <qualified references> -KingmakerInstallDir <supported lab refs> -LoaderReferenceDir <pinned loader>",
+    "selected": 31,
+    "passed": 31,
+    "logSha256": "767fc97b578cf59faca915459b5af49eefe8d43599beb64f9a2e9ec25ad7b7fe",
+    "receiptFile": "KingmakerGunslinger-0.0.199-development-s4-kyton-teardown-receipt-fccc4df90666.zip.development-receipt.json",
+    "receiptSha256": "f39a75a548da0049e8ae4367a886d6f67c7a793eaa02b3c91ea9705f63e1fac9",
+    "gameVersion": "Kingmaker 2.1.7b",
+    "loaderProfile": "umm-0.31.1"
+  },
+  "compiledHarness": {
+    "schemaVersion": 1,
+    "source": "fccc4df9066666c6f345eca2c0a0684d4d4d8215",
+    "sourceTree": "1164239ae4df5ffb4c7379a7efa54d1f534a94e5",
+    "dllSha256": "b4677b22eb07a2d26484b1b75ab691d96f416ef7a7701430f41ac87bbacedbd0",
+    "manifestSha256": "f153ae0747fc7e4b88ea3c5fac6d26e0fbfba0e60325a803e86184e6d5cb051e",
+    "references": [
+      {
+        "file": "mscorlib.dll",
+        "sha256": "d33b4c6f04319d41348244f2506bb787abe7afa0e2ee464693082817d4124de1"
+      },
+      {
+        "file": "System.dll",
+        "sha256": "e31e3988eaff4fdc9cb28ca6ba0980f7204c5be0cb79e2dc4e56682833fd55da"
+      },
+      {
+        "file": "System.Core.dll",
+        "sha256": "d2570c87ba2f6b7e9d577cf2f9c864bd523a34dcb13165122b2dc0eef8cf0278"
+      },
+      {
+        "file": "Assembly-CSharp.dll",
+        "sha256": "3b6450ffec440e296e586f71c711b195aed144b28d53e1cbb29406d18fef5afb"
+      },
+      {
+        "file": "Assembly-CSharp-firstpass.dll",
+        "sha256": "069a7362ce5e3ccd597206174aec13743c2db5a1bfbc2a42f15a5fbd1ea30d30"
+      },
+      {
+        "file": "Newtonsoft.Json.dll",
+        "sha256": "3a23988f473e9e8304fbbcfff16872cca919bd1a1f3dee1e374acc1f0cbbbc80"
+      },
+      {
+        "file": "UnityEngine.dll",
+        "sha256": "50b79c57f46bf4e060bb27461b6d4fac6f078e08b57e776c7a811554c4899fd6"
+      },
+      {
+        "file": "UnityEngine.CoreModule.dll",
+        "sha256": "3a76df7f709d465e3273502e08edbffb536b1c2f78c3a132b8668e59fddd2803"
+      },
+      {
+        "file": "UnityEngine.IMGUIModule.dll",
+        "sha256": "327b1d34eab0ada754186a03dac40f23de627867124777ec35c6c040b210079a"
+      },
+      {
+        "file": "UnityEngine.UI.dll",
+        "sha256": "4dee942e8974492511733e5482f89fde39e3964008f072ec9c12d05e40a9080d"
+      },
+      {
+        "file": "UnityEngine.UIModule.dll",
+        "sha256": "51b32055e2a03c78d3e7b2d7d8a6425ee80d415c1e07ea0ec7b1dd84eddc9f12"
+      },
+      {
+        "file": "UnityEngine.ScreenCaptureModule.dll",
+        "sha256": "814ede6a1cc2c267e477af7510c4731f91478f3b08fad6a20b829dc817896760"
+      },
+      {
+        "file": "UniRx.dll",
+        "sha256": "bfee7eca22156d8b95c149ba1383f065124b7b44a62ed4eafc32a5e67f6bc68a"
+      },
+      {
+        "file": "UnityModManager.dll",
+        "sha256": "2e038ff23ab01d538dfef792096e1f5c04802d1edac3660db20d0d54c167c2c4"
+      },
+      {
+        "file": "0Harmony12.dll",
+        "sha256": "aa1cd48317254985d8b700cc74953477d1b40c3022ce9aa4c95ed2b8327e1292"
+      }
+    ]
+  }
+}

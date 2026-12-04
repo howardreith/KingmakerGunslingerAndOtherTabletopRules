@@ -165,6 +165,82 @@
       "approvedHash": "d4306527418e66878248061c1303c861deb746bfdd91ce28d742f745c6c0b2f4"
     },
     {
+      "key": "bleeding-wound-constitution",
+      "source": "assets-source/original-icons/icon-overhaul-v2/production/sources/bleeding-wound-constitution.png",
+      "sourceSha256": "5f943f232dfd68dedc7aef20e015f657a05c89dd137408226f5e31ed8738a60e",
+      "sourceSize": [
+        512,
+        512
+      ],
+      "export": "assets-source/original-icons/icon-overhaul-v2/production/exports/bleeding-wound-constitution.png",
+      "exportSha256": "1769ad2c95dca70657f3b78948f26debbe233cf2ce92d95097243a4b0c9c38f6",
+      "exportSize": [
+        64,
+        64
+      ],
+      "brief": "assets-source/original-icons/icon-overhaul-v2/production/briefs/bleeding-wound-constitution.json",
+      "technicalStatus": "candidate-export",
+      "visualStatus": "awaiting-owner-production-review",
+      "approvedHash": null
+    },
+    {
+      "key": "bleeding-wound-dexterity",
+      "source": "assets-source/original-icons/icon-overhaul-v2/production/sources/bleeding-wound-dexterity.png",
+      "sourceSha256": "694c8d9109e69399bccdc23a1f007000050c9d1a152907c4168ed803d43484ec",
+      "sourceSize": [
+        512,
+        512
+      ],
+      "export": "assets-source/original-icons/icon-overhaul-v2/production/exports/bleeding-wound-dexterity.png",
+      "exportSha256": "83a9137a5e3b49dd677256cb3e76a4c8bd21675dc47deca1e99c58c9768db2e0",
+      "exportSize": [
+        64,
+        64
+      ],
+      "brief": "assets-source/original-icons/icon-overhaul-v2/production/briefs/bleeding-wound-dexterity.json",
+      "technicalStatus": "candidate-export",
+      "visualStatus": "awaiting-owner-production-review",
+      "approvedHash": null
+    },
+    {
+      "key": "bleeding-wound-hp",
+      "source": "assets-source/original-icons/icon-overhaul-v2/production/sources/bleeding-wound-hp.png",
+      "sourceSha256": "ae8a4ab9c84ae00f2867a65975b85ba2314908473fd12be6067445ac651931bf",
+      "sourceSize": [
+        512,
+        512
+      ],
+      "export": "assets-source/original-icons/icon-overhaul-v2/production/exports/bleeding-wound-hp.png",
+      "exportSha256": "ce9e1b029caef330a176e4ba551a09db34523e8efd0acc180abbbb3d7dc3d43a",
+      "exportSize": [
+        64,
+        64
+      ],
+      "brief": "assets-source/original-icons/icon-overhaul-v2/production/briefs/bleeding-wound-hp.json",
+      "technicalStatus": "candidate-export",
+      "visualStatus": "awaiting-owner-production-review",
+      "approvedHash": null
+    },
+    {
+      "key": "bleeding-wound-strength",
+      "source": "assets-source/original-icons/icon-overhaul-v2/production/sources/bleeding-wound-strength.png",
+      "sourceSha256": "1718576a69c6134f40b011b84f7ab78b63faaa95bfe20de3ec60fe1841639452",
+      "sourceSize": [
+        512,
+        512
+      ],
+      "export": "assets-source/original-icons/icon-overhaul-v2/production/exports/bleeding-wound-strength.png",
+      "exportSha256": "1e7455ed518febd7a648209763e19332ea109d6099f5a2c1736999cc36eeecec",
+      "exportSize": [
+        64,
+        64
+      ],
+      "brief": "assets-source/original-icons/icon-overhaul-v2/production/briefs/bleeding-wound-strength.json",
+      "technicalStatus": "candidate-export",
+      "visualStatus": "awaiting-owner-production-review",
+      "approvedHash": null
+    },
+    {
       "key": "brazen-flame",
       "source": "assets-source/original-icons/icon-overhaul-v2/production/sources/brazen-flame.png",
       "sourceSha256": "06481d20eef6f5d2cb56c8b1822b8e96a8f0965cde43643f8eeb1fa370e90639",

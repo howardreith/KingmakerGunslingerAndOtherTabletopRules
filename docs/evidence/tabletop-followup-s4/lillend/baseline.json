@@ -1,0 +1,64 @@
+{
+  "sessionId": "20261201T061601Z-umm-0.31.1-tabletop-s4-summon-motion-baseline",
+  "loaderProfile": "umm-0.31.1",
+  "candidateZipSha256": "ee0ca5334c05ffb96bf8af0f5a418a0e357ac81e27decc2e7e1e24096fd6afb0",
+  "candidateDllSha256": "9397a196c72cbce57e3d8b60ad63661c562eabf91be269284d2d149a20075aeb",
+  "candidateVersion": "0.0.199",
+  "git": "832fdac4a3128a7b926ed1222acade78030f5a97",
+  "status": "FAIL",
+  "runtimeLease": "runtime-20261201T061609Z-bdfb169444a44b5d9fe21ebd8c69d52b",
+  "scenarioPassed": false,
+  "transactionSucceeded": true,
+  "registryRestored": true,
+  "ownerSavesUnchanged": true,
+  "ownerInstallUnchanged": true,
+  "hostConflict": null,
+  "sessionSummarySha256": "09a2db930003ab2003d672b1f14babecbda9bf149933bc346714cc7b550c3feb",
+  "launches": [
+    {
+      "label": "01-summon-motion",
+      "seconds": 154,
+      "files": {
+        "product/runtime-result.json": "f1a98bed3b7f27031ee27b89c16328101b452fe707fdf1ea5434d26e2f5a0bf9",
+        "product/overhaul-lillend-azata-daylight-reference.png": "898d4b8ff2b26fd67cc56a3088a8c11db3857bec2467971f0f4ccb5746807ad9",
+        "product/overhaul-lillend-azata-moving.png": "46a8b3982d0c14a00d1ff27916b102b585551e24ab92442329db5567bbcab61d",
+        "product/overhaul-lillend-casting.png": "1ff6bcce7cc1bf56aa32c7b01612b5a09d248f72dd2bb18ce70148cc34262925",
+        "product/overhaul-lillendazata-ab24a201-bacd-44fc-8c32-ae331c57c46e.json": "31cda361f4b59de494c448baae3b6b9c9701ec114cd4d5effb8bfc2847628660",
+        "harness/harness-result.json": "77575052c33e63ffdd2e56e96f97963847986e07f6c003b525802e0840787009",
+        "harness/loader-identity.json": "b8c4987a83e2fe96154bf397e13e5187fd56c5bb2cbeefdae4ccbf1c085fb733"
+      },
+      "assertionCounts": {
+        "PASS": 41,
+        "FAIL": 2
+      },
+      "failedAssertions": [
+        "sprint32-sprint34-glaive-measured-contact",
+        "sprint32-execution"
+      ],
+      "gameVersion": "2.1.7b",
+      "scenario": "disposable-expanded-summoning-sprint32-native-review",
+      "loadedIdentities": {
+        "unityModManager": {
+          "version": "0.31.1.0",
+          "sha256": "2e038ff23ab01d538dfef792096e1f5c04802d1edac3660db20d0d54c167c2c4"
+        },
+        "harmony12": {
+          "version": "1.2.0.1",
+          "sha256": "aa1cd48317254985d8b700cc74953477d1b40c3022ce9aa4c95ed2b8327e1292"
+        }
+      },
+      "activeMods": [
+        {
+          "id": "KingmakerGunslinger",
+          "version": "0.0.199",
+          "dllSha256": "9397a196c72cbce57e3d8b60ad63661c562eabf91be269284d2d149a20075aeb"
+        },
+        {
+          "id": "KmgLoaderCompatHarness",
+          "version": "0.1.0",
+          "dllSha256": "947161edaa7d86058df545b65a0ffaf5d10fe7b0f7dce2541d109c1918ca1789"
+        }
+      ]
+    }
+  ]
+}
