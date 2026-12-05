@@ -55,6 +55,9 @@ namespace KingmakerGunslinger.Summoning
         private bool[] _floorKnown, _floorFound;
         private float[] _floorX, _floorZ, _floorY;
         private Vector3[] _lastPose;
+        private Vector3[] _outPose;
+        private Quaternion[] _outTurn;
+        private float _outElapsed = float.MaxValue;
         private Quaternion[] _lastTurn;
         private string _name;
         private bool _swapped, _released;
@@ -281,7 +284,17 @@ namespace KingmakerGunslinger.Summoning
                     RecordApplied();
                     return;
                 }
-                if (_slapping) { _slapping = false; _trail = null; SlapsCompleted++; }
+                if (_slapping)
+                {
+                    // The clip ends with the tail where its strike left it (often
+                    // reaching forward); the coil is laid at rest again and the
+                    // pose blends from the clip's last frame into it over
+                    // SlapBlendSeconds, mirroring the blend in, so nothing snaps.
+                    _slapping = false; _trail = null; SlapsCompleted++;
+                    if (_outPose == null) { _outPose = new Vector3[_tail.Length]; _outTurn = new Quaternion[_tail.Length]; }
+                    for (int bone = 0; bone < _tail.Length; bone++) { _outPose[bone] = _tail[bone].localPosition; _outTurn[bone] = _tail[bone].localRotation; }
+                    _outElapsed = 0f;
+                }
                 Transform frame = _tailRoot.transform;
                 // Uniform view scale (size changes such as Enlarge Person scale the view).
                 float scale = frame.lossyScale.x;
@@ -324,9 +337,17 @@ namespace KingmakerGunslinger.Summoning
                     Quaternion yaw = Quaternion.AngleAxis((float)SalamanderTailTrail.HeadingTurnDegrees(
                         restSegment.x, restSegment.z, laidSegment.x, laidSegment.z), Vector3.up);
                     _tail[bone].localRotation = Quaternion.FromToRotation(yaw * restSegment, laidSegment) * yaw;
+                    if (_outElapsed < SlapBlendSeconds && _outPose != null)
+                    {
+                        float u = Mathf.Clamp01(_outElapsed / SlapBlendSeconds);
+                        float w = u * u * (3f - 2f * u);
+                        _tail[bone].localPosition = Vector3.Lerp(_outPose[bone], _tail[bone].localPosition, w);
+                        _tail[bone].localRotation = Quaternion.Slerp(_outTurn[bone], _tail[bone].localRotation, w);
+                    }
                     _lastPose[bone] = _tail[bone].localPosition;
                     _lastTurn[bone] = _tail[bone].localRotation;
                 }
+                if (_outElapsed < SlapBlendSeconds) { _outElapsed += deltaTime; if (_outElapsed >= SlapBlendSeconds) SlapsBlendedOut++; }
                 GaitFrames++;
                 GaitPeakSpeed = Math.Max(GaitPeakSpeed, _gaitSpeed);
                 TrailPeakTravel = Math.Max(TrailPeakTravel, (float)_trail.Travelled);
@@ -429,6 +450,8 @@ namespace KingmakerGunslinger.Summoning
 
         internal int SlapsBlended { get; private set; }
         internal int SlapsCompleted { get; private set; }
+        /// <summary>Slap endings whose blend from the clip's last pose into the re-laid coil has finished.</summary>
+        internal int SlapsBlendedOut { get; private set; }
         internal int FloorQueries { get; private set; }
         /// <summary>True once a fault stopped the tail driver (the body stays live).</summary>
         internal bool DriverStopped { get; private set; }
@@ -455,7 +478,7 @@ namespace KingmakerGunslinger.Summoning
                 ",peakOffset=" + GaitPeakOffset.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture) +
                 ",stopped=" + (_tail == null && _tailRest != null) +
                 ",trail=" + (LegacyGaitForReview ? "legacy" : "on") + ",seeds=" + TrailSeeds + ",slaps=" + SlapsBlended +
-                ",slapsCompleted=" + SlapsCompleted + ",floorQueries=" + FloorQueries + ",driverStopped=" + DriverStopped +
+                ",slapsCompleted=" + SlapsCompleted + ",slapsBlendedOut=" + SlapsBlendedOut + ",floorQueries=" + FloorQueries + ",driverStopped=" + DriverStopped +
                 ",travel=" + TrailPeakTravel.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture);
         }
 

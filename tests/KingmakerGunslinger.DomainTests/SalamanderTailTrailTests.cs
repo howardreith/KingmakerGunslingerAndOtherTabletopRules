@@ -217,9 +217,12 @@ namespace KingmakerGunslinger.DomainTests
             int start = source.IndexOf("private void LateUpdate()", StringComparison.Ordinal);
             string body = source.Substring(start, source.IndexOf("private void LegacyGait(", start, StringComparison.Ordinal) - start);
             Assertions.True(body.Contains("TailAction.OwnedClipTime") && body.Contains("SlapBlendSeconds") &&
-                body.Contains("if (_slapping) { _slapping = false; _trail = null; SlapsCompleted++; }") &&
+                body.Contains("_slapping = false; _trail = null; SlapsCompleted++;") &&
                 body.Contains("new SalamanderTailTrail(_tailRest, scale)") && body.Contains("_trail.Advance(waist.x, waist.z)"),
                 "The trail blends into the slap and is laid at rest again, at the view's scale, when the slap ends.");
+            Assertions.True(body.Contains("_outPose[bone] = _tail[bone].localPosition; _outTurn[bone] = _tail[bone].localRotation;") &&
+                body.Contains("Vector3.Lerp(_outPose[bone], _tail[bone].localPosition, w)") && body.Contains("Quaternion.Slerp(_outTurn[bone], _tail[bone].localRotation, w)"),
+                "When the slap ends, the pose blends from the clip's last frame into the re-laid coil instead of snapping.");
             Assertions.True(body.Contains("Math.Abs(_trail.Scale - scale) > .01 * _trail.Scale"),
                 "A changed view scale (a size change) lays the coil again at the new scale.");
             int paused = body.IndexOf("Game.Instance.IsPaused", StringComparison.Ordinal);

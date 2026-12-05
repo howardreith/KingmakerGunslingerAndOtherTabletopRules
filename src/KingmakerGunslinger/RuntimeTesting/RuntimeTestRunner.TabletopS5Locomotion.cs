@@ -167,14 +167,15 @@ namespace KingmakerGunslinger.RuntimeTesting
                 ((JArray)row[state]["windows"]).OfType<JObject>().All(window => (int)window["incompleteSamples"] == 0));
             bool attacked = states.All(state => (bool)row[state]["attackActed"]);
             // The trail state must blend the native tail slap in and complete it.
-            bool slapped = salamander == null || ((int)row["after"]["slapsBlended"] >= 1 && (int)row["after"]["slapsCompleted"] >= 1);
+            bool slapped = salamander == null || ((int)row["after"]["slapsBlended"] >= 1 && (int)row["after"]["slapsCompleted"] >= 1 &&
+                (int)row["after"]["slapsBlendedOut"] >= 1);
             bool driven = salamander == null || !salamander.DriverStopped;
             bool died = last["death"] != null && (bool)last["death"]["dead"];
             Sprint25Check("s5-locomotion-" + key, (bool)cast["appearanceEndedNaturally"] && (bool)row["bodyLive"] && tracked.Length > 0 &&
                 moved && turned && sampled && attacked && slapped && driven && died, new JObject {
                     ["attachment"] = row["attachment"], ["tracked"] = tracked.Length, ["moved"] = moved, ["turned"] = turned,
                     ["sampled"] = sampled, ["attacked"] = attacked, ["slapped"] = slapped, ["driverRunning"] = driven, ["died"] = died, ["gait"] = row["gait"] },
-                "The published summon finishes its native appearance and keeps its owned body live; in every filmed state it records idle, a 4 m move and the return each arriving within 0.75 m of its destination, a turn of more than 45 degrees, and an attack on the hostile that acted (command result recorded), with every Unity frame of every window carrying the full sample; the Salamander's trail state blends in and completes the native tail slap and its tail driver never stops; the last state records the native death.");
+                "The published summon finishes its native appearance and keeps its owned body live; in every filmed state it records idle, a 4 m move and the return each arriving within 0.75 m of its destination, a turn of more than 45 degrees, and an attack on the hostile that acted (command result recorded), with every Unity frame of every window carrying the full sample; the Salamander's trail state blends into the native tail slap, completes it and blends back out and its tail driver never stops; the last state records the native death.");
         }
 
         private static JObject S5Mechanics(UnitEntityData unit)
@@ -345,6 +346,7 @@ namespace KingmakerGunslinger.RuntimeTesting
             hostile.Descriptor.Damage = 0;
             int slapsBefore = salamander == null ? 0 : salamander.SlapsBlended;
             int completedBefore = salamander == null ? 0 : salamander.SlapsCompleted;
+            int blendedOutBefore = salamander == null ? 0 : salamander.SlapsBlendedOut;
             var attack = new UnitAttack(hostile);
             unit.Commands.Run(attack);
             var fight = new Bounds((unit.Position + hostile.Position) / 2f + Vector3.up * .6f, new Vector3(4f, 1.5f, 4f));
@@ -352,6 +354,7 @@ namespace KingmakerGunslinger.RuntimeTesting
             row["attackActed"] = attack.IsActed; row["attackResult"] = attack.Result.ToString();
             row["slapsBlended"] = salamander == null ? 0 : salamander.SlapsBlended - slapsBefore;
             row["slapsCompleted"] = salamander == null ? 0 : salamander.SlapsCompleted - completedBefore;
+            row["slapsBlendedOut"] = salamander == null ? 0 : salamander.SlapsBlendedOut - blendedOutBefore;
             row["attackClips"] = ((JObject)windows.Last())["clips"];
             unit.Commands.InterruptAll(command => true); unit.Commands.RemoveFinishedAndUpdateQueue();
             hostile.Descriptor.Damage = 0;
