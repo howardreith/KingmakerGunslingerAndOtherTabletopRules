@@ -121,10 +121,11 @@ namespace KingmakerGunslinger.DomainTests
             Assertions.True(load > 0 && gain > load && publish > gain,
                 "The Babau's own decoded albedo takes the gain once, after its verified load and before it is published to any material.");
             Assertions.True(Count(loader, "ApplyBabauReadability(") == 2 && Count(loader, "BabauReadabilityPolicy.Gain") == 1,
-                "The gain is applied exactly once: one call and one definition of ApplyBabauReadability, one use of the shipped gain.");
+                "The loader source has one call site and one definition of ApplyBabauReadability and one use of the shipped gain. (A source check only: that the live texture took the gain exactly once is proven natively, texel for texel, by the Babau phase's sourceProof.)");
             int method = loader.IndexOf("private static void ApplyBabauReadability(Texture2D albedo)", StringComparison.Ordinal);
             string body = loader.Substring(method, loader.IndexOf("private static void ConfigureInfernalVisual36s(", method, StringComparison.Ordinal) - method);
-            Assertions.True(body.Contains("BabauReadabilityPolicy.ScaleRgba32(rgba, BabauReadabilityPolicy.Gain)") && body.Contains("albedo.Apply(true, false)"),
+            Assertions.True(body.Contains("BabauReadabilityPolicy.ScaleRgba32(rgba, BabauReadabilityPolicy.Gain)") && body.Contains("albedo.SetPixels32(") &&
+                body.Contains("albedo.Apply(true, false)"),
                 "The texels are scaled by the policy and the mip chain is rebuilt from them.");
             Assertions.False(body.Contains("Shader.") || body.Contains("RenderSettings") || body.Contains("Light") || body.Contains("Material") ||
                 body.Contains("EnableKeyword") || body.Contains("_EmissionColor"),
