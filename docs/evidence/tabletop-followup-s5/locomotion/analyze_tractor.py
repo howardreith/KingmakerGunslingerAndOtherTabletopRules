@@ -9,9 +9,10 @@ pathDeviation  - for each tail bone past the waist ramp (index >= FIRST), its
                  swinging across the path scores high. Frames before the bone
                  ahead has travelled one bone spacing are skipped (no history).
                  Reported as median / p90 / max metres over all bones and frames.
-                 The match is monotone: each frame searches the leader's history
-                 only from the previous frame's match onwards.
-lagRatio       - how far back along the leader's path the match lies, in units of
+                 The match is monotone in (segment, position along it): each
+                 frame searches the leader's history only from the previous
+                 frame's matched point onwards.
+lagRatio       - how far back along the leader's path the matched point lies, in units of
                  the bone spacing (a follower on the path lags by about one
                  spacing, times the serpentine's path-length factor; a frozen
                  follower's lag grows without bound): median / p10 / p90.
@@ -30,11 +31,13 @@ import sys
 FIRST = 4
 
 
-def seg_dist(p, a, b):
+def seg_dist(p, a, b, u_min=0.0):
+    """Planar distance from p to segment a-b and the matched parameter u (>= u_min)."""
     bx, bz = b[0] - a[0], b[2] - a[2]
     length = bx * bx + bz * bz
-    u = 0 if length < 1e-12 else max(0, min(1, ((p[0] - a[0]) * bx + (p[2] - a[2]) * bz) / length))
-    return math.hypot(p[0] - (a[0] + bx * u), p[2] - (a[2] + bz * u))
+    u = 0 if length < 1e-12 else ((p[0] - a[0]) * bx + (p[2] - a[2]) * bz) / length
+    u = max(u_min, min(1, max(0, u)))
+    return math.hypot(p[0] - (a[0] + bx * u), p[2] - (a[2] + bz * u)), u
 
 
 def window(w):
@@ -50,18 +53,25 @@ def window(w):
         path = [0.0]
         for t in range(1, len(samples)):
             path.append(path[-1] + math.hypot(lead[t][0] - lead[t - 1][0], lead[t][2] - lead[t - 1][2]))
-        matched, lead_moved, follow_moved = 0, 0.0, 0.0
+        matched, matched_u, lead_moved, follow_moved = 0, 0.0, 0.0, 0.0
         for t in range(1, len(samples)):
             if path[t] < spacing[i - 1]:
                 continue
             lead_moved += path[t] - path[t - 1]
             follow_moved += math.hypot(follow[t][0] - follow[t - 1][0], follow[t][2] - follow[t - 1][2])
             p = follow[t]
-            best, at = min((seg_dist(p, lead[k], lead[k + 1]), k) for k in range(matched, t))
-            matched = at
-            devs.append(best)
+            # Monotone in (segment, parameter): never back along the leader's history.
+            best = None
+            for k in range(matched, t):
+                dist, u = seg_dist(p, lead[k], lead[k + 1], matched_u if k == matched else 0.0)
+                if best is None or dist < best[0]:
+                    best = (dist, k, u)
+            dist, matched, matched_u = best
+            devs.append(dist)
             if spacing[i - 1] > 1e-6:
-                lags.append((path[t] - path[at]) / spacing[i - 1])
+                # Lag from the matched point itself, not its segment's start.
+                at = path[matched] + matched_u * (path[matched + 1] - path[matched])
+                lags.append((path[t] - at) / spacing[i - 1])
         if lead_moved > .2:
             ratios.append(follow_moved / lead_moved)
     heights = [[s['tail'][i][1] - s['tailFloor'][i] for s in samples] for i in range(n)]
