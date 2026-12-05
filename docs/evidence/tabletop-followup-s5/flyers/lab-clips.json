@@ -1,0 +1,202 @@
+{
+  "s5f-dire-bat-attack": {
+    "frames": 36,
+    "seconds": 2.4,
+    "sha256": "c0d289721ca7c33e468000ed7a94a61b90e1ef213137973e0ef84227eb2955c8"
+  },
+  "s5f-dire-bat-idle": {
+    "frames": 30,
+    "seconds": 2.0,
+    "sha256": "adac0c67529874a2972e11a0d344b4c933870c7b7281a5fe9405dc162db2a809"
+  },
+  "s5f-dire-bat-move": {
+    "frames": 33,
+    "seconds": 2.2,
+    "sha256": "df1c7950c9c69bf7f67404537a3113c119d562e9e9e8fd19b5b83e5ff5b6c312"
+  },
+  "s5f-dire-bat-return": {
+    "frames": 34,
+    "seconds": 2.27,
+    "sha256": "3b2ca3881c632b67025cfa3e5573903f12153e3df38b5b411b7ec50890ae5b2f"
+  },
+  "s5f-dire-bat-turn": {
+    "frames": 24,
+    "seconds": 1.6,
+    "sha256": "a4d002c41efd1202ae8e4d4c9d95375a8c8e4e772d7000d64ff58b9b23fda32a"
+  },
+  "s5f-fire-beetle-attack": {
+    "frames": 37,
+    "seconds": 2.47,
+    "sha256": "b23e4cf8e04c42a8474c40c5dd5e405d0f8b9452c1aeb3e57f5803dfd2d6ea15"
+  },
+  "s5f-fire-beetle-idle": {
+    "frames": 30,
+    "seconds": 2.0,
+    "sha256": "8d992eca9fba5c915debbd706f7164c0a54de82a224aa4f232906e4f029610bd"
+  },
+  "s5f-fire-beetle-move": {
+    "frames": 37,
+    "seconds": 2.47,
+    "sha256": "5a6dcb6c5f6cfa7efa4166c0fcac1c82e7fef205c46e0bd45237da1568247320"
+  },
+  "s5f-fire-beetle-return": {
+    "frames": 38,
+    "seconds": 2.53,
+    "sha256": "74183f34c6d60c3a2d2b87d0a88cd92f42e79acee0acdf3e406bdb24d7a6992b"
+  },
+  "s5f-fire-beetle-turn": {
+    "frames": 25,
+    "seconds": 1.67,
+    "sha256": "a9ffc7def37ce46323881fcd9283c927603b32a7ee0fcbb4f72e85b5fea62225"
+  },
+  "s5f-griffon-attack": {
+    "frames": 95,
+    "seconds": 6.33,
+    "sha256": "442812c92def23f85b942330086e74b964a4845614e748b9c565877bf740367f"
+  },
+  "s5f-griffon-idle": {
+    "frames": 30,
+    "seconds": 2.0,
+    "sha256": "3d27e5b7fcf75ba2bc03e88316d64a7a226d5dd33c4e8876deae6deaa8985a2d"
+  },
+  "s5f-griffon-move": {
+    "frames": 27,
+    "seconds": 1.8,
+    "sha256": "1149ecb6addd9f48b50b7c50823f7197d0cbd0d8868fc906bb01500b6feebdc7"
+  },
+  "s5f-griffon-return": {
+    "frames": 27,
+    "seconds": 1.8,
+    "sha256": "a355e10c3e40aa1cd72246627b77b425ff8f4a2d5a41d526549e7c096b145a57"
+  },
+  "s5f-griffon-turn": {
+    "frames": 22,
+    "seconds": 1.47,
+    "sha256": "bd9d41385c6495c34861884b77ee6adcc63267843f81d592308e7a257185b36e"
+  },
+  "s5f-kyton-chain-devil-attack": {
+    "frames": 100,
+    "seconds": 6.67,
+    "sha256": "33503155936b6c1b598e56df1ea7b990da0b75a0085b1c026eb88c5a73c9c3ed"
+  },
+  "s5f-kyton-chain-devil-idle": {
+    "frames": 30,
+    "seconds": 2.0,
+    "sha256": "191ca8ca831b23ab48a2a82688c38affcbac9e1a29e4a65a5e1af1f58ee0a6b6"
+  },
+  "s5f-kyton-chain-devil-move": {
+    "frames": 38,
+    "seconds": 2.53,
+    "sha256": "bc948f84cde0de7c91bb29776d0e7b05a6d9c0fc264228a4c31acde9f6ecad9a"
+  },
+  "s5f-kyton-chain-devil-return": {
+    "frames": 39,
+    "seconds": 2.6,
+    "sha256": "01a3eb2c4b6705531d05e33ff88020c9c26027a21c428c399c95918233014610"
+  },
+  "s5f-kyton-chain-devil-turn": {
+    "frames": 26,
+    "seconds": 1.73,
+    "sha256": "2c47f253be356de28f9648ffd0f1aa0a899acf3fba7fa32d08535c11416c187a"
+  },
+  "s5f-nalfeshnee-attack": {
+    "frames": 93,
+    "seconds": 6.2,
+    "sha256": "f5761973f1eecdd57c98b91d45039e1b514e5cf394c10a1b4d3554b9138f4b4e"
+  },
+  "s5f-nalfeshnee-idle": {
+    "frames": 30,
+    "seconds": 2.0,
+    "sha256": "6c5bdf79cdf199684dd7cf04ef5316ea9ded582ec5acd5c8d30579a7f840f802"
+  },
+  "s5f-nalfeshnee-move": {
+    "frames": 33,
+    "seconds": 2.2,
+    "sha256": "44bbde51c80660fd119d2593cb82b0f90969c03e98797c62da19185edb8c620d"
+  },
+  "s5f-nalfeshnee-return": {
+    "frames": 34,
+    "seconds": 2.27,
+    "sha256": "1dab789aa13876aa23919b936c8e812bc99588a8562ac4ab4872f5fad1556e48"
+  },
+  "s5f-nalfeshnee-turn": {
+    "frames": 24,
+    "seconds": 1.6,
+    "sha256": "0838174c8b025875a50ccbd5b029b55b3914fdb39b183218d798455b72b65c6b"
+  },
+  "s5f-pteranodon-attack": {
+    "frames": 32,
+    "seconds": 2.13,
+    "sha256": "9344f78cf8bb75dc8745cede17a8621c8b03da994dd5730c7e039826d288d936"
+  },
+  "s5f-pteranodon-idle": {
+    "frames": 30,
+    "seconds": 2.0,
+    "sha256": "d1baed44cae5d4ef2f179cba959e7a0de450b4c438b24c39720dfbd00e65ed1a"
+  },
+  "s5f-pteranodon-move": {
+    "frames": 30,
+    "seconds": 2.0,
+    "sha256": "77dac76ad0cc8134488292c3a191c792b39cd90333caf1d7e81ae997157a9410"
+  },
+  "s5f-pteranodon-return": {
+    "frames": 30,
+    "seconds": 2.0,
+    "sha256": "814d5fc5729e13dc3cdb88e595e19872a362526b6f8f2012b3376ff77e6f0b18"
+  },
+  "s5f-pteranodon-turn": {
+    "frames": 23,
+    "seconds": 1.53,
+    "sha256": "40639df602cd67030cce5d800ba6b22e0555057f0f6d2c63df45ae6eeeba6f85"
+  },
+  "s5f-stirge-attack": {
+    "frames": 16,
+    "seconds": 1.07,
+    "sha256": "ec379653ec6f35ca017bd380acf512b329d546580df86fc8bbb2c3ee1a15f86a"
+  },
+  "s5f-stirge-idle": {
+    "frames": 30,
+    "seconds": 2.0,
+    "sha256": "d3702b52d51a84a82edb46ff6292101ad1cc4ab6de09a52c6ce733ca991d16bc"
+  },
+  "s5f-stirge-move": {
+    "frames": 33,
+    "seconds": 2.2,
+    "sha256": "7d3349e550553f7d1d12b90e89444037ff9251225fcf12e7878f086433c97e4e"
+  },
+  "s5f-stirge-return": {
+    "frames": 33,
+    "seconds": 2.2,
+    "sha256": "71933b94184abe101dd4a2aafd83cc9e8f2812c1bfcd09dbe72e648ad50ff83f"
+  },
+  "s5f-stirge-turn": {
+    "frames": 24,
+    "seconds": 1.6,
+    "sha256": "4e38a66798c4f0a8a7c5ce0846a18f1716bd462bbee003624d342c451d20429e"
+  },
+  "s5f-vrock-attack": {
+    "frames": 101,
+    "seconds": 6.73,
+    "sha256": "385c09e30e30674724dff88095bbe9cbf3d64dea0df21ae91c86d8ddf79fe21b"
+  },
+  "s5f-vrock-idle": {
+    "frames": 30,
+    "seconds": 2.0,
+    "sha256": "52a072c63a3479ac08af102175e30a2639a4044ca56d861a92b2ab202bef5ce5"
+  },
+  "s5f-vrock-move": {
+    "frames": 30,
+    "seconds": 2.0,
+    "sha256": "6d35bec57356e7364bd77088dba2353d2b412709a8c5e69419b2cf5c2b897a48"
+  },
+  "s5f-vrock-return": {
+    "frames": 31,
+    "seconds": 2.07,
+    "sha256": "2ab68621d00171643b3757a4eaa44c1bfd3c93823a2403c0faef1abf4fd772e9"
+  },
+  "s5f-vrock-turn": {
+    "frames": 23,
+    "seconds": 1.53,
+    "sha256": "86ebdd9c69c9d6717620386fd81337771d6e696252356f530b206d7ff3c0fa59"
+  }
+}

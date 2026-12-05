@@ -18,6 +18,8 @@ namespace KingmakerGunslinger.RuntimeTesting
         // locomotion in the bright outdoor Default fixture (the Sprint39 name is
         // only the guarded declaration pattern).
         internal const string Sprint39TabletopFiveLocomotionPhase = "tabletop-s5-locomotion";
+        // Tabletop follow-up Sprint 5, VIS-08: Vrock wings, Kyton chains and selected flyer families in the bright outdoor Default fixture (the Sprint39 name is only the guarded declaration pattern).
+        internal const string Sprint39TabletopFiveFlyersPhase = "tabletop-s5-flyers";
         // Repair R1 (owner manual playtest): one save-free static-interior
         // observation of the five release cuts on fresh summons, the live
         // publication surface and the load fixer on an induced pre-R1 state.
@@ -239,7 +241,8 @@ namespace KingmakerGunslinger.RuntimeTesting
             phase == Sprint39ClericAlignmentPhase || phase == Sprint39CotwConversionPhase ||
             phase == Sprint39TrampleAiPhase ||
             phase == Sprint39MenuOrderSunderPhase || Sprint7OutdoorPhase(phase) || TabletopS4GlaivePhase(phase) ||
-            phase == Sprint39TabletopFiveLocomotionPhase; }
+            phase == Sprint39TabletopFiveLocomotionPhase ||
+            phase == Sprint39TabletopFiveFlyersPhase; }
         // Repair R3 observer: a capture surface is owned only in the exact
         // native Default scope, without narrative, with no unrelated native
         // modal (desktop DialogMessageBox.IsShown), and on its exact surface.
