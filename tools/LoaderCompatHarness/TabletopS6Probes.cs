@@ -634,6 +634,14 @@ namespace KmgLoaderCompatHarness
             foreach (object step in DestroyOwned(units, teardown, "unsettled")) yield return step;
         }
 
+        // Built by hand: the game's JSON defaults serialize dictionaries as arrays, so JObject.FromObject refuses them.
+        private static JObject Counts(Dictionary<string, int> counts)
+        {
+            var value = new JObject();
+            foreach (KeyValuePair<string, int> entry in counts.OrderBy(e => e.Key, StringComparer.Ordinal)) value[entry.Key] = entry.Value;
+            return value;
+        }
+
         private JObject Census()
         {
             UnityEngine.Object[] all = Resources.FindObjectsOfTypeAll(typeof(UnityEngine.Object));
@@ -654,14 +662,15 @@ namespace KmgLoaderCompatHarness
             var census = new JObject
             {
                 ["objects"] = all.Length, ["units"] = Game.Instance.State.Units.Count(),
-                ["byType"] = JObject.FromObject(byType), ["salamanderOwned"] = JObject.FromObject(owned), ["productBehaviours"] = JObject.FromObject(productBehaviours),
+                ["byType"] = Counts(byType), ["salamanderOwned"] = Counts(owned), ["productBehaviours"] = Counts(productBehaviours),
                 ["managedBytes"] = GC.GetTotalMemory(true)
             };
             Type profiler = AppDomain.CurrentDomain.GetAssemblies().Select(a => a.GetType("UnityEngine.Profiling.Profiler", false)).FirstOrDefault(t => t != null);
             foreach (string name in new[] { "GetMonoUsedSizeLong", "GetTotalAllocatedMemoryLong", "GetTotalReservedMemoryLong" })
             {
                 MethodInfo method = profiler == null ? null : profiler.GetMethod(name, BindingFlags.Public | BindingFlags.Static, null, Type.EmptyTypes, null);
-                census[name] = method == null ? null : JToken.FromObject(method.Invoke(null, null));
+                object measured = method == null ? null : method.Invoke(null, null);
+                census[name] = measured is long ? (JToken)(long)measured : null;
             }
             return census;
         }
