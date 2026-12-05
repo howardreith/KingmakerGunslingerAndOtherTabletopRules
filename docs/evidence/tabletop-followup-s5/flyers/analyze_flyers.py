@@ -2,34 +2,66 @@
 
 usage: python -I -B analyze_flyers.py <tabletop-s5-flyers.json> [out.json]
 
-Tips are recorded in the unit's own frame every Unity frame, so body travel
-and turning are already removed. Per window and tip:
-  span   - largest distance of the tip from its window mean (metres): how far
-           the wing/chain tip moves relative to the body.
-  path   - total distance the tip travels in the unit frame per second.
-Per window we report the max span and mean path over the tips, plus the
-frame-time median (wallSeconds / samples) for the regression comparison.
+Each tip is the farthest vertex weighted wholly to one named bone, recorded every
+Unity frame in three frames, all by rotation and translation only (world
+metres, so the view scale does not change the numbers):
+  root   - the unit root: body travel and turning removed, but body bob, lunge
+           and limb motion all included;
+  anchor - a body anchor bone (pelvis or chest): the appendage's motion
+           relative to the body, i.e. its own articulation plus that of any
+           joints between it and the anchor;
+  own    - the tip's own skinning bone: zero unless the mesh itself deforms
+           per frame (owned procedural geometry), by construction.
+Per window and frame, span is the largest distance of any tip from its window
+mean, and path is the mean tip path length per game second. Every sample must
+carry every tip in every frame; windows with missing tips or frame gaps are
+reported, never silently trimmed. captureMsPerSample is wall time per sample
+inside the capture loop (sampling, mesh reads, shots and JPEG writes): capture
+throughput, not game frame time.
 """
 import json
 import math
 import statistics
 import sys
 
+FRAMES = (('root', 'tips'), ('anchor', 'tipsInAnchor'), ('own', 'tipsInOwnBone'))
 
-def window(w):
-    samples = w['samples']
-    tips = list(zip(*[s['tips'] for s in samples])) if samples and samples[0].get('tips') else []
-    spans, paths = [], []
-    seconds = max(1e-6, samples[-1]['t'] - samples[0]['t']) if len(samples) > 1 else 1e-6
-    for track in tips:
-        mean = [statistics.fmean(p[i] for p in track) for i in range(3)]
-        spans.append(max(math.dist(p, mean) for p in track))
+
+def spans(samples, field, count, seconds):
+    tracks = [[s[field][i] for s in samples] for i in range(count)]
+    if any(p is None for track in tracks for p in track):
+        return None
+    span = path = 0.0
+    paths = []
+    for track in tracks:
+        mean = [statistics.fmean(p[k] for p in track) for k in range(3)]
+        span = max(span, max(math.dist(p, mean) for p in track))
         paths.append(sum(math.dist(a, b) for a, b in zip(track, track[1:])) / seconds)
-    return {'name': w['name'], 'frames': len(samples), 'gameSeconds': round(seconds, 3),
-            'maxTipSpan': round(max(spans), 3) if spans else None,
-            'meanTipPathPerSecond': round(statistics.fmean(paths), 3) if paths else None,
-            'msPerFrame': round(1000 * w['wallSeconds'] / max(1, len(samples)), 2) if w.get('wallSeconds') else None,
-            'clips': w.get('clips')}
+    return {'span': round(span, 3), 'path': round(statistics.fmean(paths), 3)}
+
+
+def window(w, tip_names):
+    samples = w['samples']
+    count = len(tip_names)
+    out = {'name': w['name'], 'frames': len(samples), 'clips': w.get('clips')}
+    problems = []
+    for field in ('tips', 'tipsInAnchor', 'tipsInOwnBone'):
+        bad = sum(1 for s in samples if field in s and len(s[field]) != count)
+        if bad:
+            problems.append('%s: %d samples without all %d tips' % (field, bad, count))
+    gaps = sum(1 for a, b in zip(samples, samples[1:]) if b['frame'] - a['frame'] != 1)
+    if gaps:
+        problems.append('%d frame gaps' % gaps)
+    out['problems'] = problems
+    seconds = max(1e-6, samples[-1]['t'] - samples[0]['t']) if len(samples) > 1 else 1e-6
+    out['gameSeconds'] = round(seconds, 3)
+    if not problems:
+        for label, field in FRAMES:
+            if all(field in s for s in samples):
+                out[label] = spans(samples, field, count, seconds)
+    if w.get('wallSeconds'):
+        out['captureMsPerSample'] = round(1000 * w['wallSeconds'] / max(1, len(samples)), 2)
+    return out
 
 
 def main():
@@ -37,13 +69,18 @@ def main():
     report = {}
     for key, value in record.items():
         if isinstance(value, dict) and 'windows' in value:
-            report[key] = {'tips': value.get('tips'), 'windows': [window(w) for w in value['windows']]}
+            names = value.get('tips') or []
+            report[key] = {'tips': names, 'anchor': value.get('anchor'), 'rootScale': value.get('rootScale'),
+                           'moveArrival': value.get('moveArrival'), 'returnArrival': value.get('returnArrival'),
+                           'attackResult': value.get('attackResult'), 'attackClips': value.get('attackClips'),
+                           'windows': [window(w, names) for w in value['windows']]}
     if len(sys.argv) > 2:
-        open(sys.argv[2], 'w', newline='\n').write(json.dumps(report, indent=2))
+        open(sys.argv[2], 'w', newline='\n').write(json.dumps(report, indent=2) + '\n')
     for key, row in report.items():
-        print('==', key, len(row['tips'] or []), 'tips')
+        print('== %s  %d tips  anchor=%s  scale=%s' % (key, len(row['tips']), row['anchor'], row['rootScale']))
         for w in row['windows']:
-            print('   %-34s span %6s m  path %6s m/s  %5s ms/frame' % (w['name'], w['maxTipSpan'], w['meanTipPathPerSecond'], w['msPerFrame']))
+            cells = '  '.join('%s %s/%s' % (label, (w.get(label) or {}).get('span'), (w.get(label) or {}).get('path')) for label, _ in FRAMES)
+            print('   %-34s %s  %s' % (w['name'], cells, '; '.join(w['problems'])))
 
 
 if __name__ == '__main__':

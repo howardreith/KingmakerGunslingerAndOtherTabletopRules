@@ -4,62 +4,92 @@ Base: v0.0.201, master `6b0613e52`. Branch `codex/tabletop-followup-s5-vis08-fly
 
 ## Selection
 
-Six subjects, chosen to cover each wing and chain construction the summon roster uses:
+Eight subjects, one per wing or chain construction in the summon roster:
 
-| Family | Subjects | Construction | Why selected |
+| Construction | Subjects run | Rig facts | Not run |
 |---|---|---|---|
-| Chest-wing outsiders | **Vrock** (named), **Nalfeshnee** | Owned meshes on the lizardfolk theropod donor. The wings are skinned to `Torso_Upper`; the donor has no wing bones. | The Vrock is named in the register row. The Nalfeshnee shares the construction (as do the Bone Devil and Shadow Demon) and is the Huge case. |
-| Palm-owned chains | **Kyton** (named) | Four palm-owned chain tables on the theropod donor (Sprint 4 evidence) | Named in the register row. Sprint 4 covered the face and the attack-time chains; this adds idle, travel and turns. |
-| Native eagle-rig flyers | **Pteranodon**, **Dire Bat**, **Stirge** | Owned meshes on the native eagle rig: six feather bones and a palm per wing, native clips | The strongest earlier flyer complaints, and the only family with real wing bones. The Stirge is the small extreme (512-vertex body). |
+| Chest wings on the theropod donor | **Vrock** (named), **Nalfeshnee** | The policy-recorded rigs carry no wing bones; the wings are owned geometry weighted to `Torso_Upper` (`VrockVisualPolicy37`, `NalfeshneeVisualPolicy39`). | Bone Devil and Shadow Demon share the construction. |
+| Palm-owned chains | **Kyton** (named) | Four palm-owned chain tables; the chains are owned per-frame geometry (Sprint 4 evidence). | — |
+| Native eagle rig | **Pteranodon**, **Dire Bat**, **Stirge** | Six feather bones and a palm per wing (the Stirge: palms only), native clips. | Eagle, Giant Wasp |
+| Griffon rig | **Griffon** | `wing01`–`wing03` and `wingD2` per side (`GriffonVisualPolicy`). | — |
+| Insect wing drivers | **Fire Beetle** | `L/R_Leg3_Upper/Lower` wing drivers (`Sprint14BonePolicy`). | The Giant Ant Drone uses the same drivers. |
 
-The tips are the farthest vertex wholly weighted to each named bone, per side: the chest
-for the chest-wing family, the palms for the Kyton, and the feathers and palms for the
-eagle rig. They are recorded every Unity frame in the unit's own frame, so body travel and
-turning are removed.
+The tips are the farthest vertex weighted wholly to each named bone, per side. Every
+Unity frame records each tip in three frames, by rotation and translation only (world
+metres, so view scale does not change the numbers):
+
+- **root:** body travel and turning removed;
+- **anchor:** relative to a body anchor bone (`Torso_Lower` for the chest-wing family,
+  `Torso_Upper` for the Kyton and Griffon, `UpperTorso` for the eagle and insect rigs).
+  This is the appendage's own articulation;
+- **own bone:** zero unless the mesh itself deforms per frame.
 
 ## Native run
 
 | Item | Identity |
 |---|---|
-| Source / producer commit | `8d020cb5f6fddaf300dfe33ba09bcae859b7f907` |
-| Session | `20261205T022050Z-umm-0.31.1-s5-flyers-1`, verdict **PASS**, 208.6 s |
-| Package / DLL | `1fcafede…d18912` / `a2624fab…f62d74` (development 0.0.201, MVID `95f2d88c-…`) |
+| Source / producer commit | `f4c5a23437054c8d2add90ecdbc8c05423667fae` |
+| Session | `20261205T031456Z-umm-0.31.1-s5-flyers-1`, verdict **PASS**, 243 s |
+| Package / DLL | `c90e3d05…c4d3896a` / `8111dc89…1cf83db6` (development 0.0.201, MVID `6ec229dd-…`) |
 | Harness | `4f6dbf3e…13fc3c` |
-| Restoration | transaction, registry, owner saves and owner install verified unchanged; isolated copy removed |
-| Raw samples | `tabletop-s5-flyers.json`, 2.1 MB, SHA-256 `0e97fab3…41adfd1` (lab only) |
-| Clips | 30 WebM at 15 fps = normal speed; hashes in `lab-clips.json` (lab only) |
+| Restoration | transaction, registry, owner saves and owner install verified unchanged. No summon was left outside the owned list; the isolated copy was removed. |
+| Raw samples | `tabletop-s5-flyers.json`, 7.1 MB, SHA-256 `266b6bc8…61c4fb` (lab only) |
+| Clips | 40 WebM at 15 fps = normal speed; hashes in `lab-clips.json` (lab only) |
 
 Each subject is cast through its published spell (caster level 20) in the outdoor Default
-fixture, under the grouped quiet-anchor setup with no pause on engagement. Windows: idle
-(60 frames), move, turn (100 degrees), return and attack against a 100 000 HP private
-hostile. Each window has a fixed camera; motion is commanded with the brain inactive.
+fixture, under the grouped quiet anchor with no pause on engagement. The admitted context
+is rechecked before and during every window.
+
+- **Windows:** idle (60 frames), a 5 m move, a 100° turn, the return, and an attack on a
+  100 000 HP private hostile.
+- **Arrival:** every move and return arrived within 0.30 m of its destination.
+- **Attacks:** every attack acted. Results were Success, except the Vrock's `Interrupt`
+  after its full bite and two-claw routine played.
+
+Earlier rounds:
+
+| Round | Source | What happened |
+|---|---|---|
+| 1 | `f7e9cc1e7` | Did not run: the outdoor phase had to join the grouped setup. |
+| 2 | `8d020cb5f` | Ran, but measured tips only relative to the unit root (body bob and lunge included, view scale dropped). The independent review found that could not separate appendage articulation from body motion; this revision replaces it. |
 
 ## Results (`analyze_flyers.py` → `articulation-metrics.json`)
 
-Max tip span is the largest distance of any tip from its window mean, in metres.
+Max tip span, in metres, relative to the body **anchor** (own-bone span in brackets where
+it is not zero):
 
 | Subject | idle | move | turn | return | attack | attack clips |
 |---|---|---|---|---|---|---|
-| Vrock | 0.09 | 0.32 | 0.32 | 0.30 | 2.06 | Bite_Attack, Attack_01_1/2 |
-| Nalfeshnee | 0.16 | 0.29 | 0.32 | 0.28 | 1.84 | Bite_Attack, Attack_01_1/2 |
-| Kyton | 0.18 | 0.99 | 1.15 | 1.03 | 3.02 | Attack_01_1/2 |
-| Pteranodon | 0.06 | 0.42 | 0.45 | 0.41 | 2.97 | BiteAttack |
-| Dire Bat | 0.05 | 0.41 | 0.48 | 0.41 | 3.07 | BiteAttack |
-| Stirge | 0.06 | 0.68 | 0.67 | 0.70 | 1.63 | none recorded (attack acted, Success) |
+| Vrock | 0.15 | 0.76 | 0.84 | 0.80 | 1.90 | Bite_Attack, Attack_01_1/2 |
+| Nalfeshnee | 0.28 | 0.89 | 1.03 | 0.94 | 1.86 | Bite_Attack, Attack_01_1/2 |
+| Kyton | 0.26 | 1.01 | 1.19 | 1.05 | 3.32 [own 4.12] | Attack_01_1/2 |
+| Pteranodon | 0.02 | 0.21 | 0.21 | 0.20 | 2.26 | BiteAttack |
+| Dire Bat | 0.02 | 0.21 | 0.24 | 0.21 | 2.86 | BiteAttack |
+| Stirge | 0.01 | 0.15 | 0.14 | 0.16 | 0.05 | none recorded |
+| Griffon | 0.38 | 0.58 | 0.65 | 0.58 | 2.54 | attackBite, attackClaw_Right/Left |
+| Fire Beetle | 0.14 | 0.36 | 0.42 | 0.37 | 0.69 | Spider_anim_Bite attack |
 
-- **Vrock and Nalfeshnee:** the wing tips move only with the chest (torso sway in travel,
-  the torso lunge in the attack). Frames show the wings held rigidly out from the shoulders
-  while walking. Nothing in the rig can fold or beat them.
-- **Kyton:** the palm-anchored chains swing with the arms in travel (about 1 m) and extend
-  in the attack (3 m). That matches Sprint 4's verified chain presentation into the
-  follow-through. The chains have no secondary motion of their own (sway or drag).
-- **Eagle rig:** the wings fold at idle (tips nearly still), articulate in travel and turns,
-  and sweep about 3 m in the native `BiteAttack`. This is the game's own eagle articulation
-  on owned meshes. The Stirge's attack recorded no animation clip, yet its tips move
-  1.63 m. The table reports this; it is not interpreted further.
-- **Frame time:** a steady 27–31 ms per frame across every subject and window. This PR
-  changes no product behaviour, so there are no lingering objects or frame-time regression
-  to test.
+- **Vrock and Nalfeshnee:** the tips never move relative to their own bone (0.0) because
+  they are rigid on the chest. Their anchor spans are the chest moving against the pelvis
+  (sway, then the attack lunge), not wing articulation. Nothing in either rig can fold or
+  beat the wings.
+- **Kyton:** relative to their own palm bones the chain tips move only in the attack
+  (4.1 m). That is the owned chain extension, matching Sprint 4's chain presentation into
+  the follow-through. At idle and in travel the own-bone span is 0: the chains swing
+  rigidly with the arms (about 1 m) and have no motion of their own.
+- **Pteranodon and Dire Bat:** relative to the body the wings are folded and still at
+  idle, articulate in travel and turns (about 0.2 m), and sweep 2.3–2.9 m in the native
+  attack.
+- **Stirge:** the wings articulate in travel (0.15 m at its 0.25 view scale). Its attack
+  recorded no clip, and its tips barely move relative to the body (0.05 m) while the body
+  moves (root span 0.41 m). The attack reads as a body motion, not a wing beat.
+- **Griffon:** the native wing bones articulate at idle, in travel and in the attack
+  (2.5 m).
+- **Fire Beetle:** the wing drivers move at idle (0.14 m) and more in travel (0.36 m).
+- **Capture throughput:** 26–35 ms per sample inside the capture loop. That covers
+  sampling, mesh reads, shots and JPEG writes, so it is not game frame time. This PR
+  changes no product behaviour, so there are no lingering objects or frame-time
+  regression to test.
 
 ## Dispositions
 
@@ -67,28 +97,29 @@ Max tip span is the largest distance of any tip from its window mean, in metres.
 |---|---|
 | Vrock | **owner decision required**. Articulated wings need wing bones (a re-rig of the owned mesh onto an extended skeleton) or a new procedural wing driver. The smallest decision: approve a wing driver for the chest-wing family, or retain rigid chest wings. |
 | Nalfeshnee (and the chest-wing family: Bone Devil, Shadow Demon) | **owner decision required**. The same constraint and decision as the Vrock. |
-| Kyton chains | **retained with evidence**. Attack extension and travel swing are present and match Sprint 4. Chain sway at idle and in travel would need a new physics/secondary-motion driver, an owner decision if wanted. The Kyton face stays in its Sprint 4 packet. |
-| Pteranodon | **retained with evidence**. Native eagle wing articulation in every window. |
-| Dire Bat | **retained with evidence**. Same as the Pteranodon. |
-| Stirge | **retained with evidence**. Native articulation at its small scale. |
+| Kyton chains | **retained with evidence**. The owned chain extension in the attack and the rigid arm-borne swing in travel match Sprint 4. Idle or travel chain sway would need a new secondary-motion driver (an owner decision if wanted). The Kyton face stays in its Sprint 4 packet. |
+| Pteranodon | **retained with evidence**. Native wing articulation in travel and the attack; folded at idle. |
+| Dire Bat | **retained with evidence**. As the Pteranodon. |
+| Stirge | **retained with evidence**. Wings articulate in travel. The attack is a body motion with no wing beat; recorded, not changed. |
+| Griffon | **retained with evidence**. Native wing bones articulate in every window. |
+| Fire Beetle (and the Giant Ant Drone's shared drivers) | **retained with evidence**. The wing drivers move at idle and in travel. |
 
 ## Stills (lab frames, unchanged JPEG)
 
-`s5f-<subject>-<window>-<frame>.jpg`: the middle frame of each window, from the fixed
-camera at normal speed.
+`s5f-<subject>-<window>-<frame>.jpg`: the middle frame of a window, fixed camera, normal
+speed. Selected for the claims above: chest-wing travel, Kyton travel and attack,
+Pteranodon idle, travel and attack, Dire Bat attack, Stirge travel, Griffon travel and
+attack, Fire Beetle travel.
 
 ## Checks
 
-- Focused gate on the source: 13/13.
-- The strict development package's filtered tests passed inside Build-Local.
+- Focused gate on the source: 3/3 (`sprint32-native-admission;sprint37-original-model;sprint34-original-models`).
+- The strict package's filtered tests passed inside Build-Local.
 
 The full domain suite runs on the four-PR composition.
-
-Round 1 (`f7e9cc1e7`) did not run: the outdoor phase first had to join the grouped setup
-(`8d020cb5f`), after the locomotion phase showed the summon cast blocked by a pause on
-engagement.
 
 ## Limits
 
 Images are presentation evidence. The metrics are offline computations over raw native
-samples. Neither grants aesthetic approval.
+samples, from tips chosen as the farthest wholly weighted vertex per bone. Neither grants
+aesthetic approval.
