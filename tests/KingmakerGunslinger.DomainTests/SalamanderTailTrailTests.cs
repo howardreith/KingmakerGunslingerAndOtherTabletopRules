@@ -177,6 +177,24 @@ namespace KingmakerGunslinger.DomainTests
             Assertions.Throws<ArgumentException>(() => trail.Fill(0, 0, new double[3], zs), "Eleven-point outputs only.");
         }
 
+        internal static void BonesTurnAboutTheVerticalWithoutRolling()
+        {
+            // Unity convention: a positive turn about +y takes +z toward +x.
+            Assertions.True(Math.Abs(SalamanderTailTrail.HeadingTurnDegrees(0, 1, 1, 0) - 90) < 1e-9, "+z to +x is +90 degrees.");
+            Assertions.True(Math.Abs(SalamanderTailTrail.HeadingTurnDegrees(0, 1, -1, 0) + 90) < 1e-9, "+z to -x is -90 degrees.");
+            Assertions.True(SalamanderTailTrail.HeadingTurnDegrees(0, 1, 0, -1) == 180, "Exactly opposite headings turn a full 180 degrees, never an undefined axis.");
+            Assertions.True(Math.Abs(SalamanderTailTrail.HeadingTurnDegrees(1, 1, 2, 2)) < 1e-9, "Parallel headings do not turn.");
+            Assertions.True(SalamanderTailTrail.HeadingTurnDegrees(0, 0, 1, 0) == 0 && SalamanderTailTrail.HeadingTurnDegrees(1, 0, 0, 0) == 0,
+                "A heading with no plan length (a vertical segment) does not turn.");
+            // Rotating by the result really lands on the target heading.
+            double turn = SalamanderTailTrail.HeadingTurnDegrees(-.45, -.40, .3, -.7) * Math.PI / 180;
+            double x = -.45 * Math.Cos(turn) + -.40 * Math.Sin(turn), z = .45 * Math.Sin(turn) + -.40 * Math.Cos(turn);
+            double length = Math.Sqrt(x * x + z * z), target = Math.Sqrt(.3 * .3 + .7 * .7);
+            Assertions.True(Math.Abs(x / length - .3 / target) < 1e-9 && Math.Abs(z / length + .7 / target) < 1e-9,
+                "The yaw takes the authored heading onto the laid heading.");
+            Assertions.Throws<ArgumentException>(() => SalamanderTailTrail.HeadingTurnDegrees(double.NaN, 0, 1, 0), "Finite headings.");
+        }
+
         internal static void MalformedTrailInputsAreRefused()
         {
             Assertions.Throws<ArgumentException>(() => new SalamanderTailTrail(Rest.Take(10).ToArray()), "Eleven rest points.");
@@ -208,6 +226,9 @@ namespace KingmakerGunslinger.DomainTests
             Assertions.True(paused > 0 && paused < body.IndexOf("_lastPosition = position;", StringComparison.Ordinal) &&
                 paused < body.IndexOf("TailAction.OwnedClipTime", StringComparison.Ordinal),
                 "A paused frame returns before the last position is kept, so a view moved while paused is seen as placed on resume.");
+            Assertions.True(body.Contains("Quaternion.AngleAxis((float)SalamanderTailTrail.HeadingTurnDegrees(") &&
+                body.Contains("Quaternion.FromToRotation(yaw * restSegment, laidSegment) * yaw"),
+                "Each trail bone turns about the vertical and then pitches, so its cross-section never rolls.");
             Assertions.True(body.Contains("_trail.Fill(") && !body.Contains("_trail.Points(") && !body.Contains("RaycastAll"),
                 "Each frame fills preallocated points; the floor uses the cached non-allocating ray.");
             Assertions.False(body.Contains("Body.bones") || body.Contains("_view.transform.position =") ||

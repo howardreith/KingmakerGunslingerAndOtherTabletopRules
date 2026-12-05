@@ -255,6 +255,24 @@ namespace KingmakerGunslinger.Summoning
             nx = tz / m; nz = -tx / m;
         }
 
+        /// <summary>
+        /// The signed turn about the vertical, in degrees in (-180, 180], that
+        /// takes the plan heading (fromX, fromZ) to (toX, toZ), in Unity's
+        /// convention (a positive angle about +y turns +z toward +x). Zero when
+        /// either heading has no plan length. The attachment turns each tail
+        /// bone by this yaw and then pitches it in the vertical plane, so the
+        /// coil's cross-section never rolls, however far the laid path's heading
+        /// is from the authored coil's (a minimal-arc rotation between two nearly
+        /// opposite segments can tip the cross-section over instead).
+        /// </summary>
+        internal static double HeadingTurnDegrees(double fromX, double fromZ, double toX, double toZ)
+        {
+            if (!Finite(fromX) || !Finite(fromZ) || !Finite(toX) || !Finite(toZ)) throw new ArgumentException("Headings must be finite.");
+            if (fromX * fromX + fromZ * fromZ < 1e-18 || toX * toX + toZ * toZ < 1e-18) return 0;
+            double angle = Math.Atan2(fromZ * toX - fromX * toZ, fromX * toX + fromZ * toZ) * 180 / Math.PI;
+            return angle <= -180 ? 180 : angle;
+        }
+
         private static double Smooth(double u)
         {
             u = Math.Max(0, Math.Min(1, u));

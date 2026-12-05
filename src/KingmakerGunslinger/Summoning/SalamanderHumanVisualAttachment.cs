@@ -317,8 +317,13 @@ namespace KingmakerGunslinger.Summoning
                 for (int bone = 0; bone < _tail.Length; bone++)
                 {
                     _tail[bone].localPosition = _local[bone];
-                    _tail[bone].localRotation = Quaternion.FromToRotation(
-                        Point(_tailRest[bone + 1]) - Point(_tailRest[bone]), _local[bone + 1] - _local[bone]);
+                    // Yaw about the vertical, then pitch in the vertical plane:
+                    // the cross-section never rolls (see HeadingTurnDegrees).
+                    Vector3 restSegment = Point(_tailRest[bone + 1]) - Point(_tailRest[bone]);
+                    Vector3 laidSegment = _local[bone + 1] - _local[bone];
+                    Quaternion yaw = Quaternion.AngleAxis((float)SalamanderTailTrail.HeadingTurnDegrees(
+                        restSegment.x, restSegment.z, laidSegment.x, laidSegment.z), Vector3.up);
+                    _tail[bone].localRotation = Quaternion.FromToRotation(yaw * restSegment, laidSegment) * yaw;
                     _lastPose[bone] = _tail[bone].localPosition;
                     _lastTurn[bone] = _tail[bone].localRotation;
                 }
