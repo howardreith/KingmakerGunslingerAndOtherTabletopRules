@@ -469,6 +469,29 @@ result is recorded per formation, leg and cycle. The lifecycle, the cycles' iden
 analyzer are unchanged. The attempt is retained, and the baseline is rerun on the amended harness before
 any candidate.
 
+### 7.5 Amendment after the second baseline attempt (before any candidate)
+
+The second baseline attempt on harness `163f38c89` was session `20261205T194308Z-umm-0.31.1-s6-cost`, on
+public v0.0.202. Every probe procedure and exact rule passed in all three launches:
+
+- every cycle summon held at least 21.7 s of lifetime when moved;
+- no owned object or unit survived any despawn.
+
+The analyzer nevertheless refused it as `invalid`: the launches rendered at 1920×1080, 1280×720 and
+1920×1080. The cause is the host. It is used over Remote Desktop, the active display is the remote session's
+adapter, and the game's full-screen resolution follows whatever size that session presents. In the first
+round the same effect produced the 1920×1080 launch in B2.
+
+The route now fixes the render resolution at **1280×720**, which every display observed here supports:
+
+- it sets the resolution before the timed windows;
+- it fails the run if the resolution does not take effect within 5 s;
+- it records the resolution before and during the windows, and restores the prior resolution afterwards.
+
+The analyzer's display rule then holds by construction. A launch that cannot apply the resolution fails
+visibly, rather than being judged. Cycles, lifecycle and analyzer rules are unchanged. The attempt is
+retained, and the baseline is rerun before any candidate.
+
 ## Pre-registration
 
 Sections 1–5 were committed before any Sprint 6 native session ran. The first round's numeric thresholds

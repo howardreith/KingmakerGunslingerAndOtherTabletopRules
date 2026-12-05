@@ -647,7 +647,7 @@ namespace KmgLoaderCompatHarness
         // minimum applied frames over the timed route on a build that has the trail.
         private const double ArrivalBound = 1.5, MinimumLifetimeAtMove = 17.0, MinimumCycleProgress = 1.5;
         private const float TeardownSettleSeconds = 10f;
-        private const int MinimumAppliedFrames = 30;
+        private const int MinimumAppliedFrames = 30, FixedWidth = 1280, FixedHeight = 720;
 
         public TabletopS6PresentationCostProbe(string mode) : base(mode) { }
 
@@ -763,6 +763,16 @@ namespace KmgLoaderCompatHarness
             Hold("camera", () => rig.ScrollToImmediately(previous));
             rig.ScrollToImmediately((start + end) / 2f);
             LiftFrameCaps();
+            // A fixed render resolution: the host's display (a remote session) changes size between launches, so the
+            // measured frames would otherwise render at whatever size the display offers. Restored after the windows.
+            int priorWidth = Screen.width, priorHeight = Screen.height;
+            bool priorFull = Screen.fullScreen;
+            result["resolutionBefore"] = priorWidth + "x" + priorHeight;
+            Hold("resolution", () => Screen.SetResolution(priorWidth, priorHeight, priorFull));
+            Screen.SetResolution(FixedWidth, FixedHeight, true);
+            foreach (object step in Until(() => Screen.width == FixedWidth && Screen.height == FixedHeight, 5f)) yield return step;
+            if (Screen.width != FixedWidth || Screen.height != FixedHeight)
+            { problems.Add("route: the fixed " + FixedWidth + "x" + FixedHeight + " resolution was not applied (" + Screen.width + "x" + Screen.height + ")"); yield break; }
             foreach (object step in Frames(60)) yield return step;
             result["displayAtStart"] = Display();
 
@@ -849,6 +859,7 @@ namespace KmgLoaderCompatHarness
             }
             result["displayAtEnd"] = Display();
             RestoreNow("frame caps");
+            RestoreNow("resolution");
             RestoreNow("camera");
             var repeats = new JArray(); result["repeats"] = repeats;
             for (int r = 0; r < Repeats; r++)
