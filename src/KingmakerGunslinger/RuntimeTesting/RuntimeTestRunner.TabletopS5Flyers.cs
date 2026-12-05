@@ -26,14 +26,19 @@ namespace KingmakerGunslinger.RuntimeTesting
     // motion relative to the body measures articulation. Observation only.
     internal sealed partial class RuntimeTestRunner
     {
-        private static readonly KeyValuePair<string, string[]>[] S5FlyerSubjects =
+        // Key, tip bone tokens, and the body anchor bone the tips are also
+        // expressed against (so body bob, lunge and turning are separated from
+        // the appendage's own articulation).
+        private static readonly Tuple<string, string[], string>[] S5FlyerSubjects =
         {
-            new KeyValuePair<string, string[]>("vrock", new[] { "Torso_Upper" }),
-            new KeyValuePair<string, string[]>("kyton-chain-devil", new[] { "L_Palm", "R_Palm" }),
-            new KeyValuePair<string, string[]>("nalfeshnee", new[] { "Torso_Upper" }),
-            new KeyValuePair<string, string[]>("pteranodon", new[] { "Feather", "Palm" }),
-            new KeyValuePair<string, string[]>("dire-bat", new[] { "Feather", "Palm" }),
-            new KeyValuePair<string, string[]>("stirge", new[] { "Feather", "Palm" }),
+            Tuple.Create("vrock", new[] { "Torso_Upper" }, "Torso_Lower"),
+            Tuple.Create("kyton-chain-devil", new[] { "L_Palm", "R_Palm" }, "Torso_Upper"),
+            Tuple.Create("nalfeshnee", new[] { "Torso_Upper" }, "Torso_Lower"),
+            Tuple.Create("pteranodon", new[] { "Feather", "Palm" }, "UpperTorso"),
+            Tuple.Create("dire-bat", new[] { "Feather", "Palm" }, "UpperTorso"),
+            Tuple.Create("stirge", new[] { "Palm" }, "UpperTorso"),
+            Tuple.Create("griffon", new[] { "wing" }, "Torso_Upper"),
+            Tuple.Create("fire-beetle", new[] { "Leg3" }, "UpperTorso"),
         };
 
         private IEnumerable<int> ReviewTabletopS5Flyers(ExpandedSummoningCorrectionFixture fixture, string phase, Cleanup2NativeDefaultScope mode)
@@ -44,7 +49,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                 fixture.Hostile == null || mode == null || !mode.Current || !Cleanup2NoNarrativeOverlay())
                 throw new InvalidOperationException("Exact fresh outdoor flyer fixture with the summoning module enabled required.");
             var record = new JObject { ["phase"] = phase, ["runId"] = _request.RunId, ["area"] = Game.Instance.CurrentlyLoadedArea?.name,
-                ["limits"] = "Published spells (caster level 20), native appearance, brains inactive, commanded UnitMoveTo/UnitAttack. Fixed camera per window; 30 game fps capture, every second frame a shot, so clips encoded at 15 fps run at normal speed. Appendage tips are skinned from the live mesh (including any owned per-frame deformation) and expressed in the unit's own frame. Images are presentation evidence; aesthetic approval is the owner's." };
+                ["limits"] = "Published spells (caster level 20), native appearance, brains inactive, commanded UnitMoveTo/UnitAttack. Fixed camera per window; 30 game fps capture, every second frame a shot, so clips encoded at 15 fps run at normal speed. Appendage tips are skinned from the live mesh (including any owned per-frame deformation) and expressed, by rotation and translation only (world metres), in the unit root's frame, in the body anchor bone's frame and in the tip's own skinning bone's frame. wallSeconds is capture throughput (sampling, mesh reads, shots and JPEG writes), not game frame time. Images are presentation evidence; aesthetic approval is the owner's." };
             var owned = new List<UnitEntityData>();
             Vector3 centre = fixture.Caster.Position;
             UnitEntityData hostile = fixture.Hostile;
@@ -53,6 +58,8 @@ namespace KingmakerGunslinger.RuntimeTesting
             hostile.Descriptor.Stats.HitPoints.BaseValue = 100000;
             int priorCapture = Time.captureFramerate;
             Func<Vector3, Vector3> ground = value => ObstacleAnalyzer.GetNearestNode(value).clampedPosition;
+            var unitsBefore = new HashSet<UnitEntityData>(Game.Instance.State.Units);
+            Func<bool> admitted = () => mode.Current && Cleanup2NoNarrativeOverlay();
             try
             {
                 PlaceExpandedSummoningUnit(hostile, ground(centre + Vector3.forward * 5f + Vector3.left * 2f));
@@ -64,7 +71,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                 foreach (var subject in S5FlyerSubjects)
                 {
                     var current = subject;
-                    foreach (int step in R6Cell("s5f-" + current.Key, () => S5FlyerCell(fixture, current.Key, current.Value, start, target, hostile, owned, record))) yield return step;
+                    foreach (int step in R6Cell("s5f-" + current.Item1, () => S5FlyerCell(fixture, current.Item1, current.Item2, current.Item3, start, target, hostile, owned, record, admitted))) yield return step;
                     foreach (UnitEntityData unit in owned.Where(value => !value.Destroyed).ToArray())
                     {
                         unit.Commands.InterruptAll(command => true); unit.Commands.RemoveFinishedAndUpdateQueue();
@@ -88,15 +95,25 @@ namespace KingmakerGunslinger.RuntimeTesting
                 restore("hostile", () => { if (!fixture.Hostile.Destroyed) { fixture.Hostile.Descriptor.Stats.HitPoints.BaseValue = hostileHitPoints; fixture.Hostile.Descriptor.Damage = 0; PlaceExpandedSummoningUnit(fixture.Hostile, hostileHome); } });
                 restore("caster", () => PlaceExpandedSummoningUnit(fixture.Caster, centre));
                 restore("summons", () => DisposeExpandedSummoningUnits(fixture.Created, owned.Where(value => !value.Destroyed).ToArray()));
-                Sprint25Check("s5-flyers-owned-state-restored", errors.Count == 0 && Time.captureFramerate == priorCapture, new JObject { ["errors"] = errors },
-                    "Commands, combat, positions, the hostile's hit points and the capture framerate restore; every summon is disposed.");
+                // A cast that spawned and then failed its own checks never reached
+                // the owned list: find any summon this phase created and dispose it.
+                var strays = new JArray(); record["strays"] = strays;
+                restore("strays", () => {
+                    UnitEntityData[] found = Game.Instance.State.Units.Where(value => value != null && !value.Destroyed && !unitsBefore.Contains(value) &&
+                        !owned.Contains(value) && value.Blueprint != null && value.Blueprint.name.StartsWith("KMG_Summoning_Unit_", StringComparison.Ordinal)).ToArray();
+                    foreach (UnitEntityData stray in found) strays.Add(stray.Blueprint.name);
+                    if (found.Length > 0) DisposeExpandedSummoningUnits(fixture.Created, found);
+                });
+                Sprint25Check("s5-flyers-owned-state-restored", errors.Count == 0 && strays.Count == 0 && Time.captureFramerate == priorCapture,
+                    new JObject { ["errors"] = errors, ["strays"] = strays },
+                    "Commands, combat, positions, the hostile's hit points and the capture framerate restore; every summon is disposed and no summon created during the phase was left outside the owned list.");
                 record["restoreErrors"] = errors;
                 RuntimeTestResultWriter.WriteAtomic(Path.Combine(_request.EvidenceDirectory, phase + ".json"), record.ToString(Formatting.Indented));
             }
         }
 
-        private IEnumerable<int> S5FlyerCell(ExpandedSummoningCorrectionFixture fixture, string key, string[] boneTokens, Vector3 start, Vector3 target,
-            UnitEntityData hostile, List<UnitEntityData> owned, JObject record)
+        private IEnumerable<int> S5FlyerCell(ExpandedSummoningCorrectionFixture fixture, string key, string[] boneTokens, string anchorName, Vector3 start, Vector3 target,
+            UnitEntityData hostile, List<UnitEntityData> owned, JObject record, Func<bool> admitted)
         {
             var row = new JObject(); record[key] = row;
             var cast = new JObject(); row["cast"] = cast;
@@ -117,46 +134,55 @@ namespace KingmakerGunslinger.RuntimeTesting
             SkinnedMeshRenderer body = unit.View.GetComponentsInChildren<SkinnedMeshRenderer>(false)
                 .Where(value => value.enabled && value.sharedMesh != null).OrderByDescending(value => value.sharedMesh.vertexCount).FirstOrDefault();
             var tips = body == null ? new List<KeyValuePair<string, int>>() : S5FlyerTips(body, boneTokens);
+            Transform anchor = body == null ? null : body.bones.FirstOrDefault(bone => bone != null && bone.name == anchorName);
             row["body"] = body == null ? null : body.name; row["bodyVertices"] = body == null ? 0 : body.sharedMesh.vertexCount;
+            row["bones"] = body == null ? null : new JArray(body.bones.Where(bone => bone != null).Select(bone => bone.name));
+            row["anchor"] = anchor == null ? null : anchor.name;
+            row["rootScale"] = S5FV(unit.View.transform.lossyScale);
             row["tips"] = new JArray(tips.Select(tip => tip.Key));
             var windows = new JArray(); row["windows"] = windows;
             string prefix = "s5f-" + key + "-";
             Vector3 bearing = Quaternion.Euler(0f, 30f, 0f) * new Vector3(.6f, .55f, -.58f).normalized;
             var area = new Bounds((start + target) / 2f + Vector3.up * 1.2f, new Vector3(6f, 3f, 6f));
-            foreach (int step in S5FlyerWindow(prefix + "idle", unit, null, area, bearing, 60, body, tips, windows, () => false)) yield return step;
+            foreach (int step in S5FlyerWindow(prefix + "idle", unit, null, area, bearing, 60, body, anchor, tips, windows, admitted, () => false)) yield return step;
             var move = new UnitMoveTo(target, .3f); move.Init(unit);
             Vector3 before = unit.Position;
             if (move.CanStart) unit.Commands.Run(move);
-            foreach (int step in S5FlyerWindow(prefix + "move", unit, move, area, bearing, 240, body, tips, windows)) yield return step;
+            foreach (int step in S5FlyerWindow(prefix + "move", unit, move, area, bearing, 240, body, anchor, tips, windows, admitted)) yield return step;
             row["moveTravel"] = Vector3.Distance(before, unit.Position);
+            row["moveArrival"] = Vector3.Distance(target, unit.Position);
             unit.Commands.InterruptAll(command => true); unit.Commands.RemoveFinishedAndUpdateQueue();
             float facing = unit.Orientation;
             Vector3 side = Quaternion.Euler(0f, 100f, 0f) * unit.View.transform.forward;
             var turn = new UnitMoveTo(ObstacleAnalyzer.GetNearestNode(unit.Position + side * 2.5f).clampedPosition, .3f); turn.Init(unit);
             if (turn.CanStart) unit.Commands.Run(turn);
-            foreach (int step in S5FlyerWindow(prefix + "turn", unit, turn, area, bearing, 200, body, tips, windows)) yield return step;
+            foreach (int step in S5FlyerWindow(prefix + "turn", unit, turn, area, bearing, 200, body, anchor, tips, windows, admitted)) yield return step;
             row["turnDegrees"] = Mathf.Abs(Mathf.DeltaAngle(facing, unit.Orientation));
             unit.Commands.InterruptAll(command => true); unit.Commands.RemoveFinishedAndUpdateQueue();
             Vector3 back = unit.Position;
             var home = new UnitMoveTo(start, .3f); home.Init(unit);
             if (home.CanStart) unit.Commands.Run(home);
-            foreach (int step in S5FlyerWindow(prefix + "return", unit, home, area, bearing, 260, body, tips, windows)) yield return step;
+            foreach (int step in S5FlyerWindow(prefix + "return", unit, home, area, bearing, 260, body, anchor, tips, windows, admitted)) yield return step;
             row["returnTravel"] = Vector3.Distance(back, unit.Position);
+            row["returnArrival"] = Vector3.Distance(start, unit.Position);
             unit.Commands.InterruptAll(command => true); unit.Commands.RemoveFinishedAndUpdateQueue();
             hostile.Descriptor.Damage = 0;
             var attack = new UnitAttack(hostile);
             unit.Commands.Run(attack);
             var fight = new Bounds((unit.Position + hostile.Position) / 2f + Vector3.up * 1.2f, new Vector3(5f, 3f, 5f));
-            foreach (int step in S5FlyerWindow(prefix + "attack", unit, attack, fight, bearing, 260, body, tips, windows)) yield return step;
+            foreach (int step in S5FlyerWindow(prefix + "attack", unit, attack, fight, bearing, 260, body, anchor, tips, windows, admitted)) yield return step;
             row["attackActed"] = attack.IsActed; row["attackResult"] = attack.Result.ToString();
             row["attackClips"] = ((JObject)windows.Last())["clips"];
             unit.Commands.InterruptAll(command => true); unit.Commands.RemoveFinishedAndUpdateQueue();
             hostile.Descriptor.Damage = 0;
-            bool moved = (float)row["moveTravel"] > 2f && (float)row["returnTravel"] > 2f;
-            Sprint25Check("s5-flyers-" + key, (bool)cast["appearanceEndedNaturally"] && body != null && tips.Count > 0 && moved &&
+            // Arrival, not distance covered: UnitMoveTo approaches to 0.3 m, so
+            // 0.75 m allows for the agent's stopping and the node snap.
+            bool moved = (float)row["moveArrival"] <= .75f && (float)row["returnArrival"] <= .75f;
+            Sprint25Check("s5-flyers-" + key, (bool)cast["appearanceEndedNaturally"] && body != null && tips.Count > 0 && anchor != null && moved &&
                 (float)row["turnDegrees"] > 45f && (bool)row["attackActed"],
-                new JObject { ["tips"] = tips.Count, ["moved"] = moved, ["turnDegrees"] = row["turnDegrees"], ["attackActed"] = row["attackActed"], ["attackClips"] = row["attackClips"] },
-                "The published summon finishes its native appearance and, from fixed cameras, completes idle, a 5 m move, a turn of more than 45 degrees, the return and an attack on the hostile, with its appendage tips sampled every Unity frame.");
+                new JObject { ["tips"] = tips.Count, ["anchor"] = row["anchor"], ["moved"] = moved, ["moveArrival"] = row["moveArrival"], ["returnArrival"] = row["returnArrival"],
+                    ["turnDegrees"] = row["turnDegrees"], ["attackActed"] = row["attackActed"], ["attackResult"] = row["attackResult"], ["attackClips"] = row["attackClips"] },
+                "The published summon finishes its native appearance and, from fixed cameras, records idle, a 5 m move and the return each arriving within 0.75 m of its destination, a turn of more than 45 degrees and an attack on the hostile that acted (its command result is recorded, not required), with its appendage tips and body anchor sampled every Unity frame.");
         }
 
         // For each bone whose name contains a token: the vertices weighted wholly
@@ -187,9 +213,15 @@ namespace KingmakerGunslinger.RuntimeTesting
         private static JArray S5FV(Vector3 value)
         { return new JArray(Math.Round(value.x, 4), Math.Round(value.y, 4), Math.Round(value.z, 4)); }
 
+        // A point in a transform's frame by rotation and translation only, so
+        // the result is in world metres whatever the transform's scale.
+        private static Vector3 S5FlyerLocal(Transform frame, Vector3 world)
+        { return Quaternion.Inverse(frame.rotation) * (world - frame.position); }
+
         private IEnumerable<int> S5FlyerWindow(string name, UnitEntityData unit, UnitCommand command, Bounds frame, Vector3 bearing, int limit,
-            SkinnedMeshRenderer body, List<KeyValuePair<string, int>> tips, JArray windows, Func<bool> finished = null)
+            SkinnedMeshRenderer body, Transform anchor, List<KeyValuePair<string, int>> tips, JArray windows, Func<bool> admitted, Func<bool> finished = null)
         {
+            if (!admitted()) throw new InvalidOperationException("The admitted Default context with no narrative overlay was lost before window " + name + ".");
             var window = new JObject { ["name"] = name }; var samples = new JArray(); window["samples"] = samples;
             windows.Add(window);
             Func<bool> done = finished ?? (() => command == null || command.IsFinished);
@@ -199,6 +231,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                 int after = 0;
                 for (int count = 0; count < limit && after <= 20; count++)
                 {
+                    if (!admitted()) { window["admittedLostAtSample"] = count; break; }
                     Transform root = unit.View.transform;
                     var sample = new JObject { ["t"] = Math.Round(Game.Instance.Player.GameTime.TotalSeconds, 4), ["frame"] = Time.frameCount,
                         ["root"] = S5FV(root.position), ["yaw"] = Math.Round(root.eulerAngles.y, 2),
@@ -207,11 +240,17 @@ namespace KingmakerGunslinger.RuntimeTesting
                     {
                         Mesh mesh = body.sharedMesh; Vector3[] vertices = mesh.vertices; BoneWeight[] weights = mesh.boneWeights;
                         Matrix4x4[] bind = mesh.bindposes; Transform[] bones = body.bones;
-                        sample["tips"] = new JArray(tips.Select(tip => {
+                        var inRoot = new JArray(); var inAnchor = new JArray(); var inOwn = new JArray();
+                        foreach (var tip in tips)
+                        {
                             BoneWeight w = weights[tip.Value]; Vector3 v = vertices[tip.Value];
-                            Vector3 world = (bones[w.boneIndex0].localToWorldMatrix * bind[w.boneIndex0]).MultiplyPoint3x4(v);
-                            return S5FV(root.InverseTransformPoint(world));
-                        }));
+                            Transform own = bones[w.boneIndex0];
+                            Vector3 world = (own.localToWorldMatrix * bind[w.boneIndex0]).MultiplyPoint3x4(v);
+                            inRoot.Add(S5FV(S5FlyerLocal(root, world)));
+                            inAnchor.Add(anchor == null ? null : S5FV(S5FlyerLocal(anchor, world)));
+                            inOwn.Add(S5FV(S5FlyerLocal(own, world)));
+                        }
+                        sample["tips"] = inRoot; sample["tipsInAnchor"] = inAnchor; sample["tipsInOwnBone"] = inOwn;
                     }
                     samples.Add(sample);
                     if (count % 2 == 0) clip.Shot(R6AnimationState(unit, command));
@@ -221,6 +260,8 @@ namespace KingmakerGunslinger.RuntimeTesting
                 window["shots"] = clip.Count; window["outOfFrame"] = clip.OutOfFrame; window["clips"] = R6DistinctClips(clip.Rows);
             }
             window["wallSeconds"] = Math.Round(timer.Elapsed.TotalSeconds, 3);
+            if (window["admittedLostAtSample"] != null)
+                throw new InvalidOperationException("The admitted Default context with no narrative overlay was lost during window " + name + ".");
         }
     }
 }
