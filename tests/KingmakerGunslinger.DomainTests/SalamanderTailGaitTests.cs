@@ -100,7 +100,7 @@ namespace KingmakerGunslinger.DomainTests
             Assertions.True(body.Contains("if (TailAction.PlayingOwnedClip) { _gaitWeight = 0; return; }") &&
                 body.Contains("Game.Instance.IsPaused") && body.Contains("!Live") &&
                 body.Contains("_tail[bone].localPosition") && body.Contains("_tail[bone].localRotation") &&
-                body.Contains("catch (Exception) { _tail = null; }"),
+                body.Contains("catch (Exception) { _tail = null; DriverStopped = true; }"),
                 "The gait stands aside for the slap and the pause, runs only while the body is live, " +
                 "writes only the owned tail bones and stops itself on any failure.");
             Assertions.False(body.Contains("Body.bones") || body.Contains("_view.transform.position =") ||

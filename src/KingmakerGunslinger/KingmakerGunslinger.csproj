@@ -164,6 +164,7 @@
     <Compile Include="RuntimeTesting\RuntimeTestRunner.SummonPlaytestR6Presentation.cs" />
     <Compile Include="RuntimeTesting\RuntimeTestRunner.SummonPlaytestR7Models.cs" />
     <Compile Include="RuntimeTesting\RuntimeTestRunner.Sprint7Presentation.cs" />
+    <Compile Include="RuntimeTesting\RuntimeTestRunner.TabletopS5Locomotion.cs" />
     <Compile Include="RuntimeTesting\RuntimeTestRunner.SummonAlphabeticalMenus.cs" />
     <Compile Include="RuntimeTesting\RuntimeTestRunner.SummonMenuOrderSunder.cs" />
     <Compile Include="RuntimeTesting\RuntimeTestRunner.SpiderSummoner.cs" />
@@ -390,6 +391,7 @@
     <Compile Include="Summoning\SerpentineVisualPolicy.cs" />
     <Compile Include="Summoning\SalamanderTailAnimationPolicy.cs" />
     <Compile Include="Summoning\SalamanderTailGait.cs" />
+    <Compile Include="Summoning\SalamanderTailTrail.cs" />
     <Compile Include="Summoning\SalamanderTailAction.cs" />
     <Compile Include="Summoning\SalamanderHumanBindingPolicy.cs" />
     <Compile Include="Summoning\SalamanderHumanVisualAttachment.cs" />

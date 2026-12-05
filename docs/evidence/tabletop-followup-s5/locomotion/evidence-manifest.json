@@ -1,0 +1,100 @@
+{
+  "files": {
+    "README.md": {
+      "sha256": "a69c4b61f39f652ded64c3b7a569f4719ed311e0da4483288f3164fdfaaf3871",
+      "bytes": 13003
+    },
+    "analyze_locomotion.py": {
+      "sha256": "801aa7815319871c53e048bdc587ba27a8930aae39d60fe1782cb58143e24e65",
+      "bytes": 7103
+    },
+    "analyze_tractor.py": {
+      "sha256": "091b9a8f5913025b2e41a3138272b283a17b5e5685848da77bc428d85097ef8c",
+      "bytes": 5595
+    },
+    "lab-clips.json": {
+      "sha256": "5004262b372b344e889fee7506d1b56f8c5e78b60954dfe7650941d7846a400e",
+      "bytes": 3668
+    },
+    "s5-constrictor-snake-current-attack-0029.jpg": {
+      "sha256": "322914b830580fe04fe2bddb03f8b7fe3e54ac6be8ef923a04efdfc38234b152",
+      "bytes": 111694
+    },
+    "s5-salamander-after-attack-0082.jpg": {
+      "sha256": "1e29b6bbdf848e2570a848919841e29f6edc94a63b919dddbc1af19a9b2bd204",
+      "bytes": 113365
+    },
+    "s5-salamander-after-death-0040.jpg": {
+      "sha256": "9c9137b85d396ad96ee8661aefca0e01863a46ad72b065d7c669626bb4ee16dc",
+      "bytes": 111260
+    },
+    "s5-salamander-after-idle-0010.jpg": {
+      "sha256": "177f48184eca80d34555a500526a454f88d36c4d27b6aad669c997003970481f",
+      "bytes": 129450
+    },
+    "s5-salamander-after-move-0021.jpg": {
+      "sha256": "2e27656e49ddc5f89017430cc0c3f49c1de4a730e5aef7ce9c15ed8af8082ea7",
+      "bytes": 128998
+    },
+    "s5-salamander-after-return-0024.jpg": {
+      "sha256": "a13609792b5d73437cb951d4066525ac1c958e70a33919bbcfa9b79473f7bcd8",
+      "bytes": 128764
+    },
+    "s5-salamander-after-turn-0016.jpg": {
+      "sha256": "479ffa004419328c6a7921a6026bb879f441a4c7de68bddefe12c408106f6f42",
+      "bytes": 129417
+    },
+    "s5-salamander-before-attack-0082.jpg": {
+      "sha256": "c9a6c6bb7d98051c4106d8ab5ac15cdd9e6f2228ed5defe13ff324e487b3b4b4",
+      "bytes": 113985
+    },
+    "s5-salamander-before-idle-0010.jpg": {
+      "sha256": "4aa44e429617f13e5868082eee97e2a6fb2b75250213824158d4500521f7e954",
+      "bytes": 128961
+    },
+    "s5-salamander-before-move-0021.jpg": {
+      "sha256": "48d2a1ecb2a63e0f8fdc551b30bc977f39497467ce88b63f157024edd8a26929",
+      "bytes": 128847
+    },
+    "s5-salamander-before-return-0024.jpg": {
+      "sha256": "61bde18dddf63052be53433299f47c6524c8ea292d20d5ee747ed17a4e44343b",
+      "bytes": 128774
+    },
+    "s5-salamander-before-turn-0016.jpg": {
+      "sha256": "23477358af910c12c12f0891a5a9bed250deb85151124431fa5908f65b8b3bef",
+      "bytes": 128888
+    },
+    "s5-viper-current-move-0021.jpg": {
+      "sha256": "31692a07cd38eeed3f97b7b5888dc82f1ef55e7f19370a45c0b71cd3c039864f",
+      "bytes": 128192
+    },
+    "session-receipt.json": {
+      "sha256": "c909593c55d5a11094ebf29c01475f37660fbb979114b0de56b5deaf66fdd734",
+      "bytes": 1317
+    },
+    "timing.json": {
+      "sha256": "ed4ed05e643a322c63e0309a0a9fa25805cbdfdcae613a75f20b0998db86cbfa",
+      "bytes": 152
+    },
+    "tractor-metrics.json": {
+      "sha256": "c28f4123d3384a7afd059de4ac378be2cf88f1587f0c265ca693aeef04c3a899",
+      "bytes": 5030
+    },
+    "window-metrics.json": {
+      "sha256": "a83f54eac5af6c54f3c1758c120f7bd7382d0d8bf2c6c45cc870dd557bebbaf5",
+      "bytes": 18804
+    }
+  },
+  "labProductFiles": {
+    "tabletop-s5-locomotion.json": {
+      "sha256": "0678ebc84447eb5c5f4ce8dd94cfc2db3bc27c3ef24d6bb33b455c13311aa498",
+      "bytes": 26549455
+    }
+  },
+  "focusedGate": [
+    "KMG_TEST_FILTER=salamander-tail;sprint17-salamander;sprint32-native-admission;sprint7-visual.vis02; selected 51 of 3289 registered tests. This is a focused run and is not a gate.",
+    "Completed 51 tests; failures=0. Registered 3289; elapsed 0.2s.",
+    "Gate level: Focused  (commit 43db9b3bcc1fecdb6bee9daaadcd26362ed6e393)",
+    "FOCUSED DEVELOPMENT CHECKPOINT. Production compiled; filter 'salamander-tail;sprint17-salamander;sprint32-native-admission;sprint7-visual.vis02' selected related tests. Full/native/release qualification deferred."
+  ]
+}

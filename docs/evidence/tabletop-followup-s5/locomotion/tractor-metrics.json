@@ -1,0 +1,258 @@
+{
+  "before": [
+    {
+      "name": "s5-salamander-before-idle",
+      "frames": 40,
+      "heightSpread": {
+        "max": 0.0076,
+        "median": 0.0041
+      },
+      "heightAboveFloor": {
+        "min": -0.0273,
+        "max": 0.29
+      }
+    },
+    {
+      "name": "s5-salamander-before-move",
+      "frames": 85,
+      "pathDeviation": {
+        "median": 0.4458,
+        "p90": 0.6877,
+        "max": 0.7233,
+        "n": 529
+      },
+      "lagRatio": {
+        "median": 0.178,
+        "p10": 0.0,
+        "p90": 0.986
+      },
+      "travelRatio": {
+        "min": 0.979,
+        "median": 1.006
+      },
+      "heightSpread": {
+        "max": 0.1236,
+        "median": 0.0682
+      },
+      "heightAboveFloor": {
+        "min": -0.0293,
+        "max": 0.2935
+      }
+    },
+    {
+      "name": "s5-salamander-before-turn",
+      "frames": 61,
+      "pathDeviation": {
+        "median": 0.3562,
+        "p90": 0.6305,
+        "max": 0.719,
+        "n": 413
+      },
+      "lagRatio": {
+        "median": 0.322,
+        "p10": 0.0,
+        "p90": 1.266
+      },
+      "travelRatio": {
+        "min": 0.776,
+        "median": 1.012
+      },
+      "heightSpread": {
+        "max": 0.1803,
+        "median": 0.1074
+      },
+      "heightAboveFloor": {
+        "min": 0.0389,
+        "max": 0.3305
+      }
+    },
+    {
+      "name": "s5-salamander-before-return",
+      "frames": 96,
+      "pathDeviation": {
+        "median": 0.4054,
+        "p90": 0.6763,
+        "max": 0.7232,
+        "n": 658
+      },
+      "lagRatio": {
+        "median": 0.196,
+        "p10": 0.0,
+        "p90": 1.149
+      },
+      "travelRatio": {
+        "min": 0.832,
+        "median": 0.988
+      },
+      "heightSpread": {
+        "max": 0.1664,
+        "median": 0.0801
+      },
+      "heightAboveFloor": {
+        "min": 0.1307,
+        "max": 0.3674
+      }
+    },
+    {
+      "name": "s5-salamander-before-attack",
+      "frames": 208,
+      "pathDeviation": {
+        "median": 0.4502,
+        "p90": 0.6442,
+        "max": 0.7165,
+        "n": 1441
+      },
+      "lagRatio": {
+        "median": 0.315,
+        "p10": 0.0,
+        "p90": 1.207
+      },
+      "travelRatio": {
+        "min": 0.897,
+        "median": 1.03
+      },
+      "heightSpread": {
+        "max": 0.5819,
+        "median": 0.4233
+      },
+      "heightAboveFloor": {
+        "min": 0.0969,
+        "max": 0.7153
+      }
+    }
+  ],
+  "after": [
+    {
+      "name": "s5-salamander-after-idle",
+      "frames": 40,
+      "heightSpread": {
+        "max": 0.0081,
+        "median": 0.0033
+      },
+      "heightAboveFloor": {
+        "min": 0.1291,
+        "max": 0.29
+      }
+    },
+    {
+      "name": "s5-salamander-after-move",
+      "frames": 85,
+      "pathDeviation": {
+        "median": 0.0029,
+        "p90": 0.0223,
+        "max": 0.0778,
+        "n": 532
+      },
+      "lagRatio": {
+        "median": 0.999,
+        "p10": 0.939,
+        "p90": 1.078
+      },
+      "travelRatio": {
+        "min": 0.995,
+        "median": 1.002
+      },
+      "heightSpread": {
+        "max": 0.008,
+        "median": 0.0047
+      },
+      "heightAboveFloor": {
+        "min": 0.1272,
+        "max": 0.2935
+      }
+    },
+    {
+      "name": "s5-salamander-after-turn",
+      "frames": 61,
+      "pathDeviation": {
+        "median": 0.0067,
+        "p90": 0.0295,
+        "max": 0.0631,
+        "n": 365
+      },
+      "lagRatio": {
+        "median": 1.058,
+        "p10": 0.985,
+        "p90": 1.27
+      },
+      "travelRatio": {
+        "min": 0.995,
+        "median": 1.002
+      },
+      "heightSpread": {
+        "max": 0.0056,
+        "median": 0.0033
+      },
+      "heightAboveFloor": {
+        "min": 0.1273,
+        "max": 0.2911
+      }
+    },
+    {
+      "name": "s5-salamander-after-return",
+      "frames": 96,
+      "pathDeviation": {
+        "median": 0.0032,
+        "p90": 0.029,
+        "max": 0.0897,
+        "n": 608
+      },
+      "lagRatio": {
+        "median": 1.029,
+        "p10": 0.962,
+        "p90": 1.199
+      },
+      "travelRatio": {
+        "min": 0.988,
+        "median": 1.001
+      },
+      "heightSpread": {
+        "max": 0.0089,
+        "median": 0.0044
+      },
+      "heightAboveFloor": {
+        "min": 0.1253,
+        "max": 0.2935
+      }
+    },
+    {
+      "name": "s5-salamander-after-attack",
+      "frames": 184,
+      "pathDeviation": {
+        "median": 0.0296,
+        "p90": 0.3604,
+        "max": 0.6794,
+        "n": 1230
+      },
+      "lagRatio": {
+        "median": 1.227,
+        "p10": 0.025,
+        "p90": 1.58
+      },
+      "travelRatio": {
+        "min": 0.929,
+        "median": 1.095
+      },
+      "heightSpread": {
+        "max": 0.5636,
+        "median": 0.4755
+      },
+      "heightAboveFloor": {
+        "min": 0.1276,
+        "max": 0.7152
+      }
+    },
+    {
+      "name": "s5-salamander-after-death",
+      "frames": 90,
+      "heightSpread": {
+        "max": 0.0132,
+        "median": 0.0069
+      },
+      "heightAboveFloor": {
+        "min": 0.1278,
+        "max": 0.2943
+      }
+    }
+  ]
+}
