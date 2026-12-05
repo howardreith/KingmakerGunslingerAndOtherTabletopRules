@@ -168,6 +168,7 @@
     <Compile Include="RuntimeTesting\RuntimeTestRunner.TabletopS5Locomotion.cs" />
     <Compile Include="RuntimeTesting\RuntimeTestRunner.TabletopS5Flyers.cs" />
     <Compile Include="RuntimeTesting\RuntimeTestRunner.TabletopS5Babau.cs" />
+    <Compile Include="RuntimeTesting\RuntimeTestRunner.TabletopS5CrowdHover.cs" />
     <Compile Include="RuntimeTesting\RuntimeTestRunner.SummonAlphabeticalMenus.cs" />
     <Compile Include="RuntimeTesting\RuntimeTestRunner.SummonMenuOrderSunder.cs" />
     <Compile Include="RuntimeTesting\RuntimeTestRunner.SpiderSummoner.cs" />

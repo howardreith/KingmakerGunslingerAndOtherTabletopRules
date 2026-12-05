@@ -75,6 +75,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                     phase == ExpandedSummoningNativeProfilePolicy.Sprint32FascinatePhase ||
                     phase == ExpandedSummoningNativeProfilePolicy.Sprint39TabletopFiveLocomotionPhase ||
                     phase == ExpandedSummoningNativeProfilePolicy.Sprint39TabletopFiveFlyersPhase ||
+                    phase == ExpandedSummoningNativeProfilePolicy.Sprint39TabletopFiveCrowdHoverPhase ||
                     ExpandedSummoningNativeProfilePolicy.TabletopS4GlaivePhase(phase) ||
                     ExpandedSummoningNativeProfilePolicy.Sprint7OutdoorPhase(phase))
                 {
@@ -366,6 +367,13 @@ namespace KingmakerGunslinger.RuntimeTesting
             if (phase == ExpandedSummoningNativeProfilePolicy.Sprint39TabletopFiveBabauDimPhase)
             {
                 foreach (int frame in ReviewTabletopS5Babau(fixture, phase)) yield return frame;
+                yield break;
+            }
+            if (phase == ExpandedSummoningNativeProfilePolicy.Sprint39TabletopFiveCrowdHoverPhase)
+            {
+                CreateSprint32TurnHostile(fixture);
+                using (var mode = Cleanup2EnterNativeDefault(fixture, phase))
+                    foreach (int frame in ReviewTabletopS5CrowdHover(fixture, phase, mode)) yield return frame;
                 yield break;
             }
             if (phase == ExpandedSummoningNativeProfilePolicy.Sprint39S7ModelsPhase)

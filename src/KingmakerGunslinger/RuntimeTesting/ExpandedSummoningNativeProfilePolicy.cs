@@ -24,6 +24,8 @@ namespace KingmakerGunslinger.RuntimeTesting
         internal const string Sprint39TabletopFiveBabauDimPhase = "tabletop-s5-babau-dim";
         // ... and its bright outdoor Default control.
         internal const string Sprint39TabletopFiveBabauBrightPhase = "tabletop-s5-babau-bright";
+        // Tabletop follow-up Sprint 5, VIS-10: crowd hover and targeting beside a Huge demon in the bright outdoor Default fixture (the Sprint39 name is only the guarded declaration pattern).
+        internal const string Sprint39TabletopFiveCrowdHoverPhase = "tabletop-s5-crowd-hover";
         // Repair R1 (owner manual playtest): one save-free static-interior
         // observation of the five release cuts on fresh summons, the live
         // publication surface and the load fixer on an induced pre-R1 state.
@@ -247,7 +249,8 @@ namespace KingmakerGunslinger.RuntimeTesting
             phase == Sprint39MenuOrderSunderPhase || Sprint7OutdoorPhase(phase) || TabletopS4GlaivePhase(phase) ||
             phase == Sprint39TabletopFiveLocomotionPhase ||
             phase == Sprint39TabletopFiveFlyersPhase ||
-            phase == Sprint39TabletopFiveBabauBrightPhase; }
+            phase == Sprint39TabletopFiveBabauBrightPhase ||
+            phase == Sprint39TabletopFiveCrowdHoverPhase; }
         // Repair R3 observer: a capture surface is owned only in the exact
         // native Default scope, without narrative, with no unrelated native
         // modal (desktop DialogMessageBox.IsShown), and on its exact surface.
