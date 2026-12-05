@@ -13,10 +13,12 @@ trace superseding repairs and to distinguish development evidence from release d
   `docs/TABLETOP-S6-CLOSEOUT.md`).
   - The summoned Salamander's tail-slap whip drives its coil below the ground for a few frames, and the game's
     longer attack variant dips two coil points below the ground again for about 21 frames. The owner accepted both.
-  - The Viper and Constrictor keep their rigid coils (up to about 3 and 4 cm into the ground); the Vrock, Nalfeshnee,
-    Bone Devil and Shadow Demon keep rigid chest wings. Both were retained by owner decision.
-  - Where a large summoned demon's body covers a hidden enemy, the cursor resolves to the enemy (unchanged
-    behaviour, retained by owner decision).
+  - The Viper and Constrictor keep their rigid coils (up to about 3 and 4 cm into the ground). The Vrock and
+    Nalfeshnee keep rigid chest wings (observed); the Bone Devil and Shadow Demon are inferred to behave the same
+    (same construction on the same donor rig, not run). Both were retained by owner decision.
+  - Where a large summoned demon's body covers a hidden enemy, cursor resolution returns the enemy. This was observed
+    at fixed cursor points in the Nalfeshnee and Glabrezu fixture, with no click dispatched (unchanged behaviour,
+    retained by owner decision).
   - The six Sprint 4 buff icons and the Lillend, Bearded Devil and Kyton model versions are technical outcomes whose
     aesthetic approval the owner has not yet given.
 
