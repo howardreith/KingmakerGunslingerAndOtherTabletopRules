@@ -28,30 +28,35 @@ metres, so view scale does not change the numbers):
 
 | Item | Identity |
 |---|---|
-| Source / producer commit | `f4c5a23437054c8d2add90ecdbc8c05423667fae` |
-| Session | `20261205T031456Z-umm-0.31.1-s5-flyers-1`, verdict **PASS**, 243 s |
-| Package / DLL | `c90e3d05…c4d3896a` / `8111dc89…1cf83db6` (development 0.0.201, MVID `6ec229dd-…`) |
+| Source / producer commit | `67f4a8376f22f709edfb0587d8ad5ca2cdc68703` |
+| Session | `20261205T041100Z-umm-0.31.1-s5-flyers-1`, verdict **PASS**, 245.1 s |
+| Package / DLL | `34b3ad63…29ec0ac9` / `9d9d5205…28ba401c` (development 0.0.201, MVID `4eaf2527-…`) |
 | Harness | `4f6dbf3e…13fc3c` |
-| Restoration | transaction, registry, owner saves and owner install verified unchanged. No summon was left outside the owned list; the isolated copy was removed. |
-| Raw samples | `tabletop-s5-flyers.json`, 7.1 MB, SHA-256 `266b6bc8…61c4fb` (lab only) |
+| Restoration | read back: hostile live at home with its hit points and no damage, caster home, every owned summon destroyed. No stray of any subject's blueprint after any cell. Transaction, registry, owner saves and owner install verified unchanged; isolated copy removed. |
+| Raw samples | `tabletop-s5-flyers.json`, 7.1 MB, SHA-256 `70b10728…a29baa9a` (lab only) |
 | Clips | 40 WebM at 15 fps = normal speed; hashes in `lab-clips.json` (lab only) |
 
-Each subject is cast through its published spell (caster level 20) in the outdoor Default
-fixture, under the grouped quiet anchor with no pause on engagement. The admitted context
-is rechecked before and during every window.
+Each subject is cast through its own registered summon execution ability (caster level 20),
+the one its summon spell runs, in the outdoor Default fixture under the grouped quiet anchor
+with no pause on engagement. The Stirge is withheld from every public summon route, so its
+cast here shows the creature's presentation, not player access. The admitted context is
+rechecked before and during every window, and losing it stops the phase. Every frame of
+all five windows carries every tip in all three frames.
 
 - **Windows:** idle (60 frames), a 5 m move, a 100° turn, the return, and an attack on a
   100 000 HP private hostile.
 - **Arrival:** every move and return arrived within 0.30 m of its destination.
-- **Attacks:** every attack acted. Results were Success, except the Vrock's `Interrupt`
-  after its full bite and two-claw routine played.
+- **Attacks:** every attack acted. Results were Success, except the Vrock's `Interrupt`.
+  All three of its clips (bite and two claws) were observed; whether the last ran to its
+  follow-through is not established.
 
 Earlier rounds:
 
 | Round | Source | What happened |
 |---|---|---|
 | 1 | `f7e9cc1e7` | Did not run: the outdoor phase had to join the grouped setup. |
-| 2 | `8d020cb5f` | Ran, but measured tips only relative to the unit root (body bob and lunge included, view scale dropped). The independent review found that could not separate appendage articulation from body motion; this revision replaces it. |
+| 2 | `8d020cb5f` | Ran, but measured tips only relative to the unit root (body bob and lunge included, view scale dropped). The independent review found that could not separate appendage articulation from body motion. |
+| 4 | `f4c5a2343` | PASS with the anchor and own-bone frames. The second review then required per-cell retirement of strays (the subject's own blueprint only), stopping on lost admission, per-frame completeness and a restoration readback. The numbers below match that run to the millimetre. |
 
 ## Results (`analyze_flyers.py` → `articulation-metrics.json`)
 
@@ -63,20 +68,23 @@ it is not zero):
 | Vrock | 0.15 | 0.76 | 0.84 | 0.80 | 1.90 | Bite_Attack, Attack_01_1/2 |
 | Nalfeshnee | 0.28 | 0.89 | 1.03 | 0.94 | 1.86 | Bite_Attack, Attack_01_1/2 |
 | Kyton | 0.26 | 1.01 | 1.19 | 1.05 | 3.32 [own 4.12] | Attack_01_1/2 |
-| Pteranodon | 0.02 | 0.21 | 0.21 | 0.20 | 2.26 | BiteAttack |
+| Pteranodon | 0.02 | 0.20 | 0.20 | 0.20 | 2.26 | BiteAttack |
 | Dire Bat | 0.02 | 0.21 | 0.24 | 0.21 | 2.86 | BiteAttack |
 | Stirge | 0.01 | 0.15 | 0.14 | 0.16 | 0.05 | none recorded |
 | Griffon | 0.38 | 0.58 | 0.65 | 0.58 | 2.54 | attackBite, attackClaw_Right/Left |
-| Fire Beetle | 0.14 | 0.36 | 0.42 | 0.37 | 0.69 | Spider_anim_Bite attack |
+| Fire Beetle | 0.14 | 0.38 | 0.39 | 0.38 | 0.69 | Spider_anim_Bite attack |
 
 - **Vrock and Nalfeshnee:** the tips never move relative to their own bone (0.0) because
   they are rigid on the chest. Their anchor spans are the chest moving against the pelvis
   (sway, then the attack lunge), not wing articulation. Nothing in either rig can fold or
   beat the wings.
-- **Kyton:** relative to their own palm bones the chain tips move only in the attack
-  (4.1 m). That is the owned chain extension, matching Sprint 4's chain presentation into
-  the follow-through. At idle and in travel the own-bone span is 0: the chains swing
-  rigidly with the arms (about 1 m) and have no motion of their own.
+- **Kyton:** four points are sampled, two per palm. In the attack, one point on each
+  palm moves relative to its own palm bone (4.12 m left, 3.85 m right). That is owned
+  per-frame chain extension, consistent with Sprint 4's chain presentation into the
+  follow-through. The other sampled point on each palm never moves relative to its palm;
+  whether it lies on a second chain or on the hand is not established by this sampling.
+  At idle and in travel every sampled point has own-bone span 0: what is sampled swings
+  rigidly with the arms (about 1 m) and has no motion of its own.
 - **Pteranodon and Dire Bat:** relative to the body the wings are folded and still at
   idle, articulate in travel and turns (about 0.2 m), and sweep 2.3–2.9 m in the native
   attack.
@@ -85,8 +93,8 @@ it is not zero):
   moves (root span 0.41 m). The attack reads as a body motion, not a wing beat.
 - **Griffon:** the native wing bones articulate at idle, in travel and in the attack
   (2.5 m).
-- **Fire Beetle:** the wing drivers move at idle (0.14 m) and more in travel (0.36 m).
-- **Capture throughput:** 26–35 ms per sample inside the capture loop. That covers
+- **Fire Beetle:** the wing drivers move at idle (0.14 m) and more in travel (0.38 m).
+- **Capture throughput:** 26.5–32.1 ms per sample inside the capture loop. That covers
   sampling, mesh reads, shots and JPEG writes, so it is not game frame time. This PR
   changes no product behaviour, so there are no lingering objects or frame-time
   regression to test.
@@ -97,7 +105,7 @@ it is not zero):
 |---|---|
 | Vrock | **owner decision required**. Articulated wings need wing bones (a re-rig of the owned mesh onto an extended skeleton) or a new procedural wing driver. The smallest decision: approve a wing driver for the chest-wing family, or retain rigid chest wings. |
 | Nalfeshnee (and the chest-wing family: Bone Devil, Shadow Demon) | **owner decision required**. The same constraint and decision as the Vrock. |
-| Kyton chains | **retained with evidence**. The owned chain extension in the attack and the rigid arm-borne swing in travel match Sprint 4. Idle or travel chain sway would need a new secondary-motion driver (an owner decision if wanted). The Kyton face stays in its Sprint 4 packet. |
+| Kyton chains | **retained with evidence**. The owned chain extension in the attack (one sampled chain tip per palm) and the rigid arm-borne swing in travel are consistent with Sprint 4. Idle or travel chain sway would need a new secondary-motion driver (an owner decision if wanted). The Kyton face stays in its Sprint 4 packet. |
 | Pteranodon | **retained with evidence**. Native wing articulation in travel and the attack; folded at idle. |
 | Dire Bat | **retained with evidence**. As the Pteranodon. |
 | Stirge | **retained with evidence**. Wings articulate in travel. The attack is a body motion with no wing beat; recorded, not changed. |
@@ -114,6 +122,8 @@ attack, Fire Beetle travel.
 ## Checks
 
 - Focused gate on the source: 3/3 (`sprint32-native-admission;sprint37-original-model;sprint34-original-models`).
+  These cases cover phase admission and the original models, not VIS-08 itself. VIS-08
+  is a native observation; this run is its check.
 - The strict package's filtered tests passed inside Build-Local.
 
 The full domain suite runs on the four-PR composition.
@@ -121,5 +131,8 @@ The full domain suite runs on the four-PR composition.
 ## Limits
 
 Images are presentation evidence. The metrics are offline computations over raw native
-samples, from tips chosen as the farthest wholly weighted vertex per bone. Neither grants
-aesthetic approval.
+samples, from tips chosen as the farthest wholly weighted vertex per bone. They describe
+those sampled points, not every vertex of a wing or chain. Neither grants aesthetic
+approval. The shared capture helper (`R6Clip`) writes `frames.json` before releasing its
+textures; a disk-full failure there would leak them. That helper predates this PR and is
+noted, not changed.

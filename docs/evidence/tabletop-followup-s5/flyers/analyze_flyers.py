@@ -12,10 +12,12 @@ metres, so the view scale does not change the numbers):
            joints between it and the anchor;
   own    - the tip's own skinning bone: zero unless the mesh itself deforms
            per frame (owned procedural geometry), by construction.
-Per window and frame, span is the largest distance of any tip from its window
-mean, and path is the mean tip path length per game second. Every sample must
-carry every tip in every frame; windows with missing tips or frame gaps are
-reported, never silently trimmed. captureMsPerSample is wall time per sample
+Per window and frame, tipSpans lists each tip's largest distance from its
+window mean (in the order of the record's tip names), span is the largest of
+them, and path is the mean tip path length per game second. Every sample must
+carry every tip, non-null, in all three frames; a window with a missing field,
+a short or null tip list, frame gaps or no samples is reported in its problems
+and given no spans, never silently trimmed. captureMsPerSample is wall time per sample
 inside the capture loop (sampling, mesh reads, shots and JPEG writes): capture
 throughput, not game frame time.
 """
@@ -31,13 +33,12 @@ def spans(samples, field, count, seconds):
     tracks = [[s[field][i] for s in samples] for i in range(count)]
     if any(p is None for track in tracks for p in track):
         return None
-    span = path = 0.0
-    paths = []
+    per_tip, paths = [], []
     for track in tracks:
         mean = [statistics.fmean(p[k] for p in track) for k in range(3)]
-        span = max(span, max(math.dist(p, mean) for p in track))
+        per_tip.append(round(max(math.dist(p, mean) for p in track), 3))
         paths.append(sum(math.dist(a, b) for a, b in zip(track, track[1:])) / seconds)
-    return {'span': round(span, 3), 'path': round(statistics.fmean(paths), 3)}
+    return {'span': max(per_tip), 'path': round(statistics.fmean(paths), 3), 'tipSpans': per_tip}
 
 
 def window(w, tip_names):
@@ -45,10 +46,13 @@ def window(w, tip_names):
     count = len(tip_names)
     out = {'name': w['name'], 'frames': len(samples), 'clips': w.get('clips')}
     problems = []
+    if not samples:
+        out['problems'] = ['no samples']
+        return out
     for field in ('tips', 'tipsInAnchor', 'tipsInOwnBone'):
-        bad = sum(1 for s in samples if field in s and len(s[field]) != count)
+        bad = sum(1 for s in samples if not isinstance(s.get(field), list) or len(s[field]) != count or any(p is None for p in s[field]))
         if bad:
-            problems.append('%s: %d samples without all %d tips' % (field, bad, count))
+            problems.append('%s: %d samples missing, short or with null tips (of %d)' % (field, bad, count))
     gaps = sum(1 for a, b in zip(samples, samples[1:]) if b['frame'] - a['frame'] != 1)
     if gaps:
         problems.append('%d frame gaps' % gaps)
@@ -57,8 +61,7 @@ def window(w, tip_names):
     out['gameSeconds'] = round(seconds, 3)
     if not problems:
         for label, field in FRAMES:
-            if all(field in s for s in samples):
-                out[label] = spans(samples, field, count, seconds)
+            out[label] = spans(samples, field, count, seconds)
     if w.get('wallSeconds'):
         out['captureMsPerSample'] = round(1000 * w['wallSeconds'] / max(1, len(samples)), 2)
     return out
