@@ -1,20 +1,20 @@
 {
     "phase":  "tabletop-s5-locomotion",
-    "session":  "20261205T081846Z-umm-0.31.1-s5-locomotion-1",
-    "source":  "d86793bcbde312a533afad542dd56b245f526970",
+    "session":  "20261205T091341Z-umm-0.31.1-s5-locomotion-1",
+    "source":  "633e67f2e6c25f1b177bda4b073844791c1c84eb",
     "guardExit":  0,
     "recordedVerdict":  "PASS",
-    "seconds":  195.1,
+    "seconds":  195,
     "manifestSha256":  "007714403ee72d02772aef016bf0fb5caa52166a2e3ad2bfa1eaee1b9382c529",
-    "summarySha256":  "c28d5e014b858ffadabfebfd1f1bc65ecfad33e8a15d0dd8f98b808f9241db6e",
+    "summarySha256":  "7d57057841b7047aa3a36867480c31d4f6e77a9afcc8678a9c31f2cd8164bcd8",
     "admission":  {
                       "mode":  "development",
                       "version":  "0.0.201",
-                      "producerCommit":  "d86793bcbde312a533afad542dd56b245f526970",
+                      "producerCommit":  "633e67f2e6c25f1b177bda4b073844791c1c84eb",
                       "releaseTag":  null,
-                      "packageSha256":  "f8ae544763d8929a1aafe59d7610288aef69a046f48207e79637cf602ecf34bd",
-                      "dllSha256":  "783362b54593747e0a86d53ce2147a487b19ad484cbe052fe4f5a1f704ebf344",
-                      "dllMvid":  "c3c91426-d09b-4285-8e8e-6151a0ddbf3c"
+                      "packageSha256":  "16bd860d480cb2e08c5e29917415f6cd19599139e6c7a4e73a445e6d187dbfed",
+                      "dllSha256":  "8541b399122b333197294b5942cea467454db9002b4ad6479e6f8279678124cf",
+                      "dllMvid":  "c78204bb-a3ed-4a81-8c41-8413bbe514f6"
                   },
     "harnessSha256":  "4f6dbf3efa241df40b67ce4e1cceeb8fe4b9136adf789d26b3763f8db513fc3c",
     "runnerSha256":  "a8c2eaf3ea89f60b4bd6ad13d9a61ed6c40c824842c09f7d2b084fb54c8656c4",
