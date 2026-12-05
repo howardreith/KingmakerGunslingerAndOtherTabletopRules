@@ -1,25 +1,30 @@
 {
   "phase": "tabletop-s5-babau-dim",
-  "runId": "lc-20261205T082750Z-umm-0.31.1-s5-babau-1-01-s5",
+  "runId": "lc-20261205T092238Z-umm-0.31.1-s5-babau-1-01-s5",
   "scene": "dim",
   "area": "JamandisMansionThroneroom",
   "productGain": 1.6,
   "limits": "Published spell (caster level 20), brain inactive, native party camera after ScrollToImmediately and twelve frames, held for every state. The shipped albedo is proven equal, texel for texel, to the policy gain applied to the decoded source PNG; the other gain states are temporary copies of that source scaled exactly by their gain, put on the Babau's own driven materials on one live view, then the shipped albedo is restored and the copies destroyed; the shipped state is the product texture itself. Every state is captured from the same camera pose (pinned to the held pose immediately before its renders; any drift since the previous state is recorded) and the same set of enabled lights (intensities recorded); a mask pixel counts only where hiding the body changes the native frame, and each state needs at least 90% of its mask so visible. Luma is Rec. 709 over the rendered 8-bit frame with depth of field off and the body's own cast shadow off; the body mask is the body renderer alone, drawn by a clean copy of the camera (no post effects, no MSAA) on an isolated layer against a key colour, so animated scene lights cannot enter it. Image metrics support, and do not replace, the owner's visual judgment.",
   "cast": {
-    "caster": "e08ef134-6fd3-4de7-adba-875a41c7fef0",
+    "caster": "43eb10b5-4083-49ee-96e0-cf5185e4fc79",
     "ability": "KMG_Summoning_Ability_SM_Tier5_Babau_One",
     "borrowed": false,
     "granted": true,
-    "castUtc": "2026-12-05T08:29:17.2085374Z",
-    "castGameSeconds": 43200.034,
+    "castUtc": "2026-12-05T09:24:05.2571918Z",
+    "castGameSeconds": 43200.026,
     "cleanupErrors": [],
     "stoppedUnfinished": false,
     "commandResult": "Success",
     "commandFinished": true,
     "spawned": [
-      "b4ea1f13-f4e1-4888-a67a-dad37ac0a24e"
+      "c6584f89-d275-4e2e-bb53-56d86279a184"
     ],
-    "otherNewSameBlueprint": []
+    "otherNewSameBlueprint": [],
+    "appearanceSeen": true,
+    "appearanceEndedAfterSeconds": 1.75,
+    "appearanceEndOffsetSeconds": 0.053,
+    "appearanceEndedNaturally": true,
+    "dissolveSettled": true
   },
   "visualOutcome": "visual:attached;bones=27;vertices=4584;albedo=512x512;rendererEnabled=false;accessorySuppressed=1;shader=PF/StandardDynamic;declared=_BumpMap;cleared=<none>;donorTint=<none>;donorEmission=<none>;donorKeywords=FOG_OF_WAR_AFFECTED|_ALPHATOMASK_OFF|_RIMLIGHTING_OFF|_RIMSHADENDOTL_OFF|_VERTEXINTERACTION_OFF;fogTreatment=dissolve-enabled;clonedDissolve=0;materialController=reinitialized;controllerMaterials=2;adopted=true;driven=KMG_babau_Original (Instance)",
   "renderers": [
@@ -65,9 +70,9 @@
   },
   "camera": {
     "position": [
-      39.92498,
+      39.925,
       27.66376,
-      20.5149689
+      20.5149937
     ],
     "euler": [
       42.9882545,
@@ -79,8 +84,8 @@
     {
       "image": "s5-babau-dim-gain-1.0.jpg",
       "bodyPixels": 1217,
-      "visibleBodyPixels": 1189,
-      "maskVisibleShare": 0.977,
+      "visibleBodyPixels": 1203,
+      "maskVisibleShare": 0.9885,
       "inFrame": true,
       "box": [
         618,
@@ -88,16 +93,16 @@
         659,
         429
       ],
-      "bodyMeanLuma": 23.7,
-      "bodyLumaP10": 18.1,
-      "bodyLumaP90": 33.44,
-      "bodyLumaSpread": 7.16,
-      "backgroundMeanLuma": 57.3,
-      "silhouetteContrast": 33.6,
-      "bodyPixelsNearBlack": 27,
+      "bodyMeanLuma": 23.77,
+      "bodyLumaP10": 18.39,
+      "bodyLumaP90": 33.94,
+      "bodyLumaSpread": 7.52,
+      "backgroundMeanLuma": 57.32,
+      "silhouetteContrast": 33.56,
+      "bodyPixelsNearBlack": 23,
       "gain": 1.0,
       "shipped": false,
-      "cameraDriftMetres": 6E-05,
+      "cameraDriftMetres": 8E-05,
       "cameraDriftDegrees": 0.0,
       "cameraHeld": true,
       "rendererBound": true,
@@ -923,20 +928,20 @@
           ]
         }
       ],
-      "commonVisiblePixels": 1069,
-      "ownSample_bodyMeanLuma": 24.54,
-      "ownSample_bodyLumaP10": 18.18,
-      "ownSample_bodyLumaP90": 36.21,
-      "ownSample_bodyLumaSpread": 8.22,
-      "ownSample_backgroundMeanLuma": 57.23,
-      "ownSample_silhouetteContrast": 32.69,
-      "ownSample_bodyPixelsNearBlack": 30
+      "commonVisiblePixels": 1085,
+      "ownSample_bodyMeanLuma": 24.45,
+      "ownSample_bodyLumaP10": 18.47,
+      "ownSample_bodyLumaP90": 35.6,
+      "ownSample_bodyLumaSpread": 8.15,
+      "ownSample_backgroundMeanLuma": 57.26,
+      "ownSample_silhouetteContrast": 32.81,
+      "ownSample_bodyPixelsNearBlack": 25
     },
     {
       "image": "s5-babau-dim-gain-1.3.jpg",
       "bodyPixels": 1225,
-      "visibleBodyPixels": 1198,
-      "maskVisibleShare": 0.978,
+      "visibleBodyPixels": 1196,
+      "maskVisibleShare": 0.9763,
       "inFrame": true,
       "box": [
         618,
@@ -944,16 +949,16 @@
         658,
         430
       ],
-      "bodyMeanLuma": 28.41,
-      "bodyLumaP10": 22.1,
-      "bodyLumaP90": 39.57,
-      "bodyLumaSpread": 8.01,
-      "backgroundMeanLuma": 57.45,
-      "silhouetteContrast": 29.04,
-      "bodyPixelsNearBlack": 11,
+      "bodyMeanLuma": 28.62,
+      "bodyLumaP10": 22.25,
+      "bodyLumaP90": 39.65,
+      "bodyLumaSpread": 8.51,
+      "backgroundMeanLuma": 57.42,
+      "silhouetteContrast": 28.79,
+      "bodyPixelsNearBlack": 9,
       "gain": 1.3,
       "shipped": false,
-      "cameraDriftMetres": 2E-05,
+      "cameraDriftMetres": 4E-05,
       "cameraDriftDegrees": 0.0,
       "cameraHeld": true,
       "rendererBound": true,
@@ -1779,33 +1784,33 @@
           ]
         }
       ],
-      "commonVisiblePixels": 1069,
-      "ownSample_bodyMeanLuma": 29.57,
-      "ownSample_bodyLumaP10": 22.11,
-      "ownSample_bodyLumaP90": 42.57,
-      "ownSample_bodyLumaSpread": 9.67,
-      "ownSample_backgroundMeanLuma": 57.4,
-      "ownSample_silhouetteContrast": 27.84,
-      "ownSample_bodyPixelsNearBlack": 12
+      "commonVisiblePixels": 1085,
+      "ownSample_bodyMeanLuma": 29.65,
+      "ownSample_bodyLumaP10": 22.31,
+      "ownSample_bodyLumaP90": 42.63,
+      "ownSample_bodyLumaSpread": 9.81,
+      "ownSample_backgroundMeanLuma": 57.36,
+      "ownSample_silhouetteContrast": 27.71,
+      "ownSample_bodyPixelsNearBlack": 9
     },
     {
       "image": "s5-babau-dim-gain-1.6.jpg",
-      "bodyPixels": 1222,
-      "visibleBodyPixels": 1190,
-      "maskVisibleShare": 0.9738,
+      "bodyPixels": 1218,
+      "visibleBodyPixels": 1180,
+      "maskVisibleShare": 0.9688,
       "inFrame": true,
       "box": [
         618,
         356,
         658,
-        430
+        432
       ],
-      "bodyMeanLuma": 33.69,
-      "bodyLumaP10": 26.09,
-      "bodyLumaP90": 46.7,
-      "bodyLumaSpread": 9.6,
-      "backgroundMeanLuma": 57.48,
-      "silhouetteContrast": 23.8,
+      "bodyMeanLuma": 33.9,
+      "bodyLumaP10": 26.23,
+      "bodyLumaP90": 47.39,
+      "bodyLumaSpread": 10.33,
+      "backgroundMeanLuma": 57.45,
+      "silhouetteContrast": 23.55,
       "bodyPixelsNearBlack": 0,
       "gain": 1.6,
       "shipped": true,
@@ -2635,37 +2640,37 @@
           ]
         }
       ],
-      "commonVisiblePixels": 1069,
-      "ownSample_bodyMeanLuma": 34.97,
-      "ownSample_bodyLumaP10": 26.03,
-      "ownSample_bodyLumaP90": 50.41,
-      "ownSample_bodyLumaSpread": 11.66,
-      "ownSample_backgroundMeanLuma": 57.45,
-      "ownSample_silhouetteContrast": 22.48,
+      "commonVisiblePixels": 1085,
+      "ownSample_bodyMeanLuma": 34.73,
+      "ownSample_bodyLumaP10": 26.24,
+      "ownSample_bodyLumaP90": 50.49,
+      "ownSample_bodyLumaSpread": 11.22,
+      "ownSample_backgroundMeanLuma": 57.3,
+      "ownSample_silhouetteContrast": 22.57,
       "ownSample_bodyPixelsNearBlack": 1
     },
     {
       "image": "s5-babau-dim-gain-2.0.jpg",
-      "bodyPixels": 1224,
-      "visibleBodyPixels": 1163,
-      "maskVisibleShare": 0.9502,
+      "bodyPixels": 1225,
+      "visibleBodyPixels": 1178,
+      "maskVisibleShare": 0.9616,
       "inFrame": true,
       "box": [
         618,
         356,
         658,
-        432
+        431
       ],
-      "bodyMeanLuma": 41.27,
-      "bodyLumaP10": 31.94,
-      "bodyLumaP90": 57.47,
-      "bodyLumaSpread": 11.77,
+      "bodyMeanLuma": 41.61,
+      "bodyLumaP10": 31.87,
+      "bodyLumaP90": 58.56,
+      "bodyLumaSpread": 12.62,
       "backgroundMeanLuma": 57.64,
-      "silhouetteContrast": 16.37,
+      "silhouetteContrast": 16.03,
       "bodyPixelsNearBlack": 0,
       "gain": 2.0,
       "shipped": false,
-      "cameraDriftMetres": 2E-05,
+      "cameraDriftMetres": 4E-05,
       "cameraDriftDegrees": 0.0,
       "cameraHeld": true,
       "rendererBound": true,
@@ -3491,13 +3496,13 @@
           ]
         }
       ],
-      "commonVisiblePixels": 1069,
-      "ownSample_bodyMeanLuma": 42.74,
-      "ownSample_bodyLumaP10": 31.88,
-      "ownSample_bodyLumaP90": 60.82,
-      "ownSample_bodyLumaSpread": 14.78,
+      "commonVisiblePixels": 1085,
+      "ownSample_bodyMeanLuma": 42.78,
+      "ownSample_bodyLumaP10": 31.66,
+      "ownSample_bodyLumaP90": 62.54,
+      "ownSample_bodyLumaSpread": 15.07,
       "ownSample_backgroundMeanLuma": 57.5,
-      "ownSample_silhouetteContrast": 14.77,
+      "ownSample_silhouetteContrast": 14.73,
       "ownSample_bodyPixelsNearBlack": 0
     }
   ],
@@ -3512,9 +3517,9 @@
         "stage": "final",
         "retired": [
           {
-            "id": "b4ea1f13-f4e1-4888-a67a-dad37ac0a24e",
+            "id": "c6584f89-d275-4e2e-bb53-56d86279a184",
             "blueprint": "KMG_Summoning_Unit_Babau",
-            "summoner": "e08ef134-6fd3-4de7-adba-875a41c7fef0",
+            "summoner": "43eb10b5-4083-49ee-96e0-cf5185e4fc79",
             "ownership": "Owned"
           }
         ],

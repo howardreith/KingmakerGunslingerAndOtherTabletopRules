@@ -1,25 +1,30 @@
 {
   "phase": "tabletop-s5-babau-bright",
-  "runId": "lc-20261205T082938Z-umm-0.31.1-s5-babau-2-01-s5",
+  "runId": "lc-20261205T092426Z-umm-0.31.1-s5-babau-2-01-s5",
   "scene": "bright",
   "area": "OlegsTradingPost",
   "productGain": 1.6,
   "limits": "Published spell (caster level 20), brain inactive, native party camera after ScrollToImmediately and twelve frames, held for every state. The shipped albedo is proven equal, texel for texel, to the policy gain applied to the decoded source PNG; the other gain states are temporary copies of that source scaled exactly by their gain, put on the Babau's own driven materials on one live view, then the shipped albedo is restored and the copies destroyed; the shipped state is the product texture itself. Every state is captured from the same camera pose (pinned to the held pose immediately before its renders; any drift since the previous state is recorded) and the same set of enabled lights (intensities recorded); a mask pixel counts only where hiding the body changes the native frame, and each state needs at least 90% of its mask so visible. Luma is Rec. 709 over the rendered 8-bit frame with depth of field off and the body's own cast shadow off; the body mask is the body renderer alone, drawn by a clean copy of the camera (no post effects, no MSAA) on an isolated layer against a key colour, so animated scene lights cannot enter it. Image metrics support, and do not replace, the owner's visual judgment.",
   "cast": {
-    "caster": "ebd6f718-faf8-4a38-b8ed-e27826f4d059",
+    "caster": "51277a0c-fc3c-48d0-b1fc-a330685229be",
     "ability": "KMG_Summoning_Ability_SM_Tier5_Babau_One",
     "borrowed": false,
     "granted": true,
-    "castUtc": "2026-12-05T08:30:58.8796082Z",
-    "castGameSeconds": 43200.644,
+    "castUtc": "2026-12-05T09:25:47.0949235Z",
+    "castGameSeconds": 43200.664,
     "cleanupErrors": [],
     "stoppedUnfinished": false,
     "commandResult": "Success",
     "commandFinished": true,
     "spawned": [
-      "2b87b2e5-0588-48a8-9b16-8e35778fccae"
+      "d432f720-6efd-40fa-ac66-92d7a53d9a2e"
     ],
-    "otherNewSameBlueprint": []
+    "otherNewSameBlueprint": [],
+    "appearanceSeen": true,
+    "appearanceEndedAfterSeconds": 2.0,
+    "appearanceEndOffsetSeconds": 0.003,
+    "appearanceEndedNaturally": true,
+    "dissolveSettled": true
   },
   "visualOutcome": "visual:attached;bones=27;vertices=4584;albedo=512x512;rendererEnabled=false;accessorySuppressed=1;shader=PF/StandardDynamic;declared=_BumpMap;cleared=<none>;donorTint=<none>;donorEmission=<none>;donorKeywords=FOG_OF_WAR_AFFECTED|_ALPHATOMASK_OFF|_RIMLIGHTING_OFF|_RIMSHADENDOTL_OFF|_VERTEXINTERACTION_OFF;fogTreatment=dissolve-enabled;clonedDissolve=0;materialController=reinitialized;controllerMaterials=2;adopted=true;driven=KMG_babau_Original (Instance)",
   "renderers": [
@@ -65,9 +70,9 @@
   },
   "camera": {
     "position": [
-      44.6850777,
-      20.19474,
-      44.9015045
+      44.685154,
+      20.1947365,
+      44.9015236
     ],
     "euler": [
       42.9882545,
@@ -78,26 +83,26 @@
   "states": [
     {
       "image": "s5-babau-bright-gain-1.0.jpg",
-      "bodyPixels": 1224,
-      "visibleBodyPixels": 1220,
-      "maskVisibleShare": 0.9967,
+      "bodyPixels": 1216,
+      "visibleBodyPixels": 1215,
+      "maskVisibleShare": 0.9992,
       "inFrame": true,
       "box": [
         618,
         356,
         659,
-        429
+        426
       ],
-      "bodyMeanLuma": 35.01,
-      "bodyLumaP10": 20.82,
-      "bodyLumaP90": 59.93,
-      "bodyLumaSpread": 18.1,
-      "backgroundMeanLuma": 140.28,
-      "silhouetteContrast": 105.28,
-      "bodyPixelsNearBlack": 14,
+      "bodyMeanLuma": 34.93,
+      "bodyLumaP10": 20.9,
+      "bodyLumaP90": 59.08,
+      "bodyLumaSpread": 17.82,
+      "backgroundMeanLuma": 141.17,
+      "silhouetteContrast": 106.24,
+      "bodyPixelsNearBlack": 10,
       "gain": 1.0,
       "shipped": false,
-      "cameraDriftMetres": 8E-05,
+      "cameraDriftMetres": 7E-05,
       "cameraDriftDegrees": 0.0,
       "cameraHeld": true,
       "rendererBound": true,
@@ -131,20 +136,20 @@
           ]
         }
       ],
-      "commonVisiblePixels": 1137,
-      "ownSample_bodyMeanLuma": 36.79,
+      "commonVisiblePixels": 1124,
+      "ownSample_bodyMeanLuma": 36.63,
       "ownSample_bodyLumaP10": 20.9,
-      "ownSample_bodyLumaP90": 65.32,
-      "ownSample_bodyLumaSpread": 19.97,
-      "ownSample_backgroundMeanLuma": 140.42,
-      "ownSample_silhouetteContrast": 103.63,
-      "ownSample_bodyPixelsNearBlack": 16
+      "ownSample_bodyLumaP90": 63.51,
+      "ownSample_bodyLumaSpread": 19.45,
+      "ownSample_backgroundMeanLuma": 140.35,
+      "ownSample_silhouetteContrast": 103.72,
+      "ownSample_bodyPixelsNearBlack": 11
     },
     {
       "image": "s5-babau-bright-gain-1.3.jpg",
-      "bodyPixels": 1221,
-      "visibleBodyPixels": 1217,
-      "maskVisibleShare": 0.9967,
+      "bodyPixels": 1225,
+      "visibleBodyPixels": 1222,
+      "maskVisibleShare": 0.9976,
       "inFrame": true,
       "box": [
         618,
@@ -152,16 +157,16 @@
         659,
         428
       ],
-      "bodyMeanLuma": 44.95,
+      "bodyMeanLuma": 44.77,
       "bodyLumaP10": 29.39,
-      "bodyLumaP90": 75.45,
-      "bodyLumaSpread": 18.82,
-      "backgroundMeanLuma": 140.62,
-      "silhouetteContrast": 95.67,
-      "bodyPixelsNearBlack": 7,
+      "bodyLumaP90": 74.55,
+      "bodyLumaSpread": 18.68,
+      "backgroundMeanLuma": 141.59,
+      "silhouetteContrast": 96.83,
+      "bodyPixelsNearBlack": 6,
       "gain": 1.3,
       "shipped": false,
-      "cameraDriftMetres": 5E-05,
+      "cameraDriftMetres": 6E-05,
       "cameraDriftDegrees": 0.0,
       "cameraHeld": true,
       "rendererBound": true,
@@ -195,20 +200,84 @@
           ]
         }
       ],
-      "commonVisiblePixels": 1137,
-      "ownSample_bodyMeanLuma": 47.05,
-      "ownSample_bodyLumaP10": 29.46,
-      "ownSample_bodyLumaP90": 81.34,
-      "ownSample_bodyLumaSpread": 20.9,
-      "ownSample_backgroundMeanLuma": 140.5,
+      "commonVisiblePixels": 1124,
+      "ownSample_bodyMeanLuma": 47.19,
+      "ownSample_bodyLumaP10": 29.53,
+      "ownSample_bodyLumaP90": 81.01,
+      "ownSample_bodyLumaSpread": 20.8,
+      "ownSample_backgroundMeanLuma": 140.64,
       "ownSample_silhouetteContrast": 93.45,
-      "ownSample_bodyPixelsNearBlack": 7
+      "ownSample_bodyPixelsNearBlack": 6
     },
     {
       "image": "s5-babau-bright-gain-1.6.jpg",
-      "bodyPixels": 1219,
-      "visibleBodyPixels": 1214,
-      "maskVisibleShare": 0.9959,
+      "bodyPixels": 1228,
+      "visibleBodyPixels": 1219,
+      "maskVisibleShare": 0.9927,
+      "inFrame": true,
+      "box": [
+        618,
+        356,
+        659,
+        430
+      ],
+      "bodyMeanLuma": 55.28,
+      "bodyLumaP10": 37.6,
+      "bodyLumaP90": 89.9,
+      "bodyLumaSpread": 20.58,
+      "backgroundMeanLuma": 141.65,
+      "silhouetteContrast": 86.37,
+      "bodyPixelsNearBlack": 0,
+      "gain": 1.6,
+      "shipped": true,
+      "cameraDriftMetres": 7E-05,
+      "cameraDriftDegrees": 0.0,
+      "cameraHeld": true,
+      "rendererBound": true,
+      "propertyBlockTexture": false,
+      "perMaterialBlocksChecked": true,
+      "lightsBefore": [
+        {
+          "id": 1296174,
+          "name": "Directional Light",
+          "type": "Directional",
+          "intensity": 2.0,
+          "color": [
+            0.9333,
+            0.8235,
+            0.6784,
+            1.0
+          ]
+        }
+      ],
+      "lights": [
+        {
+          "id": 1296174,
+          "name": "Directional Light",
+          "type": "Directional",
+          "intensity": 2.0,
+          "color": [
+            0.9333,
+            0.8235,
+            0.6784,
+            1.0
+          ]
+        }
+      ],
+      "commonVisiblePixels": 1124,
+      "ownSample_bodyMeanLuma": 57.28,
+      "ownSample_bodyLumaP10": 37.81,
+      "ownSample_bodyLumaP90": 94.11,
+      "ownSample_bodyLumaSpread": 22.13,
+      "ownSample_backgroundMeanLuma": 140.79,
+      "ownSample_silhouetteContrast": 83.51,
+      "ownSample_bodyPixelsNearBlack": 0
+    },
+    {
+      "image": "s5-babau-bright-gain-2.0.jpg",
+      "bodyPixels": 1215,
+      "visibleBodyPixels": 1207,
+      "maskVisibleShare": 0.9934,
       "inFrame": true,
       "box": [
         618,
@@ -216,80 +285,16 @@
         659,
         429
       ],
-      "bodyMeanLuma": 55.52,
-      "bodyLumaP10": 37.88,
-      "bodyLumaP90": 90.35,
-      "bodyLumaSpread": 20.65,
-      "backgroundMeanLuma": 140.93,
-      "silhouetteContrast": 85.41,
-      "bodyPixelsNearBlack": 0,
-      "gain": 1.6,
-      "shipped": true,
-      "cameraDriftMetres": 1E-05,
-      "cameraDriftDegrees": 0.0,
-      "cameraHeld": true,
-      "rendererBound": true,
-      "propertyBlockTexture": false,
-      "perMaterialBlocksChecked": true,
-      "lightsBefore": [
-        {
-          "id": 1296174,
-          "name": "Directional Light",
-          "type": "Directional",
-          "intensity": 2.0,
-          "color": [
-            0.9333,
-            0.8235,
-            0.6784,
-            1.0
-          ]
-        }
-      ],
-      "lights": [
-        {
-          "id": 1296174,
-          "name": "Directional Light",
-          "type": "Directional",
-          "intensity": 2.0,
-          "color": [
-            0.9333,
-            0.8235,
-            0.6784,
-            1.0
-          ]
-        }
-      ],
-      "commonVisiblePixels": 1137,
-      "ownSample_bodyMeanLuma": 57.29,
-      "ownSample_bodyLumaP10": 38.03,
-      "ownSample_bodyLumaP90": 93.79,
-      "ownSample_bodyLumaSpread": 22.0,
-      "ownSample_backgroundMeanLuma": 140.82,
-      "ownSample_silhouetteContrast": 83.53,
-      "ownSample_bodyPixelsNearBlack": 0
-    },
-    {
-      "image": "s5-babau-bright-gain-2.0.jpg",
-      "bodyPixels": 1221,
-      "visibleBodyPixels": 1212,
-      "maskVisibleShare": 0.9926,
-      "inFrame": true,
-      "box": [
-        618,
-        356,
-        659,
-        431
-      ],
-      "bodyMeanLuma": 69.32,
-      "bodyLumaP10": 48.52,
-      "bodyLumaP90": 106.04,
-      "bodyLumaSpread": 23.72,
-      "backgroundMeanLuma": 140.72,
-      "silhouetteContrast": 71.4,
+      "bodyMeanLuma": 69.16,
+      "bodyLumaP10": 48.59,
+      "bodyLumaP90": 106.29,
+      "bodyLumaSpread": 23.67,
+      "backgroundMeanLuma": 141.54,
+      "silhouetteContrast": 72.38,
       "bodyPixelsNearBlack": 0,
       "gain": 2.0,
       "shipped": false,
-      "cameraDriftMetres": 0.0,
+      "cameraDriftMetres": 6E-05,
       "cameraDriftDegrees": 0.0,
       "cameraHeld": true,
       "rendererBound": true,
@@ -323,13 +328,13 @@
           ]
         }
       ],
-      "commonVisiblePixels": 1137,
-      "ownSample_bodyMeanLuma": 70.79,
-      "ownSample_bodyLumaP10": 48.73,
-      "ownSample_bodyLumaP90": 109.45,
-      "ownSample_bodyLumaSpread": 24.92,
-      "ownSample_backgroundMeanLuma": 140.59,
-      "ownSample_silhouetteContrast": 69.81,
+      "commonVisiblePixels": 1124,
+      "ownSample_bodyMeanLuma": 70.66,
+      "ownSample_bodyLumaP10": 48.87,
+      "ownSample_bodyLumaP90": 109.48,
+      "ownSample_bodyLumaSpread": 24.96,
+      "ownSample_backgroundMeanLuma": 140.77,
+      "ownSample_silhouetteContrast": 70.11,
       "ownSample_bodyPixelsNearBlack": 0
     }
   ],
@@ -344,9 +349,9 @@
         "stage": "final",
         "retired": [
           {
-            "id": "2b87b2e5-0588-48a8-9b16-8e35778fccae",
+            "id": "d432f720-6efd-40fa-ac66-92d7a53d9a2e",
             "blueprint": "KMG_Summoning_Unit_Babau",
-            "summoner": "ebd6f718-faf8-4a38-b8ed-e27826f4d059",
+            "summoner": "51277a0c-fc3c-48d0-b1fc-a330685229be",
             "ownership": "Owned"
           }
         ],
@@ -405,7 +410,7 @@
         "id": 1296182,
         "name": "Light on fireplace",
         "type": "Point",
-        "intensity": 3.0657,
+        "intensity": 3.0507,
         "color": [
           1.0,
           0.5998,
@@ -449,7 +454,7 @@
     "fogEnd": 75.0,
     "lights": [
       {
-        "id": -221338,
+        "id": -221332,
         "name": "HitPoint light (2)",
         "type": "Point",
         "intensity": 0.0,
@@ -484,7 +489,7 @@
         "id": 1296182,
         "name": "Light on fireplace",
         "type": "Point",
-        "intensity": 3.0657,
+        "intensity": 3.0507,
         "color": [
           1.0,
           0.5998,
@@ -495,7 +500,7 @@
     ],
     "addedLights": [
       {
-        "id": -221338,
+        "id": -221332,
         "name": "HitPoint light (2)",
         "type": "Point",
         "intensity": 0.0,
