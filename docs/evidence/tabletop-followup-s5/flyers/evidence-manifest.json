@@ -1,8 +1,8 @@
 {
   "files": {
     "README.md": {
-      "sha256": "2c597ffe0461ab18fa1c0d56abc8dfbb47de316daf42c3096ffb09667d9559ca",
-      "bytes": 13591
+      "sha256": "488d63232e169b96880d764d014230b70d8ba11e7b86672e58e047757aaf2c68",
+      "bytes": 13620
     },
     "analyze_flyers.py": {
       "sha256": "a54c180ca68b4cc3ef075a8a1c688b903148b4340e576b9692c971b147495dbf",
