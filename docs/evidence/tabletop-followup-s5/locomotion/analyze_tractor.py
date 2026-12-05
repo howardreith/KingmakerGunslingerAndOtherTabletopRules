@@ -19,6 +19,12 @@ lagRatio       - how far back along the leader's path the matched point lies, in
 travelRatio    - per bone, the follower's planar travel over the counted frames
                  divided by the leader's over the same frames (about 1 for a tail
                  that follows; 0 for a frozen one): min / median over bones.
+fold           - every window: the worst plan chord between consecutive tail points
+                 divided by its authored plan length (segment compression), the
+                 largest single-frame plan move of any tail point, and the
+                 largest such move per 10 cm of the waist's travel in that frame
+                 (frames where the waist moved under 5 mm are left out of the
+                 per-10 cm figure). The straight-reversal window is the case.
 heightSpread   - per bone, max - min of (bone height - floor height under it)
                  over the window: a coil that follows the terrain keeps this
                  near zero (the bone runs at a constant height above the floor).
@@ -29,6 +35,9 @@ import statistics
 import sys
 
 FIRST = 4
+REST = ((0, .29, 0), (-.45, .27, -.40), (-.78, .25, -.95), (-.50, .23, -1.52), (.15, .22, -1.60), (.72, .21, -1.27),
+        (.82, .19, -.66), (.46, .17, -.30), (.20, .155, -.67), (.22, .14, -1.05), (.52, .13, -1.12))
+SEGMENTS = [math.hypot(b[0] - a[0], b[2] - a[2]) for a, b in zip(REST, REST[1:])]
 
 
 def seg_dist(p, a, b, u_min=0.0):
@@ -62,7 +71,9 @@ def window(w):
             p = follow[t]
             # Monotone in (segment, parameter): never back along the leader's history.
             best = None
-            for k in range(matched, t):
+            # The leader's current endpoint is excluded: a follower beside where
+            # the leader is now has not reached it along the path.
+            for k in range(matched, max(matched + 1, t - 1)):
                 dist, u = seg_dist(p, lead[k], lead[k + 1], matched_u if k == matched else 0.0)
                 if best is None or dist < best[0]:
                     best = (dist, k, u)
@@ -74,8 +85,21 @@ def window(w):
                 lags.append((path[t] - at) / spacing[i - 1])
         if lead_moved > .2:
             ratios.append(follow_moved / lead_moved)
+    worst, jump, jump10 = 9e9, 0.0, 0.0
+    for t, s in enumerate(samples):
+        tail = s['tail']
+        for i in range(1, n):
+            worst = min(worst, math.hypot(tail[i][0] - tail[i - 1][0], tail[i][2] - tail[i - 1][2]) / SEGMENTS[i - 1])
+        if t:
+            prev = samples[t - 1]['tail']
+            move = max(math.hypot(tail[i][0] - prev[i][0], tail[i][2] - prev[i][2]) for i in range(n))
+            waist = math.hypot(tail[0][0] - prev[0][0], tail[0][2] - prev[0][2])
+            jump = max(jump, move)
+            if waist >= .005:
+                jump10 = max(jump10, move * .1 / waist)
     heights = [[s['tail'][i][1] - s['tailFloor'][i] for s in samples] for i in range(n)]
-    out = {'name': w['name'], 'frames': len(samples)}
+    out = {'name': w['name'], 'frames': len(samples),
+           'fold': {'worstSegment': round(worst, 3), 'largestPointMove': round(jump, 3), 'largestMovePer10cm': round(jump10, 3)}}
     if devs:
         devs.sort()
         out['pathDeviation'] = {'median': round(statistics.median(devs), 4), 'p90': round(devs[int(.9 * (len(devs) - 1))], 4),
@@ -104,7 +128,7 @@ def main():
         open(sys.argv[2], 'w', newline='\n').write(text)
     for state, rows in report.items():
         for r in rows:
-            print(state, r['name'], r.get('pathDeviation'), r.get('lagRatio'), r.get('travelRatio'), r['heightSpread'])
+            print(state, r['name'], r.get('pathDeviation'), r.get('lagRatio'), r.get('travelRatio'), r['heightSpread'], r['fold'])
 
 
 if __name__ == '__main__':

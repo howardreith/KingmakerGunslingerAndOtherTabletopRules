@@ -40,18 +40,25 @@ namespace KingmakerGunslinger.Summoning
     /// path on top of the outbound one: a hairpin of no width, whose points at
     /// arc lengths straddling the turnaround fall almost on top of each other.
     /// The fold is given width where it forms: the outbound leg near the
-    /// turnaround moves sideways into a rounded U (the apex by
-    /// <see cref="FoldHalfWidth"/>, the old leg by twice that, tapering to
-    /// nothing over <see cref="FoldReach"/>), ramping in over the first
-    /// <see cref="FoldRamp"/> of return travel and then kept in the laid
-    /// vertices. The serpentine wave would otherwise cross the two legs at
-    /// some reversal points, so each laid vertex keeps a wave weight: the new
-    /// leg fades its wave in from the turnaround (as the first leg does from
-    /// the start), and the fold tapers the old leg's wave out towards the apex
-    /// over the same ramp. The U is two plain legs. It depends only on travel
-    /// and geometry, so it gives the same shape at any update cadence and any
-    /// point of the serpentine wave, and nothing moves at the instant of the
-    /// reversal.</para>
+    /// turnaround moves sideways, away from the side the new leg leaves on,
+    /// into a rounded U (the apex by <see cref="FoldHalfWidth"/>, the old leg by
+    /// twice that, tapering to nothing over <see cref="FoldReach"/>), ramping in
+    /// over the first <see cref="FoldRamp"/> of return travel and then kept in
+    /// the laid vertices. A sharp corner (more than about 90 degrees) is the
+    /// same event with the sideways opening scaled by how far past 90 degrees
+    /// it turns; a corner the update cadence splits across vertices is found
+    /// by comparing headings either side of a short gap
+    /// (<see cref="CornerGap"/>).</para>
+    ///
+    /// <para>The serpentine wave would otherwise cross the two legs of a fold
+    /// or corner at some points of the wave, so each laid vertex keeps a wave
+    /// weight: the new leg fades its wave in from the turn (as the first leg
+    /// does from the start), and the event tapers the old leg's wave out
+    /// towards the apex over the same ramp. It depends only on travel and
+    /// geometry, so it gives the same shape at any update cadence and any point
+    /// of the wave, a waist that stops mid-fold leaves the coil still, and
+    /// nothing moves at the instant of the turn. Gradual curves are not
+    /// events and are laid exactly as before.</para>
     ///
     /// <para>All lengths scale with the view: the arc lengths come from the
     /// authored rest points times <c>scale</c>, and the spacing, serpentine,
@@ -81,6 +88,8 @@ namespace KingmakerGunslinger.Summoning
         internal const double FoldReach = 1.5;
         /// <summary>Return travel (at scale 1) over which the fold's sideways move ramps in.</summary>
         internal const double FoldRamp = .2;
+        internal const double CornerCosine = .05;
+        internal const double CornerLead = .15, CornerGap = .1, CornerSpan = .15, CornerSpacing = .55;
         /// <summary>Cosine of the heading change between laid segments beyond which the waist is reversing.</summary>
         internal const double FoldCosine = -.5;
         /// <summary>Share of the remaining fold correction each point takes per update.</summary>
@@ -102,7 +111,7 @@ namespace KingmakerGunslinger.Summoning
         // its apex, so the U of a reversal is two plain legs that cannot cross.
         // The fold's tapering starts from _laidWaveBase, the weights at its start.
         private double[] _laidWave = new double[64], _laidWaveBase = new double[64];
-        private double _waveStart;
+        private double _waveStart, _foldWidthScale = 1, _lastFoldTravel = double.NegativeInfinity;
         private int _laidCount;
         // The fold being formed: the travel at the reversal, the apex vertex's
         // lay stamp, and the sideways direction the old leg moves.
@@ -163,6 +172,7 @@ namespace KingmakerGunslinger.Summoning
             _laidCount = 0;
             _folding = false;
             _waveStart = 0;
+            _lastFoldTravel = double.NegativeInfinity;
             Array.Clear(_correctionX, 0, _correctionX.Length); Array.Clear(_correctionZ, 0, _correctionZ.Length);
             // Rest vertices were never travelled over: they carry a negative lay
             // distance, which keeps the serpentine offset off the authored coil.
@@ -217,23 +227,62 @@ namespace KingmakerGunslinger.Summoning
         private void DetectFold(double x, double z)
         {
             if (_laidCount < 2) return;
-            double nx = x - _laidX[0], nz = z - _laidZ[0];
-            double px = _laidX[0] - _laidX[1], pz = _laidZ[0] - _laidZ[1];
+            // The new vertex against the newest laid segment (a reversal is exact
+            // whatever the cadence).
+            if (TryFold(x, z, 0, 1, 0)) return;
+            // A corner the cadence split across vertices: the way on from a vertex
+            // CornerLead back, against the heading over CornerSpan before a gap of
+            // CornerGap behind it (the split corner lies in the gap). One event
+            // per corner.
+            if (Travelled - _lastFoldTravel < CornerSpacing * _scale) return;
+            int apex = Back(0, CornerLead * _scale);
+            int gap = apex < 0 ? -1 : Back(apex, CornerGap * _scale);
+            int back = gap < 0 ? -1 : Back(gap, CornerSpan * _scale);
+            // Only travelled path counts: the rest coil's own curl is not a corner.
+            if (back > 0 && _laidTravel[back] >= 0) TryFold(x, z, apex, back, gap);
+        }
+
+        // The first laid vertex at least `distance` along the laid path from vertex `from`, or -1.
+        private int Back(int from, double distance)
+        {
+            double sum = 0;
+            for (int i = from + 1; i < _laidCount; i++)
+            {
+                sum += Math.Sqrt(Square(_laidX[i] - _laidX[i - 1]) + Square(_laidZ[i] - _laidZ[i - 1]));
+                if (sum >= distance) return i;
+            }
+            return -1;
+        }
+
+        private bool TryFold(double x, double z, int apex, int back, int gap)
+        {
+            double nx = x - _laidX[apex], nz = z - _laidZ[apex];
+            double px = _laidX[gap == 0 ? apex : gap] - _laidX[back], pz = _laidZ[gap == 0 ? apex : gap] - _laidZ[back];
             double n = Math.Sqrt(nx * nx + nz * nz), m = Math.Sqrt(px * px + pz * pz);
-            if (n < 1e-9 || m < 1e-9 || (nx * px + nz * pz) / (n * m) > FoldCosine) return;
+            double cosine = n < 1e-9 || m < 1e-9 ? 1 : (nx * px + nz * pz) / (n * m);
+            if (cosine > CornerCosine) return false;
             _folding = true;
             _foldTravel = Travelled;
-            _foldStamp = _laidTravel[0];
+            _lastFoldTravel = Travelled;
+            _foldStamp = _laidTravel[apex];
             // Old-leg direction from the apex is -p; its left normal.
             _foldNormalX = pz / m; _foldNormalZ = -px / m;
-            // The new leg starts without a wave; the old leg's weights are kept
-            // as the base its taper is ramped from.
-            _waveStart = Travelled;
+            // The old leg moves away from the side the new leg leaves on.
+            if ((nx * _foldNormalX + nz * _foldNormalZ) / n > 1e-6) { _foldNormalX = -_foldNormalX; _foldNormalZ = -_foldNormalZ; }
+            // Only a near-reversal needs the old leg pushed aside; a corner keeps it.
+            _foldWidthScale = Smooth(Math.Max(0, Math.Min(1, -cosine)));
+            // The new leg starts without a wave from the apex (vertices already
+            // laid past a split corner take their faded weights); the old leg's
+            // weights are kept as the base its taper is ramped from.
+            _waveStart = apex == 0 ? Travelled : _laidTravel[apex];
+            for (int i = 0; i < apex; i++) _laidWave[i] = Smooth(Math.Min(1, Math.Max(0, _laidTravel[i] - _waveStart) / _entry));
             Array.Copy(_laidWave, _laidWaveBase, _laidCount);
             // An earlier fold's offsets stay in the vertices as laid geometry; this
             // fold measures its own offsets from zero.
             Array.Clear(_laidShift, 0, _laidCount);
-            FoldsFormed++;
+            if (cosine <= FoldCosine) FoldsFormed++;
+            TurnsFormed++;
+            return true;
         }
 
         // Moves the old leg near the apex towards its fold offset, by the share of
@@ -245,7 +294,7 @@ namespace KingmakerGunslinger.Summoning
             for (int i = 0; i < _laidCount; i++) if (_laidTravel[i] == _foldStamp) { apex = i; break; }
             if (apex < 0) { _folding = false; return; }
             double ramp = Smooth(Math.Min(1, (Travelled - _foldTravel) / (FoldRamp * _scale)));
-            double width = FoldHalfWidth * _scale, reach = FoldReach * _scale;
+            double width = FoldHalfWidth * _scale * _foldWidthScale, reach = FoldReach * _scale;
             // Distances along the old leg are measured on its undisplaced vertices,
             // so the same ramp always gives the same shape: a waist that stops
             // mid-fold leaves the coil exactly where it is.
@@ -271,6 +320,9 @@ namespace KingmakerGunslinger.Summoning
         {
             return Smooth(Math.Min(1, Math.Max(0, Travelled - _waveStart) / _entry));
         }
+
+        /// <summary>Fold or corner events (reversals and sharp corners) since the coil was last laid.</summary>
+        internal int TurnsFormed { get; private set; }
 
         /// <summary>Reversals that started a fold since the coil was last laid.</summary>
         internal int FoldsFormed { get; private set; }

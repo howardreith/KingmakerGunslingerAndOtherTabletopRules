@@ -9,8 +9,9 @@ Salamander (tail points, waist first):
   crossSlipPerMetre  - for tail points past the waist ramp (arc share >= 0.35),
                        the distance from each point to the previous frame's tail
                        polyline, summed over the window and divided by the
-                       waist's travel. Sliding along the tail's own curve does
-                       not count; sliding across it (skating) does.
+                       waist's travel. Sliding along the tail's own curve
+                       (including straight on past either end of it) does not
+                       count; sliding across it (skating) does.
   tipSwing           - planar travel of the tail tip during the window divided
                        by the waist's travel (a rigid coil swinging through a
                        turn shows a large value); null when the waist travels
@@ -43,11 +44,15 @@ def plan_arc():
 
 
 def dist_to_polyline(p, line):
+    # The end segments extend without limit: a point moving straight on past
+    # the previous tip (or the waist) slides along the curve, not across it.
     best = float('inf')
-    for a, b in zip(line, line[1:]):
+    last = len(line) - 2
+    for k, (a, b) in enumerate(zip(line, line[1:])):
         bx, bz = b[0] - a[0], b[2] - a[2]
         length = bx * bx + bz * bz
-        u = 0 if length < 1e-12 else max(0, min(1, ((p[0] - a[0]) * bx + (p[2] - a[2]) * bz) / length))
+        u = 0 if length < 1e-12 else ((p[0] - a[0]) * bx + (p[2] - a[2]) * bz) / length
+        u = max(0 if k > 0 else -1e9, min(1 if k < last else 1e9, u))
         best = min(best, math.hypot(p[0] - (a[0] + bx * u), p[2] - (a[2] + bz * u)))
     return best
 

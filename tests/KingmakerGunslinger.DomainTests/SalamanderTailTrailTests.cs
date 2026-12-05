@@ -218,6 +218,69 @@ namespace KingmakerGunslinger.DomainTests
             Assertions.Throws<ArgumentOutOfRangeException>(() => new SalamanderTailTrail(Rest, double.NaN), "A finite view scale.");
         }
 
+        // A straight lead-in along +z, then 5 m at the given turn (degrees, to
+        // either side). Returns { worst segment ratio, largest move per 10 cm,
+        // largest rendered-tip move, turn events }.
+        private static double[] Corner(double step, double first, double degrees, int side)
+        {
+            var trail = Laid(0, 0);
+            double x = 0, z = 0, worst = double.MaxValue, per10 = 0, tipJump = 0;
+            double[][] previous = null; double[] previousTip = null;
+            double heading = side * degrees * Math.PI / 180;
+            int lead = (int)Math.Round(first / step), after = (int)Math.Round(5 / step);
+            for (int update = 0; update < lead + after; update++)
+            {
+                if (update < lead) z += step; else { x += Math.Sin(heading) * step; z += Math.Cos(heading) * step; }
+                trail.Advance(x, z);
+                double[][] points = trail.Points(0, 0);
+                for (int i = 1; i < points.Length; i++)
+                    worst = Math.Min(worst, Math.Sqrt(Math.Pow(points[i][0] - points[i - 1][0], 2) + Math.Pow(points[i][1] - points[i - 1][1], 2)) /
+                        (trail.Arc(i) - trail.Arc(i - 1)));
+                double last = trail.Arc(10) - trail.Arc(9), dx = points[10][0] - points[9][0], dz = points[10][1] - points[9][1], span = Math.Sqrt(dx * dx + dz * dz);
+                double[] tip = span < 1e-9 ? points[10] : new[] { points[9][0] + dx / span * last, points[9][1] + dz / span * last };
+                if (previous != null)
+                {
+                    for (int i = 0; i < points.Length; i++)
+                        per10 = Math.Max(per10, Math.Sqrt(Math.Pow(points[i][0] - previous[i][0], 2) + Math.Pow(points[i][1] - previous[i][1], 2)) * .1 / step);
+                    tipJump = Math.Max(tipJump, Math.Sqrt(Math.Pow(tip[0] - previousTip[0], 2) + Math.Pow(tip[1] - previousTip[1], 2)));
+                }
+                previous = points; previousTip = tip;
+            }
+            return new[] { worst, per10, tipJump, trail.TurnsFormed };
+        }
+
+        internal static void SharpCornersNeitherPinchNorSwingTheTip()
+        {
+            // Commanded turns are corners in the waist's path. Without the corner
+            // event, 90-135 degree corners pinched a segment to 0.05-0.09 of its
+            // length and swung the rendered tip about 0.5 m in one update.
+            foreach (double step in new[] { .1, .05, .025 })
+            {
+                double worst = double.MaxValue, per10 = 0, tip = 0;
+                foreach (double degrees in new[] { 90.0, 110, 120, 135, 150, 165 })
+                    foreach (int side in new[] { 1, -1 })
+                        foreach (double first in new[] { 6, 6.75, 7.5 })
+                        {
+                            double[] result = Corner(step, first, degrees, side);
+                            worst = Math.Min(worst, result[0]); per10 = Math.Max(per10, result[1]); tip = Math.Max(tip, result[2]);
+                            Assertions.Equal(1.0, result[3], "A " + degrees + " degree corner at " + step + " m per update is one turn event.");
+                        }
+                Console.WriteLine("salamander-corner-sweep cadence=" + Round3(step) + " worstSegment=" + Round3(worst) + " jumpPer10cm=" + Round3(per10) + " renderedTipJump=" + Round3(tip));
+                Assertions.True(worst >= .35, "At " + step + " m per update no corner pinches a segment below 0.35 (worst " + Round3(worst) + ").");
+                Assertions.True(per10 <= .5, "At " + step + " m per update no point moves more than 0.5 m per 10 cm at a corner (" + Round3(per10) + ").");
+                Assertions.True(tip <= .3, "At " + step + " m per update the rendered tip swings at most 0.3 m at a corner (" + Round3(tip) + ").");
+            }
+            // A gradual curve (a 1.5 m radius quarter turn) is not an event.
+            var curve = Laid(0, 0);
+            double cx = 0, cz = 0, h = 0;
+            for (int update = 0; update < 120; update++)
+            {
+                if (update >= 60 && update < 84) h += .1 / 1.5;
+                cx += Math.Sin(h) * .1; cz += Math.Cos(h) * .1; curve.Advance(cx, cz);
+            }
+            Assertions.Equal(0, curve.TurnsFormed, "A 1.5 m radius curve forms no turn event.");
+        }
+
         internal static void TheCoilHoldsStillWhenTheWaistStopsMidFold()
         {
             // Out 9 m, back 0.6 m (mid-fold), then the waist stands still: the

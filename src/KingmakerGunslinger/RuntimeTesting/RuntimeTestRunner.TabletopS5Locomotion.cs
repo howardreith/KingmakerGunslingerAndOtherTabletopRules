@@ -191,16 +191,19 @@ namespace KingmakerGunslinger.RuntimeTesting
             // The reversal must actually retrace its outbound path, fold the laid
             // trail, and keep the applied tail within the fold bounds.
             JObject turnBack = salamander == null ? null : row["after"]["reversal"] as JObject;
+            JObject trailWindows = salamander == null ? null : row["after"]["trailWindows"] as JObject;
+            bool travelled = salamander == null || (trailWindows != null && trailWindows.Count == 3 && trailWindows.Properties().All(window =>
+                (bool?)window.Value["complete"] == true && (float?)window.Value["worstSegment"] >= S5ReversalWorstSegment && (float?)window.Value["largestPointMove"] <= S5ReversalLargestMove));
             bool reversal = salamander == null || ((bool?)row["after"]["reversalCompleted"] == true &&
                 (float?)row["after"]["reversalTurnArrival"] <= .75f && (float?)row["after"]["reversalArrival"] <= .75f &&
                 (int)row["after"]["reversalFolds"] >= 1 && turnBack != null && (float?)turnBack["returnDeviation"] <= .75f &&
                 (float?)turnBack["worstSegment"] >= S5ReversalWorstSegment && (float?)turnBack["largestPointMove"] <= S5ReversalLargestMove);
             bool died = last["death"] != null && (bool)last["death"]["dead"];
             Sprint25Check("s5-locomotion-" + key, (bool)cast["appearanceEndedNaturally"] && (bool)row["bodyLive"] && tracked.Length > 0 &&
-                moved && turned && sampled && attacked && slapped && driven && reversal && died, new JObject {
+                moved && turned && sampled && attacked && slapped && driven && travelled && reversal && died, new JObject {
                     ["attachment"] = row["attachment"], ["tracked"] = tracked.Length, ["moved"] = moved, ["turned"] = turned,
-                    ["sampled"] = sampled, ["attacked"] = attacked, ["slapped"] = slapped, ["driverRunning"] = driven, ["reversal"] = reversal, ["died"] = died, ["gait"] = row["gait"] },
-                "The published summon (the one unit of the fixture caster's cast, by its native summoner record) is seen in its native appearance, which ends on its own, and keeps its owned body live; in every filmed state it records idle, a 4 m move and the return each arriving within 0.75 m of its destination, a turn of more than 45 degrees, and an attack on the hostile that acted (command result recorded), with every Unity frame of every window carrying the full sample; the Salamander's trail state sees one slap through in order (blended in, past its contact time, ended and blended back out) and its tail driver never stops; the trail state also completes one straight reversal (out to the target and back home, each within 0.75 m, the return within 0.75 m of the outbound path) that folds the laid trail, with no applied tail segment shorter than 0.3 of its authored plan length and no tail point moving more than 0.3 m in one frame; the last state records the native death.");
+                    ["sampled"] = sampled, ["attacked"] = attacked, ["slapped"] = slapped, ["driverRunning"] = driven, ["trailWindows"] = travelled, ["reversal"] = reversal, ["died"] = died, ["gait"] = row["gait"] },
+                "The published summon (the one unit of the fixture caster's cast, by its native summoner record) is seen in its native appearance, which ends on its own, and keeps its owned body live; in every filmed state it records idle, a 4 m move and the return each arriving within 0.75 m of its destination, a turn of more than 45 degrees, and an attack on the hostile that acted (command result recorded), with every Unity frame of every window carrying the full sample; the Salamander's trail state sees one slap through in order (blended in, past its contact time, ended and blended back out) and its tail driver never stops; the trail state also completes one straight reversal (out to the target and back home, each within 0.75 m, the return within 0.75 m of the outbound path) that folds the laid trail, with no applied tail segment shorter than 0.3 of its authored plan length and no tail point moving more than 0.3 m in one frame, and its move, turn and return windows meet the same two bounds; the last state records the native death.");
         }
 
         // Thresholds for the native straight reversal (see the C# cadence fixture).
@@ -213,7 +216,8 @@ namespace KingmakerGunslinger.RuntimeTesting
         private static JObject S5ReversalMetrics(List<JObject> samples, int turnSample, float[] segments)
         {
             var result = new JObject { ["frames"] = samples.Count, ["turnSample"] = turnSample };
-            if (segments == null || samples.Count < 2 || turnSample <= 1 || turnSample >= samples.Count - 1) { result["complete"] = false; return result; }
+            bool reversal = turnSample >= 0;
+            if (segments == null || samples.Count < 2 || (reversal && (turnSample <= 1 || turnSample >= samples.Count - 1))) { result["complete"] = false; return result; }
             Func<JToken, Vector2> plan = value => new Vector2((float)value[0], (float)value[2]);
             float worst = float.MaxValue, move = 0, per10 = 0; int worstFrame = -1, moveFrame = -1;
             for (int t = 0; t < samples.Count; t++)
@@ -234,9 +238,9 @@ namespace KingmakerGunslinger.RuntimeTesting
                     if (waist >= .005f) per10 = Math.Max(per10, step * .1f / waist);
                 }
             }
-            var outbound = samples.Take(turnSample).Select(sample => plan(sample["tail"][0])).ToList();
+            var outbound = reversal ? samples.Take(turnSample).Select(sample => plan(sample["tail"][0])).ToList() : new List<Vector2>();
             float deviation = 0;
-            foreach (JObject sample in samples.Skip(turnSample))
+            foreach (JObject sample in reversal ? samples.Skip(turnSample) : Enumerable.Empty<JObject>())
             {
                 Vector2 point = plan(sample["tail"][0]);
                 float nearest = float.MaxValue;
@@ -250,7 +254,7 @@ namespace KingmakerGunslinger.RuntimeTesting
             }
             result["complete"] = true; result["worstSegment"] = Math.Round(worst, 3); result["worstSegmentFrame"] = worstFrame;
             result["largestPointMove"] = Math.Round(move, 3); result["largestPointMoveFrame"] = moveFrame; result["largestMovePer10cm"] = Math.Round(per10, 3);
-            result["returnDeviation"] = Math.Round(deviation, 3);
+            if (reversal) result["returnDeviation"] = Math.Round(deviation, 3);
             return result;
         }
 
@@ -443,6 +447,15 @@ namespace KingmakerGunslinger.RuntimeTesting
             row["returnTravel"] = Vector3.Distance(back, unit.Position);
             row["returnArrival"] = Vector3.Distance(start, unit.Position);
             unit.Commands.InterruptAll(command => true); unit.Commands.RemoveFinishedAndUpdateQueue();
+            if (salamander != null && state == "after")
+            {
+                // The ordinary travel windows of the trail state, measured like the reversal.
+                var trail = new JObject(); row["trailWindows"] = trail;
+                float[] segments = salamander.RestPlanSegments();
+                foreach (JObject window in windows.OfType<JObject>().Where(window => new[] { "move", "turn", "return" }.Any(suffix => ((string)window["name"]).EndsWith("-" + suffix))))
+                    trail[((string)window["name"]).Substring(((string)window["name"]).LastIndexOf('-') + 1)] =
+                        S5ReversalMetrics(((JArray)window["samples"]).OfType<JObject>().ToList(), -1, segments);
+            }
 
             if (salamander != null && state == "after")
             {
