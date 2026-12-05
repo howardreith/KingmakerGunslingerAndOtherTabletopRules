@@ -59,6 +59,7 @@
     <Compile Include="Summoning\SummonWithdrawnCapabilityFixer.cs" />
     <Compile Include="Summoning\InfernalVisualPolicy35.cs" />
     <Compile Include="Summoning\InfernalVisualPolicy36.cs" />
+    <Compile Include="Summoning\BabauReadabilityPolicy.cs" />
     <Compile Include="Summoning\InfernalRules36Policy.cs" />
     <Compile Include="Summoning\InfernalRules36.cs" />
     <Compile Include="Summoning\SummonDemonIdentityCatalog.cs" />
@@ -164,6 +165,10 @@
     <Compile Include="RuntimeTesting\RuntimeTestRunner.SummonPlaytestR6Presentation.cs" />
     <Compile Include="RuntimeTesting\RuntimeTestRunner.SummonPlaytestR7Models.cs" />
     <Compile Include="RuntimeTesting\RuntimeTestRunner.Sprint7Presentation.cs" />
+    <Compile Include="RuntimeTesting\RuntimeTestRunner.TabletopS5Locomotion.cs" />
+    <Compile Include="RuntimeTesting\RuntimeTestRunner.TabletopS5Flyers.cs" />
+    <Compile Include="RuntimeTesting\RuntimeTestRunner.TabletopS5Babau.cs" />
+    <Compile Include="RuntimeTesting\RuntimeTestRunner.TabletopS5CrowdHover.cs" />
     <Compile Include="RuntimeTesting\RuntimeTestRunner.SummonAlphabeticalMenus.cs" />
     <Compile Include="RuntimeTesting\RuntimeTestRunner.SummonMenuOrderSunder.cs" />
     <Compile Include="RuntimeTesting\RuntimeTestRunner.SpiderSummoner.cs" />
@@ -390,6 +395,7 @@
     <Compile Include="Summoning\SerpentineVisualPolicy.cs" />
     <Compile Include="Summoning\SalamanderTailAnimationPolicy.cs" />
     <Compile Include="Summoning\SalamanderTailGait.cs" />
+    <Compile Include="Summoning\SalamanderTailTrail.cs" />
     <Compile Include="Summoning\SalamanderTailAction.cs" />
     <Compile Include="Summoning\SalamanderHumanBindingPolicy.cs" />
     <Compile Include="Summoning\SalamanderHumanVisualAttachment.cs" />
@@ -1490,6 +1496,8 @@
     <Compile Include="RuntimeTesting\RuntimeTestRequest.cs" />
     <Compile Include="RuntimeTesting\RuntimeTestResult.cs" />
     <Compile Include="RuntimeTesting\RuntimeTestRunner.cs" />
+    <Compile Include="RuntimeTesting\RuntimeTestRunner.TabletopS5SummonLedger.cs" />
+    <Compile Include="RuntimeTesting\TabletopS5SummonOwnershipPolicy.cs" />
     <Compile Include="RuntimeTesting\BoundaryObservationPolicy.cs" />
     <Compile Include="RuntimeTesting\ExpandedSummoningNativeProfilePolicy.cs" />
     <Compile Include="RuntimeTesting\Sprint7ObserverPolicy.cs" />

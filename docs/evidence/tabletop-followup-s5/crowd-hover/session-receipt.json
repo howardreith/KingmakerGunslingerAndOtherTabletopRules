@@ -1,0 +1,26 @@
+{
+    "phase":  "tabletop-s5-crowd-hover",
+    "session":  "20261205T102726Z-umm-0.31.1-s5-hover-1",
+    "source":  "0e3f43c01b42b5255a1444dce6618dd6847eba13",
+    "guardExit":  0,
+    "recordedVerdict":  "PASS",
+    "seconds":  123.3,
+    "manifestSha256":  "1a1a36dc503479b4d7b54f3b8ca7b20cafedaf0a6018736b8447f0a09daf35c3",
+    "summarySha256":  "f4ecd6bc11da07cb8adf6195d57f14539c3c1fad60038ed497b88ced892ed04c",
+    "admission":  {
+                      "mode":  "development",
+                      "version":  "0.0.201",
+                      "producerCommit":  "0e3f43c01b42b5255a1444dce6618dd6847eba13",
+                      "releaseTag":  null,
+                      "packageSha256":  "3b90425d69bab02271da3d19e3f75279d166cfd3f4da93af249b2f73dc86a3ca",
+                      "dllSha256":  "7386276b7fe8c421329851727e1612bcf8e6e304ecbcdac7387a34b0409207ac",
+                      "dllMvid":  "a7c3f05f-4e10-428f-967c-5287ff897543"
+                  },
+    "harnessSha256":  "4f6dbf3efa241df40b67ce4e1cceeb8fe4b9136adf789d26b3763f8db513fc3c",
+    "runnerSha256":  "a8c2eaf3ea89f60b4bd6ad13d9a61ed6c40c824842c09f7d2b084fb54c8656c4",
+    "loaderProfile":  "umm-0.31.1",
+    "transactionSucceeded":  true,
+    "registryRestored":  true,
+    "ownerSavesUnchanged":  true,
+    "ownerInstallUnchanged":  true
+}

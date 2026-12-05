@@ -1,0 +1,642 @@
+{
+  "phase": "tabletop-s5-locomotion",
+  "runId": "lc-20261205T100918Z-umm-0.31.1-s5-locomotion-1-01-s5",
+  "creatures": {
+    "salamander": {
+      "unit": "KMG_Summoning_Unit_Salamander",
+      "attachment": "salamander-human",
+      "gait": "frames=1347,peakSpeed=1,peakOffset=4.99,stopped=False,trail=on,seeds=4,slaps=1,slapsCompleted=1,slapsInterrupted=0,slapsBlendedOut=1,slapsFullCycles=1,trailFolds=2,floorStoreyHolds=0,floorQueries=3430,driverStopped=False,travel=19.48",
+      "mechanicsBefore": {
+        "speedFeet": 20,
+        "corpulence": 0.5,
+        "size": "Medium",
+        "primaryWeapon": "KMG_Summoning_Special_Salamander_Spear",
+        "primaryReachFeet": 2.0
+      },
+      "mechanicsAfter": {
+        "speedFeet": 20,
+        "corpulence": 0.5,
+        "size": "Medium",
+        "primaryWeapon": "KMG_Summoning_Special_Salamander_Spear",
+        "primaryReachFeet": 2.0
+      },
+      "states": {
+        "before": {
+          "moveTravel": 3.99975276,
+          "moveArrival": 0.15414156,
+          "turnDegrees": 99.41388,
+          "returnTravel": 4.17067862,
+          "returnArrival": 0.18051967,
+          "startFacing": 180.0,
+          "attackActed": true,
+          "attackResult": "Success",
+          "attackClips": [
+            "Human_2H_spear_attack_01",
+            "Human_2H_spear_attack_02"
+          ],
+          "slapsBlended": 0,
+          "slapsCompleted": 0,
+          "dead": null,
+          "windows": [
+            {
+              "name": "s5-salamander-before-idle",
+              "frames": 40,
+              "shots": 20,
+              "clips": [],
+              "rootTravel": 0.0,
+              "waistTravel": 0.0,
+              "crossSlip": 0.4817,
+              "crossSlipPerMetre": null,
+              "tipTravel": 0.094,
+              "tipSwing": null,
+              "maxJump": 0.0034,
+              "maxJumpSample": 33,
+              "maxJumpPoint": 10,
+              "seamStretch": 0.0153,
+              "clearance": {
+                "min": -0.1582,
+                "median": -0.1538,
+                "max": -0.1501,
+                "penetrating": 40,
+                "floating": 0
+              },
+              "coilRigidity": 0.0841
+            },
+            {
+              "name": "s5-salamander-before-move",
+              "frames": 85,
+              "shots": 43,
+              "clips": [],
+              "rootTravel": 3.986,
+              "waistTravel": 3.986,
+              "crossSlip": 18.6428,
+              "crossSlipPerMetre": 4.6767,
+              "tipTravel": 4.212,
+              "tipSwing": 1.057,
+              "maxJump": 0.0958,
+              "maxJumpSample": 47,
+              "maxJumpPoint": 7,
+              "seamStretch": 0.0153,
+              "clearance": {
+                "min": -0.1583,
+                "median": -0.0648,
+                "max": -0.0408,
+                "penetrating": 85,
+                "floating": 0
+              },
+              "coilRigidity": 0.1759,
+              "coilSlidePerMetre": 1.047
+            },
+            {
+              "name": "s5-salamander-before-turn",
+              "frames": 61,
+              "shots": 31,
+              "clips": [],
+              "rootTravel": 2.178,
+              "waistTravel": 2.178,
+              "crossSlip": 14.1813,
+              "crossSlipPerMetre": 6.5107,
+              "tipTravel": 4.232,
+              "tipSwing": 1.943,
+              "maxJump": 2.3832,
+              "maxJumpSample": 2,
+              "maxJumpPoint": 3,
+              "seamStretch": 0.0153,
+              "clearance": {
+                "min": -0.0406,
+                "median": 0.0488,
+                "max": 0.0575,
+                "penetrating": 2,
+                "floating": 29
+              },
+              "coilRigidity": 0.168,
+              "coilSlidePerMetre": 1.779
+            },
+            {
+              "name": "s5-salamander-before-return",
+              "frames": 96,
+              "shots": 48,
+              "clips": [],
+              "rootTravel": 4.163,
+              "waistTravel": 4.163,
+              "crossSlip": 23.9674,
+              "crossSlipPerMetre": 5.7573,
+              "tipTravel": 6.343,
+              "tipSwing": 1.524,
+              "maxJump": 2.6871,
+              "maxJumpSample": 2,
+              "maxJumpPoint": 4,
+              "seamStretch": 0.0153,
+              "clearance": {
+                "min": 0.0293,
+                "median": 0.0357,
+                "max": 0.049,
+                "penetrating": 0,
+                "floating": 0
+              },
+              "coilRigidity": 0.1821,
+              "coilSlidePerMetre": 1.441
+            },
+            {
+              "name": "s5-salamander-before-attack",
+              "frames": 208,
+              "shots": 104,
+              "clips": [
+                "Human_2H_spear_attack_01",
+                "Human_2H_spear_attack_02"
+              ],
+              "rootTravel": 1.422,
+              "waistTravel": 1.422,
+              "crossSlip": 30.1797,
+              "crossSlipPerMetre": 21.2179,
+              "tipTravel": 10.896,
+              "tipSwing": 7.66,
+              "maxJump": 1.5793,
+              "maxJumpSample": 2,
+              "maxJumpPoint": 3,
+              "seamStretch": 0.2821,
+              "clearance": {
+                "min": -0.0991,
+                "median": -0.0912,
+                "max": 0.0365,
+                "penetrating": 192,
+                "floating": 0
+              },
+              "coilRigidity": 3.9585,
+              "coilSlidePerMetre": 5.481
+            }
+          ]
+        },
+        "after": {
+          "moveTravel": 3.99975276,
+          "moveArrival": 0.15414156,
+          "turnDegrees": 99.41412,
+          "returnTravel": 4.13938236,
+          "returnArrival": 0.188354954,
+          "startFacing": 180.0,
+          "attackActed": true,
+          "attackResult": "Interrupt",
+          "attackClips": [
+            "Human_2H_spear_attack_01"
+          ],
+          "slapsBlended": 1,
+          "slapsCompleted": 1,
+          "dead": true,
+          "windows": [
+            {
+              "name": "s5-salamander-after-idle",
+              "frames": 40,
+              "shots": 20,
+              "clips": [],
+              "rootTravel": 0.0,
+              "waistTravel": 0.0,
+              "crossSlip": 0.4398,
+              "crossSlipPerMetre": null,
+              "tipTravel": 0.11,
+              "tipSwing": null,
+              "maxJump": 0.0065,
+              "maxJumpSample": 1,
+              "maxJumpPoint": 10,
+              "seamStretch": 0.0153,
+              "clearance": {
+                "min": 0.0247,
+                "median": 0.0253,
+                "max": 0.0268,
+                "penetrating": 0,
+                "floating": 0
+              },
+              "coilRigidity": 0.0803
+            },
+            {
+              "name": "s5-salamander-after-move",
+              "frames": 85,
+              "shots": 43,
+              "clips": [],
+              "rootTravel": 3.986,
+              "waistTravel": 3.986,
+              "crossSlip": 10.0503,
+              "crossSlipPerMetre": 2.5212,
+              "tipTravel": 5.275,
+              "tipSwing": 1.323,
+              "maxJump": 0.1307,
+              "maxJumpSample": 16,
+              "maxJumpPoint": 10,
+              "seamStretch": 0.0153,
+              "clearance": {
+                "min": 0.0247,
+                "median": 0.0354,
+                "max": 0.0393,
+                "penetrating": 0,
+                "floating": 0
+              },
+              "coilRigidity": 3.5325,
+              "coilSlidePerMetre": 1.247
+            },
+            {
+              "name": "s5-salamander-after-turn",
+              "frames": 61,
+              "shots": 31,
+              "clips": [],
+              "rootTravel": 2.165,
+              "waistTravel": 2.165,
+              "crossSlip": 6.0792,
+              "crossSlipPerMetre": 2.8077,
+              "tipTravel": 2.719,
+              "tipSwing": 1.256,
+              "maxJump": 0.1089,
+              "maxJumpSample": 33,
+              "maxJumpPoint": 10,
+              "seamStretch": 0.0152,
+              "clearance": {
+                "min": 0.0334,
+                "median": 0.0348,
+                "max": 0.0372,
+                "penetrating": 0,
+                "floating": 0
+              },
+              "coilRigidity": 6.341,
+              "coilSlidePerMetre": 1.218
+            },
+            {
+              "name": "s5-salamander-after-return",
+              "frames": 96,
+              "shots": 48,
+              "clips": [],
+              "rootTravel": 4.132,
+              "waistTravel": 4.132,
+              "crossSlip": 14.3702,
+              "crossSlipPerMetre": 3.478,
+              "tipTravel": 5.52,
+              "tipSwing": 1.336,
+              "maxJump": 0.1522,
+              "maxJumpSample": 37,
+              "maxJumpPoint": 10,
+              "seamStretch": 0.0153,
+              "clearance": {
+                "min": 0.0322,
+                "median": 0.0426,
+                "max": 0.0458,
+                "penetrating": 0,
+                "floating": 0
+              },
+              "coilRigidity": 4.9956,
+              "coilSlidePerMetre": 1.267
+            },
+            {
+              "name": "s5-salamander-after-reversal",
+              "frames": 147,
+              "shots": 74,
+              "clips": [],
+              "rootTravel": 7.776,
+              "waistTravel": 7.776,
+              "crossSlip": 25.7064,
+              "crossSlipPerMetre": 3.3057,
+              "tipTravel": 10.559,
+              "tipSwing": 1.358,
+              "maxJump": 0.2187,
+              "maxJumpSample": 67,
+              "maxJumpPoint": 1,
+              "seamStretch": 0.0154,
+              "clearance": {
+                "min": 0.0284,
+                "median": 0.0383,
+                "max": 0.0493,
+                "penetrating": 0,
+                "floating": 0
+              },
+              "coilRigidity": 8.1293,
+              "coilSlidePerMetre": 1.305
+            },
+            {
+              "name": "s5-salamander-after-attack",
+              "frames": 184,
+              "shots": 92,
+              "clips": [
+                "Human_2H_spear_attack_01"
+              ],
+              "rootTravel": 1.422,
+              "waistTravel": 1.422,
+              "crossSlip": 28.4975,
+              "crossSlipPerMetre": 20.0341,
+              "tipTravel": 11.684,
+              "tipSwing": 8.214,
+              "maxJump": 0.6798,
+              "maxJumpSample": 154,
+              "maxJumpPoint": 10,
+              "seamStretch": 0.2905,
+              "clearance": {
+                "min": -0.0656,
+                "median": 0.0486,
+                "max": 0.0509,
+                "penetrating": 8,
+                "floating": 25
+              },
+              "coilRigidity": 6.4439,
+              "coilSlidePerMetre": 5.718
+            },
+            {
+              "name": "s5-salamander-after-death",
+              "frames": 90,
+              "shots": 45,
+              "clips": [
+                "Human_FreeHands_death_falling"
+              ],
+              "rootTravel": 0.0,
+              "waistTravel": 0.0,
+              "crossSlip": 0.949,
+              "crossSlipPerMetre": null,
+              "tipTravel": 0.247,
+              "tipSwing": null,
+              "maxJump": 0.006,
+              "maxJumpSample": 83,
+              "maxJumpPoint": 9,
+              "seamStretch": 0.622,
+              "clearance": {
+                "min": 0.0396,
+                "median": 0.0402,
+                "max": 0.0454,
+                "penetrating": 0,
+                "floating": 0
+              },
+              "coilRigidity": 0.0822
+            }
+          ]
+        }
+      }
+    },
+    "viper": {
+      "unit": "KMG_Summoning_Unit_Viper",
+      "attachment": "serpentine",
+      "gait": null,
+      "mechanicsBefore": {
+        "speedFeet": 20,
+        "corpulence": 0.6,
+        "size": "Medium",
+        "primaryWeapon": "KMG_Summoning_Natural_Bite1d4",
+        "primaryReachFeet": 2.0
+      },
+      "mechanicsAfter": {
+        "speedFeet": 20,
+        "corpulence": 0.6,
+        "size": "Medium",
+        "primaryWeapon": "KMG_Summoning_Natural_Bite1d4",
+        "primaryReachFeet": 2.0
+      },
+      "states": {
+        "current": {
+          "moveTravel": 3.99251962,
+          "moveArrival": 0.154486313,
+          "turnDegrees": 99.4129639,
+          "returnTravel": 4.148445,
+          "returnArrival": 0.18316865,
+          "startFacing": 180.0,
+          "attackActed": true,
+          "attackResult": "Success",
+          "attackClips": [
+            "BiteAttack01_Long_8m"
+          ],
+          "slapsBlended": 0,
+          "slapsCompleted": 0,
+          "dead": true,
+          "windows": [
+            {
+              "name": "s5-viper-current-idle",
+              "frames": 40,
+              "shots": 20,
+              "clips": [],
+              "rootTravel": 0.0,
+              "clearance": {
+                "min": -0.0272,
+                "median": -0.0272,
+                "max": -0.0272,
+                "penetrating": 40,
+                "floating": 0
+              },
+              "coilRigidity": 0.0
+            },
+            {
+              "name": "s5-viper-current-move",
+              "frames": 86,
+              "shots": 43,
+              "clips": [],
+              "rootTravel": 3.979,
+              "clearance": {
+                "min": -0.0272,
+                "median": -0.0128,
+                "max": -0.0121,
+                "penetrating": 86,
+                "floating": 0
+              },
+              "coilRigidity": 0.0001,
+              "coilSlidePerMetre": 1.0
+            },
+            {
+              "name": "s5-viper-current-turn",
+              "frames": 62,
+              "shots": 31,
+              "clips": [],
+              "rootTravel": 2.163,
+              "clearance": {
+                "min": -0.0125,
+                "median": -0.0091,
+                "max": -0.0083,
+                "penetrating": 2,
+                "floating": 0
+              },
+              "coilRigidity": 0.0002,
+              "coilSlidePerMetre": 1.152
+            },
+            {
+              "name": "s5-viper-current-return",
+              "frames": 97,
+              "shots": 49,
+              "clips": [],
+              "rootTravel": 4.141,
+              "clearance": {
+                "min": -0.0227,
+                "median": -0.0167,
+                "max": -0.0066,
+                "penetrating": 74,
+                "floating": 0
+              },
+              "coilRigidity": 0.0002,
+              "coilSlidePerMetre": 1.087
+            },
+            {
+              "name": "s5-viper-current-attack",
+              "frames": 117,
+              "shots": 59,
+              "clips": [
+                "BiteAttack01_Long_8m"
+              ],
+              "rootTravel": 1.328,
+              "clearance": {
+                "min": -0.025,
+                "median": -0.025,
+                "max": -0.0188,
+                "penetrating": 117,
+                "floating": 0
+              },
+              "coilRigidity": 0.0002,
+              "coilSlidePerMetre": 1.143
+            },
+            {
+              "name": "s5-viper-current-death",
+              "frames": 90,
+              "shots": 45,
+              "clips": [
+                "DyingStart"
+              ],
+              "rootTravel": 0.0,
+              "clearance": {
+                "min": -0.0287,
+                "median": -0.0287,
+                "max": -0.025,
+                "penetrating": 90,
+                "floating": 0
+              },
+              "coilRigidity": 0.0001
+            }
+          ]
+        }
+      }
+    },
+    "constrictor-snake": {
+      "unit": "KMG_Summoning_Unit_ConstrictorSnake",
+      "attachment": "serpentine",
+      "gait": null,
+      "mechanicsBefore": {
+        "speedFeet": 20,
+        "corpulence": 0.6,
+        "size": "Medium",
+        "primaryWeapon": "KMG_Summoning_Natural_Bite1d4",
+        "primaryReachFeet": 2.0
+      },
+      "mechanicsAfter": {
+        "speedFeet": 20,
+        "corpulence": 0.6,
+        "size": "Medium",
+        "primaryWeapon": "KMG_Summoning_Natural_Bite1d4",
+        "primaryReachFeet": 2.0
+      },
+      "states": {
+        "current": {
+          "moveTravel": 3.99251962,
+          "moveArrival": 0.154486313,
+          "turnDegrees": 99.4129639,
+          "returnTravel": 4.13970327,
+          "returnArrival": 0.185817912,
+          "startFacing": 180.0,
+          "attackActed": true,
+          "attackResult": "Success",
+          "attackClips": [
+            "BiteAttack01_Long_8m"
+          ],
+          "slapsBlended": 0,
+          "slapsCompleted": 0,
+          "dead": true,
+          "windows": [
+            {
+              "name": "s5-constrictor-snake-current-idle",
+              "frames": 40,
+              "shots": 20,
+              "clips": [],
+              "rootTravel": 0.0,
+              "clearance": {
+                "min": -0.0297,
+                "median": -0.0297,
+                "max": -0.0297,
+                "penetrating": 40,
+                "floating": 0
+              },
+              "coilRigidity": 0.0
+            },
+            {
+              "name": "s5-constrictor-snake-current-move",
+              "frames": 86,
+              "shots": 43,
+              "clips": [],
+              "rootTravel": 3.979,
+              "clearance": {
+                "min": -0.0297,
+                "median": -0.0146,
+                "max": -0.0139,
+                "penetrating": 86,
+                "floating": 0
+              },
+              "coilRigidity": 0.0001,
+              "coilSlidePerMetre": 1.0
+            },
+            {
+              "name": "s5-constrictor-snake-current-turn",
+              "frames": 62,
+              "shots": 31,
+              "clips": [],
+              "rootTravel": 2.163,
+              "clearance": {
+                "min": -0.0143,
+                "median": -0.0107,
+                "max": -0.0094,
+                "penetrating": 44,
+                "floating": 0
+              },
+              "coilRigidity": 0.0002,
+              "coilSlidePerMetre": 1.15
+            },
+            {
+              "name": "s5-constrictor-snake-current-return",
+              "frames": 97,
+              "shots": 49,
+              "clips": [],
+              "rootTravel": 4.132,
+              "clearance": {
+                "min": -0.0168,
+                "median": -0.0108,
+                "max": -0.0065,
+                "penetrating": 59,
+                "floating": 0
+              },
+              "coilRigidity": 0.0002,
+              "coilSlidePerMetre": 1.086
+            },
+            {
+              "name": "s5-constrictor-snake-current-attack",
+              "frames": 118,
+              "shots": 59,
+              "clips": [
+                "BiteAttack01_Long_8m"
+              ],
+              "rootTravel": 1.355,
+              "clearance": {
+                "min": -0.036,
+                "median": -0.036,
+                "max": -0.0168,
+                "penetrating": 118,
+                "floating": 0
+              },
+              "coilRigidity": 0.0002,
+              "coilSlidePerMetre": 1.14
+            },
+            {
+              "name": "s5-constrictor-snake-current-death",
+              "frames": 90,
+              "shots": 45,
+              "clips": [
+                "DyingStart"
+              ],
+              "rootTravel": 0.0,
+              "clearance": {
+                "min": -0.0395,
+                "median": -0.0395,
+                "max": -0.036,
+                "penetrating": 90,
+                "floating": 0
+              },
+              "coilRigidity": 0.0001
+            }
+          ]
+        }
+      }
+    }
+  }
+}

@@ -43,6 +43,25 @@ namespace KingmakerGunslinger.Assets
             }
         }
 
+        // VIS-10: the Babau's own decoded albedo (no other creature reads it)
+        // takes one uniform gain on its colour channels before any material
+        // samples it; the mip chain is rebuilt from the scaled texels.
+        private static void ApplyBabauReadability(Texture2D albedo)
+        {
+            Color32[] texels = albedo.GetPixels32();
+            var rgba = new byte[texels.Length * 4];
+            for (int i = 0; i < texels.Length; i++)
+            {
+                rgba[i * 4] = texels[i].r; rgba[i * 4 + 1] = texels[i].g;
+                rgba[i * 4 + 2] = texels[i].b; rgba[i * 4 + 3] = texels[i].a;
+            }
+            BabauReadabilityPolicy.ScaleRgba32(rgba, BabauReadabilityPolicy.Gain);
+            for (int i = 0; i < texels.Length; i++)
+                texels[i] = new Color32(rgba[i * 4], rgba[i * 4 + 1], rgba[i * 4 + 2], rgba[i * 4 + 3]);
+            albedo.SetPixels32(texels);
+            albedo.Apply(true, false);
+        }
+
         private static void ConfigureInfernalVisual36s(ModContext context)
         {
             foreach (string key in InfernalVisual36s.Keys)
@@ -109,6 +128,8 @@ namespace KingmakerGunslinger.Assets
                     throw new InvalidDataException("albedo:" + reason);
                 mesh.name = "KMG_" + key + "_Source";
                 albedo.name = "KMG_" + key + "_Albedo";
+                if (BabauReadabilityPolicy.Handles(key))
+                    ApplyBabauReadability(albedo);
                 lock (Sync)
                 {
                     visual.Mesh = mesh;

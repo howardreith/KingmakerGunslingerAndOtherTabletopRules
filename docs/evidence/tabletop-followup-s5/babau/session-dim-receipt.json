@@ -1,0 +1,26 @@
+{
+    "phase":  "tabletop-s5-babau-dim",
+    "session":  "20261205T101818Z-umm-0.31.1-s5-babau-1",
+    "source":  "dcd955278eff5a363f64c693a288e815cdd5adcc",
+    "guardExit":  0,
+    "recordedVerdict":  "PASS",
+    "seconds":  107.6,
+    "manifestSha256":  "f1bd4a93bdde0861e9127c68103fe72f988f2d3bfb500409ae93e367cdf7f31c",
+    "summarySha256":  "b35184ee1a6d4e69d6eb4c9722664d39ab62ab465c2a27d349a98f658ecd243b",
+    "admission":  {
+                      "mode":  "development",
+                      "version":  "0.0.201",
+                      "producerCommit":  "dcd955278eff5a363f64c693a288e815cdd5adcc",
+                      "releaseTag":  null,
+                      "packageSha256":  "c3ee6cdd1fdfe28c36e0443eee986cc9d0e404e1f34c0a3d50b37ef24ab1b16e",
+                      "dllSha256":  "7d060df9806993469cd669190fddd49c74a7ebe8b0326186e7f3568a13c7b758",
+                      "dllMvid":  "a7571e0b-0f37-4a08-b47a-781933fed782"
+                  },
+    "harnessSha256":  "4f6dbf3efa241df40b67ce4e1cceeb8fe4b9136adf789d26b3763f8db513fc3c",
+    "runnerSha256":  "a8c2eaf3ea89f60b4bd6ad13d9a61ed6c40c824842c09f7d2b084fb54c8656c4",
+    "loaderProfile":  "umm-0.31.1",
+    "transactionSucceeded":  true,
+    "registryRestored":  true,
+    "ownerSavesUnchanged":  true,
+    "ownerInstallUnchanged":  true
+}

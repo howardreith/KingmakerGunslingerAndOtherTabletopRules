@@ -33,6 +33,39 @@ namespace KingmakerGunslinger.Summoning
         internal const float FullSpeed = 2f;
         /// <summary>Per-frame planar travel above which the view is taken to have been placed, not moved.</summary>
         internal const float PlacementMeters = 1.5f;
+        /// <summary>
+        /// On the first frame after a pause, a plan move or height change above
+        /// this is a placement (nothing walks while paused). It sits above one
+        /// frame of ordinary walking, which the first resumed update already
+        /// includes, and below <see cref="PlacementMeters"/>.
+        /// </summary>
+        internal const float PausedPlacementMeters = 0.5f;
+        /// <summary>The largest floor step between neighbouring tail points (at view scale 1) still taken as the same storey.</summary>
+        internal const float MaxFloorStep = 0.6f;
+
+        /// <summary>
+        /// Whether a frame's move is a placement rather than travel: a plan jump
+        /// larger than <see cref="PlacementMeters"/>, or, on the first frame after
+        /// a pause, a plan move or height change above
+        /// <see cref="PausedPlacementMeters"/> (relocated while paused, including to
+        /// another storey at the same plan position).
+        /// </summary>
+        internal static bool IsPlacement(float planMeters, float riseMeters, bool firstFrameAfterPause)
+        {
+            return planMeters > PlacementMeters ||
+                (firstFrameAfterPause && (planMeters > PausedPlacementMeters || riseMeters > PausedPlacementMeters));
+        }
+
+        /// <summary>
+        /// Whether a floor found under a tail point is on the same storey as its
+        /// neighbour's: within <see cref="MaxFloorStep"/> (scaled). A point that
+        /// clears a bridge or ledge edge does not drop to the ground far below; it
+        /// keeps its neighbour's floor.
+        /// </summary>
+        internal static bool SameStorey(float neighbourFloor, float floor, float scale)
+        {
+            return !float.IsNaN(floor) && Math.Abs(floor - neighbourFloor) <= MaxFloorStep * scale;
+        }
         /// <summary>Rate (1/s) at which the speed factor follows the measured speed.</summary>
         internal const float Response = 4f;
         /// <summary>Seconds over which the gait returns after the slap.</summary>

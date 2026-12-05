@@ -1,0 +1,116 @@
+{
+  "files": {
+    "README.md": {
+      "sha256": "ff4ccce9b5e60739bc1d42004ac874e75d26008ccb2fb511640c701194f7bec0",
+      "bytes": 25599
+    },
+    "analyze_locomotion.py": {
+      "sha256": "237ada36c2dda9f786edfe15adcb53e59a9ad672c5bbb5f25209b07d8fbdb516",
+      "bytes": 7421
+    },
+    "analyze_tractor.py": {
+      "sha256": "322d0e8d78c01359a26dfd799af86b488c66be42c5435fa9e4b959c9125c1a9e",
+      "bytes": 7475
+    },
+    "lab-clips.json": {
+      "sha256": "0df5a100953c68c9cb09b0ad5eef51408e137911954d49295849dad7cef3cda3",
+      "bytes": 3830
+    },
+    "round12-attack-timeline.json": {
+      "sha256": "ef86f1a74d11bf8d9994a4b7243c22b9d524687896e8e44a2c7c3272e2744b88",
+      "bytes": 7951
+    },
+    "s5-constrictor-snake-current-attack-0029.jpg": {
+      "sha256": "ff25f0932ef891ecaa5f75a6a5b9c07a104a53cdaafac96f3d0f703bcaa7b81d",
+      "bytes": 111532
+    },
+    "s5-salamander-after-attack-0082.jpg": {
+      "sha256": "0f46a0f0459f0ed24540325b3b55b0bef1281644ddb558add1d1bebc3b062490",
+      "bytes": 115492
+    },
+    "s5-salamander-after-death-0040.jpg": {
+      "sha256": "060c80e0e6b709ee9cf23377ec88154e2fbc9c3e8fba13b1531a0ac44283675b",
+      "bytes": 112589
+    },
+    "s5-salamander-after-idle-0010.jpg": {
+      "sha256": "29c85331ce9143a261ff997c6876cba2d986ded27eb29991e59d54c5c017b8ba",
+      "bytes": 130188
+    },
+    "s5-salamander-after-move-0021.jpg": {
+      "sha256": "39ffce313662abd42e28f082ddace0121d40e216979b81217c0406d21f713acd",
+      "bytes": 129843
+    },
+    "s5-salamander-after-return-0024.jpg": {
+      "sha256": "d50b6c9799883a882d76782664afc4c36cf8d91f99923b316e1ff477bd607006",
+      "bytes": 129207
+    },
+    "s5-salamander-after-reversal-0031.jpg": {
+      "sha256": "62403af1cc51b0df00b804bd22e8afcb396a164479fa8a3c01ff99029bd48dcb",
+      "bytes": 128787
+    },
+    "s5-salamander-after-reversal-0055.jpg": {
+      "sha256": "0965d803644a92895716df23e6b15b86a1001bfc780a05b2ae73a8cc8503536c",
+      "bytes": 128956
+    },
+    "s5-salamander-after-reversal.webm": {
+      "sha256": "6b1462eba1ff2da520268acbb0a175d7bddbdf42bcc64af8d224f9142c63bcb7",
+      "bytes": 585830
+    },
+    "s5-salamander-after-turn-0016.jpg": {
+      "sha256": "58efc24f81599796311442f6a79e3d4a101eb1674e650a23ffc63ba5a125d27f",
+      "bytes": 130185
+    },
+    "s5-salamander-before-attack-0082.jpg": {
+      "sha256": "0003813862a62f7023cd3a2e4ee13b3b11806d571769dcf90af71e3ae29db40c",
+      "bytes": 115201
+    },
+    "s5-salamander-before-idle-0010.jpg": {
+      "sha256": "890d470c227133329502b11c35bcb904a641ffefcad65039416014aa6727c0f0",
+      "bytes": 128466
+    },
+    "s5-salamander-before-move-0021.jpg": {
+      "sha256": "8a6ca2811802d71979bd70635e2c43fa41b731de28447487d81986f0736807f4",
+      "bytes": 128662
+    },
+    "s5-salamander-before-return-0024.jpg": {
+      "sha256": "7680ff7507fcd8b6ec10eeb751c96be355715a58c3c3ea95954f10ed33d59752",
+      "bytes": 128890
+    },
+    "s5-salamander-before-turn-0016.jpg": {
+      "sha256": "bc626327e81eb673caf53b92a7e05cef1e6dc559ee4ec39a223e2e3eb82c71eb",
+      "bytes": 129052
+    },
+    "s5-viper-current-move-0021.jpg": {
+      "sha256": "9d8ec49cc622f4aa258119c82fcad88d6fcefdd70707ab0a6382b0b9a84c2de6",
+      "bytes": 127782
+    },
+    "session-receipt.json": {
+      "sha256": "decf206330644e3b696ae7a80bb7cbf72db79a08f3991c4400dfe0d5bfbedc65",
+      "bytes": 1317
+    },
+    "timing.json": {
+      "sha256": "38c658852e80021813bd9fd4c2d4a497823ef5b0dbabfe760c15320475cc7747",
+      "bytes": 152
+    },
+    "tractor-metrics.json": {
+      "sha256": "3c831fb9053924b847cbc93b20189a54888ee762bfbad84db016e238f3078136",
+      "bytes": 7078
+    },
+    "window-metrics.json": {
+      "sha256": "4c9cca36de7527360a9ddfa3e15ca8bde0361d5ff4f84967e847bff91963dbc0",
+      "bytes": 19750
+    }
+  },
+  "labProductFiles": {
+    "tabletop-s5-locomotion.json": {
+      "sha256": "b2c394a6d3ba5919634f2147151c1a890da5471490b018bc05a238aaf0e9c62f",
+      "bytes": 28625583
+    }
+  },
+  "focusedGate": [
+    "KMG_TEST_FILTER=salamander-tail;sprint17-salamander;sprint32-native-admission;sprint7-visual.vis02;tabletop-s5; selected 57 of 3295 registered tests. This is a focused run and is not a gate.",
+    "Completed 57 tests; failures=0. Registered 3295; elapsed 0.5s.",
+    "Gate level: Focused  (commit 4f6f1d134954fa0f2afef5c6ee642413094a3bc1)",
+    "FOCUSED DEVELOPMENT CHECKPOINT. Production compiled; filter 'salamander-tail;sprint17-salamander;sprint32-native-admission;sprint7-visual.vis02;tabletop-s5' selected related tests. Full/native/release qualification deferred."
+  ]
+}

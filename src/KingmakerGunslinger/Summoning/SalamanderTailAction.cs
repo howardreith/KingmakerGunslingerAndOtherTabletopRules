@@ -42,6 +42,10 @@ namespace KingmakerGunslinger.Summoning
         { get { return _handle != null && _playback != null && !_playback.Closed &&
             Ready && _player.IsPlaying(_clip.name) && _player[_clip.name].enabled; } }
 
+        /// <summary>Seconds into the owned slap while it plays; otherwise -1. Read-only.</summary>
+        internal float OwnedClipTime
+        { get { return PlayingOwnedClip ? _player[_clip.name].time : -1f; } }
+
         public override IEnumerable<AnimationClip> Clips
         { get { return _clip == null ? new AnimationClip[0] : new[] { _clip }; } }
 

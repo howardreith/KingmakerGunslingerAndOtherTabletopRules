@@ -1,0 +1,428 @@
+{
+ "source": "round 12 raw samples (lab only)",
+ "rawSha256": "c9a108a951d9f9ebb4520a0a5f0fed4277f97f6a6c288e996078d3ea14e78fb1",
+ "window": "s5-salamander-after-attack",
+ "note": "actionTime is the unit attack action time recorded on the shots (every second Unity frame; null on frames without a shot).",
+ "samples": [
+  {
+   "sample": 140,
+   "frame": 5426,
+   "actionTime": 0.0,
+   "lowestClearance": 0.0499,
+   "largestTailMove": 0.0029
+  },
+  {
+   "sample": 141,
+   "frame": 5427,
+   "actionTime": null,
+   "lowestClearance": 0.0498,
+   "largestTailMove": 0.0029
+  },
+  {
+   "sample": 142,
+   "frame": 5428,
+   "actionTime": 0.0,
+   "lowestClearance": 0.0496,
+   "largestTailMove": 0.0028
+  },
+  {
+   "sample": 143,
+   "frame": 5429,
+   "actionTime": null,
+   "lowestClearance": 0.0495,
+   "largestTailMove": 0.0029
+  },
+  {
+   "sample": 144,
+   "frame": 5430,
+   "actionTime": 0.0,
+   "lowestClearance": 0.0494,
+   "largestTailMove": 0.0029
+  },
+  {
+   "sample": 145,
+   "frame": 5431,
+   "actionTime": null,
+   "lowestClearance": 0.0468,
+   "largestTailMove": 0.0538
+  },
+  {
+   "sample": 146,
+   "frame": 5432,
+   "actionTime": 0.067,
+   "lowestClearance": 0.039,
+   "largestTailMove": 0.1488
+  },
+  {
+   "sample": 147,
+   "frame": 5433,
+   "actionTime": null,
+   "lowestClearance": 0.0273,
+   "largestTailMove": 0.2248
+  },
+  {
+   "sample": 148,
+   "frame": 5434,
+   "actionTime": 0.133,
+   "lowestClearance": 0.0126,
+   "largestTailMove": 0.2817
+  },
+  {
+   "sample": 149,
+   "frame": 5435,
+   "actionTime": null,
+   "lowestClearance": -0.0026,
+   "largestTailMove": 0.3521
+  },
+  {
+   "sample": 150,
+   "frame": 5436,
+   "actionTime": 0.2,
+   "lowestClearance": -0.016,
+   "largestTailMove": 0.4558
+  },
+  {
+   "sample": 151,
+   "frame": 5437,
+   "actionTime": null,
+   "lowestClearance": -0.0272,
+   "largestTailMove": 0.5143
+  },
+  {
+   "sample": 152,
+   "frame": 5438,
+   "actionTime": 0.267,
+   "lowestClearance": -0.044,
+   "largestTailMove": 0.5498
+  },
+  {
+   "sample": 153,
+   "frame": 5439,
+   "actionTime": null,
+   "lowestClearance": -0.0656,
+   "largestTailMove": 0.5561
+  },
+  {
+   "sample": 154,
+   "frame": 5440,
+   "actionTime": 0.333,
+   "lowestClearance": -0.0645,
+   "largestTailMove": 0.6849
+  },
+  {
+   "sample": 155,
+   "frame": 5441,
+   "actionTime": null,
+   "lowestClearance": -0.0552,
+   "largestTailMove": 0.677
+  },
+  {
+   "sample": 156,
+   "frame": 5442,
+   "actionTime": 0.4,
+   "lowestClearance": -0.0409,
+   "largestTailMove": 0.5879
+  },
+  {
+   "sample": 157,
+   "frame": 5443,
+   "actionTime": null,
+   "lowestClearance": -0.0218,
+   "largestTailMove": 0.5047
+  },
+  {
+   "sample": 158,
+   "frame": 5444,
+   "actionTime": 0.467,
+   "lowestClearance": -0.0042,
+   "largestTailMove": 0.2928
+  },
+  {
+   "sample": 159,
+   "frame": 5445,
+   "actionTime": null,
+   "lowestClearance": 0.0126,
+   "largestTailMove": 0.1078
+  },
+  {
+   "sample": 160,
+   "frame": 5446,
+   "actionTime": 0.533,
+   "lowestClearance": 0.0256,
+   "largestTailMove": 0.1078
+  },
+  {
+   "sample": 161,
+   "frame": 5447,
+   "actionTime": null,
+   "lowestClearance": 0.0257,
+   "largestTailMove": 0.0538
+  },
+  {
+   "sample": 162,
+   "frame": 5448,
+   "actionTime": 0.6,
+   "lowestClearance": 0.026,
+   "largestTailMove": 0.0035
+  },
+  {
+   "sample": 163,
+   "frame": 5449,
+   "actionTime": null,
+   "lowestClearance": 0.026,
+   "largestTailMove": 0.0
+  },
+  {
+   "sample": 164,
+   "frame": 5450,
+   "actionTime": 0.667,
+   "lowestClearance": 0.026,
+   "largestTailMove": 0.0
+  },
+  {
+   "sample": 165,
+   "frame": 5451,
+   "actionTime": null,
+   "lowestClearance": 0.026,
+   "largestTailMove": 0.0
+  },
+  {
+   "sample": 166,
+   "frame": 5452,
+   "actionTime": 0.733,
+   "lowestClearance": 0.0257,
+   "largestTailMove": 0.0028
+  },
+  {
+   "sample": 167,
+   "frame": 5453,
+   "actionTime": null,
+   "lowestClearance": 0.0255,
+   "largestTailMove": 0.0028
+  },
+  {
+   "sample": 168,
+   "frame": 5454,
+   "actionTime": 0.8,
+   "lowestClearance": 0.026,
+   "largestTailMove": 0.0057
+  },
+  {
+   "sample": 169,
+   "frame": 5455,
+   "actionTime": null,
+   "lowestClearance": 0.0243,
+   "largestTailMove": 0.0973
+  },
+  {
+   "sample": 170,
+   "frame": 5456,
+   "actionTime": 0.867,
+   "lowestClearance": 0.0105,
+   "largestTailMove": 0.0973
+  },
+  {
+   "sample": 171,
+   "frame": 5457,
+   "actionTime": null,
+   "lowestClearance": -0.0023,
+   "largestTailMove": 0.0973
+  },
+  {
+   "sample": 172,
+   "frame": 5458,
+   "actionTime": 0.933,
+   "lowestClearance": -0.0143,
+   "largestTailMove": 0.0979
+  },
+  {
+   "sample": 173,
+   "frame": 5459,
+   "actionTime": null,
+   "lowestClearance": -0.0262,
+   "largestTailMove": 0.1013
+  },
+  {
+   "sample": 174,
+   "frame": 5460,
+   "actionTime": 1.0,
+   "lowestClearance": -0.0378,
+   "largestTailMove": 0.1058
+  },
+  {
+   "sample": 175,
+   "frame": 5461,
+   "actionTime": null,
+   "lowestClearance": -0.0478,
+   "largestTailMove": 0.3689
+  },
+  {
+   "sample": 176,
+   "frame": 5462,
+   "actionTime": 1.067,
+   "lowestClearance": -0.0571,
+   "largestTailMove": 0.3791
+  },
+  {
+   "sample": 177,
+   "frame": 5463,
+   "actionTime": null,
+   "lowestClearance": -0.0657,
+   "largestTailMove": 0.3882
+  },
+  {
+   "sample": 178,
+   "frame": 5464,
+   "actionTime": 1.133,
+   "lowestClearance": -0.0753,
+   "largestTailMove": 0.3939
+  },
+  {
+   "sample": 179,
+   "frame": 5465,
+   "actionTime": null,
+   "lowestClearance": -0.0843,
+   "largestTailMove": 0.3943
+  },
+  {
+   "sample": 180,
+   "frame": 5466,
+   "actionTime": 1.2,
+   "lowestClearance": -0.0932,
+   "largestTailMove": 0.389
+  },
+  {
+   "sample": 181,
+   "frame": 5467,
+   "actionTime": null,
+   "lowestClearance": -0.0904,
+   "largestTailMove": 0.1898
+  },
+  {
+   "sample": 182,
+   "frame": 5468,
+   "actionTime": 1.267,
+   "lowestClearance": -0.0878,
+   "largestTailMove": 0.1846
+  },
+  {
+   "sample": 183,
+   "frame": 5469,
+   "actionTime": null,
+   "lowestClearance": -0.0855,
+   "largestTailMove": 0.1812
+  },
+  {
+   "sample": 184,
+   "frame": 5470,
+   "actionTime": 1.333,
+   "lowestClearance": -0.0843,
+   "largestTailMove": 0.1795
+  },
+  {
+   "sample": 185,
+   "frame": 5471,
+   "actionTime": null,
+   "lowestClearance": -0.0886,
+   "largestTailMove": 0.1791
+  },
+  {
+   "sample": 186,
+   "frame": 5472,
+   "actionTime": 0.0,
+   "lowestClearance": -0.0886,
+   "largestTailMove": 0.0
+  },
+  {
+   "sample": 187,
+   "frame": 5473,
+   "actionTime": null,
+   "lowestClearance": -0.0858,
+   "largestTailMove": 0.0031
+  },
+  {
+   "sample": 188,
+   "frame": 5474,
+   "actionTime": 0.0,
+   "lowestClearance": -0.0781,
+   "largestTailMove": 0.0087
+  },
+  {
+   "sample": 189,
+   "frame": 5475,
+   "actionTime": null,
+   "lowestClearance": -0.0664,
+   "largestTailMove": 0.0131
+  },
+  {
+   "sample": 190,
+   "frame": 5476,
+   "actionTime": 0.0,
+   "lowestClearance": -0.0517,
+   "largestTailMove": 0.0165
+  },
+  {
+   "sample": 191,
+   "frame": 5477,
+   "actionTime": null,
+   "lowestClearance": -0.035,
+   "largestTailMove": 0.0189
+  },
+  {
+   "sample": 192,
+   "frame": 5478,
+   "actionTime": 0.0,
+   "lowestClearance": -0.0173,
+   "largestTailMove": 0.0201
+  },
+  {
+   "sample": 193,
+   "frame": 5479,
+   "actionTime": null,
+   "lowestClearance": 0.0006,
+   "largestTailMove": 0.0202
+  },
+  {
+   "sample": 194,
+   "frame": 5480,
+   "actionTime": 0.0,
+   "lowestClearance": 0.0175,
+   "largestTailMove": 0.0191
+  },
+  {
+   "sample": 195,
+   "frame": 5481,
+   "actionTime": null,
+   "lowestClearance": 0.0314,
+   "largestTailMove": 0.0169
+  },
+  {
+   "sample": 196,
+   "frame": 5482,
+   "actionTime": 0.0,
+   "lowestClearance": 0.0395,
+   "largestTailMove": 0.0143
+  },
+  {
+   "sample": 197,
+   "frame": 5483,
+   "actionTime": null,
+   "lowestClearance": 0.0437,
+   "largestTailMove": 0.0106
+  },
+  {
+   "sample": 198,
+   "frame": 5484,
+   "actionTime": 0.0,
+   "lowestClearance": 0.0444,
+   "largestTailMove": 0.0057
+  },
+  {
+   "sample": 199,
+   "frame": 5485,
+   "actionTime": null,
+   "lowestClearance": 0.0443,
+   "largestTailMove": 0.0029
+  }
+ ]
+}
