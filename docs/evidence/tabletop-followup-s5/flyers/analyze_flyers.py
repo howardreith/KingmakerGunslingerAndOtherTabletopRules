@@ -61,7 +61,8 @@ def window(w, tip_names):
         return out
     for field in ('tips', 'tipsInAnchor', 'tipsInOwnBone'):
         malformed = sum(1 for s in samples if isinstance(s.get(field), list)
-                        for p in s[field] if p is not None and (not isinstance(p, list) or len(p) != 3))
+                        for p in s[field] if p is not None and (not isinstance(p, list) or len(p) != 3 or
+                                                                 any(not isinstance(c, (int, float)) for c in p)))
         if malformed:
             out['problems'] = ['%s: %d tip positions are not three coordinates' % (field, malformed)]
             return out

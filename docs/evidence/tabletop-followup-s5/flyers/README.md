@@ -33,11 +33,11 @@ show as motion:
 
 | Item | Identity |
 |---|---|
-| Source / producer commit | `f83cb6a18dded1651eba90315bf05f51a9ccd9ba` |
-| Session | `20261205T084501Z-umm-0.31.1-s5-flyers-1`, verdict **PASS**, 247.0 s |
-| Package / DLL | `61bc82d6…8e9538523b` / `a179833b…d78e70c32a` (development 0.0.201, MVID `b8a24563-…`) |
+| Source / producer commit | `c6c474a6cfdb1d69ad23dff6a0b9aec24cf9abd1` |
+| Session | `20261205T093945Z-umm-0.31.1-s5-flyers-1`, verdict **PASS**, 246.0 s |
+| Package / DLL | `d900c652…27d69e5393` / `bd917a06…160c271906` (development 0.0.201, MVID `3b619503-…`) |
 | Harness | `4f6dbf3e…13fc3c` |
-| Restoration | read back in the world the phase started in: hostile alive at home with its hit points, no damage, exactly its intake buffs and its intake ability damage and drain (restored after every subject); caster home; zero owned summons left. The summon ledger retired all eight subjects and held (nothing attributable survives, nothing ambiguous, another summoner's units untouched). Transaction, registry, owner saves and owner install verified unchanged; isolated copy removed. Build 307 s, whole child 10 min 1 s. |
+| Restoration | read back in the world the phase started in: hostile alive at home with its hit points, no damage, exactly its intake buffs and its intake ability damage and drain, restored and read back after every subject and at the end; caster home; zero owned summons left. The summon ledger retired all eight subjects and held (nothing attributable survives, nothing ambiguous, another summoner's units untouched). Transaction, registry, owner saves and owner install verified unchanged; isolated copy removed; the subjects are not registered in the shared fixture's teardown list, and every cleanup (each cast's own included) is skipped in another world. Build 300 s, whole child 9 min 54 s. |
 | Raw samples | `tabletop-s5-flyers.json` (lab only; SHA-256 in `evidence-manifest.json`) |
 | Clips | 40 WebM at 15 fps = normal speed; hashes in `lab-clips.json` (lab only) |
 
@@ -47,18 +47,19 @@ with no pause on engagement. The subject is the one unit of the fixture caster's
 identified by its native summoner record, never by blueprint alone. The Stirge is withheld
 from every public summon route, so its cast here shows the creature's presentation, not
 player access. The full admitted context (native Default, no narrative overlay, no desktop
-modal, no selected ability) is checked before every command and cast and during every
-window, and losing it stops the phase. Every frame of all five windows carries every tip in
+modal, no selected ability) is checked before every command, placement and cast and during
+every window, and losing it stops the phase. Every frame of all five windows carries every tip in
 all three frames, from a body renderer that is enabled and active in the hierarchy.
 
-- **Appearance:** every subject was seen in its native appearance, which then expired on its
-  own (1.75 s), and its dissolve settled.
+- **Appearance:** every subject was seen in its native appearance, gone within 0.25 s of the
+  buff's own end time, and its dissolve settled on a drawn body.
 - **Windows:** idle (60 frames), a 5 m move, a 100° turn, the return, and an attack on a
   100 000 HP private hostile.
-- **Travel and arrival:** every move covered 4.96–5.00 m and every return 5.08–5.15 m, each
+- **Travel and arrival:** every move covered 4.96–4.99 m and every return 5.09–5.14 m, each
   arriving within 0.30 m of its destination. Every window's samples are consecutive Unity
-  frames with the game clock advancing.
-- **Attacks:** every attack acted and stayed on the living designated hostile. Results were
+  frames with the game clock advancing at every frame.
+- **Attacks:** every attack acted and stayed on the living designated hostile in every frame
+  of its window. Results were
   Success, except the Vrock's `Interrupt`.
   All three of its clips (bite and two claws) were observed; whether the last ran to its
   follow-through is not established.
@@ -73,7 +74,8 @@ Earlier rounds:
 | 6 | `67f4a8376` | PASS with those. The owner's correction then required summon attribution by summoner (with the ledger). |
 | 10 | `a6d02c8ef` | Not run: refused before launch because a shared harness file changed in the worktree during the round (a harness-side error). |
 | 11 | `1e91a6518` | PASS. Before it, the third independent review required: the subject claimed only by its summoner record (stopping an unfinished cast); admission before every command; an appearance actually seen; real outbound travel; a renderer active in the hierarchy. |
-| 13 | `f83cb6a18` | This run. Before it, the fourth independent review required: full admission (desktop modal, foreign selection); world identity before cleanup; retirement only through the ledger; a census of every unit without advancing the creation queue; isolated cast cleanup; the hostile restored after every subject and read back both ways; an appearance that expires naturally and a settled dissolve; the attack on the living hostile; frame continuity; analyzer robustness; the Kyton reading and stills corrected. Spans agree with round 11 within 0.04 m everywhere except the Stirge attack's root span (0.90 in round 11, 0.41 here, as in round 6); the largest of the rest are the Fire Beetle turn and return (up to 0.039 m). None changes a disposition. |
+| 13 | `f83cb6a18` | PASS. Before it, the fourth independent review required: full admission (desktop modal, foreign selection); world identity before cleanup; retirement only through the ledger; a census of every unit without advancing the creation queue; isolated cast cleanup; the hostile restored after every subject and read back both ways; an appearance that expires naturally and a settled dissolve; the attack on the living hostile; frame continuity; analyzer robustness; the Kyton reading and stills corrected. Spans agree with round 11 within 0.04 m everywhere except the Stirge attack's root span (0.90 in round 11, 0.41 here, as in round 6); the largest of the rest are the Fire Beetle turn and return (up to 0.039 m). None changes a disposition. |
+| 14 | `c6c474a6c` | This run. Before it, a confirmation review required: each cast's own cleanup inside the world guard; the subjects kept out of the shared fixture teardown; admission before every placement; an appearance checked against the buff's own end time; the hostile read back after every subject; the attack target checked every frame; the clock advancing every frame; non-numeric coordinates rejected by the analyzer; the Kyton still selection stated. Spans agree with round 13 within 0.04 m (largest difference 0.039 m). |
 
 ## Results (`analyze_flyers.py` → `articulation-metrics.json`)
 
@@ -83,13 +85,13 @@ it is not zero):
 | Subject | idle | move | turn | return | attack | attack clips |
 |---|---|---|---|---|---|---|
 | Vrock | 0.15 | 0.75 | 0.83 | 0.80 | 1.90 | Bite_Attack, Attack_01_1/2 |
-| Nalfeshnee | 0.28 | 0.89 | 1.03 | 0.94 | 1.85 | Bite_Attack, Attack_01_1/2 |
+| Nalfeshnee | 0.28 | 0.89 | 1.04 | 0.94 | 1.85 | Bite_Attack, Attack_01_1/2 |
 | Kyton | 0.26 | 1.01 | 1.19 | 1.05 | 3.31 [own 4.11] | Attack_01_1/2 |
 | Pteranodon | 0.02 | 0.19 | 0.21 | 0.21 | 2.26 | BiteAttack |
-| Dire Bat | 0.02 | 0.21 | 0.23 | 0.20 | 2.86 | BiteAttack |
+| Dire Bat | 0.02 | 0.21 | 0.23 | 0.21 | 2.86 | BiteAttack |
 | Stirge | 0.01 | 0.15 | 0.14 | 0.15 | 0.05 | none recorded |
-| Griffon | 0.38 | 0.58 | 0.65 | 0.59 | 2.54 | attackBite, attackClaw_Right/Left |
-| Fire Beetle | 0.14 | 0.39 | 0.41 | 0.38 | 0.69 | Spider_anim_Bite attack |
+| Griffon | 0.38 | 0.58 | 0.65 | 0.58 | 2.54 | attackBite, attackClaw_Right/Left |
+| Fire Beetle | 0.14 | 0.38 | 0.42 | 0.35 | 0.69 | Spider_anim_Bite attack |
 
 - **Vrock and Nalfeshnee (observed natively):** the tips never move relative to their own
   bone (0.0) because they are rigid on the chest. Their anchor spans are the chest moving
@@ -102,8 +104,10 @@ it is not zero):
   palm moves relative to its own palm bone. Its largest distance from its own window mean
   is 4.11 m (left) and 3.84 m (right): a span, not an extension measured from rest. That
   is owned per-frame chain extension, consistent with Sprint 4's chain presentation into
-  the follow-through. The stills `…-attack-0009.jpg` and `…-attack-0077.jpg` are the frames
-  where the left and the right chain point is farthest out. The other sampled point on each palm never moves relative to its palm;
+  the follow-through. The stills `…-attack-0009.jpg` and `…-attack-0077.jpg` were chosen
+  offline from the raw samples: the shots taken at the samples (18 and 154) where the left
+  and the right point is farthest from its window mean. The committed metrics keep the
+  spans, not those sample indices. The other sampled point on each palm never moves relative to its palm;
   whether it lies on a second chain or on the hand is not established by this sampling.
   At idle and in travel every sampled point has own-bone span 0: what is sampled swings
   rigidly with the arms (about 1 m) and has no motion of its own.
@@ -117,7 +121,7 @@ it is not zero):
 - **Griffon:** the native wing bones articulate at idle, in travel and in the attack
   (2.5 m).
 - **Fire Beetle:** the wing drivers move at idle (0.14 m) and more in travel (0.38 m).
-- **Capture throughput:** 27.0–35.1 ms per sample inside the capture loop. That covers
+- **Capture throughput:** 26.4–32.1 ms per sample inside the capture loop. That covers
   sampling, mesh reads, shots and JPEG writes, so it is not game frame time. This PR
   changes no product behaviour, so there are no lingering objects or frame-time
   regression to test.
@@ -138,7 +142,8 @@ it is not zero):
 
 ## Stills (lab frames, unchanged JPEG)
 
-`s5f-<subject>-<window>-<frame>.jpg`: the middle frame of a window, fixed camera, normal
+`s5f-<subject>-<window>-<frame>.jpg`: the middle frame of a window (the two Kyton attack
+stills excepted, chosen as described above), fixed camera, normal
 speed. Selected for the claims above: chest-wing travel, Kyton travel and the two attack frames of
 greatest chain extension,
 Pteranodon idle, travel and attack, Dire Bat attack, Stirge travel, Griffon travel and
@@ -146,7 +151,7 @@ attack, Fire Beetle travel.
 
 ## Checks
 
-- Focused gate on the producer commit `f83cb6a18` itself: 5/5
+- Focused gate on the producer commit `c6c474a6c` itself: 5/5
   (`sprint32-native-admission;sprint37-original-model;sprint34-original-models;tabletop-s5`). Summary
   lines and SHA-256 for every committed file are in `evidence-manifest.json`. These cases cover
   phase admission, the original models and the shared summon-ownership policy, not VIS-08
