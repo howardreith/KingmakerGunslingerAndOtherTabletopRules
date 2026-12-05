@@ -1,88 +1,92 @@
 {
   "files": {
     "README.md": {
-      "sha256": "2dd8b7c8f796b53e421056dfda2efdae2e3d699db6ed2a89e31aebe0c78680dd",
-      "bytes": 11574
+      "sha256": "187bffdfb2811a89d73d9396e754c2cac3dc8bcf221c749d1ebe4eb51b14f261",
+      "bytes": 12619
     },
     "analyze_flyers.py": {
-      "sha256": "9d419f24f30368d6cb4969b07f2c96b5399473172b7c07a8868752bf12431159",
-      "bytes": 5197
+      "sha256": "2ae05d01ba2949ed23e3861fd25948b9871252d626104ff1f97ce910158fe9c6",
+      "bytes": 5763
     },
     "articulation-metrics.json": {
-      "sha256": "46fd2ae6810285c91fc5386f84950e9dd535d98bb4691116c5aff4ec23edeb08",
-      "bytes": 40029
+      "sha256": "57bd18576a6ef8aa6d92372ee2f62945a31b7eb4b084bc50e5a979f166d93052",
+      "bytes": 40050
     },
     "lab-clips.json": {
-      "sha256": "405b5bf3014e3441ef97c1a9b772728c87b065a5f113f59882f3b3e73874f703",
-      "bytes": 6064
+      "sha256": "332f831d19b3d543b6e34ebb71e1c1c56eb356329c03fee69a89899a87b7494b",
+      "bytes": 6063
     },
     "s5f-dire-bat-attack-0018.jpg": {
-      "sha256": "2b2b01ebf45d7fe4cb83f96fec21914c60aad10acb1e790bfb6876efe6086a10",
-      "bytes": 92189
+      "sha256": "402783590a930365810459badc47db57a56b55e188b5472b5dd65ad39baf1f2f",
+      "bytes": 92392
     },
     "s5f-fire-beetle-move-0018.jpg": {
-      "sha256": "4f147621c0c365a57660b9da5d6a47b1632d13d1d60b88712cefc7f7d4d7f870",
-      "bytes": 104466
+      "sha256": "073f25e3026603777fa9790950c494d6c63e0fc7e97574c7faa39e32eb02349c",
+      "bytes": 104508
     },
     "s5f-griffon-attack-0047.jpg": {
-      "sha256": "355fd2876de47cb1a20ef1a1b5062be84a117cfd44ad3aa5a7900cc4951aa973",
-      "bytes": 101526
+      "sha256": "a4b3496503be1452247d6647e08a7a8a0fb212a0486bcaf27c88498cdc58502b",
+      "bytes": 101068
     },
     "s5f-griffon-move-0013.jpg": {
-      "sha256": "512712def7dbdfe4aef09fa8e956321db6e3d137bbc1d9e20b3fc93c5917110f",
-      "bytes": 104994
+      "sha256": "e8b12517c78328787e0f98d3a98b51232a44dde7dd653115fd62183a44ac74a5",
+      "bytes": 104638
     },
-    "s5f-kyton-chain-devil-attack-0050.jpg": {
-      "sha256": "bf6878809e178d487a62238e7687d9714331f18939dcc4faac1b2c1f1827d5a1",
-      "bytes": 103431
+    "s5f-kyton-chain-devil-attack-0009.jpg": {
+      "sha256": "f31ff24f38e0c93cc92ac316b78f531234e97a7286599c814e6cd04e78bfc21b",
+      "bytes": 77741
+    },
+    "s5f-kyton-chain-devil-attack-0077.jpg": {
+      "sha256": "0c7e723c4ee40ed1b271b0e0ecb1831df5cf7312bd377919faf7d84b63739b0f",
+      "bytes": 104645
     },
     "s5f-kyton-chain-devil-move-0019.jpg": {
-      "sha256": "cf634d11d7a584aebe84b94cf10e825d08ad8fdfea6124a47b3e146a897450f5",
-      "bytes": 105245
+      "sha256": "9b4dad154a0819732d6b04789490817f894b1a3664f98e719e1a888d7512e377",
+      "bytes": 104885
     },
     "s5f-nalfeshnee-move-0016.jpg": {
-      "sha256": "bef051d27eca1310bd4202556236b2f697281cb8a82fa2a1f2d530166c2f4510",
-      "bytes": 104824
+      "sha256": "89aa39b3fff46a4314b808bfdbb8870bf0723932bf0415220a638a395de356b4",
+      "bytes": 104582
     },
     "s5f-pteranodon-attack-0016.jpg": {
-      "sha256": "8754cac3c3fc89d06cd2292ae57d8f2bd391c41186a773c8fb6f662eed486090",
-      "bytes": 101578
+      "sha256": "3321f00c204728710edffe9eba33c3dcae76fae5a97e5010916c64c9edfc131f",
+      "bytes": 102406
     },
     "s5f-pteranodon-idle-0015.jpg": {
-      "sha256": "2357b40f58ae24780ec8a566c4119696a8de3aea607f4059451473d6e49808ac",
-      "bytes": 104354
+      "sha256": "3683814390472b8bed48c7ca4e33a7fa8cfcd58ba18387b5cba5f8e8125b8b22",
+      "bytes": 104364
     },
     "s5f-pteranodon-move-0015.jpg": {
-      "sha256": "49b989387eef8b77c0e41380a7d40324275d6beea49b227c1642b410c481d5da",
-      "bytes": 104509
+      "sha256": "986183d15343c66f296b67f7f4e6deeff0f5ba9d6557bbc3bb7ab3b13dc824d8",
+      "bytes": 104898
     },
     "s5f-stirge-move-0016.jpg": {
-      "sha256": "67bc0679b73ead0cd82b990eb49947ab98ab9ae6317be69152ebb177c7f06cc4",
-      "bytes": 104433
+      "sha256": "5d6846094bad4f426c10f9f49b0f380f6e4021ccf659481a4b7b0e144ab6e8c7",
+      "bytes": 104573
     },
     "s5f-vrock-move-0015.jpg": {
-      "sha256": "10f0b6ed501d8738081109178b17074d9939c39905e7d2a634390b895f3d5e03",
-      "bytes": 104920
+      "sha256": "16fab57aab37dac79cdde1295cb64bd6d3449b75ce6d8dd90a41b1865e4c9612",
+      "bytes": 105183
     },
     "session-receipt.json": {
-      "sha256": "edc1ac32357b75a9daab42d783e88926b2386e31488d011197498c4913162f28",
+      "sha256": "c875e176947205f6b7865f154547fd52bfac27ce1f7a3ac4867aee1a55f6dd73",
       "bytes": 1307
     },
     "timing.json": {
-      "sha256": "1c8e5fc1491f2a9f58bfcaec0a16d37e103ff2651628eb2b414a53c37158e0bc",
+      "sha256": "3695f5437aecc6e6823d6d23c8387cf308d26c2b277042125872ec708cb35c53",
       "bytes": 152
     }
   },
   "labProductFiles": {
     "tabletop-s5-flyers.json": {
-      "sha256": "742175dd1f481796e337194304357d244c5651df478fb1368ccb360c0d73f272",
-      "bytes": 7116056
+      "sha256": "2f7de3c369db56d798a1adac8ccc1d819f6107077b03b2c6e501cc07aadde2ef",
+      "bytes": 7101804
     }
   },
   "focusedGate": [
     "KMG_TEST_FILTER=sprint32-native-admission;sprint37-original-model;sprint34-original-models;tabletop-s5; selected 5 of 3281 registered tests. This is a focused run and is not a gate.",
-    "Completed 5 tests; failures=0. Registered 3281; elapsed 4.9s.",
-    "Gate level: Focused  (commit 2f296cfb1ef16d6979d9544d0ef6f9bae46afa5e)",
+    "Completed 5 tests; failures=0. Registered 3281; elapsed 4.7s.",
+    "Gate level: Focused  (commit f83cb6a18dded1651eba90315bf05f51a9ccd9ba)",
     "FOCUSED DEVELOPMENT CHECKPOINT. Production compiled; filter 'sprint32-native-admission;sprint37-original-model;sprint34-original-models;tabletop-s5' selected related tests. Full/native/release qualification deferred."
   ]
 }
