@@ -135,9 +135,14 @@ namespace KingmakerGunslinger.RuntimeTesting
 
             public void Dispose()
             {
-                File.WriteAllText(Path.Combine(_directory, "frames.json"), Rows.ToString(Formatting.Indented));
-                if (_texture != null) { _texture.Release(); UnityEngine.Object.Destroy(_texture); }
-                if (_pixels != null) UnityEngine.Object.Destroy(_pixels);
+                // The render texture and pixel buffer are released even if the
+                // frame metadata cannot be written (for example, a full disk).
+                try { File.WriteAllText(Path.Combine(_directory, "frames.json"), Rows.ToString(Formatting.Indented)); }
+                finally
+                {
+                    if (_texture != null) { _texture.Release(); UnityEngine.Object.Destroy(_texture); }
+                    if (_pixels != null) UnityEngine.Object.Destroy(_pixels);
+                }
             }
         }
 
