@@ -66,6 +66,10 @@ def window(w):
         for t in range(1, len(samples)):
             if path[t] < spacing[i - 1]:
                 continue
+            if t - 1 <= matched:
+                # No segment of the leader's earlier history yet: skipped entirely
+                # (deviation, lag and travel ratio alike).
+                continue
             lead_moved += path[t] - path[t - 1]
             follow_moved += math.hypot(follow[t][0] - follow[t - 1][0], follow[t][2] - follow[t - 1][2])
             p = follow[t]
@@ -73,9 +77,6 @@ def window(w):
             best = None
             # The leader's current endpoint is excluded: a follower beside where
             # the leader is now has not reached it along the path.
-            if t - 1 <= matched:
-                # No segment of the leader's earlier history to match yet.
-                continue
             for k in range(matched, t - 1):
                 dist, u = seg_dist(p, lead[k], lead[k + 1], matched_u if k == matched else 0.0)
                 if best is None or dist < best[0]:
