@@ -1,0 +1,48 @@
+{
+  "files": {
+    "README.md": {
+      "sha256": "455e90c4ede13c36be896a40bc821d0263f823b89f8b63d173645e23ad66fed8",
+      "bytes": 7341
+    },
+    "crowd-hover-survey.json": {
+      "sha256": "d7b0c209f1d7608318ef7a90c4d738d0ee7ebaed3b3bd730cc0251a9b89208d5",
+      "bytes": 634611
+    },
+    "s5-crowd-glabrezu-beside.png": {
+      "sha256": "49fecb0927bff79c9843d200528fc807503b8e8d4f14bac44f584ad5ad30c516",
+      "bytes": 1106993
+    },
+    "s5-crowd-glabrezu-front.png": {
+      "sha256": "480fec29de0a1a2133fc5ecf4729da48967ed879de2091c793aaefa7e295eba1",
+      "bytes": 1093118
+    },
+    "s5-crowd-nalfeshnee-front-near.png": {
+      "sha256": "274db8ccace8410fd2a93d51a0342e6a9ede4dd1ea810e0fc23527720f6edc67",
+      "bytes": 1184198
+    },
+    "s5-crowd-nalfeshnee-front.png": {
+      "sha256": "9c7a9d2b7aaeea879a4d1b435e8564cbde8a594d41bd1db9a238d842818eb706",
+      "bytes": 1180996
+    },
+    "session-receipt.json": {
+      "sha256": "5c433a14aa875f6fb569f6a14ed5fc8ae68e0c4516c232eebafae448474edef3",
+      "bytes": 1313
+    },
+    "timing.json": {
+      "sha256": "2291e134d64b81cd26cd38c2013f1bdb736efa13c1d61d3376c6614e5e82ecdb",
+      "bytes": 152
+    }
+  },
+  "labProductFiles": {
+    "tabletop-s5-crowd-hover.json": {
+      "sha256": "20fc3c5e37c78280b2c64835ce95db5ae859b03dc92b8017124b974697b08de3",
+      "bytes": 659237
+    }
+  },
+  "focusedGate": [
+    "KMG_TEST_FILTER=sprint32-native-admission;sna-naming-scale;sprint38-;sprint39-; selected 16 of 3279 registered tests. This is a focused run and is not a gate.",
+    "Completed 16 tests; failures=0. Registered 3279; elapsed 0.0s.",
+    "Gate level: Focused  (commit 8052812b564e5307a80b82b1db39d1747f2941d4)",
+    "FOCUSED DEVELOPMENT CHECKPOINT. Production compiled; filter 'sprint32-native-admission;sna-naming-scale;sprint38-;sprint39-' selected related tests. Full/native/release qualification deferred."
+  ]
+}
