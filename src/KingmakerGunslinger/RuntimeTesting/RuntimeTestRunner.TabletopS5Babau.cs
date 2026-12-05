@@ -22,10 +22,13 @@ namespace KingmakerGunslinger.RuntimeTesting
     // shipped albedo gain and two alternates, on the same live view and camera:
     // the alternates are temporary textures scaled from the shipped albedo and
     // put on the Babau's own driven materials; the shipped state is the real one.
-    // Each state renders the game camera twice in the same frame, with and
-    // without the Babau's body, so the body's own pixels are known exactly:
-    // their mean luma, the luma of the surrounding background, the silhouette
-    // contrast between them and the spread of luma inside the body (features).
+    // Each state renders the game camera (the body's own shadow off) and, for
+    // the mask, the body alone through a clean camera copy against a key
+    // colour, so the body's own pixels are known exactly: their mean luma, the
+    // luma of the surrounding background, the silhouette contrast between them
+    // and the spread of luma inside the body (features). The first version
+    // masked by hiding the body and differencing two renders; animated candle
+    // lights in the dim interior changed thousands of other pixels between them.
     // Global lighting is read before and after and is never written.
     internal sealed partial class RuntimeTestRunner
     {
@@ -48,7 +51,7 @@ namespace KingmakerGunslinger.RuntimeTesting
             string scene = bright ? "bright" : "dim";
             var record = new JObject { ["phase"] = phase, ["runId"] = _request.RunId, ["scene"] = scene,
                 ["area"] = Game.Instance.CurrentlyLoadedArea?.name, ["productGain"] = BabauReadabilityPolicy.Gain,
-                ["limits"] = "Published spell (caster level 20), brain inactive, native party camera after ScrollToImmediately and twelve frames, held for every state. Gain states are temporary albedo copies scaled from the shipped texels and put on the Babau's own driven materials on one live view, then the shipped albedo is restored and the copies destroyed; the shipped state is the product texture itself. Luma is Rec. 709 over the rendered 8-bit frame with depth of field off; the body mask is the set of pixels that change when only the body renderer is hidden. Image metrics support, and do not replace, the owner's visual judgment." };
+                ["limits"] = "Published spell (caster level 20), brain inactive, native party camera after ScrollToImmediately and twelve frames, held for every state. Gain states are temporary albedo copies scaled from the shipped texels and put on the Babau's own driven materials on one live view, then the shipped albedo is restored and the copies destroyed; the shipped state is the product texture itself. Luma is Rec. 709 over the rendered 8-bit frame with depth of field off and the body's own cast shadow off; the body mask is the body renderer alone, drawn by a clean copy of the camera (no post effects, no MSAA) on an isolated layer against a key colour, so animated scene lights cannot enter it. Image metrics support, and do not replace, the owner's visual judgment." };
             var owned = new List<UnitEntityData>();
             Vector3 centre = fixture.Caster.Position;
             JObject lightingBefore = S5Lighting();
@@ -205,6 +208,44 @@ namespace KingmakerGunslinger.RuntimeTesting
             }
         }
 
+        private const int S5BabauMaskLayer = 30;
+
+        // The body renderer alone, drawn by a temporary clean copy of the game
+        // camera (no post-processing components, no MSAA) that sees only an
+        // isolated layer, against pure green: every other pixel is body. The
+        // body's layer is restored and the camera destroyed before returning.
+        private static bool[] S5BabauMask(Camera camera, SkinnedMeshRenderer body, RenderTexture texture, Texture2D pixels)
+        {
+            var holder = new GameObject("KMG_S5BabauMaskCamera");
+            int layer = body.gameObject.layer;
+            RenderTexture active = RenderTexture.active;
+            try
+            {
+                Camera clean = holder.AddComponent<Camera>();
+                clean.CopyFrom(camera);
+                clean.enabled = false; clean.allowMSAA = false;
+                clean.cullingMask = 1 << S5BabauMaskLayer;
+                clean.clearFlags = CameraClearFlags.SolidColor;
+                clean.backgroundColor = new Color(0f, 1f, 0f, 1f);
+                clean.targetTexture = texture;
+                body.gameObject.layer = S5BabauMaskLayer;
+                clean.Render();
+                RenderTexture.active = texture;
+                pixels.ReadPixels(new Rect(0, 0, S5BabauWidth, S5BabauHeight), 0, 0, false);
+                pixels.Apply(false);
+                Color32[] keyed = pixels.GetPixels32();
+                var mask = new bool[keyed.Length];
+                for (int i = 0; i < keyed.Length; i++) mask[i] = !(keyed[i].r < 8 && keyed[i].g > 247 && keyed[i].b < 8);
+                return mask;
+            }
+            finally
+            {
+                body.gameObject.layer = layer;
+                RenderTexture.active = active;
+                UnityEngine.Object.DestroyImmediate(holder);
+            }
+        }
+
         private JObject S5BabauMeasure(Camera camera, SkinnedMeshRenderer body, string name)
         {
             var texture = new RenderTexture(S5BabauWidth, S5BabauHeight, 24, RenderTextureFormat.ARGB32);
@@ -216,26 +257,23 @@ namespace KingmakerGunslinger.RuntimeTesting
                 byte[] jpg = (byte[])Type.GetType("UnityEngine.ImageConversion, UnityEngine.ImageConversionModule", true)
                     .GetMethod("EncodeToJPG", new[] { typeof(Texture2D), typeof(int) }).Invoke(null, new object[] { pixels, 92 });
                 File.WriteAllBytes(Path.Combine(_request.EvidenceDirectory, name + ".jpg"), jpg);
-                // The two metric renders drop only the body's own cast shadow, so
-                // the mask holds body pixels, not the shadow it throws.
-                bool enabled = body.enabled;
+                // The metric render drops only the body's own cast shadow, so the
+                // background ring holds the scene, not the shadow it throws.
                 var casting = body.shadowCastingMode;
-                Color32[] with, without;
+                Color32[] with;
                 try
                 {
                     body.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
                     with = S5BabauRender(camera, texture, pixels);
-                    body.enabled = false;
-                    without = S5BabauRender(camera, texture, pixels);
                 }
-                finally { body.enabled = enabled; body.shadowCastingMode = casting; }
+                finally { body.shadowCastingMode = casting; }
+                bool[] mask = S5BabauMask(camera, body, texture, pixels);
                 Func<Color32, double> luma = c => .2126 * c.r + .7152 * c.g + .0722 * c.b;
-                var mask = new bool[with.Length];
                 int minX = int.MaxValue, minY = int.MaxValue, maxX = -1, maxY = -1, count = 0;
                 for (int i = 0; i < with.Length; i++)
                 {
-                    if (Math.Abs(luma(with[i]) - luma(without[i])) + Math.Abs(with[i].r - without[i].r) * .3 < 4) continue;
-                    mask[i] = true; count++;
+                    if (!mask[i]) continue;
+                    count++;
                     int x = i % S5BabauWidth, y = i / S5BabauWidth;
                     minX = Math.Min(minX, x); maxX = Math.Max(maxX, x); minY = Math.Min(minY, y); maxY = Math.Max(maxY, y);
                 }
@@ -246,13 +284,13 @@ namespace KingmakerGunslinger.RuntimeTesting
                 for (int i = 0; i < with.Length; i++) if (mask[i]) { double l = luma(with[i]); sum += l; square += l * l; bodyLuma.Add(l); }
                 double mean = sum / count, spread = Math.Sqrt(Math.Max(0, square / count - mean * mean));
                 bodyLuma.Sort();
-                // The background is the unmasked pixels of the hidden-body render
-                // inside the body's box grown by a quarter on each side.
+                // The background is the unmasked pixels of the same render inside
+                // the body's box grown by a quarter on each side.
                 int padX = (maxX - minX + 1) / 4, padY = (maxY - minY + 1) / 4;
                 double bgSum = 0; int bgCount = 0;
                 for (int y = Math.Max(0, minY - padY); y <= Math.Min(S5BabauHeight - 1, maxY + padY); y++)
                     for (int x = Math.Max(0, minX - padX); x <= Math.Min(S5BabauWidth - 1, maxX + padX); x++)
-                    { int i = y * S5BabauWidth + x; if (!mask[i]) { bgSum += luma(without[i]); bgCount++; } }
+                    { int i = y * S5BabauWidth + x; if (!mask[i]) { bgSum += luma(with[i]); bgCount++; } }
                 double background = bgCount == 0 ? 0 : bgSum / bgCount;
                 result["inFrame"] = minX > 0 && minY > 0 && maxX < S5BabauWidth - 1 && maxY < S5BabauHeight - 1;
                 result["box"] = new JArray(minX, minY, maxX, maxY);
