@@ -36,6 +36,8 @@ namespace KingmakerGunslinger.RuntimeTesting
         private const string S5MagicMissileGuid = "4ac47ddb9fa1eaf43a1b6809980cfbd2";
         private const int S5ProbeLayer = 31;
         private const int S5Grid = 7;
+        // The layer mask PointerController.SelectClickObject ray-casts (Kingmaker 2.1.7b).
+        private const int S5CursorMask = 0x205501;
         private static readonly string[] S5CrowdLarge = { "nalfeshnee", "glabrezu" };
         // Placement of the demon relative to the hostile: camera-right/left
         // and toward/away from the camera, in metres.
@@ -65,10 +67,21 @@ namespace KingmakerGunslinger.RuntimeTesting
             var pointer = Game.Instance.DefaultPointerController;
             PointerMode intakePointerMode = pointer == null ? PointerMode.Default : pointer.Mode;
             Func<Vector3, Vector3> ground = value => ObstacleAnalyzer.GetNearestNode(value).clampedPosition;
+            var unitsBefore = new HashSet<UnitEntityData>(Game.Instance.State.Units);
+            // The borrowed party camera, as found: restored (target, position,
+            // rotation) and read back at the end.
+            CameraRig intakeRig = TeleportationCastingCamera();
+            bool rigCaptured = intakeRig != null;
+            Vector3 rigPosition = rigCaptured ? intakeRig.transform.position : Vector3.zero;
+            Quaternion rigRotation = rigCaptured ? intakeRig.transform.rotation : Quaternion.identity;
+            Vector3 rigTarget = rigCaptured ? intakeRig.GetPosition() : Vector3.zero;
+            bool foreignSelection = handler != null && handler.Ability != null;
             try
             {
-                if (missile == null || pointer == null || handler == null)
-                    throw new InvalidOperationException("Magic Missile, the default pointer controller or the selected-ability handler is unavailable.");
+                if (missile == null || pointer == null || handler == null || !rigCaptured)
+                    throw new InvalidOperationException("Magic Missile, the default pointer controller, the selected-ability handler or the party camera is unavailable.");
+                // A selection this phase did not make is never discarded.
+                if (foreignSelection) throw new InvalidOperationException("An ability is already selected; the phase does not discard a selection it does not own.");
                 Ability existing = caster.Descriptor.Abilities.GetAbility(missile);
                 if (existing == null) grantedMissile = caster.Descriptor.AddFact(missile) as Ability;
                 Ability used = existing ?? grantedMissile;
@@ -127,8 +140,19 @@ namespace KingmakerGunslinger.RuntimeTesting
             {
                 var errors = new JArray();
                 Action<string, Action> restore = (name, action) => { try { action(); } catch (Exception error) { errors.Add(name + ":" + error.Message); } };
-                restore("ability", () => { if (handler != null && handler.Ability != null) handler.DropAbility(); });
-                restore("pointer", () => { if (pointer != null && pointer.Mode != intakePointerMode) pointer.SetPointerMode(intakePointerMode); });
+                // Only this phase's own Magic Missile selection is dropped.
+                Func<bool> ownSelection = () => handler != null && handler.Ability != null && missile != null && ReferenceEquals(handler.Ability.Blueprint, missile) &&
+                    ReferenceEquals(handler.Ability.Caster, caster.Descriptor);
+                restore("ability", () => { if (!foreignSelection && ownSelection()) handler.DropAbility(); });
+                restore("pointer", () => { if (!foreignSelection && pointer != null && pointer.Mode != intakePointerMode && (handler == null || handler.Ability == null))
+                    pointer.SetPointerMode(intakePointerMode); });
+                restore("camera", () => {
+                    if (!rigCaptured) return;
+                    intakeRig.ScrollToImmediately(rigTarget); intakeRig.transform.position = rigPosition; intakeRig.transform.rotation = rigRotation;
+                    typeof(CameraRig).GetField("m_TargetPosition", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic).SetValue(intakeRig, rigTarget);
+                    if (intakeRig.transform.position != rigPosition || intakeRig.transform.rotation != rigRotation || intakeRig.GetPosition() != rigTarget)
+                        throw new InvalidOperationException("The party camera did not return to its intake target, position and rotation.");
+                });
                 restore("grant", () => { if (grantedMissile != null) caster.Descriptor.Abilities.RemoveFact(grantedMissile); });
                 restore("combat", () => {
                     foreach (UnitEntityData unit in owned.Concat(new[] { hostile, caster }).Where(value => value != null && !value.Destroyed))
@@ -139,37 +163,50 @@ namespace KingmakerGunslinger.RuntimeTesting
                 });
                 restore("positions", () => { PlaceExpandedSummoningUnit(hostile, hostileHome); PlaceExpandedSummoningUnit(caster, casterHome); });
                 restore("summons", () => DisposeExpandedSummoningUnits(fixture.Created, owned.Where(value => !value.Destroyed).ToArray()));
-                bool probesGone = UnityEngine.Object.FindObjectsOfType<MeshCollider>().All(value => value.gameObject.layer != S5ProbeLayer);
-                Sprint25Check("s5-crowd-hover-owned-state-restored", errors.Count == 0 && probesGone && (handler == null || handler.Ability == null) &&
-                    (pointer == null || pointer.Mode == intakePointerMode),
-                    new JObject { ["errors"] = errors, ["probeCollidersRemoved"] = probesGone, ["intakePointerMode"] = intakePointerMode.ToString(),
-                        ["pointerMode"] = pointer == null ? null : pointer.Mode.ToString() },
-                    "The selected ability is dropped, the pointer mode returns to its intake value, the granted Magic Missile removed, commands, combat and positions restored, every summon disposed and every baked probe collider destroyed.");
+                var strays = new JArray(); record["strays"] = strays;
+                restore("strays", () => {
+                    UnitEntityData[] found = Game.Instance.State.Units.Where(value => value != null && !value.Destroyed && !unitsBefore.Contains(value) &&
+                        !owned.Contains(value) && value.Blueprint != null && value.Blueprint.name.StartsWith("KMG_Summoning_Unit_", StringComparison.Ordinal)).ToArray();
+                    foreach (UnitEntityData stray in found) strays.Add(stray.Blueprint.name);
+                    if (found.Length > 0) DisposeExpandedSummoningUnits(fixture.Created, found);
+                });
+                bool probesGone = UnityEngine.Object.FindObjectsOfType<MeshCollider>().All(value => value.gameObject.layer != S5ProbeLayer) &&
+                    UnityEngine.Object.FindObjectsOfType<Mesh>().All(value => value.name != S5ProbeMeshName);
+                bool positioned = !hostile.Destroyed && Vector3.Distance(hostile.Position, hostileHome) < .5f && !caster.Destroyed && Vector3.Distance(caster.Position, casterHome) < .5f;
+                Sprint25Check("s5-crowd-hover-owned-state-restored", errors.Count == 0 && strays.Count == 0 && probesGone && positioned && !foreignSelection &&
+                    (handler == null || handler.Ability == null) && (pointer == null || pointer.Mode == intakePointerMode),
+                    new JObject { ["errors"] = errors, ["strays"] = strays, ["probesRemoved"] = probesGone, ["positioned"] = positioned,
+                        ["intakePointerMode"] = intakePointerMode.ToString(), ["pointerMode"] = pointer == null ? null : pointer.Mode.ToString() },
+                    "Read back: no ability selected (only this phase's own Magic Missile is ever dropped), the pointer mode and the party camera (target, position, rotation) at their intake values, the granted Magic Missile removed, the hostile and caster home, every owned summon disposed and none created during the phase left outside the owned list, and every baked probe collider and mesh destroyed.");
                 record["restoreErrors"] = errors;
                 RuntimeTestResultWriter.WriteAtomic(Path.Combine(_request.EvidenceDirectory, phase + ".json"), record.ToString(Formatting.Indented));
             }
             JObject verdict = (JObject)record["verdict"];
             Sprint25Check("s5-crowd-hover-survey", verdict != null && (bool)verdict["complete"], (JObject)verdict?.DeepClone() ?? new JObject(),
-                "Every placement of both Huge demons was surveyed: visible body, cursor resolution in the native Default pointer mode and with Magic Missile selected (Ability mode), and Magic Missile legality at every grid point over both units; interception, occlusion, large-unit selectability and pass-through counts are findings.");
+                "Every placement of both Huge demons was surveyed with every query in its intended pointer mode; the hostile-alone baseline shows a visible hostile that the Default hover and Magic Missile both resolve and Magic Missile may target; every placement observes the hostile (visible, or proven hidden by a ray that hits the demon first and the hostile behind it). Interception, proven occlusion, large-unit selectability and pass-through (with the native colliders hit) are findings.");
         }
 
+        private const string S5ProbeMeshName = "KMG_S5VisibilityProbeMesh";
+
         // A baked copy of every enabled skinned body of the unit, as a mesh
-        // collider on the isolated probe layer, for visibility rays only.
-        private static List<GameObject> S5BakeProbes(UnitEntityData unit)
+        // collider on the isolated probe layer, for visibility rays only. Each
+        // probe object is registered in the caller's list before it is
+        // configured, and a mesh whose bake fails is destroyed at once, so the
+        // caller's cleanup always reaches everything allocated.
+        private static void S5BakeProbes(UnitEntityData unit, List<GameObject> probes)
         {
-            var probes = new List<GameObject>();
             foreach (var skin in unit.View.GetComponentsInChildren<SkinnedMeshRenderer>(false).Where(value => value.enabled && value.sharedMesh != null))
             {
-                var baked = new Mesh();
-                skin.BakeMesh(baked);
                 var probe = new GameObject("KMG_S5VisibilityProbe") { layer = S5ProbeLayer };
+                probes.Add(probe);
+                var baked = new Mesh { name = S5ProbeMeshName };
+                try { skin.BakeMesh(baked); }
+                catch { UnityEngine.Object.DestroyImmediate(baked); throw; }
                 probe.transform.position = skin.transform.position; probe.transform.rotation = skin.transform.rotation;
                 // BakeMesh output already contains the renderer's scale.
                 probe.transform.localScale = Vector3.one;
                 probe.AddComponent<MeshCollider>().sharedMesh = baked;
-                probes.Add(probe);
             }
-            return probes;
         }
 
         private static void S5DestroyProbes(IEnumerable<GameObject> probes)
@@ -208,10 +245,12 @@ namespace KingmakerGunslinger.RuntimeTesting
             Kingmaker.Controllers.Clicks.Handlers.ClickWithSelectedAbilityHandler handler, PointerController pointer, string label)
         {
             var survey = new JObject { ["label"] = label };
-            var hostileProbes = S5BakeProbes(hostile);
-            var largeProbes = large == null ? new List<GameObject>() : S5BakeProbes(large);
+            var hostileProbes = new List<GameObject>();
+            var largeProbes = new List<GameObject>();
             try
             {
+                S5BakeProbes(hostile, hostileProbes);
+                if (large != null) S5BakeProbes(large, largeProbes);
                 Physics.SyncTransforms();
                 // BakeMesh output carries the renderer's scale; the probe must
                 // cover the rendered body, so its bounds are recorded beside the
@@ -238,11 +277,26 @@ namespace KingmakerGunslinger.RuntimeTesting
                             var row = new JObject { ["over"] = box.Key, ["gx"] = gx, ["gy"] = gy,
                                 ["screen"] = new JArray(Math.Round(screen.x, 1), Math.Round(screen.y, 1)) };
                             Ray ray = camera.ScreenPointToRay(screen);
-                            RaycastHit seen;
-                            string visible = "none";
-                            if (Physics.Raycast(ray, out seen, camera.farClipPlane, 1 << S5ProbeLayer))
-                                visible = hostileProbes.Contains(seen.collider.gameObject) ? "hostile" : largeProbes.Contains(seen.collider.gameObject) ? "large" : "other";
+                            // Every probe body the ray passes through, nearest first:
+                            // the first is what is drawn there; a hostile later on the
+                            // same ray is a hostile hidden behind it.
+                            string[] along = Physics.RaycastAll(ray, camera.farClipPlane, 1 << S5ProbeLayer).OrderBy(hit => hit.distance)
+                                .Select(hit => hostileProbes.Contains(hit.collider.gameObject) ? "hostile" : largeProbes.Contains(hit.collider.gameObject) ? "large" : "other")
+                                .ToArray();
+                            string visible = along.Length == 0 ? "none" : along[0];
                             row["visible"] = visible;
+                            row["probeHits"] = new JArray(along.Distinct());
+                            row["hostileBehind"] = visible != "hostile" && along.Skip(1).Contains("hostile");
+                            // The native cursor colliders the same ray hits (the mask
+                            // SelectClickObject casts): which unit, core or soft
+                            // ("SecondarySelection") collider, nearest first.
+                            row["cursorHits"] = new JArray(Physics.RaycastAll(ray, camera.farClipPlane, S5CursorMask).OrderBy(hit => hit.distance)
+                                .Select(hit => {
+                                    var view = hit.collider.GetComponentInParent<UnitEntityView>();
+                                    UnitEntityData unit = view == null ? null : view.EntityData;
+                                    string who = unit == null ? "scenery" : ReferenceEquals(unit, hostile) ? "hostile" : large != null && ReferenceEquals(unit, large) ? "large" : "other-unit";
+                                    return who + ":" + (hit.collider.CompareTag("SecondarySelection") ? "soft" : "core");
+                                }).Distinct());
                             // Handlers answer only in their own pointer mode, and
                             // DropAbility leaves the Ability mode set: the plain
                             // hover is read in the native Default mode, which
@@ -285,12 +339,33 @@ namespace KingmakerGunslinger.RuntimeTesting
             return row;
         }
 
+        // A visible-hostile point is intercepted when the cursor (hover or Magic
+        // Missile) takes the demon there, or Magic Missile reaches the hostile
+        // but may not target it. A hidden-hostile point needs proof: the same ray
+        // hits the demon's body first and the hostile's body behind it. The
+        // hostile-alone baseline must show a visible hostile that both modes
+        // resolve and Magic Missile may target, and every placement must
+        // observe the hostile (visible or proven hidden), or the survey is
+        // incomplete.
         private static JObject S5CrowdVerdict(JObject record)
         {
             var result = new JObject();
-            int surveys = 0, defects = 0, hiddenOnly = 0, largeVisible = 0, largeResolved = 0, largeAimed = 0, hostileVisible = 0, hostileHover = 0, hostileMissile = 0;
-            int throughLarge = 0, wrongMode = 0, points = 0;
+            int surveys = 0, defects = 0, hidden = 0, largeVisible = 0, largeResolved = 0, largeAimed = 0, hostileVisible = 0, hostileHover = 0, hostileMissile = 0;
+            int through = 0, throughSoftOnly = 0, throughLargeCore = 0, wrongMode = 0, points = 0, placementsObserved = 0;
             var cases = new JArray();
+            Func<JObject, bool> wrong = point => (string)point["hover"]["mode"] != PointerMode.Default.ToString() ||
+                point["missile"] == null || (string)point["missile"]["mode"] != PointerMode.Ability.ToString();
+            int baselineVisible = 0, baselineResolved = 0;
+            var alone = record["alone"] as JObject;
+            if (alone != null)
+                foreach (JObject point in ((JArray)alone["points"]).OfType<JObject>())
+                {
+                    points++; if (wrong(point)) wrongMode++;
+                    if ((string)point["visible"] != "hostile") continue;
+                    baselineVisible++;
+                    if ((string)point["hover"]["unit"] == "hostile" && (string)point["missile"]["unit"] == "hostile" && (bool?)point["missile"]["legalTarget"] == true)
+                        baselineResolved++;
+                }
             foreach (string key in S5CrowdLarge)
             {
                 var row = record[key] as JObject;
@@ -300,51 +375,62 @@ namespace KingmakerGunslinger.RuntimeTesting
                     var survey = row[placement.Key] as JObject;
                     if (survey == null) continue;
                     surveys++;
-                    int caseDefects = 0, caseHidden = 0, caseThrough = 0;
+                    int caseDefects = 0, caseHidden = 0, caseThrough = 0, caseVisible = 0;
                     foreach (JObject point in ((JArray)survey["points"]).OfType<JObject>())
                     {
+                        points++; if (wrong(point)) wrongMode++;
                         string visible = (string)point["visible"];
                         string hover = (string)point["hover"]["unit"];
                         string aimed = point["missile"] == null ? null : (string)point["missile"]["unit"];
-                        points++;
-                        if ((string)point["hover"]["mode"] != PointerMode.Default.ToString() ||
-                            point["missile"] == null || (string)point["missile"]["mode"] != PointerMode.Ability.ToString()) wrongMode++;
+                        bool legal = point["missile"] != null && (bool?)point["missile"]["legalTarget"] == true;
                         if (visible == "hostile")
                         {
-                            hostileVisible++;
+                            hostileVisible++; caseVisible++;
                             if (hover == "hostile") hostileHover++;
                             if (aimed == "hostile") hostileMissile++;
-                            if (hover == "large" || aimed == "large") caseDefects++;
+                            if (hover == "large" || aimed == "large" || (aimed == "hostile" && !legal)) caseDefects++;
                         }
-                        if (point["over"].ToString() == "hostile" && visible == "large") caseHidden++;
+                        bool behind = visible == "large" && (bool)point["hostileBehind"];
+                        if (behind)
+                        {
+                            caseHidden++;
+                            if (hover == "hostile" || aimed == "hostile")
+                            {
+                                caseThrough++;
+                                string[] hits = ((JArray)point["cursorHits"]).Select(value => (string)value).ToArray();
+                                if (hits.Contains("large:core")) throughLargeCore++;
+                                else if (hits.Contains("large:soft")) throughSoftOnly++;
+                            }
+                        }
                         if (visible == "large")
                         {
                             largeVisible++;
                             if (hover == "large") largeResolved++;
                             if (aimed == "large") largeAimed++;
-                            // Only the large body is drawn here, yet the cursor reaches the hostile behind it.
-                            if (hover == "hostile" || aimed == "hostile") caseThrough++;
                         }
                     }
-                    defects += caseDefects; hiddenOnly += caseHidden; throughLarge += caseThrough;
-                    cases.Add(new JObject { ["case"] = key + "-" + placement.Key, ["interceptedVisibleHostilePoints"] = caseDefects,
-                        ["hostileBoxPointsHiddenByLarge"] = caseHidden, ["largeBodyPointsResolvingHostile"] = caseThrough });
+                    if (caseVisible + caseHidden > 0) placementsObserved++;
+                    defects += caseDefects; hidden += caseHidden; through += caseThrough;
+                    cases.Add(new JObject { ["case"] = key + "-" + placement.Key, ["visibleHostilePoints"] = caseVisible,
+                        ["interceptedVisibleHostilePoints"] = caseDefects, ["hostileHiddenBehindLarge"] = caseHidden, ["hiddenHostileReachedThroughLarge"] = caseThrough });
                 }
             }
             result["cases"] = cases;
             result["surveys"] = surveys;
-            // Complete: every placement surveyed, every point read with the plain
-            // hover in Default mode and Magic Missile in Ability mode. Whether the
-            // large unit stays selectable is a finding, reported separately.
-            result["complete"] = surveys == S5CrowdLarge.Length * S5CrowdPlacements.Length && points > 0 && wrongMode == 0 && largeVisible > 0;
+            result["baselineVisibleHostilePoints"] = baselineVisible; result["baselineResolvedLegal"] = baselineResolved;
+            result["placementsObservingHostile"] = placementsObserved;
+            result["complete"] = surveys == S5CrowdLarge.Length * S5CrowdPlacements.Length && points > 0 && wrongMode == 0 && largeVisible > 0 &&
+                baselineVisible > 0 && baselineResolved == baselineVisible && placementsObserved == surveys;
             result["pointsRead"] = points; result["pointsInWrongPointerMode"] = wrongMode;
             result["visibleHostilePoints"] = hostileVisible; result["hostileHoverResolved"] = hostileHover; result["hostileMissileResolved"] = hostileMissile;
             result["interceptedVisibleHostilePoints"] = defects;
-            result["hostileBoxPointsHiddenByLarge"] = hiddenOnly;
+            result["hostileHiddenBehindLarge"] = hidden;
             result["visibleLargePoints"] = largeVisible; result["largeHoverResolved"] = largeResolved; result["largeMissileResolved"] = largeAimed;
             result["largeSelectable"] = largeResolved > 0;
-            result["largeBodyPointsResolvingHostile"] = throughLarge;
-            result["outcome"] = defects > 0 ? "targeting-intercepted" : hiddenOnly > 0 ? "visual-occlusion-only" : "no-hiding-or-interception";
+            result["hiddenHostileReachedThroughLarge"] = through;
+            result["throughWithLargeSoftColliderOnly"] = throughSoftOnly;
+            result["throughWithLargeCoreCollider"] = throughLargeCore;
+            result["outcome"] = defects > 0 ? "targeting-intercepted" : hidden > 0 ? "visual-occlusion-only" : "no-hiding-or-interception";
             return result;
         }
     }
