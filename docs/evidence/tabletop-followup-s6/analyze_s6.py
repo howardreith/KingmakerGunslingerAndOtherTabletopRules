@@ -1,11 +1,17 @@
-"""Tabletop follow-up Sprint 6 (VER-03) offline analysis of the guarded harness results.
+"""Tabletop follow-up Sprint 6 (VER-03) offline analysis of the guarded harness results, second round.
 
 Usage:
-  python analyze_s6.py extract <run-dir> <out.json>      one session's probe results, by launch
-  python analyze_s6.py thresholds <cost-b.json> <out.json>   pre-registered thresholds from the baseline
+  python analyze_s6.py extract <run-dir> <out.json>                        one session's probe results, by launch
+  python analyze_s6.py thresholds <out.json> <cost-b.json> [<cost-b-extra.json>]
+                                                                          thresholds from the baseline (pooled if two)
   python analyze_s6.py judge <thresholds.json> <cost-b.json> <cost-c.json> <cost-b2.json> <out.json>
 
-The rules are the ones pre-registered in docs/TABLETOP-S6-QUALIFICATION.md section 4.
+The rules are the ones registered in docs/TABLETOP-S6-QUALIFICATION.md sections 4 and 7. The judge emits one outcome:
+  invalid       the evidence is incomplete or unmatched (launch, repeat, leg or cycle counts; display settings;
+                unstable or unpooled thresholds); nothing is judged
+  fail          an exact per-cycle rule failed on any set, or the candidate exceeded a limit with drift within delta
+  inconclusive  the baseline repeat drifted beyond delta on a timing metric; the comparison is repeated, not judged
+  pass          everything above holds
 """
 import json
 import os
@@ -20,6 +26,8 @@ TIMING = [
     ('firstMotionMedianFrames', lambda r: r['firstMotionFrames']['median'], 1.0),
 ]
 COUNTED = ['GameObject', 'Mesh', 'Material', 'Texture2D', 'AnimationClip']
+LAUNCHES, REPEATS, LEGS, CYCLES = 3, 3, 2, 10
+DISPLAY = ('screen', 'fullScreen', 'quality')
 
 
 def load(path):
@@ -51,58 +59,118 @@ def extract(run_dir, out):
     write(out, {'runDir': os.path.basename(os.path.normpath(run_dir)), 'launches': launches})
 
 
+def display_of(route):
+    start, end = route.get('displayAtStart') or {}, route.get('displayAtEnd') or {}
+    a, b = tuple(start.get(k) for k in DISPLAY), tuple(end.get(k) for k in DISPLAY)
+    return a if a == b and None not in a else None
+
+
 def per_launch(extracted):
-    """Per launch: timing metrics (mean of the three repeats) and accumulation growth."""
+    """Per launch: structural checks, timing metrics (mean of the repeats), exact per-cycle rules and growth."""
     rows = []
     for launch in extracted['launches']:
         route = next((p for p in launch['probes'].values() if p['mode'] == 'route'), None)
         cycles = next((p for p in launch['probes'].values() if p['mode'] == 'cycles'), None)
-        if route is None or cycles is None:
+        row = {'path': launch['path'], 'complete': route is not None and cycles is not None, 'problems': []}
+        rows.append(row)
+        if not row['complete']:
+            row['problems'].append('a route or cycles record is missing')
             continue
-        row = {'path': launch['path'], 'routePassed': route['termination']['passed'], 'cyclesPassed': cycles['termination']['passed']}
+        row['routePassed'] = route['termination']['passed'] and not route.get('problems')
+        row['cyclesPassed'] = cycles['termination']['passed'] and not cycles.get('problems')
+        row['display'] = display_of(route)
+        if row['display'] is None:
+            row['problems'].append('display settings missing or changed within the launch')
+        repeats = route.get('repeats') or []
+        if len(repeats) != REPEATS or any(len(r.get('legs') or []) != LEGS for r in repeats):
+            row['problems'].append('expected %d repeats of %d legs' % (REPEATS, LEGS))
+        cycle_rows = cycles.get('cycles') or []
+        if len(cycle_rows) != CYCLES or any('census' not in c or 'identity' not in c for c in cycle_rows):
+            row['problems'].append('expected %d complete cycles' % CYCLES)
+        if row['problems']:
+            continue
         for name, read, _ in TIMING:
-            row[name] = statistics.mean(read(r) for r in route['repeats'])
-        census = [c['census'] for c in cycles['cycles']]
-        before = cycles['censusBefore']
-        row['ownedAfterDespawn'] = [sum(c['salamanderOwned'].values()) for c in census]
-        units = [c['units'] for c in census]
-        # Amended before the candidate ran (section 4): the pre-cycle count included the route's destroyed units the
-        # engine had not yet removed, so the exact rule is no cycle leaving a surviving unit, plus the final count.
-        row['unitsNonIncreasing'] = all(units[k] <= units[k - 1] for k in range(1, len(units)))
-        row['unitsFinal'] = units[-1]
-        row['unitsBefore'] = before['units']
+            row[name] = statistics.mean(read(r) for r in repeats)
+        census = [c['census'] for c in cycle_rows]
+        row['ownedNamesAfterDespawn'] = [sum(c['salamanderOwned'].values()) for c in census]
+        row['survivingObjects'] = [c['identity']['survivingObjects'] for c in cycle_rows]
+        row['survivingUnits'] = [c['identity']['survivingUnits'] for c in cycle_rows]
+        row['minimumLifetimeAtMove'] = min(min(v for v in c['lifetimes']) for c in cycle_rows)
+        row['units'] = [c['units'] for c in census]
         row['growth'] = {t: census[9]['byType'].get(t, 0) - census[1]['byType'].get(t, 0) for t in COUNTED}
         row['managedGrowth'] = census[9]['managedBytes'] - census[1]['managedBytes']
         row['fps'] = 1000.0 / row['movingMedianMs'] if row['movingMedianMs'] else None
-        rows.append(row)
+        row['trailFoldsAtRouteEnd'] = route.get('trailFoldsAtEnd')
+        row['exact'] = (row['routePassed'] and row['cyclesPassed'] and all(v == 0 for v in row['ownedNamesAfterDespawn'])
+                        and all(v == 0 for v in row['survivingObjects']) and all(v == 0 for v in row['survivingUnits']))
     return rows
 
 
-def thresholds(cost_b, out):
-    rows = per_launch(load(cost_b))
-    if len(rows) != 3:
-        raise SystemExit('the baseline needs three complete launches, found %d' % len(rows))
-    result = {'baselineLaunches': rows, 'timing': {}, 'growth': {}, 'stable': True}
+def structural(rows, label):
+    issues = ['%s %s: %s' % (label, r['path'], p) for r in rows for p in r['problems']]
+    if len(rows) != LAUNCHES:
+        issues.append('%s: expected %d launches, found %d' % (label, LAUNCHES, len(rows)))
+    return issues
+
+
+def thresholds(out, *baselines):
+    sets = [per_launch(load(path)) for path in baselines]
+    issues = [i for k, rows in enumerate(sets) for i in structural(rows, 'baseline%d' % (k + 1))]
+    rows = [r for s in sets for r in s]
+    displays = {r.get('display') and tuple(r['display']) for r in rows}
+    if len(displays) != 1:
+        issues.append('baseline launches ran under different display settings: %s' % sorted(map(str, displays)))
+    result = {'baselineFiles': [os.path.basename(p) for p in baselines], 'baselineLaunches': rows, 'issues': issues,
+              'pooled': len(sets) > 1, 'timing': {}, 'growth': {}}
+    if issues:
+        result['usable'] = False
+        write(out, result)
+        return
+    result['display'] = list(rows[0]['display'])
+    stable = True
     for name, _, floor in TIMING:
         values = [r[name] for r in rows]
         spread = max(values) - min(values)
         mean = statistics.mean(values)
-        stable = mean == 0 or spread / mean <= 0.15
-        result['stable'] = result['stable'] and stable
+        ok = mean == 0 or spread / mean <= 0.15
+        stable = stable and ok
         result['timing'][name] = {'baselineMean': mean, 'range': spread, 'relativeRange': spread / mean if mean else 0,
-                                  'stable': stable, 'delta': max(2 * spread, floor), 'limit': mean + max(2 * spread, floor)}
+                                  'stable': ok, 'delta': max(2 * spread, floor), 'limit': mean + max(2 * spread, floor)}
     for kind in COUNTED + ['managed']:
         values = [r['managedGrowth'] if kind == 'managed' else r['growth'][kind] for r in rows]
         floor = 1048576 if kind == 'managed' else 10
-        # Amended before the candidate ran: a baseline that shrinks does not oblige the candidate to shrink.
+        # A baseline that shrinks does not oblige the candidate to shrink (first-round amendment, retained).
         result['growth'][kind] = {'baselineGrowth': values, 'limit': max(max(values), 0) + max(2 * (max(values) - min(values)), floor)}
+    result['stable'] = stable
+    # Section 4: an unstable single baseline is pooled with one more baseline session before thresholds are set.
+    result['usable'] = stable or len(sets) > 1
     write(out, result)
 
 
 def judge(threshold_path, cost_b, cost_c, cost_b2, out):
     limits = load(threshold_path)
     sets = {'B': per_launch(load(cost_b)), 'C': per_launch(load(cost_c)), 'B2': per_launch(load(cost_b2))}
-    verdict = {'launches': sets, 'timing': {}, 'growth': {}, 'exact': {}, 'pass': True, 'conclusive': True}
+    verdict = {'launches': sets, 'timing': {}, 'growth': {}, 'exact': {}, 'issues': []}
+    issues = verdict['issues']
+    if not limits.get('usable'):
+        issues.append('the thresholds are not usable (incomplete, unmatched or unstable without pooling)')
+    for label, rows in sets.items():
+        issues.extend(structural(rows, label))
+    displays = {tuple(r['display']) for rows in sets.values() for r in rows if r.get('display')}
+    if limits.get('display'):
+        displays.add(tuple(limits['display']))
+    if len(displays) != 1:
+        issues.append('the sets ran under different display settings: %s' % sorted(map(str, displays)))
+    if issues:
+        verdict['outcome'] = 'invalid'
+        write(out, verdict)
+        return
+    exact_ok = True
+    for label, rows in sets.items():
+        ok = all(r['exact'] for r in rows)
+        verdict['exact'][label] = {'allExactRulesHeld': ok, 'minimumLifetimeAtMove': min(r['minimumLifetimeAtMove'] for r in rows)}
+        exact_ok = exact_ok and ok
+    limits_ok, drift_ok = True, True
     for name, _, _ in TIMING:
         rule = limits['timing'][name]
         c = statistics.mean(r[name] for r in sets['C'])
@@ -110,30 +178,30 @@ def judge(threshold_path, cost_b, cost_c, cost_b2, out):
         ok = c <= rule['limit']
         drift = abs(b2 - rule['baselineMean']) <= rule['delta']
         verdict['timing'][name] = {'baseline': rule['baselineMean'], 'candidate': c, 'baselineRepeat': b2, 'limit': rule['limit'],
-                                   'pass': ok, 'driftWithinDelta': drift}
-        verdict['pass'] = verdict['pass'] and ok
-        verdict['conclusive'] = verdict['conclusive'] and drift
+                                   'delta': rule['delta'], 'pass': ok, 'driftWithinDelta': drift}
+        limits_ok = limits_ok and ok
+        drift_ok = drift_ok and drift
     for kind, rule in limits['growth'].items():
         values = [r['managedGrowth'] if kind == 'managed' else r['growth'][kind] for r in sets['C']]
         ok = max(values) <= rule['limit']
         verdict['growth'][kind] = {'candidateGrowth': values, 'limit': rule['limit'], 'pass': ok}
-        verdict['pass'] = verdict['pass'] and ok
-    for label, rows in sets.items():
-        owned = all(all(v == 0 for v in r['ownedAfterDespawn']) for r in rows)
-        units = all(r['unitsNonIncreasing'] for r in rows) and all(r['unitsFinal'] == sets['B'][0]['unitsFinal'] for r in rows)
-        procedural = all(r['routePassed'] and r['cyclesPassed'] for r in rows)
-        verdict['exact'][label] = {'ownedZeroAfterEveryDespawn': owned, 'noSurvivingUnitsAndBaselineFinalCount': units, 'proceduresPassed': procedural}
-        verdict['pass'] = verdict['pass'] and owned and units and procedural
+        limits_ok = limits_ok and ok
+    if not exact_ok:
+        verdict['outcome'] = 'fail'
+    elif not drift_ok:
+        verdict['outcome'] = 'inconclusive'
+    else:
+        verdict['outcome'] = 'pass' if limits_ok else 'fail'
     write(out, verdict)
 
 
 if __name__ == '__main__':
-    command = sys.argv[1]
-    if command == 'extract':
+    command = sys.argv[1] if len(sys.argv) > 1 else ''
+    if command == 'extract' and len(sys.argv) == 4:
         extract(sys.argv[2], sys.argv[3])
-    elif command == 'thresholds':
-        thresholds(sys.argv[2], sys.argv[3])
-    elif command == 'judge':
+    elif command == 'thresholds' and len(sys.argv) in (4, 5):
+        thresholds(sys.argv[2], *sys.argv[3:])
+    elif command == 'judge' and len(sys.argv) == 7:
         judge(*sys.argv[2:7])
     else:
         raise SystemExit(__doc__)

@@ -1,6 +1,6 @@
 {
   "name": "s6-cost",
-  "description": "Tabletop follow-up Sprint 6 (VER-03) presentation cost, product alone. Three fresh processes, each loading the fixture save: the product initialization, then kmgS6PresentationCost route (eight Salamanders summoned at caster level 20 move as a group along a fixed navmesh route under a fixed camera; three repeats of idle and out-and-back; frame times and first-motion latency) and cycles (ten cycles of three Salamanders summoned at caster level 2, moved, and left to native expiry; object and memory census before and after each). Run identically on the recorded v0.0.202 and v0.0.203 public releases.",
+  "description": "Tabletop follow-up Sprint 6 (VER-03) presentation cost, product alone. Three fresh processes, each loading the fixture save: the product initialization, then kmgS6PresentationCost route (eight Salamanders summoned at caster level 20 move as a group along a fixed navmesh route under a fixed camera; three repeats of idle and out-and-back; frame times and first-motion latency) and cycles (ten cycles of three Salamanders summoned at caster level 5, each moved out and back while it still holds at least eight seconds of lifetime, then left to native expiry; exact units and owned objects must not outlive the despawn; object and memory census before and after each). Run identically on the recorded v0.0.202 and v0.0.203 public releases.",
   "ownerMods": [],
   "fixtureSaves": [
     "KMCS_AFTER_NORMAL_012_MODONLY.zks"
@@ -38,7 +38,7 @@
             "op": "kmgS6PresentationCost",
             "label": "cycles",
             "match": "cycles",
-            "timeoutSeconds": 600
+            "timeoutSeconds": 900
           }
         ]
       }
@@ -75,7 +75,7 @@
             "op": "kmgS6PresentationCost",
             "label": "cycles",
             "match": "cycles",
-            "timeoutSeconds": 600
+            "timeoutSeconds": 900
           }
         ]
       }
@@ -112,7 +112,7 @@
             "op": "kmgS6PresentationCost",
             "label": "cycles",
             "match": "cycles",
-            "timeoutSeconds": 600
+            "timeoutSeconds": 900
           }
         ]
       }
