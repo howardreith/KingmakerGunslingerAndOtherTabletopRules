@@ -48,11 +48,12 @@ creature is only hidden from view, the occlusion is recorded and the hover is le
 
 | Item | Identity |
 |---|---|
-| Source / producer commit | `87786a46095430df29be2c03d8b710dcf3ad1176` |
-| Session | `20261205T071543Z-umm-0.31.1-s5-hover-1`, verdict **PASS**, 125.6 s |
-| Package / DLL | `333f47ac…29931a259e2d` / `29a9180c…ef5661c0fc5c5` (development 0.0.201, MVID `41d834e7-…`) |
-| Summons | each demon is the one unit of the fixture caster's own cast, by its native summoner record |
-| Restoration | read back: no ability selected (only a selection object the phase installed is ever released); pointer mode and party camera (target, position, rotation, local map area, camera local pose) at their intake values; Magic Missile grant removed; hostile and caster home; **zero owned summons surviving**; the summon ledger holds (nothing attributable to the caster survives, nothing ambiguous, another summoner's units untouched); every probe collider and mesh destroyed. Transaction, registry, owner saves and owner install verified unchanged. Build 296 s, whole child 7 min 51 s. |
+| Source / producer commit | `b3c3fba04f0788eeff5d0d8b8014154f04df8096` |
+| Session | `20261205T083658Z-umm-0.31.1-s5-hover-1`, verdict **PASS**, 128.2 s |
+| Package / DLL | `d3f6cc6a…5c23304a57` / `358b7d80…5bcfcf1d3a` (development 0.0.201, MVID `b8c2f351-…`) |
+| Summons | each demon is the one unit of the fixture caster's own cast, by its native summoner record; its appearance expired on its own and its dissolve settled before any survey (both demons fully drawn) |
+| Admission | native Default, no narrative overlay, no desktop modal and no selection except the phase's own, checked before each cast, before each placement and again after its wait, before the survey |
+| Restoration | read back: no ability selected (only a selection object the phase installed is ever released); pointer mode and party camera (target, position, rotation, local map area, camera local pose) at their intake values; Magic Missile grant removed; hostile and caster home; **zero owned summons surviving**; the summon ledger retired both demons (by their summoner records) and holds (nothing attributable to the caster survives, nothing ambiguous, another summoner's units untouched); every probe collider and mesh destroyed; all in the world the phase started in (cleanup touches nothing otherwise). Transaction, registry, owner saves and owner install verified unchanged. Build 297 s, whole child 7 min 51 s. |
 | Survey | `crowd-hover-survey.json` (full per-point record) |
 
 **Selection refusal control (`s5-crowd-hover-foreign-selection-survives`, PASS):** a
@@ -72,35 +73,39 @@ Earlier rounds, each corrected before this one:
 | 8 | `8052812b5` | PASS with those. The owner's correction then required exact-selection release with a refusal control, summon attribution by summoner and zero surviving owned summons. |
 | 10 | `1aeb39985` | Not run: refused before launch because a shared harness file changed in the worktree during the round (a harness-side error). |
 | 11 | `87786a460` | PASS. Before it, the third independent review required: the summon claimed only by its summoner record; every placement to see its demon; losses attributed to the demon only when a mode resolved it; the camera's local pose. |
+| 13 | `b3c3fba04` | This run. Before it, the fourth independent review required: full admission (desktop modal, foreign selection) rechecked after each placement wait; world identity before cleanup; retirement only through the ledger; a census without advancing the creation queue; isolated cast cleanup; demons fully drawn before surveys; the demon-only denominator and the cursor wording corrected. |
 
 ## Results: cursor resolution and spell legality (all eight placements)
 
 | Placement | visible hostile points | lost to the demon | lost elsewhere / spell refused | hostile's body behind the demon's | resolved to the hostile through the demon |
 |---|---|---|---|---|---|
-| Nalfeshnee beside / front-near / front / behind | 7 / 3 / 0 / 6 | 0 / 0 / 0 / 0 | 0 / 0 | 0 / 5 / 7 / 0 | 0 / 5 / 7 / 0 |
-| Glabrezu beside / front-near / front / behind | 6 / 2 / 0 / 7 | 0 / 0 / 0 / 0 | 0 / 0 | 0 / 5 / 7 / 0 | 0 / 5 / 7 / 0 |
+| Nalfeshnee beside / front-near / front / behind | 6 / 1 / 0 / 6 | 0 / 0 / 0 / 0 | 0 / 0 | 0 / 5 / 6 / 0 | 0 / 5 / 6 / 0 |
+| Glabrezu beside / front-near / front / behind | 6 / 1 / 0 / 6 | 0 / 0 / 0 / 0 | 0 / 0 | 0 / 5 / 6 / 0 | 0 / 5 / 6 / 0 |
 
 - **Baseline:** with the hostile alone, the cursor at all 6 points on its visible body
   resolves it in both modes, and Magic Missile is legal on it.
-- **Cursor resolution beside a demon:** at all 31 points where the hostile's body is
+- **Cursor resolution beside a demon:** at all 26 points where the hostile's body is
   visible beside a demon, the plain hover and Magic Missile both resolve the hostile, and
   the spell is legal. A point would count as lost if either mode resolved the demon (lost
   to the demon), resolved something else or nothing (lost elsewhere), or the spell refused
   the resolved hostile. None was lost. Every placement also saw its demon.
-- **The demon stays selectable:** 91 of the 172 points where only the demon is visible
-  resolve to the demon, in both modes. Magic Missile correctly refuses it as an allied
-  target.
-- **Pass-through:** at all 24 points where the hostile's body is behind the demon's,
+- **The demon stays selectable:** of the 177 rays whose first body is the demon, 22 also
+  pass the hostile behind it (counted under pass-through below). Of the 155 that hit only
+  the demon's body, 92 resolve to the demon in both modes. Magic Missile correctly refuses
+  it as an allied target.
+- **Pass-through:** at all 22 points where the hostile's body is behind the demon's,
   both the plain hover and Magic Missile resolve the hostile, with the spell legal. The
   colliders the ray hit at those points:
-  - 21: only soft selection colliders (the demon's and the hostile's);
+  - 19: only soft selection colliders (the demon's and the hostile's);
   - 2: the hostile's core collider and the demon's soft one;
   - 1: both units' core colliders.
 
   These record what the ray intersected, not why the hostile won. The engine combines
   collider priority with each click handler's own priority, and the Magic Missile handler
-  can favour a legal target. The observed result: the occluded hostile stays targetable
-  through the demon, and clicks there do not select the demon.
+  can favour a legal target. The observed result is the cursor resolution itself:
+  `SelectClickObject` returns the occluded hostile there in both modes, and Magic Missile
+  is legal on it. No click was dispatched; whether a real click there is consumed by UI
+  first is outside this survey.
 
 ## Disposition
 
@@ -126,7 +131,7 @@ front-near, Glabrezu front and beside. All eight are in the lab product director
 
 ## Checks
 
-- Focused gate on the producer commit `87786a460` itself: 18/18. These cases cover phase
+- Focused gate on the producer commit `b3c3fba04` itself: 18/18. These cases cover phase
   admission, the related summon rows and the shared summon-ownership policy, not the
   survey; this native run is its check.
   Summary lines and SHA-256 for every committed file are in `evidence-manifest.json`.

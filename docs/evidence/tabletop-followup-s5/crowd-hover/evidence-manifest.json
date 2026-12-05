@@ -1,48 +1,48 @@
 {
   "files": {
     "README.md": {
-      "sha256": "920a5235a2cb775395b7b6b30dd204bb1ce095c6929bee6bed237da14c66e90e",
-      "bytes": 9650
+      "sha256": "33acd24a9fa7b9576427bcf63a8cd9b4d2cc001d145109dde11921b3ac29b7f2",
+      "bytes": 10737
     },
     "crowd-hover-survey.json": {
-      "sha256": "938f391728d128e97ef9444115d80aa4633084e07e7af8f13c7b8ab484608a82",
-      "bytes": 636072
+      "sha256": "793d7d195563a7ea81985ee7b1f683b0233eb2663ca768d95a4f5009b7615ca2",
+      "bytes": 637743
     },
     "s5-crowd-glabrezu-beside.png": {
-      "sha256": "d2b1016c84603e9628b82f57801611619868b000aae1dfe213779d835d5635f3",
-      "bytes": 1184945
+      "sha256": "6e5ff1faa38aa2e7fea621a63a3e226fb1316c2e10cb38e7e81104e2e44248a7",
+      "bytes": 1266145
     },
     "s5-crowd-glabrezu-front.png": {
-      "sha256": "fb9ecfe8acf68cbcd1ee598d49effa6b3a61c14390a6bb6794e124952df719af",
-      "bytes": 1181570
+      "sha256": "ab0615f995442c9f1b5599d88b93f2bfd9afa283411e788e20c5e300068898ed",
+      "bytes": 1262646
     },
     "s5-crowd-nalfeshnee-front-near.png": {
-      "sha256": "2c7055757b1377aae0bafabf8c2a183eca15ef3b8c542b309923ae9504111c86",
-      "bytes": 1196708
+      "sha256": "929641340af2bb72adfa9437e9ce9b425589c2c11afb1d89a8a3f549b29098c7",
+      "bytes": 1259357
     },
     "s5-crowd-nalfeshnee-front.png": {
-      "sha256": "8bf665981901a052a1305260f547e80f2c8097fea952078bcbaf69cf441595dd",
-      "bytes": 1192411
+      "sha256": "20b4836cdfef21ad62ffcac5a9165452b62a4cbcd7dca0f54606ad00213bf10c",
+      "bytes": 1259181
     },
     "session-receipt.json": {
-      "sha256": "6edff81fe5684913b246420dc7af2a2791ba9f3c7cb60fa814b98a1d0567b075",
+      "sha256": "9aa1cae1b7539919ee1311cc0cfb6f08e55b4db706c68427efc902eb6791c83c",
       "bytes": 1313
     },
     "timing.json": {
-      "sha256": "fdbe905165181cd4a562d3ffd03b55b4086fcb78dc92c41ba95ced6748059b0a",
-      "bytes": 150
+      "sha256": "ac2a365cbf767dc7e4c8fed7c406ec82e5786b4923823b6d817032821564a4f2",
+      "bytes": 152
     }
   },
   "labProductFiles": {
     "tabletop-s5-crowd-hover.json": {
-      "sha256": "39053f303b763740b499a4a36914061caf678f3d6f7aa43eee05c74386ff99f5",
-      "bytes": 660754
+      "sha256": "8c43dfda56b0d203eee79816e51dc195f07fc61d700c97a7c7c50ccf3f2a00df",
+      "bytes": 662477
     }
   },
   "focusedGate": [
     "KMG_TEST_FILTER=sprint32-native-admission;sna-naming-scale;sprint38-;sprint39-;tabletop-s5; selected 18 of 3281 registered tests. This is a focused run and is not a gate.",
     "Completed 18 tests; failures=0. Registered 3281; elapsed 0.1s.",
-    "Gate level: Focused  (commit 87786a46095430df29be2c03d8b710dcf3ad1176)",
+    "Gate level: Focused  (commit b3c3fba04f0788eeff5d0d8b8014154f04df8096)",
     "FOCUSED DEVELOPMENT CHECKPOINT. Production compiled; filter 'sprint32-native-admission;sna-naming-scale;sprint38-;sprint39-;tabletop-s5' selected related tests. Full/native/release qualification deferred."
   ]
 }
