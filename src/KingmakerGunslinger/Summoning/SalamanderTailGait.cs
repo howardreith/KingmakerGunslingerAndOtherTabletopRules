@@ -33,19 +33,27 @@ namespace KingmakerGunslinger.Summoning
         internal const float FullSpeed = 2f;
         /// <summary>Per-frame planar travel above which the view is taken to have been placed, not moved.</summary>
         internal const float PlacementMeters = 1.5f;
-        /// <summary>Any plan move seen on the first frame after a pause above this is a placement (nothing walks while paused).</summary>
-        internal const float PausedPlacementMeters = 0.01f;
+        /// <summary>
+        /// On the first frame after a pause, a plan move or height change above
+        /// this is a placement (nothing walks while paused). It sits above one
+        /// frame of ordinary walking, which the first resumed update already
+        /// includes, and below <see cref="PlacementMeters"/>.
+        /// </summary>
+        internal const float PausedPlacementMeters = 0.5f;
         /// <summary>The largest floor step between neighbouring tail points (at view scale 1) still taken as the same storey.</summary>
         internal const float MaxFloorStep = 0.6f;
 
         /// <summary>
-        /// Whether a frame's plan move is a placement rather than travel: a jump
-        /// larger than <see cref="PlacementMeters"/>, or any real move on the first
-        /// frame after a pause (the unit was relocated while paused).
+        /// Whether a frame's move is a placement rather than travel: a plan jump
+        /// larger than <see cref="PlacementMeters"/>, or, on the first frame after
+        /// a pause, a plan move or height change above
+        /// <see cref="PausedPlacementMeters"/> (relocated while paused, including to
+        /// another storey at the same plan position).
         /// </summary>
-        internal static bool IsPlacement(float meters, bool firstFrameAfterPause)
+        internal static bool IsPlacement(float planMeters, float riseMeters, bool firstFrameAfterPause)
         {
-            return meters > PlacementMeters || (firstFrameAfterPause && meters > PausedPlacementMeters);
+            return planMeters > PlacementMeters ||
+                (firstFrameAfterPause && (planMeters > PausedPlacementMeters || riseMeters > PausedPlacementMeters));
         }
 
         /// <summary>

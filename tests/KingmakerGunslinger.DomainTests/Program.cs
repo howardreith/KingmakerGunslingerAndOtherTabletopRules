@@ -1510,6 +1510,7 @@ namespace KingmakerGunslinger.DomainTests
             Case("expanded-summoning.salamander-tail-trail-scale", SalamanderTailTrailTests.AnEnlargedTailLaysTheSameShapeLarger),
             Case("expanded-summoning.salamander-tail-trail-fill", SalamanderTailTrailTests.FillMatchesPointsWithoutAllocating),
             Case("expanded-summoning.salamander-tail-trail-corners", SalamanderTailTrailTests.SharpCornersNeitherPinchNorSwingTheTip),
+            Case("expanded-summoning.salamander-tail-trail-rest-departure", SalamanderTailTrailTests.TheRestCoilIsNotALegToReverse),
             Case("expanded-summoning.salamander-tail-trail-stopped-mid-fold", SalamanderTailTrailTests.TheCoilHoldsStillWhenTheWaistStopsMidFold),
             Case("expanded-summoning.salamander-tail-gait-placement-and-storeys", SalamanderTailTrailTests.PausedRelocationAndStoreysArePlacementsAndHolds),
             Case("expanded-summoning.salamander-tail-trail-no-roll", SalamanderTailTrailTests.BonesTurnAboutTheVerticalWithoutRolling),

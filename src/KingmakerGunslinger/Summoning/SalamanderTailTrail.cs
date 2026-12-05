@@ -173,6 +173,8 @@ namespace KingmakerGunslinger.Summoning
             _folding = false;
             _waveStart = 0;
             _lastFoldTravel = double.NegativeInfinity;
+            // A new lay starts its own counts.
+            FoldsFormed = 0; TurnsFormed = 0;
             Array.Clear(_correctionX, 0, _correctionX.Length); Array.Clear(_correctionZ, 0, _correctionZ.Length);
             // Rest vertices were never travelled over: they carry a negative lay
             // distance, which keeps the serpentine offset off the authored coil.
@@ -229,7 +231,9 @@ namespace KingmakerGunslinger.Summoning
             if (_laidCount < 2) return;
             // The new vertex against the newest laid segment (a reversal is exact
             // whatever the cadence).
-            if (TryFold(x, z, 0, 1, 0)) return;
+            // Only travelled path counts: the authored rest coil's own heading is
+            // not a leg the waist reversed along.
+            if (_laidTravel[1] >= 0 && TryFold(x, z, 0, 1, 0)) return;
             // A corner the cadence split across vertices: the way on from a vertex
             // CornerLead back, against the heading over CornerSpan before a gap of
             // CornerGap behind it (the split corner lies in the gap). One event
@@ -320,6 +324,9 @@ namespace KingmakerGunslinger.Summoning
         {
             return Smooth(Math.Min(1, Math.Max(0, Travelled - _waveStart) / _entry));
         }
+
+        /// <summary>Whether a fold or corner is still ramping in.</summary>
+        internal bool Folding { get { return _folding; } }
 
         /// <summary>Fold or corner events (reversals and sharp corners) since the coil was last laid.</summary>
         internal int TurnsFormed { get; private set; }

@@ -262,9 +262,10 @@ namespace KingmakerGunslinger.Summoning
                 if (_hasLastPosition && deltaTime > 0)
                 {
                     Vector3 travel = position - _lastPosition;
+                    float rise = Math.Abs(travel.y);
                     travel.y = 0;
                     float meters = travel.magnitude;
-                    placed = SalamanderTailGait.IsPlacement(meters, afterPause);
+                    placed = SalamanderTailGait.IsPlacement(meters, rise, afterPause);
                     speed = placed ? 0 : meters / deltaTime;
                 }
                 _lastPosition = position;
@@ -273,7 +274,14 @@ namespace KingmakerGunslinger.Summoning
                 float clipTime = TailAction.OwnedClipTime;
                 if (clipTime >= 0)
                 {
-                    if (!_slapping) { _slapping = true; SlapsBlended++; _slapPeakTime = 0f; _cycleReachedContact = false; }
+                    // A new playback handle while a slap was showing is a new slap: the
+                    // previous one is closed (completed or interrupted) first.
+                    if (_slapping && TailAction.StartedHandles != _slapHandle)
+                    {
+                        if (_slapPeakTime >= SalamanderTailAnimationPolicy.ActTime) SlapsCompleted++; else SlapsInterrupted++;
+                        _slapping = false;
+                    }
+                    if (!_slapping) { _slapping = true; SlapsBlended++; _slapPeakTime = 0f; _cycleReachedContact = false; _slapHandle = TailAction.StartedHandles; }
                     _slapPeakTime = Math.Max(_slapPeakTime, clipTime);
                     float blend = Mathf.Clamp01(clipTime / SlapBlendSeconds);
                     if (blend < 1f && _lastPose != null)
@@ -499,6 +507,7 @@ namespace KingmakerGunslinger.Summoning
         /// <summary>Tail-point frames whose own floor was refused as another storey (the neighbour's floor kept).</summary>
         internal int FloorStoreyHolds { get; private set; }
         private bool _pausedSinceLast, _cycleReachedContact;
+        private int _slapHandle;
         private int _foldsSeen;
         internal int FloorQueries { get; private set; }
         /// <summary>True once a fault stopped the tail driver (the body stays live).</summary>

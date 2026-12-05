@@ -289,8 +289,10 @@ namespace KingmakerGunslinger.DomainTests
             var trail = Laid(0, 0);
             double z = 0;
             for (int frame = 0; frame < 90; frame++) { z += .1; trail.Advance(0, z); }
-            for (int frame = 0; frame < 6; frame++) { z -= .1; trail.Advance(0, z); }
+            // 10 cm back: inside the fold's 0.2 m ramp, so the fold is still forming.
+            for (int frame = 0; frame < 4; frame++) { z -= .025; trail.Advance(0, z); }
             Assertions.Equal(1, trail.FoldsFormed, "The retrace formed its fold.");
+            Assertions.True(trail.Folding, "The waist stops while the fold is still ramping in.");
             double[][] before = trail.Points(0, 0);
             for (int frame = 0; frame < 30; frame++) trail.Advance(0, z);
             double[][] after = trail.Points(0, 0);
@@ -300,12 +302,36 @@ namespace KingmakerGunslinger.DomainTests
             Assertions.True(moved < 1e-9, "Thirty stationary updates mid-fold move no tail point (moved " + moved + " m).");
         }
 
+        internal static void TheRestCoilIsNotALegToReverse()
+        {
+            // Leaving the rest coil in any direction is a departure, not a reversal
+            // against the coil's own authored heading.
+            foreach (double angle in new[] { 0.0, 90, 180, 270 })
+            {
+                var trail = Laid(0, 0);
+                trail.Advance(0, 0);
+                double radians = angle * Math.PI / 180, x = 0, z = 0;
+                for (int frame = 0; frame < 40; frame++) { x += Math.Sin(radians) * .1; z += Math.Cos(radians) * .1; trail.Advance(x, z); }
+                Assertions.Equal(0, trail.TurnsFormed, "Leaving the rest coil at " + angle + " degrees forms no turn event.");
+            }
+            // A new lay starts its own counts.
+            var relaid = Laid(0, 0);
+            double rz = 0;
+            for (int frame = 0; frame < 90; frame++) { rz += .1; relaid.Advance(0, rz); }
+            for (int frame = 0; frame < 20; frame++) { rz -= .1; relaid.Advance(0, rz); }
+            Assertions.Equal(1, relaid.FoldsFormed, "The retrace formed one fold.");
+            relaid.Seed(Rest.Select(point => new double[] { point[0], point[2] + rz }).ToArray());
+            Assertions.True(relaid.FoldsFormed == 0 && relaid.TurnsFormed == 0, "Laying the coil again clears its counts.");
+        }
+
         internal static void PausedRelocationAndStoreysArePlacementsAndHolds()
         {
-            Assertions.False(SalamanderTailGait.IsPlacement(.2f, false), "An ordinary frame's 0.2 m is travel.");
-            Assertions.True(SalamanderTailGait.IsPlacement(1.6f, false), "A jump beyond 1.5 m is a placement.");
-            Assertions.True(SalamanderTailGait.IsPlacement(.5f, true), "Any real move on the first frame after a pause is a placement (relocated while paused).");
-            Assertions.False(SalamanderTailGait.IsPlacement(.005f, true), "Sub-centimetre noise after a pause is not.");
+            Assertions.False(SalamanderTailGait.IsPlacement(.2f, 0f, false), "An ordinary frame's 0.2 m is travel.");
+            Assertions.True(SalamanderTailGait.IsPlacement(1.6f, 0f, false), "A jump beyond 1.5 m is a placement.");
+            Assertions.True(SalamanderTailGait.IsPlacement(.8f, 0f, true), "A 0.8 m move on the first frame after a pause is a placement (relocated while paused).");
+            Assertions.True(SalamanderTailGait.IsPlacement(0f, 3f, true), "A paused move to another storey at the same plan position is a placement.");
+            Assertions.False(SalamanderTailGait.IsPlacement(.15f, .02f, true), "One frame of ordinary walking, seen on the first resumed update, is travel.");
+            Assertions.False(SalamanderTailGait.IsPlacement(.2f, 3f, false), "Height alone is never a placement while unpaused (slopes, stairs).");
             Assertions.True(SalamanderTailGait.SameStorey(10f, 10.4f, 1f), "A 0.4 m step between neighbours is the same storey.");
             Assertions.False(SalamanderTailGait.SameStorey(10f, 4f, 1f), "Ground 6 m below a bridge deck is another storey.");
             Assertions.True(SalamanderTailGait.SameStorey(10f, 11f, 2f), "The step limit scales with the view.");
