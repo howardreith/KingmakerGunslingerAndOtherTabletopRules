@@ -73,6 +73,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                     phase == ExpandedSummoningNativeProfilePolicy.Sprint39PlaytestModelsPhase ||
                     phase == ExpandedSummoningNativeProfilePolicy.Sprint32PerformancePhase ||
                     phase == ExpandedSummoningNativeProfilePolicy.Sprint32FascinatePhase ||
+                    phase == ExpandedSummoningNativeProfilePolicy.Sprint39TabletopFiveFlyersPhase ||
                     ExpandedSummoningNativeProfilePolicy.TabletopS4GlaivePhase(phase) ||
                     ExpandedSummoningNativeProfilePolicy.Sprint7OutdoorPhase(phase))
                 {
