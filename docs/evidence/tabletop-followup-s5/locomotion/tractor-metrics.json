@@ -3,6 +3,11 @@
     {
       "name": "s5-salamander-before-idle",
       "frames": 40,
+      "fold": {
+        "worstSegment": 0.916,
+        "largestPointMove": 0.003,
+        "largestMovePer10cm": 0.0
+      },
       "heightSpread": {
         "max": 0.0076,
         "median": 0.0041
@@ -15,15 +20,20 @@
     {
       "name": "s5-salamander-before-move",
       "frames": 85,
+      "fold": {
+        "worstSegment": 0.741,
+        "largestPointMove": 0.096,
+        "largestMovePer10cm": 0.141
+      },
       "pathDeviation": {
-        "median": 0.4458,
-        "p90": 0.6877,
-        "max": 0.7233,
+        "median": 0.4658,
+        "p90": 0.7147,
+        "max": 0.7676,
         "n": 529
       },
       "lagRatio": {
-        "median": 0.178,
-        "p10": 0.0,
+        "median": 0.179,
+        "p10": 0.02,
         "p90": 0.986
       },
       "travelRatio": {
@@ -42,82 +52,97 @@
     {
       "name": "s5-salamander-before-turn",
       "frames": 61,
+      "fold": {
+        "worstSegment": 0.747,
+        "largestPointMove": 2.383,
+        "largestMovePer10cm": 5.035
+      },
       "pathDeviation": {
-        "median": 0.3562,
-        "p90": 0.6305,
-        "max": 0.719,
+        "median": 0.3615,
+        "p90": 0.6676,
+        "max": 1.907,
         "n": 413
       },
       "lagRatio": {
-        "median": 0.322,
-        "p10": 0.0,
-        "p90": 1.266
+        "median": 0.352,
+        "p10": 0.03,
+        "p90": 1.39
       },
       "travelRatio": {
-        "min": 0.776,
-        "median": 1.012
+        "min": 0.777,
+        "median": 1.014
       },
       "heightSpread": {
         "max": 0.1803,
-        "median": 0.1074
+        "median": 0.1072
       },
       "heightAboveFloor": {
         "min": 0.0389,
-        "max": 0.3305
+        "max": 0.3303
       }
     },
     {
       "name": "s5-salamander-before-return",
       "frames": 96,
+      "fold": {
+        "worstSegment": 0.741,
+        "largestPointMove": 2.687,
+        "largestMovePer10cm": 5.679
+      },
       "pathDeviation": {
-        "median": 0.4054,
-        "p90": 0.6763,
-        "max": 0.7232,
+        "median": 0.4324,
+        "p90": 0.7079,
+        "max": 2.2263,
         "n": 658
       },
       "lagRatio": {
-        "median": 0.196,
-        "p10": 0.0,
-        "p90": 1.149
+        "median": 0.213,
+        "p10": 0.018,
+        "p90": 1.167
       },
       "travelRatio": {
-        "min": 0.832,
+        "min": 0.833,
         "median": 0.988
       },
       "heightSpread": {
-        "max": 0.1664,
-        "median": 0.0801
+        "max": 0.1667,
+        "median": 0.0803
       },
       "heightAboveFloor": {
-        "min": 0.1307,
-        "max": 0.3674
+        "min": 0.1304,
+        "max": 0.3672
       }
     },
     {
       "name": "s5-salamander-before-attack",
-      "frames": 208,
+      "frames": 184,
+      "fold": {
+        "worstSegment": 0.708,
+        "largestPointMove": 3.97,
+        "largestMovePer10cm": 3.301
+      },
       "pathDeviation": {
-        "median": 0.4502,
-        "p90": 0.6442,
-        "max": 0.7165,
-        "n": 1441
+        "median": 0.4821,
+        "p90": 0.6553,
+        "max": 3.6637,
+        "n": 1273
       },
       "lagRatio": {
-        "median": 0.315,
-        "p10": 0.0,
-        "p90": 1.207
+        "median": 0.379,
+        "p10": 0.019,
+        "p90": 1.28
       },
       "travelRatio": {
-        "min": 0.897,
+        "min": 0.895,
         "median": 1.03
       },
       "heightSpread": {
-        "max": 0.5819,
-        "median": 0.4233
+        "max": 0.5809,
+        "median": 0.4228
       },
       "heightAboveFloor": {
-        "min": 0.0969,
-        "max": 0.7153
+        "min": 0.097,
+        "max": 0.7151
       }
     }
   ],
@@ -125,9 +150,14 @@
     {
       "name": "s5-salamander-after-idle",
       "frames": 40,
+      "fold": {
+        "worstSegment": 0.936,
+        "largestPointMove": 0.004,
+        "largestMovePer10cm": 0.0
+      },
       "heightSpread": {
-        "max": 0.0081,
-        "median": 0.0033
+        "max": 0.0082,
+        "median": 0.0035
       },
       "heightAboveFloor": {
         "min": 0.1291,
@@ -137,24 +167,29 @@
     {
       "name": "s5-salamander-after-move",
       "frames": 85,
+      "fold": {
+        "worstSegment": 0.683,
+        "largestPointMove": 0.13,
+        "largestMovePer10cm": 0.192
+      },
       "pathDeviation": {
         "median": 0.0029,
-        "p90": 0.0223,
-        "max": 0.0778,
+        "p90": 0.0232,
+        "max": 0.0775,
         "n": 532
       },
       "lagRatio": {
-        "median": 0.999,
+        "median": 1.0,
         "p10": 0.939,
         "p90": 1.078
       },
       "travelRatio": {
         "min": 0.995,
-        "median": 1.002
+        "median": 1.001
       },
       "heightSpread": {
         "max": 0.008,
-        "median": 0.0047
+        "median": 0.0053
       },
       "heightAboveFloor": {
         "min": 0.1272,
@@ -164,94 +199,146 @@
     {
       "name": "s5-salamander-after-turn",
       "frames": 61,
+      "fold": {
+        "worstSegment": 0.583,
+        "largestPointMove": 0.108,
+        "largestMovePer10cm": 0.16
+      },
       "pathDeviation": {
-        "median": 0.0067,
-        "p90": 0.0295,
-        "max": 0.0631,
-        "n": 365
+        "median": 0.0076,
+        "p90": 0.0272,
+        "max": 0.0383,
+        "n": 350
       },
       "lagRatio": {
-        "median": 1.058,
-        "p10": 0.985,
-        "p90": 1.27
+        "median": 1.046,
+        "p10": 0.99,
+        "p90": 1.146
       },
       "travelRatio": {
-        "min": 0.995,
-        "median": 1.002
+        "min": 0.991,
+        "median": 1.003
       },
       "heightSpread": {
-        "max": 0.0056,
-        "median": 0.0033
+        "max": 0.0082,
+        "median": 0.0042
       },
       "heightAboveFloor": {
-        "min": 0.1273,
+        "min": 0.1282,
         "max": 0.2911
       }
     },
     {
       "name": "s5-salamander-after-return",
       "frames": 96,
+      "fold": {
+        "worstSegment": 0.543,
+        "largestPointMove": 0.152,
+        "largestMovePer10cm": 0.224
+      },
       "pathDeviation": {
-        "median": 0.0032,
-        "p90": 0.029,
-        "max": 0.0897,
-        "n": 608
+        "median": 0.0051,
+        "p90": 0.0363,
+        "max": 0.1086,
+        "n": 601
       },
       "lagRatio": {
-        "median": 1.029,
-        "p10": 0.962,
-        "p90": 1.199
+        "median": 1.072,
+        "p10": 1.001,
+        "p90": 1.172
       },
       "travelRatio": {
-        "min": 0.988,
+        "min": 0.994,
         "median": 1.001
       },
       "heightSpread": {
-        "max": 0.0089,
+        "max": 0.015,
         "median": 0.0044
       },
       "heightAboveFloor": {
-        "min": 0.1253,
+        "min": 0.1185,
+        "max": 0.2935
+      }
+    },
+    {
+      "name": "s5-salamander-after-reversal",
+      "frames": 149,
+      "fold": {
+        "worstSegment": 0.395,
+        "largestPointMove": 0.217,
+        "largestMovePer10cm": 0.459
+      },
+      "pathDeviation": {
+        "median": 0.0028,
+        "p90": 0.0193,
+        "max": 0.085,
+        "n": 992
+      },
+      "lagRatio": {
+        "median": 1.056,
+        "p10": 0.99,
+        "p90": 1.282
+      },
+      "travelRatio": {
+        "min": 0.997,
+        "median": 1.0
+      },
+      "heightSpread": {
+        "max": 0.0141,
+        "median": 0.0043
+      },
+      "heightAboveFloor": {
+        "min": 0.1193,
         "max": 0.2935
       }
     },
     {
       "name": "s5-salamander-after-attack",
-      "frames": 184,
+      "frames": 208,
+      "fold": {
+        "worstSegment": 0.058,
+        "largestPointMove": 0.682,
+        "largestMovePer10cm": 0.175
+      },
       "pathDeviation": {
-        "median": 0.0296,
-        "p90": 0.3604,
-        "max": 0.6794,
-        "n": 1230
+        "median": 0.0342,
+        "p90": 0.562,
+        "max": 0.9081,
+        "n": 1377
       },
       "lagRatio": {
-        "median": 1.227,
-        "p10": 0.025,
-        "p90": 1.58
+        "median": 1.133,
+        "p10": 0.101,
+        "p90": 1.432
       },
       "travelRatio": {
-        "min": 0.929,
-        "median": 1.095
+        "min": 0.932,
+        "median": 1.059
       },
       "heightSpread": {
-        "max": 0.5636,
-        "median": 0.4755
+        "max": 0.5637,
+        "median": 0.4756
       },
       "heightAboveFloor": {
-        "min": 0.1276,
-        "max": 0.7152
+        "min": 0.0979,
+        "max": 0.7158
       }
     },
     {
       "name": "s5-salamander-after-death",
       "frames": 90,
+      "fold": {
+        "worstSegment": 0.88,
+        "largestPointMove": 0.003,
+        "largestMovePer10cm": 0.0
+      },
       "heightSpread": {
-        "max": 0.0132,
-        "median": 0.0069
+        "max": 0.0106,
+        "median": 0.0059
       },
       "heightAboveFloor": {
-        "min": 0.1278,
-        "max": 0.2943
+        "min": 0.1276,
+        "max": 0.2944
       }
     }
   ]

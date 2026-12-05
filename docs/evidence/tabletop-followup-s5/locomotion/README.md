@@ -9,35 +9,87 @@ Base: v0.0.201, master `6b0613e52`. Branch `codex/tabletop-followup-s5-vis07-loc
 The coil now follows the path its waist lays in the world (`SalamanderTailTrail`, driven
 from `SalamanderHumanVisualAttachment.LateUpdate`).
 
-- **Path:** laid path vertices never move. They are held in preallocated arrays, so no
-  allocation occurs per laid vertex. The eleven tail bones sit at their authored arc
-  lengths along that path, with a fixed serpentine offset.
+- **Path:** the eleven tail bones sit at their authored arc lengths along the laid path,
+  with a serpentine offset. Laid vertices are held in preallocated arrays: a measured
+  5 000 fills allocate nothing.
 - **Turns:** turning in place does not swing the coil.
-- **Ground:** each bone's height is its rest height plus the floor change under it. The
-  floor ray ignores the unit's own colliders and uses no allocations. It is re-asked only
-  after a point moves 4 cm in plan or 25 cm in height, and every new lay forgets the
-  cached floors.
+- **Ground:** each bone's height is its rest height plus the floor change under it. A
+  bone keeps its neighbour's floor when its own is another storey (a step over 0.6 m per
+  segment, scaled), so a point clearing a bridge or ledge edge does not drop to the
+  ground below. The floor ray ignores the unit's own colliders and uses no allocations.
+  It is re-asked only after a point moves 4 cm in plan or 25 cm in height, and every new
+  lay forgets the cached floors.
 - **Bone rotation:** each bone turns about the vertical, then pitches in the vertical
-  plane. The cross-section never rolls, and the turn stays well defined even at opposite
-  headings.
-- **Folds:** each segment's target is at least 0.6 of its authored length, approached at
-  half the remaining correction per update, so a fold (the waist retracing its path)
-  neither pinches flat nor snaps. A sharp right-angle corner keeps about 0.71 and is
-  untouched. On a straight 9 m retrace, the most extreme fold:
-  - the worst segment is 0.28 of its authored length (0.08 with no hold);
-  - the largest point step is 0.33 m per 10 cm of waist travel (0.65 m with a hard hold).
-
-  Both bounds are tested. This is the one residual the owner may want to see in motion.
+  plane. The cross-section never rolls.
+- **Reversals and sharp corners:** see the next section.
 - **Size:** all lengths scale with the view (for example under Enlarge Person), and a
   scale change re-lays the coil.
-- **Paused relocation:** a view moved while paused is re-laid on resume.
+- **Paused relocation:** any real move seen on the first frame after a pause re-lays the
+  coil (nothing walks while paused), however short.
 - **Slap:** the native tail slap blends in from the current trail pose over 0.4 s, and
   blends back out from the last slap frame shown into the re-laid coil.
   `SalamanderTailAction.Stop` resamples the clip's rest frame before `LateUpdate`, so the
-  blend-out keeps its own copy of the last shown pose. A slap counts as completed only if
-  its clip reached the contact time; otherwise it counts as interrupted.
+  blend-out keeps its own copy of the last shown pose. A slap is counted as seen through
+  only if that one slap blended in, reached its contact time, ended and finished blending
+  out, with no other slap between.
 - **Review toggle:** the released VIS-029 wave remains only as a review toggle
   (`LegacyGaitForReview`), for the matched comparison.
+
+#### Reversals and sharp corners
+
+A reversal (the waist heading back over its own trail) would lay the return path on top
+of the outbound one. A hairpin of no width puts the points that straddle the turnaround
+almost on top of each other.
+
+- **Fold:** at a reversal the old leg near the apex moves sideways, away from the side the
+  new leg leaves on, into a rounded U (apex 0.15 m, old leg 0.30 m, tapering to nothing
+  over 1.5 m). It ramps in over the first 0.2 m of return travel and is then kept in the
+  laid vertices. Distances along the old leg are measured on its undisplaced vertices,
+  so the same travel always gives the same shape: a waist that stops mid-fold leaves the
+  coil still.
+- **Waves:** the serpentine wave would otherwise cross the two legs at some points of the
+  wave. Each laid vertex therefore keeps a wave weight: the new leg fades its wave in from
+  the turn, and the old leg's wave tapers out towards the apex over the same ramp. The U
+  is two plain legs.
+- **Corners:** a corner sharper than 90° is the same event, with the sideways opening
+  scaled by how far past 90° it turns. A corner the update cadence splits across vertices
+  is found by comparing the headings either side of a 0.1 m gap.
+- **Unchanged:** gradual curves are not events, and straight and gently curved walking
+  are laid exactly as before. The replay of a straight 12 m walk and a 1.5 m radius
+  quarter turn is identical to the previous code at every cadence.
+
+Why this replaced the earlier fold: the owner asked for the 9 m out-and-back at three
+cadences. The earlier per-update correction pinched a segment to 0.28, 0.07 and 0.005 of
+its length at 10, 5 and 2.5 cm per update. A travel-based fold fixed that one retrace.
+But the native reversal then measured 0.25 compression and a 0.435 m one-frame point move,
+and the C# trail replayed on the native waist path reproduced it. A sweep followed: the
+turnaround at eight points of a serpentine wavelength, back-to-back 4 m reversals, and
+corners from 90° to 165° to either side. It showed the earlier fold pinching segments to
+0.01–0.07 and swinging the rendered tip up to 0.58 m in one update. Corners from 90° to
+135° did the same (0.05–0.09, tip about 0.5 m) in both earlier trail versions replayed,
+those of rounds 10 and 11.
+
+**The C# fixture at 10, 5 and 2.5 cm of travel per update** (`SalamanderTailTrailTests`,
+printed by the focused gate; worst segment = shortest plan chord over its authored plan
+length; jump = largest one-update plan move of any tail point; rendered tip = the tip as
+the bones draw it, point 9 plus the authored last segment):
+
+| Case | 10 cm | 5 cm | 2.5 cm | Bound |
+|---|---|---|---|---|
+| Straight 9 m out-and-back: worst segment | 0.490 | 0.458 | 0.433 | ≥ 0.35 |
+| Straight 9 m out-and-back: largest point jump | 0.240 m (0.24 per 10 cm) | 0.148 m (0.30 per 10 cm) | 0.080 m (0.32 per 10 cm) | — |
+| Straight 9 m out-and-back: rendered tip jump | 0.227 m | 0.138 m | 0.078 m | — |
+| Phase sweep (16 cases each): worst segment | 0.431 | 0.380 | 0.372 | ≥ 0.35, spread ≤ 0.1 |
+| Phase sweep: largest jump per 10 cm of waist travel | 0.354 | 0.476 | 0.477 | ≤ 0.5 |
+| Phase sweep: rendered tip jump | 0.237 m | 0.156 m | 0.099 m | ≤ 0.3 m |
+| Corner sweep (36 cases each): worst segment | 0.450 | 0.412 | 0.354 | ≥ 0.35 |
+| Corner sweep: largest jump per 10 cm | 0.330 | 0.444 | 0.445 | ≤ 0.5 |
+| Corner sweep: rendered tip jump | 0.245 m | 0.208 m | 0.161 m | ≤ 0.3 m |
+
+A plain straight walk reads 0.15 m per 10 cm at every cadence (points move with the
+waist). In a reversal, points move up to about three times faster than the waist for a
+few frames while the coil swings round the U. Thirty stationary updates mid-fold move no
+point (a test).
 
 ### Viper and Constrictor
 
@@ -48,10 +100,17 @@ No product change (see the dispositions below).
 Guarded phase `tabletop-s5-locomotion`, run in the outdoor Default fixture with a grouped
 quiet anchor and no pause on engagement.
 
-- **Cast:** each creature is cast through its published spell (caster level 20).
-- **Windows:** idle; a 4 m move; a 100° turn; the return; an attack (`UnitAttack` on a
-  100 000 HP private hostile); and death (`GameHelper.KillUnit`). Each window has a fixed
-  camera.
+- **Cast:** each creature is cast through its published spell (caster level 20). The
+  subject is the one unit of the fixture caster's own cast, identified by its native
+  summoner record (`UnitPartSummonedMonster.Summoner`), never by blueprint alone. An
+  unfinished cast is stopped (command interrupted, execution process detached) before
+  the census, so it cannot deliver later. The native appearance must be seen running
+  and then end on its own.
+- **Windows:** idle; a 4 m move; a 100° turn; the return; in the trail state, a straight
+  reversal (out to the target and, the moment it arrives, straight back home, in one
+  window at normal speed); an attack (`UnitAttack` on a 100 000 HP private hostile); and
+  death (`GameHelper.KillUnit`). Each window has a fixed camera, and the admitted context
+  is checked before every command.
 - **Samples, every Unity frame:**
   - the tail as the driver's last `LateUpdate` posed it, with the floor under each bone;
   - the pelvis;
@@ -62,26 +121,42 @@ quiet anchor and no pause on engagement.
   - full samples in every frame;
   - a fresh applied pose and a floor under every tail point and every tracked vertex in
     every frame;
-  - a slap in the trail state that blends in, runs past its contact time and blends out,
-    with the driver never stopping;
-  - the admitted context rechecked per window, and losing it stops the phase;
-  - strays of the creatures this phase casts censused after the creation queue is
-    flushed;
+  - one slap seen through in order, with the driver never stopping;
+  - the reversal returns within 0.75 m of its outbound path, folds the laid trail, and
+    keeps every applied segment ≥ 0.3 of its authored plan length, with no tail point
+    moving more than 0.3 m in one frame; the trail state's move, turn and return windows
+    meet the same two bounds;
   - restoration read back.
+- **Summon attribution:** after every creature and at the end, every mod summon created
+  during the phase is settled by its summoner record:
+  - its own summons, and any summon of the fixture's caster that was never registered
+    (a cast that produced a unit and then failed), are retired;
+  - another summoner's same-blueprint summon is preserved;
+  - a summon with no summoner record is recorded as ambiguous, fails restoration, and is
+    never deleted.
+- **Attribution control (`s5-summon-attribution-control`):** the phase runs the
+  mixed-owner case through that same settlement:
+  - the hostile casts a Viper (foreign, preserved);
+  - the fixture's caster casts one the phase does not register (attributable, retired);
+  - a same-blueprint unit is spawned with no summoner (ambiguous, recorded and kept).
+
+  The control then retires its own units explicitly.
+- **Hostile:** buffs and ability damage the bites add are removed after every creature and
+  read back at the end.
 
 ## Native run (the source of every number below)
 
 | Item | Identity |
 |---|---|
-| Source / producer commit | `43db9b3bcc1fecdb6bee9daaadcd26362ed6e393` |
-| Session | `20261205T050057Z-umm-0.31.1-s5-locomotion-1`, verdict **PASS**, 182.2 s |
-| Package / DLL | `4fa6f84e…afe8031c` / `3f264963…aefb10e8` (development 0.0.201, MVID `f5821df4-…`) |
+| Source / producer commit | `644c987c75f949b693ad2d0656e179afd3c0717d` |
+| Session | `20261205T074344Z-umm-0.31.1-s5-locomotion-1`, verdict **PASS**, 195.5 s |
+| Package / DLL | `2f42fde2…5d460c7c64` / `01e45e2e…1f501a9661` (development 0.0.201, MVID `5a1450c1-…`) |
 | Harness | `4f6dbf3e…13fc3c` |
-| Restoration | read back: hostile live at home with its hit points and no damage, caster home, no owned summon left, no stray. Transaction, registry, owner saves and owner install verified unchanged; isolated copy removed. |
-| Raw samples | `tabletop-s5-locomotion.json`, 26.5 MB, SHA-256 `0678ebc8…311aa498` (lab only) |
-| Clips | 23 WebM at 15 fps = normal speed (30 fps capture, every second frame); hashes in `lab-clips.json` (lab only) |
+| Restoration | read back: hostile live at home with its hit points, no damage, no buff it lacked at intake, intake ability damage and drain; caster home; zero owned summons left; the summon ledger holds (nothing attributable survives, nothing ambiguous; the control's units were its own and are gone). The Viper's bite this run left `KMG_Summoning_Natural_Viper_Venom` and Constitution damage on the hostile; both were removed before the Constrictor. Transaction, registry, owner saves and owner install verified unchanged; isolated copy removed. |
+| Raw samples | `tabletop-s5-locomotion.json` (lab only; SHA-256 in `evidence-manifest.json`) |
+| Clips | 24 WebM at 15 fps = normal speed (30 fps capture, every second frame); hashes in `lab-clips.json`. **The straight-reversal clip is committed here:** `s5-salamander-after-reversal.webm` (5.0 s, normal speed). |
 
-Build 299 s, copy 38 s, whole child 8 min 49 s. Every move and return arrived within
+Build 302 s, copy 39 s, whole child 9 min 7 s. Every move and return arrived within
 0.19 m. Every frame of every window carried a complete sample.
 
 ### Earlier rounds, all corrected before this one
@@ -95,79 +170,105 @@ Build 299 s, copy 38 s, whole child 8 min 49 s. Every move and return arrived wi
 | 6 | `26747fa3c` | Per-vertex clearance confirmed that, but the applied-pose observer exposed a 3.97 m tip snap at the end of the slap. |
 | 7 | `024e962b4` | The first blend-out started from the already-reset pose, so the snap remained. |
 | 8 | `c2c36bbe9` | PASS with no slap-end snap. The second independent review then found: the hard minimum-chord push snapped points about 0.65 m on a straight retrace; the floor cache ignored height; laid vertices allocated; an interrupted slap counted as completed; strays, admission and sample freshness needed tightening; the tractor lag was measured from the segment start. |
+| 9 | `43db9b3bc` | PASS with those. The owner's correction then required the cadence-independent fold, the native reversal, and summon attribution. |
+| 10 | `0e4c0ccb6` | PASS with the travel-based fold, the ledger and the control. Its native reversal compressed a segment to 0.25 and moved a point 0.435 m in one frame, which led to the replay and the sweeps above. |
+| 11 | `c4c1c4bff` | PASS with the wave-free U and the third independent review's fixes: the subject claimed by summoner; the hostile's venom and ability damage restored; one slap seen through; the reversal checked for retrace, fold and bounds; storeys; paused relocation; allocation measured. Its return window (a sharp corner below the reversal threshold, from the turn's end back home) pinched to 0.29 with a 0.46 m tip swing, and the round 10 and 11 trail code replayed on its waist path gave the same 0.29, which led to the corner events. |
+| 12 | `644c987c7` | This run. |
 
 ## Results
 
 ### Salamander: trail ("after") against the released wave ("before"), same live view
+
+**Straight reversal (the owner's retrace, native, normal speed).** The waist returned
+within 0.025 m of its outbound path (folds formed: 2, one at each end, since the window
+starts just after the return home).
+
+| Metric (applied tail, every frame) | Round 10 (earlier fold) | **Round 12** | Bound |
+|---|---|---|---|
+| Worst segment (plan chord / authored plan length) | 0.25 | **0.395** | ≥ 0.3 |
+| Largest one-frame plan move of any tail point | 0.435 m | **0.217 m** | ≤ 0.3 m |
+| Largest move per 10 cm of waist travel | 0.92 | **0.459** | — |
+
+The trail state's other travel windows, measured the same way: move 0.683 / 0.130 m,
+turn 0.583 / 0.108 m, return 0.543 / 0.152 m (worst segment / largest move).
 
 **Tractor metric** (`analyze_tractor.py`): does each tail bone past the waist ramp (index
 4 and up) pass where the bone ahead of it already went?
 
 - **Path deviation:** planar distance to that bone's dense earlier trajectory, matched
   monotonically.
-- **Lag:** how far back along the leader's path the match lies, in bone spacings.
+- **Lag:** how far back along the leader's path the match lies, in bone spacings. It is
+  matched against the leader's history only (not where the leader is now), and measures
+  along-path delay, not spatial agreement; path deviation is the spatial measure.
 - **Travel ratio:** follower travel over leader travel.
 
 | Window | path deviation median / p90 | lag median (p10–p90) | travel ratio min |
 |---|---|---|---|
-| move, before | 0.446 / 0.688 m | 0.18 (0.00–0.99) | 0.98 |
-| move, after | **0.003 / 0.022 m** | **1.00 (0.94–1.08)** | **0.995** |
-| turn, before | 0.356 / 0.631 m | 0.32 (0.00–1.27) | 0.78 |
-| turn, after | **0.007 / 0.030 m** | **1.06 (0.99–1.27)** | **0.995** |
-| return, before | 0.405 / 0.676 m | 0.20 (0.00–1.15) | 0.83 |
-| return, after | **0.003 / 0.029 m** | **1.03 (0.96–1.20)** | **0.988** |
+| move, before | 0.466 / 0.715 m | 0.18 (0.02–0.99) | 0.98 |
+| move, after | **0.003 / 0.023 m** | **1.00 (0.94–1.08)** | **0.995** |
+| turn, before | 0.362 / 0.668 m | 0.35 (0.03–1.39) | 0.78 |
+| turn, after | **0.008 / 0.027 m** | **1.05 (0.99–1.15)** | **0.991** |
+| return, before | 0.432 / 0.708 m | 0.21 (0.02–1.17) | 0.83 |
+| return, after | **0.005 / 0.036 m** | **1.07 (1.00–1.17)** | **0.994** |
+| reversal, after | **0.003 / 0.019 m** | **1.06 (0.99–1.28)** | **0.997** |
 
-The lag is measured from the matched point and matched monotonically along the leader's
-history. For the trail it centres on one bone spacing, as follow-the-leader should. For
-the released wave the 10th percentile is 0: tail points sit where the bone ahead of them
-is now, because the coil swings as one piece.
+For the trail the lag centres on one bone spacing, as follow-the-leader should. For the
+released wave its 10th percentile is near 0 while its path deviation is 0.36–0.47 m: the
+coil swings as one piece instead of following.
 
 **Ground contact:** the smallest clearance over the coil vertices, each against the floor
-under it, every frame (`window-metrics.json`).
+under it, every frame (`window-metrics.json`). The claim is scoped to these measured
+windows in this fixture.
 
-| Window | before: min / median | frames below ground | after: min / median | frames below ground |
+| Window | before: min / median | frames below ground (< −1 cm) | after: min / median | frames below ground (< −1 cm) |
 |---|---|---|---|---|
-| idle | −0.158 / −0.154 m | 40 / 40 | **+0.025 / +0.025 m** | **0** |
-| move | −0.158 / −0.065 m | 85 / 85 | **+0.025 / +0.035 m** | **0** |
-| turn | −0.041 / +0.049 m | 2 / 61 | **+0.033 / +0.035 m** | **0** |
-| return | +0.029 / +0.036 m | 0 / 96 | **+0.031 / +0.043 m** | **0** |
-| attack | −0.098 / −0.091 m | 192 / 208 | **−0.065 / +0.045 m** | **8 / 184** (the whip) |
-| death | — | — | **+0.039 / +0.039 m** | **0** |
+| idle | −0.158 / −0.154 m | 40 / 40 | **+0.025 / +0.025 m** | **0 / 40** |
+| move | −0.158 / −0.065 m | 85 / 85 | **+0.025 / +0.035 m** | **0 / 85** |
+| turn | −0.041 / +0.049 m | 2 / 61 | **+0.033 / +0.035 m** | **0 / 61** |
+| return | +0.029 / +0.036 m | 0 / 96 | **+0.032 / +0.043 m** | **0 / 96** |
+| reversal | — | — | **+0.028 / +0.039 m** | **0 / 149** |
+| attack | −0.098 / −0.092 m | 177 / 184 | −0.093 / +0.049 m | **29 / 208** (see below) |
+| death | — | — | **+0.039 / +0.040 m** | **0 / 90** |
+
+- **The authored whip:** the slap clip's strike drives the coil below ground for eight
+  frames (samples 150–157, down to −6.6 cm), as it did in rounds 9 and 11 (eight frames
+  each). The trail does not pose the tail during the clip.
+- **A second dip, cause not established:** this run's attack window ran 208 samples
+  (183–184 in rounds 9 and 11). After the slap ended and its blend-out finished, the
+  lowest coil vertex dipped again for 21 frames (samples 172–192, down to −9.3 cm). The
+  waist was still, the tail bones stayed 10–26 cm above the floor, and a replay of the
+  trail over those samples shows no change in the laid coil. The vertex is skinned partly
+  to body bones; what moved it is not established.
 
 The released wave holds the coil in the body's frame, so on this sloped ground it sinks up
 to 16 cm into the terrain. The trail follows the terrain under each bone.
 
-**Single-frame tail jumps** (largest per window, sample index):
+**Single-frame tail jumps** (largest per window):
 
 - **Before:** 2.4–2.7 m at sample 2 of the turn and return, as motion starts and the wave
-  re-poses. In rounds 2, 6 and 8 the released wave also snapped 3.98 m when its slap
-  ended and the clip reset. In this run its attack's largest jump was 1.57 m, as motion
-  started.
-- **After:** at most 0.17 m outside the attack. In the attack the largest is 0.75 m
-  during the authored whip (samples 151–156). There is no slap-end snap in this run or in
-  round 8.
+  re-poses, and 3.98 m in the attack when its slap ended and the clip reset (sample 163).
+- **After:** at most 0.22 m outside the attack (the reversal). In the attack the largest
+  is 0.68 m during the authored whip (sample 154). There is no slap-end snap.
 
 **Sliding along the path:** on the move, bones past the waist run at about 1.4 times the
 waist's straight-line speed. The waist travels straight while the tail keeps its arc
 lengths on a serpentine about 1.45 times longer per metre. The path deviation and lag show
-the bones stay on that path.
+the bones stay on that path. `window-metrics.json` also lists cross-slip (distance to the
+previous frame's tail, end segments extended); with eleven bones on a serpentine, chords
+cut the curve, so read the tractor table instead.
 
-**Attack clips:** both states play the native two-handed spear attacks, and the trail
-state blends into the slap, runs it past its contact time (completed 1, interrupted 0) and
-blends out. **Death:**
-`Human_FreeHands_death_falling` plays and the coil stays on the ground.
+**Attack clips:** the trail state plays the native two-handed spear attack and sees one
+slap through in order (blended in, past contact, ended, blended out; interrupted 0).
+**Death:** `Human_FreeHands_death_falling` plays and the coil stays on the ground.
 
 **Mechanics** are identical before and after: speed 20 ft, corpulence 0.5, size Medium,
 weapon `KMG_Summoning_Special_Salamander_Spear`, reach 2 ft. These are endpoint snapshots:
-one taken before either state is filmed, one after the death window. Floor rays: 2 115
-over 1 192 driven frames.
-
-`window-metrics.json` also lists chord-based cross-slip; read the tractor table instead.
-With eleven bones over 4 m on a serpentine, the chords cut the curve.
+one taken before either state is filmed, one after the death window. Floor rays: 3 452
+over 1 349 driven frames; storey holds 0.
 
 ### Viper and Constrictor (current product)
 
-- **Rigid coil:** coil rigidity in the unit frame is ≤ 0.0002 m in every window. The coil
+- **Rigid coil:** coil rigidity in the unit frame is ≤ 0.0003 m in every window. The coil
   is carried as one rigid piece because its vertices are weighted 100% to `Hips_Joints`.
 - **Native clips play:** `BiteAttack01_Long_8m` for the attack and `DyingStart` for death.
 - **Ground contact:** neither follows the terrain.
@@ -180,41 +281,44 @@ With eleven bones over 4 m on a serpentine, the chords cut the curve.
 
 | Creature | Recommendation |
 |---|---|
-| Salamander | **improved**. The coil follows its own path (3–7 mm median deviation, lag about one spacing, travel ratio about 1, against 0.36–0.45 m for the released wave) and rests on the ground (2.5–4.8 cm clearance, against up to 16 cm sunk). It turns without swinging, scales with size, and blends into and out of the slap without the released wave's 4 m snap. A straight retrace compresses segments to 0.28 and moves points up to 0.33 m per 10 cm step instead of snapping. Mechanics are unchanged (endpoint snapshots). Aesthetic approval is the owner's. |
+| Salamander | **improved**. The coil follows its own path (3–8 mm median deviation, lag about one spacing, travel ratio about 1, against 0.36–0.47 m for the released wave). It rests 2.5–4.9 cm above the ground in every measured window except the attack, where the authored whip goes below for eight frames and a second, unexplained dip follows. It turns without swinging and scales with size. Reversals and sharp corners fold without pinching or snapping at any cadence (native reversal 0.395 / 0.217 m). It blends into and out of the slap without the released wave's 4 m snap. Mechanics are unchanged (endpoint snapshots). Aesthetic approval is the owner's. |
 | Viper | **owner decision required**. Trailing motion and terrain contact need new trailing bones and a reweighted coil (a re-rig onto Salamander-style owned bones). The smallest decision: approve that re-rig, or retain the rigid carried coil, which sits up to 3 cm into the ground. |
 | Constrictor | **owner decision required**. The same constraint and decision as the Viper. Its rigid coil sits up to 4 cm into the ground in the attack and death. |
 
-## Stills (lab frames, unchanged JPEG)
+## Stills and clip
 
 - `s5-salamander-{before,after}-{idle,move,turn,return,attack}-*.jpg`: matched frame
   numbers in matched windows, same camera.
+- `s5-salamander-after-reversal-0031.jpg` (the turnaround) and `-0056.jpg` (the return).
+- `s5-salamander-after-reversal.webm`: the whole reversal window at normal speed.
 - `s5-salamander-after-death-0040.jpg`
 - `s5-viper-current-move-0021.jpg`
 - `s5-constrictor-snake-current-attack-0029.jpg`
 
 ## Checks
 
-- Focused gate on the producer commit `43db9b3bc` itself: 51/51
-  (`salamander-tail;sprint17-salamander;sprint32-native-admission;sprint7-visual.vis02`).
+- Focused gate on the producer commit `644c987c7` itself: 56/56
+  (`salamander-tail;sprint17-salamander;sprint32-native-admission;sprint7-visual.vis02;tabletop-s5`).
   Summary lines and SHA-256 for every committed file are in `evidence-manifest.json`. The
   gate includes:
-  - retrace with bounded pinch and step;
-  - 1.5× scale exactness;
-  - `Fill` parity;
-  - the no-roll heading turn;
-  - the trim bound;
-  - the slap blend-in, blend-out and completion structure;
-  - the cached non-allocating floor query.
+  - the straight retrace at three cadences, and the phase and corner sweeps with their
+    bounds;
+  - a fold stopped mid-way staying still;
+  - measured zero allocation in `Fill`;
+  - paused relocation and storey policies;
+  - 1.5× scale exactness, the no-roll heading turn, the trim bound;
+  - the slap blend-in, blend-out and single-cycle structure;
+  - the shared summon-ownership policy.
 - The strict package's filtered tests passed inside Build-Local.
 
 The full domain suite runs on the four-PR composition.
 
 ## Limits
 
-Images are presentation evidence. The metrics are offline computations over raw native
-samples. Neither grants aesthetic approval. Motion is commanded with the brain inactive.
-The shared capture helper (`R6Clip`) renders from the runner's `Update`, before
-`LateUpdate`, so a clip frame can show the previous frame's tail pose. That helper predates
-this PR. In each sample the tail comes from the applied pose of the previous `LateUpdate`.
+Images and the clip are presentation evidence. The metrics are offline computations over
+raw native samples. Neither grants aesthetic approval. Motion is commanded with the brain
+inactive, in one outdoor fixture. The shared capture helper (`R6Clip`) renders from the
+runner's `Update`, before `LateUpdate`, so a clip frame can show the previous frame's tail
+pose. In each sample the tail comes from the applied pose of the previous `LateUpdate`.
 The root, pelvis and coil vertices (and so the ground-contact column) come from the
 current `Update`.
