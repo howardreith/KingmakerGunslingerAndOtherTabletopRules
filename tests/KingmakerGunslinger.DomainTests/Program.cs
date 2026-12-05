@@ -1502,6 +1502,7 @@ namespace KingmakerGunslinger.DomainTests
             Case("expanded-summoning.salamander-undissolved-body", SalamanderTailGaitTests.TheOwnedBodyStartsUndissolved),
             Case("expanded-summoning.babau-readability-gain", BabauReadabilityTests.TheGainIsUniformAndBounded),
             Case("expanded-summoning.babau-readability-albedo", BabauReadabilityTests.TheGainLivesInTheBabausOwnAlbedo),
+            Case("expanded-summoning.babau-readability-shipped-png", BabauReadabilityTests.TheShippedAlbedoDoesNotClipAtTheShippedGain),
             Case("expanded-summoning.repaired-first-exports", RepairedBodyTests.FirstExportsShipRepairedOutward),
             Case("expanded-summoning.cleanup2-native-admission", ExpandedSummoningNativeProfileTests.Cleanup2RequiresExactFreshSaveFreePhase),
             Case("expanded-summoning.cleanup2-elemental-learning-copy", Cleanup2ElementalPresentationTests.LearningFilterUsesFreshCopyAndKeepsSelectedKnownAndForeignRows),

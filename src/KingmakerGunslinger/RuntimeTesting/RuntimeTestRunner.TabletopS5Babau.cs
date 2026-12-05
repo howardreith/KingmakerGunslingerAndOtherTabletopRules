@@ -51,10 +51,15 @@ namespace KingmakerGunslinger.RuntimeTesting
             string scene = bright ? "bright" : "dim";
             var record = new JObject { ["phase"] = phase, ["runId"] = _request.RunId, ["scene"] = scene,
                 ["area"] = Game.Instance.CurrentlyLoadedArea?.name, ["productGain"] = BabauReadabilityPolicy.Gain,
-                ["limits"] = "Published spell (caster level 20), brain inactive, native party camera after ScrollToImmediately and twelve frames, held for every state. Gain states are temporary albedo copies scaled from the shipped texels and put on the Babau's own driven materials on one live view, then the shipped albedo is restored and the copies destroyed; the shipped state is the product texture itself. Luma is Rec. 709 over the rendered 8-bit frame with depth of field off and the body's own cast shadow off; the body mask is the body renderer alone, drawn by a clean copy of the camera (no post effects, no MSAA) on an isolated layer against a key colour, so animated scene lights cannot enter it. Image metrics support, and do not replace, the owner's visual judgment." };
+                ["limits"] = "Published spell (caster level 20), brain inactive, native party camera after ScrollToImmediately and twelve frames, held for every state. The shipped albedo is proven equal, texel for texel, to the policy gain applied to the decoded source PNG; the other gain states are temporary copies of that source scaled exactly by their gain, put on the Babau's own driven materials on one live view, then the shipped albedo is restored and the copies destroyed; the shipped state is the product texture itself. Every state is captured from the same camera pose and the same set of enabled lights (intensities recorded); a mask pixel counts only where hiding the body changes the native frame, and each state needs at least 90% of its mask so visible. Luma is Rec. 709 over the rendered 8-bit frame with depth of field off and the body's own cast shadow off; the body mask is the body renderer alone, drawn by a clean copy of the camera (no post effects, no MSAA) on an isolated layer against a key colour, so animated scene lights cannot enter it. Image metrics support, and do not replace, the owner's visual judgment." };
             var owned = new List<UnitEntityData>();
             Vector3 centre = fixture.Caster.Position;
             JObject lightingBefore = S5Lighting();
+            var unitsBefore = new HashSet<UnitEntityData>(Game.Instance.State.Units);
+            CameraRig intakeRig = TeleportationCastingCamera();
+            Vector3 rigPosition = intakeRig == null ? Vector3.zero : intakeRig.transform.position;
+            Quaternion rigRotation = intakeRig == null ? Quaternion.identity : intakeRig.transform.rotation;
+            Vector3 rigTarget = intakeRig == null ? Vector3.zero : intakeRig.GetPosition();
             var restore = new List<KeyValuePair<Material, Texture>>();
             var temporaries = new List<Texture2D>();
             try
@@ -95,6 +100,19 @@ namespace KingmakerGunslinger.RuntimeTesting
                 materials = materials.Where(material => ReferenceEquals(material.GetTexture("_MainTex"), shipped)).ToArray();
                 foreach (Material material in materials) restore.Add(new KeyValuePair<Material, Texture>(material, shipped));
                 Color32[] shippedTexels = shipped.GetPixels32();
+                // Decode the shipped source PNG the loader read and require the live
+                // texture to be exactly the policy gain applied to it.
+                Color32[] sourceTexels = S5BabauSourceTexels(shipped.width, shipped.height);
+                var expected = new byte[sourceTexels.Length * 4];
+                for (int i = 0; i < sourceTexels.Length; i++)
+                { expected[i * 4] = sourceTexels[i].r; expected[i * 4 + 1] = sourceTexels[i].g; expected[i * 4 + 2] = sourceTexels[i].b; expected[i * 4 + 3] = sourceTexels[i].a; }
+                int sourceClipped = BabauReadabilityPolicy.ScaleRgba32(expected, BabauReadabilityPolicy.Gain);
+                int mismatched = 0;
+                for (int i = 0; i < shippedTexels.Length; i++)
+                    if (shippedTexels[i].r != expected[i * 4] || shippedTexels[i].g != expected[i * 4 + 1] || shippedTexels[i].b != expected[i * 4 + 2] ||
+                        shippedTexels[i].a != expected[i * 4 + 3]) mismatched++;
+                record["sourceProof"] = new JObject { ["sourceMaxChannel"] = sourceTexels.Max(texel => Math.Max(texel.r, Math.Max(texel.g, texel.b))),
+                    ["texelsDifferingFromScaledSource"] = mismatched, ["clippedAtGain"] = sourceClipped };
                 record["materials"] = new JArray(materials.Select(material => new JObject { ["name"] = material.name,
                     ["shader"] = material.shader == null ? null : material.shader.name }));
                 record["shippedAlbedo"] = new JObject { ["name"] = shipped.name, ["width"] = shipped.width, ["height"] = shipped.height,
@@ -104,6 +122,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                 Camera camera = rig == null ? Camera.main : rig.Camera;
                 if (camera == null) throw new InvalidOperationException("Native party camera missing.");
                 record["camera"] = new JObject { ["position"] = SurveyVector(camera.transform.position), ["euler"] = SurveyVector(camera.transform.rotation.eulerAngles) };
+                Vector3 heldPosition = camera.transform.position; Quaternion heldRotation = camera.transform.rotation;
                 var states = new JArray(); record["states"] = states;
                 foreach (float gain in S5BabauGains)
                 {
@@ -111,9 +130,10 @@ namespace KingmakerGunslinger.RuntimeTesting
                     Texture2D stateTexture = shipped;
                     if (!shippedState)
                     {
-                        double factor = gain / (double)BabauReadabilityPolicy.Gain;
-                        Color32[] scaled = shippedTexels.Select(texel => new Color32(S5BabauChannel(texel.r, factor),
-                            S5BabauChannel(texel.g, factor), S5BabauChannel(texel.b, factor), texel.a)).ToArray();
+                        // Exact: the source texels times this state's gain (not a
+                        // rescale of the already rounded shipped texture).
+                        Color32[] scaled = sourceTexels.Select(texel => new Color32(S5BabauChannel(texel.r, gain),
+                            S5BabauChannel(texel.g, gain), S5BabauChannel(texel.b, gain), texel.a)).ToArray();
                         stateTexture = new Texture2D(shipped.width, shipped.height, TextureFormat.ARGB32, true)
                         { name = "KMG_S5BabauGainState", filterMode = shipped.filterMode, wrapMode = shipped.wrapMode, anisoLevel = shipped.anisoLevel };
                         temporaries.Add(stateTexture);
@@ -125,6 +145,8 @@ namespace KingmakerGunslinger.RuntimeTesting
                     string name = "s5-babau-" + scene + "-gain-" + gain.ToString("0.0#", System.Globalization.CultureInfo.InvariantCulture);
                     JObject state = S5BabauMeasure(camera, body, name);
                     state["gain"] = gain; state["shipped"] = shippedState;
+                    state["cameraHeld"] = (camera.transform.position - heldPosition).sqrMagnitude < 1e-8f && Quaternion.Angle(camera.transform.rotation, heldRotation) < .01f;
+                    state["lights"] = S5Lighting()["lights"];
                     states.Add(state);
                 }
             }
@@ -137,21 +159,66 @@ namespace KingmakerGunslinger.RuntimeTesting
                 if (!albedoRestored) errors.Add("albedo:not-restored");
                 try { PlaceExpandedSummoningUnit(fixture.Caster, centre); } catch (Exception error) { errors.Add("caster:" + error.Message); }
                 try { DisposeExpandedSummoningUnits(fixture.Created, owned.Where(value => !value.Destroyed).ToArray()); } catch (Exception error) { errors.Add("summons:" + error.Message); }
+                var strays = new JArray(); record["strays"] = strays;
+                try
+                {
+                    UnitEntityData[] found = Game.Instance.State.Units.Where(value => value != null && !value.Destroyed && !unitsBefore.Contains(value) &&
+                        !owned.Contains(value) && value.Blueprint != null && value.Blueprint.name.StartsWith("KMG_Summoning_Unit_", StringComparison.Ordinal)).ToArray();
+                    foreach (UnitEntityData stray in found) strays.Add(stray.Blueprint.name);
+                    if (found.Length > 0) { DisposeExpandedSummoningUnits(fixture.Created, found); errors.Add("strays:" + found.Length); }
+                }
+                catch (Exception error) { errors.Add("strays:" + error.Message); }
+                try
+                {
+                    if (intakeRig != null)
+                    {
+                        intakeRig.ScrollToImmediately(rigTarget); intakeRig.transform.position = rigPosition; intakeRig.transform.rotation = rigRotation;
+                        typeof(CameraRig).GetField("m_TargetPosition", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic).SetValue(intakeRig, rigTarget);
+                        if (intakeRig.transform.position != rigPosition || intakeRig.transform.rotation != rigRotation || intakeRig.GetPosition() != rigTarget)
+                            errors.Add("camera:not-restored");
+                    }
+                }
+                catch (Exception error) { errors.Add("camera:" + error.Message); }
                 JObject lightingAfter = S5Lighting();
                 JObject lightingDiff = S5LightingDiff(lightingBefore, lightingAfter);
                 bool lighting = (bool)lightingDiff["unchanged"];
                 record["lightingBefore"] = lightingBefore; record["lightingAfter"] = lightingAfter; record["lightingDiff"] = lightingDiff; record["restoreErrors"] = errors;
                 Sprint25Check("s5-babau-" + scene + "-restored", errors.Count == 0 && lighting,
                     new JObject { ["errors"] = errors, ["globalLightingUnchanged"] = lighting, ["lightingDiff"] = lightingDiff },
-                    "The Babau's own materials return to the shipped albedo (temporary copies destroyed), the summon is disposed, ambient and fog are unchanged and every light enabled in both readbacks keeps its type and colour (scene lights the engine culls or pooled effect lights it adds are listed, and intensities are recorded, since some scene lights are animated).");
+                    "The Babau's own materials return to the shipped albedo (temporary copies destroyed), the summon is disposed and no summon created during the phase is left, the party camera returns to its intake target, position and rotation, ambient and fog are unchanged, every light enabled in both readbacks keeps its type and colour, and no lit light was added (removed lights are listed without a claimed cause; intensities are recorded, since some scene lights are animated).");
                 RuntimeTestResultWriter.WriteAtomic(Path.Combine(_request.EvidenceDirectory, phase + ".json"), record.ToString(Formatting.Indented));
             }
             JArray measured = record["states"] as JArray;
-            bool complete = measured != null && measured.Count == S5BabauGains.Length &&
-                measured.All(state => (int)state["bodyPixels"] > 400 && (bool)state["inFrame"]);
-            Sprint25Check("s5-babau-" + scene + "-measured", complete, new JObject { ["states"] = measured == null ? 0 : measured.Count,
-                    ["bodyPixels"] = measured == null ? null : new JArray(measured.Select(state => state["bodyPixels"])) },
-                "Every gain state of the live Babau was rendered at the native party camera with its body mask resolved (over 400 pixels) and in frame.");
+            // Every state sees the same enabled lights with the same type and colour.
+            Func<JToken, string> lightKey = lights => string.Join("|", ((JArray)lights).Select(light => (string)light["id"] + ":" + (string)light["type"] + ":" + light["color"].ToString(Formatting.None)));
+            bool lightsStable = measured != null && measured.Count > 0 && measured.All(state => lightKey(state["lights"]) == lightKey(measured[0]["lights"]));
+            JObject proof = record["sourceProof"] as JObject;
+            bool proven = proof != null && (int)proof["texelsDifferingFromScaledSource"] == 0 && (int)proof["clippedAtGain"] == 0;
+            bool complete = measured != null && measured.Count == S5BabauGains.Length && proven && lightsStable &&
+                measured.All(state => (int)state["bodyPixels"] > 400 && (bool)state["inFrame"] && (double)state["maskVisibleShare"] >= .9 && (bool)state["cameraHeld"]);
+            Sprint25Check("s5-babau-" + scene + "-measured", complete, new JObject { ["states"] = measured == null ? 0 : measured.Count, ["sourceProof"] = proof,
+                    ["lightsStable"] = lightsStable,
+                    ["bodyPixels"] = measured == null ? null : new JArray(measured.Select(state => state["bodyPixels"])),
+                    ["maskVisibleShare"] = measured == null ? null : new JArray(measured.Select(state => state["maskVisibleShare"])),
+                    ["cameraHeld"] = measured == null ? null : new JArray(measured.Select(state => state["cameraHeld"])) },
+                "The live shipped albedo equals the policy gain applied to the decoded source PNG with no texel clipped, and every gain state of the live Babau was rendered from the same held camera pose and the same enabled lights, its body mask over 400 pixels, in frame and at least 90% visible in the native frame (pixels that change when the body is hidden).");
+        }
+
+        // The Babau albedo PNG the loader read (assets/sprint36-demons), decoded
+        // by the engine's own ImageConversion into a temporary texture.
+        private Color32[] S5BabauSourceTexels(int width, int height)
+        {
+            string path = Path.Combine(_context.ModEntry.Path, Path.Combine("assets", Path.Combine("sprint36-demons", InfernalVisualPolicy36.Babau + "-albedo.png")));
+            var texture = new Texture2D(2, 2, TextureFormat.ARGB32, false);
+            try
+            {
+                var load = Type.GetType("UnityEngine.ImageConversion, UnityEngine.ImageConversionModule", true)
+                    .GetMethod("LoadImage", new[] { typeof(Texture2D), typeof(byte[]), typeof(bool) });
+                if (!(bool)load.Invoke(null, new object[] { texture, File.ReadAllBytes(path), false }) || texture.width != width || texture.height != height)
+                    throw new InvalidOperationException("The Babau source albedo did not decode at the shipped size.");
+                return texture.GetPixels32();
+            }
+            finally { UnityEngine.Object.DestroyImmediate(texture); }
         }
 
         private static byte S5BabauChannel(byte value, double factor)
@@ -180,7 +247,9 @@ namespace KingmakerGunslinger.RuntimeTesting
             var now = ((JArray)after["lights"]).Cast<JObject>().ToDictionary(light => (int)light["id"]);
             var changed = new JArray(was.Keys.Where(now.ContainsKey).Where(id => !JToken.DeepEquals(was[id]["type"], now[id]["type"]) ||
                 !JToken.DeepEquals(was[id]["color"], now[id]["color"])).Select(id => new JObject { ["before"] = was[id], ["after"] = now[id] }));
-            return new JObject { ["unchanged"] = global && changed.Count == 0, ["globalUnchanged"] = global, ["changedLights"] = changed,
+            var addedLit = now.Keys.Where(id => !was.ContainsKey(id) && (double)now[id]["intensity"] > 0).ToArray();
+            return new JObject { ["unchanged"] = global && changed.Count == 0 && addedLit.Length == 0, ["globalUnchanged"] = global, ["changedLights"] = changed,
+                ["addedLitLights"] = addedLit.Length,
                 ["removedLights"] = new JArray(was.Keys.Where(id => !now.ContainsKey(id)).Select(id => was[id])),
                 ["addedLights"] = new JArray(now.Keys.Where(id => !was.ContainsKey(id)).Select(id => now[id])) };
         }
@@ -268,6 +337,12 @@ namespace KingmakerGunslinger.RuntimeTesting
                 }
                 finally { body.shadowCastingMode = casting; }
                 bool[] mask = S5BabauMask(camera, body, texture, pixels);
+                // Occlusion guard: a mask pixel is body only if hiding the body
+                // changes the native frame there (scenery in front does not change).
+                bool enabled = body.enabled;
+                Color32[] without;
+                try { body.enabled = false; without = S5BabauRender(camera, texture, pixels); }
+                finally { body.enabled = enabled; }
                 Func<Color32, double> luma = c => .2126 * c.r + .7152 * c.g + .0722 * c.b;
                 int minX = int.MaxValue, minY = int.MaxValue, maxX = -1, maxY = -1, count = 0;
                 for (int i = 0; i < with.Length; i++)
@@ -277,7 +352,11 @@ namespace KingmakerGunslinger.RuntimeTesting
                     int x = i % S5BabauWidth, y = i / S5BabauWidth;
                     minX = Math.Min(minX, x); maxX = Math.Max(maxX, x); minY = Math.Min(minY, y); maxY = Math.Max(maxY, y);
                 }
-                var result = new JObject { ["image"] = name + ".jpg", ["bodyPixels"] = count };
+                int visibleCount = 0;
+                for (int i = 0; i < with.Length; i++)
+                    if (mask[i] && Math.Abs(luma(with[i]) - luma(without[i])) >= 2) visibleCount++;
+                var result = new JObject { ["image"] = name + ".jpg", ["bodyPixels"] = count,
+                    ["maskVisibleShare"] = count == 0 ? 0 : Math.Round(visibleCount / (double)count, 4) };
                 if (count == 0) { result["inFrame"] = false; return result; }
                 double sum = 0, square = 0;
                 var bodyLuma = new List<double>();

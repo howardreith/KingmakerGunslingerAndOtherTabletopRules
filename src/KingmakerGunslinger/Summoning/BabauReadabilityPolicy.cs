@@ -53,7 +53,8 @@ namespace KingmakerGunslinger.Summoning
                 bool clip = false;
                 for (int c = 0; c < 3; c++)
                 {
-                    if (rgba[i + c] * (double)gain > 255.5) clip = true;
+                    // Math.Round(255.5) is 256 (away from zero): 255.5 already clamps.
+                    if (rgba[i + c] * (double)gain >= 255.5) clip = true;
                     rgba[i + c] = ScaleChannel(rgba[i + c], gain);
                 }
                 if (clip) clipped++;
