@@ -60,12 +60,21 @@ def window(w, tip_names):
         out['problems'] = ['samples without ' + ', '.join(missing)]
         return out
     for field in ('tips', 'tipsInAnchor', 'tipsInOwnBone'):
+        malformed = sum(1 for s in samples if isinstance(s.get(field), list)
+                        for p in s[field] if p is not None and (not isinstance(p, list) or len(p) != 3))
+        if malformed:
+            out['problems'] = ['%s: %d tip positions are not three coordinates' % (field, malformed)]
+            return out
+    for field in ('tips', 'tipsInAnchor', 'tipsInOwnBone'):
         bad = sum(1 for s in samples if not isinstance(s.get(field), list) or len(s[field]) != count or any(p is None for p in s[field]))
         if bad:
             problems.append('%s: %d samples missing, short or with null tips (of %d)' % (field, bad, count))
     gaps = sum(1 for a, b in zip(samples, samples[1:]) if b['frame'] - a['frame'] != 1)
     if gaps:
         problems.append('%d frame gaps' % gaps)
+    stalls = sum(1 for a, b in zip(samples, samples[1:]) if b['t'] <= a['t'])
+    if stalls:
+        problems.append('%d samples where the game clock did not advance' % stalls)
     out['problems'] = problems
     seconds = samples[-1]['t'] - samples[0]['t'] if len(samples) > 1 else 0.0
     out['gameSeconds'] = round(seconds, 3)

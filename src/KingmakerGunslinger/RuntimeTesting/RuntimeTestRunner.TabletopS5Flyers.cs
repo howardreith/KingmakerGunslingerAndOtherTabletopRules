@@ -60,7 +60,11 @@ namespace KingmakerGunslinger.RuntimeTesting
             int priorCapture = Time.captureFramerate;
             Func<Vector3, Vector3> ground = value => ObstacleAnalyzer.GetNearestNode(value).clampedPosition;
             var ledger = new S5SummonLedger(fixture.Caster);
-            Func<bool> admitted = () => mode.Current && Cleanup2NoNarrativeOverlay();
+            // Native Default, no narrative overlay, no desktop modal, no ability selected.
+            Func<bool> admitted = S5Admission(() => mode.Current && Cleanup2NoNarrativeOverlay());
+            // The hostile's intake buffs and ability damage, restored after every subject.
+            var hostileIntake = new S5HostileIntake(hostile);
+            var hostileResets = new JArray(); record["hostileResets"] = hostileResets;
             try
             {
                 PlaceExpandedSummoningUnit(hostile, ground(centre + Vector3.forward * 5f + Vector3.left * 2f));
@@ -77,21 +81,24 @@ namespace KingmakerGunslinger.RuntimeTesting
                     // never reached the owned list: retire what is attributable to the
                     // fixture's caster now, before the next subject is cast; another
                     // summoner's units are left alone.
-                    ledger.Settle(fixture, owned, "after-" + current.Item1);
-                    if (!admitted()) throw new InvalidOperationException("The admitted Default context with no narrative overlay was lost; no further subject is cast.");
+                    // Retirement goes only through the ledger (the subject by its summoner
+                    // record; a unit whose summoner cannot be established is recorded and left).
                     foreach (UnitEntityData unit in owned.Where(value => !value.Destroyed).ToArray())
-                    {
-                        unit.Commands.InterruptAll(command => true); unit.Commands.RemoveFinishedAndUpdateQueue();
-                        DisposeExpandedSummoningUnits(fixture.Created, new[] { unit });
-                    }
+                    { unit.Commands.InterruptAll(command => true); unit.Commands.RemoveFinishedAndUpdateQueue(); }
+                    ledger.Settle(fixture, owned, "after-" + current.Item1);
+                    hostileResets.Add(new JObject { ["after"] = current.Item1, ["reset"] = hostileIntake.Reset() });
                     foreach (int step in R6Wait(6)) yield return step;
+                    if (!admitted()) throw new InvalidOperationException("The admitted context was lost; no further subject is cast.");
                 }
             }
             finally
             {
                 Time.captureFramerate = priorCapture;
                 var errors = new JArray();
-                Action<string, Action> restore = (name, action) => { try { action(); } catch (Exception error) { errors.Add(name + ":" + error.Message); } };
+                // Nothing of another world is touched (another area, or the same map reloaded).
+                bool sameWorld = ledger.SameWorld;
+                if (!sameWorld) errors.Add("world:changed");
+                Action<string, Action> restore = (name, action) => { if (!sameWorld) return; try { action(); } catch (Exception error) { errors.Add(name + ":" + error.Message); } };
                 restore("combat", () => {
                     foreach (UnitEntityData unit in owned.Concat(new[] { fixture.Hostile, fixture.Caster }).Where(value => value != null && !value.Destroyed))
                     {
@@ -99,24 +106,24 @@ namespace KingmakerGunslinger.RuntimeTesting
                         if (unit.CombatState.IsInCombat) unit.CombatState.LeaveCombat();
                     }
                 });
-                restore("hostile", () => { if (!fixture.Hostile.Destroyed) { fixture.Hostile.Descriptor.Stats.HitPoints.BaseValue = hostileHitPoints; fixture.Hostile.Descriptor.Damage = 0; PlaceExpandedSummoningUnit(fixture.Hostile, hostileHome); } });
+                restore("hostile", () => { if (!fixture.Hostile.Destroyed) { hostileResets.Add(new JObject { ["after"] = "final", ["reset"] = hostileIntake.Reset() });
+                    fixture.Hostile.Descriptor.Stats.HitPoints.BaseValue = hostileHitPoints; fixture.Hostile.Descriptor.Damage = 0; PlaceExpandedSummoningUnit(fixture.Hostile, hostileHome); } });
                 restore("caster", () => PlaceExpandedSummoningUnit(fixture.Caster, centre));
-                restore("summons", () => DisposeExpandedSummoningUnits(fixture.Created, owned.Where(value => !value.Destroyed).ToArray()));
                 restore("summon-ledger", () => ledger.Settle(fixture, owned, "final"));
                 JObject summons = ledger.Summary(); record["summonLedger"] = summons;
+                JObject hostileState = hostileIntake.Readback();
                 var readback = new JObject {
-                    ["hostileLive"] = fixture.Hostile != null && !fixture.Hostile.Destroyed,
+                    ["hostile"] = hostileState,
                     ["hostileHitPoints"] = fixture.Hostile == null || fixture.Hostile.Destroyed ? (int?)null : fixture.Hostile.Descriptor.Stats.HitPoints.BaseValue,
-                    ["hostileDamage"] = fixture.Hostile == null || fixture.Hostile.Destroyed ? (int?)null : fixture.Hostile.Descriptor.Damage,
                     ["hostileFromHome"] = fixture.Hostile == null || fixture.Hostile.Destroyed ? (float?)null : Vector3.Distance(fixture.Hostile.Position, hostileHome),
                     ["casterFromHome"] = fixture.Caster == null || fixture.Caster.Destroyed ? (float?)null : Vector3.Distance(fixture.Caster.Position, centre),
                     ["ownedLeft"] = owned.Count(value => !value.Destroyed) };
                 record["readback"] = readback;
-                bool readBack = (bool)readback["hostileLive"] && (int?)readback["hostileHitPoints"] == hostileHitPoints && (int?)readback["hostileDamage"] == 0 &&
+                bool readBack = (bool)hostileState["holds"] && (int?)readback["hostileHitPoints"] == hostileHitPoints &&
                     (float?)readback["hostileFromHome"] < .5f && (float?)readback["casterFromHome"] < .5f && (int)readback["ownedLeft"] == 0;
                 Sprint25Check("s5-flyers-owned-state-restored", errors.Count == 0 && ledger.Holds && readBack && Time.captureFramerate == priorCapture,
                     new JObject { ["errors"] = errors, ["summonLedger"] = summons, ["readback"] = readback },
-                    "Read back after cleanup: the hostile is live at home (within 0.5 m) with its hit points and no damage, the caster is home, every owned summon is destroyed, every summon the phase owns or can attribute to its caster is retired after each cell and at the end with none surviving, none is ambiguous, and another summoner's summons are left alone, and the capture framerate is restored.");
+                    "Read back after cleanup, in the world the phase started in: the hostile is alive at home (within 0.5 m) with its hit points, no damage, exactly its intake buffs and its intake ability damage and drain (restored after every subject), the caster is home, every owned summon is destroyed, every summon the phase owns or can attribute to its caster is retired after each cell and at the end with none surviving, none is ambiguous, and another summoner's summons are left alone, and the capture framerate is restored.");
                 record["restoreErrors"] = errors;
                 RuntimeTestResultWriter.WriteAtomic(Path.Combine(_request.EvidenceDirectory, phase + ".json"), record.ToString(Formatting.Indented));
             }
@@ -137,10 +144,13 @@ namespace KingmakerGunslinger.RuntimeTesting
             DateTime appear = DateTime.UtcNow.AddSeconds(30);
             while (DateTime.UtcNow < appear && S7Buff(unit, BlueprintRoot.Instance.SystemMechanics.SummonedUnitAppearBuff) != null) yield return 0;
             cast["appearanceEndedAfterSeconds"] = Math.Round((Game.Instance.Player.GameTime - appearedAt).TotalSeconds, 2);
-            cast["appearanceEndedNaturally"] = (bool)cast["appearanceSeen"] && S7Buff(unit, BlueprintRoot.Instance.SystemMechanics.SummonedUnitAppearBuff) == null;
+            // Natural expiry: gone, after running at least a second of game time.
+            cast["appearanceEndedNaturally"] = (bool)cast["appearanceSeen"] && S7Buff(unit, BlueprintRoot.Instance.SystemMechanics.SummonedUnitAppearBuff) == null &&
+                (double)cast["appearanceEndedAfterSeconds"] >= 1.0;
             foreach (int step in R6Seconds(1f)) yield return step;
             DateTime settle = DateTime.UtcNow.AddSeconds(15);
             while (DateTime.UtcNow < settle && S7MaxDissolve(unit) > .02f) yield return 0;
+            cast["dissolveSettled"] = S7MaxDissolve(unit) <= .02f;
             unit.Commands.InterruptAll(command => true); unit.Commands.RemoveFinishedAndUpdateQueue();
             PlaceExpandedSummoningUnit(unit, start);
             foreach (int step in R6Wait(30)) yield return step;
@@ -190,6 +200,8 @@ namespace KingmakerGunslinger.RuntimeTesting
             var fight = new Bounds((unit.Position + hostile.Position) / 2f + Vector3.up * 1.2f, new Vector3(5f, 3f, 5f));
             foreach (int step in S5FlyerWindow(prefix + "attack", unit, attack, fight, bearing, 260, body, anchor, tips, windows, admitted)) yield return step;
             row["attackActed"] = attack.IsActed; row["attackResult"] = attack.Result.ToString();
+            // The attack stayed on the designated hostile, which stayed alive.
+            row["attackOnHostile"] = ReferenceEquals(attack.Target, hostile) && !hostile.Descriptor.State.IsDead;
             row["attackClips"] = ((JObject)windows.Last())["clips"];
             unit.Commands.InterruptAll(command => true); unit.Commands.RemoveFinishedAndUpdateQueue();
             hostile.Descriptor.Damage = 0;
@@ -199,12 +211,13 @@ namespace KingmakerGunslinger.RuntimeTesting
             // snapped onto the start cannot pass by arrival alone).
             row["moveCommanded"] = Vector3.Distance(start, target);
             bool moved = (float)row["moveArrival"] <= .75f && (float)row["returnArrival"] <= .75f && (float)row["moveTravel"] >= 3.5f && (float)row["returnTravel"] >= 3.5f;
-            bool complete = windows.Count == 5 && windows.OfType<JObject>().All(window => (int)window["incompleteSamples"] == 0 && ((JArray)window["samples"]).Count > 0);
-            Sprint25Check("s5-flyers-" + key, (bool)cast["appearanceEndedNaturally"] && body != null && tips.Count > 0 && anchor != null && moved && complete &&
+            bool complete = windows.Count == 5 && windows.OfType<JObject>().All(window => (int)window["incompleteSamples"] == 0 && ((JArray)window["samples"]).Count > 0 &&
+                (int)window["frameGaps"] == 0 && (bool)window["clockAdvanced"]);
+            Sprint25Check("s5-flyers-" + key, (bool)cast["appearanceEndedNaturally"] && (bool)cast["dissolveSettled"] && (bool)row["attackOnHostile"] && body != null && tips.Count > 0 && anchor != null && moved && complete &&
                 (float)row["turnDegrees"] > 45f && (bool)row["attackActed"],
                 new JObject { ["appearanceSeen"] = cast["appearanceSeen"], ["tips"] = tips.Count, ["anchor"] = row["anchor"], ["moved"] = moved, ["moveTravel"] = row["moveTravel"], ["returnTravel"] = row["returnTravel"], ["completeSamples"] = complete, ["moveArrival"] = row["moveArrival"], ["returnArrival"] = row["returnArrival"],
                     ["turnDegrees"] = row["turnDegrees"], ["attackActed"] = row["attackActed"], ["attackResult"] = row["attackResult"], ["attackClips"] = row["attackClips"] },
-                "The published summon (the one unit of the fixture caster's cast, by its native summoner record) is seen in its native appearance, which then ends on its own; from fixed cameras it records idle, a 5 m move and the return each covering at least 3.5 m and arriving within 0.75 m of its destination, a turn of more than 45 degrees and an attack on the hostile that acted (its command result is recorded, not required), with every Unity frame of all five windows carrying every tip in all three frames from the enabled body (renderer enabled and active in the hierarchy).");
+                "The published summon (the one unit of the fixture caster's cast, by its native summoner record) is seen in its native appearance, which then expires on its own after at least a second, and its dissolve settles; from fixed cameras it records idle, a 5 m move and the return each covering at least 3.5 m and arriving within 0.75 m of its destination, a turn of more than 45 degrees and an attack that acted and stayed on the living designated hostile (its command result is recorded, not required), with every consecutive Unity frame of all five windows, the game clock advancing, carrying every tip in all three frames from the enabled body (renderer enabled and active in the hierarchy).");
         }
 
         // For each bone whose name contains a token: the vertices weighted wholly
@@ -250,7 +263,8 @@ namespace KingmakerGunslinger.RuntimeTesting
             var timer = System.Diagnostics.Stopwatch.StartNew();
             using (var clip = new R6Clip(_request.EvidenceDirectory, name, () => frame, bearing, Math.Max(frame.extents.magnitude, .9f)))
             {
-                int after = 0, sampledFrames = 0, completeFrames = 0;
+                int after = 0, sampledFrames = 0, completeFrames = 0, gaps = 0, previousFrame = -1;
+                double firstTime = double.NaN, lastTime = double.NaN;
                 for (int count = 0; count < limit && after <= 20; count++)
                 {
                     if (!admitted()) { window["admittedLostAtSample"] = count; break; }
@@ -276,6 +290,13 @@ namespace KingmakerGunslinger.RuntimeTesting
                         sample["tips"] = inRoot; sample["tipsInAnchor"] = inAnchor; sample["tipsInOwnBone"] = inOwn;
                         if (anchor != null && body.enabled && body.gameObject.activeInHierarchy) completeFrames++;
                     }
+                    // Every Unity frame, with the game clock advancing.
+                    if (previousFrame >= 0 && Time.frameCount != previousFrame + 1) gaps++;
+                    previousFrame = Time.frameCount;
+                    double now = (double)sample["t"];
+                    if (double.IsNaN(firstTime)) firstTime = now;
+                    if (!double.IsNaN(lastTime) && now < lastTime) gaps++;
+                    lastTime = now;
                     samples.Add(sample);
                     if (count % 2 == 0) clip.Shot(R6AnimationState(unit, command));
                     if (done()) after++;
@@ -283,6 +304,8 @@ namespace KingmakerGunslinger.RuntimeTesting
                 }
                 window["shots"] = clip.Count; window["outOfFrame"] = clip.OutOfFrame; window["clips"] = R6DistinctClips(clip.Rows);
                 window["incompleteSamples"] = sampledFrames - completeFrames;
+                window["frameGaps"] = gaps;
+                window["clockAdvanced"] = !double.IsNaN(firstTime) && lastTime - firstTime >= .05;
             }
             window["wallSeconds"] = Math.Round(timer.Elapsed.TotalSeconds, 3);
             if (window["admittedLostAtSample"] != null)
