@@ -72,7 +72,10 @@ namespace KingmakerGunslinger.RuntimeTesting
             {
                 var cast = new JObject(); record["cast"] = cast;
                 var spawned = new List<UnitEntityData>();
-                foreach (int step in S5NaturalSummon(fixture, InfernalVisualPolicy36.Babau, cast, spawned, bright ? (Func<bool>)(() => mode.Current && Cleanup2NoNarrativeOverlay()) : null)) yield return step;
+                // No desktop modal and no ability selected (and, outdoors, native Default
+                // with no narrative overlay), before the cast and before every later step.
+                Func<bool> admitted = S5Admission(bright ? (Func<bool>)(() => mode.Current && Cleanup2NoNarrativeOverlay()) : null);
+                foreach (int step in S5NaturalSummon(fixture, InfernalVisualPolicy36.Babau, cast, spawned, admitted)) yield return step;
                 UnitEntityData babau = spawned[0]; owned.Add(babau);
                 Sprint28SetBrainActivePreservingActions(babau, false);
                 DateTime appear = DateTime.UtcNow.AddSeconds(30);
@@ -80,10 +83,12 @@ namespace KingmakerGunslinger.RuntimeTesting
                 foreach (int step in R6Seconds(1f)) yield return step;
                 DateTime settle = DateTime.UtcNow.AddSeconds(15);
                 while (DateTime.UtcNow < settle && S7MaxDissolve(babau) > .02f) yield return 0;
+                S5Admit(admitted, "placing the Babau");
                 babau.Commands.InterruptAll(command => true); babau.Commands.RemoveFinishedAndUpdateQueue();
                 PlaceExpandedSummoningUnit(babau, ObstacleAnalyzer.GetNearestNode(centre + Vector3.forward * 3f).clampedPosition);
                 foreach (int step in R6Wait(30)) yield return step;
                 foreach (int step in SummonOverhaulSettlePartyCamera(babau)) yield return step;
+                S5Admit(admitted, "the captures");
                 record["visualOutcome"] = ExpandedSummoningPteranodonViewPatch.DescribeView(babau.View);
                 SkinnedMeshRenderer[] skins = babau.View.GetComponentsInChildren<SkinnedMeshRenderer>(true);
                 record["renderers"] = new JArray(skins.Select(value => new JObject { ["name"] = value.name, ["enabled"] = value.enabled,
@@ -154,13 +159,23 @@ namespace KingmakerGunslinger.RuntimeTesting
                     // The rig can drift between states: record how far, then pin the
                     // held pose so every state renders from the same camera.
                     // The body renderer itself must sample this state's texture now.
-                    bool bound = body.sharedMaterials.Any(material => material != null && material.HasProperty("_MainTex") &&
-                        ReferenceEquals(material.GetTexture("_MainTex"), stateTexture));
+                    // Every body slot that carries the albedo now carries this state's texture.
+                    Material[] slots = body.sharedMaterials.Where(material => material != null && materials.Contains(material)).ToArray();
+                    bool bound = slots.Length > 0 && slots.All(material => ReferenceEquals(material.GetTexture("_MainTex"), stateTexture));
                     // A renderer-level property block could draw another texture over
                     // the material's: none may set _MainTex.
                     var block = new MaterialPropertyBlock();
                     body.GetPropertyBlock(block);
                     bool overridden = !block.isEmpty && block.GetTexture("_MainTex") != null;
+                    // Per-material blocks too, where this Unity has them.
+                    var indexed = typeof(Renderer).GetMethod("GetPropertyBlock", new[] { typeof(MaterialPropertyBlock), typeof(int) });
+                    if (indexed != null)
+                        for (int slot = 0; slot < body.sharedMaterials.Length; slot++)
+                        {
+                            var slotBlock = new MaterialPropertyBlock();
+                            indexed.Invoke(body, new object[] { slotBlock, slot });
+                            if (!slotBlock.isEmpty && slotBlock.GetTexture("_MainTex") != null) overridden = true;
+                        }
                     float driftMetres = (camera.transform.position - heldPosition).magnitude;
                     float driftDegrees = Quaternion.Angle(camera.transform.rotation, heldRotation);
                     camera.transform.position = heldPosition; camera.transform.rotation = heldRotation;
@@ -171,6 +186,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                     state["cameraDriftMetres"] = Math.Round(driftMetres, 5); state["cameraDriftDegrees"] = Math.Round(driftDegrees, 4);
                     state["cameraHeld"] = pinned;
                     state["rendererBound"] = bound && !overridden; state["propertyBlockTexture"] = overridden;
+                    state["perMaterialBlocksChecked"] = indexed != null;
                     state["lightsBefore"] = lightsBefore;
                     state["lights"] = S5Lighting()["lights"];
                     states.Add(state);
@@ -186,17 +202,20 @@ namespace KingmakerGunslinger.RuntimeTesting
                 catch (Exception error) { errors.Add("albedo-readback:" + error.Message); }
                 foreach (Texture2D texture in temporaries) { try { UnityEngine.Object.Destroy(texture); } catch (Exception error) { errors.Add("copy:" + error.Message); } }
                 if (!albedoRestored) errors.Add("albedo:not-restored");
-                try { PlaceExpandedSummoningUnit(fixture.Caster, centre); } catch (Exception error) { errors.Add("caster:" + error.Message); }
-                try { DisposeExpandedSummoningUnits(fixture.Created, owned.Where(value => !value.Destroyed).ToArray()); } catch (Exception error) { errors.Add("summons:" + error.Message); }
+                // Nothing of another world is touched (another area, or the same map reloaded):
+                // the caster, summons and camera steps are skipped and the phase fails.
+                bool sameWorld = ledger.SameWorld;
+                if (!sameWorld) errors.Add("world:changed");
+                if (sameWorld) { try { PlaceExpandedSummoningUnit(fixture.Caster, centre); } catch (Exception error) { errors.Add("caster:" + error.Message); } }
                 // Every mod summon created during the phase is settled by attribution:
                 // own and attributable retired, foreign preserved, ambiguous recorded.
-                try { ledger.Settle(fixture, owned, "final"); }
-                catch (Exception error) { errors.Add("summon-ledger:" + error.Message); }
+                // Retirement goes only through the ledger (the Babau by its summoner record).
+                if (sameWorld) { try { ledger.Settle(fixture, owned, "final"); } catch (Exception error) { errors.Add("summon-ledger:" + error.Message); } }
                 JObject summons = ledger.Summary(); record["summonLedger"] = summons;
                 int ownedLeft = owned.Count(value => value != null && !value.Destroyed);
                 try
                 {
-                    if (intakeRig != null)
+                    if (intakeRig != null && sameWorld)
                     {
                         intakeRig.ScrollToImmediately(rigTarget); intakeRig.transform.position = rigPosition; intakeRig.transform.rotation = rigRotation;
                         typeof(CameraRig).GetField("m_TargetPosition", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic).SetValue(intakeRig, rigTarget);
