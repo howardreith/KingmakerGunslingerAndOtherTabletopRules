@@ -114,6 +114,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                     ["fov"] = camera.fieldOfView, ["pixelWidth"] = camera.pixelWidth, ["pixelHeight"] = camera.pixelHeight };
                 Vector3 right = Vector3.ProjectOnPlane(camera.transform.right, Vector3.up).normalized;
                 Vector3 away = Vector3.ProjectOnPlane(camera.transform.forward, Vector3.up).normalized;
+                S5Admit(admitted, "the hostile-alone baseline");
                 record["alone"] = S5HoverSurvey(hostile, null, camera, used, handler, pointer, "alone", installed);
                 // Refusal control: a different selection of Magic Missile from the same
                 // caster, which this phase did not install, must survive both the
@@ -142,17 +143,8 @@ namespace KingmakerGunslinger.RuntimeTesting
                     foreach (int step in S5NaturalSummon(fixture, key, cast, spawned, admitted)) yield return step;
                     UnitEntityData large = spawned[0]; owned.Add(large);
                     Sprint28SetBrainActivePreservingActions(large, false);
-                    cast["appearanceSeen"] = S7Buff(large, BlueprintRoot.Instance.SystemMechanics.SummonedUnitAppearBuff) != null;
-                    TimeSpan appearedAt = Game.Instance.Player.GameTime;
-                    DateTime appear = DateTime.UtcNow.AddSeconds(30);
-                    while (DateTime.UtcNow < appear && S7Buff(large, BlueprintRoot.Instance.SystemMechanics.SummonedUnitAppearBuff) != null) yield return 0;
-                    cast["appearanceEndedNaturally"] = (bool)cast["appearanceSeen"] && S7Buff(large, BlueprintRoot.Instance.SystemMechanics.SummonedUnitAppearBuff) == null &&
-                        (Game.Instance.Player.GameTime - appearedAt).TotalSeconds >= 1.0;
-                    foreach (int step in R6Seconds(1f)) yield return step;
-                    DateTime settle = DateTime.UtcNow.AddSeconds(15);
-                    while (DateTime.UtcNow < settle && S7MaxDissolve(large) > .02f) yield return 0;
-                    // Fully drawn before any survey: a still-dissolved demon is not "seen".
-                    cast["dissolveSettled"] = S7MaxDissolve(large) <= .02f;
+                    // Seen appearing, expiring on its own, dissolve settled on a drawn body.
+                    foreach (int step in S5AwaitAppearance(large, cast)) yield return step;
                     row["unit"] = large.Blueprint.name; row["size"] = large.Descriptor.State.Size.ToString();
                     row["viewScale"] = SurveyVector(large.View.transform.localScale);
                     row["selection"] = Sprint22SelectionSurface(large); row["hostileSelection"] = Sprint22SelectionSurface(hostile);
@@ -166,10 +158,13 @@ namespace KingmakerGunslinger.RuntimeTesting
                         foreach (int step in R6Wait(20)) yield return step;
                         // After the wait, the full context again before the survey writes anything.
                         S5Admit(admitted, "surveying " + key + " " + placement.Key);
+                        // Still fully drawn at this placement, after its wait.
+                        bool drawnHere = S5Drawn(large) && S7MaxDissolve(large) <= .02f;
                         camera.transform.position = camPosition; camera.transform.rotation = camRotation;
                         JObject survey = S5HoverSurvey(hostile, large, camera, used, handler, pointer, key + "-" + placement.Key, installed);
                         survey["largePosition"] = SurveyVector(large.Position); survey["hostilePosition"] = SurveyVector(hostile.Position);
                         survey["image"] = WriteExpandedSummoningPartyCameraCapture(hostile, _request.EvidenceDirectory, "s5-crowd-" + key + "-" + placement.Key + ".png");
+                        survey["drawn"] = drawnHere;
                         row[placement.Key] = survey;
                     }
                     large.Commands.InterruptAll(command => true); large.Commands.RemoveFinishedAndUpdateQueue();
@@ -516,7 +511,8 @@ namespace KingmakerGunslinger.RuntimeTesting
             result["placementsObservingHostile"] = placementsObserved;
             result["placementsSeeingLarge"] = placementsSeeingLarge;
             bool drawn = S5CrowdLarge.All(key => record[key] is JObject && (bool?)record[key]["cast"]["dissolveSettled"] == true &&
-                (bool?)record[key]["cast"]["appearanceEndedNaturally"] == true);
+                (bool?)record[key]["cast"]["appearanceEndedNaturally"] == true &&
+                S5CrowdPlacements.All(placement => record[key][placement.Key] is JObject && (bool?)record[key][placement.Key]["drawn"] == true));
             result["demonsFullyDrawn"] = drawn;
             result["complete"] = drawn && surveys == S5CrowdLarge.Length * S5CrowdPlacements.Length && points > 0 && wrongMode == 0 && largeVisible > 0 &&
                 baselineVisible > 0 && baselineResolved == baselineVisible && placementsObserved == surveys && placementsSeeingLarge == surveys;
