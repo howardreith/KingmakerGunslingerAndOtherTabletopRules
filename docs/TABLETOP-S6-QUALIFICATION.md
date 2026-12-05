@@ -190,7 +190,115 @@ one-minute offline build (15:57:00–15:57:52 UTC) fell inside B's second-launch
 
 ## 6. Results
 
-Pending: filled after the runs, below this line, without changing anything above.
+Results were written after every run below finished. Sections 1–5 are unchanged, apart from the numeric
+thresholds and two amendments committed before the candidate ran (section 4).
+
+### 6.1 Sessions and the bytes behind each observation
+
+Every session ran under `Invoke-LoaderCompatSession.ps1` in an isolated copy of the lab game, from branch
+commit `64678182530871a4468c9a3614f62a4a4f8161a5` with a clean worktree. The admitted ZIPs were the
+checksum-verified public assets in section 1: v0.0.203 `159de9a0…` (DLL `5a393c76…`, MVID
+`36e3b5f3-…`) and v0.0.202 `22fde7c0…` (DLL `b63d3e9e…`, MVID `47542fab-…`). Each admission was recorded by the
+runner as `historical-release` with the tag commit, package hash, DLL hash and MVID. Harness DLL
+`56678800fb87…` is built from harness tree `a47b1d26c`; `78f9aabcf1c4…` is built from tree `1fd5f7637`, before the
+census fix, and only the first lifecycle run and the failed first cost attempt used it.
+
+| Label | Session | Bytes | Loader | Harness | Verdict | Duration | Restoration |
+|---|---|---|---|---|---|---|---|
+| cost-b | `20261205T153039Z-umm-0.31.1-s6-cost` | v0.0.202 | umm-0.31.1 | `78f9aabcf1c4…` | FAIL (scenario; harness defect) | 494 s | verified |
+| cost-b-h2 | `20261205T154002Z-umm-0.31.1-s6-cost` | v0.0.202 | umm-0.31.1 | `56678800fb87…` | PASS | 1684 s | verified |
+| cost-c | `20261205T161024Z-umm-0.31.1-s6-cost` | v0.0.203 | umm-0.31.1 | `56678800fb87…` | PASS | 1680 s | verified |
+| cost-b2 | `20261205T163826Z-umm-0.31.1-s6-cost` | v0.0.202 | umm-0.31.1 | `56678800fb87…` | PASS | 1750 s | verified |
+| life-203 | `20261205T152431Z-umm-0.31.1-s6-life` | v0.0.203 | umm-0.31.1 | `78f9aabcf1c4…` | PASS | 299 s | verified |
+| life-202 | `20261205T170802Z-umm-0.31.1-s6-life` | v0.0.202 | umm-0.31.1 | `56678800fb87…` | PASS | 325 s | verified |
+| life-203-h2 | `20261205T171329Z-umm-0.31.1-s6-life` | v0.0.203 | umm-0.31.1 | `56678800fb87…` | PASS | 316 s | verified |
+| life-stack-203 | `20261205T171845Z-owner-0.33.0-s6-life-stack` | v0.0.203 | owner-0.33.0 | `56678800fb87…` | PASS | 391 s | verified |
+| smoke-203 | `20261205T172600Z-umm-0.31.1-alone` | v0.0.203 | umm-0.31.1 | `56678800fb87…` | PASS | 898 s | verified |
+
+"Restoration verified" means the session summary recorded `transactionSucceeded`, `registryRestored`,
+`ownerSavesUnchanged` and `ownerInstallUnchanged`, with nothing retained
+([session-receipts.json](evidence/tabletop-followup-s6/session-receipts.json)). After the last session the three
+isolated copies were removed by their cleanup receipts. Each receipt names the sessions run on its copy and
+re-checks their summaries ([copy-removal.json](evidence/tabletop-followup-s6/copy-removal.json), 17:41–17:42 UTC).
+No lab lock, journal or Kingmaker process remained. Sessions ran only in windows agreed with the two peer
+sessions sharing the lab, and a peer held its builds while the timed sessions (cost-b-h2, cost-c, cost-b2) ran.
+
+**Later master commits:** none. `origin/master` was still the tag commit `a2f332b9e` when the runs finished.
+
+### 6.2 Results matrix
+
+| ID | Result | Evidence |
+|---|---|---|
+| Q1 | **Pass.** Every identity in section 1 matched; the accepted head `7dcdf720e` is an ancestor of `v0.0.203`. | [release-identity.json](evidence/tabletop-followup-s6/release-identity.json) |
+| Q2 | **Pass, 11 of 11 launches** on public v0.0.203 under UMM 0.31.1: startup and module disable, the module setting kept across a real restart, firearm save and fresh-process reload, mod-load smoke, settings observation, Gunslinger creation and level-up commits, paper-cartridge reload and full attack, and the public summon routes. The last launch cast Astral Deva, Dretch, Hound Archon, Lantern Archon, Lemure and Trumpet Archon natively and found all 30 chartered public routes. No v0.0.202 run was needed, since no v0.0.203 launch failed. | `smoke-203` in [lifecycle-and-smoke.json](evidence/tabletop-followup-s6/lifecycle-and-smoke.json) |
+| Q3 | **Pass on v0.0.203 and on v0.0.202**, with no difference between the builds beyond timing noise (table below). | `life-203-h2`, `life-202` |
+| Q4 | **Pass** under UMM 0.33.0 (Harmony 2.3.6) beside Call of the Wild 1.14.4c-2.1, CraftMagicItems 2.1.0, KingmakerBugfixes 1.3.3 and RacesUnleashed 1.0.11. UMM loaded 6 of 6 mods, the `expectMods` step passed, and the harness recorded no mod load error. Disclosed: KingmakerBugfixes' own JSON logger printed three "LibraryObject does not exist … QuestWithSaveDescription" lines while the game read save headers; no product message accompanied them. | `life-stack-203` |
+| Q5 | **Pass, conclusive.** Every timing metric is inside its limit, and the baseline repeat stayed within Δ of the baseline (table below). | [cost-judgement.json](evidence/tabletop-followup-s6/cost-judgement.json) |
+| Q6 | **Pass.** No product-owned Salamander object survived any despawn on either build. No cycle left a surviving unit, and the final unit count was 4 everywhere. Every type's growth is inside its limit (table below). | as Q5 |
+| Q7 | **Pass on the merged composition `112d2b061`:** complete domain suite 3,302 / 3,302, 0 failures (157.8 s). The repository wrapper refuses as expected: the version-keyed v0.0.203 release seal allows only version files after its release base, and this branch adds session files and release records under `scripts/`. Sprint 5 recorded the same refusal for its v0.0.202 seal. The next version-bump PR updates the seal. The complete harness compiled against the game references with the strict receipt (`56678800…`, tree `a47b1d26c`). The suite is rerun on the final composition of both PRs and recorded in the owner packet. | precheck log in the lab |
+| Q8 | **Pass** for all nine sessions, including the failed first cost attempt; all three copies were removed. | 6.1 |
+
+### 6.3 Summon lifecycle (Q3, Q4)
+
+Each row is one guarded session of two fresh processes. The first casts and saves; the second loads that save
+(`Manual_1_tts6life.zks`) and waits for both native expiries. Lifetimes are the `SummonedUnitBuff` time
+remaining, read by the probe.
+
+| Run | Session | Bytes, loader | Lifetime before save: Salamander / Babau | At load | Summoner | Salamander presentation after load | Babau texture | Salamander removed after its end | Babau removed after its end | Babau present at Salamander expiry | Independent Salamander / main's buff after both | Product Salamander views after both | Probe problems, cleanup failures |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Q3 comparison | `20261205T170802Z-umm-0.31.1-s6-life` | v0.0.202, umm-0.31.1 | 27.96 / 118.0 s | 26.27 / 116.31 s | kept | yes (`SalamanderHumanVisualAttachment` and a per-view paint texture) | `KMG_babau_Albedo` | +6.00 s | +1.81 s | yes | yes / yes | 1 | none |
+| Q3 candidate | `20261205T171329Z-umm-0.31.1-s6-life` | v0.0.203, umm-0.31.1 | 27.89 / 117.99 s | 26.07 / 116.18 s | kept | yes (`SalamanderHumanVisualAttachment` and a per-view paint texture) | `KMG_babau_Albedo` | +6.06 s | +1.80 s | yes | yes / yes | 1 | none |
+| Q4 | `20261205T171845Z-owner-0.33.0-s6-life-stack` | v0.0.203, owner-0.33.0 | 27.95 / 117.99 s | 26.07 / 116.11 s | kept | yes (`SalamanderHumanVisualAttachment` and a per-view paint texture) | `KMG_babau_Albedo` | +6.01 s | +1.81 s | yes | yes / yes | 1 | none |
+| Q3 candidate, first run | `20261205T152431Z-umm-0.31.1-s6-life` | v0.0.203, umm-0.31.1 | 27.97 / 118.0 s | 26.18 / 116.2 s | kept | yes (`SalamanderHumanVisualAttachment` and a per-view paint texture) | `KMG_babau_Albedo` | +6.01 s | +1.81 s | yes | yes / yes | 1 | none |
+
+The about 6 s from the Salamander's lifetime end to its removal, and the 1.8 s for the Babau, are the same on
+both builds and both loaders. Every removal falls inside the pre-registered window [end − 1 s, end + 15 s].
+The independent, unsummoned same-blueprint Salamander kept its own presentation through both expiries. The
+one product Salamander view left afterwards is the survivor's: product cleanup removed neither the
+independent unit nor the main character's independent buff. **Creatures exercised natively in Sprint 6:**
+Salamander and Babau (Q3–Q6), plus the six Q2 summons above.
+
+### 6.4 Presentation cost (Q5, Q6)
+
+Each figure is the mean over three fresh processes, with the same harness bytes, fixture, camera, route,
+eight-Salamander group and runtime settings on every launch. B is v0.0.202 at 15:40 UTC, C is v0.0.203 at
+16:10 and B2 is v0.0.202 again at 16:38.
+
+| Timing metric | B (v0.0.202) | **C (v0.0.203)** | B2 (v0.0.202 repeat) | Limit | Verdict |
+|---|---|---|---|---|---|
+| Moving-frame median (ms) | 13.70 | **13.84** | 13.49 | 14.23 | pass |
+| Moving-frame p95 (ms) | 15.96 | **15.66** | 15.56 | 16.58 | pass |
+| Idle-frame median (ms) | 13.28 | **13.56** | 13.47 | 16.27 | pass |
+| First-motion median (ms) | 134.44 | **132.51** | 134.84 | 162.82 | pass |
+| First-motion median (frames) | 9.67 | **9.33** | 9.44 | 11.67 | pass |
+
+Frame rate over the route windows: B 72.3–73.8 fps, C 72.0–72.6, B2 73.1–75.9 (reported, not judged).
+
+| Growth, census after cycle 1 → after cycle 9 (per launch) | B | **C** | B2 | Limit | Verdict |
+|---|---|---|---|---|---|
+| GameObject | -1692, -1692, -1723 | **-1721, -1692, -1692** | -1723, -1725, -1721 | 62 | pass |
+| Mesh | 107, 108, 100 | **100, 108, 108** | 100, 100, 100 | 124 | pass |
+| Material | 156, 155, 156 | **157, 159, 156** | 157, 155, 157 | 166 | pass |
+| Texture2D | 0, 0, 0 | **0, 0, 0** | 0, 0, 0 | 10 | pass |
+| AnimationClip | 0, 0, 0 | **0, 0, 0** | 0, 0, 0 | 10 | pass |
+| managed (MiB) | 4.61, 5.41, 5.21 | **5.34, 5.62, 6.26** | 4.43, 5.08, 5.12 | 7.03 | pass |
+
+**Reading the accumulation figures:** both builds grow at the same engine-side rate, about 20 materials,
+12–14 meshes and 0.5–0.9 MiB of managed heap per three-summon cycle, while product-owned Salamander objects
+return to zero after every despawn. The candidate's managed-heap growth is inside its limit but higher than
+all six baseline launches: 5.34–6.26 MiB against 4.43–5.41 MiB over eight intervals. That is about 0.76 MiB
+more on average, or roughly 33 KB per Salamander summon. The Sprint 5 presentation source
+(`SalamanderHumanVisualAttachment`, `SalamanderTail*`) holds no static collection or event subscription that
+could retain an instance, so no cause is identified. It is recorded as a residual: a player is unlikely to
+notice it at this size, and a long soak (for example 100 cycles) is the check that would show whether it
+keeps growing.
+
+### 6.5 Outcome
+
+VER-03 is **qualified for the selected matrix** on the published v0.0.203 bytes. No check exposed a
+reproducible regression, so no product change, development package or rerun was needed. The Sprint 5 visual
+decisions stand as approved. Residuals: the managed-heap tendency above; native coverage limited to the
+creatures, fixture, loaders and provider stack named here; and the omissions in section 3.
 
 ## Pre-registration
 
