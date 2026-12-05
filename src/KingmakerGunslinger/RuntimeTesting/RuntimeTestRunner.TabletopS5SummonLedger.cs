@@ -128,8 +128,9 @@ namespace KingmakerGunslinger.RuntimeTesting
         }
 
         // The summon's native appearance: seen running, then gone within 0.25 s of
-        // the buff's own end time (natural expiry, not removal), and the dissolve
-        // settled with a drawn skinned body (an enabled, active renderer).
+        // the buff's own end time (timing consistent with expiry; an early removal
+        // inside that window is not distinguished), and the material dissolve value
+        // at or below 0.02 with a drawn skinned body (an enabled, active renderer).
         private IEnumerable<int> S5AwaitAppearance(UnitEntityData unit, JObject cast)
         {
             Buff appear = S7Buff(unit, BlueprintRoot.Instance.SystemMechanics.SummonedUnitAppearBuff);
@@ -376,7 +377,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                 var left = ledger.SameWorld ? cleanup.Where(unit => unit != null && !unit.Destroyed).ToArray() : new UnitEntityData[0];
                 foreach (UnitEntityData unit in left) { unit.Commands.InterruptAll(command => true); if (unit.CombatState.IsInCombat) unit.CombatState.LeaveCombat(); }
                 if (left.Length > 0) DisposeExpandedSummoningUnits(fixture.Created, left);
-                if (!independent.Destroyed) Sprint28SetBrainActivePreservingActions(independent, independentBrain);
+                if (ledger.SameWorld && !independent.Destroyed) Sprint28SetBrainActivePreservingActions(independent, independentBrain);
                 control["controlUnitsLeft"] = cleanup.Count(unit => unit != null && !unit.Destroyed);
             }
         }
