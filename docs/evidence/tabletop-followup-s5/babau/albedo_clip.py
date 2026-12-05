@@ -52,7 +52,7 @@ def main():
     luma = sum(.2126 * px[i * bpp] + .7152 * px[i * bpp + 1] + .0722 * px[i * bpp + 2] for i in range(n)) / n / 255
     print('size %dx%d meanLuma %.3f maxChannel p50 %d p99 %d p99.9 %d max %d' % (w, h, luma, mx[n // 2], mx[int(.99 * n)], mx[int(.999 * n)], mx[-1]))
     for g in gains:
-        clip = sum(1 for m in mx if m * g > 255.5)
+        clip = sum(1 for m in mx if m * g >= 255.5)
         print('gain %.2f clipped pixels %.4f%%' % (g, 100.0 * clip / n))
 
 
