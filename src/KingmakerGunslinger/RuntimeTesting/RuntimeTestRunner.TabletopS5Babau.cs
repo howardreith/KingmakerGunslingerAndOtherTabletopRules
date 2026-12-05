@@ -78,15 +78,12 @@ namespace KingmakerGunslinger.RuntimeTesting
                 foreach (int step in S5NaturalSummon(fixture, InfernalVisualPolicy36.Babau, cast, spawned, admitted)) yield return step;
                 UnitEntityData babau = spawned[0]; owned.Add(babau);
                 Sprint28SetBrainActivePreservingActions(babau, false);
-                DateTime appear = DateTime.UtcNow.AddSeconds(30);
-                while (DateTime.UtcNow < appear && S7Buff(babau, BlueprintRoot.Instance.SystemMechanics.SummonedUnitAppearBuff) != null) yield return 0;
-                foreach (int step in R6Seconds(1f)) yield return step;
-                DateTime settle = DateTime.UtcNow.AddSeconds(15);
-                while (DateTime.UtcNow < settle && S7MaxDissolve(babau) > .02f) yield return 0;
+                foreach (int step in S5AwaitAppearance(babau, cast)) yield return step;
                 S5Admit(admitted, "placing the Babau");
                 babau.Commands.InterruptAll(command => true); babau.Commands.RemoveFinishedAndUpdateQueue();
                 PlaceExpandedSummoningUnit(babau, ObstacleAnalyzer.GetNearestNode(centre + Vector3.forward * 3f).clampedPosition);
                 foreach (int step in R6Wait(30)) yield return step;
+                S5Admit(admitted, "settling the camera");
                 foreach (int step in SummonOverhaulSettlePartyCamera(babau)) yield return step;
                 S5Admit(admitted, "the captures");
                 record["visualOutcome"] = ExpandedSummoningPteranodonViewPatch.DescribeView(babau.View);
@@ -135,6 +132,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                 record["camera"] = new JObject { ["position"] = SurveyVector(camera.transform.position), ["euler"] = SurveyVector(camera.transform.rotation.eulerAngles) };
                 Vector3 heldPosition = camera.transform.position; Quaternion heldRotation = camera.transform.rotation;
                 var states = new JArray(); record["states"] = states;
+                int albedoSlots = body.sharedMaterials.Count(material => material != null && materials.Contains(material));
                 if (S5BabauGains.Distinct().Count() != S5BabauGains.Length || S5BabauGains.Count(gain => Math.Abs(gain - BabauReadabilityPolicy.Gain) < 1e-4f) != 1)
                     throw new InvalidOperationException("The comparison gains must be distinct and include the shipped gain exactly once.");
                 foreach (float gain in S5BabauGains)
@@ -155,13 +153,17 @@ namespace KingmakerGunslinger.RuntimeTesting
                     }
                     foreach (Material material in materials) material.SetTexture("_MainTex", stateTexture);
                     foreach (int step in R6Wait(4)) yield return step;
+                    S5Admit(admitted, "capturing gain " + gain);
                     string name = "s5-babau-" + scene + "-gain-" + gain.ToString("0.0#", System.Globalization.CultureInfo.InvariantCulture);
                     // The rig can drift between states: record how far, then pin the
                     // held pose so every state renders from the same camera.
                     // The body renderer itself must sample this state's texture now.
-                    // Every body slot that carries the albedo now carries this state's texture.
-                    Material[] slots = body.sharedMaterials.Where(material => material != null && materials.Contains(material)).ToArray();
-                    bool bound = slots.Length > 0 && slots.All(material => ReferenceEquals(material.GetTexture("_MainTex"), stateTexture));
+                    // Every body slot showing the Babau's albedo (the shipped texture or a
+                    // gain copy, whatever material holds it) shows this state's texture, and
+                    // no albedo slot has gone missing since intake.
+                    Material[] slots = body.sharedMaterials.Where(material => material != null && material.HasProperty("_MainTex") &&
+                        (materials.Contains(material) || ReferenceEquals(material.GetTexture("_MainTex"), shipped) || temporaries.Contains(material.GetTexture("_MainTex") as Texture2D))).ToArray();
+                    bool bound = slots.Length == albedoSlots && slots.All(material => ReferenceEquals(material.GetTexture("_MainTex"), stateTexture));
                     // A renderer-level property block could draw another texture over
                     // the material's: none may set _MainTex.
                     var block = new MaterialPropertyBlock();

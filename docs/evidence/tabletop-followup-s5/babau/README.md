@@ -25,16 +25,17 @@ game's material effects drive its `_TintColor`. The giant palette refuses a non-
 run caught it: the Babau's original visual failed to attach and fell back to the
 lizardfolk donor (`donor-visual:attach-failed:InvalidOperationException`).
 
-## Native runs (both PASS on `cb1ed7d1aee1e83784d757857cbdda2167f82d12`)
+## Native runs (both PASS on `bb57e6c6cded27587210dd85276debc548f6405f`)
 
 | Scene | Session | Fixture |
 |---|---|---|
-| Dim interior (reproduction) | `20261205T082750Z-umm-0.31.1-s5-babau-1`, 107.7 s | Jamandi's mansion throne room, save-free static interior |
-| Bright control | `20261205T082938Z-umm-0.31.1-s5-babau-2`, 95.9 s | Oleg's trading post, outdoor Default fixture |
+| Dim interior (reproduction) | `20261205T092238Z-umm-0.31.1-s5-babau-1`, 107.8 s | Jamandi's mansion throne room, save-free static interior |
+| Bright control | `20261205T092426Z-umm-0.31.1-s5-babau-2`, 96.0 s | Oleg's trading post, outdoor Default fixture |
 
-- **Identities:** package `3115c793…587a1b880e`, DLL `d52ab8b0…81145d46db` (MVID
-  `dc4f13ca-…`), harness `4f6dbf3e…`.
-- **Admission:** before the cast, before placing the Babau and before the captures, no
+- **Identities:** package `fda4ed93…caa4d2f2d1`, DLL `0882036a…38225b7868` (MVID
+  `75c9d791-…`), harness `4f6dbf3e…`.
+- **Admission:** before the cast, before placing the Babau, before settling the camera and
+  before every gain's capture, no
   desktop modal and no selected ability (outdoors also native Default with no narrative
   overlay).
 - **Summon:** the one unit of the fixture caster's own cast, identified by its native
@@ -51,7 +52,9 @@ lizardfolk donor (`donor-visual:attach-failed:InvalidOperationException`).
     and its camera at its intake local pose. A missing map-area field would fail.
 
   Transaction, registry, owner saves and owner install were verified unchanged, and the
-  isolated copy was removed. Build 300 s, whole child 9 min 12 s.
+  isolated copy was removed. The Babau is not registered in the shared fixture's teardown
+  list, and every cleanup (the cast's own included) is skipped in another world. Build
+  295 s, whole child 9 min 5 s.
 
 What each run establishes:
 
@@ -69,8 +72,10 @@ What each run establishes:
   albedo is restored and the copies destroyed.
 - **Matched captures:**
   - every state renders from the held party-camera pose, re-pinned in the same frame;
-  - every body slot that carries the albedo carries that state's texture, and no property
-    block sets `_MainTex` over them (the renderer-wide block and each slot's own block);
+  - every body slot showing the Babau's albedo (the shipped texture or a gain copy, whatever
+    material holds it) shows that state's texture, the count of such slots is unchanged
+    since intake, and no property block sets `_MainTex` over them (the renderer-wide block
+    and each slot's own block);
   - every state sees the same enabled lights with the same type and colour, and every
     light's intensity, read before and after each state's renders, agrees within 1%
     (0% in both scenes);
@@ -90,8 +95,8 @@ What each run establishes:
   - A mask pixel counts only if it changes in the native frame when the body is hidden.
     That excludes scenery in front of the body and anything a global post-render callback
     (a candle halo) draws into the mask camera.
-  - **Every gain is scored on the same pixels:** those visible in all four states (1 069
-    of about 1 220 mask pixels in the dim room, 1 137 in the bright one). A gain that brightens a patch to the
+  - **Every gain is scored on the same pixels:** those visible in all four states (1 085
+    of about 1 220 mask pixels in the dim room, 1 124 in the bright one). A gain that brightens a patch to the
     background's level therefore cannot drop it from its own sample. Each state's
     own-sample figures stay in the JSON as `ownSample_*`.
   - The background is the unmasked ring in the shared body box grown by a quarter.
@@ -109,7 +114,8 @@ Earlier rounds, each stopped and corrected before this one:
 | 8 | `aa7163702` | PASS with those. The owner's correction then required summon attribution by summoner (with the ledger and zero surviving owned summons). |
 | 10 | `0da794870` | Not run: the build stopped when the shared files changed during it (a harness-side error, no game started). |
 | 11 | `b3912c374` | PASS. Before it, the third independent review required: the summon claimed only by its native summoner record (stopping an unfinished cast); scoring every gain on one pixel set; the camera's local pose; intensities checked rather than only recorded; property-block overrides; distinct gains; and a narrower test claim. |
-| 13 | `cb1ed7d1a` | This run. Before it, the fourth independent review required: admission rechecked before placement and captures (desktop modal, foreign selection); world identity before cleanup; retirement only through the ledger; a census without advancing the creation queue; isolated cast cleanup; every albedo slot bound and per-slot property blocks; the visibility claim scoped to the measured pixels; the loader test to require the texel write. |
+| 13 | `cb1ed7d1a` | PASS. Before it, the fourth independent review required: admission rechecked before placement and captures (desktop modal, foreign selection); world identity before cleanup; retirement only through the ledger; a census without advancing the creation queue; isolated cast cleanup; every albedo slot bound and per-slot property blocks; the visibility claim scoped to the measured pixels; the loader test to require the texel write. |
+| 14 | `bb57e6c6c` | This run. Before it, a confirmation review required: the cast's own cleanup inside the world guard; the Babau kept out of the shared fixture teardown; admission before the camera settle and every capture; albedo slots counted whatever material holds them; the appearance checked against the buff's own end time; the disposition scoped to the measured pixels. |
 
 ## Results (`babau-dim.json`, `babau-bright.json`)
 
@@ -117,36 +123,36 @@ On the pixels visible in all four states:
 
 | Scene | gain | body mean luma | P10 | P90 | feature spread | near-black px (< 16) | background | silhouette contrast |
 |---|---|---|---|---|---|---|---|---|
-| dim | 1.0 | 23.7 | 18.1 | 33.4 | 7.2 | 27 | 57.3 | 33.6 |
-| dim | 1.3 | 28.4 | 22.1 | 39.6 | 8.0 | 11 | 57.5 | 29.0 |
-| dim | **1.6** | **33.7** | **26.1** | **46.7** | **9.6** | **0** | 57.5 | **23.8** |
-| dim | 2.0 | 41.3 | 31.9 | 57.5 | 11.8 | 0 | 57.6 | 16.4 |
-| bright | 1.0 | 35.0 | 20.8 | 59.9 | 18.1 | 14 | 140.3 | 105.3 |
-| bright | 1.3 | 45.0 | 29.4 | 75.5 | 18.8 | 7 | 140.6 | 95.7 |
-| bright | **1.6** | **55.5** | **37.9** | **90.4** | **20.7** | **0** | 140.9 | **85.4** |
-| bright | 2.0 | 69.3 | 48.5 | 106.0 | 23.7 | 0 | 140.7 | 71.4 |
+| dim | 1.0 | 23.8 | 18.4 | 33.9 | 7.5 | 23 | 57.3 | 33.6 |
+| dim | 1.3 | 28.6 | 22.3 | 39.7 | 8.5 | 9 | 57.4 | 28.8 |
+| dim | **1.6** | **33.9** | **26.2** | **47.4** | **10.3** | **0** | 57.5 | **23.6** |
+| dim | 2.0 | 41.6 | 31.9 | 58.6 | 12.6 | 0 | 57.6 | 16.0 |
+| bright | 1.0 | 34.9 | 20.9 | 59.1 | 17.8 | 10 | 141.2 | 106.2 |
+| bright | 1.3 | 44.8 | 29.4 | 74.6 | 18.7 | 6 | 141.6 | 96.8 |
+| bright | **1.6** | **55.3** | **37.6** | **89.9** | **20.6** | **0** | 141.7 | **86.4** |
+| bright | 2.0 | 69.2 | 48.6 | 106.3 | 23.7 | 0 | 141.5 | 72.4 |
 
 **Reproduction:** in the dim interior at native gain, the Babau is a dark figure.
-Interior detail is crushed: the darkest tenth sits at luma 18, 27 of the shared pixels are
-near black, and the spread inside the body is 7.2.
+Interior detail is crushed: the darkest tenth sits at luma 18, 23 of the shared pixels are
+near black, and the spread inside the body is 7.5.
 
-**At 1.6:** none of the 1 069 shared pixels is near black (the state's own visible sample,
-1 190 of its 1 222 mask pixels, has one), and the darkest tenth lifts from 18 to 26.
-Interior spread rises 34% on the shared pixels (7.2 → 9.6). Each state's own sample showed
-a larger rise (8.2 → 11.7), because it also gained or lost pixels near the background's
+**At 1.6:** none of the 1 085 shared pixels is near black (the state's own visible sample,
+1 180 of its 1 218 mask pixels, has one), and the darkest tenth lifts from 18 to 26.
+Interior spread rises 37% on the shared pixels (7.5 → 10.3). Each state's own sample showed
+a similar rise (8.2 → 11.2), because it also gained or lost pixels near the background's
 level. These figures cover the measured pixels only: a patch that closes to within two
 luma levels of the floor in any state leaves the shared set, so a silhouette lost into the
 floor would not show here (the contrast column and the stills are the check on that). In
 this room the body is darker than the floor around it, so lifting it narrows the
-silhouette contrast (33.6 → 23.8). The body stays clearly separated from the floor (34
-against 57). At 2.0 it begins to close on the background (contrast 16.4). The bright
-control shows the same lift with contrast still large (85).
+silhouette contrast (33.6 → 23.6). The body stays clearly separated from the floor (34
+against 57). At 2.0 it begins to close on the background (contrast 16.0). The bright
+control shows the same lift with contrast still large (86).
 
 ## Disposition
 
 | Creature | Recommendation |
 |---|---|
-| Babau | **improved**. Near-black areas disappear and the darkest tenth lifts in the reproduced dim interior with the palette preserved. Interior spread rises 34% on matched pixels, and silhouette contrast narrows from 34 to 24 against a lighter floor. The bright control stays well separated, and global lighting is untouched. Aesthetic approval of the 1.6 strength is the owner's. The 1.3 and 2.0 alternates are measured beside it. |
+| Babau | **improved**. On the pixels measured in all four states, near-black pixels fall from 23 to 0 (one remains in the 1.6 state's own sample) and the darkest tenth lifts in the reproduced dim interior with the palette preserved. Interior spread rises 37% on those pixels, and silhouette contrast narrows from 34 to 24 against a lighter floor. The bright control stays well separated, and global lighting is untouched. Aesthetic approval of the 1.6 strength is the owner's. The 1.3 and 2.0 alternates are measured beside it. |
 
 ## Stills
 
@@ -158,7 +164,7 @@ control shows the same lift with contrast still large (85).
 
 ## Checks
 
-- Focused gate on the producer commit `cb1ed7d1a` itself: 16/16
+- Focused gate on the producer commit `bb57e6c6c` itself: 16/16
   (`babau-readability;sprint32-native-admission;sna-naming-scale;sprint36-;tabletop-s5`).
   It includes:
   - the shipped-PNG no-clip proof;
