@@ -46,7 +46,8 @@ def decode(path):
 
 def main():
     w, h, bpp, px = decode(sys.argv[1])
-    gains = [float(g) for g in sys.argv[2:]] or [1.3, 1.6, 2.0]
+    # The runtime gain is a C# float: round each gain to float32 as it does.
+    gains = [struct.unpack('<f', struct.pack('<f', float(g)))[0] for g in sys.argv[2:]] or [1.3, 1.6, 2.0]
     n = w * h
     mx = sorted(max(px[i * bpp], px[i * bpp + 1], px[i * bpp + 2]) for i in range(n))
     luma = sum(.2126 * px[i * bpp] + .7152 * px[i * bpp + 1] + .0722 * px[i * bpp + 2] for i in range(n)) / n / 255

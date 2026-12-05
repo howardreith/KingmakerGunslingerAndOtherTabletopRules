@@ -1,6 +1,6 @@
 {
   "phase": "tabletop-s5-babau-bright",
-  "runId": "lc-20261205T040332Z-umm-0.31.1-s5-babau-2-01-s5",
+  "runId": "lc-20261205T044504Z-umm-0.31.1-s5-babau-2-01-s5",
   "scene": "bright",
   "area": "OlegsTradingPost",
   "productGain": 1.6,
@@ -9,8 +9,8 @@
     "borrowed": false,
     "granted": true,
     "ability": "KMG_Summoning_Ability_SM_Tier5_Babau_One",
-    "castUtc": "2026-12-05T04:04:52.8676155Z",
-    "castGameSeconds": 43200.683,
+    "castUtc": "2026-12-05T04:46:26.7572353Z",
+    "castGameSeconds": 43200.672,
     "restored": true,
     "commandResult": "Success",
     "commandFinished": true,
@@ -60,21 +60,22 @@
   },
   "camera": {
     "position": [
-      44.68519,
-      20.1947327,
-      44.9015427
+      44.6851578,
+      20.19474,
+      44.9015579
     ],
     "euler": [
-      42.9882431,
-      224.999985,
-      0.0
+      42.9882469,
+      225.000015,
+      1.167165E-06
     ]
   },
   "states": [
     {
       "image": "s5-babau-bright-gain-1.0.jpg",
       "bodyPixels": 1212,
-      "maskVisibleShare": 0.9992,
+      "visibleBodyPixels": 1210,
+      "maskVisibleShare": 0.9983,
       "inFrame": true,
       "box": [
         618,
@@ -82,21 +83,22 @@
         659,
         427
       ],
-      "bodyMeanLuma": 36.48,
-      "bodyLumaP10": 20.76,
-      "bodyLumaP90": 63.51,
-      "bodyLumaSpread": 19.68,
-      "backgroundMeanLuma": 140.05,
-      "silhouetteContrast": 103.57,
-      "bodyPixelsNearBlack": 21,
+      "bodyMeanLuma": 36.23,
+      "bodyLumaP10": 20.9,
+      "bodyLumaP90": 63.21,
+      "bodyLumaSpread": 18.91,
+      "backgroundMeanLuma": 140.16,
+      "silhouetteContrast": 103.93,
+      "bodyPixelsNearBlack": 16,
       "gain": 1.0,
       "shipped": false,
-      "cameraDriftMetres": 0.00013,
+      "cameraDriftMetres": 5E-05,
       "cameraDriftDegrees": 0.0,
       "cameraHeld": true,
+      "rendererBound": true,
       "lights": [
         {
-          "id": 1295376,
+          "id": 1294256,
           "name": "Directional Light",
           "type": "Directional",
           "intensity": 2.0,
@@ -111,30 +113,32 @@
     },
     {
       "image": "s5-babau-bright-gain-1.3.jpg",
-      "bodyPixels": 1227,
-      "maskVisibleShare": 0.9927,
+      "bodyPixels": 1225,
+      "visibleBodyPixels": 1219,
+      "maskVisibleShare": 0.9951,
       "inFrame": true,
       "box": [
         618,
         356,
         659,
-        429
+        428
       ],
-      "bodyMeanLuma": 47.42,
-      "bodyLumaP10": 29.67,
-      "bodyLumaP90": 82.86,
-      "bodyLumaSpread": 20.85,
-      "backgroundMeanLuma": 140.6,
-      "silhouetteContrast": 93.18,
-      "bodyPixelsNearBlack": 3,
+      "bodyMeanLuma": 47.08,
+      "bodyLumaP10": 29.53,
+      "bodyLumaP90": 81.09,
+      "bodyLumaSpread": 20.68,
+      "backgroundMeanLuma": 140.58,
+      "silhouetteContrast": 93.49,
+      "bodyPixelsNearBlack": 6,
       "gain": 1.3,
       "shipped": false,
-      "cameraDriftMetres": 9E-05,
+      "cameraDriftMetres": 5E-05,
       "cameraDriftDegrees": 0.0,
       "cameraHeld": true,
+      "rendererBound": true,
       "lights": [
         {
-          "id": 1295376,
+          "id": 1294256,
           "name": "Directional Light",
           "type": "Directional",
           "intensity": 2.0,
@@ -149,30 +153,32 @@
     },
     {
       "image": "s5-babau-bright-gain-1.6.jpg",
-      "bodyPixels": 1224,
-      "maskVisibleShare": 0.9951,
+      "bodyPixels": 1225,
+      "visibleBodyPixels": 1213,
+      "maskVisibleShare": 0.9902,
       "inFrame": true,
       "box": [
         618,
         356,
         659,
-        428
+        430
       ],
-      "bodyMeanLuma": 57.59,
-      "bodyLumaP10": 37.96,
-      "bodyLumaP90": 94.67,
-      "bodyLumaSpread": 22.33,
-      "backgroundMeanLuma": 140.57,
-      "silhouetteContrast": 82.98,
+      "bodyMeanLuma": 57.28,
+      "bodyLumaP10": 37.88,
+      "bodyLumaP90": 93.25,
+      "bodyLumaSpread": 22.14,
+      "backgroundMeanLuma": 140.72,
+      "silhouetteContrast": 83.44,
       "bodyPixelsNearBlack": 0,
       "gain": 1.6,
       "shipped": true,
-      "cameraDriftMetres": 5E-05,
+      "cameraDriftMetres": 3E-05,
       "cameraDriftDegrees": 0.0,
       "cameraHeld": true,
+      "rendererBound": true,
       "lights": [
         {
-          "id": 1295376,
+          "id": 1294256,
           "name": "Directional Light",
           "type": "Directional",
           "intensity": 2.0,
@@ -187,8 +193,9 @@
     },
     {
       "image": "s5-babau-bright-gain-2.0.jpg",
-      "bodyPixels": 1220,
-      "maskVisibleShare": 0.9943,
+      "bodyPixels": 1222,
+      "visibleBodyPixels": 1214,
+      "maskVisibleShare": 0.9935,
       "inFrame": true,
       "box": [
         618,
@@ -196,21 +203,22 @@
         659,
         429
       ],
-      "bodyMeanLuma": 71.15,
-      "bodyLumaP10": 48.81,
-      "bodyLumaP90": 109.97,
-      "bodyLumaSpread": 25.27,
-      "backgroundMeanLuma": 140.88,
-      "silhouetteContrast": 69.73,
+      "bodyMeanLuma": 70.76,
+      "bodyLumaP10": 48.87,
+      "bodyLumaP90": 108.66,
+      "bodyLumaSpread": 25.15,
+      "backgroundMeanLuma": 140.92,
+      "silhouetteContrast": 70.15,
       "bodyPixelsNearBlack": 0,
       "gain": 2.0,
       "shipped": false,
-      "cameraDriftMetres": 5E-05,
+      "cameraDriftMetres": 2E-05,
       "cameraDriftDegrees": 0.0,
       "cameraHeld": true,
+      "rendererBound": true,
       "lights": [
         {
-          "id": 1295376,
+          "id": 1294256,
           "name": "Directional Light",
           "type": "Directional",
           "intensity": 2.0,
@@ -233,6 +241,18 @@
       0.8457,
       1.0
     ],
+    "ambientEquator": [
+      0.9096,
+      0.9118,
+      0.7576,
+      1.0
+    ],
+    "ambientGround": [
+      0.5809,
+      0.5379,
+      0.3801,
+      1.0
+    ],
     "ambientIntensity": 1.0,
     "fog": true,
     "fogColor": [
@@ -241,9 +261,13 @@
       0.5588,
       1.0
     ],
+    "fogMode": "Linear",
+    "fogDensity": 0.01,
+    "fogStart": 38.0,
+    "fogEnd": 75.0,
     "lights": [
       {
-        "id": 1295376,
+        "id": 1294256,
         "name": "Directional Light",
         "type": "Directional",
         "intensity": 2.0,
@@ -255,10 +279,10 @@
         ]
       },
       {
-        "id": 1295384,
+        "id": 1294264,
         "name": "Light on fireplace",
         "type": "Point",
-        "intensity": 2.6761,
+        "intensity": 2.7248,
         "color": [
           1.0,
           0.5998,
@@ -276,6 +300,18 @@
       0.8457,
       1.0
     ],
+    "ambientEquator": [
+      0.9096,
+      0.9118,
+      0.7576,
+      1.0
+    ],
+    "ambientGround": [
+      0.5809,
+      0.5379,
+      0.3801,
+      1.0
+    ],
     "ambientIntensity": 1.0,
     "fog": true,
     "fogColor": [
@@ -284,9 +320,13 @@
       0.5588,
       1.0
     ],
+    "fogMode": "Linear",
+    "fogDensity": 0.01,
+    "fogStart": 38.0,
+    "fogEnd": 75.0,
     "lights": [
       {
-        "id": -221344,
+        "id": -221336,
         "name": "HitPoint light (2)",
         "type": "Point",
         "intensity": 0.0,
@@ -298,7 +338,7 @@
         ]
       },
       {
-        "id": 1295376,
+        "id": 1294256,
         "name": "Directional Light",
         "type": "Directional",
         "intensity": 2.0,
@@ -318,10 +358,10 @@
     "addedLitLights": 0,
     "removedLights": [
       {
-        "id": 1295384,
+        "id": 1294264,
         "name": "Light on fireplace",
         "type": "Point",
-        "intensity": 2.6761,
+        "intensity": 2.7248,
         "color": [
           1.0,
           0.5998,
@@ -332,7 +372,7 @@
     ],
     "addedLights": [
       {
-        "id": -221344,
+        "id": -221336,
         "name": "HitPoint light (2)",
         "type": "Point",
         "intensity": 0.0,
