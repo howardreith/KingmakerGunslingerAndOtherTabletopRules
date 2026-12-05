@@ -37,6 +37,7 @@
   <ItemGroup>
     <Compile Include="InfernalRules34Tests.cs" />
     <Compile Include="KytonDaylightOwnershipTests.cs" />
+    <Compile Include="TabletopS6MeasuresTests.cs" />
     <Compile Include="InfernalRules35Tests.cs" />
     <Compile Include="InfernalAdjacentRoutineVerdict35Tests.cs" />
     <Compile Include="SummonReach4Tests.cs" />
@@ -634,6 +635,7 @@
     <Compile Include="..\..\tools\LoaderCompatHarness\DeadeyeRearmObservation.cs"><Link>LoaderCompatHarness\DeadeyeRearmObservation.cs</Link></Compile>
     <Compile Include="..\..\tools\LoaderCompatHarness\TrumpetCueVerdict.cs"><Link>LoaderCompatHarness\TrumpetCueVerdict.cs</Link></Compile>
     <Compile Include="..\..\tools\LoaderCompatHarness\GhaeleAttribution.cs"><Link>LoaderCompatHarness\GhaeleAttribution.cs</Link></Compile>
+    <Compile Include="..\..\tools\LoaderCompatHarness\TabletopS6Measures.cs"><Link>LoaderCompatHarness\TabletopS6Measures.cs</Link></Compile>
     <Compile Include="WeaponFindabilityTests.cs" />
     <Compile Include="..\..\src\KingmakerGunslinger\RuntimeTesting\HeirloomNodachiIconObservation.cs"><Link>RuntimeTesting\HeirloomNodachiIconObservation.cs</Link></Compile>
     <Compile Include="..\..\src\KingmakerGunslinger\RuntimeTesting\WeaponFindabilitySaveContract.cs"><Link>RuntimeTesting\WeaponFindabilitySaveContract.cs</Link></Compile>

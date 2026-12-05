@@ -1,0 +1,147 @@
+# Tabletop follow-up Sprint 6: integrated qualification (VER-03)
+
+Scope: VER-03 from the [remediation register](../planning/GUNSLINGER-REMEDIATION-STATUS.md) and Sprint 6
+of the November 28 Tabletop Remaining Work Mission. This record qualifies the release players
+received, v0.0.203, against a risk-selected matrix. The matrix, its thresholds and its
+omissions were committed before any result in this record was produced (see
+[Pre-registration](#pre-registration)).
+
+## 1. Starting point: the published release
+
+The published assets were downloaded from GitHub and measured offline
+(`Measure-ReleaseIdentity.ps1` in the lab;
+[release-identity.json](evidence/tabletop-followup-s6/release-identity.json)).
+
+| | v0.0.203 (candidate) | v0.0.202 (prior stable, comparison) |
+|---|---|---|
+| Tag → commit | `v0.0.203` → `a2f332b9e11af7ae9b951cf4cf11ac13a15be31d` (merge of release PR #263) | `v0.0.202` → `865000868bb76ccd6275e271b05988524db596e9` |
+| Asset | `KingmakerGunslinger-0.0.203-tabletop-followup-s5.zip` | `KingmakerGunslinger-0.0.202-turn-undead-ui.zip` |
+| ZIP SHA-256 (measured = `SHA256SUMS.txt` = release manifest) | `159de9a0152828db0dfbf0b8adbba410116afa927e982b4df674c6d1ba4372bd` | `22fde7c0fc8ba4fc7c152634c4f006935b06c28092453a9c846ec77b2d947a34` |
+| Packaged DLL SHA-256 (measured = manifest) | `5a393c764300a6100f36ef09b4224817435355c2dd24dc87f78449616176d32d` | `b63d3e9efe8835fc866f21a6fddc6e88ea2616c894e7a362e8e00d7e7e86980a` |
+| DLL MVID / embedded source stamp | `36e3b5f3-3125-478b-8169-4ddba686b227` / `a2f332b9e` | `47542fab-4525-4b47-9ee7-6e5a1782b825` / `865000868` |
+| `Info.json` version | 0.0.203 | 0.0.202 |
+
+- **The accepted Sprint 5 source is in the release:** the tag commit's first parent is the #262
+  merge `56e71652b`, whose second parent is the owner-accepted head `7dcdf720e` (same tree), and
+  the release seal `tools/validate_tabletop_followup_s5_release203.py` pins the 16 product paths
+  to the verified composition `3ad1bf465`.
+- **Later master commits:** at the start of Sprint 6 master was the tag commit itself. Any later
+  documentation-only master commit is listed separately in [section 6](#6-results), not as
+  release content.
+- **Admission of public bytes:** both identities are added to `scripts/historical-release-records.json`,
+  so the guarded loader-compat runner admits these exact ZIPs through its supported
+  `-HistoricalReleaseControl` route (package hash, tag commit, DLL hash, MVID and source stamp
+  all checked before staging). No development package is needed for any scenario below: the
+  instrumentation lives in the test-only harness, which runs unchanged against either release.
+- **Carried forward:** the owner's Sprint 5 decisions of 2026-12-05 (Salamander trail and fold
+  accepted with the documented clipping; Viper and Constrictor rigs, chest-wing presentation and
+  crowd hover retained; Babau gain 1.6 accepted). Nothing here reopens them.
+
+## 2. What changed since v0.0.198
+
+Product source outside the runtime test runner, per release (`git diff` on product paths):
+
+| Release | Product change | Risk it carries |
+|---|---|---|
+| v0.0.199 (#230) | Turn Undead feat and channel actions; two icons; 11 appended blueprints; feature-module settings store and UI | Startup, settings persistence across restarts, Call of the Wild channel submenus |
+| v0.0.200 (#244, #239) | Turn Undead acquired-channel providers; settings-store newer-schema refusal (POL-03); Favored Class revelation level | Provider interaction (Call of the Wild, other mods), settings file handling |
+| v0.0.201 (#253) | Six buff icons; Kyton, Lillend and Bearded Devil model refinements | Summon presentation, asset loading |
+| v0.0.202 (#256) | Turn Undead titles, tooltips and cast-name suppression | Text only |
+| v0.0.203 (#262) | Salamander trailing coil and fold (per-instance, per-frame presentation); Babau albedo gain (once, at asset load) | Per-frame cost, object lifetime across summon/despawn, presentation re-attachment after a load |
+
+Turn Undead, the S4 models and the S4 icons were qualified natively on their own development
+builds in their sprints, and v0.0.202's text change on its own guarded sessions. The new risk
+that no earlier sprint measured is v0.0.203's per-instance, per-frame Salamander presentation:
+its cost, its cleanup across repeated summons, and its behaviour across a save and a fresh load.
+That is where most new validation goes.
+
+## 3. Matrix
+
+Every native scenario runs in a disposable copy of the lab game (`game-copies/loader-compat`,
+Kingmaker 2.1.7b) through `Invoke-LoaderCompatSession.ps1`, with the published ZIP admitted by
+`-HistoricalReleaseControl` and the Sprint 6 harness built from this branch. Each session is
+one guarded transaction whose completion verifies the owner's saves, the owner's installation and
+the registry key unchanged. Three isolated copies are used (performance; lifecycle; release smoke,
+which saves a module setting) and each is removed only after its sessions verified restoration.
+
+| ID | Scenario | Regression it could detect | Fixture | Loader / providers | Bytes | Comparison | Observable | Pass threshold | Why selected |
+|---|---|---|---|---|---|---|---|---|---|
+| Q1 | Published release identity | A wrong, corrupt or unsealed public asset | Offline | — | Public v0.0.203 and v0.0.202 ZIPs | Release manifest and `SHA256SUMS.txt` | ZIP and DLL hashes, MVID, stamp, tag commit, #262 ancestry | Every identity equal; accepted head an ancestor | The owner's prerequisite for qualification |
+| Q2 | Release smoke: existing `alone.json` | Startup, module settings across real restarts, firearm state through save and fresh-process load, the product's own creation, level-up, reload, full-attack and public summon-route scenarios | Main menu and `KMCS_AFTER_NORMAL_012_MODONLY` | UMM 0.31.1 (pinned floor), product alone | Public v0.0.203 | Public v0.0.202, run only if v0.0.203 fails a launch (to classify the failure as pre-existing or new) | Every launch's harness and product verdicts | Every launch PASS | Reuses the pinned candidate-alone session on the bytes players received; covers the v0.0.199–v0.0.200 settings-store and startup changes |
+| Q3 | Summon lifecycle through save and fresh-process load: `tabletop-s6-life.json` | Lost summoner record or lifetime on load; presentation that fails to re-attach after a load; early, late or missing expiry; product cleanup that removes an independent unit or effect; leaked Salamander view resources | `KMCS_AFTER_NORMAL_012_MODONLY` (one-member party) | UMM 0.31.1, product alone | Public v0.0.203 | Public v0.0.202 (same session) | Probe readbacks: summoner, `SummonedUnitBuff` remaining, product components, removal time, independent Salamander and buff, product-owned Salamander meshes | No probe problem: summoner kept; lifetime kept; Salamander presentation attached before the save and after the load; each removal within [end − 1 s, end + 15 s] of its native lifetime end; the Babau present at the Salamander's expiry; the unsummoned same-blueprint Salamander, its presentation and the main character's buff present after both expiries; exactly one product Salamander mesh (the survivor's) after both | The cumulative change touching persistence is the Salamander presentation re-attaching on load; Salamander and Babau are both v0.0.203 creatures |
+| Q4 | Q3 beside providers: `tabletop-s6-life-stack.json` | A provider or the newest loader breaking the summon lifecycle or its presentation | As Q3 | **UMM 0.33.0 (owner profile, Harmony 2.3.6)** with Call of the Wild 1.14.4c-2.1, CraftMagicItems 2.1.0, KingmakerBugfixes 1.3.3, RacesUnleashed 1.0.11 (the reporter-shaped stack this lab pins in `spear-bootstrap-reporter-stack.json`) | Public v0.0.203 | Q3 (floor loader, product alone) | As Q3 | As Q3, plus every provider active and loaded without error | Brackets the supported loader range (0.31.1 floor, 0.33.0 newest) and adds the providers that touch summons (CotW summon spells, RacesUnleashed summon rows, Bugfixes rules) |
+| Q5 | Presentation cost, moving group: `tabletop-s6-cost.json` route | A per-frame cost or command delay added by the Salamander trail | `KMCS_AFTER_NORMAL_012_MODONLY` | UMM 0.31.1, product alone | Public v0.0.203 | Public v0.0.202 (prior stable), same harness bytes | Per frame: unscaled frame time while eight Salamanders stand (idle) and move as a group (moving), fixed camera, caps lifted; per unit per leg: first motion after the command | See [thresholds](#4-performance-thresholds) | The new per-frame presentation work |
+| Q6 | Presentation cost, accumulation: `tabletop-s6-cost.json` cycles | Objects or memory that accumulate across repeated summon and despawn | As Q5 | As Q5 | Public v0.0.203 | Public v0.0.202 | Census before the first cycle and after each of ten despawns: units, product-owned Salamander objects, GameObject, Mesh, Material, Texture2D and AnimationClip counts, product components, managed heap | See [thresholds](#4-performance-thresholds) | Per-instance owned meshes, textures, materials and animation sets |
+| Q7 | Complete domain suite and complete harness compilation | A regression any registered test catches; a harness that does not compile against the game references | Offline | — | The final composition of both Sprint 6 PRs | v0.0.203 suite (3,299/3,299) | Test results; compiler exit and DLL hash | Every registered test passes; the harness compiles | The owner's required combined verification |
+| Q8 | Lab restoration | A session that leaves the owner's saves, installation, registry or lab state changed | Every native session | — | — | — | Session summary fields; copy-removal receipts; no retained journal or lock | `transactionSucceeded`, `registryRestored`, `ownerSavesUnchanged`, `ownerInstallUnchanged` all true, nothing retained, each copy removed | Required for every guarded run |
+
+**Creatures exercised natively:** the product Salamander (Q3–Q6) and Babau (Q3, Q4), plus the
+summons `alone.json`'s own public summon-route scenario selects (Q2). **Broader roster from
+source:** the complete domain suite (Q7) carries the registered-roster, publication and
+presentation-policy tests for the summon catalog; that is source evidence, not native observation.
+
+### Material omissions
+
+| Omitted | Reason |
+|---|---|
+| Native runs of the whole summon roster | No roster-wide product change since v0.0.198. The creatures changed in Sprints 4 and 5 were observed natively in their sprints on their own development builds; the suite covers the roster from source. |
+| Turn Undead native rerun | Turn Undead source is unchanged since v0.0.202, whose guarded sessions (PR #256) covered it with Call of the Wild; v0.0.203's seal pins 16 product paths, none in Turn Undead. |
+| Firearm and deed routes beyond Q2 | No firearm or deed product source changed since v0.0.198. Q2 keeps the firearm save and reload and the paper-cartridge scenarios as a smoke. |
+| UMM 0.32.4 | Between the floor (Q2, Q3, Q5, Q6) and the newest loader (Q4). |
+| The owner's full twelve-mod stack | The reporter-shaped four-mod stack is the pinned stack proven to load this fixture and summon in it; the twelve-mod stack has only main-menu censuses in this lab. The four providers it carries are the ones that touch summons. |
+| Turn-based mode, gamepad | No cumulative change touches either route except Turn Undead's menus, qualified in their sprint. |
+| Outdoor or bright fixtures for cost | Q5 and Q6 compare two builds under matched conditions; one fixture suffices for a relative cost. Absolute frame rates are reported, not judged. |
+| Babau frame cost | The gain is applied once to the decoded albedo at asset load; no per-frame or per-instance work exists to measure. Q3 and Q4 read the Babau's product texture before and after a load. |
+| The historical v0.0.198 public-package smoke | A separate delivery check recorded in the register; this release smoke (Q2) is a new check of v0.0.203 and does not stand in for it. |
+| Live installation | Outside the owner's authorization. |
+
+## 4. Performance thresholds
+
+Fixed before any baseline run. Per launch, each timing metric is the mean of its three repeats.
+
+- **Order:** baseline B (public v0.0.202, three fresh processes) → numeric thresholds committed →
+  candidate C (public v0.0.203, three fresh processes) → baseline repeat B2 (public v0.0.202,
+  three fresh processes), all in the same isolated copy, the same harness bytes and the same
+  runtime settings.
+- **Timing metrics:** moving-frame median and p95 (ms), idle-frame median (ms), first-motion
+  median (ms) and first-motion median (frames).
+- **Stable baseline:** for every timing metric, (max − min) / mean over B's three launches is at
+  most 15%. Otherwise one more baseline session is run and both are pooled before thresholds are
+  set.
+- **Tolerance:** Δ = max(2 × (max − min of B's three launch values), floor), with floors 0.1 ms
+  for frame times, 5 ms for first-motion time and 1 frame for first-motion frames (the timer and
+  frame quanta).
+- **Pass:** for every timing metric, mean(C) ≤ mean(B) + Δ.
+- **Drift check:** if |mean(B2) − mean(B)| > Δ for any timing metric, the comparison is
+  inconclusive and is repeated rather than judged.
+- **Accumulation (Q6), per launch, cycles indexed 0–9 (cycle 0 is warm-up):**
+  - product-owned Salamander objects (`KMG_SalamanderHuman_*`) are zero after every despawn, and
+    units return to the count before the first cycle: exact, both builds;
+  - growth from cycle 1 to cycle 9 of each counted object type is at most max(B growth) +
+    max(2 × range of B growth, 10 objects);
+  - growth of the managed heap over the same cycles is at most max(B growth) + max(2 × range of B
+    growth, 1 MiB).
+
+## 5. Procedure and attribution
+
+- **Harness:** `tools/LoaderCompatHarness/TabletopS6Probes.cs` (`kmgS6Lifecycle`,
+  `kmgS6PresentationCost`) with game-free rules in `TabletopS6Measures.cs` (domain tests
+  `tabletop-s6-measures.*`). The probes cast the product's published SM V summons as native
+  `UnitUseAbility` commands, save through `Game.SaveGame`, and let native lifetimes expire. Their
+  disclosed conveniences: caster levels set for the cast only (6 and 20 for the lifecycle, 20
+  and 2 for cost), summon brains off for commanded motion, units woken, a fixed camera, frame
+  caps lifted during measurement and restored.
+- **Attribution:** every native observation names its session id, the admitted ZIP and DLL, the
+  loader profile and the harness DLL hash. Observations on v0.0.203 bytes are not reused for
+  v0.0.202 or the reverse; Sprint 4 and 5 observations keep their original development-build
+  attribution.
+- **Shared lab:** runs happen only in windows agreed with the peer session that shares the lab.
+
+## 6. Results
+
+Pending: filled after the runs, below this line, without changing anything above.
+
+## Pre-registration
+
+Sections 1–5 were committed before any Sprint 6 native session ran. Numeric thresholds for
+Q5 and Q6 are added after the baseline and before the candidate, in a separate commit.
