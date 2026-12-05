@@ -8,6 +8,18 @@ separate v0.0.198 published-byte smoke.
 The notes below include historical incident and version-specific verification limits. Use the register to
 trace superseding repairs and to distinguish development evidence from release delivery.
 
+- Tabletop follow-up Sprints 4 and 5 (released in v0.0.201 and v0.0.203; owner packets
+  `docs/TABLETOP-S4-FINAL-OWNER-PACKET.md` and `docs/TABLETOP-S5-FINAL-OWNER-PACKET.md`; closeout audit
+  `docs/TABLETOP-S6-CLOSEOUT.md`).
+  - The summoned Salamander's tail-slap whip drives its coil below the ground for a few frames, and the game's
+    longer attack variant dips two coil points below the ground again for about 21 frames. The owner accepted both.
+  - The Viper and Constrictor keep their rigid coils (up to about 3 and 4 cm into the ground); the Vrock, Nalfeshnee,
+    Bone Devil and Shadow Demon keep rigid chest wings. Both were retained by owner decision.
+  - Where a large summoned demon's body covers a hidden enemy, the cursor resolves to the enemy (unchanged
+    behaviour, retained by owner decision).
+  - The six Sprint 4 buff icons and the Lillend, Bearded Devil and Kyton model versions are technical outcomes whose
+    aesthetic approval the owner has not yet given.
+
 - Sprint 7 presentation and audio (PR #219, integrated into master through PR #231; released in v0.0.198; records
   `docs/GUNSLINGER-SPRINT7-RECORD.md` and `docs/missions/sprint7/integration/`).
   - The Ghaele's body shows a native coloured dissolve band that loops about every 5 seconds. It is native to the

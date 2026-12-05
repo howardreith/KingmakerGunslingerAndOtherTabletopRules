@@ -1,0 +1,105 @@
+# Tabletop follow-up Sprint 6: closeout audit ("Are we done?")
+
+Scope: a disposition audit of the [remediation register](../planning/GUNSLINGER-REMEDIATION-STATUS.md)
+for the Tabletop Remaining Work Mission of November 28: the 50 original epic records, the 12
+additive findings and the 22 DEF-02 buff identities, 84 records in all. Each record was read
+against its existing evidence and owner decision; accepted evidence is reused with its original
+scope. New validation was spent only where a changed risk or a gap could change the closeout
+recommendation: the release players received, v0.0.203, qualified under VER-03 in
+[TABLETOP-S6-QUALIFICATION.md](TABLETOP-S6-QUALIFICATION.md).
+
+## 1. Count
+
+| Group | Records | Closed for their recorded scope | Remaining |
+|---|---|---|---|
+| Original epic records | 50 | VER03_CLOSED_COUNT | VER03_REMAINING_COUNT |
+| Additive findings (NEW-01–12) | 12 | 5 (NEW-01, 02, 03, 06, 12) | 7 (NEW-04, 05, 07, 08, 09, 10, 11) |
+| DEF-02 buff identities (BUFF-01–22) | 22 | 22 | 0 (per-identity evidence limits retained) |
+
+"Closed" means a released repair, corrected diagnostic, demonstrated invariant, intentional
+policy, accepted limitation or owner-accepted presentation, each for the scope its record
+states. It does not mean every hypothetical variant was observed. "Remaining" means an owner
+decision, a blocked historical input or an open evidence question is still recorded.
+
+## 2. Remaining items
+
+No remaining item is a known current defect with a reproduction. They fall into three kinds.
+
+### 2.1 Owner decisions on current behaviour (Sprints 2–4)
+
+Each describes released behaviour that works as built; the open question is whether it should
+change. The [Sprint 2 packet](TABLETOP-S2-FIREARM-DECISIONS.md) and the
+[Sprint 4 owner packet](TABLETOP-S4-FINAL-OWNER-PACKET.md) hold the options and recommendations.
+
+| ID | What a player could encounter | What the evidence establishes | What would close or reopen it |
+|---|---|---|---|
+| NEW-05 Deadeye rearming | Pressing Deadeye while already armed spends another grit and only refreshes the six-second window. | A second registered command spent one grit and replaced the live state; the next musket shot consumed the replacement with no extra debit; at zero grit the order failed without changing the state (Sprint 2, development build). | An owner choice among the three options (recommendation: unavailable while armed). Until then the current behaviour stands. |
+| NEW-07 Distance convention | A musket or blunderbuss shot the game lets you take near the edge of the first range increment can still use ordinary AC; large targets show it most. | Command acquisition uses edge distance and the firearm AC rule uses centre distance; observed at 42 ft musket, 13 ft blunderbuss and a 51.5 ft Huge/Colossal case (Sprint 2). | An owner choice of convention and its consumers (recommendation: edge distance for firearm penetration and both deeds). |
+| NEW-08 Steady Aim with Deadeye | Arming both can spend Deadeye's grit on a shot where Deadeye adds no AC benefit; both states are consumed. | Observed at 38, 42 and 51.5 ft with controls (Sprint 2). The flat one-grit price (POL-02) is separately accepted. | An owner choice (recommendation: keep pricing and single-shot consumption; explain the overlap). |
+| NEW-09 Projectile origin | A native-looking bolt flies from the shooter's palm, visibly detached from the pistol muzzle (1.81 m in the capture; 0.74 m on the musket). | The released firearm-only renderer suppression does not suppress it; a native crossbow uses the same palm origin (Sprint 2). | An owner choice: restore suppression (recommended), keep the look, or show a muzzle-aligned projectile. |
+| DEF-01 follow-up: grit indicators | Steady Aim shows the shared grit indicator though it spends none; other requirement-only deeds show none. | Sprint 2 confirmed no debit from Steady Aim and one from Deadeye. | An owner consistency choice from the Sprint 2 packet. |
+| NEW-10 Powerful Change and replacement books | The three Brown-Fur combined Arcanist archetypes work; a class-granted replacement-book spell (Reduce Person) is not enhanced by Powerful Change. | Native levels 1–9 on Favored Class 1.3.1 and CotW 1.14.4c-2.1; canonical Bull's Strength enhanced, replacement-book Reduce Person not (Sprint 3). | An owner decision on eligibility. Reopen progression only on a conflicting or duplicate grant. |
+| NEW-04 Six buff icons | The six icons are the provisional Sprint 4 assignments. | Native portrait slots and tooltips, cold load with modules off, restoration (Sprint 4, with the accepted A4 historical exception). | Owner aesthetic approval or replacement of any of the six. |
+| VIS-09 Lillend, Bearded Devil, Kyton aesthetics | The Lillend's wing contour, the Bearded Devil's glaive lift while walking and the Kyton's face are the Sprint 4 technical versions. | Matched captures and technical checks on their Sprint 4 builds; ant stance retention accepted. | Owner aesthetic approval or a new visual request (new scope). |
+
+### 2.2 Blocked historical inputs
+
+These keep their exact acquisition requirements. A new reproduction can establish a current
+defect; it cannot establish a historical cause.
+
+| ID | What a player could encounter now | What the evidence establishes | Exact input that would reopen it |
+|---|---|---|---|
+| REP-05 Tenebrous saves stalled | Nothing current is known; the incident concerned two specific historical saves. | The affected v0.0.88 save and a marker-free control both stalled before the after-load callback; no matching inputs were found on DATA. | Quick_6.zks (489,715 B, B4D6D093…) and Quick_5.zks (644,034 B, 980821EB…), the 20260820 run directories, the mod stack, DLC and loader. |
+| REP-06 Buff restoration area-load incident | Nothing current is known. | The null-FX attribution was withdrawn; a null blueprint remains a hypothesis. | The original 2,680,892-byte output_log.txt with the previous log or crash folder, the save, package hash and machine. An equivalent reproduction is labelled separately. |
+| LIM-02 Old summons keep old state | A summon saved under an old version keeps its earlier AI or marker until it expires: Earth Elemental preference, Griffon duplicate Charge, an inert Bebelith marker. | Source ownership inference and 2/2 current-build marker diagnostics; retention until expiry accepted. | An admitted Earth v0.0.101–v0.0.181, Griffon v0.0.161–v0.0.179 or Bebelith pre-v0.0.182 save, or a new current defect; verify the exact legacy state before any mutation. |
+| REP-04 October Ghaele incident | The Ghaele's looping band is native and harmless (accepted). | The band is native to the body; no surface loss or shortened lifetime in admitted observations. | The October run's original evidence, or a matched current surface-loss or lifetime reproduction. |
+| REP-01 / NEW-12 original 43-mod stack | Both repairs are released; the reporter confirmed tooltip recovery. | Controlled startup, publication, tooltip and weight routes, including published v0.0.194 with Bag of Tricks and CotW. | The exact original stack, save and logs, or a current complete stack reproducing rollback or SM I loss. |
+| DEF-01 conditional getter risk | Another mod that reads the descriptions of three hidden abilities with no stored description (Barbed Devil's Orders Wrath and Pyrotechnics, Bone Devil's Dimensional Anchor) could throw; never observed. | A controlled null-resolution fixture shows why a reader could throw; startup, class screen and creation passed. | A captured reader with its localization and mod stack, or a matched reproduction. |
+| VER-02 G5 party exit | A party leaving the area while a summon holds a creature is unobserved. | Other terminals (C1/C2, C3a–c, G1/G2, G1-R, G4, the Sprint 3 D2 route) are repaired or demonstrated. | An admitted disposable, product-only-loadable save with an unrestricted, unscripted local-area exit. |
+
+### 2.3 Open evidence questions
+
+| ID | What a player could encounter | What the evidence establishes | What would close or reopen it |
+|---|---|---|---|
+| VER-02 Impatience buff | In one Sprint 3 run, a swallowed victim's self-owned Impatience buff was absent after the save; whether a player would see this is not established. | The completed native save preserved the exact swallow payload and independent control; the buff's absence was observed once, cause unresolved. Turn-based, 3–4 links, successful Dismissal and the stale-callback race are outside the result. | A targeted diagnostic of the buff's removal in the same fixture, or a player report. |
+| NEW-11 Controller learning seam | With original Summon Elemental hidden, the controller learning seam can return the original in an unclassified context; the rendered list showed only the ordinary row. A player-visible effect is not established. | Identical failing assertion on the candidate and the matched baseline; the shipped policy (v0.0.184) hides originals by default. | A diagnostic identifying the filter exit and whether the fixture row was removable from the learning budget, then a filter or observer correction. |
+
+## 3. Closed records
+
+Each closed record keeps its evidence limits and its own reopening condition in the register.
+
+| Records | Disposition | Basis |
+|---|---|---|
+| DEF-01, DEF-02, DEF-03, DEF-05, DEF-06 | Released repairs | PRs #166, #164/#169, #164, #186, #187; v0.0.191–v0.0.192 |
+| DEF-04, POL-02, POL-04, POL-05, LIM-03 | Intentional policies | Owner decisions recorded in the register |
+| REP-01, NEW-12 | Released repairs (historical stack unverified, above) | PRs #195, #199; v0.0.193, v0.0.194 |
+| REP-02, REP-03, INT-01–INT-05, INT-08 | Corrected diagnostics | PRs #171–#179; v0.0.192 |
+| REP-04, RISK-04, VER-01 | Demonstrated invariants | Sprint 7; Sprint 4 records |
+| POL-01, POL-06, RISK-02, RISK-03, RISK-06 | Released repairs | PRs #180, #190, #203, #198/#200, #191 |
+| POL-03 | Intentional refusal with accepted diagnostic | PRs #135, #239; first stable release of the Sprint 3 correction: v0.0.200 |
+| RISK-01 | Released containment | PR #182 |
+| RISK-05, LIM-01 | Accepted limitations | Owner decisions |
+| RISK-07 | Accepted native invariant for the named profile | PR #240 (records, contained from v0.0.200) |
+| INT-06, INT-07, INT-09 | Accepted prerequisite, documentation, reconciliation | PRs #235, #176, #234 |
+| VIS-01–VIS-06 | Owner-accepted presentation | Sprint 7, v0.0.198 |
+| VIS-07, VIS-08, VIS-10 | Released repairs and retained presentation, owner-accepted | Sprint 5, PR #262, v0.0.203 |
+| VER-03 | VER03_DISPOSITION | Sprint 6 PR 1 |
+| NEW-01, NEW-02, NEW-03 | Released repairs | PRs #165, #169, #170 |
+| NEW-06 | Selected real-route observations complete | PRs #171, #236, #237 |
+| BUFF-01–BUFF-22 | Released repairs (effect links) | PRs #164, #169; v0.0.191, v0.0.192. Each identity keeps its mode, expiry and save limits in the register's child table; no identity has an open defect. |
+
+## 4. Delivery checks
+
+- **v0.0.198 published-byte smoke (historical):** still unexecuted. It is a publication check of
+  that release and stays recorded as such. Players now receive v0.0.203; the Sprint 6 release
+  smoke below does not stand in for it.
+- **v0.0.203 release smoke (new):** SMOKE_RESULT
+
+## 5. Register changes in this PR
+
+- VER-03 closed from the Sprint 6 qualification.
+- First containing stable releases recorded where the register still showed none for merged
+  work: POL-03's Sprint 3 correction (#239), RISK-07 (#240), NEW-10 (#241) and VER-02's selected
+  D2 observation (#242), all contained from v0.0.200.
+- A Sprint 6 note at the top, and the separate-delivery section extended with the v0.0.203 release
+  smoke, the v0.0.198 entry unchanged.
