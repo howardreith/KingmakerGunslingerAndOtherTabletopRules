@@ -1,0 +1,858 @@
+{
+ "life-202": {
+  "admission": {
+   "dllMvid": "47542fab-4525-4b47-9ee7-6e5a1782b825",
+   "dllSha256": "b63d3e9efe8835fc866f21a6fddc6e88ea2616c894e7a362e8e00d7e7e86980a",
+   "mode": "historical-release",
+   "packageSha256": "22fde7c0fc8ba4fc7c152634c4f006935b06c28092453a9c846ec77b2d947a34",
+   "producerCommit": "865000868bb76ccd6275e271b05988524db596e9",
+   "releaseTag": "v0.0.202",
+   "version": "0.0.202"
+  },
+  "harnessSha256": "56678800fb87395a2e624c3a2975cac84e68527df21f94200b539e746ea54759",
+  "launches": {
+   "01-cast": {
+    "problems": [],
+    "seconds": 99,
+    "verdict": "PASS"
+   },
+   "02-reload": {
+    "problems": [],
+    "seconds": 207,
+    "verdict": "PASS"
+   }
+  },
+  "lifecycle": {
+   "01-cast": {
+    "cast": {
+     "babau": {
+      "ability": "KMG_Summoning_Ability_SM_Tier5_Babau_One",
+      "borrowed": false,
+      "casterLevel": 20,
+      "result": "Success",
+      "summoned": "7559f357-bdc4-42b5-91d2-901ea688ed91"
+     },
+     "beforeSave": {
+      "babau": {
+       "destroyed": false,
+       "lifetimeRemaining": 118.0,
+       "present": true,
+       "productComponents": [
+        "SummonArrivalRimLimiter",
+        "TheropodAccessorySuppression"
+       ],
+       "productTextures": [
+        "KMG_babau_Albedo"
+       ],
+       "summonerIsMain": true
+      },
+      "independent": {
+       "destroyed": false,
+       "lifetimeRemaining": null,
+       "present": true,
+       "productComponents": [
+        "SalamanderHumanVisualAttachment"
+       ],
+       "productTextures": [
+        "KMG_SalamanderHuman_-268160_Paint"
+       ],
+       "summonerIsMain": false
+      },
+      "salamander": {
+       "destroyed": false,
+       "lifetimeRemaining": 27.96,
+       "present": true,
+       "productComponents": [
+        "SalamanderHumanVisualAttachment",
+        "SummonArrivalRimLimiter"
+       ],
+       "productTextures": [
+        "KMG_SalamanderHuman_-264072_Paint"
+       ],
+       "summonerIsMain": true
+      }
+     },
+     "cleanupFailures": [],
+     "independentBuffBeforeSave": true,
+     "problems": [],
+     "salamander": {
+      "ability": "KMG_Summoning_Ability_SM_Tier5_Salamander_One",
+      "borrowed": false,
+      "casterLevel": 6,
+      "result": "Success",
+      "summoned": "ea0334d6-dc21-4629-a278-1ac65115484a"
+     },
+     "terminationPassed": true
+    },
+    "failure": null,
+    "isolationRestored": true,
+    "loadedFromSave": null,
+    "modsWithLoadErrors": [],
+    "status": "passed"
+   },
+   "02-reload": {
+    "failure": null,
+    "isolationRestored": true,
+    "loadedFromSave": "Manual_1_tts6life.zks",
+    "modsWithLoadErrors": null,
+    "reload": {
+     "atLoad": {
+      "babau": {
+       "destroyed": false,
+       "lifetimeRemaining": 116.31,
+       "present": true,
+       "productComponents": [
+        "SummonArrivalRimLimiter",
+        "TheropodAccessorySuppression"
+       ],
+       "productTextures": [
+        "KMG_babau_Albedo"
+       ],
+       "summonerIsMain": true
+      },
+      "independent": {
+       "destroyed": false,
+       "lifetimeRemaining": null,
+       "present": true,
+       "productComponents": [
+        "SalamanderHumanVisualAttachment"
+       ],
+       "productTextures": [
+        "KMG_SalamanderHuman_-172192_Paint"
+       ],
+       "summonerIsMain": false
+      },
+      "salamander": {
+       "destroyed": false,
+       "lifetimeRemaining": 26.27,
+       "present": true,
+       "productComponents": [
+        "SalamanderHumanVisualAttachment",
+        "SummonArrivalRimLimiter"
+       ],
+       "productTextures": [
+        "KMG_SalamanderHuman_-213962_Paint"
+       ],
+       "summonerIsMain": true
+      }
+     },
+     "babauLifetimeEnd": 116.31,
+     "babauPresentAtSalamanderExpiry": true,
+     "babauRemovedAt": 118.12,
+     "cleanupFailures": [],
+     "found": [
+      true,
+      true,
+      true
+     ],
+     "independentAfterBoth": {
+      "destroyed": false,
+      "lifetimeRemaining": null,
+      "present": true,
+      "productComponents": [
+       "SalamanderHumanVisualAttachment"
+      ],
+      "productTextures": [
+       "KMG_SalamanderHuman_-172192_Paint"
+      ],
+      "summonerIsMain": false
+     },
+     "independentBuffAfterBoth": true,
+     "independentBuffAtLoad": true,
+     "ownedSalamanderViewsAfterBoth": 1,
+     "problems": [],
+     "salamanderLifetimeEnd": 26.27,
+     "salamanderRemovedAt": 32.27,
+     "terminationPassed": true
+    },
+    "status": "passed"
+   }
+  },
+  "loaderProfile": "umm-0.31.1",
+  "ownerInstallUnchanged": true,
+  "ownerSavesUnchanged": true,
+  "recordedVerdict": "PASS",
+  "registryRestored": true,
+  "retained": false,
+  "seconds": 325.2,
+  "session": "20261205T170802Z-umm-0.31.1-s6-life",
+  "sessionFile": "tabletop-s6-life.json",
+  "summarySha256": "6f16b58a7d3f432f58dad9e9c6e3a57f3c3d3894afb8592d740c6ba1bd94c49e",
+  "summaryStatus": "PASS",
+  "transactionSucceeded": true,
+  "version": "0.0.202",
+  "zipSha256": "22fde7c0fc8ba4fc7c152634c4f006935b06c28092453a9c846ec77b2d947a34"
+ },
+ "life-203": {
+  "admission": {
+   "dllMvid": "36e3b5f3-3125-478b-8169-4ddba686b227",
+   "dllSha256": "5a393c764300a6100f36ef09b4224817435355c2dd24dc87f78449616176d32d",
+   "mode": "historical-release",
+   "packageSha256": "159de9a0152828db0dfbf0b8adbba410116afa927e982b4df674c6d1ba4372bd",
+   "producerCommit": "a2f332b9e11af7ae9b951cf4cf11ac13a15be31d",
+   "releaseTag": "v0.0.203",
+   "version": "0.0.203"
+  },
+  "harnessSha256": "78f9aabcf1c4a8b0f37e0f0666f1fcaba6f8ee1667049fc1ce611b1487be67ac",
+  "launches": {
+   "01-cast": {
+    "problems": [],
+    "seconds": 93,
+    "verdict": "PASS"
+   },
+   "02-reload": {
+    "problems": [],
+    "seconds": 191,
+    "verdict": "PASS"
+   }
+  },
+  "lifecycle": {
+   "01-cast": {
+    "cast": {
+     "babau": {
+      "ability": "KMG_Summoning_Ability_SM_Tier5_Babau_One",
+      "borrowed": false,
+      "casterLevel": 20,
+      "result": "Success",
+      "summoned": "92b1deb3-560a-4dbe-bc3b-556e23f947aa"
+     },
+     "beforeSave": {
+      "babau": {
+       "destroyed": false,
+       "lifetimeRemaining": 118.0,
+       "present": true,
+       "productComponents": [
+        "SummonArrivalRimLimiter",
+        "TheropodAccessorySuppression"
+       ],
+       "productTextures": [
+        "KMG_babau_Albedo"
+       ],
+       "summonerIsMain": true
+      },
+      "independent": {
+       "destroyed": false,
+       "lifetimeRemaining": null,
+       "present": true,
+       "productComponents": [
+        "SalamanderHumanVisualAttachment"
+       ],
+       "productTextures": [
+        "KMG_SalamanderHuman_-268158_Paint"
+       ],
+       "summonerIsMain": false
+      },
+      "salamander": {
+       "destroyed": false,
+       "lifetimeRemaining": 27.97,
+       "present": true,
+       "productComponents": [
+        "SalamanderHumanVisualAttachment",
+        "SummonArrivalRimLimiter"
+       ],
+       "productTextures": [
+        "KMG_SalamanderHuman_-264070_Paint"
+       ],
+       "summonerIsMain": true
+      }
+     },
+     "cleanupFailures": [],
+     "independentBuffBeforeSave": true,
+     "problems": [],
+     "salamander": {
+      "ability": "KMG_Summoning_Ability_SM_Tier5_Salamander_One",
+      "borrowed": false,
+      "casterLevel": 6,
+      "result": "Success",
+      "summoned": "d8e74079-e32a-48a9-98ff-0ee37d90f7e6"
+     },
+     "terminationPassed": true
+    },
+    "failure": null,
+    "isolationRestored": true,
+    "loadedFromSave": null,
+    "modsWithLoadErrors": [],
+    "status": "passed"
+   },
+   "02-reload": {
+    "failure": null,
+    "isolationRestored": true,
+    "loadedFromSave": "Manual_1_tts6life.zks",
+    "modsWithLoadErrors": null,
+    "reload": {
+     "atLoad": {
+      "babau": {
+       "destroyed": false,
+       "lifetimeRemaining": 116.2,
+       "present": true,
+       "productComponents": [
+        "SummonArrivalRimLimiter",
+        "TheropodAccessorySuppression"
+       ],
+       "productTextures": [
+        "KMG_babau_Albedo"
+       ],
+       "summonerIsMain": true
+      },
+      "independent": {
+       "destroyed": false,
+       "lifetimeRemaining": null,
+       "present": true,
+       "productComponents": [
+        "SalamanderHumanVisualAttachment"
+       ],
+       "productTextures": [
+        "KMG_SalamanderHuman_-172184_Paint"
+       ],
+       "summonerIsMain": false
+      },
+      "salamander": {
+       "destroyed": false,
+       "lifetimeRemaining": 26.18,
+       "present": true,
+       "productComponents": [
+        "SalamanderHumanVisualAttachment",
+        "SummonArrivalRimLimiter"
+       ],
+       "productTextures": [
+        "KMG_SalamanderHuman_-213606_Paint"
+       ],
+       "summonerIsMain": true
+      }
+     },
+     "babauLifetimeEnd": 116.2,
+     "babauPresentAtSalamanderExpiry": true,
+     "babauRemovedAt": 118.01,
+     "cleanupFailures": [],
+     "found": [
+      true,
+      true,
+      true
+     ],
+     "independentAfterBoth": {
+      "destroyed": false,
+      "lifetimeRemaining": null,
+      "present": true,
+      "productComponents": [
+       "SalamanderHumanVisualAttachment"
+      ],
+      "productTextures": [
+       "KMG_SalamanderHuman_-172184_Paint"
+      ],
+      "summonerIsMain": false
+     },
+     "independentBuffAfterBoth": true,
+     "independentBuffAtLoad": true,
+     "ownedSalamanderViewsAfterBoth": 1,
+     "problems": [],
+     "salamanderLifetimeEnd": 26.18,
+     "salamanderRemovedAt": 32.19,
+     "terminationPassed": true
+    },
+    "status": "passed"
+   }
+  },
+  "loaderProfile": "umm-0.31.1",
+  "ownerInstallUnchanged": true,
+  "ownerSavesUnchanged": true,
+  "recordedVerdict": "PASS",
+  "registryRestored": true,
+  "retained": false,
+  "seconds": 298.9,
+  "session": "20261205T152431Z-umm-0.31.1-s6-life",
+  "sessionFile": "tabletop-s6-life.json",
+  "summarySha256": "22a2e74193dd027a781bc97b8eb816c12d1fe2aee9e3f8c96d91d004acdc02fe",
+  "summaryStatus": "PASS",
+  "transactionSucceeded": true,
+  "version": "0.0.203",
+  "zipSha256": "159de9a0152828db0dfbf0b8adbba410116afa927e982b4df674c6d1ba4372bd"
+ },
+ "life-203-h2": {
+  "admission": {
+   "dllMvid": "36e3b5f3-3125-478b-8169-4ddba686b227",
+   "dllSha256": "5a393c764300a6100f36ef09b4224817435355c2dd24dc87f78449616176d32d",
+   "mode": "historical-release",
+   "packageSha256": "159de9a0152828db0dfbf0b8adbba410116afa927e982b4df674c6d1ba4372bd",
+   "producerCommit": "a2f332b9e11af7ae9b951cf4cf11ac13a15be31d",
+   "releaseTag": "v0.0.203",
+   "version": "0.0.203"
+  },
+  "harnessSha256": "56678800fb87395a2e624c3a2975cac84e68527df21f94200b539e746ea54759",
+  "launches": {
+   "01-cast": {
+    "problems": [],
+    "seconds": 96,
+    "verdict": "PASS"
+   },
+   "02-reload": {
+    "problems": [],
+    "seconds": 200,
+    "verdict": "PASS"
+   }
+  },
+  "lifecycle": {
+   "01-cast": {
+    "cast": {
+     "babau": {
+      "ability": "KMG_Summoning_Ability_SM_Tier5_Babau_One",
+      "borrowed": false,
+      "casterLevel": 20,
+      "result": "Success",
+      "summoned": "75813ba4-74ba-43f3-b41b-03f245742b4b"
+     },
+     "beforeSave": {
+      "babau": {
+       "destroyed": false,
+       "lifetimeRemaining": 117.99,
+       "present": true,
+       "productComponents": [
+        "SummonArrivalRimLimiter",
+        "TheropodAccessorySuppression"
+       ],
+       "productTextures": [
+        "KMG_babau_Albedo"
+       ],
+       "summonerIsMain": true
+      },
+      "independent": {
+       "destroyed": false,
+       "lifetimeRemaining": null,
+       "present": true,
+       "productComponents": [
+        "SalamanderHumanVisualAttachment"
+       ],
+       "productTextures": [
+        "KMG_SalamanderHuman_-267956_Paint"
+       ],
+       "summonerIsMain": false
+      },
+      "salamander": {
+       "destroyed": false,
+       "lifetimeRemaining": 27.89,
+       "present": true,
+       "productComponents": [
+        "SalamanderHumanVisualAttachment",
+        "SummonArrivalRimLimiter"
+       ],
+       "productTextures": [
+        "KMG_SalamanderHuman_-264070_Paint"
+       ],
+       "summonerIsMain": true
+      }
+     },
+     "cleanupFailures": [],
+     "independentBuffBeforeSave": true,
+     "problems": [],
+     "salamander": {
+      "ability": "KMG_Summoning_Ability_SM_Tier5_Salamander_One",
+      "borrowed": false,
+      "casterLevel": 6,
+      "result": "Success",
+      "summoned": "5f7a7051-ea4e-444e-9102-900b3279dc5b"
+     },
+     "terminationPassed": true
+    },
+    "failure": null,
+    "isolationRestored": true,
+    "loadedFromSave": null,
+    "modsWithLoadErrors": [],
+    "status": "passed"
+   },
+   "02-reload": {
+    "failure": null,
+    "isolationRestored": true,
+    "loadedFromSave": "Manual_1_tts6life.zks",
+    "modsWithLoadErrors": null,
+    "reload": {
+     "atLoad": {
+      "babau": {
+       "destroyed": false,
+       "lifetimeRemaining": 116.18,
+       "present": true,
+       "productComponents": [
+        "SummonArrivalRimLimiter",
+        "TheropodAccessorySuppression"
+       ],
+       "productTextures": [
+        "KMG_babau_Albedo"
+       ],
+       "summonerIsMain": true
+      },
+      "independent": {
+       "destroyed": false,
+       "lifetimeRemaining": null,
+       "present": true,
+       "productComponents": [
+        "SalamanderHumanVisualAttachment"
+       ],
+       "productTextures": [
+        "KMG_SalamanderHuman_-172192_Paint"
+       ],
+       "summonerIsMain": false
+      },
+      "salamander": {
+       "destroyed": false,
+       "lifetimeRemaining": 26.07,
+       "present": true,
+       "productComponents": [
+        "SalamanderHumanVisualAttachment",
+        "SummonArrivalRimLimiter"
+       ],
+       "productTextures": [
+        "KMG_SalamanderHuman_-214408_Paint"
+       ],
+       "summonerIsMain": true
+      }
+     },
+     "babauLifetimeEnd": 116.18,
+     "babauPresentAtSalamanderExpiry": true,
+     "babauRemovedAt": 117.98,
+     "cleanupFailures": [],
+     "found": [
+      true,
+      true,
+      true
+     ],
+     "independentAfterBoth": {
+      "destroyed": false,
+      "lifetimeRemaining": null,
+      "present": true,
+      "productComponents": [
+       "SalamanderHumanVisualAttachment"
+      ],
+      "productTextures": [
+       "KMG_SalamanderHuman_-172192_Paint"
+      ],
+      "summonerIsMain": false
+     },
+     "independentBuffAfterBoth": true,
+     "independentBuffAtLoad": true,
+     "ownedSalamanderViewsAfterBoth": 1,
+     "problems": [],
+     "salamanderLifetimeEnd": 26.07,
+     "salamanderRemovedAt": 32.13,
+     "terminationPassed": true
+    },
+    "status": "passed"
+   }
+  },
+  "loaderProfile": "umm-0.31.1",
+  "ownerInstallUnchanged": true,
+  "ownerSavesUnchanged": true,
+  "recordedVerdict": "PASS",
+  "registryRestored": true,
+  "retained": false,
+  "seconds": 315.7,
+  "session": "20261205T171329Z-umm-0.31.1-s6-life",
+  "sessionFile": "tabletop-s6-life.json",
+  "summarySha256": "965e1317835426bed86f256d188cccee7a2496c8c4964b26619e177aab7458f9",
+  "summaryStatus": "PASS",
+  "transactionSucceeded": true,
+  "version": "0.0.203",
+  "zipSha256": "159de9a0152828db0dfbf0b8adbba410116afa927e982b4df674c6d1ba4372bd"
+ },
+ "life-stack-203": {
+  "admission": {
+   "dllMvid": "36e3b5f3-3125-478b-8169-4ddba686b227",
+   "dllSha256": "5a393c764300a6100f36ef09b4224817435355c2dd24dc87f78449616176d32d",
+   "mode": "historical-release",
+   "packageSha256": "159de9a0152828db0dfbf0b8adbba410116afa927e982b4df674c6d1ba4372bd",
+   "producerCommit": "a2f332b9e11af7ae9b951cf4cf11ac13a15be31d",
+   "releaseTag": "v0.0.203",
+   "version": "0.0.203"
+  },
+  "harnessSha256": "56678800fb87395a2e624c3a2975cac84e68527df21f94200b539e746ea54759",
+  "launches": {
+   "01-cast": {
+    "problems": [],
+    "seconds": 133,
+    "verdict": "PASS"
+   },
+   "02-reload": {
+    "problems": [],
+    "seconds": 238,
+    "verdict": "PASS"
+   }
+  },
+  "lifecycle": {
+   "01-cast": {
+    "cast": {
+     "babau": {
+      "ability": "KMG_Summoning_Ability_SM_Tier5_Babau_One",
+      "borrowed": false,
+      "casterLevel": 20,
+      "result": "Success",
+      "summoned": "fb1a2eaf-3f9b-4330-87cc-1a3a0c569777"
+     },
+     "beforeSave": {
+      "babau": {
+       "destroyed": false,
+       "lifetimeRemaining": 117.99,
+       "present": true,
+       "productComponents": [
+        "SummonArrivalRimLimiter",
+        "TheropodAccessorySuppression"
+       ],
+       "productTextures": [
+        "KMG_babau_Albedo"
+       ],
+       "summonerIsMain": true
+      },
+      "independent": {
+       "destroyed": false,
+       "lifetimeRemaining": null,
+       "present": true,
+       "productComponents": [
+        "SalamanderHumanVisualAttachment"
+       ],
+       "productTextures": [
+        "KMG_SalamanderHuman_-612280_Paint"
+       ],
+       "summonerIsMain": false
+      },
+      "salamander": {
+       "destroyed": false,
+       "lifetimeRemaining": 27.95,
+       "present": true,
+       "productComponents": [
+        "SalamanderHumanVisualAttachment",
+        "SummonArrivalRimLimiter"
+       ],
+       "productTextures": [
+        "KMG_SalamanderHuman_-608168_Paint"
+       ],
+       "summonerIsMain": true
+      }
+     },
+     "cleanupFailures": [],
+     "independentBuffBeforeSave": true,
+     "problems": [],
+     "salamander": {
+      "ability": "KMG_Summoning_Ability_SM_Tier5_Salamander_One",
+      "borrowed": false,
+      "casterLevel": 6,
+      "result": "Success",
+      "summoned": "ca73eb98-ed4d-42c7-a17f-aac8de3a4ce2"
+     },
+     "terminationPassed": true
+    },
+    "failure": null,
+    "isolationRestored": true,
+    "loadedFromSave": null,
+    "modsWithLoadErrors": [],
+    "status": "passed"
+   },
+   "02-reload": {
+    "failure": null,
+    "isolationRestored": true,
+    "loadedFromSave": "Manual_1_tts6life.zks",
+    "modsWithLoadErrors": null,
+    "reload": {
+     "atLoad": {
+      "babau": {
+       "destroyed": false,
+       "lifetimeRemaining": 116.11,
+       "present": true,
+       "productComponents": [
+        "SummonArrivalRimLimiter",
+        "TheropodAccessorySuppression"
+       ],
+       "productTextures": [
+        "KMG_babau_Albedo"
+       ],
+       "summonerIsMain": true
+      },
+      "independent": {
+       "destroyed": false,
+       "lifetimeRemaining": null,
+       "present": true,
+       "productComponents": [
+        "SalamanderHumanVisualAttachment"
+       ],
+       "productTextures": [
+        "KMG_SalamanderHuman_-514686_Paint"
+       ],
+       "summonerIsMain": false
+      },
+      "salamander": {
+       "destroyed": false,
+       "lifetimeRemaining": 26.07,
+       "present": true,
+       "productComponents": [
+        "SalamanderHumanVisualAttachment",
+        "SummonArrivalRimLimiter"
+       ],
+       "productTextures": [
+        "KMG_SalamanderHuman_-556116_Paint"
+       ],
+       "summonerIsMain": true
+      }
+     },
+     "babauLifetimeEnd": 116.11,
+     "babauPresentAtSalamanderExpiry": true,
+     "babauRemovedAt": 117.92,
+     "cleanupFailures": [],
+     "found": [
+      true,
+      true,
+      true
+     ],
+     "independentAfterBoth": {
+      "destroyed": false,
+      "lifetimeRemaining": null,
+      "present": true,
+      "productComponents": [
+       "SalamanderHumanVisualAttachment"
+      ],
+      "productTextures": [
+       "KMG_SalamanderHuman_-514686_Paint"
+      ],
+      "summonerIsMain": false
+     },
+     "independentBuffAfterBoth": true,
+     "independentBuffAtLoad": true,
+     "ownedSalamanderViewsAfterBoth": 1,
+     "problems": [],
+     "salamanderLifetimeEnd": 26.07,
+     "salamanderRemovedAt": 32.08,
+     "terminationPassed": true
+    },
+    "status": "passed"
+   }
+  },
+  "loaderProfile": "owner-0.33.0",
+  "ownerInstallUnchanged": true,
+  "ownerSavesUnchanged": true,
+  "recordedVerdict": "PASS",
+  "registryRestored": true,
+  "retained": false,
+  "seconds": 390.7,
+  "session": "20261205T171845Z-owner-0.33.0-s6-life-stack",
+  "sessionFile": "tabletop-s6-life-stack.json",
+  "summarySha256": "f57f4388a4ba8a4728f3f16d228003895091bb5a1aa9f2b57a30bf7a72e59e25",
+  "summaryStatus": "PASS",
+  "transactionSucceeded": true,
+  "version": "0.0.203",
+  "zipSha256": "159de9a0152828db0dfbf0b8adbba410116afa927e982b4df674c6d1ba4372bd"
+ },
+ "smoke-203": {
+  "admission": {
+   "dllMvid": "36e3b5f3-3125-478b-8169-4ddba686b227",
+   "dllSha256": "5a393c764300a6100f36ef09b4224817435355c2dd24dc87f78449616176d32d",
+   "mode": "historical-release",
+   "packageSha256": "159de9a0152828db0dfbf0b8adbba410116afa927e982b4df674c6d1ba4372bd",
+   "producerCommit": "a2f332b9e11af7ae9b951cf4cf11ac13a15be31d",
+   "releaseTag": "v0.0.203",
+   "version": "0.0.203"
+  },
+  "harnessSha256": "56678800fb87395a2e624c3a2975cac84e68527df21f94200b539e746ea54759",
+  "launches": {
+   "01-startup-panel-disable": {
+    "problems": [],
+    "seconds": 76,
+    "verdict": "PASS"
+   },
+   "02-restart-module-persisted": {
+    "problems": [],
+    "seconds": 70,
+    "verdict": "PASS"
+   },
+   "03-fixture-firearm-save": {
+    "problems": [],
+    "seconds": 92,
+    "verdict": "PASS"
+   },
+   "04-fresh-process-reload": {
+    "problems": [],
+    "seconds": 88,
+    "verdict": "PASS"
+   },
+   "05-mod-load-smoke": {
+    "problems": [],
+    "seconds": 77,
+    "verdict": "PASS"
+   },
+   "06-observe-feature-module-settings": {
+    "problems": [],
+    "seconds": 77,
+    "verdict": "PASS"
+   },
+   "07-gunslinger-creation-commit": {
+    "problems": [],
+    "seconds": 77,
+    "verdict": "PASS"
+   },
+   "08-gunslinger-levelup-commit": {
+    "problems": [],
+    "seconds": 77,
+    "verdict": "PASS"
+   },
+   "09-paper-cartridge-reload": {
+    "problems": [],
+    "seconds": 39,
+    "verdict": "PASS"
+   },
+   "10-paper-cartridge-full-attack": {
+    "problems": [],
+    "seconds": 78,
+    "verdict": "PASS"
+   },
+   "11-summon-public-routes": {
+    "problems": [],
+    "seconds": 129,
+    "verdict": "PASS"
+   }
+  },
+  "lifecycle": {
+   "01-startup-panel-disable": {
+    "failure": null,
+    "isolationRestored": true,
+    "loadedFromSave": null,
+    "modsWithLoadErrors": [],
+    "status": "passed"
+   },
+   "02-restart-module-persisted": {
+    "failure": null,
+    "isolationRestored": true,
+    "loadedFromSave": null,
+    "modsWithLoadErrors": null,
+    "status": "passed"
+   },
+   "03-fixture-firearm-save": {
+    "failure": null,
+    "isolationRestored": true,
+    "loadedFromSave": null,
+    "modsWithLoadErrors": null,
+    "status": "passed"
+   },
+   "04-fresh-process-reload": {
+    "failure": null,
+    "isolationRestored": true,
+    "loadedFromSave": "Manual_1_KMGLCALONE.zks",
+    "modsWithLoadErrors": null,
+    "status": "passed"
+   },
+   "11-summon-public-routes": {
+    "failure": null,
+    "isolationRestored": true,
+    "loadedFromSave": null,
+    "modsWithLoadErrors": null,
+    "status": "passed"
+   }
+  },
+  "loaderProfile": "umm-0.31.1",
+  "ownerInstallUnchanged": true,
+  "ownerSavesUnchanged": true,
+  "recordedVerdict": "PASS",
+  "registryRestored": true,
+  "retained": false,
+  "seconds": 898.2,
+  "session": "20261205T172600Z-umm-0.31.1-alone",
+  "sessionFile": "alone.json",
+  "summarySha256": "3ce6ee71f9bc499bb514902722caf14183dc7b271bdd08b48d000d82753dd55f",
+  "summaryStatus": "PASS",
+  "transactionSucceeded": true,
+  "version": "0.0.203",
+  "zipSha256": "159de9a0152828db0dfbf0b8adbba410116afa927e982b4df674c6d1ba4372bd"
+ }
+}

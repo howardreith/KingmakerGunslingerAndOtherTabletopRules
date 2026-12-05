@@ -1,0 +1,433 @@
+{
+ "conclusive": true,
+ "exact": {
+  "B": {
+   "noSurvivingUnitsAndBaselineFinalCount": true,
+   "ownedZeroAfterEveryDespawn": true,
+   "proceduresPassed": true
+  },
+  "B2": {
+   "noSurvivingUnitsAndBaselineFinalCount": true,
+   "ownedZeroAfterEveryDespawn": true,
+   "proceduresPassed": true
+  },
+  "C": {
+   "noSurvivingUnitsAndBaselineFinalCount": true,
+   "ownedZeroAfterEveryDespawn": true,
+   "proceduresPassed": true
+  }
+ },
+ "growth": {
+  "AnimationClip": {
+   "candidateGrowth": [
+    0,
+    0,
+    0
+   ],
+   "limit": 10,
+   "pass": true
+  },
+  "GameObject": {
+   "candidateGrowth": [
+    -1721,
+    -1692,
+    -1692
+   ],
+   "limit": 62,
+   "pass": true
+  },
+  "Material": {
+   "candidateGrowth": [
+    157,
+    159,
+    156
+   ],
+   "limit": 166,
+   "pass": true
+  },
+  "Mesh": {
+   "candidateGrowth": [
+    100,
+    108,
+    108
+   ],
+   "limit": 124,
+   "pass": true
+  },
+  "Texture2D": {
+   "candidateGrowth": [
+    0,
+    0,
+    0
+   ],
+   "limit": 10,
+   "pass": true
+  },
+  "managed": {
+   "candidateGrowth": [
+    5599232,
+    5890048,
+    6561792
+   ],
+   "limit": 7372800,
+   "pass": true
+  }
+ },
+ "launches": {
+  "B": [
+   {
+    "cyclesPassed": true,
+    "firstMotionMedianFrames": 10.333333333333334,
+    "firstMotionMedianMs": 137.74633333333333,
+    "fps": 72.34843003906816,
+    "growth": {
+     "AnimationClip": 0,
+     "GameObject": -1692,
+     "Material": 156,
+     "Mesh": 107,
+     "Texture2D": 0
+    },
+    "idleMedianMs": 13.943,
+    "managedGrowth": 4829184,
+    "movingMedianMs": 13.822,
+    "movingP95Ms": 16.091,
+    "ownedAfterDespawn": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "path": "evidence/01-cost-1/harness/harness-result.json",
+    "routePassed": true,
+    "unitsBefore": 13,
+    "unitsFinal": 4,
+    "unitsNonIncreasing": true
+   },
+   {
+    "cyclesPassed": true,
+    "firstMotionMedianFrames": 9.333333333333334,
+    "firstMotionMedianMs": 125.69933333333333,
+    "fps": 73.75537799631223,
+    "growth": {
+     "AnimationClip": 0,
+     "GameObject": -1692,
+     "Material": 155,
+     "Mesh": 108,
+     "Texture2D": 0
+    },
+    "idleMedianMs": 12.450000000000001,
+    "managedGrowth": 5677056,
+    "movingMedianMs": 13.558333333333334,
+    "movingP95Ms": 15.780666666666667,
+    "ownedAfterDespawn": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "path": "evidence/02-cost-2/harness/harness-result.json",
+    "routePassed": true,
+    "unitsBefore": 13,
+    "unitsFinal": 4,
+    "unitsNonIncreasing": true
+   },
+   {
+    "cyclesPassed": true,
+    "firstMotionMedianFrames": 9.333333333333334,
+    "firstMotionMedianMs": 139.88733333333334,
+    "fps": 72.85620613449255,
+    "growth": {
+     "AnimationClip": 0,
+     "GameObject": -1723,
+     "Material": 156,
+     "Mesh": 100,
+     "Texture2D": 0
+    },
+    "idleMedianMs": 13.45,
+    "managedGrowth": 5459968,
+    "movingMedianMs": 13.725666666666667,
+    "movingP95Ms": 16.013666666666666,
+    "ownedAfterDespawn": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "path": "evidence/03-cost-3/harness/harness-result.json",
+    "routePassed": true,
+    "unitsBefore": 13,
+    "unitsFinal": 4,
+    "unitsNonIncreasing": true
+   }
+  ],
+  "B2": [
+   {
+    "cyclesPassed": true,
+    "firstMotionMedianFrames": 9.333333333333334,
+    "firstMotionMedianMs": 132.97,
+    "fps": 73.4322220590395,
+    "growth": {
+     "AnimationClip": 0,
+     "GameObject": -1723,
+     "Material": 157,
+     "Mesh": 100,
+     "Texture2D": 0
+    },
+    "idleMedianMs": 13.549666666666667,
+    "managedGrowth": 4648960,
+    "movingMedianMs": 13.618,
+    "movingP95Ms": 16.042333333333332,
+    "ownedAfterDespawn": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "path": "evidence/01-cost-1/harness/harness-result.json",
+    "routePassed": true,
+    "unitsBefore": 13,
+    "unitsFinal": 4,
+    "unitsNonIncreasing": true
+   },
+   {
+    "cyclesPassed": true,
+    "firstMotionMedianFrames": 9.333333333333334,
+    "firstMotionMedianMs": 135.04033333333334,
+    "fps": 73.10119642291478,
+    "growth": {
+     "AnimationClip": 0,
+     "GameObject": -1725,
+     "Material": 155,
+     "Mesh": 100,
+     "Texture2D": 0
+    },
+    "idleMedianMs": 13.438333333333333,
+    "managedGrowth": 5324800,
+    "movingMedianMs": 13.679666666666668,
+    "movingP95Ms": 15.656666666666666,
+    "ownedAfterDespawn": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "path": "evidence/02-cost-2/harness/harness-result.json",
+    "routePassed": true,
+    "unitsBefore": 14,
+    "unitsFinal": 4,
+    "unitsNonIncreasing": true
+   },
+   {
+    "cyclesPassed": true,
+    "firstMotionMedianFrames": 9.666666666666666,
+    "firstMotionMedianMs": 136.49466666666666,
+    "fps": 75.89748779315404,
+    "growth": {
+     "AnimationClip": 0,
+     "GameObject": -1721,
+     "Material": 157,
+     "Mesh": 100,
+     "Texture2D": 0
+    },
+    "idleMedianMs": 13.426666666666668,
+    "managedGrowth": 5373952,
+    "movingMedianMs": 13.175666666666666,
+    "movingP95Ms": 14.995333333333333,
+    "ownedAfterDespawn": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "path": "evidence/03-cost-3/harness/harness-result.json",
+    "routePassed": true,
+    "unitsBefore": 13,
+    "unitsFinal": 4,
+    "unitsNonIncreasing": true
+   }
+  ],
+  "C": [
+   {
+    "cyclesPassed": true,
+    "firstMotionMedianFrames": 9.666666666666666,
+    "firstMotionMedianMs": 137.70033333333333,
+    "fps": 71.99251277867101,
+    "growth": {
+     "AnimationClip": 0,
+     "GameObject": -1721,
+     "Material": 157,
+     "Mesh": 100,
+     "Texture2D": 0
+    },
+    "idleMedianMs": 13.395666666666667,
+    "managedGrowth": 5599232,
+    "movingMedianMs": 13.890333333333334,
+    "movingP95Ms": 15.790333333333333,
+    "ownedAfterDespawn": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "path": "evidence/01-cost-1/harness/harness-result.json",
+    "routePassed": true,
+    "unitsBefore": 14,
+    "unitsFinal": 4,
+    "unitsNonIncreasing": true
+   },
+   {
+    "cyclesPassed": true,
+    "firstMotionMedianFrames": 9.666666666666666,
+    "firstMotionMedianMs": 140.859,
+    "fps": 72.59879486000533,
+    "growth": {
+     "AnimationClip": 0,
+     "GameObject": -1692,
+     "Material": 159,
+     "Mesh": 108,
+     "Texture2D": 0
+    },
+    "idleMedianMs": 13.524000000000001,
+    "managedGrowth": 5890048,
+    "movingMedianMs": 13.774333333333333,
+    "movingP95Ms": 15.522666666666666,
+    "ownedAfterDespawn": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "path": "evidence/02-cost-2/harness/harness-result.json",
+    "routePassed": true,
+    "unitsBefore": 14,
+    "unitsFinal": 4,
+    "unitsNonIncreasing": true
+   },
+   {
+    "cyclesPassed": true,
+    "firstMotionMedianFrames": 8.666666666666666,
+    "firstMotionMedianMs": 118.96499999999999,
+    "fps": 72.18826700033688,
+    "growth": {
+     "AnimationClip": 0,
+     "GameObject": -1692,
+     "Material": 156,
+     "Mesh": 108,
+     "Texture2D": 0
+    },
+    "idleMedianMs": 13.754666666666667,
+    "managedGrowth": 6561792,
+    "movingMedianMs": 13.852666666666666,
+    "movingP95Ms": 15.681666666666667,
+    "ownedAfterDespawn": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "path": "evidence/03-cost-3/harness/harness-result.json",
+    "routePassed": true,
+    "unitsBefore": 13,
+    "unitsFinal": 4,
+    "unitsNonIncreasing": true
+   }
+  ]
+ },
+ "pass": true,
+ "timing": {
+  "firstMotionMedianFrames": {
+   "baseline": 9.666666666666668,
+   "baselineRepeat": 9.444444444444445,
+   "candidate": 9.333333333333332,
+   "driftWithinDelta": true,
+   "limit": 11.666666666666668,
+   "pass": true
+  },
+  "firstMotionMedianMs": {
+   "baseline": 134.44433333333333,
+   "baselineRepeat": 134.835,
+   "candidate": 132.5081111111111,
+   "driftWithinDelta": true,
+   "limit": 162.82033333333337,
+   "pass": true
+  },
+  "idleMedianMs": {
+   "baseline": 13.281,
+   "baselineRepeat": 13.471555555555556,
+   "candidate": 13.558111111111112,
+   "driftWithinDelta": true,
+   "limit": 16.266999999999996,
+   "pass": true
+  },
+  "movingMedianMs": {
+   "baseline": 13.702,
+   "baselineRepeat": 13.491111111111111,
+   "candidate": 13.83911111111111,
+   "driftWithinDelta": true,
+   "limit": 14.229333333333331,
+   "pass": true
+  },
+  "movingP95Ms": {
+   "baseline": 15.961777777777778,
+   "baselineRepeat": 15.564777777777778,
+   "candidate": 15.664888888888889,
+   "driftWithinDelta": true,
+   "limit": 16.582444444444448,
+   "pass": true
+  }
+ }
+}
