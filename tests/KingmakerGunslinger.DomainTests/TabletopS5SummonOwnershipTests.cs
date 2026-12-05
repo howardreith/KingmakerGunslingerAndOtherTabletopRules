@@ -20,6 +20,11 @@ namespace KingmakerGunslinger.DomainTests
             // A mod summon with no summoner record.
             Assertions.Equal(TabletopS5SummonOwnership.Ambiguous,
                 TabletopS5SummonOwnershipPolicy.Classify(false, false, Viper, false, false), "A mod summon whose summoner is unknown is ambiguous.");
+            // Registration never overrides the native summoner record.
+            Assertions.Equal(TabletopS5SummonOwnership.Foreign,
+                TabletopS5SummonOwnershipPolicy.Classify(false, true, Viper, true, false), "A registered unit another actor summoned stays foreign.");
+            Assertions.Equal(TabletopS5SummonOwnership.Ambiguous,
+                TabletopS5SummonOwnershipPolicy.Classify(false, true, Viper, false, false), "A registered unit with no summoner record is ambiguous.");
             // Present at intake, or not a mod summon.
             Assertions.Equal(TabletopS5SummonOwnership.Unrelated,
                 TabletopS5SummonOwnershipPolicy.Classify(true, false, Viper, true, true), "A unit present at intake is not the phase's.");

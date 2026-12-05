@@ -128,12 +128,16 @@ namespace KingmakerGunslinger.RuntimeTesting
             var row = new JObject(); record[key] = row;
             var cast = new JObject(); row["cast"] = cast;
             var spawned = new List<UnitEntityData>();
-            foreach (int step in S7NaturalSummon(fixture, key, cast, spawned)) yield return step;
+            foreach (int step in S5NaturalSummon(fixture, key, cast, spawned, admitted)) yield return step;
             UnitEntityData unit = spawned[0]; owned.Add(unit);
             Sprint28SetBrainActivePreservingActions(unit, false);
+            // The native appearance must be seen running and then end on its own.
+            cast["appearanceSeen"] = S7Buff(unit, BlueprintRoot.Instance.SystemMechanics.SummonedUnitAppearBuff) != null;
+            TimeSpan appearedAt = Game.Instance.Player.GameTime;
             DateTime appear = DateTime.UtcNow.AddSeconds(30);
             while (DateTime.UtcNow < appear && S7Buff(unit, BlueprintRoot.Instance.SystemMechanics.SummonedUnitAppearBuff) != null) yield return 0;
-            cast["appearanceEndedNaturally"] = S7Buff(unit, BlueprintRoot.Instance.SystemMechanics.SummonedUnitAppearBuff) == null;
+            cast["appearanceEndedAfterSeconds"] = Math.Round((Game.Instance.Player.GameTime - appearedAt).TotalSeconds, 2);
+            cast["appearanceEndedNaturally"] = (bool)cast["appearanceSeen"] && S7Buff(unit, BlueprintRoot.Instance.SystemMechanics.SummonedUnitAppearBuff) == null;
             foreach (int step in R6Seconds(1f)) yield return step;
             DateTime settle = DateTime.UtcNow.AddSeconds(15);
             while (DateTime.UtcNow < settle && S7MaxDissolve(unit) > .02f) yield return 0;
@@ -157,6 +161,7 @@ namespace KingmakerGunslinger.RuntimeTesting
             foreach (int step in S5FlyerWindow(prefix + "idle", unit, null, area, bearing, 60, body, anchor, tips, windows, admitted, () => false)) yield return step;
             var move = new UnitMoveTo(target, .3f); move.Init(unit);
             Vector3 before = unit.Position;
+            S5Admit(admitted, prefix + "move");
             if (move.CanStart) unit.Commands.Run(move);
             foreach (int step in S5FlyerWindow(prefix + "move", unit, move, area, bearing, 240, body, anchor, tips, windows, admitted)) yield return step;
             row["moveTravel"] = Vector3.Distance(before, unit.Position);
@@ -165,12 +170,14 @@ namespace KingmakerGunslinger.RuntimeTesting
             float facing = unit.Orientation;
             Vector3 side = Quaternion.Euler(0f, 100f, 0f) * unit.View.transform.forward;
             var turn = new UnitMoveTo(ObstacleAnalyzer.GetNearestNode(unit.Position + side * 2.5f).clampedPosition, .3f); turn.Init(unit);
+            S5Admit(admitted, prefix + "turn");
             if (turn.CanStart) unit.Commands.Run(turn);
             foreach (int step in S5FlyerWindow(prefix + "turn", unit, turn, area, bearing, 200, body, anchor, tips, windows, admitted)) yield return step;
             row["turnDegrees"] = Mathf.Abs(Mathf.DeltaAngle(facing, unit.Orientation));
             unit.Commands.InterruptAll(command => true); unit.Commands.RemoveFinishedAndUpdateQueue();
             Vector3 back = unit.Position;
             var home = new UnitMoveTo(start, .3f); home.Init(unit);
+            S5Admit(admitted, prefix + "return");
             if (home.CanStart) unit.Commands.Run(home);
             foreach (int step in S5FlyerWindow(prefix + "return", unit, home, area, bearing, 260, body, anchor, tips, windows, admitted)) yield return step;
             row["returnTravel"] = Vector3.Distance(back, unit.Position);
@@ -178,6 +185,7 @@ namespace KingmakerGunslinger.RuntimeTesting
             unit.Commands.InterruptAll(command => true); unit.Commands.RemoveFinishedAndUpdateQueue();
             hostile.Descriptor.Damage = 0;
             var attack = new UnitAttack(hostile);
+            S5Admit(admitted, prefix + "attack");
             unit.Commands.Run(attack);
             var fight = new Bounds((unit.Position + hostile.Position) / 2f + Vector3.up * 1.2f, new Vector3(5f, 3f, 5f));
             foreach (int step in S5FlyerWindow(prefix + "attack", unit, attack, fight, bearing, 260, body, anchor, tips, windows, admitted)) yield return step;
@@ -187,13 +195,16 @@ namespace KingmakerGunslinger.RuntimeTesting
             hostile.Descriptor.Damage = 0;
             // Arrival, not distance covered: UnitMoveTo approaches to 0.3 m, so
             // 0.75 m allows for the agent's stopping and the node snap.
-            bool moved = (float)row["moveArrival"] <= .75f && (float)row["returnArrival"] <= .75f;
+            // The outbound move must really cover most of its 5 m (a destination
+            // snapped onto the start cannot pass by arrival alone).
+            row["moveCommanded"] = Vector3.Distance(start, target);
+            bool moved = (float)row["moveArrival"] <= .75f && (float)row["returnArrival"] <= .75f && (float)row["moveTravel"] >= 3.5f && (float)row["returnTravel"] >= 3.5f;
             bool complete = windows.Count == 5 && windows.OfType<JObject>().All(window => (int)window["incompleteSamples"] == 0 && ((JArray)window["samples"]).Count > 0);
             Sprint25Check("s5-flyers-" + key, (bool)cast["appearanceEndedNaturally"] && body != null && tips.Count > 0 && anchor != null && moved && complete &&
                 (float)row["turnDegrees"] > 45f && (bool)row["attackActed"],
-                new JObject { ["tips"] = tips.Count, ["anchor"] = row["anchor"], ["moved"] = moved, ["completeSamples"] = complete, ["moveArrival"] = row["moveArrival"], ["returnArrival"] = row["returnArrival"],
+                new JObject { ["appearanceSeen"] = cast["appearanceSeen"], ["tips"] = tips.Count, ["anchor"] = row["anchor"], ["moved"] = moved, ["moveTravel"] = row["moveTravel"], ["returnTravel"] = row["returnTravel"], ["completeSamples"] = complete, ["moveArrival"] = row["moveArrival"], ["returnArrival"] = row["returnArrival"],
                     ["turnDegrees"] = row["turnDegrees"], ["attackActed"] = row["attackActed"], ["attackResult"] = row["attackResult"], ["attackClips"] = row["attackClips"] },
-                "The published summon finishes its native appearance and, from fixed cameras, records idle, a 5 m move and the return each arriving within 0.75 m of its destination, a turn of more than 45 degrees and an attack on the hostile that acted (its command result is recorded, not required), with every Unity frame of all five windows carrying every tip in all three frames from the enabled body.");
+                "The published summon (the one unit of the fixture caster's cast, by its native summoner record) is seen in its native appearance, which then ends on its own; from fixed cameras it records idle, a 5 m move and the return each covering at least 3.5 m and arriving within 0.75 m of its destination, a turn of more than 45 degrees and an attack on the hostile that acted (its command result is recorded, not required), with every Unity frame of all five windows carrying every tip in all three frames from the enabled body (renderer enabled and active in the hierarchy).");
         }
 
         // For each bone whose name contains a token: the vertices weighted wholly
@@ -263,7 +274,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                             inOwn.Add(S5FV(S5FlyerLocal(own, world)));
                         }
                         sample["tips"] = inRoot; sample["tipsInAnchor"] = inAnchor; sample["tipsInOwnBone"] = inOwn;
-                        if (anchor != null && body.enabled) completeFrames++;
+                        if (anchor != null && body.enabled && body.gameObject.activeInHierarchy) completeFrames++;
                     }
                     samples.Add(sample);
                     if (count % 2 == 0) clip.Shot(R6AnimationState(unit, command));

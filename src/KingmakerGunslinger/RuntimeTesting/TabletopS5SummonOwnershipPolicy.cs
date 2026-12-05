@@ -7,7 +7,7 @@ namespace KingmakerGunslinger.RuntimeTesting
     {
         /// <summary>Present before the phase, or not a summon this mod publishes.</summary>
         Unrelated,
-        /// <summary>Registered by the fixture's own successful cast.</summary>
+        /// <summary>Registered by the fixture's own successful cast and summoned by the fixture's caster.</summary>
         Owned,
         /// <summary>Not registered, but summoned by the fixture's caster during the phase (a cast that produced its unit and then failed).</summary>
         Attributable,
@@ -31,11 +31,12 @@ namespace KingmakerGunslinger.RuntimeTesting
         internal static TabletopS5SummonOwnership Classify(bool presentAtIntake, bool registeredByFixture, string blueprintName,
             bool summonerKnown, bool summonerIsFixtureCaster)
         {
-            if (registeredByFixture) return TabletopS5SummonOwnership.Owned;
-            if (presentAtIntake || blueprintName == null || !blueprintName.StartsWith(SummonPrefix, StringComparison.Ordinal))
-                return TabletopS5SummonOwnership.Unrelated;
+            bool modSummon = blueprintName != null && blueprintName.StartsWith(SummonPrefix, StringComparison.Ordinal);
+            if (!registeredByFixture && (presentAtIntake || !modSummon)) return TabletopS5SummonOwnership.Unrelated;
+            // Registration alone never proves ownership: the native summoner record decides.
             if (!summonerKnown) return TabletopS5SummonOwnership.Ambiguous;
-            return summonerIsFixtureCaster ? TabletopS5SummonOwnership.Attributable : TabletopS5SummonOwnership.Foreign;
+            if (!summonerIsFixtureCaster) return TabletopS5SummonOwnership.Foreign;
+            return registeredByFixture ? TabletopS5SummonOwnership.Owned : TabletopS5SummonOwnership.Attributable;
         }
 
         /// <summary>Whether the phase disposes the unit: only its own and those attributable to its caster.</summary>
