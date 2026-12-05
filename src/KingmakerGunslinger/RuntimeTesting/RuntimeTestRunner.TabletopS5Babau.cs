@@ -163,7 +163,8 @@ namespace KingmakerGunslinger.RuntimeTesting
                     // no albedo slot has gone missing since intake.
                     Material[] slots = body.sharedMaterials.Where(material => material != null && material.HasProperty("_MainTex") &&
                         (materials.Contains(material) || ReferenceEquals(material.GetTexture("_MainTex"), shipped) || temporaries.Contains(material.GetTexture("_MainTex") as Texture2D))).ToArray();
-                    bool bound = slots.Length == albedoSlots && slots.All(material => ReferenceEquals(material.GetTexture("_MainTex"), stateTexture));
+                    // At least one body slot must show the albedo (an empty set binds nothing).
+                    bool bound = albedoSlots > 0 && slots.Length == albedoSlots && slots.All(material => ReferenceEquals(material.GetTexture("_MainTex"), stateTexture));
                     // A renderer-level property block could draw another texture over
                     // the material's: none may set _MainTex.
                     var block = new MaterialPropertyBlock();
@@ -188,7 +189,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                     state["cameraDriftMetres"] = Math.Round(driftMetres, 5); state["cameraDriftDegrees"] = Math.Round(driftDegrees, 4);
                     state["cameraHeld"] = pinned;
                     state["rendererBound"] = bound && !overridden; state["propertyBlockTexture"] = overridden;
-                    state["perMaterialBlocksChecked"] = indexed != null;
+                    state["perMaterialBlocksChecked"] = indexed != null; state["albedoSlots"] = albedoSlots;
                     state["lightsBefore"] = lightsBefore;
                     state["lights"] = S5Lighting()["lights"];
                     states.Add(state);
@@ -261,7 +262,9 @@ namespace KingmakerGunslinger.RuntimeTesting
             bool intensitiesHeld = lightsBeforeStable && intensityVariation <= .01;
             JObject proof = record["sourceProof"] as JObject;
             bool proven = proof != null && (int)proof["texelsDifferingFromScaledSource"] == 0 && (int)proof["clippedAtGain"] == 0;
-            bool complete = measured != null && measured.Count == S5BabauGains.Length && proven && lightsStable && intensitiesHeld &&
+            JObject babauCast = record["cast"] as JObject;
+            bool drawn = babauCast != null && (bool?)babauCast["dissolveSettled"] == true;
+            bool complete = drawn && measured != null && measured.Count == S5BabauGains.Length && proven && lightsStable && intensitiesHeld &&
                 measured.Select(state => (double)state["gain"]).Distinct().Count() == S5BabauGains.Length && measured.Count(state => (bool)state["shipped"]) == 1 &&
                 measured.All(state => (int)state["bodyPixels"] > 400 && (bool)state["inFrame"] && (double)state["maskVisibleShare"] >= .9 && (bool)state["cameraHeld"] &&
                     (bool)state["rendererBound"] && state["commonVisiblePixels"] != null && (int)state["commonVisiblePixels"] > 400);
