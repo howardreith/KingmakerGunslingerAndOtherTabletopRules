@@ -2,9 +2,12 @@
 
 usage: python -I -B analyze_flyers.py <tabletop-s5-flyers.json> [out.json]
 
-Each tip is the farthest vertex weighted wholly to one named bone, recorded every
-Unity frame in three frames, all by rotation and translation only (world
-metres, so the view scale does not change the numbers):
+Each tip is the farthest vertex with at least 0.99 of its skin weight on one
+named bone (its remaining influences, at most 1%, are ignored), recorded every
+Unity frame in three frames. Each frame removes rotation and translation only,
+so values are world metres and include the view's scale: a view drawn twice as
+large gives spans twice as large (the record's rootScale gives the scale), and
+an animated bone scale would show as motion:
   root   - the unit root: body travel and turning removed, but body bob, lunge
            and limb motion all included;
   anchor - a body anchor bone (pelvis or chest): the appendage's motion
@@ -49,6 +52,13 @@ def window(w, tip_names):
     if not samples:
         out['problems'] = ['no samples']
         return out
+    if count == 0:
+        out['problems'] = ['no tips selected']
+        return out
+    missing = sorted({key for s in samples for key in ('frame', 't') if not isinstance(s.get(key), (int, float))})
+    if missing:
+        out['problems'] = ['samples without ' + ', '.join(missing)]
+        return out
     for field in ('tips', 'tipsInAnchor', 'tipsInOwnBone'):
         bad = sum(1 for s in samples if not isinstance(s.get(field), list) or len(s[field]) != count or any(p is None for p in s[field]))
         if bad:
@@ -57,8 +67,11 @@ def window(w, tip_names):
     if gaps:
         problems.append('%d frame gaps' % gaps)
     out['problems'] = problems
-    seconds = max(1e-6, samples[-1]['t'] - samples[0]['t']) if len(samples) > 1 else 1e-6
+    seconds = samples[-1]['t'] - samples[0]['t'] if len(samples) > 1 else 0.0
     out['gameSeconds'] = round(seconds, 3)
+    # A stalled game clock gives no path rate (it would divide motion by ~0).
+    if seconds < .05:
+        problems.append('game clock advanced %.3f s over the window: no path rate' % seconds)
     if not problems:
         for label, field in FRAMES:
             out[label] = spans(samples, field, count, seconds)
