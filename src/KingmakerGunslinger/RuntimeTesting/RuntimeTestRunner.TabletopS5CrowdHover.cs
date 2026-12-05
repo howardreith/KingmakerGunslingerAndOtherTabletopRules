@@ -71,6 +71,9 @@ namespace KingmakerGunslinger.RuntimeTesting
             var ledger = new S5SummonLedger(fixture.Caster);
             // Every selection object this phase installs; only these are ever released.
             var installed = new List<AbilityData>();
+            // Native Default, no narrative overlay, no desktop modal, and no ability
+            // selected except one of the selection objects this phase installed.
+            Func<bool> admitted = S5Admission(() => mode.Current && Cleanup2NoNarrativeOverlay(), selected => installed.Any(own => ReferenceEquals(own, selected)));
             // The borrowed party camera, as found: restored (target, position,
             // rotation) and read back at the end.
             CameraRig intakeRig = TeleportationCastingCamera();
@@ -136,24 +139,33 @@ namespace KingmakerGunslinger.RuntimeTesting
                     var row = new JObject(); record[key] = row;
                     var cast = new JObject(); row["cast"] = cast;
                     var spawned = new List<UnitEntityData>();
-                    foreach (int step in S5NaturalSummon(fixture, key, cast, spawned, () => mode.Current && Cleanup2NoNarrativeOverlay())) yield return step;
+                    foreach (int step in S5NaturalSummon(fixture, key, cast, spawned, admitted)) yield return step;
                     UnitEntityData large = spawned[0]; owned.Add(large);
                     Sprint28SetBrainActivePreservingActions(large, false);
+                    cast["appearanceSeen"] = S7Buff(large, BlueprintRoot.Instance.SystemMechanics.SummonedUnitAppearBuff) != null;
+                    TimeSpan appearedAt = Game.Instance.Player.GameTime;
                     DateTime appear = DateTime.UtcNow.AddSeconds(30);
                     while (DateTime.UtcNow < appear && S7Buff(large, BlueprintRoot.Instance.SystemMechanics.SummonedUnitAppearBuff) != null) yield return 0;
+                    cast["appearanceEndedNaturally"] = (bool)cast["appearanceSeen"] && S7Buff(large, BlueprintRoot.Instance.SystemMechanics.SummonedUnitAppearBuff) == null &&
+                        (Game.Instance.Player.GameTime - appearedAt).TotalSeconds >= 1.0;
                     foreach (int step in R6Seconds(1f)) yield return step;
                     DateTime settle = DateTime.UtcNow.AddSeconds(15);
                     while (DateTime.UtcNow < settle && S7MaxDissolve(large) > .02f) yield return 0;
+                    // Fully drawn before any survey: a still-dissolved demon is not "seen".
+                    cast["dissolveSettled"] = S7MaxDissolve(large) <= .02f;
                     row["unit"] = large.Blueprint.name; row["size"] = large.Descriptor.State.Size.ToString();
                     row["viewScale"] = SurveyVector(large.View.transform.localScale);
                     row["selection"] = Sprint22SelectionSurface(large); row["hostileSelection"] = Sprint22SelectionSurface(hostile);
                     foreach (var placement in S5CrowdPlacements)
                     {
+                        S5Admit(admitted, "placing " + key + " " + placement.Key);
                         large.Commands.InterruptAll(command => true); large.Commands.RemoveFinishedAndUpdateQueue();
                         PlaceExpandedSummoningUnit(large, ground(spot + right * placement.Value.x + away * placement.Value.y));
                         large.Orientation = Mathf.Atan2(-away.x, -away.z) * Mathf.Rad2Deg; // face the camera
                         PlaceExpandedSummoningUnit(hostile, spot);
                         foreach (int step in R6Wait(20)) yield return step;
+                        // After the wait, the full context again before the survey writes anything.
+                        S5Admit(admitted, "surveying " + key + " " + placement.Key);
                         camera.transform.position = camPosition; camera.transform.rotation = camRotation;
                         JObject survey = S5HoverSurvey(hostile, large, camera, used, handler, pointer, key + "-" + placement.Key, installed);
                         survey["largePosition"] = SurveyVector(large.Position); survey["hostilePosition"] = SurveyVector(hostile.Position);
@@ -161,7 +173,8 @@ namespace KingmakerGunslinger.RuntimeTesting
                         row[placement.Key] = survey;
                     }
                     large.Commands.InterruptAll(command => true); large.Commands.RemoveFinishedAndUpdateQueue();
-                    DisposeExpandedSummoningUnits(fixture.Created, new[] { large });
+                    // Retirement goes only through the ledger (the demon by its summoner record).
+                    ledger.Settle(fixture, owned, "after-" + key);
                     foreach (int step in R6Wait(6)) yield return step;
                 }
                 record["verdict"] = S5CrowdVerdict(record);
@@ -169,7 +182,10 @@ namespace KingmakerGunslinger.RuntimeTesting
             finally
             {
                 var errors = new JArray();
-                Action<string, Action> restore = (name, action) => { try { action(); } catch (Exception error) { errors.Add(name + ":" + error.Message); } };
+                // Nothing of another world is touched (another area, or the same map reloaded).
+                bool sameWorld = ledger.SameWorld;
+                if (!sameWorld) errors.Add("world:changed");
+                Action<string, Action> restore = (name, action) => { if (!sameWorld) return; try { action(); } catch (Exception error) { errors.Add(name + ":" + error.Message); } };
                 // Only a selection object this phase itself installed is released.
                 restore("ability", () => { if (!foreignSelection && handler != null) S5ReleaseInstalledSelection(handler, pointer, installed); });
                 restore("pointer", () => { if (!foreignSelection && pointer != null && pointer.Mode != intakePointerMode && (handler == null || handler.Ability == null))
@@ -195,7 +211,6 @@ namespace KingmakerGunslinger.RuntimeTesting
                     }
                 });
                 restore("positions", () => { PlaceExpandedSummoningUnit(hostile, hostileHome); PlaceExpandedSummoningUnit(caster, casterHome); });
-                restore("summons", () => DisposeExpandedSummoningUnits(fixture.Created, owned.Where(value => !value.Destroyed).ToArray()));
                 // Every mod summon created during the phase is settled by attribution:
                 // own and attributable retired, foreign preserved, ambiguous recorded.
                 restore("summon-ledger", () => ledger.Settle(fixture, owned, "final"));
@@ -500,7 +515,10 @@ namespace KingmakerGunslinger.RuntimeTesting
             result["baselineVisibleHostilePoints"] = baselineVisible; result["baselineResolvedLegal"] = baselineResolved;
             result["placementsObservingHostile"] = placementsObserved;
             result["placementsSeeingLarge"] = placementsSeeingLarge;
-            result["complete"] = surveys == S5CrowdLarge.Length * S5CrowdPlacements.Length && points > 0 && wrongMode == 0 && largeVisible > 0 &&
+            bool drawn = S5CrowdLarge.All(key => record[key] is JObject && (bool?)record[key]["cast"]["dissolveSettled"] == true &&
+                (bool?)record[key]["cast"]["appearanceEndedNaturally"] == true);
+            result["demonsFullyDrawn"] = drawn;
+            result["complete"] = drawn && surveys == S5CrowdLarge.Length * S5CrowdPlacements.Length && points > 0 && wrongMode == 0 && largeVisible > 0 &&
                 baselineVisible > 0 && baselineResolved == baselineVisible && placementsObserved == surveys && placementsSeeingLarge == surveys;
             result["pointsRead"] = points; result["pointsInWrongPointerMode"] = wrongMode;
             result["visibleHostilePoints"] = hostileVisible; result["hostileHoverResolved"] = hostileHover; result["hostileMissileResolved"] = hostileMissile;

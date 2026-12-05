@@ -9,6 +9,9 @@ using Kingmaker.EntitySystem.Entities;
 using Kingmaker.UnitLogic;
 using Kingmaker.UnitLogic.Abilities;
 using Kingmaker.UnitLogic.Abilities.Blueprints;
+using Kingmaker.UnitLogic.Buffs;
+using Kingmaker.EntitySystem.Stats;
+using KingmakerGunslinger.Spells.Teleportation;
 using Kingmaker.UnitLogic.Commands;
 using Kingmaker.UnitLogic.Commands.Base;
 using Kingmaker.UnitLogic.Parts;
@@ -31,7 +34,7 @@ namespace KingmakerGunslinger.RuntimeTesting
         {
             private readonly HashSet<UnitEntityData> _intake;
             private readonly UnitEntityData _caster;
-            private readonly BlueprintArea _area;
+            private readonly object _world;
             internal readonly JArray Settlements = new JArray();
             internal int RetiredSurvivors { get; private set; }
             internal int Ambiguous { get; private set; }
@@ -41,11 +44,15 @@ namespace KingmakerGunslinger.RuntimeTesting
             internal S5SummonLedger(UnitEntityData caster)
             {
                 _caster = caster;
-                _area = Game.Instance.CurrentlyLoadedArea;
-                // Units already queued for creation before the phase belong to the intake.
-                Game.Instance.EntityCreator.Tick();
-                _intake = new HashSet<UnitEntityData>(Game.Instance.State.Units);
+                // The loaded area's state object: a reload of the same map is another world.
+                _world = Game.Instance.State.LoadedAreaState;
+                // Every unit, in play or not, and those still queued for creation
+                // (read, not advanced), belongs to the intake.
+                _intake = new HashSet<UnitEntityData>(S5AllUnits());
             }
+
+            /// <summary>Whether the world the phase started in is still the loaded one; cleanup touches nothing otherwise.</summary>
+            internal bool SameWorld { get { return Game.Instance != null && Game.Instance.State != null && ReferenceEquals(Game.Instance.State.LoadedAreaState, _world); } }
 
             internal bool Holds { get { return TabletopS5SummonOwnershipPolicy.RestorationHolds(RetiredSurvivors, Ambiguous); } }
 
@@ -58,16 +65,15 @@ namespace KingmakerGunslinger.RuntimeTesting
 
             internal JObject Settle(ExpandedSummoningCorrectionFixture fixture, ICollection<UnitEntityData> owned, string stage)
             {
-                // Settlement refuses in any other area: the fixture's units are not
-                // there, and nothing of that world is touched.
-                if (!ReferenceEquals(Game.Instance.CurrentlyLoadedArea, _area))
-                    throw new InvalidOperationException("The loaded area changed during the phase; the summon ledger does not settle in another area.");
-                // Units still in the native creation queue are counted too.
-                Game.Instance.EntityCreator.Tick();
+                // Settlement refuses in any other world (another area, or the same map
+                // reloaded): the fixture's units are not there, and nothing is touched.
+                if (!SameWorld)
+                    throw new InvalidOperationException("The loaded world changed during the phase; the summon ledger does not settle in another world.");
                 var retire = new List<UnitEntityData>();
                 var row = new JObject { ["stage"] = stage };
                 var retired = new JArray(); var preserved = new JArray(); var ambiguous = new JArray();
-                foreach (UnitEntityData unit in Game.Instance.State.Units.ToArray())
+                // Every unit, in play or not, and the creation queue (read, not advanced).
+                foreach (UnitEntityData unit in S5AllUnits())
                 {
                     if (unit == null || unit.Destroyed) continue;
                     TabletopS5SummonOwnership ownership = Classify(unit, owned);
@@ -92,11 +98,81 @@ namespace KingmakerGunslinger.RuntimeTesting
             }
         }
 
+        // Every unit of the state (EntityPool.All, which includes units out of
+        // play) and every unit still in the native creation queue, read without
+        // advancing it.
+        private static List<UnitEntityData> S5AllUnits()
+        {
+            var units = new List<UnitEntityData>(Game.Instance.State.Units.All);
+            foreach (var entry in Game.Instance.EntityCreator.CreationQueue)
+            {
+                var unit = entry.Entity as UnitEntityData;
+                if (unit != null && !units.Contains(unit)) units.Add(unit);
+            }
+            return units;
+        }
+
+        // A phase's full admission: its own predicate (native Default, no
+        // narrative overlay) and no desktop modal and no ability selected other
+        // than one the phase itself installed.
+        private static Func<bool> S5Admission(Func<bool> phase, Func<AbilityData, bool> installed = null)
+        {
+            return () =>
+            {
+                if (phase != null && !phase()) return false;
+                if (TeleportationConfirmationSurface.UnrelatedModalShown()) return false;
+                AbilityData selected = Game.Instance.SelectedAbilityHandler == null ? null : Game.Instance.SelectedAbilityHandler.Ability;
+                return selected == null || (installed != null && installed(selected));
+            };
+        }
+
         // Every command a phase issues is preceded by this: lost admission refuses
         // before anything is issued.
         private static void S5Admit(Func<bool> admitted, string what)
         {
             if (admitted != null && !admitted()) throw new InvalidOperationException("The admitted context was lost before " + what + "; no command is issued.");
+        }
+
+        // The shared hostile's intake state: buffs it carries, ability damage and
+        // drain. Reset removes what a phase added and restores the rest; Readback
+        // reports both directions.
+        private sealed class S5HostileIntake
+        {
+            private readonly UnitEntityData _unit;
+            private readonly HashSet<Buff> _buffs;
+            private readonly Dictionary<StatType, int[]> _attributes;
+            internal S5HostileIntake(UnitEntityData unit)
+            {
+                _unit = unit;
+                _buffs = new HashSet<Buff>(unit.Descriptor.Buffs.Enumerable);
+                _attributes = unit.Descriptor.Stats.Attributes.ToDictionary(stat => stat.Type, stat => new[] { stat.Damage, stat.Drain });
+            }
+
+            internal JObject Reset()
+            {
+                var removed = new JArray(); var restored = new JArray();
+                foreach (Buff buff in _unit.Descriptor.Buffs.Enumerable.Where(buff => !_buffs.Contains(buff)).ToArray()) { removed.Add(buff.Blueprint.name); buff.Remove(); }
+                foreach (ModifiableValueAttributeStat stat in _unit.Descriptor.Stats.Attributes)
+                {
+                    int[] intake;
+                    if (!_attributes.TryGetValue(stat.Type, out intake)) continue;
+                    if (stat.Damage != intake[0] || stat.Drain != intake[1]) { restored.Add(stat.Type.ToString()); stat.Damage = intake[0]; stat.Drain = intake[1]; }
+                }
+                _unit.Descriptor.Damage = 0;
+                return new JObject { ["removedBuffs"] = removed, ["restoredAttributes"] = restored };
+            }
+
+            internal JObject Readback()
+            {
+                bool live = !_unit.Destroyed && !_unit.Descriptor.State.IsDead;
+                var present = live ? new HashSet<Buff>(_unit.Descriptor.Buffs.Enumerable) : new HashSet<Buff>();
+                int added = present.Count(buff => !_buffs.Contains(buff)), missing = _buffs.Count(buff => !present.Contains(buff));
+                bool attributes = live && _unit.Descriptor.Stats.Attributes.All(stat =>
+                    _attributes.ContainsKey(stat.Type) && stat.Damage == _attributes[stat.Type][0] && stat.Drain == _attributes[stat.Type][1]);
+                return new JObject { ["live"] = live, ["damage"] = live ? (int?)_unit.Descriptor.Damage : null, ["addedBuffs"] = added,
+                    ["missingIntakeBuffs"] = missing, ["abilityDamageRestored"] = attributes,
+                    ["holds"] = live && _unit.Descriptor.Damage == 0 && added == 0 && missing == 0 && attributes };
+            }
         }
 
         // The unit's native summoner record; a unit not linked to its caster
@@ -130,8 +206,7 @@ namespace KingmakerGunslinger.RuntimeTesting
             BlueprintAbility ability = ResolveExpandedSummoningExecution(fixture.Blueprints, variant, null);
             BlueprintUnit expected = fixture.Blueprints.OfType<BlueprintUnit>().Single(value => value.name ==
                 ExpandedSummoningInternalName(ExpandedSummoningIdentityCatalog.UnitSymbol(variant.Creature)));
-            Game.Instance.EntityCreator.Tick();
-            var before = new HashSet<UnitEntityData>(Game.Instance.State.Units);
+            var before = new HashSet<UnitEntityData>(S5AllUnits());
             Ability existing = caster.Descriptor.Abilities.GetAbility(ability);
             Ability granted = existing == null ? caster.Descriptor.AddFact(ability) as Ability : null;
             Ability used = existing ?? granted;
@@ -150,24 +225,33 @@ namespace KingmakerGunslinger.RuntimeTesting
             }
             finally
             {
+                // Each cleanup step is isolated: a step that throws is recorded and
+                // the rest, the census last, still run.
+                var cleanup = new JArray(); row["cleanupErrors"] = cleanup;
+                Action<string, Action> step = (name, action) => { try { action(); } catch (Exception error) { cleanup.Add(name + ":" + error.Message); } };
                 if (command != null)
                 {
-                    AbilityExecutionProcess process = command.ExecutionProcess;
-                    bool unfinished = !command.IsFinished || (process != null && !process.IsEnded);
-                    row["stoppedUnfinished"] = unfinished;
-                    if (process != null && !process.IsEnded) process.Detach();
-                    if (!command.IsFinished) { UnitUseAbility mine = command; caster.Commands.InterruptAll(value => ReferenceEquals(value, mine)); }
-                    caster.Commands.RemoveFinishedAndUpdateQueue();
-                    row["commandResult"] = command.Result.ToString(); row["commandFinished"] = command.IsFinished;
+                    UnitUseAbility mine = command;
+                    step("stop", () =>
+                    {
+                        AbilityExecutionProcess process = mine.ExecutionProcess;
+                        row["stoppedUnfinished"] = !mine.IsFinished || (process != null && !process.IsEnded);
+                        if (process != null && !process.IsEnded) process.Detach();
+                    });
+                    step("interrupt", () => { if (!mine.IsFinished) caster.Commands.InterruptAll(value => ReferenceEquals(value, mine)); });
+                    step("queue", () => caster.Commands.RemoveFinishedAndUpdateQueue());
+                    step("result", () => { row["commandResult"] = mine.Result.ToString(); row["commandFinished"] = mine.IsFinished; });
                 }
-                if (used != null) used.OverrideParams = prior;
-                if (granted != null && ReferenceEquals(caster.Descriptor.Abilities.GetAbility(ability), granted)) caster.Descriptor.Abilities.RemoveFact(granted);
-                Game.Instance.EntityCreator.Tick();
-                var fresh = Game.Instance.State.Units.Where(value => value != null && !before.Contains(value) && ReferenceEquals(value.Blueprint, expected)).ToList();
-                var mineUnits = fresh.Where(value => ReferenceEquals(S5Summoner(value), caster)).ToList();
-                into.AddRange(mineUnits);
-                row["spawned"] = new JArray(mineUnits.Select(unit => unit.UniqueId));
-                row["otherNewSameBlueprint"] = new JArray(fresh.Except(mineUnits).Select(unit => S5UnitEntry(unit, TabletopS5SummonOwnership.Unrelated)));
+                step("params", () => { if (used != null) used.OverrideParams = prior; });
+                step("grant", () => { if (granted != null && ReferenceEquals(caster.Descriptor.Abilities.GetAbility(ability), granted)) caster.Descriptor.Abilities.RemoveFact(granted); });
+                step("census", () =>
+                {
+                    var fresh = S5AllUnits().Where(value => value != null && !before.Contains(value) && ReferenceEquals(value.Blueprint, expected)).ToList();
+                    var mineUnits = fresh.Where(value => ReferenceEquals(S5Summoner(value), caster)).ToList();
+                    into.AddRange(mineUnits);
+                    row["spawned"] = new JArray(mineUnits.Select(unit => unit.UniqueId));
+                    row["otherNewSameBlueprint"] = new JArray(fresh.Except(mineUnits).Select(unit => S5UnitEntry(unit, TabletopS5SummonOwnership.Unrelated)));
+                });
             }
         }
 
@@ -187,7 +271,7 @@ namespace KingmakerGunslinger.RuntimeTesting
             }
             finally { into.AddRange(produced); }
             bool success = (string)row["commandResult"] == UnitCommand.ResultType.Success.ToString() && (bool?)row["commandFinished"] == true &&
-                (bool?)row["stoppedUnfinished"] != true;
+                (bool?)row["stoppedUnfinished"] != true && ((JArray)row["cleanupErrors"]).Count == 0;
             if (!success || produced.Count != 1)
                 throw new InvalidOperationException("The published summon did not complete with one creature of the fixture's caster: " + key +
                     " result=" + row["commandResult"] + " produced=" + produced.Count);
@@ -220,8 +304,9 @@ namespace KingmakerGunslinger.RuntimeTesting
                 {
                     if (admitted != null && !admitted()) throw new InvalidOperationException("The admitted context was lost before the orphan control unit.");
                     orphan = Game.Instance.EntityCreator.SpawnUnit(blueprint, at, Quaternion.identity, fixture.Scene);
-                    Game.Instance.EntityCreator.Tick();
                 }
+                // The engine creates it on its own ticks; the queue is never advanced here.
+                if (orphan != null) foreach (int step in R6Wait(3)) yield return step;
                 control["orphanSummonerRecord"] = orphan == null ? null : (JToken)(S5Summoner(orphan) != null);
                 JObject settled = ledger.Settle(fixture, owned, "attribution-control");
                 control["settlement"] = settled;
