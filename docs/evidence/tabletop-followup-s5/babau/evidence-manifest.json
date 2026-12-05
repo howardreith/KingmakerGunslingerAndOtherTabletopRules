@@ -1,112 +1,112 @@
 {
   "files": {
     "README.md": {
-      "sha256": "0558c6ced329c10930ffe41565a1bb3ce8a676a11f16ed73592df6d611dfe1f0",
-      "bytes": 10194
+      "sha256": "30a23fe96d4b48df607df0d7c3b5d6f8807e48e08edf4e344e150bf35afcdee2",
+      "bytes": 11641
     },
     "albedo_clip.py": {
       "sha256": "b8fedb3b9d5ac18e039dd7a695001ddde1ccc24a3c3bc2d654b65a7264ee6d28",
       "bytes": 2443
     },
     "babau-bright.json": {
-      "sha256": "41f2fc1d6e728d28c1285dde7e33bbf475e396414452f27dd1a62a723045028f",
-      "bytes": 12698
+      "sha256": "b7d64ef362c16514a63873419ee9b4c48a3f03c866bdf85891dee6668d0cbb6e",
+      "bytes": 13111
     },
     "babau-dim.json": {
-      "sha256": "c353b6fde2a2d3cb87da576a4d44b962a7c0a787ae5353b38314aaa3b2fc4758",
-      "bytes": 91483
+      "sha256": "b21e8c4d39ea25bb32b4e742339745107a380f2ff6bda1c05cffb7929be06f83",
+      "bytes": 91885
     },
     "s5-babau-bright-gain-1.0-zoom.png": {
-      "sha256": "f65e93ba4e7b215232925d3172a8954d403290a3efb58ffa750701c38864a73f",
-      "bytes": 50032
+      "sha256": "66e6fde7e5dbb998b0088edd3991e0ac0dbedb173cfd41ec265e1cb58e2519b3",
+      "bytes": 50224
     },
     "s5-babau-bright-gain-1.0.jpg": {
-      "sha256": "a09329aae6bb544f754408e4c2b41a00325e99c7a8031f5156a40fbfd78be98d",
-      "bytes": 210844
+      "sha256": "f0b7fa79eb3182deaa73e54c6ffbd4b55503f1fe6d9d2bcc6898f24506173407",
+      "bytes": 210987
     },
     "s5-babau-bright-gain-1.3-zoom.png": {
-      "sha256": "bf042c2b9c4ea0e89b74956ec7b63db0bc9e1b6f4f79386de7723e5fb697726f",
-      "bytes": 50064
+      "sha256": "7d757c76e147893353c4139631ccee859ea728ef2de409aa28333ecd373a5765",
+      "bytes": 50147
     },
     "s5-babau-bright-gain-1.3.jpg": {
-      "sha256": "8790086cc0c8954c7097f1bb693bbb83235935b5f7a930c7b80db000224e9d3e",
-      "bytes": 210851
+      "sha256": "ad0a41609cee7aaad8414a969e30a99fab8db14fa915c6317bc089107aad81fc",
+      "bytes": 210960
     },
     "s5-babau-bright-gain-1.6-zoom.png": {
-      "sha256": "0d79ac6c029d44faa0e4e3b9beaa35e91cb8e9bb5fedfed8ae8b7837eec80971",
-      "bytes": 49996
+      "sha256": "d834ad7eb220576b2989ce8dcf0a1a1a99c6bb583ef106f89487de98c7121a55",
+      "bytes": 50235
     },
     "s5-babau-bright-gain-1.6.jpg": {
-      "sha256": "6caa54228ae6da5ece6c174415bbd8d0dd88c5f2fd7bb7dfd99293fbf3567777",
-      "bytes": 210915
+      "sha256": "4a8c30360bdc4bfda55f7648957ecdee22fd55778c674592cb303e93cf6ec62e",
+      "bytes": 210893
     },
     "s5-babau-bright-gain-2.0-zoom.png": {
-      "sha256": "f4dc914713808642a8e7693bf15fd89736e7f6ab13cad4c456dd103b9a90b131",
-      "bytes": 50001
+      "sha256": "9db11d3b9b4d1c1da473ceed9554adbf71f431568458d20d831bcf0ea9de14d3",
+      "bytes": 50034
     },
     "s5-babau-bright-gain-2.0.jpg": {
-      "sha256": "87730d6a1441350e50701b25daa6422cbf82d04e84333d47f34d78684faf7108",
-      "bytes": 210793
+      "sha256": "fe130983e3e34547060f5655bc2d194fb5c32de09b29c7a40c8de64d577e8171",
+      "bytes": 210820
     },
     "s5-babau-dim-gain-1.0-zoom.png": {
-      "sha256": "0232f9921d402c42f4964c0a8b6a1cf62f210a3a5b5a1783d9655ef504450a66",
-      "bytes": 46255
+      "sha256": "72c0ab93e6a01425572ea7cca5375f6eff4b675e0155674ed79e6dbab90b6a2c",
+      "bytes": 46545
     },
     "s5-babau-dim-gain-1.0.jpg": {
-      "sha256": "f3499b00d3b96fb2b1f347cb813dde51fd5d7c45d3ff709f6566d87f80aec99a",
-      "bytes": 238254
+      "sha256": "72f98438e015794453dc231fed641cc4329dab9db32ad16b016a9c02c41024d8",
+      "bytes": 238609
     },
     "s5-babau-dim-gain-1.3-zoom.png": {
-      "sha256": "b481803b170c6a6d94a76a44e1a63c95b09a6e44ff1fd958e14d471fd563d666",
-      "bytes": 46458
+      "sha256": "ddb08e49cb59c71d8557d458de8e64457e1064cecb468a03d278ca4b4f3262a7",
+      "bytes": 46504
     },
     "s5-babau-dim-gain-1.3.jpg": {
-      "sha256": "9696acfccf98c2837d984118bbe83c43ac51e8f1aad961a48567bc131e7b7bec",
-      "bytes": 240449
+      "sha256": "0ad5b2c6ce165274f755dfb0933b089ff779aa42993ad818bec31175accb117e",
+      "bytes": 240090
     },
     "s5-babau-dim-gain-1.6-zoom.png": {
-      "sha256": "f5f26b5c389d3cb5b48865c426f7a2bc2e22371d18a8bcb7bd4b61247f5fbe0e",
-      "bytes": 46386
+      "sha256": "2c2828145f3760cf8c1e824cde5816f1f7b3c4100b96dd9fad143303f047d4d9",
+      "bytes": 46370
     },
     "s5-babau-dim-gain-1.6.jpg": {
-      "sha256": "1c50fbdc050d6a65f19fe05bf210fb6d774d0cd378dd420775c9a57a876379eb",
-      "bytes": 238088
+      "sha256": "c6879e1b2211176d9f9a3fd9f8fd347daa20dd2212dd15f3502e1d79595dd1ce",
+      "bytes": 236935
     },
     "s5-babau-dim-gain-2.0-zoom.png": {
-      "sha256": "dfd5590425e6229146bbdf329b0c06da148b10c6ef4c2dffc27cf576e6f50401",
-      "bytes": 46484
+      "sha256": "c70346f482a2189c539acaab12cd2fc1564d6fe3ab1761732a76c03b86a1de76",
+      "bytes": 46394
     },
     "s5-babau-dim-gain-2.0.jpg": {
-      "sha256": "3f7af6d5f6e2a7773202c19abf0d1aff5b65dac5057fb590d91a581a533a0eb4",
-      "bytes": 239305
+      "sha256": "7f23974ec71700e88fb2de3c177176dbeaaa3e28d6045892bbcd34688518840a",
+      "bytes": 236569
     },
     "session-bright-receipt.json": {
-      "sha256": "4516e571a9d1f2f4c11223e5f448503164c5a9e4b903cba7abfcb8576bf88724",
+      "sha256": "fc16b48ecf8c5831ebb64574a81aeb92a44e30d3055abe4c1e420910fa2ce964",
       "bytes": 1313
     },
     "session-dim-receipt.json": {
-      "sha256": "48d6a059fc9955759b2558e76475e7fd2833aae7787e1243e9ea2f851cb7a896",
-      "bytes": 1309
+      "sha256": "f6be136f95cafd7101513d53c173ffd35601c4a817134d0029f685fade563d66",
+      "bytes": 1311
     },
     "timing.json": {
-      "sha256": "f2e1e7f321877f04582230244f1a1ac2d6df7c43fa5afa79ab644441d0bd3705",
+      "sha256": "af5fde04ced30c8fa89cc740451bcec49def209de8fb32b1f94ded76dd1bfd4c",
       "bytes": 152
     }
   },
   "labProductFiles": {
     "tabletop-s5-babau-dim.json": {
-      "sha256": "051ca1e96cce8aa206f6e4802650169fb3089893bb9fbf5d4e166dfde27f0c62",
-      "bytes": 95922
+      "sha256": "53291cd9540f4646f35d83bc0bfe3561539f5a31e234d78dc220b8ad2ae087e5",
+      "bytes": 96336
     },
     "tabletop-s5-babau-bright.json": {
-      "sha256": "207de2196e2ba9e33ec93ac9031ca8a95d05457d2b09e8660c826f7e6bf9e274",
-      "bytes": 13202
+      "sha256": "efdedd2fdfd9baaaa7c83043e80d290fe56d487ab51f394844771e600f60a1c1",
+      "bytes": 13627
     }
   },
   "focusedGate": [
     "KMG_TEST_FILTER=babau-readability;sprint32-native-admission;sna-naming-scale;sprint36-;tabletop-s5; selected 16 of 3284 registered tests. This is a focused run and is not a gate.",
     "Completed 16 tests; failures=0. Registered 3284; elapsed 0.5s.",
-    "Gate level: Focused  (commit b3912c3744d0a9d98a52df3d3673252d74d7ecd8)",
+    "Gate level: Focused  (commit cb1ed7d1aee1e83784d757857cbdda2167f82d12)",
     "FOCUSED DEVELOPMENT CHECKPOINT. Production compiled; filter 'babau-readability;sprint32-native-admission;sna-naming-scale;sprint36-;tabletop-s5' selected related tests. Full/native/release qualification deferred."
   ]
 }
