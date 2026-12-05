@@ -1,20 +1,20 @@
 {
     "phase":  "tabletop-s5-babau-bright",
-    "session":  "20261205T044504Z-umm-0.31.1-s5-babau-2",
-    "source":  "aa7163702300da7a35cc6dfca44eb35a2f0924db",
+    "session":  "20261205T070821Z-umm-0.31.1-s5-babau-2",
+    "source":  "b3912c3744d0a9d98a52df3d3673252d74d7ecd8",
     "guardExit":  0,
     "recordedVerdict":  "PASS",
-    "seconds":  97.6,
+    "seconds":  96.4,
     "manifestSha256":  "78a76d7f7077fb696ed531f121fb68c2984cf8a12eaf72308adc99a9c109b02f",
-    "summarySha256":  "e6026ce0ecd370e3af4ad7cc37bc4a6406bb7e9128521fb97e6b832d17497f38",
+    "summarySha256":  "347e352e1588037ea1c7eae2f5e481afadbdc495e3f9289022160e6cefdc3eb1",
     "admission":  {
                       "mode":  "development",
                       "version":  "0.0.201",
-                      "producerCommit":  "aa7163702300da7a35cc6dfca44eb35a2f0924db",
+                      "producerCommit":  "b3912c3744d0a9d98a52df3d3673252d74d7ecd8",
                       "releaseTag":  null,
-                      "packageSha256":  "0755a297ad864b07888e2967e1898073071572014a3674080a47de2beb02c2e7",
-                      "dllSha256":  "96123cf94dbade4ebfe0db6795c8d61d3c43e9ec83ef6c04781de09b11f9bca6",
-                      "dllMvid":  "93402e9c-7490-4485-88f9-67db6cc2c641"
+                      "packageSha256":  "6eab09740ed43826484d4e57494087663e842abb1c46bf309a13d6f882824348",
+                      "dllSha256":  "553ad76ad7f93585977cb8e9fdc339c33b7655600ede33c4f4961f2fa56d8d12",
+                      "dllMvid":  "03915f91-9600-4c48-953c-34cac806a693"
                   },
     "harnessSha256":  "4f6dbf3efa241df40b67ce4e1cceeb8fe4b9136adf789d26b3763f8db513fc3c",
     "runnerSha256":  "a8c2eaf3ea89f60b4bd6ad13d9a61ed6c40c824842c09f7d2b084fb54c8656c4",
