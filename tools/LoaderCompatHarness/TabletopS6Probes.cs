@@ -556,13 +556,16 @@ namespace KmgLoaderCompatHarness
             foreach (object step in Summon(GroupSize, 20, units, casts)) yield return step;
             if (problems.Count > 0 || units.Count != GroupSize) { problems.Add("route: expected " + GroupSize + " summons, got " + units.Count); yield break; }
 
-            Vector3 start = Spot(origin, forward * 2f);
-            Vector3 end = ObstacleAnalyzer.TraceAlongNavmesh(start, start + forward * 7f);
-            double length = Vector3.Distance(start, end);
+            // The group forms two rows ahead of each line, so the main character (behind the start) is never in a slot.
+            const float rowDepth = 1.4f;
+            Vector3 start = Spot(origin, forward * 2.5f);
+            Vector3 far = ObstacleAnalyzer.TraceAlongNavmesh(start, start + forward * (7f + rowDepth));
+            float length = Mathf.Max(0f, Vector3.Distance(start, far) - rowDepth);
+            Vector3 end = start + forward * length;
             result["route"] = new JObject { ["start"] = new JArray(Math.Round(start.x, 2), Math.Round(start.y, 2), Math.Round(start.z, 2)),
                 ["end"] = new JArray(Math.Round(end.x, 2), Math.Round(end.y, 2), Math.Round(end.z, 2)), ["meters"] = Math.Round(length, 2) };
             if (length < 4) { problems.Add("route: the navmesh route is only " + Math.Round(length, 2) + " m"); yield break; }
-            Vector3[] slots = Enumerable.Range(0, GroupSize).Select(i => right * (((i % 4) - 1.5f) * 1.4f) - forward * ((i / 4) * 1.4f)).ToArray();
+            Vector3[] slots = Enumerable.Range(0, GroupSize).Select(i => right * (((i % 4) - 1.5f) * 1.4f) + forward * ((i / 4) * rowDepth)).ToArray();
 
             UnitMoveTo[] home = units.Select((u, i) => Command(u, start + slots[i])).ToArray();
             foreach (object step in Until(() => home.All(m => m.IsFinished), 30f)) yield return step;
