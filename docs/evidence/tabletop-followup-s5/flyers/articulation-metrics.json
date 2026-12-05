@@ -1,0 +1,365 @@
+{
+  "vrock": {
+    "tips": [
+      "Torso_Upper:-x",
+      "Torso_Upper:+x"
+    ],
+    "windows": [
+      {
+        "name": "s5f-vrock-idle",
+        "frames": 60,
+        "gameSeconds": 1.947,
+        "maxTipSpan": 0.091,
+        "meanTipPathPerSecond": 0.076,
+        "msPerFrame": 29.88,
+        "clips": []
+      },
+      {
+        "name": "s5f-vrock-move",
+        "frames": 60,
+        "gameSeconds": 1.947,
+        "maxTipSpan": 0.321,
+        "meanTipPathPerSecond": 1.336,
+        "msPerFrame": 30.32,
+        "clips": []
+      },
+      {
+        "name": "s5f-vrock-turn",
+        "frames": 46,
+        "gameSeconds": 1.485,
+        "maxTipSpan": 0.316,
+        "meanTipPathPerSecond": 0.97,
+        "msPerFrame": 27.8,
+        "clips": []
+      },
+      {
+        "name": "s5f-vrock-return",
+        "frames": 61,
+        "gameSeconds": 1.98,
+        "maxTipSpan": 0.302,
+        "meanTipPathPerSecond": 1.378,
+        "msPerFrame": 29.23,
+        "clips": []
+      },
+      {
+        "name": "s5f-vrock-attack",
+        "frames": 202,
+        "gameSeconds": 6.633,
+        "maxTipSpan": 2.059,
+        "meanTipPathPerSecond": 4.393,
+        "msPerFrame": 28.43,
+        "clips": [
+          "Bite_Attack",
+          "Attack_01_1",
+          "Attack_01_2"
+        ]
+      }
+    ]
+  },
+  "kyton-chain-devil": {
+    "tips": [
+      "L_Palm:-x",
+      "L_Palm:+x",
+      "R_Palm:-x",
+      "R_Palm:+x"
+    ],
+    "windows": [
+      {
+        "name": "s5f-kyton-chain-devil-idle",
+        "frames": 60,
+        "gameSeconds": 1.947,
+        "maxTipSpan": 0.175,
+        "meanTipPathPerSecond": 0.165,
+        "msPerFrame": 27.78,
+        "clips": []
+      },
+      {
+        "name": "s5f-kyton-chain-devil-move",
+        "frames": 76,
+        "gameSeconds": 2.475,
+        "maxTipSpan": 0.989,
+        "meanTipPathPerSecond": 2.527,
+        "msPerFrame": 29.39,
+        "clips": []
+      },
+      {
+        "name": "s5f-kyton-chain-devil-turn",
+        "frames": 52,
+        "gameSeconds": 1.683,
+        "maxTipSpan": 1.145,
+        "meanTipPathPerSecond": 2.127,
+        "msPerFrame": 27.27,
+        "clips": []
+      },
+      {
+        "name": "s5f-kyton-chain-devil-return",
+        "frames": 77,
+        "gameSeconds": 2.508,
+        "maxTipSpan": 1.03,
+        "meanTipPathPerSecond": 2.584,
+        "msPerFrame": 27.23,
+        "clips": []
+      },
+      {
+        "name": "s5f-kyton-chain-devil-attack",
+        "frames": 200,
+        "gameSeconds": 6.567,
+        "maxTipSpan": 3.024,
+        "meanTipPathPerSecond": 6.064,
+        "msPerFrame": 29.42,
+        "clips": [
+          "Attack_01_1",
+          "Attack_01_2"
+        ]
+      }
+    ]
+  },
+  "nalfeshnee": {
+    "tips": [
+      "Torso_Upper:-x",
+      "Torso_Upper:+x"
+    ],
+    "windows": [
+      {
+        "name": "s5f-nalfeshnee-idle",
+        "frames": 60,
+        "gameSeconds": 1.947,
+        "maxTipSpan": 0.156,
+        "meanTipPathPerSecond": 0.134,
+        "msPerFrame": 27.63,
+        "clips": []
+      },
+      {
+        "name": "s5f-nalfeshnee-move",
+        "frames": 66,
+        "gameSeconds": 2.145,
+        "maxTipSpan": 0.288,
+        "meanTipPathPerSecond": 1.11,
+        "msPerFrame": 28.38,
+        "clips": []
+      },
+      {
+        "name": "s5f-nalfeshnee-turn",
+        "frames": 47,
+        "gameSeconds": 1.518,
+        "maxTipSpan": 0.32,
+        "meanTipPathPerSecond": 0.946,
+        "msPerFrame": 27.98,
+        "clips": []
+      },
+      {
+        "name": "s5f-nalfeshnee-return",
+        "frames": 67,
+        "gameSeconds": 2.178,
+        "maxTipSpan": 0.284,
+        "meanTipPathPerSecond": 1.161,
+        "msPerFrame": 27.84,
+        "clips": []
+      },
+      {
+        "name": "s5f-nalfeshnee-attack",
+        "frames": 185,
+        "gameSeconds": 6.072,
+        "maxTipSpan": 1.835,
+        "meanTipPathPerSecond": 2.427,
+        "msPerFrame": 28.29,
+        "clips": [
+          "Bite_Attack",
+          "Attack_01_1",
+          "Attack_01_2"
+        ]
+      }
+    ]
+  },
+  "pteranodon": {
+    "tips": [
+      "L_Feather_1:+x",
+      "L_Feather_2:+x",
+      "L_Feather_3:+x",
+      "L_Feather_4:+x",
+      "L_Feather_5:+x",
+      "L_Feather_6:+x",
+      "L_Palm:-x",
+      "L_Palm:+x",
+      "R_Feather_1:-x",
+      "R_Feather_2:-x",
+      "R_Feather_3:-x",
+      "R_Feather_4:-x",
+      "R_Feather_5:-x",
+      "R_Feather_6:-x",
+      "R_Palm:-x",
+      "R_Palm:+x"
+    ],
+    "windows": [
+      {
+        "name": "s5f-pteranodon-idle",
+        "frames": 60,
+        "gameSeconds": 1.947,
+        "maxTipSpan": 0.055,
+        "meanTipPathPerSecond": 0.094,
+        "msPerFrame": 29.27,
+        "clips": []
+      },
+      {
+        "name": "s5f-pteranodon-move",
+        "frames": 60,
+        "gameSeconds": 1.947,
+        "maxTipSpan": 0.416,
+        "meanTipPathPerSecond": 1.641,
+        "msPerFrame": 30.55,
+        "clips": []
+      },
+      {
+        "name": "s5f-pteranodon-turn",
+        "frames": 46,
+        "gameSeconds": 1.485,
+        "maxTipSpan": 0.448,
+        "meanTipPathPerSecond": 1.062,
+        "msPerFrame": 27.09,
+        "clips": []
+      },
+      {
+        "name": "s5f-pteranodon-return",
+        "frames": 60,
+        "gameSeconds": 1.947,
+        "maxTipSpan": 0.408,
+        "meanTipPathPerSecond": 1.639,
+        "msPerFrame": 27.23,
+        "clips": []
+      },
+      {
+        "name": "s5f-pteranodon-attack",
+        "frames": 63,
+        "gameSeconds": 2.046,
+        "maxTipSpan": 2.971,
+        "meanTipPathPerSecond": 5.101,
+        "msPerFrame": 28.79,
+        "clips": [
+          "BiteAttack"
+        ]
+      }
+    ]
+  },
+  "dire-bat": {
+    "tips": [
+      "L_Feather_1:+x",
+      "L_Feather_2:+x",
+      "L_Feather_3:+x",
+      "L_Feather_4:+x",
+      "L_Feather_5:+x",
+      "L_Feather_6:+x",
+      "L_Palm:-x",
+      "L_Palm:+x",
+      "R_Feather_1:-x",
+      "R_Feather_2:-x",
+      "R_Feather_3:-x",
+      "R_Feather_4:-x",
+      "R_Feather_5:-x",
+      "R_Feather_6:-x",
+      "R_Palm:-x",
+      "R_Palm:+x"
+    ],
+    "windows": [
+      {
+        "name": "s5f-dire-bat-idle",
+        "frames": 60,
+        "gameSeconds": 1.947,
+        "maxTipSpan": 0.051,
+        "meanTipPathPerSecond": 0.093,
+        "msPerFrame": 27.27,
+        "clips": []
+      },
+      {
+        "name": "s5f-dire-bat-move",
+        "frames": 66,
+        "gameSeconds": 2.145,
+        "maxTipSpan": 0.407,
+        "meanTipPathPerSecond": 1.485,
+        "msPerFrame": 31.12,
+        "clips": []
+      },
+      {
+        "name": "s5f-dire-bat-turn",
+        "frames": 47,
+        "gameSeconds": 1.518,
+        "maxTipSpan": 0.484,
+        "meanTipPathPerSecond": 1.021,
+        "msPerFrame": 27.51,
+        "clips": []
+      },
+      {
+        "name": "s5f-dire-bat-return",
+        "frames": 66,
+        "gameSeconds": 2.145,
+        "maxTipSpan": 0.409,
+        "meanTipPathPerSecond": 1.49,
+        "msPerFrame": 27.55,
+        "clips": []
+      },
+      {
+        "name": "s5f-dire-bat-attack",
+        "frames": 72,
+        "gameSeconds": 2.343,
+        "maxTipSpan": 3.068,
+        "meanTipPathPerSecond": 4.495,
+        "msPerFrame": 27.6,
+        "clips": [
+          "BiteAttack"
+        ]
+      }
+    ]
+  },
+  "stirge": {
+    "tips": [
+      "L_Palm:-x",
+      "R_Palm:+x"
+    ],
+    "windows": [
+      {
+        "name": "s5f-stirge-idle",
+        "frames": 60,
+        "gameSeconds": 1.947,
+        "maxTipSpan": 0.064,
+        "meanTipPathPerSecond": 0.139,
+        "msPerFrame": 27.02,
+        "clips": []
+      },
+      {
+        "name": "s5f-stirge-move",
+        "frames": 66,
+        "gameSeconds": 2.145,
+        "maxTipSpan": 0.677,
+        "meanTipPathPerSecond": 3.01,
+        "msPerFrame": 27.79,
+        "clips": []
+      },
+      {
+        "name": "s5f-stirge-turn",
+        "frames": 47,
+        "gameSeconds": 1.518,
+        "maxTipSpan": 0.672,
+        "meanTipPathPerSecond": 2.181,
+        "msPerFrame": 28.26,
+        "clips": []
+      },
+      {
+        "name": "s5f-stirge-return",
+        "frames": 66,
+        "gameSeconds": 2.145,
+        "maxTipSpan": 0.697,
+        "meanTipPathPerSecond": 3.012,
+        "msPerFrame": 29.06,
+        "clips": []
+      },
+      {
+        "name": "s5f-stirge-attack",
+        "frames": 31,
+        "gameSeconds": 0.99,
+        "maxTipSpan": 1.634,
+        "meanTipPathPerSecond": 2.962,
+        "msPerFrame": 28.45,
+        "clips": []
+      }
+    ]
+  }
+}
