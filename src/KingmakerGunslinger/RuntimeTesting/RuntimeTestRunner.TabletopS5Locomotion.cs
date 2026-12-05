@@ -6,6 +6,8 @@ using Kingmaker;
 using Kingmaker.Blueprints.Root;
 using Kingmaker.Designers;
 using Kingmaker.EntitySystem.Entities;
+using Kingmaker.EntitySystem.Stats;
+using Kingmaker.UnitLogic.Buffs;
 using Kingmaker.UnitLogic.Commands;
 using Kingmaker.UnitLogic.Commands.Base;
 using Kingmaker.Utility;
@@ -47,6 +49,11 @@ namespace KingmakerGunslinger.RuntimeTesting
             Vector3 hostileHome = hostile.Position;
             int hostileHitPoints = hostile.Descriptor.Stats.HitPoints.BaseValue;
             hostile.Descriptor.Stats.HitPoints.BaseValue = 100000;
+            // The hostile's intake buffs and ability damage: anything a bite adds
+            // (venom, Constitution damage) is removed after every creature.
+            var hostileBuffs = new HashSet<Buff>(hostile.Descriptor.Buffs.Enumerable);
+            var hostileAttributes = hostile.Descriptor.Stats.Attributes.ToDictionary(stat => stat.Type, stat => new[] { stat.Damage, stat.Drain });
+            var hostileResets = new JArray(); record["hostileResets"] = hostileResets;
             int priorCapture = Time.captureFramerate;
             bool priorLegacy = SalamanderHumanVisualAttachment.LegacyGaitForReview;
             Func<Vector3, Vector3> ground = value => ObstacleAnalyzer.GetNearestNode(value).clampedPosition;
@@ -73,10 +80,11 @@ namespace KingmakerGunslinger.RuntimeTesting
                     // Anything this cell's cast produced but did not register is retired
                     // now (attributable to the fixture's caster); others are left alone.
                     ledger.Settle(fixture, owned, "after-" + current);
+                    hostileResets.Add(new JObject { ["after"] = current, ["reset"] = S5ResetHostile(hostile, hostileBuffs, hostileAttributes) });
                     foreach (int step in R6Wait(6)) yield return step;
                     if (!admitted()) throw new InvalidOperationException("The admitted Default context with no narrative overlay was lost; no further creature is cast.");
                 }
-                foreach (int step in S5AttributionControl(fixture, hostile, "viper", owned, record, ground(start + Vector3.right * 2f))) yield return step;
+                foreach (int step in S5AttributionControl(fixture, hostile, "viper", owned, record, ground(start + Vector3.right * 2f), admitted)) yield return step;
             }
             finally
             {
@@ -91,7 +99,8 @@ namespace KingmakerGunslinger.RuntimeTesting
                         if (unit.CombatState.IsInCombat) unit.CombatState.LeaveCombat();
                     }
                 });
-                restore("hostile", () => { if (!fixture.Hostile.Destroyed) { fixture.Hostile.Descriptor.Stats.HitPoints.BaseValue = hostileHitPoints; fixture.Hostile.Descriptor.Damage = 0; PlaceExpandedSummoningUnit(fixture.Hostile, hostileHome); } });
+                restore("hostile", () => { if (!fixture.Hostile.Destroyed) { hostileResets.Add(new JObject { ["after"] = "final", ["reset"] = S5ResetHostile(fixture.Hostile, hostileBuffs, hostileAttributes) });
+                    fixture.Hostile.Descriptor.Stats.HitPoints.BaseValue = hostileHitPoints; fixture.Hostile.Descriptor.Damage = 0; PlaceExpandedSummoningUnit(fixture.Hostile, hostileHome); } });
                 restore("caster", () => PlaceExpandedSummoningUnit(fixture.Caster, centre));
                 restore("summons", () => DisposeExpandedSummoningUnits(fixture.Created, owned.Where(value => !value.Destroyed).ToArray()));
                 // Every mod summon created during the phase is settled by attribution:
@@ -106,14 +115,18 @@ namespace KingmakerGunslinger.RuntimeTesting
                     ["hostileDamage"] = restoredHostile == null || restoredHostile.Destroyed ? (int?)null : restoredHostile.Descriptor.Damage,
                     ["hostileFromHome"] = restoredHostile == null || restoredHostile.Destroyed ? (float?)null : Vector3.Distance(restoredHostile.Position, hostileHome),
                     ["casterFromHome"] = restoredCaster == null || restoredCaster.Destroyed ? (float?)null : Vector3.Distance(restoredCaster.Position, centre),
-                    ["ownedLeft"] = owned.Count(value => !value.Destroyed) };
+                    ["ownedLeft"] = owned.Count(value => !value.Destroyed),
+                    ["hostileAddedBuffs"] = restoredHostile == null || restoredHostile.Destroyed ? (int?)null : restoredHostile.Descriptor.Buffs.Enumerable.Count(buff => !hostileBuffs.Contains(buff)),
+                    ["hostileAbilityDamageRestored"] = restoredHostile != null && !restoredHostile.Destroyed && restoredHostile.Descriptor.Stats.Attributes.All(stat =>
+                        hostileAttributes.ContainsKey(stat.Type) && stat.Damage == hostileAttributes[stat.Type][0] && stat.Drain == hostileAttributes[stat.Type][1]) };
                 record["readback"] = readback;
                 bool readBack = (bool)readback["hostileLive"] && (int?)readback["hostileHitPoints"] == hostileHitPoints && (int?)readback["hostileDamage"] == 0 &&
-                    (float?)readback["hostileFromHome"] < .5f && (float?)readback["casterFromHome"] < .5f && (int)readback["ownedLeft"] == 0;
+                    (float?)readback["hostileFromHome"] < .5f && (float?)readback["casterFromHome"] < .5f && (int)readback["ownedLeft"] == 0 &&
+                    (int?)readback["hostileAddedBuffs"] == 0 && (bool)readback["hostileAbilityDamageRestored"];
                 bool restored = errors.Count == 0 && ledger.Holds && readBack && Time.captureFramerate == priorCapture &&
                     SalamanderHumanVisualAttachment.LegacyGaitForReview == priorLegacy;
                 Sprint25Check("s5-locomotion-owned-state-restored", restored, new JObject { ["errors"] = errors, ["summonLedger"] = summons, ["readback"] = readback },
-                    "Read back after cleanup: the hostile is live at home (within 0.5 m) with its hit points and no damage, the caster is home, every owned summon is destroyed, every summon the phase owns or can attribute to its caster is retired with none surviving, none is ambiguous, and another summoner's summons are left alone, and the capture framerate and the review-only gait toggle are restored.");
+                    "Read back after cleanup: the hostile is live at home (within 0.5 m) with its hit points, no damage, no buff it did not have at intake and its intake ability damage and drain, the caster is home, every owned summon is destroyed, every summon the phase owns or can attribute to its caster is retired with none surviving, none is ambiguous, and another summoner's summons are left alone, and the capture framerate and the review-only gait toggle are restored.");
                 record["restoreErrors"] = errors;
                 RuntimeTestResultWriter.WriteAtomic(Path.Combine(_request.EvidenceDirectory, phase + ".json"), record.ToString(Formatting.Indented));
             }
@@ -125,12 +138,16 @@ namespace KingmakerGunslinger.RuntimeTesting
             var row = new JObject(); record[key] = row;
             var cast = new JObject(); row["cast"] = cast;
             var spawned = new List<UnitEntityData>();
-            foreach (int step in S7NaturalSummon(fixture, key, cast, spawned)) yield return step;
+            foreach (int step in S5NaturalSummon(fixture, key, cast, spawned, admitted)) yield return step;
             UnitEntityData unit = spawned[0]; owned.Add(unit);
             Sprint28SetBrainActivePreservingActions(unit, false);
+            // The native appearance must be seen running and then end on its own.
+            cast["appearanceSeen"] = S7Buff(unit, BlueprintRoot.Instance.SystemMechanics.SummonedUnitAppearBuff) != null;
+            TimeSpan appearedAt = Game.Instance.Player.GameTime;
             DateTime appearDeadline = DateTime.UtcNow.AddSeconds(30);
             while (DateTime.UtcNow < appearDeadline && S7Buff(unit, BlueprintRoot.Instance.SystemMechanics.SummonedUnitAppearBuff) != null) yield return 0;
-            cast["appearanceEndedNaturally"] = S7Buff(unit, BlueprintRoot.Instance.SystemMechanics.SummonedUnitAppearBuff) == null;
+            cast["appearanceEndedAfterSeconds"] = Math.Round((Game.Instance.Player.GameTime - appearedAt).TotalSeconds, 2);
+            cast["appearanceEndedNaturally"] = (bool)cast["appearanceSeen"] && S7Buff(unit, BlueprintRoot.Instance.SystemMechanics.SummonedUnitAppearBuff) == null;
             foreach (int step in R6Seconds(1f)) yield return step;
             DateTime settleDeadline = DateTime.UtcNow.AddSeconds(15);
             while (DateTime.UtcNow < settleDeadline && S7MaxDissolve(unit) > .02f) yield return 0;
@@ -167,18 +184,88 @@ namespace KingmakerGunslinger.RuntimeTesting
                 ((JArray)row[state]["windows"]).OfType<JObject>().All(window => (int)window["incompleteSamples"] == 0));
             bool attacked = states.All(state => (bool)row[state]["attackActed"]);
             // The trail state must blend the native tail slap in and complete it.
-            bool slapped = salamander == null || ((int)row["after"]["slapsBlended"] >= 1 && (int)row["after"]["slapsCompleted"] >= 1 &&
-                (int)row["after"]["slapsBlendedOut"] >= 1);
+            // One slap seen through in order (blended in, past contact, ended, blended out).
+            bool slapped = salamander == null || (int)row["after"]["slapsFullCycles"] >= 1;
             bool driven = salamander == null || !salamander.DriverStopped;
             // The trail state's straight reversal: out to the target and back home.
+            // The reversal must actually retrace its outbound path, fold the laid
+            // trail, and keep the applied tail within the fold bounds.
+            JObject turnBack = salamander == null ? null : row["after"]["reversal"] as JObject;
             bool reversal = salamander == null || ((bool?)row["after"]["reversalCompleted"] == true &&
-                (float?)row["after"]["reversalTurnArrival"] <= .75f && (float?)row["after"]["reversalArrival"] <= .75f);
+                (float?)row["after"]["reversalTurnArrival"] <= .75f && (float?)row["after"]["reversalArrival"] <= .75f &&
+                (int)row["after"]["reversalFolds"] >= 1 && turnBack != null && (float?)turnBack["returnDeviation"] <= .75f &&
+                (float?)turnBack["worstSegment"] >= S5ReversalWorstSegment && (float?)turnBack["largestPointMove"] <= S5ReversalLargestMove);
             bool died = last["death"] != null && (bool)last["death"]["dead"];
             Sprint25Check("s5-locomotion-" + key, (bool)cast["appearanceEndedNaturally"] && (bool)row["bodyLive"] && tracked.Length > 0 &&
                 moved && turned && sampled && attacked && slapped && driven && reversal && died, new JObject {
                     ["attachment"] = row["attachment"], ["tracked"] = tracked.Length, ["moved"] = moved, ["turned"] = turned,
                     ["sampled"] = sampled, ["attacked"] = attacked, ["slapped"] = slapped, ["driverRunning"] = driven, ["reversal"] = reversal, ["died"] = died, ["gait"] = row["gait"] },
-                "The published summon finishes its native appearance and keeps its owned body live; in every filmed state it records idle, a 4 m move and the return each arriving within 0.75 m of its destination, a turn of more than 45 degrees, and an attack on the hostile that acted (command result recorded), with every Unity frame of every window carrying the full sample; the Salamander's trail state blends into the native tail slap, runs it past its contact time and blends back out and its tail driver never stops; the trail state also completes one straight reversal (out to the target and back home, each within 0.75 m); the last state records the native death.");
+                "The published summon (the one unit of the fixture caster's cast, by its native summoner record) is seen in its native appearance, which ends on its own, and keeps its owned body live; in every filmed state it records idle, a 4 m move and the return each arriving within 0.75 m of its destination, a turn of more than 45 degrees, and an attack on the hostile that acted (command result recorded), with every Unity frame of every window carrying the full sample; the Salamander's trail state sees one slap through in order (blended in, past its contact time, ended and blended back out) and its tail driver never stops; the trail state also completes one straight reversal (out to the target and back home, each within 0.75 m, the return within 0.75 m of the outbound path) that folds the laid trail, with no applied tail segment shorter than 0.3 of its authored plan length and no tail point moving more than 0.3 m in one frame; the last state records the native death.");
+        }
+
+        // Thresholds for the native straight reversal (see the C# cadence fixture).
+        private const float S5ReversalWorstSegment = .3f, S5ReversalLargestMove = .3f;
+
+        // From the applied tail of every reversal frame: the worst plan chord of a
+        // segment over its authored plan length, the largest one-frame plan move
+        // of any tail point (and per 10 cm of waist travel), and how far the
+        // return leg's waist strays from the outbound leg's path.
+        private static JObject S5ReversalMetrics(List<JObject> samples, int turnSample, float[] segments)
+        {
+            var result = new JObject { ["frames"] = samples.Count, ["turnSample"] = turnSample };
+            if (segments == null || samples.Count < 2 || turnSample <= 1 || turnSample >= samples.Count - 1) { result["complete"] = false; return result; }
+            Func<JToken, Vector2> plan = value => new Vector2((float)value[0], (float)value[2]);
+            float worst = float.MaxValue, move = 0, per10 = 0; int worstFrame = -1, moveFrame = -1;
+            for (int t = 0; t < samples.Count; t++)
+            {
+                var tail = (JArray)samples[t]["tail"];
+                for (int i = 1; i < tail.Count; i++)
+                {
+                    float ratio = (plan(tail[i]) - plan(tail[i - 1])).magnitude / segments[i - 1];
+                    if (ratio < worst) { worst = ratio; worstFrame = (int)samples[t]["frame"]; }
+                }
+                if (t == 0) continue;
+                var last = (JArray)samples[t - 1]["tail"];
+                float waist = (plan(tail[0]) - plan(last[0])).magnitude;
+                for (int i = 0; i < tail.Count; i++)
+                {
+                    float step = (plan(tail[i]) - plan(last[i])).magnitude;
+                    if (step > move) { move = step; moveFrame = (int)samples[t]["frame"]; }
+                    if (waist >= .005f) per10 = Math.Max(per10, step * .1f / waist);
+                }
+            }
+            var outbound = samples.Take(turnSample).Select(sample => plan(sample["tail"][0])).ToList();
+            float deviation = 0;
+            foreach (JObject sample in samples.Skip(turnSample))
+            {
+                Vector2 point = plan(sample["tail"][0]);
+                float nearest = float.MaxValue;
+                for (int i = 1; i < outbound.Count; i++)
+                {
+                    Vector2 a = outbound[i - 1], b = outbound[i], ab = b - a;
+                    float u = ab.sqrMagnitude < 1e-8f ? 0 : Mathf.Clamp01(Vector2.Dot(point - a, ab) / ab.sqrMagnitude);
+                    nearest = Math.Min(nearest, (a + ab * u - point).magnitude);
+                }
+                deviation = Math.Max(deviation, nearest);
+            }
+            result["complete"] = true; result["worstSegment"] = Math.Round(worst, 3); result["worstSegmentFrame"] = worstFrame;
+            result["largestPointMove"] = Math.Round(move, 3); result["largestPointMoveFrame"] = moveFrame; result["largestMovePer10cm"] = Math.Round(per10, 3);
+            result["returnDeviation"] = Math.Round(deviation, 3);
+            return result;
+        }
+
+        private static JObject S5ResetHostile(UnitEntityData hostile, HashSet<Buff> intakeBuffs, Dictionary<StatType, int[]> intakeAttributes)
+        {
+            var removed = new JArray(); var restored = new JArray();
+            foreach (Buff buff in hostile.Descriptor.Buffs.Enumerable.Where(buff => !intakeBuffs.Contains(buff)).ToArray()) { removed.Add(buff.Blueprint.name); buff.Remove(); }
+            foreach (ModifiableValueAttributeStat stat in hostile.Descriptor.Stats.Attributes)
+            {
+                int[] intake;
+                if (!intakeAttributes.TryGetValue(stat.Type, out intake)) continue;
+                if (stat.Damage != intake[0] || stat.Drain != intake[1]) { restored.Add(stat.Type.ToString()); stat.Damage = intake[0]; stat.Drain = intake[1]; }
+            }
+            hostile.Descriptor.Damage = 0;
+            return new JObject { ["removedBuffs"] = removed, ["restoredAttributes"] = restored };
         }
 
         private static JObject S5Mechanics(UnitEntityData unit)
@@ -331,6 +418,7 @@ namespace KingmakerGunslinger.RuntimeTesting
 
             var move = new UnitMoveTo(target, .3f); move.Init(unit);
             Vector3 before = unit.Position;
+            S5Admit(admitted, prefix + "move");
             if (move.CanStart) unit.Commands.Run(move);
             foreach (int step in S5Window(prefix + "move", unit, move, area, bearing, 240, 24, salamander, body, tracked, windows, admitted)) yield return step;
             row["moveTravel"] = Vector3.Distance(before, unit.Position);
@@ -341,6 +429,7 @@ namespace KingmakerGunslinger.RuntimeTesting
             Vector3 side = Quaternion.Euler(0f, 100f, 0f) * unit.View.transform.forward;
             Vector3 turnTarget = ObstacleAnalyzer.GetNearestNode(unit.Position + side * 2.2f).clampedPosition;
             var turn = new UnitMoveTo(turnTarget, .3f); turn.Init(unit);
+            S5Admit(admitted, prefix + "turn");
             if (turn.CanStart) unit.Commands.Run(turn);
             foreach (int step in S5Window(prefix + "turn", unit, turn, area, bearing, 200, 24, salamander, body, tracked, windows, admitted)) yield return step;
             row["turnDegrees"] = Mathf.Abs(Mathf.DeltaAngle(facingBefore, unit.Orientation));
@@ -348,6 +437,7 @@ namespace KingmakerGunslinger.RuntimeTesting
 
             Vector3 back = unit.Position;
             var home = new UnitMoveTo(start, .3f); home.Init(unit);
+            S5Admit(admitted, prefix + "return");
             if (home.CanStart) unit.Commands.Run(home);
             foreach (int step in S5Window(prefix + "return", unit, home, area, bearing, 260, 30, salamander, body, tracked, windows, admitted)) yield return step;
             row["returnTravel"] = Vector3.Distance(back, unit.Position);
@@ -359,14 +449,19 @@ namespace KingmakerGunslinger.RuntimeTesting
                 // One straight reversal at normal speed: out to the target and, the
                 // moment it arrives, straight back over its own trail.
                 foreach (int step in R6Wait(8)) yield return step;
+                int foldsBefore = salamander.TrailFolds;
+                int turnSample = -1;
                 var outward = new UnitMoveTo(target, .3f); outward.Init(unit);
                 UnitMoveTo backward = null;
+                S5Admit(admitted, prefix + "reversal");
                 if (outward.CanStart) unit.Commands.Run(outward);
                 Func<bool> reversed = () =>
                 {
                     if (backward == null && outward.IsFinished)
                     {
                         row["reversalTurnArrival"] = Vector3.Distance(target, unit.Position);
+                        if (!admitted()) return true;
+                        turnSample = ((JArray)((JObject)windows.Last())["samples"]).Count;
                         backward = new UnitMoveTo(start, .3f); backward.Init(unit);
                         if (backward.CanStart) unit.Commands.Run(backward);
                     }
@@ -375,14 +470,18 @@ namespace KingmakerGunslinger.RuntimeTesting
                 foreach (int step in S5Window(prefix + "reversal", unit, outward, area, bearing, 520, 24, salamander, body, tracked, windows, admitted, reversed)) yield return step;
                 row["reversalArrival"] = Vector3.Distance(start, unit.Position);
                 row["reversalCompleted"] = backward != null && backward.IsFinished;
+                row["reversalFolds"] = salamander.TrailFolds - foldsBefore;
+                row["reversal"] = S5ReversalMetrics(((JArray)((JObject)windows.Last())["samples"]).OfType<JObject>().ToList(), turnSample, salamander.RestPlanSegments());
                 unit.Commands.InterruptAll(command => true); unit.Commands.RemoveFinishedAndUpdateQueue();
             }
 
             hostile.Descriptor.Damage = 0;
             int slapsBefore = salamander == null ? 0 : salamander.SlapsBlended;
             int completedBefore = salamander == null ? 0 : salamander.SlapsCompleted;
+            int cyclesBefore = salamander == null ? 0 : salamander.SlapsFullCycles;
             int blendedOutBefore = salamander == null ? 0 : salamander.SlapsBlendedOut;
             var attack = new UnitAttack(hostile);
+            S5Admit(admitted, prefix + "attack");
             unit.Commands.Run(attack);
             var fight = new Bounds((unit.Position + hostile.Position) / 2f + Vector3.up * .6f, new Vector3(4f, 1.5f, 4f));
             foreach (int step in S5Window(prefix + "attack", unit, attack, fight, bearing, 260, 20, salamander, body, tracked, windows, admitted)) yield return step;
@@ -390,6 +489,7 @@ namespace KingmakerGunslinger.RuntimeTesting
             row["slapsBlended"] = salamander == null ? 0 : salamander.SlapsBlended - slapsBefore;
             row["slapsCompleted"] = salamander == null ? 0 : salamander.SlapsCompleted - completedBefore;
             row["slapsBlendedOut"] = salamander == null ? 0 : salamander.SlapsBlendedOut - blendedOutBefore;
+            row["slapsFullCycles"] = salamander == null ? 0 : salamander.SlapsFullCycles - cyclesBefore;
             row["attackClips"] = ((JObject)windows.Last())["clips"];
             unit.Commands.InterruptAll(command => true); unit.Commands.RemoveFinishedAndUpdateQueue();
             hostile.Descriptor.Damage = 0;
@@ -397,6 +497,7 @@ namespace KingmakerGunslinger.RuntimeTesting
             if (!death) yield break;
             var dying = new JObject(); row["death"] = dying;
             Vector3 where = unit.Position;
+            S5Admit(admitted, prefix + "death");
             GameHelper.KillUnit(unit, hostile);
             var fall = new Bounds(where + Vector3.up * .6f, new Vector3(4f, 1.5f, 4f));
             foreach (int step in S5Window(prefix + "death", unit, null, fall, bearing, 90, 0, salamander, body, tracked, windows, admitted,

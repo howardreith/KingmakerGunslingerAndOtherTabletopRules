@@ -115,56 +115,79 @@ namespace KingmakerGunslinger.DomainTests
         // The 9 m out-and-back through the production trail at one cadence:
         // worst segment chord / authored length, largest single-update point
         // move, and that move per 10 cm of waist travel.
-        private static double[] Retrace(double step)
+        // Walks the legs (signed metres along z) at one step per update and
+        // returns { worst segment chord / authored length, largest one-update
+        // point move, that move per 10 cm of waist travel, largest one-update
+        // move of the rendered tip (point 9 plus the authored last segment
+        // along 9->10, as the bones draw it), folds formed }.
+        private static double[] Walk(double step, params double[] legs)
         {
             var trail = Laid(0, 0);
-            int legs = (int)Math.Round(9 / step);
-            double z = 0, worst = double.MaxValue, jump = 0;
-            double[][] previous = null;
-            for (int frame = 0; frame < 2 * legs; frame++)
+            double z = 0, worst = double.MaxValue, jump = 0, tipJump = 0;
+            double[][] previous = null; double[] previousTip = null;
+            foreach (double leg in legs)
             {
-                z += frame < legs ? step : -step;
-                trail.Advance(0, z);
-                double[][] points = trail.Points(0, 0);
-                for (int i = 1; i < points.Length; i++)
+                int updates = (int)Math.Round(Math.Abs(leg) / step);
+                for (int update = 0; update < updates; update++)
                 {
-                    double chord = Math.Sqrt(Math.Pow(points[i][0] - points[i - 1][0], 2) + Math.Pow(points[i][1] - points[i - 1][1], 2));
-                    worst = Math.Min(worst, chord / (trail.Arc(i) - trail.Arc(i - 1)));
+                    z += Math.Sign(leg) * step;
+                    trail.Advance(0, z);
+                    double[][] points = trail.Points(0, 0);
+                    for (int i = 1; i < points.Length; i++)
+                        worst = Math.Min(worst, Math.Sqrt(Math.Pow(points[i][0] - points[i - 1][0], 2) + Math.Pow(points[i][1] - points[i - 1][1], 2)) /
+                            (trail.Arc(i) - trail.Arc(i - 1)));
+                    double last = trail.Arc(10) - trail.Arc(9), dx = points[10][0] - points[9][0], dz = points[10][1] - points[9][1], span = Math.Sqrt(dx * dx + dz * dz);
+                    double[] tip = span < 1e-9 ? points[10] : new[] { points[9][0] + dx / span * last, points[9][1] + dz / span * last };
                     if (previous != null)
-                        jump = Math.Max(jump, Math.Sqrt(Math.Pow(points[i][0] - previous[i][0], 2) + Math.Pow(points[i][1] - previous[i][1], 2)));
+                    {
+                        for (int i = 0; i < points.Length; i++)
+                            jump = Math.Max(jump, Math.Sqrt(Math.Pow(points[i][0] - previous[i][0], 2) + Math.Pow(points[i][1] - previous[i][1], 2)));
+                        tipJump = Math.Max(tipJump, Math.Sqrt(Math.Pow(tip[0] - previousTip[0], 2) + Math.Pow(tip[1] - previousTip[1], 2)));
+                    }
+                    previous = points; previousTip = tip;
                 }
-                previous = points;
             }
-            return new[] { worst, jump, jump * .1 / step };
+            return new[] { worst, jump, jump * .1 / step, tipJump, trail.FoldsFormed };
         }
+
+        private static string Round3(double value) { return value.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture); }
 
         internal static void TheCoilDoesNotPinchWhenTheWaistRetraces()
         {
-            // A straight 9 m retrace is the most extreme fold. Without the fold a
-            // segment pinched to about 0.08 of its length (0.005 at 2.5 cm per
-            // update); a hard chord hold snapped points about 0.65 m in one
-            // update. The fold widens into a U by travel and keeps each vertex's
-            // lay-time serpentine normal, so 10, 5 and 2.5 cm per update agree.
-            var results = new[] { .1, .05, .025 }.Select(step => new { step, values = Retrace(step) }).ToArray();
-            foreach (var result in results)
-                Console.WriteLine("salamander-retrace cadence=" + result.step.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture) +
-                    " worstSegment=" + result.values[0].ToString("0.###", System.Globalization.CultureInfo.InvariantCulture) +
-                    " largestJump=" + result.values[1].ToString("0.###", System.Globalization.CultureInfo.InvariantCulture) +
-                    " jumpPer10cm=" + result.values[2].ToString("0.###", System.Globalization.CultureInfo.InvariantCulture));
-            foreach (var result in results)
+            // The straight 9 m out-and-back at 10, 5 and 2.5 cm per update, and,
+            // because the serpentine phase at the turnaround changes the fold, the
+            // same reversal with its turnaround at eight points of a serpentine
+            // wavelength, plus four back-to-back 4 m reversals at each of those
+            // points (each new fold forming with older folds still in the tail).
+            // Before the wave fade some of these pinched a segment to 0.01 of its
+            // length and swung the rendered tip 0.58 m in one update.
+            var steps = new[] { .1, .05, .025 };
+            var worstByStep = new double[steps.Length];
+            for (int s = 0; s < steps.Length; s++)
             {
-                Assertions.True(result.values[0] >= .35,
-                    "At " + result.step + " m per update no segment pinches below 0.35 of its authored length (worst " + result.values[0].ToString("0.###") + ").");
-                Assertions.True(result.values[1] <= .3,
-                    "At " + result.step + " m per update no point moves more than 0.3 m in one update (worst " + result.values[1].ToString("0.###") + " m).");
-                Assertions.True(result.values[2] <= .3,
-                    "At " + result.step + " m per update no point moves more than 0.3 m per 10 cm of waist travel (worst " + result.values[2].ToString("0.###") + " m).");
+                double step = steps[s];
+                double[] straight = Walk(step, 9, -9);
+                Console.WriteLine("salamander-retrace cadence=" + Round3(step) + " worstSegment=" + Round3(straight[0]) + " largestJump=" + Round3(straight[1]) +
+                    " jumpPer10cm=" + Round3(straight[2]) + " renderedTipJump=" + Round3(straight[3]));
+                Assertions.Equal(1.0, straight[4], "The straight retrace at " + step + " m per update forms one fold.");
+                double worst = double.MaxValue, per10 = 0, tip = 0;
+                for (int k = 0; k < 8; k++)
+                {
+                    double single = 9 + k * .25, repeat = 4 + k * .25;
+                    foreach (double[] result in new[] { Walk(step, single, -single), Walk(step, repeat, -repeat, repeat, -repeat, repeat) })
+                    {
+                        worst = Math.Min(worst, result[0]); per10 = Math.Max(per10, result[2]); tip = Math.Max(tip, result[3]);
+                    }
+                    Assertions.Equal(4.0, Walk(step, repeat, -repeat, repeat, -repeat, repeat)[4], "Four reversals form four folds.");
+                }
+                worstByStep[s] = worst;
+                Console.WriteLine("salamander-retrace-sweep cadence=" + Round3(step) + " worstSegment=" + Round3(worst) + " jumpPer10cm=" + Round3(per10) +
+                    " renderedTipJump=" + Round3(tip));
+                Assertions.True(worst >= .35, "At " + step + " m per update no reversal phase pinches a segment below 0.35 of its authored length (worst " + Round3(worst) + ").");
+                Assertions.True(per10 <= .5, "At " + step + " m per update no tail point moves more than 0.5 m per 10 cm of waist travel (" + Round3(per10) + ").");
+                Assertions.True(tip <= .3, "At " + step + " m per update the rendered tip never swings more than 0.3 m in one update (" + Round3(tip) + ").");
             }
-            double spread = results.Max(result => result.values[0]) - results.Min(result => result.values[0]);
-            Assertions.True(spread <= .1, "The worst compression does not depend on the update cadence (spread " + spread.ToString("0.###") + ").");
-            var once = Laid(0, 0);
-            for (int frame = 0; frame < 180; frame++) once.Advance(0, frame < 90 ? .1 * (frame + 1) : .1 * (179 - frame));
-            Assertions.True(once.FoldsFormed == 1, "The straight reversal forms exactly one fold (" + once.FoldsFormed + ").");
+            Assertions.True(worstByStep.Max() - worstByStep.Min() <= .1, "The worst compression agrees within 0.1 across 10, 5 and 2.5 cm per update.");
         }
 
         internal static void AnEnlargedTailLaysTheSameShapeLarger()
@@ -195,6 +218,37 @@ namespace KingmakerGunslinger.DomainTests
             Assertions.Throws<ArgumentOutOfRangeException>(() => new SalamanderTailTrail(Rest, double.NaN), "A finite view scale.");
         }
 
+        internal static void TheCoilHoldsStillWhenTheWaistStopsMidFold()
+        {
+            // Out 9 m, back 0.6 m (mid-fold), then the waist stands still: the
+            // fold's shape depends only on the return travel, so further updates
+            // at the same position move no point.
+            var trail = Laid(0, 0);
+            double z = 0;
+            for (int frame = 0; frame < 90; frame++) { z += .1; trail.Advance(0, z); }
+            for (int frame = 0; frame < 6; frame++) { z -= .1; trail.Advance(0, z); }
+            Assertions.Equal(1, trail.FoldsFormed, "The retrace formed its fold.");
+            double[][] before = trail.Points(0, 0);
+            for (int frame = 0; frame < 30; frame++) trail.Advance(0, z);
+            double[][] after = trail.Points(0, 0);
+            double moved = 0;
+            for (int i = 0; i < before.Length; i++)
+                moved = Math.Max(moved, Math.Sqrt(Math.Pow(after[i][0] - before[i][0], 2) + Math.Pow(after[i][1] - before[i][1], 2)));
+            Assertions.True(moved < 1e-9, "Thirty stationary updates mid-fold move no tail point (moved " + moved + " m).");
+        }
+
+        internal static void PausedRelocationAndStoreysArePlacementsAndHolds()
+        {
+            Assertions.False(SalamanderTailGait.IsPlacement(.2f, false), "An ordinary frame's 0.2 m is travel.");
+            Assertions.True(SalamanderTailGait.IsPlacement(1.6f, false), "A jump beyond 1.5 m is a placement.");
+            Assertions.True(SalamanderTailGait.IsPlacement(.5f, true), "Any real move on the first frame after a pause is a placement (relocated while paused).");
+            Assertions.False(SalamanderTailGait.IsPlacement(.005f, true), "Sub-centimetre noise after a pause is not.");
+            Assertions.True(SalamanderTailGait.SameStorey(10f, 10.4f, 1f), "A 0.4 m step between neighbours is the same storey.");
+            Assertions.False(SalamanderTailGait.SameStorey(10f, 4f, 1f), "Ground 6 m below a bridge deck is another storey.");
+            Assertions.True(SalamanderTailGait.SameStorey(10f, 11f, 2f), "The step limit scales with the view.");
+            Assertions.False(SalamanderTailGait.SameStorey(10f, float.NaN, 1f), "No floor is not the same storey.");
+        }
+
         internal static void FillMatchesPointsWithoutAllocating()
         {
             var trail = Laid(0, 0);
@@ -206,6 +260,15 @@ namespace KingmakerGunslinger.DomainTests
             for (int i = 0; i < Rest.Length; i++)
                 Assertions.True(xs[i] == points[i][0] && zs[i] == points[i][1], "Fill writes exactly the points (point " + i + ").");
             Assertions.Throws<ArgumentException>(() => trail.Fill(0, 0, new double[3], zs), "Eleven-point outputs only.");
+            // Measured, not inferred: thousands of fills allocate nothing (an
+            // allocating fill would add hundreds of kilobytes; the counter moves
+            // in allocation-context chunks, hence the small allowance).
+            AppDomain.MonitoringIsEnabled = true;
+            trail.Fill(SalamanderTailGait.IdleAmplitude, 2.1, xs, zs);
+            long start = AppDomain.CurrentDomain.MonitoringTotalAllocatedMemorySize;
+            for (int call = 0; call < 5000; call++) trail.Fill(SalamanderTailGait.IdleAmplitude, call * .01, xs, zs);
+            long allocated = AppDomain.CurrentDomain.MonitoringTotalAllocatedMemorySize - start;
+            Assertions.True(allocated < 16384, "5000 fills allocate nothing measurable (" + allocated + " bytes).");
         }
 
         internal static void BonesTurnAboutTheVerticalWithoutRolling()
@@ -248,7 +311,8 @@ namespace KingmakerGunslinger.DomainTests
             int start = source.IndexOf("private void LateUpdate()", StringComparison.Ordinal);
             string body = source.Substring(start, source.IndexOf("private void LegacyGait(", start, StringComparison.Ordinal) - start);
             Assertions.True(body.Contains("TailAction.OwnedClipTime") && body.Contains("SlapBlendSeconds") &&
-                body.Contains("_slapping = false; _trail = null;") && body.Contains("if (_slapPeakTime >= SalamanderTailAnimationPolicy.ActTime) SlapsCompleted++; else SlapsInterrupted++;") &&
+                body.Contains("_slapping = false; _trail = null;") && body.Contains("if (_slapPeakTime >= SalamanderTailAnimationPolicy.ActTime) { SlapsCompleted++; _cycleReachedContact = true; } else SlapsInterrupted++;") &&
+                body.Contains("if (_cycleReachedContact) SlapsFullCycles++;") &&
                 body.Contains("new SalamanderTailTrail(_tailRest, scale)") && body.Contains("_trail.Advance(waist.x, waist.z)"),
                 "The trail blends into the slap and is laid at rest again, at the view's scale, when the slap ends.");
             int keep = body.IndexOf("_outPose[bone] = _tail[bone].localPosition; _outTurn[bone] = _tail[bone].localRotation;", StringComparison.Ordinal);

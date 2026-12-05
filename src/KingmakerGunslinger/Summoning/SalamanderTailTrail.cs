@@ -44,8 +44,13 @@ namespace KingmakerGunslinger.Summoning
     /// <see cref="FoldHalfWidth"/>, the old leg by twice that, tapering to
     /// nothing over <see cref="FoldReach"/>), ramping in over the first
     /// <see cref="FoldRamp"/> of return travel and then kept in the laid
-    /// vertices. It depends only on travel and geometry, so it gives the same
-    /// shape at any update cadence, and nothing moves at the instant of the
+    /// vertices. The serpentine wave would otherwise cross the two legs at
+    /// some reversal points, so each laid vertex keeps a wave weight: the new
+    /// leg fades its wave in from the turnaround (as the first leg does from
+    /// the start), and the fold tapers the old leg's wave out towards the apex
+    /// over the same ramp. The U is two plain legs. It depends only on travel
+    /// and geometry, so it gives the same shape at any update cadence and any
+    /// point of the serpentine wave, and nothing moves at the instant of the
     /// reversal.</para>
     ///
     /// <para>All lengths scale with the view: the arc lengths come from the
@@ -71,11 +76,11 @@ namespace KingmakerGunslinger.Summoning
         /// <summary>No segment of the placed coil is shorter than this share of its authored length.</summary>
         internal const double MinimumChordRatio = .6;
         /// <summary>Half the width of the U a reversal folds into (at scale 1).</summary>
-        internal const double FoldHalfWidth = .3;
+        internal const double FoldHalfWidth = .15;
         /// <summary>Length of old leg (at scale 1) over which the fold's sideways move tapers to nothing.</summary>
         internal const double FoldReach = 1.5;
         /// <summary>Return travel (at scale 1) over which the fold's sideways move ramps in.</summary>
-        internal const double FoldRamp = 1.2;
+        internal const double FoldRamp = .2;
         /// <summary>Cosine of the heading change between laid segments beyond which the waist is reversing.</summary>
         internal const double FoldCosine = -.5;
         /// <summary>Share of the remaining fold correction each point takes per update.</summary>
@@ -92,6 +97,12 @@ namespace KingmakerGunslinger.Summoning
         private double[] _laidX = new double[64], _laidZ = new double[64], _laidTravel = new double[64], _laidShift = new double[64];
         // Each laid vertex's serpentine normal: the left of the heading it was laid with.
         private double[] _laidNormalX = new double[64], _laidNormalZ = new double[64];
+        // Each laid vertex's serpentine weight (0..1): a leg fades its wave in
+        // from where it began, and a fold tapers the old leg's wave out towards
+        // its apex, so the U of a reversal is two plain legs that cannot cross.
+        // The fold's tapering starts from _laidWaveBase, the weights at its start.
+        private double[] _laidWave = new double[64], _laidWaveBase = new double[64];
+        private double _waveStart;
         private int _laidCount;
         // The fold being formed: the travel at the reversal, the apex vertex's
         // lay stamp, and the sideways direction the old leg moves.
@@ -151,6 +162,7 @@ namespace KingmakerGunslinger.Summoning
                     throw new ArgumentException("Placed rest points must be finite (x, z).", "restWorld");
             _laidCount = 0;
             _folding = false;
+            _waveStart = 0;
             Array.Clear(_correctionX, 0, _correctionX.Length); Array.Clear(_correctionZ, 0, _correctionZ.Length);
             // Rest vertices were never travelled over: they carry a negative lay
             // distance, which keeps the serpentine offset off the authored coil.
@@ -162,6 +174,7 @@ namespace KingmakerGunslinger.Summoning
                 int a = Math.Max(0, i - 1), b = Math.Min(restWorld.Length - 1, i + 1);
                 double tx = restWorld[b][0] - restWorld[a][0], tz = restWorld[b][1] - restWorld[a][1], m = Math.Sqrt(tx * tx + tz * tz);
                 _laidNormalX[_laidCount] = m < 1e-9 ? 0 : tz / m; _laidNormalZ[_laidCount] = m < 1e-9 ? 0 : -tx / m;
+                _laidWave[_laidCount] = 0; _laidWaveBase[_laidCount] = 0;
                 _laidCount++;
             }
             _rootX = restWorld[0][0]; _rootZ = restWorld[0][1];
@@ -187,9 +200,11 @@ namespace KingmakerGunslinger.Summoning
                 Array.Copy(_laidX, 0, _laidX, 1, _laidCount); Array.Copy(_laidZ, 0, _laidZ, 1, _laidCount);
                 Array.Copy(_laidTravel, 0, _laidTravel, 1, _laidCount); Array.Copy(_laidShift, 0, _laidShift, 1, _laidCount);
                 Array.Copy(_laidNormalX, 0, _laidNormalX, 1, _laidCount); Array.Copy(_laidNormalZ, 0, _laidNormalZ, 1, _laidCount);
+                Array.Copy(_laidWave, 0, _laidWave, 1, _laidCount); Array.Copy(_laidWaveBase, 0, _laidWaveBase, 1, _laidCount);
                 double hx = x - _laidX[1], hz = z - _laidZ[1], h = Math.Sqrt(hx * hx + hz * hz);
                 _laidX[0] = x; _laidZ[0] = z; _laidTravel[0] = Travelled; _laidShift[0] = 0;
                 _laidNormalX[0] = hz / h; _laidNormalZ[0] = -hx / h;
+                _laidWave[0] = LegWave(); _laidWaveBase[0] = _laidWave[0];
                 _laidCount++;
             }
             Trim();
@@ -211,6 +226,13 @@ namespace KingmakerGunslinger.Summoning
             _foldStamp = _laidTravel[0];
             // Old-leg direction from the apex is -p; its left normal.
             _foldNormalX = pz / m; _foldNormalZ = -px / m;
+            // The new leg starts without a wave; the old leg's weights are kept
+            // as the base its taper is ramped from.
+            _waveStart = Travelled;
+            Array.Copy(_laidWave, _laidWaveBase, _laidCount);
+            // An earlier fold's offsets stay in the vertices as laid geometry; this
+            // fold measures its own offsets from zero.
+            Array.Clear(_laidShift, 0, _laidCount);
             FoldsFormed++;
         }
 
@@ -224,17 +246,30 @@ namespace KingmakerGunslinger.Summoning
             if (apex < 0) { _folding = false; return; }
             double ramp = Smooth(Math.Min(1, (Travelled - _foldTravel) / (FoldRamp * _scale)));
             double width = FoldHalfWidth * _scale, reach = FoldReach * _scale;
+            // Distances along the old leg are measured on its undisplaced vertices,
+            // so the same ramp always gives the same shape: a waist that stops
+            // mid-fold leaves the coil exactly where it is.
             double along = 0;
             for (int i = apex; i < _laidCount; i++)
             {
-                if (i > apex) along += Math.Sqrt(Square(_laidX[i] - _laidX[i - 1]) + Square(_laidZ[i] - _laidZ[i - 1]));
+                if (i > apex)
+                    along += Math.Sqrt(Square((_laidX[i] - _foldNormalX * _laidShift[i]) - (_laidX[i - 1] - _foldNormalX * _laidShift[i - 1])) +
+                        Square((_laidZ[i] - _foldNormalZ * _laidShift[i]) - (_laidZ[i - 1] - _foldNormalZ * _laidShift[i - 1])));
                 if (along > reach) break;
                 double target = (i == apex ? width : 2 * width * Smooth(1 - along / reach)) * ramp;
                 double delta = target - _laidShift[i];
                 _laidX[i] += _foldNormalX * delta; _laidZ[i] += _foldNormalZ * delta;
                 _laidShift[i] = target;
+                _laidWave[i] = _laidWaveBase[i] * (1 - ramp * (1 - Smooth(Math.Min(1, along / reach))));
             }
             if (ramp >= 1) _folding = false;
+        }
+
+        // The wave weight of the current leg at the waist: faded in over the
+        // entry distance from where the leg began (the start, or the last fold).
+        private double LegWave()
+        {
+            return Smooth(Math.Min(1, Math.Max(0, Travelled - _waveStart) / _entry));
         }
 
         /// <summary>Reversals that started a fold since the coil was last laid.</summary>
@@ -246,6 +281,7 @@ namespace KingmakerGunslinger.Summoning
             int size = Math.Max(count, _laidX.Length * 2);
             Array.Resize(ref _laidX, size); Array.Resize(ref _laidZ, size); Array.Resize(ref _laidTravel, size); Array.Resize(ref _laidShift, size);
             Array.Resize(ref _laidNormalX, size); Array.Resize(ref _laidNormalZ, size);
+            Array.Resize(ref _laidWave, size); Array.Resize(ref _laidWaveBase, size);
         }
 
         private void Trim()
@@ -373,7 +409,7 @@ namespace KingmakerGunslinger.Summoning
                 // only the waist ramp changes it near the body.
                 double laid = _lay[i];
                 // The first metres of travel fade the wave in; rest vertices carry none.
-                double entry = laid <= 0 ? 0 : Smooth(Math.Min(1, laid / _entry));
+                double entry = i == 0 ? LegWave() : _laidWave[i - 1];
                 double offset = _amplitude * entry * SalamanderTailGait.Ramp((float)Math.Min(1, baseArc / _length)) *
                     Math.Sin(2 * Math.PI * laid / _wavelength);
                 _pathX[i] = _baseX[i] + nx * offset; _pathZ[i] = _baseZ[i] + nz * offset;

@@ -33,6 +33,31 @@ namespace KingmakerGunslinger.Summoning
         internal const float FullSpeed = 2f;
         /// <summary>Per-frame planar travel above which the view is taken to have been placed, not moved.</summary>
         internal const float PlacementMeters = 1.5f;
+        /// <summary>Any plan move seen on the first frame after a pause above this is a placement (nothing walks while paused).</summary>
+        internal const float PausedPlacementMeters = 0.01f;
+        /// <summary>The largest floor step between neighbouring tail points (at view scale 1) still taken as the same storey.</summary>
+        internal const float MaxFloorStep = 0.6f;
+
+        /// <summary>
+        /// Whether a frame's plan move is a placement rather than travel: a jump
+        /// larger than <see cref="PlacementMeters"/>, or any real move on the first
+        /// frame after a pause (the unit was relocated while paused).
+        /// </summary>
+        internal static bool IsPlacement(float meters, bool firstFrameAfterPause)
+        {
+            return meters > PlacementMeters || (firstFrameAfterPause && meters > PausedPlacementMeters);
+        }
+
+        /// <summary>
+        /// Whether a floor found under a tail point is on the same storey as its
+        /// neighbour's: within <see cref="MaxFloorStep"/> (scaled). A point that
+        /// clears a bridge or ledge edge does not drop to the ground far below; it
+        /// keeps its neighbour's floor.
+        /// </summary>
+        internal static bool SameStorey(float neighbourFloor, float floor, float scale)
+        {
+            return !float.IsNaN(floor) && Math.Abs(floor - neighbourFloor) <= MaxFloorStep * scale;
+        }
         /// <summary>Rate (1/s) at which the speed factor follows the measured speed.</summary>
         internal const float Response = 4f;
         /// <summary>Seconds over which the gait returns after the slap.</summary>
