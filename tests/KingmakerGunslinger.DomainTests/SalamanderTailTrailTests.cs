@@ -112,18 +112,18 @@ namespace KingmakerGunslinger.DomainTests
                 "Laid path beyond the tail tip is trimmed (" + trail.LaidVertices + " vertices, bound " + bound + ").");
         }
 
-        internal static void TheCoilDoesNotPinchWhenTheWaistRetraces()
+        // The 9 m out-and-back through the production trail at one cadence:
+        // worst segment chord / authored length, largest single-update point
+        // move, and that move per 10 cm of waist travel.
+        private static double[] Retrace(double step)
         {
-            // Walk 9 m forward in 10 cm steps, then back over the same line.
-            // Where the laid path folds, points at their arc lengths would sit
-            // almost on top of each other; every segment keeps at least the
-            // minimum chord share of its authored length, in every frame.
             var trail = Laid(0, 0);
-            double z = 0, worst = double.MaxValue, step = 0;
+            int legs = (int)Math.Round(9 / step);
+            double z = 0, worst = double.MaxValue, jump = 0;
             double[][] previous = null;
-            for (int frame = 0; frame < 180; frame++)
+            for (int frame = 0; frame < 2 * legs; frame++)
             {
-                z += frame < 90 ? .1 : -.1;
+                z += frame < legs ? step : -step;
                 trail.Advance(0, z);
                 double[][] points = trail.Points(0, 0);
                 for (int i = 1; i < points.Length; i++)
@@ -131,17 +131,40 @@ namespace KingmakerGunslinger.DomainTests
                     double chord = Math.Sqrt(Math.Pow(points[i][0] - points[i - 1][0], 2) + Math.Pow(points[i][1] - points[i - 1][1], 2));
                     worst = Math.Min(worst, chord / (trail.Arc(i) - trail.Arc(i - 1)));
                     if (previous != null)
-                        step = Math.Max(step, Math.Sqrt(Math.Pow(points[i][0] - previous[i][0], 2) + Math.Pow(points[i][1] - previous[i][1], 2)));
+                        jump = Math.Max(jump, Math.Sqrt(Math.Pow(points[i][0] - previous[i][0], 2) + Math.Pow(points[i][1] - previous[i][1], 2)));
                 }
                 previous = points;
             }
-            // A straight retrace is the most extreme fold: without the hold a segment
-            // pinches to about 0.08 of its length; a hard hold snaps points about
-            // 0.65 m in one step. The gradual hold keeps both bounded.
-            Assertions.True(worst >= .25,
-                "No tail segment pinches below 0.25 of its authored length while the waist retraces (worst " + worst.ToString("0.###") + "; largest step " + step.ToString("0.###") + " m).");
-            Assertions.True(step <= .35,
-                "No tail point moves more than 0.35 m in one 10 cm step while the fold correction settles (worst " + step.ToString("0.###") + " m).");
+            return new[] { worst, jump, jump * .1 / step };
+        }
+
+        internal static void TheCoilDoesNotPinchWhenTheWaistRetraces()
+        {
+            // A straight 9 m retrace is the most extreme fold. Without the fold a
+            // segment pinched to about 0.08 of its length (0.005 at 2.5 cm per
+            // update); a hard chord hold snapped points about 0.65 m in one
+            // update. The fold widens into a U by travel and keeps each vertex's
+            // lay-time serpentine normal, so 10, 5 and 2.5 cm per update agree.
+            var results = new[] { .1, .05, .025 }.Select(step => new { step, values = Retrace(step) }).ToArray();
+            foreach (var result in results)
+                Console.WriteLine("salamander-retrace cadence=" + result.step.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture) +
+                    " worstSegment=" + result.values[0].ToString("0.###", System.Globalization.CultureInfo.InvariantCulture) +
+                    " largestJump=" + result.values[1].ToString("0.###", System.Globalization.CultureInfo.InvariantCulture) +
+                    " jumpPer10cm=" + result.values[2].ToString("0.###", System.Globalization.CultureInfo.InvariantCulture));
+            foreach (var result in results)
+            {
+                Assertions.True(result.values[0] >= .35,
+                    "At " + result.step + " m per update no segment pinches below 0.35 of its authored length (worst " + result.values[0].ToString("0.###") + ").");
+                Assertions.True(result.values[1] <= .3,
+                    "At " + result.step + " m per update no point moves more than 0.3 m in one update (worst " + result.values[1].ToString("0.###") + " m).");
+                Assertions.True(result.values[2] <= .3,
+                    "At " + result.step + " m per update no point moves more than 0.3 m per 10 cm of waist travel (worst " + result.values[2].ToString("0.###") + " m).");
+            }
+            double spread = results.Max(result => result.values[0]) - results.Min(result => result.values[0]);
+            Assertions.True(spread <= .1, "The worst compression does not depend on the update cadence (spread " + spread.ToString("0.###") + ").");
+            var once = Laid(0, 0);
+            for (int frame = 0; frame < 180; frame++) once.Advance(0, frame < 90 ? .1 * (frame + 1) : .1 * (179 - frame));
+            Assertions.True(once.FoldsFormed == 1, "The straight reversal forms exactly one fold (" + once.FoldsFormed + ").");
         }
 
         internal static void AnEnlargedTailLaysTheSameShapeLarger()

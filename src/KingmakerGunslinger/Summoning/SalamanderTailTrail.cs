@@ -13,7 +13,9 @@ namespace KingmakerGunslinger.Summoning
     /// the authored rest coil, in plan view, under the waist. As the waist
     /// advances it deposits new path vertices, each with a serpentine lateral
     /// offset that depends only on the distance travelled when the vertex was
-    /// laid. The eleven tail points sit at their authored arc lengths along the
+    /// laid, along the normal of the heading it was laid with (kept with the
+    /// vertex, so a later fold cannot flip it). The eleven tail points sit at
+    /// their authored arc lengths along the
     /// offset path. A laid vertex therefore never moves in the world beyond the
     /// waist ramp: the tail slides along its own curve, like a snake, and does
     /// not skate sideways. A turn in place leaves the path, and so the coil,
@@ -29,7 +31,22 @@ namespace KingmakerGunslinger.Summoning
     /// of it, above this floor: it acts only at a fold. As two points pass each
     /// other in a fold that push direction can flip, so the correction is not
     /// applied at once: each point's offset approaches its target by
-    /// <see cref="CorrectionRate"/> per update, and no point snaps.</para>
+    /// <see cref="CorrectionRate"/> per <see cref="CorrectionStep"/> of waist
+    /// travel (not per update, so the result does not depend on the frame
+    /// rate or the unit's speed), and no point snaps.</para>
+    ///
+    /// <para>A reversal (the waist heading back over its own trail, a turn of
+    /// more than about 120 degrees between laid segments) would lay the return
+    /// path on top of the outbound one: a hairpin of no width, whose points at
+    /// arc lengths straddling the turnaround fall almost on top of each other.
+    /// The fold is given width where it forms: the outbound leg near the
+    /// turnaround moves sideways into a rounded U (the apex by
+    /// <see cref="FoldHalfWidth"/>, the old leg by twice that, tapering to
+    /// nothing over <see cref="FoldReach"/>), ramping in over the first
+    /// <see cref="FoldRamp"/> of return travel and then kept in the laid
+    /// vertices. It depends only on travel and geometry, so it gives the same
+    /// shape at any update cadence, and nothing moves at the instant of the
+    /// reversal.</para>
     ///
     /// <para>All lengths scale with the view: the arc lengths come from the
     /// authored rest points times <c>scale</c>, and the spacing, serpentine,
@@ -53,8 +70,18 @@ namespace KingmakerGunslinger.Summoning
         internal const float Margin = 1f;
         /// <summary>No segment of the placed coil is shorter than this share of its authored length.</summary>
         internal const double MinimumChordRatio = .6;
+        /// <summary>Half the width of the U a reversal folds into (at scale 1).</summary>
+        internal const double FoldHalfWidth = .3;
+        /// <summary>Length of old leg (at scale 1) over which the fold's sideways move tapers to nothing.</summary>
+        internal const double FoldReach = 1.5;
+        /// <summary>Return travel (at scale 1) over which the fold's sideways move ramps in.</summary>
+        internal const double FoldRamp = 1.2;
+        /// <summary>Cosine of the heading change between laid segments beyond which the waist is reversing.</summary>
+        internal const double FoldCosine = -.5;
         /// <summary>Share of the remaining fold correction each point takes per update.</summary>
         internal const double CorrectionRate = .5;
+        /// <summary>Waist travel (at scale 1) over which a point takes <see cref="CorrectionRate"/> of its remaining fold correction.</summary>
+        internal const double CorrectionStep = .1;
         internal const double MinimumScale = .25, MaximumScale = 4;
 
         private readonly double[] _arc;
@@ -62,9 +89,17 @@ namespace KingmakerGunslinger.Summoning
         private readonly double _scale, _spacing, _amplitude, _wavelength, _entry, _margin;
         // Laid vertices, newest first: x, z and the travel at which each was laid,
         // in preallocated arrays (no allocation per laid vertex once warm).
-        private double[] _laidX = new double[64], _laidZ = new double[64], _laidTravel = new double[64];
+        private double[] _laidX = new double[64], _laidZ = new double[64], _laidTravel = new double[64], _laidShift = new double[64];
+        // Each laid vertex's serpentine normal: the left of the heading it was laid with.
+        private double[] _laidNormalX = new double[64], _laidNormalZ = new double[64];
         private int _laidCount;
+        // The fold being formed: the travel at the reversal, the apex vertex's
+        // lay stamp, and the sideways direction the old leg moves.
+        private bool _folding;
+        private double _foldTravel, _foldStamp, _foldNormalX, _foldNormalZ;
         private double _rootX, _rootZ;
+        // Waist travel at the last fold-correction update.
+        private double _correctedAt;
         // Each point's current fold correction and scratch for its target.
         private readonly double[] _correctionX, _correctionZ, _heldX, _heldZ;
         // Reused per-frame buffers (the attachment calls Fill every frame).
@@ -115,17 +150,23 @@ namespace KingmakerGunslinger.Summoning
                 if (point == null || point.Length != 2 || !Finite(point[0]) || !Finite(point[1]))
                     throw new ArgumentException("Placed rest points must be finite (x, z).", "restWorld");
             _laidCount = 0;
+            _folding = false;
             Array.Clear(_correctionX, 0, _correctionX.Length); Array.Clear(_correctionZ, 0, _correctionZ.Length);
             // Rest vertices were never travelled over: they carry a negative lay
             // distance, which keeps the serpentine offset off the authored coil.
             for (int i = 1; i < restWorld.Length; i++)
             {
                 Reserve(_laidCount + 1);
-                _laidX[_laidCount] = restWorld[i][0]; _laidZ[_laidCount] = restWorld[i][1]; _laidTravel[_laidCount] = -_arc[i];
+                _laidX[_laidCount] = restWorld[i][0]; _laidZ[_laidCount] = restWorld[i][1]; _laidTravel[_laidCount] = -_arc[i]; _laidShift[_laidCount] = 0;
+                // Rest vertices carry no serpentine offset; their normal is the rest coil's own.
+                int a = Math.Max(0, i - 1), b = Math.Min(restWorld.Length - 1, i + 1);
+                double tx = restWorld[b][0] - restWorld[a][0], tz = restWorld[b][1] - restWorld[a][1], m = Math.Sqrt(tx * tx + tz * tz);
+                _laidNormalX[_laidCount] = m < 1e-9 ? 0 : tz / m; _laidNormalZ[_laidCount] = m < 1e-9 ? 0 : -tx / m;
                 _laidCount++;
             }
             _rootX = restWorld[0][0]; _rootZ = restWorld[0][1];
             Travelled = 0;
+            _correctedAt = 0;
             Seeded = true;
         }
 
@@ -141,20 +182,70 @@ namespace KingmakerGunslinger.Summoning
             _rootX = x; _rootZ = z;
             if (Math.Sqrt(Square(x - _laidX[0]) + Square(z - _laidZ[0])) >= _spacing)
             {
+                DetectFold(x, z);
                 Reserve(_laidCount + 1);
                 Array.Copy(_laidX, 0, _laidX, 1, _laidCount); Array.Copy(_laidZ, 0, _laidZ, 1, _laidCount);
-                Array.Copy(_laidTravel, 0, _laidTravel, 1, _laidCount);
-                _laidX[0] = x; _laidZ[0] = z; _laidTravel[0] = Travelled;
+                Array.Copy(_laidTravel, 0, _laidTravel, 1, _laidCount); Array.Copy(_laidShift, 0, _laidShift, 1, _laidCount);
+                Array.Copy(_laidNormalX, 0, _laidNormalX, 1, _laidCount); Array.Copy(_laidNormalZ, 0, _laidNormalZ, 1, _laidCount);
+                double hx = x - _laidX[1], hz = z - _laidZ[1], h = Math.Sqrt(hx * hx + hz * hz);
+                _laidX[0] = x; _laidZ[0] = z; _laidTravel[0] = Travelled; _laidShift[0] = 0;
+                _laidNormalX[0] = hz / h; _laidNormalZ[0] = -hx / h;
                 _laidCount++;
             }
             Trim();
+            Fold();
         }
+
+        // A new vertex heading back against the newest laid segment starts a fold
+        // whose apex is the newest laid vertex. The old leg moves to the left of
+        // its own direction away from the apex.
+        private void DetectFold(double x, double z)
+        {
+            if (_laidCount < 2) return;
+            double nx = x - _laidX[0], nz = z - _laidZ[0];
+            double px = _laidX[0] - _laidX[1], pz = _laidZ[0] - _laidZ[1];
+            double n = Math.Sqrt(nx * nx + nz * nz), m = Math.Sqrt(px * px + pz * pz);
+            if (n < 1e-9 || m < 1e-9 || (nx * px + nz * pz) / (n * m) > FoldCosine) return;
+            _folding = true;
+            _foldTravel = Travelled;
+            _foldStamp = _laidTravel[0];
+            // Old-leg direction from the apex is -p; its left normal.
+            _foldNormalX = pz / m; _foldNormalZ = -px / m;
+            FoldsFormed++;
+        }
+
+        // Moves the old leg near the apex towards its fold offset, by the share of
+        // the ramp the return travel has covered; offsets stay in the vertices.
+        private void Fold()
+        {
+            if (!_folding) return;
+            int apex = -1;
+            for (int i = 0; i < _laidCount; i++) if (_laidTravel[i] == _foldStamp) { apex = i; break; }
+            if (apex < 0) { _folding = false; return; }
+            double ramp = Smooth(Math.Min(1, (Travelled - _foldTravel) / (FoldRamp * _scale)));
+            double width = FoldHalfWidth * _scale, reach = FoldReach * _scale;
+            double along = 0;
+            for (int i = apex; i < _laidCount; i++)
+            {
+                if (i > apex) along += Math.Sqrt(Square(_laidX[i] - _laidX[i - 1]) + Square(_laidZ[i] - _laidZ[i - 1]));
+                if (along > reach) break;
+                double target = (i == apex ? width : 2 * width * Smooth(1 - along / reach)) * ramp;
+                double delta = target - _laidShift[i];
+                _laidX[i] += _foldNormalX * delta; _laidZ[i] += _foldNormalZ * delta;
+                _laidShift[i] = target;
+            }
+            if (ramp >= 1) _folding = false;
+        }
+
+        /// <summary>Reversals that started a fold since the coil was last laid.</summary>
+        internal int FoldsFormed { get; private set; }
 
         private void Reserve(int count)
         {
             if (count <= _laidX.Length) return;
             int size = Math.Max(count, _laidX.Length * 2);
-            Array.Resize(ref _laidX, size); Array.Resize(ref _laidZ, size); Array.Resize(ref _laidTravel, size);
+            Array.Resize(ref _laidX, size); Array.Resize(ref _laidZ, size); Array.Resize(ref _laidTravel, size); Array.Resize(ref _laidShift, size);
+            Array.Resize(ref _laidNormalX, size); Array.Resize(ref _laidNormalZ, size);
         }
 
         private void Trim()
@@ -217,10 +308,16 @@ namespace KingmakerGunslinger.Summoning
             // The fold target (see HoldChords), approached gradually per point.
             Array.Copy(xs, _heldX, xs.Length); Array.Copy(zs, _heldZ, zs.Length);
             HoldChords(_heldX, _heldZ);
+            // The share of the remaining correction taken now depends on how far
+            // the waist travelled since the last update, not on how many updates
+            // there were; a second Fill at the same travel changes nothing.
+            double moved = Math.Max(0, Travelled - _correctedAt);
+            _correctedAt = Travelled;
+            double rate = 1 - Math.Pow(1 - CorrectionRate, moved / (CorrectionStep * _scale));
             for (int i = 0; i < xs.Length; i++)
             {
-                _correctionX[i] += (_heldX[i] - xs[i] - _correctionX[i]) * CorrectionRate;
-                _correctionZ[i] += (_heldZ[i] - zs[i] - _correctionZ[i]) * CorrectionRate;
+                _correctionX[i] += (_heldX[i] - xs[i] - _correctionX[i]) * rate;
+                _correctionZ[i] += (_heldZ[i] - zs[i] - _correctionZ[i]) * rate;
                 xs[i] += _correctionX[i]; zs[i] += _correctionZ[i];
             }
         }
@@ -264,12 +361,14 @@ namespace KingmakerGunslinger.Summoning
             }
             _baseX[0] = _rootX; _baseZ[0] = _rootZ; _lay[0] = Travelled;
             for (int i = 0; i < _laidCount; i++) { _baseX[i + 1] = _laidX[i]; _baseZ[i + 1] = _laidZ[i]; _lay[i + 1] = _laidTravel[i]; }
+            // The waist's normal: its heading from the newest laid vertex (or that vertex's own).
+            double wx = _rootX - _laidX[0], wz = _rootZ - _laidZ[0], w = Math.Sqrt(wx * wx + wz * wz);
+            double rootNormalX = w < 1e-9 ? _laidNormalX[0] : wz / w, rootNormalZ = w < 1e-9 ? _laidNormalZ[0] : -wx / w;
             double baseArc = 0;
             for (int i = 0; i < count; i++)
             {
                 if (i > 0) baseArc += Math.Sqrt(Square(_baseX[i] - _baseX[i - 1]) + Square(_baseZ[i] - _baseZ[i - 1]));
-                double nx, nz;
-                Normal(_baseX, _baseZ, count, i, out nx, out nz);
+                double nx = i == 0 ? rootNormalX : _laidNormalX[i - 1], nz = i == 0 ? rootNormalZ : _laidNormalZ[i - 1];
                 // Lay distance is fixed for a laid vertex, so its offset is too;
                 // only the waist ramp changes it near the body.
                 double laid = _lay[i];
@@ -280,15 +379,6 @@ namespace KingmakerGunslinger.Summoning
                 _pathX[i] = _baseX[i] + nx * offset; _pathZ[i] = _baseZ[i] + nz * offset;
             }
             return count;
-        }
-
-        private static void Normal(double[] x, double[] z, int count, int i, out double nx, out double nz)
-        {
-            int a = Math.Max(0, i - 1), b = Math.Min(count - 1, i + 1);
-            double tx = x[b] - x[a], tz = z[b] - z[a];
-            double m = Math.Sqrt(tx * tx + tz * tz);
-            if (m < 1e-9) { nx = 0; nz = 0; return; }
-            nx = tz / m; nz = -tx / m;
         }
 
         /// <summary>
