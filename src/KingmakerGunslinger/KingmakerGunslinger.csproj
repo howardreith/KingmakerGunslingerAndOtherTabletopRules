@@ -59,6 +59,7 @@
     <Compile Include="Summoning\SummonWithdrawnCapabilityFixer.cs" />
     <Compile Include="Summoning\InfernalVisualPolicy35.cs" />
     <Compile Include="Summoning\InfernalVisualPolicy36.cs" />
+    <Compile Include="Summoning\BabauReadabilityPolicy.cs" />
     <Compile Include="Summoning\InfernalRules36Policy.cs" />
     <Compile Include="Summoning\InfernalRules36.cs" />
     <Compile Include="Summoning\SummonDemonIdentityCatalog.cs" />
@@ -166,6 +167,7 @@
     <Compile Include="RuntimeTesting\RuntimeTestRunner.Sprint7Presentation.cs" />
     <Compile Include="RuntimeTesting\RuntimeTestRunner.TabletopS5Locomotion.cs" />
     <Compile Include="RuntimeTesting\RuntimeTestRunner.TabletopS5Flyers.cs" />
+    <Compile Include="RuntimeTesting\RuntimeTestRunner.TabletopS5Babau.cs" />
     <Compile Include="RuntimeTesting\RuntimeTestRunner.SummonAlphabeticalMenus.cs" />
     <Compile Include="RuntimeTesting\RuntimeTestRunner.SummonMenuOrderSunder.cs" />
     <Compile Include="RuntimeTesting\RuntimeTestRunner.SpiderSummoner.cs" />
