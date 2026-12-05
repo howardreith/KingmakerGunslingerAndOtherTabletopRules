@@ -104,7 +104,77 @@ namespace KingmakerGunslinger.DomainTests
             double extent = z - points.Min(point => point[1]);
             Assertions.True(extent < trail.Length - .5 && extent > .5 * trail.Length,
                 "The serpentine path keeps the trailing extent shorter than the tail itself (" + extent.ToString("0.##") + " m).");
-            Assertions.True(trail.LaidVertices < 200, "Laid path beyond the tail tip is trimmed.");
+            // 12 m walked, one vertex per 10 cm step: untrimmed that is about 130.
+            // Trimmed, the path keeps the tail length plus the margin plus at
+            // most one more segment.
+            int bound = (int)Math.Ceiling((trail.Length + SalamanderTailTrail.Margin) / .1) + 2;
+            Assertions.True(trail.LaidVertices <= bound,
+                "Laid path beyond the tail tip is trimmed (" + trail.LaidVertices + " vertices, bound " + bound + ").");
+        }
+
+        internal static void TheCoilDoesNotPinchWhenTheWaistRetraces()
+        {
+            // Walk 9 m forward in 10 cm steps, then back over the same line.
+            // Where the laid path folds, points at their arc lengths would sit
+            // almost on top of each other; every segment keeps at least the
+            // minimum chord share of its authored length, in every frame.
+            var trail = Laid(0, 0);
+            double z = 0, worst = double.MaxValue;
+            for (int frame = 0; frame < 180; frame++)
+            {
+                z += frame < 90 ? .1 : -.1;
+                trail.Advance(0, z);
+                double[][] points = trail.Points(SalamanderTailGait.IdleAmplitude, frame * .1);
+                for (int i = 1; i < points.Length; i++)
+                {
+                    double chord = Math.Sqrt(Math.Pow(points[i][0] - points[i - 1][0], 2) + Math.Pow(points[i][1] - points[i - 1][1], 2));
+                    worst = Math.Min(worst, chord / (trail.Arc(i) - trail.Arc(i - 1)));
+                }
+            }
+            Assertions.True(worst >= SalamanderTailTrail.MinimumChordRatio - 1e-9,
+                "No tail segment pinches below " + SalamanderTailTrail.MinimumChordRatio + " of its authored length while the waist retraces (worst " +
+                worst.ToString("0.###") + ").");
+        }
+
+        internal static void AnEnlargedTailLaysTheSameShapeLarger()
+        {
+            // At view scale 1.5 the same walk, 1.5 times as long, lays the same
+            // coil 1.5 times larger: the authored rest points scale, and so do
+            // the spacing, serpentine, entry and margin.
+            const double scale = 1.5;
+            var small = Laid(0, 0);
+            var large = new SalamanderTailTrail(Rest, scale);
+            large.Seed(Rest.Select(point => new double[] { point[0] * scale, point[2] * scale }).ToArray());
+            double[][] seeded = large.Points(0, 0);
+            for (int i = 0; i < Rest.Length; i++)
+                Assertions.True(Math.Abs(seeded[i][0] - Rest[i][0] * scale) < 1e-5 && Math.Abs(seeded[i][1] - Rest[i][2] * scale) < 1e-5,
+                    "The enlarged coil is laid at its scaled authored rest point " + i + ".");
+            Assertions.True(Math.Abs(large.Length - scale * small.Length) < 1e-9, "The enlarged tail's arc length scales.");
+            double z = 0;
+            for (int frame = 0; frame < 120; frame++)
+            {
+                z += .1;
+                small.Advance(0, z); large.Advance(0, z * scale);
+            }
+            double[][] a = small.Points(SalamanderTailGait.IdleAmplitude, .7), b = large.Points(SalamanderTailGait.IdleAmplitude * scale, .7);
+            for (int i = 0; i < a.Length; i++)
+                Assertions.True(Math.Abs(b[i][0] - scale * a[i][0]) < 1e-6 && Math.Abs(b[i][1] - scale * a[i][1]) < 1e-6,
+                    "After travel, enlarged point " + i + " is the ordinary point scaled.");
+            Assertions.Throws<ArgumentOutOfRangeException>(() => new SalamanderTailTrail(Rest, 0), "A positive view scale.");
+            Assertions.Throws<ArgumentOutOfRangeException>(() => new SalamanderTailTrail(Rest, double.NaN), "A finite view scale.");
+        }
+
+        internal static void FillMatchesPointsWithoutAllocating()
+        {
+            var trail = Laid(0, 0);
+            double z = 0;
+            for (int frame = 0; frame < 60; frame++) { z += .1; trail.Advance(.02 * frame, z); }
+            double[][] points = trail.Points(SalamanderTailGait.IdleAmplitude, 2.1);
+            var xs = new double[Rest.Length]; var zs = new double[Rest.Length];
+            trail.Fill(SalamanderTailGait.IdleAmplitude, 2.1, xs, zs);
+            for (int i = 0; i < Rest.Length; i++)
+                Assertions.True(xs[i] == points[i][0] && zs[i] == points[i][1], "Fill writes exactly the points (point " + i + ").");
+            Assertions.Throws<ArgumentException>(() => trail.Fill(0, 0, new double[3], zs), "Eleven-point outputs only.");
         }
 
         internal static void MalformedTrailInputsAreRefused()
@@ -129,12 +199,17 @@ namespace KingmakerGunslinger.DomainTests
             int start = source.IndexOf("private void LateUpdate()", StringComparison.Ordinal);
             string body = source.Substring(start, source.IndexOf("private void LegacyGait(", start, StringComparison.Ordinal) - start);
             Assertions.True(body.Contains("TailAction.OwnedClipTime") && body.Contains("SlapBlendSeconds") &&
-                body.Contains("if (_slapping) { _slapping = false; _trail = null; }") &&
-                body.Contains("new SalamanderTailTrail(_tailRest)") && body.Contains("_trail.Advance(waist.x, waist.z)"),
-                "The trail blends into the slap and is laid at rest again when the slap ends.");
-            Assertions.True(body.IndexOf("Game.Instance.IsPaused", StringComparison.Ordinal) >
-                body.IndexOf("TailAction.OwnedClipTime", StringComparison.Ordinal),
-                "The slap blend follows the clip; the trail itself stands still while paused.");
+                body.Contains("if (_slapping) { _slapping = false; _trail = null; SlapsCompleted++; }") &&
+                body.Contains("new SalamanderTailTrail(_tailRest, scale)") && body.Contains("_trail.Advance(waist.x, waist.z)"),
+                "The trail blends into the slap and is laid at rest again, at the view's scale, when the slap ends.");
+            Assertions.True(body.Contains("Math.Abs(_trail.Scale - scale) > .01 * _trail.Scale"),
+                "A changed view scale (a size change) lays the coil again at the new scale.");
+            int paused = body.IndexOf("Game.Instance.IsPaused", StringComparison.Ordinal);
+            Assertions.True(paused > 0 && paused < body.IndexOf("_lastPosition = position;", StringComparison.Ordinal) &&
+                paused < body.IndexOf("TailAction.OwnedClipTime", StringComparison.Ordinal),
+                "A paused frame returns before the last position is kept, so a view moved while paused is seen as placed on resume.");
+            Assertions.True(body.Contains("_trail.Fill(") && !body.Contains("_trail.Points(") && !body.Contains("RaycastAll"),
+                "Each frame fills preallocated points; the floor uses the cached non-allocating ray.");
             Assertions.False(body.Contains("Body.bones") || body.Contains("_view.transform.position =") ||
                 body.Contains("AnimationManager") || body.Contains("_player") || body.Contains("Corpulence"),
                 "It touches no native bone, unit position, animation manager, slap player or collision.");
