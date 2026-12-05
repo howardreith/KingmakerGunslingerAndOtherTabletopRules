@@ -745,8 +745,6 @@ namespace KingmakerGunslinger.Summoning
                 string dressing = DressMaterial(material, albedo);
                 if (attachment.VisualKey == "gorgon")
                     dressing += ";" + DressGorgonMaterial(attachment, material);
-                if (BabauReadabilityPolicy.Handles(attachment.VisualKey))
-                    dressing += ";" + DressBabauReadability(material);
 
                 // The swap, on this one instance's renderer component: the
                 // Pteranodon's mesh, the 46 bones its weights index, and its
@@ -1113,18 +1111,6 @@ namespace KingmakerGunslinger.Summoning
                 ";donorTint=" + tint + ";donorEmission=" + emission +
                 ";donorKeywords=" + donorKeywords + ";fogTreatment=" +
                 fogTreatment;
-        }
-
-        // VIS-10: one uniform albedo gain on the Babau's own cloned material,
-        // before the material controller adopts it, so its hit tint and
-        // dissolves return to this value. Palette ratios are unchanged.
-        private static string DressBabauReadability(Material material)
-        {
-            if (!material.HasProperty("_Color"))
-                throw new InvalidOperationException("Babau tint surface unavailable.");
-            float[] tint = BabauReadabilityPolicy.Tint(BabauReadabilityPolicy.Gain);
-            material.SetColor("_Color", new Color(tint[0], tint[1], tint[2], tint[3]));
-            return "babauAlbedoGain=" + BabauReadabilityPolicy.Gain.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture);
         }
 
         private static string DressGorgonMaterial(Attachment attachment, Material material)

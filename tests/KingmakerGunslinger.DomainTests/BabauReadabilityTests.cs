@@ -8,31 +8,49 @@ namespace KingmakerGunslinger.DomainTests
     {
         internal static void TheGainIsUniformAndBounded()
         {
-            float[] tint = BabauReadabilityPolicy.Tint(BabauReadabilityPolicy.Gain);
-            Assertions.True(tint[0] == tint[1] && tint[1] == tint[2] && tint[3] == 1f,
-                "One uniform multiplier keeps every albedo channel ratio (the palette) and full opacity.");
-            Assertions.True(BabauReadabilityPolicy.Gain > 1f && BabauReadabilityPolicy.Gain <= 2.5f, "The shipped gain lifts, within bounds.");
-            Assertions.Throws<ArgumentOutOfRangeException>(() => BabauReadabilityPolicy.Tint(.9f), "No darkening.");
-            Assertions.Throws<ArgumentOutOfRangeException>(() => BabauReadabilityPolicy.Tint(3f), "No unbounded lift.");
-            Assertions.Throws<ArgumentOutOfRangeException>(() => BabauReadabilityPolicy.Tint(float.NaN), "Finite only.");
+            Assertions.True(BabauReadabilityPolicy.Gain > 1f && BabauReadabilityPolicy.Gain <= BabauReadabilityPolicy.MaximumGain,
+                "The shipped gain lifts, within bounds.");
+            // The painted Babau albedo's brightest channel is 109 of 255 (measured on the shipped PNG).
+            Assertions.True(109 * BabauReadabilityPolicy.Gain <= 255f, "At the shipped gain no Babau texel clips.");
+            var texels = new byte[] { 109, 72, 68, 255, 40, 20, 10, 128, 0, 0, 0, 0, 200, 100, 50, 255 };
+            int clipped = BabauReadabilityPolicy.ScaleRgba32(texels, 1.6f);
+            Assertions.True(texels[0] == 174 && texels[1] == 115 && texels[2] == 109 && texels[3] == 255,
+                "Every colour channel takes the same gain, rounded; alpha is untouched.");
+            Assertions.True(texels[4] == 64 && texels[5] == 32 && texels[6] == 16 && texels[7] == 128,
+                "Channel ratios (the palette) are kept up to rounding, and partial alpha is untouched.");
+            Assertions.True(texels[8] == 0 && texels[9] == 0 && texels[10] == 0, "Black stays black (no added emission or offset).");
+            Assertions.True(texels[12] == 255 && texels[13] == 160 && texels[14] == 80 && clipped == 1,
+                "A channel past full scale clamps and is counted, so a clipping texture is visible to its caller.");
+            var identity = new byte[] { 109, 72, 68, 255 };
+            Assertions.True(BabauReadabilityPolicy.ScaleRgba32(identity, 1f) == 0 && identity[0] == 109 && identity[1] == 72 && identity[2] == 68,
+                "Gain 1 is the native albedo.");
+            Assertions.Throws<ArgumentOutOfRangeException>(() => BabauReadabilityPolicy.ScaleChannel(10, .9f), "No darkening.");
+            Assertions.Throws<ArgumentOutOfRangeException>(() => BabauReadabilityPolicy.ScaleChannel(10, 3f), "No unbounded lift.");
+            Assertions.Throws<ArgumentOutOfRangeException>(() => BabauReadabilityPolicy.ScaleChannel(10, float.NaN), "Finite only.");
+            Assertions.Throws<ArgumentException>(() => BabauReadabilityPolicy.ScaleRgba32(new byte[3], 1.6f), "Whole RGBA32 texels only.");
             Assertions.True(BabauReadabilityPolicy.Handles("babau") && !BabauReadabilityPolicy.Handles("hezrou") &&
                 !BabauReadabilityPolicy.Handles("glabrezu") && !BabauReadabilityPolicy.Handles(null), "Only the Babau is adjusted.");
         }
 
-        internal static void TheGainIsDressedOnTheOwnedCloneBeforeAdoption()
+        internal static void TheGainLivesInTheBabausOwnAlbedo()
         {
-            string source = File.ReadAllText(Path.Combine(Environment.CurrentDirectory,
-                "src", "KingmakerGunslinger", "Summoning", "ExpandedSummoningPteranodonViewPatch.cs"));
-            int clone = source.IndexOf("material = new Material(donorMaterial);", StringComparison.Ordinal);
-            int dress = source.IndexOf("dressing += \";\" + DressBabauReadability(material);", StringComparison.Ordinal);
-            int adopt = source.IndexOf("string controller = AdoptByMaterialController(view, donor, material);", StringComparison.Ordinal);
-            Assertions.True(clone > 0 && dress > clone && adopt > dress,
-                "The Babau tint is set on its own cloned material before the material controller adopts that clone's defaults.");
-            int method = source.IndexOf("private static string DressBabauReadability(Material material)", StringComparison.Ordinal);
-            string body = source.Substring(method, source.IndexOf("private static string DressGorgonMaterial(", method, StringComparison.Ordinal) - method);
-            Assertions.False(body.Contains("Shader.") || body.Contains("RenderSettings") || body.Contains("Light") ||
-                body.Contains("EnableKeyword") || body.Contains("_EmissionColor") || body.Contains("SetTexture"),
-                "Only the clone's _Color changes: no global shader, light, keyword, emission or texture.");
+            string root = Path.Combine(Environment.CurrentDirectory, "src", "KingmakerGunslinger");
+            string loader = File.ReadAllText(Path.Combine(root, "Assets", "PteranodonAssetRuntime.Infernal36.cs")).Replace("\r\n", "\n");
+            int load = loader.IndexOf("albedo = LoadAlbedo(Path.GetDirectoryName(path), requirement,", StringComparison.Ordinal);
+            int gain = loader.IndexOf("if (BabauReadabilityPolicy.Handles(key))\n                    ApplyBabauReadability(albedo);", StringComparison.Ordinal);
+            int publish = loader.IndexOf("visual.Albedo = albedo;", StringComparison.Ordinal);
+            Assertions.True(load > 0 && gain > load && publish > gain,
+                "The Babau's own decoded albedo takes the gain once, after its verified load and before it is published to any material.");
+            int method = loader.IndexOf("private static void ApplyBabauReadability(Texture2D albedo)", StringComparison.Ordinal);
+            string body = loader.Substring(method, loader.IndexOf("private static void ConfigureInfernalVisual36s(", method, StringComparison.Ordinal) - method);
+            Assertions.True(body.Contains("BabauReadabilityPolicy.ScaleRgba32(rgba, BabauReadabilityPolicy.Gain)") && body.Contains("albedo.Apply(true, false)"),
+                "The texels are scaled by the policy and the mip chain is rebuilt from them.");
+            Assertions.False(body.Contains("Shader.") || body.Contains("RenderSettings") || body.Contains("Light") || body.Contains("Material") ||
+                body.Contains("EnableKeyword") || body.Contains("_EmissionColor"),
+                "Only the Babau's texels change: no material property, global shader, light, keyword or emission.");
+            string view = File.ReadAllText(Path.Combine(root, "Summoning", "ExpandedSummoningPteranodonViewPatch.cs"));
+            Assertions.False(view.Contains("BabauReadability"),
+                "The shared view dressing is untouched: the donor shader has no _Color and the game drives _TintColor.");
         }
     }
 }
