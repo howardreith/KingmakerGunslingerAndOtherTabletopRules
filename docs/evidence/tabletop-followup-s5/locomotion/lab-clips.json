@@ -1,0 +1,117 @@
+{
+  "s5-constrictor-snake-current-attack": {
+    "frames": 59,
+    "seconds": 3.93,
+    "sha256": "9f70d5be9c4740e52536d46f7d8b23b5f58df8e737f28cbc945d4e38117d7127"
+  },
+  "s5-constrictor-snake-current-death": {
+    "frames": 45,
+    "seconds": 3.0,
+    "sha256": "4cdf271777d3bf60954111fd19ff7a1960d54ec4ca216989146f85a67e9779f1"
+  },
+  "s5-constrictor-snake-current-idle": {
+    "frames": 20,
+    "seconds": 1.33,
+    "sha256": "bc5c2760f31a9a0d18f085c6fc228f924123ba7a75d67d20c0d14407f05c4fe4"
+  },
+  "s5-constrictor-snake-current-move": {
+    "frames": 43,
+    "seconds": 2.87,
+    "sha256": "868c8b5b3d782e009f0d69f862923154d6947bcfb7b1b42867b0d9e3edd423bb"
+  },
+  "s5-constrictor-snake-current-return": {
+    "frames": 49,
+    "seconds": 3.27,
+    "sha256": "98547f9e734c84588c543572dd28eb3af7c4fe04dcc0c53e5f9ea00d5886e449"
+  },
+  "s5-constrictor-snake-current-turn": {
+    "frames": 31,
+    "seconds": 2.07,
+    "sha256": "2dc329d27ba19189e3681fc0f2e6310dfc817895aeabfb28c7db40a737644141"
+  },
+  "s5-salamander-after-attack": {
+    "frames": 92,
+    "seconds": 6.13,
+    "sha256": "a1472772521a6da4047dce039dc98ed5abd799cc03e4da13e933c3fd32195930"
+  },
+  "s5-salamander-after-death": {
+    "frames": 45,
+    "seconds": 3.0,
+    "sha256": "6d06df59379c4280ea2ef61cb6c8357c22b969ac9df34bcca4610c9b99f6a81c"
+  },
+  "s5-salamander-after-idle": {
+    "frames": 20,
+    "seconds": 1.33,
+    "sha256": "fe7d2a431e28cca271429af413e5aecfcb426202e59fbeab89ee910790dc8ee8"
+  },
+  "s5-salamander-after-move": {
+    "frames": 43,
+    "seconds": 2.87,
+    "sha256": "c59deaeec2e4475948d473de0b7cc549b7191358579ef1630debbde52b2a2a04"
+  },
+  "s5-salamander-after-return": {
+    "frames": 49,
+    "seconds": 3.27,
+    "sha256": "a20d9f3fd782723a2ac996203caf273c82c9ae2582de810ef8ae34121d4f2cb7"
+  },
+  "s5-salamander-after-turn": {
+    "frames": 31,
+    "seconds": 2.07,
+    "sha256": "cf335a72607405ba2c08300e09755c440da0165c247b2ea960fd25011836c992"
+  },
+  "s5-salamander-before-attack": {
+    "frames": 92,
+    "seconds": 6.13,
+    "sha256": "4cc47a7f974cb3d33c701ea12f819e21149f99d39f71c6aa5ebf8a5a2570eb15"
+  },
+  "s5-salamander-before-idle": {
+    "frames": 20,
+    "seconds": 1.33,
+    "sha256": "3d617afd6c62131ccbb4616c567c42859a03cbd926b91ad5cc14896a02f111bf"
+  },
+  "s5-salamander-before-move": {
+    "frames": 43,
+    "seconds": 2.87,
+    "sha256": "c7d1bab1729aefea7e54cb3f1f2b6407ee0de95276002d1cd9fb17ab4a045737"
+  },
+  "s5-salamander-before-return": {
+    "frames": 48,
+    "seconds": 3.2,
+    "sha256": "aa2b6373bedec30a4e9c57e9b2d9c1ac407351299152eb234f91f70f35d2adfe"
+  },
+  "s5-salamander-before-turn": {
+    "frames": 31,
+    "seconds": 2.07,
+    "sha256": "8a7c4c318fbee29ffe75d00f225d0544f4190735a4a55ad0846762bcfa639d77"
+  },
+  "s5-viper-current-attack": {
+    "frames": 59,
+    "seconds": 3.93,
+    "sha256": "e2b7c37a22fe74f561549db6011e8479b52a2519b649d3f2dc206da40387a321"
+  },
+  "s5-viper-current-death": {
+    "frames": 45,
+    "seconds": 3.0,
+    "sha256": "b577a38d0fc5b1903b6ed3c96b24c33a8c44518a0fdbe9ed4f132b8b1633805a"
+  },
+  "s5-viper-current-idle": {
+    "frames": 20,
+    "seconds": 1.33,
+    "sha256": "952966da399a2d341c09f941a44fd56fc9dfa7ad719fbcadede737aab280cb45"
+  },
+  "s5-viper-current-move": {
+    "frames": 43,
+    "seconds": 2.87,
+    "sha256": "0eba2a022c5669abbef037cf9e70ba86658ae86260689038616e5c8003857d45"
+  },
+  "s5-viper-current-return": {
+    "frames": 49,
+    "seconds": 3.27,
+    "sha256": "00c48f7de5ae97002a68958ddf26d445cb61aef996121484e38e79532e043ac0"
+  },
+  "s5-viper-current-turn": {
+    "frames": 31,
+    "seconds": 2.07,
+    "sha256": "a5d3f4148c66a2cd4b92581595fae80ac9590b924ddfca6044be63589ae349ee"
+  }
+}
