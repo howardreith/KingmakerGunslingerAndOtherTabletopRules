@@ -508,6 +508,49 @@ sent to its slot again, up to three attempts in all, and each attempt is recorde
 unchanged and stay strict: a stranded unit there fails the launch. The attempt is retained, and the baseline
 is rerun before any candidate.
 
+### 7.7 Second-round numeric thresholds (committed after the baseline, before the candidate)
+
+**Baseline:** public v0.0.202 on harness `1da9be05e`, at 1280×720, fixed by the probe.
+
+- Session `20261205T214527Z-umm-0.31.1-s6-cost` passed every probe and exact rule in all three launches.
+- Its moving-frame p95 varied 23 percent across the launches, which breaks the 15 percent stability rule.
+  That launch-1 outlier rendered at about 120 fps, against about 134 fps in the other launches.
+- As section 4 requires, one more baseline session, `20261205T222519Z-umm-0.31.1-s6-cost`, was run and
+  pooled. It also passed every rule.
+- The thresholds below are computed over the six pooled launches by the analyzer
+  ([round2-cost-thresholds.json](evidence/tabletop-followup-s6/round2-cost-thresholds.json), with the
+  extracts `round2-cost-baseline-b.json` and `round2-cost-baseline-b-extra.json`, committed in `c145ef690`
+  before this text).
+- They are bound to those six harness run ids. B in the judgement is the first session, C and B2 must be
+  new launches, and B2 drift is judged against the pooled mean and Δ.
+
+The pooled ranges are wide, chiefly because of the slower first launch, so the limits are correspondingly
+generous. They are reported as computed, not tightened after the fact.
+
+First motion is much longer than in the first round. Two second-round changes cause this: motion must now
+make progress toward the unit's own target, and frames are shorter at the fixed resolution. Both builds are
+measured the same way.
+
+| Timing metric (6 pooled launches) | Mean | Range | Within 15 percent | Δ | Candidate limit |
+|---|---|---|---|---|---|
+| Moving-frame median (ms) | 7.59 | 0.90 (11.8 percent) | yes | 1.80 | **9.39** |
+| Moving-frame p95 (ms) | 9.24 | 2.23 (24.2 percent) | no | 4.47 | **13.70** |
+| Idle-frame median (ms) | 7.38 | 0.73 (9.9 percent) | yes | 1.46 | **8.84** |
+| First-motion median (ms) | 415.53 | 60.93 (14.7 percent) | yes | 121.86 | **537.39** |
+| First-motion median (frames) | 53.11 | 9.67 (18.2 percent) | no | 19.33 | **72.44** |
+
+| Accumulation, growth cycle 1 → 9 | Baseline (6 launches) | Candidate limit |
+|---|---|---|
+| GameObject | -686, -686, -669, -667, -686, -686 | **38** |
+| Mesh | 100, 100, 100, 100, 100, 100 | **110** |
+| Material | 163, 163, 163, 163, 163, 163 | **173** |
+| Texture2D | 0, 0, 0, 0, 0, 0 | **10** |
+| AnimationClip | 0, 0, 0, 0, 0, 0 | **10** |
+| managed (MiB) | 6.66, 5.98, 6.04, 6.07, 5.98, 5.65 | **8.67** |
+
+The exact per-cycle rules held in every baseline launch. Every summon held at least 21.7 s of lifetime
+when moved, and no captured owned object or unit outlived its despawn in any of the 60 baseline cycles.
+
 ## Pre-registration
 
 Sections 1–5 were committed before any Sprint 6 native session ran. The first round's numeric thresholds
