@@ -1,3 +1,9 @@
+## 0.0.203 - Salamander tail movement and Babau readability
+
+- The summoned Salamander's tail now trails along its path as a serpentine coil and folds aside on reversals and sharp corners. The attack's brief below-ground whip and long-strike dip are documented and accepted.
+- The summoned Babau is brightened by a palette-preserving 1.6 gain so it no longer reads as near black in dim interiors. Viper, Constrictor, winged demons and crowd hover are unchanged.
+- All 7,946 released blueprint identities are preserved. See [release notes](docs/RELEASE-NOTES-0.0.203.md).
+
 ## 0.0.202 - Turn Undead: plain tooltips and no floating cast name
 
 - Every Turn Undead action is titled "Turn Undead", and its tooltip starts with the cost and pool, for example "Spend 1 use of Life Channel."

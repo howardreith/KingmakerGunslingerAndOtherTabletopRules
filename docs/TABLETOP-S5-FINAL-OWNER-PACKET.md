@@ -4,6 +4,20 @@ Scope: register rows VIS-07, VIS-08 and VIS-10, from v0.0.201 (`6b0613e52`). Fou
 are review checkpoints. Merge, publication, live deployment and Sprint 6 broad
 qualification remain owner actions; none was performed.
 
+## Owner decisions (2026-12-05)
+
+The owner accepted Sprint 5 at #262 head `7dcdf720e` and authorized integration and the
+v0.0.203 release; live installation stays outside that authorization.
+
+- **Salamander:** trail and fold accepted, including the documented whip and long-strike
+  clipping.
+- **Viper and Constrictor:** existing rigs retained.
+- **Chest-wing family:** existing presentation retained.
+- **Babau:** gain of 1.6 accepted.
+- **Crowd hover:** current behavior retained.
+
+The visual-decision table below records the questions as they were put to the owner.
+
 This revision carries the owner's correction request: the Salamander's cadence-sensitive
 fold, summon attribution, the crowd survey's exact selection release, and the packet and PR
 wording. Each correction went through independent read-only reviews (two full rounds in
@@ -234,7 +248,8 @@ hashed in each PR's `lab-clips.json`.
 
 ## Release
 
-Not performed. When the owner approves, the Sprint 5 sources integrate as composed above
+Approved on 2026-12-05 and carried out as v0.0.203 (see the release notes). The plan as
+written before approval: when the owner approves, the Sprint 5 sources integrate as composed above
 (`3ad1bf465`; the packet commit on top changes only this file), followed by the standard release:
 
 1. version bump and release source validator, which replaces the v0.0.202 seal;
