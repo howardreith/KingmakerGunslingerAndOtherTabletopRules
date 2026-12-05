@@ -53,11 +53,12 @@ namespace KingmakerGunslinger.Summoning
         private double[] _planX, _planZ;
         private Vector3[] _local, _applied;
         private bool[] _floorKnown, _floorFound;
-        private float[] _floorX, _floorZ, _floorY;
+        private float[] _floorX, _floorZ, _floorY, _floorOrigin;
         private Vector3[] _lastPose;
         private Vector3[] _outPose;
         private Quaternion[] _outTurn;
         private float _outElapsed = float.MaxValue;
+        private float _slapPeakTime;
         private Quaternion[] _lastTurn;
         private string _name;
         private bool _swapped, _released;
@@ -270,7 +271,8 @@ namespace KingmakerGunslinger.Summoning
                 float clipTime = TailAction.OwnedClipTime;
                 if (clipTime >= 0)
                 {
-                    if (!_slapping) { _slapping = true; SlapsBlended++; }
+                    if (!_slapping) { _slapping = true; SlapsBlended++; _slapPeakTime = 0f; }
+                    _slapPeakTime = Math.Max(_slapPeakTime, clipTime);
                     float blend = Mathf.Clamp01(clipTime / SlapBlendSeconds);
                     if (blend < 1f && _lastPose != null)
                     {
@@ -296,7 +298,9 @@ namespace KingmakerGunslinger.Summoning
                     // reaching forward); the coil is laid at rest again and the
                     // pose blends from the last slap frame shown into it over
                     // SlapBlendSeconds, mirroring the blend in, so nothing snaps.
-                    _slapping = false; _trail = null; SlapsCompleted++;
+                    _slapping = false; _trail = null;
+                    // Completed only if the clip reached its contact; otherwise it was cut short.
+                    if (_slapPeakTime >= SalamanderTailAnimationPolicy.ActTime) SlapsCompleted++; else SlapsInterrupted++;
                     // _outPose holds the last slap frame shown (kept in the slap branch).
                     if (_outPose != null) _outElapsed = 0f;
                 }
@@ -314,6 +318,8 @@ namespace KingmakerGunslinger.Summoning
                         seed[i] = new double[] { placedPoint.x, placedPoint.z };
                     }
                     _trail.Seed(seed);
+                    // A new lay forgets every cached floor (it may be another place).
+                    if (_floorKnown != null) Array.Clear(_floorKnown, 0, _floorKnown.Length);
                     TrailSeeds++;
                 }
                 else _trail.Advance(waist.x, waist.z);
@@ -408,11 +414,13 @@ namespace KingmakerGunslinger.Summoning
             {
                 int slots = _tailRest.Length + 1;
                 _floorKnown = new bool[slots]; _floorFound = new bool[slots];
-                _floorX = new float[slots]; _floorZ = new float[slots]; _floorY = new float[slots];
+                _floorX = new float[slots]; _floorZ = new float[slots]; _floorY = new float[slots]; _floorOrigin = new float[slots];
             }
             float dx = point.x - _floorX[slot], dz = point.z - _floorZ[slot];
             float requery = FloorRequeryMeters * scale;
-            if (_floorKnown[slot] && dx * dx + dz * dz < requery * requery)
+            // Keyed on the query point's height too: the same x/z on another level
+            // (a stacked walkway, a relocation) is asked again.
+            if (_floorKnown[slot] && dx * dx + dz * dz < requery * requery && Math.Abs(point.y - _floorOrigin[slot]) < FloorRequeryHeight * scale)
             {
                 height = _floorY[slot];
                 return _floorFound[slot];
@@ -427,13 +435,15 @@ namespace KingmakerGunslinger.Summoning
                 if (!found || hit.point.y > height) { height = hit.point.y; found = true; }
             }
             _floorKnown[slot] = true; _floorFound[slot] = found;
-            _floorX[slot] = point.x; _floorZ[slot] = point.z; _floorY[slot] = height;
+            _floorX[slot] = point.x; _floorZ[slot] = point.z; _floorY[slot] = height; _floorOrigin[slot] = point.y;
             FloorQueries++;
             return found;
         }
 
         /// <summary>Plan distance (at scale 1) a point moves before its floor is asked again.</summary>
         internal const float FloorRequeryMeters = .04f;
+        /// <summary>Height change (at scale 1) of a query point that asks its floor again.</summary>
+        internal const float FloorRequeryHeight = .25f;
         private static readonly RaycastHit[] FloorHits = new RaycastHit[32];
 
         internal const int FloorMask = 0x200101;
@@ -455,6 +465,8 @@ namespace KingmakerGunslinger.Summoning
 
         internal int SlapsBlended { get; private set; }
         internal int SlapsCompleted { get; private set; }
+        /// <summary>Slaps whose clip stopped before its contact time.</summary>
+        internal int SlapsInterrupted { get; private set; }
         /// <summary>Slap endings whose blend from the clip's last pose into the re-laid coil has finished.</summary>
         internal int SlapsBlendedOut { get; private set; }
         internal int FloorQueries { get; private set; }
@@ -483,7 +495,7 @@ namespace KingmakerGunslinger.Summoning
                 ",peakOffset=" + GaitPeakOffset.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture) +
                 ",stopped=" + (_tail == null && _tailRest != null) +
                 ",trail=" + (LegacyGaitForReview ? "legacy" : "on") + ",seeds=" + TrailSeeds + ",slaps=" + SlapsBlended +
-                ",slapsCompleted=" + SlapsCompleted + ",slapsBlendedOut=" + SlapsBlendedOut + ",floorQueries=" + FloorQueries + ",driverStopped=" + DriverStopped +
+                ",slapsCompleted=" + SlapsCompleted + ",slapsInterrupted=" + SlapsInterrupted + ",slapsBlendedOut=" + SlapsBlendedOut + ",floorQueries=" + FloorQueries + ",driverStopped=" + DriverStopped +
                 ",travel=" + TrailPeakTravel.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture);
         }
 

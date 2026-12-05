@@ -119,21 +119,29 @@ namespace KingmakerGunslinger.DomainTests
             // almost on top of each other; every segment keeps at least the
             // minimum chord share of its authored length, in every frame.
             var trail = Laid(0, 0);
-            double z = 0, worst = double.MaxValue;
+            double z = 0, worst = double.MaxValue, step = 0;
+            double[][] previous = null;
             for (int frame = 0; frame < 180; frame++)
             {
                 z += frame < 90 ? .1 : -.1;
                 trail.Advance(0, z);
-                double[][] points = trail.Points(SalamanderTailGait.IdleAmplitude, frame * .1);
+                double[][] points = trail.Points(0, 0);
                 for (int i = 1; i < points.Length; i++)
                 {
                     double chord = Math.Sqrt(Math.Pow(points[i][0] - points[i - 1][0], 2) + Math.Pow(points[i][1] - points[i - 1][1], 2));
                     worst = Math.Min(worst, chord / (trail.Arc(i) - trail.Arc(i - 1)));
+                    if (previous != null)
+                        step = Math.Max(step, Math.Sqrt(Math.Pow(points[i][0] - previous[i][0], 2) + Math.Pow(points[i][1] - previous[i][1], 2)));
                 }
+                previous = points;
             }
-            Assertions.True(worst >= SalamanderTailTrail.MinimumChordRatio - 1e-9,
-                "No tail segment pinches below " + SalamanderTailTrail.MinimumChordRatio + " of its authored length while the waist retraces (worst " +
-                worst.ToString("0.###") + ").");
+            // A straight retrace is the most extreme fold: without the hold a segment
+            // pinches to about 0.08 of its length; a hard hold snaps points about
+            // 0.65 m in one step. The gradual hold keeps both bounded.
+            Assertions.True(worst >= .25,
+                "No tail segment pinches below 0.25 of its authored length while the waist retraces (worst " + worst.ToString("0.###") + "; largest step " + step.ToString("0.###") + " m).");
+            Assertions.True(step <= .35,
+                "No tail point moves more than 0.35 m in one 10 cm step while the fold correction settles (worst " + step.ToString("0.###") + " m).");
         }
 
         internal static void AnEnlargedTailLaysTheSameShapeLarger()
@@ -217,11 +225,11 @@ namespace KingmakerGunslinger.DomainTests
             int start = source.IndexOf("private void LateUpdate()", StringComparison.Ordinal);
             string body = source.Substring(start, source.IndexOf("private void LegacyGait(", start, StringComparison.Ordinal) - start);
             Assertions.True(body.Contains("TailAction.OwnedClipTime") && body.Contains("SlapBlendSeconds") &&
-                body.Contains("_slapping = false; _trail = null; SlapsCompleted++;") &&
+                body.Contains("_slapping = false; _trail = null;") && body.Contains("if (_slapPeakTime >= SalamanderTailAnimationPolicy.ActTime) SlapsCompleted++; else SlapsInterrupted++;") &&
                 body.Contains("new SalamanderTailTrail(_tailRest, scale)") && body.Contains("_trail.Advance(waist.x, waist.z)"),
                 "The trail blends into the slap and is laid at rest again, at the view's scale, when the slap ends.");
             int keep = body.IndexOf("_outPose[bone] = _tail[bone].localPosition; _outTurn[bone] = _tail[bone].localRotation;", StringComparison.Ordinal);
-            Assertions.True(keep > 0 && keep < body.IndexOf("_slapping = false; _trail = null; SlapsCompleted++;", StringComparison.Ordinal),
+            Assertions.True(keep > 0 && keep < body.IndexOf("_slapping = false; _trail = null;", StringComparison.Ordinal),
                 "The last slap frame shown is kept during the slap itself (the action's Stop resamples the clip's rest frame before LateUpdate sees the end).");
             Assertions.True(body.Contains("_outPose[bone] = _tail[bone].localPosition; _outTurn[bone] = _tail[bone].localRotation;") &&
                 body.Contains("Vector3.Lerp(_outPose[bone], _tail[bone].localPosition, w)") && body.Contains("Quaternion.Slerp(_outTurn[bone], _tail[bone].localRotation, w)"),
@@ -235,6 +243,10 @@ namespace KingmakerGunslinger.DomainTests
             Assertions.True(body.Contains("Quaternion.AngleAxis((float)SalamanderTailTrail.HeadingTurnDegrees(") &&
                 body.Contains("Quaternion.FromToRotation(yaw * restSegment, laidSegment) * yaw"),
                 "Each trail bone turns about the vertical and then pitches, so its cross-section never rolls.");
+            int floorAt = source.IndexOf("private bool Floor(int slot", StringComparison.Ordinal);
+            string floor = source.Substring(floorAt, source.IndexOf("internal const float FloorRequeryMeters", floorAt, StringComparison.Ordinal) - floorAt);
+            Assertions.True(floor.Contains("Physics.RaycastNonAlloc(") && !floor.Contains("RaycastAll") && floor.Contains("_floorY[slot]"),
+                "The floor query is the cached, non-allocating ray.");
             Assertions.True(body.Contains("_trail.Fill(") && !body.Contains("_trail.Points(") && !body.Contains("RaycastAll"),
                 "Each frame fills preallocated points; the floor uses the cached non-allocating ray.");
             Assertions.False(body.Contains("Body.bones") || body.Contains("_view.transform.position =") ||

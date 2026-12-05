@@ -71,6 +71,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                         DisposeExpandedSummoningUnits(fixture.Created, new[] { unit });
                     }
                     foreach (int step in R6Wait(6)) yield return step;
+                    if (!admitted()) throw new InvalidOperationException("The admitted Default context with no narrative overlay was lost; no further creature is cast.");
                 }
             }
             finally
@@ -93,8 +94,13 @@ namespace KingmakerGunslinger.RuntimeTesting
                 // the owned list: find any summon this phase created and dispose it.
                 var strays = new JArray(); record["strays"] = strays;
                 restore("strays", () => {
+                    // Only units of the creatures this phase casts, created during it
+                    // and outside the owned list, after the creation queue is flushed.
+                    Game.Instance.EntityCreator.Tick();
+                    var cast = new HashSet<string>(S5LocomotionKeys.Select(key => ExpandedSummoningInternalName(ExpandedSummoningIdentityCatalog.UnitSymbol(
+                        ExpandedSummoningOwnTierVariant(key, SummonMultiplicity.One).Creature))), StringComparer.Ordinal);
                     UnitEntityData[] found = Game.Instance.State.Units.Where(value => value != null && !value.Destroyed && !unitsBefore.Contains(value) &&
-                        !owned.Contains(value) && value.Blueprint != null && value.Blueprint.name.StartsWith("KMG_Summoning_Unit_", StringComparison.Ordinal)).ToArray();
+                        !owned.Contains(value) && value.Blueprint != null && cast.Contains(value.Blueprint.name)).ToArray();
                     foreach (UnitEntityData stray in found) strays.Add(stray.Blueprint.name);
                     if (found.Length > 0) DisposeExpandedSummoningUnits(fixture.Created, found);
                 });
@@ -175,7 +181,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                 moved && turned && sampled && attacked && slapped && driven && died, new JObject {
                     ["attachment"] = row["attachment"], ["tracked"] = tracked.Length, ["moved"] = moved, ["turned"] = turned,
                     ["sampled"] = sampled, ["attacked"] = attacked, ["slapped"] = slapped, ["driverRunning"] = driven, ["died"] = died, ["gait"] = row["gait"] },
-                "The published summon finishes its native appearance and keeps its owned body live; in every filmed state it records idle, a 4 m move and the return each arriving within 0.75 m of its destination, a turn of more than 45 degrees, and an attack on the hostile that acted (command result recorded), with every Unity frame of every window carrying the full sample; the Salamander's trail state blends into the native tail slap, completes it and blends back out and its tail driver never stops; the last state records the native death.");
+                "The published summon finishes its native appearance and keeps its owned body live; in every filmed state it records idle, a 4 m move and the return each arriving within 0.75 m of its destination, a turn of more than 45 degrees, and an attack on the hostile that acted (command result recorded), with every Unity frame of every window carrying the full sample; the Salamander's trail state blends into the native tail slap, runs it past its contact time and blends back out and its tail driver never stops; the last state records the native death.");
         }
 
         private static JObject S5Mechanics(UnitEntityData unit)
@@ -259,12 +265,14 @@ namespace KingmakerGunslinger.RuntimeTesting
                 // The smallest clearance over every tracked vertex, each against the
                 // floor directly under it (the lowest vertex in world height is not
                 // the closest to the ground on a slope).
-                float best = float.MaxValue; int nearest = -1;
+                float best = float.MaxValue; int nearest = -1, floors = 0;
                 for (int index = 0; index < world.Length; index++)
                 {
                     float? floor = S5Floor(unit, world[index]);
+                    if (floor.HasValue) floors++;
                     if (floor.HasValue && world[index].y - floor.Value < best) { best = world[index].y - floor.Value; nearest = index; }
                 }
+                row["coilFloors"] = floors;
                 row["lowestClearance"] = nearest < 0 ? JValue.CreateNull() : (JToken)Math.Round(best, 4);
                 row["lowestClearanceVertex"] = nearest;
             }
@@ -288,7 +296,13 @@ namespace KingmakerGunslinger.RuntimeTesting
                 {
                     if (!admitted()) { window["admittedLostAtSample"] = count; break; }
                     JObject sample = S5Sample(unit, salamander, body, tracked);
-                    if ((salamander != null && (sample["tail"] == null || sample["tailFloor"] == null)) || (tracked.Length > 0 && sample["coil"] == null)) incomplete++;
+                    // Complete: the tail as posed by the previous LateUpdate (not a stale
+                    // pose), a floor under every tail point, and a floor under every
+                    // tracked vertex.
+                    bool tailFresh = salamander == null || ((int?)sample["appliedFrame"] >= (int)sample["frame"] - 1 && sample["tail"] != null &&
+                        sample["tailFloor"] != null && ((JArray)sample["tailFloor"]).All(value => value.Type != JTokenType.Null));
+                    bool coilFull = tracked.Length == 0 || (sample["coil"] != null && (int?)sample["coilFloors"] == tracked.Length);
+                    if (!tailFresh || !coilFull) incomplete++;
                     samples.Add(sample);
                     if (count % 2 == 0) clip.Shot(R6AnimationState(unit, command));
                     if (done()) after++;

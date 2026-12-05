@@ -22,11 +22,14 @@ namespace KingmakerGunslinger.Summoning
     /// <para>Where the path folds back on itself (the waist reverses over its
     /// own trail), points at authored arc lengths along the fold can lie much
     /// closer than their authored spacing, which would pinch the skinned coil.
-    /// Every segment is therefore held to at least <see cref="MinimumChordRatio"/>
-    /// of its authored length: the point is pushed out along the segment's own
-    /// direction. On an ordinary serpentine the chords are within a few percent
-    /// of the arc, and even a sharp right-angle corner sampled mid-segment keeps
-    /// about 0.71 of it, above this floor: it acts only at a fold.</para>
+    /// Each segment's target is therefore at least <see cref="MinimumChordRatio"/>
+    /// of its authored length, pushed out along the segment's own direction. On
+    /// an ordinary serpentine the chords are within a few percent of the arc,
+    /// and even a sharp right-angle corner sampled mid-segment keeps about 0.71
+    /// of it, above this floor: it acts only at a fold. As two points pass each
+    /// other in a fold that push direction can flip, so the correction is not
+    /// applied at once: each point's offset approaches its target by
+    /// <see cref="CorrectionRate"/> per update, and no point snaps.</para>
     ///
     /// <para>All lengths scale with the view: the arc lengths come from the
     /// authored rest points times <c>scale</c>, and the spacing, serpentine,
@@ -50,14 +53,20 @@ namespace KingmakerGunslinger.Summoning
         internal const float Margin = 1f;
         /// <summary>No segment of the placed coil is shorter than this share of its authored length.</summary>
         internal const double MinimumChordRatio = .6;
+        /// <summary>Share of the remaining fold correction each point takes per update.</summary>
+        internal const double CorrectionRate = .5;
         internal const double MinimumScale = .25, MaximumScale = 4;
 
         private readonly double[] _arc;
         private readonly double _length;
         private readonly double _scale, _spacing, _amplitude, _wavelength, _entry, _margin;
-        // Laid vertices, newest first: x, z and the travel at which each was laid.
-        private readonly List<double[]> _laid = new List<double[]>();
+        // Laid vertices, newest first: x, z and the travel at which each was laid,
+        // in preallocated arrays (no allocation per laid vertex once warm).
+        private double[] _laidX = new double[64], _laidZ = new double[64], _laidTravel = new double[64];
+        private int _laidCount;
         private double _rootX, _rootZ;
+        // Each point's current fold correction and scratch for its target.
+        private readonly double[] _correctionX, _correctionZ, _heldX, _heldZ;
         // Reused per-frame buffers (the attachment calls Fill every frame).
         private double[] _baseX = new double[0], _baseZ = new double[0], _lay = new double[0];
         private double[] _pathX = new double[0], _pathZ = new double[0];
@@ -77,6 +86,8 @@ namespace KingmakerGunslinger.Summoning
             _spacing = Spacing * scale; _amplitude = SerpentineAmplitude * scale; _wavelength = SerpentineWavelength * scale;
             _entry = EntryMeters * scale; _margin = Margin * scale;
             _arc = new double[rest.Length];
+            _correctionX = new double[rest.Length]; _correctionZ = new double[rest.Length];
+            _heldX = new double[rest.Length]; _heldZ = new double[rest.Length];
             for (int i = 1; i < rest.Length; i++)
                 _arc[i] = _arc[i - 1] + scale * Math.Sqrt(Square(rest[i][0] - rest[i - 1][0]) + Square(rest[i][2] - rest[i - 1][2]));
             _length = _arc[rest.Length - 1];
@@ -90,7 +101,7 @@ namespace KingmakerGunslinger.Summoning
         /// <summary>Planar distance the waist has travelled since the coil was last laid at rest.</summary>
         internal double Travelled { get; private set; }
         internal bool Seeded { get; private set; }
-        internal int LaidVertices { get { return _laid.Count; } }
+        internal int LaidVertices { get { return _laidCount; } }
 
         /// <summary>
         /// Lays the authored coil at rest: <paramref name="restWorld"/> holds the
@@ -103,11 +114,16 @@ namespace KingmakerGunslinger.Summoning
             foreach (double[] point in restWorld)
                 if (point == null || point.Length != 2 || !Finite(point[0]) || !Finite(point[1]))
                     throw new ArgumentException("Placed rest points must be finite (x, z).", "restWorld");
-            _laid.Clear();
+            _laidCount = 0;
+            Array.Clear(_correctionX, 0, _correctionX.Length); Array.Clear(_correctionZ, 0, _correctionZ.Length);
             // Rest vertices were never travelled over: they carry a negative lay
             // distance, which keeps the serpentine offset off the authored coil.
             for (int i = 1; i < restWorld.Length; i++)
-                _laid.Add(new[] { restWorld[i][0], restWorld[i][1], -_arc[i] });
+            {
+                Reserve(_laidCount + 1);
+                _laidX[_laidCount] = restWorld[i][0]; _laidZ[_laidCount] = restWorld[i][1]; _laidTravel[_laidCount] = -_arc[i];
+                _laidCount++;
+            }
             _rootX = restWorld[0][0]; _rootZ = restWorld[0][1];
             Travelled = 0;
             Seeded = true;
@@ -123,19 +139,31 @@ namespace KingmakerGunslinger.Summoning
             if (!Finite(x) || !Finite(z)) throw new ArgumentException("The waist position must be finite.");
             Travelled += Math.Sqrt(Square(x - _rootX) + Square(z - _rootZ));
             _rootX = x; _rootZ = z;
-            double[] newest = _laid[0];
-            if (Math.Sqrt(Square(x - newest[0]) + Square(z - newest[1])) >= _spacing)
-                _laid.Insert(0, new[] { x, z, Travelled });
+            if (Math.Sqrt(Square(x - _laidX[0]) + Square(z - _laidZ[0])) >= _spacing)
+            {
+                Reserve(_laidCount + 1);
+                Array.Copy(_laidX, 0, _laidX, 1, _laidCount); Array.Copy(_laidZ, 0, _laidZ, 1, _laidCount);
+                Array.Copy(_laidTravel, 0, _laidTravel, 1, _laidCount);
+                _laidX[0] = x; _laidZ[0] = z; _laidTravel[0] = Travelled;
+                _laidCount++;
+            }
             Trim();
+        }
+
+        private void Reserve(int count)
+        {
+            if (count <= _laidX.Length) return;
+            int size = Math.Max(count, _laidX.Length * 2);
+            Array.Resize(ref _laidX, size); Array.Resize(ref _laidZ, size); Array.Resize(ref _laidTravel, size);
         }
 
         private void Trim()
         {
-            double sum = Math.Sqrt(Square(_laid[0][0] - _rootX) + Square(_laid[0][1] - _rootZ));
-            for (int i = 1; i < _laid.Count; i++)
+            double sum = Math.Sqrt(Square(_laidX[0] - _rootX) + Square(_laidZ[0] - _rootZ));
+            for (int i = 1; i < _laidCount; i++)
             {
-                sum += Math.Sqrt(Square(_laid[i][0] - _laid[i - 1][0]) + Square(_laid[i][1] - _laid[i - 1][1]));
-                if (sum > _length + _margin && i + 1 < _laid.Count) { _laid.RemoveRange(i + 1, _laid.Count - i - 1); return; }
+                sum += Math.Sqrt(Square(_laidX[i] - _laidX[i - 1]) + Square(_laidZ[i] - _laidZ[i - 1]));
+                if (sum > _length + _margin && i + 1 < _laidCount) { _laidCount = i + 1; return; }
             }
         }
 
@@ -186,7 +214,15 @@ namespace KingmakerGunslinger.Summoning
                 }
                 xs[point] = px; zs[point] = pz;
             }
-            HoldChords(xs, zs);
+            // The fold target (see HoldChords), approached gradually per point.
+            Array.Copy(xs, _heldX, xs.Length); Array.Copy(zs, _heldZ, zs.Length);
+            HoldChords(_heldX, _heldZ);
+            for (int i = 0; i < xs.Length; i++)
+            {
+                _correctionX[i] += (_heldX[i] - xs[i] - _correctionX[i]) * CorrectionRate;
+                _correctionZ[i] += (_heldZ[i] - zs[i] - _correctionZ[i]) * CorrectionRate;
+                xs[i] += _correctionX[i]; zs[i] += _correctionZ[i];
+            }
         }
 
         // Each segment at least MinimumChordRatio of its authored length,
@@ -219,7 +255,7 @@ namespace KingmakerGunslinger.Summoning
 
         private int BuildPath()
         {
-            int count = _laid.Count + 1;
+            int count = _laidCount + 1;
             if (_baseX.Length < count)
             {
                 int size = Math.Max(count, _baseX.Length * 2);
@@ -227,7 +263,7 @@ namespace KingmakerGunslinger.Summoning
                 _pathX = new double[size]; _pathZ = new double[size];
             }
             _baseX[0] = _rootX; _baseZ[0] = _rootZ; _lay[0] = Travelled;
-            for (int i = 0; i < _laid.Count; i++) { _baseX[i + 1] = _laid[i][0]; _baseZ[i + 1] = _laid[i][1]; _lay[i + 1] = _laid[i][2]; }
+            for (int i = 0; i < _laidCount; i++) { _baseX[i + 1] = _laidX[i]; _baseZ[i + 1] = _laidZ[i]; _lay[i + 1] = _laidTravel[i]; }
             double baseArc = 0;
             for (int i = 0; i < count; i++)
             {
