@@ -1458,6 +1458,8 @@ namespace KingmakerGunslinger.DomainTests
             Case("summon-playtest-r7.glabrezu-small-arms-fused", SummonPlaytestR7Tests.GlabrezuSmallArmsAreOneSkinWithTheChest),
             Case("summon-playtest-r7.export-loader-contracts", SummonPlaytestR7Tests.RevisedExportsSatisfyTheirLoaderContracts),
             Case("sprint7-visual.vis01-nalfeshnee-wing-roots-sound", Sprint7VisualRepairTests.Vis01NalfeshneeWingRootsAreSound),
+            Case("tabletop-s5.summon-ownership-mixed", TabletopS5SummonOwnershipTests.MixedOwnersAreSeparated),
+            Case("tabletop-s5.summon-ownership-retire", TabletopS5SummonOwnershipTests.OnlyOwnAndAttributableAreRetired),
             Case("sprint7-visual.vis02-salamander-waist-fingers-sound", Sprint7VisualRepairTests.Vis02SalamanderWaistAndFingersAreSound),
             Case("sprint7-visual.vis03-movement-target-identities", Sprint7VisualRepairTests.Vis03MovementTargetIdentitiesAreExact),
             Case("sprint7-visual.vis03-movement-target-text", Sprint7VisualRepairTests.Vis03MovementTargetTextIsTruthful),
