@@ -492,6 +492,22 @@ The analyzer's display rule then holds by construction. A launch that cannot app
 visibly, rather than being judged. Cycles, lifecycle and analyzer rules are unchanged. The attempt is
 retained, and the baseline is rerun before any candidate.
 
+### 7.6 Amendment after the third baseline attempt (before any candidate)
+
+The third baseline attempt on harness `d947d5633` was session `20261205T204007Z-umm-0.31.1-s6-cost`, on
+public v0.0.202.
+
+- Launches 2 and 3 passed every rule at the fixed 1280×720.
+- Launch 1 failed at formation setup. The player log shows a native `NullReferenceException` in
+  `UnitMovementAgent.OnPathComplete` (`UnitMovementAgentBase.get_CombatMode`) during pathfinding, which
+  left one unit 17.6 m from its slot while its command reported finished. Formation had settled in the
+  other five launches of the last two attempts.
+
+Formation is untimed setup. A unit still outside the arrival bound after its command finishes is therefore
+sent to its slot again, up to three attempts in all, and each attempt is recorded. The timed legs are
+unchanged and stay strict: a stranded unit there fails the launch. The attempt is retained, and the baseline
+is rerun before any candidate.
+
 ## Pre-registration
 
 Sections 1–5 were committed before any Sprint 6 native session ran. The first round's numeric thresholds

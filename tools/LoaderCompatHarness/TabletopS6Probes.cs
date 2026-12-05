@@ -748,14 +748,27 @@ namespace KmgLoaderCompatHarness
             if (length < 4) { problems.Add("route: the navmesh route is only " + Math.Round(length, 2) + " m"); yield break; }
             Vector3[] slots = Enumerable.Range(0, GroupSize).Select(i => right * (((i % 4) - 1.5f) * 1.4f) + forward * ((i / 4) * rowDepth)).ToArray();
 
-            // A settled start: every unit's formation command accepted, finished without failing, and within the arrival bound.
+            // A settled start (untimed setup): every unit's formation command accepted and finished, and every unit within the
+            // arrival bound. A unit still outside it is sent to its slot again, up to three attempts in all: an intermittent
+            // native pathfinding exception (UnitMovementAgent.OnPathComplete) can strand one unit on the prior stable build.
             var refused = new List<string>();
-            UnitMoveTo[] home = units.Select((u, i) => Command(u, start + slots[i], refused)).ToArray();
-            foreach (object step in Until(() => home.All(m => m.IsFinished), 30f)) yield return step;
-            double homeError = units.Select((u, i) => (double)Vector3.Distance(u.Position, start + slots[i])).Max();
-            result["formation"] = new JObject { ["refused"] = refused.Count, ["finished"] = home.Count(m => m.IsFinished), ["failed"] = home.Count(Failed), ["results"] = Results(home), ["arrivalErrorMax"] = Math.Round(homeError, 3) };
-            if (refused.Count > 0 || !home.All(m => m.IsFinished) || home.Any(Failed) || homeError > ArrivalBound)
-            { problems.Add("route: the formation did not settle (refused " + refused.Count + ", error " + Math.Round(homeError, 2) + " m)"); yield break; }
+            var attempts = new JArray();
+            double homeError = double.MaxValue;
+            bool homeFinished = false;
+            for (int attempt = 0; attempt < 3; attempt++)
+            {
+                int[] outside = Enumerable.Range(0, units.Count).Where(i => Vector3.Distance(units[i].Position, start + slots[i]) > (attempt == 0 ? -1f : (float)ArrivalBound)).ToArray();
+                if (outside.Length == 0) break;
+                UnitMoveTo[] home = outside.Select(i => Command(units[i], start + slots[i], refused)).ToArray();
+                foreach (object step in Until(() => home.All(m => m.IsFinished), 30f)) yield return step;
+                homeFinished = home.All(m => m.IsFinished);
+                homeError = units.Select((u, i) => (double)Vector3.Distance(u.Position, start + slots[i])).Max();
+                attempts.Add(new JObject { ["sent"] = outside.Length, ["finished"] = home.Count(m => m.IsFinished), ["results"] = Results(home), ["arrivalErrorMax"] = Math.Round(homeError, 3) });
+                if (!homeFinished) break;
+            }
+            result["formation"] = new JObject { ["refused"] = refused.Count, ["attempts"] = attempts, ["arrivalErrorMax"] = Math.Round(homeError, 3) };
+            if (refused.Count > 0 || !homeFinished || homeError > ArrivalBound)
+            { problems.Add("route: the formation did not settle (refused " + refused.Count + ", error " + Math.Round(homeError, 2) + " m, attempts " + attempts.Count + ")"); yield break; }
 
             CameraRig rig = UnityEngine.Object.FindObjectOfType<CameraRig>();
             if (rig == null) { problems.Add("route: the native camera rig is unavailable"); yield break; }
