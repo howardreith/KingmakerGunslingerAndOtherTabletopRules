@@ -127,7 +127,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                     (float?)readback["hostileFromHome"] < .5f && (float?)readback["casterFromHome"] < .5f && (int)readback["ownedLeft"] == 0;
                 Sprint25Check("s5-flyers-owned-state-restored", errors.Count == 0 && ledger.Holds && readBack && Time.captureFramerate == priorCapture,
                     new JObject { ["errors"] = errors, ["summonLedger"] = summons, ["readback"] = readback },
-                    "Read back after every subject and after cleanup, in the world the phase started in: the hostile is alive at home (within 0.5 m) with its hit points, no damage, exactly its intake buffs and its intake ability damage and drain, the caster is home, every owned summon is destroyed, every summon the phase owns or can attribute to its caster is retired after each cell and at the end with none surviving, none is ambiguous, and another summoner's summons are left alone, and the capture framerate is restored.");
+                    "Read back after every subject (alive, no damage, exactly its intake buffs, its intake ability damage and drain) and after cleanup, in the world the phase started in, also at home (within 0.5 m) with its intake hit points, the caster is home, every owned summon is destroyed, every summon the phase owns or can attribute to its caster is retired after each cell and at the end with none surviving, none is ambiguous, and another summoner's summons are left alone, and the capture framerate is restored.");
                 record["restoreErrors"] = errors;
                 RuntimeTestResultWriter.WriteAtomic(Path.Combine(_request.EvidenceDirectory, phase + ".json"), record.ToString(Formatting.Indented));
             }
@@ -193,13 +193,19 @@ namespace KingmakerGunslinger.RuntimeTesting
             S5Admit(admitted, prefix + "attack");
             unit.Commands.Run(attack);
             var fight = new Bounds((unit.Position + hostile.Position) / 2f + Vector3.up * 1.2f, new Vector3(5f, 3f, 5f));
-            bool retargeted = false;
-            Func<bool> attackDone = () => { if (!ReferenceEquals(attack.Target, hostile)) retargeted = true; return attack.IsFinished; };
+            bool retargeted = false, hostileDied = false;
+            Func<bool> attackDone = () =>
+            {
+                if (!ReferenceEquals(attack.Target, hostile)) retargeted = true;
+                if (hostile.Descriptor.State.IsDead) hostileDied = true;
+                return attack.IsFinished;
+            };
             foreach (int step in S5FlyerWindow(prefix + "attack", unit, attack, fight, bearing, 260, body, anchor, tips, windows, admitted, attackDone)) yield return step;
             row["attackActed"] = attack.IsActed; row["attackResult"] = attack.Result.ToString();
             // The attack stayed on the designated hostile, which stayed alive.
             row["attackRetargeted"] = retargeted;
-            row["attackOnHostile"] = !retargeted && ReferenceEquals(attack.Target, hostile) && !hostile.Descriptor.State.IsDead;
+            row["attackHostileDied"] = hostileDied;
+            row["attackOnHostile"] = !retargeted && !hostileDied && ReferenceEquals(attack.Target, hostile) && !hostile.Descriptor.State.IsDead;
             row["attackClips"] = ((JObject)windows.Last())["clips"];
             unit.Commands.InterruptAll(command => true); unit.Commands.RemoveFinishedAndUpdateQueue();
             hostile.Descriptor.Damage = 0;
@@ -215,7 +221,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                 (float)row["turnDegrees"] > 45f && (bool)row["attackActed"],
                 new JObject { ["appearanceSeen"] = cast["appearanceSeen"], ["tips"] = tips.Count, ["anchor"] = row["anchor"], ["moved"] = moved, ["moveTravel"] = row["moveTravel"], ["returnTravel"] = row["returnTravel"], ["completeSamples"] = complete, ["moveArrival"] = row["moveArrival"], ["returnArrival"] = row["returnArrival"],
                     ["turnDegrees"] = row["turnDegrees"], ["attackActed"] = row["attackActed"], ["attackResult"] = row["attackResult"], ["attackClips"] = row["attackClips"] },
-                "The published summon (the one unit of the fixture caster's cast, by its native summoner record) is seen in its native appearance, which then expires on its own (within 0.25 s of the buff's end time), and its dissolve settles on a drawn body; from fixed cameras it records idle, a 5 m move and the return each covering at least 3.5 m and arriving within 0.75 m of its destination, a turn of more than 45 degrees and an attack that acted and stayed on the living designated hostile in every frame (its command result is recorded, not required), with every consecutive Unity frame of all five windows, the game clock advancing at every frame, carrying every tip in all three frames from the enabled body (renderer enabled and active in the hierarchy).");
+                "The published summon (the one unit of the fixture caster's cast, by its native summoner record) is seen in its native appearance, which is gone within 0.25 s of the buff's own end time, and its material dissolve value settles on a drawn body; from fixed cameras it records idle, a 5 m move and the return each covering at least 3.5 m and arriving within 0.75 m of its destination, a turn of more than 45 degrees and an attack that acted and stayed on the designated hostile, alive, in every frame (its command result is recorded, not required), with every consecutive Unity frame of all five windows, the game clock advancing at every frame, carrying every tip in all three frames from the enabled body (renderer enabled and active in the hierarchy).");
         }
 
         // For each bone whose name contains a token: the vertices weighted wholly
