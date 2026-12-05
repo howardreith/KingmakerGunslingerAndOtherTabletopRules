@@ -252,7 +252,9 @@ namespace KingmakerGunslinger.Summoning
             {
                 // Paused: nothing moves and the last position is kept, so a view
                 // relocated while paused is still seen as placed on resume.
-                if (Game.Instance == null || Game.Instance.IsPaused) return;
+                if (Game.Instance == null || Game.Instance.IsPaused) { _pausedSinceLast = true; return; }
+                bool afterPause = _pausedSinceLast;
+                _pausedSinceLast = false;
                 float deltaTime = Time.deltaTime;
                 Vector3 position = _view.transform.position;
                 float speed = 0;
@@ -260,9 +262,10 @@ namespace KingmakerGunslinger.Summoning
                 if (_hasLastPosition && deltaTime > 0)
                 {
                     Vector3 travel = position - _lastPosition;
+                    float rise = Math.Abs(travel.y);
                     travel.y = 0;
                     float meters = travel.magnitude;
-                    placed = meters > SalamanderTailGait.PlacementMeters;
+                    placed = SalamanderTailGait.IsPlacement(meters, rise, afterPause);
                     speed = placed ? 0 : meters / deltaTime;
                 }
                 _lastPosition = position;
@@ -271,7 +274,14 @@ namespace KingmakerGunslinger.Summoning
                 float clipTime = TailAction.OwnedClipTime;
                 if (clipTime >= 0)
                 {
-                    if (!_slapping) { _slapping = true; SlapsBlended++; _slapPeakTime = 0f; }
+                    // A new playback handle while a slap was showing is a new slap: the
+                    // previous one is closed (completed or interrupted) first.
+                    if (_slapping && TailAction.StartedHandles != _slapHandle)
+                    {
+                        if (_slapPeakTime >= SalamanderTailAnimationPolicy.ActTime) SlapsCompleted++; else SlapsInterrupted++;
+                        _slapping = false;
+                    }
+                    if (!_slapping) { _slapping = true; SlapsBlended++; _slapPeakTime = 0f; _cycleReachedContact = false; _slapHandle = TailAction.StartedHandles; }
                     _slapPeakTime = Math.Max(_slapPeakTime, clipTime);
                     float blend = Mathf.Clamp01(clipTime / SlapBlendSeconds);
                     if (blend < 1f && _lastPose != null)
@@ -300,7 +310,7 @@ namespace KingmakerGunslinger.Summoning
                     // SlapBlendSeconds, mirroring the blend in, so nothing snaps.
                     _slapping = false; _trail = null;
                     // Completed only if the clip reached its contact; otherwise it was cut short.
-                    if (_slapPeakTime >= SalamanderTailAnimationPolicy.ActTime) SlapsCompleted++; else SlapsInterrupted++;
+                    if (_slapPeakTime >= SalamanderTailAnimationPolicy.ActTime) { SlapsCompleted++; _cycleReachedContact = true; } else SlapsInterrupted++;
                     // _outPose holds the last slap frame shown (kept in the slap branch).
                     if (_outPose != null) _outElapsed = 0f;
                 }
@@ -318,23 +328,34 @@ namespace KingmakerGunslinger.Summoning
                         seed[i] = new double[] { placedPoint.x, placedPoint.z };
                     }
                     _trail.Seed(seed);
+                    _foldsSeen = 0;
                     // A new lay forgets every cached floor (it may be another place).
                     if (_floorKnown != null) Array.Clear(_floorKnown, 0, _floorKnown.Length);
                     TrailSeeds++;
                 }
                 else _trail.Advance(waist.x, waist.z);
+                if (_trail.FoldsFormed > _foldsSeen) { TrailFolds += _trail.FoldsFormed - _foldsSeen; }
+                _foldsSeen = _trail.FoldsFormed;
                 _gaitSpeed = SalamanderTailGait.Follow(_gaitSpeed, SalamanderTailGait.SpeedFactor(speed), deltaTime);
                 _gaitPhase = SalamanderTailGait.Advance(_gaitPhase, _gaitSpeed, deltaTime);
                 if (_planX == null) { _planX = new double[_tailRest.Length]; _planZ = new double[_tailRest.Length]; _local = new Vector3[_tailRest.Length]; }
                 _trail.Fill(SalamanderTailGait.IdleAmplitude * scale * (1f - _gaitSpeed), _gaitPhase, _planX, _planZ);
                 float waistFloor;
                 bool waistGround = Floor(_tailRest.Length, waist, scale, out waistFloor);
+                // Each point follows its own floor only while that floor stays on its
+                // neighbour's storey; otherwise it keeps the neighbour's floor.
+                float neighbourFloor = waistFloor;
                 for (int i = 0; i < _local.Length; i++)
                 {
                     Vector3 rest = frame.TransformPoint(Point(_tailRest[i]));
                     var world = new Vector3((float)_planX[i], rest.y, (float)_planZ[i]);
                     float floor;
-                    if (i > 0 && waistGround && Floor(i, world, scale, out floor)) world.y += floor - waistFloor;
+                    if (i > 0 && waistGround)
+                    {
+                        if (Floor(i, world, scale, out floor) && SalamanderTailGait.SameStorey(neighbourFloor, floor, scale)) neighbourFloor = floor;
+                        else FloorStoreyHolds++;
+                        world.y += neighbourFloor - waistFloor;
+                    }
                     _local[i] = frame.InverseTransformPoint(world);
                 }
                 if (_lastPose == null) { _lastPose = new Vector3[_tail.Length]; _lastTurn = new Quaternion[_tail.Length]; }
@@ -358,7 +379,17 @@ namespace KingmakerGunslinger.Summoning
                     _lastPose[bone] = _tail[bone].localPosition;
                     _lastTurn[bone] = _tail[bone].localRotation;
                 }
-                if (_outElapsed < SlapBlendSeconds) { _outElapsed += deltaTime; if (_outElapsed >= SlapBlendSeconds) SlapsBlendedOut++; }
+                if (_outElapsed < SlapBlendSeconds)
+                {
+                    _outElapsed += deltaTime;
+                    if (_outElapsed >= SlapBlendSeconds)
+                    {
+                        SlapsBlendedOut++;
+                        // One slap seen through: blended in, reached contact, ended and blended out.
+                        if (_cycleReachedContact) SlapsFullCycles++;
+                        _cycleReachedContact = false;
+                    }
+                }
                 GaitFrames++;
                 GaitPeakSpeed = Math.Max(GaitPeakSpeed, _gaitSpeed);
                 TrailPeakTravel = Math.Max(TrailPeakTravel, (float)_trail.Travelled);
@@ -469,6 +500,15 @@ namespace KingmakerGunslinger.Summoning
         internal int SlapsInterrupted { get; private set; }
         /// <summary>Slap endings whose blend from the clip's last pose into the re-laid coil has finished.</summary>
         internal int SlapsBlendedOut { get; private set; }
+        /// <summary>Single slaps seen through in order: blended in, reached contact, ended and finished blending out (no other slap between).</summary>
+        internal int SlapsFullCycles { get; private set; }
+        /// <summary>Reversals that formed a fold in the laid trail, across lays.</summary>
+        internal int TrailFolds { get; private set; }
+        /// <summary>Tail-point frames whose own floor was refused as another storey (the neighbour's floor kept).</summary>
+        internal int FloorStoreyHolds { get; private set; }
+        private bool _pausedSinceLast, _cycleReachedContact;
+        private int _slapHandle;
+        private int _foldsSeen;
         internal int FloorQueries { get; private set; }
         /// <summary>True once a fault stopped the tail driver (the body stays live).</summary>
         internal bool DriverStopped { get; private set; }
@@ -480,6 +520,17 @@ namespace KingmakerGunslinger.Summoning
         {
             return _applied == null ? null : (Vector3[])_applied.Clone();
         }
+        /// <summary>The authored plan length of each tail segment at the current view scale (waist first); null before the tail is bound.</summary>
+        internal float[] RestPlanSegments()
+        {
+            if (_tailRest == null || _tailRoot == null) return null;
+            float scale = _tailRoot.transform.lossyScale.x;
+            var result = new float[_tailRest.Length - 1];
+            for (int i = 0; i < result.Length; i++)
+                result[i] = new Vector2(_tailRest[i + 1][0] - _tailRest[i][0], _tailRest[i + 1][2] - _tailRest[i][2]).magnitude * scale;
+            return result;
+        }
+
         internal int TrailSeeds { get; private set; }
         internal float TrailPeakTravel { get; private set; }
 
@@ -495,7 +546,7 @@ namespace KingmakerGunslinger.Summoning
                 ",peakOffset=" + GaitPeakOffset.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture) +
                 ",stopped=" + (_tail == null && _tailRest != null) +
                 ",trail=" + (LegacyGaitForReview ? "legacy" : "on") + ",seeds=" + TrailSeeds + ",slaps=" + SlapsBlended +
-                ",slapsCompleted=" + SlapsCompleted + ",slapsInterrupted=" + SlapsInterrupted + ",slapsBlendedOut=" + SlapsBlendedOut + ",floorQueries=" + FloorQueries + ",driverStopped=" + DriverStopped +
+                ",slapsCompleted=" + SlapsCompleted + ",slapsInterrupted=" + SlapsInterrupted + ",slapsBlendedOut=" + SlapsBlendedOut + ",slapsFullCycles=" + SlapsFullCycles + ",trailFolds=" + TrailFolds + ",floorStoreyHolds=" + FloorStoreyHolds + ",floorQueries=" + FloorQueries + ",driverStopped=" + DriverStopped +
                 ",travel=" + TrailPeakTravel.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture);
         }
 

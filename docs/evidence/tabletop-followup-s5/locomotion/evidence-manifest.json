@@ -1,100 +1,112 @@
 {
   "files": {
     "README.md": {
-      "sha256": "a69c4b61f39f652ded64c3b7a569f4719ed311e0da4483288f3164fdfaaf3871",
-      "bytes": 13003
+      "sha256": "c0933c6ba5c44abafea46cbb92612df56b52b28891e083f7945f1cf136d38658",
+      "bytes": 23280
     },
     "analyze_locomotion.py": {
-      "sha256": "801aa7815319871c53e048bdc587ba27a8930aae39d60fe1782cb58143e24e65",
-      "bytes": 7103
+      "sha256": "237ada36c2dda9f786edfe15adcb53e59a9ad672c5bbb5f25209b07d8fbdb516",
+      "bytes": 7421
     },
     "analyze_tractor.py": {
-      "sha256": "091b9a8f5913025b2e41a3138272b283a17b5e5685848da77bc428d85097ef8c",
-      "bytes": 5595
+      "sha256": "0c3b5486bf109b4139e76e0abf4df2131922c0d637364b0ded76c9a4f7c62b13",
+      "bytes": 7293
     },
     "lab-clips.json": {
-      "sha256": "5004262b372b344e889fee7506d1b56f8c5e78b60954dfe7650941d7846a400e",
-      "bytes": 3668
+      "sha256": "c3b705221d2d8d1f5339d9b8edf93dfeb37dfe5f24ac32c3d6276f62b6b54619",
+      "bytes": 3826
     },
     "s5-constrictor-snake-current-attack-0029.jpg": {
-      "sha256": "322914b830580fe04fe2bddb03f8b7fe3e54ac6be8ef923a04efdfc38234b152",
-      "bytes": 111694
+      "sha256": "9d1cb756018a88cfca04d05b3fd212ec3716746601523e36c5b4dda4464166a0",
+      "bytes": 89127
     },
     "s5-salamander-after-attack-0082.jpg": {
-      "sha256": "1e29b6bbdf848e2570a848919841e29f6edc94a63b919dddbc1af19a9b2bd204",
-      "bytes": 113365
+      "sha256": "449eea251112f5d5d97059aa4a45aaa28cb490996df06f00785384d4882b1175",
+      "bytes": 114282
     },
     "s5-salamander-after-death-0040.jpg": {
-      "sha256": "9c9137b85d396ad96ee8661aefca0e01863a46ad72b065d7c669626bb4ee16dc",
-      "bytes": 111260
+      "sha256": "9f8018dbebe815a353d7a3a8cc456c6f6bb21c17900fa7d1f0e5d809f378ce36",
+      "bytes": 112825
     },
     "s5-salamander-after-idle-0010.jpg": {
-      "sha256": "177f48184eca80d34555a500526a454f88d36c4d27b6aad669c997003970481f",
-      "bytes": 129450
+      "sha256": "063b2ca088f108e78a2fa31a60ca109feeab96cd3592b438a07b1cbb7f7bfcef",
+      "bytes": 129840
     },
     "s5-salamander-after-move-0021.jpg": {
-      "sha256": "2e27656e49ddc5f89017430cc0c3f49c1de4a730e5aef7ce9c15ed8af8082ea7",
-      "bytes": 128998
+      "sha256": "6697e509df089bbbb9d4b08a07598da1a39d91447c7376132da3923ac4e60647",
+      "bytes": 129806
     },
     "s5-salamander-after-return-0024.jpg": {
-      "sha256": "a13609792b5d73437cb951d4066525ac1c958e70a33919bbcfa9b79473f7bcd8",
-      "bytes": 128764
+      "sha256": "d053bff90ad37a572a0a7b1585e1eb143f481ac44899925bb9c9923fb6fb61e4",
+      "bytes": 129188
+    },
+    "s5-salamander-after-reversal-0031.jpg": {
+      "sha256": "011fe5a9fb6af1de1e34432ff07d24c144049149f5262dfd6be38dcf547e20f4",
+      "bytes": 128865
+    },
+    "s5-salamander-after-reversal-0056.jpg": {
+      "sha256": "fc8c07c518451e68deae801d8c24d2fe15e83be9e6baf877abe855dc1b4e1688",
+      "bytes": 128558
+    },
+    "s5-salamander-after-reversal.webm": {
+      "sha256": "c53e5f7d7d02ea7b3586d979f5d3886bd00f991b65bb4344013210c9310284a3",
+      "bytes": 592033
     },
     "s5-salamander-after-turn-0016.jpg": {
-      "sha256": "479ffa004419328c6a7921a6026bb879f441a4c7de68bddefe12c408106f6f42",
-      "bytes": 129417
+      "sha256": "f020a1f142014784f4ca2473ef8b9ab5b48c613492b24c31243874edc3b26cce",
+      "bytes": 129740
     },
     "s5-salamander-before-attack-0082.jpg": {
-      "sha256": "c9a6c6bb7d98051c4106d8ab5ac15cdd9e6f2228ed5defe13ff324e487b3b4b4",
-      "bytes": 113985
+      "sha256": "73d63d23eebcac8010bd784942032c6a68f1c8e32c9a7344d0abe22d9c34dce1",
+      "bytes": 114133
     },
     "s5-salamander-before-idle-0010.jpg": {
-      "sha256": "4aa44e429617f13e5868082eee97e2a6fb2b75250213824158d4500521f7e954",
-      "bytes": 128961
+      "sha256": "1056f5fcd85d3e83b604ed140ff73ad9f9bc08e2e5414d53c28fdaa3d7871da7",
+      "bytes": 128452
     },
     "s5-salamander-before-move-0021.jpg": {
-      "sha256": "48d2a1ecb2a63e0f8fdc551b30bc977f39497467ce88b63f157024edd8a26929",
-      "bytes": 128847
+      "sha256": "bb456c9b0689b5fe7136bbbc5b03e15e5b5a12dc54f6f5788698a398a1be12b6",
+      "bytes": 128838
     },
     "s5-salamander-before-return-0024.jpg": {
-      "sha256": "61bde18dddf63052be53433299f47c6524c8ea292d20d5ee747ed17a4e44343b",
-      "bytes": 128774
+      "sha256": "b2cde6c1d67f81b99250d2de06c2429d32f528941077dad3c1a2024edd757eff",
+      "bytes": 128979
     },
     "s5-salamander-before-turn-0016.jpg": {
-      "sha256": "23477358af910c12c12f0891a5a9bed250deb85151124431fa5908f65b8b3bef",
-      "bytes": 128888
+      "sha256": "96cf8505a6cfa26aa76fba59afb5a45ac8692e170671731b2bb841580e7d66c7",
+      "bytes": 129315
     },
     "s5-viper-current-move-0021.jpg": {
-      "sha256": "31692a07cd38eeed3f97b7b5888dc82f1ef55e7f19370a45c0b71cd3c039864f",
-      "bytes": 128192
+      "sha256": "3bae0c70cbd2384e7566cf1bacede29493b08803a049b8924044b06d6a428946",
+      "bytes": 128334
     },
     "session-receipt.json": {
-      "sha256": "c909593c55d5a11094ebf29c01475f37660fbb979114b0de56b5deaf66fdd734",
+      "sha256": "35725a27cc03d240dd31a38fad709590a957ff4cba46cd916ae9c6398afeadea",
       "bytes": 1317
     },
     "timing.json": {
-      "sha256": "ed4ed05e643a322c63e0309a0a9fa25805cbdfdcae613a75f20b0998db86cbfa",
+      "sha256": "464c2c97ea287c1d4eaa38f3e86053f220d398c5ad12df9a8f789124a550a9cd",
       "bytes": 152
     },
     "tractor-metrics.json": {
-      "sha256": "c28f4123d3384a7afd059de4ac378be2cf88f1587f0c265ca693aeef04c3a899",
-      "bytes": 5030
+      "sha256": "f0be38d58ae726425e6fdf67234914795b6f4d10437e902bc5c8e943a019295b",
+      "bytes": 7079
     },
     "window-metrics.json": {
-      "sha256": "a83f54eac5af6c54f3c1758c120f7bd7382d0d8bf2c6c45cc870dd557bebbaf5",
-      "bytes": 18804
+      "sha256": "20528e2194524424b7f8f6e6b2e430458f075758da957a2b5fdd1ff3f160fdaf",
+      "bytes": 19757
     }
   },
   "labProductFiles": {
     "tabletop-s5-locomotion.json": {
-      "sha256": "0678ebc84447eb5c5f4ce8dd94cfc2db3bc27c3ef24d6bb33b455c13311aa498",
-      "bytes": 26549455
+      "sha256": "38b85e2df351727ce3d6d8ba3e286947e4978d70c8fe6bb038df4e772b3fa343",
+      "bytes": 27785935
     }
   },
   "focusedGate": [
-    "KMG_TEST_FILTER=salamander-tail;sprint17-salamander;sprint32-native-admission;sprint7-visual.vis02; selected 51 of 3289 registered tests. This is a focused run and is not a gate.",
-    "Completed 51 tests; failures=0. Registered 3289; elapsed 0.2s.",
-    "Gate level: Focused  (commit 43db9b3bcc1fecdb6bee9daaadcd26362ed6e393)",
-    "FOCUSED DEVELOPMENT CHECKPOINT. Production compiled; filter 'salamander-tail;sprint17-salamander;sprint32-native-admission;sprint7-visual.vis02' selected related tests. Full/native/release qualification deferred."
+    "KMG_TEST_FILTER=salamander-tail;sprint17-salamander;sprint32-native-admission;sprint7-visual.vis02;tabletop-s5; selected 57 of 3295 registered tests. This is a focused run and is not a gate.",
+    "Completed 57 tests; failures=0. Registered 3295; elapsed 0.5s.",
+    "Gate level: Focused  (commit d86793bcbde312a533afad542dd56b245f526970)",
+    "FOCUSED DEVELOPMENT CHECKPOINT. Production compiled; filter 'salamander-tail;sprint17-salamander;sprint32-native-admission;sprint7-visual.vis02;tabletop-s5' selected related tests. Full/native/release qualification deferred."
   ]
 }
