@@ -122,27 +122,27 @@
         "largestMovePer10cm": 3.301
       },
       "pathDeviation": {
-        "median": 0.4821,
+        "median": 0.4834,
         "p90": 0.6553,
-        "max": 3.6637,
+        "max": 3.6638,
         "n": 1273
       },
       "lagRatio": {
-        "median": 0.379,
-        "p10": 0.019,
+        "median": 0.384,
+        "p10": 0.02,
         "p90": 1.28
       },
       "travelRatio": {
-        "min": 0.895,
-        "median": 1.03
+        "min": 0.896,
+        "median": 1.029
       },
       "heightSpread": {
-        "max": 0.5809,
-        "median": 0.4228
+        "max": 0.5828,
+        "median": 0.4235
       },
       "heightAboveFloor": {
-        "min": 0.097,
-        "max": 0.7151
+        "min": 0.0971,
+        "max": 0.7158
       }
     }
   ],
@@ -156,8 +156,8 @@
         "largestMovePer10cm": 0.0
       },
       "heightSpread": {
-        "max": 0.0082,
-        "median": 0.0035
+        "max": 0.0081,
+        "median": 0.0033
       },
       "heightAboveFloor": {
         "min": 0.1291,
@@ -168,28 +168,28 @@
       "name": "s5-salamander-after-move",
       "frames": 85,
       "fold": {
-        "worstSegment": 0.683,
+        "worstSegment": 0.682,
         "largestPointMove": 0.13,
         "largestMovePer10cm": 0.192
       },
       "pathDeviation": {
-        "median": 0.0029,
-        "p90": 0.0232,
-        "max": 0.0775,
+        "median": 0.0028,
+        "p90": 0.0238,
+        "max": 0.0778,
         "n": 532
       },
       "lagRatio": {
         "median": 1.0,
         "p10": 0.939,
-        "p90": 1.078
+        "p90": 1.077
       },
       "travelRatio": {
         "min": 0.995,
-        "median": 1.001
+        "median": 1.002
       },
       "heightSpread": {
         "max": 0.008,
-        "median": 0.0053
+        "median": 0.0041
       },
       "heightAboveFloor": {
         "min": 0.1272,
@@ -206,14 +206,14 @@
       },
       "pathDeviation": {
         "median": 0.0076,
-        "p90": 0.0272,
+        "p90": 0.0276,
         "max": 0.0383,
         "n": 350
       },
       "lagRatio": {
-        "median": 1.046,
-        "p10": 0.99,
-        "p90": 1.146
+        "median": 1.047,
+        "p10": 0.991,
+        "p90": 1.149
       },
       "travelRatio": {
         "min": 0.991,
@@ -221,10 +221,10 @@
       },
       "heightSpread": {
         "max": 0.0082,
-        "median": 0.0042
+        "median": 0.004
       },
       "heightAboveFloor": {
-        "min": 0.1282,
+        "min": 0.1283,
         "max": 0.2911
       }
     },
@@ -232,31 +232,31 @@
       "name": "s5-salamander-after-return",
       "frames": 96,
       "fold": {
-        "worstSegment": 0.543,
-        "largestPointMove": 0.152,
-        "largestMovePer10cm": 0.224
+        "worstSegment": 0.546,
+        "largestPointMove": 0.159,
+        "largestMovePer10cm": 0.235
       },
       "pathDeviation": {
-        "median": 0.0051,
-        "p90": 0.0363,
-        "max": 0.1086,
+        "median": 0.0046,
+        "p90": 0.0371,
+        "max": 0.0976,
         "n": 601
       },
       "lagRatio": {
-        "median": 1.072,
-        "p10": 1.001,
-        "p90": 1.172
+        "median": 1.071,
+        "p10": 1.0,
+        "p90": 1.162
       },
       "travelRatio": {
-        "min": 0.994,
-        "median": 1.001
+        "min": 0.991,
+        "median": 1.0
       },
       "heightSpread": {
-        "max": 0.015,
+        "max": 0.0124,
         "median": 0.0044
       },
       "heightAboveFloor": {
-        "min": 0.1185,
+        "min": 0.1212,
         "max": 0.2935
       }
     },
@@ -264,81 +264,81 @@
       "name": "s5-salamander-after-reversal",
       "frames": 149,
       "fold": {
-        "worstSegment": 0.395,
+        "worstSegment": 0.4,
         "largestPointMove": 0.217,
-        "largestMovePer10cm": 0.459
+        "largestMovePer10cm": 0.458
       },
       "pathDeviation": {
         "median": 0.0028,
-        "p90": 0.0193,
-        "max": 0.085,
+        "p90": 0.0201,
+        "max": 0.0848,
         "n": 992
       },
       "lagRatio": {
-        "median": 1.056,
-        "p10": 0.99,
-        "p90": 1.282
+        "median": 1.08,
+        "p10": 0.991,
+        "p90": 1.26
       },
       "travelRatio": {
-        "min": 0.997,
-        "median": 1.0
+        "min": 0.996,
+        "median": 0.999
       },
       "heightSpread": {
-        "max": 0.0141,
-        "median": 0.0043
+        "max": 0.0124,
+        "median": 0.004
       },
       "heightAboveFloor": {
-        "min": 0.1193,
+        "min": 0.1222,
         "max": 0.2935
       }
     },
     {
       "name": "s5-salamander-after-attack",
-      "frames": 208,
+      "frames": 183,
       "fold": {
-        "worstSegment": 0.058,
+        "worstSegment": 0.057,
         "largestPointMove": 0.682,
-        "largestMovePer10cm": 0.175
+        "largestMovePer10cm": 0.158
       },
       "pathDeviation": {
-        "median": 0.0342,
-        "p90": 0.562,
-        "max": 0.9081,
-        "n": 1377
+        "median": 0.0304,
+        "p90": 0.4625,
+        "max": 0.9074,
+        "n": 1205
       },
       "lagRatio": {
-        "median": 1.133,
-        "p10": 0.101,
-        "p90": 1.432
+        "median": 1.186,
+        "p10": 0.529,
+        "p90": 1.46
       },
       "travelRatio": {
-        "min": 0.932,
-        "median": 1.059
+        "min": 0.927,
+        "median": 1.051
       },
       "heightSpread": {
-        "max": 0.5637,
-        "median": 0.4756
+        "max": 0.5603,
+        "median": 0.4755
       },
       "heightAboveFloor": {
-        "min": 0.0979,
-        "max": 0.7158
+        "min": 0.1291,
+        "max": 0.7148
       }
     },
     {
       "name": "s5-salamander-after-death",
       "frames": 90,
       "fold": {
-        "worstSegment": 0.88,
-        "largestPointMove": 0.003,
+        "worstSegment": 0.914,
+        "largestPointMove": 0.004,
         "largestMovePer10cm": 0.0
       },
       "heightSpread": {
-        "max": 0.0106,
-        "median": 0.0059
+        "max": 0.0098,
+        "median": 0.0069
       },
       "heightAboveFloor": {
-        "min": 0.1276,
-        "max": 0.2944
+        "min": 0.1285,
+        "max": 0.2943
       }
     }
   ]

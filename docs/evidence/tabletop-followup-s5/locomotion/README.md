@@ -121,14 +121,23 @@ quiet anchor and no pause on engagement.
   - full samples in every frame;
   - a fresh applied pose and a floor under every tail point and every tracked vertex in
     every frame;
-  - one slap seen through in order, with the driver never stopping;
-  - the reversal returns within 0.75 m of its outbound path, folds the laid trail, and
+  - one slap seen through in order (a new playback handle closes the previous slap), with
+    the driver never stopping;
+  - real travel (each move and return at least 3 m), a settled dissolve, an appearance
+    that expires on its own after at least a second, and a drawn body (renderer enabled and
+    active) in every sample;
+  - the reversal returns within 0.75 m of its outbound path, folds the laid trail after
+    the commanded turnaround, and
     keeps every applied segment ≥ 0.3 of its authored plan length, with no tail point
     moving more than 0.3 m in one frame; the trail state's move, turn and return windows
     meet the same two bounds;
   - restoration read back.
-- **Summon attribution:** after every creature and at the end, every mod summon created
-  during the phase is settled by its summoner record:
+- **Admission and world:** before every command and cast, the native Default context, no
+  narrative overlay, no desktop modal and no selected ability. Cleanup touches nothing if
+  the loaded world changed (another area, or the same map reloaded).
+- **Summon attribution:** after every creature and at the end, every unit (in play or not,
+  and the creation queue, read without advancing it) is settled by its summoner record.
+  Retirement goes only through this settlement:
   - its own summons, and any summon of the fixture's caster that was never registered
     (a cast that produced a unit and then failed), are retired;
   - another summoner's same-blueprint summon is preserved;
@@ -148,16 +157,17 @@ quiet anchor and no pause on engagement.
 
 | Item | Identity |
 |---|---|
-| Source / producer commit | `644c987c75f949b693ad2d0656e179afd3c0717d` |
-| Session | `20261205T074344Z-umm-0.31.1-s5-locomotion-1`, verdict **PASS**, 195.5 s |
-| Package / DLL | `2f42fde2…5d460c7c64` / `01e45e2e…1f501a9661` (development 0.0.201, MVID `5a1450c1-…`) |
+| Source / producer commit | `d86793bcbde312a533afad542dd56b245f526970` |
+| Session | `20261205T081846Z-umm-0.31.1-s5-locomotion-1`, verdict **PASS**, 195.1 s |
+| Package / DLL | `f8ae5447…602ecf34bd` / `783362b5…f704ebf344` (development 0.0.201, MVID `c3c91426-…`) |
 | Harness | `4f6dbf3e…13fc3c` |
-| Restoration | read back: hostile live at home with its hit points, no damage, no buff it lacked at intake, intake ability damage and drain; caster home; zero owned summons left; the summon ledger holds (nothing attributable survives, nothing ambiguous; the control's units were its own and are gone). The Viper's bite this run left `KMG_Summoning_Natural_Viper_Venom` and Constitution damage on the hostile; both were removed before the Constrictor. Transaction, registry, owner saves and owner install verified unchanged; isolated copy removed. |
+| Restoration | read back in the world the phase started in: hostile alive at home with its hit points, no damage, exactly its intake buffs (none added, none missing), intake ability damage and drain; caster home; zero owned summons left. The summon ledger retired the three subjects and held (nothing attributable survives, nothing ambiguous; the control's units were its own and are gone). The Viper's bite left `KMG_Summoning_Natural_Viper_Venom` on the hostile, removed before the Constrictor. Transaction, registry, owner saves and owner install verified unchanged; isolated copy removed. |
 | Raw samples | `tabletop-s5-locomotion.json` (lab only; SHA-256 in `evidence-manifest.json`) |
 | Clips | 24 WebM at 15 fps = normal speed (30 fps capture, every second frame); hashes in `lab-clips.json`. **The straight-reversal clip is committed here:** `s5-salamander-after-reversal.webm` (5.0 s, normal speed). |
 
-Build 302 s, copy 39 s, whole child 9 min 7 s. Every move and return arrived within
-0.19 m. Every frame of every window carried a complete sample.
+Build 294 s, copy 38 s, whole child 8 min 58 s. Every move and return arrived within
+0.19 m. Every frame of every window carried a complete sample from a drawn body. Every
+cast's appearance was seen and expired on its own (1.75 s), and every dissolve settled.
 
 ### Earlier rounds, all corrected before this one
 
@@ -173,24 +183,26 @@ Build 302 s, copy 39 s, whole child 9 min 7 s. Every move and return arrived wit
 | 9 | `43db9b3bc` | PASS with those. The owner's correction then required the cadence-independent fold, the native reversal, and summon attribution. |
 | 10 | `0e4c0ccb6` | PASS with the travel-based fold, the ledger and the control. Its native reversal compressed a segment to 0.25 and moved a point 0.435 m in one frame, which led to the replay and the sweeps above. |
 | 11 | `c4c1c4bff` | PASS with the wave-free U and the third independent review's fixes: the subject claimed by summoner; the hostile's venom and ability damage restored; one slap seen through; the reversal checked for retrace, fold and bounds; storeys; paused relocation; allocation measured. Its return window (a sharp corner below the reversal threshold, from the turn's end back home) pinched to 0.29 with a 0.46 m tip swing, and the round 10 and 11 trail code replayed on its waist path gave the same 0.29, which led to the corner events. |
-| 12 | `644c987c7` | This run. |
+| 12 | `644c987c7` | PASS with the corner events. The fourth independent review then required: full admission (desktop modal, foreign selection); world identity before any cleanup; retirement only through the ledger; a census of every unit without advancing the creation queue; isolated cast cleanup; the turnaround fold counted after the turn; real travel and a drawn body; the rest coil not treated as a reversal leg; counts cleared on re-lay; paused placement including storeys without re-laying one frame of walking; per-handle slaps; a corrected account of its second attack dip. |
+| 13 | `d86793bcb` | This run. |
 
 ## Results
 
 ### Salamander: trail ("after") against the released wave ("before"), same live view
 
 **Straight reversal (the owner's retrace, native, normal speed).** The waist returned
-within 0.025 m of its outbound path (folds formed: 2, one at each end, since the window
-starts just after the return home).
+within 0.014 m of its outbound path. Folds formed: 2, one as the window starts (just after
+the return home) and one after the commanded turnaround, which is the one the check
+requires.
 
-| Metric (applied tail, every frame) | Round 10 (earlier fold) | **Round 12** | Bound |
-|---|---|---|---|
-| Worst segment (plan chord / authored plan length) | 0.25 | **0.395** | ≥ 0.3 |
-| Largest one-frame plan move of any tail point | 0.435 m | **0.217 m** | ≤ 0.3 m |
-| Largest move per 10 cm of waist travel | 0.92 | **0.459** | — |
+| Metric (applied tail, every frame) | Round 10 (earlier fold) | Round 12 | **Round 13** | Bound |
+|---|---|---|---|---|
+| Worst segment (plan chord / authored plan length) | 0.25 | 0.395 | **0.400** | ≥ 0.3 |
+| Largest one-frame plan move of any tail point | 0.435 m | 0.217 m | **0.217 m** | ≤ 0.3 m |
+| Largest move per 10 cm of waist travel | 0.92 | 0.459 | **0.458** | — |
 
-The trail state's other travel windows, measured the same way: move 0.683 / 0.130 m,
-turn 0.583 / 0.108 m, return 0.543 / 0.152 m (worst segment / largest move).
+The trail state's other travel windows, measured the same way: move 0.682 / 0.130 m,
+turn 0.583 / 0.108 m, return 0.546 / 0.159 m (worst segment / largest move).
 
 **Tractor metric** (`analyze_tractor.py`): does each tail bone past the waist ramp (index
 4 and up) pass where the bone ahead of it already went?
@@ -205,12 +217,12 @@ turn 0.583 / 0.108 m, return 0.543 / 0.152 m (worst segment / largest move).
 | Window | path deviation median / p90 | lag median (p10–p90) | travel ratio min |
 |---|---|---|---|
 | move, before | 0.466 / 0.715 m | 0.18 (0.02–0.99) | 0.98 |
-| move, after | **0.003 / 0.023 m** | **1.00 (0.94–1.08)** | **0.995** |
+| move, after | **0.003 / 0.024 m** | **1.00 (0.94–1.08)** | **0.995** |
 | turn, before | 0.362 / 0.668 m | 0.35 (0.03–1.39) | 0.78 |
-| turn, after | **0.008 / 0.027 m** | **1.05 (0.99–1.15)** | **0.991** |
+| turn, after | **0.008 / 0.028 m** | **1.05 (0.99–1.15)** | **0.991** |
 | return, before | 0.432 / 0.708 m | 0.21 (0.02–1.17) | 0.83 |
-| return, after | **0.005 / 0.036 m** | **1.07 (1.00–1.17)** | **0.994** |
-| reversal, after | **0.003 / 0.019 m** | **1.06 (0.99–1.28)** | **0.997** |
+| return, after | **0.005 / 0.037 m** | **1.07 (1.00–1.16)** | **0.991** |
+| reversal, after | **0.003 / 0.020 m** | **1.08 (0.99–1.26)** | **0.996** |
 
 For the trail the lag centres on one bone spacing, as follow-the-leader should. For the
 released wave its 10th percentile is near 0 while its path deviation is 0.36–0.47 m: the
@@ -227,18 +239,19 @@ windows in this fixture.
 | turn | −0.041 / +0.049 m | 2 / 61 | **+0.033 / +0.035 m** | **0 / 61** |
 | return | +0.029 / +0.036 m | 0 / 96 | **+0.032 / +0.043 m** | **0 / 96** |
 | reversal | — | — | **+0.028 / +0.039 m** | **0 / 149** |
-| attack | −0.098 / −0.092 m | 177 / 184 | −0.093 / +0.049 m | **29 / 208** (see below) |
+| attack | −0.098 / −0.091 m | 177 / 184 | −0.066 / +0.049 m | **8 / 183** (the whip) |
 | death | — | — | **+0.039 / +0.040 m** | **0 / 90** |
 
 - **The authored whip:** the slap clip's strike drives the coil below ground for eight
-  frames (samples 150–157, down to −6.6 cm), as it did in rounds 9 and 11 (eight frames
-  each). The trail does not pose the tail during the clip.
-- **A second dip, cause not established:** this run's attack window ran 208 samples
-  (183–184 in rounds 9 and 11). After the slap ended and its blend-out finished, the
-  lowest coil vertex dipped again for 21 frames (samples 172–192, down to −9.3 cm). The
-  waist was still, the tail bones stayed 10–26 cm above the floor, and a replay of the
-  trail over those samples shows no change in the laid coil. The vertex is skinned partly
-  to body bones; what moved it is not established.
+  frames (samples 149–156 here, down to −6.6 cm), as it did in rounds 9, 11 and 12. The
+  trail does not pose the tail during the clip.
+- **A second dip, seen once (round 12):** in round 12 the unit's attack action ran longer
+  (its recorded action time reached 1.33 s, against 0.57 s in rounds 11 and 13). While it
+  was still running, the lowest coil vertex dipped again for 21 frames (samples 172–192,
+  down to −9.3 cm). The applied tail moved up to 0.39 m per frame there (samples 176–180),
+  and the dip ended with the action. It lies inside that longer strike and its blend, not
+  after it. Which part of the strike drives it is not established. Round 13's attack has
+  the whip's eight frames only.
 
 The released wave holds the coil in the body's frame, so on this sloped ground it sinks up
 to 16 cm into the terrain. The trail follows the terrain under each bone.
@@ -248,7 +261,7 @@ to 16 cm into the terrain. The trail follows the terrain under each bone.
 - **Before:** 2.4–2.7 m at sample 2 of the turn and return, as motion starts and the wave
   re-poses, and 3.98 m in the attack when its slap ended and the clip reset (sample 163).
 - **After:** at most 0.22 m outside the attack (the reversal). In the attack the largest
-  is 0.68 m during the authored whip (sample 154). There is no slap-end snap.
+  is 0.68 m during the authored whip (sample 153). There is no slap-end snap.
 
 **Sliding along the path:** on the move, bones past the waist run at about 1.4 times the
 waist's straight-line speed. The waist travels straight while the tail keeps its arc
@@ -263,17 +276,17 @@ slap through in order (blended in, past contact, ended, blended out; interrupted
 
 **Mechanics** are identical before and after: speed 20 ft, corpulence 0.5, size Medium,
 weapon `KMG_Summoning_Special_Salamander_Spear`, reach 2 ft. These are endpoint snapshots:
-one taken before either state is filmed, one after the death window. Floor rays: 3 452
-over 1 349 driven frames; storey holds 0.
+one taken before either state is filmed, one after the death window. Floor rays: 3 442
+over 1 347 driven frames; storey holds 0.
 
 ### Viper and Constrictor (current product)
 
-- **Rigid coil:** coil rigidity in the unit frame is ≤ 0.0003 m in every window. The coil
+- **Rigid coil:** coil rigidity in the unit frame is ≤ 0.0002 m in every window. The coil
   is carried as one rigid piece because its vertices are weighted 100% to `Hips_Joints`.
 - **Native clips play:** `BiteAttack01_Long_8m` for the attack and `DyingStart` for death.
 - **Ground contact:** neither follows the terrain.
-  - Viper: −0.7 to −2.9 cm, below ground in most frames.
-  - Constrictor: −0.7 to −4.0 cm, below ground in every attack and death frame.
+  - Viper: down to −2.8 cm, below ground in most frames.
+  - Constrictor: down to −3.9 cm, below ground in every attack and death frame.
 - **Mechanics:** speed 20 ft, corpulence 0.6, size Medium, `KMG_Summoning_Natural_Bite1d4`,
   reach 2 ft. Unchanged; no product code touches them.
 
@@ -281,7 +294,7 @@ over 1 349 driven frames; storey holds 0.
 
 | Creature | Recommendation |
 |---|---|
-| Salamander | **improved**. The coil follows its own path (3–8 mm median deviation, lag about one spacing, travel ratio about 1, against 0.36–0.47 m for the released wave). It rests 2.5–4.9 cm above the ground in every measured window except the attack, where the authored whip goes below for eight frames and a second, unexplained dip follows. It turns without swinging and scales with size. Reversals and sharp corners fold without pinching or snapping at any cadence (native reversal 0.395 / 0.217 m). It blends into and out of the slap without the released wave's 4 m snap. Mechanics are unchanged (endpoint snapshots). Aesthetic approval is the owner's. |
+| Salamander | **improved**. The coil follows its own path (3–8 mm median deviation, lag about one spacing, travel ratio about 1, against 0.36–0.47 m for the released wave). It rests 2.5–4.9 cm above the ground in every measured window except the attack, where the authored whip goes below for eight frames (a longer strike in round 12 also dipped once more; cause not established). It turns without swinging and scales with size. Reversals and sharp corners fold without pinching or snapping at any cadence (native reversal 0.400 / 0.217 m). It blends into and out of the slap without the released wave's 4 m snap. Mechanics are unchanged (endpoint snapshots). Aesthetic approval is the owner's. |
 | Viper | **owner decision required**. Trailing motion and terrain contact need new trailing bones and a reweighted coil (a re-rig onto Salamander-style owned bones). The smallest decision: approve that re-rig, or retain the rigid carried coil, which sits up to 3 cm into the ground. |
 | Constrictor | **owner decision required**. The same constraint and decision as the Viper. Its rigid coil sits up to 4 cm into the ground in the attack and death. |
 
@@ -297,13 +310,14 @@ over 1 349 driven frames; storey holds 0.
 
 ## Checks
 
-- Focused gate on the producer commit `644c987c7` itself: 56/56
+- Focused gate on the producer commit `d86793bcb` itself: 57/57
   (`salamander-tail;sprint17-salamander;sprint32-native-admission;sprint7-visual.vis02;tabletop-s5`).
   Summary lines and SHA-256 for every committed file are in `evidence-manifest.json`. The
   gate includes:
   - the straight retrace at three cadences, and the phase and corner sweeps with their
     bounds;
-  - a fold stopped mid-way staying still;
+  - a fold stopped while still ramping in staying still;
+  - leaving the rest coil forming no turn event, and a re-lay clearing its counts;
   - measured zero allocation in `Fill`;
   - paused relocation and storey policies;
   - 1.5× scale exactness, the no-roll heading turn, the trim bound;
