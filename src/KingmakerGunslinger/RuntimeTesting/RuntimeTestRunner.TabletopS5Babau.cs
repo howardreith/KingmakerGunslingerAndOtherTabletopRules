@@ -67,9 +67,17 @@ namespace KingmakerGunslinger.RuntimeTesting
                 PlaceExpandedSummoningUnit(babau, ObstacleAnalyzer.GetNearestNode(centre + Vector3.forward * 3f).clampedPosition);
                 foreach (int step in R6Wait(30)) yield return step;
                 foreach (int step in SummonOverhaulSettlePartyCamera(babau)) yield return step;
-                SkinnedMeshRenderer body = babau.View.GetComponentsInChildren<SkinnedMeshRenderer>(false)
-                    .FirstOrDefault(value => value.enabled && value.sharedMaterials.Any(material => material != null && material.name.StartsWith("KMG_", StringComparison.Ordinal)));
-                if (body == null) throw new InvalidOperationException("The Babau's owned body renderer is not live.");
+                record["visualOutcome"] = ExpandedSummoningPteranodonViewPatch.DescribeView(babau.View);
+                SkinnedMeshRenderer[] skins = babau.View.GetComponentsInChildren<SkinnedMeshRenderer>(true);
+                record["renderers"] = new JArray(skins.Select(value => new JObject { ["name"] = value.name, ["enabled"] = value.enabled,
+                    ["active"] = value.gameObject.activeInHierarchy, ["mesh"] = value.sharedMesh == null ? null : value.sharedMesh.name,
+                    ["vertices"] = value.sharedMesh == null ? 0 : value.sharedMesh.vertexCount,
+                    ["materials"] = new JArray(value.sharedMaterials.Select(material => material == null ? null : material.name)) }));
+                Func<string, bool> owns = name => name != null && name.StartsWith("KMG_", StringComparison.Ordinal);
+                SkinnedMeshRenderer body = skins.FirstOrDefault(value => value.enabled && value.gameObject.activeInHierarchy &&
+                    ((value.sharedMesh != null && owns(value.sharedMesh.name)) || value.sharedMaterials.Any(material => material != null && owns(material.name))));
+                if (body == null) throw new InvalidOperationException("The Babau's owned body renderer is not live: " + record["visualOutcome"]);
+                record["body"] = body.name;
                 var materials = body.sharedMaterials.Concat(ExpandedSummoningPteranodonViewPatch.ControllerMaterials(
                         babau.View.GetComponentInChildren<StandardMaterialController>(true)) ?? new Material[0])
                     .Where(material => material != null && material.HasProperty("_Color")).Distinct().ToArray();
@@ -100,11 +108,12 @@ namespace KingmakerGunslinger.RuntimeTesting
                 try { PlaceExpandedSummoningUnit(fixture.Caster, centre); } catch (Exception error) { errors.Add("caster:" + error.Message); }
                 try { DisposeExpandedSummoningUnits(fixture.Created, owned.Where(value => !value.Destroyed).ToArray()); } catch (Exception error) { errors.Add("summons:" + error.Message); }
                 JObject lightingAfter = S5Lighting();
-                bool lighting = JToken.DeepEquals(lightingBefore, lightingAfter);
-                record["lightingBefore"] = lightingBefore; record["lightingAfter"] = lightingAfter; record["restoreErrors"] = errors;
+                JObject lightingDiff = S5LightingDiff(lightingBefore, lightingAfter);
+                bool lighting = (bool)lightingDiff["unchanged"];
+                record["lightingBefore"] = lightingBefore; record["lightingAfter"] = lightingAfter; record["lightingDiff"] = lightingDiff; record["restoreErrors"] = errors;
                 Sprint25Check("s5-babau-" + scene + "-restored", errors.Count == 0 && lighting,
-                    new JObject { ["errors"] = errors, ["globalLightingUnchanged"] = lighting },
-                    "The Babau's own materials return to the shipped tint, the summon is disposed and global lighting (ambient, fog and every enabled light) is unchanged.");
+                    new JObject { ["errors"] = errors, ["globalLightingUnchanged"] = lighting, ["lightingDiff"] = lightingDiff },
+                    "The Babau's own materials return to the shipped tint, the summon is disposed, ambient and fog are unchanged and every light enabled in both readbacks keeps its type and colour (scene lights the engine culls or pooled effect lights it adds are listed, and intensities are recorded, since some scene lights are animated).");
                 RuntimeTestResultWriter.WriteAtomic(Path.Combine(_request.EvidenceDirectory, phase + ".json"), record.ToString(Formatting.Indented));
             }
             JArray measured = record["states"] as JArray;
@@ -121,11 +130,23 @@ namespace KingmakerGunslinger.RuntimeTesting
         private static JObject S5Lighting()
         {
             var lights = UnityEngine.Object.FindObjectsOfType<Light>().Where(light => light.enabled && light.gameObject.activeInHierarchy)
-                .OrderBy(light => light.GetInstanceID()).Select(light => new JObject { ["name"] = light.name, ["type"] = light.type.ToString(),
+                .OrderBy(light => light.GetInstanceID()).Select(light => new JObject { ["id"] = light.GetInstanceID(), ["name"] = light.name, ["type"] = light.type.ToString(),
                     ["intensity"] = Math.Round(light.intensity, 4), ["color"] = S5Color(light.color) });
             return new JObject { ["ambientMode"] = RenderSettings.ambientMode.ToString(), ["ambientLight"] = S5Color(RenderSettings.ambientLight),
                 ["ambientIntensity"] = Math.Round(RenderSettings.ambientIntensity, 4), ["fog"] = RenderSettings.fog,
                 ["fogColor"] = S5Color(RenderSettings.fogColor), ["lights"] = new JArray(lights) };
+        }
+
+        private static JObject S5LightingDiff(JObject before, JObject after)
+        {
+            bool global = new[] { "ambientMode", "ambientLight", "ambientIntensity", "fog", "fogColor" }.All(key => JToken.DeepEquals(before[key], after[key]));
+            var was = ((JArray)before["lights"]).Cast<JObject>().ToDictionary(light => (int)light["id"]);
+            var now = ((JArray)after["lights"]).Cast<JObject>().ToDictionary(light => (int)light["id"]);
+            var changed = new JArray(was.Keys.Where(now.ContainsKey).Where(id => !JToken.DeepEquals(was[id]["type"], now[id]["type"]) ||
+                !JToken.DeepEquals(was[id]["color"], now[id]["color"])).Select(id => new JObject { ["before"] = was[id], ["after"] = now[id] }));
+            return new JObject { ["unchanged"] = global && changed.Count == 0, ["globalUnchanged"] = global, ["changedLights"] = changed,
+                ["removedLights"] = new JArray(was.Keys.Where(id => !now.ContainsKey(id)).Select(id => was[id])),
+                ["addedLights"] = new JArray(now.Keys.Where(id => !was.ContainsKey(id)).Select(id => now[id])) };
         }
 
         private Color32[] S5BabauRender(Camera camera, RenderTexture texture, Texture2D pixels)
