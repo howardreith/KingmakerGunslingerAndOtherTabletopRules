@@ -55,7 +55,7 @@ namespace KingmakerGunslinger.RuntimeTesting
             var owned = new List<UnitEntityData>();
             Vector3 centre = fixture.Caster.Position;
             JObject lightingBefore = S5Lighting();
-            var unitsBefore = new HashSet<UnitEntityData>(Game.Instance.State.Units);
+            var ledger = new S5SummonLedger(fixture.Caster);
             CameraRig intakeRig = TeleportationCastingCamera();
             Vector3 rigPosition = intakeRig == null ? Vector3.zero : intakeRig.transform.position;
             Quaternion rigRotation = intakeRig == null ? Quaternion.identity : intakeRig.transform.rotation;
@@ -174,18 +174,12 @@ namespace KingmakerGunslinger.RuntimeTesting
                 if (!albedoRestored) errors.Add("albedo:not-restored");
                 try { PlaceExpandedSummoningUnit(fixture.Caster, centre); } catch (Exception error) { errors.Add("caster:" + error.Message); }
                 try { DisposeExpandedSummoningUnits(fixture.Created, owned.Where(value => !value.Destroyed).ToArray()); } catch (Exception error) { errors.Add("summons:" + error.Message); }
-                var strays = new JArray(); record["strays"] = strays;
-                try
-                {
-                    Game.Instance.EntityCreator.Tick();
-                    string babauUnit = ExpandedSummoningInternalName(ExpandedSummoningIdentityCatalog.UnitSymbol(
-                        ExpandedSummoningOwnTierVariant(InfernalVisualPolicy36.Babau, SummonMultiplicity.One).Creature));
-                    UnitEntityData[] found = Game.Instance.State.Units.Where(value => value != null && !value.Destroyed && !unitsBefore.Contains(value) &&
-                        !owned.Contains(value) && value.Blueprint != null && value.Blueprint.name == babauUnit).ToArray();
-                    foreach (UnitEntityData stray in found) strays.Add(stray.Blueprint.name);
-                    if (found.Length > 0) { DisposeExpandedSummoningUnits(fixture.Created, found); errors.Add("strays:" + found.Length); }
-                }
-                catch (Exception error) { errors.Add("strays:" + error.Message); }
+                // Every mod summon created during the phase is settled by attribution:
+                // own and attributable retired, foreign preserved, ambiguous recorded.
+                try { ledger.Settle(fixture, owned, "final"); }
+                catch (Exception error) { errors.Add("summon-ledger:" + error.Message); }
+                JObject summons = ledger.Summary(); record["summonLedger"] = summons;
+                int ownedLeft = owned.Count(value => value != null && !value.Destroyed);
                 try
                 {
                     if (intakeRig != null)
@@ -203,9 +197,9 @@ namespace KingmakerGunslinger.RuntimeTesting
                 JObject lightingDiff = S5LightingDiff(lightingBefore, lightingAfter);
                 bool lighting = (bool)lightingDiff["unchanged"];
                 record["lightingBefore"] = lightingBefore; record["lightingAfter"] = lightingAfter; record["lightingDiff"] = lightingDiff; record["restoreErrors"] = errors;
-                Sprint25Check("s5-babau-" + scene + "-restored", errors.Count == 0 && lighting,
-                    new JObject { ["errors"] = errors, ["globalLightingUnchanged"] = lighting, ["lightingDiff"] = lightingDiff },
-                    "The Babau's own materials return to the shipped albedo (temporary copies destroyed), the summon is disposed and no summon created during the phase is left, the party camera returns to its intake target, position and rotation, ambient and fog are unchanged, every light enabled in both readbacks keeps its type and colour, and no lit light was added (removed lights are listed without a claimed cause; intensities are recorded, since some scene lights are animated).");
+                Sprint25Check("s5-babau-" + scene + "-restored", errors.Count == 0 && lighting && ledger.Holds && ownedLeft == 0,
+                    new JObject { ["errors"] = errors, ["globalLightingUnchanged"] = lighting, ["lightingDiff"] = lightingDiff, ["summonLedger"] = summons, ["ownedLeft"] = ownedLeft },
+                    "The Babau's own materials return to the shipped albedo (temporary copies destroyed); no owned summon survives, every summon attributable to the fixture's caster is retired with none surviving, none is ambiguous and another summoner's summons are left alone; the party camera returns to its intake target, position and rotation, ambient and fog are unchanged, every light enabled in both readbacks keeps its type and colour, and no lit light was added (removed lights are listed without a claimed cause; intensities are recorded, since some scene lights are animated).");
                 RuntimeTestResultWriter.WriteAtomic(Path.Combine(_request.EvidenceDirectory, phase + ".json"), record.ToString(Formatting.Indented));
             }
             JArray measured = record["states"] as JArray;
