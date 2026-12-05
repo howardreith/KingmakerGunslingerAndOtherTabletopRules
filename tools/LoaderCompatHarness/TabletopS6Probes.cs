@@ -712,10 +712,22 @@ namespace KmgLoaderCompatHarness
             return move;
         }
 
-        /// <summary>A move that is not finished, or finished without the native Success result.</summary>
+        /// <summary>
+        /// A move that did not finish. The native result is recorded (Results) but not required to be Success: in a crowded
+        /// group a unit whose exact slot point is occupied by a neighbour ends its move without Success while standing within
+        /// the arrival bound (seen on the v0.0.202 baseline, 3-6 of 8 formation commands); arrival is gated by distance.
+        /// </summary>
         private static bool Failed(UnitMoveTo move)
         {
-            return !move.IsFinished || move.Result != Kingmaker.UnitLogic.Commands.Base.UnitCommand.ResultType.Success;
+            return !move.IsFinished;
+        }
+
+        private static JObject Results(IEnumerable<UnitMoveTo> moves)
+        {
+            var counts = new JObject();
+            foreach (IGrouping<string, UnitMoveTo> group in moves.GroupBy(m => m.IsFinished ? m.Result.ToString() : "Unfinished").OrderBy(g => g.Key, StringComparer.Ordinal))
+                counts[group.Key] = group.Count();
+            return counts;
         }
 
         private IEnumerable<object> Route()
@@ -741,7 +753,7 @@ namespace KmgLoaderCompatHarness
             UnitMoveTo[] home = units.Select((u, i) => Command(u, start + slots[i], refused)).ToArray();
             foreach (object step in Until(() => home.All(m => m.IsFinished), 30f)) yield return step;
             double homeError = units.Select((u, i) => (double)Vector3.Distance(u.Position, start + slots[i])).Max();
-            result["formation"] = new JObject { ["refused"] = refused.Count, ["finished"] = home.Count(m => m.IsFinished), ["failed"] = home.Count(Failed), ["arrivalErrorMax"] = Math.Round(homeError, 3) };
+            result["formation"] = new JObject { ["refused"] = refused.Count, ["finished"] = home.Count(m => m.IsFinished), ["failed"] = home.Count(Failed), ["results"] = Results(home), ["arrivalErrorMax"] = Math.Round(homeError, 3) };
             if (refused.Count > 0 || !home.All(m => m.IsFinished) || home.Any(Failed) || homeError > ArrivalBound)
             { problems.Add("route: the formation did not settle (refused " + refused.Count + ", error " + Math.Round(homeError, 2) + " m)"); yield break; }
 
@@ -826,10 +838,10 @@ namespace KmgLoaderCompatHarness
                     double error = units.Select((u, i) => (double)Vector3.Distance(u.Position, target + slots[i])).Max();
                     int movedCount = moved.Count(m => m >= 0);
                     legRows.Add(new JObject { ["repeat"] = r, ["leg"] = leg, ["seconds"] = Math.Round(Time.realtimeSinceStartup - issued, 3), ["frames"] = frames,
-                        ["movingSamples"] = legSamples, ["refused"] = legRefused.Count, ["finished"] = moves.Count(m => m.IsFinished), ["failed"] = moves.Count(Failed),
+                        ["movingSamples"] = legSamples, ["refused"] = legRefused.Count, ["finished"] = moves.Count(m => m.IsFinished), ["failed"] = moves.Count(Failed), ["results"] = Results(moves),
                         ["moved"] = movedCount, ["arrivalErrorMax"] = Math.Round(error, 3) });
                     if (legRefused.Count > 0) problems.Add("route: repeat " + r + " leg " + leg + " had a refused command");
-                    if (moves.Any(Failed)) problems.Add("route: repeat " + r + " leg " + leg + " had a command that did not finish with Success");
+                    if (moves.Any(Failed)) problems.Add("route: repeat " + r + " leg " + leg + " had a command that did not finish");
                     if (movedCount != units.Count) problems.Add("route: repeat " + r + " leg " + leg + " had a unit that never progressed toward its target");
                     if (legSamples == 0) problems.Add("route: repeat " + r + " leg " + leg + " recorded no moving frames");
                     if (error > ArrivalBound) problems.Add("route: repeat " + r + " leg " + leg + " arrival error " + Math.Round(error, 2) + " m exceeds " + ArrivalBound + " m");
@@ -960,7 +972,7 @@ namespace KmgLoaderCompatHarness
                 foreach (object step in Until(() => back.All(m => m.IsFinished), 8f)) yield return step;
                 double returnError = units.Select((u, i) => (double)Vector3.Distance(u.Position, from[i])).Max();
                 cycle["movement"] = new JObject { ["refused"] = refused.Count, ["outFinished"] = outward.Count(m => m.IsFinished), ["backFinished"] = back.Count(m => m.IsFinished),
-                    ["failed"] = outward.Count(Failed) + back.Count(Failed), ["outProgress"] = new JArray(outProgress.Select(v => (object)Math.Round(v, 2)).ToArray()),
+                    ["failed"] = outward.Count(Failed) + back.Count(Failed), ["results"] = Results(outward.Concat(back)), ["outProgress"] = new JArray(outProgress.Select(v => (object)Math.Round(v, 2)).ToArray()),
                     ["returnErrorMax"] = Math.Round(returnError, 3), ["allPresent"] = units.All(Present),
                     ["trailFolds"] = new JArray(units.Select(u => { int? folds = TrailFolds(u); return folds.HasValue ? (object)folds.Value : null; }).ToArray()) };
                 if (refused.Count > 0 || !outward.All(m => m.IsFinished) || !back.All(m => m.IsFinished) || outward.Any(Failed) || back.Any(Failed) ||

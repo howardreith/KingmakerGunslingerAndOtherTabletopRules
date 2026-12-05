@@ -371,9 +371,9 @@ All of these are committed with this section, before any second-round session.
 - **Cost probe (`kmgS6PresentationCost`), route.**
   - The formation must settle: every command accepted, finished without failing, and within the arrival
     bound.
-  - Every leg's commands must be accepted and finish with the native `Success` result. Each unit must make
-    progress toward its own target and arrive within 1.5 m. That bound is just over one 1.4 m slot spacing;
-    the worst first-round leg was 1.12 m.
+  - Every leg's commands must be accepted and finish. Each unit must make progress toward its own target and
+    arrive within 1.5 m. That bound is just over one 1.4 m slot spacing; the worst first-round leg was
+    1.12 m. Each command's native result is recorded. See amendment 7.4 for why `Success` is not required.
   - First motion is the first frame with more than 5 cm of progress toward the unit's own target, so a
     sideways or backward push does not count.
   - Raw samples go into preallocated buffers during the timed windows and are summarized after the last
@@ -450,6 +450,24 @@ the same checksum-verified public ZIPs and admission as section 6.
 The pass thresholds in section 4 are unchanged, except that the exact per-cycle identity rules above
 replace the unit-count rule. The first round's numeric thresholds are not reused: the cycle workload
 changed.
+
+### 7.4 Amendment after the first second-round baseline attempt (before any candidate)
+
+The first baseline attempt on harness `c953ea2e6` was session `20261205T193407Z-umm-0.31.1-s6-cost`, on
+public v0.0.202. It failed in every launch at formation setup.
+
+- All eight formation commands were accepted and finished, and every unit stood within its slot's bound:
+  the worst errors were 1.09, 1.07 and 1.10 m against 1.5 m.
+- However, 4, 3 and 6 of the eight commands ended without the native `Success` result.
+
+In a crowded group, a unit whose exact slot point is occupied by a neighbour ends its move without
+`Success` even though it has arrived. This is native behaviour on the prior stable build, before any
+product comparison. The pre-run review's `Success` requirement therefore cannot hold for group moves.
+
+The rule is now: every command finishes, and arrival is judged by the 1.5 m bound. Each command's native
+result is recorded per formation, leg and cycle. The lifecycle, the cycles' identity and expiry rules and the
+analyzer are unchanged. The attempt is retained, and the baseline is rerun on the amended harness before
+any candidate.
 
 ## Pre-registration
 
