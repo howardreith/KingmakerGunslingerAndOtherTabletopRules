@@ -12,6 +12,7 @@ using Kingmaker.UnitLogic.Abilities;
 using Kingmaker.UnitLogic.Abilities.Blueprints;
 using Kingmaker.Utility;
 using Kingmaker.View;
+using KingmakerGunslinger.Summoning;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using UnityEngine;
@@ -75,6 +76,10 @@ namespace KingmakerGunslinger.RuntimeTesting
             Vector3 rigPosition = rigCaptured ? intakeRig.transform.position : Vector3.zero;
             Quaternion rigRotation = rigCaptured ? intakeRig.transform.rotation : Quaternion.identity;
             Vector3 rigTarget = rigCaptured ? intakeRig.GetPosition() : Vector3.zero;
+            // ScrollToImmediately clears the rig's local map area; keep it to restore.
+            var mapAreaField = typeof(CameraRig).GetField("m_LocalMapArea", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+            object rigMapArea = rigCaptured && mapAreaField != null ? mapAreaField.GetValue(intakeRig) : null;
+            record["cameraMapAreaField"] = mapAreaField == null ? "absent" : rigMapArea == null ? "null-at-intake" : "captured";
             bool foreignSelection = handler != null && handler.Ability != null;
             try
             {
@@ -150,8 +155,10 @@ namespace KingmakerGunslinger.RuntimeTesting
                     if (!rigCaptured) return;
                     intakeRig.ScrollToImmediately(rigTarget); intakeRig.transform.position = rigPosition; intakeRig.transform.rotation = rigRotation;
                     typeof(CameraRig).GetField("m_TargetPosition", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic).SetValue(intakeRig, rigTarget);
-                    if (intakeRig.transform.position != rigPosition || intakeRig.transform.rotation != rigRotation || intakeRig.GetPosition() != rigTarget)
-                        throw new InvalidOperationException("The party camera did not return to its intake target, position and rotation.");
+                    if (mapAreaField != null) mapAreaField.SetValue(intakeRig, rigMapArea);
+                    if (intakeRig.transform.position != rigPosition || intakeRig.transform.rotation != rigRotation || intakeRig.GetPosition() != rigTarget ||
+                        (mapAreaField != null && !ReferenceEquals(mapAreaField.GetValue(intakeRig), rigMapArea)))
+                        throw new InvalidOperationException("The party camera did not return to its intake target, position, rotation and local map area.");
                 });
                 restore("grant", () => { if (grantedMissile != null) caster.Descriptor.Abilities.RemoveFact(grantedMissile); });
                 restore("combat", () => {
@@ -165,17 +172,23 @@ namespace KingmakerGunslinger.RuntimeTesting
                 restore("summons", () => DisposeExpandedSummoningUnits(fixture.Created, owned.Where(value => !value.Destroyed).ToArray()));
                 var strays = new JArray(); record["strays"] = strays;
                 restore("strays", () => {
+                    // Only units of the demons this phase casts, created during it and
+                    // outside the owned list, after the native creation queue is flushed.
+                    Game.Instance.EntityCreator.Tick();
+                    var cast = new HashSet<string>(S5CrowdLarge.Select(S5CrowdUnitName), StringComparer.Ordinal);
                     UnitEntityData[] found = Game.Instance.State.Units.Where(value => value != null && !value.Destroyed && !unitsBefore.Contains(value) &&
-                        !owned.Contains(value) && value.Blueprint != null && value.Blueprint.name.StartsWith("KMG_Summoning_Unit_", StringComparison.Ordinal)).ToArray();
+                        !owned.Contains(value) && value.Blueprint != null && cast.Contains(value.Blueprint.name)).ToArray();
                     foreach (UnitEntityData stray in found) strays.Add(stray.Blueprint.name);
                     if (found.Length > 0) DisposeExpandedSummoningUnits(fixture.Created, found);
                 });
                 bool probesGone = UnityEngine.Object.FindObjectsOfType<MeshCollider>().All(value => value.gameObject.layer != S5ProbeLayer) &&
                     UnityEngine.Object.FindObjectsOfType<Mesh>().All(value => value.name != S5ProbeMeshName);
                 bool positioned = !hostile.Destroyed && Vector3.Distance(hostile.Position, hostileHome) < .5f && !caster.Destroyed && Vector3.Distance(caster.Position, casterHome) < .5f;
-                Sprint25Check("s5-crowd-hover-owned-state-restored", errors.Count == 0 && strays.Count == 0 && probesGone && positioned && !foreignSelection &&
+                bool grantRemoved = grantedMissile == null || caster.Destroyed || caster.Descriptor.Abilities.GetAbility(missile) == null;
+                Sprint25Check("s5-crowd-hover-owned-state-restored", errors.Count == 0 && strays.Count == 0 && probesGone && positioned && grantRemoved && !foreignSelection &&
                     (handler == null || handler.Ability == null) && (pointer == null || pointer.Mode == intakePointerMode),
-                    new JObject { ["errors"] = errors, ["strays"] = strays, ["probesRemoved"] = probesGone, ["positioned"] = positioned,
+                    new JObject { ["errors"] = errors, ["strays"] = strays, ["probesRemoved"] = probesGone, ["positioned"] = positioned, ["grantRemoved"] = grantRemoved,
+                        ["ownedLeft"] = owned.Count(value => !value.Destroyed),
                         ["intakePointerMode"] = intakePointerMode.ToString(), ["pointerMode"] = pointer == null ? null : pointer.Mode.ToString() },
                     "Read back: no ability selected (only this phase's own Magic Missile is ever dropped), the pointer mode and the party camera (target, position, rotation) at their intake values, the granted Magic Missile removed, the hostile and caster home, every owned summon disposed and none created during the phase left outside the owned list, and every baked probe collider and mesh destroyed.");
                 record["restoreErrors"] = errors;
@@ -188,20 +201,27 @@ namespace KingmakerGunslinger.RuntimeTesting
 
         private const string S5ProbeMeshName = "KMG_S5VisibilityProbeMesh";
 
+        // The unit blueprint a demon's cast creates (as S7NaturalSummon expects it).
+        private static string S5CrowdUnitName(string key)
+        {
+            SummonVariantSpec variant = ExpandedSummoningOwnTierVariant(key, SummonMultiplicity.One);
+            return ExpandedSummoningInternalName(ExpandedSummoningIdentityCatalog.UnitSymbol(variant.Creature));
+        }
+
         // A baked copy of every enabled skinned body of the unit, as a mesh
         // collider on the isolated probe layer, for visibility rays only. Each
         // probe object is registered in the caller's list before it is
         // configured, and a mesh whose bake fails is destroyed at once, so the
         // caller's cleanup always reaches everything allocated.
-        private static void S5BakeProbes(UnitEntityData unit, List<GameObject> probes)
+        private static void S5BakeProbes(UnitEntityData unit, List<GameObject> probes, List<Mesh> meshes)
         {
             foreach (var skin in unit.View.GetComponentsInChildren<SkinnedMeshRenderer>(false).Where(value => value.enabled && value.sharedMesh != null))
             {
                 var probe = new GameObject("KMG_S5VisibilityProbe") { layer = S5ProbeLayer };
                 probes.Add(probe);
                 var baked = new Mesh { name = S5ProbeMeshName };
-                try { skin.BakeMesh(baked); }
-                catch { UnityEngine.Object.DestroyImmediate(baked); throw; }
+                meshes.Add(baked);
+                skin.BakeMesh(baked);
                 probe.transform.position = skin.transform.position; probe.transform.rotation = skin.transform.rotation;
                 // BakeMesh output already contains the renderer's scale.
                 probe.transform.localScale = Vector3.one;
@@ -245,12 +265,16 @@ namespace KingmakerGunslinger.RuntimeTesting
             Kingmaker.Controllers.Clicks.Handlers.ClickWithSelectedAbilityHandler handler, PointerController pointer, string label)
         {
             var survey = new JObject { ["label"] = label };
+            // A selection made during the waits before this survey is not ours:
+            // refuse rather than drop or replace it.
+            if (handler.Ability != null) throw new InvalidOperationException("An ability was selected before survey " + label + "; the phase does not discard a selection it does not own.");
             var hostileProbes = new List<GameObject>();
             var largeProbes = new List<GameObject>();
+            var probeMeshes = new List<Mesh>();
             try
             {
-                S5BakeProbes(hostile, hostileProbes);
-                if (large != null) S5BakeProbes(large, largeProbes);
+                S5BakeProbes(hostile, hostileProbes, probeMeshes);
+                if (large != null) S5BakeProbes(large, largeProbes, probeMeshes);
                 Physics.SyncTransforms();
                 // BakeMesh output carries the renderer's scale; the probe must
                 // cover the rendered body, so its bounds are recorded beside the
@@ -267,6 +291,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                 survey["screenBoxes"] = new JObject(boxes.Select(box => new JProperty(box.Key,
                     new JArray(Math.Round(box.Value.xMin, 1), Math.Round(box.Value.yMin, 1), Math.Round(box.Value.xMax, 1), Math.Round(box.Value.yMax, 1)))));
                 var points = new JArray(); survey["points"] = points;
+                int skipped = 0;
                 var abilityData = missile == null ? null : new AbilityData(missile);
                 foreach (var box in boxes)
                     for (int gy = 0; gy < S5Grid; gy++)
@@ -274,6 +299,8 @@ namespace KingmakerGunslinger.RuntimeTesting
                         {
                             var screen = new Vector2(Mathf.Lerp(box.Value.xMin, box.Value.xMax, (gx + .5f) / S5Grid),
                                 Mathf.Lerp(box.Value.yMin, box.Value.yMax, (gy + .5f) / S5Grid));
+                            // Only positions a player can point at (inside the viewport).
+                            if (screen.x < 0 || screen.y < 0 || screen.x >= camera.pixelWidth || screen.y >= camera.pixelHeight) { skipped++; continue; }
                             var row = new JObject { ["over"] = box.Key, ["gx"] = gx, ["gy"] = gy,
                                 ["screen"] = new JArray(Math.Round(screen.x, 1), Math.Round(screen.y, 1)) };
                             Ray ray = camera.ScreenPointToRay(screen);
@@ -315,11 +342,17 @@ namespace KingmakerGunslinger.RuntimeTesting
                             }
                             points.Add(row);
                         }
+                survey["pointsOutsideViewport"] = skipped;
             }
             finally
             {
-                if (handler.Ability != null) handler.DropAbility();
-                S5DestroyProbes(hostileProbes.Concat(largeProbes));
+                try { S5DestroyProbes(hostileProbes.Concat(largeProbes)); }
+                finally
+                {
+                    foreach (Mesh mesh in probeMeshes) if (mesh != null) UnityEngine.Object.DestroyImmediate(mesh);
+                    // Only this survey's own Magic Missile selection is dropped.
+                    if (handler.Ability != null && missile != null && ReferenceEquals(handler.Ability.Blueprint, missile.Blueprint)) handler.DropAbility();
+                }
             }
             return survey;
         }
@@ -339,9 +372,10 @@ namespace KingmakerGunslinger.RuntimeTesting
             return row;
         }
 
-        // A visible-hostile point is intercepted when the cursor (hover or Magic
-        // Missile) takes the demon there, or Magic Missile reaches the hostile
-        // but may not target it. A hidden-hostile point needs proof: the same ray
+        // A visible-hostile point is lost when either mode resolves anything but
+        // the hostile there, or Magic Missile may not target it. A hidden hostile
+        // counts as reached through the demon only when both modes resolve it
+        // and Magic Missile may target it. A hidden-hostile point needs proof: the same ray
         // hits the demon's body first and the hostile's body behind it. The
         // hostile-alone baseline must show a visible hostile that both modes
         // resolve and Magic Missile may target, and every placement must
@@ -388,13 +422,14 @@ namespace KingmakerGunslinger.RuntimeTesting
                             hostileVisible++; caseVisible++;
                             if (hover == "hostile") hostileHover++;
                             if (aimed == "hostile") hostileMissile++;
-                            if (hover == "large" || aimed == "large" || (aimed == "hostile" && !legal)) caseDefects++;
+                            // Anything but the hostile, legally targetable, in both modes is a loss.
+                            if (hover != "hostile" || aimed != "hostile" || !legal) caseDefects++;
                         }
                         bool behind = visible == "large" && (bool)point["hostileBehind"];
                         if (behind)
                         {
                             caseHidden++;
-                            if (hover == "hostile" || aimed == "hostile")
+                            if (hover == "hostile" && aimed == "hostile" && legal)
                             {
                                 caseThrough++;
                                 string[] hits = ((JArray)point["cursorHits"]).Select(value => (string)value).ToArray();
