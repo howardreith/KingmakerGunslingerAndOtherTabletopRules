@@ -122,6 +122,57 @@ Fixed before any baseline run. Per launch, each timing metric is the mean of its
   - growth of the managed heap over the same cycles is at most max(B growth) + max(2 × range of B
     growth, 1 MiB).
 
+### Numeric thresholds (committed after the baseline, before the candidate)
+
+Baseline B: public v0.0.202, session `20261205T154002Z-umm-0.31.1-s6-cost`, three fresh processes,
+harness tree `a47b1d26c` ([cost-baseline-b.json](evidence/tabletop-followup-s6/cost-baseline-b.json),
+[cost-thresholds.json](evidence/tabletop-followup-s6/cost-thresholds.json), computed by
+[analyze_s6.py](evidence/tabletop-followup-s6/analyze_s6.py)). Every timing metric met the 15% stability
+rule, so no extra baseline session was needed.
+
+| Timing metric | Baseline mean | Range over 3 launches | Δ | Candidate limit |
+|---|---|---|---|---|
+| Moving-frame median (ms) | 13.70 | 0.26 (1.9%) | 0.53 | **14.23** |
+| Moving-frame p95 (ms) | 15.96 | 0.31 (1.9%) | 0.62 | **16.58** |
+| Idle-frame median (ms) | 13.28 | 1.49 (11.2%) | 2.99 | **16.27** |
+| First-motion median (ms) | 134.44 | 14.19 (10.6%) | 28.38 | **162.82** |
+| First-motion median (frames) | 9.67 | 1.00 (10.3%) | 2.00 | **11.67** |
+
+| Accumulation, growth cycle 1 → 9 | Baseline (3 launches) | Candidate limit |
+|---|---|---|
+| GameObject | -1692, -1692, -1723 | **62** |
+| Mesh | 107, 108, 100 | **124** |
+| Material | 156, 155, 156 | **166** |
+| Texture2D | 0, 0, 0 | **10** |
+| AnimationClip | 0, 0, 0 | **10** |
+| managed | 4829184, 5677056, 5459968 | **7372800** |
+
+The baseline build itself grows by about 20 materials, 13 meshes and 0.6 MB of managed heap per
+cycle while product-owned Salamander objects stay at zero; the limits are relative to that.
+
+**Amendment, before any candidate result:** the exact unit rule ("units return to the count before
+the first cycle") could not hold on the baseline either. The count before the first cycle (13)
+included the route's eight Salamanders, already marked destroyed but not yet removed from the
+engine's unit list; it fell to 4 over the first three cycles and stayed there. The rule is
+re-expressed as: no cycle leaves a surviving unit (the count never rises from one cycle to the next)
+and the final count equals the baseline's (4).
+
+**Second amendment, before any candidate result:** applied literally, the growth formula gives
+GameObject a negative limit (−1630), because the baseline's GameObject count falls across cycles
+(native pools releasing objects); the candidate would have had to shrink too. The base of each
+growth limit is max(B growth, 0), so a shrinking baseline does not oblige the candidate to shrink.
+
+**Attempts recorded, not used:** the first baseline attempt, session
+`20261205T153039Z-umm-0.31.1-s6-cost` on harness tree `1fd5f7637`, passed every route but failed
+every cycle step on a harness defect: the game's JSON defaults serialize a dictionary as an array, so
+`JObject.FromObject` refused the census
+([cost-baseline-attempt-1.json](evidence/tabletop-followup-s6/cost-baseline-attempt-1.json)). The census was fixed (commit
+`107d87198`) and the whole baseline rerun on the fixed harness, so that B, C and B2 share harness
+bytes. That attempt's frames were faster (moving median about 9.3 ms against 13.7 ms in B): the
+machine's state differs between sessions, which is what the B2 drift check is for. A peer session's
+one-minute offline build (15:57:00–15:57:52 UTC) fell inside B's second-launch cycle census
+(15:52–15:58), not inside any timed route window.
+
 ## 5. Procedure and attribution
 
 - **Harness:** `tools/LoaderCompatHarness/TabletopS6Probes.cs` (`kmgS6Lifecycle`,
