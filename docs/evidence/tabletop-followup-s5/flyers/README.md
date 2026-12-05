@@ -121,7 +121,9 @@ attack, Fire Beetle travel.
 
 ## Checks
 
-- Focused gate on the source: 3/3 (`sprint32-native-admission;sprint37-original-model;sprint34-original-models`).
+- Focused gate: 3/3 (`sprint32-native-admission;sprint37-original-model;sprint34-original-models`), run on the
+  branch head, whose `src` and `tests` are identical to the producer `67f4a8376` (only docs follow it). Summary lines
+  and SHA-256 for every committed file are in `evidence-manifest.json`.
   These cases cover phase admission and the original models, not VIS-08 itself. VIS-08
   is a native observation; this run is its check.
 - The strict package's filtered tests passed inside Build-Local.
