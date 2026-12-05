@@ -60,6 +60,8 @@ namespace KingmakerGunslinger.RuntimeTesting
             Vector3 rigPosition = intakeRig == null ? Vector3.zero : intakeRig.transform.position;
             Quaternion rigRotation = intakeRig == null ? Quaternion.identity : intakeRig.transform.rotation;
             Vector3 rigTarget = intakeRig == null ? Vector3.zero : intakeRig.GetPosition();
+            var mapAreaField = typeof(CameraRig).GetField("m_LocalMapArea", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+            object rigMapArea = intakeRig != null && mapAreaField != null ? mapAreaField.GetValue(intakeRig) : null;
             var restore = new List<KeyValuePair<Material, Texture>>();
             var temporaries = new List<Texture2D>();
             try
@@ -145,6 +147,9 @@ namespace KingmakerGunslinger.RuntimeTesting
                     string name = "s5-babau-" + scene + "-gain-" + gain.ToString("0.0#", System.Globalization.CultureInfo.InvariantCulture);
                     // The rig can drift between states: record how far, then pin the
                     // held pose so every state renders from the same camera.
+                    // The body renderer itself must sample this state's texture now.
+                    bool bound = body.sharedMaterials.Any(material => material != null && material.HasProperty("_MainTex") &&
+                        ReferenceEquals(material.GetTexture("_MainTex"), stateTexture));
                     float driftMetres = (camera.transform.position - heldPosition).magnitude;
                     float driftDegrees = Quaternion.Angle(camera.transform.rotation, heldRotation);
                     camera.transform.position = heldPosition; camera.transform.rotation = heldRotation;
@@ -153,6 +158,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                     state["gain"] = gain; state["shipped"] = shippedState;
                     state["cameraDriftMetres"] = Math.Round(driftMetres, 5); state["cameraDriftDegrees"] = Math.Round(driftDegrees, 4);
                     state["cameraHeld"] = pinned;
+                    state["rendererBound"] = bound;
                     state["lights"] = S5Lighting()["lights"];
                     states.Add(state);
                 }
@@ -161,7 +167,9 @@ namespace KingmakerGunslinger.RuntimeTesting
             {
                 var errors = new JArray();
                 foreach (var pair in restore) { try { if (pair.Key != null) pair.Key.SetTexture("_MainTex", pair.Value); } catch (Exception error) { errors.Add("albedo:" + error.Message); } }
-                bool albedoRestored = restore.All(pair => pair.Key == null || ReferenceEquals(pair.Key.GetTexture("_MainTex"), pair.Value));
+                bool albedoRestored = false;
+                try { albedoRestored = restore.All(pair => pair.Key == null || ReferenceEquals(pair.Key.GetTexture("_MainTex"), pair.Value)); }
+                catch (Exception error) { errors.Add("albedo-readback:" + error.Message); }
                 foreach (Texture2D texture in temporaries) { try { UnityEngine.Object.Destroy(texture); } catch (Exception error) { errors.Add("copy:" + error.Message); } }
                 if (!albedoRestored) errors.Add("albedo:not-restored");
                 try { PlaceExpandedSummoningUnit(fixture.Caster, centre); } catch (Exception error) { errors.Add("caster:" + error.Message); }
@@ -169,8 +177,11 @@ namespace KingmakerGunslinger.RuntimeTesting
                 var strays = new JArray(); record["strays"] = strays;
                 try
                 {
+                    Game.Instance.EntityCreator.Tick();
+                    string babauUnit = ExpandedSummoningInternalName(ExpandedSummoningIdentityCatalog.UnitSymbol(
+                        ExpandedSummoningOwnTierVariant(InfernalVisualPolicy36.Babau, SummonMultiplicity.One).Creature));
                     UnitEntityData[] found = Game.Instance.State.Units.Where(value => value != null && !value.Destroyed && !unitsBefore.Contains(value) &&
-                        !owned.Contains(value) && value.Blueprint != null && value.Blueprint.name.StartsWith("KMG_Summoning_Unit_", StringComparison.Ordinal)).ToArray();
+                        !owned.Contains(value) && value.Blueprint != null && value.Blueprint.name == babauUnit).ToArray();
                     foreach (UnitEntityData stray in found) strays.Add(stray.Blueprint.name);
                     if (found.Length > 0) { DisposeExpandedSummoningUnits(fixture.Created, found); errors.Add("strays:" + found.Length); }
                 }
@@ -181,7 +192,9 @@ namespace KingmakerGunslinger.RuntimeTesting
                     {
                         intakeRig.ScrollToImmediately(rigTarget); intakeRig.transform.position = rigPosition; intakeRig.transform.rotation = rigRotation;
                         typeof(CameraRig).GetField("m_TargetPosition", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic).SetValue(intakeRig, rigTarget);
-                        if (intakeRig.transform.position != rigPosition || intakeRig.transform.rotation != rigRotation || intakeRig.GetPosition() != rigTarget)
+                        if (mapAreaField != null) mapAreaField.SetValue(intakeRig, rigMapArea);
+                        if (intakeRig.transform.position != rigPosition || intakeRig.transform.rotation != rigRotation || intakeRig.GetPosition() != rigTarget ||
+                            (mapAreaField != null && !ReferenceEquals(mapAreaField.GetValue(intakeRig), rigMapArea)))
                             errors.Add("camera:not-restored");
                     }
                 }
@@ -199,10 +212,21 @@ namespace KingmakerGunslinger.RuntimeTesting
             // Every state sees the same enabled lights with the same type and colour.
             Func<JToken, string> lightKey = lights => string.Join("|", ((JArray)lights).Select(light => (string)light["id"] + ":" + (string)light["type"] + ":" + light["color"].ToString(Formatting.None)));
             bool lightsStable = measured != null && measured.Count > 0 && measured.All(state => lightKey(state["lights"]) == lightKey(measured[0]["lights"]));
+            // Intensities are not required equal (scene candles are animated); their
+            // largest relative change across the four states is reported.
+            double intensityVariation = 0;
+            if (lightsStable)
+                for (int light = 0; light < ((JArray)measured[0]["lights"]).Count; light++)
+                {
+                    double[] values = measured.Select(state => (double)((JArray)state["lights"])[light]["intensity"]).ToArray();
+                    if (values.Max() > 0) intensityVariation = Math.Max(intensityVariation, (values.Max() - values.Min()) / values.Max());
+                }
+            record["stateLightIntensityVariation"] = Math.Round(intensityVariation, 4);
             JObject proof = record["sourceProof"] as JObject;
             bool proven = proof != null && (int)proof["texelsDifferingFromScaledSource"] == 0 && (int)proof["clippedAtGain"] == 0;
             bool complete = measured != null && measured.Count == S5BabauGains.Length && proven && lightsStable &&
-                measured.All(state => (int)state["bodyPixels"] > 400 && (bool)state["inFrame"] && (double)state["maskVisibleShare"] >= .9 && (bool)state["cameraHeld"]);
+                measured.All(state => (int)state["bodyPixels"] > 400 && (bool)state["inFrame"] && (double)state["maskVisibleShare"] >= .9 && (bool)state["cameraHeld"] &&
+                    (bool)state["rendererBound"]);
             Sprint25Check("s5-babau-" + scene + "-measured", complete, new JObject { ["states"] = measured == null ? 0 : measured.Count, ["sourceProof"] = proof,
                     ["lightsStable"] = lightsStable,
                     ["bodyPixels"] = measured == null ? null : new JArray(measured.Select(state => state["bodyPixels"])),
@@ -243,13 +267,17 @@ namespace KingmakerGunslinger.RuntimeTesting
                 .OrderBy(light => light.GetInstanceID()).Select(light => new JObject { ["id"] = light.GetInstanceID(), ["name"] = light.name, ["type"] = light.type.ToString(),
                     ["intensity"] = Math.Round(light.intensity, 4), ["color"] = S5Color(light.color) });
             return new JObject { ["ambientMode"] = RenderSettings.ambientMode.ToString(), ["ambientLight"] = S5Color(RenderSettings.ambientLight),
+                ["ambientEquator"] = S5Color(RenderSettings.ambientEquatorColor), ["ambientGround"] = S5Color(RenderSettings.ambientGroundColor),
                 ["ambientIntensity"] = Math.Round(RenderSettings.ambientIntensity, 4), ["fog"] = RenderSettings.fog,
-                ["fogColor"] = S5Color(RenderSettings.fogColor), ["lights"] = new JArray(lights) };
+                ["fogColor"] = S5Color(RenderSettings.fogColor), ["fogMode"] = RenderSettings.fogMode.ToString(),
+                ["fogDensity"] = Math.Round(RenderSettings.fogDensity, 6), ["fogStart"] = Math.Round(RenderSettings.fogStartDistance, 4),
+                ["fogEnd"] = Math.Round(RenderSettings.fogEndDistance, 4), ["lights"] = new JArray(lights) };
         }
 
         private static JObject S5LightingDiff(JObject before, JObject after)
         {
-            bool global = new[] { "ambientMode", "ambientLight", "ambientIntensity", "fog", "fogColor" }.All(key => JToken.DeepEquals(before[key], after[key]));
+            bool global = new[] { "ambientMode", "ambientLight", "ambientEquator", "ambientGround", "ambientIntensity", "fog", "fogColor", "fogMode",
+                "fogDensity", "fogStart", "fogEnd" }.All(key => JToken.DeepEquals(before[key], after[key]));
             var was = ((JArray)before["lights"]).Cast<JObject>().ToDictionary(light => (int)light["id"]);
             var now = ((JArray)after["lights"]).Cast<JObject>().ToDictionary(light => (int)light["id"]);
             var changed = new JArray(was.Keys.Where(now.ContainsKey).Where(id => !JToken.DeepEquals(was[id]["type"], now[id]["type"]) ||
@@ -279,8 +307,8 @@ namespace KingmakerGunslinger.RuntimeTesting
             }
             finally
             {
-                camera.targetTexture = target; RenderTexture.active = active;
-                if (depth != null) depth.enabled = depthBefore;
+                try { RenderTexture.active = active; if (depth != null) depth.enabled = depthBefore; }
+                finally { camera.targetTexture = target; }
             }
         }
 
@@ -316,9 +344,8 @@ namespace KingmakerGunslinger.RuntimeTesting
             }
             finally
             {
-                body.gameObject.layer = layer;
-                RenderTexture.active = active;
-                UnityEngine.Object.DestroyImmediate(holder);
+                try { RenderTexture.active = active; UnityEngine.Object.DestroyImmediate(holder); }
+                finally { if (body != null) body.gameObject.layer = layer; }
             }
         }
 
@@ -359,16 +386,21 @@ namespace KingmakerGunslinger.RuntimeTesting
                     int x = i % S5BabauWidth, y = i / S5BabauWidth;
                     minX = Math.Min(minX, x); maxX = Math.Max(maxX, x); minY = Math.Min(minY, y); maxY = Math.Max(maxY, y);
                 }
+                // Body statistics use only mask pixels that change when the body is
+                // hidden: scenery in front of the body, and anything a global
+                // post-render callback (a candle halo) draws into the mask camera,
+                // does not change and is excluded.
+                var visible = new bool[with.Length];
                 int visibleCount = 0;
                 for (int i = 0; i < with.Length; i++)
-                    if (mask[i] && Math.Abs(luma(with[i]) - luma(without[i])) >= 2) visibleCount++;
-                var result = new JObject { ["image"] = name + ".jpg", ["bodyPixels"] = count,
+                    if (mask[i] && Math.Abs(luma(with[i]) - luma(without[i])) >= 2) { visible[i] = true; visibleCount++; }
+                var result = new JObject { ["image"] = name + ".jpg", ["bodyPixels"] = count, ["visibleBodyPixels"] = visibleCount,
                     ["maskVisibleShare"] = count == 0 ? 0 : Math.Round(visibleCount / (double)count, 4) };
-                if (count == 0) { result["inFrame"] = false; return result; }
+                if (count == 0 || visibleCount == 0) { result["inFrame"] = false; return result; }
                 double sum = 0, square = 0;
                 var bodyLuma = new List<double>();
-                for (int i = 0; i < with.Length; i++) if (mask[i]) { double l = luma(with[i]); sum += l; square += l * l; bodyLuma.Add(l); }
-                double mean = sum / count, spread = Math.Sqrt(Math.Max(0, square / count - mean * mean));
+                for (int i = 0; i < with.Length; i++) if (visible[i]) { double l = luma(with[i]); sum += l; square += l * l; bodyLuma.Add(l); }
+                double mean = sum / visibleCount, spread = Math.Sqrt(Math.Max(0, square / visibleCount - mean * mean));
                 bodyLuma.Sort();
                 // The background is the unmasked pixels of the same render inside
                 // the body's box grown by a quarter on each side.

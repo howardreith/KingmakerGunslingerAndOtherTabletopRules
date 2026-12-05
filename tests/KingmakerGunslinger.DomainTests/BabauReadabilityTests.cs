@@ -46,6 +46,13 @@ namespace KingmakerGunslinger.DomainTests
                 "A channel landing exactly on 255.5 rounds to 256, clamps, and is counted as clipped.");
         }
 
+        private static int Count(string text, string token)
+        {
+            int count = 0;
+            for (int at = text.IndexOf(token, StringComparison.Ordinal); at >= 0; at = text.IndexOf(token, at + token.Length, StringComparison.Ordinal)) count++;
+            return count;
+        }
+
         // Minimal PNG reader for the test: 8-bit RGB or RGBA, non-interlaced,
         // zlib IDAT (2-byte header, deflate body), the five scanline filters.
         private static byte[] DecodeRgba(string path)
@@ -113,6 +120,8 @@ namespace KingmakerGunslinger.DomainTests
             int publish = loader.IndexOf("visual.Albedo = albedo;", StringComparison.Ordinal);
             Assertions.True(load > 0 && gain > load && publish > gain,
                 "The Babau's own decoded albedo takes the gain once, after its verified load and before it is published to any material.");
+            Assertions.True(Count(loader, "ApplyBabauReadability(") == 2 && Count(loader, "BabauReadabilityPolicy.Gain") == 1,
+                "The gain is applied exactly once: one call and one definition of ApplyBabauReadability, one use of the shipped gain.");
             int method = loader.IndexOf("private static void ApplyBabauReadability(Texture2D albedo)", StringComparison.Ordinal);
             string body = loader.Substring(method, loader.IndexOf("private static void ConfigureInfernalVisual36s(", method, StringComparison.Ordinal) - method);
             Assertions.True(body.Contains("BabauReadabilityPolicy.ScaleRgba32(rgba, BabauReadabilityPolicy.Gain)") && body.Contains("albedo.Apply(true, false)"),
