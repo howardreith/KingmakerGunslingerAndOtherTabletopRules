@@ -50,7 +50,7 @@ namespace KingmakerGunslinger.RuntimeTesting
             int priorCapture = Time.captureFramerate;
             bool priorLegacy = SalamanderHumanVisualAttachment.LegacyGaitForReview;
             Func<Vector3, Vector3> ground = value => ObstacleAnalyzer.GetNearestNode(value).clampedPosition;
-            var unitsBefore = new HashSet<UnitEntityData>(Game.Instance.State.Units);
+            var ledger = new S5SummonLedger(fixture.Caster);
             Func<bool> admitted = () => mode.Current && Cleanup2NoNarrativeOverlay();
             try
             {
@@ -70,9 +70,13 @@ namespace KingmakerGunslinger.RuntimeTesting
                         unit.Commands.InterruptAll(command => true); unit.Commands.RemoveFinishedAndUpdateQueue();
                         DisposeExpandedSummoningUnits(fixture.Created, new[] { unit });
                     }
+                    // Anything this cell's cast produced but did not register is retired
+                    // now (attributable to the fixture's caster); others are left alone.
+                    ledger.Settle(fixture, owned, "after-" + current);
                     foreach (int step in R6Wait(6)) yield return step;
                     if (!admitted()) throw new InvalidOperationException("The admitted Default context with no narrative overlay was lost; no further creature is cast.");
                 }
+                foreach (int step in S5AttributionControl(fixture, hostile, "viper", owned, record, ground(start + Vector3.right * 2f))) yield return step;
             }
             finally
             {
@@ -90,20 +94,10 @@ namespace KingmakerGunslinger.RuntimeTesting
                 restore("hostile", () => { if (!fixture.Hostile.Destroyed) { fixture.Hostile.Descriptor.Stats.HitPoints.BaseValue = hostileHitPoints; fixture.Hostile.Descriptor.Damage = 0; PlaceExpandedSummoningUnit(fixture.Hostile, hostileHome); } });
                 restore("caster", () => PlaceExpandedSummoningUnit(fixture.Caster, centre));
                 restore("summons", () => DisposeExpandedSummoningUnits(fixture.Created, owned.Where(value => !value.Destroyed).ToArray()));
-                // A cast that spawned and then failed its own checks never reached
-                // the owned list: find any summon this phase created and dispose it.
-                var strays = new JArray(); record["strays"] = strays;
-                restore("strays", () => {
-                    // Only units of the creatures this phase casts, created during it
-                    // and outside the owned list, after the creation queue is flushed.
-                    Game.Instance.EntityCreator.Tick();
-                    var cast = new HashSet<string>(S5LocomotionKeys.Select(key => ExpandedSummoningInternalName(ExpandedSummoningIdentityCatalog.UnitSymbol(
-                        ExpandedSummoningOwnTierVariant(key, SummonMultiplicity.One).Creature))), StringComparer.Ordinal);
-                    UnitEntityData[] found = Game.Instance.State.Units.Where(value => value != null && !value.Destroyed && !unitsBefore.Contains(value) &&
-                        !owned.Contains(value) && value.Blueprint != null && cast.Contains(value.Blueprint.name)).ToArray();
-                    foreach (UnitEntityData stray in found) strays.Add(stray.Blueprint.name);
-                    if (found.Length > 0) DisposeExpandedSummoningUnits(fixture.Created, found);
-                });
+                // Every mod summon created during the phase is settled by attribution:
+                // own and attributable retired, foreign preserved, ambiguous recorded.
+                restore("summon-ledger", () => ledger.Settle(fixture, owned, "final"));
+                JObject summons = ledger.Summary(); record["summonLedger"] = summons;
                 // Read the restored state back rather than trusting the attempts.
                 UnitEntityData restoredHostile = fixture.Hostile, restoredCaster = fixture.Caster;
                 var readback = new JObject {
@@ -116,10 +110,10 @@ namespace KingmakerGunslinger.RuntimeTesting
                 record["readback"] = readback;
                 bool readBack = (bool)readback["hostileLive"] && (int?)readback["hostileHitPoints"] == hostileHitPoints && (int?)readback["hostileDamage"] == 0 &&
                     (float?)readback["hostileFromHome"] < .5f && (float?)readback["casterFromHome"] < .5f && (int)readback["ownedLeft"] == 0;
-                bool restored = errors.Count == 0 && strays.Count == 0 && readBack && Time.captureFramerate == priorCapture &&
+                bool restored = errors.Count == 0 && ledger.Holds && readBack && Time.captureFramerate == priorCapture &&
                     SalamanderHumanVisualAttachment.LegacyGaitForReview == priorLegacy;
-                Sprint25Check("s5-locomotion-owned-state-restored", restored, new JObject { ["errors"] = errors, ["strays"] = strays, ["readback"] = readback },
-                    "Read back after cleanup: the hostile is live at home (within 0.5 m) with its hit points and no damage, the caster is home, every owned summon is destroyed, no summon created during the phase is left outside the owned list, and the capture framerate and the review-only gait toggle are restored.");
+                Sprint25Check("s5-locomotion-owned-state-restored", restored, new JObject { ["errors"] = errors, ["summonLedger"] = summons, ["readback"] = readback },
+                    "Read back after cleanup: the hostile is live at home (within 0.5 m) with its hit points and no damage, the caster is home, every owned summon is destroyed, every summon the phase owns or can attribute to its caster is retired with none surviving, none is ambiguous, and another summoner's summons are left alone, and the capture framerate and the review-only gait toggle are restored.");
                 record["restoreErrors"] = errors;
                 RuntimeTestResultWriter.WriteAtomic(Path.Combine(_request.EvidenceDirectory, phase + ".json"), record.ToString(Formatting.Indented));
             }
@@ -176,12 +170,15 @@ namespace KingmakerGunslinger.RuntimeTesting
             bool slapped = salamander == null || ((int)row["after"]["slapsBlended"] >= 1 && (int)row["after"]["slapsCompleted"] >= 1 &&
                 (int)row["after"]["slapsBlendedOut"] >= 1);
             bool driven = salamander == null || !salamander.DriverStopped;
+            // The trail state's straight reversal: out to the target and back home.
+            bool reversal = salamander == null || ((bool?)row["after"]["reversalCompleted"] == true &&
+                (float?)row["after"]["reversalTurnArrival"] <= .75f && (float?)row["after"]["reversalArrival"] <= .75f);
             bool died = last["death"] != null && (bool)last["death"]["dead"];
             Sprint25Check("s5-locomotion-" + key, (bool)cast["appearanceEndedNaturally"] && (bool)row["bodyLive"] && tracked.Length > 0 &&
-                moved && turned && sampled && attacked && slapped && driven && died, new JObject {
+                moved && turned && sampled && attacked && slapped && driven && reversal && died, new JObject {
                     ["attachment"] = row["attachment"], ["tracked"] = tracked.Length, ["moved"] = moved, ["turned"] = turned,
-                    ["sampled"] = sampled, ["attacked"] = attacked, ["slapped"] = slapped, ["driverRunning"] = driven, ["died"] = died, ["gait"] = row["gait"] },
-                "The published summon finishes its native appearance and keeps its owned body live; in every filmed state it records idle, a 4 m move and the return each arriving within 0.75 m of its destination, a turn of more than 45 degrees, and an attack on the hostile that acted (command result recorded), with every Unity frame of every window carrying the full sample; the Salamander's trail state blends into the native tail slap, runs it past its contact time and blends back out and its tail driver never stops; the last state records the native death.");
+                    ["sampled"] = sampled, ["attacked"] = attacked, ["slapped"] = slapped, ["driverRunning"] = driven, ["reversal"] = reversal, ["died"] = died, ["gait"] = row["gait"] },
+                "The published summon finishes its native appearance and keeps its owned body live; in every filmed state it records idle, a 4 m move and the return each arriving within 0.75 m of its destination, a turn of more than 45 degrees, and an attack on the hostile that acted (command result recorded), with every Unity frame of every window carrying the full sample; the Salamander's trail state blends into the native tail slap, runs it past its contact time and blends back out and its tail driver never stops; the trail state also completes one straight reversal (out to the target and back home, each within 0.75 m); the last state records the native death.");
         }
 
         private static JObject S5Mechanics(UnitEntityData unit)
@@ -356,6 +353,30 @@ namespace KingmakerGunslinger.RuntimeTesting
             row["returnTravel"] = Vector3.Distance(back, unit.Position);
             row["returnArrival"] = Vector3.Distance(start, unit.Position);
             unit.Commands.InterruptAll(command => true); unit.Commands.RemoveFinishedAndUpdateQueue();
+
+            if (salamander != null && state == "after")
+            {
+                // One straight reversal at normal speed: out to the target and, the
+                // moment it arrives, straight back over its own trail.
+                foreach (int step in R6Wait(8)) yield return step;
+                var outward = new UnitMoveTo(target, .3f); outward.Init(unit);
+                UnitMoveTo backward = null;
+                if (outward.CanStart) unit.Commands.Run(outward);
+                Func<bool> reversed = () =>
+                {
+                    if (backward == null && outward.IsFinished)
+                    {
+                        row["reversalTurnArrival"] = Vector3.Distance(target, unit.Position);
+                        backward = new UnitMoveTo(start, .3f); backward.Init(unit);
+                        if (backward.CanStart) unit.Commands.Run(backward);
+                    }
+                    return backward != null && backward.IsFinished;
+                };
+                foreach (int step in S5Window(prefix + "reversal", unit, outward, area, bearing, 520, 24, salamander, body, tracked, windows, admitted, reversed)) yield return step;
+                row["reversalArrival"] = Vector3.Distance(start, unit.Position);
+                row["reversalCompleted"] = backward != null && backward.IsFinished;
+                unit.Commands.InterruptAll(command => true); unit.Commands.RemoveFinishedAndUpdateQueue();
+            }
 
             hostile.Descriptor.Damage = 0;
             int slapsBefore = salamander == null ? 0 : salamander.SlapsBlended;
