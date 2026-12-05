@@ -317,6 +317,8 @@
     <Compile Include="SummonPlaytestR6Tests.cs" />
     <Compile Include="SummonPlaytestR7Tests.cs" />
     <Compile Include="Sprint7VisualRepairTests.cs" />
+    <Compile Include="TabletopS5SummonOwnershipTests.cs" />
+    <Compile Include="..\..\src\KingmakerGunslinger\RuntimeTesting\TabletopS5SummonOwnershipPolicy.cs"><Link>RuntimeTesting\TabletopS5SummonOwnershipPolicy.cs</Link></Compile>
     <Compile Include="..\..\src\KingmakerGunslinger\Summoning\SalamanderTailGait.cs"><Link>Summoning\SalamanderTailGait.cs</Link></Compile>
     <Compile Include="SalamanderTailGaitTests.cs" />
     <Compile Include="RepairedBodyTests.cs" />

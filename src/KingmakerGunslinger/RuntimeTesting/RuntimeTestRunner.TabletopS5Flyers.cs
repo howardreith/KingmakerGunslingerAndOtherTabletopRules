@@ -59,10 +59,8 @@ namespace KingmakerGunslinger.RuntimeTesting
             hostile.Descriptor.Stats.HitPoints.BaseValue = 100000;
             int priorCapture = Time.captureFramerate;
             Func<Vector3, Vector3> ground = value => ObstacleAnalyzer.GetNearestNode(value).clampedPosition;
-            var unitsBefore = new HashSet<UnitEntityData>(Game.Instance.State.Units);
+            var ledger = new S5SummonLedger(fixture.Caster);
             Func<bool> admitted = () => mode.Current && Cleanup2NoNarrativeOverlay();
-            var subjectUnits = new HashSet<string>(StringComparer.Ordinal);
-            var strays = new JArray(); record["strays"] = strays;
             try
             {
                 PlaceExpandedSummoningUnit(hostile, ground(centre + Vector3.forward * 5f + Vector3.left * 2f));
@@ -76,11 +74,10 @@ namespace KingmakerGunslinger.RuntimeTesting
                     var current = subject;
                     foreach (int step in R6Cell("s5f-" + current.Item1, () => S5FlyerCell(fixture, current.Item1, current.Item2, current.Item3, start, target, hostile, owned, record, admitted))) yield return step;
                     // A cast that spawned its creature and then failed its own checks
-                    // never reached the owned list: retire that subject's stray now,
-                    // before the next subject is cast. Only this subject's blueprint
-                    // is considered, so no other actor's summon is touched.
-                    subjectUnits.Add(S5FlyerUnitName(current.Item1));
-                    S5FlyerRetireStrays(fixture, unitsBefore, owned, subjectUnits, strays);
+                    // never reached the owned list: retire what is attributable to the
+                    // fixture's caster now, before the next subject is cast; another
+                    // summoner's units are left alone.
+                    ledger.Settle(fixture, owned, "after-" + current.Item1);
                     if (!admitted()) throw new InvalidOperationException("The admitted Default context with no narrative overlay was lost; no further subject is cast.");
                     foreach (UnitEntityData unit in owned.Where(value => !value.Destroyed).ToArray())
                     {
@@ -105,7 +102,8 @@ namespace KingmakerGunslinger.RuntimeTesting
                 restore("hostile", () => { if (!fixture.Hostile.Destroyed) { fixture.Hostile.Descriptor.Stats.HitPoints.BaseValue = hostileHitPoints; fixture.Hostile.Descriptor.Damage = 0; PlaceExpandedSummoningUnit(fixture.Hostile, hostileHome); } });
                 restore("caster", () => PlaceExpandedSummoningUnit(fixture.Caster, centre));
                 restore("summons", () => DisposeExpandedSummoningUnits(fixture.Created, owned.Where(value => !value.Destroyed).ToArray()));
-                restore("strays", () => S5FlyerRetireStrays(fixture, unitsBefore, owned, subjectUnits, strays));
+                restore("summon-ledger", () => ledger.Settle(fixture, owned, "final"));
+                JObject summons = ledger.Summary(); record["summonLedger"] = summons;
                 var readback = new JObject {
                     ["hostileLive"] = fixture.Hostile != null && !fixture.Hostile.Destroyed,
                     ["hostileHitPoints"] = fixture.Hostile == null || fixture.Hostile.Destroyed ? (int?)null : fixture.Hostile.Descriptor.Stats.HitPoints.BaseValue,
@@ -116,9 +114,9 @@ namespace KingmakerGunslinger.RuntimeTesting
                 record["readback"] = readback;
                 bool readBack = (bool)readback["hostileLive"] && (int?)readback["hostileHitPoints"] == hostileHitPoints && (int?)readback["hostileDamage"] == 0 &&
                     (float?)readback["hostileFromHome"] < .5f && (float?)readback["casterFromHome"] < .5f && (int)readback["ownedLeft"] == 0;
-                Sprint25Check("s5-flyers-owned-state-restored", errors.Count == 0 && strays.Count == 0 && readBack && Time.captureFramerate == priorCapture,
-                    new JObject { ["errors"] = errors, ["strays"] = strays, ["readback"] = readback },
-                    "Read back after cleanup: the hostile is live at home (within 0.5 m) with its hit points and no damage, the caster is home, every owned summon is destroyed, no stray of a subject's own blueprint was found after any cell or at the end, and the capture framerate is restored.");
+                Sprint25Check("s5-flyers-owned-state-restored", errors.Count == 0 && ledger.Holds && readBack && Time.captureFramerate == priorCapture,
+                    new JObject { ["errors"] = errors, ["summonLedger"] = summons, ["readback"] = readback },
+                    "Read back after cleanup: the hostile is live at home (within 0.5 m) with its hit points and no damage, the caster is home, every owned summon is destroyed, every summon the phase owns or can attribute to its caster is retired after each cell and at the end with none surviving, none is ambiguous, and another summoner's summons are left alone, and the capture framerate is restored.");
                 record["restoreErrors"] = errors;
                 RuntimeTestResultWriter.WriteAtomic(Path.Combine(_request.EvidenceDirectory, phase + ".json"), record.ToString(Formatting.Indented));
             }
@@ -196,22 +194,6 @@ namespace KingmakerGunslinger.RuntimeTesting
                 new JObject { ["tips"] = tips.Count, ["anchor"] = row["anchor"], ["moved"] = moved, ["completeSamples"] = complete, ["moveArrival"] = row["moveArrival"], ["returnArrival"] = row["returnArrival"],
                     ["turnDegrees"] = row["turnDegrees"], ["attackActed"] = row["attackActed"], ["attackResult"] = row["attackResult"], ["attackClips"] = row["attackClips"] },
                 "The published summon finishes its native appearance and, from fixed cameras, records idle, a 5 m move and the return each arriving within 0.75 m of its destination, a turn of more than 45 degrees and an attack on the hostile that acted (its command result is recorded, not required), with every Unity frame of all five windows carrying every tip in all three frames from the enabled body.");
-        }
-
-        // The unit blueprint a subject's cast creates (as S7NaturalSummon expects it).
-        private static string S5FlyerUnitName(string key)
-        {
-            SummonVariantSpec variant = ExpandedSummoningOwnTierVariant(key, SummonMultiplicity.One);
-            return ExpandedSummoningInternalName(ExpandedSummoningIdentityCatalog.UnitSymbol(variant.Creature));
-        }
-
-        private static void S5FlyerRetireStrays(ExpandedSummoningCorrectionFixture fixture, HashSet<UnitEntityData> unitsBefore, List<UnitEntityData> owned,
-            HashSet<string> subjectUnits, JArray strays)
-        {
-            UnitEntityData[] found = Game.Instance.State.Units.Where(value => value != null && !value.Destroyed && !unitsBefore.Contains(value) &&
-                !owned.Contains(value) && value.Blueprint != null && subjectUnits.Contains(value.Blueprint.name)).ToArray();
-            foreach (UnitEntityData stray in found) strays.Add(stray.Blueprint.name);
-            if (found.Length > 0) DisposeExpandedSummoningUnits(fixture.Created, found);
         }
 
         // For each bone whose name contains a token: the vertices weighted wholly

@@ -1491,6 +1491,8 @@
     <Compile Include="RuntimeTesting\RuntimeTestRequest.cs" />
     <Compile Include="RuntimeTesting\RuntimeTestResult.cs" />
     <Compile Include="RuntimeTesting\RuntimeTestRunner.cs" />
+    <Compile Include="RuntimeTesting\RuntimeTestRunner.TabletopS5SummonLedger.cs" />
+    <Compile Include="RuntimeTesting\TabletopS5SummonOwnershipPolicy.cs" />
     <Compile Include="RuntimeTesting\BoundaryObservationPolicy.cs" />
     <Compile Include="RuntimeTesting\ExpandedSummoningNativeProfilePolicy.cs" />
     <Compile Include="RuntimeTesting\Sprint7ObserverPolicy.cs" />
