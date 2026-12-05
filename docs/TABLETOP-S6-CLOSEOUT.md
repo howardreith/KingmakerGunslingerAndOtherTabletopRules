@@ -12,9 +12,10 @@ recommendation: the release players received, v0.0.203, qualified under VER-03 i
 
 | Group | Records | Closed for their recorded scope | Remaining |
 |---|---|---|---|
-| Original epic records | 50 | VER03_CLOSED_COUNT | VER03_REMAINING_COUNT |
+| Original epic records | 50 | 45 (VER-03 included, on acceptance of the Sprint 6 packet) | 5 (REP-05, REP-06, LIM-02, VIS-09, VER-02) |
 | Additive findings (NEW-01–12) | 12 | 5 (NEW-01, 02, 03, 06, 12) | 7 (NEW-04, 05, 07, 08, 09, 10, 11) |
 | DEF-02 buff identities (BUFF-01–22) | 22 | 22 | 0 (per-identity evidence limits retained) |
+| **All** | **84** | **72** | **12** |
 
 "Closed" means a released repair, corrected diagnostic, demonstrated invariant, intentional
 policy, accepted limitation or owner-accepted presentation, each for the scope its record
@@ -83,7 +84,7 @@ Each closed record keeps its evidence limits and its own reopening condition in 
 | INT-06, INT-07, INT-09 | Accepted prerequisite, documentation, reconciliation | PRs #235, #176, #234 |
 | VIS-01–VIS-06 | Owner-accepted presentation | Sprint 7, v0.0.198 |
 | VIS-07, VIS-08, VIS-10 | Released repairs and retained presentation, owner-accepted | Sprint 5, PR #262, v0.0.203 |
-| VER-03 | VER03_DISPOSITION | Sprint 6 PR 1 |
+| VER-03 | Qualified for the selected matrix on published v0.0.203: Q1–Q8 pass, cost comparison conclusive. Residual: managed-heap growth inside its limit but above every baseline launch | Sprint 6 PR 1, [#264](https://github.com/howardreith/KingmakerGunslingerAndOtherTabletopRules/pull/264); [qualification record](TABLETOP-S6-QUALIFICATION.md#6-results) |
 | NEW-01, NEW-02, NEW-03 | Released repairs | PRs #165, #169, #170 |
 | NEW-06 | Selected real-route observations complete | PRs #171, #236, #237 |
 | BUFF-01–BUFF-22 | Released repairs (effect links) | PRs #164, #169; v0.0.191, v0.0.192. Each identity keeps its mode, expiry and save limits in the register's child table; no identity has an open defect. |
@@ -93,7 +94,9 @@ Each closed record keeps its evidence limits and its own reopening condition in 
 - **v0.0.198 published-byte smoke (historical):** still unexecuted. It is a publication check of
   that release and stays recorded as such. Players now receive v0.0.203; the Sprint 6 release
   smoke below does not stand in for it.
-- **v0.0.203 release smoke (new):** SMOKE_RESULT
+- **v0.0.203 release smoke (new):** the pinned `alone.json` session ran on the public ZIP
+  `159de9a0…` under UMM 0.31.1 in a disposable copy: 11 of 11 launches passed and restoration was verified
+  (session `20261205T172600Z-umm-0.31.1-alone`). It checks v0.0.203 only.
 
 ## 5. Register changes in this PR
 
