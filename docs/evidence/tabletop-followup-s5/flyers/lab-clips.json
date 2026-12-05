@@ -2,201 +2,201 @@
   "s5f-dire-bat-attack": {
     "frames": 36,
     "seconds": 2.4,
-    "sha256": "6c24af3d83d5d7c9774fbc6854667656b85aa40dd37451ad1587f8f39b0091f6"
+    "sha256": "5fef9002883965bcd7b633898b8ae022fe4734cb975a5589b07166751cd189c0"
   },
   "s5f-dire-bat-idle": {
     "frames": 30,
     "seconds": 2.0,
-    "sha256": "374eda1c1999a0c325f8717e5733e4ccbefedc25044884b9751cd1be0908d67d"
+    "sha256": "06f5bbe83ae1408ada44dad2c3621c7e7a3decc1b5a31963247e0905f55504b4"
   },
   "s5f-dire-bat-move": {
     "frames": 33,
     "seconds": 2.2,
-    "sha256": "41353e7b5c4efb7d646b1ee83bc940c505ea3a64f4386543d9bea760f360ac70"
+    "sha256": "7ddf09e5b987660b55fd7a725de5fcf763463b8f43dbcd00329192518a88e44f"
   },
   "s5f-dire-bat-return": {
     "frames": 34,
     "seconds": 2.27,
-    "sha256": "7dc280fe1ab4b1acdeeb503ca02dc3c5cbe671052398f8a28163ec0809194967"
+    "sha256": "d355b4aa90e631e7b54cba917ca33e5d29d889b24adacdc5e2925ce756133c54"
   },
   "s5f-dire-bat-turn": {
     "frames": 24,
     "seconds": 1.6,
-    "sha256": "a7d879b005df6af594fa518a935747a1d2337829ae65573d23d70d90b84fdd65"
+    "sha256": "1fd3b1f3a89bf535a10dc33728b5c3fa662bde1fd5a7382efdc2f6f67ba6defb"
   },
   "s5f-fire-beetle-attack": {
     "frames": 37,
     "seconds": 2.47,
-    "sha256": "88a3f6c99b632dc9874d0ad15b575d43be171614c0d2bf9b05936dacfe362a23"
+    "sha256": "ebf943e51e8b4dd165f43adf1da5fa877a527ae5b8af42e3cb7cab3d0f43d674"
   },
   "s5f-fire-beetle-idle": {
     "frames": 30,
     "seconds": 2.0,
-    "sha256": "de4ec1bbc56661f9de1da1980cd78fa21370cccf805432ceca072c1a0c4f3410"
+    "sha256": "388107a501171d928c9bc1a575ac2ef7325c1032bea886cd23f93d20dc97f485"
   },
   "s5f-fire-beetle-move": {
     "frames": 37,
     "seconds": 2.47,
-    "sha256": "6f24494111cff2ff91e06a217644b89b52bf10e0c0d8b56ce514877669128df0"
+    "sha256": "acc05494cd1a9a2c5a0b65cecddb825c77ec5ebd8945900d5f9dbb907b584f75"
   },
   "s5f-fire-beetle-return": {
     "frames": 38,
     "seconds": 2.53,
-    "sha256": "88b7b6034e0172ecc43512d0f104b17a8c007005c3450afd574ad14e54980805"
+    "sha256": "c17b5940d2df48220d35d85b86fcbc9073cca9a02b82674ccc567517a00f6936"
   },
   "s5f-fire-beetle-turn": {
     "frames": 25,
     "seconds": 1.67,
-    "sha256": "44b3168b3b70a492401707bed87fce4227732790f664b4d9ae7da0bb374244cf"
+    "sha256": "3d1ecdb0e5cd2b57300396920677a313143594f2acb75454e05146cc509aaa66"
   },
   "s5f-griffon-attack": {
     "frames": 95,
     "seconds": 6.33,
-    "sha256": "124084e21e05e7e2764cef34e70a4e6645df7016289842bc89f7031cd46f367f"
+    "sha256": "ee7d2c0cdfe572b2fd13c2e680e36d1b2974b4c5e9eeaabe997f6a22535e9ef4"
   },
   "s5f-griffon-idle": {
     "frames": 30,
     "seconds": 2.0,
-    "sha256": "ee99ceddbc752f7bcbe465a17f1ccd4e6342e6333e91b9a402c091159591782a"
+    "sha256": "c1d5ac9884b496aa7a06d215f3dff0bbaa036cae9dd8e20d62c590a60bac3de6"
   },
   "s5f-griffon-move": {
     "frames": 27,
     "seconds": 1.8,
-    "sha256": "e0f31cabe0f44ceb3e8919b66642332ea777da37b1c22d17232c579d418210a1"
+    "sha256": "4b060ec7bd6cc34b41d2446160488fe590144099fa76678789bb2be63de90721"
   },
   "s5f-griffon-return": {
     "frames": 28,
     "seconds": 1.87,
-    "sha256": "c3788dc950a493c02d8d9e1d80a718c9e49a5df2cbe1a1d5db2b25c0c8a172df"
+    "sha256": "91a97ab7400f65245c1af6391a20147c93c02f248f6d8da04d32fa0d65f624a2"
   },
   "s5f-griffon-turn": {
     "frames": 23,
     "seconds": 1.53,
-    "sha256": "e50a216401f61d70df7fa563fd454ffe0b676585af8a08b831fe1899ba001a64"
+    "sha256": "f799ce6b665ad28243344b790772235eb549c7d5d9aa17dc5460612b61781416"
   },
   "s5f-kyton-chain-devil-attack": {
     "frames": 100,
     "seconds": 6.67,
-    "sha256": "4e932faf07b02cb81469b21ce429a7a0bac394b811f3d039cb139657a1115f79"
+    "sha256": "086e2d18f264b2e6d4f1c0494a6af8460146bd6ff1a152097cc40d8e41f5d26a"
   },
   "s5f-kyton-chain-devil-idle": {
     "frames": 30,
     "seconds": 2.0,
-    "sha256": "7e1c8901905dd8ba126f75a65fa7f1fa9d3ba26212aa326d7dea7c589bfcb5ba"
+    "sha256": "50c551165d3245a3b973dae804a0347bc1c8bd8aac93d4611231ba06d676a9a3"
   },
   "s5f-kyton-chain-devil-move": {
     "frames": 38,
     "seconds": 2.53,
-    "sha256": "60577026c55a827f91211d762260da495e6ca0ceffae1affba44331dae009f58"
+    "sha256": "86f64237516a8255a3ad01f9be872b39885f3628a2d84ca4bacd26376ab39eac"
   },
   "s5f-kyton-chain-devil-return": {
     "frames": 39,
     "seconds": 2.6,
-    "sha256": "07f2702763f819fe103ba465626b5203dafe3419768b7e68e91e11444c8ec229"
+    "sha256": "915e09b6209b2040b153c7be4788ece6248d4318b790327e44070d6e4dcf886a"
   },
   "s5f-kyton-chain-devil-turn": {
     "frames": 26,
     "seconds": 1.73,
-    "sha256": "c5389e6b12f88291414226bcc898688b8eef02d25aa78107303ece5c9cd8e16f"
+    "sha256": "788be1ff3c936d6119cd2f67efd4f52bc8f621b567fba79a29d75c0b66e434c1"
   },
   "s5f-nalfeshnee-attack": {
     "frames": 93,
     "seconds": 6.2,
-    "sha256": "87aba3cdcbfa970e4273be3f46124f2c7c946a59f09dda6c0a81b21a2395c26c"
+    "sha256": "ab2254b074539bcc137b32e6ef0b63f60284abf0ce521675c387c75f21e40784"
   },
   "s5f-nalfeshnee-idle": {
     "frames": 30,
     "seconds": 2.0,
-    "sha256": "6cbe6766529a0506d4a243680a1e3cdf344cef3f829cc776e1386cb4c6b640b9"
+    "sha256": "027d81ed1a958320ce8d1c572bb21b8de93b0b30608a6fb5199a51efd5af8854"
   },
   "s5f-nalfeshnee-move": {
     "frames": 33,
     "seconds": 2.2,
-    "sha256": "721aced476591ebaed4baf79de1bce50c4e09aef8a86a0c141c4f193e23f9247"
+    "sha256": "62dc6e83cd39de18e5506d3807c27db8e35b69d8f919ee09dcb85dcc40d69f3f"
   },
   "s5f-nalfeshnee-return": {
-    "frames": 33,
-    "seconds": 2.2,
-    "sha256": "f66f0f02420a6b578b2f0cf7007452dd86e34d07d227a3b95961c77ff1ff808c"
+    "frames": 34,
+    "seconds": 2.27,
+    "sha256": "c543b79223eb5355994da1e2adbb02f52920513eec27bd6696f9f1d6b00269d0"
   },
   "s5f-nalfeshnee-turn": {
     "frames": 24,
     "seconds": 1.6,
-    "sha256": "448f4ff4c305a284b35774bad72feb4d8d4252ad03489b5e9fa63c00bd273ea5"
+    "sha256": "02347145dba569873667e5fe4e7ae32421176a1fc3c6bb1f2cf6aeb42666c45a"
   },
   "s5f-pteranodon-attack": {
     "frames": 32,
     "seconds": 2.13,
-    "sha256": "6001670b736d77aeda98c5d74d9fc8a2111d0c8c012dc59a29d46058ad8fea7c"
+    "sha256": "dc3be467ebe93ae7779c6d0832722273910de5106608e55d2463d91d2be25994"
   },
   "s5f-pteranodon-idle": {
     "frames": 30,
     "seconds": 2.0,
-    "sha256": "b835c558e7bba39e4ea6edb73068baf444895c144106493baed99c8b9eab6029"
+    "sha256": "2f96e5a6f556ecce81a5170c61c2f309a1e6180db8fb743376af7137a4835c48"
   },
   "s5f-pteranodon-move": {
     "frames": 30,
     "seconds": 2.0,
-    "sha256": "b23bba876e44ae670f6d30b3fd567fd1322e98df303ebd818ee5c5f86ff8be9e"
+    "sha256": "bccb83cfb9ad8fa92623d3e72c0ef6718d29d48bc6dd0ff1f035a311b50a6fb1"
   },
   "s5f-pteranodon-return": {
-    "frames": 31,
-    "seconds": 2.07,
-    "sha256": "8414148f72fb7afb9b53c2448fa8540c52e01898b2f635c75aa007e5bab1ead2"
+    "frames": 30,
+    "seconds": 2.0,
+    "sha256": "35fa8a8e7c425dfffe3092abc481788b173b35b9f49f952065a2194bbae4222f"
   },
   "s5f-pteranodon-turn": {
     "frames": 23,
     "seconds": 1.53,
-    "sha256": "698aedcaf2617e3db90ba69a565c12bb18c3850c48603e32088dcbc346e05107"
+    "sha256": "d05012fb3ea124b584f9d23b836e0e03d32b19f65c662109f9f42a61509f1afa"
   },
   "s5f-stirge-attack": {
     "frames": 16,
     "seconds": 1.07,
-    "sha256": "294e28010b2fab7f33f341216d8f3eca97930a2885cc8519227b28b1a09444a8"
+    "sha256": "3fba9d161e92a367e027298d58ec9b52a9827026d02c7af72129065a12065a10"
   },
   "s5f-stirge-idle": {
     "frames": 30,
     "seconds": 2.0,
-    "sha256": "67f78d62a6144c1158f3477a87d9f737603ba7e8eaba7d37e888d28edd43571b"
+    "sha256": "8341038571951ccc9d95cd347cc8cee1de125e31a4ea52bfb77970a1d673d3a4"
   },
   "s5f-stirge-move": {
     "frames": 33,
     "seconds": 2.2,
-    "sha256": "801a65597484d05d1cea9e9a1ddc748bbfe93c13e6666a65add3831c1f88d591"
+    "sha256": "7c2db8caa3915ae5275c8ab3666be0fac450ce2d00cc72ec6d0f47c41c2d5eca"
   },
   "s5f-stirge-return": {
     "frames": 34,
     "seconds": 2.27,
-    "sha256": "e43ba7e012c355f9a6af704bda58a3f51dfe22e80a863f371953d0d712109b5b"
+    "sha256": "eedd045b496a2e8883ac1f719d891a4d48b2419411fc5bb15862e75b41c82fc2"
   },
   "s5f-stirge-turn": {
     "frames": 24,
     "seconds": 1.6,
-    "sha256": "43f03aa96c9d6d0e419454f5283b8a6db8ad18e463599cca8518231514bb5f42"
+    "sha256": "32aaed52d453d4b3fb9e23bbd912267dec8563c7216e1cbeec4dd54987e142ab"
   },
   "s5f-vrock-attack": {
     "frames": 101,
     "seconds": 6.73,
-    "sha256": "621c893f23cd8cbb7c796ea26b335cb9b3da514ae2a1fa3c4820946bcdb0f5f8"
+    "sha256": "41c18e7e91b4d4baa9498797b50af1b8b6ae84f9418e2fd662ff881adea9f211"
   },
   "s5f-vrock-idle": {
     "frames": 30,
     "seconds": 2.0,
-    "sha256": "61b1b1895b8db01d04a45017b23176e5bd2588c6778b00487f89c63d03310c11"
+    "sha256": "27eb338c40689f3d588aadea6a68f26914f31c86d3c0535582d8f1b70dd6476f"
   },
   "s5f-vrock-move": {
     "frames": 30,
     "seconds": 2.0,
-    "sha256": "2eebcd32de8757a2067a084a288a2a7496451e9b5d95fe525943ab829790c2fd"
+    "sha256": "ea3d3454980bf5e3d24191fadc409884b14a16805148b5983b8431028002d7c6"
   },
   "s5f-vrock-return": {
     "frames": 31,
     "seconds": 2.07,
-    "sha256": "2e2c1157260f06107e4f158a76aaf62f81c493c3d398462b8444e8103aaf426a"
+    "sha256": "0b4425b112c3b6acbb672b6bc5b7311a8c1347ae6df9bcdbad1aeb703d5e6bb4"
   },
   "s5f-vrock-turn": {
     "frames": 23,
     "seconds": 1.53,
-    "sha256": "8875904c173b7c76b7d74d54e4e897f13070f79d6fc707a03cbfeaf59a1955c3"
+    "sha256": "10fbe175178a53c23ff2ebd167a016785e56dabea510e25b07b6f512f332d014"
   }
 }

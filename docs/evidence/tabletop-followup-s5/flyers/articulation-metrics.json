@@ -11,7 +11,7 @@
       1.45
     ],
     "moveArrival": 0.299292058,
-    "returnArrival": 0.166328758,
+    "returnArrival": 0.1635851,
     "attackResult": "Interrupt",
     "attackClips": [
       "Bite_Attack",
@@ -49,7 +49,7 @@
             0.0
           ]
         },
-        "captureMsPerSample": 29.78
+        "captureMsPerSample": 31.87
       },
       {
         "name": "s5f-vrock-move",
@@ -81,7 +81,7 @@
             0.0
           ]
         },
-        "captureMsPerSample": 30.7
+        "captureMsPerSample": 32.93
       },
       {
         "name": "s5f-vrock-turn",
@@ -90,19 +90,19 @@
         "problems": [],
         "gameSeconds": 1.452,
         "root": {
-          "span": 0.456,
-          "path": 1.423,
+          "span": 0.458,
+          "path": 1.429,
           "tipSpans": [
-            0.456,
-            0.428
+            0.458,
+            0.43
           ]
         },
         "anchor": {
-          "span": 0.835,
-          "path": 2.002,
+          "span": 0.846,
+          "path": 2.016,
           "tipSpans": [
-            0.755,
-            0.835
+            0.766,
+            0.846
           ]
         },
         "own": {
@@ -113,7 +113,7 @@
             0.0
           ]
         },
-        "captureMsPerSample": 28.44
+        "captureMsPerSample": 29.11
       },
       {
         "name": "s5f-vrock-return",
@@ -122,19 +122,19 @@
         "problems": [],
         "gameSeconds": 1.98,
         "root": {
-          "span": 0.443,
-          "path": 1.99,
+          "span": 0.438,
+          "path": 1.997,
           "tipSpans": [
-            0.443,
-            0.404
+            0.438,
+            0.407
           ]
         },
         "anchor": {
-          "span": 0.795,
-          "path": 2.897,
+          "span": 0.804,
+          "path": 2.911,
           "tipSpans": [
-            0.729,
-            0.795
+            0.738,
+            0.804
           ]
         },
         "own": {
@@ -145,7 +145,7 @@
             0.0
           ]
         },
-        "captureMsPerSample": 30.57
+        "captureMsPerSample": 27.85
       },
       {
         "name": "s5f-vrock-attack",
@@ -181,7 +181,7 @@
             0.0
           ]
         },
-        "captureMsPerSample": 28.38
+        "captureMsPerSample": 28.87
       }
     ]
   },
@@ -199,7 +199,7 @@
       1.0
     ],
     "moveArrival": 0.297890246,
-    "returnArrival": 0.1639928,
+    "returnArrival": 0.171393052,
     "attackResult": "Success",
     "attackClips": [
       "Attack_01_1",
@@ -242,7 +242,7 @@
             0.0
           ]
         },
-        "captureMsPerSample": 30.4
+        "captureMsPerSample": 31.12
       },
       {
         "name": "s5f-kyton-chain-devil-move",
@@ -280,32 +280,32 @@
             0.0
           ]
         },
-        "captureMsPerSample": 29.53
+        "captureMsPerSample": 29.68
       },
       {
         "name": "s5f-kyton-chain-devil-turn",
-        "frames": 51,
+        "frames": 52,
         "clips": [],
         "problems": [],
-        "gameSeconds": 1.65,
+        "gameSeconds": 1.683,
         "root": {
-          "span": 1.138,
-          "path": 2.143,
+          "span": 1.144,
+          "path": 2.117,
           "tipSpans": [
-            0.465,
-            1.138,
-            0.969,
-            0.404
+            0.468,
+            1.144,
+            0.95,
+            0.407
           ]
         },
         "anchor": {
           "span": 1.192,
-          "path": 2.021,
+          "path": 1.993,
           "tipSpans": [
-            0.435,
+            0.438,
             1.192,
-            0.995,
-            0.341
+            0.976,
+            0.344
           ]
         },
         "own": {
@@ -318,32 +318,32 @@
             0.0
           ]
         },
-        "captureMsPerSample": 29.69
+        "captureMsPerSample": 28.98
       },
       {
         "name": "s5f-kyton-chain-devil-return",
-        "frames": 78,
+        "frames": 77,
         "clips": [],
         "problems": [],
-        "gameSeconds": 2.541,
+        "gameSeconds": 2.508,
         "root": {
-          "span": 1.035,
-          "path": 2.558,
+          "span": 1.028,
+          "path": 2.574,
           "tipSpans": [
-            0.434,
-            1.035,
-            0.957,
-            0.429
+            0.43,
+            1.028,
+            0.967,
+            0.434
           ]
         },
         "anchor": {
-          "span": 1.049,
-          "path": 2.316,
+          "span": 1.047,
+          "path": 2.332,
           "tipSpans": [
-            0.396,
-            1.049,
-            0.988,
-            0.386
+            0.394,
+            1.047,
+            0.998,
+            0.388
           ]
         },
         "own": {
@@ -356,7 +356,7 @@
             0.0
           ]
         },
-        "captureMsPerSample": 29.1
+        "captureMsPerSample": 29.18
       },
       {
         "name": "s5f-kyton-chain-devil-attack",
@@ -368,36 +368,36 @@
         "problems": [],
         "gameSeconds": 6.567,
         "root": {
-          "span": 3.018,
-          "path": 6.063,
+          "span": 3.029,
+          "path": 6.065,
           "tipSpans": [
             1.881,
-            3.018,
-            2.803,
+            3.029,
+            2.813,
             1.596
           ]
         },
         "anchor": {
-          "span": 3.31,
-          "path": 4.599,
+          "span": 3.321,
+          "path": 4.601,
           "tipSpans": [
             0.925,
-            3.31,
-            2.8,
+            3.321,
+            2.811,
             1.026
           ]
         },
         "own": {
-          "span": 4.108,
-          "path": 0.802,
+          "span": 4.118,
+          "path": 0.804,
           "tipSpans": [
             0.0,
-            4.108,
-            3.839,
+            4.118,
+            3.849,
             0.0
           ]
         },
-        "captureMsPerSample": 29.16
+        "captureMsPerSample": 29.75
       }
     ]
   },
@@ -412,8 +412,8 @@
       2.1,
       2.1
     ],
-    "moveArrival": 0.299204975,
-    "returnArrival": 0.168245658,
+    "moveArrival": 0.29757002,
+    "returnArrival": 0.163340837,
     "attackResult": "Success",
     "attackClips": [
       "Bite_Attack",
@@ -451,28 +451,28 @@
             0.0
           ]
         },
-        "captureMsPerSample": 27.58
+        "captureMsPerSample": 27.77
       },
       {
         "name": "s5f-nalfeshnee-move",
-        "frames": 65,
+        "frames": 66,
         "clips": [],
         "problems": [],
-        "gameSeconds": 2.112,
+        "gameSeconds": 2.145,
         "root": {
-          "span": 0.606,
-          "path": 2.356,
+          "span": 0.604,
+          "path": 2.336,
           "tipSpans": [
-            0.606,
-            0.56
+            0.604,
+            0.559
           ]
         },
         "anchor": {
-          "span": 0.893,
-          "path": 2.492,
+          "span": 0.895,
+          "path": 2.473,
           "tipSpans": [
-            0.787,
-            0.893
+            0.786,
+            0.895
           ]
         },
         "own": {
@@ -483,7 +483,7 @@
             0.0
           ]
         },
-        "captureMsPerSample": 31.22
+        "captureMsPerSample": 30.59
       },
       {
         "name": "s5f-nalfeshnee-turn",
@@ -515,28 +515,28 @@
             0.0
           ]
         },
-        "captureMsPerSample": 26.83
+        "captureMsPerSample": 27.43
       },
       {
         "name": "s5f-nalfeshnee-return",
-        "frames": 66,
+        "frames": 67,
         "clips": [],
         "problems": [],
-        "gameSeconds": 2.145,
+        "gameSeconds": 2.178,
         "root": {
-          "span": 0.601,
-          "path": 2.465,
+          "span": 0.596,
+          "path": 2.44,
           "tipSpans": [
-            0.601,
-            0.585
+            0.596,
+            0.583
           ]
         },
         "anchor": {
-          "span": 0.935,
-          "path": 2.577,
+          "span": 0.937,
+          "path": 2.557,
           "tipSpans": [
-            0.768,
-            0.935
+            0.764,
+            0.937
           ]
         },
         "own": {
@@ -547,7 +547,7 @@
             0.0
           ]
         },
-        "captureMsPerSample": 29.39
+        "captureMsPerSample": 30.52
       },
       {
         "name": "s5f-nalfeshnee-attack",
@@ -583,7 +583,7 @@
             0.0
           ]
         },
-        "captureMsPerSample": 27.85
+        "captureMsPerSample": 27.86
       }
     ]
   },
@@ -612,8 +612,8 @@
       0.82,
       0.82
     ],
-    "moveArrival": 0.2976229,
-    "returnArrival": 0.167755157,
+    "moveArrival": 0.299292058,
+    "returnArrival": 0.170888,
     "attackResult": "Success",
     "attackClips": [
       "BiteAttack"
@@ -691,7 +691,7 @@
             0.0
           ]
         },
-        "captureMsPerSample": 27.08
+        "captureMsPerSample": 27.62
       },
       {
         "name": "s5f-pteranodon-move",
@@ -700,46 +700,194 @@
         "problems": [],
         "gameSeconds": 1.947,
         "root": {
-          "span": 0.336,
-          "path": 1.33,
+          "span": 0.341,
+          "path": 1.346,
           "tipSpans": [
-            0.289,
-            0.336,
-            0.296,
-            0.251,
-            0.23,
+            0.287,
+            0.341,
+            0.292,
+            0.256,
+            0.231,
             0.208,
-            0.306,
-            0.315,
-            0.257,
             0.31,
-            0.273,
-            0.276,
-            0.239,
-            0.209,
-            0.298,
-            0.298
+            0.318,
+            0.256,
+            0.318,
+            0.269,
+            0.278,
+            0.246,
+            0.21,
+            0.306,
+            0.303
           ]
         },
         "anchor": {
-          "span": 0.19,
-          "path": 0.762,
+          "span": 0.206,
+          "path": 0.77,
           "tipSpans": [
-            0.175,
-            0.184,
-            0.128,
+            0.18,
+            0.199,
+            0.131,
             0.084,
+            0.085,
+            0.058,
+            0.071,
+            0.151,
+            0.164,
+            0.206,
+            0.13,
+            0.084,
+            0.081,
+            0.059,
+            0.155,
+            0.079
+          ]
+        },
+        "own": {
+          "span": 0.0,
+          "path": 0.0,
+          "tipSpans": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "captureMsPerSample": 30.63
+      },
+      {
+        "name": "s5f-pteranodon-turn",
+        "frames": 45,
+        "clips": [],
+        "problems": [],
+        "gameSeconds": 1.452,
+        "root": {
+          "span": 0.367,
+          "path": 0.877,
+          "tipSpans": [
+            0.303,
+            0.316,
+            0.314,
+            0.264,
+            0.269,
+            0.225,
+            0.367,
+            0.355,
+            0.251,
+            0.296,
+            0.238,
+            0.305,
+            0.27,
+            0.227,
+            0.314,
+            0.358
+          ]
+        },
+        "anchor": {
+          "span": 0.198,
+          "path": 0.469,
+          "tipSpans": [
+            0.193,
+            0.195,
+            0.144,
+            0.095,
+            0.098,
+            0.064,
+            0.061,
+            0.13,
+            0.176,
+            0.198,
+            0.136,
+            0.09,
+            0.093,
+            0.065,
+            0.135,
+            0.069
+          ]
+        },
+        "own": {
+          "span": 0.0,
+          "path": 0.0,
+          "tipSpans": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "captureMsPerSample": 27.8
+      },
+      {
+        "name": "s5f-pteranodon-return",
+        "frames": 60,
+        "clips": [],
+        "problems": [],
+        "gameSeconds": 1.947,
+        "root": {
+          "span": 0.335,
+          "path": 1.344,
+          "tipSpans": [
+            0.289,
+            0.335,
+            0.298,
+            0.248,
+            0.231,
+            0.209,
+            0.309,
+            0.318,
+            0.26,
+            0.318,
+            0.268,
+            0.273,
+            0.243,
+            0.211,
+            0.297,
+            0.296
+          ]
+        },
+        "anchor": {
+          "span": 0.197,
+          "path": 0.775,
+          "tipSpans": [
+            0.164,
+            0.188,
+            0.132,
+            0.085,
+            0.086,
+            0.058,
+            0.065,
+            0.135,
+            0.153,
+            0.197,
+            0.139,
+            0.086,
             0.083,
             0.059,
-            0.065,
-            0.134,
-            0.164,
-            0.19,
-            0.134,
-            0.084,
-            0.08,
-            0.06,
-            0.139,
+            0.14,
             0.073
           ]
         },
@@ -765,155 +913,7 @@
             0.0
           ]
         },
-        "captureMsPerSample": 31.78
-      },
-      {
-        "name": "s5f-pteranodon-turn",
-        "frames": 46,
-        "clips": [],
-        "problems": [],
-        "gameSeconds": 1.485,
-        "root": {
-          "span": 0.367,
-          "path": 0.871,
-          "tipSpans": [
-            0.306,
-            0.314,
-            0.309,
-            0.264,
-            0.27,
-            0.225,
-            0.367,
-            0.358,
-            0.248,
-            0.295,
-            0.236,
-            0.308,
-            0.271,
-            0.227,
-            0.313,
-            0.355
-          ]
-        },
-        "anchor": {
-          "span": 0.212,
-          "path": 0.469,
-          "tipSpans": [
-            0.191,
-            0.204,
-            0.143,
-            0.09,
-            0.096,
-            0.064,
-            0.068,
-            0.146,
-            0.173,
-            0.212,
-            0.136,
-            0.085,
-            0.092,
-            0.065,
-            0.151,
-            0.075
-          ]
-        },
-        "own": {
-          "span": 0.0,
-          "path": 0.0,
-          "tipSpans": [
-            0.0,
-            0.0,
-            0.0,
-            0.0,
-            0.0,
-            0.0,
-            0.0,
-            0.0,
-            0.0,
-            0.0,
-            0.0,
-            0.0,
-            0.0,
-            0.0,
-            0.0,
-            0.0
-          ]
-        },
-        "captureMsPerSample": 26.78
-      },
-      {
-        "name": "s5f-pteranodon-return",
-        "frames": 61,
-        "clips": [],
-        "problems": [],
-        "gameSeconds": 1.98,
-        "root": {
-          "span": 0.339,
-          "path": 1.343,
-          "tipSpans": [
-            0.285,
-            0.339,
-            0.295,
-            0.248,
-            0.23,
-            0.211,
-            0.313,
-            0.322,
-            0.259,
-            0.331,
-            0.268,
-            0.278,
-            0.245,
-            0.212,
-            0.298,
-            0.296
-          ]
-        },
-        "anchor": {
-          "span": 0.213,
-          "path": 0.785,
-          "tipSpans": [
-            0.168,
-            0.205,
-            0.129,
-            0.088,
-            0.088,
-            0.057,
-            0.072,
-            0.152,
-            0.153,
-            0.213,
-            0.138,
-            0.088,
-            0.085,
-            0.058,
-            0.157,
-            0.08
-          ]
-        },
-        "own": {
-          "span": 0.0,
-          "path": 0.0,
-          "tipSpans": [
-            0.0,
-            0.0,
-            0.0,
-            0.0,
-            0.0,
-            0.0,
-            0.0,
-            0.0,
-            0.0,
-            0.0,
-            0.0,
-            0.0,
-            0.0,
-            0.0,
-            0.0,
-            0.0
-          ]
-        },
-        "captureMsPerSample": 30.79
+        "captureMsPerSample": 31.95
       },
       {
         "name": "s5f-pteranodon-attack",
@@ -989,7 +989,7 @@
             0.0
           ]
         },
-        "captureMsPerSample": 27.51
+        "captureMsPerSample": 28.27
       }
     ]
   },
@@ -1018,8 +1018,8 @@
       1.0,
       1.0
     ],
-    "moveArrival": 0.298056662,
-    "returnArrival": 0.164823875,
+    "moveArrival": 0.299204975,
+    "returnArrival": 0.164383754,
     "attackResult": "Success",
     "attackClips": [
       "BiteAttack"
@@ -1033,24 +1033,24 @@
         "gameSeconds": 1.947,
         "root": {
           "span": 0.051,
-          "path": 0.093,
+          "path": 0.092,
           "tipSpans": [
             0.051,
             0.049,
-            0.046,
+            0.047,
             0.04,
             0.04,
-            0.035,
+            0.036,
             0.039,
             0.046,
             0.035,
-            0.034,
+            0.033,
             0.033,
             0.03,
             0.03,
             0.035,
             0.034,
-            0.043
+            0.044
           ]
         },
         "anchor": {
@@ -1061,10 +1061,10 @@
             0.019,
             0.016,
             0.01,
-            0.01,
+            0.011,
             0.0,
             0.003,
-            0.012,
+            0.013,
             0.021,
             0.018,
             0.016,
@@ -1097,56 +1097,56 @@
             0.0
           ]
         },
-        "captureMsPerSample": 30.83
+        "captureMsPerSample": 31.13
       },
       {
         "name": "s5f-dire-bat-move",
-        "frames": 66,
+        "frames": 65,
         "clips": [],
         "problems": [],
-        "gameSeconds": 2.145,
+        "gameSeconds": 2.112,
         "root": {
-          "span": 0.407,
-          "path": 1.486,
+          "span": 0.406,
+          "path": 1.496,
           "tipSpans": [
-            0.345,
-            0.359,
-            0.377,
-            0.301,
-            0.273,
+            0.347,
+            0.358,
+            0.371,
+            0.303,
+            0.276,
             0.251,
-            0.407,
+            0.406,
             0.383,
-            0.31,
-            0.323,
-            0.334,
-            0.334,
-            0.29,
-            0.252,
+            0.308,
+            0.322,
+            0.336,
+            0.336,
+            0.295,
+            0.253,
             0.366,
-            0.389
+            0.388
           ]
         },
         "anchor": {
-          "span": 0.21,
-          "path": 0.838,
+          "span": 0.213,
+          "path": 0.842,
           "tipSpans": [
-            0.21,
-            0.196,
-            0.2,
-            0.104,
+            0.213,
+            0.201,
+            0.203,
+            0.101,
             0.103,
-            0.08,
-            0.085,
-            0.202,
+            0.077,
+            0.079,
+            0.198,
             0.195,
-            0.185,
             0.186,
-            0.104,
-            0.106,
-            0.083,
-            0.209,
-            0.095
+            0.189,
+            0.102,
+            0.102,
+            0.079,
+            0.204,
+            0.088
           ]
         },
         "own": {
@@ -1171,7 +1171,7 @@
             0.0
           ]
         },
-        "captureMsPerSample": 27.35
+        "captureMsPerSample": 27.91
       },
       {
         "name": "s5f-dire-bat-turn",
@@ -1180,47 +1180,47 @@
         "problems": [],
         "gameSeconds": 1.518,
         "root": {
-          "span": 0.491,
-          "path": 1.024,
+          "span": 0.484,
+          "path": 1.025,
           "tipSpans": [
-            0.378,
-            0.383,
-            0.391,
+            0.375,
+            0.382,
+            0.393,
             0.325,
-            0.335,
-            0.278,
-            0.491,
-            0.446,
-            0.302,
-            0.272,
-            0.27,
-            0.381,
             0.332,
+            0.278,
+            0.484,
+            0.439,
+            0.3,
+            0.271,
+            0.267,
+            0.378,
+            0.334,
             0.281,
-            0.392,
-            0.45
+            0.389,
+            0.457
           ]
         },
         "anchor": {
-          "span": 0.23,
-          "path": 0.531,
+          "span": 0.235,
+          "path": 0.534,
           "tipSpans": [
-            0.23,
-            0.221,
+            0.235,
+            0.224,
             0.23,
             0.118,
-            0.119,
-            0.081,
-            0.085,
-            0.196,
-            0.209,
-            0.202,
+            0.122,
+            0.079,
+            0.083,
+            0.197,
             0.213,
-            0.113,
+            0.205,
+            0.212,
             0.112,
+            0.115,
             0.081,
             0.203,
-            0.094
+            0.091
           ]
         },
         "own": {
@@ -1245,7 +1245,7 @@
             0.0
           ]
         },
-        "captureMsPerSample": 28.04
+        "captureMsPerSample": 28.3
       },
       {
         "name": "s5f-dire-bat-return",
@@ -1255,18 +1255,18 @@
         "gameSeconds": 2.178,
         "root": {
           "span": 0.41,
-          "path": 1.483,
+          "path": 1.482,
           "tipSpans": [
             0.345,
             0.36,
-            0.379,
+            0.378,
             0.297,
             0.272,
             0.252,
             0.41,
             0.387,
             0.316,
-            0.314,
+            0.315,
             0.326,
             0.332,
             0.29,
@@ -1280,18 +1280,18 @@
           "path": 0.843,
           "tipSpans": [
             0.199,
-            0.187,
+            0.186,
             0.191,
             0.105,
             0.108,
-            0.079,
+            0.08,
             0.085,
             0.202,
             0.184,
             0.176,
             0.179,
-            0.106,
             0.105,
+            0.104,
             0.082,
             0.209,
             0.095
@@ -1319,7 +1319,7 @@
             0.0
           ]
         },
-        "captureMsPerSample": 30.97
+        "captureMsPerSample": 30.33
       },
       {
         "name": "s5f-dire-bat-attack",
@@ -1395,7 +1395,7 @@
             0.0
           ]
         },
-        "captureMsPerSample": 27.89
+        "captureMsPerSample": 28.93
       }
     ]
   },
@@ -1410,8 +1410,8 @@
       0.25,
       0.25
     ],
-    "moveArrival": 0.298056662,
-    "returnArrival": 0.165181667,
+    "moveArrival": 0.299204975,
+    "returnArrival": 0.164547578,
     "attackResult": "Success",
     "attackClips": [],
     "windows": [
@@ -1445,28 +1445,28 @@
             0.0
           ]
         },
-        "captureMsPerSample": 32.07
+        "captureMsPerSample": 30.95
       },
       {
         "name": "s5f-stirge-move",
-        "frames": 66,
+        "frames": 65,
         "clips": [],
         "problems": [],
-        "gameSeconds": 2.145,
+        "gameSeconds": 2.112,
         "root": {
           "span": 0.172,
-          "path": 0.755,
+          "path": 0.753,
           "tipSpans": [
             0.172,
-            0.16
+            0.156
           ]
         },
         "anchor": {
-          "span": 0.153,
-          "path": 0.436,
+          "span": 0.15,
+          "path": 0.44,
           "tipSpans": [
-            0.153,
-            0.147
+            0.15,
+            0.145
           ]
         },
         "own": {
@@ -1477,7 +1477,7 @@
             0.0
           ]
         },
-        "captureMsPerSample": 26.41
+        "captureMsPerSample": 28.05
       },
       {
         "name": "s5f-stirge-turn",
@@ -1509,7 +1509,7 @@
             0.0
           ]
         },
-        "captureMsPerSample": 27.91
+        "captureMsPerSample": 30.45
       },
       {
         "name": "s5f-stirge-return",
@@ -1518,10 +1518,10 @@
         "problems": [],
         "gameSeconds": 2.178,
         "root": {
-          "span": 0.175,
-          "path": 0.755,
+          "span": 0.174,
+          "path": 0.754,
           "tipSpans": [
-            0.175,
+            0.174,
             0.165
           ]
         },
@@ -1541,7 +1541,7 @@
             0.0
           ]
         },
-        "captureMsPerSample": 31.36
+        "captureMsPerSample": 32.3
       },
       {
         "name": "s5f-stirge-attack",
@@ -1550,11 +1550,11 @@
         "problems": [],
         "gameSeconds": 0.99,
         "root": {
-          "span": 0.408,
-          "path": 0.74,
+          "span": 0.409,
+          "path": 0.745,
           "tipSpans": [
-            0.406,
-            0.408
+            0.407,
+            0.409
           ]
         },
         "anchor": {
@@ -1573,7 +1573,7 @@
             0.0
           ]
         },
-        "captureMsPerSample": 28.87
+        "captureMsPerSample": 30.0
       }
     ]
   },
@@ -1592,8 +1592,8 @@
       1.0,
       1.0
     ],
-    "moveArrival": 0.299486965,
-    "returnArrival": 0.159292579,
+    "moveArrival": 0.2978965,
+    "returnArrival": 0.162412837,
     "attackResult": "Success",
     "attackClips": [
       "attackBite",
@@ -1608,27 +1608,27 @@
         "problems": [],
         "gameSeconds": 1.947,
         "root": {
-          "span": 0.307,
-          "path": 0.252,
+          "span": 0.293,
+          "path": 0.254,
           "tipSpans": [
-            0.128,
-            0.076,
-            0.1,
-            0.258,
-            0.307,
-            0.096
+            0.133,
+            0.083,
+            0.102,
+            0.242,
+            0.293,
+            0.099
           ]
         },
         "anchor": {
-          "span": 0.384,
-          "path": 0.261,
+          "span": 0.367,
+          "path": 0.25,
           "tipSpans": [
-            0.091,
-            0.055,
-            0.041,
-            0.339,
-            0.384,
-            0.057
+            0.098,
+            0.06,
+            0.04,
+            0.319,
+            0.367,
+            0.058
           ]
         },
         "own": {
@@ -1643,7 +1643,7 @@
             0.0
           ]
         },
-        "captureMsPerSample": 28.23
+        "captureMsPerSample": 28.08
       },
       {
         "name": "s5f-griffon-move",
@@ -1652,26 +1652,26 @@
         "problems": [],
         "gameSeconds": 1.749,
         "root": {
-          "span": 0.747,
-          "path": 1.835,
+          "span": 0.765,
+          "path": 1.837,
           "tipSpans": [
-            0.422,
-            0.236,
-            0.273,
-            0.686,
-            0.747,
-            0.261
+            0.428,
+            0.237,
+            0.274,
+            0.694,
+            0.765,
+            0.239
           ]
         },
         "anchor": {
-          "span": 0.577,
-          "path": 1.371,
+          "span": 0.574,
+          "path": 1.365,
           "tipSpans": [
-            0.491,
+            0.498,
             0.47,
             0.177,
-            0.577,
-            0.42,
+            0.574,
+            0.432,
             0.117
           ]
         },
@@ -1687,7 +1687,7 @@
             0.0
           ]
         },
-        "captureMsPerSample": 30.83
+        "captureMsPerSample": 31.46
       },
       {
         "name": "s5f-griffon-turn",
@@ -1731,7 +1731,7 @@
             0.0
           ]
         },
-        "captureMsPerSample": 27.8
+        "captureMsPerSample": 27.91
       },
       {
         "name": "s5f-griffon-return",
@@ -1740,26 +1740,26 @@
         "problems": [],
         "gameSeconds": 1.782,
         "root": {
-          "span": 0.793,
-          "path": 1.817,
+          "span": 0.791,
+          "path": 1.819,
           "tipSpans": [
-            0.406,
+            0.405,
             0.232,
             0.247,
-            0.705,
-            0.793,
-            0.215
+            0.706,
+            0.791,
+            0.237
           ]
         },
         "anchor": {
           "span": 0.585,
-          "path": 1.363,
+          "path": 1.368,
           "tipSpans": [
-            0.514,
-            0.484,
+            0.516,
+            0.487,
             0.182,
             0.585,
-            0.47,
+            0.471,
             0.125
           ]
         },
@@ -1775,7 +1775,7 @@
             0.0
           ]
         },
-        "captureMsPerSample": 30.24
+        "captureMsPerSample": 27.24
       },
       {
         "name": "s5f-griffon-attack",
@@ -1823,7 +1823,7 @@
             0.0
           ]
         },
-        "captureMsPerSample": 28.57
+        "captureMsPerSample": 29.09
       }
     ]
   },
@@ -1842,8 +1842,8 @@
       0.65,
       0.65
     ],
-    "moveArrival": 0.297322184,
-    "returnArrival": 0.163212866,
+    "moveArrival": 0.297994763,
+    "returnArrival": 0.159741715,
     "attackResult": "Success",
     "attackClips": [
       "Spider_anim_Bite attack"
@@ -1863,20 +1863,20 @@
             0.032,
             0.03,
             0.03,
-            0.032,
-            0.03
+            0.031,
+            0.029
           ]
         },
         "anchor": {
-          "span": 0.135,
+          "span": 0.132,
           "path": 0.255,
           "tipSpans": [
-            0.071,
-            0.092,
-            0.067,
-            0.135,
-            0.055,
-            0.07
+            0.07,
+            0.09,
+            0.065,
+            0.132,
+            0.054,
+            0.069
           ]
         },
         "own": {
@@ -1891,7 +1891,7 @@
             0.0
           ]
         },
-        "captureMsPerSample": 27.18
+        "captureMsPerSample": 27.68
       },
       {
         "name": "s5f-fire-beetle-move",
@@ -1900,32 +1900,32 @@
         "problems": [],
         "gameSeconds": 2.409,
         "root": {
-          "span": 0.33,
-          "path": 1.147,
+          "span": 0.324,
+          "path": 1.171,
           "tipSpans": [
-            0.201,
-            0.31,
-            0.228,
-            0.226,
-            0.257,
-            0.33
+            0.205,
+            0.315,
+            0.231,
+            0.225,
+            0.252,
+            0.324
           ]
         },
         "anchor": {
-          "span": 0.375,
-          "path": 1.238,
+          "span": 0.385,
+          "path": 1.267,
           "tipSpans": [
-            0.22,
-            0.375,
-            0.257,
-            0.304,
-            0.256,
-            0.343
+            0.225,
+            0.385,
+            0.263,
+            0.308,
+            0.258,
+            0.348
           ]
         },
         "own": {
           "span": 0.0,
-          "path": 0.0,
+          "path": 0.001,
           "tipSpans": [
             0.0,
             0.0,
@@ -1935,7 +1935,7 @@
             0.0
           ]
         },
-        "captureMsPerSample": 26.84
+        "captureMsPerSample": 28.28
       },
       {
         "name": "s5f-fire-beetle-turn",
@@ -1979,7 +1979,7 @@
             0.0
           ]
         },
-        "captureMsPerSample": 31.94
+        "captureMsPerSample": 31.98
       },
       {
         "name": "s5f-fire-beetle-return",
@@ -1988,27 +1988,27 @@
         "problems": [],
         "gameSeconds": 2.475,
         "root": {
-          "span": 0.287,
-          "path": 1.072,
+          "span": 0.328,
+          "path": 1.142,
           "tipSpans": [
-            0.203,
-            0.281,
-            0.206,
-            0.211,
-            0.223,
-            0.287
+            0.198,
+            0.307,
+            0.226,
+            0.21,
+            0.255,
+            0.328
           ]
         },
         "anchor": {
-          "span": 0.352,
-          "path": 1.242,
+          "span": 0.377,
+          "path": 1.302,
           "tipSpans": [
-            0.224,
-            0.352,
-            0.238,
-            0.298,
-            0.236,
-            0.325
+            0.218,
+            0.377,
+            0.258,
+            0.296,
+            0.264,
+            0.357
           ]
         },
         "own": {
@@ -2023,7 +2023,7 @@
             0.0
           ]
         },
-        "captureMsPerSample": 28.64
+        "captureMsPerSample": 28.04
       },
       {
         "name": "s5f-fire-beetle-attack",
@@ -2035,31 +2035,31 @@
         "gameSeconds": 2.409,
         "root": {
           "span": 0.577,
-          "path": 1.218,
+          "path": 1.237,
           "tipSpans": [
-            0.49,
+            0.491,
             0.416,
             0.54,
-            0.439,
+            0.44,
             0.577,
             0.425
           ]
         },
         "anchor": {
           "span": 0.688,
-          "path": 1.478,
+          "path": 1.493,
           "tipSpans": [
             0.688,
-            0.385,
+            0.384,
             0.323,
             0.45,
             0.286,
-            0.374
+            0.378
           ]
         },
         "own": {
           "span": 0.0,
-          "path": 0.001,
+          "path": 0.0,
           "tipSpans": [
             0.0,
             0.0,
@@ -2069,7 +2069,7 @@
             0.0
           ]
         },
-        "captureMsPerSample": 26.89
+        "captureMsPerSample": 27.64
       }
     ]
   }
