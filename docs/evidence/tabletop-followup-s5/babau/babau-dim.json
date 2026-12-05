@@ -1,0 +1,1037 @@
+{
+  "phase": "tabletop-s5-babau-dim",
+  "runId": "lc-20261205T030530Z-umm-0.31.1-s5-babau-1-01-s5",
+  "scene": "dim",
+  "area": "JamandisMansionThroneroom",
+  "productGain": 1.6,
+  "limits": "Published spell (caster level 20), brain inactive, native party camera after ScrollToImmediately and twelve frames, held for every state. Gain states are temporary albedo copies scaled from the shipped texels and put on the Babau's own driven materials on one live view, then the shipped albedo is restored and the copies destroyed; the shipped state is the product texture itself. Luma is Rec. 709 over the rendered 8-bit frame with depth of field off and the body's own cast shadow off; the body mask is the body renderer alone, drawn by a clean copy of the camera (no post effects, no MSAA) on an isolated layer against a key colour, so animated scene lights cannot enter it. Image metrics support, and do not replace, the owner's visual judgment.",
+  "cast": {
+    "borrowed": false,
+    "granted": true,
+    "ability": "KMG_Summoning_Ability_SM_Tier5_Babau_One",
+    "castUtc": "2026-12-05T03:06:56.9636597Z",
+    "castGameSeconds": 43200.032999999996,
+    "restored": true,
+    "commandResult": "Success",
+    "commandFinished": true,
+    "spawned": 1
+  },
+  "visualOutcome": "visual:attached;bones=27;vertices=4584;albedo=512x512;rendererEnabled=false;accessorySuppressed=1;shader=PF/StandardDynamic;declared=_BumpMap;cleared=<none>;donorTint=<none>;donorEmission=<none>;donorKeywords=FOG_OF_WAR_AFFECTED|_ALPHATOMASK_OFF|_RIMLIGHTING_OFF|_RIMSHADENDOTL_OFF|_VERTEXINTERACTION_OFF;fogTreatment=dissolve-enabled;clonedDissolve=0;materialController=reinitialized;controllerMaterials=2;adopted=true;driven=KMG_babau_Original (Instance)",
+  "renderers": [
+    {
+      "name": "_ammunition04",
+      "enabled": false,
+      "active": true,
+      "mesh": "_ammunition04",
+      "vertices": 853,
+      "materials": [
+        "_lizardman_weapon_character_d (Instance)"
+      ]
+    },
+    {
+      "name": "_lizardman001",
+      "enabled": true,
+      "active": true,
+      "mesh": "KMG_babau_Original",
+      "vertices": 4584,
+      "materials": [
+        "KMG_babau_Original (Instance)"
+      ]
+    }
+  ],
+  "body": "_lizardman001",
+  "materials": [
+    {
+      "name": "KMG_babau_Original (Instance)",
+      "shader": "PF/StandardDynamic"
+    }
+  ],
+  "shippedAlbedo": {
+    "name": "KMG_babau_Albedo",
+    "width": 512,
+    "height": 512,
+    "maxChannel": 174,
+    "meanLuma": 0.3214
+  },
+  "camera": {
+    "position": [
+      39.924984,
+      27.6637611,
+      20.5149727
+    ],
+    "euler": [
+      42.9882545,
+      225.0,
+      0.0
+    ]
+  },
+  "states": [
+    {
+      "image": "s5-babau-dim-gain-1.0.jpg",
+      "bodyPixels": 1218,
+      "inFrame": true,
+      "box": [
+        618,
+        356,
+        659,
+        429
+      ],
+      "bodyMeanLuma": 24.45,
+      "bodyLumaP10": 18.1,
+      "bodyLumaP90": 35.57,
+      "bodyLumaSpread": 8.36,
+      "backgroundMeanLuma": 57.24,
+      "silhouetteContrast": 32.79,
+      "bodyPixelsNearBlack": 28,
+      "gain": 1.0,
+      "shipped": false
+    },
+    {
+      "image": "s5-babau-dim-gain-1.3.jpg",
+      "bodyPixels": 1227,
+      "inFrame": true,
+      "box": [
+        618,
+        356,
+        658,
+        431
+      ],
+      "bodyMeanLuma": 29.76,
+      "bodyLumaP10": 22.18,
+      "bodyLumaP90": 43.21,
+      "bodyLumaSpread": 10.21,
+      "backgroundMeanLuma": 57.28,
+      "silhouetteContrast": 27.52,
+      "bodyPixelsNearBlack": 8,
+      "gain": 1.3,
+      "shipped": false
+    },
+    {
+      "image": "s5-babau-dim-gain-1.6.jpg",
+      "bodyPixels": 1225,
+      "inFrame": true,
+      "box": [
+        618,
+        356,
+        658,
+        430
+      ],
+      "bodyMeanLuma": 35.21,
+      "bodyLumaP10": 26.02,
+      "bodyLumaP90": 51.49,
+      "bodyLumaSpread": 12.03,
+      "backgroundMeanLuma": 57.43,
+      "silhouetteContrast": 22.22,
+      "bodyPixelsNearBlack": 0,
+      "gain": 1.6,
+      "shipped": true
+    },
+    {
+      "image": "s5-babau-dim-gain-2.0.jpg",
+      "bodyPixels": 1222,
+      "inFrame": true,
+      "box": [
+        618,
+        356,
+        658,
+        432
+      ],
+      "bodyMeanLuma": 42.58,
+      "bodyLumaP10": 31.36,
+      "bodyLumaP90": 62.84,
+      "bodyLumaSpread": 14.75,
+      "backgroundMeanLuma": 57.52,
+      "silhouetteContrast": 14.93,
+      "bodyPixelsNearBlack": 0,
+      "gain": 2.0,
+      "shipped": false
+    }
+  ],
+  "lightingBefore": {
+    "ambientMode": "Trilight",
+    "ambientLight": [
+      0.375,
+      0.3288,
+      0.2702,
+      1.0
+    ],
+    "ambientIntensity": 1.0,
+    "fog": true,
+    "fogColor": [
+      0.5,
+      0.5,
+      0.5,
+      1.0
+    ],
+    "lights": [
+      {
+        "id": 1366006,
+        "name": "Candler (2)",
+        "type": "Point",
+        "intensity": 4.0,
+        "color": [
+          1.0,
+          0.6706,
+          0.3333,
+          1.0
+        ]
+      },
+      {
+        "id": 1366008,
+        "name": "Candler (7)",
+        "type": "Point",
+        "intensity": 4.0,
+        "color": [
+          1.0,
+          0.6706,
+          0.3333,
+          1.0
+        ]
+      },
+      {
+        "id": 1366010,
+        "name": "Spotlight (14)",
+        "type": "Rectangle",
+        "intensity": 2.5,
+        "color": [
+          0.4953,
+          0.7113,
+          1.0,
+          1.0
+        ]
+      },
+      {
+        "id": 1366012,
+        "name": "Light Candle (7)",
+        "type": "Point",
+        "intensity": 4.16,
+        "color": [
+          1.0,
+          0.6706,
+          0.3333,
+          1.0
+        ]
+      },
+      {
+        "id": 1366014,
+        "name": "Candler",
+        "type": "Point",
+        "intensity": 4.0,
+        "color": [
+          1.0,
+          0.6706,
+          0.3333,
+          1.0
+        ]
+      },
+      {
+        "id": 1366016,
+        "name": "Spotlight (12)",
+        "type": "Rectangle",
+        "intensity": 2.5,
+        "color": [
+          0.4953,
+          0.7113,
+          1.0,
+          1.0
+        ]
+      },
+      {
+        "id": 1366018,
+        "name": "Light Candle (9)",
+        "type": "Point",
+        "intensity": 4.16,
+        "color": [
+          1.0,
+          0.6706,
+          0.3333,
+          1.0
+        ]
+      },
+      {
+        "id": 1366020,
+        "name": "Candler (5)",
+        "type": "Point",
+        "intensity": 4.0,
+        "color": [
+          1.0,
+          0.6706,
+          0.3333,
+          1.0
+        ]
+      },
+      {
+        "id": 1366022,
+        "name": "Spotlight",
+        "type": "Spot",
+        "intensity": 14.0,
+        "color": [
+          0.4953,
+          0.7113,
+          1.0,
+          1.0
+        ]
+      },
+      {
+        "id": 1366024,
+        "name": "Light Candle (8)",
+        "type": "Point",
+        "intensity": 4.16,
+        "color": [
+          1.0,
+          0.6706,
+          0.3333,
+          1.0
+        ]
+      },
+      {
+        "id": 1366028,
+        "name": "Spotlight (5)",
+        "type": "Rectangle",
+        "intensity": 3.0,
+        "color": [
+          0.4953,
+          0.7113,
+          1.0,
+          1.0
+        ]
+      },
+      {
+        "id": 1366030,
+        "name": "Candler (1)",
+        "type": "Point",
+        "intensity": 4.0,
+        "color": [
+          1.0,
+          0.6706,
+          0.3333,
+          1.0
+        ]
+      },
+      {
+        "id": 1366032,
+        "name": "Spotlight (7)",
+        "type": "Rectangle",
+        "intensity": 3.0,
+        "color": [
+          0.4953,
+          0.7113,
+          1.0,
+          1.0
+        ]
+      },
+      {
+        "id": 1366034,
+        "name": "Spotlight (9)",
+        "type": "Rectangle",
+        "intensity": 3.0,
+        "color": [
+          0.4953,
+          0.7113,
+          1.0,
+          1.0
+        ]
+      },
+      {
+        "id": 1366036,
+        "name": "SunLight (1)",
+        "type": "Directional",
+        "intensity": 8.0,
+        "color": [
+          0.4953,
+          0.7113,
+          1.0,
+          1.0
+        ]
+      },
+      {
+        "id": 1366038,
+        "name": "Spotlight (6)",
+        "type": "Rectangle",
+        "intensity": 3.0,
+        "color": [
+          0.4953,
+          0.7113,
+          1.0,
+          1.0
+        ]
+      },
+      {
+        "id": 1366040,
+        "name": "Spotlight (10)",
+        "type": "Rectangle",
+        "intensity": 4.0,
+        "color": [
+          0.4953,
+          0.7113,
+          1.0,
+          1.0
+        ]
+      },
+      {
+        "id": 1366042,
+        "name": "Candler (6)",
+        "type": "Point",
+        "intensity": 4.0,
+        "color": [
+          1.0,
+          0.6706,
+          0.3333,
+          1.0
+        ]
+      },
+      {
+        "id": 1366044,
+        "name": "Spotlight (4)",
+        "type": "Rectangle",
+        "intensity": 3.0,
+        "color": [
+          0.4953,
+          0.7113,
+          1.0,
+          1.0
+        ]
+      },
+      {
+        "id": 1366046,
+        "name": "Spotlight (2)",
+        "type": "Rectangle",
+        "intensity": 3.0,
+        "color": [
+          0.4953,
+          0.7113,
+          1.0,
+          1.0
+        ]
+      },
+      {
+        "id": 1366048,
+        "name": "Spotlight (11)",
+        "type": "Rectangle",
+        "intensity": 2.5,
+        "color": [
+          0.4953,
+          0.7113,
+          1.0,
+          1.0
+        ]
+      },
+      {
+        "id": 1366050,
+        "name": "Spotlight (13)",
+        "type": "Rectangle",
+        "intensity": 2.5,
+        "color": [
+          0.4953,
+          0.7113,
+          1.0,
+          1.0
+        ]
+      },
+      {
+        "id": 1366052,
+        "name": "Candler (4)",
+        "type": "Point",
+        "intensity": 4.0,
+        "color": [
+          1.0,
+          0.6706,
+          0.3333,
+          1.0
+        ]
+      },
+      {
+        "id": 1366054,
+        "name": "Candlestick down right (5)",
+        "type": "Point",
+        "intensity": 5.0,
+        "color": [
+          0.8088,
+          0.5096,
+          0.2379,
+          1.0
+        ]
+      },
+      {
+        "id": 1366056,
+        "name": "Spotlight (15)",
+        "type": "Rectangle",
+        "intensity": 2.5,
+        "color": [
+          0.4953,
+          0.7113,
+          1.0,
+          1.0
+        ]
+      },
+      {
+        "id": 1366058,
+        "name": "Candlestick down right (5)",
+        "type": "Point",
+        "intensity": 5.0,
+        "color": [
+          0.8088,
+          0.5096,
+          0.2379,
+          1.0
+        ]
+      },
+      {
+        "id": 1366060,
+        "name": "Spotlight (8)",
+        "type": "Rectangle",
+        "intensity": 3.0,
+        "color": [
+          0.4953,
+          0.7113,
+          1.0,
+          1.0
+        ]
+      },
+      {
+        "id": 1366062,
+        "name": "Candler (8)",
+        "type": "Point",
+        "intensity": 10.0,
+        "color": [
+          1.0,
+          0.6706,
+          0.3333,
+          1.0
+        ]
+      },
+      {
+        "id": 1366064,
+        "name": "Light Candle (10)",
+        "type": "Rectangle",
+        "intensity": 1.0,
+        "color": [
+          1.0,
+          0.6706,
+          0.3333,
+          1.0
+        ]
+      },
+      {
+        "id": 1366066,
+        "name": "Spotlight (1)",
+        "type": "Rectangle",
+        "intensity": 3.0,
+        "color": [
+          0.4953,
+          0.7113,
+          1.0,
+          1.0
+        ]
+      },
+      {
+        "id": 1366068,
+        "name": "Spotlight (3)",
+        "type": "Rectangle",
+        "intensity": 3.0,
+        "color": [
+          0.4953,
+          0.7113,
+          1.0,
+          1.0
+        ]
+      },
+      {
+        "id": 1366070,
+        "name": "Candler (3)",
+        "type": "Point",
+        "intensity": 4.0,
+        "color": [
+          1.0,
+          0.6706,
+          0.3333,
+          1.0
+        ]
+      },
+      {
+        "id": 1366074,
+        "name": "Candler (9)",
+        "type": "Point",
+        "intensity": 10.0,
+        "color": [
+          1.0,
+          0.6706,
+          0.3333,
+          1.0
+        ]
+      },
+      {
+        "id": 1366076,
+        "name": "Candlestick down right (3)",
+        "type": "Point",
+        "intensity": 5.0,
+        "color": [
+          0.8088,
+          0.5096,
+          0.2379,
+          1.0
+        ]
+      }
+    ]
+  },
+  "lightingAfter": {
+    "ambientMode": "Trilight",
+    "ambientLight": [
+      0.375,
+      0.3288,
+      0.2702,
+      1.0
+    ],
+    "ambientIntensity": 1.0,
+    "fog": true,
+    "fogColor": [
+      0.5,
+      0.5,
+      0.5,
+      1.0
+    ],
+    "lights": [
+      {
+        "id": -262298,
+        "name": "HitPoint light (2)",
+        "type": "Point",
+        "intensity": 0.0,
+        "color": [
+          1.0,
+          0.5921,
+          0.175,
+          0.0
+        ]
+      },
+      {
+        "id": 1366006,
+        "name": "Candler (2)",
+        "type": "Point",
+        "intensity": 4.0,
+        "color": [
+          1.0,
+          0.6706,
+          0.3333,
+          1.0
+        ]
+      },
+      {
+        "id": 1366008,
+        "name": "Candler (7)",
+        "type": "Point",
+        "intensity": 4.0,
+        "color": [
+          1.0,
+          0.6706,
+          0.3333,
+          1.0
+        ]
+      },
+      {
+        "id": 1366010,
+        "name": "Spotlight (14)",
+        "type": "Rectangle",
+        "intensity": 2.5,
+        "color": [
+          0.4953,
+          0.7113,
+          1.0,
+          1.0
+        ]
+      },
+      {
+        "id": 1366012,
+        "name": "Light Candle (7)",
+        "type": "Point",
+        "intensity": 4.16,
+        "color": [
+          1.0,
+          0.6706,
+          0.3333,
+          1.0
+        ]
+      },
+      {
+        "id": 1366014,
+        "name": "Candler",
+        "type": "Point",
+        "intensity": 4.0,
+        "color": [
+          1.0,
+          0.6706,
+          0.3333,
+          1.0
+        ]
+      },
+      {
+        "id": 1366016,
+        "name": "Spotlight (12)",
+        "type": "Rectangle",
+        "intensity": 2.5,
+        "color": [
+          0.4953,
+          0.7113,
+          1.0,
+          1.0
+        ]
+      },
+      {
+        "id": 1366018,
+        "name": "Light Candle (9)",
+        "type": "Point",
+        "intensity": 4.16,
+        "color": [
+          1.0,
+          0.6706,
+          0.3333,
+          1.0
+        ]
+      },
+      {
+        "id": 1366020,
+        "name": "Candler (5)",
+        "type": "Point",
+        "intensity": 4.0,
+        "color": [
+          1.0,
+          0.6706,
+          0.3333,
+          1.0
+        ]
+      },
+      {
+        "id": 1366022,
+        "name": "Spotlight",
+        "type": "Spot",
+        "intensity": 14.0,
+        "color": [
+          0.4953,
+          0.7113,
+          1.0,
+          1.0
+        ]
+      },
+      {
+        "id": 1366024,
+        "name": "Light Candle (8)",
+        "type": "Point",
+        "intensity": 4.16,
+        "color": [
+          1.0,
+          0.6706,
+          0.3333,
+          1.0
+        ]
+      },
+      {
+        "id": 1366028,
+        "name": "Spotlight (5)",
+        "type": "Rectangle",
+        "intensity": 3.0,
+        "color": [
+          0.4953,
+          0.7113,
+          1.0,
+          1.0
+        ]
+      },
+      {
+        "id": 1366030,
+        "name": "Candler (1)",
+        "type": "Point",
+        "intensity": 4.0,
+        "color": [
+          1.0,
+          0.6706,
+          0.3333,
+          1.0
+        ]
+      },
+      {
+        "id": 1366032,
+        "name": "Spotlight (7)",
+        "type": "Rectangle",
+        "intensity": 3.0,
+        "color": [
+          0.4953,
+          0.7113,
+          1.0,
+          1.0
+        ]
+      },
+      {
+        "id": 1366034,
+        "name": "Spotlight (9)",
+        "type": "Rectangle",
+        "intensity": 3.0,
+        "color": [
+          0.4953,
+          0.7113,
+          1.0,
+          1.0
+        ]
+      },
+      {
+        "id": 1366036,
+        "name": "SunLight (1)",
+        "type": "Directional",
+        "intensity": 8.0,
+        "color": [
+          0.4953,
+          0.7113,
+          1.0,
+          1.0
+        ]
+      },
+      {
+        "id": 1366038,
+        "name": "Spotlight (6)",
+        "type": "Rectangle",
+        "intensity": 3.0,
+        "color": [
+          0.4953,
+          0.7113,
+          1.0,
+          1.0
+        ]
+      },
+      {
+        "id": 1366040,
+        "name": "Spotlight (10)",
+        "type": "Rectangle",
+        "intensity": 4.0,
+        "color": [
+          0.4953,
+          0.7113,
+          1.0,
+          1.0
+        ]
+      },
+      {
+        "id": 1366042,
+        "name": "Candler (6)",
+        "type": "Point",
+        "intensity": 4.0,
+        "color": [
+          1.0,
+          0.6706,
+          0.3333,
+          1.0
+        ]
+      },
+      {
+        "id": 1366044,
+        "name": "Spotlight (4)",
+        "type": "Rectangle",
+        "intensity": 3.0,
+        "color": [
+          0.4953,
+          0.7113,
+          1.0,
+          1.0
+        ]
+      },
+      {
+        "id": 1366046,
+        "name": "Spotlight (2)",
+        "type": "Rectangle",
+        "intensity": 3.0,
+        "color": [
+          0.4953,
+          0.7113,
+          1.0,
+          1.0
+        ]
+      },
+      {
+        "id": 1366048,
+        "name": "Spotlight (11)",
+        "type": "Rectangle",
+        "intensity": 2.5,
+        "color": [
+          0.4953,
+          0.7113,
+          1.0,
+          1.0
+        ]
+      },
+      {
+        "id": 1366050,
+        "name": "Spotlight (13)",
+        "type": "Rectangle",
+        "intensity": 2.5,
+        "color": [
+          0.4953,
+          0.7113,
+          1.0,
+          1.0
+        ]
+      },
+      {
+        "id": 1366052,
+        "name": "Candler (4)",
+        "type": "Point",
+        "intensity": 4.0,
+        "color": [
+          1.0,
+          0.6706,
+          0.3333,
+          1.0
+        ]
+      },
+      {
+        "id": 1366054,
+        "name": "Candlestick down right (5)",
+        "type": "Point",
+        "intensity": 5.0,
+        "color": [
+          0.8088,
+          0.5096,
+          0.2379,
+          1.0
+        ]
+      },
+      {
+        "id": 1366056,
+        "name": "Spotlight (15)",
+        "type": "Rectangle",
+        "intensity": 2.5,
+        "color": [
+          0.4953,
+          0.7113,
+          1.0,
+          1.0
+        ]
+      },
+      {
+        "id": 1366058,
+        "name": "Candlestick down right (5)",
+        "type": "Point",
+        "intensity": 5.0,
+        "color": [
+          0.8088,
+          0.5096,
+          0.2379,
+          1.0
+        ]
+      },
+      {
+        "id": 1366060,
+        "name": "Spotlight (8)",
+        "type": "Rectangle",
+        "intensity": 3.0,
+        "color": [
+          0.4953,
+          0.7113,
+          1.0,
+          1.0
+        ]
+      },
+      {
+        "id": 1366062,
+        "name": "Candler (8)",
+        "type": "Point",
+        "intensity": 10.0,
+        "color": [
+          1.0,
+          0.6706,
+          0.3333,
+          1.0
+        ]
+      },
+      {
+        "id": 1366064,
+        "name": "Light Candle (10)",
+        "type": "Rectangle",
+        "intensity": 1.0,
+        "color": [
+          1.0,
+          0.6706,
+          0.3333,
+          1.0
+        ]
+      },
+      {
+        "id": 1366066,
+        "name": "Spotlight (1)",
+        "type": "Rectangle",
+        "intensity": 3.0,
+        "color": [
+          0.4953,
+          0.7113,
+          1.0,
+          1.0
+        ]
+      },
+      {
+        "id": 1366068,
+        "name": "Spotlight (3)",
+        "type": "Rectangle",
+        "intensity": 3.0,
+        "color": [
+          0.4953,
+          0.7113,
+          1.0,
+          1.0
+        ]
+      },
+      {
+        "id": 1366070,
+        "name": "Candler (3)",
+        "type": "Point",
+        "intensity": 4.0,
+        "color": [
+          1.0,
+          0.6706,
+          0.3333,
+          1.0
+        ]
+      },
+      {
+        "id": 1366074,
+        "name": "Candler (9)",
+        "type": "Point",
+        "intensity": 10.0,
+        "color": [
+          1.0,
+          0.6706,
+          0.3333,
+          1.0
+        ]
+      },
+      {
+        "id": 1366076,
+        "name": "Candlestick down right (3)",
+        "type": "Point",
+        "intensity": 5.0,
+        "color": [
+          0.8088,
+          0.5096,
+          0.2379,
+          1.0
+        ]
+      }
+    ]
+  },
+  "lightingDiff": {
+    "unchanged": true,
+    "globalUnchanged": true,
+    "changedLights": [],
+    "removedLights": [],
+    "addedLights": [
+      {
+        "id": -262298,
+        "name": "HitPoint light (2)",
+        "type": "Point",
+        "intensity": 0.0,
+        "color": [
+          1.0,
+          0.5921,
+          0.175,
+          0.0
+        ]
+      }
+    ]
+  },
+  "restoreErrors": []
+}
