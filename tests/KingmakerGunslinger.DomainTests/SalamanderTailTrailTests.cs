@@ -220,6 +220,9 @@ namespace KingmakerGunslinger.DomainTests
                 body.Contains("_slapping = false; _trail = null; SlapsCompleted++;") &&
                 body.Contains("new SalamanderTailTrail(_tailRest, scale)") && body.Contains("_trail.Advance(waist.x, waist.z)"),
                 "The trail blends into the slap and is laid at rest again, at the view's scale, when the slap ends.");
+            int keep = body.IndexOf("_outPose[bone] = _tail[bone].localPosition; _outTurn[bone] = _tail[bone].localRotation;", StringComparison.Ordinal);
+            Assertions.True(keep > 0 && keep < body.IndexOf("_slapping = false; _trail = null; SlapsCompleted++;", StringComparison.Ordinal),
+                "The last slap frame shown is kept during the slap itself (the action's Stop resamples the clip's rest frame before LateUpdate sees the end).");
             Assertions.True(body.Contains("_outPose[bone] = _tail[bone].localPosition; _outTurn[bone] = _tail[bone].localRotation;") &&
                 body.Contains("Vector3.Lerp(_outPose[bone], _tail[bone].localPosition, w)") && body.Contains("Quaternion.Slerp(_outTurn[bone], _tail[bone].localRotation, w)"),
                 "When the slap ends, the pose blends from the clip's last frame into the re-laid coil instead of snapping.");

@@ -281,6 +281,12 @@ namespace KingmakerGunslinger.Summoning
                             _tail[bone].localRotation = Quaternion.Slerp(_lastTurn[bone], _tail[bone].localRotation, w);
                         }
                     }
+                    // The pose this slap frame shows. The action's Stop samples the
+                    // clip back to its rest frame during Update, before this
+                    // LateUpdate sees the slap has ended, so the blend out must
+                    // start from the last pose actually shown, kept here.
+                    if (_outPose == null) { _outPose = new Vector3[_tail.Length]; _outTurn = new Quaternion[_tail.Length]; }
+                    for (int bone = 0; bone < _tail.Length; bone++) { _outPose[bone] = _tail[bone].localPosition; _outTurn[bone] = _tail[bone].localRotation; }
                     RecordApplied();
                     return;
                 }
@@ -288,12 +294,11 @@ namespace KingmakerGunslinger.Summoning
                 {
                     // The clip ends with the tail where its strike left it (often
                     // reaching forward); the coil is laid at rest again and the
-                    // pose blends from the clip's last frame into it over
+                    // pose blends from the last slap frame shown into it over
                     // SlapBlendSeconds, mirroring the blend in, so nothing snaps.
                     _slapping = false; _trail = null; SlapsCompleted++;
-                    if (_outPose == null) { _outPose = new Vector3[_tail.Length]; _outTurn = new Quaternion[_tail.Length]; }
-                    for (int bone = 0; bone < _tail.Length; bone++) { _outPose[bone] = _tail[bone].localPosition; _outTurn[bone] = _tail[bone].localRotation; }
-                    _outElapsed = 0f;
+                    // _outPose holds the last slap frame shown (kept in the slap branch).
+                    if (_outPose != null) _outElapsed = 0f;
                 }
                 Transform frame = _tailRoot.transform;
                 // Uniform view scale (size changes such as Enlarge Person scale the view).
