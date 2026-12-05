@@ -4,6 +4,7 @@ using System.Linq;
 using Kingmaker;
 using Kingmaker.Blueprints;
 using Kingmaker.Blueprints.Area;
+using Kingmaker.Blueprints.Root;
 using Kingmaker.Controllers;
 using Kingmaker.EntitySystem.Entities;
 using Kingmaker.UnitLogic;
@@ -126,6 +127,34 @@ namespace KingmakerGunslinger.RuntimeTesting
             };
         }
 
+        // The summon's native appearance: seen running, then gone within 0.25 s of
+        // the buff's own end time (natural expiry, not removal), and the dissolve
+        // settled with a drawn skinned body (an enabled, active renderer).
+        private IEnumerable<int> S5AwaitAppearance(UnitEntityData unit, JObject cast)
+        {
+            Buff appear = S7Buff(unit, BlueprintRoot.Instance.SystemMechanics.SummonedUnitAppearBuff);
+            cast["appearanceSeen"] = appear != null;
+            TimeSpan expected = appear == null ? TimeSpan.Zero : appear.EndTime, started = Game.Instance.Player.GameTime;
+            DateTime deadline = DateTime.UtcNow.AddSeconds(30);
+            while (DateTime.UtcNow < deadline && S7Buff(unit, BlueprintRoot.Instance.SystemMechanics.SummonedUnitAppearBuff) != null) yield return 0;
+            TimeSpan ended = Game.Instance.Player.GameTime;
+            cast["appearanceEndedAfterSeconds"] = Math.Round((ended - started).TotalSeconds, 2);
+            cast["appearanceEndOffsetSeconds"] = appear == null || expected == TimeSpan.MaxValue ? (double?)null : Math.Round((ended - expected).TotalSeconds, 3);
+            cast["appearanceEndedNaturally"] = appear != null && expected != TimeSpan.MaxValue &&
+                S7Buff(unit, BlueprintRoot.Instance.SystemMechanics.SummonedUnitAppearBuff) == null && Math.Abs((ended - expected).TotalSeconds) <= .25;
+            foreach (int step in R6Seconds(1f)) yield return step;
+            DateTime settle = DateTime.UtcNow.AddSeconds(15);
+            while (DateTime.UtcNow < settle && S7MaxDissolve(unit) > .02f) yield return 0;
+            cast["dissolveSettled"] = S5Drawn(unit) && S7MaxDissolve(unit) <= .02f;
+        }
+
+        // The unit's view has an enabled skinned renderer active in the hierarchy.
+        private static bool S5Drawn(UnitEntityData unit)
+        {
+            return unit != null && !unit.Destroyed && unit.View != null &&
+                unit.View.GetComponentsInChildren<SkinnedMeshRenderer>(false).Any(value => value.enabled && value.gameObject.activeInHierarchy);
+        }
+
         // Every command a phase issues is preceded by this: lost admission refuses
         // before anything is issued.
         private static void S5Admit(Func<bool> admitted, string what)
@@ -207,14 +236,19 @@ namespace KingmakerGunslinger.RuntimeTesting
             BlueprintUnit expected = fixture.Blueprints.OfType<BlueprintUnit>().Single(value => value.name ==
                 ExpandedSummoningInternalName(ExpandedSummoningIdentityCatalog.UnitSymbol(variant.Creature)));
             var before = new HashSet<UnitEntityData>(S5AllUnits());
+            // The cast's own cleanup touches nothing in another world either.
+            object world = Game.Instance.State.LoadedAreaState;
             Ability existing = caster.Descriptor.Abilities.GetAbility(ability);
-            Ability granted = existing == null ? caster.Descriptor.AddFact(ability) as Ability : null;
-            Ability used = existing ?? granted;
-            AbilityParams prior = used == null ? null : used.OverrideParams;
-            row["caster"] = caster.UniqueId; row["ability"] = ability.name; row["borrowed"] = existing != null; row["granted"] = granted != null;
+            Ability granted = null, used = existing;
+            AbilityParams prior = null;
+            row["caster"] = caster.UniqueId; row["ability"] = ability.name; row["borrowed"] = existing != null;
             UnitUseAbility command = null;
             try
             {
+                // Inside the try: a grant whose activation throws is still released.
+                if (existing == null) { granted = caster.Descriptor.AddFact(ability) as Ability; used = granted; }
+                row["granted"] = granted != null;
+                prior = used == null ? null : used.OverrideParams;
                 if (used == null) throw new InvalidOperationException("The published summon could not be granted to " + caster.CharacterName + ": " + key);
                 used.OverrideParams = new AbilityParams { CasterLevel = 20, SpellLevel = variant.ParentTier };
                 command = new UnitUseAbility(new AbilityData(used), new TargetWrapper(caster.Position));
@@ -228,7 +262,9 @@ namespace KingmakerGunslinger.RuntimeTesting
                 // Each cleanup step is isolated: a step that throws is recorded and
                 // the rest, the census last, still run.
                 var cleanup = new JArray(); row["cleanupErrors"] = cleanup;
-                Action<string, Action> step = (name, action) => { try { action(); } catch (Exception error) { cleanup.Add(name + ":" + error.Message); } };
+                bool sameWorld = Game.Instance != null && Game.Instance.State != null && ReferenceEquals(Game.Instance.State.LoadedAreaState, world);
+                if (!sameWorld) cleanup.Add("world:changed");
+                Action<string, Action> step = (name, action) => { if (!sameWorld) return; try { action(); } catch (Exception error) { cleanup.Add(name + ":" + error.Message); } };
                 if (command != null)
                 {
                     UnitUseAbility mine = command;
@@ -243,7 +279,12 @@ namespace KingmakerGunslinger.RuntimeTesting
                     step("result", () => { row["commandResult"] = mine.Result.ToString(); row["commandFinished"] = mine.IsFinished; });
                 }
                 step("params", () => { if (used != null) used.OverrideParams = prior; });
-                step("grant", () => { if (granted != null && ReferenceEquals(caster.Descriptor.Abilities.GetAbility(ability), granted)) caster.Descriptor.Abilities.RemoveFact(granted); });
+                step("grant", () =>
+                {
+                    Ability present = caster.Descriptor.Abilities.GetAbility(ability);
+                    // Release only what this cast added (also when AddFact threw after inserting it).
+                    if (present != null && (ReferenceEquals(present, granted) || (existing == null && granted == null))) caster.Descriptor.Abilities.RemoveFact(present);
+                });
                 step("census", () =>
                 {
                     var fresh = S5AllUnits().Where(value => value != null && !before.Contains(value) && ReferenceEquals(value.Blueprint, expected)).ToList();
@@ -275,7 +316,9 @@ namespace KingmakerGunslinger.RuntimeTesting
             if (!success || produced.Count != 1)
                 throw new InvalidOperationException("The published summon did not complete with one creature of the fixture's caster: " + key +
                     " result=" + row["commandResult"] + " produced=" + produced.Count);
-            fixture.Created.Add(produced[0]);
+            // Not added to fixture.Created: only the phase's ledger retires it, and the
+            // shared fixture teardown (which disposes everything in that list) never
+            // reaches a summon the ledger refused to retire.
         }
 
         // Attribution controls through the same ledger a phase settles with:
@@ -317,7 +360,9 @@ namespace KingmakerGunslinger.RuntimeTesting
                 bool orphanKept = orphan != null && !orphan.Destroyed && S5Summoner(orphan) == null &&
                     ((JArray)settled["ambiguous"]).Any(entry => (string)entry["id"] == orphan.UniqueId) && !ledger.Holds;
                 control["foreignPreserved"] = foreignKept; control["attributableRetired"] = attributedRetired; control["ambiguousRecordedAndKept"] = orphanKept;
-                Sprint25Check("s5-summon-attribution-control", foreignKept && attributedRetired && orphanKept,
+                bool castsClean = ((JArray)foreignCast["cleanupErrors"]).Count == 0 && ((JArray)ownCast["cleanupErrors"]).Count == 0;
+                control["castsCleanedUp"] = castsClean;
+                Sprint25Check("s5-summon-attribution-control", foreignKept && attributedRetired && orphanKept && castsClean,
                     new JObject { ["foreignPreserved"] = foreignKept, ["attributableRetired"] = attributedRetired, ["ambiguousRecordedAndKept"] = orphanKept,
                         ["settlement"] = settled },
                     "Through the phase's own settlement: another actor's summon of the same blueprint is preserved, the fixture caster's unregistered summon is retired as attributable, and a same-blueprint unit with no summoner record is recorded as ambiguous, fails the ledger and is left in place.");
@@ -327,7 +372,8 @@ namespace KingmakerGunslinger.RuntimeTesting
                 // The control's own units, known by identity (each cast fills its list
                 // even when abandoned), are retired here.
                 var cleanup = foreign.Concat(attributable).Concat(new[] { orphan }).ToList();
-                var left = cleanup.Where(unit => unit != null && !unit.Destroyed).ToArray();
+                // Nothing of another world is touched.
+                var left = ledger.SameWorld ? cleanup.Where(unit => unit != null && !unit.Destroyed).ToArray() : new UnitEntityData[0];
                 foreach (UnitEntityData unit in left) { unit.Commands.InterruptAll(command => true); if (unit.CombatState.IsInCombat) unit.CombatState.LeaveCombat(); }
                 if (left.Length > 0) DisposeExpandedSummoningUnits(fixture.Created, left);
                 if (!independent.Destroyed) Sprint28SetBrainActivePreservingActions(independent, independentBrain);
