@@ -53,24 +53,24 @@
       "name": "s5-salamander-before-turn",
       "frames": 61,
       "fold": {
-        "worstSegment": 0.747,
+        "worstSegment": 0.746,
         "largestPointMove": 2.383,
         "largestMovePer10cm": 5.035
       },
       "pathDeviation": {
-        "median": 0.3615,
-        "p90": 0.6676,
+        "median": 0.3643,
+        "p90": 0.6698,
         "max": 1.907,
         "n": 413
       },
       "lagRatio": {
-        "median": 0.352,
-        "p10": 0.03,
+        "median": 0.354,
+        "p10": 0.032,
         "p90": 1.39
       },
       "travelRatio": {
-        "min": 0.777,
-        "median": 1.014
+        "min": 0.779,
+        "median": 1.015
       },
       "heightSpread": {
         "max": 0.1803,
@@ -85,32 +85,32 @@
       "name": "s5-salamander-before-return",
       "frames": 96,
       "fold": {
-        "worstSegment": 0.741,
-        "largestPointMove": 2.687,
-        "largestMovePer10cm": 5.679
+        "worstSegment": 0.742,
+        "largestPointMove": 2.69,
+        "largestMovePer10cm": 5.673
       },
       "pathDeviation": {
-        "median": 0.4324,
-        "p90": 0.7079,
-        "max": 2.2263,
+        "median": 0.4349,
+        "p90": 0.7068,
+        "max": 2.229,
         "n": 658
       },
       "lagRatio": {
         "median": 0.213,
-        "p10": 0.018,
-        "p90": 1.167
+        "p10": 0.02,
+        "p90": 1.155
       },
       "travelRatio": {
         "min": 0.833,
-        "median": 0.988
+        "median": 0.989
       },
       "heightSpread": {
-        "max": 0.1667,
-        "median": 0.0803
+        "max": 0.1679,
+        "median": 0.081
       },
       "heightAboveFloor": {
-        "min": 0.1304,
-        "max": 0.3672
+        "min": 0.1298,
+        "max": 0.3678
       }
     },
     {
@@ -119,30 +119,30 @@
       "fold": {
         "worstSegment": 0.708,
         "largestPointMove": 3.97,
-        "largestMovePer10cm": 3.301
+        "largestMovePer10cm": 3.31
       },
       "pathDeviation": {
-        "median": 0.4834,
+        "median": 0.4821,
         "p90": 0.6553,
-        "max": 3.6638,
+        "max": 3.6637,
         "n": 1273
       },
       "lagRatio": {
-        "median": 0.384,
+        "median": 0.385,
         "p10": 0.02,
-        "p90": 1.28
+        "p90": 1.294
       },
       "travelRatio": {
-        "min": 0.896,
-        "median": 1.029
+        "min": 0.895,
+        "median": 1.028
       },
       "heightSpread": {
-        "max": 0.5828,
-        "median": 0.4235
+        "max": 0.5814,
+        "median": 0.4229
       },
       "heightAboveFloor": {
-        "min": 0.0971,
-        "max": 0.7158
+        "min": 0.0963,
+        "max": 0.7152
       }
     }
   ],
@@ -157,7 +157,7 @@
       },
       "heightSpread": {
         "max": 0.0081,
-        "median": 0.0033
+        "median": 0.0035
       },
       "heightAboveFloor": {
         "min": 0.1291,
@@ -168,27 +168,27 @@
       "name": "s5-salamander-after-move",
       "frames": 85,
       "fold": {
-        "worstSegment": 0.682,
+        "worstSegment": 0.683,
         "largestPointMove": 0.13,
         "largestMovePer10cm": 0.192
       },
       "pathDeviation": {
         "median": 0.0028,
-        "p90": 0.0238,
-        "max": 0.0778,
+        "p90": 0.0234,
+        "max": 0.0776,
         "n": 532
       },
       "lagRatio": {
         "median": 1.0,
         "p10": 0.939,
-        "p90": 1.077
+        "p90": 1.078
       },
       "travelRatio": {
         "min": 0.995,
         "median": 1.002
       },
       "heightSpread": {
-        "max": 0.008,
+        "max": 0.0081,
         "median": 0.0041
       },
       "heightAboveFloor": {
@@ -200,31 +200,31 @@
       "name": "s5-salamander-after-turn",
       "frames": 61,
       "fold": {
-        "worstSegment": 0.583,
+        "worstSegment": 0.573,
         "largestPointMove": 0.108,
-        "largestMovePer10cm": 0.16
+        "largestMovePer10cm": 0.159
       },
       "pathDeviation": {
-        "median": 0.0076,
-        "p90": 0.0276,
-        "max": 0.0383,
-        "n": 350
+        "median": 0.0074,
+        "p90": 0.0266,
+        "max": 0.0393,
+        "n": 351
       },
       "lagRatio": {
         "median": 1.047,
-        "p10": 0.991,
+        "p10": 0.99,
         "p90": 1.149
       },
       "travelRatio": {
         "min": 0.991,
-        "median": 1.003
+        "median": 1.002
       },
       "heightSpread": {
-        "max": 0.0082,
-        "median": 0.004
+        "max": 0.008,
+        "median": 0.0042
       },
       "heightAboveFloor": {
-        "min": 0.1283,
+        "min": 0.1281,
         "max": 0.2911
       }
     },
@@ -232,31 +232,31 @@
       "name": "s5-salamander-after-return",
       "frames": 96,
       "fold": {
-        "worstSegment": 0.546,
-        "largestPointMove": 0.159,
-        "largestMovePer10cm": 0.235
+        "worstSegment": 0.548,
+        "largestPointMove": 0.15,
+        "largestMovePer10cm": 0.227
       },
       "pathDeviation": {
-        "median": 0.0046,
-        "p90": 0.0371,
-        "max": 0.0976,
-        "n": 601
+        "median": 0.0047,
+        "p90": 0.0352,
+        "max": 0.0851,
+        "n": 605
       },
       "lagRatio": {
-        "median": 1.071,
-        "p10": 1.0,
-        "p90": 1.162
+        "median": 1.088,
+        "p10": 1.002,
+        "p90": 1.163
       },
       "travelRatio": {
-        "min": 0.991,
-        "median": 1.0
+        "min": 0.995,
+        "median": 0.999
       },
       "heightSpread": {
-        "max": 0.0124,
-        "median": 0.0044
+        "max": 0.0106,
+        "median": 0.0047
       },
       "heightAboveFloor": {
-        "min": 0.1212,
+        "min": 0.1233,
         "max": 0.2935
       }
     },
@@ -264,80 +264,80 @@
       "name": "s5-salamander-after-reversal",
       "frames": 149,
       "fold": {
-        "worstSegment": 0.4,
-        "largestPointMove": 0.217,
-        "largestMovePer10cm": 0.458
+        "worstSegment": 0.404,
+        "largestPointMove": 0.209,
+        "largestMovePer10cm": 0.442
       },
       "pathDeviation": {
-        "median": 0.0028,
-        "p90": 0.0201,
-        "max": 0.0848,
+        "median": 0.0027,
+        "p90": 0.0181,
+        "max": 0.0854,
         "n": 992
       },
       "lagRatio": {
-        "median": 1.08,
-        "p10": 0.991,
-        "p90": 1.26
+        "median": 1.054,
+        "p10": 0.989,
+        "p90": 1.217
       },
       "travelRatio": {
         "min": 0.996,
-        "median": 0.999
+        "median": 1.0
       },
       "heightSpread": {
-        "max": 0.0124,
-        "median": 0.004
+        "max": 0.0062,
+        "median": 0.0044
       },
       "heightAboveFloor": {
-        "min": 0.1222,
+        "min": 0.1274,
         "max": 0.2935
       }
     },
     {
       "name": "s5-salamander-after-attack",
-      "frames": 183,
+      "frames": 208,
       "fold": {
-        "worstSegment": 0.057,
-        "largestPointMove": 0.682,
-        "largestMovePer10cm": 0.158
+        "worstSegment": 0.052,
+        "largestPointMove": 0.688,
+        "largestMovePer10cm": 0.176
       },
       "pathDeviation": {
-        "median": 0.0304,
-        "p90": 0.4625,
-        "max": 0.9074,
-        "n": 1205
+        "median": 0.0344,
+        "p90": 0.5691,
+        "max": 0.9089,
+        "n": 1379
       },
       "lagRatio": {
-        "median": 1.186,
-        "p10": 0.529,
-        "p90": 1.46
+        "median": 1.153,
+        "p10": 0.111,
+        "p90": 1.468
       },
       "travelRatio": {
-        "min": 0.927,
-        "median": 1.051
+        "min": 0.937,
+        "median": 1.048
       },
       "heightSpread": {
-        "max": 0.5603,
-        "median": 0.4755
+        "max": 0.5649,
+        "median": 0.4763
       },
       "heightAboveFloor": {
-        "min": 0.1291,
-        "max": 0.7148
+        "min": 0.0974,
+        "max": 0.7165
       }
     },
     {
       "name": "s5-salamander-after-death",
       "frames": 90,
       "fold": {
-        "worstSegment": 0.914,
+        "worstSegment": 0.915,
         "largestPointMove": 0.004,
         "largestMovePer10cm": 0.0
       },
       "heightSpread": {
-        "max": 0.0098,
+        "max": 0.0102,
         "median": 0.0069
       },
       "heightAboveFloor": {
-        "min": 0.1285,
+        "min": 0.1284,
         "max": 0.2943
       }
     }

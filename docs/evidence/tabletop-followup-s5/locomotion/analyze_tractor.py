@@ -73,7 +73,10 @@ def window(w):
             best = None
             # The leader's current endpoint is excluded: a follower beside where
             # the leader is now has not reached it along the path.
-            for k in range(matched, max(matched + 1, t - 1)):
+            if t - 1 <= matched:
+                # No segment of the leader's earlier history to match yet.
+                continue
+            for k in range(matched, t - 1):
                 dist, u = seg_dist(p, lead[k], lead[k + 1], matched_u if k == matched else 0.0)
                 if best is None or dist < best[0]:
                     best = (dist, k, u)

@@ -61,6 +61,7 @@ namespace KingmakerGunslinger.RuntimeTesting
             Func<bool> admitted = S5Admission(() => mode.Current && Cleanup2NoNarrativeOverlay());
             try
             {
+                S5Admit(admitted, "placing the hostile");
                 PlaceExpandedSummoningUnit(hostile, ground(centre + Vector3.forward * 4f + Vector3.left * 2f));
                 foreach (int step in R6Wait(10)) yield return step;
                 Vector3 start = ground(hostile.Position + Vector3.left * 3f);
@@ -79,7 +80,10 @@ namespace KingmakerGunslinger.RuntimeTesting
                     // are retired; a unit whose summoner can no longer be established
                     // is recorded and left; others are untouched.
                     ledger.Settle(fixture, owned, "after-" + current);
-                    hostileResets.Add(new JObject { ["after"] = current, ["reset"] = hostileIntake.Reset() });
+                    // Reset, then read back: the next creature meets the intake hostile.
+                    JObject reset = hostileIntake.Reset(), afterReset = hostileIntake.Readback();
+                    hostileResets.Add(new JObject { ["after"] = current, ["reset"] = reset, ["readback"] = afterReset });
+                    if (!(bool)afterReset["holds"]) throw new InvalidOperationException("The hostile did not return to its intake state after " + current + ".");
                     foreach (int step in R6Wait(6)) yield return step;
                     if (!admitted()) throw new InvalidOperationException("The admitted Default context with no narrative overlay was lost; no further creature is cast.");
                 }
@@ -125,7 +129,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                 bool restored = errors.Count == 0 && ledger.Holds && readBack && Time.captureFramerate == priorCapture &&
                     SalamanderHumanVisualAttachment.LegacyGaitForReview == priorLegacy;
                 Sprint25Check("s5-locomotion-owned-state-restored", restored, new JObject { ["errors"] = errors, ["summonLedger"] = summons, ["readback"] = readback },
-                    "Read back after cleanup, in the world the phase started in: the hostile is alive at home (within 0.5 m) with its hit points, no damage, exactly its intake buffs (none added, none missing) and its intake ability damage and drain, the caster is home, every owned summon is destroyed, every summon the phase owns or can attribute to its caster is retired with none surviving, none is ambiguous, and another summoner's summons are left alone, and the capture framerate and the review-only gait toggle are restored.");
+                    "Read back after every creature and after cleanup, in the world the phase started in: the hostile is alive at home (within 0.5 m) with its hit points, no damage, exactly its intake buffs (none added, none missing) and its intake ability damage and drain, the caster is home, every owned summon is destroyed, every summon the phase owns or can attribute to its caster is retired with none surviving, none is ambiguous, and another summoner's summons are left alone, and the capture framerate and the review-only gait toggle are restored.");
                 record["restoreErrors"] = errors;
                 RuntimeTestResultWriter.WriteAtomic(Path.Combine(_request.EvidenceDirectory, phase + ".json"), record.ToString(Formatting.Indented));
             }
@@ -140,19 +144,10 @@ namespace KingmakerGunslinger.RuntimeTesting
             foreach (int step in S5NaturalSummon(fixture, key, cast, spawned, admitted)) yield return step;
             UnitEntityData unit = spawned[0]; owned.Add(unit);
             Sprint28SetBrainActivePreservingActions(unit, false);
-            // The native appearance must be seen running and then end on its own.
-            cast["appearanceSeen"] = S7Buff(unit, BlueprintRoot.Instance.SystemMechanics.SummonedUnitAppearBuff) != null;
-            TimeSpan appearedAt = Game.Instance.Player.GameTime;
-            DateTime appearDeadline = DateTime.UtcNow.AddSeconds(30);
-            while (DateTime.UtcNow < appearDeadline && S7Buff(unit, BlueprintRoot.Instance.SystemMechanics.SummonedUnitAppearBuff) != null) yield return 0;
-            cast["appearanceEndedAfterSeconds"] = Math.Round((Game.Instance.Player.GameTime - appearedAt).TotalSeconds, 2);
-            // Natural expiry: gone, after running at least a second of game time.
-            cast["appearanceEndedNaturally"] = (bool)cast["appearanceSeen"] && S7Buff(unit, BlueprintRoot.Instance.SystemMechanics.SummonedUnitAppearBuff) == null &&
-                (double)cast["appearanceEndedAfterSeconds"] >= 1.0;
-            foreach (int step in R6Seconds(1f)) yield return step;
-            DateTime settleDeadline = DateTime.UtcNow.AddSeconds(15);
-            while (DateTime.UtcNow < settleDeadline && S7MaxDissolve(unit) > .02f) yield return 0;
-            cast["dissolveSettled"] = S7MaxDissolve(unit) <= .02f;
+            // The native appearance seen running and expiring on its own (within 0.25 s
+            // of the buff's end time); the dissolve settled on a drawn body.
+            foreach (int step in S5AwaitAppearance(unit, cast)) yield return step;
+            S5Admit(admitted, "placing " + key);
             unit.Commands.InterruptAll(command => true); unit.Commands.RemoveFinishedAndUpdateQueue();
             PlaceExpandedSummoningUnit(unit, start);
             foreach (int step in R6Wait(30)) yield return step;
@@ -207,7 +202,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                 moved && turned && sampled && attacked && slapped && driven && travelled && reversal && died, new JObject {
                     ["attachment"] = row["attachment"], ["tracked"] = tracked.Length, ["moved"] = moved, ["turned"] = turned,
                     ["sampled"] = sampled, ["attacked"] = attacked, ["slapped"] = slapped, ["driverRunning"] = driven, ["trailWindows"] = travelled, ["reversal"] = reversal, ["died"] = died, ["gait"] = row["gait"] },
-                "The published summon (the one unit of the fixture caster's cast, by its native summoner record) is seen in its native appearance, which expires on its own after at least a second, and keeps its owned body live; its dissolve settles; in every filmed state it records idle, a 4 m move and the return each covering at least 3 m and arriving within 0.75 m of its destination, a turn of more than 45 degrees, and an attack on the hostile that acted (command result recorded), with every Unity frame of every window carrying the full sample from an enabled, active body; the Salamander's trail state sees one slap through in order (blended in, past its contact time, ended and blended back out) and its tail driver never stops; the trail state also completes one straight reversal (out to the target and back home, each within 0.75 m, the return within 0.75 m of the outbound path) that folds the laid trail at the commanded turnaround, with no applied tail segment shorter than 0.3 of its authored plan length and no tail point moving more than 0.3 m in one frame, and its move, turn and return windows meet the same two bounds; the last state records the native death.");
+                "The published summon (the one unit of the fixture caster's cast, by its native summoner record) is seen in its native appearance, which expires on its own (within 0.25 s of the buff's end time), and keeps its owned body live; its dissolve settles on a drawn body; in every filmed state it records idle, a 4 m move and the return each covering at least 3 m and arriving within 0.75 m of its destination, a turn of more than 45 degrees, and an attack on the hostile that acted (command result recorded), with every Unity frame of every window carrying the full sample from an enabled, active body; the Salamander's trail state sees one slap through in order (blended in, past its contact time, ended and blended back out) and its tail driver never stops; the trail state also completes one straight reversal (out to the target and back home, each within 0.75 m, the return within 0.75 m of the outbound path) that folds the laid trail at the commanded turnaround, with no applied tail segment shorter than 0.3 of its authored plan length and no tail point moving more than 0.3 m in one frame, and its move, turn and return windows meet the same two bounds; the last state records the native death.");
         }
 
         // Thresholds for the native straight reversal (see the C# cadence fixture).

@@ -1,11 +1,11 @@
 {
   "phase": "tabletop-s5-locomotion",
-  "runId": "lc-20261205T081846Z-umm-0.31.1-s5-locomotion-1-01-s5",
+  "runId": "lc-20261205T091341Z-umm-0.31.1-s5-locomotion-1-01-s5",
   "creatures": {
     "salamander": {
       "unit": "KMG_Summoning_Unit_Salamander",
       "attachment": "salamander-human",
-      "gait": "frames=1347,peakSpeed=1,peakOffset=5.055,stopped=False,trail=on,seeds=4,slaps=1,slapsCompleted=1,slapsInterrupted=0,slapsBlendedOut=1,slapsFullCycles=1,trailFolds=2,floorStoreyHolds=0,floorQueries=3442,driverStopped=False,travel=19.55",
+      "gait": "frames=1349,peakSpeed=1,peakOffset=5.049,stopped=False,trail=on,seeds=4,slaps=1,slapsCompleted=1,slapsInterrupted=0,slapsBlendedOut=1,slapsFullCycles=1,trailFolds=2,floorStoreyHolds=0,floorQueries=3454,driverStopped=False,travel=19.62",
       "mechanicsBefore": {
         "speedFeet": 20,
         "corpulence": 0.5,
@@ -24,13 +24,14 @@
         "before": {
           "moveTravel": 3.99975276,
           "moveArrival": 0.15414156,
-          "turnDegrees": 99.41388,
-          "returnTravel": 4.13933468,
-          "returnArrival": 0.190127179,
+          "turnDegrees": 99.4137,
+          "returnTravel": 4.15909,
+          "returnArrival": 0.184816837,
           "startFacing": 180.0,
           "attackActed": true,
           "attackResult": "Interrupt",
           "attackClips": [
+            "Human_2H_spear_attack_02",
             "Human_2H_spear_attack_01"
           ],
           "slapsBlended": 0,
@@ -51,7 +52,7 @@
               "maxJump": 0.0034,
               "maxJumpSample": 33,
               "maxJumpPoint": 10,
-              "seamStretch": 0.0104,
+              "seamStretch": 0.0138,
               "clearance": {
                 "min": -0.1582,
                 "median": -0.1538,
@@ -91,89 +92,90 @@
               "frames": 61,
               "shots": 31,
               "clips": [],
-              "rootTravel": 2.178,
-              "waistTravel": 2.178,
-              "crossSlip": 14.1813,
-              "crossSlipPerMetre": 6.5107,
-              "tipTravel": 4.232,
-              "tipSwing": 1.943,
+              "rootTravel": 2.19,
+              "waistTravel": 2.19,
+              "crossSlip": 14.245,
+              "crossSlipPerMetre": 6.5043,
+              "tipTravel": 4.248,
+              "tipSwing": 1.939,
               "maxJump": 2.3832,
               "maxJumpSample": 2,
               "maxJumpPoint": 3,
               "seamStretch": 0.0153,
               "clearance": {
                 "min": -0.0406,
-                "median": 0.0488,
-                "max": 0.0575,
+                "median": 0.0483,
+                "max": 0.0577,
                 "penetrating": 2,
                 "floating": 29
               },
-              "coilRigidity": 0.168,
-              "coilSlidePerMetre": 1.779
+              "coilRigidity": 0.1683,
+              "coilSlidePerMetre": 1.775
             },
             {
               "name": "s5-salamander-before-return",
               "frames": 96,
               "shots": 48,
               "clips": [],
-              "rootTravel": 4.132,
-              "waistTravel": 4.132,
-              "crossSlip": 23.822,
-              "crossSlipPerMetre": 5.7657,
-              "tipTravel": 6.312,
-              "tipSwing": 1.528,
-              "maxJump": 2.6871,
+              "rootTravel": 4.151,
+              "waistTravel": 4.151,
+              "crossSlip": 23.9372,
+              "crossSlipPerMetre": 5.766,
+              "tipTravel": 6.335,
+              "tipSwing": 1.526,
+              "maxJump": 2.6899,
               "maxJumpSample": 2,
               "maxJumpPoint": 4,
-              "seamStretch": 0.0154,
+              "seamStretch": 0.0153,
               "clearance": {
-                "min": 0.0292,
-                "median": 0.0359,
-                "max": 0.049,
+                "min": 0.0293,
+                "median": 0.0358,
+                "max": 0.0485,
                 "penetrating": 0,
                 "floating": 0
               },
-              "coilRigidity": 0.1815,
-              "coilSlidePerMetre": 1.445
+              "coilRigidity": 0.1822,
+              "coilSlidePerMetre": 1.443
             },
             {
               "name": "s5-salamander-before-attack",
               "frames": 184,
               "shots": 92,
               "clips": [
+                "Human_2H_spear_attack_02",
                 "Human_2H_spear_attack_01"
               ],
-              "rootTravel": 1.463,
-              "waistTravel": 1.463,
-              "crossSlip": 27.0878,
-              "crossSlipPerMetre": 18.5143,
-              "tipTravel": 10.908,
-              "tipSwing": 7.456,
-              "maxJump": 3.9833,
+              "rootTravel": 1.422,
+              "waistTravel": 1.422,
+              "crossSlip": 26.8944,
+              "crossSlipPerMetre": 18.9078,
+              "tipTravel": 10.866,
+              "tipSwing": 7.639,
+              "maxJump": 3.9832,
               "maxJumpSample": 163,
               "maxJumpPoint": 10,
-              "seamStretch": 0.2906,
+              "seamStretch": 0.283,
               "clearance": {
-                "min": -0.0983,
-                "median": -0.0914,
-                "max": 0.0365,
+                "min": -0.0988,
+                "median": -0.092,
+                "max": 0.0364,
                 "penetrating": 177,
                 "floating": 0
               },
-              "coilRigidity": 3.9588,
-              "coilSlidePerMetre": 5.287
+              "coilRigidity": 3.9584,
+              "coilSlidePerMetre": 5.41
             }
           ]
         },
         "after": {
           "moveTravel": 3.99975276,
           "moveArrival": 0.15414156,
-          "turnDegrees": 99.41412,
-          "returnTravel": 4.15600729,
-          "returnArrival": 0.18303816,
+          "turnDegrees": 99.41388,
+          "returnTravel": 4.17067862,
+          "returnArrival": 0.18051967,
           "startFacing": 180.0,
           "attackActed": true,
-          "attackResult": "Interrupt",
+          "attackResult": "Success",
           "attackClips": [
             "Human_2H_spear_attack_01",
             "Human_2H_spear_attack_02"
@@ -189,22 +191,22 @@
               "clips": [],
               "rootTravel": 0.0,
               "waistTravel": 0.0,
-              "crossSlip": 0.4398,
+              "crossSlip": 0.4401,
               "crossSlipPerMetre": null,
               "tipTravel": 0.11,
               "tipSwing": null,
-              "maxJump": 0.0066,
+              "maxJump": 0.0065,
               "maxJumpSample": 2,
               "maxJumpPoint": 10,
-              "seamStretch": 0.0134,
+              "seamStretch": 0.0094,
               "clearance": {
-                "min": 0.0247,
-                "median": 0.0252,
-                "max": 0.0269,
+                "min": 0.0248,
+                "median": 0.0253,
+                "max": 0.027,
                 "penetrating": 0,
                 "floating": 0
               },
-              "coilRigidity": 0.0795
+              "coilRigidity": 0.0796
             },
             {
               "name": "s5-salamander-after-move",
@@ -213,11 +215,11 @@
               "clips": [],
               "rootTravel": 3.986,
               "waistTravel": 3.986,
-              "crossSlip": 10.0537,
-              "crossSlipPerMetre": 2.5221,
+              "crossSlip": 10.0544,
+              "crossSlipPerMetre": 2.5222,
               "tipTravel": 5.275,
               "tipSwing": 1.323,
-              "maxJump": 0.1305,
+              "maxJump": 0.1303,
               "maxJumpSample": 16,
               "maxJumpPoint": 10,
               "seamStretch": 0.0152,
@@ -228,7 +230,7 @@
                 "penetrating": 0,
                 "floating": 0
               },
-              "coilRigidity": 3.5337,
+              "coilRigidity": 3.5342,
               "coilSlidePerMetre": 1.248
             },
             {
@@ -236,103 +238,103 @@
               "frames": 61,
               "shots": 31,
               "clips": [],
-              "rootTravel": 2.165,
-              "waistTravel": 2.165,
-              "crossSlip": 6.0831,
-              "crossSlipPerMetre": 2.8096,
-              "tipTravel": 2.719,
+              "rootTravel": 2.178,
+              "waistTravel": 2.178,
+              "crossSlip": 6.1107,
+              "crossSlipPerMetre": 2.8055,
+              "tipTravel": 2.736,
               "tipSwing": 1.256,
-              "maxJump": 0.1089,
+              "maxJump": 0.1079,
               "maxJumpSample": 33,
               "maxJumpPoint": 10,
               "seamStretch": 0.0152,
               "clearance": {
                 "min": 0.0334,
-                "median": 0.0347,
-                "max": 0.0372,
+                "median": 0.0345,
+                "max": 0.0373,
                 "penetrating": 0,
                 "floating": 0
               },
-              "coilRigidity": 6.3403,
-              "coilSlidePerMetre": 1.218
+              "coilRigidity": 6.34,
+              "coilSlidePerMetre": 1.219
             },
             {
               "name": "s5-salamander-after-return",
               "frames": 96,
               "shots": 48,
               "clips": [],
-              "rootTravel": 4.148,
-              "waistTravel": 4.148,
-              "crossSlip": 14.4285,
-              "crossSlipPerMetre": 3.4781,
-              "tipTravel": 5.544,
-              "tipSwing": 1.336,
-              "maxJump": 0.1594,
+              "rootTravel": 4.163,
+              "waistTravel": 4.163,
+              "crossSlip": 14.5666,
+              "crossSlipPerMetre": 3.4991,
+              "tipTravel": 5.569,
+              "tipSwing": 1.338,
+              "maxJump": 0.1496,
               "maxJumpSample": 37,
               "maxJumpPoint": 10,
-              "seamStretch": 0.0154,
+              "seamStretch": 0.0152,
               "clearance": {
-                "min": 0.0322,
-                "median": 0.0426,
+                "min": 0.0321,
+                "median": 0.043,
                 "max": 0.0458,
                 "penetrating": 0,
                 "floating": 0
               },
-              "coilRigidity": 4.9956,
-              "coilSlidePerMetre": 1.265
+              "coilRigidity": 4.9869,
+              "coilSlidePerMetre": 1.266
             },
             {
               "name": "s5-salamander-after-reversal",
               "frames": 149,
               "shots": 75,
               "clips": [],
-              "rootTravel": 7.856,
-              "waistTravel": 7.856,
-              "crossSlip": 26.1001,
-              "crossSlipPerMetre": 3.3222,
-              "tipTravel": 10.569,
-              "tipSwing": 1.345,
-              "maxJump": 0.217,
-              "maxJumpSample": 69,
+              "rootTravel": 7.871,
+              "waistTravel": 7.871,
+              "crossSlip": 26.0132,
+              "crossSlipPerMetre": 3.3051,
+              "tipTravel": 10.638,
+              "tipSwing": 1.352,
+              "maxJump": 0.2094,
+              "maxJumpSample": 68,
               "maxJumpPoint": 1,
               "seamStretch": 0.0153,
               "clearance": {
-                "min": 0.0283,
-                "median": 0.0389,
-                "max": 0.0493,
+                "min": 0.0285,
+                "median": 0.0391,
+                "max": 0.0494,
                 "penetrating": 0,
                 "floating": 0
               },
-              "coilRigidity": 8.1526,
-              "coilSlidePerMetre": 1.298
+              "coilRigidity": 8.2017,
+              "coilSlidePerMetre": 1.302
             },
             {
               "name": "s5-salamander-after-attack",
-              "frames": 183,
-              "shots": 92,
+              "frames": 208,
+              "shots": 104,
               "clips": [
                 "Human_2H_spear_attack_01",
                 "Human_2H_spear_attack_02"
               ],
-              "rootTravel": 1.395,
-              "waistTravel": 1.395,
-              "crossSlip": 28.4662,
-              "crossSlipPerMetre": 20.4,
-              "tipTravel": 11.648,
-              "tipSwing": 8.347,
-              "maxJump": 0.6847,
-              "maxJumpSample": 153,
+              "rootTravel": 1.422,
+              "waistTravel": 1.422,
+              "crossSlip": 30.9679,
+              "crossSlipPerMetre": 21.7709,
+              "tipTravel": 11.785,
+              "tipSwing": 8.285,
+              "maxJump": 0.6903,
+              "maxJumpSample": 154,
               "maxJumpPoint": 10,
-              "seamStretch": 0.2905,
+              "seamStretch": 0.2796,
               "clearance": {
-                "min": -0.0658,
+                "min": -0.0935,
                 "median": 0.0487,
-                "max": 0.0503,
-                "penetrating": 8,
-                "floating": 10
+                "max": 0.0507,
+                "penetrating": 29,
+                "floating": 31
               },
-              "coilRigidity": 6.4205,
-              "coilSlidePerMetre": 5.805
+              "coilRigidity": 6.5064,
+              "coilSlidePerMetre": 5.786
             },
             {
               "name": "s5-salamander-after-death",
@@ -343,22 +345,22 @@
               ],
               "rootTravel": 0.0,
               "waistTravel": 0.0,
-              "crossSlip": 0.9289,
+              "crossSlip": 0.9384,
               "crossSlipPerMetre": null,
-              "tipTravel": 0.247,
+              "tipTravel": 0.246,
               "tipSwing": null,
-              "maxJump": 0.006,
-              "maxJumpSample": 81,
+              "maxJump": 0.0062,
+              "maxJumpSample": 79,
               "maxJumpPoint": 9,
-              "seamStretch": 0.622,
+              "seamStretch": 0.6221,
               "clearance": {
-                "min": 0.0395,
-                "median": 0.0401,
-                "max": 0.0451,
+                "min": 0.0388,
+                "median": 0.0398,
+                "max": 0.0448,
                 "penetrating": 0,
                 "floating": 0
               },
-              "coilRigidity": 0.0808
+              "coilRigidity": 0.0846
             }
           ]
         }
@@ -464,21 +466,21 @@
             },
             {
               "name": "s5-viper-current-attack",
-              "frames": 117,
+              "frames": 118,
               "shots": 59,
               "clips": [
                 "BiteAttack01_Long_8m"
               ],
-              "rootTravel": 1.328,
+              "rootTravel": 1.375,
               "clearance": {
-                "min": -0.0247,
-                "median": -0.0247,
+                "min": -0.025,
+                "median": -0.025,
                 "max": -0.0189,
-                "penetrating": 117,
+                "penetrating": 118,
                 "floating": 0
               },
               "coilRigidity": 0.0002,
-              "coilSlidePerMetre": 1.143
+              "coilSlidePerMetre": 1.138
             },
             {
               "name": "s5-viper-current-death",
@@ -489,9 +491,9 @@
               ],
               "rootTravel": 0.0,
               "clearance": {
-                "min": -0.0284,
-                "median": -0.0284,
-                "max": -0.0247,
+                "min": -0.0293,
+                "median": -0.0293,
+                "max": -0.025,
                 "penetrating": 90,
                 "floating": 0
               },
@@ -524,8 +526,8 @@
           "moveTravel": 3.99251962,
           "moveArrival": 0.154486313,
           "turnDegrees": 99.4129639,
-          "returnTravel": 4.148445,
-          "returnArrival": 0.18316865,
+          "returnTravel": 4.156586,
+          "returnArrival": 0.181046888,
           "startFacing": 180.0,
           "attackActed": true,
           "attackResult": "Interrupt",
@@ -588,7 +590,7 @@
               "frames": 97,
               "shots": 49,
               "clips": [],
-              "rootTravel": 4.141,
+              "rootTravel": 4.149,
               "clearance": {
                 "min": -0.0174,
                 "median": -0.0108,
@@ -601,21 +603,21 @@
             },
             {
               "name": "s5-constrictor-snake-current-attack",
-              "frames": 77,
+              "frames": 78,
               "shots": 39,
               "clips": [
                 "BiteAttack01_Long_8m"
               ],
-              "rootTravel": 1.307,
+              "rootTravel": 1.355,
               "clearance": {
-                "min": -0.0351,
-                "median": -0.0351,
+                "min": -0.0355,
+                "median": -0.0355,
                 "max": -0.0168,
-                "penetrating": 77,
+                "penetrating": 78,
                 "floating": 0
               },
               "coilRigidity": 0.0002,
-              "coilSlidePerMetre": 1.145
+              "coilSlidePerMetre": 1.14
             },
             {
               "name": "s5-constrictor-snake-current-death",
@@ -626,9 +628,9 @@
               ],
               "rootTravel": 0.0,
               "clearance": {
-                "min": -0.0388,
-                "median": -0.0388,
-                "max": -0.0351,
+                "min": -0.0398,
+                "median": -0.0398,
+                "max": -0.0355,
                 "penetrating": 90,
                 "floating": 0
               },
