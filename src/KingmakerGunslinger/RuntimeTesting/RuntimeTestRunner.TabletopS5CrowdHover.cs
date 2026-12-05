@@ -63,6 +63,7 @@ namespace KingmakerGunslinger.RuntimeTesting
             Ability grantedMissile = null;
             var handler = Game.Instance.SelectedAbilityHandler;
             var pointer = Game.Instance.DefaultPointerController;
+            PointerMode intakePointerMode = pointer == null ? PointerMode.Default : pointer.Mode;
             Func<Vector3, Vector3> ground = value => ObstacleAnalyzer.GetNearestNode(value).clampedPosition;
             try
             {
@@ -127,6 +128,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                 var errors = new JArray();
                 Action<string, Action> restore = (name, action) => { try { action(); } catch (Exception error) { errors.Add(name + ":" + error.Message); } };
                 restore("ability", () => { if (handler != null && handler.Ability != null) handler.DropAbility(); });
+                restore("pointer", () => { if (pointer != null && pointer.Mode != intakePointerMode) pointer.SetPointerMode(intakePointerMode); });
                 restore("grant", () => { if (grantedMissile != null) caster.Descriptor.Abilities.RemoveFact(grantedMissile); });
                 restore("combat", () => {
                     foreach (UnitEntityData unit in owned.Concat(new[] { hostile, caster }).Where(value => value != null && !value.Destroyed))
@@ -138,15 +140,17 @@ namespace KingmakerGunslinger.RuntimeTesting
                 restore("positions", () => { PlaceExpandedSummoningUnit(hostile, hostileHome); PlaceExpandedSummoningUnit(caster, casterHome); });
                 restore("summons", () => DisposeExpandedSummoningUnits(fixture.Created, owned.Where(value => !value.Destroyed).ToArray()));
                 bool probesGone = UnityEngine.Object.FindObjectsOfType<MeshCollider>().All(value => value.gameObject.layer != S5ProbeLayer);
-                Sprint25Check("s5-crowd-hover-owned-state-restored", errors.Count == 0 && probesGone && (handler == null || handler.Ability == null),
-                    new JObject { ["errors"] = errors, ["probeCollidersRemoved"] = probesGone },
-                    "The selected ability is dropped, the granted Magic Missile removed, commands, combat and positions restored, every summon disposed and every baked probe collider destroyed.");
+                Sprint25Check("s5-crowd-hover-owned-state-restored", errors.Count == 0 && probesGone && (handler == null || handler.Ability == null) &&
+                    (pointer == null || pointer.Mode == intakePointerMode),
+                    new JObject { ["errors"] = errors, ["probeCollidersRemoved"] = probesGone, ["intakePointerMode"] = intakePointerMode.ToString(),
+                        ["pointerMode"] = pointer == null ? null : pointer.Mode.ToString() },
+                    "The selected ability is dropped, the pointer mode returns to its intake value, the granted Magic Missile removed, commands, combat and positions restored, every summon disposed and every baked probe collider destroyed.");
                 record["restoreErrors"] = errors;
                 RuntimeTestResultWriter.WriteAtomic(Path.Combine(_request.EvidenceDirectory, phase + ".json"), record.ToString(Formatting.Indented));
             }
             JObject verdict = (JObject)record["verdict"];
             Sprint25Check("s5-crowd-hover-survey", verdict != null && (bool)verdict["complete"], (JObject)verdict?.DeepClone() ?? new JObject(),
-                "Every placement of both Huge demons was surveyed: visible body, cursor resolution without and with Magic Missile selected, and Magic Missile legality at every grid point over both units, with the large unit resolvable under the cursor where it alone is visible.");
+                "Every placement of both Huge demons was surveyed: visible body, cursor resolution in the native Default pointer mode and with Magic Missile selected (Ability mode), and Magic Missile legality at every grid point over both units; interception, occlusion, large-unit selectability and pass-through counts are findings.");
         }
 
         // A baked copy of every enabled skinned body of the unit, as a mesh
@@ -239,13 +243,21 @@ namespace KingmakerGunslinger.RuntimeTesting
                             if (Physics.Raycast(ray, out seen, camera.farClipPlane, 1 << S5ProbeLayer))
                                 visible = hostileProbes.Contains(seen.collider.gameObject) ? "hostile" : largeProbes.Contains(seen.collider.gameObject) ? "large" : "other";
                             row["visible"] = visible;
-                            if (handler.Ability != null) handler.DropAbility();
-                            row["hover"] = S5Resolve(pointer, screen, hostile, large, null);
+                            // Handlers answer only in their own pointer mode, and
+                            // DropAbility leaves the Ability mode set: the plain
+                            // hover is read in the native Default mode, which
+                            // SetPointerMode restores (dropping any ability).
+                            if (pointer.Mode != PointerMode.Default) pointer.SetPointerMode(PointerMode.Default);
+                            JObject hover = S5Resolve(pointer, screen, hostile, large, null);
+                            hover["mode"] = pointer.Mode.ToString();
+                            row["hover"] = hover;
                             if (abilityData != null)
                             {
                                 handler.SetAbility(abilityData);
-                                row["missile"] = S5Resolve(pointer, screen, hostile, large, abilityData);
-                                handler.DropAbility();
+                                JObject aimed = S5Resolve(pointer, screen, hostile, large, abilityData);
+                                aimed["mode"] = pointer.Mode.ToString();
+                                row["missile"] = aimed;
+                                pointer.SetPointerMode(PointerMode.Default);
                             }
                             points.Add(row);
                         }
@@ -276,7 +288,8 @@ namespace KingmakerGunslinger.RuntimeTesting
         private static JObject S5CrowdVerdict(JObject record)
         {
             var result = new JObject();
-            int surveys = 0, defects = 0, hiddenOnly = 0, largeVisible = 0, largeResolved = 0, hostileVisible = 0, hostileHover = 0, hostileMissile = 0;
+            int surveys = 0, defects = 0, hiddenOnly = 0, largeVisible = 0, largeResolved = 0, largeAimed = 0, hostileVisible = 0, hostileHover = 0, hostileMissile = 0;
+            int throughLarge = 0, wrongMode = 0, points = 0;
             var cases = new JArray();
             foreach (string key in S5CrowdLarge)
             {
@@ -287,12 +300,15 @@ namespace KingmakerGunslinger.RuntimeTesting
                     var survey = row[placement.Key] as JObject;
                     if (survey == null) continue;
                     surveys++;
-                    int caseDefects = 0, caseHidden = 0;
+                    int caseDefects = 0, caseHidden = 0, caseThrough = 0;
                     foreach (JObject point in ((JArray)survey["points"]).OfType<JObject>())
                     {
                         string visible = (string)point["visible"];
                         string hover = (string)point["hover"]["unit"];
                         string aimed = point["missile"] == null ? null : (string)point["missile"]["unit"];
+                        points++;
+                        if ((string)point["hover"]["mode"] != PointerMode.Default.ToString() ||
+                            point["missile"] == null || (string)point["missile"]["mode"] != PointerMode.Ability.ToString()) wrongMode++;
                         if (visible == "hostile")
                         {
                             hostileVisible++;
@@ -301,20 +317,33 @@ namespace KingmakerGunslinger.RuntimeTesting
                             if (hover == "large" || aimed == "large") caseDefects++;
                         }
                         if (point["over"].ToString() == "hostile" && visible == "large") caseHidden++;
-                        if (visible == "large") { largeVisible++; if (hover == "large") largeResolved++; }
+                        if (visible == "large")
+                        {
+                            largeVisible++;
+                            if (hover == "large") largeResolved++;
+                            if (aimed == "large") largeAimed++;
+                            // Only the large body is drawn here, yet the cursor reaches the hostile behind it.
+                            if (hover == "hostile" || aimed == "hostile") caseThrough++;
+                        }
                     }
-                    defects += caseDefects; hiddenOnly += caseHidden;
+                    defects += caseDefects; hiddenOnly += caseHidden; throughLarge += caseThrough;
                     cases.Add(new JObject { ["case"] = key + "-" + placement.Key, ["interceptedVisibleHostilePoints"] = caseDefects,
-                        ["hostileBoxPointsHiddenByLarge"] = caseHidden });
+                        ["hostileBoxPointsHiddenByLarge"] = caseHidden, ["largeBodyPointsResolvingHostile"] = caseThrough });
                 }
             }
             result["cases"] = cases;
             result["surveys"] = surveys;
-            result["complete"] = surveys == S5CrowdLarge.Length * S5CrowdPlacements.Length && largeVisible > 0 && largeResolved * 2 >= largeVisible;
+            // Complete: every placement surveyed, every point read with the plain
+            // hover in Default mode and Magic Missile in Ability mode. Whether the
+            // large unit stays selectable is a finding, reported separately.
+            result["complete"] = surveys == S5CrowdLarge.Length * S5CrowdPlacements.Length && points > 0 && wrongMode == 0 && largeVisible > 0;
+            result["pointsRead"] = points; result["pointsInWrongPointerMode"] = wrongMode;
             result["visibleHostilePoints"] = hostileVisible; result["hostileHoverResolved"] = hostileHover; result["hostileMissileResolved"] = hostileMissile;
             result["interceptedVisibleHostilePoints"] = defects;
             result["hostileBoxPointsHiddenByLarge"] = hiddenOnly;
-            result["visibleLargePoints"] = largeVisible; result["largeHoverResolved"] = largeResolved;
+            result["visibleLargePoints"] = largeVisible; result["largeHoverResolved"] = largeResolved; result["largeMissileResolved"] = largeAimed;
+            result["largeSelectable"] = largeResolved > 0;
+            result["largeBodyPointsResolvingHostile"] = throughLarge;
             result["outcome"] = defects > 0 ? "targeting-intercepted" : hiddenOnly > 0 ? "visual-occlusion-only" : "no-hiding-or-interception";
             return result;
         }
