@@ -46,11 +46,13 @@ namespace KingmakerGunslinger.DomainTests
 
         internal static void LifetimeContinuityAndNamesAreExact()
         {
-            Assertions.Equal<string>(null, TabletopS6Measures.LifetimeContinuity(1000.0, 1000.05, 0.1), "An unchanged end within tolerance passes.");
-            Assertions.True(TabletopS6Measures.LifetimeContinuity(1000.0, 1030.0, 0.1).Contains("moved by 30"), "A reset lifetime fails.");
-            Assertions.True(TabletopS6Measures.LifetimeContinuity(1000.0, 990.0, 0.1).Contains("moved by -10"), "A shortened lifetime fails.");
-            Assertions.Equal("no saved lifetime end", TabletopS6Measures.LifetimeContinuity(0, 10, 0.1), "A missing saved end fails.");
-            Assertions.Equal("no lifetime end after the load", TabletopS6Measures.LifetimeContinuity(10, double.NaN, 0.1), "A missing loaded end fails.");
+            long second = System.TimeSpan.TicksPerSecond, tolerance = second / 10;
+            Assertions.Equal<string>(null, TabletopS6Measures.LifetimeContinuity(1000 * second, 1000 * second + tolerance, tolerance), "Exactly the tolerance passes.");
+            Assertions.True(TabletopS6Measures.LifetimeContinuity(1000 * second, 1000 * second + tolerance + 1, tolerance) != null, "One tick beyond the tolerance fails.");
+            Assertions.True(TabletopS6Measures.LifetimeContinuity(1000 * second, 1030 * second, tolerance).Contains("moved by 30"), "A reset lifetime fails.");
+            Assertions.True(TabletopS6Measures.LifetimeContinuity(1000 * second, 990 * second, tolerance).Contains("moved by -10"), "A shortened lifetime fails.");
+            Assertions.Equal("no saved lifetime end", TabletopS6Measures.LifetimeContinuity(0, 10 * second, tolerance), "A missing saved end fails.");
+            Assertions.Equal("no lifetime end after the load", TabletopS6Measures.LifetimeContinuity(10 * second, 0, tolerance), "A missing, permanent or expired loaded end fails.");
             string name = TabletopS6Measures.EncodeName("KMG_S6_Salamander", 1234567890123L);
             long ticks;
             Assertions.True(TabletopS6Measures.TryDecodeName(name, "KMG_S6_Salamander", out ticks) && ticks == 1234567890123L, "A name round-trips its ticks.");

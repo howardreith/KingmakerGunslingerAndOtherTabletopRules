@@ -308,7 +308,17 @@ Superseded for Q3–Q6 by section 7. Q1, Q2 and Q8 stand as recorded above.
 ### 7.1 What the review found
 
 The independent read-only review (Codex, on PR #264 at `41bc81aa9`) reported the following; each was
-checked against the retained evidence and confirmed.
+checked against the retained evidence and confirmed. A second read-only review of the first second-round
+harness (`8dbb77941`), before any run, found further gaps; they are folded into 7.2:
+
+- a cast's execution process could outlive its command;
+- normal native teardown could be read as a leak;
+- the analyzer could discard a recorded failure or accept a reused baseline;
+- a stopped trail driver could pass;
+- the movement window was tight against the first summon's lifetime;
+- removal timing was not judged;
+- the moving window included the command start delay;
+- a permanent lifetime or a same-end replacement buff could pass.
 
 1. **Unmatched drift check (Q5).** B2's third launch recorded 1920×1080 at the route's start and end;
    every other launch recorded 1920×1200. The analyzer did not compare display settings.
@@ -361,36 +371,62 @@ All of these are committed with this section, before any second-round session.
 - **Cost probe (`kmgS6PresentationCost`), route.**
   - The formation must settle: every command accepted, finished without failing, and within the arrival
     bound.
-  - Every leg's commands must be accepted, finish without failing or being interrupted, make progress toward
-    their own targets, and arrive within 1.5 m. That bound is just over one 1.4 m slot spacing; the worst
-    first-round leg was 1.12 m.
+  - Every leg's commands must be accepted and finish with the native `Success` result. Each unit must make
+    progress toward its own target and arrive within 1.5 m. That bound is just over one 1.4 m slot spacing;
+    the worst first-round leg was 1.12 m.
   - First motion is the first frame with more than 5 cm of progress toward the unit's own target, so a
     sideways or backward push does not count.
-  - Raw samples are buffered during the timed windows and summarized after the last one. The first frame of
-    each window is discarded.
-  - The live presentation of all eight Salamanders and, where the build has one, the trail's fold count are
-    recorded at the end.
+  - Raw samples go into preallocated buffers during the timed windows and are summarized after the last
+    one. The first frame of each idle window is discarded.
+  - A leg's moving window opens at the first frame on which any unit has progressed toward its target and
+    closes when every command has finished. The command start delay is first-motion latency, not
+    moving-frame time.
+  - All eight Salamanders must still be live at the end.
+  - **On a build with the trail** (v0.0.203, identified by the trail's members), every Salamander's trail
+    driver must still be running, must have run at least 30 gait frames during the timed route, must have
+    been applied within the last five frames, and must have laid at least 3 m of trail. On v0.0.202, which
+    has no trail, the gait-frame count is recorded only.
 - **Cost probe, cycles.**
-  - The three summons are cast at **caster level 5** (30 s) instead of 2. Each must hold at least 8 s of
-    lifetime when its movement is commanded (`WorkloadVerdict`).
+  - The three summons are cast at **caster level 6** (36 s) instead of 2. Each must hold at least 17 s of
+    lifetime when its movement is commanded (`WorkloadVerdict`), more than the two 8 s leg allowances.
   - Every summon must accept the out-and-back, progress at least 1.5 m out, and return within the arrival
     bound.
-  - Before the despawn, the probe captures the exact units and every object that must not outlive them:
-    each view's GameObjects, and the attachment's own resource set as the product enumerates it for cleanup
-    (`CaptureOwnedResources`, present in both builds). After the despawn, none of these objects or units may
-    survive.
+  - As soon as the presentation settles, before any movement, the probe captures the exact units, each
+    one's native lifetime end, and every object that must not outlive them. Those objects are each view's
+    root GameObject and the attachment's own resource set as the product enumerates it for cleanup
+    (`CaptureOwnedResources`, present in both builds; per-instance product resources only, no borrowed
+    native assets).
+  - Each removal is judged against that unit's own end, in the lifecycle window [end − 1 s, end + 15 s].
+  - After removal the probe waits up to 10 s for native view teardown (the fade runs in scaled time). After
+    that wait, none of the captured objects or units may survive. Any survivor is listed by type and name.
   - The step timeout rises from 600 s to 900 s.
-- **Release on abort.** In-flight casts are cancelled exactly and their summons owned, the suspended script
-  is disposed (returning any ability loan), and unsettled units stay owned.
+- **Casts and release on abort.**
+  - Every summon a cast produces is owned from its rule event, and one cast must produce exactly one.
+  - On a timeout, an exception, disposal or release, a cast's native work stops exactly: an unfinished command
+    is interrupted, and an unended execution process (which outlives its command) is detached, before the
+    ability loan returns.
+  - The suspended script is disposed, and unsettled units stay owned.
+- **Lifetimes.** A permanent (`TimeSpan.MaxValue`) or already expired lifetime counts as no lifetime.
+  Continuity across the save is compared in ticks. The independent buff must be the same instance found at
+  load, with its saved end, through both expiries.
 - **Analyzer** ([analyze_s6.py](evidence/tabletop-followup-s6/analyze_s6.py); the first round's is kept as
   `analyze_s6_round1.py`).
   - It requires exactly three launches per set, three repeats of two legs, and ten complete cycles.
   - Display settings (screen size, full screen, quality) must be identical at each route's start and end
     and across every launch of B, C and B2.
   - It enforces the stability rule, pooling a second baseline session when B is unstable.
-  - It emits one outcome: `invalid` (incomplete or unmatched evidence, nothing judged), `fail` (an exact
-    rule failed, or a limit was exceeded with drift within Δ), `inconclusive` (drift beyond Δ; the
-    comparison is repeated) or `pass`.
+  - It refuses a repeat without idle, moving or all sixteen first-motion samples.
+  - Thresholds refuse a baseline with a recorded probe failure or a failed exact rule, and record the
+    baseline's harness run ids. The judge requires B to be that baseline, and every launch of B, C and B2 to
+    be distinct.
+  - It emits one outcome:
+    - `invalid`: incomplete or unmatched evidence; nothing is judged.
+    - `baseline-failure`: a probe recorded a failure on B or B2 only. It is diagnosed, never rerun as
+      incomplete evidence.
+    - `fail`: a probe recorded a failure on C, an exact rule failed, or a limit was exceeded with drift
+      within Δ.
+    - `inconclusive`: drift beyond Δ. The comparison is repeated.
+    - `pass`.
   - The exact per-cycle rules (no owned object or unit survives; product-owned names at zero) replace the
     first round's unit-count rule.
 - **Domain tests:** `tabletop-s6-measures.*` now cover every pure rule the probes call (progress toward a

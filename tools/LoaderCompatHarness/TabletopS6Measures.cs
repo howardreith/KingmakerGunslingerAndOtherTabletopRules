@@ -67,14 +67,15 @@ namespace KmgLoaderCompatHarness
 
         /// <summary>
         /// A summon's native lifetime end after a fresh load against the end it had when the save was written, both absolute
-        /// game seconds. Null when they agree within the tolerance; otherwise the reason (a reset or shortened lifetime).
+        /// game time in ticks (zero when absent, permanent or expired). Null when they agree within the tolerance; otherwise
+        /// the reason (a reset or shortened lifetime).
         /// </summary>
-        internal static string LifetimeContinuity(double savedEnd, double loadedEnd, double tolerance)
+        internal static string LifetimeContinuity(long savedEndTicks, long loadedEndTicks, long toleranceTicks)
         {
-            if (double.IsNaN(savedEnd) || savedEnd <= 0) return "no saved lifetime end";
-            if (double.IsNaN(loadedEnd) || loadedEnd <= 0) return "no lifetime end after the load";
-            double difference = loadedEnd - savedEnd;
-            if (Math.Abs(difference) > tolerance) return "lifetime end moved by " + Math.Round(difference, 2) + " s across the save and load";
+            if (savedEndTicks <= 0) return "no saved lifetime end";
+            if (loadedEndTicks <= 0) return "no lifetime end after the load";
+            long difference = loadedEndTicks - savedEndTicks;
+            if (Math.Abs(difference) > toleranceTicks) return "lifetime end moved by " + Math.Round(difference / (double)TimeSpan.TicksPerSecond, 2) + " s across the save and load";
             return null;
         }
 

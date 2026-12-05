@@ -88,13 +88,8 @@ namespace KmgLoaderCompatHarness
             {
                 foreach (Cast cast in pending)
                 {
-                    if (cast.Summoned != null && !created.Contains(cast.Summoned)) created.Add(cast.Summoned);
-                    if (cast.Command != null && !cast.Command.IsFinished)
-                    {
-                        UnitUseAbility command = cast.Command;
-                        main.Commands.InterruptAll(c => ReferenceEquals(c, command));
-                        main.Commands.RemoveFinishedAndUpdateQueue();
-                    }
+                    foreach (UnitEntityData unit in cast.All) if (!created.Contains(unit)) created.Add(unit);
+                    StopCast(cast);
                 }
             }));
             releases.Add(new KeyValuePair<string, Action>("probe script", () => script.Dispose()));
@@ -202,7 +197,7 @@ namespace KmgLoaderCompatHarness
         protected static double? Remaining(UnitEntityData unit)
         {
             Buff life = BuffOf(unit, BlueprintRoot.Instance.SystemMechanics.SummonedUnitBuff);
-            return life == null ? (double?)null : (life.EndTime - Game.Instance.Player.GameTime).TotalSeconds;
+            return life == null || life.EndTime == TimeSpan.MaxValue ? (double?)null : (life.EndTime - Game.Instance.Player.GameTime).TotalSeconds;
         }
 
         protected static UnitEntityData SummonerOf(UnitEntityData unit)
@@ -274,6 +269,19 @@ namespace KmgLoaderCompatHarness
         {
             internal UnitUseAbility Command;
             internal UnitEntityData Summoned;
+            internal readonly List<UnitEntityData> All = new List<UnitEntityData>();
+        }
+
+        /// <summary>
+        /// Ends a cast's native work exactly: the command is interrupted if it is still running, and its execution
+        /// process, which outlives the command, is detached if it has not ended. Nothing else is touched.
+        /// </summary>
+        private void StopCast(Cast cast)
+        {
+            UnitUseAbility command = cast.Command;
+            if (command == null) return;
+            if (!command.IsFinished) { main.Commands.InterruptAll(c => ReferenceEquals(c, command)); main.Commands.RemoveFinishedAndUpdateQueue(); }
+            if (command.ExecutionProcess != null && !command.ExecutionProcess.IsEnded) command.ExecutionProcess.Detach();
         }
 
         private readonly List<Cast> casts = new List<Cast>();
@@ -287,8 +295,11 @@ namespace KmgLoaderCompatHarness
             foreach (Cast cast in casts)
             {
                 AbilityExecutionContext execution = cast.Command == null || cast.Command.ExecutionProcess == null ? null : cast.Command.ExecutionProcess.Context;
-                if (execution != null && cast.Summoned == null && (ReferenceEquals(evt.Context, execution) || ReferenceEquals(evt.Context.SourceAbilityContext, execution)))
-                    cast.Summoned = evt.SummonedUnit;
+                if (execution == null || !(ReferenceEquals(evt.Context, execution) || ReferenceEquals(evt.Context.SourceAbilityContext, execution))) continue;
+                // Owned from the rule event onward, every one of them: a second summon from one cast is a problem, not unowned.
+                if (cast.Summoned == null) cast.Summoned = evt.SummonedUnit;
+                if (!cast.All.Contains(evt.SummonedUnit)) cast.All.Add(evt.SummonedUnit);
+                if (!created.Contains(evt.SummonedUnit)) created.Add(evt.SummonedUnit);
             }
         }
 
@@ -321,20 +332,23 @@ namespace KmgLoaderCompatHarness
                 float deadline = Time.realtimeSinceStartup + 30f;
                 while (Time.realtimeSinceStartup < deadline && !(cast.Command.IsFinished && (cast.Command.ExecutionProcess == null || cast.Command.ExecutionProcess.IsEnded)))
                 {
-                    if (cast.Summoned != null && !into.Contains(cast.Summoned)) { into.Add(cast.Summoned); created.Add(cast.Summoned); }
                     yield return null;
                 }
-                if (!cast.Command.IsFinished) { main.Commands.InterruptAll(c => ReferenceEquals(c, cast.Command)); main.Commands.RemoveFinishedAndUpdateQueue(); }
+                StopCast(cast);
                 RestoreNow(loan);
                 yield return null;
-                if (cast.Summoned != null && !into.Contains(cast.Summoned)) { into.Add(cast.Summoned); created.Add(cast.Summoned); }
+                if (cast.Summoned != null && !into.Contains(cast.Summoned)) into.Add(cast.Summoned);
                 row["result"] = cast.Command.Result.ToString();
                 row["summoned"] = cast.Summoned == null ? null : cast.Summoned.UniqueId;
+                row["summonCount"] = cast.All.Count;
                 if (cast.Summoned == null || cast.Command.Result != Kingmaker.UnitLogic.Commands.Base.UnitCommand.ResultType.Success)
                     problems.Add(ability.name + ": the cast did not complete with a summon (" + cast.Command.Result + ")");
+                if (cast.All.Count > 1) problems.Add(ability.name + ": one cast produced " + cast.All.Count + " summons");
             }
             finally
             {
+                // An exception or a disposed script stops the cast's native work before its loan returns.
+                try { StopCast(cast); } catch (Exception exception) { problems.Add("stop cast: " + exception.GetType().Name + ": " + exception.Message); }
                 RestoreNow(loan);
                 casts.Remove(cast);
             }
@@ -369,21 +383,31 @@ namespace KmgLoaderCompatHarness
                 renderer.sharedMesh != null && renderer.sharedMesh.name == TabletopS6Measures.SalamanderOwnedPrefix + unit.View.GetInstanceID() + "_Mesh";
         }
 
-        /// <summary>The product trail's fold count on a Salamander view (v0.0.203 presentation); null where the build has none.</summary>
-        protected int? TrailFolds(UnitEntityData unit)
+        /// <summary>
+        /// A named member (property, or field) of the product attachment on a Salamander view; null where the view, the
+        /// attachment or the member is absent. The trail members (TrailFolds, AppliedFrame, DriverStopped) exist in v0.0.203
+        /// and not in v0.0.202, so their absence identifies a build without the trail.
+        /// </summary>
+        protected object AttachmentMember(UnitEntityData unit, string name)
         {
             if (unit == null || unit.Destroyed || unit.View == null) return null;
             MonoBehaviour attachment = unit.View.GetComponents<MonoBehaviour>().FirstOrDefault(c => c != null && c.GetType().Assembly == product && c.GetType().Name == "SalamanderHumanVisualAttachment");
             if (attachment == null) return null;
-            PropertyInfo property = attachment.GetType().GetProperty("TrailFolds", Any);
-            if (property != null) return Convert.ToInt32(property.GetValue(attachment, null));
-            FieldInfo field = attachment.GetType().GetField("TrailFolds", Any) ?? attachment.GetType().GetField("<TrailFolds>k__BackingField", Any);
-            return field == null ? (int?)null : Convert.ToInt32(field.GetValue(attachment));
+            PropertyInfo property = attachment.GetType().GetProperty(name, Any);
+            if (property != null) return property.GetValue(attachment, null);
+            FieldInfo field = attachment.GetType().GetField(name, Any);
+            return field == null ? null : field.GetValue(attachment);
+        }
+
+        protected int? TrailFolds(UnitEntityData unit)
+        {
+            object value = AttachmentMember(unit, "TrailFolds");
+            return value == null ? (int?)null : Convert.ToInt32(value);
         }
 
         /// <summary>
-        /// Exact objects that must not outlive a summoned Salamander, captured before it despawns: every GameObject in its
-        /// view hierarchy, and the attachment's own resource set as the product itself enumerates it for cleanup
+        /// Exact objects that must not outlive a summoned Salamander, captured as soon as its presentation settles: its view's
+        /// root GameObject, and the attachment's own resource set as the product itself enumerates it for cleanup
         /// (CaptureOwnedResources, present in v0.0.202 and v0.0.203: mesh, paint, owned materials, tail root and bones,
         /// player, clip, tail action and owned animation set). Native shared assets are not in either set. Null when the
         /// attachment's own enumeration is unavailable, which the caller reports.
@@ -394,8 +418,7 @@ namespace KmgLoaderCompatHarness
             MonoBehaviour attachment = unit.View.GetComponents<MonoBehaviour>().FirstOrDefault(c => c != null && c.GetType().Assembly == product && c.GetType().Name == "SalamanderHumanVisualAttachment");
             MethodInfo capture = attachment == null ? null : attachment.GetType().GetMethod("CaptureOwnedResources", Any, null, Type.EmptyTypes, null);
             if (capture == null) return null;
-            var owned = new List<UnityEngine.Object>();
-            foreach (Transform t in unit.View.GetComponentsInChildren<Transform>(true)) owned.Add(t.gameObject);
+            var owned = new List<UnityEngine.Object> { unit.View.gameObject };
             foreach (UnityEngine.Object value in (UnityEngine.Object[])capture.Invoke(attachment, null))
                 if (value != null && !owned.Contains(value)) owned.Add(value);
             return owned;
@@ -431,8 +454,10 @@ namespace KmgLoaderCompatHarness
 
         private static long EndTicks(UnitEntityData unit)
         {
+            // A permanent (TimeSpan.MaxValue) or already expired lifetime is no native lifetime for this probe.
             Buff life = BuffOf(unit, BlueprintRoot.Instance.SystemMechanics.SummonedUnitBuff);
-            return life == null ? 0 : life.EndTime.Ticks;
+            if (life == null || life.EndTime == TimeSpan.MaxValue || life.EndTime <= Game.Instance.Player.GameTime) return 0;
+            return life.EndTime.Ticks;
         }
 
         private IEnumerable<object> CastAndSave()
@@ -460,7 +485,7 @@ namespace KmgLoaderCompatHarness
             SetBrain(independent, false);
             Wake(independent);
             Buff buff = main.Descriptor.Buffs.AddBuff(buffBlueprint, main, TimeSpan.FromMinutes(30));
-            if (buff == null) { problems.Add("cast: the independent buff was not applied"); yield break; }
+            if (buff == null || buff.EndTime == TimeSpan.MaxValue) { problems.Add("cast: the independent buff was not applied with a finite end"); yield break; }
             Hold("independent buff", () => { if (main.Descriptor.Buffs.RawFacts.Contains(buff)) main.Descriptor.Buffs.RemoveFact(buff); });
 
             foreach (object step in Until(() => AppearDone(salamander) && AppearDone(babau) && SalamanderLive(salamander) && SalamanderLive(independent), 20f)) yield return step;
@@ -512,6 +537,12 @@ namespace KmgLoaderCompatHarness
             return blueprint == null ? null : main.Descriptor.Buffs.RawFacts.OfType<Buff>().FirstOrDefault(b => ReferenceEquals(b.Blueprint, blueprint) && b.EndTime.Ticks == endTicks);
         }
 
+        /// <summary>The very buff instance found at load is still on the main character, unchanged in its end.</summary>
+        private bool BuffHeld(Buff buff, long endTicks)
+        {
+            return buff != null && main.Descriptor.Buffs.RawFacts.Contains(buff) && buff.EndTime.Ticks == endTicks;
+        }
+
         private bool IndependentAlive(UnitEntityData independent)
         {
             return Present(independent) && !independent.Descriptor.State.IsDead && SalamanderLive(independent);
@@ -544,8 +575,8 @@ namespace KmgLoaderCompatHarness
             if (independent.Get<UnitPartSummonedMonster>() != null) problems.Add("reload: the independent Salamander gained a summoner part");
             if (!SalamanderLive(salamander)) problems.Add("reload: the summoned Salamander's product presentation is not live after the load");
             if (!IndependentAlive(independent)) problems.Add("reload: the independent Salamander is not alive with live presentation after the load");
-            string salamanderContinuity = TabletopS6Measures.LifetimeContinuity(savedSalamanderEnd, loadedSalamanderEnd, 0.1);
-            string babauContinuity = TabletopS6Measures.LifetimeContinuity(savedBabauEnd, loadedBabauEnd, 0.1);
+            string salamanderContinuity = TabletopS6Measures.LifetimeContinuity(salamanderEndTicks, EndTicks(salamander), TimeSpan.TicksPerSecond / 10);
+            string babauContinuity = TabletopS6Measures.LifetimeContinuity(babauEndTicks, EndTicks(babau), TimeSpan.TicksPerSecond / 10);
             if (salamanderContinuity != null) problems.Add("reload: Salamander " + salamanderContinuity);
             if (babauContinuity != null) problems.Add("reload: Babau " + babauContinuity);
             if (problems.Count > 0) yield break;
@@ -562,7 +593,7 @@ namespace KmgLoaderCompatHarness
                 {
                     salamanderRemoved = t;
                     atSalamanderExpiry = new JObject { ["t"] = Math.Round(t, 2), ["babau"] = State(babau), ["independent"] = State(independent),
-                        ["independentAlive"] = IndependentAlive(independent), ["independentBuff"] = IndependentBuff(buffBlueprint, buffEndTicks) != null };
+                        ["independentAlive"] = IndependentAlive(independent), ["independentBuff"] = BuffHeld(buff, buffEndTicks) };
                 }
                 if (babauRemoved < 0 && !Present(babau)) babauRemoved = t;
                 yield return null;
@@ -578,7 +609,7 @@ namespace KmgLoaderCompatHarness
                 ["babauLifetimeEnd"] = Math.Round(babauEnd, 2), ["babauRemovedAt"] = Math.Round(babauRemoved, 2),
                 ["atSalamanderExpiry"] = atSalamanderExpiry,
                 ["afterBoth"] = new JObject { ["independent"] = State(independent), ["independentAlive"] = IndependentAlive(independent),
-                    ["independentBuff"] = IndependentBuff(buffBlueprint, buffEndTicks) != null, ["summonsGone"] = summonsGone,
+                    ["independentBuff"] = BuffHeld(buff, buffEndTicks), ["summonsGone"] = summonsGone,
                     ["ownedSalamanderMeshes"] = new JArray(ownedMeshes.Select(m => (object)m.name).ToArray()), ["ownedMeshIsSurvivors"] = ownedMatchesSurvivor }
             };
             string salamanderVerdict = TabletopS6Measures.ExpiryVerdict(salamanderEnd, salamanderRemoved, 1, 15);
@@ -589,7 +620,7 @@ namespace KmgLoaderCompatHarness
             if (atSalamanderExpiry != null && (!(bool)atSalamanderExpiry["independentAlive"] || !(bool)atSalamanderExpiry["independentBuff"])) problems.Add("reload: an independent control did not survive the Salamander's expiry");
             if (!summonsGone) problems.Add("reload: a summon is present again after its expiry");
             if (!IndependentAlive(independent)) problems.Add("reload: the independent Salamander is not alive with live presentation after the expiries");
-            if (IndependentBuff(buffBlueprint, buffEndTicks) == null) problems.Add("reload: the independent buff did not survive the expiries");
+            if (!BuffHeld(buff, buffEndTicks)) problems.Add("reload: the independent buff instance found at load did not survive the expiries");
             if (!ownedMatchesSurvivor) problems.Add("reload: product Salamander meshes are not exactly the surviving Salamander's own");
         }
     }
@@ -609,10 +640,14 @@ namespace KmgLoaderCompatHarness
     /// </summary>
     internal sealed class TabletopS6PresentationCostProbe : TabletopS6ProbeBase
     {
-        private const int GroupSize = 8, Repeats = 3, Cycles = 10, CycleGroup = 3, CycleCasterLevel = 5;
-        // Arrival bound for a commanded slot (just over one 1.4 m slot spacing; the first round's worst leg was 1.12 m),
-        // the lifetime every cycle summon must have left when moved, and the out-leg progress each must make.
-        private const double ArrivalBound = 1.5, MinimumLifetimeAtMove = 8.0, MinimumCycleProgress = 1.5;
+        private const int GroupSize = 8, Repeats = 3, Cycles = 10, CycleGroup = 3, CycleCasterLevel = 6;
+        // Arrival bound for a commanded slot (just over one 1.4 m slot spacing; the first round's worst leg was 1.12 m);
+        // the lifetime every cycle summon must have left when moved (more than the two 8 s leg allowances); the out-leg
+        // progress each must make; the bounded wait for native view teardown after removal; and the trail driver's
+        // minimum applied frames over the timed route on a build that has the trail.
+        private const double ArrivalBound = 1.5, MinimumLifetimeAtMove = 17.0, MinimumCycleProgress = 1.5;
+        private const float TeardownSettleSeconds = 10f;
+        private const int MinimumAppliedFrames = 30;
 
         public TabletopS6PresentationCostProbe(string mode) : base(mode) { }
 
@@ -677,9 +712,10 @@ namespace KmgLoaderCompatHarness
             return move;
         }
 
+        /// <summary>A move that is not finished, or finished without the native Success result.</summary>
         private static bool Failed(UnitMoveTo move)
         {
-            return move.Result == Kingmaker.UnitLogic.Commands.Base.UnitCommand.ResultType.Fail || move.Result == Kingmaker.UnitLogic.Commands.Base.UnitCommand.ResultType.Interrupt;
+            return !move.IsFinished || move.Result != Kingmaker.UnitLogic.Commands.Base.UnitCommand.ResultType.Success;
         }
 
         private IEnumerable<object> Route()
@@ -718,58 +754,86 @@ namespace KmgLoaderCompatHarness
             foreach (object step in Frames(60)) yield return step;
             result["displayAtStart"] = Display();
 
-            // Raw samples are buffered during the timed windows and summarized only after the last one. The first frame of
-            // each window, which carries the harness's own preceding work (command setup, bookkeeping), is discarded.
-            var repeatsRaw = new List<KeyValuePair<List<double>, List<double>>>();
+            // Raw samples go into preallocated buffers during the timed windows and are summarized only after the last one.
+            // The first frame of each idle window, which carries the harness's own preceding work, is discarded. A leg's
+            // moving window opens at the first frame on which any unit has progressed toward its target (so the command
+            // start delay is first-motion latency, not moving-frame time) and closes when every command has finished.
+            var trailBuild = AttachmentMember(units[0], "TrailFolds") != null;
+            int[] gaitBefore = units.Select(u => { object v = AttachmentMember(u, "GaitFrames"); return v == null ? -1 : Convert.ToInt32(v); }).ToArray();
+            var idleBuffers = new double[Repeats][];
+            var idleCounts = new int[Repeats];
+            var movingBuffers = new double[Repeats][];
+            var movingCounts = new int[Repeats];
+            var latencyMsAll = new double[Repeats][];
+            var latencyFramesAll = new double[Repeats][];
+            var latencyCounts = new int[Repeats];
             var legRows = new List<JObject>();
-            var latencyMsAll = new List<List<double>>();
-            var latencyFramesAll = new List<List<double>>();
             for (int r = 0; r < Repeats; r++)
             {
-                var idle = new List<double>(400);
-                var moving = new List<double>(1200);
-                var latencyMs = new List<double>(2 * GroupSize);
-                var latencyFrames = new List<double>(2 * GroupSize);
+                idleBuffers[r] = new double[2000];
+                movingBuffers[r] = new double[8000];
+                latencyMsAll[r] = new double[2 * GroupSize];
+                latencyFramesAll[r] = new double[2 * GroupSize];
+            }
+            for (int r = 0; r < Repeats; r++)
+            {
+                double[] idle = idleBuffers[r], moving = movingBuffers[r];
                 float idleUntil = Time.realtimeSinceStartup + 3f;
                 bool first = true;
-                while (Time.realtimeSinceStartup < idleUntil) { yield return null; if (first) first = false; else idle.Add(Time.unscaledDeltaTime * 1000.0); }
+                while (Time.realtimeSinceStartup < idleUntil)
+                {
+                    yield return null;
+                    if (first) { first = false; continue; }
+                    if (idleCounts[r] < idle.Length) idle[idleCounts[r]++] = Time.unscaledDeltaTime * 1000.0;
+                }
                 for (int leg = 0; leg < 2; leg++)
                 {
                     Vector3 target = leg == 0 ? end : start;
-                    Vector3[] from = units.Select(u => u.Position).ToArray();
+                    var fromX = new double[units.Count]; var fromZ = new double[units.Count];
+                    var goalX = new double[units.Count]; var goalZ = new double[units.Count];
+                    for (int i = 0; i < units.Count; i++)
+                    {
+                        Vector3 at = units[i].Position, goal = target + slots[i];
+                        fromX[i] = at.x; fromZ[i] = at.z; goalX[i] = goal.x; goalZ[i] = goal.z;
+                    }
                     var legRefused = new List<string>();
                     float issued = Time.realtimeSinceStartup;
                     UnitMoveTo[] moves = units.Select((u, i) => Command(u, target + slots[i], legRefused)).ToArray();
-                    var moved = new float?[units.Count];
-                    var movedFrame = new int?[units.Count];
-                    int frames = 0;
+                    var moved = new float[units.Count];
+                    var movedFrame = new int[units.Count];
+                    for (int i = 0; i < units.Count; i++) moved[i] = -1;
+                    int frames = 0, legSamples = 0, unfinished = moves.Length;
+                    bool windowOpen = false;
                     float deadline = issued + 30f;
-                    while (Time.realtimeSinceStartup < deadline && !moves.All(m => m.IsFinished))
+                    while (Time.realtimeSinceStartup < deadline && unfinished > 0)
                     {
                         yield return null;
                         frames++;
-                        if (frames > 1) moving.Add(Time.unscaledDeltaTime * 1000.0);
+                        if (windowOpen && movingCounts[r] < moving.Length) { moving[movingCounts[r]++] = Time.unscaledDeltaTime * 1000.0; legSamples++; }
+                        unfinished = 0;
                         for (int i = 0; i < units.Count; i++)
                         {
-                            if (moved[i].HasValue) continue;
-                            Vector3 goal = target + slots[i], at = units[i].Position;
-                            if (TabletopS6Measures.ProgressToward(from[i].x, from[i].z, at.x, at.z, goal.x, goal.z) > 0.05) { moved[i] = Time.realtimeSinceStartup - issued; movedFrame[i] = frames; }
+                            if (!moves[i].IsFinished) unfinished++;
+                            if (moved[i] >= 0) continue;
+                            Vector3 at = units[i].Position;
+                            if (TabletopS6Measures.ProgressToward(fromX[i], fromZ[i], at.x, at.z, goalX[i], goalZ[i]) > 0.05)
+                            { moved[i] = Time.realtimeSinceStartup - issued; movedFrame[i] = frames; windowOpen = true; }
                         }
                     }
-                    foreach (int i in Enumerable.Range(0, units.Count).Where(i => moved[i].HasValue))
-                    { latencyMs.Add(moved[i].Value * 1000.0); latencyFrames.Add(movedFrame[i].Value); }
+                    for (int i = 0; i < units.Count; i++)
+                        if (moved[i] >= 0 && latencyCounts[r] < latencyMsAll[r].Length)
+                        { latencyMsAll[r][latencyCounts[r]] = moved[i] * 1000.0; latencyFramesAll[r][latencyCounts[r]] = movedFrame[i]; latencyCounts[r]++; }
                     double error = units.Select((u, i) => (double)Vector3.Distance(u.Position, target + slots[i])).Max();
+                    int movedCount = moved.Count(m => m >= 0);
                     legRows.Add(new JObject { ["repeat"] = r, ["leg"] = leg, ["seconds"] = Math.Round(Time.realtimeSinceStartup - issued, 3), ["frames"] = frames,
-                        ["refused"] = legRefused.Count, ["finished"] = moves.Count(m => m.IsFinished), ["failed"] = moves.Count(Failed), ["moved"] = moved.Count(m => m.HasValue),
-                        ["arrivalErrorMax"] = Math.Round(error, 3) });
+                        ["movingSamples"] = legSamples, ["refused"] = legRefused.Count, ["finished"] = moves.Count(m => m.IsFinished), ["failed"] = moves.Count(Failed),
+                        ["moved"] = movedCount, ["arrivalErrorMax"] = Math.Round(error, 3) });
                     if (legRefused.Count > 0) problems.Add("route: repeat " + r + " leg " + leg + " had a refused command");
-                    if (!moves.All(m => m.IsFinished)) problems.Add("route: repeat " + r + " leg " + leg + " did not finish");
-                    if (moves.Any(Failed)) problems.Add("route: repeat " + r + " leg " + leg + " had a failed or interrupted command");
-                    if (moved.Any(m => !m.HasValue)) problems.Add("route: repeat " + r + " leg " + leg + " had a unit that never progressed toward its target");
+                    if (moves.Any(Failed)) problems.Add("route: repeat " + r + " leg " + leg + " had a command that did not finish with Success");
+                    if (movedCount != units.Count) problems.Add("route: repeat " + r + " leg " + leg + " had a unit that never progressed toward its target");
+                    if (legSamples == 0) problems.Add("route: repeat " + r + " leg " + leg + " recorded no moving frames");
                     if (error > ArrivalBound) problems.Add("route: repeat " + r + " leg " + leg + " arrival error " + Math.Round(error, 2) + " m exceeds " + ArrivalBound + " m");
                 }
-                repeatsRaw.Add(new KeyValuePair<List<double>, List<double>>(idle, moving));
-                latencyMsAll.Add(latencyMs); latencyFramesAll.Add(latencyFrames);
             }
             result["displayAtEnd"] = Display();
             RestoreNow("frame caps");
@@ -777,16 +841,36 @@ namespace KmgLoaderCompatHarness
             var repeats = new JArray(); result["repeats"] = repeats;
             for (int r = 0; r < Repeats; r++)
             {
+                double[] idle = idleBuffers[r].Take(idleCounts[r]).ToArray(), moving = movingBuffers[r].Take(movingCounts[r]).ToArray();
                 repeats.Add(new JObject
                 {
-                    ["idleFrameMs"] = Stats(repeatsRaw[r].Key), ["movingFrameMs"] = Stats(repeatsRaw[r].Value),
-                    ["firstMotionMs"] = Stats(latencyMsAll[r]), ["firstMotionFrames"] = Stats(latencyFramesAll[r]),
+                    ["idleFrameMs"] = Stats(idle), ["movingFrameMs"] = Stats(moving),
+                    ["firstMotionMs"] = Stats(latencyMsAll[r].Take(latencyCounts[r])), ["firstMotionFrames"] = Stats(latencyFramesAll[r].Take(latencyCounts[r])),
                     ["legs"] = new JArray(legRows.Where(l => (int)l["repeat"] == r).Cast<object>().ToArray()),
-                    ["movingFrameMsRaw"] = new JArray(repeatsRaw[r].Value.Select(v => (object)Math.Round(v, 2)).ToArray())
+                    ["movingFrameMsRaw"] = new JArray(moving.Select(v => (object)Math.Round(v, 2)).ToArray())
                 });
             }
+            // On a build with the trail (v0.0.203), the driver must still be running and must have applied frames during the
+            // timed route; a build without it (v0.0.202) has no such members and is recorded as such.
+            int[] gaitDelta = units.Select((u, i) => { object v = AttachmentMember(u, "GaitFrames"); return v == null || gaitBefore[i] < 0 ? -1 : Convert.ToInt32(v) - gaitBefore[i]; }).ToArray();
+            var trail = new JObject { ["trailBuild"] = trailBuild, ["gaitFrames"] = new JArray(gaitDelta.Cast<object>().ToArray()) };
+            result["trail"] = trail;
+            if (trailBuild)
+            {
+                int now = Time.frameCount;
+                bool[] stopped = units.Select(u => { object v = AttachmentMember(u, "DriverStopped"); return v == null || Convert.ToBoolean(v); }).ToArray();
+                int[] appliedAge = units.Select(u => { object v = AttachmentMember(u, "AppliedFrame"); return v == null ? int.MaxValue : now - Convert.ToInt32(v); }).ToArray();
+                double[] travel = units.Select(u => { object v = AttachmentMember(u, "TrailPeakTravel"); return v == null ? 0.0 : Convert.ToDouble(v); }).ToArray();
+                trail["driverStopped"] = new JArray(stopped.Cast<object>().ToArray());
+                trail["appliedFrameAge"] = new JArray(appliedAge.Cast<object>().ToArray());
+                trail["peakTravel"] = new JArray(travel.Select(v => (object)Math.Round(v, 2)).ToArray());
+                trail["folds"] = new JArray(units.Select(u => { int? folds = TrailFolds(u); return folds.HasValue ? (object)folds.Value : null; }).ToArray());
+                if (stopped.Any(s => s)) problems.Add("route: a Salamander's trail driver stopped");
+                if (gaitDelta.Any(n => n < MinimumAppliedFrames)) problems.Add("route: a Salamander's trail driver ran fewer than " + MinimumAppliedFrames + " frames during the route");
+                if (appliedAge.Any(a => a > 5)) problems.Add("route: a Salamander's trail has not been applied in the last five frames");
+                if (travel.Any(t => t < 3.0)) problems.Add("route: a Salamander's trail laid less than 3 m");
+            }
             result["liveAtEnd"] = units.Count(SalamanderLive);
-            result["trailFoldsAtEnd"] = new JArray(units.Select(u => { int? folds = TrailFolds(u); return folds.HasValue ? (object)folds.Value : null; }).ToArray());
             if (units.Count(SalamanderLive) != GroupSize) problems.Add("route: a Salamander's product presentation was not live at the end");
             var teardown = new JObject(); result["teardown"] = teardown;
             foreach (object step in DestroyOwned(units, teardown, "unsettled")) yield return step;
@@ -849,6 +933,17 @@ namespace KmgLoaderCompatHarness
                 cycle["lifetimes"] = new JArray(lifetimes.Select(v => (object)(v.HasValue ? Math.Round(v.Value, 2) : (double?)null)).ToArray());
                 string workload = TabletopS6Measures.WorkloadVerdict(lifetimes, CycleGroup, MinimumLifetimeAtMove);
                 if (workload != null) { problems.Add("cycle " + c + ": " + workload); yield break; }
+                // Exact identities captured as soon as the presentation settled, before any movement: the units, each one's
+                // native lifetime end, and every object that must not outlive them (so one detached during movement counts).
+                string[] ids = units.Select(u => u.UniqueId).ToArray();
+                double[] ends = units.Select(u => Now + Remaining(u).Value).ToArray();
+                var snapshot = new List<UnityEngine.Object>();
+                foreach (UnitEntityData unit in units)
+                {
+                    List<UnityEngine.Object> owned = OwnedSnapshot(unit);
+                    if (owned == null) { problems.Add("cycle " + c + ": a Salamander's owned resources could not be enumerated"); yield break; }
+                    snapshot.AddRange(owned);
+                }
                 // A commanded out-and-back so each trail lays and folds; every unit must accept, progress and return.
                 Vector3[] from = units.Select(u => u.Position).ToArray();
                 Vector3[] goals = from.Select(p => Spot(p, forward * 3f)).ToArray();
@@ -872,29 +967,33 @@ namespace KmgLoaderCompatHarness
                     outProgress.Any(v => v < MinimumCycleProgress) || returnError > ArrivalBound || !units.All(Present))
                 { problems.Add("cycle " + c + ": the out-and-back did not complete for every summon"); yield break; }
 
-                // Exact identities captured before the despawn: the units and every object that must not outlive them.
-                string[] ids = units.Select(u => u.UniqueId).ToArray();
-                var snapshot = new List<UnityEngine.Object>();
-                foreach (UnitEntityData unit in units)
-                {
-                    List<UnityEngine.Object> owned = OwnedSnapshot(unit);
-                    if (owned == null) { problems.Add("cycle " + c + ": a Salamander's owned resources could not be enumerated"); yield break; }
-                    snapshot.AddRange(owned);
-                }
                 int snapshotCount = snapshot.Count;
-                double start = Now;
-                foreach (object step in Until(() => units.All(u => !Present(u)), 40f)) yield return step;
-                cycle["expiredAfterGameSeconds"] = Math.Round(Now - start, 2);
-                string[] lingering = units.Where(Present).Select(u => u.UniqueId).ToArray();
-                if (lingering.Length > 0) { problems.Add("cycle " + c + ": summons did not expire: " + string.Join(",", lingering)); yield break; }
+                // Each removal is judged against that unit's own native end with the lifecycle window [end - 1 s, end + 15 s].
+                var removedAt = new double[units.Count];
+                for (int i = 0; i < units.Count; i++) removedAt[i] = -1;
+                float expiryDeadline = Time.realtimeSinceStartup + 60f;
+                while (Time.realtimeSinceStartup < expiryDeadline && removedAt.Any(t => t < 0))
+                {
+                    for (int i = 0; i < units.Count; i++) if (removedAt[i] < 0 && !Present(units[i])) removedAt[i] = Now;
+                    if (removedAt.Any(t => t < 0)) yield return null;
+                }
+                string[] verdicts = units.Select((u, i) => TabletopS6Measures.ExpiryVerdict(ends[i], removedAt[i], 1, 15)).ToArray();
+                cycle["expiry"] = new JArray(units.Select((u, i) => (object)new JObject { ["end"] = Math.Round(ends[i], 2), ["removedAt"] = Math.Round(removedAt[i], 2),
+                    ["verdict"] = verdicts[i] }).ToArray());
+                if (verdicts.Any(v => v != null)) { problems.Add("cycle " + c + ": " + string.Join("; ", verdicts.Where(v => v != null).ToArray())); yield break; }
                 foreach (UnitEntityData unit in units) created.Remove(unit);
-                foreach (object step in RealSeconds(2f)) yield return step;
-                int survivors = snapshot.Count(o => o != null);
+                // Native teardown destroys the view after its fade (scaled time); wait, bounded, for the captured objects to go.
+                float settleStart = Time.realtimeSinceStartup;
+                foreach (object step in Until(() => snapshot.All(o => o == null), TeardownSettleSeconds)) yield return step;
+                double settled = Math.Round(Time.realtimeSinceStartup - settleStart, 2);
+                foreach (object step in RealSeconds(1f)) yield return step;
+                UnityEngine.Object[] alive = snapshot.Where(o => o != null).ToArray();
                 var unitIds = new HashSet<string>(Game.Instance.State.Units.Select(u => u.UniqueId));
                 int unitSurvivors = ids.Count(unitIds.Contains);
+                cycle["identity"] = new JObject { ["snapshotObjects"] = snapshotCount, ["survivingObjects"] = alive.Length, ["survivingUnits"] = unitSurvivors,
+                    ["settleSeconds"] = settled, ["survivors"] = new JArray(alive.Take(10).Select(o => (object)(o.GetType().Name + ":" + o.name)).ToArray()) };
                 snapshot.Clear();
-                cycle["identity"] = new JObject { ["snapshotObjects"] = snapshotCount, ["survivingObjects"] = survivors, ["survivingUnits"] = unitSurvivors };
-                if (survivors > 0 || unitSurvivors > 0) problems.Add("cycle " + c + ": " + survivors + " owned objects and " + unitSurvivors + " units outlived the despawn");
+                if (alive.Length > 0 || unitSurvivors > 0) problems.Add("cycle " + c + ": " + alive.Length + " owned objects and " + unitSurvivors + " units outlived the despawn");
                 cycle["census"] = Census();
             }
         }

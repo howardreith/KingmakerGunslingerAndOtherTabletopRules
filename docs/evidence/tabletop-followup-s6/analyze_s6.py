@@ -7,9 +7,12 @@ Usage:
   python analyze_s6.py judge <thresholds.json> <cost-b.json> <cost-c.json> <cost-b2.json> <out.json>
 
 The rules are the ones registered in docs/TABLETOP-S6-QUALIFICATION.md sections 4 and 7. The judge emits one outcome:
-  invalid       the evidence is incomplete or unmatched (launch, repeat, leg or cycle counts; display settings;
-                unstable or unpooled thresholds); nothing is judged
-  fail          an exact per-cycle rule failed on any set, or the candidate exceeded a limit with drift within delta
+  invalid       the evidence is incomplete or unmatched (launch, repeat, leg or cycle counts; missing samples; display
+                settings; thresholds not bound to this baseline; a launch reused across sets; unstable or unpooled
+                thresholds); nothing is judged
+  baseline-failure  a probe recorded a failure on B or B2 (none on C); diagnosed, never rerun as incomplete evidence
+  fail          a probe recorded a failure on C, an exact per-cycle rule failed on any set, or the candidate exceeded a
+                limit with drift within delta
   inconclusive  the baseline repeat drifted beyond delta on a timing metric; the comparison is repeated, not judged
   pass          everything above holds
 """
@@ -54,7 +57,8 @@ def extract(run_dir, out):
     for root, _, files in os.walk(run_dir):
         if 'harness-result.json' in files:
             path = os.path.join(root, 'harness-result.json')
-            launches.append({'path': os.path.relpath(path, run_dir).replace('\\', '/'), 'probes': probes(load(path))})
+            result = load(path)
+            launches.append({'path': os.path.relpath(path, run_dir).replace('\\', '/'), 'runId': result.get('runId'), 'probes': probes(result)})
     launches.sort(key=lambda item: item['path'])
     write(out, {'runDir': os.path.basename(os.path.normpath(run_dir)), 'launches': launches})
 
@@ -71,8 +75,11 @@ def per_launch(extracted):
     for launch in extracted['launches']:
         route = next((p for p in launch['probes'].values() if p['mode'] == 'route'), None)
         cycles = next((p for p in launch['probes'].values() if p['mode'] == 'cycles'), None)
-        row = {'path': launch['path'], 'complete': route is not None and cycles is not None, 'problems': []}
+        row = {'path': launch['path'], 'runId': launch.get('runId'), 'complete': route is not None and cycles is not None, 'problems': [],
+               'probeFailures': [f for p in (route, cycles) if p is not None for f in (p.get('problems') or [])]}
         rows.append(row)
+        if row['probeFailures']:
+            continue
         if not row['complete']:
             row['problems'].append('a route or cycles record is missing')
             continue
@@ -84,6 +91,8 @@ def per_launch(extracted):
         repeats = route.get('repeats') or []
         if len(repeats) != REPEATS or any(len(r.get('legs') or []) != LEGS for r in repeats):
             row['problems'].append('expected %d repeats of %d legs' % (REPEATS, LEGS))
+        elif any(r['idleFrameMs']['count'] == 0 or r['movingFrameMs']['count'] == 0 or r['firstMotionMs']['count'] != 2 * 8 for r in repeats):
+            row['problems'].append('a repeat is missing idle, moving or first-motion samples')
         cycle_rows = cycles.get('cycles') or []
         if len(cycle_rows) != CYCLES or any('census' not in c or 'identity' not in c for c in cycle_rows):
             row['problems'].append('expected %d complete cycles' % CYCLES)
@@ -110,18 +119,28 @@ def structural(rows, label):
     issues = ['%s %s: %s' % (label, r['path'], p) for r in rows for p in r['problems']]
     if len(rows) != LAUNCHES:
         issues.append('%s: expected %d launches, found %d' % (label, LAUNCHES, len(rows)))
+    if any(not r.get('runId') for r in rows):
+        issues.append('%s: a launch has no harness run id' % label)
     return issues
+
+
+def failures(rows, label):
+    return ['%s %s: %s' % (label, r['path'], f) for r in rows for f in r['probeFailures']]
 
 
 def thresholds(out, *baselines):
     sets = [per_launch(load(path)) for path in baselines]
-    issues = [i for k, rows in enumerate(sets) for i in structural(rows, 'baseline%d' % (k + 1))]
+    issues = [i for k, rows in enumerate(sets) for i in structural(rows, 'baseline%d' % (k + 1)) + failures(rows, 'baseline%d' % (k + 1))]
     rows = [r for s in sets for r in s]
+    issues += ['%s: an exact per-cycle rule failed on the baseline' % r['path'] for r in rows if not r['problems'] and not r['probeFailures'] and not r.get('exact')]
+    run_ids = [r.get('runId') for r in rows]
+    if len(set(run_ids)) != len(run_ids):
+        issues.append('a baseline launch appears more than once')
     displays = {r.get('display') and tuple(r['display']) for r in rows}
     if len(displays) != 1:
         issues.append('baseline launches ran under different display settings: %s' % sorted(map(str, displays)))
     result = {'baselineFiles': [os.path.basename(p) for p in baselines], 'baselineLaunches': rows, 'issues': issues,
-              'pooled': len(sets) > 1, 'timing': {}, 'growth': {}}
+              'baselineRunIds': run_ids, 'pooled': len(sets) > 1, 'timing': {}, 'growth': {}}
     if issues:
         result['usable'] = False
         write(out, result)
@@ -153,9 +172,25 @@ def judge(threshold_path, cost_b, cost_c, cost_b2, out):
     verdict = {'launches': sets, 'timing': {}, 'growth': {}, 'exact': {}, 'issues': []}
     issues = verdict['issues']
     if not limits.get('usable'):
-        issues.append('the thresholds are not usable (incomplete, unmatched or unstable without pooling)')
+        issues.append('the thresholds are not usable (incomplete, failed, unmatched or unstable without pooling)')
+    recorded = {label: failures(rows, label) for label, rows in sets.items()}
+    verdict['probeFailures'] = recorded
+    if recorded['C']:
+        verdict['outcome'] = 'fail'
+        write(out, verdict)
+        return
+    if recorded['B'] or recorded['B2']:
+        verdict['outcome'] = 'baseline-failure'
+        write(out, verdict)
+        return
     for label, rows in sets.items():
         issues.extend(structural(rows, label))
+    b_ids = {r.get('runId') for r in sets['B']}
+    if not b_ids or not b_ids <= set(limits.get('baselineRunIds') or []):
+        issues.append('B is not the baseline the thresholds were computed from')
+    all_ids = [r.get('runId') for rows in sets.values() for r in rows]
+    if len(set(all_ids)) != len(all_ids) or set(r.get('runId') for r in sets['C'] + sets['B2']) & set(limits.get('baselineRunIds') or []):
+        issues.append('a launch is reused across B, C, B2 or the threshold baseline')
     displays = {tuple(r['display']) for rows in sets.values() for r in rows if r.get('display')}
     if limits.get('display'):
         displays.add(tuple(limits['display']))
