@@ -255,9 +255,17 @@ namespace KingmakerGunslinger.RuntimeTesting
                 Matrix4x4[] skin = bones.Select((bone, index) => bone.localToWorldMatrix * bind[index]).ToArray();
                 Vector3[] world = tracked.Select(index => S5Skinned(body, vertices, weights, skin, index)).ToArray();
                 row["coil"] = new JArray(world.Select(S5V));
-                int lowest = Enumerable.Range(0, world.Length).OrderBy(index => world[index].y).First();
-                float? floor = S5Floor(unit, world[lowest]);
-                row["lowestClearance"] = floor.HasValue ? (JToken)Math.Round(world[lowest].y - floor.Value, 4) : JValue.CreateNull();
+                // The smallest clearance over every tracked vertex, each against the
+                // floor directly under it (the lowest vertex in world height is not
+                // the closest to the ground on a slope).
+                float best = float.MaxValue; int nearest = -1;
+                for (int index = 0; index < world.Length; index++)
+                {
+                    float? floor = S5Floor(unit, world[index]);
+                    if (floor.HasValue && world[index].y - floor.Value < best) { best = world[index].y - floor.Value; nearest = index; }
+                }
+                row["lowestClearance"] = nearest < 0 ? JValue.CreateNull() : (JToken)Math.Round(best, 4);
+                row["lowestClearanceVertex"] = nearest;
             }
             return row;
         }
