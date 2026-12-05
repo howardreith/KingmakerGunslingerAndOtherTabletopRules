@@ -142,7 +142,7 @@ refuses, and the control then removes its own selection.
 
 **Salamander (improved).** Against the released wave:
 
-- **Path:** the coil follows its own path, with 3–7 mm median deviation and lag about one
+- **Path:** the coil follows its own path, with 3–8 mm median deviation and lag about one
   bone spacing, against 0.36–0.47 m.
 - **Turns:** reversals and sharp corners fold without pinching or snapping at any cadence
   (see section 1).
