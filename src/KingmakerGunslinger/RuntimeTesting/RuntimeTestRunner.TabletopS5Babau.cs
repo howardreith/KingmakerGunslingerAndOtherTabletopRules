@@ -51,7 +51,7 @@ namespace KingmakerGunslinger.RuntimeTesting
             string scene = bright ? "bright" : "dim";
             var record = new JObject { ["phase"] = phase, ["runId"] = _request.RunId, ["scene"] = scene,
                 ["area"] = Game.Instance.CurrentlyLoadedArea?.name, ["productGain"] = BabauReadabilityPolicy.Gain,
-                ["limits"] = "Published spell (caster level 20), brain inactive, native party camera after ScrollToImmediately and twelve frames, held for every state. The shipped albedo is proven equal, texel for texel, to the policy gain applied to the decoded source PNG; the other gain states are temporary copies of that source scaled exactly by their gain, put on the Babau's own driven materials on one live view, then the shipped albedo is restored and the copies destroyed; the shipped state is the product texture itself. Every state is captured from the same camera pose and the same set of enabled lights (intensities recorded); a mask pixel counts only where hiding the body changes the native frame, and each state needs at least 90% of its mask so visible. Luma is Rec. 709 over the rendered 8-bit frame with depth of field off and the body's own cast shadow off; the body mask is the body renderer alone, drawn by a clean copy of the camera (no post effects, no MSAA) on an isolated layer against a key colour, so animated scene lights cannot enter it. Image metrics support, and do not replace, the owner's visual judgment." };
+                ["limits"] = "Published spell (caster level 20), brain inactive, native party camera after ScrollToImmediately and twelve frames, held for every state. The shipped albedo is proven equal, texel for texel, to the policy gain applied to the decoded source PNG; the other gain states are temporary copies of that source scaled exactly by their gain, put on the Babau's own driven materials on one live view, then the shipped albedo is restored and the copies destroyed; the shipped state is the product texture itself. Every state is captured from the same camera pose (pinned to the held pose immediately before its renders; any drift since the previous state is recorded) and the same set of enabled lights (intensities recorded); a mask pixel counts only where hiding the body changes the native frame, and each state needs at least 90% of its mask so visible. Luma is Rec. 709 over the rendered 8-bit frame with depth of field off and the body's own cast shadow off; the body mask is the body renderer alone, drawn by a clean copy of the camera (no post effects, no MSAA) on an isolated layer against a key colour, so animated scene lights cannot enter it. Image metrics support, and do not replace, the owner's visual judgment." };
             var owned = new List<UnitEntityData>();
             Vector3 centre = fixture.Caster.Position;
             JObject lightingBefore = S5Lighting();
@@ -143,9 +143,16 @@ namespace KingmakerGunslinger.RuntimeTesting
                     foreach (Material material in materials) material.SetTexture("_MainTex", stateTexture);
                     foreach (int step in R6Wait(4)) yield return step;
                     string name = "s5-babau-" + scene + "-gain-" + gain.ToString("0.0#", System.Globalization.CultureInfo.InvariantCulture);
+                    // The rig can drift between states: record how far, then pin the
+                    // held pose so every state renders from the same camera.
+                    float driftMetres = (camera.transform.position - heldPosition).magnitude;
+                    float driftDegrees = Quaternion.Angle(camera.transform.rotation, heldRotation);
+                    camera.transform.position = heldPosition; camera.transform.rotation = heldRotation;
+                    bool pinned = (camera.transform.position - heldPosition).sqrMagnitude < 1e-10f && Quaternion.Angle(camera.transform.rotation, heldRotation) < .001f;
                     JObject state = S5BabauMeasure(camera, body, name);
                     state["gain"] = gain; state["shipped"] = shippedState;
-                    state["cameraHeld"] = (camera.transform.position - heldPosition).sqrMagnitude < 1e-8f && Quaternion.Angle(camera.transform.rotation, heldRotation) < .01f;
+                    state["cameraDriftMetres"] = Math.Round(driftMetres, 5); state["cameraDriftDegrees"] = Math.Round(driftDegrees, 4);
+                    state["cameraHeld"] = pinned;
                     state["lights"] = S5Lighting()["lights"];
                     states.Add(state);
                 }
