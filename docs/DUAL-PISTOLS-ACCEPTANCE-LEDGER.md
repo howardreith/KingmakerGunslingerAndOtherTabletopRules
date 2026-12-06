@@ -19,39 +19,39 @@ disposable fixtures unless a case says otherwise; they prove behavior, not that 
 | 1 | Proper Flanking 2 Quick Draw canonical; no duplicate | Native (s4b, CotW + PF2) | Mode ProviderCanonical; fallback unpublished; one "Quick Draw" in basic and combat selections; exactly PF2's 3 equipment prefixes removed. |
 | 2 | Fallback loads and is selectable without providers | Native (s4b) | Mode FallbackPublished; fallback in basic and combat selections; no optional assembly needed. |
 | 3 | Initialization order cannot collide | Native + Offline | Resolution runs on the first UMM update after every `LoadDictionary` postfix (PF2 loads after KMG); unverified identity is neither replaced nor credited (domain). |
-| 4 | Non-firearm draw benefits; sheathing, other retrieval and shields keep costs | Offline | `quick-draw-draw-free-stow-not`; native non-firearm set switch still to observe. |
+| 4 | Non-firearm draw benefits; sheathing, other retrieval and shields keep costs | Native (s4d) | With Quick Draw, drawing the native heavy crossbow (two-handed, non-firearm) by set switch is free and stowing it is charged; without Quick Draw both are charged. Shields and other retrieval: Offline (`quick-draw-draw-free-stow-not`). |
 | 5 | Set/inventory cycling cannot regain dual pistols for free with Quick Draw alone | Native (s4c, both profiles) | Native charged path observed directly: without Quick Draw every set/slot change charges the move action; with the fallback or Proper Flanking 2's Quick Draw, stowing still charges (3.0) and drawing is free. |
-| 6 | Save/load, respec, fallback-to-provider transition | Partial native (s4b) | Fallback holder with PF2: provider fact granted, Aldori prerequisite passes, removal clears it. Save/load across profiles and respec: Open. |
-| 7 | Gun Twirling feint without Quick Draw; passive needs Quick Draw and grit | Unverified (s4c) | |
-| 8 | Amateur route: selected deed, starting grit, regain/cap, intentional exchange | Unverified (s4c pools) | Level-up selection of the deed and the exchange choice: Open (needs a real level-up). |
+| 6 | Save/load, respec, fallback-to-provider transition | Partial native (s4b, persistence) | Fallback holder gains Proper Flanking 2's fact and passes its Aldori prerequisite; removal clears it. Fallback Quick Draw survives save/load in a fresh process and stays effective. A save carried from a no-provider profile into a provider profile, and respec: Open (the loader session pins one mod set; the native AddFacts.PostLoad re-grant is the mechanism). |
+| 7 | Gun Twirling feint without Quick Draw; passive needs Quick Draw and grit | Native (s4d) | Feint granted by Gun Twirling and usable without Quick Draw. Free holster: Gun Twirling without Quick Draw charged; with Quick Draw and grit free; at 0 grit charged. |
+| 8 | Amateur route: selected deed, starting grit, regain/cap, intentional exchange | Native (route, pools) | Legitimate level-up: Fighter 1 took Amateur Gunslinger and its Quick Clear deed (grit 1, cap = Wisdom modifier); at Gunslinger level 1 the trade selection appeared and granted Extra Grit (cap +2). Pools: start 1 after rest; Extra Grit start 3 / cap +2; a second Extra Grit refused without Gunslinger levels. For a Gunslinger without Amateur the trade selection has no choice and does not block level-up. |
 
 ## Combat and reload behavior
 
 | # | Case | Status | Evidence / remaining |
 |---|---|---|---|
 | 9 | Two preloaded pistols without feats; single shot has no TWF penalty | Native (s4a/s4b) | Full attack primary −6 / off hand −10; single attack +5. |
-| 10 | Bonus TWF attacks −6/−10 or −4/−4 with iteratives | Native (−6/−10) | With the TWF feat: Open (native code is the unchanged engine rule). |
+| 10 | Bonus TWF attacks −6/−10 or −4/−4 with iteratives | Native (route) | Built Gunslinger 8 with Two-Weapon Fighting: −4/−4 (shots +9/+9 = BAB 8 + Dex 4 + Weapon Focus 1 − 4). |
 | 11 | BAB +11 counts and bonuses with TWF/ITWF/GTWF, Rapid Shot, haste | Offline | Plan filter keeps native planning (`plan-keeps-all-with-free-reloads`); native BAB 11 fixture: Open. |
 | 12 | No unauthorized shots or actions | Native (s4a/s4b) | A pistol that cannot fire loses its own attacks; none transferred; nothing animates for a refused command. |
 | 13 | Reload matrix costs; free loading with both hands needs legal handling | Native (hand rule s4b); Offline matrix | Both hands occupied → blocked with reason; one free hand → available (Standard). Matrix: existing `paper-reload.action-matrix`. |
-| 14 | Feat route sustains the sequence; removing a piece changes behavior | Unverified (s4c automated full attack) | |
+| 14 | Feat route sustains the sequence; removing a piece changes behavior | Open (fix pending native) | The legitimate level-8 route (Weapon Focus Pistol, Dazzling Display, Gun Twirling as Gunslinger bonus feat, Quick Draw, Two-Weapon Fighting, Rapid Reload Pistol) is obtainable natively. Its full attack lost the primary iterative because free-reload legality was judged on the loaded chamber; fixed in 3328f262f, native rerun pending. |
 | 15 | Ordinary reloads usable; explicit reload/clear/repair selects the intended gun | Native (reload target) | Reload targets an empty pistol, main hand first, and names it; Quick Clear/Lightning Reload item-targeted (Unverified); Repair: Open. |
 | 16 | Loaded/empty, broken/healthy, wrecked/healthy independence | Native (loaded/empty) | Broken/wrecked combinations: Open natively (policy covered offline). |
-| 17 | Identical-blueprint pistols keep separate state | Native (s4b, two copies of the same blueprint) | Swaps and save/load: Open. |
+| 17 | Identical-blueprint pistols keep separate state | Native (persistence) | Two copies of the same blueprint keep paper-loaded vs Broken-empty states through save and a fresh-process load. |
 | 18 | Enchantment/training/touch range apply to the firing gun | Native (enhancement on Duelist's Rebuttal off hand, s4a baseline) | Gun Training/touch on the off hand: Open. |
 | 19 | Paper cartridges and misfires use the loaded round once | Offline (existing suites) | Dual-path native: Open. |
-| 20 | Opportunities (multiple AoOs, nonprovoking exceptions) | Unverified | Reload and holster provoke for early pistols; Lightning Reload's reload does not. Native AoO fixture: Open. |
+| 20 | Opportunities (multiple AoOs, nonprovoking exceptions) | Partial native (s4d-e) | Against an adjacent native-shortsword foe: an ordinary reload provokes one attack of opportunity; a Quick Draw draw provokes none; Gun Twirling holster + reload against a one-opportunity foe drew one. Two-opportunity foe: rerun pending (counter refresh). |
 | 21 | Quick Clear and Lightning Reload select one gun; shared once-per-round | Unverified | Marker is per unit (shared). |
-| 22 | Last grit blocks later handling; regain re-enables | Offline (`grit-gun-twirling-passive`) | Native: s4c holster with 0 grit. |
+| 22 | Last grit blocks later handling; regain re-enables | Native (s4d) | At 0 grit Gun Twirling's free holster is gone (stow charged); loaded pistols still fire. |
 | 23 | Twin Shot Knockdown counts hits, not guns | Offline (existing policy counts hits per target) | Native: Open. |
 
 ## Feint, visuals and lifecycle
 
 | # | Case | Status | Evidence / remaining |
 |---|---|---|---|
-| 24 | Feint validates focused one-handed firearm, 30 ft, visibility, target; failed check spends grit | Partial native (s4c) | Unavailable without pistol Weapon Focus, available with it; blind target refused; failed check spent 1 grit and applied nothing. Native targeting does not refuse range (the command approaches); the execution distance check is in the next run. |
-| 25 | Feint consumes no bullet, no shot; benefit limited to melee | Partial native (s4c) | Success spent 1 grit, applied the feint, loaded round unchanged, no attack roll. Strict-benefit reading needs a target that is not flat-footed at baseline (rerun with combat controls). |
-| 26 | Footage of each pistol's aim, grip, discharge, audio | Open | Bolt hidden and restored natively (s4b); muzzle burst spawned at the firing pistol (5/5); first-frame close-ups pending review; animation clip choice pending. |
+| 24 | Feint validates focused one-handed firearm, 30 ft, visibility, target; failed check spends grit | Native (s4d) | Unavailable without pistol Weapon Focus, available with it; blind target refused; a target at 36 ft is not feinted; a failed check spends 1 grit and applies nothing. |
+| 25 | Feint consumes no bullet, no shot; benefit limited to melee | Native (s4d) | Success spends 1 grit, applies the feint, fires nothing, keeps the loaded round. Target in combat and aware (control ally melee not flat-footed): the performer's pistol shot is not flat-footed and keeps the feint; another attacker gets nothing; the performer's melee is flat-footed and consumes it; the next melee is not. |
+| 26 | Footage of each pistol's aim, grip, discharge, audio | Partial native (s4d footage) | Four clips (30 fps game time): dual full attack close-up and at the gameplay camera, single pistol, native light crossbow. Two held pistols use the Fencing clips (each hand extends toward the target and its own muzzle bursts); the bolt is hidden; one firing sound posted per shot. Owner visual and audio review pending; small/large rigs not yet covered; the fire burst leaves floor embers ~3 s. |
 | 27 | Death, incapacity, movement, cancellation, equipment change, area transition | Open | |
-| 28 | Existing-save load, respec, mode transitions | Open | |
+| 28 | Existing-save load, respec, mode transitions | Partial native (persistence) | Per-item state and live feat ownership survive save/load. Respec and turn-based/real-time transitions: Open. |
 | 29 | Regression: single pistol, revolver, long guns, bows/crossbows, melee/TWF | Partial | Native crossbow control unchanged (bolt visible, pool reuse restores renderers). Others: Open. |
