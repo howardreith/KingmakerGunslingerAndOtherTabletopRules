@@ -131,6 +131,7 @@ namespace KmgLoaderCompatHarness
                 row["targetDistanceFeet"] = Math.Round(actor.DistanceTo(target) * FeetPerMeter, 1);
                 row["farDistanceFeet"] = Math.Round(actor.DistanceTo(far) * FeetPerMeter, 1);
                 var data = new AbilityData(granted);
+                row["targetHasLineOfSightToActor"] = target.HasLOS(actor);
                 row["canTargetNear"] = data.CanTarget(new TargetWrapper(target));
                 row["canTargetBeyond30Feet"] = data.CanTarget(new TargetWrapper(far));
                 target.Descriptor.State.AddCondition(UnitCondition.Blindness);
@@ -140,20 +141,23 @@ namespace KmgLoaderCompatHarness
                 // Failure: the attempt is performed and its grit is spent.
                 actor.Descriptor.Stats.SkillPersuasion.AddModifier(-100, (GameLogicComponent)null, ModifierDescriptor.None);
                 int gritBefore = GritOf(actor);
+                int rollsBefore = observer.Shots.Count;
                 var failed = Use(actor, ability, target, new JObject());
                 double t0 = Now();
                 yield return Until("the failed feint", () => failed.IsFinished || Now() > t0 + 6, 30);
                 row["failure"] = new JObject { ["command"] = failed.Result.ToString(), ["gritBefore"] = gritBefore, ["gritAfter"] = GritOf(actor),
-                    ["feinted"] = target.Descriptor.Buffs.RawFacts.Any(b => b.Blueprint == buff), ["roundsAfter"] = Loaded(primary) };
+                    ["feinted"] = target.Descriptor.Buffs.RawFacts.Any(b => b.Blueprint == buff), ["roundsAfter"] = Loaded(primary),
+                    ["attackRollsByFeint"] = observer.Shots.Count - rollsBefore };
                 actor.Descriptor.Stats.SkillPersuasion.AddModifier(200, (GameLogicComponent)null, ModifierDescriptor.None);
                 actor.CombatState.Cooldown.StandardAction = 0f;
                 gritBefore = GritOf(actor);
+                rollsBefore = observer.Shots.Count;
                 var passed = Use(actor, ability, target, new JObject());
                 t0 = Now();
                 yield return Until("the successful feint", () => passed.IsFinished || Now() > t0 + 6, 30);
                 bool feinted = target.Descriptor.Buffs.RawFacts.Any(b => b.Blueprint == buff);
                 row["success"] = new JObject { ["command"] = passed.Result.ToString(), ["gritBefore"] = gritBefore, ["gritAfter"] = GritOf(actor),
-                    ["feinted"] = feinted, ["roundsAfter"] = Loaded(primary), ["attackRollsByFeint"] = 0 };
+                    ["feinted"] = feinted, ["roundsAfter"] = Loaded(primary), ["attackRollsByFeint"] = observer.Shots.Count - rollsBefore };
                 Game.Instance.IsPaused = true;
 
                 // Strict benefit: a pistol shot is not flat-footed and keeps the feint; another attacker gets nothing; the

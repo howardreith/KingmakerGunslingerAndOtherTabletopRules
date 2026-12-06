@@ -114,7 +114,8 @@ namespace KmgLoaderCompatHarness
                 amateurRow["gunslingerLevel1"] = tradeLevel;
                 LevelWith(amateur, gunslingerClass, 1, new[] { new Pick(AmateurExchange, AmateurExchangeForExtraGrit) }, tradeLevel, multiclass: true);
                 amateurRow["afterTrade"] = new JObject { ["extraGrit"] = HasFeat(amateur, ExtraGritFeat), ["grit"] = GritOf(amateur),
-                    ["max"] = grit.GetMaxAmount(amateur.Descriptor) };
+                    ["max"] = grit.GetMaxAmount(amateur.Descriptor), ["amateur"] = HasFeat(amateur, AmateurGunslingerFeat),
+                    ["hasDeed"] = deed != null && amateur.Descriptor.HasFact(deed) };
 
                 // The built Gunslinger fires.
                 var fire = new JObject();
