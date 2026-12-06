@@ -109,6 +109,14 @@ namespace KingmakerGunslinger.Firing
         /// <summary>Shots one held pistol can make in a new command, from its live state and the unit's capabilities.</summary>
         internal static HandFireCapacity Capacity(UnitEntityData actor, ItemEntityWeapon weapon, bool playerOrder)
         {
+            return Capacity(actor, weapon, playerOrder, null);
+        }
+
+        /// <param name="lightningTarget">The one pistol a free Lightning Reload would load this round, or null; its
+        /// once-per-round allowance is shared by both pistols, so it adds a shot to that pistol only.</param>
+        internal static HandFireCapacity Capacity(UnitEntityData actor, ItemEntityWeapon weapon, bool playerOrder,
+            ItemEntityWeapon lightningTarget)
+        {
             if (actor == null || weapon == null) return new HandFireCapacity(0);
             ExactEquippedFirearmContext context;
             string reason;
@@ -116,8 +124,31 @@ namespace KingmakerGunslinger.Firing
                 return new HandFireCapacity(0);
             bool usable = context.EffectiveCondition != FirearmCondition.Wrecked &&
                 (playerOrder || !BrokenSequenceSuppressionRuntime.IsSuppressed(actor, weapon));
-            return HandFireCapacity.From(context.Firearm.Repository.State.LoadedRounds, usable,
+            HandFireCapacity capacity = HandFireCapacity.From(context.Firearm.Repository.State.LoadedRounds, usable,
                 usable && LegalFreeReload(actor, weapon) != null);
+            if (usable && capacity.Shots != HandFireCapacity.Unlimited && ReferenceEquals(weapon, lightningTarget))
+                capacity = new HandFireCapacity(capacity.Shots + 1);
+            return capacity;
+        }
+
+        /// <summary>
+        /// The pistol a free Lightning Reload would load right now (Reload Firearm auto-use on, the deed granted,
+        /// available this round, its action Free and a legally obtained hand), or null.
+        /// </summary>
+        internal static ItemEntityWeapon FreeLightningTarget(UnitEntityData actor)
+        {
+            if (actor == null || actor.Descriptor == null || actor.AutoUseAbility == null ||
+                BlueprintBootstrap.ReloadTestMusketAbility == null ||
+                !ReferenceEquals(actor.AutoUseAbility.Blueprint, BlueprintBootstrap.ReloadTestMusketAbility)) return null;
+            var gunslinger = BlueprintBootstrap.GunslingerClass;
+            var lightning = gunslinger == null ? null : gunslinger.LightningReload;
+            if (lightning == null || actor.Descriptor.Abilities.GetAbility(lightning.Ability) == null ||
+                BlueprintBootstrap.BasicAmmunition == null) return null;
+            Deeds.LightningReloadAvailability availability = Deeds.LightningReloadRuntime.Evaluate(actor.Descriptor,
+                BlueprintBootstrap.BasicAmmunition.BlackPowder, BlueprintBootstrap.BasicAmmunition.LeadBall,
+                lightning.UsedMarker);
+            return availability.Decision.IsAvailable && availability.Decision.Action == Deeds.LightningReloadAction.Free &&
+                availability.Firearm != null ? availability.Firearm.Weapon : null;
         }
 
         /// <summary>
@@ -198,9 +229,10 @@ namespace KingmakerGunslinger.Firing
                 if (state == null || __result == null || __result.Count == 0) return;
                 var hands = new List<PlannedAttackHand>(__result.Count);
                 foreach (AttackHandInfo attack in __result) hands.Add(HandOf(state, attack));
+                ItemEntityWeapon lightning = FreeLightningTarget(state.Actor);
                 DualFirearmAttackPlan plan = DualFirearmAttackPlanPolicy.FilterFullAttack(hands,
-                    Capacity(state.Actor, state.Primary, state.PlayerOrder),
-                    Capacity(state.Actor, state.Secondary, state.PlayerOrder));
+                    Capacity(state.Actor, state.Primary, state.PlayerOrder, lightning),
+                    Capacity(state.Actor, state.Secondary, state.PlayerOrder, lightning));
                 if (!plan.HasAttack)
                 {
                     // Keep the native list so the command can initialize; it is refused before any animation starts.
@@ -379,6 +411,22 @@ namespace KingmakerGunslinger.Firing
                         return;
                     }
                     Log("dual.reload-before-attack-failed", "hand=" + context.Hand + ";result=" + result);
+                }
+                else if (decision == DualFirearmContinuation.Skip && context != null &&
+                    context.Firearm.Repository.State.IsEmpty && context.EffectiveCondition != FirearmCondition.Wrecked &&
+                    !state.BrokeDuringCommand.Contains(weapon) && ReferenceEquals(FreeLightningTarget(state.Actor), weapon))
+                {
+                    // Lightning Reload: once per round (shared by both pistols), free here, nonprovoking reload.
+                    var lightning = BlueprintBootstrap.GunslingerClass.LightningReload;
+                    FirearmReloadResult loaded = Deeds.LightningReloadRuntime.ExecuteInline(state.Actor,
+                        BlueprintBootstrap.BasicAmmunition.BlackPowder, BlueprintBootstrap.BasicAmmunition.LeadBall,
+                        lightning.UsedMarker);
+                    if (loaded.Succeeded)
+                    {
+                        Interlocked.Increment(ref _reloaded);
+                        Log("dual.lightning-reload-before-attack", "hand=" + context.Hand + ";rounds=" + loaded.RoundsLoaded);
+                        return;
+                    }
                 }
 
                 AttackIndexField.SetValue(command, (int)AttackIndexField.GetValue(command) + 1);

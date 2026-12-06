@@ -1,0 +1,89 @@
+# Dual pistols
+
+Unreleased work on branch `codex/dual-pistols`. This guide describes how fighting with an early pistol in each hand
+works, which feats support it, and what Kingmaker cannot represent. Native verification status is in
+[DUAL-PISTOLS-ACCEPTANCE-LEDGER.md](DUAL-PISTOLS-ACCEPTANCE-LEDGER.md).
+
+## What counts as a pistol here
+
+Any weapon whose firearm definition is an early pistol: the mundane pistol, Pistol +1 to +5, Reliable Pistol +1 to +5,
+Duelist's Rebuttal, The Last Word and Dead Reckoning. Revolvers, muskets, blunderbusses and rifles are not part of this
+feature and keep their existing behavior.
+
+## Two pistols without any special feat
+
+- You can hold and fire two loaded pistols. No feat is needed to do so.
+- A single attack (a standard attack, or an attack of opportunity) has no two-weapon penalty just because you hold a
+  second pistol.
+- A full attack makes your main-hand iterative attacks plus one off-hand attack. Without Two-Weapon Fighting the
+  penalties are −6 (main hand) and −10 (off hand); with it, −4 and −4. Pistols are not light weapons.
+- Improved and Greater Two-Weapon Fighting add the second and third off-hand attacks at −5 and −10. Rapid Shot and
+  haste each add one attack overall, never one per pistol. Manyshot remains bow-only.
+- Each pistol fires its own loaded round. A pistol that cannot fire (empty with no legal free reload, Wrecked, or held
+  back after a misfire) loses its own scheduled attacks; they never move to the other pistol, and it is not animated
+  firing. If only one pistol can fire, the full attack claims no off-hand attack and takes no two-weapon penalty.
+- With one empty pistol, a single attack fires the loaded one.
+
+## Reloading
+
+| Ammunition and capability | Reload action |
+|---|---|
+| Loose powder and ball | Standard |
+| Loose powder and ball, matching Rapid Reload | Move |
+| Paper cartridge | Move |
+| Paper cartridge, matching Rapid Reload | Free |
+
+- Loading a pistol needs a free hand. With a pistol in each hand, Reload Firearm is unavailable and says so: put one
+  weapon away first (a buckler hand counts as free). A faster reload never creates a hand.
+- With two pistols, Reload Firearm loads an empty pistol, the main hand first, and names it.
+- Reloading and holstering an early pistol provoke attacks of opportunity; drawing does not. Lightning Reload's reload
+  does not provoke.
+- During a full attack, an empty pistol is reloaded only when the reload is genuinely free and the Reload Firearm
+  auto-use setting is on, and only with a legal hand: with two pistols that means Gun Twirling's free holster and Quick
+  Draw's free draw. Lightning Reload (once per round, shared by both pistols) can supply one free reload.
+
+## Quick Draw
+
+- One general Quick Draw (combat feat, base attack bonus +1). Drawing a weapon is free. Putting a weapon away, donning a
+  shield and other retrieval keep their normal cost.
+- Kingmaker charges one move action (or the standard action if the move is spent) for any in-combat change of an
+  active hand. With Quick Draw such a change is free only when it puts nothing away; switching to a set while holding
+  weapons still costs the move action.
+- **With Proper Flanking 2** its Quick Draw is the canonical feat; this mod does not add a second one. Proper Flanking
+  2 made every weapon-set switch free, including putting weapons away; that one behavior is narrowed to the rule
+  above (only its three equipment-change patches are replaced). A character who took this mod's Quick Draw before
+  Proper Flanking 2 was installed keeps a working Quick Draw: the old feat grants Proper Flanking 2's Quick Draw
+  automatically, which also satisfies its prerequisites, and that feat is not offered again.
+- **Without Proper Flanking 2** this mod's Quick Draw is offered in the general and combat feat selections.
+- Kingmaker has no hidden weapons, and thrown weapons need no drawing, so those parts of Quick Draw have nothing to
+  change.
+
+## Gun Twirling (grit feat)
+
+Prerequisites: Dazzling Display, Weapon Focus, and the grit class feature or Amateur Gunslinger. Taken as a general feat
+or a Gunslinger bonus feat.
+
+- **Feint:** spend 1 grit to feint as a standard action using a one-handed firearm you have Weapon Focus in, against a
+  creature within 30 feet that can see you. Bluff (Kingmaker's Bluff check) against 10 + its base attack bonus +
+  Wisdom modifier, or 10 + its Perception (which includes Sense Motive) if higher; +4 against a nonhumanoid, +8 against
+  animal Intelligence, impossible without Intelligence. The grit is spent even if the check fails; an invalid target
+  spends nothing. The feint fires no shot and needs no loaded pistol.
+- **Benefit (strict):** the target is denied its Dexterity bonus against your next melee attack until the end of your
+  next turn. Feinting with a firearm does not extend this to ranged attacks; Call of the Wild's Ranged Feint does, its
+  Greater Feint adds its own effect, and its Improved Feint makes the feint a move action.
+- **Free holster:** while you have Quick Draw and at least 1 grit, holstering a one-handed firearm is free (it still
+  provokes). It spends no grit and does not make reloading faster.
+
+## Amateur Gunslinger and Extra Grit
+
+- **Amateur Gunslinger** (no levels in a grit class): choose Deadeye, Gunslinger's Dodge or Quick Clear. You start each
+  day with 1 grit and regain grit like a gunslinger, up to your Wisdom modifier (minimum 1). When you take your first
+  Gunslinger level you may trade it for Extra Grit; keeping it adds nothing while you have class grit.
+- **Extra Grit** (grit or Amateur Gunslinger): +2 starting and maximum grit. Only a character with Gunslinger levels can
+  take it again.
+
+## Presentation
+
+The inherited crossbow bolt of firearm shots is hidden (the mechanical projectile, its hit or miss and its impact are
+unchanged). A short muzzle burst appears at the muzzle of the pistol that fired. Animation of off-hand shots is still
+under review.
