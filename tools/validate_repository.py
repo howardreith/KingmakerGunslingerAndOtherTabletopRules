@@ -181,6 +181,7 @@ VALIDATORS = {
     "0.0.201": "validate_tabletop_followup_s4_release201.py",
     "0.0.202": "validate_turn_undead_ui_release202.py",
     "0.0.203": "validate_tabletop_followup_s5_release203.py",
+    "0.0.204": "validate_tabletop_closeout_release204.py",
 }
 
 
