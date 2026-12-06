@@ -72,9 +72,10 @@ None is a balance number; each is reversible without a save migration.
 - **Broken early pistols take −2 on attack and damage** (core broken condition). Applied to the early-pistol family
   only; the musket and other families keep their previous Broken behavior (misfire +4 only) pending an owner call on
   extending it.
-- **Holster provocation scope.** Stowing an early pistol in combat provokes (free or charged); stowing other weapons
-  keeps the native rule (no provocation). The mission states sheathing provokes; extending that to every weapon would
-  change all melee play and is left to the owner.
+- **Sheathing provokes for every character (R1-F7).** Following the mission's rule, stowing any weapon from an active
+  hand in combat (set switch or unequip) now provokes attacks of opportunity for everyone, free or charged; drawing does
+  not; shields, natural weapons and the inventory doll do not. Natively Kingmaker never provoked on equipment changes,
+  so this changes ordinary melee play.
 - **Projectile presentation (NEW-09).** The firearm bolt is hidden in flight and a small muzzle burst plays at the
   firing pistol. This is the mission's working default; the presentation decision remains the owner's.
 - **Icons.** Amateur Gunslinger, Extra Grit, Gun Twirling and the fallback Quick Draw use interim donor icons; owner art

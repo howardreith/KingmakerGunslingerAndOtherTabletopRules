@@ -22,9 +22,9 @@ namespace KingmakerGunslinger.QuickDraw
     /// turn controller's set-change handler. A change that is entirely free under
     /// <see cref="QuickDrawPolicy.IsFreeEquipmentChange"/> skips that charge and refreshes the hands immediately.
     /// Every other change keeps the native cost. The inventory doll always keeps its native refresh path.
-    /// Sheathing provokes and drawing does not: stowing an early pistol from an active hand in combat is one provoking
-    /// holster per pistol, free or charged (Gun Twirling and Quick Draw change the cost, not the provocation). Other
-    /// weapons keep the native rule (an equipment change provokes nothing).
+    /// Sheathing provokes and drawing does not: stowing a weapon from an active hand in combat is one provoking action per
+    /// weapon, free or charged (Gun Twirling and Quick Draw change the cost, not the provocation). Shields (donning or
+    /// removing one is a shield action), natural and empty-hand weapons and inventory-doll refreshes provoke nothing here.
     /// </summary>
     internal static class QuickDrawEquipmentPatches
     {
@@ -139,10 +139,10 @@ namespace KingmakerGunslinger.QuickDraw
         {
             PendingSet applied = _pending;
             _pending = __state;
-            // A switch made by this setter call: provoke for the pistols it stowed if no hands view did already.
+            // A switch made by this setter call: provoke for the weapons it stowed if no hands view did already.
             if (applied == null || ReferenceEquals(applied, __state) || applied.Provoked || applied.Unit == null) return;
             applied.Provoked = true;
-            try { ProvokeStowedPistols(applied.Unit.Unit, applied.Stowed); }
+            try { ProvokeStowedWeapons(applied.Unit.Unit, applied.Stowed); }
             catch (Exception exception) { Failure("quick-draw.stow-provocation-failed", exception); }
         }
 
@@ -162,7 +162,7 @@ namespace KingmakerGunslinger.QuickDraw
             if (!pending.Provoked)
             {
                 pending.Provoked = true;
-                ProvokeStowedPistols(__instance.Owner, pending.Stowed);
+                ProvokeStowedWeapons(__instance.Owner, pending.Stowed);
             }
             if (!InCombatActive(__instance)) return true;
             Count(pending);
@@ -190,7 +190,7 @@ namespace KingmakerGunslinger.QuickDraw
                 PendingSet pending = _pending;
                 bool partOfSwitch = pending != null && ReferenceEquals(pending.Unit, unit);
                 if (!partOfSwitch && !ReferenceEquals(previousItem, slot.MaybeItem))
-                    ProvokeStowedPistols(__instance.Owner, new[] { previousItem });
+                    ProvokeStowedWeapons(__instance.Owner, new[] { previousItem });
                 if (!InCombatActive(__instance) || GetSlotData.Invoke(__instance, new object[] { slot }) == null) return true;
                 bool free;
                 if (partOfSwitch)
@@ -229,13 +229,14 @@ namespace KingmakerGunslinger.QuickDraw
             if (standard != null) standard.InterruptAsSoonAsPossible = true;
         }
 
-        private static void ProvokeStowedPistols(UnitEntityData unit, IEnumerable<ItemEntity> stowed)
+        private static void ProvokeStowedWeapons(UnitEntityData unit, IEnumerable<ItemEntity> stowed)
         {
             if (unit == null || stowed == null) return;
             foreach (ItemEntity item in stowed)
             {
                 var weapon = item as ItemEntityWeapon;
-                if (weapon != null && ExactEquippedFirearmResolver.IsEarlyPistol(weapon))
+                if (QuickDrawPolicy.StowProvokes(weapon != null, weapon != null && (weapon.Blueprint.IsNatural ||
+                        weapon.Blueprint.IsUnarmed), item is ItemEntityShield))
                     FirearmHandlingProvocation.Provoke(unit, FirearmHandlingAction.Holster);
             }
         }

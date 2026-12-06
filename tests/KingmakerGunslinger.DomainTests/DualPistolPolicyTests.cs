@@ -217,5 +217,13 @@ namespace KingmakerGunslinger.DomainTests
                 new[] { HandItemKind.Weapon }, new[] { HandItemKind.None }),
                 "Gun Twirling covers one-handed firearms only.");
         }
+    
+        private static void QuickDrawSheathingProvokes()
+        {
+            Assertions.True(QuickDrawPolicy.StowProvokes(true, false, false), "Sheathing a sword, crossbow or pistol provokes.");
+            Assertions.False(QuickDrawPolicy.StowProvokes(false, false, true), "Removing a shield is a shield action.");
+            Assertions.False(QuickDrawPolicy.StowProvokes(true, true, false), "Natural or empty-hand weapons are not sheathed.");
+            Assertions.False(QuickDrawPolicy.StowProvokes(false, false, false), "An empty hand stows nothing.");
+        }
     }
 }

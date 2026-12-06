@@ -67,5 +67,14 @@ namespace KingmakerGunslinger.QuickDraw
 
             return true;
         }
+    
+        /// <summary>
+        /// Ordinary sheathing provokes an attack of opportunity, whatever its action cost; drawing does not. A shield is a
+        /// shield action, and natural or empty-hand weapons are not sheathed.
+        /// </summary>
+        internal static bool StowProvokes(bool isWeapon, bool naturalOrUnarmed, bool isShield)
+        {
+            return isWeapon && !naturalOrUnarmed && !isShield;
+        }
     }
 }

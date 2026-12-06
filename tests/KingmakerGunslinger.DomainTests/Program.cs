@@ -2332,6 +2332,7 @@ namespace KingmakerGunslinger.DomainTests
             Case("dual-pistols.quick-draw-provider-modes", QuickDrawProviderModes),
             Case("dual-pistols.quick-draw-draw-free-stow-not", QuickDrawDrawIsFreeStowIsNot),
             Case("dual-pistols.quick-draw-cycle", QuickDrawCycleNeedsGunTwirlingForFreeHolster),
+            Case("dual-pistols.quick-draw-sheathing-provokes", QuickDrawSheathingProvokes),
             Case("dual-pistols.grit-amateur-pool", GritFeatAmateurPool),
             Case("dual-pistols.grit-extra-grit-repeat", GritFeatExtraGritRepeat),
             Case("dual-pistols.grit-gun-twirling-passive", GritFeatGunTwirlingPassive),
