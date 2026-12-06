@@ -9,7 +9,8 @@ Status vocabulary: **Native** (observed in the authorized disposable game copy o
 An offline pass never stands in for a native requirement.
 
 Development candidates: `dual-pistols-s4a` (df43b16bb), `dual-pistols-s4b` (e4bf0bafb), `dual-pistols-s4c` (9e5c19c12),
-`dual-pistols-s4d` (79b4f670b), `dual-pistols-s4e` (3328f262f), `dual-pistols-s4f` (ff86f9ce1).
+`dual-pistols-s4d` (79b4f670b), `dual-pistols-s4e` (3328f262f), `dual-pistols-s4f` (ff86f9ce1),
+`dual-pistols-s4g` (ef84f2469), `dual-pistols-s4h` (272f24e2d).
 Fixture: `KMCS_AFTER_NORMAL_012_MODONLY.zks`, UMM 0.31.1 loader profile, Kingmaker 2.1.7b. Units are synthetic
 disposable fixtures unless a case says otherwise; they prove behavior, not that a build route is obtainable.
 
@@ -41,7 +42,7 @@ disposable fixtures unless a case says otherwise; they prove behavior, not that 
 | 17 | Identical-blueprint pistols keep separate state | Native (persistence) | Two copies of the same blueprint keep paper-loaded vs Broken-empty states through save and a fresh-process load. |
 | 18 | Enchantment/training/touch range apply to the firing gun | Native (enhancement on Duelist's Rebuttal off hand, s4a baseline) | Gun Training/touch on the off hand: Open. |
 | 19 | Paper cartridges and misfires use the loaded round once | Offline (existing suites) | Dual-path native: Open. |
-| 20 | Opportunities (multiple AoOs, nonprovoking exceptions) | Native (s4f, s4g); set-switch stow pending | Against an adjacent native-shortsword foe: an ordinary reload provokes one attack of opportunity; a Quick Draw draw provokes none (with or without Combat Reflexes). Gun Twirling holster + reload: a one-opportunity foe takes one, a Combat Reflexes foe takes two (after a33ccdcc1). Stowing two pistols by weapon-set switch drew none on s4g (provocation sat behind the hands view's in-combat gate); fixed in a233ed0f6, native rerun pending. |
+| 20 | Opportunities (multiple AoOs, nonprovoking exceptions) | Native (s4f, s4g, s4h) | Against an adjacent native-shortsword foe: an ordinary reload provokes one attack of opportunity; a Quick Draw draw provokes none (with or without Combat Reflexes). Gun Twirling holster + reload: a one-opportunity foe takes one, a Combat Reflexes foe takes two. Weapon-set switch stowing two pistols (s4h, after a233ed0f6): one from a one-opportunity foe, two from a Combat Reflexes foe (the hands view had not yet entered combat, which no longer matters). |
 | 21 | Quick Clear and Lightning Reload select one gun; shared once-per-round | Unverified | Marker is per unit (shared). |
 | 22 | Last grit blocks later handling; regain re-enables | Native (s4d) | At 0 grit Gun Twirling's free holster is gone (stow charged); loaded pistols still fire. |
 | 23 | Twin Shot Knockdown counts hits, not guns | Offline (existing policy counts hits per target) | Native: Open. |
