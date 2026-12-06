@@ -100,6 +100,8 @@ namespace KingmakerGunslinger.GritFeats
                 _attached = true;
             }
             FirearmHandlingCapabilities.FreeFirearmHolsterSource = HasFreeFirearmHolster;
+            FirearmHandlingCapabilities.FreeFirearmHolsterWithGritSource = HasFreeFirearmHolsterWithGrit;
+            FirearmHandlingCapabilities.CanRegainGritSource = CanRegainGrit;
             GritOwnership.AmateurSource = IsAmateurGritOwner;
             context.ModEntry.OnUpdate += OnUpdate;
         }
@@ -111,6 +113,23 @@ namespace KingmakerGunslinger.GritFeats
             int grit = unit.Resources.ContainsResource(set.Grit) ? unit.Resources.GetResourceAmount(set.Grit) : 0;
             return GritFeatPolicy.FreeFirearmHolster(unit.HasFact(set.GunTwirling), QuickDrawRuntime.HasQuickDraw(unit),
                 grit, Actions.ExactEquippedFirearmResolver.IsMarkedFirearm(weapon) && !weapon.Blueprint.IsTwoHanded);
+        }
+
+        /// <summary>Gun Twirling's free holster judged as if the unit had 1 grit (planning a whole firing sequence).</summary>
+        internal static bool HasFreeFirearmHolsterWithGrit(UnitDescriptor unit, Kingmaker.Items.ItemEntityWeapon weapon)
+        {
+            Set set = Blueprints;
+            if (set == null || unit == null || weapon == null) return false;
+            return GritFeatPolicy.FreeFirearmHolster(unit.HasFact(set.GunTwirling), QuickDrawRuntime.HasQuickDraw(unit),
+                1, Actions.ExactEquippedFirearmResolver.IsMarkedFirearm(weapon) && !weapon.Blueprint.IsTwoHanded);
+        }
+
+        /// <summary>A unit with a grit pool (maximum above zero) can regain grit during a firing sequence.</summary>
+        internal static bool CanRegainGrit(UnitDescriptor unit)
+        {
+            Set set = Blueprints;
+            return set != null && unit != null && unit.Resources.ContainsResource(set.Grit) &&
+                set.Grit.GetMaxAmount(unit) > 0;
         }
 
         internal static bool IsAmateurGritOwner(UnitDescriptor unit)
