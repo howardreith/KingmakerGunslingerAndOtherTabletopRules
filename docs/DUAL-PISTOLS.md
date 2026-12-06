@@ -74,23 +74,43 @@ Prerequisites: Dazzling Display, Weapon Focus, and the grit class feature or Ama
 or a Gunslinger bonus feat.
 
 - **Feint:** spend 1 grit to feint as a standard action using a one-handed firearm you have Weapon Focus in, against a
-  creature within 30 feet that can see you. Bluff (Kingmaker's Bluff check) against 10 + its base attack bonus +
-  Wisdom modifier, or 10 + its Perception (which includes Sense Motive) if higher; +4 against a nonhumanoid, +8 against
-  animal Intelligence, impossible without Intelligence. The grit is spent even if the check fails; an invalid target
-  spends nothing. The feint fires no shot and needs no loaded pistol.
-- **Benefit (strict):** the target is denied its Dexterity bonus against your next melee attack until the end of your
-  next turn. Feinting with a firearm does not extend this to ranged attacks; Call of the Wild's Ranged Feint does, its
-  Greater Feint adds its own effect, and its Improved Feint makes the feint a move action.
+  creature within 30 feet that can see you. "Can see you" uses the game's own sight rules: the target is conscious and
+  not blind, has line of sight to you, you are not hidden from it in stealth, and if you are invisible it needs See
+  Invisibility or True Seeing. Bluff (Kingmaker's Bluff check) against 10 + its base attack bonus + Wisdom modifier, or,
+  only if it is trained (has ranks) in Perception, which includes Sense Motive, 10 + its Perception if higher. The DC is
+  4 higher against a nonhumanoid and 8 higher against a creature of animal Intelligence (1-2).
+- **Who can be feinted:** not a mindless creature. Kingmaker gives many mindless creatures a positive Intelligence, so
+  undead follow the project's reviewed intelligent/mindless undead classification (skeletons and zombies are mindless;
+  zombie lords, skeletal champions, ghosts and other intelligent undead are not), creatures with vermin racial Hit Dice
+  are mindless, and any other creature is mindless only with no Intelligence. An invalid target (mindless, or unable to
+  see you) spends nothing; you move within 30 feet of a farther target before feinting. The grit is spent even if the
+  check fails. The feint fires no shot and needs no loaded pistol.
+- **Benefit (strict):** the target is denied its Dexterity bonus against your next melee attack made before the end of
+  your next turn; that attack uses the feint up. Feinting with a firearm does not extend this to ranged attacks; Call of
+  the Wild's Ranged Feint does, its Greater Feint adds its own effect (denied Dexterity until the start of your next
+  turn), and its Improved Feint makes the feint a move action. Each character's feint on a target is separate: a second
+  character's feint does not replace yours, and only your own attack uses yours up; feinting the same target again
+  refreshes your own.
+- **Duration:** turn-based, through the end of your next turn. Real time: the rest of your current round plus one round
+  (12 seconds after a standard-action feint; with Improved Feint, the remaining standard-action cooldown plus 6
+  seconds).
 - **Free holster:** while you have Quick Draw and at least 1 grit, holstering a one-handed firearm is free (it still
   provokes). It spends no grit and does not make reloading faster.
 
 ## Amateur Gunslinger and Extra Grit
 
 - **Amateur Gunslinger** (no levels in a grit class): choose Deadeye, Gunslinger's Dodge or Quick Clear. You start each
-  day with 1 grit and regain grit like a gunslinger, up to your Wisdom modifier (minimum 1). When you take your first
-  Gunslinger level you may trade it for Extra Grit; keeping it adds nothing while you have class grit.
-- **Extra Grit** (grit or Amateur Gunslinger): +2 starting and maximum grit. Only a character with Gunslinger levels can
-  take it again.
+  day with 1 grit and regain grit like a gunslinger, up to your Wisdom modifier (minimum 1).
+- **The trade:** when you take your first Gunslinger level you choose to keep Amateur Gunslinger or trade it for Extra
+  Grit. Keeping it keeps the feat and its deed (its own grit adds nothing while you have class grit). Trading it removes
+  Amateur Gunslinger and the deed you chose with it, unless your class also grants that deed: a standard Gunslinger
+  keeps all three first-level deeds, but a Mysterious Stranger does not gain Quick Clear, so an Amateur Quick Clear is
+  lost. The trade adds one Extra Grit to any Extra Grit you already took. Undoing the trade choice during that level-up
+  restores Amateur Gunslinger; the level-up history still shows the original choices.
+- **Extra Grit** (grit or Amateur Gunslinger): +2 starting and maximum grit per rank. Only a character with Gunslinger
+  levels can take it again, as often as it has feat choices for it.
+- These three feats and the trade are offered only while the Gunslinger module is on. They stay registered when it is
+  off, so characters who already have them load normally.
 
 ## Presentation
 

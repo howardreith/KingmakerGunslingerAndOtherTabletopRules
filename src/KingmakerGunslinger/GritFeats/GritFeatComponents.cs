@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using Kingmaker.Blueprints;
 using Kingmaker.Blueprints.Classes;
@@ -11,6 +12,7 @@ using Kingmaker.PubSubSystem;
 using Kingmaker.UnitLogic;
 using Kingmaker.UnitLogic.Abilities.Blueprints;
 using Kingmaker.UnitLogic.Class.LevelUp;
+using KingmakerGunslinger.Bootstrap;
 using Newtonsoft.Json;
 
 namespace KingmakerGunslinger.GritFeats
@@ -79,6 +81,63 @@ namespace KingmakerGunslinger.GritFeats
         }
     }
 
+    /// <summary>
+    /// Amateur Gunslinger's trade for Extra Grit, on the trade option's own feature (Extra Grit itself comes from the
+    /// same feature's AddFacts, as one more rank of any Extra Grit already owned). When the trade is applied it
+    /// surrenders the Amateur-sourced benefits: Amateur Gunslinger (and so its grit source) and the deed chosen through
+    /// Amateur Gunslinger's selection, unless something else also grants that deed (the owned class levels'
+    /// progression entries with archetype changes, or a later grant that overwrote the deed's recorded source).
+    ///
+    /// <para>Engine facts this relies on (decompiled 2.1.7b): the trade is applied by SelectFeature during level-up.
+    /// LevelUpController.UpdatePreview rebuilds the preview from the committed unit and replays the remaining actions
+    /// whenever a selection is undone, so unselecting the trade restores Amateur ownership before commit; after commit
+    /// Kingmaker has no unlevel, and Player.RespecCompanion builds a new unit from level 0. Selection history
+    /// (UnitProgressionData.m_Selections) is kept as history: TryRestoreSelectedFeatures re-adds only the native
+    /// AllowedForRestoreFeatures list. Deeds have Ranks 1, so a deed granted by both Amateur and the class is one
+    /// Feature; it is removed only when Amateur was its only source.</para>
+    /// </summary>
+    public sealed class AmateurGunslingerTrade : OwnedGameLogicComponent<UnitDescriptor>
+    {
+        public BlueprintFeatureSelection Amateur;
+
+        public override void OnFactActivate()
+        {
+            if (Owner == null || Amateur == null || IsReapplying) return;
+            Feature amateur = Owner.Progression.Features.Enumerable.FirstOrDefault(feature => feature.Blueprint == Amateur);
+            if (amateur == null) return;
+            var chosen = Owner.Progression.GetSelectionData(Amateur).SelectionsByLevel.Values
+                .SelectMany(features => features).Where(feature => feature != null).Distinct().ToList();
+            var removed = new List<string>();
+            foreach (BlueprintFeature deed in chosen)
+            {
+                Feature owned = Owner.Progression.Features.Enumerable.FirstOrDefault(feature => feature.Blueprint == deed);
+                if (owned == null) continue;
+                bool another = GritFeatPolicy.AmateurDeedHasAnotherSource(!ReferenceEquals(owned.Source, amateur.Source),
+                    GrantedByOwnedClassLevels(Owner, deed));
+                if (GritFeatPolicy.AmateurTrade(true, 0, another).KeepsChosenDeed) continue;
+                Owner.Progression.Features.RemoveFact(owned);
+                removed.Add(deed.name);
+            }
+            Owner.Progression.Features.RemoveFact(amateur);
+            ModContext context;
+            if (ModContext.TryGet(out context))
+                context.Logger.Info("grit-feats", "amateur.traded", "unit=" + Owner.CharacterName + ";removedDeeds=" +
+                    string.Join(",", removed.ToArray()));
+        }
+
+        private static bool GrantedByOwnedClassLevels(UnitDescriptor unit, BlueprintFeature deed)
+        {
+            foreach (ClassData data in unit.Progression.Classes)
+            {
+                if (data == null || data.CharacterClass == null || data.CharacterClass.Progression == null) continue;
+                ProgressionData progression = unit.Progression.SureProgressionData(data.CharacterClass.Progression);
+                if (progression.LevelEntries.Any(entry => entry != null && entry.Level <= data.Level &&
+                    entry.Features.Contains(deed))) return true;
+            }
+            return false;
+        }
+    }
+
     /// <summary>Extra Grit: +2 maximum grit per rank. Class grit starts each day at its maximum, so +2 starting too.</summary>
     public sealed class ExtraGritBonus : OwnedGameLogicComponent<UnitDescriptor>, IResourceAmountBonusHandler, IUnitSubscriber
     {
@@ -104,6 +163,27 @@ namespace KingmakerGunslinger.GritFeats
         public override string GetUIText()
         {
             return "Grit (the grit class feature or Amateur Gunslinger)";
+        }
+    }
+
+    /// <summary>
+    /// Both Amateur trade options require Amateur Gunslinger. Once the trade has been applied in the level-up preview
+    /// Amateur Gunslinger is gone, so the options also accept the applied trade: the selection screen then still lets
+    /// the player switch to keeping it (the switch unselects first, which rebuilds the preview with Amateur Gunslinger).
+    /// </summary>
+    public sealed class PrerequisiteAmateurTradeChoice : Prerequisite
+    {
+        public BlueprintUnitFact Amateur;
+        public BlueprintUnitFact Trade;
+
+        public override bool Check(FeatureSelectionState selectionState, UnitDescriptor unit, LevelUpState state)
+        {
+            return unit != null && (Amateur != null && unit.HasFact(Amateur) || Trade != null && unit.HasFact(Trade));
+        }
+
+        public override string GetUIText()
+        {
+            return "Amateur Gunslinger";
         }
     }
 

@@ -33,11 +33,115 @@ namespace KingmakerGunslinger.DomainTests
 
         private static void GritFeatFeintDifficulty()
         {
-            Assertions.Equal<int?>(15, GritFeatPolicy.FeintDifficulty(3, 2, 0, 10, true), "10 + BAB + Wisdom.");
-            Assertions.Equal<int?>(18, GritFeatPolicy.FeintDifficulty(3, 2, 8, 10, true), "10 + Perception when higher.");
-            Assertions.Equal<int?>(19, GritFeatPolicy.FeintDifficulty(3, 2, 0, 10, false), "+4 against a nonhumanoid.");
-            Assertions.Equal<int?>(23, GritFeatPolicy.FeintDifficulty(3, 2, 0, 2, false), "+8 against animal Intelligence.");
-            Assertions.Equal<int?>(null, GritFeatPolicy.FeintDifficulty(3, 2, 0, 0, false), "No Intelligence: cannot be feinted.");
+            Assertions.Equal<int?>(15, GritFeatPolicy.FeintDifficulty(3, 2, 0, true, 10, true, false), "10 + BAB + Wisdom.");
+            Assertions.Equal<int?>(18, GritFeatPolicy.FeintDifficulty(3, 2, 8, true, 10, true, false),
+                "A target trained in Perception (Sense Motive) uses 10 + Perception when higher.");
+            Assertions.Equal<int?>(15, GritFeatPolicy.FeintDifficulty(3, 2, 8, false, 10, true, false),
+                "An untrained target's Perception modifier never replaces 10 + BAB + Wisdom.");
+            Assertions.Equal<int?>(15, GritFeatPolicy.FeintDifficulty(3, 2, 1, true, 10, true, false),
+                "A trained but lower Perception keeps 10 + BAB + Wisdom.");
+            Assertions.Equal<int?>(19, GritFeatPolicy.FeintDifficulty(3, 2, 0, false, 10, false, false), "+4 against a nonhumanoid.");
+            Assertions.Equal<int?>(23, GritFeatPolicy.FeintDifficulty(3, 2, 0, false, 2, false, false), "+8 against animal Intelligence.");
+            Assertions.Equal<int?>(23, GritFeatPolicy.FeintDifficulty(3, 2, 0, false, 1, true, false),
+                "Animal Intelligence takes the +8 alone, not +12.");
+            Assertions.Equal<int?>(null, GritFeatPolicy.FeintDifficulty(3, 2, 0, false, 0, false, false), "No Intelligence: cannot be feinted.");
+            Assertions.Equal<int?>(null, GritFeatPolicy.FeintDifficulty(3, 2, 0, false, 10, false, true),
+                "A mindless creature with a positive Kingmaker Intelligence cannot be feinted.");
+        }
+
+        private static void GritFeatFeintEligibility()
+        {
+            Assertions.True(GritFeatPolicy.CanBeFeinted(2, false), "An animal can be feinted.");
+            Assertions.False(GritFeatPolicy.CanBeFeinted(0, false), "No Intelligence cannot be feinted.");
+            Assertions.False(GritFeatPolicy.CanBeFeinted(10, true), "Classified mindless cannot be feinted.");
+            Assertions.True(GritFeatPolicy.ClassifiedMindless(true, true, false), "A mindless-classified undead is mindless.");
+            Assertions.False(GritFeatPolicy.ClassifiedMindless(true, false, true), "An intelligent undead is not mindless.");
+            Assertions.True(GritFeatPolicy.ClassifiedMindless(false, false, true), "Vermin racial Hit Dice: mindless.");
+            Assertions.False(GritFeatPolicy.ClassifiedMindless(false, false, false), "Others follow their Intelligence.");
+
+            Assertions.True(GritFeatPolicy.TargetCanSeePerformer(true, false, true, false, false, false), "A seeing target.");
+            Assertions.False(GritFeatPolicy.TargetCanSeePerformer(false, false, true, false, false, false), "Unconscious.");
+            Assertions.False(GritFeatPolicy.TargetCanSeePerformer(true, true, true, false, false, true), "Blind.");
+            Assertions.False(GritFeatPolicy.TargetCanSeePerformer(true, false, false, false, false, false), "No line of sight.");
+            Assertions.False(GritFeatPolicy.TargetCanSeePerformer(true, false, true, true, false, false),
+                "A performer hidden in stealth from the target's group.");
+            Assertions.False(GritFeatPolicy.TargetCanSeePerformer(true, false, true, false, true, false), "An invisible performer.");
+            Assertions.True(GritFeatPolicy.TargetCanSeePerformer(true, false, true, false, true, true),
+                "See Invisibility or True Seeing sees an invisible performer.");
+        }
+
+        private static void GritFeatAmateurTrade()
+        {
+            var kept = GritFeatPolicy.AmateurTrade(false, 1, false);
+            Assertions.True(kept.KeepsAmateur && kept.KeepsChosenDeed && kept.ExtraGritRanks == 1,
+                "Keeping Amateur Gunslinger changes nothing, even for a deed only Amateur grants.");
+            var traded = GritFeatPolicy.AmateurTrade(true, 0, false);
+            Assertions.True(!traded.KeepsAmateur && !traded.KeepsChosenDeed && traded.ExtraGritRanks == 1,
+                "Trading surrenders Amateur Gunslinger and an Amateur-only deed (Mysterious Stranger Quick Clear) for one Extra Grit.");
+            var shared = GritFeatPolicy.AmateurTrade(true, 0, true);
+            Assertions.True(!shared.KeepsAmateur && shared.KeepsChosenDeed,
+                "A deed the class also grants stays when Amateur Gunslinger is traded.");
+            Assertions.Equal(2, GritFeatPolicy.AmateurTrade(true, 1, true).ExtraGritRanks,
+                "Extra Grit taken as an Amateur stays; the trade adds one more rank.");
+            Assertions.True(GritFeatPolicy.AmateurDeedHasAnotherSource(true, false),
+                "A later grant that overwrote the deed's source is another source.");
+            Assertions.True(GritFeatPolicy.AmateurDeedHasAnotherSource(false, true),
+                "An owned class level's progression entry is another source.");
+            Assertions.False(GritFeatPolicy.AmateurDeedHasAnotherSource(false, false), "Amateur alone.");
+        }
+
+        private static void GritFeatExtraGritRanks()
+        {
+            Assertions.True(GritFeatPolicy.MayTakeExtraGrit(true, 10, true), "No ten-rank cap: an eleventh Extra Grit.");
+            Assertions.True(GritFeatPolicy.MayTakeExtraGrit(true, 17, true), "A level-20 gunslinger's later ranks.");
+            Assertions.Equal(11, GritFeatPolicy.AmateurTrade(true, 10, true).ExtraGritRanks, "The trade adds past ten.");
+            Assertions.True(GritFeatPolicy.ExtraGritRankCeiling >= 30,
+                "The engine rank ceiling exceeds every feat choice a level-20 character makes.");
+            Assertions.Equal(GritFeatPolicy.Maximum(4, 0) + 22, GritFeatPolicy.Maximum(4, 11), "Every rank adds 2 grit.");
+        }
+
+        private static void GritFeatPublicationFollowsModule()
+        {
+            foreach (bool gunslinger in new[] { false, true })
+            {
+                var configuration = new KingmakerGunslinger.FeatureModules.FeatureModuleConfiguration(gunslinger, true, true,
+                    true, true, true, true, true, true, true, true, true, true);
+                var plan = new KingmakerGunslinger.FeatureModules.FeatureModulePublicationPlan(configuration);
+                var decision = GritFeatPolicy.Publication(plan.GunslingerClass, plan.GunslingerFeats);
+                Assertions.Equal(gunslinger, decision.OfferFeats, "The new feats follow the Gunslinger feat publication.");
+                Assertions.Equal(gunslinger, decision.OfferTradeAtGunslingerLevelOne,
+                    "The Gunslinger first-level trade follows the module policy.");
+            }
+            Assertions.False(GritFeatPolicy.Publication(false, true).OfferTradeAtGunslingerLevelOne,
+                "No progression edit without the class publication.");
+        }
+
+        private static void GritFeatPerPerformerFeint()
+        {
+            Assertions.True(GritFeatPolicy.NewFeintReplacesExisting(true), "The same performer refreshes its own feint.");
+            Assertions.False(GritFeatPolicy.NewFeintReplacesExisting(false), "Another performer's feint is kept.");
+            Assertions.False(GritFeatPolicy.FeintApplies(false, true, false),
+                "A second performer's melee attack never consumes the first performer's feint.");
+
+            int started = 0;
+            Assertions.False(GritFeatPolicy.FeintExpires(ref started, GritFeatPolicy.FeintTurnSignal.OtherTurnStarted),
+                "Other turns before the performer's next turn keep the feint.");
+            Assertions.False(GritFeatPolicy.FeintExpires(ref started, GritFeatPolicy.FeintTurnSignal.PerformerTurnStarted),
+                "The performer's next turn begins with the feint.");
+            Assertions.True(GritFeatPolicy.FeintExpires(ref started, GritFeatPolicy.FeintTurnSignal.OtherTurnStarted),
+                "The next turn after the performer's next turn ends it.");
+            int alone = 0;
+            GritFeatPolicy.FeintExpires(ref alone, GritFeatPolicy.FeintTurnSignal.PerformerTurnStarted);
+            Assertions.True(GritFeatPolicy.FeintExpires(ref alone, GritFeatPolicy.FeintTurnSignal.PerformerTurnStarted),
+                "A performer acting alone: its turn after next ends it too.");
+
+            Assertions.Equal(12d, GritFeatPolicy.FeintRealTimeSeconds(true, 0d),
+                "Real time, standard-action feint: the round it starts plus one round.");
+            Assertions.Equal(8.5d, GritFeatPolicy.FeintRealTimeSeconds(false, 2.5d),
+                "Real time, Improved Feint: the rest of the current round plus one round.");
+            Assertions.Equal(6d, GritFeatPolicy.FeintRealTimeSeconds(false, 0d), "No round in progress: one round.");
+            Assertions.Equal(12d, GritFeatPolicy.FeintTurnBasedBackstopSeconds,
+                "Turn-based backstop: the start of the performer's turn after next.");
         }
 
         private static void GritFeatStrictFeintBenefit()

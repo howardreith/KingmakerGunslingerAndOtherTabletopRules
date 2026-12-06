@@ -17,6 +17,7 @@ using Kingmaker.Utility;
 using KingmakerGunslinger.Blueprints;
 using KingmakerGunslinger.BodyguardFeats;
 using KingmakerGunslinger.Bootstrap;
+using KingmakerGunslinger.FeatureModules;
 using KingmakerGunslinger.Grit;
 using KingmakerGunslinger.QuickDraw;
 using KingmakerGunslinger.Reloading;
@@ -77,11 +78,13 @@ namespace KingmakerGunslinger.GritFeats
         internal const string GunTwirlingDescription =
             "You can spend 1 grit point to feint as a standard action using a one-handed firearm of a type you have " +
             "Weapon Focus in, against a creature within 30 feet that can see you. Make a Bluff check against 10 + the " +
-            "target's base attack bonus + Wisdom modifier, or 10 + its Perception (Kingmaker's Sense Motive) if " +
-            "higher; +4 against a nonhumanoid, +8 against animal Intelligence, impossible without Intelligence. On a " +
-            "success the target is denied its Dexterity bonus against your next melee attack until the end of your " +
-            "next turn; feinting with a firearm does not extend this to ranged attacks (Ranged Feint does). The grit is " +
-            "spent even if the check fails. The feint fires no shot and needs no loaded firearm.\n" +
+            "target's base attack bonus + Wisdom modifier, or, if the target is trained in Perception (Kingmaker's " +
+            "Sense Motive), 10 + its Perception if higher. The check is 4 harder against a nonhumanoid and 8 harder " +
+            "against a creature of animal Intelligence; mindless creatures cannot be feinted. On a success the target " +
+            "is denied its Dexterity bonus against your next melee attack before the end of your next turn; feinting " +
+            "with a firearm does not extend this to ranged attacks (Ranged Feint does). Feints by different " +
+            "characters against the same target are kept separately. The grit is spent even if the check fails; an " +
+            "invalid target spends nothing. The feint fires no shot and needs no loaded firearm.\n" +
             "In addition, while you have Quick Draw and at least 1 grit point, you can holster a one-handed firearm as a " +
             "free action. This spends no grit and does not shorten reloading.\n" +
             "Prerequisites: Dazzling Display, Weapon Focus, grit class feature or Amateur Gunslinger.";
@@ -186,7 +189,7 @@ namespace KingmakerGunslinger.GritFeats
             Sprite twirlIcon = dazzling.Icon;
             try
             {
-                set.ExtraGrit = registry.Register(ExtraGritSymbol, () => Feature("KMG_ExtraGrit_Feat", 10,
+                set.ExtraGrit = registry.Register(ExtraGritSymbol, () => Feature("KMG_ExtraGrit_Feat", GritFeatPolicy.ExtraGritRankCeiling,
                     new[] { FeatureGroup.Feat }));
                 set.Amateur = registry.Register(AmateurSymbol, () =>
                 {
@@ -223,7 +226,8 @@ namespace KingmakerGunslinger.GritFeats
                 {
                     var buff = ScriptableObject.CreateInstance<BlueprintBuff>();
                     buff.name = "KMG_GunTwirling_FeintTarget_Buff";
-                    buff.Stacking = StackingType.Replace;
+                    // One instance per performer: the logic replaces only the same performer's earlier instance.
+                    buff.Stacking = StackingType.Stack;
                     buff.ComponentsArray = new BlueprintComponent[0];
                     buff.FxOnStart = new Kingmaker.ResourceLinks.PrefabLink();
                     buff.FxOnRemove = new Kingmaker.ResourceLinks.PrefabLink();
@@ -297,24 +301,31 @@ namespace KingmakerGunslinger.GritFeats
 
             var exchangeGrant = Component<AddFacts>("$KMG_AmateurGunslinger_ExchangeGrant");
             exchangeGrant.Facts = new BlueprintUnitFact[] { set.ExtraGrit };
-            var exchangeRequires = Component<PrerequisiteFeature>("$KMG_AmateurGunslinger_ExchangeRequires");
-            exchangeRequires.Feature = set.Amateur;
-            set.ExchangeForExtraGrit.ComponentsArray = new BlueprintComponent[] { exchangeRequires, exchangeGrant };
+            var exchangeRequires = Component<PrerequisiteAmateurTradeChoice>("$KMG_AmateurGunslinger_ExchangeRequires");
+            exchangeRequires.Amateur = set.Amateur;
+            exchangeRequires.Trade = set.ExchangeForExtraGrit;
+            var exchangeTrade = Component<AmateurGunslingerTrade>("$KMG_AmateurGunslinger_ExchangeSurrender");
+            exchangeTrade.Amateur = set.Amateur;
+            set.ExchangeForExtraGrit.ComponentsArray = new BlueprintComponent[] { exchangeRequires, exchangeTrade, exchangeGrant };
             fields.Configure(set.ExchangeForExtraGrit, LocalizationService.Create("KMG.Feat.AmateurExchange.Extra.Name",
                 "Trade Amateur Gunslinger for Extra Grit"), LocalizationService.Create("KMG.Feat.AmateurExchange.Extra.Description",
-                "Gain Extra Grit. Your class grit replaces Amateur Gunslinger's grit, and the class grants the 1st-level " +
-                "deeds, so Amateur Gunslinger no longer provides anything."), gritIcon);
-            var keepRequires = Component<PrerequisiteFeature>("$KMG_AmateurGunslinger_KeepRequires");
-            keepRequires.Feature = set.Amateur;
+                "Give up Amateur Gunslinger and gain one Extra Grit (in addition to any Extra Grit you already have). You " +
+                "lose the deed you chose with Amateur Gunslinger unless your class also grants it (a Mysterious Stranger " +
+                "does not gain Quick Clear, so an Amateur Quick Clear is lost). Your class grit replaces Amateur " +
+                "Gunslinger's grit."), gritIcon);
+            var keepRequires = Component<PrerequisiteAmateurTradeChoice>("$KMG_AmateurGunslinger_KeepRequires");
+            keepRequires.Amateur = set.Amateur;
+            keepRequires.Trade = set.ExchangeForExtraGrit;
             set.KeepAmateur.ComponentsArray = new BlueprintComponent[] { keepRequires };
             fields.Configure(set.KeepAmateur, LocalizationService.Create("KMG.Feat.AmateurExchange.Keep.Name",
                 "Keep Amateur Gunslinger"), LocalizationService.Create("KMG.Feat.AmateurExchange.Keep.Description",
-                "Keep Amateur Gunslinger. While you have class grit it adds nothing."), deedIcon);
+                "Keep Amateur Gunslinger and the deed you chose with it. While you have class grit, Amateur Gunslinger's own " +
+                "grit adds nothing."), deedIcon);
             set.Exchange.AllFeatures = new[] { set.ExchangeForExtraGrit, set.KeepAmateur };
             set.Exchange.Features = set.Exchange.AllFeatures;
             fields.Configure(set.Exchange, LocalizationService.Create("KMG.Feat.AmateurExchange.Name", "Amateur Gunslinger Trade"),
                 LocalizationService.Create("KMG.Feat.AmateurExchange.Description",
-                    "Characters with Amateur Gunslinger may trade it for Extra Grit now."), gritIcon);
+                    "Characters with Amateur Gunslinger may trade it for Extra Grit now, or keep it."), gritIcon);
 
             var effect = Component<GunTwirlingFeintEffect>("$KMG_GunTwirling_FeintEffect");
             effect.RangedFeintFact = rangedFeint;
@@ -353,19 +364,33 @@ namespace KingmakerGunslinger.GritFeats
 
             lock (Gate) _set = set;
 
-            // Phase 2: publication (rolled back alone).
+            // Phase 2: publication under the active feature-module policy (rolled back alone). Registration above is
+            // unconditional so saves that reference these identities resolve with the module's offers turned off.
+            var plan = new FeatureModulePublicationPlan(context.FeatureModules.Active);
+            GritFeatPolicy.PublicationDecision decision = GritFeatPolicy.Publication(plan.GunslingerClass, plan.GunslingerFeats);
             BodyguardFeatPublicationTransaction<BlueprintFeature> basicPublication = null, combatPublication = null;
             LevelEntry first = gunslinger.Progression.LevelEntries.FirstOrDefault(entry => entry != null && entry.Level == 1);
+            bool addedTrade = false;
             try
             {
-                basicPublication = Publish(basic, "basic", new BlueprintFeature[] { set.Amateur, set.ExtraGrit, set.GunTwirling });
-                combatPublication = Publish(combat, "combat", new[] { set.ExtraGrit, set.GunTwirling });
-                if (first == null) throw new InvalidOperationException("The Gunslinger progression has no first level.");
-                if (!first.Features.Contains(set.Exchange)) first.Features.Add(set.Exchange);
+                if (decision.OfferFeats)
+                {
+                    basicPublication = Publish(basic, "basic", new BlueprintFeature[] { set.Amateur, set.ExtraGrit, set.GunTwirling });
+                    combatPublication = Publish(combat, "combat", new[] { set.ExtraGrit, set.GunTwirling });
+                }
+                if (decision.OfferTradeAtGunslingerLevelOne)
+                {
+                    if (first == null) throw new InvalidOperationException("The Gunslinger progression has no first level.");
+                    if (!first.Features.Contains(set.Exchange))
+                    {
+                        first.Features.Add(set.Exchange);
+                        addedTrade = true;
+                    }
+                }
             }
             catch (Exception exception)
             {
-                if (first != null) first.Features.Remove(set.Exchange);
+                if (first != null && addedTrade) first.Features.Remove(set.Exchange);
                 if (combatPublication != null) combatPublication.Rollback();
                 if (basicPublication != null) basicPublication.Rollback();
                 Finish(context, "registered; publication failed: " + exception.GetType().Name);
@@ -374,7 +399,15 @@ namespace KingmakerGunslinger.GritFeats
                 return;
             }
 
-            string status = "published;registered=" + registry.RegisteredCount + ";cotwImprovedFeint=" + (ImprovedFeint != null) +
+            if (!decision.OfferFeats && !decision.OfferTradeAtGunslingerLevelOne)
+            {
+                string disabled = "registered; not offered (Gunslinger module off);registered=" + registry.RegisteredCount;
+                Finish(context, disabled);
+                context.Logger.Info("grit-feats", "initialize.not-offered", disabled);
+                return;
+            }
+            string status = "published;offerFeats=" + decision.OfferFeats + ";offerTrade=" +
+                decision.OfferTradeAtGunslingerLevelOne + ";registered=" + registry.RegisteredCount + ";cotwImprovedFeint=" + (ImprovedFeint != null) +
                 ";cotwGreaterFeint=" + (greaterFeint != null && greaterFeintBuff != null) + ";cotwRangedFeint=" + (rangedFeint != null);
             Finish(context, status);
             context.Logger.Info("grit-feats", "initialize.complete", status);
