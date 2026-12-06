@@ -100,7 +100,7 @@ original development-build attribution.
 
 ## Decisions
 
-**Needed to finish: none beyond accepting and merging #264 and PR 2.** Those records close VER-03 for its
+**Needed to finish: none beyond accepting and merging #264 and #265.** Those records close VER-03 for its
 selected matrix.
 
 **Optional backlog (not blocking closeout).** These are owner choices about released behaviour that
