@@ -27,7 +27,7 @@ namespace KingmakerGunslinger.Deeds
                 Grit == null || GunslingerClass == null) return false;
             ExactEquippedFirearmContext firearm;
             string reason;
-            if (!ExactEquippedFirearmResolver.TryResolve(ability.Caster,
+            if (!ExactEquippedFirearmResolver.TryResolveSelected(ability.Caster,
                 out firearm, out reason)) return false;
             FirearmState state = firearm.Firearm.Repository.State;
             TrueGritDecision grit = TrueGritRuntime.Evaluate(ability.Caster,

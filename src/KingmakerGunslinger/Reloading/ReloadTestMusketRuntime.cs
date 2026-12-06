@@ -53,12 +53,14 @@ namespace KingmakerGunslinger.Reloading
         }
 
         /// <summary>
-        /// With two held pistols (each holds one round), Reload Firearm loads an empty, usable pistol: the main-hand
-        /// pistol first, otherwise the off-hand pistol. Its availability reason names the pistol and hand.
+        /// With two held pistols (each holds one round), Reload Firearm loads the off-hand pistol while "Use Off-Hand
+        /// Pistol" is on; otherwise an empty, usable pistol: the main-hand pistol first, otherwise the off-hand pistol. Its availability reason names the pistol and hand.
         /// </summary>
         internal static ExactEquippedFirearmContext SelectDualReloadTarget(
             ExactEquippedFirearmContext primary, ExactEquippedFirearmContext secondary)
         {
+            if (primary != null && primary.Weapon != null && primary.Weapon.Wielder != null &&
+                DualPistolSelection.PrefersOffHand(primary.Weapon.Wielder)) return secondary;
             bool primaryNeeds = primary.Firearm.Repository.State.IsEmpty &&
                 primary.EffectiveCondition != FirearmCondition.Wrecked;
             bool secondaryNeeds = secondary.Firearm.Repository.State.IsEmpty &&
@@ -188,21 +190,43 @@ namespace KingmakerGunslinger.Reloading
             BlueprintItem blackPowder, BlueprintItem leadBall,
             ReloadTestMusketAvailability availability, bool reloadProvokes)
         {
-            if (caster == null || availability == null ||
-                !availability.IsAvailable || availability.Plan == null ||
-                availability.Weapon == null || availability.Firearm == null)
-                throw new InvalidOperationException(
-                    "Reload execution received no coherent available plan.");
+            Validate(caster, availability);
+            ProvokeHandling(caster, availability, reloadProvokes, null);
+            return Commit(caster, blackPowder, leadBall, availability);
+        }
+
+        /// <summary>
+        /// The provoking handling of this reload: for supported early pistols, holstering the other pistol and loading
+        /// each provoke (drawing it back does not). Other firearm families keep their existing behavior. Returns the
+        /// ticket a caller can wait on before <see cref="Commit"/>.
+        /// </summary>
+        internal static FirearmHandlingTicket ProvokeHandling(UnitDescriptor caster,
+            ReloadTestMusketAvailability availability, bool reloadProvokes, FirearmHandlingTicket ticket)
+        {
+            Validate(caster, availability);
+            ticket = ticket ?? new FirearmHandlingTicket { Actor = caster.Unit };
+            if (!ProvokesHandling(availability)) return ticket;
+            if (availability.HandDecision == ReloadHandDecision.FreeHolsterAndDraw)
+                FirearmHandlingProvocation.Provoke(caster.Unit, FirearmHandlingAction.Holster, ticket);
+            if (reloadProvokes)
+                FirearmHandlingProvocation.Provoke(caster.Unit, FirearmHandlingAction.Reload, ticket);
+            return ticket;
+        }
+
+        /// <summary>Whether this reload's handling provokes at all (supported early pistols).</summary>
+        internal static bool ProvokesHandling(ReloadTestMusketAvailability availability)
+        {
+            if (availability == null || availability.Firearm == null) return false;
             FirearmDefinition definition = availability.Firearm.Definition;
-            if (definition.Era == FirearmEra.Early && definition.Kind == FirearmKind.Pistol)
-            {
-                // Supported early pistols: holstering the other pistol and loading each provoke (drawing it back
-                // does not). Other firearm families keep their existing behavior.
-                if (availability.HandDecision == ReloadHandDecision.FreeHolsterAndDraw)
-                    FirearmHandlingProvocation.Provoke(caster.Unit, FirearmHandlingAction.Holster);
-                if (reloadProvokes)
-                    FirearmHandlingProvocation.Provoke(caster.Unit, FirearmHandlingAction.Reload);
-            }
+            return definition.Era == FirearmEra.Early && definition.Kind == FirearmKind.Pistol;
+        }
+
+        /// <summary>Commits the reload transaction for the exact item, without provoking.</summary>
+        internal static FirearmReloadResult Commit(UnitDescriptor caster,
+            BlueprintItem blackPowder, BlueprintItem leadBall,
+            ReloadTestMusketAvailability availability)
+        {
+            Validate(caster, availability);
             var inventory = new KingmakerReloadAmmunitionInventory(
                 Game.Instance.Player.Inventory, blackPowder, leadBall,
                 BlueprintBootstrap.BasicAmmunition.PaperCartridge);
@@ -213,6 +237,15 @@ namespace KingmakerGunslinger.Reloading
             return new FirearmReloadTransactionService().TryReloadRounds(
                 stateStore, inventory, rules, availability.Plan.Profile,
                 availability.Plan.RoundsLoadable);
+        }
+
+        private static void Validate(UnitDescriptor caster, ReloadTestMusketAvailability availability)
+        {
+            if (caster == null || availability == null ||
+                !availability.IsAvailable || availability.Plan == null ||
+                availability.Weapon == null || availability.Firearm == null)
+                throw new InvalidOperationException(
+                    "Reload execution received no coherent available plan.");
         }
 
         private static bool TryResolveInventory(BlueprintItem blackPowder,

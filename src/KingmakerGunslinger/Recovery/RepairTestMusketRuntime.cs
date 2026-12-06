@@ -52,7 +52,8 @@ namespace KingmakerGunslinger.Recovery
 
             ExactEquippedFirearmContext context;
             string rejection;
-            if (!ExactEquippedFirearmResolver.TryResolve(caster, out context, out rejection))
+            if (!ExactEquippedFirearmResolver.TryResolveActionTarget(caster,
+                    candidate => candidate.EffectiveCondition != FirearmCondition.Normal, out context, out rejection))
             {
                 return Unavailable(rejection == "Equip exactly one marked firearm."
                     ? "Equip a firearm to repair."

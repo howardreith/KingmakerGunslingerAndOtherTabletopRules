@@ -98,6 +98,14 @@ namespace KingmakerGunslinger.Deeds
             AbilityExecutionContext abilityContext, BlueprintItem blackPowder,
             BlueprintItem leadBall, BlueprintBuff usedMarker)
         {
+            return Execute(caster, item, abilityContext, blackPowder, leadBall, usedMarker, true);
+        }
+
+        /// <param name="provokeHolster">False when the caller already provoked (and waited for) the holster.</param>
+        internal static FirearmReloadResult Execute(UnitDescriptor caster, ItemEntityWeapon item,
+            AbilityExecutionContext abilityContext, BlueprintItem blackPowder,
+            BlueprintItem leadBall, BlueprintBuff usedMarker, bool provokeHolster)
+        {
             if (caster == null || abilityContext == null || usedMarker == null)
                 throw new ArgumentNullException("caster");
             LightningReloadAvailability availability = Evaluate(caster, item,
@@ -110,7 +118,7 @@ namespace KingmakerGunslinger.Deeds
             // Lightning Reload's reload does not provoke; freeing the loading hand with Gun Twirling's holster does.
             ReloadTestMusketAvailability hands = ReloadTestMusketRuntime.EvaluateItem(caster,
                 availability.Firearm.Weapon, blackPowder, leadBall);
-            if (hands.IsAvailable && hands.HandDecision == ReloadHandDecision.FreeHolsterAndDraw)
+            if (provokeHolster && hands.IsAvailable && hands.HandDecision == ReloadHandDecision.FreeHolsterAndDraw)
                 FirearmHandlingProvocation.Provoke(caster.Unit, FirearmHandlingAction.Holster);
             caster.Buffs.AddBuff(usedMarker, abilityContext, null);
             Buff marker = caster.Buffs.RawFacts.OfType<Buff>().SingleOrDefault(
@@ -156,6 +164,13 @@ namespace KingmakerGunslinger.Deeds
             BlueprintItem blackPowder, BlueprintItem leadBall,
             BlueprintBuff usedMarker)
         {
+            return ExecuteInline(caster, item, blackPowder, leadBall, usedMarker, true);
+        }
+
+        internal static FirearmReloadResult ExecuteInline(UnitEntityData caster, ItemEntityWeapon item,
+            BlueprintItem blackPowder, BlueprintItem leadBall,
+            BlueprintBuff usedMarker, bool provokeHolster)
+        {
             if (caster == null || caster.Descriptor == null)
                 throw new ArgumentNullException("caster");
             BlueprintAbility blueprint = BlueprintBootstrap.GunslingerClass == null
@@ -175,7 +190,7 @@ namespace KingmakerGunslinger.Deeds
                 throw new InvalidOperationException(
                     "Inline Lightning Reload is not currently legal and Free.");
             return Execute(caster.Descriptor, item, context, blackPowder, leadBall,
-                usedMarker);
+                usedMarker, provokeHolster);
         }
 
         private static int ReadGrit(UnitDescriptor caster)

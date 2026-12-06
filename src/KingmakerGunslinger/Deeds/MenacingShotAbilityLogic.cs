@@ -113,7 +113,7 @@ namespace KingmakerGunslinger.Deeds
             firearm = null;
             GunslingerClassBlueprintSet gunslinger = BlueprintBootstrap.GunslingerClass;
             string rejection;
-            bool exact = owner != null && ExactEquippedFirearmResolver.TryResolve(
+            bool exact = owner != null && ExactEquippedFirearmResolver.TryResolveSelected(
                 owner, out firearm, out rejection);
             FirearmState state = exact ? firearm.Firearm.Repository.State :
                 FirearmState.CreateEmpty();

@@ -17,30 +17,48 @@ namespace KingmakerGunslinger.Reloading
     }
 
     /// <summary>
-    /// Ordinary holstering and reloading provoke attacks of opportunity; drawing does not. A free action is not
-    /// exempt. Each provoking action is a separate opportunity. The first in a tick goes through the native provoker
-    /// set (resolved on the next engagement tick against every engaged foe's own budget). The engine runs an attack of
-    /// opportunity as a unit command, and a second one started in the same tick replaces the first, so a further
-    /// provoking action is offered to each engaged foe only after that foe's running attack of opportunity has
-    /// finished: a foe able to take several attacks of opportunity (Combat Reflexes) responds to each action, a foe
-    /// with one left takes one. Native AttackOfOpportunity still applies every budget, threat, reach and condition check.
+    /// One handling sequence's provoked reactions: resolved once every reaction it reserved has been taken, refused by
+    /// the native checks, or dropped (foe gone, dead, no longer engaged, or too late).
+    /// </summary>
+    internal sealed class FirearmHandlingTicket
+    {
+        internal readonly List<FirearmHandlingProvocation.Entry> Entries = new List<FirearmHandlingProvocation.Entry>();
+        internal UnitEntityData Actor;
+
+        internal bool Resolved
+        {
+            get { return Entries.All(entry => entry.Done); }
+        }
+
+        internal int Reserved { get { return Entries.Count; } }
+    }
+
+    /// <summary>
+    /// Ordinary holstering and reloading (and ordinary sheathing) provoke attacks of opportunity; drawing does not. A free
+    /// action is not exempt. Each provoking action is a separate opportunity for every foe engaging the actor at that
+    /// moment, reserved against that foe's remaining attacks of opportunity right then (a later round's refreshed budget
+    /// never pays for it). Reactions are offered through the native forced attack of opportunity, which applies every
+    /// native budget, threat, reach and condition check, one per foe at a time: the engine runs an attack of opportunity as
+    /// a unit command, and a second one started while the first runs would replace it. Callers that can wait (Reload
+    /// Firearm's delivery, a later attack in a full attack) commit their reload only after their ticket resolves and the
+    /// actor can still act.
     /// </summary>
     internal static class FirearmHandlingProvocation
     {
-        private const double MinimumDelaySeconds = 0.25;
-        private const double DeadlineSeconds = 8.0;
+        private const double DeadlineSeconds = 6.0;
+        private const int RefusalFrames = 10;
 
-        private sealed class Deferred
+        internal sealed class Entry
         {
             internal UnitEntityData Foe, Target;
             internal FirearmHandlingAction Action;
-            internal double NotBefore, Deadline;
+            internal int CreatedFrame, DispatchedFrame = -1;
+            internal double Deadline;
+            internal bool Dispatched, Seen, Done;
         }
 
         private static readonly object Gate = new object();
-        private static readonly List<Deferred> Pending = new List<Deferred>();
-        private static readonly HashSet<UnitEntityData> ProvokedThisTick = new HashSet<UnitEntityData>();
-        private static int _lastTick = -1;
+        private static readonly List<Entry> Pending = new List<Entry>();
         private static bool _installed;
 
         internal static void Install(ModContext context)
@@ -60,57 +78,104 @@ namespace KingmakerGunslinger.Reloading
                 Game.Instance.TimeController.GameTime.TotalSeconds;
         }
 
+        /// <summary>Whether this handling action would offer any reaction now (the actor is in combat and engaged).</summary>
+        internal static bool WouldProvoke(UnitEntityData unit)
+        {
+            return unit != null && unit.IsInCombat && unit.CombatState != null && unit.CombatState.IsEngaged &&
+                Game.Instance != null && Game.Instance.CombatEngagementController != null;
+        }
+
+        /// <summary>Provokes for one handling action without waiting (fire-and-forget callers).</summary>
         internal static void Provoke(UnitEntityData unit, FirearmHandlingAction action)
         {
-            Game game = Game.Instance;
-            if (unit == null || game == null || game.CombatEngagementController == null) return;
-            if (!unit.IsInCombat || unit.CombatState == null || !unit.CombatState.IsEngaged) return;
-            int tick = UnityEngine.Time.frameCount;
-            bool first;
+            Provoke(unit, action, null);
+        }
+
+        /// <summary>
+        /// Provokes for one handling action. Each foe engaging the actor now gets one reaction reserved against its current
+        /// remaining attacks of opportunity (less those already reserved and not yet taken). Returns the ticket, adding to
+        /// <paramref name="ticket"/> when given.
+        /// </summary>
+        internal static FirearmHandlingTicket Provoke(UnitEntityData unit, FirearmHandlingAction action, FirearmHandlingTicket ticket)
+        {
+            ticket = ticket ?? new FirearmHandlingTicket { Actor = unit };
+            if (!WouldProvoke(unit)) return ticket;
+            int frame = UnityEngine.Time.frameCount;
+            double now = Now();
+            int reserved = 0;
             lock (Gate)
             {
-                if (tick != _lastTick)
+                foreach (UnitEntityData foe in unit.CombatState.EngagedBy.ToArray())
                 {
-                    _lastTick = tick;
-                    ProvokedThisTick.Clear();
-                }
-                first = ProvokedThisTick.Add(unit);
-                if (!first)
-                {
-                    double now = Now();
-                    foreach (UnitEntityData foe in unit.CombatState.EngagedBy.ToArray())
-                        if (foe != null)
-                            Pending.Add(new Deferred
-                            {
-                                Foe = foe, Target = unit, Action = action,
-                                NotBefore = now + MinimumDelaySeconds, Deadline = now + DeadlineSeconds
-                            });
+                    if (foe == null || foe.CombatState == null || !foe.IsEngage(unit)) continue;
+                    int outstanding = Pending.Count(other => !other.Done && ReferenceEquals(other.Foe, foe) && !other.Seen);
+                    if (foe.CombatState.AttackOfOpportunityCount - outstanding <= 0) continue;
+                    var entry = new Entry
+                    {
+                        Foe = foe, Target = unit, Action = action, CreatedFrame = frame, Deadline = now + DeadlineSeconds
+                    };
+                    Pending.Add(entry);
+                    ticket.Entries.Add(entry);
+                    reserved++;
                 }
             }
-            if (first) game.CombatEngagementController.ProvokeAttackOfOpportunity(unit);
             Log("handling.provoked", "action=" + action + ";unit=" + unit.CharacterName + ";engagedBy=" +
-                unit.CombatState.EngagedBy.Count + ";deferred=" + !first);
+                unit.CombatState.EngagedBy.Count + ";reserved=" + reserved);
+            return ticket;
+        }
+
+        private static bool Running(UnitEntityData foe)
+        {
+            return foe.Commands.Raw.Any(command => command is UnitAttackOfOpportunity && !command.IsFinished);
         }
 
         private static void Tick(UnityModManager.ModEntry entry, float delta)
         {
-            Deferred[] ready;
+            var dispatch = new List<Entry>();
             lock (Gate)
             {
                 if (Pending.Count == 0) return;
+                int frame = UnityEngine.Time.frameCount;
                 double now = Now();
-                Pending.RemoveAll(item => item.Foe == null || item.Target == null || now > item.Deadline ||
-                    item.Foe.Descriptor.State.IsDead || item.Target.Descriptor.State.IsDead);
-                ready = Pending.Where(item => now >= item.NotBefore &&
-                    !item.Foe.Commands.Raw.Any(command => command is UnitAttackOfOpportunity && !command.IsFinished)).ToArray();
-                foreach (Deferred item in ready) Pending.Remove(item);
+                foreach (Entry item in Pending)
+                {
+                    if (item.Done) continue;
+                    if (item.Foe == null || item.Target == null || item.Foe.Descriptor.State.IsDead ||
+                        item.Target.Descriptor.State.IsDead || (!item.Dispatched && now > item.Deadline))
+                    {
+                        item.Done = true;
+                        continue;
+                    }
+                    if (item.Dispatched)
+                    {
+                        // Taken once the foe's attack of opportunity has run; refused by the native checks if none starts.
+                        bool running = Running(item.Foe);
+                        if (running) item.Seen = true;
+                        else if (item.Seen || frame - item.DispatchedFrame > RefusalFrames) item.Done = true;
+                    }
+                }
+                var busy = new HashSet<UnitEntityData>(Pending.Where(item => !item.Done && item.Dispatched).Select(item => item.Foe));
+                foreach (Entry item in Pending)
+                {
+                    if (item.Done || item.Dispatched || frame <= item.CreatedFrame) continue;
+                    if (busy.Contains(item.Foe) || Running(item.Foe)) continue;
+                    busy.Add(item.Foe);
+                    dispatch.Add(item);
+                }
+                Pending.RemoveAll(item => item.Done);
             }
             Game game = Game.Instance;
-            foreach (Deferred item in ready)
+            foreach (Entry item in dispatch)
             {
-                if (game == null || game.CombatEngagementController == null || !item.Foe.IsEngage(item.Target)) continue;
+                item.Dispatched = true;
+                item.DispatchedFrame = UnityEngine.Time.frameCount;
+                if (game == null || game.CombatEngagementController == null || !item.Foe.IsEngage(item.Target))
+                {
+                    item.Done = true;
+                    continue;
+                }
                 game.CombatEngagementController.ForceAttackOfOpportunity(item.Foe, item.Target);
-                Log("handling.provoked-deferred", "action=" + item.Action + ";foe=" + item.Foe.CharacterName);
+                Log("handling.reaction-offered", "action=" + item.Action + ";foe=" + item.Foe.CharacterName);
             }
         }
 

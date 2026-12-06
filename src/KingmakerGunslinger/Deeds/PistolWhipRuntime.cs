@@ -21,7 +21,7 @@ namespace KingmakerGunslinger.Deeds
             out ExactEquippedFirearmContext firearm, out string reason)
         {
             firearm = null;
-            if (!ExactEquippedFirearmResolver.TryResolve(caster, out firearm, out reason))
+            if (!ExactEquippedFirearmResolver.TryResolveSelected(caster, out firearm, out reason))
                 return Policy.Evaluate(new PistolWhipRequest(false, false,
                     Firearms.FirearmCondition.Normal, ReadGrit(caster)));
             PistolWhipDecision decision = Policy.Evaluate(new PistolWhipRequest(

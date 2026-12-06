@@ -21,7 +21,7 @@ namespace KingmakerGunslinger.Deeds
             if (ability == null || ability.Caster == null) return false;
             Actions.ExactEquippedFirearmContext firearm;
             string reason;
-            if (!Actions.ExactEquippedFirearmResolver.TryResolve(
+            if (!Actions.ExactEquippedFirearmResolver.TryResolveSelected(
                     ability.Caster, out firearm, out reason)) return false;
             Firearms.FirearmState state = firearm.Firearm.Repository.State;
             Blueprints.GunslingerClassBlueprintSet gunslinger =

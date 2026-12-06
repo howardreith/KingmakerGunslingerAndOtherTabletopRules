@@ -28,7 +28,7 @@ namespace KingmakerGunslinger.Deeds
             firearm = null;
             bleed = FirstBleed(target);
             string reason;
-            bool exact = ExactEquippedFirearmResolver.TryResolve(caster,
+            bool exact = ExactEquippedFirearmResolver.TryResolveSelected(caster,
                 out firearm, out reason);
             FirearmState state = exact ? firearm.Firearm.Repository.State :
                 FirearmState.CreateEmpty();

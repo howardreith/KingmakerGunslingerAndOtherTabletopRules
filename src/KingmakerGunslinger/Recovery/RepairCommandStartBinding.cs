@@ -255,8 +255,8 @@ namespace KingmakerGunslinger.Recovery
         {
             ExactEquippedFirearmContext resolved;
             string reason;
-            ItemEntityWeapon weapon = ExactEquippedFirearmResolver.TryResolve(
-                caster, out resolved, out reason)
+            ItemEntityWeapon weapon = ExactEquippedFirearmResolver.TryResolveActionTarget(
+                caster, candidate => candidate.EffectiveCondition != FirearmCondition.Normal, out resolved, out reason)
                 ? resolved.Weapon
                 : null;
 

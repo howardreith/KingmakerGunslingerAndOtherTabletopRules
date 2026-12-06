@@ -63647,6 +63647,8 @@
       "status": "active",
       "milestone": "Dual pistols",
       "notes": "Strict feint effect: denied Dexterity against the performer's next melee attack (ranged with Ranged Feint)."
-    }
+    },
+    {"symbol": "KMG.DualPistols.OffHandSelectionMarker", "guid": "04433c7381224b71b6a81f10064773da", "plannedType": "BlueprintBuff", "status": "active", "milestone": "Dual pistols", "notes": "Hidden marker: the unit's explicit firearm actions use its off-hand pistol."},
+    {"symbol": "KMG.DualPistols.UseOffHandPistol", "guid": "26d0af4308ca4a4c9a2c95913d909d39", "plannedType": "BlueprintActivatableAbility", "status": "active", "milestone": "Dual pistols", "notes": "Use Off-Hand Pistol toggle, granted while two early pistols are held: chooses the pistol for reload, clear, repair, Lightning Reload and single-shot deeds."}
   ]
 }

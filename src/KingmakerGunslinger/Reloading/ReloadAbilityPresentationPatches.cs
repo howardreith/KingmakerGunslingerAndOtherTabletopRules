@@ -70,7 +70,7 @@ namespace KingmakerGunslinger.Reloading
             if (ability == null || plan == null || plan.Profile == null) return;
             Bindings.Remove(ability);
             Bindings.Add(ability, new Binding(plan.Profile, plan.Action,
-                ReloadAbilityPresentation.PaperModeRevision));
+                ReloadAbilityPresentation.PaperModeRevision, plan.ExactItem));
         }
 
         internal static bool IsCurrent(AbilityData ability,
@@ -80,9 +80,12 @@ namespace KingmakerGunslinger.Reloading
                 return false;
             Binding binding;
             if (!Bindings.TryGetValue(ability, out binding)) return true;
+            // The queued reload is bound to the exact firearm it targeted: a replacement, even of the same profile,
+            // is not the item the player chose.
             return binding.Revision == ReloadAbilityPresentation
                 .PaperModeRevision && ReferenceEquals(binding.Profile,
-                    plan.Profile) && binding.Action == plan.Action;
+                    plan.Profile) && binding.Action == plan.Action &&
+                (binding.Item == null || ReferenceEquals(binding.Item, plan.ExactItem));
         }
 
         internal static void Forget(AbilityData ability)
@@ -91,16 +94,18 @@ namespace KingmakerGunslinger.Reloading
         private sealed class Binding
         {
             internal Binding(object profile, EffectiveReloadAction action,
-                int revision)
+                int revision, object item)
             {
                 Profile = profile;
                 Action = action;
                 Revision = revision;
+                Item = item;
             }
 
             internal object Profile { get; private set; }
             internal EffectiveReloadAction Action { get; private set; }
             internal int Revision { get; private set; }
+            internal object Item { get; private set; }
         }
     }
 

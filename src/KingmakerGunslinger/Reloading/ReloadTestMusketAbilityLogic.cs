@@ -86,62 +86,117 @@ namespace KingmakerGunslinger.Reloading
         public override IEnumerator<AbilityDeliveryTarget> Deliver(
             AbilityExecutionContext context, TargetWrapper target)
         {
+            // Handling provokes first; the reload commits only after the reactions it provoked have resolved and the
+            // caster can still act, on the same exact firearm.
+            FirearmHandlingTicket ticket = null;
+            ReloadTestMusketAvailability availability = null;
             try
             {
-                ValidateConfiguration();
-                if (context == null || context.Caster == null ||
-                    context.Caster.Descriptor == null)
+                availability = Begin(context, out ticket);
+                if (ticket != null)
                 {
-                    RecordUnavailable("Cannot reload now.",
-                        "The reload delivery has no concrete caster descriptor.");
+                    double deadline = GameSeconds() + ReactionWaitSeconds;
+                    while (!ticket.Resolved && GameSeconds() < deadline && CanStillAct(context))
+                        yield return null;
                 }
-                else
-                {
-                    ReloadTestMusketAvailability availability =
-                        ReloadTestMusketRuntime.Evaluate(
-                            context.Caster.Descriptor, m_TestMusket,
-                            m_BlackPowder, m_LeadBall);
-                    if (!availability.IsAvailable)
-                    {
-                        RecordUnavailable(availability.Reason,
-                            availability.TechnicalReason);
-                    }
-                    else if (!ReloadQueuedPlanBinding.IsCurrent(context.Ability,
-                            availability.Plan))
-                    {
-                        RecordUnavailable(
-                            ReloadPlayerFacingReasonPolicy.ForQueuedPlanChange(),
-                            "The queued reload plan no longer matches the current paper-cartridge mode.");
-                    }
-                    else
-                    {
-                        FirearmReloadResult result = ReloadTestMusketRuntime
-                            .Execute(context.Caster.Descriptor, m_BlackPowder,
-                                m_LeadBall, availability);
-                        ReloadRuntimeDiagnostics.Record(result);
-                        ModContext modContext;
-                        if (ModContext.TryGet(out modContext))
-                            modContext.Logger.Info("reload", result.Succeeded ?
-                                "ability.loaded" : "ability.rejected",
-                                result.ToString());
-                    }
-                }
-            }
-            catch (Exception exception)
-            {
-                ReloadRuntimeDiagnostics.RecordFault(exception);
-                ModContext modContext;
-                if (ModContext.TryGet(out modContext)) modContext.Logger.Failure(
-                    "reload", "ability.failed",
-                    "Reload Firearm failed during delivery; the transaction rolled back its owned state.",
-                    exception);
+                if (availability != null) Finish(context, availability);
             }
             finally
             {
-                ReloadQueuedPlanBinding.Forget(context == null ? null :
-                    context.Ability);
+                ReloadQueuedPlanBinding.Forget(context == null ? null : context.Ability);
             }
             yield return new AbilityDeliveryTarget(target);
+        }
+
+        private const double ReactionWaitSeconds = 6.0;
+
+        private static double GameSeconds()
+        {
+            var game = Kingmaker.Game.Instance;
+            return game == null || game.TimeController == null ? 0 : game.TimeController.GameTime.TotalSeconds;
+        }
+
+        private static bool CanStillAct(AbilityExecutionContext context)
+        {
+            var caster = context == null ? null : context.Caster;
+            return caster != null && caster.Descriptor != null && !caster.Descriptor.State.IsDead &&
+                caster.Descriptor.State.CanAct;
+        }
+
+        private ReloadTestMusketAvailability Begin(AbilityExecutionContext context, out FirearmHandlingTicket ticket)
+        {
+            ticket = null;
+            try
+            {
+                ValidateConfiguration();
+                if (context == null || context.Caster == null || context.Caster.Descriptor == null)
+                {
+                    RecordUnavailable("Cannot reload now.",
+                        "The reload delivery has no concrete caster descriptor.");
+                    return null;
+                }
+                ReloadTestMusketAvailability availability = ReloadTestMusketRuntime.Evaluate(
+                    context.Caster.Descriptor, m_TestMusket, m_BlackPowder, m_LeadBall);
+                if (!availability.IsAvailable)
+                {
+                    RecordUnavailable(availability.Reason, availability.TechnicalReason);
+                    return null;
+                }
+                if (!ReloadQueuedPlanBinding.IsCurrent(context.Ability, availability.Plan))
+                {
+                    RecordUnavailable(ReloadPlayerFacingReasonPolicy.ForQueuedPlanChange(),
+                        "The queued reload plan no longer matches the current paper-cartridge mode or target firearm.");
+                    return null;
+                }
+                ticket = ReloadTestMusketRuntime.ProvokeHandling(context.Caster.Descriptor, availability, true, null);
+                return availability;
+            }
+            catch (Exception exception)
+            {
+                Fault(exception);
+                return null;
+            }
+        }
+
+        private void Finish(AbilityExecutionContext context, ReloadTestMusketAvailability provoked)
+        {
+            try
+            {
+                if (!CanStillAct(context))
+                {
+                    RecordUnavailable("Cannot reload now.",
+                        "The caster could no longer act after the reactions its handling provoked.");
+                    return;
+                }
+                ReloadTestMusketAvailability availability = ReloadTestMusketRuntime.EvaluateItem(
+                    context.Caster.Descriptor, provoked.Weapon, m_BlackPowder, m_LeadBall);
+                if (!availability.IsAvailable)
+                {
+                    RecordUnavailable(availability.Reason, availability.TechnicalReason);
+                    return;
+                }
+                FirearmReloadResult result = ReloadTestMusketRuntime.Commit(context.Caster.Descriptor,
+                    m_BlackPowder, m_LeadBall, availability);
+                ReloadRuntimeDiagnostics.Record(result);
+                ModContext modContext;
+                if (ModContext.TryGet(out modContext))
+                    modContext.Logger.Info("reload", result.Succeeded ? "ability.loaded" : "ability.rejected",
+                        result.ToString());
+            }
+            catch (Exception exception)
+            {
+                Fault(exception);
+            }
+        }
+
+        private static void Fault(Exception exception)
+        {
+            ReloadRuntimeDiagnostics.RecordFault(exception);
+            ModContext modContext;
+            if (ModContext.TryGet(out modContext)) modContext.Logger.Failure(
+                "reload", "ability.failed",
+                "Reload Firearm failed during delivery; the transaction rolled back its owned state.",
+                exception);
         }
 
         public override void Cleanup(AbilityExecutionContext context) { }

@@ -41,7 +41,7 @@ namespace KingmakerGunslinger.Deeds
             out ExactEquippedFirearmContext firearm, out string reason)
         {
             firearm = null;
-            if (!ExactEquippedFirearmResolver.TryResolve(caster, out firearm,
+            if (!ExactEquippedFirearmResolver.TryResolveSelected(caster, out firearm,
                     out reason))
                 return Policy.Evaluate(new DeadShotRequest(false, false,
                     FirearmCondition.Normal, 0, ReadGrit(caster), ReadBab(caster)));

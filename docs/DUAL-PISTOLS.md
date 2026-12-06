@@ -35,7 +35,13 @@ feature and keep their existing behavior.
 
 - Loading a pistol needs a free hand. With a pistol in each hand, Reload Firearm is unavailable and says so: put one
   weapon away first (a buckler hand counts as free). A faster reload never creates a hand.
-- With two pistols, Reload Firearm loads an empty pistol, the main hand first, and names it.
+- With two pistols you get the **Use Off-Hand Pistol** toggle (it costs no action). While it is on, Reload Firearm,
+  Quick Clear, Repair Firearm, Lightning Reload and the firearm deeds that make one shot use your off-hand pistol.
+  While it is off they use your main-hand pistol; reloading, clearing and repairing use the off-hand pistol when only it
+  needs it. The action's description names the pistol. A queued reload whose pistol was swapped for another, even an
+  identical one, is cancelled with "Reload setup changed. Try again."
+- Reactions to handling resolve before the reload completes: if an attack of opportunity leaves you unable to act, the
+  reload does not happen. In a full attack the first attack's free reload is the one exception: it completes at once.
 - Reloading and holstering an early pistol provoke attacks of opportunity; drawing does not. Each holstered pistol is
   its own provoking action, including putting pistols away by switching weapon sets in combat, and a free holster still
   provokes. A foe with several attacks of opportunity (Combat Reflexes) can use one per action. Lightning Reload's

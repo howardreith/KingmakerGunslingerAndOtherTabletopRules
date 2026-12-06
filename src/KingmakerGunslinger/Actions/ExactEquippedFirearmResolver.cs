@@ -139,9 +139,10 @@ namespace KingmakerGunslinger.Actions
         }
 
         /// <summary>
-        /// The target of a deed or explicit action that acts on one firearm: the single held firearm, or with two held
-        /// early pistols the one the action applies to (the main hand first), otherwise the main-hand pistol (whose
-        /// state then explains why the action is unavailable). Never ambiguous.
+        /// The target of a maintenance action that acts on one firearm (reload, Quick Clear, Repair Firearm, Lightning
+        /// Reload): the single held firearm; with two held early pistols, the off-hand pistol while the unit's "Use
+        /// Off-Hand Pistol" choice is on, otherwise the main-hand pistol, or the off-hand pistol when only it is one the
+        /// action applies to. When the chosen pistol does not qualify, its state explains why the action is unavailable.
         /// </summary>
         internal static bool TryResolveActionTarget(
             UnitDescriptor caster,
@@ -152,7 +153,23 @@ namespace KingmakerGunslinger.Actions
             if (TryResolve(caster, out context, out reason)) return true;
             ExactEquippedFirearmContext primary, secondary;
             if (!TryResolveDualEarlyPistols(caster, out primary, out secondary)) return false;
-            context = applies != null && !applies(primary) && applies(secondary) ? secondary : primary;
+            if (DualPistolSelection.PrefersOffHand(caster)) context = secondary;
+            else context = applies != null && !applies(primary) && applies(secondary) ? secondary : primary;
+            reason = null;
+            return true;
+        }
+
+        /// <summary>
+        /// The target of a firearm deed that acts with one firearm: the single held firearm; with two held early pistols,
+        /// the pistol the unit's "Use Off-Hand Pistol" choice selects (off hand when on, main hand when off). Never
+        /// ambiguous; the single-firearm attack-order path keeps <see cref="TryResolve"/>.
+        /// </summary>
+        internal static bool TryResolveSelected(UnitDescriptor caster, out ExactEquippedFirearmContext context, out string reason)
+        {
+            if (TryResolve(caster, out context, out reason)) return true;
+            ExactEquippedFirearmContext primary, secondary;
+            if (!TryResolveDualEarlyPistols(caster, out primary, out secondary)) return false;
+            context = DualPistolSelection.PrefersOffHand(caster) ? secondary : primary;
             reason = null;
             return true;
         }
