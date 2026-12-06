@@ -8,7 +8,8 @@ Status vocabulary: **Native** (observed in the authorized disposable game copy o
 **Open** (not implemented or not yet passing), **Limitation** (representational limit, documented).
 An offline pass never stands in for a native requirement.
 
-Development candidates: `dual-pistols-s4a` (df43b16bb), `dual-pistols-s4b` (e4bf0bafb), `dual-pistols-s4c` (9e5c19c12).
+Development candidates: `dual-pistols-s4a` (df43b16bb), `dual-pistols-s4b` (e4bf0bafb), `dual-pistols-s4c` (9e5c19c12),
+`dual-pistols-s4d` (79b4f670b), `dual-pistols-s4e` (3328f262f), `dual-pistols-s4f` (ff86f9ce1).
 Fixture: `KMCS_AFTER_NORMAL_012_MODONLY.zks`, UMM 0.31.1 loader profile, Kingmaker 2.1.7b. Units are synthetic
 disposable fixtures unless a case says otherwise; they prove behavior, not that a build route is obtainable.
 
@@ -55,3 +56,26 @@ disposable fixtures unless a case says otherwise; they prove behavior, not that 
 | 27 | Death, incapacity, movement, cancellation, equipment change, area transition | Partial native (s4f) | Off-hand pistol removed after the first shot: the off-hand attack is not made (no transfer to another weapon), the removed pistol keeps its round and stays owned, the command ends Interrupt. Stunned actor: no shot starts and no round is spent. A native InterruptAll during the first shot's animation is ignored by the engine (an attack command is not interruptible mid-animation and no later interrupt is queued), so both shots still fire once each with no extra shot: cancellation mid-sequence was not exercised beyond that native rule. Target death after the first shot: not reached (the fixture target survived 1 HP + its buffer); movement and area transition: Open. |
 | 28 | Existing-save load, respec, mode transitions | Partial native (persistence) | Per-item state and live feat ownership survive save/load. Respec and turn-based/real-time transitions: Open. |
 | 29 | Regression: single pistol, revolver, long guns, bows/crossbows, melee/TWF | Native (s4f) | Single pistol (empty off hand): one attack at +5 with no two-weapon penalty, one-handed piercing style (not Fencing), firearm projectile hidden and recorded. Musket: one attack +5, Crossbow style. Native light crossbow: one attack +5, native bolt projectile. Melee two native shortswords: native −4/−8 (−3/−7 at +1 base), untouched by the pistol filter. Revolver: not run natively. |
+
+## Owner decisions and behavior changes for review
+
+These are implementation calls the mission did not settle, or changes that reach players who do not use two pistols.
+None is a balance number; each is reversible without a save migration.
+
+- **Free hand for every one-handed firearm reload (mission "Reload speed and hand availability").** The stored
+  `RequiresFreeHand` flag is now enforced for all firearms that set it, not only with two pistols. A single-pistol
+  character holding a heavy or light shield, or a melee weapon, in the other hand can no longer reload until that hand
+  is freed. Existing saves load unchanged; the reload simply reports the blocked hand.
+- **A buckler hand counts as free for loading.** Chosen from the buckler's tabletop allowance to use that hand for a
+  ranged weapon; the mission names no buckler rule. Owner to confirm or remove.
+- **Broken early pistols take −2 on attack and damage** (core broken condition). Applied to the early-pistol family
+  only; the musket and other families keep their previous Broken behavior (misfire +4 only) pending an owner call on
+  extending it.
+- **Holster provocation scope.** Stowing an early pistol in combat provokes (free or charged); stowing other weapons
+  keeps the native rule (no provocation). The mission states sheathing provokes; extending that to every weapon would
+  change all melee play and is left to the owner.
+- **Projectile presentation (NEW-09).** The firearm bolt is hidden in flight and a small muzzle burst plays at the
+  firing pistol. This is the mission's working default; the presentation decision remains the owner's.
+- **Icons.** Amateur Gunslinger, Extra Grit, Gun Twirling and the fallback Quick Draw use interim donor icons; owner art
+  pending.
+
