@@ -32,8 +32,10 @@ TIMING = [
 COUNTED = ['GameObject', 'Mesh', 'Material', 'Texture2D', 'AnimationClip']
 LAUNCHES, REPEATS, LEGS, CYCLES = 3, 3, 2, 10
 DISPLAY = ('screen', 'fullScreen', 'quality', 'cameraFov', 'cameraPosition', 'cameraEuler')
-# Frame caps the probe lifts for measurement; matched within and across launches (final-review hardening).
+# Frame caps the probe lifts for measurement (final-review hardening): both endpoints must record exactly the lifted
+# values, vSync off and no target frame rate, so every launch and the threshold baseline ran uncapped.
 CAPS = ('vSyncCount', 'targetFrameRate')
+LIFTED_CAPS = (0, -1)
 # The probe's MinimumLifetimeAtMove (TabletopS6Probes.cs) and its cycle group size.
 MINIMUM_LIFETIME_AT_MOVE, CYCLE_GROUP = 17.0, 3
 
@@ -74,7 +76,11 @@ def canon(values):
 
 
 def number(v):
-    return isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v)
+    if isinstance(v, bool):
+        return False
+    if isinstance(v, int):
+        return True
+    return isinstance(v, float) and math.isfinite(v)
 
 
 def well_formed(d):
@@ -97,10 +103,11 @@ def caps_of(route):
     start, end = route.get('displayAtStart'), route.get('displayAtEnd')
     if not isinstance(start, dict) or not isinstance(end, dict):
         return None
-    a, b = tuple(start.get(k) for k in CAPS), tuple(end.get(k) for k in CAPS)
-    if a != b or not all(isinstance(v, int) and not isinstance(v, bool) for v in a):
+    values = [start.get(k) for k in CAPS] + [end.get(k) for k in CAPS]
+    if not all(isinstance(v, int) and not isinstance(v, bool) for v in values):
         return None
-    return a
+    a, b = tuple(values[:2]), tuple(values[2:])
+    return a if a == b == LIFTED_CAPS else None
 
 
 def workload_met(cycle_rows):
@@ -157,7 +164,7 @@ def per_launch(extracted):
             row['problems'].append('display or camera settings missing, malformed or changed within the launch')
         row['caps'] = caps_of(route)
         if row['caps'] is None:
-            row['problems'].append('frame caps missing, malformed or changed within the launch')
+            row['problems'].append('frame caps missing, malformed, changed within the launch or not lifted (vSync 0, target -1)')
         row['trailBuild'] = trail_flag(route)
         if row['trailBuild'] is None:
             row['problems'].append('the trail record or its trailBuild flag is missing or malformed')
@@ -178,7 +185,8 @@ def per_launch(extracted):
         row['survivingObjects'] = [c['identity']['survivingObjects'] for c in cycle_rows]
         row['survivingUnits'] = [c['identity']['survivingUnits'] for c in cycle_rows]
         row['workloadMet'] = workload_met(cycle_rows)
-        row['minimumLifetimeAtMove'] = min(min(v for v in c['lifetimes'] if number(v)) for c in cycle_rows) if row['workloadMet'] else None
+        recorded = [v for c in cycle_rows if isinstance(c.get('lifetimes'), list) for v in c['lifetimes'] if number(v)]
+        row['minimumLifetimeAtMove'] = min(recorded) if recorded else None
         row['units'] = [c['units'] for c in census]
         row['growth'] = {t: census[9]['byType'].get(t, 0) - census[1]['byType'].get(t, 0) for t in COUNTED}
         row['managedGrowth'] = census[9]['managedBytes'] - census[1]['managedBytes']

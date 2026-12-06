@@ -757,7 +757,7 @@ Frame rate implied by each launch's moving-frame median (1000 / median; reported
   candidate could sit up to about 0.2 ms above B2. The result shows a small observed difference for a moving
   group of eight Salamanders at this resolution, not a zero cost.
 - The candidate's p95 was 9.195 ms, 0.015 ms above B and 0.215 ms above B2, against an 11.096 ms limit.
-  Its idle median and first motion were at or below both baselines.
+  Its idle median was 0.03 ms below B and 0.06 ms above B2, and its first motion was below both.
 
 | Growth, census after cycle 1 → after cycle 9 (per launch) | B | **C** | B2 | Limit | Verdict |
 |---|---|---|---|---|---|
@@ -770,8 +770,9 @@ Frame rate implied by each launch's moving-frame median (1000 / median; reported
 
 **Reading the accumulation figures:**
 - Product-owned objects and units: none outlived a despawn in any build.
-- GameObject, Mesh, Material, Texture2D and AnimationClip: the candidate's net growth was within B's
-  observed range, and within one material and two GameObjects of B2 launch for launch. These are net counts,
+- GameObject, Mesh, Material, Texture2D and AnimationClip: the candidate's net GameObject growth was within
+  B's observed range; its Mesh, Texture2D and AnimationClip growth equalled both baselines'; and its Material
+  growth (164, 163, 163) was within one of both (B 164 in every launch, B2 164, 163, 163). These are net counts,
   which could hide offsetting changes. The cleanup result rests on the captured-object identity check (zero
   survivors), not on the counts.
 - Managed heap: the candidate grew 5.68 MiB on average, against 5.79 MiB for B and 5.86 MiB for B2. The
@@ -827,9 +828,9 @@ Its findings, and how each was resolved:
    trail's cost, and read the net growth counts and the heap comparison too strongly. The text above now
    reports the observed differences, the limits and the captured-object result.
 2. **Frame caps not matched.** The analyzer compared display and camera, but not the frame caps the probe lifts.
-   It now requires `vSyncCount` and `targetFrameRate` to be equal at each route's start and end and across
-   every launch of B, C and B2 (and across baselines when thresholds are computed). Every retained launch
-   records vSync 0 and target −1 at both points.
+   It now requires each route's start and end to record exactly the lifted caps the procedure specifies
+   (`vSyncCount` 0, `targetFrameRate` −1, as integers), so every launch of B, C and B2 and the threshold
+   baseline ran uncapped. Every retained launch records these values at both points.
    - **Disclosed limit:** the probe records resolution at the route's endpoints. It checks the camera on every
      sampled frame, but not the screen size. A temporary resize that reversed before the end of a window would
      not be detected. All nine launches recorded 1280×720 at both endpoints, and their frame times sit within
@@ -837,23 +838,31 @@ Its findings, and how each was resolved:
 3. **Analyzer trusted the probe's workload verdict and an incomplete threshold schema.** The analyzer now
    re-checks, from the recorded lifetimes, that every cycle had three finite lifetimes of at least 17 s when
    moved; a cycle that did not is an exact-rule failure. It also refuses thresholds that do not carry every
-   timing and growth rule with finite numbers.
+   timing and growth rule with finite numbers. The reported minimum lifetime is the true minimum over every
+   recorded lifetime, so a failing cycle shows its own value.
 4. **Folds are rare in the cycle workload.** The out-and-back gates movement and presence, not trail activity.
    Of the candidate's 90 cycle summons, one recorded a fold. On the timed route, 6 of 24 candidate Salamanders
    folded (12 folds in all). Q6 therefore establishes cleanup under the observed out-and-back workload. It
-   makes no claim about cleanup after repeated folds.
+   makes no claim about cleanup after repeated folds. The probe's source comment, which says each trail lays and
+   folds, is left unchanged so that the harness bytes behind every session stay as recorded.
 
 The hardened analyzer was re-run on the committed round-three inputs. The thresholds' rules, limits and run
 ids are unchanged, and the judgement is again `pass`, with identical timing and growth figures and the
 workload floor met in every launch (minimum 21.70 s). The committed
 [round3-cost-judgement.json](evidence/tabletop-followup-s6/round3-cost-judgement.json) is the hardened analyzer's output. The adversarial replay
-([analyzer_replay.py](evidence/tabletop-followup-s6/analyzer_replay.py)) adds four cases, each refused:
-- changed frame caps;
-- cycle lifetimes of 4 s;
+([analyzer_replay.py](evidence/tabletop-followup-s6/analyzer_replay.py)) adds these cases, each refused (an exact-rule
+`fail` for the lifetimes, `invalid` for the rest):
+- changed frame caps, caps of 60 fps in every launch, and a boolean vSync value;
+- cycle lifetimes of 4 s, in one cycle and in all;
 - a missing managed-heap rule;
 - an infinite managed-heap limit.
 
 These changes were made after the results and can only add refusals. None loosens a rule.
+
+A read-only verification pass over the first version of these fixes found three further gaps: caps matched only
+between launches, a boolean vSync value accepted, and a misleading minimum on a failing cycle. It also found
+two wrong prose comparisons. All are corrected above, and a very large integer limit no longer crashes the
+finiteness check.
 
 ## Pre-registration
 
