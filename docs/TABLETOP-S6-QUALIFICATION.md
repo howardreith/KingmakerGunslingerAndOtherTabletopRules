@@ -188,15 +188,22 @@ one-minute offline build (15:57:00–15:57:52 UTC) fell inside B's second-launch
   attribution.
 - **Shared lab:** runs happen only in windows agreed with the peer session that shares the lab.
 
-## 6. Results
+## 6. First-round results (Q3–Q6 superseded by section 7)
+
+> **Status:** an independent read-only review of this record found defects in the first round's
+> evidence for Q3–Q6 (section 7.1). Its Q3–Q6 verdicts are **withdrawn** and are re-established by the
+> second round in section 7. Q1, Q2 and Q8 are unaffected and stand. The tables below are kept as the
+> record of what ran; the corrections the review found in their wording are applied in place.
 
 Results were written after every run below finished. Sections 1–5 are unchanged, apart from the numeric
-thresholds and two amendments committed before the candidate ran (section 4).
+thresholds and two amendments committed before the performance candidate ran (section 4).
 
 ### 6.1 Sessions and the bytes behind each observation
 
-Every session ran under `Invoke-LoaderCompatSession.ps1` in an isolated copy of the lab game, from branch
-commit `64678182530871a4468c9a3614f62a4a4f8161a5` with a clean worktree. The admitted ZIPs were the
+Every session ran under `Invoke-LoaderCompatSession.ps1` in an isolated copy of the lab game, from a clean
+worktree at the branch commit its receipt names (`source`): `c53b4a40c` for `life-203` and `cost-b`,
+`107d87198` for `cost-b-h2`, and `646781825` for the other six. The runner script and the harness bytes
+are recorded per session in the receipts. The admitted ZIPs were the
 checksum-verified public assets in section 1: v0.0.203 `159de9a0…` (DLL `5a393c76…`, MVID
 `36e3b5f3-…`) and v0.0.202 `22fde7c0…` (DLL `b63d3e9e…`, MVID `47542fab-…`). Each admission was recorded by the
 runner as `historical-release` with the tag commit, package hash, DLL hash and MVID. Harness DLL
@@ -231,10 +238,10 @@ sessions sharing the lab, and a peer held its builds while the timed sessions (c
 |---|---|---|
 | Q1 | **Pass.** Every identity in section 1 matched; the accepted head `7dcdf720e` is an ancestor of `v0.0.203`. | [release-identity.json](evidence/tabletop-followup-s6/release-identity.json) |
 | Q2 | **Pass, 11 of 11 launches** on public v0.0.203 under UMM 0.31.1: startup and module disable, the module setting kept across a real restart, firearm save and fresh-process reload, mod-load smoke, settings observation, Gunslinger creation and level-up commits, paper-cartridge reload and full attack, and the public summon routes. The last launch cast Astral Deva, Dretch, Hound Archon, Lantern Archon, Lemure and Trumpet Archon natively and found all 30 chartered public routes. No v0.0.202 run was needed, since no v0.0.203 launch failed. | `smoke-203` in [lifecycle-and-smoke.json](evidence/tabletop-followup-s6/lifecycle-and-smoke.json) |
-| Q3 | **Pass on v0.0.203 and on v0.0.202**, with no difference between the builds beyond timing noise (table below). | `life-203-h2`, `life-202` |
-| Q4 | **Pass** under UMM 0.33.0 (Harmony 2.3.6) beside Call of the Wild 1.14.4c-2.1, CraftMagicItems 2.1.0, KingmakerBugfixes 1.3.3 and RacesUnleashed 1.0.11. UMM loaded 6 of 6 mods, the `expectMods` step passed, and the harness recorded no mod load error. Disclosed: KingmakerBugfixes' own JSON logger printed three "LibraryObject does not exist … QuestWithSaveDescription" lines while the game read save headers; no product message accompanied them. | `life-stack-203` |
-| Q5 | **Pass, conclusive.** Every timing metric is inside its limit, and the baseline repeat stayed within Δ of the baseline (table below). | [cost-judgement.json](evidence/tabletop-followup-s6/cost-judgement.json) |
-| Q6 | **Pass.** No product-owned Salamander object survived any despawn on either build. No cycle left a surviving unit, and the final unit count was 4 everywhere. Every type's growth is inside its limit (table below). | as Q5 |
+| Q3 | **Withdrawn (section 7).** The probe reported pass on both builds (table below), but it could also have passed a reset lifetime, a dead control or an inert attachment. | `life-203-h2`, `life-202` |
+| Q4 | **Withdrawn (section 7)**, for the same reason as Q3. The probe reported pass under UMM 0.33.0 (Harmony 2.3.6) beside Call of the Wild 1.14.4c-2.1, CraftMagicItems 2.1.0, KingmakerBugfixes 1.3.3 and RacesUnleashed 1.0.11. UMM loaded 6 of 6 mods, the `expectMods` step passed, and the harness recorded no mod load error. Disclosed: KingmakerBugfixes' own JSON logger printed three "LibraryObject does not exist … QuestWithSaveDescription" lines while the game read save headers; no product message accompanied them. | `life-stack-203` |
+| Q5 | **Withdrawn (section 7).** Every timing metric was inside its limit, but the third baseline-repeat launch ran at 1920×1080 while every other launch ran at 1920×1200, so the drift check was not matched and the result is not conclusive. | [cost-judgement.json](evidence/tabletop-followup-s6/cost-judgement.json) |
+| Q6 | **Withdrawn (section 7).** At caster level 2 the first of each cycle's three Salamanders had already expired when movement was commanded, and the second had about 4 s left, so the declared workload did not run. The name census also could not see unprefixed owned objects. | as Q5 |
 | Q7 | **Pass on the merged composition `112d2b061`:** complete domain suite 3,302 / 3,302, 0 failures (157.8 s). The repository wrapper refuses as expected: the version-keyed v0.0.203 release seal allows only version files after its release base, and this branch adds session files and release records under `scripts/`. Sprint 5 recorded the same refusal for its v0.0.202 seal. The next version-bump PR updates the seal. The complete harness compiled against the game references with the strict receipt (`56678800…`, tree `a47b1d26c`). The suite is rerun on the final composition of both PRs and recorded in the owner packet. | precheck log in the lab |
 | Q8 | **Pass** for all nine sessions, including the failed first cost attempt; all three copies were removed. | 6.1 |
 
@@ -255,8 +262,8 @@ The about 6 s from the Salamander's lifetime end to its removal, and the 1.8 s f
 both builds and both loaders. Every removal falls inside the pre-registered window [end − 1 s, end + 15 s].
 The independent, unsummoned same-blueprint Salamander kept its own presentation through both expiries. The
 one product Salamander view left afterwards is the survivor's: product cleanup removed neither the
-independent unit nor the main character's independent buff. **Creatures exercised natively in Sprint 6:**
-Salamander and Babau (Q3–Q6), plus the six Q2 summons above.
+independent unit nor the main character's independent buff. **Creatures exercised natively in this round:**
+Salamander (Q3–Q6) and Babau (Q3, Q4: lifecycle and texture only), plus the six Q2 summons above.
 
 ### 6.4 Presentation cost (Q5, Q6)
 
@@ -285,22 +292,329 @@ Frame rate over the route windows: B 72.3–73.8 fps, C 72.0–72.6, B2 73.1–7
 
 **Reading the accumulation figures:** both builds grow at the same engine-side rate, about 20 materials,
 12–14 meshes and 0.5–0.9 MiB of managed heap per three-summon cycle, while product-owned Salamander objects
-return to zero after every despawn. The candidate's managed-heap growth is inside its limit but higher than
-all six baseline launches: 5.34–6.26 MiB against 4.43–5.41 MiB over eight intervals. That is about 0.76 MiB
-more on average, or roughly 33 KB per Salamander summon. The Sprint 5 presentation source
-(`SalamanderHumanVisualAttachment`, `SalamanderTail*`) holds no static collection or event subscription that
-could retain an instance, so no cause is identified. It is recorded as a residual: a player is unlikely to
-notice it at this size, and a long soak (for example 100 cycles) is the check that would show whether it
-keeps growing.
+return to zero after every despawn. The candidate's managed-heap growth was inside its limit. Its launches
+grew 5.34–6.26 MiB against 4.43–5.41 MiB for the baseline launches over eight intervals, so the lowest
+candidate launch was below one baseline launch. The candidate mean was about 0.76 MiB above the combined
+baseline mean. This is measured process growth: `GC.GetTotalMemory(true)` also counts the probe's own
+retained records, so the census cannot attribute it to the engine or the product. Section 7 re-measures it
+under the corrected workload.
 
 ### 6.5 Outcome
 
-VER-03 is **qualified for the selected matrix** on the published v0.0.203 bytes. No check exposed a
-reproducible regression, so no product change, development package or rerun was needed. The Sprint 5 visual
-decisions stand as approved. Residuals: the managed-heap tendency above; native coverage limited to the
-creatures, fixture, loaders and provider stack named here; and the omissions in section 3.
+Superseded for Q3–Q6 by section 7. Q1, Q2 and Q8 stand as recorded above.
+
+## 7. Second round (registered before any second-round run)
+
+### 7.1 What the review found
+
+The independent read-only review (Codex, on PR #264 at `41bc81aa9`) reported the following; each was
+checked against the retained evidence and confirmed. A second read-only review of the first second-round
+harness (`8dbb77941`), before any run, found further gaps; they are folded into 7.2:
+
+- a cast's execution process could outlive its command;
+- normal native teardown could be read as a leak;
+- the analyzer could discard a recorded failure or accept a reused baseline;
+- a stopped trail driver could pass;
+- the movement window was tight against the first summon's lifetime;
+- removal timing was not judged;
+- the moving window included the command start delay;
+- a permanent lifetime or a same-end replacement buff could pass.
+
+1. **Unmatched drift check (Q5).** B2's third launch recorded 1920×1080 at the route's start and end;
+   every other launch recorded 1920×1200. The analyzer did not compare display settings.
+2. **Cycle workload not met (Q6).** At caster level 2 a summon lasts 12 s and each of the three casts
+   takes about 6 s. In all 90 judged cycles the first summon's lifetime was already null when movement
+   was commanded, and the second had about 3.9 s left. The out-and-back checked neither command success
+   nor displacement. The name census could not see unprefixed owned objects, such as the tail bones, if
+   cleanup detached them. The net unit count could hide an extra survivor.
+3. **Weak lifecycle assertions (Q3, Q4).**
+   - The expiry window was judged against the lifetime read after the load, so a reset timer could pass.
+   - The independent unit could be dead and still count as present.
+   - A replacement buff of the same blueprint would satisfy the buff check.
+   - An inert component satisfied "attached".
+   - A distinct-name mesh count accepted the wrong view's mesh.
+4. **Route gating (Q5).**
+   - A formation timeout did not fail the run.
+   - A failed command was accepted.
+   - Any 5 cm displacement counted as first motion, including a push from a neighbour.
+   - Arrival error was not gated.
+   - The first sample of each window carried the harness's own preceding work.
+5. **Abort-path ownership.** On release the suspended script was not disposed and an in-flight cast was not
+   cancelled. Reload took ownership of the summons only at the end, and `DestroyOwned` dropped unsettled
+   units from cleanup. No run aborted, and every transaction restored the lab, but the gap is real.
+6. **Analyzer.**
+   - Incomplete launch sets still judged pass.
+   - Drift failure produced `pass: true, conclusive: false` rather than a single outcome.
+   - The stability flag and the pooling rule were not enforced.
+   - Two tested helpers were unused by the probes.
+7. **Attribution.** Section 6.1 named one runner checkout for every session (corrected in place above).
+
+### 7.2 Changes for the second round
+
+All of these are committed with this section, before any second-round session.
+
+- **Lifecycle probe (`kmgS6Lifecycle`).**
+  - Each participant's name carries the absolute end it had when the save was written: each summon's
+    native lifetime end, and on the independent Salamander the end of the main character's independent
+    buff.
+  - After the load, each summon's lifetime end must equal the saved end within 0.1 s
+    (`LifetimeContinuity`). Expiry is judged against the saved end in the same window [end − 1 s,
+    end + 15 s].
+  - The independent buff is identified by its saved end. The independent Salamander must be present, not
+    dead and live.
+  - "Live" means the product attachment's own `Live` contract: its owned mesh on the body renderer and its
+    native actions unchanged. In addition, the renderer must be enabled and active, and the body mesh must
+    be the one this view owns by name. `Live`, `Body` and the naming are the same in v0.0.202 and v0.0.203.
+  - Both summons must stay gone after their expiries. The only product Salamander mesh left must be the
+    survivor's, compared by object identity.
+  - The participants are owned from identification, so an early exit releases them.
+- **Cost probe (`kmgS6PresentationCost`), route.**
+  - The formation must settle: every command accepted, finished without failing, and within the arrival
+    bound.
+  - Every leg's commands must be accepted and finish. Each unit must make progress toward its own target and
+    arrive within 1.5 m. That bound is just over one 1.4 m slot spacing; the worst first-round leg was
+    1.12 m. Each command's native result is recorded. See amendment 7.4 for why `Success` is not required.
+  - First motion is the first frame with more than 5 cm of progress toward the unit's own target, so a
+    sideways or backward push does not count.
+  - Raw samples go into preallocated buffers during the timed windows and are summarized after the last
+    one. The first frame of each idle window is discarded.
+  - A leg's moving window opens at the first frame on which any unit has progressed toward its target and
+    closes when every command has finished. The command start delay is first-motion latency, not
+    moving-frame time.
+  - All eight Salamanders must still be live at the end.
+  - **On a build with the trail** (v0.0.203, identified by the trail's members), every Salamander's trail
+    driver must still be running, must have run at least 30 gait frames during the timed route, must have
+    been applied within the last five frames, and must have laid at least 3 m of trail. On v0.0.202, which
+    has no trail, the gait-frame count is recorded only.
+- **Cost probe, cycles.**
+  - The three summons are cast at **caster level 6** (36 s) instead of 2. Each must hold at least 17 s of
+    lifetime when its movement is commanded (`WorkloadVerdict`), more than the two 8 s leg allowances.
+  - Every summon must accept the out-and-back, progress at least 1.5 m out, and return within the arrival
+    bound.
+  - As soon as the presentation settles, before any movement, the probe captures the exact units, each
+    one's native lifetime end, and every object that must not outlive them. Those objects are each view's
+    root GameObject and the attachment's own resource set as the product enumerates it for cleanup
+    (`CaptureOwnedResources`, present in both builds; per-instance product resources only, no borrowed
+    native assets).
+  - Each removal is judged against that unit's own end, in the lifecycle window [end − 1 s, end + 15 s].
+  - After removal the probe waits up to 10 s for native view teardown (the fade runs in scaled time). After
+    that wait, none of the captured objects or units may survive. Any survivor is listed by type and name.
+  - The step timeout rises from 600 s to 900 s.
+- **Casts and release on abort.**
+  - Every summon a cast produces is owned from its rule event, and one cast must produce exactly one.
+  - On a timeout, an exception, disposal or release, a cast's native work stops exactly: an unfinished command
+    is interrupted, and an unended execution process (which outlives its command) is detached, before the
+    ability loan returns.
+  - The suspended script is disposed, and unsettled units stay owned.
+- **Lifetimes.** A permanent (`TimeSpan.MaxValue`) or already expired lifetime counts as no lifetime.
+  Continuity across the save is compared in ticks. The independent buff must be the same instance found at
+  load, with its saved end, through both expiries.
+- **Analyzer** ([analyze_s6.py](evidence/tabletop-followup-s6/analyze_s6.py); the first round's is kept as
+  `analyze_s6_round1.py`).
+  - It requires exactly three launches per set, three repeats of two legs, and ten complete cycles.
+  - Display settings (screen size, full screen, quality) must be identical at each route's start and end
+    and across every launch of B, C and B2.
+  - It enforces the stability rule, pooling a second baseline session when B is unstable.
+  - It refuses a repeat without idle, moving or all sixteen first-motion samples.
+  - Thresholds refuse a baseline with a recorded probe failure or a failed exact rule, and record the
+    baseline's harness run ids. The judge requires B to be that baseline, and every launch of B, C and B2 to
+    be distinct.
+  - It emits one outcome:
+    - `invalid`: incomplete or unmatched evidence; nothing is judged.
+    - `baseline-failure`: a probe recorded a failure on B or B2 only. It is diagnosed, never rerun as
+      incomplete evidence.
+    - `fail`: a probe recorded a failure on C, an exact rule failed, or a limit was exceeded with drift
+      within Δ.
+    - `inconclusive`: drift beyond Δ. The comparison is repeated.
+    - `pass`.
+  - The exact per-cycle rules (no owned object or unit survives; product-owned names at zero) replace the
+    first round's unit-count rule.
+- **Domain tests:** `tabletop-s6-measures.*` now cover every pure rule the probes call (progress toward a
+  target, lifetime continuity, name encoding, workload, nearest-rank summary, expiry window, owned kinds).
+
+### 7.3 Second-round procedure
+
+All sessions use one harness build from this commit's harness tree, each in a fresh isolated copy, with
+the same checksum-verified public ZIPs and admission as section 6.
+
+1. Lifecycle, untimed: `tabletop-s6-life.json` on v0.0.202 and on v0.0.203 (UMM 0.31.1), then
+   `tabletop-s6-life-stack.json` on v0.0.203 (UMM 0.33.0 with the four providers).
+2. Cost: baseline B on v0.0.202 (three fresh processes). Numeric thresholds are computed by the analyzer
+   and committed before the candidate. If B is unstable, one more baseline session is run and pooled
+   first.
+3. Candidate C on v0.0.203, then baseline repeat B2 on v0.0.202, in the same copy with the same harness
+   bytes.
+4. A set with mismatched display settings is `invalid` and is rerun; it is not judged. An `inconclusive`
+   comparison is repeated.
+
+The pass thresholds in section 4 are unchanged, except that the exact per-cycle identity rules above
+replace the unit-count rule. The first round's numeric thresholds are not reused: the cycle workload
+changed.
+
+### 7.4 Amendment after the first second-round baseline attempt (before any candidate)
+
+The first baseline attempt on harness `c953ea2e6` was session `20261205T193407Z-umm-0.31.1-s6-cost`, on
+public v0.0.202. It failed in every launch at formation setup.
+
+- All eight formation commands were accepted and finished, and every unit stood within its slot's bound:
+  the worst errors were 1.09, 1.07 and 1.10 m against 1.5 m.
+- However, 4, 3 and 6 of the eight commands ended without the native `Success` result.
+
+In a crowded group, a unit whose exact slot point is occupied by a neighbour ends its move without
+`Success` even though it has arrived. This is native behaviour on the prior stable build, before any
+product comparison. The pre-run review's `Success` requirement therefore cannot hold for group moves.
+
+The rule is now: every command finishes, and arrival is judged by the 1.5 m bound. Each command's native
+result is recorded per formation, leg and cycle. The lifecycle, the cycles' identity and expiry rules and the
+analyzer are unchanged. The attempt is retained, and the baseline is rerun on the amended harness before
+any candidate.
+
+### 7.5 Amendment after the second baseline attempt (before any candidate)
+
+The second baseline attempt on harness `163f38c89` was session `20261205T194308Z-umm-0.31.1-s6-cost`, on
+public v0.0.202. Every probe procedure and exact rule passed in all three launches:
+
+- every cycle summon held at least 21.7 s of lifetime when moved;
+- no owned object or unit survived any despawn.
+
+The analyzer nevertheless refused it as `invalid`: the launches rendered at 1920×1080, 1280×720 and
+1920×1080. The cause is the host. It is used over Remote Desktop, the active display is the remote session's
+adapter, and the game's full-screen resolution follows whatever size that session presents. In the first
+round the same effect produced the 1920×1080 launch in B2.
+
+The route now fixes the render resolution at **1280×720**, which every display observed here supports:
+
+- it sets the resolution before the timed windows;
+- it fails the run if the resolution does not take effect within 5 s;
+- it records the resolution before and during the windows, and restores the prior resolution afterwards.
+
+The analyzer's display rule then holds by construction. A launch that cannot apply the resolution fails
+visibly, rather than being judged. Cycles, lifecycle and analyzer rules are unchanged. The attempt is
+retained, and the baseline is rerun before any candidate.
+
+### 7.6 Amendment after the third baseline attempt (before any candidate)
+
+The third baseline attempt on harness `d947d5633` was session `20261205T204007Z-umm-0.31.1-s6-cost`, on
+public v0.0.202.
+
+- Launches 2 and 3 passed every rule at the fixed 1280×720.
+- Launch 1 failed at formation setup. The player log shows a native `NullReferenceException` in
+  `UnitMovementAgent.OnPathComplete` (`UnitMovementAgentBase.get_CombatMode`) during pathfinding, which
+  left one unit 17.6 m from its slot while its command reported finished. Formation had settled in the
+  other five launches of the last two attempts.
+
+Formation is untimed setup. A unit still outside the arrival bound after its command finishes is therefore
+sent to its slot again, up to three attempts in all, and each attempt is recorded. The timed legs are
+unchanged and stay strict: a stranded unit there fails the launch. The attempt is retained, and the baseline
+is rerun before any candidate.
+
+### 7.7 Second-round numeric thresholds (committed after the baseline, before the candidate)
+
+> **Void (section 7.8):** launch 1 of this baseline ran with an unmatched camera. These thresholds are kept as
+> the record of what was computed; they are not used.
+
+**Baseline:** public v0.0.202 on harness `1da9be05e`, at 1280×720, fixed by the probe.
+
+- Session `20261205T214527Z-umm-0.31.1-s6-cost` passed every probe and exact rule in all three launches.
+- Its moving-frame p95 varied 23 percent across the launches, which breaks the 15 percent stability rule.
+  That launch-1 outlier rendered at about 120 fps, against about 134 fps in the other launches.
+- As section 4 requires, one more baseline session, `20261205T222519Z-umm-0.31.1-s6-cost`, was run and
+  pooled. It also passed every rule.
+- The thresholds below are computed over the six pooled launches by the analyzer
+  ([round2-cost-thresholds.json](evidence/tabletop-followup-s6/round2-cost-thresholds.json), with the
+  extracts `round2-cost-baseline-b.json` and `round2-cost-baseline-b-extra.json`, committed in `c145ef690`
+  before this text).
+- They are bound to those six harness run ids. B in the judgement is the first session, C and B2 must be
+  new launches, and B2 drift is judged against the pooled mean and Δ.
+
+The pooled ranges are wide, chiefly because of the slower first launch, so the limits are correspondingly
+generous. They are reported as computed, not tightened after the fact.
+
+First motion is much longer than in the first round. Two second-round changes cause this: motion must now
+make progress toward the unit's own target, and frames are shorter at the fixed resolution. Both builds are
+measured the same way.
+
+| Timing metric (6 pooled launches) | Mean | Range | Within 15 percent | Δ | Candidate limit |
+|---|---|---|---|---|---|
+| Moving-frame median (ms) | 7.59 | 0.90 (11.8 percent) | yes | 1.80 | **9.39** |
+| Moving-frame p95 (ms) | 9.24 | 2.23 (24.2 percent) | no | 4.47 | **13.70** |
+| Idle-frame median (ms) | 7.38 | 0.73 (9.9 percent) | yes | 1.46 | **8.84** |
+| First-motion median (ms) | 415.53 | 60.93 (14.7 percent) | yes | 121.86 | **537.39** |
+| First-motion median (frames) | 53.11 | 9.67 (18.2 percent) | no | 19.33 | **72.44** |
+
+| Accumulation, growth cycle 1 → 9 | Baseline (6 launches) | Candidate limit |
+|---|---|---|
+| GameObject | -686, -686, -669, -667, -686, -686 | **38** |
+| Mesh | 100, 100, 100, 100, 100, 100 | **110** |
+| Material | 163, 163, 163, 163, 163, 163 | **173** |
+| Texture2D | 0, 0, 0, 0, 0, 0 | **10** |
+| AnimationClip | 0, 0, 0, 0, 0, 0 | **10** |
+| managed (MiB) | 6.66, 5.98, 6.04, 6.07, 5.98, 5.65 | **8.67** |
+
+The exact per-cycle rules held in every baseline launch. Every summon held at least 21.7 s of lifetime
+when moved, and no captured owned object or unit outlived its despawn in any of the 60 baseline cycles.
+
+### 7.8 Amendment after the second-round candidate: an unmatched camera voids the cost judgement
+
+The second-round candidate C and baseline repeat B2 ran after section 7.7 on harness `f48bb111f`, the same
+harness bytes as the baseline (`0e529458c5de…`, tree `37c754ee2`):
+
+- C: public v0.0.203, session `20261205T230556Z-umm-0.31.1-s6-cost`;
+- B2: public v0.0.202, session `20261205T234512Z-umm-0.31.1-s6-cost`.
+
+Both passed every probe procedure and exact rule, and the analyzer reported `pass`. While writing up the
+results, the per-launch display records showed something that pass did not check: the threshold baseline
+was not run with a matched camera.
+
+- **The finding.** Launch 1 of baseline session `20261205T214527Z-umm-0.31.1-s6-cost` rendered its whole
+  route at camera field of view 10°. Every other launch of the pooled baseline, C and B2 rendered at 22°. That
+  launch is the slow one (about 120 fps against about 134 fps) that made the baseline unstable and widened the
+  pooled ranges in section 7.7.
+- **Earlier evidence.** In two launches of the already invalid second attempt (`20261205T194308Z`), the
+  camera position also changed between the start and end of the route.
+- **Cause.** The native camera controller applies live mouse-wheel zoom and edge or keyboard scroll on every
+  tick, and this host is driven over a remote session. The probe fixed the camera's position but not its zoom,
+  and did not stop input. The analyzer's match rule compared screen size, full screen and quality only.
+- **Effect.** The owner's matched-camera condition did not hold for the threshold baseline. Under a match rule
+  that includes the camera, the section 7.7 thresholds are unusable and the second-round cost judgement is
+  `invalid`.
+  - The thresholds and the judgement are void.
+  - The analyzer's `pass` on C is withdrawn.
+  - C and B2 are retained as evidence of what ran, but are not judged.
+  - The second-round lifecycle results (Q3, Q4) are unaffected: they are untimed, and every harness change
+    since their runs is in the cost probe only.
+
+Changes, committed with this section before any further session:
+
+- **Fixed camera (cost probe).** For the timed windows the probe:
+  - holds the native controller's own `FixCamera` guard, whose only reader is the controller tick, so the
+    tick's scroll, zoom and shake stop. The game's multi-entrance map uses the same pattern;
+  - forces the zoom to its zoomed-out end (`ForceSetZoomValue(0)`);
+  - records the camera beforehand (field of view, normalized zoom, the zoom limits and the guard count);
+  - checks at the end of every idle window and every leg that the field of view, position and rotation are
+    unchanged and the guard still held. Any change fails the launch;
+  - restores the zoom state, the field of view and the guard afterwards.
+- **Analyzer.**
+  - The display match now includes the camera's field of view, position and angles. Baselines must match
+    each other, and every launch of B, C and B2 must match the thresholds.
+  - The analyzer carries each route's trail record and checks that trail presence matches the build: C must be
+    a trail build, and B and B2 must not be.
+  - With these rules, the voided round's thresholds are refused as unmatched and its judgement is `invalid`
+    ([round2-cost-judgement-void.json](evidence/tabletop-followup-s6/round2-cost-judgement-void.json)).
+
+Procedure: a new baseline B on public v0.0.202, in a fresh isolated copy. Numeric thresholds are computed
+from that baseline alone and committed before the candidate. If B is unstable, one more session is pooled,
+as section 4 requires. Then C on v0.0.203 and B2 on v0.0.202, with the same harness bytes. Every other rule
+in sections 4 and 7 is unchanged.
+
+Disclosure: the voided C and B2 values were seen before this amendment. They are not used to choose any rule
+or threshold. The new thresholds come only from the new baseline.
 
 ## Pre-registration
 
-Sections 1–5 were committed before any Sprint 6 native session ran. Numeric thresholds for
-Q5 and Q6 are added after the baseline and before the candidate, in a separate commit.
+Sections 1–5 were committed before any Sprint 6 native session ran. The first round's numeric thresholds
+for Q5 and Q6 were added after its baseline and before its performance candidate, in a separate commit.
+Section 7 was committed after the review and before any second-round session; the second round's numeric
+thresholds follow its baseline and precede its candidate in the same way. Section 7.8 was committed after the voided
+second-round candidate and before any further session; its new thresholds again follow their baseline and precede
+the candidate.

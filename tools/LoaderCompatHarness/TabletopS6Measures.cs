@@ -54,30 +54,54 @@ namespace KmgLoaderCompatHarness
         }
 
         /// <summary>
-        /// The first frame at which a commanded unit has left its start by more than the threshold: frames and real seconds
-        /// after the command, or null if it never did. Positions are horizontal distances from the start per frame.
+        /// Horizontal progress, in metres, of a unit from its start toward its commanded target: the displacement projected on
+        /// the start-to-target direction. A body pushed sideways or backwards by a neighbour makes no progress. Zero when the
+        /// target is the start.
         /// </summary>
-        internal static int? FirstMotionFrame(IList<double> distances, double threshold)
+        internal static double ProgressToward(double fromX, double fromZ, double x, double z, double toX, double toZ)
         {
-            if (distances == null) return null;
-            for (int i = 0; i < distances.Count; i++) if (distances[i] > threshold) return i;
-            return null;
+            double dx = toX - fromX, dz = toZ - fromZ, length = Math.Sqrt(dx * dx + dz * dz);
+            if (length < 1e-6) return 0;
+            return ((x - fromX) * dx + (z - fromZ) * dz) / length;
         }
 
         /// <summary>
-        /// Census residue: the names whose counts after a despawn exceed the counts before the summons existed. A census is
-        /// name to count; a name missing from a census counts zero.
+        /// A summon's native lifetime end after a fresh load against the end it had when the save was written, both absolute
+        /// game time in ticks (zero when absent, permanent or expired). Null when they agree within the tolerance; otherwise
+        /// the reason (a reset or shortened lifetime).
         /// </summary>
-        internal static Dictionary<string, int> Residue(IDictionary<string, int> before, IDictionary<string, int> after)
+        internal static string LifetimeContinuity(long savedEndTicks, long loadedEndTicks, long toleranceTicks)
         {
-            var residue = new Dictionary<string, int>(StringComparer.Ordinal);
-            if (after == null) return residue;
-            foreach (KeyValuePair<string, int> entry in after)
+            if (savedEndTicks <= 0) return "no saved lifetime end";
+            if (loadedEndTicks <= 0) return "no lifetime end after the load";
+            long difference = loadedEndTicks - savedEndTicks;
+            if (Math.Abs(difference) > toleranceTicks) return "lifetime end moved by " + Math.Round(difference / (double)TimeSpan.TicksPerSecond, 2) + " s across the save and load";
+            return null;
+        }
+
+        /// <summary>A participant name that carries a saved absolute game time in ticks, so a fresh process can compare.</summary>
+        internal static string EncodeName(string prefix, long ticks) { return prefix + "|" + ticks.ToString(System.Globalization.CultureInfo.InvariantCulture); }
+
+        internal static bool TryDecodeName(string name, string prefix, out long ticks)
+        {
+            ticks = 0;
+            if (string.IsNullOrEmpty(name) || !name.StartsWith(prefix + "|", StringComparison.Ordinal)) return false;
+            return long.TryParse(name.Substring(prefix.Length + 1), System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out ticks) && ticks > 0;
+        }
+
+        /// <summary>
+        /// The cycle workload precondition: every summon of the cycle present with at least the minimum native lifetime left
+        /// when its movement is commanded. Null when met; otherwise the reason.
+        /// </summary>
+        internal static string WorkloadVerdict(IList<double?> lifetimes, int expected, double minimumSeconds)
+        {
+            if (lifetimes == null || lifetimes.Count != expected) return "expected " + expected + " summons, got " + (lifetimes == null ? 0 : lifetimes.Count);
+            for (int i = 0; i < lifetimes.Count; i++)
             {
-                int prior = before != null && before.TryGetValue(entry.Key, out int value) ? value : 0;
-                if (entry.Value > prior) residue[entry.Key] = entry.Value - prior;
+                if (!lifetimes[i].HasValue) return "summon " + i + " has no native lifetime when moved";
+                if (lifetimes[i].Value < minimumSeconds) return "summon " + i + " has only " + Math.Round(lifetimes[i].Value, 2) + " s of lifetime when moved";
             }
-            return residue;
+            return null;
         }
 
         /// <summary>The per-instance product resource prefix a Salamander view owns (SalamanderHumanVisualAttachment).</summary>

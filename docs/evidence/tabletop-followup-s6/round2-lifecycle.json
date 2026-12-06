@@ -1,0 +1,608 @@
+{
+ "life2-202": {
+  "admission": {
+   "dllMvid": "47542fab-4525-4b47-9ee7-6e5a1782b825",
+   "dllSha256": "b63d3e9efe8835fc866f21a6fddc6e88ea2616c894e7a362e8e00d7e7e86980a",
+   "mode": "historical-release",
+   "packageSha256": "22fde7c0fc8ba4fc7c152634c4f006935b06c28092453a9c846ec77b2d947a34",
+   "producerCommit": "865000868bb76ccd6275e271b05988524db596e9",
+   "releaseTag": "v0.0.202",
+   "version": "0.0.202"
+  },
+  "harnessSha256": "6fd51e01be4448951faaab6ab3eb62596adaeda529e7ac45b3ba871cb27385cd",
+  "launches": {
+   "01-cast": {
+    "problems": [],
+    "seconds": 99,
+    "verdict": "PASS"
+   },
+   "02-reload": {
+    "problems": [],
+    "seconds": 193,
+    "verdict": "PASS"
+   }
+  },
+  "lifecycle": {
+   "01-cast": {
+    "cast": {
+     "babau": {
+      "ability": "KMG_Summoning_Ability_SM_Tier5_Babau_One",
+      "borrowed": false,
+      "casterLevel": 20,
+      "result": "Success",
+      "summonCount": 1,
+      "summoned": "964567bf-a6f5-4007-a0fd-ca698d9c502a"
+     },
+     "beforeSave": {
+      "babau": {
+       "destroyed": false,
+       "lifetimeRemaining": 117.97,
+       "present": true,
+       "productComponents": [
+        "SummonArrivalRimLimiter",
+        "TheropodAccessorySuppression"
+       ],
+       "productTextures": [
+        "KMG_babau_Albedo"
+       ],
+       "summonerIsMain": true
+      },
+      "independent": {
+       "destroyed": false,
+       "lifetimeRemaining": null,
+       "present": true,
+       "productComponents": [
+        "SalamanderHumanVisualAttachment"
+       ],
+       "productTextures": [
+        "KMG_SalamanderHuman_-267956_Paint"
+       ],
+       "summonerIsMain": false
+      },
+      "salamander": {
+       "destroyed": false,
+       "lifetimeRemaining": 27.86,
+       "present": true,
+       "productComponents": [
+        "SalamanderHumanVisualAttachment",
+        "SummonArrivalRimLimiter"
+       ],
+       "productTextures": [
+        "KMG_SalamanderHuman_-264070_Paint"
+       ],
+       "summonerIsMain": true
+      }
+     },
+     "cleanupFailures": [],
+     "independentLive": true,
+     "problems": [],
+     "salamander": {
+      "ability": "KMG_Summoning_Ability_SM_Tier5_Salamander_One",
+      "borrowed": false,
+      "casterLevel": 6,
+      "result": "Success",
+      "summonCount": 1,
+      "summoned": "a5e820f9-49f5-43d5-b56c-d2f595c56421"
+     },
+     "salamanderLive": true,
+     "savedEnds": {
+      "babauEndSeconds": 43362.832,
+      "gameSeconds": 43244.86,
+      "independentBuffEndSeconds": 45043.149,
+      "salamanderEndSeconds": 43272.72
+     },
+     "terminationPassed": true
+    },
+    "failure": null,
+    "isolationRestored": true,
+    "loadedFromSave": null,
+    "modsWithLoadErrors": [],
+    "status": "passed"
+   },
+   "02-reload": {
+    "failure": null,
+    "isolationRestored": true,
+    "loadedFromSave": "Manual_1_tts6life.zks",
+    "modsWithLoadErrors": null,
+    "reload": {
+     "afterBoth": {
+      "independentAlive": true,
+      "independentBuff": true,
+      "ownedMeshIsSurvivors": true,
+      "ownedSalamanderMeshes": [
+       "KMG_SalamanderHuman_-172184_Mesh"
+      ],
+      "summonsGone": true
+     },
+     "atLoad": {
+      "babau": {
+       "destroyed": false,
+       "lifetimeRemaining": 115.95,
+       "present": true,
+       "productComponents": [
+        "SummonArrivalRimLimiter",
+        "TheropodAccessorySuppression"
+       ],
+       "productTextures": [
+        "KMG_babau_Albedo"
+       ],
+       "summonerIsMain": true
+      },
+      "independent": {
+       "destroyed": false,
+       "lifetimeRemaining": null,
+       "present": true,
+       "productComponents": [
+        "SalamanderHumanVisualAttachment"
+       ],
+       "productTextures": [
+        "KMG_SalamanderHuman_-172184_Paint"
+       ],
+       "summonerIsMain": false
+      },
+      "salamander": {
+       "destroyed": false,
+       "lifetimeRemaining": 25.84,
+       "present": true,
+       "productComponents": [
+        "SalamanderHumanVisualAttachment",
+        "SummonArrivalRimLimiter"
+       ],
+       "productTextures": [
+        "KMG_SalamanderHuman_-213606_Paint"
+       ],
+       "summonerIsMain": true
+      }
+     },
+     "atSalamanderExpiry": {
+      "babauDead": false,
+      "babauPresent": true,
+      "independentAlive": true,
+      "independentBuff": true
+     },
+     "babauLifetimeEnd": 115.95,
+     "babauRemovedAt": 117.75,
+     "cleanupFailures": [],
+     "ends": {
+      "gameSeconds": 43246.88,
+      "loadedBabauEnd": 43362.832,
+      "loadedSalamanderEnd": 43272.72,
+      "savedBabauEnd": 43362.832,
+      "savedSalamanderEnd": 43272.72
+     },
+     "found": [
+      true,
+      true,
+      true
+     ],
+     "independentBuff": true,
+     "independentLive": true,
+     "problems": [],
+     "salamanderLifetimeEnd": 25.84,
+     "salamanderLive": true,
+     "salamanderRemovedAt": 31.88,
+     "terminationPassed": true
+    },
+    "status": "passed"
+   }
+  },
+  "loaderProfile": "umm-0.31.1",
+  "ownerInstallUnchanged": true,
+  "ownerSavesUnchanged": true,
+  "recordedVerdict": "PASS",
+  "registryRestored": true,
+  "retained": false,
+  "seconds": 308.8,
+  "session": "20261205T191533Z-umm-0.31.1-s6-life",
+  "sessionFile": "tabletop-s6-life.json",
+  "summarySha256": "a32328490fbf13273c5c39d9c214f441d7684c812d6116cbfe27ad2ba328555a",
+  "summaryStatus": "PASS",
+  "transactionSucceeded": true,
+  "version": "0.0.202",
+  "zipSha256": "22fde7c0fc8ba4fc7c152634c4f006935b06c28092453a9c846ec77b2d947a34"
+ },
+ "life2-203": {
+  "admission": {
+   "dllMvid": "36e3b5f3-3125-478b-8169-4ddba686b227",
+   "dllSha256": "5a393c764300a6100f36ef09b4224817435355c2dd24dc87f78449616176d32d",
+   "mode": "historical-release",
+   "packageSha256": "159de9a0152828db0dfbf0b8adbba410116afa927e982b4df674c6d1ba4372bd",
+   "producerCommit": "a2f332b9e11af7ae9b951cf4cf11ac13a15be31d",
+   "releaseTag": "v0.0.203",
+   "version": "0.0.203"
+  },
+  "harnessSha256": "6fd51e01be4448951faaab6ab3eb62596adaeda529e7ac45b3ba871cb27385cd",
+  "launches": {
+   "01-cast": {
+    "problems": [],
+    "seconds": 102,
+    "verdict": "PASS"
+   },
+   "02-reload": {
+    "problems": [],
+    "seconds": 160,
+    "verdict": "PASS"
+   }
+  },
+  "lifecycle": {
+   "01-cast": {
+    "cast": {
+     "babau": {
+      "ability": "KMG_Summoning_Ability_SM_Tier5_Babau_One",
+      "borrowed": false,
+      "casterLevel": 20,
+      "result": "Success",
+      "summonCount": 1,
+      "summoned": "8985c889-2a37-4fef-af7b-c0341904c5ea"
+     },
+     "beforeSave": {
+      "babau": {
+       "destroyed": false,
+       "lifetimeRemaining": 118.0,
+       "present": true,
+       "productComponents": [
+        "SummonArrivalRimLimiter",
+        "TheropodAccessorySuppression"
+       ],
+       "productTextures": [
+        "KMG_babau_Albedo"
+       ],
+       "summonerIsMain": true
+      },
+      "independent": {
+       "destroyed": false,
+       "lifetimeRemaining": null,
+       "present": true,
+       "productComponents": [
+        "SalamanderHumanVisualAttachment"
+       ],
+       "productTextures": [
+        "KMG_SalamanderHuman_-267964_Paint"
+       ],
+       "summonerIsMain": false
+      },
+      "salamander": {
+       "destroyed": false,
+       "lifetimeRemaining": 27.91,
+       "present": true,
+       "productComponents": [
+        "SalamanderHumanVisualAttachment",
+        "SummonArrivalRimLimiter"
+       ],
+       "productTextures": [
+        "KMG_SalamanderHuman_-264080_Paint"
+       ],
+       "summonerIsMain": true
+      }
+     },
+     "cleanupFailures": [],
+     "independentLive": true,
+     "problems": [],
+     "salamander": {
+      "ability": "KMG_Summoning_Ability_SM_Tier5_Salamander_One",
+      "borrowed": false,
+      "casterLevel": 6,
+      "result": "Success",
+      "summonCount": 1,
+      "summoned": "57e7158e-ad54-418b-8468-9208d0b03f4c"
+     },
+     "salamanderLive": true,
+     "savedEnds": {
+      "babauEndSeconds": 43362.393,
+      "gameSeconds": 43244.393,
+      "independentBuffEndSeconds": 45042.73,
+      "salamanderEndSeconds": 43272.299
+     },
+     "terminationPassed": true
+    },
+    "failure": null,
+    "isolationRestored": true,
+    "loadedFromSave": null,
+    "modsWithLoadErrors": [],
+    "status": "passed"
+   },
+   "02-reload": {
+    "failure": null,
+    "isolationRestored": true,
+    "loadedFromSave": "Manual_1_tts6life.zks",
+    "modsWithLoadErrors": null,
+    "reload": {
+     "afterBoth": {
+      "independentAlive": true,
+      "independentBuff": true,
+      "ownedMeshIsSurvivors": true,
+      "ownedSalamanderMeshes": [
+       "KMG_SalamanderHuman_-172168_Mesh"
+      ],
+      "summonsGone": true
+     },
+     "atLoad": {
+      "babau": {
+       "destroyed": false,
+       "lifetimeRemaining": 115.99,
+       "present": true,
+       "productComponents": [
+        "SummonArrivalRimLimiter",
+        "TheropodAccessorySuppression"
+       ],
+       "productTextures": [
+        "KMG_babau_Albedo"
+       ],
+       "summonerIsMain": true
+      },
+      "independent": {
+       "destroyed": false,
+       "lifetimeRemaining": null,
+       "present": true,
+       "productComponents": [
+        "SalamanderHumanVisualAttachment"
+       ],
+       "productTextures": [
+        "KMG_SalamanderHuman_-172168_Paint"
+       ],
+       "summonerIsMain": false
+      },
+      "salamander": {
+       "destroyed": false,
+       "lifetimeRemaining": 25.89,
+       "present": true,
+       "productComponents": [
+        "SalamanderHumanVisualAttachment",
+        "SummonArrivalRimLimiter"
+       ],
+       "productTextures": [
+        "KMG_SalamanderHuman_-214156_Paint"
+       ],
+       "summonerIsMain": true
+      }
+     },
+     "atSalamanderExpiry": {
+      "babauDead": false,
+      "babauPresent": true,
+      "independentAlive": true,
+      "independentBuff": true
+     },
+     "babauLifetimeEnd": 115.99,
+     "babauRemovedAt": 117.8,
+     "cleanupFailures": [],
+     "ends": {
+      "gameSeconds": 43246.405,
+      "loadedBabauEnd": 43362.393,
+      "loadedSalamanderEnd": 43272.299,
+      "savedBabauEnd": 43362.393,
+      "savedSalamanderEnd": 43272.299
+     },
+     "found": [
+      true,
+      true,
+      true
+     ],
+     "independentBuff": true,
+     "independentLive": true,
+     "problems": [],
+     "salamanderLifetimeEnd": 25.89,
+     "salamanderLive": true,
+     "salamanderRemovedAt": 31.91,
+     "terminationPassed": true
+    },
+    "status": "passed"
+   }
+  },
+  "loaderProfile": "umm-0.31.1",
+  "ownerInstallUnchanged": true,
+  "ownerSavesUnchanged": true,
+  "recordedVerdict": "PASS",
+  "registryRestored": true,
+  "retained": false,
+  "seconds": 281.9,
+  "session": "20261205T192043Z-umm-0.31.1-s6-life",
+  "sessionFile": "tabletop-s6-life.json",
+  "summarySha256": "fc70b3fdf0f6abd0640a661b37ab0bf15054a87dd9ca451629952f82907b040f",
+  "summaryStatus": "PASS",
+  "transactionSucceeded": true,
+  "version": "0.0.203",
+  "zipSha256": "159de9a0152828db0dfbf0b8adbba410116afa927e982b4df674c6d1ba4372bd"
+ },
+ "life2-stack-203": {
+  "admission": {
+   "dllMvid": "36e3b5f3-3125-478b-8169-4ddba686b227",
+   "dllSha256": "5a393c764300a6100f36ef09b4224817435355c2dd24dc87f78449616176d32d",
+   "mode": "historical-release",
+   "packageSha256": "159de9a0152828db0dfbf0b8adbba410116afa927e982b4df674c6d1ba4372bd",
+   "producerCommit": "a2f332b9e11af7ae9b951cf4cf11ac13a15be31d",
+   "releaseTag": "v0.0.203",
+   "version": "0.0.203"
+  },
+  "harnessSha256": "6fd51e01be4448951faaab6ab3eb62596adaeda529e7ac45b3ba871cb27385cd",
+  "launches": {
+   "01-cast": {
+    "problems": [],
+    "seconds": 145,
+    "verdict": "PASS"
+   },
+   "02-reload": {
+    "problems": [],
+    "seconds": 280,
+    "verdict": "PASS"
+   }
+  },
+  "lifecycle": {
+   "01-cast": {
+    "cast": {
+     "babau": {
+      "ability": "KMG_Summoning_Ability_SM_Tier5_Babau_One",
+      "borrowed": false,
+      "casterLevel": 20,
+      "result": "Success",
+      "summonCount": 1,
+      "summoned": "daa6b30a-be58-479b-bcc8-52e8073f53a2"
+     },
+     "beforeSave": {
+      "babau": {
+       "destroyed": false,
+       "lifetimeRemaining": 117.99,
+       "present": true,
+       "productComponents": [
+        "SummonArrivalRimLimiter",
+        "TheropodAccessorySuppression"
+       ],
+       "productTextures": [
+        "KMG_babau_Albedo"
+       ],
+       "summonerIsMain": true
+      },
+      "independent": {
+       "destroyed": false,
+       "lifetimeRemaining": null,
+       "present": true,
+       "productComponents": [
+        "SalamanderHumanVisualAttachment"
+       ],
+       "productTextures": [
+        "KMG_SalamanderHuman_-612066_Paint"
+       ],
+       "summonerIsMain": false
+      },
+      "salamander": {
+       "destroyed": false,
+       "lifetimeRemaining": 27.94,
+       "present": true,
+       "productComponents": [
+        "SalamanderHumanVisualAttachment",
+        "SummonArrivalRimLimiter"
+       ],
+       "productTextures": [
+        "KMG_SalamanderHuman_-608158_Paint"
+       ],
+       "summonerIsMain": true
+      }
+     },
+     "cleanupFailures": [],
+     "independentLive": true,
+     "problems": [],
+     "salamander": {
+      "ability": "KMG_Summoning_Ability_SM_Tier5_Salamander_One",
+      "borrowed": false,
+      "casterLevel": 6,
+      "result": "Success",
+      "summonCount": 1,
+      "summoned": "9b0749f8-2c44-452e-94d0-f78ed58122c4"
+     },
+     "salamanderLive": true,
+     "savedEnds": {
+      "babauEndSeconds": 43362.448,
+      "gameSeconds": 43244.456,
+      "independentBuffEndSeconds": 45042.769,
+      "salamanderEndSeconds": 43272.391
+     },
+     "terminationPassed": true
+    },
+    "failure": null,
+    "isolationRestored": true,
+    "loadedFromSave": null,
+    "modsWithLoadErrors": [],
+    "status": "passed"
+   },
+   "02-reload": {
+    "failure": null,
+    "isolationRestored": true,
+    "loadedFromSave": "Manual_1_tts6life.zks",
+    "modsWithLoadErrors": null,
+    "reload": {
+     "afterBoth": {
+      "independentAlive": true,
+      "independentBuff": true,
+      "ownedMeshIsSurvivors": true,
+      "ownedSalamanderMeshes": [
+       "KMG_SalamanderHuman_-514670_Mesh"
+      ],
+      "summonsGone": true
+     },
+     "atLoad": {
+      "babau": {
+       "destroyed": false,
+       "lifetimeRemaining": 116.26,
+       "present": true,
+       "productComponents": [
+        "SummonArrivalRimLimiter",
+        "TheropodAccessorySuppression"
+       ],
+       "productTextures": [
+        "KMG_babau_Albedo"
+       ],
+       "summonerIsMain": true
+      },
+      "independent": {
+       "destroyed": false,
+       "lifetimeRemaining": null,
+       "present": true,
+       "productComponents": [
+        "SalamanderHumanVisualAttachment"
+       ],
+       "productTextures": [
+        "KMG_SalamanderHuman_-514670_Paint"
+       ],
+       "summonerIsMain": false
+      },
+      "salamander": {
+       "destroyed": false,
+       "lifetimeRemaining": 26.2,
+       "present": true,
+       "productComponents": [
+        "SalamanderHumanVisualAttachment",
+        "SummonArrivalRimLimiter"
+       ],
+       "productTextures": [
+        "KMG_SalamanderHuman_-556448_Paint"
+       ],
+       "summonerIsMain": true
+      }
+     },
+     "atSalamanderExpiry": {
+      "babauDead": false,
+      "babauPresent": true,
+      "independentAlive": true,
+      "independentBuff": true
+     },
+     "babauLifetimeEnd": 116.25,
+     "babauRemovedAt": 118.07,
+     "cleanupFailures": [],
+     "ends": {
+      "gameSeconds": 43246.193,
+      "loadedBabauEnd": 43362.448,
+      "loadedSalamanderEnd": 43272.391,
+      "savedBabauEnd": 43362.448,
+      "savedSalamanderEnd": 43272.391
+     },
+     "found": [
+      true,
+      true,
+      true
+     ],
+     "independentBuff": true,
+     "independentLive": true,
+     "problems": [],
+     "salamanderLifetimeEnd": 26.2,
+     "salamanderLive": true,
+     "salamanderRemovedAt": 32.21,
+     "terminationPassed": true
+    },
+    "status": "passed"
+   }
+  },
+  "loaderProfile": "owner-0.33.0",
+  "ownerInstallUnchanged": true,
+  "ownerSavesUnchanged": true,
+  "recordedVerdict": "PASS",
+  "registryRestored": true,
+  "retained": false,
+  "seconds": 442,
+  "session": "20261205T192525Z-owner-0.33.0-s6-life-stack",
+  "sessionFile": "tabletop-s6-life-stack.json",
+  "summarySha256": "a173abcdb34416ddecd73a9e97b428b2ea239a0bd0c77cd4573acf8ed8b97b4a",
+  "summaryStatus": "PASS",
+  "transactionSucceeded": true,
+  "version": "0.0.203",
+  "zipSha256": "159de9a0152828db0dfbf0b8adbba410116afa927e982b4df674c6d1ba4372bd"
+ }
+}
