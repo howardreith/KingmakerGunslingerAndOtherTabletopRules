@@ -107,13 +107,13 @@ namespace KmgLoaderCompatHarness
                     {
                         actor.Descriptor.Progression.Features.AddFeature(quickDraw);
                         actor.Body.SecondaryHand.RemoveItem(false);
-                        yield return GameSeconds(0.1);
+                        for (int f = 0; f < 10; f++) yield return null;
                         row["afterSetupStow"] = States(turn);
                         if (turn.Status != TurnController.TurnStatus.Acting && turn.Status != TurnController.TurnStatus.Preparing)
                         { findings.Add("turn-based: the setup stow ended the turn"); yield break; }
                         row["note"] = "the setup stow is the first observation (it costs the move action); the draw follows";
                         actor.Body.SecondaryHand.InsertItem(secondary);
-                        yield return GameSeconds(1.0);
+                        for (int f = 0; f < 30; f++) yield return null;
                         row["afterDraw"] = States(turn);
                     }
                     if (controller.CurrentTurn == turn) turn.ForceToEnd(true);

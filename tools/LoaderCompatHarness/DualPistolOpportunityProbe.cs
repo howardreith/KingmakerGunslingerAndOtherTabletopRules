@@ -134,7 +134,7 @@ namespace KmgLoaderCompatHarness
                     double t0 = Now();
                     yield return Until(key + " reload", () => use.IsFinished || Now() > t0 + 8, 30);
                     row["reloadResult"] = use.Result.ToString();
-                    yield return GameSeconds(1.5);
+                    yield return GameSeconds(4.0);
                 }
                 row["hostileAttackRolls"] = counter.Count;
                 row["primaryAfter"] = Loaded(primary);
