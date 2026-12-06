@@ -12,10 +12,13 @@ named blocker is needed.
     before the candidate, and a repeat of the prior stable build that drifted within tolerance.
   - The first round's Q3–Q6 verdicts were withdrawn after an independent review.
   - The second round's cost judgement was voided when an unmatched camera surfaced.
-- No check exposed a regression, so nothing needs correcting or republishing.
-- Every one of the 84 register records now has a disposition. The 12 that stay open are owner choices
-  about current behaviour, historical incidents that need exact inputs, or narrow evidence questions.
-  None is a known current defect with a reproduction.
+- The selected release matrix found no blocking regression, so nothing needs correcting or republishing.
+- Every one of the 84 register records now has a disposition: 72 closed for their stated scope and 12
+  carried forward. The 12 are owner choices about current behaviour, historical incidents that need exact
+  inputs, or narrow evidence questions. One of them, NEW-09, has a recorded reproduction: Sprint 2 captured a
+  visible pistol bolt 1.81 m from the muzzle despite the intended renderer suppression. It is a presentation
+  mismatch awaiting an owner decision and was not retested on v0.0.203. No other carried-forward item has a
+  current reproduction.
 
 Closing needs only the two record PRs below. That is an evidence-only closeout on the existing release:
 no publication, no new package, no live deployment.
@@ -30,14 +33,15 @@ no publication, no new package, no live deployment.
 | PR 2, closeout (stacked on PR 1) | [#265](https://github.com/howardreith/KingmakerGunslingerAndOtherTabletopRules/pull/265), branch `codex/tabletop-followup-s6-closeout`. Its head is the commit that adds this filled packet: the verified composition below plus record text only |
 | Final composition verified | `9985472ec02d7185d790d4e32220745a74c7b600` (PR 2 contains PR 1 `fbe448711` by merge). Every later PR 2 commit changes only this packet |
 
-Neither PR changes product source. PR 1 adds:
+Neither PR changes the shipped mod. PR 1 adds executable qualification tooling and its evidence:
 
-- the harness probes and their pure measures with domain tests;
-- three guarded session files;
-- the v0.0.202 and v0.0.203 historical-release records;
-- the qualification record and committed evidence extracts.
+- the loader-compat harness probes and their pure measures, with domain tests;
+- three guarded session definitions;
+- the v0.0.202 and v0.0.203 historical-release admission records;
+- the analyzer and its replay, the qualification record and committed evidence extracts.
 
-PR 2 adds the closeout audit, register dispositions, a known-issues entry and this packet.
+PR 2 changes documentation only: the closeout audit, register dispositions, a known-issues entry and this
+packet.
 
 ## Results
 
@@ -49,7 +53,7 @@ PR 2 adds the closeout audit, register dispositions, a known-issues entry and th
 | Q4 Q3 beside providers (UMM 0.33.0, Harmony 2.3.6 + CotW, CraftMagicItems, Bugfixes, RacesUnleashed) | Pass; `expectMods` passed for all six, no mod load error |
 | Q5 moving eight-Salamander group (third round, 1280×720, fixed camera) | Pass. Moving-frame median 7.525 ms against 7.480 and 7.428 on v0.0.202 (limit 7.580); p95 9.20 against 9.18 and 8.98 (limit 11.10); first motion 402 ms against 409 and 416 (limit 472). Drift within Δ on every metric |
 | Q6 ten summon/despawn cycles | Pass. In all 90 cycles no captured owned object or unit outlived its despawn; net object growth within the baselines' range; managed heap 5.68 MiB against 5.79 and 5.86 |
-| Q7 complete suite and complete harness (offline, final composition) | Pass. Complete domain suite **3,304 / 3,304**, 0 failures, on `9985472ec` (74.3 s, 2026-12-06 03:51–03:53 UTC). The complete harness compiled under the strict build contract from tree `577cf627c`, which is the final composition's harness tree (DLL `3121644ff578…`, the bytes every third-round session loaded). The repository wrapper refuses, as expected: the v0.0.203 release seal allows only version files after its release base, and PR 1 adds three session files and the historical-release records under `scripts/`. Sprint 5 recorded the same refusal for its v0.0.202 seal; the next version-bump PR updates the seal (residual 7) |
+| Q7 complete suite and complete harness (offline, final composition) | Pass. Complete domain suite **3,304 / 3,304**, 0 failures, on `9985472ec` (74.3 s, 2026-12-06 03:51–03:53 UTC). The complete harness compiled under the strict build contract from tree `577cf627c`, which is the final composition's harness tree (DLL `3121644ff578…`, the bytes every third-round session loaded). The repository wrapper refuses, as expected: the v0.0.203 release seal allows only version files after its release base, and PR 1 adds three session files and the historical-release records under `scripts/`. Sprint 5 recorded the same refusal for its v0.0.202 seal; the next version-bump PR updates the seal (residual 7). The published tag and its asset remain verifiable |
 | Q8 restoration | Pass for all 22 guarded sessions over three rounds, failed attempts included; every isolated copy removed by receipt; no lock, journal or game process left |
 | Independent review | Read-only Codex reviews throughout; every substantive finding resolved. PR 1: the first-round review withdrew Q3–Q6 and shaped the second round; a pre-run harness review; two reviews of the 7.8 camera fixes; the final review at `be31ab445` and a verification pass, resolved in `a7b69a135` and `fbe448711` (wording, analyzer hardening that only adds refusals, re-judged `pass`; qualification section 7.11). PR 2: a review at `0d9683052`, resolved in `17498b48d`; the final review at `4774c47a1` and a verification pass, resolved in `9a6811262`, `67594e7ae` and `52c38e0df` |
 
@@ -81,7 +85,9 @@ original development-build attribution.
      Griffon, or a character carrying the Bebelith marker.
    - A new reproduction can establish a current defect but not a historical cause.
 4. **Evidence questions still open:** VER-02 G5 party exit and the missing Impatience buff; NEW-11's
-   controller learning seam. No player-visible effect is established for any of them.
+   controller learning seam. No player-visible effect is established for any of them. Separately, NEW-09
+   keeps its Sprint 2 reproduction: a visible pistol bolt 1.81 m from the muzzle. If a player reports a
+   detached bolt, that is this known mismatch, pending the owner's presentation decision.
 5. **Delivery checks.** The historical v0.0.198 published-byte smoke remains unexecuted and distinct; the
    new v0.0.203 release smoke passed. The live installation was never checked: it is outside the
    authorization.
@@ -95,7 +101,8 @@ original development-build attribution.
    - The voided values were seen before the third-round rules were set. They were not used to choose any
      threshold (section 7.8).
 7. **Repository seal after merge.** Merging PR 1 adds files under `scripts/`, so master's v0.0.203
-   repository wrapper refuses until the next version-bump PR updates the seal. The same happened after
+   repository wrapper refuses until the next version-bump PR updates the seal. The published v0.0.203 tag and
+   its asset digest remain verifiable. The same happened after
    #262 merged and before #263 updated the seal. Nothing has to be published to close the project.
 
 ## Decisions
