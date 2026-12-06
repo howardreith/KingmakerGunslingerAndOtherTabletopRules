@@ -29,9 +29,9 @@ no publication, no new package, no live deployment.
 |---|---|
 | Released bytes qualified | `v0.0.203` → `a2f332b9e11af7ae9b951cf4cf11ac13a15be31d`; `KingmakerGunslinger-0.0.203-tabletop-followup-s5.zip` SHA-256 `159de9a0152828db0dfbf0b8adbba410116afa927e982b4df674c6d1ba4372bd`; DLL `5a393c764300a6100f36ef09b4224817435355c2dd24dc87f78449616176d32d`, MVID `36e3b5f3-3125-478b-8169-4ddba686b227` |
 | Later master commits | None (`origin/master` = tag commit throughout) |
-| PR 1, qualification | [#264](https://github.com/howardreith/KingmakerGunslingerAndOtherTabletopRules/pull/264), branch `codex/tabletop-followup-s6-qualification`, head `fbe448711a7f9a0345bdda5b93eae59e36d7a05d` |
+| PR 1, qualification | [#264](https://github.com/howardreith/KingmakerGunslingerAndOtherTabletopRules/pull/264), branch `codex/tabletop-followup-s6-qualification`, head `55cdf709ed256643e5a59195d4ac5de3af08f1a8` |
 | PR 2, closeout (stacked on PR 1) | [#265](https://github.com/howardreith/KingmakerGunslingerAndOtherTabletopRules/pull/265), branch `codex/tabletop-followup-s6-closeout`. Its head is the commit that adds this filled packet: the verified composition below plus record text only |
-| Final composition verified | `9985472ec02d7185d790d4e32220745a74c7b600` (PR 2 contains PR 1 `fbe448711` by merge). Every later PR 2 commit changes only this packet |
+| Final composition verified | `9985472ec02d7185d790d4e32220745a74c7b600` (PR 2 contained PR 1 `fbe448711` by merge). Every later commit on either PR changes documentation only: this packet, the closeout audit and qualification section 7.12 (owner-acceptance wording) |
 
 Neither PR changes the shipped mod. PR 1 adds executable qualification tooling and its evidence:
 
