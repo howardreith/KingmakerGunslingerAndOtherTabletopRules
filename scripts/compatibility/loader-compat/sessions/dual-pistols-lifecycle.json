@@ -1,6 +1,6 @@
 {
   "name": "dual-pistols-lifecycle",
-  "description": "Two-pistol independence and lifecycle in native full attacks: Broken/healthy, Wrecked/healthy, misfire on the first shot, target death, stunned actor, cancellation and an off-hand pistol removed mid-sequence.",
+  "description": "Two-pistol independence and lifecycle in native full attacks: Broken/healthy, Wrecked/healthy, misfire on the first shot, target death, stunned actor, cancellation and an off-hand pistol removed mid-sequence. Focused regression: single pistol, musket, native shortbow, melee two-weapon fighting.",
   "ownerMods": [],
   "fixtureSaves": [
     "KMCS_AFTER_NORMAL_012_MODONLY.zks"
@@ -33,6 +33,18 @@
               "crossbow": "19a5092244dcf99478dcd73c974828b1"
             },
             "timeoutSeconds": 360,
+            "continueOnFailure": true
+          },
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "dual-pistols-regression",
+            "match": "dualPistolRegression",
+            "invariants": {
+              "class": "abca4797366d4df0831a418eee39069a",
+              "grit": "9876b3e744dd422b9c259d19861ad222",
+              "crossbow": "19a5092244dcf99478dcd73c974828b1"
+            },
+            "timeoutSeconds": 300,
             "continueOnFailure": true
           }
         ]
