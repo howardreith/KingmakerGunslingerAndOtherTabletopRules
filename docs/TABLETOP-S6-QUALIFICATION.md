@@ -713,8 +713,8 @@ commit that the annotated tag `v0.0.203` points to.
 | Q3 | **Pass on both builds** under UMM 0.31.1 with the strengthened probe (7.2): lifetime continuous across the save to within 0.1 s, presentation live before the save and after the fresh load, each removal inside its window, the independent unit and buff (same instance, same end) intact, and the one product mesh left the survivor's by identity. | [round2-lifecycle.json](evidence/tabletop-followup-s6/round2-lifecycle.json) |
 | Q4 | **Pass** on v0.0.203 under UMM 0.33.0 (Harmony 2.3.6) beside Call of the Wild, CraftMagicItems, KingmakerBugfixes and RacesUnleashed, with the same probe. The session's `expectMods` step passed for the product, the harness and all four providers, and the harness recorded no mod load error. | as Q3 |
 | Q5 | **Pass.** Every timing metric is inside its limit, and B2 drift is within Δ for all five metrics. Every launch was matched: 1280×720, a fixed camera with no recorded change, and a trail record of the expected kind. | [round3-cost-judgement.json](evidence/tabletop-followup-s6/round3-cost-judgement.json) |
-| Q6 | **Pass.** The exact rules held in all 90 judged cycles of B, C and B2. Every summon held at least 21.7 s of lifetime when moved, and no captured owned object or unit outlived its despawn. Each counted type's growth is inside its limit. | as Q5 |
-| Q7 | Run on the final composition of both Sprint 6 PRs and recorded in [TABLETOP-S6-CLOSEOUT.md](TABLETOP-S6-CLOSEOUT.md) and the owner packet. On this branch, the complete harness compiled under the strict build contract at tree `577cf627c` (`3121644ff578…`). | closeout record |
+| Q6 | **Pass** for cleanup under the observed out-and-back workload (section 7.11 on folds). The exact rules held in all 90 judged cycles of B, C and B2. Every summon held at least 21.7 s of lifetime when moved, and no captured owned object or unit outlived its despawn. Each counted type's growth is inside its limit. | as Q5 |
+| Q7 | Pending here: run on the final composition of both Sprint 6 PRs and recorded in the closeout PR ([#265](https://github.com/howardreith/KingmakerGunslingerAndOtherTabletopRules/pull/265)) and its owner packet. On this branch, the complete harness compiled under the strict build contract at tree `577cf627c` (`3121644ff578…`). | #265 |
 | Q8 | **Pass** for all 9 first-round, 10 second-round and 3 third-round sessions, failed attempts included. Every copy was removed. | this section and 6.1 |
 
 #### Summon lifecycle (Q3, Q4), second round
@@ -747,15 +747,17 @@ mean over three fresh processes; in each launch, a timing figure is the mean of 
 | First-motion median (ms) | 409.1 | **402.3** | 416.0 | 471.9 | yes | pass |
 | First-motion median (frames) | 52.44 | **52.33** | 53.44 | 63.11 | yes | pass |
 
-Frame rate over the route windows (reported, not judged): B 133.3–134.0, C 132.3–134.1, B2 134.2–135.1 fps.
+Frame rate implied by each launch's moving-frame median (1000 / median; reported, not judged): B 133.3–134.0, C 132.3–134.1, B2 134.2–135.1 fps.
 
 **Reading the timing figures:**
-- The candidate's moving-frame median is 0.05 ms above B and 0.10 ms above B2, about 1 percent of a 7.5 ms
-  frame. That is at the metric's 0.1 ms floor and inside its limit, 0.05 ms below it.
-- The p95, idle and first-motion figures show no candidate excess beyond the spread between the two
-  baseline sessions.
-- The result therefore bounds the trail's cost for a moving group of eight Salamanders at this resolution to
-  about 0.1 ms per frame. It does not show the cost to be zero.
+- The candidate's moving-frame median was 0.045 ms above B and 0.097 ms above B2, about 1 percent of a
+  7.5 ms frame. The pre-registered rule accepts the candidate up to B + 0.1 ms (the metric's floor), and it
+  was 0.055 ms inside that limit.
+- That limit is an acceptance tolerance, not a measured bound on the trail's cost. Under the same rules a
+  candidate could sit up to about 0.2 ms above B2. The result shows a small observed difference for a moving
+  group of eight Salamanders at this resolution, not a zero cost.
+- The candidate's p95 was 9.195 ms, 0.015 ms above B and 0.215 ms above B2, against an 11.096 ms limit.
+  Its idle median and first motion were at or below both baselines.
 
 | Growth, census after cycle 1 → after cycle 9 (per launch) | B | **C** | B2 | Limit | Verdict |
 |---|---|---|---|---|---|
@@ -768,11 +770,14 @@ Frame rate over the route windows (reported, not judged): B 133.3–134.0, C 132
 
 **Reading the accumulation figures:**
 - Product-owned objects and units: none outlived a despawn in any build.
-- GameObject, Mesh, Material, Texture2D and AnimationClip: the candidate's growth matches the baselines' to
-  within one material and two GameObjects, so this growth is the engine's own.
-- Managed heap: the candidate grew less on average (5.68 MiB) than B (5.79 MiB) and B2
-  (5.86 MiB). The first round's managed-heap residual, a candidate mean about 0.76 MiB above the
-  baseline under the defective workload, does not reproduce under the corrected one.
+- GameObject, Mesh, Material, Texture2D and AnimationClip: the candidate's net growth was within B's
+  observed range, and within one material and two GameObjects of B2 launch for launch. These are net counts,
+  which could hide offsetting changes. The cleanup result rests on the captured-object identity check (zero
+  survivors), not on the counts.
+- Managed heap: the candidate grew 5.68 MiB on average, against 5.79 MiB for B and 5.86 MiB for B2. The
+  first round's candidate grew about 0.76 MiB more than its baseline, but under a different, defective cycle
+  workload. Under the revised workload the candidate's relative growth was lower, so that tendency was not
+  observed again.
 
 **Trail health on C:** in every launch every trail driver was still running at the end of the route, with
 its last application one frame old. Gait frames ran 3991–4239 per launch, and each Salamander's peak
@@ -799,11 +804,56 @@ On the bytes players received, v0.0.203 qualifies against the pre-registered mat
 - identity, release smoke and lab restoration pass;
 - the summon lifecycle through save, fresh-process load and expiry passes, on the floor loader alone and on
   the newest loader beside the providers that touch summons;
-- the new Salamander presentation costs at most about 0.1 ms per frame for a moving group of eight, and
-  accumulates nothing across repeated summon and despawn.
+- for a moving group of eight Salamanders, the candidate's frame times stayed inside the pre-registered
+  limits. Its moving-frame median was 0.05–0.10 ms above the two baseline runs. No captured product object
+  or unit outlived a despawn across repeated summon and despawn under the observed workload.
 
 No reproducible product regression was found, so no product change was made. Every correction in this record
 is to the harness, the analyzer or the procedure.
+
+### 7.11 Final review (after the results)
+
+An independent read-only review of the finished PR at `be31ab445` replayed the committed round-three judgement
+exactly (`pass`) and recomputed the thresholds exactly. It confirmed:
+- the session identities, durations and verdicts, and the lifecycle, command, heap and trail figures;
+- the 22 session summaries against their cleanup receipts, and the nine round-three player logs;
+- that `6b03fd9d2` was committed at 02:09:22 UTC, 18 s before the candidate's session id;
+- that B, C and B2 loaded the same harness DLL, and that the harness diff after `c953ea2e6` is confined to the
+  cost probe.
+
+Its findings, and how each was resolved:
+
+1. **Overclaimed reading.** Section 7.10 had turned the acceptance tolerance into a measured bound on the
+   trail's cost, and read the net growth counts and the heap comparison too strongly. The text above now
+   reports the observed differences, the limits and the captured-object result.
+2. **Frame caps not matched.** The analyzer compared display and camera, but not the frame caps the probe lifts.
+   It now requires `vSyncCount` and `targetFrameRate` to be equal at each route's start and end and across
+   every launch of B, C and B2 (and across baselines when thresholds are computed). Every retained launch
+   records vSync 0 and target −1 at both points.
+   - **Disclosed limit:** the probe records resolution at the route's endpoints. It checks the camera on every
+     sampled frame, but not the screen size. A temporary resize that reversed before the end of a window would
+     not be detected. All nine launches recorded 1280×720 at both endpoints, and their frame times sit within
+     about 1 percent of one another.
+3. **Analyzer trusted the probe's workload verdict and an incomplete threshold schema.** The analyzer now
+   re-checks, from the recorded lifetimes, that every cycle had three finite lifetimes of at least 17 s when
+   moved; a cycle that did not is an exact-rule failure. It also refuses thresholds that do not carry every
+   timing and growth rule with finite numbers.
+4. **Folds are rare in the cycle workload.** The out-and-back gates movement and presence, not trail activity.
+   Of the candidate's 90 cycle summons, one recorded a fold. On the timed route, 6 of 24 candidate Salamanders
+   folded (12 folds in all). Q6 therefore establishes cleanup under the observed out-and-back workload. It
+   makes no claim about cleanup after repeated folds.
+
+The hardened analyzer was re-run on the committed round-three inputs. The thresholds' rules, limits and run
+ids are unchanged, and the judgement is again `pass`, with identical timing and growth figures and the
+workload floor met in every launch (minimum 21.70 s). The committed
+[round3-cost-judgement.json](evidence/tabletop-followup-s6/round3-cost-judgement.json) is the hardened analyzer's output. The adversarial replay
+([analyzer_replay.py](evidence/tabletop-followup-s6/analyzer_replay.py)) adds four cases, each refused:
+- changed frame caps;
+- cycle lifetimes of 4 s;
+- a missing managed-heap rule;
+- an infinite managed-heap limit.
+
+These changes were made after the results and can only add refusals. None loosens a rule.
 
 ## Pre-registration
 
@@ -812,4 +862,4 @@ for Q5 and Q6 were added after its baseline and before its performance candidate
 Section 7 was committed after the review and before any second-round session; the second round's numeric
 thresholds follow its baseline and precede its candidate in the same way. Section 7.8 was committed after the voided
 second-round candidate and before any further session; its new thresholds again follow their baseline and precede
-the candidate. Section 7.10 was written after every session had finished.
+the candidate. Sections 7.10 and 7.11 were written after every session had finished; 7.11 records the final review and the analyzer hardening it prompted.
