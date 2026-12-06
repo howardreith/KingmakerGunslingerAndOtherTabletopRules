@@ -2,15 +2,18 @@
  "exact": {
   "B": {
    "allExactRulesHeld": true,
-   "minimumLifetimeAtMove": 21.7
+   "minimumLifetimeAtMove": 21.7,
+   "workloadMet": true
   },
   "B2": {
    "allExactRulesHeld": true,
-   "minimumLifetimeAtMove": 21.74
+   "minimumLifetimeAtMove": 21.74,
+   "workloadMet": true
   },
   "C": {
    "allExactRulesHeld": true,
-   "minimumLifetimeAtMove": 21.74
+   "minimumLifetimeAtMove": 21.74,
+   "workloadMet": true
   }
  },
  "growth": {
@@ -74,6 +77,10 @@
   "B": [
    {
     "cameraUnmatched": false,
+    "caps": [
+     0,
+     -1
+    ],
     "complete": true,
     "cyclesPassed": true,
     "display": [
@@ -174,10 +181,15 @@
      4,
      4,
      4
-    ]
+    ],
+    "workloadMet": true
    },
    {
     "cameraUnmatched": false,
+    "caps": [
+     0,
+     -1
+    ],
     "complete": true,
     "cyclesPassed": true,
     "display": [
@@ -278,10 +290,15 @@
      4,
      4,
      4
-    ]
+    ],
+    "workloadMet": true
    },
    {
     "cameraUnmatched": false,
+    "caps": [
+     0,
+     -1
+    ],
     "complete": true,
     "cyclesPassed": true,
     "display": [
@@ -382,12 +399,17 @@
      4,
      4,
      4
-    ]
+    ],
+    "workloadMet": true
    }
   ],
   "B2": [
    {
     "cameraUnmatched": false,
+    "caps": [
+     0,
+     -1
+    ],
     "complete": true,
     "cyclesPassed": true,
     "display": [
@@ -488,10 +510,15 @@
      4,
      4,
      4
-    ]
+    ],
+    "workloadMet": true
    },
    {
     "cameraUnmatched": false,
+    "caps": [
+     0,
+     -1
+    ],
     "complete": true,
     "cyclesPassed": true,
     "display": [
@@ -592,10 +619,15 @@
      4,
      4,
      4
-    ]
+    ],
+    "workloadMet": true
    },
    {
     "cameraUnmatched": false,
+    "caps": [
+     0,
+     -1
+    ],
     "complete": true,
     "cyclesPassed": true,
     "display": [
@@ -696,12 +728,17 @@
      4,
      4,
      4
-    ]
+    ],
+    "workloadMet": true
    }
   ],
   "C": [
    {
     "cameraUnmatched": false,
+    "caps": [
+     0,
+     -1
+    ],
     "complete": true,
     "cyclesPassed": true,
     "display": [
@@ -842,10 +879,15 @@
      4,
      4,
      4
-    ]
+    ],
+    "workloadMet": true
    },
    {
     "cameraUnmatched": false,
+    "caps": [
+     0,
+     -1
+    ],
     "complete": true,
     "cyclesPassed": true,
     "display": [
@@ -986,10 +1028,15 @@
      4,
      4,
      4
-    ]
+    ],
+    "workloadMet": true
    },
    {
     "cameraUnmatched": false,
+    "caps": [
+     0,
+     -1
+    ],
     "complete": true,
     "cyclesPassed": true,
     "display": [
@@ -1130,7 +1177,8 @@
      4,
      4,
      4
-    ]
+    ],
+    "workloadMet": true
    }
   ]
  },

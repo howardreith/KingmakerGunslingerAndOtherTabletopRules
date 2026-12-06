@@ -32,6 +32,10 @@ TIMING = [
 COUNTED = ['GameObject', 'Mesh', 'Material', 'Texture2D', 'AnimationClip']
 LAUNCHES, REPEATS, LEGS, CYCLES = 3, 3, 2, 10
 DISPLAY = ('screen', 'fullScreen', 'quality', 'cameraFov', 'cameraPosition', 'cameraEuler')
+# Frame caps the probe lifts for measurement; matched within and across launches (final-review hardening).
+CAPS = ('vSyncCount', 'targetFrameRate')
+# The probe's MinimumLifetimeAtMove (TabletopS6Probes.cs) and its cycle group size.
+MINIMUM_LIFETIME_AT_MOVE, CYCLE_GROUP = 17.0, 3
 
 
 def load(path):
@@ -88,6 +92,39 @@ def display_of(route):
     return a if a == b else None
 
 
+def caps_of(route):
+    """The frame caps (vSyncCount, targetFrameRate) as a tuple of ints, equal at the route's start and end; else None."""
+    start, end = route.get('displayAtStart'), route.get('displayAtEnd')
+    if not isinstance(start, dict) or not isinstance(end, dict):
+        return None
+    a, b = tuple(start.get(k) for k in CAPS), tuple(end.get(k) for k in CAPS)
+    if a != b or not all(isinstance(v, int) and not isinstance(v, bool) for v in a):
+        return None
+    return a
+
+
+def workload_met(cycle_rows):
+    """Every cycle recorded exactly CYCLE_GROUP finite lifetimes, each at least the probe's floor, when moved."""
+    for c in cycle_rows:
+        lifetimes = c.get('lifetimes')
+        if not isinstance(lifetimes, list) or len(lifetimes) != CYCLE_GROUP:
+            return False
+        if not all(number(v) and v >= MINIMUM_LIFETIME_AT_MOVE for v in lifetimes):
+            return False
+    return True
+
+
+def schema_complete(limits):
+    """The thresholds carry every timing and growth rule with finite numbers."""
+    timing, growth = limits.get('timing'), limits.get('growth')
+    if not isinstance(timing, dict) or not isinstance(growth, dict):
+        return False
+    if set(timing) != {name for name, _, _ in TIMING} or set(growth) != set(COUNTED + ['managed']):
+        return False
+    return (all(isinstance(r, dict) and all(number(r.get(k)) for k in ('baselineMean', 'delta', 'limit')) for r in timing.values())
+            and all(isinstance(r, dict) and number(r.get('limit')) for r in growth.values()))
+
+
 def trail_flag(route):
     """True or False from the route's trail record; None when the record or its flag is missing or not a boolean."""
     trail = route.get('trail')
@@ -118,6 +155,9 @@ def per_launch(extracted):
         row['display'] = display_of(route)
         if row['display'] is None:
             row['problems'].append('display or camera settings missing, malformed or changed within the launch')
+        row['caps'] = caps_of(route)
+        if row['caps'] is None:
+            row['problems'].append('frame caps missing, malformed or changed within the launch')
         row['trailBuild'] = trail_flag(route)
         if row['trailBuild'] is None:
             row['problems'].append('the trail record or its trailBuild flag is missing or malformed')
@@ -137,13 +177,14 @@ def per_launch(extracted):
         row['ownedNamesAfterDespawn'] = [sum(c['salamanderOwned'].values()) for c in census]
         row['survivingObjects'] = [c['identity']['survivingObjects'] for c in cycle_rows]
         row['survivingUnits'] = [c['identity']['survivingUnits'] for c in cycle_rows]
-        row['minimumLifetimeAtMove'] = min(min(v for v in c['lifetimes']) for c in cycle_rows)
+        row['workloadMet'] = workload_met(cycle_rows)
+        row['minimumLifetimeAtMove'] = min(min(v for v in c['lifetimes'] if number(v)) for c in cycle_rows) if row['workloadMet'] else None
         row['units'] = [c['units'] for c in census]
         row['growth'] = {t: census[9]['byType'].get(t, 0) - census[1]['byType'].get(t, 0) for t in COUNTED}
         row['managedGrowth'] = census[9]['managedBytes'] - census[1]['managedBytes']
         row['fps'] = 1000.0 / row['movingMedianMs'] if row['movingMedianMs'] else None
         row['trail'] = route.get('trail')
-        row['exact'] = (row['routePassed'] and row['cyclesPassed'] and all(v == 0 for v in row['ownedNamesAfterDespawn'])
+        row['exact'] = (row['routePassed'] and row['cyclesPassed'] and row['workloadMet'] and all(v == 0 for v in row['ownedNamesAfterDespawn'])
                         and all(v == 0 for v in row['survivingObjects']) and all(v == 0 for v in row['survivingUnits']))
     return rows
 
@@ -174,6 +215,8 @@ def thresholds(out, *baselines):
         issues.append('baseline launches ran under different display settings: %s' % sorted(map(str, displays)))
     if any(r.get('trailBuild') is not False for r in rows if not r['problems']):
         issues.append('a baseline launch is not a build without the trail (trailBuild must be false)')
+    if len({r.get('caps') for r in rows}) != 1:
+        issues.append('baseline launches ran under different frame caps')
     result = {'baselineFiles': [os.path.basename(p) for p in baselines], 'baselineLaunches': rows, 'issues': issues,
               'baselineRunIds': run_ids, 'pooled': len(sets) > 1, 'timing': {}, 'growth': {}}
     if issues:
@@ -208,6 +251,8 @@ def judge(threshold_path, cost_b, cost_c, cost_b2, out):
     issues = verdict['issues']
     if not limits.get('usable'):
         issues.append('the thresholds are not usable (incomplete, failed, unmatched or unstable without pooling)')
+    elif not schema_complete(limits):
+        issues.append('the thresholds do not carry every timing and growth rule with finite numbers')
     recorded = {label: failures(rows, label) for label, rows in sets.items()}
     verdict['probeFailures'] = recorded
     unmatched = ['%s %s: camera unmatched' % (label, r['path']) for label, rows in sets.items() for r in rows if r.get('cameraUnmatched')]
@@ -243,6 +288,9 @@ def judge(threshold_path, cost_b, cost_c, cost_b2, out):
         displays.add(canon(limits['display']))
     if len(displays) != 1:
         issues.append('the sets ran under different display settings: %s' % sorted(map(str, displays)))
+    caps = {r.get('caps') for rows in sets.values() for r in rows}
+    if len(caps) != 1:
+        issues.append('the sets ran under different frame caps: %s' % sorted(map(str, caps)))
     if issues:
         verdict['outcome'] = 'invalid'
         write(out, verdict)
@@ -250,7 +298,9 @@ def judge(threshold_path, cost_b, cost_c, cost_b2, out):
     exact_ok = True
     for label, rows in sets.items():
         ok = all(r['exact'] for r in rows)
-        verdict['exact'][label] = {'allExactRulesHeld': ok, 'minimumLifetimeAtMove': min(r['minimumLifetimeAtMove'] for r in rows)}
+        floors = [r['minimumLifetimeAtMove'] for r in rows if r['minimumLifetimeAtMove'] is not None]
+        verdict['exact'][label] = {'allExactRulesHeld': ok, 'workloadMet': all(r['workloadMet'] for r in rows),
+                                   'minimumLifetimeAtMove': min(floors) if floors else None}
         exact_ok = exact_ok and ok
     limits_ok, drift_ok = True, True
     for name, _, _ in TIMING:

@@ -45,6 +45,15 @@ def mut(ext, f):
         f(r)
     return ext
 
+def cyc(ext, f):
+    ext = copy.deepcopy(ext)
+    for launch in ext['launches']:
+        for p in launch['probes'].values():
+            if p.get('mode') == 'cycles':
+                for c in p['cycles']:
+                    f(c)
+    return ext
+
 def first(ext, f):
     ext = copy.deepcopy(ext)
     f(next(routes(ext)))
@@ -68,6 +77,10 @@ cases = [
     ('C camera change plus probe failure', g['cost2-b-a4'], g['cost2-b-extra'], first(g['cost2-c'], lambda r: (r.__setitem__('cameraChanges', ['leg: 3 frame(s) differed']), r.__setitem__('problems', ['route: a command did not finish']))), g['cost2-b2'], None),
     ('B2 camera change plus probe failure', g['cost2-b-a4'], g['cost2-b-extra'], g['cost2-c'], first(g['cost2-b2'], lambda r: (r.__setitem__('cameraChanges', ['leg: 3 frame(s) differed']), r.__setitem__('problems', ['route: a command did not finish']))), None),
     ('C probe failure alone (expect fail)', g['cost2-b-a4'], g['cost2-b-extra'], first(g['cost2-c'], lambda r: r.__setitem__('problems', ['route: a command did not finish'])), g['cost2-b2'], None),
+    ('C frame caps changed (vSync 1, target 90)', g['cost2-b-a4'], g['cost2-b-extra'], mut(g['cost2-c'], lambda r: [r[d].update(vSyncCount=1, targetFrameRate=90) for d in ('displayAtStart', 'displayAtEnd')]), g['cost2-b2'], None),
+    ('C cycle lifetimes all 4 s', g['cost2-b-a4'], g['cost2-b-extra'], cyc(g['cost2-c'], lambda c: c.__setitem__('lifetimes', [4.0, 4.0, 4.0])), g['cost2-b2'], None),
+    ('thresholds managed rule removed', g['cost2-b-a4'], g['cost2-b-extra'], g['cost2-c'], g['cost2-b2'], lambda t: t['growth'].pop('managed')),
+    ('thresholds managed limit infinite', g['cost2-b-a4'], g['cost2-b-extra'], g['cost2-c'], g['cost2-b2'], lambda t: t['growth']['managed'].__setitem__('limit', float('inf'))),
     ('real unmodified round two', base['cost2-b-a4'], base['cost2-b-extra'], base['cost2-c'], base['cost2-b2'], None),
 ]
 for i, (name, b, x, c, b2, mt) in enumerate(cases):
