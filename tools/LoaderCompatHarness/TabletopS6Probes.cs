@@ -814,12 +814,18 @@ namespace KmgLoaderCompatHarness
             float fixedFov = view.fieldOfView;
             Vector3 fixedPosition = view.transform.position;
             Quaternion fixedRotation = view.transform.rotation;
+            // Every sampled frame is checked against the fixed camera (field of view, position, rotation, guard held); a window
+            // with any differing frame is recorded. A camera change is unmatched evidence, not a product failure: it is
+            // recorded apart from the probe's problems, and the analyzer refuses the launch as invalid.
             var cameraChanges = new List<string>();
+            int driftFrames = 0;
+            Func<bool> cameraMoved = () => !fix.Value || view.fieldOfView != fixedFov || view.transform.position != fixedPosition || view.transform.rotation != fixedRotation;
             Action<string> checkCamera = window =>
             {
-                if (!fix.Value || Mathf.Abs(view.fieldOfView - fixedFov) > 0.01f || Vector3.Distance(view.transform.position, fixedPosition) > 0.01f ||
-                    Quaternion.Angle(view.transform.rotation, fixedRotation) > 0.05f)
-                    cameraChanges.Add(window + ": fov " + Math.Round(view.fieldOfView, 2) + ", moved " + Math.Round(Vector3.Distance(view.transform.position, fixedPosition), 3) + " m");
+                if (driftFrames > 0)
+                    cameraChanges.Add(window + ": " + driftFrames + " frame(s) differed; now fov " + Math.Round(view.fieldOfView, 2) + ", moved " +
+                        Math.Round(Vector3.Distance(view.transform.position, fixedPosition), 3) + " m, guard " + fix.Value);
+                driftFrames = 0;
             };
 
             // Raw samples go into preallocated buffers during the timed windows and are summarized only after the last one.
@@ -851,6 +857,7 @@ namespace KmgLoaderCompatHarness
                 while (Time.realtimeSinceStartup < idleUntil)
                 {
                     yield return null;
+                    if (cameraMoved()) driftFrames++;
                     if (first) { first = false; continue; }
                     if (idleCounts[r] < idle.Length) idle[idleCounts[r]++] = Time.unscaledDeltaTime * 1000.0;
                 }
@@ -878,6 +885,7 @@ namespace KmgLoaderCompatHarness
                     {
                         yield return null;
                         frames++;
+                        if (cameraMoved()) driftFrames++;
                         if (windowOpen && movingCounts[r] < moving.Length) { moving[movingCounts[r]++] = Time.unscaledDeltaTime * 1000.0; legSamples++; }
                         unfinished = 0;
                         for (int i = 0; i < units.Count; i++)
@@ -907,7 +915,6 @@ namespace KmgLoaderCompatHarness
             }
             result["displayAtEnd"] = Display();
             result["cameraChanges"] = new JArray(cameraChanges.Cast<object>().ToArray());
-            foreach (string change in cameraChanges) problems.Add("route: the fixed camera changed during " + change);
             RestoreNow("frame caps");
             RestoreNow("resolution");
             RestoreNow("camera zoom");

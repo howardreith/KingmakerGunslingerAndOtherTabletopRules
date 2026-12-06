@@ -1,0 +1,58 @@
+{
+ "cost3-b": {
+  "cycleMovement": {
+   "Interrupt": 6,
+   "Success": 174
+  },
+  "formation": {
+   "Interrupt": 15,
+   "Success": 9
+  },
+  "formationAttemptsPerLaunch": [
+   1,
+   1,
+   1
+  ],
+  "legs": {
+   "Interrupt": 12,
+   "Success": 132
+  }
+ },
+ "cost3-b2": {
+  "cycleMovement": {
+   "Success": 180
+  },
+  "formation": {
+   "Interrupt": 21,
+   "Success": 4
+  },
+  "formationAttemptsPerLaunch": [
+   2,
+   1,
+   1
+  ],
+  "legs": {
+   "Interrupt": 15,
+   "Success": 129
+  }
+ },
+ "cost3-c": {
+  "cycleMovement": {
+   "Interrupt": 2,
+   "Success": 178
+  },
+  "formation": {
+   "Interrupt": 16,
+   "Success": 8
+  },
+  "formationAttemptsPerLaunch": [
+   1,
+   1,
+   1
+  ],
+  "legs": {
+   "Interrupt": 11,
+   "Success": 133
+  }
+ }
+}
