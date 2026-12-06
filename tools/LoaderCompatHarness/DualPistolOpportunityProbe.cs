@@ -128,6 +128,11 @@ namespace KmgLoaderCompatHarness
                     var empty = actor.Body.HandsEquipmentSets[next];
                     empty.PrimaryHand.RemoveItem(false);
                     empty.SecondaryHand.RemoveItem(false);
+                    // Let the hands view enter combat, as a player's switch mid-fight would find it.
+                    yield return GameSeconds(0.6);
+                    row["actorViewInCombat"] = actor.View.HandsEquipment.InCombat;
+                    row["actorEngagedBeforeSwitch"] = actor.CombatState.IsEngaged;
+                    hostile.CombatState.AttackOfOpportunityCount = hostile.Descriptor.Stats.AttackOfOpportunityCount.ModifiedValue;
                     row["fromSetIndex"] = actor.Body.CurrentHandEquipmentSetIndex;
                     actor.Body.CurrentHandEquipmentSetIndex = next;
                     yield return GameSeconds(4.0);

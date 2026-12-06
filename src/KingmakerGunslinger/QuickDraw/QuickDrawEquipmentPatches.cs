@@ -49,6 +49,7 @@ namespace KingmakerGunslinger.QuickDraw
             internal UnitDescriptor Unit;
             internal bool Free;
             internal bool Counted;
+            internal bool Provoked;
             internal ItemEntity[] Stowed;
         }
 
@@ -136,7 +137,13 @@ namespace KingmakerGunslinger.QuickDraw
 
         private static void AfterSetIndex(PendingSet __state)
         {
+            PendingSet applied = _pending;
             _pending = __state;
+            // A switch made by this setter call: provoke for the pistols it stowed if no hands view did already.
+            if (applied == null || ReferenceEquals(applied, __state) || applied.Provoked || applied.Unit == null) return;
+            applied.Provoked = true;
+            try { ProvokeStowedPistols(applied.Unit.Unit, applied.Stowed); }
+            catch (Exception exception) { Failure("quick-draw.stow-provocation-failed", exception); }
         }
 
         private static bool InCombatActive(UnitViewHandsEquipment view)
@@ -148,9 +155,16 @@ namespace KingmakerGunslinger.QuickDraw
         private static bool BeforeSetChanged(UnitViewHandsEquipment __instance)
         {
             PendingSet pending = _pending;
-            if (pending == null || !InCombatActive(__instance) ||
+            if (pending == null || __instance == null || __instance.IsDollRoom || __instance.Owner == null ||
                 !ReferenceEquals(__instance.Owner.Descriptor, pending.Unit)) return true;
-            if (!pending.Counted) ProvokeStowedPistols(__instance.Owner, pending.Stowed);
+            // Provocation follows the unit's combat and engagement (checked by the provoker), not the hands view's
+            // animation state; the cost decision below keeps the native in-combat gate.
+            if (!pending.Provoked)
+            {
+                pending.Provoked = true;
+                ProvokeStowedPistols(__instance.Owner, pending.Stowed);
+            }
+            if (!InCombatActive(__instance)) return true;
             Count(pending);
             if (!pending.Free) return true;
             InterruptRunningStandard(__instance);
@@ -170,12 +184,16 @@ namespace KingmakerGunslinger.QuickDraw
         {
             try
             {
-                if (slot == null || !slot.Active || !InCombatActive(__instance) ||
-                    GetSlotData.Invoke(__instance, new object[] { slot }) == null) return true;
+                if (slot == null || !slot.Active || __instance == null || __instance.IsDollRoom || __instance.Owner == null)
+                    return true;
                 UnitDescriptor unit = __instance.Owner.Descriptor;
                 PendingSet pending = _pending;
+                bool partOfSwitch = pending != null && ReferenceEquals(pending.Unit, unit);
+                if (!partOfSwitch && !ReferenceEquals(previousItem, slot.MaybeItem))
+                    ProvokeStowedPistols(__instance.Owner, new[] { previousItem });
+                if (!InCombatActive(__instance) || GetSlotData.Invoke(__instance, new object[] { slot }) == null) return true;
                 bool free;
-                if (pending != null && ReferenceEquals(pending.Unit, unit))
+                if (partOfSwitch)
                 {
                     // Part of a set switch: the switch's own decision covers both hands.
                     free = pending.Free;
@@ -183,8 +201,6 @@ namespace KingmakerGunslinger.QuickDraw
                 else
                 {
                     free = FreeFor(unit, new[] { previousItem }, new[] { slot.MaybeItem });
-                    if (!ReferenceEquals(previousItem, slot.MaybeItem))
-                        ProvokeStowedPistols(__instance.Owner, new[] { previousItem });
                     if (free) Interlocked.Increment(ref _freeSlotChanges);
                     else Interlocked.Increment(ref _chargedChanges);
                     Log("quick-draw.slot-change", "free=" + free + ";stowed=" + QuickDrawRuntime.Classify(previousItem) +
