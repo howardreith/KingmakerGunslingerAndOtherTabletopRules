@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using System.Linq;
 using Kingmaker;
 using Kingmaker.Blueprints;
+using Kingmaker.Blueprints.Items.Armors;
+using Kingmaker.Blueprints.Items.Shields;
 using Kingmaker.Blueprints.Items.Weapons;
 using Kingmaker.EntitySystem.Entities;
 using Kingmaker.Enums;
@@ -36,11 +38,73 @@ namespace KmgLoaderCompatHarness
                 foreach (object w in RegressionShot("native-light-crossbow", ResourcesLibrary.TryGetBlueprint<BlueprintItemWeapon>(NativeLightCrossbowGuid), null, false, from, to, rows)) yield return w;
                 var sword = ResourcesLibrary.TryGetBlueprint<BlueprintItemWeapon>(NativeShortswordItem);
                 foreach (object w in RegressionShot("melee-two-shortswords", sword, sword, false, from, from + (to - from).normalized * 1.3f, rows)) yield return w;
+                rows["single-pistol-reload-hands"] = SinglePistolReloadHands(from);
             }
             finally
             {
                 Restore(silenced);
             }
+        }
+
+        /// <summary>
+        /// A single empty pistol with the other hand empty, holding a native buckler, a native heavy shield, or a native
+        /// shortsword: the free-hand reload rule applied to one-handed firearms. Shields are chosen at run time by their
+        /// native proficiency group and recorded by name and GUID.
+        /// </summary>
+        private JObject SinglePistolReloadHands(Vector3 from)
+        {
+            var result = new JObject();
+            BlueprintItemShield buckler = null, heavy = null;
+            foreach (BlueprintItemShield shield in ResourcesLibrary.GetBlueprints<BlueprintItemShield>().OrderBy(b => b.AssetGuid, StringComparer.Ordinal))
+            {
+                var group = shield.ArmorComponent == null || shield.ArmorComponent.Type == null ? (ArmorProficiencyGroup?)null : shield.ArmorComponent.Type.ProficiencyGroup;
+                if (buckler == null && group == ArmorProficiencyGroup.Buckler) buckler = shield;
+                if (heavy == null && group == ArmorProficiencyGroup.HeavyShield) heavy = shield;
+            }
+            var offHands = new List<KeyValuePair<string, Kingmaker.Blueprints.Items.BlueprintItem>>
+            {
+                new KeyValuePair<string, Kingmaker.Blueprints.Items.BlueprintItem>("empty", null),
+                new KeyValuePair<string, Kingmaker.Blueprints.Items.BlueprintItem>("buckler", buckler),
+                new KeyValuePair<string, Kingmaker.Blueprints.Items.BlueprintItem>("heavy-shield", heavy),
+                new KeyValuePair<string, Kingmaker.Blueprints.Items.BlueprintItem>("shortsword", ResourcesLibrary.TryGetBlueprint<BlueprintItemWeapon>(NativeShortswordItem))
+            };
+            foreach (var entry in offHands)
+            {
+                UnitEntityData actor = Gunslinger("ReloadHandsWitness", from, 1, 20);
+                actor.IsBrainActive = false;
+                ItemEntityWeapon pistol = Equip(actor, Firearm("Pistol"));
+                ItemEntity off = null;
+                if (entry.Value != null)
+                {
+                    off = entry.Value.CreateEntity();
+                    actor.Body.SecondaryHand.InsertItem(off);
+                }
+                SetRounds(pistol, false);
+                object ammunition = ProductStatic(Bootstrap, "BasicAmmunition");
+                var inventory = Game.Instance.Player.Inventory;
+                var powder = (Kingmaker.Blueprints.Items.BlueprintItem)Member(ammunition, "BlackPowder");
+                var ball = (Kingmaker.Blueprints.Items.BlueprintItem)Member(ammunition, "LeadBall");
+                int powderBefore = inventory.Count(powder), ballBefore = inventory.Count(ball);
+                inventory.Add(powder, 1);
+                inventory.Add(ball, 1);
+                try
+                {
+                    JObject row = EvaluateReload(actor);
+                    row["offHandItem"] = off == null ? null : off.Blueprint.name;
+                    row["offHandGuid"] = off == null ? null : off.Blueprint.AssetGuid;
+                    row["offHandHeld"] = actor.Body.SecondaryHand.MaybeItem != null;
+                    result[entry.Key] = row;
+                }
+                finally
+                {
+                    inventory.Remove(powder, inventory.Count(powder) - powderBefore);
+                    inventory.Remove(ball, inventory.Count(ball) - ballBefore);
+                }
+                observer.Units.Remove(actor);
+                RemoveWitness(actor);
+                spawned.Remove(actor);
+            }
+            return result;
         }
 
         private IEnumerable<object> RegressionShot(string name, BlueprintItemWeapon primaryBlueprint, BlueprintItemWeapon secondaryBlueprint,

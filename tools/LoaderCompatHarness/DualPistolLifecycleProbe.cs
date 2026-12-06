@@ -82,7 +82,7 @@ namespace KmgLoaderCompatHarness
             {
                 SetState(primary, StateOf(item.PrimaryRounds, item.PrimaryCondition));
                 SetState(secondary, StateOf(item.SecondaryRounds, item.SecondaryCondition));
-                if (item.KillAfterFirst) target.Descriptor.Stats.HitPoints.BaseValue = 1;
+                if (item.KillAfterFirst) target.Descriptor.State.Immortality.Release();
                 row["before"] = new JObject { ["primary"] = FullState(primary), ["secondary"] = FullState(secondary) };
                 if (item.Stunned) actor.Descriptor.State.AddCondition(UnitCondition.Stunned);
                 yield return GameSeconds(0.3);
@@ -103,6 +103,13 @@ namespace KmgLoaderCompatHarness
                         CancelNatural();
                         if (item.CancelAfterFirst) actor.Commands.InterruptAll(true);
                         if (item.RemoveOffHandAfterFirst) actor.Body.SecondaryHand.RemoveItem(false);
+                        if (item.KillAfterFirst)
+                        {
+                            // Lethal damage beyond the witness buffer; the native life controller resolves the death.
+                            target.Descriptor.Damage = target.Descriptor.Stats.HitPoints.ModifiedValue +
+                                target.Descriptor.Stats.Constitution.ModifiedValue + 100;
+                            row["lethalDamageApplied"] = target.Descriptor.Damage;
+                        }
                     }
                     return command.IsFinished || Now() > started + 10d;
                 }, 60);
