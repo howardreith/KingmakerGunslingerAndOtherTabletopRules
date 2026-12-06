@@ -26,7 +26,7 @@ no publication, no new package, no live deployment.
 |---|---|
 | Released bytes qualified | `v0.0.203` → `a2f332b9e11af7ae9b951cf4cf11ac13a15be31d`; `KingmakerGunslinger-0.0.203-tabletop-followup-s5.zip` SHA-256 `159de9a0152828db0dfbf0b8adbba410116afa927e982b4df674c6d1ba4372bd`; DLL `5a393c764300a6100f36ef09b4224817435355c2dd24dc87f78449616176d32d`, MVID `36e3b5f3-3125-478b-8169-4ddba686b227` |
 | Later master commits | None (`origin/master` = tag commit throughout) |
-| PR 1, qualification | [#264](https://github.com/howardreith/KingmakerGunslingerAndOtherTabletopRules/pull/264), branch `codex/tabletop-followup-s6-qualification`, head `a7b69a13547db2a5f9c427042f71bc61f284273b` |
+| PR 1, qualification | [#264](https://github.com/howardreith/KingmakerGunslingerAndOtherTabletopRules/pull/264), branch `codex/tabletop-followup-s6-qualification`, head `fbe448711a7f9a0345bdda5b93eae59e36d7a05d` |
 | PR 2, closeout (stacked on PR 1) | PR2_LINK, branch `codex/tabletop-followup-s6-closeout`, head PR2_HEAD |
 | Final composition verified | PR2_HEAD (PR 2 contains PR 1 by merge) |
 
