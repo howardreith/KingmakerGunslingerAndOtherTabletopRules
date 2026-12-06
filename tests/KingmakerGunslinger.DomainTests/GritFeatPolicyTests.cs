@@ -56,6 +56,10 @@ namespace KingmakerGunslinger.DomainTests
                 "A sound pistol takes nothing.");
             Assertions.Equal(0, FirearmBrokenConditionPolicy.AttackAndDamagePenalty(FirearmCondition.Broken, false),
                 "Other firearm families keep their existing behavior.");
+            Assertions.Equal(20, FirearmBrokenConditionPolicy.CriticalEdge(true, 19), "A broken pistol threatens only on 20.");
+            Assertions.Equal(19, FirearmBrokenConditionPolicy.CriticalEdge(false, 19), "A sound pistol keeps its range.");
+            Assertions.Equal(2, FirearmBrokenConditionPolicy.CriticalMultiplier(true, 4), "A broken pistol crits at x2.");
+            Assertions.Equal(4, FirearmBrokenConditionPolicy.CriticalMultiplier(false, 4), "A sound pistol keeps x4.");
         }
     }
 }
