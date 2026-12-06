@@ -307,8 +307,11 @@ namespace KmgLoaderCompatHarness
         private int pausesLifted;
         private int unitIndex;
 
+        private readonly string evidenceDirectory;
+
         public DeedLifecycleProbe(string directory, string label, string script, Dictionary<string, string> ids) : base(directory, label)
         {
+            evidenceDirectory = directory;
             this.script = script;
             this.ids = ids ?? new Dictionary<string, string>();
         }
@@ -349,6 +352,9 @@ namespace KmgLoaderCompatHarness
                     case "dualPistolProduction": routine = DualPistolProduction(); break;
                     case "dualPistolQuickDraw": routine = DualPistolQuickDraw(); break;
                     case "dualPistolGritFeats": routine = DualPistolGritFeats(); break;
+                    case "dualPistolLevelUpRoute": routine = DualPistolLevelUpRoute(); break;
+                    case "dualPistolTurnBased": routine = DualPistolTurnBased(); break;
+                    case "dualPistolFootage": routine = DualPistolFootage(); break;
                     case "firearmProjectileCameraInterrupt": routine = FirearmProjectileCameraInterrupt(); break;
                     case "firearmProjectileCameraRestoreRetry": routine = FirearmProjectileCameraRestoreRetry(); break;
                     case "bleeds": routine = Bleeds(); break;

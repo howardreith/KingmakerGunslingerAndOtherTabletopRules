@@ -157,6 +157,13 @@ namespace KmgLoaderCompatHarness
                     foreach (object w in ObserveChange(actor, () => actor.Body.CurrentHandEquipmentSetIndex = 0, row, "setSwitchDrawBothPistols")) yield return w;
                     foreach (object w in ObserveChange(actor, () => actor.Body.SecondaryHand.RemoveItem(false), row, "slotStowOffHandPistol")) yield return w;
                     foreach (object w in ObserveChange(actor, () => actor.Body.SecondaryHand.InsertItem(secondary), row, "slotDrawOffHandPistol")) yield return w;
+                    // A non-firearm weapon: the native heavy crossbow (two-handed) in set 2, reached from the empty set 1.
+                    var crossbow = new ItemEntityWeapon(Blueprint<Kingmaker.Blueprints.Items.Weapons.BlueprintItemWeapon>("crossbow"));
+                    actor.Body.HandsEquipmentSets[2].PrimaryHand.InsertItem(crossbow);
+                    actor.Body.CurrentHandEquipmentSetIndex = 1;
+                    yield return GameSeconds(3.2);
+                    foreach (object w in ObserveChange(actor, () => actor.Body.CurrentHandEquipmentSetIndex = 2, row, "setSwitchDrawCrossbow")) yield return w;
+                    foreach (object w in ObserveChange(actor, () => actor.Body.CurrentHandEquipmentSetIndex = 1, row, "setSwitchStowCrossbow")) yield return w;
                 }
             }
             finally

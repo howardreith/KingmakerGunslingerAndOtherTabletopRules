@@ -1,0 +1,275 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Reflection;
+using Kingmaker;
+using Kingmaker.Blueprints;
+using Kingmaker.Blueprints.Classes;
+using Kingmaker.Blueprints.Classes.Selection;
+using Kingmaker.Blueprints.Items;
+using Kingmaker.EntitySystem.Entities;
+using Kingmaker.EntitySystem.Stats;
+using Kingmaker.Enums;
+using Kingmaker.Items;
+using Kingmaker.UnitLogic;
+using Kingmaker.UnitLogic.Abilities;
+using Kingmaker.UnitLogic.Abilities.Blueprints;
+using Kingmaker.UnitLogic.ActivatableAbilities;
+using Kingmaker.UnitLogic.Class.LevelUp;
+using Kingmaker.UnitLogic.Commands;
+using Newtonsoft.Json.Linq;
+using UnityEngine;
+
+namespace KmgLoaderCompatHarness
+{
+    /// <summary>
+    /// The dual-pistol feat route through Kingmaker's own level-up controller (legitimate selections, no directly added
+    /// feats): a Gunslinger to level 8 taking Weapon Focus (Pistol), Two-Weapon Fighting, Dazzling Display, Gun Twirling
+    /// (Gunslinger bonus feat), Quick Draw, Improved Two-Weapon Fighting and Rapid Reload (Pistol); a Fighter's combat
+    /// bonus feat must not offer the grit feats; a Fighter with Amateur Gunslinger trades it for Extra Grit at
+    /// Gunslinger level 1. The built Gunslinger then makes a native dual full attack with paper cartridges.
+    /// </summary>
+    internal sealed partial class DeedLifecycleProbe
+    {
+        private const string FighterClass = "48ac8db94d5de7645906c7d0ad3bcfbd";
+        private const string TwoWeaponFightingFeat = "ac8aaf29054f5b74eb18f2af950e752d";
+        private const string ImprovedTwoWeaponFightingFeat = "9af88f3ed8a017b45a6837eab7437629";
+        private const string RapidReloadSelection = "85103137b2f54b7dacd98d51e856d8c3";
+        private const string AmateurExchangeForExtraGrit = "2508f4c369f040ba8043fe829714fc9e";
+        private const string QuickClearDeedFeatureSymbolHint = "QuickClear";
+
+        private sealed class Pick
+        {
+            internal string Selection, Feature, Param;
+            internal Pick(string selection, string feature, string param = null) { Selection = selection; Feature = feature; Param = param; }
+        }
+
+        private IEnumerator<object> DualPistolLevelUpRoute()
+        {
+            Game.Instance.IsPaused = true;
+            FindProjectileLane(out Vector3 from, out Vector3 to);
+            var gunslingerClass = Blueprint<BlueprintCharacterClass>("class");
+            var fighter = ResourcesLibrary.TryGetBlueprint<BlueprintCharacterClass>(FighterClass);
+            var silenced = SilenceOthers();
+            try
+            {
+                // Gunslinger route.
+                UnitEntityData unit = SpawnFriendly("RouteGunslinger", from);
+                SetStats(unit, 10, 19, 12, 13, 14, 10);
+                var levels = new JArray();
+                Record["gunslingerRoute"] = levels;
+                var plan = new Dictionary<int, Pick[]>
+                {
+                    { 1, new[] { new Pick(BasicFeatSelection, WeaponFocusParametrized, WeaponFocusPistolParam), new Pick(BasicFeatSelection, TwoWeaponFightingFeat) } },
+                    { 3, new[] { new Pick(BasicFeatSelection, DazzlingDisplayFeature) } },
+                    { 4, new[] { new Pick(CombatFeatSelection, GunTwirlingFeat) } },
+                    { 5, new[] { new Pick(BasicFeatSelection, FallbackQuickDraw) } },
+                    { 7, new[] { new Pick(BasicFeatSelection, ImprovedTwoWeaponFightingFeat) } },
+                    { 8, new[] { new Pick(CombatFeatSelection, RapidReloadSelection), new Pick(RapidReloadSelection, RapidReloadPistolChoice) } }
+                };
+                for (int level = 1; level <= 8; level++)
+                {
+                    var row = new JObject { ["level"] = level };
+                    levels.Add(row);
+                    if (level == 7 && !HasFeat(unit, TwoWeaponFightingFeat))
+                        plan[7] = new[] { new Pick(BasicFeatSelection, TwoWeaponFightingFeat) };
+                    LevelWith(unit, gunslingerClass, level, plan.TryGetValue(level, out Pick[] picks) ? picks : new Pick[0], row);
+                }
+                Record["gunslingerFacts"] = new JObject
+                {
+                    ["gunslingerLevel"] = unit.Descriptor.Progression.GetClassLevel(gunslingerClass),
+                    ["bab"] = unit.Descriptor.Stats.BaseAttackBonus.ModifiedValue,
+                    ["gunTwirling"] = HasFeat(unit, GunTwirlingFeat), ["quickDraw"] = HasFeat(unit, FallbackQuickDraw) || HasFeat(unit, ProviderQuickDraw),
+                    ["dazzlingDisplay"] = HasFeat(unit, DazzlingDisplayFeature), ["twoWeaponFighting"] = HasFeat(unit, TwoWeaponFightingFeat),
+                    ["improvedTwoWeaponFighting"] = HasFeat(unit, ImprovedTwoWeaponFightingFeat), ["rapidReloadPistol"] = HasFeat(unit, RapidReloadPistolChoice),
+                    ["feintAbilityGranted"] = unit.Descriptor.Abilities.GetAbility(ResourcesLibrary.TryGetBlueprint<BlueprintAbility>(GunTwirlingFeintAbility)) != null,
+                    ["grit"] = GritOf(unit)
+                };
+
+                // A Fighter's combat bonus feat does not offer grit feats.
+                UnitEntityData fighterUnit = SpawnFriendly("RouteFighter", from + Vector3.right * 2f);
+                SetStats(fighterUnit, 14, 16, 12, 10, 12, 10);
+                var fighterRow = new JObject();
+                Record["fighterCombatBonusFeat"] = fighterRow;
+                OfferCheck(fighterUnit, fighter, CombatFeatSelection, new[] { GunTwirlingFeat, ExtraGritFeat, FallbackQuickDraw }, fighterRow);
+
+                // Amateur Gunslinger fighter trades it for Extra Grit at Gunslinger level 1.
+                UnitEntityData amateur = SpawnFriendly("RouteAmateur", from + Vector3.left * 2f);
+                SetStats(amateur, 14, 16, 12, 10, 14, 10);
+                var amateurRow = new JObject();
+                Record["amateurRoute"] = amateurRow;
+                var deed = ResourcesLibrary.TryGetBlueprint<BlueprintFeatureSelection>(AmateurGunslingerFeat).AllFeatures
+                    .FirstOrDefault(f => f.name.IndexOf(QuickClearDeedFeatureSymbolHint, StringComparison.OrdinalIgnoreCase) >= 0);
+                var fighterLevel = new JObject();
+                amateurRow["fighterLevel1"] = fighterLevel;
+                LevelWith(amateur, fighter, 1, new[] { new Pick(BasicFeatSelection, AmateurGunslingerFeat),
+                    new Pick(AmateurGunslingerFeat, deed == null ? "" : deed.AssetGuid) }, fighterLevel);
+                var grit = Blueprint<BlueprintAbilityResource>("grit");
+                amateurRow["afterAmateur"] = new JObject { ["hasGrit"] = amateur.Descriptor.Resources.ContainsResource(grit),
+                    ["grit"] = GritOf(amateur), ["max"] = grit.GetMaxAmount(amateur.Descriptor), ["deed"] = deed == null ? null : deed.name,
+                    ["hasDeed"] = deed != null && amateur.Descriptor.HasFact(deed) };
+                var tradeLevel = new JObject();
+                amateurRow["gunslingerLevel1"] = tradeLevel;
+                LevelWith(amateur, gunslingerClass, 1, new[] { new Pick(AmateurExchange, AmateurExchangeForExtraGrit) }, tradeLevel, multiclass: true);
+                amateurRow["afterTrade"] = new JObject { ["extraGrit"] = HasFeat(amateur, ExtraGritFeat), ["grit"] = GritOf(amateur),
+                    ["max"] = grit.GetMaxAmount(amateur.Descriptor) };
+
+                // The built Gunslinger fires.
+                var fire = new JObject();
+                Record["builtGunslingerFullAttack"] = fire;
+                foreach (object wait in BuiltFullAttack(unit, to, fire)) yield return wait;
+
+                RemoveWitness(fighterUnit); spawned.Remove(fighterUnit);
+                RemoveWitness(amateur); spawned.Remove(amateur);
+            }
+            finally
+            {
+                Restore(silenced);
+            }
+        }
+
+        private static void SetStats(UnitEntityData unit, int str, int dex, int con, int intel, int wis, int cha)
+        {
+            var s = unit.Descriptor.Stats;
+            s.Strength.BaseValue = str; s.Dexterity.BaseValue = dex; s.Constitution.BaseValue = con;
+            s.Intelligence.BaseValue = intel; s.Wisdom.BaseValue = wis; s.Charisma.BaseValue = cha;
+        }
+
+        private static bool HasFeat(UnitEntityData unit, string guid)
+        {
+            var feature = ResourcesLibrary.TryGetBlueprint<BlueprintFeature>(guid);
+            return feature != null && unit.Descriptor.HasFact(feature);
+        }
+
+        /// <summary>One native level with the planned selections; every pick records whether it was offered and taken.</summary>
+        private static void LevelWith(UnitEntityData unit, BlueprintCharacterClass characterClass, int classLevel, Pick[] picks, JObject row,
+            bool multiclass = false)
+        {
+            MethodInfo apply = typeof(LevelUpController).GetMethod("ApplyLevelup", Any);
+            bool chargen = unit.Descriptor.Progression.CharacterLevel == 0;
+            LevelUpController controller = LevelUpController.StartWithoutAssigningStaticInstance(unit.Descriptor, false, null, null,
+                chargen ? LevelUpState.CharBuildMode.CharGen : LevelUpState.CharBuildMode.LevelUp);
+            var taken = new JArray();
+            row["picks"] = taken;
+            try
+            {
+                if (!controller.SelectClass(characterClass, false)) throw new InvalidOperationException("class refused at level " + classLevel);
+                controller.ApplyClassMechanics();
+                foreach (Pick pick in picks)
+                {
+                    var state = controller.State.Selections.FirstOrDefault(s => !s.Selected &&
+                        (s.Selection as BlueprintScriptableObject)?.AssetGuid == pick.Selection);
+                    var item = state == null ? null : state.Selection.ExtractSelectionItems(controller.Unit, controller.Preview)
+                        .FirstOrDefault(i => i.Feature != null && i.Feature.AssetGuid == pick.Feature &&
+                            (pick.Param == null || (i.Param != null && i.Param.Blueprint != null && i.Param.Blueprint.AssetGuid == pick.Param)));
+                    bool offered = item != null && state.Selection.CanSelect(controller.Preview, controller.State, state, item);
+                    bool selected = offered && controller.SelectFeature(state, item);
+                    taken.Add(new JObject { ["selection"] = pick.Selection, ["feature"] = pick.Feature, ["param"] = pick.Param,
+                        ["selectionPresent"] = state != null, ["offered"] = offered, ["selected"] = selected });
+                }
+                row["unselectedSelectionsWithChoices"] = new JArray(controller.State.Selections.Where(s => !s.Selected &&
+                    s.CanSelectAnything(controller.State, controller.Preview)).Select(s => (s.Selection as BlueprintScriptableObject)?.name));
+                row["exchangeSelectionPresent"] = controller.State.Selections.Any(s =>
+                    (s.Selection as BlueprintScriptableObject)?.AssetGuid == AmateurExchange);
+                row["exchangeSelectionCanSelectAnything"] = controller.State.Selections.Where(s =>
+                    (s.Selection as BlueprintScriptableObject)?.AssetGuid == AmateurExchange)
+                    .Select(s => (JToken)s.CanSelectAnything(controller.State, controller.Preview)).FirstOrDefault();
+                apply.Invoke(controller, new object[] { unit.Descriptor });
+            }
+            finally
+            {
+                controller.Cancel();
+            }
+            row["classLevelAfter"] = unit.Descriptor.Progression.GetClassLevel(characterClass);
+        }
+
+        private static void OfferCheck(UnitEntityData unit, BlueprintCharacterClass characterClass, string selectionGuid, string[] features, JObject row)
+        {
+            LevelUpController controller = LevelUpController.StartWithoutAssigningStaticInstance(unit.Descriptor, false, null, null,
+                LevelUpState.CharBuildMode.CharGen);
+            try
+            {
+                controller.SelectClass(characterClass, false);
+                controller.ApplyClassMechanics();
+                var state = controller.State.Selections.FirstOrDefault(s => !s.Selected &&
+                    (s.Selection as BlueprintScriptableObject)?.AssetGuid == selectionGuid);
+                row["selectionPresent"] = state != null;
+                if (state == null) return;
+                var items = state.Selection.ExtractSelectionItems(controller.Unit, controller.Preview).ToList();
+                foreach (string guid in features)
+                {
+                    var item = items.FirstOrDefault(i => i.Feature != null && i.Feature.AssetGuid == guid);
+                    row[guid] = new JObject { ["listed"] = item != null,
+                        ["selectable"] = item != null && state.Selection.CanSelect(controller.Preview, controller.State, state, item) };
+                }
+            }
+            finally
+            {
+                controller.Cancel();
+            }
+        }
+
+        private IEnumerable<object> BuiltFullAttack(UnitEntityData actor, Vector3 to, JObject row)
+        {
+            UnitEntityData target = SpawnHostile(actor, to);
+            target.IsBrainActive = false;
+            target.Descriptor.State.AddCondition(UnitCondition.CantMove);
+            target.Descriptor.Stats.HitPoints.AddModifier(5000, (GameLogicComponent)null, ModifierDescriptor.None);
+            actor.IsBrainActive = false;
+            actor.Stats.AdditionalAttackBonus.BaseValue = 100;
+            observer.Shooters.Add(actor);
+            ItemEntityWeapon primary = Equip(actor, Firearm("Pistol"));
+            var secondary = new ItemEntityWeapon(Firearm("Pistol"));
+            actor.Body.SecondaryHand.InsertItem(secondary);
+            actor.View.HandsEquipment.UpdateAll();
+            actor.View.HandsEquipment.ForceSwitch(true);
+            object ammunition = ProductStatic(Bootstrap, "BasicAmmunition");
+            var paper = (BlueprintItem)Member(ammunition, "PaperCartridge");
+            var inventory = Game.Instance.Player.Inventory;
+            int paperBefore = inventory.Count(paper);
+            inventory.Add(paper, 6);
+            try
+            {
+                object mode = ProductStatic(Bootstrap, "PaperCartridgeMode");
+                var toggleBlueprint = (BlueprintActivatableAbility)Member(mode, "Ability");
+                var toggle = (ActivatableAbility)(actor.Descriptor.ActivatableAbilities.RawFacts.FirstOrDefault(a => a.Blueprint == toggleBlueprint)
+                    ?? actor.Descriptor.AddFact(toggleBlueprint));
+                toggle.IsOn = true;
+                var reload = actor.Descriptor.Abilities.GetAbility((BlueprintAbility)ProductStatic(Bootstrap, "ReloadTestMusketAbility"));
+                actor.AutoUseAbility = reload == null ? null : new AbilityData(reload);
+                actor.Descriptor.Resources.Restore(Blueprint<BlueprintAbilityResource>("grit"), 100);
+                SetRounds(primary, true);
+                SetRounds(secondary, true);
+                row["gritBefore"] = GritOf(actor);
+                row["paperBefore"] = inventory.Count(paper);
+                yield return GameSeconds(0.3);
+                int before = observer.Shots.Count;
+                QueueNatural(19);
+                actor.CombatState.Cooldown.StandardAction = 0f;
+                actor.CombatState.Cooldown.MoveAction = 0f;
+                var command = new UnitAttack(target);
+                command.IgnoreCooldown(null);
+                actor.Commands.Run(command);
+                double started = Now();
+                yield return Until("the built gunslinger's full attack", () => command.IsFinished || Now() > started + 12d, 60);
+                CancelNatural();
+                row["commandResult"] = command.Result.ToString();
+                row["plannedAttacks"] = new JArray(command.AllAttacks.Select(a => Hand(actor, a.Weapon)));
+                row["attackRolls"] = new JArray(observer.Shots.Skip(before).Select(s => new JObject
+                {
+                    ["hand"] = Hand(actor, s.Key.Weapon), ["attackBonusWithoutAdditional100"] = s.Key.AttackBonus - 100
+                }));
+                row["paperAfter"] = inventory.Count(paper);
+                row["gritAfter"] = GritOf(actor);
+                row["loadedAfter"] = new JObject { ["primary"] = Loaded(primary), ["secondary"] = Loaded(secondary) };
+            }
+            finally
+            {
+                CancelNatural();
+                inventory.Remove(paper, inventory.Count(paper) - paperBefore);
+                row["paperRestored"] = inventory.Count(paper) == paperBefore;
+            }
+            ReleaseWitness(actor, target);
+        }
+    }
+}

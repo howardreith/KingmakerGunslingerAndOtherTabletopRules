@@ -50,7 +50,6 @@ namespace KmgLoaderCompatHarness
         private const string AmateurGunslingerFeat = "c77c65ba2b6d46588d2d8455299c88a8";
         private const string ExtraGritFeat = "b53c4d4da54f42609f6fd7b54eaafc76";
         private const string AmateurExchange = "90eac1e1ef0e462f88ef9f54e2da7550";
-        private const string NativeDaggerType = "aa514dbf4c3d61f4e9c0738bd4d373cb";
 
         private IEnumerator<object> DualPistolGritFeats()
         {
@@ -108,14 +107,6 @@ namespace KmgLoaderCompatHarness
             return new FeatureParam(ResourcesLibrary.TryGetBlueprint<BlueprintFeature>(WeaponFocusPistolParam));
         }
 
-        /// <summary>A native mundane dagger item, found by its native dagger weapon type (recorded in the result).</summary>
-        private static BlueprintItemWeapon NativeDagger()
-        {
-            var daggers = ResourcesLibrary.GetBlueprints<BlueprintItemWeapon>().Where(w => w != null && w.Type != null &&
-                w.Type.AssetGuid == NativeDaggerType && (w.Enchantments == null || w.Enchantments.Count == 0)).ToList();
-            return daggers.FirstOrDefault(w => w.name.StartsWith("Standard", StringComparison.Ordinal)) ?? daggers.FirstOrDefault();
-        }
-
         private int GritOf(UnitEntityData unit) => unit.Descriptor.Resources.GetResourceAmount(Blueprint<BlueprintAbilityResource>("grit"));
 
         private IEnumerable<object> FeintCases(Vector3 from, Vector3 to, JObject row)
@@ -168,23 +159,41 @@ namespace KmgLoaderCompatHarness
                 Game.Instance.IsPaused = true;
 
                 // Strict benefit: a pistol shot is not flat-footed and keeps the feint; another attacker gets nothing; the
-                // performer's melee attack is flat-footed and consumes it.
+                // performer's melee attack (unarmed strike) is flat-footed and consumes it. Controls: the same attacks
+                // without the feint, with the target in combat, able to act and aware of both attackers.
+                UnitEntityData ally = SpawnFriendly("FeintAlly", from + Vector3.right * 1.5f);
+                Fight(actor, target);
+                Fight(ally, target);
+                yield return Until("the feint target to be able to act in combat", () => target.CombatState.CanActInCombat, 10);
+                Game.Instance.IsPaused = true;
+                row["targetCanActInCombat"] = target.CombatState.CanActInCombat;
+                row["meleeWeapon"] = actor.Body.EmptyHandWeapon.Blueprint.name;
+                // Control: the ally never benefits from the feint, so its melee result is the target's baseline.
+                var allyControl = Rulebook.Trigger(new RuleAttackWithWeapon(ally, target, ally.Body.EmptyHandWeapon, 0));
+                row["controlAllyMeleeFlatFooted"] = allyControl.AttackRoll.IsTargetFlatFooted;
                 var shot = Rulebook.Trigger(new RuleAttackWithWeapon(actor, target, primary, 0));
                 row["rangedShotFlatFooted"] = shot.AttackRoll.IsTargetFlatFooted;
                 row["feintAfterRangedShot"] = target.Descriptor.Buffs.RawFacts.Any(b => b.Blueprint == buff);
-                UnitEntityData ally = SpawnFriendly("FeintAlly", from + Vector3.right * 1.5f);
-                var allyDagger = new ItemEntityWeapon(NativeDagger());
-                var allyRoll = Rulebook.Trigger(new RuleAttackWithWeapon(ally, target, allyDagger, 0));
+                var allyRoll = Rulebook.Trigger(new RuleAttackWithWeapon(ally, target, ally.Body.EmptyHandWeapon, 0));
                 row["otherAttackerFlatFooted"] = allyRoll.AttackRoll.IsTargetFlatFooted;
-                var dagger = new ItemEntityWeapon(NativeDagger());
-                row["meleeWeapon"] = dagger.Blueprint.name;
-                var melee = Rulebook.Trigger(new RuleAttackWithWeapon(actor, target, dagger, 0));
+                var melee = Rulebook.Trigger(new RuleAttackWithWeapon(actor, target, actor.Body.EmptyHandWeapon, 0));
                 row["performerMeleeFlatFooted"] = melee.AttackRoll.IsTargetFlatFooted;
                 row["feintAfterMelee"] = target.Descriptor.Buffs.RawFacts.Any(b => b.Blueprint == buff);
-                allyDagger.Dispose();
-                dagger.Dispose();
+                var melee2 = Rulebook.Trigger(new RuleAttackWithWeapon(actor, target, actor.Body.EmptyHandWeapon, 0));
+                row["secondPerformerMeleeFlatFooted"] = melee2.AttackRoll.IsTargetFlatFooted;
                 RemoveWitness(ally);
                 spawned.Remove(ally);
+
+                // Range: a target beyond 30 feet is approached first; the feint resolves within 30 feet.
+                actor.Descriptor.Resources.Restore(Blueprint<BlueprintAbilityResource>("grit"), 100);
+                actor.CombatState.Cooldown.StandardAction = 0f;
+                actor.CombatState.Cooldown.MoveAction = 0f;
+                Fight(actor, far);
+                var toFar = Use(actor, ability, far, new JObject());
+                double tf = Now();
+                yield return Until("the feint against the far target", () => toFar.IsFinished || Now() > tf + 10, 40);
+                row["farFeint"] = new JObject { ["command"] = toFar.Result.ToString(), ["acted"] = toFar.IsActed,
+                    ["distanceFeetWhenFinished"] = Math.Round(actor.DistanceTo(far) * FeetPerMeter, 1) };
             }
             finally
             {

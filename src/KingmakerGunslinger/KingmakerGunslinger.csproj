@@ -728,6 +728,7 @@
     <Compile Include="Audio\FirearmSoundStateMachine.cs" />
     <Compile Include="Assets\FirearmProjectileVisualPatch.cs" />
     <Compile Include="Assets\FirearmMuzzleDischargeCue.cs" />
+    <Compile Include="Assets\DualPistolAnimationStylePatch.cs" />
     <Compile Include="Assets\FirearmHiddenHolsterPatch.cs" />
     <Compile Include="Assets\FirearmPresentationProfile.cs" />
     <Compile Include="Actions\FirearmActionDecision.cs" />
