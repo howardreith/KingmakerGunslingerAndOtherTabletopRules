@@ -28,7 +28,11 @@ namespace KingmakerGunslinger.Deeds
         {
             ExactEquippedFirearmContext firearm;
             string reason;
-            bool exact = ExactEquippedFirearmResolver.TryResolve(caster,
+            // With two pistols Lightning Reload loads the same pistol Reload Firearm would: an empty, usable one, the
+            // main hand first. Its once-per-round marker is the unit's, shared by both pistols.
+            bool exact = ExactEquippedFirearmResolver.TryResolveActionTarget(caster,
+                candidate => candidate.Firearm.Repository.State.IsEmpty &&
+                    candidate.EffectiveCondition != FirearmCondition.Wrecked,
                 out firearm, out reason);
             FirearmState state = exact ? firearm.Firearm.Repository.State :
                 FirearmState.CreateEmpty();
@@ -76,6 +80,11 @@ namespace KingmakerGunslinger.Deeds
                     "Lightning Reload is unavailable: " +
                     availability.Decision.Status);
 
+            // Lightning Reload's reload does not provoke; freeing the loading hand with Gun Twirling's holster does.
+            ReloadTestMusketAvailability hands = ReloadTestMusketRuntime.Evaluate(caster,
+                availability.Firearm.Weapon.Blueprint, blackPowder, leadBall);
+            if (hands.IsAvailable && hands.HandDecision == ReloadHandDecision.FreeHolsterAndDraw)
+                FirearmHandlingProvocation.Provoke(caster.Unit, FirearmHandlingAction.Holster);
             caster.Buffs.AddBuff(usedMarker, abilityContext, null);
             Buff marker = caster.Buffs.RawFacts.OfType<Buff>().SingleOrDefault(
                 value => ReferenceEquals(value.Blueprint, usedMarker));

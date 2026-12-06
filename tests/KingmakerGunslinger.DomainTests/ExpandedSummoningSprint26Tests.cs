@@ -85,8 +85,9 @@ namespace KingmakerGunslinger.DomainTests
         // for each of four positive-channel sources, and the Call of the Wild
         // paladin extra-channel child (all active).
         internal const int TurnUndeadLedgerIdentityCount = 11;
-        // Dual-pistols mission (docs/missions/DUAL-PISTOLS-MISSION.md): the general Quick Draw fallback.
-        internal const int DualPistolsLedgerIdentityCount = 1;
+        // Dual-pistols mission (docs/missions/DUAL-PISTOLS-MISSION.md): the general Quick Draw fallback and the eight
+        // grit-feat identities (Amateur Gunslinger and its exchange, Extra Grit, Gun Twirling with its feint and effect).
+        internal const int DualPistolsLedgerIdentityCount = 9;
         internal const int AppendedLedgerIdentityCount =
             AppendedCatalogIdentityCount +
             Sprint36ReservedIdentityCount + SpiderSummonerLedgerIdentityCount +

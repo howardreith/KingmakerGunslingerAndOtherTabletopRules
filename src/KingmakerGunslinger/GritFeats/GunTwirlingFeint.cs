@@ -1,0 +1,172 @@
+using System;
+using System.Linq;
+using Kingmaker.Blueprints;
+using Kingmaker.Blueprints.Classes;
+using Kingmaker.Blueprints.Classes.Selection;
+using Kingmaker.Blueprints.Facts;
+using Kingmaker.EntitySystem.Entities;
+using Kingmaker.EntitySystem.Stats;
+using Kingmaker.Enums;
+using Kingmaker.Items;
+using Kingmaker.PubSubSystem;
+using Kingmaker.RuleSystem;
+using Kingmaker.RuleSystem.Rules;
+using Kingmaker.UnitLogic;
+using Kingmaker.UnitLogic.Abilities;
+using Kingmaker.UnitLogic.Abilities.Components.Base;
+using Kingmaker.UnitLogic.Buffs.Blueprints;
+using Kingmaker.UnitLogic.Buffs.Components;
+using Kingmaker.UnitLogic.Mechanics;
+using Kingmaker.Utility;
+using KingmakerGunslinger.Actions;
+using KingmakerGunslinger.Bootstrap;
+using KingmakerGunslinger.Feats;
+using KingmakerGunslinger.Firearms;
+
+namespace KingmakerGunslinger.GritFeats
+{
+    /// <summary>
+    /// Gun Twirling's caster requirement: a wielded one-handed firearm whose kind the caster has Weapon Focus in. The
+    /// feint needs no loaded chamber, fires nothing and consumes no ammunition.
+    /// </summary>
+    public sealed class GunTwirlingFirearmRequirement : BlueprintComponent, IAbilityCasterChecker
+    {
+        public BlueprintParametrizedFeature WeaponFocus;
+
+        public bool CorrectCaster(UnitEntityData caster)
+        {
+            return FocusedFirearm(caster, WeaponFocus) != null;
+        }
+
+        public string GetReason()
+        {
+            return "Requires a wielded one-handed firearm of a type you have Weapon Focus in.";
+        }
+
+        internal static ItemEntityWeapon FocusedFirearm(UnitEntityData caster, BlueprintParametrizedFeature weaponFocus)
+        {
+            if (caster == null || caster.Body == null || weaponFocus == null) return null;
+            foreach (ItemEntityWeapon weapon in new[] { caster.Body.PrimaryHand.MaybeWeapon, caster.Body.SecondaryHand.MaybeWeapon })
+            {
+                FirearmKind kind;
+                if (weapon == null || weapon.Blueprint == null || weapon.Blueprint.IsTwoHanded ||
+                    !NativeFirearmFeatIntegration.TryWeaponKind(weapon, out kind)) continue;
+                bool focused = caster.Descriptor.Progression.Features.Enumerable.Any(feature =>
+                {
+                    FirearmKind focusKind;
+                    return ReferenceEquals(feature.Blueprint, weaponFocus) && feature.Param != null &&
+                        NativeFirearmFeatIntegration.TryKind(feature.Param, out focusKind) && focusKind == kind;
+                });
+                if (focused) return weapon;
+            }
+            return null;
+        }
+    }
+
+    /// <summary>
+    /// Gun Twirling's target requirement, decided before the attempt is committed (so an invalid target spends no
+    /// grit): an enemy that can be feinted (has Intelligence) and can see the performer.
+    /// </summary>
+    public sealed class GunTwirlingFeintTargetRequirement : BlueprintComponent, IAbilityTargetChecker
+    {
+        public bool CanTarget(UnitEntityData caster, TargetWrapper target)
+        {
+            UnitEntityData unit = target == null ? null : target.Unit;
+            if (caster == null || unit == null || unit == caster || unit.Descriptor.State.IsDead) return false;
+            if (unit.Descriptor.Stats.Intelligence.ModifiedValue <= 0) return false;
+            if (unit.Descriptor.State.HasCondition(UnitCondition.Blindness)) return false;
+            bool hidden = caster.Descriptor.State.HasCondition(UnitCondition.Invisible) &&
+                !unit.Descriptor.State.HasCondition(UnitCondition.SeeInvisibility);
+            return !hidden;
+        }
+    }
+
+    /// <summary>
+    /// The feint attempt. The grit is spent by the ability's resource logic when the attempt is performed, success or
+    /// failure. The check is Bluff (Kingmaker's CheckBluff, derived from Persuasion) against the target's feint
+    /// difficulty. A success applies the strict feint effect; a separately owned Greater Feint also applies its own
+    /// effect.
+    /// </summary>
+    public sealed class GunTwirlingFeintLogic : AbilityApplyEffect
+    {
+        public BlueprintBuff FeintTarget;
+        public BlueprintUnitFact GreaterFeintFact;
+        public BlueprintBuff GreaterFeintBuff;
+
+        public override void Apply(AbilityExecutionContext context, TargetWrapper target)
+        {
+            UnitEntityData caster = context == null ? null : context.MaybeCaster;
+            UnitEntityData unit = target == null ? null : target.Unit;
+            if (caster == null || unit == null || FeintTarget == null) return;
+            int? dc = GritFeatPolicy.FeintDifficulty(
+                unit.Descriptor.Stats.BaseAttackBonus.ModifiedValue,
+                unit.Descriptor.Stats.Wisdom.Bonus,
+                unit.Descriptor.Stats.SkillPerception.ModifiedValue,
+                unit.Descriptor.Stats.Intelligence.ModifiedValue,
+                IsHumanoid(unit));
+            if (!dc.HasValue) return;
+            RuleSkillCheck check = context.TriggerRule(new RuleSkillCheck(caster, StatType.CheckBluff, dc.Value)
+            {
+                ShowAnyway = true
+            });
+            Log("feint.check", "dc=" + dc.Value + ";passed=" + check.IsPassed + ";targetType=" +
+                (unit.Blueprint.Type == null ? "none" : unit.Blueprint.Type.name));
+            if (!check.IsPassed) return;
+            unit.Descriptor.AddBuff(FeintTarget, context, new Rounds(1).Seconds);
+            if (GreaterFeintFact != null && GreaterFeintBuff != null && caster.Descriptor.HasFact(GreaterFeintFact))
+                unit.Descriptor.AddBuff(GreaterFeintBuff, context, new Rounds(1).Seconds);
+        }
+
+        /// <summary>Native unit type internal names (engine data, not localized text): Humanoid* types are humanoid.</summary>
+        internal static bool IsHumanoid(UnitEntityData unit)
+        {
+            var type = unit == null || unit.Blueprint == null ? null : unit.Blueprint.Type;
+            return type != null && type.name != null && type.name.StartsWith("Humanoid", StringComparison.Ordinal);
+        }
+
+        private static void Log(string eventName, string detail)
+        {
+            ModContext context;
+            if (ModContext.TryGet(out context)) context.Logger.Info("gun-twirling", eventName, detail);
+        }
+    }
+
+    /// <summary>
+    /// The strict feint effect on the target: denied its Dexterity bonus against the performer's next melee attack (or
+    /// next ranged attack too when the performer has a separately owned Ranged Feint), until that attack or the end of
+    /// the performer's next turn. Only an applicable attack by the performer consumes it, so a pistol shot without
+    /// Ranged Feint does not waste the feint. No other attacker benefits.
+    /// </summary>
+    public sealed class GunTwirlingFeintEffect : BuffLogic, ITargetRulebookHandler<RuleCheckTargetFlatFooted>,
+        ITargetRulebookHandler<RuleAttackWithWeapon>, ITargetRulebookSubscriber
+    {
+        public BlueprintUnitFact RangedFeintFact;
+
+        private bool Applies(UnitEntityData attacker, ItemEntityWeapon weapon)
+        {
+            UnitEntityData performer = Context == null ? null : Context.MaybeCaster;
+            bool ranged = performer != null && RangedFeintFact != null && performer.Descriptor.HasFact(RangedFeintFact);
+            return weapon != null && GritFeatPolicy.FeintApplies(attacker != null && attacker == performer,
+                weapon.Blueprint.IsMelee, ranged);
+        }
+
+        public void OnEventAboutToTrigger(RuleCheckTargetFlatFooted evt)
+        {
+            RuleAttackRoll roll = Rulebook.CurrentContext.AllEvents.LastOfType<RuleAttackRoll>();
+            if (roll != null && Applies(evt.Initiator, roll.Weapon)) evt.ForceFlatFooted = true;
+        }
+
+        public void OnEventDidTrigger(RuleCheckTargetFlatFooted evt)
+        {
+        }
+
+        public void OnEventAboutToTrigger(RuleAttackWithWeapon evt)
+        {
+        }
+
+        public void OnEventDidTrigger(RuleAttackWithWeapon evt)
+        {
+            if (evt != null && Applies(evt.Initiator, evt.Weapon)) Buff.Remove();
+        }
+    }
+}

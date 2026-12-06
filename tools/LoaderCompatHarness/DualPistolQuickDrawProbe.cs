@@ -131,30 +131,6 @@ namespace KmgLoaderCompatHarness
                 if (unit != null) unit.IsBrainActive = true;
         }
 
-        /// <summary>The largest move and standard cooldowns the engine sets within the window after a change.</summary>
-        private IEnumerable<object> Charge(UnitEntityData unit, Action change, JObject row, string name)
-        {
-            unit.CombatState.Cooldown.MoveAction = 0f;
-            unit.CombatState.Cooldown.StandardAction = 0f;
-            float move = 0f, standard = 0f;
-            change();
-            double started = Now();
-            yield return Until(name + " charge window", () =>
-            {
-                move = Math.Max(move, unit.CombatState.Cooldown.MoveAction);
-                standard = Math.Max(standard, unit.CombatState.Cooldown.StandardAction);
-                return Now() >= started + 1.2d;
-            }, 20);
-            row[name] = new JObject
-            {
-                ["maxMoveCooldown"] = Math.Round(move, 2),
-                ["maxStandardCooldown"] = Math.Round(standard, 2),
-                ["charged"] = move > 0.5f || standard > 0.5f,
-                ["primaryAfter"] = ItemName(unit.Body.PrimaryHand.MaybeItem),
-                ["secondaryAfter"] = ItemName(unit.Body.SecondaryHand.MaybeItem)
-            };
-        }
-
         private static string ItemName(ItemEntity item) => item == null ? null : item.Blueprint.name;
 
         private IEnumerable<object> CostCase(string name, BlueprintFeature quickDraw, Vector3 from, Vector3 to, JObject costs)
@@ -174,11 +150,14 @@ namespace KmgLoaderCompatHarness
                 Fight(actor, target);
                 yield return GameSeconds(0.6);
                 row["inCombat"] = actor.View.HandsEquipment.InCombat;
-                // Set 0 holds both pistols, set 1 is empty.
-                foreach (object w in Charge(actor, () => actor.Body.CurrentHandEquipmentSetIndex = 1, row, "setSwitchStowBothPistols")) yield return w;
-                foreach (object w in Charge(actor, () => actor.Body.CurrentHandEquipmentSetIndex = 0, row, "setSwitchDrawBothPistols")) yield return w;
-                foreach (object w in Charge(actor, () => actor.Body.SecondaryHand.RemoveItem(false), row, "slotStowOffHandPistol")) yield return w;
-                foreach (object w in Charge(actor, () => actor.Body.SecondaryHand.InsertItem(secondary), row, "slotDrawOffHandPistol")) yield return w;
+                // Set 0 holds both pistols, set 1 is empty. The native charged path is observed directly.
+                using (new ChargeReader())
+                {
+                    foreach (object w in ObserveChange(actor, () => actor.Body.CurrentHandEquipmentSetIndex = 1, row, "setSwitchStowBothPistols")) yield return w;
+                    foreach (object w in ObserveChange(actor, () => actor.Body.CurrentHandEquipmentSetIndex = 0, row, "setSwitchDrawBothPistols")) yield return w;
+                    foreach (object w in ObserveChange(actor, () => actor.Body.SecondaryHand.RemoveItem(false), row, "slotStowOffHandPistol")) yield return w;
+                    foreach (object w in ObserveChange(actor, () => actor.Body.SecondaryHand.InsertItem(secondary), row, "slotDrawOffHandPistol")) yield return w;
+                }
             }
             finally
             {

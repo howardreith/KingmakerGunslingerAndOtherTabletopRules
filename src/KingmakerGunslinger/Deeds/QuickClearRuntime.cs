@@ -17,7 +17,10 @@ namespace KingmakerGunslinger.Deeds
             out string reason)
         {
             firearm = null;
-            if (!ExactEquippedFirearmResolver.TryResolve(caster, out firearm, out reason))
+            // With two pistols Quick Clear acts on the one whose condition is Broken (main hand first).
+            if (!ExactEquippedFirearmResolver.TryResolveActionTarget(caster,
+                    candidate => candidate.Firearm.Repository.State.Condition == FirearmCondition.Broken,
+                    out firearm, out reason))
                 return Policy.Evaluate(new QuickClearRequest(mode, false,
                     FirearmCondition.Normal, false, ReadGrit(caster)));
             // In the current item-state architecture Broken is written only by the

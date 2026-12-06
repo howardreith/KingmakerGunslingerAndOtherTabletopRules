@@ -138,6 +138,25 @@ namespace KingmakerGunslinger.Actions
                 TryResolveItem(caster, second, out secondary, out reason);
         }
 
+        /// <summary>
+        /// The target of a deed or explicit action that acts on one firearm: the single held firearm, or with two held
+        /// early pistols the one the action applies to (the main hand first), otherwise the main-hand pistol (whose
+        /// state then explains why the action is unavailable). Never ambiguous.
+        /// </summary>
+        internal static bool TryResolveActionTarget(
+            UnitDescriptor caster,
+            Func<ExactEquippedFirearmContext, bool> applies,
+            out ExactEquippedFirearmContext context,
+            out string reason)
+        {
+            if (TryResolve(caster, out context, out reason)) return true;
+            ExactEquippedFirearmContext primary, secondary;
+            if (!TryResolveDualEarlyPistols(caster, out primary, out secondary)) return false;
+            context = applies != null && !applies(primary) && applies(secondary) ? secondary : primary;
+            reason = null;
+            return true;
+        }
+
         internal static bool IsDualEarlyPistols(UnitDescriptor caster)
         {
             ItemEntityWeapon first = caster == null || caster.Body == null || caster.Body.PrimaryHand == null
