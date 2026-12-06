@@ -71,7 +71,7 @@ namespace KingmakerGunslinger.Deeds
                 target.Descriptor.Buffs.RemoveFact(bleed);
                 StopBleedingRuntimeDiagnostics.RecordApplied();
                 Audio.FirearmSoundRuntime.TryPostCommittedDischarge(
-                    firearm.Definition.Kind, casterEntity, "stop-bleeding");
+                    firearm.Definition.Kind, casterEntity, firearm.Weapon, "stop-bleeding");
                 return new StopBleedingResult(decision, bleed);
             }
             catch

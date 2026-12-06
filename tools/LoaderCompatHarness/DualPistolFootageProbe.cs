@@ -135,8 +135,10 @@ namespace KmgLoaderCompatHarness
             Vector3 cameraBefore = rig.GetPosition();
             DualProjectileTrace trace = null;
             FrameRecorder recorder = null;
-            Func<long> sounds = () => Convert.ToInt64(ProductStatic("KingmakerGunslinger.Audio.FirearmSoundRuntime", "_committedDischargeAttempts"));
-            long soundsBefore = sounds();
+            Type soundRuntime = Product("KingmakerGunslinger.Audio.FirearmSoundRuntime");
+            Func<string, long> attempts = source => Convert.ToInt64(soundRuntime.GetMethod("GetCommittedDischargeAttempts", Any).Invoke(null, new object[] { source }));
+            Func<string, long> accepted = source => Convert.ToInt64(soundRuntime.GetMethod("GetAcceptedDischargePosts", Any).Invoke(null, new object[] { source }));
+            long attemptsBefore = attempts("ordinary-attack"), acceptedBefore = accepted("ordinary-attack");
             try
             {
                 if (closeUp) restoreCamera = CloseUp(actor, row);
@@ -170,7 +172,11 @@ namespace KmgLoaderCompatHarness
                 row["commandResult"] = command.Result.ToString();
                 row["attackRolls"] = new JArray(observer.Shots.Skip(before).Select(s => new JObject { ["hand"] = Hand(actor, s.Key.Weapon), ["result"] = s.Key.Result.ToString() }));
                 row["frames"] = recorder.Frames;
-                row["firingSoundPosts"] = sounds() - soundsBefore;
+                // Accepted posts only (non-zero Wwise playing IDs); attempts are recorded separately.
+                row["dischargeAttempts"] = attempts("ordinary-attack") - attemptsBefore;
+                row["dischargePostsAccepted"] = accepted("ordinary-attack") - acceptedBefore;
+                row["lastDischargeEmitter"] = Convert.ToString(soundRuntime.GetProperty("LastEmitter", Any).GetValue(null, null));
+                row["lastDischargePlayingId"] = Convert.ToString(soundRuntime.GetProperty("LastPlayingId", Any).GetValue(null, null));
                 row["framesPerGameSecond"] = 30;
                 row["directory"] = Path.Combine(root, name);
             }

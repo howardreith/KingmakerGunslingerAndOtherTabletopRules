@@ -235,7 +235,7 @@ namespace KingmakerGunslinger.Deeds
                     firearm.Firearm.ItemDisplayName);
                 if (!outcome.Misfires)
                     Audio.FirearmSoundRuntime.TryPostCommittedDischarge(
-                        firearm.Definition.Kind, casterEntity, "dead-shot");
+                        firearm.Definition.Kind, casterEntity, firearm.Weapon, "dead-shot");
                 var result = new DeadShotExecutionResult(decision, outcome, probes,
                     delivery, before, expectedCurrent);
                 result.Confirmation = confirmation;

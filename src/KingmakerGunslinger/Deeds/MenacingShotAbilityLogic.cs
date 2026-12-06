@@ -89,7 +89,7 @@ namespace KingmakerGunslinger.Deeds
                     yield return new AbilityDeliveryTarget(new TargetWrapper(unit));
                 completed = true;
                 Audio.FirearmSoundRuntime.TryPostCommittedDischarge(
-                    firearm.Definition.Kind, context.Caster, "menacing-shot");
+                    firearm.Definition.Kind, context.Caster, firearm.Weapon, "menacing-shot");
             }
             finally
             {
