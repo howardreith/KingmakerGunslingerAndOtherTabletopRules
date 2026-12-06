@@ -74,6 +74,15 @@ namespace KingmakerGunslinger.Reloading
             UnitDescriptor caster, ItemEntityWeapon item,
             BlueprintItem blackPowder, BlueprintItem leadBall)
         {
+            return EvaluateItem(caster, item, blackPowder, leadBall, false);
+        }
+
+        /// <param name="assumeEmpty">Evaluate the reload this firearm would need once its loaded rounds are fired
+        /// (same condition, empty chamber): used to plan a full attack before any shot is made.</param>
+        internal static ReloadTestMusketAvailability EvaluateItem(
+            UnitDescriptor caster, ItemEntityWeapon item,
+            BlueprintItem blackPowder, BlueprintItem leadBall, bool assumeEmpty)
+        {
             if (caster == null) return Unavailable(
                 ReloadPlayerFacingReasonPolicy.ForExactFirearmFailure(),
                 "No concrete caster descriptor is available.");
@@ -88,7 +97,7 @@ namespace KingmakerGunslinger.Reloading
             if (!ExactEquippedFirearmResolver.TryResolveItem(caster, item, out context, out rejection))
                 return Unavailable(ReloadPlayerFacingReasonPolicy.ForExactFirearmFailure(), rejection);
             return EvaluateContext(caster, context, blackPowder, leadBall,
-                ExactEquippedFirearmResolver.IsDualEarlyPistols(caster));
+                ExactEquippedFirearmResolver.IsDualEarlyPistols(caster), assumeEmpty);
         }
 
         private static ReloadTestMusketAvailability EvaluateContext(
@@ -101,6 +110,13 @@ namespace KingmakerGunslinger.Reloading
         private static ReloadTestMusketAvailability EvaluateContext(
             UnitDescriptor caster, ExactEquippedFirearmContext context,
             BlueprintItem blackPowder, BlueprintItem leadBall, bool nameTarget)
+        {
+            return EvaluateContext(caster, context, blackPowder, leadBall, nameTarget, false);
+        }
+
+        private static ReloadTestMusketAvailability EvaluateContext(
+            UnitDescriptor caster, ExactEquippedFirearmContext context,
+            BlueprintItem blackPowder, BlueprintItem leadBall, bool nameTarget, bool assumeEmpty)
         {
             BasicAmmunitionBlueprintSet ammunition = BlueprintBootstrap
                 .BasicAmmunition;
@@ -119,8 +135,9 @@ namespace KingmakerGunslinger.Reloading
             ReloadAmmunitionInventorySnapshot inventory =
                 ReloadAmmunitionInventorySnapshot.Capture(inventoryAdapter);
             FirearmState actualState = firearm.Repository.State;
-            FirearmState state = actualState.Condition ==
-                context.EffectiveCondition ? actualState : new FirearmState(
+            FirearmState state = assumeEmpty
+                ? new FirearmState(actualState.SchemaVersion, 0, null, context.EffectiveCondition)
+                : actualState.Condition == context.EffectiveCondition ? actualState : new FirearmState(
                     actualState.SchemaVersion, actualState.LoadedRounds,
                     actualState.LoadedAmmunition,
                     context.EffectiveCondition);

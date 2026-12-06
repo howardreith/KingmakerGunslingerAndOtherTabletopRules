@@ -81,10 +81,22 @@ namespace KmgLoaderCompatHarness
                         SetRounds(primary, true);
                         SetRounds(secondary, index == 0);
                         int rolls = observer.Shots.Count;
-                        var command = new UnitAttack(target);
+                        // The turn-based full-attack choice: the native UI issues the attack with ForceFullAttack.
+                        var command = new UnitAttack(target) { ForceFullAttack = true };
                         actor.Commands.Run(command);
                         double started = Now();
                         yield return Until("the turn-based attack", () => command.IsFinished || Now() > started + 12d, 60);
+                        if (observer.Shots.Count == rolls && command.Result == Kingmaker.UnitLogic.Commands.Base.UnitCommand.ResultType.Interrupt &&
+                            controller.CurrentTurn == turn && !command.IsActed)
+                        {
+                            // A command issued while the turn is still preparing can be interrupted by the turn itself
+                            // before it acts; reissue it once.
+                            row["reissuedAfterPreparationInterrupt"] = true;
+                            command = new UnitAttack(target) { ForceFullAttack = true };
+                            actor.Commands.Run(command);
+                            started = Now();
+                            yield return Until("the reissued turn-based attack", () => command.IsFinished || Now() > started + 12d, 60);
+                        }
                         row["commandResult"] = command.Result.ToString();
                         row["isFullAttack"] = command.IsFullAttack;
                         row["plannedAttacks"] = new JArray(command.AllAttacks.Select(a => Hand(actor, a.Weapon)));

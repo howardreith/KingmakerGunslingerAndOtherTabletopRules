@@ -124,8 +124,9 @@ namespace KingmakerGunslinger.Firing
                 return new HandFireCapacity(0);
             bool usable = context.EffectiveCondition != FirearmCondition.Wrecked &&
                 (playerOrder || !BrokenSequenceSuppressionRuntime.IsSuppressed(actor, weapon));
+            // A free reload is judged for the chamber after its rounds are fired, not for the loaded state now.
             HandFireCapacity capacity = HandFireCapacity.From(context.Firearm.Repository.State.LoadedRounds, usable,
-                usable && LegalFreeReload(actor, weapon) != null);
+                usable && LegalFreeReload(actor, weapon, true) != null);
             if (usable && capacity.Shots != HandFireCapacity.Unlimited && ReferenceEquals(weapon, lightningTarget))
                 capacity = new HandFireCapacity(capacity.Shots + 1);
             return capacity;
@@ -137,6 +138,11 @@ namespace KingmakerGunslinger.Firing
         /// </summary>
         internal static ItemEntityWeapon FreeLightningTarget(UnitEntityData actor)
         {
+            return FreeLightningTarget(actor, false);
+        }
+
+        internal static ItemEntityWeapon FreeLightningTarget(UnitEntityData actor, bool assumeEmpty)
+        {
             if (actor == null || actor.Descriptor == null || actor.AutoUseAbility == null ||
                 BlueprintBootstrap.ReloadTestMusketAbility == null ||
                 !ReferenceEquals(actor.AutoUseAbility.Blueprint, BlueprintBootstrap.ReloadTestMusketAbility)) return null;
@@ -146,7 +152,7 @@ namespace KingmakerGunslinger.Firing
                 BlueprintBootstrap.BasicAmmunition == null) return null;
             Deeds.LightningReloadAvailability availability = Deeds.LightningReloadRuntime.Evaluate(actor.Descriptor,
                 BlueprintBootstrap.BasicAmmunition.BlackPowder, BlueprintBootstrap.BasicAmmunition.LeadBall,
-                lightning.UsedMarker);
+                lightning.UsedMarker, assumeEmpty);
             return availability.Decision.IsAvailable && availability.Decision.Action == Deeds.LightningReloadAction.Free &&
                 availability.Firearm != null ? availability.Firearm.Weapon : null;
         }
@@ -157,12 +163,18 @@ namespace KingmakerGunslinger.Firing
         /// </summary>
         internal static ReloadTestMusketAvailability LegalFreeReload(UnitEntityData actor, ItemEntityWeapon weapon)
         {
+            return LegalFreeReload(actor, weapon, false);
+        }
+
+        internal static ReloadTestMusketAvailability LegalFreeReload(UnitEntityData actor, ItemEntityWeapon weapon,
+            bool assumeEmpty)
+        {
             if (actor == null || actor.Descriptor == null || weapon == null) return null;
             if (actor.AutoUseAbility == null || BlueprintBootstrap.ReloadTestMusketAbility == null ||
                 !ReferenceEquals(actor.AutoUseAbility.Blueprint, BlueprintBootstrap.ReloadTestMusketAbility)) return null;
             if (BlueprintBootstrap.BasicAmmunition == null) return null;
             ReloadTestMusketAvailability availability = ReloadTestMusketRuntime.EvaluateItem(actor.Descriptor, weapon,
-                BlueprintBootstrap.BasicAmmunition.BlackPowder, BlueprintBootstrap.BasicAmmunition.LeadBall);
+                BlueprintBootstrap.BasicAmmunition.BlackPowder, BlueprintBootstrap.BasicAmmunition.LeadBall, assumeEmpty);
             return availability.IsAvailable && availability.Plan != null &&
                 availability.Plan.Action == EffectiveReloadAction.Free ? availability : null;
         }
@@ -229,7 +241,7 @@ namespace KingmakerGunslinger.Firing
                 if (state == null || __result == null || __result.Count == 0) return;
                 var hands = new List<PlannedAttackHand>(__result.Count);
                 foreach (AttackHandInfo attack in __result) hands.Add(HandOf(state, attack));
-                ItemEntityWeapon lightning = FreeLightningTarget(state.Actor);
+                ItemEntityWeapon lightning = FreeLightningTarget(state.Actor, true);
                 DualFirearmAttackPlan plan = DualFirearmAttackPlanPolicy.FilterFullAttack(hands,
                     Capacity(state.Actor, state.Primary, state.PlayerOrder, lightning),
                     Capacity(state.Actor, state.Secondary, state.PlayerOrder, lightning));

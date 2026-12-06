@@ -80,9 +80,7 @@ namespace KmgLoaderCompatHarness
                 var holster = new JObject();
                 Record["gunTwirlingHolster"] = holster;
                 foreach (object wait in HolsterCases(from, to, holster)) yield return wait;
-                var full = new JObject();
-                Record["automatedFullAttack"] = full;
-                foreach (object wait in AutomatedFullAttack(from, to, full)) yield return wait;
+                // The automated full attack is exercised by the legitimately built Gunslinger (dualPistolLevelUpRoute).
                 var pools = new JObject();
                 Record["gritPools"] = pools;
                 foreach (object wait in GritPools(from, pools)) yield return wait;

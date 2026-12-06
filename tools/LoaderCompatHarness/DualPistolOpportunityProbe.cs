@@ -114,6 +114,10 @@ namespace KmgLoaderCompatHarness
                 row["hostileInCombat"] = hostile.IsInCombat;
                 Game.Instance.IsPaused = true;
                 row["engaged"] = actor.CombatState.IsEngaged;
+                // The current counter is filled when combat starts; refresh it from the stat (Combat Reflexes was added
+                // after the hostile joined), as the native refill does.
+                hostile.CombatState.AttackOfOpportunityCount = hostile.Descriptor.Stats.AttackOfOpportunityCount.ModifiedValue;
+                row["hostileOpportunityStat"] = hostile.Descriptor.Stats.AttackOfOpportunityCount.ModifiedValue;
                 row["hostileOpportunityBudget"] = hostile.CombatState.AttackOfOpportunityCount;
                 row["distanceFeet"] = Math.Round(actor.DistanceTo(hostile) * FeetPerMeter, 1);
                 if (drawOnly)

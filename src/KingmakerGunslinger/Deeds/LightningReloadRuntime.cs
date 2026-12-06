@@ -26,16 +26,25 @@ namespace KingmakerGunslinger.Deeds
             BlueprintItem blackPowder, BlueprintItem leadBall,
             BlueprintBuff usedMarker)
         {
+            return Evaluate(caster, blackPowder, leadBall, usedMarker, false);
+        }
+
+        /// <param name="assumeEmpty">Plan ahead: evaluate as if the target's loaded rounds were already fired.</param>
+        internal static LightningReloadAvailability Evaluate(UnitDescriptor caster,
+            BlueprintItem blackPowder, BlueprintItem leadBall,
+            BlueprintBuff usedMarker, bool assumeEmpty)
+        {
             ExactEquippedFirearmContext firearm;
             string reason;
             // With two pistols Lightning Reload loads the same pistol Reload Firearm would: an empty, usable one, the
             // main hand first. Its once-per-round marker is the unit's, shared by both pistols.
             bool exact = ExactEquippedFirearmResolver.TryResolveActionTarget(caster,
-                candidate => candidate.Firearm.Repository.State.IsEmpty &&
+                candidate => (assumeEmpty || candidate.Firearm.Repository.State.IsEmpty) &&
                     candidate.EffectiveCondition != FirearmCondition.Wrecked,
                 out firearm, out reason);
-            FirearmState state = exact ? firearm.Firearm.Repository.State :
-                FirearmState.CreateEmpty();
+            FirearmState state = !exact ? FirearmState.CreateEmpty() : assumeEmpty
+                ? new FirearmState(firearm.Firearm.Repository.State.SchemaVersion, 0, null, firearm.EffectiveCondition)
+                : firearm.Firearm.Repository.State;
             int capacity = exact ? firearm.Firearm.Definition.Capacity : 1;
             KingmakerReloadAmmunitionInventory inventory = null;
             FirearmReloadPlan reloadPlan = null;
@@ -47,8 +56,8 @@ namespace KingmakerGunslinger.Deeds
                 inventory = new KingmakerReloadAmmunitionInventory(
                     game.Player.Inventory, blackPowder, leadBall,
                     BlueprintBootstrap.BasicAmmunition.PaperCartridge);
-                ReloadTestMusketAvailability normal = ReloadTestMusketRuntime.Evaluate(
-                    caster, firearm.Weapon.Blueprint, blackPowder, leadBall);
+                ReloadTestMusketAvailability normal = ReloadTestMusketRuntime.EvaluateItem(
+                    caster, firearm.Weapon, blackPowder, leadBall, assumeEmpty);
                 reloadPlan = normal.Plan;
                 ammunition = normal.IsAvailable;
             }
