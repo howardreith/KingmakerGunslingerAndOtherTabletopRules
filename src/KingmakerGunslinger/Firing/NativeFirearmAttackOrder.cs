@@ -37,6 +37,7 @@ namespace KingmakerGunslinger.Firing
             internal bool Completed, Simulated;
             internal readonly List<KeyValuePair<UnitCommand, Binding>> Submitted =
                 new List<KeyValuePair<UnitCommand, Binding>>();
+            internal readonly List<UnitCommand> SubmittedDual = new List<UnitCommand>();
         }
         internal static InputInvocation BeginInput() { return new InputInvocation(); }
         internal static void SetInputSimulation(InputInvocation invocation, bool simulated)
@@ -46,6 +47,8 @@ namespace KingmakerGunslinger.Firing
         internal static void EndInput(InputInvocation invocation)
         {
             if (invocation.Completed) return;
+            foreach (UnitCommand dual in invocation.SubmittedDual)
+                DualFirearmAttackRuntime.RevokeSubmitted(dual);
             foreach (var submitted in invocation.Submitted)
             {
                 Binding binding = submitted.Value;
@@ -96,7 +99,7 @@ namespace KingmakerGunslinger.Firing
         internal static UnitCommand CreateAttack(UnitEntityData actor, UnitEntityData target)
         {
             if (actor != null && ExactEquippedFirearmResolver.IsDualEarlyPistols(actor.Descriptor))
-                return DualFirearmAttackRuntime.ConstructPlayerOrder(() => UnitAttack.CreateAttackCommand(actor, target));
+                return DualFirearmAttackRuntime.ConstructPlayerOrder(actor, target, () => UnitAttack.CreateAttackCommand(actor, target));
             ExactEquippedFirearmContext firearm;
             if (!Resolve(actor, target, out firearm))
                 return UnitAttack.CreateAttackCommand(actor, target);
@@ -116,7 +119,7 @@ namespace KingmakerGunslinger.Firing
         {
             ExactEquippedFirearmContext firearm;
             if (actor != null && ExactEquippedFirearmResolver.IsDualEarlyPistols(actor.Descriptor))
-                return DualFirearmAttackRuntime.ConstructPlayerOrder(() => new UnitAttack(target));
+                return DualFirearmAttackRuntime.ConstructPlayerOrder(actor, target, () => new UnitAttack(target));
             return Resolve(actor, target, out firearm)
                 ? CreateAttack(actor, target) : new UnitAttack(target);
         }
@@ -154,6 +157,7 @@ namespace KingmakerGunslinger.Firing
         internal static void Submit(UnitCommands commands, UnitCommand command, InputInvocation invocation)
         {
             if (command == null) return;
+            if (DualFirearmAttackRuntime.SubmitDual(commands, command, invocation)) return;
             Binding binding = Get(command);
             if (invocation.Simulated)
             {
@@ -456,6 +460,7 @@ namespace KingmakerGunslinger.Firing
         }
         internal static void Interrupted(UnitCommand command)
         {
+            DualFirearmAttackRuntime.Interrupted(command);
             Binding binding = Get(command);
             if (binding != null && !binding.Preview) Ledger.Cancel(binding.Order);
         }

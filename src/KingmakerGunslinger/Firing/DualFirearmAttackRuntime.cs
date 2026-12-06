@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Threading;
@@ -22,25 +23,29 @@ namespace KingmakerGunslinger.Firing
 {
     /// <summary>
     /// Native attack integration for a unit holding two pistols of the supported early-pistol family. The native command
-    /// still plans every attack (hands, iteratives, Rapid Shot, haste, two-weapon feats). This component only:
+    /// still plans every attack (hands, iteratives, Rapid Shot, haste, two-weapon feats) and its penalties. This
+    /// component only:
     /// <list type="bullet">
-    /// <item>removes, when the command builds its list, attacks a pistol cannot actually make, so no empty pistol is
-    /// animated firing and no attack moves to the other hand;</item>
-    /// <item>before each later attack starts, skips that pistol's attack if it can no longer fire, or performs a legal
-    /// free reload of that exact pistol;</item>
-    /// <item>withholds the two-weapon penalty from a full attack that no longer claims an off-hand attack;</item>
-    /// <item>picks, for a single attack, a held pistol that can fire.</item>
+    /// <item>removes, when the command builds its list, scheduled attacks no source could ever supply (its own chamber,
+    /// a legal free reload, the shared once-per-round free Lightning Reload, each reload drawing on the one shared
+    /// ammunition supply), so no empty pistol is animated firing and no attack moves to the other hand;</item>
+    /// <item>at the start of every attack, re-checks that attack's exact pistol against the live state and either lets
+    /// it fire, performs that pistol's legal free reload (or the shared Lightning Reload for it), or skips it;</item>
+    /// <item>after each attack resolves, ends the command when no remaining attack could fire;</item>
+    /// <item>withholds the two-weapon penalty from a full attack that keeps no off-hand attack;</item>
+    /// <item>picks, for a single attack, a held pistol that could fire.</item>
     /// </list>
-    /// Dual commands do not join the single-firearm order ledger. A pistol held back after a committed misfire is
-    /// released only by a new player-issued attack order, as the broken-sequence rule requires.
+    /// A pistol held back after a committed misfire is used again only on the authority of a player order accepted
+    /// through ordinary input for this target and this exact item at its current degradation generation; previews and
+    /// cancelled or unaccepted orders release nothing.
     /// </summary>
     internal static class DualFirearmAttackRuntime
     {
         private static readonly FieldInfo AttackIndexField = AccessTools.Field(typeof(UnitAttack), "m_AttackIndex");
         private static readonly FieldInfo ClearAnimationField = AccessTools.Field(typeof(UnitAttack), "m_ClearAnimationOnFinish");
         private static readonly ConditionalWeakTable<UnitAttack, State> States = new ConditionalWeakTable<UnitAttack, State>();
-        private static readonly ConditionalWeakTable<UnitCommand, object> PlayerOrders = new ConditionalWeakTable<UnitCommand, object>();
-        [ThreadStatic] private static bool _constructingPlayerOrder;
+        private static readonly ConditionalWeakTable<UnitCommand, DualOrder> Orders = new ConditionalWeakTable<UnitCommand, DualOrder>();
+        [ThreadStatic] private static DualOrder _constructing;
         [ThreadStatic] private static State _acting;
         private static long _filtered, _skipped, _reloaded, _penaltiesWithheld, _refused;
 
@@ -50,11 +55,24 @@ namespace KingmakerGunslinger.Firing
         internal static long PenaltiesWithheld { get { return Interlocked.Read(ref _penaltiesWithheld); } }
         internal static long RefusedCommands { get { return Interlocked.Read(ref _refused); } }
 
+        private static FirearmAttackOrderLedger Ledger { get { return BrokenSequenceSuppressionRuntime.Orders; } }
+
+        /// <summary>A player attack order for a unit holding two pistols, bound to its target and exact items.</summary>
+        private sealed class DualOrder
+        {
+            internal UnitEntityData Actor, Target;
+            internal ItemEntityWeapon Primary, Secondary;
+            internal int PrimaryEpoch, SecondaryEpoch;
+            internal bool Submitting, Accepted, Preview, Cancelled;
+            internal readonly List<ItemEntityWeapon> Released = new List<ItemEntityWeapon>();
+        }
+
         private sealed class State
         {
             internal UnitEntityData Actor;
             internal ItemEntityWeapon Primary, Secondary;
-            internal bool PlayerOrder, OffHandAttackClaimed, Refused;
+            internal DualOrder Order;
+            internal bool OffHandAttackClaimed, Refused;
             internal readonly HashSet<ItemEntityWeapon> BrokeDuringCommand = new HashSet<ItemEntityWeapon>();
         }
 
@@ -86,75 +104,186 @@ namespace KingmakerGunslinger.Firing
 
         // ---- player order provenance ----
 
-        /// <summary>Wraps the native construction of a player-issued attack order for a unit holding two pistols.</summary>
-        internal static UnitCommand ConstructPlayerOrder(Func<UnitCommand> construct)
+        /// <summary>
+        /// Wraps the native construction of a player attack order for a unit holding two pistols. The order captures its
+        /// target, both exact pistols and their degradation generations. It authorizes nothing until accepted through
+        /// ordinary input (<see cref="SubmitDual"/>).
+        /// </summary>
+        internal static UnitCommand ConstructPlayerOrder(UnitEntityData actor, UnitEntityData target, Func<UnitCommand> construct)
         {
-            bool previous = _constructingPlayerOrder;
-            _constructingPlayerOrder = true;
+            if (construct == null) throw new ArgumentNullException("construct");
+            DualOrder order = Capture(actor, target);
+            DualOrder previous = _constructing;
+            _constructing = order;
             UnitCommand command;
             try { command = construct(); }
-            finally { _constructingPlayerOrder = previous; }
-            if (command != null)
+            finally { _constructing = previous; }
+            if (command != null && order != null)
             {
-                PlayerOrders.Remove(command);
-                PlayerOrders.Add(command, null);
+                Orders.Remove(command);
+                Orders.Add(command, order);
             }
             return command;
         }
 
-        internal static bool IsConstructingPlayerOrder { get { return _constructingPlayerOrder; } }
-
-        // ---- capacity ----
-
-        /// <summary>Shots one held pistol can make in a new command, from its live state and the unit's capabilities.</summary>
-        internal static HandFireCapacity Capacity(UnitEntityData actor, ItemEntityWeapon weapon, bool playerOrder)
+        private static DualOrder Capture(UnitEntityData actor, UnitEntityData target)
         {
-            return Capacity(actor, weapon, playerOrder, null);
+            ExactEquippedFirearmContext primary, secondary;
+            if (actor == null || actor.Descriptor == null || target == null ||
+                !ExactEquippedFirearmResolver.TryResolveDualEarlyPistols(actor.Descriptor, out primary, out secondary))
+                return null;
+            return new DualOrder
+            {
+                Actor = actor, Target = target, Primary = primary.Weapon, Secondary = secondary.Weapon,
+                PrimaryEpoch = Ledger.Epoch(actor, primary.Weapon), SecondaryEpoch = Ledger.Epoch(actor, secondary.Weapon)
+            };
         }
 
-        /// <param name="lightningTarget">The one pistol a free Lightning Reload would load this round, or null; its
-        /// once-per-round allowance is shared by both pistols, so it adds a shot to that pistol only.</param>
-        internal static HandFireCapacity Capacity(UnitEntityData actor, ItemEntityWeapon weapon, bool playerOrder,
-            ItemEntityWeapon lightningTarget)
-        {
-            if (actor == null || weapon == null) return new HandFireCapacity(0);
-            ExactEquippedFirearmContext context;
-            string reason;
-            if (!ExactEquippedFirearmResolver.TryResolveItem(actor.Descriptor, weapon, out context, out reason))
-                return new HandFireCapacity(0);
-            bool usable = context.EffectiveCondition != FirearmCondition.Wrecked &&
-                (playerOrder || !BrokenSequenceSuppressionRuntime.IsSuppressed(actor, weapon));
-            // A free reload is judged for the chamber after its rounds are fired, not for the loaded state now.
-            HandFireCapacity capacity = HandFireCapacity.From(context.Firearm.Repository.State.LoadedRounds, usable,
-                usable && LegalFreeReload(actor, weapon, true) != null);
-            if (usable && capacity.Shots != HandFireCapacity.Unlimited && ReferenceEquals(weapon, lightningTarget))
-                capacity = new HandFireCapacity(capacity.Shots + 1);
-            return capacity;
-        }
+        internal static bool IsConstructingPlayerOrder { get { return _constructing != null; } }
 
         /// <summary>
-        /// The pistol a free Lightning Reload would load right now (Reload Firearm auto-use on, the deed granted,
-        /// available this round, its action Free and a legally obtained hand), or null.
+        /// Ordinary-input submission of a two-pistol order. A preview never accepts or releases anything. Otherwise the
+        /// order is accepted only if the native command is actually retained for the same actor (or already completed
+        /// successfully inside the submission); a refused or merged submission cancels it and restores any hold it
+        /// released. Returns false when the command is not a dual order.
         /// </summary>
-        internal static ItemEntityWeapon FreeLightningTarget(UnitEntityData actor)
+        internal static bool SubmitDual(UnitCommands commands, UnitCommand command, NativeFirearmAttackOrder.InputInvocation invocation)
         {
-            return FreeLightningTarget(actor, false);
+            DualOrder order;
+            if (command == null || commands == null || !Orders.TryGetValue(command, out order) || order == null) return false;
+            if (invocation != null && invocation.Simulated)
+            {
+                order.Preview = true;
+                commands.Run(command);
+                return true;
+            }
+            if (!ReferenceEquals(commands, order.Actor.Commands) || order.Cancelled)
+            {
+                Cancel(order);
+                commands.Run(command);
+                return true;
+            }
+            order.Submitting = true;
+            try
+            {
+                commands.Run(command);
+            }
+            catch
+            {
+                order.Submitting = false;
+                Cancel(order);
+                throw;
+            }
+            order.Submitting = false;
+            bool retained = ReferenceEquals(command.Executor, order.Actor) && !command.IsFinished &&
+                (commands.Raw.Contains(command) || commands.Queue.Contains(command));
+            bool finishedNormally = command.IsFinished && command.Result == UnitCommand.ResultType.Success;
+            if ((retained || finishedNormally) && !order.Cancelled)
+            {
+                order.Accepted = true;
+                if (invocation != null) invocation.SubmittedDual.Add(command);
+            }
+            else
+            {
+                Cancel(order);
+            }
+            return true;
         }
 
-        internal static ItemEntityWeapon FreeLightningTarget(UnitEntityData actor, bool assumeEmpty)
+        /// <summary>A later native input failure in the same handler revokes the orders it submitted.</summary>
+        internal static void RevokeSubmitted(UnitCommand command)
         {
-            if (actor == null || actor.Descriptor == null || actor.AutoUseAbility == null ||
-                BlueprintBootstrap.ReloadTestMusketAbility == null ||
-                !ReferenceEquals(actor.AutoUseAbility.Blueprint, BlueprintBootstrap.ReloadTestMusketAbility)) return null;
-            var gunslinger = BlueprintBootstrap.GunslingerClass;
-            var lightning = gunslinger == null ? null : gunslinger.LightningReload;
-            if (lightning == null || actor.Descriptor.Abilities.GetAbility(lightning.Ability) == null ||
-                BlueprintBootstrap.BasicAmmunition == null) return null;
-            Deeds.LightningReloadAvailability availability = Deeds.LightningReloadRuntime.Evaluate(actor.Descriptor,
-                BlueprintBootstrap.BasicAmmunition.BlackPowder, BlueprintBootstrap.BasicAmmunition.LeadBall,
-                lightning.UsedMarker, assumeEmpty);
-            return availability.Decision.IsAvailable && availability.Decision.Action == Deeds.LightningReloadAction.Free &&
-                availability.Firearm != null ? availability.Firearm.Weapon : null;
+            DualOrder order;
+            if (command == null || !Orders.TryGetValue(command, out order) || order == null) return;
+            Cancel(order);
+            if (order.Actor != null && (order.Actor.Commands.Raw.Contains(command) || order.Actor.Commands.Queue.Contains(command)))
+                command.Interrupt(true);
+        }
+
+        /// <summary>The native command ended without success or was force-finished: its order is cancelled.</summary>
+        internal static void Interrupted(UnitCommand command)
+        {
+            DualOrder order;
+            if (command != null && Orders.TryGetValue(command, out order) && order != null && !order.Preview) Cancel(order);
+        }
+
+        private static void Cancel(DualOrder order)
+        {
+            if (order == null) return;
+            order.Cancelled = true;
+            foreach (ItemEntityWeapon item in order.Released) Ledger.ResuppressAfterCancelledOrder(order.Actor, item);
+            order.Released.Clear();
+        }
+
+        /// <summary>Whether this order currently authorizes using this exact item despite a misfire hold.</summary>
+        private static bool Authorizes(DualOrder order, UnitAttack command, UnitEntityData actor, ItemEntityWeapon item)
+        {
+            if (order == null || item == null || actor == null || order.Cancelled || order.Preview ||
+                !(order.Accepted || order.Submitting) || !ReferenceEquals(order.Actor, actor)) return false;
+            if (command != null && !ReferenceEquals(command.Target, order.Target)) return false;
+            int epoch;
+            if (ReferenceEquals(item, order.Primary)) epoch = order.PrimaryEpoch;
+            else if (ReferenceEquals(item, order.Secondary)) epoch = order.SecondaryEpoch;
+            else return false;
+            return epoch == Ledger.Epoch(actor, item);
+        }
+
+        private static bool ConstructionAuthorizes(UnitEntityData actor, ItemEntityWeapon item)
+        {
+            DualOrder order = _constructing;
+            if (order == null || item == null || !ReferenceEquals(order.Actor, actor)) return false;
+            if (ReferenceEquals(item, order.Primary)) return order.PrimaryEpoch == Ledger.Epoch(actor, item);
+            if (ReferenceEquals(item, order.Secondary)) return order.SecondaryEpoch == Ledger.Epoch(actor, item);
+            return false;
+        }
+
+        private static bool Held(UnitEntityData actor, ItemEntityWeapon item, bool authorized)
+        {
+            return !authorized && (Ledger.IsSuppressed(actor, item) || Ledger.RequiresOrder(actor, item));
+        }
+
+        // ---- resources ----
+
+        private struct Planning
+        {
+            internal HandResources Primary, Secondary;
+            internal int SharedReloads;
+            internal bool LightningAvailable;
+        }
+
+        /// <summary>What one held pistol can draw on for a new command, from its live state and the unit's capabilities.</summary>
+        private static HandResources Resources(UnitEntityData actor, ItemEntityWeapon weapon, bool authorized,
+            ref int sharedReloads)
+        {
+            ExactEquippedFirearmContext context;
+            string reason;
+            if (actor == null || weapon == null ||
+                !ExactEquippedFirearmResolver.TryResolveItem(actor.Descriptor, weapon, out context, out reason))
+                return new HandResources(0, false, false, false);
+            bool usable = context.EffectiveCondition != FirearmCondition.Wrecked && !Held(actor, weapon, authorized);
+            ReloadTestMusketAvailability free;
+            using (FirearmHandlingCapabilities.PlanningSequence())
+                free = LegalFreeReload(actor, weapon, true);
+            Deeds.LightningReloadAvailability lightning = FreeLightning(actor, weapon, true);
+            int units = 0;
+            if (free != null && free.Plan != null && free.Inventory != null) units = free.Inventory.AvailableLoads(free.Plan.Profile);
+            else if (lightning != null && lightning.ReloadPlan != null && lightning.ReloadPlan.Inventory != null)
+                units = lightning.ReloadPlan.Inventory.AvailableLoads(lightning.ReloadPlan.Profile);
+            if (units > sharedReloads) sharedReloads = units;
+            return new HandResources(context.Firearm.Repository.State.LoadedRounds, usable,
+                usable && free != null, usable && lightning != null);
+        }
+
+        private static Planning Plan(UnitEntityData actor, ItemEntityWeapon primary, bool primaryAuthorized,
+            ItemEntityWeapon secondary, bool secondaryAuthorized)
+        {
+            var planning = new Planning();
+            int shared = 0;
+            planning.Primary = Resources(actor, primary, primaryAuthorized, ref shared);
+            planning.Secondary = Resources(actor, secondary, secondaryAuthorized, ref shared);
+            planning.SharedReloads = shared;
+            planning.LightningAvailable = planning.Primary.LightningEligible || planning.Secondary.LightningEligible;
+            return planning;
         }
 
         /// <summary>
@@ -170,28 +299,55 @@ namespace KingmakerGunslinger.Firing
             bool assumeEmpty)
         {
             if (actor == null || actor.Descriptor == null || weapon == null) return null;
-            if (actor.AutoUseAbility == null || BlueprintBootstrap.ReloadTestMusketAbility == null ||
-                !ReferenceEquals(actor.AutoUseAbility.Blueprint, BlueprintBootstrap.ReloadTestMusketAbility)) return null;
-            if (BlueprintBootstrap.BasicAmmunition == null) return null;
+            if (!AutoUseReload(actor) || BlueprintBootstrap.BasicAmmunition == null) return null;
             ReloadTestMusketAvailability availability = ReloadTestMusketRuntime.EvaluateItem(actor.Descriptor, weapon,
                 BlueprintBootstrap.BasicAmmunition.BlackPowder, BlueprintBootstrap.BasicAmmunition.LeadBall, assumeEmpty);
             return availability.IsAvailable && availability.Plan != null &&
                 availability.Plan.Action == EffectiveReloadAction.Free ? availability : null;
         }
 
+        private static bool AutoUseReload(UnitEntityData actor)
+        {
+            return actor.AutoUseAbility != null && BlueprintBootstrap.ReloadTestMusketAbility != null &&
+                ReferenceEquals(actor.AutoUseAbility.Blueprint, BlueprintBootstrap.ReloadTestMusketAbility);
+        }
+
         /// <summary>
-        /// Attack-factory decision for two held pistols: allowed when either pistol can make a shot; otherwise the
-        /// player-facing reason.
+        /// The free Lightning Reload of this exact pistol (Reload Firearm auto-use on, the deed granted, its shared
+        /// once-per-round allowance unused, its action Free, a legally obtained hand), or null.
+        /// </summary>
+        private static Deeds.LightningReloadAvailability FreeLightning(UnitEntityData actor, ItemEntityWeapon weapon, bool assumeEmpty)
+        {
+            if (actor == null || actor.Descriptor == null || weapon == null || !AutoUseReload(actor)) return null;
+            var gunslinger = BlueprintBootstrap.GunslingerClass;
+            var lightning = gunslinger == null ? null : gunslinger.LightningReload;
+            if (lightning == null || actor.Descriptor.Abilities.GetAbility(lightning.Ability) == null ||
+                BlueprintBootstrap.BasicAmmunition == null) return null;
+            Deeds.LightningReloadAvailability availability = Deeds.LightningReloadRuntime.Evaluate(actor.Descriptor, weapon,
+                BlueprintBootstrap.BasicAmmunition.BlackPowder, BlueprintBootstrap.BasicAmmunition.LeadBall,
+                lightning.UsedMarker, assumeEmpty);
+            if (!availability.Decision.IsAvailable || availability.Decision.Action != Deeds.LightningReloadAction.Free ||
+                availability.Firearm == null || !ReferenceEquals(availability.Firearm.Weapon, weapon)) return null;
+            // Freeing the loading hand must itself be legal (the deed's reload exception does not create a hand).
+            ReloadTestMusketAvailability hands = ReloadTestMusketRuntime.EvaluateItem(actor.Descriptor, weapon,
+                BlueprintBootstrap.BasicAmmunition.BlackPowder, BlueprintBootstrap.BasicAmmunition.LeadBall, assumeEmpty);
+            return hands.HandDecision == ReloadHandDecision.Blocked ? null : availability;
+        }
+
+        /// <summary>
+        /// Attack-factory decision for two held pistols: allowed when either pistol could make a shot (chamber, legal
+        /// free reload, or the shared free Lightning Reload); otherwise the player-facing reason.
         /// </summary>
         internal static bool MayConstructAttack(UnitEntityData actor, out string reason)
         {
             reason = null;
             ExactEquippedFirearmContext primary, secondary;
-            if (!ExactEquippedFirearmResolver.TryResolveDualEarlyPistols(actor.Descriptor, out primary, out secondary))
+            if (actor == null || !ExactEquippedFirearmResolver.TryResolveDualEarlyPistols(actor.Descriptor, out primary, out secondary))
                 return true;
-            bool playerOrder = _constructingPlayerOrder;
-            if (Capacity(actor, primary.Weapon, playerOrder).Shots > 0 ||
-                Capacity(actor, secondary.Weapon, playerOrder).Shots > 0) return true;
+            Planning planning = Plan(actor, primary.Weapon, ConstructionAuthorizes(actor, primary.Weapon),
+                secondary.Weapon, ConstructionAuthorizes(actor, secondary.Weapon));
+            if (planning.Primary.CanShoot(planning.SharedReloads, planning.LightningAvailable) ||
+                planning.Secondary.CanShoot(planning.SharedReloads, planning.LightningAvailable)) return true;
             bool bothWrecked = primary.EffectiveCondition == FirearmCondition.Wrecked &&
                 secondary.EffectiveCondition == FirearmCondition.Wrecked;
             reason = bothWrecked
@@ -209,24 +365,29 @@ namespace KingmakerGunslinger.Firing
             if (actor == null || actor.Descriptor == null ||
                 !ExactEquippedFirearmResolver.TryResolveDualEarlyPistols(actor.Descriptor, out primary, out secondary))
                 return null;
-            object marker;
-            var state = new State
-            {
-                Actor = actor, Primary = primary.Weapon, Secondary = secondary.Weapon,
-                PlayerOrder = PlayerOrders.TryGetValue(command, out marker)
-            };
+            DualOrder order;
+            if (!Orders.TryGetValue(command, out order)) order = null;
+            var state = new State { Actor = actor, Primary = primary.Weapon, Secondary = secondary.Weapon, Order = order };
             States.Remove(command);
             States.Add(command, state);
-            if (state.PlayerOrder)
+            foreach (ItemEntityWeapon item in new[] { state.Primary, state.Secondary })
             {
-                // A genuine new player order releases a misfire hold on either pistol (broken-sequence rule).
-                BrokenSequenceSuppressionRuntime.Orders.ReleaseForPlayerOrder(actor, state.Primary);
-                BrokenSequenceSuppressionRuntime.Orders.ReleaseForPlayerOrder(actor, state.Secondary);
+                // An accepted order for this target and this exact item at its current generation releases its hold.
+                if (Authorizes(order, command, actor, item) && Ledger.IsSuppressed(actor, item))
+                {
+                    Ledger.ReleaseForPlayerOrder(actor, item);
+                    if (!order.Released.Contains(item)) order.Released.Add(item);
+                }
             }
             return state;
         }
 
-        private static PlannedAttackHand HandOf(State state, AttackHandInfo attack)
+        private static bool Authorized(State state, UnitAttack command, ItemEntityWeapon item)
+        {
+            return Authorizes(state.Order, command, state.Actor, item);
+        }
+
+        private static PlannedAttackHand HandOf(AttackHandInfo attack)
         {
             HandSlot hand = attack == null ? null : attack.Hand as HandSlot;
             if (hand == null) return PlannedAttackHand.Other;
@@ -240,11 +401,11 @@ namespace KingmakerGunslinger.Firing
                 State state = Begin(__instance);
                 if (state == null || __result == null || __result.Count == 0) return;
                 var hands = new List<PlannedAttackHand>(__result.Count);
-                foreach (AttackHandInfo attack in __result) hands.Add(HandOf(state, attack));
-                ItemEntityWeapon lightning = FreeLightningTarget(state.Actor, true);
-                DualFirearmAttackPlan plan = DualFirearmAttackPlanPolicy.FilterFullAttack(hands,
-                    Capacity(state.Actor, state.Primary, state.PlayerOrder, lightning),
-                    Capacity(state.Actor, state.Secondary, state.PlayerOrder, lightning));
+                foreach (AttackHandInfo attack in __result) hands.Add(HandOf(attack));
+                Planning planning = Plan(state.Actor, state.Primary, Authorized(state, __instance, state.Primary),
+                    state.Secondary, Authorized(state, __instance, state.Secondary));
+                DualFirearmAttackPlan plan = DualFirearmAttackPlanPolicy.PlanFullAttack(hands, planning.Primary,
+                    planning.Secondary, planning.SharedReloads, planning.LightningAvailable);
                 if (!plan.HasAttack)
                 {
                     // Keep the native list so the command can initialize; it is refused before any animation starts.
@@ -260,17 +421,19 @@ namespace KingmakerGunslinger.Firing
                 for (int number = 0; number < plan.Kept.Count; number++)
                 {
                     AttackHandInfo original = __result[plan.Kept[number]];
-                    // Renumber so the first attack that is actually made is the command's first attack.
+                    // Keep the native hand and penalty; renumber so the first attack made is the command's first attack.
                     kept.Add(new AttackHandInfo(original.Hand, original.AttackBonusPenalty, number));
                 }
                 Interlocked.Add(ref _filtered, __result.Count - kept.Count);
-                Log("dual.full-attack-filtered", "planned=" + __result.Count + ";kept=" + kept.Count +
-                    ";offHandClaimed=" + plan.OffHandAttackClaimed + ";playerOrder=" + state.PlayerOrder);
+                Log("dual.full-attack-planned", "planned=" + __result.Count + ";kept=" + kept.Count +
+                    ";offHandClaimed=" + plan.OffHandAttackClaimed + ";sharedReloads=" + planning.SharedReloads +
+                    ";lightning=" + (plan.LightningHand.HasValue ? plan.LightningHand.Value.ToString() : "none") +
+                    ";order=" + (state.Order != null));
                 __result = kept;
             }
             catch (Exception exception)
             {
-                Failure("dual.full-attack-filter-failed", exception);
+                Failure("dual.full-attack-plan-failed", exception);
             }
         }
 
@@ -281,9 +444,10 @@ namespace KingmakerGunslinger.Firing
                 State state = Begin(__instance);
                 if (state == null) return;
                 state.OffHandAttackClaimed = false;
-                PlannedAttackHand? hand = DualFirearmAttackPlanPolicy.SelectSingleAttack(
-                    Capacity(state.Actor, state.Primary, state.PlayerOrder),
-                    Capacity(state.Actor, state.Secondary, state.PlayerOrder));
+                Planning planning = Plan(state.Actor, state.Primary, Authorized(state, __instance, state.Primary),
+                    state.Secondary, Authorized(state, __instance, state.Secondary));
+                PlannedAttackHand? hand = DualFirearmAttackPlanPolicy.SelectSingleAttack(planning.Primary,
+                    planning.Secondary, planning.SharedReloads, planning.LightningAvailable);
                 if (!hand.HasValue)
                 {
                     state.Refused = true;
@@ -306,6 +470,12 @@ namespace KingmakerGunslinger.Firing
 
         // ---- per-attack continuation ----
 
+        /// <summary>
+        /// Every attack's start: the exact pistol is checked against the live state at the last point the attack can still
+        /// be stopped, and its free reload (or the shared Lightning Reload for it) is performed here, immediately before
+        /// the shot that uses it. An attack that can no longer be made is skipped; if none remains the native command is
+        /// interrupted before any further animation.
+        /// </summary>
         private static bool BeforeStartAttack(UnitAttack __instance, bool __0, ref bool __result)
         {
             State state;
@@ -315,10 +485,16 @@ namespace KingmakerGunslinger.Firing
                 __result = false;
                 return false;
             }
-
-            // The first attack is prepared here, before its animation starts. Later attacks were prepared when the
-            // previous attack resolved.
-            if (__0) Prepare(__instance, state);
+            try
+            {
+                Prepare(__instance, state, true);
+            }
+            catch (Exception exception)
+            {
+                Failure("dual.start-check-failed", exception);
+                __result = false;
+                return false;
+            }
             if (__instance.PlannedAttack == null)
             {
                 __result = false;
@@ -353,7 +529,9 @@ namespace KingmakerGunslinger.Firing
                 }
 
                 if (__result != UnitCommand.ResultType.None) return;
-                Prepare(__instance, state);
+                // Look ahead without side effects: skip attacks that can no longer be made and end the command when none
+                // remains. Reloads happen only at the start of the attack that uses them.
+                Prepare(__instance, state, false);
                 if (__instance.PlannedAttack == null)
                 {
                     ClearAnimationField.SetValue(__instance, false);
@@ -371,10 +549,10 @@ namespace KingmakerGunslinger.Firing
         }
 
         /// <summary>
-        /// Advances past scheduled attacks whose pistol cannot fire now, and performs a legal free reload for the next
-        /// attack's exact pistol. Never reassigns an attack.
+        /// Advances past scheduled attacks whose pistol cannot fire now. With <paramref name="execute"/>, performs the
+        /// legal free reload (or the shared Lightning Reload) of the next attack's exact pistol. Never reassigns an attack.
         /// </summary>
-        private static void Prepare(UnitAttack command, State state)
+        private static void Prepare(UnitAttack command, State state, bool execute)
         {
             while (true)
             {
@@ -387,35 +565,32 @@ namespace KingmakerGunslinger.Firing
                 {
                     // The hand no longer holds the pistol this attack was planned for (a real equipment change): the
                     // attack is not made with whatever replaced it.
-                    AttackIndexField.SetValue(command, (int)AttackIndexField.GetValue(command) + 1);
-                    Interlocked.Increment(ref _skipped);
-                    Log("dual.attack-skipped", "reason=hand-changed;hand=" + (hand.IsPrimaryHand ? "Primary" : "Secondary"));
+                    Skip(command, "hand-changed", hand.IsPrimaryHand ? "Primary" : "Secondary", weapon);
                     continue;
                 }
                 if (!ReferenceEquals(weapon, state.Primary) && !ReferenceEquals(weapon, state.Secondary)) return;
                 ExactEquippedFirearmContext context;
                 string reason;
-                DualFirearmContinuation decision;
-                ReloadTestMusketAvailability reload = null;
                 if (!ExactEquippedFirearmResolver.TryResolveItem(state.Actor.Descriptor, weapon, out context, out reason))
                 {
-                    decision = DualFirearmContinuation.Skip;
+                    Skip(command, "unresolved", hand == null ? "unknown" : hand.IsPrimaryHand ? "Primary" : "Secondary", weapon);
+                    continue;
                 }
-                else
-                {
-                    bool loaded = !context.Firearm.Repository.State.IsEmpty;
-                    if (!loaded) reload = LegalFreeReload(state.Actor, weapon);
-                    decision = DualFirearmContinuationPolicy.Decide(
-                        state.BrokeDuringCommand.Contains(weapon),
-                        context.EffectiveCondition == FirearmCondition.Wrecked,
-                        !state.PlayerOrder && BrokenSequenceSuppressionRuntime.IsSuppressed(state.Actor, weapon),
-                        loaded,
-                        reload != null);
-                }
+
+                bool loaded = !context.Firearm.Repository.State.IsEmpty;
+                bool held = Held(state.Actor, weapon, Authorized(state, command, weapon));
+                ReloadTestMusketAvailability reload = loaded ? null : LegalFreeReload(state.Actor, weapon);
+                DualFirearmContinuation decision = DualFirearmContinuationPolicy.Decide(
+                    state.BrokeDuringCommand.Contains(weapon),
+                    context.EffectiveCondition == FirearmCondition.Wrecked,
+                    held,
+                    loaded,
+                    reload != null);
 
                 if (decision == DualFirearmContinuation.Fire) return;
                 if (decision == DualFirearmContinuation.ReloadThenFire)
                 {
+                    if (!execute) return;
                     FirearmReloadResult result = ReloadTestMusketRuntime.Execute(state.Actor.Descriptor,
                         BlueprintBootstrap.BasicAmmunition.BlackPowder, BlueprintBootstrap.BasicAmmunition.LeadBall, reload);
                     if (result.Succeeded)
@@ -427,28 +602,34 @@ namespace KingmakerGunslinger.Firing
                     }
                     Log("dual.reload-before-attack-failed", "hand=" + context.Hand + ";result=" + result);
                 }
-                else if (decision == DualFirearmContinuation.Skip && context != null &&
-                    context.Firearm.Repository.State.IsEmpty && context.EffectiveCondition != FirearmCondition.Wrecked &&
-                    !state.BrokeDuringCommand.Contains(weapon) && ReferenceEquals(FreeLightningTarget(state.Actor), weapon))
+
+                if (!loaded && !held && context.EffectiveCondition != FirearmCondition.Wrecked &&
+                    !state.BrokeDuringCommand.Contains(weapon) && FreeLightning(state.Actor, weapon, false) != null)
                 {
-                    // Lightning Reload: once per round (shared by both pistols), free here, nonprovoking reload.
+                    // Lightning Reload: once per round (shared by both pistols), free here, its reload nonprovoking.
+                    if (!execute) return;
                     var lightning = BlueprintBootstrap.GunslingerClass.LightningReload;
-                    FirearmReloadResult loaded = Deeds.LightningReloadRuntime.ExecuteInline(state.Actor,
+                    FirearmReloadResult result = Deeds.LightningReloadRuntime.ExecuteInline(state.Actor, weapon,
                         BlueprintBootstrap.BasicAmmunition.BlackPowder, BlueprintBootstrap.BasicAmmunition.LeadBall,
                         lightning.UsedMarker);
-                    if (loaded.Succeeded)
+                    if (result.Succeeded)
                     {
                         Interlocked.Increment(ref _reloaded);
-                        Log("dual.lightning-reload-before-attack", "hand=" + context.Hand + ";rounds=" + loaded.RoundsLoaded);
+                        Log("dual.lightning-reload-before-attack", "hand=" + context.Hand + ";rounds=" + result.RoundsLoaded);
                         return;
                     }
                 }
 
-                AttackIndexField.SetValue(command, (int)AttackIndexField.GetValue(command) + 1);
-                Interlocked.Increment(ref _skipped);
-                Log("dual.attack-skipped", "hand=" + (context == null ? "unknown" : context.Hand.ToString()) +
-                    ";reason=" + decision + ";item=" + (weapon == null ? "none" : weapon.Blueprint.name));
+                Skip(command, decision.ToString(), context.Hand.ToString(), weapon);
             }
+        }
+
+        private static void Skip(UnitAttack command, string reason, string hand, ItemEntityWeapon weapon)
+        {
+            AttackIndexField.SetValue(command, (int)AttackIndexField.GetValue(command) + 1);
+            Interlocked.Increment(ref _skipped);
+            Log("dual.attack-skipped", "hand=" + hand + ";reason=" + reason + ";item=" +
+                (weapon == null ? "none" : weapon.Blueprint.name));
         }
 
         // ---- two-weapon penalty ----

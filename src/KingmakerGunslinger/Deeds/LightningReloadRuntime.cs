@@ -5,6 +5,7 @@ using Kingmaker.Blueprints.Items;
 using Kingmaker.UnitLogic.Abilities.Blueprints;
 using Kingmaker.UnitLogic;
 using Kingmaker.EntitySystem.Entities;
+using Kingmaker.Items;
 using Kingmaker.UnitLogic.Abilities;
 using Kingmaker.UnitLogic.Buffs;
 using Kingmaker.UnitLogic.Buffs.Blueprints;
@@ -34,14 +35,24 @@ namespace KingmakerGunslinger.Deeds
             BlueprintItem blackPowder, BlueprintItem leadBall,
             BlueprintBuff usedMarker, bool assumeEmpty)
         {
+            return Evaluate(caster, null, blackPowder, leadBall, usedMarker, assumeEmpty);
+        }
+
+        /// <param name="item">The exact held pistol to load, or null to choose as Reload Firearm does (the selected
+        /// pistol, otherwise an empty usable one, main hand first). The once-per-round marker is the unit's, shared by
+        /// both pistols.</param>
+        internal static LightningReloadAvailability Evaluate(UnitDescriptor caster, ItemEntityWeapon item,
+            BlueprintItem blackPowder, BlueprintItem leadBall,
+            BlueprintBuff usedMarker, bool assumeEmpty)
+        {
             ExactEquippedFirearmContext firearm;
             string reason;
-            // With two pistols Lightning Reload loads the same pistol Reload Firearm would: an empty, usable one, the
-            // main hand first. Its once-per-round marker is the unit's, shared by both pistols.
-            bool exact = ExactEquippedFirearmResolver.TryResolveActionTarget(caster,
-                candidate => (assumeEmpty || candidate.Firearm.Repository.State.IsEmpty) &&
-                    candidate.EffectiveCondition != FirearmCondition.Wrecked,
-                out firearm, out reason);
+            bool exact = item != null
+                ? ExactEquippedFirearmResolver.TryResolveItem(caster, item, out firearm, out reason)
+                : ExactEquippedFirearmResolver.TryResolveActionTarget(caster,
+                    candidate => (assumeEmpty || candidate.Firearm.Repository.State.IsEmpty) &&
+                        candidate.EffectiveCondition != FirearmCondition.Wrecked,
+                    out firearm, out reason);
             FirearmState state = !exact ? FirearmState.CreateEmpty() : assumeEmpty
                 ? new FirearmState(firearm.Firearm.Repository.State.SchemaVersion, 0, null, firearm.EffectiveCondition)
                 : firearm.Firearm.Repository.State;
@@ -80,18 +91,25 @@ namespace KingmakerGunslinger.Deeds
             AbilityExecutionContext abilityContext, BlueprintItem blackPowder,
             BlueprintItem leadBall, BlueprintBuff usedMarker)
         {
+            return Execute(caster, null, abilityContext, blackPowder, leadBall, usedMarker);
+        }
+
+        internal static FirearmReloadResult Execute(UnitDescriptor caster, ItemEntityWeapon item,
+            AbilityExecutionContext abilityContext, BlueprintItem blackPowder,
+            BlueprintItem leadBall, BlueprintBuff usedMarker)
+        {
             if (caster == null || abilityContext == null || usedMarker == null)
                 throw new ArgumentNullException("caster");
-            LightningReloadAvailability availability = Evaluate(caster,
-                blackPowder, leadBall, usedMarker);
+            LightningReloadAvailability availability = Evaluate(caster, item,
+                blackPowder, leadBall, usedMarker, false);
             if (!availability.Decision.IsAvailable)
                 throw new InvalidOperationException(
                     "Lightning Reload is unavailable: " +
                     availability.Decision.Status);
 
             // Lightning Reload's reload does not provoke; freeing the loading hand with Gun Twirling's holster does.
-            ReloadTestMusketAvailability hands = ReloadTestMusketRuntime.Evaluate(caster,
-                availability.Firearm.Weapon.Blueprint, blackPowder, leadBall);
+            ReloadTestMusketAvailability hands = ReloadTestMusketRuntime.EvaluateItem(caster,
+                availability.Firearm.Weapon, blackPowder, leadBall);
             if (hands.IsAvailable && hands.HandDecision == ReloadHandDecision.FreeHolsterAndDraw)
                 FirearmHandlingProvocation.Provoke(caster.Unit, FirearmHandlingAction.Holster);
             caster.Buffs.AddBuff(usedMarker, abilityContext, null);
@@ -130,6 +148,14 @@ namespace KingmakerGunslinger.Deeds
             BlueprintItem blackPowder, BlueprintItem leadBall,
             BlueprintBuff usedMarker)
         {
+            return ExecuteInline(caster, null, blackPowder, leadBall, usedMarker);
+        }
+
+        /// <summary>Inline free Lightning Reload of the exact pistol a scheduled attack needs.</summary>
+        internal static FirearmReloadResult ExecuteInline(UnitEntityData caster, ItemEntityWeapon item,
+            BlueprintItem blackPowder, BlueprintItem leadBall,
+            BlueprintBuff usedMarker)
+        {
             if (caster == null || caster.Descriptor == null)
                 throw new ArgumentNullException("caster");
             BlueprintAbility blueprint = BlueprintBootstrap.GunslingerClass == null
@@ -142,13 +168,13 @@ namespace KingmakerGunslinger.Deeds
             var data = new AbilityData(granted);
             var context = new AbilityExecutionContext(data, new AbilityParams(),
                 new Kingmaker.Utility.TargetWrapper(caster), null);
-            LightningReloadAvailability availability = Evaluate(caster.Descriptor,
-                blackPowder, leadBall, usedMarker);
+            LightningReloadAvailability availability = Evaluate(caster.Descriptor, item,
+                blackPowder, leadBall, usedMarker, false);
             if (!availability.Decision.IsAvailable ||
                 availability.Decision.Action != LightningReloadAction.Free)
                 throw new InvalidOperationException(
                     "Inline Lightning Reload is not currently legal and Free.");
-            return Execute(caster.Descriptor, context, blackPowder, leadBall,
+            return Execute(caster.Descriptor, item, context, blackPowder, leadBall,
                 usedMarker);
         }
 

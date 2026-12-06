@@ -160,6 +160,16 @@ namespace KingmakerGunslinger.Firing
             if (actor == null || weapon == null) return;
             For(actor).Items.GetOrCreateValue(weapon).Suppressed = false;
         }
+        /// <summary>
+        /// A two-pistol order that released this item's hold was cancelled, previewed away or never accepted: the hold
+        /// returns while the item still requires an explicit order, as cancelling a single-firearm order does.
+        /// </summary>
+        internal void ResuppressAfterCancelledOrder(object actor, object weapon)
+        {
+            if (actor == null || weapon == null) return;
+            Damage damage = For(actor).Items.GetOrCreateValue(weapon);
+            if (damage.RequiresOrder) damage.Suppressed = true;
+        }
         internal void Break(object actor, object weapon)
         {
             if (actor == null || weapon == null) return;

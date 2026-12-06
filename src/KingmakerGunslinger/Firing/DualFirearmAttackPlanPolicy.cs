@@ -10,127 +10,152 @@ namespace KingmakerGunslinger.Firing
         Other = 2
     }
 
-    /// <summary>
-    /// How many shots a held pistol can actually make in this command, decided when the native command builds its
-    /// attack list. <see cref="Unlimited"/> means a legal free reload is available between shots; it is re-checked
-    /// before each later attack.
-    /// </summary>
-    internal struct HandFireCapacity
+    /// <summary>Where a kept attack's round is expected to come from when the command is planned.</summary>
+    internal enum PlannedShotSource
     {
-        internal const int Unlimited = int.MaxValue;
+        /// <summary>Not a pistol attack (another limb); kept as planned.</summary>
+        Other = 0,
+        /// <summary>A round already in that pistol's chamber.</summary>
+        Loaded = 1,
+        /// <summary>A legal free reload of that pistol before the shot (one shared ammunition unit).</summary>
+        FreeReload = 2,
+        /// <summary>The unit's once-per-round free Lightning Reload of that pistol (one shared ammunition unit).</summary>
+        LightningReload = 3
+    }
 
-        internal HandFireCapacity(int shots)
-        {
-            if (shots < 0) throw new ArgumentOutOfRangeException("shots");
-            Shots = shots;
-        }
-
-        internal int Shots { get; private set; }
-
-        internal static HandFireCapacity From(int loadedRounds, bool usable, bool freeReloadAvailable)
+    /// <summary>
+    /// What one held pistol can draw on for a new command: rounds in its chamber; whether it can be used at all (not
+    /// Wrecked, not held back after a misfire without a valid new order); whether a legal free reload of it could be
+    /// available during the sequence (Reload Firearm auto-use, a Free effective reload, a legally obtained hand; grit the
+    /// unit can regain during the sequence counts); and whether a free Lightning Reload could load it.
+    /// </summary>
+    internal struct HandResources
+    {
+        internal HandResources(int loadedRounds, bool usable, bool freeReload, bool lightningEligible)
         {
             if (loadedRounds < 0) throw new ArgumentOutOfRangeException("loadedRounds");
-            if (!usable) return new HandFireCapacity(0);
-            return new HandFireCapacity(freeReloadAvailable ? Unlimited : loadedRounds);
+            LoadedRounds = loadedRounds;
+            Usable = usable;
+            FreeReload = freeReload;
+            LightningEligible = lightningEligible;
+        }
+
+        internal int LoadedRounds { get; private set; }
+        internal bool Usable { get; private set; }
+        internal bool FreeReload { get; private set; }
+        internal bool LightningEligible { get; private set; }
+
+        /// <summary>True when this pistol could make at least one shot with the shared ammunition and Lightning allowance given.</summary>
+        internal bool CanShoot(int sharedReloads, bool lightningAvailable)
+        {
+            if (!Usable) return false;
+            if (LoadedRounds > 0) return true;
+            if (sharedReloads <= 0) return false;
+            return FreeReload || (lightningAvailable && LightningEligible);
         }
     }
 
     internal sealed class DualFirearmAttackPlan
     {
-        internal DualFirearmAttackPlan(IList<int> kept, bool offHandAttackClaimed)
+        internal DualFirearmAttackPlan(IList<int> kept, IList<PlannedShotSource> sources, bool offHandAttackClaimed,
+            PlannedAttackHand? lightningHand)
         {
             if (kept == null) throw new ArgumentNullException("kept");
+            if (sources == null || sources.Count != kept.Count) throw new ArgumentException("One source per kept attack.", "sources");
             Kept = new List<int>(kept).AsReadOnly();
+            Sources = new List<PlannedShotSource>(sources).AsReadOnly();
             OffHandAttackClaimed = offHandAttackClaimed;
+            LightningHand = lightningHand;
         }
 
         /// <summary>Indices into the native attack list, in native order. Never reordered or reassigned.</summary>
         internal IReadOnlyList<int> Kept { get; private set; }
 
+        /// <summary>The expected round source of each kept attack, parallel to <see cref="Kept"/>.</summary>
+        internal IReadOnlyList<PlannedShotSource> Sources { get; private set; }
+
         /// <summary>
-        /// True only when the kept attacks include both a primary-hand and an off-hand attack. Two-weapon fighting
-        /// penalties come from claiming the extra off-hand attack, not from holding a second weapon.
+        /// True when the kept attacks include an off-hand attack: the two-weapon penalties the native command planned then
+        /// apply to every kept attack, as declared. False when no off-hand attack remains, so none apply.
         /// </summary>
         internal bool OffHandAttackClaimed { get; private set; }
+
+        /// <summary>The pistol the shared Lightning Reload is planned for, if any.</summary>
+        internal PlannedAttackHand? LightningHand { get; private set; }
 
         internal bool HasAttack { get { return Kept.Count > 0; } }
     }
 
     /// <summary>
-    /// Pure filter over a native full-attack list for a unit holding two pistols. It removes attacks a pistol cannot
-    /// actually make (unloaded with no legal free reload, Wrecked, or held back after a misfire), so no empty pistol is
-    /// animated firing. It never promotes, reorders or transfers an attack to the other hand, so the attack budget
-    /// stays the one the native command planned.
+    /// Pure planning over a native full-attack list for a unit holding two pistols. Each scheduled attack is kept, with
+    /// its native hand, item and penalty, when its pistol could make it: from its own chamber, else from a legal free
+    /// reload, else from the shared once-per-round Lightning Reload, with every reload drawing on one finite shared
+    /// ammunition supply in schedule order. An attack no source could ever supply is removed, so no empty pistol is
+    /// animated firing. It never promotes, reorders or transfers an attack to the other hand. Each kept attack is checked
+    /// again at its own start against the live state (the plan only bounds what can be attempted).
     /// </summary>
     internal static class DualFirearmAttackPlanPolicy
     {
-        internal static DualFirearmAttackPlan FilterFullAttack(
+        internal static DualFirearmAttackPlan PlanFullAttack(
             IList<PlannedAttackHand> hands,
-            HandFireCapacity primary,
-            HandFireCapacity secondary)
+            HandResources primary,
+            HandResources secondary,
+            int sharedReloads,
+            bool lightningAvailable)
         {
             if (hands == null) throw new ArgumentNullException("hands");
+            if (sharedReloads < 0) throw new ArgumentOutOfRangeException("sharedReloads");
             var kept = new List<int>();
-            int primaryUsed = 0, secondaryUsed = 0;
-            bool primaryKept = false, secondaryKept = false;
+            var sources = new List<PlannedShotSource>();
+            int primaryLoaded = primary.LoadedRounds, secondaryLoaded = secondary.LoadedRounds;
+            int reloads = sharedReloads;
+            bool lightning = lightningAvailable;
+            PlannedAttackHand? lightningHand = null;
+            bool offHand = false;
             for (int index = 0; index < hands.Count; index++)
             {
-                switch (hands[index])
+                PlannedAttackHand hand = hands[index];
+                if (hand == PlannedAttackHand.Other)
                 {
-                    case PlannedAttackHand.Primary:
-                        if (primaryUsed < primary.Shots)
-                        {
-                            primaryUsed++;
-                            primaryKept = true;
-                            kept.Add(index);
-                        }
-                        break;
-                    case PlannedAttackHand.Secondary:
-                        if (secondaryUsed < secondary.Shots)
-                        {
-                            secondaryUsed++;
-                            secondaryKept = true;
-                            kept.Add(index);
-                        }
-                        break;
-                    case PlannedAttackHand.Other:
-                        kept.Add(index);
-                        break;
-                    default:
-                        throw new ArgumentOutOfRangeException("hands");
+                    kept.Add(index);
+                    sources.Add(PlannedShotSource.Other);
+                    continue;
                 }
+                if (hand != PlannedAttackHand.Primary && hand != PlannedAttackHand.Secondary)
+                    throw new ArgumentOutOfRangeException("hands");
+                bool isPrimary = hand == PlannedAttackHand.Primary;
+                HandResources resources = isPrimary ? primary : secondary;
+                if (!resources.Usable) continue;
+                PlannedShotSource? source = null;
+                if (isPrimary && primaryLoaded > 0) { primaryLoaded--; source = PlannedShotSource.Loaded; }
+                else if (!isPrimary && secondaryLoaded > 0) { secondaryLoaded--; source = PlannedShotSource.Loaded; }
+                else if (resources.FreeReload && reloads > 0) { reloads--; source = PlannedShotSource.FreeReload; }
+                else if (lightning && resources.LightningEligible && reloads > 0)
+                {
+                    reloads--;
+                    lightning = false;
+                    lightningHand = hand;
+                    source = PlannedShotSource.LightningReload;
+                }
+                if (!source.HasValue) continue;
+                kept.Add(index);
+                sources.Add(source.Value);
+                if (!isPrimary) offHand = true;
             }
 
-            if (!primaryKept && secondaryKept)
-            {
-                // Without a primary-hand attack nothing claims two-weapon fighting. The off hand's extra attacks come
-                // only from the two-weapon feats, so the command keeps that pistol's first attack as an ordinary
-                // single attack (the native off-hand slot attack) and nothing else.
-                bool first = true;
-                var single = new List<int>();
-                foreach (int index in kept)
-                {
-                    if (hands[index] == PlannedAttackHand.Secondary)
-                    {
-                        if (!first) continue;
-                        first = false;
-                    }
-                    single.Add(index);
-                }
-                kept = single;
-            }
-
-            return new DualFirearmAttackPlan(kept, primaryKept && secondaryKept);
+            return new DualFirearmAttackPlan(kept, sources, offHand, lightningHand);
         }
 
         /// <summary>
         /// A native single attack uses the primary hand when it can attack. With two pistols, the attack is made with a
-        /// pistol that can actually fire: the primary when it can, otherwise the off-hand pistol. Null when neither can.
+        /// pistol that could actually fire (its chamber, a legal free reload, or the shared free Lightning Reload): the
+        /// primary when it can, otherwise the off-hand pistol. Null when neither can.
         /// </summary>
-        internal static PlannedAttackHand? SelectSingleAttack(HandFireCapacity primary, HandFireCapacity secondary)
+        internal static PlannedAttackHand? SelectSingleAttack(HandResources primary, HandResources secondary,
+            int sharedReloads, bool lightningAvailable)
         {
-            if (primary.Shots > 0) return PlannedAttackHand.Primary;
-            if (secondary.Shots > 0) return PlannedAttackHand.Secondary;
+            if (primary.CanShoot(sharedReloads, lightningAvailable)) return PlannedAttackHand.Primary;
+            if (secondary.CanShoot(sharedReloads, lightningAvailable)) return PlannedAttackHand.Secondary;
             return null;
         }
     }
