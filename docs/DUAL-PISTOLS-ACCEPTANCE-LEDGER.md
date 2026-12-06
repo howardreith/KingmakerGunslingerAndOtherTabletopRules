@@ -8,7 +8,7 @@ Status vocabulary: **Native** (observed in the authorized disposable game copy o
 **Open** (not implemented or not yet passing), **Limitation** (representational limit, documented).
 An offline pass never stands in for a native requirement.
 
-Development candidates: `dual-pistols-s4a` (df43b16bb), `dual-pistols-s4b` (e4bf0bafb), `dual-pistols-s4c` (79c28d5cb).
+Development candidates: `dual-pistols-s4a` (df43b16bb), `dual-pistols-s4b` (e4bf0bafb), `dual-pistols-s4c` (9e5c19c12).
 Fixture: `KMCS_AFTER_NORMAL_012_MODONLY.zks`, UMM 0.31.1 loader profile, Kingmaker 2.1.7b. Units are synthetic
 disposable fixtures unless a case says otherwise; they prove behavior, not that a build route is obtainable.
 
@@ -20,7 +20,7 @@ disposable fixtures unless a case says otherwise; they prove behavior, not that 
 | 2 | Fallback loads and is selectable without providers | Native (s4b) | Mode FallbackPublished; fallback in basic and combat selections; no optional assembly needed. |
 | 3 | Initialization order cannot collide | Native + Offline | Resolution runs on the first UMM update after every `LoadDictionary` postfix (PF2 loads after KMG); unverified identity is neither replaced nor credited (domain). |
 | 4 | Non-firearm draw benefits; sheathing, other retrieval and shields keep costs | Offline | `quick-draw-draw-free-stow-not`; native non-firearm set switch still to observe. |
-| 5 | Set/inventory cycling cannot regain dual pistols for free with Quick Draw alone | Native (s4b provider: stow charged 3.0, draw free) | Fallback-profile charge readings were unreliable; corrected observer in s4c. |
+| 5 | Set/inventory cycling cannot regain dual pistols for free with Quick Draw alone | Native (s4c, both profiles) | Native charged path observed directly: without Quick Draw every set/slot change charges the move action; with the fallback or Proper Flanking 2's Quick Draw, stowing still charges (3.0) and drawing is free. |
 | 6 | Save/load, respec, fallback-to-provider transition | Partial native (s4b) | Fallback holder with PF2: provider fact granted, Aldori prerequisite passes, removal clears it. Save/load across profiles and respec: Open. |
 | 7 | Gun Twirling feint without Quick Draw; passive needs Quick Draw and grit | Unverified (s4c) | |
 | 8 | Amateur route: selected deed, starting grit, regain/cap, intentional exchange | Unverified (s4c pools) | Level-up selection of the deed and the exchange choice: Open (needs a real level-up). |
@@ -49,8 +49,8 @@ disposable fixtures unless a case says otherwise; they prove behavior, not that 
 
 | # | Case | Status | Evidence / remaining |
 |---|---|---|---|
-| 24 | Feint validates focused one-handed firearm, 30 ft, visibility, target; failed check spends grit | Unverified (s4c) | |
-| 25 | Feint consumes no bullet, no shot; benefit limited to melee | Unverified (s4c) | |
+| 24 | Feint validates focused one-handed firearm, 30 ft, visibility, target; failed check spends grit | Partial native (s4c) | Unavailable without pistol Weapon Focus, available with it; blind target refused; failed check spent 1 grit and applied nothing. Native targeting does not refuse range (the command approaches); the execution distance check is in the next run. |
+| 25 | Feint consumes no bullet, no shot; benefit limited to melee | Partial native (s4c) | Success spent 1 grit, applied the feint, loaded round unchanged, no attack roll. Strict-benefit reading needs a target that is not flat-footed at baseline (rerun with combat controls). |
 | 26 | Footage of each pistol's aim, grip, discharge, audio | Open | Bolt hidden and restored natively (s4b); muzzle burst spawned at the firing pistol (5/5); first-frame close-ups pending review; animation clip choice pending. |
 | 27 | Death, incapacity, movement, cancellation, equipment change, area transition | Open | |
 | 28 | Existing-save load, respec, mode transitions | Open | |
