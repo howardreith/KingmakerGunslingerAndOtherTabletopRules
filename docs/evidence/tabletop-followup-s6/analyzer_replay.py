@@ -35,7 +35,8 @@ def run(case, b, extra, c, b2, mutate_thresholds=None):
     try:
         subprocess.run([sys.executable, '-I', '-B', an, 'judge', th, files['b'], files['c'], files['b2'], out], check=True, capture_output=True)
         j = json.load(open(out))
-        return 'usable=%s outcome=%s issues=%s' % (t.get('usable'), j['outcome'], (j['issues'] or [''])[0][:110])
+        floor = {k: v.get('minimumLifetimeAtMove') for k, v in (j.get('exact') or {}).items()}
+        return 'usable=%s outcome=%s issues=%s%s' % (t.get('usable'), j['outcome'], (j['issues'] or [''])[0][:110], (' minLifetime=%s' % floor) if floor else '')
     except subprocess.CalledProcessError as e:
         return 'CRASH ' + e.stderr.decode()[-200:]
 
@@ -52,6 +53,15 @@ def cyc(ext, f):
             if p.get('mode') == 'cycles':
                 for c in p['cycles']:
                     f(c)
+    return ext
+
+def first_cycle(ext, f):
+    ext = copy.deepcopy(ext)
+    for launch in ext['launches']:
+        for p in launch['probes'].values():
+            if p.get('mode') == 'cycles':
+                f(p['cycles'][0])
+                return ext
     return ext
 
 def first(ext, f):
@@ -78,6 +88,10 @@ cases = [
     ('B2 camera change plus probe failure', g['cost2-b-a4'], g['cost2-b-extra'], g['cost2-c'], first(g['cost2-b2'], lambda r: (r.__setitem__('cameraChanges', ['leg: 3 frame(s) differed']), r.__setitem__('problems', ['route: a command did not finish']))), None),
     ('C probe failure alone (expect fail)', g['cost2-b-a4'], g['cost2-b-extra'], first(g['cost2-c'], lambda r: r.__setitem__('problems', ['route: a command did not finish'])), g['cost2-b2'], None),
     ('C frame caps changed (vSync 1, target 90)', g['cost2-b-a4'], g['cost2-b-extra'], mut(g['cost2-c'], lambda r: [r[d].update(vSyncCount=1, targetFrameRate=90) for d in ('displayAtStart', 'displayAtEnd')]), g['cost2-b2'], None),
+    ('all nine launches capped at 60 fps', *[mut(g[k], lambda r: [r[d].update(targetFrameRate=60) for d in ('displayAtStart', 'displayAtEnd')]) for k in ('cost2-b-a4', 'cost2-b-extra', 'cost2-c', 'cost2-b2')], None),
+    ('C end vSyncCount false', g['cost2-b-a4'], g['cost2-b-extra'], mut(g['cost2-c'], lambda r: r['displayAtEnd'].__setitem__('vSyncCount', False)), g['cost2-b2'], None),
+    ('thresholds managed limit 401-digit int', g['cost2-b-a4'], g['cost2-b-extra'], g['cost2-c'], g['cost2-b2'], lambda t: t['growth']['managed'].__setitem__('limit', 10 ** 400)),
+    ('C one cycle with 4 s lifetimes', g['cost2-b-a4'], g['cost2-b-extra'], first_cycle(g['cost2-c'], lambda c: c.__setitem__('lifetimes', [4.0, 4.0, 4.0])), g['cost2-b2'], None),
     ('C cycle lifetimes all 4 s', g['cost2-b-a4'], g['cost2-b-extra'], cyc(g['cost2-c'], lambda c: c.__setitem__('lifetimes', [4.0, 4.0, 4.0])), g['cost2-b2'], None),
     ('thresholds managed rule removed', g['cost2-b-a4'], g['cost2-b-extra'], g['cost2-c'], g['cost2-b2'], lambda t: t['growth'].pop('managed')),
     ('thresholds managed limit infinite', g['cost2-b-a4'], g['cost2-b-extra'], g['cost2-c'], g['cost2-b2'], lambda t: t['growth']['managed'].__setitem__('limit', float('inf'))),
