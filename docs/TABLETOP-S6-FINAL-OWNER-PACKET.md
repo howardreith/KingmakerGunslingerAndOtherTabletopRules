@@ -48,7 +48,7 @@ PR 2 adds the closeout audit, register dispositions, a known-issues entry and th
 | Q3 summon lifecycle: cast, save, fresh-process load, native expiry (second round) | Pass on v0.0.203 and on v0.0.202. Saved lifetime end = loaded end; Salamander presentation live before the save and after the load; removals +6.0 s (Salamander) and +1.8 s (Babau) after their ends on both builds; the independent unit and the same buff instance untouched |
 | Q4 Q3 beside providers (UMM 0.33.0, Harmony 2.3.6 + CotW, CraftMagicItems, Bugfixes, RacesUnleashed) | Pass; `expectMods` passed for all six, no mod load error |
 | Q5 moving eight-Salamander group (third round, 1280×720, fixed camera) | Pass. Moving-frame median 7.525 ms against 7.480 and 7.428 on v0.0.202 (limit 7.580); p95 9.20 against 9.18 and 8.98 (limit 11.10); first motion 402 ms against 409 and 416 (limit 472). Drift within Δ on every metric |
-| Q6 ten summon/despawn cycles | Pass. In all 90 cycles no captured owned object or unit outlived its despawn; object growth matches the baselines' engine growth; managed heap 5.68 MiB against 5.79 and 5.86 |
+| Q6 ten summon/despawn cycles | Pass. In all 90 cycles no captured owned object or unit outlived its despawn; net object growth within the baselines' range; managed heap 5.68 MiB against 5.79 and 5.86 |
 | Q7 complete suite and complete harness | SUITE_FINAL |
 | Q8 restoration | Pass for all 22 guarded sessions over three rounds, failed attempts included; every isolated copy removed by receipt; no lock, journal or game process left |
 | Independent review | REVIEW_SUMMARY |
@@ -59,12 +59,15 @@ original development-build attribution.
 
 ## Consequential residuals
 
-1. **Trail cost bounded, not zero (new in Sprint 6).**
+1. **Trail cost small, not shown to be zero (new in Sprint 6).**
    - For eight moving Salamanders at 1280×720, v0.0.203's moving-frame median was 0.05–0.10 ms above the
-     two v0.0.202 runs, about 1 percent of a 7.5 ms frame. That is inside the 0.1 ms floor limit.
+     two v0.0.202 runs, about 1 percent of a 7.5 ms frame. That passes the pre-registered limit (baseline + 0.1 ms), which is an
+     acceptance tolerance rather than a measured bound.
    - Larger groups, higher resolutions and slower machines were not measured. A frame-drop report with many
      Salamanders on a named machine would justify reopening.
-   - The first round's managed-heap tendency did not reproduce under the corrected workload.
+   - The first round's managed-heap tendency was not observed again under the revised workload.
+   - The accumulation cycles established cleanup under their out-and-back workload, in which trails rarely
+     folded (1 of 90 candidate summons). Cleanup after repeated folds was not separately exercised.
 2. **Native coverage is the named scope.** Natively exercised: Salamander and Babau in the lifecycle
    checks, Salamanders alone in the timing and accumulation checks, the six summons of the smoke, one fixture, UMM 0.31.1 and 0.33.0, and the four-provider stack. The
    rest of the roster is source evidence. UMM 0.32.4, the owner's twelve-mod stack, turn-based mode and
