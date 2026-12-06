@@ -8,7 +8,7 @@ Usage:
 
 The rules are the ones registered in docs/TABLETOP-S6-QUALIFICATION.md sections 4 and 7. The judge emits one outcome:
   invalid       the evidence is incomplete or unmatched (launch, repeat, leg or cycle counts; missing samples; display
-                settings; thresholds not bound to this baseline; a launch reused across sets; unstable or unpooled
+                and camera settings; thresholds not bound to this baseline; a launch reused across sets; unstable or unpooled
                 thresholds); nothing is judged
   baseline-failure  a probe recorded a failure on B or B2 (none on C); diagnosed, never rerun as incomplete evidence
   fail          a probe recorded a failure on C, an exact per-cycle rule failed on any set, or the candidate exceeded a
@@ -30,7 +30,7 @@ TIMING = [
 ]
 COUNTED = ['GameObject', 'Mesh', 'Material', 'Texture2D', 'AnimationClip']
 LAUNCHES, REPEATS, LEGS, CYCLES = 3, 3, 2, 10
-DISPLAY = ('screen', 'fullScreen', 'quality')
+DISPLAY = ('screen', 'fullScreen', 'quality', 'cameraFov', 'cameraPosition', 'cameraEuler')
 
 
 def load(path):
@@ -63,9 +63,14 @@ def extract(run_dir, out):
     write(out, {'runDir': os.path.basename(os.path.normpath(run_dir)), 'launches': launches})
 
 
+def canon(values):
+    """A hashable display tuple: list-valued entries (camera position and angles) become tuples."""
+    return tuple(tuple(v) if isinstance(v, list) else v for v in values)
+
+
 def display_of(route):
     start, end = route.get('displayAtStart') or {}, route.get('displayAtEnd') or {}
-    a, b = tuple(start.get(k) for k in DISPLAY), tuple(end.get(k) for k in DISPLAY)
+    a, b = canon(start.get(k) for k in DISPLAY), canon(end.get(k) for k in DISPLAY)
     return a if a == b and None not in a else None
 
 
@@ -109,7 +114,7 @@ def per_launch(extracted):
         row['growth'] = {t: census[9]['byType'].get(t, 0) - census[1]['byType'].get(t, 0) for t in COUNTED}
         row['managedGrowth'] = census[9]['managedBytes'] - census[1]['managedBytes']
         row['fps'] = 1000.0 / row['movingMedianMs'] if row['movingMedianMs'] else None
-        row['trailFoldsAtRouteEnd'] = route.get('trailFoldsAtEnd')
+        row['trail'] = route.get('trail')
         row['exact'] = (row['routePassed'] and row['cyclesPassed'] and all(v == 0 for v in row['ownedNamesAfterDespawn'])
                         and all(v == 0 for v in row['survivingObjects']) and all(v == 0 for v in row['survivingUnits']))
     return rows
@@ -136,7 +141,7 @@ def thresholds(out, *baselines):
     run_ids = [r.get('runId') for r in rows]
     if len(set(run_ids)) != len(run_ids):
         issues.append('a baseline launch appears more than once')
-    displays = {r.get('display') and tuple(r['display']) for r in rows}
+    displays = {r.get('display') and canon(r['display']) for r in rows}
     if len(displays) != 1:
         issues.append('baseline launches ran under different display settings: %s' % sorted(map(str, displays)))
     result = {'baselineFiles': [os.path.basename(p) for p in baselines], 'baselineLaunches': rows, 'issues': issues,
@@ -145,7 +150,7 @@ def thresholds(out, *baselines):
         result['usable'] = False
         write(out, result)
         return
-    result['display'] = list(rows[0]['display'])
+    result['display'] = [list(v) if isinstance(v, tuple) else v for v in rows[0]['display']]
     stable = True
     for name, _, floor in TIMING:
         values = [r[name] for r in rows]
@@ -191,9 +196,13 @@ def judge(threshold_path, cost_b, cost_c, cost_b2, out):
     all_ids = [r.get('runId') for rows in sets.values() for r in rows]
     if len(set(all_ids)) != len(all_ids) or set(r.get('runId') for r in sets['C'] + sets['B2']) & set(limits.get('baselineRunIds') or []):
         issues.append('a launch is reused across B, C, B2 or the threshold baseline')
-    displays = {tuple(r['display']) for rows in sets.values() for r in rows if r.get('display')}
+    # Build identity: the candidate carries the Sprint 5 trail driver and the baselines do not.
+    for label, want in (('B', False), ('C', True), ('B2', False)):
+        if any(bool((r.get('trail') or {}).get('trailBuild')) != want for r in sets[label] if not r['problems']):
+            issues.append('%s: trail presence does not match its build (expected trailBuild=%s)' % (label, want))
+    displays = {canon(r['display']) for rows in sets.values() for r in rows if r.get('display')}
     if limits.get('display'):
-        displays.add(tuple(limits['display']))
+        displays.add(canon(limits['display']))
     if len(displays) != 1:
         issues.append('the sets ran under different display settings: %s' % sorted(map(str, displays)))
     if issues:

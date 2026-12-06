@@ -510,6 +510,9 @@ is rerun before any candidate.
 
 ### 7.7 Second-round numeric thresholds (committed after the baseline, before the candidate)
 
+> **Void (section 7.8):** launch 1 of this baseline ran with an unmatched camera. These thresholds are kept as
+> the record of what was computed; they are not used.
+
 **Baseline:** public v0.0.202 on harness `1da9be05e`, at 1280×720, fixed by the probe.
 
 - Session `20261205T214527Z-umm-0.31.1-s6-cost` passed every probe and exact rule in all three launches.
@@ -551,9 +554,67 @@ measured the same way.
 The exact per-cycle rules held in every baseline launch. Every summon held at least 21.7 s of lifetime
 when moved, and no captured owned object or unit outlived its despawn in any of the 60 baseline cycles.
 
+### 7.8 Amendment after the second-round candidate: an unmatched camera voids the cost judgement
+
+The second-round candidate C and baseline repeat B2 ran after section 7.7 on harness `f48bb111f`, the same
+harness bytes as the baseline (`0e529458c5de…`, tree `37c754ee2`):
+
+- C: public v0.0.203, session `20261205T230556Z-umm-0.31.1-s6-cost`;
+- B2: public v0.0.202, session `20261205T234512Z-umm-0.31.1-s6-cost`.
+
+Both passed every probe procedure and exact rule, and the analyzer reported `pass`. While writing up the
+results, the per-launch display records showed something that pass did not check: the threshold baseline
+was not run with a matched camera.
+
+- **The finding.** Launch 1 of baseline session `20261205T214527Z-umm-0.31.1-s6-cost` rendered its whole
+  route at camera field of view 10°. Every other launch of the pooled baseline, C and B2 rendered at 22°. That
+  launch is the slow one (about 120 fps against about 134 fps) that made the baseline unstable and widened the
+  pooled ranges in section 7.7.
+- **Earlier evidence.** In two launches of the already invalid second attempt (`20261205T194308Z`), the
+  camera position also changed between the start and end of the route.
+- **Cause.** The native camera controller applies live mouse-wheel zoom and edge or keyboard scroll on every
+  tick, and this host is driven over a remote session. The probe fixed the camera's position but not its zoom,
+  and did not stop input. The analyzer's match rule compared screen size, full screen and quality only.
+- **Effect.** The owner's matched-camera condition did not hold for the threshold baseline. Under a match rule
+  that includes the camera, the section 7.7 thresholds are unusable and the second-round cost judgement is
+  `invalid`.
+  - The thresholds and the judgement are void.
+  - The analyzer's `pass` on C is withdrawn.
+  - C and B2 are retained as evidence of what ran, but are not judged.
+  - The second-round lifecycle results (Q3, Q4) are unaffected: they are untimed, and every harness change
+    since their runs is in the cost probe only.
+
+Changes, committed with this section before any further session:
+
+- **Fixed camera (cost probe).** For the timed windows the probe:
+  - holds the native controller's own `FixCamera` guard, whose only reader is the controller tick, so the
+    tick's scroll, zoom and shake stop. The game's multi-entrance map uses the same pattern;
+  - forces the zoom to its zoomed-out end (`ForceSetZoomValue(0)`);
+  - records the camera beforehand (field of view, normalized zoom, the zoom limits and the guard count);
+  - checks at the end of every idle window and every leg that the field of view, position and rotation are
+    unchanged and the guard still held. Any change fails the launch;
+  - restores the zoom state, the field of view and the guard afterwards.
+- **Analyzer.**
+  - The display match now includes the camera's field of view, position and angles. Baselines must match
+    each other, and every launch of B, C and B2 must match the thresholds.
+  - The analyzer carries each route's trail record and checks that trail presence matches the build: C must be
+    a trail build, and B and B2 must not be.
+  - With these rules, the voided round's thresholds are refused as unmatched and its judgement is `invalid`
+    ([round2-cost-judgement-void.json](evidence/tabletop-followup-s6/round2-cost-judgement-void.json)).
+
+Procedure: a new baseline B on public v0.0.202, in a fresh isolated copy. Numeric thresholds are computed
+from that baseline alone and committed before the candidate. If B is unstable, one more session is pooled,
+as section 4 requires. Then C on v0.0.203 and B2 on v0.0.202, with the same harness bytes. Every other rule
+in sections 4 and 7 is unchanged.
+
+Disclosure: the voided C and B2 values were seen before this amendment. They are not used to choose any rule
+or threshold. The new thresholds come only from the new baseline.
+
 ## Pre-registration
 
 Sections 1–5 were committed before any Sprint 6 native session ran. The first round's numeric thresholds
 for Q5 and Q6 were added after its baseline and before its performance candidate, in a separate commit.
 Section 7 was committed after the review and before any second-round session; the second round's numeric
-thresholds follow its baseline and precede its candidate in the same way.
+thresholds follow its baseline and precede its candidate in the same way. Section 7.8 was committed after the voided
+second-round candidate and before any further session; its new thresholds again follow their baseline and precede
+the candidate.

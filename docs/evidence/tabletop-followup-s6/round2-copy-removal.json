@@ -1,0 +1,142 @@
+{
+ "cost": {
+  "creation": {
+   "completedUtc": "2026-12-05T19:34:06.9521702Z",
+   "copyExitCode": 1,
+   "createdUtc": "2026-12-05T19:33:11.1622335Z",
+   "group": "cost",
+   "labCopy": "loader-compat-tabletop-s6-cost",
+   "noActiveModsAtIntake": true,
+   "source": "loader-compat",
+   "verifiedInputSha256": {
+    ".lab-pristine/UnityModManager/0Harmony12.dll": "aa1cd48317254985d8b700cc74953477d1b40c3022ce9aa4c95ed2b8327e1292",
+    ".lab-pristine/UnityModManager/UnityModManager.dll": "63e5baf7b1738e4091b5fd17ccb738ecdb4d1dbf246061dfd55dc52835d52691",
+    ".lab-pristine/doorstop_config.ini": "ba2b102a596ac7da571bbf5f22af49abdaac517b35d67a7da759371be309c9f4",
+    ".lab-pristine/winhttp.dll": "8c6cdbc38836dee87e3368f5de1994d7c0ccebf29e4ce7aba3c0981f9375412c",
+    "Kingmaker.exe": "94a779c5423199fcb0470bd89884a3b3875dee2072eb1a7b1d7bc8e67accb1a1",
+    "Kingmaker_Data/Managed/Assembly-CSharp.dll": "3b6450ffec440e296e586f71c711b195aed144b28d53e1cbb29406d18fef5afb",
+    "Kingmaker_Data/Managed/UnityEngine.CoreModule.dll": "3a76df7f709d465e3273502e08edbffb536b1c2f78c3a132b8668e59fddd2803",
+    "steam_appid.txt": "00bfa7ffbd133b0f18b1469b97df3d03e4830a74f5ee87590c2362e2f99d7903"
+   }
+  },
+  "removedIsolatedCopy": true,
+  "removedUtc": "2026-12-06T00:26:08.9389527Z",
+  "sessions": [
+   {
+    "ownerInstallUnchanged": true,
+    "ownerSavesUnchanged": true,
+    "registryRestored": true,
+    "sessionId": "20261205T193407Z-umm-0.31.1-s6-cost",
+    "status": "FAIL",
+    "summarySha256": "bf2df0985ebd154a3d265d602bcdc1c1a6f55310d01b3924167eecd26245206a",
+    "transactionSucceeded": true
+   },
+   {
+    "ownerInstallUnchanged": true,
+    "ownerSavesUnchanged": true,
+    "registryRestored": true,
+    "sessionId": "20261205T194308Z-umm-0.31.1-s6-cost",
+    "status": "PASS",
+    "summarySha256": "689b8eb51cd502f3d7ef8eda675490523ed46fed41eabbcb471af7ca129c24ef",
+    "transactionSucceeded": true
+   },
+   {
+    "ownerInstallUnchanged": true,
+    "ownerSavesUnchanged": true,
+    "registryRestored": true,
+    "sessionId": "20261205T204007Z-umm-0.31.1-s6-cost",
+    "status": "FAIL",
+    "summarySha256": "d257281738dfa6e68548ffa22c0c97d8261e4c33d811eb1ab358b0b42b26e903",
+    "transactionSucceeded": true
+   },
+   {
+    "ownerInstallUnchanged": true,
+    "ownerSavesUnchanged": true,
+    "registryRestored": true,
+    "sessionId": "20261205T214527Z-umm-0.31.1-s6-cost",
+    "status": "PASS",
+    "summarySha256": "04e2fb3fcd88426e6d045aa90232d1e7bdbf919c1eb59578eec3e4bb3f28d622",
+    "transactionSucceeded": true
+   },
+   {
+    "ownerInstallUnchanged": true,
+    "ownerSavesUnchanged": true,
+    "registryRestored": true,
+    "sessionId": "20261205T222519Z-umm-0.31.1-s6-cost",
+    "status": "PASS",
+    "summarySha256": "0d25ac779636579ca12f109ba0621ecd9b8ba1cc51685be827a4bd988cd530b1",
+    "transactionSucceeded": true
+   },
+   {
+    "ownerInstallUnchanged": true,
+    "ownerSavesUnchanged": true,
+    "registryRestored": true,
+    "sessionId": "20261205T230556Z-umm-0.31.1-s6-cost",
+    "status": "PASS",
+    "summarySha256": "248db89ef2cc094665023dbb2a0eecfb8d65083bfc86cd57aa8ebae72143e0f0",
+    "transactionSucceeded": true
+   },
+   {
+    "ownerInstallUnchanged": true,
+    "ownerSavesUnchanged": true,
+    "registryRestored": true,
+    "sessionId": "20261205T234512Z-umm-0.31.1-s6-cost",
+    "status": "PASS",
+    "summarySha256": "3dd42df4c45c56aeb265bc10f7f11b174adb7bf0d3c05d75b6e99f86af38626e",
+    "transactionSucceeded": true
+   }
+  ]
+ },
+ "life": {
+  "creation": {
+   "completedUtc": "2026-12-05T19:15:32.9369763Z",
+   "copyExitCode": 1,
+   "createdUtc": "2026-12-05T19:14:53.0440724Z",
+   "group": "life",
+   "labCopy": "loader-compat-tabletop-s6-life",
+   "noActiveModsAtIntake": true,
+   "source": "loader-compat",
+   "verifiedInputSha256": {
+    ".lab-pristine/UnityModManager/0Harmony12.dll": "aa1cd48317254985d8b700cc74953477d1b40c3022ce9aa4c95ed2b8327e1292",
+    ".lab-pristine/UnityModManager/UnityModManager.dll": "63e5baf7b1738e4091b5fd17ccb738ecdb4d1dbf246061dfd55dc52835d52691",
+    ".lab-pristine/doorstop_config.ini": "ba2b102a596ac7da571bbf5f22af49abdaac517b35d67a7da759371be309c9f4",
+    ".lab-pristine/winhttp.dll": "8c6cdbc38836dee87e3368f5de1994d7c0ccebf29e4ce7aba3c0981f9375412c",
+    "Kingmaker.exe": "94a779c5423199fcb0470bd89884a3b3875dee2072eb1a7b1d7bc8e67accb1a1",
+    "Kingmaker_Data/Managed/Assembly-CSharp.dll": "3b6450ffec440e296e586f71c711b195aed144b28d53e1cbb29406d18fef5afb",
+    "Kingmaker_Data/Managed/UnityEngine.CoreModule.dll": "3a76df7f709d465e3273502e08edbffb536b1c2f78c3a132b8668e59fddd2803",
+    "steam_appid.txt": "00bfa7ffbd133b0f18b1469b97df3d03e4830a74f5ee87590c2362e2f99d7903"
+   }
+  },
+  "removedIsolatedCopy": true,
+  "removedUtc": "2026-12-06T00:26:00.3765652Z",
+  "sessions": [
+   {
+    "ownerInstallUnchanged": true,
+    "ownerSavesUnchanged": true,
+    "registryRestored": true,
+    "sessionId": "20261205T191533Z-umm-0.31.1-s6-life",
+    "status": "PASS",
+    "summarySha256": "a32328490fbf13273c5c39d9c214f441d7684c812d6116cbfe27ad2ba328555a",
+    "transactionSucceeded": true
+   },
+   {
+    "ownerInstallUnchanged": true,
+    "ownerSavesUnchanged": true,
+    "registryRestored": true,
+    "sessionId": "20261205T192043Z-umm-0.31.1-s6-life",
+    "status": "PASS",
+    "summarySha256": "fc70b3fdf0f6abd0640a661b37ab0bf15054a87dd9ca451629952f82907b040f",
+    "transactionSucceeded": true
+   },
+   {
+    "ownerInstallUnchanged": true,
+    "ownerSavesUnchanged": true,
+    "registryRestored": true,
+    "sessionId": "20261205T192525Z-owner-0.33.0-s6-life-stack",
+    "status": "PASS",
+    "summarySha256": "a173abcdb34416ddecd73a9e97b428b2ea239a0bd0c77cd4573acf8ed8b97b4a",
+    "transactionSucceeded": true
+   }
+  ]
+ }
+}

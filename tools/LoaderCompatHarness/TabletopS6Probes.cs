@@ -775,6 +775,29 @@ namespace KmgLoaderCompatHarness
             Vector3 previous = rig.GetPosition();
             Hold("camera", () => rig.ScrollToImmediately(previous));
             rig.ScrollToImmediately((start + end) / 2f);
+            // A fixed camera: the native controller applies live mouse-wheel zoom and edge/keyboard scroll every tick, and
+            // the host is driven over a remote session (one second-round baseline launch ran zoomed in to FOV 10). The
+            // controller's own FixCamera guard stops scroll, zoom and shake for the windows; the zoom is forced to its
+            // zoomed-out end; both are restored afterwards, and each window checks the camera did not change.
+            CameraZoom zoom = rig.CameraZoom;
+            CountingGuard fix = Game.Instance.CameraController == null ? null : Game.Instance.CameraController.FixCamera;
+            Camera view = rig.Camera;
+            FieldInfo[] zoomFields = new[] { "m_PlayerScrollPosition", "m_GameScrollPosition", "m_ScrollPosition", "m_SmoothScrollPosition" }
+                .Select(n => typeof(CameraZoom).GetField(n, BindingFlags.Instance | BindingFlags.NonPublic)).ToArray();
+            if (zoom == null || fix == null || view == null || zoomFields.Any(f => f == null))
+            { problems.Add("route: the native camera zoom, its camera or the FixCamera guard is unavailable"); yield break; }
+            object[] zoomBefore = zoomFields.Select(f => f.GetValue(zoom)).ToArray();
+            float fovBefore = view.fieldOfView;
+            result["cameraBefore"] = new JObject { ["fov"] = Math.Round(fovBefore, 2), ["normalizedZoom"] = Math.Round(zoom.CurrentNormalizePosition, 3),
+                ["fovMin"] = zoom.FovMin, ["fovMax"] = zoom.FovMax, ["fixGuard"] = fix.GuardCount };
+            fix.Value = true;
+            Hold("camera zoom", () =>
+            {
+                fix.Value = false;
+                for (int i = 0; i < zoomFields.Length; i++) zoomFields[i].SetValue(zoom, zoomBefore[i]);
+                view.fieldOfView = fovBefore;
+            });
+            zoom.ForceSetZoomValue(0f);
             LiftFrameCaps();
             // A fixed render resolution: the host's display (a remote session) changes size between launches, so the
             // measured frames would otherwise render at whatever size the display offers. Restored after the windows.
@@ -788,6 +811,16 @@ namespace KmgLoaderCompatHarness
             { problems.Add("route: the fixed " + FixedWidth + "x" + FixedHeight + " resolution was not applied (" + Screen.width + "x" + Screen.height + ")"); yield break; }
             foreach (object step in Frames(60)) yield return step;
             result["displayAtStart"] = Display();
+            float fixedFov = view.fieldOfView;
+            Vector3 fixedPosition = view.transform.position;
+            Quaternion fixedRotation = view.transform.rotation;
+            var cameraChanges = new List<string>();
+            Action<string> checkCamera = window =>
+            {
+                if (!fix.Value || Mathf.Abs(view.fieldOfView - fixedFov) > 0.01f || Vector3.Distance(view.transform.position, fixedPosition) > 0.01f ||
+                    Quaternion.Angle(view.transform.rotation, fixedRotation) > 0.05f)
+                    cameraChanges.Add(window + ": fov " + Math.Round(view.fieldOfView, 2) + ", moved " + Math.Round(Vector3.Distance(view.transform.position, fixedPosition), 3) + " m");
+            };
 
             // Raw samples go into preallocated buffers during the timed windows and are summarized only after the last one.
             // The first frame of each idle window, which carries the harness's own preceding work, is discarded. A leg's
@@ -821,6 +854,7 @@ namespace KmgLoaderCompatHarness
                     if (first) { first = false; continue; }
                     if (idleCounts[r] < idle.Length) idle[idleCounts[r]++] = Time.unscaledDeltaTime * 1000.0;
                 }
+                checkCamera("repeat " + r + " idle");
                 for (int leg = 0; leg < 2; leg++)
                 {
                     Vector3 target = leg == 0 ? end : start;
@@ -855,6 +889,7 @@ namespace KmgLoaderCompatHarness
                             { moved[i] = Time.realtimeSinceStartup - issued; movedFrame[i] = frames; windowOpen = true; }
                         }
                     }
+                    checkCamera("repeat " + r + " leg " + leg);
                     for (int i = 0; i < units.Count; i++)
                         if (moved[i] >= 0 && latencyCounts[r] < latencyMsAll[r].Length)
                         { latencyMsAll[r][latencyCounts[r]] = moved[i] * 1000.0; latencyFramesAll[r][latencyCounts[r]] = movedFrame[i]; latencyCounts[r]++; }
@@ -871,8 +906,11 @@ namespace KmgLoaderCompatHarness
                 }
             }
             result["displayAtEnd"] = Display();
+            result["cameraChanges"] = new JArray(cameraChanges.Cast<object>().ToArray());
+            foreach (string change in cameraChanges) problems.Add("route: the fixed camera changed during " + change);
             RestoreNow("frame caps");
             RestoreNow("resolution");
+            RestoreNow("camera zoom");
             RestoreNow("camera");
             var repeats = new JArray(); result["repeats"] = repeats;
             for (int r = 0; r < Repeats; r++)
