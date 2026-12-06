@@ -62,6 +62,12 @@ cases = [
     ('camera change recorded in one C launch', g['cost2-b-a4'], g['cost2-b-extra'], first(g['cost2-c'], lambda r: r.__setitem__('cameraChanges', ['repeat 0 leg 1: 12 frame(s) differed'])), g['cost2-b2'], None),
     ('cameraChanges missing in B', mut(g['cost2-b-a4'], lambda r: r.pop('cameraChanges')), g['cost2-b-extra'], g['cost2-c'], g['cost2-b2'], None),
     ('C at different fov', g['cost2-b-a4'], g['cost2-b-extra'], mut(g['cost2-c'], lambda r: [r[d].__setitem__('cameraFov', 10.0) for d in ('displayAtStart', 'displayAtEnd')]), g['cost2-b2'], None),
+    ('nested threshold camera vector', g['cost2-b-a4'], g['cost2-b-extra'], g['cost2-c'], g['cost2-b2'], lambda t: t['display'].__setitem__(4, [[34.32], 27.66, 19.09])),
+    ('threshold Euler component false', g['cost2-b-a4'], g['cost2-b-extra'], g['cost2-c'], g['cost2-b2'], lambda t: t['display'].__setitem__(5, [43.0, 225.0, False])),
+    ('infinite coordinate everywhere', *[mut(g[k], lambda r: [r[d].__setitem__('cameraPosition', [float('inf'), 27.66, 19.09]) for d in ('displayAtStart', 'displayAtEnd')]) for k in ('cost2-b-a4', 'cost2-b-extra', 'cost2-c', 'cost2-b2')], None),
+    ('C camera change plus probe failure', g['cost2-b-a4'], g['cost2-b-extra'], first(g['cost2-c'], lambda r: (r.__setitem__('cameraChanges', ['leg: 3 frame(s) differed']), r.__setitem__('problems', ['route: a command did not finish']))), g['cost2-b2'], None),
+    ('B2 camera change plus probe failure', g['cost2-b-a4'], g['cost2-b-extra'], g['cost2-c'], first(g['cost2-b2'], lambda r: (r.__setitem__('cameraChanges', ['leg: 3 frame(s) differed']), r.__setitem__('problems', ['route: a command did not finish']))), None),
+    ('C probe failure alone (expect fail)', g['cost2-b-a4'], g['cost2-b-extra'], first(g['cost2-c'], lambda r: r.__setitem__('problems', ['route: a command did not finish'])), g['cost2-b2'], None),
     ('real unmodified round two', base['cost2-b-a4'], base['cost2-b-extra'], base['cost2-c'], base['cost2-b2'], None),
 ]
 for i, (name, b, x, c, b2, mt) in enumerate(cases):

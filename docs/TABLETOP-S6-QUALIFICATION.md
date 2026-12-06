@@ -603,7 +603,9 @@ Changes, committed with this section before any further session:
   - The display match now includes the camera's field of view, position and angles, and each field must
     have its expected type: position and angles are three numbers each. Baselines must match each other.
     The thresholds must carry the complete record, and every launch of B, C and B2 must match it.
-  - A launch with a missing camera-change record or any recorded camera change is `invalid`.
+  - A launch with a missing camera-change record or any recorded camera change is `invalid`. This is judged
+    before any probe failure in the same launch, so an unmatched launch is never reported as `fail` or
+    `baseline-failure`. Camera and threshold fields must be finite numbers of the expected type.
   - Each route's trail record is carried, and its `trailBuild` flag must be an exact boolean. Every baseline
     launch must be a build without the trail, extra pooled sessions included. C must be a trail build, and
     B2 must not be.

@@ -822,7 +822,6 @@ namespace KmgLoaderCompatHarness
             Func<bool> cameraMoved = () => !fix.Value || view.fieldOfView != fixedFov || view.transform.position != fixedPosition || view.transform.rotation != fixedRotation;
             Action<string> checkCamera = window =>
             {
-                if (cameraMoved()) driftFrames++;
                 if (driftFrames > 0)
                     cameraChanges.Add(window + ": " + driftFrames + " frame(s) differed; now fov " + Math.Round(view.fieldOfView, 2) + ", moved " +
                         Math.Round(Vector3.Distance(view.transform.position, fixedPosition), 3) + " m, guard " + fix.Value);

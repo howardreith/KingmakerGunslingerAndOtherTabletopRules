@@ -17,6 +17,7 @@ The rules are the ones registered in docs/TABLETOP-S6-QUALIFICATION.md sections 
   pass          everything above holds
 """
 import json
+import math
 import os
 import statistics
 import sys
@@ -69,7 +70,7 @@ def canon(values):
 
 
 def number(v):
-    return isinstance(v, (int, float)) and not isinstance(v, bool)
+    return isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v)
 
 
 def well_formed(d):
@@ -103,7 +104,11 @@ def per_launch(extracted):
         row = {'path': launch['path'], 'runId': launch.get('runId'), 'complete': route is not None and cycles is not None, 'problems': [],
                'probeFailures': [f for p in (route, cycles) if p is not None for f in (p.get('problems') or [])]}
         rows.append(row)
-        if row['probeFailures']:
+        changes = route.get('cameraChanges') if route is not None else None
+        row['cameraUnmatched'] = route is not None and (not isinstance(changes, list) or bool(changes))
+        if row['cameraUnmatched']:
+            row['problems'].append('the fixed camera changed during a timed window, or its record is missing: %s' % changes)
+        if row['probeFailures'] or row['cameraUnmatched']:
             continue
         if not row['complete']:
             row['problems'].append('a route or cycles record is missing')
@@ -113,9 +118,6 @@ def per_launch(extracted):
         row['display'] = display_of(route)
         if row['display'] is None:
             row['problems'].append('display or camera settings missing, malformed or changed within the launch')
-        changes = route.get('cameraChanges')
-        if not isinstance(changes, list) or changes:
-            row['problems'].append('the fixed camera changed during a timed window, or its record is missing: %s' % changes)
         row['trailBuild'] = trail_flag(route)
         if row['trailBuild'] is None:
             row['problems'].append('the trail record or its trailBuild flag is missing or malformed')
@@ -208,6 +210,12 @@ def judge(threshold_path, cost_b, cost_c, cost_b2, out):
         issues.append('the thresholds are not usable (incomplete, failed, unmatched or unstable without pooling)')
     recorded = {label: failures(rows, label) for label, rows in sets.items()}
     verdict['probeFailures'] = recorded
+    unmatched = ['%s %s: camera unmatched' % (label, r['path']) for label, rows in sets.items() for r in rows if r.get('cameraUnmatched')]
+    if unmatched:
+        issues.extend(unmatched)
+        verdict['outcome'] = 'invalid'
+        write(out, verdict)
+        return
     if recorded['C']:
         verdict['outcome'] = 'fail'
         write(out, verdict)
@@ -229,7 +237,7 @@ def judge(threshold_path, cost_b, cost_c, cost_b2, out):
         if any(r.get('trailBuild') is not want for r in sets[label] if not r['problems']):
             issues.append('%s: trail presence does not match its build (expected trailBuild=%s)' % (label, want))
     displays = {canon(r['display']) for rows in sets.values() for r in rows if r.get('display')}
-    if not isinstance(limits.get('display'), list) or len(limits['display']) != len(DISPLAY):
+    if not isinstance(limits.get('display'), list) or len(limits['display']) != len(DISPLAY) or not well_formed(dict(zip(DISPLAY, limits['display']))):
         issues.append('the thresholds carry no complete display and camera record')
     else:
         displays.add(canon(limits['display']))
