@@ -69,7 +69,7 @@ which saves a module setting) and each is removed only after its sessions verifi
 | Q1 | Published release identity | A wrong, corrupt or unsealed public asset | Offline | — | Public v0.0.203 and v0.0.202 ZIPs | Release manifest and `SHA256SUMS.txt` | ZIP and DLL hashes, MVID, stamp, tag commit, #262 ancestry | Every identity equal; accepted head an ancestor | The owner's prerequisite for qualification |
 | Q2 | Release smoke: existing `alone.json` | Startup, module settings across real restarts, firearm state through save and fresh-process load, the product's own creation, level-up, reload, full-attack and public summon-route scenarios | Main menu and `KMCS_AFTER_NORMAL_012_MODONLY` | UMM 0.31.1 (pinned floor), product alone | Public v0.0.203 | Public v0.0.202, run only if v0.0.203 fails a launch (to classify the failure as pre-existing or new) | Every launch's harness and product verdicts | Every launch PASS | Reuses the pinned candidate-alone session on the bytes players received; covers the v0.0.199–v0.0.200 settings-store and startup changes |
 | Q3 | Summon lifecycle through save and fresh-process load: `tabletop-s6-life.json` | Lost summoner record or lifetime on load; presentation that fails to re-attach after a load; early, late or missing expiry; product cleanup that removes an independent unit or effect; leaked Salamander view resources | `KMCS_AFTER_NORMAL_012_MODONLY` (one-member party) | UMM 0.31.1, product alone | Public v0.0.203 | Public v0.0.202 (same session) | Probe readbacks: summoner, `SummonedUnitBuff` remaining, product components, removal time, independent Salamander and buff, product-owned Salamander meshes | No probe problem: summoner kept; lifetime kept; Salamander presentation attached before the save and after the load; each removal within [end − 1 s, end + 15 s] of its native lifetime end; the Babau present at the Salamander's expiry; the unsummoned same-blueprint Salamander, its presentation and the main character's buff present after both expiries; exactly one product Salamander mesh (the survivor's) after both | The cumulative change touching persistence is the Salamander presentation re-attaching on load; Salamander and Babau are both v0.0.203 creatures |
-| Q4 | Q3 beside providers: `tabletop-s6-life-stack.json` | A provider or the newest loader breaking the summon lifecycle or its presentation | As Q3 | **UMM 0.33.0 (owner profile, Harmony 2.3.6)** with Call of the Wild 1.14.4c-2.1, CraftMagicItems 2.1.0, KingmakerBugfixes 1.3.3, RacesUnleashed 1.0.11 (the reporter-shaped stack this lab pins in `spear-bootstrap-reporter-stack.json`) | Public v0.0.203 | Q3 (floor loader, product alone) | As Q3 | As Q3, plus every provider active and loaded without error | Brackets the supported loader range (0.31.1 floor, 0.33.0 newest) and adds the providers that touch summons (CotW summon spells, RacesUnleashed summon rows, Bugfixes rules) |
+| Q4 | Q3 beside providers: `tabletop-s6-life-stack.json` | A provider, or the owner's UMM 0.33.0 loader profile, breaking the summon lifecycle or its presentation | As Q3 | **UMM 0.33.0 (owner profile, Harmony 2.3.6)** with Call of the Wild 1.14.4c-2.1, CraftMagicItems 2.1.0, KingmakerBugfixes 1.3.3, RacesUnleashed 1.0.11 (the reporter-shaped stack this lab pins in `spear-bootstrap-reporter-stack.json`) | Public v0.0.203 | Q3 (floor loader, product alone) | As Q3 | As Q3, plus every provider active and loaded without error | Pairs the floor loader (0.31.1) with the owner's UMM 0.33.0 profile and adds the providers that touch summons (CotW summon spells, RacesUnleashed summon rows, Bugfixes rules). UMM 0.33.4, the newest stable release, has only a static audit ([loader compatibility](UMM-LOADER-COMPATIBILITY.md)); it was not run |
 | Q5 | Presentation cost, moving group: `tabletop-s6-cost.json` route | A per-frame cost or command delay added by the Salamander trail | `KMCS_AFTER_NORMAL_012_MODONLY` | UMM 0.31.1, product alone | Public v0.0.203 | Public v0.0.202 (prior stable), same harness bytes | Per frame: unscaled frame time while eight Salamanders stand (idle) and move as a group (moving), fixed camera, caps lifted; per unit per leg: first motion after the command | See [thresholds](#4-performance-thresholds) | The new per-frame presentation work |
 | Q6 | Presentation cost, accumulation: `tabletop-s6-cost.json` cycles | Objects or memory that accumulate across repeated summon and despawn | As Q5 | As Q5 | Public v0.0.203 | Public v0.0.202 | Census before the first cycle and after each of ten despawns: units, product-owned Salamander objects, GameObject, Mesh, Material, Texture2D and AnimationClip counts, product components, managed heap | See [thresholds](#4-performance-thresholds) | Per-instance owned meshes, textures, materials and animation sets |
 | Q7 | Complete domain suite and complete harness compilation | A regression any registered test catches; a harness that does not compile against the game references | Offline | — | The final composition of both Sprint 6 PRs | v0.0.203 suite (3,299/3,299) | Test results; compiler exit and DLL hash | Every registered test passes; the harness compiles | The owner's required combined verification |
@@ -87,7 +87,7 @@ presentation-policy tests for the summon catalog; that is source evidence, not n
 | Native runs of the whole summon roster | No roster-wide product change since v0.0.198. The creatures changed in Sprints 4 and 5 were observed natively in their sprints on their own development builds; the suite covers the roster from source. |
 | Turn Undead native rerun | Turn Undead source is unchanged since v0.0.202, whose guarded sessions (PR #256) covered it with Call of the Wild; v0.0.203's seal pins 16 product paths, none in Turn Undead. |
 | Firearm and deed routes beyond Q2 | No firearm or deed product source changed since v0.0.198. Q2 keeps the firearm save and reload and the paper-cartridge scenarios as a smoke. |
-| UMM 0.32.4 | Between the floor (Q2, Q3, Q5, Q6) and the newest loader (Q4). |
+| UMM 0.32.4 | Between the floor (Q2, Q3, Q5, Q6) and the owner's UMM 0.33.0 profile (Q4). |
 | The owner's full twelve-mod stack | The reporter-shaped four-mod stack is the pinned stack proven to load this fixture and summon in it; the twelve-mod stack has only main-menu censuses in this lab. The four providers it carries are the ones that touch summons. |
 | Turn-based mode, gamepad | No cumulative change touches either route except Turn Undead's menus, qualified in their sprint. |
 | Outdoor or bright fixtures for cost | Q5 and Q6 compare two builds under matched conditions; one fixture suffices for a relative cost. Absolute frame rates are reported, not judged. |
@@ -804,7 +804,7 @@ exception was logged.
 On the bytes players received, v0.0.203 qualifies against the pre-registered matrix:
 - identity, release smoke and lab restoration pass;
 - the summon lifecycle through save, fresh-process load and expiry passes, on the floor loader alone and on
-  the newest loader beside the providers that touch summons;
+  the owner's UMM 0.33.0 profile beside the providers that touch summons;
 - for a moving group of eight Salamanders, the candidate's frame times stayed inside the pre-registered
   limits. Its moving-frame median was 0.05–0.10 ms above the two baseline runs. No captured product object
   or unit outlived a despawn across repeated summon and despawn under the observed workload.
@@ -864,6 +864,15 @@ between launches, a boolean vSync value accepted, and a misleading minimum on a 
 two wrong prose comparisons. All are corrected above, and a very large integer limit no longer crashes the
 finiteness check.
 
+### 7.12 Owner-acceptance wording corrections
+
+At acceptance the owner's review asked for the loader Q4 ran to be named. The matrix row for Q4 and its
+UMM 0.32.4 omission said "the newest loader", and the VER-03 outcome repeated it. Q4 ran on the owner's
+UMM 0.33.0 profile (Harmony 2.3.6). UMM 0.33.4, the newest stable release, has only the static audit in
+[UMM-LOADER-COMPATIBILITY.md](UMM-LOADER-COMPATIBILITY.md). Those three passages now name UMM 0.33.0. The
+pre-registered wording is preserved in commit `b88328653`. No profile, session, rule, threshold or result
+changed.
+
 ## Pre-registration
 
 Sections 1–5 were committed before any Sprint 6 native session ran. The first round's numeric thresholds
@@ -871,4 +880,4 @@ for Q5 and Q6 were added after its baseline and before its performance candidate
 Section 7 was committed after the review and before any second-round session; the second round's numeric
 thresholds follow its baseline and precede its candidate in the same way. Section 7.8 was committed after the voided
 second-round candidate and before any further session; its new thresholds again follow their baseline and precede
-the candidate. Sections 7.10 and 7.11 were written after every session had finished; 7.11 records the final review and the analyzer hardening it prompted.
+the candidate. Sections 7.10 and 7.11 were written after every session had finished; 7.11 records the final review and the analyzer hardening it prompted. Section 7.12 records the wording corrections made at owner acceptance.
