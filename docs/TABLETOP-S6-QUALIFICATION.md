@@ -623,6 +623,43 @@ in sections 4 and 7 is unchanged.
 Disclosure: the voided C and B2 values were seen before this amendment. They are not used to choose any rule
 or threshold. The new thresholds come only from the new baseline.
 
+### 7.9 Third-round numeric thresholds (committed after the baseline, before the candidate)
+
+**Baseline:** public v0.0.202 on harness `4bf8b5733` (`3121644ff578…`), at 1280×720 with the fixed camera (field of view 22.0°,
+position (34.32, 27.66, 19.09), angles (43.0, 225.0, 0.0), identical in every launch).
+
+- `20261206T012922Z-umm-0.31.1-s6-cost` (`cost3-b`): every probe and exact rule passed in all three launches, with no camera change recorded.
+
+Every metric met the 15 percent stability rule, so no extra session was needed. The thresholds below are computed by the analyzer over the 3 launches
+([round3-cost-thresholds.json](evidence/tabletop-followup-s6/round3-cost-thresholds.json), with the extract
+`round3-cost-baseline-b.json`). They are bound to those harness run ids and that display and camera record.
+
+| Timing metric (3 launches) | Mean | Range | Within 15 percent | Δ | Candidate limit |
+|---|---|---|---|---|---|
+| Moving-frame median (ms) | 7.48 | 0.04 (0.5 percent) | yes | 0.10 | **7.58** |
+| Moving-frame p95 (ms) | 9.18 | 0.96 (10.4 percent) | yes | 1.92 | **11.10** |
+| Idle-frame median (ms) | 7.30 | 0.24 (3.3 percent) | yes | 0.48 | **7.77** |
+| First-motion median (ms) | 409.14 | 31.40 (7.7 percent) | yes | 62.79 | **471.93** |
+| First-motion median (frames) | 52.44 | 5.33 (10.2 percent) | yes | 10.67 | **63.11** |
+
+| Accumulation, growth cycle 1 → 9 | Baseline (3 launches) | Candidate limit |
+|---|---|---|
+| GameObject | -665, -686, -688 | **46** |
+| Mesh | 100, 100, 100 | **110** |
+| Material | 164, 164, 164 | **174** |
+| Texture2D | 0, 0, 0 | **10** |
+| AnimationClip | 0, 0, 0 | **10** |
+| managed (MiB) | 6.12, 5.96, 5.30 | **7.77** |
+
+The exact per-cycle rules held in every baseline launch. Every summon held at least 21.7 s of lifetime when
+moved, and no captured owned object or unit outlived its despawn.
+
+Each launch recorded the camera before the probe fixed it: field of view 22°, normalized zoom 0, zoom limits
+10° to 22°, guard count 0. The voided round-two launch at 10° was therefore at the fully zoomed-in end.
+
+The moving-frame median limit is tight because the range over the three launches (0.04 ms) is below the
+metric's 0.1 ms floor, so Δ is the floor. It is reported as computed.
+
 ## Pre-registration
 
 Sections 1–5 were committed before any Sprint 6 native session ran. The first round's numeric thresholds
