@@ -26,7 +26,7 @@ The published assets were downloaded from GitHub and measured offline
   the release seal `tools/validate_tabletop_followup_s5_release203.py` pins the 16 product paths
   to the verified composition `3ad1bf465`.
 - **Later master commits:** at the start of Sprint 6 master was the tag commit itself. Any later
-  documentation-only master commit is listed separately in [section 6](#6-results), not as
+  documentation-only master commit is listed separately in [section 7.10](#710-final-results), not as
   release content.
 - **Admission of public bytes:** both identities are added to `scripts/historical-release-records.json`,
   so the guarded loader-compat runner admits these exact ZIPs through its supported
@@ -660,6 +660,151 @@ Each launch recorded the camera before the probe fixed it: field of view 22°, n
 The moving-frame median limit is tight because the range over the three launches (0.04 ms) is below the
 metric's 0.1 ms floor, so Δ is the floor. It is reported as computed.
 
+### 7.10 Final results
+
+Written after every run below finished. Q1, Q2 and Q8 of the first round stand as recorded in section 6. Q3
+and Q4 come from the second round, and Q5 and Q6 from the third. The round-two cost judgement is void
+(section 7.8) and is not used.
+
+#### Sessions
+
+Every session ran under `Invoke-LoaderCompatSession.ps1` in a fresh isolated copy of the lab game, from a clean
+worktree at the branch commit in the `Source` column. Each used the checksum-verified public ZIP of its version,
+admitted as `historical-release` with the tag commit, package hash, DLL hash and MVID of section 1: v0.0.203
+`159de9a0…` (DLL `5a393c76…`) and v0.0.202 `22fde7c0…` (DLL `b63d3e9e…`). The harness DLL is the strict build
+of that commit's harness tree. Harness changes after `c953ea2e6` are confined to the cost probe, so the
+lifecycle sessions' harness is the one they were judged on. Receipts:
+[round2-session-receipts.json](evidence/tabletop-followup-s6/round2-session-receipts.json) and
+[round3-session-receipts.json](evidence/tabletop-followup-s6/round3-session-receipts.json).
+
+| Label | Session | Bytes | Loader | Source | Harness | Verdict | Duration | Restoration |
+|---|---|---|---|---|---|---|---|---|
+| life2-202 | `20261205T191533Z-umm-0.31.1-s6-life` | v0.0.202 | umm-0.31.1 | `c953ea2e6` | `6fd51e01be44…` | PASS | 309 s | verified |
+| life2-203 | `20261205T192043Z-umm-0.31.1-s6-life` | v0.0.203 | umm-0.31.1 | `c953ea2e6` | `6fd51e01be44…` | PASS | 282 s | verified |
+| life2-stack-203 | `20261205T192525Z-owner-0.33.0-s6-life-stack` | v0.0.203 | owner-0.33.0 | `c953ea2e6` | `6fd51e01be44…` | PASS | 442 s | verified |
+| cost2-b | `20261205T193407Z-umm-0.31.1-s6-cost` | v0.0.202 | umm-0.31.1 | `c953ea2e6` | `6fd51e01be44…` | FAIL (formation `Success` rule, 7.4) | 446 s | verified |
+| cost2-b-a2 | `20261205T194308Z-umm-0.31.1-s6-cost` | v0.0.202 | umm-0.31.1 | `163f38c89` | `4e390c830395…` | PASS; analyzer `invalid` (display, 7.5) | 2527 s | verified |
+| cost2-b-a3 | `20261205T204007Z-umm-0.31.1-s6-cost` | v0.0.202 | umm-0.31.1 | `d947d5633` | `97e7910de3dd…` | FAIL (native pathfinding NRE at formation, 7.6) | 1707 s | verified |
+| cost2-b-a4 | `20261205T214527Z-umm-0.31.1-s6-cost` | v0.0.202 | umm-0.31.1 | `1da9be05e` | `0e529458c5de…` | PASS; void (camera, 7.8) | 2358 s | verified |
+| cost2-b-extra | `20261205T222519Z-umm-0.31.1-s6-cost` | v0.0.202 | umm-0.31.1 | `1da9be05e` | `0e529458c5de…` | PASS; void (7.8) | 2358 s | verified |
+| cost2-c | `20261205T230556Z-umm-0.31.1-s6-cost` | v0.0.203 | umm-0.31.1 | `f48bb111f` | `0e529458c5de…` | PASS; not judged (7.8) | 2355 s | verified |
+| cost2-b2 | `20261205T234512Z-umm-0.31.1-s6-cost` | v0.0.202 | umm-0.31.1 | `f48bb111f` | `0e529458c5de…` | PASS; not judged (7.8) | 2353 s | verified |
+| cost3-b | `20261206T012922Z-umm-0.31.1-s6-cost` | v0.0.202 | umm-0.31.1 | `4bf8b5733` | `3121644ff578…` | PASS (threshold baseline) | 2357 s | verified |
+| cost3-c | `20261206T020940Z-umm-0.31.1-s6-cost` | v0.0.203 | umm-0.31.1 | `6b03fd9d2` | `3121644ff578…` | PASS (candidate) | 2361 s | verified |
+| cost3-b2 | `20261206T024902Z-umm-0.31.1-s6-cost` | v0.0.202 | umm-0.31.1 | `6b03fd9d2` | `3121644ff578…` | PASS (baseline repeat) | 2366 s | verified |
+
+Every session recorded `transactionSucceeded`, `registryRestored`, `ownerSavesUnchanged` and
+`ownerInstallUnchanged`, with nothing retained. Each isolated copy was removed by a cleanup receipt that
+re-checks the summaries of the sessions run on it
+([round2-copy-removal.json](evidence/tabletop-followup-s6/round2-copy-removal.json);
+[round3-copy-removal.json](evidence/tabletop-followup-s6/round3-copy-removal.json), 2026-12-06 03:29:30 UTC). No lab lock,
+journal, copy or Kingmaker process of this sprint remained. Every timed session ran in a window agreed with
+the two peer sessions that share the lab, and both held their builds and native work for its duration.
+
+**Later master commits:** none. When the last session finished, `origin/master` was still `a2f332b9e`, the
+commit that the annotated tag `v0.0.203` points to.
+
+#### Results matrix
+
+| ID | Result | Evidence |
+|---|---|---|
+| Q1 | **Pass** (section 6.2). | [release-identity.json](evidence/tabletop-followup-s6/release-identity.json) |
+| Q2 | **Pass, 11 of 11 launches** on public v0.0.203 (section 6.2). This is a new smoke of v0.0.203. It does not stand in for the historical v0.0.198 public-package smoke. | [lifecycle-and-smoke.json](evidence/tabletop-followup-s6/lifecycle-and-smoke.json) |
+| Q3 | **Pass on both builds** under UMM 0.31.1 with the strengthened probe (7.2): lifetime continuous across the save to within 0.1 s, presentation live before the save and after the fresh load, each removal inside its window, the independent unit and buff (same instance, same end) intact, and the one product mesh left the survivor's by identity. | [round2-lifecycle.json](evidence/tabletop-followup-s6/round2-lifecycle.json) |
+| Q4 | **Pass** on v0.0.203 under UMM 0.33.0 (Harmony 2.3.6) beside Call of the Wild, CraftMagicItems, KingmakerBugfixes and RacesUnleashed, with the same probe. The session's `expectMods` step passed for the product, the harness and all four providers, and the harness recorded no mod load error. | as Q3 |
+| Q5 | **Pass.** Every timing metric is inside its limit, and B2 drift is within Δ for all five metrics. Every launch was matched: 1280×720, a fixed camera with no recorded change, and a trail record of the expected kind. | [round3-cost-judgement.json](evidence/tabletop-followup-s6/round3-cost-judgement.json) |
+| Q6 | **Pass.** The exact rules held in all 90 judged cycles of B, C and B2. Every summon held at least 21.7 s of lifetime when moved, and no captured owned object or unit outlived its despawn. Each counted type's growth is inside its limit. | as Q5 |
+| Q7 | Run on the final composition of both Sprint 6 PRs and recorded in [TABLETOP-S6-CLOSEOUT.md](TABLETOP-S6-CLOSEOUT.md) and the owner packet. On this branch, the complete harness compiled under the strict build contract at tree `577cf627c` (`3121644ff578…`). | closeout record |
+| Q8 | **Pass** for all 9 first-round, 10 second-round and 3 third-round sessions, failed attempts included. Every copy was removed. | this section and 6.1 |
+
+#### Summon lifecycle (Q3, Q4), second round
+
+Each row is one guarded session of two fresh processes: a cast and save, then a fresh-process load of that save
+followed by both native expiries. Salamander at caster level 6 and Babau at caster level 20.
+
+| Run | Bytes, loader | Lifetime before save: Salamander / Babau | At load | Saved end = loaded end | Removal after its end: Salamander / Babau | Presentation live before save and after load | Independent unit and buff after both expiries | Product mesh left | Probe problems |
+|---|---|---|---|---|---|---|---|---|---|
+| life2-202 | v0.0.202, umm-0.31.1 | 27.86 / 117.97 s | 25.84 / 115.95 s | yes (≤ 0.1 s) | +6.04 / +1.80 s | yes | alive, live, same buff | the survivor's | none |
+| life2-203 | v0.0.203, umm-0.31.1 | 27.91 / 118.00 s | 25.89 / 115.99 s | yes (≤ 0.1 s) | +6.02 / +1.81 s | yes | alive, live, same buff | the survivor's | none |
+| life2-stack-203 | v0.0.203, owner-0.33.0 + 4 providers | 27.94 / 117.99 s | 26.20 / 116.26 s | yes (≤ 0.1 s) | +6.01 / +1.82 s | yes | alive, live, same buff | the survivor's | none |
+
+Both summons stayed gone after their expiries in every run. The about 6 s from the Salamander's lifetime end to
+its removal is the same on both builds and both loaders, and so is the 1.8 s for the Babau. Both fall inside
+the pre-registered window [end − 1 s, end + 15 s].
+
+#### Presentation cost (Q5, Q6), third round
+
+Same harness bytes (`3121644ff578…`), isolated copy, fixture, route, eight-Salamander group, 1280×720
+resolution, fixed camera (field of view 22°, the zoomed-out end) and runtime settings in every launch.
+B is v0.0.202 at 01:29 UTC, C is v0.0.203 at 02:09, and B2 is v0.0.202 again at 02:49. Each figure is the
+mean over three fresh processes; in each launch, a timing figure is the mean of three repeats of two legs.
+
+| Timing metric | B (v0.0.202) | **C (v0.0.203)** | B2 (v0.0.202 repeat) | Limit | B2 drift within Δ | Verdict |
+|---|---|---|---|---|---|---|
+| Moving-frame median (ms) | 7.480 | **7.525** | 7.428 | 7.580 | yes | pass |
+| Moving-frame p95 (ms) | 9.18 | **9.20** | 8.98 | 11.10 | yes | pass |
+| Idle-frame median (ms) | 7.30 | **7.27** | 7.21 | 7.77 | yes | pass |
+| First-motion median (ms) | 409.1 | **402.3** | 416.0 | 471.9 | yes | pass |
+| First-motion median (frames) | 52.44 | **52.33** | 53.44 | 63.11 | yes | pass |
+
+Frame rate over the route windows (reported, not judged): B 133.3–134.0, C 132.3–134.1, B2 134.2–135.1 fps.
+
+**Reading the timing figures:**
+- The candidate's moving-frame median is 0.05 ms above B and 0.10 ms above B2, about 1 percent of a 7.5 ms
+  frame. That is at the metric's 0.1 ms floor and inside its limit, 0.05 ms below it.
+- The p95, idle and first-motion figures show no candidate excess beyond the spread between the two
+  baseline sessions.
+- The result therefore bounds the trail's cost for a moving group of eight Salamanders at this resolution to
+  about 0.1 ms per frame. It does not show the cost to be zero.
+
+| Growth, census after cycle 1 → after cycle 9 (per launch) | B | **C** | B2 | Limit | Verdict |
+|---|---|---|---|---|---|
+| GameObject | -665, -686, -688 | **-686, -688, -686** | -686, -688, -688 | 46 | pass |
+| Mesh | 100, 100, 100 | **100, 100, 100** | 100, 100, 100 | 110 | pass |
+| Material | 164, 164, 164 | **164, 163, 163** | 164, 163, 163 | 174 | pass |
+| Texture2D | 0, 0, 0 | **0, 0, 0** | 0, 0, 0 | 10 | pass |
+| AnimationClip | 0, 0, 0 | **0, 0, 0** | 0, 0, 0 | 10 | pass |
+| managed (MiB) | 6.12, 5.96, 5.30 | **5.78, 5.71, 5.55** | 6.08, 6.04, 5.46 | 7.77 | pass |
+
+**Reading the accumulation figures:**
+- Product-owned objects and units: none outlived a despawn in any build.
+- GameObject, Mesh, Material, Texture2D and AnimationClip: the candidate's growth matches the baselines' to
+  within one material and two GameObjects, so this growth is the engine's own.
+- Managed heap: the candidate grew less on average (5.68 MiB) than B (5.79 MiB) and B2
+  (5.86 MiB). The first round's managed-heap residual, a candidate mean about 0.76 MiB above the
+  baseline under the defective workload, does not reproduce under the corrected one.
+
+**Trail health on C:** in every launch every trail driver was still running at the end of the route, with
+its last application one frame old. Gait frames ran 3991–4239 per launch, and each Salamander's peak
+travel was 36.1–41.0 m.
+
+**Native command results**
+([round3-command-results.json](evidence/tabletop-followup-s6/round3-command-results.json)):
+
+| Session | Formation attempts per launch | Formation results | Leg results (3 launches × 3 repeats × 2 legs × 8) | Cycle movement results |
+|---|---|---|---|---|
+| cost3-b | 1, 1, 1 | Success 9, Interrupt 15 | Success 132, Interrupt 12 | Success 174, Interrupt 6 |
+| cost3-c | 1, 1, 1 | Success 8, Interrupt 16 | Success 133, Interrupt 11 | Success 178, Interrupt 2 |
+| cost3-b2 | 2, 1, 1 | Success 4, Interrupt 21 | Success 129, Interrupt 15 | Success 180 |
+
+`Interrupt` in crowded group moves is the native outcome described in 7.4, and it occurs on both builds;
+arrival was judged by the bound, and the worst timed-leg arrival error was 1.10 m against 1.5 m. One B2
+launch needed a second formation attempt, which is untimed setup (7.6). Every player log carries one native
+`NullReferenceException` at startup, in `Kingmaker.UI.BugReportCanvas.OnEnable`, on both builds. No product
+exception was logged.
+
+#### VER-03 outcome
+
+On the bytes players received, v0.0.203 qualifies against the pre-registered matrix:
+- identity, release smoke and lab restoration pass;
+- the summon lifecycle through save, fresh-process load and expiry passes, on the floor loader alone and on
+  the newest loader beside the providers that touch summons;
+- the new Salamander presentation costs at most about 0.1 ms per frame for a moving group of eight, and
+  accumulates nothing across repeated summon and despawn.
+
+No reproducible product regression was found, so no product change was made. Every correction in this record
+is to the harness, the analyzer or the procedure.
+
 ## Pre-registration
 
 Sections 1–5 were committed before any Sprint 6 native session ran. The first round's numeric thresholds
@@ -667,4 +812,4 @@ for Q5 and Q6 were added after its baseline and before its performance candidate
 Section 7 was committed after the review and before any second-round session; the second round's numeric
 thresholds follow its baseline and precede its candidate in the same way. Section 7.8 was committed after the voided
 second-round candidate and before any further session; its new thresholds again follow their baseline and precede
-the candidate.
+the candidate. Section 7.10 was written after every session had finished.
