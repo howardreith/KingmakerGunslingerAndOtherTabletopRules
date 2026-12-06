@@ -566,8 +566,10 @@ Both passed every probe procedure and exact rule, and the analyzer reported `pas
 results, the per-launch display records showed something that pass did not check: the threshold baseline
 was not run with a matched camera.
 
-- **The finding.** Launch 1 of baseline session `20261205T214527Z-umm-0.31.1-s6-cost` rendered its whole
-  route at camera field of view 10°. Every other launch of the pooled baseline, C and B2 rendered at 22°. That
+- **The finding.** Launch 1 of baseline session `20261205T214527Z-umm-0.31.1-s6-cost` recorded a camera
+  field of view of 10° at the start and at the end of its route. Every other launch of the pooled baseline, C
+  and B2 recorded 22° at both points. Those two snapshots do not show what happened between them, but they are
+  enough to establish the mismatch that voids the comparison. That
   launch is the slow one (about 120 fps against about 134 fps) that made the baseline unstable and widened the
   pooled ranges in section 7.7.
 - **Earlier evidence.** In two launches of the already invalid second attempt (`20261205T194308Z`), the
@@ -591,14 +593,23 @@ Changes, committed with this section before any further session:
     tick's scroll, zoom and shake stop. The game's multi-entrance map uses the same pattern;
   - forces the zoom to its zoomed-out end (`ForceSetZoomValue(0)`);
   - records the camera beforehand (field of view, normalized zoom, the zoom limits and the guard count);
-  - checks at the end of every idle window and every leg that the field of view, position and rotation are
-    unchanged and the guard still held. Any change fails the launch;
+  - checks on every sampled frame of every idle window and leg that the field of view, position and rotation
+    are unchanged and the guard is still held. Each window with any differing frame is recorded
+    (`cameraChanges`). A camera change is unmatched evidence, not a product failure. It is kept apart from the
+    probe's problems, and the analyzer refuses the launch as `invalid`, as section 7.3 specifies for
+    mismatched displays;
   - restores the zoom state, the field of view and the guard afterwards.
 - **Analyzer.**
-  - The display match now includes the camera's field of view, position and angles. Baselines must match
-    each other, and every launch of B, C and B2 must match the thresholds.
-  - The analyzer carries each route's trail record and checks that trail presence matches the build: C must be
-    a trail build, and B and B2 must not be.
+  - The display match now includes the camera's field of view, position and angles, and each field must
+    have its expected type: position and angles are three numbers each. Baselines must match each other.
+    The thresholds must carry the complete record, and every launch of B, C and B2 must match it.
+  - A launch with a missing camera-change record or any recorded camera change is `invalid`.
+  - Each route's trail record is carried, and its `trailBuild` flag must be an exact boolean. Every baseline
+    launch must be a build without the trail, extra pooled sessions included. C must be a trail build, and
+    B2 must not be.
+  - An adversarial replay on synthetic variants of the round-two extracts checks each of these cases
+    ([analyzer_replay.py](evidence/tabletop-followup-s6/analyzer_replay.py)). The intact set passes; each
+    mutation is refused as `invalid`.
   - With these rules, the voided round's thresholds are refused as unmatched and its judgement is `invalid`
     ([round2-cost-judgement-void.json](evidence/tabletop-followup-s6/round2-cost-judgement-void.json)).
 

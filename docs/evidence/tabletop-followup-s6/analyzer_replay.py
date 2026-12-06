@@ -1,0 +1,68 @@
+"""Adversarial replay of analyze_s6.py on synthetic variants of the real round-two extracts."""
+import copy, json, os, subprocess, sys, tempfile
+root = sys.argv[1]
+an = os.path.join(root, 'analyze_s6.py')
+L = lambda p: json.load(open(os.path.join(root, p), encoding='utf-8-sig'))
+base = {k: L('runs/%s.extract.json' % k) for k in ('cost2-b-a4', 'cost2-b-extra', 'cost2-c', 'cost2-b2')}
+
+def routes(ext):
+    for launch in ext['launches']:
+        for p in launch['probes'].values():
+            if p.get('mode') == 'route':
+                yield p
+
+def normalize(ext):
+    ext = copy.deepcopy(ext)
+    for r in routes(ext):
+        r['cameraChanges'] = []
+        for k in ('displayAtStart', 'displayAtEnd'):
+            r[k]['cameraFov'] = 22.0
+    return ext
+
+good = {k: normalize(v) for k, v in base.items()}
+tmp = tempfile.mkdtemp()
+
+def run(case, b, extra, c, b2, mutate_thresholds=None):
+    files = {}
+    for name, ext in (('b', b), ('x', extra), ('c', c), ('b2', b2)):
+        files[name] = os.path.join(tmp, case + '-' + name + '.json')
+        json.dump(ext, open(files[name], 'w'))
+    th = os.path.join(tmp, case + '-th.json'); out = os.path.join(tmp, case + '-j.json')
+    subprocess.run([sys.executable, '-I', '-B', an, 'thresholds', th, files['b'], files['x']], check=True)
+    t = json.load(open(th))
+    if mutate_thresholds:
+        mutate_thresholds(t); json.dump(t, open(th, 'w'))
+    try:
+        subprocess.run([sys.executable, '-I', '-B', an, 'judge', th, files['b'], files['c'], files['b2'], out], check=True, capture_output=True)
+        j = json.load(open(out))
+        return 'usable=%s outcome=%s issues=%s' % (t.get('usable'), j['outcome'], (j['issues'] or [''])[0][:110])
+    except subprocess.CalledProcessError as e:
+        return 'CRASH ' + e.stderr.decode()[-200:]
+
+def mut(ext, f):
+    ext = copy.deepcopy(ext)
+    for r in routes(ext):
+        f(r)
+    return ext
+
+def first(ext, f):
+    ext = copy.deepcopy(ext)
+    f(next(routes(ext)))
+    return ext
+
+g = good
+cases = [
+    ('all good (expect pass)', g['cost2-b-a4'], g['cost2-b-extra'], g['cost2-c'], g['cost2-b2'], None),
+    ('extra baseline is a trail build', g['cost2-b-a4'], g['cost2-c'], g['cost2-c'], g['cost2-b2'], None),
+    ('B2 trail record missing', g['cost2-b-a4'], g['cost2-b-extra'], g['cost2-c'], mut(g['cost2-b2'], lambda r: r.pop('trail')), None),
+    ('C trailBuild string', g['cost2-b-a4'], g['cost2-b-extra'], mut(g['cost2-c'], lambda r: r['trail'].__setitem__('trailBuild', 'false')), g['cost2-b2'], None),
+    ('thresholds display removed', g['cost2-b-a4'], g['cost2-b-extra'], g['cost2-c'], g['cost2-b2'], lambda t: t.pop('display', None)),
+    ('empty camera vectors everywhere', *[mut(g[k], lambda r: [r[d].__setitem__('cameraPosition', []) for d in ('displayAtStart', 'displayAtEnd')]) for k in ('cost2-b-a4', 'cost2-b-extra', 'cost2-c', 'cost2-b2')], None),
+    ('nested camera list in C', g['cost2-b-a4'], g['cost2-b-extra'], mut(g['cost2-c'], lambda r: [r[d].__setitem__('cameraPosition', [[1, 2], 3, 4]) for d in ('displayAtStart', 'displayAtEnd')]), g['cost2-b2'], None),
+    ('camera change recorded in one C launch', g['cost2-b-a4'], g['cost2-b-extra'], first(g['cost2-c'], lambda r: r.__setitem__('cameraChanges', ['repeat 0 leg 1: 12 frame(s) differed'])), g['cost2-b2'], None),
+    ('cameraChanges missing in B', mut(g['cost2-b-a4'], lambda r: r.pop('cameraChanges')), g['cost2-b-extra'], g['cost2-c'], g['cost2-b2'], None),
+    ('C at different fov', g['cost2-b-a4'], g['cost2-b-extra'], mut(g['cost2-c'], lambda r: [r[d].__setitem__('cameraFov', 10.0) for d in ('displayAtStart', 'displayAtEnd')]), g['cost2-b2'], None),
+    ('real unmodified round two', base['cost2-b-a4'], base['cost2-b-extra'], base['cost2-c'], base['cost2-b2'], None),
+]
+for i, (name, b, x, c, b2, mt) in enumerate(cases):
+    print('%-40s %s' % (name, run('case%d' % i, b, x, c, b2, mt)))

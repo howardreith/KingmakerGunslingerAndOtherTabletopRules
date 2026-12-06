@@ -68,10 +68,30 @@ def canon(values):
     return tuple(tuple(v) if isinstance(v, list) else v for v in values)
 
 
+def number(v):
+    return isinstance(v, (int, float)) and not isinstance(v, bool)
+
+
+def well_formed(d):
+    """A display record with every field of the expected type: camera position and angles are three numbers each."""
+    return (isinstance(d, dict) and isinstance(d.get('screen'), str) and isinstance(d.get('fullScreen'), bool)
+            and isinstance(d.get('quality'), int) and not isinstance(d.get('quality'), bool) and number(d.get('cameraFov'))
+            and all(isinstance(d.get(k), list) and len(d[k]) == 3 and all(number(x) for x in d[k]) for k in ('cameraPosition', 'cameraEuler')))
+
+
 def display_of(route):
-    start, end = route.get('displayAtStart') or {}, route.get('displayAtEnd') or {}
+    start, end = route.get('displayAtStart'), route.get('displayAtEnd')
+    if not well_formed(start) or not well_formed(end):
+        return None
     a, b = canon(start.get(k) for k in DISPLAY), canon(end.get(k) for k in DISPLAY)
-    return a if a == b and None not in a else None
+    return a if a == b else None
+
+
+def trail_flag(route):
+    """True or False from the route's trail record; None when the record or its flag is missing or not a boolean."""
+    trail = route.get('trail')
+    flag = trail.get('trailBuild') if isinstance(trail, dict) else None
+    return flag if isinstance(flag, bool) else None
 
 
 def per_launch(extracted):
@@ -92,7 +112,13 @@ def per_launch(extracted):
         row['cyclesPassed'] = cycles['termination']['passed'] and not cycles.get('problems')
         row['display'] = display_of(route)
         if row['display'] is None:
-            row['problems'].append('display settings missing or changed within the launch')
+            row['problems'].append('display or camera settings missing, malformed or changed within the launch')
+        changes = route.get('cameraChanges')
+        if not isinstance(changes, list) or changes:
+            row['problems'].append('the fixed camera changed during a timed window, or its record is missing: %s' % changes)
+        row['trailBuild'] = trail_flag(route)
+        if row['trailBuild'] is None:
+            row['problems'].append('the trail record or its trailBuild flag is missing or malformed')
         repeats = route.get('repeats') or []
         if len(repeats) != REPEATS or any(len(r.get('legs') or []) != LEGS for r in repeats):
             row['problems'].append('expected %d repeats of %d legs' % (REPEATS, LEGS))
@@ -144,6 +170,8 @@ def thresholds(out, *baselines):
     displays = {r.get('display') and canon(r['display']) for r in rows}
     if len(displays) != 1:
         issues.append('baseline launches ran under different display settings: %s' % sorted(map(str, displays)))
+    if any(r.get('trailBuild') is not False for r in rows if not r['problems']):
+        issues.append('a baseline launch is not a build without the trail (trailBuild must be false)')
     result = {'baselineFiles': [os.path.basename(p) for p in baselines], 'baselineLaunches': rows, 'issues': issues,
               'baselineRunIds': run_ids, 'pooled': len(sets) > 1, 'timing': {}, 'growth': {}}
     if issues:
@@ -198,10 +226,12 @@ def judge(threshold_path, cost_b, cost_c, cost_b2, out):
         issues.append('a launch is reused across B, C, B2 or the threshold baseline')
     # Build identity: the candidate carries the Sprint 5 trail driver and the baselines do not.
     for label, want in (('B', False), ('C', True), ('B2', False)):
-        if any(bool((r.get('trail') or {}).get('trailBuild')) != want for r in sets[label] if not r['problems']):
+        if any(r.get('trailBuild') is not want for r in sets[label] if not r['problems']):
             issues.append('%s: trail presence does not match its build (expected trailBuild=%s)' % (label, want))
     displays = {canon(r['display']) for rows in sets.values() for r in rows if r.get('display')}
-    if limits.get('display'):
+    if not isinstance(limits.get('display'), list) or len(limits['display']) != len(DISPLAY):
+        issues.append('the thresholds carry no complete display and camera record')
+    else:
         displays.add(canon(limits['display']))
     if len(displays) != 1:
         issues.append('the sets ran under different display settings: %s' % sorted(map(str, displays)))
