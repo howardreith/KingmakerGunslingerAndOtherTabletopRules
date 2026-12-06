@@ -55,13 +55,21 @@ namespace KmgLoaderCompatHarness
                     Func<bool> ready = () => controller.CurrentTurn?.Unit == actor && !controller.WaitingForUI.Value &&
                         (controller.CurrentTurn.Status == TurnController.TurnStatus.Preparing ||
                          controller.CurrentTurn.Status == TurnController.TurnStatus.Acting);
+                    var seen = new JArray();
+                    row["turnsSeenWhileWaiting"] = seen;
+                    string last = null;
                     yield return Until("the actor's turn", () =>
                     {
                         TurnController current = controller.CurrentTurn;
-                        if (current != null && current.Unit != actor && current.Status == TurnController.TurnStatus.Acting)
+                        string now = current == null ? "none" : (current.Unit == actor ? "actor" : current.Unit == target ? "target" : current.Unit.CharacterName) +
+                            ":" + current.Status + (controller.WaitingForUI.Value ? ":waitingForUi" : "");
+                        if (now != last && seen.Count < 30) { seen.Add(now); last = now; }
+                        if (current != null && current.Unit != actor &&
+                            (current.Status == TurnController.TurnStatus.Acting || current.Status == TurnController.TurnStatus.Preparing))
                             current.ForceToEnd(true);
                         return ready();
                     }, 40);
+                    row["rosterHasActor"] = controller.SortedUnits.Contains(actor);
                     TurnController turn = controller.CurrentTurn;
                     row["turnBased"] = CombatController.IsInTurnBasedCombat();
                     row["round"] = controller.RoundNumber;

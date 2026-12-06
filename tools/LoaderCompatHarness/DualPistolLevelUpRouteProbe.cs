@@ -60,7 +60,9 @@ namespace KmgLoaderCompatHarness
                 Record["gunslingerRoute"] = levels;
                 var plan = new Dictionary<int, Pick[]>
                 {
-                    { 1, new[] { new Pick(BasicFeatSelection, WeaponFocusParametrized, WeaponFocusPistolParam), new Pick(BasicFeatSelection, TwoWeaponFightingFeat) } },
+                    // Weapon Focus is parametrized: picked from the basic selection, then from its own parameter selection.
+                    { 1, new[] { new Pick(BasicFeatSelection, WeaponFocusParametrized), new Pick(WeaponFocusParametrized, WeaponFocusParametrized, WeaponFocusPistolParam),
+                        new Pick(BasicFeatSelection, TwoWeaponFightingFeat) } },
                     { 3, new[] { new Pick(BasicFeatSelection, DazzlingDisplayFeature) } },
                     { 4, new[] { new Pick(CombatFeatSelection, GunTwirlingFeat) } },
                     { 5, new[] { new Pick(BasicFeatSelection, FallbackQuickDraw) } },

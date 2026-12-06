@@ -103,7 +103,15 @@ namespace KmgLoaderCompatHarness
             try
             {
                 Fight(actor, hostile);
+                if (!hostile.Memory.Contains(actor)) hostile.Memory.Add(actor);
+                hostile.Memory.Add(actor).Visible = true;
+                row["hostilePrimary"] = hostile.Body.PrimaryHand.MaybeItem == null ? null : hostile.Body.PrimaryHand.MaybeItem.Blueprint.name;
                 yield return Until("engagement", () => actor.CombatState.IsEngaged && hostile.CombatState.CanActInCombat, 10);
+                row["hostileCanAct"] = hostile.Descriptor.State.CanAct;
+                row["hostileThreatHand"] = Kingmaker.Controllers.Combat.UnitEngagementExtension.GetThreatHand(hostile) != null;
+                row["hostileIsEngage"] = Kingmaker.Controllers.Combat.UnitEngagementExtension.IsEngage(hostile, actor);
+                row["hostileRemembersActor"] = hostile.Memory.Enemies.Any(e => e.Unit == actor);
+                row["hostileInCombat"] = hostile.IsInCombat;
                 Game.Instance.IsPaused = true;
                 row["engaged"] = actor.CombatState.IsEngaged;
                 row["hostileOpportunityBudget"] = hostile.CombatState.AttackOfOpportunityCount;
