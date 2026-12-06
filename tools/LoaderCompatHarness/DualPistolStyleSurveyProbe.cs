@@ -64,6 +64,7 @@ namespace KmgLoaderCompatHarness
             var styles = new JObject();
             Record["styles"] = styles;
             StyleOverride overrides = null;
+            var silenced = SilenceOthers();
             try
             {
                 fix.Value = true;
@@ -76,9 +77,9 @@ namespace KmgLoaderCompatHarness
                     if (!FindHeadedLane(view.Heading, 5.18f, out Vector3 from, out Vector3 to))
                         throw new InvalidOperationException("No walkable " + view.Name + " lane clears bystanders by three meters.");
                     Record[view.Name + "Lane"] = new JObject { ["start"] = ShotGeometry.Point(from), ["end"] = ShotGeometry.Point(to), ["heading"] = ShotGeometry.Point(view.Heading) };
-                    rig.ScrollToImmediately(Vector3.Lerp(from, to, 0.12f));
                     foreach (WeaponAnimationStyle style in SurveyStyles)
                     {
+                        rig.ScrollToImmediately(Vector3.Lerp(from, to, 0.12f));
                         var row = new JObject();
                         styles[view.Name + "-" + style] = row;
                         foreach (object wait in SurveyStyle(view.Name + "-" + style, style, overrides, Firearm("Pistol"), named, from, to, camera, row)) yield return wait;
@@ -87,6 +88,7 @@ namespace KmgLoaderCompatHarness
             }
             finally
             {
+                Restore(silenced);
                 try { overrides?.Dispose(); }
                 finally
                 {
@@ -152,7 +154,7 @@ namespace KmgLoaderCompatHarness
                         rollCaptures.Add(new JObject { ["hand"] = Hand(actor, observer.Shots[seenRolls].Key.Weapon), ["captureIndex"] = shots, ["frame"] = Time.frameCount });
                         seenRolls++;
                     }
-                    if (frame++ % 3 == 0 && shots < 40)
+                    if (frame++ % 2 == 0 && shots < 60)
                     {
                         string capture = label + "-f" + (shots++).ToString("00");
                         Capture(capture);
