@@ -1324,6 +1324,13 @@
     <Compile Include="Rules\UpCloseAndDeadlyPolicy.cs" />
     <Compile Include="Rules\TwinShotKnockdownPolicy.cs" />
     <Compile Include="Reloading\FullAttackAutoReloadPolicy.cs" />
+    <Compile Include="Reloading\FirearmReloadHandPolicy.cs" />
+    <Compile Include="Reloading\FirearmReloadHands.cs" />
+    <Compile Include="Reloading\FirearmHandlingCapabilities.cs" />
+    <Compile Include="Reloading\FirearmHandlingProvocation.cs" />
+    <Compile Include="Firing\DualFirearmAttackPlanPolicy.cs" />
+    <Compile Include="Firing\DualFirearmContinuationPolicy.cs" />
+    <Compile Include="Firing\DualFirearmAttackRuntime.cs" />
     <Compile Include="Reloading\RapidReloadRuntime.cs" />
     <Compile Include="Reloading\RapidReloadPrerequisiteRules.cs" />
     <Compile Include="Reloading\ReloadAbilityPresentationPatches.cs" />

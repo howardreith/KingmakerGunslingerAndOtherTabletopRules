@@ -39,10 +39,73 @@ namespace KingmakerGunslinger.Reloading
             ExactEquippedFirearmContext context;
             string rejection;
             if (!ExactEquippedFirearmResolver.TryResolve(caster, out context,
-                    out rejection)) return Unavailable(
-                ReloadPlayerFacingReasonPolicy.ForExactFirearmFailure(),
-                rejection);
+                    out rejection))
+            {
+                ExactEquippedFirearmContext primary, secondary;
+                if (ExactEquippedFirearmResolver.TryResolveDualEarlyPistols(caster, out primary, out secondary))
+                    return EvaluateContext(caster, SelectDualReloadTarget(primary, secondary),
+                        blackPowder, leadBall, true);
+                return Unavailable(
+                    ReloadPlayerFacingReasonPolicy.ForExactFirearmFailure(),
+                    rejection);
+            }
+            return EvaluateContext(caster, context, blackPowder, leadBall);
+        }
 
+        /// <summary>
+        /// With two held pistols (each holds one round), Reload Firearm loads an empty, usable pistol: the main-hand
+        /// pistol first, otherwise the off-hand pistol. Its availability reason names the pistol and hand.
+        /// </summary>
+        internal static ExactEquippedFirearmContext SelectDualReloadTarget(
+            ExactEquippedFirearmContext primary, ExactEquippedFirearmContext secondary)
+        {
+            bool primaryNeeds = primary.Firearm.Repository.State.IsEmpty &&
+                primary.EffectiveCondition != FirearmCondition.Wrecked;
+            bool secondaryNeeds = secondary.Firearm.Repository.State.IsEmpty &&
+                secondary.EffectiveCondition != FirearmCondition.Wrecked;
+            return primaryNeeds || !secondaryNeeds ? primary : secondary;
+        }
+
+        /// <summary>
+        /// Evaluates loading the named held firearm. Two held pistols are never ambiguous here: the caller supplies
+        /// the item from its attack or action context.
+        /// </summary>
+        internal static ReloadTestMusketAvailability EvaluateItem(
+            UnitDescriptor caster, ItemEntityWeapon item,
+            BlueprintItem blackPowder, BlueprintItem leadBall)
+        {
+            if (caster == null) return Unavailable(
+                ReloadPlayerFacingReasonPolicy.ForExactFirearmFailure(),
+                "No concrete caster descriptor is available.");
+            if (blackPowder == null || leadBall == null ||
+                BlueprintBootstrap.BasicAmmunition == null ||
+                BlueprintBootstrap.BasicAmmunition.PaperCartridge == null ||
+                BlueprintBootstrap.PaperCartridgeMode == null)
+                return Unavailable("Cannot reload now.",
+                    "Reload blueprint dependencies are not initialized.");
+            ExactEquippedFirearmContext context;
+            string rejection;
+            if (!ExactEquippedFirearmResolver.TryResolveItem(caster, item, out context, out rejection))
+                return Unavailable(ReloadPlayerFacingReasonPolicy.ForExactFirearmFailure(), rejection);
+            return EvaluateContext(caster, context, blackPowder, leadBall,
+                ExactEquippedFirearmResolver.IsDualEarlyPistols(caster));
+        }
+
+        private static ReloadTestMusketAvailability EvaluateContext(
+            UnitDescriptor caster, ExactEquippedFirearmContext context,
+            BlueprintItem blackPowder, BlueprintItem leadBall)
+        {
+            return EvaluateContext(caster, context, blackPowder, leadBall, false);
+        }
+
+        private static ReloadTestMusketAvailability EvaluateContext(
+            UnitDescriptor caster, ExactEquippedFirearmContext context,
+            BlueprintItem blackPowder, BlueprintItem leadBall, bool nameTarget)
+        {
+            BasicAmmunitionBlueprintSet ammunition = BlueprintBootstrap
+                .BasicAmmunition;
+            PaperCartridgeModeBlueprintSet mode = BlueprintBootstrap
+                .PaperCartridgeMode;
             ItemEntityWeapon weapon = context.Weapon;
             FirearmItemStateSnapshot firearm = context.Firearm;
             KingmakerReloadAmmunitionInventory inventoryAdapter;
@@ -72,8 +135,17 @@ namespace KingmakerGunslinger.Reloading
                 firearm.Definition.Reload.RoundsPerAction);
             if (!plan.IsAvailable) return Rejected(plan.Reason, weapon,
                 firearm, inventory, plan);
-            return new ReloadTestMusketAvailability(true, "Ready to reload.",
-                weapon, firearm, inventory, plan, plan.Reason);
+            ReloadHandDecision hand = FirearmReloadHands.Evaluate(caster, context);
+            if (hand == ReloadHandDecision.Blocked)
+                return new ReloadTestMusketAvailability(false,
+                    FirearmReloadHandPolicy.BlockedReason, weapon, firearm,
+                    inventory, plan, "reload.hand-blocked: " + FirearmReloadHandPolicy.BlockedReason);
+            string ready = nameTarget
+                ? "Ready to reload " + firearm.ItemDisplayName +
+                    (context.Hand == FirearmHand.Primary ? " (main hand)." : " (off hand).")
+                : "Ready to reload.";
+            return new ReloadTestMusketAvailability(true, ready,
+                weapon, firearm, inventory, plan, plan.Reason).WithHand(hand, context.Hand);
         }
 
         internal static FirearmReloadResult Execute(UnitDescriptor caster,
@@ -91,11 +163,29 @@ namespace KingmakerGunslinger.Reloading
             BlueprintItem blackPowder, BlueprintItem leadBall,
             ReloadTestMusketAvailability availability)
         {
+            return Execute(caster, blackPowder, leadBall, availability, true);
+        }
+
+        /// <param name="reloadProvokes">False only for a verified nonprovoking exception (Lightning Reload).</param>
+        internal static FirearmReloadResult Execute(UnitDescriptor caster,
+            BlueprintItem blackPowder, BlueprintItem leadBall,
+            ReloadTestMusketAvailability availability, bool reloadProvokes)
+        {
             if (caster == null || availability == null ||
                 !availability.IsAvailable || availability.Plan == null ||
                 availability.Weapon == null || availability.Firearm == null)
                 throw new InvalidOperationException(
                     "Reload execution received no coherent available plan.");
+            FirearmDefinition definition = availability.Firearm.Definition;
+            if (definition.Era == FirearmEra.Early && definition.Kind == FirearmKind.Pistol)
+            {
+                // Supported early pistols: holstering the other pistol and loading each provoke (drawing it back
+                // does not). Other firearm families keep their existing behavior.
+                if (availability.HandDecision == ReloadHandDecision.FreeHolsterAndDraw)
+                    FirearmHandlingProvocation.Provoke(caster.Unit, FirearmHandlingAction.Holster);
+                if (reloadProvokes)
+                    FirearmHandlingProvocation.Provoke(caster.Unit, FirearmHandlingAction.Reload);
+            }
             var inventory = new KingmakerReloadAmmunitionInventory(
                 Game.Instance.Player.Inventory, blackPowder, leadBall,
                 BlueprintBootstrap.BasicAmmunition.PaperCartridge);

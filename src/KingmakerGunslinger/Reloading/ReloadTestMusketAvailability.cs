@@ -40,6 +40,23 @@ namespace KingmakerGunslinger.Reloading
         internal ReloadAmmunitionInventorySnapshot Inventory { get; private set; }
         internal FirearmReloadPlan Plan { get; private set; }
 
+        /// <summary>How the loading hand is obtained (already free, or free Gun Twirling holster and Quick Draw).</summary>
+        internal ReloadHandDecision HandDecision { get; private set; } = ReloadHandDecision.FreeHand;
+
+        /// <summary>The hand that holds the firearm being loaded.</summary>
+        internal Actions.FirearmHand Hand { get; private set; }
+
+        internal ReloadTestMusketAvailability WithHand(ReloadHandDecision decision, Actions.FirearmHand hand)
+        {
+            if (decision == ReloadHandDecision.Blocked)
+                throw new ArgumentException("A blocked hand cannot carry an available plan.", "decision");
+            return new ReloadTestMusketAvailability(IsAvailable, Reason, Weapon, Firearm, Inventory, Plan, TechnicalReason)
+            {
+                HandDecision = decision,
+                Hand = hand
+            };
+        }
+
         public override string ToString()
         {
             return string.Format(CultureInfo.InvariantCulture,

@@ -95,6 +95,8 @@ namespace KingmakerGunslinger.Firing
         }
         internal static UnitCommand CreateAttack(UnitEntityData actor, UnitEntityData target)
         {
+            if (actor != null && ExactEquippedFirearmResolver.IsDualEarlyPistols(actor.Descriptor))
+                return DualFirearmAttackRuntime.ConstructPlayerOrder(() => UnitAttack.CreateAttackCommand(actor, target));
             ExactEquippedFirearmContext firearm;
             if (!Resolve(actor, target, out firearm))
                 return UnitAttack.CreateAttackCommand(actor, target);
@@ -113,6 +115,8 @@ namespace KingmakerGunslinger.Firing
             UnitEntityData actor)
         {
             ExactEquippedFirearmContext firearm;
+            if (actor != null && ExactEquippedFirearmResolver.IsDualEarlyPistols(actor.Descriptor))
+                return DualFirearmAttackRuntime.ConstructPlayerOrder(() => new UnitAttack(target));
             return Resolve(actor, target, out firearm)
                 ? CreateAttack(actor, target) : new UnitAttack(target);
         }

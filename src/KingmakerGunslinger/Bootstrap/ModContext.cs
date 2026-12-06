@@ -173,6 +173,7 @@ namespace KingmakerGunslinger.Bootstrap
                 harmony.PatchAll(Assembly);
                 Firing.EmptyFirearmAttackCommandPatch.Install(harmony);
                 Firing.FreeActionFullAttackReloadPatch.Install(harmony);
+                Firing.DualFirearmAttackRuntime.Install(harmony);
                 FavoredClass.Hooks.FavoredClassDependencyWarningPatches.Install(harmony);
                 Acadamae.AcadamaePatchAudit.Publish(harmony, Logger, ModId);
 

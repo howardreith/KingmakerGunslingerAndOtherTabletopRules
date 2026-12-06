@@ -359,6 +359,23 @@ namespace KmgLoaderCompatHarness
                 if (elapsed <= 3) Shoot("launch" + flight.Index + "-flight-" + elapsed);
             }
 
+            /// <summary>Each launched view after its flight: renderer flags as the pool keeps them.</summary>
+            internal IEnumerable<JObject> LaunchViewsAfterRelease()
+            {
+                foreach (Flight flight in flights)
+                {
+                    GameObject view = flight.Projectile == null ? null : flight.Projectile.View;
+                    yield return new JObject
+                    {
+                        ["launch"] = flight.Index,
+                        ["viewExists"] = view != null,
+                        ["activeInHierarchy"] = view != null && view.activeInHierarchy,
+                        ["renderersEnabled"] = view == null ? null : new JArray(view.GetComponentsInChildren<Renderer>(true)
+                            .Select(renderer => (JToken)(renderer.name + "=" + renderer.enabled)))
+                    };
+                }
+            }
+
             internal void CaptureSwing()
             {
                 Shoot("swing-" + (swings++).ToString("00"));

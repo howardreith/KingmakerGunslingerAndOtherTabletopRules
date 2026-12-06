@@ -70,24 +70,133 @@ namespace KingmakerGunslinger.Actions
                 return false;
             }
 
+            return TryBuild(caster, marked[0].Weapon, marked[0].Definition,
+                HandOf(caster, marked[0].Weapon), out context, out reason);
+        }
+
+        /// <summary>
+        /// Resolves the intended item only: it must be a marked firearm held in one of the caster's hands right now.
+        /// Used where the action or attack context already names the item (a scheduled attack, a hand-targeted reload),
+        /// so two held firearms are never ambiguous and nothing defaults to the primary hand.
+        /// </summary>
+        internal static bool TryResolveItem(
+            UnitDescriptor caster,
+            ItemEntityWeapon intended,
+            out ExactEquippedFirearmContext context,
+            out string reason)
+        {
+            context = null;
+            reason = null;
+            if (caster == null || caster.Body == null)
+            {
+                reason = "No concrete caster descriptor is available.";
+                return false;
+            }
+
+            if (intended == null)
+            {
+                reason = "No firearm was named.";
+                return false;
+            }
+
+            FirearmHand? hand = HandOf(caster, intended);
+            if (!hand.HasValue)
+            {
+                reason = "The named firearm is not held in either hand.";
+                return false;
+            }
+
+            FirearmDefinition definition;
+            if (!TryReadDefinition(intended, out definition))
+            {
+                reason = "The named weapon is not a marked firearm.";
+                return false;
+            }
+
+            return TryBuild(caster, intended, definition, hand, out context, out reason);
+        }
+
+        /// <summary>
+        /// True when both hands hold distinct marked firearms of the supported early-pistol family (definition Era Early,
+        /// Kind Pistol). Other two-firearm combinations keep the single-firearm ambiguity rules.
+        /// </summary>
+        internal static bool TryResolveDualEarlyPistols(
+            UnitDescriptor caster,
+            out ExactEquippedFirearmContext primary,
+            out ExactEquippedFirearmContext secondary)
+        {
+            primary = null;
+            secondary = null;
+            ItemEntityWeapon first = caster == null || caster.Body == null || caster.Body.PrimaryHand == null
+                ? null : caster.Body.PrimaryHand.MaybeWeapon;
+            ItemEntityWeapon second = caster == null || caster.Body == null || caster.Body.SecondaryHand == null
+                ? null : caster.Body.SecondaryHand.MaybeWeapon;
+            if (first == null || second == null || ReferenceEquals(first, second)) return false;
+            if (!IsEarlyPistol(first) || !IsEarlyPistol(second)) return false;
+            string reason;
+            return TryResolveItem(caster, first, out primary, out reason) &&
+                TryResolveItem(caster, second, out secondary, out reason);
+        }
+
+        internal static bool IsDualEarlyPistols(UnitDescriptor caster)
+        {
+            ItemEntityWeapon first = caster == null || caster.Body == null || caster.Body.PrimaryHand == null
+                ? null : caster.Body.PrimaryHand.MaybeWeapon;
+            ItemEntityWeapon second = caster == null || caster.Body == null || caster.Body.SecondaryHand == null
+                ? null : caster.Body.SecondaryHand.MaybeWeapon;
+            return first != null && second != null && !ReferenceEquals(first, second) &&
+                IsEarlyPistol(first) && IsEarlyPistol(second);
+        }
+
+        /// <summary>Membership of the supported early-pistol family comes from the firearm definition, not names.</summary>
+        internal static bool IsEarlyPistol(ItemEntityWeapon weapon)
+        {
+            FirearmDefinition definition;
+            return TryReadDefinition(weapon, out definition) &&
+                definition.Era == FirearmEra.Early && definition.Kind == FirearmKind.Pistol;
+        }
+
+        internal static bool IsMarkedFirearm(ItemEntityWeapon weapon)
+        {
+            FirearmDefinition definition;
+            return TryReadDefinition(weapon, out definition);
+        }
+
+        private static FirearmHand? HandOf(UnitDescriptor caster, ItemEntityWeapon weapon)
+        {
+            if (caster == null || caster.Body == null || weapon == null) return null;
+            if (caster.Body.PrimaryHand != null &&
+                ReferenceEquals(caster.Body.PrimaryHand.MaybeWeapon, weapon)) return FirearmHand.Primary;
+            if (caster.Body.SecondaryHand != null &&
+                ReferenceEquals(caster.Body.SecondaryHand.MaybeWeapon, weapon)) return FirearmHand.Secondary;
+            return null;
+        }
+
+        private static bool TryBuild(
+            UnitDescriptor caster,
+            ItemEntityWeapon weapon,
+            FirearmDefinition definition,
+            FirearmHand? hand,
+            out ExactEquippedFirearmContext context,
+            out string reason)
+        {
+            context = null;
             FirearmItemStateSnapshot firearm;
-            if (!FirearmRuntimeState.Service.TryGetOrCreate(
-                marked[0].Weapon,
-                out firearm,
-                out reason))
+            if (!FirearmRuntimeState.Service.TryGetOrCreate(weapon, out firearm, out reason))
             {
                 return false;
             }
 
             BatteredFirearmUseDecision use =
                 new BatteredFirearmRuntimeUseResolver().Evaluate(
-                    marked[0].Weapon, caster.Unit,
+                    weapon, caster.Unit,
                     firearm.Repository.State.Condition, 0);
             context = new ExactEquippedFirearmContext(
-                marked[0].Weapon,
-                marked[0].Definition,
+                weapon,
+                definition,
                 firearm,
-                use.EffectiveCondition);
+                use.EffectiveCondition,
+                hand ?? FirearmHand.Primary);
             return true;
         }
 

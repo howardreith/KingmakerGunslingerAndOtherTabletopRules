@@ -68,8 +68,9 @@ namespace KingmakerGunslinger.Reloading
                         m_TestMusket, m_BlackPowder, m_LeadBall);
                 bool available = result.IsAvailable && (m_DynamicAction ||
                     result.Plan.Action == m_Action);
+                // The available reason names the target pistol when two are held.
                 ReloadPlayerFacingReasonPolicy.Remember(available ?
-                    "Ready to reload." : result.Reason);
+                    result.Reason : result.Reason);
                 return available;
             }
             catch

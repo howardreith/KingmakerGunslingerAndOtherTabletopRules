@@ -70,6 +70,15 @@ namespace KingmakerGunslinger.Firing
             Interlocked.Increment(ref _evaluatedAttacks);
             ExactEquippedFirearmContext firearm;
             string reason;
+            if (ExactEquippedFirearmResolver.IsDualEarlyPistols(executor.Descriptor))
+            {
+                // Two pistols: each scheduled attack is decided for its own pistol when the command builds its list
+                // (DualFirearmAttackRuntime). The order is refused here only when neither pistol can fire.
+                string dualReason;
+                if (DualFirearmAttackRuntime.MayConstructAttack(executor, out dualReason)) return true;
+                return Reject(executor, __1, EmptyFirearmCommandDisposition.RejectUnloaded,
+                    dualReason, ref __result);
+            }
             if (!ExactEquippedFirearmResolver.TryResolve(
                 executor.Descriptor, out firearm, out reason))
             {

@@ -149,6 +149,17 @@ namespace KingmakerGunslinger.Firing
             Damage damage = actor.Items.GetOrCreateValue(order.Weapon);
             if (damage.RequiresOrder) damage.Suppressed = true;
         }
+        /// <summary>
+        /// A genuine new player-issued attack order for a unit holding two pistols (whose commands do not join a
+        /// single-firearm order) releases this exact item's misfire hold, as accepting a single-firearm order does.
+        /// The epoch is unchanged, so pre-break work stays refused; the order requirement is left for the
+        /// single-firearm path.
+        /// </summary>
+        internal void ReleaseForPlayerOrder(object actor, object weapon)
+        {
+            if (actor == null || weapon == null) return;
+            For(actor).Items.GetOrCreateValue(weapon).Suppressed = false;
+        }
         internal void Break(object actor, object weapon)
         {
             if (actor == null || weapon == null) return;

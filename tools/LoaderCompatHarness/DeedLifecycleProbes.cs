@@ -346,6 +346,7 @@ namespace KmgLoaderCompatHarness
                     case "firearmProjectileOrigin": routine = FirearmProjectileOrigin(); break;
                     case "dualPistolProjectileBaseline": routine = DualPistolProjectileBaseline(); break;
                     case "dualPistolStyleSurvey": routine = DualPistolStyleSurvey(); break;
+                    case "dualPistolProduction": routine = DualPistolProduction(); break;
                     case "firearmProjectileCameraInterrupt": routine = FirearmProjectileCameraInterrupt(); break;
                     case "firearmProjectileCameraRestoreRetry": routine = FirearmProjectileCameraRestoreRetry(); break;
                     case "bleeds": routine = Bleeds(); break;
