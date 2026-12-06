@@ -46,6 +46,7 @@ namespace KingmakerGunslinger.Assets
                 Hidden.Add(projectile.View, disabled);
                 System.Threading.Interlocked.Increment(ref _hidden);
                 RecordOrigin(projectile, disabled.Length);
+                FirearmMuzzleDischargeCue.Play(projectile);
             }
             catch (Exception exception)
             {

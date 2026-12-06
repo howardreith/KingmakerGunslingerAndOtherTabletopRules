@@ -85,10 +85,12 @@ namespace KingmakerGunslinger.DomainTests
         // for each of four positive-channel sources, and the Call of the Wild
         // paladin extra-channel child (all active).
         internal const int TurnUndeadLedgerIdentityCount = 11;
+        // Dual-pistols mission (docs/missions/DUAL-PISTOLS-MISSION.md): the general Quick Draw fallback.
+        internal const int DualPistolsLedgerIdentityCount = 1;
         internal const int AppendedLedgerIdentityCount =
             AppendedCatalogIdentityCount +
             Sprint36ReservedIdentityCount + SpiderSummonerLedgerIdentityCount +
-            TurnUndeadLedgerIdentityCount;
+            TurnUndeadLedgerIdentityCount + DualPistolsLedgerIdentityCount;
         internal static int RegisteredCreatureCount => ExpandedSummoningCatalog.All.Count;
         internal static int RegisteredMonsterCreatureCount => ExpandedSummoningCatalog.All.Count(value => value.MonsterTier.HasValue);
         internal static int RegisteredNatureAllyCreatureCount => ExpandedSummoningCatalog.All.Count(value => value.NaturesAllyTier.HasValue);

@@ -747,6 +747,7 @@
     <Compile Include="..\..\src\KingmakerGunslinger\Firing\DualFirearmAttackPlanPolicy.cs"><Link>Firing\DualFirearmAttackPlanPolicy.cs</Link></Compile>
     <Compile Include="..\..\src\KingmakerGunslinger\Firing\DualFirearmContinuationPolicy.cs"><Link>Firing\DualFirearmContinuationPolicy.cs</Link></Compile>
     <Compile Include="..\..\src\KingmakerGunslinger\Reloading\FirearmReloadHandPolicy.cs"><Link>Reloading\FirearmReloadHandPolicy.cs</Link></Compile>
+    <Compile Include="..\..\src\KingmakerGunslinger\QuickDraw\QuickDrawPolicy.cs"><Link>QuickDraw\QuickDrawPolicy.cs</Link></Compile>
     <Compile Include="DualPistolPolicyTests.cs" />
     <Compile Include="..\..\src\KingmakerGunslinger\Firing\EmptyFirearmAttackPolicy.cs"><Link>Firing\EmptyFirearmAttackPolicy.cs</Link></Compile>
     <Compile Include="..\..\src\KingmakerGunslinger\Firing\BrokenSequenceInterruptionPolicy.cs"><Link>Firing\BrokenSequenceInterruptionPolicy.cs</Link></Compile>

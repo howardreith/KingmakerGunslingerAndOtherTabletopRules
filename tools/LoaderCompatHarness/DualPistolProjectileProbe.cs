@@ -320,7 +320,8 @@ namespace KmgLoaderCompatHarness
                     ["nativeLaunchPixels"] = ShotGeometry.Point(camera.WorldToScreenPoint(origin)),
                     ["primaryHandMuzzle"] = Muzzle(false, origin),
                     ["offHandMuzzle"] = Muzzle(true, origin),
-                    ["viewPresent"] = launched.View != null
+                    ["viewPresent"] = launched.View != null,
+                    ["viewInstanceId"] = launched.View == null ? (JToken)null : launched.View.GetInstanceID()
                 });
                 var flight = new Flight
                 {

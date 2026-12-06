@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using KingmakerGunslinger.Firing;
+using KingmakerGunslinger.QuickDraw;
 using KingmakerGunslinger.Reloading;
 
 namespace KingmakerGunslinger.DomainTests
@@ -127,6 +128,53 @@ namespace KingmakerGunslinger.DomainTests
             Assertions.Equal(ReloadHandDecision.FreeHolsterAndDraw,
                 FirearmReloadHandPolicy.Evaluate(false, OtherHandOccupant.OneHandedFirearm, true, true),
                 "Gun Twirling's free holster with Quick Draw frees the loading hand.");
+        }
+
+        private static readonly HandItemKind[] NoHands = { HandItemKind.None, HandItemKind.None };
+
+        private static void QuickDrawProviderModes()
+        {
+            Assertions.Equal(QuickDrawProviderMode.FallbackPublished, QuickDrawPolicy.DecideProvider(false, false),
+                "Without the provider identity the fallback is published.");
+            Assertions.Equal(QuickDrawProviderMode.ProviderCanonical, QuickDrawPolicy.DecideProvider(true, true),
+                "A verified provider stays canonical.");
+            Assertions.Equal(QuickDrawProviderMode.ProviderUnverified, QuickDrawPolicy.DecideProvider(true, false),
+                "A provider identity with unverified behavior is neither replaced nor credited.");
+        }
+
+        private static void QuickDrawDrawIsFreeStowIsNot()
+        {
+            Assertions.True(QuickDrawPolicy.IsFreeEquipmentChange(true, false, NoHands,
+                new[] { HandItemKind.Weapon, HandItemKind.OneHandedFirearm }), "Drawing weapons into empty hands is free.");
+            Assertions.False(QuickDrawPolicy.IsFreeEquipmentChange(false, true, NoHands,
+                new[] { HandItemKind.Weapon, HandItemKind.None }), "Without Quick Draw drawing keeps its native cost.");
+            Assertions.False(QuickDrawPolicy.IsFreeEquipmentChange(true, false,
+                new[] { HandItemKind.Weapon, HandItemKind.None }, new[] { HandItemKind.Weapon, HandItemKind.None }),
+                "A set switch that puts a weapon away is not free with Quick Draw alone.");
+            Assertions.False(QuickDrawPolicy.IsFreeEquipmentChange(true, false, NoHands,
+                new[] { HandItemKind.Shield, HandItemKind.None }), "Donning a shield is not free.");
+            Assertions.False(QuickDrawPolicy.IsFreeEquipmentChange(true, true,
+                new[] { HandItemKind.Shield, HandItemKind.None }, NoHands), "Putting a shield away is not free.");
+            Assertions.False(QuickDrawPolicy.IsFreeEquipmentChange(true, true, NoHands,
+                new[] { HandItemKind.OtherItem, HandItemKind.None }), "Other retrieval is not free.");
+        }
+
+        private static void QuickDrawCycleNeedsGunTwirlingForFreeHolster()
+        {
+            // Dual pistols -> one pistol and a free hand -> reload -> dual pistols, with Quick Draw alone: putting the
+            // pistol away costs its native action; drawing it back is free.
+            Assertions.False(QuickDrawPolicy.IsFreeEquipmentChange(true, false,
+                new[] { HandItemKind.OneHandedFirearm }, new[] { HandItemKind.None }),
+                "Quick Draw alone does not make holstering a pistol free.");
+            Assertions.True(QuickDrawPolicy.IsFreeEquipmentChange(true, false,
+                new[] { HandItemKind.None }, new[] { HandItemKind.OneHandedFirearm }),
+                "Quick Draw makes drawing the pistol back free.");
+            Assertions.True(QuickDrawPolicy.IsFreeEquipmentChange(true, true,
+                new[] { HandItemKind.OneHandedFirearm }, new[] { HandItemKind.None }),
+                "Gun Twirling's free holster (with Quick Draw and grit) makes holstering a one-handed firearm free.");
+            Assertions.False(QuickDrawPolicy.IsFreeEquipmentChange(true, true,
+                new[] { HandItemKind.Weapon }, new[] { HandItemKind.None }),
+                "Gun Twirling covers one-handed firearms only.");
         }
     }
 }

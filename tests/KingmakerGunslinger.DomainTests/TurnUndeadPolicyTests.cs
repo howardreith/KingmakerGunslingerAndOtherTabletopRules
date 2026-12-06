@@ -64,9 +64,12 @@ namespace KingmakerGunslinger.DomainTests
                     (string)entry["milestone"] == "Turn Undead feat",
                     "Manifest identity drifted: " + symbol);
             }
-            Assertions.True(manifest.Skip(manifest.Length - symbols.Length)
-                    .Select(value => (string)value["symbol"]).SequenceEqual(symbols),
-                "Turn Undead identities are the exact append-only manifest tail.");
+            // Later missions append after Turn Undead; its block stays contiguous and immediately precedes them.
+            int laterAppends = SummoningCurrentSurface.DualPistolsLedgerIdentityCount;
+            Assertions.True(manifest.Skip(manifest.Length - laterAppends - symbols.Length).Take(symbols.Length)
+                    .Select(value => (string)value["symbol"]).SequenceEqual(symbols) &&
+                manifest.Skip(manifest.Length - laterAppends).All(value => (string)value["milestone"] == "Dual pistols"),
+                "Turn Undead identities are the exact append-only block before the later dual-pistols appends.");
             Assertions.Equal(11, symbols.Distinct(StringComparer.Ordinal).Count(),
                 "Source-specific child identities never share a symbol.");
         }
