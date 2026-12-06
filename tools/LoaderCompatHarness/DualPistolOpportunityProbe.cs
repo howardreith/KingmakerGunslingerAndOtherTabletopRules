@@ -54,6 +54,10 @@ namespace KmgLoaderCompatHarness
                     foreach (object w in OpportunityCase("gun-twirling-holster-and-reload", from, reflexes, twoPistols: true, cases)) yield return w;
                     foreach (object w in OpportunityCase("quick-draw-draw", from, reflexes, twoPistols: true, cases, drawOnly: true)) yield return w;
                     foreach (object w in OpportunityCase("set-switch-stows-two-pistols", from, reflexes, twoPistols: true, cases, stowBySwitch: true)) yield return w;
+                    foreach (object w in OpportunityCase("set-switch-stows-shortsword", from, reflexes, twoPistols: false, cases, stowBySwitch: true, meleeStow: true)) yield return w;
+                }
+                foreach (object w in OpportunityCase("reload-interrupted-by-incapacitating-reaction", from, false, twoPistols: false, cases, incapacitate: true)) yield return w;
+                {
                 }
             }
             finally
@@ -62,7 +66,8 @@ namespace KmgLoaderCompatHarness
             }
         }
 
-        private IEnumerable<object> OpportunityCase(string name, Vector3 from, bool reflexes, bool twoPistols, JObject cases, bool drawOnly = false, bool stowBySwitch = false)
+        private IEnumerable<object> OpportunityCase(string name, Vector3 from, bool reflexes, bool twoPistols, JObject cases, bool drawOnly = false, bool stowBySwitch = false,
+            bool meleeStow = false, bool incapacitate = false)
         {
             Game.Instance.IsPaused = true;
             string key = name + (reflexes ? "-combat-reflexes" : "-one-opportunity");
@@ -76,7 +81,8 @@ namespace KmgLoaderCompatHarness
             hostile.Body.PrimaryHand.InsertItem(sword);
             hostile.Descriptor.Stats.Dexterity.BaseValue = 18;
             if (reflexes) AddFeat(hostile, CombatReflexesFeat);
-            ItemEntityWeapon primary = Equip(actor, Firearm("Pistol"));
+            ItemEntityWeapon primary = Equip(actor, meleeStow
+                ? ResourcesLibrary.TryGetBlueprint<BlueprintItemWeapon>(NativeShortswordItem) : Firearm("Pistol"));
             ItemEntityWeapon secondary = null;
             if (twoPistols)
             {
@@ -90,8 +96,16 @@ namespace KmgLoaderCompatHarness
             }
             actor.View.HandsEquipment.UpdateAll();
             hostile.View.HandsEquipment.UpdateAll();
-            SetRounds(primary, false);
+            if (!meleeStow) SetRounds(primary, false);
             if (secondary != null) SetRounds(secondary, true);
+            if (incapacitate)
+            {
+                // The foe's attack of opportunity drops the actor: low hit points, no fixture immortality, a sure hit.
+                actor.Descriptor.State.Immortality.Release();
+                hostile.Stats.AdditionalAttackBonus.BaseValue = 100;
+                actor.Descriptor.Damage = Math.Max(0, actor.Descriptor.Stats.HitPoints.ModifiedValue - 1);
+                row["actorHitPointsLeft"] = actor.Descriptor.HPLeft;
+            }
             object ammunition = ProductStatic(Bootstrap, "BasicAmmunition");
             var powder = (BlueprintItem)Member(ammunition, "BlackPowder");
             var ball = (BlueprintItem)Member(ammunition, "LeadBall");
@@ -156,10 +170,17 @@ namespace KmgLoaderCompatHarness
                     yield return GameSeconds(4.0);
                 }
                 row["hostileAttackRolls"] = counter.Count;
-                row["primaryAfter"] = Loaded(primary);
+                row["primaryAfter"] = meleeStow ? null : Loaded(primary);
+                row["actorCanActAfter"] = actor.Descriptor.State.CanAct;
+                row["actorUnconsciousAfter"] = actor.Descriptor.State.IsUnconscious;
             }
             finally
             {
+                if (incapacitate)
+                {
+                    actor.Descriptor.Damage = 0;
+                    actor.Descriptor.State.Immortality.Retain();
+                }
                 subscription.Dispose();
                 inventory.Remove(powder, inventory.Count(powder) - powderBefore);
                 inventory.Remove(ball, inventory.Count(ball) - ballBefore);

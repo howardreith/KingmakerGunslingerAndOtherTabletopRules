@@ -7,6 +7,7 @@ using Kingmaker.Blueprints;
 using Kingmaker.Blueprints.Classes;
 using Kingmaker.Blueprints.Classes.Selection;
 using Kingmaker.Blueprints.Items;
+using Kingmaker.Blueprints.Root;
 using Kingmaker.EntitySystem.Entities;
 using Kingmaker.EntitySystem.Stats;
 using Kingmaker.Enums;
@@ -17,6 +18,7 @@ using Kingmaker.UnitLogic.Abilities.Blueprints;
 using Kingmaker.UnitLogic.ActivatableAbilities;
 using Kingmaker.UnitLogic.Class.LevelUp;
 using Kingmaker.UnitLogic.Commands;
+using Kingmaker.UnitLogic.Commands.Base;
 using Newtonsoft.Json.Linq;
 using UnityEngine;
 
@@ -148,7 +150,6 @@ namespace KmgLoaderCompatHarness
         private static void LevelWith(UnitEntityData unit, BlueprintCharacterClass characterClass, int classLevel, Pick[] picks, JObject row,
             bool multiclass = false)
         {
-            MethodInfo apply = typeof(LevelUpController).GetMethod("ApplyLevelup", Any);
             bool chargen = unit.Descriptor.Progression.CharacterLevel == 0;
             LevelUpController controller = LevelUpController.StartWithoutAssigningStaticInstance(unit.Descriptor, false, null, null,
                 chargen ? LevelUpState.CharBuildMode.CharGen : LevelUpState.CharBuildMode.LevelUp);
@@ -156,6 +157,7 @@ namespace KmgLoaderCompatHarness
             row["picks"] = taken;
             try
             {
+                if (chargen) CompleteCharGen(controller, row);
                 if (!controller.SelectClass(characterClass, false)) throw new InvalidOperationException("class refused at level " + classLevel);
                 controller.ApplyClassMechanics();
                 foreach (Pick pick in picks)
@@ -170,6 +172,26 @@ namespace KmgLoaderCompatHarness
                     taken.Add(new JObject { ["selection"] = pick.Selection, ["feature"] = pick.Feature, ["param"] = pick.Param,
                         ["selectionPresent"] = state != null, ["offered"] = offered, ["selected"] = selected });
                 }
+                row["unselectedSelectionsBeforeCompletion"] = new JArray(controller.State.Selections.Where(s => !s.Selected &&
+                    s.CanSelectAnything(controller.State, controller.Preview)).Select(s => (s.Selection as BlueprintScriptableObject)?.name));
+                // Every remaining mandatory choice is made through the native controller: attribute increases, any open
+                // feature selection (first selectable item by GUID, deterministic) and skill points.
+                while (controller.State.AttributePoints > 0 && controller.SpendAttributePoint(StatType.Dexterity)) { }
+                var automatic = new JArray();
+                row["automaticPicks"] = automatic;
+                for (int guard = 0; guard < 40; guard++)
+                {
+                    var open = controller.State.Selections.FirstOrDefault(s => !s.Selected && s.CanSelectAnything(controller.State, controller.Preview));
+                    if (open == null) break;
+                    var choice = open.Selection.ExtractSelectionItems(controller.Unit, controller.Preview)
+                        .Where(i => i.Feature != null && open.Selection.CanSelect(controller.Preview, controller.State, open, i))
+                        .OrderBy(i => i.Feature.AssetGuid + "|" + (i.Param != null && i.Param.Blueprint != null ? i.Param.Blueprint.AssetGuid : ""), StringComparer.Ordinal)
+                        .FirstOrDefault();
+                    if (choice == null || !controller.SelectFeature(open, choice)) break;
+                    automatic.Add(new JObject { ["selection"] = (open.Selection as BlueprintScriptableObject)?.name, ["feature"] = choice.Feature.name,
+                        ["param"] = choice.Param != null && choice.Param.Blueprint != null ? choice.Param.Blueprint.name : null });
+                }
+                SpendSkills(controller);
                 row["unselectedSelectionsWithChoices"] = new JArray(controller.State.Selections.Where(s => !s.Selected &&
                     s.CanSelectAnything(controller.State, controller.Preview)).Select(s => (s.Selection as BlueprintScriptableObject)?.name));
                 row["exchangeSelectionPresent"] = controller.State.Selections.Any(s =>
@@ -177,13 +199,58 @@ namespace KmgLoaderCompatHarness
                 row["exchangeSelectionCanSelectAnything"] = controller.State.Selections.Where(s =>
                     (s.Selection as BlueprintScriptableObject)?.AssetGuid == AmateurExchange)
                     .Select(s => (JToken)s.CanSelectAnything(controller.State, controller.Preview)).FirstOrDefault();
-                apply.Invoke(controller, new object[] { unit.Descriptor });
+                bool complete = controller.State.IsComplete();
+                row["nativeLevelUpComplete"] = complete;
+                if (!complete)
+                {
+                    row["incompleteBecause"] = new JObject
+                    {
+                        ["stats"] = controller.State.StatsDistribution.IsComplete(), ["race"] = controller.State.CanSelectRace,
+                        ["raceStat"] = controller.State.CanSelectRaceStat, ["alignment"] = controller.State.CanSelectAlignment,
+                        ["name"] = controller.State.CanSelectName, ["portrait"] = controller.State.CanSelectPortrait,
+                        ["gender"] = controller.State.CanSelectGender, ["voice"] = controller.State.CanSelectVoice,
+                        ["attributePoints"] = controller.State.AttributePoints, ["skills"] = controller.State.IsSkillPointsComplete()
+                    };
+                    controller.Cancel();
+                    throw new InvalidOperationException("native level-up incomplete at class level " + classLevel);
+                }
+                controller.Commit();
             }
-            finally
+            catch
             {
-                controller.Cancel();
+                if (unit.Descriptor.Progression.GetClassLevel(characterClass) < classLevel) controller.Cancel();
+                throw;
             }
             row["classLevelAfter"] = unit.Descriptor.Progression.GetClassLevel(characterClass);
+        }
+
+        private static void CompleteCharGen(LevelUpController controller, JObject row)
+        {
+            var chargen = new JObject();
+            row["chargen"] = chargen;
+            LevelUpState state = controller.State;
+            if (state.CanSelectRace)
+                chargen["race"] = controller.SelectRace(controller.Unit.Progression.Race ?? BlueprintRoot.Instance.Progression.CharacterRaces.First());
+            if (state.CanSelectRaceStat) chargen["raceStat"] = controller.SelectRaceStat(StatType.Dexterity);
+            // Point buy through the native distribution: Dexterity, Wisdom, Constitution, Strength, Intelligence, Charisma.
+            var order = new[] { StatType.Dexterity, StatType.Wisdom, StatType.Constitution, StatType.Strength, StatType.Intelligence, StatType.Charisma };
+            for (int guard = 0; guard < 200 && !state.StatsDistribution.IsComplete(); guard++)
+                if (!order.Any(stat => controller.AddStatPoint(stat))) break;
+            chargen["statsComplete"] = state.StatsDistribution.IsComplete();
+            if (state.CanSelectAlignment) chargen["alignment"] = controller.SelectAlignment(Alignment.TrueNeutral);
+            if (state.CanSelectGender) chargen["gender"] = controller.SelectGender(Gender.Male);
+            if (state.CanSelectName) chargen["name"] = controller.SelectName("Probe Gunslinger");
+            if (state.CanSelectPortrait) chargen["portrait"] = controller.SelectPortrait(BlueprintRoot.Instance.CharGen.Portraits.First());
+            if (state.CanSelectVoice) chargen["voice"] = controller.SelectVoice(BlueprintRoot.Instance.CharGen.MaleVoices.First());
+        }
+
+        private static void SpendSkills(LevelUpController controller)
+        {
+            var skills = new[] { StatType.SkillPerception, StatType.SkillMobility, StatType.SkillAthletics, StatType.SkillKnowledgeWorld,
+                StatType.SkillPersuasion, StatType.SkillStealth, StatType.SkillThievery, StatType.SkillLoreNature, StatType.SkillUseMagicDevice,
+                StatType.SkillKnowledgeArcana, StatType.SkillLoreReligion };
+            for (int guard = 0; guard < 400 && !controller.State.IsSkillPointsComplete(); guard++)
+                if (!skills.Any(skill => controller.SpendSkillPoint(skill))) break;
         }
 
         private static void OfferCheck(UnitEntityData unit, BlueprintCharacterClass characterClass, string selectionGuid, string[] features, JObject row)
@@ -219,48 +286,74 @@ namespace KmgLoaderCompatHarness
             target.Descriptor.State.AddCondition(UnitCondition.CantMove);
             target.Descriptor.Stats.HitPoints.AddModifier(5000, (GameLogicComponent)null, ModifierDescriptor.None);
             actor.IsBrainActive = false;
-            actor.Stats.AdditionalAttackBonus.BaseValue = 100;
             observer.Shooters.Add(actor);
+            row["fixture"] = "the normally built Gunslinger 8; target: hostile fixture with a hit-point buffer; no attack bonus added, no cooldown bypass";
             ItemEntityWeapon primary = Equip(actor, Firearm("Pistol"));
             var secondary = new ItemEntityWeapon(Firearm("Pistol"));
             actor.Body.SecondaryHand.InsertItem(secondary);
             actor.View.HandsEquipment.UpdateAll();
             actor.View.HandsEquipment.ForceSwitch(true);
+            SetRounds(primary, false);
+            SetRounds(secondary, false);
             object ammunition = ProductStatic(Bootstrap, "BasicAmmunition");
             var paper = (BlueprintItem)Member(ammunition, "PaperCartridge");
             var inventory = Game.Instance.Player.Inventory;
             int paperBefore = inventory.Count(paper);
             inventory.Add(paper, 6);
+            Type orders = Product("KingmakerGunslinger.Firing.NativeFirearmAttackOrder");
             try
             {
+                // Granted controls only: the paper cartridge mode toggle (if the build has it), Reload Firearm for each
+                // pistol (Use Off-Hand Pistol selects the second), and Reload Firearm set as the auto-use ability.
                 object mode = ProductStatic(Bootstrap, "PaperCartridgeMode");
                 var toggleBlueprint = (BlueprintActivatableAbility)Member(mode, "Ability");
-                var toggle = (ActivatableAbility)(actor.Descriptor.ActivatableAbilities.RawFacts.FirstOrDefault(a => a.Blueprint == toggleBlueprint)
-                    ?? actor.Descriptor.AddFact(toggleBlueprint));
-                toggle.IsOn = true;
-                var reload = actor.Descriptor.Abilities.GetAbility((BlueprintAbility)ProductStatic(Bootstrap, "ReloadTestMusketAbility"));
-                actor.AutoUseAbility = reload == null ? null : new AbilityData(reload);
-                actor.Descriptor.Resources.Restore(Blueprint<BlueprintAbilityResource>("grit"), 100);
-                SetRounds(primary, true);
-                SetRounds(secondary, true);
+                var paperToggle = actor.Descriptor.ActivatableAbilities.RawFacts.OfType<ActivatableAbility>().FirstOrDefault(a => a.Blueprint == toggleBlueprint);
+                row["paperModeGranted"] = paperToggle != null;
+                if (paperToggle != null) paperToggle.IsOn = true;
+                var reloadBlueprint = (BlueprintAbility)ProductStatic(Bootstrap, "ReloadTestMusketAbility");
+                var reload = actor.Descriptor.Abilities.GetAbility(reloadBlueprint);
+                row["reloadGranted"] = reload != null;
                 row["gritBefore"] = GritOf(actor);
                 row["paperBefore"] = inventory.Count(paper);
-                yield return GameSeconds(0.3);
+                yield return GameSeconds(0.4);
+                var selection = (BlueprintActivatableAbility)ProductStatic("KingmakerGunslinger.Actions.DualPistolSelection", "Ability");
+                var offHand = actor.Descriptor.ActivatableAbilities.RawFacts.OfType<ActivatableAbility>().FirstOrDefault(a => a.Blueprint == selection);
+                row["offHandToggleGranted"] = offHand != null;
+                var loads = new JArray();
+                row["loadingWithGrantedReload"] = loads;
+                foreach (bool off in new[] { false, true })
+                {
+                    if (offHand != null) offHand.IsOn = off;
+                    yield return GameSeconds(0.3);
+                    var load = new JObject { ["offHandToggle"] = off };
+                    loads.Add(load);
+                    UnitUseAbility use = Use(actor, reloadBlueprint, actor, load);
+                    double t0 = Now();
+                    yield return Until("built reload", () => (use.IsFinished && use.ExecutionProcess != null && use.ExecutionProcess.IsEnded) || Now() > t0 + 12, 30);
+                    load["result"] = Used(use);
+                    load["after"] = new JObject { ["primary"] = Loaded(primary), ["secondary"] = Loaded(secondary) };
+                }
+                if (offHand != null) offHand.IsOn = false;
+                actor.AutoUseAbility = reload == null ? null : new AbilityData(reload);
+                row["paperBeforeAttack"] = inventory.Count(paper);
+                yield return GameSeconds(6.5);
+                Fight(actor, target);
+                yield return GameSeconds(0.5);
                 int before = observer.Shots.Count;
-                QueueNatural(19);
-                actor.CombatState.Cooldown.StandardAction = 0f;
-                actor.CombatState.Cooldown.MoveAction = 0f;
-                var command = new UnitAttack(target);
-                command.IgnoreCooldown(null);
-                actor.Commands.Run(command);
+                var command = (UnitCommand)orders.GetMethod("CreateAttack", Any).Invoke(null, new object[] { actor, target });
+                object invocation = orders.GetMethod("BeginInput", Any).Invoke(null, null);
+                orders.GetMethod("Submit", Any).Invoke(null, new object[] { actor.Commands, command, invocation });
+                orders.GetMethod("CompleteInput", Any).Invoke(null, new[] { invocation });
+                orders.GetMethod("EndInput", Any).Invoke(null, new[] { invocation });
+                row["orderSubmitted"] = actor.Commands.Raw.Contains(command) || actor.Commands.Queue.Contains(command) || command.IsFinished;
                 double started = Now();
-                yield return Until("the built gunslinger's full attack", () => command.IsFinished || Now() > started + 12d, 60);
-                CancelNatural();
+                yield return Until("the built gunslinger's player attack", () => command.IsFinished || Now() > started + 12d, 60);
                 row["commandResult"] = command.Result.ToString();
-                row["plannedAttacks"] = new JArray(command.AllAttacks.Select(a => Hand(actor, a.Weapon)));
+                row["plannedAttacks"] = new JArray(((UnitAttack)command).AllAttacks.Select(a => Hand(actor, a.Weapon)));
                 row["attackRolls"] = new JArray(observer.Shots.Skip(before).Select(s => new JObject
                 {
-                    ["hand"] = Hand(actor, s.Key.Weapon), ["attackBonusWithoutAdditional100"] = s.Key.AttackBonus - 100
+                    ["hand"] = Hand(actor, s.Key.Weapon), ["attackBonus"] = s.Key.AttackBonus, ["natural"] = s.Key.Roll.ToString(),
+                    ["result"] = s.Key.Result.ToString()
                 }));
                 row["paperAfter"] = inventory.Count(paper);
                 row["gritAfter"] = GritOf(actor);
@@ -268,8 +361,7 @@ namespace KmgLoaderCompatHarness
             }
             finally
             {
-                CancelNatural();
-                inventory.Remove(paper, inventory.Count(paper) - paperBefore);
+                inventory.Remove(paper, Math.Max(0, inventory.Count(paper) - paperBefore));
                 row["paperRestored"] = inventory.Count(paper) == paperBefore;
             }
             ReleaseWitness(actor, target);
