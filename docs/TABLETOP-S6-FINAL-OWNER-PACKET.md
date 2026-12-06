@@ -26,7 +26,7 @@ no publication, no new package, no live deployment.
 |---|---|
 | Released bytes qualified | `v0.0.203` → `a2f332b9e11af7ae9b951cf4cf11ac13a15be31d`; `KingmakerGunslinger-0.0.203-tabletop-followup-s5.zip` SHA-256 `159de9a0152828db0dfbf0b8adbba410116afa927e982b4df674c6d1ba4372bd`; DLL `5a393c764300a6100f36ef09b4224817435355c2dd24dc87f78449616176d32d`, MVID `36e3b5f3-3125-478b-8169-4ddba686b227` |
 | Later master commits | None (`origin/master` = tag commit throughout) |
-| PR 1, qualification | [#264](https://github.com/howardreith/KingmakerGunslingerAndOtherTabletopRules/pull/264), branch `codex/tabletop-followup-s6-qualification`, head `be31ab445300be288cff5ba24b01e4e6579c6e4a` |
+| PR 1, qualification | [#264](https://github.com/howardreith/KingmakerGunslingerAndOtherTabletopRules/pull/264), branch `codex/tabletop-followup-s6-qualification`, head `a7b69a13547db2a5f9c427042f71bc61f284273b` |
 | PR 2, closeout (stacked on PR 1) | PR2_LINK, branch `codex/tabletop-followup-s6-closeout`, head PR2_HEAD |
 | Final composition verified | PR2_HEAD (PR 2 contains PR 1 by merge) |
 
@@ -89,7 +89,9 @@ original development-build attribution.
    - Review withdrew the first round's Q3–Q6 verdicts.
    - The second round's cost pass was withdrawn when one baseline launch turned out to have run zoomed in.
      The host is driven over remote desktop, and the native camera applied live mouse-wheel zoom.
-   - Each correction is to the harness, the analyzer or the procedure, committed before the results it judges.
+   - Each correction is to the harness, the analyzer or the procedure. Through the third round, each was
+     committed before the results it judges. After the results, the final review prompted analyzer hardening
+     that can only add refusals. Re-run on the retained inputs, it gave the same `pass` (qualification section 7.11).
    - The voided values were seen before the third-round rules were set. They were not used to choose any
      threshold (section 7.8).
 7. **Repository seal after merge.** Merging PR 1 adds files under `scripts/`, so master's v0.0.203
