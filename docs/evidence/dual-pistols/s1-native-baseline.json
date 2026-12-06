@@ -1,0 +1,804 @@
+{
+ "schema": "kmg.dual-pistols.sprint1-baseline.v1",
+ "boundary": "Observation harness on the verified historical release v0.0.203 package (product source identical to v0.0.204). Development-only; not proof of production mechanics. Raw evidence stays machine-local; digests below bind these extracts to it.",
+ "candidate": {
+  "package": "KingmakerGunslinger-0.0.203-tabletop-followup-s5.zip",
+  "packageSha256": "159de9a0152828db0dfbf0b8adbba410116afa927e982b4df674c6d1ba4372bd",
+  "admission": "-HistoricalReleaseControl -HistoricalReleaseVersion 0.0.203"
+ },
+ "environment": {
+  "game": "Pathfinder: Kingmaker 2.1.7b (authorized loader-compat game copy)",
+  "loaderProfile": "umm-0.31.1",
+  "fixture": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+  "ownerMods": []
+ },
+ "sessions": {
+  "20261206T175510Z-umm-0.31.1-dual-pistols-projectile-baseline": {
+   "harnessResultSha256": "d2c76a75233996975d5fa0f73d43a0230554e8d415042d89cedab08425e74fee",
+   "sessionSummarySha256": "dedbfeef5397848b47a43af2cc2aced9ae842a2c1b3edf2da69f4fd6e54e1efc",
+   "harnessStatus": "failed",
+   "harnessFailure": "kmgDeedLifecycle[dual-pistols-projectile-baseline](dualPistolProjectileBaseline): timed out waiting for the requested game screenshots to be written; screenshots were not written: C:\\Dev\\KingmakerGunslingerLab\\runtime-evidence\\loader-compat\\20261206T175510Z-umm-0.31.1-dual-pistols-projectile-baseline\\01-dual-pistols-projectile-baseline\\harness\\dual-pistols-projectile-baseline-dual-full-launch1-flight-2.png, C:\\Dev\\KingmakerGunslingerLab\\runtime-evidence\\loader-compat\\20261206T175510Z-umm-0.31.1-dual-pistols-projectile-baseline\\01-dual-pistols-projectile-baseline\\harness\\dual-pistols-projectile-baseline-dual-single-launch0-flight-3.png",
+   "sessionVerdict": "FAIL",
+   "findings": [
+    "timed out waiting for the requested game screenshots to be written",
+    "screenshots were not written: C:\\Dev\\KingmakerGunslingerLab\\runtime-evidence\\loader-compat\\20261206T175510Z-umm-0.31.1-dual-pistols-projectile-baseline\\01-dual-pistols-projectile-baseline\\harness\\dual-pistols-projectile-baseline-dual-full-launch1-flight-2.png, C:\\Dev\\KingmakerGunslingerLab\\runtime-evidence\\loader-compat\\20261206T175510Z-umm-0.31.1-dual-pistols-projectile-baseline\\01-dual-pistols-projectile-baseline\\harness\\dual-pistols-projectile-baseline-dual-single-launch0-flight-3.png"
+   ],
+   "observations": {
+    "dual-pistols-full-attack": {
+     "primary": {
+      "blueprint": "KMG_EarlyPistol_Item",
+      "guid": "a303d71d244640959827e9464df5a867",
+      "weaponType": "KMG_EarlyPistol_WeaponType",
+      "category": "LightCrossbow",
+      "isLight": false,
+      "isTwoHanded": false,
+      "animationStyle": "PiercingOneHanded"
+     },
+     "secondary": {
+      "blueprint": "KMG_DuelistsRebuttal_Item",
+      "guid": "bae89c3abc3240578a6bff69044d2c1b",
+      "weaponType": "KMG_EarlyPistol_WeaponType",
+      "category": "LightCrossbow",
+      "isLight": false,
+      "isTwoHanded": false,
+      "animationStyle": "PiercingOneHanded"
+     },
+     "camera": {
+      "name": "MainCamera",
+      "fov": 22.0,
+      "eulerDegrees": [
+       42.9882622,
+       225.0,
+       -3.50149458e-06
+      ],
+      "note": "the fixture's native gameplay camera rotation and zoom; only its position is scrolled to the lane"
+     },
+     "loadedBefore": {
+      "primary": {
+       "loadedRounds": 1,
+       "condition": "Normal"
+      },
+      "secondary": {
+       "loadedRounds": 1,
+       "condition": "Normal"
+      }
+     },
+     "loadedAfter": {
+      "primary": {
+       "loadedRounds": 0,
+       "condition": "Normal"
+      },
+      "secondary": {
+       "loadedRounds": 0,
+       "condition": "Normal"
+      }
+     },
+     "commandResult": "Success",
+     "attackRolls": [
+      {
+       "weapon": "KMG_EarlyPistol_Item",
+       "hand": "primary",
+       "isFullAttack": true,
+       "attackNumber": 0,
+       "attackBonusWithoutAdditional100": -1,
+       "result": "Hit",
+       "projectileLaunched": true
+      },
+      {
+       "weapon": "KMG_DuelistsRebuttal_Item",
+       "hand": "secondary",
+       "isFullAttack": true,
+       "attackNumber": 1,
+       "attackBonusWithoutAdditional100": -3,
+       "result": "Hit",
+       "projectileLaunched": true
+      }
+     ],
+     "launches": [
+      {
+       "owningRollHand": "primary",
+       "owningRollWeapon": "KMG_EarlyPistol_Item",
+       "sourceBone": "Locator_PalmFX_Left",
+       "projectileGuid": "adcd3d85c18b4db694420cb443c4da99",
+       "primaryMuzzleToLaunchMeters": 1.838,
+       "offHandMuzzleToLaunchMeters": 0.276,
+       "primaryModel": "Pistol(Clone)",
+       "offHandModel": "PistolDuelist(Clone)"
+      },
+      {
+       "owningRollHand": "secondary",
+       "owningRollWeapon": "KMG_DuelistsRebuttal_Item",
+       "sourceBone": "Locator_PalmFX_Left",
+       "projectileGuid": "adcd3d85c18b4db694420cb443c4da99",
+       "primaryMuzzleToLaunchMeters": 1.832,
+       "offHandMuzzleToLaunchMeters": 0.276,
+       "primaryModel": "Pistol(Clone)",
+       "offHandModel": "PistolDuelist(Clone)"
+      }
+     ],
+     "flightRenderers": [
+      {
+       "launch": 0,
+       "sinceLaunchFrames": 0,
+       "displacedMeters": 0.0,
+       "renderers": [
+        [
+         "Arrow",
+         true,
+         true
+        ],
+        [
+         "Trail",
+         true,
+         true
+        ]
+       ]
+      },
+      {
+       "launch": 0,
+       "sinceLaunchFrames": 1,
+       "displacedMeters": 0.0,
+       "renderers": [
+        [
+         "Arrow",
+         true,
+         true
+        ],
+        [
+         "Trail",
+         true,
+         true
+        ]
+       ]
+      },
+      {
+       "launch": 0,
+       "sinceLaunchFrames": 2,
+       "displacedMeters": 0.921,
+       "renderers": [
+        [
+         "Arrow",
+         true,
+         true
+        ],
+        [
+         "Trail",
+         true,
+         true
+        ]
+       ]
+      },
+      {
+       "launch": 0,
+       "sinceLaunchFrames": 3,
+       "displacedMeters": 1.841,
+       "renderers": [
+        [
+         "Arrow",
+         true,
+         true
+        ],
+        [
+         "Trail",
+         true,
+         true
+        ]
+       ]
+      },
+      {
+       "launch": 0,
+       "sinceLaunchFrames": 4,
+       "displacedMeters": 2.761,
+       "renderers": [
+        [
+         "Arrow",
+         true,
+         true
+        ],
+        [
+         "Trail",
+         true,
+         true
+        ]
+       ]
+      },
+      {
+       "launch": 0,
+       "sinceLaunchFrames": 5,
+       "displacedMeters": 3.681,
+       "renderers": [
+        [
+         "Arrow",
+         true,
+         true
+        ],
+        [
+         "Trail",
+         true,
+         true
+        ]
+       ]
+      },
+      {
+       "launch": 0,
+       "sinceLaunchFrames": 6,
+       "displacedMeters": 4.6,
+       "renderers": [
+        [
+         "Arrow",
+         true,
+         true
+        ],
+        [
+         "Trail",
+         true,
+         true
+        ]
+       ]
+      },
+      {
+       "launch": 1,
+       "sinceLaunchFrames": 0,
+       "displacedMeters": 0.0,
+       "renderers": [
+        [
+         "Arrow",
+         true,
+         true
+        ],
+        [
+         "Trail",
+         true,
+         true
+        ]
+       ]
+      },
+      {
+       "launch": 1,
+       "sinceLaunchFrames": 1,
+       "displacedMeters": 0.0,
+       "renderers": [
+        [
+         "Arrow",
+         true,
+         true
+        ],
+        [
+         "Trail",
+         true,
+         true
+        ]
+       ]
+      },
+      {
+       "launch": 1,
+       "sinceLaunchFrames": 2,
+       "displacedMeters": 0.892,
+       "renderers": [
+        [
+         "Arrow",
+         true,
+         true
+        ],
+        [
+         "Trail",
+         true,
+         true
+        ]
+       ]
+      },
+      {
+       "launch": 1,
+       "sinceLaunchFrames": 3,
+       "displacedMeters": 1.812,
+       "renderers": [
+        [
+         "Arrow",
+         true,
+         true
+        ],
+        [
+         "Trail",
+         true,
+         true
+        ]
+       ]
+      },
+      {
+       "launch": 1,
+       "sinceLaunchFrames": 4,
+       "displacedMeters": 2.733,
+       "renderers": [
+        [
+         "Arrow",
+         true,
+         true
+        ],
+        [
+         "Trail",
+         true,
+         true
+        ]
+       ]
+      },
+      {
+       "launch": 1,
+       "sinceLaunchFrames": 5,
+       "displacedMeters": 3.652,
+       "renderers": [
+        [
+         "Arrow",
+         true,
+         true
+        ],
+        [
+         "Trail",
+         true,
+         true
+        ]
+       ]
+      },
+      {
+       "launch": 1,
+       "sinceLaunchFrames": 6,
+       "displacedMeters": 3.942,
+       "renderers": [
+        [
+         "Arrow",
+         true,
+         true
+        ],
+        [
+         "Trail",
+         true,
+         true
+        ]
+       ]
+      }
+     ]
+    },
+    "dual-pistols-single-attack": {
+     "primary": {
+      "blueprint": "KMG_EarlyPistol_Item",
+      "guid": "a303d71d244640959827e9464df5a867",
+      "weaponType": "KMG_EarlyPistol_WeaponType",
+      "category": "LightCrossbow",
+      "isLight": false,
+      "isTwoHanded": false,
+      "animationStyle": "PiercingOneHanded"
+     },
+     "secondary": {
+      "blueprint": "KMG_DuelistsRebuttal_Item",
+      "guid": "bae89c3abc3240578a6bff69044d2c1b",
+      "weaponType": "KMG_EarlyPistol_WeaponType",
+      "category": "LightCrossbow",
+      "isLight": false,
+      "isTwoHanded": false,
+      "animationStyle": "PiercingOneHanded"
+     },
+     "camera": {
+      "name": "MainCamera",
+      "fov": 22.0,
+      "eulerDegrees": [
+       42.98826,
+       225.0,
+       -2.33433e-06
+      ],
+      "note": "the fixture's native gameplay camera rotation and zoom; only its position is scrolled to the lane"
+     },
+     "loadedBefore": {
+      "primary": {
+       "loadedRounds": 1,
+       "condition": "Normal"
+      },
+      "secondary": {
+       "loadedRounds": 1,
+       "condition": "Normal"
+      }
+     },
+     "loadedAfter": {
+      "primary": {
+       "loadedRounds": 0,
+       "condition": "Normal"
+      },
+      "secondary": {
+       "loadedRounds": 1,
+       "condition": "Normal"
+      }
+     },
+     "commandResult": "Success",
+     "attackRolls": [
+      {
+       "weapon": "KMG_EarlyPistol_Item",
+       "hand": "primary",
+       "isFullAttack": false,
+       "attackNumber": 0,
+       "attackBonusWithoutAdditional100": 5,
+       "result": "Hit",
+       "projectileLaunched": true
+      }
+     ],
+     "launches": [
+      {
+       "owningRollHand": "primary",
+       "owningRollWeapon": "KMG_EarlyPistol_Item",
+       "sourceBone": "Locator_PalmFX_Left",
+       "projectileGuid": "adcd3d85c18b4db694420cb443c4da99",
+       "primaryMuzzleToLaunchMeters": 1.656,
+       "offHandMuzzleToLaunchMeters": 0.276,
+       "primaryModel": "Pistol(Clone)",
+       "offHandModel": "PistolDuelist(Clone)"
+      }
+     ],
+     "flightRenderers": [
+      {
+       "launch": 0,
+       "sinceLaunchFrames": 0,
+       "displacedMeters": 0.0,
+       "renderers": [
+        [
+         "Arrow",
+         true,
+         true
+        ],
+        [
+         "Trail",
+         true,
+         true
+        ]
+       ]
+      },
+      {
+       "launch": 0,
+       "sinceLaunchFrames": 1,
+       "displacedMeters": 0.0,
+       "renderers": [
+        [
+         "Arrow",
+         true,
+         true
+        ],
+        [
+         "Trail",
+         true,
+         true
+        ]
+       ]
+      },
+      {
+       "launch": 0,
+       "sinceLaunchFrames": 2,
+       "displacedMeters": 0.921,
+       "renderers": [
+        [
+         "Arrow",
+         true,
+         true
+        ],
+        [
+         "Trail",
+         true,
+         true
+        ]
+       ]
+      },
+      {
+       "launch": 0,
+       "sinceLaunchFrames": 3,
+       "displacedMeters": 1.842,
+       "renderers": [
+        [
+         "Arrow",
+         true,
+         true
+        ],
+        [
+         "Trail",
+         true,
+         true
+        ]
+       ]
+      },
+      {
+       "launch": 0,
+       "sinceLaunchFrames": 4,
+       "displacedMeters": 2.762,
+       "renderers": [
+        [
+         "Arrow",
+         true,
+         true
+        ],
+        [
+         "Trail",
+         true,
+         true
+        ]
+       ]
+      },
+      {
+       "launch": 0,
+       "sinceLaunchFrames": 5,
+       "displacedMeters": 3.682,
+       "renderers": [
+        [
+         "Arrow",
+         true,
+         true
+        ],
+        [
+         "Trail",
+         true,
+         true
+        ]
+       ]
+      },
+      {
+       "launch": 0,
+       "sinceLaunchFrames": 6,
+       "displacedMeters": 4.001,
+       "renderers": [
+        [
+         "Arrow",
+         true,
+         true
+        ],
+        [
+         "Trail",
+         true,
+         true
+        ]
+       ]
+      }
+     ]
+    },
+    "native-crossbow-control": {
+     "launches": [
+      {
+       "frame": 4178,
+       "projectileGuid": "0f083f2598b3e6441992ebadbc0325aa",
+       "sourceBone": "Locator_PalmFX_Left",
+       "nativeLaunchWorld": [
+        37.11637,
+        3.00557518,
+        -2.02434182
+       ],
+       "nativeLaunchPixels": [
+        1039.93042,
+        540.3375,
+        37.1336
+       ],
+       "weaponModel": "TH_CrossbowLightArmy_Normal(Clone)",
+       "muzzleWorld": null,
+       "muzzlePixels": null,
+       "muzzleToLaunchMeters": null,
+       "viewPresent": true
+      }
+     ]
+    }
+   }
+  },
+  "20261206T180456Z-umm-0.31.1-dual-pistols-style-survey": {
+   "harnessResultSha256": "48c61aae72d9a7744fbff41ea0c7f155d687cb36518ee823d29f05e4e9f0589d",
+   "sessionSummarySha256": "e7206d2d30ebece2d4e5afaa74c2fcef83f14077faa4a482441e1b03eb54d78f",
+   "harnessStatus": "passed",
+   "harnessFailure": null,
+   "sessionVerdict": "PASS",
+   "findings": [],
+   "styles": {
+    "profile-PiercingOneHanded": {
+     "commandResult": "Success",
+     "rollAtCapture": [
+      {
+       "hand": "primary",
+       "captureIndex": 8,
+       "frame": 4385
+      },
+      {
+       "hand": "secondary",
+       "captureIndex": 28,
+       "frame": 4445
+      }
+     ]
+    },
+    "profile-Fencing": {
+     "commandResult": "Success",
+     "rollAtCapture": [
+      {
+       "hand": "primary",
+       "captureIndex": 7,
+       "frame": 4564
+      },
+      {
+       "hand": "secondary",
+       "captureIndex": 26,
+       "frame": 4621
+      }
+     ]
+    },
+    "profile-Dagger": {
+     "commandResult": "Interrupt",
+     "rollAtCapture": [
+      {
+       "hand": "primary",
+       "captureIndex": 9,
+       "frame": 4742
+      },
+      {
+       "hand": "secondary",
+       "captureIndex": 29,
+       "frame": 4803
+      }
+     ]
+    },
+    "profile-ThrownStraight": {
+     "commandResult": "Interrupt",
+     "rollAtCapture": [
+      {
+       "hand": "primary",
+       "captureIndex": 17,
+       "frame": 4947
+      },
+      {
+       "hand": "secondary",
+       "captureIndex": 36,
+       "frame": 5004
+      }
+     ]
+    },
+    "profile-ThrownArc": {
+     "commandResult": "Interrupt",
+     "rollAtCapture": [
+      {
+       "hand": "primary",
+       "captureIndex": 12,
+       "frame": 5120
+      },
+      {
+       "hand": "secondary",
+       "captureIndex": 30,
+       "frame": 5176
+      }
+     ]
+    },
+    "profile-Sling": {
+     "commandResult": "Success",
+     "rollAtCapture": [
+      {
+       "hand": "primary",
+       "captureIndex": 11,
+       "frame": 5303
+      },
+      {
+       "hand": "secondary",
+       "captureIndex": 22,
+       "frame": 5337
+      }
+     ]
+    },
+    "profile-Crossbow": {
+     "commandResult": "Success",
+     "rollAtCapture": [
+      {
+       "hand": "primary",
+       "captureIndex": 10,
+       "frame": 5434
+      },
+      {
+       "hand": "secondary",
+       "captureIndex": 21,
+       "frame": 5468
+      }
+     ]
+    },
+    "front-PiercingOneHanded": {
+     "commandResult": "Success",
+     "rollAtCapture": [
+      {
+       "hand": "primary",
+       "captureIndex": 8,
+       "frame": 5557
+      },
+      {
+       "hand": "secondary",
+       "captureIndex": 27,
+       "frame": 5616
+      }
+     ]
+    },
+    "front-Fencing": {
+     "commandResult": "Success",
+     "rollAtCapture": [
+      {
+       "hand": "primary",
+       "captureIndex": 9,
+       "frame": 5737
+      },
+      {
+       "hand": "secondary",
+       "captureIndex": 28,
+       "frame": 5794
+      }
+     ]
+    },
+    "front-Dagger": {
+     "commandResult": "Interrupt",
+     "rollAtCapture": [
+      {
+       "hand": "primary",
+       "captureIndex": 9,
+       "frame": 5916
+      },
+      {
+       "hand": "secondary",
+       "captureIndex": 30,
+       "frame": 5977
+      }
+     ]
+    },
+    "front-ThrownStraight": {
+     "commandResult": "Interrupt",
+     "rollAtCapture": [
+      {
+       "hand": "primary",
+       "captureIndex": 16,
+       "frame": 6114
+      },
+      {
+       "hand": "secondary",
+       "captureIndex": 36,
+       "frame": 6172
+      }
+     ]
+    },
+    "front-ThrownArc": {
+     "commandResult": "Interrupt",
+     "rollAtCapture": [
+      {
+       "hand": "primary",
+       "captureIndex": 12,
+       "frame": 6287
+      },
+      {
+       "hand": "secondary",
+       "captureIndex": 31,
+       "frame": 6344
+      }
+     ]
+    },
+    "front-Sling": {
+     "commandResult": "Success",
+     "rollAtCapture": [
+      {
+       "hand": "primary",
+       "captureIndex": 11,
+       "frame": 6475
+      },
+      {
+       "hand": "secondary",
+       "captureIndex": 23,
+       "frame": 6510
+      }
+     ]
+    },
+    "front-Crossbow": {
+     "commandResult": "Success",
+     "rollAtCapture": [
+      {
+       "hand": "primary",
+       "captureIndex": 11,
+       "frame": 6609
+      },
+      {
+       "hand": "secondary",
+       "captureIndex": 22,
+       "frame": 6644
+      }
+     ]
+    }
+   },
+   "missingClipErrorsInPlayerLog": 0
+  }
+ },
+ "harnessSource": "tools/LoaderCompatHarness/DualPistolProjectileProbe.cs and DualPistolStyleSurveyProbe.cs at the commit that adds this receipt; DLL built with Build-LoaderCompatHarness.ps1 against the game copy Managed folder."
+}
