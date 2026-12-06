@@ -1,3 +1,9 @@
+## 0.0.204 - Tabletop project closeout
+
+- No gameplay, presentation or blueprint change: the shipped source is identical to v0.0.203 apart from the version number.
+- Records the Sprint 6 qualification of v0.0.203 and the closeout of the Tabletop remediation register (84 records: 72 closed for their stated scope, 12 carried forward).
+- All 7,946 released blueprint identities are preserved. See [release notes](docs/RELEASE-NOTES-0.0.204.md).
+
 ## 0.0.203 - Salamander tail movement and Babau readability
 
 - The summoned Salamander's tail now trails along its path as a serpentine coil and folds aside on reversals and sharp corners. The attack's brief below-ground whip and long-strike dip are documented and accepted.
