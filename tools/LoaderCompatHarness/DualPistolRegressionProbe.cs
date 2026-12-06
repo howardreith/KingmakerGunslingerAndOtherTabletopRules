@@ -16,12 +16,11 @@ namespace KmgLoaderCompatHarness
 {
     /// <summary>
     /// Focused regression on the shared paths the dual-pistol work changed: a single pistol (empty off hand), a musket,
-    /// a native shortbow (its arrow keeps its renderers) and melee two-weapon fighting with two native shortswords
+    /// a native light crossbow (its bolt keeps its renderers) and melee two-weapon fighting with two native shortswords
     /// (native penalties, untouched by the dual-pistol filter). Records rolls, bonuses, rounds and projectile renderers.
     /// </summary>
     internal sealed partial class DeedLifecycleProbe
     {
-        private const string NativeShortbowItem = "6d40d84e239bdf345b349ff52e3c00a9";
 
         private IEnumerator<object> DualPistolRegression()
         {
@@ -34,7 +33,7 @@ namespace KmgLoaderCompatHarness
             {
                 foreach (object w in RegressionShot("single-pistol", Firearm("Pistol"), null, true, from, to, rows)) yield return w;
                 foreach (object w in RegressionShot("musket", Firearm("Musket"), null, true, from, to, rows)) yield return w;
-                foreach (object w in RegressionShot("native-shortbow", ResourcesLibrary.TryGetBlueprint<BlueprintItemWeapon>(NativeShortbowItem), null, false, from, to, rows)) yield return w;
+                foreach (object w in RegressionShot("native-light-crossbow", ResourcesLibrary.TryGetBlueprint<BlueprintItemWeapon>(NativeLightCrossbowGuid), null, false, from, to, rows)) yield return w;
                 var sword = ResourcesLibrary.TryGetBlueprint<BlueprintItemWeapon>(NativeShortswordItem);
                 foreach (object w in RegressionShot("melee-two-shortswords", sword, sword, false, from, from + (to - from).normalized * 1.3f, rows)) yield return w;
             }

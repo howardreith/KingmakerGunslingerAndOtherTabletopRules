@@ -1,6 +1,6 @@
 {
   "name": "dual-pistols-lifecycle",
-  "description": "Two-pistol independence and lifecycle in native full attacks: Broken/healthy, Wrecked/healthy, misfire on the first shot, target death, stunned actor, cancellation and an off-hand pistol removed mid-sequence. Focused regression: single pistol, musket, native shortbow, melee two-weapon fighting.",
+  "description": "Two-pistol independence and lifecycle in native full attacks: Broken/healthy, Wrecked/healthy, misfire on the first shot, target death, stunned actor, cancellation and an off-hand pistol removed mid-sequence. Focused regression: single pistol, musket, native light crossbow, melee two-weapon fighting.",
   "ownerMods": [],
   "fixtureSaves": [
     "KMCS_AFTER_NORMAL_012_MODONLY.zks"
