@@ -27,8 +27,8 @@ no publication, no new package, no live deployment.
 | Released bytes qualified | `v0.0.203` → `a2f332b9e11af7ae9b951cf4cf11ac13a15be31d`; `KingmakerGunslinger-0.0.203-tabletop-followup-s5.zip` SHA-256 `159de9a0152828db0dfbf0b8adbba410116afa927e982b4df674c6d1ba4372bd`; DLL `5a393c764300a6100f36ef09b4224817435355c2dd24dc87f78449616176d32d`, MVID `36e3b5f3-3125-478b-8169-4ddba686b227` |
 | Later master commits | None (`origin/master` = tag commit throughout) |
 | PR 1, qualification | [#264](https://github.com/howardreith/KingmakerGunslingerAndOtherTabletopRules/pull/264), branch `codex/tabletop-followup-s6-qualification`, head `fbe448711a7f9a0345bdda5b93eae59e36d7a05d` |
-| PR 2, closeout (stacked on PR 1) | PR2_LINK, branch `codex/tabletop-followup-s6-closeout`, head PR2_HEAD |
-| Final composition verified | PR2_HEAD (PR 2 contains PR 1 by merge) |
+| PR 2, closeout (stacked on PR 1) | [#265](https://github.com/howardreith/KingmakerGunslingerAndOtherTabletopRules/pull/265), branch `codex/tabletop-followup-s6-closeout`. Its head is the commit that adds this filled packet: the verified composition below plus record text only |
+| Final composition verified | `9985472ec02d7185d790d4e32220745a74c7b600` (PR 2 contains PR 1 `fbe448711` by merge). Every later PR 2 commit changes only this packet |
 
 Neither PR changes product source. PR 1 adds:
 
@@ -49,9 +49,9 @@ PR 2 adds the closeout audit, register dispositions, a known-issues entry and th
 | Q4 Q3 beside providers (UMM 0.33.0, Harmony 2.3.6 + CotW, CraftMagicItems, Bugfixes, RacesUnleashed) | Pass; `expectMods` passed for all six, no mod load error |
 | Q5 moving eight-Salamander group (third round, 1280×720, fixed camera) | Pass. Moving-frame median 7.525 ms against 7.480 and 7.428 on v0.0.202 (limit 7.580); p95 9.20 against 9.18 and 8.98 (limit 11.10); first motion 402 ms against 409 and 416 (limit 472). Drift within Δ on every metric |
 | Q6 ten summon/despawn cycles | Pass. In all 90 cycles no captured owned object or unit outlived its despawn; net object growth within the baselines' range; managed heap 5.68 MiB against 5.79 and 5.86 |
-| Q7 complete suite and complete harness | SUITE_FINAL |
+| Q7 complete suite and complete harness (offline, final composition) | Pass. Complete domain suite **3,304 / 3,304**, 0 failures, on `9985472ec` (74.3 s, 2026-12-06 03:51–03:53 UTC). The complete harness compiled under the strict build contract from tree `577cf627c`, which is the final composition's harness tree (DLL `3121644ff578…`, the bytes every third-round session loaded). The repository wrapper refuses, as expected: the v0.0.203 release seal allows only version files after its release base, and PR 1 adds three session files and the historical-release records under `scripts/`. Sprint 5 recorded the same refusal for its v0.0.202 seal; the next version-bump PR updates the seal (residual 7) |
 | Q8 restoration | Pass for all 22 guarded sessions over three rounds, failed attempts included; every isolated copy removed by receipt; no lock, journal or game process left |
-| Independent review | REVIEW_SUMMARY |
+| Independent review | Read-only Codex reviews throughout; every substantive finding resolved. PR 1: the first-round review withdrew Q3–Q6 and shaped the second round; a pre-run harness review; two reviews of the 7.8 camera fixes; the final review at `be31ab445` and a verification pass, resolved in `a7b69a135` and `fbe448711` (wording, analyzer hardening that only adds refusals, re-judged `pass`; qualification section 7.11). PR 2: a review at `0d9683052`, resolved in `17498b48d`; the final review at `4774c47a1` and a verification pass, resolved in `9a6811262`, `67594e7ae` and `52c38e0df` |
 
 Native observations name the public bytes and the harness that produced them (sections 6.1 and 7.10 of the
 [qualification record](TABLETOP-S6-QUALIFICATION.md#710-final-results)). Sprint 4 and 5 observations keep their
