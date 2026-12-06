@@ -624,6 +624,28 @@ namespace KmgLoaderCompatHarness
                     return outcome.Passed ? StepStatus.Done : Fail(outcome.Failure);
                 }
 
+                case "kmgS6Lifecycle":
+                {
+                    // Tabletop S6 / VER-03: "match" is cast or reload (see TabletopS6Probes.cs).
+                    string identity = StepIdentity(step);
+                    if (!probes.IsActive) probes.Begin(identity, new TabletopS6LifecycleProbe(step.Match));
+                    ProbeOutcome outcome = probes.Poll(identity);
+                    if (outcome == null) return StepStatus.Running;
+                    RecordProbe(outcome);
+                    return outcome.Passed ? StepStatus.Done : Fail(outcome.Failure);
+                }
+
+                case "kmgS6PresentationCost":
+                {
+                    // Tabletop S6 / VER-03: "match" is route or cycles (see TabletopS6Probes.cs).
+                    string identity = StepIdentity(step);
+                    if (!probes.IsActive) probes.Begin(identity, new TabletopS6PresentationCostProbe(step.Match));
+                    ProbeOutcome outcome = probes.Poll(identity);
+                    if (outcome == null) return StepStatus.Running;
+                    RecordProbe(outcome);
+                    return outcome.Passed ? StepStatus.Done : Fail(outcome.Failure);
+                }
+
                 case "kmgTrumpetCue":
                 {
                     // Sprint 7 T7 / VIS-06 (R1-F12): "match" is before or after, around saveGame and loadLastSave (see TrumpetCueProbes.cs).

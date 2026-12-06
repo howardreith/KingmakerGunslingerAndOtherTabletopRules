@@ -1,0 +1,91 @@
+{
+  "name": "s6-life",
+  "description": "Tabletop follow-up Sprint 6 (VER-03) persistence and release smoke, product alone. Launch 1 loads the fixture save, checks the loaded mods, module states and the product initialization, then the main character casts the product SM V Salamander (caster level 6) and SM V Babau (caster level 20) as native commands beside an independently spawned unsummoned Salamander and a native buff, and saves. Launch 2 is a fresh process loading that save: summoner records, native lifetimes and the product presentation are read, and game time runs to each native expiry while the independent unit and buff must survive. Runs on a recorded public release (-HistoricalReleaseControl) so every observation belongs to the published bytes.",
+  "ownerMods": [],
+  "fixtureSaves": [
+    "KMCS_AFTER_NORMAL_012_MODONLY.zks"
+  ],
+  "launches": [
+    {
+      "label": "cast",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]"
+        ]
+      },
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "expectMods",
+            "match": "KingmakerGunslinger,KmgLoaderCompatHarness",
+            "expect": "CraftMagicItems,KingmakerBugfixes,CallOfTheWild,RacesUnleashed,ZFavoredClass"
+          },
+          {
+            "op": "kmgModules",
+            "label": "all-on",
+            "match": ""
+          },
+          {
+            "op": "kmgInitialization",
+            "label": "create",
+            "expect": "completed"
+          },
+          {
+            "op": "kmgS6Lifecycle",
+            "label": "cast",
+            "match": "cast",
+            "timeoutSeconds": 300
+          }
+        ]
+      }
+    },
+    {
+      "label": "reload",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]"
+        ]
+      },
+      "harness": {
+        "save": "$written:tts6life",
+        "steps": [
+          {
+            "op": "expectLoadedFrom",
+            "match": "tts6life"
+          },
+          {
+            "op": "kmgModules",
+            "label": "after-load",
+            "match": ""
+          },
+          {
+            "op": "kmgInitialization",
+            "label": "reload",
+            "expect": "completed"
+          },
+          {
+            "op": "kmgS6Lifecycle",
+            "label": "reload",
+            "match": "reload",
+            "timeoutSeconds": 420
+          }
+        ]
+      }
+    }
+  ]
+}

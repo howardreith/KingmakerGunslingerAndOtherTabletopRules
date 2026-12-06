@@ -1,0 +1,30 @@
+[
+  {
+    "version": "0.0.202",
+    "tag": "v0.0.202",
+    "tagCommit": "865000868bb76ccd6275e271b05988524db596e9",
+    "asset": "KingmakerGunslinger-0.0.202-turn-undead-ui.zip",
+    "packageSha256": "22fde7c0fc8ba4fc7c152634c4f006935b06c28092453a9c846ec77b2d947a34",
+    "publishedSha256SumsEntry": "22fde7c0fc8ba4fc7c152634c4f006935b06c28092453a9c846ec77b2d947a34",
+    "manifestPackageSha256": "22fde7c0fc8ba4fc7c152634c4f006935b06c28092453a9c846ec77b2d947a34",
+    "dllSha256": "b63d3e9efe8835fc866f21a6fddc6e88ea2616c894e7a362e8e00d7e7e86980a",
+    "manifestDllSha256": "b63d3e9efe8835fc866f21a6fddc6e88ea2616c894e7a362e8e00d7e7e86980a",
+    "dllMvid": "47542fab-4525-4b47-9ee7-6e5a1782b825",
+    "dllGitCommit": "865000868bb76ccd6275e271b05988524db596e9",
+    "infoVersion": "0.0.202"
+  },
+  {
+    "version": "0.0.203",
+    "tag": "v0.0.203",
+    "tagCommit": "a2f332b9e11af7ae9b951cf4cf11ac13a15be31d",
+    "asset": "KingmakerGunslinger-0.0.203-tabletop-followup-s5.zip",
+    "packageSha256": "159de9a0152828db0dfbf0b8adbba410116afa927e982b4df674c6d1ba4372bd",
+    "publishedSha256SumsEntry": "159de9a0152828db0dfbf0b8adbba410116afa927e982b4df674c6d1ba4372bd",
+    "manifestPackageSha256": "159de9a0152828db0dfbf0b8adbba410116afa927e982b4df674c6d1ba4372bd",
+    "dllSha256": "5a393c764300a6100f36ef09b4224817435355c2dd24dc87f78449616176d32d",
+    "manifestDllSha256": "5a393c764300a6100f36ef09b4224817435355c2dd24dc87f78449616176d32d",
+    "dllMvid": "36e3b5f3-3125-478b-8169-4ddba686b227",
+    "dllGitCommit": "a2f332b9e11af7ae9b951cf4cf11ac13a15be31d",
+    "infoVersion": "0.0.203"
+  }
+]

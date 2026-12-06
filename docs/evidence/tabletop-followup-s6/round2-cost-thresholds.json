@@ -1,0 +1,609 @@
+{
+ "baselineFiles": [
+  "cost2-b-a4.extract.json",
+  "cost2-b-extra.extract.json"
+ ],
+ "baselineLaunches": [
+  {
+   "complete": true,
+   "cyclesPassed": true,
+   "display": [
+    "1280x720",
+    true,
+    0
+   ],
+   "exact": true,
+   "firstMotionMedianFrames": 50.666666666666664,
+   "firstMotionMedianMs": 433.8326666666667,
+   "fps": 120.33211664193175,
+   "growth": {
+    "AnimationClip": 0,
+    "GameObject": -686,
+    "Material": 163,
+    "Mesh": 100,
+    "Texture2D": 0
+   },
+   "idleMedianMs": 7.941,
+   "managedGrowth": 6979584,
+   "minimumLifetimeAtMove": 21.69,
+   "movingMedianMs": 8.310333333333332,
+   "movingP95Ms": 10.792666666666667,
+   "ownedNamesAfterDespawn": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "path": "evidence/01-cost-1/harness/harness-result.json",
+   "probeFailures": [],
+   "problems": [],
+   "routePassed": true,
+   "runId": "20261205T214527Z-umm-0.31.1-s6-cost-01-cost-1",
+   "survivingObjects": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "survivingUnits": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "trailFoldsAtRouteEnd": null,
+   "units": [
+    10,
+    7,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4
+   ]
+  },
+  {
+   "complete": true,
+   "cyclesPassed": true,
+   "display": [
+    "1280x720",
+    true,
+    0
+   ],
+   "exact": true,
+   "firstMotionMedianFrames": 59.333333333333336,
+   "firstMotionMedianMs": 449.664,
+   "fps": 134.2281879194631,
+   "growth": {
+    "AnimationClip": 0,
+    "GameObject": -686,
+    "Material": 163,
+    "Mesh": 100,
+    "Texture2D": 0
+   },
+   "idleMedianMs": 7.263333333333334,
+   "managedGrowth": 6266880,
+   "minimumLifetimeAtMove": 21.76,
+   "movingMedianMs": 7.45,
+   "movingP95Ms": 8.559333333333333,
+   "ownedNamesAfterDespawn": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "path": "evidence/02-cost-2/harness/harness-result.json",
+   "probeFailures": [],
+   "problems": [],
+   "routePassed": true,
+   "runId": "20261205T214527Z-umm-0.31.1-s6-cost-02-cost-2",
+   "survivingObjects": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "survivingUnits": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "trailFoldsAtRouteEnd": null,
+   "units": [
+    10,
+    7,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4
+   ]
+  },
+  {
+   "complete": true,
+   "cyclesPassed": true,
+   "display": [
+    "1280x720",
+    true,
+    0
+   ],
+   "exact": true,
+   "firstMotionMedianFrames": 54.666666666666664,
+   "firstMotionMedianMs": 412.09933333333333,
+   "fps": 134.1261680153798,
+   "growth": {
+    "AnimationClip": 0,
+    "GameObject": -669,
+    "Material": 163,
+    "Mesh": 100,
+    "Texture2D": 0
+   },
+   "idleMedianMs": 7.305666666666667,
+   "managedGrowth": 6336512,
+   "minimumLifetimeAtMove": 21.73,
+   "movingMedianMs": 7.455666666666667,
+   "movingP95Ms": 9.224,
+   "ownedNamesAfterDespawn": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "path": "evidence/03-cost-3/harness/harness-result.json",
+   "probeFailures": [],
+   "problems": [],
+   "routePassed": true,
+   "runId": "20261205T214527Z-umm-0.31.1-s6-cost-03-cost-3",
+   "survivingObjects": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "survivingUnits": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "trailFoldsAtRouteEnd": null,
+   "units": [
+    10,
+    7,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4
+   ]
+  },
+  {
+   "complete": true,
+   "cyclesPassed": true,
+   "display": [
+    "1280x720",
+    true,
+    0
+   ],
+   "exact": true,
+   "firstMotionMedianFrames": 53.0,
+   "firstMotionMedianMs": 396.47433333333333,
+   "fps": 134.91028466070063,
+   "growth": {
+    "AnimationClip": 0,
+    "GameObject": -667,
+    "Material": 163,
+    "Mesh": 100,
+    "Texture2D": 0
+   },
+   "idleMedianMs": 7.21,
+   "managedGrowth": 6365184,
+   "minimumLifetimeAtMove": 21.77,
+   "movingMedianMs": 7.412333333333334,
+   "movingP95Ms": 8.980333333333332,
+   "ownedNamesAfterDespawn": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "path": "evidence/01-cost-1/harness/harness-result.json",
+   "probeFailures": [],
+   "problems": [],
+   "routePassed": true,
+   "runId": "20261205T222519Z-umm-0.31.1-s6-cost-01-cost-1",
+   "survivingObjects": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "survivingUnits": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "trailFoldsAtRouteEnd": null,
+   "units": [
+    10,
+    7,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4
+   ]
+  },
+  {
+   "complete": true,
+   "cyclesPassed": true,
+   "display": [
+    "1280x720",
+    true,
+    0
+   ],
+   "exact": true,
+   "firstMotionMedianFrames": 49.666666666666664,
+   "firstMotionMedianMs": 412.3736666666667,
+   "fps": 133.92857142857142,
+   "growth": {
+    "AnimationClip": 0,
+    "GameObject": -686,
+    "Material": 163,
+    "Mesh": 100,
+    "Texture2D": 0
+   },
+   "idleMedianMs": 7.287333333333334,
+   "managedGrowth": 6275072,
+   "minimumLifetimeAtMove": 21.75,
+   "movingMedianMs": 7.466666666666667,
+   "movingP95Ms": 8.824333333333334,
+   "ownedNamesAfterDespawn": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "path": "evidence/02-cost-2/harness/harness-result.json",
+   "probeFailures": [],
+   "problems": [],
+   "routePassed": true,
+   "runId": "20261205T222519Z-umm-0.31.1-s6-cost-02-cost-2",
+   "survivingObjects": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "survivingUnits": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "trailFoldsAtRouteEnd": null,
+   "units": [
+    10,
+    7,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4
+   ]
+  },
+  {
+   "complete": true,
+   "cyclesPassed": true,
+   "display": [
+    "1280x720",
+    true,
+    0
+   ],
+   "exact": true,
+   "firstMotionMedianFrames": 51.333333333333336,
+   "firstMotionMedianMs": 388.73533333333336,
+   "fps": 133.88075687254553,
+   "growth": {
+    "AnimationClip": 0,
+    "GameObject": -686,
+    "Material": 163,
+    "Mesh": 100,
+    "Texture2D": 0
+   },
+   "idleMedianMs": 7.28,
+   "managedGrowth": 5922816,
+   "minimumLifetimeAtMove": 21.78,
+   "movingMedianMs": 7.469333333333333,
+   "movingP95Ms": 9.031666666666666,
+   "ownedNamesAfterDespawn": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "path": "evidence/03-cost-3/harness/harness-result.json",
+   "probeFailures": [],
+   "problems": [],
+   "routePassed": true,
+   "runId": "20261205T222519Z-umm-0.31.1-s6-cost-03-cost-3",
+   "survivingObjects": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "survivingUnits": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "trailFoldsAtRouteEnd": null,
+   "units": [
+    10,
+    7,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4
+   ]
+  }
+ ],
+ "baselineRunIds": [
+  "20261205T214527Z-umm-0.31.1-s6-cost-01-cost-1",
+  "20261205T214527Z-umm-0.31.1-s6-cost-02-cost-2",
+  "20261205T214527Z-umm-0.31.1-s6-cost-03-cost-3",
+  "20261205T222519Z-umm-0.31.1-s6-cost-01-cost-1",
+  "20261205T222519Z-umm-0.31.1-s6-cost-02-cost-2",
+  "20261205T222519Z-umm-0.31.1-s6-cost-03-cost-3"
+ ],
+ "display": [
+  "1280x720",
+  true,
+  0
+ ],
+ "growth": {
+  "AnimationClip": {
+   "baselineGrowth": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "limit": 10
+  },
+  "GameObject": {
+   "baselineGrowth": [
+    -686,
+    -686,
+    -669,
+    -667,
+    -686,
+    -686
+   ],
+   "limit": 38
+  },
+  "Material": {
+   "baselineGrowth": [
+    163,
+    163,
+    163,
+    163,
+    163,
+    163
+   ],
+   "limit": 173
+  },
+  "Mesh": {
+   "baselineGrowth": [
+    100,
+    100,
+    100,
+    100,
+    100,
+    100
+   ],
+   "limit": 110
+  },
+  "Texture2D": {
+   "baselineGrowth": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "limit": 10
+  },
+  "managed": {
+   "baselineGrowth": [
+    6979584,
+    6266880,
+    6336512,
+    6365184,
+    6275072,
+    5922816
+   ],
+   "limit": 9093120
+  }
+ },
+ "issues": [],
+ "pooled": true,
+ "stable": false,
+ "timing": {
+  "firstMotionMedianFrames": {
+   "baselineMean": 53.111111111111114,
+   "delta": 19.333333333333343,
+   "limit": 72.44444444444446,
+   "range": 9.666666666666671,
+   "relativeRange": 0.1820083682008369,
+   "stable": false
+  },
+  "firstMotionMedianMs": {
+   "baselineMean": 415.5298888888889,
+   "delta": 121.85733333333326,
+   "limit": 537.3872222222221,
+   "range": 60.92866666666663,
+   "relativeRange": 0.14662884258359266,
+   "stable": true
+  },
+  "idleMedianMs": {
+   "baselineMean": 7.381222222222222,
+   "delta": 1.4619999999999997,
+   "limit": 8.843222222222222,
+   "range": 0.7309999999999999,
+   "relativeRange": 0.09903508903975553,
+   "stable": true
+  },
+  "movingMedianMs": {
+   "baselineMean": 7.594055555555555,
+   "delta": 1.7959999999999976,
+   "limit": 9.390055555555552,
+   "range": 0.8979999999999988,
+   "relativeRange": 0.11825038590125302,
+   "stable": true
+  },
+  "movingP95Ms": {
+   "baselineMean": 9.235388888888888,
+   "delta": 4.466666666666669,
+   "limit": 13.702055555555557,
+   "range": 2.2333333333333343,
+   "relativeRange": 0.24182342077876778,
+   "stable": false
+  }
+ },
+ "usable": true
+}

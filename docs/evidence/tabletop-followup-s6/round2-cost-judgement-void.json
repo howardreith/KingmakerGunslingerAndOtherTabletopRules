@@ -1,0 +1,120 @@
+{
+ "exact": {},
+ "growth": {},
+ "issues": [
+  "B evidence/01-cost-1/harness/harness-result.json: camera unmatched",
+  "B evidence/02-cost-2/harness/harness-result.json: camera unmatched",
+  "B evidence/03-cost-3/harness/harness-result.json: camera unmatched",
+  "C evidence/01-cost-1/harness/harness-result.json: camera unmatched",
+  "C evidence/02-cost-2/harness/harness-result.json: camera unmatched",
+  "C evidence/03-cost-3/harness/harness-result.json: camera unmatched",
+  "B2 evidence/01-cost-1/harness/harness-result.json: camera unmatched",
+  "B2 evidence/02-cost-2/harness/harness-result.json: camera unmatched",
+  "B2 evidence/03-cost-3/harness/harness-result.json: camera unmatched"
+ ],
+ "launches": {
+  "B": [
+   {
+    "cameraUnmatched": true,
+    "complete": true,
+    "path": "evidence/01-cost-1/harness/harness-result.json",
+    "probeFailures": [],
+    "problems": [
+     "the fixed camera changed during a timed window, or its record is missing: None"
+    ],
+    "runId": "20261205T214527Z-umm-0.31.1-s6-cost-01-cost-1"
+   },
+   {
+    "cameraUnmatched": true,
+    "complete": true,
+    "path": "evidence/02-cost-2/harness/harness-result.json",
+    "probeFailures": [],
+    "problems": [
+     "the fixed camera changed during a timed window, or its record is missing: None"
+    ],
+    "runId": "20261205T214527Z-umm-0.31.1-s6-cost-02-cost-2"
+   },
+   {
+    "cameraUnmatched": true,
+    "complete": true,
+    "path": "evidence/03-cost-3/harness/harness-result.json",
+    "probeFailures": [],
+    "problems": [
+     "the fixed camera changed during a timed window, or its record is missing: None"
+    ],
+    "runId": "20261205T214527Z-umm-0.31.1-s6-cost-03-cost-3"
+   }
+  ],
+  "B2": [
+   {
+    "cameraUnmatched": true,
+    "complete": true,
+    "path": "evidence/01-cost-1/harness/harness-result.json",
+    "probeFailures": [],
+    "problems": [
+     "the fixed camera changed during a timed window, or its record is missing: None"
+    ],
+    "runId": "20261205T234512Z-umm-0.31.1-s6-cost-01-cost-1"
+   },
+   {
+    "cameraUnmatched": true,
+    "complete": true,
+    "path": "evidence/02-cost-2/harness/harness-result.json",
+    "probeFailures": [],
+    "problems": [
+     "the fixed camera changed during a timed window, or its record is missing: None"
+    ],
+    "runId": "20261205T234512Z-umm-0.31.1-s6-cost-02-cost-2"
+   },
+   {
+    "cameraUnmatched": true,
+    "complete": true,
+    "path": "evidence/03-cost-3/harness/harness-result.json",
+    "probeFailures": [],
+    "problems": [
+     "the fixed camera changed during a timed window, or its record is missing: None"
+    ],
+    "runId": "20261205T234512Z-umm-0.31.1-s6-cost-03-cost-3"
+   }
+  ],
+  "C": [
+   {
+    "cameraUnmatched": true,
+    "complete": true,
+    "path": "evidence/01-cost-1/harness/harness-result.json",
+    "probeFailures": [],
+    "problems": [
+     "the fixed camera changed during a timed window, or its record is missing: None"
+    ],
+    "runId": "20261205T230556Z-umm-0.31.1-s6-cost-01-cost-1"
+   },
+   {
+    "cameraUnmatched": true,
+    "complete": true,
+    "path": "evidence/02-cost-2/harness/harness-result.json",
+    "probeFailures": [],
+    "problems": [
+     "the fixed camera changed during a timed window, or its record is missing: None"
+    ],
+    "runId": "20261205T230556Z-umm-0.31.1-s6-cost-02-cost-2"
+   },
+   {
+    "cameraUnmatched": true,
+    "complete": true,
+    "path": "evidence/03-cost-3/harness/harness-result.json",
+    "probeFailures": [],
+    "problems": [
+     "the fixed camera changed during a timed window, or its record is missing: None"
+    ],
+    "runId": "20261205T230556Z-umm-0.31.1-s6-cost-03-cost-3"
+   }
+  ]
+ },
+ "outcome": "invalid",
+ "probeFailures": {
+  "B": [],
+  "B2": [],
+  "C": []
+ },
+ "timing": {}
+}
