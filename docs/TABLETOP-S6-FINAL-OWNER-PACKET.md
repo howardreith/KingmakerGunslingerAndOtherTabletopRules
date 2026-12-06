@@ -5,8 +5,11 @@
 **Close the project on the published Sprint 5 release, v0.0.203.** Neither a corrective release nor a
 named blocker is needed.
 
-- The release players received was qualified on its own public bytes. All eight matrix checks passed,
-  and the cost comparison against two runs of the prior stable build was conclusive.
+- The release players received was qualified on its own public bytes, and all eight matrix checks passed.
+  - The cost comparison that counts is the third. It used matched resolution and camera, thresholds committed
+    before the candidate, and a repeat of the prior stable build that drifted within tolerance.
+  - The first round's Q3–Q6 verdicts were withdrawn after an independent review.
+  - The second round's cost judgement was voided when an unmatched camera surfaced.
 - No check exposed a regression, so nothing needs correcting or republishing.
 - Every one of the 84 register records now has a disposition. The 12 that stay open are owner choices
   about current behaviour, historical incidents that need exact inputs, or narrow evidence questions.
@@ -21,7 +24,7 @@ no publication, no new package, no live deployment.
 |---|---|
 | Released bytes qualified | `v0.0.203` → `a2f332b9e11af7ae9b951cf4cf11ac13a15be31d`; `KingmakerGunslinger-0.0.203-tabletop-followup-s5.zip` SHA-256 `159de9a0152828db0dfbf0b8adbba410116afa927e982b4df674c6d1ba4372bd`; DLL `5a393c764300a6100f36ef09b4224817435355c2dd24dc87f78449616176d32d`, MVID `36e3b5f3-3125-478b-8169-4ddba686b227` |
 | Later master commits | None (`origin/master` = tag commit throughout) |
-| PR 1, qualification | [#264](https://github.com/howardreith/KingmakerGunslingerAndOtherTabletopRules/pull/264), branch `codex/tabletop-followup-s6-qualification`, head PR1_HEAD |
+| PR 1, qualification | [#264](https://github.com/howardreith/KingmakerGunslingerAndOtherTabletopRules/pull/264), branch `codex/tabletop-followup-s6-qualification`, head `be31ab445300be288cff5ba24b01e4e6579c6e4a` |
 | PR 2, closeout (stacked on PR 1) | PR2_LINK, branch `codex/tabletop-followup-s6-closeout`, head PR2_HEAD |
 | Final composition verified | PR2_HEAD (PR 2 contains PR 1 by merge) |
 
@@ -40,25 +43,26 @@ PR 2 adds the closeout audit, register dispositions, a known-issues entry and th
 |---|---|
 | Q1 release identity | Pass. ZIP = `SHA256SUMS.txt` = manifest, DLL and MVID measured, source stamp = tag commit, accepted head `7dcdf720e` an ancestor of the tag |
 | Q2 release smoke on public v0.0.203 (UMM 0.31.1) | Pass, 11 / 11 launches. Covers startup, settings across a restart, firearm save and fresh-process reload, creation, level-up, paper cartridges, and native casts of six summons |
-| Q3 summon lifecycle: cast, save, fresh-process load, native expiry | Pass on v0.0.203 and on v0.0.202. Summoner and lifetime kept; Salamander presentation re-attached after the load; both expiries on time; independent unit and buff untouched |
-| Q4 Q3 beside providers (UMM 0.33.0, Harmony 2.3.6 + CotW, CraftMagicItems, Bugfixes, RacesUnleashed) | Pass |
-| Q5 moving eight-Salamander group | Pass, conclusive. Moving-frame median 13.84 ms against 13.70 and 13.49 on v0.0.202 (limit 14.23); first motion 132.5 ms against 134.4 and 134.8 (limit 162.8) |
-| Q6 ten summon/despawn cycles | Pass. Product-owned Salamander objects at zero after every despawn; no surviving units; growth inside every limit |
+| Q3 summon lifecycle: cast, save, fresh-process load, native expiry (second round) | Pass on v0.0.203 and on v0.0.202. Saved lifetime end = loaded end; Salamander presentation live before the save and after the load; removals +6.0 s (Salamander) and +1.8 s (Babau) after their ends on both builds; the independent unit and the same buff instance untouched |
+| Q4 Q3 beside providers (UMM 0.33.0, Harmony 2.3.6 + CotW, CraftMagicItems, Bugfixes, RacesUnleashed) | Pass; `expectMods` passed for all six, no mod load error |
+| Q5 moving eight-Salamander group (third round, 1280×720, fixed camera) | Pass. Moving-frame median 7.525 ms against 7.480 and 7.428 on v0.0.202 (limit 7.580); p95 9.20 against 9.18 and 8.98 (limit 11.10); first motion 402 ms against 409 and 416 (limit 472). Drift within Δ on every metric |
+| Q6 ten summon/despawn cycles | Pass. In all 90 cycles no captured owned object or unit outlived its despawn; object growth matches the baselines' engine growth; managed heap 5.68 MiB against 5.79 and 5.86 |
 | Q7 complete suite and complete harness | SUITE_FINAL |
-| Q8 restoration | Pass for all nine guarded sessions, including a failed first attempt; three isolated copies removed by receipt; no lock, journal or game process left |
+| Q8 restoration | Pass for all 22 guarded sessions over three rounds, failed attempts included; every isolated copy removed by receipt; no lock, journal or game process left |
 | Independent review | REVIEW_SUMMARY |
 
-Native observations name the public bytes that produced them (section 6.1 of the
-[qualification record](TABLETOP-S6-QUALIFICATION.md#6-results)). Sprint 4 and 5 observations keep their
+Native observations name the public bytes and the harness that produced them (sections 6.1 and 7.10 of the
+[qualification record](TABLETOP-S6-QUALIFICATION.md#710-final-results)). Sprint 4 and 5 observations keep their
 original development-build attribution.
 
 ## Consequential residuals
 
-1. **Managed-heap tendency (new in Sprint 6).** Across nine summon/despawn intervals, v0.0.203's managed
-   heap grew 5.3–6.3 MiB, against 4.4–5.4 MiB on v0.0.202. That is inside the pre-registered limit but
-   higher than every baseline launch: about 33 KB per Salamander summon. No cause was found in the
-   Sprint 5 source. A player is unlikely to notice it; a long soak is what would show whether it keeps
-   growing.
+1. **Trail cost bounded, not zero (new in Sprint 6).**
+   - For eight moving Salamanders at 1280×720, v0.0.203's moving-frame median was 0.05–0.10 ms above the
+     two v0.0.202 runs, about 1 percent of a 7.5 ms frame. That is inside the 0.1 ms floor limit.
+   - Larger groups, higher resolutions and slower machines were not measured. A frame-drop report with many
+     Salamanders on a named machine would justify reopening.
+   - The first round's managed-heap tendency did not reproduce under the corrected workload.
 2. **Native coverage is the named scope.** Natively exercised: Salamander and Babau (lifecycle and cost),
    the six summons of the smoke, one fixture, UMM 0.31.1 and 0.33.0, and the four-provider stack. The
    rest of the roster is source evidence. UMM 0.32.4, the owner's twelve-mod stack, turn-based mode and
@@ -74,7 +78,14 @@ original development-build attribution.
 5. **Delivery checks.** The historical v0.0.198 published-byte smoke remains unexecuted and distinct; the
    new v0.0.203 release smoke passed. The live installation was never checked: it is outside the
    authorization.
-6. **Repository seal after merge.** Merging PR 1 adds files under `scripts/`, so master's v0.0.203
+6. **Evidence history (disclosed).**
+   - Review withdrew the first round's Q3–Q6 verdicts.
+   - The second round's cost pass was withdrawn when one baseline launch turned out to have run zoomed in.
+     The host is driven over remote desktop, and the native camera applied live mouse-wheel zoom.
+   - Each correction is to the harness, the analyzer or the procedure, committed before the results it judges.
+   - The voided values were seen before the third-round rules were set. They were not used to choose any
+     threshold (section 7.8).
+7. **Repository seal after merge.** Merging PR 1 adds files under `scripts/`, so master's v0.0.203
    repository wrapper refuses until the next version-bump PR updates the seal. The same happened after
    #262 merged and before #263 updated the seal. Nothing has to be published to close the project.
 
