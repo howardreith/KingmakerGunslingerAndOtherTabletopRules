@@ -334,6 +334,17 @@ namespace KingmakerGunslinger.Firing
                 AttackHandInfo planned = command.PlannedAttack;
                 if (planned == null) return;
                 ItemEntityWeapon weapon = planned.Weapon;
+                HandSlot hand = planned.Hand as HandSlot;
+                ItemEntityWeapon recorded = hand == null ? null : hand.IsPrimaryHand ? state.Primary : state.Secondary;
+                if (recorded != null && !ReferenceEquals(weapon, recorded))
+                {
+                    // The hand no longer holds the pistol this attack was planned for (a real equipment change): the
+                    // attack is not made with whatever replaced it.
+                    AttackIndexField.SetValue(command, (int)AttackIndexField.GetValue(command) + 1);
+                    Interlocked.Increment(ref _skipped);
+                    Log("dual.attack-skipped", "reason=hand-changed;hand=" + (hand.IsPrimaryHand ? "Primary" : "Secondary"));
+                    continue;
+                }
                 if (!ReferenceEquals(weapon, state.Primary) && !ReferenceEquals(weapon, state.Secondary)) return;
                 ExactEquippedFirearmContext context;
                 string reason;

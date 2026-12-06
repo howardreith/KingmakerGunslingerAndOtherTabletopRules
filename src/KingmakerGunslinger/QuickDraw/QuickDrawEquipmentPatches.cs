@@ -146,6 +146,7 @@ namespace KingmakerGunslinger.QuickDraw
                 !ReferenceEquals(__instance.Owner.Descriptor, pending.Unit)) return true;
             Count(pending);
             if (!pending.Free) return true;
+            InterruptRunningStandard(__instance);
             UpdateImmediately.Invoke(__instance, null);
             return false;
         }
@@ -181,6 +182,7 @@ namespace KingmakerGunslinger.QuickDraw
                         ";drawn=" + QuickDrawRuntime.Classify(slot.MaybeItem) + ";quickDraw=" + QuickDrawRuntime.HasQuickDraw(unit));
                 }
                 if (!free) return true;
+                InterruptRunningStandard(__instance);
                 ChangeWithoutAnimation.Invoke(__instance, null);
                 return false;
             }
@@ -189,6 +191,17 @@ namespace KingmakerGunslinger.QuickDraw
                 Failure("quick-draw.slot-decision-failed", exception);
                 return true;
             }
+        }
+
+        /// <summary>
+        /// A free change is still a real equipment change: like the native charged path, it asks the running standard
+        /// command (an attack in progress) to stop at its next safe point, so a scheduled attack is never made with a
+        /// different item than the one it was planned for.
+        /// </summary>
+        private static void InterruptRunningStandard(UnitViewHandsEquipment view)
+        {
+            var standard = view == null || view.Owner == null ? null : view.Owner.Commands.Standard;
+            if (standard != null) standard.InterruptAsSoonAsPossible = true;
         }
 
         private static void Count(PendingSet pending)
