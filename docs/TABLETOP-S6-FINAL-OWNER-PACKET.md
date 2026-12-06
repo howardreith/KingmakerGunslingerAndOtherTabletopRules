@@ -5,7 +5,9 @@
 **Close the project on the published Sprint 5 release, v0.0.203.** Neither a corrective release nor a
 named blocker is needed.
 
-- The release players received was qualified on its own public bytes, and all eight matrix checks passed.
+- The release players received was qualified on its own public bytes: Q1–Q6 and Q8 passed there. Q7, the
+  complete suite and harness compile, is an offline check of the final composition of both PRs (results
+  below); closure rests on it as well.
   - The cost comparison that counts is the third. It used matched resolution and camera, thresholds committed
     before the candidate, and a repeat of the prior stable build that drifted within tolerance.
   - The first round's Q3–Q6 verdicts were withdrawn after an independent review.
@@ -63,15 +65,17 @@ original development-build attribution.
    - Larger groups, higher resolutions and slower machines were not measured. A frame-drop report with many
      Salamanders on a named machine would justify reopening.
    - The first round's managed-heap tendency did not reproduce under the corrected workload.
-2. **Native coverage is the named scope.** Natively exercised: Salamander and Babau (lifecycle and cost),
-   the six summons of the smoke, one fixture, UMM 0.31.1 and 0.33.0, and the four-provider stack. The
+2. **Native coverage is the named scope.** Natively exercised: Salamander and Babau in the lifecycle
+   checks, Salamanders alone in the timing and accumulation checks, the six summons of the smoke, one fixture, UMM 0.31.1 and 0.33.0, and the four-provider stack. The
    rest of the roster is source evidence. UMM 0.32.4, the owner's twelve-mod stack, turn-based mode and
    gamepad were omitted with reasons.
-3. **Historical incidents keep their exact-input requirements.**
+3. **Historical incidents keep their exact-input requirements** (the exact hashes, run directories and fixture
+   requirements are in [closeout section 2.2](TABLETOP-S6-CLOSEOUT.md#22-blocked-inputs)).
    - REP-05: Quick_6.zks and Quick_5.zks with their hashes, the 20260820 run directories, the stack, DLC
      and loader.
    - REP-06: the original 2,680,892-byte `output_log.txt` with its companions.
-   - LIM-02: an admitted Earth, Griffon or Bebelith save from the named version ranges.
+   - LIM-02: an admitted save from the named version ranges holding a living legacy Earth Elemental or
+     Griffon, or a character carrying the Bebelith marker.
    - A new reproduction can establish a current defect but not a historical cause.
 4. **Evidence questions still open:** VER-02 G5 party exit and the missing Impatience buff; NEW-11's
    controller learning seam. No player-visible effect is established for any of them.
@@ -103,5 +107,7 @@ works as built:
 - From Sprint 4: aesthetic approval of the six NEW-04 icons and the VIS-09 Lillend, Bearded Devil and
   Kyton versions.
 
-Each has options and a recommendation in its sprint packet; [closeout section 2.1](TABLETOP-S6-CLOSEOUT.md#21-owner-decisions-on-current-behaviour-sprints-24)
-lists them. Choosing to change any of them is new work, and it would need its own release authorization.
+The linked records hold the evidence and the options. The Sprint 2 and Sprint 4 packets also give a
+recommendation. The [Sprint 3 record](TABLETOP-S3-BROWN-FUR-COMBINATIONS.md) leaves NEW-10's eligibility as an
+open decision without one. [Closeout section 2.1](TABLETOP-S6-CLOSEOUT.md#21-owner-decisions-on-current-behaviour-sprints-24)
+lists them all. Choosing to change any of them is new work, and it would need its own release authorization.
