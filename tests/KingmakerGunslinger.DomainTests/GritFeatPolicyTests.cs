@@ -1,3 +1,4 @@
+using KingmakerGunslinger.Firearms;
 using KingmakerGunslinger.GritFeats;
 
 namespace KingmakerGunslinger.DomainTests
@@ -45,6 +46,16 @@ namespace KingmakerGunslinger.DomainTests
             Assertions.False(GritFeatPolicy.FeintApplies(true, false, false), "A firearm feint does not extend to ranged attacks.");
             Assertions.True(GritFeatPolicy.FeintApplies(true, false, true), "Ranged Feint extends it to the performer's ranged attacks.");
             Assertions.False(GritFeatPolicy.FeintApplies(false, true, true), "No other attacker benefits.");
+        }
+    
+        private static void BrokenConditionPenalty()
+        {
+            Assertions.Equal(-2, FirearmBrokenConditionPolicy.AttackAndDamagePenalty(FirearmCondition.Broken, true),
+                "A broken early pistol takes -2 on attack and damage.");
+            Assertions.Equal(0, FirearmBrokenConditionPolicy.AttackAndDamagePenalty(FirearmCondition.Normal, true),
+                "A sound pistol takes nothing.");
+            Assertions.Equal(0, FirearmBrokenConditionPolicy.AttackAndDamagePenalty(FirearmCondition.Broken, false),
+                "Other firearm families keep their existing behavior.");
         }
     }
 }

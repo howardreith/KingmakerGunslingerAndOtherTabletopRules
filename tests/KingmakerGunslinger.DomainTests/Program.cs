@@ -2335,6 +2335,7 @@ namespace KingmakerGunslinger.DomainTests
             Case("dual-pistols.grit-gun-twirling-passive", GritFeatGunTwirlingPassive),
             Case("dual-pistols.grit-feint-difficulty", GritFeatFeintDifficulty),
             Case("dual-pistols.grit-strict-feint", GritFeatStrictFeintBenefit),
+            Case("dual-pistols.broken-condition-penalty", BrokenConditionPenalty),
             Case("firearm-orders.proposal-not-acceptance", FirearmAttackOrderLedgerTests.ProposalIsNotAcceptance),
             Case("firearm-orders.reload-lifetime", FirearmAttackOrderLedgerTests.AcceptedReloadSurvivesTimeNotAnotherOrder),
             Case("firearm-orders.degradation", FirearmAttackOrderLedgerTests.LaterDegradationCancelsAcceptedSequence),

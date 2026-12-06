@@ -48,7 +48,7 @@ namespace KmgLoaderCompatHarness
             var cases = new[]
             {
                 new LifecycleCase { Name = "broken-primary-healthy-off-hand", PrimaryCondition = "Broken" },
-                new LifecycleCase { Name = "wrecked-primary-healthy-off-hand", PrimaryCondition = "Wrecked" },
+                new LifecycleCase { Name = "wrecked-primary-healthy-off-hand", PrimaryCondition = "Wrecked", PrimaryRounds = 0 },
                 new LifecycleCase { Name = "misfire-on-first-shot", FirstNatural = 1 },
                 new LifecycleCase { Name = "target-dies-after-first-shot", KillAfterFirst = true },
                 new LifecycleCase { Name = "stunned-actor", Stunned = true },

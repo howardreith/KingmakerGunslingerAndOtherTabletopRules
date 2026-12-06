@@ -1333,6 +1333,8 @@
     <Compile Include="Firing\DualFirearmAttackPlanPolicy.cs" />
     <Compile Include="Firing\DualFirearmContinuationPolicy.cs" />
     <Compile Include="Firing\DualFirearmAttackRuntime.cs" />
+    <Compile Include="Firing\FirearmBrokenConditionPatches.cs" />
+    <Compile Include="Firearms\FirearmBrokenConditionPolicy.cs" />
     <Compile Include="QuickDraw\QuickDrawPolicy.cs" />
     <Compile Include="QuickDraw\QuickDrawRuntime.cs" />
     <Compile Include="QuickDraw\QuickDrawEquipmentPatches.cs" />
