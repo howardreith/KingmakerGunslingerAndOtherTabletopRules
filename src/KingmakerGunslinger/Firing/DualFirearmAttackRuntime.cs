@@ -327,19 +327,22 @@ namespace KingmakerGunslinger.Firing
             return true;
         }
 
-        private static void BeforeAction(UnitAttack __instance)
+        // The acting command is saved and restored around each OnAction so a nested attack resolution cannot drop or
+        // leak the outer command's state.
+        private static void BeforeAction(UnitAttack __instance, out State __state)
         {
+            __state = _acting;
             State state;
             _acting = __instance != null && States.TryGetValue(__instance, out state) ? state : null;
         }
 
-        private static void AfterAction(UnitAttack __instance, ref UnitCommand.ResultType __result)
+        private static void AfterAction(UnitAttack __instance, ref UnitCommand.ResultType __result, State __state)
         {
-            State state = _acting;
-            _acting = null;
+            _acting = __state;
+            State state;
             try
             {
-                if (state == null || __instance == null || !States.TryGetValue(__instance, out state)) return;
+                if (__instance == null || !States.TryGetValue(__instance, out state)) return;
                 RuleAttackWithWeapon previous = __instance.LastAttackRule;
                 object degraded;
                 if (previous != null && previous.AttackRoll != null &&

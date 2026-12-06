@@ -53,6 +53,7 @@ namespace KmgLoaderCompatHarness
                     foreach (object w in OpportunityCase("single-pistol-reload", from, reflexes, twoPistols: false, cases)) yield return w;
                     foreach (object w in OpportunityCase("gun-twirling-holster-and-reload", from, reflexes, twoPistols: true, cases)) yield return w;
                     foreach (object w in OpportunityCase("quick-draw-draw", from, reflexes, twoPistols: true, cases, drawOnly: true)) yield return w;
+                    foreach (object w in OpportunityCase("set-switch-stows-two-pistols", from, reflexes, twoPistols: true, cases, stowBySwitch: true)) yield return w;
                 }
             }
             finally
@@ -61,7 +62,7 @@ namespace KmgLoaderCompatHarness
             }
         }
 
-        private IEnumerable<object> OpportunityCase(string name, Vector3 from, bool reflexes, bool twoPistols, JObject cases, bool drawOnly = false)
+        private IEnumerable<object> OpportunityCase(string name, Vector3 from, bool reflexes, bool twoPistols, JObject cases, bool drawOnly = false, bool stowBySwitch = false)
         {
             Game.Instance.IsPaused = true;
             string key = name + (reflexes ? "-combat-reflexes" : "-one-opportunity");
@@ -120,7 +121,20 @@ namespace KmgLoaderCompatHarness
                 row["hostileOpportunityStat"] = hostile.Descriptor.Stats.AttackOfOpportunityCount.ModifiedValue;
                 row["hostileOpportunityBudget"] = hostile.CombatState.AttackOfOpportunityCount;
                 row["distanceFeet"] = Math.Round(actor.DistanceTo(hostile) * FeetPerMeter, 1);
-                if (drawOnly)
+                if (stowBySwitch)
+                {
+                    // Both pistols in the active set; the next set is empty. The switch stows two pistols (two holsters).
+                    int next = (actor.Body.CurrentHandEquipmentSetIndex + 1) % actor.Body.HandsEquipmentSets.Count;
+                    var empty = actor.Body.HandsEquipmentSets[next];
+                    empty.PrimaryHand.RemoveItem(false);
+                    empty.SecondaryHand.RemoveItem(false);
+                    row["fromSetIndex"] = actor.Body.CurrentHandEquipmentSetIndex;
+                    actor.Body.CurrentHandEquipmentSetIndex = next;
+                    yield return GameSeconds(4.0);
+                    row["toSetIndex"] = actor.Body.CurrentHandEquipmentSetIndex;
+                    row["handsEmptyAfter"] = actor.Body.PrimaryHand.MaybeItem == null && actor.Body.SecondaryHand.MaybeItem == null;
+                }
+                else if (drawOnly)
                 {
                     actor.Body.SecondaryHand.InsertItem(secondary);
                     yield return GameSeconds(1.5);

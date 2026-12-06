@@ -8,6 +8,7 @@ using Kingmaker.Items;
 using Kingmaker.Items.Slots;
 using Kingmaker.UnitLogic;
 using Kingmaker.View.Equipment;
+using KingmakerGunslinger.Actions;
 using KingmakerGunslinger.Bootstrap;
 using KingmakerGunslinger.Reloading;
 using TurnBased.Controllers;
@@ -21,6 +22,9 @@ namespace KingmakerGunslinger.QuickDraw
     /// turn controller's set-change handler. A change that is entirely free under
     /// <see cref="QuickDrawPolicy.IsFreeEquipmentChange"/> skips that charge and refreshes the hands immediately.
     /// Every other change keeps the native cost. The inventory doll always keeps its native refresh path.
+    /// Sheathing provokes and drawing does not: stowing an early pistol from an active hand in combat is one provoking
+    /// holster per pistol, free or charged (Gun Twirling and Quick Draw change the cost, not the provocation). Other
+    /// weapons keep the native rule (an equipment change provokes nothing).
     /// </summary>
     internal static class QuickDrawEquipmentPatches
     {
@@ -45,6 +49,7 @@ namespace KingmakerGunslinger.QuickDraw
             internal UnitDescriptor Unit;
             internal bool Free;
             internal bool Counted;
+            internal ItemEntity[] Stowed;
         }
 
         internal static void Install(HarmonyInstance harmony)
@@ -116,6 +121,7 @@ namespace KingmakerGunslinger.QuickDraw
                 _pending = new PendingSet
                 {
                     Unit = unit,
+                    Stowed = new[] { from.PrimaryHand.MaybeItem, from.SecondaryHand.MaybeItem },
                     Free = FreeFor(unit,
                         new[] { from.PrimaryHand.MaybeItem, from.SecondaryHand.MaybeItem },
                         new[] { to.PrimaryHand.MaybeItem, to.SecondaryHand.MaybeItem })
@@ -144,6 +150,7 @@ namespace KingmakerGunslinger.QuickDraw
             PendingSet pending = _pending;
             if (pending == null || !InCombatActive(__instance) ||
                 !ReferenceEquals(__instance.Owner.Descriptor, pending.Unit)) return true;
+            if (!pending.Counted) ProvokeStowedPistols(__instance.Owner, pending.Stowed);
             Count(pending);
             if (!pending.Free) return true;
             InterruptRunningStandard(__instance);
@@ -176,6 +183,8 @@ namespace KingmakerGunslinger.QuickDraw
                 else
                 {
                     free = FreeFor(unit, new[] { previousItem }, new[] { slot.MaybeItem });
+                    if (!ReferenceEquals(previousItem, slot.MaybeItem))
+                        ProvokeStowedPistols(__instance.Owner, new[] { previousItem });
                     if (free) Interlocked.Increment(ref _freeSlotChanges);
                     else Interlocked.Increment(ref _chargedChanges);
                     Log("quick-draw.slot-change", "free=" + free + ";stowed=" + QuickDrawRuntime.Classify(previousItem) +
@@ -202,6 +211,17 @@ namespace KingmakerGunslinger.QuickDraw
         {
             var standard = view == null || view.Owner == null ? null : view.Owner.Commands.Standard;
             if (standard != null) standard.InterruptAsSoonAsPossible = true;
+        }
+
+        private static void ProvokeStowedPistols(UnitEntityData unit, IEnumerable<ItemEntity> stowed)
+        {
+            if (unit == null || stowed == null) return;
+            foreach (ItemEntity item in stowed)
+            {
+                var weapon = item as ItemEntityWeapon;
+                if (weapon != null && ExactEquippedFirearmResolver.IsEarlyPistol(weapon))
+                    FirearmHandlingProvocation.Provoke(unit, FirearmHandlingAction.Holster);
+            }
         }
 
         private static void Count(PendingSet pending)

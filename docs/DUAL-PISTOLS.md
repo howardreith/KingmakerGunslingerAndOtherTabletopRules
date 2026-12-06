@@ -36,8 +36,10 @@ feature and keep their existing behavior.
 - Loading a pistol needs a free hand. With a pistol in each hand, Reload Firearm is unavailable and says so: put one
   weapon away first (a buckler hand counts as free). A faster reload never creates a hand.
 - With two pistols, Reload Firearm loads an empty pistol, the main hand first, and names it.
-- Reloading and holstering an early pistol provoke attacks of opportunity; drawing does not. Lightning Reload's reload
-  does not provoke.
+- Reloading and holstering an early pistol provoke attacks of opportunity; drawing does not. Each holstered pistol is
+  its own provoking action, including putting pistols away by switching weapon sets in combat, and a free holster still
+  provokes. A foe with several attacks of opportunity (Combat Reflexes) can use one per action. Lightning Reload's
+  reload does not provoke. Putting away other weapons keeps the game's own rule (it provokes nothing).
 - During a full attack, an empty pistol is reloaded only when the reload is genuinely free and the Reload Firearm
   auto-use setting is on, and only with a legal hand: with two pistols that means Gun Twirling's free holster and Quick
   Draw's free draw. Lightning Reload (once per round, shared by both pistols) can supply one free reload.
