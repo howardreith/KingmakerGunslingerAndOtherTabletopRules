@@ -49,6 +49,17 @@ namespace KingmakerGunslinger.Deeds
                 LightningReloadAvailability chosen = LightningReloadRuntime.Evaluate(caster, null, BlackPowder, LeadBall, UsedMarker, false);
                 item = chosen.Firearm == null ? null : chosen.Firearm.Weapon;
             }
+            // A command whose action or ammunition profile changed since it was priced is refused before anything is
+            // offered: the holster's reaction is not provoked for a reload that would be refused.
+            string priceDetail;
+            if (!LightningReloadPresentation.MatchesPrice(context.Ability,
+                LightningReloadRuntime.Evaluate(caster, item, BlackPowder, LeadBall, UsedMarker, false), out priceDetail))
+            {
+                Log("lightning.price-changed", priceDetail + ";stage=before-holster;The command's action or ammunition changed; nothing was provoked and Lightning Reload was not committed.");
+                LightningReloadPresentation.Forget(context.Ability);
+                yield return new AbilityDeliveryTarget(target);
+                yield break;
+            }
             // Its reload does not provoke; freeing the loading hand with Gun Twirling's holster does, and that
             // reaction resolves before the marker and ammunition commit.
             FirearmHandlingTicket ticket = null;
@@ -65,7 +76,7 @@ namespace KingmakerGunslinger.Deeds
                 double guard = Now() + 45.0;
                 while (!ticket.Resolved && Now() < guard && CanAct(context)) yield return null;
             }
-            string priceDetail = null;
+            priceDetail = null;
             if (ticket != null && !ticket.Authorizes)
                 Log("lightning.handling-unresolved", "The holster reaction did not resolve; Lightning Reload was not committed.");
             else if (!CanAct(context))
@@ -74,7 +85,7 @@ namespace KingmakerGunslinger.Deeds
                 LightningReloadRuntime.Evaluate(caster, item, BlackPowder, LeadBall, UsedMarker, false), out priceDetail))
                 // Refused before the round's allowance or any ammunition is spent: the command was priced at a different
                 // action or ammunition profile than delivery would now commit.
-                Log("lightning.price-changed", priceDetail + ";The command's action or ammunition changed; Lightning Reload was not committed.");
+                Log("lightning.price-changed", priceDetail + ";stage=after-holster;The command's action or ammunition changed; Lightning Reload was not committed.");
             else if (item == null)
                 LightningReloadRuntime.Execute(caster, context, BlackPowder, LeadBall, UsedMarker);
             else
