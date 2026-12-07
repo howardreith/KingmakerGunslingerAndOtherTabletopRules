@@ -21,10 +21,15 @@ namespace KingmakerGunslinger.Recovery
     /// </summary>
     internal static class RepairTestMusketRuntime
     {
+        /// <param name="forItem">
+        /// The exact pistol the command was created for (bound at its start); null resolves the target now (one firearm,
+        /// or the Use Off-Hand Pistol choice). A delivery must evaluate the bound item, not the current choice.
+        /// </param>
         internal static FirearmRepairAvailability Evaluate(
             UnitDescriptor caster,
             BlueprintItemWeapon testMusket,
-            BlueprintItem gunsmithKit)
+            BlueprintItem gunsmithKit,
+            ItemEntityWeapon forItem = null)
         {
             if (caster == null)
             {
@@ -52,8 +57,11 @@ namespace KingmakerGunslinger.Recovery
 
             ExactEquippedFirearmContext context;
             string rejection;
-            if (!ExactEquippedFirearmResolver.TryResolveActionTarget(caster,
-                    candidate => candidate.EffectiveCondition != FirearmCondition.Normal, out context, out rejection))
+            bool resolved = forItem != null
+                ? ExactEquippedFirearmResolver.TryResolveItem(caster, forItem, out context, out rejection)
+                : ExactEquippedFirearmResolver.TryResolveActionTarget(caster,
+                    candidate => candidate.EffectiveCondition != FirearmCondition.Normal, out context, out rejection);
+            if (!resolved)
             {
                 return Unavailable(rejection == "Equip exactly one marked firearm."
                     ? "Equip a firearm to repair."
@@ -111,12 +119,14 @@ namespace KingmakerGunslinger.Recovery
         internal static FirearmRepairRuntimeResult Execute(
             UnitDescriptor caster,
             BlueprintItemWeapon testMusket,
-            BlueprintItem gunsmithKit)
+            BlueprintItem gunsmithKit,
+            ItemEntityWeapon forItem = null)
         {
             FirearmRepairAvailability availability = Evaluate(
                 caster,
                 testMusket,
-                gunsmithKit);
+                gunsmithKit,
+                forItem);
             if (!availability.IsAvailable)
             {
                 throw new InvalidOperationException(availability.Reason);
