@@ -369,6 +369,18 @@ namespace KmgLoaderCompatHarness
                 yield return GameSeconds(0.3);
                 var repair = (BlueprintAbility)ProductStatic(Bootstrap, "RepairTestMusketAbility");
                 row["granted"] = actor.Descriptor.Abilities.GetAbility(repair) != null;
+                var reasons = new JArray();
+                row["unavailableReasons"] = reasons;
+                var fact = actor.Descriptor.Abilities.GetAbility(repair);
+                if (fact != null)
+                    foreach (var component in repair.ComponentsArray.Where(c => c != null))
+                    {
+                        var isAvailable = component.GetType().GetMethod("IsAvailableFor", Any);
+                        var reason = component.GetType().GetMethod("GetReason", Any);
+                        if (isAvailable == null) continue;
+                        bool ok = (bool)isAvailable.Invoke(component, new object[] { new Kingmaker.UnitLogic.Abilities.AbilityData(fact) });
+                        reasons.Add(component.GetType().Name + ":" + ok + (ok || reason == null ? "" : ":" + reason.Invoke(component, null)));
+                    }
                 actor.CombatState.Cooldown.StandardAction = 0f;
                 actor.CombatState.Cooldown.MoveAction = 0f;
                 row["boundBefore"] = "off hand (toggle on)";

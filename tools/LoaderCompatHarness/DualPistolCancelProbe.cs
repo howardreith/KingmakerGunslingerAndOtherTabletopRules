@@ -125,7 +125,8 @@ namespace KmgLoaderCompatHarness
                     }
                     return command.IsFinished || Now() > started + 12d;
                 }, 60);
-                yield return GameSeconds(1.5);
+                if (mode == "turn-based-switch-after-first-shot") { for (int f = 0; f < 30; f++) yield return null; }
+                else yield return GameSeconds(1.5);
                 if (counter != null) { foeRolls = counter.Count; subscription.Dispose(); }
                 row["commandResult"] = command.Result.ToString();
                 row["commandFinished"] = command.IsFinished;
