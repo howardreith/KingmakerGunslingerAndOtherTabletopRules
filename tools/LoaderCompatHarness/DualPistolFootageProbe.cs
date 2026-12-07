@@ -22,8 +22,11 @@ namespace KmgLoaderCompatHarness
     /// <summary>
     /// Footage for owner review: numbered JPEG frames rendered from the game camera at a fixed 30 frames per game second
     /// (Time.captureFramerate), encoded to video offline. Clips: a dual full attack close up and at the ordinary gameplay
-    /// camera, a native light-crossbow comparison, and a single-pistol regression shot. Each clip records its attack
-    /// rolls (hand), projectile launches and the product's firing-sound posts. The harness reads; the product decides.
+    /// camera, a native light-crossbow comparison, and a single-pistol regression shot; from round 4 also gameplay-camera
+    /// clips of a miss, a single pistol, the Small rig, the named pair, a target turned away and side-on, a moving target,
+    /// a move before the attack and an off-hand draw before it. Each clip records its attack rolls (hand, natural, sequence),
+    /// projectile launches, per-launch flight samples, the damage events and the product's firing-sound posts. The harness
+    /// reads; the product decides.
     /// </summary>
     internal sealed partial class DeedLifecycleProbe
     {
@@ -101,6 +104,17 @@ namespace KmgLoaderCompatHarness
                 foreach (object w in FootageClip("native-light-crossbow-closeup", root, from, to, dual: false, closeUp: true, firearm: false, clips)) yield return w;
                 foreach (object w in FootageClip("small-rig-dual-full-closeup", root, from, to, dual: true, closeUp: true, firearm: true, clips, rigGuid: SmallRigUnitGuid)) yield return w;
                 foreach (object w in FootageClip("named-pair-dual-full-closeup", root, from, to, dual: true, closeUp: true, firearm: true, clips, primaryGuid: TheLastWordGuid)) yield return w;
+                // Round 4 (R1-F19): every case at the ordinary gameplay camera, each discharge followed through its hidden
+                // flight (per-launch flight samples) to the recorded hit or miss and its damage event.
+                foreach (object w in FootageClip("dual-full-gameplay-miss", root, from, to, dual: true, closeUp: false, firearm: true, clips, miss: true)) yield return w;
+                foreach (object w in FootageClip("single-pistol-gameplay-camera", root, from, to, dual: false, closeUp: false, firearm: true, clips)) yield return w;
+                foreach (object w in FootageClip("small-rig-dual-full-gameplay-camera", root, from, to, dual: true, closeUp: false, firearm: true, clips, rigGuid: SmallRigUnitGuid)) yield return w;
+                foreach (object w in FootageClip("named-pair-dual-full-gameplay-camera", root, from, to, dual: true, closeUp: false, firearm: true, clips, primaryGuid: TheLastWordGuid)) yield return w;
+                foreach (object w in FootageClip("dual-full-target-turned-away", root, from, to, dual: true, closeUp: false, firearm: true, clips, targetTurnDegrees: 180f)) yield return w;
+                foreach (object w in FootageClip("dual-full-target-side-on", root, from, to, dual: true, closeUp: false, firearm: true, clips, targetTurnDegrees: 90f)) yield return w;
+                foreach (object w in FootageClip("dual-full-moving-target", root, from, to, dual: true, closeUp: false, firearm: true, clips, movingTarget: true)) yield return w;
+                foreach (object w in FootageClip("dual-full-after-actor-move", root, from, to, dual: true, closeUp: false, firearm: true, clips, actorMovesFirst: true)) yield return w;
+                foreach (object w in FootageClip("off-hand-draw-then-dual-full", root, from, to, dual: true, closeUp: false, firearm: true, clips, drawOffHand: true)) yield return w;
             }
             finally
             {
@@ -132,7 +146,8 @@ namespace KmgLoaderCompatHarness
         }
 
         private IEnumerable<object> FootageClip(string name, string root, Vector3 from, Vector3 to, bool dual, bool closeUp, bool firearm, JObject clips,
-            string rigGuid = null, string primaryGuid = null)
+            string rigGuid = null, string primaryGuid = null, bool miss = false, float targetTurnDegrees = 0f, bool movingTarget = false,
+            bool actorMovesFirst = false, bool drawOffHand = false)
         {
             Game.Instance.IsPaused = true;
             var row = new JObject();
@@ -144,8 +159,22 @@ namespace KmgLoaderCompatHarness
             actor.IsBrainActive = false;
             actor.Stats.AdditionalAttackBonus.BaseValue = 100;
             target.IsBrainActive = false;
-            target.Descriptor.State.AddCondition(UnitCondition.CantMove);
+            if (!movingTarget) target.Descriptor.State.AddCondition(UnitCondition.CantMove);
             target.Descriptor.Stats.HitPoints.AddModifier(5000, (GameLogicComponent)null, ModifierDescriptor.None);
+            if (miss)
+            {
+                // A miss: no attack bonus, the target's touch AC raised by a dodge bonus, and natural 2 forced on the first
+                // shot (outside the loose-ammunition misfire range); later shots roll freely and are recorded as rolled.
+                actor.Stats.AdditionalAttackBonus.BaseValue = 0;
+                target.Stats.AC.AddModifier(60, (GameLogicComponent)null, ModifierDescriptor.Dodge);
+                row["fixture"] = "miss: attack bonus 0, target +60 dodge AC, first natural forced to 2";
+            }
+            if (targetTurnDegrees != 0f)
+            {
+                float facingActor = Quaternion.LookRotation(from - to).eulerAngles.y;
+                target.Orientation = facingActor + targetTurnDegrees;
+                row["targetTurnFromFacingActorDegrees"] = targetTurnDegrees;
+            }
             observer.Shooters.Add(actor);
             ItemEntityWeapon primary = Equip(actor, !firearm ? ResourcesLibrary.TryGetBlueprint<BlueprintItemWeapon>(NativeLightCrossbowGuid)
                 : primaryGuid != null ? ResourcesLibrary.TryGetBlueprint<BlueprintItemWeapon>(primaryGuid) : Firearm("Pistol"));
@@ -154,12 +183,13 @@ namespace KmgLoaderCompatHarness
             if (dual)
             {
                 secondary = new ItemEntityWeapon(ResourcesLibrary.TryGetBlueprint<BlueprintItemWeapon>(DuelistsRebuttalGuid));
-                actor.Body.SecondaryHand.InsertItem(secondary);
+                // Drawn during the recording instead (an equipment transition on camera).
+                if (!drawOffHand) actor.Body.SecondaryHand.InsertItem(secondary);
             }
             actor.View.HandsEquipment.UpdateAll();
             actor.View.HandsEquipment.ForceSwitch(true);
             if (firearm) SetRounds(primary, true);
-            if (secondary != null) SetRounds(secondary, true);
+            if (secondary != null && !drawOffHand) SetRounds(secondary, true);
             row["primary"] = primary.Blueprint.name;
             row["secondary"] = secondary == null ? null : secondary.Blueprint.name;
             row["primaryStyle"] = primary.GetAnimationStyle().ToString();
@@ -186,16 +216,44 @@ namespace KmgLoaderCompatHarness
                 yield return GameSeconds(1.0);
                 trace = new DualProjectileTrace(actor, Camera.main, _ => { });
                 row["launches"] = trace.Launches;
+                row["flightFrames"] = trace.Frames;
                 recorder = new FrameRecorder(Camera.main, Path.Combine(root, name));
                 for (int i = 0; i < 15; i++) { recorder.Capture(); yield return null; }
                 int before = observer.Shots.Count;
+                int damageBefore = observer.Damage.Count;
                 int clipStartFrame = Time.frameCount;
-                if (firearm) QueueNatural(19);
+                if (actorMovesFirst)
+                {
+                    // The actor walks 1.5 m up the lane on camera, then attacks.
+                    Vector3 step = from + (to - from).normalized * 1.5f;
+                    var move = new UnitMoveTo(step, 0.3f);
+                    actor.Commands.Run(move);
+                    yield return Until(name + " move", () => { recorder.Capture(); return move.IsFinished || recorder.Frames > 150; }, 30);
+                    row["actorMove"] = new JObject { ["result"] = move.Result.ToString(), ["movedMeters"] = Math.Round(Vector3.Distance(from, actor.Position), 2) };
+                }
+                if (drawOffHand)
+                {
+                    // The off-hand pistol is drawn on camera, then the full attack.
+                    actor.Body.SecondaryHand.InsertItem(secondary);
+                    actor.View.HandsEquipment.UpdateAll();
+                    SetRounds(secondary, true);
+                    for (int i = 0; i < 45; i++) { recorder.Capture(); yield return null; }
+                    row["offHandDrawn"] = ReferenceEquals(actor.Body.SecondaryHand.MaybeItem, secondary);
+                    row["secondaryStyle"] = secondary.GetAnimationStyle().ToString();
+                }
+                if (firearm) QueueNatural(miss ? 2 : 19);
                 actor.CombatState.Cooldown.StandardAction = 0f;
                 actor.CombatState.Cooldown.MoveAction = 0f;
                 var command = new UnitAttack(target) { IsSingleAttack = !dual };
                 command.IgnoreCooldown(null);
                 actor.Commands.Run(command);
+                if (movingTarget)
+                {
+                    // The target walks across the lane while the shots are made.
+                    Vector3 across = Vector3.Cross(Vector3.up, (to - from).normalized) * 3f;
+                    target.Commands.Run(new UnitMoveTo(to + across, 0.3f));
+                    row["targetStart"] = ShotGeometry.Point(target.Position);
+                }
                 int frames = 0;
                 yield return Until(name + " attack", () =>
                 {
@@ -205,7 +263,18 @@ namespace KmgLoaderCompatHarness
                 }, 60);
                 CancelNatural();
                 row["commandResult"] = command.Result.ToString();
-                row["attackRolls"] = new JArray(observer.Shots.Skip(before).Select(s => new JObject { ["hand"] = Hand(actor, s.Key.Weapon), ["result"] = s.Key.Result.ToString() }));
+                row["attackRolls"] = new JArray(observer.Shots.Skip(before).Select(s => new JObject
+                {
+                    ["hand"] = Hand(actor, s.Key.Weapon), ["result"] = s.Key.Result.ToString(), ["natural"] = (int)s.Key.Roll,
+                    ["sequence"] = s.Value["sequence"], ["gameSeconds"] = s.Value["gameSeconds"]
+                }));
+                // The damage each hit dealt, in the same sequence numbering as the rolls.
+                row["damageEvents"] = new JArray(observer.Damage.Skip(damageBefore).Select(d => new JObject
+                {
+                    ["sequence"] = d["sequence"], ["gameSeconds"] = d["gameSeconds"], ["source"] = d["source"], ["target"] = d["target"],
+                    ["fromShooter"] = d["fromShooter"], ["hasAttackRoll"] = d["hasAttackRoll"], ["amount"] = d["amount"]
+                }));
+                if (movingTarget) row["targetEnd"] = ShotGeometry.Point(target.Position);
                 row["frames"] = recorder.Frames;
                 // Accepted posts only (non-zero Wwise playing IDs); attempts are recorded separately.
                 row["dischargeAttempts"] = attempts("ordinary-attack") - attemptsBefore;

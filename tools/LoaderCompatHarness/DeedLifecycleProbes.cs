@@ -366,6 +366,9 @@ namespace KmgLoaderCompatHarness
                     case "dualPistolDeedArm": routine = DualPistolDeedArm(); break;
                     case "dualPistolCancel": routine = DualPistolCancel(); break;
                     case "dualPistolRound5": routine = DualPistolRound5(); break;
+                    case "dualPistolRound6Evidence": routine = DualPistolRound6Evidence(); break;
+                    case "dualPistolRound6TurnMove": routine = DualPistolRound6TurnMove(); break;
+                    case "dualPistolRound6Feint": routine = DualPistolRound6Feint(); break;
                     case "dualPistolDefects": routine = DualPistolDefects(); break;
                     case "dualPistolDefects2": routine = DualPistolDefects2(); break;
                     case "dualPistolDefectsMain": routine = DualPistolDefectsMain(); break;
@@ -379,6 +382,9 @@ namespace KmgLoaderCompatHarness
                     case "dualPistolArithmetic": routine = DualPistolArithmetic(); break;
                     case "dualPistolTransitionSetup": routine = DualPistolTransitionSetup(); break;
                     case "dualPistolTransitionCheck": routine = DualPistolTransitionCheck(); break;
+                    case "dualPistolModeSwitch": routine = DualPistolModeSwitch(); break;
+                    case "dualPistolAreaLeave": routine = DualPistolAreaLeave(); break;
+                    case "dualPistolAreaArrive": routine = DualPistolAreaArrive(); break;
                     case "dualPistolRespecTradeSetup": routine = DualPistolRespecTradeSetup(); break;
                     case "dualPistolRespecTradeLoad": routine = DualPistolRespecTradeLoad(); break;
                     case "dualPistolRespecTradeRebuild": routine = DualPistolRespecTradeRebuild(); break;
