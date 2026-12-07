@@ -152,11 +152,15 @@ namespace KingmakerGunslinger.Reloading
                 Game.Instance.TimeController.GameTime.TotalSeconds;
         }
 
-        /// <summary>Whether this handling action would offer any reaction now (the actor is in combat and engaged).</summary>
+        /// <summary>
+        /// Whether this handling action would offer any reaction now (the actor is in combat and engaged). It does not
+        /// depend on the current game mode: an action taken from the inventory screen (a full-screen UI mode, which has no
+        /// engagement controller) still reserves its reactions, and they are offered once play resumes.
+        /// </summary>
         internal static bool WouldProvoke(UnitEntityData unit)
         {
             return unit != null && unit.IsInCombat && unit.CombatState != null && unit.CombatState.IsEngaged &&
-                Game.Instance != null && Game.Instance.CombatEngagementController != null;
+                Game.Instance != null;
         }
 
         /// <summary>Provokes for one handling action without waiting (fire-and-forget callers).</summary>
@@ -249,7 +253,8 @@ namespace KingmakerGunslinger.Reloading
                     if (now - item.Created > SafetySeconds)
                         End(item, FirearmReactionOutcome.TimedOut, "not-offered");
                 }
-                bool paused = game == null || game.IsPaused;
+                // Reactions are offered only while play runs (not paused, not under a full-screen UI, dialog or cutscene).
+                bool paused = game == null || game.IsPaused || game.CurrentMode != Kingmaker.GameModes.GameModeType.Default;
                 var busy = new HashSet<UnitEntityData>(Pending.Where(item => !item.Done && item.Command != null).Select(item => item.Foe));
                 foreach (Entry item in Pending)
                 {
