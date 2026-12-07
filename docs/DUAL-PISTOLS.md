@@ -41,19 +41,31 @@ feature and keep their existing behavior.
   Quick Clear, Repair Firearm, Lightning Reload and the firearm deeds that make one shot use your off-hand pistol.
   While it is off they use your main-hand pistol; reloading, clearing and repairing use the off-hand pistol when only it
   needs it. The action's description names the pistol. A queued reload whose pistol was swapped for another, even an
-  identical one, is cancelled with "Reload setup changed. Try again."
+  identical one, is cancelled with "Reload setup changed. Try again." Each order keeps the pistol it was given for, even
+  when you change the toggle or give a second order from the same action button before the first one acts.
+- Stunning Shot and Death's Shot stay armed for the pistol you chose. If that pistol is no longer in your hands, the
+  armed deed cannot be used (deeds spend their grit on the shot, so nothing was spent), and arming the deed again
+  replaces it.
 - Reactions to handling resolve before the reload completes, in order: holstering the other pistol first, then
   loading. If an attack of opportunity leaves you unable to act, the reload does not happen and no ammunition is spent.
   This includes the free reload before a full attack's first shot: that attack waits for the reactions, and is not made
-  if you can no longer act.
+  if you can no longer act. The same holds for a single pistol's free reload between iterative attacks. After the
+  holster's reactions, the loading step only provokes if the reload can still begin (the same pistol, ammunition still
+  in the shared inventory, the same ammunition and action); otherwise the foe keeps that attack of opportunity. A
+  reaction is offered against the foe's attacks of opportunity for the current round or turn only: if its round or turn
+  ends first, the reaction lapses rather than using the next one.
+- A queued Reload Firearm is not cancelled by another character's Use Paper Cartridges toggle, only by a change to its
+  own pistol, ammunition or action. An explicit Lightning Reload is cancelled, with nothing spent, if its action or
+  ammunition changed after you gave the order (for example, turning Use Paper Cartridges off makes it a swift reload).
 - Reloading and holstering an early pistol provoke attacks of opportunity; drawing does not. Each holstered pistol is
   its own provoking action, including putting pistols away by switching weapon sets in combat, and a free holster still
   provokes. A foe with several attacks of opportunity (Combat Reflexes) can use one per action. Lightning Reload's
   reload does not provoke.
 - Voluntarily putting away any weapon from your hands during combat, melee weapons included (switching weapon sets,
-  or unequipping it into your inventory), provokes attacks of opportunity, whatever it costs. Drawing does not, and
-  neither do a dropped or removed weapon, shields, natural weapons, changes to a weapon set you are not using, or the
-  inventory screen's preview.
+  or unequipping it into your inventory from the inventory screen by double-clicking or dragging it), provokes attacks
+  of opportunity once per weapon, whatever it costs. Drawing does not, and neither do a dropped weapon, a weapon taken
+  or removed by anything other than your own inventory action, shields, natural weapons, changes to a weapon set you
+  are not using, or the inventory screen's preview.
 - During a full attack, an empty pistol is reloaded only when the reload is genuinely free and the Reload Firearm
   auto-use setting is on, and only with a legal hand: with two pistols that means Gun Twirling's free holster and Quick
   Draw's free draw. Lightning Reload (once per round, shared by both pistols) can supply one free reload.
@@ -84,7 +96,8 @@ or a Gunslinger bonus feat.
   not blind, has line of sight to you, you are not hidden from it in stealth, and if you are invisible it needs See
   Invisibility or True Seeing. Bluff (Kingmaker's Bluff check) against 10 + its base attack bonus + Wisdom modifier, or,
   only if it is trained (has ranks) in Perception, which includes Sense Motive, 10 + its Perception if higher. The DC is
-  4 higher against a nonhumanoid and 8 higher against a creature of animal Intelligence (1-2).
+  4 higher against a nonhumanoid and 8 higher against a creature of animal Intelligence (1-2). Humanoid follows the
+  creature's rules type as Kingmaker's person spells read it (a goblin, for example, is humanoid), not its bestiary group.
 - **Who can be feinted:** not a mindless creature. Kingmaker gives many mindless creatures a positive Intelligence, so
   undead follow the project's reviewed intelligent/mindless undead classification (skeletons and zombies are mindless;
   zombie lords, skeletal champions, ghosts and other intelligent undead are not), creatures with vermin racial Hit Dice
