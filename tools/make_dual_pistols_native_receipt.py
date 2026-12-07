@@ -33,6 +33,7 @@ for name in names:
     row = {
         "sessionSummarySha256": sha(summary_path),
         "status": summary.get("status"),
+        "loaderProfile": summary.get("loaderProfile"),
         "candidatePackage": os.path.basename(str(summary.get("candidateZip", "")).replace("\\", "/")),
         "candidatePackageSha256": summary.get("candidateZipSha256"),
         "candidateDllSha256": summary.get("candidateDllSha256"),
@@ -56,7 +57,7 @@ for name in names:
 
 receipt = {
     "schema": "kmg.dual-pistols.native-runs.v1",
-    "boundary": "Development candidates in the authorized loader-compat game copy (Kingmaker 2.1.7b, UMM 0.31.1, fixture KMCS_AFTER_NORMAL_012_MODONLY.zks; the quick-draw-provider sessions add CallOfTheWild and ProperFlanking2). Harness observations, not release qualification. Raw evidence stays machine-local; the digests bind these extracts to it. Raw observer streams (all attack and damage events, range geometry, cleanup) and long per-frame arrays are dropped, and machine paths reduced to file names.",
+    "boundary": "Development candidates in the authorized loader-compat game copy (Kingmaker 2.1.7b) on the loader profile each session names: umm-0.31.1 (component-assembled UMM 0.31.1) or owner-0.33.0 (a byte copy of the owner's UMM 0.33.0 installation, the mission's target). Fixture KMCS_AFTER_NORMAL_012_MODONLY.zks, except dual-pistols-transition-b, which loads the save written by dual-pistols-transition-a (copied into a derived disposable fixture folder in this lab); the quick-draw-provider and transition-b sessions add CallOfTheWild and ProperFlanking2. Harness observations, not release qualification. Raw evidence stays machine-local; the digests bind these extracts to it. Raw observer streams (all attack and damage events, range geometry, cleanup) and long per-frame arrays are dropped, and machine paths reduced to file names",
     "sessions": sessions,
 }
 with open(out, "w", encoding="utf-8", newline="\n") as f:
