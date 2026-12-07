@@ -22,9 +22,10 @@ namespace KingmakerGunslinger.Deeds
         {
             try
             {
+                // A command keeps the pistol it was created for (two pistols).
                 return ability != null && ability.Caster != null &&
-                    LightningReloadRuntime.Evaluate(ability.Caster,
-                        BlackPowder, LeadBall, UsedMarker).Decision.IsAvailable;
+                    LightningReloadRuntime.Evaluate(ability.Caster, Actions.DualPistolActionBinding.BoundTo(ability),
+                        BlackPowder, LeadBall, UsedMarker, false).Decision.IsAvailable;
             }
             catch { return false; }
         }
@@ -59,17 +60,26 @@ namespace KingmakerGunslinger.Deeds
             }
             if (ticket != null)
             {
-                double deadline = Now() + 6.0;
-                while (!ticket.Resolved && Now() < deadline && CanAct(context)) yield return null;
+                // Outer guard only: the provocation's own safety bound ends an unresolved reaction first (TimedOut, which
+                // never authorizes).
+                double guard = Now() + 45.0;
+                while (!ticket.Resolved && Now() < guard && CanAct(context)) yield return null;
             }
-            if (ticket != null && !ticket.Resolved)
+            string priceDetail = null;
+            if (ticket != null && !ticket.Authorizes)
                 Log("lightning.handling-unresolved", "The holster reaction did not resolve; Lightning Reload was not committed.");
             else if (!CanAct(context))
                 Log("lightning.handling-interrupted", "The caster could not act after the holster reaction; Lightning Reload was not committed.");
+            else if (!LightningReloadPresentation.MatchesPrice(context.Ability,
+                LightningReloadRuntime.Evaluate(caster, item, BlackPowder, LeadBall, UsedMarker, false), out priceDetail))
+                // Refused before the round's allowance or any ammunition is spent: the command was priced at a different
+                // action or ammunition profile than delivery would now commit.
+                Log("lightning.price-changed", priceDetail + ";The command's action or ammunition changed; Lightning Reload was not committed.");
             else if (item == null)
                 LightningReloadRuntime.Execute(caster, context, BlackPowder, LeadBall, UsedMarker);
             else
                 LightningReloadRuntime.Execute(caster, item, context, BlackPowder, LeadBall, UsedMarker, false);
+            LightningReloadPresentation.Forget(context.Ability);
             yield return new AbilityDeliveryTarget(target);
         }
 
