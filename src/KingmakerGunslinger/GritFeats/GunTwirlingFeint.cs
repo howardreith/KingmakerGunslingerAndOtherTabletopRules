@@ -169,11 +169,16 @@ namespace KingmakerGunslinger.GritFeats
                 unit.Descriptor.AddBuff(GreaterFeintBuff, context, new Rounds(1).Seconds);
         }
 
-        /// <summary>Native unit type internal names (engine data, not localized text): Humanoid* types are humanoid.</summary>
+        /// <summary>
+        /// Native unit type internal names (engine data, not localized text): Humanoid* types are humanoid. A unit with no
+        /// creature type but a playable race (player characters, companions and their copies) is humanoid: every
+        /// playable Kingmaker race is.
+        /// </summary>
         internal static bool IsHumanoid(UnitEntityData unit)
         {
             var type = unit == null || unit.Blueprint == null ? null : unit.Blueprint.Type;
-            return type != null && type.name != null && type.name.StartsWith("Humanoid", StringComparison.Ordinal);
+            if (type != null && type.name != null) return type.name.StartsWith("Humanoid", StringComparison.Ordinal);
+            return unit != null && unit.Descriptor != null && unit.Descriptor.Progression.Race != null;
         }
 
         private static void Log(string eventName, string detail)

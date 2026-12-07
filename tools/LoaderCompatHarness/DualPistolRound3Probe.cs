@@ -58,6 +58,17 @@ namespace KmgLoaderCompatHarness
             ItemEntity priorPrimary = main.Body.PrimaryHand.MaybeItem, priorSecondary = main.Body.SecondaryHand.MaybeItem;
             bool grantedReload = main.Descriptor.Abilities.GetAbility(reloadBlueprint) == null;
             if (grantedReload) main.Descriptor.AddFact(reloadBlueprint);
+            // A legal loading hand with two pistols: Amateur Gunslinger (a grit pool), Gun Twirling and Quick Draw.
+            var addedFeats = new List<Feature>();
+            var quickDraw = ResourcesLibrary.TryGetBlueprint<BlueprintFeature>(FallbackQuickDraw) ?? ResourcesLibrary.TryGetBlueprint<BlueprintFeature>(ProviderQuickDraw);
+            foreach (string guid in new[] { AmateurGunslingerFeat, DazzlingDisplayFeature, GunTwirlingFeat, quickDraw.AssetGuid })
+            {
+                var feat = ResourcesLibrary.TryGetBlueprint<BlueprintFeature>(guid);
+                if (feat != null && !main.Descriptor.HasFact(feat)) addedFeats.Add(main.Descriptor.Progression.Features.AddFeature(feat));
+            }
+            addedFeats.Add(AddFeat(main, WeaponFocusParametrized, PistolFocusParam()));
+            main.Descriptor.Resources.Restore(Blueprint<BlueprintAbilityResource>("grit"), 10);
+            observer.Shooters.Add(main);
             var priorAutoUse = main.AutoUseAbility;
             bool priorBrain = main.IsBrainActive;
             foreach (bool bothEmpty in new[] { false, true })
@@ -90,6 +101,7 @@ namespace KmgLoaderCompatHarness
                     Game.Instance.UI.SelectionManager.SelectUnit(main.View, true, false, false);
                     row["selected"] = Game.Instance.UI.SelectionManager.SelectedUnits.Contains(main);
                     row["autoUseAvailable"] = main.GetAvailableAutoUseAbility() != null;
+                    row["gritBefore"] = main.Descriptor.Resources.GetResourceAmount(Blueprint<BlueprintAbilityResource>("grit"));
                     row["ammunitionBefore"] = ammunition.Counts();
                     int before = observer.Shots.Count;
                     main.CombatState.Cooldown.StandardAction = 0f;
@@ -124,6 +136,8 @@ namespace KmgLoaderCompatHarness
             if (priorSecondary != null && priorSecondary.Collection != null) main.Body.SecondaryHand.InsertItem(priorSecondary);
             main.AutoUseAbility = priorAutoUse;
             main.IsBrainActive = priorBrain;
+            observer.Shooters.Remove(main);
+            foreach (Feature feat in addedFeats) if (feat != null) main.Descriptor.Progression.Features.RemoveFact(feat);
             if (grantedReload) main.Descriptor.RemoveFact(main.Descriptor.Abilities.GetAbility(reloadBlueprint));
         }
 
@@ -252,7 +266,7 @@ namespace KmgLoaderCompatHarness
             rows["boundDeeds"] = row;
             Game.Instance.IsPaused = true;
             UnitEntityData actor = DualWitness("BoundDeedWitness", from, to, out UnitEntityData target,
-                out ItemEntityWeapon primary, out ItemEntityWeapon secondary);
+                out ItemEntityWeapon primary, out ItemEntityWeapon secondary, 15);
             object gunslinger = ProductStatic(Bootstrap, "GunslingerClass");
             try
             {

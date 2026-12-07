@@ -131,8 +131,11 @@ namespace KmgLoaderCompatHarness
                     rows[kind] = row;
                     UnitEntityData actor = FeintPerformer("FeintPerformer", from);
                     UnitEntityData target = kind == "animal"
-                        ? NativeHostile(actor, from + dir * 4f, b => b.Type != null && b.Type.name.IndexOf("Animal", StringComparison.OrdinalIgnoreCase) >= 0 && b.name.IndexOf("Wolf", StringComparison.OrdinalIgnoreCase) >= 0, row, "target")
-                        : NativeHostile(actor, from + dir * 4f, b => b.Type != null && b.Type.name.IndexOf("Undead", StringComparison.OrdinalIgnoreCase) >= 0 && b.name.IndexOf("Skeleton", StringComparison.OrdinalIgnoreCase) >= 0, row, "target");
+                        ? NativeHostile(actor, from + dir * 4f, b => b.Type != null && b.Type.name.IndexOf("Animal", StringComparison.OrdinalIgnoreCase) >= 0, row, "target")
+                        : NativeHostile(actor, from + dir * 4f, b => b.Type != null && b.Type.name.IndexOf("Undead", StringComparison.OrdinalIgnoreCase) >= 0 &&
+                            (b.name.IndexOf("Skeleton", StringComparison.OrdinalIgnoreCase) >= 0 || b.name.IndexOf("Zombie", StringComparison.OrdinalIgnoreCase) >= 0), row, "target");
+                    row["unitTypesSeen"] = new JArray(ResourcesLibrary.GetBlueprints<BlueprintUnit>().Where(u => u != null && u.Type != null)
+                        .Select(u => u.Type.name).Distinct().OrderBy(n => n).Take(40));
                     if (target != null)
                     {
                         Fight(actor, target);
@@ -166,6 +169,8 @@ namespace KmgLoaderCompatHarness
                     UnitEntityData target = SpawnHostile(actor, from + dir * (float)(feet / FeetPerMeter));
                     target.IsBrainActive = false;
                     target.Descriptor.State.AddCondition(UnitCondition.CantMove);
+                    Fight(actor, target);
+                    yield return GameSeconds(0.4);
                     var data = new AbilityData(actor.Descriptor.Abilities.GetAbility(ResourcesLibrary.TryGetBlueprint<BlueprintAbility>(GunTwirlingFeintAbility)));
                     row["distanceFeet"] = Math.Round(actor.DistanceTo(target) * FeetPerMeter, 1);
                     row["canTarget"] = data.CanTarget(new TargetWrapper(target));
@@ -176,8 +181,8 @@ namespace KmgLoaderCompatHarness
                     var row = new JObject();
                     rows["twoPerformers"] = row;
                     UnitEntityData first = FeintPerformer("FeintPerformerA", from);
-                    UnitEntityData second = FeintPerformer("FeintPerformerB", from + Vector3.right * 1.6f);
-                    UnitEntityData target = SpawnHostile(first, from + dir * 1.4f);
+                    UnitEntityData second = FeintPerformer("FeintPerformerB", from + Vector3.Cross(dir, Vector3.up).normalized * 2.5f);
+                    UnitEntityData target = SpawnHostile(first, from + dir * 4f);
                     target.IsBrainActive = false;
                     target.Descriptor.State.AddCondition(UnitCondition.CantMove);
                     Fight(first, target);

@@ -118,9 +118,9 @@ namespace KmgLoaderCompatHarness
         }
 
         private UnitEntityData DualWitness(string label, Vector3 from, Vector3 to, out UnitEntityData target,
-            out ItemEntityWeapon primary, out ItemEntityWeapon secondary)
+            out ItemEntityWeapon primary, out ItemEntityWeapon secondary, int levels = 1)
         {
-            UnitEntityData actor = Gunslinger(label, from, 1, 20);
+            UnitEntityData actor = Gunslinger(label, from, levels, 20);
             target = SpawnHostile(actor, to);
             actor.IsBrainActive = false;
             actor.Stats.AdditionalAttackBonus.BaseValue = 100;
