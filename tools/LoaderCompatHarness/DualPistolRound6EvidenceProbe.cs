@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
+using Harmony12;
 using Kingmaker;
 using Kingmaker.Blueprints;
 using Kingmaker.Blueprints.Classes;
@@ -625,6 +626,9 @@ namespace KmgLoaderCompatHarness
             Record["fixture"] = "synthetic level-1 Gunslinger with two loaded pistols in Kingmaker's turn-based mode (standalone fixture: the main " +
                 "character joins combat so a turn order forms). Each case is one actor turn: a real move order, then the target is hovered through " +
                 "the turn's own hover handler (the engine's hover event; the turn chooses its attack mode), then an ordinary attack order " +
+                "(induced pointer state: while the target is hovered, a harness prefix reports PointerController.InGui as false, the value the " +
+                "real pointer has over the game world; the automated game window otherwise reports the pointer over GUI, which stops the turn's " +
+                "attack-mode prediction) " +
                 "(UnitAttack without ForceFullAttack: the engine decides full or single attack), no cooldown bypass.";
             try
             {
@@ -675,6 +679,7 @@ namespace KmgLoaderCompatHarness
                     // The player's route to the attack: pointing at the target. The engine's hover event calls the turn's own
                     // OnHoverObjectChanged; the turn's prediction update then chooses the smart-cursor variant, which offers the full
                     // attack only while a full-round action remains (no more than a five-foot step taken).
+                    PointerOverWorld(true);
                     turn.OnHoverObjectChanged(null, target.View.gameObject);
                     int hovered = Time.frameCount;
                     yield return Until("the turn's hover prediction", () => Time.frameCount > hovered + 5 || controller.CurrentTurn != turn, 5);
@@ -704,12 +709,14 @@ namespace KmgLoaderCompatHarness
                     row["plannedAttacks"] = new JArray(command.AllAttacks.Select(a => Hand(actor, a.Weapon)));
                     row["attackRolls"] = observer.Shots.Count - rolls;
                     row["after"] = controller.CurrentTurn == turn ? States(turn) : null;
+                    PointerOverWorld(false);
                     if (controller.CurrentTurn == turn) turn.OnHoverObjectChanged(target.View.gameObject, null);
                     if (controller.CurrentTurn == turn) turn.ForceToEnd(true);
                 }
             }
             finally
             {
+                PointerOverWorld(false);
                 actor.CombatState.LeaveCombat();
                 target.CombatState.LeaveCombat();
                 mainCharacter.CombatState.LeaveCombat();
@@ -720,6 +727,28 @@ namespace KmgLoaderCompatHarness
                 Record["turnBasedRestored"] = !CombatController.IsInTurnBasedCombat() && SettingsRoot.Instance.EnableTurnBasedMode.CurrentValue == wasEnabled;
             }
             ReleaseWitness(actor, target);
+        }
+
+        private static bool _pointerOverWorld;
+        private static HarmonyInstance _pointerHarmony;
+
+        private static bool InGuiPrefix(ref bool __result)
+        {
+            if (!_pointerOverWorld) return true;
+            __result = false;
+            return false;
+        }
+
+        /// <summary>Induced pointer state for the turn-based attack-mode prediction (harness Harmony prefix, labeled in the fixture).</summary>
+        private static void PointerOverWorld(bool over)
+        {
+            if (over && _pointerHarmony == null)
+            {
+                _pointerHarmony = HarmonyInstance.Create("kmg.loadercompat.round6.pointer");
+                MethodInfo getter = typeof(Kingmaker.Controllers.Clicks.PointerController).GetProperty("InGui", BindingFlags.Static | BindingFlags.Public).GetGetMethod();
+                _pointerHarmony.Patch(getter, new HarmonyMethod(typeof(DeedLifecycleProbe).GetMethod(nameof(InGuiPrefix), BindingFlags.Static | BindingFlags.NonPublic)), null, null);
+            }
+            _pointerOverWorld = over;
         }
 
         private static JToken R6Field(object owner, string name)
