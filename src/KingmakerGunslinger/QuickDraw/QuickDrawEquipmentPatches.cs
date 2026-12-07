@@ -22,8 +22,8 @@ namespace KingmakerGunslinger.QuickDraw
     /// turn controller's set-change handler. A change that is entirely free under
     /// <see cref="QuickDrawPolicy.IsFreeEquipmentChange"/> skips that charge and refreshes the hands immediately.
     /// Every other change keeps the native cost. The inventory doll always keeps its native refresh path.
-    /// Sheathing provokes and drawing does not: stowing a weapon from an active hand in combat is one provoking action per
-    /// weapon, free or charged (Gun Twirling and Quick Draw change the cost, not the provocation). Shields (donning or
+    /// Sheathing provokes and drawing does not: voluntarily stowing a weapon from an active hand in combat is one provoking
+    /// action per weapon, free or charged (Gun Twirling and Quick Draw change the cost, not the provocation). Shields (donning or
     /// removing one is a shield action), natural and empty-hand weapons and inventory-doll refreshes provoke nothing here.
     /// </summary>
     internal static class QuickDrawEquipmentPatches
@@ -189,10 +189,8 @@ namespace KingmakerGunslinger.QuickDraw
                 UnitDescriptor unit = __instance.Owner.Descriptor;
                 PendingSet pending = _pending;
                 bool partOfSwitch = pending != null && ReferenceEquals(pending.Unit, unit);
-                // A weapon leaving an active hand outside a set switch provokes only if it was put away: it lands in the
-                // party inventory (checked once the move completes). Dropping it, or the item vanishing, provokes nothing.
-                if (!partOfSwitch && !ReferenceEquals(previousItem, slot.MaybeItem) && StowCandidate(previousItem))
-                    FirearmHandlingProvocation.ProvokeIfPutAway(__instance.Owner, previousItem);
+                // A weapon leaving an active hand outside a set switch provokes only as a voluntary stow, decided by the
+                // player's inventory action itself (VoluntaryStow); a forced or scripted removal provokes nothing here.
                 if (!InCombatActive(__instance) || GetSlotData.Invoke(__instance, new object[] { slot }) == null) return true;
                 bool free;
                 if (partOfSwitch)
@@ -229,13 +227,6 @@ namespace KingmakerGunslinger.QuickDraw
         {
             var standard = view == null || view.Owner == null ? null : view.Owner.Commands.Standard;
             if (standard != null) standard.InterruptAsSoonAsPossible = true;
-        }
-
-        private static bool StowCandidate(ItemEntity item)
-        {
-            var weapon = item as ItemEntityWeapon;
-            return QuickDrawPolicy.StowProvokes(weapon != null, weapon != null && (weapon.Blueprint.IsNatural ||
-                weapon.Blueprint.IsUnarmed), item is ItemEntityShield);
         }
 
         private static void ProvokeStowedWeapons(UnitEntityData unit, IEnumerable<ItemEntity> stowed)

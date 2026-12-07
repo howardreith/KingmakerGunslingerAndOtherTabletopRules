@@ -1340,6 +1340,7 @@
     <Compile Include="QuickDraw\QuickDrawPolicy.cs" />
     <Compile Include="QuickDraw\QuickDrawRuntime.cs" />
     <Compile Include="QuickDraw\QuickDrawEquipmentPatches.cs" />
+    <Compile Include="QuickDraw\VoluntaryStowPatches.cs" />
     <Compile Include="QuickDraw\QuickDrawModule.cs" />
     <Compile Include="Grit\GritOwnership.cs" />
     <Compile Include="GritFeats\GritFeatPolicy.cs" />
