@@ -404,6 +404,64 @@ namespace KmgLoaderCompatHarness
             spawned.Remove(actor);
         }
 
+        /// <summary>The selected-pistol repair alone, out of combat from the start (no hostile is ever spawned).</summary>
+        private IEnumerator<object> DualPistolSelectedRepair()
+        {
+            Game.Instance.IsPaused = true;
+            var rows = new JObject();
+            Record["repair"] = rows;
+            foreach (string mode in new[] { "toggle-on-then-off-while-queued", "identical-replacement-while-queued" })
+            {
+                var row = new JObject();
+                rows[mode] = row;
+                UnitEntityData actor = Gunslinger("RepairOnlyWitness", Near(2f, 0f), 1, 20);
+                actor.IsBrainActive = false;
+                ItemEntityWeapon primary = Equip(actor, Firearm("Pistol"));
+                var secondary = new ItemEntityWeapon(Firearm("Pistol"));
+                actor.Body.SecondaryHand.InsertItem(secondary);
+                actor.View.HandsEquipment.UpdateAll();
+                var kit = (BlueprintItem)Member(ProductStatic(Bootstrap, "GunsmithingSupplies"), "GunsmithKit");
+                var inventory = Game.Instance.Player.Inventory;
+                int kitsBefore = inventory.Count(kit);
+                if (kitsBefore == 0) inventory.Add(kit, 1);
+                ItemEntityWeapon replacement = null;
+                try
+                {
+                    SetState(primary, StateOf(0, "Broken"));
+                    SetState(secondary, StateOf(0, "Broken"));
+                    SelectionToggle(actor).IsOn = true;
+                    yield return GameSeconds(0.3);
+                    row["partyInCombat"] = Game.Instance.Player.IsInCombat;
+                    var repair = (BlueprintAbility)ProductStatic(Bootstrap, "RepairTestMusketAbility");
+                    actor.CombatState.Cooldown.StandardAction = 0f;
+                    actor.CombatState.Cooldown.MoveAction = 0f;
+                    UnitUseAbility use = Use(actor, repair, actor, row);
+                    if (mode == "toggle-on-then-off-while-queued") SelectionToggle(actor).IsOn = false;
+                    else
+                    {
+                        actor.Body.SecondaryHand.RemoveItem(false);
+                        replacement = new ItemEntityWeapon(Firearm("Pistol"));
+                        actor.Body.SecondaryHand.InsertItem(replacement);
+                        SetState(replacement, StateOf(0, "Broken"));
+                    }
+                    double started = Now();
+                    yield return Until("selected repair", () => (use.IsFinished && (use.ExecutionProcess == null || use.ExecutionProcess.IsEnded)) || Now() > started + 14, 30);
+                    yield return GameSeconds(0.4);
+                    row["result"] = Used(use);
+                    row["after"] = Pair(primary, secondary);
+                    row["replacementAfter"] = replacement == null ? null : FullState(replacement);
+                    row["kitsAfter"] = inventory.Count(kit);
+                }
+                finally
+                {
+                    int extra = inventory.Count(kit) - kitsBefore;
+                    if (extra > 0) inventory.Remove(kit, extra);
+                    if (replacement != null && replacement.Wielder == null) replacement.Dispose();
+                }
+                RemoveWitness(actor); spawned.Remove(actor); observer.Units.Remove(actor);
+            }
+        }
+
         // ---- sheathing: only a voluntary put-away provokes ----
 
         private IEnumerable<object> SheathingCases(Vector3 from, JObject rows)
