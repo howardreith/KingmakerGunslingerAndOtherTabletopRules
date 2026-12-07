@@ -99,7 +99,7 @@ namespace KingmakerGunslinger.Reloading
                     while (!ticket.Resolved && GameSeconds() < deadline && CanStillAct(context))
                         yield return null;
                 }
-                if (availability != null) Finish(context, availability);
+                if (availability != null) Finish(context, availability, ticket == null || ticket.Resolved);
             }
             finally
             {
@@ -158,10 +158,17 @@ namespace KingmakerGunslinger.Reloading
             }
         }
 
-        private void Finish(AbilityExecutionContext context, ReloadTestMusketAvailability provoked)
+        private void Finish(AbilityExecutionContext context, ReloadTestMusketAvailability provoked, bool reactionsResolved)
         {
             try
             {
+                if (!reactionsResolved)
+                {
+                    // Fail closed: the reload does not commit while a reaction it provoked is still outstanding.
+                    RecordUnavailable("Cannot reload now.",
+                        "The reactions this reload's handling provoked did not resolve in time.");
+                    return;
+                }
                 if (!CanStillAct(context))
                 {
                     RecordUnavailable("Cannot reload now.",
@@ -173,6 +180,16 @@ namespace KingmakerGunslinger.Reloading
                 if (!availability.IsAvailable)
                 {
                     RecordUnavailable(availability.Reason, availability.TechnicalReason);
+                    return;
+                }
+                // The command was priced with this item, ammunition profile and action: commit only that plan.
+                if (!ReferenceEquals(availability.Weapon, provoked.Weapon) || availability.Plan == null || provoked.Plan == null ||
+                    !ReferenceEquals(availability.Plan.Profile, provoked.Plan.Profile) ||
+                    availability.Plan.Action != provoked.Plan.Action ||
+                    !ReloadQueuedPlanBinding.IsCurrent(context.Ability, availability.Plan))
+                {
+                    RecordUnavailable(ReloadPlayerFacingReasonPolicy.ForQueuedPlanChange(),
+                        "The reload's item, ammunition or action changed while its reactions resolved.");
                     return;
                 }
                 FirearmReloadResult result = ReloadTestMusketRuntime.Commit(context.Caster.Descriptor,

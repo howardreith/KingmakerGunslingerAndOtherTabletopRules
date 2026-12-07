@@ -33,6 +33,11 @@ namespace KingmakerGunslinger.GritFeats
         [JsonProperty]
         private bool m_AddedResource;
 
+        // Set when this fact adds the pool; the published starting amount is applied once the native level-up that
+        // granted it has fully committed (character creation can leave the new pool full).
+        [JsonProperty]
+        private bool m_StartPending;
+
         private bool HasClassGrit
         {
             get { return Owner != null && ClassGritFacts.Any(fact => fact != null && Owner.HasFact(fact)); }
@@ -50,6 +55,7 @@ namespace KingmakerGunslinger.GritFeats
             {
                 Owner.Resources.Add(Resource, false);
                 m_AddedResource = true;
+                m_StartPending = true;
                 if (!HasClassGrit) Owner.Resources.Restore(Resource, GritFeatPolicy.AmateurStartingGrit(ExtraGritRanks));
             }
         }
@@ -68,6 +74,18 @@ namespace KingmakerGunslinger.GritFeats
             // The resource base is 1; add the Wisdom modifier above that floor, as class grit does.
             int modifier = Math.Max(1, Owner.Stats.Wisdom.Bonus);
             bonus += modifier - 1;
+        }
+
+        /// <summary>After the granting level-up commits: the pool holds exactly the published starting amount.</summary>
+        internal void ApplyPendingStart()
+        {
+            if (!m_StartPending || Owner == null || Resource == null) return;
+            m_StartPending = false;
+            if (HasClassGrit || !Owner.Resources.ContainsResource(Resource)) return;
+            int start = GritFeatPolicy.AmateurStartingGrit(ExtraGritRanks);
+            int current = Owner.Resources.GetResourceAmount(Resource);
+            if (current > start) Owner.Resources.Spend(Resource, current - start);
+            else if (current < start) Owner.Resources.Restore(Resource, start - current);
         }
 
         public void HandleRestFinished(RestStatus status)
@@ -228,6 +246,29 @@ namespace KingmakerGunslinger.GritFeats
         public override string GetUIText()
         {
             return "Grit feat (Gunslinger bonus feat or general feat)";
+        }
+    }
+
+    /// <summary>Applies Amateur Gunslinger's published starting grit once the native level-up has fully committed.</summary>
+    [Harmony12.HarmonyPatch(typeof(LevelUpController), "Commit")]
+    internal static class AmateurStartingGritAfterCommit
+    {
+        private static void Postfix(LevelUpController __instance)
+        {
+            try
+            {
+                UnitDescriptor unit = __instance == null ? null : __instance.Unit;
+                if (unit == null) return;
+                foreach (Feature feature in unit.Progression.Features.Enumerable.ToArray())
+                    feature.CallComponents<AmateurGritComponent>(component => component.ApplyPendingStart());
+            }
+            catch (Exception exception)
+            {
+                ModContext context;
+                if (ModContext.TryGet(out context))
+                    context.Logger.Failure("grit-feats", "amateur.start-after-commit-failed",
+                        "Amateur Gunslinger's starting grit could not be applied after level-up.", exception);
+            }
         }
     }
 }

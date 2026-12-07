@@ -254,6 +254,23 @@ namespace KingmakerGunslinger.Firing
             return !authorized && (Ledger.IsSuppressed(actor, item) || Ledger.RequiresOrder(actor, item));
         }
 
+        /// <summary>
+        /// An order captured before this item's latest committed degradation stays stale for the item, whatever its hold
+        /// flags say now (a later recovery clears the flags but keeps the newer generation): it may not use that item.
+        /// </summary>
+        private static bool Stale(DualOrder order, UnitEntityData actor, ItemEntityWeapon item)
+        {
+            if (order == null || item == null) return false;
+            if (ReferenceEquals(item, order.Primary)) return order.PrimaryEpoch != Ledger.Epoch(actor, item);
+            if (ReferenceEquals(item, order.Secondary)) return order.SecondaryEpoch != Ledger.Epoch(actor, item);
+            return false;
+        }
+
+        private static bool HeldFor(State state, UnitAttack command, ItemEntityWeapon item)
+        {
+            return Stale(state.Order, state.Actor, item) || Held(state.Actor, item, Authorized(state, command, item));
+        }
+
         // ---- resources ----
 
         private struct Planning
@@ -264,7 +281,7 @@ namespace KingmakerGunslinger.Firing
         }
 
         /// <summary>What one held pistol can draw on for a new command, from its live state and the unit's capabilities.</summary>
-        private static HandResources Resources(UnitEntityData actor, ItemEntityWeapon weapon, bool authorized,
+        private static HandResources Resources(UnitEntityData actor, ItemEntityWeapon weapon, bool authorized, bool stale,
             ref int sharedReloads)
         {
             ExactEquippedFirearmContext context;
@@ -272,7 +289,7 @@ namespace KingmakerGunslinger.Firing
             if (actor == null || weapon == null ||
                 !ExactEquippedFirearmResolver.TryResolveItem(actor.Descriptor, weapon, out context, out reason))
                 return new HandResources(0, false, false, false);
-            bool usable = context.EffectiveCondition != FirearmCondition.Wrecked && !Held(actor, weapon, authorized);
+            bool usable = context.EffectiveCondition != FirearmCondition.Wrecked && !stale && !Held(actor, weapon, authorized);
             ReloadTestMusketAvailability free;
             using (FirearmHandlingCapabilities.PlanningSequence())
                 free = LegalFreeReload(actor, weapon, true);
@@ -287,12 +304,12 @@ namespace KingmakerGunslinger.Firing
         }
 
         private static Planning Plan(UnitEntityData actor, ItemEntityWeapon primary, bool primaryAuthorized,
-            ItemEntityWeapon secondary, bool secondaryAuthorized)
+            ItemEntityWeapon secondary, bool secondaryAuthorized, DualOrder order = null)
         {
             var planning = new Planning();
             int shared = 0;
-            planning.Primary = Resources(actor, primary, primaryAuthorized, ref shared);
-            planning.Secondary = Resources(actor, secondary, secondaryAuthorized, ref shared);
+            planning.Primary = Resources(actor, primary, primaryAuthorized, Stale(order, actor, primary), ref shared);
+            planning.Secondary = Resources(actor, secondary, secondaryAuthorized, Stale(order, actor, secondary), ref shared);
             planning.SharedReloads = shared;
             planning.LightningAvailable = planning.Primary.LightningEligible || planning.Secondary.LightningEligible;
             return planning;
@@ -415,7 +432,7 @@ namespace KingmakerGunslinger.Firing
                 var hands = new List<PlannedAttackHand>(__result.Count);
                 foreach (AttackHandInfo attack in __result) hands.Add(HandOf(attack));
                 Planning planning = Plan(state.Actor, state.Primary, Authorized(state, __instance, state.Primary),
-                    state.Secondary, Authorized(state, __instance, state.Secondary));
+                    state.Secondary, Authorized(state, __instance, state.Secondary), state.Order);
                 DualFirearmAttackPlan plan = DualFirearmAttackPlanPolicy.PlanFullAttack(hands, planning.Primary,
                     planning.Secondary, planning.SharedReloads, planning.LightningAvailable);
                 if (!plan.HasAttack)
@@ -457,7 +474,7 @@ namespace KingmakerGunslinger.Firing
                 if (state == null) return;
                 state.OffHandAttackClaimed = false;
                 Planning planning = Plan(state.Actor, state.Primary, Authorized(state, __instance, state.Primary),
-                    state.Secondary, Authorized(state, __instance, state.Secondary));
+                    state.Secondary, Authorized(state, __instance, state.Secondary), state.Order);
                 PlannedAttackHand? hand = DualFirearmAttackPlanPolicy.SelectSingleAttack(planning.Primary,
                     planning.Secondary, planning.SharedReloads, planning.LightningAvailable);
                 if (!hand.HasValue)
@@ -667,7 +684,7 @@ namespace KingmakerGunslinger.Firing
                 }
 
                 bool loaded = !context.Firearm.Repository.State.IsEmpty;
-                bool held = Held(state.Actor, weapon, Authorized(state, command, weapon));
+                bool held = HeldFor(state, command, weapon);
                 ReloadTestMusketAvailability reload = loaded ? null : LegalFreeReload(state.Actor, weapon);
                 DualFirearmContinuation decision = DualFirearmContinuationPolicy.Decide(
                     state.BrokeDuringCommand.Contains(weapon),

@@ -130,6 +130,16 @@ namespace KingmakerGunslinger.Firing
                 return UnitUseAbility.CreateCastCommand(ability, target);
             var view = clickedObject == null ? null : clickedObject.GetComponent<Kingmaker.View.UnitEntityView>();
             UnitEntityData actor = ability.Caster.Unit;
+            if (view != null && actor != null && ExactEquippedFirearmResolver.IsDualEarlyPistols(actor.Descriptor) &&
+                ReferenceEquals(actor.GetAvailableAutoUseAbility(), ability))
+            {
+                // Two pistols: the click attacks with whichever pistol can fire (its chamber, a legal free reload or
+                // Lightning Reload, planned by the dual attack); when neither can, the auto-use reload is cast as the
+                // native auto-use would, and the player attacks once it has loaded.
+                string dualReason;
+                if (DualFirearmAttackRuntime.MayConstructAttack(actor, out dualReason)) return CreateAttack(actor, view.EntityData);
+                return UnitUseAbility.CreateCastCommand(ability, target);
+            }
             ExactEquippedFirearmContext firearm;
             if (view == null || !Resolve(actor, view.EntityData, out firearm) ||
                 firearm.EffectiveCondition == FirearmCondition.Wrecked ||
