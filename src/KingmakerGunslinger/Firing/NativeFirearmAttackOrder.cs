@@ -137,7 +137,8 @@ namespace KingmakerGunslinger.Firing
                 // Lightning Reload, planned by the dual attack); when neither can, the auto-use reload is cast as the
                 // native auto-use would, and the player attacks once it has loaded.
                 string dualReason;
-                if (DualFirearmAttackRuntime.MayConstructAttack(actor, out dualReason)) return CreateAttack(actor, view.EntityData);
+                // Evaluated with the authorization this fresh order against the clicked enemy can supply.
+                if (DualFirearmAttackRuntime.MayConstructAttack(actor, view.EntityData, out dualReason)) return CreateAttack(actor, view.EntityData);
                 return UnitUseAbility.CreateCastCommand(ability, target);
             }
             ExactEquippedFirearmContext firearm;

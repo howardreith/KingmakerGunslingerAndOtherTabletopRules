@@ -171,8 +171,14 @@ namespace KingmakerGunslinger.Firing
                 if (source != PlannedShotSource.Contingent && source != PlannedShotSource.Other) anyAffordable = true;
             if (!anyAffordable)
             {
-                kept.Clear();
-                sources.Clear();
+                // No pistol shot is affordable: the contingent pistol slots go, but an attack that uses neither pistol
+                // (another limb) keeps its place.
+                for (int i = kept.Count - 1; i >= 0; i--)
+                    if (sources[i] != PlannedShotSource.Other)
+                    {
+                        kept.RemoveAt(i);
+                        sources.RemoveAt(i);
+                    }
             }
 
             return new DualFirearmAttackPlan(kept, sources, offHand, lightningHand);

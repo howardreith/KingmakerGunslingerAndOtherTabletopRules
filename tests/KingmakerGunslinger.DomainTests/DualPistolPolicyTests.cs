@@ -116,6 +116,16 @@ namespace KingmakerGunslinger.DomainTests
             DualFirearmAttackPlan plan = DualFirearmAttackPlanPolicy.PlanFullAttack(hands, Loaded(1), Loaded(1), Plenty, false);
             Assertions.True(plan.Kept.SequenceEqual(new[] { 0, 1, 3 }),
                 "Additional limbs are never filtered and native order is kept: " + string.Join(",", plan.Kept));
+
+            // Neither pistol can fire (both empty, one with only a contingent reload route): the pistol slots go, but the
+            // native attack that uses neither pistol keeps its place.
+            DualFirearmAttackPlan unusable = DualFirearmAttackPlanPolicy.PlanFullAttack(hands, FreeReloads(0), Loaded(0), 0, false);
+            Assertions.True(unusable.HasAttack && unusable.Kept.SequenceEqual(new[] { 3 }) &&
+                unusable.Sources.SequenceEqual(new[] { PlannedShotSource.Other }),
+                "An independent limb attack survives two pistols that cannot fire: " + string.Join(",", unusable.Kept));
+            DualFirearmAttackPlan wrecked = DualFirearmAttackPlanPolicy.PlanFullAttack(hands, Unusable(), Unusable(), Plenty, true);
+            Assertions.True(wrecked.Kept.SequenceEqual(new[] { 3 }) && !wrecked.OffHandAttackClaimed,
+                "Two unusable pistols leave only the limb attack, with no off-hand claim.");
         }
 
         private static void DualSingleAttackPrefersAPistolThatCanFire()

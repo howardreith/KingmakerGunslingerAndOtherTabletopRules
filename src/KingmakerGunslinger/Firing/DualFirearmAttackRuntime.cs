@@ -47,7 +47,9 @@ namespace KingmakerGunslinger.Firing
         // UnitCommand.HasAnimation: while false, the base Tick acts at once (OnAction, which triggers the planned attack).
         private static readonly FieldInfo HasAnimationField = AccessTools.Field(typeof(Kingmaker.UnitLogic.Commands.Base.UnitCommand), "HasAnimation");
         private static readonly FieldInfo PretendActTimeField = AccessTools.Field(typeof(Kingmaker.UnitLogic.Commands.Base.UnitCommand), "m_PretendActTime");
-        private const double ReactionWaitSeconds = 3.0;
+        // Outer guard only (game seconds): each reaction ends definitively, or times out (never authorizing) at the
+        // provocation's own safety bound first.
+        internal const double ReactionWaitSeconds = 45.0;
         private static readonly ConditionalWeakTable<UnitAttack, State> States = new ConditionalWeakTable<UnitAttack, State>();
         private static readonly ConditionalWeakTable<UnitCommand, DualOrder> Orders = new ConditionalWeakTable<UnitCommand, DualOrder>();
         [ThreadStatic] private static DualOrder _constructing;
@@ -382,10 +384,33 @@ namespace KingmakerGunslinger.Firing
         /// </summary>
         internal static bool MayConstructAttack(UnitEntityData actor, out string reason)
         {
+            return MayConstructAttack(actor, null, out reason);
+        }
+
+        /// <summary>
+        /// The factory decision for a fresh player order against <paramref name="target"/>: evaluated with the
+        /// authorization that this order can supply (as its construction will), before the order exists. A preview or a
+        /// stale order releases nothing: release happens only when an accepted order begins.
+        /// </summary>
+        internal static bool MayConstructAttack(UnitEntityData actor, UnitEntityData target, out string reason)
+        {
             reason = null;
             ExactEquippedFirearmContext primary, secondary;
             if (actor == null || !ExactEquippedFirearmResolver.TryResolveDualEarlyPistols(actor.Descriptor, out primary, out secondary))
                 return true;
+            DualOrder previous = _constructing;
+            if (target != null && previous == null) _constructing = Capture(actor, target);
+            try { return MayConstructAttackNow(actor, primary, secondary, out reason); }
+            finally { _constructing = previous; }
+        }
+
+        private static bool MayConstructAttackNow(UnitEntityData actor, ExactEquippedFirearmContext primary,
+            ExactEquippedFirearmContext secondary, out string reason)
+        {
+            reason = null;
+            // An attack that uses neither pistol (a natural or other limb the native full attack includes) can still be
+            // made when neither pistol can fire.
+            if (OtherLimb(actor) != null) return true;
             Planning planning = Plan(actor, primary.Weapon, ConstructionAuthorizes(actor, primary.Weapon),
                 secondary.Weapon, ConstructionAuthorizes(actor, secondary.Weapon));
             if (planning.Primary.CanShoot(planning.SharedReloads, planning.LightningAvailable) ||
@@ -396,6 +421,13 @@ namespace KingmakerGunslinger.Firing
                 ? "Both pistols are Wrecked."
                 : "Neither pistol can fire: both are unloaded (or held back after a misfire). Free a hand to reload.";
             return false;
+        }
+
+        /// <summary>A limb that is not a hand and carries a weapon (as the native full attack includes it), or null.</summary>
+        private static WeaponSlot OtherLimb(UnitEntityData actor)
+        {
+            if (actor == null || actor.Body == null || actor.Body.AdditionalLimbs == null) return null;
+            return actor.Body.AdditionalLimbs.FirstOrDefault(limb => limb != null && limb.HasWeapon && limb.HasItem);
         }
 
         // ---- command list construction ----
@@ -493,6 +525,14 @@ namespace KingmakerGunslinger.Firing
                     planning.Secondary, planning.SharedReloads, planning.LightningAvailable);
                 if (!hand.HasValue)
                 {
+                    // Neither pistol can fire: the native single attack's own fallback, a limb that is not a hand.
+                    WeaponSlot limb = OtherLimb(state.Actor);
+                    if (limb != null)
+                    {
+                        __result = new List<AttackHandInfo> { new AttackHandInfo(limb, 0, 0) };
+                        Log("dual.single-attack-other-limb", "item=" + limb.MaybeItem.Blueprint.name);
+                        return;
+                    }
                     state.Refused = true;
                     Interlocked.Increment(ref _refused);
                     Log("dual.command-refused", "reason=no-pistol-can-fire;single=true");
@@ -522,7 +562,10 @@ namespace KingmakerGunslinger.Firing
         private static bool BeforeStartAttack(UnitAttack __instance, bool __0, ref bool __result)
         {
             State state;
-            if (__instance == null || !States.TryGetValue(__instance, out state)) return true;
+            if (__instance == null) return true;
+            // One firearm: a provoking reload before a later iterative shot resolves its reactions first.
+            if (!States.TryGetValue(__instance, out state))
+                return FreeActionFullAttackReloadPatch.BeforeStartNext(__instance, __0, ref __result);
             if (state.Refused)
             {
                 __result = false;
@@ -535,7 +578,8 @@ namespace KingmakerGunslinger.Firing
                     PendingHandling pending = state.Pending;
                     if (!pending.Ticket.Resolved && Now() < pending.Deadline && CanAct(state.Actor))
                         return Postpone(__instance, ref __result);
-                    if (pending.Ticket.Resolved && !pending.Lightning && !pending.LoadingProvoked && CanAct(state.Actor))
+                    if (pending.Ticket.Resolved && pending.Ticket.Authorizes && !pending.Lightning && !pending.LoadingProvoked &&
+                        CanAct(state.Actor))
                     {
                         // The holster's reactions resolved and the actor can act: now the loading step provokes.
                         ReloadTestMusketAvailability live = LegalFreeReload(state.Actor, pending.Weapon);
@@ -548,7 +592,7 @@ namespace KingmakerGunslinger.Firing
                         }
                     }
                     state.Pending = null;
-                    if (!pending.Ticket.Resolved)
+                    if (!pending.Ticket.Resolved || !pending.Ticket.Authorizes)
                     {
                         // Fail closed: a handling reaction never resolved, so the dependent reload is not committed.
                         Log("dual.handling-unresolved", "hand=" + HandName(state, pending.Weapon));
@@ -592,7 +636,7 @@ namespace KingmakerGunslinger.Firing
         }
 
         /// <summary>Delays this attack's start to a later tick (the native command retries while it has not started).</summary>
-        private static bool Postpone(UnitAttack command, ref bool result)
+        internal static bool Postpone(UnitAttack command, ref bool result)
         {
             HasStartedAttackField.SetValue(command, false);
             // The first attack has started no animation yet. With HasAnimation false the base command would act on its
