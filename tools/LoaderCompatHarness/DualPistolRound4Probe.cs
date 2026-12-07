@@ -43,8 +43,9 @@ namespace KmgLoaderCompatHarness
                 foreach (object w in Round2Step("holsterIncapacitation", rows, () => HolsterIncapacitationCases(from, rows))) yield return w;
                 foreach (object w in Round2Step("fullAttackHolster", rows, () => FullAttackHolsterCases(from, to, rows))) yield return w;
                 foreach (object w in Round2Step("stunningShot", rows, () => StunningShotCases(from, to, rows))) yield return w;
-                foreach (object w in Round2Step("selectedRepair", rows, () => SelectedRepairCase(from, to, rows))) yield return w;
                 foreach (object w in Round2Step("sheathing", rows, () => SheathingCases(from, rows))) yield return w;
+                // Last: ends combat for every unit (Repair Firearm is refused in combat).
+                foreach (object w in Round2Step("selectedRepair", rows, () => SelectedRepairCase(from, to, rows))) yield return w;
             }
             finally
             {
@@ -348,7 +349,7 @@ namespace KmgLoaderCompatHarness
             Game.Instance.IsPaused = true;
             UnitEntityData actor = DualWitness("RepairWitness", from, to, out UnitEntityData target,
                 out ItemEntityWeapon primary, out ItemEntityWeapon secondary);
-            var kit = (BlueprintItem)ProductStatic(Bootstrap, "FirearmRepairKit");
+            var kit = (BlueprintItem)Member(ProductStatic(Bootstrap, "GunsmithingSupplies"), "GunsmithKit");
             var inventory = Game.Instance.Player.Inventory;
             int kitsBefore = inventory.Count(kit);
             if (kitsBefore == 0) inventory.Add(kit, 1);

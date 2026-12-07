@@ -52,27 +52,19 @@ namespace KingmakerGunslinger.Actions
         }
 
         /// <summary>
-        /// Whether an attack with this weapon may consume this armed marker. A marker armed with a chosen pistol carries
-        /// that pistol's persisted item identity (it survives save and load); only that exact pistol consumes it. A marker
-        /// armed without two pistols is unbound and any firearm attack uses it, as before.
+        /// Whether an attack with this weapon may consume this armed marker. A marker armed with a chosen pistol keeps a
+        /// reference to that exact item, saved with the marker (the save serializer preserves object references, as it
+        /// does for native modifiers whose source is an item), so the binding survives save and load and an identical
+        /// replacement is a different item. A marker armed without two pistols is unbound and any firearm attack uses it.
         /// </summary>
         internal static bool ArmedAllows(Buff marker, ItemEntityWeapon weapon)
         {
             if (marker == null) return true;
             DualPistolArmedFirearm persisted = marker.Components.OfType<DualPistolArmedFirearm>().FirstOrDefault();
-            if (persisted != null && !string.IsNullOrEmpty(persisted.FirearmId))
-                return weapon != null && persisted.FirearmId == IdentityOf(weapon);
+            if (persisted != null && persisted.Firearm != null)
+                return weapon != null && ReferenceEquals(persisted.Firearm, weapon);
             Holder holder;
             return !Armed.TryGetValue(marker, out holder) || ReferenceEquals(holder.Item, weapon);
-        }
-
-        /// <summary>Kingmaker's own persisted identity of the exact item (ItemEntity.UniqueId), or null.</summary>
-        internal static string IdentityOf(ItemEntityWeapon weapon)
-        {
-            FirearmItemId identity;
-            string reason;
-            return weapon != null && new KingmakerFirearmItemIdentityProvider().TryGetIdentity(weapon, out identity, out reason) && identity != null
-                ? identity.ToString() : null;
         }
 
         /// <summary>Records the chosen pistol on the armed marker so the binding survives save and load.</summary>
@@ -81,7 +73,7 @@ namespace KingmakerGunslinger.Actions
             if (marker == null || item == null) return;
             BindArmed(marker, item);
             DualPistolArmedFirearm persisted = marker.Components.OfType<DualPistolArmedFirearm>().FirstOrDefault();
-            if (persisted != null) persisted.FirearmId = IdentityOf(item);
+            if (persisted != null) persisted.Firearm = item;
         }
 
         /// <summary>
@@ -126,11 +118,11 @@ namespace KingmakerGunslinger.Actions
         }
     }
 
-    /// <summary>The chosen pistol's persisted identity on an armed deed marker (per buff, saved with it).</summary>
+    /// <summary>The chosen pistol on an armed deed marker (per buff, saved with it as an object reference).</summary>
     public sealed class DualPistolArmedFirearm : Kingmaker.UnitLogic.Buffs.Components.BuffLogic
     {
         [Newtonsoft.Json.JsonProperty]
-        public string FirearmId;
+        public ItemEntityWeapon Firearm;
     }
 
     /// <summary>Binds the chosen pistol when a Quick Clear, Lightning Reload or Repair Firearm command is created.</summary>

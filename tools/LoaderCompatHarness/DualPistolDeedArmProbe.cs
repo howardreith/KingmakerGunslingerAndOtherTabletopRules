@@ -27,16 +27,23 @@ namespace KmgLoaderCompatHarness
     {
         private const string ActionBindingType = "KingmakerGunslinger.Actions.DualPistolActionBinding";
 
+        /// <summary>A stable label for an item within one run (the engine's object hash); identity is compared by reference.</summary>
         private static string ItemIdentity(ItemEntityWeapon weapon)
         {
-            return weapon == null ? null : (string)Product(ActionBindingType).GetMethod("IdentityOf", Any).Invoke(null, new object[] { weapon });
+            return weapon == null ? null : weapon.Blueprint.name + "#" + System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(weapon).ToString("X8");
+        }
+
+        private static object PersistedArmedItem(Buff marker)
+        {
+            object component = marker == null ? null : marker.Components.FirstOrDefault(c => c != null && c.GetType().Name == "DualPistolArmedFirearm");
+            return component == null ? null : component.GetType().GetField("Firearm", Any).GetValue(component);
         }
 
         private static string PersistedArmedId(Buff marker)
         {
             if (marker == null) return null;
-            object component = marker.Components.FirstOrDefault(c => c != null && c.GetType().Name == "DualPistolArmedFirearm");
-            return component == null ? "no-component" : (string)component.GetType().GetField("FirearmId", Any).GetValue(component);
+            if (!marker.Components.Any(c => c != null && c.GetType().Name == "DualPistolArmedFirearm")) return "no-component";
+            return ItemIdentity(PersistedArmedItem(marker) as ItemEntityWeapon);
         }
 
         private static bool ArmedAllowsWeapon(Buff marker, ItemEntityWeapon weapon)
@@ -55,6 +62,8 @@ namespace KmgLoaderCompatHarness
                 ["persistedId"] = PersistedArmedId(buff),
                 ["primaryId"] = ItemIdentity(primary),
                 ["secondaryId"] = ItemIdentity(secondary),
+                ["persistedIsPrimary"] = buff != null && ReferenceEquals(PersistedArmedItem(buff), primary),
+                ["persistedIsSecondary"] = buff != null && ReferenceEquals(PersistedArmedItem(buff), secondary),
                 ["primaryAllowed"] = buff != null && ArmedAllowsWeapon(buff, primary),
                 ["secondaryAllowed"] = buff != null && ArmedAllowsWeapon(buff, secondary),
                 ["grit"] = GritOf(actor)
@@ -165,6 +174,7 @@ namespace KmgLoaderCompatHarness
             Game.Instance.IsPaused = true;
             UnitEntityData main = Game.Instance.Player.MainCharacter.Value;
             var gunslinger = Blueprint<BlueprintCharacterClass>("class");
+            main.Descriptor.Stats.Wisdom.BaseValue = 20;
             int levels = Math.Max(0, 19 - main.Descriptor.Progression.GetClassLevel(gunslinger));
             Level(main, gunslinger, null, levels);
             Record["classLevel"] = main.Descriptor.Progression.GetClassLevel(gunslinger);
