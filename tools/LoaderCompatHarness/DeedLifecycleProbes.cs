@@ -366,6 +366,9 @@ namespace KmgLoaderCompatHarness
                     case "dualPistolDeedArm": routine = DualPistolDeedArm(); break;
                     case "dualPistolCancel": routine = DualPistolCancel(); break;
                     case "dualPistolRound5": routine = DualPistolRound5(); break;
+                    case "dualPistolDefects": routine = DualPistolDefects(); break;
+                    case "dualPistolDefects2": routine = DualPistolDefects2(); break;
+                    case "dualPistolDefectsMain": routine = DualPistolDefectsMain(); break;
                     case "dualPistolTradeVariants": routine = DualPistolTradeVariants(); break;
                     case "dualPistolSelectedRepair": routine = DualPistolSelectedRepair(); break;
                     case "dualPistolDeedPersistSetup": routine = DualPistolDeedPersistSetup(); break;
@@ -376,6 +379,12 @@ namespace KmgLoaderCompatHarness
                     case "dualPistolArithmetic": routine = DualPistolArithmetic(); break;
                     case "dualPistolTransitionSetup": routine = DualPistolTransitionSetup(); break;
                     case "dualPistolTransitionCheck": routine = DualPistolTransitionCheck(); break;
+                    case "dualPistolRespecTradeSetup": routine = DualPistolRespecTradeSetup(); break;
+                    case "dualPistolRespecTradeLoad": routine = DualPistolRespecTradeLoad(); break;
+                    case "dualPistolRespecTradeRebuild": routine = DualPistolRespecTradeRebuild(); break;
+                    case "dualPistolQuickDrawBuildSetup": routine = DualPistolQuickDrawBuildSetup(); break;
+                    case "dualPistolQuickDrawRespecKeep": routine = DualPistolQuickDrawRespecKeep(); break;
+                    case "dualPistolQuickDrawRespecDrop": routine = DualPistolQuickDrawRespecDrop(); break;
                     case "firearmProjectileCameraInterrupt": routine = FirearmProjectileCameraInterrupt(); break;
                     case "firearmProjectileCameraRestoreRetry": routine = FirearmProjectileCameraRestoreRetry(); break;
                     case "bleeds": routine = Bleeds(); break;

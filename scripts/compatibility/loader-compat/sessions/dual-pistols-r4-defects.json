@@ -1,0 +1,66 @@
+{
+  "name": "dual-pistols-r4-defects",
+  "description": "Round 4 defect fixes: reaction budget window and timeout, last shared cartridge during a holster reaction, single-pistol iterative reload reactions, per-command deed binding and two orders from one slot, stale and rolled-back deed markers, Lightning Reload price, another character's paper toggle, a limb attack with unusable pistols, the Overhaul alias; the desktop click after a misfire and the inventory stow on the main character.",
+  "ownerMods": [],
+  "fixtureSaves": [
+    "KMCS_AFTER_NORMAL_012_MODONLY.zks"
+  ],
+  "launches": [
+    {
+      "label": "dual-pistols-r4-defects",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]"
+        ]
+      },
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "dual-pistols-r4-defects-main",
+            "match": "dualPistolDefectsMain",
+            "invariants": {
+              "class": "abca4797366d4df0831a418eee39069a",
+              "grit": "9876b3e744dd422b9c259d19861ad222",
+              "crossbow": "19a5092244dcf99478dcd73c974828b1"
+            },
+            "timeoutSeconds": 300,
+            "continueOnFailure": true
+          },
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "dual-pistols-r4-defects",
+            "match": "dualPistolDefects",
+            "invariants": {
+              "class": "abca4797366d4df0831a418eee39069a",
+              "grit": "9876b3e744dd422b9c259d19861ad222",
+              "crossbow": "19a5092244dcf99478dcd73c974828b1"
+            },
+            "timeoutSeconds": 900,
+            "continueOnFailure": true
+          },
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "dual-pistols-r4-defects2",
+            "match": "dualPistolDefects2",
+            "invariants": {
+              "class": "abca4797366d4df0831a418eee39069a",
+              "grit": "9876b3e744dd422b9c259d19861ad222",
+              "crossbow": "19a5092244dcf99478dcd73c974828b1"
+            },
+            "timeoutSeconds": 900,
+            "continueOnFailure": true
+          }
+        ]
+      }
+    }
+  ]
+}
