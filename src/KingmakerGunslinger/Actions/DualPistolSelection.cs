@@ -161,7 +161,9 @@ namespace KingmakerGunslinger.Actions
             ability.ActivationType = AbilityActivationType.Immediately;
             ability.DeactivateIfCombatEnded = false;
             ability.DeactivateAfterFirstRound = false;
-            ability.DeactivateImmediately = false;
+            // The choice changes at once in both directions (it costs no action): switched off in combat, the marker is
+            // removed immediately rather than lasting to the end of the round, so actions given afterwards use the main hand.
+            ability.DeactivateImmediately = true;
             ability.DeactivateIfOwnerDisabled = false;
             ability.DeactivateIfOwnerUnconscious = false;
             ability.OnlyInCombat = false;
