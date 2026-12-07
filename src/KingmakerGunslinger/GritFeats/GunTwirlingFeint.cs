@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using Kingmaker.Blueprints;
 using Kingmaker.Blueprints.Classes;
@@ -170,16 +171,34 @@ namespace KingmakerGunslinger.GritFeats
         }
 
         /// <summary>
-        /// Native unit type internal names (engine data, not localized text): Humanoid* types are humanoid. A unit with no
-        /// creature type but a playable race (player characters, companions and their copies) is humanoid: every
-        /// playable Kingmaker race is.
+        /// The creature's rules classification, as the engine's own "person" contract (Hold Person, Charm Person) reads
+        /// it: a creature is humanoid unless it carries one of the eleven native creature-type facts that contract
+        /// excludes (the list ElementalNereidFactory.NativeExcludedTypes already reuses). The unit-type blueprint's name is bestiary grouping (Goblin, Kobold, ...), not a rules type, and
+        /// is not consulted. Player characters and companions carry no type fact and are humanoid.
         /// </summary>
         internal static bool IsHumanoid(UnitEntityData unit)
         {
-            var type = unit == null || unit.Blueprint == null ? null : unit.Blueprint.Type;
-            if (type != null && type.name != null) return type.name.StartsWith("Humanoid", StringComparison.Ordinal);
-            return unit != null && ((unit.Descriptor != null && unit.Descriptor.Progression.Race != null) ||
-                (unit.Blueprint != null && unit.Blueprint.Race != null));
+            if (unit == null || unit.Descriptor == null) return false;
+            foreach (BlueprintUnitFact type in NonHumanoidTypes())
+                if (unit.Descriptor.HasFact(type)) return false;
+            return true;
+        }
+
+        private static BlueprintUnitFact[] _nonHumanoidTypes;
+
+        private static BlueprintUnitFact[] NonHumanoidTypes()
+        {
+            if (_nonHumanoidTypes != null) return _nonHumanoidTypes;
+            var resolved = new List<BlueprintUnitFact>();
+            foreach (string guid in KingmakerGunslinger.ElementalRaces.ElementalNereidFactory.NativeExcludedTypes)
+            {
+                var fact = ResourcesLibrary.TryGetBlueprint<BlueprintUnitFact>(guid);
+                if (fact == null)
+                    throw new InvalidOperationException("The native creature-type fact " + guid + " was unavailable.");
+                resolved.Add(fact);
+            }
+            _nonHumanoidTypes = resolved.ToArray();
+            return _nonHumanoidTypes;
         }
 
         private static void Log(string eventName, string detail)
