@@ -131,9 +131,9 @@ namespace KmgLoaderCompatHarness
                     rows[kind] = row;
                     UnitEntityData actor = FeintPerformer("FeintPerformer", from);
                     UnitEntityData target = kind == "animal"
-                        ? NativeHostile(actor, from + dir * 4f, b => b.Type != null && b.Type.name.IndexOf("Animal", StringComparison.OrdinalIgnoreCase) >= 0, row, "target")
-                        : NativeHostile(actor, from + dir * 4f, b => b.Type != null && b.Type.name.IndexOf("Undead", StringComparison.OrdinalIgnoreCase) >= 0 &&
-                            (b.name.IndexOf("Skeleton", StringComparison.OrdinalIgnoreCase) >= 0 || b.name.IndexOf("Zombie", StringComparison.OrdinalIgnoreCase) >= 0), row, "target");
+                        ? NativeHostile(actor, from + dir * 4f, b => b.Type != null && (b.Type.name == "Boar" || b.Type.name == "Bear" || b.Type.name == "Dog" || b.Type.name == "Wolf"), row, "target")
+                        : NativeHostile(actor, from + dir * 4f, b => b.Type != null && (b.Type.name.IndexOf("Zombie", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                            b.Type.name.IndexOf("Skeleton", StringComparison.OrdinalIgnoreCase) >= 0), row, "target");
                     row["unitTypesSeen"] = new JArray(ResourcesLibrary.GetBlueprints<BlueprintUnit>().Where(u => u != null && u.Type != null)
                         .Select(u => u.Type.name).Distinct().OrderBy(n => n).Take(40));
                     if (target != null)
@@ -184,7 +184,7 @@ namespace KmgLoaderCompatHarness
                     UnitEntityData second = FeintPerformer("FeintPerformerB", from + Vector3.Cross(dir, Vector3.up).normalized * 2.5f);
                     UnitEntityData target = SpawnHostile(first, from + dir * 4f);
                     target.IsBrainActive = false;
-                    target.Descriptor.State.AddCondition(UnitCondition.CantMove);
+                    
                     Fight(first, target);
                     Fight(second, target);
                     yield return GameSeconds(0.4);

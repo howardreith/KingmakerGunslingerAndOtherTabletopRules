@@ -178,7 +178,8 @@ namespace KingmakerGunslinger.GritFeats
         {
             var type = unit == null || unit.Blueprint == null ? null : unit.Blueprint.Type;
             if (type != null && type.name != null) return type.name.StartsWith("Humanoid", StringComparison.Ordinal);
-            return unit != null && unit.Descriptor != null && unit.Descriptor.Progression.Race != null;
+            return unit != null && ((unit.Descriptor != null && unit.Descriptor.Progression.Race != null) ||
+                (unit.Blueprint != null && unit.Blueprint.Race != null));
         }
 
         private static void Log(string eventName, string detail)
