@@ -37,11 +37,102 @@ namespace KingmakerGunslinger.Actions
             Abilities.Add(ability, new Holder { Item = item });
         }
 
-        /// <summary>The pistol bound to this command's ability, or null when the action is not bound (one firearm).</summary>
+        /// <summary>
+        /// The pistol bound to this command's ability, or null when the action is not bound (one firearm). Each command
+        /// of a bound action owns its own ability data (see <see cref="DualPistolCommandAbilityPatch"/>), so two orders
+        /// from the same action slot keep their own pistols, and the native availability check made when the command
+        /// acts reads the same binding as its delivery.
+        /// </summary>
         internal static ItemEntityWeapon BoundTo(AbilityData ability)
         {
             Holder holder;
             return ability != null && Abilities.TryGetValue(ability, out holder) ? holder.Item : null;
+        }
+
+        /// <summary>Whether the bound pistol is no longer in either of the caster's hands.</summary>
+        internal static bool BoundGone(AbilityData ability)
+        {
+            ItemEntityWeapon bound = BoundTo(ability);
+            return bound != null && !Holds(ability.Caster, bound);
+        }
+
+        internal static bool Holds(UnitDescriptor caster, ItemEntityWeapon item)
+        {
+            return caster != null && caster.Body != null && item != null &&
+                (ReferenceEquals(caster.Body.PrimaryHand.MaybeWeapon, item) ||
+                 ReferenceEquals(caster.Body.SecondaryHand.MaybeWeapon, item));
+        }
+
+        /// <summary>The exact pistol an armed deed marker is bound to, or null for an unbound marker.</summary>
+        internal static ItemEntityWeapon ArmedItem(Buff marker)
+        {
+            if (marker == null) return null;
+            DualPistolArmedFirearm persisted = marker.Components.OfType<DualPistolArmedFirearm>().FirstOrDefault();
+            if (persisted != null && persisted.Firearm != null) return persisted.Firearm;
+            Holder holder;
+            return Armed.TryGetValue(marker, out holder) ? holder.Item : null;
+        }
+
+        /// <summary>
+        /// An armed deed marker whose bound pistol is no longer held cannot be consumed by any attack. It does not block
+        /// arming the deed again: a new arming replaces it (its grit was never spent: deeds spend on the attack).
+        /// </summary>
+        internal static bool IsStale(UnitDescriptor caster, Buff marker)
+        {
+            ItemEntityWeapon item = ArmedItem(marker);
+            return item != null && !Holds(caster, item);
+        }
+
+        /// <summary>Whether a usable (not stale) marker of this deed is armed.</summary>
+        internal static bool HasUsableMarker(UnitDescriptor caster, Kingmaker.UnitLogic.Buffs.Blueprints.BlueprintBuff armedMarker)
+        {
+            return caster != null && caster.Buffs.RawFacts.OfType<Buff>().Any(value =>
+                ReferenceEquals(value.Blueprint, armedMarker) && !IsStale(caster, value));
+        }
+
+        /// <summary>Removes this deed's stale markers before it is armed again; logs each.</summary>
+        internal static void RemoveStaleMarkers(UnitDescriptor caster, Kingmaker.UnitLogic.Buffs.Blueprints.BlueprintBuff armedMarker)
+        {
+            if (caster == null) return;
+            foreach (Buff stale in caster.Buffs.RawFacts.OfType<Buff>().Where(value =>
+                ReferenceEquals(value.Blueprint, armedMarker) && IsStale(caster, value)).ToArray())
+            {
+                Log("dual.armed-deed-replaced", "reason=armed-pistol-not-held;deed=" + armedMarker.name +
+                    ";item=" + ArmedItem(stale).Blueprint.name);
+                caster.Buffs.RemoveFact(stale);
+            }
+        }
+
+        /// <summary>
+        /// The firearm a bound deed command evaluates: its bound pistol (resolved exactly; a pistol no longer held fails),
+        /// otherwise the current selection.
+        /// </summary>
+        internal static bool TryResolveFor(AbilityData ability, out ExactEquippedFirearmContext firearm, out string reason)
+        {
+            firearm = null;
+            reason = null;
+            if (ability == null || ability.Caster == null) return false;
+            ItemEntityWeapon bound = BoundTo(ability);
+            if (bound == null) return ExactEquippedFirearmResolver.TryResolveSelected(ability.Caster, out firearm, out reason);
+            if (ExactEquippedFirearmResolver.TryResolveItem(ability.Caster, bound, out firearm, out reason)) return true;
+            reason = ChosenPistolGone;
+            return false;
+        }
+
+        /// <summary>Whether this blueprint is an action whose commands bind a chosen pistol (or a reload plan).</summary>
+        internal static bool IsBoundAction(BlueprintAbility blueprint)
+        {
+            var gunslinger = BlueprintBootstrap.GunslingerClass;
+            if (blueprint == null) return false;
+            if (ReferenceEquals(blueprint, BlueprintBootstrap.ReloadTestMusketAbility) ||
+                (BlueprintBootstrap.RepairTestMusketAbility != null && ReferenceEquals(blueprint, BlueprintBootstrap.RepairTestMusketAbility)) ||
+                (BlueprintBootstrap.OverhaulTestMusketAbility != null && ReferenceEquals(blueprint, BlueprintBootstrap.OverhaulTestMusketAbility)))
+                return true;
+            return gunslinger != null && (ReferenceEquals(blueprint, gunslinger.QuickClear.StandardAbility) ||
+                ReferenceEquals(blueprint, gunslinger.QuickClear.MoveAbility) ||
+                ReferenceEquals(blueprint, gunslinger.LightningReload.Ability) ||
+                ReferenceEquals(blueprint, gunslinger.StunningShot.Ability) ||
+                ReferenceEquals(blueprint, gunslinger.DeathsShot.Ability));
         }
 
         internal static void BindArmed(Buff marker, ItemEntityWeapon item)
@@ -125,7 +216,34 @@ namespace KingmakerGunslinger.Actions
         public ItemEntityWeapon Firearm;
     }
 
-    /// <summary>Binds the chosen pistol when a Quick Clear, Lightning Reload or Repair Firearm command is created.</summary>
+    /// <summary>
+    /// A command of a bound action receives its own copy of the action's ability data (equal by value to the slot's, so
+    /// native comparisons are unchanged), before any other constructor patch binds to it. Without this every order from
+    /// one action slot shares one ability object, and a later order's binding would overwrite an earlier queued one's.
+    /// </summary>
+    [HarmonyPatch(typeof(UnitUseAbility), MethodType.Constructor,
+        typeof(UnitCommand.CommandType), typeof(AbilityData), typeof(TargetWrapper))]
+    internal static class DualPistolCommandAbilityPatch
+    {
+        [HarmonyPriority(Priority.First)]
+        private static void Prefix(ref AbilityData __1)
+        {
+            try
+            {
+                if (__1 != null && __1.Caster != null && DualPistolActionBinding.IsBoundAction(__1.Blueprint))
+                    __1 = new AbilityData(__1);
+            }
+            catch (Exception exception)
+            {
+                ModContext context;
+                if (ModContext.TryGet(out context))
+                    context.Logger.Failure("firearms", "dual.command-ability-failed", "The command could not own its ability data.", exception);
+            }
+        }
+    }
+
+    /// <summary>Binds the chosen pistol when a Quick Clear, Lightning Reload, Repair Firearm (or its saved Overhaul alias),
+    /// Stunning Shot or Death's Shot command is created.</summary>
     [HarmonyPatch(typeof(UnitUseAbility), MethodType.Constructor,
         typeof(UnitCommand.CommandType), typeof(AbilityData), typeof(TargetWrapper))]
     internal static class DualPistolActionBindingPatch
@@ -144,7 +262,8 @@ namespace KingmakerGunslinger.Actions
                 else if (ReferenceEquals(blueprint, gunslinger.LightningReload.Ability))
                     item = DualPistolActionBinding.ActionTarget(__1.Caster, c => c.Firearm.Repository.State.IsEmpty &&
                         c.EffectiveCondition != FirearmCondition.Wrecked);
-                else if (BlueprintBootstrap.RepairTestMusketAbility != null && ReferenceEquals(blueprint, BlueprintBootstrap.RepairTestMusketAbility))
+                else if ((BlueprintBootstrap.RepairTestMusketAbility != null && ReferenceEquals(blueprint, BlueprintBootstrap.RepairTestMusketAbility)) ||
+                    (BlueprintBootstrap.OverhaulTestMusketAbility != null && ReferenceEquals(blueprint, BlueprintBootstrap.OverhaulTestMusketAbility)))
                     item = DualPistolActionBinding.ActionTarget(__1.Caster, c => c.EffectiveCondition != FirearmCondition.Normal);
                 else if (ReferenceEquals(blueprint, gunslinger.StunningShot.Ability) || ReferenceEquals(blueprint, gunslinger.DeathsShot.Ability))
                     item = DualPistolActionBinding.Selected(__1.Caster);

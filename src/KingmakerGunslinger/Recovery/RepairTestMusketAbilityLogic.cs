@@ -63,11 +63,14 @@ namespace KingmakerGunslinger.Recovery
             try
             {
                 ValidateConfiguration();
+                // A command keeps the pistol it was created for (two pistols): the native check when it acts reads
+                // that pistol, not the current choice.
                 return ability != null &&
                     RepairTestMusketRuntime.Evaluate(
                         ability.Caster,
                         m_TestMusket,
-                        m_GunsmithKit)
+                        m_GunsmithKit,
+                        KingmakerGunslinger.Actions.DualPistolActionBinding.BoundTo(ability))
                     .IsAvailable;
             }
             catch

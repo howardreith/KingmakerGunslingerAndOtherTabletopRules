@@ -22,8 +22,9 @@ namespace KingmakerGunslinger.Deeds
             if (ability == null || ability.Caster == null)
                 return false;
             Actions.ExactEquippedFirearmContext ignored; string reason;
+            // A command keeps the pistol it was created for (two pistols).
             return QuickClearRuntime.Evaluate(ability.Caster, m_Mode,
-                out ignored, out reason).ShouldRepair;
+                Actions.DualPistolActionBinding.BoundTo(ability), out ignored, out reason).ShouldRepair;
         }
         public string GetReason()
         {

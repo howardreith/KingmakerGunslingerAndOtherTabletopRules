@@ -51,6 +51,8 @@ namespace KingmakerGunslinger.Deeds
             if (!decision.ConsumeMarker) return;
             BlueprintBuff marker = Fact.Blueprint as BlueprintBuff;
             MechanicsContext markerContext = Fact.MaybeContext;
+            // A marker recreated by the rollback keeps the exact pistol it was armed for.
+            Kingmaker.Items.ItemEntityWeapon armedItem = Actions.DualPistolActionBinding.ArmedItem(Fact as Buff);
             int gritBefore = Owner.Resources.GetResourceAmount(Grit);
             Buff applied = null;
             try
@@ -75,7 +77,11 @@ namespace KingmakerGunslinger.Deeds
                 if (applied != null) rule.Target.Descriptor.Buffs.RemoveFact(applied);
                 int after = Owner.Resources.GetResourceAmount(Grit);
                 if (after < gritBefore) Owner.Resources.Restore(Grit, gritBefore - after);
-                if (marker != null) Owner.Buffs.AddBuff(marker, markerContext, null);
+                if (marker != null)
+                {
+                    Buff restored = Owner.Buffs.AddBuff(marker, markerContext, null);
+                    Actions.DualPistolActionBinding.Persist(restored, armedItem);
+                }
                 ModContext context;
                 if (ModContext.TryGet(out context))
                     context.Logger.Failure("stunning-shot", "attack-handler.failed",

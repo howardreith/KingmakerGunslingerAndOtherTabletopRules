@@ -25,18 +25,17 @@ namespace KingmakerGunslinger.Deeds
         {
             if (ability == null || ability.Caster == null || ArmedMarker == null ||
                 Grit == null || GunslingerClass == null) return false;
+            // The command's own bound pistol when it has one (two pistols), else the current selection.
             ExactEquippedFirearmContext firearm;
             string reason;
-            if (!ExactEquippedFirearmResolver.TryResolveSelected(ability.Caster,
-                out firearm, out reason)) return false;
+            if (!Actions.DualPistolActionBinding.TryResolveFor(ability, out firearm, out reason)) return false;
             FirearmState state = firearm.Firearm.Repository.State;
             TrueGritDecision grit = TrueGritRuntime.Evaluate(ability.Caster,
                 TrueGritDeed.StunningShot, 2, false);
             return ability.Caster.Progression.GetClassLevel(GunslingerClass) >= 19 &&
                 grit.Available &&
                 state.Condition != FirearmCondition.Wrecked && state.LoadedRounds >= 1 &&
-                !ability.Caster.Buffs.RawFacts.OfType<Buff>().Any(value =>
-                    ReferenceEquals(value.Blueprint, ArmedMarker));
+                !Actions.DualPistolActionBinding.HasUsableMarker(ability.Caster, ArmedMarker);
         }
 
         public string GetReason()
@@ -60,6 +59,8 @@ namespace KingmakerGunslinger.Deeds
                 yield return new AbilityDeliveryTarget(target);
                 yield break;
             }
+            // A marker left armed for a pistol no longer held is replaced by this arming.
+            Actions.DualPistolActionBinding.RemoveStaleMarkers(context.Caster.Descriptor, ArmedMarker);
             context.Caster.Descriptor.Buffs.AddBuff(ArmedMarker, context, null);
             Actions.DualPistolActionBinding.Persist(System.Linq.Enumerable.FirstOrDefault(
                 System.Linq.Enumerable.OfType<Kingmaker.UnitLogic.Buffs.Buff>(context.Caster.Descriptor.Buffs.RawFacts),
