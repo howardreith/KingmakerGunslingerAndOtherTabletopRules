@@ -57,6 +57,9 @@ feature and keep their existing behavior.
 - A queued Reload Firearm is not cancelled by another character's Use Paper Cartridges toggle, only by a change to its
   own pistol, ammunition or action. An explicit Lightning Reload is cancelled, with nothing spent, if its action or
   ammunition changed after you gave the order (for example, turning Use Paper Cartridges off makes it a swift reload).
+  If the change comes before it starts, it is cancelled before it holsters a pistol, so no foe gets an attack of
+  opportunity; if the change comes while a foe is taking the attack of opportunity for its holster, the reload does not
+  happen.
 - Reloading and holstering an early pistol provoke attacks of opportunity; drawing does not. Each holstered pistol is
   its own provoking action, including putting pistols away by switching weapon sets in combat, and a free holster still
   provokes. A foe with several attacks of opportunity (Combat Reflexes) can use one per action. Lightning Reload's
