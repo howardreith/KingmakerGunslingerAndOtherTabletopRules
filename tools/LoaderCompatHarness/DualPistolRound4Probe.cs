@@ -41,6 +41,7 @@ namespace KmgLoaderCompatHarness
             {
                 foreach (object w in Round2Step("budgetRefresh", rows, () => BudgetRefreshCase(from, rows))) yield return w;
                 foreach (object w in Round2Step("holsterIncapacitation", rows, () => HolsterIncapacitationCases(from, rows))) yield return w;
+                foreach (object w in Round2Step("fullAttackHolster", rows, () => FullAttackHolsterCases(from, to, rows))) yield return w;
                 foreach (object w in Round2Step("stunningShot", rows, () => StunningShotCases(from, to, rows))) yield return w;
                 foreach (object w in Round2Step("selectedRepair", rows, () => SelectedRepairCase(from, to, rows))) yield return w;
                 foreach (object w in Round2Step("sheathing", rows, () => SheathingCases(from, rows))) yield return w;
@@ -79,7 +80,7 @@ namespace KmgLoaderCompatHarness
         {
             var row = new JObject();
             rows["budgetRefresh"] = row;
-            row["fixture"] = "synthetic: two pistols stowed by one set switch next to a Combat Reflexes foe (two provoking holsters in one tick, the second waits for the first reaction); while the first reaction runs the foe's remaining count is set to 0 and then back to the same number (a labeled simulated native refresh)";
+            row["fixture"] = "synthetic: two pistols stowed by one set switch next to a Combat Reflexes foe (two provoking holsters reserved together; the second waits for the first reaction). As soon as the first reaction's attack resolves, the foe's remaining count is refilled to exactly the count it had when both were reserved (a labeled simulated native refresh to an equal count).";
             Game.Instance.IsPaused = true;
             UnitEntityData actor = Gunslinger("RefreshWitness", from, 1, 20);
             actor.IsBrainActive = false;
@@ -99,14 +100,12 @@ namespace KmgLoaderCompatHarness
                 actor.Body.HandsEquipmentSets[next].SecondaryHand.RemoveItem(false);
                 row["budgetBefore"] = hostile.CombatState.AttackOfOpportunityCount;
                 actor.Body.CurrentHandEquipmentSetIndex = next;
-                yield return Until("first reaction running", () => hostile.Commands.Raw.Any(c => c is UnitAttackOfOpportunity && !c.IsFinished), 5);
-                row["budgetDuringFirstReaction"] = hostile.CombatState.AttackOfOpportunityCount;
-                int remaining = hostile.CombatState.AttackOfOpportunityCount;
-                hostile.CombatState.AttackOfOpportunityCount = 0;
-                yield return null;
-                yield return null;
-                hostile.CombatState.AttackOfOpportunityCount = remaining;
-                row["simulatedRefreshToSameCount"] = remaining;
+                int reservedAt = hostile.CombatState.AttackOfOpportunityCount;
+                yield return Until("first reaction resolved", () => counter.Count >= 1, 5);
+                row["budgetAfterFirstReaction"] = hostile.CombatState.AttackOfOpportunityCount;
+                row["reactionsBeforeRefresh"] = counter.Count;
+                hostile.CombatState.AttackOfOpportunityCount = reservedAt;
+                row["simulatedRefreshToSameCount"] = reservedAt;
                 yield return GameSeconds(4.0);
                 row["reactionsTaken"] = counter.Count;
                 row["budgetAfter"] = hostile.CombatState.AttackOfOpportunityCount;
@@ -210,6 +209,67 @@ namespace KmgLoaderCompatHarness
             }
         }
 
+        // ---- a full attack whose free holster provokes a reaction that drops the actor (first shot and a later shot) ----
+
+        private IEnumerable<object> FullAttackHolsterCases(Vector3 from, Vector3 to, JObject rows)
+        {
+            foreach (bool firstShot in new[] { true, false })
+            {
+                var row = new JObject();
+                rows["fullAttackHolster-" + (firstShot ? "first-shot" : "later-shot")] = row;
+                row["fixture"] = "two pistols, paper cartridges with Rapid Reload (free reload), Gun Twirling's free holster with Quick Draw, auto-use on; an adjacent Combat Reflexes foe with a sure hit; the actor at 1 hit point without fixture immortality";
+                Game.Instance.IsPaused = true;
+                UnitEntityData actor = DualWitness("FullHolsterWitness", from, to, out UnitEntityData target,
+                    out ItemEntityWeapon primary, out ItemEntityWeapon secondary);
+                UnitEntityData foe = ThreateningFoe(actor, from + Vector3.forward * 1.3f, true);
+                var ammunition = new AmmunitionScope();
+                var counter = new RollCounter { Attacker = foe, Target = actor };
+                IDisposable subscription = EventBus.Subscribe(counter);
+                try
+                {
+                    HandlingFeats(actor);
+                    AddFeat(actor, RapidReloadPistolChoice);
+                    PaperMode(actor, true);
+                    AutoUseReload(actor);
+                    ammunition.Exactly(0, 0, 6);
+                    SetRounds(primary, !firstShot);
+                    SetRounds(secondary, firstShot);
+                    foreach (object w in Engage(actor, foe)) yield return w;
+                    actor.Descriptor.State.Immortality.Release();
+                    actor.Descriptor.Damage = Math.Max(0, actor.Descriptor.Stats.HitPoints.ModifiedValue - 1);
+                    row["foeBudgetBefore"] = foe.CombatState.AttackOfOpportunityCount;
+                    row["before"] = Pair(primary, secondary);
+                    row["ammunitionBefore"] = ammunition.Counts();
+                    Fight(actor, target);
+                    int before = observer.Shots.Count;
+                    actor.CombatState.Cooldown.StandardAction = 0f;
+                    actor.CombatState.Cooldown.MoveAction = 0f;
+                    var command = new UnitAttack(target) { ForceFullAttack = true };
+                    command.IgnoreCooldown(null);
+                    actor.Commands.Run(command);
+                    double started = Now();
+                    yield return Until("full attack holster", () => command.IsFinished || Now() > started + 14, 60);
+                    yield return GameSeconds(1.0);
+                    row["commandResult"] = command.Result.ToString();
+                    row["attackRolls"] = new JArray(observer.Shots.Skip(before).Select(s => new JObject { ["hand"] = Hand(actor, s.Key.Weapon), ["result"] = s.Key.Result.ToString() }));
+                    row["foeReactions"] = counter.Count;
+                    row["foeBudgetAfter"] = foe.CombatState.AttackOfOpportunityCount;
+                    row["actorCanAct"] = actor.Descriptor.State.CanAct;
+                    row["after"] = Pair(primary, secondary);
+                    row["ammunitionAfter"] = ammunition.Counts();
+                }
+                finally
+                {
+                    subscription.Dispose();
+                    ammunition.Dispose();
+                    actor.Descriptor.Damage = 0;
+                    actor.Descriptor.State.Immortality.Retain();
+                }
+                RemoveWitness(foe); spawned.Remove(foe); observer.Units.Remove(foe);
+                ReleaseWitness(actor, target);
+            }
+        }
+
         // ---- Stunning Shot bound to the off hand at Gunslinger 19 (15 as a refusal control) ----
 
         private IEnumerable<object> StunningShotCases(Vector3 from, Vector3 to, JObject rows)
@@ -290,13 +350,20 @@ namespace KmgLoaderCompatHarness
             {
                 SetState(primary, StateOf(0, "Broken"));
                 SetState(secondary, StateOf(0, "Broken"));
+                actor.CombatState.LeaveCombat();
+                target.CombatState.LeaveCombat();
+                yield return GameSeconds(0.5);
+                row["actorInCombat"] = actor.IsInCombat;
+                row["partyInCombat"] = Game.Instance.Player.IsInCombat;
                 SelectionToggle(actor).IsOn = true;
                 yield return GameSeconds(0.3);
                 var repair = (BlueprintAbility)ProductStatic(Bootstrap, "RepairTestMusketAbility");
                 row["granted"] = actor.Descriptor.Abilities.GetAbility(repair) != null;
                 actor.CombatState.Cooldown.StandardAction = 0f;
                 actor.CombatState.Cooldown.MoveAction = 0f;
+                row["boundBefore"] = "off hand (toggle on)";
                 UnitUseAbility use = Use(actor, repair, actor, row);
+                // The choice changes while the command is queued: it must still repair the pistol chosen at creation.
                 SelectionToggle(actor).IsOn = false;
                 double started = Now();
                 yield return Until("selected repair", () => (use.IsFinished && (use.ExecutionProcess == null || use.ExecutionProcess.IsEnded)) || Now() > started + 14, 30);

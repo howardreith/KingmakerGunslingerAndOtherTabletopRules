@@ -91,6 +91,16 @@ namespace KmgLoaderCompatHarness
             yield return Until("feint attempt", () => use.IsFinished || Now() > started + 8, 30);
             yield return GameSeconds(0.3);
             row["command"] = use.Result.ToString();
+            row["commandStarted"] = use.IsStarted;
+            row["commandActed"] = use.IsActed;
+            row["commandFinished"] = use.IsFinished;
+            row["performerQueue"] = new JArray(actor.Commands.Raw.Where(c => c != null).Select(c => c.GetType().Name + (c.IsFinished ? ":finished" : ":running")));
+            row["performerInCombat"] = actor.IsInCombat;
+            row["targetInCombat"] = target.IsInCombat;
+            row["partyInCombat"] = Game.Instance.Player.IsInCombat;
+            row["performerCanAct"] = actor.Descriptor.State.CanAct;
+            row["targetAlive"] = !target.Descriptor.State.IsDead;
+            row["canTargetAfter"] = data.CanTarget(new TargetWrapper(target));
             row["gritAfter"] = GritOf(actor);
             RuleSkillCheck check = bluff.Checks.Skip(checks).LastOrDefault();
             row["bluffDc"] = check == null ? (JToken)null : check.DC;
