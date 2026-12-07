@@ -315,6 +315,14 @@ namespace KmgLoaderCompatHarness
                 yield break;
             }
             bool scripted = chosen.Blueprint != null && chosen.Blueprint.Actions.Any(ca => ca.Condition.Check());
+            // The scripted exit's destination opens an entry dialog (the prologue), which the probe must not drive. A scripted
+            // exit is therefore replaced by a load of the origin area through its own enter point: a full area unload and
+            // load with no destination script.
+            BlueprintAreaEnterPoint home = scripted ? ResourcesLibrary.GetBlueprints<BlueprintAreaEnterPoint>()
+                .Where(e => e != null && e.Area == game.CurrentlyLoadedArea).OrderBy(e => e.AssetGuid, StringComparer.Ordinal).FirstOrDefault() : null;
+            BlueprintAreaEnterPoint destinationPoint = home ?? chosen.AreaEnterPoint;
+            row["destinationEnterPoint"] = destinationPoint.name;
+            row["destinationIsOriginArea"] = home != null;
             row["fixture"] = "fixture main character (party member) with two early pistols, the handling feats, Rapid Reload (pistol), paper " +
                 "mode, Reload Firearm auto-use and 6 paper cartridges, set up before the transition; a disposable hostile 5 m ahead. " +
                 (scripted
@@ -333,7 +341,7 @@ namespace KmgLoaderCompatHarness
             UnitEntityData main = game.Player.MainCharacter.Value;
             var plan = new AreaTransitionPlan
             {
-                Origin = game.CurrentlyLoadedArea.name, Destination = chosen.AreaEnterPoint.Area.name, EnterPoint = chosen.AreaEnterPoint.name,
+                Origin = game.CurrentlyLoadedArea.name, Destination = destinationPoint.Area.name, EnterPoint = destinationPoint.name,
                 Route = (string)row["route"], Main = main, MainId = main.UniqueId,
                 PriorPrimary = main.Body.PrimaryHand.MaybeItem, PriorSecondary = main.Body.SecondaryHand.MaybeItem,
                 PriorAutoUse = main.AutoUseAbility, PriorBrain = main.IsBrainActive
@@ -403,7 +411,7 @@ namespace KmgLoaderCompatHarness
             if (scripted)
             {
                 BlueprintArea currentArea = game.CurrentlyLoadedArea;
-                BlueprintAreaEnterPoint enterPoint = chosen.AreaEnterPoint;
+                BlueprintAreaEnterPoint enterPoint = destinationPoint;
                 EventBus.RaiseEvent<IPartyLeaveAreaHandler>(h => h.HandlePartyLeaveArea(currentArea, enterPoint));
                 game.LoadArea(enterPoint, AutoSaveMode.None);
             }

@@ -132,7 +132,8 @@ namespace KmgLoaderCompatHarness
             Vector3 dir = (to - from).normalized;
             UnitEntityData actor = FeintPerformer("R6FeintPerformer", from);
             r6.Actors.Add(actor);
-            UnitEntityData target = NativeHostile(actor, from + dir * 4f, match, row, "target");
+            string typeFact = key.StartsWith("goblin", StringComparison.Ordinal) ? null : "AnimalType";
+            UnitEntityData target = NativeHostile(actor, from + dir * 4f, match, row, "target", typeFact, true);
             if (target == null)
             {
                 findings.Add(key + ": no matching native unit");
@@ -634,6 +635,8 @@ namespace KmgLoaderCompatHarness
                 if (!target.Memory.Contains(actor)) target.Memory.Add(actor);
                 if (!actor.Memory.Contains(target)) actor.Memory.Add(target);
                 game.Player.UpdateIsInCombat();
+                // The fight settles unpaused in real time before turn-based mode starts (as the mode-switch probe does).
+                yield return GameSeconds(0.5);
                 SettingsRoot.Instance.EnableTurnBasedMode.CurrentValue = true;
                 controller.Activate();
                 foreach (var spec in new[] { new { Name = "no-move", Meters = 0f }, new { Name = "five-foot-step-1.5m", Meters = 1.5f },
@@ -878,6 +881,31 @@ namespace KmgLoaderCompatHarness
                     row["strictFeintStillPresentAfterShot"] = R6FeintOf(target, actor) != null;
                     var otherShot = new JObject(); row["otherShooterShot"] = otherShot;
                     foreach (object w in R6ShotWhenReady(other, target, otherShot)) yield return w;
+                    // Greater Feint's own reach (Call of the Wild's buff): melee and touch attacks by anyone. An adjacent ally
+                    // with a native shortsword makes one melee attack.
+                    UnitEntityData melee = Gunslinger("R6MeleeAlly", target.Position - dir * 1.2f + Vector3.Cross(dir, Vector3.up).normalized * 0.6f, 1, 20);
+                    melee.IsBrainActive = false;
+                    Equip(melee, ResourcesLibrary.TryGetBlueprint<BlueprintItemWeapon>(NativeShortswordItem));
+                    melee.View.HandsEquipment.UpdateAll();
+                    observer.Shooters.Add(melee);
+                    try
+                    {
+                        Fight(melee, target);
+                        var meleeRow = new JObject(); row["otherMeleeAttack"] = meleeRow;
+                        meleeRow["distanceFeet"] = Math.Round(melee.DistanceTo(target) * 3.28084, 1);
+                        meleeRow["targetBuffsAtAttack"] = new JArray(target.Descriptor.Buffs.RawFacts.OfType<Buff>().Select(b => b.Blueprint.name));
+                        int meleeBefore = observer.Shots.Count;
+                        melee.CombatState.Cooldown.StandardAction = 0f;
+                        var swing = new UnitAttack(target) { IsSingleAttack = true };
+                        swing.IgnoreCooldown(null);
+                        melee.Commands.Run(swing);
+                        double swingStart = Now();
+                        yield return Until("melee ally attack", () => swing.IsFinished || Now() > swingStart + 10, 40);
+                        yield return GameSeconds(0.3);
+                        meleeRow["result"] = swing.Result.ToString();
+                        meleeRow["rolls"] = R6Rolls(melee, meleeBefore);
+                    }
+                    finally { observer.Shooters.Remove(melee); RemoveWitness(melee); spawned.Remove(melee); observer.Units.Remove(melee); }
                 }
                 finally { r6.Actors.Remove(actor); observer.Shooters.Remove(actor); observer.Shooters.Remove(other); }
                 RemoveWitness(other); spawned.Remove(other); observer.Units.Remove(other);

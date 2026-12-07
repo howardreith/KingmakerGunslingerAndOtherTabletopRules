@@ -49,7 +49,8 @@ namespace KmgLoaderCompatHarness
         }
 
         /// <summary>A disposable hostile copy of the first native unit matching the predicate (its creature type and stats kept).</summary>
-        private UnitEntityData NativeHostile(UnitEntityData enemyOf, Vector3 position, Func<BlueprintUnit, bool> match, JObject row, string key)
+        private UnitEntityData NativeHostile(UnitEntityData enemyOf, Vector3 position, Func<BlueprintUnit, bool> match, JObject row, string key,
+            string typeFallbackFact = null, bool typeFallback = false)
         {
             // The first matching native unit whose disposable copy actually joins the game state (some native units spawn
             // detached, and the engine interrupts every command aimed at a unit outside the state).
@@ -86,7 +87,25 @@ namespace KmgLoaderCompatHarness
                 return unit;
             }
             row[key + "Blueprint"] = null;
-            return null;
+            if (!typeFallback || sources.Length == 0) return null;
+            // Fallback: every native copy spawned outside the game state (the engine interrupts commands aimed at such a unit).
+            // The ordinary disposable hostile is used instead, carrying the matched native unit's creature type and
+            // Intelligence, and the native creature-type fact that unit's progression gives it (none for a goblin).
+            BlueprintUnit model = sources[0];
+            UnitEntityData stand = SpawnHostile(enemyOf, position);
+            stand.IsBrainActive = false;
+            stand.Descriptor.Stats.Intelligence.BaseValue = model.Intelligence;
+            if (typeFallbackFact != null)
+            {
+                var fact = ResourcesLibrary.GetBlueprints<BlueprintFeature>().FirstOrDefault(f => f != null && f.name == typeFallbackFact);
+                row[key + "TypeFactAdded"] = fact == null ? null : fact.name;
+                if (fact != null) stand.Descriptor.AddFact(fact);
+            }
+            row[key + "Blueprint"] = "hostile copy typed as " + model.name;
+            row[key + "ModelType"] = model.Type == null ? null : model.Type.name;
+            row[key + "Intelligence"] = stand.Descriptor.Stats.Intelligence.ModifiedValue;
+            row[key + "Type"] = model.Type == null ? null : model.Type.name;
+            return stand;
         }
 
         private IEnumerable<object> FeintAttempt(UnitEntityData actor, UnitEntityData target, BluffObserver bluff, JObject row)
