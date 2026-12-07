@@ -71,6 +71,8 @@ namespace KmgLoaderCompatHarness
                 foreach (object w in Round2Step("markerRollback", rows, () => MarkerRollbackCase(from, to, rows))) yield return w;
                 foreach (bool change in new[] { true, false })
                     foreach (object w in Round2Step("lightningPrice", rows, () => LightningPriceCase(from, rows, change))) yield return w;
+                foreach (string mode in new[] { "changed-before-holster", "changed-during-holster", "control" })
+                    foreach (object w in Round2Step("lightningHolsterPrice", rows, () => LightningHolsterPriceCase(from, rows, mode))) yield return w;
                 foreach (string mode in new[] { "other-character-toggles", "own-toggle-changes" })
                     foreach (object w in Round2Step("paperToggle", rows, () => PaperToggleCase(from, rows, mode))) yield return w;
                 foreach (bool limb in new[] { true, false })
@@ -400,6 +402,92 @@ namespace KmgLoaderCompatHarness
             observer.Units.Remove(actor);
             RemoveWitness(actor);
             spawned.Remove(actor);
+        }
+
+        // ---- Lightning Reload's price is checked before the holster is offered, and again after its reaction ----
+
+        private IEnumerable<object> LightningHolsterPriceCase(Vector3 from, JObject rows, string mode)
+        {
+            var row = new JObject();
+            rows["lightningHolsterPrice-" + mode] = row;
+            row["fixture"] = "two early pistols drawn (main empty, off hand loaded), Gun Twirling's free holster with Quick Draw (the loading hand is " +
+                "freed by a provoking holster), Lightning Reload granted, no Rapid Reload, paper mode on, so the explicit command for the main " +
+                "pistol is priced Free with paper cartridges; an adjacent Combat Reflexes foe. " +
+                (mode == "changed-before-holster" ? "Paper mode is switched off after the command is constructed and before it acts." :
+                 mode == "changed-during-holster" ? "The holster's reaction is reserved and held by an induced dispatch delay (harness prefix on the product's reaction-dispatch tick); paper mode is switched off while it is held, then the reaction is released and resolves." :
+                 "Nothing changes (control).");
+            Game.Instance.IsPaused = true;
+            UnitEntityData actor = Gunslinger("LightningHolsterWitness", from, 1, 20);
+            actor.IsBrainActive = false;
+            UnitEntityData foe = ThreateningFoe(actor, from + Vector3.forward * 1.3f, true);
+            ItemEntityWeapon primary = Equip(actor, Firearm("Pistol"));
+            var secondary = new ItemEntityWeapon(Firearm("Pistol"));
+            actor.Body.SecondaryHand.InsertItem(secondary);
+            actor.View.HandsEquipment.UpdateAll();
+            HandlingFeats(actor);
+            actor.Descriptor.Stats.HitPoints.AddModifier(500, (GameLogicComponent)null, ModifierDescriptor.None);
+            object lightning = Member(ProductStatic(Bootstrap, "GunslingerClass"), "LightningReload");
+            actor.Descriptor.Progression.Features.AddFeature((BlueprintFeature)Member(lightning, "Feature"));
+            var ability = (BlueprintAbility)Member(lightning, "Ability");
+            var used = (BlueprintBuff)Member(lightning, "UsedMarker");
+            var ammunition = new AmmunitionScope();
+            var onActor = new RollCounter { Attacker = foe, Target = actor };
+            IDisposable subscription = EventBus.Subscribe(onActor);
+            var log = new ProductLogTap("lightning", "handling.");
+            try
+            {
+                ammunition.Exactly(4, 4, 4);
+                SetRounds(primary, false);
+                SetRounds(secondary, true);
+                PaperMode(actor, true);
+                SelectionToggle(actor).IsOn = false;
+                foreach (object w in Engage(actor, foe)) yield return w;
+                yield return GameSeconds(0.2);
+                Ability fact = actor.Descriptor.Abilities.GetAbility(ability);
+                row["granted"] = fact != null;
+                if (fact == null) yield break;
+                row["foeBefore"] = FoeBudget(foe);
+                row["ammunitionBefore"] = ammunition.Counts();
+                row["gritBefore"] = GritOf(actor);
+                var command = new UnitUseAbility(new AbilityData(fact), new TargetWrapper(actor));
+                row["constructedCommandType"] = command.Type.ToString();
+                row["boundPistol"] = Which(actor, BoundTo(command.Spell), primary, secondary);
+                if (mode == "changed-before-holster") PaperMode(actor, false);
+                if (mode == "changed-during-holster") HoldDispatch(true);
+                actor.CombatState.Cooldown.SwiftAction = 0f;
+                actor.CombatState.Cooldown.StandardAction = 0f;
+                actor.CombatState.Cooldown.MoveAction = 0f;
+                command.IgnoreCooldown(null);
+                actor.Commands.Run(command);
+                double started = Now();
+                if (mode == "changed-during-holster")
+                {
+                    // Real time: the held reaction keeps the command waiting.
+                    yield return Until("the holster's reaction reservation", () => PendingReservations() > 0, 15);
+                    row["pendingReservationsWhenChanged"] = PendingReservations();
+                    row["reactionsWhenChanged"] = onActor.Count;
+                    PaperMode(actor, false);
+                    HoldDispatch(false);
+                }
+                yield return Until("lightning", () => (command.IsFinished && (command.ExecutionProcess == null || command.ExecutionProcess.IsEnded)) || Now() > started + 20, 40);
+                yield return GameSeconds(1.5);
+                row["result"] = Used(command);
+                row["reactionsOnActor"] = onActor.Count;
+                row["foeAfter"] = FoeBudget(foe);
+                row["after"] = Pair(primary, secondary);
+                row["usedMarkerOn"] = OnUnit(actor, used) != null;
+                row["gritAfter"] = GritOf(actor);
+                row["ammunitionAfter"] = ammunition.Counts();
+                row["productLog"] = log.Lines;
+            }
+            finally
+            {
+                HoldDispatch(false);
+                log.Dispose();
+                subscription.Dispose();
+                ammunition.Dispose();
+            }
+            ReleaseWitness(actor, foe);
         }
 
         // ---- R3-F3: another character's paper toggle ----

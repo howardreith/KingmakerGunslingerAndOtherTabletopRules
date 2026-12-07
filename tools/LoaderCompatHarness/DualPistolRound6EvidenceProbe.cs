@@ -8,6 +8,7 @@ using Kingmaker.Blueprints;
 using Kingmaker.Blueprints.Classes;
 using Kingmaker.Blueprints.Items.Ecnchantments;
 using Kingmaker.Blueprints.Items.Weapons;
+using Kingmaker.Controllers.Clicks.Handlers;
 using Kingmaker.Controllers.Units;
 using Kingmaker.EntitySystem.Entities;
 using Kingmaker.EntitySystem.Stats;
@@ -625,10 +626,9 @@ namespace KmgLoaderCompatHarness
             Record["round6TurnMove"] = turns;
             Record["fixture"] = "synthetic level-1 Gunslinger with two loaded pistols in Kingmaker's turn-based mode (standalone fixture: the main " +
                 "character joins combat so a turn order forms). Each case is one actor turn: a real move order, then the target is hovered through " +
-                "the turn's own hover handler (the engine's hover event; the turn chooses its attack mode), then an ordinary attack order " +
-                "(induced pointer state: while the target is hovered, a harness prefix reports PointerController.InGui as false, the value the " +
-                "real pointer has over the game world; the automated game window otherwise reports the pointer over GUI, which stops the turn's " +
-                "attack-mode prediction) " +
+                "the repository's native pointer driver (target view and world position supplied at the native pointer input, the selected " +
+                "click handler checked, then the turn's own attack prediction for the hovered target; the turn chooses its attack mode), then the " +
+                "native desktop click on the target (ClickUnitHandler.OnClick) " +
                 "(UnitAttack without ForceFullAttack: the engine decides full or single attack), no cooldown bypass.";
             try
             {
@@ -649,8 +649,10 @@ namespace KmgLoaderCompatHarness
                 controller.Activate();
                 yield return Until("turn-based combat", () => CombatController.IsInTurnBasedCombat() && controller.CurrentTurn != null, 15);
                 Record["combatAfterTurnBased"] = R6CombatState(actor, target, mainCharacter, controller);
-                foreach (var spec in new[] { new { Name = "no-move", Meters = 0f }, new { Name = "five-foot-step-1.5m", Meters = 1.5f },
-                    new { Name = "move-4m", Meters = 4f } })
+                // The same shooter, both pistols loaded, the same in-range target, each case a fresh turn of its own.
+                foreach (var spec in new[] { new { Name = "stationary", Meters = 0f, Toward = false },
+                    new { Name = "move-order-1.5m-spends-a-move-action", Meters = 1.5f, Toward = false },
+                    new { Name = "ordinary-move-over-five-feet", Meters = 2.5f, Toward = true } })
                 {
                     var row = new JObject { ["case"] = spec.Name };
                     turns.Add(row);
@@ -664,59 +666,58 @@ namespace KmgLoaderCompatHarness
                     row["before"] = States(turn);
                     SetRounds(primary, true);
                     SetRounds(secondary, true);
+                    row["distanceToTargetBefore"] = Math.Round(actor.DistanceTo(target), 2);
                     if (spec.Meters > 0f)
                     {
                         Vector3 start = actor.Position;
-                        var move = new UnitMoveTo(actor.Position + Vector3.Cross((target.Position - actor.Position).normalized, Vector3.up) * spec.Meters, 0.3f);
+                        Vector3 toward = (target.Position - actor.Position).normalized;
+                        // Toward the target (the shot stays in range) for the ordinary move; sideways for the short order.
+                        Vector3 destination = spec.Toward ? actor.Position + toward * spec.Meters
+                            : actor.Position + Vector3.Cross(toward, Vector3.up) * spec.Meters;
+                        var move = new UnitMoveTo(destination, 0.3f);
                         actor.Commands.Run(move);
                         float r0 = Time.realtimeSinceStartup;
                         yield return Until("tb move", () => move.IsFinished || Time.realtimeSinceStartup > r0 + 10f, 60);
                         row["moveResult"] = move.Result.ToString();
                         row["movedMeters"] = Math.Round(Vector3.Distance(start, actor.Position), 2);
+                        row["movedFeet"] = Math.Round(Vector3.Distance(start, actor.Position) * FeetPerMeter, 1);
+                        row["distanceToTargetAfterMove"] = Math.Round(actor.DistanceTo(target), 2);
                     }
                     row["afterMove"] = States(turn);
-                    row["enabledFullAttackBeforeHover"] = turn.EnabledFullAttack;
-                    // The player's route to the attack: pointing at the target. The engine's hover event calls the turn's own
-                    // OnHoverObjectChanged; the turn's prediction update then chooses the smart-cursor variant, which offers the full
-                    // attack only while a full-round action remains (no more than a five-foot step taken).
-                    PointerOverWorld(true);
-                    turn.OnHoverObjectChanged(null, target.View.gameObject);
-                    int hovered = Time.frameCount;
-                    yield return Until("the turn's hover prediction", () => Time.frameCount > hovered + 5 || controller.CurrentTurn != turn, 5);
-                    row["smartCursorAfterHover"] = R6SmartCursor(turn, target);
-                    // The player's "change smart action" control (TurnController.TryChangeSmartAction, bound to the in-game input
-                    // layer) cycles the hovered target's enabled variants; it is pressed until the full attack is offered or every
-                    // variant has been tried.
-                    var changes = new JArray();
-                    row["smartActionChanges"] = changes;
-                    for (int press = 0; press < 12 && !turn.EnabledFullAttack && controller.CurrentTurn == turn; press++)
-                    {
-                        bool changed = turn.TryChangeSmartAction();
-                        int pressed = Time.frameCount;
-                        yield return Until("the smart action change", () => Time.frameCount > pressed + 2 || controller.CurrentTurn != turn, 5);
-                        changes.Add(new JObject { ["changed"] = changed, ["enabledFullAttack"] = turn.EnabledFullAttack, ["index"] = R6Field(turn, "m_CurrentSmartCursorIndex") });
-                        if (!changed) break;
-                    }
+                    // The player's route: the repository's native pointer driver (RuntimeTestRunner.FirearmPredictHoveredTarget)
+                    // supplies the target view and world position at the native pointer input boundary, checks that the
+                    // pointer selected the actual unit click handler, and runs the turn's own attack prediction for the hovered
+                    // target. The turn chooses its attack mode; nothing assigns it.
+                    row["prediction"] = R6NativeHoverPrediction(actor, target, turn);
                     row["enabledFullAttack"] = turn.EnabledFullAttack;
                     row["fullAttackRestrictedBecauseOfMove"] = actor.CombatState.IsFullAttackRestrictedBecauseOfMoveAction;
+                    // The player's click on the target: native ClickUnitHandler.OnClick.
+                    Game.Instance.UI.SelectionManager.SelectUnit(actor.View, true, false, false);
                     int rolls = observer.Shots.Count;
-                    var command = new UnitAttack(target);
-                    actor.Commands.Run(command);
-                    float r1 = Time.realtimeSinceStartup;
-                    yield return Until("tb attack after move", () => command.IsFinished || Time.realtimeSinceStartup > r1 + 12f, 60);
-                    row["commandResult"] = command.Result.ToString();
-                    row["isFullAttack"] = command.IsFullAttack;
-                    row["plannedAttacks"] = new JArray(command.AllAttacks.Select(a => Hand(actor, a.Weapon)));
-                    row["attackRolls"] = observer.Shots.Count - rolls;
+                    bool handled = new ClickUnitHandler().OnClick(target.View.gameObject, target.Position, 0);
+                    row["clickHandled"] = handled;
+                    UnitAttack command = actor.Commands.Raw.Concat(actor.Commands.Queue).OfType<UnitAttack>().FirstOrDefault(c => c != null && !c.IsFinished);
+                    row["attackOrdered"] = command != null;
+                    if (command != null)
+                    {
+                        float r1 = Time.realtimeSinceStartup;
+                        yield return Until("tb attack", () => command.IsFinished || Time.realtimeSinceStartup > r1 + 12f, 60);
+                        row["commandResult"] = command.Result.ToString();
+                        row["isFullAttack"] = command.IsFullAttack;
+                        row["plannedAttacks"] = new JArray(command.AllAttacks.Select(a => Hand(actor, a.Weapon)));
+                    }
+                    yield return GameSeconds(0.3);
+                    row["attackRolls"] = new JArray(observer.Shots.Skip(rolls).Select(x => new JObject
+                    {
+                        ["hand"] = Hand(actor, x.Key.Weapon), ["result"] = x.Key.Result.ToString()
+                    }));
                     row["after"] = controller.CurrentTurn == turn ? States(turn) : null;
-                    PointerOverWorld(false);
                     if (controller.CurrentTurn == turn) turn.OnHoverObjectChanged(target.View.gameObject, null);
                     if (controller.CurrentTurn == turn) turn.ForceToEnd(true);
                 }
             }
             finally
             {
-                PointerOverWorld(false);
                 actor.CombatState.LeaveCombat();
                 target.CombatState.LeaveCombat();
                 mainCharacter.CombatState.LeaveCombat();
@@ -729,26 +730,47 @@ namespace KmgLoaderCompatHarness
             ReleaseWitness(actor, target);
         }
 
-        private static bool _pointerOverWorld;
-        private static HarmonyInstance _pointerHarmony;
-
-        private static bool InGuiPrefix(ref bool __result)
+        /// <summary>
+        /// The repository's native pointer driver (RuntimeTestRunner.FirearmPredictHoveredTarget), in the loader-compat area:
+        /// the target's view and world position are supplied at the native pointer input boundary, the pointer's own handler
+        /// selection must pick the unit click handler, then the turn's hover handler and its attack prediction run. Handler
+        /// selection and prediction stay native; no action state or attack mode is assigned. The pointer fields are restored.
+        /// </summary>
+        private static JObject R6NativeHoverPrediction(UnitEntityData actor, UnitEntityData target, TurnController turn)
         {
-            if (!_pointerOverWorld) return true;
-            __result = false;
-            return false;
-        }
-
-        /// <summary>Induced pointer state for the turn-based attack-mode prediction (harness Harmony prefix, labeled in the fixture).</summary>
-        private static void PointerOverWorld(bool over)
-        {
-            if (over && _pointerHarmony == null)
+            var result = new JObject();
+            var pointer = Game.Instance.DefaultPointerController;
+            var type = typeof(Kingmaker.Controllers.Clicks.PointerController);
+            FieldInfo[] fields = new[] { "<Mode>k__BackingField", "<PointerOn>k__BackingField", "<WorldPosition>k__BackingField",
+                "m_WorldPositionForSimulation", "m_MouseDownHandler", "m_SimulateClickHandler" }
+                .Select(name => type.GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)).ToArray();
+            result["pointerFieldsFound"] = fields.All(f => f != null);
+            if (!fields.All(f => f != null)) return result;
+            object[] before = fields.Select(field => field.GetValue(pointer)).ToArray();
+            try
             {
-                _pointerHarmony = HarmonyInstance.Create("kmg.loadercompat.round6.pointer");
-                MethodInfo getter = typeof(Kingmaker.Controllers.Clicks.PointerController).GetProperty("InGui", BindingFlags.Static | BindingFlags.Public).GetGetMethod();
-                _pointerHarmony.Patch(getter, new HarmonyMethod(typeof(DeedLifecycleProbe).GetMethod(nameof(InGuiPrefix), BindingFlags.Static | BindingFlags.NonPublic)), null, null);
+                fields[0].SetValue(pointer, Enum.ToObject(fields[0].FieldType, 0));
+                fields[1].SetValue(pointer, target.View.gameObject);
+                fields[2].SetValue(pointer, target.Position);
+                fields[3].SetValue(pointer, target.Position);
+                pointer.UpdateSelectedClickHandler();
+                object handler = fields[5].GetValue(pointer);
+                result["selectedClickHandler"] = handler == null ? null : handler.GetType().Name;
+                result["unitClickHandlerSelected"] = handler is ClickUnitHandler;
+                turn.OnHoverObjectChanged(null, target.View.gameObject);
+                typeof(TurnController).GetMethod("UpdateActionPredictions", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(turn, null);
             }
-            _pointerOverWorld = over;
+            catch (Exception exception)
+            {
+                result["predictionFault"] = (exception.InnerException ?? exception).GetType().Name + ": " + (exception.InnerException ?? exception).Message;
+            }
+            finally
+            {
+                for (int i = 0; i < fields.Length; i++) fields[i].SetValue(pointer, before[i]);
+            }
+            result["smartCursor"] = R6SmartCursor(turn, target);
+            result["enabledFullAttack"] = turn.EnabledFullAttack;
+            return result;
         }
 
         private static JToken R6Field(object owner, string name)
