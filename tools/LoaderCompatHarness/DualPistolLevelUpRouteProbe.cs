@@ -155,7 +155,7 @@ namespace KmgLoaderCompatHarness
 
         /// <summary>One native level with the planned selections; every pick records whether it was offered and taken.</summary>
         private static void LevelWith(UnitEntityData unit, BlueprintCharacterClass characterClass, int classLevel, Pick[] picks, JObject row,
-            bool multiclass = false)
+            bool multiclass = false, BlueprintArchetype archetype = null, bool cancelInsteadOfCommit = false)
         {
             bool chargen = unit.Descriptor.Progression.CharacterLevel == 0;
             LevelUpController controller = LevelUpController.StartWithoutAssigningStaticInstance(unit.Descriptor, false, null, null,
@@ -166,6 +166,11 @@ namespace KmgLoaderCompatHarness
             {
                 if (chargen) CompleteCharGen(controller, row);
                 if (!controller.SelectClass(characterClass, false)) throw new InvalidOperationException("class refused at level " + classLevel);
+                if (archetype != null)
+                {
+                    row["archetypeAdded"] = controller.AddArchetype(archetype);
+                    if (!(bool)row["archetypeAdded"]) throw new InvalidOperationException("archetype refused: " + archetype.name);
+                }
                 controller.ApplyClassMechanics();
                 foreach (Pick pick in picks)
                 {
@@ -208,6 +213,15 @@ namespace KmgLoaderCompatHarness
                     .Select(s => (JToken)s.CanSelectAnything(controller.State, controller.Preview)).FirstOrDefault();
                 bool complete = controller.State.IsComplete();
                 row["nativeLevelUpComplete"] = complete;
+                if (cancelInsteadOfCommit)
+                {
+                    row["previewHadExtraGritRanks"] = controller.Preview.Progression.Features.GetRank(ResourcesLibrary.TryGetBlueprint<BlueprintFeature>(ExtraGritFeat));
+                    row["previewHadAmateur"] = controller.Preview.HasFact(ResourcesLibrary.TryGetBlueprint<BlueprintFeature>(AmateurGunslingerFeat));
+                    controller.Cancel();
+                    row["cancelled"] = true;
+                    row["classLevelAfter"] = unit.Descriptor.Progression.GetClassLevel(characterClass);
+                    return;
+                }
                 if (!complete)
                 {
                     row["incompleteBecause"] = new JObject
