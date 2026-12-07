@@ -120,6 +120,7 @@ namespace KingmakerGunslinger
                 Spells.Teleportation.WorldMapPointConsoleSpellActionPatches.Install(context);
                 EasternWeaponArmsArmorCompatibility.Install(context.Harmony);
                 CotwSpontaneousSlotCompatibility.Install(context);
+                CotwWeaponFocusCasterCheckCompatibility.Install(context);
                 BrownFurOptionalExtensionCoordinator.Install(context);
                 AidAnotherOptionalExtensionCoordinator.Install(context);
                 Summoning.AlternateSummoningCoordinator.Install(context);
