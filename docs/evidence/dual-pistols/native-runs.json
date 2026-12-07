@@ -15566,6 +15566,3969 @@
      }
     }
    }
+  },
+  "20261207T012128Z-owner-0.33.0-dual-pistols-round3": {
+   "sessionSummarySha256": "912a87e3ba1d9ada2ec411fafed6dfef8b89b0b21adacfb4945dcf0345871008",
+   "status": "PASS",
+   "loaderProfile": "owner-0.33.0",
+   "candidatePackage": "KingmakerGunslinger-0.0.204-development-dual-pistols-s4k-daf2b5eba145.zip",
+   "candidatePackageSha256": "10ecf9600a7b7ea65e621642f02588d765dd46d99eee845376c3119f84e921a4",
+   "candidateDllSha256": "789fdf1c07b807b08e47dd3ca5cd27d0d9bc6de9ac35653953d539876191a68c",
+   "producerCommit": "daf2b5eba145ea5600ac1cba8d8d4c30d0417526",
+   "ownerSavesUnchanged": true,
+   "ownerInstallUnchanged": true,
+   "transactionSucceeded": true,
+   "launches": {
+    "01-dual-pistols-round3": {
+     "harnessResultSha256": "3dedd1b3381b81a5d6212327a0b00fb65b9fa9a0eb83e26b7af480accb7f95bf",
+     "steps": [
+      {
+       "status": "Done",
+       "failure": null
+      }
+     ],
+     "observations": {
+      "kmgDeedLifecycle_dual-pistols-round3": {
+       "screenshots": [],
+       "script": "dualPistolRound3",
+       "gameMode": "Default",
+       "round3": {
+        "autoUseClick-offHandEmpty": {
+         "fixture": "fixture main character (selectable party member) with two early pistols and Reload Firearm as auto-use; native ClickUnitHandler.OnClick on the enemy",
+         "selected": true,
+         "autoUseAvailable": false,
+         "ammunitionBefore": {
+          "blackPowder": 4,
+          "leadBalls": 4,
+          "paperCartridges": 0
+         },
+         "clickHandled": true,
+         "commandRetained": "UnitAttack",
+         "commandTarget": "enemy",
+         "attackRolls": [],
+         "after": {
+          "primary": {
+           "blueprint": "KMG_EarlyPistol_Item",
+           "loadedRounds": 0,
+           "loadedAmmunition": null,
+           "condition": "Normal"
+          },
+          "secondary": {
+           "blueprint": "KMG_EarlyPistol_Item",
+           "loadedRounds": 0,
+           "loadedAmmunition": null,
+           "condition": "Normal"
+          }
+         },
+         "ammunitionAfter": {
+          "blackPowder": 4,
+          "leadBalls": 4,
+          "paperCartridges": 0
+         }
+        },
+        "autoUseClick-bothEmpty": {
+         "fixture": "fixture main character (selectable party member) with two early pistols and Reload Firearm as auto-use; native ClickUnitHandler.OnClick on the enemy",
+         "selected": true,
+         "autoUseAvailable": false,
+         "ammunitionBefore": {
+          "blackPowder": 4,
+          "leadBalls": 4,
+          "paperCartridges": 0
+         },
+         "clickHandled": true,
+         "commandRetained": null,
+         "commandTarget": null,
+         "attackRolls": [],
+         "after": {
+          "primary": {
+           "blueprint": "KMG_EarlyPistol_Item",
+           "loadedRounds": 0,
+           "loadedAmmunition": null,
+           "condition": "Normal"
+          },
+          "secondary": {
+           "blueprint": "KMG_EarlyPistol_Item",
+           "loadedRounds": 0,
+           "loadedAmmunition": null,
+           "condition": "Normal"
+          }
+         },
+         "ammunitionAfter": {
+          "blackPowder": 4,
+          "leadBalls": 4,
+          "paperCartridges": 0
+         }
+        },
+        "staleAfterRecovery": {
+         "primaryAfterMisfire": {
+          "suppressed": true,
+          "epoch": 1
+         },
+         "locksReleasedByRecovery": 1,
+         "primaryAfterRecovery": {
+          "suppressed": false,
+          "epoch": 1
+         },
+         "orderBuiltBeforeMisfire": {
+          "commandResult": "Success",
+          "attackRolls": [
+           {
+            "hand": "secondary",
+            "result": "Hit"
+           }
+          ],
+          "after": {
+           "primary": {
+            "blueprint": "KMG_EarlyPistol_Item",
+            "loadedRounds": 1,
+            "loadedAmmunition": "kmg.debug.lead-ball",
+            "condition": "Normal"
+           },
+           "secondary": {
+            "blueprint": "KMG_EarlyPistol_Item",
+            "loadedRounds": 0,
+            "loadedAmmunition": null,
+            "condition": "Normal"
+           }
+          }
+         },
+         "freshOrder": {
+          "commandResult": "Success",
+          "attackRolls": [
+           {
+            "hand": "primary",
+            "result": "Hit"
+           },
+           {
+            "hand": "secondary",
+            "result": "CriticalHit"
+           }
+          ],
+          "after": {
+           "primary": {
+            "blueprint": "KMG_EarlyPistol_Item",
+            "loadedRounds": 0,
+            "loadedAmmunition": null,
+            "condition": "Normal"
+           },
+           "secondary": {
+            "blueprint": "KMG_EarlyPistol_Item",
+            "loadedRounds": 0,
+            "loadedAmmunition": null,
+            "condition": "Normal"
+           }
+          }
+         }
+        },
+        "repricing-modeChangedDuringReaction": {
+         "evaluationBefore": {
+          "available": true,
+          "reason": "Ready to reload.",
+          "technicalReason": "Ready to reload 1 round(s) with Paper Cartridge.",
+          "targetHand": "primary",
+          "planAction": "Free",
+          "handDecision": "FreeHand"
+         },
+         "ammunitionBefore": {
+          "blackPowder": 4,
+          "leadBalls": 4,
+          "paperCartridges": 4
+         },
+         "availableBeforeUse": true,
+         "commandType": "Free",
+         "paperModeTurnedOffDuringReaction": true,
+         "result": {
+          "commandResult": "Success",
+          "commandFinished": true,
+          "deliveryEnded": true
+         },
+         "pistolAfter": {
+          "loadedRounds": 0,
+          "condition": "Normal"
+         },
+         "ammunitionAfter": {
+          "blackPowder": 4,
+          "leadBalls": 4,
+          "paperCartridges": 4
+         }
+        },
+        "repricing-unchangedControl": {
+         "evaluationBefore": {
+          "available": true,
+          "reason": "Ready to reload.",
+          "technicalReason": "Ready to reload 1 round(s) with Paper Cartridge.",
+          "targetHand": "primary",
+          "planAction": "Free",
+          "handDecision": "FreeHand"
+         },
+         "ammunitionBefore": {
+          "blackPowder": 4,
+          "leadBalls": 4,
+          "paperCartridges": 4
+         },
+         "availableBeforeUse": true,
+         "commandType": "Free",
+         "result": {
+          "commandResult": "Success",
+          "commandFinished": true,
+          "deliveryEnded": true
+         },
+         "pistolAfter": {
+          "loadedRounds": 1,
+          "condition": "Normal"
+         },
+         "ammunitionAfter": {
+          "blackPowder": 4,
+          "leadBalls": 4,
+          "paperCartridges": 3
+         }
+        },
+        "boundDeeds": {
+         "quickClearChoiceChangedBeforeDelivery": {
+          "availableBeforeUse": true,
+          "result": {
+           "commandResult": "Success",
+           "commandFinished": true,
+           "deliveryEnded": true
+          },
+          "after": {
+           "primary": {
+            "blueprint": "KMG_EarlyPistol_Item",
+            "loadedRounds": 0,
+            "loadedAmmunition": null,
+            "condition": "Broken"
+           },
+           "secondary": {
+            "blueprint": "KMG_EarlyPistol_Item",
+            "loadedRounds": 0,
+            "loadedAmmunition": null,
+            "condition": "Normal"
+           }
+          }
+         },
+         "stunningShotArmedForOffHand": {
+          "granted": true,
+          "availableBeforeUse": false,
+          "markerAfterArming": false,
+          "mainHandShot": {
+           "attackRolls": [
+            {
+             "hand": "primary",
+             "result": "Hit"
+            }
+           ],
+           "markerStillArmed": false
+          },
+          "offHandShot": {
+           "attackRolls": [
+            {
+             "hand": "secondary",
+             "result": "Hit"
+            }
+           ],
+           "markerStillArmed": false
+          }
+         }
+        },
+        "handlingLoss-quick-draw-removed-after-first-shot": {
+         "gritBefore": 5,
+         "commandResult": "Success",
+         "plannedAttacks": [
+          "primary",
+          "secondary",
+          "primary"
+         ],
+         "attackRolls": [
+          {
+           "hand": "primary",
+           "result": "Hit"
+          },
+          {
+           "hand": "secondary",
+           "result": "Hit"
+          }
+         ],
+         "gritAfter": 5,
+         "after": {
+          "primary": {
+           "blueprint": "KMG_EarlyPistol_Item",
+           "loadedRounds": 0,
+           "loadedAmmunition": null,
+           "condition": "Normal"
+          },
+          "secondary": {
+           "blueprint": "KMG_EarlyPistol_Item",
+           "loadedRounds": 0,
+           "loadedAmmunition": null,
+           "condition": "Normal"
+          }
+         },
+         "ammunitionAfter": {
+          "blackPowder": 0,
+          "leadBalls": 0,
+          "paperCartridges": 6
+         }
+        },
+        "handlingLoss-last-grit-spent-after-first-shot": {
+         "gritBefore": 1,
+         "commandResult": "Success",
+         "plannedAttacks": [
+          "primary",
+          "secondary",
+          "primary"
+         ],
+         "attackRolls": [
+          {
+           "hand": "primary",
+           "result": "Hit"
+          },
+          {
+           "hand": "secondary",
+           "result": "Hit"
+          }
+         ],
+         "gritAfter": 0,
+         "after": {
+          "primary": {
+           "blueprint": "KMG_EarlyPistol_Item",
+           "loadedRounds": 0,
+           "loadedAmmunition": null,
+           "condition": "Normal"
+          },
+          "secondary": {
+           "blueprint": "KMG_EarlyPistol_Item",
+           "loadedRounds": 0,
+           "loadedAmmunition": null,
+           "condition": "Normal"
+          }
+         },
+         "ammunitionAfter": {
+          "blackPowder": 0,
+          "leadBalls": 0,
+          "paperCartridges": 6
+         }
+        }
+       },
+       "silencedUnits": 25,
+       "buffEvents": [],
+       "pausesLifted": 8,
+       "findings": [],
+       "endedBecause": "",
+       "turnBasedCombat": false
+      }
+     }
+    }
+   }
+  },
+  "20261207T012339Z-owner-0.33.0-dual-pistols-feint": {
+   "sessionSummarySha256": "511de10dc79df3e22aa52926f0f4ec3d89dd28bce3f513c441dfb83b70a2bcdf",
+   "status": "PASS",
+   "loaderProfile": "owner-0.33.0",
+   "candidatePackage": "KingmakerGunslinger-0.0.204-development-dual-pistols-s4k-daf2b5eba145.zip",
+   "candidatePackageSha256": "10ecf9600a7b7ea65e621642f02588d765dd46d99eee845376c3119f84e921a4",
+   "candidateDllSha256": "789fdf1c07b807b08e47dd3ca5cd27d0d9bc6de9ac35653953d539876191a68c",
+   "producerCommit": "daf2b5eba145ea5600ac1cba8d8d4c30d0417526",
+   "ownerSavesUnchanged": true,
+   "ownerInstallUnchanged": true,
+   "transactionSucceeded": true,
+   "launches": {
+    "01-dual-pistols-feint": {
+     "harnessResultSha256": "8e27e286461600be6e89d4b469eac185cf57f3299c2bccfcc4a085fdb759f700",
+     "steps": [
+      {
+       "status": "Done",
+       "failure": null
+      }
+     ],
+     "observations": {
+      "kmgDeedLifecycle_dual-pistols-feint": {
+       "screenshots": [],
+       "script": "dualPistolFeint",
+       "gameMode": "Default",
+       "feint": {
+        "untrainedPerception": {
+         "targetPerception": 10,
+         "targetBab": 0,
+         "targetWisdomBonus": 0,
+         "distanceFeet": 13.1,
+         "canTarget": true,
+         "gritBefore": 5,
+         "availableBeforeUse": true,
+         "command": "Success",
+         "gritAfter": 4,
+         "bluffDc": 14,
+         "bluffRoll": 218,
+         "feintEffectsByPerformer": 1
+        },
+        "trainedPerception": {
+         "targetPerception": 18,
+         "targetBab": 0,
+         "targetWisdomBonus": 0,
+         "distanceFeet": 13.1,
+         "canTarget": true,
+         "gritBefore": 5,
+         "availableBeforeUse": true,
+         "command": "Success",
+         "gritAfter": 4,
+         "bluffDc": 32,
+         "bluffRoll": 214,
+         "feintEffectsByPerformer": 1
+        },
+        "animal": {
+         "targetBlueprint": null
+        },
+        "mindlessUndead": {
+         "targetBlueprint": null
+        },
+        "invisiblePerformer": {
+         "invisibilityBuff": "InvisibilityBuff",
+         "targetCanSeePerformer": false,
+         "distanceFeet": 13.1,
+         "canTarget": false,
+         "gritBefore": 5,
+         "availableBeforeUse": true,
+         "command": "None",
+         "gritAfter": 5,
+         "bluffDc": null,
+         "bluffRoll": null,
+         "feintEffectsByPerformer": 0
+        },
+        "range28ft": {
+         "distanceFeet": 28.0,
+         "canTarget": false
+        },
+        "range32ft": {
+         "distanceFeet": 32.0,
+         "canTarget": false
+        },
+        "twoPerformers": {
+         "first": {
+          "distanceFeet": 4.6,
+          "canTarget": true,
+          "gritBefore": 5,
+          "availableBeforeUse": true,
+          "command": "None",
+          "gritAfter": 5,
+          "bluffDc": null,
+          "bluffRoll": null,
+          "feintEffectsByPerformer": 0
+         },
+         "second": {
+          "distanceFeet": 7.0,
+          "canTarget": true,
+          "gritBefore": 5,
+          "availableBeforeUse": true,
+          "command": "None",
+          "gritAfter": 5,
+          "bluffDc": null,
+          "bluffRoll": null,
+          "feintEffectsByPerformer": 0
+         },
+         "effectsOnTarget": 0,
+         "firstStillHasOwnEffect": false,
+         "secondHasOwnEffect": false
+        }
+       },
+       "silencedUnits": 25,
+       "buffEvents": [],
+       "pausesLifted": 2,
+       "findings": [],
+       "endedBecause": "",
+       "turnBasedCombat": false
+      }
+     }
+    }
+   }
+  },
+  "20261207T012546Z-owner-0.33.0-dual-pistols-route": {
+   "sessionSummarySha256": "368c82d0c87393b8267943d7da0cf49500053b7b1ae607725895417485ba8040",
+   "status": "PASS",
+   "loaderProfile": "owner-0.33.0",
+   "candidatePackage": "KingmakerGunslinger-0.0.204-development-dual-pistols-s4k-daf2b5eba145.zip",
+   "candidatePackageSha256": "10ecf9600a7b7ea65e621642f02588d765dd46d99eee845376c3119f84e921a4",
+   "candidateDllSha256": "789fdf1c07b807b08e47dd3ca5cd27d0d9bc6de9ac35653953d539876191a68c",
+   "producerCommit": "daf2b5eba145ea5600ac1cba8d8d4c30d0417526",
+   "ownerSavesUnchanged": true,
+   "ownerInstallUnchanged": true,
+   "transactionSucceeded": true,
+   "launches": {
+    "01-dual-pistols-route": {
+     "harnessResultSha256": "729b2f4efa8a317600ffece692b3b52bcd70134cc3f28f662d0b5ffcc4a0c07d",
+     "steps": [
+      {
+       "status": "Done",
+       "failure": null
+      },
+      {
+       "status": "Done",
+       "failure": null
+      }
+     ],
+     "observations": {
+      "kmgDeedLifecycle_dual-pistols-route": {
+       "screenshots": [],
+       "script": "dualPistolLevelUpRoute",
+       "gameMode": "Default",
+       "silencedUnits": 25,
+       "gunslingerRoute": [
+        {
+         "level": 1,
+         "picks": [
+          {
+           "selection": "247a4068296e8be42890143f451b4b45",
+           "feature": "1e1f627d26ad36f43bbd26cc2bf8ac7e",
+           "param": null,
+           "selectionPresent": true,
+           "offered": true,
+           "selected": true
+          },
+          {
+           "selection": "1e1f627d26ad36f43bbd26cc2bf8ac7e",
+           "feature": "1e1f627d26ad36f43bbd26cc2bf8ac7e",
+           "param": "8b39bd79d27048dda58e0a513e529f2c",
+           "selectionPresent": true,
+           "offered": true,
+           "selected": true
+          },
+          {
+           "selection": "247a4068296e8be42890143f451b4b45",
+           "feature": "ac8aaf29054f5b74eb18f2af950e752d",
+           "param": null,
+           "selectionPresent": true,
+           "offered": true,
+           "selected": true
+          }
+         ],
+         "chargen": {
+          "race": true,
+          "raceStat": true,
+          "statsComplete": true,
+          "alignment": true,
+          "gender": true,
+          "name": true,
+          "portrait": true,
+          "voice": true
+         },
+         "unselectedSelectionsBeforeCompletion": [],
+         "automaticPicks": [],
+         "unselectedSelectionsWithChoices": [],
+         "exchangeSelectionPresent": true,
+         "exchangeSelectionCanSelectAnything": false,
+         "nativeLevelUpComplete": true,
+         "classLevelAfter": 1
+        },
+        {
+         "level": 2,
+         "picks": [],
+         "unselectedSelectionsBeforeCompletion": [],
+         "automaticPicks": [],
+         "unselectedSelectionsWithChoices": [],
+         "exchangeSelectionPresent": false,
+         "exchangeSelectionCanSelectAnything": null,
+         "nativeLevelUpComplete": true,
+         "classLevelAfter": 2
+        },
+        {
+         "level": 3,
+         "picks": [
+          {
+           "selection": "247a4068296e8be42890143f451b4b45",
+           "feature": "bcbd674ec70ff6f4894bb5f07b6f4095",
+           "param": null,
+           "selectionPresent": true,
+           "offered": true,
+           "selected": true
+          }
+         ],
+         "unselectedSelectionsBeforeCompletion": [],
+         "automaticPicks": [],
+         "unselectedSelectionsWithChoices": [],
+         "exchangeSelectionPresent": false,
+         "exchangeSelectionCanSelectAnything": null,
+         "nativeLevelUpComplete": true,
+         "classLevelAfter": 3
+        },
+        {
+         "level": 4,
+         "picks": [
+          {
+           "selection": "41c8486641f7d6d4283ca9dae4147a9f",
+           "feature": "a915aabd17714a56b410de0dff7dad42",
+           "param": null,
+           "selectionPresent": true,
+           "offered": true,
+           "selected": true
+          }
+         ],
+         "unselectedSelectionsBeforeCompletion": [],
+         "automaticPicks": [],
+         "unselectedSelectionsWithChoices": [],
+         "exchangeSelectionPresent": false,
+         "exchangeSelectionCanSelectAnything": null,
+         "nativeLevelUpComplete": true,
+         "classLevelAfter": 4
+        },
+        {
+         "level": 5,
+         "picks": [
+          {
+           "selection": "247a4068296e8be42890143f451b4b45",
+           "feature": "fb4768a7d0314e268a4ce0b3d2a1db4a",
+           "param": null,
+           "selectionPresent": true,
+           "offered": true,
+           "selected": true
+          }
+         ],
+         "unselectedSelectionsBeforeCompletion": [
+          "KMG_GunTraining_Selection"
+         ],
+         "automaticPicks": [
+          {
+           "selection": "KMG_GunTraining_Selection",
+           "feature": "KMG_GunTraining_Pistol",
+           "param": null
+          }
+         ],
+         "unselectedSelectionsWithChoices": [],
+         "exchangeSelectionPresent": false,
+         "exchangeSelectionCanSelectAnything": null,
+         "nativeLevelUpComplete": true,
+         "classLevelAfter": 5
+        },
+        {
+         "level": 6,
+         "picks": [],
+         "unselectedSelectionsBeforeCompletion": [],
+         "automaticPicks": [],
+         "unselectedSelectionsWithChoices": [],
+         "exchangeSelectionPresent": false,
+         "exchangeSelectionCanSelectAnything": null,
+         "nativeLevelUpComplete": true,
+         "classLevelAfter": 6
+        },
+        {
+         "level": 7,
+         "picks": [
+          {
+           "selection": "247a4068296e8be42890143f451b4b45",
+           "feature": "9af88f3ed8a017b45a6837eab7437629",
+           "param": null,
+           "selectionPresent": true,
+           "offered": true,
+           "selected": true
+          }
+         ],
+         "unselectedSelectionsBeforeCompletion": [],
+         "automaticPicks": [],
+         "unselectedSelectionsWithChoices": [],
+         "exchangeSelectionPresent": false,
+         "exchangeSelectionCanSelectAnything": null,
+         "nativeLevelUpComplete": true,
+         "classLevelAfter": 7
+        },
+        {
+         "level": 8,
+         "picks": [
+          {
+           "selection": "41c8486641f7d6d4283ca9dae4147a9f",
+           "feature": "85103137b2f54b7dacd98d51e856d8c3",
+           "param": null,
+           "selectionPresent": true,
+           "offered": true,
+           "selected": true
+          },
+          {
+           "selection": "85103137b2f54b7dacd98d51e856d8c3",
+           "feature": "070f4f07b5164d8a82d647a93539746d",
+           "param": null,
+           "selectionPresent": true,
+           "offered": true,
+           "selected": true
+          }
+         ],
+         "unselectedSelectionsBeforeCompletion": [],
+         "automaticPicks": [],
+         "unselectedSelectionsWithChoices": [],
+         "exchangeSelectionPresent": false,
+         "exchangeSelectionCanSelectAnything": null,
+         "nativeLevelUpComplete": true,
+         "classLevelAfter": 8
+        }
+       ],
+       "gunslingerFacts": {
+        "attributes": {
+         "str": 10,
+         "dex": 22,
+         "con": 11,
+         "int": 10,
+         "wis": 15,
+         "cha": 10,
+         "dexBase": 20
+        },
+        "gunslingerLevel": 8,
+        "bab": 8,
+        "gunTwirling": true,
+        "quickDraw": true,
+        "dazzlingDisplay": true,
+        "twoWeaponFighting": true,
+        "improvedTwoWeaponFighting": true,
+        "rapidReloadPistol": true,
+        "feintAbilityGranted": true,
+        "grit": 2
+       },
+       "fighterCombatBonusFeat": {
+        "selectionPresent": true,
+        "a915aabd17714a56b410de0dff7dad42": {
+         "listed": true,
+         "selectable": false
+        },
+        "b53c4d4da54f42609f6fd7b54eaafc76": {
+         "listed": true,
+         "selectable": false
+        },
+        "fb4768a7d0314e268a4ce0b3d2a1db4a": {
+         "listed": true,
+         "selectable": true
+        }
+       },
+       "amateurRoute": {
+        "fighterLevel1": {
+         "picks": [
+          {
+           "selection": "247a4068296e8be42890143f451b4b45",
+           "feature": "c77c65ba2b6d46588d2d8455299c88a8",
+           "param": null,
+           "selectionPresent": true,
+           "offered": true,
+           "selected": true
+          },
+          {
+           "selection": "c77c65ba2b6d46588d2d8455299c88a8",
+           "feature": "5c3ca8be372b4fc2a6bcc6bbfa59e17d",
+           "param": null,
+           "selectionPresent": true,
+           "offered": true,
+           "selected": true
+          }
+         ],
+         "chargen": {
+          "race": true,
+          "raceStat": true,
+          "statsComplete": true,
+          "alignment": true,
+          "gender": true,
+          "name": true,
+          "portrait": true,
+          "voice": true
+         },
+         "unselectedSelectionsBeforeCompletion": [
+          "BasicFeatSelection",
+          "FighterFeatSelection"
+         ],
+         "automaticPicks": [
+          {
+           "selection": "BasicFeatSelection",
+           "feature": "CombatCasting",
+           "param": null
+          },
+          {
+           "selection": "FighterFeatSelection",
+           "feature": "ShieldedCaster",
+           "param": null
+          }
+         ],
+         "unselectedSelectionsWithChoices": [],
+         "exchangeSelectionPresent": false,
+         "exchangeSelectionCanSelectAnything": null,
+         "nativeLevelUpComplete": true,
+         "classLevelAfter": 1
+        },
+        "afterAmateur": {
+         "hasGrit": true,
+         "grit": 1,
+         "max": 4,
+         "deed": "KMG_QuickClear_Feature",
+         "hasDeed": true
+        },
+        "gunslingerLevel1": {
+         "picks": [
+          {
+           "selection": "90eac1e1ef0e462f88ef9f54e2da7550",
+           "feature": "2508f4c369f040ba8043fe829714fc9e",
+           "param": null,
+           "selectionPresent": true,
+           "offered": true,
+           "selected": true
+          }
+         ],
+         "unselectedSelectionsBeforeCompletion": [],
+         "automaticPicks": [],
+         "unselectedSelectionsWithChoices": [],
+         "exchangeSelectionPresent": true,
+         "exchangeSelectionCanSelectAnything": true,
+         "nativeLevelUpComplete": true,
+         "classLevelAfter": 1
+        },
+        "afterTrade": {
+         "extraGrit": true,
+         "grit": 6,
+         "max": 6,
+         "amateur": false,
+         "hasDeed": true
+        }
+       },
+       "builtGunslingerFullAttack": {
+        "fixture": "the normally built Gunslinger 8; target: hostile fixture with a hit-point buffer; no attack bonus added; attributes from native point buy; preparation reloads wait for the actor's own cooldown",
+        "paperModeGranted": true,
+        "reloadGranted": true,
+        "gritBefore": 2,
+        "paperBefore": 6,
+        "offHandToggleGranted": true,
+        "loadingWithGrantedReload": [
+         {
+          "offHandToggle": false,
+          "cooldownBefore": {
+           "standard": 0.0,
+           "move": 0.0
+          },
+          "commandType": "Free",
+          "result": {
+           "commandResult": "Success",
+           "commandFinished": true,
+           "deliveryEnded": true
+          },
+          "cooldownAfter": {
+           "standard": 0.0,
+           "move": 2.96898961
+          },
+          "after": {
+           "primary": {
+            "loadedRounds": 1,
+            "condition": "Normal"
+           },
+           "secondary": {
+            "loadedRounds": 0,
+            "condition": "Normal"
+           }
+          }
+         },
+         {
+          "offHandToggle": true,
+          "cooldownBefore": {
+           "standard": 0.0,
+           "move": 0.0
+          },
+          "commandType": "Free",
+          "result": {
+           "commandResult": "Success",
+           "commandFinished": true,
+           "deliveryEnded": true
+          },
+          "cooldownAfter": {
+           "standard": 0.0,
+           "move": 2.96963763
+          },
+          "after": {
+           "primary": {
+            "loadedRounds": 1,
+            "condition": "Normal"
+           },
+           "secondary": {
+            "loadedRounds": 1,
+            "condition": "Normal"
+           }
+          }
+         }
+        ],
+        "paperBeforeAttack": 4,
+        "mainHandAttackBonusSources": [
+         ":-4",
+         "Weapon Focus (Weapon Focus (Pistol)):1"
+        ],
+        "mainHandAttackBonus": 11,
+        "cooldownBeforeAttack": {
+         "standard": 0.0,
+         "move": 0.0
+        },
+        "orderSubmitted": true,
+        "commandResult": "Success",
+        "plannedAttacks": [
+         "primary",
+         "secondary",
+         "primary",
+         "secondary"
+        ],
+        "attackRolls": [
+         {
+          "hand": "primary",
+          "attackBonus": 11,
+          "natural": "13",
+          "result": "Hit"
+         },
+         {
+          "hand": "secondary",
+          "attackBonus": 11,
+          "natural": "18",
+          "result": "Hit"
+         },
+         {
+          "hand": "primary",
+          "attackBonus": 6,
+          "natural": "6",
+          "result": "Hit"
+         },
+         {
+          "hand": "secondary",
+          "attackBonus": 6,
+          "natural": "6",
+          "result": "Hit"
+         }
+        ],
+        "paperAfter": 2,
+        "gritAfter": 2,
+        "loadedAfter": {
+         "primary": {
+          "loadedRounds": 0,
+          "condition": "Normal"
+         },
+         "secondary": {
+          "loadedRounds": 0,
+          "condition": "Normal"
+         }
+        },
+        "paperRestored": true
+       },
+       "buffEvents": [],
+       "pausesLifted": 2,
+       "findings": [],
+       "endedBecause": "",
+       "turnBasedCombat": false
+      },
+      "kmgDeedLifecycle_dual-pistols-turn-based": {
+       "screenshots": [],
+       "script": "dualPistolTurnBased",
+       "gameMode": "Pause",
+       "silencedUnits": 23,
+       "turns": [
+        {
+         "case": "both-loaded-full",
+         "rosterHasActor": true,
+         "turnBased": true,
+         "round": 2,
+         "readyForActor": true,
+         "before": {
+          "status": "Preparing",
+          "standard": "None",
+          "move": "None",
+          "swift": "None",
+          "usedOneMove": false,
+          "hasMove": true,
+          "hasStandard": true
+         },
+         "commandResult": "Interrupt",
+         "isFullAttack": true,
+         "plannedAttacks": [
+          "primary",
+          "secondary"
+         ],
+         "attackRolls": 2,
+         "after": {
+          "status": "Acting",
+          "standard": "None",
+          "move": "None",
+          "swift": "None",
+          "usedOneMove": true,
+          "hasMove": false,
+          "hasStandard": false
+         }
+        },
+        {
+         "case": "off-hand-empty-full",
+         "rosterHasActor": true,
+         "turnBased": true,
+         "round": 3,
+         "readyForActor": true,
+         "before": {
+          "status": "Preparing",
+          "standard": "None",
+          "move": "None",
+          "swift": "None",
+          "usedOneMove": false,
+          "hasMove": true,
+          "hasStandard": true
+         },
+         "commandResult": "Interrupt",
+         "isFullAttack": true,
+         "plannedAttacks": [
+          "primary"
+         ],
+         "attackRolls": 1,
+         "after": {
+          "status": "Acting",
+          "standard": "None",
+          "move": "None",
+          "swift": "None",
+          "usedOneMove": false,
+          "hasMove": true,
+          "hasStandard": false
+         }
+        },
+        {
+         "case": "quick-draw-draw-then-stow",
+         "rosterHasActor": true,
+         "turnBased": true,
+         "round": 4,
+         "readyForActor": true,
+         "before": {
+          "status": "Preparing",
+          "standard": "None",
+          "move": "None",
+          "swift": "None",
+          "usedOneMove": false,
+          "hasMove": true,
+          "hasStandard": true
+         },
+         "afterSetupStow": {
+          "status": "Acting",
+          "standard": "None",
+          "move": "ChangeWeapon",
+          "swift": "None",
+          "usedOneMove": true,
+          "hasMove": true,
+          "hasStandard": true
+         },
+         "note": "the setup stow is the first observation (it costs the move action); the draw follows",
+         "afterDraw": {
+          "status": "Acting",
+          "standard": "None",
+          "move": "ChangeWeapon",
+          "swift": "None",
+          "usedOneMove": true,
+          "hasMove": true,
+          "hasStandard": true
+         }
+        }
+       ],
+       "turnBasedRestored": true,
+       "buffEvents": [],
+       "pausesLifted": 1,
+       "findings": [],
+       "endedBecause": "",
+       "turnBasedCombat": false
+      }
+     }
+    }
+   }
+  },
+  "20261207T012804Z-owner-0.33.0-dual-pistols-round2": {
+   "sessionSummarySha256": "2189ce891ac5ed27b138b68440f54065b4d89848748b07e85063bbb659cfeb60",
+   "status": "PASS",
+   "loaderProfile": "owner-0.33.0",
+   "candidatePackage": "KingmakerGunslinger-0.0.204-development-dual-pistols-s4k-daf2b5eba145.zip",
+   "candidatePackageSha256": "10ecf9600a7b7ea65e621642f02588d765dd46d99eee845376c3119f84e921a4",
+   "candidateDllSha256": "789fdf1c07b807b08e47dd3ca5cd27d0d9bc6de9ac35653953d539876191a68c",
+   "producerCommit": "daf2b5eba145ea5600ac1cba8d8d4c30d0417526",
+   "ownerSavesUnchanged": true,
+   "ownerInstallUnchanged": true,
+   "transactionSucceeded": true,
+   "launches": {
+    "01-dual-pistols-round2": {
+     "harnessResultSha256": "cc604a6071438fd31e392a72f3642b132d68b7b493cbe7dc4b9f4a82fbbcb1a6",
+     "steps": [
+      {
+       "status": "Done",
+       "failure": null
+      }
+     ],
+     "observations": {
+      "kmgDeedLifecycle_dual-pistols-round2": {
+       "screenshots": [],
+       "script": "dualPistolRound2",
+       "gameMode": "Default",
+       "round2": {
+        "selection": {
+         "fixture": "synthetic level-1 Gunslinger, two identical early pistols, Gun Twirling and Quick Draw added directly",
+         "toggleGrantedWithTwoPistols": true,
+         "toggleAfterOffHandRemoved": false,
+         "toggleRegrantedWithTwoPistols": true,
+         "reloadTargetToggleOff": {
+          "available": true,
+          "reason": "Ready to reload Pistol (main hand).",
+          "technicalReason": "Ready to reload 1 round(s) with Loose Black Powder and Lead Ball.",
+          "targetHand": "primary",
+          "planAction": "Standard",
+          "handDecision": "FreeHolsterAndDraw"
+         },
+         "deedPistolToggleOff": "primary",
+         "prefersOffHandAfterToggleOn": true,
+         "reloadTargetToggleOn": {
+          "available": true,
+          "reason": "Ready to reload Pistol (off hand).",
+          "technicalReason": "Ready to reload 1 round(s) with Loose Black Powder and Lead Ball.",
+          "targetHand": "secondary",
+          "planAction": "Standard",
+          "handDecision": "FreeHolsterAndDraw"
+         },
+         "deedPistolToggleOn": "secondary",
+         "reloadWithToggleOn": {
+          "ammunitionBefore": {
+           "blackPowder": 6,
+           "leadBalls": 6,
+           "paperCartridges": 0
+          },
+          "availableBeforeUse": true,
+          "result": {
+           "commandResult": "Success",
+           "commandFinished": true,
+           "deliveryEnded": true
+          },
+          "after": {
+           "primary": {
+            "blueprint": "KMG_EarlyPistol_Item",
+            "loadedRounds": 0,
+            "loadedAmmunition": null,
+            "condition": "Normal"
+           },
+           "secondary": {
+            "blueprint": "KMG_EarlyPistol_Item",
+            "loadedRounds": 1,
+            "loadedAmmunition": "kmg.debug.lead-ball",
+            "condition": "Normal"
+           }
+          },
+          "ammunitionAfter": {
+           "blackPowder": 5,
+           "leadBalls": 5,
+           "paperCartridges": 0
+          }
+         },
+         "quickClearWithToggleOn": {
+          "gritBefore": 5,
+          "availableBeforeUse": true,
+          "result": {
+           "commandResult": "Success",
+           "commandFinished": true,
+           "deliveryEnded": true
+          },
+          "after": {
+           "primary": {
+            "blueprint": "KMG_EarlyPistol_Item",
+            "loadedRounds": 0,
+            "loadedAmmunition": null,
+            "condition": "Broken"
+           },
+           "secondary": {
+            "blueprint": "KMG_EarlyPistol_Item",
+            "loadedRounds": 0,
+            "loadedAmmunition": null,
+            "condition": "Normal"
+           }
+          },
+          "gritAfter": 5
+         },
+         "reloadTargetReplacedBeforeDelivery": {
+          "ammunitionBefore": {
+           "blackPowder": 5,
+           "leadBalls": 5,
+           "paperCartridges": 0
+          },
+          "availableBeforeUse": true,
+          "result": {
+           "commandResult": "Interrupt",
+           "commandFinished": true,
+           "deliveryEnded": false
+          },
+          "replacedPistol": {
+           "blueprint": "KMG_EarlyPistol_Item",
+           "loadedRounds": 0,
+           "loadedAmmunition": null,
+           "condition": "Normal"
+          },
+          "replacementPistol": {
+           "blueprint": "KMG_EarlyPistol_Item",
+           "loadedRounds": 0,
+           "loadedAmmunition": null,
+           "condition": "Normal"
+          },
+          "primary": {
+           "blueprint": "KMG_EarlyPistol_Item",
+           "loadedRounds": 0,
+           "loadedAmmunition": null,
+           "condition": "Normal"
+          },
+          "ammunitionAfter": {
+           "blackPowder": 5,
+           "leadBalls": 5,
+           "paperCartridges": 0
+          }
+         }
+        },
+        "sharedAmmunition": {
+         "fixture": "synthetic level-1 Gunslinger, Gun Twirling, Quick Draw and Rapid Reload (Pistol) added directly, paper mode, Reload Firearm auto-use",
+         "ammunitionBefore": {
+          "blackPowder": 0,
+          "leadBalls": 0,
+          "paperCartridges": 1
+         },
+         "commandResult": "Success",
+         "plannedAttacks": [
+          "primary"
+         ],
+         "attackRolls": [
+          {
+           "hand": "primary",
+           "attackBonusWithoutAdditional100": 6,
+           "natural": "5",
+           "result": "Hit"
+          }
+         ],
+         "after": {
+          "primary": {
+           "blueprint": "KMG_EarlyPistol_Item",
+           "loadedRounds": 0,
+           "loadedAmmunition": null,
+           "condition": "Normal"
+          },
+          "secondary": {
+           "blueprint": "KMG_EarlyPistol_Item",
+           "loadedRounds": 0,
+           "loadedAmmunition": null,
+           "condition": "Normal"
+          }
+         },
+         "ammunitionAfter": {
+          "blackPowder": 0,
+          "leadBalls": 0,
+          "paperCartridges": 0
+         }
+        },
+        "gritRegained": {
+         "fixture": "synthetic level-1 Gunslinger with +5 base attack bonus (BAB 6), Gun Twirling, Quick Draw, Rapid Reload (Pistol), paper mode, auto-use; grit emptied",
+         "targetCharacterLevel": 4,
+         "gritBefore": 0,
+         "ammunitionBefore": {
+          "blackPowder": 0,
+          "leadBalls": 0,
+          "paperCartridges": 4
+         },
+         "commandResult": "Interrupt",
+         "plannedAttacks": [
+          "primary",
+          "secondary",
+          "primary"
+         ],
+         "attackRolls": [
+          {
+           "hand": "primary",
+           "attackBonusWithoutAdditional100": 5,
+           "natural": "20",
+           "result": "CriticalHit"
+          },
+          {
+           "hand": "secondary",
+           "attackBonusWithoutAdditional100": 1,
+           "natural": "15",
+           "result": "Hit"
+          },
+          {
+           "hand": "primary",
+           "attackBonusWithoutAdditional100": 0,
+           "natural": "3",
+           "result": "Hit"
+          }
+         ],
+         "gritAfter": 1,
+         "after": {
+          "primary": {
+           "blueprint": "KMG_EarlyPistol_Item",
+           "loadedRounds": 0,
+           "loadedAmmunition": null,
+           "condition": "Normal"
+          },
+          "secondary": {
+           "blueprint": "KMG_EarlyPistol_Item",
+           "loadedRounds": 0,
+           "loadedAmmunition": null,
+           "condition": "Normal"
+          }
+         },
+         "ammunitionAfter": {
+          "blackPowder": 0,
+          "leadBalls": 0,
+          "paperCartridges": 3
+         }
+        },
+        "lightning-loadedPrimaryEmptyOffHand": {
+         "fixture": "synthetic level-1 Gunslinger with the Lightning Reload deed, Gun Twirling, Quick Draw and Rapid Reload (Pistol) added directly; loose ammunition (ordinary reload is a move action); auto-use",
+         "lightningGranted": true,
+         "ammunitionBefore": {
+          "blackPowder": 4,
+          "leadBalls": 4,
+          "paperCartridges": 0
+         },
+         "commandResult": "Success",
+         "plannedAttacks": [
+          "primary",
+          "secondary"
+         ],
+         "attackRolls": [
+          {
+           "hand": "primary",
+           "attackBonusWithoutAdditional100": 0,
+           "natural": "20",
+           "result": "CriticalHit"
+          },
+          {
+           "hand": "secondary",
+           "attackBonusWithoutAdditional100": -4,
+           "natural": "8",
+           "result": "Hit"
+          }
+         ],
+         "after": {
+          "primary": {
+           "blueprint": "KMG_EarlyPistol_Item",
+           "loadedRounds": 0,
+           "loadedAmmunition": null,
+           "condition": "Normal"
+          },
+          "secondary": {
+           "blueprint": "KMG_EarlyPistol_Item",
+           "loadedRounds": 0,
+           "loadedAmmunition": null,
+           "condition": "Normal"
+          }
+         },
+         "ammunitionAfter": {
+          "blackPowder": 3,
+          "leadBalls": 3,
+          "paperCartridges": 0
+         },
+         "roundMarkerOn": true,
+         "lightningAvailableAgainThisRound": false
+        },
+        "lightning-bothEmpty": {
+         "fixture": "synthetic level-1 Gunslinger with the Lightning Reload deed, Gun Twirling, Quick Draw and Rapid Reload (Pistol) added directly; loose ammunition (ordinary reload is a move action); auto-use",
+         "lightningGranted": true,
+         "ammunitionBefore": {
+          "blackPowder": 4,
+          "leadBalls": 4,
+          "paperCartridges": 0
+         },
+         "commandResult": "Success",
+         "plannedAttacks": [
+          "primary"
+         ],
+         "attackRolls": [
+          {
+           "hand": "primary",
+           "attackBonusWithoutAdditional100": 6,
+           "natural": "9",
+           "result": "Hit"
+          }
+         ],
+         "after": {
+          "primary": {
+           "blueprint": "KMG_EarlyPistol_Item",
+           "loadedRounds": 0,
+           "loadedAmmunition": null,
+           "condition": "Normal"
+          },
+          "secondary": {
+           "blueprint": "KMG_EarlyPistol_Item",
+           "loadedRounds": 0,
+           "loadedAmmunition": null,
+           "condition": "Normal"
+          }
+         },
+         "ammunitionAfter": {
+          "blackPowder": 3,
+          "leadBalls": 3,
+          "paperCartridges": 0
+         },
+         "roundMarkerOn": true,
+         "lightningAvailableAgainThisRound": false
+        },
+        "orderEpoch": {
+         "fixture": "synthetic; orders built and submitted through the product's player-order construction and input submission (the entry points the native click handlers are rewritten to call)",
+         "primaryHeldAfterMisfire": true,
+         "orderBuiltBeforeMisfire": {
+          "commandResult": "Success",
+          "attackRolls": [
+           {
+            "hand": "secondary",
+            "result": "Hit"
+           }
+          ],
+          "primaryHeldAfter": true
+         },
+         "previewReleasedPrimaryHold": false,
+         "freshOrderAfterMisfire": {
+          "commandResult": "Success",
+          "attackRolls": [
+           {
+            "hand": "primary",
+            "result": "Hit"
+           },
+           {
+            "hand": "secondary",
+            "result": "Hit"
+           }
+          ],
+          "primaryHeldAfter": false,
+          "after": {
+           "primary": {
+            "blueprint": "KMG_EarlyPistol_Item",
+            "loadedRounds": 0,
+            "loadedAmmunition": null,
+            "condition": "Normal"
+           },
+           "secondary": {
+            "blueprint": "KMG_EarlyPistol_Item",
+            "loadedRounds": 0,
+            "loadedAmmunition": null,
+            "condition": "Normal"
+           }
+          }
+         }
+        },
+        "brokenCritical": {
+         "brokenPrimary": {
+          "condition": "Broken",
+          "criticalEdge": 20,
+          "criticalMultiplier": 2,
+          "bonusDamage": -2,
+          "blueprintCriticalEdge": 20,
+          "attackBonusWithoutAdditional100": -3
+         },
+         "soundSecondary": {
+          "condition": "Normal",
+          "criticalEdge": 20,
+          "criticalMultiplier": 4,
+          "bonusDamage": 0,
+          "blueprintCriticalEdge": 20,
+          "attackBonusWithoutAdditional100": -5
+         }
+        }
+       },
+       "silencedUnits": 25,
+       "buffEvents": [],
+       "pausesLifted": 8,
+       "findings": [],
+       "endedBecause": "",
+       "turnBasedCombat": false
+      }
+     }
+    }
+   }
+  },
+  "20261207T012926Z-owner-0.33.0-dual-pistols-opportunity": {
+   "sessionSummarySha256": "69f8c7837d135f2ce2a32c08162ea72c80413c1a54557cb1be06a4e89e9676b8",
+   "status": "PASS",
+   "loaderProfile": "owner-0.33.0",
+   "candidatePackage": "KingmakerGunslinger-0.0.204-development-dual-pistols-s4k-daf2b5eba145.zip",
+   "candidatePackageSha256": "10ecf9600a7b7ea65e621642f02588d765dd46d99eee845376c3119f84e921a4",
+   "candidateDllSha256": "789fdf1c07b807b08e47dd3ca5cd27d0d9bc6de9ac35653953d539876191a68c",
+   "producerCommit": "daf2b5eba145ea5600ac1cba8d8d4c30d0417526",
+   "ownerSavesUnchanged": true,
+   "ownerInstallUnchanged": true,
+   "transactionSucceeded": true,
+   "launches": {
+    "01-dual-pistols-opportunity": {
+     "harnessResultSha256": "3779e79aa45829d3758dca095c9f4951484c91d07f10cd7d2bd6e2ff9100db89",
+     "steps": [
+      {
+       "status": "Done",
+       "failure": null
+      }
+     ],
+     "observations": {
+      "kmgDeedLifecycle_dual-pistols-opportunity": {
+       "screenshots": [],
+       "script": "dualPistolOpportunity",
+       "gameMode": "Default",
+       "opportunity": {
+        "single-pistol-reload-one-opportunity": {
+         "hostilePrimary": "LargeStandardShortsword",
+         "hostileCanAct": true,
+         "hostileThreatHand": true,
+         "hostileIsEngage": true,
+         "hostileRemembersActor": true,
+         "hostileInCombat": true,
+         "engaged": true,
+         "hostileOpportunityStat": 1,
+         "hostileOpportunityBudget": 1,
+         "distanceFeet": 4.3,
+         "availableBeforeUse": true,
+         "reloadResult": "Success",
+         "hostileAttackRolls": 1,
+         "primaryAfter": {
+          "loadedRounds": 1,
+          "condition": "Normal"
+         },
+         "actorCanActAfter": true,
+         "actorUnconsciousAfter": false
+        },
+        "gun-twirling-holster-and-reload-one-opportunity": {
+         "hostilePrimary": "LargeStandardShortsword",
+         "hostileCanAct": true,
+         "hostileThreatHand": true,
+         "hostileIsEngage": true,
+         "hostileRemembersActor": true,
+         "hostileInCombat": true,
+         "engaged": true,
+         "hostileOpportunityStat": 1,
+         "hostileOpportunityBudget": 1,
+         "distanceFeet": 4.3,
+         "availableBeforeUse": true,
+         "reloadResult": "Success",
+         "hostileAttackRolls": 1,
+         "primaryAfter": {
+          "loadedRounds": 1,
+          "condition": "Normal"
+         },
+         "actorCanActAfter": true,
+         "actorUnconsciousAfter": false
+        },
+        "quick-draw-draw-one-opportunity": {
+         "hostilePrimary": "LargeStandardShortsword",
+         "hostileCanAct": true,
+         "hostileThreatHand": true,
+         "hostileIsEngage": true,
+         "hostileRemembersActor": true,
+         "hostileInCombat": true,
+         "engaged": true,
+         "hostileOpportunityStat": 1,
+         "hostileOpportunityBudget": 1,
+         "distanceFeet": 4.3,
+         "hostileAttackRolls": 0,
+         "primaryAfter": {
+          "loadedRounds": 0,
+          "condition": "Normal"
+         },
+         "actorCanActAfter": true,
+         "actorUnconsciousAfter": false
+        },
+        "set-switch-stows-two-pistols-one-opportunity": {
+         "hostilePrimary": "LargeStandardShortsword",
+         "hostileCanAct": true,
+         "hostileThreatHand": true,
+         "hostileIsEngage": true,
+         "hostileRemembersActor": true,
+         "hostileInCombat": true,
+         "engaged": true,
+         "hostileOpportunityStat": 1,
+         "hostileOpportunityBudget": 1,
+         "distanceFeet": 4.3,
+         "actorViewInCombat": false,
+         "actorEngagedBeforeSwitch": true,
+         "fromSetIndex": 0,
+         "toSetIndex": 1,
+         "handsEmptyAfter": true,
+         "hostileAttackRolls": 1,
+         "primaryAfter": {
+          "loadedRounds": 0,
+          "condition": "Normal"
+         },
+         "actorCanActAfter": true,
+         "actorUnconsciousAfter": false
+        },
+        "set-switch-stows-shortsword-one-opportunity": {
+         "hostilePrimary": "LargeStandardShortsword",
+         "hostileCanAct": true,
+         "hostileThreatHand": true,
+         "hostileIsEngage": true,
+         "hostileRemembersActor": true,
+         "hostileInCombat": true,
+         "engaged": true,
+         "hostileOpportunityStat": 1,
+         "hostileOpportunityBudget": 1,
+         "distanceFeet": 4.3,
+         "actorViewInCombat": false,
+         "actorEngagedBeforeSwitch": true,
+         "fromSetIndex": 0,
+         "toSetIndex": 1,
+         "handsEmptyAfter": true,
+         "hostileAttackRolls": 1,
+         "primaryAfter": null,
+         "actorCanActAfter": true,
+         "actorUnconsciousAfter": false
+        },
+        "single-pistol-reload-combat-reflexes": {
+         "hostilePrimary": "LargeStandardShortsword",
+         "hostileCanAct": true,
+         "hostileThreatHand": true,
+         "hostileIsEngage": true,
+         "hostileRemembersActor": true,
+         "hostileInCombat": true,
+         "engaged": true,
+         "hostileOpportunityStat": 5,
+         "hostileOpportunityBudget": 5,
+         "distanceFeet": 4.3,
+         "availableBeforeUse": true,
+         "reloadResult": "Success",
+         "hostileAttackRolls": 1,
+         "primaryAfter": {
+          "loadedRounds": 1,
+          "condition": "Normal"
+         },
+         "actorCanActAfter": true,
+         "actorUnconsciousAfter": false
+        },
+        "gun-twirling-holster-and-reload-combat-reflexes": {
+         "hostilePrimary": "LargeStandardShortsword",
+         "hostileCanAct": true,
+         "hostileThreatHand": true,
+         "hostileIsEngage": true,
+         "hostileRemembersActor": true,
+         "hostileInCombat": true,
+         "engaged": true,
+         "hostileOpportunityStat": 5,
+         "hostileOpportunityBudget": 5,
+         "distanceFeet": 4.3,
+         "availableBeforeUse": true,
+         "reloadResult": "Success",
+         "hostileAttackRolls": 2,
+         "primaryAfter": {
+          "loadedRounds": 1,
+          "condition": "Normal"
+         },
+         "actorCanActAfter": true,
+         "actorUnconsciousAfter": false
+        },
+        "quick-draw-draw-combat-reflexes": {
+         "hostilePrimary": "LargeStandardShortsword",
+         "hostileCanAct": true,
+         "hostileThreatHand": true,
+         "hostileIsEngage": true,
+         "hostileRemembersActor": true,
+         "hostileInCombat": true,
+         "engaged": true,
+         "hostileOpportunityStat": 5,
+         "hostileOpportunityBudget": 5,
+         "distanceFeet": 4.3,
+         "hostileAttackRolls": 0,
+         "primaryAfter": {
+          "loadedRounds": 0,
+          "condition": "Normal"
+         },
+         "actorCanActAfter": true,
+         "actorUnconsciousAfter": false
+        },
+        "set-switch-stows-two-pistols-combat-reflexes": {
+         "hostilePrimary": "LargeStandardShortsword",
+         "hostileCanAct": true,
+         "hostileThreatHand": true,
+         "hostileIsEngage": true,
+         "hostileRemembersActor": true,
+         "hostileInCombat": true,
+         "engaged": true,
+         "hostileOpportunityStat": 5,
+         "hostileOpportunityBudget": 5,
+         "distanceFeet": 4.3,
+         "actorViewInCombat": false,
+         "actorEngagedBeforeSwitch": true,
+         "fromSetIndex": 0,
+         "toSetIndex": 1,
+         "handsEmptyAfter": true,
+         "hostileAttackRolls": 2,
+         "primaryAfter": {
+          "loadedRounds": 0,
+          "condition": "Normal"
+         },
+         "actorCanActAfter": true,
+         "actorUnconsciousAfter": false
+        },
+        "set-switch-stows-shortsword-combat-reflexes": {
+         "hostilePrimary": "LargeStandardShortsword",
+         "hostileCanAct": true,
+         "hostileThreatHand": true,
+         "hostileIsEngage": true,
+         "hostileRemembersActor": true,
+         "hostileInCombat": true,
+         "engaged": true,
+         "hostileOpportunityStat": 5,
+         "hostileOpportunityBudget": 5,
+         "distanceFeet": 4.3,
+         "actorViewInCombat": false,
+         "actorEngagedBeforeSwitch": true,
+         "fromSetIndex": 0,
+         "toSetIndex": 1,
+         "handsEmptyAfter": true,
+         "hostileAttackRolls": 1,
+         "primaryAfter": null,
+         "actorCanActAfter": true,
+         "actorUnconsciousAfter": false
+        },
+        "reload-interrupted-by-incapacitating-reaction-one-opportunity": {
+         "actorHitPointsLeft": 1,
+         "hostilePrimary": "LargeStandardShortsword",
+         "hostileCanAct": true,
+         "hostileThreatHand": true,
+         "hostileIsEngage": true,
+         "hostileRemembersActor": true,
+         "hostileInCombat": true,
+         "engaged": true,
+         "hostileOpportunityStat": 1,
+         "hostileOpportunityBudget": 1,
+         "distanceFeet": 4.3,
+         "availableBeforeUse": true,
+         "reloadResult": "Interrupt",
+         "hostileAttackRolls": 1,
+         "primaryAfter": {
+          "loadedRounds": 0,
+          "condition": "Normal"
+         },
+         "actorCanActAfter": false,
+         "actorUnconsciousAfter": true
+        }
+       },
+       "silencedUnits": 25,
+       "buffEvents": [],
+       "pausesLifted": 23,
+       "findings": [],
+       "endedBecause": "",
+       "turnBasedCombat": false
+      }
+     }
+    }
+   }
+  },
+  "20261207T013216Z-owner-0.33.0-dual-pistols-lifecycle": {
+   "sessionSummarySha256": "7bda577eb53438bc5ad997f404a07d1b20d080602fb66afd80319dd8b9290cf8",
+   "status": "PASS",
+   "loaderProfile": "owner-0.33.0",
+   "candidatePackage": "KingmakerGunslinger-0.0.204-development-dual-pistols-s4k-daf2b5eba145.zip",
+   "candidatePackageSha256": "10ecf9600a7b7ea65e621642f02588d765dd46d99eee845376c3119f84e921a4",
+   "candidateDllSha256": "789fdf1c07b807b08e47dd3ca5cd27d0d9bc6de9ac35653953d539876191a68c",
+   "producerCommit": "daf2b5eba145ea5600ac1cba8d8d4c30d0417526",
+   "ownerSavesUnchanged": true,
+   "ownerInstallUnchanged": true,
+   "transactionSucceeded": true,
+   "launches": {
+    "01-dual-pistols-lifecycle": {
+     "harnessResultSha256": "7b097377a88682c9eeb5b41479934f6c037bc0ece16132a882f0f1ed43ba78c3",
+     "steps": [
+      {
+       "status": "Done",
+       "failure": null
+      },
+      {
+       "status": "Done",
+       "failure": null
+      }
+     ],
+     "observations": {
+      "kmgDeedLifecycle_dual-pistols-lifecycle": {
+       "screenshots": [],
+       "script": "dualPistolLifecycle",
+       "gameMode": "Default",
+       "lifecycle": {
+        "broken-primary-healthy-off-hand": {
+         "before": {
+          "primary": {
+           "blueprint": "KMG_EarlyPistol_Item",
+           "loadedRounds": 1,
+           "loadedAmmunition": "kmg.debug.lead-ball",
+           "condition": "Broken"
+          },
+          "secondary": {
+           "blueprint": "KMG_EarlyPistol_Item",
+           "loadedRounds": 1,
+           "loadedAmmunition": "kmg.debug.lead-ball",
+           "condition": "Normal"
+          }
+         },
+         "commandStarted": true,
+         "commandFinished": true,
+         "commandResult": "Success",
+         "plannedAttacks": [
+          "primary",
+          "secondary"
+         ],
+         "attackRolls": [
+          {
+           "hand": "primary",
+           "item": "KMG_EarlyPistol_Item",
+           "attackBonusWithoutAdditional100": -3,
+           "natural": "19",
+           "result": "Hit"
+          },
+          {
+           "hand": "secondary",
+           "item": "KMG_EarlyPistol_Item",
+           "attackBonusWithoutAdditional100": -5,
+           "natural": "19",
+           "result": "Hit"
+          }
+         ],
+         "after": {
+          "primary": {
+           "blueprint": "KMG_EarlyPistol_Item",
+           "loadedRounds": 0,
+           "loadedAmmunition": null,
+           "condition": "Broken"
+          },
+          "secondary": {
+           "blueprint": "KMG_EarlyPistol_Item",
+           "loadedRounds": 0,
+           "loadedAmmunition": null,
+           "condition": "Normal"
+          }
+         },
+         "secondaryStillOwned": true,
+         "targetDead": false,
+         "actorCommandsIdle": true
+        },
+        "wrecked-primary-healthy-off-hand": {
+         "before": {
+          "primary": {
+           "blueprint": "KMG_EarlyPistol_Item",
+           "loadedRounds": 0,
+           "loadedAmmunition": null,
+           "condition": "Wrecked"
+          },
+          "secondary": {
+           "blueprint": "KMG_EarlyPistol_Item",
+           "loadedRounds": 1,
+           "loadedAmmunition": "kmg.debug.lead-ball",
+           "condition": "Normal"
+          }
+         },
+         "commandStarted": true,
+         "commandFinished": true,
+         "commandResult": "Success",
+         "plannedAttacks": [
+          "secondary"
+         ],
+         "attackRolls": [
+          {
+           "hand": "secondary",
+           "item": "KMG_EarlyPistol_Item",
+           "attackBonusWithoutAdditional100": -5,
+           "natural": "9",
+           "result": "Hit"
+          }
+         ],
+         "after": {
+          "primary": {
+           "blueprint": "KMG_EarlyPistol_Item",
+           "loadedRounds": 0,
+           "loadedAmmunition": null,
+           "condition": "Wrecked"
+          },
+          "secondary": {
+           "blueprint": "KMG_EarlyPistol_Item",
+           "loadedRounds": 0,
+           "loadedAmmunition": null,
+           "condition": "Normal"
+          }
+         },
+         "secondaryStillOwned": true,
+         "targetDead": false,
+         "actorCommandsIdle": true
+        },
+        "misfire-on-first-shot": {
+         "before": {
+          "primary": {
+           "blueprint": "KMG_EarlyPistol_Item",
+           "loadedRounds": 1,
+           "loadedAmmunition": "kmg.debug.lead-ball",
+           "condition": "Normal"
+          },
+          "secondary": {
+           "blueprint": "KMG_EarlyPistol_Item",
+           "loadedRounds": 1,
+           "loadedAmmunition": "kmg.debug.lead-ball",
+           "condition": "Normal"
+          }
+         },
+         "commandStarted": true,
+         "commandFinished": true,
+         "commandResult": "Success",
+         "plannedAttacks": [
+          "primary",
+          "secondary"
+         ],
+         "attackRolls": [
+          {
+           "hand": "primary",
+           "item": "KMG_EarlyPistol_Item",
+           "attackBonusWithoutAdditional100": -1,
+           "natural": "1",
+           "result": "Miss"
+          },
+          {
+           "hand": "secondary",
+           "item": "KMG_EarlyPistol_Item",
+           "attackBonusWithoutAdditional100": -5,
+           "natural": "14",
+           "result": "Hit"
+          }
+         ],
+         "after": {
+          "primary": {
+           "blueprint": "KMG_EarlyPistol_Item",
+           "loadedRounds": 0,
+           "loadedAmmunition": null,
+           "condition": "Broken"
+          },
+          "secondary": {
+           "blueprint": "KMG_EarlyPistol_Item",
+           "loadedRounds": 0,
+           "loadedAmmunition": null,
+           "condition": "Normal"
+          }
+         },
+         "secondaryStillOwned": true,
+         "targetDead": false,
+         "actorCommandsIdle": true
+        },
+        "target-dies-after-first-shot": {
+         "before": {
+          "primary": {
+           "blueprint": "KMG_EarlyPistol_Item",
+           "loadedRounds": 1,
+           "loadedAmmunition": "kmg.debug.lead-ball",
+           "condition": "Normal"
+          },
+          "secondary": {
+           "blueprint": "KMG_EarlyPistol_Item",
+           "loadedRounds": 1,
+           "loadedAmmunition": "kmg.debug.lead-ball",
+           "condition": "Normal"
+          }
+         },
+         "lethalDamageApplied": 5110,
+         "commandStarted": true,
+         "commandFinished": true,
+         "commandResult": "Interrupt",
+         "plannedAttacks": [
+          "primary",
+          "secondary"
+         ],
+         "attackRolls": [
+          {
+           "hand": "primary",
+           "item": "KMG_EarlyPistol_Item",
+           "attackBonusWithoutAdditional100": -1,
+           "natural": "12",
+           "result": "Hit"
+          }
+         ],
+         "after": {
+          "primary": {
+           "blueprint": "KMG_EarlyPistol_Item",
+           "loadedRounds": 0,
+           "loadedAmmunition": null,
+           "condition": "Normal"
+          },
+          "secondary": {
+           "blueprint": "KMG_EarlyPistol_Item",
+           "loadedRounds": 1,
+           "loadedAmmunition": "kmg.debug.lead-ball",
+           "condition": "Normal"
+          }
+         },
+         "secondaryStillOwned": true,
+         "targetDead": true,
+         "actorCommandsIdle": true
+        },
+        "stunned-actor": {
+         "before": {
+          "primary": {
+           "blueprint": "KMG_EarlyPistol_Item",
+           "loadedRounds": 1,
+           "loadedAmmunition": "kmg.debug.lead-ball",
+           "condition": "Normal"
+          },
+          "secondary": {
+           "blueprint": "KMG_EarlyPistol_Item",
+           "loadedRounds": 1,
+           "loadedAmmunition": "kmg.debug.lead-ball",
+           "condition": "Normal"
+          }
+         },
+         "commandStarted": false,
+         "commandFinished": false,
+         "commandResult": "None",
+         "plannedAttacks": [
+          "primary",
+          "secondary"
+         ],
+         "attackRolls": [],
+         "after": {
+          "primary": {
+           "blueprint": "KMG_EarlyPistol_Item",
+           "loadedRounds": 1,
+           "loadedAmmunition": "kmg.debug.lead-ball",
+           "condition": "Normal"
+          },
+          "secondary": {
+           "blueprint": "KMG_EarlyPistol_Item",
+           "loadedRounds": 1,
+           "loadedAmmunition": "kmg.debug.lead-ball",
+           "condition": "Normal"
+          }
+         },
+         "secondaryStillOwned": true,
+         "targetDead": false,
+         "actorCommandsIdle": false
+        },
+        "cancel-after-first-shot": {
+         "before": {
+          "primary": {
+           "blueprint": "KMG_EarlyPistol_Item",
+           "loadedRounds": 1,
+           "loadedAmmunition": "kmg.debug.lead-ball",
+           "condition": "Normal"
+          },
+          "secondary": {
+           "blueprint": "KMG_EarlyPistol_Item",
+           "loadedRounds": 1,
+           "loadedAmmunition": "kmg.debug.lead-ball",
+           "condition": "Normal"
+          }
+         },
+         "commandStarted": true,
+         "commandFinished": true,
+         "commandResult": "Success",
+         "plannedAttacks": [
+          "primary",
+          "secondary"
+         ],
+         "attackRolls": [
+          {
+           "hand": "primary",
+           "item": "KMG_EarlyPistol_Item",
+           "attackBonusWithoutAdditional100": -1,
+           "natural": "10",
+           "result": "Hit"
+          },
+          {
+           "hand": "secondary",
+           "item": "KMG_EarlyPistol_Item",
+           "attackBonusWithoutAdditional100": -5,
+           "natural": "3",
+           "result": "Hit"
+          }
+         ],
+         "after": {
+          "primary": {
+           "blueprint": "KMG_EarlyPistol_Item",
+           "loadedRounds": 0,
+           "loadedAmmunition": null,
+           "condition": "Normal"
+          },
+          "secondary": {
+           "blueprint": "KMG_EarlyPistol_Item",
+           "loadedRounds": 0,
+           "loadedAmmunition": null,
+           "condition": "Normal"
+          }
+         },
+         "secondaryStillOwned": true,
+         "targetDead": false,
+         "actorCommandsIdle": true
+        },
+        "off-hand-removed-after-first-shot": {
+         "before": {
+          "primary": {
+           "blueprint": "KMG_EarlyPistol_Item",
+           "loadedRounds": 1,
+           "loadedAmmunition": "kmg.debug.lead-ball",
+           "condition": "Normal"
+          },
+          "secondary": {
+           "blueprint": "KMG_EarlyPistol_Item",
+           "loadedRounds": 1,
+           "loadedAmmunition": "kmg.debug.lead-ball",
+           "condition": "Normal"
+          }
+         },
+         "commandStarted": true,
+         "commandFinished": true,
+         "commandResult": "Interrupt",
+         "plannedAttacks": [
+          "primary",
+          "secondary"
+         ],
+         "attackRolls": [
+          {
+           "hand": "primary",
+           "item": "KMG_EarlyPistol_Item",
+           "attackBonusWithoutAdditional100": -1,
+           "natural": "19",
+           "result": "Hit"
+          }
+         ],
+         "after": {
+          "primary": {
+           "blueprint": "KMG_EarlyPistol_Item",
+           "loadedRounds": 0,
+           "loadedAmmunition": null,
+           "condition": "Normal"
+          },
+          "secondary": {
+           "blueprint": "KMG_EarlyPistol_Item",
+           "loadedRounds": 1,
+           "loadedAmmunition": "kmg.debug.lead-ball",
+           "condition": "Normal"
+          }
+         },
+         "secondaryStillOwned": true,
+         "targetDead": false,
+         "actorCommandsIdle": true
+        }
+       },
+       "silencedUnits": 25,
+       "buffEvents": [],
+       "pausesLifted": 8,
+       "findings": [],
+       "endedBecause": "",
+       "turnBasedCombat": false
+      },
+      "kmgDeedLifecycle_dual-pistols-regression": {
+       "screenshots": [],
+       "script": "dualPistolRegression",
+       "gameMode": "Pause",
+       "regression": {
+        "single-pistol": {
+         "primary": "KMG_EarlyPistol_Item",
+         "secondary": null,
+         "style": "PiercingOneHanded",
+         "launches": [
+          {
+           "index": 0,
+           "frame": 4871,
+           "projectileGuid": "adcd3d85c18b4db694420cb443c4da99",
+           "projectileName": "KMG_FirearmProjectile",
+           "sourceBone": "Locator_PalmFX_Left",
+           "owningRollWeapon": "KMG_EarlyPistol_Item",
+           "owningRollHand": "primary",
+           "owningRollResult": "Hit",
+           "nativeLaunchWorld": [
+            3.67602324,
+            3.065381,
+            -2.19306684
+           ],
+           "nativeLaunchPixels": [
+            1679.17017,
+            1187.37549,
+            45.3292274
+           ],
+           "primaryHandMuzzle": {
+            "weaponModel": "Pistol(Clone)",
+            "muzzleWorld": [
+             2.63970947,
+             3.28874254,
+             -3.65701532
+            ],
+            "muzzlePixels": [
+             1641.42749,
+             1263.87952,
+             46.4701729
+            ],
+            "muzzleToLaunchMeters": 1.807
+           },
+           "offHandMuzzle": {
+            "weaponModel": null,
+            "muzzleWorld": null,
+            "muzzlePixels": null,
+            "muzzleToLaunchMeters": null
+           },
+           "viewPresent": true,
+           "viewInstanceId": -272270
+          }
+         ],
+         "commandResult": "Success",
+         "plannedAttacks": [
+          "primary"
+         ],
+         "attackRolls": [
+          {
+           "hand": "primary",
+           "attackBonusWithoutAdditional100": 5,
+           "result": "Hit"
+          }
+         ],
+         "roundsAfter": {
+          "loadedRounds": 0,
+          "condition": "Normal"
+         }
+        },
+        "musket": {
+         "primary": "KMG_EarlyMusket_Item",
+         "secondary": null,
+         "style": "Crossbow",
+         "launches": [
+          {
+           "index": 0,
+           "frame": 4944,
+           "projectileGuid": "adcd3d85c18b4db694420cb443c4da99",
+           "projectileName": "KMG_FirearmProjectile",
+           "sourceBone": "Locator_PalmFX_Left",
+           "owningRollWeapon": "KMG_EarlyMusket_Item",
+           "owningRollHand": "primary",
+           "owningRollResult": "Hit",
+           "nativeLaunchWorld": [
+            2.87274837,
+            3.09913278,
+            -2.67354679
+           ],
+           "nativeLaunchPixels": [
+            1684.46851,
+            1222.4032,
+            45.9702263
+           ],
+           "primaryHandMuzzle": {
+            "weaponModel": "Musket(Clone)",
+            "muzzleWorld": [
+             2.87650371,
+             3.59288979,
+             -3.21953678
+            ],
+            "muzzlePixels": [
+             1659.22156,
+             1265.02246,
+             45.9140244
+            ],
+            "muzzleToLaunchMeters": 0.736
+           },
+           "offHandMuzzle": {
+            "weaponModel": null,
+            "muzzleWorld": null,
+            "muzzlePixels": null,
+            "muzzleToLaunchMeters": null
+           },
+           "viewPresent": true,
+           "viewInstanceId": -276036
+          }
+         ],
+         "commandResult": "Success",
+         "plannedAttacks": [
+          "primary"
+         ],
+         "attackRolls": [
+          {
+           "hand": "primary",
+           "attackBonusWithoutAdditional100": 5,
+           "result": "Hit"
+          }
+         ],
+         "roundsAfter": {
+          "loadedRounds": 0,
+          "condition": "Normal"
+         }
+        },
+        "native-light-crossbow": {
+         "primary": "StandardLightCrossbow",
+         "secondary": null,
+         "style": "Crossbow",
+         "launches": [
+          {
+           "index": 0,
+           "frame": 5014,
+           "projectileGuid": "0f083f2598b3e6441992ebadbc0325aa",
+           "projectileName": "ArrowCrossBow00",
+           "sourceBone": "Locator_PalmFX_Left",
+           "owningRollWeapon": "StandardLightCrossbow",
+           "owningRollHand": "primary",
+           "owningRollResult": "Hit",
+           "nativeLaunchWorld": [
+            2.87254858,
+            3.10005188,
+            -2.672463
+           ],
+           "nativeLaunchPixels": [
+            1684.54651,
+            1222.43445,
+            45.9691429
+           ],
+           "primaryHandMuzzle": {
+            "weaponModel": "TH_CrossbowLightArmy_Normal(Clone)",
+            "muzzleWorld": null,
+            "muzzlePixels": null,
+            "muzzleToLaunchMeters": null
+           },
+           "offHandMuzzle": {
+            "weaponModel": null,
+            "muzzleWorld": null,
+            "muzzlePixels": null,
+            "muzzleToLaunchMeters": null
+           },
+           "viewPresent": true,
+           "viewInstanceId": -276266
+          }
+         ],
+         "commandResult": "Success",
+         "plannedAttacks": [
+          "primary"
+         ],
+         "attackRolls": [
+          {
+           "hand": "primary",
+           "attackBonusWithoutAdditional100": 5,
+           "result": "Hit"
+          }
+         ]
+        },
+        "melee-two-shortswords": {
+         "primary": "LargeStandardShortsword",
+         "secondary": "LargeStandardShortsword",
+         "style": "SlashingOneHanded",
+         "launches": [],
+         "commandResult": "Interrupt",
+         "plannedAttacks": [
+          "primary",
+          "secondary"
+         ],
+         "attackRolls": [
+          {
+           "hand": "primary",
+           "attackBonusWithoutAdditional100": -3,
+           "result": "Hit"
+          },
+          {
+           "hand": "secondary",
+           "attackBonusWithoutAdditional100": -7,
+           "result": "Hit"
+          }
+         ]
+        },
+        "single-pistol-reload-hands": {
+         "empty": {
+          "available": true,
+          "reason": "Ready to reload.",
+          "technicalReason": "Ready to reload 1 round(s) with Loose Black Powder and Lead Ball.",
+          "targetHand": "primary",
+          "planAction": "Standard",
+          "handDecision": "FreeHand",
+          "offHandItem": null,
+          "offHandGuid": null,
+          "offHandHeld": false
+         },
+         "buckler": {
+          "available": true,
+          "reason": "Ready to reload.",
+          "technicalReason": "Ready to reload 1 round(s) with Loose Black Powder and Lead Ball.",
+          "targetHand": "primary",
+          "planAction": "Standard",
+          "handDecision": "FreeHand",
+          "offHandItem": "BucklerItemPlus1",
+          "offHandGuid": "5615afebd80c5de43b6def5fc4646e1c",
+          "offHandHeld": true
+         },
+         "heavy-shield": {
+          "available": false,
+          "reason": "Both hands are occupied. Put one weapon away first to free a hand for reloading.",
+          "technicalReason": "reload.hand-blocked: Both hands are occupied. Put one weapon away first to free a hand for reloading.",
+          "targetHand": "primary",
+          "planAction": "Standard",
+          "handDecision": "FreeHand",
+          "offHandItem": "WildGuardianShieldItem",
+          "offHandGuid": "05d8f2e20b09a3d43871d76424c195c6",
+          "offHandHeld": true
+         },
+         "shortsword": {
+          "available": false,
+          "reason": "Both hands are occupied. Put one weapon away first to free a hand for reloading.",
+          "technicalReason": "reload.hand-blocked: Both hands are occupied. Put one weapon away first to free a hand for reloading.",
+          "targetHand": "primary",
+          "planAction": "Standard",
+          "handDecision": "FreeHand",
+          "offHandItem": "LargeStandardShortsword",
+          "offHandGuid": "57c8994d1f1becf49ac4f642e5d8ca9d",
+          "offHandHeld": true
+         }
+        }
+       },
+       "silencedUnits": 20,
+       "buffEvents": [],
+       "pausesLifted": 4,
+       "findings": [],
+       "endedBecause": "",
+       "turnBasedCombat": false
+      }
+     }
+    }
+   }
+  },
+  "20261207T013433Z-owner-0.33.0-dual-pistols-footage": {
+   "sessionSummarySha256": "f21a562309b45fa0cec36f8ffe12c23c06ec5a5066a403b09512972cd1377105",
+   "status": "PASS",
+   "loaderProfile": "owner-0.33.0",
+   "candidatePackage": "KingmakerGunslinger-0.0.204-development-dual-pistols-s4k-daf2b5eba145.zip",
+   "candidatePackageSha256": "10ecf9600a7b7ea65e621642f02588d765dd46d99eee845376c3119f84e921a4",
+   "candidateDllSha256": "789fdf1c07b807b08e47dd3ca5cd27d0d9bc6de9ac35653953d539876191a68c",
+   "producerCommit": "daf2b5eba145ea5600ac1cba8d8d4c30d0417526",
+   "ownerSavesUnchanged": true,
+   "ownerInstallUnchanged": true,
+   "transactionSucceeded": true,
+   "launches": {
+    "01-dual-pistols-footage": {
+     "harnessResultSha256": "b6872ae110b28e4a89381e1af3f231f2b7a901cff76e25b0142cb187be342546",
+     "steps": [
+      {
+       "status": "Done",
+       "failure": null
+      }
+     ],
+     "observations": {
+      "kmgDeedLifecycle_dual-pistols-footage": {
+       "screenshots": [],
+       "script": "dualPistolFootage",
+       "gameMode": "Default",
+       "lane": {
+        "start": [
+         37.008,
+         1.86,
+         -2.402
+        ],
+        "end": [
+         37.008,
+         1.86,
+         -7.582
+        ],
+        "clearance": 10.9299955
+       },
+       "clips": {
+        "dual-full-closeup": {
+         "rig": "KmgLoaderCompat_Footage_1",
+         "rigSize": "Medium",
+         "primaryItem": "KMG_EarlyPistol_Item",
+         "primary": "KMG_EarlyPistol_Item",
+         "secondary": "KMG_DuelistsRebuttal_Item",
+         "primaryStyle": "Fencing",
+         "secondaryStyle": "Fencing",
+         "closeUp": "fov 10 on the actor",
+         "launches": [
+          {
+           "index": 0,
+           "frame": 3984,
+           "projectileGuid": "adcd3d85c18b4db694420cb443c4da99",
+           "projectileName": "KMG_FirearmProjectile",
+           "sourceBone": "Locator_PalmFX_Left",
+           "owningRollWeapon": "KMG_EarlyPistol_Item",
+           "owningRollHand": "primary",
+           "owningRollResult": "Hit",
+           "nativeLaunchWorld": [
+            37.40694,
+            2.858033,
+            -2.096201
+           ],
+           "nativeLaunchPixels": [
+            947.999634,
+            643.6981,
+            37.64156
+           ],
+           "primaryHandMuzzle": {
+            "weaponModel": "Pistol(Clone)",
+            "muzzleWorld": [
+             36.691967,
+             2.939622,
+             -3.646867
+            ],
+            "muzzlePixels": [
+             843.783569,
+             846.287537,
+             38.7578163
+            ],
+            "muzzleToLaunchMeters": 1.71
+           },
+           "offHandMuzzle": {
+            "weaponModel": "PistolDuelist(Clone)",
+            "muzzleWorld": [
+             37.24528,
+             3.078769,
+             -2.05930233
+            ],
+            "muzzlePixels": [
+             973.611,
+             684.2682,
+             37.55558
+            ],
+            "muzzleToLaunchMeters": 0.276
+           },
+           "viewPresent": true,
+           "viewInstanceId": -268328
+          },
+          {
+           "index": 1,
+           "frame": 4029,
+           "projectileGuid": "adcd3d85c18b4db694420cb443c4da99",
+           "projectileName": "KMG_FirearmProjectile",
+           "sourceBone": "Locator_PalmFX_Left",
+           "owningRollWeapon": "KMG_DuelistsRebuttal_Item",
+           "owningRollHand": "secondary",
+           "owningRollResult": "CriticalHit",
+           "nativeLaunchWorld": [
+            37.2921677,
+            3.07415056,
+            -3.336377
+           ],
+           "nativeLaunchPixels": [
+            805.324951,
+            788.7476,
+            38.1950455
+           ],
+           "primaryHandMuzzle": {
+            "weaponModel": "Pistol(Clone)",
+            "muzzleWorld": [
+             36.355896,
+             2.57523012,
+             -2.113087
+            ],
+            "muzzlePixels": [
+             1078.91272,
+             697.8803,
+             38.3867722
+            ],
+            "muzzleToLaunchMeters": 1.619
+           },
+           "offHandMuzzle": {
+            "weaponModel": "PistolDuelist(Clone)",
+            "muzzleWorld": [
+             37.3179169,
+             3.1459105,
+             -3.07818937
+            ],
+            "muzzlePixels": [
+             834.1913,
+             774.486938,
+             37.9992523
+            ],
+            "muzzleToLaunchMeters": 0.269
+           },
+           "viewPresent": true,
+           "viewInstanceId": -269744
+          }
+         ],
+         "commandResult": "Success",
+         "attackRolls": [
+          {
+           "hand": "primary",
+           "result": "Hit"
+          },
+          {
+           "hand": "secondary",
+           "result": "CriticalHit"
+          }
+         ],
+         "dischargeAttempts": 2,
+         "dischargePostsAccepted": 2,
+         "lastDischargeEmitter": "weapon:PistolDuelist(Clone)",
+         "lastDischargePlayingId": "53",
+         "dischargePosts": [
+          {
+           "source": "ordinary-attack",
+           "item": "KMG_EarlyPistol_Item",
+           "emitter": "weapon:Pistol(Clone)",
+           "playingId": "36",
+           "fault": null,
+           "unityFrame": 3984,
+           "utc": "2026-12-07T01:36:09.6775481Z"
+          },
+          {
+           "source": "ordinary-attack",
+           "item": "KMG_DuelistsRebuttal_Item",
+           "emitter": "weapon:PistolDuelist(Clone)",
+           "playingId": "53",
+           "fault": null,
+           "unityFrame": 4029,
+           "utc": "2026-12-07T01:36:11.1942131Z"
+          }
+         ],
+         "framesPerGameSecond": 30,
+         "directory": "dual-full-closeup"
+        },
+        "dual-full-gameplay-camera": {
+         "rig": "KmgLoaderCompat_Footage_3",
+         "rigSize": "Medium",
+         "primaryItem": "KMG_EarlyPistol_Item",
+         "primary": "KMG_EarlyPistol_Item",
+         "secondary": "KMG_DuelistsRebuttal_Item",
+         "primaryStyle": "Fencing",
+         "secondaryStyle": "Fencing",
+         "camera": "fixture gameplay rotation and zoom, scrolled to the lane",
+         "launches": [
+          {
+           "index": 0,
+           "frame": 4144,
+           "projectileGuid": "adcd3d85c18b4db694420cb443c4da99",
+           "projectileName": "KMG_FirearmProjectile",
+           "sourceBone": "Locator_PalmFX_Left",
+           "owningRollWeapon": "KMG_EarlyPistol_Item",
+           "owningRollHand": "primary",
+           "owningRollResult": "Hit",
+           "nativeLaunchWorld": [
+            37.406147,
+            2.85843277,
+            -2.09518766
+           ],
+           "nativeLaunchPixels": [
+            1046.185,
+            570.2145,
+            36.9785957
+           ],
+           "primaryHandMuzzle": {
+            "weaponModel": "Pistol(Clone)",
+            "muzzleWorld": [
+             36.6933632,
+             2.939939,
+             -3.64664078
+            ],
+            "muzzlePixels": [
+             995.608643,
+             664.375366,
+             38.09418
+            ],
+            "muzzleToLaunchMeters": 1.709
+           },
+           "offHandMuzzle": {
+            "weaponModel": "PistolDuelist(Clone)",
+            "muzzleWorld": [
+             37.24462,
+             3.07932019,
+             -2.05860376
+            ],
+            "muzzlePixels": [
+             1058.10669,
+             588.704,
+             36.89261
+            ],
+            "muzzleToLaunchMeters": 0.276
+           },
+           "viewPresent": true,
+           "viewInstanceId": -275098
+          },
+          {
+           "index": 1,
+           "frame": 4189,
+           "projectileGuid": "adcd3d85c18b4db694420cb443c4da99",
+           "projectileName": "KMG_FirearmProjectile",
+           "sourceBone": "Locator_PalmFX_Left",
+           "owningRollWeapon": "KMG_DuelistsRebuttal_Item",
+           "owningRollHand": "secondary",
+           "owningRollResult": "Hit",
+           "nativeLaunchWorld": [
+            37.2917023,
+            3.07433033,
+            -3.33596253
+           ],
+           "nativeLaunchPixels": [
+            979.3205,
+            637.4528,
+            37.5330124
+           ],
+           "primaryHandMuzzle": {
+            "weaponModel": "Pistol(Clone)",
+            "muzzleWorld": [
+             36.35528,
+             2.57610178,
+             -2.111945
+            ],
+            "muzzlePixels": [
+             1104.22229,
+             596.0963,
+             37.72397
+            ],
+            "muzzleToLaunchMeters": 1.62
+           },
+           "offHandMuzzle": {
+            "weaponModel": "PistolDuelist(Clone)",
+            "muzzleWorld": [
+             37.3181152,
+             3.14510465,
+             -3.077426
+            ],
+            "muzzlePixels": [
+             992.99115,
+             630.5711,
+             37.3373642
+            ],
+            "muzzleToLaunchMeters": 0.269
+           },
+           "viewPresent": true,
+           "viewInstanceId": -276240
+          }
+         ],
+         "commandResult": "Success",
+         "attackRolls": [
+          {
+           "hand": "primary",
+           "result": "Hit"
+          },
+          {
+           "hand": "secondary",
+           "result": "Hit"
+          }
+         ],
+         "dischargeAttempts": 2,
+         "dischargePostsAccepted": 2,
+         "lastDischargeEmitter": "weapon:PistolDuelist(Clone)",
+         "lastDischargePlayingId": "123",
+         "dischargePosts": [
+          {
+           "source": "ordinary-attack",
+           "item": "KMG_EarlyPistol_Item",
+           "emitter": "weapon:Pistol(Clone)",
+           "playingId": "100",
+           "fault": null,
+           "unityFrame": 4144,
+           "utc": "2026-12-07T01:36:15.1117926Z"
+          },
+          {
+           "source": "ordinary-attack",
+           "item": "KMG_DuelistsRebuttal_Item",
+           "emitter": "weapon:PistolDuelist(Clone)",
+           "playingId": "123",
+           "fault": null,
+           "unityFrame": 4189,
+           "utc": "2026-12-07T01:36:16.5497331Z"
+          }
+         ],
+         "framesPerGameSecond": 30,
+         "directory": "dual-full-gameplay-camera"
+        },
+        "single-pistol-closeup": {
+         "rig": "KmgLoaderCompat_Footage_5",
+         "rigSize": "Medium",
+         "primaryItem": "KMG_EarlyPistol_Item",
+         "primary": "KMG_EarlyPistol_Item",
+         "secondary": null,
+         "primaryStyle": "PiercingOneHanded",
+         "secondaryStyle": null,
+         "closeUp": "fov 10 on the actor",
+         "launches": [
+          {
+           "index": 0,
+           "frame": 4302,
+           "projectileGuid": "adcd3d85c18b4db694420cb443c4da99",
+           "projectileName": "KMG_FirearmProjectile",
+           "sourceBone": "Locator_PalmFX_Left",
+           "owningRollWeapon": "KMG_EarlyPistol_Item",
+           "owningRollHand": "primary",
+           "owningRollResult": "Hit",
+           "nativeLaunchWorld": [
+            37.66849,
+            3.07591558,
+            -2.19138813
+           ],
+           "nativeLaunchPixels": [
+            901.6348,
+            658.4867,
+            37.4069481
+           ],
+           "primaryHandMuzzle": {
+            "weaponModel": "Pistol(Clone)",
+            "muzzleWorld": [
+             36.669426,
+             3.27105165,
+             -3.68102264
+            ],
+            "muzzlePixels": [
+             841.6893,
+             895.522339,
+             38.5611572
+            ],
+            "muzzleToLaunchMeters": 1.804
+           },
+           "offHandMuzzle": {
+            "weaponModel": null,
+            "muzzleWorld": null,
+            "muzzlePixels": null,
+            "muzzleToLaunchMeters": null
+           },
+           "viewPresent": true,
+           "viewInstanceId": -281224
+          }
+         ],
+         "commandResult": "Success",
+         "attackRolls": [
+          {
+           "hand": "primary",
+           "result": "Hit"
+          }
+         ],
+         "dischargeAttempts": 1,
+         "dischargePostsAccepted": 1,
+         "lastDischargeEmitter": "weapon:Pistol(Clone)",
+         "lastDischargePlayingId": "193",
+         "dischargePosts": [
+          {
+           "source": "ordinary-attack",
+           "item": "KMG_EarlyPistol_Item",
+           "emitter": "weapon:Pistol(Clone)",
+           "playingId": "193",
+           "fault": null,
+           "unityFrame": 4302,
+           "utc": "2026-12-07T01:36:20.3935484Z"
+          }
+         ],
+         "framesPerGameSecond": 30,
+         "directory": "single-pistol-closeup"
+        },
+        "native-light-crossbow-closeup": {
+         "rig": "KmgLoaderCompat_Footage_7",
+         "rigSize": "Medium",
+         "primaryItem": "StandardLightCrossbow",
+         "primary": "StandardLightCrossbow",
+         "secondary": null,
+         "primaryStyle": "Crossbow",
+         "secondaryStyle": null,
+         "closeUp": "fov 10 on the actor",
+         "launches": [
+          {
+           "index": 0,
+           "frame": 4421,
+           "projectileGuid": "0f083f2598b3e6441992ebadbc0325aa",
+           "projectileName": "ArrowCrossBow00",
+           "sourceBone": "Locator_PalmFX_Left",
+           "owningRollWeapon": "StandardLightCrossbow",
+           "owningRollHand": "primary",
+           "owningRollResult": "Hit",
+           "nativeLaunchWorld": [
+            36.8861732,
+            3.04922771,
+            -2.72805238
+           ],
+           "nativeLaunchPixels": [
+            933.96814,
+            768.3447,
+            38.1073837
+           ],
+           "primaryHandMuzzle": {
+            "weaponModel": "TH_CrossbowLightArmy_Normal(Clone)",
+            "muzzleWorld": null,
+            "muzzlePixels": null,
+            "muzzleToLaunchMeters": null
+           },
+           "offHandMuzzle": {
+            "weaponModel": null,
+            "muzzleWorld": null,
+            "muzzlePixels": null,
+            "muzzleToLaunchMeters": null
+           },
+           "viewPresent": true,
+           "viewInstanceId": -287064
+          }
+         ],
+         "commandResult": "Success",
+         "attackRolls": [
+          {
+           "hand": "primary",
+           "result": "Hit"
+          }
+         ],
+         "dischargeAttempts": 0,
+         "dischargePostsAccepted": 0,
+         "lastDischargeEmitter": "weapon:Pistol(Clone)",
+         "lastDischargePlayingId": "193",
+         "dischargePosts": [],
+         "framesPerGameSecond": 30,
+         "directory": "native-light-crossbow-closeup"
+        },
+        "small-rig-dual-full-closeup": {
+         "rig": "KmgLoaderCompat_FootageRig_9",
+         "rigSize": "Small",
+         "primaryItem": "KMG_EarlyPistol_Item",
+         "primary": "KMG_EarlyPistol_Item",
+         "secondary": "KMG_DuelistsRebuttal_Item",
+         "primaryStyle": "Fencing",
+         "secondaryStyle": "Fencing",
+         "closeUp": "fov 10 on the actor",
+         "launches": [
+          {
+           "index": 0,
+           "frame": 4537,
+           "projectileGuid": "adcd3d85c18b4db694420cb443c4da99",
+           "projectileName": "KMG_FirearmProjectile",
+           "sourceBone": "Locator_PalmFX_Left",
+           "owningRollWeapon": "KMG_EarlyPistol_Item",
+           "owningRollHand": "primary",
+           "owningRollResult": "Hit",
+           "nativeLaunchWorld": [
+            37.19525,
+            2.38485527,
+            -2.26927
+           ],
+           "nativeLaunchPixels": [
+            953.0284,
+            614.236755,
+            38.163208
+           ],
+           "primaryHandMuzzle": {
+            "weaponModel": "Pistol(Clone)",
+            "muzzleWorld": [
+             36.89346,
+             2.376244,
+             -3.10572886
+            ],
+            "muzzlePixels": [
+             886.238159,
+             710.010742,
+             38.7578354
+            ],
+            "muzzleToLaunchMeters": 0.889
+           },
+           "offHandMuzzle": {
+            "weaponModel": "PistolDuelist(Clone)",
+            "muzzleWorld": [
+             37.0817528,
+             2.55687428,
+             -2.25459313
+            ],
+            "muzzlePixels": [
+             969.331848,
+             645.4899,
+             38.09703
+            ],
+            "muzzleToLaunchMeters": 0.207
+           },
+           "viewPresent": true,
+           "viewInstanceId": -293730
+          },
+          {
+           "index": 1,
+           "frame": 4582,
+           "projectileGuid": "adcd3d85c18b4db694420cb443c4da99",
+           "projectileName": "KMG_FirearmProjectile",
+           "sourceBone": "Locator_PalmFX_Left",
+           "owningRollWeapon": "KMG_DuelistsRebuttal_Item",
+           "owningRollHand": "secondary",
+           "owningRollResult": "Hit",
+           "nativeLaunchWorld": [
+            37.1322,
+            2.494624,
+            -2.833409
+           ],
+           "nativeLaunchPixels": [
+            889.814941,
+            682.467834,
+            38.4127769
+           ],
+           "primaryHandMuzzle": {
+            "weaponModel": "Pistol(Clone)",
+            "muzzleWorld": [
+             36.65547,
+             2.12941146,
+             -2.26647
+            ],
+            "muzzlePixels": [
+             1021.24823,
+             626.865234,
+             38.61513
+            ],
+            "muzzleToLaunchMeters": 0.826
+           },
+           "offHandMuzzle": {
+            "weaponModel": "PistolDuelist(Clone)",
+            "muzzleWorld": [
+             37.1465073,
+             2.56427431,
+             -2.64074731
+            ],
+            "muzzlePixels": [
+             912.1384,
+             674.0461,
+             38.2582321
+            ],
+            "muzzleToLaunchMeters": 0.205
+           },
+           "viewPresent": true,
+           "viewInstanceId": -294874
+          }
+         ],
+         "commandResult": "Success",
+         "attackRolls": [
+          {
+           "hand": "primary",
+           "result": "Hit"
+          },
+          {
+           "hand": "secondary",
+           "result": "Hit"
+          }
+         ],
+         "dischargeAttempts": 2,
+         "dischargePostsAccepted": 2,
+         "lastDischargeEmitter": "weapon:PistolDuelist(Clone)",
+         "lastDischargePlayingId": "402",
+         "dischargePosts": [
+          {
+           "source": "ordinary-attack",
+           "item": "KMG_EarlyPistol_Item",
+           "emitter": "weapon:Pistol(Clone)",
+           "playingId": "363",
+           "fault": null,
+           "unityFrame": 4537,
+           "utc": "2026-12-07T01:36:28.6755170Z"
+          },
+          {
+           "source": "ordinary-attack",
+           "item": "KMG_DuelistsRebuttal_Item",
+           "emitter": "weapon:PistolDuelist(Clone)",
+           "playingId": "402",
+           "fault": null,
+           "unityFrame": 4582,
+           "utc": "2026-12-07T01:36:30.1143761Z"
+          }
+         ],
+         "framesPerGameSecond": 30,
+         "directory": "small-rig-dual-full-closeup"
+        },
+        "named-pair-dual-full-closeup": {
+         "rig": "KmgLoaderCompat_Footage_11",
+         "rigSize": "Medium",
+         "primaryItem": "KMG_TheLastWord_Item",
+         "primary": "KMG_TheLastWord_Item",
+         "secondary": "KMG_DuelistsRebuttal_Item",
+         "primaryStyle": "Fencing",
+         "secondaryStyle": "Fencing",
+         "closeUp": "fov 10 on the actor",
+         "launches": [
+          {
+           "index": 0,
+           "frame": 4697,
+           "projectileGuid": "adcd3d85c18b4db694420cb443c4da99",
+           "projectileName": "KMG_FirearmProjectile",
+           "sourceBone": "Locator_PalmFX_Left",
+           "owningRollWeapon": "KMG_TheLastWord_Item",
+           "owningRollHand": "primary",
+           "owningRollResult": "Hit",
+           "nativeLaunchWorld": [
+            37.4065781,
+            2.85818481,
+            -2.095749
+           ],
+           "nativeLaunchPixels": [
+            948.0622,
+            643.7107,
+            37.64141
+           ],
+           "primaryHandMuzzle": {
+            "weaponModel": "PistolLastWord(Clone)",
+            "muzzleWorld": [
+             36.70292,
+             2.97233152,
+             -3.51144576
+            ],
+            "muzzlePixels": [
+             859.060852,
+             838.637634,
+             38.6598053
+            ],
+            "muzzleToLaunchMeters": 1.585
+           },
+           "offHandMuzzle": {
+            "weaponModel": "PistolDuelist(Clone)",
+            "muzzleWorld": [
+             37.2449951,
+             3.078885,
+             -2.0583005
+            ],
+            "muzzlePixels": [
+             973.734863,
+             684.221436,
+             37.5551338
+            ],
+            "muzzleToLaunchMeters": 0.276
+           },
+           "viewPresent": true,
+           "viewInstanceId": -268328
+          },
+          {
+           "index": 1,
+           "frame": 4742,
+           "projectileGuid": "adcd3d85c18b4db694420cb443c4da99",
+           "projectileName": "KMG_FirearmProjectile",
+           "sourceBone": "Locator_PalmFX_Left",
+           "owningRollWeapon": "KMG_DuelistsRebuttal_Item",
+           "owningRollHand": "secondary",
+           "owningRollResult": "Hit",
+           "nativeLaunchWorld": [
+            37.2919273,
+            3.07352662,
+            -3.33684754
+           ],
+           "nativeLaunchPixels": [
+            805.2212,
+            788.7233,
+            38.19583
+           ],
+           "primaryHandMuzzle": {
+            "weaponModel": "PistolLastWord(Clone)",
+            "muzzleWorld": [
+             36.44258,
+             2.68332148,
+             -2.12258148
+            ],
+            "muzzlePixels": [
+             1067.00146,
+             705.6701,
+             38.2731438
+            ],
+            "muzzleToLaunchMeters": 1.532
+           },
+           "offHandMuzzle": {
+            "weaponModel": "PistolDuelist(Clone)",
+            "muzzleWorld": [
+             37.31733,
+             3.14572763,
+             -3.07880116
+            ],
+            "muzzlePixels": [
+             834.112,
+             774.5637,
+             37.9999924
+            ],
+            "muzzleToLaunchMeters": 0.269
+           },
+           "viewPresent": true,
+           "viewInstanceId": -269744
+          }
+         ],
+         "commandResult": "Success",
+         "attackRolls": [
+          {
+           "hand": "primary",
+           "result": "Hit"
+          },
+          {
+           "hand": "secondary",
+           "result": "Hit"
+          }
+         ],
+         "dischargeAttempts": 2,
+         "dischargePostsAccepted": 2,
+         "lastDischargeEmitter": "weapon:PistolDuelist(Clone)",
+         "lastDischargePlayingId": "468",
+         "dischargePosts": [
+          {
+           "source": "ordinary-attack",
+           "item": "KMG_TheLastWord_Item",
+           "emitter": "weapon:PistolLastWord(Clone)",
+           "playingId": "448",
+           "fault": null,
+           "unityFrame": 4697,
+           "utc": "2026-12-07T01:36:33.9547327Z"
+          },
+          {
+           "source": "ordinary-attack",
+           "item": "KMG_DuelistsRebuttal_Item",
+           "emitter": "weapon:PistolDuelist(Clone)",
+           "playingId": "468",
+           "fault": null,
+           "unityFrame": 4742,
+           "utc": "2026-12-07T01:36:35.4459868Z"
+          }
+         ],
+         "framesPerGameSecond": 30,
+         "directory": "named-pair-dual-full-closeup"
+        }
+       },
+       "silencedUnits": 25,
+       "buffEvents": [],
+       "pausesLifted": 7,
+       "findings": [],
+       "endedBecause": "",
+       "turnBasedCombat": false
+      }
+     }
+    }
+   }
+  },
+  "20261207T014837Z-owner-0.33.0-dual-pistols-round3": {
+   "sessionSummarySha256": "4c53236770339fcdeaf57d73855de7f35c3ca0a75c933c2525f4d2271d4d69c7",
+   "status": "PASS",
+   "loaderProfile": "owner-0.33.0",
+   "candidatePackage": "KingmakerGunslinger-0.0.204-development-dual-pistols-s4l-24746d4b59b2.zip",
+   "candidatePackageSha256": "0e0c085b2b18627bb03439e977a88ad469140d8f8728ae755e761a70972dcc60",
+   "candidateDllSha256": "239bce28a9eaf42a8e108fb598c1eb044f5406419cda162a2c42c0166c828414",
+   "producerCommit": "24746d4b59b27ecd342bfa5b2d42e53ee06a9549",
+   "ownerSavesUnchanged": true,
+   "ownerInstallUnchanged": true,
+   "transactionSucceeded": true,
+   "launches": {
+    "01-dual-pistols-round3": {
+     "harnessResultSha256": "a5ccbe5c9712176ed9c42311405822f4a6ab8f63c5dd55cf9fb98e2f379433c6",
+     "steps": [
+      {
+       "status": "Done",
+       "failure": null
+      }
+     ],
+     "observations": {
+      "kmgDeedLifecycle_dual-pistols-round3": {
+       "screenshots": [],
+       "script": "dualPistolRound3",
+       "gameMode": "Default",
+       "round3": {
+        "autoUseClick-offHandEmpty": {
+         "fixture": "fixture main character (selectable party member) with two early pistols and Reload Firearm as auto-use; native ClickUnitHandler.OnClick on the enemy",
+         "selected": true,
+         "autoUseAvailable": true,
+         "gritBefore": 1,
+         "ammunitionBefore": {
+          "blackPowder": 4,
+          "leadBalls": 4,
+          "paperCartridges": 0
+         },
+         "clickHandled": true,
+         "commandRetained": "UnitAttack",
+         "commandTarget": "enemy",
+         "attackRolls": [
+          {
+           "hand": "primary",
+           "result": "Hit"
+          }
+         ],
+         "after": {
+          "primary": {
+           "blueprint": "KMG_EarlyPistol_Item",
+           "loadedRounds": 0,
+           "loadedAmmunition": null,
+           "condition": "Normal"
+          },
+          "secondary": {
+           "blueprint": "KMG_EarlyPistol_Item",
+           "loadedRounds": 0,
+           "loadedAmmunition": null,
+           "condition": "Normal"
+          }
+         },
+         "ammunitionAfter": {
+          "blackPowder": 4,
+          "leadBalls": 4,
+          "paperCartridges": 0
+         }
+        },
+        "autoUseClick-bothEmpty": {
+         "fixture": "fixture main character (selectable party member) with two early pistols and Reload Firearm as auto-use; native ClickUnitHandler.OnClick on the enemy",
+         "selected": true,
+         "autoUseAvailable": true,
+         "gritBefore": 1,
+         "ammunitionBefore": {
+          "blackPowder": 4,
+          "leadBalls": 4,
+          "paperCartridges": 0
+         },
+         "clickHandled": true,
+         "commandRetained": "UnitUseAbility",
+         "commandTarget": "self",
+         "attackRolls": [],
+         "after": {
+          "primary": {
+           "blueprint": "KMG_EarlyPistol_Item",
+           "loadedRounds": 1,
+           "loadedAmmunition": "kmg.debug.lead-ball",
+           "condition": "Normal"
+          },
+          "secondary": {
+           "blueprint": "KMG_EarlyPistol_Item",
+           "loadedRounds": 0,
+           "loadedAmmunition": null,
+           "condition": "Normal"
+          }
+         },
+         "ammunitionAfter": {
+          "blackPowder": 3,
+          "leadBalls": 3,
+          "paperCartridges": 0
+         }
+        },
+        "staleAfterRecovery": {
+         "primaryAfterMisfire": {
+          "suppressed": true,
+          "epoch": 1
+         },
+         "locksReleasedByRecovery": 1,
+         "primaryAfterRecovery": {
+          "suppressed": false,
+          "epoch": 1
+         },
+         "orderBuiltBeforeMisfire": {
+          "commandResult": "Success",
+          "attackRolls": [
+           {
+            "hand": "secondary",
+            "result": "Hit"
+           }
+          ],
+          "after": {
+           "primary": {
+            "blueprint": "KMG_EarlyPistol_Item",
+            "loadedRounds": 1,
+            "loadedAmmunition": "kmg.debug.lead-ball",
+            "condition": "Normal"
+           },
+           "secondary": {
+            "blueprint": "KMG_EarlyPistol_Item",
+            "loadedRounds": 0,
+            "loadedAmmunition": null,
+            "condition": "Normal"
+           }
+          }
+         },
+         "freshOrder": {
+          "commandResult": "Success",
+          "attackRolls": [
+           {
+            "hand": "primary",
+            "result": "Hit"
+           },
+           {
+            "hand": "secondary",
+            "result": "Hit"
+           }
+          ],
+          "after": {
+           "primary": {
+            "blueprint": "KMG_EarlyPistol_Item",
+            "loadedRounds": 0,
+            "loadedAmmunition": null,
+            "condition": "Normal"
+           },
+           "secondary": {
+            "blueprint": "KMG_EarlyPistol_Item",
+            "loadedRounds": 0,
+            "loadedAmmunition": null,
+            "condition": "Normal"
+           }
+          }
+         }
+        },
+        "repricing-modeChangedDuringReaction": {
+         "evaluationBefore": {
+          "available": true,
+          "reason": "Ready to reload.",
+          "technicalReason": "Ready to reload 1 round(s) with Paper Cartridge.",
+          "targetHand": "primary",
+          "planAction": "Free",
+          "handDecision": "FreeHand"
+         },
+         "ammunitionBefore": {
+          "blackPowder": 4,
+          "leadBalls": 4,
+          "paperCartridges": 4
+         },
+         "availableBeforeUse": true,
+         "commandType": "Free",
+         "paperModeTurnedOffDuringReaction": true,
+         "result": {
+          "commandResult": "Success",
+          "commandFinished": true,
+          "deliveryEnded": true
+         },
+         "pistolAfter": {
+          "loadedRounds": 0,
+          "condition": "Normal"
+         },
+         "ammunitionAfter": {
+          "blackPowder": 4,
+          "leadBalls": 4,
+          "paperCartridges": 4
+         }
+        },
+        "repricing-unchangedControl": {
+         "evaluationBefore": {
+          "available": true,
+          "reason": "Ready to reload.",
+          "technicalReason": "Ready to reload 1 round(s) with Paper Cartridge.",
+          "targetHand": "primary",
+          "planAction": "Free",
+          "handDecision": "FreeHand"
+         },
+         "ammunitionBefore": {
+          "blackPowder": 4,
+          "leadBalls": 4,
+          "paperCartridges": 4
+         },
+         "availableBeforeUse": true,
+         "commandType": "Free",
+         "result": {
+          "commandResult": "Success",
+          "commandFinished": true,
+          "deliveryEnded": true
+         },
+         "pistolAfter": {
+          "loadedRounds": 1,
+          "condition": "Normal"
+         },
+         "ammunitionAfter": {
+          "blackPowder": 4,
+          "leadBalls": 4,
+          "paperCartridges": 3
+         }
+        },
+        "boundDeeds": {
+         "quickClearChoiceChangedBeforeDelivery": {
+          "availableBeforeUse": true,
+          "result": {
+           "commandResult": "Success",
+           "commandFinished": true,
+           "deliveryEnded": true
+          },
+          "after": {
+           "primary": {
+            "blueprint": "KMG_EarlyPistol_Item",
+            "loadedRounds": 0,
+            "loadedAmmunition": null,
+            "condition": "Broken"
+           },
+           "secondary": {
+            "blueprint": "KMG_EarlyPistol_Item",
+            "loadedRounds": 0,
+            "loadedAmmunition": null,
+            "condition": "Normal"
+           }
+          }
+         },
+         "stunningShotArmedForOffHand": {
+          "granted": true,
+          "availableBeforeUse": false,
+          "markerAfterArming": false,
+          "mainHandShot": {
+           "attackRolls": [
+            {
+             "hand": "primary",
+             "result": "Hit"
+            }
+           ],
+           "markerStillArmed": false
+          },
+          "offHandShot": {
+           "attackRolls": [
+            {
+             "hand": "secondary",
+             "result": "Hit"
+            }
+           ],
+           "markerStillArmed": false
+          }
+         }
+        },
+        "handlingLoss-quick-draw-removed-after-first-shot": {
+         "gritBefore": 5,
+         "commandResult": "Success",
+         "plannedAttacks": [
+          "primary",
+          "secondary",
+          "primary"
+         ],
+         "attackRolls": [
+          {
+           "hand": "primary",
+           "result": "Hit"
+          },
+          {
+           "hand": "secondary",
+           "result": "Hit"
+          }
+         ],
+         "gritAfter": 5,
+         "after": {
+          "primary": {
+           "blueprint": "KMG_EarlyPistol_Item",
+           "loadedRounds": 0,
+           "loadedAmmunition": null,
+           "condition": "Normal"
+          },
+          "secondary": {
+           "blueprint": "KMG_EarlyPistol_Item",
+           "loadedRounds": 0,
+           "loadedAmmunition": null,
+           "condition": "Normal"
+          }
+         },
+         "ammunitionAfter": {
+          "blackPowder": 0,
+          "leadBalls": 0,
+          "paperCartridges": 6
+         }
+        },
+        "handlingLoss-last-grit-spent-after-first-shot": {
+         "gritBefore": 1,
+         "commandResult": "Success",
+         "plannedAttacks": [
+          "primary",
+          "secondary",
+          "primary"
+         ],
+         "attackRolls": [
+          {
+           "hand": "primary",
+           "result": "Hit"
+          },
+          {
+           "hand": "secondary",
+           "result": "Hit"
+          }
+         ],
+         "gritAfter": 0,
+         "after": {
+          "primary": {
+           "blueprint": "KMG_EarlyPistol_Item",
+           "loadedRounds": 0,
+           "loadedAmmunition": null,
+           "condition": "Normal"
+          },
+          "secondary": {
+           "blueprint": "KMG_EarlyPistol_Item",
+           "loadedRounds": 0,
+           "loadedAmmunition": null,
+           "condition": "Normal"
+          }
+         },
+         "ammunitionAfter": {
+          "blackPowder": 0,
+          "leadBalls": 0,
+          "paperCartridges": 6
+         }
+        }
+       },
+       "silencedUnits": 25,
+       "buffEvents": [],
+       "pausesLifted": 8,
+       "findings": [],
+       "endedBecause": "",
+       "turnBasedCombat": false
+      }
+     }
+    }
+   }
+  },
+  "20261207T015041Z-owner-0.33.0-dual-pistols-feint": {
+   "sessionSummarySha256": "a7a42464c90141bffcac5daecaf51d6dafe5c11421f42adad5d9b717f5bcc71f",
+   "status": "PASS",
+   "loaderProfile": "owner-0.33.0",
+   "candidatePackage": "KingmakerGunslinger-0.0.204-development-dual-pistols-s4l-24746d4b59b2.zip",
+   "candidatePackageSha256": "0e0c085b2b18627bb03439e977a88ad469140d8f8728ae755e761a70972dcc60",
+   "candidateDllSha256": "239bce28a9eaf42a8e108fb598c1eb044f5406419cda162a2c42c0166c828414",
+   "producerCommit": "24746d4b59b27ecd342bfa5b2d42e53ee06a9549",
+   "ownerSavesUnchanged": true,
+   "ownerInstallUnchanged": true,
+   "transactionSucceeded": true,
+   "launches": {
+    "01-dual-pistols-feint": {
+     "harnessResultSha256": "4a96b659bea3c0aac1d4c2cd83df3310e674f6b75f11590fde481ec21077ad0e",
+     "steps": [
+      {
+       "status": "Done",
+       "failure": null
+      }
+     ],
+     "observations": {
+      "kmgDeedLifecycle_dual-pistols-feint": {
+       "screenshots": [],
+       "script": "dualPistolFeint",
+       "gameMode": "Default",
+       "feint": {
+        "untrainedPerception": {
+         "targetPerception": 10,
+         "targetBab": 0,
+         "targetWisdomBonus": 0,
+         "distanceFeet": 13.1,
+         "canTarget": true,
+         "gritBefore": 5,
+         "availableBeforeUse": true,
+         "command": "Success",
+         "gritAfter": 4,
+         "bluffDc": 14,
+         "bluffRoll": 206,
+         "feintEffectsByPerformer": 1
+        },
+        "trainedPerception": {
+         "targetPerception": 18,
+         "targetBab": 0,
+         "targetWisdomBonus": 0,
+         "distanceFeet": 13.1,
+         "canTarget": true,
+         "gritBefore": 5,
+         "availableBeforeUse": true,
+         "command": "Success",
+         "gritAfter": 4,
+         "bluffDc": 32,
+         "bluffRoll": 208,
+         "feintEffectsByPerformer": 1
+        },
+        "animal": {
+         "targetBlueprint": null,
+         "unitTypesSeen": [
+          "Ankou",
+          "ApostateDevil",
+          "Astradaemon",
+          "Athach",
+          "Axiomite",
+          "AzataBralani",
+          "AzataGhaele",
+          "Bear",
+          "BlackDragon",
+          "Boar",
+          "Bogeyman",
+          "Boggard",
+          "Bulette",
+          "CentipedeGiant",
+          "Cyclop",
+          "CyclopZombie",
+          "Deer",
+          "Devourer",
+          "Dog",
+          "Dryad",
+          "Dweomercat",
+          "EagleGiant",
+          "ElementalAir",
+          "ElementalEarth",
+          "ElementalFire",
+          "ElementalWater",
+          "Elk",
+          "ErinyesDevil",
+          "FaerieDragon",
+          "FlytrapGiant",
+          "FrogGiant",
+          "FrostGiant",
+          "Gargoyle",
+          "Ghost",
+          "Goblin",
+          "GolemAdamantine",
+          "GolemBrass",
+          "GolemClay",
+          "GolemGold",
+          "GolemIron"
+         ]
+        },
+        "mindlessUndead": {
+         "targetBlueprint": null,
+         "unitTypesSeen": [
+          "Ankou",
+          "ApostateDevil",
+          "Astradaemon",
+          "Athach",
+          "Axiomite",
+          "AzataBralani",
+          "AzataGhaele",
+          "Bear",
+          "BlackDragon",
+          "Boar",
+          "Bogeyman",
+          "Boggard",
+          "Bulette",
+          "CentipedeGiant",
+          "Cyclop",
+          "CyclopZombie",
+          "Deer",
+          "Devourer",
+          "Dog",
+          "Dryad",
+          "Dweomercat",
+          "EagleGiant",
+          "ElementalAir",
+          "ElementalEarth",
+          "ElementalFire",
+          "ElementalWater",
+          "Elk",
+          "ErinyesDevil",
+          "FaerieDragon",
+          "FlytrapGiant",
+          "FrogGiant",
+          "FrostGiant",
+          "Gargoyle",
+          "Ghost",
+          "Goblin",
+          "GolemAdamantine",
+          "GolemBrass",
+          "GolemClay",
+          "GolemGold",
+          "GolemIron"
+         ]
+        },
+        "invisiblePerformer": {
+         "invisibilityBuff": "InvisibilityBuff",
+         "targetCanSeePerformer": false,
+         "distanceFeet": 13.1,
+         "canTarget": false,
+         "gritBefore": 5,
+         "availableBeforeUse": true,
+         "command": "None",
+         "gritAfter": 5,
+         "bluffDc": null,
+         "bluffRoll": null,
+         "feintEffectsByPerformer": 0
+        },
+        "range28ft": {
+         "distanceFeet": 28.0,
+         "canTarget": true
+        },
+        "range32ft": {
+         "distanceFeet": 32.0,
+         "canTarget": true
+        },
+        "twoPerformers": {
+         "first": {
+          "distanceFeet": 13.1,
+          "canTarget": true,
+          "gritBefore": 5,
+          "availableBeforeUse": true,
+          "command": "None",
+          "gritAfter": 5,
+          "bluffDc": null,
+          "bluffRoll": null,
+          "feintEffectsByPerformer": 0
+         },
+         "second": {
+          "distanceFeet": 15.5,
+          "canTarget": true,
+          "gritBefore": 5,
+          "availableBeforeUse": true,
+          "command": "None",
+          "gritAfter": 5,
+          "bluffDc": null,
+          "bluffRoll": null,
+          "feintEffectsByPerformer": 0
+         },
+         "effectsOnTarget": 0,
+         "firstStillHasOwnEffect": false,
+         "secondHasOwnEffect": false
+        }
+       },
+       "silencedUnits": 25,
+       "buffEvents": [],
+       "pausesLifted": 2,
+       "findings": [],
+       "endedBecause": "",
+       "turnBasedCombat": false
+      }
+     }
+    }
+   }
+  },
+  "20261207T020032Z-owner-0.33.0-dual-pistols-feint": {
+   "sessionSummarySha256": "ef9d46860fc627b531d00f6e9430d22362d58da7d5eeb6744f0ddc6e82b6dfc7",
+   "status": "PASS",
+   "loaderProfile": "owner-0.33.0",
+   "candidatePackage": "KingmakerGunslinger-0.0.204-development-dual-pistols-s4m-825331dfba83.zip",
+   "candidatePackageSha256": "3e0996a4abf55396ceb972790f9886414489e2206e79bfff588f1ccf5e13d205",
+   "candidateDllSha256": "4e0f79fb867312e2fbbdb34d192eba7f92ad0277f172d9e68eb7cb31b0d2b7b7",
+   "producerCommit": "825331dfba8334b74523a4d928e508fcbea06ad1",
+   "ownerSavesUnchanged": true,
+   "ownerInstallUnchanged": true,
+   "transactionSucceeded": true,
+   "launches": {
+    "01-dual-pistols-feint": {
+     "harnessResultSha256": "95171ec6d0bc5ba7885d16f3e72ecf32feb34c28d9e1b3c52ba1f58871f09e9e",
+     "steps": [
+      {
+       "status": "Done",
+       "failure": null
+      }
+     ],
+     "observations": {
+      "kmgDeedLifecycle_dual-pistols-feint": {
+       "screenshots": [],
+       "script": "dualPistolFeint",
+       "gameMode": "Default",
+       "feint": {
+        "untrainedPerception": {
+         "targetPerception": 10,
+         "targetBab": 0,
+         "targetWisdomBonus": 0,
+         "distanceFeet": 13.1,
+         "canTarget": true,
+         "gritBefore": 5,
+         "availableBeforeUse": true,
+         "command": "Success",
+         "gritAfter": 4,
+         "bluffDc": 14,
+         "bluffRoll": 202,
+         "feintEffectsByPerformer": 1
+        },
+        "trainedPerception": {
+         "targetPerception": 18,
+         "targetBab": 0,
+         "targetWisdomBonus": 0,
+         "distanceFeet": 13.1,
+         "canTarget": true,
+         "gritBefore": 5,
+         "availableBeforeUse": true,
+         "command": "Success",
+         "gritAfter": 4,
+         "bluffDc": 32,
+         "bluffRoll": 205,
+         "feintEffectsByPerformer": 1
+        },
+        "animal": {
+         "targetBlueprint": "DireWolfSummon",
+         "targetIntelligence": 2,
+         "targetType": "Wolf",
+         "unitTypesSeen": [
+          "Ankou",
+          "ApostateDevil",
+          "Astradaemon",
+          "Athach",
+          "Axiomite",
+          "AzataBralani",
+          "AzataGhaele",
+          "Bear",
+          "BlackDragon",
+          "Boar",
+          "Bogeyman",
+          "Boggard",
+          "Bulette",
+          "CentipedeGiant",
+          "Cyclop",
+          "CyclopZombie",
+          "Deer",
+          "Devourer",
+          "Dog",
+          "Dryad",
+          "Dweomercat",
+          "EagleGiant",
+          "ElementalAir",
+          "ElementalEarth",
+          "ElementalFire",
+          "ElementalWater",
+          "Elk",
+          "ErinyesDevil",
+          "FaerieDragon",
+          "FlytrapGiant",
+          "FrogGiant",
+          "FrostGiant",
+          "Gargoyle",
+          "Ghost",
+          "Goblin",
+          "GolemAdamantine",
+          "GolemBrass",
+          "GolemClay",
+          "GolemGold",
+          "GolemIron"
+         ],
+         "distanceFeet": 13.1,
+         "canTarget": true,
+         "gritBefore": 5,
+         "availableBeforeUse": true,
+         "command": "Interrupt",
+         "gritAfter": 5,
+         "bluffDc": null,
+         "bluffRoll": null,
+         "feintEffectsByPerformer": 0
+        },
+        "mindlessUndead": {
+         "targetBlueprint": "CR2_SkeletalChampionTwoHanded",
+         "targetIntelligence": 9,
+         "targetType": "Skeleton",
+         "unitTypesSeen": [
+          "Ankou",
+          "ApostateDevil",
+          "Astradaemon",
+          "Athach",
+          "Axiomite",
+          "AzataBralani",
+          "AzataGhaele",
+          "Bear",
+          "BlackDragon",
+          "Boar",
+          "Bogeyman",
+          "Boggard",
+          "Bulette",
+          "CentipedeGiant",
+          "Cyclop",
+          "CyclopZombie",
+          "Deer",
+          "Devourer",
+          "Dog",
+          "Dryad",
+          "Dweomercat",
+          "EagleGiant",
+          "ElementalAir",
+          "ElementalEarth",
+          "ElementalFire",
+          "ElementalWater",
+          "Elk",
+          "ErinyesDevil",
+          "FaerieDragon",
+          "FlytrapGiant",
+          "FrogGiant",
+          "FrostGiant",
+          "Gargoyle",
+          "Ghost",
+          "Goblin",
+          "GolemAdamantine",
+          "GolemBrass",
+          "GolemClay",
+          "GolemGold",
+          "GolemIron"
+         ],
+         "distanceFeet": 13.1,
+         "canTarget": true,
+         "gritBefore": 5,
+         "availableBeforeUse": true,
+         "command": "None",
+         "gritAfter": 5,
+         "bluffDc": null,
+         "bluffRoll": null,
+         "feintEffectsByPerformer": 0
+        },
+        "invisiblePerformer": {
+         "invisibilityBuff": "InvisibilityBuff",
+         "targetCanSeePerformer": false,
+         "distanceFeet": 13.1,
+         "canTarget": false,
+         "gritBefore": 5,
+         "availableBeforeUse": true,
+         "command": "None",
+         "gritAfter": 5,
+         "bluffDc": null,
+         "bluffRoll": null,
+         "feintEffectsByPerformer": 0
+        },
+        "range28ft": {
+         "distanceFeet": 28.0,
+         "canTarget": true
+        },
+        "range32ft": {
+         "distanceFeet": 32.0,
+         "canTarget": true
+        },
+        "twoPerformers": {
+         "first": {
+          "distanceFeet": 13.1,
+          "canTarget": true,
+          "gritBefore": 5,
+          "availableBeforeUse": true,
+          "command": "None",
+          "gritAfter": 5,
+          "bluffDc": null,
+          "bluffRoll": null,
+          "feintEffectsByPerformer": 0
+         },
+         "second": {
+          "distanceFeet": 15.5,
+          "canTarget": true,
+          "gritBefore": 5,
+          "availableBeforeUse": true,
+          "command": "None",
+          "gritAfter": 5,
+          "bluffDc": null,
+          "bluffRoll": null,
+          "feintEffectsByPerformer": 0
+         },
+         "effectsOnTarget": 0,
+         "firstStillHasOwnEffect": false,
+         "secondHasOwnEffect": false
+        }
+       },
+       "silencedUnits": 25,
+       "buffEvents": [],
+       "pausesLifted": 2,
+       "findings": [],
+       "endedBecause": "",
+       "turnBasedCombat": false
+      }
+     }
+    }
+   }
   }
  }
 }
