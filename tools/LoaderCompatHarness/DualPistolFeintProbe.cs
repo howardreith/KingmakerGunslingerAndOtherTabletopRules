@@ -1,0 +1,205 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Kingmaker;
+using Kingmaker.Blueprints;
+using Kingmaker.Blueprints.Classes;
+using Kingmaker.EntitySystem.Entities;
+using Kingmaker.EntitySystem.Stats;
+using Kingmaker.Enums;
+using Kingmaker.Items;
+using Kingmaker.PubSubSystem;
+using Kingmaker.RuleSystem.Rules;
+using Kingmaker.UnitLogic;
+using Kingmaker.UnitLogic.Abilities;
+using Kingmaker.UnitLogic.Abilities.Blueprints;
+using Kingmaker.UnitLogic.Buffs.Blueprints;
+using Kingmaker.Utility;
+using Kingmaker.UnitLogic.Commands;
+using Newtonsoft.Json.Linq;
+using UnityEngine;
+
+namespace KmgLoaderCompatHarness
+{
+    /// <summary>
+    /// Gun Twirling feint eligibility, defense and per-performer effects (R1-F11, R1-F12), natively: trained versus
+    /// untrained Perception defense, a native animal and a native mindless undead, an invisible performer, the 30-foot
+    /// boundary, and two performers feinting one target before either attacks. Records the native Bluff check's DC and
+    /// roll, targetability, grit before and after, and the target's feint effects by performer.
+    /// </summary>
+    internal sealed partial class DeedLifecycleProbe
+    {
+        private sealed class BluffObserver : IGlobalRulebookHandler<RuleSkillCheck>
+        {
+            internal readonly List<RuleSkillCheck> Checks = new List<RuleSkillCheck>();
+            public void OnEventAboutToTrigger(RuleSkillCheck evt) { }
+            public void OnEventDidTrigger(RuleSkillCheck evt) { if (evt != null && evt.StatType == StatType.CheckBluff) Checks.Add(evt); }
+        }
+
+        private UnitEntityData FeintPerformer(string label, Vector3 position)
+        {
+            UnitEntityData actor = Gunslinger(label, position, 1, 20);
+            actor.IsBrainActive = false;
+            Equip(actor, Firearm("Pistol"));
+            AddFeat(actor, DazzlingDisplayFeature);
+            AddFeat(actor, WeaponFocusParametrized, PistolFocusParam());
+            AddFeat(actor, GunTwirlingFeat);
+            actor.Descriptor.Stats.SkillPersuasion.AddModifier(200, (GameLogicComponent)null, ModifierDescriptor.None);
+            return actor;
+        }
+
+        /// <summary>A disposable hostile copy of the first native unit matching the predicate (its creature type and stats kept).</summary>
+        private UnitEntityData NativeHostile(UnitEntityData enemyOf, Vector3 position, Func<BlueprintUnit, bool> match, JObject row, string key)
+        {
+            BlueprintUnit source = ResourcesLibrary.GetBlueprints<BlueprintUnit>().OrderBy(b => b.AssetGuid, StringComparer.Ordinal).FirstOrDefault(b => b != null && match(b));
+            row[key + "Blueprint"] = source == null ? null : source.name;
+            if (source == null) return null;
+            UnitEntityData reference = SpawnHostile(enemyOf, position + Vector3.right * 30f);
+            BlueprintUnit clone = UnityEngine.Object.Instantiate(source);
+            clone.name = "KmgLoaderCompat_Native_" + (++unitIndex);
+            clone.Faction = reference.Blueprint.Faction;
+            clones.Add(clone);
+            UnitEntityData unit = Game.Instance.EntityCreator.SpawnUnit(clone, position, Quaternion.identity, Game.Instance.State.LoadedAreaState.MainState);
+            RemoveWitness(reference); spawned.Remove(reference); observer.Units.Remove(reference);
+            if (unit == null) return null;
+            spawned.Add(unit);
+            unit.Descriptor.State.Immortality.Retain();
+            if (!unit.Descriptor.IsTurnedOn) unit.Descriptor.TurnOn();
+            unit.IsBrainActive = false;
+            row[key + "Intelligence"] = unit.Descriptor.Stats.Intelligence.ModifiedValue;
+            row[key + "Type"] = unit.Blueprint.Type == null ? null : unit.Blueprint.Type.name;
+            return unit;
+        }
+
+        private IEnumerable<object> FeintAttempt(UnitEntityData actor, UnitEntityData target, BluffObserver bluff, JObject row)
+        {
+            var ability = ResourcesLibrary.TryGetBlueprint<BlueprintAbility>(GunTwirlingFeintAbility);
+            var buff = ResourcesLibrary.TryGetBlueprint<BlueprintBuff>(GunTwirlingFeintTarget);
+            var data = new AbilityData(actor.Descriptor.Abilities.GetAbility(ability));
+            row["distanceFeet"] = Math.Round(actor.DistanceTo(target) * FeetPerMeter, 1);
+            row["canTarget"] = data.CanTarget(new TargetWrapper(target));
+            row["gritBefore"] = GritOf(actor);
+            int checks = bluff.Checks.Count;
+            actor.CombatState.Cooldown.StandardAction = 0f;
+            actor.CombatState.Cooldown.MoveAction = 0f;
+            UnitUseAbility use = Use(actor, ability, target, row);
+            double started = Now();
+            yield return Until("feint attempt", () => use.IsFinished || Now() > started + 8, 30);
+            yield return GameSeconds(0.3);
+            row["command"] = use.Result.ToString();
+            row["gritAfter"] = GritOf(actor);
+            RuleSkillCheck check = bluff.Checks.Skip(checks).LastOrDefault();
+            row["bluffDc"] = check == null ? (JToken)null : check.DC;
+            row["bluffRoll"] = check == null ? (JToken)null : check.RollResult;
+            row["feintEffectsByPerformer"] = target.Descriptor.Buffs.RawFacts.Count(b => b.Blueprint == buff && b.MaybeContext != null && b.MaybeContext.MaybeCaster == actor);
+        }
+
+        private IEnumerator<object> DualPistolFeint()
+        {
+            Game.Instance.IsPaused = true;
+            FindProjectileLane(out Vector3 from, out Vector3 to);
+            var rows = new JObject();
+            Record["feint"] = rows;
+            var silenced = SilenceOthers();
+            var bluff = new BluffObserver();
+            IDisposable subscription = EventBus.Subscribe(bluff);
+            try
+            {
+                Vector3 dir = (to - from).normalized;
+                // Trained versus untrained Perception defense, same target stats otherwise.
+                foreach (int ranks in new[] { 0, 8 })
+                {
+                    var row = new JObject();
+                    rows[ranks == 0 ? "untrainedPerception" : "trainedPerception"] = row;
+                    UnitEntityData actor = FeintPerformer("FeintPerformer", from);
+                    UnitEntityData target = SpawnHostile(actor, from + dir * 4f);
+                    target.IsBrainActive = false;
+                    target.Descriptor.Stats.SkillPerception.BaseValue = ranks;
+                    target.Descriptor.Stats.SkillPerception.AddModifier(10, (GameLogicComponent)null, ModifierDescriptor.Competence);
+                    row["targetPerception"] = target.Descriptor.Stats.SkillPerception.ModifiedValue;
+                    row["targetBab"] = target.Descriptor.Stats.BaseAttackBonus.ModifiedValue;
+                    row["targetWisdomBonus"] = target.Descriptor.Stats.Wisdom.Bonus;
+                    Fight(actor, target);
+                    yield return GameSeconds(0.3);
+                    foreach (object w in FeintAttempt(actor, target, bluff, row)) yield return w;
+                    ReleaseWitness(actor, target);
+                }
+                // A native animal and a native mindless undead.
+                foreach (var kind in new[] { "animal", "mindlessUndead" })
+                {
+                    var row = new JObject();
+                    rows[kind] = row;
+                    UnitEntityData actor = FeintPerformer("FeintPerformer", from);
+                    UnitEntityData target = kind == "animal"
+                        ? NativeHostile(actor, from + dir * 4f, b => b.Type != null && b.Type.name.IndexOf("Animal", StringComparison.OrdinalIgnoreCase) >= 0 && b.name.IndexOf("Wolf", StringComparison.OrdinalIgnoreCase) >= 0, row, "target")
+                        : NativeHostile(actor, from + dir * 4f, b => b.Type != null && b.Type.name.IndexOf("Undead", StringComparison.OrdinalIgnoreCase) >= 0 && b.name.IndexOf("Skeleton", StringComparison.OrdinalIgnoreCase) >= 0, row, "target");
+                    if (target != null)
+                    {
+                        Fight(actor, target);
+                        yield return GameSeconds(0.3);
+                        foreach (object w in FeintAttempt(actor, target, bluff, row)) yield return w;
+                    }
+                    ReleaseWitness(actor, target ?? actor);
+                }
+                // An invisible performer the target cannot see.
+                {
+                    var row = new JObject();
+                    rows["invisiblePerformer"] = row;
+                    UnitEntityData actor = FeintPerformer("FeintPerformer", from);
+                    UnitEntityData target = SpawnHostile(actor, from + dir * 4f);
+                    target.IsBrainActive = false;
+                    var invisibility = ResourcesLibrary.GetBlueprints<BlueprintBuff>().FirstOrDefault(b => b != null && b.name == "InvisibilityBuff");
+                    row["invisibilityBuff"] = invisibility == null ? null : invisibility.name;
+                    if (invisibility != null) actor.Descriptor.AddBuff(invisibility, actor, TimeSpan.FromMinutes(1));
+                    Fight(actor, target);
+                    yield return GameSeconds(0.3);
+                    row["targetCanSeePerformer"] = target.HasLOS(actor) && !actor.Descriptor.State.HasCondition(UnitCondition.Invisible);
+                    foreach (object w in FeintAttempt(actor, target, bluff, row)) yield return w;
+                    ReleaseWitness(actor, target);
+                }
+                // The 30-foot boundary.
+                foreach (float feet in new[] { 28f, 32f })
+                {
+                    var row = new JObject();
+                    rows["range" + feet + "ft"] = row;
+                    UnitEntityData actor = FeintPerformer("FeintPerformer", from);
+                    UnitEntityData target = SpawnHostile(actor, from + dir * (float)(feet / FeetPerMeter));
+                    target.IsBrainActive = false;
+                    target.Descriptor.State.AddCondition(UnitCondition.CantMove);
+                    var data = new AbilityData(actor.Descriptor.Abilities.GetAbility(ResourcesLibrary.TryGetBlueprint<BlueprintAbility>(GunTwirlingFeintAbility)));
+                    row["distanceFeet"] = Math.Round(actor.DistanceTo(target) * FeetPerMeter, 1);
+                    row["canTarget"] = data.CanTarget(new TargetWrapper(target));
+                    ReleaseWitness(actor, target);
+                }
+                // Two performers feint one target before either attacks; each keeps its own effect.
+                {
+                    var row = new JObject();
+                    rows["twoPerformers"] = row;
+                    UnitEntityData first = FeintPerformer("FeintPerformerA", from);
+                    UnitEntityData second = FeintPerformer("FeintPerformerB", from + Vector3.right * 1.6f);
+                    UnitEntityData target = SpawnHostile(first, from + dir * 1.4f);
+                    target.IsBrainActive = false;
+                    target.Descriptor.State.AddCondition(UnitCondition.CantMove);
+                    Fight(first, target);
+                    Fight(second, target);
+                    yield return GameSeconds(0.4);
+                    var a = new JObject(); row["first"] = a;
+                    foreach (object w in FeintAttempt(first, target, bluff, a)) yield return w;
+                    var b = new JObject(); row["second"] = b;
+                    foreach (object w in FeintAttempt(second, target, bluff, b)) yield return w;
+                    var buff = ResourcesLibrary.TryGetBlueprint<BlueprintBuff>(GunTwirlingFeintTarget);
+                    row["effectsOnTarget"] = target.Descriptor.Buffs.RawFacts.Count(f => f.Blueprint == buff);
+                    row["firstStillHasOwnEffect"] = target.Descriptor.Buffs.RawFacts.Any(f => f.Blueprint == buff && f.MaybeContext != null && f.MaybeContext.MaybeCaster == first);
+                    row["secondHasOwnEffect"] = target.Descriptor.Buffs.RawFacts.Any(f => f.Blueprint == buff && f.MaybeContext != null && f.MaybeContext.MaybeCaster == second);
+                    RemoveWitness(second); spawned.Remove(second); observer.Units.Remove(second);
+                    ReleaseWitness(first, target);
+                }
+            }
+            finally
+            {
+                subscription.Dispose();
+                Restore(silenced);
+            }
+        }
+    }
+}
