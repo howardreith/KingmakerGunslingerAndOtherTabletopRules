@@ -1,0 +1,27 @@
+﻿[
+    {
+        "key":  "gun-twirling",
+        "source":  "dd0a32226edabd41c9e09f69d1b9b4a4032251b0113bdb6014fa1bee0f0e5933",
+        "export":  "34ad83ae00a535a52fb78d7cf074ef35aa4998d31e6702948a0f2bd949571bc4"
+    },
+    {
+        "key":  "quick-draw",
+        "source":  "b1d487d2b37fb3851b9dcf6f82d06ca544495c90a1ee5dad026a8fdd8f7fe08f",
+        "export":  "012aa7598ee2840c550c405ad5570a7a89fb870e1acfa81767ca245a8f9ce9af"
+    },
+    {
+        "key":  "amateur-gunslinger",
+        "source":  "3be0203fbcc65efefb160c8a45605450647d69710772ae0fcde1583f122d5847",
+        "export":  "9a44a34410df9fa1e6029810e66cf7fb4f88b39446b5e3796e9b6f1bb12f4616"
+    },
+    {
+        "key":  "extra-grit",
+        "source":  "26f2ead76d21bd61efbf1f0dfa33b349f08ff16c1e0af1dfcd81c15180df8ba1",
+        "export":  "44fe3bae2d0c319f51cee67f051f6b703a270473840e36692303dbaa36f3db25"
+    },
+    {
+        "key":  "use-off-hand-pistol",
+        "source":  "788117d5252a79a82a94b18d66c2bb444c442e4766f84cbdc2322d2095565cf3",
+        "export":  "d44334f1876312907cf4bb4d0704def763d6b4b441fe5caaa3105efa96a06ded"
+    }
+]
