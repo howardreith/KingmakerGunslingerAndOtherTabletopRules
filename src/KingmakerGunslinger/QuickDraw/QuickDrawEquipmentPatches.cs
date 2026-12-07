@@ -189,8 +189,10 @@ namespace KingmakerGunslinger.QuickDraw
                 UnitDescriptor unit = __instance.Owner.Descriptor;
                 PendingSet pending = _pending;
                 bool partOfSwitch = pending != null && ReferenceEquals(pending.Unit, unit);
-                if (!partOfSwitch && !ReferenceEquals(previousItem, slot.MaybeItem))
-                    ProvokeStowedWeapons(__instance.Owner, new[] { previousItem });
+                // A weapon leaving an active hand outside a set switch provokes only if it was put away: it lands in the
+                // party inventory (checked once the move completes). Dropping it, or the item vanishing, provokes nothing.
+                if (!partOfSwitch && !ReferenceEquals(previousItem, slot.MaybeItem) && StowCandidate(previousItem))
+                    FirearmHandlingProvocation.ProvokeIfPutAway(__instance.Owner, previousItem);
                 if (!InCombatActive(__instance) || GetSlotData.Invoke(__instance, new object[] { slot }) == null) return true;
                 bool free;
                 if (partOfSwitch)
@@ -227,6 +229,13 @@ namespace KingmakerGunslinger.QuickDraw
         {
             var standard = view == null || view.Owner == null ? null : view.Owner.Commands.Standard;
             if (standard != null) standard.InterruptAsSoonAsPossible = true;
+        }
+
+        private static bool StowCandidate(ItemEntity item)
+        {
+            var weapon = item as ItemEntityWeapon;
+            return QuickDrawPolicy.StowProvokes(weapon != null, weapon != null && (weapon.Blueprint.IsNatural ||
+                weapon.Blueprint.IsUnarmed), item is ItemEntityShield);
         }
 
         private static void ProvokeStowedWeapons(UnitEntityData unit, IEnumerable<ItemEntity> stowed)

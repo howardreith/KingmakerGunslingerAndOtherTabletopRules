@@ -117,6 +117,19 @@ namespace KingmakerGunslinger.Reloading
                 Game.Instance != null && Game.Instance.CombatEngagementController != null;
         }
 
+        private sealed class PutAwayCandidate { internal UnitEntityData Unit; internal Kingmaker.Items.ItemEntity Item; internal int Frame; }
+        private static readonly List<PutAwayCandidate> PutAway = new List<PutAwayCandidate>();
+
+        /// <summary>
+        /// A weapon left an active hand outside a set switch. One frame later, once the move has completed, it provokes as
+        /// sheathing only if it was put away into the party inventory; a dropped or vanished item provokes nothing.
+        /// </summary>
+        internal static void ProvokeIfPutAway(UnitEntityData unit, Kingmaker.Items.ItemEntity item)
+        {
+            if (unit == null || item == null || !WouldProvoke(unit)) return;
+            lock (Gate) PutAway.Add(new PutAwayCandidate { Unit = unit, Item = item, Frame = UnityEngine.Time.frameCount });
+        }
+
         /// <summary>Provokes for one handling action without waiting (fire-and-forget callers).</summary>
         internal static void Provoke(UnitEntityData unit, FirearmHandlingAction action)
         {
@@ -164,6 +177,21 @@ namespace KingmakerGunslinger.Reloading
 
         private static void Tick(UnityModManager.ModEntry entry, float delta)
         {
+            PutAwayCandidate[] settled;
+            lock (Gate)
+            {
+                int now = UnityEngine.Time.frameCount;
+                settled = PutAway.Where(c => now > c.Frame).ToArray();
+                foreach (PutAwayCandidate c in settled) PutAway.Remove(c);
+            }
+            foreach (PutAwayCandidate c in settled)
+            {
+                Game current = Game.Instance;
+                bool inInventory = current != null && current.Player != null && current.Player.Inventory != null &&
+                    current.Player.Inventory.Contains(c.Item);
+                if (inInventory) Provoke(c.Unit, FirearmHandlingAction.Holster);
+                Log("handling.put-away-checked", "item=" + c.Item.Blueprint.name + ";putAway=" + inInventory);
+            }
             var dispatch = new List<Entry>();
             lock (Gate)
             {

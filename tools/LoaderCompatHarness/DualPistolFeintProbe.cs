@@ -78,6 +78,10 @@ namespace KmgLoaderCompatHarness
             var data = new AbilityData(actor.Descriptor.Abilities.GetAbility(ability));
             row["distanceFeet"] = Math.Round(actor.DistanceTo(target) * FeetPerMeter, 1);
             row["canTarget"] = data.CanTarget(new TargetWrapper(target));
+            // A unit joining an ongoing combat can be held waiting for initiative; wait until it can act.
+            actor.CombatState.Cooldown.Initiative = 0f;
+            yield return Until("feint performer able to act", () => actor.CombatState.CanActInCombat, 10);
+            row["performerCanActInCombat"] = actor.CombatState.CanActInCombat;
             row["gritBefore"] = GritOf(actor);
             int checks = bluff.Checks.Count;
             actor.CombatState.Cooldown.StandardAction = 0f;
@@ -132,8 +136,7 @@ namespace KmgLoaderCompatHarness
                     UnitEntityData actor = FeintPerformer("FeintPerformer", from);
                     UnitEntityData target = kind == "animal"
                         ? NativeHostile(actor, from + dir * 4f, b => b.Type != null && (b.Type.name == "Boar" || b.Type.name == "Bear" || b.Type.name == "Dog" || b.Type.name == "Wolf"), row, "target")
-                        : NativeHostile(actor, from + dir * 4f, b => b.Type != null && (b.Type.name.IndexOf("Zombie", StringComparison.OrdinalIgnoreCase) >= 0 ||
-                            b.Type.name.IndexOf("Skeleton", StringComparison.OrdinalIgnoreCase) >= 0), row, "target");
+                        : NativeHostile(actor, from + dir * 4f, b => b.Type != null && b.Type.name.IndexOf("Zombie", StringComparison.OrdinalIgnoreCase) >= 0, row, "target");
                     row["unitTypesSeen"] = new JArray(ResourcesLibrary.GetBlueprints<BlueprintUnit>().Where(u => u != null && u.Type != null)
                         .Select(u => u.Type.name).Distinct().OrderBy(n => n).Take(40));
                     if (target != null)
@@ -171,9 +174,11 @@ namespace KmgLoaderCompatHarness
                     target.Descriptor.State.AddCondition(UnitCondition.CantMove);
                     Fight(actor, target);
                     yield return GameSeconds(0.4);
-                    var data = new AbilityData(actor.Descriptor.Abilities.GetAbility(ResourcesLibrary.TryGetBlueprint<BlueprintAbility>(GunTwirlingFeintAbility)));
-                    row["distanceFeet"] = Math.Round(actor.DistanceTo(target) * FeetPerMeter, 1);
-                    row["canTarget"] = data.CanTarget(new TargetWrapper(target));
+                    // Both units immobile: delivery happens from this distance or not at all.
+                    actor.Descriptor.State.AddCondition(UnitCondition.CantMove);
+                    row["edgeDistanceFeet"] = Math.Round((actor.DistanceTo(target) - actor.View.Corpulence - target.View.Corpulence) * FeetPerMeter, 1);
+                    foreach (object w in FeintAttempt(actor, target, bluff, row)) yield return w;
+                    actor.Descriptor.State.RemoveCondition(UnitCondition.CantMove);
                     ReleaseWitness(actor, target);
                 }
                 // Two performers feint one target before either attacks; each keeps its own effect.

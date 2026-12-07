@@ -361,6 +361,7 @@ namespace KmgLoaderCompatHarness
                     case "dualPistolLifecycle": routine = DualPistolLifecycle(); break;
                     case "dualPistolRegression": routine = DualPistolRegression(); break;
                     case "dualPistolRound2": routine = DualPistolRound2(); break;
+                    case "dualPistolRound4": routine = DualPistolRound4(); break;
                     case "dualPistolFeint": routine = DualPistolFeint(); break;
                     case "dualPistolRound3": routine = DualPistolRound3(); break;
                     case "dualPistolPerItem": routine = DualPistolPerItem(); break;
