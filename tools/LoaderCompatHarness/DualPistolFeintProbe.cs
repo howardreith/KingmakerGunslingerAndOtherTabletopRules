@@ -195,6 +195,46 @@ namespace KmgLoaderCompatHarness
                     RemoveWitness(second); spawned.Remove(second); observer.Units.Remove(second);
                     ReleaseWitness(first, target);
                 }
+                // Provider-owned feint feats (Call of the Wild), only when that provider is installed.
+                foreach (var provider in new[] { new { Name = "providerGreaterFeint", Guid = "7a5c5d9cfe254079816b9731186c8808" },
+                    new { Name = "providerImprovedFeint", Guid = "c83ab6231c1b43eb8edb05835aa7789b" },
+                    new { Name = "providerRangedFeint", Guid = "71abadf0e9824858ad2a5ca5728483a3" },
+                    new { Name = "noProviderFeatShotControl", Guid = "" } })
+                {
+                    var feat = string.IsNullOrEmpty(provider.Guid) ? null : ResourcesLibrary.TryGetBlueprint<BlueprintFeature>(provider.Guid);
+                    if (!string.IsNullOrEmpty(provider.Guid) && feat == null) { rows[provider.Name] = "provider absent"; continue; }
+                    var row = new JObject();
+                    rows[provider.Name] = row;
+                    UnitEntityData actor = FeintPerformer("FeintPerformer", from);
+                    UnitEntityData target = SpawnHostile(actor, from + dir * 4f);
+                    target.IsBrainActive = false;
+                    target.Descriptor.State.AddCondition(UnitCondition.CantMove);
+                    target.Descriptor.Stats.HitPoints.AddModifier(5000, (GameLogicComponent)null, ModifierDescriptor.None);
+                    if (feat != null) actor.Descriptor.Progression.Features.AddFeature(feat);
+                    Fight(actor, target);
+                    yield return GameSeconds(0.3);
+                    foreach (object w in FeintAttempt(actor, target, bluff, row)) yield return w;
+                    row["standardCooldownAfter"] = Math.Round(actor.CombatState.Cooldown.StandardAction, 2);
+                    row["moveCooldownAfter"] = Math.Round(actor.CombatState.Cooldown.MoveAction, 2);
+                    var greaterBuff = ResourcesLibrary.TryGetBlueprint<BlueprintBuff>("3cd99aa7f380453bbfe7f97e9db747d8");
+                    row["greaterFeintBuffOnTarget"] = greaterBuff != null && target.Descriptor.Buffs.RawFacts.Any(b => b.Blueprint == greaterBuff);
+                    if (provider.Name == "providerRangedFeint" || provider.Name == "noProviderFeatShotControl")
+                    {
+                        var feintBuff = ResourcesLibrary.TryGetBlueprint<BlueprintBuff>(GunTwirlingFeintTarget);
+                        ItemEntityWeapon pistol = actor.Body.PrimaryHand.MaybeWeapon;
+                        if (pistol != null) SetRounds(pistol, true);
+                        row["effectBeforeShot"] = target.Descriptor.Buffs.RawFacts.Count(b => b.Blueprint == feintBuff);
+                        actor.CombatState.Cooldown.StandardAction = 0f;
+                        var shot = new UnitAttack(target) { IsSingleAttack = true };
+                        shot.IgnoreCooldown(null);
+                        actor.Commands.Run(shot);
+                        double started = Now();
+                        yield return Until("feint shot", () => shot.IsFinished || Now() > started + 8, 30);
+                        yield return GameSeconds(0.4);
+                        row["effectAfterShot"] = target.Descriptor.Buffs.RawFacts.Count(b => b.Blueprint == feintBuff);
+                    }
+                    ReleaseWitness(actor, target);
+                }
                 // Last: the animal and mindless cases (an earlier run lost party combat after the animal case).
                 // A native animal and a native mindless undead.
                 foreach (var kind in new[] { "animal", "mindlessUndead" })
