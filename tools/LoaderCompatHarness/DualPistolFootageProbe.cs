@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using System.Reflection;
 using Kingmaker;
+using Kingmaker.PubSubSystem;
 using Kingmaker.Blueprints;
 using Kingmaker.Blueprints.Classes;
 using Kingmaker.Blueprints.Items.Weapons;
@@ -115,6 +116,15 @@ namespace KmgLoaderCompatHarness
                 foreach (object w in FootageClip("dual-full-moving-target", root, from, to, dual: true, closeUp: false, firearm: true, clips, movingTarget: true)) yield return w;
                 foreach (object w in FootageClip("dual-full-after-actor-move", root, from, to, dual: true, closeUp: false, firearm: true, clips, actorMovesFirst: true)) yield return w;
                 foreach (object w in FootageClip("off-hand-draw-then-dual-full", root, from, to, dual: true, closeUp: false, firearm: true, clips, drawOffHand: true)) yield return w;
+                // Round 4 additions: a refused shot, the two remaining distinct body rigs, and the inventory presentation.
+                foreach (object w in FootageClip("refused-shot-both-empty", root, from, to, dual: true, closeUp: false, firearm: true, clips, refused: true)) yield return w;
+                string female = RigGuidByName(clips, "femaleRig", "Valerie");
+                if (female != null)
+                    foreach (object w in FootageClip("female-rig-dual-full-closeup", root, from, to, dual: true, closeUp: true, firearm: true, clips, rigGuid: female)) yield return w;
+                string dwarf = RigGuidByName(clips, "dwarfRig", "Harrim");
+                if (dwarf != null)
+                    foreach (object w in FootageClip("dwarf-rig-dual-full-closeup", root, from, to, dual: true, closeUp: true, firearm: true, clips, rigGuid: dwarf)) yield return w;
+                foreach (object w in InventoryView(root, clips)) yield return w;
             }
             finally
             {
@@ -124,6 +134,91 @@ namespace KmgLoaderCompatHarness
 
         private const string SmallRigUnitGuid = "77c11edb92ce0fd408ad96b40fd27121"; // native Linzi companion (small body)
         private const string TheLastWordGuid = "0d31f794ba294c1e834af44f918f6721";
+
+        /// <summary>The native companion unit whose name contains the given name (first by GUID), recorded; null if none.</summary>
+        private static string RigGuidByName(JObject clips, string key, string name)
+        {
+            BlueprintUnit unit = ResourcesLibrary.GetBlueprints<BlueprintUnit>()
+                .Where(b => b != null && b.name.IndexOf(name, StringComparison.OrdinalIgnoreCase) >= 0 &&
+                    b.name.IndexOf("Companion", StringComparison.OrdinalIgnoreCase) >= 0)
+                .OrderBy(b => b.AssetGuid, StringComparer.Ordinal).FirstOrDefault();
+            clips[key] = unit == null ? null : new JObject { ["blueprint"] = unit.name, ["guid"] = unit.AssetGuid, ["gender"] = unit.Gender.ToString(),
+                ["race"] = unit.Race == null ? null : unit.Race.name };
+            return unit == null ? null : unit.AssetGuid;
+        }
+
+        /// <summary>
+        /// The inventory presentation: the fixture main character holding two early pistols (Duelist's Rebuttal in the off
+        /// hand), out of combat, in the native inventory window; full-screen stills (UI included) and the doll's hand slots.
+        /// </summary>
+        private IEnumerable<object> InventoryView(string root, JObject clips)
+        {
+            var row = new JObject();
+            clips["inventory-view"] = row;
+            row["fixture"] = "the fixture main character, out of combat, holding an early pistol and Duelist's Rebuttal; the native inventory window " +
+                "(IServiceWindowUIHandler.HandleOpenInventory) is opened and three full-screen stills are captured (ScreenCapture, UI included)";
+            UnitEntityData main = Game.Instance.Player.MainCharacter.Value;
+            ItemEntity priorPrimary = main.Body.PrimaryHand.MaybeItem, priorSecondary = main.Body.SecondaryHand.MaybeItem;
+            var primary = new ItemEntityWeapon(Firearm("Pistol"));
+            var secondary = new ItemEntityWeapon(ResourcesLibrary.TryGetBlueprint<BlueprintItemWeapon>(DuelistsRebuttalGuid));
+            string directory = Path.Combine(root, "inventory-view");
+            Directory.CreateDirectory(directory);
+            try
+            {
+                if (main.Body.SecondaryHand.HasItem) main.Body.SecondaryHand.RemoveItem(false);
+                if (main.Body.PrimaryHand.HasItem) main.Body.PrimaryHand.RemoveItem(false);
+                main.Body.PrimaryHand.InsertItem(primary);
+                main.Body.SecondaryHand.InsertItem(secondary);
+                main.View.HandsEquipment.UpdateAll();
+                SetRounds(primary, true);
+                SetRounds(secondary, true);
+                Game.Instance.UI.SelectionManager.SelectUnit(main.View, true, false, false);
+                yield return GameSeconds(0.5);
+                EventBus.RaiseEvent<IServiceWindowUIHandler>(h => h.HandleOpenInventory());
+                Kingmaker.UI.ServiceWindow.Inventory inventory = null;
+                float opened = Time.realtimeSinceStartup;
+                yield return Until("inventory window", () =>
+                {
+                    inventory = UnityEngine.Object.FindObjectOfType<Kingmaker.UI.ServiceWindow.Inventory>();
+                    return (inventory != null && inventory.IsShow && Time.realtimeSinceStartup > opened + 1.0f) || Time.realtimeSinceStartup > opened + 15f;
+                }, 20);
+                row["inventoryShown"] = inventory != null && inventory.IsShow;
+                if (inventory != null)
+                {
+                    var slots = inventory.Doll.GetSlotList();
+                    var mainSlot = slots.FirstOrDefault(x => x != null && ReferenceEquals(x.Slot, main.Body.PrimaryHand));
+                    var offSlot = slots.FirstOrDefault(x => x != null && ReferenceEquals(x.Slot, main.Body.SecondaryHand));
+                    row["dollMainHandItem"] = mainSlot == null || mainSlot.Item == null ? null : mainSlot.Item.Blueprint.name;
+                    row["dollOffHandItem"] = offSlot == null || offSlot.Item == null ? null : offSlot.Item.Blueprint.name;
+                }
+                var stills = new JArray();
+                for (int shot = 0; shot < 3; shot++)
+                {
+                    string path = Path.Combine(directory, "inventory-" + shot + ".png");
+                    ScreenCapture.CaptureScreenshot(path);
+                    stills.Add(Path.GetFileName(path));
+                    for (int i = 0; i < 20; i++) yield return null;
+                }
+                row["stills"] = stills;
+                row["directory"] = directory;
+            }
+            finally
+            {
+                try
+                {
+                    var tabs = Game.Instance.UI.ServiceWindow == null ? null : Game.Instance.UI.ServiceWindow.WindowTabs;
+                    if (tabs != null && tabs.IsShow) tabs.ToggleShow();
+                }
+                catch (Exception exception) { row["closeFault"] = exception.GetType().Name; }
+                if (ReferenceEquals(main.Body.SecondaryHand.MaybeItem, secondary)) main.Body.SecondaryHand.RemoveItem(false);
+                if (ReferenceEquals(main.Body.PrimaryHand.MaybeItem, primary)) main.Body.PrimaryHand.RemoveItem(false);
+                if (priorPrimary != null && priorPrimary.Collection != null && !main.Body.PrimaryHand.HasItem) main.Body.PrimaryHand.InsertItem(priorPrimary);
+                if (priorSecondary != null && priorSecondary.Collection != null && !main.Body.SecondaryHand.HasItem) main.Body.SecondaryHand.InsertItem(priorSecondary);
+                if (primary.Collection != null) primary.Collection.Remove(primary);
+                if (secondary.Collection != null) secondary.Collection.Remove(secondary);
+                main.View.HandsEquipment.UpdateAll();
+            }
+        }
 
         /// <summary>A disposable copy of a native companion unit (its body rig), levelled as a Gunslinger like the default witness.</summary>
         private UnitEntityData RigGunslinger(string label, Vector3 position, string unitGuid)
@@ -147,7 +242,7 @@ namespace KmgLoaderCompatHarness
 
         private IEnumerable<object> FootageClip(string name, string root, Vector3 from, Vector3 to, bool dual, bool closeUp, bool firearm, JObject clips,
             string rigGuid = null, string primaryGuid = null, bool miss = false, float targetTurnDegrees = 0f, bool movingTarget = false,
-            bool actorMovesFirst = false, bool drawOffHand = false)
+            bool actorMovesFirst = false, bool drawOffHand = false, bool refused = false)
         {
             Game.Instance.IsPaused = true;
             var row = new JObject();
@@ -188,8 +283,11 @@ namespace KmgLoaderCompatHarness
             }
             actor.View.HandsEquipment.UpdateAll();
             actor.View.HandsEquipment.ForceSwitch(true);
-            if (firearm) SetRounds(primary, true);
-            if (secondary != null && !drawOffHand) SetRounds(secondary, true);
+            if (firearm) SetRounds(primary, !refused);
+            if (secondary != null && !drawOffHand) SetRounds(secondary, !refused);
+            // A refused shot: both pistols empty and no ammunition to reload with (the order is refused, nothing fires).
+            AmmunitionScope refusedAmmunition = refused ? new AmmunitionScope() : null;
+            if (refusedAmmunition != null) { refusedAmmunition.Exactly(0, 0, 0); row["fixture"] = "refused: both pistols empty, no ammunition"; }
             row["primary"] = primary.Blueprint.name;
             row["secondary"] = secondary == null ? null : secondary.Blueprint.name;
             row["primaryStyle"] = primary.GetAnimationStyle().ToString();
@@ -241,7 +339,7 @@ namespace KmgLoaderCompatHarness
                     row["offHandDrawn"] = ReferenceEquals(actor.Body.SecondaryHand.MaybeItem, secondary);
                     row["secondaryStyle"] = secondary.GetAnimationStyle().ToString();
                 }
-                if (firearm) QueueNatural(miss ? 2 : 19);
+                if (firearm && !refused) QueueNatural(miss ? 2 : 19);
                 actor.CombatState.Cooldown.StandardAction = 0f;
                 actor.CombatState.Cooldown.MoveAction = 0f;
                 var command = new UnitAttack(target) { IsSingleAttack = !dual };
@@ -302,6 +400,7 @@ namespace KmgLoaderCompatHarness
                 recorder?.Dispose();
                 trace?.Dispose();
                 restoreCamera?.Invoke();
+                refusedAmmunition?.Dispose();
             }
             ReleaseWitness(actor, target);
         }

@@ -217,6 +217,7 @@ namespace KmgLoaderCompatHarness
             var stunned = (BlueprintBuff)Member(Deed("StunningShot"), "Stunned");
             ItemEntityWeapon primary = main.Body.PrimaryHand.MaybeWeapon, secondary = main.Body.SecondaryHand.MaybeWeapon;
             Record["afterLoad"] = ArmedState(main, marker, primary, secondary);
+            Record["pistolsAfterLoad"] = Pair(primary, secondary);
             Record["toggleOnAfterLoad"] = SelectionToggle(main) != null && SelectionToggle(main).IsOn;
             if (OnUnit(main, marker) == null) yield break;
             FindProjectileLane(out Vector3 from, out Vector3 to);
@@ -230,8 +231,20 @@ namespace KmgLoaderCompatHarness
             try
             {
                 Fight(main, target);
+                // The shot waits until the character can act in combat (the earlier run shot at once and made no roll).
+                yield return Until("able to act in combat", () => main.CombatState.CanActInCombat, 10);
+                yield return GameSeconds(0.5);
                 var first = new JObject();
                 Record["mainHandShotFirst"] = first;
+                first["canActInCombat"] = main.CombatState.CanActInCombat;
+                first["pistolsBefore"] = Pair(primary, secondary);
+                first["before"] = ArmedState(main, marker, primary, secondary);
+                // A native single attack uses the main hand when that pistol can fire. If the main pistol came back from the
+                // load without its round, that is recorded and its round is set (labeled) so the main-hand shot is made.
+                JToken primaryRounds = first["pistolsBefore"]["primary"] == null ? null : first["pistolsBefore"]["primary"]["loadedRounds"];
+                bool setRound = primaryRounds == null || primaryRounds.Type != JTokenType.Integer || (int)primaryRounds == 0;
+                first["primaryRoundSetForShot"] = setRound;
+                if (setRound) SetRounds(primary, true);
                 foreach (object w in SingleShot(main, target, first)) yield return w;
                 first["after"] = ArmedState(main, marker, primary, secondary);
                 first["targetStunned"] = target.Descriptor.Buffs.RawFacts.Any(b => b.Blueprint == stunned);

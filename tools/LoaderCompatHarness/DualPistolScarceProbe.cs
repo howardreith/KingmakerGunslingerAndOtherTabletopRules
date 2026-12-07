@@ -36,7 +36,8 @@ namespace KmgLoaderCompatHarness
                 foreach (object w in Round2Step("unspentCartridge", rows, () => UnspentCartridgeCase(from, to, rows, false))) yield return w;
                 foreach (object w in Round2Step("fourShotControl", rows, () => UnspentCartridgeCase(from, to, rows, true))) yield return w;
                 foreach (int grit in new[] { 0, 1 })
-                    foreach (object w in Round2Step("singleShotGrit" + grit, rows, () => SingleShotGritCase(from, to, rows, grit))) yield return w;
+                    foreach (object w in Round2Step("singleShotGrit" + grit, rows, () => SingleShotGritCase(from, to, rows, grit, false))) yield return w;
+                foreach (object w in Round2Step("singleShotGrit0-offHandLoaded", rows, () => SingleShotGritCase(from, to, rows, 0, true))) yield return w;
                 foreach (object w in Round2Step("lightningOnRegainedGrit", rows, () => LightningRegainedCase(from, to, rows))) yield return w;
             }
             finally
@@ -189,11 +190,12 @@ namespace KmgLoaderCompatHarness
             AutoUseReload(actor);
         }
 
-        private IEnumerable<object> SingleShotGritCase(Vector3 from, Vector3 to, JObject rows, int grit)
+        private IEnumerable<object> SingleShotGritCase(Vector3 from, Vector3 to, JObject rows, int grit, bool offHandLoaded)
         {
             var row = new JObject();
-            rows["singleShot-grit" + grit] = row;
-            row["fixture"] = "synthetic level-1 Gunslinger, two empty pistols, Lightning Reload granted and its only route (paper mode, no Rapid Reload), Gun Twirling and Quick Draw, auto-use; grit set to exactly " + grit + "; one single attack";
+            rows["singleShot-grit" + grit + (offHandLoaded ? "-offHandLoaded" : "")] = row;
+            row["fixture"] = "synthetic level-1 Gunslinger, " + (offHandLoaded ? "an empty main pistol and a loaded off-hand pistol" : "two empty pistols") +
+                ", Lightning Reload granted and its only route (paper mode, no Rapid Reload), Gun Twirling and Quick Draw, auto-use; grit set to exactly " + grit + "; one single attack";
             Game.Instance.IsPaused = true;
             UnitEntityData actor = DualWitness("SingleGritWitness", from, to, out UnitEntityData target,
                 out ItemEntityWeapon primary, out ItemEntityWeapon secondary);
@@ -204,7 +206,7 @@ namespace KmgLoaderCompatHarness
                 LightningOnly(actor);
                 ammunition.Exactly(0, 0, 4);
                 SetRounds(primary, false);
-                SetRounds(secondary, false);
+                SetRounds(secondary, offHandLoaded);
                 var pool = Blueprint<BlueprintAbilityResource>("grit");
                 actor.Descriptor.Resources.Spend(pool, actor.Descriptor.Resources.GetResourceAmount(pool));
                 if (grit > 0) actor.Descriptor.Resources.Restore(pool, grit);
