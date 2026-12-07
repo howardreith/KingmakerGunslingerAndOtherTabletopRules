@@ -48,6 +48,16 @@ namespace KmgLoaderCompatHarness
             }
         }
 
+        private static JObject Engagement(UnitEntityData unit, UnitEntityData foe)
+        {
+            return new JObject
+            {
+                ["inCombat"] = unit.IsInCombat, ["engaged"] = unit.CombatState.IsEngaged,
+                ["engagedBy"] = unit.CombatState.EngagedBy.Count, ["engagedByFoe"] = unit.CombatState.EngagedBy.Contains(foe),
+                ["paused"] = Game.Instance.IsPaused, ["mode"] = Game.Instance.CurrentMode.ToString()
+            };
+        }
+
         // ---- R3-F6: a fresh desktop click after a misfire ----
 
         private IEnumerable<object> ClickAfterMisfireCase(Vector3 from, Vector3 to, JObject rows)
@@ -174,6 +184,7 @@ namespace KmgLoaderCompatHarness
                 Game.Instance.UI.SelectionManager.SelectUnit(main.View, true, false, false);
                 yield return GameSeconds(0.6);
                 row["foeBefore"] = FoeBudget(foe);
+                row["engagementBefore"] = Engagement(main, foe);
                 if (mode == "inventory-double-click")
                 {
                     EventBus.RaiseEvent<IServiceWindowUIHandler>(h => h.HandleOpenInventory());
@@ -191,14 +202,20 @@ namespace KmgLoaderCompatHarness
                     row["dollHandSlotItem"] = handSlot == null || handSlot.Item == null ? null : handSlot.Item.Blueprint.name;
                     if (handSlot != null)
                     {
+                        row["engagementAtDoubleClick"] = Engagement(main, foe);
                         MethodInfo doubleClick = typeof(Kingmaker.UI.ServiceWindow.ItemSlot).GetMethod("OnDoubleClick", Any);
                         doubleClick.Invoke(handSlot, null);
                     }
+                    // The inventory window pauses game time; it is closed before the reactions are observed.
+                    var tabs = Game.Instance.UI.ServiceWindow == null ? null : Game.Instance.UI.ServiceWindow.WindowTabs;
+                    if (tabs != null && tabs.IsShow) tabs.ToggleShow();
+                    row["inventoryClosed"] = tabs == null || !tabs.IsShow;
                 }
                 else
                 {
                     main.Body.PrimaryHand.RemoveItem(false);
                 }
+                row["engagementAfter"] = Engagement(main, foe);
                 row["swordInHand"] = ReferenceEquals(main.Body.PrimaryHand.MaybeItem, sword);
                 row["swordInPartyInventory"] = sword.HoldingSlot == null && sword.Collection == Game.Instance.Player.Inventory;
                 yield return GameSeconds(3.0);

@@ -424,6 +424,14 @@ namespace KmgLoaderCompatHarness
             row["plan"] = new JObject { ["origin"] = plan.Origin, ["destination"] = plan.Destination, ["enterPoint"] = plan.EnterPoint, ["route"] = plan.Route };
             yield return Until("the destination to load", () => !LoadingProcess.Instance.IsLoadingInProcess && game.CurrentlyLoadedArea != null, 210);
             for (int frame = 0; frame < 30; frame++) yield return null;
+            // An entry cutscene is left to play out on its own (Kingmaker has no player skip); nothing drives it. A dialog
+            // that needs input, or a cutscene still running at the bound, is reported.
+            row["modeOnLoad"] = game.CurrentMode.ToString();
+            float cutsceneStart = Time.realtimeSinceStartup;
+            yield return Until("an entry cutscene to end by itself", () =>
+                game.CurrentMode != Kingmaker.GameModes.GameModeType.Cutscene || Time.realtimeSinceStartup > cutsceneStart + 150f, 160);
+            row["cutsceneSeconds"] = Math.Round(Time.realtimeSinceStartup - cutsceneStart, 1);
+            for (int frame = 0; frame < 30; frame++) yield return null;
             UnitEntityData main = game.Player.MainCharacter.Value;
             try
             {

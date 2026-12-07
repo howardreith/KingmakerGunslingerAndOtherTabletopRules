@@ -51,24 +51,42 @@ namespace KmgLoaderCompatHarness
         /// <summary>A disposable hostile copy of the first native unit matching the predicate (its creature type and stats kept).</summary>
         private UnitEntityData NativeHostile(UnitEntityData enemyOf, Vector3 position, Func<BlueprintUnit, bool> match, JObject row, string key)
         {
-            BlueprintUnit source = ResourcesLibrary.GetBlueprints<BlueprintUnit>().OrderBy(b => b.AssetGuid, StringComparer.Ordinal).FirstOrDefault(b => b != null && match(b));
-            row[key + "Blueprint"] = source == null ? null : source.name;
-            if (source == null) return null;
-            UnitEntityData reference = SpawnHostile(enemyOf, position + Vector3.right * 30f);
-            BlueprintUnit clone = UnityEngine.Object.Instantiate(source);
-            clone.name = "KmgLoaderCompat_Native_" + (++unitIndex);
-            clone.Faction = reference.Blueprint.Faction;
-            clones.Add(clone);
-            UnitEntityData unit = Game.Instance.EntityCreator.SpawnUnit(clone, position, Quaternion.identity, Game.Instance.State.LoadedAreaState.MainState);
-            RemoveWitness(reference); spawned.Remove(reference); observer.Units.Remove(reference);
-            if (unit == null) return null;
-            spawned.Add(unit);
-            unit.Descriptor.State.Immortality.Retain();
-            if (!unit.Descriptor.IsTurnedOn) unit.Descriptor.TurnOn();
-            unit.IsBrainActive = false;
-            row[key + "Intelligence"] = unit.Descriptor.Stats.Intelligence.ModifiedValue;
-            row[key + "Type"] = unit.Blueprint.Type == null ? null : unit.Blueprint.Type.name;
-            return unit;
+            // The first matching native unit whose disposable copy actually joins the game state (some native units spawn
+            // detached, and the engine interrupts every command aimed at a unit outside the state).
+            BlueprintUnit[] sources = ResourcesLibrary.GetBlueprints<BlueprintUnit>().Where(b => b != null && match(b))
+                .OrderBy(b => b.AssetGuid, StringComparer.Ordinal).Take(8).ToArray();
+            var tried = new JArray();
+            row[key + "CandidatesTried"] = tried;
+            foreach (BlueprintUnit source in sources)
+            {
+                UnitEntityData reference = SpawnHostile(enemyOf, position + Vector3.right * 30f);
+                BlueprintUnit clone = UnityEngine.Object.Instantiate(source);
+                clone.name = "KmgLoaderCompat_Native_" + (++unitIndex);
+                clone.Faction = reference.Blueprint.Faction;
+                clones.Add(clone);
+                UnitEntityData unit = null;
+                try { unit = Game.Instance.EntityCreator.SpawnUnit(clone, position, Quaternion.identity, Game.Instance.State.LoadedAreaState.MainState); }
+                catch (Exception exception) { tried.Add(source.name + ":throws " + exception.GetType().Name); }
+                RemoveWitness(reference); spawned.Remove(reference); observer.Units.Remove(reference);
+                if (unit == null) { tried.Add(source.name + ":null"); continue; }
+                if (!unit.Descriptor.IsTurnedOn) unit.Descriptor.TurnOn();
+                if (!unit.IsInState || !unit.IsInGame)
+                {
+                    tried.Add(source.name + ":inState=" + unit.IsInState + ";inGame=" + unit.IsInGame);
+                    unit.Dispose();
+                    continue;
+                }
+                tried.Add(source.name + ":used");
+                row[key + "Blueprint"] = source.name;
+                spawned.Add(unit);
+                unit.Descriptor.State.Immortality.Retain();
+                unit.IsBrainActive = false;
+                row[key + "Intelligence"] = unit.Descriptor.Stats.Intelligence.ModifiedValue;
+                row[key + "Type"] = unit.Blueprint.Type == null ? null : unit.Blueprint.Type.name;
+                return unit;
+            }
+            row[key + "Blueprint"] = null;
+            return null;
         }
 
         private IEnumerable<object> FeintAttempt(UnitEntityData actor, UnitEntityData target, BluffObserver bluff, JObject row)

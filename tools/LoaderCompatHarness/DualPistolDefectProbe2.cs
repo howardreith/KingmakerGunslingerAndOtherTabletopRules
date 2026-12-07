@@ -75,8 +75,7 @@ namespace KmgLoaderCompatHarness
                     foreach (object w in Round2Step("paperToggle", rows, () => PaperToggleCase(from, rows, mode))) yield return w;
                 foreach (bool limb in new[] { true, false })
                     foreach (object w in Round2Step("otherLimb", rows, () => OtherLimbCase(from, to, rows, limb))) yield return w;
-                // Last: ends combat for every unit (repair is refused in combat).
-                foreach (object w in Round2Step("overhaulAlias", rows, () => OverhaulAliasCase(from, to, rows))) yield return w;
+                // The Overhaul alias runs in its own never-in-combat session (dualPistolOverhaulAlias).
             }
             finally
             {
@@ -110,9 +109,12 @@ namespace KmgLoaderCompatHarness
                 // Loaded off hand, empty main hand: constructed with the off hand selected, then the toggle switches.
                 SetRounds(primary, false);
                 SetRounds(secondary, true);
+                // The toggle's selection takes effect on the next ticks: each switch is given 0.3 game seconds.
                 SelectionToggle(actor).IsOn = true;
+                yield return GameSeconds(0.3);
                 var first = new UnitUseAbility(slot, new TargetWrapper(actor));
                 SelectionToggle(actor).IsOn = false;
+                yield return GameSeconds(0.3);
                 var single = new JObject();
                 row["toggleSwitchedAfterConstruct"] = single;
                 single["commandOwnsAbilityData"] = !ReferenceEquals(first.Spell, slot);
@@ -136,8 +138,10 @@ namespace KmgLoaderCompatHarness
                 SetRounds(primary, true);
                 SetRounds(secondary, true);
                 SelectionToggle(actor).IsOn = true;
+                yield return GameSeconds(0.3);
                 var offOrder = new UnitUseAbility(slot, new TargetWrapper(actor));
                 SelectionToggle(actor).IsOn = false;
+                yield return GameSeconds(0.3);
                 var mainOrder = new UnitUseAbility(slot, new TargetWrapper(actor));
                 var two = new JObject();
                 row["twoOrdersOneSlot"] = two;

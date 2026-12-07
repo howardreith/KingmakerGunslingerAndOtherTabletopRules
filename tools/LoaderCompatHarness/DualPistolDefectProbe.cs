@@ -95,6 +95,24 @@ namespace KmgLoaderCompatHarness
             };
         }
 
+        private static bool _dispatchHeld;
+        private static HarmonyInstance _holdHarmony;
+        private static MethodInfo _dispatchTick;
+
+        private static bool HoldDispatchPrefix() { return !_dispatchHeld; }
+
+        /// <summary>Induced delay: while held, the product's reaction-dispatch tick does not run.</summary>
+        private static void HoldDispatch(bool hold)
+        {
+            if (_dispatchTick == null)
+            {
+                _dispatchTick = Product(ProvocationType).GetMethod("Tick", Any);
+                _holdHarmony = HarmonyInstance.Create("kmg.loadercompat.defects.hold");
+                _holdHarmony.Patch(_dispatchTick, new HarmonyMethod(typeof(DeedLifecycleProbe).GetMethod("HoldDispatchPrefix", Any)), null, null);
+            }
+            _dispatchHeld = hold;
+        }
+
         private static bool RunningOpportunity(UnitEntityData unit)
         {
             return unit.Commands.Raw.Any(command => command is UnitAttackOfOpportunity && !command.IsFinished);
@@ -125,18 +143,19 @@ namespace KmgLoaderCompatHarness
         // ---- R1-F6: the foe's budget ends while the reservation waits; and a reaction that never resolves ----
 
         /// <summary>
-        /// A Combat Reflexes foe spends one attack of opportunity natively on a bystander (the engine opens its real-time
-        /// cooldown window). The actor then reloads (a provoking early pistol), reserving one reaction against the foe's
-        /// current budget. The harness keeps the foe occupied with attack-of-opportunity commands against the bystander
-        /// (commands only; they spend nothing) so the reservation cannot be offered: until the engine's own window close
-        /// refills the budget (decline case), or past the product's safety bound (timeout case).
+        /// Decline case: a Combat Reflexes foe spends one attack of opportunity natively on a bystander (the engine opens its
+        /// real-time cooldown window); the actor then reloads (a provoking early pistol), reserving one reaction against the
+        /// foe's current budget. The product's reaction dispatch is held by an induced harness prefix until the engine's own
+        /// cooldown controller refills the foe's budget, then released. Timeout case: no spend (the foe's full budget never
+        /// ends), and the dispatch is held past the product's 30-second safety bound.
         /// </summary>
         private IEnumerable<object> BudgetWindowCase(Vector3 from, JObject rows, bool timeout)
         {
             var row = new JObject();
             rows[timeout ? "reactionTimeout" : "budgetWindow"] = row;
-            row["fixture"] = "Combat Reflexes foe; one native attack of opportunity spent on an immortal bystander (UnitCombatState.AttackOfOpportunity), opening the engine's cooldown window; the actor's Reload Firearm then provokes; the harness keeps the foe's command slot occupied with UnitAttackOfOpportunity commands against the bystander (no budget spent) " +
-                (timeout ? "for 34 game seconds, past the 30-second safety bound" : "until the engine's cooldown controller refills the budget, then 1 more game second");
+            row["fixture"] = timeout
+                ? "Combat Reflexes foe with its full budget (no spend, so the engine never refills it); the actor's Reload Firearm provokes; an induced delay: a harness Harmony prefix skips the product's reaction-dispatch tick (FirearmHandlingProvocation.Tick) for 34 game seconds, past the product's 30-second safety bound, then lets it run"
+                : "Combat Reflexes foe; one native attack of opportunity spent on an immortal bystander (UnitCombatState.AttackOfOpportunity) opens the engine's cooldown window; the actor's Reload Firearm then provokes (one reservation against that budget); an induced delay: a harness Harmony prefix skips the product's reaction-dispatch tick (FirearmHandlingProvocation.Tick) until the engine's own cooldown controller refills the foe's budget, then 1 game second more, then lets it run";
             Game.Instance.IsPaused = true;
             UnitEntityData actor = Gunslinger(timeout ? "TimeoutWitness" : "WindowWitness", from, 1, 20);
             actor.IsBrainActive = false;
@@ -161,30 +180,28 @@ namespace KmgLoaderCompatHarness
                 if (!foe.Memory.Contains(bystander)) foe.Memory.Add(bystander);
                 yield return GameSeconds(0.5);
                 row["foeBeforeSpend"] = FoeBudget(foe);
-                bool spent = foe.CombatState.AttackOfOpportunity(bystander);
-                row["nativeSpendOnBystander"] = spent;
-                row["foeAfterSpend"] = FoeBudget(foe);
-                yield return GameSeconds(0.3);
+                if (!timeout)
+                {
+                    bool spent = foe.CombatState.AttackOfOpportunity(bystander);
+                    row["nativeSpendOnBystander"] = spent;
+                    row["foeAfterSpend"] = FoeBudget(foe);
+                    yield return GameSeconds(0.3);
+                }
                 // The actor reloads: one reservation against the foe's current budget.
                 actor.CombatState.Cooldown.StandardAction = 0f;
                 actor.CombatState.Cooldown.MoveAction = 0f;
                 int generationAtReload = BudgetGeneration(foe);
                 row["generationAtReload"] = generationAtReload;
+                HoldDispatch(true);
                 UnitUseAbility use = Use(actor, (BlueprintAbility)ProductStatic(Bootstrap, "ReloadTestMusketAbility"), actor, row);
                 double started = Now();
                 bool refilledSeen = false;
                 double refilledAt = 0;
-                var occupied = new JArray();
                 double holdUntil = timeout ? started + 34.0 : double.MaxValue;
                 float realDeadline = Time.realtimeSinceStartup + 120f;
                 while (true)
                 {
                     if (Game.Instance.IsPaused) Game.Instance.IsPaused = false;
-                    if (!RunningOpportunity(foe))
-                    {
-                        foe.Commands.Run(new UnitAttackOfOpportunity(bystander));
-                        occupied.Add(Math.Round(Now() - started, 2));
-                    }
                     if (!refilledSeen && BudgetGeneration(foe) != generationAtReload)
                     {
                         refilledSeen = true;
@@ -196,8 +213,10 @@ namespace KmgLoaderCompatHarness
                     if (Now() >= holdUntil || Now() > started + 40.0 || Time.realtimeSinceStartup > realDeadline) break;
                     yield return null;
                 }
-                row["occupiedWithCommandsAt"] = occupied.Count;
+                row["dispatchHeldGameSeconds"] = Math.Round(Now() - started, 2);
+                row["reactionsWhileHeld"] = onActor.Count;
                 row["foeWhenReleased"] = FoeBudget(foe);
+                HoldDispatch(false);
                 yield return Until("reload command", () => (use.IsFinished && (use.ExecutionProcess == null || use.ExecutionProcess.IsEnded)) || Now() > started + 60.0, 60);
                 yield return GameSeconds(1.0);
                 row["result"] = Used(use);
@@ -209,6 +228,7 @@ namespace KmgLoaderCompatHarness
             }
             finally
             {
+                HoldDispatch(false);
                 log.Dispose();
                 subscription.Dispose();
                 ammunition.Dispose();

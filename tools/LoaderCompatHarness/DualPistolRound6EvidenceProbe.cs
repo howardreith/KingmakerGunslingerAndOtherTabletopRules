@@ -270,6 +270,8 @@ namespace KmgLoaderCompatHarness
             AddFeat(actor, RapidReloadPistolChoice);
             PaperMode(actor, true);
             AutoUseReload(actor);
+            // A legal loading hand with two pistols (Gun Twirling's free holster, Quick Draw's free draw).
+            HandlingFeats(actor);
             var ammunition = new AmmunitionScope();
             try
             {
@@ -338,6 +340,8 @@ namespace KmgLoaderCompatHarness
             AddFeat(actor, RapidReloadPistolChoice);
             PaperMode(actor, true);
             AutoUseReload(actor);
+            // A legal loading hand with two pistols (Gun Twirling's free holster, Quick Draw's free draw).
+            HandlingFeats(actor);
             var ammunition = new AmmunitionScope();
             try
             {
@@ -637,17 +641,10 @@ namespace KmgLoaderCompatHarness
                 {
                     var row = new JObject { ["case"] = spec.Name };
                     turns.Add(row);
-                    Func<bool> ready = () => controller.CurrentTurn?.Unit == actor && !controller.WaitingForUI.Value &&
-                        (controller.CurrentTurn.Status == TurnController.TurnStatus.Preparing ||
-                         controller.CurrentTurn.Status == TurnController.TurnStatus.Acting);
-                    yield return Until("the actor's turn", () =>
-                    {
-                        TurnController current = controller.CurrentTurn;
-                        if (current != null && current.Unit != actor &&
-                            (current.Status == TurnController.TurnStatus.Acting || current.Status == TurnController.TurnStatus.Preparing))
-                            current.ForceToEnd(true);
-                        return ready();
-                    }, 40);
+                    // The same turn wait the mode-switch probe uses: other units' turns end through the turn controller's own
+                    // ForceToEnd; the actor's turn is never touched.
+                    Func<bool> ready = () => WitnessTurnReady(actor, controller);
+                    foreach (object w in WaitWitnessTurn(actor, controller, row, "turnsSeenWhileWaiting")) yield return w;
                     if (!ready()) { findings.Add("turn-move: the actor never got a usable turn for " + spec.Name); yield break; }
                     TurnController turn = controller.CurrentTurn;
                     yield return Until("the turn to be acting", () => turn.Status == TurnController.TurnStatus.Acting || controller.CurrentTurn != turn, 10);
@@ -737,6 +734,11 @@ namespace KmgLoaderCompatHarness
             double waitStart = Now();
             yield return Until("standard action available", () => actor.CombatState.Cooldown.StandardAction <= 0f, 30);
             row["waitedForStandardSeconds"] = Math.Round(Now() - waitStart, 2);
+            // Every buff on the target at the shot, with its caster, to attribute a flat-footed result.
+            row["targetBuffsAtShot"] = new JArray(target.Descriptor.Buffs.RawFacts.OfType<Buff>().Select(b => b.Blueprint.name +
+                "@" + (b.MaybeContext == null || b.MaybeContext.MaybeCaster == null ? "none" : ReferenceEquals(b.MaybeContext.MaybeCaster, actor) ? "shooter" : "other")));
+            row["targetConditionsAtShot"] = new JArray(Enum.GetValues(typeof(UnitCondition)).Cast<UnitCondition>()
+                .Where(c => target.Descriptor.State.HasCondition(c)).Select(c => c.ToString()));
             int before = observer.Shots.Count;
             var shot = new UnitAttack(target) { IsSingleAttack = true };
             actor.Commands.Run(shot);
