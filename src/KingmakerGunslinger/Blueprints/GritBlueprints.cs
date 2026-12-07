@@ -92,7 +92,11 @@ namespace KingmakerGunslinger.Blueprints
             var marker = ScriptableObject.CreateInstance<BlueprintFeature>();
             marker.name = "KMG_Gunslinger_Grit_Initialized";
             marker.Ranks = 1;
-            marker.IsClassFeature = false;
+            // A class feature, so the native respec (Player.RespecCompanion) does not carry it to the rebuilt
+            // character: it restores only features that are not class features and have no progression, class, race
+            // or item source. Carried over, it would stop a respecced character's new Gunslinger level 1 from making
+            // its initial grit fill.
+            marker.IsClassFeature = true;
             marker.HideInUI = true;
             marker.ComponentsArray = Array.Empty<BlueprintComponent>();
             return marker;
