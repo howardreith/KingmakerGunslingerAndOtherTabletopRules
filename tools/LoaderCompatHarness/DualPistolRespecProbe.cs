@@ -446,6 +446,11 @@ namespace KmgLoaderCompatHarness
                 using (new ChargeReader())
                 {
                     Fight(main, target);
+                    // The unit-level join is what puts the hands view into combat (UnitEntityData.JoinCombat notifies the view; the
+                    // combat-state join alone leaves equipment changes on the uncharged out-of-combat branch).
+                    main.JoinCombat();
+                    float joined = Time.realtimeSinceStartup;
+                    yield return Until("the hands view in combat", () => main.View.HandsEquipment.InCombat || Time.realtimeSinceStartup > joined + 5f, 10);
                     yield return GameSeconds(0.6);
                     rows["inCombat"] = main.IsInCombat;
                     rows["handsViewInCombat"] = main.View.HandsEquipment.InCombat;
