@@ -330,7 +330,8 @@ namespace KmgLoaderCompatHarness
                       "engine's non-scripted branch of AreaTransitionGroupCommand.ExecuteTransition itself: the IPartyLeaveAreaHandler leave " +
                       "event, then Game.LoadArea(exit enter point) with AutoSaveMode.None (no autosave written into the disposable profile)."
                     : "The party takes the exit through AreaTransitionGroupCommand.ExecuteTransition.") +
-                " The disposable hostile is disposed by probe cleanup in the frame the load starts (it is left behind in any case).";
+                " The disposable hostile is left behind for the engine's own area unload: the probe neither disposes it nor destroys its " +
+                "blueprint copy (a unit disposed by the probe is not what a player's transition leaves behind).";
             row["route"] = scripted ? "leave-event+LoadArea" : "ExecuteTransition";
             row["exit"] = new JObject
             {
@@ -418,6 +419,10 @@ namespace KmgLoaderCompatHarness
             else AreaTransitionGroupCommand.ExecuteTransition(chosen);
             row["loadingStarted"] = LoadingProcess.Instance.IsLoadingInProcess;
             row["commandFinishedAtLeave"] = plan.Command.IsFinished;
+            // Left to the engine: out of the step's cleanup lists, so it is neither disposed nor has its blueprint copy destroyed.
+            spawned.Remove(target);
+            observer.Units.Remove(target);
+            clones.Remove(target.Blueprint);
             row["plan"] = new JObject { ["origin"] = plan.Origin, ["destination"] = plan.Destination, ["enterPoint"] = plan.EnterPoint };
             if (!(bool)row["loadingStarted"]) findings.Add("area change: the engine did not start loading the destination");
         }
@@ -541,10 +546,36 @@ namespace KmgLoaderCompatHarness
                 ["partyInCombat"] = Game.Instance.Player.IsInCombat,
                 ["turnBased"] = CombatController.IsInTurnBasedCombat(),
                 ["ammunition"] = plan.Ammunition.Counts(),
-                ["paused"] = Game.Instance.IsPaused
+                ["paused"] = Game.Instance.IsPaused,
+                ["mainAwake"] = Game.Instance.State.AwakeUnits.Contains(main),
+                ["mainGettingUp"] = main.View != null && main.View.IsGetUp,
+                ["oldCommandRunning"] = plan.Command.IsRunning,
+                ["oldCommandStarted"] = plan.Command.IsStarted,
+                ["oldCommandExecutorIsMain"] = ReferenceEquals(plan.Command.Executor, main),
+                ["oldTarget"] = OldTargetState(plan.Command)
             };
             row[key] = state;
             yield break;
+        }
+
+        /// <summary>The old command's target as the native command tick reads it (each read guarded, its exception recorded).</summary>
+        private static JObject OldTargetState(UnitAttack command)
+        {
+            var state = new JObject();
+            Action<string, Func<JToken>> read = (name, value) =>
+            {
+                try { state[name] = value(); }
+                catch (Exception exception) { state[name] = "throws " + exception.GetType().Name; }
+            };
+            UnitEntityData target = command.TargetUnit;
+            state["present"] = target != null;
+            if (target == null) return state;
+            read("inState", () => target.IsInState);
+            read("viewPresent", () => target.View != null);
+            read("descriptorPresent", () => target.Descriptor != null);
+            read("dead", () => target.Descriptor.State.IsDead);
+            read("shouldBeInterrupted", () => command.ShouldBeInterrupted);
+            return state;
         }
     }
 }
