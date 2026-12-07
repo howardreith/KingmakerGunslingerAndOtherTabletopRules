@@ -8,6 +8,8 @@ using Kingmaker.Blueprints.Classes;
 using Kingmaker.EntitySystem.Entities;
 using Kingmaker.Items;
 using Kingmaker.UI.SettingsUI;
+using Kingmaker.UnitLogic;
+using Kingmaker.UnitLogic.Abilities.Blueprints;
 using Kingmaker.UnitLogic.Commands;
 using Newtonsoft.Json.Linq;
 using TurnBased.Controllers;
@@ -48,9 +50,11 @@ namespace KmgLoaderCompatHarness
                 SettingsRoot.Instance.EnableTurnBasedMode.CurrentValue = true;
                 controller.Activate();
 
-                for (int index = 0; index < 3; index++)
+                string[] caseNames = { "both-loaded-full", "off-hand-empty-full", "quick-draw-draw-then-stow",
+                    "quick-draw-manual-cycle-one-turn", "move-then-attack" };
+                for (int index = 0; index < caseNames.Length; index++)
                 {
-                    var row = new JObject { ["case"] = index == 0 ? "both-loaded-full" : index == 1 ? "off-hand-empty-full" : "quick-draw-draw-then-stow" };
+                    var row = new JObject { ["case"] = caseNames[index] };
                     turns.Add(row);
                     Func<bool> ready = () => controller.CurrentTurn?.Unit == actor && !controller.WaitingForUI.Value &&
                         (controller.CurrentTurn.Status == TurnController.TurnStatus.Preparing ||
@@ -97,6 +101,72 @@ namespace KmgLoaderCompatHarness
                             started = Now();
                             yield return Until("the reissued turn-based attack", () => command.IsFinished || Now() > started + 12d, 60);
                         }
+                        row["commandResult"] = command.Result.ToString();
+                        row["isFullAttack"] = command.IsFullAttack;
+                        row["plannedAttacks"] = new JArray(command.AllAttacks.Select(a => Hand(actor, a.Weapon)));
+                        row["attackRolls"] = observer.Shots.Count - rolls;
+                        row["after"] = States(turn);
+                    }
+                    else if (index == 3)
+                    {
+                        // One turn, ordinary controls only (no cooldown bypass): stow the off-hand pistol, reload the empty
+                        // main-hand pistol with Reload Firearm (paper + Rapid Reload: free), redraw (Quick Draw: free),
+                        // then a single attack with what the turn has left.
+                        if (!actor.Descriptor.HasFact(quickDraw)) actor.Descriptor.Progression.Features.AddFeature(quickDraw);
+                        AddFeat(actor, RapidReloadPistolChoice);
+                        PaperMode(actor, true);
+                        var ammunition = new AmmunitionScope();
+                        try
+                        {
+                            ammunition.Exactly(0, 0, 4);
+                            SetRounds(primary, false);
+                            SetRounds(secondary, true);
+                            row["start"] = States(turn);
+                            actor.Body.SecondaryHand.RemoveItem(false);
+                            game.Player.Inventory.Add(secondary);
+                            for (int f = 0; f < 10; f++) yield return null;
+                            row["afterStow"] = States(turn);
+                            var reload = actor.Descriptor.Abilities.GetAbility((BlueprintAbility)ProductStatic(Bootstrap, "ReloadTestMusketAbility"));
+                            var use = new UnitUseAbility(new Kingmaker.UnitLogic.Abilities.AbilityData(reload), new Kingmaker.Utility.TargetWrapper(actor));
+                            actor.Commands.Run(use);
+                            double t0 = Now();
+                            float r0 = Time.realtimeSinceStartup;
+                            yield return Until("manual reload", () => use.IsFinished || Time.realtimeSinceStartup > r0 + 10f, 60);
+                            row["reloadResult"] = use.Result.ToString();
+                            row["afterReload"] = States(turn);
+                            row["primaryAfterReload"] = Loaded(primary);
+                            game.Player.Inventory.Remove(secondary);
+                            actor.Body.SecondaryHand.InsertItem(secondary);
+                            for (int f = 0; f < 10; f++) yield return null;
+                            row["afterRedraw"] = States(turn);
+                            int rolls = observer.Shots.Count;
+                            var single = new UnitAttack(target) { IsSingleAttack = true };
+                            actor.Commands.Run(single);
+                            r0 = Time.realtimeSinceStartup;
+                            yield return Until("cycle attack", () => single.IsFinished || Time.realtimeSinceStartup > r0 + 10f, 60);
+                            row["attackResult"] = single.Result.ToString();
+                            row["attackRolls"] = observer.Shots.Count - rolls;
+                            row["afterAttack"] = States(turn);
+                            row["ammunitionAfter"] = ammunition.Counts();
+                        }
+                        finally { ammunition.Dispose(); }
+                    }
+                    else if (index == 4)
+                    {
+                        // A move, then the full-attack choice: the turn has only a standard action left.
+                        SetRounds(primary, true);
+                        SetRounds(secondary, true);
+                        row["start"] = States(turn);
+                        var move = new UnitMoveTo(actor.Position + (actor.Position - target.Position).normalized * 1.5f, 0.3f);
+                        actor.Commands.Run(move);
+                        float r0 = Time.realtimeSinceStartup;
+                        yield return Until("tb move", () => move.IsFinished || Time.realtimeSinceStartup > r0 + 8f, 60);
+                        row["afterMove"] = States(turn);
+                        int rolls = observer.Shots.Count;
+                        var command = new UnitAttack(target) { ForceFullAttack = true };
+                        actor.Commands.Run(command);
+                        r0 = Time.realtimeSinceStartup;
+                        yield return Until("tb attack after move", () => command.IsFinished || Time.realtimeSinceStartup > r0 + 12f, 60);
                         row["commandResult"] = command.Result.ToString();
                         row["isFullAttack"] = command.IsFullAttack;
                         row["plannedAttacks"] = new JArray(command.AllAttacks.Select(a => Hand(actor, a.Weapon)));
