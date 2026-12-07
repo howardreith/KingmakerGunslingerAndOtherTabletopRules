@@ -57,7 +57,7 @@ namespace KmgLoaderCompatHarness
             {
                 // Gunslinger route.
                 UnitEntityData unit = SpawnFriendly("RouteGunslinger", from);
-                SetStats(unit, 10, 19, 12, 13, 14, 10);
+                // No prewritten attributes: native chargen point buy sets them (recorded below).
                 var levels = new JArray();
                 Record["gunslingerRoute"] = levels;
                 var plan = new Dictionary<int, Pick[]>
@@ -81,6 +81,13 @@ namespace KmgLoaderCompatHarness
                 }
                 Record["gunslingerFacts"] = new JObject
                 {
+                    ["attributes"] = new JObject
+                    {
+                        ["str"] = unit.Descriptor.Stats.Strength.ModifiedValue, ["dex"] = unit.Descriptor.Stats.Dexterity.ModifiedValue,
+                        ["con"] = unit.Descriptor.Stats.Constitution.ModifiedValue, ["int"] = unit.Descriptor.Stats.Intelligence.ModifiedValue,
+                        ["wis"] = unit.Descriptor.Stats.Wisdom.ModifiedValue, ["cha"] = unit.Descriptor.Stats.Charisma.ModifiedValue,
+                        ["dexBase"] = unit.Descriptor.Stats.Dexterity.BaseValue
+                    },
                     ["gunslingerLevel"] = unit.Descriptor.Progression.GetClassLevel(gunslingerClass),
                     ["bab"] = unit.Descriptor.Stats.BaseAttackBonus.ModifiedValue,
                     ["gunTwirling"] = HasFeat(unit, GunTwirlingFeat), ["quickDraw"] = HasFeat(unit, FallbackQuickDraw) || HasFeat(unit, ProviderQuickDraw),
@@ -287,7 +294,7 @@ namespace KmgLoaderCompatHarness
             target.Descriptor.Stats.HitPoints.AddModifier(5000, (GameLogicComponent)null, ModifierDescriptor.None);
             actor.IsBrainActive = false;
             observer.Shooters.Add(actor);
-            row["fixture"] = "the normally built Gunslinger 8; target: hostile fixture with a hit-point buffer; no attack bonus added, no cooldown bypass";
+            row["fixture"] = "the normally built Gunslinger 8; target: hostile fixture with a hit-point buffer; no attack bonus added; attributes from native point buy; preparation reloads wait for the actor's own cooldown";
             ItemEntityWeapon primary = Equip(actor, Firearm("Pistol"));
             var secondary = new ItemEntityWeapon(Firearm("Pistol"));
             actor.Body.SecondaryHand.InsertItem(secondary);
@@ -327,10 +334,19 @@ namespace KmgLoaderCompatHarness
                     yield return GameSeconds(0.3);
                     var load = new JObject { ["offHandToggle"] = off };
                     loads.Add(load);
-                    UnitUseAbility use = Use(actor, reloadBlueprint, actor, load);
+                    // Normal action budget: wait for the actor's own cooldowns, no bypass.
+                    double ready = Now();
+                    yield return Until("reload cooldown", () => actor.CombatState.Cooldown.StandardAction <= 0f && actor.CombatState.Cooldown.MoveAction <= 0f || Now() > ready + 12, 30);
+                    load["cooldownBefore"] = new JObject { ["standard"] = actor.CombatState.Cooldown.StandardAction, ["move"] = actor.CombatState.Cooldown.MoveAction };
+                    Ability fact = actor.Descriptor.Abilities.GetAbility(reloadBlueprint);
+                    var reloadCommand = new UnitUseAbility(new AbilityData(fact), new Kingmaker.Utility.TargetWrapper(actor));
+                    load["commandType"] = reloadCommand.Type.ToString();
+                    actor.Commands.Run(reloadCommand);
+                    UnitUseAbility use = reloadCommand;
                     double t0 = Now();
                     yield return Until("built reload", () => (use.IsFinished && use.ExecutionProcess != null && use.ExecutionProcess.IsEnded) || Now() > t0 + 12, 30);
                     load["result"] = Used(use);
+                    load["cooldownAfter"] = new JObject { ["standard"] = actor.CombatState.Cooldown.StandardAction, ["move"] = actor.CombatState.Cooldown.MoveAction };
                     load["after"] = new JObject { ["primary"] = Loaded(primary), ["secondary"] = Loaded(secondary) };
                 }
                 if (offHand != null) offHand.IsOn = false;
@@ -345,6 +361,10 @@ namespace KmgLoaderCompatHarness
                 orders.GetMethod("Submit", Any).Invoke(null, new object[] { actor.Commands, command, invocation });
                 orders.GetMethod("CompleteInput", Any).Invoke(null, new[] { invocation });
                 orders.GetMethod("EndInput", Any).Invoke(null, new[] { invocation });
+                var bonusRule = Kingmaker.RuleSystem.Rulebook.Trigger(new Kingmaker.RuleSystem.Rules.RuleCalculateAttackBonusWithoutTarget(actor, primary, 0));
+                row["mainHandAttackBonusSources"] = new JArray(bonusRule.BonusSources.Select(b => (b.Source == null ? "?" : b.Source.Name) + ":" + b.Bonus));
+                row["mainHandAttackBonus"] = bonusRule.Result;
+                row["cooldownBeforeAttack"] = new JObject { ["standard"] = actor.CombatState.Cooldown.StandardAction, ["move"] = actor.CombatState.Cooldown.MoveAction };
                 row["orderSubmitted"] = actor.Commands.Raw.Contains(command) || actor.Commands.Queue.Contains(command) || command.IsFinished;
                 double started = Now();
                 yield return Until("the built gunslinger's player attack", () => command.IsFinished || Now() > started + 12d, 60);

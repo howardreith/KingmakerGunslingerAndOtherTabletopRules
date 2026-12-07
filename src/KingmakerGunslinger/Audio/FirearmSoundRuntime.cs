@@ -198,11 +198,35 @@ namespace KingmakerGunslinger.Audio
                     AcceptedBySource[source??"<none>"]=accepted+1;
                 }
             }
+            Remember(source, weapon, emitterName, id, fault);
             return Record(id!=0,kind,eventName,source,emitterName,id,fault);
         }
 
         private static readonly Dictionary<string,int> AcceptedBySource =
             new Dictionary<string,int>(StringComparer.Ordinal);
+
+        /// <summary>One discharge post, kept for diagnostics (bounded, newest last).</summary>
+        internal sealed class PostRecord
+        {
+            internal string Source, Item, Emitter, Fault, Utc;
+            internal uint PlayingId;
+            internal int Frame;
+        }
+        private static readonly List<PostRecord> RecentPostRecords = new List<PostRecord>();
+        private const int RecentPostLimit = 64;
+
+        /// <summary>The most recent discharge posts (accepted or not), oldest first.</summary>
+        internal static PostRecord[] RecentPosts { get { lock(Sync){return RecentPostRecords.ToArray();} } }
+
+        private static void Remember(string source, Kingmaker.Items.ItemEntityWeapon weapon, string emitter, uint id, string fault)
+        {
+            lock(Sync)
+            {
+                RecentPostRecords.Add(new PostRecord { Source=source, Item=weapon==null?null:weapon.Blueprint.name, Emitter=emitter,
+                    PlayingId=id, Fault=fault, Frame=UnityEngine.Time.frameCount, Utc=DateTime.UtcNow.ToString("o") });
+                if (RecentPostRecords.Count > RecentPostLimit) RecentPostRecords.RemoveAt(0);
+            }
+        }
 
         /// <summary>Discharge posts the sound engine accepted for this source.</summary>
         internal static int GetAcceptedDischargePosts(string source)

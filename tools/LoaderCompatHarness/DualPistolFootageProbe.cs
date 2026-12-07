@@ -38,6 +38,8 @@ namespace KmgLoaderCompatHarness
             private readonly MethodInfo encode;
             private readonly int priorCapture;
             internal int Frames { get; private set; }
+            /// <summary>Wall-clock UTC and engine frame of every captured frame, to align separately recorded audio.</summary>
+            internal readonly JArray FrameTimes = new JArray();
 
             internal FrameRecorder(Camera camera, string directory)
             {
@@ -69,7 +71,9 @@ namespace KmgLoaderCompatHarness
                     RenderTexture.active = active;
                 }
                 byte[] jpg = (byte[])encode.Invoke(null, new object[] { pixels, 90 });
-                File.WriteAllBytes(Path.Combine(directory, "frame-" + (Frames++).ToString("0000") + ".jpg"), jpg);
+                File.WriteAllBytes(Path.Combine(directory, "frame-" + Frames.ToString("0000") + ".jpg"), jpg);
+                FrameTimes.Add(new JObject { ["index"] = Frames, ["unityFrame"] = Time.frameCount, ["utc"] = DateTime.UtcNow.ToString("o") });
+                Frames++;
             }
 
             public void Dispose()
@@ -185,6 +189,7 @@ namespace KmgLoaderCompatHarness
                 recorder = new FrameRecorder(Camera.main, Path.Combine(root, name));
                 for (int i = 0; i < 15; i++) { recorder.Capture(); yield return null; }
                 int before = observer.Shots.Count;
+                int clipStartFrame = Time.frameCount;
                 if (firearm) QueueNatural(19);
                 actor.CombatState.Cooldown.StandardAction = 0f;
                 actor.CombatState.Cooldown.MoveAction = 0f;
@@ -207,6 +212,18 @@ namespace KmgLoaderCompatHarness
                 row["dischargePostsAccepted"] = accepted("ordinary-attack") - acceptedBefore;
                 row["lastDischargeEmitter"] = Convert.ToString(soundRuntime.GetProperty("LastEmitter", Any).GetValue(null, null));
                 row["lastDischargePlayingId"] = Convert.ToString(soundRuntime.GetProperty("LastPlayingId", Any).GetValue(null, null));
+                // Every discharge post during the clip, per shot: source, firing item, emitter, playing ID, engine frame, UTC.
+                var posts = new JArray();
+                foreach (object post in (Array)soundRuntime.GetProperty("RecentPosts", Any).GetValue(null, null))
+                {
+                    int frame = (int)Member(post, "Frame");
+                    if (frame < clipStartFrame) continue;
+                    posts.Add(new JObject { ["source"] = (string)Member(post, "Source"), ["item"] = (string)Member(post, "Item"),
+                        ["emitter"] = (string)Member(post, "Emitter"), ["playingId"] = Convert.ToString(Member(post, "PlayingId")),
+                        ["fault"] = (string)Member(post, "Fault"), ["unityFrame"] = frame, ["utc"] = (string)Member(post, "Utc") });
+                }
+                row["dischargePosts"] = posts;
+                File.WriteAllText(Path.Combine(Path.Combine(root, name), "frame-times.json"), recorder.FrameTimes.ToString());
                 row["framesPerGameSecond"] = 30;
                 row["directory"] = Path.Combine(root, name);
             }
