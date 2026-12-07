@@ -356,9 +356,12 @@ namespace KmgLoaderCompatHarness
             {
                 SetState(primary, StateOf(0, "Broken"));
                 SetState(secondary, StateOf(0, "Broken"));
-                actor.CombatState.LeaveCombat();
-                target.CombatState.LeaveCombat();
-                yield return GameSeconds(0.5);
+                // Repair Firearm is refused in combat: remove the hostile and end combat for every unit.
+                RemoveWitness(target); spawned.Remove(target); observer.Units.Remove(target);
+                foreach (UnitEntityData unit in Game.Instance.State.Units.Where(u => u != null && u.IsInCombat).ToArray())
+                    unit.CombatState.LeaveCombat();
+                double settle = Now();
+                yield return Until("party out of combat", () => !Game.Instance.Player.IsInCombat || Now() > settle + 6, 30);
                 row["actorInCombat"] = actor.IsInCombat;
                 row["partyInCombat"] = Game.Instance.Player.IsInCombat;
                 SelectionToggle(actor).IsOn = true;
@@ -382,7 +385,10 @@ namespace KmgLoaderCompatHarness
                 int extra = inventory.Count(kit) - kitsBefore;
                 if (extra > 0) inventory.Remove(kit, extra);
             }
-            ReleaseWitness(actor, target);
+            observer.Shooters.Remove(actor);
+            observer.Units.Remove(actor);
+            RemoveWitness(actor);
+            spawned.Remove(actor);
         }
 
         // ---- sheathing: only a voluntary put-away provokes ----

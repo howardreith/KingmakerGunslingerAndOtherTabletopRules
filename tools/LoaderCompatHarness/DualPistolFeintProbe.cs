@@ -155,7 +155,7 @@ namespace KmgLoaderCompatHarness
                     ReleaseWitness(actor, target);
                 }
                 // The 30-foot boundary.
-                foreach (float feet in new[] { 28f, 32f })
+                foreach (float feet in new[] { 28f, 32f, 35f })
                 {
                     var row = new JObject();
                     rows["range" + feet + "ft"] = row;
@@ -203,7 +203,9 @@ namespace KmgLoaderCompatHarness
                     rows[kind] = row;
                     UnitEntityData actor = FeintPerformer("FeintPerformer", from);
                     UnitEntityData target = kind == "animal"
-                        ? NativeHostile(actor, from + dir * 4f, b => b.Type != null && (b.Type.name == "Boar" || b.Type.name == "Bear" || b.Type.name == "Dog" || b.Type.name == "Wolf"), row, "target")
+                        ? NativeHostile(actor, from + dir * 4f, b => b.Type != null && (b.Type.name == "Boar" || b.Type.name == "Bear" || b.Type.name == "Dog" || b.Type.name == "Wolf") &&
+                            b.name.IndexOf("Summon", StringComparison.OrdinalIgnoreCase) < 0 && b.name.IndexOf("Companion", StringComparison.OrdinalIgnoreCase) < 0 &&
+                            b.name.IndexOf("Pet", StringComparison.Ordinal) < 0, row, "target")
                         : NativeHostile(actor, from + dir * 4f, b => b.AssetGuid == "ccc5faf34b4788b429b9dacbfbcfdc43", row, "target");
                     row["unitTypesSeen"] = new JArray(ResourcesLibrary.GetBlueprints<BlueprintUnit>().Where(u => u != null && u.Type != null)
                         .Select(u => u.Type.name).Distinct().OrderBy(n => n).Take(40));
