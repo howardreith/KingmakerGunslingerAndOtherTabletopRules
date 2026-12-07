@@ -98,6 +98,7 @@ namespace KmgLoaderCompatHarness
                     acted = true;
                 }
                 double started = Now();
+                float realStarted = Time.realtimeSinceStartup;
                 yield return Until(mode, () =>
                 {
                     if (!acted && observer.Shots.Count > before)
@@ -123,7 +124,7 @@ namespace KmgLoaderCompatHarness
                             controller.Activate();
                         }
                     }
-                    return command.IsFinished || Now() > started + 12d;
+                    return command.IsFinished || Now() > started + 12d || Time.realtimeSinceStartup > realStarted + 15f;
                 }, 60);
                 if (mode == "turn-based-switch-after-first-shot") { for (int f = 0; f < 30; f++) yield return null; }
                 else yield return GameSeconds(1.5);

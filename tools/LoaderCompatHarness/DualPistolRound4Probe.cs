@@ -376,10 +376,10 @@ namespace KmgLoaderCompatHarness
                     foreach (var component in repair.ComponentsArray.Where(c => c != null))
                     {
                         var isAvailable = component.GetType().GetMethod("IsAvailableFor", Any);
-                        var reason = component.GetType().GetMethod("GetReason", Any);
+                        var reason = component.GetType().GetMethod("GetReasonFor", Any);
                         if (isAvailable == null) continue;
                         bool ok = (bool)isAvailable.Invoke(component, new object[] { new Kingmaker.UnitLogic.Abilities.AbilityData(fact) });
-                        reasons.Add(component.GetType().Name + ":" + ok + (ok || reason == null ? "" : ":" + reason.Invoke(component, null)));
+                        reasons.Add(component.GetType().Name + ":" + ok + (ok || reason == null ? "" : ":" + reason.Invoke(component, new object[] { new Kingmaker.UnitLogic.Abilities.AbilityData(fact) })));
                     }
                 actor.CombatState.Cooldown.StandardAction = 0f;
                 actor.CombatState.Cooldown.MoveAction = 0f;
