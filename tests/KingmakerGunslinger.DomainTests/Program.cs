@@ -3820,7 +3820,8 @@ namespace KingmakerGunslinger.DomainTests
                 "Null firearm state qualities must fail closed.");
             string quickClear = ThirdPlaytestSource(
                 "src/KingmakerGunslinger/Deeds/QuickClearAbilityLogic.cs");
-            Assertions.True(quickClear.Contains("exactly one Broken firearm") &&
+            // Dual pistols: the guidance names the Broken-by-misfire requirement and the two-pistol selection.
+            Assertions.True(quickClear.Contains("must be Broken by a misfire") && quickClear.Contains("Off-Hand Pistol selects") &&
                 quickClear.Contains("at least 1 Grit") &&
                 quickClear.Contains("Wrecked firearms require Repair Firearm"),
                 "Quick Clear unavailable guidance is not player-readable.");
