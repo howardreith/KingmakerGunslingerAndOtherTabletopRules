@@ -628,17 +628,21 @@ namespace KmgLoaderCompatHarness
             {
                 SettingsRoot.Instance.EnableTurnBasedMode.CurrentValue = false;
                 controller.Activate();
-                actor.JoinCombat();
-                target.JoinCombat();
+                // The same fight setup as the mode-switch and turn-budget probes (whose turn orders form): both join with their
+                // initiative wait cleared and know each other (visible), and the fixture main character joins so a turn order forms.
+                Fight(actor, target);
+                actor.Memory.Add(target).Visible = true;
+                target.Memory.Add(actor).Visible = true;
                 mainCharacter.JoinCombat();
                 if (!target.Memory.Contains(mainCharacter)) target.Memory.Add(mainCharacter);
-                if (!target.Memory.Contains(actor)) target.Memory.Add(actor);
-                if (!actor.Memory.Contains(target)) actor.Memory.Add(target);
                 game.Player.UpdateIsInCombat();
                 // The fight settles unpaused in real time before turn-based mode starts (as the mode-switch probe does).
-                yield return GameSeconds(0.5);
+                yield return GameSeconds(0.3);
+                Record["combatBeforeTurnBased"] = R6CombatState(actor, target, mainCharacter, controller);
                 SettingsRoot.Instance.EnableTurnBasedMode.CurrentValue = true;
                 controller.Activate();
+                yield return Until("turn-based combat", () => CombatController.IsInTurnBasedCombat() && controller.CurrentTurn != null, 15);
+                Record["combatAfterTurnBased"] = R6CombatState(actor, target, mainCharacter, controller);
                 foreach (var spec in new[] { new { Name = "no-move", Meters = 0f }, new { Name = "five-foot-step-1.5m", Meters = 1.5f },
                     new { Name = "move-4m", Meters = 4f } })
                 {
@@ -692,6 +696,19 @@ namespace KmgLoaderCompatHarness
                 Record["turnBasedRestored"] = !CombatController.IsInTurnBasedCombat() && SettingsRoot.Instance.EnableTurnBasedMode.CurrentValue == wasEnabled;
             }
             ReleaseWitness(actor, target);
+        }
+
+        private static JObject R6CombatState(UnitEntityData actor, UnitEntityData target, UnitEntityData mainCharacter, CombatController controller)
+        {
+            var units = typeof(CombatController).GetField("m_Units", BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public)?.GetValue(controller)
+                as System.Collections.ICollection;
+            return new JObject
+            {
+                ["partyInCombat"] = Game.Instance.Player.IsInCombat, ["actorInCombat"] = actor.IsInCombat, ["targetInCombat"] = target.IsInCombat,
+                ["mainCharacterInCombat"] = mainCharacter.IsInCombat, ["turnBasedCombat"] = CombatController.IsInTurnBasedCombat(),
+                ["turnOrderUnits"] = units == null ? -1 : units.Count, ["currentTurn"] = TurnLabel(actor, target, controller),
+                ["gameMode"] = Game.Instance.CurrentMode.ToString(), ["paused"] = Game.Instance.IsPaused
+            };
         }
 
         // ======================================================================== Call of the Wild session (R1-F12)

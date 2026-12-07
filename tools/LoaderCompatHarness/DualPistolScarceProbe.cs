@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Reflection;
+using Harmony12;
 using Kingmaker;
 using Kingmaker.Blueprints;
 using Kingmaker.Blueprints.Classes;
@@ -9,6 +11,7 @@ using Kingmaker.Items;
 using Kingmaker.UnitLogic;
 using Kingmaker.UnitLogic.Buffs.Blueprints;
 using Kingmaker.UnitLogic.Commands;
+using Kingmaker.UnitLogic.Commands.Base;
 using Newtonsoft.Json.Linq;
 using UnityEngine;
 
@@ -61,19 +64,71 @@ namespace KmgLoaderCompatHarness
             actor.CombatState.Cooldown.MoveAction = 0f;
             var command = new UnitAttack(target) { ForceFullAttack = true };
             command.IgnoreCooldown(null);
+            // Every Interrupt or ForceFinish of this command, with its call path, and each change of its index and result.
+            var endings = new JArray();
+            var trace = new JArray();
+            WatchCommandEndings(command, endings);
             actor.Commands.Run(command);
             double started = Now();
             bool released = false;
+            string last = null;
             yield return Until("scarce full attack", () =>
             {
                 if (!released && observer.Shots.Count > before) { CancelNatural(); released = true; }
+                string now = "index=" + AttackIndexOf(command) + ";result=" + command.Result + ";finished=" + command.IsFinished +
+                    ";acted=" + command.IsActed + ";shots=" + (observer.Shots.Count - before);
+                if (now != last && trace.Count < 40) { trace.Add("f" + Time.frameCount + " " + now); last = now; }
                 return command.IsFinished || Now() > started + 14;
             }, 60);
+            WatchCommandEndings(null, null);
             CancelNatural();
             yield return GameSeconds(0.4);
             row["commandResult"] = command.Result.ToString();
+            row["commandTrace"] = trace;
+            row["commandEndings"] = endings;
             row["plannedAttacks"] = new JArray(command.AllAttacks.Select(a => Hand(actor, a.Weapon)));
             row["attackRolls"] = ScarceRolls(actor, before);
+        }
+
+        private static UnitCommand _endingsWatched;
+        private static JArray _endings;
+        private static HarmonyInstance _endingsHarmony;
+        private static readonly FieldInfo UnitAttackIndex = typeof(UnitAttack).GetField("m_AttackIndex", BindingFlags.Instance | BindingFlags.NonPublic);
+
+        private static int AttackIndexOf(UnitCommand command)
+        {
+            return command is UnitAttack && UnitAttackIndex != null ? (int)UnitAttackIndex.GetValue(command) : -1;
+        }
+
+        private static void RecordEnding(UnitCommand command, string kind)
+        {
+            if (!ReferenceEquals(command, _endingsWatched) || _endings == null || _endings.Count >= 8) return;
+            _endings.Add(new JObject
+            {
+                ["frame"] = Time.frameCount, ["kind"] = kind, ["resultBefore"] = command.Result.ToString(), ["finishedBefore"] = command.IsFinished,
+                ["attackIndex"] = AttackIndexOf(command),
+                ["callPath"] = new JArray(new System.Diagnostics.StackTrace(2, false).GetFrames().Take(12).Select(f =>
+                    f.GetMethod() == null ? "?" : (f.GetMethod().DeclaringType == null ? "" : f.GetMethod().DeclaringType.Name + ".") + f.GetMethod().Name))
+            });
+        }
+
+        private static void InterruptEndingPrefix(UnitCommand __instance) { RecordEnding(__instance, "Interrupt"); }
+
+        private static void ForceFinishEndingPrefix(UnitCommand __instance, UnitCommand.ResultType result) { RecordEnding(__instance, "ForceFinish:" + result); }
+
+        /// <summary>Observation only: records how the watched command is ended (harness Harmony prefixes that change nothing).</summary>
+        private static void WatchCommandEndings(UnitCommand command, JArray endings)
+        {
+            if (_endingsHarmony == null)
+            {
+                _endingsHarmony = HarmonyInstance.Create("kmg.loadercompat.scarce.endings");
+                _endingsHarmony.Patch(typeof(UnitCommand).GetMethod("Interrupt", BindingFlags.Instance | BindingFlags.Public),
+                    new HarmonyMethod(typeof(DeedLifecycleProbe).GetMethod(nameof(InterruptEndingPrefix), BindingFlags.Static | BindingFlags.NonPublic)), null, null);
+                _endingsHarmony.Patch(typeof(UnitCommand).GetMethod("ForceFinish", BindingFlags.Instance | BindingFlags.NonPublic),
+                    new HarmonyMethod(typeof(DeedLifecycleProbe).GetMethod(nameof(ForceFinishEndingPrefix), BindingFlags.Static | BindingFlags.NonPublic)), null, null);
+            }
+            _endingsWatched = command;
+            _endings = endings;
         }
 
         // ---- an unspent shared cartridge reaches a later scheduled attack ----
