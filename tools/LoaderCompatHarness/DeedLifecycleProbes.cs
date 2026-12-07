@@ -364,6 +364,8 @@ namespace KmgLoaderCompatHarness
                     case "dualPistolRound4": routine = DualPistolRound4(); break;
                     case "dualPistolIcons": routine = DualPistolIcons(); break;
                     case "dualPistolDeedArm": routine = DualPistolDeedArm(); break;
+                    case "dualPistolCancel": routine = DualPistolCancel(); break;
+                    case "dualPistolRound5": routine = DualPistolRound5(); break;
                     case "dualPistolDeedPersistSetup": routine = DualPistolDeedPersistSetup(); break;
                     case "dualPistolDeedPersistCheck": routine = DualPistolDeedPersistCheck(); break;
                     case "dualPistolFeint": routine = DualPistolFeint(); break;
