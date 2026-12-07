@@ -623,7 +623,8 @@ namespace KmgLoaderCompatHarness
             var turns = new JArray();
             Record["round6TurnMove"] = turns;
             Record["fixture"] = "synthetic level-1 Gunslinger with two loaded pistols in Kingmaker's turn-based mode (standalone fixture: the main " +
-                "character joins combat so a turn order forms). Each case is one actor turn: a real move order, then an ordinary attack order " +
+                "character joins combat so a turn order forms). Each case is one actor turn: a real move order, then the target is hovered through " +
+                "the turn's own hover handler (the engine's hover event; the turn chooses its attack mode), then an ordinary attack order " +
                 "(UnitAttack without ForceFullAttack: the engine decides full or single attack), no cooldown bypass.";
             try
             {
@@ -655,7 +656,7 @@ namespace KmgLoaderCompatHarness
                     foreach (object w in WaitWitnessTurn(actor, controller, row, "turnsSeenWhileWaiting")) yield return w;
                     if (!ready()) { findings.Add("turn-move: the actor never got a usable turn for " + spec.Name); yield break; }
                     TurnController turn = controller.CurrentTurn;
-                    yield return Until("the turn to be acting", () => turn.Status == TurnController.TurnStatus.Acting || controller.CurrentTurn != turn, 10);
+                    // A directly controllable unit's turn stays Preparing until it receives a command.
                     row["before"] = States(turn);
                     SetRounds(primary, true);
                     SetRounds(secondary, true);
@@ -670,6 +671,13 @@ namespace KmgLoaderCompatHarness
                         row["movedMeters"] = Math.Round(Vector3.Distance(start, actor.Position), 2);
                     }
                     row["afterMove"] = States(turn);
+                    row["enabledFullAttackBeforeHover"] = turn.EnabledFullAttack;
+                    // The player's route to the attack: pointing at the target. The engine's hover event calls the turn's own
+                    // OnHoverObjectChanged; the turn's prediction update then chooses the smart-cursor variant, which offers the full
+                    // attack only while a full-round action remains (no more than a five-foot step taken).
+                    turn.OnHoverObjectChanged(null, target.View.gameObject);
+                    int hovered = Time.frameCount;
+                    yield return Until("the turn's hover prediction", () => Time.frameCount > hovered + 5 || controller.CurrentTurn != turn, 5);
                     row["enabledFullAttack"] = turn.EnabledFullAttack;
                     row["fullAttackRestrictedBecauseOfMove"] = actor.CombatState.IsFullAttackRestrictedBecauseOfMoveAction;
                     int rolls = observer.Shots.Count;
@@ -682,6 +690,7 @@ namespace KmgLoaderCompatHarness
                     row["plannedAttacks"] = new JArray(command.AllAttacks.Select(a => Hand(actor, a.Weapon)));
                     row["attackRolls"] = observer.Shots.Count - rolls;
                     row["after"] = controller.CurrentTurn == turn ? States(turn) : null;
+                    if (controller.CurrentTurn == turn) turn.OnHoverObjectChanged(target.View.gameObject, null);
                     if (controller.CurrentTurn == turn) turn.ForceToEnd(true);
                 }
             }

@@ -625,7 +625,7 @@ namespace KmgLoaderCompatHarness
                     // The next faction is tried.
                 }
 
-                if (unit != null) unit.Dispose();
+                if (unit != null) { Unqueue(unit); unit.Dispose(); }
                 UnityEngine.Object.DestroyImmediate(clone);
             }
 

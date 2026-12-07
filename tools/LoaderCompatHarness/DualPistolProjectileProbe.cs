@@ -187,8 +187,29 @@ namespace KmgLoaderCompatHarness
         private static void RemoveWitness(UnitEntityData unit)
         {
             unit.Commands.InterruptAll(true);
-            if (unit.IsInState) unit.Destroy(); else unit.Dispose();
+            if (unit.IsInState) unit.Destroy();
+            else { Unqueue(unit); unit.Dispose(); }
             Game.Instance.EntityDestroyer.Tick();
+        }
+
+        private static readonly FieldInfo CreationQueueField =
+            typeof(Kingmaker.Controllers.EntityCreationController).GetField("m_ToCreate", BindingFlags.Instance | BindingFlags.NonPublic);
+
+        /// <summary>
+        /// SpawnUnit only queues a unit; the engine's entity-creation tick adds it to the state later and then reads its view.
+        /// A unit disposed while still queued has no view, so that tick throws on it every frame and nothing queued after it
+        /// is ever added. A still-queued unit is therefore taken out of the queue before it is disposed.
+        /// </summary>
+        private static void Unqueue(UnitEntityData unit)
+        {
+            var queue = CreationQueueField == null ? null : CreationQueueField.GetValue(Game.Instance.EntityCreator) as System.Collections.IList;
+            if (queue == null) return;
+            for (int i = queue.Count - 1; i >= 0; i--)
+            {
+                object entry = queue[i];
+                FieldInfo entity = entry == null ? null : entry.GetType().GetField("Entity", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
+                if (entity != null && ReferenceEquals(entity.GetValue(entry), unit)) queue.RemoveAt(i);
+            }
         }
 
         private static JObject Describe(ItemEntityWeapon weapon)
