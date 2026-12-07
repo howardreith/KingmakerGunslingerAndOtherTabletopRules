@@ -33,7 +33,8 @@ namespace KmgLoaderCompatHarness
             var silenced = SilenceOthers();
             try
             {
-                foreach (object w in Round2Step("unspentCartridge", rows, () => UnspentCartridgeCase(from, to, rows))) yield return w;
+                foreach (object w in Round2Step("unspentCartridge", rows, () => UnspentCartridgeCase(from, to, rows, false))) yield return w;
+                foreach (object w in Round2Step("fourShotControl", rows, () => UnspentCartridgeCase(from, to, rows, true))) yield return w;
                 foreach (int grit in new[] { 0, 1 })
                     foreach (object w in Round2Step("singleShotGrit" + grit, rows, () => SingleShotGritCase(from, to, rows, grit))) yield return w;
                 foreach (object w in Round2Step("lightningOnRegainedGrit", rows, () => LightningRegainedCase(from, to, rows))) yield return w;
@@ -133,11 +134,15 @@ namespace KmgLoaderCompatHarness
 
         // ---- an unspent shared cartridge reaches a later scheduled attack ----
 
-        private IEnumerable<object> UnspentCartridgeCase(Vector3 from, Vector3 to, JObject rows)
+        private IEnumerable<object> UnspentCartridgeCase(Vector3 from, Vector3 to, JObject rows, bool control)
         {
             var row = new JObject();
-            rows["unspentCartridge"] = row;
+            rows[control ? "fourShotControl" : "unspentCartridge"] = row;
             row["fixture"] = "synthetic level-1 Gunslinger with +5 base attack bonus (BAB 6), Two-Weapon Fighting and Improved Two-Weapon Fighting (two attacks with each pistol), Gun Twirling, Quick Draw, Rapid Reload (Pistol), paper mode, auto-use; both pistols loaded and exactly one paper cartridge shared; the first shot is a forced natural 1 (a misfire that breaks the main pistol), so the main pistol's later attack, which the plan gave the cartridge, is skipped and the cartridge stays unspent for the off hand's second attack (kept as contingent)";
+            if (control)
+                row["fixture"] = "control for how the native command ends: the same witness, feats and plan (two attacks with each pistol), both pistols " +
+                    "loaded and two paper cartridges, the first shot a forced natural 10 (no misfire); every planned attack is made, none skipped (both " +
+                    "later shots use an ordinary free paper reload)";
             Game.Instance.IsPaused = true;
             UnitEntityData actor = DualWitness("UnspentWitness", from, to, out UnitEntityData target,
                 out ItemEntityWeapon primary, out ItemEntityWeapon secondary);
@@ -153,11 +158,11 @@ namespace KmgLoaderCompatHarness
                 AddFeat(actor, RapidReloadPistolChoice);
                 PaperMode(actor, true);
                 AutoUseReload(actor);
-                ammunition.Exactly(0, 0, 1);
+                ammunition.Exactly(0, 0, control ? 2 : 1);
                 SetRounds(primary, true);
                 SetRounds(secondary, true);
                 row["ammunitionBefore"] = ammunition.Counts();
-                foreach (object w in ScarceFullAttack(actor, target, row, 1)) yield return w;
+                foreach (object w in ScarceFullAttack(actor, target, row, control ? 10 : 1)) yield return w;
                 row["after"] = Pair(primary, secondary);
                 row["ammunitionAfter"] = ammunition.Counts();
                 row["productLog"] = log.Lines;

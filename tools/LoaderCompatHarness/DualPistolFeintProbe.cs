@@ -48,41 +48,56 @@ namespace KmgLoaderCompatHarness
             return actor;
         }
 
-        /// <summary>A disposable hostile copy of the first native unit matching the predicate (its creature type and stats kept).</summary>
-        private UnitEntityData NativeHostile(UnitEntityData enemyOf, Vector3 position, Func<BlueprintUnit, bool> match, JObject row, string key,
+        /// <summary>The unit <see cref="NativeHostile"/> produced (null if none).</summary>
+        private UnitEntityData nativeHostileResult;
+
+        /// <summary>
+        /// Waits (bounded, 30 frames) until a spawned unit has joined the game state. SpawnUnit only queues a new unit; the
+        /// engine's entity-creation controller adds it to the state on a later tick of its own.
+        /// </summary>
+        private IEnumerable<object> UntilInState(UnitEntityData unit)
+        {
+            int first = Time.frameCount;
+            yield return Until("a spawned unit to join the game state", () => unit.IsInState || Time.frameCount > first + 30, 10);
+        }
+
+        /// <summary>
+        /// A disposable hostile copy of the first native unit matching the predicate (its creature type and stats kept), in
+        /// <see cref="nativeHostileResult"/>. A unit is checked, used or removed only after the engine has added it to the game
+        /// state (the engine interrupts every command aimed at a unit outside the state, and removing a still-queued unit
+        /// disposed it before the queue later added it, which is what earlier runs did).
+        /// </summary>
+        private IEnumerable<object> NativeHostile(UnitEntityData enemyOf, Vector3 position, Func<BlueprintUnit, bool> match, JObject row, string key,
             string typeFallbackFact = null, bool typeFallback = false)
         {
-            // The first matching native unit whose disposable copy actually joins the game state (the engine interrupts every
-            // command aimed at a unit outside the state). SpawnUnit only queues the new unit; the engine's entity-creation
-            // controller adds it to the state on its next tick. Each spawn here is followed by that same controller tick, so a
-            // unit is checked, used or removed only once the engine has added it (removing a still-queued unit disposed it
-            // before the queue later added it to the state, which is what earlier runs did).
+            nativeHostileResult = null;
             BlueprintUnit[] sources = ResourcesLibrary.GetBlueprints<BlueprintUnit>().Where(b => b != null && match(b))
                 .OrderBy(b => b.AssetGuid, StringComparer.Ordinal).Take(8).ToArray();
             var tried = new JArray();
             row[key + "CandidatesTried"] = tried;
+            if (sources.Length == 0) yield break;
+            // One ordinary disposable hostile supplies a faction hostile to the performer; it is removed once in the state.
+            UnitEntityData reference = SpawnHostile(enemyOf, position + Vector3.right * 30f);
+            foreach (object w in UntilInState(reference)) yield return w;
+            BlueprintFaction hostileFaction = reference.Blueprint.Faction;
+            if (reference.IsInState) { RemoveWitness(reference); spawned.Remove(reference); observer.Units.Remove(reference); }
             foreach (BlueprintUnit source in sources)
             {
-                UnitEntityData reference = SpawnHostile(enemyOf, position + Vector3.right * 30f);
-                Game.Instance.EntityCreator.Tick();
                 BlueprintUnit clone = UnityEngine.Object.Instantiate(source);
                 clone.name = "KmgLoaderCompat_Native_" + (++unitIndex);
-                clone.Faction = reference.Blueprint.Faction;
+                clone.Faction = hostileFaction;
                 clones.Add(clone);
                 UnitEntityData unit = null;
-                try
-                {
-                    unit = Game.Instance.EntityCreator.SpawnUnit(clone, position, Quaternion.identity, Game.Instance.State.LoadedAreaState.MainState);
-                    Game.Instance.EntityCreator.Tick();
-                }
+                try { unit = Game.Instance.EntityCreator.SpawnUnit(clone, position, Quaternion.identity, Game.Instance.State.LoadedAreaState.MainState); }
                 catch (Exception exception) { tried.Add(source.name + ":throws " + exception.GetType().Name); }
-                RemoveWitness(reference); spawned.Remove(reference); observer.Units.Remove(reference);
                 if (unit == null) { tried.Add(source.name + ":null"); continue; }
+                foreach (object w in UntilInState(unit)) yield return w;
                 if (!unit.Descriptor.IsTurnedOn) unit.Descriptor.TurnOn();
                 if (!unit.IsInState || !unit.IsInGame)
                 {
                     tried.Add(source.name + ":inState=" + unit.IsInState + ";inGame=" + unit.IsInGame);
-                    RemoveWitness(unit);
+                    // Only a unit the engine has added is removed here; one it never added is left to the step's cleanup.
+                    if (unit.IsInState) RemoveWitness(unit); else spawned.Add(unit);
                     continue;
                 }
                 tried.Add(source.name + ":used");
@@ -92,16 +107,17 @@ namespace KmgLoaderCompatHarness
                 unit.IsBrainActive = false;
                 row[key + "Intelligence"] = unit.Descriptor.Stats.Intelligence.ModifiedValue;
                 row[key + "Type"] = unit.Blueprint.Type == null ? null : unit.Blueprint.Type.name;
-                return unit;
+                nativeHostileResult = unit;
+                yield break;
             }
             row[key + "Blueprint"] = null;
-            if (!typeFallback || sources.Length == 0) return null;
-            // Fallback: no native copy joined the game state (the engine interrupts commands aimed at such a unit).
-            // The ordinary disposable hostile is used instead, carrying the matched native unit's creature type and
-            // Intelligence, and the native creature-type fact that unit's progression gives it (none for a goblin).
+            if (!typeFallback) yield break;
+            // Fallback: no native copy joined the game state. The ordinary disposable hostile is used instead, carrying the
+            // matched native unit's creature type and Intelligence, and the native creature-type fact that unit's progression
+            // gives it (none for a goblin).
             BlueprintUnit model = sources[0];
             UnitEntityData stand = SpawnHostile(enemyOf, position);
-            Game.Instance.EntityCreator.Tick();
+            foreach (object w in UntilInState(stand)) yield return w;
             stand.IsBrainActive = false;
             stand.Descriptor.Stats.Intelligence.BaseValue = model.Intelligence;
             if (typeFallbackFact != null)
@@ -114,7 +130,7 @@ namespace KmgLoaderCompatHarness
             row[key + "ModelType"] = model.Type == null ? null : model.Type.name;
             row[key + "Intelligence"] = stand.Descriptor.Stats.Intelligence.ModifiedValue;
             row[key + "Type"] = model.Type == null ? null : model.Type.name;
-            return stand;
+            nativeHostileResult = stand;
         }
 
         private IEnumerable<object> FeintAttempt(UnitEntityData actor, UnitEntityData target, BluffObserver bluff, JObject row)
@@ -288,11 +304,13 @@ namespace KmgLoaderCompatHarness
                     var row = new JObject();
                     rows[kind] = row;
                     UnitEntityData actor = FeintPerformer("FeintPerformer", from);
-                    UnitEntityData target = kind == "animal"
-                        ? NativeHostile(actor, from + dir * 4f, b => b.Type != null && (b.Type.name == "Boar" || b.Type.name == "Bear" || b.Type.name == "Dog" || b.Type.name == "Wolf") &&
+                    Func<BlueprintUnit, bool> kindMatch = kind == "animal"
+                        ? (Func<BlueprintUnit, bool>)(b => b.Type != null && (b.Type.name == "Boar" || b.Type.name == "Bear" || b.Type.name == "Dog" || b.Type.name == "Wolf") &&
                             b.name.IndexOf("Summon", StringComparison.OrdinalIgnoreCase) < 0 && b.name.IndexOf("Companion", StringComparison.OrdinalIgnoreCase) < 0 &&
-                            b.name.IndexOf("Pet", StringComparison.Ordinal) < 0, row, "target")
-                        : NativeHostile(actor, from + dir * 4f, b => b.AssetGuid == "ccc5faf34b4788b429b9dacbfbcfdc43", row, "target");
+                            b.name.IndexOf("Pet", StringComparison.Ordinal) < 0)
+                        : (b => b.AssetGuid == "ccc5faf34b4788b429b9dacbfbcfdc43");
+                    foreach (object w in NativeHostile(actor, from + dir * 4f, kindMatch, row, "target")) yield return w;
+                    UnitEntityData target = nativeHostileResult;
                     row["unitTypesSeen"] = new JArray(ResourcesLibrary.GetBlueprints<BlueprintUnit>().Where(u => u != null && u.Type != null)
                         .Select(u => u.Type.name).Distinct().OrderBy(n => n).Take(40));
                     if (target != null)

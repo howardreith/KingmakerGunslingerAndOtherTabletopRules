@@ -133,7 +133,8 @@ namespace KmgLoaderCompatHarness
             UnitEntityData actor = FeintPerformer("R6FeintPerformer", from);
             r6.Actors.Add(actor);
             string typeFact = key.StartsWith("goblin", StringComparison.Ordinal) ? null : "AnimalType";
-            UnitEntityData target = NativeHostile(actor, from + dir * 4f, match, row, "target", typeFact, true);
+            foreach (object w in NativeHostile(actor, from + dir * 4f, match, row, "target", typeFact, true)) yield return w;
+            UnitEntityData target = nativeHostileResult;
             if (target == null)
             {
                 findings.Add(key + ": no matching native unit");
