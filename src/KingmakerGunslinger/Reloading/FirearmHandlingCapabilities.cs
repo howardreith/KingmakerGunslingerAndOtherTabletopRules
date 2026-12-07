@@ -51,6 +51,13 @@ namespace KingmakerGunslinger.Reloading
             }
         }
 
+        /// <summary>Inside a planning scope, whether the unit can regain grit during the sequence it is planning.</summary>
+        internal static bool PlanningWithRegainableGrit(UnitDescriptor unit)
+        {
+            System.Func<UnitDescriptor, bool> regain = CanRegainGritSource;
+            return _planningDepth > 0 && unit != null && regain != null && regain(unit);
+        }
+
         internal static bool HasFreeFirearmHolster(UnitDescriptor unit, ItemEntityWeapon firearm)
         {
             System.Func<UnitDescriptor, ItemEntityWeapon, bool> source = FreeFirearmHolsterSource;

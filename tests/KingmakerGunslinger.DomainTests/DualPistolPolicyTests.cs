@@ -22,6 +22,11 @@ namespace KingmakerGunslinger.DomainTests
 
         private const int Plenty = 50;
 
+        private static int[] Affordable(DualFirearmAttackPlan plan)
+        {
+            return plan.Kept.Where((index, i) => plan.Sources[i] != PlannedShotSource.Contingent).ToArray();
+        }
+
         // Native order at BAB +11 with Greater TWF: P0 S0 P5 S5 P10 S10 (Rapid Shot/haste add primary main attacks).
         private static readonly PlannedAttackHand[] GreaterTwfOrder = { P, S, P, S, P, S };
 
@@ -68,12 +73,16 @@ namespace KingmakerGunslinger.DomainTests
         {
             // Both pistols empty, both with a legal free reload, one cartridge left: one shot, not two.
             DualFirearmAttackPlan plan = DualFirearmAttackPlanPolicy.PlanFullAttack(GreaterTwfOrder, FreeReloads(0), FreeReloads(0), 1, false);
-            Assertions.True(plan.Kept.SequenceEqual(new[] { 0 }),
-                "One shared cartridge supplies one scheduled attack: " + string.Join(",", plan.Kept));
+            Assertions.True(Affordable(plan).SequenceEqual(new[] { 0 }),
+                "One shared cartridge supplies one scheduled attack: " + string.Join(",", Affordable(plan)));
             Assertions.False(plan.OffHandAttackClaimed, "An unaffordable off-hand attack claims no two-weapon penalty.");
+            Assertions.True(plan.Kept.SequenceEqual(new[] { 0, 2, 4 }),
+                "Later main-hand slots stay contingent; without an off-hand claim no off-hand slot is kept: " + string.Join(",", plan.Kept));
             DualFirearmAttackPlan two = DualFirearmAttackPlanPolicy.PlanFullAttack(GreaterTwfOrder, FreeReloads(1), FreeReloads(1), 2, false);
-            Assertions.True(two.Kept.SequenceEqual(new[] { 0, 1, 2, 3 }),
-                "Two loaded chambers plus two shared reloads supply four attacks in schedule order: " + string.Join(",", two.Kept));
+            Assertions.True(Affordable(two).SequenceEqual(new[] { 0, 1, 2, 3 }),
+                "Two loaded chambers plus two shared reloads supply four attacks in schedule order: " + string.Join(",", Affordable(two)));
+            Assertions.True(two.Kept.SequenceEqual(new[] { 0, 1, 2, 3, 4, 5 }),
+                "The rest stay contingent, so an unspent reservation can still supply a later legal slot.");
         }
 
         private static void DualPlanLightningForTheSlotThatNeedsIt()
@@ -83,8 +92,8 @@ namespace KingmakerGunslinger.DomainTests
             HandResources primary = new HandResources(1, true, false, true);
             HandResources secondary = new HandResources(0, true, false, true);
             DualFirearmAttackPlan plan = DualFirearmAttackPlanPolicy.PlanFullAttack(GreaterTwfOrder, primary, secondary, Plenty, true);
-            Assertions.True(plan.Kept.SequenceEqual(new[] { 0, 1 }),
-                "The primary's chamber, then the off hand via the one Lightning Reload: " + string.Join(",", plan.Kept));
+            Assertions.True(Affordable(plan).SequenceEqual(new[] { 0, 1 }),
+                "The primary's chamber, then the off hand via the one Lightning Reload: " + string.Join(",", Affordable(plan)));
             Assertions.Equal<PlannedAttackHand?>(S, plan.LightningHand, "Lightning Reload is planned for the off-hand pistol.");
             Assertions.Equal(PlannedShotSource.LightningReload, plan.Sources[1], "The off hand's shot is Lightning-supplied.");
             DualFirearmAttackPlan none = DualFirearmAttackPlanPolicy.PlanFullAttack(GreaterTwfOrder, Lightning(0), Lightning(0), 0, true);

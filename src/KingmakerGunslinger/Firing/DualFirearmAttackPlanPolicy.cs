@@ -20,7 +20,12 @@ namespace KingmakerGunslinger.Firing
         /// <summary>A legal free reload of that pistol before the shot (one shared ammunition unit).</summary>
         FreeReload = 2,
         /// <summary>The unit's once-per-round free Lightning Reload of that pistol (one shared ammunition unit).</summary>
-        LightningReload = 3
+        LightningReload = 3,
+        /// <summary>
+        /// Not affordable when planned, but its pistol has a reload route: kept so ammunition a predicted reload never
+        /// spent (a misfire, a skipped shot) can still supply it at its own start.
+        /// </summary>
+        Contingent = 4
     }
 
     /// <summary>
@@ -137,10 +142,37 @@ namespace KingmakerGunslinger.Firing
                     lightningHand = hand;
                     source = PlannedShotSource.LightningReload;
                 }
-                if (!source.HasValue) continue;
+                if (!source.HasValue)
+                {
+                    if (resources.FreeReload || resources.LightningEligible)
+                    {
+                        kept.Add(index);
+                        sources.Add(PlannedShotSource.Contingent);
+                    }
+                    continue;
+                }
                 kept.Add(index);
                 sources.Add(source.Value);
                 if (!isPrimary) offHand = true;
+            }
+
+            // The two-weapon claim follows what is affordable now; without it, contingent off-hand slots are not kept.
+            if (!offHand)
+            {
+                for (int i = kept.Count - 1; i >= 0; i--)
+                    if (sources[i] == PlannedShotSource.Contingent && hands[kept[i]] == PlannedAttackHand.Secondary)
+                    {
+                        kept.RemoveAt(i);
+                        sources.RemoveAt(i);
+                    }
+            }
+            bool anyAffordable = false;
+            foreach (PlannedShotSource source in sources)
+                if (source != PlannedShotSource.Contingent && source != PlannedShotSource.Other) anyAffordable = true;
+            if (!anyAffordable)
+            {
+                kept.Clear();
+                sources.Clear();
             }
 
             return new DualFirearmAttackPlan(kept, sources, offHand, lightningHand);

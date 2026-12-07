@@ -198,6 +198,8 @@ namespace KingmakerGunslinger.Deeds
             GunslingerClassBlueprintSet gunslinger = BlueprintBootstrap.GunslingerClass;
             if (caster == null || gunslinger == null) return 0;
             int current = caster.Resources.GetResourceAmount(gunslinger.Grit.Resource);
+            // Planning a sequence counts grit the unit can regain during it; the live check at the shot reads the pool.
+            if (FirearmHandlingCapabilities.PlanningWithRegainableGrit(caster)) current = Math.Max(1, current);
             return TrueGritRuntime.Evaluate(caster, TrueGritDeed.LightningReload,
                 0, true).Available ? Math.Max(1, current) : current;
         }

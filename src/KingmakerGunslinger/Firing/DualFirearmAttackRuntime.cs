@@ -74,7 +74,7 @@ namespace KingmakerGunslinger.Firing
             internal UnitEntityData Actor;
             internal ItemEntityWeapon Primary, Secondary;
             internal DualOrder Order;
-            internal bool OffHandAttackClaimed, Refused;
+            internal bool OffHandAttackClaimed, Refused, FullAttack;
             internal readonly HashSet<ItemEntityWeapon> BrokeDuringCommand = new HashSet<ItemEntityWeapon>();
             internal PendingHandling Pending;
         }
@@ -282,7 +282,7 @@ namespace KingmakerGunslinger.Firing
 
         /// <summary>What one held pistol can draw on for a new command, from its live state and the unit's capabilities.</summary>
         private static HandResources Resources(UnitEntityData actor, ItemEntityWeapon weapon, bool authorized, bool stale,
-            ref int sharedReloads)
+            bool sequence, ref int sharedReloads)
         {
             ExactEquippedFirearmContext context;
             string reason;
@@ -290,10 +290,14 @@ namespace KingmakerGunslinger.Firing
                 !ExactEquippedFirearmResolver.TryResolveItem(actor.Descriptor, weapon, out context, out reason))
                 return new HandResources(0, false, false, false);
             bool usable = context.EffectiveCondition != FirearmCondition.Wrecked && !stale && !Held(actor, weapon, authorized);
+            // A whole sequence counts grit regainable during it; a shot that must be possible now does not.
             ReloadTestMusketAvailability free;
-            using (FirearmHandlingCapabilities.PlanningSequence())
+            Deeds.LightningReloadAvailability lightning;
+            using (sequence ? FirearmHandlingCapabilities.PlanningSequence() : null)
+            {
                 free = LegalFreeReload(actor, weapon, true);
-            Deeds.LightningReloadAvailability lightning = FreeLightning(actor, weapon, true);
+                lightning = FreeLightning(actor, weapon, true);
+            }
             int units = 0;
             if (free != null && free.Plan != null && free.Inventory != null) units = free.Inventory.AvailableLoads(free.Plan.Profile);
             else if (lightning != null && lightning.ReloadPlan != null && lightning.ReloadPlan.Inventory != null)
@@ -304,12 +308,12 @@ namespace KingmakerGunslinger.Firing
         }
 
         private static Planning Plan(UnitEntityData actor, ItemEntityWeapon primary, bool primaryAuthorized,
-            ItemEntityWeapon secondary, bool secondaryAuthorized, DualOrder order = null)
+            ItemEntityWeapon secondary, bool secondaryAuthorized, DualOrder order = null, bool sequence = false)
         {
             var planning = new Planning();
             int shared = 0;
-            planning.Primary = Resources(actor, primary, primaryAuthorized, Stale(order, actor, primary), ref shared);
-            planning.Secondary = Resources(actor, secondary, secondaryAuthorized, Stale(order, actor, secondary), ref shared);
+            planning.Primary = Resources(actor, primary, primaryAuthorized, Stale(order, actor, primary), sequence, ref shared);
+            planning.Secondary = Resources(actor, secondary, secondaryAuthorized, Stale(order, actor, secondary), sequence, ref shared);
             planning.SharedReloads = shared;
             planning.LightningAvailable = planning.Primary.LightningEligible || planning.Secondary.LightningEligible;
             return planning;
@@ -432,7 +436,7 @@ namespace KingmakerGunslinger.Firing
                 var hands = new List<PlannedAttackHand>(__result.Count);
                 foreach (AttackHandInfo attack in __result) hands.Add(HandOf(attack));
                 Planning planning = Plan(state.Actor, state.Primary, Authorized(state, __instance, state.Primary),
-                    state.Secondary, Authorized(state, __instance, state.Secondary), state.Order);
+                    state.Secondary, Authorized(state, __instance, state.Secondary), state.Order, true);
                 DualFirearmAttackPlan plan = DualFirearmAttackPlanPolicy.PlanFullAttack(hands, planning.Primary,
                     planning.Secondary, planning.SharedReloads, planning.LightningAvailable);
                 if (!plan.HasAttack)
@@ -445,6 +449,7 @@ namespace KingmakerGunslinger.Firing
                 }
 
                 state.OffHandAttackClaimed = plan.OffHandAttackClaimed;
+                state.FullAttack = true;
                 if (plan.Kept.Count == __result.Count) return;
                 var kept = new List<AttackHandInfo>(plan.Kept.Count);
                 for (int number = 0; number < plan.Kept.Count; number++)
@@ -675,6 +680,12 @@ namespace KingmakerGunslinger.Firing
                     continue;
                 }
                 if (!ReferenceEquals(weapon, state.Primary) && !ReferenceEquals(weapon, state.Secondary)) return Step.Ready;
+                if (hand != null && !hand.IsPrimaryHand && !state.OffHandAttackClaimed && state.FullAttack)
+                {
+                    // No off-hand attack was claimed (no two-weapon penalty applied): an off-hand slot is not made.
+                    Skip(command, "off-hand-not-claimed", "Secondary", weapon);
+                    continue;
+                }
                 ExactEquippedFirearmContext context;
                 string reason;
                 if (!ExactEquippedFirearmResolver.TryResolveItem(state.Actor.Descriptor, weapon, out context, out reason))
