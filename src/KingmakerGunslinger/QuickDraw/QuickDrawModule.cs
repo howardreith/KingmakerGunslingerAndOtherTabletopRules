@@ -137,6 +137,9 @@ namespace KingmakerGunslinger.QuickDraw
                 throw;
             }
 
+            // The KMG fallback carries the owner-supplied emblem; a provider's own Quick Draw keeps its art.
+            OwnedIconAssignments.ApplyLate(registry, FallbackSymbol);
+
             BlueprintScriptableObject found;
             library.BlueprintsByAssetId.TryGetValue(QuickDrawRuntime.ProviderFeatureGuid, out found);
             var provider = found as BlueprintFeature;

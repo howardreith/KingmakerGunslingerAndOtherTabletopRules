@@ -6,7 +6,14 @@ param([Parameter(Mandatory=$true)][string]$OutputDirectory)
 Set-StrictMode -Version Latest
 $ErrorActionPreference='Stop'
 Add-Type -AssemblyName System.Drawing
+# SUPERSEDED: owner pack r1 (assets-source/original-icons/dual-pistols/owner-pack-r1) is the integrated revision of these
+# five concepts. This generator only reproduces the earlier unapproved comparison sheet and never writes into the
+# production authority, the owner pack, assets/game/icons or a non-empty directory.
 $dir=[IO.Path]::GetFullPath($OutputDirectory)
+$normalized=$dir.Replace([string][char]92,'/').ToLowerInvariant()
+foreach($protected in 'original-icons/icon-overhaul-v2/production','original-icons/dual-pistols/owner-pack-r1','assets/game/icons'){
+  if($normalized.Contains($protected)){ throw "Refusing to write superseded candidates into $protected." } }
+if((Test-Path -LiteralPath $dir) -and @(Get-ChildItem -LiteralPath $dir -Force).Count){ throw "Refusing to overwrite the non-empty directory $dir." }
 New-Item -ItemType Directory -Force -Path (Join-Path $dir 'sources'),(Join-Path $dir 'exports') | Out-Null
 
 function New-Canvas { $b=[Drawing.Bitmap]::new(512,512,[Drawing.Imaging.PixelFormat]::Format32bppArgb); $g=[Drawing.Graphics]::FromImage($b)

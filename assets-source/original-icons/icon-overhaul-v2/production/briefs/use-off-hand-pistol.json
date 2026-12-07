@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "key": "use-off-hand-pistol",
+  "behavior": "Use Off-Hand Pistol: Use Off-Hand Pistol toggle.",
+  "implementationReferences": [
+    "src/KingmakerGunslinger/Actions/DualPistolSelection.cs"
+  ],
+  "source": "assets-source/original-icons/icon-overhaul-v2/production/sources/use-off-hand-pistol.png",
+  "sourceSha256": "a384cc229ac838ce3fc7da69e7e72fcb346fc99db7ff9f10e51bd85b3d58827b",
+  "tool": "Owner-supplied art (dual-pistols owner pack r1): OpenAI built-in image generation master with transparent background, normalized to single-ink 512 px by the pack build.py; byte-preserved here.",
+  "referenceImages": [
+    {
+      "path": "assets/game/icons/rapid-reload.png",
+      "role": "Approved combat-emblem ring geometry, weight and ink; no copied pixels."
+    },
+    {
+      "path": "assets-source/original-icons/dual-pistols/owner-pack-r1/originals/use-off-hand-pistol.png",
+      "role": "Owner-supplied generated master this source was normalized from."
+    },
+    {
+      "path": "assets-source/original-icons/dual-pistols/owner-pack-r1/review/review-sheet.png",
+      "role": "Owner review sheet for this revision."
+    }
+  ],
+  "prompt": "Visual cue from the owner icon handoff (the exact generation prompt is not included in the owner package lineage): A larger left-facing pistol above a small right-facing one.",
+  "visualStatus": "HumanReview: NOT_PERFORMED_NONBLOCKING",
+  "subjectAndSilhouette": "A larger left-facing pistol above a small right-facing one. Muted #A6533F single ink inside the approved Rapid Reload ring geometry, transparent negative space.",
+  "artFamily": "combat-emblem",
+  "reviewGroup": "dual-pistols",
+  "confusedWith": [
+    "gun-twirling",
+    "quick-draw",
+    "amateur-gunslinger",
+    "extra-grit",
+    "rapid-reload"
+  ],
+  "uiSurfaces": [
+    "action bar toggle / tooltip"
+  ],
+  "exportProfile": "combat-emblem-64",
+  "forbiddenInterpretations": [
+    "No baked active, selected, disabled or count overlay; the UI supplies frames and toggle state.",
+    "No assertion of owner visual approval."
+  ]
+}

@@ -1524,6 +1524,10 @@
     "turn-undead-production": {
       "source": "planning/turn-undead/assets/GENERATION_PROMPTS.md",
       "scope": "Owner-requested Turn Undead mission concepts (2026-11-27): generated originals with exact prompts; canonical GDI+ exports; HumanReview NOT_PERFORMED_NONBLOCKING."
+    },
+    "dual-pistols-owner-pack-r1": {
+      "source": "assets-source/original-icons/dual-pistols/owner-pack-r1/lineage.json",
+      "scope": "Owner-supplied dual-pistols combat emblems (2026-12-06): generated masters normalized to 512 px single-ink sources; canonical GDI+ exports; HumanReview NOT_PERFORMED_NONBLOCKING."
     }
   },
   "concepts": [
@@ -4815,6 +4819,121 @@
         "path": "assets/game/icons/turn-undead-action.png",
         "installedPath": "assets/icons/turn-undead-action.png",
         "cacheKey": "turn-undead-action"
+      }
+    },
+    {
+      "key": "gun-twirling",
+      "name": "Gun Twirling",
+      "family": "combat-emblem",
+      "sharingReason": "Gun Twirling feat, its feint action and its visible Feinted effect.",
+      "exportProfile": "combat-emblem-64",
+      "assetAuthority": {
+        "manifest": "assets-source/original-icons/icon-overhaul-v2/production/production-manifest.json",
+        "key": "gun-twirling"
+      },
+      "technicalStatus": "source-integrated; native qualification pending",
+      "visualReview": {
+        "status": "HumanReview: NOT_PERFORMED_NONBLOCKING",
+        "reviewedExportSha256": null,
+        "evidence": null
+      },
+      "reviewGroup": "dual-pistols",
+      "runtimeExport": {
+        "path": "assets/game/icons/gun-twirling.png",
+        "installedPath": "assets/icons/gun-twirling.png",
+        "cacheKey": "gun-twirling"
+      }
+    },
+    {
+      "key": "quick-draw",
+      "name": "Quick Draw",
+      "family": "combat-emblem",
+      "sharingReason": "KMG fallback Quick Draw, for all eligible weapons.",
+      "exportProfile": "combat-emblem-64",
+      "assetAuthority": {
+        "manifest": "assets-source/original-icons/icon-overhaul-v2/production/production-manifest.json",
+        "key": "quick-draw"
+      },
+      "technicalStatus": "source-integrated; native qualification pending",
+      "visualReview": {
+        "status": "HumanReview: NOT_PERFORMED_NONBLOCKING",
+        "reviewedExportSha256": null,
+        "evidence": null
+      },
+      "reviewGroup": "dual-pistols",
+      "runtimeExport": {
+        "path": "assets/game/icons/quick-draw.png",
+        "installedPath": "assets/icons/quick-draw.png",
+        "cacheKey": "quick-draw"
+      }
+    },
+    {
+      "key": "amateur-gunslinger",
+      "name": "Amateur Gunslinger",
+      "family": "combat-emblem",
+      "sharingReason": "Amateur Gunslinger selection and Keep Amateur Gunslinger.",
+      "exportProfile": "combat-emblem-64",
+      "assetAuthority": {
+        "manifest": "assets-source/original-icons/icon-overhaul-v2/production/production-manifest.json",
+        "key": "amateur-gunslinger"
+      },
+      "technicalStatus": "source-integrated; native qualification pending",
+      "visualReview": {
+        "status": "HumanReview: NOT_PERFORMED_NONBLOCKING",
+        "reviewedExportSha256": null,
+        "evidence": null
+      },
+      "reviewGroup": "dual-pistols",
+      "runtimeExport": {
+        "path": "assets/game/icons/amateur-gunslinger.png",
+        "installedPath": "assets/icons/amateur-gunslinger.png",
+        "cacheKey": "amateur-gunslinger"
+      }
+    },
+    {
+      "key": "extra-grit",
+      "name": "Extra Grit",
+      "family": "combat-emblem",
+      "sharingReason": "Extra Grit feat, Amateur Gunslinger Trade parent selection and the exchange-for-Extra-Grit option.",
+      "exportProfile": "combat-emblem-64",
+      "assetAuthority": {
+        "manifest": "assets-source/original-icons/icon-overhaul-v2/production/production-manifest.json",
+        "key": "extra-grit"
+      },
+      "technicalStatus": "source-integrated; native qualification pending",
+      "visualReview": {
+        "status": "HumanReview: NOT_PERFORMED_NONBLOCKING",
+        "reviewedExportSha256": null,
+        "evidence": null
+      },
+      "reviewGroup": "dual-pistols",
+      "runtimeExport": {
+        "path": "assets/game/icons/extra-grit.png",
+        "installedPath": "assets/icons/extra-grit.png",
+        "cacheKey": "extra-grit"
+      }
+    },
+    {
+      "key": "use-off-hand-pistol",
+      "name": "Use Off-Hand Pistol",
+      "family": "combat-emblem",
+      "sharingReason": "Use Off-Hand Pistol toggle.",
+      "exportProfile": "combat-emblem-64",
+      "assetAuthority": {
+        "manifest": "assets-source/original-icons/icon-overhaul-v2/production/production-manifest.json",
+        "key": "use-off-hand-pistol"
+      },
+      "technicalStatus": "source-integrated; native qualification pending",
+      "visualReview": {
+        "status": "HumanReview: NOT_PERFORMED_NONBLOCKING",
+        "reviewedExportSha256": null,
+        "evidence": null
+      },
+      "reviewGroup": "dual-pistols",
+      "runtimeExport": {
+        "path": "assets/game/icons/use-off-hand-pistol.png",
+        "installedPath": "assets/icons/use-off-hand-pistol.png",
+        "cacheKey": "use-off-hand-pistol"
       }
     }
   ],
@@ -13295,6 +13414,146 @@
       "disposition": "intentional-family-share",
       "reason": "Same execution concept under the loaded paladin positive-harm wrapper (Call of the Wild extra-channel payment); source and pool named in text.",
       "technicalEvidence": "docs/TURN-UNDEAD-IMPLEMENTATION-RECORD.md"
+    },
+    {
+      "symbol": "KMG.Feats.GunTwirling",
+      "guid": "a915aabd17714a56b410de0dff7dad42",
+      "type": "BlueprintFeature",
+      "name": "Gun Twirling",
+      "module": "GritFeats",
+      "publication": "Dual-pistols mission (PR #267); late registration; native qualification pending",
+      "surface": "feat selection / character-sheet feat / tooltip",
+      "currentArt": "dual-pistols-owner-pack-r1",
+      "concept": "gun-twirling",
+      "disposition": "original-required",
+      "reason": "Gun Twirling feat.",
+      "technicalEvidence": "docs/missions/DUAL-PISTOLS-ICON-HANDOFF.md"
+    },
+    {
+      "symbol": "KMG.Feats.GunTwirling.Feint",
+      "guid": "a2cf1686dcca4c5b925ad41622a0c63b",
+      "type": "BlueprintAbility",
+      "name": "Gun Twirling Feint",
+      "module": "GritFeats",
+      "publication": "Dual-pistols mission (PR #267); late registration; native qualification pending",
+      "surface": "action bar ability / tooltip",
+      "currentArt": "dual-pistols-owner-pack-r1",
+      "concept": "gun-twirling",
+      "disposition": "original-required",
+      "reason": "Gun Twirling feint action.",
+      "technicalEvidence": "docs/missions/DUAL-PISTOLS-ICON-HANDOFF.md"
+    },
+    {
+      "symbol": "KMG.Feats.GunTwirling.FeintTarget",
+      "guid": "24a97d57a4514e0ca559e5cedaa06670",
+      "type": "BlueprintBuff",
+      "name": "Feinted",
+      "module": "GritFeats",
+      "publication": "Dual-pistols mission (PR #267); late registration; native qualification pending",
+      "surface": "visible buff slot and tooltip",
+      "currentArt": "dual-pistols-owner-pack-r1",
+      "concept": "gun-twirling",
+      "disposition": "original-required",
+      "reason": "Visible Feinted effect of the Gun Twirling feint (provider-owned feint effects keep their own icons).",
+      "technicalEvidence": "docs/missions/DUAL-PISTOLS-ICON-HANDOFF.md"
+    },
+    {
+      "symbol": "KMG.Feats.QuickDraw",
+      "guid": "fb4768a7d0314e268a4ce0b3d2a1db4a",
+      "type": "BlueprintFeature",
+      "name": "Quick Draw",
+      "module": "QuickDraw",
+      "publication": "Dual-pistols mission (PR #267); late registration; native qualification pending",
+      "surface": "feat selection / character-sheet feat / tooltip",
+      "currentArt": "dual-pistols-owner-pack-r1",
+      "concept": "quick-draw",
+      "disposition": "original-required",
+      "reason": "KMG fallback Quick Draw (not registered as the offered feat when Proper Flanking 2 provides Quick Draw; its canonical art is preserved).",
+      "technicalEvidence": "docs/missions/DUAL-PISTOLS-ICON-HANDOFF.md"
+    },
+    {
+      "symbol": "KMG.Feats.AmateurGunslinger",
+      "guid": "c77c65ba2b6d46588d2d8455299c88a8",
+      "type": "BlueprintFeatureSelection",
+      "name": "Amateur Gunslinger",
+      "module": "GritFeats",
+      "publication": "Dual-pistols mission (PR #267); late registration; native qualification pending",
+      "surface": "feat selection / character-sheet feat / tooltip",
+      "currentArt": "dual-pistols-owner-pack-r1",
+      "concept": "amateur-gunslinger",
+      "disposition": "original-required",
+      "reason": "Amateur Gunslinger selection (its deed choices keep their deed icons).",
+      "technicalEvidence": "docs/missions/DUAL-PISTOLS-ICON-HANDOFF.md"
+    },
+    {
+      "symbol": "KMG.Feats.AmateurGunslinger.KeepAmateur",
+      "guid": "a7e310b7bdbe46ef88b3bcb3f1a1996a",
+      "type": "BlueprintFeature",
+      "name": "Keep Amateur Gunslinger",
+      "module": "GritFeats",
+      "publication": "Dual-pistols mission (PR #267); late registration; native qualification pending",
+      "surface": "Amateur Gunslinger Trade choice / character-sheet feat",
+      "currentArt": "dual-pistols-owner-pack-r1",
+      "concept": "amateur-gunslinger",
+      "disposition": "original-required",
+      "reason": "Keep Amateur Gunslinger trade option.",
+      "technicalEvidence": "docs/missions/DUAL-PISTOLS-ICON-HANDOFF.md"
+    },
+    {
+      "symbol": "KMG.Feats.ExtraGrit",
+      "guid": "b53c4d4da54f42609f6fd7b54eaafc76",
+      "type": "BlueprintFeature",
+      "name": "Extra Grit",
+      "module": "GritFeats",
+      "publication": "Dual-pistols mission (PR #267); late registration; native qualification pending",
+      "surface": "feat selection / character-sheet feat / tooltip",
+      "currentArt": "dual-pistols-owner-pack-r1",
+      "concept": "extra-grit",
+      "disposition": "original-required",
+      "reason": "Extra Grit feat.",
+      "technicalEvidence": "docs/missions/DUAL-PISTOLS-ICON-HANDOFF.md"
+    },
+    {
+      "symbol": "KMG.Feats.AmateurGunslinger.Exchange",
+      "guid": "90eac1e1ef0e462f88ef9f54e2da7550",
+      "type": "BlueprintFeatureSelection",
+      "name": "Amateur Gunslinger Trade",
+      "module": "GritFeats",
+      "publication": "Dual-pistols mission (PR #267); late registration; native qualification pending",
+      "surface": "level-up Amateur Gunslinger Trade selection",
+      "currentArt": "dual-pistols-owner-pack-r1",
+      "concept": "extra-grit",
+      "disposition": "original-required",
+      "reason": "Amateur Gunslinger Trade parent selection.",
+      "technicalEvidence": "docs/missions/DUAL-PISTOLS-ICON-HANDOFF.md"
+    },
+    {
+      "symbol": "KMG.Feats.AmateurGunslinger.ExchangeForExtraGrit",
+      "guid": "2508f4c369f040ba8043fe829714fc9e",
+      "type": "BlueprintFeature",
+      "name": "Trade for Extra Grit",
+      "module": "GritFeats",
+      "publication": "Dual-pistols mission (PR #267); late registration; native qualification pending",
+      "surface": "Amateur Gunslinger Trade choice / character-sheet feat",
+      "currentArt": "dual-pistols-owner-pack-r1",
+      "concept": "extra-grit",
+      "disposition": "original-required",
+      "reason": "Exchange-for-Extra-Grit trade option.",
+      "technicalEvidence": "docs/missions/DUAL-PISTOLS-ICON-HANDOFF.md"
+    },
+    {
+      "symbol": "KMG.DualPistols.UseOffHandPistol",
+      "guid": "26d0af4308ca4a4c9a2c95913d909d39",
+      "type": "BlueprintActivatableAbility",
+      "name": "Use Off-Hand Pistol",
+      "module": "DualPistols",
+      "publication": "Dual-pistols mission (PR #267); late registration; native qualification pending",
+      "surface": "action bar toggle / tooltip",
+      "currentArt": "dual-pistols-owner-pack-r1",
+      "concept": "use-off-hand-pistol",
+      "disposition": "original-required",
+      "reason": "Use Off-Hand Pistol toggle (its hidden selection marker has no sprite).",
+      "technicalEvidence": "docs/missions/DUAL-PISTOLS-ICON-HANDOFF.md"
     }
   ],
   "uiEntries": [
@@ -13947,14 +14206,20 @@
       "crocodilian-death-roll",
       "dire-crocodile-swallowed",
       "bulette-leap",
-      "turn-undead-feat"
+      "turn-undead-feat",
+      "gun-twirling",
+      "quick-draw",
+      "amateur-gunslinger",
+      "extra-grit",
+      "use-off-hand-pistol"
     ],
-    "additionalEmblemConsumerCount": 11,
+    "additionalEmblemConsumerCount": 21,
     "crocodilianStatus": "Exact e3aeae63 hidden and 155ada89 publication PASS: nine exact live bindings, native action/status/trait UI and all twenty public roots; HumanReview NOT_PERFORMED_NONBLOCKING",
     "technicalEvidence": "reports/icon-overhaul/PAINTED-INTEGRATION-QUALIFICATION.json",
     "technicalStatus": "qualified-paired-census-and-working-save-smoke",
     "magicCircleStatus": "follow-up candidate; native verification pending; archived PR19 evidence applies only to its exact prior artifact",
-    "turnUndeadStatus": "OwnedIconAssignments.ApplyTurnUndead defines the exact late sprite bindings. Native 062054Z and 061302Z show feat selection, the learned feat, the cleric palette and CotW submenu, the pinned action, tooltip and empty-resource state. Captures cover those surfaces. Other routes follow the shared binding evidence. Owner aesthetic approval remains pending (HumanReview NOT_PERFORMED_NONBLOCKING)."
+    "turnUndeadStatus": "OwnedIconAssignments.ApplyTurnUndead defines the exact late sprite bindings. Native 062054Z and 061302Z show feat selection, the learned feat, the cleric palette and CotW submenu, the pinned action, tooltip and empty-resource state. Captures cover those surfaces. Other routes follow the shared binding evidence. Owner aesthetic approval remains pending (HumanReview NOT_PERFORMED_NONBLOCKING).",
+    "dualPistolsStatus": "OwnedIconAssignments.ApplyLate binds the ten exact consumers after GritFeatsModule, QuickDrawModule and DualPistolSelection register them. Native UI capture pending."
   },
   "sprint25ExtensionAuthorization": "Current Sprint25 append: 21 identities after the preserved v0.0.157 prefix, pinned exactly by validate_expanded_summoning_sprint25158.py: one Brachiosaurus unit, three SNA VII-IX roots, nine private carriers and eight deterministic caller adapters. No Brachiosaurus Monster rows or template children. Product-native e8b00499 proved Elephant's missing high-rank Skill Focus completion (18 instead of21 Perception at11 ranks), justifying only the hidden chassis bd380912f7c74843966c363ab281c0c2 after the previously justified trample. Standard native modifier lifetime; no fake ranks, global feat change or independent icon. Elephant unit/type/weapons/eight roots and all accepted image bytes/assignments remain unchanged. Brachiosaurus's supplied original and128px export remain delegated to the expanded-summoning manifest; tramples retain native Overrun semantic reuse. Brachiosaurus stays suppressed until complete functional/public qualification. Prior ten/twenty-identity and reserved-chassis statements are dated registration history, not the current append authority. HumanReview remains NOT_PERFORMED_NONBLOCKING.",
   "sprint26ExtensionAuthorization": "Owner-authorized Sprint26 appends45 identities after the exact6916-entry released prefix: two units, six roots, nineteen private carriers (including its private jaw-origin projectile) and eighteen deterministic caller adapters. No prior identity, approved image or assignment changes. Two original medallions use the delegated summon pipeline; Leap owns an original emblem; Gorgon petrification/trample retain inspected native effect art. HumanReview NOT_PERFORMED_NONBLOCKING; native qualification pending.",

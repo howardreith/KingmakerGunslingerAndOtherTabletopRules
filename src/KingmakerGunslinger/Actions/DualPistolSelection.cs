@@ -116,6 +116,7 @@ namespace KingmakerGunslinger.Actions
                 registry.RollbackAll();
                 throw;
             }
+            OwnedIconAssignments.ApplyLate(registry, AbilitySymbol);
             Marker = marker;
             Ability = ability;
             DualPistolActionBinding.InstallArmedComponents();

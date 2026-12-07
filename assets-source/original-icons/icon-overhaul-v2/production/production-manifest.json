@@ -146,6 +146,25 @@
       "approvedHash": "4dab2f75300b537f016351bd8ff9da19014fb651282d02f76eb9d90974530d3b"
     },
     {
+      "key": "amateur-gunslinger",
+      "source": "assets-source/original-icons/icon-overhaul-v2/production/sources/amateur-gunslinger.png",
+      "sourceSha256": "733cb3de4c0bb8a00cb1f4496102d7f0707fbef139249ea3bc9623dd67f95ed8",
+      "sourceSize": [
+        512,
+        512
+      ],
+      "export": "assets-source/original-icons/icon-overhaul-v2/production/exports/amateur-gunslinger.png",
+      "exportSha256": "a26502aa9bd8b52f78ac346842f70396178775d6bab20c8193f7e1fe11b9d051",
+      "exportSize": [
+        64,
+        64
+      ],
+      "brief": "assets-source/original-icons/icon-overhaul-v2/production/briefs/amateur-gunslinger.json",
+      "technicalStatus": "candidate-export",
+      "visualStatus": "awaiting-owner-production-review",
+      "approvedHash": null
+    },
+    {
       "key": "blazing-aura",
       "source": "assets-source/original-icons/icon-overhaul-v2/production/sources/blazing-aura.png",
       "sourceSha256": "f2dee4ea0a21ae956c7eb70166c70e3b5ca9302eda4a3ebbf1ff302baf4dd369",
@@ -602,6 +621,25 @@
       "approvedHash": "874338c2b734e966b6de731e11f71c6edab49b07e21e3dd5310f3e0533063c1f"
     },
     {
+      "key": "extra-grit",
+      "source": "assets-source/original-icons/icon-overhaul-v2/production/sources/extra-grit.png",
+      "sourceSha256": "d88dcaed0dd3ce668bcd945354c2eaafeb3e3f989bd3193e24027e02a7a01ed8",
+      "sourceSize": [
+        512,
+        512
+      ],
+      "export": "assets-source/original-icons/icon-overhaul-v2/production/exports/extra-grit.png",
+      "exportSha256": "fe4624e280f7b0afbe594b51506be5dc5fddffbfb64a2acd4255ae8bce9f105a",
+      "exportSize": [
+        64,
+        64
+      ],
+      "brief": "assets-source/original-icons/icon-overhaul-v2/production/briefs/extra-grit.json",
+      "technicalStatus": "candidate-export",
+      "visualStatus": "awaiting-owner-production-review",
+      "approvedHash": null
+    },
+    {
       "key": "fiery-glare",
       "source": "assets-source/original-icons/icon-overhaul-v2/production/sources/fiery-glare.png",
       "sourceSha256": "a3ed28c9a92940f60cee501ecd429e7e4d7c5bd7d8f6f209124985d6863005e3",
@@ -797,6 +835,25 @@
       "technicalStatus": "candidate-export",
       "visualStatus": "approved",
       "approvedHash": "bc317b417fa3e9ec6e8599189780839f9df01df0d51a1d145750c484d143a4fd"
+    },
+    {
+      "key": "gun-twirling",
+      "source": "assets-source/original-icons/icon-overhaul-v2/production/sources/gun-twirling.png",
+      "sourceSha256": "6a1eeea31821d22dd3d0629cf099ffb5ab574fbe008a661207835a7dbe66569f",
+      "sourceSize": [
+        512,
+        512
+      ],
+      "export": "assets-source/original-icons/icon-overhaul-v2/production/exports/gun-twirling.png",
+      "exportSha256": "ff22322b045439de5dc10940ebdc4056f3732770555628b703005fea69840d0f",
+      "exportSize": [
+        64,
+        64
+      ],
+      "brief": "assets-source/original-icons/icon-overhaul-v2/production/briefs/gun-twirling.json",
+      "technicalStatus": "candidate-export",
+      "visualStatus": "awaiting-owner-production-review",
+      "approvedHash": null
     },
     {
       "key": "hydraulic-blind",
@@ -1310,6 +1367,25 @@
       "technicalStatus": "candidate-export",
       "visualStatus": "approved",
       "approvedHash": "ad9e3c206c9289472468d9aeb45f6c778918cd19fa877b38b6e21c8baa189ae5"
+    },
+    {
+      "key": "quick-draw",
+      "source": "assets-source/original-icons/icon-overhaul-v2/production/sources/quick-draw.png",
+      "sourceSha256": "c6fbff82f1e214bdcb86c958ff25949dfc514c8be5abebb14f7fb378012b5dda",
+      "sourceSize": [
+        512,
+        512
+      ],
+      "export": "assets-source/original-icons/icon-overhaul-v2/production/exports/quick-draw.png",
+      "exportSha256": "3c98c43a44a664e3461597b98fa07f1a8fe8049550badb8861e6b5d29931520e",
+      "exportSize": [
+        64,
+        64
+      ],
+      "brief": "assets-source/original-icons/icon-overhaul-v2/production/briefs/quick-draw.json",
+      "technicalStatus": "candidate-export",
+      "visualStatus": "awaiting-owner-production-review",
+      "approvedHash": null
     },
     {
       "key": "renew-winds",
@@ -1925,6 +2001,25 @@
       "technicalStatus": "candidate-export",
       "visualStatus": "approved",
       "approvedHash": "2330239826e42c2b5d46e1c61297173847ae6242882d0543329af60320d26f92"
+    },
+    {
+      "key": "use-off-hand-pistol",
+      "source": "assets-source/original-icons/icon-overhaul-v2/production/sources/use-off-hand-pistol.png",
+      "sourceSha256": "a384cc229ac838ce3fc7da69e7e72fcb346fc99db7ff9f10e51bd85b3d58827b",
+      "sourceSize": [
+        512,
+        512
+      ],
+      "export": "assets-source/original-icons/icon-overhaul-v2/production/exports/use-off-hand-pistol.png",
+      "exportSha256": "cb860f69a13e665f80c5652ad49518fb11a194441985fd4c21ad71a097498bcc",
+      "exportSize": [
+        64,
+        64
+      ],
+      "brief": "assets-source/original-icons/icon-overhaul-v2/production/briefs/use-off-hand-pistol.json",
+      "technicalStatus": "candidate-export",
+      "visualStatus": "awaiting-owner-production-review",
+      "approvedHash": null
     },
     {
       "key": "water-affinity",

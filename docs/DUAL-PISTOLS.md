@@ -21,7 +21,9 @@ feature and keep their existing behavior.
   haste each add one attack overall, never one per pistol. Manyshot remains bow-only.
 - Each pistol fires its own loaded round. A pistol that cannot fire (empty with no legal free reload, Wrecked, or held
   back after a misfire) loses its own scheduled attacks; they never move to the other pistol, and it is not animated
-  firing. If only one pistol can fire, the full attack claims no off-hand attack and takes no two-weapon penalty.
+  firing. If only the main-hand pistol can fire, the full attack claims no off-hand attack and takes no two-weapon
+  penalty. If only the off-hand pistol can fire, it makes only its own off-hand attacks, at the off-hand penalty; the
+  main-hand attacks are lost.
 - With one empty pistol, a single attack fires the loaded one.
 
 ## Reloading
@@ -40,14 +42,18 @@ feature and keep their existing behavior.
   While it is off they use your main-hand pistol; reloading, clearing and repairing use the off-hand pistol when only it
   needs it. The action's description names the pistol. A queued reload whose pistol was swapped for another, even an
   identical one, is cancelled with "Reload setup changed. Try again."
-- Reactions to handling resolve before the reload completes: if an attack of opportunity leaves you unable to act, the
-  reload does not happen. In a full attack the first attack's free reload is the one exception: it completes at once.
+- Reactions to handling resolve before the reload completes, in order: holstering the other pistol first, then
+  loading. If an attack of opportunity leaves you unable to act, the reload does not happen and no ammunition is spent.
+  This includes the free reload before a full attack's first shot: that attack waits for the reactions, and is not made
+  if you can no longer act.
 - Reloading and holstering an early pistol provoke attacks of opportunity; drawing does not. Each holstered pistol is
   its own provoking action, including putting pistols away by switching weapon sets in combat, and a free holster still
   provokes. A foe with several attacks of opportunity (Combat Reflexes) can use one per action. Lightning Reload's
   reload does not provoke.
-- Putting away any weapon from your hands during combat (switching weapon sets or unequipping it) provokes attacks of
-  opportunity, whatever it costs; drawing does not. Shields, natural weapons and the inventory screen's preview do not.
+- Voluntarily putting away any weapon from your hands during combat, melee weapons included (switching weapon sets,
+  or unequipping it into your inventory), provokes attacks of opportunity, whatever it costs. Drawing does not, and
+  neither do a dropped or removed weapon, shields, natural weapons, changes to a weapon set you are not using, or the
+  inventory screen's preview.
 - During a full attack, an empty pistol is reloaded only when the reload is genuinely free and the Reload Firearm
   auto-use setting is on, and only with a legal hand: with two pistols that means Gun Twirling's free holster and Quick
   Draw's free draw. Lightning Reload (once per round, shared by both pistols) can supply one free reload.

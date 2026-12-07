@@ -380,6 +380,9 @@ namespace KingmakerGunslinger.GritFeats
                 Route(combat, gunslinger.CharacterClass, "$KMG_GunTwirling_Route"), grant };
             fields.Configure(set.GunTwirling, LocalizationService.Create("KMG.Feat.GunTwirling.Name", "Gun Twirling"),
                 LocalizationService.Create("KMG.Feat.GunTwirling.Description", GunTwirlingDescription), twirlIcon);
+            // Owner-supplied emblems replace the native donor sprites above on these exact identities.
+            OwnedIconAssignments.ApplyLate(registry, GunTwirlingSymbol, FeintSymbol, FeintTargetSymbol, AmateurSymbol,
+                KeepAmateurSymbol, ExtraGritSymbol, ExchangeSymbol, ExchangeForExtraGritSymbol);
 
             lock (Gate) _set = set;
 
