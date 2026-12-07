@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using Harmony12;
 using Kingmaker;
 using Kingmaker.Blueprints.Facts;
@@ -52,10 +53,22 @@ namespace KingmakerGunslinger.QuickDraw
         private static void Postfix() { QuickDrawRespecCarryOver.SkipProvider = null; }
     }
 
-    [HarmonyPatch(typeof(UnitHelper), "AddFact", typeof(UnitDescriptor), typeof(BlueprintUnitFact), typeof(MechanicsContext),
-        typeof(Kingmaker.Blueprints.Classes.Selection.FeatureParam))]
+    // UnitHelper has a generic AddFact<TFact> with the same parameters; the attribute form would be ambiguous (and an
+    // ambiguous match fails the whole patch installation), so the exact non-generic method is selected here.
+    [HarmonyPatch]
     internal static class QuickDrawRespecRestorePatch
     {
+        private static System.Reflection.MethodBase TargetMethod()
+        {
+            System.Reflection.MethodInfo target = typeof(UnitHelper).GetMethods(System.Reflection.BindingFlags.Public |
+                    System.Reflection.BindingFlags.Static)
+                .SingleOrDefault(m => m.Name == "AddFact" && !m.IsGenericMethodDefinition &&
+                    m.GetParameters().Select(p => p.ParameterType).SequenceEqual(new[] { typeof(UnitDescriptor),
+                        typeof(BlueprintUnitFact), typeof(MechanicsContext), typeof(Kingmaker.Blueprints.Classes.Selection.FeatureParam) }));
+            if (target == null) throw new MissingMethodException("UnitHelper.AddFact (non-generic) was unavailable.");
+            return target;
+        }
+
         private static bool Prefix(BlueprintUnitFact __1, ref Kingmaker.Blueprints.Facts.Fact __result)
         {
             BlueprintUnitFact skip = QuickDrawRespecCarryOver.SkipProvider;
