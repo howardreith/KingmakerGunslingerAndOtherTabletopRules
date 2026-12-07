@@ -154,6 +154,44 @@ namespace KmgLoaderCompatHarness
 
         // ---- R3-F8: a voluntary stow through the inventory, versus a scripted removal ----
 
+        /// <summary>
+        /// Every engine attack of opportunity a watched foe makes (raised by UnitCombatState.AttackOfOpportunity once it has
+        /// started the attack and before it spends the budget), with the call path that issued it, and every weapon attack
+        /// by the foe or the stowing character on any target.
+        /// </summary>
+        private sealed class OpportunityRecorder : IAttackOfOpportunityHandler, IGlobalRulebookHandler<Kingmaker.RuleSystem.Rules.RuleAttackWithWeapon>
+        {
+            internal UnitEntityData Foe, Character;
+            internal readonly JArray Opportunities = new JArray();
+            internal readonly JArray Attacks = new JArray();
+
+            private string Name(UnitEntityData unit) { return unit == null ? null : unit == Foe ? "foe" : unit == Character ? "character" : unit.Blueprint.name; }
+
+            public void HandleAttackOfOpportunity(UnitEntityData attacker, UnitEntityData target)
+            {
+                if (attacker != Foe) return;
+                var frames = new System.Diagnostics.StackTrace(1, false).GetFrames() ?? new System.Diagnostics.StackFrame[0];
+                Opportunities.Add(new JObject
+                {
+                    ["frame"] = Time.frameCount, ["target"] = Name(target), ["remainingBeforeSpend"] = attacker.CombatState.AttackOfOpportunityCount,
+                    ["callPath"] = new JArray(frames.Take(10).Select(f => f.GetMethod() == null ? "?" :
+                        (f.GetMethod().DeclaringType == null ? "" : f.GetMethod().DeclaringType.Name + ".") + f.GetMethod().Name))
+                });
+            }
+
+            public void OnEventAboutToTrigger(Kingmaker.RuleSystem.Rules.RuleAttackWithWeapon evt) { }
+
+            public void OnEventDidTrigger(Kingmaker.RuleSystem.Rules.RuleAttackWithWeapon evt)
+            {
+                if (evt == null || (evt.Initiator != Foe && evt.Initiator != Character)) return;
+                Attacks.Add(new JObject
+                {
+                    ["frame"] = Time.frameCount, ["attacker"] = Name(evt.Initiator), ["target"] = Name(evt.Target),
+                    ["weapon"] = evt.Weapon == null ? null : evt.Weapon.Blueprint.name, ["attackOfOpportunity"] = evt.IsAttackOfOpportunity
+                });
+            }
+        }
+
         private IEnumerable<object> VoluntaryStowCase(string mode, JObject rows)
         {
             var row = new JObject();
@@ -170,6 +208,8 @@ namespace KmgLoaderCompatHarness
             var sword = new ItemEntityWeapon(ResourcesLibrary.TryGetBlueprint<BlueprintItemWeapon>(NativeShortswordItem));
             var counter = new RollCounter { Attacker = foe, Target = main };
             IDisposable subscription = EventBus.Subscribe(counter);
+            var recorder = new OpportunityRecorder { Foe = foe, Character = main };
+            IDisposable recording = EventBus.Subscribe(recorder);
             var log = new ProductLogTap("quick-draw", "handling.");
             Kingmaker.EntitySystem.Stats.ModifiableValue.Modifier hpModifier = null;
             try
@@ -221,11 +261,14 @@ namespace KmgLoaderCompatHarness
                 yield return GameSeconds(3.0);
                 row["reactions"] = counter.Count;
                 row["foeAfter"] = FoeBudget(foe);
+                row["foeOpportunities"] = recorder.Opportunities;
+                row["weaponAttacks"] = recorder.Attacks;
                 row["productLog"] = log.Lines;
             }
             finally
             {
                 log.Dispose();
+                recording.Dispose();
                 subscription.Dispose();
                 try
                 {

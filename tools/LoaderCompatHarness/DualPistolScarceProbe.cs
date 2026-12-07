@@ -82,7 +82,7 @@ namespace KmgLoaderCompatHarness
         {
             var row = new JObject();
             rows["unspentCartridge"] = row;
-            row["fixture"] = "synthetic level-1 Gunslinger with +5 base attack bonus (BAB 6) and Improved Two-Weapon Fighting (two attacks with each pistol), Gun Twirling, Quick Draw, Rapid Reload (Pistol), paper mode, auto-use; both pistols loaded and exactly one paper cartridge shared; the first shot is a forced natural 1 (a misfire that breaks the main pistol), so the main pistol's later attack, which the plan gave the cartridge, is skipped and the cartridge stays unspent";
+            row["fixture"] = "synthetic level-1 Gunslinger with +5 base attack bonus (BAB 6), Two-Weapon Fighting and Improved Two-Weapon Fighting (two attacks with each pistol), Gun Twirling, Quick Draw, Rapid Reload (Pistol), paper mode, auto-use; both pistols loaded and exactly one paper cartridge shared; the first shot is a forced natural 1 (a misfire that breaks the main pistol), so the main pistol's later attack, which the plan gave the cartridge, is skipped and the cartridge stays unspent for the off hand's second attack (kept as contingent)";
             Game.Instance.IsPaused = true;
             UnitEntityData actor = DualWitness("UnspentWitness", from, to, out UnitEntityData target,
                 out ItemEntityWeapon primary, out ItemEntityWeapon secondary);
@@ -91,6 +91,8 @@ namespace KmgLoaderCompatHarness
             try
             {
                 actor.Descriptor.Stats.BaseAttackBonus.AddModifier(5, (GameLogicComponent)null, Kingmaker.Enums.ModifierDescriptor.None);
+                // The engine adds the second off-hand attack only at two-weapon mechanics rank 3, which needs both feats.
+                AddFeat(actor, TwoWeaponFightingFeat);
                 AddFeat(actor, ImprovedTwoWeaponFightingFeat);
                 HandlingFeats(actor);
                 AddFeat(actor, RapidReloadPistolChoice);
