@@ -308,6 +308,10 @@ namespace KmgLoaderCompatHarness
             try
             {
                 actor.Descriptor.Stats.BaseAttackBonus.AddModifier(5, (GameLogicComponent)null, Kingmaker.Enums.ModifierDescriptor.None);
+                // Grit is regained only against a qualifying foe (in combat, not helpless, not far below the gunslinger's
+                // level): the hostile fixture gets four Fighter levels.
+                Level(target, ResourcesLibrary.TryGetBlueprint<BlueprintCharacterClass>(FighterClass), null, 4);
+                row["targetCharacterLevel"] = target.Descriptor.Progression.CharacterLevel;
                 HandlingFeats(actor);
                 AddFeat(actor, RapidReloadPistolChoice);
                 PaperMode(actor, true);
