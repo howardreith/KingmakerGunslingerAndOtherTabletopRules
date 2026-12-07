@@ -52,8 +52,11 @@ namespace KmgLoaderCompatHarness
         private UnitEntityData NativeHostile(UnitEntityData enemyOf, Vector3 position, Func<BlueprintUnit, bool> match, JObject row, string key,
             string typeFallbackFact = null, bool typeFallback = false)
         {
-            // The first matching native unit whose disposable copy actually joins the game state (some native units spawn
-            // detached, and the engine interrupts every command aimed at a unit outside the state).
+            // The first matching native unit whose disposable copy actually joins the game state (the engine interrupts every
+            // command aimed at a unit outside the state). SpawnUnit only queues the new unit; the engine's entity-creation
+            // controller adds it to the state on its next tick. Each spawn here is followed by that same controller tick, so a
+            // unit is checked, used or removed only once the engine has added it (removing a still-queued unit disposed it
+            // before the queue later added it to the state, which is what earlier runs did).
             BlueprintUnit[] sources = ResourcesLibrary.GetBlueprints<BlueprintUnit>().Where(b => b != null && match(b))
                 .OrderBy(b => b.AssetGuid, StringComparer.Ordinal).Take(8).ToArray();
             var tried = new JArray();
@@ -61,12 +64,17 @@ namespace KmgLoaderCompatHarness
             foreach (BlueprintUnit source in sources)
             {
                 UnitEntityData reference = SpawnHostile(enemyOf, position + Vector3.right * 30f);
+                Game.Instance.EntityCreator.Tick();
                 BlueprintUnit clone = UnityEngine.Object.Instantiate(source);
                 clone.name = "KmgLoaderCompat_Native_" + (++unitIndex);
                 clone.Faction = reference.Blueprint.Faction;
                 clones.Add(clone);
                 UnitEntityData unit = null;
-                try { unit = Game.Instance.EntityCreator.SpawnUnit(clone, position, Quaternion.identity, Game.Instance.State.LoadedAreaState.MainState); }
+                try
+                {
+                    unit = Game.Instance.EntityCreator.SpawnUnit(clone, position, Quaternion.identity, Game.Instance.State.LoadedAreaState.MainState);
+                    Game.Instance.EntityCreator.Tick();
+                }
                 catch (Exception exception) { tried.Add(source.name + ":throws " + exception.GetType().Name); }
                 RemoveWitness(reference); spawned.Remove(reference); observer.Units.Remove(reference);
                 if (unit == null) { tried.Add(source.name + ":null"); continue; }
@@ -74,7 +82,7 @@ namespace KmgLoaderCompatHarness
                 if (!unit.IsInState || !unit.IsInGame)
                 {
                     tried.Add(source.name + ":inState=" + unit.IsInState + ";inGame=" + unit.IsInGame);
-                    unit.Dispose();
+                    RemoveWitness(unit);
                     continue;
                 }
                 tried.Add(source.name + ":used");
@@ -88,11 +96,12 @@ namespace KmgLoaderCompatHarness
             }
             row[key + "Blueprint"] = null;
             if (!typeFallback || sources.Length == 0) return null;
-            // Fallback: every native copy spawned outside the game state (the engine interrupts commands aimed at such a unit).
+            // Fallback: no native copy joined the game state (the engine interrupts commands aimed at such a unit).
             // The ordinary disposable hostile is used instead, carrying the matched native unit's creature type and
             // Intelligence, and the native creature-type fact that unit's progression gives it (none for a goblin).
             BlueprintUnit model = sources[0];
             UnitEntityData stand = SpawnHostile(enemyOf, position);
+            Game.Instance.EntityCreator.Tick();
             stand.IsBrainActive = false;
             stand.Descriptor.Stats.Intelligence.BaseValue = model.Intelligence;
             if (typeFallbackFact != null)
