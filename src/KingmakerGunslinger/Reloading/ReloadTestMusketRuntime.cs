@@ -200,6 +200,32 @@ namespace KingmakerGunslinger.Reloading
         /// each provoke (drawing it back does not). Other firearm families keep their existing behavior. Returns the
         /// ticket a caller can wait on before <see cref="Commit"/>.
         /// </summary>
+        /// <summary>Whether this reload must first holster the other pistol (a provoking action of its own).</summary>
+        internal static bool NeedsHolster(ReloadTestMusketAvailability availability)
+        {
+            return ProvokesHandling(availability) && availability.HandDecision == ReloadHandDecision.FreeHolsterAndDraw;
+        }
+
+        /// <summary>The holster step alone (resolved before the reload step is provoked).</summary>
+        internal static FirearmHandlingTicket ProvokeHolster(UnitDescriptor caster, ReloadTestMusketAvailability availability)
+        {
+            Validate(caster, availability);
+            var ticket = new FirearmHandlingTicket { Actor = caster.Unit };
+            if (NeedsHolster(availability))
+                FirearmHandlingProvocation.Provoke(caster.Unit, FirearmHandlingAction.Holster, ticket);
+            return ticket;
+        }
+
+        /// <summary>The loading step alone (after any holster reaction resolved and the caster can still act).</summary>
+        internal static FirearmHandlingTicket ProvokeReload(UnitDescriptor caster, ReloadTestMusketAvailability availability, bool reloadProvokes)
+        {
+            Validate(caster, availability);
+            var ticket = new FirearmHandlingTicket { Actor = caster.Unit };
+            if (ProvokesHandling(availability) && reloadProvokes)
+                FirearmHandlingProvocation.Provoke(caster.Unit, FirearmHandlingAction.Reload, ticket);
+            return ticket;
+        }
+
         internal static FirearmHandlingTicket ProvokeHandling(UnitDescriptor caster,
             ReloadTestMusketAvailability availability, bool reloadProvokes, FirearmHandlingTicket ticket)
         {

@@ -86,6 +86,8 @@ namespace KingmakerGunslinger.Firing
             internal bool Lightning;
             internal FirearmHandlingTicket Ticket;
             internal double Deadline;
+            // Ordinary reload in two provoking steps: the holster resolves first, then the loading step is provoked.
+            internal bool LoadingProvoked;
         }
 
         internal static void Install(HarmonyInstance harmony)
@@ -529,6 +531,18 @@ namespace KingmakerGunslinger.Firing
                     PendingHandling pending = state.Pending;
                     if (!pending.Ticket.Resolved && Now() < pending.Deadline && CanAct(state.Actor))
                         return Postpone(__instance, ref __result);
+                    if (pending.Ticket.Resolved && !pending.Lightning && !pending.LoadingProvoked && CanAct(state.Actor))
+                    {
+                        // The holster's reactions resolved and the actor can act: now the loading step provokes.
+                        ReloadTestMusketAvailability live = LegalFreeReload(state.Actor, pending.Weapon);
+                        if (live != null)
+                        {
+                            pending.LoadingProvoked = true;
+                            pending.Ticket = ReloadTestMusketRuntime.ProvokeReload(state.Actor.Descriptor, live, true);
+                            pending.Deadline = Now() + ReactionWaitSeconds;
+                            if (!pending.Ticket.Resolved) return Postpone(__instance, ref __result);
+                        }
+                    }
                     state.Pending = null;
                     if (!pending.Ticket.Resolved)
                     {
@@ -732,13 +746,16 @@ namespace KingmakerGunslinger.Firing
                     if (mayWait && ReloadTestMusketRuntime.ProvokesHandling(reload) &&
                         FirearmHandlingProvocation.WouldProvoke(state.Actor))
                     {
-                        FirearmHandlingTicket ticket = ReloadTestMusketRuntime.ProvokeHandling(state.Actor.Descriptor,
-                            reload, true, null);
-                        if (ticket.Reserved > 0)
+                        bool holster = ReloadTestMusketRuntime.NeedsHolster(reload);
+                        FirearmHandlingTicket ticket = holster
+                            ? ReloadTestMusketRuntime.ProvokeHolster(state.Actor.Descriptor, reload)
+                            : ReloadTestMusketRuntime.ProvokeReload(state.Actor.Descriptor, reload, true);
+                        if (ticket.Reserved > 0 || holster)
                         {
                             state.Pending = new PendingHandling
                             {
-                                Weapon = weapon, Lightning = false, Ticket = ticket, Deadline = Now() + ReactionWaitSeconds
+                                Weapon = weapon, Lightning = false, Ticket = ticket, Deadline = Now() + ReactionWaitSeconds,
+                                LoadingProvoked = !holster
                             };
                             return Step.Postponed;
                         }

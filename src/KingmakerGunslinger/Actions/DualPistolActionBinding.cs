@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using System.Runtime.CompilerServices;
 using Harmony12;
 using Kingmaker.Items;
@@ -50,11 +51,54 @@ namespace KingmakerGunslinger.Actions
             Armed.Add(marker, new Holder { Item = item });
         }
 
-        /// <summary>Whether an attack with this weapon may consume this armed marker (any weapon when it is not bound).</summary>
+        /// <summary>
+        /// Whether an attack with this weapon may consume this armed marker. A marker armed with a chosen pistol carries
+        /// that pistol's persisted item identity (it survives save and load); only that exact pistol consumes it. A marker
+        /// armed without two pistols is unbound and any firearm attack uses it, as before.
+        /// </summary>
         internal static bool ArmedAllows(Buff marker, ItemEntityWeapon weapon)
         {
+            if (marker == null) return true;
+            DualPistolArmedFirearm persisted = marker.Components.OfType<DualPistolArmedFirearm>().FirstOrDefault();
+            if (persisted != null && !string.IsNullOrEmpty(persisted.FirearmId))
+                return weapon != null && persisted.FirearmId == IdentityOf(weapon);
             Holder holder;
-            return marker == null || !Armed.TryGetValue(marker, out holder) || ReferenceEquals(holder.Item, weapon);
+            return !Armed.TryGetValue(marker, out holder) || ReferenceEquals(holder.Item, weapon);
+        }
+
+        /// <summary>Kingmaker's own persisted identity of the exact item (ItemEntity.UniqueId), or null.</summary>
+        internal static string IdentityOf(ItemEntityWeapon weapon)
+        {
+            FirearmItemId identity;
+            string reason;
+            return weapon != null && new KingmakerFirearmItemIdentityProvider().TryGetIdentity(weapon, out identity, out reason) && identity != null
+                ? identity.ToString() : null;
+        }
+
+        /// <summary>Records the chosen pistol on the armed marker so the binding survives save and load.</summary>
+        internal static void Persist(Buff marker, ItemEntityWeapon item)
+        {
+            if (marker == null || item == null) return;
+            BindArmed(marker, item);
+            DualPistolArmedFirearm persisted = marker.Components.OfType<DualPistolArmedFirearm>().FirstOrDefault();
+            if (persisted != null) persisted.FirearmId = IdentityOf(item);
+        }
+
+        /// <summary>
+        /// Adds the persisted-binding component to the armed markers of Stunning Shot and Death's Shot (runtime-registered
+        /// blueprints). An older save's marker has no stored identity and stays unbound.
+        /// </summary>
+        internal static void InstallArmedComponents()
+        {
+            var gunslinger = BlueprintBootstrap.GunslingerClass;
+            if (gunslinger == null) return;
+            foreach (var marker in new[] { gunslinger.StunningShot.ArmedMarker, gunslinger.DeathsShot.ArmedMarker })
+            {
+                if (marker == null || marker.ComponentsArray.OfType<DualPistolArmedFirearm>().Any()) continue;
+                var component = UnityEngine.ScriptableObject.CreateInstance<DualPistolArmedFirearm>();
+                component.name = "$KMG_DualPistols_ArmedFirearm";
+                marker.ComponentsArray = marker.ComponentsArray.Concat(new Kingmaker.Blueprints.BlueprintComponent[] { component }).ToArray();
+            }
         }
 
         /// <summary>The selected pistol (Use Off-Hand Pistol) when the unit holds two early pistols, otherwise null.</summary>
@@ -82,6 +126,13 @@ namespace KingmakerGunslinger.Actions
         }
     }
 
+    /// <summary>The chosen pistol's persisted identity on an armed deed marker (per buff, saved with it).</summary>
+    public sealed class DualPistolArmedFirearm : Kingmaker.UnitLogic.Buffs.Components.BuffLogic
+    {
+        [Newtonsoft.Json.JsonProperty]
+        public string FirearmId;
+    }
+
     /// <summary>Binds the chosen pistol when a Quick Clear, Lightning Reload or Repair Firearm command is created.</summary>
     [HarmonyPatch(typeof(UnitUseAbility), MethodType.Constructor,
         typeof(UnitCommand.CommandType), typeof(AbilityData), typeof(TargetWrapper))]
@@ -103,6 +154,8 @@ namespace KingmakerGunslinger.Actions
                         c.EffectiveCondition != FirearmCondition.Wrecked);
                 else if (BlueprintBootstrap.RepairTestMusketAbility != null && ReferenceEquals(blueprint, BlueprintBootstrap.RepairTestMusketAbility))
                     item = DualPistolActionBinding.ActionTarget(__1.Caster, c => c.EffectiveCondition != FirearmCondition.Normal);
+                else if (ReferenceEquals(blueprint, gunslinger.StunningShot.Ability) || ReferenceEquals(blueprint, gunslinger.DeathsShot.Ability))
+                    item = DualPistolActionBinding.Selected(__1.Caster);
                 if (item == null) return;
                 DualPistolActionBinding.BindAbility(__1, item);
                 DualPistolActionBinding.Log("dual.action-bound", "ability=" + blueprint.name + ";item=" + item.Blueprint.name);

@@ -53,13 +53,44 @@ namespace KingmakerGunslinger.Reloading
             internal UnitEntityData Foe, Target;
             internal FirearmHandlingAction Action;
             internal int CreatedFrame, DispatchedFrame = -1;
-            internal int BudgetAtReservation;
+            internal int BudgetGeneration;
             internal double Deadline;
-            internal bool Dispatched, Seen, Done;
+            internal bool Dispatched, Seen, Done, Declined;
         }
 
         private static readonly object Gate = new object();
         private static readonly List<Entry> Pending = new List<Entry>();
+
+        /// <summary>
+        /// Per foe: the attacks of opportunity it had left when last observed and how many native budget refreshes have
+        /// been observed since. Natively the count only rises when the engine refills it (the real-time cooldown expiring,
+        /// a turn-based turn starting, combat ending), so any observed rise is a refresh, even back to the same number a
+        /// reservation saw.
+        /// </summary>
+        private sealed class BudgetTrack { internal int LastCount; internal int Generation; }
+        private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<UnitEntityData, BudgetTrack> Budgets =
+            new System.Runtime.CompilerServices.ConditionalWeakTable<UnitEntityData, BudgetTrack>();
+
+        private static BudgetTrack Track(UnitEntityData foe)
+        {
+            BudgetTrack track;
+            if (!Budgets.TryGetValue(foe, out track))
+            {
+                track = new BudgetTrack { LastCount = foe.CombatState.AttackOfOpportunityCount };
+                Budgets.Add(foe, track);
+            }
+            return track;
+        }
+
+        /// <summary>Observes the foe's remaining count; a rise is a native budget refresh.</summary>
+        private static int Observe(UnitEntityData foe)
+        {
+            BudgetTrack track = Track(foe);
+            int count = foe.CombatState.AttackOfOpportunityCount;
+            if (count > track.LastCount) track.Generation++;
+            track.LastCount = count;
+            return track.Generation;
+        }
         private static bool _installed;
 
         internal static void Install(ModContext context)
@@ -114,7 +145,7 @@ namespace KingmakerGunslinger.Reloading
                     var entry = new Entry
                     {
                         Foe = foe, Target = unit, Action = action, CreatedFrame = frame, Deadline = now + DeadlineSeconds,
-                        BudgetAtReservation = foe.CombatState.AttackOfOpportunityCount
+                        BudgetGeneration = Observe(foe)
                     };
                     Pending.Add(entry);
                     ticket.Entries.Add(entry);
@@ -137,6 +168,8 @@ namespace KingmakerGunslinger.Reloading
             lock (Gate)
             {
                 if (Pending.Count == 0) return;
+                foreach (UnitEntityData foe in Pending.Where(item => !item.Done && item.Foe != null).Select(item => item.Foe).Distinct().ToArray())
+                    Observe(foe);
                 int frame = UnityEngine.Time.frameCount;
                 double now = Now();
                 foreach (Entry item in Pending)
@@ -161,11 +194,13 @@ namespace KingmakerGunslinger.Reloading
                 {
                     if (item.Done || item.Dispatched || frame <= item.CreatedFrame) continue;
                     if (busy.Contains(item.Foe) || Running(item.Foe)) continue;
-                    if (item.Foe.CombatState.AttackOfOpportunityCount > item.BudgetAtReservation)
+                    if (Track(item.Foe).Generation != item.BudgetGeneration)
                     {
-                        // The foe's budget refreshed (a new round) before this reaction was offered: the originating
-                        // round's budget no longer exists, so the reaction is declined rather than charged to the new one.
+                        // The foe's budget refreshed (a new round or turn) before this reaction was offered: the
+                        // originating budget no longer exists, so the reaction is declined, not charged to the new one.
                         item.Done = true;
+                        item.Declined = true;
+                        Log("handling.reaction-declined", "reason=budget-refreshed;action=" + item.Action + ";foe=" + item.Foe.CharacterName);
                         continue;
                     }
                     busy.Add(item.Foe);

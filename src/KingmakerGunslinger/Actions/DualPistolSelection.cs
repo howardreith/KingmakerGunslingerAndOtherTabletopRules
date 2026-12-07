@@ -118,6 +118,7 @@ namespace KingmakerGunslinger.Actions
             }
             Marker = marker;
             Ability = ability;
+            DualPistolActionBinding.InstallArmedComponents();
             _handler = new Handler();
             EventBus.Subscribe(_handler);
             context.Logger.Info("firearms", "dual-selection.ready", "ability=" + ability.AssetGuid + ";marker=" + marker.AssetGuid);

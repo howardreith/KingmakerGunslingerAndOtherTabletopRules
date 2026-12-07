@@ -92,14 +92,27 @@ namespace KingmakerGunslinger.Reloading
             ReloadTestMusketAvailability availability = null;
             try
             {
+                // Holstering the other pistol is its own provoking action: its reactions resolve first, and the loading
+                // step is provoked only if the caster can still act afterwards.
                 availability = Begin(context, out ticket);
+                bool resolved = true;
                 if (ticket != null)
                 {
                     double deadline = GameSeconds() + ReactionWaitSeconds;
                     while (!ticket.Resolved && GameSeconds() < deadline && CanStillAct(context))
                         yield return null;
+                    resolved = ticket.Resolved;
                 }
-                if (availability != null) Finish(context, availability, ticket == null || ticket.Resolved);
+                FirearmHandlingTicket loading = null;
+                if (availability != null && resolved && CanStillAct(context))
+                {
+                    loading = ReloadTestMusketRuntime.ProvokeReload(context.Caster.Descriptor, availability, true);
+                    double deadline = GameSeconds() + ReactionWaitSeconds;
+                    while (!loading.Resolved && GameSeconds() < deadline && CanStillAct(context))
+                        yield return null;
+                    resolved = loading.Resolved;
+                }
+                if (availability != null) Finish(context, availability, resolved);
             }
             finally
             {
@@ -148,7 +161,7 @@ namespace KingmakerGunslinger.Reloading
                         "The queued reload plan no longer matches the current paper-cartridge mode or target firearm.");
                     return null;
                 }
-                ticket = ReloadTestMusketRuntime.ProvokeHandling(context.Caster.Descriptor, availability, true, null);
+                ticket = ReloadTestMusketRuntime.ProvokeHolster(context.Caster.Descriptor, availability);
                 return availability;
             }
             catch (Exception exception)

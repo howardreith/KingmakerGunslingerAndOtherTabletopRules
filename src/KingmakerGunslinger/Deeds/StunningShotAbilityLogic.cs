@@ -49,11 +49,21 @@ namespace KingmakerGunslinger.Deeds
                 !IsAvailableFor(context.Ability))
                 throw new InvalidOperationException(
                     "Stunning Shot became unavailable before arming.");
+            // With two pistols the deed is armed for the pistol chosen when the command was created; if that pistol is no
+            // longer held the deed is not armed.
+            Kingmaker.Items.ItemEntityWeapon chosen = Actions.DualPistolActionBinding.BoundTo(context.Ability) ??
+                Actions.DualPistolActionBinding.Selected(context.Caster.Descriptor);
+            if (chosen != null && !ReferenceEquals(context.Caster.Descriptor.Body.PrimaryHand.MaybeWeapon, chosen) &&
+                !ReferenceEquals(context.Caster.Descriptor.Body.SecondaryHand.MaybeWeapon, chosen))
+            {
+                Actions.DualPistolActionBinding.Log("dual.armed-deed-cancelled", "reason=chosen-pistol-not-held;deed=" + ArmedMarker.name);
+                yield return new AbilityDeliveryTarget(target);
+                yield break;
+            }
             context.Caster.Descriptor.Buffs.AddBuff(ArmedMarker, context, null);
-            Actions.DualPistolActionBinding.BindArmed(System.Linq.Enumerable.FirstOrDefault(
+            Actions.DualPistolActionBinding.Persist(System.Linq.Enumerable.FirstOrDefault(
                 System.Linq.Enumerable.OfType<Kingmaker.UnitLogic.Buffs.Buff>(context.Caster.Descriptor.Buffs.RawFacts),
-                value => ReferenceEquals(value.Blueprint, ArmedMarker)),
-                Actions.DualPistolActionBinding.Selected(context.Caster.Descriptor));
+                value => ReferenceEquals(value.Blueprint, ArmedMarker)), chosen);
             if (!context.Caster.Descriptor.Buffs.RawFacts.OfType<Buff>().Any(value =>
                 ReferenceEquals(value.Blueprint, ArmedMarker)))
                 throw new InvalidOperationException("Stunning Shot marker was rejected.");
