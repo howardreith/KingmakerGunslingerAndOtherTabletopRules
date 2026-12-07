@@ -678,6 +678,20 @@ namespace KmgLoaderCompatHarness
                     turn.OnHoverObjectChanged(null, target.View.gameObject);
                     int hovered = Time.frameCount;
                     yield return Until("the turn's hover prediction", () => Time.frameCount > hovered + 5 || controller.CurrentTurn != turn, 5);
+                    row["smartCursorAfterHover"] = R6SmartCursor(turn, target);
+                    // The player's "change smart action" control (TurnController.TryChangeSmartAction, bound to the in-game input
+                    // layer) cycles the hovered target's enabled variants; it is pressed until the full attack is offered or every
+                    // variant has been tried.
+                    var changes = new JArray();
+                    row["smartActionChanges"] = changes;
+                    for (int press = 0; press < 12 && !turn.EnabledFullAttack && controller.CurrentTurn == turn; press++)
+                    {
+                        bool changed = turn.TryChangeSmartAction();
+                        int pressed = Time.frameCount;
+                        yield return Until("the smart action change", () => Time.frameCount > pressed + 2 || controller.CurrentTurn != turn, 5);
+                        changes.Add(new JObject { ["changed"] = changed, ["enabledFullAttack"] = turn.EnabledFullAttack, ["index"] = R6Field(turn, "m_CurrentSmartCursorIndex") });
+                        if (!changed) break;
+                    }
                     row["enabledFullAttack"] = turn.EnabledFullAttack;
                     row["fullAttackRestrictedBecauseOfMove"] = actor.CombatState.IsFullAttackRestrictedBecauseOfMoveAction;
                     int rolls = observer.Shots.Count;
@@ -706,6 +720,36 @@ namespace KmgLoaderCompatHarness
                 Record["turnBasedRestored"] = !CombatController.IsInTurnBasedCombat() && SettingsRoot.Instance.EnableTurnBasedMode.CurrentValue == wasEnabled;
             }
             ReleaseWitness(actor, target);
+        }
+
+        private static JToken R6Field(object owner, string name)
+        {
+            FieldInfo field = owner == null ? null : owner.GetType().GetField(name, BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public);
+            object value = field == null ? null : field.GetValue(owner);
+            return value == null ? null : (JToken)value.ToString();
+        }
+
+        /// <summary>The turn's smart-cursor state for the hovered target (observation only).</summary>
+        private static JObject R6SmartCursor(TurnController turn, UnitEntityData target)
+        {
+            var variants = new JArray();
+            var list = turn.GetType().GetField("m_SmartCursorVariants", BindingFlags.Instance | BindingFlags.NonPublic)?.GetValue(turn) as System.Collections.IEnumerable;
+            if (list != null)
+                foreach (object variant in list)
+                    variants.Add(new JObject
+                    {
+                        ["attack"] = R6Field(variant, "Attack"), ["movement"] = R6Field(variant, "Movement"), ["enabled"] = R6Field(variant, "Enabled")
+                    });
+            object highlighted = turn.GetType().GetField("m_HighlightedUnit", BindingFlags.Instance | BindingFlags.NonPublic)?.GetValue(turn);
+            PropertyInfo inGui = typeof(Kingmaker.Controllers.Clicks.PointerController).GetProperty("InGui", BindingFlags.Static | BindingFlags.Public);
+            return new JObject
+            {
+                ["highlightedIsTarget"] = ReferenceEquals(highlighted, target), ["index"] = R6Field(turn, "m_CurrentSmartCursorIndex"),
+                ["changedManually"] = R6Field(turn, "m_SmartCursorChangedManually"), ["needNewPredictions"] = R6Field(turn, "m_NeedNewPredictions"),
+                ["pointerInGui"] = inGui == null ? null : (JToken)(bool)inGui.GetValue(null, null),
+                ["actorCommandsRunning"] = turn.Unit.Commands.IsRunning(), ["actorMoving"] = turn.Unit.View.IsMoving(),
+                ["enabledFullAttack"] = turn.EnabledFullAttack, ["variants"] = variants
+            };
         }
 
         private static JObject R6CombatState(UnitEntityData actor, UnitEntityData target, UnitEntityData mainCharacter, CombatController controller)
