@@ -1,0 +1,68 @@
+using System;
+using Harmony12;
+using Kingmaker;
+using Kingmaker.Blueprints.Facts;
+using Kingmaker.EntitySystem.Entities;
+using Kingmaker.UnitLogic;
+using Kingmaker.UnitLogic.Mechanics;
+using KingmakerGunslinger.Bootstrap;
+
+namespace KingmakerGunslinger.QuickDraw
+{
+    /// <summary>
+    /// A saved holder of the project's fallback Quick Draw is granted the provider's Quick Draw fact by the fallback
+    /// (provider equivalence). The native respec (Player.RespecCompanion) carries over every feature that has no
+    /// progression, class, race or item source and is not a class feature, which includes a fact granted by another
+    /// feature; that granted copy would then outlive the fallback in a rebuild that does not take Quick Draw. While a respec
+    /// of such a holder prepares its carry-over, the granted provider fact is not carried; a rebuild that takes either
+    /// Quick Draw again is granted it afresh. Nothing else the respec carries is touched.
+    /// </summary>
+    internal static class QuickDrawRespecCarryOver
+    {
+        [ThreadStatic] internal static BlueprintUnitFact SkipProvider;
+
+        internal static bool HoldsGrantedProvider(UnitEntityData unit)
+        {
+            var fallback = QuickDrawRuntime.Fallback;
+            var provider = QuickDrawRuntime.Provider;
+            return unit != null && unit.Descriptor != null && fallback != null && provider != null &&
+                !ReferenceEquals(fallback, provider) && unit.Descriptor.HasFact(fallback) && unit.Descriptor.HasFact(provider);
+        }
+
+        internal static void Log(string eventName, string detail)
+        {
+            ModContext context;
+            if (ModContext.TryGet(out context)) context.Logger.Info("quick-draw", eventName, detail);
+        }
+    }
+
+    [HarmonyPatch(typeof(Player), "RespecCompanion")]
+    internal static class QuickDrawRespecScopePatch
+    {
+        private static void Prefix(UnitEntityData unit)
+        {
+            try
+            {
+                QuickDrawRespecCarryOver.SkipProvider = QuickDrawRespecCarryOver.HoldsGrantedProvider(unit)
+                    ? QuickDrawRuntime.Provider : null;
+            }
+            catch (Exception) { QuickDrawRespecCarryOver.SkipProvider = null; }
+        }
+
+        private static void Postfix() { QuickDrawRespecCarryOver.SkipProvider = null; }
+    }
+
+    [HarmonyPatch(typeof(UnitHelper), "AddFact", typeof(UnitDescriptor), typeof(BlueprintUnitFact), typeof(MechanicsContext),
+        typeof(Kingmaker.Blueprints.Classes.Selection.FeatureParam))]
+    internal static class QuickDrawRespecRestorePatch
+    {
+        private static bool Prefix(BlueprintUnitFact __1, ref Kingmaker.Blueprints.Facts.Fact __result)
+        {
+            BlueprintUnitFact skip = QuickDrawRespecCarryOver.SkipProvider;
+            if (skip == null || !ReferenceEquals(__1, skip)) return true;
+            __result = null;
+            QuickDrawRespecCarryOver.Log("quick-draw.respec-carry-over-skipped", "fact=" + skip.name);
+            return false;
+        }
+    }
+}
