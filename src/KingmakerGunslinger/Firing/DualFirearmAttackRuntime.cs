@@ -105,6 +105,9 @@ namespace KingmakerGunslinger.Firing
             harmony.Patch(full, null, new HarmonyMethod(Own("AfterCreateFullAttack")), null);
             harmony.Patch(single, null, new HarmonyMethod(Own("AfterCreateSingleAttack")), null);
             harmony.Patch(start, new HarmonyMethod(Own("BeforeStartAttack")), null, null);
+            MethodInfo onStart = typeof(UnitAttack).GetMethod("OnStart", all, null, Type.EmptyTypes, null);
+            if (onStart == null) throw new MissingMethodException("UnitAttack.OnStart was unavailable.");
+            harmony.Patch(onStart, null, new HarmonyMethod(Own("AfterOnStart")), null);
             harmony.Patch(action, new HarmonyMethod(Own("BeforeAction")), new HarmonyMethod(Own("AfterAction")), null);
             harmony.Patch(penalty, new HarmonyMethod(Own("BeforeTwoWeaponPenalty")), null, null);
         }
@@ -527,6 +530,13 @@ namespace KingmakerGunslinger.Firing
                     if (!pending.Ticket.Resolved && Now() < pending.Deadline && CanAct(state.Actor))
                         return Postpone(__instance, ref __result);
                     state.Pending = null;
+                    if (!pending.Ticket.Resolved)
+                    {
+                        // Fail closed: a handling reaction never resolved, so the dependent reload is not committed.
+                        Log("dual.handling-unresolved", "hand=" + HandName(state, pending.Weapon));
+                        __result = false;
+                        return false;
+                    }
                     if (!CanAct(state.Actor))
                     {
                         // A reaction left the actor unable to act: the reload does not happen and the attack is not made.
@@ -536,7 +546,7 @@ namespace KingmakerGunslinger.Firing
                     }
                     CommitPending(__instance, state, pending);
                 }
-                if (Prepare(__instance, state, true, !__0) == Step.Postponed) return Postpone(__instance, ref __result);
+                if (Prepare(__instance, state, true, true) == Step.Postponed) return Postpone(__instance, ref __result);
             }
             catch (Exception exception)
             {
@@ -550,6 +560,17 @@ namespace KingmakerGunslinger.Firing
                 return false;
             }
             return true;
+        }
+
+        /// <summary>
+        /// The native OnStart marks the first attack started after trying it; when that first attack is waiting for its
+        /// handling reactions, the start is re-armed so the native tick retries it.
+        /// </summary>
+        private static void AfterOnStart(UnitAttack __instance)
+        {
+            State state;
+            if (__instance != null && States.TryGetValue(__instance, out state) && state.Pending != null && !__instance.IsFinished)
+                HasStartedAttackField.SetValue(__instance, false);
         }
 
         /// <summary>Delays this attack's start to a later tick (the native command retries while it has not started).</summary>

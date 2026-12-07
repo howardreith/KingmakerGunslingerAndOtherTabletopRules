@@ -31,6 +31,8 @@ namespace KingmakerGunslinger.Deeds
         {
             if (rule == null || Owner == null || Owner.Unit == null || Fact == null ||
                 Grit == null || GunslingerClass == null || StunnedBuff == null) return;
+            // Armed with a chosen pistol: only that pistol's attack uses the deed.
+            if (!Actions.DualPistolActionBinding.ArmedAllows(Fact as Kingmaker.UnitLogic.Buffs.Buff, rule.Weapon)) return;
             RuleAttackRoll attack = rule.AttackRoll;
             bool owned = ReferenceEquals(rule.Initiator, Owner.Unit);
             bool exact = attack != null &&

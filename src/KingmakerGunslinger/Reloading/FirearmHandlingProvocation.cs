@@ -53,6 +53,7 @@ namespace KingmakerGunslinger.Reloading
             internal UnitEntityData Foe, Target;
             internal FirearmHandlingAction Action;
             internal int CreatedFrame, DispatchedFrame = -1;
+            internal int BudgetAtReservation;
             internal double Deadline;
             internal bool Dispatched, Seen, Done;
         }
@@ -112,7 +113,8 @@ namespace KingmakerGunslinger.Reloading
                     if (foe.CombatState.AttackOfOpportunityCount - outstanding <= 0) continue;
                     var entry = new Entry
                     {
-                        Foe = foe, Target = unit, Action = action, CreatedFrame = frame, Deadline = now + DeadlineSeconds
+                        Foe = foe, Target = unit, Action = action, CreatedFrame = frame, Deadline = now + DeadlineSeconds,
+                        BudgetAtReservation = foe.CombatState.AttackOfOpportunityCount
                     };
                     Pending.Add(entry);
                     ticket.Entries.Add(entry);
@@ -159,6 +161,13 @@ namespace KingmakerGunslinger.Reloading
                 {
                     if (item.Done || item.Dispatched || frame <= item.CreatedFrame) continue;
                     if (busy.Contains(item.Foe) || Running(item.Foe)) continue;
+                    if (item.Foe.CombatState.AttackOfOpportunityCount > item.BudgetAtReservation)
+                    {
+                        // The foe's budget refreshed (a new round) before this reaction was offered: the originating
+                        // round's budget no longer exists, so the reaction is declined rather than charged to the new one.
+                        item.Done = true;
+                        continue;
+                    }
                     busy.Add(item.Foe);
                     dispatch.Add(item);
                 }

@@ -44,6 +44,10 @@ namespace KingmakerGunslinger.Deeds
             if (context == null || !IsAvailableFor(context.Ability))
                 throw new InvalidOperationException("Death's Shot became unavailable.");
             context.Caster.Descriptor.Buffs.AddBuff(ArmedMarker, context, null);
+            Actions.DualPistolActionBinding.BindArmed(System.Linq.Enumerable.FirstOrDefault(
+                System.Linq.Enumerable.OfType<Kingmaker.UnitLogic.Buffs.Buff>(context.Caster.Descriptor.Buffs.RawFacts),
+                value => ReferenceEquals(value.Blueprint, ArmedMarker)),
+                Actions.DualPistolActionBinding.Selected(context.Caster.Descriptor));
             yield return new AbilityDeliveryTarget(target);
         }
         public override void Cleanup(AbilityExecutionContext context) { }

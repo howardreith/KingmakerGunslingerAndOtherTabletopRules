@@ -16,11 +16,24 @@ namespace KingmakerGunslinger.Deeds
             QuickClearMode mode, out ExactEquippedFirearmContext firearm,
             out string reason)
         {
+            return Evaluate(caster, mode, null, out firearm, out reason);
+        }
+
+        /// <param name="bound">The pistol this command was bound to when created (two pistols), or null.</param>
+        internal static QuickClearDecision Evaluate(UnitDescriptor caster,
+            QuickClearMode mode, Kingmaker.Items.ItemEntityWeapon bound, out ExactEquippedFirearmContext firearm,
+            out string reason)
+        {
             firearm = null;
-            // With two pistols Quick Clear acts on the one whose condition is Broken (main hand first).
-            if (!ExactEquippedFirearmResolver.TryResolveActionTarget(caster,
+            // With two pistols Quick Clear acts on the chosen pistol (Use Off-Hand Pistol), else the Broken one, main hand
+            // first; a command keeps the pistol it was created for.
+            bool resolved = bound != null
+                ? ExactEquippedFirearmResolver.TryResolveItem(caster, bound, out firearm, out reason)
+                : ExactEquippedFirearmResolver.TryResolveActionTarget(caster,
                     candidate => candidate.Firearm.Repository.State.Condition == FirearmCondition.Broken,
-                    out firearm, out reason))
+                    out firearm, out reason);
+            if (!resolved && bound != null) reason = Actions.DualPistolActionBinding.ChosenPistolGone;
+            if (!resolved)
                 return Policy.Evaluate(new QuickClearRequest(mode, false,
                     FirearmCondition.Normal, false, ReadGrit(caster)));
             // In the current item-state architecture Broken is written only by the
@@ -37,9 +50,15 @@ namespace KingmakerGunslinger.Deeds
         internal static QuickClearDecision Execute(UnitDescriptor caster,
             QuickClearMode mode)
         {
+            return Execute(caster, mode, null);
+        }
+
+        internal static QuickClearDecision Execute(UnitDescriptor caster,
+            QuickClearMode mode, Kingmaker.Items.ItemEntityWeapon bound)
+        {
             ExactEquippedFirearmContext firearm;
             string reason;
-            QuickClearDecision decision = Evaluate(caster, mode, out firearm, out reason);
+            QuickClearDecision decision = Evaluate(caster, mode, bound, out firearm, out reason);
             if (!decision.ShouldRepair) { QuickClearRuntimeDiagnostics.Record(decision); return decision; }
             GunslingerClassBlueprintSet gunslinger = BlueprintBootstrap.GunslingerClass;
             TrueGritDecision trueGrit = TrueGritRuntime.Evaluate(caster,

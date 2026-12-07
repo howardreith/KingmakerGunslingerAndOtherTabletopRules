@@ -50,6 +50,10 @@ namespace KingmakerGunslinger.Deeds
                 throw new InvalidOperationException(
                     "Stunning Shot became unavailable before arming.");
             context.Caster.Descriptor.Buffs.AddBuff(ArmedMarker, context, null);
+            Actions.DualPistolActionBinding.BindArmed(System.Linq.Enumerable.FirstOrDefault(
+                System.Linq.Enumerable.OfType<Kingmaker.UnitLogic.Buffs.Buff>(context.Caster.Descriptor.Buffs.RawFacts),
+                value => ReferenceEquals(value.Blueprint, ArmedMarker)),
+                Actions.DualPistolActionBinding.Selected(context.Caster.Descriptor));
             if (!context.Caster.Descriptor.Buffs.RawFacts.OfType<Buff>().Any(value =>
                 ReferenceEquals(value.Blueprint, ArmedMarker)))
                 throw new InvalidOperationException("Stunning Shot marker was rejected.");

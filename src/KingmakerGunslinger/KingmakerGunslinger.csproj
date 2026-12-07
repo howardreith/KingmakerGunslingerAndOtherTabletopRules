@@ -1334,6 +1334,7 @@
     <Compile Include="Firing\DualFirearmContinuationPolicy.cs" />
     <Compile Include="Firing\DualFirearmAttackRuntime.cs" />
     <Compile Include="Actions\DualPistolSelection.cs" />
+    <Compile Include="Actions\DualPistolActionBinding.cs" />
     <Compile Include="Firing\FirearmBrokenConditionPatches.cs" />
     <Compile Include="Firearms\FirearmBrokenConditionPolicy.cs" />
     <Compile Include="QuickDraw\QuickDrawPolicy.cs" />
