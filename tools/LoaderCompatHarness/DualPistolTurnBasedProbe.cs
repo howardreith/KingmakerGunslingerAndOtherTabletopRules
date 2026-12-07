@@ -44,6 +44,10 @@ namespace KmgLoaderCompatHarness
                 controller.Activate();
                 actor.JoinCombat();
                 target.JoinCombat();
+                // Standalone, the party is not yet fighting: bring the main character in so a turn order forms.
+                UnitEntityData mainCharacter = game.Player.MainCharacter.Value;
+                mainCharacter.JoinCombat();
+                if (!target.Memory.Contains(mainCharacter)) target.Memory.Add(mainCharacter);
                 if (!target.Memory.Contains(actor)) target.Memory.Add(actor);
                 if (!actor.Memory.Contains(target)) actor.Memory.Add(target);
                 game.Player.UpdateIsInCombat();
