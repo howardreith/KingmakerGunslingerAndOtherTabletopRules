@@ -5,6 +5,7 @@ using System.Linq;
 using System.Reflection;
 using Kingmaker;
 using Kingmaker.Blueprints;
+using Kingmaker.Blueprints.Classes;
 using Kingmaker.Blueprints.Items.Weapons;
 using Kingmaker.EntitySystem.Entities;
 using Kingmaker.Enums;
@@ -94,6 +95,8 @@ namespace KmgLoaderCompatHarness
                 foreach (object w in FootageClip("dual-full-gameplay-camera", root, from, to, dual: true, closeUp: false, firearm: true, clips)) yield return w;
                 foreach (object w in FootageClip("single-pistol-closeup", root, from, to, dual: false, closeUp: true, firearm: true, clips)) yield return w;
                 foreach (object w in FootageClip("native-light-crossbow-closeup", root, from, to, dual: false, closeUp: true, firearm: false, clips)) yield return w;
+                foreach (object w in FootageClip("small-rig-dual-full-closeup", root, from, to, dual: true, closeUp: true, firearm: true, clips, rigGuid: SmallRigUnitGuid)) yield return w;
+                foreach (object w in FootageClip("named-pair-dual-full-closeup", root, from, to, dual: true, closeUp: true, firearm: true, clips, primaryGuid: TheLastWordGuid)) yield return w;
             }
             finally
             {
@@ -101,12 +104,38 @@ namespace KmgLoaderCompatHarness
             }
         }
 
-        private IEnumerable<object> FootageClip(string name, string root, Vector3 from, Vector3 to, bool dual, bool closeUp, bool firearm, JObject clips)
+        private const string SmallRigUnitGuid = "77c11edb92ce0fd408ad96b40fd27121"; // native Linzi companion (small body)
+        private const string TheLastWordGuid = "0d31f794ba294c1e834af44f918f6721";
+
+        /// <summary>A disposable copy of a native companion unit (its body rig), levelled as a Gunslinger like the default witness.</summary>
+        private UnitEntityData RigGunslinger(string label, Vector3 position, string unitGuid)
+        {
+            BlueprintUnit clone = UnityEngine.Object.Instantiate(ResourcesLibrary.TryGetBlueprint<BlueprintUnit>(unitGuid));
+            clone.name = "KmgLoaderCompat_" + label + "_" + (++unitIndex);
+            clones.Add(clone);
+            UnitEntityData unit = Game.Instance.EntityCreator.SpawnUnit(clone, position, Quaternion.identity, Game.Instance.State.LoadedAreaState.MainState);
+            if (unit == null || unit.View == null) throw new InvalidOperationException("the game did not spawn a live " + label);
+            spawned.Add(unit);
+            unit.Descriptor.State.Immortality.Retain();
+            if (!unit.Descriptor.IsTurnedOn) unit.Descriptor.TurnOn();
+            observer.Units.Add(unit);
+            unit.Descriptor.Stats.Dexterity.BaseValue = 18;
+            unit.Descriptor.Stats.Wisdom.BaseValue = 20;
+            if (unit.Descriptor.Progression.GetClassLevel(Blueprint<BlueprintCharacterClass>("class")) == 0)
+                Level(unit, Blueprint<BlueprintCharacterClass>("class"), null, 1);
+            unit.Descriptor.Resources.Restore(Blueprint<BlueprintAbilityResource>("grit"), 100);
+            return unit;
+        }
+
+        private IEnumerable<object> FootageClip(string name, string root, Vector3 from, Vector3 to, bool dual, bool closeUp, bool firearm, JObject clips,
+            string rigGuid = null, string primaryGuid = null)
         {
             Game.Instance.IsPaused = true;
             var row = new JObject();
             clips[name] = row;
-            UnitEntityData actor = Gunslinger("Footage", from, 1, 20);
+            UnitEntityData actor = rigGuid == null ? Gunslinger("Footage", from, 1, 20) : RigGunslinger("FootageRig", from, rigGuid);
+            row["rig"] = actor.Blueprint.name;
+            row["rigSize"] = actor.Descriptor.State.Size.ToString();
             UnitEntityData target = SpawnHostile(actor, to);
             actor.IsBrainActive = false;
             actor.Stats.AdditionalAttackBonus.BaseValue = 100;
@@ -114,8 +143,9 @@ namespace KmgLoaderCompatHarness
             target.Descriptor.State.AddCondition(UnitCondition.CantMove);
             target.Descriptor.Stats.HitPoints.AddModifier(5000, (GameLogicComponent)null, ModifierDescriptor.None);
             observer.Shooters.Add(actor);
-            ItemEntityWeapon primary = Equip(actor, firearm ? Firearm("Pistol")
-                : ResourcesLibrary.TryGetBlueprint<BlueprintItemWeapon>(NativeLightCrossbowGuid));
+            ItemEntityWeapon primary = Equip(actor, !firearm ? ResourcesLibrary.TryGetBlueprint<BlueprintItemWeapon>(NativeLightCrossbowGuid)
+                : primaryGuid != null ? ResourcesLibrary.TryGetBlueprint<BlueprintItemWeapon>(primaryGuid) : Firearm("Pistol"));
+            row["primaryItem"] = primary.Blueprint.name;
             ItemEntityWeapon secondary = null;
             if (dual)
             {
