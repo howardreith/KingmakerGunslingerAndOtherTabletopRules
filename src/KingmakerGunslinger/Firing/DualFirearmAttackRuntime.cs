@@ -44,6 +44,9 @@ namespace KingmakerGunslinger.Firing
         private static readonly FieldInfo AttackIndexField = AccessTools.Field(typeof(UnitAttack), "m_AttackIndex");
         private static readonly FieldInfo ClearAnimationField = AccessTools.Field(typeof(UnitAttack), "m_ClearAnimationOnFinish");
         private static readonly FieldInfo HasStartedAttackField = AccessTools.Field(typeof(UnitAttack), "m_HasStartedAttack");
+        // UnitCommand.HasAnimation: while false, the base Tick acts at once (OnAction, which triggers the planned attack).
+        private static readonly FieldInfo HasAnimationField = AccessTools.Field(typeof(Kingmaker.UnitLogic.Commands.Base.UnitCommand), "HasAnimation");
+        private static readonly FieldInfo PretendActTimeField = AccessTools.Field(typeof(Kingmaker.UnitLogic.Commands.Base.UnitCommand), "m_PretendActTime");
         private const double ReactionWaitSeconds = 3.0;
         private static readonly ConditionalWeakTable<UnitAttack, State> States = new ConditionalWeakTable<UnitAttack, State>();
         private static readonly ConditionalWeakTable<UnitCommand, DualOrder> Orders = new ConditionalWeakTable<UnitCommand, DualOrder>();
@@ -93,7 +96,8 @@ namespace KingmakerGunslinger.Firing
         internal static void Install(HarmonyInstance harmony)
         {
             if (harmony == null) throw new ArgumentNullException("harmony");
-            if (AttackIndexField == null || ClearAnimationField == null || HasStartedAttackField == null)
+            if (AttackIndexField == null || ClearAnimationField == null || HasStartedAttackField == null ||
+                HasAnimationField == null || PretendActTimeField == null)
                 throw new MissingFieldException("UnitAttack attack index or animation fields were unavailable.");
             const BindingFlags all = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
             MethodInfo full = typeof(UnitAttack).GetMethod("CreateFullAttack", all, null, Type.EmptyTypes, null);
@@ -591,6 +595,13 @@ namespace KingmakerGunslinger.Firing
         private static bool Postpone(UnitAttack command, ref bool result)
         {
             HasStartedAttackField.SetValue(command, false);
+            // The first attack has started no animation yet. With HasAnimation false the base command would act on its
+            // next tick and trigger the planned attack while its handling reactions are still pending (an empty pistol
+            // then makes a forced-miss attack). Marking it animated, with no animation and no scheduled act, holds the
+            // act until the attack really starts: the native StartAnimation/ScheduleAct then takes over.
+            if (command.Animation == null && !(bool)HasAnimationField.GetValue(command) &&
+                (float)PretendActTimeField.GetValue(command) <= 0f)
+                HasAnimationField.SetValue(command, true);
             result = true;
             return false;
         }

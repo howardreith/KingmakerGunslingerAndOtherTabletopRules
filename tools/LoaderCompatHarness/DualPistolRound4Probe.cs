@@ -172,6 +172,7 @@ namespace KmgLoaderCompatHarness
                         actor.Descriptor.State.Immortality.Release();
                         actor.Descriptor.Damage = Math.Max(0, actor.Descriptor.Stats.HitPoints.ModifiedValue - 1);
                     }
+                    else actor.Descriptor.Stats.HitPoints.AddModifier(500, (GameLogicComponent)null, ModifierDescriptor.None);
                     foreach (object w in Engage(actor, hostile)) yield return w;
                     if (second != null) foreach (object w in Engage(actor, second)) yield return w;
                     row["foeBudgetBefore"] = hostile.CombatState.AttackOfOpportunityCount;
@@ -213,10 +214,11 @@ namespace KmgLoaderCompatHarness
 
         private IEnumerable<object> FullAttackHolsterCases(Vector3 from, Vector3 to, JObject rows)
         {
-            foreach (bool firstShot in new[] { true, false })
+            foreach (var c in new[] { new { First = true, Survive = false }, new { First = false, Survive = false }, new { First = true, Survive = true } })
             {
+                bool firstShot = c.First;
                 var row = new JObject();
-                rows["fullAttackHolster-" + (firstShot ? "first-shot" : "later-shot")] = row;
+                rows["fullAttackHolster-" + (firstShot ? "first-shot" : "later-shot") + (c.Survive ? "-survivor" : "")] = row;
                 row["fixture"] = "two pistols, paper cartridges with Rapid Reload (free reload), Gun Twirling's free holster with Quick Draw, auto-use on; an adjacent Combat Reflexes foe with a sure hit; the actor at 1 hit point without fixture immortality";
                 Game.Instance.IsPaused = true;
                 UnitEntityData actor = DualWitness("FullHolsterWitness", from, to, out UnitEntityData target,
@@ -235,8 +237,12 @@ namespace KmgLoaderCompatHarness
                     SetRounds(primary, !firstShot);
                     SetRounds(secondary, firstShot);
                     foreach (object w in Engage(actor, foe)) yield return w;
-                    actor.Descriptor.State.Immortality.Release();
-                    actor.Descriptor.Damage = Math.Max(0, actor.Descriptor.Stats.HitPoints.ModifiedValue - 1);
+                    if (c.Survive) actor.Descriptor.Stats.HitPoints.AddModifier(500, (GameLogicComponent)null, ModifierDescriptor.None);
+                    else
+                    {
+                        actor.Descriptor.State.Immortality.Release();
+                        actor.Descriptor.Damage = Math.Max(0, actor.Descriptor.Stats.HitPoints.ModifiedValue - 1);
+                    }
                     row["foeBudgetBefore"] = foe.CombatState.AttackOfOpportunityCount;
                     row["before"] = Pair(primary, secondary);
                     row["ammunitionBefore"] = ammunition.Counts();
@@ -263,7 +269,7 @@ namespace KmgLoaderCompatHarness
                     subscription.Dispose();
                     ammunition.Dispose();
                     actor.Descriptor.Damage = 0;
-                    actor.Descriptor.State.Immortality.Retain();
+                    if (!c.Survive) actor.Descriptor.State.Immortality.Retain();
                 }
                 RemoveWitness(foe); spawned.Remove(foe); observer.Units.Remove(foe);
                 ReleaseWitness(actor, target);

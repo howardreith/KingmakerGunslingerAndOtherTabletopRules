@@ -50,9 +50,26 @@ alpha difference ×4, all at 2×.
 The differences are confined to the antialiased edges: bicubic versus Lanczos resampling. Silhouettes, ring geometry
 and ink are unchanged at this size. This is a measurement, not a visual approval.
 
+## Native check (s4o, owner UMM 0.33.0, disposable game copy)
+
+Sessions `dual-pistols-icons` (no provider) and `dual-pistols-icons-provider` (Call of the Wild and Proper Flanking 2),
+candidate commit 40c656a76:
+
+- Installed `assets/icons/<key>.png` bytes equal the five final export hashes above in both sessions.
+- All ten consumers carry `KMG_Icon_<key>` (64 x 64); the hidden marker has no sprite.
+- The native feat list (Show All) draws the new icons on Gun Twirling, Extra Grit, Amateur Gunslinger and, without the
+  provider, the KMG Quick Draw (Quick Draw mode FallbackPublished). With the provider (mode ProviderCanonical) the KMG
+  fallback is not offered and Proper Flanking 2's Quick Draw keeps its own art: it has no sprite, so the game draws its
+  placeholder.
+- The Amateur Gunslinger Trade selection at Gunslinger 1 draws Keep Amateur Gunslinger and Trade for Extra Grit with
+  their icons.
+- The abilities palette draws Use Off-Hand Pistol (off and on) and Gun Twirling Feint; the toggle's tooltip renders;
+  the Feinted effect shows on the portrait.
+
+Stills: `evidence/dual-pistols/icons-r1/`.
+
 ## Still open
 
-- Owner pixel approval of the five final exports listed above.
-- Native screenshots of: the feat list; the Amateur trade parent and its choices; the visible Feinted buff; a feat
-  tooltip; the action bar (the Feint action, and the off-hand toggle on and off). Quick Draw with the provider present
-  and with it absent. Bytes verified in the installed disposable build.
+- Owner pixel approval of the five final exports listed above (HumanReview: NOT_PERFORMED_NONBLOCKING).
+- The Amateur Gunslinger Trade parent's own row icon is set (sprite verified on the blueprint), but the level-up screen
+  shows the parent as a selection header without a separate row; the character sheet was not captured.

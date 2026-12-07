@@ -4831,7 +4831,7 @@
         "manifest": "assets-source/original-icons/icon-overhaul-v2/production/production-manifest.json",
         "key": "gun-twirling"
       },
-      "technicalStatus": "source-integrated; native qualification pending",
+      "technicalStatus": "source-integrated; native s4o rendered feat list, trade choices, palette and buff; owner pixel approval pending",
       "visualReview": {
         "status": "HumanReview: NOT_PERFORMED_NONBLOCKING",
         "reviewedExportSha256": null,
@@ -4854,7 +4854,7 @@
         "manifest": "assets-source/original-icons/icon-overhaul-v2/production/production-manifest.json",
         "key": "quick-draw"
       },
-      "technicalStatus": "source-integrated; native qualification pending",
+      "technicalStatus": "source-integrated; native s4o rendered feat list, trade choices, palette and buff; owner pixel approval pending",
       "visualReview": {
         "status": "HumanReview: NOT_PERFORMED_NONBLOCKING",
         "reviewedExportSha256": null,
@@ -4877,7 +4877,7 @@
         "manifest": "assets-source/original-icons/icon-overhaul-v2/production/production-manifest.json",
         "key": "amateur-gunslinger"
       },
-      "technicalStatus": "source-integrated; native qualification pending",
+      "technicalStatus": "source-integrated; native s4o rendered feat list, trade choices, palette and buff; owner pixel approval pending",
       "visualReview": {
         "status": "HumanReview: NOT_PERFORMED_NONBLOCKING",
         "reviewedExportSha256": null,
@@ -4900,7 +4900,7 @@
         "manifest": "assets-source/original-icons/icon-overhaul-v2/production/production-manifest.json",
         "key": "extra-grit"
       },
-      "technicalStatus": "source-integrated; native qualification pending",
+      "technicalStatus": "source-integrated; native s4o rendered feat list, trade choices, palette and buff; owner pixel approval pending",
       "visualReview": {
         "status": "HumanReview: NOT_PERFORMED_NONBLOCKING",
         "reviewedExportSha256": null,
@@ -4923,7 +4923,7 @@
         "manifest": "assets-source/original-icons/icon-overhaul-v2/production/production-manifest.json",
         "key": "use-off-hand-pistol"
       },
-      "technicalStatus": "source-integrated; native qualification pending",
+      "technicalStatus": "source-integrated; native s4o rendered feat list, trade choices, palette and buff; owner pixel approval pending",
       "visualReview": {
         "status": "HumanReview: NOT_PERFORMED_NONBLOCKING",
         "reviewedExportSha256": null,
@@ -14219,7 +14219,7 @@
     "technicalStatus": "qualified-paired-census-and-working-save-smoke",
     "magicCircleStatus": "follow-up candidate; native verification pending; archived PR19 evidence applies only to its exact prior artifact",
     "turnUndeadStatus": "OwnedIconAssignments.ApplyTurnUndead defines the exact late sprite bindings. Native 062054Z and 061302Z show feat selection, the learned feat, the cleric palette and CotW submenu, the pinned action, tooltip and empty-resource state. Captures cover those surfaces. Other routes follow the shared binding evidence. Owner aesthetic approval remains pending (HumanReview NOT_PERFORMED_NONBLOCKING).",
-    "dualPistolsStatus": "OwnedIconAssignments.ApplyLate binds the ten exact consumers after GritFeatsModule, QuickDrawModule and DualPistolSelection register them. Native UI capture pending."
+    "dualPistolsStatus": "OwnedIconAssignments.ApplyLate binds the ten exact consumers after GritFeatsModule, QuickDrawModule and DualPistolSelection register them. Native s4o (40c656a76, UMM 0.33.0): installed bytes equal the final exports; all ten consumers carry their sprites; feat list, trade choices, palette (toggle off/on, Feint), toggle tooltip and Feinted effect rendered with and without Proper Flanking 2. Owner pixel approval pending."
   },
   "sprint25ExtensionAuthorization": "Current Sprint25 append: 21 identities after the preserved v0.0.157 prefix, pinned exactly by validate_expanded_summoning_sprint25158.py: one Brachiosaurus unit, three SNA VII-IX roots, nine private carriers and eight deterministic caller adapters. No Brachiosaurus Monster rows or template children. Product-native e8b00499 proved Elephant's missing high-rank Skill Focus completion (18 instead of21 Perception at11 ranks), justifying only the hidden chassis bd380912f7c74843966c363ab281c0c2 after the previously justified trample. Standard native modifier lifetime; no fake ranks, global feat change or independent icon. Elephant unit/type/weapons/eight roots and all accepted image bytes/assignments remain unchanged. Brachiosaurus's supplied original and128px export remain delegated to the expanded-summoning manifest; tramples retain native Overrun semantic reuse. Brachiosaurus stays suppressed until complete functional/public qualification. Prior ten/twenty-identity and reserved-chassis statements are dated registration history, not the current append authority. HumanReview remains NOT_PERFORMED_NONBLOCKING.",
   "sprint26ExtensionAuthorization": "Owner-authorized Sprint26 appends45 identities after the exact6916-entry released prefix: two units, six roots, nineteen private carriers (including its private jaw-origin projectile) and eighteen deterministic caller adapters. No prior identity, approved image or assignment changes. Two original medallions use the delegated summon pipeline; Leap owns an original emblem; Gorgon petrification/trample retain inspected native effect art. HumanReview NOT_PERFORMED_NONBLOCKING; native qualification pending.",

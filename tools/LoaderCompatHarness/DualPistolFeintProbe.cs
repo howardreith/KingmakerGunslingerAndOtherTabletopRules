@@ -138,25 +138,6 @@ namespace KmgLoaderCompatHarness
                     foreach (object w in FeintAttempt(actor, target, bluff, row)) yield return w;
                     ReleaseWitness(actor, target);
                 }
-                // A native animal and a native mindless undead.
-                foreach (var kind in new[] { "animal", "mindlessUndead" })
-                {
-                    var row = new JObject();
-                    rows[kind] = row;
-                    UnitEntityData actor = FeintPerformer("FeintPerformer", from);
-                    UnitEntityData target = kind == "animal"
-                        ? NativeHostile(actor, from + dir * 4f, b => b.Type != null && (b.Type.name == "Boar" || b.Type.name == "Bear" || b.Type.name == "Dog" || b.Type.name == "Wolf"), row, "target")
-                        : NativeHostile(actor, from + dir * 4f, b => b.Type != null && b.Type.name.IndexOf("Zombie", StringComparison.OrdinalIgnoreCase) >= 0, row, "target");
-                    row["unitTypesSeen"] = new JArray(ResourcesLibrary.GetBlueprints<BlueprintUnit>().Where(u => u != null && u.Type != null)
-                        .Select(u => u.Type.name).Distinct().OrderBy(n => n).Take(40));
-                    if (target != null)
-                    {
-                        Fight(actor, target);
-                        yield return GameSeconds(0.3);
-                        foreach (object w in FeintAttempt(actor, target, bluff, row)) yield return w;
-                    }
-                    ReleaseWitness(actor, target ?? actor);
-                }
                 // An invisible performer the target cannot see.
                 {
                     var row = new JObject();
@@ -213,6 +194,26 @@ namespace KmgLoaderCompatHarness
                     row["secondHasOwnEffect"] = target.Descriptor.Buffs.RawFacts.Any(f => f.Blueprint == buff && f.MaybeContext != null && f.MaybeContext.MaybeCaster == second);
                     RemoveWitness(second); spawned.Remove(second); observer.Units.Remove(second);
                     ReleaseWitness(first, target);
+                }
+                // Last: the animal and mindless cases (an earlier run lost party combat after the animal case).
+                // A native animal and a native mindless undead.
+                foreach (var kind in new[] { "animal", "mindlessUndead" })
+                {
+                    var row = new JObject();
+                    rows[kind] = row;
+                    UnitEntityData actor = FeintPerformer("FeintPerformer", from);
+                    UnitEntityData target = kind == "animal"
+                        ? NativeHostile(actor, from + dir * 4f, b => b.Type != null && (b.Type.name == "Boar" || b.Type.name == "Bear" || b.Type.name == "Dog" || b.Type.name == "Wolf"), row, "target")
+                        : NativeHostile(actor, from + dir * 4f, b => b.AssetGuid == "ccc5faf34b4788b429b9dacbfbcfdc43", row, "target");
+                    row["unitTypesSeen"] = new JArray(ResourcesLibrary.GetBlueprints<BlueprintUnit>().Where(u => u != null && u.Type != null)
+                        .Select(u => u.Type.name).Distinct().OrderBy(n => n).Take(40));
+                    if (target != null)
+                    {
+                        Fight(actor, target);
+                        yield return GameSeconds(0.3);
+                        foreach (object w in FeintAttempt(actor, target, bluff, row)) yield return w;
+                    }
+                    ReleaseWitness(actor, target ?? actor);
                 }
             }
             finally
