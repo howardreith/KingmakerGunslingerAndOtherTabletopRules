@@ -68,7 +68,10 @@ namespace KmgLoaderCompatHarness
                 int generation = BudgetGeneration(foe);
                 HoldDispatch(true);
                 UnitUseAbility use = Use(actor, (BlueprintAbility)ProductStatic(Bootstrap, "ReloadTestMusketAbility"), actor, row);
-                yield return GameSeconds(0.5);
+                // Game time does not advance while the held reaction keeps the actor's command waiting in turn-based mode, so
+                // this waits (in real time) for the product's own reservation rather than for game seconds.
+                yield return Until("the reload's reaction reservation", () => PendingReservations() > 0, 15);
+                row["pendingReservationsAfterUse"] = PendingReservations();
                 row["reactionsAfterReserve"] = onActor.Count;
                 row["foeAfterReserve"] = FoeBudget(foe);
                 // End the actor's turn, then other turns, until the foe's own turn starts.
@@ -91,6 +94,7 @@ namespace KmgLoaderCompatHarness
                 row["foeAtItsTurn"] = FoeBudget(foe);
                 row["generationChangedAtFoeTurn"] = BudgetGeneration(foe) != generation;
                 row["reactionsWhileHeld"] = onActor.Count;
+                row["pendingReservationsAtFoeTurn"] = PendingReservations();
                 HoldDispatch(false);
                 yield return GameSeconds(1.5);
                 row["reactionsAfterRelease"] = onActor.Count;
@@ -112,6 +116,12 @@ namespace KmgLoaderCompatHarness
                 Restore(silenced);
             }
             ReleaseWitness(actor, foe);
+        }
+
+        private static int PendingReservations()
+        {
+            var pending = Product(ProvocationType).GetField("Pending", Any).GetValue(null) as System.Collections.ICollection;
+            return pending == null ? -1 : pending.Count;
         }
 
         /// <summary>The legacy Overhaul alias binds and repairs its own command's pistol, out of combat from the start.</summary>
