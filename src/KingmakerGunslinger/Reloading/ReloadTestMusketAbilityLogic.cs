@@ -98,19 +98,30 @@ namespace KingmakerGunslinger.Reloading
                 bool resolved = true;
                 if (ticket != null)
                 {
-                    double deadline = GameSeconds() + ReactionWaitSeconds;
-                    while (!ticket.Resolved && GameSeconds() < deadline && CanStillAct(context))
+                    // Waits for every holster reaction to end. Only a definitive end (taken, refused or declined)
+                    // authorizes; a reaction that timed out, or the guard below expiring, fails closed.
+                    double guard = GameSeconds() + ReactionGuardSeconds;
+                    while (!ticket.Resolved && GameSeconds() < guard && CanStillAct(context))
                         yield return null;
-                    resolved = ticket.Resolved;
+                    resolved = ticket.Resolved && ticket.Authorizes;
                 }
                 FirearmHandlingTicket loading = null;
                 if (availability != null && resolved && CanStillAct(context))
                 {
-                    loading = ReloadTestMusketRuntime.ProvokeReload(context.Caster.Descriptor, availability, true);
-                    double deadline = GameSeconds() + ReactionWaitSeconds;
-                    while (!loading.Resolved && GameSeconds() < deadline && CanStillAct(context))
-                        yield return null;
-                    resolved = loading.Resolved;
+                    // After the holster reactions, loading provokes only if the bound reload is still legal and can begin:
+                    // the exact item, the ammunition (an ally may have used the last shared cartridge), the profile and
+                    // the action it was priced at. Otherwise the foe keeps that opportunity.
+                    ReloadTestMusketAvailability live = Recheck(context, availability);
+                    if (live == null) availability = null;
+                    else
+                    {
+                        availability = live;
+                        loading = ReloadTestMusketRuntime.ProvokeReload(context.Caster.Descriptor, availability, true);
+                        double guard = GameSeconds() + ReactionGuardSeconds;
+                        while (!loading.Resolved && GameSeconds() < guard && CanStillAct(context))
+                            yield return null;
+                        resolved = loading.Resolved && loading.Authorizes;
+                    }
                 }
                 if (availability != null) Finish(context, availability, resolved);
             }
@@ -121,7 +132,40 @@ namespace KingmakerGunslinger.Reloading
             yield return new AbilityDeliveryTarget(target);
         }
 
-        private const double ReactionWaitSeconds = 6.0;
+        /// <summary>Outer guard only; the provocation's own safety bound ends an unresolved reaction first.</summary>
+        private const double ReactionGuardSeconds = 45.0;
+
+        /// <summary>
+        /// The bound reload re-evaluated for its exact item now: null (recorded as unavailable) unless it is still legal
+        /// with the same ammunition profile and action it was priced at.
+        /// </summary>
+        private ReloadTestMusketAvailability Recheck(AbilityExecutionContext context, ReloadTestMusketAvailability provoked)
+        {
+            try
+            {
+                ReloadTestMusketAvailability now = ReloadTestMusketRuntime.EvaluateItem(
+                    context.Caster.Descriptor, provoked.Weapon, m_BlackPowder, m_LeadBall);
+                if (!now.IsAvailable)
+                {
+                    RecordUnavailable(now.Reason, "loading.not-provoked: " + now.TechnicalReason);
+                    return null;
+                }
+                if (!ReferenceEquals(now.Weapon, provoked.Weapon) || now.Plan == null || provoked.Plan == null ||
+                    !ReferenceEquals(now.Plan.Profile, provoked.Plan.Profile) || now.Plan.Action != provoked.Plan.Action ||
+                    !ReloadQueuedPlanBinding.IsCurrent(context.Ability, now.Plan))
+                {
+                    RecordUnavailable(ReloadPlayerFacingReasonPolicy.ForQueuedPlanChange(),
+                        "loading.not-provoked: the reload's item, ammunition or action changed during the holster reactions.");
+                    return null;
+                }
+                return now;
+            }
+            catch (Exception exception)
+            {
+                Fault(exception);
+                return null;
+            }
+        }
 
         private static double GameSeconds()
         {
