@@ -1,3 +1,9 @@
+## 0.0.205 - Dual pistols
+
+- Fight with an early pistol in each hand: full attacks with two-weapon penalties, each pistol firing its own round, and a Use Off-Hand Pistol toggle for reloads, Quick Clear, Repair Firearm, Lightning Reload and single-shot deeds.
+- New feats: Quick Draw, Gun Twirling (grit feint and free holster) and Amateur Gunslinger with its Extra Grit trade. Reloading needs a free hand; reloading and holstering provoke; Lightning Reload keeps its ammunition while reactions resolve.
+- For every player: one-handed firearm reloads need a free hand, voluntarily putting a weapon away in combat provokes, and Broken early pistols take -2. All 7,946 released blueprint identities are preserved and eleven are added. See [release notes](docs/RELEASE-NOTES-0.0.205.md).
+
 ## 0.0.204 - Tabletop project closeout
 
 - No gameplay, presentation or blueprint change: the shipped source is identical to v0.0.203 apart from the version number.

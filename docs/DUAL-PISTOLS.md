@@ -1,6 +1,6 @@
 # Dual pistols
 
-Unreleased work on branch `codex/dual-pistols`. This guide describes how fighting with an early pistol in each hand
+Released in v0.0.205. This guide describes how fighting with an early pistol in each hand
 works, which feats support it, and what Kingmaker cannot represent. Native verification status is in
 [DUAL-PISTOLS-ACCEPTANCE-LEDGER.md](DUAL-PISTOLS-ACCEPTANCE-LEDGER.md).
 
