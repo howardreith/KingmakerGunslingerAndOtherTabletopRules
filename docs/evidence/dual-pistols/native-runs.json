@@ -155221,6 +155221,670 @@
      }
     }
    }
+  },
+  "20261208T093527Z-owner-0.33.0-dual-pistols-r8": {
+   "sessionSummarySha256": "d546fe996ecc5acc773616fd0a0727545c00eea3a14af7d5ba54af32a7aa4521",
+   "status": "PASS",
+   "loaderProfile": "owner-0.33.0",
+   "candidatePackage": "KingmakerGunslinger-0.0.204-development-dual-pistols-s5t-0238c91af8d3.zip",
+   "candidatePackageSha256": "fb5aeb9517a4f9463b756911ff7651218dcde214d57bca2b305ed9f426071789",
+   "candidateDllSha256": "100609dc69e079ad462b4bf94b59710a95de49630a1e5c8c74bed6fa0e080fcf",
+   "producerCommit": "0238c91af8d3a4428af5c1747569f43e5528acc9",
+   "ownerSavesUnchanged": true,
+   "ownerInstallUnchanged": true,
+   "transactionSucceeded": true,
+   "launches": {
+    "01-dual-pistols-r8": {
+     "harnessResultSha256": "e92f98cbbcc52197a93f68960e8f251b97171ad58f350ad4409fc3b04919af51",
+     "steps": [
+      {
+       "status": "Done",
+       "failure": null
+      }
+     ],
+     "observations": {
+      "kmgDeedLifecycle_dual-pistols-r8-musket": {
+       "screenshots": [],
+       "script": "dualPistolMusketSwitch",
+       "gameMode": "Default",
+       "musketSwitch": {
+        "musket-lightning-switched": {
+         "fixture": "a level-11 Gunslinger in real-time combat (a disposable hostile at range) with weapon set 0 holding a lone empty musket and weapon set 1 holding two early pistols (main empty, off hand loaded), Quick Draw, Gun Twirling and grit, loose ammunition (paper mode off), no Rapid Reload; an explicit Swift Lightning Reload is ordered with set 0 active; the character then switches to set 1 (the native weapon-set change, charged as the engine charges it and recorded separately) before the order acts; ordinary cooldowns.",
+         "granted": true,
+         "orderedCommandType": "Swift",
+         "boundPistol": null,
+         "before": {
+          "musket": {
+           "loadedRounds": 0,
+           "condition": "Normal"
+          },
+          "pistolA": {
+           "loadedRounds": 0,
+           "condition": "Normal"
+          },
+          "pistolB": {
+           "loadedRounds": 1,
+           "condition": "Normal"
+          },
+          "activeSet": 0
+         },
+         "setChangeCharge": {
+          "move": 0.0,
+          "standard": 0.0
+         },
+         "afterSwitch": {
+          "musket": {
+           "loadedRounds": 0,
+           "condition": "Normal"
+          },
+          "pistolA": {
+           "loadedRounds": 0,
+           "condition": "Normal"
+          },
+          "pistolB": {
+           "loadedRounds": 1,
+           "condition": "Normal"
+          },
+          "activeSet": 1
+         },
+         "priceAfterSwitch": "Swift",
+         "commandAvailableAfterSwitch": true,
+         "cooldownsBeforeOrderRuns": {
+          "standard": 0.0,
+          "move": 0.0,
+          "swift": 0.0
+         },
+         "started": true,
+         "acted": false,
+         "result": {
+          "commandResult": "Interrupt",
+          "commandFinished": true,
+          "deliveryEnded": false
+         },
+         "orderWindowMaxCooldowns": {
+          "swift": 0.0,
+          "standard": 0.0,
+          "move": 0.0,
+          "moveAtOrderStart": 0.0
+         },
+         "after": {
+          "musket": {
+           "loadedRounds": 0,
+           "condition": "Normal"
+          },
+          "pistolA": {
+           "loadedRounds": 0,
+           "condition": "Normal"
+          },
+          "pistolB": {
+           "loadedRounds": 1,
+           "condition": "Normal"
+          },
+          "activeSet": 1
+         },
+         "ammunitionAfter": {
+          "blackPowder": 4,
+          "leadBalls": 4,
+          "paperCartridges": 4
+         },
+         "roundAllowanceUsed": false,
+         "gritAfter": 5,
+         "productLog": []
+        },
+        "musket-lightning-control": {
+         "fixture": "a level-11 Gunslinger in real-time combat (a disposable hostile at range) with weapon set 0 holding a lone empty musket and weapon set 1 holding two early pistols (main empty, off hand loaded), Quick Draw, Gun Twirling and grit, loose ammunition (paper mode off), no Rapid Reload; an explicit Swift Lightning Reload is ordered with set 0 active; nothing changes (control); ordinary cooldowns.",
+         "granted": true,
+         "orderedCommandType": "Swift",
+         "boundPistol": null,
+         "before": {
+          "musket": {
+           "loadedRounds": 0,
+           "condition": "Normal"
+          },
+          "pistolA": {
+           "loadedRounds": 0,
+           "condition": "Normal"
+          },
+          "pistolB": {
+           "loadedRounds": 1,
+           "condition": "Normal"
+          },
+          "activeSet": 0
+         },
+         "cooldownsBeforeOrderRuns": {
+          "standard": 0.0,
+          "move": 0.0,
+          "swift": 0.0
+         },
+         "started": true,
+         "acted": true,
+         "result": {
+          "commandResult": "Success",
+          "commandFinished": true,
+          "deliveryEnded": true
+         },
+         "orderWindowMaxCooldowns": {
+          "swift": 5.97,
+          "standard": 0.0,
+          "move": 0.0,
+          "moveAtOrderStart": 0.0
+         },
+         "after": {
+          "musket": {
+           "loadedRounds": 1,
+           "condition": "Normal"
+          },
+          "pistolA": {
+           "loadedRounds": 0,
+           "condition": "Normal"
+          },
+          "pistolB": {
+           "loadedRounds": 1,
+           "condition": "Normal"
+          },
+          "activeSet": 0
+         },
+         "ammunitionAfter": {
+          "blackPowder": 3,
+          "leadBalls": 3,
+          "paperCartridges": 4
+         },
+         "roundAllowanceUsed": true,
+         "gritAfter": 5,
+         "productLog": []
+        },
+        "musket-quickclear-switched": {
+         "fixture": "a level-11 Gunslinger in real-time combat (a disposable hostile at range) with weapon set 0 holding a lone Broken musket and weapon set 1 holding two early pistols (main Broken, off hand Normal), Quick Draw, Gun Twirling and grit, loose ammunition (paper mode off), no Rapid Reload; Quick Clear is ordered with set 0 active; the character then switches to set 1 (the native weapon-set change, charged as the engine charges it and recorded separately) before the order acts; ordinary cooldowns.",
+         "granted": true,
+         "orderedCommandType": "Move",
+         "boundPistol": null,
+         "before": {
+          "musket": {
+           "loadedRounds": 0,
+           "condition": "Broken"
+          },
+          "pistolA": {
+           "loadedRounds": 0,
+           "condition": "Broken"
+          },
+          "pistolB": {
+           "loadedRounds": 1,
+           "condition": "Normal"
+          },
+          "activeSet": 0
+         },
+         "setChangeCharge": {
+          "move": 0.0,
+          "standard": 0.0
+         },
+         "afterSwitch": {
+          "musket": {
+           "loadedRounds": 0,
+           "condition": "Broken"
+          },
+          "pistolA": {
+           "loadedRounds": 0,
+           "condition": "Broken"
+          },
+          "pistolB": {
+           "loadedRounds": 1,
+           "condition": "Normal"
+          },
+          "activeSet": 1
+         },
+         "priceAfterSwitch": "Move",
+         "commandAvailableAfterSwitch": true,
+         "cooldownsBeforeOrderRuns": {
+          "standard": 0.0,
+          "move": 0.0,
+          "swift": 0.0
+         },
+         "started": true,
+         "acted": false,
+         "result": {
+          "commandResult": "Interrupt",
+          "commandFinished": true,
+          "deliveryEnded": false
+         },
+         "orderWindowMaxCooldowns": {
+          "swift": 0.0,
+          "standard": 0.0,
+          "move": 0.0,
+          "moveAtOrderStart": 0.0
+         },
+         "after": {
+          "musket": {
+           "loadedRounds": 0,
+           "condition": "Broken"
+          },
+          "pistolA": {
+           "loadedRounds": 0,
+           "condition": "Broken"
+          },
+          "pistolB": {
+           "loadedRounds": 1,
+           "condition": "Normal"
+          },
+          "activeSet": 1
+         },
+         "ammunitionAfter": {
+          "blackPowder": 4,
+          "leadBalls": 4,
+          "paperCartridges": 4
+         },
+         "roundAllowanceUsed": null,
+         "gritAfter": 5,
+         "productLog": []
+        },
+        "musket-quickclear-control": {
+         "fixture": "a level-11 Gunslinger in real-time combat (a disposable hostile at range) with weapon set 0 holding a lone Broken musket and weapon set 1 holding two early pistols (main Broken, off hand Normal), Quick Draw, Gun Twirling and grit, loose ammunition (paper mode off), no Rapid Reload; Quick Clear is ordered with set 0 active; nothing changes (control); ordinary cooldowns.",
+         "granted": true,
+         "orderedCommandType": "Move",
+         "boundPistol": null,
+         "before": {
+          "musket": {
+           "loadedRounds": 0,
+           "condition": "Broken"
+          },
+          "pistolA": {
+           "loadedRounds": 0,
+           "condition": "Broken"
+          },
+          "pistolB": {
+           "loadedRounds": 1,
+           "condition": "Normal"
+          },
+          "activeSet": 0
+         },
+         "cooldownsBeforeOrderRuns": {
+          "standard": 0.0,
+          "move": 0.0,
+          "swift": 0.0
+         },
+         "started": true,
+         "acted": true,
+         "result": {
+          "commandResult": "Success",
+          "commandFinished": true,
+          "deliveryEnded": true
+         },
+         "orderWindowMaxCooldowns": {
+          "swift": 0.0,
+          "standard": 0.0,
+          "move": 1.3,
+          "moveAtOrderStart": 0.0
+         },
+         "after": {
+          "musket": {
+           "loadedRounds": 0,
+           "condition": "Normal"
+          },
+          "pistolA": {
+           "loadedRounds": 0,
+           "condition": "Broken"
+          },
+          "pistolB": {
+           "loadedRounds": 1,
+           "condition": "Normal"
+          },
+          "activeSet": 0
+         },
+         "ammunitionAfter": {
+          "blackPowder": 4,
+          "leadBalls": 4,
+          "paperCartridges": 4
+         },
+         "roundAllowanceUsed": null,
+         "gritAfter": 4,
+         "productLog": []
+        }
+       },
+       "silencedUnits": 25,
+       "buffEvents": [],
+       "attackRollsOnWatchedUnits": [],
+       "damageOnWatchedUnits": [],
+       "pausesLifted": 5,
+       "findings": [],
+       "endedBecause": "",
+       "turnBasedCombat": false
+      }
+     }
+    }
+   }
+  },
+  "20261208T094315Z-owner-0.33.0-dual-pistols-r8": {
+   "sessionSummarySha256": "9638c2fe41d62b36e9ee23f364854555dc664964cca742fd2a1807f1ffbf7dde",
+   "status": "PASS",
+   "loaderProfile": "owner-0.33.0",
+   "candidatePackage": "KingmakerGunslinger-0.0.204-development-dual-pistols-s5u-b0285d02158e.zip",
+   "candidatePackageSha256": "4faa5a0d0539d5fccec1d9005dd2730feb39e2b68fc13ccd28042bc173032660",
+   "candidateDllSha256": "adff32b2c9d3c5b358f7c3181cdd14a7931d7474b3d1e10c51b4a9487a69a327",
+   "producerCommit": "b0285d02158eca464f9f373c6fce5427605987ba",
+   "ownerSavesUnchanged": true,
+   "ownerInstallUnchanged": true,
+   "transactionSucceeded": true,
+   "launches": {
+    "01-dual-pistols-r8": {
+     "harnessResultSha256": "2694d00fbaea191544ddc28186eca0a8c2f160f4441fcaf32f6adb5edeb11f09",
+     "steps": [
+      {
+       "status": "Done",
+       "failure": null
+      }
+     ],
+     "observations": {
+      "kmgDeedLifecycle_dual-pistols-r8-musket": {
+       "screenshots": [],
+       "script": "dualPistolMusketSwitch",
+       "gameMode": "Default",
+       "musketSwitch": {
+        "musket-lightning-switched": {
+         "fixture": "a level-11 Gunslinger in real-time combat (a disposable hostile at range) with weapon set 0 holding a lone empty musket and weapon set 1 holding two early pistols (main empty, off hand loaded), Quick Draw, Gun Twirling and grit, loose ammunition (paper mode off), no Rapid Reload; an explicit Swift Lightning Reload is ordered with set 0 active; the character then switches to set 1 (the native weapon-set change, charged as the engine charges it and recorded separately) before the order acts; ordinary cooldowns.",
+         "handsViewInCombat": true,
+         "granted": true,
+         "orderedCommandType": "Swift",
+         "boundPistol": null,
+         "before": {
+          "musket": {
+           "loadedRounds": 0,
+           "condition": "Normal"
+          },
+          "pistolA": {
+           "loadedRounds": 0,
+           "condition": "Normal"
+          },
+          "pistolB": {
+           "loadedRounds": 1,
+           "condition": "Normal"
+          },
+          "activeSet": 0
+         },
+         "setChangeCharge": {
+          "move": 0.0,
+          "standard": 0.0
+         },
+         "afterSwitch": {
+          "musket": {
+           "loadedRounds": 0,
+           "condition": "Normal"
+          },
+          "pistolA": {
+           "loadedRounds": 0,
+           "condition": "Normal"
+          },
+          "pistolB": {
+           "loadedRounds": 1,
+           "condition": "Normal"
+          },
+          "activeSet": 1
+         },
+         "priceAfterSwitch": "Swift",
+         "commandAvailableAfterSwitch": true,
+         "cooldownsBeforeOrderRuns": {
+          "standard": 0.0,
+          "move": 0.0,
+          "swift": 0.0
+         },
+         "started": true,
+         "acted": false,
+         "result": {
+          "commandResult": "Interrupt",
+          "commandFinished": true,
+          "deliveryEnded": false
+         },
+         "orderWindowMaxCooldowns": {
+          "swift": 0.0,
+          "standard": 0.0,
+          "move": 3.0,
+          "moveAtOrderStart": 0.0
+         },
+         "after": {
+          "musket": {
+           "loadedRounds": 0,
+           "condition": "Normal"
+          },
+          "pistolA": {
+           "loadedRounds": 0,
+           "condition": "Normal"
+          },
+          "pistolB": {
+           "loadedRounds": 1,
+           "condition": "Normal"
+          },
+          "activeSet": 1
+         },
+         "ammunitionAfter": {
+          "blackPowder": 4,
+          "leadBalls": 4,
+          "paperCartridges": 4
+         },
+         "roundAllowanceUsed": false,
+         "gritAfter": 5,
+         "productLog": []
+        },
+        "musket-lightning-control": {
+         "fixture": "a level-11 Gunslinger in real-time combat (a disposable hostile at range) with weapon set 0 holding a lone empty musket and weapon set 1 holding two early pistols (main empty, off hand loaded), Quick Draw, Gun Twirling and grit, loose ammunition (paper mode off), no Rapid Reload; an explicit Swift Lightning Reload is ordered with set 0 active; nothing changes (control); ordinary cooldowns.",
+         "handsViewInCombat": true,
+         "granted": true,
+         "orderedCommandType": "Swift",
+         "boundPistol": null,
+         "before": {
+          "musket": {
+           "loadedRounds": 0,
+           "condition": "Normal"
+          },
+          "pistolA": {
+           "loadedRounds": 0,
+           "condition": "Normal"
+          },
+          "pistolB": {
+           "loadedRounds": 1,
+           "condition": "Normal"
+          },
+          "activeSet": 0
+         },
+         "cooldownsBeforeOrderRuns": {
+          "standard": 0.0,
+          "move": 0.0,
+          "swift": 0.0
+         },
+         "started": true,
+         "acted": true,
+         "result": {
+          "commandResult": "Success",
+          "commandFinished": true,
+          "deliveryEnded": true
+         },
+         "orderWindowMaxCooldowns": {
+          "swift": 5.97,
+          "standard": 0.0,
+          "move": 0.0,
+          "moveAtOrderStart": 0.0
+         },
+         "after": {
+          "musket": {
+           "loadedRounds": 1,
+           "condition": "Normal"
+          },
+          "pistolA": {
+           "loadedRounds": 0,
+           "condition": "Normal"
+          },
+          "pistolB": {
+           "loadedRounds": 1,
+           "condition": "Normal"
+          },
+          "activeSet": 0
+         },
+         "ammunitionAfter": {
+          "blackPowder": 3,
+          "leadBalls": 3,
+          "paperCartridges": 4
+         },
+         "roundAllowanceUsed": true,
+         "gritAfter": 5,
+         "productLog": []
+        },
+        "musket-quickclear-switched": {
+         "fixture": "a level-11 Gunslinger in real-time combat (a disposable hostile at range) with weapon set 0 holding a lone Broken musket and weapon set 1 holding two early pistols (main Broken, off hand Normal), Quick Draw, Gun Twirling and grit, loose ammunition (paper mode off), no Rapid Reload; Quick Clear is ordered with set 0 active; the character then switches to set 1 (the native weapon-set change, charged as the engine charges it and recorded separately) before the order acts; ordinary cooldowns.",
+         "handsViewInCombat": true,
+         "granted": true,
+         "orderedCommandType": "Move",
+         "boundPistol": null,
+         "before": {
+          "musket": {
+           "loadedRounds": 0,
+           "condition": "Broken"
+          },
+          "pistolA": {
+           "loadedRounds": 0,
+           "condition": "Broken"
+          },
+          "pistolB": {
+           "loadedRounds": 1,
+           "condition": "Normal"
+          },
+          "activeSet": 0
+         },
+         "setChangeCharge": {
+          "move": 3.0,
+          "standard": 0.0
+         },
+         "afterSwitch": {
+          "musket": {
+           "loadedRounds": 0,
+           "condition": "Broken"
+          },
+          "pistolA": {
+           "loadedRounds": 0,
+           "condition": "Broken"
+          },
+          "pistolB": {
+           "loadedRounds": 1,
+           "condition": "Normal"
+          },
+          "activeSet": 1
+         },
+         "priceAfterSwitch": "Move",
+         "commandAvailableAfterSwitch": true,
+         "cooldownsBeforeOrderRuns": {
+          "standard": 0.0,
+          "move": 2.13,
+          "swift": 0.0
+         },
+         "started": true,
+         "acted": false,
+         "result": {
+          "commandResult": "Interrupt",
+          "commandFinished": true,
+          "deliveryEnded": false
+         },
+         "orderWindowMaxCooldowns": {
+          "swift": 0.0,
+          "standard": 0.0,
+          "move": 2.1,
+          "moveAtOrderStart": 2.13
+         },
+         "after": {
+          "musket": {
+           "loadedRounds": 0,
+           "condition": "Broken"
+          },
+          "pistolA": {
+           "loadedRounds": 0,
+           "condition": "Broken"
+          },
+          "pistolB": {
+           "loadedRounds": 1,
+           "condition": "Normal"
+          },
+          "activeSet": 1
+         },
+         "ammunitionAfter": {
+          "blackPowder": 4,
+          "leadBalls": 4,
+          "paperCartridges": 4
+         },
+         "roundAllowanceUsed": null,
+         "gritAfter": 5,
+         "productLog": []
+        },
+        "musket-quickclear-control": {
+         "fixture": "a level-11 Gunslinger in real-time combat (a disposable hostile at range) with weapon set 0 holding a lone Broken musket and weapon set 1 holding two early pistols (main Broken, off hand Normal), Quick Draw, Gun Twirling and grit, loose ammunition (paper mode off), no Rapid Reload; Quick Clear is ordered with set 0 active; nothing changes (control); ordinary cooldowns.",
+         "handsViewInCombat": true,
+         "granted": true,
+         "orderedCommandType": "Move",
+         "boundPistol": null,
+         "before": {
+          "musket": {
+           "loadedRounds": 0,
+           "condition": "Broken"
+          },
+          "pistolA": {
+           "loadedRounds": 0,
+           "condition": "Broken"
+          },
+          "pistolB": {
+           "loadedRounds": 1,
+           "condition": "Normal"
+          },
+          "activeSet": 0
+         },
+         "cooldownsBeforeOrderRuns": {
+          "standard": 0.0,
+          "move": 0.0,
+          "swift": 0.0
+         },
+         "started": true,
+         "acted": true,
+         "result": {
+          "commandResult": "Success",
+          "commandFinished": true,
+          "deliveryEnded": true
+         },
+         "orderWindowMaxCooldowns": {
+          "swift": 0.0,
+          "standard": 0.0,
+          "move": 2.4,
+          "moveAtOrderStart": 0.0
+         },
+         "after": {
+          "musket": {
+           "loadedRounds": 0,
+           "condition": "Normal"
+          },
+          "pistolA": {
+           "loadedRounds": 0,
+           "condition": "Broken"
+          },
+          "pistolB": {
+           "loadedRounds": 1,
+           "condition": "Normal"
+          },
+          "activeSet": 0
+         },
+         "ammunitionAfter": {
+          "blackPowder": 4,
+          "leadBalls": 4,
+          "paperCartridges": 4
+         },
+         "roundAllowanceUsed": null,
+         "gritAfter": 4,
+         "productLog": []
+        }
+       },
+       "silencedUnits": 25,
+       "buffEvents": [],
+       "attackRollsOnWatchedUnits": [],
+       "damageOnWatchedUnits": [],
+       "pausesLifted": 4,
+       "findings": [],
+       "endedBecause": "",
+       "turnBasedCombat": false
+      }
+     }
+    }
+   }
   }
  }
 }

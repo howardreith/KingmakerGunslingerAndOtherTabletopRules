@@ -45,8 +45,9 @@ feature and keep their existing behavior.
   when you change the toggle or give a second order from the same action button before the first one acts; this covers
   Reload Firearm and every deed that acts with one pistol (Dead Shot, Pistol-Whip, Startling Shot, Stop Bleeding, the
   Targeting deeds, Menacing Shot, Stunning Shot and Death's Shot), and an order given while you hold one pistol keeps
-  that pistol if you draw a second. If the chosen pistol is no longer in your hand when the order is about to act, the
-  order is cancelled before it acts: no action is spent and nothing is fired or used.
+  that pistol if you draw a second. If the chosen pistol (or, for an order given with another single firearm such as a
+  musket, that firearm) is no longer in your hand when the order is about to act, the order is cancelled before it acts:
+  no action is spent and nothing is fired or used.
 - Stunning Shot and Death's Shot stay armed for the pistol you chose. If that pistol is no longer in your hands, the
   armed deed cannot be used (deeds spend their grit on the shot, so nothing was spent), and arming the deed again
   replaces it.
