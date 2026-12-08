@@ -174,6 +174,8 @@ namespace KingmakerGunslinger.Firing
             internal ItemEntityWeapon Weapon;
             internal bool LoadingProvoked;
             internal double Guard;
+            // The handling performed before the wait: the hand decision and the exact item a free holster put away.
+            internal ReloadHandling Performed;
         }
 
         private static readonly ConditionalWeakTable<UnitAttack, Waiting> Waits = new ConditionalWeakTable<UnitAttack, Waiting>();
