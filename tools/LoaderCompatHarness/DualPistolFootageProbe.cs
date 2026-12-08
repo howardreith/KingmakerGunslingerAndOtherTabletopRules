@@ -198,23 +198,39 @@ namespace KmgLoaderCompatHarness
             var silenced = SilenceOthers();
             try
             {
-                foreach (var spec in new[] { new { Race = "DwarfRace", Gender = Gender.Female }, new { Race = "ElfRace", Gender = Gender.Male },
-                    new { Race = "GnomeRace", Gender = Gender.Female }, new { Race = "HalfElfRace", Gender = Gender.Male },
-                    new { Race = "HalflingRace", Gender = Gender.Male }, new { Race = "HalfOrcRace", Gender = Gender.Female } })
+                // One doll witness per preset skeleton asset not already shown by a native companion or the default witness
+                // (earlier runs: MaleHuman, FemaleHuman, FemaleHalfling, MaleDwarf, FemaleElf, MaleHalforc_thin, MaleGnome,
+                // FemaleHalfElf). A skeleton shared by several races (the human skeletons of aasimar, tiefling and the
+                // elemental races) is shown once, through the first race that uses it.
+                var covered = new HashSet<string>(StringComparer.Ordinal) { "MaleHuman", "FemaleHuman", "FemaleHalfling", "MaleDwarf", "FemaleElf",
+                    "MaleHalforc_thin", "MaleGnome", "FemaleHalfElf" };
+                clips["coveredByCompanionsOrDefault"] = new JArray(covered.OrderBy(x => x, StringComparer.Ordinal));
+                var plan = new List<KeyValuePair<string, Action>>();
+                foreach (BlueprintRace race in Game.Instance.BlueprintRoot.Progression.CharacterRaces)
                 {
-                    BlueprintRace race = Game.Instance.BlueprintRoot.Progression.CharacterRaces.FirstOrDefault(r => r != null && r.name == spec.Race);
-                    string clip = "doll-" + spec.Race.Replace("Race", "").ToLowerInvariant() + "-" + spec.Gender.ToString().ToLowerInvariant() + "-dual-full-closeup";
-                    if (race == null) { clips[clip] = new JObject { ["fault"] = "race not found: " + spec.Race }; continue; }
-                    Gender gender = spec.Gender;
-                    foreach (object w in FootageClip(clip, root, from, to, dual: true, closeUp: true, firearm: true, clips,
-                        makeActor: at => DollGunslinger("FootageDoll", at, race, gender))) yield return w;
+                    if (race == null) continue;
+                    foreach (var preset in race.Presets ?? new Kingmaker.Blueprints.CharGen.BlueprintRaceVisualPreset[0])
+                        foreach (var pair in new[] { new { G = Gender.Male, S = preset == null ? null : preset.MaleSkeleton }, new { G = Gender.Female, S = preset == null ? null : preset.FemaleSkeleton } })
+                        {
+                            if (pair.S == null || !covered.Add(pair.S.name)) continue;
+                            BlueprintRace r = race; var p = preset; Gender g = pair.G; string skeleton = pair.S.name;
+                            string clip = "doll-" + skeleton.ToLowerInvariant() + "-dual-full-closeup";
+                            plan.Add(new KeyValuePair<string, Action>(clip, null));
+                            dollPlan[clip] = at => DollGunslinger("FootageDoll", at, r, g, p);
+                        }
                 }
+                clips["dollPlan"] = new JArray(plan.Select(x => x.Key));
+                foreach (var entry in plan)
+                    foreach (object w in FootageClip(entry.Key, root, from, to, dual: true, closeUp: true, firearm: true, clips,
+                        makeActor: dollPlan[entry.Key])) yield return w;
             }
             finally
             {
                 Restore(silenced);
             }
         }
+
+        private readonly Dictionary<string, Func<Vector3, UnitEntityData>> dollPlan = new Dictionary<string, Func<Vector3, UnitEntityData>>(StringComparer.Ordinal);
 
         private static JObject SkeletonHierarchies()
         {
@@ -244,9 +260,10 @@ namespace KmgLoaderCompatHarness
         }
 
         /// <summary>A custom-character witness of the given race and gender (see <see cref="DualPistolFootageRigs"/>), levelled as a Gunslinger.</summary>
-        private UnitEntityData DollGunslinger(string label, Vector3 position, BlueprintRace race, Gender gender)
+        private UnitEntityData DollGunslinger(string label, Vector3 position, BlueprintRace race, Gender gender,
+            Kingmaker.Blueprints.CharGen.BlueprintRaceVisualPreset preset = null)
         {
-            Kingmaker.Blueprints.CharGen.BlueprintRaceVisualPreset preset = race.Presets == null || race.Presets.Length == 0 ? null : race.Presets[0];
+            preset = preset ?? (race.Presets == null || race.Presets.Length == 0 ? null : race.Presets[0]);
             if (preset == null) throw new InvalidOperationException("no visual preset for " + race.name);
             var state = new Kingmaker.UnitLogic.Class.LevelUp.DollState();
             state.SetGender(gender);
@@ -262,6 +279,8 @@ namespace KmgLoaderCompatHarness
             unit.Descriptor.Doll = doll;
             unit.Descriptor.CustomGender = gender;
             unit.Descriptor.Progression.SetRace(race);
+            // The race's size, as the engine sets it for a unit created with this race (the default player blueprint is Medium).
+            unit.Descriptor.State.Size = race.Size;
             unit.AttachToViewOnLoad(null);
             unit.IsInGame = true;
             unit.Position = position;

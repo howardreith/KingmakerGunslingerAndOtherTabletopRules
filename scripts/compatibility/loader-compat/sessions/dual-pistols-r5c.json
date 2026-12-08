@@ -1,0 +1,57 @@
+{
+  "name": "dual-pistols-r5c",
+  "description": "Review round 5 (R1-F12, R1-F19), with Call of the Wild and Proper Flanking 2: Greater Feint's in-window allied melee attack as the first follow-up, with the target already able to act and remembering the ally (and control); doll-built footage witnesses for every remaining preset skeleton (body-weight variants included) with the race's size.",
+  "ownerMods": [
+    "CallOfTheWild",
+    "ProperFlanking2"
+  ],
+  "fixtureSaves": [
+    "KMCS_AFTER_NORMAL_012_MODONLY.zks"
+  ],
+  "launches": [
+    {
+      "label": "dual-pistols-r5c",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]"
+        ]
+      },
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "dual-pistols-r5c-greater-feint",
+            "match": "dualPistolGreaterFeintAlly",
+            "invariants": {
+              "class": "abca4797366d4df0831a418eee39069a",
+              "grit": "9876b3e744dd422b9c259d19861ad222",
+              "crossbow": "19a5092244dcf99478dcd73c974828b1"
+            },
+            "timeoutSeconds": 300,
+            "continueOnFailure": true
+          },
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "dual-pistols-r5c-footage-rigs",
+            "match": "dualPistolFootageRigs",
+            "invariants": {
+              "class": "abca4797366d4df0831a418eee39069a",
+              "grit": "9876b3e744dd422b9c259d19861ad222",
+              "crossbow": "19a5092244dcf99478dcd73c974828b1"
+            },
+            "timeoutSeconds": 3000,
+            "continueOnFailure": true
+          }
+        ]
+      }
+    }
+  ]
+}

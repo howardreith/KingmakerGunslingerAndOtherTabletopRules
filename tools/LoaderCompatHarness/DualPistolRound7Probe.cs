@@ -454,6 +454,28 @@ namespace KmgLoaderCompatHarness
             finally { Restore(silenced); }
         }
 
+        private IEnumerator<object> DualPistolGreaterFeintAlly()
+        {
+            Game.Instance.IsPaused = true;
+            FindProjectileLane(out Vector3 from, out Vector3 to);
+            var rows = new JObject();
+            Record["greaterFeintAlly"] = rows;
+            rows["providerGreaterFeintPresent"] = ResourcesLibrary.TryGetBlueprint<BlueprintFeature>(CotwGreaterFeint) != null;
+            var silenced = SilenceOthers();
+            r6 = new R6Rules();
+            IDisposable subscription = EventBus.Subscribe(r6);
+            try
+            {
+                foreach (bool greater in new[] { false, true })
+                    foreach (object w in Round2Step("greaterFeintAllyFirst-" + (greater ? "with" : "control"), rows, () => R7GreaterFeintAllyFirst(from, to, rows, greater))) yield return w;
+            }
+            finally
+            {
+                subscription.Dispose();
+                Restore(silenced);
+            }
+        }
+
         /// <summary>The mod manager's load order and the adapter's install, recorded (R4-F2's ordering contract).</summary>
         private IEnumerator<object> DualPistolLoadOrder()
         {
@@ -904,7 +926,14 @@ namespace KmgLoaderCompatHarness
             {
                 Fight(actor, target);
                 Fight(melee, target);
+                // The engine's flat-footed rule also holds while the target cannot act in combat yet or does not remember the
+                // attacker; both are settled before the feint so only the feint's effects differ between the rows.
+                if (!target.Memory.Contains(melee)) target.Memory.Add(melee);
+                if (!target.Memory.Contains(actor)) target.Memory.Add(actor);
+                yield return Until("the target able to act in combat", () => target.CombatState.CanActInCombat, 15);
                 yield return GameSeconds(0.4);
+                row["targetCanActBeforeFeint"] = target.CombatState.CanActInCombat;
+                row["targetRemembersAllyBeforeFeint"] = target.Memory.Contains(melee);
                 row["targetAc"] = target.Descriptor.Stats.AC.ModifiedValue;
                 row["targetFlatFootedAc"] = target.Descriptor.Stats.AC.FlatFooted;
                 foreach (object w in R6FeintAttempt(actor, target, row, false)) yield return w;
@@ -950,7 +979,10 @@ namespace KmgLoaderCompatHarness
             public void OnEventAboutToTrigger(Kingmaker.RuleSystem.Rules.RuleAttackRoll evt)
             {
                 if (evt.Initiator != Attacker || evt.Target != Target) return;
-                Rolls.Add(new JObject { ["stage"] = "about-to-trigger", ["targetBuffs"] = R7Buffs(Target, Performer, Attacker) });
+                Rolls.Add(new JObject { ["stage"] = "about-to-trigger", ["targetBuffs"] = R7Buffs(Target, Performer, Attacker),
+                    ["targetCanActInCombat"] = Target.CombatState.CanActInCombat, ["targetRemembersAttacker"] = Target.Memory.Contains(Attacker),
+                    ["targetLosesDexterityCondition"] = Target.Descriptor.State.HasCondition(UnitCondition.LoseDexterityToAC),
+                    ["targetHelpless"] = Target.Descriptor.State.IsHelpless });
             }
             public void OnEventDidTrigger(Kingmaker.RuleSystem.Rules.RuleAttackRoll evt)
             {
