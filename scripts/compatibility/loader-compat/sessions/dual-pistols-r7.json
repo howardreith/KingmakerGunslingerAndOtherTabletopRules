@@ -1,0 +1,54 @@
+{
+  "name": "dual-pistols-r7",
+  "description": "Review round 7 (R4-F3, R6-F1, R5-F1): explicit and full-attack Lightning Reload with the holstered pistol replaced while its reaction is held (and controls); a paid Move reload and a Swift Lightning Reload repriced by an ammunition change before acting (and unchanged controls); turn-based Dead Shot with its pistol replaced before acting (and control).",
+  "ownerMods": [],
+  "fixtureSaves": [
+    "KMCS_AFTER_NORMAL_012_MODONLY.zks"
+  ],
+  "launches": [
+    {
+      "label": "dual-pistols-r7",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]"
+        ]
+      },
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "dual-pistols-r7-defects",
+            "match": "dualPistolDefects7",
+            "invariants": {
+              "class": "abca4797366d4df0831a418eee39069a",
+              "grit": "9876b3e744dd422b9c259d19861ad222",
+              "crossbow": "19a5092244dcf99478dcd73c974828b1"
+            },
+            "timeoutSeconds": 900,
+            "continueOnFailure": true
+          },
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "dual-pistols-r7-deadshot-tb",
+            "match": "dualPistolDeadShotTurnBased",
+            "invariants": {
+              "class": "abca4797366d4df0831a418eee39069a",
+              "grit": "9876b3e744dd422b9c259d19861ad222",
+              "crossbow": "19a5092244dcf99478dcd73c974828b1"
+            },
+            "timeoutSeconds": 400,
+            "continueOnFailure": true
+          }
+        ]
+      }
+    }
+  ]
+}

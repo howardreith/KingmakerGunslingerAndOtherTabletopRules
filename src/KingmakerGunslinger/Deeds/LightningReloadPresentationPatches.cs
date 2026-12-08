@@ -55,6 +55,19 @@ namespace KingmakerGunslinger.Deeds
             if (ability != null) Prices.Remove(ability);
         }
 
+        /// <summary>Whether a queued explicit Lightning Reload's recorded price no longer matches what delivery would commit.</summary>
+        internal static bool OrderRepriced(AbilityData ability)
+        {
+            Price price;
+            if (ability == null || ability.Caster == null || !Prices.TryGetValue(ability, out price)) return false;
+            LightningReloadAbilityLogic logic = ability.Blueprint.ComponentsArray.OfType<LightningReloadAbilityLogic>().SingleOrDefault();
+            if (logic == null) return false;
+            LightningReloadAvailability now = LightningReloadRuntime.Evaluate(ability.Caster,
+                KingmakerGunslinger.Actions.DualPistolActionBinding.BoundTo(ability), logic.BlackPowder, logic.LeadBall, logic.UsedMarker, false);
+            string detail;
+            return !MatchesPrice(ability, now, out detail);
+        }
+
         internal static bool TryAction(AbilityData ability,
             out LightningReloadAction action)
         {

@@ -686,7 +686,12 @@ namespace KingmakerGunslinger.Firing
             FirearmReloadResult result = null;
             if (pending.Lightning)
             {
-                if (FreeLightning(state.Actor, pending.Weapon, false) != null)
+                ItemEntity otherNow;
+                ReloadHandDecision handsNow = ReloadTestMusketRuntime.HandsNow(state.Actor.Descriptor, pending.Weapon, out otherNow);
+                if (ReloadHandling.Changed(pending.Performed, handsNow, otherNow))
+                    // The holster put away a different item than the one now in that hand: the free reload is not made.
+                    Log("dual.lightning-handling-changed", "hand=" + HandName(state, pending.Weapon) + ";liveHand=" + handsNow);
+                else if (FreeLightning(state.Actor, pending.Weapon, false) != null)
                     result = Deeds.LightningReloadRuntime.ExecuteInline(state.Actor, pending.Weapon,
                         BlueprintBootstrap.BasicAmmunition.BlackPowder, BlueprintBootstrap.BasicAmmunition.LeadBall,
                         BlueprintBootstrap.GunslingerClass.LightningReload.UsedMarker, false);
@@ -866,7 +871,8 @@ namespace KingmakerGunslinger.Firing
                         {
                             state.Pending = new PendingHandling
                             {
-                                Weapon = weapon, Lightning = true, Ticket = ticket, Deadline = Now() + ReactionWaitSeconds
+                                Weapon = weapon, Lightning = true, Ticket = ticket, Deadline = Now() + ReactionWaitSeconds,
+                                Performed = ReloadHandling.From(lightningHands)
                             };
                             return Step.Postponed;
                         }

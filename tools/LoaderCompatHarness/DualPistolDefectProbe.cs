@@ -108,6 +108,7 @@ namespace KmgLoaderCompatHarness
         private static bool HoldDispatchPrefix()
         {
             if (_dispatchHeld) return false;
+            if (_holdHolster && HolsterPending()) return false;
             return !(_holdLoading && LoadingPending());
         }
 

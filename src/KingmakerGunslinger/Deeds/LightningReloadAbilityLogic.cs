@@ -1,4 +1,5 @@
 using System;
+using Kingmaker.Items;
 using System.Collections.Generic;
 using Kingmaker.Blueprints.Items;
 using Kingmaker.UnitLogic.Abilities;
@@ -63,10 +64,14 @@ namespace KingmakerGunslinger.Deeds
             // Its reload does not provoke; freeing the loading hand with Gun Twirling's holster does, and that
             // reaction resolves before the marker and ammunition commit.
             FirearmHandlingTicket ticket = null;
+            // The handling performed before the wait: the hand decision and the exact item the free holster puts away.
+            ReloadHandling performed = null;
             if (item != null)
             {
-                ReloadTestMusketAvailability hands = ReloadTestMusketRuntime.EvaluateItem(caster, item, BlackPowder, LeadBall);
-                if (hands.IsAvailable && hands.HandDecision == ReloadHandDecision.FreeHolsterAndDraw)
+                ItemEntity other;
+                ReloadHandDecision decision = ReloadTestMusketRuntime.HandsNow(caster, item, out other);
+                performed = new ReloadHandling(decision, other);
+                if (decision == ReloadHandDecision.FreeHolsterAndDraw)
                     ticket = FirearmHandlingProvocation.Provoke(caster.Unit, FirearmHandlingAction.Holster, null);
             }
             if (ticket != null)
@@ -77,7 +82,15 @@ namespace KingmakerGunslinger.Deeds
                 while (!ticket.Resolved && Now() < guard && CanAct(context)) yield return null;
             }
             priceDetail = null;
-            if (ticket != null && !ticket.Authorizes)
+            ItemEntity otherNow = null;
+            ReloadHandDecision handsNow = item == null ? ReloadHandDecision.FreeHand : ReloadTestMusketRuntime.HandsNow(caster, item, out otherNow);
+            if (item != null && ReloadHandling.Changed(performed, handsNow, otherNow))
+                // The hands now need handling this reload did not perform (another item in the holstered hand, or a weapon
+                // drawn into the loading hand): nothing is committed, the round's allowance and ammunition are untouched.
+                Log("lightning.handling-changed", "evaluatedHand=" + (performed == null ? "none" : performed.Decision.ToString()) +
+                    ";liveHand=" + handsNow + ";otherHandItemChanged=" + (performed != null && !ReferenceEquals(performed.OtherHandItem, otherNow)) +
+                    ";Lightning Reload was not committed.");
+            else if (ticket != null && !ticket.Authorizes)
                 Log("lightning.handling-unresolved", "The holster reaction did not resolve; Lightning Reload was not committed.");
             else if (!CanAct(context))
                 Log("lightning.handling-interrupted", "The caster could not act after the holster reaction; Lightning Reload was not committed.");

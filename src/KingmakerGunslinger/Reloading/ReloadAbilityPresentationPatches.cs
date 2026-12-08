@@ -56,6 +56,22 @@ namespace KingmakerGunslinger.Reloading
             return action != EffectiveReloadAction.Unknown;
         }
 
+        /// <summary>
+        /// Whether a queued Reload Firearm's bound plan (its item, ammunition profile and action price) no longer matches
+        /// what delivery would commit now. The action-bar slot (no binding) is never repriced here.
+        /// </summary>
+        internal static bool OrderRepriced(AbilityData ability)
+        {
+            if (ability == null || ability.Caster == null ||
+                !ReferenceEquals(ability.Blueprint, BlueprintBootstrap.ReloadTestMusketAbility)) return false;
+            Kingmaker.Items.ItemEntityWeapon bound = ReloadQueuedPlanBinding.BoundItem(ability);
+            EffectiveReloadAction action;
+            if (bound == null || !ReloadQueuedPlanBinding.TryBoundAction(ability, out action)) return false;
+            ReloadTestMusketAvailability now = ReloadTestMusketRuntime.EvaluateItem(ability.Caster, bound,
+                BlueprintBootstrap.BasicAmmunition.BlackPowder, BlueprintBootstrap.BasicAmmunition.LeadBall);
+            return !now.IsAvailable || now.Plan == null || !ReloadQueuedPlanBinding.IsCurrent(ability, now.Plan);
+        }
+
         internal static UnitCommand.CommandType Command(
             EffectiveReloadAction action)
         {

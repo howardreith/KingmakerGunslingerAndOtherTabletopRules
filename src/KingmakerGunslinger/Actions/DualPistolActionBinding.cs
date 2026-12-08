@@ -225,6 +225,20 @@ namespace KingmakerGunslinger.Actions
             return bound != null && !Holds(spell.Caster, bound);
         }
 
+        /// <summary>
+        /// Why this queued order can no longer act as it was ordered, or null: its chosen pistol is gone, or (Reload Firearm,
+        /// explicit Lightning Reload) its ammunition profile or action price is no longer the one it was ordered at. Checked
+        /// before the order acts, so the native action charge never applies to an order its delivery would refuse.
+        /// </summary>
+        internal static string InvalidOrderReason(AbilityData spell)
+        {
+            if (spell == null || spell.Caster == null) return null;
+            if (IsStaleOrder(spell)) return "chosen-pistol-not-held";
+            if (Reloading.ReloadAbilityPresentation.OrderRepriced(spell)) return "reload-price-changed";
+            if (Deeds.LightningReloadPresentation.OrderRepriced(spell)) return "lightning-price-changed";
+            return null;
+        }
+
         /// <summary>The selected pistol (Use Off-Hand Pistol) when the unit holds two early pistols, otherwise null.</summary>
         internal static ItemEntityWeapon Selected(UnitDescriptor caster)
         {
@@ -300,8 +314,9 @@ namespace KingmakerGunslinger.Actions
             if (use == null || use.IsActed || use.IsFinished) return true;
             try
             {
-                if (!DualPistolActionBinding.IsStaleOrder(use.Spell)) return true;
-                DualPistolActionBinding.Log("dual.order-cancelled", "reason=chosen-pistol-not-held;ability=" + use.Spell.Blueprint.name);
+                string reason = DualPistolActionBinding.InvalidOrderReason(use.Spell);
+                if (reason == null) return true;
+                DualPistolActionBinding.Log("dual.order-cancelled", "reason=" + reason + ";ability=" + use.Spell.Blueprint.name);
                 use.Interrupt();
                 return false;
             }

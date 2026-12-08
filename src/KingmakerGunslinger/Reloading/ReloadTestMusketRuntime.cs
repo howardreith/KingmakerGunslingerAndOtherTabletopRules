@@ -265,6 +265,18 @@ namespace KingmakerGunslinger.Reloading
                 ReloadHandling.Changed(ReloadHandling.From(provoked), live.HandDecision, live.OtherHandItem);
         }
 
+        /// <summary>The live hand decision and other-hand item for loading this exact held firearm (Blocked when not held).</summary>
+        internal static ReloadHandDecision HandsNow(UnitDescriptor caster, ItemEntityWeapon item, out ItemEntity otherHandItem)
+        {
+            otherHandItem = null;
+            ExactEquippedFirearmContext context;
+            string reason;
+            if (caster == null || item == null || !ExactEquippedFirearmResolver.TryResolveItem(caster, item, out context, out reason))
+                return ReloadHandDecision.Blocked;
+            otherHandItem = OtherHandItem(caster, context.Hand);
+            return FirearmReloadHands.Evaluate(caster, context);
+        }
+
         /// <summary>The exact item in the hand opposite the loading hand.</summary>
         internal static ItemEntity OtherHandItem(UnitDescriptor caster, FirearmHand loadingHand)
         {
