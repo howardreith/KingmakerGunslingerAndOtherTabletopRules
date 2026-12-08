@@ -1,0 +1,44 @@
+{
+  "name": "dual-pistols-transition-b",
+  "description": "Quick Draw provider transition, part B: with Call of the Wild and Proper Flanking 2 installed, a fresh process loads the part A save (copied into a derived disposable fixture folder in this lab) and records the fallback holder's facts, effective Quick Draw and the provider prerequisite, then removes and reapplies the fallback.",
+  "ownerMods": [
+    "CallOfTheWild",
+    "ProperFlanking2"
+  ],
+  "fixtureSaves": [
+    "DUALPISTOLS_TRANSITION_A.zks"
+  ],
+  "launches": [
+    {
+      "label": "transition-check",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]"
+        ]
+      },
+      "harness": {
+        "save": "DUALPISTOLS_TRANSITION_A.zks",
+        "steps": [
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "dual-pistols-transition-check",
+            "match": "dualPistolTransitionCheck",
+            "invariants": {
+              "class": "abca4797366d4df0831a418eee39069a",
+              "grit": "9876b3e744dd422b9c259d19861ad222",
+              "crossbow": "19a5092244dcf99478dcd73c974828b1"
+            },
+            "timeoutSeconds": 120
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,118 @@
+{
+  "name": "dual-pistols-respec-trade",
+  "description": "Amateur Gunslinger exchange persistence and native respec (R1-F9). Launch 1: the fixture main character is rebuilt by the native respec into Fighter 1 with Amateur Gunslinger (Quick Clear), native level-ups add Fighter 2, Fighter 3 (Extra Grit) and Gunslinger 1 with the standard exchange for Extra Grit, the build is read and saved (dprt1). Launch 2: dprt1 in a fresh process, the build read back, then a native respec into Fighter 1 without grit feats. Launch 3: dprt1 in another fresh process, a native respec into the same route taking Gunslinger 1 as a Mysterious Stranger. No pool restoration or rest is invoked.",
+  "ownerMods": [],
+  "fixtureSaves": [
+    "KMCS_AFTER_NORMAL_012_MODONLY.zks"
+  ],
+  "launches": [
+    {
+      "label": "respec-trade-setup",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]"
+        ]
+      },
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "dual-pistols-respec-trade-setup",
+            "match": "dualPistolRespecTradeSetup",
+            "invariants": {
+              "class": "abca4797366d4df0831a418eee39069a",
+              "grit": "9876b3e744dd422b9c259d19861ad222",
+              "crossbow": "19a5092244dcf99478dcd73c974828b1"
+            },
+            "timeoutSeconds": 300
+          },
+          {
+            "op": "saveGame",
+            "label": "dprt1",
+            "timeoutSeconds": 120
+          }
+        ]
+      }
+    },
+    {
+      "label": "respec-trade-load",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]"
+        ]
+      },
+      "harness": {
+        "save": "$written:dprt1",
+        "steps": [
+          {
+            "op": "expectLoadedFrom",
+            "match": "dprt1",
+            "label": "loaded-from-dprt1"
+          },
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "dual-pistols-respec-trade-load",
+            "match": "dualPistolRespecTradeLoad",
+            "invariants": {
+              "class": "abca4797366d4df0831a418eee39069a",
+              "grit": "9876b3e744dd422b9c259d19861ad222",
+              "crossbow": "19a5092244dcf99478dcd73c974828b1"
+            },
+            "timeoutSeconds": 300
+          }
+        ]
+      }
+    },
+    {
+      "label": "respec-trade-rebuild",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]"
+        ]
+      },
+      "harness": {
+        "save": "$written:dprt1",
+        "steps": [
+          {
+            "op": "expectLoadedFrom",
+            "match": "dprt1",
+            "label": "loaded-from-dprt1-again"
+          },
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "dual-pistols-respec-trade-rebuild",
+            "match": "dualPistolRespecTradeRebuild",
+            "invariants": {
+              "class": "abca4797366d4df0831a418eee39069a",
+              "grit": "9876b3e744dd422b9c259d19861ad222",
+              "crossbow": "19a5092244dcf99478dcd73c974828b1"
+            },
+            "timeoutSeconds": 300
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,132 @@
+{
+ "packet": "dual-pistols-listening-r3",
+ "loader": "owner-0.33.0 (UMM 0.33.0)",
+ "candidate": "dual-pistols-s4k (daf2b5eba)",
+ "session": "20261207T013433Z-owner-0.33.0-dual-pistols-footage",
+ "capture": {
+  "startedUtc": "2026-12-07T01:34:30.7774603Z",
+  "sampleRate": 44100,
+  "channels": 2,
+  "frames": 5919501,
+  "silenceFilledFrames": 1634304,
+  "peak": 0.530706
+ },
+ "perShot": [
+  {
+   "clip": "dual-full-closeup",
+   "item": "KMG_EarlyPistol_Item",
+   "emitter": "weapon:Pistol(Clone)",
+   "playingId": "36",
+   "postUtc": "2026-12-07T01:36:09.6775481Z",
+   "secondsIntoCapture": 98.9,
+   "audioPeakWithin600ms": 0.4983,
+   "audioPeakSecondsIntoCapture": 99.02,
+   "nearestFrameIndex": 34
+  },
+  {
+   "clip": "dual-full-closeup",
+   "item": "KMG_DuelistsRebuttal_Item",
+   "emitter": "weapon:PistolDuelist(Clone)",
+   "playingId": "53",
+   "postUtc": "2026-12-07T01:36:11.1942131Z",
+   "secondsIntoCapture": 100.417,
+   "audioPeakWithin600ms": 0.4896,
+   "audioPeakSecondsIntoCapture": 100.467,
+   "nearestFrameIndex": 79
+  },
+  {
+   "clip": "dual-full-gameplay-camera",
+   "item": "KMG_EarlyPistol_Item",
+   "emitter": "weapon:Pistol(Clone)",
+   "playingId": "100",
+   "postUtc": "2026-12-07T01:36:15.1117926Z",
+   "secondsIntoCapture": 104.334,
+   "audioPeakWithin600ms": 0.4859,
+   "audioPeakSecondsIntoCapture": 104.444,
+   "nearestFrameIndex": 34
+  },
+  {
+   "clip": "dual-full-gameplay-camera",
+   "item": "KMG_DuelistsRebuttal_Item",
+   "emitter": "weapon:PistolDuelist(Clone)",
+   "playingId": "123",
+   "postUtc": "2026-12-07T01:36:16.5497331Z",
+   "secondsIntoCapture": 105.772,
+   "audioPeakWithin600ms": 0.4475,
+   "audioPeakSecondsIntoCapture": 105.872,
+   "nearestFrameIndex": 79
+  },
+  {
+   "clip": "single-pistol-closeup",
+   "item": "KMG_EarlyPistol_Item",
+   "emitter": "weapon:Pistol(Clone)",
+   "playingId": "193",
+   "postUtc": "2026-12-07T01:36:20.3935484Z",
+   "secondsIntoCapture": 109.616,
+   "audioPeakWithin600ms": 0.5307,
+   "audioPeakSecondsIntoCapture": 109.816,
+   "nearestFrameIndex": 32
+  },
+  {
+   "clip": "small-rig-dual-full-closeup",
+   "item": "KMG_EarlyPistol_Item",
+   "emitter": "weapon:Pistol(Clone)",
+   "playingId": "363",
+   "postUtc": "2026-12-07T01:36:28.6755170Z",
+   "secondsIntoCapture": 117.898,
+   "audioPeakWithin600ms": 0.4597,
+   "audioPeakSecondsIntoCapture": 118.228,
+   "nearestFrameIndex": 34
+  },
+  {
+   "clip": "small-rig-dual-full-closeup",
+   "item": "KMG_DuelistsRebuttal_Item",
+   "emitter": "weapon:PistolDuelist(Clone)",
+   "playingId": "402",
+   "postUtc": "2026-12-07T01:36:30.1143761Z",
+   "secondsIntoCapture": 119.337,
+   "audioPeakWithin600ms": 0.4108,
+   "audioPeakSecondsIntoCapture": 119.557,
+   "nearestFrameIndex": 79
+  },
+  {
+   "clip": "named-pair-dual-full-closeup",
+   "item": "KMG_TheLastWord_Item",
+   "emitter": "weapon:PistolLastWord(Clone)",
+   "playingId": "448",
+   "postUtc": "2026-12-07T01:36:33.9547327Z",
+   "secondsIntoCapture": 123.177,
+   "audioPeakWithin600ms": 0.5225,
+   "audioPeakSecondsIntoCapture": 123.277,
+   "nearestFrameIndex": 34
+  },
+  {
+   "clip": "named-pair-dual-full-closeup",
+   "item": "KMG_DuelistsRebuttal_Item",
+   "emitter": "weapon:PistolDuelist(Clone)",
+   "playingId": "468",
+   "postUtc": "2026-12-07T01:36:35.4459868Z",
+   "secondsIntoCapture": 124.669,
+   "audioPeakWithin600ms": 0.5305,
+   "audioPeakSecondsIntoCapture": 124.719,
+   "nearestFrameIndex": 79
+  }
+ ],
+ "quietControlPeak": 0.0,
+ "alignment": "Each discharge post carries its wall-clock UTC; the audio capture records its UTC start; each video frame records its UTC. A shot is aligned by mapping its post UTC into the capture (secondsIntoCapture) and to the nearest captured frame. Frames were rendered at Time.captureFramerate=30, so the clip plays at game speed and its timeline is not the audio timeline; the per-shot table is the common reference.",
+ "limits": [
+  "Whole default-device mix.",
+  "No agent listened: audibility and per-hand position are for the owner."
+ ],
+ "files": {
+  "clips/dual-full-closeup.webm": "4594eb2ca444a6ed38ec1f5a6363a3de12230ea715649ddeda9513c7c655345e",
+  "clips/dual-full-gameplay-camera.webm": "b6400fe7250fd7ecadae96481d6d4da6c9e0386005917dc50f5e248539987174",
+  "clips/named-pair-dual-full-closeup.webm": "bf10a342ab5d2a4f208a9650bdc228be845dd6a17b15e0282cdfdfc94967bc74",
+  "clips/native-light-crossbow-closeup.webm": "9aed56e58e82ed29dfece8ebc34fc526f52d1d9239a77107c67c6c572700d0ba",
+  "clips/single-pistol-closeup.webm": "af60bad50f6bc42b24c1044772789a7f997c6e7b1a4cefa333310de066cb7a02",
+  "clips/small-rig-dual-full-closeup.webm": "7ca651c3eb39c27a061a9977ed5c464d1aa4ac576f03238d2ea0a8170977995e",
+  "footage-session-loopback.wav": "c8bd61bce6ad8e9d100568365e5deaf93303545bbda0e3f249a0e8ca68c2e1f8"
+ },
+ "packetLocation": "owner-private lab packet dual-pistols-listening-r3 (not committed; game audio is proprietary output)",
+ "packetZipSha256": "8113c427c492a055e29ee3de20d31bfb84c3a40d060891109509693b549c18a6"
+}

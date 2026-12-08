@@ -24,7 +24,7 @@ namespace KingmakerGunslinger.Deeds
             out string reason)
         {
             firearm = null;
-            if (!ExactEquippedFirearmResolver.TryResolve(caster, out firearm, out reason))
+            if (!ExactEquippedFirearmResolver.TryResolveSelected(caster, out firearm, out reason))
                 return Policy.Evaluate(new TargetingHeadRequest(false,
                     FirearmCondition.Normal, 0, ReadGrit(caster), validTarget));
             FirearmState state = firearm.Firearm.Repository.State;

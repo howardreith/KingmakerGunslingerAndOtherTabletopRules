@@ -1,0 +1,104 @@
+{
+ "packet": "dual-pistols-listening-r2",
+ "loader": "owner-0.33.0 (UMM 0.33.0)",
+ "candidate": "dual-pistols-s4i (c889bf785)",
+ "session": "20261207T001147Z-owner-0.33.0-dual-pistols-footage",
+ "capture": {
+  "method": "scripts/Capture-LoopbackAudioEvidence.ps1 (WASAPI shared-mode loopback, whole default-device mix)",
+  "sidecar": {
+   "startedUtc": "2026-12-07T00:11:43.9790844Z",
+   "sampleRate": 48000,
+   "channels": 2,
+   "frames": 6983104,
+   "silenceFilledFrames": 2043904,
+   "peak": 0.534353
+  }
+ },
+ "footageStepUtc": {
+  "begin": "2026-12-07T00:13:37.67Z",
+  "done": "2026-12-07T00:13:59.57Z",
+  "secondsIntoCapture": [
+   113.69,
+   135.59
+  ]
+ },
+ "audioOnsets": {
+  "windowStartSecondsIntoCapture": 110.0,
+  "windowEndSecondsIntoCapture": 140.0,
+  "windowPeak": 0.5343532562255859,
+  "onsetsSecondsIntoCapture": [
+   110.0,
+   110.46,
+   110.78,
+   114.16,
+   114.44,
+   114.9,
+   115.46,
+   115.76,
+   116.8,
+   118.56,
+   123.04,
+   124.8,
+   129.2,
+   133.8,
+   134.14
+  ]
+ },
+ "clips": {
+  "dual-full-closeup": {
+   "dischargeAttempts": 2,
+   "dischargePostsAccepted": 2,
+   "lastDischargeEmitter": "weapon:PistolDuelist(Clone)",
+   "lastDischargePlayingId": "53",
+   "frames": 127,
+   "commandResult": "Success",
+   "primaryStyle": "Fencing",
+   "secondaryStyle": "Fencing"
+  },
+  "dual-full-gameplay-camera": {
+   "dischargeAttempts": 2,
+   "dischargePostsAccepted": 2,
+   "lastDischargeEmitter": "weapon:PistolDuelist(Clone)",
+   "lastDischargePlayingId": "119",
+   "frames": 127,
+   "commandResult": "Success",
+   "primaryStyle": "Fencing",
+   "secondaryStyle": "Fencing"
+  },
+  "single-pistol-closeup": {
+   "dischargeAttempts": 1,
+   "dischargePostsAccepted": 1,
+   "lastDischargeEmitter": "weapon:Pistol(Clone)",
+   "lastDischargePlayingId": "187",
+   "frames": 82,
+   "commandResult": "Success",
+   "primaryStyle": "PiercingOneHanded",
+   "secondaryStyle": null
+  },
+  "native-light-crossbow-closeup": {
+   "dischargeAttempts": 0,
+   "dischargePostsAccepted": 0,
+   "lastDischargeEmitter": "weapon:Pistol(Clone)",
+   "lastDischargePlayingId": "187",
+   "frames": 87,
+   "commandResult": "Success",
+   "primaryStyle": "Crossbow",
+   "secondaryStyle": null
+  }
+ },
+ "limits": [
+  "The capture is the whole device mix (other sounds may be present).",
+  "Video frames were rendered at Time.captureFramerate=30 (game time steps per frame) while audio plays in real time, so the clips and the audio are not sample-synchronized; onsets are located by wall-clock UTC only.",
+  "No agent listened: audibility, timbre and per-hand position are for the owner to judge."
+ ],
+ "files": {
+  "clips\\dual-full-closeup.webm": "76769354473962ec7de27cad017890ef0d5320fffc685956c865a088a69f081a",
+  "clips\\dual-full-gameplay-camera.webm": "0a6f24499f66459bb7cd8ed9e651d877f8471b00f4a87672a86b9bd86c208f56",
+  "clips\\native-light-crossbow-closeup.webm": "9a9876babaaacdc946a9ebe86549f2285501885fe3e6aa210af2d21e3895bd31",
+  "clips\\single-pistol-closeup.webm": "c83c9d563b5cfe8187715d8d696fe121a582d2aa9614514051498415876251a6",
+  "footage-session-loopback.wav": "ef8e47174ad1971a4ffd861f23ec1461e8c0df137147b2116c20c5cb41a29338",
+  "footage-step-excerpt-110s-140s.wav": "afe0432bd112b32dce9ed51a8ef2ea4c84a82b48c33918c472d8b7cc4574b0f0"
+ },
+ "packetLocation": "owner-private lab packet dual-pistols-listening-r2 (not committed; game audio is proprietary output)",
+ "packetZipSha256": "7f1f6c65c1b69eefaeb4177a4ebf46b59590fd9b021d73d75e5ad242a01fcd24"
+}

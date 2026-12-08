@@ -1,0 +1,44 @@
+{
+  "name": "dual-pistols-r5-respec-scope",
+  "description": "Review round 5 (R4-F4): the respec carry-over skip is limited to the rebuilt unit within the respec's frame. With Call of the Wild and Proper Flanking 2, the quick-draw-build-A save: an induced interruption of the native respec rebuild (harness postfix on Game.CreateUnitVacuum) during which the provider's Quick Draw is granted to another character; grants to other characters in the same and a later frame; then an ordinary native respec without Quick Draw on the same character.",
+  "ownerMods": [
+    "CallOfTheWild",
+    "ProperFlanking2"
+  ],
+  "fixtureSaves": [
+    "DUALPISTOLS_QUICKDRAW_BUILD_A.zks"
+  ],
+  "launches": [
+    {
+      "label": "dual-pistols-r5-respec-scope",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]"
+        ]
+      },
+      "harness": {
+        "save": "DUALPISTOLS_QUICKDRAW_BUILD_A.zks",
+        "steps": [
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "dual-pistols-r5-respec-scope",
+            "match": "dualPistolQuickDrawRespecScope",
+            "invariants": {
+              "class": "abca4797366d4df0831a418eee39069a",
+              "grit": "9876b3e744dd422b9c259d19861ad222",
+              "crossbow": "19a5092244dcf99478dcd73c974828b1"
+            },
+            "timeoutSeconds": 400
+          }
+        ]
+      }
+    }
+  ]
+}

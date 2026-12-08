@@ -33,8 +33,9 @@ namespace KingmakerGunslinger.Deeds
         {
             if (ability == null || ability.Caster == null) return false;
             ExactEquippedFirearmContext firearm;
-            MenacingShotDecision decision = Evaluate(ability.Caster,
-                out firearm);
+            MenacingShotDecision decision;
+            using (Actions.DualPistolCommandScope.Enter(ability))
+                decision = Evaluate(ability.Caster, out firearm);
             return decision.ShouldApply;
         }
 
@@ -49,7 +50,9 @@ namespace KingmakerGunslinger.Deeds
                     "Menacing Shot requires an exact caster context.");
             UnitDescriptor owner = context.Caster.Descriptor;
             ExactEquippedFirearmContext firearm;
-            MenacingShotDecision decision = Evaluate(owner, out firearm);
+            MenacingShotDecision decision;
+            using (Actions.DualPistolCommandScope.Enter(context.Ability))
+                decision = Evaluate(owner, out firearm);
             if (!decision.ShouldApply)
                 throw new InvalidOperationException(
                     "Menacing Shot became unavailable before delivery: " +
@@ -89,7 +92,7 @@ namespace KingmakerGunslinger.Deeds
                     yield return new AbilityDeliveryTarget(new TargetWrapper(unit));
                 completed = true;
                 Audio.FirearmSoundRuntime.TryPostCommittedDischarge(
-                    firearm.Definition.Kind, context.Caster, "menacing-shot");
+                    firearm.Definition.Kind, context.Caster, firearm.Weapon, "menacing-shot");
             }
             finally
             {
@@ -113,7 +116,7 @@ namespace KingmakerGunslinger.Deeds
             firearm = null;
             GunslingerClassBlueprintSet gunslinger = BlueprintBootstrap.GunslingerClass;
             string rejection;
-            bool exact = owner != null && ExactEquippedFirearmResolver.TryResolve(
+            bool exact = owner != null && ExactEquippedFirearmResolver.TryResolveSelected(
                 owner, out firearm, out rejection);
             FirearmState state = exact ? firearm.Firearm.Repository.State :
                 FirearmState.CreateEmpty();

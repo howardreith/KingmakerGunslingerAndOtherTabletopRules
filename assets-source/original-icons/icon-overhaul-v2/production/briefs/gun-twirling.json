@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "key": "gun-twirling",
+  "behavior": "Gun Twirling: Gun Twirling feat, its feint action and its visible Feinted effect.",
+  "implementationReferences": [
+    "src/KingmakerGunslinger/GritFeats/GritFeatsModule.cs"
+  ],
+  "source": "assets-source/original-icons/icon-overhaul-v2/production/sources/gun-twirling.png",
+  "sourceSha256": "6a1eeea31821d22dd3d0629cf099ffb5ab574fbe008a661207835a7dbe66569f",
+  "tool": "Owner-supplied art (dual-pistols owner pack r1): OpenAI built-in image generation master with transparent background, normalized to single-ink 512 px by the pack build.py; byte-preserved here.",
+  "referenceImages": [
+    {
+      "path": "assets/game/icons/rapid-reload.png",
+      "role": "Approved combat-emblem ring geometry, weight and ink; no copied pixels."
+    },
+    {
+      "path": "assets-source/original-icons/dual-pistols/owner-pack-r1/originals/gun-twirling.png",
+      "role": "Owner-supplied generated master this source was normalized from."
+    },
+    {
+      "path": "assets-source/original-icons/dual-pistols/owner-pack-r1/review/review-sheet.png",
+      "role": "Owner review sheet for this revision."
+    }
+  ],
+  "prompt": "Visual cue from the owner icon handoff (the exact generation prompt is not included in the owner package lineage): A turning pistol and one curved sweep.",
+  "visualStatus": "HumanReview: NOT_PERFORMED_NONBLOCKING",
+  "subjectAndSilhouette": "A turning pistol and one curved sweep. Muted #A6533F single ink inside the approved Rapid Reload ring geometry, transparent negative space.",
+  "artFamily": "combat-emblem",
+  "reviewGroup": "dual-pistols",
+  "confusedWith": [
+    "quick-draw",
+    "amateur-gunslinger",
+    "extra-grit",
+    "use-off-hand-pistol",
+    "rapid-reload"
+  ],
+  "uiSurfaces": [
+    "action bar ability / tooltip",
+    "feat selection / character-sheet feat / tooltip",
+    "visible buff slot and tooltip"
+  ],
+  "exportProfile": "combat-emblem-64",
+  "forbiddenInterpretations": [
+    "No baked active, selected, disabled or count overlay; the UI supplies frames and toggle state.",
+    "No assertion of owner visual approval."
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "name": "dual-pistols-quick-draw-provider",
+  "description": "Quick Draw with the verified provider (Call of the Wild and Proper Flanking 2 staged): canonical provider identity, no duplicate offer, removal of only the provider's three equipment prefixes, real-time draw/stow charges, and a fallback holder's recognition by the provider's fact and prerequisite.",
+  "ownerMods": [
+    "CallOfTheWild",
+    "ProperFlanking2"
+  ],
+  "fixtureSaves": [
+    "KMCS_AFTER_NORMAL_012_MODONLY.zks"
+  ],
+  "launches": [
+    {
+      "label": "dual-pistols-quick-draw-provider",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]"
+        ]
+      },
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "dual-pistols-quick-draw-provider",
+            "match": "dualPistolQuickDraw",
+            "invariants": {
+              "class": "abca4797366d4df0831a418eee39069a",
+              "grit": "9876b3e744dd422b9c259d19861ad222",
+              "crossbow": "19a5092244dcf99478dcd73c974828b1"
+            },
+            "timeoutSeconds": 240,
+            "continueOnFailure": true
+          }
+        ]
+      }
+    }
+  ]
+}

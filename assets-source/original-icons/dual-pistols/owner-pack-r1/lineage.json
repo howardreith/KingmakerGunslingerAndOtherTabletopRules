@@ -1,0 +1,65 @@
+{
+  "project": "howardreith/KingmakerGunslingerAndOtherTabletopRules",
+  "branch": "codex/dual-pistols",
+  "head": "49a65b3436cf4562213714dce7d97358d811354a",
+  "profile": "combat-emblem-64",
+  "blueprints": {
+    "quick-draw": [
+      {
+        "symbol": "KMG.Feats.QuickDraw",
+        "guid": "fb4768a7d0314e268a4ce0b3d2a1db4a"
+      }
+    ],
+    "gun-twirling": [
+      {
+        "symbol": "KMG.Feats.GunTwirling",
+        "guid": "a915aabd17714a56b410de0dff7dad42"
+      },
+      {
+        "symbol": "KMG.Feats.GunTwirling.Feint",
+        "guid": "a2cf1686dcca4c5b925ad41622a0c63b"
+      },
+      {
+        "symbol": "KMG.Feats.GunTwirling.FeintTarget",
+        "guid": "24a97d57a4514e0ca559e5cedaa06670"
+      }
+    ],
+    "amateur-gunslinger": [
+      {
+        "symbol": "KMG.Feats.AmateurGunslinger",
+        "guid": "c77c65ba2b6d46588d2d8455299c88a8"
+      },
+      {
+        "symbol": "KMG.Feats.AmateurGunslinger.KeepAmateur",
+        "guid": "a7e310b7bdbe46ef88b3bcb3f1a1996a"
+      }
+    ],
+    "extra-grit": [
+      {
+        "symbol": "KMG.Feats.ExtraGrit",
+        "guid": "b53c4d4da54f42609f6fd7b54eaafc76"
+      },
+      {
+        "symbol": "KMG.Feats.AmateurGunslinger.Exchange",
+        "guid": "90eac1e1ef0e462f88ef9f54e2da7550"
+      },
+      {
+        "symbol": "KMG.Feats.AmateurGunslinger.ExchangeForExtraGrit",
+        "guid": "2508f4c369f040ba8043fe829714fc9e"
+      }
+    ],
+    "use-off-hand-pistol": [
+      {
+        "symbol": "KMG.DualPistols.UseOffHandPistol",
+        "guid": "26d0af4308ca4a4c9a2c95913d909d39"
+      }
+    ]
+  },
+  "providerPreserves": {
+    "properFlanking2": "ca0ac04222414763abd00f25c83e0e83"
+  },
+  "hiddenMarker": "04433c7381224b71b6a81f10064773da",
+  "imageGeneration": {
+    "tool": "OpenAI built-in image generation, transparent background"
+  }
+}

@@ -25,18 +25,17 @@ namespace KingmakerGunslinger.Deeds
         {
             if (ability == null || ability.Caster == null || ArmedMarker == null ||
                 Grit == null || GunslingerClass == null) return false;
+            // The command's own bound pistol when it has one (two pistols), else the current selection.
             ExactEquippedFirearmContext firearm;
             string reason;
-            if (!ExactEquippedFirearmResolver.TryResolve(ability.Caster,
-                out firearm, out reason)) return false;
+            if (!Actions.DualPistolActionBinding.TryResolveFor(ability, out firearm, out reason)) return false;
             FirearmState state = firearm.Firearm.Repository.State;
             TrueGritDecision grit = TrueGritRuntime.Evaluate(ability.Caster,
                 TrueGritDeed.StunningShot, 2, false);
             return ability.Caster.Progression.GetClassLevel(GunslingerClass) >= 19 &&
                 grit.Available &&
                 state.Condition != FirearmCondition.Wrecked && state.LoadedRounds >= 1 &&
-                !ability.Caster.Buffs.RawFacts.OfType<Buff>().Any(value =>
-                    ReferenceEquals(value.Blueprint, ArmedMarker));
+                !Actions.DualPistolActionBinding.HasUsableMarker(ability.Caster, ArmedMarker);
         }
 
         public string GetReason()
@@ -49,7 +48,23 @@ namespace KingmakerGunslinger.Deeds
                 !IsAvailableFor(context.Ability))
                 throw new InvalidOperationException(
                     "Stunning Shot became unavailable before arming.");
+            // With two pistols the deed is armed for the pistol chosen when the command was created; if that pistol is no
+            // longer held the deed is not armed.
+            Kingmaker.Items.ItemEntityWeapon chosen = Actions.DualPistolActionBinding.BoundTo(context.Ability) ??
+                Actions.DualPistolActionBinding.Selected(context.Caster.Descriptor);
+            if (chosen != null && !ReferenceEquals(context.Caster.Descriptor.Body.PrimaryHand.MaybeWeapon, chosen) &&
+                !ReferenceEquals(context.Caster.Descriptor.Body.SecondaryHand.MaybeWeapon, chosen))
+            {
+                Actions.DualPistolActionBinding.Log("dual.armed-deed-cancelled", "reason=chosen-pistol-not-held;deed=" + ArmedMarker.name);
+                yield return new AbilityDeliveryTarget(target);
+                yield break;
+            }
+            // A marker left armed for a pistol no longer held is replaced by this arming.
+            Actions.DualPistolActionBinding.RemoveStaleMarkers(context.Caster.Descriptor, ArmedMarker);
             context.Caster.Descriptor.Buffs.AddBuff(ArmedMarker, context, null);
+            Actions.DualPistolActionBinding.Persist(System.Linq.Enumerable.FirstOrDefault(
+                System.Linq.Enumerable.OfType<Kingmaker.UnitLogic.Buffs.Buff>(context.Caster.Descriptor.Buffs.RawFacts),
+                value => ReferenceEquals(value.Blueprint, ArmedMarker)), chosen);
             if (!context.Caster.Descriptor.Buffs.RawFacts.OfType<Buff>().Any(value =>
                 ReferenceEquals(value.Blueprint, ArmedMarker)))
                 throw new InvalidOperationException("Stunning Shot marker was rejected.");

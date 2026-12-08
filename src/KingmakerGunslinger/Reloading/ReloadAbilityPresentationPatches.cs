@@ -35,6 +35,17 @@ namespace KingmakerGunslinger.Reloading
             if (ability == null || ability.Caster == null ||
                 !ReferenceEquals(ability.Blueprint,
                     BlueprintBootstrap.ReloadTestMusketAbility)) return false;
+            // A queued command answers with the price it was ordered at (its bound plan), whatever is selected now; the
+            // action-bar slot (no binding) shows the current evaluation.
+            EffectiveReloadAction boundAction;
+            if (ReloadQueuedPlanBinding.TryBoundAction(ability, out boundAction))
+            {
+                Kingmaker.Items.ItemEntityWeapon bound = ReloadQueuedPlanBinding.BoundItem(ability);
+                availability = bound == null ? null : ReloadTestMusketRuntime.EvaluateItem(ability.Caster, bound,
+                    BlueprintBootstrap.BasicAmmunition.BlackPowder, BlueprintBootstrap.BasicAmmunition.LeadBall);
+                action = boundAction;
+                return action != EffectiveReloadAction.Unknown;
+            }
             availability = ReloadTestMusketRuntime.Evaluate(ability.Caster,
                 BlueprintBootstrap.ProductionFirearms.Musket.Item,
                 BlueprintBootstrap.BasicAmmunition.BlackPowder,
@@ -43,6 +54,22 @@ namespace KingmakerGunslinger.Reloading
                 return false;
             action = availability.Plan.Action;
             return action != EffectiveReloadAction.Unknown;
+        }
+
+        /// <summary>
+        /// Whether a queued Reload Firearm's bound plan (its item, ammunition profile and action price) no longer matches
+        /// what delivery would commit now. The action-bar slot (no binding) is never repriced here.
+        /// </summary>
+        internal static bool OrderRepriced(AbilityData ability)
+        {
+            if (ability == null || ability.Caster == null ||
+                !ReferenceEquals(ability.Blueprint, BlueprintBootstrap.ReloadTestMusketAbility)) return false;
+            Kingmaker.Items.ItemEntityWeapon bound = ReloadQueuedPlanBinding.BoundItem(ability);
+            EffectiveReloadAction action;
+            if (bound == null || !ReloadQueuedPlanBinding.TryBoundAction(ability, out action)) return false;
+            ReloadTestMusketAvailability now = ReloadTestMusketRuntime.EvaluateItem(ability.Caster, bound,
+                BlueprintBootstrap.BasicAmmunition.BlackPowder, BlueprintBootstrap.BasicAmmunition.LeadBall);
+            return !now.IsAvailable || now.Plan == null || !ReloadQueuedPlanBinding.IsCurrent(ability, now.Plan);
         }
 
         internal static UnitCommand.CommandType Command(
@@ -70,7 +97,7 @@ namespace KingmakerGunslinger.Reloading
             if (ability == null || plan == null || plan.Profile == null) return;
             Bindings.Remove(ability);
             Bindings.Add(ability, new Binding(plan.Profile, plan.Action,
-                ReloadAbilityPresentation.PaperModeRevision));
+                ability.Caster, plan.ExactItem));
         }
 
         internal static bool IsCurrent(AbilityData ability,
@@ -80,27 +107,51 @@ namespace KingmakerGunslinger.Reloading
                 return false;
             Binding binding;
             if (!Bindings.TryGetValue(ability, out binding)) return true;
-            return binding.Revision == ReloadAbilityPresentation
-                .PaperModeRevision && ReferenceEquals(binding.Profile,
-                    plan.Profile) && binding.Action == plan.Action;
+            // The queued reload is bound to its own caster, the exact firearm it targeted (a replacement, even of the
+            // same profile, is not the item the player chose), the ammunition profile and the action it was priced at.
+            // Another character's paper-cartridge toggle, or a toggle that leaves this caster's profile unchanged, does
+            // not invalidate it: its own profile and price are what it checks.
+            return ReferenceEquals(binding.Caster, ability.Caster) && ReferenceEquals(binding.Profile,
+                    plan.Profile) && binding.Action == plan.Action &&
+                (binding.Item == null || ReferenceEquals(binding.Item, plan.ExactItem));
         }
 
         internal static void Forget(AbilityData ability)
         { if (ability != null) Bindings.Remove(ability); }
 
+        /// <summary>The action price this queued reload command was ordered at, when it has a binding.</summary>
+        internal static bool TryBoundAction(AbilityData ability, out EffectiveReloadAction action)
+        {
+            Binding binding;
+            action = EffectiveReloadAction.Unknown;
+            if (ability == null || !Bindings.TryGetValue(ability, out binding)) return false;
+            action = binding.Action;
+            return true;
+        }
+
+        /// <summary>The exact pistol this queued reload command was ordered for, or null when it has none bound.</summary>
+        internal static Kingmaker.Items.ItemEntityWeapon BoundItem(AbilityData ability)
+        {
+            Binding binding;
+            return ability != null && Bindings.TryGetValue(ability, out binding)
+                ? binding.Item as Kingmaker.Items.ItemEntityWeapon : null;
+        }
+
         private sealed class Binding
         {
             internal Binding(object profile, EffectiveReloadAction action,
-                int revision)
+                object caster, object item)
             {
                 Profile = profile;
                 Action = action;
-                Revision = revision;
+                Caster = caster;
+                Item = item;
             }
 
             internal object Profile { get; private set; }
             internal EffectiveReloadAction Action { get; private set; }
-            internal int Revision { get; private set; }
+            internal object Caster { get; private set; }
+            internal object Item { get; private set; }
         }
     }
 

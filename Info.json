@@ -5,6 +5,9 @@
   "Version": "0.0.204",
   "ManagerVersion": "0.31.1",
   "Requirements": [],
+  "LoadAfter": [
+    "CallOfTheWild"
+  ],
   "AssemblyName": "KingmakerGunslinger.dll",
   "EntryMethod": "KingmakerGunslinger.Main.Load"
 }

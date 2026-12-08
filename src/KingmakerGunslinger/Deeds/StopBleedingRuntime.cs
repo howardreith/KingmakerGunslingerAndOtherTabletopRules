@@ -28,7 +28,7 @@ namespace KingmakerGunslinger.Deeds
             firearm = null;
             bleed = FirstBleed(target);
             string reason;
-            bool exact = ExactEquippedFirearmResolver.TryResolve(caster,
+            bool exact = ExactEquippedFirearmResolver.TryResolveSelected(caster,
                 out firearm, out reason);
             FirearmState state = exact ? firearm.Firearm.Repository.State :
                 FirearmState.CreateEmpty();
@@ -71,7 +71,7 @@ namespace KingmakerGunslinger.Deeds
                 target.Descriptor.Buffs.RemoveFact(bleed);
                 StopBleedingRuntimeDiagnostics.RecordApplied();
                 Audio.FirearmSoundRuntime.TryPostCommittedDischarge(
-                    firearm.Definition.Kind, casterEntity, "stop-bleeding");
+                    firearm.Definition.Kind, casterEntity, firearm.Weapon, "stop-bleeding");
                 return new StopBleedingResult(decision, bleed);
             }
             catch

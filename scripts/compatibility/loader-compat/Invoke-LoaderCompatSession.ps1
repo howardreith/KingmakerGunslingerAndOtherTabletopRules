@@ -204,9 +204,11 @@ try {
     Initialize-LcGameCopy $paths
     $summary.loaderInstall = Install-LcLoaderProfile $paths $LoaderProfile
     $verifyModSet = if ($suggestionIntake) { { param($mods) Verify-LcSuggestionModSet $mods $suggestionIntake } } else { $null }
-    $summary.stagedMods = Set-LcGameCopyMods $paths @($session.ownerMods) $admitted $HarnessDir -VerifyMods $verifyModSet
+    $productFolder = if ($session.PSObject.Properties['productFolder'] -and $session.productFolder) { [string]$session.productFolder } else { 'KingmakerGunslinger' }
+    $summary.productFolder = $productFolder
+    $summary.stagedMods = Set-LcGameCopyMods $paths @($session.ownerMods) $admitted $HarnessDir -VerifyMods $verifyModSet -ProductFolder $productFolder
     # The product's guarded request must name the staged candidate's own version.
-    $candidateVersion = [string](Get-Content -LiteralPath (Join-Path $paths.ModsDir 'KingmakerGunslinger\Info.json') -Raw | ConvertFrom-Json).Version
+    $candidateVersion = [string](Get-Content -LiteralPath (Join-Path (Join-Path $paths.ModsDir $productFolder) 'Info.json') -Raw | ConvertFrom-Json).Version
     $summary.candidateVersion = $candidateVersion
     foreach ($name in @($session.fixtureSaves | Where-Object { $_ })) {
         Copy-Item -LiteralPath (Join-Path $FixtureDir $name) -Destination (Join-Path $profileDir "Saved Games\$name")

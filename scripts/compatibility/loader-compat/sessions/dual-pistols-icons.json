@@ -1,0 +1,42 @@
+{
+  "name": "dual-pistols-icons",
+  "description": "Owner icon pack r1 natively, provider absent: the ten consumers' sprites and installed bytes, the general feat list (Show All) with the KMG fallback Quick Draw, a feat description, the Amateur Gunslinger Trade parent and choices, the abilities palette (Feint, off-hand toggle off and on, tooltip) and the visible Feinted effect.",
+  "ownerMods": [],
+  "fixtureSaves": [
+    "KMCS_AFTER_NORMAL_012_MODONLY.zks"
+  ],
+  "launches": [
+    {
+      "label": "dual-pistols-icons",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]"
+        ]
+      },
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "dual-pistols-icons",
+            "match": "dualPistolIcons",
+            "invariants": {
+              "class": "abca4797366d4df0831a418eee39069a",
+              "grit": "9876b3e744dd422b9c259d19861ad222",
+              "crossbow": "19a5092244dcf99478dcd73c974828b1"
+            },
+            "timeoutSeconds": 420,
+            "continueOnFailure": true
+          }
+        ]
+      }
+    }
+  ]
+}

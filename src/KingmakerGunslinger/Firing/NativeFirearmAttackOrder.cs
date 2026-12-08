@@ -37,6 +37,7 @@ namespace KingmakerGunslinger.Firing
             internal bool Completed, Simulated;
             internal readonly List<KeyValuePair<UnitCommand, Binding>> Submitted =
                 new List<KeyValuePair<UnitCommand, Binding>>();
+            internal readonly List<UnitCommand> SubmittedDual = new List<UnitCommand>();
         }
         internal static InputInvocation BeginInput() { return new InputInvocation(); }
         internal static void SetInputSimulation(InputInvocation invocation, bool simulated)
@@ -46,6 +47,8 @@ namespace KingmakerGunslinger.Firing
         internal static void EndInput(InputInvocation invocation)
         {
             if (invocation.Completed) return;
+            foreach (UnitCommand dual in invocation.SubmittedDual)
+                DualFirearmAttackRuntime.RevokeSubmitted(dual);
             foreach (var submitted in invocation.Submitted)
             {
                 Binding binding = submitted.Value;
@@ -95,6 +98,8 @@ namespace KingmakerGunslinger.Firing
         }
         internal static UnitCommand CreateAttack(UnitEntityData actor, UnitEntityData target)
         {
+            if (actor != null && ExactEquippedFirearmResolver.IsDualEarlyPistols(actor.Descriptor))
+                return DualFirearmAttackRuntime.ConstructPlayerOrder(actor, target, () => UnitAttack.CreateAttackCommand(actor, target));
             ExactEquippedFirearmContext firearm;
             if (!Resolve(actor, target, out firearm))
                 return UnitAttack.CreateAttackCommand(actor, target);
@@ -113,6 +118,8 @@ namespace KingmakerGunslinger.Firing
             UnitEntityData actor)
         {
             ExactEquippedFirearmContext firearm;
+            if (actor != null && ExactEquippedFirearmResolver.IsDualEarlyPistols(actor.Descriptor))
+                return DualFirearmAttackRuntime.ConstructPlayerOrder(actor, target, () => new UnitAttack(target));
             return Resolve(actor, target, out firearm)
                 ? CreateAttack(actor, target) : new UnitAttack(target);
         }
@@ -123,6 +130,17 @@ namespace KingmakerGunslinger.Firing
                 return UnitUseAbility.CreateCastCommand(ability, target);
             var view = clickedObject == null ? null : clickedObject.GetComponent<Kingmaker.View.UnitEntityView>();
             UnitEntityData actor = ability.Caster.Unit;
+            if (view != null && actor != null && ExactEquippedFirearmResolver.IsDualEarlyPistols(actor.Descriptor) &&
+                ReferenceEquals(actor.GetAvailableAutoUseAbility(), ability))
+            {
+                // Two pistols: the click attacks with whichever pistol can fire (its chamber, a legal free reload or
+                // Lightning Reload, planned by the dual attack); when neither can, the auto-use reload is cast as the
+                // native auto-use would, and the player attacks once it has loaded.
+                string dualReason;
+                // Evaluated with the authorization this fresh order against the clicked enemy can supply.
+                if (DualFirearmAttackRuntime.MayConstructAttack(actor, view.EntityData, out dualReason)) return CreateAttack(actor, view.EntityData);
+                return UnitUseAbility.CreateCastCommand(ability, target);
+            }
             ExactEquippedFirearmContext firearm;
             if (view == null || !Resolve(actor, view.EntityData, out firearm) ||
                 firearm.EffectiveCondition == FirearmCondition.Wrecked ||
@@ -150,6 +168,7 @@ namespace KingmakerGunslinger.Firing
         internal static void Submit(UnitCommands commands, UnitCommand command, InputInvocation invocation)
         {
             if (command == null) return;
+            if (DualFirearmAttackRuntime.SubmitDual(commands, command, invocation)) return;
             Binding binding = Get(command);
             if (invocation.Simulated)
             {
@@ -452,6 +471,7 @@ namespace KingmakerGunslinger.Firing
         }
         internal static void Interrupted(UnitCommand command)
         {
+            DualFirearmAttackRuntime.Interrupted(command);
             Binding binding = Get(command);
             if (binding != null && !binding.Preview) Ledger.Cancel(binding.Order);
         }

@@ -307,8 +307,11 @@ namespace KmgLoaderCompatHarness
         private int pausesLifted;
         private int unitIndex;
 
+        private readonly string evidenceDirectory;
+
         public DeedLifecycleProbe(string directory, string label, string script, Dictionary<string, string> ids) : base(directory, label)
         {
+            evidenceDirectory = directory;
             this.script = script;
             this.ids = ids ?? new Dictionary<string, string>();
         }
@@ -344,6 +347,70 @@ namespace KmgLoaderCompatHarness
                     case "armed": routine = Armed(); break;
                     case "combinedFirearmDeeds": routine = CombinedFirearmDeeds(); break;
                     case "firearmProjectileOrigin": routine = FirearmProjectileOrigin(); break;
+                    case "dualPistolProjectileBaseline": routine = DualPistolProjectileBaseline(); break;
+                    case "dualPistolStyleSurvey": routine = DualPistolStyleSurvey(); break;
+                    case "dualPistolProduction": routine = DualPistolProduction(); break;
+                    case "dualPistolQuickDraw": routine = DualPistolQuickDraw(); break;
+                    case "dualPistolGritFeats": routine = DualPistolGritFeats(); break;
+                    case "dualPistolLevelUpRoute": routine = DualPistolLevelUpRoute(); break;
+                    case "dualPistolTurnBased": routine = DualPistolTurnBased(); break;
+                    case "dualPistolFootage": routine = DualPistolFootage(); break;
+                    case "dualPistolOpportunity": routine = DualPistolOpportunity(); break;
+                    case "dualPistolPersistSetup": routine = DualPistolPersistSetup(); break;
+                    case "dualPistolPersistCheck": routine = DualPistolPersistCheck(); break;
+                    case "dualPistolLifecycle": routine = DualPistolLifecycle(); break;
+                    case "dualPistolRegression": routine = DualPistolRegression(); break;
+                    case "dualPistolRound2": routine = DualPistolRound2(); break;
+                    case "dualPistolRound4": routine = DualPistolRound4(); break;
+                    case "dualPistolIcons": routine = DualPistolIcons(); break;
+                    case "dualPistolDeedArm": routine = DualPistolDeedArm(); break;
+                    case "dualPistolCancel": routine = DualPistolCancel(); break;
+                    case "dualPistolRound5": routine = DualPistolRound5(); break;
+                    case "dualPistolRound6Evidence": routine = DualPistolRound6Evidence(); break;
+                    case "dualPistolRound6TurnMove": routine = DualPistolRound6TurnMove(); break;
+                    case "dualPistolRound6Feint": routine = DualPistolRound6Feint(); break;
+                    case "dualPistolDefects": routine = DualPistolDefects(); break;
+                    case "dualPistolDefects2": routine = DualPistolDefects2(); break;
+                    case "dualPistolDefects5": routine = DualPistolDefects5(); break;
+                    case "dualPistolDefects6": routine = DualPistolDefects6(); break;
+                    case "dualPistolDefects7": routine = DualPistolDefects7(); break;
+                    case "dualPistolDefects8": routine = DualPistolDefects8(); break;
+                    case "dualPistolDefects9": routine = DualPistolDefects9(); break;
+                    case "dualPistolMusketSwitch": routine = DualPistolMusketSwitch(); break;
+                    case "dualPistolDeadShotTurnBased": routine = DualPistolDeadShotTurnBased(); break;
+                    case "dualPistolHolsterReplaced": routine = DualPistolHolsterReplaced(); break;
+                    case "dualPistolExpiredReservation": routine = DualPistolExpiredReservation(); break;
+                    case "dualPistolLoadOrder": routine = DualPistolLoadOrder(); break;
+                    case "dualPistolGreaterFeintAlly": routine = DualPistolGreaterFeintAlly(); break;
+                    case "dualPistolFootageRigs": routine = DualPistolFootageRigs(); break;
+                    case "dualPistolCotwLateDazzling": routine = DualPistolCotwLateDazzling(); break;
+                    case "dualPistolAmateurNative": routine = DualPistolAmateurNative(); break;
+                    case "dualPistolShieldCosts": routine = DualPistolShieldCosts(); break;
+                    case "dualPistolFeintTurnBased": routine = DualPistolFeintTurnBased(); break;
+                    case "dualPistolQuickDrawRespecScope": routine = DualPistolQuickDrawRespecScope(); break;
+                    case "dualPistolDefectsMain": routine = DualPistolDefectsMain(); break;
+                    case "dualPistolBudgetTurnBased": routine = DualPistolBudgetTurnBased(); break;
+                    case "dualPistolOverhaulAlias": routine = DualPistolOverhaulAlias(); break;
+                    case "dualPistolScarce": routine = DualPistolScarce(); break;
+                    case "dualPistolTradeVariants": routine = DualPistolTradeVariants(); break;
+                    case "dualPistolSelectedRepair": routine = DualPistolSelectedRepair(); break;
+                    case "dualPistolDeedPersistSetup": routine = DualPistolDeedPersistSetup(); break;
+                    case "dualPistolDeedPersistCheck": routine = DualPistolDeedPersistCheck(); break;
+                    case "dualPistolFeint": routine = DualPistolFeint(); break;
+                    case "dualPistolRound3": routine = DualPistolRound3(); break;
+                    case "dualPistolPerItem": routine = DualPistolPerItem(); break;
+                    case "dualPistolArithmetic": routine = DualPistolArithmetic(); break;
+                    case "dualPistolTransitionSetup": routine = DualPistolTransitionSetup(); break;
+                    case "dualPistolTransitionCheck": routine = DualPistolTransitionCheck(); break;
+                    case "dualPistolModeSwitch": routine = DualPistolModeSwitch(); break;
+                    case "dualPistolAreaLeave": routine = DualPistolAreaLeave(); break;
+                    case "dualPistolAreaArrive": routine = DualPistolAreaArrive(); break;
+                    case "dualPistolRespecTradeSetup": routine = DualPistolRespecTradeSetup(); break;
+                    case "dualPistolRespecTradeLoad": routine = DualPistolRespecTradeLoad(); break;
+                    case "dualPistolRespecTradeRebuild": routine = DualPistolRespecTradeRebuild(); break;
+                    case "dualPistolQuickDrawBuildSetup": routine = DualPistolQuickDrawBuildSetup(); break;
+                    case "dualPistolQuickDrawRespecKeep": routine = DualPistolQuickDrawRespecKeep(); break;
+                    case "dualPistolQuickDrawRespecDrop": routine = DualPistolQuickDrawRespecDrop(); break;
                     case "firearmProjectileCameraInterrupt": routine = FirearmProjectileCameraInterrupt(); break;
                     case "firearmProjectileCameraRestoreRetry": routine = FirearmProjectileCameraRestoreRetry(); break;
                     case "bleeds": routine = Bleeds(); break;
@@ -575,7 +642,7 @@ namespace KmgLoaderCompatHarness
                     // The next faction is tried.
                 }
 
-                if (unit != null) unit.Dispose();
+                if (unit != null) { Unqueue(unit); unit.Dispose(); }
                 UnityEngine.Object.DestroyImmediate(clone);
             }
 

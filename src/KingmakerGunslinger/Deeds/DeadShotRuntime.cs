@@ -41,7 +41,7 @@ namespace KingmakerGunslinger.Deeds
             out ExactEquippedFirearmContext firearm, out string reason)
         {
             firearm = null;
-            if (!ExactEquippedFirearmResolver.TryResolve(caster, out firearm,
+            if (!ExactEquippedFirearmResolver.TryResolveSelected(caster, out firearm,
                     out reason))
                 return Policy.Evaluate(new DeadShotRequest(false, false,
                     FirearmCondition.Normal, 0, ReadGrit(caster), ReadBab(caster)));
@@ -235,7 +235,7 @@ namespace KingmakerGunslinger.Deeds
                     firearm.Firearm.ItemDisplayName);
                 if (!outcome.Misfires)
                     Audio.FirearmSoundRuntime.TryPostCommittedDischarge(
-                        firearm.Definition.Kind, casterEntity, "dead-shot");
+                        firearm.Definition.Kind, casterEntity, firearm.Weapon, "dead-shot");
                 var result = new DeadShotExecutionResult(decision, outcome, probes,
                     delivery, before, expectedCurrent);
                 result.Confirmation = confirmation;

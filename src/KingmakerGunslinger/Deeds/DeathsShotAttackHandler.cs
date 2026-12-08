@@ -25,6 +25,8 @@ namespace KingmakerGunslinger.Deeds
         {
             if (rule == null || Owner == null || Owner.Unit == null || Fact == null)
                 return;
+            // Armed with a chosen pistol: only that pistol's attack uses the deed.
+            if (rule != null && !Actions.DualPistolActionBinding.ArmedAllows(Fact as Kingmaker.UnitLogic.Buffs.Buff, rule.Weapon)) return;
             RuleAttackRoll attack = rule.AttackRoll;
             TrueGritDecision trueGrit = TrueGritRuntime.Evaluate(Owner,
                 TrueGritDeed.DeathsShot, 1, false);

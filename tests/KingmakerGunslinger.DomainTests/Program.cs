@@ -2317,6 +2317,33 @@ namespace KingmakerGunslinger.DomainTests
             Case("full-attack-reload.same-weapon-next-attack", FullAttackAutoReloadRequiresSameWeaponAndNextAttack),
             Case("full-attack-reload.wrecked-ended", FullAttackAutoReloadInterruptsWreckedFirearm),
             Case("full-attack-reload.invalid-inputs", FullAttackAutoReloadRejectsInvalidInputs),
+            Case("dual-pistols.plan-keeps-all-with-free-reloads", DualPlanKeepsEveryAttackWhenBothPistolsCanFire),
+            Case("dual-pistols.plan-limits-each-pistol", DualPlanLimitsEachPistolToItsOwnRounds),
+            Case("dual-pistols.plan-never-transfers", DualPlanNeverTransfersAnEmptyPistolsAttacks),
+            Case("dual-pistols.plan-off-hand-only-keeps-schedule", DualPlanOffHandOnlyKeepsItsScheduledAttacks),
+            Case("dual-pistols.plan-shares-ammunition", DualPlanSharesFiniteAmmunition),
+            Case("dual-pistols.plan-lightning-for-needed-slot", DualPlanLightningForTheSlotThatNeedsIt),
+            Case("dual-pistols.plan-refuses-when-none-can-fire", DualPlanRefusesWhenNeitherPistolCanFire),
+            Case("dual-pistols.plan-keeps-other-limbs", DualPlanKeepsOtherLimbsAndOrder),
+            Case("dual-pistols.single-attack-pistol", DualSingleAttackPrefersAPistolThatCanFire),
+            Case("dual-pistols.capacity-from-state", DualCapacityFromState),
+            Case("dual-pistols.continuation", DualContinuationDecisions),
+            Case("dual-pistols.reload-hand-rule", ReloadHandRuleSeparatesSpeedFromHands),
+            Case("dual-pistols.quick-draw-provider-modes", QuickDrawProviderModes),
+            Case("dual-pistols.quick-draw-draw-free-stow-not", QuickDrawDrawIsFreeStowIsNot),
+            Case("dual-pistols.quick-draw-cycle", QuickDrawCycleNeedsGunTwirlingForFreeHolster),
+            Case("dual-pistols.quick-draw-sheathing-provokes", QuickDrawSheathingProvokes),
+            Case("dual-pistols.grit-amateur-pool", GritFeatAmateurPool),
+            Case("dual-pistols.grit-extra-grit-repeat", GritFeatExtraGritRepeat),
+            Case("dual-pistols.grit-gun-twirling-passive", GritFeatGunTwirlingPassive),
+            Case("dual-pistols.grit-feint-difficulty", GritFeatFeintDifficulty),
+            Case("dual-pistols.grit-strict-feint", GritFeatStrictFeintBenefit),
+            Case("dual-pistols.grit-feint-eligibility", GritFeatFeintEligibility),
+            Case("dual-pistols.grit-amateur-trade", GritFeatAmateurTrade),
+            Case("dual-pistols.grit-extra-grit-ranks", GritFeatExtraGritRanks),
+            Case("dual-pistols.grit-publication-follows-module", GritFeatPublicationFollowsModule),
+            Case("dual-pistols.grit-per-performer-feint", GritFeatPerPerformerFeint),
+            Case("dual-pistols.broken-condition-penalty", BrokenConditionPenalty),
             Case("firearm-orders.proposal-not-acceptance", FirearmAttackOrderLedgerTests.ProposalIsNotAcceptance),
             Case("firearm-orders.reload-lifetime", FirearmAttackOrderLedgerTests.AcceptedReloadSurvivesTimeNotAnotherOrder),
             Case("firearm-orders.degradation", FirearmAttackOrderLedgerTests.LaterDegradationCancelsAcceptedSequence),
@@ -3793,7 +3820,8 @@ namespace KingmakerGunslinger.DomainTests
                 "Null firearm state qualities must fail closed.");
             string quickClear = ThirdPlaytestSource(
                 "src/KingmakerGunslinger/Deeds/QuickClearAbilityLogic.cs");
-            Assertions.True(quickClear.Contains("exactly one Broken firearm") &&
+            // Dual pistols: the guidance names the Broken-by-misfire requirement and the two-pistol selection.
+            Assertions.True(quickClear.Contains("must be Broken by a misfire") && quickClear.Contains("Off-Hand Pistol selects") &&
                 quickClear.Contains("at least 1 Grit") &&
                 quickClear.Contains("Wrecked firearms require Repair Firearm"),
                 "Quick Clear unavailable guidance is not player-readable.");

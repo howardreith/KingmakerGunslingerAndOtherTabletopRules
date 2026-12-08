@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "key": "extra-grit",
+  "behavior": "Extra Grit: Extra Grit feat, Amateur Gunslinger Trade parent selection and the exchange-for-Extra-Grit option.",
+  "implementationReferences": [
+    "src/KingmakerGunslinger/GritFeats/GritFeatsModule.cs"
+  ],
+  "source": "assets-source/original-icons/icon-overhaul-v2/production/sources/extra-grit.png",
+  "sourceSha256": "d88dcaed0dd3ce668bcd945354c2eaafeb3e3f989bd3193e24027e02a7a01ed8",
+  "tool": "Owner-supplied art (dual-pistols owner pack r1): OpenAI built-in image generation master with transparent background, normalized to single-ink 512 px by the pack build.py; byte-preserved here.",
+  "referenceImages": [
+    {
+      "path": "assets/game/icons/rapid-reload.png",
+      "role": "Approved combat-emblem ring geometry, weight and ink; no copied pixels."
+    },
+    {
+      "path": "assets-source/original-icons/dual-pistols/owner-pack-r1/originals/extra-grit.png",
+      "role": "Owner-supplied generated master this source was normalized from."
+    },
+    {
+      "path": "assets-source/original-icons/dual-pistols/owner-pack-r1/review/review-sheet.png",
+      "role": "Owner review sheet for this revision."
+    }
+  ],
+  "prompt": "Visual cue from the owner icon handoff (the exact generation prompt is not included in the owner package lineage): A clenched fist and two grit sparks.",
+  "visualStatus": "HumanReview: NOT_PERFORMED_NONBLOCKING",
+  "subjectAndSilhouette": "A clenched fist and two grit sparks. Muted #A6533F single ink inside the approved Rapid Reload ring geometry, transparent negative space.",
+  "artFamily": "combat-emblem",
+  "reviewGroup": "dual-pistols",
+  "confusedWith": [
+    "gun-twirling",
+    "quick-draw",
+    "amateur-gunslinger",
+    "use-off-hand-pistol",
+    "rapid-reload"
+  ],
+  "uiSurfaces": [
+    "Amateur Gunslinger Trade choice / character-sheet feat",
+    "feat selection / character-sheet feat / tooltip",
+    "level-up Amateur Gunslinger Trade selection"
+  ],
+  "exportProfile": "combat-emblem-64",
+  "forbiddenInterpretations": [
+    "No baked active, selected, disabled or count overlay; the UI supplies frames and toggle state.",
+    "No assertion of owner visual approval."
+  ]
+}

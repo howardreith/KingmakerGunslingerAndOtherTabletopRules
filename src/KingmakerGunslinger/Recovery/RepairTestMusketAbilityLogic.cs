@@ -63,11 +63,14 @@ namespace KingmakerGunslinger.Recovery
             try
             {
                 ValidateConfiguration();
+                // A command keeps the pistol it was created for (two pistols): the native check when it acts reads
+                // that pistol, not the current choice.
                 return ability != null &&
                     RepairTestMusketRuntime.Evaluate(
                         ability.Caster,
                         m_TestMusket,
-                        m_GunsmithKit)
+                        m_GunsmithKit,
+                        KingmakerGunslinger.Actions.DualPistolActionBinding.BoundTo(ability))
                     .IsAvailable;
             }
             catch
@@ -130,21 +133,24 @@ namespace KingmakerGunslinger.Recovery
                     return false;
                 }
 
+                // The exact item bound when the command started is the only target: a later change of the Use
+                // Off-Hand Pistol choice does not retarget a queued repair, and a replaced item is refused.
+                Kingmaker.Items.ItemEntityWeapon boundAtCommandStart;
+                if (!RepairCommandStartBinding.TryGetBoundWeaponForDelivery(
+                        context, out boundAtCommandStart) || boundAtCommandStart == null)
+                {
+                    RecordRejection("Cannot repair right now.");
+                    return false;
+                }
                 start = RepairTestMusketRuntime.Evaluate(
                     context.Caster.Descriptor,
                     m_TestMusket,
-                    m_GunsmithKit);
-                if (!start.IsAvailable || start.Weapon == null)
-                {
-                    RecordRejection(start.Reason);
-                    return false;
-                }
-                Kingmaker.Items.ItemEntityWeapon boundAtCommandStart;
-                if (!RepairCommandStartBinding.TryGetBoundWeaponForDelivery(
-                        context, out boundAtCommandStart) ||
+                    m_GunsmithKit,
+                    boundAtCommandStart);
+                if (!start.IsAvailable || start.Weapon == null ||
                     !ReferenceEquals(boundAtCommandStart, start.Weapon))
                 {
-                    RecordRejection("Cannot repair right now.");
+                    RecordRejection(start.Reason);
                     return false;
                 }
                 return true;
@@ -162,7 +168,7 @@ namespace KingmakerGunslinger.Recovery
             try
             {
                 FirearmRepairAvailability completed = RepairTestMusketRuntime.Evaluate(
-                    context.Caster.Descriptor, m_TestMusket, m_GunsmithKit);
+                    context.Caster.Descriptor, m_TestMusket, m_GunsmithKit, start.Weapon);
                 if (!completed.IsAvailable ||
                     !ReferenceEquals(completed.Weapon, start.Weapon))
                 {
@@ -171,7 +177,7 @@ namespace KingmakerGunslinger.Recovery
                     return;
                 }
                 FirearmRepairRuntimeResult result = RepairTestMusketRuntime.Execute(
-                    context.Caster.Descriptor, m_TestMusket, m_GunsmithKit);
+                    context.Caster.Descriptor, m_TestMusket, m_GunsmithKit, start.Weapon);
                 RepairRuntimeDiagnostics.Record(result);
 
                 ModContext modContext;

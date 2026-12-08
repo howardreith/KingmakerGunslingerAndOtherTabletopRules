@@ -41,7 +41,7 @@ namespace KingmakerGunslinger.Scatter
         {
             reason = null;
             ExactEquippedFirearmContext firearm;
-            if (caster == null || !ExactEquippedFirearmResolver.TryResolve(
+            if (caster == null || !ExactEquippedFirearmResolver.TryResolveSelected(
                     caster, out firearm, out reason)) return false;
             if (firearm.Definition.Kind != FirearmKind.Blunderbuss ||
                 !firearm.Definition.IsScatter)
@@ -101,7 +101,7 @@ namespace KingmakerGunslinger.Scatter
             string reason;
             ExactEquippedFirearmContext firearm;
             if (!IsAvailable(caster, out reason) ||
-                !ExactEquippedFirearmResolver.TryResolve(caster.Descriptor,
+                !ExactEquippedFirearmResolver.TryResolveSelected(caster.Descriptor,
                     out firearm, out reason))
                 throw new InvalidOperationException(
                     "Scatter Shot is unavailable: " + reason);

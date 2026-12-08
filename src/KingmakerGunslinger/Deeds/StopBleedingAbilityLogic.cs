@@ -21,8 +21,11 @@ namespace KingmakerGunslinger.Deeds
             if (ability == null || ability.Caster == null) return false;
             Actions.ExactEquippedFirearmContext firearm;
             string reason;
-            if (!Actions.ExactEquippedFirearmResolver.TryResolve(
-                    ability.Caster, out firearm, out reason)) return false;
+            bool resolved;
+            using (Actions.DualPistolCommandScope.Enter(ability))
+                resolved = Actions.ExactEquippedFirearmResolver.TryResolveSelected(
+                    ability.Caster, out firearm, out reason);
+            if (!resolved) return false;
             Firearms.FirearmState state = firearm.Firearm.Repository.State;
             Blueprints.GunslingerClassBlueprintSet gunslinger =
                 Bootstrap.BlueprintBootstrap.GunslingerClass;
@@ -43,8 +46,9 @@ namespace KingmakerGunslinger.Deeds
             if (context == null || context.Caster == null || target == null ||
                 target.Unit == null)
                 throw new InvalidOperationException("Stop Bleeding requires a unit target.");
-            StopBleedingRuntime.Execute(context.Caster.Descriptor,
-                context.Caster, target.Unit);
+            using (Actions.DualPistolCommandScope.Enter(context.Ability))
+                StopBleedingRuntime.Execute(context.Caster.Descriptor,
+                    context.Caster, target.Unit);
             yield return new AbilityDeliveryTarget(target);
         }
 

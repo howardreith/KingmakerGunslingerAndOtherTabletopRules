@@ -1,0 +1,81 @@
+{
+  "name": "dual-pistols-persistence",
+  "description": "Save/load in fresh processes: two identical-blueprint pistols with different per-item state (paper-loaded; Broken and empty) and the dual-pistol feats on the fixture main character, written to this session's own save and reloaded.",
+  "ownerMods": [],
+  "fixtureSaves": [
+    "KMCS_AFTER_NORMAL_012_MODONLY.zks"
+  ],
+  "launches": [
+    {
+      "label": "persist-setup",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]"
+        ]
+      },
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "dual-pistols-persist-setup",
+            "match": "dualPistolPersistSetup",
+            "invariants": {
+              "class": "abca4797366d4df0831a418eee39069a",
+              "grit": "9876b3e744dd422b9c259d19861ad222",
+              "crossbow": "19a5092244dcf99478dcd73c974828b1"
+            },
+            "timeoutSeconds": 120
+          },
+          {
+            "op": "saveGame",
+            "label": "dpp1",
+            "timeoutSeconds": 120
+          }
+        ]
+      }
+    },
+    {
+      "label": "persist-check",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]"
+        ]
+      },
+      "harness": {
+        "save": "$written:dpp1",
+        "steps": [
+          {
+            "op": "expectLoadedFrom",
+            "match": "dpp1"
+          },
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "dual-pistols-persist-check",
+            "match": "dualPistolPersistCheck",
+            "invariants": {
+              "class": "abca4797366d4df0831a418eee39069a",
+              "grit": "9876b3e744dd422b9c259d19861ad222",
+              "crossbow": "19a5092244dcf99478dcd73c974828b1"
+            },
+            "timeoutSeconds": 120
+          }
+        ]
+      }
+    }
+  ]
+}

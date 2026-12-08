@@ -1,0 +1,54 @@
+{
+  "name": "dual-pistols-route",
+  "description": "Legitimate native level-up route to the dual-pistol feats (Gunslinger 1-8), Fighter combat-bonus exclusion of grit feats, Amateur Gunslinger trade at Gunslinger level 1, and the built Gunslinger's native dual full attack with paper cartridges. Turn-based mode: dual full attack, off-hand-empty attack, Quick Draw draw/stow from the real turn controller's action states.",
+  "ownerMods": [],
+  "fixtureSaves": [
+    "KMCS_AFTER_NORMAL_012_MODONLY.zks"
+  ],
+  "launches": [
+    {
+      "label": "dual-pistols-route",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]"
+        ]
+      },
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "dual-pistols-route",
+            "match": "dualPistolLevelUpRoute",
+            "invariants": {
+              "class": "abca4797366d4df0831a418eee39069a",
+              "grit": "9876b3e744dd422b9c259d19861ad222",
+              "crossbow": "19a5092244dcf99478dcd73c974828b1"
+            },
+            "timeoutSeconds": 300,
+            "continueOnFailure": true
+          },
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "dual-pistols-turn-based",
+            "match": "dualPistolTurnBased",
+            "invariants": {
+              "class": "abca4797366d4df0831a418eee39069a",
+              "grit": "9876b3e744dd422b9c259d19861ad222",
+              "crossbow": "19a5092244dcf99478dcd73c974828b1"
+            },
+            "timeoutSeconds": 300,
+            "continueOnFailure": true
+          }
+        ]
+      }
+    }
+  ]
+}

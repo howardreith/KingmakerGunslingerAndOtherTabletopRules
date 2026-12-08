@@ -12,7 +12,8 @@ namespace KingmakerGunslinger.Firearms
                 case FirearmCondition.Normal:
                     return "Firearm condition: Normal — ready for ordinary use.";
                 case FirearmCondition.Broken:
-                    return "Firearm condition: Broken — misfire value increases by 4. " +
+                    return "Firearm condition: Broken — misfire value increases by 4; an early pistol also takes " +
+                        "−2 on attack and damage rolls and threatens a critical hit only on a natural 20, for ×2 damage. " +
                         "It can still fire and reload; Quick Clear or Repair Firearm restores Normal.";
                 case FirearmCondition.Wrecked:
                     return "Firearm condition: Wrecked — it cannot fire or reload. " +

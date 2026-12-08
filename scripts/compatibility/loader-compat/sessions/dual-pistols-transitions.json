@@ -1,0 +1,85 @@
+{
+  "name": "dual-pistols-transitions",
+  "description": "R1-F5 round 4: a dual-pistol full attack in progress meets real mode switches (real time to turn-based after the first shot, then turn-based to real time after the first shot of a turn-based full attack) and, in a second fresh process, a real area change (the leave event and the engine's area load at the fixture exit's enter point; the fixture's only exit is scripted, so the non-scripted branch of ExecuteTransition is taken directly, AutoSaveMode.None). Each waits, bounded, for the engine's own completion or cancellation boundary, records both exact pistols, then issues the next ordinary command (the turn-based full-attack choice on the witness's own turn, a real-time full attack with no cooldown bypass, a native ClickUnitHandler click on a fresh enemy after arrival) with no queue clearing, InterruptAll, combat exit or chamber refill after the transition.",
+  "ownerMods": [],
+  "fixtureSaves": [
+    "KMCS_AFTER_NORMAL_012_MODONLY.zks"
+  ],
+  "launches": [
+    {
+      "label": "dual-pistols-mode-switch",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]"
+        ]
+      },
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "dual-pistols-mode-switch",
+            "match": "dualPistolModeSwitch",
+            "invariants": {
+              "class": "abca4797366d4df0831a418eee39069a",
+              "grit": "9876b3e744dd422b9c259d19861ad222",
+              "crossbow": "19a5092244dcf99478dcd73c974828b1"
+            },
+            "timeoutSeconds": 420,
+            "continueOnFailure": true
+          }
+        ]
+      }
+    },
+    {
+      "label": "dual-pistols-area-change",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]"
+        ]
+      },
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "dual-pistols-area-leave",
+            "match": "dualPistolAreaLeave",
+            "invariants": {
+              "class": "abca4797366d4df0831a418eee39069a",
+              "grit": "9876b3e744dd422b9c259d19861ad222",
+              "crossbow": "19a5092244dcf99478dcd73c974828b1"
+            },
+            "timeoutSeconds": 200,
+            "continueOnFailure": true
+          },
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "dual-pistols-area-arrive",
+            "match": "dualPistolAreaArrive",
+            "invariants": {
+              "class": "abca4797366d4df0831a418eee39069a",
+              "grit": "9876b3e744dd422b9c259d19861ad222",
+              "crossbow": "19a5092244dcf99478dcd73c974828b1"
+            },
+            "timeoutSeconds": 320
+          }
+        ]
+      }
+    }
+  ]
+}

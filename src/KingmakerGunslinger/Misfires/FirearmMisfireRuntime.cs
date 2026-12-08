@@ -283,7 +283,7 @@ namespace KingmakerGunslinger.Misfires
                     RecordCompletedOutcome(attackRoll, true);
                     nativeResult = nativeSuccess;
                     Audio.FirearmSoundRuntime.TryPostCommittedDischarge(
-                        context.Kind, context.Wielder, "ordinary-attack-fortune-ignored");
+                        context.Kind, context.Wielder, context.FirearmItem as ItemEntityWeapon, "ordinary-attack-fortune-ignored");
                     LogInfo("natural-roll.fortune-ignored",
                         "Stranger's Fortune ignored the armed firearm misfire.");
                     return;
@@ -337,7 +337,7 @@ namespace KingmakerGunslinger.Misfires
                     context.Forced);
                 if (!decision.IsMisfire)
                     Audio.FirearmSoundRuntime.TryPostCommittedDischarge(
-                        context.Kind, context.Wielder, "ordinary-attack");
+                        context.Kind, context.Wielder, context.FirearmItem as ItemEntityWeapon, "ordinary-attack");
                 LogInfo(
                     decision.IsMisfire
                         ? "natural-roll.misfire"

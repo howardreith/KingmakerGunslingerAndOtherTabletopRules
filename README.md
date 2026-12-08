@@ -961,6 +961,15 @@ one production-generic action.
 Custom firearm assets, authorized numeric scatter delivery, crafting, magical
 firearms, firearm-using enemies, and dual-wield presentation polish remain
 outside the current qualified build.
+
+## Dual pistols (unreleased branch)
+
+Fighting with an early pistol in each hand, a general Quick Draw that defers to
+Proper Flanking 2 when it is installed, Gun Twirling, Amateur Gunslinger and
+Extra Grit: see [docs/DUAL-PISTOLS.md](docs/DUAL-PISTOLS.md) for build
+requirements and rules, and
+[docs/DUAL-PISTOLS-ACCEPTANCE-LEDGER.md](docs/DUAL-PISTOLS-ACCEPTANCE-LEDGER.md)
+for what has been verified in the game.
 # Native firearm audio status
 
 Firearm reports now route through Kingmaker's native Wwise integration. The

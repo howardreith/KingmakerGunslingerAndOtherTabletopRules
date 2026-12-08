@@ -5,6 +5,7 @@ using Kingmaker.Blueprints.Items;
 using Kingmaker.UnitLogic.Abilities.Blueprints;
 using Kingmaker.UnitLogic;
 using Kingmaker.EntitySystem.Entities;
+using Kingmaker.Items;
 using Kingmaker.UnitLogic.Abilities;
 using Kingmaker.UnitLogic.Buffs;
 using Kingmaker.UnitLogic.Buffs.Blueprints;
@@ -26,12 +27,35 @@ namespace KingmakerGunslinger.Deeds
             BlueprintItem blackPowder, BlueprintItem leadBall,
             BlueprintBuff usedMarker)
         {
+            return Evaluate(caster, blackPowder, leadBall, usedMarker, false);
+        }
+
+        /// <param name="assumeEmpty">Plan ahead: evaluate as if the target's loaded rounds were already fired.</param>
+        internal static LightningReloadAvailability Evaluate(UnitDescriptor caster,
+            BlueprintItem blackPowder, BlueprintItem leadBall,
+            BlueprintBuff usedMarker, bool assumeEmpty)
+        {
+            return Evaluate(caster, null, blackPowder, leadBall, usedMarker, assumeEmpty);
+        }
+
+        /// <param name="item">The exact held pistol to load, or null to choose as Reload Firearm does (the selected
+        /// pistol, otherwise an empty usable one, main hand first). The once-per-round marker is the unit's, shared by
+        /// both pistols.</param>
+        internal static LightningReloadAvailability Evaluate(UnitDescriptor caster, ItemEntityWeapon item,
+            BlueprintItem blackPowder, BlueprintItem leadBall,
+            BlueprintBuff usedMarker, bool assumeEmpty)
+        {
             ExactEquippedFirearmContext firearm;
             string reason;
-            bool exact = ExactEquippedFirearmResolver.TryResolve(caster,
-                out firearm, out reason);
-            FirearmState state = exact ? firearm.Firearm.Repository.State :
-                FirearmState.CreateEmpty();
+            bool exact = item != null
+                ? ExactEquippedFirearmResolver.TryResolveItem(caster, item, out firearm, out reason)
+                : ExactEquippedFirearmResolver.TryResolveActionTarget(caster,
+                    candidate => (assumeEmpty || candidate.Firearm.Repository.State.IsEmpty) &&
+                        candidate.EffectiveCondition != FirearmCondition.Wrecked,
+                    out firearm, out reason);
+            FirearmState state = !exact ? FirearmState.CreateEmpty() : assumeEmpty
+                ? new FirearmState(firearm.Firearm.Repository.State.SchemaVersion, 0, null, firearm.EffectiveCondition)
+                : firearm.Firearm.Repository.State;
             int capacity = exact ? firearm.Firearm.Definition.Capacity : 1;
             KingmakerReloadAmmunitionInventory inventory = null;
             FirearmReloadPlan reloadPlan = null;
@@ -43,8 +67,8 @@ namespace KingmakerGunslinger.Deeds
                 inventory = new KingmakerReloadAmmunitionInventory(
                     game.Player.Inventory, blackPowder, leadBall,
                     BlueprintBootstrap.BasicAmmunition.PaperCartridge);
-                ReloadTestMusketAvailability normal = ReloadTestMusketRuntime.Evaluate(
-                    caster, firearm.Weapon.Blueprint, blackPowder, leadBall);
+                ReloadTestMusketAvailability normal = ReloadTestMusketRuntime.EvaluateItem(
+                    caster, firearm.Weapon, blackPowder, leadBall, assumeEmpty);
                 reloadPlan = normal.Plan;
                 ammunition = normal.IsAvailable;
             }
@@ -67,15 +91,35 @@ namespace KingmakerGunslinger.Deeds
             AbilityExecutionContext abilityContext, BlueprintItem blackPowder,
             BlueprintItem leadBall, BlueprintBuff usedMarker)
         {
+            return Execute(caster, null, abilityContext, blackPowder, leadBall, usedMarker);
+        }
+
+        internal static FirearmReloadResult Execute(UnitDescriptor caster, ItemEntityWeapon item,
+            AbilityExecutionContext abilityContext, BlueprintItem blackPowder,
+            BlueprintItem leadBall, BlueprintBuff usedMarker)
+        {
+            return Execute(caster, item, abilityContext, blackPowder, leadBall, usedMarker, true);
+        }
+
+        /// <param name="provokeHolster">False when the caller already provoked (and waited for) the holster.</param>
+        internal static FirearmReloadResult Execute(UnitDescriptor caster, ItemEntityWeapon item,
+            AbilityExecutionContext abilityContext, BlueprintItem blackPowder,
+            BlueprintItem leadBall, BlueprintBuff usedMarker, bool provokeHolster)
+        {
             if (caster == null || abilityContext == null || usedMarker == null)
                 throw new ArgumentNullException("caster");
-            LightningReloadAvailability availability = Evaluate(caster,
-                blackPowder, leadBall, usedMarker);
+            LightningReloadAvailability availability = Evaluate(caster, item,
+                blackPowder, leadBall, usedMarker, false);
             if (!availability.Decision.IsAvailable)
                 throw new InvalidOperationException(
                     "Lightning Reload is unavailable: " +
                     availability.Decision.Status);
 
+            // Lightning Reload's reload does not provoke; freeing the loading hand with Gun Twirling's holster does.
+            ReloadTestMusketAvailability hands = ReloadTestMusketRuntime.EvaluateItem(caster,
+                availability.Firearm.Weapon, blackPowder, leadBall);
+            if (provokeHolster && hands.IsAvailable && hands.HandDecision == ReloadHandDecision.FreeHolsterAndDraw)
+                FirearmHandlingProvocation.Provoke(caster.Unit, FirearmHandlingAction.Holster);
             caster.Buffs.AddBuff(usedMarker, abilityContext, null);
             Buff marker = caster.Buffs.RawFacts.OfType<Buff>().SingleOrDefault(
                 value => ReferenceEquals(value.Blueprint, usedMarker));
@@ -112,6 +156,21 @@ namespace KingmakerGunslinger.Deeds
             BlueprintItem blackPowder, BlueprintItem leadBall,
             BlueprintBuff usedMarker)
         {
+            return ExecuteInline(caster, null, blackPowder, leadBall, usedMarker);
+        }
+
+        /// <summary>Inline free Lightning Reload of the exact pistol a scheduled attack needs.</summary>
+        internal static FirearmReloadResult ExecuteInline(UnitEntityData caster, ItemEntityWeapon item,
+            BlueprintItem blackPowder, BlueprintItem leadBall,
+            BlueprintBuff usedMarker)
+        {
+            return ExecuteInline(caster, item, blackPowder, leadBall, usedMarker, true);
+        }
+
+        internal static FirearmReloadResult ExecuteInline(UnitEntityData caster, ItemEntityWeapon item,
+            BlueprintItem blackPowder, BlueprintItem leadBall,
+            BlueprintBuff usedMarker, bool provokeHolster)
+        {
             if (caster == null || caster.Descriptor == null)
                 throw new ArgumentNullException("caster");
             BlueprintAbility blueprint = BlueprintBootstrap.GunslingerClass == null
@@ -124,14 +183,14 @@ namespace KingmakerGunslinger.Deeds
             var data = new AbilityData(granted);
             var context = new AbilityExecutionContext(data, new AbilityParams(),
                 new Kingmaker.Utility.TargetWrapper(caster), null);
-            LightningReloadAvailability availability = Evaluate(caster.Descriptor,
-                blackPowder, leadBall, usedMarker);
+            LightningReloadAvailability availability = Evaluate(caster.Descriptor, item,
+                blackPowder, leadBall, usedMarker, false);
             if (!availability.Decision.IsAvailable ||
                 availability.Decision.Action != LightningReloadAction.Free)
                 throw new InvalidOperationException(
                     "Inline Lightning Reload is not currently legal and Free.");
-            return Execute(caster.Descriptor, context, blackPowder, leadBall,
-                usedMarker);
+            return Execute(caster.Descriptor, item, context, blackPowder, leadBall,
+                usedMarker, provokeHolster);
         }
 
         private static int ReadGrit(UnitDescriptor caster)
@@ -139,6 +198,8 @@ namespace KingmakerGunslinger.Deeds
             GunslingerClassBlueprintSet gunslinger = BlueprintBootstrap.GunslingerClass;
             if (caster == null || gunslinger == null) return 0;
             int current = caster.Resources.GetResourceAmount(gunslinger.Grit.Resource);
+            // Planning a sequence counts grit the unit can regain during it; the live check at the shot reads the pool.
+            if (FirearmHandlingCapabilities.PlanningWithRegainableGrit(caster)) current = Math.Max(1, current);
             return TrueGritRuntime.Evaluate(caster, TrueGritDeed.LightningReload,
                 0, true).Available ? Math.Max(1, current) : current;
         }

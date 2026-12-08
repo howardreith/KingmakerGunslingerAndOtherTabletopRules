@@ -111,6 +111,8 @@ namespace KingmakerGunslinger.Firing
         {
             // Native TB action rejection uses Success/IsActed even without a
             // discharge or cost. That terminal owner cannot retain authority.
+            // A dual-pistol order force-finished by the native turn-based rejection is cancelled like a single one.
+            DualFirearmAttackRuntime.Interrupted(__instance);
             var binding = NativeFirearmAttackOrder.Get(__instance);
             if (binding != null && ReferenceEquals(binding.Order?.Owner, __instance))
                 NativeFirearmAttackOrder.Interrupted(__instance);

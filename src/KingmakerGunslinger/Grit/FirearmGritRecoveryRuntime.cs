@@ -127,8 +127,9 @@ namespace KingmakerGunslinger.Grit
             int characterLevel = CharacterLevel(initiator);
             bool hasGunslinger = blueprints != null && initiator != null &&
                 initiator.Descriptor != null &&
-                initiator.Descriptor.Progression.GetClassLevel(
-                    blueprints.CharacterClass) > 0;
+                (initiator.Descriptor.Progression.GetClassLevel(
+                    blueprints.CharacterClass) > 0 ||
+                 GritOwnership.IsAmateurOwner(initiator.Descriptor));
 
             if (!hasGunslinger || characterLevel <= 0)
             {

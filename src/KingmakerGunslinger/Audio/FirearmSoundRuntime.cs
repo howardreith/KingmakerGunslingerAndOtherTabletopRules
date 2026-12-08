@@ -151,6 +151,17 @@ namespace KingmakerGunslinger.Audio
 
         internal static FirearmSoundPostResult TryPostCommittedDischarge(FirearmKind kind, UnitEntityData wielder, string source)
         {
+            return TryPostCommittedDischarge(kind, wielder, null, source);
+        }
+
+        /// <summary>
+        /// One discharge for one committed shot, emitted from the exact firing weapon's model in its hand (so each of two
+        /// pistols sounds from its own position), falling back to the wielder only when that model cannot carry the post.
+        /// Only a post the sound engine accepted (non-zero playing ID) counts as an accepted discharge.
+        /// </summary>
+        internal static FirearmSoundPostResult TryPostCommittedDischarge(FirearmKind kind, UnitEntityData wielder,
+            Kingmaker.Items.ItemEntityWeapon weapon, string source)
+        {
             string eventName; if(!FirearmSoundEventCatalog.TryResolve(kind,out eventName)) return Record(false,kind,null,source,null,0,"Unsupported firearm kind.");
             lock(Sync)
             {
@@ -159,14 +170,83 @@ namespace KingmakerGunslinger.Audio
                 CommittedAttemptsBySource.TryGetValue(source??"<none>",out attempts);
                 CommittedAttemptsBySource[source??"<none>"]=attempts+1;
             }
-            GameObject emitter=wielder==null||wielder.View==null?null:wielder.View.gameObject;
-            if(emitter==null) return Record(false,kind,eventName,source,null,0,"A live unit emitter was unavailable.");
             FirearmSoundStateMachine machine;
             lock(Sync){machine=_machine;}
-            uint id=machine==null?0:machine.TryPost(eventName,emitter);
+            uint id=0;
+            string emitterName=null;
+            GameObject model=WeaponModel(wielder,weapon);
+            if(model!=null&&machine!=null)
+            {
+                id=machine.TryPost(eventName,model);
+                emitterName="weapon:"+model.name;
+            }
+            if(id==0)
+            {
+                GameObject emitter=wielder==null||wielder.View==null?null:wielder.View.gameObject;
+                if(emitter==null) return Record(false,kind,eventName,source,emitterName,0,"A live unit emitter was unavailable.");
+                id=machine==null?0:machine.TryPost(eventName,emitter);
+                emitterName=(emitterName==null?"":emitterName+" rejected; ")+"unit:"+emitter.name;
+            }
             string fault=id==0?(machine==null?
                 "PostEvent rejected: audio is not configured.":machine.LastFault):null;
-            return Record(id!=0,kind,eventName,source,emitter.name,id,fault);
+            if(id!=0)
+            {
+                lock(Sync)
+                {
+                    int accepted;
+                    AcceptedBySource.TryGetValue(source??"<none>",out accepted);
+                    AcceptedBySource[source??"<none>"]=accepted+1;
+                }
+            }
+            Remember(source, weapon, emitterName, id, fault);
+            return Record(id!=0,kind,eventName,source,emitterName,id,fault);
+        }
+
+        private static readonly Dictionary<string,int> AcceptedBySource =
+            new Dictionary<string,int>(StringComparer.Ordinal);
+
+        /// <summary>One discharge post, kept for diagnostics (bounded, newest last).</summary>
+        internal sealed class PostRecord
+        {
+            internal string Source, Item, Emitter, Fault, Utc;
+            internal uint PlayingId;
+            internal int Frame;
+        }
+        private static readonly List<PostRecord> RecentPostRecords = new List<PostRecord>();
+        private const int RecentPostLimit = 64;
+
+        /// <summary>The most recent discharge posts (accepted or not), oldest first.</summary>
+        internal static PostRecord[] RecentPosts { get { lock(Sync){return RecentPostRecords.ToArray();} } }
+
+        private static void Remember(string source, Kingmaker.Items.ItemEntityWeapon weapon, string emitter, uint id, string fault)
+        {
+            lock(Sync)
+            {
+                RecentPostRecords.Add(new PostRecord { Source=source, Item=weapon==null?null:weapon.Blueprint.name, Emitter=emitter,
+                    PlayingId=id, Fault=fault, Frame=UnityEngine.Time.frameCount, Utc=DateTime.UtcNow.ToString("o") });
+                if (RecentPostRecords.Count > RecentPostLimit) RecentPostRecords.RemoveAt(0);
+            }
+        }
+
+        /// <summary>Discharge posts the sound engine accepted for this source.</summary>
+        internal static int GetAcceptedDischargePosts(string source)
+        {
+            lock(Sync)
+            {
+                int accepted;
+                return source != null && AcceptedBySource.TryGetValue(source,out accepted) ? accepted : 0;
+            }
+        }
+
+        internal static string LastEmitter { get { lock(Sync){return _lastEmitter;} } }
+
+        private static GameObject WeaponModel(UnitEntityData wielder, Kingmaker.Items.ItemEntityWeapon weapon)
+        {
+            if (wielder == null || weapon == null || wielder.Body == null || wielder.View == null ||
+                wielder.View.HandsEquipment == null) return null;
+            bool offHand = ReferenceEquals(wielder.Body.SecondaryHand.MaybeWeapon, weapon);
+            if (!offHand && !ReferenceEquals(wielder.Body.PrimaryHand.MaybeWeapon, weapon)) return null;
+            return wielder.View.HandsEquipment.GetWeaponModel(offHand);
         }
 
         internal static FirearmSoundPostResult TryPostGlobalPistolPreview()

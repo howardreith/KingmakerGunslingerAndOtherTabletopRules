@@ -63575,6 +63575,80 @@
       "status": "active",
       "milestone": "Turn Undead feat",
       "notes": "Never-granted paladin child spending Call of the Wild's PaladinExtraChannelResource x1, placed only under the paladin positive-harm wrapper beside CotW's extra-channel harm; registered only when CotW defines that route."
-    }
+    },
+    {
+      "symbol": "KMG.Feats.QuickDraw",
+      "guid": "fb4768a7d0314e268a4ce0b3d2a1db4a",
+      "plannedType": "BlueprintFeature",
+      "status": "active",
+      "milestone": "Dual pistols",
+      "notes": "General Quick Draw fallback; published only when no verified provider (Proper Flanking 2 ca0ac042...) supplies Quick Draw; always registered so saved holders deserialize."
+    },
+    {
+      "symbol": "KMG.Feats.AmateurGunslinger",
+      "guid": "c77c65ba2b6d46588d2d8455299c88a8",
+      "plannedType": "BlueprintFeatureSelection",
+      "status": "active",
+      "milestone": "Dual pistols",
+      "notes": "Amateur Gunslinger: one chosen 1st-level deed and amateur grit (start 1, Wisdom cap) on the shared grit resource."
+    },
+    {
+      "symbol": "KMG.Feats.ExtraGrit",
+      "guid": "b53c4d4da54f42609f6fd7b54eaafc76",
+      "plannedType": "BlueprintFeature",
+      "status": "active",
+      "milestone": "Dual pistols",
+      "notes": "Extra Grit: +2 starting and maximum grit per rank; repeatable only with Gunslinger levels."
+    },
+    {
+      "symbol": "KMG.Feats.AmateurGunslinger.Exchange",
+      "guid": "90eac1e1ef0e462f88ef9f54e2da7550",
+      "plannedType": "BlueprintFeatureSelection",
+      "status": "active",
+      "milestone": "Dual pistols",
+      "notes": "Gunslinger level-1 choice: trade Amateur Gunslinger for Extra Grit or keep it (Amateur holders only)."
+    },
+    {
+      "symbol": "KMG.Feats.AmateurGunslinger.ExchangeForExtraGrit",
+      "guid": "2508f4c369f040ba8043fe829714fc9e",
+      "plannedType": "BlueprintFeature",
+      "status": "active",
+      "milestone": "Dual pistols",
+      "notes": "Exchange option granting Extra Grit."
+    },
+    {
+      "symbol": "KMG.Feats.AmateurGunslinger.KeepAmateur",
+      "guid": "a7e310b7bdbe46ef88b3bcb3f1a1996a",
+      "plannedType": "BlueprintFeature",
+      "status": "active",
+      "milestone": "Dual pistols",
+      "notes": "Exchange option keeping Amateur Gunslinger."
+    },
+    {
+      "symbol": "KMG.Feats.GunTwirling",
+      "guid": "a915aabd17714a56b410de0dff7dad42",
+      "plannedType": "BlueprintFeature",
+      "status": "active",
+      "milestone": "Dual pistols",
+      "notes": "Gun Twirling grit feat: grit-funded firearm feint and the Quick Draw free one-handed firearm holster."
+    },
+    {
+      "symbol": "KMG.Feats.GunTwirling.Feint",
+      "guid": "a2cf1686dcca4c5b925ad41622a0c63b",
+      "plannedType": "BlueprintAbility",
+      "status": "active",
+      "milestone": "Dual pistols",
+      "notes": "Gun Twirling feint (standard action, 1 grit, 30 ft, Bluff vs feint DC)."
+    },
+    {
+      "symbol": "KMG.Feats.GunTwirling.FeintTarget",
+      "guid": "24a97d57a4514e0ca559e5cedaa06670",
+      "plannedType": "BlueprintBuff",
+      "status": "active",
+      "milestone": "Dual pistols",
+      "notes": "Strict feint effect: denied Dexterity against the performer's next melee attack (ranged with Ranged Feint)."
+    },
+    {"symbol": "KMG.DualPistols.OffHandSelectionMarker", "guid": "04433c7381224b71b6a81f10064773da", "plannedType": "BlueprintBuff", "status": "active", "milestone": "Dual pistols", "notes": "Hidden marker: the unit's explicit firearm actions use its off-hand pistol."},
+    {"symbol": "KMG.DualPistols.UseOffHandPistol", "guid": "26d0af4308ca4a4c9a2c95913d909d39", "plannedType": "BlueprintActivatableAbility", "status": "active", "milestone": "Dual pistols", "notes": "Use Off-Hand Pistol toggle, granted while two early pistols are held: chooses the pistol for reload, clear, repair, Lightning Reload and single-shot deeds."}
   ]
 }

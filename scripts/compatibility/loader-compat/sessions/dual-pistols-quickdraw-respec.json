@@ -1,0 +1,75 @@
+{
+  "name": "dual-pistols-quickdraw-respec",
+  "description": "Migrated Quick Draw holder through the native respec (R1-F15). With Call of the Wild and Proper Flanking 2 installed, two fresh processes each load the quickdraw-build-A save (main character holding the fallback Quick Draw from a native respec pick; DUALPISTOLS_QUICKDRAW_BUILD_A.zks in the private dual-pistols fixture folder) and respec the holder natively into Fighter 1, one taking Quick Draw from the native basic feat selection and one taking Toughness instead; each then reads the Quick Draw facts, effective Quick Draw and the provider's Quick Draw prerequisite, and makes real in-combat draws (a pistol into the empty off hand; a weapon-set switch onto a pistol) with the native charge observed.",
+  "ownerMods": [
+    "CallOfTheWild",
+    "ProperFlanking2"
+  ],
+  "fixtureSaves": [
+    "DUALPISTOLS_QUICKDRAW_BUILD_A.zks"
+  ],
+  "launches": [
+    {
+      "label": "quickdraw-respec-keep",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]"
+        ]
+      },
+      "harness": {
+        "save": "DUALPISTOLS_QUICKDRAW_BUILD_A.zks",
+        "steps": [
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "dual-pistols-quickdraw-respec-keep",
+            "match": "dualPistolQuickDrawRespecKeep",
+            "invariants": {
+              "class": "abca4797366d4df0831a418eee39069a",
+              "grit": "9876b3e744dd422b9c259d19861ad222",
+              "crossbow": "19a5092244dcf99478dcd73c974828b1"
+            },
+            "timeoutSeconds": 300
+          }
+        ]
+      }
+    },
+    {
+      "label": "quickdraw-respec-drop",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]"
+        ]
+      },
+      "harness": {
+        "save": "DUALPISTOLS_QUICKDRAW_BUILD_A.zks",
+        "steps": [
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "dual-pistols-quickdraw-respec-drop",
+            "match": "dualPistolQuickDrawRespecDrop",
+            "invariants": {
+              "class": "abca4797366d4df0831a418eee39069a",
+              "grit": "9876b3e744dd422b9c259d19861ad222",
+              "crossbow": "19a5092244dcf99478dcd73c974828b1"
+            },
+            "timeoutSeconds": 300
+          }
+        ]
+      }
+    }
+  ]
+}

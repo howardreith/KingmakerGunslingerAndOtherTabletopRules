@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "key": "amateur-gunslinger",
+  "behavior": "Amateur Gunslinger: Amateur Gunslinger selection and Keep Amateur Gunslinger.",
+  "implementationReferences": [
+    "src/KingmakerGunslinger/GritFeats/GritFeatsModule.cs"
+  ],
+  "source": "assets-source/original-icons/icon-overhaul-v2/production/sources/amateur-gunslinger.png",
+  "sourceSha256": "733cb3de4c0bb8a00cb1f4496102d7f0707fbef139249ea3bc9623dd67f95ed8",
+  "tool": "Owner-supplied art (dual-pistols owner pack r1): OpenAI built-in image generation master with transparent background, normalized to single-ink 512 px by the pack build.py; byte-preserved here.",
+  "referenceImages": [
+    {
+      "path": "assets/game/icons/rapid-reload.png",
+      "role": "Approved combat-emblem ring geometry, weight and ink; no copied pixels."
+    },
+    {
+      "path": "assets-source/original-icons/dual-pistols/owner-pack-r1/originals/amateur-gunslinger.png",
+      "role": "Owner-supplied generated master this source was normalized from."
+    },
+    {
+      "path": "assets-source/original-icons/dual-pistols/owner-pack-r1/review/review-sheet.png",
+      "role": "Owner review sheet for this revision."
+    }
+  ],
+  "prompt": "Visual cue from the owner icon handoff (the exact generation prompt is not included in the owner package lineage): A single pistol and one grit spark.",
+  "visualStatus": "HumanReview: NOT_PERFORMED_NONBLOCKING",
+  "subjectAndSilhouette": "A single pistol and one grit spark. Muted #A6533F single ink inside the approved Rapid Reload ring geometry, transparent negative space.",
+  "artFamily": "combat-emblem",
+  "reviewGroup": "dual-pistols",
+  "confusedWith": [
+    "gun-twirling",
+    "quick-draw",
+    "extra-grit",
+    "use-off-hand-pistol",
+    "rapid-reload"
+  ],
+  "uiSurfaces": [
+    "Amateur Gunslinger Trade choice / character-sheet feat",
+    "feat selection / character-sheet feat / tooltip"
+  ],
+  "exportProfile": "combat-emblem-64",
+  "forbiddenInterpretations": [
+    "No baked active, selected, disabled or count overlay; the UI supplies frames and toggle state.",
+    "No assertion of owner visual approval."
+  ]
+}

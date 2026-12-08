@@ -1,0 +1,56 @@
+{
+  "name": "dual-pistols-r5-cotw",
+  "description": "Review round 5 (R4-F2, R1-F12) with Call of the Wild staged under a folder that sorts after the product, so the mod manager loads it after KingmakerGunslinger: the firearm Weapon Focus caster check and a performed Dazzling Display; turn-based feint expiry for two performers; Greater Feint's in-window allied melee attack as the first follow-up (and control).",
+  "ownerMods": [
+    "CallOfTheWild@zz-CallOfTheWild"
+  ],
+  "fixtureSaves": [
+    "KMCS_AFTER_NORMAL_012_MODONLY.zks"
+  ],
+  "launches": [
+    {
+      "label": "dual-pistols-r5-cotw",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]"
+        ]
+      },
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "dual-pistols-r5-cotw-late",
+            "match": "dualPistolCotwLateDazzling",
+            "invariants": {
+              "class": "abca4797366d4df0831a418eee39069a",
+              "grit": "9876b3e744dd422b9c259d19861ad222",
+              "crossbow": "19a5092244dcf99478dcd73c974828b1"
+            },
+            "timeoutSeconds": 300,
+            "continueOnFailure": true
+          },
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "dual-pistols-r5-feint-tb",
+            "match": "dualPistolFeintTurnBased",
+            "invariants": {
+              "class": "abca4797366d4df0831a418eee39069a",
+              "grit": "9876b3e744dd422b9c259d19861ad222",
+              "crossbow": "19a5092244dcf99478dcd73c974828b1"
+            },
+            "timeoutSeconds": 600,
+            "continueOnFailure": true
+          }
+        ]
+      }
+    }
+  ]
+}

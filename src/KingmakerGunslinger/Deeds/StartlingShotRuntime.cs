@@ -24,7 +24,7 @@ namespace KingmakerGunslinger.Deeds
             bool validTarget, out ExactEquippedFirearmContext firearm)
         {
             string reason;
-            bool exact = ExactEquippedFirearmResolver.TryResolve(caster,
+            bool exact = ExactEquippedFirearmResolver.TryResolveSelected(caster,
                 out firearm, out reason);
             FirearmState state = exact ? firearm.Firearm.Repository.State :
                 FirearmState.CreateEmpty();
@@ -75,7 +75,7 @@ namespace KingmakerGunslinger.Deeds
                         "Startling Shot flat-footed buff was not created.");
                 StartlingShotRuntimeDiagnostics.RecordApplied();
                 Audio.FirearmSoundRuntime.TryPostCommittedDischarge(
-                    firearm.Definition.Kind, caster.Unit, "startling-shot");
+                    firearm.Definition.Kind, caster.Unit, firearm.Weapon, "startling-shot");
                 return new StartlingShotResult(decision, applied);
             }
             catch

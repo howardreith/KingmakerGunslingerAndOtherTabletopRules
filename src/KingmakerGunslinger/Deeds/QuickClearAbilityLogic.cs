@@ -22,20 +22,22 @@ namespace KingmakerGunslinger.Deeds
             if (ability == null || ability.Caster == null)
                 return false;
             Actions.ExactEquippedFirearmContext ignored; string reason;
+            // A command keeps the pistol it was created for (two pistols).
             return QuickClearRuntime.Evaluate(ability.Caster, m_Mode,
-                out ignored, out reason).ShouldRepair;
+                Actions.DualPistolActionBinding.BoundTo(ability), out ignored, out reason).ShouldRepair;
         }
         public string GetReason()
         {
-            return "Unavailable: equip exactly one Broken firearm created by a misfire " +
-                "and have at least 1 Grit. Wrecked firearms require Repair Firearm.";
+            return "Unavailable: the firearm to clear must be Broken by a misfire (with two pistols, the one Use " +
+                "Off-Hand Pistol selects, or the Broken one) and you need at least 1 Grit. Wrecked firearms require Repair Firearm.";
         }
         public override IEnumerator<AbilityDeliveryTarget> Deliver(
             AbilityExecutionContext context, TargetWrapper target)
         {
             if (context == null || context.Caster == null || context.Caster.Descriptor == null)
                 throw new InvalidOperationException("Quick Clear delivery lacks its caster.");
-            QuickClearRuntime.Execute(context.Caster.Descriptor, m_Mode);
+            QuickClearRuntime.Execute(context.Caster.Descriptor, m_Mode,
+                Actions.DualPistolActionBinding.BoundTo(context.Ability));
             yield return new AbilityDeliveryTarget(target);
         }
         public override void Cleanup(AbilityExecutionContext context) { }

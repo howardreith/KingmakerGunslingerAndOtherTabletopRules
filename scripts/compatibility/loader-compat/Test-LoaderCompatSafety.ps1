@@ -1,5 +1,6 @@
 [CmdletBinding()]
-param()
+# -ListChecks prints every executed check with its result (a receipt of what ran), after the summary.
+param([switch]$ListChecks)
 # Offline checks of the loader-compatibility session guards and of the supported
 # session contract: one new, exclusively owned session followed by its normal
 # verified completion, and retention of the session on every failure. Temporary
@@ -12,7 +13,8 @@ param()
 $failures = [Collections.Generic.List[string]]::new()
 $ran = [Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
 $checks = 0
-function Assert-That([bool]$Condition, [string]$Name) { $script:checks++; [void]$script:ran.Add($Name); if (-not $Condition) { $failures.Add($Name) } }
+$results = [ordered]@{}
+function Assert-That([bool]$Condition, [string]$Name) { $script:checks++; [void]$script:ran.Add($Name); $script:results[$Name] = $(if ($script:results.Contains($Name)) { $script:results[$Name] -and $Condition } else { $Condition }); if (-not $Condition) { $failures.Add($Name) } }
 function Get-Refusal([scriptblock]$Action) { try { & $Action; return $null } catch { return $_.Exception.Message } }
 
 $fixture = Join-Path ([IO.Path]::GetTempPath()) ('KmgLcSafety-' + [Guid]::NewGuid().ToString('N'))
@@ -211,6 +213,36 @@ try {
         $scope.stagedHarness.manifestSha256 -ceq $admittedHarness.manifestSha256 -and
         $scope.providers[0].staged.contentSha256 -ceq $admittedProvider.expectedContentSha256 -and
         -not (Test-Path -LiteralPath (Join-Path $stagePaths.ModsDir 'retained.txt'))) 'suggestion-placed-matching-set-commits'
+
+    # Staging names: every refusal comes before anything is copied or created, leaving the existing Mods, the preparation
+    # parent and the protected files unchanged; a valid alternate product folder and owner folder stage the admitted trees.
+    $namesModsBefore = (Get-LcTreeManifest $stagePaths.ModsDir) -join '|'
+    $namesParentBefore = @(Get-ChildItem -LiteralPath $stageCopy -Force | ForEach-Object Name | Sort-Object) -join '|'
+    $namesPristineBefore = (Get-LcTreeManifest (Join-Path $stagePaths.Pristine 'Mods')) -join '|'
+    foreach ($case in @(
+        @{ Name = 'staging-name-parent-product-refused'; Owners = @('CallOfTheWild'); Product = '..' },
+        @{ Name = 'staging-name-reserved-product-refused'; Owners = @('CallOfTheWild'); Product = 'CON' },
+        @{ Name = 'staging-name-trailing-dot-product-refused'; Owners = @('CallOfTheWild'); Product = 'Product.' },
+        @{ Name = 'staging-name-parent-owner-folder-refused'; Owners = @('CallOfTheWild@..'); Product = 'KingmakerGunslinger' },
+        @{ Name = 'staging-name-reserved-owner-folder-refused'; Owners = @('CallOfTheWild@nul.txt'); Product = 'KingmakerGunslinger' },
+        @{ Name = 'staging-name-source-escape-refused'; Owners = @('..@zz-Escape'); Product = 'KingmakerGunslinger' },
+        @{ Name = 'staging-name-collision-with-product-refused'; Owners = @('CallOfTheWild@aakingmakergunslinger'); Product = 'AAKingmakerGunslinger' },
+        @{ Name = 'staging-name-collision-with-harness-refused'; Owners = @('CallOfTheWild@kmgloadercompatharness'); Product = 'KingmakerGunslinger' },
+        @{ Name = 'staging-name-collision-between-owners-refused'; Owners = @('CallOfTheWild', 'CallOfTheWild@callofthewild'); Product = 'KingmakerGunslinger' })) {
+        $namesFixture = New-SuggestionSwapFixture
+        $namesRefusal = Get-Refusal { Set-LcGameCopyMods $stagePaths $case.Owners $namesFixture $harnessFixture -ProductFolder $case.Product }
+        Assert-That ($namesRefusal -like '*staging*' -and ((Get-LcTreeManifest $stagePaths.ModsDir) -join '|') -ceq $namesModsBefore -and
+            (@(Get-ChildItem -LiteralPath $stageCopy -Force | ForEach-Object Name | Sort-Object) -join '|') -ceq $namesParentBefore -and
+            ((Get-LcTreeManifest (Join-Path $stagePaths.Pristine 'Mods')) -join '|') -ceq $namesPristineBefore) $case.Name
+    }
+    $alternate = New-SuggestionSwapFixture
+    $alternateStaging = Set-LcGameCopyMods $stagePaths @('CallOfTheWild@zz-CallOfTheWild') $alternate $harnessFixture -ProductFolder 'AAKingmakerGunslinger'
+    Assert-That ((Test-Path -LiteralPath (Join-Path $stagePaths.ModsDir 'AAKingmakerGunslinger\KingmakerGunslinger.dll')) -and
+        (Test-Path -LiteralPath (Join-Path $stagePaths.ModsDir 'zz-CallOfTheWild')) -and
+        -not (Test-Path -LiteralPath (Join-Path $stagePaths.ModsDir 'KingmakerGunslinger')) -and
+        -not (Test-Path -LiteralPath (Join-Path $stagePaths.ModsDir 'CallOfTheWild')) -and
+        $alternateStaging.KingmakerGunslinger.dllSha256 -ceq $alternate.dllSha256 -and
+        ((Get-LcTreeManifest (Join-Path $stagePaths.Pristine 'Mods')) -join '|') -ceq $namesPristineBefore) 'staging-name-alternate-product-and-owner-folders-staged'
 
     $proof = Join-Path $PSScriptRoot '../../../docs/evidence/tabletop-followup-s3'
     $namedStep = 'kmgSuggestionEffects_bound-links-and-damage-removal'
@@ -690,6 +722,10 @@ $requiredCoverage = @(
     'suggestion-harness-staged-dll-refused',
     'suggestion-placed-mismatch-refuses-before-launch', 'suggestion-placed-mismatch-restores-complete-previous-mods',
     'suggestion-placed-mismatch-cleans-failed-staging', 'suggestion-placed-matching-set-commits',
+    'staging-name-parent-product-refused', 'staging-name-reserved-product-refused', 'staging-name-trailing-dot-product-refused',
+    'staging-name-parent-owner-folder-refused', 'staging-name-reserved-owner-folder-refused', 'staging-name-source-escape-refused',
+    'staging-name-collision-with-product-refused', 'staging-name-collision-with-harness-refused',
+    'staging-name-collision-between-owners-refused', 'staging-name-alternate-product-and-owner-folders-staged',
     'suggestion-pristine-only-settings-refused', 'suggestion-placed-settings-mismatch-refuses',
     'suggestion-placed-settings-mismatch-restores-and-cleans',
     'suggestion-old-native-observer-refused', 'suggestion-attributed-native-observer-accepted',
@@ -698,3 +734,4 @@ $missing = @($requiredCoverage | Where-Object { -not $ran.Contains($_) })
 if ($checks -eq 0 -or $missing.Count) { throw "Loader-compatibility safety checks did not run the required coverage ($checks checks; missing: $($missing -join ', '))." }
 if ($failures.Count) { throw "Loader-compatibility safety checks failed ($($failures.Count) of $checks): $($failures -join ', ')" }
 Write-Host "Loader-compatibility safety checks: PASS=$checks FAIL=0 (required scenarios $($requiredCoverage.Count) of $($requiredCoverage.Count) executed). Offline fixtures only."
+if ($ListChecks) { foreach ($name in $results.Keys) { Write-Host ("{0} {1}" -f $(if ($results[$name]) { 'PASS' } else { 'FAIL' }), $name) } }
