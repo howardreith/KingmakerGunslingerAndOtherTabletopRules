@@ -96,6 +96,10 @@ namespace KingmakerGunslinger.Firing
             // The handling performed before the wait: the holster's decision and the exact item it put away.
             internal ReloadHandling Performed;
             internal bool HandlingChanged;
+            // A Lightning Reload's ammunition profile when it started; it commits only with that profile, and only while
+            // no ordinary free reload has become legal (a fresh decision would make that reload instead).
+            internal object LightningProfile;
+            internal bool LightningChanged;
         }
 
         internal static void Install(HarmonyInstance harmony)
@@ -581,6 +585,8 @@ namespace KingmakerGunslinger.Firing
                     PendingHandling pending = state.Pending;
                     if (!pending.Ticket.Resolved && Now() < pending.Deadline && CanAct(state.Actor))
                         return Postpone(__instance, ref __result);
+                    if (pending.Ticket.Resolved && pending.Ticket.Authorizes && pending.Lightning && CanAct(state.Actor))
+                        RecheckLightning(state, pending);
                     if (pending.Ticket.Resolved && pending.Ticket.Authorizes && !pending.Lightning && !pending.LoadingProvoked &&
                         CanAct(state.Actor))
                     {
@@ -618,7 +624,8 @@ namespace KingmakerGunslinger.Firing
                     }
                     if (pending.HandlingChanged)
                         Log("dual.reload-handling-changed", "hand=" + HandName(state, pending.Weapon));
-                    else CommitPending(__instance, state, pending);
+                    else if (!pending.LightningChanged) CommitPending(__instance, state, pending);
+                    // A changed Lightning Reload commits nothing; the attack's reload is decided afresh below.
                 }
                 if (Prepare(__instance, state, true, true) == Step.Postponed) return Postpone(__instance, ref __result);
             }
@@ -676,6 +683,38 @@ namespace KingmakerGunslinger.Firing
         private static string HandName(State state, ItemEntityWeapon weapon)
         {
             return ReferenceEquals(weapon, state.Primary) ? "Primary" : ReferenceEquals(weapon, state.Secondary) ? "Secondary" : "unknown";
+        }
+
+        private static object LightningProfileOf(Deeds.LightningReloadAvailability availability)
+        {
+            return availability == null || availability.ReloadPlan == null ? null : availability.ReloadPlan.Profile;
+        }
+
+        /// <summary>
+        /// After the holster's reactions for a pending free Lightning Reload resolved: it commits only if a fresh decision
+        /// would still make it with the ammunition it started with. If an ordinary free reload has become legal (for
+        /// example Use Paper Cartridges switched on with Rapid Reload), that reload is made instead, as a fresh decision
+        /// would: its holster's reactions already resolved, so only its loading step provokes, and Lightning Reload stays
+        /// unused. If Lightning Reload's ammunition changed otherwise, or it is no longer available, nothing commits.
+        /// </summary>
+        private static void RecheckLightning(State state, PendingHandling pending)
+        {
+            ReloadTestMusketAvailability ordinary = LegalFreeReload(state.Actor, pending.Weapon);
+            Deeds.LightningReloadAvailability now = FreeLightning(state.Actor, pending.Weapon, false);
+            object profileNow = LightningProfileOf(now);
+            bool profileChanged = !ReferenceEquals(profileNow, pending.LightningProfile);
+            if (ordinary == null && !profileChanged) return;
+            string detail = "hand=" + HandName(state, pending.Weapon) + ";ordinaryFreeReload=" + (ordinary != null) +
+                ";lightningAvailable=" + (now != null) + ";profileChanged=" + profileChanged;
+            if (ordinary != null && !ReloadHandling.Changed(pending.Performed, ordinary.HandDecision, ordinary.OtherHandItem))
+            {
+                pending.Lightning = false;
+                pending.LoadingProvoked = false;
+                Log("dual.lightning-replaced-by-reload", detail);
+                return;
+            }
+            pending.LightningChanged = true;
+            Log("dual.lightning-reload-changed", detail + ";Lightning Reload was not committed.");
         }
 
         /// <summary>After its reactions resolved, the pending reload of that exact pistol commits without provoking again.</summary>
@@ -869,10 +908,12 @@ namespace KingmakerGunslinger.Firing
                             FirearmHandlingAction.Holster, null);
                         if (ticket.Reserved > 0)
                         {
+                            Deeds.LightningReloadAvailability started = FreeLightning(state.Actor, weapon, false);
                             state.Pending = new PendingHandling
                             {
                                 Weapon = weapon, Lightning = true, Ticket = ticket, Deadline = Now() + ReactionWaitSeconds,
-                                Performed = ReloadHandling.From(lightningHands)
+                                Performed = ReloadHandling.From(lightningHands),
+                                LightningProfile = LightningProfileOf(started)
                             };
                             return Step.Postponed;
                         }

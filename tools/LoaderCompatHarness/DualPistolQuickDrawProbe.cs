@@ -52,6 +52,20 @@ namespace KmgLoaderCompatHarness
                 ["combat"] = Offers(CombatFeatSelection)
             };
             Record["equipmentPrefixes"] = EquipmentPrefixes();
+            // The player-facing text each Quick Draw feat shows (the tooltip reads the blueprint's name, description, icon).
+            Func<BlueprintFeature, JToken> text = f => f == null ? null : new JObject
+            {
+                ["name"] = f.Name,
+                ["description"] = f.Description,
+                ["icon"] = f.Icon == null ? null : f.Icon.name
+            };
+            Record["featText"] = new JObject
+            {
+                ["provider"] = text(provider),
+                ["fallback"] = text(fallback),
+                ["productDescription"] = (string)ProductStatic(module, "Description"),
+                ["providerDescriptionReplaced"] = (bool)ProductStatic(module, "ProviderDescriptionReplaced")
+            };
 
             FindProjectileLane(out Vector3 from, out Vector3 to);
             var costs = new JObject();

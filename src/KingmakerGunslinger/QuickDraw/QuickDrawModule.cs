@@ -10,6 +10,7 @@ using Kingmaker.Blueprints.Classes.Prerequisites;
 using Kingmaker.Blueprints.Classes.Selection;
 using Kingmaker.Blueprints.Facts;
 using Kingmaker.EntitySystem.Stats;
+using Kingmaker.Localization;
 using Kingmaker.UnitLogic.FactLogic;
 using KingmakerGunslinger.Blueprints;
 using KingmakerGunslinger.BodyguardFeats;
@@ -51,7 +52,7 @@ namespace KingmakerGunslinger.QuickDraw
 
         private static readonly object Gate = new object();
         private static ModContext _context;
-        private static bool _installed, _attached, _completed;
+        private static bool _installed, _attached, _completed, _providerDescriptionReplaced;
         private static string _status = "pending";
         private static BodyguardFeatPublicationTransaction<BlueprintFeature> _publication;
         private static int _providerPatchesRemoved;
@@ -59,14 +60,13 @@ namespace KingmakerGunslinger.QuickDraw
         internal static string Status { get { lock (Gate) return _status; } }
         internal static bool FallbackPublished { get { lock (Gate) return _publication != null; } }
         internal static int ProviderPatchesRemoved { get { lock (Gate) return _providerPatchesRemoved; } }
+        internal static bool ProviderDescriptionReplaced { get { lock (Gate) return _providerDescriptionReplaced; } }
 
+        // One description for both versions (owner wording, 2026-12-08): the fallback feat and, with Proper Flanking 2,
+        // the provider's own feat, whose name, identity and art are kept.
         internal const string Description =
-            "You can draw a weapon as a free action instead of as a move action. Normally you can draw a hidden weapon " +
-            "as a move action; Kingmaker has no hidden weapons.\n" +
-            "Sheathing a weapon, donning a shield and retrieving other items keep their normal cost. A weapon-set " +
-            "switch or a change of the weapon in an active hand is free only when it puts nothing away; otherwise it " +
-            "costs the normal move action. Thrown weapons need no drawing in Kingmaker, so they already attack at the " +
-            "full normal rate.\nPrerequisite: Base attack bonus +1.";
+            "Drawing any weapon is a free action. A weapon-set change still costs a move action if it puts away a " +
+            "weapon, unless another ability makes that holster free.";
 
         internal static void Install(ModContext context)
         {
@@ -154,14 +154,28 @@ namespace KingmakerGunslinger.QuickDraw
                     publication = Publish(library, fallback);
                     break;
                 case QuickDrawProviderMode.ProviderCanonical:
-                    GrantProviderEquivalence(fallback, provider);
-                    lock (Gate) _providerPatchesRemoved = RemoveProviderEquipmentPatches(context);
+                    // The provider's feat promised a free weapon-set switch; the adapter charges a move when the switch
+                    // puts a weapon away, so its feat shows the fallback's description (its name and art are kept).
+                    var access = BlueprintUnitFactAccess.Resolve();
+                    LocalizedString providerDescription = access.GetDescription(provider);
+                    access.SetDescription(provider, access.GetDescription(fallback));
+                    try
+                    {
+                        GrantProviderEquivalence(fallback, provider);
+                        lock (Gate) _providerPatchesRemoved = RemoveProviderEquipmentPatches(context);
+                    }
+                    catch
+                    {
+                        access.RestoreDescription(provider, providerDescription);
+                        throw;
+                    }
+                    lock (Gate) _providerDescriptionReplaced = true;
                     break;
             }
 
             lock (Gate) _publication = publication;
             string status = "mode=" + mode + ";fallback=" + fallback.AssetGuid + ";published=" + (publication != null) +
-                ";providerPatchesRemoved=" + _providerPatchesRemoved;
+                ";providerPatchesRemoved=" + _providerPatchesRemoved + ";providerDescriptionReplaced=" + _providerDescriptionReplaced;
             Finish(context, status);
             if (mode == QuickDrawProviderMode.ProviderUnverified)
                 context.Logger.Warning("quick-draw", "provider.unverified",
