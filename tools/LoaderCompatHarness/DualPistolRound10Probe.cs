@@ -79,7 +79,7 @@ namespace KmgLoaderCompatHarness
                 "loaded off-hand pistol B, Rapid Reload (early pistol), Gun Twirling, Quick Draw, Lightning Reload, Reload Firearm auto-use on, loose " +
                 "ammunition, an adjacent Combat Reflexes foe as the target; A's first free Lightning Reload holsters B and that reaction is held; all " +
                 "ammunition is removed while it is held (the reload is abandoned and A's first attack skipped); B fires; the ammunition (4/4/4) is " +
-                "restored when B's shot is seen; A's later attack then needs Lightning Reload with B still in the off hand.";
+                "restored inside B's attack rule (before the attack's look-ahead); A's later attack then needs Lightning Reload with B still in the off hand.";
             Game.Instance.IsPaused = true;
             UnitEntityData actor = R9LightningActor("R11LaterAttackHolster", from, out UnitEntityData foe, out ItemEntityWeapon a, out ItemEntityWeapon b,
                 out BlueprintAbility ability, out BlueprintBuff used, 6);
@@ -95,6 +95,13 @@ namespace KmgLoaderCompatHarness
             var seen = new HashSet<object>();
             var markers = new JArray();
             var log = new ProductLogTap("dual.");
+            var restoreOnB = new OnWeaponAttack { Weapon = b };
+            restoreOnB.Then = () =>
+            {
+                ammunition.Exactly(4, 4, 4);
+                markers.Add(new JObject { ["t"] = Math.Round(NowSeconds(), 2), ["event"] = "B's attack resolved; ammunition restored (4/4/4) inside its rule" });
+            };
+            IDisposable restoreSubscription = EventBus.Subscribe(restoreOnB);
             try
             {
                 ammunition.Exactly(4, 4, 4);
@@ -126,18 +133,12 @@ namespace KmgLoaderCompatHarness
                 markers.Add(new JObject { ["t"] = Math.Round(NowSeconds(), 2), ["event"] = "all ammunition removed; holster released" });
                 _holdHolster = false;
                 double started = Now();
-                bool restored = false;
                 yield return Until("the full attack", () =>
                 {
                     TrackReservations(reservations, seen);
-                    if (!restored && observer.Shots.Skip(before).Any(s => ReferenceEquals(s.Key.Weapon, b)))
-                    {
-                        restored = true;
-                        ammunition.Exactly(4, 4, 4);
-                        markers.Add(new JObject { ["t"] = Math.Round(NowSeconds(), 2), ["event"] = "B's shot seen; ammunition restored (4/4/4)" });
-                    }
                     return attack.IsFinished || Now() > started + 25;
                 }, 50);
+                row["ammunitionRestoredOnB"] = restoreOnB.Fired;
                 yield return GameSeconds(1.0);
                 markers.Add(new JObject { ["t"] = Math.Round(NowSeconds(), 2), ["event"] = "attack finished (+1 s)" });
                 row["result"] = attack.Result.ToString();
@@ -156,6 +157,7 @@ namespace KmgLoaderCompatHarness
             finally
             {
                 _holdHolster = false;
+                restoreSubscription.Dispose();
                 log.Dispose();
                 subscription.Dispose();
                 ammunition.Dispose();
@@ -164,6 +166,21 @@ namespace KmgLoaderCompatHarness
                 if (b.Collection != null) b.Collection.Remove(b);
             }
             ReleaseWitness(actor, foe);
+        }
+
+        /// <summary>Runs an action once, inside the rule, when the given weapon's attack resolves (before the attack's look-ahead).</summary>
+        private sealed class OnWeaponAttack : IGlobalRulebookHandler<RuleAttackWithWeapon>
+        {
+            internal ItemEntityWeapon Weapon;
+            internal Action Then;
+            internal bool Fired;
+            public void OnEventAboutToTrigger(RuleAttackWithWeapon evt) { }
+            public void OnEventDidTrigger(RuleAttackWithWeapon evt)
+            {
+                if (Fired || evt == null || !ReferenceEquals(evt.Weapon, Weapon)) return;
+                Fired = true;
+                Then();
+            }
         }
 
         /// <summary>Each attack roll the foe makes against the actor, in order, with the game time and whether it is an attack of opportunity.</summary>
