@@ -178,6 +178,106 @@ namespace KmgLoaderCompatHarness
             return result;
         }
 
+        /// <summary>
+        /// Footage for the body families no native companion covers, from witnesses built the way the engine builds a custom
+        /// character: the engine's persistent-party unit creation (Game.AddUnitToPersistentSate, the default player
+        /// blueprint), a character-creation doll (DollState, then DollData) for the race and gender, and the native view
+        /// creation (AttachToViewOnLoad, which creates the view from the doll). Also each skeleton asset's bone hierarchy,
+        /// so body variants of one family are identified by data.
+        /// </summary>
+        private IEnumerator<object> DualPistolFootageRigs()
+        {
+            Game.Instance.IsPaused = true;
+            float clearance = FindProjectileLane(out Vector3 from, out Vector3 to);
+            Record["lane"] = new JObject { ["start"] = ShotGeometry.Point(from), ["end"] = ShotGeometry.Point(to), ["clearance"] = clearance };
+            string root = Path.Combine(evidenceDirectory, "footage");
+            var clips = new JObject();
+            Record["clips"] = clips;
+            clips["rigFamilies"] = RigFamilies();
+            clips["skeletonHierarchies"] = SkeletonHierarchies();
+            var silenced = SilenceOthers();
+            try
+            {
+                foreach (var spec in new[] { new { Race = "DwarfRace", Gender = Gender.Female }, new { Race = "ElfRace", Gender = Gender.Male },
+                    new { Race = "GnomeRace", Gender = Gender.Female }, new { Race = "HalfElfRace", Gender = Gender.Male },
+                    new { Race = "HalflingRace", Gender = Gender.Male }, new { Race = "HalfOrcRace", Gender = Gender.Female } })
+                {
+                    BlueprintRace race = Game.Instance.BlueprintRoot.Progression.CharacterRaces.FirstOrDefault(r => r != null && r.name == spec.Race);
+                    string clip = "doll-" + spec.Race.Replace("Race", "").ToLowerInvariant() + "-" + spec.Gender.ToString().ToLowerInvariant() + "-dual-full-closeup";
+                    if (race == null) { clips[clip] = new JObject { ["fault"] = "race not found: " + spec.Race }; continue; }
+                    Gender gender = spec.Gender;
+                    foreach (object w in FootageClip(clip, root, from, to, dual: true, closeUp: true, firearm: true, clips,
+                        makeActor: at => DollGunslinger("FootageDoll", at, race, gender))) yield return w;
+                }
+            }
+            finally
+            {
+                Restore(silenced);
+            }
+        }
+
+        private static JObject SkeletonHierarchies()
+        {
+            var result = new JObject();
+            var seen = new HashSet<string>(StringComparer.Ordinal);
+            foreach (var race in Game.Instance.BlueprintRoot.Progression.CharacterRaces)
+            {
+                if (race == null) continue;
+                foreach (var preset in race.Presets ?? new Kingmaker.Blueprints.CharGen.BlueprintRaceVisualPreset[0])
+                    foreach (var skeleton in new[] { preset == null ? null : preset.MaleSkeleton, preset == null ? null : preset.FemaleSkeleton })
+                    {
+                        if (skeleton == null || !seen.Add(skeleton.name)) continue;
+                        var names = (skeleton.Bones ?? new List<Kingmaker.Visual.CharacterSystem.Skeleton.Bone>()).Where(b => b != null).Select(b => b.Name).OrderBy(n => n, StringComparer.Ordinal).ToList();
+                        var hands = (skeleton.Bones ?? new List<Kingmaker.Visual.CharacterSystem.Skeleton.Bone>()).Where(b => b != null && b.Name != null &&
+                            (b.Name.IndexOf("Hand", StringComparison.OrdinalIgnoreCase) >= 0 || b.Name.IndexOf("Weapon", StringComparison.OrdinalIgnoreCase) >= 0))
+                            .Select(b => b.Name + ":" + Math.Round(b.Scale.x, 3) + "," + Math.Round(b.Scale.y, 3) + "," + Math.Round(b.Scale.z, 3)).ToList();
+                        result[skeleton.name] = new JObject
+                        {
+                            ["hierarchyObject"] = skeleton.RaceBoneHierarchyObject == null ? null : skeleton.RaceBoneHierarchyObject.name,
+                            ["boneCount"] = names.Count,
+                            ["boneNamesHash"] = string.Join("|", names).GetHashCode().ToString("x8"),
+                            ["handAndWeaponBoneScales"] = new JArray(hands)
+                        };
+                    }
+            }
+            return result;
+        }
+
+        /// <summary>A custom-character witness of the given race and gender (see <see cref="DualPistolFootageRigs"/>), levelled as a Gunslinger.</summary>
+        private UnitEntityData DollGunslinger(string label, Vector3 position, BlueprintRace race, Gender gender)
+        {
+            Kingmaker.Blueprints.CharGen.BlueprintRaceVisualPreset preset = race.Presets == null || race.Presets.Length == 0 ? null : race.Presets[0];
+            if (preset == null) throw new InvalidOperationException("no visual preset for " + race.name);
+            var state = new Kingmaker.UnitLogic.Class.LevelUp.DollState();
+            state.SetGender(gender);
+            state.SetRace(race);
+            state.SetRacePreset(preset);
+            state.SetClass(Blueprint<BlueprintCharacterClass>("class"));
+            if (state.GetSkinRamps().Count > 0) state.SetSkinColor(0);
+            if (state.GetHairRamps().Count > 0) state.SetHairColor(0);
+            if (state.GetHornsRamps().Count > 0) state.SetHornsColor(0);
+            Kingmaker.UnitLogic.DollData doll = state.CreateData();
+            MethodInfo add = typeof(Game).GetMethod("AddUnitToPersistentSate", BindingFlags.Instance | BindingFlags.NonPublic);
+            var unit = (UnitEntityData)add.Invoke(Game.Instance, new object[] { Game.Instance.BlueprintRoot.DefaultPlayerCharacter });
+            unit.Descriptor.Doll = doll;
+            unit.Descriptor.CustomGender = gender;
+            unit.Descriptor.Progression.SetRace(race);
+            unit.AttachToViewOnLoad(null);
+            unit.IsInGame = true;
+            unit.Position = position;
+            if (unit.View == null) throw new InvalidOperationException("the doll witness has no view (" + race.name + " " + gender + ")");
+            spawned.Add(unit);
+            unit.Descriptor.State.Immortality.Retain();
+            if (!unit.Descriptor.IsTurnedOn) unit.Descriptor.TurnOn();
+            observer.Units.Add(unit);
+            unit.Descriptor.Stats.Dexterity.BaseValue = 18;
+            unit.Descriptor.Stats.Wisdom.BaseValue = 20;
+            unit.Descriptor.Stats.HitPoints.BaseValue = 10000;
+            Level(unit, Blueprint<BlueprintCharacterClass>("class"), null, 1);
+            unit.Descriptor.Resources.Restore(Blueprint<BlueprintAbilityResource>("grit"), 100);
+            return unit;
+        }
+
         /// <summary>The native companion unit whose name contains the given name (first by GUID), recorded; null if none.</summary>
         private static string RigGuidByName(JObject clips, string key, string name)
         {
@@ -285,12 +385,12 @@ namespace KmgLoaderCompatHarness
 
         private IEnumerable<object> FootageClip(string name, string root, Vector3 from, Vector3 to, bool dual, bool closeUp, bool firearm, JObject clips,
             string rigGuid = null, string primaryGuid = null, bool miss = false, float targetTurnDegrees = 0f, bool movingTarget = false,
-            bool actorMovesFirst = false, bool drawOffHand = false, bool refused = false)
+            bool actorMovesFirst = false, bool drawOffHand = false, bool refused = false, Func<Vector3, UnitEntityData> makeActor = null)
         {
             Game.Instance.IsPaused = true;
             var row = new JObject();
             clips[name] = row;
-            UnitEntityData actor = rigGuid == null ? Gunslinger("Footage", from, 1, 20) : RigGunslinger("FootageRig", from, rigGuid);
+            UnitEntityData actor = makeActor != null ? makeActor(from) : rigGuid == null ? Gunslinger("Footage", from, 1, 20) : RigGunslinger("FootageRig", from, rigGuid);
             row["rig"] = actor.Blueprint.name;
             row["rigSize"] = actor.Descriptor.State.Size.ToString();
             row["rigRace"] = actor.Descriptor.Progression.Race == null ? null : actor.Descriptor.Progression.Race.name;

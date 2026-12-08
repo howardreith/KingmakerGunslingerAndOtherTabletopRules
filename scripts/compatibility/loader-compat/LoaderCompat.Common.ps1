@@ -255,7 +255,10 @@ function Get-LcTreeManifest([string]$Directory) {
 # swap restores it. The admitted private copy is removed in every outcome; after a swap its removal is part of the rollback
 # scope, so a cleanup failure restores the previous Mods.
 function Set-LcGameCopyMods($Paths, [string[]]$OwnerMods, $Admitted, [string]$HarnessDir,
-    [scriptblock]$VerifyMods) {
+    [scriptblock]$VerifyMods, [string]$ProductFolder = 'KingmakerGunslinger') {
+    # The product folder name only changes where the admitted tree is placed (the mod manager loads mods in folder order
+    # unless a mod declares an order); every product file is still the admitted archive's.
+    if ($ProductFolder -notmatch '^[A-Za-z0-9_.-]+$' -or $ProductFolder -eq 'KmgLoaderCompatHarness') { throw "Invalid product staging folder: $ProductFolder" }
     # The owner set is checked before anything is prepared: the product never comes from it, and every named mod exists.
     # An entry "Name@Folder" stages the owner mod Name under the folder Folder (its files unchanged): the mod manager loads
     # mods in folder order unless a mod declares an order, so this controls the load order a session observes.
@@ -263,7 +266,7 @@ function Set-LcGameCopyMods($Paths, [string[]]$OwnerMods, $Admitted, [string]$Ha
         $name = ($entry -split '@', 2)[0]
         $folder = if ($entry -match '@') { ($entry -split '@', 2)[1] } else { $name }
         if ($name -eq 'KingmakerGunslinger') { throw 'The product comes from the candidate ZIP, never the owner set.' }
-        if ($folder -in @('KingmakerGunslinger', 'KmgLoaderCompatHarness') -or $folder -notmatch '^[A-Za-z0-9_.-]+$') { throw "Invalid staging folder for owner mod $name`: $folder" }
+        if ($folder -in @('KingmakerGunslinger', 'KmgLoaderCompatHarness', $ProductFolder) -or $folder -notmatch '^[A-Za-z0-9_.-]+$') { throw "Invalid staging folder for owner mod $name`: $folder" }
         if (-not (Test-Path -LiteralPath (Join-Path $Paths.Pristine "Mods\$name"))) { throw "Mod not found in the pristine set: $name" }
     }
     $staged = [ordered]@{}
@@ -293,7 +296,7 @@ function Set-LcGameCopyMods($Paths, [string[]]$OwnerMods, $Admitted, [string]$Ha
                     managerVersion = $(if ($info.PSObject.Properties['ManagerVersion']) { $info.ManagerVersion })
                     dllSha256 = $(if ($dll) { Get-LcSha256 $dll.FullName }) }
             }
-            $product = Join-Path $preparing 'KingmakerGunslinger'
+            $product = Join-Path $preparing $ProductFolder
             Copy-Item -LiteralPath $extractedMod -Destination $product -Recurse
             if ((Get-LcTreeManifest $product) -join "`n" -cne $expectedTree) { throw 'The prepared product tree is not the admitted archive; nothing was staged.' }
             $harnessTarget = Join-Path $preparing 'KmgLoaderCompatHarness'
@@ -318,7 +321,7 @@ function Set-LcGameCopyMods($Paths, [string[]]$OwnerMods, $Admitted, [string]$Ha
             try {
                 Move-Item -LiteralPath $preparing -Destination $Paths.ModsDir
                 $placed = $true
-                if ((Get-LcSha256 (Join-Path $Paths.ModsDir 'KingmakerGunslinger\KingmakerGunslinger.dll')) -cne $preparedDllSha256) { throw 'The staged candidate DLL is not the admitted DLL.' }
+                if ((Get-LcSha256 (Join-Path (Join-Path $Paths.ModsDir $ProductFolder) 'KingmakerGunslinger.dll')) -cne $preparedDllSha256) { throw 'The staged candidate DLL is not the admitted DLL.' }
                 if ($VerifyMods) { [void](& $VerifyMods $Paths.ModsDir) }
                 $copyCleanupAttempted = $true
                 Remove-LcAdmittedCopy $Admitted

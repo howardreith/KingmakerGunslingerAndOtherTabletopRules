@@ -324,16 +324,17 @@ namespace KmgLoaderCompatHarness
                 "released.";
             Game game = Game.Instance;
             game.IsPaused = true;
-            Vector3 side = Vector3.right * 1.6f;
+            // A, B and the bystander stand around the foe, each 1.2 m from it (inside its reach).
+            Vector3 foeAt = from + Vector3.forward * 1.3f;
             UnitEntityData a = Gunslinger("R7ReserveA", from, 1, 20);
-            UnitEntityData b = Gunslinger("R7ReserveB", from + side, 1, 20);
-            UnitEntityData bystander = Gunslinger("R7Bystander", from - side, 1, 20);
+            UnitEntityData b = Gunslinger("R7ReserveB", foeAt + Vector3.right * 1.2f, 1, 20);
+            UnitEntityData bystander = Gunslinger("R7Bystander", foeAt + Vector3.left * 1.2f, 1, 20);
             foreach (UnitEntityData unit in new[] { a, b, bystander })
             {
                 unit.IsBrainActive = false;
                 unit.Descriptor.Stats.HitPoints.AddModifier(500, (GameLogicComponent)null, ModifierDescriptor.None);
             }
-            UnitEntityData foe = ThreateningFoe(a, from + Vector3.forward * 1.3f, false);
+            UnitEntityData foe = ThreateningFoe(a, foeAt, false);
             ItemEntityWeapon pistolA = Equip(a, Firearm("Pistol"));
             ItemEntityWeapon pistolB = Equip(b, Firearm("Pistol"));
             Equip(bystander, ResourcesLibrary.TryGetBlueprint<BlueprintItemWeapon>(NativeShortswordItem));
@@ -437,6 +438,60 @@ namespace KmgLoaderCompatHarness
                 });
             }
             return result;
+        }
+
+        private IEnumerator<object> DualPistolExpiredReservation()
+        {
+            Game.Instance.IsPaused = true;
+            FindProjectileLane(out Vector3 from, out Vector3 to);
+            var rows = new JObject();
+            Record["defects5b"] = rows;
+            var silenced = SilenceOthers();
+            try
+            {
+                foreach (object w in Round2Step("expiredReservation", rows, () => R7ExpiredReservation(from, rows))) yield return w;
+            }
+            finally { Restore(silenced); }
+        }
+
+        /// <summary>The mod manager's load order and the adapter's install, recorded (R4-F2's ordering contract).</summary>
+        private IEnumerator<object> DualPistolLoadOrder()
+        {
+            Game.Instance.IsPaused = true;
+            FindProjectileLane(out Vector3 from, out Vector3 to);
+            var rows = new JObject();
+            Record["loadOrder"] = rows;
+            var entries = UnityModManagerNet.UnityModManager.modEntries;
+            rows["modEntriesInLoadOrder"] = new JArray(entries.Select(e => e.Info.Id + "@" + System.IO.Path.GetFileName(e.Path.TrimEnd('\\', '/')) +
+                (e.Active ? "" : "(inactive)")));
+            var product = entries.FirstOrDefault(e => e.Info.Id == "KingmakerGunslinger");
+            rows["productFolder"] = product == null ? null : System.IO.Path.GetFileName(product.Path.TrimEnd('\\', '/'));
+            rows["productLoadAfter"] = product == null || product.Info.LoadAfter == null ? null : new JArray(product.Info.LoadAfter);
+            int productIndex = entries.FindIndex(e => e.Info.Id == "KingmakerGunslinger");
+            int cotwIndex = entries.FindIndex(e => e.Info.Id == "CallOfTheWild");
+            rows["callOfTheWildActive"] = cotwIndex >= 0 && entries[cotwIndex].Active;
+            rows["callOfTheWildLoadedBeforeProduct"] = cotwIndex >= 0 && cotwIndex < productIndex;
+            var folders = entries.Select(e => System.IO.Path.GetFileName(e.Path.TrimEnd('\\', '/'))).ToList();
+            rows["productFolderSortsBeforeCallOfTheWild"] = cotwIndex >= 0 && productIndex >= 0 &&
+                string.CompareOrdinal(folders[productIndex], folders[cotwIndex]) < 0;
+            Type adapter = Product("KingmakerGunslinger.Compatibility.CotwWeaponFocusCasterCheckCompatibility");
+            rows["adapterInstalled"] = (bool)adapter.GetField("_installed", Any).GetValue(null);
+            rows["adapterDeferred"] = (bool)adapter.GetField("_deferred", Any).GetValue(null);
+            rows["providerImprovedFeintPresent"] = ResourcesLibrary.TryGetBlueprint<BlueprintFeature>(CotwImprovedFeint) != null;
+            var silenced = SilenceOthers();
+            r6 = new R6Rules();
+            IDisposable subscription = EventBus.Subscribe(r6);
+            try
+            {
+                foreach (object w in Round2Step("dazzlingDisplayProductFolderFirst", rows, () => R6Dazzling(from, to, rows, "dazzlingDisplayProductFolderFirst"))) yield return w;
+                foreach (bool greater in new[] { false, true })
+                    foreach (object w in Round2Step("greaterFeintAllyFirst-" + (greater ? "with" : "control"), rows, () => R7GreaterFeintAllyFirst(from, to, rows, greater))) yield return w;
+            }
+            finally
+            {
+                subscription.Dispose();
+                Restore(silenced);
+            }
         }
 
         // ---- R4-F2: Call of the Wild loaded after the product ----
