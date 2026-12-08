@@ -1,8 +1,7 @@
 # Dual-pistols owner pack r1: production integration
 
-Status: integrated as an unapproved candidate revision (HumanReview: NOT_PERFORMED_NONBLOCKING). **Owner pixel approval
-of the final exports is requested**, because the project exporter does not reproduce the supplied previews byte for
-byte. Native UI capture is still pending.
+Status: integrated; **the owner approved the five final exports on 2026-12-08** (exact export hashes in
+docs/evidence/dual-pistols/ICON-OWNER-APPROVAL.md). Any pixel change to an export invalidates that approval.
 
 ## What was done
 
@@ -70,6 +69,5 @@ Stills: `evidence/dual-pistols/icons-r1/`.
 
 ## Still open
 
-- Owner pixel approval of the five final exports listed above (HumanReview: NOT_PERFORMED_NONBLOCKING).
 - The Amateur Gunslinger Trade parent's own row icon is set (sprite verified on the blueprint), but the level-up screen
   shows the parent as a selection header without a separate row; the character sheet was not captured.

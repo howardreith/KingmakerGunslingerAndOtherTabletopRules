@@ -161,8 +161,8 @@
       ],
       "brief": "assets-source/original-icons/icon-overhaul-v2/production/briefs/amateur-gunslinger.json",
       "technicalStatus": "candidate-export",
-      "visualStatus": "awaiting-owner-production-review",
-      "approvedHash": null
+      "visualStatus": "approved",
+      "approvedHash": "a26502aa9bd8b52f78ac346842f70396178775d6bab20c8193f7e1fe11b9d051"
     },
     {
       "key": "blazing-aura",
@@ -636,8 +636,8 @@
       ],
       "brief": "assets-source/original-icons/icon-overhaul-v2/production/briefs/extra-grit.json",
       "technicalStatus": "candidate-export",
-      "visualStatus": "awaiting-owner-production-review",
-      "approvedHash": null
+      "visualStatus": "approved",
+      "approvedHash": "fe4624e280f7b0afbe594b51506be5dc5fddffbfb64a2acd4255ae8bce9f105a"
     },
     {
       "key": "fiery-glare",
@@ -852,8 +852,8 @@
       ],
       "brief": "assets-source/original-icons/icon-overhaul-v2/production/briefs/gun-twirling.json",
       "technicalStatus": "candidate-export",
-      "visualStatus": "awaiting-owner-production-review",
-      "approvedHash": null
+      "visualStatus": "approved",
+      "approvedHash": "ff22322b045439de5dc10940ebdc4056f3732770555628b703005fea69840d0f"
     },
     {
       "key": "hydraulic-blind",
@@ -1384,8 +1384,8 @@
       ],
       "brief": "assets-source/original-icons/icon-overhaul-v2/production/briefs/quick-draw.json",
       "technicalStatus": "candidate-export",
-      "visualStatus": "awaiting-owner-production-review",
-      "approvedHash": null
+      "visualStatus": "approved",
+      "approvedHash": "3c98c43a44a664e3461597b98fa07f1a8fe8049550badb8861e6b5d29931520e"
     },
     {
       "key": "renew-winds",
@@ -2018,8 +2018,8 @@
       ],
       "brief": "assets-source/original-icons/icon-overhaul-v2/production/briefs/use-off-hand-pistol.json",
       "technicalStatus": "candidate-export",
-      "visualStatus": "awaiting-owner-production-review",
-      "approvedHash": null
+      "visualStatus": "approved",
+      "approvedHash": "cb860f69a13e665f80c5652ad49518fb11a194441985fd4c21ad71a097498bcc"
     },
     {
       "key": "water-affinity",

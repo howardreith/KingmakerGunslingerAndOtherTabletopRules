@@ -23,7 +23,10 @@ LoadAfter CallOfTheWild, the last product change), then probe-only `s5m` (d4a3a9
 corrections 9797b3d70 and d00ed4dd2), `s5q` (590ffab27; Reload Firearm's fault log names its cause, the last product
 change) and probe-only `s5r` (449a20b00). Review round 7: `s5s` (dc7c5bf50; Lightning Reload carries the holstered item,
 a repriced queued order is cancelled before it acts). Review round 8: `s5t` (0238c91af; an order given with a lone
-non-pistol firearm records it, the last product change) and probe-only `s5u` (b0285d021). `s5a` (a141ec204) is invalid:
+non-pistol firearm records it) and probe-only `s5u` (b0285d021). Owner review after round 8 (round 9): `s5v` (4ea65cdde;
+a pending automatic Lightning Reload rechecks its ammunition; one Quick Draw description), `s5w` (5ada5f3ea; a holster
+whose reactions resolved is not provoked again, the last product change) and `s5x` (probe and records only, the same
+product source). `s5a` (a141ec204) is invalid:
 an ambiguous Harmony target stopped every product patch (bootstrap load.failed), so none of its rows are used.
 Loader (corrected in round 3): s4i did not run entirely on the target loader. Five s4i sessions ran on UMM 0.31.1 and twelve
 on the owner UMM 0.33.0 profile (the mission target); the four sessions repeated on both loaders gave the same mechanical
@@ -121,6 +124,34 @@ disposable fixtures unless a case says otherwise; they prove behavior, not that 
 
 - **Order given with a lone musket, then a switch to two pistols (R7-F1).** A level-11 Gunslinger in real-time combat (the unit's own combat join, its hands view in combat), weapon set 0 a lone musket, set 1 two early pistols, Quick Draw, Gun Twirling, grit, loose ammunition, no Rapid Reload, ordinary cooldowns. An explicit Swift Lightning Reload ordered for the empty musket (its price Swift), then the switch to set 1 (pistol A empty, B loaded; the price for A would also be Swift) before it acts -> started, not acted, Interrupt (dual.order-cancelled), no swift charged, round allowance unused; musket, A and B unchanged (empty, empty, loaded); ammunition 4/4 unchanged. The set change's own 3.0 s move charge appears when the order starts (the native change is applied as the unit next acts). Control (musket kept): acted, swift charged (6.0 s), musket loaded (loose 4 -> 3), allowance used. Quick Clear (Move) ordered for the Broken musket, then the switch (pistol A Broken): the set change charges its move action (3.0 s); the order waits for it, then is cancelled before acting (no new charge), grit 5, musket and A still Broken; control: acted, move charged, musket cleared, grit 5 -> 4. The order records its lone firearm without binding it, so single-firearm delivery is unchanged.
 
+## Round 9 observations (owner review after round 8; owner UMM 0.33.0, s5v, s5w, s5x)
+
+- **Automatic Lightning Reload with the ammunition changed during its holster reaction.** s5w r9, real time, a full attack
+  by a level-1 Gunslinger with grit, an empty main pistol A and a loaded off-hand pistol B, Rapid Reload (early pistol), Gun
+  Twirling, Quick Draw, Lightning Reload, Reload Firearm auto-use on, loose ammunition (the ordinary reload is a move
+  action; Lightning Reload is free), 4 powder, 4 balls and 4 paper cartridges, an adjacent Combat Reflexes foe as the
+  target. The first shot's free Lightning Reload holsters B; that reaction is held (dispatch tick prefix). Reservations and
+  the foe's attack rolls on the actor were recorded in order with their game times.
+  - Control (nothing changes): reservations Holster only; A reloaded by Lightning Reload; both pistols fire (Hit, Hit);
+    powder 4 -> 3, balls 4 -> 3, paper 4; Lightning Reload's round allowance used.
+  - Use Paper Cartridges switched on during the holster reaction: reservations Holster, then Reload (the ordinary free paper
+    reload's loading step; product log dual.lightning-replaced-by-reload, then dual.reload-before-attack after its
+    reaction); both pistols fire; paper 4 -> 3, powder and balls 4; Lightning Reload unused.
+  - Paper switched on during the holster reaction, then switched back off while the ordinary reload's loading reaction is
+    held (both pistols unchanged in hand: A main, B off): reservations Holster, then Reload, and no second Holster; the
+    paper reload is no longer free and commits nothing; Lightning Reload then loads A with loose ammunition without a
+    further holster reaction; both pistols fire; powder 4 -> 3, balls 4 -> 3, paper 4; Lightning Reload used.
+  - Each run also shows one attack of opportunity by the foe about 0.7 s after the last reservation, the same in all three
+    runs (the control included), with no product reservation behind it. Its native source was not identified; it is not a
+    reload or holster reaction.
+  - s5v (4ea65cdde, before the holster change) gave the same control and paper results.
+- **Quick Draw description (owner review).** s5w r9 and r9-provider: without a provider the fallback feat's name is Quick Draw,
+  its icon KMG_Icon_quick-draw and its description the shared text; with Call of the Wild and Proper Flanking 2 the mode is
+  ProviderCanonical, exactly one Quick Draw is offered (Proper Flanking 2's) in the basic and combat selections, its three
+  equipment prefixes are removed, its name stays Quick Draw, its icon unchanged (none of its own) and its description is the
+  shared text. Level-up captures (s5x icons and icons-provider, Fighter 3, Show All): see the Quick Draw row's tooltip
+  record in native-runs.json and the stills.
+
 ## Owner decisions and behavior changes for review
 
 These are implementation calls the mission did not settle, or changes that reach players who do not use two pistols.
@@ -143,8 +174,14 @@ None is a balance number; each is reversible without a save migration.
   firing pistol. This is the mission's working default; the presentation decision remains the owner's.
 - **Icons.** The owner's pack r1 is integrated for the ten consumers (sources byte-preserved, project exporter, exact late
   bindings); the exporter differs from the owner previews at antialiased edges only (max alpha 9). Native s4o shows the feat
-  list, trade choices, palette, tooltip and Feinted effect with and without Proper Flanking 2. Owner pixel approval pending:
-  assets-source/original-icons/dual-pistols/owner-pack-r1-integration/README.md.
+  list, trade choices, palette, tooltip and Feinted effect with and without Proper Flanking 2. **The owner approved the five
+  exact exports on 2026-12-08** (docs/evidence/dual-pistols/ICON-OWNER-APPROVAL.md); the catalog and production manifest record the approved hashes.
+  The Small-character muzzle flash, the full footage and the private audio remain separate owner judgments.
+- **Quick Draw description (owner review, round 9).** One description for both versions, the owner's wording: "Drawing any
+  weapon is a free action. A weapon-set change still costs a move action if it puts away a weapon, unless another ability
+  makes that holster free." With Proper Flanking 2 its feat keeps its name, identity and art (it has no sprite of its own;
+  the game draws its placeholder, as before) and shows this description. The base attack bonus +1 prerequisite stays a
+  separate prerequisite on both feats.
 - **Load order with Call of the Wild (round 5).** The product's Info.json declares an optional LoadAfter of Call of the
   Wild, so the mod manager loads Call of the Wild first whenever both are installed (it already did, by folder order).
 - **Sheathing narrowed to voluntary stows (owner ruling, round 3).** Only a weapon put away into the inventory or by a set

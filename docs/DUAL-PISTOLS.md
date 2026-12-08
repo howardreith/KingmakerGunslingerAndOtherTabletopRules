@@ -81,7 +81,11 @@ feature and keep their existing behavior.
   are not using, or the inventory screen's preview.
 - During a full attack, an empty pistol is reloaded only when the reload is genuinely free and the Reload Firearm
   auto-use setting is on, and only with a legal hand: with two pistols that means Gun Twirling's free holster and Quick
-  Draw's free draw. Lightning Reload (once per round, shared by both pistols) can supply one free reload.
+  Draw's free draw. Lightning Reload (once per round, shared by both pistols) can supply one free reload. A Lightning
+  Reload waiting for a foe's reaction to its holster uses the ammunition it started with: if you switch Use Paper
+  Cartridges meanwhile and that makes the ordinary reload free, the ordinary reload is made instead (Lightning Reload stays
+  unused); otherwise it is not made. Reconsidering a reload this way does not put the pistol away again, so the foe does
+  not get a second reaction to the same holster.
 
 ## Quick Draw
 
@@ -92,7 +96,9 @@ feature and keep their existing behavior.
   weapons still costs the move action.
 - **With Proper Flanking 2** its Quick Draw is the canonical feat; this mod does not add a second one. Proper Flanking
   2 made every weapon-set switch free, including putting weapons away; that one behavior is narrowed to the rule
-  above (only its three equipment-change patches are replaced). A character who took this mod's Quick Draw before
+  above (only its three equipment-change patches are replaced), and its feat keeps its name and art but shows the same
+  description as this mod's feat: "Drawing any weapon is a free action. A weapon-set change still costs a move action if
+  it puts away a weapon, unless another ability makes that holster free." A character who took this mod's Quick Draw before
   Proper Flanking 2 was installed keeps a working Quick Draw: the old feat grants Proper Flanking 2's Quick Draw
   automatically, which also satisfies its prerequisites, and that feat is not offered again.
 - **Without Proper Flanking 2** this mod's Quick Draw is offered in the general and combat feat selections.

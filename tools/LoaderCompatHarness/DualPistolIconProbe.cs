@@ -264,8 +264,18 @@ namespace KmgLoaderCompatHarness
                         panel["rendered"] = true;
                         panel["guid"] = quick.Feature.Feature.AssetGuid;
                         panel["selectable"] = quick.Toggle.interactable;
+                        // The row's own tooltip, as hovering the row shows it (the panel beside the list shows class
+                        // progression, not the feat's description).
+                        TooltipTrigger rowTooltip = quick.GetComponentInChildren<TooltipTrigger>(true) ?? quick.GetComponentInParent<TooltipTrigger>();
+                        panel["rowTooltip"] = rowTooltip != null;
+                        if (rowTooltip != null) rowTooltip.ShowTooltipManual(true);
+                        else if (UnityEngine.EventSystems.EventSystem.current != null)
+                            UnityEngine.EventSystems.ExecuteEvents.Execute(quick.gameObject,
+                                new UnityEngine.EventSystems.PointerEventData(UnityEngine.EventSystems.EventSystem.current),
+                                UnityEngine.EventSystems.ExecuteEvents.pointerEnterHandler);
+                        foreach (object w in Frames(25)) yield return w;
                         var texts = new List<string>();
-                        foreach (Component c in screen.GetComponentsInChildren<Component>(false))
+                        foreach (Component c in UnityEngine.Object.FindObjectsOfType<Component>())
                         {
                             if (c == null || !(c.GetType().Name == "TextMeshProUGUI" || c.GetType().Name == "Text")) continue;
                             var property = c.GetType().GetProperty("text");
@@ -277,6 +287,7 @@ namespace KmgLoaderCompatHarness
                             t.IndexOf("base attack", StringComparison.OrdinalIgnoreCase) >= 0 ||
                             t.IndexOf("prerequisite", StringComparison.OrdinalIgnoreCase) >= 0).Distinct().Take(12));
                         foreach (object w in CaptureIcon(photos, "quick-draw-description")) yield return w;
+                        if (rowTooltip != null) rowTooltip.ShowTooltipManual(false);
                     }
                 }
             }
