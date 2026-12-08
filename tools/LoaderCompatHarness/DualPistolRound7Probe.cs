@@ -942,6 +942,14 @@ namespace KmgLoaderCompatHarness
                 foreach (object w in R6FeintAttempt(actor, target, row, false)) yield return w;
                 double feintAt = Now();
                 row["targetBuffsAfterFeint"] = R7Buffs(target, actor, melee);
+                // Immediately before the swing the target is in combat and past its initiative wait (otherwise the engine's own
+                // flat-footed rule applies to any attacker), while the feint's effects are still running.
+                if (!target.IsInCombat) Fight(melee, target);
+                Game.Instance.IsPaused = false;
+                yield return Until("the target able to act before the swing", () => target.CombatState.CanActInCombat, 8);
+                Game.Instance.IsPaused = true;
+                row["targetCanActAtSwing"] = target.CombatState.CanActInCombat;
+                row["targetBuffsAtSwing"] = R7Buffs(target, actor, melee);
                 melee.CombatState.Cooldown.StandardAction = 0f;
                 var swing = new UnitAttack(target) { IsSingleAttack = true };
                 swing.IgnoreCooldown(null);
