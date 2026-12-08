@@ -1,7 +1,7 @@
 # Dual-pistols icons: owner approval
 
 On 2026-12-08 the owner approved the dual-pistols icons in this session (owner message: "The icons are approved").
-The owner's review, the same day, accepted "the five exact exports I reviewed" (the silhouettes match the previews on
+Separately, the owner's Pro visual review the same day accepted "the five exact exports I reviewed" (the silhouettes match the previews on
 parchment and dark backgrounds; the off-hand toggle reads clearly at action-bar size). The approval covers these
 exact 64 px exports from owner pack r1, bound to the ten consumers by OwnedIconAssignments:
 
