@@ -205,6 +205,26 @@ namespace KingmakerGunslinger.Actions
             }
         }
 
+        /// <summary>The only marked firearm held, when it is an early pistol (one pistol held); otherwise null.</summary>
+        internal static ItemEntityWeapon SoleEarlyPistol(UnitDescriptor caster)
+        {
+            ExactEquippedFirearmContext context;
+            string reason;
+            return caster != null && ExactEquippedFirearmResolver.TryResolve(caster, out context, out reason) && context != null &&
+                ExactEquippedFirearmResolver.IsEarlyPistol(context.Weapon) ? context.Weapon : null;
+        }
+
+        /// <summary>
+        /// Whether this queued order's chosen pistol (an action binding or a reload plan's exact item) is no longer held:
+        /// such an order is cancelled before it acts, so nothing is spent or charged.
+        /// </summary>
+        internal static bool IsStaleOrder(AbilityData spell)
+        {
+            if (spell == null || spell.Caster == null) return false;
+            ItemEntityWeapon bound = BoundTo(spell) ?? Reloading.ReloadQueuedPlanBinding.BoundItem(spell);
+            return bound != null && !Holds(spell.Caster, bound);
+        }
+
         /// <summary>The selected pistol (Use Off-Hand Pistol) when the unit holds two early pistols, otherwise null.</summary>
         internal static ItemEntityWeapon Selected(UnitDescriptor caster)
         {
@@ -266,6 +286,35 @@ namespace KingmakerGunslinger.Actions
         }
     }
 
+    /// <summary>
+    /// A queued firearm order whose chosen pistol is no longer held is interrupted before it acts. The native controller
+    /// charges an action's cooldown (or turn budget) when the command acts, whatever its result, so the order is stopped on
+    /// its tick before that point: nothing is charged, spent or fired.
+    /// </summary>
+    [HarmonyPatch(typeof(UnitCommand), "Tick")]
+    internal static class DualPistolStaleOrderPatch
+    {
+        private static bool Prefix(UnitCommand __instance)
+        {
+            var use = __instance as UnitUseAbility;
+            if (use == null || use.IsActed || use.IsFinished) return true;
+            try
+            {
+                if (!DualPistolActionBinding.IsStaleOrder(use.Spell)) return true;
+                DualPistolActionBinding.Log("dual.order-cancelled", "reason=chosen-pistol-not-held;ability=" + use.Spell.Blueprint.name);
+                use.Interrupt();
+                return false;
+            }
+            catch (Exception exception)
+            {
+                ModContext context;
+                if (ModContext.TryGet(out context))
+                    context.Logger.Failure("firearms", "dual.order-check-failed", "The queued order's pistol check failed.", exception);
+                return true;
+            }
+        }
+    }
+
     /// <summary>The chosen pistol on an armed deed marker (per buff, saved with it as an object reference).</summary>
     public sealed class DualPistolArmedFirearm : Kingmaker.UnitLogic.Buffs.Components.BuffLogic
     {
@@ -309,12 +358,20 @@ namespace KingmakerGunslinger.Actions
         {
             try
             {
-                if (__1 == null || __1.Caster == null || !ExactEquippedFirearmResolver.IsDualEarlyPistols(__1.Caster)) return;
+                if (__1 == null || __1.Caster == null) return;
                 BlueprintAbility blueprint = __1.Blueprint;
                 var gunslinger = BlueprintBootstrap.GunslingerClass;
                 if (gunslinger == null) return;
                 ItemEntityWeapon item = null;
-                if (ReferenceEquals(blueprint, gunslinger.QuickClear.StandardAbility) || ReferenceEquals(blueprint, gunslinger.QuickClear.MoveAbility))
+                if (!ExactEquippedFirearmResolver.IsDualEarlyPistols(__1.Caster))
+                {
+                    // One early pistol held: the order is bound to it, so a pistol drawn (and selected) later is not this
+                    // order's. Reload Firearm binds its exact item through its own plan binding.
+                    if (!DualPistolActionBinding.IsBoundAction(blueprint) ||
+                        ReferenceEquals(blueprint, BlueprintBootstrap.ReloadTestMusketAbility)) return;
+                    item = DualPistolActionBinding.SoleEarlyPistol(__1.Caster);
+                }
+                else if (ReferenceEquals(blueprint, gunslinger.QuickClear.StandardAbility) || ReferenceEquals(blueprint, gunslinger.QuickClear.MoveAbility))
                     item = DualPistolActionBinding.ActionTarget(__1.Caster, c => c.Firearm.Repository.State.Condition == FirearmCondition.Broken);
                 else if (ReferenceEquals(blueprint, gunslinger.LightningReload.Ability))
                     item = DualPistolActionBinding.ActionTarget(__1.Caster, c => c.Firearm.Repository.State.IsEmpty &&

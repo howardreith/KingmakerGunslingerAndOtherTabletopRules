@@ -96,6 +96,14 @@ namespace KingmakerGunslinger.Reloading
                     "Reload blueprint dependencies are not initialized.");
             ExactEquippedFirearmContext context;
             string rejection;
+            // The named firearm is evaluated only in a supported loadout: one marked firearm, or the early-pistol pair. Any
+            // other two-firearm combination (two revolvers, a pistol and a musket) stays outside the dual path even for an
+            // order bound to one of them.
+            ExactEquippedFirearmContext single;
+            string ambiguity;
+            if (!ExactEquippedFirearmResolver.TryResolve(caster, out single, out ambiguity) &&
+                !ExactEquippedFirearmResolver.IsDualEarlyPistols(caster))
+                return Unavailable(ReloadPlayerFacingReasonPolicy.ForExactFirearmFailure(), "unsupported-loadout: " + ambiguity);
             if (!ExactEquippedFirearmResolver.TryResolveItem(caster, item, out context, out rejection))
                 return Unavailable(ReloadPlayerFacingReasonPolicy.ForExactFirearmFailure(), rejection);
             return EvaluateContext(caster, context, blackPowder, leadBall,
@@ -164,7 +172,7 @@ namespace KingmakerGunslinger.Reloading
                     (context.Hand == FirearmHand.Primary ? " (main hand)." : " (off hand).")
                 : "Ready to reload.";
             return new ReloadTestMusketAvailability(true, ready,
-                weapon, firearm, inventory, plan, plan.Reason).WithHand(hand, context.Hand);
+                weapon, firearm, inventory, plan, plan.Reason).WithHand(hand, context.Hand, OtherHandItem(caster, context.Hand));
         }
 
         internal static FirearmReloadResult Execute(UnitDescriptor caster,
@@ -253,8 +261,15 @@ namespace KingmakerGunslinger.Reloading
         /// </summary>
         internal static bool HandlingAdded(ReloadTestMusketAvailability provoked, ReloadTestMusketAvailability live)
         {
-            return provoked != null && live != null && live.HandDecision == ReloadHandDecision.FreeHolsterAndDraw &&
-                provoked.HandDecision != ReloadHandDecision.FreeHolsterAndDraw;
+            return provoked != null && live != null &&
+                ReloadHandling.Changed(ReloadHandling.From(provoked), live.HandDecision, live.OtherHandItem);
+        }
+
+        /// <summary>The exact item in the hand opposite the loading hand.</summary>
+        internal static ItemEntity OtherHandItem(UnitDescriptor caster, FirearmHand loadingHand)
+        {
+            if (caster == null || caster.Body == null) return null;
+            return loadingHand == FirearmHand.Primary ? caster.Body.SecondaryHand.MaybeItem : caster.Body.PrimaryHand.MaybeItem;
         }
 
         /// <summary>
@@ -280,6 +295,15 @@ namespace KingmakerGunslinger.Reloading
             BlueprintItem blackPowder, BlueprintItem leadBall,
             ReloadTestMusketAvailability availability)
         {
+            return Commit(caster, blackPowder, leadBall, availability, ReloadHandling.From(availability));
+        }
+
+        /// <param name="performed">The handling performed before the reload waited for reactions (the holster's hand decision
+        /// and the exact item it put away); a caller that commits a fresh evaluation passes the record from its provoked one.</param>
+        internal static FirearmReloadResult Commit(UnitDescriptor caster,
+            BlueprintItem blackPowder, BlueprintItem leadBall,
+            ReloadTestMusketAvailability availability, ReloadHandling performed)
+        {
             Validate(caster, availability);
             var inventory = new KingmakerReloadAmmunitionInventory(
                 Game.Instance.Player.Inventory, blackPowder, leadBall,
@@ -287,15 +311,17 @@ namespace KingmakerGunslinger.Reloading
             var stateStore = new FirearmItemReloadStateStore(
                 FirearmRuntimeState.Service, availability.Weapon);
             ReloadHandDecision live = LiveHand(caster, availability);
-            if (live == ReloadHandDecision.Blocked || (live == ReloadHandDecision.FreeHolsterAndDraw &&
-                availability.HandDecision != ReloadHandDecision.FreeHolsterAndDraw))
+            ItemEntity liveOther = OtherHandItem(caster, availability.Hand);
+            if (ReloadHandling.Changed(performed ?? ReloadHandling.From(availability), live, liveOther))
             {
                 FirearmState unchanged = stateStore.Read();
                 ReloadAmmunitionInventorySnapshot same = ReloadAmmunitionInventorySnapshot.Capture(inventory);
                 ModContext modContext;
                 if (ModContext.TryGet(out modContext))
                     modContext.Logger.Info("reload", "reload.handling-not-performed", "evaluatedHand=" +
-                        availability.HandDecision + ";liveHand=" + live + ";item=" + availability.Weapon.Blueprint.name +
+                        (performed == null ? availability.HandDecision : performed.Decision) + ";liveHand=" + live +
+                        ";otherHandItemChanged=" + (performed != null && !ReferenceEquals(performed.OtherHandItem, liveOther)) +
+                        ";item=" + availability.Weapon.Blueprint.name +
                         ";The hands changed during the reload; it did not load and spent nothing.");
                 return new FirearmReloadResult(FirearmReloadStatus.HandlingNotPerformed, unchanged, unchanged,
                     availability.Plan.Profile, same, same);

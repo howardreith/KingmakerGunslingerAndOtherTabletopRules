@@ -270,8 +270,9 @@ namespace KingmakerGunslinger.Reloading
                         "The reload's item, ammunition or action changed while its reactions resolved.");
                     return;
                 }
+                // The record of the handling actually performed comes from the provoked evaluation, not the fresh one.
                 FirearmReloadResult result = ReloadTestMusketRuntime.Commit(context.Caster.Descriptor,
-                    m_BlackPowder, m_LeadBall, availability);
+                    m_BlackPowder, m_LeadBall, availability, ReloadHandling.From(provoked));
                 ReloadRuntimeDiagnostics.Record(result);
                 ModContext modContext;
                 if (ModContext.TryGet(out modContext))

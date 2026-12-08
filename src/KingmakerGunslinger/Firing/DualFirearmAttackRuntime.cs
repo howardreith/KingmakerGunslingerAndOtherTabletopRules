@@ -93,6 +93,9 @@ namespace KingmakerGunslinger.Firing
             internal double Deadline;
             // Ordinary reload in two provoking steps: the holster resolves first, then the loading step is provoked.
             internal bool LoadingProvoked;
+            // The handling performed before the wait: the holster's decision and the exact item it put away.
+            internal ReloadHandling Performed;
+            internal bool HandlingChanged;
         }
 
         internal static void Install(HarmonyInstance harmony)
@@ -583,6 +586,13 @@ namespace KingmakerGunslinger.Firing
                     {
                         // The holster's reactions resolved and the actor can act: now the loading step provokes.
                         ReloadTestMusketAvailability live = LegalFreeReload(state.Actor, pending.Weapon);
+                        if (live != null && ReloadHandling.Changed(pending.Performed, live.HandDecision, live.OtherHandItem))
+                        {
+                            // The hands now need handling the holster did not perform (another item in that hand): the
+                            // loading step is not provoked and this reload does not commit.
+                            pending.HandlingChanged = true;
+                            live = null;
+                        }
                         if (live != null)
                         {
                             pending.LoadingProvoked = true;
@@ -606,7 +616,9 @@ namespace KingmakerGunslinger.Firing
                         __result = false;
                         return false;
                     }
-                    CommitPending(__instance, state, pending);
+                    if (pending.HandlingChanged)
+                        Log("dual.reload-handling-changed", "hand=" + HandName(state, pending.Weapon));
+                    else CommitPending(__instance, state, pending);
                 }
                 if (Prepare(__instance, state, true, true) == Step.Postponed) return Postpone(__instance, ref __result);
             }
@@ -684,7 +696,8 @@ namespace KingmakerGunslinger.Firing
                 ReloadTestMusketAvailability reload = LegalFreeReload(state.Actor, pending.Weapon);
                 if (reload != null)
                     result = ReloadTestMusketRuntime.Commit(state.Actor.Descriptor,
-                        BlueprintBootstrap.BasicAmmunition.BlackPowder, BlueprintBootstrap.BasicAmmunition.LeadBall, reload);
+                        BlueprintBootstrap.BasicAmmunition.BlackPowder, BlueprintBootstrap.BasicAmmunition.LeadBall, reload,
+                        pending.Performed);
             }
             if (result != null && result.Succeeded)
             {
@@ -810,7 +823,7 @@ namespace KingmakerGunslinger.Firing
                             state.Pending = new PendingHandling
                             {
                                 Weapon = weapon, Lightning = false, Ticket = ticket, Deadline = Now() + ReactionWaitSeconds,
-                                LoadingProvoked = !holster
+                                LoadingProvoked = !holster, Performed = ReloadHandling.From(reload)
                             };
                             return Step.Postponed;
                         }

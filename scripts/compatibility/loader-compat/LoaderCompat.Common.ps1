@@ -249,6 +249,42 @@ function Get-LcTreeManifest([string]$Directory) {
     return , $result
 }
 
+# Validates a session's staging names before anything is copied or created. Each owner mod (an entry "Name" or
+# "Name@Folder") must be a named immediate child of the pristine Mods directory, and every destination (each owner folder,
+# the product folder and the harness folder) a distinct immediate child of the preparation directory: plain names only
+# (letters, digits, '_', '-', '.'), never '.'/'..', a trailing dot, a reserved device name, or a name that collides with
+# another destination after normalization (case-insensitive). Returns the owner entries as Name/Folder pairs.
+function Resolve-LcStagingNames($Paths, [string[]]$OwnerMods, [string]$ProductFolder) {
+    $reserved = '^(?i)(CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])(\..*)?$'
+    $plain = { param([string]$Value) $Value -cmatch '^[A-Za-z0-9_.-]+$' -and $Value -notmatch '^\.+$' -and $Value -notmatch '\.$' -and $Value -notmatch $reserved }
+    if (-not (& $plain $ProductFolder)) { throw "Invalid staging name for the product folder: $ProductFolder" }
+    $pristineMods = [IO.Path]::GetFullPath((Join-Path $Paths.Pristine 'Mods')).TrimEnd('\')
+    $probe = [IO.Path]::GetFullPath((Join-Path ([IO.Path]::GetTempPath()) 'kmg-lc-staging-names')).TrimEnd('\')
+    $destinations = @{}
+    foreach ($fixed in @('KmgLoaderCompatHarness', $ProductFolder)) {
+        if ($destinations.ContainsKey($fixed)) { throw "Invalid staging names: the destination $fixed is used twice." }
+        $destinations[$fixed] = $true
+    }
+    $entries = @()
+    foreach ($entry in @($OwnerMods | Where-Object { $_ })) {
+        $parts = $entry -split '@', 2
+        $name = $parts[0]
+        $folder = if ($parts.Count -gt 1) { $parts[1] } else { $name }
+        if ($name -eq 'KingmakerGunslinger') { throw 'The product comes from the candidate ZIP, never the owner set.' }
+        if (-not (& $plain $name)) { throw "Invalid staging name for an owner mod: $name" }
+        if (-not (& $plain $folder) -or $folder -eq 'KingmakerGunslinger') { throw "Invalid staging folder for owner mod $name`: $folder" }
+        $source = [IO.Path]::GetFullPath((Join-Path $pristineMods $name))
+        if ((Split-Path -Parent $source) -ne $pristineMods) { throw "Invalid staging name for an owner mod (not an immediate child of the pristine Mods): $name" }
+        $destination = [IO.Path]::GetFullPath((Join-Path $probe $folder))
+        if ((Split-Path -Parent $destination) -ne $probe) { throw "Invalid staging folder for owner mod $name (not an immediate child): $folder" }
+        if ($destinations.ContainsKey($folder)) { throw "Invalid staging names: the destination $folder is used twice." }
+        $destinations[$folder] = $true
+        if (-not (Test-Path -LiteralPath $source -PathType Container)) { throw "Mod not found in the pristine set: $name" }
+        $entries += [pscustomobject]@{ Name = $name; Folder = $folder }
+    }
+    return , $entries
+}
+
 # Stages the copy's Mods: the owner set from the pristine copy, the admitted product tree and the harness. The complete
 # replacement is prepared and verified beside Mods (every product file, Info.json and the non-DLL files included, must be
 # the admitted archive's), then swapped in; any failure before the swap leaves the previous Mods untouched, and a failed
@@ -256,19 +292,10 @@ function Get-LcTreeManifest([string]$Directory) {
 # scope, so a cleanup failure restores the previous Mods.
 function Set-LcGameCopyMods($Paths, [string[]]$OwnerMods, $Admitted, [string]$HarnessDir,
     [scriptblock]$VerifyMods, [string]$ProductFolder = 'KingmakerGunslinger') {
-    # The product folder name only changes where the admitted tree is placed (the mod manager loads mods in folder order
-    # unless a mod declares an order); every product file is still the admitted archive's.
-    if ($ProductFolder -notmatch '^[A-Za-z0-9_.-]+$' -or $ProductFolder -eq 'KmgLoaderCompatHarness') { throw "Invalid product staging folder: $ProductFolder" }
-    # The owner set is checked before anything is prepared: the product never comes from it, and every named mod exists.
-    # An entry "Name@Folder" stages the owner mod Name under the folder Folder (its files unchanged): the mod manager loads
-    # mods in folder order unless a mod declares an order, so this controls the load order a session observes.
-    foreach ($entry in @($OwnerMods | Where-Object { $_ })) {
-        $name = ($entry -split '@', 2)[0]
-        $folder = if ($entry -match '@') { ($entry -split '@', 2)[1] } else { $name }
-        if ($name -eq 'KingmakerGunslinger') { throw 'The product comes from the candidate ZIP, never the owner set.' }
-        if ($folder -in @('KingmakerGunslinger', 'KmgLoaderCompatHarness', $ProductFolder) -or $folder -notmatch '^[A-Za-z0-9_.-]+$') { throw "Invalid staging folder for owner mod $name`: $folder" }
-        if (-not (Test-Path -LiteralPath (Join-Path $Paths.Pristine "Mods\$name"))) { throw "Mod not found in the pristine set: $name" }
-    }
+    # The product folder name only changes where the admitted tree is placed, and an owner entry "Name@Folder" stages that
+    # owner mod under Folder (its files unchanged): the mod manager loads mods in folder order unless a mod declares an
+    # order, so these control the load order a session observes. Every name is validated before anything is copied.
+    $ownerEntries = Resolve-LcStagingNames $Paths $OwnerMods $ProductFolder
     $staged = [ordered]@{}
     $copyCleanupAttempted = $false
     try {
@@ -284,9 +311,9 @@ function Set-LcGameCopyMods($Paths, [string[]]$OwnerMods, $Admitted, [string]$Ha
         $preparing = Join-Path $modsParent ('Mods.kmg-staging-' + [Guid]::NewGuid().ToString('N'))
         New-Item -ItemType Directory -Path $preparing | Out-Null
         try {
-            foreach ($entry in @($OwnerMods | Where-Object { $_ })) {
-                $name = ($entry -split '@', 2)[0]
-                $folder = if ($entry -match '@') { ($entry -split '@', 2)[1] } else { $name }
+            foreach ($ownerEntry in $ownerEntries) {
+                $name = $ownerEntry.Name
+                $folder = $ownerEntry.Folder
                 $source = Join-Path $Paths.Pristine "Mods\$name"
                 Copy-Item -LiteralPath $source -Destination (Join-Path $preparing $folder) -Recurse
                 $info = Get-Content -LiteralPath (Join-Path $source 'Info.json') -Raw | ConvertFrom-Json

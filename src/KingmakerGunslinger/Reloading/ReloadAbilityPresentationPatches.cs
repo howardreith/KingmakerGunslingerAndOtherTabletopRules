@@ -35,6 +35,17 @@ namespace KingmakerGunslinger.Reloading
             if (ability == null || ability.Caster == null ||
                 !ReferenceEquals(ability.Blueprint,
                     BlueprintBootstrap.ReloadTestMusketAbility)) return false;
+            // A queued command answers with the price it was ordered at (its bound plan), whatever is selected now; the
+            // action-bar slot (no binding) shows the current evaluation.
+            EffectiveReloadAction boundAction;
+            if (ReloadQueuedPlanBinding.TryBoundAction(ability, out boundAction))
+            {
+                Kingmaker.Items.ItemEntityWeapon bound = ReloadQueuedPlanBinding.BoundItem(ability);
+                availability = bound == null ? null : ReloadTestMusketRuntime.EvaluateItem(ability.Caster, bound,
+                    BlueprintBootstrap.BasicAmmunition.BlackPowder, BlueprintBootstrap.BasicAmmunition.LeadBall);
+                action = boundAction;
+                return action != EffectiveReloadAction.Unknown;
+            }
             availability = ReloadTestMusketRuntime.Evaluate(ability.Caster,
                 BlueprintBootstrap.ProductionFirearms.Musket.Item,
                 BlueprintBootstrap.BasicAmmunition.BlackPowder,
@@ -91,6 +102,16 @@ namespace KingmakerGunslinger.Reloading
 
         internal static void Forget(AbilityData ability)
         { if (ability != null) Bindings.Remove(ability); }
+
+        /// <summary>The action price this queued reload command was ordered at, when it has a binding.</summary>
+        internal static bool TryBoundAction(AbilityData ability, out EffectiveReloadAction action)
+        {
+            Binding binding;
+            action = EffectiveReloadAction.Unknown;
+            if (ability == null || !Bindings.TryGetValue(ability, out binding)) return false;
+            action = binding.Action;
+            return true;
+        }
 
         /// <summary>The exact pistol this queued reload command was ordered for, or null when it has none bound.</summary>
         internal static Kingmaker.Items.ItemEntityWeapon BoundItem(AbilityData ability)

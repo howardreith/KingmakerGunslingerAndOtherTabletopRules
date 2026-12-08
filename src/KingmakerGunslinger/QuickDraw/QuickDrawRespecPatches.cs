@@ -53,8 +53,24 @@ namespace KingmakerGunslinger.QuickDraw
             Scope scope = _scope;
             if (scope == null || fact == null || !ReferenceEquals(fact, scope.Provider)) return false;
             if (scope.Frame != UnityEngine.Time.frameCount) { _scope = null; return false; }
-            return target != null && !ReferenceEquals(target, scope.Old) && target.Unit != null &&
-                string.Equals(target.Unit.UniqueId, scope.UniqueId, StringComparison.Ordinal);
+            if (target == null || ReferenceEquals(target, scope.Old) || target.Unit == null ||
+                !string.Equals(target.Unit.UniqueId, scope.UniqueId, StringComparison.Ordinal)) return false;
+            // Only the respec's own carry-over: the native respec must still be running on this call stack. An exception
+            // that unwound it ends the scope, so a later grant, even to the replacement unit in the same frame, is kept.
+            if (!InsideRespec()) { _scope = null; return false; }
+            return true;
+        }
+
+        private static bool InsideRespec()
+        {
+            var trace = new System.Diagnostics.StackTrace(false);
+            for (int i = 0; i < trace.FrameCount; i++)
+            {
+                System.Reflection.MethodBase method = trace.GetFrame(i).GetMethod();
+                if (method != null && method.Name != null && method.Name.IndexOf("RespecCompanion", StringComparison.Ordinal) >= 0)
+                    return true;
+            }
+            return false;
         }
 
         internal static bool HoldsGrantedProvider(UnitEntityData unit)

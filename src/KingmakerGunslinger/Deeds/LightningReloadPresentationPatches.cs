@@ -79,6 +79,13 @@ namespace KingmakerGunslinger.Deeds
             availability = LightningReloadRuntime.Evaluate(
                 ability.Caster, KingmakerGunslinger.Actions.DualPistolActionBinding.BoundTo(ability),
                 logic.BlackPowder, logic.LeadBall, logic.UsedMarker, false);
+            // A queued command answers with the price it was ordered at; delivery refuses it if that price changed.
+            Price price;
+            if (Prices.TryGetValue(ability, out price))
+            {
+                action = price.Action;
+                return action != LightningReloadAction.Unknown;
+            }
             if (!availability.Decision.IsAvailable) return false;
             action = availability.Decision.Action;
             return action != LightningReloadAction.Unknown;

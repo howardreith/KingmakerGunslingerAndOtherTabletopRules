@@ -1011,11 +1011,13 @@ namespace KmgLoaderCompatHarness
         private static bool _respecInterrupt;
         private static Action _respecDuring;
         private static HarmonyInstance _respecHarmony;
+        private static UnitEntityData _respecReplacement;
 
-        private static void R7CreateUnitVacuumPostfix()
+        private static void R7CreateUnitVacuumPostfix(UnitEntityData __result)
         {
             if (!_respecInterrupt) return;
             _respecInterrupt = false;
+            _respecReplacement = __result;
             Action during = _respecDuring;
             _respecDuring = null;
             if (during != null) during();
@@ -1059,6 +1061,27 @@ namespace KmgLoaderCompatHarness
                 interrupted["duringGrantHolds"] = during.Descriptor.HasFact(provider);
                 interrupted["sameFrameGrantAdded"] = sameFrame.Descriptor.AddFact(provider) != null;
                 interrupted["sameFrameGrantHolds"] = sameFrame.Descriptor.HasFact(provider);
+                // The replacement unit the failed rebuild created (it carries the respecced unit's identity): granted the
+                // provider fact after unwinding, in the same frame.
+                UnitEntityData replacement = _respecReplacement;
+                _respecReplacement = null;
+                var replacementRow = new JObject(); interrupted["replacement"] = replacementRow;
+                replacementRow["created"] = replacement != null;
+                if (replacement != null)
+                {
+                    replacementRow["sameUniqueIdAsMigrated"] = replacement.UniqueId == main.UniqueId;
+                    replacementRow["distinctDescriptor"] = !ReferenceEquals(replacement.Descriptor, main.Descriptor);
+                    replacementRow["frameOfGrant"] = Time.frameCount;
+                    replacementRow["grantAdded"] = replacement.Descriptor.AddFact(provider) != null;
+                    replacementRow["holdsProvider"] = replacement.Descriptor.HasFact(provider);
+                    var aldori = ResourcesLibrary.GetBlueprints<BlueprintFeature>()
+                        .FirstOrDefault(f => f != null && f.name == "AldoriSwordLordQuickDrawDuelingMasteryFeature");
+                    var prerequisite = aldori == null ? null : aldori.GetComponents<Kingmaker.Blueprints.Classes.Prerequisites.PrerequisiteFeature>()
+                        .FirstOrDefault(x => x.Feature == provider);
+                    replacementRow["providerPrerequisitePasses"] = prerequisite != null && prerequisite.Check(null, replacement.Descriptor, null);
+                    replacementRow["effectiveQuickDraw"] = (bool)Product("KingmakerGunslinger.QuickDraw.QuickDrawRuntime")
+                        .GetMethod("HasQuickDraw", Any).Invoke(null, new object[] { replacement.Descriptor });
+                }
                 game.IsPaused = paused;
                 yield return null;
                 yield return null;

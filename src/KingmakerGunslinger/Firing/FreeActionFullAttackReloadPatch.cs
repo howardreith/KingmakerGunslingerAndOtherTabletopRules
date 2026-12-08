@@ -210,7 +210,9 @@ namespace KingmakerGunslinger.Firing
                     {
                         // The holster's reactions ended: the loading step provokes only if the reload is still legal.
                         Assessment again = Assess(command);
-                        if (!ProvokesNow(command, again) || !ReferenceEquals(again.Firearm.Weapon, waiting.Weapon))
+                        if (!ProvokesNow(command, again) || !ReferenceEquals(again.Firearm.Weapon, waiting.Weapon) ||
+                            (again.Availability != null && ReloadHandling.Changed(waiting.Performed,
+                                again.Availability.HandDecision, again.Availability.OtherHandItem)))
                         {
                             Waits.Remove(command);
                             return End(ref result, "full-attack.reload-no-longer-legal", "step=loading");
@@ -229,7 +231,7 @@ namespace KingmakerGunslinger.Firing
                     if (final == null || final.Decision != FullAttackReloadDecision.Reload || final.Availability == null ||
                         !final.Availability.IsAvailable || !ReferenceEquals(final.Firearm.Weapon, waiting.Weapon))
                         return End(ref result, "full-attack.reload-no-longer-legal", "step=commit");
-                    return Commit(command, final, "resolved", ref result);
+                    return Commit(command, final, "resolved", ref result, waiting.Performed);
                 }
 
                 // Only a supported early pistol's reload provokes, and only while the actor is engaged.
@@ -252,6 +254,7 @@ namespace KingmakerGunslinger.Firing
                 Waits.Add(command, new Waiting
                 {
                     Ticket = ticket, Weapon = assessment.Firearm.Weapon, LoadingProvoked = !holster,
+                    Performed = ReloadHandling.From(assessment.Availability),
                     Guard = Now() + DualFirearmAttackRuntime.ReactionWaitSeconds
                 });
                 Log("full-attack.reload-awaiting-reactions", "weapon=" + assessment.Firearm.Firearm.ItemDisplayName +
@@ -271,11 +274,12 @@ namespace KingmakerGunslinger.Firing
             }
         }
 
-        private static bool Commit(UnitAttack command, Assessment assessment, string reactions, ref bool result)
+        private static bool Commit(UnitAttack command, Assessment assessment, string reactions, ref bool result,
+            ReloadHandling performed = null)
         {
             FirearmReloadResult reload = ReloadTestMusketRuntime.Commit(command.Executor.Descriptor,
                 BlueprintBootstrap.BasicAmmunition.BlackPowder, BlueprintBootstrap.BasicAmmunition.LeadBall,
-                assessment.Availability);
+                assessment.Availability, performed ?? ReloadHandling.From(assessment.Availability));
             if (!reload.Succeeded)
                 return End(ref result, "full-attack.reload-unavailable", "result=" + reload);
             Interlocked.Increment(ref _succeeded);
