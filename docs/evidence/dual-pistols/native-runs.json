@@ -152223,6 +152223,2128 @@
      }
     }
    }
+  },
+  "20261208T081315Z-owner-0.33.0-dual-pistols-r6-kmg": {
+   "sessionSummarySha256": "f01d3ebb03830f35971438ef15e452d6e64cd2fc5a04e467d5a5e7c722cb5408",
+   "status": "PASS",
+   "loaderProfile": "owner-0.33.0",
+   "candidatePackage": "KingmakerGunslinger-0.0.204-development-dual-pistols-s5p-d00ed4dd288f.zip",
+   "candidatePackageSha256": "59aa90dc5395ed2422945da7f2cb60c79cdc5787c1ade5ffd6bc240156b7e9aa",
+   "candidateDllSha256": "8cbb5b9eda85146e9f43b4faefd0fcb089380ef5c724075e855d4b3a247f300d",
+   "producerCommit": "d00ed4dd288f56e2f11de674bf6cec4d2220802a",
+   "ownerSavesUnchanged": true,
+   "ownerInstallUnchanged": true,
+   "transactionSucceeded": true,
+   "launches": {
+    "01-dual-pistols-r6-kmg": {
+     "harnessResultSha256": "28147d9629c1ef4902c73ac5fabd297b30e64f51eed0e30f371c930e39f01af5",
+     "steps": [
+      {
+       "status": "Done",
+       "failure": null
+      }
+     ],
+     "observations": {
+      "kmgDeedLifecycle_dual-pistols-r6-defects": {
+       "screenshots": [],
+       "script": "dualPistolDefects6",
+       "gameMode": "Default",
+       "defects6": {
+        "holsteredReplaced-replaced": {
+         "fixture": "a level-1 Gunslinger with an empty early pistol A in the main hand and a loaded early pistol B in the off hand, Rapid Reload (pistol), Quick Draw, Gun Twirling and grit, paper mode on (a Free paper reload of A, B put away by the free holster), beside an adjacent Combat Reflexes foe. The holster's reaction resolves; the loading step's reaction is then held by an induced dispatch delay (harness prefix on the product's reaction-dispatch tick). While it is held, B is replaced in the off hand by an identical loaded pistol C. Then the reaction is released.",
+         "foeBefore": {
+          "remaining": 5,
+          "perRound": 5,
+          "cooldown": 0.0,
+          "generation": 1
+         },
+         "constructedCommandType": "Free",
+         "loadingReactionHeld": false,
+         "reactionsAfterHolster": 0,
+         "entriesWhenHeld": [
+          {
+           "foe": "-unit name not set-",
+           "target": "-unit name not set-",
+           "action": "Holster",
+           "generation": 1,
+           "outcome": "Pending",
+           "dispatched": true
+          }
+         ],
+         "offHandWhenReleased": "B (holstered)",
+         "result": {
+          "commandResult": "Success",
+          "commandFinished": true,
+          "deliveryEnded": true
+         },
+         "reactionsOnActor": 2,
+         "foeAfter": {
+          "remaining": 3,
+          "perRound": 5,
+          "cooldown": 4.27,
+          "generation": 1
+         },
+         "a": {
+          "loadedRounds": 1,
+          "condition": "Normal"
+         },
+         "b": {
+          "loadedRounds": 1,
+          "condition": "Normal"
+         },
+         "c": "no state: The exact firearm item has no existing firearm-state entry.",
+         "ammunitionAfter": {
+          "blackPowder": 4,
+          "leadBalls": 4,
+          "paperCartridges": 3
+         },
+         "productLog": []
+        },
+        "holsteredReplaced-control": {
+         "fixture": "a level-1 Gunslinger with an empty early pistol A in the main hand and a loaded early pistol B in the off hand, Rapid Reload (pistol), Quick Draw, Gun Twirling and grit, paper mode on (a Free paper reload of A, B put away by the free holster), beside an adjacent Combat Reflexes foe. The holster's reaction resolves; the loading step's reaction is then held by an induced dispatch delay (harness prefix on the product's reaction-dispatch tick). Nothing changes while it is held (control). Then the reaction is released.",
+         "foeBefore": {
+          "remaining": 5,
+          "perRound": 5,
+          "cooldown": 0.0,
+          "generation": 1
+         },
+         "constructedCommandType": "Free",
+         "loadingReactionHeld": false,
+         "reactionsAfterHolster": 0,
+         "entriesWhenHeld": [
+          {
+           "foe": "-unit name not set-",
+           "target": "-unit name not set-",
+           "action": "Holster",
+           "generation": 1,
+           "outcome": "Pending",
+           "dispatched": true
+          }
+         ],
+         "offHandWhenReleased": "B (holstered)",
+         "result": {
+          "commandResult": "Success",
+          "commandFinished": true,
+          "deliveryEnded": true
+         },
+         "reactionsOnActor": 2,
+         "foeAfter": {
+          "remaining": 3,
+          "perRound": 5,
+          "cooldown": 4.28,
+          "generation": 1
+         },
+         "a": {
+          "loadedRounds": 1,
+          "condition": "Normal"
+         },
+         "b": {
+          "loadedRounds": 1,
+          "condition": "Normal"
+         },
+         "c": null,
+         "ammunitionAfter": {
+          "blackPowder": 4,
+          "leadBalls": 4,
+          "paperCartridges": 3
+         },
+         "productLog": []
+        },
+        "deadShotSolePistol": {
+         "fixture": "Gunslinger 19 in real-time combat holding one loaded early pistol (off hand empty); Dead Shot is ordered against a target; a second loaded early pistol is then drawn into the off hand and Use Off-Hand Pistol is switched on before the order acts; the ordinary cooldown applies (no bypass)",
+         "granted": true,
+         "boundPistol": "primary",
+         "toggleGrantedAfterDraw": true,
+         "toggleOnWhenActing": true,
+         "commandType": "Standard",
+         "abilityActionType": "Standard",
+         "gritBefore": 5,
+         "before": {
+          "primary": {
+           "blueprint": "KMG_EarlyPistol_Item",
+           "loadedRounds": 1,
+           "loadedAmmunition": "kmg.debug.lead-ball",
+           "condition": "Normal"
+          },
+          "secondary": {
+           "blueprint": "KMG_EarlyPistol_Item",
+           "loadedRounds": 1,
+           "loadedAmmunition": "kmg.debug.lead-ball",
+           "condition": "Normal"
+          }
+         },
+         "cooldownsBefore": {
+          "standard": 0.0,
+          "move": 0.0,
+          "swift": 0.0
+         },
+         "cooldownsAfter": {
+          "standard": 5.17,
+          "move": 2.17,
+          "swift": 0.0
+         },
+         "result": {
+          "commandResult": "Success",
+          "commandFinished": true,
+          "deliveryEnded": true
+         },
+         "acted": true,
+         "attackRolls": [
+          {
+           "weapon": "primary",
+           "result": "Hit"
+          },
+          {
+           "weapon": "primary",
+           "result": "Hit"
+          },
+          {
+           "weapon": "primary",
+           "result": "Hit"
+          },
+          {
+           "weapon": "primary",
+           "result": "Hit"
+          },
+          {
+           "weapon": "primary",
+           "result": "Hit"
+          }
+         ],
+         "gritAfter": 4,
+         "after": {
+          "primary": {
+           "blueprint": "KMG_EarlyPistol_Item",
+           "loadedRounds": 0,
+           "loadedAmmunition": null,
+           "condition": "Normal"
+          },
+          "secondary": {
+           "blueprint": "KMG_EarlyPistol_Item",
+           "loadedRounds": 1,
+           "loadedAmmunition": "kmg.debug.lead-ball",
+           "condition": "Normal"
+          }
+         },
+         "productLog": []
+        },
+        "reloadPrice": {
+         "fixture": "a level-1 Gunslinger in real-time combat (a disposable hostile at range, no foe engaging) with an empty early pistol in the main hand and a loaded one in the off hand, Gun Twirling and Quick Draw, paper mode on and no Rapid Reload (a Move reload of the main pistol); Reload Firearm is ordered with the main hand selected, then Use Off-Hand Pistol is switched on (the loaded off hand) before it acts; the command's type, its ability's ActionType, RuntimeActionType and RequireFullRoundAction, and the action slot's, are recorded; the ordinary cooldown applies",
+         "atOrder": {
+          "commandType": "Move",
+          "command": {
+           "actionType": "Move",
+           "runtimeActionType": "Move",
+           "requireFullRound": false,
+           "available": true
+          }
+         },
+         "afterLoadedOffHandSelected": {
+          "commandType": "Move",
+          "command": {
+           "actionType": "Move",
+           "runtimeActionType": "Move",
+           "requireFullRound": false,
+           "available": true
+          },
+          "slot": {
+           "actionType": "Free",
+           "runtimeActionType": "Free",
+           "requireFullRound": false,
+           "available": false
+          }
+         },
+         "cooldownsBefore": {
+          "standard": 0.0,
+          "move": 0.0,
+          "swift": 0.0
+         },
+         "result": {
+          "commandResult": "Success",
+          "commandFinished": true,
+          "deliveryEnded": true
+         },
+         "chargedMaxCooldowns": {
+          "move": 2.4,
+          "standard": 0.0
+         },
+         "after": {
+          "primary": {
+           "blueprint": "KMG_EarlyPistol_Item",
+           "loadedRounds": 1,
+           "loadedAmmunition": "kmg.ammunition.paper-cartridge",
+           "condition": "Normal"
+          },
+          "secondary": {
+           "blueprint": "KMG_EarlyPistol_Item",
+           "loadedRounds": 1,
+           "loadedAmmunition": "kmg.debug.lead-ball",
+           "condition": "Normal"
+          }
+         },
+         "ammunitionAfter": {
+          "blackPowder": 4,
+          "leadBalls": 4,
+          "paperCartridges": 3
+         }
+        },
+        "deadShotStale-replaced": {
+         "fixture": "Gunslinger 19 in real-time combat with two loaded early pistols; Dead Shot is ordered with the off hand selected; the off-hand pistol is then replaced by an identical loaded pistol before the order acts; the ordinary cooldown applies (no bypass). Afterwards the next ordinary action, a single attack, is ordered and its start time recorded.",
+         "boundPistol": "secondary",
+         "gritBefore": 5,
+         "cooldownsBefore": {
+          "standard": 0.0,
+          "move": 0.0,
+          "swift": 0.0
+         },
+         "started": true,
+         "acted": false,
+         "result": {
+          "commandResult": "Interrupt",
+          "commandFinished": true,
+          "deliveryEnded": false
+         },
+         "chargedMaxCooldowns": {
+          "move": 3.0,
+          "standard": 0.0
+         },
+         "cooldownsAfter": {
+          "standard": 0.0,
+          "move": 2.97,
+          "swift": 0.0
+         },
+         "attackRolls": 0,
+         "gritAfter": 5,
+         "after": {
+          "mainHand": "original-primary",
+          "offHand": "replacement",
+          "originalPrimary": {
+           "loadedRounds": 1,
+           "condition": "Normal"
+          },
+          "originalSecondary": {
+           "loadedRounds": 1,
+           "condition": "Normal"
+          },
+          "replacement": {
+           "loadedRounds": 1,
+           "condition": "Normal"
+          }
+         },
+         "nextActionStartedAfterSeconds": 0.4,
+         "nextActionResult": "Success",
+         "nextActionRolls": 1,
+         "productLog": []
+        },
+        "deadShotStale-control": {
+         "fixture": "Gunslinger 19 in real-time combat with two loaded early pistols; Dead Shot is ordered with the off hand selected; nothing changes (control); the ordinary cooldown applies (no bypass). Afterwards the next ordinary action, a single attack, is ordered and its start time recorded.",
+         "boundPistol": "secondary",
+         "gritBefore": 5,
+         "cooldownsBefore": {
+          "standard": 0.0,
+          "move": 0.0,
+          "swift": 0.0
+         },
+         "started": true,
+         "acted": true,
+         "result": {
+          "commandResult": "Success",
+          "commandFinished": true,
+          "deliveryEnded": true
+         },
+         "chargedMaxCooldowns": {
+          "move": 0.0,
+          "standard": 5.53
+         },
+         "cooldownsAfter": {
+          "standard": 5.17,
+          "move": 0.0,
+          "swift": 0.0
+         },
+         "attackRolls": 5,
+         "gritAfter": 4,
+         "after": {
+          "mainHand": "original-primary",
+          "offHand": "original-secondary",
+          "originalPrimary": {
+           "loadedRounds": 1,
+           "condition": "Normal"
+          },
+          "originalSecondary": {
+           "loadedRounds": 0,
+           "condition": "Normal"
+          },
+          "replacement": null
+         },
+         "nextActionStartedAfterSeconds": 5.2,
+         "nextActionResult": "Success",
+         "nextActionRolls": 1,
+         "productLog": []
+        },
+        "revolverReload-second-drawn": {
+         "fixture": "a level-1 Gunslinger out of combat with one empty Advanced Revolver in the main hand and a free off hand, Quick Draw, Gun Twirling and grit, loose ammunition (paper mode off); Reload Firearm is ordered, then a second Advanced Revolver is inserted into the off hand before the order acts",
+         "found": true,
+         "commandAvailableAtOrder": true,
+         "secondRevolverInserted": true,
+         "commandAvailableWhenActing": false,
+         "result": {
+          "commandResult": "Fail",
+          "commandFinished": true,
+          "deliveryEnded": false
+         },
+         "first": {
+          "loadedRounds": 0,
+          "condition": "Normal"
+         },
+         "second": {
+          "loadedRounds": 0,
+          "condition": "Normal"
+         },
+         "ammunitionAfter": {
+          "blackPowder": 12,
+          "leadBalls": 12,
+          "paperCartridges": 0
+         },
+         "productLog": []
+        },
+        "revolverReload-control": {
+         "fixture": "a level-1 Gunslinger out of combat with one empty Advanced Revolver in the main hand and a free off hand, Quick Draw, Gun Twirling and grit, loose ammunition (paper mode off); Reload Firearm is ordered (control: nothing changes)",
+         "found": true,
+         "commandAvailableAtOrder": true,
+         "commandAvailableWhenActing": true,
+         "result": {
+          "commandResult": "Success",
+          "commandFinished": true,
+          "deliveryEnded": true
+         },
+         "first": {
+          "loadedRounds": 0,
+          "condition": "Normal"
+         },
+         "second": null,
+         "ammunitionAfter": {
+          "blackPowder": 12,
+          "leadBalls": 12,
+          "paperCartridges": 0
+         },
+         "productLog": []
+        }
+       },
+       "silencedUnits": 25,
+       "buffEvents": [],
+       "attackRollsOnWatchedUnits": [
+        {
+         "gameSeconds": 43233.95,
+         "initiator": "KmgLoaderCompat_Hostile_2",
+         "target": "KmgLoaderCompat_R8HolsterReplaced_1",
+         "targetArmorClass": 14,
+         "targetFlatFooted": false,
+         "hit": true
+        },
+        {
+         "gameSeconds": 43234.01,
+         "initiator": "KmgLoaderCompat_Hostile_2",
+         "target": "KmgLoaderCompat_R8HolsterReplaced_1",
+         "targetArmorClass": 14,
+         "targetFlatFooted": false,
+         "hit": true
+        },
+        {
+         "gameSeconds": 43241.42,
+         "initiator": "KmgLoaderCompat_Hostile_4",
+         "target": "KmgLoaderCompat_R8HolsterReplaced_3",
+         "targetArmorClass": 14,
+         "targetFlatFooted": false,
+         "hit": true
+        },
+        {
+         "gameSeconds": 43241.48,
+         "initiator": "KmgLoaderCompat_Hostile_4",
+         "target": "KmgLoaderCompat_R8HolsterReplaced_3",
+         "targetArmorClass": 14,
+         "targetFlatFooted": false,
+         "hit": true
+        },
+        {
+         "gameSeconds": 43244.05,
+         "initiator": "KmgLoaderCompat_R8DeadShotSole_5",
+         "target": "KmgLoaderCompat_Hostile_6",
+         "targetArmorClass": 10,
+         "targetFlatFooted": true,
+         "hit": true
+        },
+        {
+         "gameSeconds": 43244.05,
+         "initiator": "KmgLoaderCompat_R8DeadShotSole_5",
+         "target": "KmgLoaderCompat_Hostile_6",
+         "targetArmorClass": 10,
+         "targetFlatFooted": true,
+         "hit": true
+        },
+        {
+         "gameSeconds": 43244.05,
+         "initiator": "KmgLoaderCompat_R8DeadShotSole_5",
+         "target": "KmgLoaderCompat_Hostile_6",
+         "targetArmorClass": 10,
+         "targetFlatFooted": true,
+         "hit": true
+        },
+        {
+         "gameSeconds": 43244.05,
+         "initiator": "KmgLoaderCompat_R8DeadShotSole_5",
+         "target": "KmgLoaderCompat_Hostile_6",
+         "targetArmorClass": 10,
+         "targetFlatFooted": true,
+         "hit": true
+        },
+        {
+         "gameSeconds": 43244.05,
+         "initiator": "KmgLoaderCompat_R8DeadShotSole_5",
+         "target": "KmgLoaderCompat_Hostile_6",
+         "targetArmorClass": 0,
+         "targetFlatFooted": false,
+         "hit": true
+        },
+        {
+         "gameSeconds": 43249.26,
+         "initiator": "KmgLoaderCompat_R8DeadShotStale_9",
+         "target": "KmgLoaderCompat_Hostile_10",
+         "targetArmorClass": 10,
+         "targetFlatFooted": true,
+         "hit": true
+        },
+        {
+         "gameSeconds": 43251.58,
+         "initiator": "KmgLoaderCompat_R8DeadShotStale_11",
+         "target": "KmgLoaderCompat_Hostile_12",
+         "targetArmorClass": 10,
+         "targetFlatFooted": true,
+         "hit": true
+        },
+        {
+         "gameSeconds": 43251.58,
+         "initiator": "KmgLoaderCompat_R8DeadShotStale_11",
+         "target": "KmgLoaderCompat_Hostile_12",
+         "targetArmorClass": 10,
+         "targetFlatFooted": true,
+         "hit": true
+        },
+        {
+         "gameSeconds": 43251.58,
+         "initiator": "KmgLoaderCompat_R8DeadShotStale_11",
+         "target": "KmgLoaderCompat_Hostile_12",
+         "targetArmorClass": 10,
+         "targetFlatFooted": true,
+         "hit": true
+        },
+        {
+         "gameSeconds": 43251.58,
+         "initiator": "KmgLoaderCompat_R8DeadShotStale_11",
+         "target": "KmgLoaderCompat_Hostile_12",
+         "targetArmorClass": 10,
+         "targetFlatFooted": true,
+         "hit": true
+        },
+        {
+         "gameSeconds": 43251.58,
+         "initiator": "KmgLoaderCompat_R8DeadShotStale_11",
+         "target": "KmgLoaderCompat_Hostile_12",
+         "targetArmorClass": 0,
+         "targetFlatFooted": false,
+         "hit": true
+        },
+        {
+         "gameSeconds": 43257.78,
+         "initiator": "KmgLoaderCompat_R8DeadShotStale_11",
+         "target": "KmgLoaderCompat_Hostile_12",
+         "targetArmorClass": 10,
+         "targetFlatFooted": false,
+         "hit": true
+        }
+       ],
+       "attackRollsByShooters": [
+        {
+         "sequence": 5,
+         "gameSeconds": 43244.05,
+         "initiator": "KmgLoaderCompat_R8DeadShotSole_5",
+         "target": "KmgLoaderCompat_Hostile_6",
+         "weapon": "KMG_EarlyPistol_Item",
+         "natural": 9,
+         "result": "Hit",
+         "hit": true,
+         "criticalConfirmed": false,
+         "completedWithoutMisfire": false,
+         "distanceFeet": 16.99,
+         "selectedArmorClass": 10,
+         "attackBonusPenalty": 0,
+         "productArmorClassMessage": "Firearm: Touch AC (17 ft.)."
+        },
+        {
+         "sequence": 6,
+         "gameSeconds": 43244.05,
+         "initiator": "KmgLoaderCompat_R8DeadShotSole_5",
+         "target": "KmgLoaderCompat_Hostile_6",
+         "weapon": "KMG_EarlyPistol_Item",
+         "natural": 7,
+         "result": "Hit",
+         "hit": true,
+         "criticalConfirmed": false,
+         "completedWithoutMisfire": false,
+         "distanceFeet": 16.99,
+         "selectedArmorClass": 10,
+         "attackBonusPenalty": 5,
+         "productArmorClassMessage": "Firearm: Touch AC (17 ft.)."
+        },
+        {
+         "sequence": 7,
+         "gameSeconds": 43244.05,
+         "initiator": "KmgLoaderCompat_R8DeadShotSole_5",
+         "target": "KmgLoaderCompat_Hostile_6",
+         "weapon": "KMG_EarlyPistol_Item",
+         "natural": 7,
+         "result": "Hit",
+         "hit": true,
+         "criticalConfirmed": false,
+         "completedWithoutMisfire": false,
+         "distanceFeet": 16.99,
+         "selectedArmorClass": 10,
+         "attackBonusPenalty": 10,
+         "productArmorClassMessage": "Firearm: Touch AC (17 ft.)."
+        },
+        {
+         "sequence": 8,
+         "gameSeconds": 43244.05,
+         "initiator": "KmgLoaderCompat_R8DeadShotSole_5",
+         "target": "KmgLoaderCompat_Hostile_6",
+         "weapon": "KMG_EarlyPistol_Item",
+         "natural": 12,
+         "result": "Hit",
+         "hit": true,
+         "criticalConfirmed": false,
+         "completedWithoutMisfire": false,
+         "distanceFeet": 16.99,
+         "selectedArmorClass": 10,
+         "attackBonusPenalty": 15,
+         "productArmorClassMessage": "Firearm: Touch AC (17 ft.)."
+        },
+        {
+         "sequence": 9,
+         "gameSeconds": 43244.05,
+         "initiator": "KmgLoaderCompat_R8DeadShotSole_5",
+         "target": "KmgLoaderCompat_Hostile_6",
+         "weapon": "KMG_EarlyPistol_Item",
+         "natural": 0,
+         "result": "Hit",
+         "hit": true,
+         "criticalConfirmed": false,
+         "completedWithoutMisfire": false,
+         "distanceFeet": 16.99,
+         "selectedArmorClass": 0,
+         "attackBonusPenalty": 0,
+         "productArmorClassMessage": null
+        },
+        {
+         "sequence": 11,
+         "gameSeconds": 43249.26,
+         "initiator": "KmgLoaderCompat_R8DeadShotStale_9",
+         "target": "KmgLoaderCompat_Hostile_10",
+         "weapon": "KMG_EarlyPistol_Item",
+         "natural": 9,
+         "result": "Hit",
+         "hit": true,
+         "criticalConfirmed": false,
+         "completedWithoutMisfire": true,
+         "distanceFeet": 16.99,
+         "selectedArmorClass": 10,
+         "attackBonusPenalty": 0,
+         "productArmorClassMessage": "Firearm: Touch AC (17 ft.)."
+        },
+        {
+         "sequence": 13,
+         "gameSeconds": 43251.58,
+         "initiator": "KmgLoaderCompat_R8DeadShotStale_11",
+         "target": "KmgLoaderCompat_Hostile_12",
+         "weapon": "KMG_EarlyPistol_Item",
+         "natural": 19,
+         "result": "Hit",
+         "hit": true,
+         "criticalConfirmed": false,
+         "completedWithoutMisfire": false,
+         "distanceFeet": 16.99,
+         "selectedArmorClass": 10,
+         "attackBonusPenalty": 0,
+         "productArmorClassMessage": "Firearm: Touch AC (17 ft.)."
+        },
+        {
+         "sequence": 14,
+         "gameSeconds": 43251.58,
+         "initiator": "KmgLoaderCompat_R8DeadShotStale_11",
+         "target": "KmgLoaderCompat_Hostile_12",
+         "weapon": "KMG_EarlyPistol_Item",
+         "natural": 19,
+         "result": "Hit",
+         "hit": true,
+         "criticalConfirmed": false,
+         "completedWithoutMisfire": false,
+         "distanceFeet": 16.99,
+         "selectedArmorClass": 10,
+         "attackBonusPenalty": 5,
+         "productArmorClassMessage": "Firearm: Touch AC (17 ft.)."
+        },
+        {
+         "sequence": 15,
+         "gameSeconds": 43251.58,
+         "initiator": "KmgLoaderCompat_R8DeadShotStale_11",
+         "target": "KmgLoaderCompat_Hostile_12",
+         "weapon": "KMG_EarlyPistol_Item",
+         "natural": 12,
+         "result": "Hit",
+         "hit": true,
+         "criticalConfirmed": false,
+         "completedWithoutMisfire": false,
+         "distanceFeet": 16.99,
+         "selectedArmorClass": 10,
+         "attackBonusPenalty": 10,
+         "productArmorClassMessage": "Firearm: Touch AC (17 ft.)."
+        },
+        {
+         "sequence": 16,
+         "gameSeconds": 43251.58,
+         "initiator": "KmgLoaderCompat_R8DeadShotStale_11",
+         "target": "KmgLoaderCompat_Hostile_12",
+         "weapon": "KMG_EarlyPistol_Item",
+         "natural": 2,
+         "result": "Hit",
+         "hit": true,
+         "criticalConfirmed": false,
+         "completedWithoutMisfire": false,
+         "distanceFeet": 16.99,
+         "selectedArmorClass": 10,
+         "attackBonusPenalty": 15,
+         "productArmorClassMessage": "Firearm: Touch AC (17 ft.)."
+        },
+        {
+         "sequence": 17,
+         "gameSeconds": 43251.58,
+         "initiator": "KmgLoaderCompat_R8DeadShotStale_11",
+         "target": "KmgLoaderCompat_Hostile_12",
+         "weapon": "KMG_EarlyPistol_Item",
+         "natural": 0,
+         "result": "Hit",
+         "hit": true,
+         "criticalConfirmed": false,
+         "completedWithoutMisfire": false,
+         "distanceFeet": 16.99,
+         "selectedArmorClass": 0,
+         "attackBonusPenalty": 0,
+         "productArmorClassMessage": null
+        },
+        {
+         "sequence": 19,
+         "gameSeconds": 43257.78,
+         "initiator": "KmgLoaderCompat_R8DeadShotStale_11",
+         "target": "KmgLoaderCompat_Hostile_12",
+         "weapon": "KMG_EarlyPistol_Item",
+         "natural": 20,
+         "result": "CriticalHit",
+         "hit": true,
+         "criticalConfirmed": true,
+         "completedWithoutMisfire": true,
+         "distanceFeet": 16.99,
+         "selectedArmorClass": 10,
+         "attackBonusPenalty": 0,
+         "productArmorClassMessage": "Firearm: Touch AC (17 ft.)."
+        }
+       ],
+       "damageOnWatchedUnits": [
+        {
+         "sequence": 1,
+         "gameSeconds": 43233.95,
+         "kind": "hitPoints",
+         "source": "KmgLoaderCompat_Hostile_2",
+         "target": "KmgLoaderCompat_R8HolsterReplaced_1",
+         "fromShooter": false,
+         "hasAttackRoll": true,
+         "packetKind": "physical",
+         "rolled": 8,
+         "final": 8,
+         "amount": 6,
+         "applied": 6,
+         "targetHitPointsLeft": 505
+        },
+        {
+         "sequence": 2,
+         "gameSeconds": 43234.01,
+         "kind": "hitPoints",
+         "source": "KmgLoaderCompat_Hostile_2",
+         "target": "KmgLoaderCompat_R8HolsterReplaced_1",
+         "fromShooter": false,
+         "hasAttackRoll": true,
+         "packetKind": "physical",
+         "rolled": 2,
+         "final": 2,
+         "amount": 1,
+         "applied": 1,
+         "targetHitPointsLeft": 504
+        },
+        {
+         "sequence": 3,
+         "gameSeconds": 43241.42,
+         "kind": "hitPoints",
+         "source": "KmgLoaderCompat_Hostile_4",
+         "target": "KmgLoaderCompat_R8HolsterReplaced_3",
+         "fromShooter": false,
+         "hasAttackRoll": true,
+         "packetKind": "physical",
+         "rolled": 10,
+         "final": 10,
+         "amount": 8,
+         "applied": 8,
+         "targetHitPointsLeft": 503
+        },
+        {
+         "sequence": 4,
+         "gameSeconds": 43241.48,
+         "kind": "hitPoints",
+         "source": "KmgLoaderCompat_Hostile_4",
+         "target": "KmgLoaderCompat_R8HolsterReplaced_3",
+         "fromShooter": false,
+         "hasAttackRoll": true,
+         "packetKind": "physical",
+         "rolled": 5,
+         "final": 5,
+         "amount": 4,
+         "applied": 4,
+         "targetHitPointsLeft": 499
+        },
+        {
+         "sequence": 10,
+         "gameSeconds": 43244.28,
+         "kind": "hitPoints",
+         "source": "KmgLoaderCompat_R8DeadShotSole_5",
+         "target": "KmgLoaderCompat_Hostile_6",
+         "fromShooter": true,
+         "hasAttackRoll": true,
+         "packetKind": "physical",
+         "rolled": 16,
+         "final": 16,
+         "amount": 16,
+         "applied": 16,
+         "targetHitPointsLeft": 4984
+        },
+        {
+         "sequence": 12,
+         "gameSeconds": 43249.49,
+         "kind": "hitPoints",
+         "source": "KmgLoaderCompat_R8DeadShotStale_9",
+         "target": "KmgLoaderCompat_Hostile_10",
+         "fromShooter": true,
+         "hasAttackRoll": true,
+         "packetKind": "physical",
+         "rolled": 2,
+         "final": 2,
+         "amount": 2,
+         "applied": 2,
+         "targetHitPointsLeft": 4998
+        },
+        {
+         "sequence": 18,
+         "gameSeconds": 43251.82,
+         "kind": "hitPoints",
+         "source": "KmgLoaderCompat_R8DeadShotStale_11",
+         "target": "KmgLoaderCompat_Hostile_12",
+         "fromShooter": true,
+         "hasAttackRoll": true,
+         "packetKind": "physical",
+         "rolled": 23,
+         "final": 23,
+         "amount": 23,
+         "applied": 23,
+         "targetHitPointsLeft": 4977
+        },
+        {
+         "sequence": 20,
+         "gameSeconds": 43258.05,
+         "kind": "hitPoints",
+         "source": "KmgLoaderCompat_R8DeadShotStale_11",
+         "target": "KmgLoaderCompat_Hostile_12",
+         "fromShooter": true,
+         "hasAttackRoll": true,
+         "packetKind": "physical",
+         "rolled": 27,
+         "final": 27,
+         "amount": 27,
+         "applied": 27,
+         "targetHitPointsLeft": 4950
+        }
+       ],
+       "pausesLifted": 9,
+       "findings": [],
+       "endedBecause": "",
+       "turnBasedCombat": false
+      }
+     }
+    }
+   }
+  },
+  "20261208T081522Z-owner-0.33.0-dual-pistols-r5-respec-scope": {
+   "sessionSummarySha256": "e2f85339f8ca055669b0f0b0c18600ddebd43474aa59a88ef6a6c076c8a6ab64",
+   "status": "PASS",
+   "loaderProfile": "owner-0.33.0",
+   "candidatePackage": "KingmakerGunslinger-0.0.204-development-dual-pistols-s5p-d00ed4dd288f.zip",
+   "candidatePackageSha256": "59aa90dc5395ed2422945da7f2cb60c79cdc5787c1ade5ffd6bc240156b7e9aa",
+   "candidateDllSha256": "8cbb5b9eda85146e9f43b4faefd0fcb089380ef5c724075e855d4b3a247f300d",
+   "producerCommit": "d00ed4dd288f56e2f11de674bf6cec4d2220802a",
+   "ownerSavesUnchanged": true,
+   "ownerInstallUnchanged": true,
+   "transactionSucceeded": true,
+   "launches": {
+    "01-dual-pistols-r5-respec-scope": {
+     "harnessResultSha256": "61fddf06cee712539c9949a9aecabc08875ad73a4bbb44d815f73c5e51a5321a",
+     "steps": [
+      {
+       "status": "Done",
+       "failure": null
+      }
+     ],
+     "observations": {
+      "kmgDeedLifecycle_dual-pistols-r5-respec-scope": {
+       "screenshots": [],
+       "script": "dualPistolQuickDrawRespecScope",
+       "gameMode": "Default",
+       "quickDrawRespecScope": {
+        "fixture": "the quick-draw-build-A save in a fresh process with Call of the Wild and Proper Flanking 2 (its main character holds the fallback Quick Draw and the provider fact it grants). A harness postfix on Game.CreateUnitVacuum (called inside the native respec after the product's carry-over scope opens) grants the provider's Quick Draw to another character, then throws, interrupting the respec before its carry-over and before the product's respec postfix. Afterwards the provider fact is granted to a third character in the same frame and to a fourth on a later frame; then the migrated character is rebuilt by an ordinary native respec without Quick Draw.",
+        "providerInstalled": true,
+        "beforeRespec": {
+         "unitId": "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+         "classes": [
+          "FighterClass:1"
+         ],
+         "providerInstalled": true,
+         "mode": "ProviderCanonical",
+         "holdsFallback": true,
+         "holdsProviderFact": true,
+         "quickDrawFacts": [
+          "KMG_QuickDraw_Feat#rank1@True",
+          "QuickDrawFeature#rank1@none"
+         ],
+         "effectiveQuickDraw": true,
+         "providerPrerequisiteFound": true,
+         "providerPrerequisitePasses": true
+        },
+        "createUnitVacuumFound": true,
+        "interruptedRespec": {
+         "duringGrantAdded": true,
+         "threw": true,
+         "exception": "induced interruption of the respec rebuild (harness)",
+         "duringGrantHolds": true,
+         "sameFrameGrantAdded": true,
+         "sameFrameGrantHolds": true,
+         "replacement": {
+          "created": true,
+          "sameUniqueIdAsMigrated": true,
+          "distinctDescriptor": true,
+          "frameOfGrant": 3904,
+          "grantAdded": true,
+          "holdsProvider": true,
+          "providerPrerequisitePasses": true,
+          "effectiveQuickDraw": true
+         },
+         "laterFrameGrantAdded": true,
+         "laterFrameGrantHolds": true,
+         "mainCharacterUnchanged": true,
+         "mainAfterInterruption": {
+          "unitId": "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+          "classes": [
+           "FighterClass:1"
+          ],
+          "providerInstalled": true,
+          "mode": "ProviderCanonical",
+          "holdsFallback": true,
+          "holdsProviderFact": true,
+          "quickDrawFacts": [
+           "KMG_QuickDraw_Feat#rank1@True",
+           "QuickDrawFeature#rank1@none"
+          ],
+          "effectiveQuickDraw": true,
+          "providerPrerequisiteFound": true,
+          "providerPrerequisitePasses": true
+         }
+        },
+        "productLog": [],
+        "dropAfterInterruption": {
+         "respec": {
+          "preconditions": {
+           "inCombat": false,
+           "screenPresent": true,
+           "screenShown": false,
+           "controllerOpen": false,
+           "raceKnown": true
+          },
+          "levelBefore": 1,
+          "experienceBefore": 0,
+          "experienceRaisedTo": null,
+          "preparation": {
+           "mode": "Respec",
+           "favoredClassSelectionOpen": false,
+           "picks": [
+            {
+             "selection": "247a4068296e8be42890143f451b4b45",
+             "feature": "d09b20029e9abfe4480b356c92095623",
+             "param": null,
+             "selectionPresent": true,
+             "offered": true,
+             "selected": true
+            },
+            {
+             "selection": "247a4068296e8be42890143f451b4b45",
+             "feature": "0da0c194d6e1d43419eb8d990b28e0ab",
+             "param": null,
+             "selectionPresent": true,
+             "offered": true,
+             "selected": true
+            },
+            {
+             "selection": "41c8486641f7d6d4283ca9dae4147a9f",
+             "feature": "797f25d709f559546b29e7bcb181cc74",
+             "param": null,
+             "selectionPresent": true,
+             "offered": true,
+             "selected": true
+            }
+           ],
+           "filled": {
+            "skillPointsRemaining": 0,
+            "attributePoints": 0,
+            "resolved": [
+             "Alignment=TrueNeutral"
+            ]
+           },
+           "complete": true
+          },
+          "nativeDrive": {
+           "mode": "Respec",
+           "complete": true
+          },
+          "invoked": true,
+          "committed": true,
+          "callbacks": 1,
+          "sameCharacter": true,
+          "replacedUnitObject": false,
+          "classLevelAfter": 1,
+          "characterLevelAfter": 1
+         },
+         "afterRespec": {
+          "unitId": "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+          "classes": [
+           "FighterClass:1"
+          ],
+          "providerInstalled": true,
+          "mode": "ProviderCanonical",
+          "holdsFallback": false,
+          "holdsProviderFact": false,
+          "quickDrawFacts": [],
+          "effectiveQuickDraw": false,
+          "providerPrerequisiteFound": true,
+          "providerPrerequisitePasses": false
+         }
+        }
+       },
+       "buffEvents": [],
+       "attackRollsOnWatchedUnits": [],
+       "damageOnWatchedUnits": [],
+       "pausesLifted": 0,
+       "findings": [],
+       "endedBecause": "",
+       "turnBasedCombat": false
+      }
+     }
+    }
+   }
+  },
+  "20261208T082738Z-owner-0.33.0-dual-pistols-r6-kmg": {
+   "sessionSummarySha256": "b370024d3368cf83aead5988e86926ad8330924c1993effb2fc21fc7e80896a6",
+   "status": "PASS",
+   "loaderProfile": "owner-0.33.0",
+   "candidatePackage": "KingmakerGunslinger-0.0.204-development-dual-pistols-s5q-590ffab27e0a.zip",
+   "candidatePackageSha256": "6713f6623c64aadd565c63ee16f2cb82c68bb4144ec473b11ca1f77cdfa5f6f3",
+   "candidateDllSha256": "d0d983d3da5292288d37182177d0506ff0aa10dcaedb6ffed0350ee034e9f6fe",
+   "producerCommit": "590ffab27e0ae5488764f38a29ccd05a289ac68d",
+   "ownerSavesUnchanged": true,
+   "ownerInstallUnchanged": true,
+   "transactionSucceeded": true,
+   "launches": {
+    "01-dual-pistols-r6-kmg": {
+     "harnessResultSha256": "ce7ba5e96592f9f7a2fd71bfdd226626867ee276962dc700257998b18f5f6d0c",
+     "steps": [
+      {
+       "status": "Done",
+       "failure": null
+      }
+     ],
+     "observations": {
+      "kmgDeedLifecycle_dual-pistols-r6-defects": {
+       "screenshots": [],
+       "script": "dualPistolDefects6",
+       "gameMode": "Default",
+       "defects6": {
+        "holsteredReplaced-replaced": {
+         "fixture": "a level-1 Gunslinger with an empty early pistol A in the main hand and a loaded early pistol B in the off hand, Rapid Reload (pistol), Quick Draw, Gun Twirling and grit, paper mode on (a Free paper reload of A, B put away by the free holster), beside an adjacent Combat Reflexes foe. The holster's reaction resolves; the loading step's reaction is then held by an induced dispatch delay (harness prefix on the product's reaction-dispatch tick). While it is held, B is replaced in the off hand by an identical loaded pistol C. Then the reaction is released.",
+         "foeBefore": {
+          "remaining": 5,
+          "perRound": 5,
+          "cooldown": 0.0,
+          "generation": 1
+         },
+         "constructedCommandType": "Free",
+         "loadingReactionHeld": false,
+         "reactionsAfterHolster": 2,
+         "entriesWhenHeld": [],
+         "offHandWhenReleased": "B (holstered)",
+         "result": {
+          "commandResult": "Success",
+          "commandFinished": true,
+          "deliveryEnded": true
+         },
+         "reactionsOnActor": 2,
+         "foeAfter": {
+          "remaining": 3,
+          "perRound": 5,
+          "cooldown": 4.23,
+          "generation": 1
+         },
+         "a": {
+          "loadedRounds": 1,
+          "condition": "Normal"
+         },
+         "b": {
+          "loadedRounds": 1,
+          "condition": "Normal"
+         },
+         "c": "no state: The exact firearm item has no existing firearm-state entry.",
+         "ammunitionAfter": {
+          "blackPowder": 4,
+          "leadBalls": 4,
+          "paperCartridges": 3
+         },
+         "productLog": []
+        },
+        "holsteredReplaced-control": {
+         "fixture": "a level-1 Gunslinger with an empty early pistol A in the main hand and a loaded early pistol B in the off hand, Rapid Reload (pistol), Quick Draw, Gun Twirling and grit, paper mode on (a Free paper reload of A, B put away by the free holster), beside an adjacent Combat Reflexes foe. The holster's reaction resolves; the loading step's reaction is then held by an induced dispatch delay (harness prefix on the product's reaction-dispatch tick). Nothing changes while it is held (control). Then the reaction is released.",
+         "foeBefore": {
+          "remaining": 5,
+          "perRound": 5,
+          "cooldown": 0.0,
+          "generation": 1
+         },
+         "constructedCommandType": "Free",
+         "loadingReactionHeld": false,
+         "reactionsAfterHolster": 2,
+         "entriesWhenHeld": [],
+         "offHandWhenReleased": "B (holstered)",
+         "result": {
+          "commandResult": "Success",
+          "commandFinished": true,
+          "deliveryEnded": true
+         },
+         "reactionsOnActor": 2,
+         "foeAfter": {
+          "remaining": 3,
+          "perRound": 5,
+          "cooldown": 4.26,
+          "generation": 1
+         },
+         "a": {
+          "loadedRounds": 1,
+          "condition": "Normal"
+         },
+         "b": {
+          "loadedRounds": 1,
+          "condition": "Normal"
+         },
+         "c": null,
+         "ammunitionAfter": {
+          "blackPowder": 4,
+          "leadBalls": 4,
+          "paperCartridges": 3
+         },
+         "productLog": []
+        },
+        "deadShotSolePistol": {
+         "fixture": "Gunslinger 19 in real-time combat holding one loaded early pistol (off hand empty); Dead Shot is ordered against a target; a second loaded early pistol is then drawn into the off hand and Use Off-Hand Pistol is switched on before the order acts; the ordinary cooldown applies (no bypass)",
+         "granted": true,
+         "boundPistol": "primary",
+         "toggleGrantedAfterDraw": true,
+         "toggleOnWhenActing": true,
+         "commandType": "Standard",
+         "abilityActionType": "Standard",
+         "gritBefore": 5,
+         "before": {
+          "primary": {
+           "blueprint": "KMG_EarlyPistol_Item",
+           "loadedRounds": 1,
+           "loadedAmmunition": "kmg.debug.lead-ball",
+           "condition": "Normal"
+          },
+          "secondary": {
+           "blueprint": "KMG_EarlyPistol_Item",
+           "loadedRounds": 1,
+           "loadedAmmunition": "kmg.debug.lead-ball",
+           "condition": "Normal"
+          }
+         },
+         "cooldownsBefore": {
+          "standard": 0.0,
+          "move": 0.0,
+          "swift": 0.0
+         },
+         "cooldownsAfter": {
+          "standard": 5.17,
+          "move": 2.17,
+          "swift": 0.0
+         },
+         "result": {
+          "commandResult": "Success",
+          "commandFinished": true,
+          "deliveryEnded": true
+         },
+         "acted": true,
+         "attackRolls": [
+          {
+           "weapon": "primary",
+           "result": "Hit"
+          },
+          {
+           "weapon": "primary",
+           "result": "Hit"
+          },
+          {
+           "weapon": "primary",
+           "result": "Miss"
+          },
+          {
+           "weapon": "primary",
+           "result": "Hit"
+          },
+          {
+           "weapon": "primary",
+           "result": "Hit"
+          }
+         ],
+         "gritAfter": 4,
+         "after": {
+          "primary": {
+           "blueprint": "KMG_EarlyPistol_Item",
+           "loadedRounds": 0,
+           "loadedAmmunition": null,
+           "condition": "Normal"
+          },
+          "secondary": {
+           "blueprint": "KMG_EarlyPistol_Item",
+           "loadedRounds": 1,
+           "loadedAmmunition": "kmg.debug.lead-ball",
+           "condition": "Normal"
+          }
+         },
+         "productLog": []
+        },
+        "reloadPrice": {
+         "fixture": "a level-1 Gunslinger in real-time combat (a disposable hostile at range, no foe engaging) with an empty early pistol in the main hand and a loaded one in the off hand, Gun Twirling and Quick Draw, paper mode on and no Rapid Reload (a Move reload of the main pistol); Reload Firearm is ordered with the main hand selected, then Use Off-Hand Pistol is switched on (the loaded off hand) before it acts; the command's type, its ability's ActionType, RuntimeActionType and RequireFullRoundAction, and the action slot's, are recorded; the ordinary cooldown applies",
+         "atOrder": {
+          "commandType": "Move",
+          "command": {
+           "actionType": "Move",
+           "runtimeActionType": "Move",
+           "requireFullRound": false,
+           "available": true
+          }
+         },
+         "afterLoadedOffHandSelected": {
+          "commandType": "Move",
+          "command": {
+           "actionType": "Move",
+           "runtimeActionType": "Move",
+           "requireFullRound": false,
+           "available": true
+          },
+          "slot": {
+           "actionType": "Free",
+           "runtimeActionType": "Free",
+           "requireFullRound": false,
+           "available": false
+          }
+         },
+         "cooldownsBefore": {
+          "standard": 0.0,
+          "move": 0.0,
+          "swift": 0.0
+         },
+         "result": {
+          "commandResult": "Success",
+          "commandFinished": true,
+          "deliveryEnded": true
+         },
+         "chargedMaxCooldowns": {
+          "move": 2.4,
+          "standard": 0.0
+         },
+         "after": {
+          "primary": {
+           "blueprint": "KMG_EarlyPistol_Item",
+           "loadedRounds": 1,
+           "loadedAmmunition": "kmg.ammunition.paper-cartridge",
+           "condition": "Normal"
+          },
+          "secondary": {
+           "blueprint": "KMG_EarlyPistol_Item",
+           "loadedRounds": 1,
+           "loadedAmmunition": "kmg.debug.lead-ball",
+           "condition": "Normal"
+          }
+         },
+         "ammunitionAfter": {
+          "blackPowder": 4,
+          "leadBalls": 4,
+          "paperCartridges": 3
+         }
+        },
+        "deadShotStale-replaced": {
+         "fixture": "Gunslinger 19 in real-time combat with two loaded early pistols; Dead Shot is ordered with the off hand selected; the off-hand pistol is then replaced by an identical loaded pistol before the order acts; the ordinary cooldown applies (no bypass). Afterwards the next ordinary action, a single attack, is ordered and its start time recorded.",
+         "boundPistol": "secondary",
+         "inCombatWhenReplaced": true,
+         "gritBefore": 5,
+         "cooldownsBefore": {
+          "standard": 0.0,
+          "move": 0.0,
+          "swift": 0.0
+         },
+         "started": true,
+         "acted": false,
+         "result": {
+          "commandResult": "Interrupt",
+          "commandFinished": true,
+          "deliveryEnded": false
+         },
+         "chargedMaxCooldowns": {
+          "move": 0.0,
+          "standard": 0.0
+         },
+         "cooldownsAfter": {
+          "standard": 0.0,
+          "move": 0.0,
+          "swift": 0.0
+         },
+         "attackRolls": 0,
+         "gritAfter": 5,
+         "after": {
+          "mainHand": "original-primary",
+          "offHand": "replacement",
+          "originalPrimary": {
+           "loadedRounds": 1,
+           "condition": "Normal"
+          },
+          "originalSecondary": {
+           "loadedRounds": 1,
+           "condition": "Normal"
+          },
+          "replacement": {
+           "loadedRounds": 1,
+           "condition": "Normal"
+          }
+         },
+         "nextActionStartedAfterSeconds": 0.07,
+         "nextActionResult": "Success",
+         "nextActionRolls": 1,
+         "productLog": []
+        },
+        "deadShotStale-control": {
+         "fixture": "Gunslinger 19 in real-time combat with two loaded early pistols; Dead Shot is ordered with the off hand selected; nothing changes (control); the ordinary cooldown applies (no bypass). Afterwards the next ordinary action, a single attack, is ordered and its start time recorded.",
+         "boundPistol": "secondary",
+         "inCombatWhenReplaced": true,
+         "gritBefore": 5,
+         "cooldownsBefore": {
+          "standard": 0.0,
+          "move": 0.0,
+          "swift": 0.0
+         },
+         "started": true,
+         "acted": true,
+         "result": {
+          "commandResult": "Success",
+          "commandFinished": true,
+          "deliveryEnded": true
+         },
+         "chargedMaxCooldowns": {
+          "move": 0.0,
+          "standard": 5.53
+         },
+         "cooldownsAfter": {
+          "standard": 5.17,
+          "move": 0.0,
+          "swift": 0.0
+         },
+         "attackRolls": 5,
+         "gritAfter": 4,
+         "after": {
+          "mainHand": "original-primary",
+          "offHand": "original-secondary",
+          "originalPrimary": {
+           "loadedRounds": 1,
+           "condition": "Normal"
+          },
+          "originalSecondary": {
+           "loadedRounds": 0,
+           "condition": "Normal"
+          },
+          "replacement": null
+         },
+         "nextActionStartedAfterSeconds": 5.2,
+         "nextActionResult": "Success",
+         "nextActionRolls": 1,
+         "productLog": []
+        },
+        "revolverReload-second-drawn": {
+         "fixture": "a level-1 Gunslinger out of combat with one empty Advanced Revolver in the main hand and a free off hand, Quick Draw, Gun Twirling and grit, loose ammunition (paper mode off); Reload Firearm is ordered, then a second Advanced Revolver is inserted into the off hand before the order acts",
+         "found": true,
+         "commandAvailableAtOrder": true,
+         "secondRevolverInserted": true,
+         "commandAvailableWhenActing": false,
+         "result": {
+          "commandResult": "Fail",
+          "commandFinished": true,
+          "deliveryEnded": false
+         },
+         "first": {
+          "loadedRounds": 0,
+          "condition": "Normal"
+         },
+         "second": {
+          "loadedRounds": 0,
+          "condition": "Normal"
+         },
+         "ammunitionAfter": {
+          "blackPowder": 12,
+          "leadBalls": 12,
+          "paperCartridges": 0
+         },
+         "productLog": []
+        },
+        "revolverReload-control": {
+         "fixture": "a level-1 Gunslinger out of combat with one empty Advanced Revolver in the main hand and a free off hand, Quick Draw, Gun Twirling and grit, loose ammunition (paper mode off); Reload Firearm is ordered (control: nothing changes)",
+         "found": true,
+         "commandAvailableAtOrder": true,
+         "commandAvailableWhenActing": true,
+         "result": {
+          "commandResult": "Success",
+          "commandFinished": true,
+          "deliveryEnded": true
+         },
+         "first": {
+          "loadedRounds": 0,
+          "condition": "Normal"
+         },
+         "second": null,
+         "ammunitionAfter": {
+          "blackPowder": 12,
+          "leadBalls": 12,
+          "paperCartridges": 0
+         },
+         "productLog": []
+        }
+       },
+       "silencedUnits": 25,
+       "buffEvents": [],
+       "attackRollsOnWatchedUnits": [
+        {
+         "gameSeconds": 43235.6,
+         "initiator": "KmgLoaderCompat_Hostile_2",
+         "target": "KmgLoaderCompat_R8HolsterReplaced_1",
+         "targetArmorClass": 14,
+         "targetFlatFooted": false,
+         "hit": true
+        },
+        {
+         "gameSeconds": 43235.65,
+         "initiator": "KmgLoaderCompat_Hostile_2",
+         "target": "KmgLoaderCompat_R8HolsterReplaced_1",
+         "targetArmorClass": 14,
+         "targetFlatFooted": false,
+         "hit": true
+        },
+        {
+         "gameSeconds": 43243.18,
+         "initiator": "KmgLoaderCompat_Hostile_4",
+         "target": "KmgLoaderCompat_R8HolsterReplaced_3",
+         "targetArmorClass": 14,
+         "targetFlatFooted": false,
+         "hit": true
+        },
+        {
+         "gameSeconds": 43243.22,
+         "initiator": "KmgLoaderCompat_Hostile_4",
+         "target": "KmgLoaderCompat_R8HolsterReplaced_3",
+         "targetArmorClass": 14,
+         "targetFlatFooted": false,
+         "hit": true
+        },
+        {
+         "gameSeconds": 43245.85,
+         "initiator": "KmgLoaderCompat_R8DeadShotSole_5",
+         "target": "KmgLoaderCompat_Hostile_6",
+         "targetArmorClass": 10,
+         "targetFlatFooted": true,
+         "hit": true
+        },
+        {
+         "gameSeconds": 43245.85,
+         "initiator": "KmgLoaderCompat_R8DeadShotSole_5",
+         "target": "KmgLoaderCompat_Hostile_6",
+         "targetArmorClass": 10,
+         "targetFlatFooted": true,
+         "hit": true
+        },
+        {
+         "gameSeconds": 43245.85,
+         "initiator": "KmgLoaderCompat_R8DeadShotSole_5",
+         "target": "KmgLoaderCompat_Hostile_6",
+         "targetArmorClass": 10,
+         "targetFlatFooted": true,
+         "hit": false
+        },
+        {
+         "gameSeconds": 43245.85,
+         "initiator": "KmgLoaderCompat_R8DeadShotSole_5",
+         "target": "KmgLoaderCompat_Hostile_6",
+         "targetArmorClass": 10,
+         "targetFlatFooted": true,
+         "hit": true
+        },
+        {
+         "gameSeconds": 43245.85,
+         "initiator": "KmgLoaderCompat_R8DeadShotSole_5",
+         "target": "KmgLoaderCompat_Hostile_6",
+         "targetArmorClass": 0,
+         "targetFlatFooted": false,
+         "hit": true
+        },
+        {
+         "gameSeconds": 43253.04,
+         "initiator": "KmgLoaderCompat_R8DeadShotStale_9",
+         "target": "KmgLoaderCompat_Hostile_10",
+         "targetArmorClass": 10,
+         "targetFlatFooted": false,
+         "hit": true
+        },
+        {
+         "gameSeconds": 43255.01,
+         "initiator": "KmgLoaderCompat_R8DeadShotStale_11",
+         "target": "KmgLoaderCompat_Hostile_12",
+         "targetArmorClass": 10,
+         "targetFlatFooted": false,
+         "hit": true
+        },
+        {
+         "gameSeconds": 43255.01,
+         "initiator": "KmgLoaderCompat_R8DeadShotStale_11",
+         "target": "KmgLoaderCompat_Hostile_12",
+         "targetArmorClass": 10,
+         "targetFlatFooted": false,
+         "hit": true
+        },
+        {
+         "gameSeconds": 43255.01,
+         "initiator": "KmgLoaderCompat_R8DeadShotStale_11",
+         "target": "KmgLoaderCompat_Hostile_12",
+         "targetArmorClass": 10,
+         "targetFlatFooted": false,
+         "hit": true
+        },
+        {
+         "gameSeconds": 43255.01,
+         "initiator": "KmgLoaderCompat_R8DeadShotStale_11",
+         "target": "KmgLoaderCompat_Hostile_12",
+         "targetArmorClass": 10,
+         "targetFlatFooted": false,
+         "hit": true
+        },
+        {
+         "gameSeconds": 43255.01,
+         "initiator": "KmgLoaderCompat_R8DeadShotStale_11",
+         "target": "KmgLoaderCompat_Hostile_12",
+         "targetArmorClass": 0,
+         "targetFlatFooted": false,
+         "hit": true
+        },
+        {
+         "gameSeconds": 43261.21,
+         "initiator": "KmgLoaderCompat_R8DeadShotStale_11",
+         "target": "KmgLoaderCompat_Hostile_12",
+         "targetArmorClass": 10,
+         "targetFlatFooted": false,
+         "hit": true
+        }
+       ],
+       "attackRollsByShooters": [
+        {
+         "sequence": 5,
+         "gameSeconds": 43245.85,
+         "initiator": "KmgLoaderCompat_R8DeadShotSole_5",
+         "target": "KmgLoaderCompat_Hostile_6",
+         "weapon": "KMG_EarlyPistol_Item",
+         "natural": 15,
+         "result": "Hit",
+         "hit": true,
+         "criticalConfirmed": false,
+         "completedWithoutMisfire": false,
+         "distanceFeet": 16.99,
+         "selectedArmorClass": 10,
+         "attackBonusPenalty": 0,
+         "productArmorClassMessage": "Firearm: Touch AC (17 ft.)."
+        },
+        {
+         "sequence": 6,
+         "gameSeconds": 43245.85,
+         "initiator": "KmgLoaderCompat_R8DeadShotSole_5",
+         "target": "KmgLoaderCompat_Hostile_6",
+         "weapon": "KMG_EarlyPistol_Item",
+         "natural": 20,
+         "result": "Hit",
+         "hit": true,
+         "criticalConfirmed": false,
+         "completedWithoutMisfire": false,
+         "distanceFeet": 16.99,
+         "selectedArmorClass": 10,
+         "attackBonusPenalty": 5,
+         "productArmorClassMessage": "Firearm: Touch AC (17 ft.)."
+        },
+        {
+         "sequence": 7,
+         "gameSeconds": 43245.85,
+         "initiator": "KmgLoaderCompat_R8DeadShotSole_5",
+         "target": "KmgLoaderCompat_Hostile_6",
+         "weapon": "KMG_EarlyPistol_Item",
+         "natural": 1,
+         "result": "Miss",
+         "hit": false,
+         "criticalConfirmed": false,
+         "completedWithoutMisfire": false,
+         "distanceFeet": 16.99,
+         "selectedArmorClass": 10,
+         "attackBonusPenalty": 10,
+         "productArmorClassMessage": "Firearm: Touch AC (17 ft.)."
+        },
+        {
+         "sequence": 8,
+         "gameSeconds": 43245.85,
+         "initiator": "KmgLoaderCompat_R8DeadShotSole_5",
+         "target": "KmgLoaderCompat_Hostile_6",
+         "weapon": "KMG_EarlyPistol_Item",
+         "natural": 6,
+         "result": "Hit",
+         "hit": true,
+         "criticalConfirmed": false,
+         "completedWithoutMisfire": false,
+         "distanceFeet": 16.99,
+         "selectedArmorClass": 10,
+         "attackBonusPenalty": 15,
+         "productArmorClassMessage": "Firearm: Touch AC (17 ft.)."
+        },
+        {
+         "sequence": 9,
+         "gameSeconds": 43245.85,
+         "initiator": "KmgLoaderCompat_R8DeadShotSole_5",
+         "target": "KmgLoaderCompat_Hostile_6",
+         "weapon": "KMG_EarlyPistol_Item",
+         "natural": 0,
+         "result": "Hit",
+         "hit": true,
+         "criticalConfirmed": true,
+         "completedWithoutMisfire": false,
+         "distanceFeet": 16.99,
+         "selectedArmorClass": 0,
+         "attackBonusPenalty": 0,
+         "productArmorClassMessage": "Firearm: Touch AC (17 ft.)."
+        },
+        {
+         "sequence": 11,
+         "gameSeconds": 43253.04,
+         "initiator": "KmgLoaderCompat_R8DeadShotStale_9",
+         "target": "KmgLoaderCompat_Hostile_10",
+         "weapon": "KMG_EarlyPistol_Item",
+         "natural": 19,
+         "result": "Hit",
+         "hit": true,
+         "criticalConfirmed": false,
+         "completedWithoutMisfire": true,
+         "distanceFeet": 16.99,
+         "selectedArmorClass": 10,
+         "attackBonusPenalty": 0,
+         "productArmorClassMessage": "Firearm: Touch AC (17 ft.)."
+        },
+        {
+         "sequence": 13,
+         "gameSeconds": 43255.01,
+         "initiator": "KmgLoaderCompat_R8DeadShotStale_11",
+         "target": "KmgLoaderCompat_Hostile_12",
+         "weapon": "KMG_EarlyPistol_Item",
+         "natural": 20,
+         "result": "Hit",
+         "hit": true,
+         "criticalConfirmed": false,
+         "completedWithoutMisfire": false,
+         "distanceFeet": 16.99,
+         "selectedArmorClass": 10,
+         "attackBonusPenalty": 0,
+         "productArmorClassMessage": "Firearm: Touch AC (17 ft.)."
+        },
+        {
+         "sequence": 14,
+         "gameSeconds": 43255.01,
+         "initiator": "KmgLoaderCompat_R8DeadShotStale_11",
+         "target": "KmgLoaderCompat_Hostile_12",
+         "weapon": "KMG_EarlyPistol_Item",
+         "natural": 12,
+         "result": "Hit",
+         "hit": true,
+         "criticalConfirmed": false,
+         "completedWithoutMisfire": false,
+         "distanceFeet": 16.99,
+         "selectedArmorClass": 10,
+         "attackBonusPenalty": 5,
+         "productArmorClassMessage": "Firearm: Touch AC (17 ft.)."
+        },
+        {
+         "sequence": 15,
+         "gameSeconds": 43255.01,
+         "initiator": "KmgLoaderCompat_R8DeadShotStale_11",
+         "target": "KmgLoaderCompat_Hostile_12",
+         "weapon": "KMG_EarlyPistol_Item",
+         "natural": 17,
+         "result": "Hit",
+         "hit": true,
+         "criticalConfirmed": false,
+         "completedWithoutMisfire": false,
+         "distanceFeet": 16.99,
+         "selectedArmorClass": 10,
+         "attackBonusPenalty": 10,
+         "productArmorClassMessage": "Firearm: Touch AC (17 ft.)."
+        },
+        {
+         "sequence": 16,
+         "gameSeconds": 43255.01,
+         "initiator": "KmgLoaderCompat_R8DeadShotStale_11",
+         "target": "KmgLoaderCompat_Hostile_12",
+         "weapon": "KMG_EarlyPistol_Item",
+         "natural": 5,
+         "result": "Hit",
+         "hit": true,
+         "criticalConfirmed": false,
+         "completedWithoutMisfire": false,
+         "distanceFeet": 16.99,
+         "selectedArmorClass": 10,
+         "attackBonusPenalty": 15,
+         "productArmorClassMessage": "Firearm: Touch AC (17 ft.)."
+        },
+        {
+         "sequence": 17,
+         "gameSeconds": 43255.01,
+         "initiator": "KmgLoaderCompat_R8DeadShotStale_11",
+         "target": "KmgLoaderCompat_Hostile_12",
+         "weapon": "KMG_EarlyPistol_Item",
+         "natural": 0,
+         "result": "Hit",
+         "hit": true,
+         "criticalConfirmed": true,
+         "completedWithoutMisfire": false,
+         "distanceFeet": 16.99,
+         "selectedArmorClass": 0,
+         "attackBonusPenalty": 0,
+         "productArmorClassMessage": "Firearm: Touch AC (17 ft.)."
+        },
+        {
+         "sequence": 19,
+         "gameSeconds": 43261.21,
+         "initiator": "KmgLoaderCompat_R8DeadShotStale_11",
+         "target": "KmgLoaderCompat_Hostile_12",
+         "weapon": "KMG_EarlyPistol_Item",
+         "natural": 20,
+         "result": "CriticalHit",
+         "hit": true,
+         "criticalConfirmed": true,
+         "completedWithoutMisfire": true,
+         "distanceFeet": 16.99,
+         "selectedArmorClass": 10,
+         "attackBonusPenalty": 0,
+         "productArmorClassMessage": "Firearm: Touch AC (17 ft.)."
+        }
+       ],
+       "damageOnWatchedUnits": [
+        {
+         "sequence": 1,
+         "gameSeconds": 43235.6,
+         "kind": "hitPoints",
+         "source": "KmgLoaderCompat_Hostile_2",
+         "target": "KmgLoaderCompat_R8HolsterReplaced_1",
+         "fromShooter": false,
+         "hasAttackRoll": true,
+         "packetKind": "physical",
+         "rolled": 7,
+         "final": 7,
+         "amount": 5,
+         "applied": 5,
+         "targetHitPointsLeft": 506
+        },
+        {
+         "sequence": 2,
+         "gameSeconds": 43235.65,
+         "kind": "hitPoints",
+         "source": "KmgLoaderCompat_Hostile_2",
+         "target": "KmgLoaderCompat_R8HolsterReplaced_1",
+         "fromShooter": false,
+         "hasAttackRoll": true,
+         "packetKind": "physical",
+         "rolled": 1,
+         "final": 1,
+         "amount": 1,
+         "applied": 1,
+         "targetHitPointsLeft": 505
+        },
+        {
+         "sequence": 3,
+         "gameSeconds": 43243.18,
+         "kind": "hitPoints",
+         "source": "KmgLoaderCompat_Hostile_4",
+         "target": "KmgLoaderCompat_R8HolsterReplaced_3",
+         "fromShooter": false,
+         "hasAttackRoll": true,
+         "packetKind": "physical",
+         "rolled": 3,
+         "final": 3,
+         "amount": 2,
+         "applied": 2,
+         "targetHitPointsLeft": 509
+        },
+        {
+         "sequence": 4,
+         "gameSeconds": 43243.22,
+         "kind": "hitPoints",
+         "source": "KmgLoaderCompat_Hostile_4",
+         "target": "KmgLoaderCompat_R8HolsterReplaced_3",
+         "fromShooter": false,
+         "hasAttackRoll": true,
+         "packetKind": "physical",
+         "rolled": 3,
+         "final": 3,
+         "amount": 2,
+         "applied": 2,
+         "targetHitPointsLeft": 507
+        },
+        {
+         "sequence": 10,
+         "gameSeconds": 43246.08,
+         "kind": "hitPoints",
+         "source": "KmgLoaderCompat_R8DeadShotSole_5",
+         "target": "KmgLoaderCompat_Hostile_6",
+         "fromShooter": true,
+         "hasAttackRoll": true,
+         "packetKind": "physical",
+         "rolled": 56,
+         "final": 56,
+         "amount": 56,
+         "applied": 56,
+         "targetHitPointsLeft": 4944
+        },
+        {
+         "sequence": 12,
+         "gameSeconds": 43253.27,
+         "kind": "hitPoints",
+         "source": "KmgLoaderCompat_R8DeadShotStale_9",
+         "target": "KmgLoaderCompat_Hostile_10",
+         "fromShooter": true,
+         "hasAttackRoll": true,
+         "packetKind": "physical",
+         "rolled": 8,
+         "final": 8,
+         "amount": 8,
+         "applied": 8,
+         "targetHitPointsLeft": 4992
+        },
+        {
+         "sequence": 18,
+         "gameSeconds": 43255.24,
+         "kind": "hitPoints",
+         "source": "KmgLoaderCompat_R8DeadShotStale_11",
+         "target": "KmgLoaderCompat_Hostile_12",
+         "fromShooter": true,
+         "hasAttackRoll": true,
+         "packetKind": "physical",
+         "rolled": 76,
+         "final": 76,
+         "amount": 76,
+         "applied": 76,
+         "targetHitPointsLeft": 4924
+        },
+        {
+         "sequence": 20,
+         "gameSeconds": 43261.47,
+         "kind": "hitPoints",
+         "source": "KmgLoaderCompat_R8DeadShotStale_11",
+         "target": "KmgLoaderCompat_Hostile_12",
+         "fromShooter": true,
+         "hasAttackRoll": true,
+         "packetKind": "physical",
+         "rolled": 18,
+         "final": 18,
+         "amount": 18,
+         "applied": 18,
+         "targetHitPointsLeft": 4906
+        }
+       ],
+       "pausesLifted": 9,
+       "findings": [],
+       "endedBecause": "",
+       "turnBasedCombat": false
+      }
+     }
+    }
+   }
+  },
+  "20261208T083702Z-owner-0.33.0-dual-pistols-r6b": {
+   "sessionSummarySha256": "9dea21ce53deb50af3bce08b7755b611159e10a1e55acd0f16aa2a63714eb1b1",
+   "status": "PASS",
+   "loaderProfile": "owner-0.33.0",
+   "candidatePackage": "KingmakerGunslinger-0.0.204-development-dual-pistols-s5r-449a20b006d2.zip",
+   "candidatePackageSha256": "5095c0f587e9102bb9cdbc99293a7c22897c272cfbf169292360b2e94b8a6c24",
+   "candidateDllSha256": "03b1f98395d173be4bbc93cd6a39dbb1dcd333187a3bb20de393a499db766d2d",
+   "producerCommit": "449a20b006d2612335356d66f4af66d0aff0d9c3",
+   "ownerSavesUnchanged": true,
+   "ownerInstallUnchanged": true,
+   "transactionSucceeded": true,
+   "launches": {
+    "01-dual-pistols-r6b": {
+     "harnessResultSha256": "20cbc5ec02450a84f257ca80d2585fe714470a7122e5c23f4f914b5c79d37bb9",
+     "steps": [
+      {
+       "status": "Done",
+       "failure": null
+      }
+     ],
+     "observations": {
+      "kmgDeedLifecycle_dual-pistols-r6b-holster": {
+       "screenshots": [],
+       "script": "dualPistolHolsterReplaced",
+       "gameMode": "Default",
+       "defects6b": {
+        "holsteredReplaced-replaced": {
+         "fixture": "a level-1 Gunslinger with an empty early pistol A in the main hand and a loaded early pistol B in the off hand, Rapid Reload (pistol), Quick Draw, Gun Twirling and grit, paper mode on (a Free paper reload of A, B put away by the free holster), beside an adjacent Combat Reflexes foe. The holster's reaction resolves; the loading step's reaction is then held by an induced dispatch delay (harness prefix on the product's reaction-dispatch tick). While it is held, B is replaced in the off hand by an identical loaded pistol C. Then the reaction is released.",
+         "foeBefore": {
+          "remaining": 5,
+          "perRound": 5,
+          "cooldown": 0.0,
+          "generation": 1
+         },
+         "constructedCommandType": "Free",
+         "loadingReactionHeld": true,
+         "reactionsAfterHolster": 1,
+         "entriesWhenHeld": [
+          {
+           "foe": "-unit name not set-",
+           "target": "-unit name not set-",
+           "action": "Reload",
+           "generation": 1,
+           "outcome": "Pending",
+           "dispatched": false
+          }
+         ],
+         "offHandWhenReleased": "C (replacement)",
+         "result": {
+          "commandResult": "Success",
+          "commandFinished": true,
+          "deliveryEnded": true
+         },
+         "reactionsOnActor": 2,
+         "foeAfter": {
+          "remaining": 3,
+          "perRound": 5,
+          "cooldown": 4.2,
+          "generation": 1
+         },
+         "a": {
+          "loadedRounds": 0,
+          "condition": "Normal"
+         },
+         "b": {
+          "loadedRounds": 1,
+          "condition": "Normal"
+         },
+         "c": {
+          "loadedRounds": 1,
+          "condition": "Normal"
+         },
+         "ammunitionAfter": {
+          "blackPowder": 4,
+          "leadBalls": 4,
+          "paperCartridges": 4
+         },
+         "productLog": []
+        },
+        "holsteredReplaced-control": {
+         "fixture": "a level-1 Gunslinger with an empty early pistol A in the main hand and a loaded early pistol B in the off hand, Rapid Reload (pistol), Quick Draw, Gun Twirling and grit, paper mode on (a Free paper reload of A, B put away by the free holster), beside an adjacent Combat Reflexes foe. The holster's reaction resolves; the loading step's reaction is then held by an induced dispatch delay (harness prefix on the product's reaction-dispatch tick). Nothing changes while it is held (control). Then the reaction is released.",
+         "foeBefore": {
+          "remaining": 5,
+          "perRound": 5,
+          "cooldown": 0.0,
+          "generation": 1
+         },
+         "constructedCommandType": "Free",
+         "loadingReactionHeld": true,
+         "reactionsAfterHolster": 1,
+         "entriesWhenHeld": [
+          {
+           "foe": "-unit name not set-",
+           "target": "-unit name not set-",
+           "action": "Reload",
+           "generation": 1,
+           "outcome": "Pending",
+           "dispatched": false
+          }
+         ],
+         "offHandWhenReleased": "B (holstered)",
+         "result": {
+          "commandResult": "Success",
+          "commandFinished": true,
+          "deliveryEnded": true
+         },
+         "reactionsOnActor": 2,
+         "foeAfter": {
+          "remaining": 3,
+          "perRound": 5,
+          "cooldown": 4.23,
+          "generation": 1
+         },
+         "a": {
+          "loadedRounds": 1,
+          "condition": "Normal"
+         },
+         "b": {
+          "loadedRounds": 1,
+          "condition": "Normal"
+         },
+         "c": null,
+         "ammunitionAfter": {
+          "blackPowder": 4,
+          "leadBalls": 4,
+          "paperCartridges": 3
+         },
+         "productLog": []
+        }
+       },
+       "silencedUnits": 25,
+       "buffEvents": [],
+       "attackRollsOnWatchedUnits": [
+        {
+         "gameSeconds": 43237.12,
+         "initiator": "KmgLoaderCompat_Hostile_2",
+         "target": "KmgLoaderCompat_R8HolsterReplaced_1",
+         "targetArmorClass": 14,
+         "targetFlatFooted": false,
+         "hit": true
+        },
+        {
+         "gameSeconds": 43237.23,
+         "initiator": "KmgLoaderCompat_Hostile_2",
+         "target": "KmgLoaderCompat_R8HolsterReplaced_1",
+         "targetArmorClass": 14,
+         "targetFlatFooted": false,
+         "hit": true
+        },
+        {
+         "gameSeconds": 43244.68,
+         "initiator": "KmgLoaderCompat_Hostile_4",
+         "target": "KmgLoaderCompat_R8HolsterReplaced_3",
+         "targetArmorClass": 14,
+         "targetFlatFooted": false,
+         "hit": true
+        },
+        {
+         "gameSeconds": 43244.77,
+         "initiator": "KmgLoaderCompat_Hostile_4",
+         "target": "KmgLoaderCompat_R8HolsterReplaced_3",
+         "targetArmorClass": 14,
+         "targetFlatFooted": false,
+         "hit": true
+        }
+       ],
+       "damageOnWatchedUnits": [
+        {
+         "sequence": 1,
+         "gameSeconds": 43237.12,
+         "kind": "hitPoints",
+         "source": "KmgLoaderCompat_Hostile_2",
+         "target": "KmgLoaderCompat_R8HolsterReplaced_1",
+         "fromShooter": false,
+         "hasAttackRoll": true,
+         "packetKind": "physical",
+         "rolled": 2,
+         "final": 2,
+         "amount": 1,
+         "applied": 1,
+         "targetHitPointsLeft": 510
+        },
+        {
+         "sequence": 2,
+         "gameSeconds": 43237.23,
+         "kind": "hitPoints",
+         "source": "KmgLoaderCompat_Hostile_2",
+         "target": "KmgLoaderCompat_R8HolsterReplaced_1",
+         "fromShooter": false,
+         "hasAttackRoll": true,
+         "packetKind": "physical",
+         "rolled": 5,
+         "final": 5,
+         "amount": 4,
+         "applied": 4,
+         "targetHitPointsLeft": 506
+        },
+        {
+         "sequence": 3,
+         "gameSeconds": 43244.68,
+         "kind": "hitPoints",
+         "source": "KmgLoaderCompat_Hostile_4",
+         "target": "KmgLoaderCompat_R8HolsterReplaced_3",
+         "fromShooter": false,
+         "hasAttackRoll": true,
+         "packetKind": "physical",
+         "rolled": 6,
+         "final": 6,
+         "amount": 4,
+         "applied": 4,
+         "targetHitPointsLeft": 507
+        },
+        {
+         "sequence": 4,
+         "gameSeconds": 43244.77,
+         "kind": "hitPoints",
+         "source": "KmgLoaderCompat_Hostile_4",
+         "target": "KmgLoaderCompat_R8HolsterReplaced_3",
+         "fromShooter": false,
+         "hasAttackRoll": true,
+         "packetKind": "physical",
+         "rolled": 4,
+         "final": 4,
+         "amount": 3,
+         "applied": 3,
+         "targetHitPointsLeft": 504
+        }
+       ],
+       "pausesLifted": 3,
+       "findings": [],
+       "endedBecause": "",
+       "turnBasedCombat": false
+      }
+     }
+    }
+   }
   }
  }
 }

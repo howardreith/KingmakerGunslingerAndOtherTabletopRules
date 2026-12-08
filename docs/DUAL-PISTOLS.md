@@ -44,8 +44,9 @@ feature and keep their existing behavior.
   identical one, is cancelled with "Reload setup changed. Try again." Each order keeps the pistol it was given for, even
   when you change the toggle or give a second order from the same action button before the first one acts; this covers
   Reload Firearm and every deed that acts with one pistol (Dead Shot, Pistol-Whip, Startling Shot, Stop Bleeding, the
-  Targeting deeds, Menacing Shot, Stunning Shot and Death's Shot). If the chosen pistol is no longer in your hand when
-  the order acts, the order is cancelled and nothing is spent.
+  Targeting deeds, Menacing Shot, Stunning Shot and Death's Shot), and an order given while you hold one pistol keeps
+  that pistol if you draw a second. If the chosen pistol is no longer in your hand when the order is about to act, the
+  order is cancelled before it acts: no action is spent and nothing is fired or used.
 - Stunning Shot and Death's Shot stay armed for the pistol you chose. If that pistol is no longer in your hands, the
   armed deed cannot be used (deeds spend their grit on the shot, so nothing was spent), and arming the deed again
   replaces it.
@@ -56,7 +57,8 @@ feature and keep their existing behavior.
   holster's reactions, the loading step only provokes if the reload can still begin (the same pistol, ammunition still
   in the shared inventory, the same ammunition and action); otherwise the foe keeps that attack of opportunity. If a
   weapon is drawn into the loading hand while the reload waits for its reactions, the reload does not happen and no
-  ammunition is spent. A
+  ammunition is spent. The same holds if the pistol a free holster put away is replaced by another while the reload
+  waits. A
   reaction is offered against the foe's attacks of opportunity for the current round or turn only: if its round or turn
   ends first, the reaction lapses rather than using the next one.
 - A queued Reload Firearm is not cancelled by another character's Use Paper Cartridges toggle, only by a change to its
