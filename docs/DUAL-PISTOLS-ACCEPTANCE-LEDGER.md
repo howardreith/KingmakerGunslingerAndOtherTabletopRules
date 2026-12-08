@@ -25,8 +25,9 @@ change) and probe-only `s5r` (449a20b00). Review round 7: `s5s` (dc7c5bf50; Ligh
 a repriced queued order is cancelled before it acts). Review round 8: `s5t` (0238c91af; an order given with a lone
 non-pistol firearm records it) and probe-only `s5u` (b0285d021). Owner review after round 8 (round 9): `s5v` (4ea65cdde;
 a pending automatic Lightning Reload rechecks its ammunition; one Quick Draw description), `s5w` (5ada5f3ea; a holster
-whose reactions resolved is not provoked again, the last product change) and `s5x` (probe and records only, the same
-product source). `s5a` (a141ec204) is invalid:
+whose reactions resolved is not provoked again) and `s5x` (probe and records only, the same product source). Review
+round 10: `s5y` (7834fd60f; a resolved holster applies only to the attack that provoked it, the last product change), then
+probe-only `s5z` (e9434e8fa) and `s6a` (688cbf153). `s5a` (a141ec204) is invalid:
 an ambiguous Harmony target stopped every product patch (bootstrap load.failed), so none of its rows are used.
 Loader (corrected in round 3): s4i did not run entirely on the target loader. Five s4i sessions ran on UMM 0.31.1 and twelve
 on the owner UMM 0.33.0 profile (the mission target); the four sessions repeated on both loaders gave the same mechanical
@@ -154,6 +155,30 @@ disposable fixtures unless a case says otherwise; they prove behavior, not that 
   "Prerequisites: Base Attack Bonus: 1" (met) and the shared description, in both versions (stills
   evidence/dual-pistols/quick-draw-r9/). The first fallback capture (20261208T182054Z) found the row's tooltip trigger but
   captured no tooltip; the identical rerun on the same candidate (20261208T183056Z) captured it.
+
+## Round 10 observations (owner UMM 0.33.0, s5y, s5z, s6a)
+
+- **A resolved holster applies only to the attack that provoked it (R9-F1).** s6a r10, real time: a level-6 Gunslinger's
+  full attack (planned primary, off-hand, primary) with an empty main pistol A and a loaded off-hand pistol B, Rapid
+  Reload, Gun Twirling, Quick Draw, Lightning Reload, auto-use on, loose ammunition, an adjacent Combat Reflexes foe with
+  500 extra hit points as the target. A's first free Lightning Reload holsters B; that reaction is held and all ammunition
+  removed, then released: the holster reaction is taken, the reload is abandoned (dual.lightning-reload-changed) and A's
+  first attack is skipped; B fires (Hit). Inside B's attack rule the ammunition is restored (4/4/4); there the actor is
+  engaged and the foe conscious (500 hit points). A's later attack then needs Lightning Reload with B still in the off
+  hand: a second Holster reservation is made and its reaction taken before the reload commits
+  (dual.lightning-reload-before-attack afterReactions=true); A fires; powder 4 -> 3, balls 4 -> 3, paper 4; Lightning
+  Reload's allowance used. Reservations in order: Holster, Holster. A's shot rolled a natural 1 (misfire, A Normal -> Broken),
+  which ends the attack (Interrupt). The foe's attack rolls on the actor: the first holster reaction, one right after B's
+  shot, the second holster reaction, and one right after A's shot.
+- Control, the same attack reconsidering its reload (level 6, s5y and s6a): paper on during the holster reaction, then off
+  during the held loading reaction: reservations Holster, Reload and no second Holster (dual.holster-already-resolved);
+  Lightning loads A loose (4 -> 3, 4 -> 3); paper 4; allowance used; both pistols fire.
+- The first run of the new case (s5y) restored the ammunition one frame too late (after the attack's look-ahead had already
+  skipped A's later attack), so that attack was never tried. An s5z run was also confounded: the foe (without extra hit points) was taken down by B's hit, so it no
+  longer threatened the actor and A's later reload correctly provoked nothing. s5y repeated r9 and r9-provider with the same
+  results as s5w (Lightning ammunition: Holster only / Holster, Reload / Holster, Reload; provider description replaced).
+- The foe attack roll seen right after each shot in these runs (earlier noted as an unattributed native attack of
+  opportunity) follows each pistol shot in the s6a timeline; no product reservation is behind it.
 
 ## Owner decisions and behavior changes for review
 
