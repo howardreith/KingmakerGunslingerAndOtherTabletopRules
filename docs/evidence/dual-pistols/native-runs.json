@@ -155885,6 +155885,3791 @@
      }
     }
    }
+  },
+  "20261208T173059Z-owner-0.33.0-dual-pistols-r9": {
+   "sessionSummarySha256": "cca6c4be8ff146079d680aef376b1d59f756fe7c86acc363ea56eb679a5112cc",
+   "status": "PASS",
+   "loaderProfile": "owner-0.33.0",
+   "candidatePackage": "KingmakerGunslinger-0.0.204-development-dual-pistols-s5v-4ea65cddebef.zip",
+   "candidatePackageSha256": "31411459a98e6ff649bf7c9cfe12a47e2f4dfdd1cf0d2bb7eb39cc487cdfecd7",
+   "candidateDllSha256": "43d72abe4b3d8e1ef6ce9b08ea6572a999788fda96ad50a370fbde74b3b0a114",
+   "producerCommit": "4ea65cddebef3423a57a2bacb80337e54c2eec1a",
+   "ownerSavesUnchanged": true,
+   "ownerInstallUnchanged": true,
+   "transactionSucceeded": true,
+   "launches": {
+    "01-dual-pistols-r9": {
+     "harnessResultSha256": "21c8b6ae003fabd4f0dfccc3f6b5098de8c2ac95194d4b294b650ef8c3849dfb",
+     "steps": [
+      {
+       "status": "Done",
+       "failure": null
+      },
+      {
+       "status": "Done",
+       "failure": null
+      }
+     ],
+     "observations": {
+      "kmgDeedLifecycle_dual-pistols-r9-lightning-ammunition": {
+       "screenshots": [],
+       "script": "dualPistolDefects8",
+       "gameMode": "Default",
+       "defects8": {
+        "fullAttackLightningAmmunition-paperOn": {
+         "fixture": "a full attack by a level-1 Gunslinger (grit) with an empty main pistol A and a loaded off-hand pistol B, Rapid Reload (early pistol), Gun Twirling and Quick Draw, Lightning Reload granted, Reload Firearm auto-use on, paper mode off (loose ammunition: the ordinary reload is a move action, Lightning Reload is free), 4 powder, 4 balls and 4 paper cartridges, an adjacent Combat Reflexes foe as the target; the first shot's free Lightning Reload holsters B and that reaction is held (dispatch tick prefix); Use Paper Cartridges is switched on; then the reaction is released.",
+         "foeBefore": {
+          "remaining": 5,
+          "perRound": 5,
+          "cooldown": 0.0,
+          "generation": 1
+         },
+         "ammunitionBefore": {
+          "blackPowder": 4,
+          "leadBalls": 4,
+          "paperCartridges": 4
+         },
+         "holsterReactionHeld": true,
+         "isFullAttack": true,
+         "reactionsOnActorWhileHeld": 0,
+         "paperModeWhenReleased": true,
+         "result": "Success",
+         "attackRolls": [
+          {
+           "weapon": "primary",
+           "result": "Hit"
+          },
+          {
+           "weapon": "secondary",
+           "result": "Hit"
+          }
+         ],
+         "reactionsOnActor": 3,
+         "foeAfter": {
+          "remaining": 5,
+          "perRound": 1,
+          "cooldown": 0.0,
+          "generation": 2
+         },
+         "a": {
+          "loadedRounds": 0,
+          "condition": "Normal"
+         },
+         "b": {
+          "loadedRounds": 0,
+          "condition": "Normal"
+         },
+         "lightningAllowanceUsed": false,
+         "ammunitionAfter": {
+          "blackPowder": 4,
+          "leadBalls": 4,
+          "paperCartridges": 3
+         },
+         "productLog": []
+        },
+        "fullAttackLightningAmmunition-control": {
+         "fixture": "a full attack by a level-1 Gunslinger (grit) with an empty main pistol A and a loaded off-hand pistol B, Rapid Reload (early pistol), Gun Twirling and Quick Draw, Lightning Reload granted, Reload Firearm auto-use on, paper mode off (loose ammunition: the ordinary reload is a move action, Lightning Reload is free), 4 powder, 4 balls and 4 paper cartridges, an adjacent Combat Reflexes foe as the target; the first shot's free Lightning Reload holsters B and that reaction is held (dispatch tick prefix); nothing changes (control); then the reaction is released.",
+         "foeBefore": {
+          "remaining": 5,
+          "perRound": 5,
+          "cooldown": 0.0,
+          "generation": 1
+         },
+         "ammunitionBefore": {
+          "blackPowder": 4,
+          "leadBalls": 4,
+          "paperCartridges": 4
+         },
+         "holsterReactionHeld": true,
+         "isFullAttack": true,
+         "reactionsOnActorWhileHeld": 0,
+         "paperModeWhenReleased": false,
+         "result": "Success",
+         "attackRolls": [
+          {
+           "weapon": "primary",
+           "result": "Hit"
+          },
+          {
+           "weapon": "secondary",
+           "result": "Hit"
+          }
+         ],
+         "reactionsOnActor": 2,
+         "foeAfter": {
+          "remaining": 5,
+          "perRound": 1,
+          "cooldown": 0.0,
+          "generation": 2
+         },
+         "a": {
+          "loadedRounds": 0,
+          "condition": "Normal"
+         },
+         "b": {
+          "loadedRounds": 0,
+          "condition": "Normal"
+         },
+         "lightningAllowanceUsed": true,
+         "ammunitionAfter": {
+          "blackPowder": 3,
+          "leadBalls": 3,
+          "paperCartridges": 4
+         },
+         "productLog": []
+        }
+       },
+       "silencedUnits": 25,
+       "buffEvents": [],
+       "attackRollsOnWatchedUnits": [
+        {
+         "initiator": "KmgLoaderCompat_Hostile_2",
+         "target": "KmgLoaderCompat_R10FullAttackAmmunition_1",
+         "targetArmorClass": 10,
+         "targetFlatFooted": true,
+         "hit": true,
+         "gameSeconds": 43233.74
+        },
+        {
+         "initiator": "KmgLoaderCompat_Hostile_2",
+         "target": "KmgLoaderCompat_R10FullAttackAmmunition_1",
+         "targetArmorClass": 10,
+         "targetFlatFooted": true,
+         "hit": true,
+         "gameSeconds": 43233.8
+        },
+        {
+         "initiator": "KmgLoaderCompat_R10FullAttackAmmunition_1",
+         "target": "KmgLoaderCompat_Hostile_2",
+         "targetArmorClass": 14,
+         "targetFlatFooted": false,
+         "hit": true,
+         "gameSeconds": 43234.44
+        },
+        {
+         "initiator": "KmgLoaderCompat_Hostile_2",
+         "target": "KmgLoaderCompat_R10FullAttackAmmunition_1",
+         "targetArmorClass": 10,
+         "targetFlatFooted": true,
+         "hit": true,
+         "gameSeconds": 43234.48
+        },
+        {
+         "initiator": "KmgLoaderCompat_R10FullAttackAmmunition_1",
+         "target": "KmgLoaderCompat_Hostile_2",
+         "targetArmorClass": 9,
+         "targetFlatFooted": true,
+         "hit": true,
+         "gameSeconds": 43235.82
+        },
+        {
+         "initiator": "KmgLoaderCompat_Hostile_4",
+         "target": "KmgLoaderCompat_R10FullAttackAmmunition_3",
+         "targetArmorClass": 14,
+         "targetFlatFooted": false,
+         "hit": true,
+         "gameSeconds": 43244.35
+        },
+        {
+         "initiator": "KmgLoaderCompat_R10FullAttackAmmunition_3",
+         "target": "KmgLoaderCompat_Hostile_4",
+         "targetArmorClass": 14,
+         "targetFlatFooted": false,
+         "hit": true,
+         "gameSeconds": 43245.05
+        },
+        {
+         "initiator": "KmgLoaderCompat_Hostile_4",
+         "target": "KmgLoaderCompat_R10FullAttackAmmunition_3",
+         "targetArmorClass": 14,
+         "targetFlatFooted": false,
+         "hit": true,
+         "gameSeconds": 43245.09
+        },
+        {
+         "initiator": "KmgLoaderCompat_R10FullAttackAmmunition_3",
+         "target": "KmgLoaderCompat_Hostile_4",
+         "targetArmorClass": 9,
+         "targetFlatFooted": true,
+         "hit": true,
+         "gameSeconds": 43246.39
+        }
+       ],
+       "attackRollsByShooters": [
+        {
+         "initiator": "KmgLoaderCompat_R10FullAttackAmmunition_1",
+         "target": "KmgLoaderCompat_Hostile_2",
+         "weapon": "KMG_EarlyPistol_Item",
+         "weaponRangeFeet": 20,
+         "fromWeaponAttackRule": true,
+         "distanceMeters": 1.3,
+         "distanceFeet": 4.27,
+         "rangeBonusFeet": 0,
+         "natural": 9,
+         "attackBonus": 100,
+         "attackBonusPenalty": 0,
+         "shootingIntoMeleePenalty": 0,
+         "result": "Hit",
+         "hit": true,
+         "targetHitPointsLeft": 1,
+         "centerDistanceMetersUnrounded": 1.2999999523162842,
+         "selectedArmorClass": 14,
+         "targetFlatFooted": false,
+         "targetOrdinaryArmorClass": 14,
+         "targetTouchArmorClass": 14,
+         "selected": "undetermined",
+         "productArmorClassMessage": "Firearm: Touch AC (4.3 ft.).",
+         "completedWithoutMisfire": true,
+         "autoHit": false,
+         "criticalRoll": false,
+         "criticalConfirmed": false,
+         "precisionImmune": false,
+         "initiatorInCombat": true,
+         "targetInCombat": true,
+         "armedWhenRollStarted": false,
+         "armedWhenRollEnded": false,
+         "gameSeconds": 43234.44,
+         "secondaryArmedWhenRollStarted": false,
+         "secondaryArmedWhenRollEnded": false,
+         "sequence": 3,
+         "initiatorCharacterLevel": 1,
+         "targetCharacterLevel": 0,
+         "targetHelpless": false,
+         "exactWatchedInstanceAtRollStart": false,
+         "exactWatchedInstanceAtRollEnd": false
+        },
+        {
+         "initiator": "KmgLoaderCompat_R10FullAttackAmmunition_1",
+         "target": "KmgLoaderCompat_Hostile_2",
+         "weapon": "KMG_EarlyPistol_Item",
+         "weaponRangeFeet": 20,
+         "fromWeaponAttackRule": true,
+         "distanceMeters": 1.3,
+         "distanceFeet": 4.27,
+         "rangeBonusFeet": 0,
+         "natural": 7,
+         "attackBonus": 96,
+         "attackBonusPenalty": 0,
+         "shootingIntoMeleePenalty": 0,
+         "result": "Hit",
+         "hit": true,
+         "targetHitPointsLeft": -6,
+         "centerDistanceMetersUnrounded": 1.2999999523162842,
+         "selectedArmorClass": 9,
+         "targetFlatFooted": true,
+         "targetOrdinaryArmorClass": 5,
+         "targetTouchArmorClass": 5,
+         "selected": "undetermined",
+         "productArmorClassMessage": "Firearm: Touch AC (4.3 ft.).",
+         "completedWithoutMisfire": true,
+         "autoHit": false,
+         "criticalRoll": false,
+         "criticalConfirmed": false,
+         "precisionImmune": false,
+         "initiatorInCombat": true,
+         "targetInCombat": false,
+         "armedWhenRollStarted": false,
+         "armedWhenRollEnded": false,
+         "gameSeconds": 43235.82,
+         "secondaryArmedWhenRollStarted": false,
+         "secondaryArmedWhenRollEnded": false,
+         "sequence": 6,
+         "initiatorCharacterLevel": 1,
+         "targetCharacterLevel": 0,
+         "targetHelpless": true,
+         "exactWatchedInstanceAtRollStart": false,
+         "exactWatchedInstanceAtRollEnd": false
+        },
+        {
+         "initiator": "KmgLoaderCompat_R10FullAttackAmmunition_3",
+         "target": "KmgLoaderCompat_Hostile_4",
+         "weapon": "KMG_EarlyPistol_Item",
+         "weaponRangeFeet": 20,
+         "fromWeaponAttackRule": true,
+         "distanceMeters": 1.3,
+         "distanceFeet": 4.27,
+         "rangeBonusFeet": 0,
+         "natural": 16,
+         "attackBonus": 100,
+         "attackBonusPenalty": 0,
+         "shootingIntoMeleePenalty": 0,
+         "result": "Hit",
+         "hit": true,
+         "targetHitPointsLeft": 1,
+         "centerDistanceMetersUnrounded": 1.2999999523162842,
+         "selectedArmorClass": 14,
+         "targetFlatFooted": false,
+         "targetOrdinaryArmorClass": 14,
+         "targetTouchArmorClass": 14,
+         "selected": "undetermined",
+         "productArmorClassMessage": "Firearm: Touch AC (4.3 ft.).",
+         "completedWithoutMisfire": true,
+         "autoHit": false,
+         "criticalRoll": false,
+         "criticalConfirmed": false,
+         "precisionImmune": false,
+         "initiatorInCombat": true,
+         "targetInCombat": true,
+         "armedWhenRollStarted": false,
+         "armedWhenRollEnded": false,
+         "gameSeconds": 43245.05,
+         "secondaryArmedWhenRollStarted": false,
+         "secondaryArmedWhenRollEnded": false,
+         "sequence": 9,
+         "initiatorCharacterLevel": 1,
+         "targetCharacterLevel": 0,
+         "targetHelpless": false,
+         "exactWatchedInstanceAtRollStart": false,
+         "exactWatchedInstanceAtRollEnd": false
+        },
+        {
+         "initiator": "KmgLoaderCompat_R10FullAttackAmmunition_3",
+         "target": "KmgLoaderCompat_Hostile_4",
+         "weapon": "KMG_EarlyPistol_Item",
+         "weaponRangeFeet": 20,
+         "fromWeaponAttackRule": true,
+         "distanceMeters": 1.3,
+         "distanceFeet": 4.27,
+         "rangeBonusFeet": 0,
+         "natural": 9,
+         "attackBonus": 96,
+         "attackBonusPenalty": 0,
+         "shootingIntoMeleePenalty": 0,
+         "result": "Hit",
+         "hit": true,
+         "targetHitPointsLeft": -4,
+         "centerDistanceMetersUnrounded": 1.2999999523162842,
+         "selectedArmorClass": 9,
+         "targetFlatFooted": true,
+         "targetOrdinaryArmorClass": 5,
+         "targetTouchArmorClass": 5,
+         "selected": "undetermined",
+         "productArmorClassMessage": "Firearm: Touch AC (4.3 ft.).",
+         "completedWithoutMisfire": true,
+         "autoHit": false,
+         "criticalRoll": false,
+         "criticalConfirmed": false,
+         "precisionImmune": false,
+         "initiatorInCombat": true,
+         "targetInCombat": false,
+         "armedWhenRollStarted": false,
+         "armedWhenRollEnded": false,
+         "gameSeconds": 43246.39,
+         "secondaryArmedWhenRollStarted": false,
+         "secondaryArmedWhenRollEnded": false,
+         "sequence": 12,
+         "initiatorCharacterLevel": 1,
+         "targetCharacterLevel": 0,
+         "targetHelpless": true,
+         "exactWatchedInstanceAtRollStart": false,
+         "exactWatchedInstanceAtRollEnd": false
+        }
+       ],
+       "damageOnWatchedUnits": [
+        {
+         "kind": "hitPoints",
+         "source": "KmgLoaderCompat_Hostile_2",
+         "target": "KmgLoaderCompat_R10FullAttackAmmunition_1",
+         "amount": 5,
+         "gameSeconds": 43233.74,
+         "fromShooter": false,
+         "hasAttackRoll": true,
+         "precisionDisabled": false,
+         "applied": 5,
+         "beforeDifficulty": 7,
+         "targetHitPointsLeft": 506,
+         "sequence": 1,
+         "watchedInstanceOnUnitAtThisEvent": false,
+         "packets": 1,
+         "packetKind": "physical",
+         "diceRolls": 1,
+         "diceSides": 8,
+         "bonus": 0,
+         "criticalModifier": null,
+         "rolled": 7,
+         "final": 7,
+         "deedShape": false
+        },
+        {
+         "kind": "hitPoints",
+         "source": "KmgLoaderCompat_Hostile_2",
+         "target": "KmgLoaderCompat_R10FullAttackAmmunition_1",
+         "amount": 6,
+         "gameSeconds": 43233.8,
+         "fromShooter": false,
+         "hasAttackRoll": true,
+         "precisionDisabled": false,
+         "applied": 6,
+         "beforeDifficulty": 8,
+         "targetHitPointsLeft": 500,
+         "sequence": 2,
+         "watchedInstanceOnUnitAtThisEvent": false,
+         "packets": 1,
+         "packetKind": "physical",
+         "diceRolls": 1,
+         "diceSides": 8,
+         "bonus": 0,
+         "criticalModifier": null,
+         "rolled": 8,
+         "final": 8,
+         "deedShape": false
+        },
+        {
+         "kind": "hitPoints",
+         "source": "KmgLoaderCompat_Hostile_2",
+         "target": "KmgLoaderCompat_R10FullAttackAmmunition_1",
+         "amount": 4,
+         "gameSeconds": 43234.48,
+         "fromShooter": false,
+         "hasAttackRoll": true,
+         "precisionDisabled": false,
+         "applied": 4,
+         "beforeDifficulty": 6,
+         "targetHitPointsLeft": 496,
+         "sequence": 4,
+         "watchedInstanceOnUnitAtThisEvent": false,
+         "packets": 1,
+         "packetKind": "physical",
+         "diceRolls": 1,
+         "diceSides": 8,
+         "bonus": 0,
+         "criticalModifier": null,
+         "rolled": 6,
+         "final": 6,
+         "deedShape": false
+        },
+        {
+         "kind": "hitPoints",
+         "source": "KmgLoaderCompat_R10FullAttackAmmunition_1",
+         "target": "KmgLoaderCompat_Hostile_2",
+         "amount": 7,
+         "gameSeconds": 43234.51,
+         "fromShooter": true,
+         "hasAttackRoll": true,
+         "precisionDisabled": false,
+         "applied": 7,
+         "beforeDifficulty": 7,
+         "targetHitPointsLeft": -6,
+         "sequence": 5,
+         "watchedInstanceOnUnitAtThisEvent": false,
+         "packets": 1,
+         "packetKind": "physical",
+         "diceRolls": 1,
+         "diceSides": 8,
+         "bonus": 0,
+         "criticalModifier": null,
+         "rolled": 7,
+         "final": 7,
+         "deedShape": false
+        },
+        {
+         "kind": "hitPoints",
+         "source": "KmgLoaderCompat_R10FullAttackAmmunition_1",
+         "target": "KmgLoaderCompat_Hostile_2",
+         "amount": 8,
+         "gameSeconds": 43235.86,
+         "fromShooter": true,
+         "hasAttackRoll": true,
+         "precisionDisabled": false,
+         "applied": 8,
+         "beforeDifficulty": 8,
+         "targetHitPointsLeft": -14,
+         "sequence": 7,
+         "watchedInstanceOnUnitAtThisEvent": false,
+         "packets": 1,
+         "packetKind": "physical",
+         "diceRolls": 1,
+         "diceSides": 8,
+         "bonus": 0,
+         "criticalModifier": null,
+         "rolled": 8,
+         "final": 8,
+         "deedShape": false
+        },
+        {
+         "kind": "hitPoints",
+         "source": "KmgLoaderCompat_Hostile_4",
+         "target": "KmgLoaderCompat_R10FullAttackAmmunition_3",
+         "amount": 3,
+         "gameSeconds": 43244.35,
+         "fromShooter": false,
+         "hasAttackRoll": true,
+         "precisionDisabled": false,
+         "applied": 3,
+         "beforeDifficulty": 4,
+         "targetHitPointsLeft": 508,
+         "sequence": 8,
+         "watchedInstanceOnUnitAtThisEvent": false,
+         "packets": 1,
+         "packetKind": "physical",
+         "diceRolls": 1,
+         "diceSides": 8,
+         "bonus": 0,
+         "criticalModifier": null,
+         "rolled": 4,
+         "final": 4,
+         "deedShape": false
+        },
+        {
+         "kind": "hitPoints",
+         "source": "KmgLoaderCompat_Hostile_4",
+         "target": "KmgLoaderCompat_R10FullAttackAmmunition_3",
+         "amount": 5,
+         "gameSeconds": 43245.09,
+         "fromShooter": false,
+         "hasAttackRoll": true,
+         "precisionDisabled": false,
+         "applied": 5,
+         "beforeDifficulty": 7,
+         "targetHitPointsLeft": 503,
+         "sequence": 10,
+         "watchedInstanceOnUnitAtThisEvent": false,
+         "packets": 1,
+         "packetKind": "physical",
+         "diceRolls": 1,
+         "diceSides": 8,
+         "bonus": 0,
+         "criticalModifier": null,
+         "rolled": 7,
+         "final": 7,
+         "deedShape": false
+        },
+        {
+         "kind": "hitPoints",
+         "source": "KmgLoaderCompat_R10FullAttackAmmunition_3",
+         "target": "KmgLoaderCompat_Hostile_4",
+         "amount": 5,
+         "gameSeconds": 43245.15,
+         "fromShooter": true,
+         "hasAttackRoll": true,
+         "precisionDisabled": false,
+         "applied": 5,
+         "beforeDifficulty": 5,
+         "targetHitPointsLeft": -4,
+         "sequence": 11,
+         "watchedInstanceOnUnitAtThisEvent": false,
+         "packets": 1,
+         "packetKind": "physical",
+         "diceRolls": 1,
+         "diceSides": 8,
+         "bonus": 0,
+         "criticalModifier": null,
+         "rolled": 5,
+         "final": 5,
+         "deedShape": false
+        },
+        {
+         "kind": "hitPoints",
+         "source": "KmgLoaderCompat_R10FullAttackAmmunition_3",
+         "target": "KmgLoaderCompat_Hostile_4",
+         "amount": 6,
+         "gameSeconds": 43246.42,
+         "fromShooter": true,
+         "hasAttackRoll": true,
+         "precisionDisabled": false,
+         "applied": 6,
+         "beforeDifficulty": 6,
+         "targetHitPointsLeft": -10,
+         "sequence": 13,
+         "watchedInstanceOnUnitAtThisEvent": false,
+         "packets": 1,
+         "packetKind": "physical",
+         "diceRolls": 1,
+         "diceSides": 8,
+         "bonus": 0,
+         "criticalModifier": null,
+         "rolled": 6,
+         "final": 6,
+         "deedShape": false
+        }
+       ],
+       "pausesLifted": 3,
+       "findings": [],
+       "endedBecause": "",
+       "turnBasedCombat": false
+      },
+      "kmgDeedLifecycle_dual-pistols-r9-quick-draw": {
+       "screenshots": [],
+       "script": "dualPistolQuickDraw",
+       "gameMode": "Pause",
+       "module": {
+        "status": "mode=FallbackPublished;fallback=fb4768a7d0314e268a4ce0b3d2a1db4a;published=True;providerPatchesRemoved=0;providerDescriptionReplaced=False",
+        "fallbackPublished": true,
+        "providerPatchesRemoved": 0,
+        "mode": "FallbackPublished"
+       },
+       "providerPresent": false,
+       "fallbackRegistered": true,
+       "selections": {
+        "basic": {
+         "present": true,
+         "provider": false,
+         "fallback": true,
+         "entriesNamedQuickDraw": 1
+        },
+        "combat": {
+         "present": true,
+         "provider": false,
+         "fallback": true,
+         "entriesNamedQuickDraw": 1
+        }
+       },
+       "equipmentPrefixes": [
+        {
+         "method": "UnitViewHandsEquipment.HandleEquipmentSetChanged",
+         "prefixes": [
+          "KingmakerGunslinger.QuickDraw.QuickDrawEquipmentPatches"
+         ]
+        },
+        {
+         "method": "UnitViewHandsEquipment.HandleEquipmentSlotUpdated",
+         "prefixes": [
+          "KingmakerGunslinger.QuickDraw.QuickDrawEquipmentPatches"
+         ]
+        },
+        {
+         "method": "TurnController.HandleUnitChangeActiveEquipmentSet",
+         "prefixes": [
+          "KingmakerGunslinger.QuickDraw.QuickDrawEquipmentPatches"
+         ]
+        }
+       ],
+       "featText": {
+        "provider": null,
+        "fallback": {
+         "name": "Quick Draw",
+         "description": "Drawing any weapon is a free action. A weapon-set change still costs a move action if it puts away a weapon, unless another ability makes that holster free.",
+         "icon": "KMG_Icon_quick-draw"
+        },
+        "productDescription": "Drawing any weapon is a free action. A weapon-set change still costs a move action if it puts away a weapon, unless another ability makes that holster free.",
+        "providerDescriptionReplaced": false
+       },
+       "realTimeCosts": {
+        "no-quick-draw": {
+         "quickDrawFact": null,
+         "effectiveQuickDraw": false,
+         "inCombat": true,
+         "setSwitchStowBothPistols": {
+          "nativeChargedPathStarted": true,
+          "maxMoveCooldown": 3.0,
+          "maxStandardCooldown": 0.0,
+          "grit": 5
+         },
+         "setSwitchDrawBothPistols": {
+          "nativeChargedPathStarted": true,
+          "maxMoveCooldown": 3.0,
+          "maxStandardCooldown": 0.0,
+          "grit": 5
+         },
+         "slotStowOffHandPistol": {
+          "nativeChargedPathStarted": true,
+          "maxMoveCooldown": 3.0,
+          "maxStandardCooldown": 0.0,
+          "grit": 5
+         },
+         "slotDrawOffHandPistol": {
+          "nativeChargedPathStarted": true,
+          "maxMoveCooldown": 3.0,
+          "maxStandardCooldown": 0.0,
+          "grit": 5
+         },
+         "setSwitchDrawCrossbow": {
+          "nativeChargedPathStarted": true,
+          "maxMoveCooldown": 3.0,
+          "maxStandardCooldown": 0.0,
+          "grit": 5
+         },
+         "setSwitchStowCrossbow": {
+          "nativeChargedPathStarted": true,
+          "maxMoveCooldown": 3.0,
+          "maxStandardCooldown": 0.0,
+          "grit": 5
+         }
+        },
+        "quick-draw-fallback": {
+         "quickDrawFact": "fb4768a7d0314e268a4ce0b3d2a1db4a",
+         "effectiveQuickDraw": true,
+         "inCombat": true,
+         "setSwitchStowBothPistols": {
+          "nativeChargedPathStarted": true,
+          "maxMoveCooldown": 3.0,
+          "maxStandardCooldown": 0.0,
+          "grit": 5
+         },
+         "setSwitchDrawBothPistols": {
+          "nativeChargedPathStarted": false,
+          "maxMoveCooldown": 0.0,
+          "maxStandardCooldown": 0.0,
+          "grit": 5
+         },
+         "slotStowOffHandPistol": {
+          "nativeChargedPathStarted": true,
+          "maxMoveCooldown": 3.0,
+          "maxStandardCooldown": 0.0,
+          "grit": 5
+         },
+         "slotDrawOffHandPistol": {
+          "nativeChargedPathStarted": false,
+          "maxMoveCooldown": 0.0,
+          "maxStandardCooldown": 0.0,
+          "grit": 5
+         },
+         "setSwitchDrawCrossbow": {
+          "nativeChargedPathStarted": false,
+          "maxMoveCooldown": 0.0,
+          "maxStandardCooldown": 0.0,
+          "grit": 5
+         },
+         "setSwitchStowCrossbow": {
+          "nativeChargedPathStarted": true,
+          "maxMoveCooldown": 3.0,
+          "maxStandardCooldown": 0.0,
+          "grit": 5
+         }
+        }
+       },
+       "silencedUnits": 23,
+       "buffEvents": [],
+       "attackRollsOnWatchedUnits": [],
+       "damageOnWatchedUnits": [],
+       "pausesLifted": 2,
+       "findings": [],
+       "endedBecause": "",
+       "turnBasedCombat": false
+      }
+     }
+    }
+   }
+  },
+  "20261208T173353Z-owner-0.33.0-dual-pistols-r9-provider": {
+   "sessionSummarySha256": "f0dbf47e222f8cae17084a89e5c3b57efb1f01205a60d345c536692021e86e63",
+   "status": "PASS",
+   "loaderProfile": "owner-0.33.0",
+   "candidatePackage": "KingmakerGunslinger-0.0.204-development-dual-pistols-s5v-4ea65cddebef.zip",
+   "candidatePackageSha256": "31411459a98e6ff649bf7c9cfe12a47e2f4dfdd1cf0d2bb7eb39cc487cdfecd7",
+   "candidateDllSha256": "43d72abe4b3d8e1ef6ce9b08ea6572a999788fda96ad50a370fbde74b3b0a114",
+   "producerCommit": "4ea65cddebef3423a57a2bacb80337e54c2eec1a",
+   "ownerSavesUnchanged": true,
+   "ownerInstallUnchanged": true,
+   "transactionSucceeded": true,
+   "launches": {
+    "01-dual-pistols-r9-provider": {
+     "harnessResultSha256": "f651b35efb5a4017041b9c9b74c4d9491bb655afd02bc5d35a627fe2131c3a10",
+     "steps": [
+      {
+       "status": "Done",
+       "failure": null
+      }
+     ],
+     "observations": {
+      "kmgDeedLifecycle_dual-pistols-r9-provider": {
+       "screenshots": [],
+       "script": "dualPistolQuickDraw",
+       "gameMode": "Default",
+       "module": {
+        "status": "mode=ProviderCanonical;fallback=fb4768a7d0314e268a4ce0b3d2a1db4a;published=False;providerPatchesRemoved=3;providerDescriptionReplaced=True",
+        "fallbackPublished": false,
+        "providerPatchesRemoved": 3,
+        "mode": "ProviderCanonical"
+       },
+       "providerPresent": true,
+       "fallbackRegistered": true,
+       "selections": {
+        "basic": {
+         "present": true,
+         "provider": true,
+         "fallback": false,
+         "entriesNamedQuickDraw": 1
+        },
+        "combat": {
+         "present": true,
+         "provider": true,
+         "fallback": false,
+         "entriesNamedQuickDraw": 1
+        }
+       },
+       "equipmentPrefixes": [
+        {
+         "method": "UnitViewHandsEquipment.HandleEquipmentSetChanged",
+         "prefixes": [
+          "CallOfTheWild.HoldingItemsMechanics.UnitViewHandsEquipment_HandleEquipmentSetChanged_Patch",
+          "KingmakerGunslinger.QuickDraw.QuickDrawEquipmentPatches"
+         ]
+        },
+        {
+         "method": "UnitViewHandsEquipment.HandleEquipmentSlotUpdated",
+         "prefixes": [
+          "CallOfTheWild.NewMechanics.EnchantmentMechanics.UnitViewHandsEquipment_HandleEquipmentSlotUpdated_Patch",
+          "KingmakerGunslinger.QuickDraw.QuickDrawEquipmentPatches"
+         ]
+        },
+        {
+         "method": "TurnController.HandleUnitChangeActiveEquipmentSet",
+         "prefixes": [
+          "CallOfTheWild.HoldingItemsMechanics.TurnController_HandleEquipmentSetChanged_Patch",
+          "KingmakerGunslinger.QuickDraw.QuickDrawEquipmentPatches"
+         ]
+        }
+       ],
+       "featText": {
+        "provider": {
+         "name": "Quick Draw",
+         "description": "Drawing any weapon is a free action. A weapon-set change still costs a move action if it puts away a weapon, unless another ability makes that holster free.",
+         "icon": null
+        },
+        "fallback": {
+         "name": "Quick Draw",
+         "description": "Drawing any weapon is a free action. A weapon-set change still costs a move action if it puts away a weapon, unless another ability makes that holster free.",
+         "icon": "KMG_Icon_quick-draw"
+        },
+        "productDescription": "Drawing any weapon is a free action. A weapon-set change still costs a move action if it puts away a weapon, unless another ability makes that holster free.",
+        "providerDescriptionReplaced": true
+       },
+       "realTimeCosts": {
+        "no-quick-draw": {
+         "quickDrawFact": null,
+         "effectiveQuickDraw": false,
+         "inCombat": true,
+         "setSwitchStowBothPistols": {
+          "nativeChargedPathStarted": true,
+          "maxMoveCooldown": 3.0,
+          "maxStandardCooldown": 0.0,
+          "grit": 5
+         },
+         "setSwitchDrawBothPistols": {
+          "nativeChargedPathStarted": true,
+          "maxMoveCooldown": 3.0,
+          "maxStandardCooldown": 0.0,
+          "grit": 5
+         },
+         "slotStowOffHandPistol": {
+          "nativeChargedPathStarted": true,
+          "maxMoveCooldown": 3.0,
+          "maxStandardCooldown": 0.0,
+          "grit": 5
+         },
+         "slotDrawOffHandPistol": {
+          "nativeChargedPathStarted": true,
+          "maxMoveCooldown": 3.0,
+          "maxStandardCooldown": 0.0,
+          "grit": 5
+         },
+         "setSwitchDrawCrossbow": {
+          "nativeChargedPathStarted": true,
+          "maxMoveCooldown": 3.0,
+          "maxStandardCooldown": 0.0,
+          "grit": 5
+         },
+         "setSwitchStowCrossbow": {
+          "nativeChargedPathStarted": true,
+          "maxMoveCooldown": 3.0,
+          "maxStandardCooldown": 0.0,
+          "grit": 5
+         }
+        },
+        "quick-draw-provider": {
+         "quickDrawFact": "ca0ac04222414763abd00f25c83e0e83",
+         "effectiveQuickDraw": true,
+         "inCombat": true,
+         "setSwitchStowBothPistols": {
+          "nativeChargedPathStarted": true,
+          "maxMoveCooldown": 3.0,
+          "maxStandardCooldown": 0.0,
+          "grit": 5
+         },
+         "setSwitchDrawBothPistols": {
+          "nativeChargedPathStarted": false,
+          "maxMoveCooldown": 0.0,
+          "maxStandardCooldown": 0.0,
+          "grit": 5
+         },
+         "slotStowOffHandPistol": {
+          "nativeChargedPathStarted": true,
+          "maxMoveCooldown": 3.0,
+          "maxStandardCooldown": 0.0,
+          "grit": 5
+         },
+         "slotDrawOffHandPistol": {
+          "nativeChargedPathStarted": false,
+          "maxMoveCooldown": 0.0,
+          "maxStandardCooldown": 0.0,
+          "grit": 5
+         },
+         "setSwitchDrawCrossbow": {
+          "nativeChargedPathStarted": false,
+          "maxMoveCooldown": 0.0,
+          "maxStandardCooldown": 0.0,
+          "grit": 5
+         },
+         "setSwitchStowCrossbow": {
+          "nativeChargedPathStarted": true,
+          "maxMoveCooldown": 3.0,
+          "maxStandardCooldown": 0.0,
+          "grit": 5
+         }
+        }
+       },
+       "silencedUnits": 25,
+       "fallbackHolderWithProvider": {
+        "holdsFallback": true,
+        "holdsProviderFact": true,
+        "effectiveQuickDraw": true,
+        "providerPrerequisiteFound": true,
+        "providerPrerequisitePasses": true,
+        "providerFactAfterFallbackRemoved": false
+       },
+       "buffEvents": [],
+       "attackRollsOnWatchedUnits": [],
+       "damageOnWatchedUnits": [],
+       "pausesLifted": 4,
+       "findings": [],
+       "endedBecause": "",
+       "turnBasedCombat": false
+      }
+     }
+    }
+   }
+  },
+  "20261208T174818Z-owner-0.33.0-dual-pistols-r9": {
+   "sessionSummarySha256": "18136c8a0b1531c0dff8fdbbea5fba30ba8c2ec9f362a1fc9c7def7195e11b38",
+   "status": "PASS",
+   "loaderProfile": "owner-0.33.0",
+   "candidatePackage": "KingmakerGunslinger-0.0.204-development-dual-pistols-s5w-5ada5f3ea481.zip",
+   "candidatePackageSha256": "641dc536804c1b9c045303259731d16094a4360cc7e95416433af02fa72b2380",
+   "candidateDllSha256": "cba0766ad088c7f46c7154aadfa8ff2e1c779ac089bd95fa1b7f0d74dd177235",
+   "producerCommit": "5ada5f3ea48189009010ad79cd140a23c39f7e90",
+   "ownerSavesUnchanged": true,
+   "ownerInstallUnchanged": true,
+   "transactionSucceeded": true,
+   "launches": {
+    "01-dual-pistols-r9": {
+     "harnessResultSha256": "58393d4a856ba52f8956cc40951ebf0917e5b85b4d4a1c56bfeb7baa65a1d227",
+     "steps": [
+      {
+       "status": "Done",
+       "failure": null
+      },
+      {
+       "status": "Done",
+       "failure": null
+      }
+     ],
+     "observations": {
+      "kmgDeedLifecycle_dual-pistols-r9-lightning-ammunition": {
+       "screenshots": [],
+       "script": "dualPistolDefects8",
+       "gameMode": "Default",
+       "defects8": {
+        "fullAttackLightningAmmunition-paperOn": {
+         "fixture": "a full attack by a level-1 Gunslinger (grit) with an empty main pistol A and a loaded off-hand pistol B, Rapid Reload (early pistol), Gun Twirling and Quick Draw, Lightning Reload granted, Reload Firearm auto-use on, paper mode off (loose ammunition: the ordinary reload is a move action, Lightning Reload is free), 4 powder, 4 balls and 4 paper cartridges, an adjacent Combat Reflexes foe as the target; the first shot's free Lightning Reload holsters B and that reaction is held (dispatch tick prefix); Use Paper Cartridges is switched on; then the reaction is released.",
+         "foeBefore": {
+          "remaining": 5,
+          "perRound": 5,
+          "cooldown": 0.0,
+          "generation": 1
+         },
+         "ammunitionBefore": {
+          "blackPowder": 4,
+          "leadBalls": 4,
+          "paperCartridges": 4
+         },
+         "rollsBeforeAttack": 0,
+         "holsterReactionHeld": true,
+         "isFullAttack": true,
+         "rollsWhileHolsterHeld": 0,
+         "result": "Success",
+         "attackRolls": [
+          {
+           "weapon": "primary",
+           "result": "Hit"
+          },
+          {
+           "weapon": "secondary",
+           "result": "Hit"
+          }
+         ],
+         "foeRollsOnActor": [
+          {
+           "t": 43235.71,
+           "attackOfOpportunity": true
+          },
+          {
+           "t": 43235.77,
+           "attackOfOpportunity": true
+          },
+          {
+           "t": 43236.47,
+           "attackOfOpportunity": true
+          }
+         ],
+         "reservations": [
+          {
+           "t": 43235.64,
+           "action": "Holster"
+          },
+          {
+           "t": 43235.75,
+           "action": "Reload"
+          }
+         ],
+         "markers": [
+          {
+           "t": 43235.33,
+           "event": "full attack ordered"
+          },
+          {
+           "t": 43235.64,
+           "event": "paper mode on; holster released"
+          },
+          {
+           "t": 43239.53,
+           "event": "attack finished (+1 s)"
+          }
+         ],
+         "foeAfter": {
+          "remaining": 5,
+          "perRound": 1,
+          "cooldown": 0.0,
+          "generation": 2
+         },
+         "a": {
+          "loadedRounds": 0,
+          "condition": "Normal"
+         },
+         "b": {
+          "loadedRounds": 0,
+          "condition": "Normal"
+         },
+         "lightningAllowanceUsed": false,
+         "ammunitionAfter": {
+          "blackPowder": 4,
+          "leadBalls": 4,
+          "paperCartridges": 3
+         }
+        },
+        "fullAttackLightningAmmunition-paperOnThenLoose": {
+         "fixture": "a full attack by a level-1 Gunslinger (grit) with an empty main pistol A and a loaded off-hand pistol B, Rapid Reload (early pistol), Gun Twirling and Quick Draw, Lightning Reload granted, Reload Firearm auto-use on, paper mode off (loose ammunition: the ordinary reload is a move action, Lightning Reload is free), 4 powder, 4 balls and 4 paper cartridges, an adjacent Combat Reflexes foe as the target; the first shot's free Lightning Reload holsters B and that reaction is held (dispatch tick prefix); Use Paper Cartridges is switched on; then the reaction is released; the ordinary reload's loading reaction is then held, Use Paper Cartridges switched off again (both pistols unchanged), and released.",
+         "foeBefore": {
+          "remaining": 5,
+          "perRound": 5,
+          "cooldown": 0.0,
+          "generation": 1
+         },
+         "ammunitionBefore": {
+          "blackPowder": 4,
+          "leadBalls": 4,
+          "paperCartridges": 4
+         },
+         "rollsBeforeAttack": 0,
+         "holsterReactionHeld": true,
+         "isFullAttack": true,
+         "rollsWhileHolsterHeld": 0,
+         "loadingReactionHeld": true,
+         "handsWhenLoadingHeld": {
+          "main": "primary",
+          "off": "secondary"
+         },
+         "result": "Success",
+         "attackRolls": [
+          {
+           "weapon": "primary",
+           "result": "Hit"
+          },
+          {
+           "weapon": "secondary",
+           "result": "Hit"
+          }
+         ],
+         "foeRollsOnActor": [
+          {
+           "t": 43246.28,
+           "attackOfOpportunity": true
+          },
+          {
+           "t": 43246.38,
+           "attackOfOpportunity": true
+          },
+          {
+           "t": 43247.08,
+           "attackOfOpportunity": true
+          }
+         ],
+         "reservations": [
+          {
+           "t": 43246.21,
+           "action": "Holster"
+          },
+          {
+           "t": 43246.31,
+           "action": "Reload"
+          }
+         ],
+         "markers": [
+          {
+           "t": 43245.88,
+           "event": "full attack ordered"
+          },
+          {
+           "t": 43246.21,
+           "event": "paper mode on; holster released"
+          },
+          {
+           "t": 43246.31,
+           "event": "paper mode off; loading released"
+          },
+          {
+           "t": 43250.06,
+           "event": "attack finished (+1 s)"
+          }
+         ],
+         "foeAfter": {
+          "remaining": 5,
+          "perRound": 1,
+          "cooldown": 0.0,
+          "generation": 2
+         },
+         "a": {
+          "loadedRounds": 0,
+          "condition": "Normal"
+         },
+         "b": {
+          "loadedRounds": 0,
+          "condition": "Normal"
+         },
+         "lightningAllowanceUsed": true,
+         "ammunitionAfter": {
+          "blackPowder": 3,
+          "leadBalls": 3,
+          "paperCartridges": 4
+         }
+        },
+        "fullAttackLightningAmmunition-control": {
+         "fixture": "a full attack by a level-1 Gunslinger (grit) with an empty main pistol A and a loaded off-hand pistol B, Rapid Reload (early pistol), Gun Twirling and Quick Draw, Lightning Reload granted, Reload Firearm auto-use on, paper mode off (loose ammunition: the ordinary reload is a move action, Lightning Reload is free), 4 powder, 4 balls and 4 paper cartridges, an adjacent Combat Reflexes foe as the target; the first shot's free Lightning Reload holsters B and that reaction is held (dispatch tick prefix); nothing changes (control); then the reaction is released.",
+         "foeBefore": {
+          "remaining": 5,
+          "perRound": 5,
+          "cooldown": 0.0,
+          "generation": 1
+         },
+         "ammunitionBefore": {
+          "blackPowder": 4,
+          "leadBalls": 4,
+          "paperCartridges": 4
+         },
+         "rollsBeforeAttack": 0,
+         "holsterReactionHeld": true,
+         "isFullAttack": true,
+         "rollsWhileHolsterHeld": 0,
+         "result": "Success",
+         "attackRolls": [
+          {
+           "weapon": "primary",
+           "result": "Hit"
+          },
+          {
+           "weapon": "secondary",
+           "result": "Hit"
+          }
+         ],
+         "foeRollsOnActor": [
+          {
+           "t": 43253.11,
+           "attackOfOpportunity": true
+          },
+          {
+           "t": 43253.83,
+           "attackOfOpportunity": true
+          }
+         ],
+         "reservations": [
+          {
+           "t": 43253.04,
+           "action": "Holster"
+          }
+         ],
+         "markers": [
+          {
+           "t": 43251.37,
+           "event": "full attack ordered"
+          },
+          {
+           "t": 43253.04,
+           "event": "holster released"
+          },
+          {
+           "t": 43256.9,
+           "event": "attack finished (+1 s)"
+          }
+         ],
+         "foeAfter": {
+          "remaining": 5,
+          "perRound": 1,
+          "cooldown": 0.0,
+          "generation": 2
+         },
+         "a": {
+          "loadedRounds": 0,
+          "condition": "Normal"
+         },
+         "b": {
+          "loadedRounds": 0,
+          "condition": "Normal"
+         },
+         "lightningAllowanceUsed": true,
+         "ammunitionAfter": {
+          "blackPowder": 3,
+          "leadBalls": 3,
+          "paperCartridges": 4
+         }
+        }
+       },
+       "silencedUnits": 25,
+       "buffEvents": [],
+       "attackRollsOnWatchedUnits": [
+        {
+         "initiator": "KmgLoaderCompat_Hostile_2",
+         "target": "KmgLoaderCompat_R10FullAttackAmmunition_1",
+         "targetArmorClass": 14,
+         "targetFlatFooted": false,
+         "hit": true,
+         "gameSeconds": 43235.71
+        },
+        {
+         "initiator": "KmgLoaderCompat_Hostile_2",
+         "target": "KmgLoaderCompat_R10FullAttackAmmunition_1",
+         "targetArmorClass": 14,
+         "targetFlatFooted": false,
+         "hit": false,
+         "gameSeconds": 43235.77
+        },
+        {
+         "initiator": "KmgLoaderCompat_R10FullAttackAmmunition_1",
+         "target": "KmgLoaderCompat_Hostile_2",
+         "targetArmorClass": 14,
+         "targetFlatFooted": false,
+         "hit": true,
+         "gameSeconds": 43236.43
+        },
+        {
+         "initiator": "KmgLoaderCompat_Hostile_2",
+         "target": "KmgLoaderCompat_R10FullAttackAmmunition_1",
+         "targetArmorClass": 14,
+         "targetFlatFooted": false,
+         "hit": true,
+         "gameSeconds": 43236.47
+        },
+        {
+         "initiator": "KmgLoaderCompat_R10FullAttackAmmunition_1",
+         "target": "KmgLoaderCompat_Hostile_2",
+         "targetArmorClass": 9,
+         "targetFlatFooted": true,
+         "hit": true,
+         "gameSeconds": 43237.77
+        },
+        {
+         "initiator": "KmgLoaderCompat_Hostile_4",
+         "target": "KmgLoaderCompat_R10FullAttackAmmunition_3",
+         "targetArmorClass": 14,
+         "targetFlatFooted": false,
+         "hit": false,
+         "gameSeconds": 43246.28
+        },
+        {
+         "initiator": "KmgLoaderCompat_Hostile_4",
+         "target": "KmgLoaderCompat_R10FullAttackAmmunition_3",
+         "targetArmorClass": 14,
+         "targetFlatFooted": false,
+         "hit": true,
+         "gameSeconds": 43246.38
+        },
+        {
+         "initiator": "KmgLoaderCompat_R10FullAttackAmmunition_3",
+         "target": "KmgLoaderCompat_Hostile_4",
+         "targetArmorClass": 14,
+         "targetFlatFooted": false,
+         "hit": true,
+         "gameSeconds": 43247.05
+        },
+        {
+         "initiator": "KmgLoaderCompat_Hostile_4",
+         "target": "KmgLoaderCompat_R10FullAttackAmmunition_3",
+         "targetArmorClass": 14,
+         "targetFlatFooted": false,
+         "hit": true,
+         "gameSeconds": 43247.08
+        },
+        {
+         "initiator": "KmgLoaderCompat_R10FullAttackAmmunition_3",
+         "target": "KmgLoaderCompat_Hostile_4",
+         "targetArmorClass": 9,
+         "targetFlatFooted": true,
+         "hit": true,
+         "gameSeconds": 43248.31
+        },
+        {
+         "initiator": "KmgLoaderCompat_Hostile_6",
+         "target": "KmgLoaderCompat_R10FullAttackAmmunition_5",
+         "targetArmorClass": 10,
+         "targetFlatFooted": true,
+         "hit": true,
+         "gameSeconds": 43253.11
+        },
+        {
+         "initiator": "KmgLoaderCompat_R10FullAttackAmmunition_5",
+         "target": "KmgLoaderCompat_Hostile_6",
+         "targetArmorClass": 14,
+         "targetFlatFooted": false,
+         "hit": true,
+         "gameSeconds": 43253.79
+        },
+        {
+         "initiator": "KmgLoaderCompat_Hostile_6",
+         "target": "KmgLoaderCompat_R10FullAttackAmmunition_5",
+         "targetArmorClass": 10,
+         "targetFlatFooted": true,
+         "hit": true,
+         "gameSeconds": 43253.83
+        },
+        {
+         "initiator": "KmgLoaderCompat_R10FullAttackAmmunition_5",
+         "target": "KmgLoaderCompat_Hostile_6",
+         "targetArmorClass": 9,
+         "targetFlatFooted": true,
+         "hit": true,
+         "gameSeconds": 43255.14
+        }
+       ],
+       "attackRollsByShooters": [
+        {
+         "initiator": "KmgLoaderCompat_R10FullAttackAmmunition_1",
+         "target": "KmgLoaderCompat_Hostile_2",
+         "weapon": "KMG_EarlyPistol_Item",
+         "weaponRangeFeet": 20,
+         "fromWeaponAttackRule": true,
+         "distanceMeters": 1.3,
+         "distanceFeet": 4.27,
+         "rangeBonusFeet": 0,
+         "natural": 6,
+         "attackBonus": 100,
+         "attackBonusPenalty": 0,
+         "shootingIntoMeleePenalty": 0,
+         "result": "Hit",
+         "hit": true,
+         "targetHitPointsLeft": 1,
+         "centerDistanceMetersUnrounded": 1.2999999523162842,
+         "selectedArmorClass": 14,
+         "targetFlatFooted": false,
+         "targetOrdinaryArmorClass": 14,
+         "targetTouchArmorClass": 14,
+         "selected": "undetermined",
+         "productArmorClassMessage": "Firearm: Touch AC (4.3 ft.).",
+         "completedWithoutMisfire": true,
+         "autoHit": false,
+         "criticalRoll": false,
+         "criticalConfirmed": false,
+         "precisionImmune": false,
+         "initiatorInCombat": true,
+         "targetInCombat": true,
+         "armedWhenRollStarted": false,
+         "armedWhenRollEnded": false,
+         "gameSeconds": 43236.43,
+         "secondaryArmedWhenRollStarted": false,
+         "secondaryArmedWhenRollEnded": false,
+         "sequence": 2,
+         "initiatorCharacterLevel": 1,
+         "targetCharacterLevel": 0,
+         "targetHelpless": false,
+         "exactWatchedInstanceAtRollStart": false,
+         "exactWatchedInstanceAtRollEnd": false
+        },
+        {
+         "initiator": "KmgLoaderCompat_R10FullAttackAmmunition_1",
+         "target": "KmgLoaderCompat_Hostile_2",
+         "weapon": "KMG_EarlyPistol_Item",
+         "weaponRangeFeet": 20,
+         "fromWeaponAttackRule": true,
+         "distanceMeters": 1.3,
+         "distanceFeet": 4.27,
+         "rangeBonusFeet": 0,
+         "natural": 7,
+         "attackBonus": 96,
+         "attackBonusPenalty": 0,
+         "shootingIntoMeleePenalty": 0,
+         "result": "Hit",
+         "hit": true,
+         "targetHitPointsLeft": 0,
+         "centerDistanceMetersUnrounded": 1.2999999523162842,
+         "selectedArmorClass": 9,
+         "targetFlatFooted": true,
+         "targetOrdinaryArmorClass": 5,
+         "targetTouchArmorClass": 5,
+         "selected": "undetermined",
+         "productArmorClassMessage": "Firearm: Touch AC (4.3 ft.).",
+         "completedWithoutMisfire": true,
+         "autoHit": false,
+         "criticalRoll": false,
+         "criticalConfirmed": false,
+         "precisionImmune": false,
+         "initiatorInCombat": true,
+         "targetInCombat": false,
+         "armedWhenRollStarted": false,
+         "armedWhenRollEnded": false,
+         "gameSeconds": 43237.77,
+         "secondaryArmedWhenRollStarted": false,
+         "secondaryArmedWhenRollEnded": false,
+         "sequence": 5,
+         "initiatorCharacterLevel": 1,
+         "targetCharacterLevel": 0,
+         "targetHelpless": true,
+         "exactWatchedInstanceAtRollStart": false,
+         "exactWatchedInstanceAtRollEnd": false
+        },
+        {
+         "initiator": "KmgLoaderCompat_R10FullAttackAmmunition_3",
+         "target": "KmgLoaderCompat_Hostile_4",
+         "weapon": "KMG_EarlyPistol_Item",
+         "weaponRangeFeet": 20,
+         "fromWeaponAttackRule": true,
+         "distanceMeters": 1.3,
+         "distanceFeet": 4.27,
+         "rangeBonusFeet": 0,
+         "natural": 7,
+         "attackBonus": 100,
+         "attackBonusPenalty": 0,
+         "shootingIntoMeleePenalty": 0,
+         "result": "Hit",
+         "hit": true,
+         "targetHitPointsLeft": 1,
+         "centerDistanceMetersUnrounded": 1.2999999523162842,
+         "selectedArmorClass": 14,
+         "targetFlatFooted": false,
+         "targetOrdinaryArmorClass": 14,
+         "targetTouchArmorClass": 14,
+         "selected": "undetermined",
+         "productArmorClassMessage": "Firearm: Touch AC (4.3 ft.).",
+         "completedWithoutMisfire": true,
+         "autoHit": false,
+         "criticalRoll": false,
+         "criticalConfirmed": false,
+         "precisionImmune": false,
+         "initiatorInCombat": true,
+         "targetInCombat": true,
+         "armedWhenRollStarted": false,
+         "armedWhenRollEnded": false,
+         "gameSeconds": 43247.05,
+         "secondaryArmedWhenRollStarted": false,
+         "secondaryArmedWhenRollEnded": false,
+         "sequence": 8,
+         "initiatorCharacterLevel": 1,
+         "targetCharacterLevel": 0,
+         "targetHelpless": false,
+         "exactWatchedInstanceAtRollStart": false,
+         "exactWatchedInstanceAtRollEnd": false
+        },
+        {
+         "initiator": "KmgLoaderCompat_R10FullAttackAmmunition_3",
+         "target": "KmgLoaderCompat_Hostile_4",
+         "weapon": "KMG_EarlyPistol_Item",
+         "weaponRangeFeet": 20,
+         "fromWeaponAttackRule": true,
+         "distanceMeters": 1.3,
+         "distanceFeet": 4.27,
+         "rangeBonusFeet": 0,
+         "natural": 19,
+         "attackBonus": 96,
+         "attackBonusPenalty": 0,
+         "shootingIntoMeleePenalty": 0,
+         "result": "Hit",
+         "hit": true,
+         "targetHitPointsLeft": -4,
+         "centerDistanceMetersUnrounded": 1.2999999523162842,
+         "selectedArmorClass": 9,
+         "targetFlatFooted": true,
+         "targetOrdinaryArmorClass": 5,
+         "targetTouchArmorClass": 5,
+         "selected": "undetermined",
+         "productArmorClassMessage": "Firearm: Touch AC (4.3 ft.).",
+         "completedWithoutMisfire": true,
+         "autoHit": false,
+         "criticalRoll": false,
+         "criticalConfirmed": false,
+         "precisionImmune": false,
+         "initiatorInCombat": true,
+         "targetInCombat": false,
+         "armedWhenRollStarted": false,
+         "armedWhenRollEnded": false,
+         "gameSeconds": 43248.31,
+         "secondaryArmedWhenRollStarted": false,
+         "secondaryArmedWhenRollEnded": false,
+         "sequence": 11,
+         "initiatorCharacterLevel": 1,
+         "targetCharacterLevel": 0,
+         "targetHelpless": true,
+         "exactWatchedInstanceAtRollStart": false,
+         "exactWatchedInstanceAtRollEnd": false
+        },
+        {
+         "initiator": "KmgLoaderCompat_R10FullAttackAmmunition_5",
+         "target": "KmgLoaderCompat_Hostile_6",
+         "weapon": "KMG_EarlyPistol_Item",
+         "weaponRangeFeet": 20,
+         "fromWeaponAttackRule": true,
+         "distanceMeters": 1.3,
+         "distanceFeet": 4.27,
+         "rangeBonusFeet": 0,
+         "natural": 17,
+         "attackBonus": 100,
+         "attackBonusPenalty": 0,
+         "shootingIntoMeleePenalty": 0,
+         "result": "Hit",
+         "hit": true,
+         "targetHitPointsLeft": 1,
+         "centerDistanceMetersUnrounded": 1.2999999523162842,
+         "selectedArmorClass": 14,
+         "targetFlatFooted": false,
+         "targetOrdinaryArmorClass": 14,
+         "targetTouchArmorClass": 14,
+         "selected": "undetermined",
+         "productArmorClassMessage": "Firearm: Touch AC (4.3 ft.).",
+         "completedWithoutMisfire": true,
+         "autoHit": false,
+         "criticalRoll": false,
+         "criticalConfirmed": false,
+         "precisionImmune": false,
+         "initiatorInCombat": true,
+         "targetInCombat": true,
+         "armedWhenRollStarted": false,
+         "armedWhenRollEnded": false,
+         "gameSeconds": 43253.79,
+         "secondaryArmedWhenRollStarted": false,
+         "secondaryArmedWhenRollEnded": false,
+         "sequence": 14,
+         "initiatorCharacterLevel": 1,
+         "targetCharacterLevel": 0,
+         "targetHelpless": false,
+         "exactWatchedInstanceAtRollStart": false,
+         "exactWatchedInstanceAtRollEnd": false
+        },
+        {
+         "initiator": "KmgLoaderCompat_R10FullAttackAmmunition_5",
+         "target": "KmgLoaderCompat_Hostile_6",
+         "weapon": "KMG_EarlyPistol_Item",
+         "weaponRangeFeet": 20,
+         "fromWeaponAttackRule": true,
+         "distanceMeters": 1.3,
+         "distanceFeet": 4.27,
+         "rangeBonusFeet": 0,
+         "natural": 3,
+         "attackBonus": 96,
+         "attackBonusPenalty": 0,
+         "shootingIntoMeleePenalty": 0,
+         "result": "Hit",
+         "hit": true,
+         "targetHitPointsLeft": -1,
+         "centerDistanceMetersUnrounded": 1.2999999523162842,
+         "selectedArmorClass": 9,
+         "targetFlatFooted": true,
+         "targetOrdinaryArmorClass": 5,
+         "targetTouchArmorClass": 5,
+         "selected": "undetermined",
+         "productArmorClassMessage": "Firearm: Touch AC (4.3 ft.).",
+         "completedWithoutMisfire": true,
+         "autoHit": false,
+         "criticalRoll": false,
+         "criticalConfirmed": false,
+         "precisionImmune": false,
+         "initiatorInCombat": true,
+         "targetInCombat": false,
+         "armedWhenRollStarted": false,
+         "armedWhenRollEnded": false,
+         "gameSeconds": 43255.14,
+         "secondaryArmedWhenRollStarted": false,
+         "secondaryArmedWhenRollEnded": false,
+         "sequence": 17,
+         "initiatorCharacterLevel": 1,
+         "targetCharacterLevel": 0,
+         "targetHelpless": true,
+         "exactWatchedInstanceAtRollStart": false,
+         "exactWatchedInstanceAtRollEnd": false
+        }
+       ],
+       "damageOnWatchedUnits": [
+        {
+         "kind": "hitPoints",
+         "source": "KmgLoaderCompat_Hostile_2",
+         "target": "KmgLoaderCompat_R10FullAttackAmmunition_1",
+         "amount": 6,
+         "gameSeconds": 43235.71,
+         "fromShooter": false,
+         "hasAttackRoll": true,
+         "precisionDisabled": false,
+         "applied": 6,
+         "beforeDifficulty": 8,
+         "targetHitPointsLeft": 505,
+         "sequence": 1,
+         "watchedInstanceOnUnitAtThisEvent": false,
+         "packets": 1,
+         "packetKind": "physical",
+         "diceRolls": 1,
+         "diceSides": 8,
+         "bonus": 0,
+         "criticalModifier": null,
+         "rolled": 8,
+         "final": 8,
+         "deedShape": false
+        },
+        {
+         "kind": "hitPoints",
+         "source": "KmgLoaderCompat_Hostile_2",
+         "target": "KmgLoaderCompat_R10FullAttackAmmunition_1",
+         "amount": 4,
+         "gameSeconds": 43236.47,
+         "fromShooter": false,
+         "hasAttackRoll": true,
+         "precisionDisabled": false,
+         "applied": 4,
+         "beforeDifficulty": 6,
+         "targetHitPointsLeft": 501,
+         "sequence": 3,
+         "watchedInstanceOnUnitAtThisEvent": false,
+         "packets": 1,
+         "packetKind": "physical",
+         "diceRolls": 1,
+         "diceSides": 8,
+         "bonus": 0,
+         "criticalModifier": null,
+         "rolled": 6,
+         "final": 6,
+         "deedShape": false
+        },
+        {
+         "kind": "hitPoints",
+         "source": "KmgLoaderCompat_R10FullAttackAmmunition_1",
+         "target": "KmgLoaderCompat_Hostile_2",
+         "amount": 1,
+         "gameSeconds": 43236.5,
+         "fromShooter": true,
+         "hasAttackRoll": true,
+         "precisionDisabled": false,
+         "applied": 1,
+         "beforeDifficulty": 1,
+         "targetHitPointsLeft": 0,
+         "sequence": 4,
+         "watchedInstanceOnUnitAtThisEvent": false,
+         "packets": 1,
+         "packetKind": "physical",
+         "diceRolls": 1,
+         "diceSides": 8,
+         "bonus": 0,
+         "criticalModifier": null,
+         "rolled": 1,
+         "final": 1,
+         "deedShape": false
+        },
+        {
+         "kind": "hitPoints",
+         "source": "KmgLoaderCompat_R10FullAttackAmmunition_1",
+         "target": "KmgLoaderCompat_Hostile_2",
+         "amount": 5,
+         "gameSeconds": 43237.8,
+         "fromShooter": true,
+         "hasAttackRoll": true,
+         "precisionDisabled": false,
+         "applied": 5,
+         "beforeDifficulty": 5,
+         "targetHitPointsLeft": -5,
+         "sequence": 6,
+         "watchedInstanceOnUnitAtThisEvent": false,
+         "packets": 1,
+         "packetKind": "physical",
+         "diceRolls": 1,
+         "diceSides": 8,
+         "bonus": 0,
+         "criticalModifier": null,
+         "rolled": 5,
+         "final": 5,
+         "deedShape": false
+        },
+        {
+         "kind": "hitPoints",
+         "source": "KmgLoaderCompat_Hostile_4",
+         "target": "KmgLoaderCompat_R10FullAttackAmmunition_3",
+         "amount": 3,
+         "gameSeconds": 43246.38,
+         "fromShooter": false,
+         "hasAttackRoll": true,
+         "precisionDisabled": false,
+         "applied": 3,
+         "beforeDifficulty": 4,
+         "targetHitPointsLeft": 508,
+         "sequence": 7,
+         "watchedInstanceOnUnitAtThisEvent": false,
+         "packets": 1,
+         "packetKind": "physical",
+         "diceRolls": 1,
+         "diceSides": 8,
+         "bonus": 0,
+         "criticalModifier": null,
+         "rolled": 4,
+         "final": 4,
+         "deedShape": false
+        },
+        {
+         "kind": "hitPoints",
+         "source": "KmgLoaderCompat_Hostile_4",
+         "target": "KmgLoaderCompat_R10FullAttackAmmunition_3",
+         "amount": 2,
+         "gameSeconds": 43247.08,
+         "fromShooter": false,
+         "hasAttackRoll": true,
+         "precisionDisabled": false,
+         "applied": 2,
+         "beforeDifficulty": 3,
+         "targetHitPointsLeft": 506,
+         "sequence": 9,
+         "watchedInstanceOnUnitAtThisEvent": false,
+         "packets": 1,
+         "packetKind": "physical",
+         "diceRolls": 1,
+         "diceSides": 8,
+         "bonus": 0,
+         "criticalModifier": null,
+         "rolled": 3,
+         "final": 3,
+         "deedShape": false
+        },
+        {
+         "kind": "hitPoints",
+         "source": "KmgLoaderCompat_R10FullAttackAmmunition_3",
+         "target": "KmgLoaderCompat_Hostile_4",
+         "amount": 5,
+         "gameSeconds": 43247.14,
+         "fromShooter": true,
+         "hasAttackRoll": true,
+         "precisionDisabled": false,
+         "applied": 5,
+         "beforeDifficulty": 5,
+         "targetHitPointsLeft": -4,
+         "sequence": 10,
+         "watchedInstanceOnUnitAtThisEvent": false,
+         "packets": 1,
+         "packetKind": "physical",
+         "diceRolls": 1,
+         "diceSides": 8,
+         "bonus": 0,
+         "criticalModifier": null,
+         "rolled": 5,
+         "final": 5,
+         "deedShape": false
+        },
+        {
+         "kind": "hitPoints",
+         "source": "KmgLoaderCompat_R10FullAttackAmmunition_3",
+         "target": "KmgLoaderCompat_Hostile_4",
+         "amount": 7,
+         "gameSeconds": 43248.35,
+         "fromShooter": true,
+         "hasAttackRoll": true,
+         "precisionDisabled": false,
+         "applied": 7,
+         "beforeDifficulty": 7,
+         "targetHitPointsLeft": -11,
+         "sequence": 12,
+         "watchedInstanceOnUnitAtThisEvent": false,
+         "packets": 1,
+         "packetKind": "physical",
+         "diceRolls": 1,
+         "diceSides": 8,
+         "bonus": 0,
+         "criticalModifier": null,
+         "rolled": 7,
+         "final": 7,
+         "deedShape": false
+        },
+        {
+         "kind": "hitPoints",
+         "source": "KmgLoaderCompat_Hostile_6",
+         "target": "KmgLoaderCompat_R10FullAttackAmmunition_5",
+         "amount": 6,
+         "gameSeconds": 43253.11,
+         "fromShooter": false,
+         "hasAttackRoll": true,
+         "precisionDisabled": false,
+         "applied": 6,
+         "beforeDifficulty": 8,
+         "targetHitPointsLeft": 505,
+         "sequence": 13,
+         "watchedInstanceOnUnitAtThisEvent": false,
+         "packets": 1,
+         "packetKind": "physical",
+         "diceRolls": 1,
+         "diceSides": 8,
+         "bonus": 0,
+         "criticalModifier": null,
+         "rolled": 8,
+         "final": 8,
+         "deedShape": false
+        },
+        {
+         "kind": "hitPoints",
+         "source": "KmgLoaderCompat_Hostile_6",
+         "target": "KmgLoaderCompat_R10FullAttackAmmunition_5",
+         "amount": 6,
+         "gameSeconds": 43253.83,
+         "fromShooter": false,
+         "hasAttackRoll": true,
+         "precisionDisabled": false,
+         "applied": 6,
+         "beforeDifficulty": 8,
+         "targetHitPointsLeft": 499,
+         "sequence": 15,
+         "watchedInstanceOnUnitAtThisEvent": false,
+         "packets": 1,
+         "packetKind": "physical",
+         "diceRolls": 1,
+         "diceSides": 8,
+         "bonus": 0,
+         "criticalModifier": 2,
+         "rolled": 8,
+         "final": 8,
+         "deedShape": false
+        },
+        {
+         "kind": "hitPoints",
+         "source": "KmgLoaderCompat_R10FullAttackAmmunition_5",
+         "target": "KmgLoaderCompat_Hostile_6",
+         "amount": 2,
+         "gameSeconds": 43253.87,
+         "fromShooter": true,
+         "hasAttackRoll": true,
+         "precisionDisabled": false,
+         "applied": 2,
+         "beforeDifficulty": 2,
+         "targetHitPointsLeft": -1,
+         "sequence": 16,
+         "watchedInstanceOnUnitAtThisEvent": false,
+         "packets": 1,
+         "packetKind": "physical",
+         "diceRolls": 1,
+         "diceSides": 8,
+         "bonus": 0,
+         "criticalModifier": null,
+         "rolled": 2,
+         "final": 2,
+         "deedShape": false
+        },
+        {
+         "kind": "hitPoints",
+         "source": "KmgLoaderCompat_R10FullAttackAmmunition_5",
+         "target": "KmgLoaderCompat_Hostile_6",
+         "amount": 1,
+         "gameSeconds": 43255.17,
+         "fromShooter": true,
+         "hasAttackRoll": true,
+         "precisionDisabled": false,
+         "applied": 1,
+         "beforeDifficulty": 1,
+         "targetHitPointsLeft": -2,
+         "sequence": 18,
+         "watchedInstanceOnUnitAtThisEvent": false,
+         "packets": 1,
+         "packetKind": "physical",
+         "diceRolls": 1,
+         "diceSides": 8,
+         "bonus": 0,
+         "criticalModifier": null,
+         "rolled": 1,
+         "final": 1,
+         "deedShape": false
+        }
+       ],
+       "pausesLifted": 4,
+       "findings": [],
+       "endedBecause": "",
+       "turnBasedCombat": false
+      },
+      "kmgDeedLifecycle_dual-pistols-r9-quick-draw": {
+       "screenshots": [],
+       "script": "dualPistolQuickDraw",
+       "gameMode": "Pause",
+       "module": {
+        "status": "mode=FallbackPublished;fallback=fb4768a7d0314e268a4ce0b3d2a1db4a;published=True;providerPatchesRemoved=0;providerDescriptionReplaced=False",
+        "fallbackPublished": true,
+        "providerPatchesRemoved": 0,
+        "mode": "FallbackPublished"
+       },
+       "providerPresent": false,
+       "fallbackRegistered": true,
+       "selections": {
+        "basic": {
+         "present": true,
+         "provider": false,
+         "fallback": true,
+         "entriesNamedQuickDraw": 1
+        },
+        "combat": {
+         "present": true,
+         "provider": false,
+         "fallback": true,
+         "entriesNamedQuickDraw": 1
+        }
+       },
+       "equipmentPrefixes": [
+        {
+         "method": "UnitViewHandsEquipment.HandleEquipmentSetChanged",
+         "prefixes": [
+          "KingmakerGunslinger.QuickDraw.QuickDrawEquipmentPatches"
+         ]
+        },
+        {
+         "method": "UnitViewHandsEquipment.HandleEquipmentSlotUpdated",
+         "prefixes": [
+          "KingmakerGunslinger.QuickDraw.QuickDrawEquipmentPatches"
+         ]
+        },
+        {
+         "method": "TurnController.HandleUnitChangeActiveEquipmentSet",
+         "prefixes": [
+          "KingmakerGunslinger.QuickDraw.QuickDrawEquipmentPatches"
+         ]
+        }
+       ],
+       "featText": {
+        "provider": null,
+        "fallback": {
+         "name": "Quick Draw",
+         "description": "Drawing any weapon is a free action. A weapon-set change still costs a move action if it puts away a weapon, unless another ability makes that holster free.",
+         "icon": "KMG_Icon_quick-draw"
+        },
+        "productDescription": "Drawing any weapon is a free action. A weapon-set change still costs a move action if it puts away a weapon, unless another ability makes that holster free.",
+        "providerDescriptionReplaced": false
+       },
+       "realTimeCosts": {
+        "no-quick-draw": {
+         "quickDrawFact": null,
+         "effectiveQuickDraw": false,
+         "inCombat": true,
+         "setSwitchStowBothPistols": {
+          "nativeChargedPathStarted": true,
+          "maxMoveCooldown": 3.0,
+          "maxStandardCooldown": 0.0,
+          "grit": 5
+         },
+         "setSwitchDrawBothPistols": {
+          "nativeChargedPathStarted": true,
+          "maxMoveCooldown": 3.0,
+          "maxStandardCooldown": 0.0,
+          "grit": 5
+         },
+         "slotStowOffHandPistol": {
+          "nativeChargedPathStarted": true,
+          "maxMoveCooldown": 3.0,
+          "maxStandardCooldown": 0.0,
+          "grit": 5
+         },
+         "slotDrawOffHandPistol": {
+          "nativeChargedPathStarted": true,
+          "maxMoveCooldown": 3.0,
+          "maxStandardCooldown": 0.0,
+          "grit": 5
+         },
+         "setSwitchDrawCrossbow": {
+          "nativeChargedPathStarted": true,
+          "maxMoveCooldown": 3.0,
+          "maxStandardCooldown": 0.0,
+          "grit": 5
+         },
+         "setSwitchStowCrossbow": {
+          "nativeChargedPathStarted": true,
+          "maxMoveCooldown": 3.0,
+          "maxStandardCooldown": 0.0,
+          "grit": 5
+         }
+        },
+        "quick-draw-fallback": {
+         "quickDrawFact": "fb4768a7d0314e268a4ce0b3d2a1db4a",
+         "effectiveQuickDraw": true,
+         "inCombat": true,
+         "setSwitchStowBothPistols": {
+          "nativeChargedPathStarted": true,
+          "maxMoveCooldown": 3.0,
+          "maxStandardCooldown": 0.0,
+          "grit": 5
+         },
+         "setSwitchDrawBothPistols": {
+          "nativeChargedPathStarted": false,
+          "maxMoveCooldown": 0.0,
+          "maxStandardCooldown": 0.0,
+          "grit": 5
+         },
+         "slotStowOffHandPistol": {
+          "nativeChargedPathStarted": true,
+          "maxMoveCooldown": 3.0,
+          "maxStandardCooldown": 0.0,
+          "grit": 5
+         },
+         "slotDrawOffHandPistol": {
+          "nativeChargedPathStarted": false,
+          "maxMoveCooldown": 0.0,
+          "maxStandardCooldown": 0.0,
+          "grit": 5
+         },
+         "setSwitchDrawCrossbow": {
+          "nativeChargedPathStarted": false,
+          "maxMoveCooldown": 0.0,
+          "maxStandardCooldown": 0.0,
+          "grit": 5
+         },
+         "setSwitchStowCrossbow": {
+          "nativeChargedPathStarted": true,
+          "maxMoveCooldown": 3.0,
+          "maxStandardCooldown": 0.0,
+          "grit": 5
+         }
+        }
+       },
+       "silencedUnits": 20,
+       "buffEvents": [],
+       "attackRollsOnWatchedUnits": [],
+       "damageOnWatchedUnits": [],
+       "pausesLifted": 2,
+       "findings": [],
+       "endedBecause": "",
+       "turnBasedCombat": false
+      }
+     }
+    }
+   }
+  },
+  "20261208T175133Z-owner-0.33.0-dual-pistols-r9-provider": {
+   "sessionSummarySha256": "0447dd796c44fc0f91f441bf41fffb6f04ec8f74a017207a0e9fcaeea7654f16",
+   "status": "PASS",
+   "loaderProfile": "owner-0.33.0",
+   "candidatePackage": "KingmakerGunslinger-0.0.204-development-dual-pistols-s5w-5ada5f3ea481.zip",
+   "candidatePackageSha256": "641dc536804c1b9c045303259731d16094a4360cc7e95416433af02fa72b2380",
+   "candidateDllSha256": "cba0766ad088c7f46c7154aadfa8ff2e1c779ac089bd95fa1b7f0d74dd177235",
+   "producerCommit": "5ada5f3ea48189009010ad79cd140a23c39f7e90",
+   "ownerSavesUnchanged": true,
+   "ownerInstallUnchanged": true,
+   "transactionSucceeded": true,
+   "launches": {
+    "01-dual-pistols-r9-provider": {
+     "harnessResultSha256": "76a947aa612e43ecbd478233adf8cc32f7497c396a8255b55e220dd1b8253774",
+     "steps": [
+      {
+       "status": "Done",
+       "failure": null
+      }
+     ],
+     "observations": {
+      "kmgDeedLifecycle_dual-pistols-r9-provider": {
+       "screenshots": [],
+       "script": "dualPistolQuickDraw",
+       "gameMode": "Default",
+       "module": {
+        "status": "mode=ProviderCanonical;fallback=fb4768a7d0314e268a4ce0b3d2a1db4a;published=False;providerPatchesRemoved=3;providerDescriptionReplaced=True",
+        "fallbackPublished": false,
+        "providerPatchesRemoved": 3,
+        "mode": "ProviderCanonical"
+       },
+       "providerPresent": true,
+       "fallbackRegistered": true,
+       "selections": {
+        "basic": {
+         "present": true,
+         "provider": true,
+         "fallback": false,
+         "entriesNamedQuickDraw": 1
+        },
+        "combat": {
+         "present": true,
+         "provider": true,
+         "fallback": false,
+         "entriesNamedQuickDraw": 1
+        }
+       },
+       "equipmentPrefixes": [
+        {
+         "method": "UnitViewHandsEquipment.HandleEquipmentSetChanged",
+         "prefixes": [
+          "CallOfTheWild.HoldingItemsMechanics.UnitViewHandsEquipment_HandleEquipmentSetChanged_Patch",
+          "KingmakerGunslinger.QuickDraw.QuickDrawEquipmentPatches"
+         ]
+        },
+        {
+         "method": "UnitViewHandsEquipment.HandleEquipmentSlotUpdated",
+         "prefixes": [
+          "CallOfTheWild.NewMechanics.EnchantmentMechanics.UnitViewHandsEquipment_HandleEquipmentSlotUpdated_Patch",
+          "KingmakerGunslinger.QuickDraw.QuickDrawEquipmentPatches"
+         ]
+        },
+        {
+         "method": "TurnController.HandleUnitChangeActiveEquipmentSet",
+         "prefixes": [
+          "CallOfTheWild.HoldingItemsMechanics.TurnController_HandleEquipmentSetChanged_Patch",
+          "KingmakerGunslinger.QuickDraw.QuickDrawEquipmentPatches"
+         ]
+        }
+       ],
+       "featText": {
+        "provider": {
+         "name": "Quick Draw",
+         "description": "Drawing any weapon is a free action. A weapon-set change still costs a move action if it puts away a weapon, unless another ability makes that holster free.",
+         "icon": null
+        },
+        "fallback": {
+         "name": "Quick Draw",
+         "description": "Drawing any weapon is a free action. A weapon-set change still costs a move action if it puts away a weapon, unless another ability makes that holster free.",
+         "icon": "KMG_Icon_quick-draw"
+        },
+        "productDescription": "Drawing any weapon is a free action. A weapon-set change still costs a move action if it puts away a weapon, unless another ability makes that holster free.",
+        "providerDescriptionReplaced": true
+       },
+       "realTimeCosts": {
+        "no-quick-draw": {
+         "quickDrawFact": null,
+         "effectiveQuickDraw": false,
+         "inCombat": true,
+         "setSwitchStowBothPistols": {
+          "nativeChargedPathStarted": true,
+          "maxMoveCooldown": 3.0,
+          "maxStandardCooldown": 0.0,
+          "grit": 5
+         },
+         "setSwitchDrawBothPistols": {
+          "nativeChargedPathStarted": true,
+          "maxMoveCooldown": 3.0,
+          "maxStandardCooldown": 0.0,
+          "grit": 5
+         },
+         "slotStowOffHandPistol": {
+          "nativeChargedPathStarted": true,
+          "maxMoveCooldown": 3.0,
+          "maxStandardCooldown": 0.0,
+          "grit": 5
+         },
+         "slotDrawOffHandPistol": {
+          "nativeChargedPathStarted": true,
+          "maxMoveCooldown": 3.0,
+          "maxStandardCooldown": 0.0,
+          "grit": 5
+         },
+         "setSwitchDrawCrossbow": {
+          "nativeChargedPathStarted": true,
+          "maxMoveCooldown": 3.0,
+          "maxStandardCooldown": 0.0,
+          "grit": 5
+         },
+         "setSwitchStowCrossbow": {
+          "nativeChargedPathStarted": true,
+          "maxMoveCooldown": 3.0,
+          "maxStandardCooldown": 0.0,
+          "grit": 5
+         }
+        },
+        "quick-draw-provider": {
+         "quickDrawFact": "ca0ac04222414763abd00f25c83e0e83",
+         "effectiveQuickDraw": true,
+         "inCombat": true,
+         "setSwitchStowBothPistols": {
+          "nativeChargedPathStarted": true,
+          "maxMoveCooldown": 3.0,
+          "maxStandardCooldown": 0.0,
+          "grit": 5
+         },
+         "setSwitchDrawBothPistols": {
+          "nativeChargedPathStarted": false,
+          "maxMoveCooldown": 0.0,
+          "maxStandardCooldown": 0.0,
+          "grit": 5
+         },
+         "slotStowOffHandPistol": {
+          "nativeChargedPathStarted": true,
+          "maxMoveCooldown": 3.0,
+          "maxStandardCooldown": 0.0,
+          "grit": 5
+         },
+         "slotDrawOffHandPistol": {
+          "nativeChargedPathStarted": false,
+          "maxMoveCooldown": 0.0,
+          "maxStandardCooldown": 0.0,
+          "grit": 5
+         },
+         "setSwitchDrawCrossbow": {
+          "nativeChargedPathStarted": false,
+          "maxMoveCooldown": 0.0,
+          "maxStandardCooldown": 0.0,
+          "grit": 5
+         },
+         "setSwitchStowCrossbow": {
+          "nativeChargedPathStarted": true,
+          "maxMoveCooldown": 3.0,
+          "maxStandardCooldown": 0.0,
+          "grit": 5
+         }
+        }
+       },
+       "silencedUnits": 25,
+       "fallbackHolderWithProvider": {
+        "holdsFallback": true,
+        "holdsProviderFact": true,
+        "effectiveQuickDraw": true,
+        "providerPrerequisiteFound": true,
+        "providerPrerequisitePasses": true,
+        "providerFactAfterFallbackRemoved": false
+       },
+       "buffEvents": [],
+       "attackRollsOnWatchedUnits": [],
+       "damageOnWatchedUnits": [],
+       "pausesLifted": 4,
+       "findings": [],
+       "endedBecause": "",
+       "turnBasedCombat": false
+      }
+     }
+    }
+   }
+  },
+  "20261208T175523Z-owner-0.33.0-dual-pistols-icons": {
+   "sessionSummarySha256": "43927ab98387a820b7daeb46b6d5444bc3b428581b0b24c660c22205636fa1b7",
+   "status": "PASS",
+   "loaderProfile": "owner-0.33.0",
+   "candidatePackage": "KingmakerGunslinger-0.0.204-development-dual-pistols-s5w-5ada5f3ea481.zip",
+   "candidatePackageSha256": "641dc536804c1b9c045303259731d16094a4360cc7e95416433af02fa72b2380",
+   "candidateDllSha256": "cba0766ad088c7f46c7154aadfa8ff2e1c779ac089bd95fa1b7f0d74dd177235",
+   "producerCommit": "5ada5f3ea48189009010ad79cd140a23c39f7e90",
+   "ownerSavesUnchanged": true,
+   "ownerInstallUnchanged": true,
+   "transactionSucceeded": true,
+   "launches": {
+    "01-dual-pistols-icons": {
+     "harnessResultSha256": "635d4b35a0e7a64802dcdecd19371cd4220cb365439b7475817d24ac0ebc92e6",
+     "steps": [
+      {
+       "status": "Done",
+       "failure": null
+      }
+     ],
+     "observations": {
+      "kmgDeedLifecycle_dual-pistols-icons": {
+       "screenshots": [],
+       "script": "dualPistolIcons",
+       "gameMode": "Default",
+       "icons": {
+        "installedBytes": {
+         "amateur-gunslinger": {
+          "sha256": "a26502aa9bd8b52f78ac346842f70396178775d6bab20c8193f7e1fe11b9d051",
+          "matchesFinalExport": true
+         },
+         "extra-grit": {
+          "sha256": "fe4624e280f7b0afbe594b51506be5dc5fddffbfb64a2acd4255ae8bce9f105a",
+          "matchesFinalExport": true
+         },
+         "gun-twirling": {
+          "sha256": "ff22322b045439de5dc10940ebdc4056f3732770555628b703005fea69840d0f",
+          "matchesFinalExport": true
+         },
+         "quick-draw": {
+          "sha256": "3c98c43a44a664e3461597b98fa07f1a8fe8049550badb8861e6b5d29931520e",
+          "matchesFinalExport": true
+         },
+         "use-off-hand-pistol": {
+          "sha256": "cb860f69a13e665f80c5652ad49518fb11a194441985fd4c21ad71a097498bcc",
+          "matchesFinalExport": true
+         }
+        },
+        "consumers": [
+         {
+          "symbol": "KMG.Feats.QuickDraw",
+          "guid": "fb4768a7d0314e268a4ce0b3d2a1db4a",
+          "key": "quick-draw",
+          "resolved": true,
+          "sprite": "KMG_Icon_quick-draw",
+          "matches": true,
+          "size": [
+           64.0,
+           64.0
+          ]
+         },
+         {
+          "symbol": "KMG.Feats.GunTwirling",
+          "guid": "a915aabd17714a56b410de0dff7dad42",
+          "key": "gun-twirling",
+          "resolved": true,
+          "sprite": "KMG_Icon_gun-twirling",
+          "matches": true,
+          "size": [
+           64.0,
+           64.0
+          ]
+         },
+         {
+          "symbol": "KMG.Feats.GunTwirling.Feint",
+          "guid": "a2cf1686dcca4c5b925ad41622a0c63b",
+          "key": "gun-twirling",
+          "resolved": true,
+          "sprite": "KMG_Icon_gun-twirling",
+          "matches": true,
+          "size": [
+           64.0,
+           64.0
+          ]
+         },
+         {
+          "symbol": "KMG.Feats.GunTwirling.FeintTarget",
+          "guid": "24a97d57a4514e0ca559e5cedaa06670",
+          "key": "gun-twirling",
+          "resolved": true,
+          "sprite": "KMG_Icon_gun-twirling",
+          "matches": true,
+          "size": [
+           64.0,
+           64.0
+          ]
+         },
+         {
+          "symbol": "KMG.Feats.AmateurGunslinger",
+          "guid": "c77c65ba2b6d46588d2d8455299c88a8",
+          "key": "amateur-gunslinger",
+          "resolved": true,
+          "sprite": "KMG_Icon_amateur-gunslinger",
+          "matches": true,
+          "size": [
+           64.0,
+           64.0
+          ]
+         },
+         {
+          "symbol": "KMG.Feats.AmateurGunslinger.KeepAmateur",
+          "guid": "a7e310b7bdbe46ef88b3bcb3f1a1996a",
+          "key": "amateur-gunslinger",
+          "resolved": true,
+          "sprite": "KMG_Icon_amateur-gunslinger",
+          "matches": true,
+          "size": [
+           64.0,
+           64.0
+          ]
+         },
+         {
+          "symbol": "KMG.Feats.ExtraGrit",
+          "guid": "b53c4d4da54f42609f6fd7b54eaafc76",
+          "key": "extra-grit",
+          "resolved": true,
+          "sprite": "KMG_Icon_extra-grit",
+          "matches": true,
+          "size": [
+           64.0,
+           64.0
+          ]
+         },
+         {
+          "symbol": "KMG.Feats.AmateurGunslinger.Exchange",
+          "guid": "90eac1e1ef0e462f88ef9f54e2da7550",
+          "key": "extra-grit",
+          "resolved": true,
+          "sprite": "KMG_Icon_extra-grit",
+          "matches": true,
+          "size": [
+           64.0,
+           64.0
+          ]
+         },
+         {
+          "symbol": "KMG.Feats.AmateurGunslinger.ExchangeForExtraGrit",
+          "guid": "2508f4c369f040ba8043fe829714fc9e",
+          "key": "extra-grit",
+          "resolved": true,
+          "sprite": "KMG_Icon_extra-grit",
+          "matches": true,
+          "size": [
+           64.0,
+           64.0
+          ]
+         },
+         {
+          "symbol": "KMG.DualPistols.UseOffHandPistol",
+          "guid": "26d0af4308ca4a4c9a2c95913d909d39",
+          "key": "use-off-hand-pistol",
+          "resolved": true,
+          "sprite": "KMG_Icon_use-off-hand-pistol",
+          "matches": true,
+          "size": [
+           64.0,
+           64.0
+          ]
+         }
+        ],
+        "providerQuickDraw": {
+         "present": false,
+         "sprite": null,
+         "keptOwnArt": true,
+         "mode": "FallbackPublished"
+        },
+        "hiddenMarker": {
+         "resolved": true,
+         "sprite": null
+        },
+        "featList": {
+         "screenshots": [
+          "dual-pistols-icons-feats-a915aabd.png",
+          "dual-pistols-icons-feats-b53c4d4d.png",
+          "dual-pistols-icons-feats-c77c65ba.png",
+          "dual-pistols-icons-feats-fb4768a7.png",
+          "dual-pistols-icons-feat-description.png",
+          "dual-pistols-icons-quick-draw-description.png"
+         ],
+         "selectionsOffered": [
+          "BasicFeatSelection"
+         ],
+         "navigation": [
+          "Skills",
+          "Abilities"
+         ],
+         "selectionOnScreen": true,
+         "showAll": true,
+         "rows": [
+          {
+           "guid": "a915aabd17714a56b410de0dff7dad42",
+           "rendered": true,
+           "name": "Gun Twirling",
+           "drawnSprite": "KMG_Icon_gun-twirling",
+           "drawnMatchesBlueprint": true,
+           "selectable": false
+          },
+          {
+           "guid": "b53c4d4da54f42609f6fd7b54eaafc76",
+           "rendered": true,
+           "name": "Extra Grit",
+           "drawnSprite": "KMG_Icon_extra-grit",
+           "drawnMatchesBlueprint": true,
+           "selectable": false
+          },
+          {
+           "guid": "c77c65ba2b6d46588d2d8455299c88a8",
+           "rendered": true,
+           "name": "Amateur Gunslinger",
+           "drawnSprite": "KMG_Icon_amateur-gunslinger",
+           "drawnMatchesBlueprint": true,
+           "selectable": true
+          },
+          {
+           "guid": "fb4768a7d0314e268a4ce0b3d2a1db4a",
+           "rendered": true,
+           "name": "Quick Draw",
+           "drawnSprite": "KMG_Icon_quick-draw",
+           "drawnMatchesBlueprint": true,
+           "selectable": true
+          },
+          {
+           "guid": "ca0ac04222414763abd00f25c83e0e83",
+           "rendered": false
+          }
+         ],
+         "quickDrawDescription": {
+          "rendered": true,
+          "guid": "fb4768a7d0314e268a4ce0b3d2a1db4a",
+          "selectable": true,
+          "showsDescription": false,
+          "matchingTexts": []
+         }
+        },
+        "tradeChoices": {
+         "screenshots": [
+          "dual-pistols-icons-trade-a7e310b7.png",
+          "dual-pistols-icons-trade-2508f4c3.png",
+          "dual-pistols-icons-trade-description.png"
+         ],
+         "selectionsOffered": [
+          "BasicFeatSelection",
+          "KMG_AmateurGunslinger_Exchange_Selection"
+         ],
+         "navigation": [
+          "Skills",
+          "Abilities"
+         ],
+         "selectionOnScreen": true,
+         "rows": [
+          {
+           "guid": "a7e310b7bdbe46ef88b3bcb3f1a1996a",
+           "rendered": true,
+           "name": "Keep Amateur Gunslinger",
+           "drawnSprite": "KMG_Icon_amateur-gunslinger",
+           "drawnMatchesBlueprint": true,
+           "selectable": true
+          },
+          {
+           "guid": "2508f4c369f040ba8043fe829714fc9e",
+           "rendered": true,
+           "name": "Trade Amateur Gunslinger for Extra Grit",
+           "drawnSprite": "KMG_Icon_extra-grit",
+           "drawnMatchesBlueprint": true,
+           "selectable": true
+          }
+         ]
+        },
+        "actionBar": {
+         "screenshots": [
+          "dual-pistols-icons-palette-toggle-off.png",
+          "dual-pistols-icons-palette-toggle-on.png",
+          "dual-pistols-icons-toggle-tooltip.png",
+          "dual-pistols-icons-feinted-buff.png"
+         ],
+         "toggleGranted": true,
+         "paletteToggle": "KMG_Icon_use-off-hand-pistol",
+         "paletteFeint": "KMG_Icon_gun-twirling",
+         "toggleOnBefore": false,
+         "toggleOnAfter": true,
+         "toggleTooltip": "shown-or-absent",
+         "feintedSprite": "KMG_Icon_gun-twirling"
+        }
+       },
+       "buffEvents": [],
+       "attackRollsOnWatchedUnits": [],
+       "damageOnWatchedUnits": [],
+       "pausesLifted": 0,
+       "findings": [],
+       "endedBecause": "",
+       "turnBasedCombat": false
+      }
+     }
+    }
+   }
+  },
+  "20261208T175756Z-owner-0.33.0-dual-pistols-icons-provider": {
+   "sessionSummarySha256": "2564eaa219459ba894bffd1648cfcd034d22a6bfc5f5db6a640fc0cb32832d6e",
+   "status": "PASS",
+   "loaderProfile": "owner-0.33.0",
+   "candidatePackage": "KingmakerGunslinger-0.0.204-development-dual-pistols-s5w-5ada5f3ea481.zip",
+   "candidatePackageSha256": "641dc536804c1b9c045303259731d16094a4360cc7e95416433af02fa72b2380",
+   "candidateDllSha256": "cba0766ad088c7f46c7154aadfa8ff2e1c779ac089bd95fa1b7f0d74dd177235",
+   "producerCommit": "5ada5f3ea48189009010ad79cd140a23c39f7e90",
+   "ownerSavesUnchanged": true,
+   "ownerInstallUnchanged": true,
+   "transactionSucceeded": true,
+   "launches": {
+    "01-dual-pistols-icons-provider": {
+     "harnessResultSha256": "488b9fe41a52e53dab452d65c65ba0f99b91902edccbd836e2526c2e1384337c",
+     "steps": [
+      {
+       "status": "Done",
+       "failure": null
+      }
+     ],
+     "observations": {
+      "kmgDeedLifecycle_dual-pistols-icons-provider": {
+       "screenshots": [],
+       "script": "dualPistolIcons",
+       "gameMode": "Default",
+       "icons": {
+        "installedBytes": {
+         "amateur-gunslinger": {
+          "sha256": "a26502aa9bd8b52f78ac346842f70396178775d6bab20c8193f7e1fe11b9d051",
+          "matchesFinalExport": true
+         },
+         "extra-grit": {
+          "sha256": "fe4624e280f7b0afbe594b51506be5dc5fddffbfb64a2acd4255ae8bce9f105a",
+          "matchesFinalExport": true
+         },
+         "gun-twirling": {
+          "sha256": "ff22322b045439de5dc10940ebdc4056f3732770555628b703005fea69840d0f",
+          "matchesFinalExport": true
+         },
+         "quick-draw": {
+          "sha256": "3c98c43a44a664e3461597b98fa07f1a8fe8049550badb8861e6b5d29931520e",
+          "matchesFinalExport": true
+         },
+         "use-off-hand-pistol": {
+          "sha256": "cb860f69a13e665f80c5652ad49518fb11a194441985fd4c21ad71a097498bcc",
+          "matchesFinalExport": true
+         }
+        },
+        "consumers": [
+         {
+          "symbol": "KMG.Feats.QuickDraw",
+          "guid": "fb4768a7d0314e268a4ce0b3d2a1db4a",
+          "key": "quick-draw",
+          "resolved": true,
+          "sprite": "KMG_Icon_quick-draw",
+          "matches": true,
+          "size": [
+           64.0,
+           64.0
+          ]
+         },
+         {
+          "symbol": "KMG.Feats.GunTwirling",
+          "guid": "a915aabd17714a56b410de0dff7dad42",
+          "key": "gun-twirling",
+          "resolved": true,
+          "sprite": "KMG_Icon_gun-twirling",
+          "matches": true,
+          "size": [
+           64.0,
+           64.0
+          ]
+         },
+         {
+          "symbol": "KMG.Feats.GunTwirling.Feint",
+          "guid": "a2cf1686dcca4c5b925ad41622a0c63b",
+          "key": "gun-twirling",
+          "resolved": true,
+          "sprite": "KMG_Icon_gun-twirling",
+          "matches": true,
+          "size": [
+           64.0,
+           64.0
+          ]
+         },
+         {
+          "symbol": "KMG.Feats.GunTwirling.FeintTarget",
+          "guid": "24a97d57a4514e0ca559e5cedaa06670",
+          "key": "gun-twirling",
+          "resolved": true,
+          "sprite": "KMG_Icon_gun-twirling",
+          "matches": true,
+          "size": [
+           64.0,
+           64.0
+          ]
+         },
+         {
+          "symbol": "KMG.Feats.AmateurGunslinger",
+          "guid": "c77c65ba2b6d46588d2d8455299c88a8",
+          "key": "amateur-gunslinger",
+          "resolved": true,
+          "sprite": "KMG_Icon_amateur-gunslinger",
+          "matches": true,
+          "size": [
+           64.0,
+           64.0
+          ]
+         },
+         {
+          "symbol": "KMG.Feats.AmateurGunslinger.KeepAmateur",
+          "guid": "a7e310b7bdbe46ef88b3bcb3f1a1996a",
+          "key": "amateur-gunslinger",
+          "resolved": true,
+          "sprite": "KMG_Icon_amateur-gunslinger",
+          "matches": true,
+          "size": [
+           64.0,
+           64.0
+          ]
+         },
+         {
+          "symbol": "KMG.Feats.ExtraGrit",
+          "guid": "b53c4d4da54f42609f6fd7b54eaafc76",
+          "key": "extra-grit",
+          "resolved": true,
+          "sprite": "KMG_Icon_extra-grit",
+          "matches": true,
+          "size": [
+           64.0,
+           64.0
+          ]
+         },
+         {
+          "symbol": "KMG.Feats.AmateurGunslinger.Exchange",
+          "guid": "90eac1e1ef0e462f88ef9f54e2da7550",
+          "key": "extra-grit",
+          "resolved": true,
+          "sprite": "KMG_Icon_extra-grit",
+          "matches": true,
+          "size": [
+           64.0,
+           64.0
+          ]
+         },
+         {
+          "symbol": "KMG.Feats.AmateurGunslinger.ExchangeForExtraGrit",
+          "guid": "2508f4c369f040ba8043fe829714fc9e",
+          "key": "extra-grit",
+          "resolved": true,
+          "sprite": "KMG_Icon_extra-grit",
+          "matches": true,
+          "size": [
+           64.0,
+           64.0
+          ]
+         },
+         {
+          "symbol": "KMG.DualPistols.UseOffHandPistol",
+          "guid": "26d0af4308ca4a4c9a2c95913d909d39",
+          "key": "use-off-hand-pistol",
+          "resolved": true,
+          "sprite": "KMG_Icon_use-off-hand-pistol",
+          "matches": true,
+          "size": [
+           64.0,
+           64.0
+          ]
+         }
+        ],
+        "providerQuickDraw": {
+         "present": true,
+         "sprite": null,
+         "keptOwnArt": true,
+         "mode": "ProviderCanonical"
+        },
+        "hiddenMarker": {
+         "resolved": true,
+         "sprite": null
+        },
+        "featList": {
+         "screenshots": [
+          "dual-pistols-icons-feats-a915aabd.png",
+          "dual-pistols-icons-feats-b53c4d4d.png",
+          "dual-pistols-icons-feats-c77c65ba.png",
+          "dual-pistols-icons-feats-ca0ac042.png",
+          "dual-pistols-icons-feat-description.png",
+          "dual-pistols-icons-quick-draw-description.png"
+         ],
+         "selectionsOffered": [
+          "BasicFeatSelection"
+         ],
+         "navigation": [
+          "Skills",
+          "Abilities"
+         ],
+         "selectionOnScreen": true,
+         "showAll": true,
+         "rows": [
+          {
+           "guid": "a915aabd17714a56b410de0dff7dad42",
+           "rendered": true,
+           "name": "Gun Twirling",
+           "drawnSprite": "KMG_Icon_gun-twirling",
+           "drawnMatchesBlueprint": true,
+           "selectable": false
+          },
+          {
+           "guid": "b53c4d4da54f42609f6fd7b54eaafc76",
+           "rendered": true,
+           "name": "Extra Grit",
+           "drawnSprite": "KMG_Icon_extra-grit",
+           "drawnMatchesBlueprint": true,
+           "selectable": false
+          },
+          {
+           "guid": "c77c65ba2b6d46588d2d8455299c88a8",
+           "rendered": true,
+           "name": "Amateur Gunslinger",
+           "drawnSprite": "KMG_Icon_amateur-gunslinger",
+           "drawnMatchesBlueprint": true,
+           "selectable": true
+          },
+          {
+           "guid": "fb4768a7d0314e268a4ce0b3d2a1db4a",
+           "rendered": false
+          },
+          {
+           "guid": "ca0ac04222414763abd00f25c83e0e83",
+           "rendered": true,
+           "name": "Quick Draw",
+           "drawnSprite": "PlaceHolderIcon",
+           "drawnMatchesBlueprint": false,
+           "selectable": true
+          }
+         ],
+         "quickDrawDescription": {
+          "rendered": true,
+          "guid": "ca0ac04222414763abd00f25c83e0e83",
+          "selectable": true,
+          "showsDescription": false,
+          "matchingTexts": []
+         }
+        },
+        "tradeChoices": {
+         "screenshots": [
+          "dual-pistols-icons-trade-a7e310b7.png",
+          "dual-pistols-icons-trade-2508f4c3.png",
+          "dual-pistols-icons-trade-description.png"
+         ],
+         "selectionsOffered": [
+          "BasicFeatSelection",
+          "KMG_AmateurGunslinger_Exchange_Selection"
+         ],
+         "navigation": [
+          "Skills",
+          "Abilities"
+         ],
+         "selectionOnScreen": true,
+         "rows": [
+          {
+           "guid": "a7e310b7bdbe46ef88b3bcb3f1a1996a",
+           "rendered": true,
+           "name": "Keep Amateur Gunslinger",
+           "drawnSprite": "KMG_Icon_amateur-gunslinger",
+           "drawnMatchesBlueprint": true,
+           "selectable": true
+          },
+          {
+           "guid": "2508f4c369f040ba8043fe829714fc9e",
+           "rendered": true,
+           "name": "Trade Amateur Gunslinger for Extra Grit",
+           "drawnSprite": "KMG_Icon_extra-grit",
+           "drawnMatchesBlueprint": true,
+           "selectable": true
+          }
+         ]
+        },
+        "actionBar": {
+         "screenshots": [
+          "dual-pistols-icons-palette-toggle-off.png",
+          "dual-pistols-icons-palette-toggle-on.png",
+          "dual-pistols-icons-toggle-tooltip.png",
+          "dual-pistols-icons-feinted-buff.png"
+         ],
+         "toggleGranted": true,
+         "paletteToggle": "KMG_Icon_use-off-hand-pistol",
+         "paletteFeint": "KMG_Icon_gun-twirling",
+         "toggleOnBefore": false,
+         "toggleOnAfter": true,
+         "toggleTooltip": "shown-or-absent",
+         "feintedSprite": "KMG_Icon_gun-twirling"
+        }
+       },
+       "buffEvents": [],
+       "attackRollsOnWatchedUnits": [],
+       "damageOnWatchedUnits": [],
+       "pausesLifted": 0,
+       "findings": [],
+       "endedBecause": "",
+       "turnBasedCombat": false
+      }
+     }
+    }
+   }
+  },
+  "20261208T182054Z-owner-0.33.0-dual-pistols-icons": {
+   "sessionSummarySha256": "92bf5128ff28273c72710be4b8df811ea7da6b48d1415c58e5823904e134418f",
+   "status": "PASS",
+   "loaderProfile": "owner-0.33.0",
+   "candidatePackage": "KingmakerGunslinger-0.0.204-development-dual-pistols-s5x-7b7bcbd074da.zip",
+   "candidatePackageSha256": "6394678f9f042eee6914ce69ccfa456d456495378d224300f6c5a64571e7d9ae",
+   "candidateDllSha256": "4fcbe795e65348b7b280a78ae027cacb3294972fbb50dd41c2f30496d8ef318b",
+   "producerCommit": "7b7bcbd074daa67ff969ac114fa4b8e7b73069fe",
+   "ownerSavesUnchanged": true,
+   "ownerInstallUnchanged": true,
+   "transactionSucceeded": true,
+   "launches": {
+    "01-dual-pistols-icons": {
+     "harnessResultSha256": "9a7bfb7fa3e7227fb7ec9f6e1286e3abed4fc2b9e623f9c9ed8c0d2238a9cd52",
+     "steps": [
+      {
+       "status": "Done",
+       "failure": null
+      }
+     ],
+     "observations": {
+      "kmgDeedLifecycle_dual-pistols-icons": {
+       "screenshots": [],
+       "script": "dualPistolIcons",
+       "gameMode": "Default",
+       "icons": {
+        "installedBytes": {
+         "amateur-gunslinger": {
+          "sha256": "a26502aa9bd8b52f78ac346842f70396178775d6bab20c8193f7e1fe11b9d051",
+          "matchesFinalExport": true
+         },
+         "extra-grit": {
+          "sha256": "fe4624e280f7b0afbe594b51506be5dc5fddffbfb64a2acd4255ae8bce9f105a",
+          "matchesFinalExport": true
+         },
+         "gun-twirling": {
+          "sha256": "ff22322b045439de5dc10940ebdc4056f3732770555628b703005fea69840d0f",
+          "matchesFinalExport": true
+         },
+         "quick-draw": {
+          "sha256": "3c98c43a44a664e3461597b98fa07f1a8fe8049550badb8861e6b5d29931520e",
+          "matchesFinalExport": true
+         },
+         "use-off-hand-pistol": {
+          "sha256": "cb860f69a13e665f80c5652ad49518fb11a194441985fd4c21ad71a097498bcc",
+          "matchesFinalExport": true
+         }
+        },
+        "consumers": [
+         {
+          "symbol": "KMG.Feats.QuickDraw",
+          "guid": "fb4768a7d0314e268a4ce0b3d2a1db4a",
+          "key": "quick-draw",
+          "resolved": true,
+          "sprite": "KMG_Icon_quick-draw",
+          "matches": true,
+          "size": [
+           64.0,
+           64.0
+          ]
+         },
+         {
+          "symbol": "KMG.Feats.GunTwirling",
+          "guid": "a915aabd17714a56b410de0dff7dad42",
+          "key": "gun-twirling",
+          "resolved": true,
+          "sprite": "KMG_Icon_gun-twirling",
+          "matches": true,
+          "size": [
+           64.0,
+           64.0
+          ]
+         },
+         {
+          "symbol": "KMG.Feats.GunTwirling.Feint",
+          "guid": "a2cf1686dcca4c5b925ad41622a0c63b",
+          "key": "gun-twirling",
+          "resolved": true,
+          "sprite": "KMG_Icon_gun-twirling",
+          "matches": true,
+          "size": [
+           64.0,
+           64.0
+          ]
+         },
+         {
+          "symbol": "KMG.Feats.GunTwirling.FeintTarget",
+          "guid": "24a97d57a4514e0ca559e5cedaa06670",
+          "key": "gun-twirling",
+          "resolved": true,
+          "sprite": "KMG_Icon_gun-twirling",
+          "matches": true,
+          "size": [
+           64.0,
+           64.0
+          ]
+         },
+         {
+          "symbol": "KMG.Feats.AmateurGunslinger",
+          "guid": "c77c65ba2b6d46588d2d8455299c88a8",
+          "key": "amateur-gunslinger",
+          "resolved": true,
+          "sprite": "KMG_Icon_amateur-gunslinger",
+          "matches": true,
+          "size": [
+           64.0,
+           64.0
+          ]
+         },
+         {
+          "symbol": "KMG.Feats.AmateurGunslinger.KeepAmateur",
+          "guid": "a7e310b7bdbe46ef88b3bcb3f1a1996a",
+          "key": "amateur-gunslinger",
+          "resolved": true,
+          "sprite": "KMG_Icon_amateur-gunslinger",
+          "matches": true,
+          "size": [
+           64.0,
+           64.0
+          ]
+         },
+         {
+          "symbol": "KMG.Feats.ExtraGrit",
+          "guid": "b53c4d4da54f42609f6fd7b54eaafc76",
+          "key": "extra-grit",
+          "resolved": true,
+          "sprite": "KMG_Icon_extra-grit",
+          "matches": true,
+          "size": [
+           64.0,
+           64.0
+          ]
+         },
+         {
+          "symbol": "KMG.Feats.AmateurGunslinger.Exchange",
+          "guid": "90eac1e1ef0e462f88ef9f54e2da7550",
+          "key": "extra-grit",
+          "resolved": true,
+          "sprite": "KMG_Icon_extra-grit",
+          "matches": true,
+          "size": [
+           64.0,
+           64.0
+          ]
+         },
+         {
+          "symbol": "KMG.Feats.AmateurGunslinger.ExchangeForExtraGrit",
+          "guid": "2508f4c369f040ba8043fe829714fc9e",
+          "key": "extra-grit",
+          "resolved": true,
+          "sprite": "KMG_Icon_extra-grit",
+          "matches": true,
+          "size": [
+           64.0,
+           64.0
+          ]
+         },
+         {
+          "symbol": "KMG.DualPistols.UseOffHandPistol",
+          "guid": "26d0af4308ca4a4c9a2c95913d909d39",
+          "key": "use-off-hand-pistol",
+          "resolved": true,
+          "sprite": "KMG_Icon_use-off-hand-pistol",
+          "matches": true,
+          "size": [
+           64.0,
+           64.0
+          ]
+         }
+        ],
+        "providerQuickDraw": {
+         "present": false,
+         "sprite": null,
+         "keptOwnArt": true,
+         "mode": "FallbackPublished"
+        },
+        "hiddenMarker": {
+         "resolved": true,
+         "sprite": null
+        },
+        "featList": {
+         "screenshots": [
+          "dual-pistols-icons-feats-a915aabd.png",
+          "dual-pistols-icons-feats-b53c4d4d.png",
+          "dual-pistols-icons-feats-c77c65ba.png",
+          "dual-pistols-icons-feats-fb4768a7.png",
+          "dual-pistols-icons-feat-description.png",
+          "dual-pistols-icons-quick-draw-description.png"
+         ],
+         "selectionsOffered": [
+          "BasicFeatSelection"
+         ],
+         "navigation": [
+          "Skills",
+          "Abilities"
+         ],
+         "selectionOnScreen": true,
+         "showAll": true,
+         "rows": [
+          {
+           "guid": "a915aabd17714a56b410de0dff7dad42",
+           "rendered": true,
+           "name": "Gun Twirling",
+           "drawnSprite": "KMG_Icon_gun-twirling",
+           "drawnMatchesBlueprint": true,
+           "selectable": false
+          },
+          {
+           "guid": "b53c4d4da54f42609f6fd7b54eaafc76",
+           "rendered": true,
+           "name": "Extra Grit",
+           "drawnSprite": "KMG_Icon_extra-grit",
+           "drawnMatchesBlueprint": true,
+           "selectable": false
+          },
+          {
+           "guid": "c77c65ba2b6d46588d2d8455299c88a8",
+           "rendered": true,
+           "name": "Amateur Gunslinger",
+           "drawnSprite": "KMG_Icon_amateur-gunslinger",
+           "drawnMatchesBlueprint": true,
+           "selectable": true
+          },
+          {
+           "guid": "fb4768a7d0314e268a4ce0b3d2a1db4a",
+           "rendered": true,
+           "name": "Quick Draw",
+           "drawnSprite": "KMG_Icon_quick-draw",
+           "drawnMatchesBlueprint": true,
+           "selectable": true
+          },
+          {
+           "guid": "ca0ac04222414763abd00f25c83e0e83",
+           "rendered": false
+          }
+         ],
+         "quickDrawDescription": {
+          "rendered": true,
+          "guid": "fb4768a7d0314e268a4ce0b3d2a1db4a",
+          "selectable": true,
+          "rowTooltip": true,
+          "showsDescription": false,
+          "matchingTexts": []
+         }
+        },
+        "tradeChoices": {
+         "screenshots": [
+          "dual-pistols-icons-trade-a7e310b7.png",
+          "dual-pistols-icons-trade-2508f4c3.png",
+          "dual-pistols-icons-trade-description.png"
+         ],
+         "selectionsOffered": [
+          "BasicFeatSelection",
+          "KMG_AmateurGunslinger_Exchange_Selection"
+         ],
+         "navigation": [
+          "Skills",
+          "Abilities"
+         ],
+         "selectionOnScreen": true,
+         "rows": [
+          {
+           "guid": "a7e310b7bdbe46ef88b3bcb3f1a1996a",
+           "rendered": true,
+           "name": "Keep Amateur Gunslinger",
+           "drawnSprite": "KMG_Icon_amateur-gunslinger",
+           "drawnMatchesBlueprint": true,
+           "selectable": true
+          },
+          {
+           "guid": "2508f4c369f040ba8043fe829714fc9e",
+           "rendered": true,
+           "name": "Trade Amateur Gunslinger for Extra Grit",
+           "drawnSprite": "KMG_Icon_extra-grit",
+           "drawnMatchesBlueprint": true,
+           "selectable": true
+          }
+         ]
+        },
+        "actionBar": {
+         "screenshots": [
+          "dual-pistols-icons-palette-toggle-off.png",
+          "dual-pistols-icons-palette-toggle-on.png",
+          "dual-pistols-icons-toggle-tooltip.png",
+          "dual-pistols-icons-feinted-buff.png"
+         ],
+         "toggleGranted": true,
+         "paletteToggle": "KMG_Icon_use-off-hand-pistol",
+         "paletteFeint": "KMG_Icon_gun-twirling",
+         "toggleOnBefore": false,
+         "toggleOnAfter": true,
+         "toggleTooltip": "shown-or-absent",
+         "feintedSprite": "KMG_Icon_gun-twirling"
+        }
+       },
+       "buffEvents": [],
+       "attackRollsOnWatchedUnits": [],
+       "damageOnWatchedUnits": [],
+       "pausesLifted": 0,
+       "findings": [],
+       "endedBecause": "",
+       "turnBasedCombat": false
+      }
+     }
+    }
+   }
+  },
+  "20261208T182321Z-owner-0.33.0-dual-pistols-icons-provider": {
+   "sessionSummarySha256": "ae654c8324a84c64a582ba114c1b85fa032f8d1d8b144f75ad3e01814b868f81",
+   "status": "PASS",
+   "loaderProfile": "owner-0.33.0",
+   "candidatePackage": "KingmakerGunslinger-0.0.204-development-dual-pistols-s5x-7b7bcbd074da.zip",
+   "candidatePackageSha256": "6394678f9f042eee6914ce69ccfa456d456495378d224300f6c5a64571e7d9ae",
+   "candidateDllSha256": "4fcbe795e65348b7b280a78ae027cacb3294972fbb50dd41c2f30496d8ef318b",
+   "producerCommit": "7b7bcbd074daa67ff969ac114fa4b8e7b73069fe",
+   "ownerSavesUnchanged": true,
+   "ownerInstallUnchanged": true,
+   "transactionSucceeded": true,
+   "launches": {
+    "01-dual-pistols-icons-provider": {
+     "harnessResultSha256": "dd9f88a0b9de73e61a5bede639949c4a2aebfdb67d712e1700014f75663cd589",
+     "steps": [
+      {
+       "status": "Done",
+       "failure": null
+      }
+     ],
+     "observations": {
+      "kmgDeedLifecycle_dual-pistols-icons-provider": {
+       "screenshots": [],
+       "script": "dualPistolIcons",
+       "gameMode": "Default",
+       "icons": {
+        "installedBytes": {
+         "amateur-gunslinger": {
+          "sha256": "a26502aa9bd8b52f78ac346842f70396178775d6bab20c8193f7e1fe11b9d051",
+          "matchesFinalExport": true
+         },
+         "extra-grit": {
+          "sha256": "fe4624e280f7b0afbe594b51506be5dc5fddffbfb64a2acd4255ae8bce9f105a",
+          "matchesFinalExport": true
+         },
+         "gun-twirling": {
+          "sha256": "ff22322b045439de5dc10940ebdc4056f3732770555628b703005fea69840d0f",
+          "matchesFinalExport": true
+         },
+         "quick-draw": {
+          "sha256": "3c98c43a44a664e3461597b98fa07f1a8fe8049550badb8861e6b5d29931520e",
+          "matchesFinalExport": true
+         },
+         "use-off-hand-pistol": {
+          "sha256": "cb860f69a13e665f80c5652ad49518fb11a194441985fd4c21ad71a097498bcc",
+          "matchesFinalExport": true
+         }
+        },
+        "consumers": [
+         {
+          "symbol": "KMG.Feats.QuickDraw",
+          "guid": "fb4768a7d0314e268a4ce0b3d2a1db4a",
+          "key": "quick-draw",
+          "resolved": true,
+          "sprite": "KMG_Icon_quick-draw",
+          "matches": true,
+          "size": [
+           64.0,
+           64.0
+          ]
+         },
+         {
+          "symbol": "KMG.Feats.GunTwirling",
+          "guid": "a915aabd17714a56b410de0dff7dad42",
+          "key": "gun-twirling",
+          "resolved": true,
+          "sprite": "KMG_Icon_gun-twirling",
+          "matches": true,
+          "size": [
+           64.0,
+           64.0
+          ]
+         },
+         {
+          "symbol": "KMG.Feats.GunTwirling.Feint",
+          "guid": "a2cf1686dcca4c5b925ad41622a0c63b",
+          "key": "gun-twirling",
+          "resolved": true,
+          "sprite": "KMG_Icon_gun-twirling",
+          "matches": true,
+          "size": [
+           64.0,
+           64.0
+          ]
+         },
+         {
+          "symbol": "KMG.Feats.GunTwirling.FeintTarget",
+          "guid": "24a97d57a4514e0ca559e5cedaa06670",
+          "key": "gun-twirling",
+          "resolved": true,
+          "sprite": "KMG_Icon_gun-twirling",
+          "matches": true,
+          "size": [
+           64.0,
+           64.0
+          ]
+         },
+         {
+          "symbol": "KMG.Feats.AmateurGunslinger",
+          "guid": "c77c65ba2b6d46588d2d8455299c88a8",
+          "key": "amateur-gunslinger",
+          "resolved": true,
+          "sprite": "KMG_Icon_amateur-gunslinger",
+          "matches": true,
+          "size": [
+           64.0,
+           64.0
+          ]
+         },
+         {
+          "symbol": "KMG.Feats.AmateurGunslinger.KeepAmateur",
+          "guid": "a7e310b7bdbe46ef88b3bcb3f1a1996a",
+          "key": "amateur-gunslinger",
+          "resolved": true,
+          "sprite": "KMG_Icon_amateur-gunslinger",
+          "matches": true,
+          "size": [
+           64.0,
+           64.0
+          ]
+         },
+         {
+          "symbol": "KMG.Feats.ExtraGrit",
+          "guid": "b53c4d4da54f42609f6fd7b54eaafc76",
+          "key": "extra-grit",
+          "resolved": true,
+          "sprite": "KMG_Icon_extra-grit",
+          "matches": true,
+          "size": [
+           64.0,
+           64.0
+          ]
+         },
+         {
+          "symbol": "KMG.Feats.AmateurGunslinger.Exchange",
+          "guid": "90eac1e1ef0e462f88ef9f54e2da7550",
+          "key": "extra-grit",
+          "resolved": true,
+          "sprite": "KMG_Icon_extra-grit",
+          "matches": true,
+          "size": [
+           64.0,
+           64.0
+          ]
+         },
+         {
+          "symbol": "KMG.Feats.AmateurGunslinger.ExchangeForExtraGrit",
+          "guid": "2508f4c369f040ba8043fe829714fc9e",
+          "key": "extra-grit",
+          "resolved": true,
+          "sprite": "KMG_Icon_extra-grit",
+          "matches": true,
+          "size": [
+           64.0,
+           64.0
+          ]
+         },
+         {
+          "symbol": "KMG.DualPistols.UseOffHandPistol",
+          "guid": "26d0af4308ca4a4c9a2c95913d909d39",
+          "key": "use-off-hand-pistol",
+          "resolved": true,
+          "sprite": "KMG_Icon_use-off-hand-pistol",
+          "matches": true,
+          "size": [
+           64.0,
+           64.0
+          ]
+         }
+        ],
+        "providerQuickDraw": {
+         "present": true,
+         "sprite": null,
+         "keptOwnArt": true,
+         "mode": "ProviderCanonical"
+        },
+        "hiddenMarker": {
+         "resolved": true,
+         "sprite": null
+        },
+        "featList": {
+         "screenshots": [
+          "dual-pistols-icons-feats-a915aabd.png",
+          "dual-pistols-icons-feats-b53c4d4d.png",
+          "dual-pistols-icons-feats-c77c65ba.png",
+          "dual-pistols-icons-feats-ca0ac042.png",
+          "dual-pistols-icons-feat-description.png",
+          "dual-pistols-icons-quick-draw-description.png"
+         ],
+         "selectionsOffered": [
+          "BasicFeatSelection"
+         ],
+         "navigation": [
+          "Skills",
+          "Abilities"
+         ],
+         "selectionOnScreen": true,
+         "showAll": true,
+         "rows": [
+          {
+           "guid": "a915aabd17714a56b410de0dff7dad42",
+           "rendered": true,
+           "name": "Gun Twirling",
+           "drawnSprite": "KMG_Icon_gun-twirling",
+           "drawnMatchesBlueprint": true,
+           "selectable": false
+          },
+          {
+           "guid": "b53c4d4da54f42609f6fd7b54eaafc76",
+           "rendered": true,
+           "name": "Extra Grit",
+           "drawnSprite": "KMG_Icon_extra-grit",
+           "drawnMatchesBlueprint": true,
+           "selectable": false
+          },
+          {
+           "guid": "c77c65ba2b6d46588d2d8455299c88a8",
+           "rendered": true,
+           "name": "Amateur Gunslinger",
+           "drawnSprite": "KMG_Icon_amateur-gunslinger",
+           "drawnMatchesBlueprint": true,
+           "selectable": true
+          },
+          {
+           "guid": "fb4768a7d0314e268a4ce0b3d2a1db4a",
+           "rendered": false
+          },
+          {
+           "guid": "ca0ac04222414763abd00f25c83e0e83",
+           "rendered": true,
+           "name": "Quick Draw",
+           "drawnSprite": "PlaceHolderIcon",
+           "drawnMatchesBlueprint": false,
+           "selectable": true
+          }
+         ],
+         "quickDrawDescription": {
+          "rendered": true,
+          "guid": "ca0ac04222414763abd00f25c83e0e83",
+          "selectable": true,
+          "rowTooltip": true,
+          "showsDescription": true,
+          "matchingTexts": [
+           "Drawing any weapon is a free action. A weapon-set change still costs a move action if it puts away a weapon, unless another ability makes that holster free.",
+           "Base Attack Bonus: <b>1</b>",
+           "Prerequisites"
+          ]
+         }
+        },
+        "tradeChoices": {
+         "screenshots": [
+          "dual-pistols-icons-trade-a7e310b7.png",
+          "dual-pistols-icons-trade-2508f4c3.png",
+          "dual-pistols-icons-trade-description.png"
+         ],
+         "selectionsOffered": [
+          "BasicFeatSelection",
+          "KMG_AmateurGunslinger_Exchange_Selection"
+         ],
+         "navigation": [
+          "Skills",
+          "Abilities"
+         ],
+         "selectionOnScreen": true,
+         "rows": [
+          {
+           "guid": "a7e310b7bdbe46ef88b3bcb3f1a1996a",
+           "rendered": true,
+           "name": "Keep Amateur Gunslinger",
+           "drawnSprite": "KMG_Icon_amateur-gunslinger",
+           "drawnMatchesBlueprint": true,
+           "selectable": true
+          },
+          {
+           "guid": "2508f4c369f040ba8043fe829714fc9e",
+           "rendered": true,
+           "name": "Trade Amateur Gunslinger for Extra Grit",
+           "drawnSprite": "KMG_Icon_extra-grit",
+           "drawnMatchesBlueprint": true,
+           "selectable": true
+          }
+         ]
+        },
+        "actionBar": {
+         "screenshots": [
+          "dual-pistols-icons-palette-toggle-off.png",
+          "dual-pistols-icons-palette-toggle-on.png",
+          "dual-pistols-icons-toggle-tooltip.png",
+          "dual-pistols-icons-feinted-buff.png"
+         ],
+         "toggleGranted": true,
+         "paletteToggle": "KMG_Icon_use-off-hand-pistol",
+         "paletteFeint": "KMG_Icon_gun-twirling",
+         "toggleOnBefore": false,
+         "toggleOnAfter": true,
+         "toggleTooltip": "shown-or-absent",
+         "feintedSprite": "KMG_Icon_gun-twirling"
+        }
+       },
+       "buffEvents": [],
+       "attackRollsOnWatchedUnits": [],
+       "damageOnWatchedUnits": [],
+       "pausesLifted": 0,
+       "findings": [],
+       "endedBecause": "",
+       "turnBasedCombat": false
+      }
+     }
+    }
+   }
+  },
+  "20261208T183056Z-owner-0.33.0-dual-pistols-icons": {
+   "sessionSummarySha256": "a8b21471b2b87283d390a75630379cb9f604f1491d3de097fb76413cb5120c92",
+   "status": "PASS",
+   "loaderProfile": "owner-0.33.0",
+   "candidatePackage": "KingmakerGunslinger-0.0.204-development-dual-pistols-s5x-7b7bcbd074da.zip",
+   "candidatePackageSha256": "6394678f9f042eee6914ce69ccfa456d456495378d224300f6c5a64571e7d9ae",
+   "candidateDllSha256": "4fcbe795e65348b7b280a78ae027cacb3294972fbb50dd41c2f30496d8ef318b",
+   "producerCommit": "7b7bcbd074daa67ff969ac114fa4b8e7b73069fe",
+   "ownerSavesUnchanged": true,
+   "ownerInstallUnchanged": true,
+   "transactionSucceeded": true,
+   "launches": {
+    "01-dual-pistols-icons": {
+     "harnessResultSha256": "d32b15ab0a0eea7ad53f4128f8341a166fd32da619c4c042a7a6be86f334bffa",
+     "steps": [
+      {
+       "status": "Done",
+       "failure": null
+      }
+     ],
+     "observations": {
+      "kmgDeedLifecycle_dual-pistols-icons": {
+       "screenshots": [],
+       "script": "dualPistolIcons",
+       "gameMode": "Default",
+       "icons": {
+        "installedBytes": {
+         "amateur-gunslinger": {
+          "sha256": "a26502aa9bd8b52f78ac346842f70396178775d6bab20c8193f7e1fe11b9d051",
+          "matchesFinalExport": true
+         },
+         "extra-grit": {
+          "sha256": "fe4624e280f7b0afbe594b51506be5dc5fddffbfb64a2acd4255ae8bce9f105a",
+          "matchesFinalExport": true
+         },
+         "gun-twirling": {
+          "sha256": "ff22322b045439de5dc10940ebdc4056f3732770555628b703005fea69840d0f",
+          "matchesFinalExport": true
+         },
+         "quick-draw": {
+          "sha256": "3c98c43a44a664e3461597b98fa07f1a8fe8049550badb8861e6b5d29931520e",
+          "matchesFinalExport": true
+         },
+         "use-off-hand-pistol": {
+          "sha256": "cb860f69a13e665f80c5652ad49518fb11a194441985fd4c21ad71a097498bcc",
+          "matchesFinalExport": true
+         }
+        },
+        "consumers": [
+         {
+          "symbol": "KMG.Feats.QuickDraw",
+          "guid": "fb4768a7d0314e268a4ce0b3d2a1db4a",
+          "key": "quick-draw",
+          "resolved": true,
+          "sprite": "KMG_Icon_quick-draw",
+          "matches": true,
+          "size": [
+           64.0,
+           64.0
+          ]
+         },
+         {
+          "symbol": "KMG.Feats.GunTwirling",
+          "guid": "a915aabd17714a56b410de0dff7dad42",
+          "key": "gun-twirling",
+          "resolved": true,
+          "sprite": "KMG_Icon_gun-twirling",
+          "matches": true,
+          "size": [
+           64.0,
+           64.0
+          ]
+         },
+         {
+          "symbol": "KMG.Feats.GunTwirling.Feint",
+          "guid": "a2cf1686dcca4c5b925ad41622a0c63b",
+          "key": "gun-twirling",
+          "resolved": true,
+          "sprite": "KMG_Icon_gun-twirling",
+          "matches": true,
+          "size": [
+           64.0,
+           64.0
+          ]
+         },
+         {
+          "symbol": "KMG.Feats.GunTwirling.FeintTarget",
+          "guid": "24a97d57a4514e0ca559e5cedaa06670",
+          "key": "gun-twirling",
+          "resolved": true,
+          "sprite": "KMG_Icon_gun-twirling",
+          "matches": true,
+          "size": [
+           64.0,
+           64.0
+          ]
+         },
+         {
+          "symbol": "KMG.Feats.AmateurGunslinger",
+          "guid": "c77c65ba2b6d46588d2d8455299c88a8",
+          "key": "amateur-gunslinger",
+          "resolved": true,
+          "sprite": "KMG_Icon_amateur-gunslinger",
+          "matches": true,
+          "size": [
+           64.0,
+           64.0
+          ]
+         },
+         {
+          "symbol": "KMG.Feats.AmateurGunslinger.KeepAmateur",
+          "guid": "a7e310b7bdbe46ef88b3bcb3f1a1996a",
+          "key": "amateur-gunslinger",
+          "resolved": true,
+          "sprite": "KMG_Icon_amateur-gunslinger",
+          "matches": true,
+          "size": [
+           64.0,
+           64.0
+          ]
+         },
+         {
+          "symbol": "KMG.Feats.ExtraGrit",
+          "guid": "b53c4d4da54f42609f6fd7b54eaafc76",
+          "key": "extra-grit",
+          "resolved": true,
+          "sprite": "KMG_Icon_extra-grit",
+          "matches": true,
+          "size": [
+           64.0,
+           64.0
+          ]
+         },
+         {
+          "symbol": "KMG.Feats.AmateurGunslinger.Exchange",
+          "guid": "90eac1e1ef0e462f88ef9f54e2da7550",
+          "key": "extra-grit",
+          "resolved": true,
+          "sprite": "KMG_Icon_extra-grit",
+          "matches": true,
+          "size": [
+           64.0,
+           64.0
+          ]
+         },
+         {
+          "symbol": "KMG.Feats.AmateurGunslinger.ExchangeForExtraGrit",
+          "guid": "2508f4c369f040ba8043fe829714fc9e",
+          "key": "extra-grit",
+          "resolved": true,
+          "sprite": "KMG_Icon_extra-grit",
+          "matches": true,
+          "size": [
+           64.0,
+           64.0
+          ]
+         },
+         {
+          "symbol": "KMG.DualPistols.UseOffHandPistol",
+          "guid": "26d0af4308ca4a4c9a2c95913d909d39",
+          "key": "use-off-hand-pistol",
+          "resolved": true,
+          "sprite": "KMG_Icon_use-off-hand-pistol",
+          "matches": true,
+          "size": [
+           64.0,
+           64.0
+          ]
+         }
+        ],
+        "providerQuickDraw": {
+         "present": false,
+         "sprite": null,
+         "keptOwnArt": true,
+         "mode": "FallbackPublished"
+        },
+        "hiddenMarker": {
+         "resolved": true,
+         "sprite": null
+        },
+        "featList": {
+         "screenshots": [
+          "dual-pistols-icons-feats-a915aabd.png",
+          "dual-pistols-icons-feats-b53c4d4d.png",
+          "dual-pistols-icons-feats-c77c65ba.png",
+          "dual-pistols-icons-feats-fb4768a7.png",
+          "dual-pistols-icons-feat-description.png",
+          "dual-pistols-icons-quick-draw-description.png"
+         ],
+         "selectionsOffered": [
+          "BasicFeatSelection"
+         ],
+         "navigation": [
+          "Skills",
+          "Abilities"
+         ],
+         "selectionOnScreen": true,
+         "showAll": true,
+         "rows": [
+          {
+           "guid": "a915aabd17714a56b410de0dff7dad42",
+           "rendered": true,
+           "name": "Gun Twirling",
+           "drawnSprite": "KMG_Icon_gun-twirling",
+           "drawnMatchesBlueprint": true,
+           "selectable": false
+          },
+          {
+           "guid": "b53c4d4da54f42609f6fd7b54eaafc76",
+           "rendered": true,
+           "name": "Extra Grit",
+           "drawnSprite": "KMG_Icon_extra-grit",
+           "drawnMatchesBlueprint": true,
+           "selectable": false
+          },
+          {
+           "guid": "c77c65ba2b6d46588d2d8455299c88a8",
+           "rendered": true,
+           "name": "Amateur Gunslinger",
+           "drawnSprite": "KMG_Icon_amateur-gunslinger",
+           "drawnMatchesBlueprint": true,
+           "selectable": true
+          },
+          {
+           "guid": "fb4768a7d0314e268a4ce0b3d2a1db4a",
+           "rendered": true,
+           "name": "Quick Draw",
+           "drawnSprite": "KMG_Icon_quick-draw",
+           "drawnMatchesBlueprint": true,
+           "selectable": true
+          },
+          {
+           "guid": "ca0ac04222414763abd00f25c83e0e83",
+           "rendered": false
+          }
+         ],
+         "quickDrawDescription": {
+          "rendered": true,
+          "guid": "fb4768a7d0314e268a4ce0b3d2a1db4a",
+          "selectable": true,
+          "rowTooltip": true,
+          "showsDescription": true,
+          "matchingTexts": [
+           "Drawing any weapon is a free action. A weapon-set change still costs a move action if it puts away a weapon, unless another ability makes that holster free.",
+           "Base Attack Bonus: <b>1</b>",
+           "Prerequisites"
+          ]
+         }
+        },
+        "tradeChoices": {
+         "screenshots": [
+          "dual-pistols-icons-trade-a7e310b7.png",
+          "dual-pistols-icons-trade-2508f4c3.png",
+          "dual-pistols-icons-trade-description.png"
+         ],
+         "selectionsOffered": [
+          "BasicFeatSelection",
+          "KMG_AmateurGunslinger_Exchange_Selection"
+         ],
+         "navigation": [
+          "Skills",
+          "Abilities"
+         ],
+         "selectionOnScreen": true,
+         "rows": [
+          {
+           "guid": "a7e310b7bdbe46ef88b3bcb3f1a1996a",
+           "rendered": true,
+           "name": "Keep Amateur Gunslinger",
+           "drawnSprite": "KMG_Icon_amateur-gunslinger",
+           "drawnMatchesBlueprint": true,
+           "selectable": true
+          },
+          {
+           "guid": "2508f4c369f040ba8043fe829714fc9e",
+           "rendered": true,
+           "name": "Trade Amateur Gunslinger for Extra Grit",
+           "drawnSprite": "KMG_Icon_extra-grit",
+           "drawnMatchesBlueprint": true,
+           "selectable": true
+          }
+         ]
+        },
+        "actionBar": {
+         "screenshots": [
+          "dual-pistols-icons-palette-toggle-off.png",
+          "dual-pistols-icons-palette-toggle-on.png",
+          "dual-pistols-icons-toggle-tooltip.png",
+          "dual-pistols-icons-feinted-buff.png"
+         ],
+         "toggleGranted": true,
+         "paletteToggle": "KMG_Icon_use-off-hand-pistol",
+         "paletteFeint": "KMG_Icon_gun-twirling",
+         "toggleOnBefore": false,
+         "toggleOnAfter": true,
+         "toggleTooltip": "shown-or-absent",
+         "feintedSprite": "KMG_Icon_gun-twirling"
+        }
+       },
+       "buffEvents": [],
+       "attackRollsOnWatchedUnits": [],
+       "damageOnWatchedUnits": [],
+       "pausesLifted": 0,
+       "findings": [],
+       "endedBecause": "",
+       "turnBasedCombat": false
+      }
+     }
+    }
+   }
   }
  }
 }

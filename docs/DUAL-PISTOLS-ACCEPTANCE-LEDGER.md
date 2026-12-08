@@ -149,8 +149,11 @@ disposable fixtures unless a case says otherwise; they prove behavior, not that 
   its icon KMG_Icon_quick-draw and its description the shared text; with Call of the Wild and Proper Flanking 2 the mode is
   ProviderCanonical, exactly one Quick Draw is offered (Proper Flanking 2's) in the basic and combat selections, its three
   equipment prefixes are removed, its name stays Quick Draw, its icon unchanged (none of its own) and its description is the
-  shared text. Level-up captures (s5x icons and icons-provider, Fighter 3, Show All): see the Quick Draw row's tooltip
-  record in native-runs.json and the stills.
+  shared text. Level-up (s5x icons and icons-provider, a Fighter levelling to 3, the basic feat selection with Show All):
+  the Quick Draw row (the fallback without a provider, Proper Flanking 2's with it) is selectable, and its own tooltip shows
+  "Prerequisites: Base Attack Bonus: 1" (met) and the shared description, in both versions (stills
+  evidence/dual-pistols/quick-draw-r9/). The first fallback capture (20261208T182054Z) found the row's tooltip trigger but
+  captured no tooltip; the identical rerun on the same candidate (20261208T183056Z) captured it.
 
 ## Owner decisions and behavior changes for review
 
