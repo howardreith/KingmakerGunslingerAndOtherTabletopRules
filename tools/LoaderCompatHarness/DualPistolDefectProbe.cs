@@ -99,7 +99,31 @@ namespace KmgLoaderCompatHarness
         private static HarmonyInstance _holdHarmony;
         private static MethodInfo _dispatchTick;
 
-        private static bool HoldDispatchPrefix() { return !_dispatchHeld; }
+        private static bool _holdLoading;
+
+        /// <summary>
+        /// While held, the product's reaction-dispatch tick does not run; while _holdLoading is set it runs until a loading
+        /// step's reservation exists, then stops (decided in the tick itself, so the loading reaction cannot be offered first).
+        /// </summary>
+        private static bool HoldDispatchPrefix()
+        {
+            if (_dispatchHeld) return false;
+            return !(_holdLoading && LoadingPending());
+        }
+
+        private static bool LoadingPending()
+        {
+            var pending = Product(ProvocationType).GetField("Pending", Any).GetValue(null) as System.Collections.IEnumerable;
+            if (pending == null) return false;
+            foreach (object entry in pending)
+            {
+                Type t = entry.GetType();
+                if (Convert.ToString(t.GetField("Action", Any).GetValue(entry)) == "Reload" &&
+                    Convert.ToString(t.GetField("Outcome", Any).GetValue(entry)) == "Pending" && !(bool)t.GetField("Dispatched", Any).GetValue(entry))
+                    return true;
+            }
+            return false;
+        }
 
         /// <summary>Induced delay: while held, the product's reaction-dispatch tick does not run.</summary>
         private static void HoldDispatch(bool hold)

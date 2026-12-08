@@ -50,6 +50,21 @@ namespace KmgLoaderCompatHarness
             finally { Restore(silenced); }
         }
 
+        private IEnumerator<object> DualPistolHolsterReplaced()
+        {
+            Game.Instance.IsPaused = true;
+            FindProjectileLane(out Vector3 from, out Vector3 to);
+            var rows = new JObject();
+            Record["defects6b"] = rows;
+            var silenced = SilenceOthers();
+            try
+            {
+                foreach (bool replace in new[] { true, false })
+                    foreach (object w in Round2Step("holsteredReplaced-" + (replace ? "replaced" : "control"), rows, () => R8HolsterReplaced(from, rows, replace))) yield return w;
+            }
+            finally { Restore(silenced); }
+        }
+
         private static JObject R8Cooldowns(UnitEntityData unit)
         {
             return new JObject
@@ -101,18 +116,16 @@ namespace KmgLoaderCompatHarness
                 row["constructedCommandType"] = command.Type.ToString();
                 actor.CombatState.Cooldown.StandardAction = 0f;
                 actor.CombatState.Cooldown.MoveAction = 0f;
+                // The holster's reaction is dispatched normally; the dispatch tick stops itself once the loading step's
+                // reservation exists (harness prefix), so that reaction is held before it can be offered.
+                HoldDispatch(false);
+                _holdLoading = true;
                 command.IgnoreCooldown(null);
                 actor.Commands.Run(command);
-                // The holster's reaction runs; as soon as the loading step's reservation exists the dispatch is held.
                 bool loadingHeld = false;
                 yield return Until("the loading step's reservation", () =>
                 {
-                    if (R7Entries().Any(e => (string)e["action"] == "Reload" && (string)e["outcome"] == "Pending" && !(bool)e["dispatched"]))
-                    {
-                        HoldDispatch(true);
-                        loadingHeld = true;
-                        return true;
-                    }
+                    if (LoadingPending()) { loadingHeld = true; return true; }
                     // A Free command finishes as its execution starts; the delivery (and its reactions) runs on.
                     return command.IsFinished && (command.ExecutionProcess == null || command.ExecutionProcess.IsEnded);
                 }, 30);
@@ -128,6 +141,7 @@ namespace KmgLoaderCompatHarness
                 }
                 row["offHandWhenReleased"] = ReferenceEquals(actor.Body.SecondaryHand.MaybeItem, b) ? "B (holstered)" :
                     ReferenceEquals(actor.Body.SecondaryHand.MaybeItem, c) ? "C (replacement)" : "other";
+                _holdLoading = false;
                 HoldDispatch(false);
                 double started = Now();
                 yield return Until("reload", () => (command.IsFinished && (command.ExecutionProcess == null || command.ExecutionProcess.IsEnded)) || Now() > started + 15, 40);
@@ -143,6 +157,7 @@ namespace KmgLoaderCompatHarness
             }
             finally
             {
+                _holdLoading = false;
                 HoldDispatch(false);
                 log.Dispose();
                 subscription.Dispose();
