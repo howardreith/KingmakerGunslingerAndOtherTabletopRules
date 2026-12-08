@@ -58,7 +58,7 @@ feature and keep their existing behavior.
   in the shared inventory, the same ammunition and action); otherwise the foe keeps that attack of opportunity. If a
   weapon is drawn into the loading hand while the reload waits for its reactions, the reload does not happen and no
   ammunition is spent. The same holds if the pistol a free holster put away is replaced by another while the reload
-  waits. A
+  waits, for Reload Firearm and for Lightning Reload (its round's use is not spent). A
   reaction is offered against the foe's attacks of opportunity for the current round or turn only: if its round or turn
   ends first, the reaction lapses rather than using the next one.
 - A queued Reload Firearm is not cancelled by another character's Use Paper Cartridges toggle, only by a change to its
@@ -66,7 +66,8 @@ feature and keep their existing behavior.
   ammunition changed after you gave the order (for example, turning Use Paper Cartridges off makes it a swift reload).
   If the change comes before it starts, it is cancelled before it holsters a pistol, so no foe gets an attack of
   opportunity; if the change comes while a foe is taking the attack of opportunity for its holster, the reload does not
-  happen.
+  happen. A queued Reload Firearm or Lightning Reload whose ammunition or price changed before it acts is cancelled
+  before it acts, so its action is not spent.
 - Reloading and holstering an early pistol provoke attacks of opportunity; drawing does not. Each holstered pistol is
   its own provoking action, including putting pistols away by switching weapon sets in combat, and a free holster still
   provokes. A foe with several attacks of opportunity (Combat Reflexes) can use one per action. Lightning Reload's
