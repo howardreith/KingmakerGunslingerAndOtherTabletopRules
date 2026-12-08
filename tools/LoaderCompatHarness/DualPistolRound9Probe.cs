@@ -324,6 +324,136 @@ namespace KmgLoaderCompatHarness
             ReleaseWitness(actor, target);
         }
 
+        // ---- R7-F1: a queued musket deed when the character switches to a set of two early pistols ----
+
+        private IEnumerator<object> DualPistolMusketSwitch()
+        {
+            Game.Instance.IsPaused = true;
+            FindProjectileLane(out Vector3 from, out Vector3 to);
+            var rows = new JObject();
+            Record["musketSwitch"] = rows;
+            var silenced = SilenceOthers();
+            try
+            {
+                foreach (string mode in new[] { "lightning-switched", "lightning-control", "quickclear-switched", "quickclear-control" })
+                    foreach (object w in Round2Step("musket-" + mode, rows, () => R9MusketSwitch(from, to, rows, mode))) yield return w;
+            }
+            finally { Restore(silenced); }
+        }
+
+        private IEnumerable<object> R9MusketSwitch(Vector3 from, Vector3 to, JObject rows, string mode)
+        {
+            var row = new JObject();
+            rows["musket-" + mode] = row;
+            bool lightningCase = mode.StartsWith("lightning", StringComparison.Ordinal);
+            bool switched = mode.EndsWith("switched", StringComparison.Ordinal);
+            row["fixture"] = "a level-11 Gunslinger in real-time combat (a disposable hostile at range) with weapon set 0 holding a lone " +
+                (lightningCase ? "empty musket" : "Broken musket") + " and weapon set 1 holding two early pistols (" +
+                (lightningCase ? "main empty, off hand loaded" : "main Broken, off hand Normal") + "), Quick Draw, Gun Twirling and grit, loose " +
+                "ammunition (paper mode off), no Rapid Reload; " + (lightningCase ? "an explicit Swift Lightning Reload" : "Quick Clear") +
+                " is ordered with set 0 active; " + (switched ? "the character then switches to set 1 (the native weapon-set change, charged as " +
+                "the engine charges it and recorded separately) before the order acts" : "nothing changes (control)") + "; ordinary cooldowns.";
+            Game.Instance.IsPaused = true;
+            UnitEntityData actor = Gunslinger("R9MusketSwitch", from, 11, 20);
+            actor.IsBrainActive = false;
+            UnitEntityData target = SpawnHostile(actor, to);
+            target.IsBrainActive = false;
+            target.Descriptor.State.AddCondition(UnitCondition.CantMove);
+            if (actor.Body.PrimaryHand.HasItem) actor.Body.PrimaryHand.RemoveItem(false);
+            if (actor.Body.SecondaryHand.HasItem) actor.Body.SecondaryHand.RemoveItem(false);
+            var musket = new ItemEntityWeapon(Firearm("Musket"));
+            var a = new ItemEntityWeapon(Firearm("Pistol"));
+            var b = new ItemEntityWeapon(Firearm("Pistol"));
+            actor.Body.HandsEquipmentSets[0].PrimaryHand.InsertItem(musket);
+            actor.Body.HandsEquipmentSets[1].PrimaryHand.InsertItem(a);
+            actor.Body.HandsEquipmentSets[1].SecondaryHand.InsertItem(b);
+            actor.Body.CurrentHandEquipmentSetIndex = 0;
+            actor.View.HandsEquipment.UpdateAll();
+            HandlingFeats(actor);
+            PaperMode(actor, false);
+            BlueprintBuff used = null;
+            BlueprintAbility blueprint;
+            object lightning = Member(ProductStatic(Bootstrap, "GunslingerClass"), "LightningReload");
+            if (lightningCase)
+            {
+                actor.Descriptor.Progression.Features.AddFeature((BlueprintFeature)Member(lightning, "Feature"));
+                blueprint = (BlueprintAbility)Member(lightning, "Ability");
+                used = (BlueprintBuff)Member(lightning, "UsedMarker");
+            }
+            else blueprint = (BlueprintAbility)Member(Member(ProductStatic(Bootstrap, "GunslingerClass"), "QuickClear"), "MoveAbility");
+            var ammunition = new AmmunitionScope();
+            var log = new ProductLogTap("dual.", "lightning", "quick-clear");
+            Func<JObject> chambers = () => new JObject
+            {
+                ["musket"] = Loaded(musket), ["pistolA"] = Loaded(a), ["pistolB"] = Loaded(b),
+                ["activeSet"] = actor.Body.CurrentHandEquipmentSetIndex
+            };
+            try
+            {
+                ammunition.Exactly(4, 4, 4);
+                if (lightningCase) { SetRounds(musket, false); SetRounds(a, false); SetRounds(b, true); }
+                else { SetState(musket, StateOf(0, "Broken")); SetState(a, StateOf(0, "Broken")); SetState(b, StateOf(1, "Normal")); }
+                Fight(actor, target);
+                yield return GameSeconds(0.3);
+                Ability fact = actor.Descriptor.Abilities.GetAbility(blueprint);
+                row["granted"] = fact != null;
+                if (fact == null) yield break;
+                var command = new UnitUseAbility(new AbilityData(fact), new TargetWrapper(actor));
+                row["orderedCommandType"] = command.Type.ToString();
+                row["boundPistol"] = BoundTo(command.Spell) == null ? null : BoundTo(command.Spell).Blueprint.name;
+                row["before"] = chambers();
+                yield return Until("cooldowns clear", () => actor.CombatState.Cooldown.StandardAction <= 0f && actor.CombatState.Cooldown.MoveAction <= 0f &&
+                    actor.CombatState.Cooldown.SwiftAction <= 0f, 20);
+                if (switched)
+                {
+                    actor.Body.CurrentHandEquipmentSetIndex = 1;
+                    float move = 0f, standard = 0f;
+                    double switchStart = Now();
+                    yield return Until("the set change", () =>
+                    {
+                        move = Math.Max(move, actor.CombatState.Cooldown.MoveAction);
+                        standard = Math.Max(standard, actor.CombatState.Cooldown.StandardAction);
+                        return Now() > switchStart + 1.0;
+                    }, 20);
+                    row["setChangeCharge"] = new JObject { ["move"] = Math.Round(move, 2), ["standard"] = Math.Round(standard, 2) };
+                    row["afterSwitch"] = chambers();
+                    row["priceAfterSwitch"] = command.Spell.ActionType.ToString();
+                    row["commandAvailableAfterSwitch"] = command.Spell.IsAvailable;
+                }
+                row["cooldownsBeforeOrderRuns"] = R8Cooldowns(actor);
+                actor.Commands.Run(command);
+                double started = Now();
+                float swiftCharged = 0f, moveCharged = 0f, standardCharged = 0f;
+                float moveBase = actor.CombatState.Cooldown.MoveAction;
+                yield return Until("the order", () =>
+                {
+                    swiftCharged = Math.Max(swiftCharged, actor.CombatState.Cooldown.SwiftAction);
+                    standardCharged = Math.Max(standardCharged, actor.CombatState.Cooldown.StandardAction);
+                    moveCharged = Math.Max(moveCharged, actor.CombatState.Cooldown.MoveAction);
+                    return (command.IsFinished && (command.ExecutionProcess == null || command.ExecutionProcess.IsEnded)) || Now() > started + 15;
+                }, 60);
+                yield return GameSeconds(0.3);
+                row["started"] = command.IsStarted;
+                row["acted"] = command.IsActed;
+                row["result"] = Used(command);
+                row["orderWindowMaxCooldowns"] = new JObject { ["swift"] = Math.Round(swiftCharged, 2), ["standard"] = Math.Round(standardCharged, 2),
+                    ["move"] = Math.Round(moveCharged, 2), ["moveAtOrderStart"] = Math.Round(moveBase, 2) };
+                row["after"] = chambers();
+                row["ammunitionAfter"] = ammunition.Counts();
+                row["roundAllowanceUsed"] = used == null ? null : (JToken)(OnUnit(actor, used) != null);
+                row["gritAfter"] = GritOf(actor);
+                row["productLog"] = log.Lines;
+            }
+            finally
+            {
+                log.Dispose();
+                ammunition.Dispose();
+                actor.CombatState.LeaveCombat();
+                foreach (ItemEntityWeapon item in new[] { musket, a, b }) { if (item.HoldingSlot != null) item.HoldingSlot.RemoveItem(false); if (item.Collection != null) item.Collection.Remove(item); }
+            }
+            ReleaseWitness(actor, target);
+        }
+
         // ---- R5-F1: turn-based Dead Shot whose pistol was replaced before it acts ----
 
         private IEnumerator<object> DualPistolDeadShotTurnBased()
@@ -347,7 +477,7 @@ namespace KmgLoaderCompatHarness
             var row = new JObject();
             rows["deadShotTurnBased-" + (replace ? "replaced" : "control")] = row;
             row["fixture"] = "turn-based mode; Gunslinger 19 with two loaded early pistols, a target, and the fixture main character in the fight so a turn " +
-                "order forms. Before combat (out of combat, so no equipment-change cost) Dead Shot is ordered with the off hand selected" +
+                "order forms. Before the actor's measured turn (its combat state is recorded as observed) Dead Shot is ordered with the off hand selected" +
                 (replace ? " and the off-hand pistol is replaced by an identical loaded pistol" : " (control: nothing changes)") +
                 "; on the actor's own turn the order is run; the turn controller's action states, the command, grit and chambers are recorded, then the next " +
                 "legal action on that turn (a single attack) is ordered.";

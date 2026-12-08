@@ -26,6 +26,26 @@ namespace KingmakerGunslinger.Actions
         private sealed class Holder { internal ItemEntityWeapon Item; }
 
         private static readonly ConditionalWeakTable<AbilityData, Holder> Abilities = new ConditionalWeakTable<AbilityData, Holder>();
+
+        /// <summary>
+        /// The single firearm an order was given with when it is not an early pistol (a musket, for example). It is not a
+        /// binding (delivery still resolves the single firearm as before); it only lets an order whose firearm was put away
+        /// before it acts be cancelled instead of acquiring a different target, such as a pistol of a pair switched to.
+        /// </summary>
+        private static readonly ConditionalWeakTable<AbilityData, Holder> Ordered = new ConditionalWeakTable<AbilityData, Holder>();
+
+        internal static void RecordOrderedFirearm(AbilityData ability, ItemEntityWeapon item)
+        {
+            if (ability == null || item == null) return;
+            Ordered.Remove(ability);
+            Ordered.Add(ability, new Holder { Item = item });
+        }
+
+        internal static ItemEntityWeapon OrderedFirearm(AbilityData ability)
+        {
+            Holder holder;
+            return ability != null && Ordered.TryGetValue(ability, out holder) ? holder.Item : null;
+        }
         private static readonly ConditionalWeakTable<Buff, Holder> Armed = new ConditionalWeakTable<Buff, Holder>();
 
         internal const string ChosenPistolGone = "The pistol chosen for this action is no longer in your hand.";
@@ -221,7 +241,7 @@ namespace KingmakerGunslinger.Actions
         internal static bool IsStaleOrder(AbilityData spell)
         {
             if (spell == null || spell.Caster == null) return false;
-            ItemEntityWeapon bound = BoundTo(spell) ?? Reloading.ReloadQueuedPlanBinding.BoundItem(spell);
+            ItemEntityWeapon bound = BoundTo(spell) ?? Reloading.ReloadQueuedPlanBinding.BoundItem(spell) ?? OrderedFirearm(spell);
             return bound != null && !Holds(spell.Caster, bound);
         }
 
@@ -385,6 +405,19 @@ namespace KingmakerGunslinger.Actions
                     if (!DualPistolActionBinding.IsBoundAction(blueprint) ||
                         ReferenceEquals(blueprint, BlueprintBootstrap.ReloadTestMusketAbility)) return;
                     item = DualPistolActionBinding.SoleEarlyPistol(__1.Caster);
+                    if (item == null)
+                    {
+                        // Another single firearm (a musket): recorded, not bound, so an order whose firearm is put away
+                        // (for example by switching to a set of two pistols) is cancelled before it acts.
+                        ExactEquippedFirearmContext single;
+                        string reason;
+                        if (ExactEquippedFirearmResolver.TryResolve(__1.Caster, out single, out reason) && single != null)
+                        {
+                            DualPistolActionBinding.RecordOrderedFirearm(__1, single.Weapon);
+                            DualPistolActionBinding.Log("dual.action-ordered-firearm", "ability=" + blueprint.name + ";item=" + single.Weapon.Blueprint.name);
+                        }
+                        return;
+                    }
                 }
                 else if (ReferenceEquals(blueprint, gunslinger.QuickClear.StandardAbility) || ReferenceEquals(blueprint, gunslinger.QuickClear.MoveAbility))
                     item = DualPistolActionBinding.ActionTarget(__1.Caster, c => c.Firearm.Repository.State.Condition == FirearmCondition.Broken);
