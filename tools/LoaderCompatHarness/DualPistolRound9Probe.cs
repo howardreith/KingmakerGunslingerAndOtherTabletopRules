@@ -394,6 +394,12 @@ namespace KmgLoaderCompatHarness
                 if (lightningCase) { SetRounds(musket, false); SetRounds(a, false); SetRounds(b, true); }
                 else { SetState(musket, StateOf(0, "Broken")); SetState(a, StateOf(0, "Broken")); SetState(b, StateOf(1, "Normal")); }
                 Fight(actor, target);
+                // The unit's own combat join puts its hands view in combat, so the set change takes the engine's charged path.
+                actor.JoinCombat();
+                Game.Instance.IsPaused = false;
+                yield return Until("the hands view in combat", () => actor.View.HandsEquipment.InCombat, 10);
+                Game.Instance.IsPaused = true;
+                row["handsViewInCombat"] = actor.View.HandsEquipment.InCombat;
                 yield return GameSeconds(0.3);
                 Ability fact = actor.Descriptor.Abilities.GetAbility(blueprint);
                 row["granted"] = fact != null;
@@ -413,7 +419,7 @@ namespace KmgLoaderCompatHarness
                     {
                         move = Math.Max(move, actor.CombatState.Cooldown.MoveAction);
                         standard = Math.Max(standard, actor.CombatState.Cooldown.StandardAction);
-                        return Now() > switchStart + 1.0;
+                        return Now() > switchStart + 1.5;
                     }, 20);
                     row["setChangeCharge"] = new JObject { ["move"] = Math.Round(move, 2), ["standard"] = Math.Round(standard, 2) };
                     row["afterSwitch"] = chambers();
