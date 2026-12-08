@@ -83,6 +83,8 @@ namespace KmgLoaderCompatHarness
             Game.Instance.IsPaused = true;
             UnitEntityData actor = R9LightningActor("R11LaterAttackHolster", from, out UnitEntityData foe, out ItemEntityWeapon a, out ItemEntityWeapon b,
                 out BlueprintAbility ability, out BlueprintBuff used, 6);
+            // The foe must survive B's hit to keep threatening the actor for A's later attack.
+            foe.Descriptor.Stats.HitPoints.AddModifier(500, (Kingmaker.Blueprints.GameLogicComponent)null, Kingmaker.Enums.ModifierDescriptor.None);
             AddFeat(actor, RapidReloadPistolChoice);
             AutoUseReload(actor);
             PaperMode(actor, false);
@@ -98,6 +100,13 @@ namespace KmgLoaderCompatHarness
             var restoreOnB = new OnWeaponAttack { Weapon = b };
             restoreOnB.Then = () =>
             {
+                row["atBAttack"] = new JObject
+                {
+                    ["actorEngaged"] = actor.CombatState.IsEngaged,
+                    ["foeHitPointsLeft"] = foe.HPLeft,
+                    ["foeConscious"] = foe.Descriptor.State.IsConscious,
+                    ["foeDead"] = foe.Descriptor.State.IsDead
+                };
                 ammunition.Exactly(4, 4, 4);
                 markers.Add(new JObject { ["t"] = Math.Round(NowSeconds(), 2), ["event"] = "B's attack resolved; ammunition restored (4/4/4) inside its rule" });
             };
@@ -139,6 +148,7 @@ namespace KmgLoaderCompatHarness
                     return attack.IsFinished || Now() > started + 25;
                 }, 50);
                 row["ammunitionRestoredOnB"] = restoreOnB.Fired;
+                row["atEnd"] = new JObject { ["actorEngaged"] = actor.CombatState.IsEngaged, ["foeHitPointsLeft"] = foe.HPLeft, ["foeConscious"] = foe.Descriptor.State.IsConscious };
                 yield return GameSeconds(1.0);
                 markers.Add(new JObject { ["t"] = Math.Round(NowSeconds(), 2), ["event"] = "attack finished (+1 s)" });
                 row["result"] = attack.Result.ToString();
