@@ -1,5 +1,6 @@
 [CmdletBinding()]
-param()
+# -ListChecks prints every executed check with its result (a receipt of what ran), after the summary.
+param([switch]$ListChecks)
 # Offline checks of the loader-compatibility session guards and of the supported
 # session contract: one new, exclusively owned session followed by its normal
 # verified completion, and retention of the session on every failure. Temporary
@@ -12,7 +13,8 @@ param()
 $failures = [Collections.Generic.List[string]]::new()
 $ran = [Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
 $checks = 0
-function Assert-That([bool]$Condition, [string]$Name) { $script:checks++; [void]$script:ran.Add($Name); if (-not $Condition) { $failures.Add($Name) } }
+$results = [ordered]@{}
+function Assert-That([bool]$Condition, [string]$Name) { $script:checks++; [void]$script:ran.Add($Name); $script:results[$Name] = $(if ($script:results.Contains($Name)) { $script:results[$Name] -and $Condition } else { $Condition }); if (-not $Condition) { $failures.Add($Name) } }
 function Get-Refusal([scriptblock]$Action) { try { & $Action; return $null } catch { return $_.Exception.Message } }
 
 $fixture = Join-Path ([IO.Path]::GetTempPath()) ('KmgLcSafety-' + [Guid]::NewGuid().ToString('N'))
@@ -732,3 +734,4 @@ $missing = @($requiredCoverage | Where-Object { -not $ran.Contains($_) })
 if ($checks -eq 0 -or $missing.Count) { throw "Loader-compatibility safety checks did not run the required coverage ($checks checks; missing: $($missing -join ', '))." }
 if ($failures.Count) { throw "Loader-compatibility safety checks failed ($($failures.Count) of $checks): $($failures -join ', ')" }
 Write-Host "Loader-compatibility safety checks: PASS=$checks FAIL=0 (required scenarios $($requiredCoverage.Count) of $($requiredCoverage.Count) executed). Offline fixtures only."
+if ($ListChecks) { foreach ($name in $results.Keys) { Write-Host ("{0} {1}" -f $(if ($results[$name]) { 'PASS' } else { 'FAIL' }), $name) } }
