@@ -1,7 +1,20 @@
 {
   "name": "dual-pistols-area-exit",
-  "description": "R1-F5 round 4: an ordinary exit to a different destination. Fixture: a copy of the KMG automation working save (owner-authorized for the loader-compat game copy only, in a derived disposable fixture folder), whose area has a non-scripted exit. A dual-pistol full attack is in progress after its first shot when the party takes that exit through the engine's AreaTransitionGroupCommand.ExecuteTransition; on arrival in the other area both exact pistols are recorded, the old command's boundary is awaited, and the next ordinary command is a native ClickUnitHandler click on a fresh enemy. An entry dialog or cutscene is reported, never driven.",
-  "ownerMods": [],
+  "description": "R1-F5 round 4: an ordinary exit to a different destination. Owner provider profile (the owner mod stack the working save was made with; Call of the Wild and Tweak or Treat types are in its party data). Fixture: a copy of the KMG automation working save (owner-authorized for the loader-compat game copy only, in a derived disposable fixture folder), whose area has a non-scripted exit. A dual-pistol full attack is in progress after its first shot when the party takes that exit through the engine's AreaTransitionGroupCommand.ExecuteTransition; on arrival in the other area both exact pistols are recorded, the old command's boundary is awaited, and the next ordinary command is a native ClickUnitHandler click on a fresh enemy. An entry dialog or cutscene is reported, never driven.",
+  "ownerMods": [
+    "BagOfTricks",
+    "BetterVendors",
+    "CallOfTheWild",
+    "CheatMenu",
+    "CraftMagicItems",
+    "EddicKingmakerRespec",
+    "KingmakerBugfixes",
+    "ProperFlanking2",
+    "RacesUnleashed",
+    "SkipIntro",
+    "TweakOrTreat",
+    "ZFavoredClass"
+  ],
   "fixtureSaves": [
     "DUALPISTOLS_AREA_EXIT.zks"
   ],

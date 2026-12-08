@@ -138,6 +138,22 @@ namespace KingmakerGunslinger.QuickDraw
         private static void Postfix() { VoluntaryStow.Exit(); }
     }
 
+    /// <summary>
+    /// The inventory screen's drop (an item dragged out of the window): recorded through the same scope so the stow check
+    /// classifies its destination (a loot collection on the ground, not the unit's own inventory: no provocation).
+    /// </summary>
+    [HarmonyPatch(typeof(InventorySlotsController), "HandleSlotDrop")]
+    internal static class VoluntaryStowDropPatch
+    {
+        private static void Prefix(Kingmaker.UI.ServiceWindow.ItemSlot itemSlot)
+        {
+            var equip = itemSlot as EquipSlotBase;
+            VoluntaryStow.Enter(equip == null ? null : equip.Slot);
+        }
+
+        private static void Postfix() { VoluntaryStow.Exit(); }
+    }
+
     [HarmonyPatch(typeof(ItemHelper), "TryUnequipItem")]
     internal static class VoluntaryStowUnequipPatch
     {

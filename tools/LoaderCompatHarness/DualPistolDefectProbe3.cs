@@ -199,6 +199,8 @@ namespace KmgLoaderCompatHarness
             row["fixture"] = "fixture main character (selectable, the inventory's current character) holding a native shortsword in the main hand, engaged by an adjacent Combat Reflexes foe; " +
                 (mode == "inventory-double-click"
                     ? "the native inventory window is opened (IServiceWindowUIHandler.HandleOpenInventory) and the doll's main-hand slot receives its own double-click (ItemSlot.OnDoubleClick, which raises the native ISlotsController event)"
+                    : mode == "inventory-drop"
+                    ? "the native inventory window is opened and the doll's main-hand slot drops its item (ItemSlot.DropItem, the native drop raised when an item is dragged out of the window: ISlotsController.HandleSlotDrop, then UIUtilityItem.DropItem puts it on the ground)"
                     : "a script removes the sword from the hand slot (HandSlot.RemoveItem, which leaves it in the party inventory), with no inventory action");
             UnitEntityData main = Game.Instance.Player.MainCharacter.Value;
             ItemEntity priorPrimary = main.Body.PrimaryHand.MaybeItem, priorSecondary = main.Body.SecondaryHand.MaybeItem;
@@ -225,7 +227,7 @@ namespace KmgLoaderCompatHarness
                 yield return GameSeconds(0.6);
                 row["foeBefore"] = FoeBudget(foe);
                 row["engagementBefore"] = Engagement(main, foe);
-                if (mode == "inventory-double-click")
+                if (mode == "inventory-double-click" || mode == "inventory-drop")
                 {
                     EventBus.RaiseEvent<IServiceWindowUIHandler>(h => h.HandleOpenInventory());
                     Kingmaker.UI.ServiceWindow.Inventory inventory = null;
@@ -243,8 +245,12 @@ namespace KmgLoaderCompatHarness
                     if (handSlot != null)
                     {
                         row["engagementAtDoubleClick"] = Engagement(main, foe);
-                        MethodInfo doubleClick = typeof(Kingmaker.UI.ServiceWindow.ItemSlot).GetMethod("OnDoubleClick", Any);
-                        doubleClick.Invoke(handSlot, null);
+                        if (mode == "inventory-drop") handSlot.DropItem();
+                        else
+                        {
+                            MethodInfo doubleClick = typeof(Kingmaker.UI.ServiceWindow.ItemSlot).GetMethod("OnDoubleClick", Any);
+                            doubleClick.Invoke(handSlot, null);
+                        }
                     }
                     // The inventory window pauses game time; it is closed before the reactions are observed.
                     var tabs = Game.Instance.UI.ServiceWindow == null ? null : Game.Instance.UI.ServiceWindow.WindowTabs;
@@ -258,6 +264,10 @@ namespace KmgLoaderCompatHarness
                 row["engagementAfter"] = Engagement(main, foe);
                 row["swordInHand"] = ReferenceEquals(main.Body.PrimaryHand.MaybeItem, sword);
                 row["swordInPartyInventory"] = sword.HoldingSlot == null && sword.Collection == Game.Instance.Player.Inventory;
+                row["swordDestination"] = sword.HoldingSlot != null ? "slot" : sword.Collection == null ? "none" :
+                    sword.Collection == Game.Instance.Player.Inventory ? "party-inventory" :
+                    sword.Collection.IsPlayerInventory ? "other-player-inventory" : "other-collection (not the stowing unit's inventory)";
+                row["sourceUnit"] = main.CharacterName;
                 yield return GameSeconds(3.0);
                 row["reactions"] = counter.Count;
                 row["foeAfter"] = FoeBudget(foe);

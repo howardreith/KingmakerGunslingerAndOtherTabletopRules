@@ -257,8 +257,13 @@ function Get-LcTreeManifest([string]$Directory) {
 function Set-LcGameCopyMods($Paths, [string[]]$OwnerMods, $Admitted, [string]$HarnessDir,
     [scriptblock]$VerifyMods) {
     # The owner set is checked before anything is prepared: the product never comes from it, and every named mod exists.
-    foreach ($name in @($OwnerMods | Where-Object { $_ })) {
+    # An entry "Name@Folder" stages the owner mod Name under the folder Folder (its files unchanged): the mod manager loads
+    # mods in folder order unless a mod declares an order, so this controls the load order a session observes.
+    foreach ($entry in @($OwnerMods | Where-Object { $_ })) {
+        $name = ($entry -split '@', 2)[0]
+        $folder = if ($entry -match '@') { ($entry -split '@', 2)[1] } else { $name }
         if ($name -eq 'KingmakerGunslinger') { throw 'The product comes from the candidate ZIP, never the owner set.' }
+        if ($folder -in @('KingmakerGunslinger', 'KmgLoaderCompatHarness') -or $folder -notmatch '^[A-Za-z0-9_.-]+$') { throw "Invalid staging folder for owner mod $name`: $folder" }
         if (-not (Test-Path -LiteralPath (Join-Path $Paths.Pristine "Mods\$name"))) { throw "Mod not found in the pristine set: $name" }
     }
     $staged = [ordered]@{}
@@ -276,9 +281,11 @@ function Set-LcGameCopyMods($Paths, [string[]]$OwnerMods, $Admitted, [string]$Ha
         $preparing = Join-Path $modsParent ('Mods.kmg-staging-' + [Guid]::NewGuid().ToString('N'))
         New-Item -ItemType Directory -Path $preparing | Out-Null
         try {
-            foreach ($name in @($OwnerMods | Where-Object { $_ })) {
+            foreach ($entry in @($OwnerMods | Where-Object { $_ })) {
+                $name = ($entry -split '@', 2)[0]
+                $folder = if ($entry -match '@') { ($entry -split '@', 2)[1] } else { $name }
                 $source = Join-Path $Paths.Pristine "Mods\$name"
-                Copy-Item -LiteralPath $source -Destination $preparing -Recurse
+                Copy-Item -LiteralPath $source -Destination (Join-Path $preparing $folder) -Recurse
                 $info = Get-Content -LiteralPath (Join-Path $source 'Info.json') -Raw | ConvertFrom-Json
                 $dll = Get-ChildItem -LiteralPath $source -Filter '*.dll' -File | Where-Object { $_.Name -eq $(if ($info.PSObject.Properties['AssemblyName'] -and $info.AssemblyName) { $info.AssemblyName } else { "$name.dll" }) }
                 # ManagerVersion is optional in a mod's Info.json.

@@ -32,7 +32,7 @@
               "grit": "9876b3e744dd422b9c259d19861ad222",
               "crossbow": "19a5092244dcf99478dcd73c974828b1"
             },
-            "timeoutSeconds": 900,
+            "timeoutSeconds": 1800,
             "continueOnFailure": true
           }
         ]

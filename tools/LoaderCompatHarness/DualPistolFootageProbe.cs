@@ -125,6 +125,15 @@ namespace KmgLoaderCompatHarness
                 if (dwarf != null)
                     foreach (object w in FootageClip("dwarf-rig-dual-full-closeup", root, from, to, dual: true, closeUp: true, firearm: true, clips, rigGuid: dwarf)) yield return w;
                 foreach (object w in InventoryView(root, clips)) yield return w;
+                // Round 5: the supported body families (each race preset's male and female skeleton asset) and one close-up for
+                // each remaining native companion body.
+                clips["rigFamilies"] = RigFamilies();
+                foreach (string companion in new[] { "Jaethal", "Regongar", "Jubilost", "Octavia", "Tristian", "Kalikke", "Ekundayo", "Amiri" })
+                {
+                    string guid = RigGuidByName(clips, companion + "Rig", companion);
+                    if (guid != null)
+                        foreach (object w in FootageClip(companion.ToLowerInvariant() + "-rig-dual-full-closeup", root, from, to, dual: true, closeUp: true, firearm: true, clips, rigGuid: guid)) yield return w;
+                }
             }
             finally
             {
@@ -134,6 +143,40 @@ namespace KmgLoaderCompatHarness
 
         private const string SmallRigUnitGuid = "77c11edb92ce0fd408ad96b40fd27121"; // native Linzi companion (small body)
         private const string TheLastWordGuid = "0d31f794ba294c1e834af44f918f6721";
+
+        /// <summary>
+        /// Each playable race's visual presets with the skeleton asset of each gender: the body families a footage clip can
+        /// represent (two races or genders sharing one skeleton asset share one rig).
+        /// </summary>
+        private static JObject RigFamilies()
+        {
+            var result = new JObject();
+            var races = Game.Instance.BlueprintRoot.Progression.CharacterRaces;
+            var bySkeleton = new SortedDictionary<string, SortedSet<string>>(StringComparer.Ordinal);
+            var rows = new JArray();
+            foreach (var race in races)
+            {
+                if (race == null) continue;
+                foreach (var preset in race.Presets ?? new Kingmaker.Blueprints.CharGen.BlueprintRaceVisualPreset[0])
+                {
+                    if (preset == null) continue;
+                    string male = preset.MaleSkeleton == null ? null : preset.MaleSkeleton.name;
+                    string female = preset.FemaleSkeleton == null ? null : preset.FemaleSkeleton.name;
+                    rows.Add(new JObject { ["race"] = race.name, ["size"] = race.Size.ToString(), ["preset"] = preset.name, ["maleSkeleton"] = male, ["femaleSkeleton"] = female });
+                    foreach (var pair in new[] { new { S = male, G = "male" }, new { S = female, G = "female" } })
+                    {
+                        if (pair.S == null) continue;
+                        if (!bySkeleton.TryGetValue(pair.S, out SortedSet<string> users)) bySkeleton[pair.S] = users = new SortedSet<string>(StringComparer.Ordinal);
+                        users.Add(race.name + ":" + pair.G);
+                    }
+                }
+            }
+            result["presets"] = rows;
+            var families = new JObject();
+            foreach (var family in bySkeleton) families[family.Key] = new JArray(family.Value);
+            result["families"] = families;
+            return result;
+        }
 
         /// <summary>The native companion unit whose name contains the given name (first by GUID), recorded; null if none.</summary>
         private static string RigGuidByName(JObject clips, string key, string name)
@@ -250,6 +293,10 @@ namespace KmgLoaderCompatHarness
             UnitEntityData actor = rigGuid == null ? Gunslinger("Footage", from, 1, 20) : RigGunslinger("FootageRig", from, rigGuid);
             row["rig"] = actor.Blueprint.name;
             row["rigSize"] = actor.Descriptor.State.Size.ToString();
+            row["rigRace"] = actor.Descriptor.Progression.Race == null ? null : actor.Descriptor.Progression.Race.name;
+            row["rigGender"] = actor.Descriptor.Gender.ToString();
+            row["rigSkeleton"] = actor.View == null || actor.View.CharacterAvatar == null || actor.View.CharacterAvatar.Skeleton == null
+                ? null : actor.View.CharacterAvatar.Skeleton.name;
             UnitEntityData target = SpawnHostile(actor, to);
             actor.IsBrainActive = false;
             actor.Stats.AdditionalAttackBonus.BaseValue = 100;
