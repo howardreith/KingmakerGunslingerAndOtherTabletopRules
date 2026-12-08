@@ -930,7 +930,10 @@ namespace KmgLoaderCompatHarness
                 // attacker; both are settled before the feint so only the feint's effects differ between the rows.
                 if (!target.Memory.Contains(melee)) target.Memory.Add(melee);
                 if (!target.Memory.Contains(actor)) target.Memory.Add(actor);
-                yield return Until("the target able to act in combat", () => target.CombatState.CanActInCombat, 15);
+                // Combat time must run for the target's first combat tick (the probe keeps the game paused otherwise).
+                Game.Instance.IsPaused = false;
+                yield return Until("the target able to act in combat", () => target.CombatState.CanActInCombat, 20);
+                Game.Instance.IsPaused = true;
                 yield return GameSeconds(0.4);
                 row["targetCanActBeforeFeint"] = target.CombatState.CanActInCombat;
                 row["targetRemembersAllyBeforeFeint"] = target.Memory.Contains(melee);
