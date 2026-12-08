@@ -42,7 +42,10 @@ feature and keep their existing behavior.
   While it is off they use your main-hand pistol; reloading, clearing and repairing use the off-hand pistol when only it
   needs it. The action's description names the pistol. A queued reload whose pistol was swapped for another, even an
   identical one, is cancelled with "Reload setup changed. Try again." Each order keeps the pistol it was given for, even
-  when you change the toggle or give a second order from the same action button before the first one acts.
+  when you change the toggle or give a second order from the same action button before the first one acts; this covers
+  Reload Firearm and every deed that acts with one pistol (Dead Shot, Pistol-Whip, Startling Shot, Stop Bleeding, the
+  Targeting deeds, Menacing Shot, Stunning Shot and Death's Shot). If the chosen pistol is no longer in your hand when
+  the order acts, the order is cancelled and nothing is spent.
 - Stunning Shot and Death's Shot stay armed for the pistol you chose. If that pistol is no longer in your hands, the
   armed deed cannot be used (deeds spend their grit on the shot, so nothing was spent), and arming the deed again
   replaces it.
@@ -51,7 +54,9 @@ feature and keep their existing behavior.
   This includes the free reload before a full attack's first shot: that attack waits for the reactions, and is not made
   if you can no longer act. The same holds for a single pistol's free reload between iterative attacks. After the
   holster's reactions, the loading step only provokes if the reload can still begin (the same pistol, ammunition still
-  in the shared inventory, the same ammunition and action); otherwise the foe keeps that attack of opportunity. A
+  in the shared inventory, the same ammunition and action); otherwise the foe keeps that attack of opportunity. If a
+  weapon is drawn into the loading hand while the reload waits for its reactions, the reload does not happen and no
+  ammunition is spent. A
   reaction is offered against the foe's attacks of opportunity for the current round or turn only: if its round or turn
   ends first, the reaction lapses rather than using the next one.
 - A queued Reload Firearm is not cancelled by another character's Use Paper Cartridges toggle, only by a change to its
@@ -66,7 +71,8 @@ feature and keep their existing behavior.
   reload does not provoke.
 - Voluntarily putting away any weapon from your hands during combat, melee weapons included (switching weapon sets,
   or unequipping it into your inventory from the inventory screen by double-clicking or dragging it), provokes attacks
-  of opportunity once per weapon, whatever it costs. Drawing does not, and neither do a dropped weapon, a weapon taken
+  of opportunity once per weapon, whatever it costs, when the weapon ends up in your own inventory (the party's shared
+  inventory for a party member). Drawing does not, and neither do a dropped weapon, a weapon taken
   or removed by anything other than your own inventory action, shields, natural weapons, changes to a weapon set you
   are not using, or the inventory screen's preview.
 - During a full attack, an empty pistol is reloaded only when the reload is genuinely free and the Reload Firearm
