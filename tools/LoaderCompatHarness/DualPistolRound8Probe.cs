@@ -113,7 +113,8 @@ namespace KmgLoaderCompatHarness
                         loadingHeld = true;
                         return true;
                     }
-                    return command.IsFinished;
+                    // A Free command finishes as its execution starts; the delivery (and its reactions) runs on.
+                    return command.IsFinished && (command.ExecutionProcess == null || command.ExecutionProcess.IsEnded);
                 }, 30);
                 row["loadingReactionHeld"] = loadingHeld;
                 row["reactionsAfterHolster"] = onActor.Count;
@@ -291,11 +292,11 @@ namespace KmgLoaderCompatHarness
             {
                 SetRounds(primary, true);
                 SetRounds(secondary, true);
-                Fight(actor, target);
-                yield return GameSeconds(0.3);
                 Ability fact = actor.Descriptor.Abilities.GetAbility(deadShot);
                 SelectionToggle(actor).IsOn = true;
                 yield return GameSeconds(0.3);
+                // The order is given and (in one row) its pistol replaced before combat starts, so the replacement is not an
+                // in-combat equipment change (which the engine charges as a move action) and only the order's own cost shows.
                 var command = new UnitUseAbility(new AbilityData(fact), new TargetWrapper(target));
                 row["boundPistol"] = Which(actor, BoundTo(command.Spell), primary, secondary);
                 if (replace)
@@ -306,6 +307,9 @@ namespace KmgLoaderCompatHarness
                     actor.View.HandsEquipment.UpdateAll();
                     SetRounds(replacement, true);
                 }
+                row["inCombatWhenReplaced"] = actor.IsInCombat;
+                Fight(actor, target);
+                yield return GameSeconds(0.3);
                 yield return Until("cooldowns clear", () => actor.CombatState.Cooldown.StandardAction <= 0f && actor.CombatState.Cooldown.MoveAction <= 0f, 20);
                 row["gritBefore"] = GritOf(actor);
                 row["cooldownsBefore"] = R8Cooldowns(actor);

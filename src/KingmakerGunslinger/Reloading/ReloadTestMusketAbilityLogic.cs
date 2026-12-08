@@ -289,9 +289,13 @@ namespace KingmakerGunslinger.Reloading
         {
             ReloadRuntimeDiagnostics.RecordFault(exception);
             ModContext modContext;
+            // The transaction's own cause (the operation that failed before its rollback) is named in the message.
+            Exception cause = exception is FirearmReloadTransactionException
+                ? ((FirearmReloadTransactionException)exception).OperationException : exception.InnerException;
             if (ModContext.TryGet(out modContext)) modContext.Logger.Failure(
                 "reload", "ability.failed",
-                "Reload Firearm failed during delivery; the transaction rolled back its owned state.",
+                "Reload Firearm failed during delivery; the transaction rolled back its owned state." +
+                (cause == null ? "" : " Cause: " + cause.GetType().Name + ": " + cause.Message),
                 exception);
         }
 
