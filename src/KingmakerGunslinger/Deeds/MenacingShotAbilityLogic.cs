@@ -33,8 +33,9 @@ namespace KingmakerGunslinger.Deeds
         {
             if (ability == null || ability.Caster == null) return false;
             ExactEquippedFirearmContext firearm;
-            MenacingShotDecision decision = Evaluate(ability.Caster,
-                out firearm);
+            MenacingShotDecision decision;
+            using (Actions.DualPistolCommandScope.Enter(ability))
+                decision = Evaluate(ability.Caster, out firearm);
             return decision.ShouldApply;
         }
 
@@ -49,7 +50,9 @@ namespace KingmakerGunslinger.Deeds
                     "Menacing Shot requires an exact caster context.");
             UnitDescriptor owner = context.Caster.Descriptor;
             ExactEquippedFirearmContext firearm;
-            MenacingShotDecision decision = Evaluate(owner, out firearm);
+            MenacingShotDecision decision;
+            using (Actions.DualPistolCommandScope.Enter(context.Ability))
+                decision = Evaluate(owner, out firearm);
             if (!decision.ShouldApply)
                 throw new InvalidOperationException(
                     "Menacing Shot became unavailable before delivery: " +

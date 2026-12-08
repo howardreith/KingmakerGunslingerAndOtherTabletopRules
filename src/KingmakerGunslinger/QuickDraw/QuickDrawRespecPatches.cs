@@ -20,7 +20,42 @@ namespace KingmakerGunslinger.QuickDraw
     /// </summary>
     internal static class QuickDrawRespecCarryOver
     {
-        [ThreadStatic] internal static BlueprintUnitFact SkipProvider;
+        /// <summary>
+        /// The carry-over being prepared: the provider fact not to carry, the respecced unit's identity (the rebuilt unit
+        /// shares it), the old descriptor (never the target) and the frame the respec started in. The native respec adds
+        /// every carried fact synchronously in that call, so the scope applies only within that frame: if the respec exits
+        /// with an exception, no later grant is affected.
+        /// </summary>
+        private sealed class Scope
+        {
+            internal BlueprintUnitFact Provider;
+            internal string UniqueId;
+            internal UnitDescriptor Old;
+            internal int Frame;
+        }
+
+        [ThreadStatic] private static Scope _scope;
+
+        internal static void Begin(UnitEntityData unit)
+        {
+            _scope = HoldsGrantedProvider(unit) ? new Scope { Provider = QuickDrawRuntime.Provider, UniqueId = unit.UniqueId,
+                Old = unit.Descriptor, Frame = UnityEngine.Time.frameCount } : null;
+        }
+
+        internal static void End() { _scope = null; }
+
+        /// <summary>
+        /// Whether this grant is the migrated character's carried-over provider copy: the provider fact, added during the
+        /// respec's own frame to the rebuilt unit (same identity, a different descriptor than the old one).
+        /// </summary>
+        internal static bool Skips(UnitDescriptor target, BlueprintUnitFact fact)
+        {
+            Scope scope = _scope;
+            if (scope == null || fact == null || !ReferenceEquals(fact, scope.Provider)) return false;
+            if (scope.Frame != UnityEngine.Time.frameCount) { _scope = null; return false; }
+            return target != null && !ReferenceEquals(target, scope.Old) && target.Unit != null &&
+                string.Equals(target.Unit.UniqueId, scope.UniqueId, StringComparison.Ordinal);
+        }
 
         internal static bool HoldsGrantedProvider(UnitEntityData unit)
         {
@@ -42,15 +77,11 @@ namespace KingmakerGunslinger.QuickDraw
     {
         private static void Prefix(UnitEntityData unit)
         {
-            try
-            {
-                QuickDrawRespecCarryOver.SkipProvider = QuickDrawRespecCarryOver.HoldsGrantedProvider(unit)
-                    ? QuickDrawRuntime.Provider : null;
-            }
-            catch (Exception) { QuickDrawRespecCarryOver.SkipProvider = null; }
+            try { QuickDrawRespecCarryOver.Begin(unit); }
+            catch (Exception) { QuickDrawRespecCarryOver.End(); }
         }
 
-        private static void Postfix() { QuickDrawRespecCarryOver.SkipProvider = null; }
+        private static void Postfix() { QuickDrawRespecCarryOver.End(); }
     }
 
     // UnitHelper has a generic AddFact<TFact> with the same parameters; the attribute form would be ambiguous (and an
@@ -69,12 +100,11 @@ namespace KingmakerGunslinger.QuickDraw
             return target;
         }
 
-        private static bool Prefix(BlueprintUnitFact __1, ref Kingmaker.Blueprints.Facts.Fact __result)
+        private static bool Prefix(UnitDescriptor __0, BlueprintUnitFact __1, ref Kingmaker.Blueprints.Facts.Fact __result)
         {
-            BlueprintUnitFact skip = QuickDrawRespecCarryOver.SkipProvider;
-            if (skip == null || !ReferenceEquals(__1, skip)) return true;
+            if (!QuickDrawRespecCarryOver.Skips(__0, __1)) return true;
             __result = null;
-            QuickDrawRespecCarryOver.Log("quick-draw.respec-carry-over-skipped", "fact=" + skip.name);
+            QuickDrawRespecCarryOver.Log("quick-draw.respec-carry-over-skipped", "fact=" + __1.name + ";unit=" + __0.CharacterName);
             return false;
         }
     }

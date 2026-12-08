@@ -25,16 +25,40 @@ namespace KingmakerGunslinger.Compatibility
     {
         private const string CheckType = "CallOfTheWild.NewMechanics.AbilityCasterEquippedWeaponCheckHasParametrizedFeature";
         private static FieldInfo _feature;
-        private static bool _installed;
+        private static bool _installed, _deferred;
+        private static ModContext _context;
 
+        /// <summary>
+        /// Installs now when Call of the Wild is already loaded; otherwise once more on the first mod-manager update, when
+        /// every enabled mod has loaded (so the order in which the mod manager loads the two mods does not matter).
+        /// </summary>
         internal static void Install(ModContext context)
         {
             if (_installed || context == null) return;
+            if (TryInstall(context, "load") || _deferred) return;
+            _deferred = true;
+            _context = context;
+            context.ModEntry.OnUpdate += FirstUpdate;
+            context.Logger.Info("cotw-weapon-focus", "caster-check.deferred", "callOfTheWildLoaded=false;retry=first-update");
+        }
+
+        private static void FirstUpdate(UnityModManagerNet.UnityModManager.ModEntry entry, float delta)
+        {
+            ModContext context = _context;
+            if (context == null) return;
+            context.ModEntry.OnUpdate -= FirstUpdate;
+            if (!TryInstall(context, "first-update"))
+                context.Logger.Info("cotw-weapon-focus", "caster-check.absent", "callOfTheWildLoaded=false;checkpoint=first-update");
+        }
+
+        private static bool TryInstall(ModContext context, string checkpoint)
+        {
+            if (_installed) return true;
             try
             {
                 Assembly[] matches = AppDomain.CurrentDomain.GetAssemblies()
                     .Where(value => value.GetName().Name == "CallOfTheWild").ToArray();
-                if (matches.Length == 0) return;
+                if (matches.Length == 0) return false;
                 if (matches.Length != 1) throw new InvalidOperationException("Ambiguous CotW assembly.");
                 Type type = matches[0].GetType(CheckType, false);
                 MethodInfo check = type == null ? null : type.GetMethod("CorrectCaster",
@@ -47,12 +71,14 @@ namespace KingmakerGunslinger.Compatibility
                 context.Harmony.Patch(check, null, new HarmonyMethod(typeof(CotwWeaponFocusCasterCheckCompatibility)
                     .GetMethod("Postfix", BindingFlags.Static | BindingFlags.NonPublic)), null);
                 _installed = true;
-                context.Logger.Info("cotw-weapon-focus", "caster-check.installed", "firearmWeaponFocusRecognized=true");
+                context.Logger.Info("cotw-weapon-focus", "caster-check.installed", "firearmWeaponFocusRecognized=true;checkpoint=" + checkpoint);
+                return true;
             }
             catch (Exception exception)
             {
                 context.Logger.Failure("cotw-weapon-focus", "caster-check.refused",
                     "Optional Call of the Wild firearm Weapon Focus caster-check compatibility was not installed.", exception);
+                return true;
             }
         }
 

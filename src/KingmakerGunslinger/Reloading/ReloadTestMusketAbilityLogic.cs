@@ -63,9 +63,18 @@ namespace KingmakerGunslinger.Reloading
                     ReloadPlayerFacingReasonPolicy.Remember("Cannot reload now.");
                     return false;
                 }
-                ReloadTestMusketAvailability result =
-                    ReloadTestMusketRuntime.Evaluate(ability.Caster,
+                // A queued command evaluates the pistol it was ordered for; the action bar's own slot (no binding)
+                // evaluates the current selection.
+                Kingmaker.Items.ItemEntityWeapon bound = ReloadQueuedPlanBinding.BoundItem(ability);
+                ReloadTestMusketAvailability result = bound != null
+                    ? ReloadTestMusketRuntime.EvaluateItem(ability.Caster, bound, m_BlackPowder, m_LeadBall)
+                    : ReloadTestMusketRuntime.Evaluate(ability.Caster,
                         m_TestMusket, m_BlackPowder, m_LeadBall);
+                if (bound != null && !Actions.DualPistolActionBinding.Holds(ability.Caster, bound))
+                {
+                    ReloadPlayerFacingReasonPolicy.Remember(ReloadPlayerFacingReasonPolicy.ForQueuedPlanChange());
+                    return false;
+                }
                 bool available = result.IsAvailable && (m_DynamicAction ||
                     result.Plan.Action == m_Action);
                 // The available reason names the target pistol when two are held.
@@ -152,6 +161,7 @@ namespace KingmakerGunslinger.Reloading
                 }
                 if (!ReferenceEquals(now.Weapon, provoked.Weapon) || now.Plan == null || provoked.Plan == null ||
                     !ReferenceEquals(now.Plan.Profile, provoked.Plan.Profile) || now.Plan.Action != provoked.Plan.Action ||
+                    ReloadTestMusketRuntime.HandlingAdded(provoked, now) ||
                     !ReloadQueuedPlanBinding.IsCurrent(context.Ability, now.Plan))
                 {
                     RecordUnavailable(ReloadPlayerFacingReasonPolicy.ForQueuedPlanChange(),
@@ -192,8 +202,18 @@ namespace KingmakerGunslinger.Reloading
                         "The reload delivery has no concrete caster descriptor.");
                     return null;
                 }
-                ReloadTestMusketAvailability availability = ReloadTestMusketRuntime.Evaluate(
-                    context.Caster.Descriptor, m_TestMusket, m_BlackPowder, m_LeadBall);
+                // The command's own pistol, not the current selection: an order keeps the pistol it was given for, and a
+                // pistol no longer held cancels it.
+                Kingmaker.Items.ItemEntityWeapon bound = ReloadQueuedPlanBinding.BoundItem(context.Ability);
+                if (bound != null && !Actions.DualPistolActionBinding.Holds(context.Caster.Descriptor, bound))
+                {
+                    RecordUnavailable(ReloadPlayerFacingReasonPolicy.ForQueuedPlanChange(),
+                        "The pistol this reload was ordered for is no longer held.");
+                    return null;
+                }
+                ReloadTestMusketAvailability availability = bound != null
+                    ? ReloadTestMusketRuntime.EvaluateItem(context.Caster.Descriptor, bound, m_BlackPowder, m_LeadBall)
+                    : ReloadTestMusketRuntime.Evaluate(context.Caster.Descriptor, m_TestMusket, m_BlackPowder, m_LeadBall);
                 if (!availability.IsAvailable)
                 {
                     RecordUnavailable(availability.Reason, availability.TechnicalReason);
@@ -243,6 +263,7 @@ namespace KingmakerGunslinger.Reloading
                 if (!ReferenceEquals(availability.Weapon, provoked.Weapon) || availability.Plan == null || provoked.Plan == null ||
                     !ReferenceEquals(availability.Plan.Profile, provoked.Plan.Profile) ||
                     availability.Plan.Action != provoked.Plan.Action ||
+                    ReloadTestMusketRuntime.HandlingAdded(provoked, availability) ||
                     !ReloadQueuedPlanBinding.IsCurrent(context.Ability, availability.Plan))
                 {
                     RecordUnavailable(ReloadPlayerFacingReasonPolicy.ForQueuedPlanChange(),

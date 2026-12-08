@@ -17,8 +17,9 @@ namespace KingmakerGunslinger.Deeds
         {
             if (ability == null || ability.Caster == null) return false;
             Actions.ExactEquippedFirearmContext firearm;
-            return StartlingShotRuntime.Evaluate(ability.Caster, true,
-                out firearm).ShouldApply;
+            using (Actions.DualPistolCommandScope.Enter(ability))
+                return StartlingShotRuntime.Evaluate(ability.Caster, true,
+                    out firearm).ShouldApply;
         }
 
         public string GetReason()
@@ -33,8 +34,9 @@ namespace KingmakerGunslinger.Deeds
                 target.Unit == null)
                 throw new InvalidOperationException(
                     "Startling Shot requires an enemy unit target.");
-            StartlingShotRuntime.Execute(context.Caster.Descriptor, target.Unit,
-                FlatFootedBuff, context);
+            using (Actions.DualPistolCommandScope.Enter(context.Ability))
+                StartlingShotRuntime.Execute(context.Caster.Descriptor, target.Unit,
+                    FlatFootedBuff, context);
             yield return new AbilityDeliveryTarget(target);
         }
 

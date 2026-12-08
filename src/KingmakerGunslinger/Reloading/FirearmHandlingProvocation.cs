@@ -128,6 +128,12 @@ namespace KingmakerGunslinger.Reloading
                 BudgetTrack track = Track(unit);
                 generation = ++track.Generation;
                 reserved = Pending.Any(entry => !entry.Done && ReferenceEquals(entry.Foe, unit));
+                // The old budget's reservations not yet offered end here, at the engine's refill, so none of them is
+                // ever counted against (or charged to) the new budget.
+                foreach (Entry entry in Pending)
+                    if (!entry.Done && !entry.Dispatched && entry.Command == null && ReferenceEquals(entry.Foe, unit) &&
+                        entry.BudgetGeneration != generation)
+                        End(entry, FirearmReactionOutcome.Declined, "budget-ended");
             }
             if (reserved)
                 Log("handling.budget-ended", "foe=" + unit.CharacterName + ";source=" + source + ";generation=" + generation);
@@ -186,12 +192,15 @@ namespace KingmakerGunslinger.Reloading
                 foreach (UnitEntityData foe in unit.CombatState.EngagedBy.ToArray())
                 {
                     if (foe == null || foe.CombatState == null || !foe.IsEngage(unit)) continue;
-                    int outstanding = Pending.Count(other => other.Outstanding && ReferenceEquals(other.Foe, foe));
+                    int generation = Track(foe).Generation;
+                    // Only reservations against the foe's current budget reduce what a new action can reserve.
+                    int outstanding = Pending.Count(other => other.Outstanding && ReferenceEquals(other.Foe, foe) &&
+                        other.BudgetGeneration == generation);
                     if (foe.CombatState.AttackOfOpportunityCount - outstanding <= 0) continue;
                     var entry = new Entry
                     {
                         Foe = foe, Target = unit, Action = action, CreatedFrame = frame, Created = now,
-                        BudgetGeneration = Track(foe).Generation
+                        BudgetGeneration = generation
                     };
                     Pending.Add(entry);
                     ticket.Entries.Add(entry);

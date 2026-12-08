@@ -9,6 +9,8 @@ namespace KingmakerGunslinger.Reloading
         InsufficientBlackPowder = 5,
         InsufficientLeadBall = 6,
         InsufficientPaperCartridge = 7,
-        UnsupportedAmmunition = 8
+        UnsupportedAmmunition = 8,
+        /// <summary>The live hands now need a handling step (holstering the other pistol) this reload did not perform.</summary>
+        HandlingNotPerformed = 9
     }
 }

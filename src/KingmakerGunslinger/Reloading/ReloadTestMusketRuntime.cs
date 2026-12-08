@@ -247,7 +247,35 @@ namespace KingmakerGunslinger.Reloading
             return definition.Era == FirearmEra.Early && definition.Kind == FirearmKind.Pistol;
         }
 
-        /// <summary>Commits the reload transaction for the exact item, without provoking.</summary>
+        /// <summary>
+        /// Whether the live equipment now needs a handling step the reload was not evaluated (and provoked) with: the
+        /// loading hand was free, and now only Gun Twirling's holster could free it (another pistol was drawn into it).
+        /// </summary>
+        internal static bool HandlingAdded(ReloadTestMusketAvailability provoked, ReloadTestMusketAvailability live)
+        {
+            return provoked != null && live != null && live.HandDecision == ReloadHandDecision.FreeHolsterAndDraw &&
+                provoked.HandDecision != ReloadHandDecision.FreeHolsterAndDraw;
+        }
+
+        /// <summary>
+        /// The hand decision the live equipment gives this reload now. Blocked when the item is no longer resolvable.
+        /// </summary>
+        internal static ReloadHandDecision LiveHand(UnitDescriptor caster, ReloadTestMusketAvailability availability)
+        {
+            ExactEquippedFirearmContext context;
+            string reason;
+            if (caster == null || availability == null || availability.Weapon == null ||
+                !ExactEquippedFirearmResolver.TryResolveItem(caster, availability.Weapon, out context, out reason))
+                return ReloadHandDecision.Blocked;
+            return FirearmReloadHands.Evaluate(caster, context);
+        }
+
+        /// <summary>
+        /// Commits the reload transaction for the exact item, without provoking. Every caller reaches it after any reactions
+        /// it waited for, so the hands are checked here against the live equipment: if they are now blocked, or now need the
+        /// holster this reload did not perform (a pistol drawn into the loading hand during the wait), nothing is loaded and
+        /// nothing is spent (status HandlingNotPerformed).
+        /// </summary>
         internal static FirearmReloadResult Commit(UnitDescriptor caster,
             BlueprintItem blackPowder, BlueprintItem leadBall,
             ReloadTestMusketAvailability availability)
@@ -258,6 +286,20 @@ namespace KingmakerGunslinger.Reloading
                 BlueprintBootstrap.BasicAmmunition.PaperCartridge);
             var stateStore = new FirearmItemReloadStateStore(
                 FirearmRuntimeState.Service, availability.Weapon);
+            ReloadHandDecision live = LiveHand(caster, availability);
+            if (live == ReloadHandDecision.Blocked || (live == ReloadHandDecision.FreeHolsterAndDraw &&
+                availability.HandDecision != ReloadHandDecision.FreeHolsterAndDraw))
+            {
+                FirearmState unchanged = stateStore.Read();
+                ReloadAmmunitionInventorySnapshot same = ReloadAmmunitionInventorySnapshot.Capture(inventory);
+                ModContext modContext;
+                if (ModContext.TryGet(out modContext))
+                    modContext.Logger.Info("reload", "reload.handling-not-performed", "evaluatedHand=" +
+                        availability.HandDecision + ";liveHand=" + live + ";item=" + availability.Weapon.Blueprint.name +
+                        ";The hands changed during the reload; it did not load and spent nothing.");
+                return new FirearmReloadResult(FirearmReloadStatus.HandlingNotPerformed, unchanged, unchanged,
+                    availability.Plan.Profile, same, same);
+            }
             FirearmStateRules rules = FirearmStateRules.CreateForDefinition(
                 availability.Firearm.Definition);
             return new FirearmReloadTransactionService().TryReloadRounds(

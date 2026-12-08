@@ -166,6 +166,16 @@ namespace KingmakerGunslinger.Actions
         /// </summary>
         internal static bool TryResolveSelected(UnitDescriptor caster, out ExactEquippedFirearmContext context, out string reason)
         {
+            // Inside a bound command's own evaluation or delivery, its chosen pistol is the target, not the current
+            // selection: the order keeps the pistol it was given for. A chosen pistol no longer held fails.
+            ItemEntityWeapon bound = DualPistolCommandScope.BoundFor(caster);
+            if (bound != null)
+            {
+                if (TryResolveItem(caster, bound, out context, out reason)) return true;
+                context = null;
+                reason = DualPistolActionBinding.ChosenPistolGone;
+                return false;
+            }
             if (TryResolve(caster, out context, out reason)) return true;
             ExactEquippedFirearmContext primary, secondary;
             if (!TryResolveDualEarlyPistols(caster, out primary, out secondary)) return false;

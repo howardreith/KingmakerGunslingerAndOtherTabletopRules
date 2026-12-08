@@ -14,6 +14,7 @@ namespace KingmakerGunslinger.Deeds
         {
             if (ability == null || ability.Caster == null) return false;
             Actions.ExactEquippedFirearmContext ignored; string reason;
+            using (Actions.DualPistolCommandScope.Enter(ability))
             return TargetingArmsRuntime.Evaluate(ability.Caster, true,
                 out ignored, out reason).ShouldAttack;
         }
@@ -27,7 +28,8 @@ namespace KingmakerGunslinger.Deeds
             if (target == null || target.Unit == null)
                 throw new InvalidOperationException(
                     "Targeting Arms requires a unit target.");
-            TargetingArmsRuntime.Execute(context, target.Unit);
+            using (Actions.DualPistolCommandScope.Enter(context.Ability))
+                TargetingArmsRuntime.Execute(context, target.Unit);
             yield return new AbilityDeliveryTarget(target);
         }
 

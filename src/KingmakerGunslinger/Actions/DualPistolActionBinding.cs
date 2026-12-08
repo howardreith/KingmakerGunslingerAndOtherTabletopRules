@@ -132,7 +132,28 @@ namespace KingmakerGunslinger.Actions
                 ReferenceEquals(blueprint, gunslinger.QuickClear.MoveAbility) ||
                 ReferenceEquals(blueprint, gunslinger.LightningReload.Ability) ||
                 ReferenceEquals(blueprint, gunslinger.StunningShot.Ability) ||
-                ReferenceEquals(blueprint, gunslinger.DeathsShot.Ability));
+                ReferenceEquals(blueprint, gunslinger.DeathsShot.Ability) ||
+                IsSelectorDeed(blueprint));
+        }
+
+        /// <summary>
+        /// The firearm deeds that act with the pistol "Use Off-Hand Pistol" selects (Dead Shot, Pistol-Whip, Startling
+        /// Shot, Stop Bleeding, the four Targeting deeds and Menacing Shot): each command binds the pistol selected when it
+        /// is ordered, and its evaluation and delivery resolve that pistol (<see cref="DualPistolCommandScope"/>).
+        /// </summary>
+        internal static bool IsSelectorDeed(BlueprintAbility blueprint)
+        {
+            var gunslinger = BlueprintBootstrap.GunslingerClass;
+            if (blueprint == null || gunslinger == null) return false;
+            return (gunslinger.DeadShot != null && ReferenceEquals(blueprint, gunslinger.DeadShot.Ability)) ||
+                (gunslinger.PistolWhip != null && ReferenceEquals(blueprint, gunslinger.PistolWhip.Ability)) ||
+                (gunslinger.StartlingShot != null && ReferenceEquals(blueprint, gunslinger.StartlingShot.Ability)) ||
+                (gunslinger.UtilityShot != null && ReferenceEquals(blueprint, gunslinger.UtilityShot.StopBleeding)) ||
+                (gunslinger.TargetingArms != null && ReferenceEquals(blueprint, gunslinger.TargetingArms.Ability)) ||
+                (gunslinger.TargetingHead != null && ReferenceEquals(blueprint, gunslinger.TargetingHead.Ability)) ||
+                (gunslinger.TargetingTorso != null && ReferenceEquals(blueprint, gunslinger.TargetingTorso.Ability)) ||
+                (gunslinger.TargetingLegs != null && ReferenceEquals(blueprint, gunslinger.TargetingLegs.Ability)) ||
+                (gunslinger.MenacingShot != null && ReferenceEquals(blueprint, gunslinger.MenacingShot.Ability));
         }
 
         internal static void BindArmed(Buff marker, ItemEntityWeapon item)
@@ -209,6 +230,42 @@ namespace KingmakerGunslinger.Actions
         }
     }
 
+    /// <summary>
+    /// The command whose evaluation or delivery is running on this thread, for the duration of one synchronous call
+    /// (disposed in a finally block, so an exception cannot leave it set; nested scopes restore the outer one). While a
+    /// scope is open, <see cref="ExactEquippedFirearmResolver.TryResolveSelected"/> resolves that command's bound pistol for
+    /// its own caster instead of the current selection. Other casters, and commands without a binding, are unaffected.
+    /// </summary>
+    internal sealed class DualPistolCommandScope : IDisposable
+    {
+        [ThreadStatic] private static AbilityData _current;
+        private readonly AbilityData _previous;
+        private bool _disposed;
+
+        private DualPistolCommandScope(AbilityData ability)
+        {
+            _previous = _current;
+            _current = ability;
+        }
+
+        internal static DualPistolCommandScope Enter(AbilityData ability) { return new DualPistolCommandScope(ability); }
+
+        public void Dispose()
+        {
+            if (_disposed) return;
+            _disposed = true;
+            _current = _previous;
+        }
+
+        /// <summary>The pistol bound to the running command of this caster, or null.</summary>
+        internal static ItemEntityWeapon BoundFor(UnitDescriptor caster)
+        {
+            AbilityData command = _current;
+            if (command == null || caster == null || !ReferenceEquals(command.Caster, caster)) return null;
+            return DualPistolActionBinding.BoundTo(command);
+        }
+    }
+
     /// <summary>The chosen pistol on an armed deed marker (per buff, saved with it as an object reference).</summary>
     public sealed class DualPistolArmedFirearm : Kingmaker.UnitLogic.Buffs.Components.BuffLogic
     {
@@ -265,7 +322,8 @@ namespace KingmakerGunslinger.Actions
                 else if ((BlueprintBootstrap.RepairTestMusketAbility != null && ReferenceEquals(blueprint, BlueprintBootstrap.RepairTestMusketAbility)) ||
                     (BlueprintBootstrap.OverhaulTestMusketAbility != null && ReferenceEquals(blueprint, BlueprintBootstrap.OverhaulTestMusketAbility)))
                     item = DualPistolActionBinding.ActionTarget(__1.Caster, c => c.EffectiveCondition != FirearmCondition.Normal);
-                else if (ReferenceEquals(blueprint, gunslinger.StunningShot.Ability) || ReferenceEquals(blueprint, gunslinger.DeathsShot.Ability))
+                else if (ReferenceEquals(blueprint, gunslinger.StunningShot.Ability) || ReferenceEquals(blueprint, gunslinger.DeathsShot.Ability) ||
+                    DualPistolActionBinding.IsSelectorDeed(blueprint))
                     item = DualPistolActionBinding.Selected(__1.Caster);
                 if (item == null) return;
                 DualPistolActionBinding.BindAbility(__1, item);

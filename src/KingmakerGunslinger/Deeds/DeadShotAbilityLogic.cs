@@ -15,8 +15,9 @@ namespace KingmakerGunslinger.Deeds
             if (ability == null || ability.Caster == null) return false;
             Actions.ExactEquippedFirearmContext ignored;
             string reason;
-            return DeadShotRuntime.Evaluate(ability.Caster, out ignored,
-                out reason).ShouldAttack;
+            using (Actions.DualPistolCommandScope.Enter(ability))
+                return DeadShotRuntime.Evaluate(ability.Caster, out ignored,
+                    out reason).ShouldAttack;
         }
 
         public string GetReason()
@@ -29,7 +30,8 @@ namespace KingmakerGunslinger.Deeds
         {
             if (target == null || target.Unit == null)
                 throw new InvalidOperationException("Dead Shot requires a unit target.");
-            DeadShotRuntime.Execute(context, target.Unit);
+            using (Actions.DualPistolCommandScope.Enter(context.Ability))
+                DeadShotRuntime.Execute(context, target.Unit);
             yield return new AbilityDeliveryTarget(target);
         }
 

@@ -31,8 +31,9 @@ namespace KingmakerGunslinger.Deeds
             if (ability == null || ability.Caster == null) return false;
             Actions.ExactEquippedFirearmContext ignored;
             string reason;
-            return PistolWhipRuntime.Evaluate(ability.Caster, out ignored,
-                out reason).ShouldAttack;
+            using (Actions.DualPistolCommandScope.Enter(ability))
+                return PistolWhipRuntime.Evaluate(ability.Caster, out ignored,
+                    out reason).ShouldAttack;
         }
 
         public string GetReason()
@@ -45,8 +46,9 @@ namespace KingmakerGunslinger.Deeds
         {
             if (target == null || target.Unit == null)
                 throw new InvalidOperationException("Pistol-Whip requires a unit target.");
-            PistolWhipRuntime.Execute(context, target.Unit,
-                m_OneHandedSurrogate, m_TwoHandedSurrogate);
+            using (Actions.DualPistolCommandScope.Enter(context.Ability))
+                PistolWhipRuntime.Execute(context, target.Unit,
+                    m_OneHandedSurrogate, m_TwoHandedSurrogate);
             yield return new AbilityDeliveryTarget(target);
         }
 

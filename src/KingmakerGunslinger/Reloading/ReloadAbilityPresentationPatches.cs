@@ -92,6 +92,14 @@ namespace KingmakerGunslinger.Reloading
         internal static void Forget(AbilityData ability)
         { if (ability != null) Bindings.Remove(ability); }
 
+        /// <summary>The exact pistol this queued reload command was ordered for, or null when it has none bound.</summary>
+        internal static Kingmaker.Items.ItemEntityWeapon BoundItem(AbilityData ability)
+        {
+            Binding binding;
+            return ability != null && Bindings.TryGetValue(ability, out binding)
+                ? binding.Item as Kingmaker.Items.ItemEntityWeapon : null;
+        }
+
         private sealed class Binding
         {
             internal Binding(object profile, EffectiveReloadAction action,

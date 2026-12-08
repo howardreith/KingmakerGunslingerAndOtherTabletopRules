@@ -76,11 +76,16 @@ namespace KingmakerGunslinger.QuickDraw
                     bool stillActive = ReferenceEquals(unit.Body.PrimaryHand.MaybeItem, item) ||
                         ReferenceEquals(unit.Body.SecondaryHand.MaybeItem, item);
                     if (stillActive) continue;
-                    // Put away: it now sits in an inventory, not in any equipment slot. A move to another hand or slot, or
-                    // a drop, is not sheathing.
-                    bool putAway = item.HoldingSlot == null && item.Collection != null;
+                    // Put away: it now sits in the stowing unit's own inventory (for a party member the shared party
+                    // inventory, which is the unit's Inventory), not in any equipment slot. A move to another hand or slot,
+                    // a drop to the ground, or a transfer into a container or another owner's inventory is not sheathing.
+                    bool ownInventory = item.Collection != null && unit.Inventory != null &&
+                        ReferenceEquals(item.Collection, unit.Inventory);
+                    bool putAway = item.HoldingSlot == null && ownInventory;
                     Log("quick-draw.voluntary-stow", "item=" + item.Blueprint.name + ";unit=" + unit.CharacterName +
-                        ";putAway=" + putAway);
+                        ";putAway=" + putAway + ";destination=" + (item.HoldingSlot != null ? "slot" :
+                        item.Collection == null ? "none" : ownInventory ? (item.Collection.IsPlayerInventory ? "party-inventory" : "own-inventory") :
+                        "other-collection"));
                     if (putAway) FirearmHandlingProvocation.Provoke(unit.Unit, FirearmHandlingAction.Holster);
                 }
             }
