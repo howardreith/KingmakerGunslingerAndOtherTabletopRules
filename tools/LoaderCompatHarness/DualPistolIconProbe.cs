@@ -246,6 +246,39 @@ namespace KmgLoaderCompatHarness
                     foreach (object w in Frames(24)) yield return w;
                     foreach (object w in CaptureIcon(photos, (trade ? "trade" : "feat") + "-description")) yield return w;
                 }
+                if (!trade)
+                {
+                    // Quick Draw's own description panel (fallback or Proper Flanking 2's feat, whichever is offered): the
+                    // text a player reads before choosing it, and whether the screen shows its prerequisite.
+                    var quick = selector.SelectorLayerBody.SelectorItems.FirstOrDefault(r => r != null && r.gameObject.activeInHierarchy &&
+                        r.Feature != null && r.Feature.Feature != null &&
+                        (r.Feature.Feature.AssetGuid == "fb4768a7d0314e268a4ce0b3d2a1db4a" || r.Feature.Feature.AssetGuid == ProviderQuickDrawGuid));
+                    var panel = new JObject();
+                    record["quickDrawDescription"] = panel;
+                    if (quick == null) panel["rendered"] = false;
+                    else
+                    {
+                        RevealIconRow(quick.transform);
+                        if (!quick.Toggle.isOn) quick.Toggle.isOn = true;
+                        foreach (object w in Frames(24)) yield return w;
+                        panel["rendered"] = true;
+                        panel["guid"] = quick.Feature.Feature.AssetGuid;
+                        panel["selectable"] = quick.Toggle.interactable;
+                        var texts = new List<string>();
+                        foreach (Component c in screen.GetComponentsInChildren<Component>(false))
+                        {
+                            if (c == null || !(c.GetType().Name == "TextMeshProUGUI" || c.GetType().Name == "Text")) continue;
+                            var property = c.GetType().GetProperty("text");
+                            string value = property == null ? null : property.GetValue(c, null) as string;
+                            if (!string.IsNullOrEmpty(value)) texts.Add(value);
+                        }
+                        panel["showsDescription"] = texts.Any(t => t.Contains("Drawing any weapon is a free action"));
+                        panel["matchingTexts"] = new JArray(texts.Where(t => t.Contains("Drawing any weapon") ||
+                            t.IndexOf("base attack", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                            t.IndexOf("prerequisite", StringComparison.OrdinalIgnoreCase) >= 0).Distinct().Take(12));
+                        foreach (object w in CaptureIcon(photos, "quick-draw-description")) yield return w;
+                    }
+                }
             }
             finally
             {

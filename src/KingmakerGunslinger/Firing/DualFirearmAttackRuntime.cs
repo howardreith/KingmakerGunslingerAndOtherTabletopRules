@@ -82,6 +82,11 @@ namespace KingmakerGunslinger.Firing
             internal bool OffHandAttackClaimed, Refused, FullAttack;
             internal readonly HashSet<ItemEntityWeapon> BrokeDuringCommand = new HashSet<ItemEntityWeapon>();
             internal PendingHandling Pending;
+            // A holster whose reactions already resolved in this command (the pistol it freed a hand for and the exact item
+            // it puts away). Reconsidering the reload does not put a weapon away again, so while the hands are unchanged a
+            // later decision for that pistol provokes no second holster. Cleared when a reload commits.
+            internal ItemEntityWeapon HolsterResolvedFor;
+            internal ReloadHandling HolsterResolved;
         }
 
         /// <summary>A later attack's provoking handling, waiting for its reactions before the reload commits.</summary>
@@ -585,6 +590,12 @@ namespace KingmakerGunslinger.Firing
                     PendingHandling pending = state.Pending;
                     if (!pending.Ticket.Resolved && Now() < pending.Deadline && CanAct(state.Actor))
                         return Postpone(__instance, ref __result);
+                    if (pending.Ticket.Resolved && pending.Ticket.Authorizes && (pending.Lightning || !pending.LoadingProvoked) &&
+                        pending.Performed != null && pending.Performed.Decision == ReloadHandDecision.FreeHolsterAndDraw)
+                    {
+                        state.HolsterResolvedFor = pending.Weapon;
+                        state.HolsterResolved = pending.Performed;
+                    }
                     if (pending.Ticket.Resolved && pending.Ticket.Authorizes && pending.Lightning && CanAct(state.Actor))
                         RecheckLightning(state, pending);
                     if (pending.Ticket.Resolved && pending.Ticket.Authorizes && !pending.Lightning && !pending.LoadingProvoked &&
@@ -685,6 +696,19 @@ namespace KingmakerGunslinger.Firing
             return ReferenceEquals(weapon, state.Primary) ? "Primary" : ReferenceEquals(weapon, state.Secondary) ? "Secondary" : "unknown";
         }
 
+        private static void Reloaded(State state)
+        {
+            System.Threading.Interlocked.Increment(ref _reloaded);
+            state.HolsterResolvedFor = null;
+            state.HolsterResolved = null;
+        }
+
+        private static bool HolsterAlreadyResolved(State state, ItemEntityWeapon weapon, ReloadHandDecision decision, ItemEntity other)
+        {
+            return state.HolsterResolved != null && ReferenceEquals(state.HolsterResolvedFor, weapon) &&
+                decision == ReloadHandDecision.FreeHolsterAndDraw && !ReloadHandling.Changed(state.HolsterResolved, decision, other);
+        }
+
         private static object LightningProfileOf(Deeds.LightningReloadAvailability availability)
         {
             return availability == null || availability.ReloadPlan == null ? null : availability.ReloadPlan.Profile;
@@ -742,10 +766,14 @@ namespace KingmakerGunslinger.Firing
                     result = ReloadTestMusketRuntime.Commit(state.Actor.Descriptor,
                         BlueprintBootstrap.BasicAmmunition.BlackPowder, BlueprintBootstrap.BasicAmmunition.LeadBall, reload,
                         pending.Performed);
+                else
+                    // No longer a legal free reload (for example the ammunition was changed back during its reactions):
+                    // nothing commits and the attack's reload is decided afresh.
+                    Log("dual.reload-no-longer-free", "hand=" + HandName(state, pending.Weapon));
             }
             if (result != null && result.Succeeded)
             {
-                Interlocked.Increment(ref _reloaded);
+                Reloaded(state);
                 Log(pending.Lightning ? "dual.lightning-reload-before-attack" : "dual.reload-before-attack",
                     "hand=" + HandName(state, pending.Weapon) + ";rounds=" + result.RoundsLoaded + ";afterReactions=true");
             }
@@ -858,7 +886,12 @@ namespace KingmakerGunslinger.Firing
                     if (mayWait && ReloadTestMusketRuntime.ProvokesHandling(reload) &&
                         FirearmHandlingProvocation.WouldProvoke(state.Actor))
                     {
-                        bool holster = ReloadTestMusketRuntime.NeedsHolster(reload);
+                        // A holster already resolved for this pistol with the same hands is not provoked again: only the
+                        // loading step provokes.
+                        bool holster = ReloadTestMusketRuntime.NeedsHolster(reload) &&
+                            !HolsterAlreadyResolved(state, weapon, reload.HandDecision, reload.OtherHandItem);
+                        if (!holster && ReloadTestMusketRuntime.NeedsHolster(reload))
+                            Log("dual.holster-already-resolved", "hand=" + context.Hand + ";reload=ordinary");
                         FirearmHandlingTicket ticket = holster
                             ? ReloadTestMusketRuntime.ProvokeHolster(state.Actor.Descriptor, reload)
                             : ReloadTestMusketRuntime.ProvokeReload(state.Actor.Descriptor, reload, true);
@@ -876,7 +909,7 @@ namespace KingmakerGunslinger.Firing
                             BlueprintBootstrap.BasicAmmunition.BlackPowder, BlueprintBootstrap.BasicAmmunition.LeadBall, reload);
                         if (quiet.Succeeded)
                         {
-                            Interlocked.Increment(ref _reloaded);
+                            Reloaded(state);
                             Log("dual.reload-before-attack", "hand=" + context.Hand + ";rounds=" + quiet.RoundsLoaded);
                             return Step.Ready;
                         }
@@ -885,7 +918,7 @@ namespace KingmakerGunslinger.Firing
                         BlueprintBootstrap.BasicAmmunition.BlackPowder, BlueprintBootstrap.BasicAmmunition.LeadBall, reload);
                     if (result.Succeeded)
                     {
-                        Interlocked.Increment(ref _reloaded);
+                        Reloaded(state);
                         Log("dual.reload-before-attack", "hand=" + context.Hand + ";rounds=" + result.RoundsLoaded +
                             ";handling=" + reload.HandDecision);
                         return Step.Ready;
@@ -901,12 +934,16 @@ namespace KingmakerGunslinger.Firing
                     var lightning = BlueprintBootstrap.GunslingerClass.LightningReload;
                     ReloadTestMusketAvailability lightningHands = ReloadTestMusketRuntime.EvaluateItem(state.Actor.Descriptor,
                         weapon, BlueprintBootstrap.BasicAmmunition.BlackPowder, BlueprintBootstrap.BasicAmmunition.LeadBall);
+                    // A holster already resolved for this pistol with the same hands is not provoked again.
+                    bool holsterResolved = HolsterAlreadyResolved(state, weapon, lightningHands.HandDecision, lightningHands.OtherHandItem);
                     if (mayWait && lightningHands.HandDecision == ReloadHandDecision.FreeHolsterAndDraw &&
-                        FirearmHandlingProvocation.WouldProvoke(state.Actor))
+                        (holsterResolved || FirearmHandlingProvocation.WouldProvoke(state.Actor)))
                     {
-                        FirearmHandlingTicket ticket = FirearmHandlingProvocation.Provoke(state.Actor,
+                        FirearmHandlingTicket ticket = holsterResolved ? null : FirearmHandlingProvocation.Provoke(state.Actor,
                             FirearmHandlingAction.Holster, null);
-                        if (ticket.Reserved > 0)
+                        if (holsterResolved)
+                            Log("dual.holster-already-resolved", "hand=" + context.Hand + ";reload=lightning");
+                        if (ticket != null && ticket.Reserved > 0)
                         {
                             Deeds.LightningReloadAvailability started = FreeLightning(state.Actor, weapon, false);
                             state.Pending = new PendingHandling
@@ -922,7 +959,7 @@ namespace KingmakerGunslinger.Firing
                             lightning.UsedMarker, false);
                         if (quiet.Succeeded)
                         {
-                            Interlocked.Increment(ref _reloaded);
+                            Reloaded(state);
                             Log("dual.lightning-reload-before-attack", "hand=" + context.Hand + ";rounds=" + quiet.RoundsLoaded);
                             return Step.Ready;
                         }
@@ -932,7 +969,7 @@ namespace KingmakerGunslinger.Firing
                         lightning.UsedMarker);
                     if (result.Succeeded)
                     {
-                        Interlocked.Increment(ref _reloaded);
+                        Reloaded(state);
                         Log("dual.lightning-reload-before-attack", "hand=" + context.Hand + ";rounds=" + result.RoundsLoaded);
                         return Step.Ready;
                     }
