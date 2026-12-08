@@ -375,6 +375,7 @@ namespace KmgLoaderCompatHarness
                     case "dualPistolDefects6": routine = DualPistolDefects6(); break;
                     case "dualPistolDefects7": routine = DualPistolDefects7(); break;
                     case "dualPistolDefects8": routine = DualPistolDefects8(); break;
+                    case "dualPistolDefects9": routine = DualPistolDefects9(); break;
                     case "dualPistolMusketSwitch": routine = DualPistolMusketSwitch(); break;
                     case "dualPistolDeadShotTurnBased": routine = DualPistolDeadShotTurnBased(); break;
                     case "dualPistolHolsterReplaced": routine = DualPistolHolsterReplaced(); break;

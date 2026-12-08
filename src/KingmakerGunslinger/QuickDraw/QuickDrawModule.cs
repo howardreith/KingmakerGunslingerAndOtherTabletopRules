@@ -158,9 +158,9 @@ namespace KingmakerGunslinger.QuickDraw
                     // puts a weapon away, so its feat shows the fallback's description (its name and art are kept).
                     var access = BlueprintUnitFactAccess.Resolve();
                     LocalizedString providerDescription = access.GetDescription(provider);
-                    access.SetDescription(provider, access.GetDescription(fallback));
                     try
                     {
+                        access.SetDescription(provider, access.GetDescription(fallback));
                         GrantProviderEquivalence(fallback, provider);
                         lock (Gate) _providerPatchesRemoved = RemoveProviderEquipmentPatches(context);
                     }

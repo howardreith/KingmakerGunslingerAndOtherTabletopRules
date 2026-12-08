@@ -92,8 +92,9 @@ feature and keep their existing behavior.
 - One general Quick Draw (combat feat, base attack bonus +1). Drawing a weapon is free. Putting a weapon away, donning a
   shield and other retrieval keep their normal cost.
 - Kingmaker charges one move action (or the standard action if the move is spent) for any in-combat change of an
-  active hand. With Quick Draw such a change is free only when it puts nothing away; switching to a set while holding
-  weapons still costs the move action.
+  active hand. With Quick Draw alone such a change is free only when it puts nothing away; switching to a set while
+  holding weapons still costs the move action, unless another ability (such as Gun Twirling's free holster) makes that
+  holster free.
 - **With Proper Flanking 2** its Quick Draw is the canonical feat; this mod does not add a second one. Proper Flanking
   2 made every weapon-set switch free, including putting weapons away; that one behavior is narrowed to the rule
   above (only its three equipment-change patches are replaced), and its feat keeps its name and art but shows the same

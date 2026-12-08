@@ -72,9 +72,9 @@ namespace KmgLoaderCompatHarness
         }
 
         private UnitEntityData R9LightningActor(string label, Vector3 from, out UnitEntityData foe, out ItemEntityWeapon a, out ItemEntityWeapon b,
-            out BlueprintAbility ability, out BlueprintBuff used)
+            out BlueprintAbility ability, out BlueprintBuff used, int levels = 1)
         {
-            UnitEntityData actor = Gunslinger(label, from, 1, 20);
+            UnitEntityData actor = Gunslinger(label, from, levels, 20);
             actor.IsBrainActive = false;
             foe = ThreateningFoe(actor, from + Vector3.forward * 1.3f, true);
             a = Equip(actor, Firearm("Pistol"));

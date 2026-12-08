@@ -1,0 +1,42 @@
+{
+  "name": "dual-pistols-r10",
+  "description": "Review round 9 (R9-F1): a resolved holster applies only to the attack that provoked it. A level-6 full attack (primary, off-hand, primary) whose first Lightning Reload is abandoned during its held holster reaction, B's shot, then A's later Lightning Reload; and the same-attack switch-back control at level 6.",
+  "ownerMods": [],
+  "fixtureSaves": [
+    "KMCS_AFTER_NORMAL_012_MODONLY.zks"
+  ],
+  "launches": [
+    {
+      "label": "dual-pistols-r10",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]"
+        ]
+      },
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "dual-pistols-r10-holster-scope",
+            "match": "dualPistolDefects9",
+            "invariants": {
+              "class": "abca4797366d4df0831a418eee39069a",
+              "grit": "9876b3e744dd422b9c259d19861ad222",
+              "crossbow": "19a5092244dcf99478dcd73c974828b1"
+            },
+            "timeoutSeconds": 400,
+            "continueOnFailure": true
+          }
+        ]
+      }
+    }
+  ]
+}

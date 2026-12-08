@@ -82,11 +82,13 @@ namespace KingmakerGunslinger.Firing
             internal bool OffHandAttackClaimed, Refused, FullAttack;
             internal readonly HashSet<ItemEntityWeapon> BrokeDuringCommand = new HashSet<ItemEntityWeapon>();
             internal PendingHandling Pending;
-            // A holster whose reactions already resolved in this command (the pistol it freed a hand for and the exact item
-            // it puts away). Reconsidering the reload does not put a weapon away again, so while the hands are unchanged a
-            // later decision for that pistol provokes no second holster. Cleared when a reload commits.
+            // A holster whose reactions already resolved for the scheduled attack being started (the pistol it freed a hand
+            // for, the exact item it puts away, and that attack's index). Reconsidering that attack's reload does not put a
+            // weapon away again, so while the hands are unchanged it provokes no second holster. It applies only to that
+            // attack: it is discarded when the attack is skipped, when any attack is made, or when a reload commits.
             internal ItemEntityWeapon HolsterResolvedFor;
             internal ReloadHandling HolsterResolved;
+            internal int HolsterResolvedAttackIndex;
         }
 
         /// <summary>A later attack's provoking handling, waiting for its reactions before the reload commits.</summary>
@@ -595,6 +597,7 @@ namespace KingmakerGunslinger.Firing
                     {
                         state.HolsterResolvedFor = pending.Weapon;
                         state.HolsterResolved = pending.Performed;
+                        state.HolsterResolvedAttackIndex = (int)AttackIndexField.GetValue(__instance);
                     }
                     if (pending.Ticket.Resolved && pending.Ticket.Authorizes && pending.Lightning && CanAct(state.Actor))
                         RecheckLightning(state, pending);
@@ -699,13 +702,20 @@ namespace KingmakerGunslinger.Firing
         private static void Reloaded(State state)
         {
             System.Threading.Interlocked.Increment(ref _reloaded);
+            ForgetResolvedHolster(state);
+        }
+
+        private static void ForgetResolvedHolster(State state)
+        {
             state.HolsterResolvedFor = null;
             state.HolsterResolved = null;
         }
 
-        private static bool HolsterAlreadyResolved(State state, ItemEntityWeapon weapon, ReloadHandDecision decision, ItemEntity other)
+        private static bool HolsterAlreadyResolved(UnitAttack command, State state, ItemEntityWeapon weapon,
+            ReloadHandDecision decision, ItemEntity other)
         {
             return state.HolsterResolved != null && ReferenceEquals(state.HolsterResolvedFor, weapon) &&
+                state.HolsterResolvedAttackIndex == (int)AttackIndexField.GetValue(command) &&
                 decision == ReloadHandDecision.FreeHolsterAndDraw && !ReloadHandling.Changed(state.HolsterResolved, decision, other);
         }
 
@@ -805,6 +815,8 @@ namespace KingmakerGunslinger.Firing
                     if (item != null) state.BrokeDuringCommand.Add(item);
                 }
 
+                // An attack was made: a holster resolved for an earlier attempt no longer applies to any later attack.
+                ForgetResolvedHolster(state);
                 if (__result != UnitCommand.ResultType.None) return;
                 // Look ahead without side effects: skip attacks that can no longer be made and end the command when none
                 // remains. Reloads happen only at the start of the attack that uses them.
@@ -889,7 +901,7 @@ namespace KingmakerGunslinger.Firing
                         // A holster already resolved for this pistol with the same hands is not provoked again: only the
                         // loading step provokes.
                         bool holster = ReloadTestMusketRuntime.NeedsHolster(reload) &&
-                            !HolsterAlreadyResolved(state, weapon, reload.HandDecision, reload.OtherHandItem);
+                            !HolsterAlreadyResolved(command, state, weapon, reload.HandDecision, reload.OtherHandItem);
                         if (!holster && ReloadTestMusketRuntime.NeedsHolster(reload))
                             Log("dual.holster-already-resolved", "hand=" + context.Hand + ";reload=ordinary");
                         FirearmHandlingTicket ticket = holster
@@ -935,7 +947,7 @@ namespace KingmakerGunslinger.Firing
                     ReloadTestMusketAvailability lightningHands = ReloadTestMusketRuntime.EvaluateItem(state.Actor.Descriptor,
                         weapon, BlueprintBootstrap.BasicAmmunition.BlackPowder, BlueprintBootstrap.BasicAmmunition.LeadBall);
                     // A holster already resolved for this pistol with the same hands is not provoked again.
-                    bool holsterResolved = HolsterAlreadyResolved(state, weapon, lightningHands.HandDecision, lightningHands.OtherHandItem);
+                    bool holsterResolved = HolsterAlreadyResolved(command, state, weapon, lightningHands.HandDecision, lightningHands.OtherHandItem);
                     if (mayWait && lightningHands.HandDecision == ReloadHandDecision.FreeHolsterAndDraw &&
                         (holsterResolved || FirearmHandlingProvocation.WouldProvoke(state.Actor)))
                     {
@@ -981,6 +993,8 @@ namespace KingmakerGunslinger.Firing
 
         private static void Skip(UnitAttack command, string reason, string hand, ItemEntityWeapon weapon)
         {
+            State skipped;
+            if (States.TryGetValue(command, out skipped)) ForgetResolvedHolster(skipped);
             AttackIndexField.SetValue(command, (int)AttackIndexField.GetValue(command) + 1);
             Interlocked.Increment(ref _skipped);
             Log("dual.attack-skipped", "hand=" + hand + ";reason=" + reason + ";item=" +

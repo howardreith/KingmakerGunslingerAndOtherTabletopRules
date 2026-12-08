@@ -164,8 +164,9 @@ None is a balance number; each is reversible without a save migration.
   `RequiresFreeHand` flag is now enforced for all firearms that set it, not only with two pistols. A single-pistol
   character holding a heavy or light shield, or a melee weapon, in the other hand can no longer reload until that hand
   is freed. Existing saves load unchanged; the reload simply reports the blocked hand.
-- **A buckler hand counts as free for loading.** Chosen from the buckler's tabletop allowance to use that hand for a
-  ranged weapon; the mission names no buckler rule. Owner to confirm or remove.
+- **A buckler hand counts as free for loading (settled).** The owner's continuation brief rules that a strapped buckler
+  leaves an otherwise empty hand available to reload, and the owner's review after round 8 (OWNER AMENDMENT 1) confirms
+  the behavior matches that ruling (row 13).
 - **Broken early pistols take −2 on attack and damage** (core broken condition). Applied to the early-pistol family
   only; the musket and other families keep their previous Broken behavior (misfire +4 only) pending an owner call on
   extending it.
