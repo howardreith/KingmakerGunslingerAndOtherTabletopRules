@@ -204,6 +204,10 @@ namespace KmgLoaderCompatHarness
                     {
                         string key = rig + "-" + config;
                         foreach (object w in Round2Step("fire-" + key, rows, () => FiringPoseCase(key, config, rows, root, from, to, make))) yield return w;
+                        // A case that threw, or never recorded its verdict, did not observe the firing pose: the session fails.
+                        var done = rows["fire-" + key] as JObject;
+                        if (rows["fire-" + key + "Fault"] != null) findings.Add("firing pose " + key + ": the case faulted before it finished");
+                        else if (done == null || done["problems"] == null) findings.Add("firing pose " + key + ": the case did not reach its verdict");
                     }
                 }
             }
@@ -276,6 +280,9 @@ namespace KmgLoaderCompatHarness
                     for (int i = 0; i < 15; i++) { recorder.Capture(); yield return null; }
                 }
                 int attacks = config == "dual" ? 1 : 2;
+                var problems = new List<string>();
+                var commands = new JArray();
+                row["commands"] = commands;
                 for (int number = 0; number < attacks; number++)
                 {
                     if (main != null) SetRounds(main, true);
@@ -316,6 +323,14 @@ namespace KmgLoaderCompatHarness
                         }
                         return (command.IsFinished && flashFrame < 0) || Now() > started + 8;
                     }, 40);
+                    // The wait above also ends on its time limit: an attack that did not finish, or did not succeed, was
+                    // not observed.
+                    commands.Add(new JObject { ["attack"] = number + 1, ["finished"] = command.IsFinished, ["result"] = command.Result.ToString(),
+                        ["launchesObserved"] = trace.Launches.Count - seen });
+                    if (!command.IsFinished) problems.Add("attack " + (number + 1) + " did not finish within its time limit");
+                    else if (command.Result != Kingmaker.UnitLogic.Commands.Base.UnitCommand.ResultType.Success)
+                        problems.Add("attack " + (number + 1) + " ended " + command.Result);
+                    if (trace.Launches.Count == seen) problems.Add("attack " + (number + 1) + " launched no projectile");
                     if (recorder != null) for (int i = 0; i < 20; i++) { recorder.Capture(); yield return null; }
                     else yield return GameSeconds(0.4);
                 }
@@ -332,6 +347,35 @@ namespace KmgLoaderCompatHarness
                 var angles = trace.Launches.OfType<JObject>().Where(l => l["barrelToShotDegrees"] != null)
                     .Select(l => (double)l["barrelToShotDegrees"]).ToList();
                 row["maximumBarrelToShotDegrees"] = angles.Count == 0 ? (double?)null : angles.Max();
+
+                // Validity of the observation (not a pose tolerance): the expected hand fired the expected number of
+                // shots, every shot was measured, the expected clip was playing and nothing faulted.
+                var launches = trace.Launches.OfType<JObject>().ToList();
+                if (trace.Error != null) problems.Add("the launch reader faulted: " + trace.Error.Split('\n')[0]);
+                int expectedMain = offOnly ? 0 : config == "dual" ? 1 : attacks, expectedOff = config == "main-only" ? 0 : config == "dual" ? 1 : attacks;
+                int mainShots = launches.Count(l => (string)l["hand"] == "main"), offShots = launches.Count(l => (string)l["hand"] == "off");
+                row["expectedShots"] = new JObject { ["main"] = expectedMain, ["off"] = expectedOff };
+                row["observedShots"] = new JObject { ["main"] = mainShots, ["off"] = offShots };
+                if (config == "dual" ? mainShots < expectedMain || offShots < expectedOff : mainShots != expectedMain || offShots != expectedOff)
+                    problems.Add("shots observed main=" + mainShots + " off=" + offShots + ", expected main=" + expectedMain + " off=" + expectedOff);
+                foreach (JObject launch in launches)
+                {
+                    string which = (string)launch["hand"] + " shot at frame " + launch["frame"];
+                    if (launch["muzzleWorld"] == null || launch["gripWorld"] == null) problems.Add(which + ": no muzzle or grip marker was read");
+                    foreach (string field in new[] { "barrelToShotDegrees", "barrelToShotHorizontalDegrees" })
+                    {
+                        JToken value = launch[field];
+                        if (value == null || value.Type == JTokenType.Null || double.IsNaN((double)value) || double.IsInfinity((double)value))
+                            problems.Add(which + ": " + field + " is not a valid measurement");
+                    }
+                    if (launch["launchFrameStills"] == null) problems.Add(which + ": no launch-frame stills");
+                    string clip = (string)launch["attackClipStyle"];
+                    string expectedClip = (string)launch["hand"] == "off" && !before ? "Fencing" : before || config == "main-only" ? "PiercingOneHanded" : "Fencing";
+                    if (clip != expectedClip) problems.Add(which + ": the attack clip was " + (clip ?? "not readable") + ", expected " + expectedClip);
+                }
+                if (recorder != null && recorder.Frames == 0) problems.Add("the clip recorded no frames");
+                row["problems"] = new JArray(problems.Cast<object>().ToArray());
+                foreach (string problem in problems) findings.Add("firing pose " + key + ": " + problem);
             }
             finally
             {

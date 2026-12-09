@@ -191,6 +191,7 @@ namespace KmgLoaderCompatHarness
             {
                 foreach (object w in Round2Step("nonGritFighter", rows, () => NonGritFighterCases(from, to, rows))) yield return w;
                 foreach (object w in Round2Step("mixedLoadout", rows, () => MixedLoadoutCases(from, to, rows))) yield return w;
+                if (rows["mixedLoadoutFault"] != null) findings.Add("mixed loadout: the cases faulted before they finished");
                 foreach (object w in Round2Step("pistoleroZeroGrit", rows, () => ClassGritControl(from, to, rows, "pistolero"))) yield return w;
                 foreach (object w in Round2Step("strangerZeroGrit", rows, () => ClassGritControl(from, to, rows, "mysterious-stranger"))) yield return w;
                 foreach (object w in Round2Step("quickDrawControl", rows, () => NonFirearmQuickDrawControl(from, rows))) yield return w;
