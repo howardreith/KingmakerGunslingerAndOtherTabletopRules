@@ -114,8 +114,10 @@ namespace KingmakerGunslinger.DomainTests
                 Assertions.True(Pass(verdict, UpCloseAndDeadlyCaseVerdict.Cost) && Pass(verdict, UpCloseAndDeadlyCaseVerdict.Consumption),
                     "Correct cost and consumption must still pass beside a wrong half: " + verdict);
             }
-            JObject one = Judge(Expect("miss", "half", 1, true), Observed(false, false, HalfPacket(0, 1), 5, 0, 4, RemovedInDelivery(), missDice: new[] { 1 }));
-            Assertions.True(Pass(one, UpCloseAndDeadlyCaseVerdict.Damage), "Full roll 1, emitted 0 must pass: " + one);
+            JObject one = Judge(Expect("miss", "half", 1, true), Observed(false, false, HalfPacket(0, 0, 0), 5, 0, 4, RemovedInDelivery(), missDice: new[] { 1 }));
+            Assertions.True(Pass(one, UpCloseAndDeadlyCaseVerdict.Damage), "Full roll 1, explicit zero packet must pass: " + one);
+            JObject minimum = Judge(Expect("miss", "half", 1, true), Observed(false, false, HalfPacket(1, 1), 5, 0, 4, RemovedInDelivery(), missDice: new[] { 1 }));
+            Assertions.True(!Pass(minimum, UpCloseAndDeadlyCaseVerdict.Damage), "Full roll 1 dealing 1 (native minimum) must fail: " + minimum);
             JObject missing = Judge(Expect("miss", "half", 1, true), Observed(false, false, HalfPacket(2, 5), 5, 0, 4, RemovedInDelivery()));
             Assertions.True(!Pass(missing, UpCloseAndDeadlyCaseVerdict.Damage), "A missing full roll must fail: " + missing);
             JObject unreadable = Judge(Expect("miss", "half", 1, true),

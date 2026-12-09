@@ -176,8 +176,10 @@ namespace KingmakerGunslinger.RuntimeTesting
             int half = total / 2;
             // Pistolero repairs (Sprint 2): the graze packet carries the deed's own dice, pre-rolled to the recorded
             // draws, and is halved natively (the tooltip shows the roll and "/ 2").
-            bool exact = drawsValid && kind == "direct" && rolls == dice && sides == 6 && unmultiplied &&
-                bonus == 0 && rolled == total && final == half && applied == final;
+            bool exact = drawsValid && unmultiplied && kind == "direct" && (half == 0
+                // A roll whose half rounds down to 0 is an explicit zero packet (native halving keeps a minimum of 1).
+                ? rolls == 0 && bonus == 0 && final == 0 && applied == 0
+                : rolls == dice && sides == 6 && bonus == 0 && rolled == total && final == half && applied == final);
             return Verdict(exact, DescribeDamage(wanted, dice) + " (floor of the recorded full roll / 2)", observed);
         }
 

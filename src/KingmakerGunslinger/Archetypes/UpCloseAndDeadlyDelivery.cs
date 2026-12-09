@@ -98,10 +98,20 @@ namespace KingmakerGunslinger.Archetypes
                         rolled += drawn[index];
                     }
                     UpCloseAndDeadlyDeliveryRecords.RecordMissRoll(attack, owner.Unit == null ? null : owner.Unit.UniqueId, drawn);
-                    // The graze keeps its released damage kind (direct); the roll is shown, then halved (rounded down).
-                    packet = new DirectDamage(new DiceFormula(pending.Dice, DiceType.D6), 0);
-                    packet.PreRolledValue = rolled;
-                    packet.Half = true;
+                    if (rolled / 2 == 0)
+                    {
+                        // Half of a roll of 1 rounds down to 0. Native halving keeps a minimum of 1 (native run
+                        // 20261209T040128Z: roll 1 dealt 1), so this graze is an explicit zero packet.
+                        packet = new DirectDamage(new DiceFormula(0, DiceType.D6), 0);
+                    }
+                    else
+                    {
+                        // The graze keeps its released damage kind (direct); the roll is shown, then halved natively
+                        // (rounded down: native 8 -> 4, 7 -> 3).
+                        packet = new DirectDamage(new DiceFormula(pending.Dice, DiceType.D6), 0);
+                        packet.PreRolledValue = rolled;
+                        packet.Half = true;
+                    }
                     packet.Precision = true;
                 }
                 // The packet is itself the deed's precision damage (marked Precision for the tooltip). It must not set

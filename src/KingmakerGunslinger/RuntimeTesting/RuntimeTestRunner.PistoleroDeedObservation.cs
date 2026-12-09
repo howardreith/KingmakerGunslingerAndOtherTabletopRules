@@ -138,9 +138,9 @@ namespace KingmakerGunslinger.RuntimeTesting
             row["criticalModifier"] = source.CriticalModifier.HasValue ? (JToken)source.CriticalModifier.Value : JValue.CreateNull();
             row["rolled"] = value.RolledValue;
             row["final"] = value.FinalValue;
-            row["deedShape"] = evt.AttackRoll == null && evt.DisablePrecisionDamage && values.Count == 1 &&
+            row["deedShape"] = evt.AttackRoll == null && (evt.DisablePrecisionDamage || evt.Reason != null) && values.Count == 1 &&
                 ((kind == "physical" && source.Dice.Dice == DiceType.D6) ||
-                 (kind == "direct" && source.Dice.Rolls == 0));
+                 (kind == "direct" && (source.Dice.Rolls == 0 || source.Dice.Dice == DiceType.D6)));
             return row;
         }
 
