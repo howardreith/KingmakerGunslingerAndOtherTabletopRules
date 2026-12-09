@@ -36,7 +36,7 @@ namespace KmgLoaderCompatHarness
             private static AnimationStyleOverride active;
             private readonly string id = "KMG.LoaderCompat.PistolStyle." + Guid.NewGuid().ToString("N");
             private readonly HarmonyInstance harmony;
-            private readonly MethodInfo method;
+            private readonly MethodInfo method, handleMethod;
             internal ItemEntityWeapon Weapon;
             internal WeaponAnimationStyle Style;
 
@@ -45,10 +45,17 @@ namespace KmgLoaderCompatHarness
                 method = typeof(ItemEntityWeapon).GetMethod("GetAnimationStyle", BindingFlags.Instance | BindingFlags.Public, null,
                     new[] { typeof(bool) }, null);
                 if (method == null) throw new MissingMethodException(typeof(ItemEntityWeapon).FullName, "GetAnimationStyle");
+                handleMethod = typeof(AttackHandInfo).GetMethod("CreateAnimationHandleForAttack",
+                    BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
+                if (handleMethod == null) throw new MissingMethodException(typeof(AttackHandInfo).FullName, "CreateAnimationHandleForAttack");
                 harmony = HarmonyInstance.Create(id);
                 var postfix = new HarmonyMethod(typeof(AnimationStyleOverride).GetMethod(nameof(After), BindingFlags.Static | BindingFlags.NonPublic));
                 postfix.prioritiy = Priority.Last;
                 harmony.Patch(method, null, postfix);
+                // After the product re-points the off-hand attack handle: the released clip is put back for this weapon.
+                var handlePostfix = new HarmonyMethod(typeof(AnimationStyleOverride).GetMethod(nameof(AfterHandle), BindingFlags.Static | BindingFlags.NonPublic));
+                handlePostfix.prioritiy = Priority.Last;
+                harmony.Patch(handleMethod, null, handlePostfix);
                 active = this;
             }
 
@@ -58,10 +65,21 @@ namespace KmgLoaderCompatHarness
                 if (current != null && current.Weapon != null && ReferenceEquals(current.Weapon, __instance)) __result = current.Style;
             }
 
+            private static void AfterHandle(AttackHandInfo __instance)
+            {
+                AnimationStyleOverride current = active;
+                if (current == null || __instance == null || __instance.AnimationHandle == null ||
+                    !ReferenceEquals(current.Weapon, __instance.Weapon)) return;
+                __instance.AnimationHandle.AttackWeaponStyle = current.Style;
+                int variants = __instance.AnimationHandle.VariantsCount;
+                __instance.AnimationHandle.Variant = variants > 0 ? __instance.AnimationHandle.Variant % variants : 0;
+            }
+
             public void Dispose()
             {
                 if (ReferenceEquals(active, this)) active = null;
                 harmony.Unpatch(method, HarmonyPatchType.Postfix, id);
+                harmony.Unpatch(handleMethod, HarmonyPatchType.Postfix, id);
             }
         }
 
@@ -113,6 +131,7 @@ namespace KmgLoaderCompatHarness
                 {
                     ["hand"] = offHand ? "off" : "main", ["frame"] = Time.frameCount, ["gameSeconds"] = Now(),
                     ["style"] = weapon == null ? null : weapon.GetAnimationStyle(false).ToString(),
+                    ["attackClipStyle"] = AttackClipStyle(),
                     ["launchPosition"] = Vec(launched.LaunchPosition), ["targetPoint"] = Vec(targetPoint)
                 };
                 if (muzzle != null)
@@ -139,6 +158,14 @@ namespace KmgLoaderCompatHarness
                     row["gripToHandMeters"] = HandDistance(offHand, gripWorld);
                 }
                 Launches.Add(row);
+            }
+
+            /// <summary>The style of the attack clip that is playing: the acting attack's native animation handle.</summary>
+            private JToken AttackClipStyle()
+            {
+                UnitAttack command = actor.Commands.Raw.OfType<UnitAttack>().FirstOrDefault(c => c != null && !c.IsFinished);
+                AttackHandInfo planned = command == null ? null : command.PlannedAttack;
+                return planned == null || planned.AnimationHandle == null ? null : (JToken)planned.AnimationHandle.AttackWeaponStyle.ToString();
             }
 
             private JToken HandDistance(bool offHand, Vector3 gripWorld)
@@ -238,6 +265,7 @@ namespace KmgLoaderCompatHarness
                 var stills = new JArray();
                 row["stills"] = stills;
                 FiringStills(actor, "fire-" + key + "-idle", stills);
+                long repointed = Convert.ToInt64(ProductStatic("KingmakerGunslinger.Assets.OffHandPistolAttackClipPatch", "Applied"));
                 trace = new FiringMomentTrace(actor);
                 Game.Instance.IsPaused = false;
                 if (config == "off-only")
@@ -293,6 +321,8 @@ namespace KmgLoaderCompatHarness
                 }
                 Game.Instance.IsPaused = true;
                 row["shots"] = trace.Launches;
+                row["offHandClipRepointed"] = Convert.ToInt64(ProductStatic("KingmakerGunslinger.Assets.OffHandPistolAttackClipPatch", "Applied")) - repointed;
+                row["idleAfterAttacks"] = MeasurePose(actor);
                 row["traceError"] = trace.Error;
                 if (recorder != null)
                 {
