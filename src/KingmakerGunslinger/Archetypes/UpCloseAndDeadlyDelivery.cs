@@ -104,13 +104,11 @@ namespace KingmakerGunslinger.Archetypes
                     packet.Half = true;
                     packet.Precision = true;
                 }
-                damage = new RuleDealDamage(attack.Initiator, target, new DamageBundle(packet))
-                {
-                    Modifier = 1f,
-                    // This packet is itself the deed's precision damage; native sneak/precision discovery is off so it
-                    // cannot add another source (the weapon packet keeps its own sneak attack).
-                    DisablePrecisionDamage = true
-                };
+                // The packet is itself the deed's precision damage (marked Precision for the tooltip). It must not set
+                // DisablePrecisionDamage: native damage calculation drops precision chunks under that flag, which
+                // removes this packet (native run 20261209T031409Z). It carries no attack roll, so native sneak attack
+                // cannot attach a second precision source to it; the weapon packet keeps its own sneak attack.
+                damage = new RuleDealDamage(attack.Initiator, target, new DamageBundle(packet)) { Modifier = 1f };
                 Fact reason = ReasonFact(owner);
                 if (reason != null) damage.Reason = new RuleReason(reason);
                 Rulebook.Trigger(damage);

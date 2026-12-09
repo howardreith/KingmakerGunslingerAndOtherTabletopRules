@@ -2345,6 +2345,7 @@ namespace KingmakerGunslinger.DomainTests
             Case("pistolero-repairs.up-close-combat-log", UpCloseAndDeadlyCombatLogLines),
             Case("pistolero-repairs.killing-blow-spans-shot", KillingBlowSpansTheShot),
             Case("pistolero-repairs.dual-reload-target", DualReloadTargetHonorsChoiceAndAutomaticNeed),
+            Case("pistolero-repairs.one-handed-off-hand-offset", OneHandedFirearmOffHandOffset),
             Case("dual-pistols.grit-extra-grit-ranks", GritFeatExtraGritRanks),
             Case("dual-pistols.grit-publication-follows-module", GritFeatPublicationFollowsModule),
             Case("dual-pistols.grit-per-performer-feint", GritFeatPerPerformerFeint),

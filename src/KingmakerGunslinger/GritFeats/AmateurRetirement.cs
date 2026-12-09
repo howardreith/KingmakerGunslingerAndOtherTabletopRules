@@ -35,6 +35,7 @@ namespace KingmakerGunslinger.GritFeats
             Feature exchange = Find(unit, set.Exchange);
             if (amateur == null && keep == null && exchange == null) return;
 
+            bool poolAtStart = set.Grit != null && unit.Resources.ContainsResource(set.Grit);
             var removedDeeds = new List<string>();
             var keptDeeds = new List<string>();
             bool addedPool = false;
@@ -61,6 +62,7 @@ namespace KingmakerGunslinger.GritFeats
             if (keep != null) unit.Progression.Features.RemoveFact(keep);
             if (exchange != null) unit.Progression.Features.RemoveFact(exchange);
 
+            bool poolBefore = poolAtStart;
             bool hasClassGrit = GritOwnership.HasClassGrit(unit);
             bool hasPool = set.Grit != null && unit.Resources.ContainsResource(set.Grit);
             bool removedPool = false;
@@ -77,7 +79,8 @@ namespace KingmakerGunslinger.GritFeats
                     ";tradeSelection=" + (exchange != null) + ";tradeExtraGritKept=" +
                     (Find(unit, set.ExchangeForExtraGrit) != null) + ";removedDeeds=" +
                     string.Join(",", removedDeeds.ToArray()) + ";keptDeeds=" + string.Join(",", keptDeeds.ToArray()) +
-                    ";classGrit=" + hasClassGrit + ";amateurAddedPool=" + addedPool + ";removedPool=" + removedPool +
+                    ";classGrit=" + hasClassGrit + ";amateurAddedPool=" + addedPool + ";poolBefore=" + poolBefore + ";poolAfter=" +
+                    (set.Grit != null && unit.Resources.ContainsResource(set.Grit)) + ";removedByRetirement=" + removedPool +
                     ";extraGritRanks=" + (set.ExtraGrit == null ? 0 : unit.Progression.Features.GetRank(set.ExtraGrit)));
         }
 

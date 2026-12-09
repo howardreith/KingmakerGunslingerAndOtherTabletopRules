@@ -56,6 +56,23 @@ namespace KingmakerGunslinger.DomainTests
             Assertions.Equal(S, choose(true, false, false, true), "Nothing to load: the choice stands (its reason explains why).");
         }
 
+        private static void OneHandedFirearmOffHandOffset()
+        {
+            string runtime = ThirdPlaytestSource("src/KingmakerGunslinger/Assets/FirearmAssetRuntime.cs");
+            string profile = ThirdPlaytestSource("src/KingmakerGunslinger/Assets/FirearmPresentationProfile.cs");
+            Assertions.True(profile.Contains("OneHandedOffHandEuler = new Vector3(0f, 0f, 180f)"),
+                "One-handed firearms hold the measured half-turn off-hand rotation.");
+            Assertions.True(runtime.Contains("if (failure == null && !requiresTwoHandRig)") &&
+                runtime.Contains("offsets.m_MainHand = new EquipmentOffsets.Offsets { Position = Vector3.zero, Rotation = Vector3.zero }") &&
+                runtime.Contains("Rotation = FirearmPresentationProfile.OneHandedOffHandEuler") &&
+                runtime.Contains("offsets.m_SlotOffsets = new EquipmentOffsets.Offsets[0]") &&
+                runtime.Contains("offsets.raceOffset = new List<EquipmentOffsets.RaceOffset>()"),
+                "One-handed firearm prefabs carry native per-hand offsets with null-safe slot and race tables.");
+            string delivery = ThirdPlaytestSource("src/KingmakerGunslinger/Archetypes/UpCloseAndDeadlyDelivery.cs");
+            Assertions.True(!delivery.Contains("DisablePrecisionDamage = true") && delivery.Contains("packet.Precision = true"),
+                "The deed's own precision packet must not disable precision damage (that drops the packet).");
+        }
+
         private static void KillingBlowSpansTheShot()
         {
             Assertions.True(GritRecoveryPolicy.ShotCrossedToZero(5, 0), "Positive to exactly 0 is a killing blow.");
