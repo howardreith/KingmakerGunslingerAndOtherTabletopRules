@@ -254,9 +254,11 @@ Before the fix, all off-hand rows read −0.86 to −0.93: the barrel pointed ba
 |---|---|---|---|
 | c9 | `94288ef8b` | `625ba50db889c906930594f487387595f9e7b0b12f0c154b583ab9e46971e079` | `pistolero-firing-pose` 20261209T145052Z, `pistolero-firing` 20261209T145351Z, `pistolero-up-close-lethal` 20261209T150059Z |
 | c10 | `0ef226312` (c9 plus the attack-only clip and the one-hand penalty rule) | `2f884819187ea40202883a617d2da13bb52e2917d64717e64d79172527a540e1` | `pistolero-firing-pose` 20261209T152233Z, `pistolero-firing` 20261209T152519Z |
-| c11 | `09c83abcf` (c10 plus the second review's two attack paths; the current product) | `858b54c46c8a36c3202471b24e1458a0d1eb13d3f3262624ebfcb294f98e5a3a` | `pistolero-firing` 20261209T163908Z, `pistolero-firing-pose` 20261209T164517Z, `pistolero-reload-matrix` 20261209T164826Z |
+| c11 | `09c83abcf` (c10 plus the second review's two attack paths) | `858b54c46c8a36c3202471b24e1458a0d1eb13d3f3262624ebfcb294f98e5a3a` | `pistolero-firing` 20261209T163908Z, `pistolero-firing-pose` 20261209T164517Z, `pistolero-reload-matrix` 20261209T164826Z |
+| c12 | `e64414726` (c11 plus the third review's controller and attack-list refusals; the current product) | `a83c23310b475ca78ab834baf2139f5b04aa1257c2f9bbd169300841c4655e8b` | `pistolero-firing` 20261209T182249Z, `pistolero-reload-matrix` 20261209T182743Z |
+| c13 | `70892996d` (the c12 product source; harness commits only) | `d49d20a8165f711ccc58670a8e010c899cd763276635799b0e574d2e64091c10` | `pistolero-controller-routes` 20261209T192232Z, with the harness built from `52d16b1fa` |
 
-All three development suites passed (1,300 tests each). The Up Close and log-line code is the same in c9 and c10, so the c9
+All five development suites passed (1,300 tests each). The Up Close and log-line code is the same in c9 and c10, so the c9
 lethal session stands for it. A first attempt at the c9 sessions was refused by the launcher's own preflight (after a
 Steam restart, Steam's cloud log no longer showed "Sync Disabled" for App ID 640820 among its last six entries). The
 check was not bypassed; the sessions ran once another lab's ordinary Kingmaker exit had written that line again.
@@ -315,9 +317,48 @@ The six sword-and-pistol rows above repeated their c10 results on c11. The bite 
 (`UnitBody.AddAdditionalLimb`, Bite1d6). `pistolero-reload-matrix` was repeated on c11 as a control for characters
 who fire (PASS).
 
-A character **with** class grit holding a sword and a Wrecked off-hand pistol is unchanged by this follow-up: its
-attack commands remain bound to the firearm as in v0.0.205. That is outside the class-grit restriction and was not
-examined here.
+**Third review (at `c87d60f9d`): the controller route.** The controller's interact (`InGameInputLayer.OnInteract`)
+builds its attack itself (`new UnitAttack`), without native attack construction. For a character who may not fire,
+`CreateControllerAttack` returned that raw command, so a firearm-only order was not refused before it started; only the
+attack-roll backstop stopped the shot, after the action was committed. Changed:
+
+- `CreateControllerAttack` asks the same question as every other route (`FirearmUseEligibility.RefusesOrder`) and
+  refuses a firearm-only order before a command exists (route `controller-attack`, with the warning). With another
+  attack it returns the ordinary native command, whose shots are withheld as on desktop.
+- Defence in depth for any other way such a command is built: when the native attack list would hold nothing but
+  withheld shots, the command is marked at its list and stopped by the native start of its first attack
+  (`FirearmShotWithholding`, on `UnitAttack.TryStartNextAttack`): the native `OnStart` interrupts it before any
+  animation, roll, round or action. The attack-roll backstop remains behind that.
+
+**Native observation** (`pistolero-controller-routes` 20261209T192232Z on c13, whose product source is c12's). The
+controller cases call the native `OnInteract` with the native console selection on the actor, the controller's cursor
+mode off and the hostile as its chosen target. That route only attacks out of combat, so both units are out of combat
+at the input (recorded per case; a case not in that state is a finding), and the rolled initiative wait of an attack
+begun out of combat is removed by the fixture, as in its in-combat cases. Every case fails the session unless it shows
+its expected refusal or attack.
+
+| Route and loadout (no class grit unless stated) | Outcome | Attack rolls | Standard action | Pistols and ammunition |
+|---|---|---|---|---|
+| Controller, one loaded pistol | refused, no command, warning shown | none | not spent | unchanged |
+| Controller, two loaded pistols | refused, no command, warning shown | none | not spent | unchanged |
+| Controller, longsword and loaded pistol | attack command, Success | longsword +6 | spent | unchanged |
+| Controller, two loaded pistols and a bite | attack command, Success | bite +1 | spent | unchanged |
+| Controller, **Gunslinger** with a loaded pistol (control) | attack command, Success | pistol, hit | spent | round fired |
+| Raw `new UnitAttack`, one loaded pistol | stopped at its attack list; command ended Interrupt | none | not spent | unchanged |
+| Raw `new UnitAttack`, two loaded pistols | stopped at its attack list; command ended Interrupt | none | not spent | unchanged |
+| Own brain, **loaded** pistol, in combat for 5 s | every automatic attack refused at construction (222 refusals) | none | not spent | unchanged |
+| Own brain, longsword and loaded pistol | automatic attack made | longsword +6 | spent | unchanged |
+
+The product log shows the two controller refusals as `route=controller-attack`. A first run of this session (c12,
+20261209T182040Z) failed by its own validity rule: the hostile had joined combat before the input, so the controller
+route was not used; a second (c13, 20261209T184238Z) reached the route and showed both refusals and the Gunslinger
+control, but its two melee cases ran out their time waiting on initiative. `pistolero-firing` and
+`pistolero-reload-matrix` were repeated on c12 (PASS).
+
+**Open, tracked separately.** A character **with** class grit holding a sword and a Wrecked off-hand pistol still has
+its attack commands bound to the firearm as in v0.0.205, so the Wrecked checks can cancel the sword attack. This
+predates the follow-up, is outside the class-grit restriction and was not changed or examined here; it needs its own
+mixed-loadout repair.
 
 ### 2. The off-hand-only firing pose
 
