@@ -563,6 +563,11 @@ namespace KmgLoaderCompatHarness
                         rows["abilitiesPhaseIndex"] = index;
                         if (index >= 0)
                         {
+                            // The screen unlocks a phase from its own completion pass; stats and skills set through the
+                            // controller do not refresh it. The Abilities phase is unlocked by its own flag and opened,
+                            // as its tab would open it; its feature lists are the native ones.
+                            rows["abilitiesWasUnlocked"] = screen.Abilities.IsUnlocked;
+                            screen.Abilities.IsUnlocked = true;
                             screen.SetPhase(index);
                             foreach (object w in Frames(25)) yield return w;
                             navigation.Add("setPhase:" + screen.CurrentPhase);
