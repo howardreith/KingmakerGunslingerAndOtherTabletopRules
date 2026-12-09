@@ -16,7 +16,10 @@ supports one new, exclusively owned session followed by its normal verified
 completion:
 - before anything changes it refuses a running Kingmaker, any configured
   runtime or game-copy lock, a pending session journal, or Steam Cloud sync not
-  proven disabled, and takes over or cleans up none of them;
+  proven disabled (one identified Steam account, its stored setting for the
+  app, and the latest launch or exit entry of Steam's cloud log must agree; the
+  evidence is kept as steam-cloud-preflight.json), and takes over or cleans up
+  none of them;
 - it refuses any copy outside the lab's game-copies root and stops only a
   process it started from the copy;
 - it holds the lab's shared runtime lease and its own game-copy lock for the
@@ -194,6 +197,11 @@ $verdict = $null
 try {
     if ($suggestionIntake) { $summary.suggestionLeaseAcquiredUtc = [DateTime]::UtcNow.ToString('o') }
     New-Item -ItemType Directory -Force -Path $evidence, (Join-Path $profileDir 'Saved Games') | Out-Null
+    # The Steam Cloud evidence the preflight accepted, kept with the session.
+    if ($script:LcSteamCloudEvidence) {
+        Write-LcJson (Join-Path $evidence 'steam-cloud-preflight.json') $script:LcSteamCloudEvidence
+        $summary.steamCloud = [ordered]@{ proven = $script:LcSteamCloudEvidence.proven; account = $script:LcSteamCloudEvidence.account; storedSetting = $script:LcSteamCloudEvidence.storedSetting; lastLaunchOrExitEntry = $script:LcSteamCloudEvidence.lastLaunchOrExitEntry }
+    }
     $intake = Save-LcIntake $journal
     $summary.ownerSaveFiles = $intake.savesCount
     $registryBackup = Join-Path $evidence 'game-settings.reg'

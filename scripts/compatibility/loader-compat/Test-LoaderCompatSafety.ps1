@@ -35,6 +35,49 @@ try {
     Assert-That ((Get-Refusal { Assert-LcGameCopy (Join-Path $copies 'good\..\..\elsewhere') $owner }) -like '*must live under*') 'traversal-outside-root-refused'
     Assert-That ((Get-Refusal { Assert-LcGameCopy (Join-Path $copies 'noexe') $owner }) -like '*lacks Kingmaker.exe*') 'copy-without-game-refused'
 
+    # --- Steam Cloud evidence: one account, its stored setting and the latest launch/exit log entry must agree
+    $exitDisabled = '[2026-12-09 02:18:04] [AppID 640820] Starting sync (AC Exit,Sync Disabled,)'
+    $exitFailed = "[2026-12-09 02:18:04] [AppID 640820] Failed sync for 'AC Exit,Sync Disabled,' [login=false][offlineMode=true]"
+    $restart = @('[2026-12-09 07:46:07] [AppID 640820] Starting sync (init,)', '[2026-12-09 07:46:07] [AppID 640820] AutoCloud checking local state for user 158288963',
+        '[2026-12-09 07:46:07] [U:1:158288963] [AppID 640820] Init cache request complete', '[2026-12-09 07:46:07] [AppID 640820] Starting sync (init,eval,)',
+        '[2026-12-09 07:46:07] [AppID 640820] AutoCloud checking local state for user 158288963', '[2026-12-09 07:46:07] [U:1:158288963] [AppID 640820] Init cache request complete',
+        "[2026-12-09 07:46:07] [AppID 640820] Failed sync for 'init,eval,' [login=false][offlineMode=true]", '[2026-12-09 07:46:07] [AppID 640820] YldWriteCacheDirectoryToFile - saved to remotecache.vdf')
+    $afterRestart = Resolve-LcSteamCloudState @('158288963') '0' (@($exitDisabled, $exitFailed) + $restart)
+    Assert-That ($afterRestart.proven -and $afterRestart.laterEntries -eq 9 -and $afterRestart.lastLaunchOrExitEntry -ceq $exitDisabled) 'steam-cloud-disabled-entry-outside-last-six-still-proven'
+    $enabledLater = Resolve-LcSteamCloudState @('158288963') '0' @($exitDisabled, '[2026-12-10 09:00:00] [AppID 640820] Starting sync (AC Launch,)', '[2026-12-10 09:00:01] [AppID 640820] AutoCloud done. Watching 3 files')
+    Assert-That (-not $enabledLater.proven -and $enabledLater.reason -like '*most recent launch or exit sync entry does not say Sync Disabled*') 'steam-cloud-older-disabled-entry-does-not-outvote-later-one'
+    $transfer = Resolve-LcSteamCloudState @('158288963') '0' @($exitDisabled, '[2026-12-10 09:00:00] [AppID 640820] Sync conflict detected for save.zks')
+    Assert-That (-not $transfer.proven -and $transfer.reason -like '*transfer or a conflict*' -and $transfer.contraryEntry -like '*Sync conflict*') 'steam-cloud-later-conflict-refused'
+    Assert-That (-not (Resolve-LcSteamCloudState @('158288963') '1' @($exitDisabled)).proven -and (Resolve-LcSteamCloudState @('158288963') '1' @($exitDisabled)).reason -like '*not "0"*') 'steam-cloud-stored-setting-enabled-refused'
+    Assert-That ((Resolve-LcSteamCloudState @('158288963') $null @($exitDisabled)).reason -like '*not recorded*') 'steam-cloud-stored-setting-missing-refused'
+    Assert-That ((Resolve-LcSteamCloudState @() '0' @($exitDisabled)).reason -like '*account is not identified (0 candidates)*' -and
+        (Resolve-LcSteamCloudState @('1', '2') '0' @($exitDisabled)).reason -like '*account is not identified (2 candidates)*') 'steam-cloud-unknown-or-ambiguous-account-refused'
+    Assert-That ((Resolve-LcSteamCloudState @('158288963') '0' $restart).reason -like '*no launch or exit sync entry*' -and
+        (Resolve-LcSteamCloudState @('158288963') '0' @()).reason -like '*no launch or exit sync entry*') 'steam-cloud-no-log-evidence-refused'
+    $vdf = ConvertFrom-LcVdf "`"Root`"`n{`n`t`"Apps`"`n`t{`n`t`t`"640820`"`n`t`t{`n`t`t`t`"CloudEnabled`"`t`t`"0`"`n`t`t`t`"Note`"`t`"a \`"quoted\`" } brace`"`n`t`t}`n`t}`n}`n"
+    Assert-That ((Get-LcVdfValue $vdf @('root', 'apps', '640820', 'cloudenabled')) -ceq '0' -and $null -eq (Get-LcVdfValue $vdf @('root', 'apps', '7', 'cloudenabled')) -and
+        (Get-Refusal { ConvertFrom-LcVdf "`"Root`"`n{`n`"a`" `"b`"`n" }) -like 'Malformed Steam configuration text*') 'steam-config-text-parsed-and-malformed-refused'
+    $steamFixture = Join-Path $fixture 'steam'
+    $shared = Join-Path $steamFixture 'userdata\158288963\7\remote'
+    New-Item -ItemType Directory -Force -Path (Join-Path $steamFixture 'config'), (Join-Path $steamFixture 'logs'), $shared | Out-Null
+    $writeShared = { param($value) [IO.File]::WriteAllText((Join-Path $shared 'sharedconfig.vdf'), "`"UserRoamingConfigStore`"`n{`n`"Software`"`n{`n`"Valve`"`n{`n`"Steam`"`n{`n`"apps`"`n{`n`"640820`"`n{`n`"cloudenabled`"`t`"$value`"`n}`n`"7`"`n{`n`"cloudenabled`"`t`"1`"`n}`n}`n}`n}`n}`n}`n") }
+    & $writeShared '0'
+    [IO.File]::WriteAllText((Join-Path $steamFixture 'config\loginusers.vdf'), "`"users`"`n{`n`"76561198118554691`"`n{`n`"AccountName`"`t`"fixture`"`n`"WantsOfflineMode`"`t`"1`"`n}`n}`n")
+    [IO.File]::WriteAllLines((Join-Path $steamFixture 'logs\cloud_log.previous.txt'), @($exitDisabled, $exitFailed, '[2026-12-08 01:00:00] [AppID 7] Starting sync (AC Launch,)'))
+    [IO.File]::WriteAllLines((Join-Path $steamFixture 'logs\cloud_log.txt'), $restart)
+    $offline = Get-LcSteamCloudEvidence $steamFixture 0
+    Assert-That ($offline.proven -and $offline.account -ceq '158288963' -and $offline.accountSource -ceq 'config\loginusers.vdf' -and $offline.storedSetting -ceq '0' -and
+        $offline.lastLaunchOrExitEntry -ceq $exitDisabled -and @($offline.logsRead).Count -eq 2 -and $offline.appLogEntries -eq 10) 'steam-cloud-evidence-read-offline-account-previous-log'
+    Assert-That ((Get-LcSteamCloudEvidence $steamFixture 158288963).proven -and (Get-LcSteamCloudEvidence $steamFixture 158288963).accountSource -like 'registry*') 'steam-cloud-evidence-read-active-account'
+    Assert-That ((Get-LcSteamCloudEvidence $steamFixture 42).reason -like '*not recorded*') 'steam-cloud-evidence-other-active-account-refused'
+    & $writeShared '1'
+    Assert-That ((Get-LcSteamCloudEvidence $steamFixture 0).reason -like '*not "0"*') 'steam-cloud-evidence-setting-enabled-refused'
+    & $writeShared '0'
+    [IO.File]::WriteAllText((Join-Path $steamFixture 'config\loginusers.vdf'), "`"users`"`n{`n`"76561198118554691`"`n{`n}`n`"76561198118554692`"`n{`n}`n}`n")
+    Assert-That ((Get-LcSteamCloudEvidence $steamFixture 0).reason -like '*account is not identified (2 candidates)*') 'steam-cloud-evidence-two-accounts-refused'
+    [IO.File]::WriteAllText((Join-Path $steamFixture 'config\loginusers.vdf'), "`"users`"`n{`n`"76561198118554691`"`n{`n`"MostRecent`"`t`"1`"`n}`n`"76561198118554692`"`n{`n`"MostRecent`"`t`"0`"`n}`n}`n")
+    Assert-That ((Get-LcSteamCloudEvidence $steamFixture 0).proven) 'steam-cloud-evidence-most-recent-account-identified'
+
     $paths = Get-LcCopyPaths (Join-Path $copies 'good')
     New-Item -ItemType Directory -Force -Path (Join-Path $paths.Pristine 'Mods\KingmakerGunslinger') | Out-Null
     Assert-That ((Get-Refusal { Set-LcGameCopyMods $paths @('KingmakerGunslinger') 'none.zip' $fixture }) -like '*candidate ZIP*') 'owner-copy-of-product-refused'
