@@ -1,7 +1,7 @@
 # Dual pistols
 
-Released in v0.0.205. The unreleased Pistolero playtest repairs change who can fire a firearm and retire Amateur
-Gunslinger; this guide describes the repaired behavior. It covers how fighting with an early pistol in each hand
+Released in v0.0.205. The Pistolero playtest repairs released in v0.0.206 change who can fire a firearm and retire
+Amateur Gunslinger; this guide describes the repaired behavior. It covers how fighting with an early pistol in each hand
 works, which feats support it, and what Kingmaker cannot represent. Native verification status is in
 [DUAL-PISTOLS-ACCEPTANCE-LEDGER.md](DUAL-PISTOLS-ACCEPTANCE-LEDGER.md).
 

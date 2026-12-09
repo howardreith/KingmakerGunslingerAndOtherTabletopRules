@@ -1,3 +1,9 @@
+## 0.0.206 - Pistolero playtest repairs
+
+- Firing a firearm needs the grit class feature (a Gunslinger level). Without it, a firearm-only attack is refused before any cost on every input route, while a sword or natural attack beside a pistol is still made and the pistol shots are left out.
+- Amateur Gunslinger and its first-level trade are retired. v0.0.205 saves load; only what Amateur Gunslinger granted is removed, and Extra Grit from a completed trade is kept.
+- Up Close and Deadly is dealt when the shot lands, names itself in the damage tooltip and combat log, and regained grit is announced. Off-hand pistols point forward and aim when fired. Automatic reloads load the pistol that needs it. All 7,957 released blueprint identities are preserved and none is added. See [release notes](docs/RELEASE-NOTES-0.0.206.md).
+
 ## 0.0.205 - Dual pistols
 
 - Fight with an early pistol in each hand: full attacks with two-weapon penalties, each pistol firing its own round, and a Use Off-Hand Pistol toggle for reloads, Quick Clear, Repair Firearm, Lightning Reload and single-shot deeds.
