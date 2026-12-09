@@ -246,6 +246,50 @@ Before the fix, all off-hand rows read −0.86 to −0.93: the barrel pointed ba
   This matches the expected −6/−10 and −4/−4. The owner's level-7 still (+8/+3, off hand +3, Pistol +1 main) fits
   −6/−10 with one further +1 on both hands. No discrepancy was demonstrated, so nothing was changed.
 
+## Review follow-up (changes requested on PR #269 at `cef318c2e`)
+
+**Status: implemented and covered by domain tests; not yet observed in the game.** Candidate c9 (`94288ef8b`, package
+`625ba50db889c906930594f487387595f9e7b0b12f0c154b583ab9e46971e079`) was built and its development suite passed (1,300
+tests). Its three native sessions (`pistolero-firing-pose`, `pistolero-firing`, `pistolero-up-close-lethal`) were
+refused by the launcher's own preflight before anything was staged or launched: Steam was restarted at 07:45 local on
+2026-12-09, and Steam's cloud log for App ID 640820 no longer shows "Sync Disabled" among its last six entries (the
+stored setting still reads `cloudenabled "0"`). The check was not bypassed. The native results below are owed.
+
+1. **The class-grit rule restricts the shot, not the order.** The earlier check refused the whole attack order when
+   either hand held a firearm. Now:
+   - attack construction refuses an order only when it would consist of nothing but shots (one pistol, or two);
+   - an order with another attack is built natively, and each firearm shot is removed where the native command builds
+     its attack list (`FirearmShotWithholding`, on the single and the full attack list), before any animation, roll or
+     round. The single attack falls to the hand the native rule would use next;
+   - the two-weapon penalty is not charged when the withheld shot was the only off-hand attack;
+   - the attack-roll backstop that misses without consuming a round is unchanged.
+   Domain case `pistolero-repairs.firearm-shot-restricted-per-shot`. Native fixture written, not yet run: a fighter
+   without grit with a longsword and a loaded off-hand pistol (single attack through attack construction, and the
+   native click's full attack), the mirrored loadout, and attack-bonus controls with no off-hand item and with a dagger.
+2. **Off-hand-only firing pose.** Cause found: two held pistols already switch to the native Fencing clips, whose
+   off-hand attack extends the firing hand at the target; a pistol held in the off hand alone kept the inherited
+   one-handed clips, whose off-hand attack swings outward. Every early pistol held in the off hand now uses the
+   Fencing clips, whatever the main hand holds (`PistolAttackStylePolicy`). A main-hand pistol with no off-hand pistol
+   is unchanged. Domain case `pistolero-repairs.off-hand-pistol-attack-style`. Native fixture written, not yet run
+   (`pistolero-firing-pose`): on the Human and Small rigs, at the frame each projectile is launched, the muzzle and
+   grip world positions and the angle between the barrel and the line from the muzzle to the target point (the muzzle
+   flash is spawned at the muzzle along that line); off hand alone with the old clips forced back (before) and with
+   the product's clips (after); main hand alone and two pistols as controls; stills from the front, both sides and
+   above; and a normal-speed off-hand-only clip. **Whether the Fencing clips close the gap for a lone off-hand pistol
+   is not yet measured.** The holster disposition is unchanged: stowed pistols are hidden in the world.
+3. **Display names in the new log lines.** The Up Close and Deadly line and the grit award line are now published as
+   authored wording plus display names (`PlayerCombatLogLine`). The wording rules (internal words such as "trace",
+   identities, structured diagnostics) apply to the authored wording only; character, creature and item names are
+   published as the game shows them. The line always fits the log's 160 characters: the firearm's name is dropped first,
+   then the longest names are shortened with "...". Domain case `pistolero-repairs.combat-log-display-names` publishes
+   through the real publication service into a recording sink with "Trace" as both actor and target, and covers the
+   long-name fallback for both lines. Native fixture written, not yet run: the first Up Close lethal case names both
+   units Trace. Other, older log lines of the mod still pass names through the whole-message check; they were not
+   changed here.
+
+Report corrections made: the zero-graze description no longer contradicts itself, and the critical-hit row shows the
+grit changes in the order the callbacks ran.
+
 ## Candidates and sessions
 
 Development candidates (`Build-Local -DevelopmentPurpose pistolero-<label>`, product version 0.0.205 development; the
@@ -303,10 +347,8 @@ ffmpeg.
 
 - The owner's live installation and saves were not touched. The legacy saves are fixtures made on the released
   product source in the disposable copy.
-- Off hand alone, the pistol's attack pose comes from the native single-weapon off-hand attack animation and points
-  outward at the roll (0.69 and 0.54). The attachment fix does not change animation. The firing cue is aimed at the
-  target by `FirearmMuzzleDischargeCue` and starts at the muzzle; the muzzle's world position was not recorded in
-  this survey.
+- Off hand alone at the attack roll: see "Review follow-up", item 2. The c7 measurement (barrel 46 and 57 degrees
+  outward) was taken with the inherited clips; the corrected clips are not yet measured.
 - Stowed pistols remain hidden in the world (the existing Hidden holster policy). No belt model was added.
 - The Small-character muzzle flash, which the owner accepted, is unchanged and not part of this grip correction.
 - Two revolvers, Beneficial Bandolier and Shadowshooting are outside this mission.

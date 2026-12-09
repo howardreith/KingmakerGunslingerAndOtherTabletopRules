@@ -17,11 +17,19 @@ Firing any of this mod's firearms requires the **grit class feature**: at least 
 Pistolero, Musket Master and Mysterious Stranger archetypes (the Mysterious Stranger's alternate grit counts). Owning
 the feature is enough at zero grit points; a deed or feat that spends grit still needs a point. A character without it
 (for example a fighter with Exotic Weapon Proficiency (Firearms)) can carry, equip, trade and reload
-a firearm, but an order that would fire one is refused before it spends an action, a round or a resource, with the
-warning "*Name* cannot fire *firearm*: firing a firearm requires the grit class feature (a Gunslinger level)." This
-covers attacks, off-hand shots and automatic (auto-use) reloading toward a shot. An attack order is refused whole while
-such a character holds a firearm in either hand, even if the other hand holds a melee weapon. Characters outside the
-party are not restricted. Two-Weapon Fighting and Quick Draw keep their usual rules for other weapons.
+a firearm, but cannot fire it. The warning is "*Name* cannot fire *firearm*: firing a firearm requires the grit class
+feature (a Gunslinger level)."
+
+The rule restricts the shot, not the character's other attacks:
+
+- With nothing but a firearm to attack with (one pistol, or two), the attack order is refused before it spends an
+  action, a round or a resource. This covers attacks, off-hand shots and automatic (auto-use) reloading toward a shot.
+- With another weapon in the other hand (a longsword beside a pistol), the character attacks with that weapon as usual.
+  Each pistol shot in the same attack sequence is left out: its round stays loaded and no ammunition is spent. When the
+  shot left out was the only off-hand attack, the other attacks do not pay the two-weapon penalty for it.
+
+Characters outside the party are not restricted. Two-Weapon Fighting and Quick Draw keep their usual rules for other
+weapons.
 
 ## Two pistols without any special feat
 
