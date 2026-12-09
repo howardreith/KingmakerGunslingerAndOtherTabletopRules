@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using Kingmaker.Blueprints;
@@ -33,14 +34,11 @@ namespace KingmakerGunslinger.Spells.MagicCircle
                 if (library == null || circles == null) return;
                 var owned = circles.SelectMany(circle => new[] { circle.Spell, circle.Delivery })
                     .Concat(MagicCircleBlueprints.Families).ToArray();
-                var foreign = library.BlueprintsByAssetId.Values.OfType<BlueprintAbility>().Where(ability =>
-                    !owned.Contains(ability) && IsCircle(ability)).ToArray();
-                if (foreign.Length != 0) {
-                    BlueprintBootstrap.DisableMagicCirclePublication();
-                    _context.Logger.Failure("magic-circle", "duplicate.final-live", "Foreign Magic Circle content retained; new Magic Circle publication disabled: " +
-                        string.Join(",", foreign.Select(ability => ability.AssetGuid + ":" + ability.name)), null);
-                    return;
-                }
+                // Other mods' abilities that carry the name. Only one a player
+                // can learn beside ours is a duplicate (MagicCircleForeignContent).
+                var named = library.BlueprintsByAssetId.Values.OfType<BlueprintAbility>().Where(ability =>
+                    !owned.Contains(ability) && MagicCircleForeignContent.NamedLikeCircle(ability.name, ability.Name)).ToArray();
+                if (RefuseBesideCompetingCircle(library, named)) return;
                 if (BlueprintBootstrap.MagicCirclePublication == null) return;
                 // Optional mods can materialize native filtered lists after our
                 // bootstrap. Reconcile through the same ownership transaction.
@@ -48,6 +46,12 @@ namespace KingmakerGunslinger.Spells.MagicCircle
                 PublishOptional(library);
                 BlueprintBootstrap.MagicCirclePublication.ReconcileNative(library, circles);
                 PublishOptional(library);
+                // The optional class lists carry our spells only now.
+                if (RefuseBesideCompetingCircle(library, named)) return;
+                if (named.Length != 0)
+                    _context.Logger.Info("magic-circle", "foreign-named.not-competing",
+                        "Other mods' abilities named like Magic Circle are offered on no class spell list beside ours; Magic Circle stays published: " +
+                        string.Join(",", named.Select(ability => ability.AssetGuid + ":" + ability.name)));
             }
             catch (Exception exception) {
                 BlueprintBootstrap.DisableMagicCirclePublication();
@@ -55,10 +59,26 @@ namespace KingmakerGunslinger.Spells.MagicCircle
             }
         }
 
-        private static bool IsCircle(BlueprintAbility ability)
+        private static bool RefuseBesideCompetingCircle(LibraryScriptableObject library, BlueprintAbility[] named)
         {
-            string text = ((ability.name ?? string.Empty) + " " + ability.Name).ToLowerInvariant().Replace(" ", string.Empty).Replace("_", string.Empty);
-            return text.Contains("magiccircleagainst") || text.Contains("magiccirclefrom");
+            if (named.Length == 0) return false;
+            var families = MagicCircleBlueprints.Families;
+            var besideOurs = library.BlueprintsByAssetId.Values.OfType<BlueprintSpellList>()
+                .Select(list => Entries(list).ToArray())
+                .Where(entries => entries.Any(entry => families.Any(family => ReferenceEquals(family, entry))))
+                .SelectMany(entries => entries).ToArray();
+            var competing = MagicCircleForeignContent.Competing(named, besideOurs, ability => ability.Parent, ability => ability.Variants);
+            if (competing.Length == 0) return false;
+            BlueprintBootstrap.DisableMagicCirclePublication();
+            _context.Logger.Failure("magic-circle", "duplicate.final-live", "Foreign Magic Circle content retained; new Magic Circle publication disabled: " +
+                string.Join(",", competing.Select(ability => ability.AssetGuid + ":" + ability.name)), null);
+            return true;
+        }
+
+        private static IEnumerable<BlueprintAbility> Entries(BlueprintSpellList list)
+        {
+            return (list.SpellsByLevel ?? Array.Empty<SpellLevelList>()).Where(level => level != null)
+                .SelectMany(level => level.Spells ?? Enumerable.Empty<BlueprintAbility>()).Where(spell => spell != null);
         }
 
         // Verified installed CotW identities and actual primary book/list links.

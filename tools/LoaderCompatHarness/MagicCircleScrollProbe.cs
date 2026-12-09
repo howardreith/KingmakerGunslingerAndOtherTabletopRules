@@ -210,6 +210,7 @@ namespace KmgLoaderCompatHarness
                 ["familyGuid"] = family == null ? null : family.AssetGuid,
                 ["partyAtStart"] = new JArray(game.Player.Party.Select(u => (object)u.CharacterName).ToArray())
             };
+            if (MagicCircleConditions.Registered.Count != 0) rows["foreignNamedAbilities"] = MagicCircleConditions.Registered.DeepClone();
             if (sets == null || sets.Length != 4 || family == null)
             {
                 findings.Add("magic circle scroll: the product registered no Magic Circle family (four circles and the grouped spell are needed)");
@@ -238,6 +239,14 @@ namespace KmgLoaderCompatHarness
             }).ToArray());
 
             BlueprintCharacterClass wizardClass = ClassNamed("WizardClass"), rogueClass = ClassNamed("RogueClass"), fighterClass = ClassNamed("FighterClass");
+            string expectation;
+            if (ids.TryGetValue("expect", out expectation) && expectation == "guarded")
+            {
+                // A competing class-list spell is installed: the product must stand aside, and only that is checked.
+                rows["guarded"] = GuardedByCompetingSpell(publication != null, wizardClass.Spellbook.SpellList, circles["Evil"]);
+                yield break;
+            }
+
             var oracleClass = ResourcesLibrary.TryGetBlueprint(OracleClassGuid) as BlueprintCharacterClass;
             var human = game.BlueprintRoot.Progression.CharacterRaces.First(r => r != null && r.name == "HumanRace");
             rows["mainCharacter"] = ReaderFacts(main, circles["Evil"]);
@@ -279,6 +288,15 @@ namespace KmgLoaderCompatHarness
             wizardFacts["knownThirdLevel"] = book == null ? null : new JArray(book.GetKnownSpells(3).Select(s => (object)s.Blueprint.name).ToArray());
             if (book == null || !book.IsKnown(family) || circles.Values.Any(c => book.IsKnown(c.Spell)))
                 findings.Add("magic circle scroll: the wizard did not learn exactly the grouped spell through her level-5 choice");
+            if (book != null && !book.IsKnown(family))
+            {
+                // The report's wizard already has the grouped spell in her book. Where this session's level-up could not
+                // offer it, the book entry is written directly: it stands for a spell learned in an earlier session, and
+                // the finding above already fails the session.
+                book.AddKnown(3, family);
+                wizardFacts["groupedSpellWrittenAsLearnedEarlier"] = book.IsKnown(family);
+            }
+
             if (wizard.Stats.SkillUseMagicDevice.BaseValue != 0) findings.Add("magic circle scroll: the wizard has Use Magic Device ranks");
             yield return GameSeconds(0.5);
 
@@ -318,6 +336,26 @@ namespace KmgLoaderCompatHarness
                 foreach (object w in InventoryUse(oracleCases, "inventoryEvil", oracle, circles["Evil"], "list", oracle)) yield return w;
                 foreach (object w in BeltUse(oracleCases, "beltChaos", oracle, fighter, circles["Chaos"], "list")) yield return w;
             }
+        }
+
+        /// <summary>With another mod's Magic Circle offered on a class list that carries ours, the product withdraws its own.</summary>
+        private JObject GuardedByCompetingSpell(bool publicationLive, BlueprintSpellList wizardList, ScrollCircle circle)
+        {
+            var families = (BlueprintAbility[])ProductStatic("KingmakerGunslinger.Blueprints.MagicCircleBlueprints", "Families");
+            int listsHoldingOurs = ResourcesLibrary.GetBlueprints<BlueprintSpellList>().Count(list => list.SpellsByLevel != null &&
+                list.SpellsByLevel.Any(level => level != null && level.Spells != null && level.Spells.Any(spell => families.Any(f => ReferenceEquals(f, spell)))));
+            var foreign = ResourcesLibrary.TryGetBlueprint(MagicCircleConditions.ClassListSpellGuid) as BlueprintAbility;
+            bool foreignListed = foreign != null && wizardList.SpellsByLevel.Any(level => level != null && level.SpellLevel == 3 && level.Spells.Contains(foreign));
+            bool scrollOnList = circle.Scroll.Ability.IsInSpellList(wizardList);
+            if (publicationLive) findings.Add("magic circle scroll: the product kept its Magic Circle published beside a competing class-list spell");
+            if (listsHoldingOurs != 0) findings.Add("magic circle scroll: " + listsHoldingOurs + " spell list(s) still carry the product's grouped spell beside a competing class-list spell");
+            if (!foreignListed) findings.Add("magic circle scroll: the competing spell is not on the Wizard list (the condition did not apply)");
+            if (scrollOnList) findings.Add("magic circle scroll: the product's scroll spell still counts as on the Wizard list beside a competing class-list spell");
+            return new JObject
+            {
+                ["publicationLive"] = publicationLive, ["spellListsCarryingOurGroupedSpell"] = listsHoldingOurs,
+                ["competingSpellOnWizardList"] = foreignListed, ["scrollSpellCountsAsOnWizardList"] = scrollOnList
+            };
         }
 
         // ---- characters ----
@@ -413,7 +451,8 @@ namespace KmgLoaderCompatHarness
                     extra = index >= 0;
                 }
 
-                bool selected = index >= 0 && controller.SelectSpell(selection.Spellbook, selection.SpellList, spellLevel, spell, index);
+                // The level-up screen only shows what the list offers; the controller itself would accept any spell.
+                bool selected = listed && index >= 0 && controller.SelectSpell(selection.Spellbook, selection.SpellList, spellLevel, spell, index);
                 return new JObject
                 {
                     ["list"] = selection.SpellList.name, ["listGuid"] = selection.SpellList.AssetGuid, ["offeredAtThatLevel"] = listed,
