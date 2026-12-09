@@ -204,6 +204,13 @@ namespace KmgLoaderCompatHarness
                             yield return null;
                             candidates[name] = MeasurePose(actor);
                             foreach (object w in CaptureNamed(new JArray(), "pose-" + key + "-off-candidate-" + name)) yield return w;
+                            // Comparable close stills of the released pose (identity, before) and the applied offset (after).
+                            if (name == "0_0_0" || name == "0_0_180")
+                            {
+                                var compare = new JArray();
+                                candidates[name]["closeStills"] = compare;
+                                SideStills(actor, "pose-compare-" + key + (name == "0_0_0" ? "-before" : "-after"), compare);
+                            }
                         }
                         model.transform.localRotation = originalRotation;
                         model.transform.localPosition = originalPosition;

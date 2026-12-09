@@ -551,7 +551,24 @@ namespace KmgLoaderCompatHarness
                     typeof(CharacterBuildController).GetMethod("SetupButton", Any).Invoke(screen, null);
                     screen.ToNextPhase();
                     foreach (object w in Frames(18)) yield return w;
-                    if (screen.CurrentPhase == phase) { navigation.Add("stuck:" + phase); break; }
+                    if (screen.CurrentPhase == phase)
+                    {
+                        // The screen's Next stayed on this phase: open the Abilities phase directly through the screen's own
+                        // phase list (CharacterBuildPhaseStates / SetPhase), as clicking its tab does.
+                        navigation.Add("stuck:" + phase);
+                        var states = (System.Collections.IList)Member(screen, "CharacterBuildPhaseStates");
+                        int index = -1;
+                        for (int i = 0; states != null && i < states.Count; i++)
+                            if (ReferenceEquals(states[i], screen.Abilities)) index = i;
+                        rows["abilitiesPhaseIndex"] = index;
+                        if (index >= 0)
+                        {
+                            screen.SetPhase(index);
+                            foreach (object w in Frames(25)) yield return w;
+                            navigation.Add("setPhase:" + screen.CurrentPhase);
+                        }
+                        break;
+                    }
                 }
                 rows["raceSet"] = controller.Preview.Progression.Race != null ? controller.Preview.Progression.Race.name : null;
                 rows["archetypeSet"] = pistolero != null && controller.Preview.Progression.IsArchetype(pistolero);
