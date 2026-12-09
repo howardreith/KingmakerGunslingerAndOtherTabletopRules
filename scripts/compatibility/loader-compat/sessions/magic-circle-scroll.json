@@ -1,0 +1,41 @@
+{
+  "name": "magic-circle-scroll",
+  "description": "Player report: a level-5 wizard whose book shows Magic Circle against Alignment cannot read a Scroll of Magic Circle against Evil from the shared inventory or her belt. Ordinary party members (persistent-party units levelled through the level-up controller, nobody a cheater, nobody handed an alignment-specific spell) use the desktop controls: the inventory tooltip sentence, the stash slot's right-click Use entry, and the belt quick slot with a click on the target. Readers: the wizard (grouped spell learned at level 5, no Use Magic Device ranks), a rogue with ordinary Use Magic Device ranks, and a fighter with neither as the negative control; the wizard also casts her prepared spell and reads a native wizard-list scroll as controls. Evil, Good, Law and Chaos are covered. Each activation must create that scroll's circle at caster level 5 for 50 minutes, spend one scroll and leave spell slots alone; each case fails the session otherwise.",
+  "ownerMods": [],
+  "fixtureSaves": [
+    "KMCS_AFTER_NORMAL_012_MODONLY.zks"
+  ],
+  "launches": [
+    {
+      "label": "magic-circle-scroll",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]",
+          "[magic-circle][publication.failed]",
+          "[magic-circle][duplicate.final-live]",
+          "[magic-circle][optional-list.failed]"
+        ]
+      },
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "magic-circle-scroll",
+            "match": "magicCircleScroll",
+            "invariants": {},
+            "timeoutSeconds": 900,
+            "continueOnFailure": true
+          }
+        ]
+      }
+    }
+  ]
+}
