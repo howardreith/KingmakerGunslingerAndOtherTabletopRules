@@ -129,6 +129,10 @@ namespace KmgLoaderCompatHarness
             {
                 foreach (object w in Round2Step("controllerRoutes", rows, () => ControllerRouteCases(from, to, rows))) yield return w;
                 if (rows["controllerRoutesFault"] != null) findings.Add("controller routes: the cases faulted before they finished");
+                var brain = new JObject();
+                Record["brainRoutes"] = brain;
+                foreach (object w in Round2Step("brainRoutes", brain, () => BrainRouteCases(from, to, brain))) yield return w;
+                if (brain["brainRoutesFault"] != null) findings.Add("brain routes: the cases faulted before they finished");
             }
             finally
             {
@@ -163,8 +167,6 @@ namespace KmgLoaderCompatHarness
                 new RouteCase { Name = "controllerTwoPistolsBite", Route = "controller", Primary = "pistol", Secondary = "pistol", Bite = true, Expect = "bite" },
                 new RouteCase { Name = "rawAttackPistolOnly", Route = "raw", Primary = "pistol", Expect = "refused" },
                 new RouteCase { Name = "rawAttackTwoPistols", Route = "raw", Primary = "pistol", Secondary = "pistol", Expect = "refused" },
-                new RouteCase { Name = "brainLoadedPistol", Route = "brain", Primary = "pistol", Expect = "refused" },
-                new RouteCase { Name = "brainSwordLoadedPistol", Route = "brain", Primary = "sword", Secondary = "pistol", Expect = "sword" },
                 new RouteCase { Name = "controllerGunslingerControl", Route = "controller", Primary = "pistol", Gunslinger = true, Expect = "shot" }
             };
             foreach (RouteCase mode in cases)
