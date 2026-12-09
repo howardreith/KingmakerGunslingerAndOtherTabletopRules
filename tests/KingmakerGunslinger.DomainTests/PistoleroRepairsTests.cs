@@ -24,20 +24,23 @@ namespace KingmakerGunslinger.DomainTests
         private static void UpCloseAndDeadlyCombatLogLines()
         {
             string hit = UpCloseAndDeadlyPresentation.DeliveryLine("Valerie", "Kobold Soldier", "Pistol", true, 2, 7, 7, 7, 2, 1);
-            Assertions.Equal("Up Close and Deadly: Valerie's Pistol hit Kobold Soldier for +2d6 = 7 precision (grit 2 → 1).", hit,
+            Assertions.Equal("Up Close and Deadly: Valerie's Pistol hit Kobold Soldier for +2d6 = 7 precision (grit 2 to 1).", hit,
                 "A hit names the deed, actor, firearm, target, precision amount and grit spent.");
             string graze = UpCloseAndDeadlyPresentation.DeliveryLine("Valerie", "Kobold Sentry", "Pistol", false, 1, 5, 2, 2, 1, 0);
-            Assertions.Equal("Up Close and Deadly: Valerie's Pistol missed Kobold Sentry: graze 1d6 = 5, half = 2 (grit 1 → 0).",
+            Assertions.Equal("Up Close and Deadly: Valerie's Pistol missed Kobold Sentry: graze 1d6 = 5, half = 2 (grit 1 to 0).",
                 graze, "A graze shows the rolled extra damage and its half rounded down (odd roll).");
             string reduced = UpCloseAndDeadlyPresentation.DeliveryLine("V", "T", "Pistol", true, 1, 6, 6, 1, 3, 2);
             Assertions.True(reduced.Contains("(1 after reduction)"), "Damage reduction shows the applied amount.");
             string long1 = UpCloseAndDeadlyPresentation.DeliveryLine(new string('A', 50), new string('B', 50), new string('C', 40),
                 false, 5, 30, 15, 15, 10, 9);
             Assertions.True(long1.Length <= 160 || !long1.Contains(new string('C', 40)), "Long names drop the firearm name first.");
-            Assertions.Equal("Valerie regains 1 grit: killing blow on Kobold Soldier (grit 1 → 2 of 3).",
+            Assertions.Equal("Valerie regains 1 grit: killing blow on Kobold Soldier (grit 1 to 2 of 3).",
                 UpCloseAndDeadlyPresentation.AwardLine("Valerie", "Kobold Soldier", true, 1, 2, 3), "The killing-blow award line.");
             foreach (string line in new[] { hit, graze, reduced })
+            {
                 KingmakerGunslinger.Diagnostics.PlayerCombatLogMessagePolicy.RequireValid(line);
+                Assertions.True(line.IndexOf('→') < 0, "The log font has no arrow glyph: " + line);
+            }
         }
 
         private static void DualReloadTargetHonorsChoiceAndAutomaticNeed()

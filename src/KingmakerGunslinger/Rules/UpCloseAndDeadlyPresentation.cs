@@ -16,10 +16,11 @@ namespace KingmakerGunslinger.Rules
         internal const string ArmedDescription =
             "Your next shot this turn with a one-handed firearm (not a scatter shot) delivers Up Close and Deadly when it " +
             "resolves: spend 1 grit for extra precision damage on a hit, or half the rolled extra damage on a miss. Arming " +
-            "it cost no action; it ends at the end of this turn if unused.";
+            "it costs no action; it ends at the end of this turn if unused.";
 
         /// <summary>
-        /// "Up Close and Deadly: Valerie's Pistol hit Kobold Soldier for +2d6 = 7 precision (grit 2 → 1)." A graze shows the
+        /// The game's log font has no arrow glyph, so grit changes read "2 to 1".
+        /// "Up Close and Deadly: Valerie's Pistol hit Kobold Soldier for +2d6 = 7 precision (grit 2 to 1)." A graze shows the
         /// roll and its half; an applied amount below the dealt amount (damage reduction) is shown too.
         /// </summary>
         internal static string DeliveryLine(string actor, string target, string weapon, bool hit, int dice, int rolled,
@@ -33,19 +34,19 @@ namespace KingmakerGunslinger.Rules
                 : "missed " + whom + ": graze " + dice + "d6 = " + rolled + ", half = " + value;
             string reduced = applied < value ? " (" + applied + " after reduction)" : "";
             string line = "Up Close and Deadly: " + who + "'s " + gun + " " + amount + reduced + " (grit " + gritBefore +
-                " → " + gritAfter + ").";
+                " to " + gritAfter + ").";
             // The native log refuses lines over 160 characters: long names drop the firearm's name first.
             return line.Length <= 160 || gun == "shot" ? line
                 : DeliveryLine(actor, target, null, hit, dice, rolled, value, applied, gritBefore, gritAfter);
         }
 
-        /// <summary>"Valerie regains 1 grit: killing blow on Kobold Soldier (grit 1 → 2 of 3)."</summary>
+        /// <summary>"Valerie regains 1 grit: killing blow on Kobold Soldier (grit 1 to 2 of 3)."</summary>
         internal static string AwardLine(string actor, string target, bool killingBlow, int before, int after, int maximum)
         {
             string who = string.IsNullOrEmpty(actor) ? "The gunslinger" : actor;
             string whom = string.IsNullOrEmpty(target) ? "the target" : target;
             return who + " regains 1 grit: " + (killingBlow ? "killing blow on " : "confirmed critical hit on ") + whom +
-                " (grit " + before + " → " + after + " of " + maximum + ").";
+                " (grit " + before + " to " + after + " of " + maximum + ").";
         }
     }
 }
