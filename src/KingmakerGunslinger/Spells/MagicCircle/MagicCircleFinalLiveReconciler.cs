@@ -67,12 +67,19 @@ namespace KingmakerGunslinger.Spells.MagicCircle
                 .Select(list => Entries(list).ToArray())
                 .Where(entries => entries.Any(entry => families.Any(family => ReferenceEquals(family, entry))))
                 .SelectMany(entries => entries).ToArray();
-            var competing = MagicCircleForeignContent.Competing(named, besideOurs, ability => ability.Parent, ability => ability.Variants);
+            var competing = MagicCircleForeignContent.Competing(named, besideOurs, ability => ability.Parent, Variants);
             if (competing.Length == 0) return false;
             BlueprintBootstrap.DisableMagicCirclePublication();
             _context.Logger.Failure("magic-circle", "duplicate.final-live", "Foreign Magic Circle content retained; new Magic Circle publication disabled: " +
                 string.Join(",", competing.Select(ability => ability.AssetGuid + ":" + ability.name)), null);
             return true;
+        }
+
+        // Other mods' list entries are read as they are; a malformed one offers no variants.
+        private static IEnumerable<BlueprintAbility> Variants(BlueprintAbility ability)
+        {
+            var choices = (ability.ComponentsArray ?? Array.Empty<BlueprintComponent>()).OfType<Kingmaker.UnitLogic.Abilities.Components.AbilityVariants>().FirstOrDefault();
+            return choices == null ? null : choices.Variants;
         }
 
         private static IEnumerable<BlueprintAbility> Entries(BlueprintSpellList list)

@@ -704,6 +704,45 @@ namespace KmgLoaderCompatHarness
         }
 
         /// <summary>
+        /// The quick-items group of the action bar for the reader, as a player reaches it: the reader is selected (the
+        /// game refills the group on a selection change), the group's header is clicked if it is closed, and the group
+        /// slot holding the item is returned. Null if the action bar shows no such slot.
+        /// </summary>
+        private IEnumerable<object> OpenBeltGroup(UnitEntityData reader, ItemEntity item, JObject record, Action<ActionBarSlot> found)
+        {
+            UnitEntityData other = Game.Instance.Player.Party.FirstOrDefault(unit => !ReferenceEquals(unit, reader) && unit.View != null);
+            if (other != null)
+            {
+                Game.Instance.UI.SelectionManager.SelectUnit(other.View, true, false, false);
+                for (int frame = 0; frame < 3; frame++) yield return null;
+            }
+
+            Game.Instance.UI.SelectionManager.SelectUnit(reader.View, true, false, false);
+            for (int frame = 0; frame < 6; frame++) yield return null;
+            ActionBarGroupElement group = Resources.FindObjectsOfTypeAll<ActionBarGroupElement>()
+                .FirstOrDefault(element => element != null && element.SlotType == ActionBarSlotType.Item && element.gameObject.scene.IsValid());
+            record["quickItemsGroupFound"] = group != null;
+            if (group != null && BeltBarSlot(reader, item) == null)
+            {
+                // The game's own refill call (ActionBarGroup fills each group for the selected unit).
+                record["quickItemsGroupRefilledByProbe"] = true;
+                group.Fill(reader);
+                for (int frame = 0; frame < 3; frame++) yield return null;
+            }
+
+            if (group != null && !group.ToggleState)
+            {
+                group.OnClick();
+                float clicked = Time.realtimeSinceStartup;
+                yield return Until("the quick-items group", () => group.ToggleState || Time.realtimeSinceStartup > clicked + 3f, 6);
+                yield return GameSeconds(0.4);
+            }
+
+            record["quickItemsGroupOpen"] = group != null && group.ToggleState;
+            found(BeltBarSlot(reader, item));
+        }
+
+        /// <summary>
         /// One belt case: the scroll goes into the reader's quick slot, the quick-slot action-bar slot is clicked, and the
         /// bearer is clicked with the selected ability; time runs until the circle arrives or the command ends.
         /// </summary>
@@ -728,9 +767,11 @@ namespace KmgLoaderCompatHarness
                 attempts.Add(record);
                 int heldBefore = Held(circle.Scroll), castsBefore = scrollCasts.Casts.Count;
                 string slotsBefore = SlotFingerprint(reader);
-                ActionBarSlot bar = BeltBarSlot(reader, item);
+                ActionBarSlot bar = null;
+                foreach (object w in OpenBeltGroup(reader, item, record, slot => bar = slot)) yield return w;
                 MechanicActionBarSlot mechanic = bar != null ? bar.MechanicSlot : new MechanicActionBarSlotItem { Item = item, Unit = reader };
                 record["actionBarSlotFound"] = bar != null;
+                if (bar == null) findings.Add("magic circle scroll: " + row["reader"] + " " + name + ": the action bar's quick-items group shows no slot for the belt scroll");
                 record["slotPossibleActive"] = mechanic.IsPossibleActive;
                 record["slotCount"] = mechanic.GetResource();
                 AbilityData data = item.Ability == null ? null : item.Ability.Data;
@@ -983,9 +1024,11 @@ namespace KmgLoaderCompatHarness
             yield return GameSeconds(0.6);
             int heldBefore = Held(scroll), castsBefore = scrollCasts.Casts.Count;
             var buffsBefore = new HashSet<Buff>(bearer.Buffs.Enumerable);
-            ActionBarSlot bar = BeltBarSlot(reader, item);
+            ActionBarSlot bar = null;
+            foreach (object w in OpenBeltGroup(reader, item, row, slot => bar = slot)) yield return w;
             MechanicActionBarSlot mechanic = bar != null ? bar.MechanicSlot : new MechanicActionBarSlotItem { Item = item, Unit = reader };
             row["actionBarSlotFound"] = bar != null;
+            if (bar == null) findings.Add("magic circle scroll: " + name + ": the action bar's quick-items group shows no slot for the native belt scroll");
             row["slotPossibleActive"] = mechanic.IsPossibleActive;
             foreach (object w in CaptureNamed(Stills(row), "magic-circle-scroll-" + Slug(reader.CharacterName) + "-" + name)) yield return w;
             Game.Instance.ClickEventsController.ClearPointerMode();
