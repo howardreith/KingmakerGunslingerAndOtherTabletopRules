@@ -274,7 +274,7 @@ namespace KmgLoaderCompatHarness
                     row["rolled"] = values[0].RolledValue;
                     row["final"] = values[0].FinalValue;
                     row["deedShape"] = evt.AttackRoll == null && evt.DisablePrecisionDamage && values.Count == 1 &&
-                        ((packet == "physical" && source.Dice.Dice == DiceType.D6) || (packet == "direct" && source.Dice.Rolls == 0));
+                        ((packet == "physical" && source.Dice.Dice == DiceType.D6) || (packet == "direct" && (source.Dice.Rolls == 0 || source.Dice.Dice == DiceType.D6)));
                 }
                 else row["deedShape"] = false;
                 Damage.Add(row);
@@ -384,6 +384,7 @@ namespace KmgLoaderCompatHarness
                     case "pistoleroLegacyRespec": routine = PistoleroLegacyRespec(); break;
                     case "pistoleroFiringGate": routine = PistoleroFiringGate(); break;
                     case "pistoleroNewCharacter": routine = PistoleroNewCharacter(); break;
+                    case "pistoleroUpCloseLethal": routine = PistoleroUpCloseLethal(); break;
                     case "dualPistolMusketSwitch": routine = DualPistolMusketSwitch(); break;
                     case "dualPistolDeadShotTurnBased": routine = DualPistolDeadShotTurnBased(); break;
                     case "dualPistolHolsterReplaced": routine = DualPistolHolsterReplaced(); break;
