@@ -70,6 +70,16 @@ namespace KingmakerGunslinger.Firing
             Interlocked.Increment(ref _evaluatedAttacks);
             ExactEquippedFirearmContext firearm;
             string reason;
+            string useReason;
+            if (FirearmUseEligibility.DeniesFiring(executor, out useReason))
+            {
+                if (FirearmUseEligibility.RefusesOrder(executor, out useReason))
+                    return Reject(executor, __1, EmptyFirearmCommandDisposition.RejectNoClassGrit,
+                        useReason, ref __result);
+                // The order has an attack that is not a shot (a sword in the other hand): it is built natively and each
+                // firearm shot is withheld from its attack list (FirearmUseEligibility). No reload is queued for it.
+                return true;
+            }
             if (ExactEquippedFirearmResolver.IsDualEarlyPistols(executor.Descriptor))
             {
                 // Two pistols: each scheduled attack is decided for its own pistol when the command builds its list
@@ -135,7 +145,11 @@ namespace KingmakerGunslinger.Firing
             if (disposition == EmptyFirearmCommandDisposition.RejectInterrupted)
                 Interlocked.Increment(ref _sequenceInterruptionRejections);
             ModContext context;
-            if (ModContext.TryGet(out context))
+            // The class-grit refusal writes its own line (bounded per character and route); the other dispositions log here.
+            if (disposition == EmptyFirearmCommandDisposition.RejectNoClassGrit)
+                FirearmUseEligibility.Refused(executor, "attack-construction", message,
+                    NativeFirearmAttackOrder.SimulatingInput);
+            else if (ModContext.TryGet(out context))
                 context.Logger.Info("firearms", "attack.command-rejected",
                     message + " disposition=" + disposition);
             result = null;

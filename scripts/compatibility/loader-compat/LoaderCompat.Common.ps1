@@ -68,14 +68,136 @@ function Get-LcCopyPaths([string]$CopyRoot) {
     }
 }
 
+# ---- Steam Cloud evidence -------------------------------------------------
+# A session launches the game copy under Kingmaker's Steam App ID, so Steam Cloud must be off for that app. The proof
+# has three parts, and all three must agree; anything missing, ambiguous or contradictory refuses:
+#   1. exactly one Steam account is identified (the logged-in one, or the only one this Steam installation knows);
+#   2. that account's stored setting for the app reads cloudenabled "0" (sharedconfig.vdf);
+#   3. Steam's own cloud log: the most recent launch or exit sync entry for the app (in the current log, else the
+#      previous one) says "Sync Disabled", and no later entry for the app reports a transfer or a conflict.
+# The former check looked for "Sync Disabled" among the app's last six log entries: unrelated entries (a Steam
+# restart writes eight) pushed a valid entry out of that window, and an older entry inside it could outvote a later
+# contrary one. The evidence used is kept ($script:LcSteamCloudEvidence) and written beside the session summary.
+$script:LcSteamAppId = '640820'
+$script:LcSteamCloudEvidence = $null
+
+# Valve KeyValues text into nested hashtables (keys lower-cased). Throws on unbalanced input.
+function ConvertFrom-LcVdf([string]$Text) {
+    $root = @{}; $stack = New-Object Collections.Stack; $current = $root; $key = $null
+    foreach ($token in [regex]::Matches($Text, '"((?:\\.|[^"\\])*)"|[{}]')) {
+        $value = $token.Value
+        if ($value -ceq '{') {
+            if ($null -eq $key) { throw 'Malformed Steam configuration text: a block without a name.' }
+            $child = @{}; $current[$key.ToLowerInvariant()] = $child; $stack.Push($current); $current = $child; $key = $null
+        }
+        elseif ($value -ceq '}') {
+            if ($stack.Count -eq 0 -or $null -ne $key) { throw 'Malformed Steam configuration text: an unbalanced block.' }
+            $current = $stack.Pop()
+        }
+        elseif ($null -eq $key) { $key = $token.Groups[1].Value }
+        else { $current[$key.ToLowerInvariant()] = $token.Groups[1].Value; $key = $null }
+    }
+    if ($stack.Count -ne 0 -or $null -ne $key) { throw 'Malformed Steam configuration text: it ends inside a block.' }
+    return $root
+}
+
+function Get-LcVdfValue($Node, [string[]]$Path) {
+    foreach ($name in $Path) {
+        if ($Node -isnot [hashtable] -or -not $Node.ContainsKey($name.ToLowerInvariant())) { return $null }
+        $Node = $Node[$name.ToLowerInvariant()]
+    }
+    return $Node
+}
+
+# The decision, from already-read evidence (no file or registry access): Accounts are the candidate Steam account
+# ids; StoredSetting is the account's cloudenabled value for the app ($null when not recorded); AppLogLines are the
+# cloud-log lines for the app, oldest first.
+function Resolve-LcSteamCloudState([string[]]$Accounts, [string]$StoredSetting, [string[]]$AppLogLines) {
+    $result = [ordered]@{ proven = $false; reason = $null; account = $null; storedSetting = $StoredSetting; lastLaunchOrExitEntry = $null; laterEntries = 0; contraryEntry = $null }
+    $accounts = @($Accounts | Where-Object { $_ } | Select-Object -Unique)
+    if ($accounts.Count -ne 1) { $result.reason = "the Steam account is not identified ($($accounts.Count) candidates)"; return [pscustomobject]$result }
+    $result.account = $accounts[0]
+    if ($null -eq $StoredSetting -or $StoredSetting -eq '') { $result.reason = "the account's stored Cloud setting for the app is not recorded"; return [pscustomobject]$result }
+    if ($StoredSetting -cne '0') { $result.reason = "the account's stored Cloud setting for the app is `"$StoredSetting`", not `"0`""; return [pscustomobject]$result }
+    $lines = @($AppLogLines)
+    $last = -1
+    for ($index = $lines.Count - 1; $index -ge 0; $index--) {
+        if ($lines[$index] -match 'Starting sync \([^)]*AC (Launch|Exit)') { $last = $index; break }
+    }
+    if ($last -lt 0) { $result.reason = "Steam's cloud log has no launch or exit sync entry for the app"; return [pscustomobject]$result }
+    $result.lastLaunchOrExitEntry = $lines[$last]
+    $result.laterEntries = $lines.Count - 1 - $last
+    if ($lines[$last] -notmatch 'Sync Disabled') { $result.reason = "the most recent launch or exit sync entry does not say Sync Disabled"; return [pscustomobject]$result }
+    for ($index = $last + 1; $index -lt $lines.Count; $index++) {
+        if ($lines[$index] -match '(?i)upload|download|conflict|sync enabled') {
+            $result.contraryEntry = $lines[$index]
+            $result.reason = 'a later cloud-log entry for the app reports a transfer or a conflict'
+            return [pscustomobject]$result
+        }
+    }
+    $result.proven = $true
+    return [pscustomobject]$result
+}
+
+# Reads the evidence (read-only) and decides. ActiveUser is the registry's logged-in account id (0 when Steam is
+# offline or signed out); then the accounts Steam knows (config\loginusers.vdf) are the candidates.
+function Get-LcSteamCloudEvidence([string]$SteamPath, [long]$ActiveUser) {
+    $accounts = New-Object Collections.Generic.List[string]
+    $source = 'registry ActiveProcess\ActiveUser'
+    if ($ActiveUser -gt 0) { $accounts.Add([string]$ActiveUser) }
+    else {
+        $source = 'config\loginusers.vdf'
+        $loginUsers = Join-Path $SteamPath 'config\loginusers.vdf'
+        if (Test-Path -LiteralPath $loginUsers -PathType Leaf) {
+            $users = Get-LcVdfValue (ConvertFrom-LcVdf ([IO.File]::ReadAllText($loginUsers))) @('users')
+            if ($users -is [hashtable]) {
+                $recent = @($users.Keys | Where-Object { $users[$_] -is [hashtable] -and $users[$_]['mostrecent'] -ceq '1' })
+                foreach ($id in $(if ($recent.Count) { $recent } else { @($users.Keys) })) {
+                    $number = 0L
+                    if ([long]::TryParse($id, [ref]$number) -and $number -gt 76561197960265728) { $accounts.Add([string]($number - 76561197960265728)) }
+                }
+            }
+        }
+    }
+    $stored = $null; $settingFile = $null; $settingWritten = $null
+    if ($accounts.Count -eq 1) {
+        $settingFile = Join-Path $SteamPath ("userdata\{0}\7\remote\sharedconfig.vdf" -f $accounts[0])
+        if (Test-Path -LiteralPath $settingFile -PathType Leaf) {
+            $settingWritten = (Get-Item -LiteralPath $settingFile).LastWriteTimeUtc.ToString('o')
+            $value = Get-LcVdfValue (ConvertFrom-LcVdf ([IO.File]::ReadAllText($settingFile))) @('UserRoamingConfigStore', 'Software', 'Valve', 'Steam', 'apps', $script:LcSteamAppId, 'cloudenabled')
+            if ($value -is [string]) { $stored = $value }
+        }
+    }
+    $pattern = '\[AppID ' + [regex]::Escape($script:LcSteamAppId) + '\]'
+    $logs = New-Object Collections.Generic.List[string]
+    $lines = New-Object Collections.Generic.List[string]
+    foreach ($name in @('cloud_log.previous.txt', 'cloud_log.txt')) {
+        $path = Join-Path $SteamPath "logs\$name"
+        if (-not (Test-Path -LiteralPath $path -PathType Leaf)) { continue }
+        $logs.Add($name)
+        foreach ($match in @(Select-String -LiteralPath $path -Pattern $pattern)) { $lines.Add($match.Line) }
+    }
+    $state = Resolve-LcSteamCloudState @($accounts) $stored @($lines)
+    $tail = @($lines | Select-Object -Last 12)
+    return [pscustomobject][ordered]@{
+        checkedUtc = [DateTime]::UtcNow.ToString('o'); appId = $script:LcSteamAppId; proven = $state.proven; reason = $state.reason
+        account = $state.account; accountSource = $source; accountCandidates = @($accounts)
+        storedSetting = $stored; storedSettingFile = $settingFile; storedSettingWrittenUtc = $settingWritten
+        logsRead = @($logs); appLogEntries = $lines.Count; lastLaunchOrExitEntry = $state.lastLaunchOrExitEntry
+        entriesAfterIt = $state.laterEntries; contraryEntry = $state.contraryEntry; lastAppLogEntries = $tail
+    }
+}
+
 # Refuses before anything changes: any Kingmaker process, any configured runtime or
 # game-copy lock, a pending journal (Assert-LcHostFree), then the Steam conditions.
 function Assert-LcPreflight {
     Assert-LcHostFree
     $steam = (Get-ItemProperty -LiteralPath 'HKCU:\Software\Valve\Steam').SteamPath
-    $cloudLog = Join-Path $steam 'logs\cloud_log.txt'
-    $last = @(Select-String -LiteralPath $cloudLog -Pattern '\[AppID 640820\]' | Select-Object -Last 6 | ForEach-Object Line)
-    if (-not ($last | Where-Object { $_ -match 'Sync Disabled' })) { throw 'Steam Cloud sync for Kingmaker is not proven disabled (cloud_log.txt); refusing to launch.' }
+    $active = 0L
+    $process = Get-ItemProperty -LiteralPath 'HKCU:\Software\Valve\Steam\ActiveProcess' -ErrorAction SilentlyContinue
+    if ($process -and $process.PSObject.Properties['ActiveUser']) { $active = [long]$process.ActiveUser }
+    $script:LcSteamCloudEvidence = Get-LcSteamCloudEvidence $steam $active
+    if (-not $script:LcSteamCloudEvidence.proven) { throw "Steam Cloud sync for Kingmaker is not proven disabled: $($script:LcSteamCloudEvidence.reason); refusing to launch." }
     if (-not (Get-Process -Name steam -ErrorAction SilentlyContinue)) { throw 'Steam is not running; a direct game-copy launch needs it.' }
 }
 

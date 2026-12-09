@@ -1,0 +1,361 @@
+{
+  "name": "pistolero-legacy-check",
+  "description": "Pistolero repairs, Sprint 1: copies of the four v0.0.205 Amateur saves load on the candidate (retirement logged once), the candidate's own save of each loads again in a fresh process with nothing left to retire, and an ordinary native respec neither offers Amateur Gunslinger nor a trade selection.",
+  "ownerMods": [],
+  "fixtureSaves": [
+    "PISTOLERO_LEGACY_AMATEUR.zks",
+    "PISTOLERO_LEGACY_KEEP.zks",
+    "PISTOLERO_LEGACY_TRADE.zks",
+    "PISTOLERO_LEGACY_STRANGER_KEEP.zks"
+  ],
+  "launches": [
+    {
+      "label": "load-amateur",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]",
+          "[grit-feats][amateur.retired]"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]"
+        ]
+      },
+      "harness": {
+        "save": "PISTOLERO_LEGACY_AMATEUR.zks",
+        "steps": [
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "pistolero-legacy-check-amateur",
+            "match": "pistoleroLegacyCheck",
+            "invariants": {
+              "class": "abca4797366d4df0831a418eee39069a",
+              "grit": "9876b3e744dd422b9c259d19861ad222",
+              "crossbow": "19a5092244dcf99478dcd73c974828b1"
+            },
+            "timeoutSeconds": 120,
+            "continueOnFailure": true
+          },
+          {
+            "op": "saveGame",
+            "label": "plA2",
+            "timeoutSeconds": 120
+          }
+        ]
+      }
+    },
+    {
+      "label": "second-load-respec-amateur",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]",
+          "[grit-feats][amateur.retired]"
+        ]
+      },
+      "harness": {
+        "save": "$written:plA2",
+        "steps": [
+          {
+            "op": "expectLoadedFrom",
+            "match": "plA2"
+          },
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "pistolero-legacy-recheck-amateur",
+            "match": "pistoleroLegacyCheck",
+            "invariants": {
+              "class": "abca4797366d4df0831a418eee39069a",
+              "grit": "9876b3e744dd422b9c259d19861ad222",
+              "crossbow": "19a5092244dcf99478dcd73c974828b1"
+            },
+            "timeoutSeconds": 120,
+            "continueOnFailure": true
+          },
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "pistolero-legacy-respec-amateur",
+            "match": "pistoleroLegacyRespec",
+            "invariants": {
+              "class": "abca4797366d4df0831a418eee39069a",
+              "grit": "9876b3e744dd422b9c259d19861ad222",
+              "crossbow": "19a5092244dcf99478dcd73c974828b1"
+            },
+            "timeoutSeconds": 300,
+            "continueOnFailure": true
+          }
+        ]
+      }
+    },
+    {
+      "label": "load-keep",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]",
+          "[grit-feats][amateur.retired]"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]"
+        ]
+      },
+      "harness": {
+        "save": "PISTOLERO_LEGACY_KEEP.zks",
+        "steps": [
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "pistolero-legacy-check-keep",
+            "match": "pistoleroLegacyCheck",
+            "invariants": {
+              "class": "abca4797366d4df0831a418eee39069a",
+              "grit": "9876b3e744dd422b9c259d19861ad222",
+              "crossbow": "19a5092244dcf99478dcd73c974828b1"
+            },
+            "timeoutSeconds": 120,
+            "continueOnFailure": true
+          },
+          {
+            "op": "saveGame",
+            "label": "plK2",
+            "timeoutSeconds": 120
+          }
+        ]
+      }
+    },
+    {
+      "label": "second-load-respec-keep",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]",
+          "[grit-feats][amateur.retired]"
+        ]
+      },
+      "harness": {
+        "save": "$written:plK2",
+        "steps": [
+          {
+            "op": "expectLoadedFrom",
+            "match": "plK2"
+          },
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "pistolero-legacy-recheck-keep",
+            "match": "pistoleroLegacyCheck",
+            "invariants": {
+              "class": "abca4797366d4df0831a418eee39069a",
+              "grit": "9876b3e744dd422b9c259d19861ad222",
+              "crossbow": "19a5092244dcf99478dcd73c974828b1"
+            },
+            "timeoutSeconds": 120,
+            "continueOnFailure": true
+          },
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "pistolero-legacy-respec-keep",
+            "match": "pistoleroLegacyRespec",
+            "invariants": {
+              "class": "abca4797366d4df0831a418eee39069a",
+              "grit": "9876b3e744dd422b9c259d19861ad222",
+              "crossbow": "19a5092244dcf99478dcd73c974828b1"
+            },
+            "timeoutSeconds": 300,
+            "continueOnFailure": true
+          }
+        ]
+      }
+    },
+    {
+      "label": "load-trade",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]",
+          "[grit-feats][amateur.retired]"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]"
+        ]
+      },
+      "harness": {
+        "save": "PISTOLERO_LEGACY_TRADE.zks",
+        "steps": [
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "pistolero-legacy-check-trade",
+            "match": "pistoleroLegacyCheck",
+            "invariants": {
+              "class": "abca4797366d4df0831a418eee39069a",
+              "grit": "9876b3e744dd422b9c259d19861ad222",
+              "crossbow": "19a5092244dcf99478dcd73c974828b1"
+            },
+            "timeoutSeconds": 120,
+            "continueOnFailure": true
+          },
+          {
+            "op": "saveGame",
+            "label": "plT2",
+            "timeoutSeconds": 120
+          }
+        ]
+      }
+    },
+    {
+      "label": "second-load-respec-trade",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]",
+          "[grit-feats][amateur.retired]"
+        ]
+      },
+      "harness": {
+        "save": "$written:plT2",
+        "steps": [
+          {
+            "op": "expectLoadedFrom",
+            "match": "plT2"
+          },
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "pistolero-legacy-recheck-trade",
+            "match": "pistoleroLegacyCheck",
+            "invariants": {
+              "class": "abca4797366d4df0831a418eee39069a",
+              "grit": "9876b3e744dd422b9c259d19861ad222",
+              "crossbow": "19a5092244dcf99478dcd73c974828b1"
+            },
+            "timeoutSeconds": 120,
+            "continueOnFailure": true
+          },
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "pistolero-legacy-respec-trade",
+            "match": "pistoleroLegacyRespec",
+            "invariants": {
+              "class": "abca4797366d4df0831a418eee39069a",
+              "grit": "9876b3e744dd422b9c259d19861ad222",
+              "crossbow": "19a5092244dcf99478dcd73c974828b1"
+            },
+            "timeoutSeconds": 300,
+            "continueOnFailure": true
+          }
+        ]
+      }
+    },
+    {
+      "label": "load-stranger-keep",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]",
+          "[grit-feats][amateur.retired]"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]"
+        ]
+      },
+      "harness": {
+        "save": "PISTOLERO_LEGACY_STRANGER_KEEP.zks",
+        "steps": [
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "pistolero-legacy-check-stranger-keep",
+            "match": "pistoleroLegacyCheck",
+            "invariants": {
+              "class": "abca4797366d4df0831a418eee39069a",
+              "grit": "9876b3e744dd422b9c259d19861ad222",
+              "crossbow": "19a5092244dcf99478dcd73c974828b1"
+            },
+            "timeoutSeconds": 120,
+            "continueOnFailure": true
+          },
+          {
+            "op": "saveGame",
+            "label": "plM2",
+            "timeoutSeconds": 120
+          }
+        ]
+      }
+    },
+    {
+      "label": "second-load-respec-stranger-keep",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]",
+          "[grit-feats][amateur.retired]"
+        ]
+      },
+      "harness": {
+        "save": "$written:plM2",
+        "steps": [
+          {
+            "op": "expectLoadedFrom",
+            "match": "plM2"
+          },
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "pistolero-legacy-recheck-stranger-keep",
+            "match": "pistoleroLegacyCheck",
+            "invariants": {
+              "class": "abca4797366d4df0831a418eee39069a",
+              "grit": "9876b3e744dd422b9c259d19861ad222",
+              "crossbow": "19a5092244dcf99478dcd73c974828b1"
+            },
+            "timeoutSeconds": 120,
+            "continueOnFailure": true
+          },
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "pistolero-legacy-respec-stranger-keep",
+            "match": "pistoleroLegacyRespec",
+            "invariants": {
+              "class": "abca4797366d4df0831a418eee39069a",
+              "grit": "9876b3e744dd422b9c259d19861ad222",
+              "crossbow": "19a5092244dcf99478dcd73c974828b1"
+            },
+            "timeoutSeconds": 300,
+            "continueOnFailure": true
+          }
+        ]
+      }
+    }
+  ]
+}

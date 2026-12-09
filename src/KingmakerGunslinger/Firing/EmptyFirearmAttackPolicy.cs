@@ -10,11 +10,24 @@ namespace KingmakerGunslinger.Firing
         RejectWrecked = 3,
         RejectAmbiguous = 4,
         QueueReload = 5,
-        RejectInterrupted = 6
+        RejectInterrupted = 6,
+        RejectNoClassGrit = 7
     }
 
     internal static class EmptyFirearmAttackPolicy
     {
+        /// <summary>
+        /// An order that would consist only of shots the character may not fire (no grit class feature) is refused
+        /// first, before any reload is queued. An order with another attack (a sword in the other hand) is built; its
+        /// shots are withheld one by one when the attack list is made (FirearmUsePolicy).
+        /// </summary>
+        internal static EmptyFirearmCommandDisposition EvaluateUse(bool holdsFirearm, bool mayFire, bool hasOtherAttack)
+        {
+            return FirearmUsePolicy.EvaluateOrder(holdsFirearm, mayFire, hasOtherAttack) == FirearmOrderUse.RefuseOrder
+                ? EmptyFirearmCommandDisposition.RejectNoClassGrit
+                : EmptyFirearmCommandDisposition.Allow;
+        }
+
         internal static EmptyFirearmCommandDisposition Evaluate(
             bool hasExactFirearm, bool ambiguousFirearms,
             FirearmState state, bool autoReloadEnabled,

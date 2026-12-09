@@ -34,7 +34,6 @@ namespace KingmakerGunslinger.Blueprints
             // apply these bindings themselves through ApplyLate once their blueprints are configured.
             internal bool IsLateDualPistols => Symbol == "KMG.Feats.QuickDraw" || Symbol == "KMG.Feats.ExtraGrit" ||
                 Symbol == "KMG.Feats.GunTwirling" || Symbol.StartsWith("KMG.Feats.GunTwirling.", StringComparison.Ordinal) ||
-                Symbol == "KMG.Feats.AmateurGunslinger" || Symbol.StartsWith("KMG.Feats.AmateurGunslinger.", StringComparison.Ordinal) ||
                 Symbol.StartsWith("KMG.DualPistols.", StringComparison.Ordinal);
 
             internal BlueprintScriptableObject Resolve(LibraryScriptableObject library,
@@ -245,11 +244,7 @@ namespace KingmakerGunslinger.Blueprints
             new Binding("KMG.Feats.GunTwirling.Feint", "gun-twirling", typeof(BlueprintAbility)),
             new Binding("KMG.Feats.GunTwirling.FeintTarget", "gun-twirling", typeof(BlueprintBuff)),
             new Binding("KMG.Feats.QuickDraw", "quick-draw", typeof(BlueprintFeature)),
-            new Binding("KMG.Feats.AmateurGunslinger", "amateur-gunslinger", typeof(BlueprintFeatureSelection)),
-            new Binding("KMG.Feats.AmateurGunslinger.KeepAmateur", "amateur-gunslinger", typeof(BlueprintFeature)),
             new Binding("KMG.Feats.ExtraGrit", "extra-grit", typeof(BlueprintFeature)),
-            new Binding("KMG.Feats.AmateurGunslinger.Exchange", "extra-grit", typeof(BlueprintFeatureSelection)),
-            new Binding("KMG.Feats.AmateurGunslinger.ExchangeForExtraGrit", "extra-grit", typeof(BlueprintFeature)),
             new Binding("KMG.DualPistols.UseOffHandPistol", "use-off-hand-pistol", typeof(BlueprintActivatableAbility)),
         };
 

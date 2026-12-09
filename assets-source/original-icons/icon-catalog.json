@@ -4870,34 +4870,10 @@
       }
     },
     {
-      "key": "amateur-gunslinger",
-      "name": "Amateur Gunslinger",
-      "family": "combat-emblem",
-      "sharingReason": "Amateur Gunslinger selection and Keep Amateur Gunslinger.",
-      "exportProfile": "combat-emblem-64",
-      "assetAuthority": {
-        "manifest": "assets-source/original-icons/icon-overhaul-v2/production/production-manifest.json",
-        "key": "amateur-gunslinger"
-      },
-      "technicalStatus": "source-integrated; native s4o rendered feat list, trade choices, palette and buff; owner approved the exact export 2026-12-08",
-      "visualReview": {
-        "status": "approved",
-        "reviewedExportSha256": "a26502aa9bd8b52f78ac346842f70396178775d6bab20c8193f7e1fe11b9d051",
-        "evidence": "docs/evidence/dual-pistols/ICON-OWNER-APPROVAL.md",
-        "scope": "owner approval of this exact 64 px export (2026-12-08)"
-      },
-      "reviewGroup": "dual-pistols",
-      "runtimeExport": {
-        "path": "assets/game/icons/amateur-gunslinger.png",
-        "installedPath": "assets/icons/amateur-gunslinger.png",
-        "cacheKey": "amateur-gunslinger"
-      }
-    },
-    {
       "key": "extra-grit",
       "name": "Extra Grit",
       "family": "combat-emblem",
-      "sharingReason": "Extra Grit feat, Amateur Gunslinger Trade parent selection and the exchange-for-Extra-Grit option.",
+      "sharingReason": "Extra Grit feat (the Amateur Gunslinger Trade selection and option that shared it were retired 2026-12-09).",
       "exportProfile": "combat-emblem-64",
       "assetAuthority": {
         "manifest": "assets-source/original-icons/icon-overhaul-v2/production/production-manifest.json",
@@ -13482,12 +13458,12 @@
       "type": "BlueprintFeatureSelection",
       "name": "Amateur Gunslinger",
       "module": "GritFeats",
-      "publication": "Dual-pistols mission (PR #267); late registration; native qualification pending",
-      "surface": "feat selection / character-sheet feat / tooltip",
-      "currentArt": "dual-pistols-owner-pack-r1",
-      "concept": "amateur-gunslinger",
-      "disposition": "original-required",
-      "reason": "Amateur Gunslinger selection (its deed choices keep their deed icons).",
+      "publication": "Retired 2026-12-09 (owner decision, Pistolero playtest repairs): never offered; hidden; registered for save deserialization; AmateurRetirement removes attributable grants on load",
+      "surface": "none; retired legacy identity (hidden), registered only so older saves deserialize",
+      "currentArt": "internal",
+      "concept": "internal",
+      "disposition": "hidden-internal",
+      "reason": "Retired Amateur Gunslinger route: no player-selectable or visible fact; the icon binding was retired with it.",
       "technicalEvidence": "docs/missions/DUAL-PISTOLS-ICON-HANDOFF.md"
     },
     {
@@ -13496,12 +13472,12 @@
       "type": "BlueprintFeature",
       "name": "Keep Amateur Gunslinger",
       "module": "GritFeats",
-      "publication": "Dual-pistols mission (PR #267); late registration; native qualification pending",
-      "surface": "Amateur Gunslinger Trade choice / character-sheet feat",
-      "currentArt": "dual-pistols-owner-pack-r1",
-      "concept": "amateur-gunslinger",
-      "disposition": "original-required",
-      "reason": "Keep Amateur Gunslinger trade option.",
+      "publication": "Retired 2026-12-09 (owner decision, Pistolero playtest repairs): never offered; hidden; registered for save deserialization; AmateurRetirement removes attributable grants on load",
+      "surface": "none; retired legacy identity (hidden), registered only so older saves deserialize",
+      "currentArt": "internal",
+      "concept": "internal",
+      "disposition": "hidden-internal",
+      "reason": "Retired Amateur Gunslinger route: no player-selectable or visible fact; the icon binding was retired with it.",
       "technicalEvidence": "docs/missions/DUAL-PISTOLS-ICON-HANDOFF.md"
     },
     {
@@ -13524,12 +13500,12 @@
       "type": "BlueprintFeatureSelection",
       "name": "Amateur Gunslinger Trade",
       "module": "GritFeats",
-      "publication": "Dual-pistols mission (PR #267); late registration; native qualification pending",
-      "surface": "level-up Amateur Gunslinger Trade selection",
-      "currentArt": "dual-pistols-owner-pack-r1",
-      "concept": "extra-grit",
-      "disposition": "original-required",
-      "reason": "Amateur Gunslinger Trade parent selection.",
+      "publication": "Retired 2026-12-09 (owner decision, Pistolero playtest repairs): never offered; hidden; registered for save deserialization; AmateurRetirement removes attributable grants on load",
+      "surface": "none; retired legacy identity (hidden), registered only so older saves deserialize",
+      "currentArt": "internal",
+      "concept": "internal",
+      "disposition": "hidden-internal",
+      "reason": "Retired Amateur Gunslinger route: no player-selectable or visible fact; the icon binding was retired with it.",
       "technicalEvidence": "docs/missions/DUAL-PISTOLS-ICON-HANDOFF.md"
     },
     {
@@ -13538,12 +13514,12 @@
       "type": "BlueprintFeature",
       "name": "Trade for Extra Grit",
       "module": "GritFeats",
-      "publication": "Dual-pistols mission (PR #267); late registration; native qualification pending",
-      "surface": "Amateur Gunslinger Trade choice / character-sheet feat",
-      "currentArt": "dual-pistols-owner-pack-r1",
-      "concept": "extra-grit",
-      "disposition": "original-required",
-      "reason": "Exchange-for-Extra-Grit trade option.",
+      "publication": "Retired 2026-12-09 (owner decision, Pistolero playtest repairs): never offered; hidden; registered for save deserialization; AmateurRetirement removes attributable grants on load",
+      "surface": "none; retired legacy identity (hidden), registered only so older saves deserialize",
+      "currentArt": "internal",
+      "concept": "internal",
+      "disposition": "hidden-internal",
+      "reason": "Retired Amateur Gunslinger route: no player-selectable or visible fact; the icon binding was retired with it.",
       "technicalEvidence": "docs/missions/DUAL-PISTOLS-ICON-HANDOFF.md"
     },
     {
@@ -14214,17 +14190,16 @@
       "turn-undead-feat",
       "gun-twirling",
       "quick-draw",
-      "amateur-gunslinger",
       "extra-grit",
       "use-off-hand-pistol"
     ],
-    "additionalEmblemConsumerCount": 21,
+    "additionalEmblemConsumerCount": 17,
     "crocodilianStatus": "Exact e3aeae63 hidden and 155ada89 publication PASS: nine exact live bindings, native action/status/trait UI and all twenty public roots; HumanReview NOT_PERFORMED_NONBLOCKING",
     "technicalEvidence": "reports/icon-overhaul/PAINTED-INTEGRATION-QUALIFICATION.json",
     "technicalStatus": "qualified-paired-census-and-working-save-smoke",
     "magicCircleStatus": "follow-up candidate; native verification pending; archived PR19 evidence applies only to its exact prior artifact",
     "turnUndeadStatus": "OwnedIconAssignments.ApplyTurnUndead defines the exact late sprite bindings. Native 062054Z and 061302Z show feat selection, the learned feat, the cleric palette and CotW submenu, the pinned action, tooltip and empty-resource state. Captures cover those surfaces. Other routes follow the shared binding evidence. Owner aesthetic approval remains pending (HumanReview NOT_PERFORMED_NONBLOCKING).",
-    "dualPistolsStatus": "OwnedIconAssignments.ApplyLate binds the ten exact consumers after GritFeatsModule, QuickDrawModule and DualPistolSelection register them. Native s4o (40c656a76, UMM 0.33.0): installed bytes equal the final exports; all ten consumers carry their sprites; feat list, trade choices, palette (toggle off/on, Feint), toggle tooltip and Feinted effect rendered with and without Proper Flanking 2. Owner approved the five exact exports 2026-12-08 (docs/evidence/dual-pistols/ICON-OWNER-APPROVAL.md)."
+    "dualPistolsStatus": "OwnedIconAssignments.ApplyLate binds the six current exact consumers (the four Amateur Gunslinger consumers were retired 2026-12-09) after GritFeatsModule, QuickDrawModule and DualPistolSelection register them. Native s4o (40c656a76, UMM 0.33.0): installed bytes equal the final exports; all ten consumers carry their sprites; feat list, trade choices, palette (toggle off/on, Feint), toggle tooltip and Feinted effect rendered with and without Proper Flanking 2. Owner approved the five exact exports 2026-12-08 (docs/evidence/dual-pistols/ICON-OWNER-APPROVAL.md)."
   },
   "sprint25ExtensionAuthorization": "Current Sprint25 append: 21 identities after the preserved v0.0.157 prefix, pinned exactly by validate_expanded_summoning_sprint25158.py: one Brachiosaurus unit, three SNA VII-IX roots, nine private carriers and eight deterministic caller adapters. No Brachiosaurus Monster rows or template children. Product-native e8b00499 proved Elephant's missing high-rank Skill Focus completion (18 instead of21 Perception at11 ranks), justifying only the hidden chassis bd380912f7c74843966c363ab281c0c2 after the previously justified trample. Standard native modifier lifetime; no fake ranks, global feat change or independent icon. Elephant unit/type/weapons/eight roots and all accepted image bytes/assignments remain unchanged. Brachiosaurus's supplied original and128px export remain delegated to the expanded-summoning manifest; tramples retain native Overrun semantic reuse. Brachiosaurus stays suppressed until complete functional/public qualification. Prior ten/twenty-identity and reserved-chassis statements are dated registration history, not the current append authority. HumanReview remains NOT_PERFORMED_NONBLOCKING.",
   "sprint26ExtensionAuthorization": "Owner-authorized Sprint26 appends45 identities after the exact6916-entry released prefix: two units, six roots, nineteen private carriers (including its private jaw-origin projectile) and eighteen deterministic caller adapters. No prior identity, approved image or assignment changes. Two original medallions use the delegated summon pipeline; Leap owns an original emblem; Gorgon petrification/trample retain inspected native effect art. HumanReview NOT_PERFORMED_NONBLOCKING; native qualification pending.",

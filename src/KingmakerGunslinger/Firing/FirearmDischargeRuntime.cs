@@ -34,6 +34,8 @@ namespace KingmakerGunslinger.Firing
                 return;
             }
 
+            if (DeniedUse(attackRoll)) return;
+
             if (Deeds.DeadShotRuntime.ShouldBypassDischarge(attackRoll) ||
                 Scatter.ScatterVolleyRuntime.ShouldBypassOrdinaryDischarge(attackRoll))
             {
@@ -140,6 +142,30 @@ namespace KingmakerGunslinger.Firing
                     exception,
                     recognizedFirearm);
                 LogFault(exception, recognizedFirearm);
+            }
+        }
+
+        /// <summary>
+        /// Backstop for the player firearm use rule: a shot by a character without the grit class feature that reached
+        /// the attack roll by any route misses without consuming a round. The order routes refuse it earlier.
+        /// </summary>
+        private static bool DeniedUse(RuleAttackRoll attackRoll)
+        {
+            try
+            {
+                if (FirearmUseEligibility.MayFire(attackRoll.Initiator) ||
+                    !FirearmMarkerLookup.ReadFromRuleEvent(attackRoll).IsExactFirearm) return false;
+                ForceMiss(attackRoll);
+                FirearmUseEligibility.Refused(attackRoll.Initiator, "discharge-backstop",
+                    FirearmUsePolicy.DeniedMessage(attackRoll.Initiator == null ? null : attackRoll.Initiator.CharacterName,
+                        null), false);
+                return true;
+            }
+            catch (Exception exception)
+            {
+                // Not yet established as a refused firearm shot: the ordinary discharge enforcement continues.
+                LogFault(exception, false);
+                return false;
             }
         }
 

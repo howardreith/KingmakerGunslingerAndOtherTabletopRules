@@ -2333,13 +2333,22 @@ namespace KingmakerGunslinger.DomainTests
             Case("dual-pistols.quick-draw-draw-free-stow-not", QuickDrawDrawIsFreeStowIsNot),
             Case("dual-pistols.quick-draw-cycle", QuickDrawCycleNeedsGunTwirlingForFreeHolster),
             Case("dual-pistols.quick-draw-sheathing-provokes", QuickDrawSheathingProvokes),
-            Case("dual-pistols.grit-amateur-pool", GritFeatAmateurPool),
+            Case("dual-pistols.grit-pool-maximum", GritFeatPoolMaximum),
             Case("dual-pistols.grit-extra-grit-repeat", GritFeatExtraGritRepeat),
             Case("dual-pistols.grit-gun-twirling-passive", GritFeatGunTwirlingPassive),
             Case("dual-pistols.grit-feint-difficulty", GritFeatFeintDifficulty),
             Case("dual-pistols.grit-strict-feint", GritFeatStrictFeintBenefit),
             Case("dual-pistols.grit-feint-eligibility", GritFeatFeintEligibility),
-            Case("dual-pistols.grit-amateur-trade", GritFeatAmateurTrade),
+            Case("pistolero-repairs.amateur-retirement", GritFeatAmateurRetirement),
+            Case("pistolero-repairs.firearm-use-requires-class-grit", FirearmUseRequiresClassGrit),
+            Case("pistolero-repairs.up-close-player-text", UpCloseAndDeadlyPlayerText),
+            Case("pistolero-repairs.up-close-combat-log", UpCloseAndDeadlyCombatLogLines),
+            Case("pistolero-repairs.killing-blow-spans-shot", KillingBlowSpansTheShot),
+            Case("pistolero-repairs.dual-reload-target", DualReloadTargetHonorsChoiceAndAutomaticNeed),
+            Case("pistolero-repairs.one-handed-off-hand-offset", OneHandedFirearmOffHandOffset),
+            Case("pistolero-repairs.firearm-shot-restricted-per-shot", FirearmShotIsRestrictedPerShot),
+            Case("pistolero-repairs.combat-log-display-names", CombatLogLinesCarryDisplayNames),
+            Case("pistolero-repairs.off-hand-pistol-attack-style", OffHandPistolUsesExtendedHandClips),
             Case("dual-pistols.grit-extra-grit-ranks", GritFeatExtraGritRanks),
             Case("dual-pistols.grit-publication-follows-module", GritFeatPublicationFollowsModule),
             Case("dual-pistols.grit-per-performer-feint", GritFeatPerPerformerFeint),
@@ -3820,11 +3829,10 @@ namespace KingmakerGunslinger.DomainTests
                 "Null firearm state qualities must fail closed.");
             string quickClear = ThirdPlaytestSource(
                 "src/KingmakerGunslinger/Deeds/QuickClearAbilityLogic.cs");
-            // Dual pistols: the guidance names the Broken-by-misfire requirement and the two-pistol selection.
-            Assertions.True(quickClear.Contains("must be Broken by a misfire") && quickClear.Contains("Off-Hand Pistol selects") &&
-                quickClear.Contains("at least 1 Grit") &&
-                quickClear.Contains("Wrecked firearms require Repair Firearm"),
-                "Quick Clear unavailable guidance is not player-readable.");
+            // Pistolero playtest repairs: the owner's exact short banner replaces the long guidance.
+            Assertions.True(quickClear.Contains("return \"The firearm to clear must be broken.\";") &&
+                !quickClear.Contains("must be Broken by a misfire"),
+                "Quick Clear unavailable guidance is not the owner's short banner.");
             string combatLog = ThirdPlaytestSource(
                 "src/KingmakerGunslinger/Firearms/FirearmConditionCombatLog.cs");
             string degradationFeedback = ThirdPlaytestSource(

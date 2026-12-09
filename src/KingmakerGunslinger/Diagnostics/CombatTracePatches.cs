@@ -168,6 +168,7 @@ namespace KingmakerGunslinger.Diagnostics
             BodyguardRuntime.ObserveNativeDelivery(attack == null ? null :
                 attack.AttackRoll, __instance == null ? null :
                 __instance.Target, "weapon-resolve-prefix");
+            FirearmGritRecoveryRuntime.BeforeWeaponResolve(__instance);
         }
 
         private static void Postfix(
@@ -178,6 +179,18 @@ namespace KingmakerGunslinger.Diagnostics
             BodyguardRuntime.ObserveNativeDelivery(attack == null ? null :
                 attack.AttackRoll, __instance == null ? null :
                 __instance.Target, "weapon-resolve-postfix");
+            try
+            {
+                // An armed Up Close and Deadly is dealt after the shot's weapon damage, before the killing blow is judged.
+                Archetypes.UpCloseAndDeadlyDelivery.AfterResolve(__instance);
+            }
+            catch (Exception exception)
+            {
+                Bootstrap.ModContext context;
+                if (Bootstrap.ModContext.TryGet(out context))
+                    context.Logger.Failure("up-close-and-deadly", "delivery.failed",
+                        "Up Close and Deadly failed closed when its shot resolved.", exception);
+            }
             FirearmGritRecoveryRuntime.AfterWeaponResolve(__instance);
         }
     }

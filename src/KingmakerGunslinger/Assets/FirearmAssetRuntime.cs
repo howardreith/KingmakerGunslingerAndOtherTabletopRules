@@ -461,6 +461,28 @@ namespace KingmakerGunslinger.Assets
                             material.shader.name != "Standard")))
                         failure = "non-opaque-standard-shader";
                 }
+                if (failure == null && !requiresTwoHandRig)
+                {
+                    // Pistolero playtest repairs (Sprint 3): the native hand attach (UnitViewHandSlotData.AttachModel)
+                    // parents a held weapon to R_WeaponBone or L_WeaponBone at identity and then applies the prefab's own
+                    // EquipmentOffsets for that hand (m_MainHand / m_OffHand; Offsets.Apply sets localRotation =
+                    // Euler(Rotation)). The one-handed firearm meshes are calibrated on the main-hand bone, so without
+                    // an off-hand offset the off-hand barrel points back past the hip (native survey 20261209T031701Z:
+                    // barrel forward dot -0.9 off hand, +0.9 main hand). The left weapon bone is the main-hand bone
+                    // rolled half a turn, as native one-handed weapons' own m_OffHand rotations show.
+                    offsets = prefab.GetComponent<EquipmentOffsets>();
+                    if (offsets == null) offsets = prefab.AddComponent<EquipmentOffsets>();
+                    offsets.m_MainHand = new EquipmentOffsets.Offsets { Position = Vector3.zero, Rotation = Vector3.zero };
+                    offsets.m_OffHand = new EquipmentOffsets.Offsets
+                    {
+                        Position = Vector3.zero,
+                        Rotation = FirearmPresentationProfile.OneHandedOffHandEuler
+                    };
+                    // GetOffsets indexes m_SlotOffsets for stored slots and IkRaceOffsetApply counts raceOffset: neither
+                    // may be null. An empty slot table leaves stored placements exactly as before.
+                    offsets.m_SlotOffsets = new EquipmentOffsets.Offsets[0];
+                    if (offsets.raceOffset == null) offsets.raceOffset = new List<EquipmentOffsets.RaceOffset>();
+                }
                 if (failure == null && requiresTwoHandRig)
                 {
                     offsets = prefab.GetComponent<EquipmentOffsets>();
@@ -483,7 +505,7 @@ namespace KingmakerGunslinger.Assets
                 muzzle == null ? (Vector3?)null : muzzle.localPosition,
                 support == null ? null : (Vector3?)support.localPosition,
                 butt == null ? null : (Vector3?)butt.localPosition,
-                offsets != null && ReferenceEquals(offsets.IkTargetLeftHand, support),
+                requiresTwoHandRig && offsets != null && ReferenceEquals(offsets.IkTargetLeftHand, support),
                 failure);
             return capability.IsValidated;
         }

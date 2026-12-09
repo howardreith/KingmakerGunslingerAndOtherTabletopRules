@@ -36,7 +36,8 @@ namespace KingmakerGunslinger.Actions
             "While you hold two pistols, choose which one your explicit firearm actions use. When active, Reload Firearm, " +
             "Quick Clear, Repair Firearm, Lightning Reload and firearm deeds that make one shot act on the pistol in your " +
             "off hand. When inactive they act on the pistol in your main hand (reloading, clearing and repairing use the " +
-            "off-hand pistol when only it needs it). Attacks still use both pistols. This choice costs no action.";
+            "off-hand pistol when only it needs it). Attacks still use both pistols. During an attack, automatic " +
+            "reloading uses whichever pistol needs a legal reload for its next shot. This choice costs no action.";
         private const string IconDonorGuid = "ac8aaf29054f5b74eb18f2af950e752d"; // native Two-Weapon Fighting
 
         private static readonly object Gate = new object();

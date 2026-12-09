@@ -528,6 +528,7 @@
     <Compile Include="Archetypes\MysteriousStrangerPolicy.cs" />
     <Compile Include="Archetypes\SteadyAimMechanics.cs" />
     <Compile Include="Archetypes\UpCloseAndDeadlyMechanics.cs" />
+    <Compile Include="Archetypes\UpCloseAndDeadlyDelivery.cs" />
     <Compile Include="Archetypes\UpCloseAndDeadlyDeliveryRecords.cs" />
     <Compile Include="Archetypes\TwinShotKnockdownMechanics.cs" />
     <Compile Include="Blueprints\MysteriousStrangerBlueprints.cs" />
@@ -730,6 +731,7 @@
     <Compile Include="Assets\FirearmProjectileVisualPatch.cs" />
     <Compile Include="Assets\FirearmMuzzleDischargeCue.cs" />
     <Compile Include="Assets\DualPistolAnimationStylePatch.cs" />
+    <Compile Include="Assets\PistolAttackStylePolicy.cs" />
     <Compile Include="Assets\FirearmHiddenHolsterPatch.cs" />
     <Compile Include="Assets\FirearmPresentationProfile.cs" />
     <Compile Include="Actions\FirearmActionDecision.cs" />
@@ -1146,6 +1148,13 @@
     <Compile Include="Firing\FirearmDischargeResult.cs" />
     <Compile Include="Firing\FirearmDischargeRuntime.cs" />
     <Compile Include="Firing\EmptyFirearmAttackPolicy.cs" />
+    <Compile Include="Firing\FirearmShotWithholding.cs" />
+    <Compile Include="Firing\AutomaticAttackPolicy.cs" />
+    <Compile Include="Firing\AutomaticAttackAvailability.cs" />
+    <Compile Include="Firing\FirearmUsePolicy.cs" />
+    <Compile Include="Firing\FirearmUseEligibility.cs" />
+    <Compile Include="Reloading\DualReloadTargetPolicy.cs" />
+    <Compile Include="Reloading\AutomaticReloadScope.cs" />
     <Compile Include="Firing\BrokenSequenceInterruptionPolicy.cs" />
     <Compile Include="Firing\BrokenSequenceSuppressionRuntime.cs" />
     <Compile Include="Firing\FirearmAttackOrderLedger.cs" />
@@ -1325,6 +1334,7 @@
     <Compile Include="Reloading\FirearmReloadPlanner.cs" />
     <Compile Include="Reloading\FastMusketRuntime.cs" />
     <Compile Include="Rules\UpCloseAndDeadlyPolicy.cs" />
+    <Compile Include="Rules\UpCloseAndDeadlyPresentation.cs" />
     <Compile Include="Rules\TwinShotKnockdownPolicy.cs" />
     <Compile Include="Reloading\FullAttackAutoReloadPolicy.cs" />
     <Compile Include="Reloading\FirearmReloadHandPolicy.cs" />
@@ -1350,6 +1360,7 @@
     <Compile Include="GritFeats\GunTwirlingFeint.cs" />
     <Compile Include="GritFeats\GunTwirlingFeintActionPatches.cs" />
     <Compile Include="GritFeats\GritFeatsModule.cs" />
+    <Compile Include="GritFeats\AmateurRetirement.cs" />
     <Compile Include="Reloading\RapidReloadRuntime.cs" />
     <Compile Include="Reloading\RapidReloadPrerequisiteRules.cs" />
     <Compile Include="Reloading\ReloadAbilityPresentationPatches.cs" />

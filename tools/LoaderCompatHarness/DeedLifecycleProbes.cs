@@ -273,8 +273,8 @@ namespace KmgLoaderCompatHarness
                     row["criticalModifier"] = source.CriticalModifier.HasValue ? (JToken)source.CriticalModifier.Value : JValue.CreateNull();
                     row["rolled"] = values[0].RolledValue;
                     row["final"] = values[0].FinalValue;
-                    row["deedShape"] = evt.AttackRoll == null && evt.DisablePrecisionDamage && values.Count == 1 &&
-                        ((packet == "physical" && source.Dice.Dice == DiceType.D6) || (packet == "direct" && source.Dice.Rolls == 0));
+                    row["deedShape"] = evt.AttackRoll == null && (evt.DisablePrecisionDamage || evt.Reason != null) && values.Count == 1 &&
+                        ((packet == "physical" && source.Dice.Dice == DiceType.D6) || (packet == "direct" && (source.Dice.Rolls == 0 || source.Dice.Dice == DiceType.D6)));
                 }
                 else row["deedShape"] = false;
                 Damage.Add(row);
@@ -376,6 +376,19 @@ namespace KmgLoaderCompatHarness
                     case "dualPistolDefects7": routine = DualPistolDefects7(); break;
                     case "dualPistolDefects8": routine = DualPistolDefects8(); break;
                     case "dualPistolDefects9": routine = DualPistolDefects9(); break;
+                    case "pistoleroLegacySetupAmateur": routine = PistoleroLegacySetup("amateur-only"); break;
+                    case "pistoleroLegacySetupKeep": routine = PistoleroLegacySetup("keep"); break;
+                    case "pistoleroLegacySetupTrade": routine = PistoleroLegacySetup("trade"); break;
+                    case "pistoleroLegacySetupStrangerKeep": routine = PistoleroLegacySetup("stranger-keep"); break;
+                    case "pistoleroLegacyCheck": routine = PistoleroLegacyCheck(); break;
+                    case "pistoleroLegacyRespec": routine = PistoleroLegacyRespec(); break;
+                    case "pistoleroFiringGate": routine = PistoleroFiringGate(); break;
+                    case "pistoleroNewCharacter": routine = PistoleroNewCharacter(); break;
+                    case "pistoleroUpCloseLethal": routine = PistoleroUpCloseLethal(); break;
+                    case "pistoleroPoseSurvey": routine = PistoleroPoseSurvey(); break;
+                    case "pistoleroFiringPose": routine = PistoleroFiringPose(); break;
+                    case "pistoleroControllerRoutes": routine = PistoleroControllerRoutes(); break;
+                    case "pistoleroReloadMatrix": routine = PistoleroReloadMatrix(); break;
                     case "dualPistolMusketSwitch": routine = DualPistolMusketSwitch(); break;
                     case "dualPistolDeadShotTurnBased": routine = DualPistolDeadShotTurnBased(); break;
                     case "dualPistolHolsterReplaced": routine = DualPistolHolsterReplaced(); break;

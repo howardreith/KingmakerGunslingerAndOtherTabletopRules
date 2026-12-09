@@ -1,0 +1,45 @@
+{
+  "name": "pistolero-up-close-lethal",
+  "description": "Pistolero repairs, Sprint 2: Up Close and Deadly delivered when its shot resolves and the shot's killing blow judged once. Level-5 Pistolero, levelled hostiles: weapon damage kills (armed), the deed packet crosses (induced: the target left at 1 hit point after the weapon packet), a graze kills (repeated until an odd deed roll), an unarmed kill, a survivor, helpless and below-threshold kills, a full-pool kill, a sneak-attack hit, a critical kill and a real off-hand dual-pistol kill. Each case records identities, levels, pre-shot hit points and eligibility, the firing item and hand, every packet on the target in order with hit points, the product's delivery and grit lines and grit before arming, after the charge and after an award.",
+  "ownerMods": [],
+  "fixtureSaves": [
+    "KMCS_AFTER_NORMAL_012_MODONLY.zks"
+  ],
+  "launches": [
+    {
+      "label": "up-close-lethal",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]"
+        ]
+      },
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "pistolero-up-close-lethal",
+            "match": "pistoleroUpCloseLethal",
+            "invariants": {
+              "ability": "0fb1ef47da6040088db3946815419723",
+              "buff": "b881cfed156749dca0c7db968f626656",
+              "archetype": "32a41699a7bf42dbbe7ae755d68d73cb",
+              "class": "abca4797366d4df0831a418eee39069a",
+              "grit": "9876b3e744dd422b9c259d19861ad222",
+              "crossbow": "19a5092244dcf99478dcd73c974828b1"
+            },
+            "timeoutSeconds": 600,
+            "continueOnFailure": true
+          }
+        ]
+      }
+    }
+  ]
+}

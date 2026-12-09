@@ -5,10 +5,8 @@ namespace KingmakerGunslinger.DomainTests
 {
     internal static partial class Program
     {
-        private static void GritFeatAmateurPool()
+        private static void GritFeatPoolMaximum()
         {
-            Assertions.Equal(1, GritFeatPolicy.AmateurStartingGrit(0), "Amateur Gunslinger starts each day with 1 grit.");
-            Assertions.Equal(3, GritFeatPolicy.AmateurStartingGrit(1), "Extra Grit adds 2 starting grit.");
             Assertions.Equal(1, GritFeatPolicy.Maximum(-1, 0), "The cap is the Wisdom modifier, minimum 1.");
             Assertions.Equal(4, GritFeatPolicy.Maximum(4, 0), "The cap follows the Wisdom modifier.");
             Assertions.Equal(8, GritFeatPolicy.Maximum(4, 2), "Each Extra Grit adds 2 to the cap.");
@@ -70,31 +68,46 @@ namespace KingmakerGunslinger.DomainTests
                 "See Invisibility or True Seeing sees an invisible performer.");
         }
 
-        private static void GritFeatAmateurTrade()
+        private static void GritFeatAmateurRetirement()
         {
-            var kept = GritFeatPolicy.AmateurTrade(false, 1, false);
-            Assertions.True(kept.KeepsAmateur && kept.KeepsChosenDeed && kept.ExtraGritRanks == 1,
-                "Keeping Amateur Gunslinger changes nothing, even for a deed only Amateur grants.");
-            var traded = GritFeatPolicy.AmateurTrade(true, 0, false);
-            Assertions.True(!traded.KeepsAmateur && !traded.KeepsChosenDeed && traded.ExtraGritRanks == 1,
-                "Trading surrenders Amateur Gunslinger and an Amateur-only deed (Mysterious Stranger Quick Clear) for one Extra Grit.");
-            var shared = GritFeatPolicy.AmateurTrade(true, 0, true);
-            Assertions.True(!shared.KeepsAmateur && shared.KeepsChosenDeed,
-                "A deed the class also grants stays when Amateur Gunslinger is traded.");
-            Assertions.Equal(2, GritFeatPolicy.AmateurTrade(true, 1, true).ExtraGritRanks,
-                "Extra Grit taken as an Amateur stays; the trade adds one more rank.");
-            Assertions.True(GritFeatPolicy.AmateurDeedHasAnotherSource(true, false),
-                "A later grant that overwrote the deed's source is another source.");
-            Assertions.True(GritFeatPolicy.AmateurDeedHasAnotherSource(false, true),
-                "An owned class level's progression entry is another source.");
-            Assertions.False(GritFeatPolicy.AmateurDeedHasAnotherSource(false, false), "Amateur alone.");
+            Assertions.True(GritFeatPolicy.RetireAmateurDeed(false, false),
+                "A deed Amateur Gunslinger alone granted is removed with it.");
+            Assertions.False(GritFeatPolicy.RetireAmateurDeed(true, false),
+                "A later grant that overwrote the deed's recorded source keeps the deed.");
+            Assertions.False(GritFeatPolicy.RetireAmateurDeed(false, true),
+                "A deed an owned class level's progression grants (kept deed overlapping the class) stays.");
+            Assertions.True(GritFeatPolicy.RetireGritPool(false, true),
+                "An Amateur-only character's leftover grit pool is removed.");
+            Assertions.False(GritFeatPolicy.RetireGritPool(true, true), "The class grit feature's pool is never touched.");
+            Assertions.False(GritFeatPolicy.RetireGritPool(false, false), "Nothing to remove without a pool.");
+        }
+
+        private static void FirearmUseRequiresClassGrit()
+        {
+            Assertions.False(KingmakerGunslinger.Firing.FirearmUsePolicy.MayFire(true, false),
+                "A party character without the grit class feature cannot fire, whatever its proficiency.");
+            Assertions.True(KingmakerGunslinger.Firing.FirearmUsePolicy.MayFire(true, true),
+                "Owning the grit class feature permits firing (also at zero grit points).");
+            Assertions.True(KingmakerGunslinger.Firing.FirearmUsePolicy.MayFire(false, false),
+                "Characters outside the party are not restricted.");
+            Assertions.Equal(KingmakerGunslinger.Firing.EmptyFirearmCommandDisposition.RejectNoClassGrit,
+                KingmakerGunslinger.Firing.EmptyFirearmAttackPolicy.EvaluateUse(true, false, false),
+                "An order with nothing but a shot the character may not fire is refused before any reload is queued.");
+            Assertions.Equal(KingmakerGunslinger.Firing.EmptyFirearmCommandDisposition.Allow,
+                KingmakerGunslinger.Firing.EmptyFirearmAttackPolicy.EvaluateUse(false, false, false),
+                "Without a held firearm the rule does not apply (other weapons attack normally).");
+            Assertions.Equal("Valerie cannot fire Pistol: firing a firearm requires the grit class feature (a Gunslinger level).",
+                KingmakerGunslinger.Firing.FirearmUsePolicy.DeniedMessage("Valerie", "Pistol"), "The player-facing reason.");
+            Assertions.True(KingmakerGunslinger.Firing.FirearmUsePolicy.ShouldWarn(10d, null), "The first refusal warns.");
+            Assertions.False(KingmakerGunslinger.Firing.FirearmUsePolicy.ShouldWarn(11d, 10d),
+                "Automatic retries within the interval do not repeat the warning.");
+            Assertions.True(KingmakerGunslinger.Firing.FirearmUsePolicy.ShouldWarn(13d, 10d), "A later refusal warns again.");
         }
 
         private static void GritFeatExtraGritRanks()
         {
             Assertions.True(GritFeatPolicy.MayTakeExtraGrit(true, 10, true), "No ten-rank cap: an eleventh Extra Grit.");
             Assertions.True(GritFeatPolicy.MayTakeExtraGrit(true, 17, true), "A level-20 gunslinger's later ranks.");
-            Assertions.Equal(11, GritFeatPolicy.AmateurTrade(true, 10, true).ExtraGritRanks, "The trade adds past ten.");
             Assertions.True(GritFeatPolicy.ExtraGritRankCeiling >= 30,
                 "The engine rank ceiling exceeds every feat choice a level-20 character makes.");
             Assertions.Equal(GritFeatPolicy.Maximum(4, 0) + 22, GritFeatPolicy.Maximum(4, 11), "Every rank adds 2 grit.");
@@ -107,13 +120,9 @@ namespace KingmakerGunslinger.DomainTests
                 var configuration = new KingmakerGunslinger.FeatureModules.FeatureModuleConfiguration(gunslinger, true, true,
                     true, true, true, true, true, true, true, true, true, true);
                 var plan = new KingmakerGunslinger.FeatureModules.FeatureModulePublicationPlan(configuration);
-                var decision = GritFeatPolicy.Publication(plan.GunslingerClass, plan.GunslingerFeats);
-                Assertions.Equal(gunslinger, decision.OfferFeats, "The new feats follow the Gunslinger feat publication.");
-                Assertions.Equal(gunslinger, decision.OfferTradeAtGunslingerLevelOne,
-                    "The Gunslinger first-level trade follows the module policy.");
+                var decision = GritFeatPolicy.Publication(plan.GunslingerFeats);
+                Assertions.Equal(gunslinger, decision.OfferFeats, "The grit feats follow the Gunslinger feat publication.");
             }
-            Assertions.False(GritFeatPolicy.Publication(false, true).OfferTradeAtGunslingerLevelOne,
-                "No progression edit without the class publication.");
         }
 
         private static void GritFeatPerPerformerFeint()

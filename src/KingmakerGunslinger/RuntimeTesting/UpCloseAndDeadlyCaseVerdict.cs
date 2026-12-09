@@ -141,6 +141,10 @@ namespace KingmakerGunslinger.RuntimeTesting
             string observed = "packets=" + packets.ToString(Newtonsoft.Json.Formatting.None);
             if (wanted == "none")
                 return Verdict(packets.Count == 0, DescribeDamage(wanted, dice), observed);
+            if (wanted == "half" && ZeroGraze(observation))
+                // Half of a roll of 1 rounds down to 0: no packet is dealt (native damage keeps a minimum of 1).
+                return Verdict(packets.Count == 0, "no deed packet: the recorded deed roll halves to 0",
+                    observed + ";fullRoll=1");
             var packet = packets.Count == 1 ? packets[0] as JObject : null;
             if (packet == null)
                 return Verdict(false, DescribeDamage(wanted, dice), observed);
@@ -174,8 +178,12 @@ namespace KingmakerGunslinger.RuntimeTesting
                 "=" + total.ToString(CultureInfo.InvariantCulture);
             bool drawsValid = values.Length == dice && values.All(value => value >= 1 && value <= 6);
             int half = total / 2;
-            bool exact = drawsValid && kind == "direct" && rolls == 0 && unmultiplied &&
-                bonus == half && final == half && applied == final;
+            // Pistolero repairs (Sprint 2): the graze packet carries the deed's own dice, pre-rolled to the recorded
+            // draws, and is halved natively (the tooltip shows the roll and "/ 2").
+            bool exact = drawsValid && unmultiplied && kind == "direct" && (half == 0
+                // A roll whose half rounds down to 0 is an explicit zero packet (native halving keeps a minimum of 1).
+                ? rolls == 0 && bonus == 0 && final == 0 && applied == 0
+                : rolls == dice && sides == 6 && bonus == 0 && rolled == total && final == half && applied == final);
             return Verdict(exact, DescribeDamage(wanted, dice) + " (floor of the recorded full roll / 2)", observed);
         }
 
@@ -184,7 +192,7 @@ namespace KingmakerGunslinger.RuntimeTesting
             if (wanted == "none") return "no deed damage event";
             if (wanted == "full")
                 return "one deed packet: " + dice + "d6 physical, no critical multiplier, applied as rolled";
-            return "one deed packet: exactly half of the recorded " + dice + "d6 deed roll rounded down, as a fixed amount, no critical multiplier";
+            return "one deed packet: the recorded " + dice + "d6 deed roll, halved natively and rounded down, no critical multiplier";
         }
 
         private static JObject JudgeCost(JObject expectation, JObject observation)
@@ -212,7 +220,16 @@ namespace KingmakerGunslinger.RuntimeTesting
         /// damage), otherwise before the delivery's observed end; and before
         /// the instance's own deadline. Null when the evidence cannot say.
         /// </summary>
-        private static bool? RemovedDuringDelivery(JObject armed, out string observed)
+        /// <summary>A graze whose recorded single-die roll is 1 (half rounds down to 0).</summary>
+        private static bool ZeroGraze(JObject observation)
+        {
+            var missRoll = observation["missRoll"] as JObject;
+            var drawn = missRoll == null ? null : missRoll["dice"] as JArray;
+            if (drawn == null || drawn.Count == 0 || drawn.Any(token => token.Type != JTokenType.Integer)) return false;
+            return drawn.Sum(token => (int)token) / 2 == 0;
+        }
+
+        private static bool? RemovedDuringDelivery(JObject armed, out string observed, bool noDeedPacket = false)
         {
             int? removal = Int(armed, "removalSequence"), start = Int(armed, "deliveryStartSequence"),
                 end = Int(armed, "deliveryEndSequence"), deed = Int(armed, "deedDamageSequence");
@@ -223,6 +240,8 @@ namespace KingmakerGunslinger.RuntimeTesting
             if (!removal.HasValue) return false;
             if (!start.HasValue || !removedAt.HasValue || !deadline.HasValue) return null;
             int? bound = deed ?? end;
+            // A zero graze deals no packet: removal after the roll and before the deadline is the whole delivery.
+            if (!bound.HasValue && noDeedPacket) return removal.Value > start.Value && removedAt.Value < deadline.Value;
             if (!bound.HasValue) return null;
             return removal.Value > start.Value && removal.Value < bound.Value && removedAt.Value < deadline.Value;
         }
@@ -244,7 +263,8 @@ namespace KingmakerGunslinger.RuntimeTesting
             }
             string observed = "armed instance not observed";
             bool? during = null;
-            if (armed != null) during = RemovedDuringDelivery(armed, out observed);
+            bool zeroGraze = (string)expectation["damage"] == "half" && ZeroGraze(observation);
+            if (armed != null) during = RemovedDuringDelivery(armed, out observed, zeroGraze);
             if (consume)
                 return Verdict(identified == true && during == true,
                     "the exact armed instance removed inside the qualifying delivery, before its own deadline",

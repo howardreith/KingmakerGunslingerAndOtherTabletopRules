@@ -117,6 +117,14 @@ namespace KingmakerGunslinger.Assets
                 Kind == FirearmKind.Blunderbuss || Kind == FirearmKind.Rifle; }
         }
 
+        /// <summary>
+        /// The held off-hand rotation of every one-handed firearm mesh (pistols and revolvers), applied by the native
+        /// EquipmentOffsets m_OffHand: half a turn about the weapon bone's Z axis. Measured natively on the female Human
+        /// and Small (halfling) rigs: the off-hand barrel then points forward like the main-hand barrel and the grip
+        /// stays in the palm. The main hand keeps its calibrated identity frame.
+        /// </summary>
+        internal static readonly Vector3 OneHandedOffHandEuler = new Vector3(0f, 0f, 180f);
+
         internal static FirearmPresentationProfile Require(FirearmKind kind)
         {
             FirearmPresentationProfile result;

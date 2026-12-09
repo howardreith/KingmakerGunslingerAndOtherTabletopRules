@@ -962,11 +962,11 @@ Custom firearm assets, authorized numeric scatter delivery, crafting, magical
 firearms, firearm-using enemies, and dual-wield presentation polish remain
 outside the current qualified build.
 
-## Dual pistols (unreleased branch)
+## Dual pistols
 
 Fighting with an early pistol in each hand, a general Quick Draw that defers to
-Proper Flanking 2 when it is installed, Gun Twirling, Amateur Gunslinger and
-Extra Grit: see [docs/DUAL-PISTOLS.md](docs/DUAL-PISTOLS.md) for build
+Proper Flanking 2 when it is installed, Gun Twirling and Extra Grit; firing
+needs the grit class feature, and Amateur Gunslinger is retired: see [docs/DUAL-PISTOLS.md](docs/DUAL-PISTOLS.md) for build
 requirements and rules, and
 [docs/DUAL-PISTOLS-ACCEPTANCE-LEDGER.md](docs/DUAL-PISTOLS-ACCEPTANCE-LEDGER.md)
 for what has been verified in the game.
