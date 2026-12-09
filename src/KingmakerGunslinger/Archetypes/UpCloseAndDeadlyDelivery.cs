@@ -100,9 +100,10 @@ namespace KingmakerGunslinger.Archetypes
                     UpCloseAndDeadlyDeliveryRecords.RecordMissRoll(attack, owner.Unit == null ? null : owner.Unit.UniqueId, drawn);
                     if (rolled / 2 == 0)
                     {
-                        // Half of a roll of 1 rounds down to 0. Native halving keeps a minimum of 1 (native run
-                        // 20261209T040128Z: roll 1 dealt 1), so this graze is an explicit zero packet.
-                        packet = new DirectDamage(new DiceFormula(0, DiceType.D6), 0);
+                        // Half of a roll of 1 rounds down to 0. Native damage keeps a minimum of 1 for every packet,
+                        // halved or not (native runs 20261209T040128Z and 20261209T065115Z: 1 applied), so a zero graze
+                        // deals no packet; the grit is still spent and the log line shows the roll and its 0 half.
+                        packet = null;
                     }
                     else
                     {
@@ -112,32 +113,37 @@ namespace KingmakerGunslinger.Archetypes
                         packet.PreRolledValue = rolled;
                         packet.Half = true;
                     }
-                    packet.Precision = true;
+                    if (packet != null) packet.Precision = true;
                 }
-                // The packet is itself the deed's precision damage (marked Precision for the tooltip). It must not set
-                // DisablePrecisionDamage: native damage calculation drops precision chunks under that flag, which
-                // removes this packet (native run 20261209T031409Z). It carries no attack roll, so native sneak attack
-                // cannot attach a second precision source to it; the weapon packet keeps its own sneak attack.
-                damage = new RuleDealDamage(attack.Initiator, target, new DamageBundle(packet)) { Modifier = 1f };
-                Fact reason = ReasonFact(owner);
-                if (reason != null) damage.Reason = new RuleReason(reason);
-                Rulebook.Trigger(damage);
+                if (packet == null) damage = null;
+                else
+                {
+                    // The packet is itself the deed's precision damage (marked Precision for the tooltip). It must not set
+                    // DisablePrecisionDamage: native damage calculation drops precision chunks under that flag, which
+                    // removes this packet (native run 20261209T031409Z). It carries no attack roll, so native sneak
+                    // attack cannot attach a second precision source to it; the weapon packet keeps its own sneak attack.
+                    damage = new RuleDealDamage(attack.Initiator, target, new DamageBundle(packet)) { Modifier = 1f };
+                    Fact reason = ReasonFact(owner);
+                    if (reason != null) damage.Reason = new RuleReason(reason);
+                    Rulebook.Trigger(damage);
+                }
             }
             catch
             {
                 owner.Resources.Restore(pending.Grit, UpCloseAndDeadlyPolicy.FixedGritCost);
                 throw;
             }
-            int value = damage.ResultDamage == null ? damage.Damage : damage.ResultDamage.Sum(v => v.ValueWithoutReduction);
-            if (rolled < 0) rolled = damage.ResultDamage == null ? value : damage.ResultDamage.Sum(v => v.RolledValue);
+            int value = damage == null ? 0 : damage.ResultDamage == null ? damage.Damage : damage.ResultDamage.Sum(v => v.ValueWithoutReduction);
+            int applied = damage == null ? 0 : damage.Damage;
+            if (rolled < 0) rolled = damage == null || damage.ResultDamage == null ? value : damage.ResultDamage.Sum(v => v.RolledValue);
             string message = UpCloseAndDeadlyPresentation.DeliveryLine(owner.CharacterName,
                 target == null ? null : target.CharacterName, attack.Weapon == null ? null : attack.Weapon.Name,
-                pending.Hit, pending.Dice, rolled, value, damage.Damage, before, after);
+                pending.Hit, pending.Dice, rolled, value, applied, before, after);
             NativeCombatLog.Publish("up-close-and-deadly", "delivery-log.failed", message,
                 "Up Close and Deadly was delivered, but its combat-log line failed.");
             if (context != null)
                 context.Logger.Info("up-close-and-deadly", "delivery.applied", "hit=" + pending.Hit + ";dice=" + pending.Dice +
-                    ";rolled=" + rolled + ";value=" + value + ";applied=" + damage.Damage + ";gritBefore=" + before +
+                    ";rolled=" + rolled + ";value=" + value + ";applied=" + applied + ";gritBefore=" + before +
                     ";gritAfter=" + after + ";targetHpAfter=" + (target == null ? 0 : target.HPLeft));
         }
 
