@@ -376,6 +376,14 @@ namespace KmgLoaderCompatHarness
                     case "dualPistolDefects7": routine = DualPistolDefects7(); break;
                     case "dualPistolDefects8": routine = DualPistolDefects8(); break;
                     case "dualPistolDefects9": routine = DualPistolDefects9(); break;
+                    case "pistoleroLegacySetupAmateur": routine = PistoleroLegacySetup("amateur-only"); break;
+                    case "pistoleroLegacySetupKeep": routine = PistoleroLegacySetup("keep"); break;
+                    case "pistoleroLegacySetupTrade": routine = PistoleroLegacySetup("trade"); break;
+                    case "pistoleroLegacySetupStrangerKeep": routine = PistoleroLegacySetup("stranger-keep"); break;
+                    case "pistoleroLegacyCheck": routine = PistoleroLegacyCheck(); break;
+                    case "pistoleroLegacyRespec": routine = PistoleroLegacyRespec(); break;
+                    case "pistoleroFiringGate": routine = PistoleroFiringGate(); break;
+                    case "pistoleroNewCharacter": routine = PistoleroNewCharacter(); break;
                     case "dualPistolMusketSwitch": routine = DualPistolMusketSwitch(); break;
                     case "dualPistolDeadShotTurnBased": routine = DualPistolDeadShotTurnBased(); break;
                     case "dualPistolHolsterReplaced": routine = DualPistolHolsterReplaced(); break;
