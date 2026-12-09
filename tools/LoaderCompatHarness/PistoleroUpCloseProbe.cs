@@ -129,6 +129,12 @@ namespace KmgLoaderCompatHarness
             hostile.Descriptor.State.AddCondition(UnitCondition.CantMove);
             hostile.Descriptor.State.Immortality.Release();
             foreach (UnitEntityData unit in new[] { actor, hostile }) unit.IsBrainActive = false;
+            // A legitimate display name that the log's wording rules would refuse as authored text: both the shooter and
+            // the target of the first case are called Trace, and both new lines must still reach the combat log.
+            if (name == "weaponKills") foreach (UnitEntityData unit in new[] { actor, hostile }) unit.Descriptor.CustomName = "Trace";
+            row["names"] = new JObject { ["actor"] = actor.CharacterName, ["target"] = hostile.CharacterName };
+            const string combatLog = "KingmakerGunslinger.Diagnostics.NativeCombatLog";
+            long publishedBefore = Convert.ToInt64(ProductStatic(combatLog, "Published")), faultsBefore = Convert.ToInt64(ProductStatic(combatLog, "Faults"));
             int maxHp = hostile.Descriptor.Stats.HitPoints.ModifiedValue;
             hostile.Descriptor.Stats.HitPoints.AddModifier(hitPoints - maxHp, (GameLogicComponent)null, Kingmaker.Enums.ModifierDescriptor.None);
             if (helpless) hostile.Descriptor.State.AddCondition(UnitCondition.Paralyzed);
@@ -211,6 +217,8 @@ namespace KmgLoaderCompatHarness
                     ["conscious"] = hostile.Descriptor.State.IsConscious };
                 row["gritAfter"] = Grit(actor);
                 row["productLog"] = log.Lines;
+                row["combatLogPublished"] = Convert.ToInt64(ProductStatic(combatLog, "Published")) - publishedBefore;
+                row["combatLogFaults"] = Convert.ToInt64(ProductStatic(combatLog, "Faults")) - faultsBefore;
                 row["combatLogLast"] = Convert.ToString(ProductStatic("KingmakerGunslinger.Diagnostics.NativeCombatLog", "LastMessage"),
                     CultureInfo.InvariantCulture);
                 row["awards"] = log.Lines.Count(l => ((string)l).Contains("[recovery.immediate]") && ((string)l).Contains("callback=KillingBlow"));

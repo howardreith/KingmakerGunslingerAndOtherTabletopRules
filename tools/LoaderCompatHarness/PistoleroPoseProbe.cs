@@ -262,6 +262,17 @@ namespace KmgLoaderCompatHarness
                 _object.transform.LookAt(focus);
             }
 
+            /// <summary>Directly above the actor, looking down, the actor's facing toward the top of the picture.</summary>
+            internal void AimAbove(UnitEntityData actor)
+            {
+                bool small = actor.Descriptor.State.Size <= Kingmaker.Enums.Size.Small;
+                float height = small ? 0.45f : 1.0f, distance = small ? 1.6f : 2.6f;
+                Vector3 forward = Quaternion.Euler(0f, actor.Orientation, 0f) * Vector3.forward;
+                Vector3 focus = actor.Position + Vector3.up * height + forward * 0.3f;
+                _object.transform.position = focus + Vector3.up * distance;
+                _object.transform.rotation = Quaternion.LookRotation(Vector3.down, forward);
+            }
+
             internal void Still(string path)
             {
                 var texture = new RenderTexture(FootageWidth, FootageHeight, 24, RenderTextureFormat.ARGB32);
