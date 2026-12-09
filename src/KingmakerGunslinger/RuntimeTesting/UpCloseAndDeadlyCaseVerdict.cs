@@ -174,8 +174,10 @@ namespace KingmakerGunslinger.RuntimeTesting
                 "=" + total.ToString(CultureInfo.InvariantCulture);
             bool drawsValid = values.Length == dice && values.All(value => value >= 1 && value <= 6);
             int half = total / 2;
-            bool exact = drawsValid && kind == "direct" && rolls == 0 && unmultiplied &&
-                bonus == half && final == half && applied == final;
+            // Pistolero repairs (Sprint 2): the graze packet carries the deed's own dice, pre-rolled to the recorded
+            // draws, and is halved natively (the tooltip shows the roll and "/ 2").
+            bool exact = drawsValid && kind == "direct" && rolls == dice && sides == 6 && unmultiplied &&
+                bonus == 0 && rolled == total && final == half && applied == final;
             return Verdict(exact, DescribeDamage(wanted, dice) + " (floor of the recorded full roll / 2)", observed);
         }
 
@@ -184,7 +186,7 @@ namespace KingmakerGunslinger.RuntimeTesting
             if (wanted == "none") return "no deed damage event";
             if (wanted == "full")
                 return "one deed packet: " + dice + "d6 physical, no critical multiplier, applied as rolled";
-            return "one deed packet: exactly half of the recorded " + dice + "d6 deed roll rounded down, as a fixed amount, no critical multiplier";
+            return "one deed packet: the recorded " + dice + "d6 deed roll, halved natively and rounded down, no critical multiplier";
         }
 
         private static JObject JudgeCost(JObject expectation, JObject observation)

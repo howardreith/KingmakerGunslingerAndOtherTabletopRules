@@ -13,6 +13,8 @@ using Kingmaker.Visual.Animation.Kingmaker.Actions;
 using KingmakerGunslinger.Archetypes;
 using UnityEngine;
 
+using KingmakerGunslinger.Rules;
+
 namespace KingmakerGunslinger.Blueprints
 {
     internal sealed class PistoleroBlueprintSet
@@ -160,7 +162,7 @@ namespace KingmakerGunslinger.Blueprints
                     "Up Close and Deadly Armed"),
                 LocalizationService.Create(
                     "KMG.UpCloseAndDeadly.Armed.Description",
-                    "Your next one-handed direct firearm attack this turn delivers Up Close and Deadly after its result is known."), null);
+                    UpCloseAndDeadlyPresentation.ArmedDescription), null);
             return result;
         }
 
@@ -174,7 +176,7 @@ namespace KingmakerGunslinger.Blueprints
                     "Up Close and Deadly"),
                 LocalizationService.Create(
                     "KMG.UpCloseAndDeadly.Ability.Description",
-                    "As a free action, arm your next one-handed, non-scatter firearm attack this turn. After the result is known, spend exactly 1 grit to deal scaling precision damage on a hit or half of the same roll on a miss. The extra damage is not multiplied on a critical hit, and True Grit cannot reduce its cost."), null);
+                    UpCloseAndDeadlyPresentation.Description), null);
             result.Type = AbilityType.Extraordinary;
             result.Range = AbilityRange.Personal;
             result.CanTargetSelf = true;
@@ -206,8 +208,7 @@ namespace KingmakerGunslinger.Blueprints
         private static BlueprintFeature CreateUpCloseFeature(
             BlueprintAbility ability)
         {
-            BlueprintFeature result = CreateFeature("Up Close and Deadly",
-                "As a free action, arm your next one-handed, non-scatter firearm attack this turn. After the result is known, spend exactly 1 grit to deal scaling precision damage on a hit or half of the same roll on a miss. This cost cannot be reduced by True Grit.");
+            BlueprintFeature result = CreateFeature("Up Close and Deadly", UpCloseAndDeadlyPresentation.Description);
             var add = ScriptableObject.CreateInstance<AddFacts>();
             add.name = "$KMG_UpCloseAndDeadly_Grant";
             add.Facts = new BlueprintUnitFact[] { ability };

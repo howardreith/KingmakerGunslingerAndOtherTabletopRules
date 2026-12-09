@@ -328,6 +328,15 @@ namespace KingmakerGunslinger.RuntimeTesting
         /// same rolls, seeds and order) with every stage measured. Recorded to
         /// attribute the old split; it carries no contract verdict.
         /// </summary>
+        /// <summary>
+        /// Pistolero repairs (Sprint 2): the deed is dealt when its shot resolves. These standalone rolls never launch a
+        /// projectile, so the component fixture resolves them here exactly as the native resolve postfix does.
+        /// </summary>
+        private static void DeliverAsResolved(RuleAttackWithWeapon attack)
+        {
+            Archetypes.UpCloseAndDeadlyDelivery.AfterResolve(new RuleAttackWithWeaponResolve(attack, null));
+        }
+
         private JObject ReplayOriginalPistoleroSequence(UnitEntityData attacker, UnitEntityData target,
             ItemEntityWeapon weapon, PistoleroBlueprintSet pistolero, BlueprintAbilityResource grit,
             MechanicsContext context, IList<string> unreadable)
@@ -335,8 +344,11 @@ namespace KingmakerGunslinger.RuntimeTesting
             var stages = new JObject();
             Func<Buff, RuleAttackWithWeapon, string, JObject> deliver = (marker, attack, source) =>
                 ObserveUpCloseDelivery(attacker, target, grit, marker, attack, source, () =>
+                {
                     marker.CallComponents<IInitiatorRulebookHandler<RuleAttackWithWeapon>>(
-                        handler => handler.OnEventDidTrigger(attack)));
+                        handler => handler.OnEventDidTrigger(attack));
+                    DeliverAsResolved(attack);
+                });
 
             Buff hitMarker = ArmPistoleroMarker(attacker, pistolero, context);
             int hp = target.HPLeft;
@@ -445,6 +457,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                             if (deliverTwice)
                                 marker.CallComponents<IInitiatorRulebookHandler<RuleAttackWithWeapon>>(
                                     handler => handler.OnEventDidTrigger(attack));
+                            DeliverAsResolved(attack);
                         });
                     row["requestedNatural"] = natural;
                     row["targetArmorBonus"] = armorBonus;

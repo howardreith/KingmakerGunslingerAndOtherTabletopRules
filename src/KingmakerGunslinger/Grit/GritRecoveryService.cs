@@ -33,3 +33,20 @@ namespace KingmakerGunslinger.Grit
         }
     }
 }
+
+namespace KingmakerGunslinger.Grit
+{
+    /// <summary>Pure killing-blow boundary for one shot (Pistolero playtest repairs, Sprint 2).</summary>
+    internal static class GritRecoveryPolicy
+    {
+        /// <summary>
+        /// The shot took its target from above 0 hit points to 0 or below, whichever of its packets (the weapon damage,
+        /// an Up Close and Deadly precision hit or graze) crossed. A target already at 0 or below before the shot never
+        /// counts, so a later packet on a downed creature awards nothing.
+        /// </summary>
+        internal static bool ShotCrossedToZero(int hitPointsBeforeShot, int hitPointsAfterShot)
+        {
+            return hitPointsBeforeShot > 0 && hitPointsAfterShot <= 0;
+        }
+    }
+}

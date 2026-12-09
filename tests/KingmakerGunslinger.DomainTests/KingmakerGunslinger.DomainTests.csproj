@@ -124,6 +124,7 @@
     <Compile Include="FavoredClassRangePresentationTests.cs" />
     <Compile Include="GunslingerDeedFixTests.cs" />
     <Compile Include="UpCloseAndDeadlyCaseVerdictTests.cs" />
+    <Compile Include="PistoleroRepairsTests.cs" />
     <Compile Include="HarnessEvidenceTests.cs" />
     <Compile Include="FavoredClassScopeActivityTests.cs" />
     <Compile Include="ElementalMostlyHumanTests.cs" />
@@ -1212,6 +1213,7 @@
     <Compile Include="..\..\src\KingmakerGunslinger\Rules\UpCloseAndDeadlyPolicy.cs">
       <Link>Rules\UpCloseAndDeadlyPolicy.cs</Link>
     </Compile>
+    <Compile Include="..\..\src\KingmakerGunslinger\Rules\UpCloseAndDeadlyPresentation.cs"><Link>Rules\UpCloseAndDeadlyPresentation.cs</Link></Compile>
     <Compile Include="..\..\src\KingmakerGunslinger\Rules\TwinShotKnockdownPolicy.cs">
       <Link>Rules\TwinShotKnockdownPolicy.cs</Link>
     </Compile>

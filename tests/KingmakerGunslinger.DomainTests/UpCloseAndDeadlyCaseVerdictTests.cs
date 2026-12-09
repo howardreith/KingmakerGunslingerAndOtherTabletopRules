@@ -30,12 +30,12 @@ namespace KingmakerGunslinger.DomainTests
             };
         }
 
-        private static JObject HalfPacket(int amount)
+        private static JObject HalfPacket(int amount, int rolled, int dice = 1)
         {
             return new JObject
             {
-                ["kind"] = "direct", ["diceRolls"] = 0, ["diceSides"] = 6, ["bonus"] = amount,
-                ["criticalModifier"] = JValue.CreateNull(), ["rolled"] = 0, ["final"] = amount, ["applied"] = amount
+                ["kind"] = "direct", ["diceRolls"] = dice, ["diceSides"] = 6, ["bonus"] = 0,
+                ["criticalModifier"] = JValue.CreateNull(), ["rolled"] = rolled, ["final"] = amount, ["applied"] = amount
             };
         }
 
@@ -75,7 +75,7 @@ namespace KingmakerGunslinger.DomainTests
         {
             JObject verdict = Judge(Expect("hit", "full", 1, true), Observed(true, false, FullPacket(4), 5, 0, 4, RemovedInDelivery()));
             Assertions.True((bool)verdict["pass"], "A correct ordinary hit must pass: " + verdict);
-            verdict = Judge(Expect("miss", "half", 1, true), Observed(false, false, HalfPacket(2), 5, 0, 4, RemovedInDelivery(), missDice: new[] { 5 }));
+            verdict = Judge(Expect("miss", "half", 1, true), Observed(false, false, HalfPacket(2, 5), 5, 0, 4, RemovedInDelivery(), missDice: new[] { 5 }));
             Assertions.True((bool)verdict["pass"], "A correct miss must pass: " + verdict);
         }
 
@@ -104,25 +104,25 @@ namespace KingmakerGunslinger.DomainTests
 
         internal static void ExactHalfOfTheRecordedRoll()
         {
-            JObject five = Judge(Expect("miss", "half", 1, true), Observed(false, false, HalfPacket(2), 5, 0, 4, RemovedInDelivery(), missDice: new[] { 5 }));
+            JObject five = Judge(Expect("miss", "half", 1, true), Observed(false, false, HalfPacket(2, 5), 5, 0, 4, RemovedInDelivery(), missDice: new[] { 5 }));
             Assertions.True(Pass(five, UpCloseAndDeadlyCaseVerdict.Damage), "Full roll 5, emitted 2 must pass: " + five);
             foreach (int wrong in new[] { 0, 3 })
             {
                 JObject verdict = Judge(Expect("miss", "half", 1, true),
-                    Observed(false, false, HalfPacket(wrong), 5, 0, 4, RemovedInDelivery(), missDice: new[] { 5 }));
+                    Observed(false, false, HalfPacket(wrong, 5), 5, 0, 4, RemovedInDelivery(), missDice: new[] { 5 }));
                 Assertions.True(!Pass(verdict, UpCloseAndDeadlyCaseVerdict.Damage), "Full roll 5, emitted " + wrong + " must fail damage: " + verdict);
                 Assertions.True(Pass(verdict, UpCloseAndDeadlyCaseVerdict.Cost) && Pass(verdict, UpCloseAndDeadlyCaseVerdict.Consumption),
                     "Correct cost and consumption must still pass beside a wrong half: " + verdict);
             }
-            JObject one = Judge(Expect("miss", "half", 1, true), Observed(false, false, HalfPacket(0), 5, 0, 4, RemovedInDelivery(), missDice: new[] { 1 }));
+            JObject one = Judge(Expect("miss", "half", 1, true), Observed(false, false, HalfPacket(0, 1), 5, 0, 4, RemovedInDelivery(), missDice: new[] { 1 }));
             Assertions.True(Pass(one, UpCloseAndDeadlyCaseVerdict.Damage), "Full roll 1, emitted 0 must pass: " + one);
-            JObject missing = Judge(Expect("miss", "half", 1, true), Observed(false, false, HalfPacket(2), 5, 0, 4, RemovedInDelivery()));
+            JObject missing = Judge(Expect("miss", "half", 1, true), Observed(false, false, HalfPacket(2, 5), 5, 0, 4, RemovedInDelivery()));
             Assertions.True(!Pass(missing, UpCloseAndDeadlyCaseVerdict.Damage), "A missing full roll must fail: " + missing);
             JObject unreadable = Judge(Expect("miss", "half", 1, true),
-                new JObject(Observed(false, false, HalfPacket(2), 5, 0, 4, RemovedInDelivery())) { ["missRoll"] = new JObject { ["dice"] = new JArray("five") } });
+                new JObject(Observed(false, false, HalfPacket(2, 5), 5, 0, 4, RemovedInDelivery())) { ["missRoll"] = new JObject { ["dice"] = new JArray("five") } });
             Assertions.True(!Pass(unreadable, UpCloseAndDeadlyCaseVerdict.Damage), "An unreadable full roll must fail: " + unreadable);
             JObject wrongCount = Judge(Expect("miss", "half", 1, true),
-                Observed(false, false, HalfPacket(4), 5, 0, 4, RemovedInDelivery(), missDice: new[] { 4, 4 }));
+                Observed(false, false, HalfPacket(4, 8), 5, 0, 4, RemovedInDelivery(), missDice: new[] { 4, 4 }));
             Assertions.True(!Pass(wrongCount, UpCloseAndDeadlyCaseVerdict.Damage), "A roll with the wrong number of dice must fail: " + wrongCount);
         }
 
@@ -170,7 +170,7 @@ namespace KingmakerGunslinger.DomainTests
 
         internal static void ObservedMissIsNotAHit()
         {
-            JObject verdict = Judge(Expect("hit", "full", 1, true), Observed(false, false, HalfPacket(3), 5, 0, 4, RemovedInDelivery(), missDice: new[] { 6 }));
+            JObject verdict = Judge(Expect("hit", "full", 1, true), Observed(false, false, HalfPacket(3, 6), 5, 0, 4, RemovedInDelivery(), missDice: new[] { 6 }));
             Assertions.True(!Pass(verdict, UpCloseAndDeadlyCaseVerdict.Outcome), "An observed miss must fail a hit outcome.");
             Assertions.True(!Pass(verdict, UpCloseAndDeadlyCaseVerdict.Damage), "A half packet must fail full damage.");
             JObject flagged = Judge(Expect("critical", "full", 1, true),

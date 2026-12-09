@@ -528,6 +528,7 @@
     <Compile Include="Archetypes\MysteriousStrangerPolicy.cs" />
     <Compile Include="Archetypes\SteadyAimMechanics.cs" />
     <Compile Include="Archetypes\UpCloseAndDeadlyMechanics.cs" />
+    <Compile Include="Archetypes\UpCloseAndDeadlyDelivery.cs" />
     <Compile Include="Archetypes\UpCloseAndDeadlyDeliveryRecords.cs" />
     <Compile Include="Archetypes\TwinShotKnockdownMechanics.cs" />
     <Compile Include="Blueprints\MysteriousStrangerBlueprints.cs" />
@@ -1327,6 +1328,7 @@
     <Compile Include="Reloading\FirearmReloadPlanner.cs" />
     <Compile Include="Reloading\FastMusketRuntime.cs" />
     <Compile Include="Rules\UpCloseAndDeadlyPolicy.cs" />
+    <Compile Include="Rules\UpCloseAndDeadlyPresentation.cs" />
     <Compile Include="Rules\TwinShotKnockdownPolicy.cs" />
     <Compile Include="Reloading\FullAttackAutoReloadPolicy.cs" />
     <Compile Include="Reloading\FirearmReloadHandPolicy.cs" />

@@ -103,53 +103,15 @@ namespace KingmakerGunslinger.Archetypes
                     ConsumedAttacks.Add(evt, ConsumedMarker);
                 }
                 Owner.Buffs.RemoveFact(Fact);
-                if (!decision.ApplyDamage) return;
-
-                Owner.Resources.Spend(Grit,
-                    UpCloseAndDeadlyPolicy.FixedGritCost);
-                try
+                if (!decision.ApplyDamage)
                 {
-                    BaseDamage packet;
-                    if (decision.Modifier < 1f)
-                    {
-                        int fullRoll = 0;
-                        var drawn = new int[decision.Dice];
-                        for (int index = 0; index < decision.Dice; index++)
-                        {
-                            drawn[index] = RulebookEvent.Dice.D6;
-                            fullRoll += drawn[index];
-                        }
-                        // Diagnostic only: the dice already drawn, for an
-                        // observer to check the exact half (REP-02).
-                        UpCloseAndDeadlyDeliveryRecords.RecordMissRoll(evt,
-                            Owner.Unit == null ? null : Owner.Unit.UniqueId, drawn);
-                        packet = new DirectDamage(
-                            new DiceFormula(0, DiceType.D6), fullRoll / 2);
-                    }
-                    else
-                    {
-                        packet = new PhysicalDamage(
-                            new DiceFormula(decision.Dice, DiceType.D6),
-                            PhysicalDamageForm.Piercing);
-                    }
-                    var damage = new RuleDealDamage(evt.Initiator, evt.Target,
-                        new DamageBundle(evt.Weapon,
-                            evt.WeaponStats.WeaponSize, packet))
-                    {
-                        Modifier = 1f,
-                        // This isolated packet is itself the deed's precision
-                        // damage; suppress native sneak/precision discovery so
-                        // the independent event cannot add another source.
-                        DisablePrecisionDamage = true
-                    };
-                    Rulebook.Trigger(damage);
+                    ModContext skipped;
+                    if (ModContext.TryGet(out skipped))
+                        skipped.Logger.Info("up-close-and-deadly", "delivery.not-applied", "reason=" + decision.Reason);
+                    return;
                 }
-                catch
-                {
-                    Owner.Resources.Restore(Grit,
-                        UpCloseAndDeadlyPolicy.FixedGritCost);
-                    throw;
-                }
+                // Paid and dealt when the shot resolves, after the weapon damage (UpCloseAndDeadlyDelivery).
+                UpCloseAndDeadlyDelivery.Schedule(evt, Owner, Grit, decision);
             }
             catch (Exception exception)
             {

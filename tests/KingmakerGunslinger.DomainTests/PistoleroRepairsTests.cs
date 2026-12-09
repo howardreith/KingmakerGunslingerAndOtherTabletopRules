@@ -1,0 +1,53 @@
+using KingmakerGunslinger.Grit;
+using KingmakerGunslinger.Rules;
+
+namespace KingmakerGunslinger.DomainTests
+{
+    internal static partial class Program
+    {
+        private static void UpCloseAndDeadlyPlayerText()
+        {
+            Assertions.Equal("As a free action, arm your next shot this turn with a one-handed firearm. A scatter shot cannot deliver " +
+                "this deed. When the shot resolves, spend 1 grit to deal extra precision damage. The extra damage is 1d6 at 1st " +
+                "level, 2d6 at 5th level, 3d6 at 10th level, 4d6 at 15th level, and 5d6 at 20th level. If you miss, you graze " +
+                "the target for half the rolled extra damage. This damage stacks with sneak attack and other precision damage " +
+                "and is never multiplied on a critical hit. The grit cost cannot be reduced.",
+                UpCloseAndDeadlyPresentation.Description, "The owner's player-facing Up Close and Deadly text.");
+            Assertions.True(UpCloseAndDeadlyPresentation.ArmedDescription.Contains("this turn") &&
+                UpCloseAndDeadlyPresentation.ArmedDescription.Contains("when it resolves"),
+                "The armed tooltip names the current-turn window and delivery on resolution.");
+            foreach (int[] row in new[] { new[] { 4, 1 }, new[] { 5, 2 }, new[] { 9, 2 }, new[] { 10, 3 }, new[] { 14, 3 },
+                new[] { 15, 4 }, new[] { 19, 4 }, new[] { 20, 5 } })
+                Assertions.Equal(row[1], UpCloseAndDeadlyPolicy.DiceAtLevel(row[0]), "Dice at Gunslinger level " + row[0] + ".");
+        }
+
+        private static void UpCloseAndDeadlyCombatLogLines()
+        {
+            string hit = UpCloseAndDeadlyPresentation.DeliveryLine("Valerie", "Kobold Soldier", "Pistol", true, 2, 7, 7, 7, 2, 1);
+            Assertions.Equal("Up Close and Deadly: Valerie's Pistol hit Kobold Soldier for +2d6 = 7 precision (grit 2 → 1).", hit,
+                "A hit names the deed, actor, firearm, target, precision amount and grit spent.");
+            string graze = UpCloseAndDeadlyPresentation.DeliveryLine("Valerie", "Kobold Sentry", "Pistol", false, 1, 5, 2, 2, 1, 0);
+            Assertions.Equal("Up Close and Deadly: Valerie's Pistol missed Kobold Sentry: graze 1d6 = 5, half = 2 (grit 1 → 0).",
+                graze, "A graze shows the rolled extra damage and its half rounded down (odd roll).");
+            string reduced = UpCloseAndDeadlyPresentation.DeliveryLine("V", "T", "Pistol", true, 1, 6, 6, 1, 3, 2);
+            Assertions.True(reduced.Contains("(1 after reduction)"), "Damage reduction shows the applied amount.");
+            string long1 = UpCloseAndDeadlyPresentation.DeliveryLine(new string('A', 50), new string('B', 50), new string('C', 40),
+                false, 5, 30, 15, 15, 10, 9);
+            Assertions.True(long1.Length <= 160 || !long1.Contains(new string('C', 40)), "Long names drop the firearm name first.");
+            Assertions.Equal("Valerie regains 1 grit: killing blow on Kobold Soldier (grit 1 → 2 of 3).",
+                UpCloseAndDeadlyPresentation.AwardLine("Valerie", "Kobold Soldier", true, 1, 2, 3), "The killing-blow award line.");
+            foreach (string line in new[] { hit, graze, reduced })
+                KingmakerGunslinger.Diagnostics.PlayerCombatLogMessagePolicy.RequireValid(line);
+        }
+
+        private static void KillingBlowSpansTheShot()
+        {
+            Assertions.True(GritRecoveryPolicy.ShotCrossedToZero(5, 0), "Positive to exactly 0 is a killing blow.");
+            Assertions.True(GritRecoveryPolicy.ShotCrossedToZero(3, -4),
+                "The deed packet or the weapon damage crossing counts the same (one judgement after both).");
+            Assertions.False(GritRecoveryPolicy.ShotCrossedToZero(0, -3), "A creature already at 0 or below awards nothing.");
+            Assertions.False(GritRecoveryPolicy.ShotCrossedToZero(-2, -6), "A later packet on a downed creature awards nothing.");
+            Assertions.False(GritRecoveryPolicy.ShotCrossedToZero(8, 1), "A survivor awards nothing.");
+        }
+    }
+}

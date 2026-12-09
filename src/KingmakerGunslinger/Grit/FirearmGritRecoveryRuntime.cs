@@ -58,19 +58,61 @@ namespace KingmakerGunslinger.Grit
             }
         }
 
+        /// <summary>
+        /// The resolve prefix: the target as it stands when this shot lands, before any of its damage (the native ranged
+        /// attack applies its weapon damage here, and an armed Up Close and Deadly follows it in the postfix).
+        /// </summary>
+        internal static void BeforeWeaponResolve(RuleAttackWithWeaponResolve resolve)
+        {
+            if (resolve == null || resolve.AttackRoll == null) return;
+            try
+            {
+                UnitEntityData target = resolve.Target;
+                if (target == null || target.Descriptor == null) return;
+                lock (ContextGate)
+                {
+                    PreHit.Remove(resolve);
+                    PreHit.Add(resolve, new PreHitState
+                    {
+                        Target = target,
+                        HitPoints = target.HPLeft,
+                        InCombat = target.IsInCombat,
+                        ShooterInCombat = resolve.Initiator != null && resolve.Initiator.IsInCombat,
+                        Helpless = target.Descriptor.State != null && target.Descriptor.State.IsHelpless,
+                        Level = CharacterLevel(target)
+                    });
+                }
+            }
+            catch (Exception exception)
+            {
+                LogFault("killing-blow-snapshot.failed", exception);
+            }
+        }
+
+        /// <summary>
+        /// The resolve postfix, after the weapon damage and any armed Up Close and Deadly packet: a killing blow when this
+        /// shot took its target from above 0 hit points to 0 or below, whichever packet crossed. Eligibility (in combat,
+        /// not helpless, level) is the target's state before the hit. Awarded at most once per shot and target.
+        /// </summary>
         internal static void AfterWeaponResolve(RuleAttackWithWeaponResolve resolve)
         {
-            if (resolve == null || resolve.Damage == null ||
-                resolve.AttackRoll == null) return;
+            if (resolve == null || resolve.AttackRoll == null) return;
 
             try
             {
-                RuleDealDamage damage = resolve.Damage;
                 RuleAttackRoll attackRoll = resolve.AttackRoll;
-                UnitEntityData target = damage.Target;
-                if (target == null || !ReferenceEquals(target, attackRoll.Target) ||
-                    !ReferenceEquals(damage.AttackRoll, attackRoll) ||
-                    !FirearmMarkerLookup.ReadFromRuleEvent(resolve).IsExactFirearm)
+                UnitEntityData target = resolve.Target;
+                RuleDealDamage damage = resolve.Damage;
+                PreHitState before;
+                lock (ContextGate)
+                {
+                    if (!PreHit.TryGetValue(resolve, out before)) before = null;
+                    PreHit.Remove(resolve);
+                }
+                if (target == null || before == null || !ReferenceEquals(before.Target, target) ||
+                    !ReferenceEquals(target, attackRoll.Target) ||
+                    (damage != null && !ReferenceEquals(damage.AttackRoll, attackRoll)) ||
+                    !FirearmMarkerLookup.ReadFromRuleEvent(attackRoll).IsExactFirearm)
                 {
                     FirearmGritRecoveryRuntimeDiagnostics.RecordIgnored(
                         GritRecoveryEventKind.KillingBlow,
@@ -78,6 +120,14 @@ namespace KingmakerGunslinger.Grit
                     return;
                 }
 
+                bool killingBlow = GritRecoveryPolicy.ShotCrossedToZero(before.HitPoints, target.HPLeft);
+                if (!killingBlow)
+                {
+                    FirearmGritRecoveryRuntimeDiagnostics.RecordIgnored(
+                        GritRecoveryEventKind.KillingBlow,
+                        GritRecoveryStatus.NotQualifyingOutcome);
+                    return;
+                }
                 AttackRecoveryContext context = GetAttackContext(attackRoll);
                 if (!context.TryMarkKillingBlow(target))
                 {
@@ -85,18 +135,11 @@ namespace KingmakerGunslinger.Grit
                         GritRecoveryEventKind.KillingBlow);
                     return;
                 }
-
-                // RuleAttackWithWeaponResolve is raised after its real ranged
-                // RuleDealDamage. Reconstruct the exact pre-hit HP boundary
-                // from the applied damage instead of relying on MeleeDamage.
-                bool killingBlow = damage.Damage > 0 && target.HPLeft <= 0 &&
-                    target.HPLeft + damage.Damage > 0;
                 EvaluateAndRestore(attackRoll, target,
-                    GritRecoveryEventKind.KillingBlow, killingBlow,
-                    target.IsInCombat,
-                    target.Descriptor != null && target.Descriptor.State != null &&
-                        target.Descriptor.State.IsHelpless,
-                    CharacterLevel(target));
+                    GritRecoveryEventKind.KillingBlow, true,
+                    before.InCombat, before.Helpless, before.Level,
+                    "shooterInCombatBefore=" + before.ShooterInCombat + ";hpBefore=" + before.HitPoints + ";hpAfter=" + target.HPLeft + ";hit=" + attackRoll.IsHit,
+                    before.ShooterInCombat);
             }
             catch (Exception exception)
             {
@@ -109,7 +152,8 @@ namespace KingmakerGunslinger.Grit
         private static void EvaluateAndRestore(RuleAttackRoll attackRoll,
             UnitEntityData target, GritRecoveryEventKind kind,
             bool qualifyingOutcome, bool targetWasInCombat,
-            bool targetWasHelpless, int targetCharacterLevel)
+            bool targetWasHelpless, int targetCharacterLevel, string detail = null,
+            bool? shooterWasInCombat = null)
         {
             UnitEntityData initiator = attackRoll.Initiator;
             GunslingerClassBlueprintSet blueprints = BlueprintBootstrap.GunslingerClass;
@@ -138,7 +182,7 @@ namespace KingmakerGunslinger.Grit
 
             GritRecoveryDecision decision = Service.Evaluate(
                 new GritRecoveryRequest(kind, qualifyingOutcome, exactFirearm,
-                    initiator.IsInCombat, target != null && target.Descriptor != null,
+                    shooterWasInCombat ?? initiator.IsInCombat, target != null && target.Descriptor != null,
                     targetWasHelpless || !targetWasInCombat,
                     Math.Max(0, targetCharacterLevel), characterLevel));
             if (!decision.ShouldRestore)
@@ -154,12 +198,23 @@ namespace KingmakerGunslinger.Grit
             int after = initiator.Descriptor.Resources.GetResourceAmount(
                 blueprints.Grit.Resource);
             FirearmGritRecoveryRuntimeDiagnostics.RecordApplied(kind, before, after);
+            int maximum = blueprints.Grit.Resource.GetMaxAmount(initiator.Descriptor);
             ModContext mod;
             if (ModContext.TryGet(out mod))
                 mod.Logger.Info("grit", "recovery.immediate",
-                    "callback=" + kind + ";before=" + before + ";after=" + after +
-                    ";eventSequence=" +
+                    "callback=" + kind + ";before=" + before + ";after=" + after + ";max=" + maximum +
+                    ";shooter=" + initiator.CharacterName + ";shooterId=" + initiator.UniqueId +
+                    ";target=" + (target == null ? "<null>" : target.CharacterName) +
+                    ";targetId=" + (target == null ? "<null>" : target.UniqueId) +
+                    ";targetLevel=" + targetCharacterLevel + ";shooterLevel=" + characterLevel +
+                    (detail == null ? "" : ";" + detail) + ";eventSequence=" +
                     FirearmGritRecoveryRuntimeDiagnostics.LastAppliedSequence);
+            // A full pool regains nothing: no player line claims a point that was not added.
+            if (after > before) Diagnostics.NativeCombatLog.Publish("grit", "recovery-log.failed",
+                Rules.UpCloseAndDeadlyPresentation.AwardLine(initiator.CharacterName,
+                    target == null ? null : target.CharacterName,
+                    kind == GritRecoveryEventKind.KillingBlow, before, after, maximum),
+                "Grit was regained, but its combat-log line failed.");
         }
 
         private static int CharacterLevel(UnitEntityData unit)
@@ -192,6 +247,19 @@ namespace KingmakerGunslinger.Grit
                 context.Logger.Failure("grit", eventName,
                     "Firearm grit recovery failed closed.", exception);
         }
+
+        private sealed class PreHitState
+        {
+            internal UnitEntityData Target;
+            internal int HitPoints;
+            internal bool InCombat;
+            internal bool ShooterInCombat;
+            internal bool Helpless;
+            internal int Level;
+        }
+
+        private static readonly ConditionalWeakTable<RuleAttackWithWeaponResolve, PreHitState> PreHit =
+            new ConditionalWeakTable<RuleAttackWithWeaponResolve, PreHitState>();
 
         private sealed class AttackRecoveryContext
         {
