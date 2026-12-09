@@ -53,7 +53,11 @@ party are not restricted. Two-Weapon Fighting and Quick Draw keep their usual ru
 - With two pistols you get the **Use Off-Hand Pistol** toggle (it costs no action). While it is on, Reload Firearm,
   Quick Clear, Repair Firearm, Lightning Reload and the firearm deeds that make one shot use your off-hand pistol.
   While it is off they use your main-hand pistol; reloading, clearing and repairing use the off-hand pistol when only it
-  needs it. The action's description names the pistol. A queued reload whose pistol was swapped for another, even an
+  needs it. A reload the game issues by itself (clicking an enemy with Reload Firearm on auto-use, or a party member's
+  automatic attacks) loads whichever pistol needs it, so a loaded pistol never blocks the empty one; during an attack,
+  automatic reloading uses whichever pistol needs a legal reload for its next shot. With the toggle off and both pistols
+  Broken, two Quick Clears clear the main-hand pistol and then the off-hand pistol. When no chosen pistol is Broken,
+  Quick Clear says "The firearm to clear must be broken." The action's description names the pistol. A queued reload whose pistol was swapped for another, even an
   identical one, is cancelled with "Reload setup changed. Try again." Each order keeps the pistol it was given for, even
   when you change the toggle or give a second order from the same action button before the first one acts; this covers
   Reload Firearm and every deed that acts with one pistol (Dead Shot, Pistol-Whip, Startling Shot, Stop Bleeding, the
