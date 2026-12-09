@@ -116,10 +116,9 @@ the Gunslinger's first level.
   the resolve postfix, after the weapon damage. A miss resolves too, so a graze is delivered there.
 - The packet carries no weapon and names Up Close and Deadly as its reason, so the native damage tooltip names the
   source. A hit's dice are marked precision. A graze carries the pre-rolled deed dice, halved natively (rounded
-  down). A graze whose half rounds down to 0 (a 1 on 1d6) is an explicit zero packet, because native halving keeps a
-  minimum of 1. A graze whose half rounds down to 0 (a 1 on 1d6) deals no packet at all: native damage keeps a
-  minimum of 1 for every packet, explicit zero packets included. The grit is still spent and the log line shows the
-  roll and the 0 half.
+  down). A graze whose half rounds down to 0 (a 1 on 1d6) deals no packet at all, because native damage keeps a
+  minimum of 1 for every packet (an explicit zero packet was tried in an earlier candidate and dealt 1). The grit is
+  still spent and the log line shows the roll and the 0 half.
 - A combat-log line names the deed, actor, firearm, target, amount and grit, for example
   "Up Close and Deadly: Valerie's Pistol hit Kobold Soldier for +2d6 = 7 precision (grit 2 to 1)." or
   "...missed Kobold Sentry: graze 1d6 = 5, half = 2 (grit 1 to 0)." (The log font has no arrow glyph: a first
@@ -132,7 +131,7 @@ the Gunslinger's first level.
 **Native observation** (`pistolero-up-close-lethal` on c8, 20261209T071542Z; a level-5 Pistolero, so 2d6; levelled
 hostiles; the attack command with a requested natural roll):
 
-| Case | Packets in order (target hit points) | Grit (before shot → after delivery → after award) | Award |
+| Case | Packets in order (target hit points) | Grit, in the order the callbacks ran | Award |
 |---|---|---|---|
 | Weapon damage kills, armed | pistol 1d8 = 7 (1 → −6), then deed 2d6 = 10 precision (−6 → −16) | 1 → 0 → 1 | once |
 | Deed crosses (induced: target left at 1 HP after the pistol packet) | pistol 8 (400 → 392, then set to 1), deed 2d6 = 11 (1 → −10) | 1 → 0 → 1 | once |
@@ -143,7 +142,7 @@ hostiles; the attack command with a requested natural roll):
 | Below level threshold (target HD 1, shooter 5) | pistol (1 → −9), deed | 1 → 0 | none |
 | Full pool, unarmed | pistol (1 → −6) | 3 → 3 | none (no line) |
 | Sneak attack (helpless target) | pistol 1d8 = 11 + sneak 1d6 = 6 (precision, sneak) as one packet; deed 2d6 = 6 precision, separate | 1 → 0 | none |
-| Confirmed critical kills | pistol ×4 = 41 (1 → −40); deed 6, not multiplied | 1 → 0 → 1 (critical) → 2 (killing blow) | once for each clause |
+| Confirmed critical kills | pistol ×4 = 41 (1 → −40); deed 6, not multiplied | 1 → 2 (critical, at the attack roll) → 1 (deed paid, when the shot lands) → 2 (killing blow) | once for each clause |
 | Two pistols, off-hand shot kills | off-hand pistol 8 (1 → −7), deed 11 | 1 → 0 → 1 | once |
 
 The combat log shows "Up Close and Deadly: …'s Pistol missed …: graze 2d6 = 8, half = 4 (grit 1 to 0)." and
