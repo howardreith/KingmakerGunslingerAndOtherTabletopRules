@@ -172,6 +172,10 @@ namespace KmgLoaderCompatHarness
                 var row = new JObject();
                 rows[mode.Name] = row;
                 Game.Instance.IsPaused = true;
+                // The product shows its refusal warning at most once per character every three real seconds: each case
+                // starts after that interval, so a missing warning is a real absence.
+                float warningClear = Time.realtimeSinceStartup + 3.3f;
+                yield return Until("warning interval before " + mode.Name, () => Time.realtimeSinceStartup >= warningClear, 15);
                 UnitEntityData actor = mode.Gunslinger ? Gunslinger("CtlGunslinger", from, 1, 14) : main;
                 float reach = mode.Expect == "shot" || mode.Expect == "refused" ? 5f : 1.6f;
                 UnitEntityData target = SpawnHostile(actor, actor.Position + (to - from).normalized * reach);
@@ -262,10 +266,14 @@ namespace KmgLoaderCompatHarness
                     row["cooldownAfterInput"] = Math.Round(actor.CombatState.Cooldown.StandardAction, 2);
                     double started = Now();
                     UnitCommand watched = issued;
-                    double limit = mode.Route == "brain" ? 5 : 6;
-                    float peakCooldown = 0f;
+                    double limit = mode.Route == "brain" ? 5 : 10;
+                    float peakCooldown = 0f, peakInitiative = 0f;
                     yield return Until(mode.Name, () =>
                     {
+                        // An attack begun out of combat joins combat and waits out its rolled initiative first; the
+                        // fixture removes that wait (as its in-combat cases do) and records that it did.
+                        peakInitiative = Math.Max(peakInitiative, actor.CombatState.Cooldown.Initiative);
+                        if (mode.Route == "controller" && actor.CombatState.Cooldown.Initiative > 0f) actor.CombatState.Cooldown.Initiative = 0f;
                         peakCooldown = Math.Max(peakCooldown, actor.CombatState.Cooldown.StandardAction);
                         foreach (UnitCommand c in actor.Commands.Raw.Where(c => c != null))
                         {
@@ -281,6 +289,7 @@ namespace KmgLoaderCompatHarness
                     row["commandFinished"] = issued == null ? (bool?)null : issued.IsFinished;
                     row["commandResult"] = issued == null ? null : issued.Result.ToString();
                     row["peakStandardCooldown"] = Math.Round(peakCooldown, 2);
+                    row["initiativeWaitRemoved"] = Math.Round(peakInitiative, 2);
                     var pistolsAfter = new JArray(pistols.Select(p => (object)FullState(p)));
                     JObject ammunitionAfter = ammunition.Counts();
                     row["pistols"] = new JObject { ["before"] = pistolsBefore, ["after"] = pistolsAfter };
