@@ -12,7 +12,9 @@ namespace KingmakerGunslinger.Assets
     /// Working presentation default for two held early pistols (owner visual decision pending): both pistols use the
     /// native Fencing clips, whose main-hand and off-hand attacks each extend the attacking hand toward the target, so
     /// each shot is fired visibly from its own pistol. The native survey of the inherited PiercingOneHanded clips showed
-    /// the off-hand attack repeating the main-hand arm's motion. A single held pistol keeps its established style.
+    /// the off-hand attack repeating the main-hand arm's motion. A pistol held in the off hand alone (or beside another
+    /// weapon) has the same off-hand attack and uses the same clips (PistolAttackStylePolicy). A pistol in the main hand
+    /// with no pistol in the off hand keeps its established style.
     /// </summary>
     [HarmonyPatch(typeof(ItemEntityWeapon), "GetAnimationStyle", new[] { typeof(bool) })]
     internal static class DualPistolAnimationStylePatch
@@ -43,9 +45,11 @@ namespace KingmakerGunslinger.Assets
             if (wielder == null || wielder.Body == null) return;
             ItemEntityWeapon primary = wielder.Body.PrimaryHand == null ? null : wielder.Body.PrimaryHand.MaybeWeapon;
             ItemEntityWeapon secondary = wielder.Body.SecondaryHand == null ? null : wielder.Body.SecondaryHand.MaybeWeapon;
-            if (primary == null || secondary == null || ReferenceEquals(primary, secondary)) return;
-            if (!ReferenceEquals(__instance, primary) && !ReferenceEquals(__instance, secondary)) return;
-            if (IsEarlyPistol(primary) && IsEarlyPistol(secondary)) __result = DualStyle;
+            if (ReferenceEquals(primary, secondary)) return;
+            bool offHand = ReferenceEquals(__instance, secondary);
+            if (!offHand && !ReferenceEquals(__instance, primary)) return;
+            if (PistolAttackStylePolicy.UsesExtendedHandStyle(offHand, IsEarlyPistol(offHand ? primary : secondary)))
+                __result = DualStyle;
         }
     }
 }

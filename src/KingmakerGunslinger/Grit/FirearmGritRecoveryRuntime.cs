@@ -211,7 +211,7 @@ namespace KingmakerGunslinger.Grit
                     FirearmGritRecoveryRuntimeDiagnostics.LastAppliedSequence);
             // A full pool regains nothing: no player line claims a point that was not added.
             if (after > before) Diagnostics.NativeCombatLog.Publish("grit", "recovery-log.failed",
-                Rules.UpCloseAndDeadlyPresentation.AwardLine(initiator.CharacterName,
+                Rules.UpCloseAndDeadlyPresentation.Award(initiator.CharacterName,
                     target == null ? null : target.CharacterName,
                     kind == GritRecoveryEventKind.KillingBlow, before, after, maximum),
                 "Grit was regained, but its combat-log line failed.");

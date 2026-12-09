@@ -71,11 +71,16 @@ namespace KingmakerGunslinger.Firing
             ExactEquippedFirearmContext firearm;
             string reason;
             string useReason;
-            bool deniedUse = FirearmUseEligibility.DeniesFiring(executor, out useReason);
-            if (EmptyFirearmAttackPolicy.EvaluateUse(deniedUse, !deniedUse) ==
-                EmptyFirearmCommandDisposition.RejectNoClassGrit)
-                return Reject(executor, __1, EmptyFirearmCommandDisposition.RejectNoClassGrit,
-                    useReason, ref __result);
+            if (FirearmUseEligibility.DeniesFiring(executor, out useReason))
+            {
+                if (EmptyFirearmAttackPolicy.EvaluateUse(true, false, FirearmUseEligibility.OtherAttackSlot(executor) != null) ==
+                    EmptyFirearmCommandDisposition.RejectNoClassGrit)
+                    return Reject(executor, __1, EmptyFirearmCommandDisposition.RejectNoClassGrit,
+                        useReason, ref __result);
+                // The order has an attack that is not a shot (a sword in the other hand): it is built natively and each
+                // firearm shot is withheld from its attack list (FirearmUseEligibility). No reload is queued for it.
+                return true;
+            }
             if (ExactEquippedFirearmResolver.IsDualEarlyPistols(executor.Descriptor))
             {
                 // Two pistols: each scheduled attack is decided for its own pistol when the command builds its list

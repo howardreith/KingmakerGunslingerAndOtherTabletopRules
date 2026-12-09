@@ -1,3 +1,5 @@
+using KingmakerGunslinger.Diagnostics;
+
 namespace KingmakerGunslinger.Rules
 {
     /// <summary>
@@ -26,27 +28,49 @@ namespace KingmakerGunslinger.Rules
         internal static string DeliveryLine(string actor, string target, string weapon, bool hit, int dice, int rolled,
             int value, int applied, int gritBefore, int gritAfter)
         {
+            return Delivery(actor, target, weapon, hit, dice, rolled, value, applied, gritBefore, gritAfter).Text;
+        }
+
+        /// <summary>
+        /// The delivery line as authored wording plus display names (actor, firearm, target). The names are whatever
+        /// the player and the game call them and are never held to the wording rules. The log holds 160 characters:
+        /// a line that would be longer drops the firearm's name first ("shot"), and then shortens the longest names.
+        /// </summary>
+        internal static PlayerCombatLogLine Delivery(string actor, string target, string weapon, bool hit, int dice,
+            int rolled, int value, int applied, int gritBefore, int gritAfter)
+        {
             string who = string.IsNullOrEmpty(actor) ? "The pistolero" : actor;
-            string gun = string.IsNullOrEmpty(weapon) ? "shot" : weapon;
             string whom = string.IsNullOrEmpty(target) ? "the target" : target;
             string amount = hit
-                ? "hit " + whom + " for +" + dice + "d6 = " + value + " precision"
-                : "missed " + whom + ": graze " + dice + "d6 = " + rolled + ", half = " + value;
+                ? "hit {2} for +" + dice + "d6 = " + value + " precision"
+                : "missed {2}: graze " + dice + "d6 = " + rolled + ", half = " + value;
             string reduced = applied < value ? " (" + applied + " after reduction)" : "";
-            string line = "Up Close and Deadly: " + who + "'s " + gun + " " + amount + reduced + " (grit " + gritBefore +
-                " to " + gritAfter + ").";
-            // The native log refuses lines over 160 characters: long names drop the firearm's name first.
-            return line.Length <= 160 || gun == "shot" ? line
-                : DeliveryLine(actor, target, null, hit, dice, rolled, value, applied, gritBefore, gritAfter);
+            string wording = "Up Close and Deadly: {0}'s {1} " + amount + reduced + " (grit " + gritBefore + " to " +
+                gritAfter + ").";
+            if (!string.IsNullOrEmpty(weapon))
+            {
+                int unshortened = wording.Length - 9 + who.Length + weapon.Length + whom.Length;
+                if (unshortened <= PlayerCombatLogMessagePolicy.HardMaximumLength)
+                    return PlayerCombatLogLine.Compose(wording, who, weapon, whom);
+            }
+            return PlayerCombatLogLine.Compose(wording, who, "shot", whom);
         }
 
         /// <summary>"Valerie regains 1 grit: killing blow on Kobold Soldier (grit 1 to 2 of 3)."</summary>
         internal static string AwardLine(string actor, string target, bool killingBlow, int before, int after, int maximum)
         {
+            return Award(actor, target, killingBlow, before, after, maximum).Text;
+        }
+
+        /// <summary>The award line as authored wording plus display names; long names are shortened to fit the log.</summary>
+        internal static PlayerCombatLogLine Award(string actor, string target, bool killingBlow, int before, int after,
+            int maximum)
+        {
             string who = string.IsNullOrEmpty(actor) ? "The gunslinger" : actor;
             string whom = string.IsNullOrEmpty(target) ? "the target" : target;
-            return who + " regains 1 grit: " + (killingBlow ? "killing blow on " : "confirmed critical hit on ") + whom +
-                " (grit " + before + " to " + after + " of " + maximum + ").";
+            return PlayerCombatLogLine.Compose("{0} regains 1 grit: " +
+                (killingBlow ? "killing blow on " : "confirmed critical hit on ") + "{1} (grit " + before + " to " + after +
+                " of " + maximum + ").", who, whom);
         }
     }
 }

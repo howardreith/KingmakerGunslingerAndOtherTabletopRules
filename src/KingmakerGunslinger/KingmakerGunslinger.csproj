@@ -731,6 +731,7 @@
     <Compile Include="Assets\FirearmProjectileVisualPatch.cs" />
     <Compile Include="Assets\FirearmMuzzleDischargeCue.cs" />
     <Compile Include="Assets\DualPistolAnimationStylePatch.cs" />
+    <Compile Include="Assets\PistolAttackStylePolicy.cs" />
     <Compile Include="Assets\FirearmHiddenHolsterPatch.cs" />
     <Compile Include="Assets\FirearmPresentationProfile.cs" />
     <Compile Include="Actions\FirearmActionDecision.cs" />
@@ -1147,6 +1148,7 @@
     <Compile Include="Firing\FirearmDischargeResult.cs" />
     <Compile Include="Firing\FirearmDischargeRuntime.cs" />
     <Compile Include="Firing\EmptyFirearmAttackPolicy.cs" />
+    <Compile Include="Firing\FirearmShotWithholding.cs" />
     <Compile Include="Firing\FirearmUsePolicy.cs" />
     <Compile Include="Firing\FirearmUseEligibility.cs" />
     <Compile Include="Reloading\DualReloadTargetPolicy.cs" />

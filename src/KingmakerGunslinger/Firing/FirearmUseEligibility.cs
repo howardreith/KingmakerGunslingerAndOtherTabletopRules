@@ -42,7 +42,8 @@ namespace KingmakerGunslinger.Firing
 
         /// <summary>
         /// True when the unit holds a firearm it may not fire; <paramref name="reason"/> is the player-facing reason.
-        /// The order is refused whole: an attack sequence that would include a shot is not started.
+        /// An order with nothing but shots is refused whole; an order with another attack keeps that attack and has
+        /// each shot withheld (<see cref="OtherAttackSlot"/>, <see cref="FirearmShotWithholding"/>).
         /// </summary>
         internal static bool DeniesFiring(UnitEntityData unit, out string reason)
         {
@@ -51,6 +52,12 @@ namespace KingmakerGunslinger.Firing
             if (firearm == null || MayFire(unit)) return false;
             reason = FirearmUsePolicy.DeniedMessage(unit.CharacterName, firearm.Name);
             return true;
+        }
+
+        /// <summary>The slot the same order would attack with that is not a firearm, or null.</summary>
+        internal static Kingmaker.Items.Slots.WeaponSlot OtherAttackSlot(UnitEntityData unit)
+        {
+            return FirearmShotWithholding.OtherAttackSlot(unit);
         }
 
         /// <summary>Records a refusal: logs it and shows the reason (throttled per character, never for previews).</summary>

@@ -145,7 +145,11 @@ namespace KingmakerGunslinger.Firing
             string useReason;
             if (view != null && FirearmUseEligibility.DeniesFiring(actor, out useReason))
             {
-                // Clicking an enemy with auto-use Reload Firearm is a firing order: refused before any reload.
+                // The click orders an attack. With another weapon to attack with, that attack is made and no reload is
+                // cast for a shot the character may not fire.
+                if (FirearmUseEligibility.OtherAttackSlot(actor) != null)
+                    return UnitAttack.CreateAttackCommand(actor, view.EntityData);
+                // Only a firearm to attack with: a firing order, refused before any reload.
                 FirearmUseEligibility.Refused(actor, "auto-use-click", useReason, SimulatingInput);
                 return null;
             }

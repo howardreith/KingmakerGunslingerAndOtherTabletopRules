@@ -60,5 +60,23 @@ namespace KingmakerGunslinger.Diagnostics
             Interlocked.Increment(ref _published);
             return true;
         }
+
+        /// <summary>A line with display names (PlayerCombatLogLine): the names are not held to the wording rules.</summary>
+        internal static bool Publish(string subsystem, string faultCode,
+            PlayerCombatLogLine line, string committedResult)
+        {
+            _lastMessage = line == null ? null : line.Text;
+            bool published = Service.Publish(line, exception =>
+            {
+                Interlocked.Increment(ref _faults);
+                ModContext context;
+                if (ModContext.TryGet(out context))
+                    context.Logger.Failure(subsystem, faultCode,
+                        committedResult, exception);
+            });
+            if (!published) return false;
+            Interlocked.Increment(ref _published);
+            return true;
+        }
     }
 }

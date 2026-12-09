@@ -1,5 +1,18 @@
+using System.Collections.Generic;
+
 namespace KingmakerGunslinger.Firing
 {
+    /// <summary>What an attack order does for a character who holds a firearm.</summary>
+    internal enum FirearmOrderUse
+    {
+        /// <summary>The character may fire, or holds no firearm: the order is built as usual.</summary>
+        Allow = 1,
+        /// <summary>The order would consist only of shots the character may not fire: it is refused whole.</summary>
+        RefuseOrder = 2,
+        /// <summary>The order has an attack that is not a shot: it is built, and each firearm shot in it is withheld.</summary>
+        WithholdShots = 3
+    }
+
     /// <summary>
     /// The owner's access rule for player firearm use (2026-12-09): a character in the player's party fires this
     /// mod's firearms only while it owns the grit class feature (a Gunslinger level, including the Mysterious
@@ -17,6 +30,38 @@ namespace KingmakerGunslinger.Firing
         internal static bool MayFire(bool playerParty, bool hasClassGrit)
         {
             return !playerParty || hasClassGrit;
+        }
+
+        /// <summary>
+        /// The restriction is on the shot, not on holding the firearm: a character who may not fire still attacks with
+        /// a sword, a natural weapon or any other weapon the same order would use.
+        /// </summary>
+        internal static FirearmOrderUse EvaluateOrder(bool holdsFirearm, bool mayFire, bool hasOtherAttack)
+        {
+            if (!holdsFirearm || mayFire) return FirearmOrderUse.Allow;
+            return hasOtherAttack ? FirearmOrderUse.WithholdShots : FirearmOrderUse.RefuseOrder;
+        }
+
+        /// <summary>
+        /// The planned attacks a character who may not fire keeps, by position: every attack that is not a firearm
+        /// shot, in its original order.
+        /// </summary>
+        internal static List<int> KeptAttacks(IList<bool> attackFiresFirearm, bool mayFire)
+        {
+            var kept = new List<int>();
+            if (attackFiresFirearm == null) return kept;
+            for (int index = 0; index < attackFiresFirearm.Count; index++)
+                if (mayFire || !attackFiresFirearm[index]) kept.Add(index);
+            return kept;
+        }
+
+        /// <summary>
+        /// The two-weapon penalty is the price of the extra off-hand attack. When that attack was a withheld shot and
+        /// no off-hand attack remains in the sequence, the remaining attacks do not pay it.
+        /// </summary>
+        internal static bool WithholdsTwoWeaponPenalty(bool offHandShotWithheld, bool offHandAttackRemains)
+        {
+            return offHandShotWithheld && !offHandAttackRemains;
         }
 
         internal static string DeniedMessage(string characterName, string firearmName)

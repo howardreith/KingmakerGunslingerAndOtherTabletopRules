@@ -91,10 +91,10 @@ namespace KingmakerGunslinger.DomainTests
             Assertions.True(KingmakerGunslinger.Firing.FirearmUsePolicy.MayFire(false, false),
                 "Characters outside the party are not restricted.");
             Assertions.Equal(KingmakerGunslinger.Firing.EmptyFirearmCommandDisposition.RejectNoClassGrit,
-                KingmakerGunslinger.Firing.EmptyFirearmAttackPolicy.EvaluateUse(true, false),
-                "A held firearm the character may not fire refuses the order before any reload is queued.");
+                KingmakerGunslinger.Firing.EmptyFirearmAttackPolicy.EvaluateUse(true, false, false),
+                "An order with nothing but a shot the character may not fire is refused before any reload is queued.");
             Assertions.Equal(KingmakerGunslinger.Firing.EmptyFirearmCommandDisposition.Allow,
-                KingmakerGunslinger.Firing.EmptyFirearmAttackPolicy.EvaluateUse(false, false),
+                KingmakerGunslinger.Firing.EmptyFirearmAttackPolicy.EvaluateUse(false, false, false),
                 "Without a held firearm the rule does not apply (other weapons attack normally).");
             Assertions.Equal("Valerie cannot fire Pistol: firing a firearm requires the grit class feature (a Gunslinger level).",
                 KingmakerGunslinger.Firing.FirearmUsePolicy.DeniedMessage("Valerie", "Pistol"), "The player-facing reason.");

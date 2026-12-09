@@ -136,7 +136,7 @@ namespace KingmakerGunslinger.Archetypes
             int value = damage == null ? 0 : damage.ResultDamage == null ? damage.Damage : damage.ResultDamage.Sum(v => v.ValueWithoutReduction);
             int applied = damage == null ? 0 : damage.Damage;
             if (rolled < 0) rolled = damage == null || damage.ResultDamage == null ? value : damage.ResultDamage.Sum(v => v.RolledValue);
-            string message = UpCloseAndDeadlyPresentation.DeliveryLine(owner.CharacterName,
+            Diagnostics.PlayerCombatLogLine message = UpCloseAndDeadlyPresentation.Delivery(owner.CharacterName,
                 target == null ? null : target.CharacterName, attack.Weapon == null ? null : attack.Weapon.Name,
                 pending.Hit, pending.Dice, rolled, value, applied, before, after);
             NativeCombatLog.Publish("up-close-and-deadly", "delivery-log.failed", message,

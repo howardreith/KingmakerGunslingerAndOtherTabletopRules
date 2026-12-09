@@ -33,7 +33,7 @@ namespace KingmakerGunslinger.DomainTests
             Assertions.True(reduced.Contains("(1 after reduction)"), "Damage reduction shows the applied amount.");
             string long1 = UpCloseAndDeadlyPresentation.DeliveryLine(new string('A', 50), new string('B', 50), new string('C', 40),
                 false, 5, 30, 15, 15, 10, 9);
-            Assertions.True(long1.Length <= 160 || !long1.Contains(new string('C', 40)), "Long names drop the firearm name first.");
+            Assertions.True(long1.Length <= 160 && !long1.Contains(new string('C', 40)), "Long names drop the firearm name first.");
             Assertions.Equal("Valerie regains 1 grit: killing blow on Kobold Soldier (grit 1 to 2 of 3).",
                 UpCloseAndDeadlyPresentation.AwardLine("Valerie", "Kobold Soldier", true, 1, 2, 3), "The killing-blow award line.");
             foreach (string line in new[] { hit, graze, reduced })
@@ -84,6 +84,123 @@ namespace KingmakerGunslinger.DomainTests
             Assertions.False(GritRecoveryPolicy.ShotCrossedToZero(0, -3), "A creature already at 0 or below awards nothing.");
             Assertions.False(GritRecoveryPolicy.ShotCrossedToZero(-2, -6), "A later packet on a downed creature awards nothing.");
             Assertions.False(GritRecoveryPolicy.ShotCrossedToZero(8, 1), "A survivor awards nothing.");
+        }
+
+        private sealed class LogLineSink : KingmakerGunslinger.Diagnostics.IPlayerCombatLogSink
+        {
+            internal readonly System.Collections.Generic.List<string> Lines = new System.Collections.Generic.List<string>();
+            public void Add(string message) { Lines.Add(message); }
+        }
+
+        private static void FirearmShotIsRestrictedPerShot()
+        {
+            var policy = typeof(KingmakerGunslinger.Firing.FirearmUsePolicy);
+            Assertions.Equal(KingmakerGunslinger.Firing.FirearmOrderUse.WithholdShots,
+                KingmakerGunslinger.Firing.FirearmUsePolicy.EvaluateOrder(true, false, true),
+                "A longsword beside a pistol: the order is built and only the shot is withheld.");
+            Assertions.Equal(KingmakerGunslinger.Firing.FirearmOrderUse.RefuseOrder,
+                KingmakerGunslinger.Firing.FirearmUsePolicy.EvaluateOrder(true, false, false),
+                "Nothing but a firearm to attack with: the order is refused whole.");
+            Assertions.Equal(KingmakerGunslinger.Firing.FirearmOrderUse.Allow,
+                KingmakerGunslinger.Firing.FirearmUsePolicy.EvaluateOrder(true, true, false), "Class grit fires.");
+            Assertions.Equal(KingmakerGunslinger.Firing.FirearmOrderUse.Allow,
+                KingmakerGunslinger.Firing.FirearmUsePolicy.EvaluateOrder(false, false, true), "No firearm held: not this rule.");
+            Assertions.Equal(KingmakerGunslinger.Firing.EmptyFirearmCommandDisposition.Allow,
+                KingmakerGunslinger.Firing.EmptyFirearmAttackPolicy.EvaluateUse(true, false, true),
+                "Attack construction continues for a sword-and-pistol order.");
+            // Main-hand sword at +6/+1 with an off-hand pistol shot between them.
+            var kept = KingmakerGunslinger.Firing.FirearmUsePolicy.KeptAttacks(new[] { false, true, false }, false);
+            Assertions.True(kept.Count == 2 && kept[0] == 0 && kept[1] == 2, "Each shot is withheld; the sword attacks keep their order.");
+            Assertions.Equal(3, KingmakerGunslinger.Firing.FirearmUsePolicy.KeptAttacks(new[] { false, true, false }, true).Count,
+                "A character who may fire keeps every attack.");
+            Assertions.Equal(0, KingmakerGunslinger.Firing.FirearmUsePolicy.KeptAttacks(new[] { true, true }, false).Count,
+                "Nothing but shots leaves nothing (that order is refused at construction).");
+            Assertions.True(KingmakerGunslinger.Firing.FirearmUsePolicy.WithholdsTwoWeaponPenalty(true, false),
+                "The withheld off-hand shot was the only off-hand attack: the sword does not pay the two-weapon penalty.");
+            Assertions.False(KingmakerGunslinger.Firing.FirearmUsePolicy.WithholdsTwoWeaponPenalty(false, true),
+                "A main-hand shot withheld beside an off-hand sword attack: the penalty stands.");
+            Assertions.False(KingmakerGunslinger.Firing.FirearmUsePolicy.WithholdsTwoWeaponPenalty(false, false), "Nothing withheld.");
+            string patch = ThirdPlaytestSource("src/KingmakerGunslinger/Firing/EmptyFirearmAttackCommandPatch.cs");
+            Assertions.True(patch.Contains("FirearmUseEligibility.OtherAttackSlot(executor) != null") &&
+                !patch.Contains("EvaluateUse(deniedUse, !deniedUse)"),
+                "Attack construction asks whether the order has an attack that is not a shot before refusing it.");
+            string withholding = ThirdPlaytestSource("src/KingmakerGunslinger/Firing/FirearmShotWithholding.cs");
+            Assertions.True(withholding.Contains("\"CreateFullAttack\"") && withholding.Contains("\"CreateSingleAttack\"") &&
+                withholding.Contains("FirearmUsePolicy.KeptAttacks(fires, false)"),
+                "Shots are withheld where the native command builds its attack list.");
+            Assertions.True(policy != null, "policy");
+        }
+
+        private static void CombatLogLinesCarryDisplayNames()
+        {
+            var sink = new LogLineSink();
+            var service = new KingmakerGunslinger.Diagnostics.PlayerCombatLogPublicationService(sink);
+            System.Exception failure = null;
+            var delivery = UpCloseAndDeadlyPresentation.Delivery("Trace", "Trace", "Pistol", true, 2, 7, 7, 7, 2, 1);
+            Assertions.True(service.Publish(delivery, exception => failure = exception) && failure == null,
+                "A character and a target named Trace: the delivery line is published. " + failure);
+            var award = UpCloseAndDeadlyPresentation.Award("Trace", "Trace", true, 1, 2, 3);
+            Assertions.True(service.Publish(award, exception => failure = exception) && failure == null,
+                "A character and a target named Trace: the award line is published. " + failure);
+            Assertions.Equal(2, sink.Lines.Count, "The sink received both lines.");
+            Assertions.Equal("Up Close and Deadly: Trace's Pistol hit Trace for +2d6 = 7 precision (grit 2 to 1).", sink.Lines[0],
+                "The delivery line as published.");
+            Assertions.Equal("Trace regains 1 grit: killing blow on Trace (grit 1 to 2 of 3).", sink.Lines[1],
+                "The award line as published.");
+            foreach (string name in new[] { "Runtime Blueprint", "diagnostic;trace=1", "0123456789abcdef0123456789abcdef" })
+            {
+                Assertions.True(service.Publish(UpCloseAndDeadlyPresentation.Delivery(name, name, name, false, 1, 5, 2, 2, 1, 0),
+                    exception => failure = exception) && failure == null, "A display name is not held to the wording rules: " + name);
+                Assertions.True(service.Publish(UpCloseAndDeadlyPresentation.Award(name, name, false, 0, 1, 1),
+                    exception => failure = exception) && failure == null, "A display name is not held to the wording rules: " + name);
+            }
+            // The authored wording stays validated: a line whose own wording is internal is still refused.
+            Assertions.False(service.Publish(KingmakerGunslinger.Diagnostics.PlayerCombatLogLine.Compose(
+                "{0} wrote a diagnostic trace.", "Valerie"), null), "Authored internal terminology is still refused.");
+            Assertions.False(service.Publish("Trace regains 1 grit.", null),
+                "The plain-text route still validates the whole message (it has no separate names).");
+
+            // Long names: the firearm's name is dropped first, then the longest names are shortened; never over 160.
+            string actor = new string('A', 40), target = new string('B', 40), weapon = new string('C', 40);
+            var dropped = UpCloseAndDeadlyPresentation.Delivery(actor, target, weapon, false, 5, 30, 15, 15, 10, 9);
+            Assertions.True(dropped.Text.Length <= 160 && !dropped.Text.Contains("CCC") && dropped.Text.Contains("'s shot missed") &&
+                dropped.Text.Contains(actor) && dropped.Text.Contains(target),
+                "Dropping the firearm's name is enough here: both names stay whole. " + dropped.Text);
+            string actor2 = new string('A', 90), target2 = new string('B', 120);
+            var shortened = UpCloseAndDeadlyPresentation.Delivery(actor2, target2, weapon, false, 5, 30, 15, 15, 10, 9);
+            Assertions.True(shortened.Text.Length <= 160 && shortened.Text.Contains("AAAA") && shortened.Text.Contains("BBBB") &&
+                shortened.Text.Contains("...") && shortened.Text.EndsWith("(grit 10 to 9)."),
+                "Names too long even without the firearm's name are shortened and the line keeps its amounts. " + shortened.Text);
+            var longAward = UpCloseAndDeadlyPresentation.Award(actor2, target2, true, 0, 1, 3);
+            Assertions.True(longAward.Text.Length <= 160 && longAward.Text.Contains("...") &&
+                longAward.Text.EndsWith("(grit 0 to 1 of 3)."), "The award line shortens long names too. " + longAward.Text);
+            int before = sink.Lines.Count;
+            foreach (var line in new[] { dropped, shortened, longAward })
+                Assertions.True(service.Publish(line, exception => failure = exception) && failure == null,
+                    "A shortened line is published. " + failure);
+            Assertions.Equal(before + 3, sink.Lines.Count, "The sink received the three long-name lines.");
+            Assertions.Equal("Up Close and Deadly: Valerie's Pistol hit Kobold Soldier for +2d6 = 7 precision (grit 2 to 1).",
+                UpCloseAndDeadlyPresentation.Delivery("Valerie", "Kobold Soldier", "Pistol", true, 2, 7, 7, 7, 2, 1).Text,
+                "Ordinary names are unchanged.");
+            Assertions.Equal("Line one two", KingmakerGunslinger.Diagnostics.PlayerCombatLogLine.Compose("{0}", "Line\none\ttwo").Text
+                .Replace("  ", " "), "A name is one line of text.");
+            string deliverySource = ThirdPlaytestSource("src/KingmakerGunslinger/Archetypes/UpCloseAndDeadlyDelivery.cs");
+            string recovery = ThirdPlaytestSource("src/KingmakerGunslinger/Grit/FirearmGritRecoveryRuntime.cs");
+            Assertions.True(deliverySource.Contains("UpCloseAndDeadlyPresentation.Delivery(owner.CharacterName") &&
+                recovery.Contains("UpCloseAndDeadlyPresentation.Award(initiator.CharacterName"),
+                "Both production lines are published as wording plus display names.");
+        }
+
+        private static void OffHandPistolUsesExtendedHandClips()
+        {
+            var uses = (System.Func<bool, bool, bool>)KingmakerGunslinger.Assets.PistolAttackStylePolicy.UsesExtendedHandStyle;
+            Assertions.True(uses(true, false), "A pistol in the off hand alone (or beside a sword) aims its own attack.");
+            Assertions.True(uses(true, true) && uses(false, true), "Two held pistols: both.");
+            Assertions.False(uses(false, false), "A pistol in the main hand with no pistol in the off hand keeps its style.");
+            string patch = ThirdPlaytestSource("src/KingmakerGunslinger/Assets/DualPistolAnimationStylePatch.cs");
+            Assertions.True(patch.Contains("PistolAttackStylePolicy.UsesExtendedHandStyle(offHand, IsEarlyPistol(offHand ? primary : secondary))") &&
+                patch.Contains("DualStyle = WeaponAnimationStyle.Fencing"),
+                "The native animation style of a held early pistol follows the policy.");
         }
     }
 }
