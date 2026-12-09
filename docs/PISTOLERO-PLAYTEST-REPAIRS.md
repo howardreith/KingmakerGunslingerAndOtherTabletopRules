@@ -88,6 +88,13 @@ the Gunslinger's first level.
 
   Controls: a level-1 Pistolero and a level-1 Mysterious Stranger at **zero grit** each fired and hit by an
   accepted order.
+- *Native new-character screen*: the free custom-character screen (`Player.CreateCustomCompanion`, which shows "New
+  Mercenary"; it is the same native build screen as new-character creation). Choices: female, Human, Gunslinger,
+  Pistolero, stats, then skills. The Abilities phase was opened by its own unlock flag because stats and skills set
+  through the controller do not refresh the screen's phase unlocks. Its first level lists exactly two feat choices
+  (the basic feat and the Human bonus feat) and no trade row, both with Show Unavailable off and on (stills). The
+  level was committed through the native screen: the new character holds two feats, no Amateur Gunslinger and no
+  trade facts, and owns class grit (pool 1/1).
 - *Quick Draw control* (no grit class feature), drawing a longsword in combat, observed with the native charge:
   - with Quick Draw: free (move cooldown 0). With Proper Flanking 2 installed, the feat is Proper Flanking 2's
     Quick Draw.
@@ -110,30 +117,46 @@ the Gunslinger's first level.
 - The packet carries no weapon and names Up Close and Deadly as its reason, so the native damage tooltip names the
   source. A hit's dice are marked precision. A graze carries the pre-rolled deed dice, halved natively (rounded
   down). A graze whose half rounds down to 0 (a 1 on 1d6) is an explicit zero packet, because native halving keeps a
-  minimum of 1.
+  minimum of 1. A graze whose half rounds down to 0 (a 1 on 1d6) deals no packet at all: native damage keeps a
+  minimum of 1 for every packet, explicit zero packets included. The grit is still spent and the log line shows the
+  roll and the 0 half.
 - A combat-log line names the deed, actor, firearm, target, amount and grit, for example
-  "Up Close and Deadly: Valerie's Pistol hit Kobold Soldier for +2d6 = 7 precision (grit 2 → 1)." or
-  "...missed Kobold Sentry: graze 1d6 = 5, half = 2 (grit 1 → 0)."
+  "Up Close and Deadly: Valerie's Pistol hit Kobold Soldier for +2d6 = 7 precision (grit 2 to 1)." or
+  "...missed Kobold Sentry: graze 1d6 = 5, half = 2 (grit 1 to 0)." (The log font has no arrow glyph: a first
+  candidate's "→" rendered as a blank.)
 - The killing blow is judged once per shot, over every packet of that shot. The target's hit points and eligibility
   (in combat, not helpless, level) are snapshotted in the resolve prefix, before the hit. An award adds the line
-  "*Name* regains 1 grit: killing blow on *target* (grit 0 → 1 of 3)." No line is written when the pool is full.
+  "*Name* regains 1 grit: killing blow on *target* (grit 0 to 1 of 3)." No line is written when the pool is full.
 - The ability and feature text are the owner's. The armed tooltip names the current turn and delivery on resolution.
 
-**Native observation** (`pistolero-up-close-lethal`, level-5 Pistolero, 2d6; levelled hostiles):
+**Native observation** (`pistolero-up-close-lethal` on c8, 20261209T071542Z; a level-5 Pistolero, so 2d6; levelled
+hostiles; the attack command with a requested natural roll):
 
-| Case | Packets in order (target hit points) | Grit (before shot → after) | Award |
+| Case | Packets in order (target hit points) | Grit (before shot → after delivery → after award) | Award |
 |---|---|---|---|
-| Weapon damage kills, armed | pistol 1d8 (1 → −8), then deed 2d6 = 12 precision (−8 → −20) | 1 → 0 → 1 | once |
-| Deed crosses (induced: target left at 1 HP after the pistol packet) | pistol 10 (400 → 390, then set to 1), deed 2d6 = 10 (1 → −9) | 1 → 0 → 1 | once |
-| Graze kills, odd roll | deed graze 2d6 = 7, half 3 (1 → −2); no weapon damage | 1 → 0 → 1 | once |
+| Weapon damage kills, armed | pistol 1d8 = 7 (1 → −6), then deed 2d6 = 10 precision (−6 → −16) | 1 → 0 → 1 | once |
+| Deed crosses (induced: target left at 1 HP after the pistol packet) | pistol 8 (400 → 392, then set to 1), deed 2d6 = 11 (1 → −10) | 1 → 0 → 1 | once |
+| Graze kills, odd roll | deed graze 2d6 = 9, half 4 (1 → −3); no weapon damage | 1 → 0 → 1 | once |
 | Unarmed shot kills | pistol only (1 → −7) | 1 → 2 | once |
-| Survivor hit | pistol 7, deed 10 precision | 1 → 0 | none |
-| Helpless target | pistol, deed | 1 → 0 | none (ineligible before the hit) |
-| Below level threshold (target HD 1, shooter 5) | pistol, deed | 1 → 0 | none |
-| Full pool, unarmed | pistol (1 → −9) | 3 → 3 | none (no line) |
-| Sneak attack (helpless target) | pistol 1d8 + sneak 1d6 (precision, sneak) as one packet; deed 2d6 precision separate | 1 → 0 | none |
-| Confirmed critical kills | pistol ×4 (1 → −27); deed 5, not multiplied | 1 → 0 → 1 (critical) → 2 (killing blow) | once each clause |
-| Dual pistols, off-hand shot kills | off-hand pistol (1 → −9), deed 6 | 1 → 0 → 1 | once |
+| Survivor hit | pistol 8, deed 7 precision | 1 → 0 | none |
+| Helpless target | pistol (1 → −10), deed | 1 → 0 | none (ineligible before the hit) |
+| Below level threshold (target HD 1, shooter 5) | pistol (1 → −9), deed | 1 → 0 | none |
+| Full pool, unarmed | pistol (1 → −6) | 3 → 3 | none (no line) |
+| Sneak attack (helpless target) | pistol 1d8 = 11 + sneak 1d6 = 6 (precision, sneak) as one packet; deed 2d6 = 6 precision, separate | 1 → 0 | none |
+| Confirmed critical kills | pistol ×4 = 41 (1 → −40); deed 6, not multiplied | 1 → 0 → 1 (critical) → 2 (killing blow) | once for each clause |
+| Two pistols, off-hand shot kills | off-hand pistol 8 (1 → −7), deed 11 | 1 → 0 → 1 | once |
+
+The combat log shows "Up Close and Deadly: …'s Pistol missed …: graze 2d6 = 8, half = 4 (grit 1 to 0)." and
+"… regains 1 grit: killing blow on … (grit 0 to 1 of 3)." (still `up-close-grazeKills-1.jpg`). The harness's
+unnamed test units show as "-unit name not set-"; real characters and creatures show their names.
+
+**Up Close re-run** (`pistolero-up-close-damage` on c8, 20261209T071012Z, all four launches PASS): the REP-02 controls
+re-run on the repaired delivery. Results:
+- an ordinary hit adds 1d6 precision as rolled;
+- a confirmed critical's deed is not multiplied;
+- a miss grazes for the recorded roll halved and rounded down (2 → 1);
+- a graze whose roll is 1 deals no packet while the grit is still spent (2 → 1);
+- an unarmed shot has no deed component and spends nothing.
 
 The earlier deed diagnostic (`pistolero-up-close-damage`, reusing the REP-02 controls) re-runs on the candidate. The
 dice progression (1d6 at 1, 2d6 at 5, 3d6 at 10, 4d6 at 15, 5d6 at 20, with the 4/9/14/19 boundaries) is in the
@@ -169,10 +192,13 @@ attacks: each case above has exactly one attack roll per shot.
 
 | Pose | Female Human off-hand barrel forward | Small rig off-hand barrel forward | Grip to palm |
 |---|---|---|---|
-| Off hand alone, idle | 0.84 to 0.88 (slightly splayed outward) | 0.84 to 0.87 | 0.021 m / 0.016 m |
-| Two pistols, idle | 0.92 to 0.94 | 0.95 to 0.98 | same |
-| At the off-hand pistol's own attack roll | 0.95 | 0.95 | same |
-| Main hand (control, unchanged) | main 0.91 to 0.97 | main 0.91 to 0.97 | same |
+| Off hand alone, idle | 0.84 to 0.88 (splayed slightly outward, as the mirror of the main hand) | 0.87 to 0.88 | 0.021 m / 0.016 m |
+| Two pistols, idle | 0.92 to 0.95 | 0.93 to 0.98 | same |
+| Two pistols, at the off-hand pistol's own attack roll | 0.95 | 0.95 | same |
+| Off hand alone, at its attack roll | 0.69 (outward) | 0.54 (outward) | same |
+| Main hand (control, unchanged) | 0.92 to 0.97 | 0.91 to 0.97 | same |
+
+Before the fix, all off-hand rows read −0.86 to −0.93: the barrel pointed back past the hip.
 
 - Stowed in the world, a pistol has no model. This is the existing Hidden holster policy, so nothing can stick
   through the torso. The inventory doll room shows the held pistols.
@@ -223,6 +249,66 @@ attacks: each case above has exactly one attack roll per shot.
 
 ## Candidates and sessions
 
+Development candidates (`Build-Local -DevelopmentPurpose pistolero-<label>`, product version 0.0.205 development; the
+UMM 0.33.0 profile `owner-0.33.0`; disposable game copy):
+
+| Candidate | Commit | Package SHA-256 | Used for |
+|---|---|---|---|
+| legacy | `9e1f93a0f` (released v0.0.205 product source with the Sprint 1 harness only; a local build commit) | `cacd629b…` | `pistolero-legacy-setup` 20261209T023731Z |
+| c7 | `cda4d9fac` | `5342f6bcc6a1ab31a3cf0c8089ddfda5ed628650f607448efd805e41e7ed030b` | all sessions 20261209T063119Z to 20261209T065942Z |
+| c8 | `3f7a127d6` (c7 plus the zero-graze delivery; the current product) | `0d7ae005514ec830d2a86a38589245b4e9ad567d010bcb0af1b69e33eb60d1bc` | `pistolero-up-close-damage` 20261209T071012Z, `pistolero-up-close-lethal` 20261209T071542Z |
+
+Sessions on c7 (all PASS except as noted):
+- `pistolero-legacy-check` 20261209T063119Z: four legacy saves, a second load of each, and a respec of each.
+- `pistolero-firing` 20261209T064200Z: firing rule and new-character screen.
+- `pistolero-firing-provider` 20261209T064551Z: with Call of the Wild and Proper Flanking 2.
+- `pistolero-up-close-lethal` 20261209T064851Z.
+- `pistolero-up-close-damage` 20261209T065115Z: FAIL on one case, the zero graze dealing 1. Fixed in c8.
+- `pistolero-pose-survey` 20261209T065702Z.
+- `pistolero-reload-matrix` 20261209T065942Z.
+
+Earlier candidates (c2 to c6) reproduced the defects recorded above (deed packet 0 applied, zero graze 1 applied,
+the off-hand pose survey before the fix) and their sessions are retained in the lab. One c4 legacy launch stalled in
+Unity start-up before the mod loaded; it was a launch timeout, and the same launch passed on c2, c3, c5 and c7.
+
+Focused gates (Invoke-KmgGate, production compilation and filtered domain tests) pass at each commit for the
+filters `pistolero-repairs`, `dual-pistols`, `firearm`, `grit`, `up-close`, `reload`, `quick-clear`, `native-rig`,
+`eastern` and `playtest`. `tools/validate_icon_catalog.py` passes. `validate_repository.py` dispatches by the Info.json
+version to the v0.0.205 release seal, which by design accepts only the release commit; it is not a development gate.
+
 ## Presentation evidence
 
+Committed stills (`docs/evidence/pistolero-repairs/`), all from c7 unless noted:
+- `pose-<rig>-<off-only|dual>-<before|after>-<front|left-side>.jpg`: the same live off-hand model at its released
+  identity frame (before) and with the applied offset (after). Taken by a dedicated camera beside the character:
+  front, and the left (off-hand) side. Rigs: female Human custom character and Small (Linzi, halfling).
+- `pose-<rig>-main-only-control-right-side.jpg`: the main-hand control.
+- `clip-<rig>-drawn-left-side.jpg` and `clip-<rig>-stowed-left-side.jpg`: the clip's drawn and stowed stages (stowed:
+  no pistol model in the world).
+- `inventory-female-human-<off-only|main-only|dual>-<before|after>.jpg`: the native inventory doll. Before is c2,
+  without the offset; after is c7.
+- `new-character-abilities-<hide|show>-unavailable.jpg`: the first-level Abilities page, filter off and on.
+- `quick-clear-banner-<standard|move>.jpg`: the native banner and combat-log line.
+- `up-close-<weaponKills|grazeKills-1|dualOffHandKill>.jpg`: the combat log after each case (c8).
+
+The witnesses are unclothed doll units, so only the hands, grip and barrel are being judged.
+
+World clips (kept in the lab, not committed): `runtime-evidence/loader-compat/20261209T065702Z-owner-0.33.0-pistolero-
+pose-survey/01-pistolero-pose-survey/harness/pose/clip-<female-human|small-rig>/` hold JPEG frames at 30 frames per game
+second from the dedicated camera. Each clip shows both pistols drawn into empty hands, a dual full attack (aim and
+fire), an explicit Reload Firearm of the main pistol (Gun Twirling with Quick Draw puts the off-hand pistol away and
+draws it again), and a switch to an empty weapon set (stow). They are encoded to WebM in the lab with the bundled
+ffmpeg.
+
 ## Not observed / deferred
+
+- The owner's live installation and saves were not touched. The legacy saves are fixtures made on the released
+  product source in the disposable copy.
+- Off hand alone, the pistol's attack pose comes from the native single-weapon off-hand attack animation and points
+  outward at the roll (0.69 and 0.54). The attachment fix does not change animation. The firing cue is aimed at the
+  target by `FirearmMuzzleDischargeCue` and starts at the muzzle; the muzzle's world position was not recorded in
+  this survey.
+- Stowed pistols remain hidden in the world (the existing Hidden holster policy). No belt model was added.
+- The Small-character muzzle flash, which the owner accepted, is unchanged and not part of this grip correction.
+- Two revolvers, Beneficial Bandolier and Shadowshooting are outside this mission.
+- Raw evidence, saves and the owner's original log stay in the lab.
