@@ -232,9 +232,15 @@ namespace KmgLoaderCompatHarness
                     Game.Instance.IsPaused = false;
                     if (mode.Route == "controller")
                     {
-                        // Let the pause lift, then confirm the route is reachable at the moment of the input.
+                        // Let the pause lift. A hostile in sight joins combat by itself within a frame, and the controller's
+                        // interact only attacks out of combat (as when the party has not been noticed yet): both units
+                        // are taken out of combat in the same frame as the input, and the route's reachability is then
+                        // confirmed from the live state the native method reads.
                         yield return null;
                         yield return null;
+                        row["joinedCombatBeforeInput"] = actor.IsInCombat || target.IsInCombat;
+                        actor.CombatState.LeaveCombat();
+                        target.CombatState.LeaveCombat();
                         actor.CombatState.Cooldown.StandardAction = 0f;
                         actor.CombatState.Cooldown.MoveAction = 0f;
                         row["atInput"] = new JObject { ["gameMode"] = Game.Instance.CurrentMode.ToString(), ["actorInCombat"] = actor.IsInCombat,
