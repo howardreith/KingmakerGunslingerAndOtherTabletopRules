@@ -255,10 +255,11 @@ Before the fix, all off-hand rows read −0.86 to −0.93: the barrel pointed ba
 | c9 | `94288ef8b` | `625ba50db889c906930594f487387595f9e7b0b12f0c154b583ab9e46971e079` | `pistolero-firing-pose` 20261209T145052Z, `pistolero-firing` 20261209T145351Z, `pistolero-up-close-lethal` 20261209T150059Z |
 | c10 | `0ef226312` (c9 plus the attack-only clip and the one-hand penalty rule) | `2f884819187ea40202883a617d2da13bb52e2917d64717e64d79172527a540e1` | `pistolero-firing-pose` 20261209T152233Z, `pistolero-firing` 20261209T152519Z |
 | c11 | `09c83abcf` (c10 plus the second review's two attack paths) | `858b54c46c8a36c3202471b24e1458a0d1eb13d3f3262624ebfcb294f98e5a3a` | `pistolero-firing` 20261209T163908Z, `pistolero-firing-pose` 20261209T164517Z, `pistolero-reload-matrix` 20261209T164826Z |
-| c12 | `e64414726` (c11 plus the third review's controller and attack-list refusals; the current product) | `a83c23310b475ca78ab834baf2139f5b04aa1257c2f9bbd169300841c4655e8b` | `pistolero-firing` 20261209T182249Z, `pistolero-reload-matrix` 20261209T182743Z |
+| c12 | `e64414726` (c11 plus the third review's controller and attack-list refusals) | `a83c23310b475ca78ab834baf2139f5b04aa1257c2f9bbd169300841c4655e8b` | `pistolero-firing` 20261209T182249Z, `pistolero-reload-matrix` 20261209T182743Z |
 | c13 | `70892996d` (the c12 product source; harness commits only) | `d49d20a8165f711ccc58670a8e010c899cd763276635799b0e574d2e64091c10` | `pistolero-controller-routes` 20261209T192232Z, with the harness built from `52d16b1fa` |
+| c14 | `b5ceab3bf` (c12 plus the fourth review's automatic-play availability and bounded logging; the current product) | `1b5edd6181de4cfc534243664e5e1cb167647a282a3b600fb9dea85ef0aaab66` | `pistolero-controller-routes` 20261209T201209Z (controller, raw and automatic-play cases), `pistolero-firing` 20261209T201456Z |
 
-All five development suites passed (1,300 tests each). The Up Close and log-line code is the same in c9 and c10, so the c9
+All six development suites passed (1,300 tests each). The Up Close and log-line code is the same in c9 and c10, so the c9
 lethal session stands for it. A first attempt at the c9 sessions was refused by the launcher's own preflight (after a
 Steam restart, Steam's cloud log no longer showed "Sync Disabled" for App ID 640820 among its last six entries). The
 check was not bypassed; the sessions ran once another lab's ordinary Kingmaker exit had written that line again.
@@ -346,7 +347,7 @@ its expected refusal or attack.
 | Controller, **Gunslinger** with a loaded pistol (control) | attack command, Success | pistol, hit | spent | round fired |
 | Raw `new UnitAttack`, one loaded pistol | stopped at its attack list; command ended Interrupt | none | not spent | unchanged |
 | Raw `new UnitAttack`, two loaded pistols | stopped at its attack list; command ended Interrupt | none | not spent | unchanged |
-| Own brain, **loaded** pistol, in combat for 5 s | every automatic attack refused at construction (222 refusals) | none | not spent | unchanged |
+| Own brain, **loaded** pistol, in combat for 5 s | every automatic attack refused at construction (**222 refusals**: see the fourth review below) | none | not spent | unchanged |
 | Own brain, longsword and loaded pistol | automatic attack made | longsword +6 | spent | unchanged |
 
 The product log shows the two controller refusals as `route=controller-attack`. A first run of this session (c12,
@@ -355,10 +356,50 @@ route was not used; a second (c13, 20261209T184238Z) reached the route and showe
 control, but its two melee cases ran out their time waiting on initiative. `pistolero-firing` and
 `pistolero-reload-matrix` were repeated on c12 (PASS).
 
-**Open, tracked separately.** A character **with** class grit holding a sword and a Wrecked off-hand pistol still has
-its attack commands bound to the firearm as in v0.0.205, so the Wrecked checks can cancel the sword attack. This
-predates the follow-up, is outside the class-grit restriction and was not changed or examined here; it needs its own
-mixed-loadout repair.
+**Fourth review (at `c24e3acda`): automatic play rebuilt the refused attack on every update.** The 222 refusals in
+five seconds above were a defect, not a pass. The native brain (`AiBrainController.SelectAction`) sets its next-command
+delay only after it has issued a command; a refused construction returns none, so the brain chose the attack again on
+its next update, about 44 times a second, and every refusal wrote two log lines. Changed:
+
+- **At the brain's own availability question.** The native attack action (`BlueprintAiAttack`) now answers "not
+  available" (`BlueprintAiAction.IsAvailable`, asked before scoring and before any command is built) for a character
+  whose attack order would be refused whole (`AutomaticAttackAvailability`). The brain no longer constructs the attack.
+  The answer is remembered per character and recomputed only when what it depends on changes (the grit class feature,
+  the items in either hand, the natural weapons, whether hands are enabled) or once a second
+  (`AutomaticAttackPolicy`). A change of answer writes one log line and, when the action becomes unavailable, shows
+  the usual warning once so the player knows why the character stands idle.
+- **Bounded logging everywhere.** A refusal repeated for the same character on the same route within three seconds is
+  counted, not logged; the next line carries `repeatsNotLogged`. The class-grit refusal at attack construction no
+  longer writes a second `attack.command-rejected` line.
+
+The brain still asks its question on every update, as it does for any character with nothing to do; the answer is now
+a remembered boolean.
+
+**Native observation** (`pistolero-controller-routes` 20261209T201209Z on c14; the fixture main character's own native
+brain, in combat, hostile 3 m away). The session fails if a refusal phase exceeds 3 refusals, 3 refusal log lines or
+8 availability decisions in five seconds, shows a roll or a spent action, or never told the brain the action is
+unavailable.
+
+| Case | Five seconds of automatic play | After the change |
+|---|---|---|
+| Loaded pistol, no class grit | no roll, standard action not spent, round kept; **1 refusal, 1 refusal log line, 5 decisions**; the brain asked 322 times and was answered from memory; warning shown once | |
+| Longsword and loaded pistol, no class grit | longsword attack at +6; pistol unchanged | |
+| Loaded pistol, then **gains the grit class feature** | as the first row | fires within about one second; round consumed |
+| Loaded pistol, then **a longsword is put in the other hand** | as the first row | attacks with the longsword (+6) within about three seconds; pistol unchanged |
+| Loaded pistol, grit class feature from the start (control) | fires; round consumed; nothing refused | |
+| A spawned level-1 Gunslinger (informational) | fires; nothing refused | |
+
+The product log for the whole session (thirteen cases) holds 13 `use.denied-no-grit` lines, 6 `automatic-attack`
+lines (three "unavailable", three "available") and no `attack.command-rejected` line. The controller and raw-command
+cases repeated their c13 results on c14, and `pistolero-firing` passed on c14.
+
+**Open, tracked separately** (issue #270). A character **with** class grit holding a sword and a Wrecked off-hand
+pistol still has its attack commands bound to the firearm as in v0.0.205, so the Wrecked checks can cancel the sword
+attack. This predates the follow-up, is outside the class-grit restriction and was not changed or examined here.
+
+Not examined: automatic play of a character **with** class grit whose pistol is empty with auto-use reloading off.
+That order is also refused at construction without a command, so the same per-update rebuild may exist there; it
+predates this work.
 
 ### 2. The off-hand-only firing pose
 
