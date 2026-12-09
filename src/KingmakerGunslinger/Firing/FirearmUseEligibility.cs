@@ -54,6 +54,17 @@ namespace KingmakerGunslinger.Firing
             return true;
         }
 
+        /// <summary>
+        /// True when an attack order by this unit must be refused whole: it holds a firearm it may not fire and has no
+        /// other attack. Every input route asks this before it builds a command (native attack construction, the
+        /// desktop click and the controller's interact), so the refusal costs no action, animation, roll or round.
+        /// </summary>
+        internal static bool RefusesOrder(UnitEntityData unit, out string reason)
+        {
+            return DeniesFiring(unit, out reason) &&
+                FirearmUsePolicy.EvaluateOrder(true, false, OtherAttackSlot(unit) != null) == FirearmOrderUse.RefuseOrder;
+        }
+
         /// <summary>The slot the same order would attack with that is not a firearm, or null.</summary>
         internal static Kingmaker.Items.Slots.WeaponSlot OtherAttackSlot(UnitEntityData unit)
         {

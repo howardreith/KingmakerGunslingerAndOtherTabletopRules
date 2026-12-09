@@ -30,14 +30,18 @@ namespace KingmakerGunslinger.Firing
             internal UnitEntityData Actor;
             internal bool MainHandAttackRemains;
             internal bool OffHandAttackRemains;
+            /// <summary>Nothing but shots: the command is stopped before its first attack starts.</summary>
+            internal bool Refused;
         }
 
         private static readonly ConditionalWeakTable<UnitAttack, Withheld> Commands =
             new ConditionalWeakTable<UnitAttack, Withheld>();
         [ThreadStatic] private static Withheld _acting;
-        private static long _shots, _penalties;
+        private static long _shots, _penalties, _refused;
 
         internal static long WithheldShots { get { return Interlocked.Read(ref _shots); } }
+        /// <summary>Commands with nothing but shots that reached their attack list and were stopped before starting.</summary>
+        internal static long RefusedCommands { get { return Interlocked.Read(ref _refused); } }
         internal static long WithheldPenalties { get { return Interlocked.Read(ref _penalties); } }
 
         internal static void Install(HarmonyInstance harmony)
@@ -47,13 +51,17 @@ namespace KingmakerGunslinger.Firing
             MethodInfo full = typeof(UnitAttack).GetMethod("CreateFullAttack", all, null, Type.EmptyTypes, null);
             MethodInfo single = typeof(UnitAttack).GetMethod("CreateSingleAttack", all, null, Type.EmptyTypes, null);
             MethodInfo action = typeof(UnitAttack).GetMethod("OnAction", all, null, Type.EmptyTypes, null);
+            MethodInfo start = typeof(UnitAttack).GetMethod("TryStartNextAttack", all, null, new[] { typeof(bool) }, null);
             MethodInfo penalty = typeof(TwoWeaponFightingAttackPenalty).GetMethod("OnEventAboutToTrigger", all, null,
                 new[] { typeof(RuleCalculateAttackBonusWithoutTarget) }, null);
-            if (full == null || single == null || action == null || penalty == null)
+            if (full == null || single == null || action == null || penalty == null || start == null)
                 throw new MissingMethodException("Native attack list or two-weapon penalty contract was unavailable.");
             // After the two-pistol planning (DualFirearmAttackRuntime), which owns a two-pistol list.
             harmony.Patch(full, null, Last("AfterCreateFullAttack"), null);
             harmony.Patch(single, null, Last("AfterCreateSingleAttack"), null);
+            var beforeStart = new HarmonyMethod(Own("BeforeStartAttack"));
+            beforeStart.prioritiy = Priority.First;
+            harmony.Patch(start, beforeStart, null, null);
             harmony.Patch(action, new HarmonyMethod(Own("BeforeAction")), new HarmonyMethod(Own("AfterAction")), null);
             harmony.Patch(penalty, new HarmonyMethod(Own("BeforeTwoWeaponPenalty")), null, null);
         }
@@ -120,9 +128,15 @@ namespace KingmakerGunslinger.Firing
                 var fires = new List<bool>(__result.Count);
                 foreach (AttackHandInfo attack in __result) fires.Add(FiresFirearm(attack.Hand));
                 List<int> keep = FirearmUsePolicy.KeptAttacks(fires, false);
-                // Nothing but shots: the order was refused at construction; a command built another way keeps its list
-                // and each shot is stopped at its attack roll without consuming a round (FirearmDischargeRuntime).
-                if (keep.Count == __result.Count || keep.Count == 0) return;
+                if (keep.Count == __result.Count) return;
+                if (keep.Count == 0)
+                {
+                    // Nothing but shots. Every input route refuses this order before a command exists; a command built
+                    // some other way keeps its native list so it can initialize, and is stopped before its first attack
+                    // starts (BeforeStartAttack): no animation, roll, round or action.
+                    Refuse(__instance, actor, __result[0].Hand.MaybeWeapon, "full-attack");
+                    return;
+                }
                 var kept = new List<AttackHandInfo>(keep.Count);
                 ItemEntityWeapon firearm = null;
                 for (int index = 0; index < __result.Count && firearm == null; index++)
@@ -151,8 +165,12 @@ namespace KingmakerGunslinger.Firing
                 if (actor == null || __result == null || __result.Count != 1 || FirearmUseEligibility.MayFire(actor) ||
                     !FiresFirearm(__result[0].Hand)) return;
                 WeaponSlot other = OtherAttackSlot(actor);
-                if (other == null) return;
                 ItemEntityWeapon firearm = __result[0].Hand.MaybeWeapon;
+                if (other == null)
+                {
+                    Refuse(__instance, actor, firearm, "single-attack");
+                    return;
+                }
                 __result = new List<AttackHandInfo> { new AttackHandInfo(other, 0, 0) };
                 Record(__instance, actor, IsMainHand(other), IsOffHand(other));
                 Report(actor, firearm, "single-attack", 1, 1);
@@ -170,6 +188,28 @@ namespace KingmakerGunslinger.Firing
             {
                 Actor = actor, MainHandAttackRemains = mainHandAttackRemains, OffHandAttackRemains = offHandAttackRemains
             });
+        }
+
+        private static void Refuse(UnitAttack command, UnitEntityData actor, ItemEntityWeapon firearm, string route)
+        {
+            Commands.Remove(command);
+            Commands.Add(command, new Withheld { Actor = actor, Refused = true });
+            Interlocked.Increment(ref _refused);
+            FirearmUseEligibility.Refused(actor, "attack-list:" + route,
+                FirearmUsePolicy.DeniedMessage(actor.CharacterName, firearm == null ? null : firearm.Name),
+                NativeFirearmAttackOrder.SimulatingInput);
+        }
+
+        /// <summary>
+        /// The native start of every attack of a command. A command with nothing but withheld shots starts none: the
+        /// native command is interrupted by its own start (OnStart) before any animation.
+        /// </summary>
+        private static bool BeforeStartAttack(UnitAttack __instance, ref bool __result)
+        {
+            Withheld withheld;
+            if (__instance == null || !Commands.TryGetValue(__instance, out withheld) || !withheld.Refused) return true;
+            __result = false;
+            return false;
         }
 
         private static void Report(UnitEntityData actor, ItemEntityWeapon firearm, string route, int withheld, int kept)
@@ -200,7 +240,7 @@ namespace KingmakerGunslinger.Firing
         private static bool BeforeTwoWeaponPenalty(RuleCalculateAttackBonusWithoutTarget __0)
         {
             Withheld withheld = _acting;
-            if (withheld == null || __0 == null ||
+            if (withheld == null || withheld.Refused || __0 == null ||
                 !FirearmUsePolicy.WithholdsTwoWeaponPenalty(true, withheld.MainHandAttackRemains, withheld.OffHandAttackRemains))
                 return true;
             var attack = __0.Reason == null ? null : __0.Reason.Rule as RuleAttackWithWeapon;

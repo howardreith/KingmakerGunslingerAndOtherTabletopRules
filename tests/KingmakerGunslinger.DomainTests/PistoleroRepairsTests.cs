@@ -123,8 +123,10 @@ namespace KingmakerGunslinger.DomainTests
                 "Attacks from both hands remain (a natural-limb shot withheld): the penalty stands.");
             Assertions.False(KingmakerGunslinger.Firing.FirearmUsePolicy.WithholdsTwoWeaponPenalty(false, true, false), "Nothing withheld.");
             string patch = ThirdPlaytestSource("src/KingmakerGunslinger/Firing/EmptyFirearmAttackCommandPatch.cs");
-            Assertions.True(patch.Contains("FirearmUseEligibility.OtherAttackSlot(executor) != null") &&
-                !patch.Contains("EvaluateUse(deniedUse, !deniedUse)"),
+            string eligibility = ThirdPlaytestSource("src/KingmakerGunslinger/Firing/FirearmUseEligibility.cs");
+            Assertions.True(patch.Contains("FirearmUseEligibility.RefusesOrder(executor, out useReason)") &&
+                !patch.Contains("EvaluateUse(deniedUse, !deniedUse)") &&
+                eligibility.Contains("FirearmUsePolicy.EvaluateOrder(true, false, OtherAttackSlot(unit) != null) == FirearmOrderUse.RefuseOrder"),
                 "Attack construction asks whether the order has an attack that is not a shot before refusing it.");
             string withholding = ThirdPlaytestSource("src/KingmakerGunslinger/Firing/FirearmShotWithholding.cs");
             Assertions.True(withholding.Contains("\"CreateFullAttack\"") && withholding.Contains("\"CreateSingleAttack\"") &&
@@ -144,6 +146,20 @@ namespace KingmakerGunslinger.DomainTests
                 at = order.IndexOf(bind, at + bind.Length, System.StringComparison.Ordinal)) binds++;
             Assertions.Equal(4, binds, "Firearm resolution for an order, both attack constructors and command initialization " +
                 "ask the binding rule before attaching firearm tracking.");
+            // The controller builds its attack without native attack construction: it refuses a firearm-only order itself.
+            int controller = order.IndexOf("internal static UnitCommand CreateControllerAttack", System.StringComparison.Ordinal);
+            string controllerBody = order.Substring(controller, order.IndexOf("internal static UnitCommand CreateAutoUse",
+                System.StringComparison.Ordinal) - controller);
+            Assertions.True(controllerBody.Contains("FirearmUseEligibility.RefusesOrder(actor, out useReason)") &&
+                controllerBody.Contains("\"controller-attack\"") && controllerBody.Contains("return null;") &&
+                controllerBody.IndexOf("RefusesOrder", System.StringComparison.Ordinal) <
+                    controllerBody.IndexOf("return new UnitAttack(target);", System.StringComparison.Ordinal),
+                "The controller route refuses a firearm-only order before it creates a command.");
+            // Any other way a firearm-only command is built: stopped before its first attack starts.
+            Assertions.True(withholding.Contains("Refuse(__instance, actor, __result[0].Hand.MaybeWeapon, \"full-attack\")") &&
+                withholding.Contains("Refuse(__instance, actor, firearm, \"single-attack\")") &&
+                withholding.Contains("\"TryStartNextAttack\"") && withholding.Contains("beforeStart.prioritiy = Priority.First"),
+                "A command with nothing but withheld shots is refused at its attack list and never starts an attack.");
             Assertions.True(order.Contains("firearm.EffectiveCondition != FirearmCondition.Wrecked") &&
                 order.Contains("firearm.EffectiveCondition == FirearmCondition.Wrecked"),
                 "Commands that fire keep the Wrecked checks at submission and execution.");

@@ -73,8 +73,7 @@ namespace KingmakerGunslinger.Firing
             string useReason;
             if (FirearmUseEligibility.DeniesFiring(executor, out useReason))
             {
-                if (EmptyFirearmAttackPolicy.EvaluateUse(true, false, FirearmUseEligibility.OtherAttackSlot(executor) != null) ==
-                    EmptyFirearmCommandDisposition.RejectNoClassGrit)
+                if (FirearmUseEligibility.RefusesOrder(executor, out useReason))
                     return Reject(executor, __1, EmptyFirearmCommandDisposition.RejectNoClassGrit,
                         useReason, ref __result);
                 // The order has an attack that is not a shot (a sword in the other hand): it is built natively and each

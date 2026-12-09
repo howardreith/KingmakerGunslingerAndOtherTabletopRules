@@ -126,7 +126,18 @@ namespace KingmakerGunslinger.Firing
             UnitEntityData actor)
         {
             ExactEquippedFirearmContext firearm;
-            if (!FirearmUsePolicy.BindsFirearmOrder(FirearmUseEligibility.MayFire(actor))) return new UnitAttack(target);
+            if (!FirearmUsePolicy.BindsFirearmOrder(FirearmUseEligibility.MayFire(actor)))
+            {
+                // The controller builds its attack itself (no native attack construction): the same refusal as every
+                // other route, here, before a command exists. With another attack the order is an ordinary native one.
+                string useReason;
+                if (FirearmUseEligibility.RefusesOrder(actor, out useReason))
+                {
+                    FirearmUseEligibility.Refused(actor, "controller-attack", useReason, SimulatingInput);
+                    return null;
+                }
+                return new UnitAttack(target);
+            }
             if (actor != null && ExactEquippedFirearmResolver.IsDualEarlyPistols(actor.Descriptor))
                 return DualFirearmAttackRuntime.ConstructPlayerOrder(actor, target, () => new UnitAttack(target));
             return Resolve(actor, target, out firearm)
