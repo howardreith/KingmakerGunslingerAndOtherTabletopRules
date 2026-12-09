@@ -403,54 +403,62 @@ namespace KmgLoaderCompatHarness
         }
 
         /// <summary>
-        /// Quick Draw keeps its usual rule for other weapons on a character without grit: drawing a longsword from the
-        /// inventory into the empty main hand in combat costs no action.
+        /// Quick Draw keeps its usual rule for other weapons on a character without grit: a longsword drawn from the
+        /// inventory into the empty main hand in combat, with and without Quick Draw (Proper Flanking 2's feat when that mod
+        /// is installed, otherwise this mod's), observed with the native action charge (RealDraws' recipe: the unit-level
+        /// combat join puts the hands view into combat).
         /// </summary>
         private IEnumerable<object> NonFirearmQuickDrawControl(Vector3 from, JObject rows)
         {
-            var row = new JObject();
-            rows["quickDrawControl"] = row;
-            Game.Instance.IsPaused = true;
-            UnitEntityData actor = SpawnFriendly("QuickDrawControl", from);
-            var quickDraw = ResourcesLibrary.TryGetBlueprint<BlueprintFeature>(FallbackQuickDraw) ??
-                ResourcesLibrary.TryGetBlueprint<BlueprintFeature>(ProviderQuickDraw);
-            row["quickDrawFeat"] = quickDraw == null ? null : quickDraw.name;
-            if (quickDraw != null) actor.Descriptor.Progression.Features.AddFeature(quickDraw);
-            row["hasQuickDraw"] = (bool)Product("KingmakerGunslinger.QuickDraw.QuickDrawRuntime").GetMethod("HasQuickDraw", Any)
-                .Invoke(null, new object[] { actor.Descriptor });
-            row["hasClassGrit"] = ClassGrit(actor);
-            UnitEntityData hostile = SpawnHostile(actor, actor.Position + new Vector3(4f, 0f, 0f));
-            hostile.IsBrainActive = false;
-            try
+            var swordBlueprint = ResourcesLibrary.GetBlueprints<Kingmaker.Blueprints.Items.Weapons.BlueprintItemWeapon>()
+                .FirstOrDefault(b => b.name == "StandardLongsword");
+            foreach (bool withQuickDraw in new[] { true, false })
             {
-                if (actor.Body.PrimaryHand.HasItem) actor.Body.PrimaryHand.RemoveItem(false);
-                Fight(actor, hostile);
-                yield return GameSeconds(0.4);
-                actor.CombatState.Cooldown.MoveAction = 0f;
-                actor.CombatState.Cooldown.StandardAction = 0f;
-                var swordBlueprint = ResourcesLibrary.GetBlueprints<Kingmaker.Blueprints.Items.Weapons.BlueprintItemWeapon>()
-                    .FirstOrDefault(b => b.name == "StandardLongsword");
+                var row = new JObject();
+                rows["quickDrawControl-" + (withQuickDraw ? "with" : "without")] = row;
+                Game.Instance.IsPaused = true;
+                UnitEntityData actor = SpawnFriendly("QuickDrawControl", from);
+                var quickDraw = ResourcesLibrary.TryGetBlueprint<BlueprintFeature>(ProviderQuickDraw) ??
+                    ResourcesLibrary.TryGetBlueprint<BlueprintFeature>(FallbackQuickDraw);
+                if (withQuickDraw && quickDraw != null) actor.Descriptor.Progression.Features.AddFeature(quickDraw);
+                row["quickDrawFeat"] = withQuickDraw && quickDraw != null ? quickDraw.name : null;
+                row["hasQuickDraw"] = (bool)Product("KingmakerGunslinger.QuickDraw.QuickDrawRuntime").GetMethod("HasQuickDraw", Any)
+                    .Invoke(null, new object[] { actor.Descriptor });
+                row["hasClassGrit"] = ClassGrit(actor);
                 row["swordResolved"] = swordBlueprint != null;
-                if (swordBlueprint == null) yield break;
-                var sword = new ItemEntityWeapon(swordBlueprint);
-                Game.Instance.Player.Inventory.Add(sword);
-                actor.Body.PrimaryHand.InsertItem(sword);
+                UnitEntityData hostile = SpawnHostile(actor, actor.Position + new Vector3(4f, 0f, 0f));
+                hostile.IsBrainActive = false;
+                hostile.Descriptor.State.AddCondition(UnitCondition.CantMove);
+                try
+                {
+                    if (swordBlueprint == null) yield break;
+                    actor.IsBrainActive = false;
+                    if (actor.Body.PrimaryHand.HasItem) actor.Body.PrimaryHand.RemoveItem();
+                    if (actor.Body.SecondaryHand.HasItem) actor.Body.SecondaryHand.RemoveItem();
+                    var sword = new ItemEntityWeapon(swordBlueprint);
+                    using (new ChargeReader())
+                    {
+                        Fight(actor, hostile);
+                        actor.JoinCombat();
+                        float joined = Time.realtimeSinceStartup;
+                        yield return Until("hands view in combat", () => actor.View.HandsEquipment.InCombat || Time.realtimeSinceStartup > joined + 5f, 10);
+                        yield return GameSeconds(0.6);
+                        row["handsViewInCombat"] = actor.View.HandsEquipment.InCombat;
+                        foreach (object w in ObserveChange(actor, () => actor.Body.PrimaryHand.InsertItem(sword), row, "drawLongsword")) yield return w;
+                        row["drawn"] = ReferenceEquals(actor.Body.PrimaryHand.MaybeItem, sword);
+                    }
+                }
+                finally
+                {
+                    actor.CombatState.LeaveCombat();
+                }
+                foreach (UnitEntityData unit in new[] { hostile, actor })
+                {
+                    observer.Units.Remove(unit);
+                    RemoveWitness(unit);
+                    spawned.Remove(unit);
+                }
                 yield return GameSeconds(0.3);
-                row["drawn"] = ReferenceEquals(actor.Body.PrimaryHand.MaybeItem, sword);
-                row["moveCooldownAfterDraw"] = actor.CombatState.Cooldown.MoveAction;
-                row["standardCooldownAfterDraw"] = actor.CombatState.Cooldown.StandardAction;
-                if (actor.Body.PrimaryHand.HasItem) actor.Body.PrimaryHand.RemoveItem(false);
-                Game.Instance.Player.Inventory.Remove(sword);
-            }
-            finally
-            {
-                actor.CombatState.LeaveCombat();
-            }
-            foreach (UnitEntityData unit in new[] { hostile, actor })
-            {
-                observer.Units.Remove(unit);
-                RemoveWitness(unit);
-                spawned.Remove(unit);
             }
         }
 
@@ -490,26 +498,37 @@ namespace KmgLoaderCompatHarness
                 var human = BlueprintRoot.Instance.Progression.CharacterRaces.FirstOrDefault(r => r.name == "HumanRace");
                 var gunslinger = Blueprint<BlueprintCharacterClass>("class");
                 var pistolero = ResourcesLibrary.TryGetBlueprint<BlueprintArchetype>(PistoleroArchetype);
-                screen.SetGender(Gender.Female);
-                if (human != null) screen.SetRace(human);
-                foreach (object w in Frames(15)) yield return w;
-                if (controller.State.CanSelectRaceStat) screen.SetRacialBonus(StatType.Dexterity);
-                var order = new[] { StatType.Dexterity, StatType.Wisdom, StatType.Constitution, StatType.Strength, StatType.Intelligence, StatType.Charisma };
-                for (int guard = 0; guard < 200 && !controller.State.StatsDistribution.IsComplete(); guard++)
-                    if (!order.Any(stat => controller.AddStatPoint(stat))) break;
-                screen.SetClass(gunslinger);
-                foreach (object w in Frames(15)) yield return w;
-                if (pistolero != null) screen.SetArchetype(pistolero);
-                foreach (object w in Frames(20)) yield return w;
-                rows["raceSet"] = controller.Preview.Progression.Race != null ? controller.Preview.Progression.Race.name : null;
-                rows["archetypeSet"] = pistolero != null && controller.Preview.Progression.IsArchetype(pistolero);
-                rows["gender"] = controller.Preview.Gender.ToString();
+                // Each choice is made on its own native phase, as a player makes it (the race panel only exists on the
+                // race phase), then the screen moves on with its own Next.
                 var navigation = new JArray();
                 rows["navigation"] = navigation;
-                for (int phase = 0; phase < 9 && screen.CurrentPhase != CharBPhase.Type.Abilities; phase++)
+                for (int step = 0; step < 16 && screen.CurrentPhase != CharBPhase.Type.Abilities; step++)
                 {
-                    var previous = screen.CurrentPhase;
-                    if (previous == CharBPhase.Type.Skills)
+                    var phase = screen.CurrentPhase;
+                    navigation.Add(phase.ToString());
+                    if (phase == CharBPhase.Type.Portrait && controller.State.CanSelectPortrait)
+                        screen.SetPortrait(BlueprintRoot.Instance.CharGen.Portraits.First());
+                    else if (phase == CharBPhase.Type.Race)
+                    {
+                        screen.SetGender(Gender.Female);
+                        foreach (object w in Frames(5)) yield return w;
+                        if (human != null) screen.SetRace(human);
+                        foreach (object w in Frames(10)) yield return w;
+                        if (controller.State.CanSelectRaceStat) screen.SetRacialBonus(StatType.Dexterity);
+                    }
+                    else if (phase == CharBPhase.Type.Class || phase == CharBPhase.Type.ClassInChargen)
+                    {
+                        screen.SetClass(gunslinger);
+                        foreach (object w in Frames(10)) yield return w;
+                        if (pistolero != null) screen.SetArchetype(pistolero);
+                    }
+                    else if (phase == CharBPhase.Type.Determinator)
+                    {
+                        var order = new[] { StatType.Dexterity, StatType.Wisdom, StatType.Constitution, StatType.Strength, StatType.Intelligence, StatType.Charisma };
+                        for (int guard = 0; guard < 200 && !controller.State.StatsDistribution.IsComplete(); guard++)
+                            if (!order.Any(stat => controller.AddStatPoint(stat))) break;
+                    }
+                    else if (phase == CharBPhase.Type.Skills)
                         foreach (var skill in StatTypeHelper.Skills)
                         {
                             int budget = controller.State.SkillPointsRemaining;
@@ -520,12 +539,15 @@ namespace KmgLoaderCompatHarness
                                 budget = controller.State.SkillPointsRemaining;
                             }
                         }
+                    foreach (object w in Frames(15)) yield return w;
                     typeof(CharacterBuildController).GetMethod("SetupButton", Any).Invoke(screen, null);
                     screen.ToNextPhase();
                     foreach (object w in Frames(18)) yield return w;
-                    navigation.Add(screen.CurrentPhase.ToString());
-                    if (screen.CurrentPhase == previous) break;
+                    if (screen.CurrentPhase == phase) { navigation.Add("stuck:" + phase); break; }
                 }
+                rows["raceSet"] = controller.Preview.Progression.Race != null ? controller.Preview.Progression.Race.name : null;
+                rows["archetypeSet"] = pistolero != null && controller.Preview.Progression.IsArchetype(pistolero);
+                rows["gender"] = controller.Preview.Gender.ToString();
                 rows["abilitiesReached"] = screen.CurrentPhase == CharBPhase.Type.Abilities;
                 rows["selections"] = new JArray(controller.State.Selections.Select(s => new JObject
                 {

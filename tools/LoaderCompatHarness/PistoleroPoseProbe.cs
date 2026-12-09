@@ -11,7 +11,9 @@ using Kingmaker.Items;
 using Kingmaker.PubSubSystem;
 using Kingmaker.UnitLogic;
 using Kingmaker.UnitLogic.Commands;
+using Kingmaker.View;
 using Kingmaker.View.Equipment;
+using Kingmaker.UnitLogic.Abilities.Blueprints;
 using Newtonsoft.Json.Linq;
 using UnityEngine;
 
@@ -59,6 +61,10 @@ namespace KmgLoaderCompatHarness
                         at => RigGunslinger("PoseSmall", at, SmallRigUnitGuid)))) yield return w;
                 }
                 foreach (object w in Round2Step("inventory-female-human", rows, () => PoseInventory(rows, root, human))) yield return w;
+                foreach (object w in Round2Step("clip-female-human", rows, () => PoseClip(rows, root, from, to,
+                    at => DollGunslinger("PoseClip", at, human, Kingmaker.Blueprints.Gender.Female), "female-human"))) yield return w;
+                foreach (object w in Round2Step("clip-small-rig", rows, () => PoseClip(rows, root, from, to,
+                    at => RigGunslinger("PoseClipSmall", at, SmallRigUnitGuid), "small-rig"))) yield return w;
             }
             finally
             {
@@ -137,16 +143,19 @@ namespace KmgLoaderCompatHarness
             try
             {
                 restoreCamera = CloseUp(actor, row);
+                NarrowCamera(actor);
                 Fight(actor, target);
                 actor.View.HandsEquipment.ForceSwitch(true);
                 actor.Orientation = Quaternion.LookRotation(to - from).eulerAngles.y;
                 yield return GameSeconds(1.2);
                 row["idleFront"] = MeasurePose(actor);
+                NarrowCamera(actor);
                 foreach (object w in CaptureNamed(new JArray(), "pose-" + key + "-front")) yield return w;
                 float facing = actor.Orientation;
                 actor.Orientation = facing + 90f;
                 yield return GameSeconds(0.6);
                 row["idleSide"] = MeasurePose(actor);
+                NarrowCamera(actor);
                 foreach (object w in CaptureNamed(new JArray(), "pose-" + key + "-side")) yield return w;
                 actor.Orientation = facing;
                 yield return GameSeconds(0.6);
@@ -173,7 +182,8 @@ namespace KmgLoaderCompatHarness
                 row["atAttackRoll"] = atRoll;
                 if (off != null)
                 {
-                    // Candidate off-hand corrections, applied to the live off-hand model only, measured and photographed.
+                    // The product's applied off-hand offset is measured as found ("asApplied"); the earlier survey's candidate
+                    // corrections are kept for comparison (absolute local rotations on the live off-hand model).
                     var candidates = new JObject();
                     row["offHandCandidates"] = candidates;
                     WeaponSet set = actor.View.HandsEquipment.GetSelectedWeaponSet();
@@ -210,6 +220,130 @@ namespace KmgLoaderCompatHarness
                 spawned.Remove(unit);
             }
             yield return GameSeconds(0.3);
+        }
+
+        /// <summary>A tight framing on the actor (the close-up's zoom plus a narrow field of view), refreshed per capture.</summary>
+        private static void NarrowCamera(UnitEntityData actor)
+        {
+            CameraRig rig = UnityEngine.Object.FindObjectOfType<CameraRig>();
+            if (rig == null || rig.Camera == null) return;
+            rig.ScrollToImmediately(actor.Position);
+            rig.Camera.fieldOfView = 9f;
+        }
+
+        /// <summary>
+        /// A normal-speed world clip (30 frames per game second, game camera): two pistols drawn into empty hands, a dual
+        /// full attack (aiming and firing), an explicit Reload Firearm of the main pistol (free with paper cartridges and
+        /// Rapid Reload, the off-hand pistol put away and drawn again by Gun Twirling with Quick Draw) and a weapon-set switch
+        /// to an empty set (stowing). Markers are read at each stage.
+        /// </summary>
+        private IEnumerable<object> PoseClip(JObject rows, string root, Vector3 from, Vector3 to, Func<Vector3, UnitEntityData> make, string name)
+        {
+            var row = new JObject();
+            rows["clip-" + name] = row;
+            Game.Instance.IsPaused = true;
+            UnitEntityData actor = make(from);
+            UnitEntityData target = SpawnHostile(actor, to);
+            target.IsBrainActive = false;
+            target.Descriptor.State.AddCondition(UnitCondition.CantMove);
+            target.Descriptor.Stats.HitPoints.AddModifier(5000, (GameLogicComponent)null, Kingmaker.Enums.ModifierDescriptor.None);
+            actor.IsBrainActive = false;
+            actor.Stats.AdditionalAttackBonus.BaseValue = 100;
+            FreeReloadKit(actor);
+            var sets = actor.Body.HandsEquipmentSets;
+            actor.Body.CurrentHandEquipmentSetIndex = 0;
+            foreach (int index in new[] { 0, 1 })
+            {
+                if (sets[index].PrimaryHand.HasItem) sets[index].PrimaryHand.RemoveItem(false);
+                if (sets[index].SecondaryHand.HasItem) sets[index].SecondaryHand.RemoveItem(false);
+            }
+            var main = new ItemEntityWeapon(Firearm("Pistol"));
+            var off = new ItemEntityWeapon(Firearm("Pistol"));
+            var ammunition = new AmmunitionScope();
+            Action restoreCamera = null;
+            FrameRecorder recorder = null;
+            var stages = new JObject();
+            row["stages"] = stages;
+            observer.Shooters.Add(actor);
+            try
+            {
+                ammunition.Exactly(0, 0, 6);
+                restoreCamera = CloseUp(actor, row);
+                Fight(actor, target);
+                actor.JoinCombat();
+                actor.Orientation = Quaternion.LookRotation(to - from).eulerAngles.y;
+                yield return GameSeconds(0.8);
+                NarrowCamera(actor);
+                Camera.main.fieldOfView = 12f;
+                recorder = new FrameRecorder(Camera.main, Path.Combine(root, "clip-" + name));
+                for (int i = 0; i < 15; i++) { recorder.Capture(); yield return null; }
+                // Draw both pistols into the empty hands.
+                actor.Body.PrimaryHand.InsertItem(main);
+                for (int i = 0; i < 20; i++) { recorder.Capture(); yield return null; }
+                actor.Body.SecondaryHand.InsertItem(off);
+                SetRounds(main, true);
+                SetRounds(off, true);
+                for (int i = 0; i < 30; i++) { recorder.Capture(); yield return null; }
+                stages["drawn"] = MeasurePose(actor);
+                // Aim and fire: a dual full attack.
+                actor.CombatState.Cooldown.StandardAction = 0f;
+                actor.CombatState.Cooldown.MoveAction = 0f;
+                var attack = new UnitAttack(target) { ForceFullAttack = true };
+                attack.IgnoreCooldown(null);
+                actor.Commands.Run(attack);
+                int before = observer.Shots.Count;
+                var atRoll = new JArray();
+                stages["atAttackRoll"] = atRoll;
+                double started = Now();
+                yield return Until(name + " attack", () =>
+                {
+                    recorder.Capture();
+                    while (observer.Shots.Count > before + atRoll.Count)
+                    {
+                        var shot = observer.Shots[before + atRoll.Count];
+                        atRoll.Add(new JObject { ["hand"] = Hand(actor, shot.Key.Weapon), ["pose"] = MeasurePose(actor) });
+                    }
+                    return attack.IsFinished || Now() > started + 10;
+                }, 40);
+                for (int i = 0; i < 20; i++) { recorder.Capture(); yield return null; }
+                // Reload the main pistol explicitly.
+                var reloadBlueprint = (BlueprintAbility)ProductStatic(Bootstrap, "ReloadTestMusketAbility");
+                var toggle = SelectionToggle(actor);
+                if (toggle != null) toggle.IsOn = false;
+                actor.CombatState.Cooldown.StandardAction = 0f;
+                actor.CombatState.Cooldown.MoveAction = 0f;
+                var reload = new JObject();
+                stages["reload"] = reload;
+                if (actor.Descriptor.Abilities.GetAbility(reloadBlueprint) != null)
+                {
+                    UnitUseAbility command = Use(actor, reloadBlueprint, actor, reload);
+                    double reloadStarted = Now();
+                    yield return Until(name + " reload", () => { recorder.Capture(); return command.IsFinished || Now() > reloadStarted + 8; }, 30);
+                    reload.Merge(Used(command));
+                }
+                for (int i = 0; i < 30; i++) { recorder.Capture(); yield return null; }
+                stages["afterReload"] = new JObject { ["weapons"] = Pair(main, off), ["pose"] = MeasurePose(actor) };
+                // Stow: switch to the empty set.
+                actor.Body.CurrentHandEquipmentSetIndex = 1;
+                for (int i = 0; i < 60; i++) { recorder.Capture(); yield return null; }
+                stages["stowed"] = MeasurePose(actor);
+                row["frames"] = recorder.Frames;
+                row["frameTimes"] = recorder.FrameTimes.Count;
+            }
+            finally
+            {
+                if (recorder != null) recorder.Dispose();
+                ammunition.Dispose();
+                observer.Shooters.Remove(actor);
+                actor.Commands.InterruptAll(true);
+                if (restoreCamera != null) restoreCamera();
+            }
+            foreach (UnitEntityData unit in new[] { target, actor })
+            {
+                observer.Units.Remove(unit);
+                RemoveWitness(unit);
+                spawned.Remove(unit);
+            }
         }
 
         /// <summary>Per held hand: the attached bone, the model's world frame and its markers against the hand and facing.</summary>

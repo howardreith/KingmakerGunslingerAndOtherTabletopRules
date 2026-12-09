@@ -189,9 +189,9 @@ namespace KmgLoaderCompatHarness
                 row["before"] = new JObject { ["weapons"] = Pair(primary, secondary), ["ammunition"] = ammunition.Counts() };
                 actor.CombatState.Cooldown.StandardAction = 0f;
                 actor.CombatState.Cooldown.MoveAction = 0f;
-                var reload = actor.Descriptor.Abilities.GetAbility((BlueprintAbility)ProductStatic(Bootstrap, "ReloadTestMusketAbility"));
-                var data = new AbilityData(reload);
-                row["autoUseAvailable"] = actor.GetAvailableAutoUseAbility() != null;
+                // The native desktop handler passes the unit's own available auto-use ability.
+                AbilityData data = actor.GetAvailableAutoUseAbility();
+                row["autoUseAvailable"] = data != null;
                 var command = (UnitCommand)orders.GetMethod("CreateAutoUse", Any).Invoke(null,
                     new object[] { data, new TargetWrapper(target), target.View.gameObject });
                 row["generated"] = command == null ? null : command.GetType().Name + (command is UnitUseAbility ? ":" + ((UnitUseAbility)command).Spell.Blueprint.name : "");
@@ -281,9 +281,13 @@ namespace KmgLoaderCompatHarness
                         }
                         else
                         {
-                            // The player's click on an unavailable action: the native command refuses it with the reason banner.
-                            actor.Commands.Run(new UnitUseAbility(data, new TargetWrapper(actor)));
-                            yield return GameSeconds(0.5);
+                            // The player's click on the unavailable action-bar slot: the native slot shows the reason banner
+                            // and logs it; the banner is photographed.
+                            Game.Instance.UI.SelectionManager.SelectUnit(actor.View, true, false, false);
+                            var slot = new Kingmaker.UI.UnitSettings.MechanicActionBarSlotAbility { Ability = data, Unit = actor };
+                            slot.OnClick();
+                            for (int f = 0; f < 6; f++) yield return null;
+                            foreach (object w in CaptureNamed(new JArray(), "quick-clear-banner-" + scenario + "-" + ability.name)) yield return w;
                         }
                         use["after"] = Pair(primary, secondary);
                         use["gritSpent"] = grit - Grit(actor);
