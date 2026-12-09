@@ -93,14 +93,19 @@ namespace KingmakerGunslinger.Firing
         {
             firearm = null;
             string reason;
+            // A character who may not fire never fires the held firearm: its attacks are ordinary native attacks and
+            // are not bound to that firearm's order or condition (FirearmOrderBindingPolicy).
             return actor != null && actor.Descriptor != null && target != null &&
                 target.Descriptor != null && !target.Descriptor.State.IsDead &&
                 actor.Descriptor.State.CanAct && actor.CanAttack(target) &&
+                FirearmUsePolicy.BindsFirearmOrder(FirearmUseEligibility.MayFire(actor)) &&
                 ExactEquippedFirearmResolver.TryResolve(actor.Descriptor,
                     out firearm, out reason);
         }
         internal static UnitCommand CreateAttack(UnitEntityData actor, UnitEntityData target)
         {
+            if (!FirearmUsePolicy.BindsFirearmOrder(FirearmUseEligibility.MayFire(actor)))
+                return UnitAttack.CreateAttackCommand(actor, target);
             if (actor != null && ExactEquippedFirearmResolver.IsDualEarlyPistols(actor.Descriptor))
                 return DualFirearmAttackRuntime.ConstructPlayerOrder(actor, target, () => UnitAttack.CreateAttackCommand(actor, target));
             ExactEquippedFirearmContext firearm;
@@ -121,6 +126,7 @@ namespace KingmakerGunslinger.Firing
             UnitEntityData actor)
         {
             ExactEquippedFirearmContext firearm;
+            if (!FirearmUsePolicy.BindsFirearmOrder(FirearmUseEligibility.MayFire(actor))) return new UnitAttack(target);
             if (actor != null && ExactEquippedFirearmResolver.IsDualEarlyPistols(actor.Descriptor))
                 return DualFirearmAttackRuntime.ConstructPlayerOrder(actor, target, () => new UnitAttack(target));
             return Resolve(actor, target, out firearm)
@@ -260,7 +266,8 @@ namespace KingmakerGunslinger.Firing
             if (Get(command) != null || !(command is UnitAttack)) return;
             ExactEquippedFirearmContext firearm;
             string reason;
-            if (actor != null && ExactEquippedFirearmResolver.TryResolve(
+            if (actor != null && FirearmUsePolicy.BindsFirearmOrder(FirearmUseEligibility.MayFire(actor)) &&
+                ExactEquippedFirearmResolver.TryResolve(
                 actor.Descriptor, out firearm, out reason))
                 Track(command, actor, firearm.Weapon, CurrentForAutomatic(actor), false);
         }

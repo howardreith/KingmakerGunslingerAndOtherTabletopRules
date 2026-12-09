@@ -43,6 +43,16 @@ namespace KingmakerGunslinger.Firing
         }
 
         /// <summary>
+        /// Firearm order tracking (the accepted order, the held-back sequence after a misfire, the Wrecked check)
+        /// protects commands that fire. A character who may not fire has every shot withheld, so its attack commands
+        /// are not bound to the held firearm: a Wrecked or held-back pistol in the other hand cannot cancel the sword.
+        /// </summary>
+        internal static bool BindsFirearmOrder(bool mayFire)
+        {
+            return mayFire;
+        }
+
+        /// <summary>
         /// The planned attacks a character who may not fire keeps, by position: every attack that is not a firearm
         /// shot, in its original order.
         /// </summary>

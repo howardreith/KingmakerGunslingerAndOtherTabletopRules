@@ -131,6 +131,31 @@ namespace KingmakerGunslinger.DomainTests
                 withholding.Contains("FirearmUsePolicy.KeptAttacks(fires, false)"),
                 "Shots are withheld where the native command builds its attack list.");
             Assertions.True(policy != null, "policy");
+
+            // The surviving attack does not depend on the unused pistol (a Wrecked or held-back pistol beside a sword).
+            Assertions.False(KingmakerGunslinger.Firing.FirearmUsePolicy.BindsFirearmOrder(false),
+                "A character who may not fire: its attack commands are not bound to the held firearm's order or condition.");
+            Assertions.True(KingmakerGunslinger.Firing.FirearmUsePolicy.BindsFirearmOrder(true),
+                "A character who fires keeps the firearm order protections (accepted order, held-back sequence, Wrecked).");
+            string order = ThirdPlaytestSource("src/KingmakerGunslinger/Firing/NativeFirearmAttackOrder.cs");
+            const string bind = "FirearmUsePolicy.BindsFirearmOrder(FirearmUseEligibility.MayFire(actor))";
+            int binds = 0;
+            for (int at = order.IndexOf(bind, System.StringComparison.Ordinal); at >= 0;
+                at = order.IndexOf(bind, at + bind.Length, System.StringComparison.Ordinal)) binds++;
+            Assertions.Equal(4, binds, "Firearm resolution for an order, both attack constructors and command initialization " +
+                "ask the binding rule before attaching firearm tracking.");
+            Assertions.True(order.Contains("firearm.EffectiveCondition != FirearmCondition.Wrecked") &&
+                order.Contains("firearm.EffectiveCondition == FirearmCondition.Wrecked"),
+                "Commands that fire keep the Wrecked checks at submission and execution.");
+            // Two held pistols do not make the order firearm-only: a natural weapon still attacks.
+            int slot = withholding.IndexOf("internal static WeaponSlot OtherAttackSlot", System.StringComparison.Ordinal);
+            string slotBody = withholding.Substring(slot, withholding.IndexOf("private static void AfterCreateFullAttack",
+                System.StringComparison.Ordinal) - slot);
+            Assertions.True(!slotBody.Contains("IsDualEarlyPistols") && slotBody.Contains("unit.Body.AdditionalLimbs"),
+                "The other-attack search reaches additional limbs whatever the hands hold.");
+            string dual = ThirdPlaytestSource("src/KingmakerGunslinger/Firing/DualFirearmAttackRuntime.cs");
+            Assertions.True(dual.Contains("actor.Descriptor == null || !FirearmUseEligibility.MayFire(actor) ||"),
+                "The two-pistol planner stands aside for a character who may not fire.");
         }
 
         private static void CombatLogLinesCarryDisplayNames()

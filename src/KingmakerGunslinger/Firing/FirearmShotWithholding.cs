@@ -93,12 +93,11 @@ namespace KingmakerGunslinger.Firing
         /// <summary>
         /// The slot an order would attack with that is not a firearm, chosen as the native single attack chooses: the
         /// main hand, then the off hand (each only when the native attack count gives it an attack), then a limb that
-        /// carries a weapon. Null when the order would have nothing but shots. Two held pistols are one firing order.
+        /// carries a weapon (a bite beside two held pistols). Null when the order would have nothing but shots.
         /// </summary>
         internal static WeaponSlot OtherAttackSlot(UnitEntityData unit)
         {
             if (unit == null || unit.Body == null || unit.Descriptor == null) return null;
-            if (ExactEquippedFirearmResolver.IsDualEarlyPistols(unit.Descriptor)) return null;
             if (unit.Body.HandsAreEnabled)
             {
                 RuleCalculateAttacksCount count = Kingmaker.RuleSystem.Rulebook.Trigger(new RuleCalculateAttacksCount(unit));

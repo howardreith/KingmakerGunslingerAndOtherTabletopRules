@@ -450,7 +450,9 @@ namespace KingmakerGunslinger.Firing
         {
             UnitEntityData actor = command == null ? null : command.Executor;
             ExactEquippedFirearmContext primary, secondary;
-            if (actor == null || actor.Descriptor == null ||
+            // A character who may not fire has both pistols' shots withheld (FirearmShotWithholding): nothing is planned,
+            // reloaded or held back for them, and any other attack (a natural weapon) proceeds natively.
+            if (actor == null || actor.Descriptor == null || !FirearmUseEligibility.MayFire(actor) ||
                 !ExactEquippedFirearmResolver.TryResolveDualEarlyPistols(actor.Descriptor, out primary, out secondary))
                 return null;
             DualOrder order;
