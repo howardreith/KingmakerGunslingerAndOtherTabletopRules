@@ -145,12 +145,13 @@ namespace KingmakerGunslinger.Firing
             if (disposition == EmptyFirearmCommandDisposition.RejectInterrupted)
                 Interlocked.Increment(ref _sequenceInterruptionRejections);
             ModContext context;
-            if (ModContext.TryGet(out context))
-                context.Logger.Info("firearms", "attack.command-rejected",
-                    message + " disposition=" + disposition);
+            // The class-grit refusal writes its own line (bounded per character and route); the other dispositions log here.
             if (disposition == EmptyFirearmCommandDisposition.RejectNoClassGrit)
                 FirearmUseEligibility.Refused(executor, "attack-construction", message,
                     NativeFirearmAttackOrder.SimulatingInput);
+            else if (ModContext.TryGet(out context))
+                context.Logger.Info("firearms", "attack.command-rejected",
+                    message + " disposition=" + disposition);
             result = null;
             if (disposition == EmptyFirearmCommandDisposition.QueueReload &&
                 executor != null)

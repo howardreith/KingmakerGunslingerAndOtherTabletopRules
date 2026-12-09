@@ -80,6 +80,15 @@ namespace KingmakerGunslinger.Firing
                 (string.IsNullOrEmpty(firearmName) ? "a firearm" : firearmName) + ": " + Requirement + ".";
         }
 
+        /// <summary>
+        /// A refusal that repeats for the same character on the same route within the warning interval is counted, not
+        /// logged again: the next logged line carries how many were not written.
+        /// </summary>
+        internal static bool ShouldLog(double now, double? lastLogged, bool sameRoute)
+        {
+            return !sameRoute || ShouldWarn(now, lastLogged);
+        }
+
         internal static bool ShouldWarn(double now, double? lastWarned)
         {
             return !lastWarned.HasValue || now < lastWarned.Value || now - lastWarned.Value >= WarningIntervalSeconds;

@@ -17,12 +17,19 @@ namespace KingmakerGunslinger.Firing
     /// </summary>
     internal static class FirearmUseEligibility
     {
-        private sealed class WarningClock { internal double? Last; }
+        private sealed class WarningClock
+        {
+            internal double? Last, LastLogged;
+            internal string LoggedRoute;
+            internal long Unlogged;
+        }
         private static readonly ConditionalWeakTable<UnitEntityData, WarningClock> Clocks =
             new ConditionalWeakTable<UnitEntityData, WarningClock>();
-        private static long _denied;
+        private static long _denied, _logged;
 
         internal static long Denied { get { return System.Threading.Interlocked.Read(ref _denied); } }
+        /// <summary>Refusal lines actually written to the product log (repeats inside the interval are counted, not written).</summary>
+        internal static long LoggedRefusals { get { return System.Threading.Interlocked.Read(ref _logged); } }
 
         internal static bool MayFire(UnitEntityData unit)
         {
@@ -76,14 +83,23 @@ namespace KingmakerGunslinger.Firing
         {
             System.Threading.Interlocked.Increment(ref _denied);
             ModContext context;
-            if (ModContext.TryGet(out context))
-                context.Logger.Info("firearms", "use.denied-no-grit", "route=" + route + ";unit=" +
-                    (unit == null ? "<null>" : unit.CharacterName) + ";preview=" + preview + ";" + reason);
+            ModContext.TryGet(out context);
+            WarningClock clock = unit == null ? null : Clocks.GetOrCreateValue(unit);
+            double now = Time.realtimeSinceStartup;
+            // The same refusal repeated on the same route is logged once per interval with the count of the repeats.
+            if (clock == null || FirearmUsePolicy.ShouldLog(now, clock.LastLogged, string.Equals(clock.LoggedRoute, route, StringComparison.Ordinal)))
+            {
+                System.Threading.Interlocked.Increment(ref _logged);
+                if (context != null)
+                    context.Logger.Info("firearms", "use.denied-no-grit", "route=" + route + ";unit=" +
+                        (unit == null ? "<null>" : unit.CharacterName) + ";preview=" + preview +
+                        (clock != null && clock.Unlogged > 0 ? ";repeatsNotLogged=" + clock.Unlogged : "") + ";" + reason);
+                if (clock != null) { clock.LastLogged = now; clock.LoggedRoute = route; clock.Unlogged = 0; }
+            }
+            else clock.Unlogged++;
             if (preview || unit == null || string.IsNullOrEmpty(reason)) return;
             try
             {
-                WarningClock clock = Clocks.GetOrCreateValue(unit);
-                double now = Time.realtimeSinceStartup;
                 if (!FirearmUsePolicy.ShouldWarn(now, clock.Last)) return;
                 clock.Last = now;
                 UIUtility.SendWarning(reason);

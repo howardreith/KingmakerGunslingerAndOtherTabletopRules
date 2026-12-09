@@ -1149,6 +1149,8 @@
     <Compile Include="Firing\FirearmDischargeRuntime.cs" />
     <Compile Include="Firing\EmptyFirearmAttackPolicy.cs" />
     <Compile Include="Firing\FirearmShotWithholding.cs" />
+    <Compile Include="Firing\AutomaticAttackPolicy.cs" />
+    <Compile Include="Firing\AutomaticAttackAvailability.cs" />
     <Compile Include="Firing\FirearmUsePolicy.cs" />
     <Compile Include="Firing\FirearmUseEligibility.cs" />
     <Compile Include="Reloading\DualReloadTargetPolicy.cs" />

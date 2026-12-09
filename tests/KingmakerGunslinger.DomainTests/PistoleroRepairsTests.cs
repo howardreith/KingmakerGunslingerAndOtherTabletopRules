@@ -134,6 +134,37 @@ namespace KingmakerGunslinger.DomainTests
                 "Shots are withheld where the native command builds its attack list.");
             Assertions.True(policy != null, "policy");
 
+            // Automatic play: the brain's attack action is unavailable for a refused order, and the answer is remembered.
+            var reevaluate = (System.Func<bool, bool, double, double, bool>)KingmakerGunslinger.Firing.AutomaticAttackPolicy.MustReevaluate;
+            Assertions.True(reevaluate(false, false, 10d, 0d), "The first question is decided.");
+            Assertions.False(reevaluate(true, false, 10.2d, 10d), "The same question on the next update uses the remembered answer.");
+            Assertions.False(reevaluate(true, false, 10.99d, 10d), "Still remembered just inside the interval.");
+            Assertions.True(reevaluate(true, false, 11d, 10d), "Recomputed after the interval.");
+            Assertions.True(reevaluate(true, true, 10.01d, 10d),
+                "Gaining the grit class feature or changing what is held is seen on the next question.");
+            Assertions.True(reevaluate(true, false, 3d, 10d), "A clock that went backwards (a new session) recomputes.");
+            Assertions.True(KingmakerGunslinger.Firing.AutomaticAttackPolicy.ReportsChange(false, false, true) &&
+                !KingmakerGunslinger.Firing.AutomaticAttackPolicy.ReportsChange(false, false, false) &&
+                !KingmakerGunslinger.Firing.AutomaticAttackPolicy.ReportsChange(true, true, true) &&
+                KingmakerGunslinger.Firing.AutomaticAttackPolicy.ReportsChange(true, true, false) &&
+                KingmakerGunslinger.Firing.AutomaticAttackPolicy.ReportsChange(true, false, true),
+                "A change of answer is reported once; an unchanged answer is not reported again.");
+            Assertions.True(KingmakerGunslinger.Firing.FirearmUsePolicy.ShouldLog(10d, null, true) &&
+                !KingmakerGunslinger.Firing.FirearmUsePolicy.ShouldLog(10.5d, 10d, true) &&
+                KingmakerGunslinger.Firing.FirearmUsePolicy.ShouldLog(10.5d, 10d, false) &&
+                KingmakerGunslinger.Firing.FirearmUsePolicy.ShouldLog(13d, 10d, true),
+                "A refusal repeated on the same route inside the interval is counted, not logged again.");
+            string availability = ThirdPlaytestSource("src/KingmakerGunslinger/Firing/AutomaticAttackAvailability.cs");
+            Assertions.True(availability.Contains("[HarmonyPatch(typeof(BlueprintAiAction), \"IsAvailable\", new[] { typeof(DecisionContext) })]") &&
+                availability.Contains("\"Kingmaker.Controllers.Brain.Blueprints.BlueprintAiAttack\"") &&
+                availability.Contains("!AttackAction.IsInstanceOfType(__instance)") &&
+                availability.Contains("FirearmUseEligibility.RefusesOrder(unit, out reason)") &&
+                availability.Contains("AutomaticAttackPolicy.MustReevaluate(answer.Known, changed, now, answer.Evaluated)") &&
+                availability.Contains("answer.ClassGrit != classGrit") && availability.Contains("!ReferenceEquals(answer.Primary, primary)"),
+                "The native brain's availability question refuses the attack action, from a remembered answer keyed on class grit and the held items.");
+            Assertions.True(eligibility.Contains("FirearmUsePolicy.ShouldLog(now, clock.LastLogged") && eligibility.Contains("repeatsNotLogged="),
+                "Refusal log lines are bounded per character and route and carry the count of repeats.");
+
             // The surviving attack does not depend on the unused pistol (a Wrecked or held-back pistol beside a sword).
             Assertions.False(KingmakerGunslinger.Firing.FirearmUsePolicy.BindsFirearmOrder(false),
                 "A character who may not fire: its attack commands are not bound to the held firearm's order or condition.");
