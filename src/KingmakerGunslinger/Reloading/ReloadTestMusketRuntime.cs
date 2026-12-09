@@ -53,19 +53,22 @@ namespace KingmakerGunslinger.Reloading
         }
 
         /// <summary>
-        /// With two held pistols (each holds one round), Reload Firearm loads the off-hand pistol while "Use Off-Hand
-        /// Pistol" is on; otherwise an empty, usable pistol: the main-hand pistol first, otherwise the off-hand pistol. Its availability reason names the pistol and hand.
+        /// With two held pistols (each holds one round), Reload Firearm loads the pistol DualReloadTargetPolicy names: an
+        /// explicit order follows "Use Off-Hand Pistol" (off hand when on; otherwise the main-hand pistol first, then the
+        /// off-hand pistol when only it needs a reload); a reload the game generates itself (AutomaticReloadScope) uses
+        /// whichever pistol needs it. Its availability reason names the pistol and hand.
         /// </summary>
         internal static ExactEquippedFirearmContext SelectDualReloadTarget(
             ExactEquippedFirearmContext primary, ExactEquippedFirearmContext secondary)
         {
-            if (primary != null && primary.Weapon != null && primary.Weapon.Wielder != null &&
-                DualPistolSelection.PrefersOffHand(primary.Weapon.Wielder)) return secondary;
+            bool prefersOff = primary != null && primary.Weapon != null && primary.Weapon.Wielder != null &&
+                DualPistolSelection.PrefersOffHand(primary.Weapon.Wielder);
             bool primaryNeeds = primary.Firearm.Repository.State.IsEmpty &&
                 primary.EffectiveCondition != FirearmCondition.Wrecked;
             bool secondaryNeeds = secondary.Firearm.Repository.State.IsEmpty &&
                 secondary.EffectiveCondition != FirearmCondition.Wrecked;
-            return primaryNeeds || !secondaryNeeds ? primary : secondary;
+            return DualReloadTargetPolicy.Choose(prefersOff, primaryNeeds, secondaryNeeds, AutomaticReloadScope.Active) ==
+                DualReloadHand.Primary ? primary : secondary;
         }
 
         /// <summary>

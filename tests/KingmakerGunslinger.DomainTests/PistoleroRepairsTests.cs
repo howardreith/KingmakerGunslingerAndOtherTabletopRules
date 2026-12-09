@@ -40,6 +40,22 @@ namespace KingmakerGunslinger.DomainTests
                 KingmakerGunslinger.Diagnostics.PlayerCombatLogMessagePolicy.RequireValid(line);
         }
 
+        private static void DualReloadTargetHonorsChoiceAndAutomaticNeed()
+        {
+            var P = KingmakerGunslinger.Reloading.DualReloadHand.Primary;
+            var S = KingmakerGunslinger.Reloading.DualReloadHand.Secondary;
+            var choose = (System.Func<bool, bool, bool, bool, KingmakerGunslinger.Reloading.DualReloadHand>)
+                KingmakerGunslinger.Reloading.DualReloadTargetPolicy.Choose;
+            Assertions.Equal(S, choose(true, true, false, false), "An explicit order with the toggle on keeps the off-hand pistol.");
+            Assertions.Equal(P, choose(false, true, true, false), "Toggle off: the main-hand pistol first.");
+            Assertions.Equal(S, choose(false, false, true, false), "Toggle off: the off-hand pistol when only it needs a reload.");
+            Assertions.Equal(P, choose(true, true, false, true),
+                "A generated reload with the toggle on loads the empty main-hand pistol, not the loaded off-hand one.");
+            Assertions.Equal(S, choose(true, true, true, true), "A generated reload keeps the toggle's choice when it needs one.");
+            Assertions.Equal(S, choose(false, false, true, true), "A generated reload loads the off-hand pistol when only it needs one.");
+            Assertions.Equal(S, choose(true, false, false, true), "Nothing to load: the choice stands (its reason explains why).");
+        }
+
         private static void KillingBlowSpansTheShot()
         {
             Assertions.True(GritRecoveryPolicy.ShotCrossedToZero(5, 0), "Positive to exactly 0 is a killing blow.");

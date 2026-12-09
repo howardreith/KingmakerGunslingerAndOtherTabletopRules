@@ -2344,6 +2344,7 @@ namespace KingmakerGunslinger.DomainTests
             Case("pistolero-repairs.up-close-player-text", UpCloseAndDeadlyPlayerText),
             Case("pistolero-repairs.up-close-combat-log", UpCloseAndDeadlyCombatLogLines),
             Case("pistolero-repairs.killing-blow-spans-shot", KillingBlowSpansTheShot),
+            Case("pistolero-repairs.dual-reload-target", DualReloadTargetHonorsChoiceAndAutomaticNeed),
             Case("dual-pistols.grit-extra-grit-ranks", GritFeatExtraGritRanks),
             Case("dual-pistols.grit-publication-follows-module", GritFeatPublicationFollowsModule),
             Case("dual-pistols.grit-per-performer-feint", GritFeatPerPerformerFeint),
@@ -3824,11 +3825,10 @@ namespace KingmakerGunslinger.DomainTests
                 "Null firearm state qualities must fail closed.");
             string quickClear = ThirdPlaytestSource(
                 "src/KingmakerGunslinger/Deeds/QuickClearAbilityLogic.cs");
-            // Dual pistols: the guidance names the Broken-by-misfire requirement and the two-pistol selection.
-            Assertions.True(quickClear.Contains("must be Broken by a misfire") && quickClear.Contains("Off-Hand Pistol selects") &&
-                quickClear.Contains("at least 1 Grit") &&
-                quickClear.Contains("Wrecked firearms require Repair Firearm"),
-                "Quick Clear unavailable guidance is not player-readable.");
+            // Pistolero playtest repairs: the owner's exact short banner replaces the long guidance.
+            Assertions.True(quickClear.Contains("return \"The firearm to clear must be broken.\";") &&
+                !quickClear.Contains("must be Broken by a misfire"),
+                "Quick Clear unavailable guidance is not the owner's short banner.");
             string combatLog = ThirdPlaytestSource(
                 "src/KingmakerGunslinger/Firearms/FirearmConditionCombatLog.cs");
             string degradationFeedback = ThirdPlaytestSource(

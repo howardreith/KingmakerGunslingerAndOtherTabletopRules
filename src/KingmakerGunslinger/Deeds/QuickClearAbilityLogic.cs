@@ -28,8 +28,9 @@ namespace KingmakerGunslinger.Deeds
         }
         public string GetReason()
         {
-            return "Unavailable: the firearm to clear must be Broken by a misfire (with two pistols, the one Use " +
-                "Off-Hand Pistol selects, or the Broken one) and you need at least 1 Grit. Wrecked firearms require Repair Firearm.";
+            // Owner wording (Pistolero playtest repairs): one short banner. The Broken-from-misfire, grit, action and
+            // Wrecked (Repair Firearm) checks are unchanged.
+            return "The firearm to clear must be broken.";
         }
         public override IEnumerator<AbilityDeliveryTarget> Deliver(
             AbilityExecutionContext context, TargetWrapper target)
