@@ -253,9 +253,10 @@ Before the fix, all off-hand rows read −0.86 to −0.93: the barrel pointed ba
 | Candidate | Commit | Package SHA-256 | Sessions (all PASS) |
 |---|---|---|---|
 | c9 | `94288ef8b` | `625ba50db889c906930594f487387595f9e7b0b12f0c154b583ab9e46971e079` | `pistolero-firing-pose` 20261209T145052Z, `pistolero-firing` 20261209T145351Z, `pistolero-up-close-lethal` 20261209T150059Z |
-| c10 | `0ef226312` (c9 plus the attack-only clip and the one-hand penalty rule; the current product) | `2f884819187ea40202883a617d2da13bb52e2917d64717e64d79172527a540e1` | `pistolero-firing-pose` 20261209T152233Z, `pistolero-firing` 20261209T152519Z |
+| c10 | `0ef226312` (c9 plus the attack-only clip and the one-hand penalty rule) | `2f884819187ea40202883a617d2da13bb52e2917d64717e64d79172527a540e1` | `pistolero-firing-pose` 20261209T152233Z, `pistolero-firing` 20261209T152519Z |
+| c11 | `09c83abcf` (c10 plus the second review's two attack paths; the current product) | `858b54c46c8a36c3202471b24e1458a0d1eb13d3f3262624ebfcb294f98e5a3a` | `pistolero-firing` 20261209T163908Z, `pistolero-firing-pose` 20261209T164517Z, `pistolero-reload-matrix` 20261209T164826Z |
 
-Both development suites passed (1,300 tests each). The Up Close and log-line code is the same in c9 and c10, so the c9
+All three development suites passed (1,300 tests each). The Up Close and log-line code is the same in c9 and c10, so the c9
 lethal session stands for it. A first attempt at the c9 sessions was refused by the launcher's own preflight (after a
 Steam restart, Steam's cloud log no longer showed "Sync Disabled" for App ID 640820 among its last six entries). The
 check was not bypassed; the sessions ran once another lab's ordinary Kingmaker exit had written that line again.
@@ -285,9 +286,38 @@ fixture main character, a party member without the grit class feature; a hostile
 The sword attacks with the same bonus as with no off-hand item (+6), so no two-weapon penalty is charged for the
 withheld shot; with an ordinary off-hand weapon the native penalty still applies (+4/+4). On c9 the last row attacked
 at +2 (the penalty stood for a withheld main-hand shot); c10 removed it. The earlier rows of the firing rule (one
-pistol, two pistols, auto-use reload click, automatic construction, discharge backstop, brain) still refuse as before.
-Two held pistols beside a natural weapon are still refused whole (not observed; a two-pistol list belongs to the
-two-pistol planner).
+pistol, two pistols, auto-use reload click, automatic construction, discharge backstop, brain) still refuse as before
+(repeated on c11).
+
+**Second review (at `32ddf7a4e`): the surviving attack must not depend on the unused pistol.** Two paths remained:
+
+- *A Wrecked pistol could still cancel the sword.* The attack command was still bound to the held firearm's order
+  (`NativeFirearmAttackOrder`), whose submission and execution checks refuse a Wrecked firearm. A character who may
+  not fire now gets ordinary native attack commands: firearm resolution for an order, both attack constructors and
+  command initialization ask `FirearmUsePolicy.BindsFirearmOrder` first. Characters who fire keep every protection
+  (accepted order, held-back sequence after a misfire, the Wrecked checks).
+- *Two held pistols suppressed a natural attack.* The other-attack search returned early for two pistols, before it
+  looked at additional limbs. It now reaches the limbs whatever the hands hold, and the two-pistol planner stands
+  aside for a character who may not fire.
+
+**Native observation** (c11, `pistolero-firing`; every case below is checked by the probe itself, which fails the
+session on a pistol attack roll, a changed pistol, changed ammunition, an unfinished command or a missing attack):
+
+| Loadout and order | Attack rolls made | Pistols after | Ammunition |
+|---|---|---|---|
+| Longsword main, **Wrecked** pistol off; single attack through native attack construction | longsword, main hand, +6 | Wrecked, empty (unchanged) | unchanged |
+| Longsword main, **Wrecked** pistol off; native click, full attack | longsword, main hand, +6 | unchanged | unchanged |
+| Control: longsword main and a bite; full attack | longsword +6, bite +1 | | |
+| **Two loaded pistols and a bite**; single attack | one bite, +1 | both still loaded, Normal | unchanged |
+| **Two loaded pistols and a bite**; native click, full attack | one bite, +1 (the control's number and bonus) | both still loaded | unchanged |
+
+The six sword-and-pistol rows above repeated their c10 results on c11. The bite is a native additional limb
+(`UnitBody.AddAdditionalLimb`, Bite1d6). `pistolero-reload-matrix` was repeated on c11 as a control for characters
+who fire (PASS).
+
+A character **with** class grit holding a sword and a Wrecked off-hand pistol is unchanged by this follow-up: its
+attack commands remain bound to the firearm as in v0.0.205. That is outside the class-grit restriction and was not
+examined here.
 
 ### 2. The off-hand-only firing pose
 
@@ -322,6 +352,16 @@ muzzle to the projectile's target point. "Angle" is between the visible barrel (
 - The grip stays in the palm throughout (0.021 m / 0.016 m).
 - The flash and the shot use the same line by construction; the projectile's own bolt model is hidden.
 
+**Probe validity (second review).** The firing-pose cases now fail the session unless each attack command finished
+with Success inside its time limit, each attack launched a projectile, the expected hand fired the expected number of
+shots, every shot has its muzzle and grip markers, valid angle measurements and launch-frame stills, the expected
+clip was playing (PiercingOneHanded for the before case and the main-hand control, Fencing otherwise), the launch
+reader did not fault, and the clip recorded frames. A case that throws or never reaches its verdict also fails. This
+is validity only; no pose tolerance was added. On c11 (`pistolero-firing-pose` 20261209T164517Z) all eight cases met
+it, with the same picture as c10: off hand alone 49° to 59° before and 17° to 21° after on the Human rig, 48° to 55°
+and 20° to 23° on the Small rig; main-hand control 16° to 17° and 16° to 24°; two pistols 23° to 25° and 27° to 29°.
+The product's animation code is the same in c10 and c11, so the committed c10 stills stand.
+
 Stills (`docs/evidence/pistolero-repairs/fire-<rig>-<case>-<shot>-<view>.jpg`, two frames after the launch frame so the
 flash is visible): off hand alone before and after from above and from the left side (after also from the right), and
 the main-hand and two-pistol controls from above. The normal-speed off-hand-only clips (168 frames each: stance, two
@@ -344,6 +384,27 @@ were published and none was refused; the combat log shows "Trace regains 1 grit:
 3)." (still `up-close-weaponKills-named-trace.jpg`). All eleven lethal cases repeat their earlier results.
 
 Older log lines of the mod still pass names through the whole-message check; they were not changed here.
+
+### 4. The launcher's Steam Cloud check (second review; a harness change, separate from the gameplay)
+
+The loader-compat preflight proved "Steam Cloud is off for Kingmaker" by finding "Sync Disabled" among the app's last
+six cloud-log entries. A Steam restart writes eight unrelated entries for the app, which pushed a valid entry out of
+that window (the refusal recorded above); and an older entry inside the window could have satisfied the check after a
+later contrary one. The check now needs three things to agree and refuses when any is missing, ambiguous or
+contradictory (`LoaderCompat.Common.ps1`, `Resolve-LcSteamCloudState`):
+
+1. exactly one Steam account is identified: the logged-in account, or the only (or most recent) account this Steam
+   installation knows when Steam is offline;
+2. that account's stored setting for the app reads `cloudenabled "0"` (`userdata/<account>/7/remote/sharedconfig.vdf`);
+3. the most recent launch or exit sync entry for the app in Steam's cloud log (current log, then the previous one) says
+   "Sync Disabled", and no later entry for the app reports an upload, a download or a conflict.
+
+The evidence read is written to each session as `steam-cloud-preflight.json` and summarised in `session-summary.json`.
+Fourteen offline checks were added to `Test-LoaderCompatSafety.ps1` (161 checks, all pass), including the restart
+case, a later enabled entry, a later conflict, an enabled or unrecorded setting, an unknown or ambiguous account and
+an empty log. On this machine the c11 sessions recorded: one account (offline, from `loginusers.vdf`), stored setting
+"0" written 2026-11-18, and the latest exit entry "AC Exit,Sync Disabled". Not examined: what Steam writes for this
+app with Cloud enabled and signed in; the check treats any launch or exit entry without "Sync Disabled" as a refusal.
 
 ### Report corrections
 
