@@ -39,13 +39,16 @@ namespace KingmakerGunslinger.Firing
                 new List<KeyValuePair<UnitCommand, Binding>>();
             internal readonly List<UnitCommand> SubmittedDual = new List<UnitCommand>();
         }
+        /// <summary>True while a native input handler runs a turn-based preview (no order is accepted).</summary>
+        [ThreadStatic] internal static bool SimulatingInput;
         internal static InputInvocation BeginInput() { return new InputInvocation(); }
         internal static void SetInputSimulation(InputInvocation invocation, bool simulated)
-        { invocation.Simulated = simulated; }
+        { invocation.Simulated = simulated; SimulatingInput = simulated; }
         internal static void CompleteInput(InputInvocation invocation)
         { invocation.Completed = true; }
         internal static void EndInput(InputInvocation invocation)
         {
+            SimulatingInput = false;
             if (invocation.Completed) return;
             foreach (UnitCommand dual in invocation.SubmittedDual)
                 DualFirearmAttackRuntime.RevokeSubmitted(dual);
@@ -130,6 +133,13 @@ namespace KingmakerGunslinger.Firing
                 return UnitUseAbility.CreateCastCommand(ability, target);
             var view = clickedObject == null ? null : clickedObject.GetComponent<Kingmaker.View.UnitEntityView>();
             UnitEntityData actor = ability.Caster.Unit;
+            string useReason;
+            if (view != null && FirearmUseEligibility.DeniesFiring(actor, out useReason))
+            {
+                // Clicking an enemy with auto-use Reload Firearm is a firing order: refused before any reload.
+                FirearmUseEligibility.Refused(actor, "auto-use-click", useReason, SimulatingInput);
+                return null;
+            }
             if (view != null && actor != null && ExactEquippedFirearmResolver.IsDualEarlyPistols(actor.Descriptor) &&
                 ReferenceEquals(actor.GetAvailableAutoUseAbility(), ability))
             {
@@ -300,6 +310,14 @@ namespace KingmakerGunslinger.Firing
             Binding binding = Get(command);
             if (binding != null && binding.Preview) return true;
             var reload = command as UnitUseAbility;
+            string useReason;
+            if (reload != null && command.AiAction != null && ReferenceEquals(reload.Spell.Blueprint,
+                    BlueprintBootstrap.ReloadTestMusketAbility) && FirearmUseEligibility.DeniesFiring(actor, out useReason))
+            {
+                // An automatic reload serves a shot the character may not fire.
+                FirearmUseEligibility.Refused(actor, "automatic-reload", useReason, false);
+                return false;
+            }
             if (binding == null && reload != null &&
                 command.AiAction != null && ReferenceEquals(reload.Spell.Blueprint,
                     BlueprintBootstrap.ReloadTestMusketAbility))

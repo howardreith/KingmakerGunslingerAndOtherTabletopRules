@@ -70,6 +70,12 @@ namespace KingmakerGunslinger.Firing
             Interlocked.Increment(ref _evaluatedAttacks);
             ExactEquippedFirearmContext firearm;
             string reason;
+            string useReason;
+            bool deniedUse = FirearmUseEligibility.DeniesFiring(executor, out useReason);
+            if (EmptyFirearmAttackPolicy.EvaluateUse(deniedUse, !deniedUse) ==
+                EmptyFirearmCommandDisposition.RejectNoClassGrit)
+                return Reject(executor, __1, EmptyFirearmCommandDisposition.RejectNoClassGrit,
+                    useReason, ref __result);
             if (ExactEquippedFirearmResolver.IsDualEarlyPistols(executor.Descriptor))
             {
                 // Two pistols: each scheduled attack is decided for its own pistol when the command builds its list
@@ -138,6 +144,9 @@ namespace KingmakerGunslinger.Firing
             if (ModContext.TryGet(out context))
                 context.Logger.Info("firearms", "attack.command-rejected",
                     message + " disposition=" + disposition);
+            if (disposition == EmptyFirearmCommandDisposition.RejectNoClassGrit)
+                FirearmUseEligibility.Refused(executor, "attack-construction", message,
+                    NativeFirearmAttackOrder.SimulatingInput);
             result = null;
             if (disposition == EmptyFirearmCommandDisposition.QueueReload &&
                 executor != null)

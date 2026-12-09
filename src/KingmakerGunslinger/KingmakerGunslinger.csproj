@@ -1146,6 +1146,8 @@
     <Compile Include="Firing\FirearmDischargeResult.cs" />
     <Compile Include="Firing\FirearmDischargeRuntime.cs" />
     <Compile Include="Firing\EmptyFirearmAttackPolicy.cs" />
+    <Compile Include="Firing\FirearmUsePolicy.cs" />
+    <Compile Include="Firing\FirearmUseEligibility.cs" />
     <Compile Include="Firing\BrokenSequenceInterruptionPolicy.cs" />
     <Compile Include="Firing\BrokenSequenceSuppressionRuntime.cs" />
     <Compile Include="Firing\FirearmAttackOrderLedger.cs" />
@@ -1350,6 +1352,7 @@
     <Compile Include="GritFeats\GunTwirlingFeint.cs" />
     <Compile Include="GritFeats\GunTwirlingFeintActionPatches.cs" />
     <Compile Include="GritFeats\GritFeatsModule.cs" />
+    <Compile Include="GritFeats\AmateurRetirement.cs" />
     <Compile Include="Reloading\RapidReloadRuntime.cs" />
     <Compile Include="Reloading\RapidReloadPrerequisiteRules.cs" />
     <Compile Include="Reloading\ReloadAbilityPresentationPatches.cs" />

@@ -125,11 +125,9 @@ namespace KingmakerGunslinger.Grit
             bool exactFirearm = FirearmMarkerLookup.ReadFromRuleEvent(attackRoll)
                 .IsExactFirearm;
             int characterLevel = CharacterLevel(initiator);
+            // Grit is regained only by an owner of the class grit feature (Gunslinger or Mysterious Stranger grit).
             bool hasGunslinger = blueprints != null && initiator != null &&
-                initiator.Descriptor != null &&
-                (initiator.Descriptor.Progression.GetClassLevel(
-                    blueprints.CharacterClass) > 0 ||
-                 GritOwnership.IsAmateurOwner(initiator.Descriptor));
+                GritOwnership.HasClassGrit(initiator.Descriptor);
 
             if (!hasGunslinger || characterLevel <= 0)
             {

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "key": "extra-grit",
-  "behavior": "Extra Grit: Extra Grit feat, Amateur Gunslinger Trade parent selection and the exchange-for-Extra-Grit option.",
+  "behavior": "Extra Grit: Extra Grit feat (the retired Amateur Gunslinger Trade no longer shares it).",
   "implementationReferences": [
     "src/KingmakerGunslinger/GritFeats/GritFeatsModule.cs"
   ],
@@ -30,14 +30,11 @@
   "confusedWith": [
     "gun-twirling",
     "quick-draw",
-    "amateur-gunslinger",
     "use-off-hand-pistol",
     "rapid-reload"
   ],
   "uiSurfaces": [
-    "Amateur Gunslinger Trade choice / character-sheet feat",
-    "feat selection / character-sheet feat / tooltip",
-    "level-up Amateur Gunslinger Trade selection"
+    "feat selection / character-sheet feat / tooltip"
   ],
   "exportProfile": "combat-emblem-64",
   "forbiddenInterpretations": [

@@ -3,7 +3,8 @@ using System;
 namespace KingmakerGunslinger.GritFeats
 {
     /// <summary>
-    /// Pure rules for the grit feats added for the dual-pistol route (Amateur Gunslinger, Extra Grit, Gun Twirling).
+    /// Pure rules for the grit feats added for the dual-pistol route (Extra Grit, Gun Twirling) and the retirement of
+    /// the released Amateur Gunslinger.
     /// </summary>
     internal static class GritFeatPolicy
     {
@@ -25,17 +26,7 @@ namespace KingmakerGunslinger.GritFeats
         /// </summary>
         internal const double FeintTurnBasedBackstopSeconds = 2 * RoundSeconds;
 
-        /// <summary>
-        /// Amateur Gunslinger starts each day with 1 grit (plus 2 for each Extra Grit), never the class's
-        /// reset-to-maximum; it regains grit normally up to its maximum.
-        /// </summary>
-        internal static int AmateurStartingGrit(int extraGritRanks)
-        {
-            if (extraGritRanks < 0) throw new ArgumentOutOfRangeException("extraGritRanks");
-            return checked(1 + ExtraGritPerRank * extraGritRanks);
-        }
-
-        /// <summary>Amateur and class grit both cap at the attribute modifier (minimum 1) plus 2 per Extra Grit.</summary>
+        /// <summary>Class grit caps at the attribute modifier (minimum 1) plus 2 per Extra Grit.</summary>
         internal static int Maximum(int attributeModifier, int extraGritRanks)
         {
             if (extraGritRanks < 0) throw new ArgumentOutOfRangeException("extraGritRanks");
@@ -43,7 +34,7 @@ namespace KingmakerGunslinger.GritFeats
         }
 
         /// <summary>
-        /// Extra Grit requires grit (the class feature or Amateur Gunslinger). Only a character with Gunslinger levels
+        /// Extra Grit requires the grit class feature. Only a character with Gunslinger levels
         /// can take it more than once; there is no rules limit on how often.
         /// </summary>
         internal static bool MayTakeExtraGrit(bool hasGritSource, int currentRanks, bool hasGunslingerLevels)
@@ -52,74 +43,45 @@ namespace KingmakerGunslinger.GritFeats
             return hasGritSource && (currentRanks == 0 || hasGunslingerLevels);
         }
 
-        /// <summary>The ownership that results from keeping or trading Amateur Gunslinger.</summary>
-        internal sealed class AmateurTradeOutcome
+        /// <summary>
+        /// Retirement of a released Amateur Gunslinger on load: the deed chosen through it is removed only when Amateur
+        /// Gunslinger was its sole source. It stays when the owned deed's recorded source is no longer Amateur
+        /// Gunslinger's (a later grant of the same deed overwrote it) or an owned class level's progression entry
+        /// (archetype changes applied) grants it.
+        /// </summary>
+        internal static bool RetireAmateurDeed(bool recordedSourceDiffersFromAmateur, bool grantedByOwnedClassLevels)
         {
-            internal AmateurTradeOutcome(bool keepsAmateur, bool keepsChosenDeed, int extraGritRanks)
-            {
-                KeepsAmateur = keepsAmateur;
-                KeepsChosenDeed = keepsChosenDeed;
-                ExtraGritRanks = extraGritRanks;
-            }
-
-            /// <summary>Amateur Gunslinger (and with it the Amateur grit source) stays owned.</summary>
-            internal bool KeepsAmateur { get; private set; }
-
-            /// <summary>The deed chosen through Amateur Gunslinger stays owned.</summary>
-            internal bool KeepsChosenDeed { get; private set; }
-
-            internal int ExtraGritRanks { get; private set; }
+            return !recordedSourceDiffersFromAmateur && !grantedByOwnedClassLevels;
         }
 
         /// <summary>
-        /// Amateur Gunslinger's published trade, offered when the character gains its first Gunslinger level. Keeping it
-        /// changes nothing. Trading it surrenders Amateur Gunslinger (so its grit source too) and the deed chosen through
-        /// it, unless something else also grants that deed (the class's own first-level deeds; a Mysterious Stranger
-        /// does not gain Quick Clear), and adds one Extra Grit to any already owned.
+        /// The leftover grit pool is removed on retirement only when the unit has no class grit feature; a pool the
+        /// class grit feature owns is never touched.
         /// </summary>
-        internal static AmateurTradeOutcome AmateurTrade(bool trade, int extraGritRanksBefore, bool chosenDeedHasAnotherSource)
+        internal static bool RetireGritPool(bool hasClassGrit, bool hasPool)
         {
-            if (extraGritRanksBefore < 0) throw new ArgumentOutOfRangeException("extraGritRanksBefore");
-            if (!trade) return new AmateurTradeOutcome(true, true, extraGritRanksBefore);
-            int ranks = checked(extraGritRanksBefore + 1);
-            if (ranks > ExtraGritRankCeiling) throw new ArgumentOutOfRangeException("extraGritRanksBefore");
-            return new AmateurTradeOutcome(false, chosenDeedHasAnotherSource, ranks);
-        }
-
-        /// <summary>
-        /// The Amateur-chosen deed has another source when the owned deed's recorded source is no longer Amateur
-        /// Gunslinger's (a progression that granted the same deed later overwrites it) or an owned class level's
-        /// progression entry (archetype changes applied) grants it.
-        /// </summary>
-        internal static bool AmateurDeedHasAnotherSource(bool recordedSourceDiffersFromAmateur, bool grantedByOwnedClassLevels)
-        {
-            return recordedSourceDiffersFromAmateur || grantedByOwnedClassLevels;
+            return hasPool && !hasClassGrit;
         }
 
         /// <summary>Which offers the module makes under the active feature-module policy.</summary>
         internal sealed class PublicationDecision
         {
-            internal PublicationDecision(bool offerFeats, bool offerTradeAtGunslingerLevelOne)
+            internal PublicationDecision(bool offerFeats)
             {
                 OfferFeats = offerFeats;
-                OfferTradeAtGunslingerLevelOne = offerTradeAtGunslingerLevelOne;
             }
 
-            /// <summary>Amateur Gunslinger, Extra Grit and Gun Twirling in the native feat selections.</summary>
+            /// <summary>Extra Grit and Gun Twirling in the native feat selections.</summary>
             internal bool OfferFeats { get; private set; }
-
-            /// <summary>The Amateur trade added to the Gunslinger's first-level progression entry.</summary>
-            internal bool OfferTradeAtGunslingerLevelOne { get; private set; }
         }
 
         /// <summary>
-        /// Registration (blueprint existence, so saves resolve) is unconditional; offers follow the active policy. The
-        /// feats follow the Gunslinger feat publication; the trade edits the Gunslinger progression, so it needs the
-        /// class publication as well.
+        /// Registration (blueprint existence, so saves resolve) is unconditional; offers follow the Gunslinger feat
+        /// publication. Amateur Gunslinger and its trade are never offered.
         /// </summary>
-        internal static PublicationDecision Publication(bool gunslingerClassPublished, bool gunslingerFeatsPublished)
+        internal static PublicationDecision Publication(bool gunslingerFeatsPublished)
         {
-            return new PublicationDecision(gunslingerFeatsPublished, gunslingerClassPublished && gunslingerFeatsPublished);
+            return new PublicationDecision(gunslingerFeatsPublished);
         }
 
         /// <summary>

@@ -86,7 +86,8 @@ namespace KingmakerGunslinger.DomainTests
         // paladin extra-channel child (all active).
         internal const int TurnUndeadLedgerIdentityCount = 11;
         // Dual-pistols mission (docs/missions/DUAL-PISTOLS-MISSION.md): the general Quick Draw fallback and the eight
-        // grit-feat identities (Amateur Gunslinger and its exchange, Extra Grit, Gun Twirling with its feint and effect).
+        // grit-feat identities (Amateur Gunslinger and its exchange, retired 2026-12-09 but still registered so saves
+        // deserialize; Extra Grit; Gun Twirling with its feint and effect).
         internal const int DualPistolsLedgerIdentityCount = 11;
         internal const int AppendedLedgerIdentityCount =
             AppendedCatalogIdentityCount +

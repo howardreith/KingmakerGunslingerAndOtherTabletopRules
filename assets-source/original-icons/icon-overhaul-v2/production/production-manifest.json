@@ -146,25 +146,6 @@
       "approvedHash": "4dab2f75300b537f016351bd8ff9da19014fb651282d02f76eb9d90974530d3b"
     },
     {
-      "key": "amateur-gunslinger",
-      "source": "assets-source/original-icons/icon-overhaul-v2/production/sources/amateur-gunslinger.png",
-      "sourceSha256": "733cb3de4c0bb8a00cb1f4496102d7f0707fbef139249ea3bc9623dd67f95ed8",
-      "sourceSize": [
-        512,
-        512
-      ],
-      "export": "assets-source/original-icons/icon-overhaul-v2/production/exports/amateur-gunslinger.png",
-      "exportSha256": "a26502aa9bd8b52f78ac346842f70396178775d6bab20c8193f7e1fe11b9d051",
-      "exportSize": [
-        64,
-        64
-      ],
-      "brief": "assets-source/original-icons/icon-overhaul-v2/production/briefs/amateur-gunslinger.json",
-      "technicalStatus": "candidate-export",
-      "visualStatus": "approved",
-      "approvedHash": "a26502aa9bd8b52f78ac346842f70396178775d6bab20c8193f7e1fe11b9d051"
-    },
-    {
       "key": "blazing-aura",
       "source": "assets-source/original-icons/icon-overhaul-v2/production/sources/blazing-aura.png",
       "sourceSha256": "f2dee4ea0a21ae956c7eb70166c70e3b5ca9302eda4a3ebbf1ff302baf4dd369",

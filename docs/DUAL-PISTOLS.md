@@ -1,6 +1,7 @@
 # Dual pistols
 
-Released in v0.0.205. This guide describes how fighting with an early pistol in each hand
+Released in v0.0.205. The unreleased Pistolero playtest repairs change who can fire a firearm and retire Amateur
+Gunslinger; this guide describes the repaired behavior. It covers how fighting with an early pistol in each hand
 works, which feats support it, and what Kingmaker cannot represent. Native verification status is in
 [DUAL-PISTOLS-ACCEPTANCE-LEDGER.md](DUAL-PISTOLS-ACCEPTANCE-LEDGER.md).
 
@@ -10,9 +11,21 @@ Any weapon whose firearm definition is an early pistol: the mundane pistol, Pist
 Duelist's Rebuttal, The Last Word and Dead Reckoning. Revolvers, muskets, blunderbusses and rifles are not part of this
 feature and keep their existing behavior.
 
+## Who can fire
+
+Firing any of this mod's firearms requires the **grit class feature**: at least one Gunslinger level, including the
+Pistolero, Musket Master and Mysterious Stranger archetypes (the Mysterious Stranger's alternate grit counts). Owning
+the feature is enough at zero grit points; a deed or feat that spends grit still needs a point. A character without it
+(for example a fighter with Exotic Weapon Proficiency (Firearms)) can carry, equip, trade and reload
+a firearm, but an order that would fire one is refused before it spends an action, a round or a resource, with the
+warning "*Name* cannot fire *firearm*: firing a firearm requires the grit class feature (a Gunslinger level)." This
+covers attacks, off-hand shots and automatic (auto-use) reloading toward a shot. An attack order is refused whole while
+such a character holds a firearm in either hand, even if the other hand holds a melee weapon. Characters outside the
+party are not restricted. Two-Weapon Fighting and Quick Draw keep their usual rules for other weapons.
+
 ## Two pistols without any special feat
 
-- You can hold and fire two loaded pistols. No feat is needed to do so.
+- A character who can fire (see above) can hold and fire two loaded pistols. No feat is needed to do so.
 - A single attack (a standard attack, or an attack of opportunity) has no two-weapon penalty just because you hold a
   second pistol.
 - A full attack makes your main-hand iterative attacks plus one off-hand attack. Without Two-Weapon Fighting the
@@ -108,7 +121,7 @@ feature and keep their existing behavior.
 
 ## Gun Twirling (grit feat)
 
-Prerequisites: Dazzling Display, Weapon Focus, and the grit class feature or Amateur Gunslinger. Taken as a general feat
+Prerequisites: Dazzling Display, Weapon Focus, and the grit class feature. Taken as a general feat
 or a Gunslinger bonus feat.
 
 - **Feint:** spend 1 grit to feint as a standard action using a one-handed firearm you have Weapon Focus in, against a
@@ -136,20 +149,26 @@ or a Gunslinger bonus feat.
 - **Free holster:** while you have Quick Draw and at least 1 grit, holstering a one-handed firearm is free (it still
   provokes). It spends no grit and does not make reloading faster.
 
-## Amateur Gunslinger and Extra Grit
+## Extra Grit
 
-- **Amateur Gunslinger** (no levels in a grit class): choose Deadeye, Gunslinger's Dodge or Quick Clear. You start each
-  day with 1 grit and regain grit like a gunslinger, up to your Wisdom modifier (minimum 1).
-- **The trade:** when you take your first Gunslinger level you choose to keep Amateur Gunslinger or trade it for Extra
-  Grit. Keeping it keeps the feat and its deed (its own grit adds nothing while you have class grit). Trading it removes
-  Amateur Gunslinger and the deed you chose with it, unless your class also grants that deed: a standard Gunslinger
-  keeps all three first-level deeds, but a Mysterious Stranger does not gain Quick Clear, so an Amateur Quick Clear is
-  lost. The trade adds one Extra Grit to any Extra Grit you already took. Undoing the trade choice during that level-up
-  restores Amateur Gunslinger; the level-up history still shows the original choices.
-- **Extra Grit** (grit or Amateur Gunslinger): +2 starting and maximum grit per rank. Only a character with Gunslinger
-  levels can take it again, as often as it has feat choices for it.
-- These three feats and the trade are offered only while the Gunslinger module is on. They stay registered when it is
-  off, so characters who already have them load normally.
+- **Extra Grit** (grit class feature): +2 starting and maximum grit per rank. Only a character with Gunslinger levels
+  can take it again, as often as it has feat choices for it.
+- Gun Twirling and Extra Grit are offered only while the Gunslinger module is on. They stay registered when it is off,
+  so characters who already have them load normally.
+
+## Amateur Gunslinger (retired)
+
+Amateur Gunslinger and its keep/trade choice at the first Gunslinger level are no longer offered: the grit class
+feature is required (see "Who can fire"). A new Gunslinger's first level has no trade row and loses no feat choice.
+When a save made with v0.0.205 loads, the mod removes only what Amateur Gunslinger granted:
+
+- the Amateur Gunslinger feat, the deed chosen through it when nothing else grants that deed (a class deed stays), and
+  the hidden keep/trade records;
+- the grit pool, only for a character without the grit class feature.
+
+Everything else stays: class deeds, every Extra Grit rank (a completed trade keeps the Extra Grit it gave), other feats
+and the class grit pool. A feat choice spent on Amateur Gunslinger, and anything taken through it (Extra Grit or Gun
+Twirling on a character without class grit, which then has no effect), can be chosen again through the normal respec.
 
 ## Presentation
 
