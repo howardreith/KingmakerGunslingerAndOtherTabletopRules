@@ -56,12 +56,12 @@ namespace KingmakerGunslinger.Firing
         }
 
         /// <summary>
-        /// The two-weapon penalty is the price of the extra off-hand attack. When that attack was a withheld shot and
-        /// no off-hand attack remains in the sequence, the remaining attacks do not pay it.
+        /// The two-weapon penalty is the price of attacking with both hands. When a shot was withheld and the attacks
+        /// that remain all come from one hand, they do not pay it.
         /// </summary>
-        internal static bool WithholdsTwoWeaponPenalty(bool offHandShotWithheld, bool offHandAttackRemains)
+        internal static bool WithholdsTwoWeaponPenalty(bool shotWithheld, bool mainHandAttackRemains, bool offHandAttackRemains)
         {
-            return offHandShotWithheld && !offHandAttackRemains;
+            return shotWithheld && !(mainHandAttackRemains && offHandAttackRemains);
         }
 
         internal static string DeniedMessage(string characterName, string firearmName)

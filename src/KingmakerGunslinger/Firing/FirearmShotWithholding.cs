@@ -20,15 +20,15 @@ namespace KingmakerGunslinger.Firing
     /// Applies the firearm access rule (<see cref="FirearmUsePolicy"/>) to the individual shot. A character who may not
     /// fire keeps every other attack of the native attack list: a longsword in the main hand still attacks while the
     /// loaded pistol in the off hand stays loaded. Each firearm shot is removed when the native command builds its
-    /// list, before any animation, roll or round; the two-weapon penalty is not charged for an off-hand shot that was
-    /// withheld. An order with nothing but shots never reaches this point (it is refused at construction).
+    /// list, before any animation, roll or round; the two-weapon penalty is not charged when the attacks that remain
+    /// all come from one hand. An order with nothing but shots never reaches this point (it is refused at construction).
     /// </summary>
     internal static class FirearmShotWithholding
     {
         private sealed class Withheld
         {
             internal UnitEntityData Actor;
-            internal bool OffHandShot;
+            internal bool MainHandAttackRemains;
             internal bool OffHandAttackRemains;
         }
 
@@ -84,6 +84,12 @@ namespace KingmakerGunslinger.Firing
             return hand != null && !hand.IsPrimaryHand;
         }
 
+        private static bool IsMainHand(WeaponSlot slot)
+        {
+            var hand = slot as HandSlot;
+            return hand != null && hand.IsPrimaryHand;
+        }
+
         /// <summary>
         /// The slot an order would attack with that is not a firearm, chosen as the native single attack chooses: the
         /// main hand, then the off hand (each only when the native attack count gives it an attack), then a limb that
@@ -119,21 +125,16 @@ namespace KingmakerGunslinger.Firing
                 // and each shot is stopped at its attack roll without consuming a round (FirearmDischargeRuntime).
                 if (keep.Count == __result.Count || keep.Count == 0) return;
                 var kept = new List<AttackHandInfo>(keep.Count);
-                bool offHandShot = false;
                 ItemEntityWeapon firearm = null;
-                for (int index = 0; index < __result.Count; index++)
-                {
-                    if (!fires[index]) continue;
-                    offHandShot |= IsOffHand(__result[index].Hand);
-                    firearm = firearm ?? __result[index].Hand.MaybeWeapon;
-                }
+                for (int index = 0; index < __result.Count && firearm == null; index++)
+                    if (fires[index]) firearm = __result[index].Hand.MaybeWeapon;
                 for (int number = 0; number < keep.Count; number++)
                 {
                     AttackHandInfo original = __result[keep[number]];
                     // The native hand and penalty; renumbered so the first attack made is the command's first attack.
                     kept.Add(new AttackHandInfo(original.Hand, original.AttackBonusPenalty, number));
                 }
-                Record(__instance, actor, offHandShot, kept.Any(attack => IsOffHand(attack.Hand)));
+                Record(__instance, actor, kept.Any(attack => IsMainHand(attack.Hand)), kept.Any(attack => IsOffHand(attack.Hand)));
                 Report(actor, firearm, "full-attack", __result.Count - kept.Count, kept.Count);
                 __result = kept;
             }
@@ -153,9 +154,8 @@ namespace KingmakerGunslinger.Firing
                 WeaponSlot other = OtherAttackSlot(actor);
                 if (other == null) return;
                 ItemEntityWeapon firearm = __result[0].Hand.MaybeWeapon;
-                bool offHandShot = IsOffHand(__result[0].Hand);
                 __result = new List<AttackHandInfo> { new AttackHandInfo(other, 0, 0) };
-                Record(__instance, actor, offHandShot, IsOffHand(other));
+                Record(__instance, actor, IsMainHand(other), IsOffHand(other));
                 Report(actor, firearm, "single-attack", 1, 1);
             }
             catch (Exception exception)
@@ -164,12 +164,12 @@ namespace KingmakerGunslinger.Firing
             }
         }
 
-        private static void Record(UnitAttack command, UnitEntityData actor, bool offHandShot, bool offHandAttackRemains)
+        private static void Record(UnitAttack command, UnitEntityData actor, bool mainHandAttackRemains, bool offHandAttackRemains)
         {
             Commands.Remove(command);
             Commands.Add(command, new Withheld
             {
-                Actor = actor, OffHandShot = offHandShot, OffHandAttackRemains = offHandAttackRemains
+                Actor = actor, MainHandAttackRemains = mainHandAttackRemains, OffHandAttackRemains = offHandAttackRemains
             });
         }
 
@@ -202,7 +202,8 @@ namespace KingmakerGunslinger.Firing
         {
             Withheld withheld = _acting;
             if (withheld == null || __0 == null ||
-                !FirearmUsePolicy.WithholdsTwoWeaponPenalty(withheld.OffHandShot, withheld.OffHandAttackRemains)) return true;
+                !FirearmUsePolicy.WithholdsTwoWeaponPenalty(true, withheld.MainHandAttackRemains, withheld.OffHandAttackRemains))
+                return true;
             var attack = __0.Reason == null ? null : __0.Reason.Rule as RuleAttackWithWeapon;
             if (attack == null || !attack.IsFullAttack || !ReferenceEquals(attack.Initiator, withheld.Actor)) return true;
             Interlocked.Increment(ref _penalties);

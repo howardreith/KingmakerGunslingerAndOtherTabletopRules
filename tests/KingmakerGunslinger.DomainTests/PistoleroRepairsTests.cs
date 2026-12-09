@@ -115,11 +115,13 @@ namespace KingmakerGunslinger.DomainTests
                 "A character who may fire keeps every attack.");
             Assertions.Equal(0, KingmakerGunslinger.Firing.FirearmUsePolicy.KeptAttacks(new[] { true, true }, false).Count,
                 "Nothing but shots leaves nothing (that order is refused at construction).");
-            Assertions.True(KingmakerGunslinger.Firing.FirearmUsePolicy.WithholdsTwoWeaponPenalty(true, false),
+            Assertions.True(KingmakerGunslinger.Firing.FirearmUsePolicy.WithholdsTwoWeaponPenalty(true, true, false),
                 "The withheld off-hand shot was the only off-hand attack: the sword does not pay the two-weapon penalty.");
-            Assertions.False(KingmakerGunslinger.Firing.FirearmUsePolicy.WithholdsTwoWeaponPenalty(false, true),
-                "A main-hand shot withheld beside an off-hand sword attack: the penalty stands.");
-            Assertions.False(KingmakerGunslinger.Firing.FirearmUsePolicy.WithholdsTwoWeaponPenalty(false, false), "Nothing withheld.");
+            Assertions.True(KingmakerGunslinger.Firing.FirearmUsePolicy.WithholdsTwoWeaponPenalty(true, false, true),
+                "The main-hand shots were withheld and only the off-hand sword attacks: one hand, no two-weapon penalty.");
+            Assertions.False(KingmakerGunslinger.Firing.FirearmUsePolicy.WithholdsTwoWeaponPenalty(true, true, true),
+                "Attacks from both hands remain (a natural-limb shot withheld): the penalty stands.");
+            Assertions.False(KingmakerGunslinger.Firing.FirearmUsePolicy.WithholdsTwoWeaponPenalty(false, true, false), "Nothing withheld.");
             string patch = ThirdPlaytestSource("src/KingmakerGunslinger/Firing/EmptyFirearmAttackCommandPatch.cs");
             Assertions.True(patch.Contains("FirearmUseEligibility.OtherAttackSlot(executor) != null") &&
                 !patch.Contains("EvaluateUse(deniedUse, !deniedUse)"),
@@ -193,14 +195,19 @@ namespace KingmakerGunslinger.DomainTests
 
         private static void OffHandPistolUsesExtendedHandClips()
         {
-            var uses = (System.Func<bool, bool, bool>)KingmakerGunslinger.Assets.PistolAttackStylePolicy.UsesExtendedHandStyle;
-            Assertions.True(uses(true, false), "A pistol in the off hand alone (or beside a sword) aims its own attack.");
-            Assertions.True(uses(true, true) && uses(false, true), "Two held pistols: both.");
-            Assertions.False(uses(false, false), "A pistol in the main hand with no pistol in the off hand keeps its style.");
+            var uses = (System.Func<bool, bool, bool, bool>)KingmakerGunslinger.Assets.PistolAttackStylePolicy.UsesExtendedHandStyle;
+            Assertions.True(uses(true, false, true), "A pistol in the off hand alone (or beside a sword) aims its own attack.");
+            Assertions.False(uses(true, false, false), "Its stance keeps the established style.");
+            Assertions.True(uses(true, true, false) && uses(false, true, false) && uses(true, true, true) && uses(false, true, true),
+                "Two held pistols: both, stance and attack.");
+            Assertions.False(uses(false, false, true) || uses(false, false, false),
+                "A pistol in the main hand with no pistol in the off hand keeps its style.");
             string patch = ThirdPlaytestSource("src/KingmakerGunslinger/Assets/DualPistolAnimationStylePatch.cs");
-            Assertions.True(patch.Contains("PistolAttackStylePolicy.UsesExtendedHandStyle(offHand, IsEarlyPistol(offHand ? primary : secondary))") &&
-                patch.Contains("DualStyle = WeaponAnimationStyle.Fencing"),
-                "The native animation style of a held early pistol follows the policy.");
+            Assertions.True(patch.Contains("PistolAttackStylePolicy.UsesExtendedHandStyle(offHand, IsEarlyPistol(offHand ? primary : secondary), false)") &&
+                patch.Contains("DualStyle = WeaponAnimationStyle.Fencing") &&
+                patch.Contains("\"CreateAnimationHandleForAttack\"") &&
+                patch.Contains("handle.AttackWeaponStyle = DualPistolAnimationStylePatch.DualStyle"),
+                "The weapon style follows the policy for the stance; the off-hand attack handle takes the aiming clip.");
         }
     }
 }
