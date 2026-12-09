@@ -387,6 +387,7 @@ namespace KmgLoaderCompatHarness
                     case "pistoleroUpCloseLethal": routine = PistoleroUpCloseLethal(); break;
                     case "pistoleroPoseSurvey": routine = PistoleroPoseSurvey(); break;
                     case "pistoleroFiringPose": routine = PistoleroFiringPose(); break;
+                    case "pistoleroControllerRoutes": routine = PistoleroControllerRoutes(); break;
                     case "pistoleroReloadMatrix": routine = PistoleroReloadMatrix(); break;
                     case "dualPistolMusketSwitch": routine = DualPistolMusketSwitch(); break;
                     case "dualPistolDeadShotTurnBased": routine = DualPistolDeadShotTurnBased(); break;
