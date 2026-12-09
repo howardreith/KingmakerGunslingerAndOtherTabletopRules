@@ -529,6 +529,13 @@ namespace KmgLoaderCompatHarness
                             if (!order.Any(stat => controller.AddStatPoint(stat))) break;
                     }
                     else if (phase == CharBPhase.Type.Skills)
+                    {
+                        var order = new[] { StatType.Dexterity, StatType.Wisdom, StatType.Constitution, StatType.Strength, StatType.Intelligence, StatType.Charisma };
+                        for (int guard = 0; guard < 200 && !controller.State.StatsDistribution.IsComplete(); guard++)
+                            if (!order.Any(stat => controller.AddStatPoint(stat))) break;
+                        SpendSkills(controller);
+                        rows["statsComplete"] = controller.State.StatsDistribution.IsComplete();
+                        rows["skillsComplete"] = controller.State.IsSkillPointsComplete();
                         foreach (var skill in StatTypeHelper.Skills)
                         {
                             int budget = controller.State.SkillPointsRemaining;
@@ -539,6 +546,7 @@ namespace KmgLoaderCompatHarness
                                 budget = controller.State.SkillPointsRemaining;
                             }
                         }
+                    }
                     foreach (object w in Frames(15)) yield return w;
                     typeof(CharacterBuildController).GetMethod("SetupButton", Any).Invoke(screen, null);
                     screen.ToNextPhase();

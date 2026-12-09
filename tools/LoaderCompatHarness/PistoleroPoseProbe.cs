@@ -149,6 +149,9 @@ namespace KmgLoaderCompatHarness
                 actor.Orientation = Quaternion.LookRotation(to - from).eulerAngles.y;
                 yield return GameSeconds(1.2);
                 row["idleFront"] = MeasurePose(actor);
+                var closeStills = new JArray();
+                row["closeStills"] = closeStills;
+                SideStills(actor, "pose-close-" + key, closeStills);
                 NarrowCamera(actor);
                 foreach (object w in CaptureNamed(new JArray(), "pose-" + key + "-front")) yield return w;
                 float facing = actor.Orientation;
@@ -222,6 +225,78 @@ namespace KmgLoaderCompatHarness
             yield return GameSeconds(0.3);
         }
 
+        /// <summary>
+        /// A dedicated render camera beside the actor (a copy of the game camera's settings, not the game camera, whose
+        /// controller resets zoom and field of view): degrees 0 is in front of the actor, -90 its left (off-hand) side,
+        /// +90 its right side. Height and distance follow the rig's size.
+        /// </summary>
+        private sealed class SideCamera : IDisposable
+        {
+            private readonly GameObject _object;
+            internal readonly Camera Camera;
+
+            internal SideCamera()
+            {
+                _object = new GameObject("KMG_PistoleroPoseCamera");
+                Camera = _object.AddComponent<Camera>();
+                if (Camera.main != null) Camera.CopyFrom(Camera.main);
+                Camera.enabled = false;
+                Camera.fieldOfView = 30f;
+                Camera.nearClipPlane = 0.05f;
+            }
+
+            internal void Aim(UnitEntityData actor, float degrees)
+            {
+                bool small = actor.Descriptor.State.Size <= Kingmaker.Enums.Size.Small;
+                float height = small ? 0.45f : 1.0f, distance = small ? 1.4f : 2.4f;
+                Vector3 direction = Quaternion.Euler(0f, actor.Orientation + degrees, 0f) * Vector3.forward;
+                Vector3 focus = actor.Position + Vector3.up * height;
+                _object.transform.position = focus + direction * distance + Vector3.up * (height * 0.25f);
+                _object.transform.LookAt(focus);
+            }
+
+            internal void Still(string path)
+            {
+                var texture = new RenderTexture(FootageWidth, FootageHeight, 24, RenderTextureFormat.ARGB32);
+                var pixels = new Texture2D(FootageWidth, FootageHeight, TextureFormat.RGB24, false, false);
+                RenderTexture active = RenderTexture.active;
+                try
+                {
+                    Camera.targetTexture = texture;
+                    Camera.Render();
+                    RenderTexture.active = texture;
+                    pixels.ReadPixels(new Rect(0, 0, FootageWidth, FootageHeight), 0, 0);
+                    pixels.Apply(false);
+                }
+                finally
+                {
+                    Camera.targetTexture = null;
+                    RenderTexture.active = active;
+                }
+                var encode = Type.GetType("UnityEngine.ImageConversion, UnityEngine.ImageConversionModule", true)
+                    .GetMethod("EncodeToJPG", new[] { typeof(Texture2D), typeof(int) });
+                File.WriteAllBytes(path, (byte[])encode.Invoke(null, new object[] { pixels, 92 }));
+                UnityEngine.Object.Destroy(texture);
+                UnityEngine.Object.Destroy(pixels);
+            }
+
+            public void Dispose() { UnityEngine.Object.Destroy(_object); }
+        }
+
+        /// <summary>Front, left (off-hand) and right (main-hand) close stills of the actor from the dedicated camera.</summary>
+        private void SideStills(UnitEntityData actor, string prefix, JArray stills)
+        {
+            using (var camera = new SideCamera())
+                foreach (var view in new[] { new { Name = "front", Degrees = 0f }, new { Name = "left-side", Degrees = -90f },
+                    new { Name = "right-side", Degrees = 90f } })
+                {
+                    camera.Aim(actor, view.Degrees);
+                    string path = Path.Combine(evidenceDirectory, prefix + "-" + view.Name + ".jpg");
+                    camera.Still(path);
+                    stills.Add(Path.GetFileName(path));
+                }
+        }
+
         /// <summary>A tight framing on the actor (the close-up's zoom plus a narrow field of view), refreshed per capture.</summary>
         private static void NarrowCamera(UnitEntityData actor)
         {
@@ -262,6 +337,7 @@ namespace KmgLoaderCompatHarness
             var ammunition = new AmmunitionScope();
             Action restoreCamera = null;
             FrameRecorder recorder = null;
+            SideCamera clipCamera = null;
             var stages = new JObject();
             row["stages"] = stages;
             observer.Shooters.Add(actor);
@@ -273,9 +349,9 @@ namespace KmgLoaderCompatHarness
                 actor.JoinCombat();
                 actor.Orientation = Quaternion.LookRotation(to - from).eulerAngles.y;
                 yield return GameSeconds(0.8);
-                NarrowCamera(actor);
-                Camera.main.fieldOfView = 12f;
-                recorder = new FrameRecorder(Camera.main, Path.Combine(root, "clip-" + name));
+                clipCamera = new SideCamera();
+                clipCamera.Aim(actor, -45f);
+                recorder = new FrameRecorder(clipCamera.Camera, Path.Combine(root, "clip-" + name));
                 for (int i = 0; i < 15; i++) { recorder.Capture(); yield return null; }
                 // Draw both pistols into the empty hands.
                 actor.Body.PrimaryHand.InsertItem(main);
@@ -285,6 +361,9 @@ namespace KmgLoaderCompatHarness
                 SetRounds(off, true);
                 for (int i = 0; i < 30; i++) { recorder.Capture(); yield return null; }
                 stages["drawn"] = MeasurePose(actor);
+                var drawnStills = new JArray();
+                stages["drawnStills"] = drawnStills;
+                SideStills(actor, "pose-clip-" + name + "-drawn", drawnStills);
                 // Aim and fire: a dual full attack.
                 actor.CombatState.Cooldown.StandardAction = 0f;
                 actor.CombatState.Cooldown.MoveAction = 0f;
@@ -327,12 +406,16 @@ namespace KmgLoaderCompatHarness
                 actor.Body.CurrentHandEquipmentSetIndex = 1;
                 for (int i = 0; i < 60; i++) { recorder.Capture(); yield return null; }
                 stages["stowed"] = MeasurePose(actor);
+                var stowedStills = new JArray();
+                stages["stowedStills"] = stowedStills;
+                SideStills(actor, "pose-clip-" + name + "-stowed", stowedStills);
                 row["frames"] = recorder.Frames;
                 row["frameTimes"] = recorder.FrameTimes.Count;
             }
             finally
             {
                 if (recorder != null) recorder.Dispose();
+                if (clipCamera != null) clipCamera.Dispose();
                 ammunition.Dispose();
                 observer.Shooters.Remove(actor);
                 actor.Commands.InterruptAll(true);

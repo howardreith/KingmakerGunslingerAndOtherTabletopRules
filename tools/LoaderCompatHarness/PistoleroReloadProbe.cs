@@ -180,12 +180,11 @@ namespace KmgLoaderCompatHarness
                 ammunition.Exactly(4, 4, 0);
                 PaperMode(actor, false);
                 SetRounds(primary, false);
-                SetRounds(secondary, true);
+                SetState(secondary, WreckedEmpty());
                 Fight(actor, target);
                 yield return GameSeconds(0.3);
-                suppression.GetMethod("OnCommittedDegradation", Any).Invoke(null, new object[] { actor, secondary });
-                row["fixture"] = "main pistol empty (loose ammunition, no free reload), off-hand pistol loaded but held back after a misfire; Use Off-Hand " +
-                    "Pistol " + (selector ? "on" : "off") + "; the click's generated auto-use reload";
+                row["fixture"] = "main pistol empty (loose ammunition, no free reload), off-hand pistol Wrecked (it can neither fire nor take a reload); " +
+                    "Use Off-Hand Pistol " + (selector ? "on" : "off") + "; the click's generated auto-use reload";
                 row["before"] = new JObject { ["weapons"] = Pair(primary, secondary), ["ammunition"] = ammunition.Counts() };
                 actor.CombatState.Cooldown.StandardAction = 0f;
                 actor.CombatState.Cooldown.MoveAction = 0f;
@@ -219,6 +218,14 @@ namespace KmgLoaderCompatHarness
             }
             ReleaseWitness(actor, target);
             yield return GameSeconds(0.3);
+        }
+
+        private static object WreckedEmpty()
+        {
+            Type stateType = Product("KingmakerGunslinger.Firearms.FirearmState");
+            object wrecked = Enum.Parse(Product("KingmakerGunslinger.Firearms.FirearmCondition"), "Wrecked");
+            object schema = stateType.GetField("CurrentSchemaVersion", Any).GetValue(null);
+            return stateType.GetConstructors(Any).Single(c => c.GetParameters().Length == 4).Invoke(new[] { schema, 0, null, wrecked });
         }
 
         private static object BrokenLoaded()
