@@ -368,5 +368,8 @@ passed.
   re-times the late ally's own effect natively. That a replacement, an extension, a lost ally-owned original, a
   probe effect left after cleanup or an unread surviving actor fails is shown by domain tests of the rules release
   calls (`magic-circle.scroll-probe-release-late-actor`, `-release-ownership`).
+- The late ally's teardown has two paths. The recorded run took the one for an ally already in the scene (destroyed,
+  then the engine's destruction pass). The other, for an ally still waiting in the creation queue when the script
+  ends, uses the harness's existing helper and was not exercised natively.
 - A circle's recipients and aura on actors that outlive the probe are removed at release; the scene's actors were not
   compared for anything but commands and buffs.
