@@ -1,0 +1,135 @@
+{
+  "B": "90947fde6e7b4bf5099bf5c18df22d0bab38f40e",
+  "H": "be676fe4a051d273c3fba52164593f9e75eb6148",
+  "M": "90947fde6e7b4bf5099bf5c18df22d0bab38f40e",
+  "amendment_revision": null,
+  "amendment_sha256": "none",
+  "checkpoint_id": "final",
+  "checkpoint_type": "final",
+  "fatal": false,
+  "guidance_revision": null,
+  "guidance_sha256": "none",
+  "invocation": {
+    "completed": true,
+    "duration_s": 350.4,
+    "errors": [],
+    "exit_code": 0,
+    "failed": false,
+    "observed": {
+      "approval_policy": "never",
+      "cli_version": "0.174.0",
+      "network": "restricted",
+      "observed_effort": "max",
+      "observed_model": "gpt-6.2-astra",
+      "plan_type": "pro",
+      "rollout_found": true,
+      "sandbox": "read-only",
+      "source": "Codex session rollout (CLI-recorded thread settings; not model-authored)",
+      "subagent_suspected": false,
+      "turn_efforts": [
+        "max"
+      ],
+      "turn_models": [
+        "gpt-6.2-astra"
+      ],
+      "usage": {
+        "cache_write_input_tokens": 0,
+        "cached_input_tokens": 1000192,
+        "input_tokens": 1081617,
+        "output_tokens": 13898,
+        "reasoning_output_tokens": 6177,
+        "total_tokens": 1095515
+      }
+    },
+    "requested": {
+      "effort": "max",
+      "model": "gpt-6.2-astra",
+      "sandbox": "read-only"
+    },
+    "thread_id": "01a2618b-63c1-7440-b8a1-a6f410861a59",
+    "timed_out": false
+  },
+  "mission": {
+    "id": "magic-circle-scroll-activation-mission",
+    "sha256": "9a5a3c857bec5fb10737f435aadf44869f8f04b66b8ee23467ad621c8b73b8f1"
+  },
+  "ok": true,
+  "path": "C:\\Dev\\KingmakerGunslingerLab\\agent-review-state\\kmg-codex-magic-circle-scroll-activation-20261209181423-bd1f\\rounds\\r07\\envelope-1.json",
+  "pr": 274,
+  "project_sha256": "2b02d58527968411b3d0680f17ac9f4b3fcbc1c94fb84c9a8f9342225b7fa2cb",
+  "protocol": "agent-review.v1",
+  "publication": "r07-review",
+  "published": [
+    {
+      "comment_id": 7598888122,
+      "of": 1,
+      "part": 1,
+      "url": "https://github.com/howardreith/KingmakerGunslingerAndOtherTabletopRules/pull/274#issuecomment-7598888122"
+    }
+  ],
+  "raw_result_if_rejected": null,
+  "reasons": [],
+  "repository": "howardreith/KingmakerGunslingerAndOtherTabletopRules",
+  "request_id": "kmg-codex-magic-circle-scroll-activation-20261209181423-bd1f-r07-9c6552",
+  "response_sha256": "832741f6ab34637dc99ebf256d007f4b479b40981d4fa599be913ce94076df3f",
+  "result": {
+    "candidate_commit": "be676fe4a051d273c3fba52164593f9e75eb6148",
+    "checkpoint_id": "final",
+    "checkpoint_type": "final",
+    "decision": "ready_for_owner_review",
+    "decision_rationale": "The Kingmaker 2.1.7b records reproduce the reported refusal and demonstrate the repaired scroll through inventory and belt. The repeated interruption resolves the last blocking defect. Both focused gates passed on the submitted commit.",
+    "evidence_assessment": {
+      "executed_verification": [
+        "Controller receipts at be676fe4a record successful production compilation, 22 of 22 magic-circle tests in 3.2 seconds, and 6 of 6 loader-compat-probe tests in 2.6 seconds.",
+        "Using the same harness and the two reported encounter identities, baseline run 20261210T054150Z recorded duplicate.final-live, the wizard's refusal tooltip, a disabled belt slot and no cast. Repaired run 20261210T051936Z recorded successful Evil scroll casts through both controls without a UMD roll.",
+        "Run 20261210T195616Z recorded all four named circles on their intended bearers at CL 5 for 50 minutes. Each successful scroll use spent one scroll and preserved spell slots. The rogue's failed DC 23 belt rolls retained the scroll, and a total of 27 cast it successfully. The zero-rank fighter was refused. Prepared casting, grouped scribing and restricted paladin access also passed.",
+        "On the same product DLL with the previous harness, owner-stack run 20261210T183155Z recorded the Oracle reading Evil from inventory and Chaos from the belt through its class list without UMD. Run 20261210T183707Z confirmed that a competing class spell still withdraws publication.",
+        "Corrected-harness runs 20261210T195028Z, 20261210T195347Z and 20261210T195616Z used harness SHA-256 e213885494a60ba43881848852f39a72731eca3a20d465b5f898741c21f40591. All three transaction receipts verified registry restoration and unchanged owner saves and installation."
+      ],
+      "inspected": [
+        "The enrolled mission, repository validation instructions, pending findings and repair diff 74b5573b4..be676fe4a.",
+        "MagicCircleScrollProbe.cs, its RemoveWitness and Unqueue helpers, the production startup guard and the repair record.",
+        "Controller gate receipts, native harness results, session summaries, UMM publication logs and player logs from the failing and repaired interruption."
+      ],
+      "limitations": [
+        "The disposable reproduction used stand-ins matching the two Waking Rune blueprint identities. The player's exact mod stack and save were outside the runs.",
+        "The fixture exercised Unity inventory and belt controls in the out-of-combat prologue throne room. Physical mouse hit testing and the console interface were outside its coverage.",
+        "This read-only review verified existing execution records."
+      ],
+      "required_gaps": [],
+      "source_inspection_only": [
+        "A late ally still waiting in the creation queue follows the existing Unqueue and Dispose path. The native interruption exercised the path for an ally already in the scene.",
+        "Product sources match the tested mc-fix3 producer at 6b80b5592. Scroll identities, saved vendor stock and module-off gating were checked by source comparison."
+      ]
+    },
+    "findings": [],
+    "prior_finding_assessments": [
+      {
+        "assessment": "fix_verified",
+        "finding_id": "R6-F1",
+        "rationale": "The scroll probe now owns the late ally through teardown. In 20261210T195028Z, ally 18864c75-d62d-4d1b-9725-129fb5054b2b was present in the unit registry and area for the buff comparison. Release judged it, destroyed it through the engine and found its ID absent from all four locations checked. The next step found no controllable unit without a view and SelectAll selected Hedwirg. Both steps reported restored isolation. The two MultiSelect exceptions in 20261210T182218Z are absent from the repaired player log."
+      },
+      {
+        "assessment": "deferral_accepted",
+        "finding_id": "R6-F2",
+        "rationale": "The dispatch assertion still accepts a Use click followed by a self-buff. The recorded cast independently identifies ScrollOfProtectionFromSpells as its source, Scroll Wizard as both initiator and target, and a successful result. Both expected Protection from Spells buffs appeared. That establishes dispatch for this run and supports deferring the optional assertion change."
+      }
+    ],
+    "request_id": "kmg-codex-magic-circle-scroll-activation-20261209181423-bd1f-r07-9c6552",
+    "round": 7,
+    "schema_version": "agent-review.review.v1",
+    "summary": {
+      "delivered_behavior": "The startup guard now recognizes the two Waking Rune encounter abilities by GUID and blueprint name. Magic Circle stays available in their presence, so qualifying readers can activate the scrolls and off-list readers remain subject to the game's UMD rules.",
+      "pending_later_phase_work": [],
+      "remaining_owner_review": [
+        "Whether to prioritize the optional dispatch assertion in R6-F2.",
+        "Merge and release decisions for draft PR #274."
+      ],
+      "scope_reviewed": "Complete scroll-activation mission, with this correction review focused on late-ally teardown, party selection after interruption, and the evidence for the pending control cast.",
+      "unresolved_questions": []
+    }
+  },
+  "round": 7,
+  "validated_at": "2026-12-10T20:06:46Z",
+  "workflow_fingerprint": "d78c0937cfef30c587f3d6b51dec76c044aef765c01f307e36765f7861e71808"
+}
