@@ -1,0 +1,193 @@
+{
+  "B": "90947fde6e7b4bf5099bf5c18df22d0bab38f40e",
+  "H": "71c9e2567f75d02da6c9c29e2e37ce7a5c24b1c2",
+  "M": "90947fde6e7b4bf5099bf5c18df22d0bab38f40e",
+  "amendment_revision": null,
+  "amendment_sha256": "none",
+  "checkpoint_id": "final",
+  "checkpoint_type": "final",
+  "fatal": false,
+  "guidance_revision": null,
+  "guidance_sha256": "none",
+  "invocation": {
+    "completed": true,
+    "duration_s": 901.1,
+    "errors": [],
+    "exit_code": 0,
+    "failed": false,
+    "observed": {
+      "approval_policy": "never",
+      "cli_version": "0.174.0",
+      "network": "restricted",
+      "observed_effort": "max",
+      "observed_model": "gpt-6.2-astra",
+      "plan_type": "pro",
+      "rollout_found": true,
+      "sandbox": "read-only",
+      "source": "Codex session rollout (CLI-recorded thread settings; not model-authored)",
+      "subagent_suspected": false,
+      "turn_efforts": [
+        "max"
+      ],
+      "turn_models": [
+        "gpt-6.2-astra"
+      ],
+      "usage": {
+        "cache_write_input_tokens": 0,
+        "cached_input_tokens": 3003008,
+        "input_tokens": 3129816,
+        "output_tokens": 30771,
+        "reasoning_output_tokens": 19425,
+        "total_tokens": 3160587
+      }
+    },
+    "requested": {
+      "effort": "max",
+      "model": "gpt-6.2-astra",
+      "sandbox": "read-only"
+    },
+    "thread_id": "01a260da-38f9-7772-9f8a-4dc2d24d7c0d",
+    "timed_out": false
+  },
+  "mission": {
+    "id": "magic-circle-scroll-activation-mission",
+    "sha256": "9a5a3c857bec5fb10737f435aadf44869f8f04b66b8ee23467ad621c8b73b8f1"
+  },
+  "ok": true,
+  "path": "C:\\Dev\\KingmakerGunslingerLab\\agent-review-state\\kmg-codex-magic-circle-scroll-activation-20261209181423-bd1f\\rounds\\r05\\envelope-1.json",
+  "pr": 274,
+  "project_sha256": "2b02d58527968411b3d0680f17ac9f4b3fcbc1c94fb84c9a8f9342225b7fa2cb",
+  "protocol": "agent-review.v1",
+  "publication": "r05-review",
+  "published": [
+    {
+      "comment_id": 7593869876,
+      "of": 1,
+      "part": 1,
+      "url": "https://github.com/howardreith/KingmakerGunslingerAndOtherTabletopRules/pull/274#issuecomment-7593869876"
+    }
+  ],
+  "raw_result_if_rejected": null,
+  "reasons": [],
+  "repository": "howardreith/KingmakerGunslingerAndOtherTabletopRules",
+  "request_id": "kmg-codex-magic-circle-scroll-activation-20261209181423-bd1f-r05-44c83b",
+  "response_sha256": "c6c69ffbccc3106d2e7bd349d8aeadf827ac038970ad77a529de5f16b4a432c2",
+  "result": {
+    "candidate_commit": "71c9e2567f75d02da6c9c29e2e37ce7a5c24b1c2",
+    "checkpoint_id": "final",
+    "checkpoint_type": "final",
+    "decision": "changes_required",
+    "decision_rationale": "The native records support the player-facing scroll repair. The revised probe can still report restored isolation after an interrupted cast changes a surviving ally. It can also reject correct cleanup or legitimate movement.\n\n## Continuation for Claude\n\nKeep the correction focused on the probe. Use the actors captured before the control click when evaluating an interrupted cast, and distinguish their protected effects from effects an earlier probe cast created. Check exact command preservation while paused, then allow the actor\u2019s own command to advance. The focused cases in the findings exercise each distinction. Follow the repository policy for rerunning the affected observer with the verified product package.",
+    "evidence_assessment": {
+      "executed_verification": [
+        "Both controller receipts and their log hashes match H. Production compilation passed. The magic-circle filter passed 19 tests in 3.0 seconds and loader-compat-probe passed 6 in 3.2 seconds, including the new witness and interrupted-control verdict tests.",
+        "The saved 05:41:50 baseline run at 90947fde6 recorded duplicate.final-live with the two reported Waking Rune identities. The wizard saw the refusal tooltip, inventory Use nominated the rogue, and the click produced zero cast rules. The prepared variant reported that Magic Circle was disabled.",
+        "The four corrected sessions at 16:33:11, 16:35:49, 16:38:26 and 16:40:10 UTC loaded the same mc-fix3 package and harness binary. All four transaction summaries record successful restoration and unchanged owner installation and saves. The timeout session also passed its residue check.",
+        "The 16:40:10 owner-stack record shows the wizard casting prepared Evil and reading Evil from inventory and belt without UMD. All four named circles appeared on their intended bearers at CL 5, with 3,000 seconds at application or 2,999.5 seconds at the belt observation. Each successful read spent one scroll and preserved slots. The Oracle qualified through its list, the rogue passed DC 23 after recorded failures, and the zero-rank fighter was refused."
+      ],
+      "inspected": [
+        "Controller mission, developer report, transcript guide, prior findings ledger, both gate receipts and logs, and the repository review and validation instructions.",
+        "The five-file repair diff from efd3c610c to H, including the probe, verdict helpers, domain tests and repair record. The production source matches package producer 6b80b5592. H changes only documentation after probe commit 561c1ef1e.",
+        "Named lab session summaries, structured harness results, loader identities and baseline UMM log. The four corrected sessions used package SHA-256 d70b0b2f35ea48d8294ba5e8bb3232c8c7174dddb91592a60a0956bee86ff48f and harness SHA-256 da61e075ff8d6e4e386b40923be872ea9896a9c3091f66f705929bf0354d11da."
+      ],
+      "limitations": [
+        "All four corrected native sessions began with an empty queue on the witness actor and recorded controlCastPendingAtRelease=false. The native timeout occurred before a control cast. The interrupted buff replacements and extensions were exercised by the engine-free comparator tests.",
+        "The affected-stack reproduction used the two logged Waking Rune identities in the disposable prologue fixture. The player\u2019s save and Waking Rune installation were not exercised. Module-off behavior and existing saved stock were assessed from the production change.",
+        "This review used read-only inspection of saved runs and engine contracts."
+      ],
+      "required_gaps": [
+        "A focused interrupted-release case must cover a surviving actor present at the control click whose only baseline is the pre-click snapshot.",
+        "The resumed-witness verdict must accept an intake move that legitimately starts or completes after withdrawal.",
+        "The interrupted-release verdict must recognize successful removal of an earlier probe-owned effect that was already present before the control click."
+      ],
+      "source_inspection_only": [
+        "The production exception requires both the GUID and blueprint name of one of the two identified encounter abilities. The scroll definitions, class eligibility, UMD rules, saved identifiers and module gate retain their existing implementations.",
+        "Static inspection of the repository-pinned Kingmaker 2.1.7b assembly confirms that InterruptAll(predicate) removes matching commands individually and that RemoveFinishedAndUpdateQueue can promote an eligible queue head into a free slot.",
+        "The remaining findings follow from the repair\u2019s actor selection and comparisons. The four successful native sessions establish the outcomes for their recorded states."
+      ]
+    },
+    "findings": [
+      {
+        "acceptance_ids": [],
+        "actual": "OtherActorsBuffs captures the live actor set before dispatch. Release builds beforeCleanup only from scrollIntakeBuffs.Keys at line 405. The pending-control loop at line 559 silently skips a surviving actor missing from that map. Cleanup can therefore remove the replacement without ever comparing that ally against its recorded original effect.",
+        "blocking_rationale": "The harness can permit another step after an ally has lost an effect or retained an altered expiry. An area-local actor can incur this change without affecting any of the four roster checks.",
+        "blocks_readiness": true,
+        "category": "defect",
+        "expected": "Release should evaluate every surviving actor for which it took a pre-click baseline and report any protected effect it could not restore.",
+        "id": "R3-F1",
+        "location": {
+          "file": "tools/LoaderCompatHarness/MagicCircleScrollProbe.cs",
+          "line": 559
+        },
+        "priority": "P2",
+        "requested_correction": "Include surviving actors from the pending control baseline in the pre-cleanup reading. Treat a missing observation for a surviving baseline actor as an isolation fault instead of skipping it.",
+        "requested_evidence": "Exercise the release actor selection with an ally absent at intake and present before the click. A same-blueprint replacement removed by cleanup and an in-place expiry extension must each fail isolation. An untouched ally should pass.",
+        "title": "Interrupted release skips an ally first seen before the control click",
+        "trigger": "An area-local ally enters after probe intake, is included in the pre-click baseline, and survives an interrupted control cast that replaces or extends one of its buffs."
+      },
+      {
+        "acceptance_ids": [],
+        "actual": "After GameSeconds(0.5), the probe requires the active slots and queue to equal intake and the actor to have moved less than 0.05 metres. An intake move promoted into the free slot fails the first check even before the actor travels. The focused positive test supplies the same queue on both sides of the comparison.",
+        "blocking_rationale": "The required regression can report a queue-preservation failure precisely when the actor\u2019s earlier move proceeds correctly. All four native witnesses had empty intake queues.",
+        "blocks_readiness": true,
+        "category": "defect",
+        "expected": "The original active slots, ordered queue and destinations should survive withdrawal while paused. Once time advances, the actor should be free to execute its own move.",
+        "id": "R5-F1",
+        "location": {
+          "file": "tools/LoaderCompatHarness/MagicCircleScrollProbe.cs",
+          "line": 366
+        },
+        "priority": "P2",
+        "requested_correction": "Enforce exact command preservation at the paused withdrawal boundary. After time advances, check that neither witness ran and allow the actor\u2019s own commands to progress.",
+        "requested_evidence": "Show a focused case where the original move retains its destination at withdrawal, then becomes active or completes after resumption. That case should pass. A witness left queued or started should still fail.",
+        "title": "The resumed check rejects the actor\u2019s own movement",
+        "trigger": "The witness actor has a free movement slot and a queued move to another destination that the engine starts during the half-second observation."
+      },
+      {
+        "acceptance_ids": [],
+        "actual": "Line 560 passes the pre-click snapshot to ReleaseBuffFaults as the restoration baseline. If it contains an earlier probe-owned circle recipient, removing that recipient during cleanup makes BuffChanges report that its earlier instance is gone. The registered blueprint is enough to produce this fault even when the effect was absent at run intake and the interrupted control never changed it.",
+        "blocking_rationale": "A correctly restored fixture can receive a cleanup failure and halt the guarded session.",
+        "blocks_readiness": true,
+        "category": "defect",
+        "expected": "Release should remove effects created by earlier probe casts and preserve the ally\u2019s own effects. Restoring the actor to its intake state should pass this case.",
+        "id": "R5-F2",
+        "location": {
+          "file": "tools/LoaderCompatHarness/MagicCircleScrollProbe.cs",
+          "line": 560
+        },
+        "priority": "P2",
+        "requested_correction": "Use the recorded caster ownership when judging which pre-click effects must survive final cleanup. Keep the checks for a lost ally-owned original and for any probe-owned effect left after cleanup.",
+        "requested_evidence": "Cover an empty intake, a reader-owned recipient present both before the click and before cleanup, and an empty final state. That sequence should pass. Losing an ally-owned original of the same blueprint should fail.",
+        "title": "Removing an earlier probe buff can falsely fail isolation",
+        "trigger": "A surviving ally still carries a recipient effect from an earlier probe cast when the next control baseline is captured, and release runs before that control\u2019s post-cast check."
+      }
+    ],
+    "prior_finding_assessments": [
+      {
+        "assessment": "fix_rejected",
+        "finding_id": "R3-F1",
+        "rationale": "Registration before dispatch and the pre-cleanup comparison now protect the retained ally present at run intake. The focused tests detect both replacement and extension for an actor supplied to the comparator. Release still omits a surviving ally captured only in the pending cast baseline, leaving the same interrupted-loss outcome possible."
+      },
+      {
+        "assessment": "fix_verified",
+        "finding_id": "R4-F1",
+        "rationale": "Both witness commands are removed by reference while paused, before the first wait. The engine predicate preserves unrelated queue entries. All four corrected native records show both witnesses absent before resumption, with neither started and zero displacement. R5-F1 concerns the separate verdict applied to legitimate movement afterward."
+      }
+    ],
+    "request_id": "kmg-codex-magic-circle-scroll-activation-20261209181423-bd1f-r05-44c83b",
+    "round": 5,
+    "schema_version": "agent-review.review.v1",
+    "summary": {
+      "delivered_behavior": "Two Waking Rune encounter abilities previously triggered duplicate protection and disabled Magic Circle publication. The narrow identity exception restores the prepared spell and scroll routes while preserving withdrawal for a competing player spell. Native evidence also confirms grouped scribing, restricted Paladin access and ordinary UMD outcomes.",
+      "pending_later_phase_work": [],
+      "remaining_owner_review": [
+        "Merge and release remain owner decisions after the probe corrections receive review."
+      ],
+      "scope_reviewed": "Final correction for PR #274, covering both pending findings, the changed probe and tests, the production guard, and the baseline and corrected native records.",
+      "unresolved_questions": []
+    }
+  },
+  "round": 5,
+  "validated_at": "2026-12-10T17:02:26Z",
+  "workflow_fingerprint": "8239db9610e6a19406f33b7f477136f710975eadba2272f9946598d6ee9d8fca"
+}

@@ -922,6 +922,10 @@
     <Compile Include="MagicCirclePreparationBindingTests.cs" />
     <Compile Include="MagicCircleFamilyAccessTests.cs" />
     <Compile Include="..\..\src\KingmakerGunslinger\Spells\MagicCircle\MagicCircleFamilyAccess.cs"><Link>Spells\MagicCircle\MagicCircleFamilyAccess.cs</Link></Compile>
+    <Compile Include="MagicCircleForeignContentTests.cs" />
+    <Compile Include="MagicCircleScrollProbeVerdictTests.cs" />
+    <Compile Include="..\..\tools\LoaderCompatHarness\ScrollProbeVerdicts.cs"><Link>LoaderCompatHarness\ScrollProbeVerdicts.cs</Link></Compile>
+    <Compile Include="..\..\src\KingmakerGunslinger\Spells\MagicCircle\MagicCircleForeignContent.cs"><Link>Spells\MagicCircle\MagicCircleForeignContent.cs</Link></Compile>
     <Compile Include="..\..\src\KingmakerGunslinger\RuntimeTesting\MagicCirclePreparationBinding.cs"><Link>RuntimeTesting\MagicCirclePreparationBinding.cs</Link></Compile>
     <Compile Include="Assertions.cs" />
     <Compile Include="Sprint30Tests.cs" />

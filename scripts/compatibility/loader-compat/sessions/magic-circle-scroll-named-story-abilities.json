@@ -1,0 +1,45 @@
+{
+  "name": "magic-circle-scroll-named-story-abilities",
+  "description": "The reported installation, with every case of magic-circle-scroll. Another mod registers the two encounter abilities a player's session log named in the product's duplicate.final-live line, with those identities and blueprint names: named like Magic Circle, entered on no spell list; the first is a copy of the game's Protection from Good that keeps the donor's listed variant parent. The product passes over exactly these two identities, keeps its own Magic Circle published and logs known-encounter-content.ignored. On the unrepaired build the product withdraws Magic Circle at startup and this session fails: the wizard's tooltip reads that the scroll cannot be used, her belt slot is disabled and her prepared spell is refused; with the trained rogue in the party the wizard's menu still shows Use and the game nominates the rogue, but no cast rule is reached; the rogue's own tooltip offers a skill check and her Use and belt slot reach no cast rule and no Use Magic Device roll either.",
+  "ownerMods": [],
+  "fixtureSaves": [
+    "KMCS_AFTER_NORMAL_012_MODONLY.zks"
+  ],
+  "launches": [
+    {
+      "label": "magic-circle-scroll-named-story-abilities",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]",
+          "[magic-circle][known-encounter-content.ignored]"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]",
+          "[magic-circle][publication.failed]",
+          "[magic-circle][duplicate.final-live]",
+          "[magic-circle][optional-list.failed]"
+        ]
+      },
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "magic-circle-scroll-named-story-abilities",
+            "match": "magicCircleScroll",
+            "invariants": {},
+            "timeoutSeconds": 900,
+            "continueOnFailure": true
+          }
+        ]
+      },
+      "conditions": {
+        "foreignStoryCircleAbilities": "true"
+      }
+    }
+  ]
+}

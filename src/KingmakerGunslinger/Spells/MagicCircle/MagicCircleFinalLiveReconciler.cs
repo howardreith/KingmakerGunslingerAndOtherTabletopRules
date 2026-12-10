@@ -33,14 +33,23 @@ namespace KingmakerGunslinger.Spells.MagicCircle
                 if (library == null || circles == null) return;
                 var owned = circles.SelectMany(circle => new[] { circle.Spell, circle.Delivery })
                     .Concat(MagicCircleBlueprints.Families).ToArray();
-                var foreign = library.BlueprintsByAssetId.Values.OfType<BlueprintAbility>().Where(ability =>
-                    !owned.Contains(ability) && IsCircle(ability)).ToArray();
+                // Other mods' abilities that carry the name withdraw ours, as
+                // before, except identified encounter content of another mod
+                // (MagicCircleForeignContent).
+                var named = library.BlueprintsByAssetId.Values.OfType<BlueprintAbility>().Where(ability =>
+                    !owned.Contains(ability) && MagicCircleForeignContent.NamedLikeCircle(ability.name, ability.Name)).ToArray();
+                var encounter = named.Where(ability => MagicCircleForeignContent.IsKnownEncounterAbility(ability.AssetGuid, ability.name)).ToArray();
+                var foreign = named.Except(encounter).ToArray();
                 if (foreign.Length != 0) {
                     BlueprintBootstrap.DisableMagicCirclePublication();
                     _context.Logger.Failure("magic-circle", "duplicate.final-live", "Foreign Magic Circle content retained; new Magic Circle publication disabled: " +
                         string.Join(",", foreign.Select(ability => ability.AssetGuid + ":" + ability.name)), null);
                     return;
                 }
+                if (encounter.Length != 0)
+                    _context.Logger.Info("magic-circle", "known-encounter-content.ignored",
+                        "Known encounter abilities of another mod are named like Magic Circle and are no player spells; they do not affect Magic Circle: " +
+                        string.Join(",", encounter.Select(ability => ability.AssetGuid + ":" + ability.name)));
                 if (BlueprintBootstrap.MagicCirclePublication == null) return;
                 // Optional mods can materialize native filtered lists after our
                 // bootstrap. Reconcile through the same ownership transaction.
@@ -53,12 +62,6 @@ namespace KingmakerGunslinger.Spells.MagicCircle
                 BlueprintBootstrap.DisableMagicCirclePublication();
                 _context.Logger.Failure("magic-circle", "optional-list.failed", "Optional Magic Circle reconciliation refused; unrelated content preserved.", exception);
             }
-        }
-
-        private static bool IsCircle(BlueprintAbility ability)
-        {
-            string text = ((ability.name ?? string.Empty) + " " + ability.Name).ToLowerInvariant().Replace(" ", string.Empty).Replace("_", string.Empty);
-            return text.Contains("magiccircleagainst") || text.Contains("magiccirclefrom");
         }
 
         // Verified installed CotW identities and actual primary book/list links.

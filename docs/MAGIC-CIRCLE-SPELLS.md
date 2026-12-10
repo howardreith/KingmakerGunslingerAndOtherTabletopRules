@@ -31,6 +31,24 @@ to retain native purchase memory; even an unvisited supplier can display inert
 scrolls. Casting, list access and saved-vendor migration remain gated. This is
 not an uninstall-safety claim.
 
+## Other mods' Magic Circle
+
+If another mod registers an ability whose blueprint or display name contains
+"Magic Circle against" or "Magic Circle from", this module stands aside for
+the session. It withdraws its spell-list entries, disables new casts and scroll
+use, and logs `[magic-circle][duplicate.final-live]` with that ability. Known
+spells and scrolls stay visible but inert, as with the module OFF. This holds
+however the other ability is offered: on any spell list, as a choice of a
+grouped spell, or granted directly by a feature.
+
+Two abilities are passed over because they are known not to be player spells:
+Kingmaker Waking Rune's boss-encounter abilities `KWR_VandianaMagicCircleSpell`
+and `KWR_A4Prepared_MagicCircleAgainstGood`. With them present the log holds
+`[magic-circle][known-encounter-content.ignored]`, and the spells and scrolls
+here keep working. The exception is by exact identity and blueprint name; any
+other ability of that or another mod named like Magic Circle still withdraws
+this module's Magic Circle.
+
 ## Access and acquisition
 
 | Spellbook/list | Level-3 entries |
@@ -43,13 +61,21 @@ not an uninstall-safety claim.
 
 Arcanist obtains access through the actual inherited Wizard list. Witch and
 Unlettered Arcanist do not receive a new entitlement. Native filtered specialist
-lists retain school restrictions. The spells remain separate entries, so a
-spontaneous caster learns one variant per normal known-spell selection.
+lists retain school restrictions. Each list carries one grouped entry, Magic
+Circle against Alignment. A caster learns or prepares it once and chooses the
+alignment at each cast from the choices in the table: the Paladin's grouped
+entry offers only Evil and Chaos, the Antipaladin's only Good and Law. A
+spontaneous caster spends one known-spell selection on the grouped spell.
 
-Each spell has its own level-3, CL5, single-charge scroll at the native 375-gp
-base price. The established arcane/priest supplier mechanism stocks finite
-batches of five. Reopening a merchant does not refill a purchased batch. Native
-scroll casting and supported scribing use the exact corresponding spell.
+Each alignment has its own level-3, CL5, single-charge scroll at the native
+375-gp base price. The established arcane/priest supplier mechanism stocks
+finite batches of five. Reopening a merchant does not refill a purchased batch.
+A scroll casts its named alignment. A character reads it without Use Magic
+Device when one of that character's class lists carries the grouped spell with
+that alignment among its choices, so a Paladin reads the Evil and Chaos scrolls;
+anyone else needs Use Magic Device, as for any scroll. Copying any of the
+scrolls into a spellbook adds the grouped spell once; after that, a scroll of
+another alignment offers no further copy.
 The spell consumes a slot, or its scroll consumes one charge, once per cast;
 area refresh and new recipients consume nothing. No silver-dust inventory
 requirement is added.
