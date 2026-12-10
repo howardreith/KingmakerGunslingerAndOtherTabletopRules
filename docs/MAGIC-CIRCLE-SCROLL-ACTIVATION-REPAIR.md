@@ -1,6 +1,7 @@
 # Magic Circle scroll activation repair
 
-Status: **development checkpoint for review; not merged, not released.** Branch
+Status: **merged as `14fad54ac` (PR #274) and released in v0.0.207**
+([release notes](RELEASE-NOTES-0.0.207.md)). The text below is the development record as reviewed. Branch
 `codex/magic-circle-scroll-activation`, based on master `90947fde6` (v0.0.206). Mission:
 [missions/MAGIC-CIRCLE-SCROLL-ACTIVATION-MISSION.md](missions/MAGIC-CIRCLE-SCROLL-ACTIVATION-MISSION.md).
 
