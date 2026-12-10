@@ -250,6 +250,41 @@ What these record:
   neither was held or had started. The actor had no command of its own, so its slots stayed free and it moved 0.0 m;
   those two observations are no longer part of the verdict.
 
+### Sixth-review fixture correction (`454b0bb5d`), same candidate
+
+The sixth review verified the three corrections above and found a defect in the new fixture. Its late ally was
+disposed by the probe's generic unit release, and in Kingmaker 2.1.7b a unit that is only disposed loses its view but
+stays in its scene and in the unit registry. One frame after the companions were dismissed, the party's
+companion-removed callbacks called the engine's select-all, which reads the view of every directly controllable unit
+in the registry, and it threw twice (`SelectionManager.MultiSelect`, player log of `20261210T182218Z`). The residue
+step looked for probe units by their custom name and the ally had none.
+
+The late ally now has one cleanup owner, the scroll script's release, from the moment it is spawned, and is never
+entered in the generic list. After the buff comparison release destroys it and runs the engine's destruction pass
+(or, if it is still in the creation queue, takes it out of the queue and disposes it), then requires that its
+identity is registered nowhere: not in the unit registry, the area's scene entities, the cross-scene state or the
+creation queue. The ally is named "Scroll Late Ally", so the residue step's scan sees it too. The residue step of
+both interruption sessions now also requires that no controllable unit is registered without a view and that the
+engine's select-all completes.
+
+| Session (harness SHA-256 `e2138854…0591`) | Result |
+| --- | --- |
+| `20261210T195028Z-…-magic-circle-scroll-interrupted-control` | PASS: timeout with the control cast pending; ten pending-control requirements hold. |
+| `20261210T195347Z-…-magic-circle-scroll-interrupted` | PASS: timeout before any cast, then the residue step. |
+| `20261210T195616Z-…-magic-circle-scroll` | PASS, all reader cases, five companions. |
+
+In `20261210T195028Z` the ally `18864c75-…-4b2b` was in the unit registry and the area's scene entities when the
+snapshot was taken, carried its own Protection from Spells buff and the earlier probe effect, and was not in the
+intake. Release ran with the control pending, judged it among 26 surviving actors, reported no fault, then removed it
+through `UnitEntityData.Destroy` and the destruction pass and found the same identity registered nowhere. The residue
+step found it registered nowhere, no controllable unit without a view, select-all completed with the main character
+selected, and the rosters equal to intake. The player logs of all three sessions hold no `SelectionManager.MultiSelect`
+exception; each ended with the transaction completed and the owner's files verified.
+
+The same review's optional note (R6-F2) is not taken up: the residue step accepts the hold as dispatched when Use was
+clicked and the reader gained a buff of her own, without matching the recorded cast rule's source item and the
+control's buff. The recorded runs hold that rule and both buffs. Tightening it is left to the owner's prioritisation.
+
 Cases in the passing reader sessions:
 
 - **Wizard** (Human, neutral good, Intelligence 25, Wizard 5, no Use Magic Device ranks; the grouped spell chosen at
@@ -328,8 +363,8 @@ passed.
   re-timed buff (also after an interrupted control cast) or a rebound stash widget fails is shown by domain tests of
   the rules the probe calls, not induced natively.
 - In the pending-control session the earlier probe effect is the circle's recipient buff applied directly with the
-  probe's fighter as its caster, not left behind by a cast, and the late ally is the harness's generic friendly unit
-  (a copy of the default player character). The control cast touches only its reader, so nothing replaces or
+  probe's fighter as its caster, not left behind by a cast, and the late ally is a copy of the default player
+  character spawned into the area. The control cast touches only its reader, so nothing replaces or
   re-times the late ally's own effect natively. That a replacement, an extension, a lost ally-owned original, a
   probe effect left after cleanup or an unread surviving actor fails is shown by domain tests of the rules release
   calls (`magic-circle.scroll-probe-release-late-actor`, `-release-ownership`).
