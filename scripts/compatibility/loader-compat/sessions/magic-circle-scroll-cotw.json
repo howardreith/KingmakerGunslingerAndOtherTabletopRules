@@ -1,6 +1,6 @@
 {
   "name": "magic-circle-scroll-cotw",
-  "description": "Player report: a level-5 wizard whose book shows Magic Circle against Alignment cannot read a Scroll of Magic Circle against Evil from the shared inventory or her belt. Ordinary party members (persistent-party units levelled through the level-up controller, nobody a cheater, nobody handed an alignment-specific spell) use the desktop controls: the inventory tooltip sentence, the stash slot's right-click Use entry, and the belt quick slot with a click on the target. Readers: the wizard (grouped spell learned at level 5, no Use Magic Device ranks), a rogue with ordinary Use Magic Device ranks, and a fighter with neither as the negative control; the wizard also casts her prepared spell and reads a native wizard-list scroll as controls. Evil, Good, Law and Chaos are covered. Each activation must create that scroll's circle at caster level 5 for 50 minutes, spend one scroll and leave spell slots alone; each case fails the session otherwise. A second wizard copies a scroll into her book through the slot's Copy to Spellbook entry (one grouped spell for one scroll, no second copy), and a paladin shows the restricted list: Evil and Chaos scrolls are his to read, Good and Law are refused without Use Magic Device. With Call of the Wild installed, an Oracle also reads the scroll through its own class list.",
+  "description": "Player report: a level-5 wizard whose book shows Magic Circle against Alignment cannot read a Scroll of Magic Circle against Evil from the shared inventory or her belt. Ordinary party members (persistent-party units levelled through the level-up controller, nobody a cheater, nobody handed an alignment-specific spell) use the desktop controls. Inventory: the reader is the inventory's character, the scroll's stash slot receives its own right-click, and Use (or Copy to Spellbook) is clicked only when the opened menu shows that button enabled; the tooltip sentence is read for that character. Belt: the reader is selected with the selection event, the scroll goes into a quick slot, the action bar's quick-items group is opened and its own visible slot for that reader and scroll is clicked, then the bearer is clicked with the selected ability; nothing fills the group or clicks a slot model for the game. Readers: the wizard (grouped spell chosen at level 5, no Use Magic Device ranks; also her prepared cast and a native wizard-list scroll as controls), a rogue with ordinary Use Magic Device ranks reading the Evil scroll from inventory and belt (every roll recorded, a failed roll repeated), a fighter with neither as the negative control, a second wizard copying a scroll into her book, and a paladin for the restricted list. Evil, Good, Law and Chaos are covered. Each activation must show the inventory character or selected reader, the offered action, the nominated reader, the item-sourced cast rule and its Use Magic Device check, the scroll's named circle on the intended bearer at caster level 5 for 50 minutes, one scroll spent and unchanged spell slots; each case fails the session otherwise. Call of the Wild is installed and its Oracle is required: the session fails if the class is not loaded, and the Oracle must read the Evil scroll from the inventory and a Chaos scroll from the belt through its own class list.",
   "ownerMods": [
     "CallOfTheWild"
   ],
@@ -32,7 +32,9 @@
             "op": "kmgDeedLifecycle",
             "label": "magic-circle-scroll-cotw",
             "match": "magicCircleScroll",
-            "invariants": {},
+            "invariants": {
+              "requireOracle": "true"
+            },
             "timeoutSeconds": 900,
             "continueOnFailure": true
           }

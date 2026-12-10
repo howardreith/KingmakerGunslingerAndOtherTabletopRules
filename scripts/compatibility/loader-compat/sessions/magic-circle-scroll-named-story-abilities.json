@@ -1,6 +1,6 @@
 {
   "name": "magic-circle-scroll-named-story-abilities",
-  "description": "The reported installation: another mod registers two story abilities named like Magic Circle (the identities a player's session log named in the product's duplicate.final-live line), entered on no spell list. The product must keep its own Magic Circle published, and the same wizard, rogue and fighter cases as magic-circle-scroll must hold. On the unrepaired build the product withdraws Magic Circle at startup and this session fails: the wizard's tooltip reads that the scroll cannot be used, the Use entry is not offered, the belt slot is disabled, her prepared spell is refused, and the trained rogue is refused too.",
+  "description": "The reported installation, with every case of magic-circle-scroll. Another mod registers the two abilities a player's session log named in the product's duplicate.final-live line: named like Magic Circle, entered on no spell list; the first is a copy of the game's Protection from Good that keeps the donor's listed variant parent, which does not offer the copy. A further ability named like Magic Circle sits on a spell list that no class book or feature names, beside a copy of the Wizard list's level-3 entries (our grouped spell among them). None of them is offered to player characters, so the product must keep its own Magic Circle published and log foreign-named.not-competing. On the unrepaired build the product withdraws Magic Circle at startup and this session fails: the wizard's tooltip reads that the scroll cannot be used, her belt slot is disabled and her prepared spell is refused; with the trained rogue in the party the wizard's menu still shows Use and the game nominates the rogue, but no cast rule is reached; the rogue's own tooltip offers a skill check and her Use and belt slot reach no cast rule and no Use Magic Device roll either.",
   "ownerMods": [],
   "fixtureSaves": [
     "KMCS_AFTER_NORMAL_012_MODONLY.zks"
@@ -38,7 +38,8 @@
         ]
       },
       "conditions": {
-        "foreignStoryCircleAbilities": "true"
+        "foreignStoryCircleAbilities": "true",
+        "foreignPrivateListCircleAbility": "true"
       }
     }
   ]

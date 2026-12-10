@@ -35,10 +35,21 @@ namespace KingmakerGunslinger.Spells.MagicCircle
                 var owned = circles.SelectMany(circle => new[] { circle.Spell, circle.Delivery })
                     .Concat(MagicCircleBlueprints.Families).ToArray();
                 // Other mods' abilities that carry the name. Only one a player
-                // can learn beside ours is a duplicate (MagicCircleForeignContent).
+                // character can learn is a duplicate (MagicCircleForeignContent).
                 var named = library.BlueprintsByAssetId.Values.OfType<BlueprintAbility>().Where(ability =>
                     !owned.Contains(ability) && MagicCircleForeignContent.NamedLikeCircle(ability.name, ability.Name)).ToArray();
-                if (RefuseBesideCompetingCircle(library, named)) return;
+                var competing = named.Length == 0 ? named : MagicCircleForeignContent.Competing(named,
+                    PlayerSpellLists(library).SelectMany(Entries).ToArray(), Variants);
+                if (competing.Length != 0) {
+                    BlueprintBootstrap.DisableMagicCirclePublication();
+                    _context.Logger.Failure("magic-circle", "duplicate.final-live", "Foreign Magic Circle content retained; new Magic Circle publication disabled: " +
+                        string.Join(",", competing.Select(ability => ability.AssetGuid + ":" + ability.name)), null);
+                    return;
+                }
+                if (named.Length != 0)
+                    _context.Logger.Info("magic-circle", "foreign-named.not-competing",
+                        "Other mods' abilities named like Magic Circle are offered by no spell list that players use; they do not affect Magic Circle: " +
+                        string.Join(",", named.Select(ability => ability.AssetGuid + ":" + ability.name)));
                 if (BlueprintBootstrap.MagicCirclePublication == null) return;
                 // Optional mods can materialize native filtered lists after our
                 // bootstrap. Reconcile through the same ownership transaction.
@@ -46,12 +57,6 @@ namespace KingmakerGunslinger.Spells.MagicCircle
                 PublishOptional(library);
                 BlueprintBootstrap.MagicCirclePublication.ReconcileNative(library, circles);
                 PublishOptional(library);
-                // The optional class lists carry our spells only now.
-                if (RefuseBesideCompetingCircle(library, named)) return;
-                if (named.Length != 0)
-                    _context.Logger.Info("magic-circle", "foreign-named.not-competing",
-                        "Other mods' abilities named like Magic Circle are offered on no class spell list beside ours; Magic Circle stays published: " +
-                        string.Join(",", named.Select(ability => ability.AssetGuid + ":" + ability.name)));
             }
             catch (Exception exception) {
                 BlueprintBootstrap.DisableMagicCirclePublication();
@@ -59,20 +64,49 @@ namespace KingmakerGunslinger.Spells.MagicCircle
             }
         }
 
-        private static bool RefuseBesideCompetingCircle(LibraryScriptableObject library, BlueprintAbility[] named)
+        // The spell lists a player character can come to use: the books of the
+        // selectable classes and their archetypes, and every list or book that
+        // a feature names (domains, specialist and replacement books, spell
+        // selections). A list that only another mod's encounter data refers
+        // to is not among them. Spell-list components on abilities are not
+        // read: a copied spell inherits them without being entered anywhere.
+        private static IEnumerable<BlueprintSpellList> PlayerSpellLists(LibraryScriptableObject library)
         {
-            if (named.Length == 0) return false;
-            var families = MagicCircleBlueprints.Families;
-            var besideOurs = library.BlueprintsByAssetId.Values.OfType<BlueprintSpellList>()
-                .Select(list => Entries(list).ToArray())
-                .Where(entries => entries.Any(entry => families.Any(family => ReferenceEquals(family, entry))))
-                .SelectMany(entries => entries).ToArray();
-            var competing = MagicCircleForeignContent.Competing(named, besideOurs, ability => ability.Parent, Variants);
-            if (competing.Length == 0) return false;
-            BlueprintBootstrap.DisableMagicCirclePublication();
-            _context.Logger.Failure("magic-circle", "duplicate.final-live", "Foreign Magic Circle content retained; new Magic Circle publication disabled: " +
-                string.Join(",", competing.Select(ability => ability.AssetGuid + ":" + ability.name)), null);
-            return true;
+            var lists = new List<BlueprintSpellList>();
+            Action<BlueprintSpellList> add = list => {
+                if (list != null && !lists.Any(known => ReferenceEquals(known, list))) lists.Add(list);
+            };
+            var root = library.Root;
+            var classes = root == null || root.Progression == null ? null : root.Progression.CharacterClasses;
+            foreach (var characterClass in classes ?? Array.Empty<BlueprintCharacterClass>()) {
+                if (characterClass == null) continue;
+                if (characterClass.Spellbook != null) add(characterClass.Spellbook.SpellList);
+                foreach (var archetype in characterClass.Archetypes ?? Array.Empty<BlueprintArchetype>())
+                    if (archetype != null && archetype.ReplaceSpellbook != null) add(archetype.ReplaceSpellbook.SpellList);
+            }
+            foreach (var feature in library.BlueprintsByAssetId.Values.OfType<BlueprintFeatureBase>()) {
+                foreach (var list in NamedSpellLists(feature)) add(list);
+                foreach (var component in feature.ComponentsArray ?? Array.Empty<BlueprintComponent>())
+                    foreach (var list in NamedSpellLists(component)) add(list);
+            }
+            return lists;
+        }
+
+        private static readonly Dictionary<Type, FieldInfo[]> SpellListFields = new Dictionary<Type, FieldInfo[]>();
+        private static IEnumerable<BlueprintSpellList> NamedSpellLists(object holder)
+        {
+            if (holder == null) return Enumerable.Empty<BlueprintSpellList>();
+            Type type = holder.GetType();
+            FieldInfo[] fields;
+            if (!SpellListFields.TryGetValue(type, out fields))
+                SpellListFields[type] = fields = type.GetFields(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic)
+                    .Where(field => typeof(BlueprintSpellList).IsAssignableFrom(field.FieldType) ||
+                        typeof(BlueprintSpellbook).IsAssignableFrom(field.FieldType)).ToArray();
+            if (fields.Length == 0) return Enumerable.Empty<BlueprintSpellList>();
+            return fields.Select(field => field.GetValue(holder)).Select(value => {
+                var book = value as BlueprintSpellbook;
+                return book != null ? book.SpellList : value as BlueprintSpellList;
+            }).Where(list => list != null);
         }
 
         // Other mods' list entries are read as they are; a malformed one offers no variants.

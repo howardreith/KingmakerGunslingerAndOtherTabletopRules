@@ -4,13 +4,15 @@ using System.Linq;
 
 namespace KingmakerGunslinger.Spells.MagicCircle
 {
-    // Another mod's Magic Circle competes with ours only where a player would
-    // be offered both: on a class spell list that carries one of our grouped
-    // spells. A name alone decides nothing. Story, creature and item abilities
-    // of other mods may be called "Magic Circle against ..." without being
-    // learnable anywhere, and a clone of a native spell keeps its donor's
-    // spell-list metadata without being entered on any list, so neither a name
-    // nor inherited metadata may switch our own spells and scrolls off.
+    // Another mod's Magic Circle is a duplicate of ours only when a player
+    // character can learn it: a spell list that players use offers it, as an
+    // entry or as a variant an entry exposes. A name alone decides nothing.
+    // Story, creature and item abilities of other mods may be called "Magic
+    // Circle against ..." without being learnable anywhere. A copy of a native
+    // spell keeps its donor's variant parent and spell-list metadata without
+    // being a choice of that parent or an entry of any list, so neither the
+    // name, the parent link nor inherited metadata may switch our own spells
+    // and scrolls off.
     internal static class MagicCircleForeignContent
     {
         internal static bool NamedLikeCircle(string blueprintName, string displayName)
@@ -21,16 +23,15 @@ namespace KingmakerGunslinger.Spells.MagicCircle
         }
 
         // named: the other mods' abilities named like a circle.
-        // offeredBesideOurs: every entry of each class spell list that carries
-        // one of our grouped spells. An ability is offered there as an entry
-        // itself, as a variant of an entry, or through its variant parent.
-        internal static T[] Competing<T>(IEnumerable<T> named, IEnumerable<T> offeredBesideOurs,
-            Func<T, T> parent, Func<T, IEnumerable<T>> variants) where T : class
+        // offeredToPlayers: every entry of each spell list that players use.
+        // An ability is offered as an entry itself or as a variant that an
+        // entry exposes. Its own parent link is not evidence of either.
+        internal static T[] Competing<T>(IEnumerable<T> named, IEnumerable<T> offeredToPlayers,
+            Func<T, IEnumerable<T>> variants) where T : class
         {
-            if (named == null || offeredBesideOurs == null || parent == null || variants == null) return new T[0];
-            T[] entries = offeredBesideOurs.Where(entry => entry != null).ToArray();
+            if (named == null || offeredToPlayers == null || variants == null) return new T[0];
+            T[] entries = offeredToPlayers.Where(entry => entry != null).ToArray();
             return named.Where(value => value != null && entries.Any(entry => ReferenceEquals(entry, value) ||
-                ReferenceEquals(entry, parent(value)) ||
                 (variants(entry) ?? Enumerable.Empty<T>()).Any(variant => ReferenceEquals(variant, value)))).ToArray();
         }
     }

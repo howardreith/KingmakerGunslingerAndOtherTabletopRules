@@ -33,17 +33,21 @@ not an uninstall-safety claim.
 
 ## Other mods' Magic Circle
 
-If another mod offers its own Magic Circle on a class spell list that also
-carries these spells, so that one list would show both, this module stands
-aside for the session. It withdraws its spell-list entries, disables new casts
-and scroll use, and logs `[magic-circle][duplicate.final-live]` with that mod's
-spell. Known spells and scrolls stay visible but inert, as with the module OFF.
+If another mod offers its own Magic Circle to player characters, this module
+stands aside for the session. "Offers" means that a spell list players use
+holds that spell or a grouped spell that exposes it as a choice: the list of a
+selectable class's or archetype's spellbook, or a list that a feature names,
+such as a domain. The module then withdraws its spell-list entries, disables
+new casts and scroll use, and logs `[magic-circle][duplicate.final-live]` with
+that mod's spell. Known spells and scrolls stay visible but inert, as with the
+module OFF.
 
 An ability of another mod that only shares the name does not affect this
 module: for example a creature's or story character's own "Magic Circle against
-Good" that no class spell list offers. Such abilities are named once in the log
-as `[magic-circle][foreign-named.not-competing]`, and the spells and scrolls
-here keep working.
+Good" that no such list offers, including a copy of a native spell that keeps
+the original's grouping link or list metadata. Such abilities are named once in
+the log as `[magic-circle][foreign-named.not-competing]`, and the spells and
+scrolls here keep working.
 
 ## Access and acquisition
 
@@ -57,13 +61,21 @@ here keep working.
 
 Arcanist obtains access through the actual inherited Wizard list. Witch and
 Unlettered Arcanist do not receive a new entitlement. Native filtered specialist
-lists retain school restrictions. The spells remain separate entries, so a
-spontaneous caster learns one variant per normal known-spell selection.
+lists retain school restrictions. Each list carries one grouped entry, Magic
+Circle against Alignment. A caster learns or prepares it once and chooses the
+alignment at each cast from the choices in the table: the Paladin's grouped
+entry offers only Evil and Chaos, the Antipaladin's only Good and Law. A
+spontaneous caster spends one known-spell selection on the grouped spell.
 
-Each spell has its own level-3, CL5, single-charge scroll at the native 375-gp
-base price. The established arcane/priest supplier mechanism stocks finite
-batches of five. Reopening a merchant does not refill a purchased batch. Native
-scroll casting and supported scribing use the exact corresponding spell.
+Each alignment has its own level-3, CL5, single-charge scroll at the native
+375-gp base price. The established arcane/priest supplier mechanism stocks
+finite batches of five. Reopening a merchant does not refill a purchased batch.
+A scroll casts its named alignment. A character reads it without Use Magic
+Device when one of that character's class lists carries the grouped spell with
+that alignment among its choices, so a Paladin reads the Evil and Chaos scrolls;
+anyone else needs Use Magic Device, as for any scroll. Copying any of the
+scrolls into a spellbook adds the grouped spell once; after that, a scroll of
+another alignment offers no further copy.
 The spell consumes a slot, or its scroll consumes one charge, once per cast;
 area refresh and new recipients consume nothing. No silver-dust inventory
 requirement is added.

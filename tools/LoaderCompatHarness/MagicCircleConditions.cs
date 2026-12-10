@@ -4,10 +4,12 @@ using System.Linq;
 using System.Reflection;
 using Harmony12;
 using Kingmaker.Blueprints;
+using Kingmaker.Blueprints.Classes;
 using Kingmaker.Blueprints.Classes.Spells;
 using Kingmaker.Blueprints.Facts;
 using Kingmaker.Localization;
 using Kingmaker.UnitLogic.Abilities.Blueprints;
+using Kingmaker.UnitLogic.Abilities.Components;
 using Newtonsoft.Json.Linq;
 using UnityEngine;
 
@@ -18,45 +20,75 @@ namespace KmgLoaderCompatHarness
     /// blueprint library loads (before the product's first-update reconciliation reads the final library).
     /// <list type="bullet">
     /// <item>foreignStoryCircleAbilities: the two abilities a player's session log named when the product switched its
-    /// own Magic Circle off (duplicate.final-live): KWR_VandianaMagicCircleSpell and
-    /// KWR_A4Prepared_MagicCircleAgainstGood, with those identities, ability type Spell and the display name "Magic
-    /// Circle against Good". That mod's developer describes both as a boss character's own abilities, entered on no
-    /// spell list and learnable by no player character. The stand-ins are entered on no spell list either. Each is a
-    /// plain copy of the native Protection from Evil spell, so unlike the originals it also keeps that spell's
-    /// spell-list components: the stricter case of a cloned spell that inherits list metadata without being listed.</item>
-    /// <item>foreignClassListCircleSpell: a competing spell, "Magic Circle against Evil", entered at level 3 of the
-    /// native Wizard spell list with its spell-list component, as a mod that publishes its own Magic Circle would.</item>
+    /// own Magic Circle off (duplicate.final-live), with those identities, ability type Spell and the display name
+    /// "Magic Circle against Good". That mod's developer describes both as a boss character's own abilities, entered on
+    /// no spell list and learnable by no player character: KWR_VandianaMagicCircleSpell is a copy of the game's
+    /// Protection from Good, and KWR_A4Prepared_MagicCircleAgainstGood is a placeholder of its own. The first stand-in
+    /// is the same kind of copy and keeps what such a copy keeps: the donor's variant parent, which class spell lists
+    /// offer and which does not offer the copy. The second keeps a native donor's spell-list components (the stricter
+    /// case of inherited list metadata) and has no parent.</item>
+    /// <item>foreignPrivateListCircleAbility: after the product has published, a spell list that no class book and no
+    /// feature names (an encounter's private list) is registered holding a copy of the Wizard list's level-3 entries,
+    /// our grouped spell among them, and one more ability named "Magic Circle against Law".</item>
+    /// <item>foreignClassListCircleSpell=&lt;class blueprint name&gt;: a competing spell, "Magic Circle against Evil",
+    /// entered at level 3 of that selectable class's own spell list with its spell-list component, as a mod that
+    /// publishes its own Magic Circle would ("true" means WizardClass).</item>
+    /// <item>foreignClassListCircleVariant=&lt;class blueprint name&gt;: a grouped spell "Warding Circles" entered at level
+    /// 3 of that class's list, whose variant choices are two abilities named "Magic Circle against Evil/Good"; the
+    /// second has no parent link.</item>
     /// </list>
     /// They are not the other mod's code and are not claimed to reproduce anything else it does.
     /// </summary>
     internal static class MagicCircleConditions
     {
         public const string ForeignStoryCircleAbilities = "foreignStoryCircleAbilities";
+        public const string ForeignPrivateListCircleAbility = "foreignPrivateListCircleAbility";
         public const string ForeignClassListCircleSpell = "foreignClassListCircleSpell";
-        public static readonly string[] Known = { ForeignStoryCircleAbilities, ForeignClassListCircleSpell };
+        public const string ForeignClassListCircleVariant = "foreignClassListCircleVariant";
+        public static readonly string[] Known = { ForeignStoryCircleAbilities, ForeignPrivateListCircleAbility, ForeignClassListCircleSpell, ForeignClassListCircleVariant };
 
         public const string StorySpellGuid = "bb1260811998ec02b9d6003258c34896";
         public const string StoryPreparedGuid = "7946d5acca7ba466a2492a131a8bd96c";
-        public const string ClassListSpellGuid = "5d1c0f3a9b7e4c26a84f1e6d2b90c7a3";
+        private const string ClassListSpellGuid = "5d1c0f3a9b7e4c26a84f1e6d2b90c7a3";
+        private const string VariantParentGuid = "8a4be1c07d5f4f0b9c3a2e6d1f7b5a90";
+        private const string VariantEvilGuid = "1f6c2d8e4b3a4c7d9e0f5a6b7c8d9e01";
+        private const string VariantGoodGuid = "2e7d3c9f5a4b4d8e8f1a6b7c8d9e0f12";
+        private const string PrivateListGuid = "3d8e4f0a6b5c4e9f9a2b7c8d9e0f1a23";
+        private const string PrivateAbilityGuid = "4c9f5a1b7c6d4f0a8b3c8d9e0f1a2b34";
         private const string NativeProtectionFromEvil = "eee384c813b6d74498d1b9cc720d61f4";
-        private const string NativeWizardList = "ba0401fdeb4062f40a7aa95b6f07fe89";
+        private const string NativeProtectionFromGood = "2ac7637daeb2aa143a3bae860095b63e";
         private const BindingFlags Any = BindingFlags.Static | BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
 
-        private static bool story, classList, registered;
+        private static bool story, privateList, registered, privateRegistered;
+        private static string classListSpell, classListVariant;
+        private static LibraryScriptableObject library;
 
-        /// <summary>What was registered, as the library held it right after registration.</summary>
-        public static readonly JArray Registered = new JArray();
+        /// <summary>The registered stand-ins.</summary>
+        public static readonly List<BlueprintAbility> Registered = new List<BlueprintAbility>();
+        private static readonly Dictionary<string, string> Notes = new Dictionary<string, string>();
 
         public static void Apply(HarmonyInstance harmony, IDictionary<string, string> conditions, JObject applied)
         {
             story = Enabled(conditions, ForeignStoryCircleAbilities);
-            classList = Enabled(conditions, ForeignClassListCircleSpell);
-            if (!story && !classList) return;
+            privateList = Enabled(conditions, ForeignPrivateListCircleAbility);
+            classListSpell = ClassName(conditions, ForeignClassListCircleSpell);
+            classListVariant = ClassName(conditions, ForeignClassListCircleVariant);
+            if (!story && !privateList && classListSpell == null && classListVariant == null) return;
             MethodInfo load = typeof(LibraryScriptableObject).GetMethod("LoadDictionary", Any);
             if (load == null) throw new MissingMethodException(typeof(LibraryScriptableObject).FullName, "LoadDictionary");
             harmony.Patch(load, null, new HarmonyMethod(typeof(MagicCircleConditions).GetMethod(nameof(RegisterPostfix), Any)));
-            if (story) applied[ForeignStoryCircleAbilities] = "two abilities named like Magic Circle, on no spell list, registered at library load";
-            if (classList) applied[ForeignClassListCircleSpell] = "a spell named Magic Circle against Evil entered at level 3 of the native Wizard list at library load";
+            if (privateList)
+            {
+                Type publication = ProductProbes.Entry().Assembly.GetType("KingmakerGunslinger.Blueprints.MagicCircleSpellListPublication", true);
+                MethodInfo publish = publication.GetMethod("Publish", Any);
+                if (publish == null) throw new MissingMethodException(publication.FullName, "Publish");
+                harmony.Patch(publish, null, new HarmonyMethod(typeof(MagicCircleConditions).GetMethod(nameof(AfterPublishPostfix), Any)));
+                applied[ForeignPrivateListCircleAbility] = "a spell list named by no class book or feature, holding the Wizard list's level-3 entries and a named ability, registered after the product's publication";
+            }
+
+            if (story) applied[ForeignStoryCircleAbilities] = "two abilities named like Magic Circle, on no spell list, registered at library load; the first keeps its donor's listed variant parent";
+            if (classListSpell != null) applied[ForeignClassListCircleSpell] = "a spell named Magic Circle against Evil entered at level 3 of the " + classListSpell + " spell list at library load";
+            if (classListVariant != null) applied[ForeignClassListCircleVariant] = "a grouped spell whose variants are named like Magic Circle entered at level 3 of the " + classListVariant + " spell list at library load";
         }
 
         private static bool Enabled(IDictionary<string, string> conditions, string name)
@@ -65,32 +97,95 @@ namespace KmgLoaderCompatHarness
                 !string.Equals(value, "false", StringComparison.OrdinalIgnoreCase);
         }
 
+        private static string ClassName(IDictionary<string, string> conditions, string name)
+        {
+            if (!Enabled(conditions, name)) return null;
+            string value = conditions[name].Trim();
+            return string.Equals(value, "true", StringComparison.OrdinalIgnoreCase) ? "WizardClass" : value;
+        }
+
+        private static BlueprintSpellList ClassList(string className)
+        {
+            BlueprintCharacterClass found = library.Root.Progression.CharacterClasses.FirstOrDefault(c => c != null && c.name == className);
+            if (found == null || found.Spellbook == null || found.Spellbook.SpellList == null)
+                throw new InvalidOperationException("no selectable class with a spell list is named " + className);
+            return found.Spellbook.SpellList;
+        }
+
+        // Runs before the product's own LoadDictionary postfix, so the product meets these as part of the installation.
+        [HarmonyPriority(Priority.First)]
         private static void RegisterPostfix(LibraryScriptableObject __instance)
         {
             if (registered || __instance == null || __instance.BlueprintsByAssetId == null) return;
-            if (!__instance.BlueprintsByAssetId.TryGetValue(NativeProtectionFromEvil, out BlueprintScriptableObject found) || !(found is BlueprintAbility donor)) return;
+            if (!__instance.BlueprintsByAssetId.ContainsKey(NativeProtectionFromEvil) || !__instance.BlueprintsByAssetId.ContainsKey(NativeProtectionFromGood)) return;
             registered = true;
+            library = __instance;
+            var fromEvil = (BlueprintAbility)__instance.BlueprintsByAssetId[NativeProtectionFromEvil];
+            var fromGood = (BlueprintAbility)__instance.BlueprintsByAssetId[NativeProtectionFromGood];
             if (story)
             {
-                Add(__instance, donor, StorySpellGuid, "KWR_VandianaMagicCircleSpell", "Magic Circle against Good", null);
-                Add(__instance, donor, StoryPreparedGuid, "KWR_A4Prepared_MagicCircleAgainstGood", "Magic Circle against Good", null);
+                // A copy of Protection from Good as the other mod makes it: Instantiate keeps the donor's variant parent.
+                BlueprintAbility spell = Clone(fromGood, StorySpellGuid, "KWR_VandianaMagicCircleSpell", "Magic Circle against Good");
+                spell.ComponentsArray = spell.ComponentsArray.OfType<Kingmaker.UnitLogic.Abilities.Components.Base.AbilitySpawnFx>().Cast<BlueprintComponent>().ToArray();
+                Notes[StorySpellGuid] = "copy of Protection from Good; donor's variant parent kept; components replaced";
+                BlueprintAbility prepared = Clone(fromEvil, StoryPreparedGuid, "KWR_A4Prepared_MagicCircleAgainstGood", "Magic Circle against Good");
+                prepared.Parent = null;
+                Notes[StoryPreparedGuid] = "placeholder with no parent; keeps a native donor's spell-list components";
             }
 
-            if (classList)
+            if (classListSpell != null)
             {
-                var wizard = (BlueprintSpellList)__instance.BlueprintsByAssetId[NativeWizardList];
-                Add(__instance, donor, ClassListSpellGuid, "KmgLoaderCompat_ForeignMagicCircleAgainstEvil", "Magic Circle against Evil", wizard);
+                BlueprintSpellList list = ClassList(classListSpell);
+                BlueprintAbility spell = Clone(fromEvil, ClassListSpellGuid, "KmgLoaderCompat_ForeignMagicCircleAgainstEvil", "Magic Circle against Evil");
+                spell.Parent = null;
+                Enter(list, spell);
+                Notes[ClassListSpellGuid] = "entered at level 3 of " + list.name + " (" + classListSpell + ")";
+            }
+
+            if (classListVariant != null)
+            {
+                BlueprintSpellList list = ClassList(classListVariant);
+                BlueprintAbility parent = Clone(fromEvil, VariantParentGuid, "KmgLoaderCompat_ForeignWardingCircles", "Warding Circles");
+                parent.Parent = null;
+                BlueprintAbility evil = Clone(fromEvil, VariantEvilGuid, "KmgLoaderCompat_ForeignWardingCircle_Evil", "Magic Circle against Evil");
+                BlueprintAbility good = Clone(fromGood, VariantGoodGuid, "KmgLoaderCompat_ForeignWardingCircle_Good", "Magic Circle against Good");
+                evil.Parent = parent;
+                good.Parent = null;
+                var choices = ScriptableObject.CreateInstance<AbilityVariants>();
+                choices.name = "$KmgLoaderCompat_ForeignWardingChoices";
+                choices.Variants = new[] { evil, good };
+                parent.ComponentsArray = new BlueprintComponent[] { choices };
+                Enter(list, parent);
+                Notes[VariantParentGuid] = "grouped spell entered at level 3 of " + list.name + " (" + classListVariant + "); not itself named like a circle";
+                Notes[VariantEvilGuid] = "variant exposed by the listed grouped spell; parent link set";
+                Notes[VariantGoodGuid] = "variant exposed by the listed grouped spell; no parent link";
             }
         }
 
-        private static void Add(LibraryScriptableObject library, BlueprintAbility donor, string guid, string name, string displayName, BlueprintSpellList list)
+        // Runs after the product's own spell-list publication, so the private list can hold our grouped spell.
+        private static void AfterPublishPostfix()
         {
-            if (library.BlueprintsByAssetId.ContainsKey(guid))
-            {
-                Registered.Add(new JObject { ["guid"] = guid, ["name"] = name, ["registered"] = false, ["reason"] = "the identity is already in the library" });
-                return;
-            }
+            if (!privateList || privateRegistered || library == null) return;
+            privateRegistered = true;
+            BlueprintSpellList wizard = ClassList("WizardClass");
+            var fromEvil = (BlueprintAbility)library.BlueprintsByAssetId[NativeProtectionFromEvil];
+            BlueprintAbility ability = Clone(fromEvil, PrivateAbilityGuid, "KmgLoaderCompat_EncounterMagicCircleAgainstLaw", "Magic Circle against Law");
+            ability.Parent = null;
+            var list = ScriptableObject.CreateInstance<BlueprintSpellList>();
+            list.name = "KmgLoaderCompat_EncounterPrivateSpellList";
+            typeof(BlueprintScriptableObject).GetField("m_AssetGuid", Any).SetValue(list, PrivateListGuid);
+            var level = new SpellLevelList(3);
+            level.Spells = wizard.SpellsByLevel.Single(value => value != null && value.SpellLevel == 3).Spells.ToList();
+            level.Spells.Add(ability);
+            list.SpellsByLevel = new[] { new SpellLevelList(0), new SpellLevelList(1), new SpellLevelList(2), level };
+            library.BlueprintsByAssetId.Add(PrivateListGuid, list);
+            library.GetAllBlueprints().Add(list);
+            Notes[PrivateAbilityGuid] = "entered at level 3 of " + list.name + ", a list named by no class book or feature, beside a copy of the Wizard list's level-3 entries";
+        }
 
+        private static BlueprintAbility Clone(BlueprintAbility donor, string guid, string name, string displayName)
+        {
+            if (library.BlueprintsByAssetId.ContainsKey(guid)) throw new InvalidOperationException("the identity " + guid + " is already in the library");
             BlueprintAbility clone = UnityEngine.Object.Instantiate(donor);
             clone.name = name;
             typeof(BlueprintScriptableObject).GetField("m_AssetGuid", Any).SetValue(clone, guid);
@@ -98,29 +193,63 @@ namespace KmgLoaderCompatHarness
             LocalizationManager.CurrentPack.Strings[key] = displayName;
             LocalizationManager.CurrentPackFast.Strings[key] = displayName;
             typeof(BlueprintUnitFact).GetField("m_DisplayName", Any).SetValue(clone, PresentationProbes.Keyed(key));
-            clone.Parent = null;
-            if (list != null)
-            {
-                SpellLevelList level = list.SpellsByLevel.Single(value => value != null && value.SpellLevel == 3);
-                level.Spells.Add(clone);
-                typeof(SpellLevelList).GetField("m_SpellsFiltered", Any).SetValue(level, null);
-                var component = ScriptableObject.CreateInstance<SpellListComponent>();
-                component.name = "$KmgLoaderCompat_ForeignList";
-                component.SpellList = list;
-                component.SpellLevel = 3;
-                clone.ComponentsArray = clone.ComponentsArray.Concat(new BlueprintComponent[] { component }).ToArray();
-            }
-
             library.BlueprintsByAssetId.Add(guid, clone);
             library.GetAllBlueprints().Add(clone);
-            Registered.Add(new JObject
+            Registered.Add(clone);
+            return clone;
+        }
+
+        private static void Enter(BlueprintSpellList list, BlueprintAbility spell)
+        {
+            SpellLevelList level = list.SpellsByLevel.Single(value => value != null && value.SpellLevel == 3);
+            level.Spells.Add(spell);
+            typeof(SpellLevelList).GetField("m_SpellsFiltered", Any).SetValue(level, null);
+            var component = ScriptableObject.CreateInstance<SpellListComponent>();
+            component.name = "$KmgLoaderCompat_ForeignList";
+            component.SpellList = list;
+            component.SpellLevel = 3;
+            spell.ComponentsArray = spell.ComponentsArray.Concat(new BlueprintComponent[] { component }).ToArray();
+        }
+
+        /// <summary>
+        /// Each stand-in as the final library holds it, read independently of the product: the lists that hold it or
+        /// expose it as a variant, which of those belong to a selectable class's book, and its parent link.
+        /// </summary>
+        public static JArray Describe()
+        {
+            var rows = new JArray();
+            if (library == null) return rows;
+            BlueprintSpellList[] lists = library.BlueprintsByAssetId.Values.OfType<BlueprintSpellList>().ToArray();
+            var classBooks = new HashSet<BlueprintSpellList>();
+            foreach (BlueprintCharacterClass characterClass in library.Root.Progression.CharacterClasses)
             {
-                ["guid"] = guid, ["name"] = clone.name, ["displayName"] = clone.Name, ["type"] = clone.Type.ToString(), ["registered"] = true,
-                ["inheritedSpellListComponents"] = clone.ComponentsArray.OfType<SpellListComponent>().Count(entry => !ReferenceEquals(entry.SpellList, list)),
-                ["enteredOnList"] = list == null ? null : list.name,
-                ["spellListsHoldingIt"] = library.BlueprintsByAssetId.Values.OfType<BlueprintSpellList>()
-                    .Count(any => any.SpellsByLevel != null && any.SpellsByLevel.Any(l => l != null && l.Spells != null && l.Spells.Contains(clone)))
-            });
+                if (characterClass == null) continue;
+                if (characterClass.Spellbook != null && characterClass.Spellbook.SpellList != null) classBooks.Add(characterClass.Spellbook.SpellList);
+                foreach (BlueprintArchetype archetype in characterClass.Archetypes ?? new BlueprintArchetype[0])
+                    if (archetype != null && archetype.ReplaceSpellbook != null && archetype.ReplaceSpellbook.SpellList != null) classBooks.Add(archetype.ReplaceSpellbook.SpellList);
+            }
+
+            foreach (BlueprintAbility ability in Registered)
+            {
+                Func<BlueprintSpellList, bool> offers = list => list.SpellsByLevel != null && list.SpellsByLevel.Any(level => level != null && level.Spells != null &&
+                    level.Spells.Any(entry => entry != null && (ReferenceEquals(entry, ability) || (entry.Variants != null && entry.Variants.Contains(ability)))));
+                BlueprintSpellList[] offering = lists.Where(offers).ToArray();
+                BlueprintAbility parent = ability.Parent;
+                rows.Add(new JObject
+                {
+                    ["guid"] = ability.AssetGuid, ["name"] = ability.name, ["displayName"] = ability.Name, ["type"] = ability.Type.ToString(),
+                    ["note"] = Notes.TryGetValue(ability.AssetGuid, out string note) ? note : null,
+                    ["spellListComponents"] = ability.ComponentsArray.OfType<SpellListComponent>().Count(),
+                    ["parent"] = parent == null ? null : parent.name,
+                    ["parentExposesIt"] = parent != null && parent.Variants != null && parent.Variants.Contains(ability),
+                    ["spellListsHoldingItsParent"] = parent == null ? 0 : lists.Count(list => list.SpellsByLevel != null &&
+                        list.SpellsByLevel.Any(level => level != null && level.Spells != null && level.Spells.Contains(parent))),
+                    ["spellListsOfferingIt"] = new JArray(offering.Select(list => (object)list.name).ToArray()),
+                    ["offeredToPlayers"] = offering.Any(list => classBooks.Contains(list))
+                });
+            }
+
+            return rows;
         }
     }
 }

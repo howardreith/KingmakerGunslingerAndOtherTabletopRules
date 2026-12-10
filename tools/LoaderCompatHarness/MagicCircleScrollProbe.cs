@@ -19,7 +19,6 @@ using Kingmaker.PubSubSystem;
 using Kingmaker.RuleSystem;
 using Kingmaker.RuleSystem.Rules;
 using Kingmaker.RuleSystem.Rules.Abilities;
-using Kingmaker.UI;
 using Kingmaker.UI.ActionBar;
 using Kingmaker.UI.Common;
 using Kingmaker.UI.Context;
@@ -32,12 +31,14 @@ using Kingmaker.UnitLogic.Abilities.Blueprints;
 using Kingmaker.UnitLogic.Buffs;
 using Kingmaker.UnitLogic.Buffs.Blueprints;
 using Kingmaker.UnitLogic.Class.LevelUp;
-using Kingmaker.UnitLogic.Commands;
-using Kingmaker.UnitLogic.Commands.Base;
+using Kingmaker.UnitLogic.Parts;
 using Newtonsoft.Json.Linq;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using InventorySlot = Kingmaker.UI.ServiceWindow.ItemSlot;
 using InventoryWindow = Kingmaker.UI.ServiceWindow.Inventory;
+using StashMenu = Kingmaker.UI.Context.ContextMenu;
+using UiButton = UnityEngine.UI.Button;
 
 namespace KmgLoaderCompatHarness
 {
@@ -49,24 +50,39 @@ namespace KmgLoaderCompatHarness
     /// doll, the level-up controller with real spell and skill choices; nobody is a cheater and nobody is handed a child
     /// spell) and with the desktop controls the player used:
     /// <list type="bullet">
-    /// <item>the inventory tooltip sentence (UIUtilityTexts.GetCanDoText for the inventory's current character);</item>
-    /// <item>the stash slot's right-click menu: its "Use" entry's own visibility and interactability conditions and its
-    /// own click callback (the entry the prefab binds to ItemSlot.UseItem);</item>
-    /// <item>the belt: the scroll in the reader's quick slot, the quick-slot action-bar slot's click, and the click on
-    /// the target with the selected ability (Game.SelectedAbilityHandler), with time running.</item>
+    /// <item>the inventory: the reader is the inventory's character; the scroll's stash slot receives its own right-click
+    /// (ContextMenuData.OnPointerUp), the menu that opens is read from its visible buttons, and "Use" (or "Copy to
+    /// Spellbook") is clicked with a pointer click only when the menu shows that button enabled. The tooltip sentence is
+    /// the one the tooltip prints for that character (UIUtilityTexts.GetCanDoText).</item>
+    /// <item>the belt: the reader is selected as a player selects (with the selection event), the scroll goes into a quick
+    /// slot, the action bar's quick-items group is opened through its header, and the group's own visible slot bound to
+    /// that reader and scroll receives the pointer click. The bearer is then clicked with the selected ability
+    /// (Game.SelectedAbilityHandler) while time runs. Nothing fills the group or clicks a slot model on the game's
+    /// behalf: a group that does not show the slot, or a click that starts nothing, is a failed case.</item>
     /// </list>
     /// Readers: a wizard who learned only the grouped spell at level 5 and has no Use Magic Device ranks; a rogue with
     /// ordinary Use Magic Device ranks and no spellbook (every roll is recorded; a failed roll keeps the scroll and is
-    /// retried); a fighter with neither, the negative control; and, when Call of the Wild is loaded, an Oracle. A native
-    /// scroll from the wizard list is read by the same wizard on the same targets as the control. Each successful
-    /// activation must put that scroll's named circle on the intended bearer at caster level 5 for 50 minutes, spend
-    /// exactly one scroll and leave every spell slot as it was. Every case states what it must show; anything else is a
-    /// finding and fails the session.
+    /// retried); a fighter with neither, the negative control; a second wizard who copies a scroll into her book; a
+    /// paladin for the restricted list; and, where the session requires it, Call of the Wild's Oracle. A native scroll
+    /// from the wizard list is read by the same wizard on the same targets as the control. Every case states what it
+    /// must show: the inventory character, the tooltip sentence, the offered action, the reader the game nominates, the
+    /// item-sourced cast rule and its Use Magic Device check, the named circle on the intended bearer at caster level 5
+    /// for 50 minutes, one scroll spent and unchanged spell slots. Anything else is a finding and fails the session.
+    ///
+    /// Everything the script puts into the game (cast observer, party members, items, silenced brains, the opened
+    /// quick-items group) is given back by ReleaseMagicCircleScroll, which the probe's Release calls once however the
+    /// step ends, including a step timeout while the script is waiting.
     /// </summary>
     internal sealed partial class DeedLifecycleProbe
     {
         private const string OracleClassGuid = "32c02466b2364c8a906e6e4761175099";
         private const int ScrollUmdAttemptLimit = 14;
+
+        /// <summary>Cast observers this harness still has subscribed, across probe instances (the residue script reads it).</summary>
+        internal static int ScrollObserversLive;
+
+        /// <summary>Units whose brains a scroll script switched off and has not switched back on.</summary>
+        internal static int ScrollSilencedOutstanding;
 
         private sealed class ScrollCircle
         {
@@ -74,6 +90,12 @@ namespace KmgLoaderCompatHarness
             internal BlueprintAbility Spell, Delivery;
             internal BlueprintBuff Carrier;
             internal BlueprintItemEquipmentUsable Scroll;
+        }
+
+        private sealed class MenuButton
+        {
+            internal string Text;
+            internal UiButton Button;
         }
 
         /// <summary>Every cast rule the game resolves while the script runs: who cast what from which item, and the Use Magic Device check if one was rolled.</summary>
@@ -110,45 +132,72 @@ namespace KmgLoaderCompatHarness
         private readonly List<UnitEntityData> scrollParty = new List<UnitEntityData>();
         private readonly List<ItemEntity> scrollItems = new List<ItemEntity>();
         private ScrollCastObserver scrollCasts;
+        private bool scrollCastsSubscribed;
+        private List<UnitEntityData> scrollSilenced;
+        private ActionBarGroupElement scrollOpenedGroup;
+        private JObject scrollRows;
+        private bool scrollStarted, scrollReleased;
 
         private IEnumerator<object> MagicCircleScroll()
         {
             Game.Instance.IsPaused = true;
-            var rows = new JObject();
-            Record["magicCircleScroll"] = rows;
-            var silenced = SilenceOthers();
+            scrollRows = new JObject();
+            Record["magicCircleScroll"] = scrollRows;
+            scrollStarted = true;
+            scrollSilenced = new List<UnitEntityData>();
             scrollCasts = new ScrollCastObserver();
             EventBus.Subscribe(scrollCasts);
-            try
+            scrollCastsSubscribed = true;
+            ScrollObserversLive++;
+            // Each brain is recorded before it is switched off, so an interruption at any point can switch it back on.
+            foreach (UnitEntityData unit in Game.Instance.State.Units.Where(unit => unit != null && unit.IsBrainActive && !spawned.Contains(unit)).ToList())
             {
-                foreach (object w in Round2Step("magicCircleScroll", rows, () => MagicCircleScrollCases(rows))) yield return w;
-                if (rows["magicCircleScrollFault"] != null) findings.Add("magic circle scroll: the cases faulted before they finished");
+                scrollSilenced.Add(unit);
+                ScrollSilencedOutstanding++;
+                unit.IsBrainActive = false;
+                unit.Commands.InterruptAll(true);
             }
-            finally
-            {
-                rows["castRules"] = scrollCasts.Casts;
-                EventBus.Unsubscribe(scrollCasts);
-                rows["cleanup"] = MagicCircleScrollCleanup();
-                Restore(silenced);
-            }
+
+            scrollRows["silencedUnits"] = scrollSilenced.Count;
+            foreach (object w in Round2Step("magicCircleScroll", scrollRows, () => MagicCircleScrollCases(scrollRows))) yield return w;
+            if (scrollRows["magicCircleScrollFault"] != null) findings.Add("magic circle scroll: the cases faulted before they finished");
         }
 
-        private JObject MagicCircleScrollCleanup()
+        /// <summary>
+        /// Gives back what the scroll script put into the game. Called by the probe's Release (verdict, fault, step
+        /// timeout or run end), so a script suspended in a wait is cleaned up as well. Every part is attempted; any
+        /// fault is thrown to the release report, which decides whether isolation was restored.
+        /// </summary>
+        private void ReleaseMagicCircleScroll()
         {
-            var report = new JObject();
-            var faults = new JArray();
-            report["faults"] = faults;
+            if (!scrollStarted || scrollReleased) return;
+            scrollReleased = true;
+            var faults = new List<string>();
             Action<string, Action> attempt = (name, action) =>
             {
                 try { action(); }
                 catch (Exception exception) { faults.Add(name + ": " + exception.GetType().Name + ": " + exception.Message); }
             };
+            attempt("cast observer", () =>
+            {
+                if (!scrollCastsSubscribed) return;
+                EventBus.Unsubscribe(scrollCasts);
+                scrollCastsSubscribed = false;
+                ScrollObserversLive--;
+            });
             attempt("pointer mode", () => Game.Instance.ClickEventsController.ClearPointerMode());
+            attempt("context menu", CloseStashMenu);
             attempt("inventory window", CloseServiceWindow);
-            foreach (UnitEntityData unit in scrollParty)
+            attempt("quick-items group", () =>
+            {
+                if (scrollOpenedGroup != null && scrollOpenedGroup.ToggleState) scrollOpenedGroup.OnClick();
+                scrollOpenedGroup = null;
+            });
+            foreach (UnitEntityData unit in scrollParty.ToArray())
             {
                 UnitEntityData member = unit;
                 attempt("commands of " + member.CharacterName, () => member.Commands.InterruptAll(true));
+                attempt("touch of " + member.CharacterName, () => member.Remove<UnitPartTouch>());
                 attempt("belt of " + member.CharacterName, () =>
                 {
                     foreach (UsableSlot slot in member.Body.QuickSlots)
@@ -157,35 +206,109 @@ namespace KmgLoaderCompatHarness
                 attempt("party membership of " + member.CharacterName, () =>
                 {
                     if (Game.Instance.Player.PartyCharacters.Any(r => r.Value == member)) Game.Instance.Player.RemoveCompanion(member, false);
+                    if (Game.Instance.Player.PartyCharacters.Any(r => r.Value == member)) throw new InvalidOperationException("still in the party");
                 });
             }
 
-            foreach (ItemEntity item in scrollItems)
+            foreach (ItemEntity item in scrollItems.ToArray())
             {
                 ItemEntity owned = item;
                 attempt("item " + owned.Blueprint.name, () =>
                 {
                     if (owned.Collection != null) owned.Collection.Remove(owned);
+                    if (owned.Collection != null) throw new InvalidOperationException("still in a collection");
                 });
             }
 
             attempt("selection", () =>
             {
                 UnitEntityData main = Game.Instance.Player.MainCharacter.Value;
-                if (main != null && main.View != null) Game.Instance.UI.SelectionManager.SelectUnit(main.View, true, false, false);
+                if (main != null && main.View != null) Game.Instance.UI.SelectionManager.SelectUnit(main.View, true, true, false);
             });
-            report["partyAfter"] = new JArray(Game.Instance.Player.Party.Select(u => (object)u.CharacterName).ToArray());
-            report["remainingProbeItems"] = scrollItems.Count(item => item.Collection != null);
-            if (faults.Count != 0) findings.Add("magic circle scroll: cleanup reported " + faults.Count + " fault(s)");
+            foreach (UnitEntityData unit in (scrollSilenced ?? new List<UnitEntityData>()).ToArray())
+            {
+                UnitEntityData silenced = unit;
+                attempt("brain of a silenced unit", () =>
+                {
+                    silenced.IsBrainActive = true;
+                    scrollSilenced.Remove(silenced);
+                    ScrollSilencedOutstanding--;
+                });
+            }
+
+            if (scrollRows != null)
+            {
+                scrollRows["castRules"] = scrollCasts.Casts;
+                scrollRows["cleanup"] = new JObject
+                {
+                    ["faults"] = new JArray(faults.Cast<object>().ToArray()),
+                    ["partyAfter"] = new JArray(Game.Instance.Player.Party.Select(u => (object)u.CharacterName).ToArray()),
+                    ["remainingProbeItems"] = scrollItems.Count(item => item.Collection != null),
+                    ["observersLive"] = ScrollObserversLive, ["silencedOutstanding"] = ScrollSilencedOutstanding
+                };
+            }
+
             scrollParty.Clear();
             scrollItems.Clear();
-            return report;
+            if (faults.Count != 0) throw new InvalidOperationException(string.Join("; ", faults.ToArray()));
+        }
+
+        /// <summary>
+        /// After an interrupted scroll script: nothing of it may be left. Run as its own step in the same launch.
+        /// </summary>
+        private IEnumerator<object> MagicCircleScrollResidue()
+        {
+            Game game = Game.Instance;
+            var row = new JObject();
+            Record["magicCircleScrollResidue"] = row;
+            string[] party = game.Player.Party.Select(u => u.CharacterName).ToArray();
+            string[] probeUnits = game.State.Units.Where(u => u != null && u.Descriptor != null && (u.Descriptor.CustomName ?? string.Empty).StartsWith("Scroll ", StringComparison.Ordinal) && u.IsInGame)
+                .Select(u => u.CharacterName).ToArray();
+            var sets = ProductStatic("KingmakerGunslinger.Bootstrap.BlueprintBootstrap", "MagicCircles") as Array;
+            int scrolls = 0;
+            foreach (object set in sets ?? new object[0]) scrolls += Held((BlueprintItemEquipmentUsable)Member(set, "Scroll"));
+            int beltScrolls = game.Player.Party.Sum(u => u.Body.QuickSlots.Count(slot => slot.HasItem && slot.Item.Blueprint.name.StartsWith("KMG_MagicCircle", StringComparison.Ordinal)));
+            row["observersLive"] = ScrollObserversLive;
+            row["silencedOutstanding"] = ScrollSilencedOutstanding;
+            row["party"] = new JArray(party.Cast<object>().ToArray());
+            row["probeUnitsInGame"] = new JArray(probeUnits.Cast<object>().ToArray());
+            row["circleScrollsHeld"] = scrolls;
+            row["circleScrollsOnBelts"] = beltScrolls;
+            InventoryWindow inventory = UnityEngine.Object.FindObjectOfType<InventoryWindow>();
+            row["inventoryShown"] = inventory != null && inventory.IsShow;
+            row["abilitySelected"] = game.SelectedAbilityHandler.Ability != null;
+            if (ScrollObserversLive != 0) findings.Add("magic circle scroll residue: " + ScrollObserversLive + " cast observer(s) still subscribed");
+            if (ScrollSilencedOutstanding != 0) findings.Add("magic circle scroll residue: " + ScrollSilencedOutstanding + " silenced brain(s) not restored");
+            if (party.Any(name => name.StartsWith("Scroll ", StringComparison.Ordinal)) || probeUnits.Length != 0) findings.Add("magic circle scroll residue: probe party members remain");
+            if (scrolls != 0 || beltScrolls != 0) findings.Add("magic circle scroll residue: probe scrolls remain");
+            if (inventory != null && inventory.IsShow) findings.Add("magic circle scroll residue: the inventory window is still open");
+            if (game.SelectedAbilityHandler.Ability != null) findings.Add("magic circle scroll residue: an ability is still selected");
+            yield break;
         }
 
         private static void CloseServiceWindow()
         {
             var tabs = Game.Instance.UI.ServiceWindow == null ? null : Game.Instance.UI.ServiceWindow.WindowTabs;
             if (tabs != null && tabs.IsShow) tabs.ToggleShow();
+        }
+
+        private static void CloseStashMenu()
+        {
+            if (ContextMenuCanvas.Instance == null) return;
+            foreach (StashMenu menu in ContextMenuCanvas.Instance.GetComponentsInChildren<StashMenu>(true))
+                if (menu != null && menu.IsVisible) menu.Hide();
+        }
+
+        /// <summary>Selects a unit as a player's click does: single selection, with the selection event the HUD listens to.</summary>
+        private static void SelectAsPlayer(UnitEntityData unit)
+        {
+            Game.Instance.UI.SelectionManager.SelectUnit(unit.View, true, true, false);
+        }
+
+        private static bool PointerClick(GameObject target)
+        {
+            var click = new PointerEventData(EventSystem.current) { button = PointerEventData.InputButton.Left };
+            return ExecuteEvents.Execute(target, click, ExecuteEvents.pointerClickHandler);
         }
 
         // ---- the cases ----
@@ -210,7 +333,7 @@ namespace KmgLoaderCompatHarness
                 ["familyGuid"] = family == null ? null : family.AssetGuid,
                 ["partyAtStart"] = new JArray(game.Player.Party.Select(u => (object)u.CharacterName).ToArray())
             };
-            if (MagicCircleConditions.Registered.Count != 0) rows["foreignNamedAbilities"] = MagicCircleConditions.Registered.DeepClone();
+            if (MagicCircleConditions.Registered.Count != 0) rows["foreignNamedAbilities"] = MagicCircleConditions.Describe();
             if (sets == null || sets.Length != 4 || family == null)
             {
                 findings.Add("magic circle scroll: the product registered no Magic Circle family (four circles and the grouped spell are needed)");
@@ -239,15 +362,18 @@ namespace KmgLoaderCompatHarness
             }).ToArray());
 
             BlueprintCharacterClass wizardClass = ClassNamed("WizardClass"), rogueClass = ClassNamed("RogueClass"), fighterClass = ClassNamed("FighterClass");
-            string expectation;
+            string expectation, hold, oracleRule;
             if (ids.TryGetValue("expect", out expectation) && expectation == "guarded")
             {
-                // A competing class-list spell is installed: the product must stand aside, and only that is checked.
+                // A competing player spell is installed: the product must stand aside, and only that is checked.
                 rows["guarded"] = GuardedByCompetingSpell(publication != null, wizardClass.Spellbook.SpellList, circles["Evil"]);
                 yield break;
             }
 
+            bool requireOracle = ids.TryGetValue("requireOracle", out oracleRule) && oracleRule == "true";
             var oracleClass = ResourcesLibrary.TryGetBlueprint(OracleClassGuid) as BlueprintCharacterClass;
+            rows["oracleRequired"] = requireOracle;
+            if (requireOracle && oracleClass == null) findings.Add("magic circle scroll: this session requires Call of the Wild's Oracle, and the class is not loaded");
             var human = game.BlueprintRoot.Progression.CharacterRaces.First(r => r != null && r.name == "HumanRace");
             rows["mainCharacter"] = ReaderFacts(main, circles["Evil"]);
 
@@ -256,20 +382,34 @@ namespace KmgLoaderCompatHarness
             ScrollLevel(fighter, fighterClass, 5, null, null);
             rows["fighter"] = ReaderFacts(fighter, circles["Evil"]);
             yield return GameSeconds(0.5);
+            if (ids.TryGetValue("holdAfter", out hold) && hold == "partyAndItem")
+            {
+                // The interruption check: the script owns a cast observer, silenced brains, a party member and an item,
+                // and stays in a wait until the step's timeout ends it through the probe's release.
+                NewScroll(circles["Evil"].Scroll);
+                rows["heldForInterruption"] = new JObject
+                {
+                    ["party"] = new JArray(game.Player.Party.Select(u => (object)u.CharacterName).ToArray()),
+                    ["circleScrollsHeld"] = Held(circles["Evil"].Scroll), ["observersLive"] = ScrollObserversLive, ["silencedOutstanding"] = ScrollSilencedOutstanding
+                };
+                yield return Until("the interruption check's hold", () => false, 3600);
+                yield break;
+            }
+
             bool mainQualifies = ScrollQualifies(main, circles["Evil"].Scroll);
             var negative = new JObject { ["partyHasAnotherQualifiedReader"] = mainQualifies };
             rows["negativeControl"] = negative;
-            foreach (object w in InventoryUse(negative, "inventory", fighter, circles["Evil"], mainQualifies ? "native-other-reader" : "refused", fighter)) yield return w;
-            foreach (object w in BeltUse(negative, "belt", fighter, fighter, circles["Evil"], "refused")) yield return w;
+            foreach (object w in InventoryUse(negative, "inventoryEvil", fighter, circles["Evil"], mainQualifies ? "native-other-reader" : "refused")) yield return w;
+            foreach (object w in BeltUse(negative, "beltEvil", fighter, fighter, circles["Evil"], "refused")) yield return w;
 
-            // ---- the rogue: no spellbook, ordinary Use Magic Device ranks ----
+            // ---- the rogue: no spellbook, ordinary Use Magic Device ranks; the reported scroll on both routes ----
             UnitEntityData rogue = ScrollPartyMember("Scroll Rogue", Near(-2.0f, 0f), human, Gender.Female, rogueClass, Alignment.ChaoticNeutral, u => u.Stats.Charisma.BaseValue = 16);
             ScrollLevel(rogue, rogueClass, 5, null, StatType.SkillUseMagicDevice);
             rows["rogue"] = ReaderFacts(rogue, circles["Evil"]);
             yield return GameSeconds(0.5);
             var trained = new JObject();
             rows["trainedRogue"] = trained;
-            foreach (object w in InventoryUse(trained, "inventoryLaw", rogue, circles["Law"], "umd", rogue)) yield return w;
+            foreach (object w in InventoryUse(trained, "inventoryEvil", rogue, circles["Evil"], "umd")) yield return w;
             foreach (object w in BeltUse(trained, "beltEvil", rogue, fighter, circles["Evil"], "umd")) yield return w;
 
             // ---- the wizard of the report ----
@@ -317,11 +457,11 @@ namespace KmgLoaderCompatHarness
                 foreach (object w in NativeBeltUse(reported, "nativeBelt", wizard, fighter, native)) yield return w;
             }
 
-            foreach (object w in InventoryUse(reported, "inventoryEvil", wizard, circles["Evil"], "list", wizard)) yield return w;
+            foreach (object w in InventoryUse(reported, "inventoryEvil", wizard, circles["Evil"], "list")) yield return w;
             foreach (object w in BeltUse(reported, "beltEvil", wizard, fighter, circles["Evil"], "list")) yield return w;
-            foreach (object w in InventoryUse(reported, "inventoryGood", wizard, circles["Good"], "list", wizard)) yield return w;
+            foreach (object w in InventoryUse(reported, "inventoryGood", wizard, circles["Good"], "list")) yield return w;
             foreach (object w in BeltUse(reported, "beltLaw", wizard, fighter, circles["Law"], "list")) yield return w;
-            foreach (object w in InventoryUse(reported, "inventoryChaos", wizard, circles["Chaos"], "list", wizard)) yield return w;
+            foreach (object w in InventoryUse(reported, "inventoryChaos", wizard, circles["Chaos"], "list")) yield return w;
 
             // ---- a second wizard copies the scroll into her book: one grouped spell, never an alignment child ----
             UnitEntityData scribe = ScrollPartyMember("Scroll Scribe", Near(2.0f, 2.0f), human, Gender.Female, wizardClass, Alignment.TrueNeutral, u => u.Stats.Intelligence.BaseValue = 18);
@@ -341,7 +481,7 @@ namespace KmgLoaderCompatHarness
             rows["paladinCases"] = restricted;
             foreach (object w in TooltipSentences(restricted, paladin, circles, new Dictionary<string, string>
                 { { "Evil", "can be used" }, { "Chaos", "can be used" }, { "Good", "cannot be used" }, { "Law", "cannot be used" } })) yield return w;
-            foreach (object w in InventoryUse(restricted, "inventoryChaos", paladin, circles["Chaos"], "list", paladin)) yield return w;
+            foreach (object w in InventoryUse(restricted, "inventoryChaos", paladin, circles["Chaos"], "list")) yield return w;
             foreach (object w in BeltUse(restricted, "beltGood", paladin, fighter, circles["Good"], "refused")) yield return w;
 
             // ---- the Oracle (Call of the Wild), through its own class list ----
@@ -354,28 +494,29 @@ namespace KmgLoaderCompatHarness
                 yield return GameSeconds(0.5);
                 var oracleCases = new JObject();
                 rows["oracleCases"] = oracleCases;
-                foreach (object w in InventoryUse(oracleCases, "inventoryEvil", oracle, circles["Evil"], "list", oracle)) yield return w;
+                foreach (object w in InventoryUse(oracleCases, "inventoryEvil", oracle, circles["Evil"], "list")) yield return w;
                 foreach (object w in BeltUse(oracleCases, "beltChaos", oracle, fighter, circles["Chaos"], "list")) yield return w;
             }
         }
 
-        /// <summary>With another mod's Magic Circle offered on a class list that carries ours, the product withdraws its own.</summary>
+        /// <summary>With another mod's Magic Circle offered to player characters, the product withdraws its own.</summary>
         private JObject GuardedByCompetingSpell(bool publicationLive, BlueprintSpellList wizardList, ScrollCircle circle)
         {
             var families = (BlueprintAbility[])ProductStatic("KingmakerGunslinger.Blueprints.MagicCircleBlueprints", "Families");
             int listsHoldingOurs = ResourcesLibrary.GetBlueprints<BlueprintSpellList>().Count(list => list.SpellsByLevel != null &&
                 list.SpellsByLevel.Any(level => level != null && level.Spells != null && level.Spells.Any(spell => families.Any(f => ReferenceEquals(f, spell)))));
-            var foreign = ResourcesLibrary.TryGetBlueprint(MagicCircleConditions.ClassListSpellGuid) as BlueprintAbility;
-            bool foreignListed = foreign != null && wizardList.SpellsByLevel.Any(level => level != null && level.SpellLevel == 3 && level.Spells.Contains(foreign));
+            JArray registered = MagicCircleConditions.Describe();
+            bool competitorOffered = registered.OfType<JObject>().Any(row => (bool?)row["offeredToPlayers"] == true);
             bool scrollOnList = circle.Scroll.Ability.IsInSpellList(wizardList);
-            if (publicationLive) findings.Add("magic circle scroll: the product kept its Magic Circle published beside a competing class-list spell");
-            if (listsHoldingOurs != 0) findings.Add("magic circle scroll: " + listsHoldingOurs + " spell list(s) still carry the product's grouped spell beside a competing class-list spell");
-            if (!foreignListed) findings.Add("magic circle scroll: the competing spell is not on the Wizard list (the condition did not apply)");
-            if (scrollOnList) findings.Add("magic circle scroll: the product's scroll spell still counts as on the Wizard list beside a competing class-list spell");
+            if (publicationLive) findings.Add("magic circle scroll: the product kept its Magic Circle published beside a competing player spell");
+            if (listsHoldingOurs != 0) findings.Add("magic circle scroll: " + listsHoldingOurs + " spell list(s) still carry the product's grouped spell beside a competing player spell");
+            if (!competitorOffered) findings.Add("magic circle scroll: no competing spell is offered on a player list (the condition did not apply)");
+            if (scrollOnList) findings.Add("magic circle scroll: the product's scroll spell still counts as on the Wizard list beside a competing player spell");
             return new JObject
             {
                 ["publicationLive"] = publicationLive, ["spellListsCarryingOurGroupedSpell"] = listsHoldingOurs,
-                ["competingSpellOnWizardList"] = foreignListed, ["scrollSpellCountsAsOnWizardList"] = scrollOnList
+                ["competitorOfferedOnAPlayerList"] = competitorOffered, ["scrollSpellCountsAsOnWizardList"] = scrollOnList,
+                ["foreignNamedAbilities"] = registered
             };
         }
 
@@ -390,7 +531,8 @@ namespace KmgLoaderCompatHarness
 
         /// <summary>
         /// A party member made the way the engine makes a player's own character: the persistent-party unit of the default
-        /// player blueprint, a character-creation doll, the native view, then Player.AddCompanion. Not a cheater.
+        /// player blueprint, a character-creation doll, the native view, then Player.AddCompanion. Not a cheater. The
+        /// unit is recorded as owned the moment the engine returns it, before any later step can throw.
         /// </summary>
         private UnitEntityData ScrollPartyMember(string name, Vector3 position, BlueprintRace race, Gender gender, BlueprintCharacterClass dollClass,
             Alignment alignment, Action<UnitEntityData> abilityScores)
@@ -407,9 +549,11 @@ namespace KmgLoaderCompatHarness
             if (state.GetHornsRamps().Count > 0) state.SetHornsColor(0);
             MethodInfo add = typeof(Game).GetMethod("AddUnitToPersistentSate", BindingFlags.Instance | BindingFlags.NonPublic);
             var unit = (UnitEntityData)add.Invoke(Game.Instance, new object[] { Game.Instance.BlueprintRoot.DefaultPlayerCharacter });
+            spawned.Add(unit);
+            scrollParty.Add(unit);
+            unit.Descriptor.CustomName = name;
             unit.Descriptor.Doll = state.CreateData();
             unit.Descriptor.CustomGender = gender;
-            unit.Descriptor.CustomName = name;
             unit.Descriptor.Progression.SetRace(race);
             unit.Descriptor.State.Size = race.Size;
             unit.Descriptor.State.CanRemoveFromParty = true;
@@ -420,8 +564,6 @@ namespace KmgLoaderCompatHarness
             unit.Position = position;
             if (unit.View == null) throw new InvalidOperationException("the party member has no view (" + name + ")");
             if (unit.Blueprint.IsCheater) throw new InvalidOperationException("the default player blueprint is a cheater");
-            spawned.Add(unit);
-            scrollParty.Add(unit);
             if (!unit.Descriptor.IsTurnedOn) unit.Descriptor.TurnOn();
             unit.IsBrainActive = false;
             if (abilityScores != null) abilityScores(unit);
@@ -514,6 +656,7 @@ namespace KmgLoaderCompatHarness
                 ["intelligence"] = unit.Stats.Intelligence.ModifiedValue, ["charisma"] = unit.Stats.Charisma.ModifiedValue,
                 ["useMagicDeviceRanks"] = unit.Stats.SkillUseMagicDevice.BaseValue, ["useMagicDeviceTotal"] = unit.Stats.SkillUseMagicDevice.ModifiedValue,
                 ["hasUseMagicDeviceSkill"] = unit.Descriptor.HasUMDSkill, ["classes"] = lists,
+                ["scrollChecked"] = circle.Scroll.name,
                 ["itemAbilityInSpellListOfUnit"] = circle.Scroll.Ability.IsInSpellListOfUnit(unit.Descriptor),
                 ["itemInSpellListOfUnit"] = UIUtilityItem.IsItemAbilityInSpellListOfUnit(circle.Scroll, unit.Descriptor),
                 ["needsUseMagicDevice"] = circle.Scroll.IsUnitNeedUMDForUse(unit.Descriptor),
@@ -545,9 +688,9 @@ namespace KmgLoaderCompatHarness
         private ItemEntity NewScroll(BlueprintItemEquipmentUsable blueprint)
         {
             ItemEntity item = new ItemEntityUsable(blueprint);
+            scrollItems.Add(item);
             item.Identify();
             Game.Instance.Player.Inventory.Add(item, true);
-            scrollItems.Add(item);
             return item;
         }
 
@@ -573,7 +716,7 @@ namespace KmgLoaderCompatHarness
 
         private IEnumerable<object> OpenInventoryFor(UnitEntityData reader, JObject row)
         {
-            Game.Instance.UI.SelectionManager.SelectUnit(reader.View, true, false, false);
+            SelectAsPlayer(reader);
             yield return GameSeconds(0.3);
             InventoryWindow inventory = UnityEngine.Object.FindObjectOfType<InventoryWindow>();
             if (inventory == null || !inventory.IsShow)
@@ -598,7 +741,7 @@ namespace KmgLoaderCompatHarness
         {
             InventoryWindow inventory = UnityEngine.Object.FindObjectOfType<InventoryWindow>();
             if (inventory == null || inventory.Stash == null) return null;
-            return inventory.Stash.GetComponentsInChildren<InventorySlot>(true).FirstOrDefault(slot => slot != null && ReferenceEquals(slot.Item, item));
+            return inventory.Stash.GetComponentsInChildren<InventorySlot>(false).FirstOrDefault(slot => slot != null && ReferenceEquals(slot.Item, item) && slot.gameObject.activeInHierarchy);
         }
 
         private static string Plain(string text)
@@ -623,56 +766,106 @@ namespace KmgLoaderCompatHarness
             string kind = text == Plain(strings.CanBeUsed) ? "can be used" : text == Plain(strings.CanBeUsedWithSkill) ? "can be used with skill" :
                 text == Plain(strings.CannotbeUsed) ? "cannot be used" : "other";
             bool[] flags = UIUtilityItem.GetEquipPosibility(item);
-            return new JObject { ["text"] = text, ["kind"] = kind, ["slotShownUsable"] = flags[0], ["slotShownUsableWithSkill"] = flags[1] };
+            UnitEntityData current = UIUtility.GetCurrentCharacter();
+            return new JObject
+            {
+                ["text"] = text, ["kind"] = kind, ["forCharacter"] = current == null ? null : current.CharacterName,
+                ["slotShownUsable"] = flags[0], ["slotShownUsableWithSkill"] = flags[1]
+            };
         }
 
-        /// <summary>The stash slot's right-click menu as the menu itself would evaluate it, and its "Use" entry.</summary>
-        private static MenuItem UseEntry(InventorySlot slot, JObject row)
+        /// <summary>The display text of the slot's menu entry whose own click callback calls the named ItemSlot method ("UseItem", "CopyItem").</summary>
+        private static string MenuEntryText(InventorySlot slot, string method)
         {
-            ContextMenuData data = slot == null ? null : slot.GetComponentInParent<ContextMenuData>() ?? slot.GetComponentInChildren<ContextMenuData>(true);
-            if (data == null) { row["menu"] = "the stash slot carries no context menu"; return null; }
-            string useText = Plain(UIStrings.Instance.ContextMenu.ContextMenuUse);
-            var entries = new JArray();
-            MenuItem use = null;
+            ContextMenuData data = slot == null ? null : slot.GetComponent<ContextMenuData>() ?? slot.GetComponentInParent<ContextMenuData>() ?? slot.GetComponentInChildren<ContextMenuData>(true);
+            if (data == null) return null;
             foreach (MenuItem entry in data.Items)
-            {
-                string text = Plain(entry.Text == null ? null : (string)entry.Text);
-                bool visible = !entry.ConditionVisible.Validate() || entry.ConditionVisible.Invoke();
-                bool interactable = !entry.ConditionInteractable.Validate() || entry.ConditionInteractable.Invoke();
-                bool calls = false;
                 for (int i = 0; entry.OnClick != null && i < entry.OnClick.GetPersistentEventCount(); i++)
-                    if (entry.OnClick.GetPersistentMethodName(i) == "UseItem") calls = true;
-                entries.Add(new JObject
-                {
-                    ["type"] = entry.Type.ToString(), ["text"] = text, ["visible"] = visible, ["interactable"] = interactable,
-                    ["visibleCondition"] = entry.ConditionVisible.Method, ["interactableCondition"] = entry.ConditionInteractable.Method,
-                    ["callsUseItem"] = calls
-                });
-                if (use == null && entry.Type == MenuItemType.Button && (calls || (!string.IsNullOrEmpty(useText) && text == useText))) use = entry;
-            }
-
-            row["menu"] = entries;
-            return use;
+                    if (entry.OnClick.GetPersistentMethodName(i) == method) return Plain(entry.Text == null ? null : (string)entry.Text);
+            return null;
         }
 
         /// <summary>
-        /// One inventory case: the reader is the inventory's character, the scroll lies in the shared stash, and the
-        /// right-click "Use" entry is clicked if the menu offers it. Expect: "list" (read by the reader through a class
-        /// list, no Use Magic Device roll), "umd" (read by the reader with a passed Use Magic Device roll, retried while a
-        /// roll fails), "refused" (nothing happens and nothing is spent) or "native-other-reader" (the game hands the scroll
-        /// to another qualified party member; recorded, not judged).
+        /// The stash slot's own right-click (ContextMenuData.OnPointerUp with the right button), then the buttons of the
+        /// menu that opened, as the menu built them: only entries the menu shows are present, each with its enabled state.
         /// </summary>
-        private IEnumerable<object> InventoryUse(JObject rows, string name, UnitEntityData reader, ScrollCircle circle, string expect, UnitEntityData bearer)
+        private IEnumerable<object> RightClickStashSlot(InventorySlot slot, JObject record, Action<List<MenuButton>> opened)
         {
-            var row = new JObject { ["route"] = "inventory right-click Use", ["reader"] = reader.CharacterName, ["scroll"] = circle.Scroll.Name, ["expect"] = expect };
+            var buttons = new List<MenuButton>();
+            CloseStashMenu();
+            ContextMenuData data = slot == null ? null : slot.GetComponent<ContextMenuData>() ?? slot.GetComponentInParent<ContextMenuData>() ?? slot.GetComponentInChildren<ContextMenuData>(true);
+            StashMenu menu = data == null || ContextMenuCanvas.Instance == null ? null : ContextMenuCanvas.Instance.GetMenu(data.Style);
+            if (data == null || menu == null)
+            {
+                record["menuOpened"] = false;
+                record["menuButtons"] = data == null ? "the stash slot carries no context menu" : "the game has no menu of that style";
+                opened(buttons);
+                yield break;
+            }
+
+            var release = new PointerEventData(EventSystem.current)
+            {
+                button = PointerEventData.InputButton.Right,
+                position = RectTransformUtility.WorldToScreenPoint(null, slot.transform.position)
+            };
+            data.OnPointerUp(release);
+            for (int frame = 0; frame < 3; frame++) yield return null;
+            record["menuOpened"] = menu.IsVisible;
+            var rows = new JArray();
+            if (menu.IsVisible)
+            {
+                var visible = typeof(StashMenu).GetField("m_VisibleItems", Any).GetValue(menu) as List<GameObject>;
+                foreach (GameObject item in visible ?? new List<GameObject>())
+                {
+                    if (item == null || !item.activeInHierarchy) continue;
+                    UiButton button = item.GetComponentInChildren<UiButton>();
+                    if (button == null) continue;
+                    var label = item.GetComponentInChildren<UnityEngine.UI.Text>();
+                    var meshLabel = item.GetComponentInChildren<TMPro.TextMeshProUGUI>();
+                    string text = Plain(label != null ? label.text : meshLabel != null ? meshLabel.text : null);
+                    buttons.Add(new MenuButton { Text = text, Button = button });
+                    rows.Add(new JObject { ["text"] = text, ["enabled"] = button.IsInteractable() });
+                }
+            }
+
+            record["menuButtons"] = rows;
+            opened(buttons);
+        }
+
+        /// <summary>The checks that are false, as one finding; true when every check held.</summary>
+        private bool AllHold(JObject record, JObject checks, string prefix, string expectation)
+        {
+            record["checks"] = checks;
+            string[] failed = checks.Properties().Where(property => (bool?)property.Value != true).Select(property => property.Name).ToArray();
+            if (failed.Length == 0) return true;
+            findings.Add(prefix + expectation + "; not shown: " + string.Join(", ", failed));
+            return false;
+        }
+
+        /// <summary>
+        /// One inventory case. The reader is the inventory's character (and the bearer: the inventory casts on that
+        /// character), the scroll lies in the shared stash, its slot is right-clicked, and "Use" is clicked only if the
+        /// menu shows it enabled. Expect: "list" (the reader reads it through a class list, no Use Magic Device roll),
+        /// "umd" (the reader reads it with a passed Use Magic Device roll, repeated while a roll fails), "refused" (the
+        /// menu offers no Use, nothing is clicked, cast or spent) or "native-other-reader" (the game hands the scroll to
+        /// another qualified party member; recorded, not judged).
+        /// </summary>
+        private IEnumerable<object> InventoryUse(JObject rows, string name, UnitEntityData reader, ScrollCircle circle, string expect)
+        {
+            var row = new JObject { ["route"] = "inventory right-click Use", ["reader"] = reader.CharacterName, ["bearer"] = reader.CharacterName, ["scroll"] = circle.Scroll.Name, ["expect"] = expect };
             rows[name] = row;
+            string prefix = "magic circle scroll: " + reader.CharacterName + " " + name + ": ";
+            int findingsBefore = findings.Count;
             ItemEntity item = NewScroll(circle.Scroll);
             foreach (object w in OpenInventoryFor(reader, row)) yield return w;
             InventorySlot slot = null;
             float sought = Time.realtimeSinceStartup;
             yield return Until("the scroll's stash slot", () => (slot = StashSlot(item)) != null || Time.realtimeSinceStartup > sought + 6f, 10);
-            row["stashSlotFound"] = slot != null;
-            row["tooltip"] = TooltipSentence(item);
+            row["stashSlotShown"] = slot != null;
+            JObject tooltip = TooltipSentence(item);
+            row["tooltip"] = tooltip;
+            string useText = MenuEntryText(slot, "UseItem");
+            row["useEntryText"] = useText;
             var attempts = new JArray();
             row["attempts"] = attempts;
             bool done = false;
@@ -682,33 +875,102 @@ namespace KmgLoaderCompatHarness
                 attempts.Add(record);
                 int heldBefore = Held(circle.Scroll), castsBefore = scrollCasts.Casts.Count;
                 string slotsBefore = SlotFingerprint(reader);
+                UnitEntityData current = UIUtility.GetCurrentCharacter();
                 UnitEntityData best = item.Collection == null ? null : item.GetBestAvailableUser();
-                record["usableFromInventory"] = item.IsUsableFromInventory;
-                record["bestAvailableUser"] = best == null ? null : best.CharacterName;
-                record["slotIsUsable"] = slot != null && slot.IsUsable;
-                MenuItem use = UseEntry(slot, record);
-                bool offered = use != null && (!use.ConditionVisible.Validate() || use.ConditionVisible.Invoke()) &&
-                    (!use.ConditionInteractable.Validate() || use.ConditionInteractable.Invoke());
-                record["useOffered"] = offered;
+                record["inventoryCharacter"] = current == null ? null : current.CharacterName;
+                record["nominatedReader"] = best == null ? null : best.CharacterName;
+                List<MenuButton> buttons = null;
+                foreach (object w in RightClickStashSlot(slot, record, opened => buttons = opened)) yield return w;
+                MenuButton use = useText == null ? null : buttons.FirstOrDefault(button => button.Text == useText);
+                bool shown = use != null, enabled = use != null && use.Button.IsInteractable();
+                record["useShown"] = shown;
+                record["useEnabled"] = enabled;
                 if (attempt == 1) foreach (object w in CaptureNamed(Stills(row), "magic-circle-scroll-" + Slug(reader.CharacterName) + "-" + name)) yield return w;
-                if (use != null)
-                {
-                    // The entry's own callback, as the menu button invokes it (ItemSlot.UseItem refuses by itself when unusable).
-                    use.OnClick.Invoke();
-                    record["useClicked"] = true;
-                }
-
+                bool clicked = false;
+                if (shown && enabled) clicked = PointerClick(use.Button.gameObject);
+                else CloseStashMenu();
+                record["useClicked"] = clicked;
                 for (int frame = 0; frame < 4; frame++) yield return null;
-                JObject outcome = CircleOutcome(circle, bearer, castsBefore);
+                JObject outcome = CircleOutcome(circle, reader, castsBefore);
                 record["outcome"] = outcome;
                 record["scrollsHeld"] = heldBefore + "->" + Held(circle.Scroll);
                 record["readerSlots"] = slotsBefore == SlotFingerprint(reader) ? "unchanged" : slotsBefore + " -> " + SlotFingerprint(reader);
-                Judge(row, record, name, reader, circle, expect, heldBefore, slotsBefore, outcome, out done);
-                ClearCircles(bearer, circle);
-                if (!done && expect != "umd") break;
+
+                var rules = (JArray)outcome["castRules"];
+                // The inventory casts the touch delivery ability with the scroll as its source item.
+                JObject itemRule = rules.OfType<JObject>().FirstOrDefault(rule => (string)rule["sourceItem"] == circle.Scroll.name);
+                bool circleArrived = CircleArrived(outcome), spentOne = Held(circle.Scroll) == heldBefore - 1, spentNone = Held(circle.Scroll) == heldBefore;
+                var checks = new JObject { ["stashSlotShown"] = slot != null, ["inventoryCharacterIsReader"] = ReferenceEquals(current, reader) };
+                if (expect == "list")
+                {
+                    checks["tooltipSaysCanBeUsed"] = (string)tooltip["kind"] == "can be used";
+                    checks["useShownEnabled"] = shown && enabled;
+                    checks["useClicked"] = clicked;
+                    checks["gameNominatesTheReader"] = ReferenceEquals(best, reader);
+                    checks["itemCastByTheReader"] = itemRule != null && (string)itemRule["initiator"] == reader.CharacterName && (bool)itemRule["success"];
+                    checks["noUseMagicDeviceRoll"] = !rules.OfType<JObject>().Any(rule => (bool)rule["useMagicDeviceRolled"]);
+                    checks["namedCircleOnBearerAtCl5For50Minutes"] = circleArrived;
+                    checks["circleCastByTheReader"] = (string)outcome["caster"] == reader.CharacterName;
+                    checks["oneScrollSpent"] = spentOne;
+                    checks["spellSlotsUnchanged"] = slotsBefore == SlotFingerprint(reader);
+                    bool read = AllHold(record, checks, prefix, "expected the reader to read it through a class list without a Use Magic Device roll");
+                    record["verdict"] = read ? "read through the class list" : "NOT read through the class list";
+                    done = true;
+                }
+                else if (expect == "umd")
+                {
+                    bool rolled = itemRule != null && (bool)itemRule["useMagicDeviceRolled"] && (string)itemRule["initiator"] == reader.CharacterName;
+                    bool passed = rolled && (bool)itemRule["useMagicDevice"]["passed"];
+                    checks["tooltipSaysWithSkillCheck"] = (string)tooltip["kind"] == "can be used with skill";
+                    checks["useShownEnabled"] = shown && enabled;
+                    checks["useClicked"] = clicked;
+                    checks["gameNominatesTheReader"] = ReferenceEquals(best, reader);
+                    checks["useMagicDeviceRolledByTheReader"] = rolled;
+                    if (rolled && !passed)
+                    {
+                        checks["failedRollCreatesNoCircle"] = (int)outcome["carriersOnBearer"] == 0;
+                        checks["failedRollKeepsTheScroll"] = spentNone;
+                        bool consistent = AllHold(record, checks, prefix, "a failed Use Magic Device roll must create nothing and keep the scroll");
+                        record["verdict"] = "Use Magic Device roll failed";
+                        done = !consistent;
+                    }
+                    else
+                    {
+                        checks["rollPassed"] = passed;
+                        checks["namedCircleOnBearerAtCl5For50Minutes"] = circleArrived;
+                        checks["circleCastByTheReader"] = (string)outcome["caster"] == reader.CharacterName;
+                        checks["oneScrollSpent"] = spentOne;
+                        checks["spellSlotsUnchanged"] = slotsBefore == SlotFingerprint(reader);
+                        bool read = AllHold(record, checks, prefix, "expected a genuine Use Magic Device roll and, on a pass, the circle");
+                        record["verdict"] = read ? "read with a passed Use Magic Device roll" : "NOT read with Use Magic Device";
+                        if (read) row["passedOnAttempt"] = attempt;
+                        done = true;
+                    }
+                }
+                else if (expect == "refused")
+                {
+                    checks["tooltipSaysCannotBeUsed"] = (string)tooltip["kind"] == "cannot be used";
+                    checks["useNotOffered"] = !(shown && enabled);
+                    checks["nothingClicked"] = !clicked;
+                    checks["noCastRule"] = rules.Count == 0;
+                    checks["noCircle"] = (int)outcome["carriersOnBearer"] == 0;
+                    checks["nothingSpent"] = spentNone;
+                    bool refused = AllHold(record, checks, prefix, "expected no offered action and no activation at all");
+                    record["verdict"] = refused ? "refused, nothing spent" : "NOT refused";
+                    done = true;
+                }
+                else
+                {
+                    record["verdict"] = "recorded (the game may hand the scroll to another qualified party member)";
+                    done = true;
+                }
+
+                ClearCircles(reader, circle);
             }
 
-            if (expect == "umd" && !done) findings.Add("magic circle scroll: " + name + ": no Use Magic Device roll passed in " + ScrollUmdAttemptLimit + " attempts");
+            if (expect == "umd" && row["passedOnAttempt"] == null && findings.Count == findingsBefore)
+                findings.Add(prefix + "no Use Magic Device roll passed in " + ScrollUmdAttemptLimit + " attempts");
+            CloseStashMenu();
             CloseServiceWindow();
             yield return GameSeconds(0.4);
         }
@@ -727,8 +989,9 @@ namespace KmgLoaderCompatHarness
                 sentence["expected"] = pair.Value;
                 sentence["needsUseMagicDevice"] = circles[pair.Key].Scroll.IsUnitNeedUMDForUse(reader.Descriptor);
                 row[pair.Key] = sentence;
-                if ((string)sentence["kind"] != pair.Value)
-                    findings.Add("magic circle scroll: " + reader.CharacterName + ": the " + pair.Key + " scroll's tooltip reads \"" + sentence["text"] + "\", expected \"" + pair.Value + "\"");
+                if ((string)sentence["kind"] != pair.Value || (string)sentence["forCharacter"] != reader.CharacterName)
+                    findings.Add("magic circle scroll: " + reader.CharacterName + ": the " + pair.Key + " scroll's tooltip reads \"" + sentence["text"] + "\" for " +
+                        sentence["forCharacter"] + ", expected \"" + pair.Value + "\"");
             }
 
             CloseServiceWindow();
@@ -736,8 +999,9 @@ namespace KmgLoaderCompatHarness
         }
 
         /// <summary>
-        /// The stash slot's "Copy to Spellbook" entry for a wizard who does not know the spell: one scroll is spent and her
-        /// book gains the grouped spell (never an alignment child); a second alignment's scroll then offers no copy.
+        /// The stash slot's "Copy to Spellbook" button for a wizard who does not know the spell: clicked only when the
+        /// right-click menu shows it enabled. One scroll is spent and her book gains the grouped spell (never an
+        /// alignment child); a second alignment's scroll then shows no such button.
         /// </summary>
         private IEnumerable<object> CopyToSpellbook(JObject row, UnitEntityData scribe, BlueprintSpellbook spellbook, BlueprintAbility family, Dictionary<string, ScrollCircle> circles)
         {
@@ -749,114 +1013,126 @@ namespace KmgLoaderCompatHarness
             InventorySlot slot = null, second = null;
             float sought = Time.realtimeSinceStartup;
             yield return Until("the scrolls' stash slots", () => ((slot = StashSlot(good)) != null && (second = StashSlot(law)) != null) || Time.realtimeSinceStartup > sought + 6f, 10);
-            row["stashSlotsFound"] = slot != null && second != null;
             int heldBefore = Held(circles["Good"].Scroll), knownBefore = book == null ? -1 : book.GetKnownSpells(3).Count();
-            MenuItem copy = CopyEntry(slot, row, "menu");
-            bool offered = copy != null && (!copy.ConditionVisible.Validate() || copy.ConditionVisible.Invoke());
-            row["copyOffered"] = offered;
+            string copyText = MenuEntryText(slot, "CopyItem");
+            row["copyEntryText"] = copyText;
+            var first = new JObject();
+            row["goodScroll"] = first;
+            List<MenuButton> buttons = null;
+            foreach (object w in RightClickStashSlot(slot, first, opened => buttons = opened)) yield return w;
+            MenuButton copy = copyText == null ? null : buttons.FirstOrDefault(button => button.Text == copyText);
+            bool offered = copy != null && copy.Button.IsInteractable();
             foreach (object w in CaptureNamed(Stills(row), "magic-circle-scroll-" + Slug(scribe.CharacterName) + "-copy")) yield return w;
-            if (copy != null) copy.OnClick.Invoke();
+            bool clicked = offered && PointerClick(copy.Button.gameObject);
+            if (!clicked) CloseStashMenu();
             for (int frame = 0; frame < 4; frame++) yield return null;
-            bool learned = book != null && book.IsKnown(family) && !circles.Values.Any(c => book.IsKnown(c.Spell)) && book.GetKnownSpells(3).Count() == knownBefore + 1;
-            row["knowsGroupedSpellAfter"] = book != null && book.IsKnown(family);
-            row["knowsAnAlignmentChildAfter"] = book != null && circles.Values.Any(c => book.IsKnown(c.Spell));
+            var secondMenu = new JObject();
+            row["lawScrollAfterwards"] = secondMenu;
+            buttons = null;
+            foreach (object w in RightClickStashSlot(second, secondMenu, opened => buttons = opened)) yield return w;
+            bool offeredAgain = copyText != null && buttons.Any(button => button.Text == copyText && button.Button.IsInteractable());
+            CloseStashMenu();
+            UnitEntityData current = UIUtility.GetCurrentCharacter();
+            var checks = new JObject
+            {
+                ["stashSlotsShown"] = slot != null && second != null,
+                ["inventoryCharacterIsTheScribe"] = ReferenceEquals(current, scribe),
+                ["copyShownEnabled"] = offered,
+                ["copyClicked"] = clicked,
+                ["groupedSpellLearned"] = book != null && book.IsKnown(family),
+                ["noAlignmentChildLearned"] = book != null && !circles.Values.Any(c => book.IsKnown(c.Spell)),
+                ["exactlyOneThirdLevelSpellAdded"] = book != null && book.GetKnownSpells(3).Count() == knownBefore + 1,
+                ["oneScrollSpent"] = Held(circles["Good"].Scroll) == heldBefore - 1,
+                ["noCopyOfferedForASecondAlignment"] = !offeredAgain
+            };
             row["scrollsHeld"] = heldBefore + "->" + Held(circles["Good"].Scroll);
-            MenuItem again = CopyEntry(second, row, "menuForSecondAlignment");
-            bool offeredAgain = again != null && (!again.ConditionVisible.Validate() || again.ConditionVisible.Invoke());
-            row["copyOfferedForSecondAlignment"] = offeredAgain;
-            bool pass = offered && learned && Held(circles["Good"].Scroll) == heldBefore - 1 && !offeredAgain;
+            bool pass = AllHold(row, checks, "magic circle scroll: " + scribe.CharacterName + " copy: ", "expected one grouped spell copied from one scroll through the shown button");
             row["verdict"] = pass ? "one grouped spell copied from one scroll; no second copy offered" : "NOT copied as one grouped spell";
-            if (!pass) findings.Add("magic circle scroll: copying a scroll into a wizard's book did not add exactly the grouped spell for one scroll (offered=" + offered +
-                ", learned=" + learned + ", scrolls " + row["scrollsHeld"] + ", second copy offered=" + offeredAgain + ")");
             CloseServiceWindow();
             yield return GameSeconds(0.4);
         }
 
-        private static MenuItem CopyEntry(InventorySlot slot, JObject row, string key)
-        {
-            ContextMenuData data = slot == null ? null : slot.GetComponentInParent<ContextMenuData>() ?? slot.GetComponentInChildren<ContextMenuData>(true);
-            if (data == null) { row[key] = "the stash slot carries no context menu"; return null; }
-            foreach (MenuItem entry in data.Items)
-                for (int i = 0; entry.OnClick != null && i < entry.OnClick.GetPersistentEventCount(); i++)
-                    if (entry.OnClick.GetPersistentMethodName(i) == "CopyItem")
-                    {
-                        row[key] = new JObject
-                        {
-                            ["text"] = Plain(entry.Text == null ? null : (string)entry.Text), ["visibleCondition"] = entry.ConditionVisible.Method,
-                            ["visible"] = !entry.ConditionVisible.Validate() || entry.ConditionVisible.Invoke()
-                        };
-                        return entry;
-                    }
-            row[key] = "the menu has no entry that calls CopyItem";
-            return null;
-        }
-
         // ---- the belt route ----
 
-        private static ActionBarSlot BeltBarSlot(UnitEntityData reader, ItemEntity item)
-        {
-            return Resources.FindObjectsOfTypeAll<ActionBarSlot>().FirstOrDefault(slot =>
-            {
-                var mechanic = slot == null ? null : slot.MechanicSlot as MechanicActionBarSlotItem;
-                return mechanic != null && ReferenceEquals(mechanic.Item, item) && ReferenceEquals(mechanic.Unit, reader) && slot.gameObject.scene.IsValid();
-            });
-        }
-
         /// <summary>
-        /// The quick-items group of the action bar for the reader, as a player reaches it: the reader is selected (the
-        /// game refills the group on a selection change), the group's header is clicked if it is closed, and the group
-        /// slot holding the item is returned. Null if the action bar shows no such slot.
+        /// The reader's quick-items group on the action bar, as a player reaches it. The reader is already selected with
+        /// the selection event and the scroll is already on the belt; the game fills the group itself. The group's header
+        /// is clicked if the group is closed. Returns the group's own active slot bound to that reader and item, or null
+        /// when the action bar shows none. Nothing is filled or bound here.
         /// </summary>
-        private IEnumerable<object> OpenBeltGroup(UnitEntityData reader, ItemEntity item, JObject record, Action<ActionBarSlot> found)
+        private IEnumerable<object> QuickItemsSlot(UnitEntityData reader, ItemEntity item, JObject record, Action<ActionBarGroupSlot> found)
         {
-            UnitEntityData other = Game.Instance.Player.Party.FirstOrDefault(unit => !ReferenceEquals(unit, reader) && unit.View != null);
-            if (other != null)
+            ActionBarGroupElement group = null;
+            float sought = Time.realtimeSinceStartup;
+            yield return Until("the quick-items group", () =>
             {
-                Game.Instance.UI.SelectionManager.SelectUnit(other.View, true, false, false);
-                for (int frame = 0; frame < 3; frame++) yield return null;
-            }
-
-            Game.Instance.UI.SelectionManager.SelectUnit(reader.View, true, false, false);
-            for (int frame = 0; frame < 6; frame++) yield return null;
-            ActionBarGroupElement group = Resources.FindObjectsOfTypeAll<ActionBarGroupElement>()
-                .FirstOrDefault(element => element != null && element.SlotType == ActionBarSlotType.Item && element.gameObject.scene.IsValid());
-            record["quickItemsGroupFound"] = group != null;
-            if (group != null && BeltBarSlot(reader, item) == null)
+                group = Resources.FindObjectsOfTypeAll<ActionBarGroupElement>().FirstOrDefault(element => element != null &&
+                    element.SlotType == ActionBarSlotType.Item && element.gameObject.scene.IsValid() && element.gameObject.activeInHierarchy);
+                return group != null || Time.realtimeSinceStartup > sought + 6f;
+            }, 10);
+            record["quickItemsGroupShown"] = group != null;
+            if (group == null) { found(null); yield break; }
+            if (!group.ToggleState)
             {
-                // The game's own refill call (ActionBarGroup fills each group for the selected unit).
-                record["quickItemsGroupRefilledByProbe"] = true;
-                group.Fill(reader);
-                for (int frame = 0; frame < 3; frame++) yield return null;
-            }
-
-            if (group != null && !group.ToggleState)
-            {
-                group.OnClick();
+                // The header button's own handler (the group's OnClick asks the action bar to toggle it).
+                UiButton header = group.GetComponentsInChildren<UiButton>(true).FirstOrDefault(button =>
+                {
+                    for (int i = 0; i < button.onClick.GetPersistentEventCount(); i++)
+                        if (ReferenceEquals(button.onClick.GetPersistentTarget(i), group) && button.onClick.GetPersistentMethodName(i) == "OnClick") return true;
+                    return false;
+                });
+                record["quickItemsHeader"] = header != null ? "pointer click on the header button" : "the group's header handler (no wired header button found)";
+                if (header != null && header.gameObject.activeInHierarchy) PointerClick(header.gameObject); else group.OnClick();
+                if (scrollOpenedGroup == null) scrollOpenedGroup = group;
                 float clicked = Time.realtimeSinceStartup;
-                yield return Until("the quick-items group", () => group.ToggleState || Time.realtimeSinceStartup > clicked + 3f, 6);
+                yield return Until("the quick-items group to open", () => group.ToggleState || Time.realtimeSinceStartup > clicked + 3f, 6);
                 yield return GameSeconds(0.4);
             }
 
-            record["quickItemsGroupOpen"] = group != null && group.ToggleState;
-            found(BeltBarSlot(reader, item));
+            record["quickItemsGroupOpen"] = group.ToggleState;
+            ActionBarGroupSlot slot = null;
+            sought = Time.realtimeSinceStartup;
+            yield return Until("the belt scroll's action-bar slot", () =>
+            {
+                slot = group.GetComponentsInChildren<ActionBarGroupSlot>(false).FirstOrDefault(candidate =>
+                {
+                    var mechanic = candidate == null ? null : candidate.MechanicSlot as MechanicActionBarSlotItem;
+                    return mechanic != null && ReferenceEquals(mechanic.Item, item) && ReferenceEquals(mechanic.Unit, reader) && candidate.gameObject.activeInHierarchy;
+                });
+                return slot != null || Time.realtimeSinceStartup > sought + 6f;
+            }, 10);
+            record["beltSlotShownInGroup"] = slot != null;
+            if (slot != null)
+            {
+                var bound = (MechanicActionBarSlotItem)slot.MechanicSlot;
+                record["beltSlotReader"] = bound.Unit.CharacterName;
+                record["beltSlotItem"] = bound.Item.Blueprint.name;
+            }
+
+            found(slot);
         }
 
         /// <summary>
-        /// One belt case: the scroll goes into the reader's quick slot, the quick-slot action-bar slot is clicked, and the
-        /// bearer is clicked with the selected ability; time runs until the circle arrives or the command ends.
+        /// One belt case: the reader is selected, the scroll goes into a quick slot, the quick-items group's visible slot
+        /// for it is clicked, and the bearer is clicked with the selected ability; time runs until the circle arrives or
+        /// the command ends. Expect "list", "umd" or "refused" (the slot is shown but disabled and its click starts
+        /// nothing).
         /// </summary>
         private IEnumerable<object> BeltUse(JObject rows, string name, UnitEntityData reader, UnitEntityData bearer, ScrollCircle circle, string expect)
         {
             var row = new JObject { ["route"] = "belt quick slot", ["reader"] = reader.CharacterName, ["bearer"] = bearer.CharacterName, ["scroll"] = circle.Scroll.Name, ["expect"] = expect };
             rows[name] = row;
+            string prefix = "magic circle scroll: " + reader.CharacterName + " " + name + ": ";
+            int findingsBefore = findings.Count;
+            SelectAsPlayer(reader);
+            yield return GameSeconds(0.4);
             var item = (ItemEntityUsable)NewScroll(circle.Scroll);
             UsableSlot quick = reader.Body.QuickSlots.First(slot => !slot.HasItem);
             row["canInsert"] = quick.CanInsertItem(item);
             quick.InsertItem(item);
             row["beltHoldsScroll"] = quick.HasItem && ReferenceEquals(quick.Item, item);
             row["beltAbility"] = item.Ability == null ? null : item.Ability.Blueprint.name;
-            Game.Instance.UI.SelectionManager.SelectUnit(reader.View, true, false, false);
-            yield return GameSeconds(0.6);
+            yield return GameSeconds(0.4);
             var attempts = new JArray();
             row["attempts"] = attempts;
             bool done = false;
@@ -866,31 +1142,26 @@ namespace KmgLoaderCompatHarness
                 attempts.Add(record);
                 int heldBefore = Held(circle.Scroll), castsBefore = scrollCasts.Casts.Count;
                 string slotsBefore = SlotFingerprint(reader);
-                ActionBarSlot bar = null;
-                foreach (object w in OpenBeltGroup(reader, item, record, slot => bar = slot)) yield return w;
-                MechanicActionBarSlot mechanic = bar != null ? bar.MechanicSlot : new MechanicActionBarSlotItem { Item = item, Unit = reader };
-                record["actionBarSlotFound"] = bar != null;
-                if (bar == null) findings.Add("magic circle scroll: " + row["reader"] + " " + name + ": the action bar's quick-items group shows no slot for the belt scroll");
-                record["slotPossibleActive"] = mechanic.IsPossibleActive;
-                record["slotCount"] = mechanic.GetResource();
+                bool selectedIsReader = Game.Instance.UI.SelectionManager.IsSingleSelected && ReferenceEquals(UIUtility.GetCurrentCharacter(), reader);
+                record["selectedCharacterIsReader"] = selectedIsReader;
+                ActionBarGroupSlot bar = null;
+                foreach (object w in QuickItemsSlot(reader, item, record, slot => bar = slot)) yield return w;
                 AbilityData data = item.Ability == null ? null : item.Ability.Data;
+                bool active = bar != null && bar.MechanicSlot.IsPossibleActive;
+                record["slotPossibleActive"] = active;
+                record["slotCount"] = bar == null ? (JToken)null : bar.MechanicSlot.GetResource();
                 record["abilityAvailable"] = data != null && data.IsAvailable;
                 record["unavailableReason"] = data == null || data.IsAvailable ? null : data.GetUnavailableReason();
                 record["needsUseMagicDevice"] = data != null && data.ShouldUseMagicDevice;
                 if (attempt == 1) foreach (object w in CaptureNamed(Stills(row), "magic-circle-scroll-" + Slug(reader.CharacterName) + "-" + name)) yield return w;
                 Game.Instance.ClickEventsController.ClearPointerMode();
-                if (bar != null) bar.OnClick(); else mechanic.OnClick();
-                if (bar != null && Game.Instance.SelectedAbilityHandler.Ability == null && mechanic.IsPossibleActive)
-                {
-                    // The bar slot object exists but is not bound to a selected unit in this frame: the same slot model is clicked.
-                    record["clickedThroughSlotModel"] = true;
-                    mechanic.OnClick();
-                }
-
+                bool slotClicked = bar != null && PointerClick(bar.Button.gameObject);
+                record["slotClicked"] = slotClicked;
                 AbilityData selected = Game.Instance.SelectedAbilityHandler.Ability;
-                record["targetSelectionStarted"] = selected != null && data != null && ReferenceEquals(selected, data);
+                bool selectionStarted = selected != null && data != null && ReferenceEquals(selected, data);
+                record["targetSelectionStartedFromSlot"] = selectionStarted;
                 bool ordered = false;
-                if (selected != null)
+                if (selectionStarted)
                 {
                     record["canTargetBearer"] = selected.CanTarget(bearer);
                     ordered = Game.Instance.SelectedAbilityHandler.OnClick(bearer.View.gameObject, bearer.Position, 0);
@@ -902,7 +1173,7 @@ namespace KmgLoaderCompatHarness
                     float started = Time.realtimeSinceStartup;
                     yield return Until("the belt scroll's cast", () =>
                         bearer.Buffs.Enumerable.Any(buff => ReferenceEquals(buff.Blueprint, circle.Carrier)) ||
-                        (Time.realtimeSinceStartup > started + 1.5f && reader.Commands.Empty && reader.Get<Kingmaker.UnitLogic.Parts.UnitPartTouch>() == null), 40);
+                        (Time.realtimeSinceStartup > started + 1.5f && reader.Commands.Empty && reader.Get<UnitPartTouch>() == null), 40);
                     yield return GameSeconds(0.5);
                 }
                 else for (int frame = 0; frame < 4; frame++) yield return null;
@@ -912,16 +1183,87 @@ namespace KmgLoaderCompatHarness
                 record["scrollsHeld"] = heldBefore + "->" + Held(circle.Scroll);
                 record["beltStillHoldsScroll"] = quick.HasItem && ReferenceEquals(quick.Item, item);
                 record["readerSlots"] = slotsBefore == SlotFingerprint(reader) ? "unchanged" : slotsBefore + " -> " + SlotFingerprint(reader);
-                Judge(row, record, name, reader, circle, expect, heldBefore, slotsBefore, outcome, out done);
+
+                var rules = (JArray)outcome["castRules"];
+                // The belt casts the scroll's own spell with the scroll as its source item, then the touch delivery.
+                JObject itemRule = rules.OfType<JObject>().FirstOrDefault(rule => (string)rule["sourceItem"] == circle.Scroll.name && (string)rule["ability"] == circle.Spell.name);
+                bool delivered = rules.OfType<JObject>().Any(rule => (string)rule["ability"] == circle.Delivery.name && (string)rule["initiator"] == reader.CharacterName && (bool)rule["success"]);
+                bool circleArrived = CircleArrived(outcome), spentOne = Held(circle.Scroll) == heldBefore - 1, spentNone = Held(circle.Scroll) == heldBefore;
+                var checks = new JObject
+                {
+                    ["beltHoldsScroll"] = (bool)row["beltHoldsScroll"], ["selectedCharacterIsReader"] = selectedIsReader,
+                    ["quickItemsGroupOpen"] = (bool?)record["quickItemsGroupOpen"] == true, ["beltSlotShownInGroup"] = bar != null
+                };
+                if (expect == "list" || expect == "umd")
+                {
+                    checks["slotEnabled"] = active;
+                    checks["slotClicked"] = slotClicked;
+                    checks["targetSelectionStartedFromSlot"] = selectionStarted;
+                    checks["castOrderedOnBearer"] = ordered;
+                }
+
+                if (expect == "list")
+                {
+                    checks["itemCastByTheReader"] = itemRule != null && (string)itemRule["initiator"] == reader.CharacterName && (bool)itemRule["success"];
+                    checks["noUseMagicDeviceRoll"] = !rules.OfType<JObject>().Any(rule => (bool)rule["useMagicDeviceRolled"]);
+                    checks["touchDelivered"] = delivered;
+                    checks["namedCircleOnBearerAtCl5For50Minutes"] = circleArrived;
+                    checks["circleCastByTheReader"] = (string)outcome["caster"] == reader.CharacterName;
+                    checks["oneScrollSpent"] = spentOne;
+                    checks["spellSlotsUnchanged"] = slotsBefore == SlotFingerprint(reader);
+                    bool read = AllHold(record, checks, prefix, "expected the reader to read it from the belt through a class list without a Use Magic Device roll");
+                    record["verdict"] = read ? "read through the class list" : "NOT read through the class list";
+                    done = true;
+                }
+                else if (expect == "umd")
+                {
+                    bool rolled = itemRule != null && (bool)itemRule["useMagicDeviceRolled"] && (string)itemRule["initiator"] == reader.CharacterName;
+                    bool passed = rolled && (bool)itemRule["useMagicDevice"]["passed"];
+                    checks["useMagicDeviceRolledByTheReader"] = rolled;
+                    if (rolled && !passed)
+                    {
+                        checks["failedRollCreatesNoCircle"] = (int)outcome["carriersOnBearer"] == 0;
+                        checks["failedRollKeepsTheScroll"] = spentNone;
+                        bool consistent = AllHold(record, checks, prefix, "a failed Use Magic Device roll must create nothing and keep the scroll");
+                        record["verdict"] = "Use Magic Device roll failed";
+                        done = !consistent;
+                    }
+                    else
+                    {
+                        checks["rollPassed"] = passed;
+                        checks["touchDelivered"] = delivered;
+                        checks["namedCircleOnBearerAtCl5For50Minutes"] = circleArrived;
+                        checks["circleCastByTheReader"] = (string)outcome["caster"] == reader.CharacterName;
+                        checks["oneScrollSpent"] = spentOne;
+                        checks["spellSlotsUnchanged"] = slotsBefore == SlotFingerprint(reader);
+                        bool read = AllHold(record, checks, prefix, "expected a genuine Use Magic Device roll and, on a pass, the circle");
+                        record["verdict"] = read ? "read with a passed Use Magic Device roll" : "NOT read with Use Magic Device";
+                        if (read) row["passedOnAttempt"] = attempt;
+                        done = true;
+                    }
+                }
+                else
+                {
+                    // The slot is shown, disabled; a click on it is still a click a player can make.
+                    checks["slotDisabled"] = bar != null && !active;
+                    checks["clickStartsNoTargetSelection"] = !selectionStarted;
+                    checks["noCastRule"] = rules.Count == 0;
+                    checks["noCircle"] = (int)outcome["carriersOnBearer"] == 0;
+                    checks["nothingSpent"] = spentNone;
+                    bool refused = AllHold(record, checks, prefix, "expected a disabled belt slot and no activation at all");
+                    record["verdict"] = refused ? "refused, nothing spent" : "NOT refused";
+                    done = true;
+                }
+
                 ClearCircles(bearer, circle);
                 reader.Commands.InterruptAll(true);
-                reader.Remove<Kingmaker.UnitLogic.Parts.UnitPartTouch>();
+                reader.Remove<UnitPartTouch>();
                 ClearCooldown(reader);
-                if (!done && expect != "umd") break;
                 if (!done) yield return GameSeconds(0.5);
             }
 
-            if (expect == "umd" && !done) findings.Add("magic circle scroll: " + name + ": no Use Magic Device roll passed in " + ScrollUmdAttemptLimit + " attempts");
+            if (expect == "umd" && row["passedOnAttempt"] == null && findings.Count == findingsBefore)
+                findings.Add(prefix + "no Use Magic Device roll passed in " + ScrollUmdAttemptLimit + " attempts");
             Game.Instance.ClickEventsController.ClearPointerMode();
             if (quick.HasItem && ReferenceEquals(quick.Item, item)) quick.RemoveItem();
             yield return GameSeconds(0.3);
@@ -948,13 +1290,18 @@ namespace KmgLoaderCompatHarness
             foreach (Buff buff in Carriers(bearer, circle)) buff.Remove();
         }
 
+        private static bool CircleArrived(JObject outcome)
+        {
+            return (int)outcome["carriersOnBearer"] == 1 && (int?)outcome["casterLevel"] == 5 && Math.Abs((double)outcome["secondsLeft"] - 3000.0) <= 15.0;
+        }
+
         /// <summary>What reached the bearer, and the cast rules the game resolved since the mark.</summary>
         private JObject CircleOutcome(ScrollCircle circle, UnitEntityData bearer, int castsBefore)
         {
             Buff[] carriers = Carriers(bearer, circle);
             var rules = new JArray();
             for (int index = castsBefore; index < scrollCasts.Casts.Count; index++) rules.Add(scrollCasts.Casts[index].DeepClone());
-            var outcome = new JObject { ["carriersOnBearer"] = carriers.Length, ["castRules"] = rules };
+            var outcome = new JObject { ["bearer"] = bearer.CharacterName, ["carriersOnBearer"] = carriers.Length, ["castRules"] = rules };
             if (carriers.Length == 1)
             {
                 Buff carrier = carriers[0];
@@ -966,59 +1313,6 @@ namespace KmgLoaderCompatHarness
             }
 
             return outcome;
-        }
-
-        private void Judge(JObject row, JObject record, string name, UnitEntityData reader, ScrollCircle circle, string expect, int heldBefore,
-            string slotsBefore, JObject outcome, out bool done)
-        {
-            var rules = (JArray)outcome["castRules"];
-            JObject itemRule = rules.OfType<JObject>().FirstOrDefault(rule => (string)rule["sourceItem"] == circle.Scroll.name);
-            bool circleArrived = (int)outcome["carriersOnBearer"] == 1 && (int?)outcome["casterLevel"] == 5 &&
-                Math.Abs((double)outcome["secondsLeft"] - 3000.0) <= 15.0;
-            bool readByReader = (string)outcome["caster"] == reader.CharacterName;
-            bool spentOne = Held(circle.Scroll) == heldBefore - 1, spentNone = Held(circle.Scroll) == heldBefore;
-            bool slotsKept = slotsBefore == SlotFingerprint(reader);
-            bool rolled = rules.OfType<JObject>().Any(rule => (bool)rule["useMagicDeviceRolled"]);
-            string prefix = "magic circle scroll: " + row["reader"] + " " + name + ": ";
-            done = false;
-            string verdict;
-            switch (expect)
-            {
-                case "list":
-                    done = circleArrived && readByReader && spentOne && slotsKept && !rolled;
-                    verdict = done ? "read through the class list" : "NOT read through the class list";
-                    if (!done) findings.Add(prefix + "expected the reader to read it through a class list without a Use Magic Device roll (circle arrived=" + circleArrived +
-                        ", read by reader=" + readByReader + ", one scroll spent=" + spentOne + ", slots kept=" + slotsKept + ", roll=" + rolled + ")");
-                    break;
-                case "umd":
-                    bool passed = itemRule != null && (bool)itemRule["useMagicDeviceRolled"] && (bool)itemRule["useMagicDevice"]["passed"];
-                    bool failed = itemRule != null && (bool)itemRule["useMagicDeviceRolled"] && !(bool)itemRule["useMagicDevice"]["passed"];
-                    if (failed)
-                    {
-                        verdict = "Use Magic Device roll failed";
-                        if (!spentNone || (int)outcome["carriersOnBearer"] != 0) findings.Add(prefix + "a failed Use Magic Device roll spent a scroll or created a circle");
-                    }
-                    else
-                    {
-                        done = passed && circleArrived && readByReader && spentOne && slotsKept;
-                        verdict = done ? "read with a passed Use Magic Device roll" : "NOT read with Use Magic Device";
-                        if (!done) findings.Add(prefix + "expected a genuine Use Magic Device roll and, on a pass, the circle (roll passed=" + passed + ", circle arrived=" +
-                            circleArrived + ", read by reader=" + readByReader + ", one scroll spent=" + spentOne + ", slots kept=" + slotsKept + ")");
-                        if (!done) done = true; // an unexpected shape is not retried
-                    }
-                    break;
-                case "refused":
-                    done = (int)outcome["carriersOnBearer"] == 0 && spentNone && rules.Count == 0;
-                    verdict = done ? "refused, nothing spent" : "NOT refused";
-                    if (!done) findings.Add(prefix + "expected no activation at all (circles=" + outcome["carriersOnBearer"] + ", scrolls kept=" + spentNone + ", cast rules=" + rules.Count + ")");
-                    break;
-                default:
-                    done = true;
-                    verdict = "recorded (the game may hand the scroll to another qualified party member)";
-                    break;
-            }
-
-            record["verdict"] = verdict;
         }
 
         // ---- the wizard's own prepared cast ----
@@ -1039,7 +1333,7 @@ namespace KmgLoaderCompatHarness
             row["variantAvailable"] = variant.IsAvailable;
             row["unavailableReason"] = variant.IsAvailable ? null : variant.GetUnavailableReason();
             int castsBefore = scrollCasts.Casts.Count;
-            Game.Instance.UI.SelectionManager.SelectUnit(wizard.View, true, false, false);
+            SelectAsPlayer(wizard);
             Game.Instance.ClickEventsController.ClearPointerMode();
             Game.Instance.SelectedAbilityHandler.SetAbility(variant);
             bool ordered = Game.Instance.SelectedAbilityHandler.OnClick(bearer.View.gameObject, bearer.Position, 0);
@@ -1049,7 +1343,7 @@ namespace KmgLoaderCompatHarness
                 float started = Time.realtimeSinceStartup;
                 yield return Until("the prepared cast", () =>
                     bearer.Buffs.Enumerable.Any(buff => ReferenceEquals(buff.Blueprint, circle.Carrier)) ||
-                    (Time.realtimeSinceStartup > started + 1.5f && wizard.Commands.Empty && wizard.Get<Kingmaker.UnitLogic.Parts.UnitPartTouch>() == null), 40);
+                    (Time.realtimeSinceStartup > started + 1.5f && wizard.Commands.Empty && wizard.Get<UnitPartTouch>() == null), 40);
                 yield return GameSeconds(0.5);
             }
 
@@ -1062,7 +1356,7 @@ namespace KmgLoaderCompatHarness
             if (!cast) findings.Add("magic circle scroll: the wizard's prepared cast against " + circle.Alignment + " did not create the circle from one slot");
             ClearCircles(bearer, circle);
             wizard.Commands.InterruptAll(true);
-            wizard.Remove<Kingmaker.UnitLogic.Parts.UnitPartTouch>();
+            wizard.Remove<UnitPartTouch>();
             ClearCooldown(wizard);
             // The same preparation is restored, so that a later scroll use can be shown to leave it alone.
             book.Rest();
@@ -1087,16 +1381,20 @@ namespace KmgLoaderCompatHarness
             InventorySlot slot = null;
             float sought = Time.realtimeSinceStartup;
             yield return Until("the native scroll's stash slot", () => (slot = StashSlot(item)) != null || Time.realtimeSinceStartup > sought + 6f, 10);
-            row["stashSlotFound"] = slot != null;
-            row["tooltip"] = TooltipSentence(item);
+            JObject tooltip = TooltipSentence(item);
+            row["tooltip"] = tooltip;
             int heldBefore = Held(scroll), castsBefore = scrollCasts.Casts.Count;
             var buffsBefore = new HashSet<Buff>(reader.Buffs.Enumerable);
-            UnitEntityData best = item.GetBestAvailableUser();
-            row["bestAvailableUser"] = best == null ? null : best.CharacterName;
-            row["slotIsUsable"] = slot != null && slot.IsUsable;
-            MenuItem use = UseEntry(slot, row);
+            UnitEntityData current = UIUtility.GetCurrentCharacter(), best = item.GetBestAvailableUser();
+            row["nominatedReader"] = best == null ? null : best.CharacterName;
+            string useText = MenuEntryText(slot, "UseItem");
+            List<MenuButton> buttons = null;
+            foreach (object w in RightClickStashSlot(slot, row, opened => buttons = opened)) yield return w;
+            MenuButton use = useText == null ? null : buttons.FirstOrDefault(button => button.Text == useText);
+            bool offered = use != null && use.Button.IsInteractable();
             foreach (object w in CaptureNamed(Stills(row), "magic-circle-scroll-" + Slug(reader.CharacterName) + "-" + name)) yield return w;
-            if (use != null) use.OnClick.Invoke();
+            bool clicked = offered && PointerClick(use.Button.gameObject);
+            if (!clicked) CloseStashMenu();
             for (int frame = 0; frame < 4; frame++) yield return null;
             Buff[] gained = BuffsFrom(reader, reader, buffsBefore);
             row["buffsGained"] = new JArray(gained.Select(buff => (object)buff.Blueprint.name).ToArray());
@@ -1104,9 +1402,17 @@ namespace KmgLoaderCompatHarness
             var rules = new JArray();
             for (int index = castsBefore; index < scrollCasts.Casts.Count; index++) rules.Add(scrollCasts.Casts[index].DeepClone());
             row["castRules"] = rules;
-            bool read = gained.Length > 0 && Held(scroll) == heldBefore - 1 && !rules.OfType<JObject>().Any(rule => (bool)rule["useMagicDeviceRolled"]);
+            var checks = new JObject
+            {
+                ["stashSlotShown"] = slot != null, ["inventoryCharacterIsReader"] = ReferenceEquals(current, reader),
+                ["tooltipSaysCanBeUsed"] = (string)tooltip["kind"] == "can be used", ["useShownEnabled"] = offered, ["useClicked"] = clicked,
+                ["gameNominatesTheReader"] = ReferenceEquals(best, reader),
+                ["itemCastByTheReader"] = rules.OfType<JObject>().Any(rule => (string)rule["sourceItem"] == scroll.name && (string)rule["initiator"] == reader.CharacterName && (bool)rule["success"]),
+                ["noUseMagicDeviceRoll"] = !rules.OfType<JObject>().Any(rule => (bool)rule["useMagicDeviceRolled"]),
+                ["effectOnTheReader"] = gained.Length > 0, ["oneScrollSpent"] = Held(scroll) == heldBefore - 1
+            };
+            bool read = AllHold(row, checks, "magic circle scroll: " + reader.CharacterName + " " + name + ": ", "expected the native control scroll to be read from the inventory");
             row["verdict"] = read ? "read through the class list" : "NOT read";
-            if (!read) findings.Add("magic circle scroll: the native control scroll was not read from the inventory by the wizard");
             foreach (Buff buff in gained) buff.Remove();
             CloseServiceWindow();
             yield return GameSeconds(0.4);
@@ -1116,32 +1422,30 @@ namespace KmgLoaderCompatHarness
         {
             var row = new JObject { ["route"] = "belt quick slot (native scroll)", ["reader"] = reader.CharacterName, ["bearer"] = bearer.CharacterName, ["scroll"] = scroll.Name };
             rows[name] = row;
+            SelectAsPlayer(reader);
+            yield return GameSeconds(0.4);
             var item = (ItemEntityUsable)NewScroll(scroll);
             UsableSlot quick = reader.Body.QuickSlots.First(slot => !slot.HasItem);
             quick.InsertItem(item);
-            Game.Instance.UI.SelectionManager.SelectUnit(reader.View, true, false, false);
-            yield return GameSeconds(0.6);
+            yield return GameSeconds(0.4);
             int heldBefore = Held(scroll), castsBefore = scrollCasts.Casts.Count;
             var buffsBefore = new HashSet<Buff>(bearer.Buffs.Enumerable);
-            ActionBarSlot bar = null;
-            foreach (object w in OpenBeltGroup(reader, item, row, slot => bar = slot)) yield return w;
-            MechanicActionBarSlot mechanic = bar != null ? bar.MechanicSlot : new MechanicActionBarSlotItem { Item = item, Unit = reader };
-            row["actionBarSlotFound"] = bar != null;
-            if (bar == null) findings.Add("magic circle scroll: " + name + ": the action bar's quick-items group shows no slot for the native belt scroll");
-            row["slotPossibleActive"] = mechanic.IsPossibleActive;
+            bool selectedIsReader = Game.Instance.UI.SelectionManager.IsSingleSelected && ReferenceEquals(UIUtility.GetCurrentCharacter(), reader);
+            ActionBarGroupSlot bar = null;
+            foreach (object w in QuickItemsSlot(reader, item, row, slot => bar = slot)) yield return w;
+            AbilityData data = item.Ability == null ? null : item.Ability.Data;
+            bool active = bar != null && bar.MechanicSlot.IsPossibleActive;
             foreach (object w in CaptureNamed(Stills(row), "magic-circle-scroll-" + Slug(reader.CharacterName) + "-" + name)) yield return w;
             Game.Instance.ClickEventsController.ClearPointerMode();
-            if (bar != null) bar.OnClick(); else mechanic.OnClick();
-            if (bar != null && Game.Instance.SelectedAbilityHandler.Ability == null && mechanic.IsPossibleActive) mechanic.OnClick();
+            bool slotClicked = bar != null && PointerClick(bar.Button.gameObject);
             AbilityData selected = Game.Instance.SelectedAbilityHandler.Ability;
-            row["targetSelectionStarted"] = selected != null;
-            bool ordered = selected != null && Game.Instance.SelectedAbilityHandler.OnClick(bearer.View.gameObject, bearer.Position, 0);
-            row["castOrdered"] = ordered;
+            bool selectionStarted = selected != null && data != null && ReferenceEquals(selected, data);
+            bool ordered = selectionStarted && Game.Instance.SelectedAbilityHandler.OnClick(bearer.View.gameObject, bearer.Position, 0);
             if (ordered)
             {
                 float started = Time.realtimeSinceStartup;
                 yield return Until("the native belt scroll's cast", () => BuffsFrom(bearer, reader, buffsBefore).Length > 0 ||
-                    (Time.realtimeSinceStartup > started + 1.5f && reader.Commands.Empty && reader.Get<Kingmaker.UnitLogic.Parts.UnitPartTouch>() == null), 40);
+                    (Time.realtimeSinceStartup > started + 1.5f && reader.Commands.Empty && reader.Get<UnitPartTouch>() == null), 40);
                 yield return GameSeconds(0.5);
             }
 
@@ -1151,12 +1455,20 @@ namespace KmgLoaderCompatHarness
             var rules = new JArray();
             for (int index = castsBefore; index < scrollCasts.Casts.Count; index++) rules.Add(scrollCasts.Casts[index].DeepClone());
             row["castRules"] = rules;
-            bool read = gained.Length > 0 && Held(scroll) == heldBefore - 1 && !rules.OfType<JObject>().Any(rule => (bool)rule["useMagicDeviceRolled"]);
+            var checks = new JObject
+            {
+                ["selectedCharacterIsReader"] = selectedIsReader, ["quickItemsGroupOpen"] = (bool?)row["quickItemsGroupOpen"] == true,
+                ["beltSlotShownInGroup"] = bar != null, ["slotEnabled"] = active, ["slotClicked"] = slotClicked,
+                ["targetSelectionStartedFromSlot"] = selectionStarted, ["castOrderedOnBearer"] = ordered,
+                ["itemCastByTheReader"] = rules.OfType<JObject>().Any(rule => (string)rule["sourceItem"] == scroll.name && (string)rule["initiator"] == reader.CharacterName && (bool)rule["success"]),
+                ["noUseMagicDeviceRoll"] = !rules.OfType<JObject>().Any(rule => (bool)rule["useMagicDeviceRolled"]),
+                ["effectOnTheBearer"] = gained.Length > 0, ["oneScrollSpent"] = Held(scroll) == heldBefore - 1
+            };
+            bool read = AllHold(row, checks, "magic circle scroll: " + reader.CharacterName + " " + name + ": ", "expected the native control scroll to be read from the belt");
             row["verdict"] = read ? "read through the class list" : "NOT read";
-            if (!read) findings.Add("magic circle scroll: the native control scroll was not read from the belt by the wizard");
             foreach (Buff buff in gained) buff.Remove();
             reader.Commands.InterruptAll(true);
-            reader.Remove<Kingmaker.UnitLogic.Parts.UnitPartTouch>();
+            reader.Remove<UnitPartTouch>();
             ClearCooldown(reader);
             Game.Instance.ClickEventsController.ClearPointerMode();
             if (quick.HasItem && ReferenceEquals(quick.Item, item)) quick.RemoveItem();
