@@ -290,11 +290,17 @@ namespace KmgLoaderCompatHarness
                 });
             }
 
+            // Names are read before the destruction pass disposes the units.
+            Dictionary<UnitEntityData, string> names = scrollParty.Distinct().ToDictionary(member => member, member =>
+            {
+                try { return member.CharacterName; }
+                catch (Exception) { return "a probe companion"; }
+            });
             attempt("destruction of dismissed companions", () => Game.Instance.EntityDestroyer.Tick());
             foreach (UnitEntityData unit in scrollParty.ToArray())
             {
                 UnitEntityData member = unit;
-                attempt("registrations of " + member.CharacterName, () =>
+                attempt("registrations of " + names[member], () =>
                 {
                     Player player = Game.Instance.Player;
                     var where = new List<string>();
