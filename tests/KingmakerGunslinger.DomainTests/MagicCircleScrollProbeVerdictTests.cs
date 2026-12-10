@@ -55,6 +55,51 @@ namespace KingmakerGunslinger.DomainTests
             Assertions.True(ScrollProbeVerdicts.AllHold(ScrollProbeVerdicts.CommandsPreserved(active, queue, active, queue, none)), "Unchanged commands pass.");
         }
 
+        internal static void WitnessesEndBeforeTimeResumes()
+        {
+            // The actor already has a queued move of its own to another place, and a free movement slot.
+            string[] active = { "-", "-", "-", "-" }, queue = { "c2:UnitMoveTo@(5.0,0.0,3.0)" };
+            string[] witnesses = { "c8:UnitMoveTo@(1.0,0.0,1.0)", "c9:UnitMoveTo@(1.0,0.0,1.0)" };
+            string[] queued = { "c2:UnitMoveTo@(5.0,0.0,3.0)", "c8:UnitMoveTo@(1.0,0.0,1.0)", "c9:UnitMoveTo@(1.0,0.0,1.0)" };
+            Assertions.True(ScrollProbeVerdicts.AllHold(ScrollProbeVerdicts.CommandsPreserved(active, queue, active, queued, witnesses)),
+                "Both witnesses queue behind the actor's own move.");
+            Assertions.True(ScrollProbeVerdicts.AllHold(ScrollProbeVerdicts.WitnessesWithdrawn(active, queue, active, queue, witnesses)),
+                "With both witnesses withdrawn the actor's own move to its own destination is all that remains.");
+            Assertions.True(!ScrollProbeVerdicts.AllHold(ScrollProbeVerdicts.WitnessesWithdrawn(active, queue, active, queued, witnesses)) &&
+                !ScrollProbeVerdicts.AllHold(ScrollProbeVerdicts.WitnessesWithdrawn(active, queue, active, new[] { queue[0], witnesses[1] }, witnesses)),
+                "A witness still queued when time resumes would move the actor back after its own move: it fails.");
+            Assertions.True(!ScrollProbeVerdicts.AllHold(ScrollProbeVerdicts.WitnessesWithdrawn(active, queue, new[] { "-", "-", "-", witnesses[0] }, queue, witnesses)),
+                "A witness in an active slot fails.");
+            Assertions.True(!ScrollProbeVerdicts.AllHold(ScrollProbeVerdicts.WitnessesWithdrawn(active, queue, active, new string[0], witnesses)) &&
+                !ScrollProbeVerdicts.AllHold(ScrollProbeVerdicts.WitnessesWithdrawn(active, queue, active, new[] { "c2:UnitMoveTo@(1.0,0.0,1.0)" }, witnesses)),
+                "Losing the actor's own move, or changing its destination, fails.");
+        }
+
+        internal static void InterruptedControlCastStillFailsIsolation()
+        {
+            string[] probe = { "reader" }, control = { "bp-control" }, unannounced = new string[0];
+            var original = new ScrollProbeVerdicts.BuffObservation("i1", "bp-control", "ally-caster", 9000);
+            var other = new ScrollProbeVerdicts.BuffObservation("i2", "bp-other", "ally-caster", 5000);
+            var replacement = new ScrollProbeVerdicts.BuffObservation("i3", "bp-control", "reader", 9000);
+            // The step ends between the Use click and the cast's own check. Release reads the ally before cleanup (the
+            // replacement is there) and after cleanup (the replacement has been removed; the original is simply gone).
+            Assertions.True(ScrollProbeVerdicts.ReleaseBuffFaults(new[] { original, other }, new[] { other, replacement }, new[] { other }, probe, control).Count != 0,
+                "A same-blueprint replacement fails isolation although cleanup removed the replacement.");
+            Assertions.True(ScrollProbeVerdicts.ReleaseBuffFaults(new[] { original, other }, new[] { other, replacement }, new[] { other }, probe, unannounced).Count != 0,
+                "It is found from the replacement seen before cleanup even if the blueprint had not been announced.");
+            Assertions.True(ScrollProbeVerdicts.ReleaseBuffFaults(new[] { original, other }, new[] { other }, new[] { other }, probe, control).Count != 0,
+                "An original of an announced blueprint that is gone fails isolation even with no replacement left to see.");
+            var extended = new ScrollProbeVerdicts.BuffObservation("i1", "bp-control", "ally-caster", 12000);
+            Assertions.True(ScrollProbeVerdicts.ReleaseBuffFaults(new[] { original, other }, new[] { extended, other }, new[] { extended, other }, probe, control).Count != 0,
+                "An in-place extension of the original's deadline fails isolation.");
+            Assertions.True(ScrollProbeVerdicts.ReleaseBuffFaults(new[] { original, other }, new[] { original, other, new ScrollProbeVerdicts.BuffObservation("i4", "bp-circle", "reader", 3000) },
+                new[] { original, other }, probe, control).Count == 0, "A new buff of the probe that cleanup removed, with the earlier buffs untouched, restores isolation.");
+            Assertions.True(ScrollProbeVerdicts.ReleaseBuffFaults(new[] { original, other }, new[] { original, other }, new[] { original, other, new ScrollProbeVerdicts.BuffObservation("i4", "bp-circle", "reader", 3000) },
+                probe, control).Count != 0, "A probe buff still present after cleanup fails isolation.");
+            Assertions.True(ScrollProbeVerdicts.ReleaseBuffFaults(new[] { other }, new[] { other, new ScrollProbeVerdicts.BuffObservation("i5", "bp-fade", "self", 100) },
+                new[] { other, new ScrollProbeVerdicts.BuffObservation("i5", "bp-fade", "self", 100) }, probe, control).Count == 0, "The scene's own new buff is no fault.");
+        }
+
         internal static void ControlBuffComparisonIsByInstance()
         {
             string[] probe = { "reader" }, control = { "bp-control" };

@@ -407,6 +407,8 @@ namespace KingmakerGunslinger.DomainTests
             Case("magic-circle.scroll-probe-belt-refusal", MagicCircleScrollProbeVerdictTests.BeltRefusalNeedsADeliveredClickAndNoSelection),
             Case("magic-circle.scroll-probe-command-witness", MagicCircleScrollProbeVerdictTests.CommandWitnessPreservesTheQueue),
             Case("magic-circle.scroll-probe-buff-instances", MagicCircleScrollProbeVerdictTests.ControlBuffComparisonIsByInstance),
+            Case("magic-circle.scroll-probe-witness-lifetime", MagicCircleScrollProbeVerdictTests.WitnessesEndBeforeTimeResumes),
+            Case("magic-circle.scroll-probe-interrupted-control", MagicCircleScrollProbeVerdictTests.InterruptedControlCastStillFailsIsolation),
             Case("magic-circle.binding-rejects-malformed", MagicCirclePreparationBindingTests.MalformedAndMismatchedBindingsFailClosed),
             Case("magic-circle.binding-immutable", MagicCirclePreparationBindingTests.ReceiptOwnsItsImmutableSnapshot),
             Case("elemental-terrain.total-level-duration", ElementalTreacherousPolicyTests.TotalLevelDuration),

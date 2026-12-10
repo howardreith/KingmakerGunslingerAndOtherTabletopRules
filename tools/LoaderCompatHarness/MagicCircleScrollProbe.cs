@@ -148,6 +148,8 @@ namespace KmgLoaderCompatHarness
         private readonly HashSet<string> scrollProbeBuffBlueprints = new HashSet<string>();
         /// <summary>Changes to existing actors' effects that removing the probe's own buffs cannot undo; release reports them as a fault.</summary>
         private readonly List<string> scrollUnrestorable = new List<string>();
+        /// <summary>Other actors' buffs as they were just before a control cast was dispatched, until that cast's own check has run.</summary>
+        private Dictionary<UnitEntityData, List<ScrollProbeVerdicts.BuffObservation>> scrollPendingControl;
         private readonly Dictionary<object, string> scrollIdentities = new Dictionary<object, string>(new ByReference());
 
         private sealed class ByReference : IEqualityComparer<object>
@@ -226,8 +228,18 @@ namespace KmgLoaderCompatHarness
         /// <summary>An actor's commands, the active slots (one per command type, "-" when free) apart from the queue, in order.</summary>
         private CommandState CommandsOf(UnitEntityData unit)
         {
-            Func<UnitCommand, string> named = command => command == null ? "-" : Identity(command, "c") + ":" + command.GetType().Name;
+            Func<UnitCommand, string> named = CommandName;
             return new CommandState { Active = unit.Commands.Raw.Select(named).ToList(), Queue = unit.Commands.Queue.Select(named).ToList() };
+        }
+
+        /// <summary>Instance, kind and, for a move, its destination.</summary>
+        private string CommandName(UnitCommand command)
+        {
+            if (command == null) return "-";
+            var move = command as Kingmaker.UnitLogic.Commands.UnitMoveTo;
+            string destination = move == null ? string.Empty : "@(" + move.Target.x.ToString("0.0", CultureInfo.InvariantCulture) + "," +
+                move.Target.y.ToString("0.0", CultureInfo.InvariantCulture) + "," + move.Target.z.ToString("0.0", CultureInfo.InvariantCulture) + ")";
+            return Identity(command, "c") + ":" + command.GetType().Name + destination;
         }
 
         private static bool Holds(JObject row, string name, IEnumerable<KeyValuePair<string, bool>> checks)
@@ -279,16 +291,18 @@ namespace KmgLoaderCompatHarness
                 var first = new Kingmaker.UnitLogic.Commands.UnitMoveTo(scrollWitnessUnit.Position, 0.3f);
                 var second = new Kingmaker.UnitLogic.Commands.UnitMoveTo(scrollWitnessUnit.Position, 0.3f);
                 scrollWitnesses = new[] { first, second };
-                string firstName = Identity(first, "c") + ":" + first.GetType().Name, secondName = Identity(second, "c") + ":" + second.GetType().Name;
                 CommandState before = atIntake[scrollWitnessUnit];
                 enqueue.Invoke(scrollWitnessUnit.Commands, new object[] { first, false });
+                // Named once queued: the queue insertion gives the command its executor and destination.
+                string firstName = CommandName(first);
                 CommandState afterFirst = CommandsOf(scrollWitnessUnit);
                 enqueue.Invoke(scrollWitnessUnit.Commands, new object[] { second, false });
+                string secondName = CommandName(second);
                 CommandState afterSecond = CommandsOf(scrollWitnessUnit);
                 var witness = new JObject
                 {
                     ["actor"] = scrollWitnessUnit.CharacterName, ["movementSlotFreeAtSetup"] = before.Active[(int)UnitCommand.CommandType.Move] == "-",
-                    ["commands"] = "two queued moves to its own position", ["atIntake"] = before.Row(), ["afterFirstWitness"] = afterFirst.Row(),
+                    ["commands"] = "two queued moves to its own position, withdrawn before game time advances", ["atIntake"] = before.Row(), ["afterFirstWitness"] = afterFirst.Row(),
                     ["afterSecondWitness"] = afterSecond.Row()
                 };
                 actors["witness"] = witness;
@@ -330,9 +344,33 @@ namespace KmgLoaderCompatHarness
                     beforeSilencing[scrollWitnessUnit].Queue, afterSilencing.Active, afterSilencing.Queue, none));
             }
 
+            // The witnesses' lifetime ends here, while the game is still paused: they are queue observations only and
+            // must never run, or they would move the actor back to this spot after a move of its own.
+            if (scrollWitnessUnit != null)
+            {
+                var witness = (JObject)actors["witness"];
+                string[] names = scrollWitnesses.Select(command => CommandName(command)).ToArray();
+                witness["gamePausedThroughoutTheObservation"] = Game.Instance.IsPaused;
+                Vector3 stood = scrollWitnessUnit.Position;
+                scrollWitnessUnit.Commands.InterruptAll(command => scrollWitnesses.Any(mine => ReferenceEquals(mine, command)));
+                CommandState withdrawn = CommandsOf(scrollWitnessUnit), intake = atIntake[scrollWitnessUnit];
+                witness["afterWitnessesWithdrawn"] = withdrawn.Row();
+                witnessed &= Game.Instance.IsPaused;
+                witnessed &= Holds(witness, "witnessesWithdrawnBeforeTimeAdvances", ScrollProbeVerdicts.WitnessesWithdrawn(intake.Active, intake.Queue, withdrawn.Active, withdrawn.Queue, names));
+                // Time resumes with the brains off: the actor still holds what it held at intake and has not moved.
+                yield return GameSeconds(0.5);
+                CommandState resumed = CommandsOf(scrollWitnessUnit);
+                witness["afterTimeResumed"] = resumed.Row();
+                witness["metresMovedAfterTimeResumed"] = Math.Round((scrollWitnessUnit.Position - stood).magnitude, 2);
+                witness["witnessesStartedOrFinished"] = scrollWitnesses.Any(command => command.IsStarted || command.IsFinished && command.Result == UnitCommand.ResultType.Success);
+                witnessed &= Holds(witness, "originalCommandsWhenTimeResumed", ScrollProbeVerdicts.WitnessesWithdrawn(intake.Active, intake.Queue, resumed.Active, resumed.Queue, names));
+                witnessed &= (double)witness["metresMovedAfterTimeResumed"] < 0.05 && !(bool)witness["witnessesStartedOrFinished"];
+                Game.Instance.IsPaused = true;
+            }
+
             actors["witnessQueuePreserved"] = witnessed;
             if (changedActors.Count != 0) findings.Add("magic circle scroll: setting up the witness or quieting the fixture changed existing actors' commands: " + string.Join(", ", changedActors.Select(n => (string)n).ToArray()));
-            if (!witnessed) findings.Add("magic circle scroll: an existing actor's queued action was not shown to survive the witness setup and the quieting of the fixture (or no actor with a free movement slot was available)");
+            if (!witnessed) findings.Add("magic circle scroll: an existing actor's queued action was not shown to survive the witness setup and the quieting of the fixture, or the witnesses were not withdrawn before game time advanced (or no actor with a free movement slot was available)");
             foreach (object w in Round2Step("magicCircleScroll", scrollRows, () => MagicCircleScrollCases(scrollRows))) yield return w;
             if (scrollRows["magicCircleScrollFault"] != null) findings.Add("magic circle scroll: the cases faulted before they finished");
         }
@@ -358,6 +396,14 @@ namespace KmgLoaderCompatHarness
                 EventBus.Unsubscribe(scrollCasts);
                 scrollCastsSubscribed = false;
                 ScrollObserversLive--;
+            });
+            // Surviving actors' buffs are read before cleanup takes anything away: a replacement by a probe caster is
+            // still there to be seen, also when a cast was interrupted before its own check ran.
+            Dictionary<UnitEntityData, List<ScrollProbeVerdicts.BuffObservation>> beforeCleanup = null;
+            attempt("existing actors' effects before cleanup", () =>
+            {
+                beforeCleanup = (scrollIntakeBuffs ?? new Dictionary<UnitEntityData, List<ScrollProbeVerdicts.BuffObservation>>()).Keys
+                    .Where(unit => unit != null && unit.IsInState).ToDictionary(unit => unit, BuffState);
             });
             attempt("pointer mode", () => Game.Instance.ClickEventsController.ClearPointerMode());
             attempt("context menu", CloseStashMenu);
@@ -466,14 +512,15 @@ namespace KmgLoaderCompatHarness
                 });
             }
 
-            // The witness moves normally complete while the cases run. If the script ends first (a guarded session, an
-            // interruption), exactly those commands of the probe are withdrawn; the actor's other commands are left alone.
+            // The witnesses are withdrawn at setup, before game time advances. Should setup have been cut short, any
+            // still held is withdrawn here, alone; the actor's other commands are left as they are.
             var witnessStates = new JArray();
             attempt("witness commands", () =>
             {
                 Func<Kingmaker.UnitLogic.Commands.UnitMoveTo, bool> held = witness => scrollWitnessUnit.Commands.Raw.Contains(witness) || scrollWitnessUnit.Commands.Queue.Contains(witness);
                 foreach (Kingmaker.UnitLogic.Commands.UnitMoveTo witness in scrollWitnesses)
-                    witnessStates.Add(witness.IsFinished ? "finished: " + witness.Result : scrollWitnessUnit != null && scrollWitnessUnit.IsInState && held(witness) ? "unfinished" : "no longer held");
+                    witnessStates.Add(scrollWitnessUnit != null && scrollWitnessUnit.IsInState && held(witness) ? "unfinished" :
+                        witness.IsStarted ? "ran: " + witness.Result : "withdrawn at setup before game time advanced; never ran");
                 if (scrollWitnessUnit == null || !scrollWitnessUnit.IsInState || !scrollWitnesses.Any(held)) return;
                 Func<UnitCommand, bool> ours = command => scrollWitnesses.Any(witness => ReferenceEquals(witness, command));
                 UnitCommand[] activeOthers = scrollWitnessUnit.Commands.Raw.Where(command => command != null && !ours(command)).ToArray();
@@ -483,7 +530,7 @@ namespace KmgLoaderCompatHarness
                 if (!scrollWitnessUnit.Commands.Raw.Where(command => command != null).SequenceEqual(activeOthers) || !scrollWitnessUnit.Commands.Queue.SequenceEqual(queuedOthers))
                     throw new InvalidOperationException("withdrawing the witness commands changed other commands of " + scrollWitnessUnit.CharacterName);
                 for (int index = 0; index < witnessStates.Count; index++)
-                    if ((string)witnessStates[index] == "unfinished") witnessStates[index] = "unfinished when the script ended; withdrawn, the actor's other commands unchanged";
+                    if ((string)witnessStates[index] == "unfinished") witnessStates[index] = "still held when the script ended; withdrawn, the actor's other commands unchanged";
             });
 
             // Existing actors' buffs against intake, by instance. Whatever a probe cast changed and could not be undone
@@ -493,12 +540,25 @@ namespace KmgLoaderCompatHarness
             {
                 var unrestorable = new List<string>(scrollUnrestorable);
                 string[] casters = ProbeCasterIds();
+                if (beforeCleanup == null) throw new InvalidOperationException("existing actors' effects could not be read before cleanup");
                 foreach (KeyValuePair<UnitEntityData, List<ScrollProbeVerdicts.BuffObservation>> pair in scrollIntakeBuffs ?? new Dictionary<UnitEntityData, List<ScrollProbeVerdicts.BuffObservation>>())
                 {
                     if (pair.Key == null || !pair.Key.IsInState) continue;
-                    ScrollProbeVerdicts.BuffChangeReport report = ScrollProbeVerdicts.BuffChanges(pair.Value, BuffState(pair.Key), casters, scrollProbeBuffBlueprints);
-                    foreach (string change in report.SceneOwn) sceneOwn.Add(pair.Key.CharacterName + ": " + change);
-                    foreach (string change in report.Attributable) unrestorable.Add(pair.Key.CharacterName + " (over the run): " + change);
+                    List<ScrollProbeVerdicts.BuffObservation> now = BuffState(pair.Key), earlier;
+                    if (!beforeCleanup.TryGetValue(pair.Key, out earlier)) earlier = now;
+                    foreach (string change in ScrollProbeVerdicts.ReleaseBuffFaults(pair.Value, earlier, now, casters, scrollProbeBuffBlueprints))
+                        unrestorable.Add(pair.Key.CharacterName + " (against intake): " + change);
+                    foreach (string change in ScrollProbeVerdicts.BuffChanges(pair.Value, now, casters, scrollProbeBuffBlueprints).SceneOwn) sceneOwn.Add(pair.Key.CharacterName + ": " + change);
+                }
+
+                // A control cast that was dispatched and whose own check never ran: its baseline, taken just before
+                // dispatch, is judged the same way (surviving actors only; probe characters are gone by now).
+                foreach (KeyValuePair<UnitEntityData, List<ScrollProbeVerdicts.BuffObservation>> pair in scrollPendingControl ?? new Dictionary<UnitEntityData, List<ScrollProbeVerdicts.BuffObservation>>())
+                {
+                    List<ScrollProbeVerdicts.BuffObservation> earlier;
+                    if (pair.Key == null || !pair.Key.IsInState || !beforeCleanup.TryGetValue(pair.Key, out earlier)) continue;
+                    foreach (string change in ScrollProbeVerdicts.ReleaseBuffFaults(pair.Value, earlier, BuffState(pair.Key), casters, scrollProbeBuffBlueprints))
+                        unrestorable.Add(pair.Key.CharacterName + " (against the interrupted control cast's baseline): " + change);
                 }
 
                 if (unrestorable.Count != 0) throw new InvalidOperationException("the probe's casts changed existing actors' effects: " + string.Join("; ", unrestorable.Distinct().ToArray()));
@@ -522,6 +582,8 @@ namespace KmgLoaderCompatHarness
                     ["observersLive"] = ScrollObserversLive, ["silencedOutstanding"] = ScrollSilencedOutstanding,
                     ["rostersEqualIntake"] = rostersNow != null && rostersNow == ScrollIntakeRosters,
                     ["sceneOwnBuffChangesOverTheRun"] = sceneOwn,
+                    ["existingActorsReadBeforeCleanup"] = beforeCleanup == null ? 0 : beforeCleanup.Count,
+                    ["controlCastPendingAtRelease"] = scrollPendingControl != null,
                     ["witnessCommands"] = witnessStates,
                     ["companionDisposal"] = scrollParty.Count + " through Player.DismissCompanion and the engine's destruction pass; " +
                         scrollParty.Count(member => spawned.Contains(member)) + " also in the generic unit disposal"
@@ -739,6 +801,14 @@ namespace KmgLoaderCompatHarness
                 ["scroll"] = native.AssetGuid, ["name"] = native.Name, ["ability"] = native.Ability.name,
                 ["spellLevel"] = native.SpellLevel, ["casterLevel"] = native.CasterLevel
             };
+            if (native != null)
+            {
+                // Known to release before the control is ever dispatched: the buffs the control spell applies.
+                BlueprintBuff[] applied = AppliedBuffs(native.Ability);
+                foreach (BlueprintBuff buff in applied) scrollProbeBuffBlueprints.Add(buff.AssetGuid);
+                ((JObject)reported["nativeControlScroll"])["buffsKnownToReleaseBeforeDispatch"] = new JArray(applied.Select(buff => (object)buff.name).ToArray());
+            }
+
             if (native == null) findings.Add("magic circle scroll: no native wizard-list touch scroll was found for the control");
             else
             {
@@ -1004,6 +1074,38 @@ namespace KmgLoaderCompatHarness
             var run = effect.GetComponent<Kingmaker.UnitLogic.Abilities.Components.AbilityEffectRunAction>();
             return run != null && run.Actions != null && run.Actions.Actions != null &&
                 run.Actions.Actions.Any(action => action is Kingmaker.UnitLogic.Mechanics.Actions.ContextActionApplyBuff);
+        }
+
+        /// <summary>Every buff the spell, or its touch delivery, can apply through its action lists (nested lists included).</summary>
+        private static BlueprintBuff[] AppliedBuffs(BlueprintAbility ability)
+        {
+            var found = new List<BlueprintBuff>();
+            var seen = new HashSet<object>(new ByReference());
+            Action<object, int> walk = null;
+            walk = (node, depth) =>
+            {
+                if (node == null || depth > 8 || !seen.Add(node)) return;
+                var apply = node as Kingmaker.UnitLogic.Mechanics.Actions.ContextActionApplyBuff;
+                if (apply != null && apply.Buff != null && !found.Contains(apply.Buff)) found.Add(apply.Buff);
+                var list = node as Kingmaker.ElementsSystem.ActionList;
+                if (list != null)
+                {
+                    foreach (Kingmaker.ElementsSystem.GameAction action in list.Actions ?? new Kingmaker.ElementsSystem.GameAction[0]) walk(action, depth + 1);
+                    return;
+                }
+
+                foreach (FieldInfo field in node.GetType().GetFields(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic))
+                    if (typeof(Kingmaker.ElementsSystem.ActionList).IsAssignableFrom(field.FieldType)) walk(field.GetValue(node), depth + 1);
+            };
+            foreach (BlueprintAbility effect in new[] { ability, ability.GetComponent<Kingmaker.UnitLogic.Abilities.Components.AbilityEffectStickyTouch>() == null ? null :
+                ability.GetComponent<Kingmaker.UnitLogic.Abilities.Components.AbilityEffectStickyTouch>().TouchDeliveryAbility })
+            {
+                if (effect == null) continue;
+                foreach (Kingmaker.UnitLogic.Abilities.Components.AbilityEffectRunAction run in effect.GetComponents<Kingmaker.UnitLogic.Abilities.Components.AbilityEffectRunAction>())
+                    walk(run.Actions, 0);
+            }
+
+            return found.ToArray();
         }
 
         private static BlueprintItemEquipmentUsable NativeControlScroll(BlueprintSpellList wizardList)
@@ -1781,6 +1883,8 @@ namespace KmgLoaderCompatHarness
             row["retainedPartyMemberMetresFromRecipient"] = main == null ? (JToken)null : Math.Round((main.Position - recipient.Position).magnitude, 1);
             row["retainedPartyMemberBuffs"] = main == null || !before.ContainsKey(main) ? null : new JArray(before[main].Select(buff => (object)(buff.Name + " until " + buff.EndTicks)).ToArray());
             row["retainedPartyMemberBuffsUnchanged"] = retainedSeen && retainedUnchanged;
+            // The cast's own check has run; what it found that cannot be given back is already kept for release.
+            scrollPendingControl = null;
             return attributable.Count == 0 && retainedSeen && retainedUnchanged;
         }
 
@@ -1803,6 +1907,7 @@ namespace KmgLoaderCompatHarness
             int heldBefore = Held(scroll), castsBefore = scrollCasts.Casts.Count;
             var buffsBefore = new HashSet<Buff>(reader.Buffs.Enumerable);
             Dictionary<UnitEntityData, List<ScrollProbeVerdicts.BuffObservation>> othersBefore = OtherActorsBuffs(reader);
+            scrollPendingControl = othersBefore;
             UnitEntityData current = UIUtility.GetCurrentCharacter(), best = item.GetBestAvailableUser();
             row["nominatedReader"] = best == null ? null : best.CharacterName;
             string useText = MenuEntryText(slot, "UseItem");
@@ -1850,6 +1955,7 @@ namespace KmgLoaderCompatHarness
             int heldBefore = Held(scroll), castsBefore = scrollCasts.Casts.Count;
             var buffsBefore = new HashSet<Buff>(bearer.Buffs.Enumerable);
             Dictionary<UnitEntityData, List<ScrollProbeVerdicts.BuffObservation>> othersBefore = OtherActorsBuffs(bearer);
+            scrollPendingControl = othersBefore;
             bool selectedIsReader = Game.Instance.UI.SelectionManager.IsSingleSelected && ReferenceEquals(UIUtility.GetCurrentCharacter(), reader);
             ActionBarGroupSlot bar = null;
             foreach (object w in QuickItemsSlot(reader, item, row, slot => bar = slot)) yield return w;

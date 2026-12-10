@@ -75,6 +75,24 @@ namespace KmgLoaderCompatHarness
             };
         }
 
+        /// <summary>
+        /// The witnesses' lifetime ends before game time advances: afterwards the actor holds exactly the active slots
+        /// and the ordered queue it held at intake (each command named with its kind and, for a move, its
+        /// destination), and no witness is held anywhere. A witness left queued could later move the actor.
+        /// </summary>
+        public static List<KeyValuePair<string, bool>> WitnessesWithdrawn(IList<string> activeAtIntake, IList<string> queueAtIntake, IList<string> activeAfter,
+            IList<string> queueAfter, IList<string> witnesses)
+        {
+            bool noneHeld = true;
+            foreach (string witness in witnesses)
+                if (activeAfter.Contains(witness) || queueAfter.Contains(witness)) noneHeld = false;
+            return new List<KeyValuePair<string, bool>>
+            {
+                Check("activeSlotsAsAtIntake", Same(activeAtIntake, activeAfter)), Check("queueAsAtIntakeInOrder", Same(queueAtIntake, queueAfter)),
+                Check("noWitnessHeld", noneHeld)
+            };
+        }
+
         private static bool Same(IList<string> left, IList<string> right)
         {
             if (left.Count != right.Count) return false;
@@ -157,6 +175,28 @@ namespace KmgLoaderCompatHarness
             }
 
             return report;
+        }
+
+        /// <summary>
+        /// What release must report about one surviving actor's buffs. The actor is read twice: before cleanup takes
+        /// anything away, and after. Before cleanup a probe caster's replacement of an earlier buff is still there
+        /// to be seen, so an earlier effect that was replaced, removed or re-timed is found even when the cast that
+        /// did it was interrupted before its own check ran and cleanup then removes the replacement. After cleanup
+        /// anything of the probe's that is still on the actor is reported as well. The blueprints the probe's casts
+        /// apply are known before any cast is dispatched.
+        /// </summary>
+        public static List<string> ReleaseBuffFaults(IList<BuffObservation> atIntake, IList<BuffObservation> beforeCleanup, IList<BuffObservation> afterCleanup,
+            ICollection<string> probeCasters, ICollection<string> probeBlueprints)
+        {
+            var faults = new List<string>();
+            foreach (string change in BuffChanges(atIntake, beforeCleanup, probeCasters, probeBlueprints).Unrestorable)
+                if (!faults.Contains(change)) faults.Add(change);
+            BuffChangeReport after = BuffChanges(atIntake, afterCleanup, probeCasters, probeBlueprints);
+            foreach (string change in after.Unrestorable)
+                if (!faults.Contains(change)) faults.Add(change);
+            foreach (string change in after.Attributable)
+                if (change.StartsWith("gained ", System.StringComparison.Ordinal) && !faults.Contains(change)) faults.Add(change + " (still present after cleanup)");
+            return faults;
         }
 
         /// <summary>
