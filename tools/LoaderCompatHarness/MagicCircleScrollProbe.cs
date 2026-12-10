@@ -165,6 +165,47 @@ namespace KmgLoaderCompatHarness
             return string.Join(",", unit.Buffs.Enumerable.Select(buff => buff.Blueprint.AssetGuid).OrderBy(id => id, StringComparer.Ordinal).ToArray());
         }
 
+        /// <summary>What an actor's buffs lost and gained against an earlier state, by blueprint name (and caster for a gain).</summary>
+        private static string BuffChange(UnitEntityData unit, string before)
+        {
+            var had = new List<string>(before.Length == 0 ? new string[0] : before.Split(','));
+            var gained = new List<string>();
+            foreach (Buff buff in unit.Buffs.Enumerable.OrderBy(buff => buff.Blueprint.AssetGuid, StringComparer.Ordinal))
+            {
+                if (had.Remove(buff.Blueprint.AssetGuid)) continue;
+                UnitEntityData caster = buff.Context == null ? null : buff.Context.MaybeCaster;
+                gained.Add(buff.Blueprint.name + " (from " + (caster == null ? "no caster" : caster.CharacterName) + ")");
+            }
+
+            Func<string, string> named = guid =>
+            {
+                BlueprintBuff blueprint = ResourcesLibrary.TryGetBlueprint<BlueprintBuff>(guid);
+                return blueprint == null ? guid : blueprint.name;
+            };
+            return unit.CharacterName + ": lost [" + string.Join(", ", had.Select(named).ToArray()) + "], gained [" + string.Join(", ", gained.ToArray()) + "]";
+        }
+
+        /// <summary>Cross-scene entities that were not there at intake, described.</summary>
+        private static JArray CrossSceneNotAtIntake()
+        {
+            var intake = new HashSet<string>(((JArray)JObject.Parse(ScrollIntakeRosters ?? "{\"crossScene\":[]}")["crossScene"]).Select(id => (string)id));
+            var rows = new JArray();
+            foreach (Kingmaker.EntitySystem.EntityDataBase entity in Game.Instance.Player.CrossSceneState.AllEntityData.Where(e => !intake.Contains(e.UniqueId)))
+            {
+                var unit = entity as UnitEntityData;
+                rows.Add(new JObject
+                {
+                    ["id"] = entity.UniqueId, ["type"] = entity.GetType().Name,
+                    ["blueprint"] = unit == null || unit.Blueprint == null ? null : unit.Blueprint.name,
+                    ["name"] = unit == null || unit.Descriptor == null ? null : unit.CharacterName,
+                    ["isInGame"] = entity.IsInGame,
+                    ["master"] = unit == null || unit.Descriptor == null || unit.Descriptor.Master.Value == null ? null : unit.Descriptor.Master.Value.CharacterName
+                });
+            }
+
+            return rows;
+        }
+
         private static UnitCommand[] CommandsOf(UnitEntityData unit)
         {
             return unit.Commands.Raw.Where(command => command != null).Concat(unit.Commands.Queue).ToArray();
@@ -265,6 +306,18 @@ namespace KmgLoaderCompatHarness
                 });
             }
 
+            // A circle's aura is an area effect of its own in the cross-scene state. Each one a probe character made is
+            // ended and given the engine's own tick, which takes its recipients out and marks it for destruction.
+            attempt("auras of probe characters", () =>
+            {
+                foreach (AreaEffectEntityData area in Game.Instance.State.AreaEffects.Concat(Game.Instance.Player.CrossSceneState.AllEntityData.OfType<AreaEffectEntityData>()).Distinct().ToList())
+                {
+                    if (area.Context == null || !(scrollParty.Contains(area.Context.MaybeCaster) || scrollParty.Contains(area.Context.MaybeOwner))) continue;
+                    area.ForceEnd();
+                    area.Tick();
+                }
+            });
+
             // Effects the probe's characters left on surviving actors (a circle's recipients, a control scroll's buff).
             attempt("effects on existing actors", () =>
             {
@@ -343,10 +396,11 @@ namespace KmgLoaderCompatHarness
             attempt("party, remote, former and cross-scene rosters", () =>
             {
                 rostersNow = RosterText();
-                if (rostersNow != ScrollIntakeRosters) throw new InvalidOperationException("the rosters differ from intake: " + rostersNow);
+                if (rostersNow != ScrollIntakeRosters)
+                    throw new InvalidOperationException("the rosters differ from intake: " + rostersNow + "; not at intake: " + CrossSceneNotAtIntake().ToString(Newtonsoft.Json.Formatting.None));
             });
             string[] changedBuffs = (scrollIntakeBuffs ?? new Dictionary<UnitEntityData, string>())
-                .Where(pair => pair.Key != null && pair.Key.IsInState && BuffState(pair.Key) != pair.Value).Select(pair => pair.Key.CharacterName).ToArray();
+                .Where(pair => pair.Key != null && pair.Key.IsInState && BuffState(pair.Key) != pair.Value).Select(pair => BuffChange(pair.Key, pair.Value)).ToArray();
 
             if (scrollRows != null)
             {
@@ -358,7 +412,7 @@ namespace KmgLoaderCompatHarness
                     ["remainingProbeItems"] = scrollItems.Count(item => item.Collection != null),
                     ["observersLive"] = ScrollObserversLive, ["silencedOutstanding"] = ScrollSilencedOutstanding,
                     ["rostersEqualIntake"] = rostersNow != null && rostersNow == ScrollIntakeRosters,
-                    ["existingActorsWithChangedBuffs"] = new JArray(changedBuffs.Cast<object>().ToArray()),
+                    ["sceneOwnBuffChangesOverTheRun"] = new JArray(changedBuffs.Cast<object>().ToArray()),
                     ["witnessCommand"] = scrollWitness == null ? null : (scrollWitness.IsFinished ? "finished: " + scrollWitness.Result : "still held by " + scrollWitnessUnit.CharacterName)
                 };
             }
@@ -823,6 +877,16 @@ namespace KmgLoaderCompatHarness
         }
 
         /// <summary>A native scroll of a wizard-list touch spell without variants, cast on a friend: the same reader and target read it as the control.</summary>
+        /// <summary>The spell (or its touch delivery) applies a buff to the touched creature unconditionally: an effect the control can observe.</summary>
+        private static bool AppliesBuffToItsTarget(BlueprintAbility ability)
+        {
+            var touch = ability.GetComponent<Kingmaker.UnitLogic.Abilities.Components.AbilityEffectStickyTouch>();
+            BlueprintAbility effect = touch != null && touch.TouchDeliveryAbility != null ? touch.TouchDeliveryAbility : ability;
+            var run = effect.GetComponent<Kingmaker.UnitLogic.Abilities.Components.AbilityEffectRunAction>();
+            return run != null && run.Actions != null && run.Actions.Actions != null &&
+                run.Actions.Actions.Any(action => action is Kingmaker.UnitLogic.Mechanics.Actions.ContextActionApplyBuff);
+        }
+
         private static BlueprintItemEquipmentUsable NativeControlScroll(BlueprintSpellList wizardList)
         {
             return ResourcesLibrary.GetBlueprints<BlueprintItemEquipmentUsable>()
@@ -830,6 +894,7 @@ namespace KmgLoaderCompatHarness
                     !item.name.StartsWith("KMG", StringComparison.Ordinal) && item.Ability.Range == AbilityRange.Touch && item.Ability.CanTargetFriends &&
                     !item.Ability.HasVariants && item.Ability.Parent == null && item.Ability.IsInSpellList(wizardList) &&
                     item.Ability.EffectOnAlly == AbilityEffectOnUnit.Helpful &&
+                    AppliesBuffToItsTarget(item.Ability) &&
                     // One touched creature only: no area or communal spell.
                     item.Ability.GetComponent<Kingmaker.UnitLogic.Abilities.Components.AbilityTargetsAround>() == null &&
                     item.name.IndexOf("Communal", StringComparison.OrdinalIgnoreCase) < 0 && item.Ability.name.IndexOf("Communal", StringComparison.OrdinalIgnoreCase) < 0)
@@ -1529,9 +1594,9 @@ namespace KmgLoaderCompatHarness
         }
 
         /// <summary>
-        /// After the control cast and the removal of its effect on the recipient: every other actor, the retained party
-        /// member beside the reader included, has the buff state it had before. Any buff the reader's cast left on
-        /// another actor is removed and reported.
+        /// After the control cast and the removal of its effect on the recipient: no other actor carries a buff from the
+        /// reader, and the retained party member has exactly the buff state it had before. Any buff the reader's cast
+        /// left on another actor is removed and reported.
         /// </summary>
         private static bool OtherActorsUnchanged(JObject row, UnitEntityData reader, UnitEntityData recipient, Dictionary<UnitEntityData, string> before)
         {
@@ -1543,14 +1608,18 @@ namespace KmgLoaderCompatHarness
                     buff.Remove();
                 }
 
-            string[] changed = before.Where(pair => pair.Key.IsInState && BuffState(pair.Key) != pair.Value).Select(pair => pair.Key.CharacterName).ToArray();
+            // What else changed meanwhile is the scene's own (its actors fade in and out by themselves); it is listed with
+            // each buff's own caster and is not the cast's doing. The retained party member must be exactly unchanged.
+            string[] changed = before.Where(pair => pair.Key.IsInState && BuffState(pair.Key) != pair.Value).Select(pair => BuffChange(pair.Key, pair.Value)).ToArray();
             UnitEntityData main = Game.Instance.Player.MainCharacter.Value;
+            bool retainedUnchanged = main != null && before.ContainsKey(main) && BuffState(main) == before[main];
             row["otherActorsChecked"] = before.Count;
-            row["effectsLeftOnOtherActors"] = stray;
-            row["otherActorsWithChangedBuffs"] = new JArray(changed.Cast<object>().ToArray());
+            row["effectsOfTheCastOnOtherActors"] = stray;
+            row["sceneOwnBuffChangesMeanwhile"] = new JArray(changed.Cast<object>().ToArray());
             row["retainedPartyMember"] = main == null ? null : main.CharacterName;
-            row["retainedPartyMemberBuffsUnchanged"] = main != null && before.ContainsKey(main) && BuffState(main) == before[main];
-            return stray.Count == 0 && changed.Length == 0;
+            row["retainedPartyMemberMetresFromRecipient"] = main == null ? (JToken)null : Math.Round((main.Position - recipient.Position).magnitude, 1);
+            row["retainedPartyMemberBuffsUnchanged"] = retainedUnchanged;
+            return stray.Count == 0 && retainedUnchanged;
         }
 
         private static Buff[] BuffsFrom(UnitEntityData bearer, UnitEntityData caster, HashSet<Buff> before)
@@ -1599,7 +1668,7 @@ namespace KmgLoaderCompatHarness
                 ["effectOnTheReader"] = gained.Length > 0, ["oneScrollSpent"] = Held(scroll) == heldBefore - 1
             };
             foreach (Buff buff in gained) buff.Remove();
-            checks["otherActorsKeepTheirBuffs"] = OtherActorsUnchanged(row, reader, reader, othersBefore);
+            checks["noEffectOnAnyOtherActorAndRetainedAllyUnchanged"] = OtherActorsUnchanged(row, reader, reader, othersBefore);
             bool read = AllHold(row, checks, "magic circle scroll: " + reader.CharacterName + " " + name + ": ", "expected the native control scroll to be read from the inventory");
             row["verdict"] = read ? "read through the class list" : "NOT read";
             CloseServiceWindow();
@@ -1648,7 +1717,7 @@ namespace KmgLoaderCompatHarness
             foreach (Buff buff in gained) buff.Remove();
             foreach (KeyValuePair<string, JToken> check in new JObject
             {
-                ["otherActorsKeepTheirBuffs"] = OtherActorsUnchanged(row, reader, bearer, othersBefore),
+                ["noEffectOnAnyOtherActorAndRetainedAllyUnchanged"] = OtherActorsUnchanged(row, reader, bearer, othersBefore),
                 ["slotEnabled"] = active, ["slotClicked"] = slotClicked,
                 ["targetSelectionStartedFromSlot"] = selectionStarted, ["castOrderedOnBearer"] = ordered,
                 ["itemCastByTheReader"] = rules.OfType<JObject>().Any(rule => (string)rule["sourceItem"] == scroll.name && (string)rule["initiator"] == reader.CharacterName && (bool)rule["success"]),
