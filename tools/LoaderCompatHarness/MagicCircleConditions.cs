@@ -33,6 +33,9 @@ namespace KmgLoaderCompatHarness
     /// <item>foreignClassListCircleSpell=&lt;class blueprint name&gt;: a competing spell, "Magic Circle against Evil",
     /// entered at level 3 of that selectable class's own spell list with its spell-list component, as a mod that
     /// publishes its own Magic Circle would ("true" means WizardClass).</item>
+    /// <item>foreignFeatureListCircleSpell: the same competing spell entered at level 3 of a spell list that no class
+    /// book uses and that a feature teaches from (the first feature, by identity, with a native LearnSpellList
+    /// component on such a list: a domain's list).</item>
     /// <item>foreignClassListCircleVariant=&lt;class blueprint name&gt;: a grouped spell "Warding Circles" entered at level
     /// 3 of that class's list, whose variant choices are two abilities named "Magic Circle against Evil/Good"; the
     /// second has no parent link.</item>
@@ -45,11 +48,14 @@ namespace KmgLoaderCompatHarness
         public const string ForeignPrivateListCircleAbility = "foreignPrivateListCircleAbility";
         public const string ForeignClassListCircleSpell = "foreignClassListCircleSpell";
         public const string ForeignClassListCircleVariant = "foreignClassListCircleVariant";
-        public static readonly string[] Known = { ForeignStoryCircleAbilities, ForeignPrivateListCircleAbility, ForeignClassListCircleSpell, ForeignClassListCircleVariant };
+        public const string ForeignFeatureListCircleSpell = "foreignFeatureListCircleSpell";
+        public static readonly string[] Known = { ForeignStoryCircleAbilities, ForeignPrivateListCircleAbility, ForeignClassListCircleSpell, ForeignClassListCircleVariant,
+            ForeignFeatureListCircleSpell };
 
         public const string StorySpellGuid = "bb1260811998ec02b9d6003258c34896";
         public const string StoryPreparedGuid = "7946d5acca7ba466a2492a131a8bd96c";
         private const string ClassListSpellGuid = "5d1c0f3a9b7e4c26a84f1e6d2b90c7a3";
+        private const string FeatureListSpellGuid = "6b0a7c2d9e8f4a1b8c4d9e0f1a2b3c45";
         private const string VariantParentGuid = "8a4be1c07d5f4f0b9c3a2e6d1f7b5a90";
         private const string VariantEvilGuid = "1f6c2d8e4b3a4c7d9e0f5a6b7c8d9e01";
         private const string VariantGoodGuid = "2e7d3c9f5a4b4d8e8f1a6b7c8d9e0f12";
@@ -59,7 +65,8 @@ namespace KmgLoaderCompatHarness
         private const string NativeProtectionFromGood = "2ac7637daeb2aa143a3bae860095b63e";
         private const BindingFlags Any = BindingFlags.Static | BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
 
-        private static bool story, privateList, registered, privateRegistered;
+        private static bool story, privateList, featureList, registered, privateRegistered;
+        private static readonly HashSet<BlueprintSpellList> FeatureTaughtLists = new HashSet<BlueprintSpellList>();
         private static string classListSpell, classListVariant;
         private static LibraryScriptableObject library;
 
@@ -73,7 +80,8 @@ namespace KmgLoaderCompatHarness
             privateList = Enabled(conditions, ForeignPrivateListCircleAbility);
             classListSpell = ClassName(conditions, ForeignClassListCircleSpell);
             classListVariant = ClassName(conditions, ForeignClassListCircleVariant);
-            if (!story && !privateList && classListSpell == null && classListVariant == null) return;
+            featureList = Enabled(conditions, ForeignFeatureListCircleSpell);
+            if (!story && !privateList && !featureList && classListSpell == null && classListVariant == null) return;
             MethodInfo load = typeof(LibraryScriptableObject).GetMethod("LoadDictionary", Any);
             if (load == null) throw new MissingMethodException(typeof(LibraryScriptableObject).FullName, "LoadDictionary");
             harmony.Patch(load, null, new HarmonyMethod(typeof(MagicCircleConditions).GetMethod(nameof(RegisterPostfix), Any)));
@@ -86,6 +94,7 @@ namespace KmgLoaderCompatHarness
                 applied[ForeignPrivateListCircleAbility] = "a spell list named by no class book or feature, holding the Wizard list's level-3 entries and a named ability, registered after the product's publication";
             }
 
+            if (featureList) applied[ForeignFeatureListCircleSpell] = "a spell named Magic Circle against Evil entered at level 3 of a spell list that only a feature teaches from, at library load";
             if (story) applied[ForeignStoryCircleAbilities] = "two abilities named like Magic Circle, on no spell list, registered at library load; the first keeps its donor's listed variant parent";
             if (classListSpell != null) applied[ForeignClassListCircleSpell] = "a spell named Magic Circle against Evil entered at level 3 of the " + classListSpell + " spell list at library load";
             if (classListVariant != null) applied[ForeignClassListCircleVariant] = "a grouped spell whose variants are named like Magic Circle entered at level 3 of the " + classListVariant + " spell list at library load";
@@ -102,6 +111,17 @@ namespace KmgLoaderCompatHarness
             if (!Enabled(conditions, name)) return null;
             string value = conditions[name].Trim();
             return string.Equals(value, "true", StringComparison.OrdinalIgnoreCase) ? "WizardClass" : value;
+        }
+
+        private static IEnumerable<BlueprintSpellList> ClassBookLists()
+        {
+            foreach (BlueprintCharacterClass characterClass in library.Root.Progression.CharacterClasses)
+            {
+                if (characterClass == null) continue;
+                if (characterClass.Spellbook != null && characterClass.Spellbook.SpellList != null) yield return characterClass.Spellbook.SpellList;
+                foreach (BlueprintArchetype archetype in characterClass.Archetypes ?? new BlueprintArchetype[0])
+                    if (archetype != null && archetype.ReplaceSpellbook != null && archetype.ReplaceSpellbook.SpellList != null) yield return archetype.ReplaceSpellbook.SpellList;
+            }
         }
 
         private static BlueprintSpellList ClassList(string className)
@@ -140,6 +160,22 @@ namespace KmgLoaderCompatHarness
                 spell.Parent = null;
                 Enter(list, spell);
                 Notes[ClassListSpellGuid] = "entered at level 3 of " + list.name + " (" + classListSpell + ")";
+            }
+
+            if (featureList)
+            {
+                var classBooks = new HashSet<BlueprintSpellList>(ClassBookLists());
+                var pick = __instance.BlueprintsByAssetId.Values.OfType<BlueprintFeatureBase>().Where(feature => feature != null && feature.ComponentsArray != null)
+                    .OrderBy(feature => feature.AssetGuid, StringComparer.Ordinal)
+                    .SelectMany(feature => feature.ComponentsArray.OfType<Kingmaker.UnitLogic.FactLogic.LearnSpellList>().Select(component => new { feature, component.SpellList }))
+                    .FirstOrDefault(row => row.SpellList != null && !classBooks.Contains(row.SpellList) && row.SpellList.SpellsByLevel != null &&
+                        row.SpellList.SpellsByLevel.Count(level => level != null && level.SpellLevel == 3 && level.Spells != null) == 1);
+                if (pick == null) throw new InvalidOperationException("no feature teaches from a spell list outside the class books");
+                BlueprintAbility spell = Clone(fromEvil, FeatureListSpellGuid, "KmgLoaderCompat_ForeignDomainMagicCircleAgainstEvil", "Magic Circle against Evil");
+                spell.Parent = null;
+                Enter(pick.SpellList, spell);
+                FeatureTaughtLists.Add(pick.SpellList);
+                Notes[FeatureListSpellGuid] = "entered at level 3 of " + pick.SpellList.name + ", which no class book uses and the feature " + pick.feature.name + " teaches from (LearnSpellList)";
             }
 
             if (classListVariant != null)
@@ -220,14 +256,7 @@ namespace KmgLoaderCompatHarness
             var rows = new JArray();
             if (library == null) return rows;
             BlueprintSpellList[] lists = library.BlueprintsByAssetId.Values.OfType<BlueprintSpellList>().ToArray();
-            var classBooks = new HashSet<BlueprintSpellList>();
-            foreach (BlueprintCharacterClass characterClass in library.Root.Progression.CharacterClasses)
-            {
-                if (characterClass == null) continue;
-                if (characterClass.Spellbook != null && characterClass.Spellbook.SpellList != null) classBooks.Add(characterClass.Spellbook.SpellList);
-                foreach (BlueprintArchetype archetype in characterClass.Archetypes ?? new BlueprintArchetype[0])
-                    if (archetype != null && archetype.ReplaceSpellbook != null && archetype.ReplaceSpellbook.SpellList != null) classBooks.Add(archetype.ReplaceSpellbook.SpellList);
-            }
+            var classBooks = new HashSet<BlueprintSpellList>(ClassBookLists());
 
             foreach (BlueprintAbility ability in Registered)
             {
@@ -245,7 +274,9 @@ namespace KmgLoaderCompatHarness
                     ["spellListsHoldingItsParent"] = parent == null ? 0 : lists.Count(list => list.SpellsByLevel != null &&
                         list.SpellsByLevel.Any(level => level != null && level.Spells != null && level.Spells.Contains(parent))),
                     ["spellListsOfferingIt"] = new JArray(offering.Select(list => (object)list.name).ToArray()),
-                    ["offeredToPlayers"] = offering.Any(list => classBooks.Contains(list))
+                    ["offeredByAClassBook"] = offering.Any(list => classBooks.Contains(list)),
+                    ["offeredByAFeatureTaughtList"] = offering.Any(list => FeatureTaughtLists.Contains(list)),
+                    ["offeredToPlayers"] = offering.Any(list => classBooks.Contains(list) || FeatureTaughtLists.Contains(list))
                 });
             }
 
