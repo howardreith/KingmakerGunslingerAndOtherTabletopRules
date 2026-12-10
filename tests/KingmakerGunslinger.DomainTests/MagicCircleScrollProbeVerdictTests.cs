@@ -28,10 +28,57 @@ namespace KingmakerGunslinger.DomainTests
 
         internal static void SecondCopyNeedsAnOpenedMenu()
         {
-            Assertions.True(ScrollProbeVerdicts.AllHold(ScrollProbeVerdicts.NoSecondCopy(true, true, false)), "An opened second menu without a copy button passes.");
-            Assertions.True(!ScrollProbeVerdicts.AllHold(ScrollProbeVerdicts.NoSecondCopy(true, false, false)), "A second menu that did not open does not pass.");
-            Assertions.True(!ScrollProbeVerdicts.AllHold(ScrollProbeVerdicts.NoSecondCopy(true, true, true)), "An offered second copy does not pass.");
-            Assertions.True(!ScrollProbeVerdicts.AllHold(ScrollProbeVerdicts.NoSecondCopy(false, true, false)), "A missing second slot does not pass.");
+            Assertions.True(ScrollProbeVerdicts.AllHold(ScrollProbeVerdicts.NoSecondCopy(true, true, true, true, false)),
+                "The second scroll's own opened menu without a copy button passes.");
+            Assertions.True(!ScrollProbeVerdicts.AllHold(ScrollProbeVerdicts.NoSecondCopy(true, true, false, true, false)), "A second menu that did not open does not pass.");
+            Assertions.True(!ScrollProbeVerdicts.AllHold(ScrollProbeVerdicts.NoSecondCopy(true, true, true, true, true)), "An offered second copy does not pass.");
+            Assertions.True(!ScrollProbeVerdicts.AllHold(ScrollProbeVerdicts.NoSecondCopy(false, true, true, true, false)),
+                "A second slot that was not found again after the first copy does not pass.");
+            Assertions.True(!ScrollProbeVerdicts.AllHold(ScrollProbeVerdicts.NoSecondCopy(true, false, true, true, false)) &&
+                !ScrollProbeVerdicts.AllHold(ScrollProbeVerdicts.NoSecondCopy(true, true, true, false, false)),
+                "A widget bound to another item when it is clicked, or rebound before its menu is read, does not pass even though its menu shows no copy.");
+        }
+
+        internal static void CommandWitnessPreservesTheQueue()
+        {
+            string[] active = { "-", "c1:UnitAttack", "-", "-" }, queue = { "c2:UnitUseAbility" }, none = new string[0];
+            Assertions.True(ScrollProbeVerdicts.AllHold(ScrollProbeVerdicts.CommandsPreserved(active, queue, active, new[] { "c2:UnitUseAbility", "w1:UnitMoveTo" }, new[] { "w1:UnitMoveTo" })),
+                "An appended queue entry behind the existing queued action, with the active slots untouched, passes (the movement slot is free).");
+            Assertions.True(!ScrollProbeVerdicts.AllHold(ScrollProbeVerdicts.CommandsPreserved(active, queue, new[] { "-", "c1:UnitAttack", "-", "w1:UnitMoveTo" }, none, new[] { "w1:UnitMoveTo" })),
+                "A witness that ran at once in the free movement slot and cleared the existing queue fails.");
+            Assertions.True(!ScrollProbeVerdicts.AllHold(ScrollProbeVerdicts.CommandsPreserved(active, queue, active, new[] { "w1:UnitMoveTo" }, new[] { "w1:UnitMoveTo" })),
+                "A lost queued action fails.");
+            Assertions.True(!ScrollProbeVerdicts.AllHold(ScrollProbeVerdicts.CommandsPreserved(active, queue, active, new[] { "w1:UnitMoveTo", "c2:UnitUseAbility" }, new[] { "w1:UnitMoveTo" })),
+                "A changed queue order fails.");
+            Assertions.True(!ScrollProbeVerdicts.AllHold(ScrollProbeVerdicts.CommandsPreserved(active, queue, new[] { "-", "-", "-", "-" }, queue, none)),
+                "An interrupted active command fails.");
+            Assertions.True(ScrollProbeVerdicts.AllHold(ScrollProbeVerdicts.CommandsPreserved(active, queue, active, queue, none)), "Unchanged commands pass.");
+        }
+
+        internal static void ControlBuffComparisonIsByInstance()
+        {
+            string[] probe = { "reader" }, control = { "bp-control" };
+            var original = new ScrollProbeVerdicts.BuffObservation("i1", "bp-control", "ally-caster", 9000);
+            var other = new ScrollProbeVerdicts.BuffObservation("i2", "bp-other", "ally-caster", 5000);
+            ScrollProbeVerdicts.BuffChangeReport same = ScrollProbeVerdicts.BuffChanges(new[] { original, other }, new[] { other, original }, probe, control);
+            Assertions.True(same.Unchanged && same.Unrestorable.Count == 0, "The same instances with the same casters and expiries are unchanged, in any order.");
+            ScrollProbeVerdicts.BuffChangeReport replaced = ScrollProbeVerdicts.BuffChanges(new[] { original, other },
+                new[] { other, new ScrollProbeVerdicts.BuffObservation("i3", "bp-control", "reader", 9000) }, probe, control);
+            Assertions.True(replaced.Attributable.Count == 2 && replaced.Unrestorable.Count == 1,
+                "A reader-owned instance of the same blueprint in place of the original is the probe's change, and the original cannot be restored.");
+            ScrollProbeVerdicts.BuffChangeReport replacedUnknown = ScrollProbeVerdicts.BuffChanges(new[] { original }, new[] { new ScrollProbeVerdicts.BuffObservation("i3", "bp-control", "reader", 9000) },
+                probe, new string[0]);
+            Assertions.True(replacedUnknown.Unrestorable.Count == 1, "The replacement is recognised from the probe caster's new instance even when the blueprint was not announced.");
+            ScrollProbeVerdicts.BuffChangeReport extended = ScrollProbeVerdicts.BuffChanges(new[] { original, other },
+                new[] { new ScrollProbeVerdicts.BuffObservation("i1", "bp-control", "ally-caster", 12000), other }, probe, control);
+            Assertions.True(extended.Attributable.Count == 1 && extended.Unrestorable.Count == 1, "An extension of the original's deadline in place is the probe's change and cannot be restored.");
+            ScrollProbeVerdicts.BuffChangeReport gained = ScrollProbeVerdicts.BuffChanges(new[] { other },
+                new[] { other, new ScrollProbeVerdicts.BuffObservation("i4", "bp-control", "reader", 7000) }, probe, control);
+            Assertions.True(gained.Attributable.Count == 1 && gained.Unrestorable.Count == 0 && !gained.Unchanged, "A new buff from the reader is the probe's and removable.");
+            ScrollProbeVerdicts.BuffChangeReport scene = ScrollProbeVerdicts.BuffChanges(new[] { other },
+                new[] { other, new ScrollProbeVerdicts.BuffObservation("i5", "bp-fade", "self", 100) }, probe, control);
+            Assertions.True(scene.Attributable.Count == 0 && scene.SceneOwn.Count == 1 && !scene.Unchanged,
+                "Another caster's new buff is the scene's own, yet the actor is not unchanged.");
         }
 
         internal static void BeltGroupOpensOnlyThroughAReachableHeader()
