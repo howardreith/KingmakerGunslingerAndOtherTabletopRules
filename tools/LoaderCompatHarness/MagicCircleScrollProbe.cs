@@ -428,7 +428,12 @@ namespace KmgLoaderCompatHarness
                 beforeCleanup = JudgedAtRelease().Where(unit => unit != null && unit.IsInState).ToDictionary(unit => unit, BuffState);
             });
             attempt("context menu", CloseStashMenu);
-            attempt("inventory window", CloseServiceWindow);
+            attempt("inventory window", () =>
+            {
+                CloseServiceWindow();
+                var tabs = Game.Instance.UI.ServiceWindow == null ? null : Game.Instance.UI.ServiceWindow.WindowTabs;
+                if (tabs != null && tabs.IsShow) throw new InvalidOperationException("the service window is still shown after it was told to close");
+            });
             // The pointer controller of the default and pause modes, addressed directly: while the inventory is open
             // the game is in its full-screen mode, where Game.ClickEventsController is null (a script interrupted
             // between a Use click and its cast's check is released in that state).
@@ -643,6 +648,15 @@ namespace KmgLoaderCompatHarness
             Game game = Game.Instance;
             var row = new JObject();
             Record["magicCircleScrollResidue"] = row;
+            // A service window the release told to close hides its inventory page when its closing animation ends, some
+            // frames later. The page is read after that; one still shown five seconds on is residue.
+            float began = Time.realtimeSinceStartup;
+            yield return Until("the closing animation of a window the release closed", () =>
+            {
+                InventoryWindow closing = UnityEngine.Object.FindObjectOfType<InventoryWindow>();
+                return closing == null || !closing.IsShow || Time.realtimeSinceStartup > began + 5f;
+            }, 10);
+            row["secondsWaitedForAClosingWindow"] = Math.Round(Time.realtimeSinceStartup - began, 2);
             string[] party = game.Player.Party.Select(u => u.CharacterName).ToArray();
             // Probe characters anywhere: in the loaded scene or in the cross-scene state, in game or not.
             string[] probeUnits = game.State.Units.Concat(game.Player.CrossSceneState.AllEntityData.OfType<UnitEntityData>())
