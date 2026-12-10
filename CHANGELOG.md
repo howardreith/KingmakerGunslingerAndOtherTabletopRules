@@ -1,3 +1,9 @@
+## 0.0.207 - Magic Circle scrolls beside Kingmaker Waking Rune
+
+- With Kingmaker Waking Rune installed, this mod's Magic Circle against Alignment was switched off at startup: its scrolls read "Can't be used by this character", belt slots were disabled, the prepared spell could not be cast and Use Magic Device was refused before any roll. Two of Waking Rune's boss-encounter abilities are named like Magic Circle and were counted as a competing spell.
+- The startup check now passes over exactly those two abilities, recognised by identity and blueprint name together. Any other mod's ability named like Magic Circle still switches this mod's Magic Circle off, as before.
+- No save change is needed, and scrolls, class lists and Use Magic Device rules are untouched. All 7,957 released blueprint identities are preserved and none is added. See [release notes](docs/RELEASE-NOTES-0.0.207.md).
+
 ## 0.0.206 - Pistolero playtest repairs
 
 - Firing a firearm needs the grit class feature (a Gunslinger level). Without it, a firearm-only attack is refused before any cost on every input route, while a sword or natural attack beside a pistol is still made and the pistol shots are left out.

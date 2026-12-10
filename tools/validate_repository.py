@@ -184,6 +184,7 @@ VALIDATORS = {
     "0.0.204": "validate_tabletop_closeout_release204.py",
     "0.0.205": "validate_dual_pistols_release205.py",
     "0.0.206": "validate_pistolero_repairs_release206.py",
+    "0.0.207": "validate_magic_circle_scroll_release207.py",
 }
 
 
