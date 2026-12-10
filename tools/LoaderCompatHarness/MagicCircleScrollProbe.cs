@@ -427,9 +427,12 @@ namespace KmgLoaderCompatHarness
                 // scene after intake is known only from the latter.
                 beforeCleanup = JudgedAtRelease().Where(unit => unit != null && unit.IsInState).ToDictionary(unit => unit, BuffState);
             });
-            attempt("pointer mode", () => Game.Instance.ClickEventsController.ClearPointerMode());
             attempt("context menu", CloseStashMenu);
             attempt("inventory window", CloseServiceWindow);
+            // The pointer controller of the default and pause modes, addressed directly: while the inventory is open
+            // the game is in its full-screen mode, where Game.ClickEventsController is null (a script interrupted
+            // between a Use click and its cast's check is released in that state).
+            attempt("pointer mode", () => Game.Instance.DefaultPointerController.ClearPointerMode());
             attempt("quick-items group", () =>
             {
                 if (scrollOpenedGroup != null && scrollOpenedGroup.ToggleState) scrollOpenedGroup.OnClick();
