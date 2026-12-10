@@ -118,12 +118,13 @@ Launch conditions stand in for other mods (`MagicCircleConditions.cs`; not Wakin
 
 ### After: product commit `3dc645d58` (candidate `mc-fix2`, package `677b3787…f03b`, DLL `3ff7342c…f0d5`)
 
-Product and test sources are unchanged between `3dc645d58` and the branch head. All sessions ran the probe of that
-commit.
+Product, test and harness sources are unchanged between `3dc645d58` and the branch head. All sessions ran the probe
+of that commit.
 
 | Session | Result |
 | --- | --- |
 | `20261210T014514Z-…-magic-circle-scroll-named-story-abilities` | PASS under the conditions that fail above (story abilities and private list), all reader cases. Log: `foreign-named.not-competing` with the three identities, no `duplicate.final-live`. The copy's parent, Protection from Alignment, is held by 11 spell lists and does not expose it. |
+| `20261210T021854Z-…-magic-circle-scroll-named-story-abilities-owner-stack` | PASS: the same conditions with the owner's twelve shared mods (Call of the Wild among them), all reader cases and the required Oracle; `foreign-named.not-competing`, no `duplicate.final-live`. The nearest available stand-in for the affected installation. |
 | `20261210T014830Z-…-magic-circle-scroll` | PASS, all reader cases; the Oracle is not required and not loaded. |
 | `20261210T015126Z-…-magic-circle-scroll-cotw` | PASS, all reader cases; the Oracle is required and reads Evil (inventory) and Chaos (belt). |
 | `20261210T020514Z-…-magic-circle-scroll-owner-stack` | PASS with the owner's twelve shared mods, Oracle required. |
