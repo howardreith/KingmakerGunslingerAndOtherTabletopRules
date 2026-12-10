@@ -1,3 +1,9 @@
+## 0.0.208 - Moonlit Fork on the Hodag Lair body
+
+- In the Hodag Lair, the Moonlit Fork now lies on the slain adventurer's body instead of in the separate pile holding the greatclub beside the body's hand.
+- Saves that already visited the lair keep the Fork where it was: still in the greatclub pile, or already taken. No second Fork appears and none is deleted. A lair first visited under this version has the Fork on the body only.
+- All 7,957 released blueprint identities are preserved and none is added. See [release notes](docs/RELEASE-NOTES-0.0.208.md).
+
 ## 0.0.207 - Magic Circle scrolls beside Kingmaker Waking Rune
 
 - With Kingmaker Waking Rune installed, this mod's Magic Circle against Alignment was switched off at startup: its scrolls read "Can't be used by this character", belt slots were disabled, the prepared spell could not be cast and Use Magic Device was refused before any roll. Two of Waking Rune's boss-encounter abilities are named like Magic Circle and were counted as a competing spell.
