@@ -158,6 +158,11 @@ namespace KmgLoaderCompatHarness
         private Dictionary<UnitEntityData, List<ScrollProbeVerdicts.BuffObservation>> scrollPendingControl;
         /// <summary>Set for the pending-control interruption check: the control route records into it and waits once its cast is dispatched.</summary>
         private JObject scrollHoldAtPendingControl;
+        /// <summary>
+        /// The ally the pending-control check adds to the scene after intake. From the moment it is spawned it is owned
+        /// by the scroll script's release alone (LateAllyLeaves) and is never entered in the generic list of spawned units.
+        /// </summary>
+        private UnitEntityData scrollLateAlly;
         private readonly Dictionary<object, string> scrollIdentities = new Dictionary<object, string>(new ByReference());
 
         private sealed class ByReference : IEqualityComparer<object>
@@ -604,6 +609,10 @@ namespace KmgLoaderCompatHarness
                 if (unrestorable.Count != 0) throw new InvalidOperationException("the probe's casts changed existing actors' effects: " + string.Join("; ", unrestorable.Distinct().ToArray()));
             });
 
+            // The late ally of the pending-control check has served as a surviving actor for the comparison above. It
+            // now leaves through its one teardown path and must be gone by identity.
+            JObject lateAllyRow = null;
+            attempt("late ally", () => lateAllyRow = LateAllyLeaves(firstSeenBeforeTheControl));
             string rostersNow = null;
             attempt("party, remote, former and cross-scene rosters", () =>
             {
@@ -624,6 +633,7 @@ namespace KmgLoaderCompatHarness
                 ["controlCastPendingAtRelease"] = scrollPendingControl != null,
                 ["survivingActorsFirstSeenInThePendingControlSnapshot"] = firstSeenBeforeTheControl,
                 ["probeEffectsOnSurvivingActorsBeforeCleanup"] = probeEffectsBeforeCleanup,
+                ["lateAlly"] = lateAllyRow,
                 ["witnessCommands"] = witnessStates,
                 ["companionDisposal"] = scrollParty.Count + " through Player.DismissCompanion and the engine's destruction pass; " +
                     scrollParty.Count(member => spawned.Contains(member)) + " also in the generic unit disposal"
@@ -638,6 +648,59 @@ namespace KmgLoaderCompatHarness
             scrollParty.Clear();
             scrollItems.Clear();
             if (faults.Count != 0) throw new InvalidOperationException(string.Join("; ", faults.ToArray()));
+        }
+
+        /// <summary>Where an entity with this identity is still registered: the game's unit registry, the area's scene entities, the cross-scene state, the creation queue.</summary>
+        private static List<string> LateAllyRegistrations(string id)
+        {
+            Game game = Game.Instance;
+            var where = new List<string>();
+            if (game.State.Units.Any(unit => unit != null && unit.UniqueId == id)) where.Add("the game's unit registry");
+            if (game.State.LoadedAreaState != null && new[] { game.State.LoadedAreaState.MainState }.Concat(game.State.LoadedAreaState.GetAdditionalSceneStates())
+                .Any(scene => scene != null && scene.AllEntityData.Any(entity => entity.UniqueId == id)))
+                where.Add("the area's scene entities");
+            if (game.Player.CrossSceneState.AllEntityData.Any(entity => entity.UniqueId == id)) where.Add("the cross-scene state");
+            var queue = CreationQueueField == null ? null : CreationQueueField.GetValue(game.EntityCreator) as System.Collections.IList;
+            if (queue != null)
+                foreach (object entry in queue)
+                {
+                    FieldInfo entity = entry == null ? null : entry.GetType().GetField("Entity", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
+                    var queued = entity == null ? null : entity.GetValue(entry) as Kingmaker.EntitySystem.EntityDataBase;
+                    if (queued != null && queued.UniqueId == id) where.Add("the entity-creation queue");
+                }
+
+            return where;
+        }
+
+        /// <summary>
+        /// The late ally's one teardown. An ally the engine has added to the scene is destroyed and the engine's
+        /// destruction pass removes it from its scene and from the unit registry; one still waiting in the creation
+        /// queue is taken out of the queue and disposed (RemoveWitness has both paths). A unit that is only disposed
+        /// stays registered without a view, and the engine's select-all then fails on it. Afterwards the ally's
+        /// identity must be registered nowhere.
+        /// </summary>
+        private JObject LateAllyLeaves(JArray judgedOnlyAgainstThePendingSnapshot)
+        {
+            if (scrollLateAlly == null) return null;
+            UnitEntityData late = scrollLateAlly;
+            string id = late.UniqueId, name = late.IsInState ? late.CharacterName : "Scroll Late Ally";
+            bool inScene = late.IsInState;
+            List<string> before = LateAllyRegistrations(id);
+            if (spawned.Contains(late)) throw new InvalidOperationException("the late ally is also in the probe's generic unit disposal");
+            RemoveWitness(late);
+            scrollLateAlly = null;
+            List<string> after = LateAllyRegistrations(id);
+            var row = new JObject
+            {
+                ["id"] = id, ["name"] = name, ["inSceneWhenReleaseBegan"] = inScene,
+                ["judgedBeforeRemoval"] = judgedOnlyAgainstThePendingSnapshot.Any(judged => (string)judged == name),
+                ["registeredBeforeRemoval"] = new JArray(before.Cast<object>().ToArray()),
+                ["removedThrough"] = inScene ? "UnitEntityData.Destroy and the engine's destruction pass" : "the creation queue, then Dispose",
+                ["registeredAfterRemoval"] = new JArray(after.Cast<object>().ToArray()),
+                ["alsoInGenericUnitDisposal"] = false
+            };
+            if (after.Count != 0) throw new InvalidOperationException("the late ally " + id + " is still registered in " + string.Join(", ", after.ToArray()));
+            return row;
         }
 
         /// <summary>
@@ -671,6 +734,18 @@ namespace KmgLoaderCompatHarness
             row["silencedOutstanding"] = ScrollSilencedOutstanding;
             row["party"] = new JArray(party.Cast<object>().ToArray());
             row["probeUnitsRegistered"] = new JArray(probeUnits.Cast<object>().ToArray());
+            // The engine's select-all walks every directly controllable unit of the registry and reads its view; a unit
+            // left registered without a view makes it throw (the party's companion-removed callbacks call it one frame
+            // after a dismissal). Both are read here, after those callbacks have run.
+            string[] withoutView = game.State.Units.Where(u => u != null && u.IsDirectlyControllable && u.View == null).Select(u => u.UniqueId).ToArray();
+            row["controllableUnitsRegisteredWithoutAView"] = new JArray(withoutView.Cast<object>().ToArray());
+            string selectAll = "completed";
+            try { game.UI.SelectionManager.SelectAll(); }
+            catch (Exception exception) { selectAll = exception.GetType().Name + ": " + exception.Message; }
+            row["partySelectAllAfterCleanup"] = selectAll;
+            row["selectedAfterSelectAll"] = new JArray(game.UI.SelectionManager.SelectedUnits.Select(u => (object)u.CharacterName).ToArray());
+            if (withoutView.Length != 0) findings.Add("magic circle scroll residue: " + withoutView.Length + " controllable unit(s) are registered without a view");
+            if (selectAll != "completed") findings.Add("magic circle scroll residue: the party's select-all fails after cleanup: " + selectAll);
             row["rosters"] = Rosters();
             row["rostersEqualIntake"] = rosters == ScrollIntakeRosters;
             if (rosters != ScrollIntakeRosters) findings.Add("magic circle scroll residue: the party, remote, former or cross-scene rosters differ from the interrupted script's intake");
@@ -705,6 +780,11 @@ namespace KmgLoaderCompatHarness
                     ["releaseRanWithTheControlPending"] = release != null && yes(release["controlCastPendingAtRelease"]),
                     ["releaseJudgedTheLateAlly"] = release != null && late != null &&
                         (release["survivingActorsFirstSeenInThePendingControlSnapshot"] as JArray ?? new JArray()).Any(name => (string)name == (string)late["name"]),
+                    // The same identity: in the area for the comparison, judged, then removed by release and registered nowhere now.
+                    ["lateAllyRemovedByReleaseAfterItWasJudged"] = release != null && late != null && release["lateAlly"] is JObject &&
+                        (string)release["lateAlly"]["id"] == (string)late["id"] && yes(late["inTheAreasEntities"]) && yes(release["lateAlly"]["judgedBeforeRemoval"]) &&
+                        count(release["lateAlly"]["registeredBeforeRemoval"]) > 0 && count(release["lateAlly"]["registeredAfterRemoval"]) == 0,
+                    ["lateAllyRegisteredNowhereNow"] = late != null && LateAllyRegistrations((string)late["id"]).Count == 0,
                     ["releaseSawTheEarlierProbeEffectsBeforeCleanup"] = release != null && count(release["probeEffectsOnSurvivingActorsBeforeCleanup"]) >= 2,
                     ["releaseReportedNoFault"] = release != null && count(release["faults"]) == 0,
                     ["rostersEqualIntakeAtRelease"] = release != null && yes(release["rostersEqualIntake"])
@@ -985,9 +1065,22 @@ namespace KmgLoaderCompatHarness
                 yield break;
             }
 
-            // The late ally: a friendly actor of the generic kind, spawned after intake. It is not one of the probe's
-            // party members, so it survives the scroll script's release (the probe's generic release disposes it later).
-            UnitEntityData late = SpawnFriendly("ScrollLateAlly", Near(-2.0f, -2.0f));
+            // The late ally: a copy of the default player character spawned into the area after intake. It is not one
+            // of the probe's party members, so it is still in the scene when release compares buffs. Release is its
+            // only cleanup owner, from this assignment on, whether the engine has added it to the scene yet or not.
+            BlueprintUnit lateBlueprint = UnityEngine.Object.Instantiate(Game.Instance.BlueprintRoot.DefaultPlayerCharacter);
+            lateBlueprint.name = "KmgLoaderCompat_ScrollLateAlly_" + (++unitIndex);
+            lateBlueprint.IsCheater = false;
+            clones.Add(lateBlueprint);
+            UnitEntityData late = Game.Instance.EntityCreator.SpawnUnit(lateBlueprint, Near(-2.0f, -2.0f), Quaternion.identity, Game.Instance.State.LoadedAreaState.MainState);
+            scrollLateAlly = late;
+            if (late == null)
+            {
+                findings.Add("magic circle scroll: the game did not spawn the late ally; the pending-control hold was not set up");
+                yield break;
+            }
+
+            late.Descriptor.CustomName = "Scroll Late Ally";
             yield return Until("the late ally in the scene", () => late.IsInState, 20);
             if (!late.IsInState)
             {
@@ -1005,7 +1098,9 @@ namespace KmgLoaderCompatHarness
             Func<UnitEntityData, Buff, bool> carries = (unit, buff) => buff != null && unit.Buffs.Enumerable.Any(candidate => ReferenceEquals(candidate, buff));
             held["lateAlly"] = new JObject
             {
-                ["name"] = late.CharacterName, ["inScene"] = late.IsInState, ["inTheRunsIntake"] = atIntake,
+                ["name"] = late.CharacterName, ["id"] = late.UniqueId, ["inScene"] = late.IsInState, ["inTheRunsIntake"] = atIntake,
+                ["registeredIn"] = new JArray(LateAllyRegistrations(late.UniqueId).Cast<object>().ToArray()),
+                ["inTheAreasEntities"] = LateAllyRegistrations(late.UniqueId).Contains("the area's scene entities"),
                 ["ownEffect"] = own == null ? null : own.Blueprint.name + " (caster: itself) until " + own.EndTime.Ticks,
                 ["carriesOwnEffect"] = carries(late, own), ["carriesEarlierProbeEffect"] = carries(late, earlierOnLate)
             };
