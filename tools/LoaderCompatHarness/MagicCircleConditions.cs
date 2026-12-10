@@ -68,7 +68,7 @@ namespace KmgLoaderCompatHarness
         private const string VariantParentGuid = "8a4be1c07d5f4f0b9c3a2e6d1f7b5a90";
         private const string VariantEvilGuid = "1f6c2d8e4b3a4c7d9e0f5a6b7c8d9e01";
         private const string VariantGoodGuid = "2e7d3c9f5a4b4d8e8f1a6b7c8d9e0f12";
-        private const string PrivateListGuid = "3d8e4f0a6b5c4e9f9a2b7c8d9e0f1a23";
+        internal const string PrivateListGuid = "3d8e4f0a6b5c4e9f9a2b7c8d9e0f1a23";
         private const string PrivateAbilityGuid = "4c9f5a1b7c6d4f0a8b3c8d9e0f1a2b34";
         private const string NativeProtectionFromEvil = "eee384c813b6d74498d1b9cc720d61f4";
         private const string NativeProtectionFromGood = "2ac7637daeb2aa143a3bae860095b63e";

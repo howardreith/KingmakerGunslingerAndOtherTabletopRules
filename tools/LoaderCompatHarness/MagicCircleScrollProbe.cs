@@ -679,8 +679,12 @@ namespace KmgLoaderCompatHarness
         private JObject GuardedByCompetingSpell(bool publicationLive, BlueprintSpellList wizardList, ScrollCircle circle)
         {
             var families = (BlueprintAbility[])ProductStatic("KingmakerGunslinger.Blueprints.MagicCircleBlueprints", "Families");
-            int listsHoldingOurs = ResourcesLibrary.GetBlueprints<BlueprintSpellList>().Count(list => list.SpellsByLevel != null &&
-                list.SpellsByLevel.Any(level => level != null && level.Spells != null && level.Spells.Any(spell => families.Any(f => ReferenceEquals(f, spell)))));
+            // The other mod's own private list is a copy it made of the Wizard list's entries; the product published
+            // nothing to it and does not own it, so it is counted apart from the lists the product must have left.
+            BlueprintSpellList[] holding = ResourcesLibrary.GetBlueprints<BlueprintSpellList>().Where(list => list.SpellsByLevel != null &&
+                list.SpellsByLevel.Any(level => level != null && level.Spells != null && level.Spells.Any(spell => families.Any(f => ReferenceEquals(f, spell))))).ToArray();
+            int otherModsOwnCopies = holding.Count(list => list.AssetGuid == MagicCircleConditions.PrivateListGuid);
+            int listsHoldingOurs = holding.Length - otherModsOwnCopies;
             JArray registered = MagicCircleConditions.Describe();
             bool competitorOffered = registered.OfType<JObject>().Any(row => (bool?)row["identifiedEncounterAbility"] == false);
             bool scrollOnList = circle.Scroll.Ability.IsInSpellList(wizardList);
@@ -691,6 +695,7 @@ namespace KmgLoaderCompatHarness
             return new JObject
             {
                 ["publicationLive"] = publicationLive, ["spellListsCarryingOurGroupedSpell"] = listsHoldingOurs,
+                ["otherModsOwnListCopiesCarryingIt"] = otherModsOwnCopies,
                 ["namedAbilityOtherThanTheIdentifiedEncounterContent"] = competitorOffered, ["scrollSpellCountsAsOnWizardList"] = scrollOnList,
                 ["foreignNamedAbilities"] = registered
             };
