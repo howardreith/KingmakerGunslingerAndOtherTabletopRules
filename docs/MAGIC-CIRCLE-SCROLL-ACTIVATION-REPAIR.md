@@ -45,26 +45,22 @@ v0.0.205 and v0.0.206.
 
 ## The change
 
-A named ability of another mod is now a duplicate only when a player character can learn it: a spell list that players
-use offers it, as an entry or as a variant that an entry exposes (`MagicCircleForeignContent.Competing`, engine-free).
-`MagicCircleFinalLiveReconciler.PlayerSpellLists` gathers those lists from the final library: the spellbook lists of
-the selectable classes (`ProgressionRoot.CharacterClasses`) and of their archetypes' replacement books, and every spell
-list or spellbook that a feature blueprint or one of its components names (domains, specialist and replacement books,
-spell selections, other mods' feature components).
+The released guard stays as it is: any other mod's ability named like Magic Circle withdraws this mod's Magic Circle.
+`MagicCircleFinalLiveReconciler` now passes over exactly two abilities, listed in `MagicCircleForeignContent`: the two
+Waking Rune encounter abilities above, matched by identity and blueprint name together. With them present the mod logs
+`[magic-circle][known-encounter-content.ignored]` once and Magic Circle stays published.
 
-Three things are deliberately not evidence:
+Two broader rules were tried during review and dropped. Deciding from spell lists, features or parent links whether a
+player can learn an arbitrary named ability misclassified cases in both directions (a copied spell keeps its donor's
+listed parent; a feature can grant a spell directly without any list; an encounter's feature can name a private list),
+and the boss's spell is itself named by one blueprint, her AI cast action, so "nothing refers to it" does not describe
+it either. No such inference is kept: a spell on any list, a choice of a grouped spell, a spell a feature grants
+directly and an ability on an encounter's private list all keep the released outcome.
 
-- the name alone (the reported case);
-- the ability's own variant-parent link: a copy of a native spell keeps its donor's parent, and that parent, which the
-  class lists do offer, does not expose the copy;
-- spell-list components on the ability, which a copy inherits without being entered on any list.
+Consequence: if Waking Rune renames either blueprint, changes its identity or adds another ability named like Magic
+Circle, or another mod has similar encounter content, the guard withdraws Magic Circle again until this list is
+extended. Whether the guard should recognize non-player content in general is left as an owner decision.
 
-Whether a list also carries this mod's spells is not consulted. A list that no class book and no feature names, such as
-an encounter's private list, does not count. A player spell on any list players use counts, with or without ours
-beside it, as in the released guard.
-
-Named abilities that no such list offers are logged once as `[magic-circle][foreign-named.not-competing]` and do not
-affect Magic Circle. A competing player spell still produces `duplicate.final-live` and the same withdrawal as before.
 Scroll blueprints, identities, vendor stock, scribing, list publication, the `IsInSpellList` postfix, the caster check
 and module gating are untouched. [MAGIC-CIRCLE-SPELLS.md](MAGIC-CIRCLE-SPELLS.md) states the rule and now describes
 grouped learning, scroll reading and scribing.
@@ -84,55 +80,77 @@ a cheater and nobody is handed an alignment child.
   (`ContextMenuData.OnPointerUp`). The buttons of the menu that opens are read as the menu built them, and Use (or Copy
   to Spellbook) receives a pointer click only when the menu shows that button enabled; otherwise nothing is clicked.
   The tooltip sentence is `UIUtilityTexts.GetCanDoText` for that character.
-- **Belt.** The reader is selected with the selection event, the scroll goes into a quick slot, the action bar's
-  quick-items group is opened by a pointer click on its header, and the group's own active slot bound to that reader and
-  scroll receives the pointer click. The bearer is then clicked through `Game.SelectedAbilityHandler` while time runs.
-  Nothing fills the group or clicks a slot model: a group that does not show the slot, or a click that starts no target
-  selection, fails the case.
+- **Belt.** The reader is selected with the selection event, the scroll goes into a quick slot, and the game fills the
+  action bar's quick-items group. A closed group is opened only by a pointer click that its own active, interactable
+  header button receives. The group's own active slot bound to that reader and scroll receives the pointer click, and
+  the bearer is then clicked through `Game.SelectedAbilityHandler` while time runs. Nothing fills the group, opens it
+  another way or clicks a slot model.
 - **Verdicts.** Each case requires, as separate named checks: the inventory character or selected reader; the tooltip
   sentence; the offered action; the reader the game nominates; the item-sourced `RuleCastSpell` by that reader and its
   Use Magic Device check; the scroll's named circle on the intended bearer at caster level 5 with 3000 s left; one scroll
-  spent; unchanged spell slots. A refusal requires no offered action, no click (inventory) or a disabled slot whose
-  click starts nothing (belt), no cast rule and nothing spent.
-- **Cleanup.** Cast observer, party members, items, silenced brains and the opened group are released by
-  `ReleaseMagicCircleScroll` from the probe's `Release`, however the step ends; a fault there is reported to the release
-  report that decides whether isolation was restored.
+  spent; unchanged spell slots. The rules for refusals and for the belt controls are engine-free
+  (`ScrollProbeVerdicts.cs`, domain tests `magic-circle.scroll-probe-*`): an absent Use or Copy counts only on a menu
+  that opened; a refused belt slot must be shown disabled, receive the click and leave no ability selected.
+- **Existing actors.** Other units' brains are switched off for the run and nothing else: no command of theirs is
+  interrupted. One existing actor is given a queued move to where it stands as a witness, and all held commands are
+  compared across the switch. The control scroll is single-target (no area or communal spell). After its cast no
+  other actor may carry a buff from the reader and the retained party member must have exactly her earlier buffs; what
+  the scene's actors change by themselves meanwhile is listed apart.
+- **Cleanup.** `ReleaseMagicCircleScroll` runs from the probe's `Release`, however the step ends. It detaches the cast
+  observer, ends each aura a probe character made and gives it the engine's own tick, removes effects the probe's
+  characters left on surviving actors, dismisses each companion through `Player.DismissCompanion` and runs the engine's
+  destruction pass, removes the items, switches the brains back on, withdraws the witness command if it has not
+  finished, and compares the party, remote, former-companion and cross-scene rosters with their intake identities. Any
+  fault goes to the release report that decides whether isolation was restored.
 
 Launch conditions stand in for other mods (`MagicCircleConditions.cs`; not Waking Rune's code):
 
 | Condition | Stand-in | Expected |
 | --- | --- | --- |
-| `foreignStoryCircleAbilities` | the two logged identities, ability type Spell, display name "Magic Circle against Good", on no spell list; the first is a copy of Protection from Good that keeps the donor's listed variant parent (which does not expose it), the second keeps a native donor's spell-list components | stays published |
-| `foreignPrivateListCircleAbility` | a spell list named by no class book or feature, holding a copy of the Wizard list's level-3 entries (our grouped spell among them) and an ability named "Magic Circle against Law" | stays published |
+| `foreignStoryCircleAbilities` | the two logged identities and blueprint names, ability type Spell, display name "Magic Circle against Good", on no spell list; the first is a copy of Protection from Good that keeps the donor's listed variant parent, the second keeps a native donor's spell-list components | stays published |
 | `foreignClassListCircleSpell=WizardClass` | "Magic Circle against Evil" entered at level 3 of the Wizard class's list | withdrawn |
 | `foreignClassListCircleSpell=BardClass` | the same on the Bard class's list, which carries none of our spells | withdrawn |
 | `foreignFeatureListCircleSpell` | the same on a list no class book uses and a feature teaches from (a domain's list) | withdrawn |
 | `foreignClassListCircleVariant=WizardClass` | a grouped spell "Warding Circles" on the Wizard list whose variants are named like Magic Circle; one variant has no parent link | withdrawn |
+| `foreignDirectGrantCircleSpell` | "Magic Circle against Evil" on no spell list, granted by a general feat through the native `AddKnownSpell` component | withdrawn |
+| `foreignPrivateListCircleAbility` | an ability named "Magic Circle against Law" on a spell list that no class book or feature names, beside a copy of the Wizard list's level-3 entries | withdrawn |
 
 ### Before: v0.0.206 source (`90947fde6`, candidate `mc-base`, package `01fef82b…e331`, DLL `2d20db0e…ccfc`)
 
 | Session | Result |
 | --- | --- |
-| `20261210T020753Z-owner-0.33.0-magic-circle-scroll-named-story-abilities` | **FAIL, the report reproduced** (13 findings). The log holds the player's `duplicate.final-live` line with the same two identities (and the private-list stand-in). Publication not live. Wizard: the Wizard list does not offer the grouped spell at level 5 (her book entry is then written as learned earlier); tooltip "Can't be used by this character"; her menu still shows Use enabled because the game nominates the trained rogue, and its click reaches no cast rule; her belt slot is shown disabled ("Magic Circle spells are disabled in the current startup configuration.") and its click starts nothing; her prepared variant is unavailable with the same reason. Rogue (5 ranks, +11): tooltip "Can be used with skill check.", Use shown and clicked, belt slot disabled; no cast rule and no Use Magic Device roll on either route. Fighter: refused as expected. Paladin: Evil and Chaos read "Can't be used by this character". Scribe: no copy button. The native control scroll is read normally by the same wizard from inventory and belt. |
+| `20261210T054150Z-owner-0.33.0-magic-circle-scroll-named-story-abilities` | **FAIL, the report reproduced** (13 findings). The log holds the player's `duplicate.final-live` line, word for word, with the same two identities. Publication not live. Wizard: the Wizard list does not offer the grouped spell at level 5 (her book entry is then written as learned earlier); tooltip "Can't be used by this character"; her menu still shows Use enabled because the game nominates the trained rogue, and its click reaches no cast rule; her belt slot is shown disabled ("Magic Circle spells are disabled in the current startup configuration.") and its click starts nothing; her prepared variant is unavailable with the same reason. Rogue (5 ranks, +11): tooltip "Can be used with skill check.", Use shown and clicked, belt slot disabled; no cast rule and no Use Magic Device roll on either route. Fighter: refused as expected. Paladin: Evil and Chaos read "Can't be used by this character". Scribe: no copy button. The control scroll is read normally by the same wizard from inventory and belt. |
 | `20261209T231557Z-…-magic-circle-scroll`, `20261209T231858Z-…-magic-circle-scroll-cotw`, `20261209T232536Z-…-magic-circle-scroll-owner-stack`, `20261209T233049Z-umm-0.31.1-magic-circle-scroll` | PASS with the first probe revision (`e32679bff`): without the other mod's abilities the released build reads the scrolls, alone, with Call of the Wild, with the owner's twelve shared mods, and on the UMM 0.31.1 profile. |
 
-### After: product commit `3dc645d58` (candidate `mc-fix2`, package `677b3787…f03b`, DLL `3ff7342c…f0d5`)
+### After: product commit `6b80b5592` (candidate `mc-fix3`, package `d70b0b2f…f48f`, DLL `23a324a7…da4f`)
 
-Product, test and harness sources are unchanged between `3dc645d58` and the branch head. All sessions ran the probe
-of that commit.
+Product and domain-test sources are unchanged between `6b80b5592` and the branch head; later commits change only the
+probe, the session definitions and records. Every session below, and the failing one above, ran the probe of
+`35c9f0f42`.
 
 | Session | Result |
 | --- | --- |
-| `20261210T014514Z-…-magic-circle-scroll-named-story-abilities` | PASS under the conditions that fail above (story abilities and private list), all reader cases. Log: `foreign-named.not-competing` with the three identities, no `duplicate.final-live`. The copy's parent, Protection from Alignment, is held by 11 spell lists and does not expose it. |
-| `20261210T021854Z-…-magic-circle-scroll-named-story-abilities-owner-stack` | PASS: the same conditions with the owner's twelve shared mods (Call of the Wild among them), all reader cases and the required Oracle; `foreign-named.not-competing`, no `duplicate.final-live`. The nearest available stand-in for the affected installation. |
-| `20261210T014830Z-…-magic-circle-scroll` | PASS, all reader cases; the Oracle is not required and not loaded. |
-| `20261210T015126Z-…-magic-circle-scroll-cotw` | PASS, all reader cases; the Oracle is required and reads Evil (inventory) and Chaos (belt). |
-| `20261210T020514Z-…-magic-circle-scroll-owner-stack` | PASS with the owner's twelve shared mods, Oracle required. |
-| `20261210T015551Z-…-magic-circle-scroll-competing-class-spell` | PASS: Wizard-list competitor; `duplicate.final-live` names it, publication withdrawn, no list carries the grouped spell, the scroll's spell no longer counts as on the Wizard list. |
-| `20261210T015743Z-…-magic-circle-scroll-competing-other-class-list` | PASS: Bard-list competitor (no shared list with ours); the same withdrawal. |
-| `20261210T015924Z-…-magic-circle-scroll-competing-feature-list` | PASS: competitor on `StrengthDomainSpellList`, which no class book uses and `StrengthDomainProgression` teaches from; the same withdrawal. |
-| `20261210T020106Z-…-magic-circle-scroll-competing-exposed-variant` | PASS: `duplicate.final-live` names the two variants exposed by the listed grouped spell (one without a parent link); the same withdrawal. |
-| `20261210T020242Z-…-magic-circle-scroll-interrupted` | PASS: the script held a cast observer, 25 silenced brains, a party member and a scroll when the step timed out (the expected failure, isolation restored); the residue step found no observer, no silenced brain, no probe party member or scroll, no open inventory, no selected ability. |
+| `20261210T051936Z-…-magic-circle-scroll-named-story-abilities` | PASS under the condition that fails above, all reader cases. Log: `known-encounter-content.ignored` with the two identities, no `duplicate.final-live`. |
+| `20261210T052848Z-…-magic-circle-scroll-named-story-abilities-owner-stack` | PASS: the same condition with the owner's twelve shared mods (Call of the Wild among them), all reader cases and the required Oracle; `known-encounter-content.ignored`, no `duplicate.final-live`. The nearest available stand-in for the affected installation. |
+| `20261210T051422Z-…-magic-circle-scroll` | PASS, all reader cases; the Oracle is not required and not loaded. |
+| `20261210T052220Z-…-magic-circle-scroll-cotw` | PASS, all reader cases; the Oracle is required and reads Evil (inventory) and Chaos (belt). |
+| `20261210T052546Z-…-magic-circle-scroll-owner-stack` | PASS with the owner's twelve shared mods, Oracle required. |
+| `20261210T053248Z-…-magic-circle-scroll-competing-class-spell` | PASS: Wizard-list spell; `duplicate.final-live` names it, publication withdrawn, no list carries the grouped spell, the scroll's spell no longer counts as on the Wizard list. |
+| `20261210T053416Z-…-magic-circle-scroll-competing-other-class-list` | PASS: Bard-list spell (no shared list with ours); the same withdrawal. |
+| `20261210T053546Z-…-magic-circle-scroll-competing-feature-list` | PASS: spell on `StrengthDomainSpellList`, which no class book uses and `StrengthDomainProgression` teaches from; the same withdrawal. |
+| `20261210T053715Z-…-magic-circle-scroll-competing-exposed-variant` | PASS: `duplicate.final-live` names the two variants exposed by the listed grouped spell (one without a parent link); the same withdrawal. |
+| `20261210T053846Z-…-magic-circle-scroll-competing-direct-grant` | PASS: the spell is on no spell list and a general feat grants it through `AddKnownSpell`; `duplicate.final-live` names it; the same withdrawal. |
+| `20261210T054018Z-…-magic-circle-scroll-competing-private-list` | PASS: the ability on an encounter's private list is not one of the two identities; `duplicate.final-live` names it; the same withdrawal from every list the product published to. The other mod's own list keeps its copy of the Wizard entries (one list, counted apart). |
+| `20261210T051701Z-…-magic-circle-scroll-interrupted` | PASS: the script held a cast observer, 25 silenced brains, a party member and a scroll when the step timed out (the expected failure, isolation restored); the residue step found no observer, no silenced brain, no probe character in the scene or the cross-scene state, no scroll, no open inventory, no selected ability, and the party, remote, former-companion and cross-scene rosters equal to intake. |
+
+In every session above, and in the failing one, the release report shows no fault and the four rosters equal to their
+intake identities. The 25 existing actors held 3 commands before their brains were switched off and the same commands
+after, the witness's queued move among them (the witness is the scene's Linzi). In the reader sessions that move later
+finished by itself. In the six sessions that end at the guard the script ends first; the release withdraws that one
+command and the witness's other commands are unchanged. The control cast left no buff of the reader on any other
+actor, and the retained party member (the fixture's main character, 1.2 to 2.1 m from the recipient) kept exactly the
+buffs it had. Buff changes the scene made by itself meanwhile (an actor's own `FadeInOut`) are listed in the evidence
+with their casters.
 
 Cases in the passing reader sessions:
 
@@ -157,18 +175,23 @@ Cases in the passing reader sessions:
 - **Paladin** (lawful good, no ranks): Evil and Chaos tooltips "Can be used by this character.", Good and Law "Can't be
   used by this character"; Chaos is read from the inventory through the Paladin list; Good on the belt is shown
   disabled ("Not in spell list").
-- **Native control**: Scroll of Protection from Arrows, Communal, read by the same wizard from inventory and belt.
+- **Control**: a single-target wizard-list touch scroll that is not ours and leaves a buff, read by the same wizard
+  from inventory and belt: the game's Scroll of Protection from Spells, or Call of the Wild's Scroll of Cloak of Winds
+  where that mod is staged.
 
 ## Checks
 
 | Check | Result |
 | --- | --- |
-| `scripts/Invoke-KmgGate.ps1 -Filter 'magic-circle'` and `-Filter 'loader-compat-probe'` | PASS: 13 Magic Circle tests (five `magic-circle.foreign-*`) and 6 probe-lifecycle tests; the developer report cites the runs on the submitted commit |
-| `Build-Local -DevelopmentPurpose mc-fix2 -DevelopmentTestFilter 'magic-circle;ledger;manifest'` at `3dc645d58` | PASS, 51 tests, strict package validation of the development candidate |
+| `scripts/Invoke-KmgGate.ps1 -Filter 'magic-circle'` and `-Filter 'loader-compat-probe'` | PASS: 15 Magic Circle tests (three `magic-circle.foreign-*`, four `magic-circle.scroll-probe-*`) and 6 probe-lifecycle tests; the developer report cites the runs on the submitted commit |
+| `Build-Local -DevelopmentPurpose mc-fix3 -DevelopmentTestFilter 'magic-circle;ledger;manifest'` at `6b80b5592` | PASS, 53 tests, strict package validation of the development candidate |
 | Native sessions | as listed above; every completed session ended with the game copy's transaction completed and the owner's files verified |
 
-Earlier sessions of this branch (first probe revisions and the first form of the guard, candidate `mc-fix1` at
-`333780184`) are superseded by the tables above and remain in the lab's evidence. One session start was refused at the
+Earlier sessions of this branch (earlier probe revisions and the two broader forms of the guard, candidates `mc-fix1`
+at `333780184` and `mc-fix2` at `3dc645d58`) are superseded by the tables above and remain in the lab's evidence, as do this round's runs on earlier probe
+revisions: three failed on probe defects that the runs themselves exposed (a control scroll that leaves no buff, an
+ended aura left in the cross-scene state, and the other mod's own list copy counted as ours) and the rest passed. One
+session start was refused at the
 runner's preflight because another lab's Kingmaker process was running; nothing was acquired. One launch of the
 owner-stack session on the unchanged build ended after 15 s when the game could not load `steam_api64.dll`; its rerun
 passed.
@@ -184,9 +207,8 @@ passed.
   than through the action bar's variant fly-out. The controller (console) inventory is not exercised.
 - All loadable fixtures sit in the prologue throne room (out of combat, not the capital), not an outdoor adventuring
   area.
-- Which lists players use is decided from class books and from what feature blueprints name. A feature that only an
-  encounter character holds still makes its list count, so such a list would still withdraw Magic Circle (the released
-  behavior). A list that only abilities, buffs or items name does not count.
+- The exception covers two identities of one version line of one mod. It does nothing for other encounter content
+  named like Magic Circle; such content still withdraws Magic Circle (the released behavior).
 - Module-OFF behavior, saved vendor stock and scroll identities are unchanged by construction (the change is confined
   to the first-update guard) and were not rerun natively. The product's `disposable-magic-circle-*` working-save
   scenarios were not rerun; they need copies of the owner's automation saves.
@@ -198,4 +220,9 @@ passed.
 - With a genuinely competing player spell, this mod's scrolls remain visible and inert with the generic native
   tooltip. That presentation is unchanged.
 - That a cleanup fault stops the launch is the harness's existing release contract (`loader-compat-probe.*` domain
-  tests); the interruption session shows the release path itself, not an induced cleanup fault.
+  tests); the interruption session shows the release path itself, not an induced cleanup fault. The verdict rules for
+  an unopened menu and an unreachable belt header are shown by domain tests, not by an induced native failure.
+- The witness command is the probe's own addition to one existing actor: a move to where it already stands, which
+  completes by itself or is withdrawn at release.
+- A circle's recipients and aura on actors that outlive the probe are removed at release; the scene's actors were not
+  compared for anything but commands and buffs.
