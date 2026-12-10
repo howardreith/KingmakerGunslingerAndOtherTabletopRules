@@ -1,6 +1,6 @@
 {
   "name": "magic-circle-scroll-named-story-abilities-owner-stack",
-  "description": "The nearest available stand-in for the affected installation: the owner's twelve shared mods (Call of the Wild among them) together with the story-ability and private-list conditions of magic-circle-scroll-named-story-abilities. The product must keep Magic Circle published, log foreign-named.not-competing, and pass every reader case, the required Oracle included. The player's other mods and Waking Rune itself are not installed.",
+  "description": "The nearest available stand-in for the affected installation: the owner's twelve shared mods (Call of the Wild among them) together with the two identified encounter abilities of magic-circle-scroll-named-story-abilities. The product must keep Magic Circle published, log known-encounter-content.ignored, and pass every reader case, the required Oracle included. The player's other mods and Waking Rune itself are not installed.",
   "ownerMods": [
     "BagOfTricks",
     "BetterVendors",
@@ -27,7 +27,7 @@
       "expectLog": {
         "present": [
           "[blueprints][initialize.complete]",
-          "[magic-circle][foreign-named.not-competing]"
+          "[magic-circle][known-encounter-content.ignored]"
         ],
         "absent": [
           "[initialize.root-cause]",
@@ -53,8 +53,7 @@
         ]
       },
       "conditions": {
-        "foreignStoryCircleAbilities": "true",
-        "foreignPrivateListCircleAbility": "true"
+        "foreignStoryCircleAbilities": "true"
       }
     }
   ]

@@ -1,72 +1,40 @@
-using System.Linq;
 using KingmakerGunslinger.Spells.MagicCircle;
 
 namespace KingmakerGunslinger.DomainTests
 {
-    // The startup guard that switches our Magic Circle off beside another mod's
-    // Magic Circle. A player's installation lost every Magic Circle spell and
-    // scroll because another mod registered two story abilities with the name;
-    // these cases pin what counts as a competing player spell.
+    // The startup guard that switches our Magic Circle off beside another mod's ability named like one. A player's
+    // installation lost every Magic Circle spell and scroll because another mod registered two encounter abilities
+    // with the name. Those two identities are passed over; every other named ability keeps the released outcome.
     internal static class MagicCircleForeignContentTests
     {
-        private sealed class Entry { internal Entry Parent; internal Entry[] Variants; }
-        private static readonly Entry Fireball = new Entry();
+        private const string BossSpell = "bb1260811998ec02b9d6003258c34896", Placeholder = "7946d5acca7ba466a2492a131a8bd96c";
 
-        // The second argument stands for every entry of the spell lists that players use.
-        private static Entry[] Competing(Entry[] named, params Entry[] offeredToPlayers)
-        { return MagicCircleForeignContent.Competing(named, offeredToPlayers, value => value.Variants); }
-
-        internal static void NamedStoryAbilitiesDoNotCompete()
+        internal static void KnownEncounterAbilitiesArePassedOver()
         {
-            // The reported shape: two abilities named like a circle, entered on no spell list.
-            var story = new Entry(); var prepared = new Entry();
-            Assertions.True(Competing(new[] { story, prepared }, Fireball).Length == 0,
-                "Abilities that only carry the name are not competing spells.");
-            Assertions.True(Competing(new Entry[0], Fireball).Length == 0 && Competing(new[] { story }).Length == 0,
-                "No named ability, or no player list, means nothing competes.");
+            Assertions.True(MagicCircleForeignContent.IsKnownEncounterAbility(BossSpell, "KWR_VandianaMagicCircleSpell") &&
+                MagicCircleForeignContent.IsKnownEncounterAbility(Placeholder, "KWR_A4Prepared_MagicCircleAgainstGood"),
+                "The two identified encounter abilities are passed over.");
         }
 
-        internal static void CopiedParentLinkDoesNotCompete()
+        internal static void EveryOtherNamedAbilityStillCounts()
         {
-            // A copy of a listed spell's variant keeps the donor's parent link, but the parent does not offer the copy.
-            var listedParent = new Entry(); var nativeChild = new Entry { Parent = listedParent };
-            listedParent.Variants = new[] { nativeChild };
-            var copy = new Entry { Parent = listedParent };
-            Assertions.True(Competing(new[] { copy }, listedParent, Fireball).Length == 0,
-                "A parent link alone does not make a copy a choice of that parent.");
-            // A variant parent that is itself on no list gives its children no standing either.
-            var unlistedParent = new Entry(); var child = new Entry { Parent = unlistedParent };
-            unlistedParent.Variants = new[] { child };
-            Assertions.True(Competing(new[] { child }, Fireball).Length == 0,
-                "A variant of an unlisted parent is not offered to players.");
-        }
-
-        internal static void SpellsOfferedToPlayersCompete()
-        {
-            // Any list that players use counts, whether or not it also carries our spells: the caller passes the
-            // entries of every such list and nothing about ours.
-            var listed = new Entry();
-            Assertions.True(Competing(new[] { listed }, Fireball, listed).SequenceEqual(new[] { listed }),
-                "A named spell entered on a player list competes.");
-            // A grouped foreign spell: the list holds the parent, the named abilities are the variants it exposes.
-            var parent = new Entry(); var evil = new Entry { Parent = parent }; var good = new Entry();
-            parent.Variants = new[] { evil, good };
-            Assertions.True(Competing(new[] { evil, good }, Fireball, parent).SequenceEqual(new[] { evil, good }),
-                "Named variants compete through the listed entry that exposes them, with or without a parent link.");
-            var story = new Entry();
-            Assertions.True(Competing(new[] { story, listed }, listed).SequenceEqual(new[] { listed }),
-                "Only the offered ability is reported; the story ability beside it is not.");
-        }
-
-        internal static void MissingInputsReportNothing()
-        {
-            var listed = new Entry();
-            Assertions.True(MagicCircleForeignContent.Competing<Entry>(null, new[] { listed }, value => value.Variants).Length == 0 &&
-                MagicCircleForeignContent.Competing(new[] { listed }, null, value => value.Variants).Length == 0 &&
-                MagicCircleForeignContent.Competing(new[] { listed }, new[] { listed }, null).Length == 0,
-                "Missing inputs report nothing.");
-            Assertions.True(Competing(new Entry[] { null, listed }, null, listed).SequenceEqual(new[] { listed }),
-                "Null entries are skipped.");
+            Assertions.True(!MagicCircleForeignContent.IsKnownEncounterAbility(BossSpell, "KWR_A4Prepared_MagicCircleAgainstGood") &&
+                !MagicCircleForeignContent.IsKnownEncounterAbility(Placeholder, "KWR_VandianaMagicCircleSpell"),
+                "An identity with the other entry's name is not passed over.");
+            Assertions.True(!MagicCircleForeignContent.IsKnownEncounterAbility(BossSpell, "Other_MagicCircleAgainstGood") &&
+                !MagicCircleForeignContent.IsKnownEncounterAbility(BossSpell, "kwr_vandianamagiccirclespell") &&
+                !MagicCircleForeignContent.IsKnownEncounterAbility("0b1260811998ec02b9d6003258c34896", "KWR_VandianaMagicCircleSpell") &&
+                !MagicCircleForeignContent.IsKnownEncounterAbility(BossSpell.ToUpperInvariant(), "KWR_VandianaMagicCircleSpell"),
+                "A changed name or a different identity is not passed over.");
+            Assertions.True(!MagicCircleForeignContent.IsKnownEncounterAbility(null, "KWR_VandianaMagicCircleSpell") &&
+                !MagicCircleForeignContent.IsKnownEncounterAbility(BossSpell, null) &&
+                !MagicCircleForeignContent.IsKnownEncounterAbility(string.Empty, string.Empty),
+                "Missing identities are not passed over.");
+            // The guard counts an ability when it is named like a circle and not passed over: a player spell, a spell
+            // granted directly by a feature and an ability on an encounter's private list all keep the released outcome.
+            Assertions.True(MagicCircleForeignContent.NamedLikeCircle("AnyMod_MagicCircleAgainstEvil", "Magic Circle against Evil") &&
+                !MagicCircleForeignContent.IsKnownEncounterAbility("5d1c0f3a9b7e4c26a84f1e6d2b90c7a3", "AnyMod_MagicCircleAgainstEvil"),
+                "Any other named ability still withdraws Magic Circle.");
         }
 
         internal static void NameRuleIsUnchanged()

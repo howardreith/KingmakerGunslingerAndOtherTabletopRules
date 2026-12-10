@@ -1,6 +1,6 @@
 {
   "name": "magic-circle-scroll-competing-feature-list",
-  "description": "The guard that remains, for a list that only a feature names: another mod enters its own spell named Magic Circle against Evil at level 3 of a spell list that no class book uses and a feature teaches from (a domain's list). Player characters reach that list through the feature, so the product must log duplicate.final-live and withdraw its own Magic Circle.",
+  "description": "The released guard is unchanged for every named ability other than the two identified encounter abilities: another mod enters its own spell named Magic Circle against Evil at level 3 of a spell list that no class book uses and a feature teaches from (a domain's list). The product must log duplicate.final-live naming it and withdraw its own Magic Circle from every spell list, as before the repair.",
   "ownerMods": [],
   "fixtureSaves": [
     "KMCS_AFTER_NORMAL_012_MODONLY.zks"

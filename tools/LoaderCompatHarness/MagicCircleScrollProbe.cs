@@ -31,6 +31,7 @@ using Kingmaker.UnitLogic.Abilities.Blueprints;
 using Kingmaker.UnitLogic.Buffs;
 using Kingmaker.UnitLogic.Buffs.Blueprints;
 using Kingmaker.UnitLogic.Class.LevelUp;
+using Kingmaker.UnitLogic.Commands.Base;
 using Kingmaker.UnitLogic.Parts;
 using Newtonsoft.Json.Linq;
 using UnityEngine;
@@ -84,11 +85,14 @@ namespace KmgLoaderCompatHarness
         /// <summary>Units whose brains a scroll script switched off and has not switched back on.</summary>
         internal static int ScrollSilencedOutstanding;
 
+        /// <summary>The party, remote, former-companion and cross-scene rosters as the last scroll script found them (the residue script compares).</summary>
+        internal static string ScrollIntakeRosters;
+
         private sealed class ScrollCircle
         {
             internal string Alignment;
             internal BlueprintAbility Spell, Delivery;
-            internal BlueprintBuff Carrier;
+            internal BlueprintBuff Carrier, Recipient;
             internal BlueprintItemEquipmentUsable Scroll;
         }
 
@@ -137,6 +141,34 @@ namespace KmgLoaderCompatHarness
         private ActionBarGroupElement scrollOpenedGroup;
         private JObject scrollRows;
         private bool scrollStarted, scrollReleased;
+        private Kingmaker.UnitLogic.Commands.UnitMoveTo scrollWitness;
+        private UnitEntityData scrollWitnessUnit;
+        private Dictionary<UnitEntityData, string> scrollIntakeBuffs;
+
+        /// <summary>Identities of the party, the remote and former companions, and every cross-scene entity, each sorted.</summary>
+        private static JObject Rosters()
+        {
+            Player player = Game.Instance.Player;
+            Func<IEnumerable<UnitReference>, JArray> ids = references => new JArray(references.Select(r => r.Value == null ? "<null>" : r.Value.UniqueId)
+                .OrderBy(id => id, StringComparer.Ordinal).Cast<object>().ToArray());
+            return new JObject
+            {
+                ["party"] = ids(player.PartyCharacters), ["remote"] = ids(player.RemoteCompanions), ["former"] = ids(player.ExCompanions),
+                ["crossScene"] = new JArray(player.CrossSceneState.AllEntityData.Select(e => e.UniqueId).OrderBy(id => id, StringComparer.Ordinal).Cast<object>().ToArray())
+            };
+        }
+
+        private static string RosterText() => Rosters().ToString(Newtonsoft.Json.Formatting.None);
+
+        private static string BuffState(UnitEntityData unit)
+        {
+            return string.Join(",", unit.Buffs.Enumerable.Select(buff => buff.Blueprint.AssetGuid).OrderBy(id => id, StringComparer.Ordinal).ToArray());
+        }
+
+        private static UnitCommand[] CommandsOf(UnitEntityData unit)
+        {
+            return unit.Commands.Raw.Where(command => command != null).Concat(unit.Commands.Queue).ToArray();
+        }
 
         private IEnumerator<object> MagicCircleScroll()
         {
@@ -149,16 +181,44 @@ namespace KmgLoaderCompatHarness
             EventBus.Subscribe(scrollCasts);
             scrollCastsSubscribed = true;
             ScrollObserversLive++;
+            ScrollIntakeRosters = RosterText();
+            scrollRows["rostersAtIntake"] = Rosters();
+            List<UnitEntityData> existing = Game.Instance.State.Units.Where(unit => unit != null && !spawned.Contains(unit)).ToList();
+            scrollIntakeBuffs = existing.ToDictionary(unit => unit, BuffState);
+            List<UnitEntityData> toSilence = existing.Where(unit => unit.IsBrainActive).ToList();
+            // A witness: one existing actor outside the party is given a queued move to where it stands. Quieting the
+            // fixture must leave it, and every other existing command, in place; it then completes by itself.
+            scrollWitnessUnit = toSilence.FirstOrDefault(unit => !Game.Instance.Player.Party.Contains(unit) && unit.Descriptor.State.CanAct);
+            if (scrollWitnessUnit != null)
+            {
+                scrollWitness = new Kingmaker.UnitLogic.Commands.UnitMoveTo(scrollWitnessUnit.Position, 0.3f);
+                scrollWitnessUnit.Commands.AddToQueue(scrollWitness);
+            }
+
+            Dictionary<UnitEntityData, UnitCommand[]> commandsBefore = toSilence.ToDictionary(unit => unit, CommandsOf);
             // Each brain is recorded before it is switched off, so an interruption at any point can switch it back on.
-            foreach (UnitEntityData unit in Game.Instance.State.Units.Where(unit => unit != null && unit.IsBrainActive && !spawned.Contains(unit)).ToList())
+            // Only the brain is switched off: no command of an existing actor is interrupted or removed.
+            foreach (UnitEntityData unit in toSilence)
             {
                 scrollSilenced.Add(unit);
                 ScrollSilencedOutstanding++;
                 unit.IsBrainActive = false;
-                unit.Commands.InterruptAll(true);
             }
 
+            bool commandsKept = toSilence.All(unit => CommandsOf(unit).SequenceEqual(commandsBefore[unit]));
+            bool witnessKept = scrollWitness != null && CommandsOf(scrollWitnessUnit).Contains(scrollWitness) && !scrollWitness.IsFinished;
             scrollRows["silencedUnits"] = scrollSilenced.Count;
+            scrollRows["existingActors"] = new JObject
+            {
+                ["count"] = existing.Count, ["silenced"] = toSilence.Count,
+                ["commandsHeldBeforeSilencing"] = commandsBefore.Values.Sum(commands => commands.Length),
+                ["sameCommandsAfterSilencing"] = commandsKept,
+                ["witness"] = scrollWitnessUnit == null ? null : scrollWitnessUnit.CharacterName,
+                ["witnessCommand"] = scrollWitness == null ? null : "queued move to its own position",
+                ["witnessStillQueuedAfterSilencing"] = witnessKept
+            };
+            if (!commandsKept) findings.Add("magic circle scroll: quieting the fixture changed an existing actor's commands");
+            if (!witnessKept) findings.Add("magic circle scroll: the queued action of an existing actor did not survive quieting the fixture (or no witness actor was available)");
             foreach (object w in Round2Step("magicCircleScroll", scrollRows, () => MagicCircleScrollCases(scrollRows))) yield return w;
             if (scrollRows["magicCircleScrollFault"] != null) findings.Add("magic circle scroll: the cases faulted before they finished");
         }
@@ -203,10 +263,47 @@ namespace KmgLoaderCompatHarness
                     foreach (UsableSlot slot in member.Body.QuickSlots)
                         if (slot.HasItem) slot.RemoveItem();
                 });
-                attempt("party membership of " + member.CharacterName, () =>
+            }
+
+            // Effects the probe's characters left on surviving actors (a circle's recipients, a control scroll's buff).
+            attempt("effects on existing actors", () =>
+            {
+                foreach (UnitEntityData unit in Game.Instance.State.Units.Where(unit => unit != null && !scrollParty.Contains(unit)).ToList())
+                    foreach (Buff buff in unit.Buffs.Enumerable.Where(buff => buff.Context != null && buff.Context.MaybeCaster != null && scrollParty.Contains(buff.Context.MaybeCaster)).ToArray())
+                        buff.Remove();
+                string[] left = Game.Instance.State.Units.Where(unit => unit != null && !scrollParty.Contains(unit))
+                    .SelectMany(unit => unit.Buffs.Enumerable.Where(buff => buff.Context != null && buff.Context.MaybeCaster != null && scrollParty.Contains(buff.Context.MaybeCaster))
+                        .Select(buff => unit.CharacterName + ":" + buff.Blueprint.name)).ToArray();
+                if (left.Length != 0) throw new InvalidOperationException("still present: " + string.Join(", ", left));
+            });
+
+            // Each companion leaves the way a player's own character leaves for good: Player.DismissCompanion takes it
+            // out of the party, remote and former rosters and marks it destroyed; the engine's destruction pass then
+            // removes it from the cross-scene state (which disposes it). The probe's generic unit disposal is not used.
+            foreach (UnitEntityData unit in scrollParty.ToArray())
+            {
+                UnitEntityData member = unit;
+                attempt("dismissal of " + member.CharacterName, () =>
                 {
-                    if (Game.Instance.Player.PartyCharacters.Any(r => r.Value == member)) Game.Instance.Player.RemoveCompanion(member, false);
-                    if (Game.Instance.Player.PartyCharacters.Any(r => r.Value == member)) throw new InvalidOperationException("still in the party");
+                    member.Descriptor.State.CanRemoveFromParty = true;
+                    Game.Instance.Player.DismissCompanion(member);
+                });
+            }
+
+            attempt("destruction of dismissed companions", () => Game.Instance.EntityDestroyer.Tick());
+            foreach (UnitEntityData unit in scrollParty.ToArray())
+            {
+                UnitEntityData member = unit;
+                attempt("registrations of " + member.CharacterName, () =>
+                {
+                    Player player = Game.Instance.Player;
+                    var where = new List<string>();
+                    if (player.PartyCharacters.Any(r => r.Value == member)) where.Add("party");
+                    if (player.RemoteCompanions.Any(r => r.Value == member)) where.Add("remote companions");
+                    if (player.ExCompanions.Any(r => r.Value == member)) where.Add("former companions");
+                    if (player.CrossSceneState.AllEntityData.Contains(member) || member.HoldingState != null) where.Add("cross-scene state");
+                    if (where.Count != 0) throw new InvalidOperationException("still registered in " + string.Join(", ", where.ToArray()));
+                    spawned.Remove(member);
                 });
             }
 
@@ -236,6 +333,15 @@ namespace KmgLoaderCompatHarness
                 });
             }
 
+            string rostersNow = null;
+            attempt("party, remote, former and cross-scene rosters", () =>
+            {
+                rostersNow = RosterText();
+                if (rostersNow != ScrollIntakeRosters) throw new InvalidOperationException("the rosters differ from intake: " + rostersNow);
+            });
+            string[] changedBuffs = (scrollIntakeBuffs ?? new Dictionary<UnitEntityData, string>())
+                .Where(pair => pair.Key != null && pair.Key.IsInState && BuffState(pair.Key) != pair.Value).Select(pair => pair.Key.CharacterName).ToArray();
+
             if (scrollRows != null)
             {
                 scrollRows["castRules"] = scrollCasts.Casts;
@@ -244,7 +350,10 @@ namespace KmgLoaderCompatHarness
                     ["faults"] = new JArray(faults.Cast<object>().ToArray()),
                     ["partyAfter"] = new JArray(Game.Instance.Player.Party.Select(u => (object)u.CharacterName).ToArray()),
                     ["remainingProbeItems"] = scrollItems.Count(item => item.Collection != null),
-                    ["observersLive"] = ScrollObserversLive, ["silencedOutstanding"] = ScrollSilencedOutstanding
+                    ["observersLive"] = ScrollObserversLive, ["silencedOutstanding"] = ScrollSilencedOutstanding,
+                    ["rostersEqualIntake"] = rostersNow != null && rostersNow == ScrollIntakeRosters,
+                    ["existingActorsWithChangedBuffs"] = new JArray(changedBuffs.Cast<object>().ToArray()),
+                    ["witnessCommand"] = scrollWitness == null ? null : (scrollWitness.IsFinished ? "finished: " + scrollWitness.Result : "still held by " + scrollWitnessUnit.CharacterName)
                 };
             }
 
@@ -262,8 +371,11 @@ namespace KmgLoaderCompatHarness
             var row = new JObject();
             Record["magicCircleScrollResidue"] = row;
             string[] party = game.Player.Party.Select(u => u.CharacterName).ToArray();
-            string[] probeUnits = game.State.Units.Where(u => u != null && u.Descriptor != null && (u.Descriptor.CustomName ?? string.Empty).StartsWith("Scroll ", StringComparison.Ordinal) && u.IsInGame)
-                .Select(u => u.CharacterName).ToArray();
+            // Probe characters anywhere: in the loaded scene or in the cross-scene state, in game or not.
+            string[] probeUnits = game.State.Units.Concat(game.Player.CrossSceneState.AllEntityData.OfType<UnitEntityData>())
+                .Where(u => u != null && u.Descriptor != null && (u.Descriptor.CustomName ?? string.Empty).StartsWith("Scroll ", StringComparison.Ordinal))
+                .Select(u => u.CharacterName).Distinct().ToArray();
+            string rosters = RosterText();
             var sets = ProductStatic("KingmakerGunslinger.Bootstrap.BlueprintBootstrap", "MagicCircles") as Array;
             int scrolls = 0;
             foreach (object set in sets ?? new object[0]) scrolls += Held((BlueprintItemEquipmentUsable)Member(set, "Scroll"));
@@ -271,7 +383,10 @@ namespace KmgLoaderCompatHarness
             row["observersLive"] = ScrollObserversLive;
             row["silencedOutstanding"] = ScrollSilencedOutstanding;
             row["party"] = new JArray(party.Cast<object>().ToArray());
-            row["probeUnitsInGame"] = new JArray(probeUnits.Cast<object>().ToArray());
+            row["probeUnitsRegistered"] = new JArray(probeUnits.Cast<object>().ToArray());
+            row["rosters"] = Rosters();
+            row["rostersEqualIntake"] = rosters == ScrollIntakeRosters;
+            if (rosters != ScrollIntakeRosters) findings.Add("magic circle scroll residue: the party, remote, former or cross-scene rosters differ from the interrupted script's intake");
             row["circleScrollsHeld"] = scrolls;
             row["circleScrollsOnBelts"] = beltScrolls;
             InventoryWindow inventory = UnityEngine.Object.FindObjectOfType<InventoryWindow>();
@@ -347,7 +462,7 @@ namespace KmgLoaderCompatHarness
                 {
                     Alignment = (string)Member(set, "Alignment"), Spell = (BlueprintAbility)Member(set, "Spell"),
                     Delivery = (BlueprintAbility)Member(set, "Delivery"), Carrier = (BlueprintBuff)Member(set, "Carrier"),
-                    Scroll = (BlueprintItemEquipmentUsable)Member(set, "Scroll")
+                    Recipient = (BlueprintBuff)Member(set, "Recipient"), Scroll = (BlueprintItemEquipmentUsable)Member(set, "Scroll")
                 };
                 circles[circle.Alignment] = circle;
             }
@@ -365,7 +480,8 @@ namespace KmgLoaderCompatHarness
             string expectation, hold, oracleRule;
             if (ids.TryGetValue("expect", out expectation) && expectation == "guarded")
             {
-                // A competing player spell is installed: the product must stand aside, and only that is checked.
+                // Another mod's named ability that is not the identified encounter content is installed: the product
+                // must stand aside as the released guard did, and only that is checked.
                 rows["guarded"] = GuardedByCompetingSpell(publication != null, wizardClass.Spellbook.SpellList, circles["Evil"]);
                 yield break;
             }
@@ -499,23 +615,23 @@ namespace KmgLoaderCompatHarness
             }
         }
 
-        /// <summary>With another mod's Magic Circle offered to player characters, the product withdraws its own.</summary>
+        /// <summary>With another mod's ability named like Magic Circle that is not the identified encounter content, the product withdraws its own.</summary>
         private JObject GuardedByCompetingSpell(bool publicationLive, BlueprintSpellList wizardList, ScrollCircle circle)
         {
             var families = (BlueprintAbility[])ProductStatic("KingmakerGunslinger.Blueprints.MagicCircleBlueprints", "Families");
             int listsHoldingOurs = ResourcesLibrary.GetBlueprints<BlueprintSpellList>().Count(list => list.SpellsByLevel != null &&
                 list.SpellsByLevel.Any(level => level != null && level.Spells != null && level.Spells.Any(spell => families.Any(f => ReferenceEquals(f, spell)))));
             JArray registered = MagicCircleConditions.Describe();
-            bool competitorOffered = registered.OfType<JObject>().Any(row => (bool?)row["offeredToPlayers"] == true);
+            bool competitorOffered = registered.OfType<JObject>().Any(row => (bool?)row["identifiedEncounterAbility"] == false);
             bool scrollOnList = circle.Scroll.Ability.IsInSpellList(wizardList);
-            if (publicationLive) findings.Add("magic circle scroll: the product kept its Magic Circle published beside a competing player spell");
-            if (listsHoldingOurs != 0) findings.Add("magic circle scroll: " + listsHoldingOurs + " spell list(s) still carry the product's grouped spell beside a competing player spell");
-            if (!competitorOffered) findings.Add("magic circle scroll: no competing spell is offered on a player list (the condition did not apply)");
-            if (scrollOnList) findings.Add("magic circle scroll: the product's scroll spell still counts as on the Wizard list beside a competing player spell");
+            if (publicationLive) findings.Add("magic circle scroll: the product kept its Magic Circle published beside another mod's named ability");
+            if (listsHoldingOurs != 0) findings.Add("magic circle scroll: " + listsHoldingOurs + " spell list(s) still carry the product's grouped spell beside another mod's named ability");
+            if (!competitorOffered) findings.Add("magic circle scroll: no named ability other than the identified encounter content is registered (the condition did not apply)");
+            if (scrollOnList) findings.Add("magic circle scroll: the product's scroll spell still counts as on the Wizard list beside another mod's named ability");
             return new JObject
             {
                 ["publicationLive"] = publicationLive, ["spellListsCarryingOurGroupedSpell"] = listsHoldingOurs,
-                ["competitorOfferedOnAPlayerList"] = competitorOffered, ["scrollSpellCountsAsOnWizardList"] = scrollOnList,
+                ["namedAbilityOtherThanTheIdentifiedEncounterContent"] = competitorOffered, ["scrollSpellCountsAsOnWizardList"] = scrollOnList,
                 ["foreignNamedAbilities"] = registered
             };
         }
@@ -551,6 +667,7 @@ namespace KmgLoaderCompatHarness
             var unit = (UnitEntityData)add.Invoke(Game.Instance, new object[] { Game.Instance.BlueprintRoot.DefaultPlayerCharacter });
             spawned.Add(unit);
             scrollParty.Add(unit);
+            unit.Descriptor.State.CanRemoveFromParty = true;
             unit.Descriptor.CustomName = name;
             unit.Descriptor.Doll = state.CreateData();
             unit.Descriptor.CustomGender = gender;
@@ -706,7 +823,10 @@ namespace KmgLoaderCompatHarness
                 .Where(item => item != null && item.Type == UsableItemType.Scroll && item.Ability != null && item.SpendCharges && item.Charges == 1 &&
                     !item.name.StartsWith("KMG", StringComparison.Ordinal) && item.Ability.Range == AbilityRange.Touch && item.Ability.CanTargetFriends &&
                     !item.Ability.HasVariants && item.Ability.Parent == null && item.Ability.IsInSpellList(wizardList) &&
-                    item.Ability.EffectOnAlly == AbilityEffectOnUnit.Helpful)
+                    item.Ability.EffectOnAlly == AbilityEffectOnUnit.Helpful &&
+                    // One touched creature only: no area or communal spell.
+                    item.Ability.GetComponent<Kingmaker.UnitLogic.Abilities.Components.AbilityTargetsAround>() == null &&
+                    item.name.IndexOf("Communal", StringComparison.OrdinalIgnoreCase) < 0 && item.Ability.name.IndexOf("Communal", StringComparison.OrdinalIgnoreCase) < 0)
                 .OrderBy(item => item.Ability.GetComponent<Kingmaker.UnitLogic.Abilities.Components.AbilityEffectStickyTouch>() != null ? 0 : 1)
                 .ThenBy(item => Math.Abs(item.SpellLevel - 3)).ThenBy(item => item.AssetGuid, StringComparer.Ordinal)
                 .FirstOrDefault();
@@ -836,6 +956,13 @@ namespace KmgLoaderCompatHarness
             opened(buttons);
         }
 
+        private static JObject Checks(IEnumerable<KeyValuePair<string, bool>> checks)
+        {
+            var result = new JObject();
+            foreach (KeyValuePair<string, bool> check in checks) result[check.Key] = check.Value;
+            return result;
+        }
+
         /// <summary>The checks that are false, as one finding; true when every check held.</summary>
         private bool AllHold(JObject record, JObject checks, string prefix, string expectation)
         {
@@ -953,13 +1080,10 @@ namespace KmgLoaderCompatHarness
                 }
                 else if (expect == "refused")
                 {
-                    checks["tooltipSaysCannotBeUsed"] = (string)tooltip["kind"] == "cannot be used";
-                    checks["useNotOffered"] = !(shown && enabled);
-                    checks["nothingClicked"] = !clicked;
-                    checks["noCastRule"] = rules.Count == 0;
-                    checks["noCircle"] = (int)outcome["carriersOnBearer"] == 0;
-                    checks["nothingSpent"] = spentNone;
-                    bool refused = AllHold(record, checks, prefix, "expected no offered action and no activation at all");
+                    // An absent Use counts only on a menu that opened for this slot and reader (ScrollProbeVerdicts).
+                    checks = Checks(ScrollProbeVerdicts.InventoryRefusal(slot != null, ReferenceEquals(current, reader), (string)tooltip["kind"] == "cannot be used",
+                        (bool?)record["menuOpened"] == true, shown, enabled, clicked, rules.Count, (int)outcome["carriersOnBearer"], spentNone));
+                    bool refused = AllHold(record, checks, prefix, "expected an opened menu with no offered Use and no activation at all");
                     record["verdict"] = refused ? "refused, nothing spent" : "NOT refused";
                     done = true;
                 }
@@ -1041,14 +1165,17 @@ namespace KmgLoaderCompatHarness
             {
                 ["stashSlotsShown"] = slot != null && second != null,
                 ["inventoryCharacterIsTheScribe"] = ReferenceEquals(current, scribe),
+                ["firstScrollMenuOpened"] = (bool?)first["menuOpened"] == true,
                 ["copyShownEnabled"] = offered,
                 ["copyClicked"] = clicked,
                 ["groupedSpellLearned"] = book != null && book.IsKnown(family),
                 ["noAlignmentChildLearned"] = book != null && !circles.Values.Any(c => book.IsKnown(c.Spell)),
                 ["exactlyOneThirdLevelSpellAdded"] = book != null && book.GetKnownSpells(3).Count() == knownBefore + 1,
-                ["oneScrollSpent"] = Held(circles["Good"].Scroll) == heldBefore - 1,
-                ["noCopyOfferedForASecondAlignment"] = !offeredAgain
+                ["oneScrollSpent"] = Held(circles["Good"].Scroll) == heldBefore - 1
             };
+            // No further copy counts only on the second scroll's own opened menu (ScrollProbeVerdicts).
+            foreach (KeyValuePair<string, bool> check in ScrollProbeVerdicts.NoSecondCopy(second != null, (bool?)secondMenu["menuOpened"] == true, offeredAgain))
+                checks[check.Key] = check.Value;
             row["scrollsHeld"] = heldBefore + "->" + Held(circles["Good"].Scroll);
             bool pass = AllHold(row, checks, "magic circle scroll: " + scribe.CharacterName + " copy: ", "expected one grouped spell copied from one scroll through the shown button");
             row["verdict"] = pass ? "one grouped spell copied from one scroll; no second copy offered" : "NOT copied as one grouped spell";
@@ -1075,25 +1202,40 @@ namespace KmgLoaderCompatHarness
                 return group != null || Time.realtimeSinceStartup > sought + 6f;
             }, 10);
             record["quickItemsGroupShown"] = group != null;
+            record["quickItemsGroupWasOpen"] = group != null && group.ToggleState;
+            record["quickItemsHeaderFound"] = false;
+            record["quickItemsHeaderActive"] = false;
+            record["quickItemsHeaderInteractable"] = false;
+            record["quickItemsHeaderClicked"] = false;
+            record["quickItemsGroupOpen"] = group != null && group.ToggleState;
             if (group == null) { found(null); yield break; }
             if (!group.ToggleState)
             {
-                // The header button's own handler (the group's OnClick asks the action bar to toggle it).
+                // The header button wired to the group's own OnClick. A closed group is opened only by a pointer click
+                // that this button receives while it is active and interactable; there is no other way in here.
                 UiButton header = group.GetComponentsInChildren<UiButton>(true).FirstOrDefault(button =>
                 {
                     for (int i = 0; i < button.onClick.GetPersistentEventCount(); i++)
                         if (ReferenceEquals(button.onClick.GetPersistentTarget(i), group) && button.onClick.GetPersistentMethodName(i) == "OnClick") return true;
                     return false;
                 });
-                record["quickItemsHeader"] = header != null ? "pointer click on the header button" : "the group's header handler (no wired header button found)";
-                if (header != null && header.gameObject.activeInHierarchy) PointerClick(header.gameObject); else group.OnClick();
-                if (scrollOpenedGroup == null) scrollOpenedGroup = group;
-                float clicked = Time.realtimeSinceStartup;
-                yield return Until("the quick-items group to open", () => group.ToggleState || Time.realtimeSinceStartup > clicked + 3f, 6);
-                yield return GameSeconds(0.4);
+                bool active = header != null && header.gameObject.activeInHierarchy, interactable = active && header.IsInteractable();
+                record["quickItemsHeaderFound"] = header != null;
+                record["quickItemsHeaderActive"] = active;
+                record["quickItemsHeaderInteractable"] = interactable;
+                if (interactable)
+                {
+                    record["quickItemsHeaderClicked"] = PointerClick(header.gameObject);
+                    if (scrollOpenedGroup == null) scrollOpenedGroup = group;
+                    float clicked = Time.realtimeSinceStartup;
+                    yield return Until("the quick-items group to open", () => group.ToggleState || Time.realtimeSinceStartup > clicked + 3f, 6);
+                    yield return GameSeconds(0.4);
+                }
+
+                record["quickItemsGroupOpen"] = group.ToggleState;
+                if (!group.ToggleState) { record["beltSlotShownInGroup"] = false; found(null); yield break; }
             }
 
-            record["quickItemsGroupOpen"] = group.ToggleState;
             ActionBarGroupSlot slot = null;
             sought = Time.realtimeSinceStartup;
             yield return Until("the belt scroll's action-bar slot", () =>
@@ -1114,6 +1256,13 @@ namespace KmgLoaderCompatHarness
             }
 
             found(slot);
+        }
+
+        private static List<KeyValuePair<string, bool>> BeltGroupChecks(JObject record, bool selectedIsReader, bool slotShown)
+        {
+            return ScrollProbeVerdicts.BeltGroup(selectedIsReader, (bool?)record["quickItemsGroupShown"] == true, (bool?)record["quickItemsGroupWasOpen"] == true,
+                (bool?)record["quickItemsHeaderFound"] == true, (bool?)record["quickItemsHeaderActive"] == true, (bool?)record["quickItemsHeaderInteractable"] == true,
+                (bool?)record["quickItemsHeaderClicked"] == true, (bool?)record["quickItemsGroupOpen"] == true, slotShown);
         }
 
         /// <summary>
@@ -1164,6 +1313,7 @@ namespace KmgLoaderCompatHarness
                 AbilityData selected = Game.Instance.SelectedAbilityHandler.Ability;
                 bool selectionStarted = selected != null && data != null && ReferenceEquals(selected, data);
                 record["targetSelectionStartedFromSlot"] = selectionStarted;
+                record["abilitySelectedAfterClick"] = selected == null ? null : selected.Blueprint.name;
                 bool ordered = false;
                 if (selectionStarted)
                 {
@@ -1193,11 +1343,8 @@ namespace KmgLoaderCompatHarness
                 JObject itemRule = rules.OfType<JObject>().FirstOrDefault(rule => (string)rule["sourceItem"] == circle.Scroll.name && (string)rule["ability"] == circle.Spell.name);
                 bool delivered = rules.OfType<JObject>().Any(rule => (string)rule["ability"] == circle.Delivery.name && (string)rule["initiator"] == reader.CharacterName && (bool)rule["success"]);
                 bool circleArrived = CircleArrived(outcome), spentOne = Held(circle.Scroll) == heldBefore - 1, spentNone = Held(circle.Scroll) == heldBefore;
-                var checks = new JObject
-                {
-                    ["beltHoldsScroll"] = (bool)row["beltHoldsScroll"], ["selectedCharacterIsReader"] = selectedIsReader,
-                    ["quickItemsGroupOpen"] = (bool?)record["quickItemsGroupOpen"] == true, ["beltSlotShownInGroup"] = bar != null
-                };
+                var checks = new JObject { ["beltHoldsScroll"] = (bool)row["beltHoldsScroll"] };
+                foreach (KeyValuePair<string, bool> check in BeltGroupChecks(record, selectedIsReader, bar != null)) checks[check.Key] = check.Value;
                 if (expect == "list" || expect == "umd")
                 {
                     checks["slotEnabled"] = active;
@@ -1248,12 +1395,10 @@ namespace KmgLoaderCompatHarness
                 }
                 else
                 {
-                    // The slot is shown, disabled; a click on it is still a click a player can make.
-                    checks["slotDisabled"] = bar != null && !active;
-                    checks["clickStartsNoTargetSelection"] = !selectionStarted;
-                    checks["noCastRule"] = rules.Count == 0;
-                    checks["noCircle"] = (int)outcome["carriersOnBearer"] == 0;
-                    checks["nothingSpent"] = spentNone;
+                    // The slot is shown, disabled; it receives the click a player can make, and afterwards no ability at
+                    // all may be selected (ScrollProbeVerdicts).
+                    foreach (KeyValuePair<string, bool> check in ScrollProbeVerdicts.BeltRefusal(bar != null, active, slotClicked, selected != null, rules.Count,
+                        (int)outcome["carriersOnBearer"], spentNone)) checks[check.Key] = check.Value;
                     bool refused = AllHold(record, checks, prefix, "expected a disabled belt slot and no activation at all");
                     record["verdict"] = refused ? "refused, nothing spent" : "NOT refused";
                     done = true;
@@ -1371,6 +1516,37 @@ namespace KmgLoaderCompatHarness
 
         // ---- the native scroll, same reader and targets ----
 
+        /// <summary>The buff state of every actor in the scene except the intended recipient, before a control cast.</summary>
+        private static Dictionary<UnitEntityData, string> OtherActorsBuffs(UnitEntityData recipient)
+        {
+            return Game.Instance.State.Units.Where(unit => unit != null && !ReferenceEquals(unit, recipient)).ToDictionary(unit => unit, BuffState);
+        }
+
+        /// <summary>
+        /// After the control cast and the removal of its effect on the recipient: every other actor, the retained party
+        /// member beside the reader included, has the buff state it had before. Any buff the reader's cast left on
+        /// another actor is removed and reported.
+        /// </summary>
+        private static bool OtherActorsUnchanged(JObject row, UnitEntityData reader, UnitEntityData recipient, Dictionary<UnitEntityData, string> before)
+        {
+            var stray = new JArray();
+            foreach (UnitEntityData unit in before.Keys.Where(unit => unit.IsInState).ToList())
+                foreach (Buff buff in unit.Buffs.Enumerable.Where(buff => buff.Context != null && ReferenceEquals(buff.Context.MaybeCaster, reader) && before[unit].IndexOf(buff.Blueprint.AssetGuid, StringComparison.Ordinal) < 0).ToArray())
+                {
+                    stray.Add(unit.CharacterName + ":" + buff.Blueprint.name);
+                    buff.Remove();
+                }
+
+            string[] changed = before.Where(pair => pair.Key.IsInState && BuffState(pair.Key) != pair.Value).Select(pair => pair.Key.CharacterName).ToArray();
+            UnitEntityData main = Game.Instance.Player.MainCharacter.Value;
+            row["otherActorsChecked"] = before.Count;
+            row["effectsLeftOnOtherActors"] = stray;
+            row["otherActorsWithChangedBuffs"] = new JArray(changed.Cast<object>().ToArray());
+            row["retainedPartyMember"] = main == null ? null : main.CharacterName;
+            row["retainedPartyMemberBuffsUnchanged"] = main != null && before.ContainsKey(main) && BuffState(main) == before[main];
+            return stray.Count == 0 && changed.Length == 0;
+        }
+
         private static Buff[] BuffsFrom(UnitEntityData bearer, UnitEntityData caster, HashSet<Buff> before)
         {
             return bearer.Buffs.Enumerable.Where(buff => !before.Contains(buff) && buff.Context != null && ReferenceEquals(buff.Context.MaybeCaster, caster)).ToArray();
@@ -1389,6 +1565,7 @@ namespace KmgLoaderCompatHarness
             row["tooltip"] = tooltip;
             int heldBefore = Held(scroll), castsBefore = scrollCasts.Casts.Count;
             var buffsBefore = new HashSet<Buff>(reader.Buffs.Enumerable);
+            Dictionary<UnitEntityData, string> othersBefore = OtherActorsBuffs(reader);
             UnitEntityData current = UIUtility.GetCurrentCharacter(), best = item.GetBestAvailableUser();
             row["nominatedReader"] = best == null ? null : best.CharacterName;
             string useText = MenuEntryText(slot, "UseItem");
@@ -1415,9 +1592,10 @@ namespace KmgLoaderCompatHarness
                 ["noUseMagicDeviceRoll"] = !rules.OfType<JObject>().Any(rule => (bool)rule["useMagicDeviceRolled"]),
                 ["effectOnTheReader"] = gained.Length > 0, ["oneScrollSpent"] = Held(scroll) == heldBefore - 1
             };
+            foreach (Buff buff in gained) buff.Remove();
+            checks["otherActorsKeepTheirBuffs"] = OtherActorsUnchanged(row, reader, reader, othersBefore);
             bool read = AllHold(row, checks, "magic circle scroll: " + reader.CharacterName + " " + name + ": ", "expected the native control scroll to be read from the inventory");
             row["verdict"] = read ? "read through the class list" : "NOT read";
-            foreach (Buff buff in gained) buff.Remove();
             CloseServiceWindow();
             yield return GameSeconds(0.4);
         }
@@ -1434,6 +1612,7 @@ namespace KmgLoaderCompatHarness
             yield return GameSeconds(0.4);
             int heldBefore = Held(scroll), castsBefore = scrollCasts.Casts.Count;
             var buffsBefore = new HashSet<Buff>(bearer.Buffs.Enumerable);
+            Dictionary<UnitEntityData, string> othersBefore = OtherActorsBuffs(bearer);
             bool selectedIsReader = Game.Instance.UI.SelectionManager.IsSingleSelected && ReferenceEquals(UIUtility.GetCurrentCharacter(), reader);
             ActionBarGroupSlot bar = null;
             foreach (object w in QuickItemsSlot(reader, item, row, slot => bar = slot)) yield return w;
@@ -1459,18 +1638,19 @@ namespace KmgLoaderCompatHarness
             var rules = new JArray();
             for (int index = castsBefore; index < scrollCasts.Casts.Count; index++) rules.Add(scrollCasts.Casts[index].DeepClone());
             row["castRules"] = rules;
-            var checks = new JObject
+            var checks = Checks(BeltGroupChecks(row, selectedIsReader, bar != null));
+            foreach (Buff buff in gained) buff.Remove();
+            foreach (KeyValuePair<string, JToken> check in new JObject
             {
-                ["selectedCharacterIsReader"] = selectedIsReader, ["quickItemsGroupOpen"] = (bool?)row["quickItemsGroupOpen"] == true,
-                ["beltSlotShownInGroup"] = bar != null, ["slotEnabled"] = active, ["slotClicked"] = slotClicked,
+                ["otherActorsKeepTheirBuffs"] = OtherActorsUnchanged(row, reader, bearer, othersBefore),
+                ["slotEnabled"] = active, ["slotClicked"] = slotClicked,
                 ["targetSelectionStartedFromSlot"] = selectionStarted, ["castOrderedOnBearer"] = ordered,
                 ["itemCastByTheReader"] = rules.OfType<JObject>().Any(rule => (string)rule["sourceItem"] == scroll.name && (string)rule["initiator"] == reader.CharacterName && (bool)rule["success"]),
                 ["noUseMagicDeviceRoll"] = !rules.OfType<JObject>().Any(rule => (bool)rule["useMagicDeviceRolled"]),
                 ["effectOnTheBearer"] = gained.Length > 0, ["oneScrollSpent"] = Held(scroll) == heldBefore - 1
-            };
+            }) checks[check.Key] = check.Value;
             bool read = AllHold(row, checks, "magic circle scroll: " + reader.CharacterName + " " + name + ": ", "expected the native control scroll to be read from the belt");
             row["verdict"] = read ? "read through the class list" : "NOT read";
-            foreach (Buff buff in gained) buff.Remove();
             reader.Commands.InterruptAll(true);
             reader.Remove<UnitPartTouch>();
             ClearCooldown(reader);

@@ -33,21 +33,21 @@ not an uninstall-safety claim.
 
 ## Other mods' Magic Circle
 
-If another mod offers its own Magic Circle to player characters, this module
-stands aside for the session. "Offers" means that a spell list players use
-holds that spell or a grouped spell that exposes it as a choice: the list of a
-selectable class's or archetype's spellbook, or a list that a feature names,
-such as a domain. The module then withdraws its spell-list entries, disables
-new casts and scroll use, and logs `[magic-circle][duplicate.final-live]` with
-that mod's spell. Known spells and scrolls stay visible but inert, as with the
-module OFF.
+If another mod registers an ability whose blueprint or display name contains
+"Magic Circle against" or "Magic Circle from", this module stands aside for
+the session. It withdraws its spell-list entries, disables new casts and scroll
+use, and logs `[magic-circle][duplicate.final-live]` with that ability. Known
+spells and scrolls stay visible but inert, as with the module OFF. This holds
+however the other ability is offered: on any spell list, as a choice of a
+grouped spell, or granted directly by a feature.
 
-An ability of another mod that only shares the name does not affect this
-module: for example a creature's or story character's own "Magic Circle against
-Good" that no such list offers, including a copy of a native spell that keeps
-the original's grouping link or list metadata. Such abilities are named once in
-the log as `[magic-circle][foreign-named.not-competing]`, and the spells and
-scrolls here keep working.
+Two abilities are passed over because they are known not to be player spells:
+Kingmaker Waking Rune's boss-encounter abilities `KWR_VandianaMagicCircleSpell`
+and `KWR_A4Prepared_MagicCircleAgainstGood`. With them present the log holds
+`[magic-circle][known-encounter-content.ignored]`, and the spells and scrolls
+here keep working. The exception is by exact identity and blueprint name; any
+other ability of that or another mod named like Magic Circle still withdraws
+this module's Magic Circle.
 
 ## Access and acquisition
 
