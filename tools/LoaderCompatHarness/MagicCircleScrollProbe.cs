@@ -88,6 +88,12 @@ namespace KmgLoaderCompatHarness
         /// <summary>The party, remote, former-companion and cross-scene rosters as the last scroll script found them (the residue script compares).</summary>
         internal static string ScrollIntakeRosters;
 
+        /// <summary>What the last scroll script had set up when it held for the pending-control interruption check (JSON; null when it did not).</summary>
+        internal static string ScrollLastHold;
+
+        /// <summary>The cleanup row of the last scroll script's release (JSON), for the residue script.</summary>
+        internal static string ScrollLastRelease;
+
         private sealed class ScrollCircle
         {
             internal string Alignment;
@@ -150,6 +156,8 @@ namespace KmgLoaderCompatHarness
         private readonly List<string> scrollUnrestorable = new List<string>();
         /// <summary>Other actors' buffs as they were just before a control cast was dispatched, until that cast's own check has run.</summary>
         private Dictionary<UnitEntityData, List<ScrollProbeVerdicts.BuffObservation>> scrollPendingControl;
+        /// <summary>Set for the pending-control interruption check: the control route records into it and waits once its cast is dispatched.</summary>
+        private JObject scrollHoldAtPendingControl;
         private readonly Dictionary<object, string> scrollIdentities = new Dictionary<object, string>(new ByReference());
 
         private sealed class ByReference : IEqualityComparer<object>
@@ -191,6 +199,13 @@ namespace KmgLoaderCompatHarness
                 return new ScrollProbeVerdicts.BuffObservation(Identity(buff, "b"), buff.Blueprint.AssetGuid, caster == null ? null : caster.UniqueId, buff.EndTime.Ticks,
                     buff.Blueprint.name + (caster == null ? string.Empty : " of " + caster.CharacterName));
             }).ToList();
+        }
+
+        /// <summary>The actors release reads and judges: those of the run's intake and those of a pending control cast's snapshot.</summary>
+        private List<UnitEntityData> JudgedAtRelease()
+        {
+            return ScrollProbeVerdicts.ActorsJudgedAtRelease<UnitEntityData>(scrollIntakeBuffs == null ? null : scrollIntakeBuffs.Keys.ToList(),
+                scrollPendingControl == null ? null : scrollPendingControl.Keys.ToList());
         }
 
         private string[] ProbeCasterIds()
@@ -263,6 +278,8 @@ namespace KmgLoaderCompatHarness
             scrollCastsSubscribed = true;
             ScrollObserversLive++;
             ScrollIntakeRosters = RosterText();
+            ScrollLastHold = null;
+            ScrollLastRelease = null;
             scrollRows["rostersAtIntake"] = Rosters();
             List<UnitEntityData> existing = Game.Instance.State.Units.Where(unit => unit != null && !spawned.Contains(unit)).Distinct().ToList();
             scrollIntakeBuffs = existing.ToDictionary(unit => unit, BuffState);
@@ -357,14 +374,18 @@ namespace KmgLoaderCompatHarness
                 witness["afterWitnessesWithdrawn"] = withdrawn.Row();
                 witnessed &= Game.Instance.IsPaused;
                 witnessed &= Holds(witness, "witnessesWithdrawnBeforeTimeAdvances", ScrollProbeVerdicts.WitnessesWithdrawn(intake.Active, intake.Queue, withdrawn.Active, withdrawn.Queue, names));
-                // Time resumes with the brains off: the actor still holds what it held at intake and has not moved.
+                // The exact comparison with intake belongs to the paused boundary above. Once time resumes the actor is
+                // free to run commands of its own (a queued move may start, travel and finish), so the only things
+                // required afterwards are that no witness is held and none ever started. The actor's commands and its
+                // displacement are recorded as observations, not judged.
                 yield return GameSeconds(0.5);
                 CommandState resumed = CommandsOf(scrollWitnessUnit);
+                bool started = scrollWitnesses.Any(command => command.IsStarted || command.IsFinished && command.Result == UnitCommand.ResultType.Success);
                 witness["afterTimeResumed"] = resumed.Row();
                 witness["metresMovedAfterTimeResumed"] = Math.Round((scrollWitnessUnit.Position - stood).magnitude, 2);
-                witness["witnessesStartedOrFinished"] = scrollWitnesses.Any(command => command.IsStarted || command.IsFinished && command.Result == UnitCommand.ResultType.Success);
-                witnessed &= Holds(witness, "originalCommandsWhenTimeResumed", ScrollProbeVerdicts.WitnessesWithdrawn(intake.Active, intake.Queue, resumed.Active, resumed.Queue, names));
-                witnessed &= (double)witness["metresMovedAfterTimeResumed"] < 0.05 && !(bool)witness["witnessesStartedOrFinished"];
+                witness["actorHadCommandsOfItsOwnAtIntake"] = intake.Active.Any(command => command != "-") || intake.Queue.Count != 0;
+                witness["witnessesStartedOrFinished"] = started;
+                witnessed &= Holds(witness, "noWitnessRanAfterTimeResumed", ScrollProbeVerdicts.WitnessesNeverRan(resumed.Active, resumed.Queue, names, started));
                 Game.Instance.IsPaused = true;
             }
 
@@ -402,8 +423,9 @@ namespace KmgLoaderCompatHarness
             Dictionary<UnitEntityData, List<ScrollProbeVerdicts.BuffObservation>> beforeCleanup = null;
             attempt("existing actors' effects before cleanup", () =>
             {
-                beforeCleanup = (scrollIntakeBuffs ?? new Dictionary<UnitEntityData, List<ScrollProbeVerdicts.BuffObservation>>()).Keys
-                    .Where(unit => unit != null && unit.IsInState).ToDictionary(unit => unit, BuffState);
+                // The actors of the run's intake and of a pending control cast's snapshot: an actor that entered the
+                // scene after intake is known only from the latter.
+                beforeCleanup = JudgedAtRelease().Where(unit => unit != null && unit.IsInState).ToDictionary(unit => unit, BuffState);
             });
             attempt("pointer mode", () => Game.Instance.ClickEventsController.ClearPointerMode());
             attempt("context menu", CloseStashMenu);
@@ -536,31 +558,41 @@ namespace KmgLoaderCompatHarness
             // Existing actors' buffs against intake, by instance. Whatever a probe cast changed and could not be undone
             // (during the control casts or over the run) is a fault; the scene's own changes are listed.
             var sceneOwn = new JArray();
+            JArray firstSeenBeforeTheControl = new JArray(), probeEffectsBeforeCleanup = new JArray();
+            int judged = 0;
             attempt("existing actors' effects against intake", () =>
             {
                 var unrestorable = new List<string>(scrollUnrestorable);
                 string[] casters = ProbeCasterIds();
                 if (beforeCleanup == null) throw new InvalidOperationException("existing actors' effects could not be read before cleanup");
-                foreach (KeyValuePair<UnitEntityData, List<ScrollProbeVerdicts.BuffObservation>> pair in scrollIntakeBuffs ?? new Dictionary<UnitEntityData, List<ScrollProbeVerdicts.BuffObservation>>())
+                // Every surviving actor with a baseline is judged: against intake if it was there then, and against
+                // the snapshot of a control cast that was dispatched and whose own check never ran if it is in that
+                // snapshot. The probe's own characters are gone by now and are not judged.
+                var actors = new List<ScrollProbeVerdicts.ReleaseActor>();
+                foreach (UnitEntityData unit in JudgedAtRelease())
                 {
-                    if (pair.Key == null || !pair.Key.IsInState) continue;
-                    List<ScrollProbeVerdicts.BuffObservation> now = BuffState(pair.Key), earlier;
-                    if (!beforeCleanup.TryGetValue(pair.Key, out earlier)) earlier = now;
-                    foreach (string change in ScrollProbeVerdicts.ReleaseBuffFaults(pair.Value, earlier, now, casters, scrollProbeBuffBlueprints))
-                        unrestorable.Add(pair.Key.CharacterName + " (against intake): " + change);
-                    foreach (string change in ScrollProbeVerdicts.BuffChanges(pair.Value, now, casters, scrollProbeBuffBlueprints).SceneOwn) sceneOwn.Add(pair.Key.CharacterName + ": " + change);
+                    if (unit == null) continue;
+                    bool survives = unit.IsInState && !scrollParty.Contains(unit);
+                    List<ScrollProbeVerdicts.BuffObservation> intake = null, control = null, earlier;
+                    if (scrollIntakeBuffs != null) scrollIntakeBuffs.TryGetValue(unit, out intake);
+                    if (scrollPendingControl != null) scrollPendingControl.TryGetValue(unit, out control);
+                    beforeCleanup.TryGetValue(unit, out earlier);
+                    var actor = new ScrollProbeVerdicts.ReleaseActor
+                    {
+                        Name = survives ? unit.CharacterName : "an actor no longer in the scene", Survives = survives, AtIntake = intake, BeforePendingControl = control,
+                        BeforeCleanup = earlier, AfterCleanup = survives ? BuffState(unit) : null
+                    };
+                    actors.Add(actor);
+                    if (!survives) continue;
+                    judged++;
+                    if (intake == null) firstSeenBeforeTheControl.Add(actor.Name);
+                    else
+                        foreach (string change in ScrollProbeVerdicts.BuffChanges(intake, actor.AfterCleanup, casters, scrollProbeBuffBlueprints).SceneOwn) sceneOwn.Add(actor.Name + ": " + change);
+                    foreach (ScrollProbeVerdicts.BuffObservation buff in earlier ?? new List<ScrollProbeVerdicts.BuffObservation>())
+                        if (buff.Caster != null && casters.Contains(buff.Caster)) probeEffectsBeforeCleanup.Add(actor.Name + ": " + buff.Name);
                 }
 
-                // A control cast that was dispatched and whose own check never ran: its baseline, taken just before
-                // dispatch, is judged the same way (surviving actors only; probe characters are gone by now).
-                foreach (KeyValuePair<UnitEntityData, List<ScrollProbeVerdicts.BuffObservation>> pair in scrollPendingControl ?? new Dictionary<UnitEntityData, List<ScrollProbeVerdicts.BuffObservation>>())
-                {
-                    List<ScrollProbeVerdicts.BuffObservation> earlier;
-                    if (pair.Key == null || !pair.Key.IsInState || !beforeCleanup.TryGetValue(pair.Key, out earlier)) continue;
-                    foreach (string change in ScrollProbeVerdicts.ReleaseBuffFaults(pair.Value, earlier, BuffState(pair.Key), casters, scrollProbeBuffBlueprints))
-                        unrestorable.Add(pair.Key.CharacterName + " (against the interrupted control cast's baseline): " + change);
-                }
-
+                unrestorable.AddRange(ScrollProbeVerdicts.ReleaseIsolationFaults(actors, casters, scrollProbeBuffBlueprints));
                 if (unrestorable.Count != 0) throw new InvalidOperationException("the probe's casts changed existing actors' effects: " + string.Join("; ", unrestorable.Distinct().ToArray()));
             });
 
@@ -571,23 +603,28 @@ namespace KmgLoaderCompatHarness
                 if (rostersNow != ScrollIntakeRosters)
                     throw new InvalidOperationException("the rosters differ from intake: " + rostersNow + "; not at intake: " + CrossSceneNotAtIntake().ToString(Newtonsoft.Json.Formatting.None));
             });
+            var cleanup = new JObject
+            {
+                ["faults"] = new JArray(faults.Cast<object>().ToArray()),
+                ["partyAfter"] = new JArray(Game.Instance.Player.Party.Select(u => (object)u.CharacterName).ToArray()),
+                ["remainingProbeItems"] = scrollItems.Count(item => item.Collection != null),
+                ["observersLive"] = ScrollObserversLive, ["silencedOutstanding"] = ScrollSilencedOutstanding,
+                ["rostersEqualIntake"] = rostersNow != null && rostersNow == ScrollIntakeRosters,
+                ["sceneOwnBuffChangesOverTheRun"] = sceneOwn,
+                ["existingActorsReadBeforeCleanup"] = beforeCleanup == null ? 0 : beforeCleanup.Count,
+                ["survivingActorsJudged"] = judged,
+                ["controlCastPendingAtRelease"] = scrollPendingControl != null,
+                ["survivingActorsFirstSeenInThePendingControlSnapshot"] = firstSeenBeforeTheControl,
+                ["probeEffectsOnSurvivingActorsBeforeCleanup"] = probeEffectsBeforeCleanup,
+                ["witnessCommands"] = witnessStates,
+                ["companionDisposal"] = scrollParty.Count + " through Player.DismissCompanion and the engine's destruction pass; " +
+                    scrollParty.Count(member => spawned.Contains(member)) + " also in the generic unit disposal"
+            };
+            ScrollLastRelease = cleanup.ToString(Newtonsoft.Json.Formatting.None);
             if (scrollRows != null)
             {
                 scrollRows["castRules"] = scrollCasts.Casts;
-                scrollRows["cleanup"] = new JObject
-                {
-                    ["faults"] = new JArray(faults.Cast<object>().ToArray()),
-                    ["partyAfter"] = new JArray(Game.Instance.Player.Party.Select(u => (object)u.CharacterName).ToArray()),
-                    ["remainingProbeItems"] = scrollItems.Count(item => item.Collection != null),
-                    ["observersLive"] = ScrollObserversLive, ["silencedOutstanding"] = ScrollSilencedOutstanding,
-                    ["rostersEqualIntake"] = rostersNow != null && rostersNow == ScrollIntakeRosters,
-                    ["sceneOwnBuffChangesOverTheRun"] = sceneOwn,
-                    ["existingActorsReadBeforeCleanup"] = beforeCleanup == null ? 0 : beforeCleanup.Count,
-                    ["controlCastPendingAtRelease"] = scrollPendingControl != null,
-                    ["witnessCommands"] = witnessStates,
-                    ["companionDisposal"] = scrollParty.Count + " through Player.DismissCompanion and the engine's destruction pass; " +
-                        scrollParty.Count(member => spawned.Contains(member)) + " also in the generic unit disposal"
-                };
+                scrollRows["cleanup"] = cleanup;
             }
 
             scrollParty.Clear();
@@ -631,6 +668,35 @@ namespace KmgLoaderCompatHarness
             if (scrolls != 0 || beltScrolls != 0) findings.Add("magic circle scroll residue: probe scrolls remain");
             if (inventory != null && inventory.IsShow) findings.Add("magic circle scroll residue: the inventory window is still open");
             if (game.SelectedAbilityHandler.Ability != null) findings.Add("magic circle scroll residue: an ability is still selected");
+            // What the interrupted script had set up when it held, and what its release reported.
+            JObject hold = ScrollLastHold == null ? null : JObject.Parse(ScrollLastHold), release = ScrollLastRelease == null ? null : JObject.Parse(ScrollLastRelease);
+            row["interruptedScriptsHold"] = hold;
+            row["interruptedScriptsRelease"] = release;
+            string require;
+            if (ids.TryGetValue("requirePendingControl", out require) && require == "true")
+            {
+                // This session is the pending-control case only if the script got that far before its step ended.
+                Func<JToken, bool> yes = token => token != null && token.Type == JTokenType.Boolean && (bool)token;
+                Func<JToken, int> count = token => token is JArray ? ((JArray)token).Count : -1;
+                JObject late = hold == null ? null : hold["lateAlly"] as JObject;
+                var required = new JObject
+                {
+                    ["holdReachedWithTheControlDispatched"] = hold != null && yes(hold["reached"]) && yes(hold["useClicked"]) && yes(hold["controlEffectOnTheReader"]) &&
+                        yes(hold["snapshotAwaitsTheCastsOwnCheck"]),
+                    ["lateAllyAbsentAtIntakeWithItsOwnEffect"] = late != null && yes(late["inScene"]) && !yes(late["inTheRunsIntake"]) && yes(late["carriesOwnEffect"]),
+                    ["earlierProbeEffectOnLateAllyAndRetainedMember"] = late != null && yes(late["carriesEarlierProbeEffect"]) && yes(hold["retainedPartyMemberCarriesEarlierProbeEffect"]),
+                    ["releaseRanWithTheControlPending"] = release != null && yes(release["controlCastPendingAtRelease"]),
+                    ["releaseJudgedTheLateAlly"] = release != null && late != null &&
+                        (release["survivingActorsFirstSeenInThePendingControlSnapshot"] as JArray ?? new JArray()).Any(name => (string)name == (string)late["name"]),
+                    ["releaseSawTheEarlierProbeEffectsBeforeCleanup"] = release != null && count(release["probeEffectsOnSurvivingActorsBeforeCleanup"]) >= 2,
+                    ["releaseReportedNoFault"] = release != null && count(release["faults"]) == 0,
+                    ["rostersEqualIntakeAtRelease"] = release != null && yes(release["rostersEqualIntake"])
+                };
+                row["pendingControlCase"] = required;
+                foreach (KeyValuePair<string, JToken> check in required)
+                    if (!(bool)check.Value) findings.Add("magic circle scroll residue: the pending-control interruption case does not hold: " + check.Key);
+            }
+
             yield break;
         }
 
@@ -747,6 +813,12 @@ namespace KmgLoaderCompatHarness
                 yield break;
             }
 
+            if (hold == "controlCastPending")
+            {
+                foreach (object w in HoldWithControlCastPending(rows, main, fighter, human, wizardClass, circles["Evil"])) yield return w;
+                yield break;
+            }
+
             bool mainQualifies = ScrollQualifies(main, circles["Evil"].Scroll);
             var negative = new JObject { ["partyHasAnotherQualifiedReader"] = mainQualifies };
             rows["negativeControl"] = negative;
@@ -856,6 +928,76 @@ namespace KmgLoaderCompatHarness
                 foreach (object w in InventoryUse(oracleCases, "inventoryEvil", oracle, circles["Evil"], "list")) yield return w;
                 foreach (object w in BeltUse(oracleCases, "beltChaos", oracle, fighter, circles["Chaos"], "list")) yield return w;
             }
+        }
+
+        /// <summary>
+        /// The interruption check with a control cast pending. The script is brought to the state release must handle
+        /// when a step ends between a control scroll's Use click and that cast's own check, and then waits for the
+        /// step's timeout:
+        /// <list type="bullet">
+        /// <item>an ally that entered the scene after the run's intake, so the snapshot taken before the control click
+        /// is the only baseline it has; it carries an effect of its own, of the blueprint the control spell applies;</item>
+        /// <item>an effect of an earlier probe cast (the circle's recipient buff with the probe's fighter as its
+        /// caster) on that ally and on the retained party member, present when the snapshot is taken;</item>
+        /// <item>the control scroll read by the wizard from her inventory, its buff on her, its own check not run.</item>
+        /// </list>
+        /// Release must then read and judge the late ally, remove the earlier probe effects without reporting them as
+        /// a loss, and leave the ally's own effect as it was. What was set up is kept in ScrollLastHold and what release
+        /// did in ScrollLastRelease; the residue step requires both (a step that timed out earlier is not this case).
+        /// </summary>
+        private IEnumerable<object> HoldWithControlCastPending(JObject rows, UnitEntityData main, UnitEntityData fighter, BlueprintRace human,
+            BlueprintCharacterClass wizardClass, ScrollCircle circle)
+        {
+            var held = new JObject { ["holdAfter"] = "controlCastPending" };
+            rows["heldForInterruption"] = held;
+            ScrollLastHold = held.ToString(Newtonsoft.Json.Formatting.None);
+            UnitEntityData wizard = ScrollPartyMember("Scroll Wizard", Near(0f, 2.0f), human, Gender.Female, wizardClass, Alignment.NeutralGood, u => u.Stats.Intelligence.BaseValue = 25);
+            ScrollLevel(wizard, wizardClass, 5, null, null);
+            yield return GameSeconds(0.5);
+            BlueprintItemEquipmentUsable native = NativeControlScroll(wizardClass.Spellbook.SpellList);
+            BlueprintBuff[] applied = native == null ? new BlueprintBuff[0] : AppliedBuffs(native.Ability);
+            // Known to release before the control is dispatched, as in the full script.
+            foreach (BlueprintBuff buff in applied) scrollProbeBuffBlueprints.Add(buff.AssetGuid);
+            BlueprintBuff earlierEffect = circle.Recipient;
+            held["nativeControlScroll"] = native == null ? null : native.Name;
+            held["controlSpellApplies"] = new JArray(applied.Select(buff => (object)buff.name).ToArray());
+            held["earlierProbeEffect"] = earlierEffect == null ? null : earlierEffect.name + " with " + fighter.CharacterName + " as its caster";
+            if (native == null || applied.Length == 0 || earlierEffect == null)
+            {
+                findings.Add("magic circle scroll: the pending-control hold could not be set up (no control scroll, no buff it applies, or no circle recipient buff)");
+                yield break;
+            }
+
+            // The late ally: a friendly actor of the generic kind, spawned after intake. It is not one of the probe's
+            // party members, so it survives the scroll script's release (the probe's generic release disposes it later).
+            UnitEntityData late = SpawnFriendly("ScrollLateAlly", Near(-2.0f, -2.0f));
+            yield return Until("the late ally in the scene", () => late.IsInState, 20);
+            if (!late.IsInState)
+            {
+                findings.Add("magic circle scroll: the late ally did not enter the scene; the pending-control hold was not set up");
+                yield break;
+            }
+
+            yield return GameSeconds(0.3);
+            late.IsBrainActive = false;
+            bool atIntake = scrollIntakeBuffs != null && scrollIntakeBuffs.ContainsKey(late);
+            Buff own = late.Descriptor.AddBuff(applied[0], late, TimeSpan.FromMinutes(30));
+            Buff earlierOnLate = late.Descriptor.AddBuff(earlierEffect, fighter, TimeSpan.FromMinutes(50));
+            Buff earlierOnMain = main.Descriptor.AddBuff(earlierEffect, fighter, TimeSpan.FromMinutes(50));
+            yield return GameSeconds(0.3);
+            Func<UnitEntityData, Buff, bool> carries = (unit, buff) => buff != null && unit.Buffs.Enumerable.Any(candidate => ReferenceEquals(candidate, buff));
+            held["lateAlly"] = new JObject
+            {
+                ["name"] = late.CharacterName, ["inScene"] = late.IsInState, ["inTheRunsIntake"] = atIntake,
+                ["ownEffect"] = own == null ? null : own.Blueprint.name + " (caster: itself) until " + own.EndTime.Ticks,
+                ["carriesOwnEffect"] = carries(late, own), ["carriesEarlierProbeEffect"] = carries(late, earlierOnLate)
+            };
+            held["retainedPartyMemberCarriesEarlierProbeEffect"] = carries(main, earlierOnMain);
+            ScrollLastHold = held.ToString(Newtonsoft.Json.Formatting.None);
+            scrollHoldAtPendingControl = held;
+            foreach (object w in NativeInventoryUse(held, "controlCast", wizard, native)) yield return w;
+            // Reached only if the control route returned without holding.
+            findings.Add("magic circle scroll: the pending-control hold was not reached");
         }
 
         /// <summary>With another mod's ability named like Magic Circle that is not the identified encounter content, the product withdraws its own.</summary>
@@ -1925,6 +2067,22 @@ namespace KmgLoaderCompatHarness
             var rules = new JArray();
             for (int index = castsBefore; index < scrollCasts.Casts.Count; index++) rules.Add(scrollCasts.Casts[index].DeepClone());
             row["castRules"] = rules;
+            if (scrollHoldAtPendingControl != null)
+            {
+                // The interruption check: the control was dispatched and its own check (below) has not run. The step's
+                // timeout ends the script here, through the probe's release.
+                JObject held = scrollHoldAtPendingControl;
+                held["useClicked"] = clicked;
+                held["controlCastRules"] = rules.Count;
+                held["controlEffectOnTheReader"] = gained.Length > 0;
+                held["actorsInTheSnapshotBeforeTheClick"] = othersBefore.Count;
+                held["snapshotAwaitsTheCastsOwnCheck"] = ReferenceEquals(scrollPendingControl, othersBefore);
+                held["reached"] = true;
+                ScrollLastHold = held.ToString(Newtonsoft.Json.Formatting.None);
+                yield return Until("the pending control cast's hold", () => false, 3600);
+                yield break;
+            }
+
             var checks = new JObject
             {
                 ["stashSlotShown"] = slot != null, ["inventoryCharacterIsReader"] = ReferenceEquals(current, reader),

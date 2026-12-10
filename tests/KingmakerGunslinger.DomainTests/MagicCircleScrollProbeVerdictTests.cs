@@ -75,6 +75,107 @@ namespace KingmakerGunslinger.DomainTests
                 "Losing the actor's own move, or changing its destination, fails.");
         }
 
+        internal static void ActorsOwnMoveMayRunAfterWithdrawal()
+        {
+            // The actor has a queued move of its own to another place, and a free movement slot (slot 3).
+            string[] active = { "-", "-", "-", "-" }, queue = { "c2:UnitMoveTo@(5.0,0.0,3.0)" }, empty = new string[0];
+            string[] witnesses = { "c8:UnitMoveTo@(1.0,0.0,1.0)", "c9:UnitMoveTo@(1.0,0.0,1.0)" };
+            Assertions.True(ScrollProbeVerdicts.AllHold(ScrollProbeVerdicts.WitnessesWithdrawn(active, queue, active, queue, witnesses)),
+                "At the paused withdrawal the actor's own move is still queued with its own destination.");
+            // Time resumes: the engine promotes the actor's own move into the free movement slot.
+            string[] moving = { "-", "-", "-", "c2:UnitMoveTo@(5.0,0.0,3.0)" };
+            Assertions.True(ScrollProbeVerdicts.AllHold(ScrollProbeVerdicts.WitnessesNeverRan(moving, empty, witnesses, false)),
+                "The actor's own move becoming active after time resumes passes.");
+            Assertions.True(ScrollProbeVerdicts.AllHold(ScrollProbeVerdicts.WitnessesNeverRan(active, empty, witnesses, false)),
+                "The actor's own move having completed after time resumes passes.");
+            Assertions.True(!ScrollProbeVerdicts.AllHold(ScrollProbeVerdicts.WitnessesWithdrawn(active, queue, moving, empty, witnesses)),
+                "The exact comparison with intake, which belongs to the paused boundary, would reject that legitimate movement.");
+            Assertions.True(!ScrollProbeVerdicts.AllHold(ScrollProbeVerdicts.WitnessesNeverRan(moving, new[] { witnesses[1] }, witnesses, false)),
+                "A witness left queued after time resumes fails.");
+            Assertions.True(!ScrollProbeVerdicts.AllHold(ScrollProbeVerdicts.WitnessesNeverRan(new[] { "-", "-", "-", witnesses[0] }, empty, witnesses, false)),
+                "A witness in the movement slot fails.");
+            Assertions.True(!ScrollProbeVerdicts.AllHold(ScrollProbeVerdicts.WitnessesNeverRan(active, empty, witnesses, true)),
+                "A witness that started fails even when it is no longer held.");
+        }
+
+        internal static void InterruptedReleaseJudgesActorsFirstSeenBeforeTheClick()
+        {
+            string[] probe = { "reader" }, control = { "bp-control" };
+            // The ally entered the scene after the run's intake; the snapshot before the control click is its only baseline.
+            System.Collections.Generic.List<string> judged = ScrollProbeVerdicts.ActorsJudgedAtRelease(new[] { "main", "npc" }, new[] { "main", "npc", "late-ally", "reader" });
+            Assertions.True(judged.Count == 4 && judged.Contains("late-ally"), "Release selects the actors of intake and of the pending control's snapshot, each once.");
+            Assertions.True(ScrollProbeVerdicts.ActorsJudgedAtRelease(new[] { "main", "npc" }, null).Count == 2, "With no control pending the intake actors are selected.");
+            var original = new ScrollProbeVerdicts.BuffObservation("i1", "bp-control", "late-ally", 9000);
+            var other = new ScrollProbeVerdicts.BuffObservation("i2", "bp-other", "late-ally", 5000);
+            var replacement = new ScrollProbeVerdicts.BuffObservation("i3", "bp-control", "reader", 9000);
+            var extended = new ScrollProbeVerdicts.BuffObservation("i1", "bp-control", "late-ally", 12000);
+            System.Func<ScrollProbeVerdicts.BuffObservation[], ScrollProbeVerdicts.BuffObservation[], int> faults = (beforeCleanup, afterCleanup) =>
+                ScrollProbeVerdicts.ReleaseIsolationFaults(new[]
+                {
+                    new ScrollProbeVerdicts.ReleaseActor
+                    {
+                        Name = "late-ally", Survives = true, AtIntake = null, BeforePendingControl = new[] { original, other }, BeforeCleanup = beforeCleanup,
+                        AfterCleanup = afterCleanup
+                    },
+                    // The reader is in the snapshot too; it is the probe's own and gone after cleanup.
+                    new ScrollProbeVerdicts.ReleaseActor { Name = "reader", Survives = false, BeforePendingControl = new ScrollProbeVerdicts.BuffObservation[0] }
+                }, probe, control).Count;
+            Assertions.True(faults(new[] { other, replacement }, new[] { other }) != 0,
+                "A same-blueprint replacement on the late ally fails isolation although cleanup removed the replacement.");
+            Assertions.True(faults(new[] { extended, other }, new[] { extended, other }) != 0, "An in-place extension of the late ally's effect fails isolation.");
+            Assertions.True(faults(new[] { original, other }, new[] { original, other }) == 0, "An untouched late ally passes.");
+            Assertions.True(faults(null, new[] { original, other }) != 0 && faults(new[] { original, other }, null) != 0,
+                "A surviving actor with a baseline that was not read before or after cleanup is a fault, not a skipped actor.");
+            Assertions.True(ScrollProbeVerdicts.ReleaseIsolationFaults(new[]
+            {
+                new ScrollProbeVerdicts.ReleaseActor { Name = "bystander", Survives = true, BeforeCleanup = new[] { replacement }, AfterCleanup = new[] { replacement } }
+            }, probe, control).Count == 0, "An actor with no baseline at all is not judged.");
+            // An intake actor in the same release is judged against both of its baselines.
+            Assertions.True(ScrollProbeVerdicts.ReleaseIsolationFaults(new[]
+            {
+                new ScrollProbeVerdicts.ReleaseActor
+                {
+                    Name = "main", Survives = true, AtIntake = new[] { original, other }, BeforePendingControl = new[] { original, other },
+                    BeforeCleanup = new[] { other, replacement }, AfterCleanup = new[] { other }
+                }
+            }, probe, control).Count == 2, "An intake actor's lost effect is reported against intake and against the pending control's snapshot.");
+        }
+
+        internal static void InterruptedReleaseKeepsCasterOwnership()
+        {
+            string[] probe = { "reader", "fighter" }, control = { "bp-control", "bp-recipient" };
+            // An earlier probe cast left a circle recipient on the ally; the ally's own effects were none at intake.
+            var probeOwned = new ScrollProbeVerdicts.BuffObservation("i1", "bp-recipient", "fighter", 30000);
+            var allyOwned = new ScrollProbeVerdicts.BuffObservation("i2", "bp-recipient", "ally-caster", 9000);
+            var none = new ScrollProbeVerdicts.BuffObservation[0];
+            System.Func<ScrollProbeVerdicts.BuffObservation[], ScrollProbeVerdicts.BuffObservation[], ScrollProbeVerdicts.BuffObservation[], ScrollProbeVerdicts.BuffObservation[], int> faults =
+                (intake, beforeClick, beforeCleanup, afterCleanup) => ScrollProbeVerdicts.ReleaseIsolationFaults(new[]
+                {
+                    new ScrollProbeVerdicts.ReleaseActor
+                    {
+                        Name = "ally", Survives = true, AtIntake = intake, BeforePendingControl = beforeClick, BeforeCleanup = beforeCleanup, AfterCleanup = afterCleanup
+                    }
+                }, probe, control).Count;
+            Assertions.True(faults(none, new[] { probeOwned }, new[] { probeOwned }, none) == 0,
+                "An empty intake, a probe-owned recipient before the click and before cleanup, and an empty final state: the actor is restored.");
+            Assertions.True(faults(null, new[] { probeOwned }, new[] { probeOwned }, none) == 0, "The same holds for an ally first seen before the click.");
+            Assertions.True(faults(new[] { allyOwned }, new[] { allyOwned, probeOwned }, new[] { allyOwned, probeOwned }, new[] { allyOwned }) == 0,
+                "Removing the probe's recipient while the ally's own effect of the same blueprint stays passes.");
+            Assertions.True(faults(new[] { allyOwned }, new[] { allyOwned, probeOwned }, new[] { probeOwned }, none) != 0 &&
+                faults(null, new[] { allyOwned, probeOwned }, new[] { probeOwned }, none) != 0,
+                "Losing the ally-owned original of the same blueprint fails, against intake and against the snapshot alone.");
+            Assertions.True(faults(null, new[] { allyOwned, probeOwned }, new[] { new ScrollProbeVerdicts.BuffObservation("i2", "bp-recipient", "ally-caster", 12000), probeOwned },
+                new[] { new ScrollProbeVerdicts.BuffObservation("i2", "bp-recipient", "ally-caster", 12000) }) != 0, "Re-timing the ally-owned original fails.");
+            Assertions.True(faults(none, new[] { probeOwned }, new[] { probeOwned }, new[] { probeOwned }) != 0,
+                "A probe-owned effect left after cleanup fails, also when the snapshot before the click already held it.");
+            ScrollProbeVerdicts.BuffChangeReport removed = ScrollProbeVerdicts.BuffChanges(new[] { probeOwned, allyOwned }, new[] { allyOwned }, probe, control);
+            Assertions.True(removed.Attributable.Count == 1 && removed.Unrestorable.Count == 0 && removed.SceneOwn.Count == 0,
+                "The loss of an earlier probe-owned instance is the probe's change and takes nothing of the actor's own.");
+            ScrollProbeVerdicts.BuffChangeReport lost = ScrollProbeVerdicts.BuffChanges(new[] { probeOwned, allyOwned }, new[] { probeOwned }, probe, new string[0]);
+            Assertions.True(lost.Unrestorable.Count == 1,
+                "The ally-owned original of a blueprint the probe already owned an instance of is protected even when the blueprint was not announced.");
+        }
+
         internal static void InterruptedControlCastStillFailsIsolation()
         {
             string[] probe = { "reader" }, control = { "bp-control" }, unannounced = new string[0];

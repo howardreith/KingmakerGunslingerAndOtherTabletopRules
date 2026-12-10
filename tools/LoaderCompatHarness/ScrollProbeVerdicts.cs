@@ -93,6 +93,20 @@ namespace KmgLoaderCompatHarness
             };
         }
 
+        /// <summary>
+        /// After game time has resumed: no witness is held in an active slot or in the queue, and none ever started.
+        /// Nothing is required of the actor's own commands here. Their exact preservation is checked at the paused
+        /// withdrawal (WitnessesWithdrawn); once time runs, a move the actor already had may start, travel and finish.
+        /// </summary>
+        public static List<KeyValuePair<string, bool>> WitnessesNeverRan(IList<string> activeAfterTimeResumed, IList<string> queueAfterTimeResumed,
+            IList<string> witnesses, bool anyWitnessStarted)
+        {
+            bool noneHeld = true;
+            foreach (string witness in witnesses)
+                if (activeAfterTimeResumed.Contains(witness) || queueAfterTimeResumed.Contains(witness)) noneHeld = false;
+            return new List<KeyValuePair<string, bool>> { Check("noWitnessHeld", noneHeld), Check("noWitnessStarted", !anyWitnessStarted) };
+        }
+
         private static bool Same(IList<string> left, IList<string> right)
         {
             if (left.Count != right.Count) return false;
@@ -129,6 +143,11 @@ namespace KmgLoaderCompatHarness
         /// that is gone is the probe's when its blueprint is one the probe's casts apply or a probe caster's new instance
         /// of the same blueprint took its place (a replacement); so is an earlier instance of such a blueprint whose
         /// expiry or caster changed (a refresh in place). Anything else is the scene's own.
+        ///
+        /// Ownership decides what must be given back. An earlier instance whose recorded caster is a probe character
+        /// is an effect an earlier probe cast created: its loss or re-timing is the probe's change, but nothing of the
+        /// actor's own is lost with it, so it is never unrestorable. Only an earlier instance from any other caster is
+        /// protected.
         /// </summary>
         public static BuffChangeReport BuffChanges(IList<BuffObservation> before, IList<BuffObservation> after, ICollection<string> probeCasters,
             ICollection<string> probeBlueprints)
@@ -150,10 +169,22 @@ namespace KmgLoaderCompatHarness
                 else report.SceneOwn.Add("gained " + buff.Name + " (caster " + (buff.Caster ?? "none") + ")");
             }
 
+            // A blueprint of which a probe character already owned an instance on this actor is one the probe's casts apply.
+            foreach (BuffObservation buff in before)
+                if (buff.Caster != null && probeCasters.Contains(buff.Caster)) replacedBlueprints.Add(buff.Blueprint);
             foreach (BuffObservation buff in before)
             {
                 BuffObservation now;
                 bool probes = probeBlueprints.Contains(buff.Blueprint) || replacedBlueprints.Contains(buff.Blueprint);
+                if (buff.Caster != null && probeCasters.Contains(buff.Caster))
+                {
+                    // An effect an earlier probe cast created: the probe's own to change or remove.
+                    if (!later.TryGetValue(buff.Instance, out now)) report.Attributable.Add("no longer carries the probe's own earlier " + buff.Name);
+                    else if (now.EndTicks != buff.EndTicks || !string.Equals(now.Caster, buff.Caster, System.StringComparison.Ordinal))
+                        report.Attributable.Add("the probe's own earlier " + buff.Name + " was re-timed or re-cast in place");
+                    continue;
+                }
+
                 if (!later.TryGetValue(buff.Instance, out now))
                 {
                     if (probes)
@@ -182,20 +213,83 @@ namespace KmgLoaderCompatHarness
         /// anything away, and after. Before cleanup a probe caster's replacement of an earlier buff is still there
         /// to be seen, so an earlier effect that was replaced, removed or re-timed is found even when the cast that
         /// did it was interrupted before its own check ran and cleanup then removes the replacement. After cleanup
-        /// anything of the probe's that is still on the actor is reported as well. The blueprints the probe's casts
-        /// apply are known before any cast is dispatched.
+        /// any effect from a probe character that is still on the actor is reported as well, whether or not the
+        /// baseline already held it. The baseline may be the run's intake or the snapshot taken just before a control
+        /// cast; the latter can hold effects of earlier probe casts, which cleanup is meant to remove (BuffChanges
+        /// tells them apart by their recorded caster). The blueprints the probe's casts apply are known before any
+        /// cast is dispatched.
         /// </summary>
-        public static List<string> ReleaseBuffFaults(IList<BuffObservation> atIntake, IList<BuffObservation> beforeCleanup, IList<BuffObservation> afterCleanup,
+        public static List<string> ReleaseBuffFaults(IList<BuffObservation> baseline, IList<BuffObservation> beforeCleanup, IList<BuffObservation> afterCleanup,
             ICollection<string> probeCasters, ICollection<string> probeBlueprints)
         {
             var faults = new List<string>();
-            foreach (string change in BuffChanges(atIntake, beforeCleanup, probeCasters, probeBlueprints).Unrestorable)
+            foreach (string change in BuffChanges(baseline, beforeCleanup, probeCasters, probeBlueprints).Unrestorable)
                 if (!faults.Contains(change)) faults.Add(change);
-            BuffChangeReport after = BuffChanges(atIntake, afterCleanup, probeCasters, probeBlueprints);
-            foreach (string change in after.Unrestorable)
+            foreach (string change in BuffChanges(baseline, afterCleanup, probeCasters, probeBlueprints).Unrestorable)
                 if (!faults.Contains(change)) faults.Add(change);
-            foreach (string change in after.Attributable)
-                if (change.StartsWith("gained ", System.StringComparison.Ordinal) && !faults.Contains(change)) faults.Add(change + " (still present after cleanup)");
+            foreach (BuffObservation buff in afterCleanup)
+            {
+                if (buff.Caster == null || !probeCasters.Contains(buff.Caster)) continue;
+                string left = "still carries " + buff.Name + " from a probe character after cleanup";
+                if (!faults.Contains(left)) faults.Add(left);
+            }
+
+            return faults;
+        }
+
+        /// <summary>
+        /// The actors release reads and judges: every actor of the run's intake and every actor of the snapshot taken
+        /// just before a control cast whose own check has not run. An actor that entered the scene after intake is in
+        /// the second set only.
+        /// </summary>
+        public static List<T> ActorsJudgedAtRelease<T>(IEnumerable<T> atIntake, IEnumerable<T> beforePendingControl)
+        {
+            var actors = new List<T>();
+            foreach (T actor in atIntake ?? new T[0])
+                if (!actors.Contains(actor)) actors.Add(actor);
+            foreach (T actor in beforePendingControl ?? new T[0])
+                if (!actors.Contains(actor)) actors.Add(actor);
+            return actors;
+        }
+
+        /// <summary>What release knows about one actor that has a baseline. A reading that was not taken is null.</summary>
+        public sealed class ReleaseActor
+        {
+            public string Name;
+            /// <summary>Still in the scene after cleanup and not one of the probe's own characters.</summary>
+            public bool Survives;
+            /// <summary>Its buffs at the run's intake; null when it was not in the scene then.</summary>
+            public IList<BuffObservation> AtIntake;
+            /// <summary>Its buffs just before a control cast whose own check never ran; null when no such cast is pending or it was not in that snapshot.</summary>
+            public IList<BuffObservation> BeforePendingControl;
+            public IList<BuffObservation> BeforeCleanup, AfterCleanup;
+        }
+
+        /// <summary>
+        /// The isolation faults release reports for existing actors' effects. Every surviving actor with a baseline is
+        /// judged against each baseline it has (ReleaseBuffFaults). A surviving actor that was not read before and
+        /// after cleanup is a fault of its own: an unread actor cannot be shown restored.
+        /// </summary>
+        public static List<string> ReleaseIsolationFaults(IEnumerable<ReleaseActor> actors, ICollection<string> probeCasters, ICollection<string> probeBlueprints)
+        {
+            var faults = new List<string>();
+            foreach (ReleaseActor actor in actors)
+            {
+                if (!actor.Survives || actor.AtIntake == null && actor.BeforePendingControl == null) continue;
+                if (actor.BeforeCleanup == null || actor.AfterCleanup == null)
+                {
+                    faults.Add(actor.Name + ": a surviving actor with a baseline was not read " + (actor.BeforeCleanup == null ? "before" : "after") + " cleanup");
+                    continue;
+                }
+
+                if (actor.AtIntake != null)
+                    foreach (string change in ReleaseBuffFaults(actor.AtIntake, actor.BeforeCleanup, actor.AfterCleanup, probeCasters, probeBlueprints))
+                        faults.Add(actor.Name + " (against intake): " + change);
+                if (actor.BeforePendingControl != null)
+                    foreach (string change in ReleaseBuffFaults(actor.BeforePendingControl, actor.BeforeCleanup, actor.AfterCleanup, probeCasters, probeBlueprints))
+                        faults.Add(actor.Name + " (against the interrupted control cast's baseline): " + change);
+            }
+
             return faults;
         }
 
