@@ -774,14 +774,18 @@ namespace KmgLoaderCompatHarness
             };
         }
 
-        /// <summary>The display text of the slot's menu entry whose own click callback calls the named ItemSlot method ("UseItem", "CopyItem").</summary>
+        /// <summary>
+        /// The button text of the slot's menu entry whose own click callback calls the named ItemSlot method ("UseItem",
+        /// "CopyItem"), composed as the menu composes it: the entry's content callback if it has one, else its text.
+        /// </summary>
         private static string MenuEntryText(InventorySlot slot, string method)
         {
             ContextMenuData data = slot == null ? null : slot.GetComponent<ContextMenuData>() ?? slot.GetComponentInParent<ContextMenuData>() ?? slot.GetComponentInChildren<ContextMenuData>(true);
             if (data == null) return null;
             foreach (MenuItem entry in data.Items)
                 for (int i = 0; entry.OnClick != null && i < entry.OnClick.GetPersistentEventCount(); i++)
-                    if (entry.OnClick.GetPersistentMethodName(i) == method) return Plain(entry.Text == null ? null : (string)entry.Text);
+                    if (entry.OnClick.GetPersistentMethodName(i) == method)
+                        return Plain(entry.ContentCallback != null && entry.ContentCallback.Validate() ? entry.ContentCallback.Invoke() : entry.Text == null ? null : (string)entry.Text);
             return null;
         }
 
