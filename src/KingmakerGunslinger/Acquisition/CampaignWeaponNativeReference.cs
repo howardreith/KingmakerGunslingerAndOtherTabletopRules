@@ -37,7 +37,9 @@ namespace KingmakerGunslinger.Acquisition
             { "7e6448d1d8a7e4f4d9cc340b8f15e732", "5f6b606de240fcf4d941343e6c055179:1" },
             { "40db074f21260344b95d0e9919c8e682", "0a6a7bbf0ddcebb4f8c4c7bd5d20c003:1,2eda4fe6826aadc4f9b6fa91c7c773fd:1,f2bc0997c24e573448c6c91d2be88afa:10,3cfeae23012c8b9488b5b36d51ee4a8d:1" },
             { "3322c56f38031eb4983b6f87c95081b7", "1365aee7d18c85d438f5b027122ca8cf:2,de172db6e10f6d54896cb6a48b9fe8f7:3,f2bc0997c24e573448c6c91d2be88afa:43" },
-            { "2aa7aa5c2df96b143bd2fc62a8547c9c", "b58b29d0dce442542859ed7599d38c28:1" },
+            // Moonlit Fork moved to the Hodag Lair body (2026-12-10). This row was read
+            // offline from the installed 2.1.7b sharedassets1.assets, not the 2.1.4 archive.
+            { "165aba6b1a058c4419cf97d4cd6e1cee", "bc93a78d71bef084fa155e529660ed0d:2,f4cef3ba1a15b0f4fa7fd66b602ff32b:1,02e9f83be5d1c5d4e927b5c44ed34840:1,ba4276197d204314d9b4a69a4366b2a3:1,f2bc0997c24e573448c6c91d2be88afa:172" },
             { "8a850f7758cb77b498621a307445bb1e", "f2bc0997c24e573448c6c91d2be88afa:940,88ec5262d0bb8f14f88ab97e3dd18915:1,abf90e9a19190b6428b2cb538b093cdd:1" },
             { "decb6060ab534294eb6d35510e45d317", "828561d73332c5846b11ffb4bd6df94d:1,2258062337f6ad9488bdd3b6e6b313b1:1,33674f7c73f0da0448ce6d84c6846f1a:1" },
             { "13e98ebc52714d34eb8e53f1099110fd", "11f435140501db84e8e787bf8792fac2:1,ba531e0a876d06c49aef207cc6c93056:1" },

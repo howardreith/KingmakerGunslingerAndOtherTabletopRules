@@ -186,7 +186,9 @@ namespace KingmakerGunslinger.DomainTests
         {
             // Owner-authorized refresh (2026-11-23, v0.0.195 release): Sprint 6 D1 (LIM-01, 634a6efdd3) deliberately
             // rewrote only comments in this file; vendor data unchanged.
-            AssertHash(Source("Blueprints/ElvenBranchedSpearCampaignBlueprints.cs"), "93dfa63004e9a11bd8788aeb8c77412652df08ba2585ad89ba26fdfff437cbad", "Blueprints/ElvenBranchedSpearCampaignBlueprints.cs");
+            // Owner-requested refresh (2026-12-10): Moonlit Fork moved from the Hodag Lair greatclub pile to the
+            // adventurer's body, with its former-source record; vendor data unchanged.
+            AssertHash(Source("Blueprints/ElvenBranchedSpearCampaignBlueprints.cs"), "98b0a4152ef6c064264f63183c004c375fd37d33422fb3dd2976626e83ec6dd1", "Blueprints/ElvenBranchedSpearCampaignBlueprints.cs");
         }
         // Owner acquisition decision (2026-11-12). Domain tests cannot load the
         // Kingmaker vendor types, so this pins the spec data. The registered-table

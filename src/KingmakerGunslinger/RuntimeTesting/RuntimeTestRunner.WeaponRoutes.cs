@@ -80,7 +80,7 @@ namespace KingmakerGunslinger.RuntimeTesting
             { "020246502ff864f4aab19e2fc00e63ee", "TrollLair_Exterior" },
             { "a2d14c56093720947a6ca4978c6a5985", "MainEntrance" },
             { "2bffac36ed3499f4f9a1e6456e96a0f6", "CandlemereTower" },
-            { "2aa7aa5c2df96b143bd2fc62a8547c9c", "HodagLair" },
+            { "165aba6b1a058c4419cf97d4cd6e1cee", "HodagLair" },
             { "2d95232e6fc0b594bb6e13e3d3ea0dc3", "VarnholdBefore_Enter" },
             { "c0f1626bb1a0b3b47ad452ce75c7f0e2", "PitaxTown_Enter" },
             { "decb6060ab534294eb6d35510e45d317", "BlakemoorHideout_Enter" } };

@@ -71,9 +71,12 @@ namespace KingmakerGunslinger.Blueprints
             new LootSpec(NamedSpearKind.Boughkeeper,
                 "40db074f21260344b95d0e9919c8e682",
                 "Forest_PoorLoot01", "CapitalRegionLair01"),
+            // Owner request (2026-12-10): the Fork lies on the slain adventurer
+            // (scene LootBox/BanditCorpse_4), not in the separate greatclub
+            // pile beside the body's hand. See RelocatedSources for older saves.
             new LootSpec(NamedSpearKind.MoonlitFork,
-                "2aa7aa5c2df96b143bd2fc62a8547c9c",
-                "Forest_TH_GreatclubBarbarianMagic", "MonsterLairHodag"),
+                "165aba6b1a058c4419cf97d4cd6e1cee",
+                "Forest_LootBox#2", "MonsterLairHodag"),
             new LootSpec(NamedSpearKind.VipersReach,
                 "8a850f7758cb77b498621a307445bb1e",
                 "Forest_GoodLoot_withWeaponOrArmor", "LoneCyclopCave"),
@@ -113,7 +116,24 @@ namespace KingmakerGunslinger.Blueprints
             new CleanupSpec("8a07f25d4083eb84c943bf95684f8e16",
                 "Forest_Loot01", "CandlemereTower"),
             new CleanupSpec("53d54ca50fccb8c4d9242904eba04d14",
-                "Forest_cache_1561", "VordakaiTombLevel2")
+                "Forest_cache_1561", "VordakaiTombLevel2"),
+            // Moonlit Fork's former Hodag Lair greatclub pile.
+            new CleanupSpec("2aa7aa5c2df96b143bd2fc62a8547c9c",
+                "Forest_TH_GreatclubBarbarianMagic", "MonsterLairHodag")
+        };
+
+        // Exact former source of each moved (still active) weapon, with the
+        // former container's stable scene entity. A save in which the former
+        // container was already generated keeps the weapon where it was issued
+        // (or already taken), and the new target does not issue a second copy;
+        // see RelocatedLootReconciliationPatch. The new target is the weapon's
+        // active LootSpec.
+        private static readonly RelocatedLootSource[] RelocatedSources =
+        {
+            new RelocatedLootSource(NamedSpearKind.MoonlitFork,
+                "2aa7aa5c2df96b143bd2fc62a8547c9c",
+                "Forest_TH_GreatclubBarbarianMagic", "MonsterLairHodag",
+                "cea2e12b-eda3-415d-8d2d-18d0f65c0497")
         };
 
         // Exact former authored source of each retired weapon. Older saves are
@@ -130,6 +150,11 @@ namespace KingmakerGunslinger.Blueprints
         internal static LootSpec[] LootSpecs { get { return Loot.ToArray(); } }
         internal static NamedSpearKind[] RetiredNamedKinds { get { return Retired.ToArray(); } }
         internal static RetiredLootSource[] RetiredLootSources { get { return RetiredSources.ToArray(); } }
+        internal static RelocatedLootSource[] RelocatedLootSources { get { return RelocatedSources.ToArray(); } }
+
+        /// <summary>The active target GUID of a relocated weapon.</summary>
+        internal static string ActiveTargetGuid(NamedSpearKind kind)
+        { return Loot.Single(value => value.NamedKind == kind).Guid; }
 
         internal static ElvenBranchedSpearCampaignPublication Publish(
             LibraryScriptableObject library, ElvenBranchedSpearBlueprintSet foundation,
@@ -271,6 +296,23 @@ namespace KingmakerGunslinger.Blueprints
                         throw new InvalidOperationException(
                             "Retired spear source identity/cleanup mismatch: " + retired.Guid);
                 }
+                foreach (RelocatedLootSource moved in RelocatedSources)
+                {
+                    BlueprintLoot former = BlueprintLibraryLookup.RequireExact<BlueprintLoot>(
+                        library, moved.FormerGuid, "Relocated Elven Branched Spear source " + moved.FormerName);
+                    if (Retired.Contains(moved.Kind) ||
+                        Loot.Count(value => value.NamedKind == moved.Kind &&
+                            value.Guid != moved.FormerGuid &&
+                            string.Equals(value.AreaName, moved.AreaName, StringComparison.Ordinal)) != 1 ||
+                        !CleanupLoot.Any(value => value.Guid == moved.FormerGuid) ||
+                        !string.Equals(former.name, moved.FormerName, StringComparison.Ordinal) ||
+                        former.Area == null || !string.Equals(former.Area.name,
+                            moved.AreaName, StringComparison.Ordinal) ||
+                        (former.Items ?? new LootEntry[0]).Any(value => value != null &&
+                            ReferenceEquals(value.Item, foundation.Named.Require(moved.Kind).Item)))
+                        throw new InvalidOperationException(
+                            "Relocated spear source identity/cleanup mismatch: " + moved.FormerGuid);
+                }
                 var result = new ElvenBranchedSpearCampaignPublication(
                     vendorMutations, lootMutations);
                 result.Validate();
@@ -328,6 +370,21 @@ namespace KingmakerGunslinger.Blueprints
             internal string Guid { get; private set; }
             internal string Name { get; private set; }
             internal string AreaName { get; private set; }
+        }
+
+        internal sealed class RelocatedLootSource
+        {
+            internal RelocatedLootSource(NamedSpearKind kind, string formerGuid,
+                string formerName, string areaName, string formerEntityId)
+            { Kind = kind; FormerGuid = formerGuid; FormerName = formerName;
+                AreaName = areaName; FormerEntityId = formerEntityId; }
+            internal NamedSpearKind Kind { get; private set; }
+            internal string FormerGuid { get; private set; }
+            internal string FormerName { get; private set; }
+            internal string AreaName { get; private set; }
+            /// <summary>Stable scene UniqueId of the former container's map
+            /// object, read from the installed 2.1.7b scene.</summary>
+            internal string FormerEntityId { get; private set; }
         }
 
         private sealed class CleanupSpec

@@ -555,6 +555,8 @@
     <Compile Include="Acquisition\RetiredVendorStockPolicy.cs" />
     <Compile Include="Acquisition\RetiredLootReconciliationPolicy.cs" />
     <Compile Include="Acquisition\RetiredLootReconciliationPatch.cs" />
+    <Compile Include="Acquisition\RelocatedLootReconciliationPolicy.cs" />
+    <Compile Include="Acquisition\RelocatedLootReconciliationPatch.cs" />
     <Compile Include="Acquisition\RetiredVendorHistoryPolicy.cs" />
     <Compile Include="Acquisition\RetiredVendorHistoryPatch.cs" />
     <Compile Include="Acquisition\RetiredKitVendorStockCleanup.cs" />
