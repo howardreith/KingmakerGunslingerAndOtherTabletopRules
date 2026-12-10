@@ -183,7 +183,7 @@ namespace KmgLoaderCompatHarness
             ScrollObserversLive++;
             ScrollIntakeRosters = RosterText();
             scrollRows["rostersAtIntake"] = Rosters();
-            List<UnitEntityData> existing = Game.Instance.State.Units.Where(unit => unit != null && !spawned.Contains(unit)).ToList();
+            List<UnitEntityData> existing = Game.Instance.State.Units.Where(unit => unit != null && !spawned.Contains(unit)).Distinct().ToList();
             scrollIntakeBuffs = existing.ToDictionary(unit => unit, BuffState);
             List<UnitEntityData> toSilence = existing.Where(unit => unit.IsBrainActive).ToList();
             // A witness: one existing actor outside the party is given a queued move to where it stands. Quieting the
@@ -1519,7 +1519,7 @@ namespace KmgLoaderCompatHarness
         /// <summary>The buff state of every actor in the scene except the intended recipient, before a control cast.</summary>
         private static Dictionary<UnitEntityData, string> OtherActorsBuffs(UnitEntityData recipient)
         {
-            return Game.Instance.State.Units.Where(unit => unit != null && !ReferenceEquals(unit, recipient)).ToDictionary(unit => unit, BuffState);
+            return Game.Instance.State.Units.Where(unit => unit != null && !ReferenceEquals(unit, recipient)).Distinct().ToDictionary(unit => unit, BuffState);
         }
 
         /// <summary>
