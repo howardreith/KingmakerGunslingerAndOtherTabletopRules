@@ -98,19 +98,24 @@ a cheater and nobody is handed an alignment child.
   anything. An actor whose movement slot is free then receives two witness moves to where it stands, each entered as
   a queue entry by the engine's own queue insertion (`AddToQueue` would run it at once and clear the queue). The first
   stands for an existing queued action while the second is set up. Active slots and queue order are compared after
-  each setup and after the brains are switched off (`ScrollProbeVerdicts.CommandsPreserved`). The control scroll is
-  single-target (no area or communal spell). Around its cast every other actor's buffs are compared by instance,
-  caster and absolute expiry (`ScrollProbeVerdicts.BuffChanges`): a new buff from a probe character, or an earlier
-  buff replaced, removed or re-timed, fails the control, and the retained party member must be exactly unchanged.
-  What the scene's actors change by themselves is listed apart.
+  each setup and after the brains are switched off (`ScrollProbeVerdicts.CommandsPreserved`). The witnesses are then
+  withdrawn while the game is still paused, so they never run; the actor's commands are compared with intake at
+  once and again after game time has resumed (`WitnessesWithdrawn`). The control scroll is single-target (no area or
+  communal spell). Around its cast every other actor's buffs are compared by instance, caster and absolute expiry
+  (`BuffChanges`): a new buff from a probe character, or an earlier buff replaced, removed or re-timed, fails the
+  control, and the retained party member must be exactly unchanged. What the scene's actors change by themselves is
+  listed apart.
 - **Cleanup.** `ReleaseMagicCircleScroll` runs from the probe's `Release`, however the step ends. It detaches the cast
   observer, ends each aura a probe character made and gives it the engine's own tick, removes effects the probe's
   characters left on surviving actors, and dismisses each companion through `Player.DismissCompanion` followed by the
   engine's destruction pass. That is the companions' only disposal: they are never entered in the probe's generic
-  list of spawned units. It then removes the items, switches the brains back on, withdraws witness commands that have
-  not finished, compares existing actors' buffs with intake by instance, and compares the party, remote,
-  former-companion and cross-scene rosters with their intake identities. Any fault, including a change to an existing
-  actor's effects that cannot be given back, goes to the release report that decides whether isolation was restored.
+  list of spawned units. It then removes the items, switches the brains back on, withdraws any witness command still
+  held, and compares the party, remote, former-companion and cross-scene rosters with their intake identities.
+  Surviving actors' buffs are read before any of this cleanup and again after it, and both readings are judged
+  against intake and against the baseline of a control cast that was dispatched but whose own check never ran
+  (`ReleaseBuffFaults`); the buffs the probe's casts apply are registered before any cast is dispatched. Any fault,
+  including a change to an existing actor's effects that cannot be given back, goes to the release report that
+  decides whether isolation was restored.
 
 Launch conditions stand in for other mods (`MagicCircleConditions.cs`; not Waking Rune's code):
 
@@ -158,14 +163,14 @@ second time by the generic unit release after the engine had destroyed them, the
 rather than queued, and their buff comparison was by blueprint only. The four sessions below repeat the affected
 cases on the corrected probe; the guard and casting results above are unaffected by those corrections.
 
-### Corrected probe (`482747937`), same candidate
+### Corrected probe (`561c1ef1e`), same candidate
 
 | Session | Result |
 | --- | --- |
-| `20261210T062428Z-…-magic-circle-scroll` | PASS, all reader cases, five companions. |
-| `20261210T160117Z-…-magic-circle-scroll-named-story-abilities-owner-stack` | PASS, all reader cases and the required Oracle, six companions; `known-encounter-content.ignored`. |
-| `20261210T062658Z-…-magic-circle-scroll-interrupted` | PASS: step timeout with one companion and a scroll held, then the residue step. |
-| `20261210T160534Z-…-magic-circle-scroll-competing-class-spell` | PASS: withdrawal; the script ends at the guard. |
+| `20261210T163311Z-…-magic-circle-scroll` | PASS, all reader cases, five companions. |
+| `20261210T164010Z-…-magic-circle-scroll-named-story-abilities-owner-stack` | PASS, all reader cases and the required Oracle, six companions; `known-encounter-content.ignored`. |
+| `20261210T163549Z-…-magic-circle-scroll-interrupted` | PASS: step timeout with one companion and a scroll held, then the residue step. |
+| `20261210T163826Z-…-magic-circle-scroll-competing-class-spell` | PASS: withdrawal; the script ends at the guard. |
 
 What these four record:
 
@@ -173,19 +178,24 @@ What these four record:
   (the earlier owner-stack run listed six). The release reports each companion dismissed and none in the generic
   list, no fault, and the four rosters equal to intake, after normal completion and after the timeout; the residue
   step finds the same.
-- **Commands.** 25 existing actors held 2 active commands and no queued command at intake. The witness actor (the
-  scene's Linzi) had all four active slots free, the movement slot included. After the first witness its queue held
-  that move alone, after the second both in order, and after the brains were switched off the same two; its active
-  slots stayed free throughout and no other actor's commands changed. Both moves later finished by themselves in the
-  reader sessions; in the session that ends at the guard both were withdrawn at release with the actor's other
-  commands unchanged.
+- **Commands.** The witness actor (the scene's Linzi) had all four active slots free, the movement slot included, and
+  an empty queue. After the first witness its queue held that move alone, after the second both in order, and after
+  the brains were switched off the same two; its active slots stayed free and no other actor's commands changed.
+  Both witnesses were then withdrawn while the game was still paused: active slots and queue as at intake, neither
+  witness held. After half a second of game time the actor held the same, had moved 0.0 m, and neither witness had
+  started. At release both read "withdrawn at setup before game time advanced; never ran".
 - **Second scroll.** After the Good scroll was copied the Law scroll's slot was looked up again; it was bound to the
   Law scroll at the click and when the opened menu was read, and that menu held Equip, Use, Drop and Info and no copy
   entry.
-- **Control cast.** Compared by instance, caster and expiry, no other actor gained, lost or had re-timed any buff
-  through the control cast, and the retained party member (the fixture's main character, 1.2 to 2.1 m from the
-  recipient) kept its buffs exactly. Over the whole run the only changes on existing actors were their own
-  `FadeInOut`, listed with their casters.
+- **Control cast.** The control's buffs were registered for release before the first dispatch (Protection from
+  Spells' two buffs; Cloak of Winds' one). Compared by instance, caster and expiry, no other actor gained, lost or
+  had re-timed any buff through the control cast, and the retained party member (the fixture's main character) kept
+  its buffs exactly. Release read the surviving actors before cleanup and after it and found nothing of the probe's
+  against intake; no control cast was pending.
+
+Sessions `20261210T062428Z`, `20261210T062658Z`, `20261210T160117Z` and `20261210T160534Z` ran the previous probe
+revision (`482747937`) and passed; there the witnesses stayed queued and ran when time resumed, which the fourth
+review rejected.
 
 Cases in the passing reader sessions:
 
@@ -218,7 +228,7 @@ Cases in the passing reader sessions:
 
 | Check | Result |
 | --- | --- |
-| `scripts/Invoke-KmgGate.ps1 -Filter 'magic-circle'` and `-Filter 'loader-compat-probe'` | PASS: 17 Magic Circle tests (three `magic-circle.foreign-*`, six `magic-circle.scroll-probe-*`) and 6 probe-lifecycle tests; the developer report cites the runs on the submitted commit |
+| `scripts/Invoke-KmgGate.ps1 -Filter 'magic-circle'` and `-Filter 'loader-compat-probe'` | PASS: 19 Magic Circle tests (three `magic-circle.foreign-*`, eight `magic-circle.scroll-probe-*`) and 6 probe-lifecycle tests; the developer report cites the runs on the submitted commit |
 | `Build-Local -DevelopmentPurpose mc-fix3 -DevelopmentTestFilter 'magic-circle;ledger;manifest'` at `6b80b5592` | PASS, 53 tests, strict package validation of the development candidate |
 | Native sessions | as listed above; every completed session ended with the game copy's transaction completed and the owner's files verified |
 
@@ -258,9 +268,9 @@ passed.
   tests); the interruption session shows the release path itself, not an induced cleanup fault. The verdict rules for
   an unopened menu and an unreachable belt header are shown by domain tests, not by an induced native failure.
 - The witness commands are the probe's own addition to one existing actor: two moves to where it already stands,
-  which complete by themselves or are withdrawn at release. No actor of the fixture had a queued command of its own at
-  intake, so the existing queued action that survives a witness setup is the first witness. That a setup which clears
-  a queue, a replaced buff, a re-timed buff or a rebound stash widget fails is shown by domain tests, not induced
-  natively.
+  withdrawn before game time advances. No actor of the fixture had a queued command of its own at intake, so the
+  existing queued action that survives a witness setup is the first witness. That a setup which clears a queue, a
+  witness left queued behind an actor's own move, a replaced or re-timed buff (also after an interrupted control
+  cast) or a rebound stash widget fails is shown by domain tests of the rules the probe calls, not induced natively.
 - A circle's recipients and aura on actors that outlive the probe are removed at release; the scene's actors were not
   compared for anything but commands and buffs.
