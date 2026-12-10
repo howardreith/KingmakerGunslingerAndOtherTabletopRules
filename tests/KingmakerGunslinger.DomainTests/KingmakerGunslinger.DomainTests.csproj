@@ -472,6 +472,7 @@
     <Compile Include="UnifiedFirearmRepairTests.cs" />
     <Compile Include="RetiredVendorStockPolicyTests.cs" />
     <Compile Include="RetiredLootReconciliationTests.cs" />
+    <Compile Include="RelocatedLootReconciliationTests.cs" />
     <Compile Include="RetiredVendorHistoryTests.cs" />
     <Compile Include="RareFirearmSeekingTests.cs" />
     <Compile Include="MidgameFirearmTests.cs" />
@@ -778,6 +779,7 @@
     <Compile Include="..\..\src\KingmakerGunslinger\Acquisition\VendorCatalogPublication.cs"><Link>Acquisition\VendorCatalogPublication.cs</Link></Compile>
     <Compile Include="..\..\src\KingmakerGunslinger\Acquisition\RetiredVendorStockPolicy.cs"><Link>Acquisition\RetiredVendorStockPolicy.cs</Link></Compile>
     <Compile Include="..\..\src\KingmakerGunslinger\Acquisition\RetiredLootReconciliationPolicy.cs"><Link>Acquisition\RetiredLootReconciliationPolicy.cs</Link></Compile>
+    <Compile Include="..\..\src\KingmakerGunslinger\Acquisition\RelocatedLootReconciliationPolicy.cs"><Link>Acquisition\RelocatedLootReconciliationPolicy.cs</Link></Compile>
     <Compile Include="..\..\src\KingmakerGunslinger\Acquisition\RetiredVendorHistoryPolicy.cs"><Link>Acquisition\RetiredVendorHistoryPolicy.cs</Link></Compile>
     <Compile Include="..\..\src\KingmakerGunslinger\Deeds\StunningShotStatus.cs"><Link>Deeds\StunningShotStatus.cs</Link></Compile>
     <Compile Include="..\..\src\KingmakerGunslinger\Deeds\StunningShotRequest.cs"><Link>Deeds\StunningShotRequest.cs</Link></Compile>

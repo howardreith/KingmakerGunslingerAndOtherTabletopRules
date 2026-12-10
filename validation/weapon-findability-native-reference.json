@@ -777,17 +777,38 @@
     {
       "key": "MoonlitFork",
       "family": "ElvenBranchedSpearCampaignBlueprints.cs",
-      "targetGuid": "2aa7aa5c2df96b143bd2fc62a8547c9c",
-      "targetName": "Forest_TH_GreatclubBarbarianMagic",
+      "targetGuid": "165aba6b1a058c4419cf97d4cd6e1cee",
+      "targetName": "Forest_LootBox#2",
       "areaName": "MonsterLairHodag",
       "areaGuid": "b73e04776eac5e7499b1dbfd1690f4cd",
       "mapName": "Hodag Lair",
       "mechanicsScene": "MonsterLairHodag_Mechanics",
+      "nativeRowsSource": "installed 2.1.7b Kingmaker_Data/sharedassets1.assets, offline read 2026-12-10 (not the 2.1.4 archive); scene object LootBox/BanditCorpse_4 in level280",
       "nativeRows": [
         {
-          "guid": "b58b29d0dce442542859ed7599d38c28",
-          "name": "GreatclubPlus2",
+          "guid": "bc93a78d71bef084fa155e529660ed0d",
+          "name": "PotionOfShieldOfFaith",
+          "count": 2
+        },
+        {
+          "guid": "f4cef3ba1a15b0f4fa7fd66b602ff32b",
+          "name": "HeavyShield",
           "count": 1
+        },
+        {
+          "guid": "02e9f83be5d1c5d4e927b5c44ed34840",
+          "name": "ChainmailStandard",
+          "count": 1
+        },
+        {
+          "guid": "ba4276197d204314d9b4a69a4366b2a3",
+          "name": "GoldRing",
+          "count": 1
+        },
+        {
+          "guid": "f2bc0997c24e573448c6c91d2be88afa",
+          "name": "GoldCoins",
+          "count": 172
         }
       ],
       "sceneQualification": "UNVERIFIED",
