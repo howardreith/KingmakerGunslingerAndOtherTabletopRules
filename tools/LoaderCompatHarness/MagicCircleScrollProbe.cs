@@ -323,6 +323,27 @@ namespace KmgLoaderCompatHarness
             foreach (object w in BeltUse(reported, "beltLaw", wizard, fighter, circles["Law"], "list")) yield return w;
             foreach (object w in InventoryUse(reported, "inventoryChaos", wizard, circles["Chaos"], "list", wizard)) yield return w;
 
+            // ---- a second wizard copies the scroll into her book: one grouped spell, never an alignment child ----
+            UnitEntityData scribe = ScrollPartyMember("Scroll Scribe", Near(2.0f, 2.0f), human, Gender.Female, wizardClass, Alignment.TrueNeutral, u => u.Stats.Intelligence.BaseValue = 18);
+            ScrollLevel(scribe, wizardClass, 5, null, null);
+            yield return GameSeconds(0.5);
+            var scribing = new JObject();
+            rows["scribing"] = scribing;
+            foreach (object w in CopyToSpellbook(scribing, scribe, wizardClass.Spellbook, family, circles)) yield return w;
+
+            // ---- a paladin: the restricted list offers Evil and Chaos only ----
+            BlueprintCharacterClass paladinClass = ClassNamed("PaladinClass");
+            UnitEntityData paladin = ScrollPartyMember("Scroll Paladin", Near(-2.0f, 2.0f), human, Gender.Male, paladinClass, Alignment.LawfulGood, u => u.Stats.Charisma.BaseValue = 14);
+            ScrollLevel(paladin, paladinClass, 5, null, null);
+            rows["paladin"] = ReaderFacts(paladin, circles["Good"]);
+            yield return GameSeconds(0.5);
+            var restricted = new JObject();
+            rows["paladinCases"] = restricted;
+            foreach (object w in TooltipSentences(restricted, paladin, circles, new Dictionary<string, string>
+                { { "Evil", "can be used" }, { "Chaos", "can be used" }, { "Good", "cannot be used" }, { "Law", "cannot be used" } })) yield return w;
+            foreach (object w in InventoryUse(restricted, "inventoryChaos", paladin, circles["Chaos"], "list", paladin)) yield return w;
+            foreach (object w in BeltUse(restricted, "beltGood", paladin, fighter, circles["Good"], "refused")) yield return w;
+
             // ---- the Oracle (Call of the Wild), through its own class list ----
             if (oracleClass == null) rows["oracle"] = "Call of the Wild's Oracle class is not loaded in this session";
             else
@@ -690,6 +711,84 @@ namespace KmgLoaderCompatHarness
             if (expect == "umd" && !done) findings.Add("magic circle scroll: " + name + ": no Use Magic Device roll passed in " + ScrollUmdAttemptLimit + " attempts");
             CloseServiceWindow();
             yield return GameSeconds(0.4);
+        }
+
+        /// <summary>The tooltip sentence of each alignment's scroll for one inventory character, against what that character's lists allow.</summary>
+        private IEnumerable<object> TooltipSentences(JObject rows, UnitEntityData reader, Dictionary<string, ScrollCircle> circles, Dictionary<string, string> expected)
+        {
+            var row = new JObject { ["reader"] = reader.CharacterName };
+            rows["tooltips"] = row;
+            var items = new Dictionary<string, ItemEntity>();
+            foreach (string alignment in expected.Keys) items[alignment] = NewScroll(circles[alignment].Scroll);
+            foreach (object w in OpenInventoryFor(reader, row)) yield return w;
+            foreach (KeyValuePair<string, string> pair in expected)
+            {
+                JObject sentence = TooltipSentence(items[pair.Key]);
+                sentence["expected"] = pair.Value;
+                sentence["needsUseMagicDevice"] = circles[pair.Key].Scroll.IsUnitNeedUMDForUse(reader.Descriptor);
+                row[pair.Key] = sentence;
+                if ((string)sentence["kind"] != pair.Value)
+                    findings.Add("magic circle scroll: " + reader.CharacterName + ": the " + pair.Key + " scroll's tooltip reads \"" + sentence["text"] + "\", expected \"" + pair.Value + "\"");
+            }
+
+            CloseServiceWindow();
+            yield return GameSeconds(0.4);
+        }
+
+        /// <summary>
+        /// The stash slot's "Copy to Spellbook" entry for a wizard who does not know the spell: one scroll is spent and her
+        /// book gains the grouped spell (never an alignment child); a second alignment's scroll then offers no copy.
+        /// </summary>
+        private IEnumerable<object> CopyToSpellbook(JObject row, UnitEntityData scribe, BlueprintSpellbook spellbook, BlueprintAbility family, Dictionary<string, ScrollCircle> circles)
+        {
+            row["reader"] = scribe.CharacterName;
+            Spellbook book = scribe.Descriptor.Spellbooks.FirstOrDefault(b => ReferenceEquals(b.Blueprint, spellbook));
+            row["knewGroupedSpellBefore"] = book != null && book.IsKnown(family);
+            ItemEntity good = NewScroll(circles["Good"].Scroll), law = NewScroll(circles["Law"].Scroll);
+            foreach (object w in OpenInventoryFor(scribe, row)) yield return w;
+            InventorySlot slot = null, second = null;
+            float sought = Time.realtimeSinceStartup;
+            yield return Until("the scrolls' stash slots", () => ((slot = StashSlot(good)) != null && (second = StashSlot(law)) != null) || Time.realtimeSinceStartup > sought + 6f, 10);
+            row["stashSlotsFound"] = slot != null && second != null;
+            int heldBefore = Held(circles["Good"].Scroll), knownBefore = book == null ? -1 : book.GetKnownSpells(3).Count();
+            MenuItem copy = CopyEntry(slot, row, "menu");
+            bool offered = copy != null && (!copy.ConditionVisible.Validate() || copy.ConditionVisible.Invoke());
+            row["copyOffered"] = offered;
+            foreach (object w in CaptureNamed(Stills(row), "magic-circle-scroll-" + Slug(scribe.CharacterName) + "-copy")) yield return w;
+            if (copy != null) copy.OnClick.Invoke();
+            for (int frame = 0; frame < 4; frame++) yield return null;
+            bool learned = book != null && book.IsKnown(family) && !circles.Values.Any(c => book.IsKnown(c.Spell)) && book.GetKnownSpells(3).Count() == knownBefore + 1;
+            row["knowsGroupedSpellAfter"] = book != null && book.IsKnown(family);
+            row["knowsAnAlignmentChildAfter"] = book != null && circles.Values.Any(c => book.IsKnown(c.Spell));
+            row["scrollsHeld"] = heldBefore + "->" + Held(circles["Good"].Scroll);
+            MenuItem again = CopyEntry(second, row, "menuForSecondAlignment");
+            bool offeredAgain = again != null && (!again.ConditionVisible.Validate() || again.ConditionVisible.Invoke());
+            row["copyOfferedForSecondAlignment"] = offeredAgain;
+            bool pass = offered && learned && Held(circles["Good"].Scroll) == heldBefore - 1 && !offeredAgain;
+            row["verdict"] = pass ? "one grouped spell copied from one scroll; no second copy offered" : "NOT copied as one grouped spell";
+            if (!pass) findings.Add("magic circle scroll: copying a scroll into a wizard's book did not add exactly the grouped spell for one scroll (offered=" + offered +
+                ", learned=" + learned + ", scrolls " + row["scrollsHeld"] + ", second copy offered=" + offeredAgain + ")");
+            CloseServiceWindow();
+            yield return GameSeconds(0.4);
+        }
+
+        private static MenuItem CopyEntry(InventorySlot slot, JObject row, string key)
+        {
+            ContextMenuData data = slot == null ? null : slot.GetComponentInParent<ContextMenuData>() ?? slot.GetComponentInChildren<ContextMenuData>(true);
+            if (data == null) { row[key] = "the stash slot carries no context menu"; return null; }
+            foreach (MenuItem entry in data.Items)
+                for (int i = 0; entry.OnClick != null && i < entry.OnClick.GetPersistentEventCount(); i++)
+                    if (entry.OnClick.GetPersistentMethodName(i) == "CopyItem")
+                    {
+                        row[key] = new JObject
+                        {
+                            ["text"] = Plain(entry.Text == null ? null : (string)entry.Text), ["visibleCondition"] = entry.ConditionVisible.Method,
+                            ["visible"] = !entry.ConditionVisible.Validate() || entry.ConditionVisible.Invoke()
+                        };
+                        return entry;
+                    }
+            row[key] = "the menu has no entry that calls CopyItem";
+            return null;
         }
 
         // ---- the belt route ----

@@ -31,6 +31,20 @@ to retain native purchase memory; even an unvisited supplier can display inert
 scrolls. Casting, list access and saved-vendor migration remain gated. This is
 not an uninstall-safety claim.
 
+## Other mods' Magic Circle
+
+If another mod offers its own Magic Circle on a class spell list that also
+carries these spells, so that one list would show both, this module stands
+aside for the session. It withdraws its spell-list entries, disables new casts
+and scroll use, and logs `[magic-circle][duplicate.final-live]` with that mod's
+spell. Known spells and scrolls stay visible but inert, as with the module OFF.
+
+An ability of another mod that only shares the name does not affect this
+module: for example a creature's or story character's own "Magic Circle against
+Good" that no class spell list offers. Such abilities are named once in the log
+as `[magic-circle][foreign-named.not-competing]`, and the spells and scrolls
+here keep working.
+
 ## Access and acquisition
 
 | Spellbook/list | Level-3 entries |
