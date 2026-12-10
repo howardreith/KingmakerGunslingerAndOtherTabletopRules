@@ -392,6 +392,19 @@ namespace KmgLoaderCompatHarness
                 });
             }
 
+            // The witness move normally completes while the cases run. If the script ends first (a guarded session, an
+            // interruption), exactly that command of the probe is withdrawn; the actor's other commands are left alone.
+            string witnessState = scrollWitness == null ? null : (scrollWitness.IsFinished ? "finished: " + scrollWitness.Result : "unfinished");
+            attempt("witness command", () =>
+            {
+                if (scrollWitness == null || scrollWitness.IsFinished || scrollWitnessUnit == null || !scrollWitnessUnit.IsInState) return;
+                UnitCommand[] others = CommandsOf(scrollWitnessUnit).Where(command => !ReferenceEquals(command, scrollWitness)).ToArray();
+                scrollWitnessUnit.Commands.InterruptAll(command => ReferenceEquals(command, scrollWitness));
+                if (CommandsOf(scrollWitnessUnit).Contains(scrollWitness)) throw new InvalidOperationException("the probe's witness command is still held by " + scrollWitnessUnit.CharacterName);
+                if (!CommandsOf(scrollWitnessUnit).SequenceEqual(others)) throw new InvalidOperationException("withdrawing the witness command changed other commands of " + scrollWitnessUnit.CharacterName);
+                witnessState = "unfinished when the script ended; withdrawn alone, the actor's other commands unchanged";
+            });
+
             string rostersNow = null;
             attempt("party, remote, former and cross-scene rosters", () =>
             {
@@ -413,7 +426,7 @@ namespace KmgLoaderCompatHarness
                     ["observersLive"] = ScrollObserversLive, ["silencedOutstanding"] = ScrollSilencedOutstanding,
                     ["rostersEqualIntake"] = rostersNow != null && rostersNow == ScrollIntakeRosters,
                     ["sceneOwnBuffChangesOverTheRun"] = new JArray(changedBuffs.Cast<object>().ToArray()),
-                    ["witnessCommand"] = scrollWitness == null ? null : (scrollWitness.IsFinished ? "finished: " + scrollWitness.Result : "still held by " + scrollWitnessUnit.CharacterName)
+                    ["witnessCommand"] = witnessState
                 };
             }
 
