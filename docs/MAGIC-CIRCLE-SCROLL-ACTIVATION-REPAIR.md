@@ -163,7 +163,7 @@ Cases in the passing reader sessions:
 
 | Check | Result |
 | --- | --- |
-| `scripts/Invoke-KmgGate.ps1 -Filter 'magic-circle;loader-compat-probe'` | PASS (see the developer report for the run on the submitted commit) |
+| `scripts/Invoke-KmgGate.ps1 -Filter 'magic-circle'` and `-Filter 'loader-compat-probe'` | PASS: 13 Magic Circle tests (five `magic-circle.foreign-*`) and 6 probe-lifecycle tests; the developer report cites the runs on the submitted commit |
 | `Build-Local -DevelopmentPurpose mc-fix2 -DevelopmentTestFilter 'magic-circle;ledger;manifest'` at `3dc645d58` | PASS, 51 tests, strict package validation of the development candidate |
 | Native sessions | as listed above; every completed session ended with the game copy's transaction completed and the owner's files verified |
 
