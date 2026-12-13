@@ -9,7 +9,7 @@ instruction, 2026-12-13). Merging, release, deployment and visual approval stay 
 
 | Effort | Scope | State |
 |---|---|---|
-| E1 | Intake, ordnance domain layer, level-1 archetype, firing authority, item-owned infusion, infused reload, single-attack delivery, first proof | Draft PR; native proof pending (see ledger) |
+| E1 | Intake, ordnance domain layer, level-1 archetype, firing authority, item-owned infusion, infused reload, single-attack delivery, first proof | Draft PR #279; first proof PASS in game (c4) |
 | E2 | Flare and Dragon's Breath supplies: items, recipes, shared crafting allowance, store exclusion, ammunition profiles, loaded tokens, cartridge selector | Not started |
 | E3 | Flare and Dragon's Breath resolutions, Cartridge Savant | Not started |
 | E4 | Remaining progression: Savant ranks and Poison Resistance/Immunity replacement, Repeat Fire, Gunsmith (Clear Misfire), starter, discoveries and conversions, Fast Ordnance, transfer, scatter, Dead Shot, swarms | Not started |
@@ -64,7 +64,8 @@ class grit alone.
   bootstrap is untouched and other mods' library patches have settled. Identities always register; the archetype is
   appended to the native Alchemist only while the Gunslinger module is on.
 - **Pool.** Alchemist level + Intelligence modifier, floored at zero, through a native max-amount handler; restored
-  by the normal daily mechanism.
+  by the normal daily mechanism. Because the native grant restores before that handler subscribes, a one-time initial
+  restore at the first level-up reapplication fills it (the Grit initial-restore precedent, one hidden marker).
 - **Intent.** Infuse Next Reload is a native toggle, off by default, switchable on only with a use left. A committed
   infused reload switches it off. An armed intent with no use left gives an ordinary reload, switches off and
   explains once. A reload that loads nothing keeps it armed.
@@ -104,12 +105,15 @@ class grit alone.
 | E1 adapters | the above plus reload-transaction neighbours and the firing rule | `-Filter 'gun-chemist.;pistolero-repairs.firearm-use;paper-reload.'` | 26/26 PASS |
 | E1 manifest | one complete domain run to find manifest guards (shared dependency); 17 ledger/route guards failed as expected, then were updated | test exe, unfiltered | 3381 run, 17 FAIL before the update |
 | E1 guards | gun-chemist, the 17 updated guards' suites, firing, reload | focused filter (486 selected) | 486/486 PASS |
-| E1 native | first proof (two identical pistols, save, fresh process, fire order) | guarded loader-compat session | **pending** |
+| E1 native c1–c3 | first proof | `gun-chemist-first-proof`, owner-0.33.0 | c1 FAIL (pool 0), c2 FAIL (creator lookup), c3 PASS but rejected on inspection (ordinary shot never fired); each fixed, see [evidence](evidence/gun-chemist/E1-FIRST-PROOF.md) |
+| E1 native c4 | first proof: real level-1 Gun Chemist, two same-blueprint pistols, set switches, save, fresh process, ordinary then infused shot | session 20261213T214426Z, pkg `74180821…` | **PASS**: per-item layer survives the fresh process; ordinary shot 0 deliveries; infused shot exactly 1 (`1d6+5` → 8 fire); layer and round consumed |
 
 ## Deferred and open
 
-- Native evidence for E1 (persistence through a fresh process, real reload and attack delivery) is pending; until
-  it runs, persistence and delivery are unproven in game.
+- Native E1 coverage is the first proof only. Reverse order, transfer, partial and expired lifetime, a withheld second
+  live shot, and turn-based mode are covered by domain tests and scheduled natively with GC04/GC07.
+- The combat-log line names the fixture witness "-unit name not set-" (an unnamed default-character spawn); real
+  characters carry names.
 - Scatter Shot and Dead Shot bypass the ordinary discharge. Until E4, an infused load fired through them spends the
   infusion without delivering it (the leftover layer is dropped at the next reload).
 - Starter grant, Gunsmith (Clear Misfire), Cartridge Savant, Poison Resistance/Immunity replacement, Repeat Fire,
