@@ -85,8 +85,8 @@ namespace KmgLoaderCompatHarness
             Record["afterSetSwitches"] = new JObject
             {
                 ["activeSet"] = chemist.Body.CurrentHandEquipmentSetIndex,
-                ["set0"] = ItemProof(chemist.Body.HandsEquipmentSets[0].PrimaryHand.MaybeWeapon),
-                ["set1"] = ItemProof(chemist.Body.HandsEquipmentSets[1].PrimaryHand.MaybeWeapon)
+                ["set0"] = ItemProof(chemist.Body.HandsEquipmentSets[0].PrimaryHand.MaybeItem as ItemEntityWeapon),
+                ["set1"] = ItemProof(chemist.Body.HandsEquipmentSets[1].PrimaryHand.MaybeItem as ItemEntityWeapon)
             };
             Record["gameSecondsAtSave"] = Now();
             Expect((int)uses["afterInfusedReload"] == (int)uses["afterOrdinaryReload"] - 1, "the infused reload did not spend exactly one use");
@@ -108,8 +108,8 @@ namespace KmgLoaderCompatHarness
             Expect(chemists.Length == 1, "expected exactly one loaded Gun Chemist, found " + chemists.Length);
             if (chemists.Length != 1) yield break;
             UnitEntityData chemist = chemists[0];
-            ItemEntityWeapon ordinary = chemist.Body.HandsEquipmentSets[0].PrimaryHand.MaybeWeapon;
-            ItemEntityWeapon infused = chemist.Body.HandsEquipmentSets[1].PrimaryHand.MaybeWeapon;
+            ItemEntityWeapon ordinary = chemist.Body.HandsEquipmentSets[0].PrimaryHand.MaybeItem as ItemEntityWeapon;
+            ItemEntityWeapon infused = chemist.Body.HandsEquipmentSets[1].PrimaryHand.MaybeItem as ItemEntityWeapon;
             Record["chemist"] = DescribeChemist(chemist);
             Record["afterLoad"] = new JObject { ["infused"] = ItemProof(infused), ["ordinary"] = ItemProof(ordinary),
                 ["gameSeconds"] = Now() };
@@ -134,7 +134,16 @@ namespace KmgLoaderCompatHarness
             Record["final"] = new JObject { ["infused"] = ItemProof(infused), ["ordinary"] = ItemProof(ordinary),
                 ["roundMarker"] = (bool)Product(GunChemistRuntimeType).GetMethod("UsedAllowance", Any).Invoke(null, new object[] { chemist }) };
 
+            Expect((int)shots["ordinaryFirst"]["itemAfter"]["loadedRounds"] == 0, "the ordinary pistol never fired");
             Expect((long)shots["ordinaryFirst"]["deliveriesDelta"] == 0, "the ordinary pistol delivered ordnance");
+            Expect((string)shots["infusedUntouchedAfterOrdinary"]["layerStatus"] == "Present",
+                "the infused pistol lost its layer when the ordinary pistol fired");
+            Expect((int)shots["infusedSecond"]["itemAfter"]["loadedRounds"] == 0, "the infused pistol never fired");
+            Expect((string)shots["infusedSecond"]["itemAfter"]["layerStatus"] == "Absent", "the infused layer survived its shot");
+            Expect((string)((JObject)Record["afterLoad"])["infused"]["layerStatus"] == "Present",
+                "the infused pistol lost its layer across the fresh process");
+            Expect((string)((JObject)Record["afterLoad"])["ordinary"]["layerStatus"] == "Absent",
+                "the ordinary pistol gained a layer across the fresh process");
             Expect((long)shots["infusedSecond"]["deliveriesDelta"] == 1, "the infused pistol did not deliver exactly one packet");
             Expect((long)shots["infusedSecond"]["liveDischargesDelta"] == 1, "the infused pistol did not discharge live exactly once");
         }
@@ -148,18 +157,27 @@ namespace KmgLoaderCompatHarness
             long deliveries = Counter(GunChemistRuntimeType, "Deliveries");
             long live = Counter(GunChemistRuntimeType, "LiveDischarges");
             int hpBefore = target.HPLeft;
-            QueueNatural(19);
-            shooter.CombatState.Cooldown.StandardAction = 0f;
-            shooter.CombatState.Cooldown.MoveAction = 0f;
-            shooter.Commands.InterruptAll(true);
-            var command = new UnitAttack(target) { IsSingleAttack = true };
-            command.IgnoreCooldown(null);
-            shooter.Commands.Run(command);
-            double started = Now();
-            yield return Until(label + ": the attack command to end", () => command.IsFinished || Now() >= started + 8d, 60);
-            yield return GameSeconds(2.0);
-            CancelNatural();
-            row["commandResult"] = command.Result.ToString();
+            var attempts = new JArray();
+            row["attempts"] = attempts;
+            for (int attempt = 1; attempt <= 3; attempt++)
+            {
+                QueueNatural(19);
+                shooter.CombatState.Cooldown.StandardAction = 0f;
+                shooter.CombatState.Cooldown.MoveAction = 0f;
+                shooter.Commands.InterruptAll(true);
+                var command = new UnitAttack(target) { IsSingleAttack = true };
+                command.IgnoreCooldown(null);
+                shooter.Commands.Run(command);
+                double started = Now();
+                yield return Until(label + ": the attack command to end", () => command.IsFinished || Now() >= started + 8d, 60);
+                yield return GameSeconds(2.0);
+                CancelNatural();
+                JObject state = FullState(weapon);
+                attempts.Add(new JObject { ["result"] = command.Result.ToString(), ["loadedRoundsAfter"] = state["loadedRounds"] });
+                row["commandResult"] = command.Result.ToString();
+                // A command the native combat start interrupted before the shot leaves the round loaded; try again.
+                if (state["loadedRounds"] != null && (int)state["loadedRounds"] == 0) break;
+            }
             row["targetDamage"] = hpBefore - target.HPLeft;
             row["deliveriesDelta"] = Counter(GunChemistRuntimeType, "Deliveries") - deliveries;
             row["liveDischargesDelta"] = Counter(GunChemistRuntimeType, "LiveDischarges") - live;
