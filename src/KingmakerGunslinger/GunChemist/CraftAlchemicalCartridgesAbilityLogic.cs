@@ -45,7 +45,8 @@ namespace KingmakerGunslinger.GunChemist
 
         internal int GoldCost
         {
-            get { return AlchemicalCartridgeRules.BatchCost(AlchemicalCartridgeRuntime.ReferenceValue(m_Output)); }
+            // The item's own cost is its reference value (validated at registration): 10 gp Flare, 40 gp Dragon's Breath.
+            get { return AlchemicalCartridgeRules.BatchCost(m_Output.Cost); }
         }
 
         public bool IsAvailableFor(AbilityData ability)

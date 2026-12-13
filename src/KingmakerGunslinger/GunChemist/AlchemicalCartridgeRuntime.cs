@@ -82,15 +82,6 @@ namespace KingmakerGunslinger.GunChemist
         internal static BlueprintItem FlareItem { get { return _set == null ? null : _set.Flare; } }
         internal static BlueprintItem DragonsBreathItem { get { return _set == null ? null : _set.DragonsBreath; } }
 
-        internal static int ReferenceValue(BlueprintItem item)
-        {
-            if (item != null && _set != null && ReferenceEquals(item, _set.Flare))
-                return AlchemicalCartridgeRules.FlareReferenceValue;
-            if (item != null && _set != null && ReferenceEquals(item, _set.DragonsBreath))
-                return AlchemicalCartridgeRules.DragonsBreathReferenceValue;
-            throw new ArgumentException("Not an alchemical cartridge item.", "item");
-        }
-
         internal static bool IsAlchemicalCartridge(BlueprintItem item)
         {
             return item != null && _set != null && (ReferenceEquals(item, _set.Flare) ||
