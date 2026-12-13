@@ -45,10 +45,14 @@ namespace KingmakerGunslinger.Blueprints
                 BeneathStolenLandsVendorBlueprints.ExpectedNames[1],
                 new EasternWeaponGenericKind[0], new EasternWeaponNamedKind[0], true,
                 "standalone BTSL support merchant cleanup"),
+            // Owner request (2026-12-13): the campaign Tenebrous Depths Honest
+            // Guy stocks no Eastern weapons; the standalone (roguelike) table
+            // keeps them. Existing saves are left to native known-item
+            // reconciliation (owner decision).
             new EasternVendorSpec(
                 BeneathStolenLandsVendorBlueprints.CampaignHonestGuyTableGuid,
                 BeneathStolenLandsVendorBlueprints.ExpectedNames[2],
-                AllGenericKinds(), new EasternWeaponNamedKind[0], true,
+                new EasternWeaponGenericKind[0], new EasternWeaponNamedKind[0], true,
                 "campaign Tenebrous Depths"),
             new EasternVendorSpec(
                 BeneathStolenLandsVendorBlueprints.CampaignXellirenTableGuid,
@@ -440,6 +444,8 @@ namespace KingmakerGunslinger.Blueprints
                     value.Spec.NamedKinds.Length != 0) ||
                 BtslRowCount != _vendors.Count(value => value.Spec.IsBtsl &&
                     BeneathStolenLandsVendorBlueprints.IsHonestGuyTable(
+                        value.Spec.Guid) &&
+                    !BeneathStolenLandsVendorBlueprints.IsCampaignTable(
                         value.Spec.Guid)) * 12)
                 throw new InvalidOperationException(
                     "Eastern campaign publication cardinality mismatch.");

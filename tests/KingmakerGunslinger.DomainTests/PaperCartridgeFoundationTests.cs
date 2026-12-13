@@ -261,7 +261,8 @@ namespace KingmakerGunslinger.DomainTests
                     "BTSL merchant responsibility contract lacks: " + token);
             Assertions.True(Count(btsl, "ammunition.PaperCartridge") >= 2 &&
                 btsl.Contains("200, 200, 200") &&
-                btsl.Contains("honestGuy ? equipment : support"),
+                btsl.Contains("honestGuy ? (campaign ? campaignEquipment :") &&
+                btsl.Contains("BlunderbussPlus1Symbol).Item };"),
                 "BTSL Xelliren support and Honest Guy equipment split");
             Assertions.False(capital.Contains("afa2c7f292b8e1c4d9c835f0e8047dd3"),
                 "rejected Jhod absent");
