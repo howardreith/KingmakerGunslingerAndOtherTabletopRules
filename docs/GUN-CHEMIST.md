@@ -11,7 +11,7 @@ instruction, 2026-12-13). Merging, release, deployment and visual approval stay 
 |---|---|---|
 | E1 | Intake, ordnance domain layer, level-1 archetype, firing authority, item-owned infusion, infused reload, single-attack delivery, first proof | Draft PR #279; first proof PASS in game (c4) |
 | E2 | Flare and Dragon's Breath supplies: items, recipes, shared crafting allowance, store exclusion, ammunition profiles, loaded tokens, cartridge selector | In progress (stacked on E1) |
-| E3 | Flare and Dragon's Breath resolutions, Cartridge Savant | Not started |
+| E3 | Flare and Dragon's Breath resolutions, Cartridge Savant | In progress (stacked on E2) |
 | E4 | Remaining progression: Savant ranks and Poison Resistance/Immunity replacement, Repeat Fire, Gunsmith (Clear Misfire), starter, discoveries and conversions, Fast Ordnance, transfer, scatter, Dead Shot, swarms | Not started |
 | E5 | Art binding and exports, presentation and localization pass, player guide, native acceptance (GC01-GC12) | Not started |
 
@@ -123,6 +123,42 @@ class grit alone.
   (Paper, Flare, Dragon's Breath) as the free reload, as it already did for Paper.
 - Crafting documentation (`docs/GUNSMITHING-AMMUNITION-ADAPTATION.md`) is reconciled with the code: free and
   instantaneous, not one minute.
+
+## E3 design (cartridge resolution and Cartridge Savant)
+
+- **Cartridge Savant** is one feature, gained at the archetype's levels 2, 5, 8, 11, 14, 17 and 20 (seven ranks). It
+  replaces the exact native Poison Resistance at 2, 5 and 8, and Poison Immunity at 10 (proposed default: the
+  immunity continues the resistance line). The cartridge DC is `OrdnanceRules.CartridgeDc`: 15, plus
+  `1 + floor((level - 2) / 3)` from level 2, capped at 22. Savant never raises an ordnance DC.
+- **Flare.**
+  - The attack that discharged a Flare round owns its resolution: the shooter and the shooter's cartridge DC at the
+    discharge.
+  - In the resolve prefix, a hit's normal attack damage packets are halved once before they are dealt. A separate
+    ordnance packet is never halved.
+  - In the resolve postfix, the direct target makes one Fortitude save: blinded for 1 round on a failure, dazzled for
+    1 round on a success. Every other creature within 20 feet of the impact makes one Fortitude save and is dazzled
+    for 1 round on a failure.
+  - The native `Blind` and `DazzledBuff` are applied from a plain caster source, so the buffs' own descriptors decide
+    immunity.
+  - A miss gets no condition and no burst.
+  - Scatter Shot and Dead Shot are refused for a Flare load before commitment, and the load stays.
+- **Dragon's Breath.**
+  - A distinct "Dragon's Breath" ability reuses the Scatter Shot cone presentation, the native targeting and the
+    standard-action cost. It is granted next to the Dragon's Breath selector, and is available only while the selected
+    blunderbuss holds a Dragon's Breath load.
+  - One commit expends the round. One shared pair of d6 is rolled; either raw 1 is one misfire, which goes through the
+    existing condition pipeline once and the explosion pipeline at most once. A misfire produces no cone.
+  - Otherwise each creature in the cone saves once (Reflex, cartridge DC) for half of the shared packet: both faces,
+    plus Savant's positive Intelligence for a Gun Chemist of level 2 or higher. The fire is nonmagical, with no attack
+    roll, critical, precision or weapon packet.
+  - A live infusion on the item is committed once (round allowance) and adds its minimum damage to each creature as a
+    separate packet.
+  - An empty cone still expends the round.
+  - Ordinary shots (orders, auto-use, AI) from a Dragon's Breath load are withheld like shots a character may not fire,
+    with a discharge backstop that consumes nothing. Scatter Shot and Dead Shot are refused.
+- **Proposed default:** the die misfire is handed to the shared condition pipeline as one ordinary misfire decision.
+  The explosion pipeline correlates by attack roll, so one unfired attack roll naming the exact wielder and item is
+  the correlation token. Chemical Stability and a transferred non-chemist's +4 do not change the raw-die test.
 
 ## Proposed Kingmaker defaults (no owner approval implied)
 

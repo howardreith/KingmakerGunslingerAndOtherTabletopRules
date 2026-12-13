@@ -34,6 +34,7 @@ namespace KingmakerGunslinger.GunChemist
         internal BlueprintActivatableAbility UseDragonsBreath;
         internal BlueprintBuff UseFlareMarker;
         internal BlueprintBuff UseDragonsBreathMarker;
+        internal BlueprintAbility DragonsBreathCone;
     }
 
     /// <summary>
@@ -53,6 +54,7 @@ namespace KingmakerGunslinger.GunChemist
         internal const string UseDragonsBreathSymbol = "KMG.GunChemist.UseDragonsBreathCartridges";
         internal const string UseFlareMarkerSymbol = "KMG.GunChemist.UseFlareCartridges.Marker";
         internal const string UseDragonsBreathMarkerSymbol = "KMG.GunChemist.UseDragonsBreathCartridges.Marker";
+        internal const string DragonsBreathConeSymbol = "KMG.GunChemist.DragonsBreathCone";
 
         internal static readonly string[] Symbols = {
             FlareSymbol, DragonsBreathSymbol, CraftFlareSymbol, CraftDragonsBreathSymbol, UseFlareMarkerSymbol,
@@ -137,6 +139,9 @@ namespace KingmakerGunslinger.GunChemist
                     "Dragon's Breath cartridges are mutually exclusive; with none selected, reloads use loose powder and ball. " +
                     "Changing this never changes what a firearm already holds, and a missing cartridge never switches supply.",
                     set.UseDragonsBreathMarker, set.DragonsBreath.Icon));
+            BlueprintAbility scatter = ScatterAbility();
+            set.DragonsBreathCone = registry.Register<BlueprintAbility>(DragonsBreathConeSymbol,
+                () => CreateCone(scatter, set.DragonsBreath.Icon));
             Validate(set);
             ValidateDistinctSupplyIcons(set, ammunition, supplies);
             _set = set;
@@ -170,10 +175,39 @@ namespace KingmakerGunslinger.GunChemist
                 {
                     bool twoHanded = feature == BlueprintBootstrap.FirearmProficiency ||
                         ReferenceEquals(feature, BlueprintBootstrap.ScopedFirearmProficiencies.TwoHanded);
-                    if (twoHanded) Append(facts, set.UseFlare, set.UseDragonsBreath);
+                    if (twoHanded) Append(facts, set.UseFlare, set.UseDragonsBreath, set.DragonsBreathCone);
                     else Append(facts, set.UseFlare);
                 }
             }
+        }
+
+        /// <summary>The registered Scatter Shot ability (granted by firearm proficiency), whose cone presentation, targeting
+        /// and action cost Dragon's Breath reuses.</summary>
+        private static BlueprintAbility ScatterAbility()
+        {
+            BlueprintAbility scatter = BlueprintBootstrap.FirearmProficiency.ComponentsArray.OfType<AddFacts>()
+                .SelectMany(value => value.Facts ?? Array.Empty<BlueprintUnitFact>()).OfType<BlueprintAbility>()
+                .SingleOrDefault(value => value.ComponentsArray != null &&
+                    value.ComponentsArray.OfType<Scatter.ScatterShotAbilityLogic>().Any());
+            if (scatter == null) throw new InvalidOperationException("The Scatter Shot ability is not granted by firearm proficiency.");
+            return scatter;
+        }
+
+        private static BlueprintAbility CreateCone(BlueprintAbility scatter, Sprite icon)
+        {
+            BlueprintAbility cone = UnityEngine.Object.Instantiate(scatter);
+            cone.name = "KMG_GunChemist_DragonsBreathCone_Ability";
+            BlueprintUnitFactAccess.Resolve().Configure(cone,
+                LocalizationService.Create("KMG.GunChemist.DragonsBreathCone.Name", "Dragon's Breath"),
+                LocalizationService.Create("KMG.GunChemist.DragonsBreathCone.Description",
+                    "Fire the Dragon's Breath Cartridge loaded in your Blunderbuss as a 15-foot cone of flame. Roll 2d6 once for " +
+                    "the whole cone: if either die shows 1, the Blunderbuss misfires and no flame comes out. Otherwise each " +
+                    "creature in the cone takes that much fire damage, or half with a Reflex save (DC 15, raised by Cartridge " +
+                    "Savant). There is no attack roll, critical hit or weapon damage. A live alchemical ordnance infusion adds " +
+                    "its minimum damage to each creature."), icon);
+            cone.ComponentsArray = new BlueprintComponent[] {
+                DragonsBreathConeAbilityLogic.Create(scatter.ComponentsArray.OfType<Scatter.ScatterShotAbilityLogic>().Single()) };
+            return cone;
         }
 
         private static BlueprintFeature[] ProficiencyCarriers()
@@ -283,7 +317,10 @@ namespace KingmakerGunslinger.GunChemist
                 set.CraftDragonsBreath.ComponentsArray.OfType<CraftAlchemicalCartridgesAbilityLogic>().Single().GoldCost != 80 ||
                 set.UseFlare.Buff != set.UseFlareMarker || set.UseDragonsBreath.Buff != set.UseDragonsBreathMarker ||
                 set.UseFlare.IsOnByDefault || set.UseDragonsBreath.IsOnByDefault || set.Flare.Icon == null ||
-                set.DragonsBreath.Icon == null || ReferenceEquals(set.Flare.Icon, set.DragonsBreath.Icon))
+                set.DragonsBreath.Icon == null || ReferenceEquals(set.Flare.Icon, set.DragonsBreath.Icon) ||
+                set.DragonsBreathCone == null || set.DragonsBreathCone.ActionType != UnitCommand.CommandType.Standard ||
+                set.DragonsBreathCone.ComponentsArray.OfType<DragonsBreathConeAbilityLogic>().Count() != 1 ||
+                set.DragonsBreathCone.ComponentsArray.Length != 1)
                 throw new InvalidOperationException("Alchemical cartridge blueprint validation failed.");
         }
 

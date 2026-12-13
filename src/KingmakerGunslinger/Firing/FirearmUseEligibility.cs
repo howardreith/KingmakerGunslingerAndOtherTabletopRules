@@ -66,9 +66,20 @@ namespace KingmakerGunslinger.Firing
         {
             reason = null;
             ItemEntityWeapon firearm = HeldFirearm(unit);
-            if (firearm == null || MayFire(unit)) return false;
-            reason = FirearmUsePolicy.DeniedMessage(unit.CharacterName, firearm.Name);
-            return true;
+            if (firearm == null) return false;
+            if (!MayFire(unit))
+            {
+                reason = FirearmUsePolicy.DeniedMessage(unit.CharacterName, firearm.Name);
+                return true;
+            }
+            // A Dragon's Breath Cartridge fires only through its own cone action: ordinary shots (orders, auto-use, AI)
+            // from that load are withheld exactly like shots a character may not fire, and the load stays valid.
+            if (GunChemist.CartridgeResolutionRuntime.HoldsDragonsBreath(firearm))
+            {
+                reason = GunChemist.CartridgeResolutionRuntime.DragonsBreathRouteReason;
+                return true;
+            }
+            return false;
         }
 
         /// <summary>

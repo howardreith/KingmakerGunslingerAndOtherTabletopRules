@@ -45,6 +45,16 @@ namespace KingmakerGunslinger.Deeds
                     out reason))
                 return Policy.Evaluate(new DeadShotRequest(false, false,
                     FirearmCondition.Normal, 0, ReadGrit(caster), ReadBab(caster)));
+            // Gun Chemist mission: Dead Shot's aggregated rolls never fire an alchemical cartridge (Dragon's Breath has its own
+            // cone; a Flare's single-target resolution is not modelled for Dead Shot), and the load stays valid.
+            string cartridgeRefusal = GunChemist.CartridgeResolutionRuntime.DeadShotRefusal(firearm.Weapon);
+            if (cartridgeRefusal != null)
+            {
+                DeadShotDecision refused = Policy.Evaluate(new DeadShotRequest(false, false,
+                    FirearmCondition.Normal, 0, ReadGrit(caster), ReadBab(caster)));
+                reason = cartridgeRefusal;
+                return refused;
+            }
             FirearmState state = firearm.Firearm.Repository.State;
             DeadShotDecision decision = Policy.Evaluate(new DeadShotRequest(true,
                 firearm.Definition.IsScatter, firearm.EffectiveCondition,
