@@ -262,7 +262,10 @@ namespace KingmakerGunslinger.DomainTests
             Assertions.True(Count(btsl, "ammunition.PaperCartridge") >= 2 &&
                 btsl.Contains("200, 200, 200") &&
                 btsl.Contains("honestGuy ? (campaign ? campaignEquipment :") &&
-                btsl.Contains("BlunderbussPlus1Symbol).Item };"),
+                btsl.Replace(" ", "").Replace("\n", "").Replace("\r", "").Contains(
+                    "BlueprintItem[]campaignEquipment={magicFirearms.Require(" +
+                    "MagicFirearmBlueprints.BlunderbussPlus1Symbol).Item};" +
+                    "int[]campaignEquipmentCounts={1};"),
                 "BTSL Xelliren support and Honest Guy equipment split");
             Assertions.False(capital.Contains("afa2c7f292b8e1c4d9c835f0e8047dd3"),
                 "rejected Jhod absent");

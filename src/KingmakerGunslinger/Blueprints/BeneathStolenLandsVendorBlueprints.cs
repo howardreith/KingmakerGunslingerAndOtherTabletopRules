@@ -77,8 +77,9 @@ namespace KingmakerGunslinger.Blueprints
             // Owner request (2026-12-13): firearms are out of place in the main
             // campaign, so the campaign Tenebrous Depths Honest Guy keeps only the
             // +1 Blunderbuss. The standalone (roguelike) table keeps the full set.
-            // Existing campaign saves are left to native known-item reconciliation,
-            // which drops his unsold copies of the removed rows (owner decision).
+            // Existing campaign saves are left to native known-item reconciliation
+            // (owner decision): with stock history present, each removed row's
+            // published quantity (one copy) is subtracted from his saved stock.
             BlueprintItem[] campaignEquipment = {
                 magicFirearms.Require(MagicFirearmBlueprints.BlunderbussPlus1Symbol).Item };
             int[] campaignEquipmentCounts = { 1 };

@@ -240,7 +240,7 @@ namespace KingmakerGunslinger.DomainTests
         internal static void BtslUnchanged()
         {
             // Owner-requested refresh (2026-12-13): the campaign Tenebrous Depths Honest Guy keeps only the +1 Blunderbuss.
-            AssertHash(Source("Blueprints/BeneathStolenLandsVendorBlueprints.cs"), "ee95a6921716c93de8e47745da6bc4df7bddff51643ffb0d675feede89731430", "Blueprints/BeneathStolenLandsVendorBlueprints.cs");
+            AssertHash(Source("Blueprints/BeneathStolenLandsVendorBlueprints.cs"), "acee7d509fad5ddbead8daa5782158f5d610ddd239f785609b4fed8fa3d94396", "Blueprints/BeneathStolenLandsVendorBlueprints.cs");
         }
         internal static void BetterVendorsCatalogScheduleAndLedgerUnchanged()
         {

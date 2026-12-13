@@ -36,9 +36,12 @@ not-yet-materialized merchant stock. Already materialized old-save inventories
 are not broadly mutated or claimed to refresh. For the 2026-12-13 campaign Honest
 Guy reduction the owner chose native reconciliation: unlike the LIM-01 retired
 tables, `DLC3_VendorFirstTable` is not protected by `RetiredVendorHistoryPatch`,
-so on the first shop access after load the engine's known-item diff subtracts the
-removed rows from his saved stock. A removed item the party sold back to him can
-be subtracted the same way; items the party holds are never touched.
+so on the first shop access after load the engine's known-item diff subtracts each
+removed row's previously published quantity (one copy per item) from his saved
+stock. One unsold copy disappears; if he holds three matching copies (for example
+after the party sold two back), two remain. A table with no saved stock history is
+not reconciled, so nothing is removed there. Items the party holds are never
+touched.
 
 Guarded table observation establishes blueprint publication only. Actual shop
 visibility and purchase remain on the consolidated human checklist.

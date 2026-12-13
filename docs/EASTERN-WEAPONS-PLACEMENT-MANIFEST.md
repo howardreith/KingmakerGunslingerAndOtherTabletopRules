@@ -113,8 +113,9 @@ formula.
 
 When all installed tables are present this is exactly 12 singular rows, all on
 the standalone Honest Guy table. Existing campaign saves are left to native
-known-item reconciliation, which subtracts the removed rows from his saved stock
-(owner decision, 2026-12-13). DLC absence is a safe skip. Installed tables are
+known-item reconciliation (owner decision, 2026-12-13): with stock history present,
+one copy per removed row is subtracted from his saved stock; extra matching copies
+remain (see `docs/BTSL-VENDOR-SUPPORT.md`). DLC absence is a safe skip. Installed tables are
 validated by exact GUID and name.
 No named Eastern weapon is placed in ordinary BTSL stock.
 

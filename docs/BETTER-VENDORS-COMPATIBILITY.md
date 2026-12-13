@@ -329,15 +329,19 @@ seven (GS-AUD-0031):
   *"Model D capital retired generic stock"*
   (`Blueprints/EasternWeaponCampaignBlueprints.cs`,
   `Blueprints/ElvenBranchedSpearCampaignBlueprints.cs`), and the capital
-  publication actively strips such rows. These four reach players through the
-  **Dire Narlmarches village, Pitax town and both Beneath the Stolen Lands
-  "Honest Guy" tables**, whose specs use `AllGenericKinds()` /
-  `AllFoundationKinds()` and therefore include the `PlusOne` kind. When the
-  optional Better Vendors integration is active, Military rank I additionally
+  publication actively strips such rows. Their fixed rows are now only on the
+  **standalone (roguelike) Beneath the Stolen Lands "Honest Guy" table**
+  (`RogueLike_NPCVendorTable`), whose specs use `AllGenericKinds()` /
+  `AllFoundationKinds()` and therefore include the `PlusOne` kind. The Dire
+  Narlmarches village and Pitax town tables stock none since 2026-11-12, and the
+  campaign Tenebrous Depths Honest Guy (`DLC3_VendorFirstTable`) stocks none of
+  the four since 2026-12-13 (its only spear row is the +1 cold iron spear). When
+  the optional Better Vendors integration is active, Military rank I additionally
   supplies capital blacksmith batches.
 
-These four items are **available**; only this document's description of where
-they come from was wrong. `planning/PROJECT-MAGIC-ITEM-ACQUISITION-INVENTORY.md`
+These four items are **available** (in the campaign, through Better Vendors only
+since 2026-12-13); only this document's earlier description of where they come
+from was wrong. `planning/PROJECT-MAGIC-ITEM-ACQUISITION-INVENTORY.md`
 already agreed with the source.
 
 The native reconciliation adjusts an item's combined stack by the change in its
@@ -413,9 +417,9 @@ UMM log lines use phase `better-vendors`:
 3. **Baseline effect: module off.** Turning a content module off can reduce a
    reused +1 weapon's merchant stock by one through the existing vendor-row
    reconciliation, at whichever table carries that item's fixed row -- the
-   capital `SmithVendorTable` for the three firearms, and the Dire Narlmarches,
-   Pitax or BTSL tables for the three Eastern items and the Elven Branched
-   Spear (see [Other acquisition paths](#other-acquisition-paths)).
+   capital `SmithVendorTable` for the three firearms, and the standalone BTSL
+   Honest Guy table for the three Eastern items and the Elven Branched Spear
+   (see [Other acquisition paths](#other-acquisition-paths)).
 4. **Not tested: Craft Magic Items** handling of the new variants.
 
 ## Merchant and persistence acceptance (NOT RUN, waived for 0.0.138)
