@@ -8,7 +8,8 @@ spear. Each loses six rows: ordinary, masterwork, cold iron, masterwork cold iro
 tables stay publication targets with empty desired stock, so stale project-owned rows are still removed.
 Current generic spear stock:
 - Oleg: ordinary and masterwork.
-- Each installed BTSL Honest Guy table: all six.
+- The installed standalone (roguelike) BTSL Honest Guy table: all six.
+- The campaign Tenebrous Depths Honest Guy: the +1 cold iron spear only (since 2026-12-13).
 - The capital, the two regional traders and Xelliren: none.
 
 Generic cold iron and +1 spears therefore have no base-campaign merchant. The +1 to +5 capital progression
@@ -62,7 +63,8 @@ the qualification report; no name or loot-table resolution implies a route PASS.
 Generic vendor stock is now the ordinary and masterwork spear at Oleg (cold iron
 removed 2026-11-11), zero mod-owned generic spear rows at the capital under
 Model D and at the Dire Narlmarches village/Pitax traders (withdrawn 2026-11-12),
-six generic versions on each installed Honest Guy BTSL table, and none at Xelliren. Native replenishment is not guaranteed; no
+six generic versions on the installed standalone Honest Guy BTSL table, only the +1 cold iron spear on the campaign Honest
+Guy table (since 2026-12-13), and none at Xelliren. Native replenishment is not guaranteed; no
 named spear is sold in ordinary recurring stock or created from a crafting base.
 
 Transactions append one mod-owned row after normalization while preserving
@@ -94,7 +96,7 @@ pre-publication arrays if no foreign mutation intervened.
 | Act V | Pitax specialist trader | `PitaxTownVendorTable` / `e5ab1fccf37c55f41a20a80c6ba6a460` | none since 2026-11-12 (formerly all six generic versions) | exact project-owned stale spear cleanup; unrelated rows retained | guarded observer found direct ref from `PitaxTown_Trader` |
 | BTSL standalone | Honest Guy weapons merchant | `RogueLike_NPCVendorTable` / `a6bae621a7bd96b4fb3c1511cd2f9fac` | all six generic versions | one fixed catalog entry each; native standalone vendor refresh semantics | installed table and `DungeonVendorItemsComponent` verified; guarded observer found six singular spear rows |
 | BTSL standalone | Xelliren/Dragon support merchant | `RogueLike_DragonVendorTable` / `08e090bb2038e3d47be56d8752d5dcaf` | none | exact project-owned stale spear cleanup; unrelated rows retained | installed table and `DungeonVendorItemsComponent` verified |
-| BTSL campaign | Honest Guy weapons merchant | `DLC3_VendorFirstTable` / `45f027c06962df249b8c014a4b4e95e3` | all six generic versions | one fixed catalog entry each; native campaign vendor refresh semantics | exact installed campaign table verified; guarded observer found six singular spear rows |
+| BTSL campaign | Honest Guy weapons merchant | `DLC3_VendorFirstTable` / `45f027c06962df249b8c014a4b4e95e3` | +1 cold iron only since 2026-12-13 (formerly all six generic versions) | one fixed catalog entry; other project-owned spear rows removed; existing saves left to native known-item reconciliation (owner decision) | exact installed campaign table verified; the six-row guarded observation predates the 2026-12-13 reduction |
 | BTSL campaign | Xelliren support merchant | `DLC3_VendorSecondTable` / `420f1da6c2523f64eba810b9b484f60f` | none | exact project-owned stale spear cleanup; unrelated rows retained | exact installed campaign table verified |
 
 The inexpensive weapon is therefore available in Act I. Since 2026-11-11 generic

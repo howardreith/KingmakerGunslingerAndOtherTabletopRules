@@ -47,10 +47,15 @@ namespace KingmakerGunslinger.Blueprints
                 BeneathStolenLandsVendorBlueprints.ExpectedNames[1],
                 new ElvenBranchedSpearItemKind[0], null, true,
                 "standalone BTSL support merchant cleanup"),
+            // Owner request (2026-12-13): the campaign Tenebrous Depths Honest
+            // Guy keeps only the +1 cold iron branched spear; the standalone
+            // (roguelike) table keeps every generic spear. Existing saves are
+            // left to native known-item reconciliation (owner decision).
             new VendorSpec(BeneathStolenLandsVendorBlueprints
                     .CampaignHonestGuyTableGuid,
                 BeneathStolenLandsVendorBlueprints.ExpectedNames[2],
-                AllFoundationKinds(), null, true, "campaign Tenebrous Depths"),
+                new[] { ElvenBranchedSpearItemKind.PlusOneColdIron }, null, true,
+                "campaign Tenebrous Depths"),
             new VendorSpec(BeneathStolenLandsVendorBlueprints
                     .CampaignXellirenTableGuid,
                 BeneathStolenLandsVendorBlueprints.ExpectedNames[3],

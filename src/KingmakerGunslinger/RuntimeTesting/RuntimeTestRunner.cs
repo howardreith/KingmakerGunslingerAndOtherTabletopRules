@@ -11805,6 +11805,12 @@ namespace KingmakerGunslinger.RuntimeTesting
                 { BlueprintBootstrap.MagicFirearms.Require(
                     MagicFirearmBlueprints.BlunderbussPlus1Symbol).Item, 1 }
             };
+            // Owner request (2026-12-13): campaign Honest Guy keeps only the +1 Blunderbuss.
+            var btslCampaignEquipmentExpected = new Dictionary<BlueprintItem, int>
+            {
+                { BlueprintBootstrap.MagicFirearms.Require(
+                    MagicFirearmBlueprints.BlunderbussPlus1Symbol).Item, 1 }
+            };
             var btslSupportExpected = new Dictionary<BlueprintItem, int>
             {
                 { BlueprintBootstrap.BasicAmmunition.BlackPowder, 200 },
@@ -11827,7 +11833,9 @@ namespace KingmakerGunslinger.RuntimeTesting
                 btslTables++;
                 Dictionary<BlueprintItem, int> desired =
                     BeneathStolenLandsVendorBlueprints.IsHonestGuyTable(guid) ?
-                    btslEquipmentExpected : btslSupportExpected;
+                    (BeneathStolenLandsVendorBlueprints.IsCampaignTable(guid) ?
+                        btslCampaignEquipmentExpected : btslEquipmentExpected) :
+                    btslSupportExpected;
                 LootItemsPackFixed[] fixedRows = (table.ComponentsArray ??
                     Array.Empty<BlueprintComponent>()).OfType<LootItemsPackFixed>()
                     .ToArray();
@@ -11863,6 +11871,11 @@ namespace KingmakerGunslinger.RuntimeTesting
                 btslSpearTables++;
                 bool honestGuy = BeneathStolenLandsVendorBlueprints
                     .IsHonestGuyTable(table.AssetGuid);
+                BlueprintItem[] expectedSpears = ElvenBranchedSpearCampaignBlueprints
+                    .VendorSpecs.Single(value => string.Equals(value.Guid,
+                        table.AssetGuid, StringComparison.Ordinal)).FoundationKinds
+                    .Select(kind => (BlueprintItem)BlueprintBootstrap
+                        .ElvenBranchedSpears.Require(kind).Item).ToArray();
                 int validRows = 0;
                 foreach (BlueprintItem item in btslSpearItems)
                 {
@@ -11871,16 +11884,17 @@ namespace KingmakerGunslinger.RuntimeTesting
                         .Where(value => ReferenceEquals(
                             CapitalVendorBlueprints.ReadItem(value), item)).ToArray();
                     btslSpearEntries += matches.Length;
-                    if (honestGuy && matches.Length == 1 &&
+                    bool expectedSpear = expectedSpears.Contains(item);
+                    if (expectedSpear && matches.Length == 1 &&
                         CapitalVendorBlueprints.ReadCount(matches[0]) == 1)
                         validRows++;
-                    else if (honestGuy || matches.Length != 0)
+                    else if (expectedSpear || matches.Length != 0)
                         invalidBtslSpearCounts++;
                 }
                 btslSpearRecords.Add(table.name + ":" + table.AssetGuid +
                     ";mode=" + (index < 2 ? "standalone" : "campaign") +
                     ";role=" + (honestGuy ? "equipment" : "support") +
-                    ";validRows=" + validRows + "/" + (honestGuy ? 6 : 0));
+                    ";validRows=" + validRows + "/" + expectedSpears.Length);
             }
             EasternWeaponBlueprintSet eastern = BlueprintBootstrap.EasternWeapons;
             bool expectedEasternCommerce =
@@ -11942,7 +11956,8 @@ namespace KingmakerGunslinger.RuntimeTesting
                 {
                     easternBtslTables++;
                     if (BeneathStolenLandsVendorBlueprints.IsHonestGuyTable(
-                        spec.Guid)) easternBtslHonestGuyTables++;
+                        spec.Guid) && !BeneathStolenLandsVendorBlueprints
+                            .IsCampaignTable(spec.Guid)) easternBtslHonestGuyTables++;
                     easternBtslRows += valid;
                     easternNamedBtslRows += fixedRows.Count(value =>
                         eastern.Named.Entries.Any(named => ReferenceEquals(
@@ -12254,19 +12269,19 @@ namespace KingmakerGunslinger.RuntimeTesting
                     observed, bokkenOwnerContracts,
                     "read-only direct blueprint reference index and exact owner GUIDs"),
                 Assertion("btsl-vendor-publication",
-                    "four exact standalone/campaign tables; six equipment rows on Honest Guy and four support rows on Xelliren; zero retired kits",
-                    observed, btslTables == 4 && btslEntries == 20 &&
+                    "four exact standalone/campaign tables; six equipment rows on standalone Honest Guy, the +1 Blunderbuss alone on campaign Honest Guy, and four support rows on each Xelliren; zero retired kits",
+                    observed, btslTables == 4 && btslEntries == 15 &&
                         invalidBtslCounts == 0 && btslRetiredKitRows == 0,
                     "exact discovered DLC shared-vendor table GUID contracts"),
                 Assertion("btsl-spear-vendor-publication",
-                    "six singular generic spear entries on each Honest Guy table and zero on Xelliren",
-                    observed, btslSpearTables == 4 && btslSpearEntries == 12 &&
-                        invalidBtslSpearCounts == 0 && btslEntries == 20 &&
+                    "six singular generic spear entries on standalone Honest Guy, the +1 cold iron spear alone on campaign Honest Guy, and zero on Xelliren",
+                    observed, btslSpearTables == 4 && btslSpearEntries == 7 &&
+                        invalidBtslSpearCounts == 0 && btslEntries == 15 &&
                         invalidBtslCounts == 0,
                     "exact installed shared-vendor table identities and additive fixed-item rows"),
                 Assertion("eastern-vendor-publication",
                     expectedEasternCommerce ?
-                        "Oleg's six ordinary/masterwork rows plus 12 on each installed Honest Guy table, each exact item once; the capital, Dire Narlmarches, Pitax and Xelliren targets contain none" :
+                        "Oleg's six ordinary/masterwork rows plus 12 on the installed standalone Honest Guy table, each exact item once; the capital, Dire Narlmarches, Pitax, campaign Honest Guy and Xelliren targets contain none" :
                         "module OFF publishes zero Eastern vendor rows while retaining table identities",
                     // Four required targets stay in the cleanup path. The capital
                     // (0.0.142) and the Dire Narlmarches/Pitax traders (2026-11-12)
@@ -12278,12 +12293,12 @@ namespace KingmakerGunslinger.RuntimeTesting
                     "exact Eastern vendor specs, names, item references, and fixed-entry counts"),
                 Assertion("eastern-btsl-vendor-publication",
                     expectedEasternCommerce ?
-                        "the two Honest Guy tables contain 24 singular generic Eastern rows; Xelliren contains none; no named Eastern row" :
+                        "the standalone Honest Guy table contains 12 singular generic Eastern rows; campaign Honest Guy and Xelliren contain none; no named Eastern row" :
                         "module OFF publishes zero Eastern BTSL rows while retaining firearm and spear rows",
                     observed, easternBtslTables == 4 && easternBtslRows ==
-                        (expectedEasternCommerce ? 24 : 0) &&
-                        easternNamedBtslRows == 0 && btslEntries == 20 &&
-                        invalidBtslCounts == 0 && btslSpearEntries == 12 &&
+                        (expectedEasternCommerce ? 12 : 0) &&
+                        easternNamedBtslRows == 0 && btslEntries == 15 &&
+                        invalidBtslCounts == 0 && btslSpearEntries == 7 &&
                         invalidBtslSpearCounts == 0,
                     "four exact DLC table identities and item-reference cardinality"),
                 Assertion("eastern-named-campaign-publication",
@@ -15466,7 +15481,9 @@ namespace KingmakerGunslinger.RuntimeTesting
                 // Existing publication splits six weapons and four current
                 // supplies across the two native vendor kinds. Retired kits
                 // remain in the owned target set solely for absence checks.
-                expectedBtslGunslingerRows += BeneathStolenLandsVendorBlueprints.IsHonestGuyTable(table.AssetGuid) ? 6 : 4;
+                // Campaign Honest Guy keeps only the +1 Blunderbuss (owner request, 2026-12-13).
+                expectedBtslGunslingerRows += BeneathStolenLandsVendorBlueprints.IsHonestGuyTable(table.AssetGuid) ?
+                    (BeneathStolenLandsVendorBlueprints.IsCampaignTable(table.AssetGuid) ? 1 : 6) : 4;
                 retiredMaintenanceRows += CountFixedRows(table, retiredMaintenanceStock);
             }
             int rareLootRows = 0;
@@ -15686,7 +15703,8 @@ namespace KingmakerGunslinger.RuntimeTesting
                 {
                     installedEasternBtslTables++;
                     if (BeneathStolenLandsVendorBlueprints.IsHonestGuyTable(
-                        spec.Guid)) installedEasternHonestGuyTables++;
+                        spec.Guid) && !BeneathStolenLandsVendorBlueprints
+                            .IsCampaignTable(spec.Guid)) installedEasternHonestGuyTables++;
                     easternBtslRows += rows;
                 }
             }
