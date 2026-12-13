@@ -83,6 +83,25 @@ namespace KingmakerGunslinger.Reloading
 
         internal ReloadAmmunitionInventorySnapshot AfterInventory { get; private set; }
 
+        /// <summary>
+        /// True when an <see cref="IFirearmReloadAttachment"/> (a Gun Chemist infusion) committed inside this successful
+        /// reload. A rejected or rolled-back reload never carries an attachment.
+        /// </summary>
+        internal bool AttachmentCommitted { get; private set; }
+
+        internal FirearmReloadResult WithAttachmentCommitted()
+        {
+            if (!Succeeded)
+            {
+                throw new InvalidOperationException("Only a successful reload can carry a committed attachment.");
+            }
+
+            return new FirearmReloadResult(Status, BeforeState, AfterState, Profile, BeforeInventory, AfterInventory)
+            {
+                AttachmentCommitted = true
+            };
+        }
+
         internal bool Succeeded
         {
             get { return Status == FirearmReloadStatus.Loaded; }
