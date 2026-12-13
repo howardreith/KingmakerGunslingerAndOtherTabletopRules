@@ -138,7 +138,7 @@ namespace KingmakerGunslinger.GunChemist
             OrdnanceInfusionRecord record = OrdnanceInfusionRecord.Create(caster.Unit.UniqueId, AlchemistLevel(caster),
                 IntelligenceModifier(caster), OrdnanceInfusionRecord.UnmodifiedCode, 0, GameSeconds());
             return new GunChemistReloadPlan(choice, new OrdnanceInfusionAttachment(Carrier.Instance, weapon, record,
-                new Uses(caster)), caster);
+                new Uses(caster), caster.Unit), caster);
         }
 
         /// <summary>Applies the intent consequence of a finished reload attempt (a committed infused reload or exhaustion
@@ -385,14 +385,14 @@ namespace KingmakerGunslinger.GunChemist
                 return OrdnanceCarrierRead.Present(record);
             }
 
-            public void Attach(object item, OrdnanceInfusionRecord record)
+            public void Attach(object item, OrdnanceInfusionRecord record, object creatorUnit)
             {
                 ItemEntity entity = item as ItemEntity;
                 if (entity == null) throw new ArgumentException("The infusion needs an exact item.", "item");
                 if (record == null) throw new ArgumentNullException("record");
-                UnitEntityData creator = Game.Instance.State.Units.FirstOrDefault(unit =>
-                    string.Equals(unit.UniqueId, record.CreatorId, StringComparison.Ordinal));
-                if (creator == null) throw new InvalidOperationException("The creator is not loaded.");
+                UnitEntityData creator = creatorUnit as UnitEntityData;
+                if (creator == null || !string.Equals(creator.UniqueId, record.CreatorId, StringComparison.Ordinal))
+                    throw new InvalidOperationException("The infusion's creator is not the exact reloading character.");
                 var context = new MechanicsContext(creator, creator.Descriptor, _set.Infusion, null,
                     new TargetWrapper(creator));
                 int[] slots = OrdnanceInfusionRecordCodec.Encode(record);

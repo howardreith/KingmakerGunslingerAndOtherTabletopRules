@@ -50,7 +50,9 @@ namespace KingmakerGunslinger.GunChemist
     {
         OrdnanceCarrierRead Read(object item);
 
-        void Attach(object item, OrdnanceInfusionRecord record);
+        /// <param name="creator">The exact creating character (opaque to the domain); the carrier binds the layer to it
+        /// directly rather than re-resolving it from the record's identity.</param>
+        void Attach(object item, OrdnanceInfusionRecord record, object creator);
 
         /// <summary>Removes every infusion layer from the exact item (none is not an error).</summary>
         void Remove(object item);
@@ -76,11 +78,19 @@ namespace KingmakerGunslinger.GunChemist
         private readonly object _item;
         private readonly OrdnanceInfusionRecord _record;
         private readonly IOrdnanceUses _uses;
+        private readonly object _creator;
         private bool _spent, _attached;
 
         internal OrdnanceInfusionAttachment(IOrdnanceInfusionCarrier carrier, object item,
             OrdnanceInfusionRecord record, IOrdnanceUses uses)
+            : this(carrier, item, record, uses, null)
         {
+        }
+
+        internal OrdnanceInfusionAttachment(IOrdnanceInfusionCarrier carrier, object item,
+            OrdnanceInfusionRecord record, IOrdnanceUses uses, object creator)
+        {
+            _creator = creator;
             _carrier = carrier ?? throw new ArgumentNullException("carrier");
             _item = item ?? throw new ArgumentNullException("item");
             _record = record ?? throw new ArgumentNullException("record");
@@ -107,7 +117,7 @@ namespace KingmakerGunslinger.GunChemist
             if (_uses.Remaining != before - 1)
                 throw new InvalidOperationException("The ordnance pool did not debit exactly one use.");
             _attached = true;
-            _carrier.Attach(_item, _record);
+            _carrier.Attach(_item, _record, _creator);
             OrdnanceCarrierRead verify = _carrier.Read(_item);
             if (verify.Status != OrdnanceCarrierStatus.Present || !_record.Equals(verify.Record))
                 throw new InvalidOperationException("The exact firearm did not retain the attached infusion: " +

@@ -251,7 +251,7 @@ namespace KingmakerGunslinger.DomainTests
         {
             var carrier = new MemoryCarrier();
             object item = new PistolInstance("Pistol");
-            carrier.Attach(item, OrdnanceInfusionRecord.Create("chemist", 1, 0, 0, 0, 0));
+            carrier.Attach(item, OrdnanceInfusionRecord.Create("chemist", 1, 0, 0, 0, 0), null);
             Assertions.False(OrdnanceInfusionService.DropStaleLayerBeforeLoad(carrier, item, false),
                 "a loaded item's layer is never touched by this guard");
             Assertions.True(OrdnanceInfusionService.DropStaleLayerBeforeLoad(carrier, item, true),
@@ -372,7 +372,7 @@ namespace KingmakerGunslinger.DomainTests
                 return record == null ? OrdnanceCarrierRead.Invalid(rejection) : OrdnanceCarrierRead.Present(record);
             }
 
-            public void Attach(object item, OrdnanceInfusionRecord record)
+            public void Attach(object item, OrdnanceInfusionRecord record, object creator)
             {
                 if (FailAttach) throw new InvalidOperationException("synthetic attach failure");
                 _slots.Remove(item); _creators.Remove(item);
