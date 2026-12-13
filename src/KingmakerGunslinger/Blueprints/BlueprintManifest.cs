@@ -74,22 +74,11 @@ namespace KingmakerGunslinger.Blueprints
                 Path.Combine(fullModDirectory, "blueprints", "blueprints.json"));
             EnsurePathIsUnderModDirectory(fullModDirectory, manifestPath);
 
-            FileInfo file = new FileInfo(manifestPath);
-            if (!file.Exists)
+            if (!File.Exists(manifestPath))
             {
                 throw new FileNotFoundException(
                     "The deployed blueprint manifest is missing.",
                     manifestPath);
-            }
-
-            if (file.Length <= 0 || file.Length > MaximumManifestBytes)
-            {
-                throw new InvalidDataException(
-                    string.Format(
-                        CultureInfo.InvariantCulture,
-                        "Blueprint manifest length {0} is outside the accepted range 1..{1} bytes.",
-                        file.Length,
-                        MaximumManifestBytes));
             }
 
             ManifestDocument document;
@@ -106,6 +95,19 @@ namespace KingmakerGunslinger.Blueprints
             UTF8Encoding strictUtf8 = new UTF8Encoding(false, true);
             using (StreamReader reader = new StreamReader(manifestPath, strictUtf8, false))
             {
+                // FileInfo can report the size of a deployment symlink. Measure the same
+                // open file that supplies the JSON, before reading any of its contents.
+                long length = reader.BaseStream.Length;
+                if (length <= 0 || length > MaximumManifestBytes)
+                {
+                    throw new InvalidDataException(
+                        string.Format(
+                            CultureInfo.InvariantCulture,
+                            "Blueprint manifest length {0} is outside the accepted range 1..{1} bytes.",
+                            length,
+                            MaximumManifestBytes));
+                }
+
                 string json = reader.ReadToEnd();
                 document = JsonConvert.DeserializeObject<ManifestDocument>(json, settings);
             }
