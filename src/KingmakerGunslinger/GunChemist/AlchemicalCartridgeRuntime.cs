@@ -130,7 +130,7 @@ namespace KingmakerGunslinger.GunChemist
                 "Cartridges and Craft Flare Cartridges; choosing any recipe prevents the others until rest. A failed " +
                 "transaction consumes nothing.", set.DragonsBreath, supplies.GunsmithKit, crafting.UsedMarker));
             set.UseFlareMarker = registry.Register<BlueprintBuff>(UseFlareMarkerSymbol,
-                () => CreateMarker("KMG_UseFlareCartridges_MarkerBuff"));
+                () => CreateMarker("KMG_UseFlareCartridges_MarkerBuff", "Use Flare Cartridges"));
             set.UseFlare = registry.Register<BlueprintActivatableAbility>(UseFlareSymbol, () => CreateSelector(
                 "KMG_UseFlareCartridges_ActivatableAbility", "KMG.Ammunition.UseFlareCartridges", "Use Flare Cartridges",
                 "When active, future reloads of an early pistol, musket or blunderbuss use Flare Cartridges. Paper, Flare and " +
@@ -138,7 +138,7 @@ namespace KingmakerGunslinger.GunChemist
                 "Changing this never changes what a firearm already holds, and a missing cartridge never switches supply.",
                 set.UseFlareMarker, set.Flare.Icon));
             set.UseDragonsBreathMarker = registry.Register<BlueprintBuff>(UseDragonsBreathMarkerSymbol,
-                () => CreateMarker("KMG_UseDragonsBreathCartridges_MarkerBuff"));
+                () => CreateMarker("KMG_UseDragonsBreathCartridges_MarkerBuff", "Use Dragon's Breath Cartridges"));
             set.UseDragonsBreath = registry.Register<BlueprintActivatableAbility>(UseDragonsBreathSymbol, () =>
                 CreateSelector("KMG_UseDragonsBreathCartridges_ActivatableAbility", "KMG.Ammunition.UseDragonsBreathCartridges",
                     "Use Dragon's Breath Cartridges",
@@ -238,12 +238,15 @@ namespace KingmakerGunslinger.GunChemist
             return value;
         }
 
-        private static BlueprintBuff CreateMarker(string internalName)
+        /// <summary>Hidden compatibility marker of a selector (the activatable stays the authority). Fact text must be
+        /// readable, so it carries the selector's name.</summary>
+        private static BlueprintBuff CreateMarker(string internalName, string selectorName)
         {
             var marker = ScriptableObject.CreateInstance<BlueprintBuff>();
             marker.name = internalName;
-            BlueprintUnitFactAccess.Resolve().Configure(marker, LocalizationService.Create(internalName + ".Name", string.Empty),
-                LocalizationService.Create(internalName + ".Description", string.Empty), null);
+            BlueprintUnitFactAccess.Resolve().Configure(marker, LocalizationService.Create(internalName + ".Name", selectorName),
+                LocalizationService.Create(internalName + ".Description",
+                    selectorName + " is selected for future reloads."), null);
             marker.ComponentsArray = Array.Empty<BlueprintComponent>();
             marker.FxOnStart = new PrefabLink();
             marker.FxOnRemove = new PrefabLink();
