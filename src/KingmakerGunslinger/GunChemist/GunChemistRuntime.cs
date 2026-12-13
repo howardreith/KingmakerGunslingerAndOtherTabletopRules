@@ -31,6 +31,16 @@ namespace KingmakerGunslinger.GunChemist
     internal static class GunChemistRuntime
     {
         private static GunChemistBlueprintSet _set;
+        private static long _infusedReloads, _liveDischarges, _withheld, _deliveries, _consumedWithoutHit;
+        private static string _lastDelivery;
+
+        /// <summary>Read-only observation counters for diagnostics and native evidence.</summary>
+        internal static long InfusedReloads { get { return System.Threading.Interlocked.Read(ref _infusedReloads); } }
+        internal static long LiveDischarges { get { return System.Threading.Interlocked.Read(ref _liveDischarges); } }
+        internal static long WithheldShots { get { return System.Threading.Interlocked.Read(ref _withheld); } }
+        internal static long Deliveries { get { return System.Threading.Interlocked.Read(ref _deliveries); } }
+        internal static long ConsumedWithoutHit { get { return System.Threading.Interlocked.Read(ref _consumedWithoutHit); } }
+        internal static string LastDelivery { get { return _lastDelivery; } }
 
         internal static GunChemistBlueprintSet Blueprints { get { return _set; } }
 
@@ -151,6 +161,7 @@ namespace KingmakerGunslinger.GunChemist
             }
             else
             {
+                System.Threading.Interlocked.Increment(ref _infusedReloads);
                 Log("reload.infused", "unit=" + plan.Caster.CharacterName + ";usesLeft=" + UsesRemaining(plan.Caster) +
                     ";" + plan.Attachment.Record);
             }
@@ -191,6 +202,7 @@ namespace KingmakerGunslinger.GunChemist
 
         internal static void Withheld(UnitEntityData wielder, ItemEntityWeapon weapon)
         {
+            System.Threading.Interlocked.Increment(ref _withheld);
             string name = wielder == null ? "This character" : wielder.CharacterName;
             Warn(name + " already fired an infused shot this round; " + (weapon == null ? "the firearm" : weapon.Name) +
                 " stays loaded and infused.");
@@ -206,6 +218,7 @@ namespace KingmakerGunslinger.GunChemist
             if (evaluation.Decision == OrdnanceDischargeDecision.ExpiredLayerDropped)
                 Log("discharge.expired-layer-dropped", "item=" + weapon.Blueprint.name + ";no refund");
             if (record == null) return;
+            System.Threading.Interlocked.Increment(ref _liveDischarges);
             UseAllowance(attackRoll.Initiator);
             RuleAttackWithWeapon attack = attackRoll.RuleAttackWithWeapon;
             if (attack == null)
@@ -241,6 +254,7 @@ namespace KingmakerGunslinger.GunChemist
             UnitEntityData target = resolve.Target ?? attack.Target;
             if (!OrdnanceDeliveryPolicy.DeliversDirectPacket(hit, misfired) || target == null)
             {
+                System.Threading.Interlocked.Increment(ref _consumedWithoutHit);
                 Log("delivery.consumed-no-hit", "unit=" + Name(shot.Wielder) + ";hit=" + hit +
                     ";the infusion and the round are spent");
                 return;
@@ -270,6 +284,9 @@ namespace KingmakerGunslinger.GunChemist
                 OrdnancePresentation.Delivery(Name(shot.Wielder), target.CharacterName, shot.ItemName, record.Dice,
                     record.DamageBonus, applied),
                 "Alchemical ordnance was delivered, but its combat-log line failed.");
+            System.Threading.Interlocked.Increment(ref _deliveries);
+            _lastDelivery = "creator=" + record.CreatorId + ";target=" + target.UniqueId + ";dice=" + record.Dice +
+                ";bonus=" + record.DamageBonus + ";rolled=" + rolled + ";total=" + total + ";applied=" + applied;
             Log("delivery.applied", "unit=" + Name(shot.Wielder) + ";target=" + target.CharacterName + ";dice=" +
                 record.Dice + "d6+" + record.DamageBonus + ";rolled=" + rolled + ";total=" + total + ";applied=" + applied +
                 ";targetHpAfter=" + target.HPLeft);

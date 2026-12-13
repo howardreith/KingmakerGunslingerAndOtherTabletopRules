@@ -1,0 +1,88 @@
+{
+  "name": "gun-chemist-first-proof",
+  "description": "Gun Chemist first proof: a real level-1 Gun Chemist reloads one of two same-blueprint pistols ordinarily and infuses the other through the product reload transaction, swaps their sets and saves; a fresh process loads that save, verifies per-item state and the infusion layer, fires the ordinary pistol first and then the infused one, and requires exactly one ordnance delivery.",
+  "ownerMods": [],
+  "fixtureSaves": [
+    "KMCS_AFTER_NORMAL_012_MODONLY.zks"
+  ],
+  "launches": [
+    {
+      "label": "proof-setup",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]",
+          "[gun-chemist][ready]",
+          "[gun-chemist][reload.infused]"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]",
+          "[gun-chemist][initialize-failed]"
+        ]
+      },
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "gun-chemist-proof-setup",
+            "match": "gunChemistProofSetup",
+            "invariants": {
+              "class": "abca4797366d4df0831a418eee39069a",
+              "grit": "9876b3e744dd422b9c259d19861ad222",
+              "crossbow": "19a5092244dcf99478dcd73c974828b1"
+            },
+            "timeoutSeconds": 120
+          },
+          {
+            "op": "saveGame",
+            "label": "gcp1",
+            "timeoutSeconds": 120
+          }
+        ]
+      }
+    },
+    {
+      "label": "proof-check",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]",
+          "[gun-chemist][ready]",
+          "[gun-chemist][delivery.applied]"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]",
+          "[gun-chemist][initialize-failed]",
+          "[gun-chemist][delivery.failed]"
+        ]
+      },
+      "harness": {
+        "save": "$written:gcp1",
+        "steps": [
+          {
+            "op": "expectLoadedFrom",
+            "match": "gcp1"
+          },
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "gun-chemist-proof-check",
+            "match": "gunChemistProofCheck",
+            "invariants": {
+              "class": "abca4797366d4df0831a418eee39069a",
+              "grit": "9876b3e744dd422b9c259d19861ad222",
+              "crossbow": "19a5092244dcf99478dcd73c974828b1"
+            },
+            "timeoutSeconds": 180
+          }
+        ]
+      }
+    }
+  ]
+}
