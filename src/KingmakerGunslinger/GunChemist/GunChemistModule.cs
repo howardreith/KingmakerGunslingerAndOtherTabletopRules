@@ -78,6 +78,7 @@ namespace KingmakerGunslinger.GunChemist
             {
                 set = GunChemistBlueprints.Register(library, registry, BlueprintBootstrap.FirearmProficiency,
                     BlueprintBootstrap.GunslingerClass.Gunsmithing);
+                AlchemicalCartridgeRuntime.Register(library, registry);
             }
             catch
             {

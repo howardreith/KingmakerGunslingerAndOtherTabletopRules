@@ -33,9 +33,9 @@ namespace KingmakerGunslinger.Reloading
             int capacity = Math.Min(roundsRequested, definition.Capacity - state.LoadedRounds);
             int loadable = Math.Min(capacity, inventory.AvailableLoads(profile));
             if (loadable <= 0) return Rejected(FirearmReloadPlanStatus.MissingAmmunition,
-                profile.SourceKind == ReloadAmmunitionSourceKind.PaperCartridge
-                    ? "A Paper Cartridge is required; loose ammunition will not be substituted."
-                    : "A Black Powder Charge and Lead Ball are required.",
+                profile.SourceKind == ReloadAmmunitionSourceKind.LooseBasic
+                    ? "A Black Powder Charge and Lead Ball are required."
+                    : "A " + profile.DisplayName + " is required; no other ammunition will be substituted.",
                 unit, exactItem, definition, state, profile, inventory, action);
             return new FirearmReloadPlan(FirearmReloadPlanStatus.Available,
                 "Ready to reload " + loadable + " round(s) with " + profile.DisplayName + ".",

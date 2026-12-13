@@ -15,7 +15,8 @@ namespace KingmakerGunslinger.Gunsmithing
             if (item != null && ammo != null &&
                 (ReferenceEquals(item.Blueprint, ammo.BlackPowder) ||
                  ReferenceEquals(item.Blueprint, ammo.LeadBall) ||
-                 ReferenceEquals(item.Blueprint, ammo.PaperCartridge)))
+                 ReferenceEquals(item.Blueprint, ammo.PaperCartridge)) ||
+                item != null && GunChemist.AlchemicalCartridgeRuntime.IsAlchemicalCartridge(item.Blueprint))
                 __result = 0L;
         }
     }

@@ -4,6 +4,30 @@ namespace KingmakerGunslinger.Ammunition
 {
     internal sealed class ReloadAmmunitionTransactionService
     {
+        private static readonly ReloadInventoryComponent[] AllComponents = {
+            ReloadInventoryComponent.BlackPowderCharge, ReloadInventoryComponent.LeadBall,
+            ReloadInventoryComponent.PaperCartridge, ReloadInventoryComponent.FlareCartridge,
+            ReloadInventoryComponent.DragonsBreathCartridge };
+
+        /// <summary>The inventory components one load of this profile debits (one of each).</summary>
+        internal static ReloadInventoryComponent[] ComponentsFor(ReloadAmmunitionProfile profile)
+        {
+            if (profile == null) throw new ArgumentNullException("profile");
+            switch (profile.SourceKind)
+            {
+                case ReloadAmmunitionSourceKind.LooseBasic:
+                    return new[] { ReloadInventoryComponent.BlackPowderCharge, ReloadInventoryComponent.LeadBall };
+                case ReloadAmmunitionSourceKind.PaperCartridge:
+                    return new[] { ReloadInventoryComponent.PaperCartridge };
+                case ReloadAmmunitionSourceKind.FlareCartridge:
+                    return new[] { ReloadInventoryComponent.FlareCartridge };
+                case ReloadAmmunitionSourceKind.DragonsBreathCartridge:
+                    return new[] { ReloadInventoryComponent.DragonsBreathCartridge };
+                default:
+                    throw new InvalidOperationException("Unknown reload inventory source.");
+            }
+        }
+
         internal ReloadAmmunitionInventorySnapshot Consume(IReloadAmmunitionInventory inventory,
             ReloadAmmunitionProfile profile, int loads)
         {
@@ -14,11 +38,8 @@ namespace KingmakerGunslinger.Ammunition
             if (before.AvailableLoads(profile) < loads) return null;
             try
             {
-                if (profile.SourceKind == ReloadAmmunitionSourceKind.LooseBasic)
-                { inventory.Remove(ReloadInventoryComponent.BlackPowderCharge, loads); inventory.Remove(ReloadInventoryComponent.LeadBall, loads); }
-                else if (profile.SourceKind == ReloadAmmunitionSourceKind.PaperCartridge)
-                    inventory.Remove(ReloadInventoryComponent.PaperCartridge, loads);
-                else throw new InvalidOperationException("Unknown reload inventory source.");
+                foreach (ReloadInventoryComponent component in ComponentsFor(profile))
+                    inventory.Remove(component, loads);
                 ReloadAmmunitionInventorySnapshot after = ReloadAmmunitionInventorySnapshot.Capture(inventory);
                 VerifyDelta(before, after, profile, loads); return after;
             }
@@ -28,22 +49,22 @@ namespace KingmakerGunslinger.Ammunition
         {
             if (inventory == null) throw new ArgumentNullException("inventory");
             if (expected == null) throw new ArgumentNullException("expected");
-            Restore(inventory, ReloadInventoryComponent.BlackPowderCharge, expected.BlackPowderCharges);
-            Restore(inventory, ReloadInventoryComponent.LeadBall, expected.LeadBalls);
-            Restore(inventory, ReloadInventoryComponent.PaperCartridge, expected.PaperCartridges);
+            foreach (ReloadInventoryComponent component in AllComponents)
+                Restore(inventory, component, expected.Count(component));
             if (!expected.Equals(ReloadAmmunitionInventorySnapshot.Capture(inventory)))
                 throw new InvalidOperationException("Reload inventory rollback did not restore the exact snapshot.");
         }
+        /// <summary>Exactly <paramref name="loads"/> of each component the profile uses, and nothing of any other.</summary>
         internal static void VerifyDelta(ReloadAmmunitionInventorySnapshot before,
             ReloadAmmunitionInventorySnapshot after, ReloadAmmunitionProfile profile, int loads)
         {
-            int powder = before.BlackPowderCharges - after.BlackPowderCharges;
-            int balls = before.LeadBalls - after.LeadBalls;
-            int paper = before.PaperCartridges - after.PaperCartridges;
-            bool exact = profile.SourceKind == ReloadAmmunitionSourceKind.LooseBasic
-                ? powder == loads && balls == loads && paper == 0
-                : profile.SourceKind == ReloadAmmunitionSourceKind.PaperCartridge && powder == 0 && balls == 0 && paper == loads;
-            if (!exact) throw new InvalidOperationException("Reload ammunition consumption did not match the bound profile.");
+            ReloadInventoryComponent[] used = ComponentsFor(profile);
+            foreach (ReloadInventoryComponent component in AllComponents)
+            {
+                int expected = Array.IndexOf(used, component) >= 0 ? loads : 0;
+                if (before.Count(component) - after.Count(component) != expected)
+                    throw new InvalidOperationException("Reload ammunition consumption did not match the bound profile.");
+            }
         }
         private static void Restore(IReloadAmmunitionInventory inventory, ReloadInventoryComponent component, int expected)
         { int current = inventory.Count(component); if (current < expected) inventory.Add(component, expected - current); else if (current > expected) inventory.Remove(component, current - expected); }

@@ -19,15 +19,24 @@ namespace KingmakerGunslinger.Reloading
                 case FirearmReloadPlanStatus.AlreadyLoaded:
                     return "That firearm is already loaded.";
                 case FirearmReloadPlanStatus.MissingAmmunition:
-                    return plan.Profile != null && plan.Profile.SourceKind ==
-                        ReloadAmmunitionSourceKind.PaperCartridge ?
-                        "No paper cartridges." : "No loose ammunition.";
+                    return MissingAmmunition(plan.Profile);
                 case FirearmReloadPlanStatus.MixedAmmunition:
                     return "That firearm has different ammunition loaded.";
                 case FirearmReloadPlanStatus.IncompatibleAmmunition:
                     return "That ammunition cannot reload this firearm.";
                 default:
                     return "Cannot reload now.";
+            }
+        }
+
+        private static string MissingAmmunition(ReloadAmmunitionProfile profile)
+        {
+            switch (profile == null ? ReloadAmmunitionSourceKind.LooseBasic : profile.SourceKind)
+            {
+                case ReloadAmmunitionSourceKind.PaperCartridge: return "No paper cartridges.";
+                case ReloadAmmunitionSourceKind.FlareCartridge: return "No flare cartridges.";
+                case ReloadAmmunitionSourceKind.DragonsBreathCartridge: return "No dragon's breath cartridges.";
+                default: return "No loose ammunition.";
             }
         }
 

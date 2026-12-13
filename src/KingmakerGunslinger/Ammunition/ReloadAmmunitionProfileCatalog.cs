@@ -8,6 +8,10 @@ namespace KingmakerGunslinger.Ammunition
     {
         internal const string PaperCartridgeIdValue =
             "kmg.ammunition.paper-cartridge";
+        internal const string FlareCartridgeIdValue =
+            "kmg.ammunition.flare-cartridge";
+        internal const string DragonsBreathCartridgeIdValue =
+            "kmg.ammunition.dragons-breath-cartridge";
 
         internal static readonly ReloadAmmunitionProfile LooseBasic =
             new ReloadAmmunitionProfile(
@@ -32,11 +36,46 @@ namespace KingmakerGunslinger.Ammunition
                 1,
                 1);
 
+        /// <summary>
+        /// Flare Cartridge: single-target on the supported early pistol, musket or blunderbuss, with the one-step
+        /// cartridge reload benefit. Its misfire threshold adjustment is +2, or +1 on a blunderbuss, and replaces the
+        /// Paper modifier.
+        /// </summary>
+        internal static readonly ReloadAmmunitionProfile FlareCartridge =
+            new ReloadAmmunitionProfile(
+                new AmmunitionId(FlareCartridgeIdValue),
+                ReloadAmmunitionSourceKind.FlareCartridge,
+                "Flare Cartridge",
+                FirearmEra.Early,
+                new[] { FirearmKind.Pistol, FirearmKind.Musket,
+                    FirearmKind.Blunderbuss },
+                1,
+                1,
+                2,
+                1);
+
+        /// <summary>
+        /// Dragon's Breath Cartridge: scatter-capable early blunderbuss only, with the one-step cartridge reload
+        /// benefit. Its misfire is the special two-die test of its own cone (no numeric threshold adjustment).
+        /// </summary>
+        internal static readonly ReloadAmmunitionProfile DragonsBreathCartridge =
+            new ReloadAmmunitionProfile(
+                new AmmunitionId(DragonsBreathCartridgeIdValue),
+                ReloadAmmunitionSourceKind.DragonsBreathCartridge,
+                "Dragon's Breath Cartridge",
+                FirearmEra.Early,
+                new[] { FirearmKind.Blunderbuss },
+                1,
+                1,
+                0);
+
         private static readonly Dictionary<string, ReloadAmmunitionProfile> ById =
             new Dictionary<string, ReloadAmmunitionProfile>(StringComparer.Ordinal)
             {
                 { LooseBasic.LoadedAmmunition.Value, LooseBasic },
-                { PaperCartridge.LoadedAmmunition.Value, PaperCartridge }
+                { PaperCartridge.LoadedAmmunition.Value, PaperCartridge },
+                { FlareCartridge.LoadedAmmunition.Value, FlareCartridge },
+                { DragonsBreathCartridge.LoadedAmmunition.Value, DragonsBreathCartridge }
             };
 
         internal static bool TryResolve(AmmunitionId ammunition,

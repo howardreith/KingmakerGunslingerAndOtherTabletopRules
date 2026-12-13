@@ -24,6 +24,17 @@ namespace KingmakerGunslinger.Blueprints
             "KMG.Ammunition.PaperLoadedNormalStateToken";
         internal const string PaperBrokenLoadedSymbol =
             "KMG.Ammunition.PaperBrokenLoadedStateToken";
+        internal const string FlareLoadedNormalSymbol =
+            "KMG.GunChemist.FlareLoadedNormalStateToken";
+        internal const string FlareBrokenLoadedSymbol =
+            "KMG.GunChemist.FlareBrokenLoadedStateToken";
+        internal const string DragonsBreathLoadedNormalSymbol =
+            "KMG.GunChemist.DragonsBreathLoadedNormalStateToken";
+        internal const string DragonsBreathBrokenLoadedSymbol =
+            "KMG.GunChemist.DragonsBreathBrokenLoadedStateToken";
+
+        /// <summary>Non-default states with a registered token: six original plus the four Gun Chemist cartridge states.</summary>
+        internal const int TokenCount = 10;
 
         private const string ComponentName = "$KMG_FirearmStateToken";
 
@@ -81,6 +92,32 @@ namespace KingmakerGunslinger.Blueprints
                 PaperBrokenLoadedSymbol,
                 "KMG_StateToken_BrokenLoaded_PaperCartridge",
                 catalog.RequireDefinition(FirearmStateTokenCatalog.PaperBrokenLoadedTokenId));
+            // Gun Chemist mission: the craft-only Flare and Dragon's Breath cartridges (always registered, so saves that
+            // hold them deserialize whatever the module settings).
+            RegisterOne(
+                registry,
+                byToken,
+                FlareLoadedNormalSymbol,
+                "KMG_StateToken_LoadedNormal_FlareCartridge",
+                catalog.RequireDefinition(FirearmStateTokenCatalog.FlareLoadedNormalTokenId));
+            RegisterOne(
+                registry,
+                byToken,
+                FlareBrokenLoadedSymbol,
+                "KMG_StateToken_BrokenLoaded_FlareCartridge",
+                catalog.RequireDefinition(FirearmStateTokenCatalog.FlareBrokenLoadedTokenId));
+            RegisterOne(
+                registry,
+                byToken,
+                DragonsBreathLoadedNormalSymbol,
+                "KMG_StateToken_LoadedNormal_DragonsBreathCartridge",
+                catalog.RequireDefinition(FirearmStateTokenCatalog.DragonsBreathLoadedNormalTokenId));
+            RegisterOne(
+                registry,
+                byToken,
+                DragonsBreathBrokenLoadedSymbol,
+                "KMG_StateToken_BrokenLoaded_DragonsBreathCartridge",
+                catalog.RequireDefinition(FirearmStateTokenCatalog.DragonsBreathBrokenLoadedTokenId));
 
             var set = new FirearmStateTokenBlueprintSet(catalog, byToken);
             Validate(set);
@@ -101,10 +138,10 @@ namespace KingmakerGunslinger.Blueprints
                 throw new ArgumentNullException("set");
             }
 
-            if (set.Count != 6 || set.Catalog.Definitions.Count != 6)
+            if (set.Count != TokenCount || set.Catalog.Definitions.Count != TokenCount)
             {
                 throw new InvalidOperationException(
-                    "The firearm token blueprint set must contain exactly six non-default states.");
+                    "The firearm token blueprint set must contain exactly ten non-default states.");
             }
 
             foreach (FirearmStateTokenDefinition definition in set.Catalog.Definitions)

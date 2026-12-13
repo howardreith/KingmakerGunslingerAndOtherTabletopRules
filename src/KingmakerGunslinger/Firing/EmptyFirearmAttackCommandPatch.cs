@@ -179,8 +179,7 @@ namespace KingmakerGunslinger.Firing
             {
                 Pending.Remove(command);
                 Pending.Add(command, new PendingAttack(executor, target, weapon,
-                    PaperCartridgeModeRuntime.IsActive(executor.Descriptor,
-                        BlueprintBootstrap.PaperCartridgeMode.Marker),
+                    GunChemist.AlchemicalCartridgeRuntime.SelectedSupply(executor.Descriptor),
                     BrokenSequenceSuppressionRuntime.GetDegradationEpoch(executor, weapon)));
             }
         }
@@ -274,8 +273,7 @@ namespace KingmakerGunslinger.Firing
                 !ExactEquippedFirearmResolver.TryResolve(executor.Descriptor,
                     out resolved, out reason) ||
                 !ReferenceEquals(resolved.Weapon, pending.FirearmWeapon) ||
-                PaperCartridgeModeRuntime.IsActive(executor.Descriptor,
-                    BlueprintBootstrap.PaperCartridgeMode.Marker) != pending.PaperMode ||
+                GunChemist.AlchemicalCartridgeRuntime.SelectedSupply(executor.Descriptor) != pending.Supply ||
                 resolved.Firearm.Repository.State.IsEmpty ||
                 resolved.EffectiveCondition == Firearms.FirearmCondition.Wrecked ||
                 !BrokenSequenceInterruptionPolicy.MayResumeCapturedAttack(
@@ -327,20 +325,20 @@ namespace KingmakerGunslinger.Firing
         private sealed class PendingAttack
         {
             internal PendingAttack(UnitEntityData executor, UnitEntityData target,
-                Kingmaker.Items.ItemEntityWeapon firearmWeapon, bool paperMode,
+                Kingmaker.Items.ItemEntityWeapon firearmWeapon, GunChemist.SelectedCartridgeSupply supply,
                 int degradationEpoch)
             {
                 Executor = executor;
                 Target = target;
                 FirearmWeapon = firearmWeapon;
-                PaperMode = paperMode;
+                Supply = supply;
                 DegradationEpoch = degradationEpoch;
             }
 
             internal UnitEntityData Executor { get; private set; }
             internal UnitEntityData Target { get; private set; }
             internal Kingmaker.Items.ItemEntityWeapon FirearmWeapon { get; private set; }
-            internal bool PaperMode { get; private set; }
+            internal GunChemist.SelectedCartridgeSupply Supply { get; private set; }
             internal int DegradationEpoch { get; private set; }
             internal NativeFirearmAttackOrder.Binding Binding;
         }

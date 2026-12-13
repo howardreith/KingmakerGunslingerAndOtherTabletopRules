@@ -21,6 +21,14 @@ namespace KingmakerGunslinger.Firearms
         internal const string PaperBrokenLoadedTokenId =
             "kmg.state.v1.broken-loaded.paper-cartridge";
         internal const string WreckedTokenId = "kmg.state.v1.wrecked";
+        internal const string FlareLoadedNormalTokenId =
+            "kmg.state.v1.loaded-normal.flare-cartridge";
+        internal const string FlareBrokenLoadedTokenId =
+            "kmg.state.v1.broken-loaded.flare-cartridge";
+        internal const string DragonsBreathLoadedNormalTokenId =
+            "kmg.state.v1.loaded-normal.dragons-breath-cartridge";
+        internal const string DragonsBreathBrokenLoadedTokenId =
+            "kmg.state.v1.broken-loaded.dragons-breath-cartridge";
 
         internal static readonly AmmunitionId DiagnosticLeadBall =
             new AmmunitionId("kmg.debug.lead-ball");
@@ -123,6 +131,20 @@ namespace KingmakerGunslinger.Firearms
                     FirearmCondition.Normal)));
             definitions.Add(new FirearmStateTokenDefinition(PaperBrokenLoadedTokenId,
                 State(1, ReloadAmmunitionProfileCatalog.PaperCartridge.LoadedAmmunition,
+                    FirearmCondition.Broken)));
+            // Gun Chemist mission: the two craft-only alchemical cartridges keep their own loaded identity on the exact
+            // item, for a Normal and a Broken (misfired but still loaded) firearm.
+            definitions.Add(new FirearmStateTokenDefinition(FlareLoadedNormalTokenId,
+                State(1, ReloadAmmunitionProfileCatalog.FlareCartridge.LoadedAmmunition,
+                    FirearmCondition.Normal)));
+            definitions.Add(new FirearmStateTokenDefinition(FlareBrokenLoadedTokenId,
+                State(1, ReloadAmmunitionProfileCatalog.FlareCartridge.LoadedAmmunition,
+                    FirearmCondition.Broken)));
+            definitions.Add(new FirearmStateTokenDefinition(DragonsBreathLoadedNormalTokenId,
+                State(1, ReloadAmmunitionProfileCatalog.DragonsBreathCartridge.LoadedAmmunition,
+                    FirearmCondition.Normal)));
+            definitions.Add(new FirearmStateTokenDefinition(DragonsBreathBrokenLoadedTokenId,
+                State(1, ReloadAmmunitionProfileCatalog.DragonsBreathCartridge.LoadedAmmunition,
                     FirearmCondition.Broken)));
             for (int rounds = 1; rounds <= capacity; rounds++)
             {

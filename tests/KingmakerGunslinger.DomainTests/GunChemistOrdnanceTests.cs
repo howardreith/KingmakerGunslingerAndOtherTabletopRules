@@ -415,8 +415,10 @@ namespace KingmakerGunslinger.DomainTests
 
         private sealed class Inventory : IReloadAmmunitionInventory
         {
-            private readonly int[] _counts = new int[4];
+            private readonly int[] _counts = new int[6];
             internal Inventory(int powder, int balls) { _counts[1] = powder; _counts[2] = balls; }
+            internal Inventory(int powder, int balls, int paper, int flare, int dragonsBreath)
+            { _counts[1] = powder; _counts[2] = balls; _counts[3] = paper; _counts[4] = flare; _counts[5] = dragonsBreath; }
             public int Count(ReloadInventoryComponent component) { return _counts[(int)component]; }
             public void Add(ReloadInventoryComponent component, int amount) { _counts[(int)component] += amount; }
             public void Remove(ReloadInventoryComponent component, int amount)

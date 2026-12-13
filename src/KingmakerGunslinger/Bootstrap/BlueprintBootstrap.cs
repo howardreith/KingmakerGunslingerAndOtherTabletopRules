@@ -34,6 +34,8 @@ namespace KingmakerGunslinger.Bootstrap
     internal static class BlueprintBootstrap
     {
         internal const int ExpectedRegisteredBlueprintCount = 341 + 1 + 5 + 2 +
+            // Gun Chemist mission section 2: the four craft-only cartridge state tokens.
+            Blueprints.FirearmStateTokenBlueprints.TokenCount - 6 +
             ExpandedSummoningIdentityCatalog.FoundationIdentityCount +
             UrbanBarbarianIdentityCatalog.IdentityCount +
             ElementalRaceIdentityCatalog.IdentityCount +

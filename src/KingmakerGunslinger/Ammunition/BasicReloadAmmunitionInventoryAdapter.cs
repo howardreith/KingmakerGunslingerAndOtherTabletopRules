@@ -8,7 +8,11 @@ namespace KingmakerGunslinger.Ammunition
         internal BasicReloadAmmunitionInventoryAdapter(IBasicAmmunitionInventory inner)
         { _inner = inner ?? throw new ArgumentNullException("inner"); }
         public int Count(ReloadInventoryComponent component)
-        { return component == ReloadInventoryComponent.PaperCartridge ? 0 : _inner.Count(Convert(component)); }
+        {
+            // The legacy basic inventory holds only loose powder and balls; every cartridge reads as none.
+            return component == ReloadInventoryComponent.BlackPowderCharge ||
+                component == ReloadInventoryComponent.LeadBall ? _inner.Count(Convert(component)) : 0;
+        }
         public void Add(ReloadInventoryComponent component, int amount)
         { _inner.Add(Convert(component), amount); }
         public void Remove(ReloadInventoryComponent component, int amount)

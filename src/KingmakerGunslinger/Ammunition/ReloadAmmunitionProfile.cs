@@ -19,7 +19,23 @@ namespace KingmakerGunslinger.Ammunition
             ReloadAmmunitionSourceKind sourceKind, string displayName,
             FirearmEra? compatibleEra, IEnumerable<FirearmKind> compatibleKinds,
             int roundsPerLoad, int reloadStepReduction, int misfireModifier)
+            : this(loadedAmmunition, sourceKind, displayName, compatibleEra, compatibleKinds,
+                roundsPerLoad, reloadStepReduction, misfireModifier, null)
         {
+        }
+
+        /// <param name="blunderbussMisfireModifier">A blunderbuss-specific threshold adjustment (Flare: +1 instead of +2),
+        /// or null when the same modifier applies to every compatible kind.</param>
+        internal ReloadAmmunitionProfile(AmmunitionId loadedAmmunition,
+            ReloadAmmunitionSourceKind sourceKind, string displayName,
+            FirearmEra? compatibleEra, IEnumerable<FirearmKind> compatibleKinds,
+            int roundsPerLoad, int reloadStepReduction, int misfireModifier,
+            int? blunderbussMisfireModifier)
+        {
+            if (blunderbussMisfireModifier.HasValue &&
+                (blunderbussMisfireModifier.Value < 0 || blunderbussMisfireModifier.Value > 20))
+                throw new ArgumentOutOfRangeException("blunderbussMisfireModifier");
+            BlunderbussMisfireModifier = blunderbussMisfireModifier;
             if (loadedAmmunition == null) throw new ArgumentNullException("loadedAmmunition");
             if (!Enum.IsDefined(typeof(ReloadAmmunitionSourceKind), sourceKind) ||
                 sourceKind == ReloadAmmunitionSourceKind.Unknown)
@@ -61,6 +77,24 @@ namespace KingmakerGunslinger.Ammunition
         internal int RoundsPerLoad { get; private set; }
         internal int ReloadStepReduction { get; private set; }
         internal int MisfireModifier { get; private set; }
+        internal int? BlunderbussMisfireModifier { get; private set; }
+
+        /// <summary>The threshold adjustment for this firearm kind (the base modifier unless a kind-specific one applies).</summary>
+        internal int MisfireModifierFor(FirearmKind kind)
+        {
+            return kind == FirearmKind.Blunderbuss && BlunderbussMisfireModifier.HasValue
+                ? BlunderbussMisfireModifier.Value : MisfireModifier;
+        }
+
+        /// <summary>The two craft-only alchemical cartridges of the Gun Chemist mission.</summary>
+        internal bool IsAlchemicalCartridge
+        {
+            get
+            {
+                return SourceKind == ReloadAmmunitionSourceKind.FlareCartridge ||
+                    SourceKind == ReloadAmmunitionSourceKind.DragonsBreathCartridge;
+            }
+        }
         internal FirearmKind[] CompatibleKinds
         { get { return (FirearmKind[])_compatibleKinds.Clone(); } }
 

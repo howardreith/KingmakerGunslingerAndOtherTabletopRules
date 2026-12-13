@@ -360,6 +360,8 @@ namespace KmgLoaderCompatHarness
                     case "dualPistolPersistCheck": routine = DualPistolPersistCheck(); break;
                     case "gunChemistProofSetup": routine = GunChemistProofSetup(); break;
                     case "gunChemistProofCheck": routine = GunChemistProofCheck(); break;
+                    case "gunChemistSuppliesSetup": routine = GunChemistSuppliesSetup(); break;
+                    case "gunChemistSuppliesCheck": routine = GunChemistSuppliesCheck(); break;
                     case "dualPistolLifecycle": routine = DualPistolLifecycle(); break;
                     case "dualPistolRegression": routine = DualPistolRegression(); break;
                     case "dualPistolRound2": routine = DualPistolRound2(); break;
