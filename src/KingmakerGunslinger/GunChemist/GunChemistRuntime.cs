@@ -1,0 +1,432 @@
+using System;
+using System.Linq;
+using System.Reflection;
+using System.Runtime.CompilerServices;
+using Kingmaker;
+using Kingmaker.Blueprints.Items.Ecnchantments;
+using Kingmaker.EntitySystem.Entities;
+using Kingmaker.Enums;
+using Kingmaker.Enums.Damage;
+using Kingmaker.Items;
+using Kingmaker.RuleSystem;
+using Kingmaker.RuleSystem.Rules;
+using Kingmaker.RuleSystem.Rules.Damage;
+using Kingmaker.UI.Common;
+using Kingmaker.UnitLogic;
+using Kingmaker.UnitLogic.Abilities;
+using Kingmaker.UnitLogic.ActivatableAbilities;
+using Kingmaker.UnitLogic.Buffs;
+using Kingmaker.UnitLogic.Mechanics;
+using Kingmaker.Utility;
+using KingmakerGunslinger.Bootstrap;
+using KingmakerGunslinger.Diagnostics;
+using KingmakerGunslinger.Reloading;
+
+namespace KingmakerGunslinger.GunChemist
+{
+    /// <summary>
+    /// Kingmaker adapter for the Gun Chemist's alchemical ordnance: character queries, the item-owned infusion carrier,
+    /// the infused-reload participant, and the per-shot snapshot that the resolved attack delivers once.
+    /// </summary>
+    internal static class GunChemistRuntime
+    {
+        private static GunChemistBlueprintSet _set;
+
+        internal static GunChemistBlueprintSet Blueprints { get { return _set; } }
+
+        internal static void Configure(GunChemistBlueprintSet set)
+        {
+            if (set == null) throw new ArgumentNullException("set");
+            if (_set != null && !ReferenceEquals(_set, set))
+                throw new InvalidOperationException("Gun Chemist runtime was already configured in this process.");
+            _set = set;
+        }
+
+        // ---- Character queries ----
+
+        /// <summary>The permanent Gun Chemist class grant (Alchemical Ordnance), independent of uses left.</summary>
+        internal static bool IsGunChemist(UnitDescriptor unit)
+        {
+            GunChemistBlueprintSet set = _set;
+            return unit != null && set != null && unit.HasFact(set.Ordnance);
+        }
+
+        internal static int AlchemistLevel(UnitDescriptor unit)
+        {
+            GunChemistBlueprintSet set = _set;
+            return unit == null || set == null || unit.Progression == null ? 0 :
+                unit.Progression.GetClassLevel(set.AlchemistClass);
+        }
+
+        internal static int IntelligenceModifier(UnitDescriptor unit)
+        {
+            return unit == null || unit.Stats == null ? 0 : unit.Stats.Intelligence.Bonus;
+        }
+
+        internal static int UsesRemaining(UnitDescriptor unit)
+        {
+            GunChemistBlueprintSet set = _set;
+            if (!IsGunChemist(unit)) return 0;
+            return Math.Max(0, unit.Resources.GetResourceAmount(set.Resource));
+        }
+
+        internal static long GameSeconds()
+        {
+            Game game = Game.Instance;
+            return game == null || game.TimeController == null ? 0L :
+                (long)Math.Floor(game.TimeController.GameTime.TotalSeconds);
+        }
+
+        // ---- Intent ----
+
+        internal static ActivatableAbility IntentToggle(UnitDescriptor unit)
+        {
+            GunChemistBlueprintSet set = _set;
+            if (unit == null || set == null || unit.ActivatableAbilities == null) return null;
+            ActivatableAbility[] matches = unit.ActivatableAbilities.Enumerable
+                .Where(value => value != null && ReferenceEquals(value.Blueprint, set.InfuseNextReload)).ToArray();
+            return matches.Length == 1 ? matches[0] : null;
+        }
+
+        internal static bool IntentArmed(UnitDescriptor unit)
+        {
+            try
+            {
+                ActivatableAbility toggle = IntentToggle(unit);
+                return toggle != null && toggle.IsOn;
+            }
+            catch (Exception)
+            {
+                // A partially hydrated unit never spends ordnance.
+                return false;
+            }
+        }
+
+        private static void ClearIntent(UnitDescriptor unit)
+        {
+            ActivatableAbility toggle = IntentToggle(unit);
+            if (toggle != null && toggle.IsOn) toggle.IsOn = false;
+        }
+
+        // ---- Reload ----
+
+        /// <summary>
+        /// Prepares the reload of one exact item by this caster. Any leftover layer on an empty item is dropped first (it
+        /// cannot describe a round that is no longer there). Returns the participant to pass to the reload transaction, or
+        /// null for an ordinary reload.
+        /// </summary>
+        internal static GunChemistReloadPlan PrepareReload(UnitDescriptor caster, ItemEntityWeapon weapon, bool itemIsEmpty)
+        {
+            GunChemistBlueprintSet set = _set;
+            if (set == null || caster == null || weapon == null) return GunChemistReloadPlan.Ordinary;
+            if (OrdnanceInfusionService.DropStaleLayerBeforeLoad(Carrier.Instance, weapon, itemIsEmpty))
+                Log("reload.stale-layer-dropped", "item=" + weapon.Blueprint.name +
+                    ";a leftover infusion layer on an empty firearm was dropped before loading");
+            OrdnanceReloadChoice choice = OrdnanceReloadPolicy.Decide(IsGunChemist(caster), IntentArmed(caster),
+                UsesRemaining(caster));
+            if (choice != OrdnanceReloadChoice.Infuse) return new GunChemistReloadPlan(choice, null, caster);
+            OrdnanceInfusionRecord record = OrdnanceInfusionRecord.Create(caster.Unit.UniqueId, AlchemistLevel(caster),
+                IntelligenceModifier(caster), OrdnanceInfusionRecord.UnmodifiedCode, 0, GameSeconds());
+            return new GunChemistReloadPlan(choice, new OrdnanceInfusionAttachment(Carrier.Instance, weapon, record,
+                new Uses(caster)), caster);
+        }
+
+        /// <summary>Applies the intent consequence of a finished reload attempt (a committed infused reload or exhaustion
+        /// switches the one-use intent off; anything that loaded nothing keeps it armed).</summary>
+        internal static void AfterReload(GunChemistReloadPlan plan, FirearmReloadResult result)
+        {
+            if (plan == null || plan.Caster == null || plan.Choice == OrdnanceReloadChoice.Ordinary) return;
+            bool committed = result != null && result.Succeeded &&
+                (plan.Attachment == null || result.AttachmentCommitted);
+            if (OrdnanceReloadPolicy.IntentRemainsArmed(plan.Choice, committed)) return;
+            try { ClearIntent(plan.Caster); }
+            catch (Exception exception)
+            {
+                Failure("reload.intent-clear-failed", "The reload stood; Infuse Next Reload could not switch off.", exception);
+            }
+            if (plan.Choice == OrdnanceReloadChoice.OrdinaryIntentExhausted)
+            {
+                Warn(plan.Caster.CharacterName + " has no alchemical ordnance left; this reload is ordinary.");
+                Log("reload.intent-exhausted", "unit=" + plan.Caster.CharacterName + ";ordinary reload, intent off");
+            }
+            else
+            {
+                Log("reload.infused", "unit=" + plan.Caster.CharacterName + ";usesLeft=" + UsesRemaining(plan.Caster) +
+                    ";" + plan.Attachment.Record);
+            }
+        }
+
+        // ---- Discharge ----
+
+        private static readonly object Gate = new object();
+        private static readonly ConditionalWeakTable<RuleAttackWithWeapon, ShotSnapshot> Shots =
+            new ConditionalWeakTable<RuleAttackWithWeapon, ShotSnapshot>();
+        private static readonly ConditionalWeakTable<ItemEntity, object> InvalidReported =
+            new ConditionalWeakTable<ItemEntity, object>();
+
+        private sealed class ShotSnapshot
+        {
+            internal OrdnanceInfusionRecord Record;
+            internal UnitEntityData Wielder;
+            internal string ItemName;
+        }
+
+        /// <summary>
+        /// Evaluated at the attack roll, before the round is consumed. A shot the round allowance forbids is withheld: the
+        /// caller forces a miss without consuming the round, so the item stays loaded and infused.
+        /// </summary>
+        internal static OrdnanceDischargeEvaluation EvaluateShot(UnitEntityData wielder, ItemEntityWeapon weapon)
+        {
+            if (_set == null || wielder == null || weapon == null) return null;
+            OrdnanceDischargeEvaluation evaluation = OrdnanceInfusionService.Evaluate(Carrier.Instance, weapon,
+                GameSeconds(), UsedAllowance(wielder), false);
+            if (evaluation.InvalidMetadata && !InvalidReported.TryGetValue(weapon, out _))
+            {
+                InvalidReported.Add(weapon, new object());
+                Log("discharge.invalid-layer", "item=" + weapon.Blueprint.name + ";" + evaluation.Read.Reason +
+                    ";the base load fires ordinarily and the layer is dropped");
+            }
+            return evaluation;
+        }
+
+        internal static void Withheld(UnitEntityData wielder, ItemEntityWeapon weapon)
+        {
+            string name = wielder == null ? "This character" : wielder.CharacterName;
+            Warn(name + " already fired an infused shot this round; " + (weapon == null ? "the firearm" : weapon.Name) +
+                " stays loaded and infused.");
+            Log("discharge.withheld-round-allowance", "unit=" + name + ";item=" + (weapon == null ? "<null>" : weapon.Blueprint.name));
+        }
+
+        /// <summary>The round fired: moves a live infusion from the item to this exact attack and uses the allowance.</summary>
+        internal static void CommitShot(RuleAttackRoll attackRoll, ItemEntityWeapon weapon,
+            OrdnanceDischargeEvaluation evaluation)
+        {
+            if (evaluation == null || attackRoll == null || weapon == null) return;
+            OrdnanceInfusionRecord record = OrdnanceInfusionService.CommitFiredShot(Carrier.Instance, weapon, evaluation);
+            if (evaluation.Decision == OrdnanceDischargeDecision.ExpiredLayerDropped)
+                Log("discharge.expired-layer-dropped", "item=" + weapon.Blueprint.name + ";no refund");
+            if (record == null) return;
+            UseAllowance(attackRoll.Initiator);
+            RuleAttackWithWeapon attack = attackRoll.RuleAttackWithWeapon;
+            if (attack == null)
+            {
+                Log("discharge.no-weapon-attack", "item=" + weapon.Blueprint.name +
+                    ";the infusion was spent with a shot that had no weapon attack to deliver it");
+                return;
+            }
+            lock (Gate)
+            {
+                Shots.Remove(attack);
+                Shots.Add(attack, new ShotSnapshot { Record = record, Wielder = attackRoll.Initiator, ItemName = weapon.Name });
+            }
+            Log("discharge.live", "unit=" + attackRoll.Initiator.CharacterName + ";item=" + weapon.Blueprint.name + ";" + record);
+        }
+
+        /// <summary>The resolve postfix: the shot's weapon damage (if it hit) was applied; deliver its own snapshot once.</summary>
+        internal static void AfterResolve(RuleAttackWithWeaponResolve resolve)
+        {
+            RuleAttackWithWeapon attack = resolve == null ? null : resolve.AttackWithWeapon;
+            if (attack == null) return;
+            ShotSnapshot shot;
+            lock (Gate)
+            {
+                if (!Shots.TryGetValue(attack, out shot)) return;
+                Shots.Remove(attack);
+            }
+            RuleAttackRoll roll = attack.AttackRoll;
+            // A misfire forces the attack roll to fail (FirearmMisfireRuntime.AfterIsSuccessRoll), so IsHit already
+            // excludes it; Stranger's Fortune keeps the native result and therefore a genuine hit.
+            bool hit = roll != null && roll.IsHit;
+            const bool misfired = false;
+            UnitEntityData target = resolve.Target ?? attack.Target;
+            if (!OrdnanceDeliveryPolicy.DeliversDirectPacket(hit, misfired) || target == null)
+            {
+                Log("delivery.consumed-no-hit", "unit=" + Name(shot.Wielder) + ";hit=" + hit +
+                    ";the infusion and the round are spent");
+                return;
+            }
+            OrdnanceInfusionRecord record = shot.Record;
+            // One fire packet carries dice + Intelligence (the engine has no public flat-bonus setter): the dice are
+            // rolled with the engine's dice and the total is pre-rolled, so resistance and immunity apply once to the
+            // whole packet. It carries no attack roll, so it is never multiplied by a critical or Vital Strike.
+            int rolled = 0;
+            for (int index = 0; index < record.Dice; index++) rolled += RulebookEvent.Dice.D6;
+            int total = rolled + record.DamageBonus;
+            int applied = 0;
+            if (total > 0)
+            {
+                var packet = new EnergyDamage(new DiceFormula(record.Dice, DiceType.D6), DamageEnergyType.Fire)
+                {
+                    PreRolledValue = total
+                };
+                var damage = new RuleDealDamage(shot.Wielder ?? attack.Initiator, target, new DamageBundle(packet))
+                {
+                    Modifier = 1f
+                };
+                Rulebook.Trigger(damage);
+                applied = damage.Damage;
+            }
+            NativeCombatLog.Publish("gun-chemist", "delivery-log.failed",
+                OrdnancePresentation.Delivery(Name(shot.Wielder), target.CharacterName, shot.ItemName, record.Dice,
+                    record.DamageBonus, applied),
+                "Alchemical ordnance was delivered, but its combat-log line failed.");
+            Log("delivery.applied", "unit=" + Name(shot.Wielder) + ";target=" + target.CharacterName + ";dice=" +
+                record.Dice + "d6+" + record.DamageBonus + ";rolled=" + rolled + ";total=" + total + ";applied=" + applied +
+                ";targetHpAfter=" + target.HPLeft);
+        }
+
+        // ---- Round allowance ----
+
+        internal static bool UsedAllowance(UnitEntityData wielder)
+        {
+            GunChemistBlueprintSet set = _set;
+            return wielder != null && set != null && wielder.Descriptor.Buffs.RawFacts
+                .Any(fact => ReferenceEquals(fact.Blueprint, set.RoundMarker));
+        }
+
+        private static void UseAllowance(UnitEntityData wielder)
+        {
+            GunChemistBlueprintSet set = _set;
+            if (wielder == null || set == null || UsedAllowance(wielder)) return;
+            // A fresh context: the bookkeeping marker inherits no descriptor a target could be immune to.
+            var context = new MechanicsContext(wielder, wielder.Descriptor, set.RoundMarker, null, new TargetWrapper(wielder));
+            Buff marker = wielder.Descriptor.Buffs.AddBuff(set.RoundMarker, context,
+                TimeSpan.FromSeconds(OrdnanceLifetimePolicy.SecondsPerRound));
+            if (marker == null)
+                Failure("discharge.round-marker-rejected", "The infused shot fired; its round marker was refused.", null);
+        }
+
+        // ---- Helpers ----
+
+        private static string Name(UnitEntityData unit) { return unit == null ? "Someone" : unit.CharacterName; }
+
+        /// <summary>Player warning through the stable native helper (as FirearmUseEligibility does).</summary>
+        private static void Warn(string warning)
+        {
+            try { UIUtility.SendWarning(warning); }
+            catch (Exception exception) { Failure("warning.failed", "A Gun Chemist warning could not be shown.", exception); }
+        }
+
+        internal static void Log(string code, string message)
+        {
+            ModContext context;
+            if (ModContext.TryGet(out context)) context.Logger.Info("gun-chemist", code, message);
+        }
+
+        internal static void Failure(string code, string message, Exception exception)
+        {
+            ModContext context;
+            if (!ModContext.TryGet(out context)) return;
+            if (exception == null) context.Logger.Warning("gun-chemist", code, message);
+            else context.Logger.Failure("gun-chemist", code, message, exception);
+        }
+
+        /// <summary>The creator's daily ordnance resource.</summary>
+        private sealed class Uses : IOrdnanceUses
+        {
+            private readonly UnitDescriptor _unit;
+            internal Uses(UnitDescriptor unit) { _unit = unit; }
+            public int Remaining { get { return UsesRemaining(_unit); } }
+            public void Spend(int amount) { _unit.Resources.Spend(_set.Resource, amount); }
+            public void Restore(int amount) { _unit.Resources.Restore(_set.Resource, amount); }
+        }
+
+        /// <summary>
+        /// Stores the record as one hidden temporary enchantment on the exact item: the native serialized EndTime is the
+        /// expiry (the engine's item-enchantment controller removes it then), the parent context's caster reference is the
+        /// creator, and its serialized integer rank and shared-value slots hold the codec's values.
+        /// </summary>
+        internal sealed class Carrier : IOrdnanceInfusionCarrier
+        {
+            internal static readonly Carrier Instance = new Carrier();
+            private static readonly AbilityRankType[] Ranks = {
+                AbilityRankType.Default, AbilityRankType.DamageDice, AbilityRankType.DamageBonus,
+                AbilityRankType.ProjectilesCount, AbilityRankType.DamageDiceAlternative, AbilityRankType.StatBonus,
+                AbilityRankType.SpeedBonus };
+            private static readonly AbilitySharedValue[] Shared = {
+                AbilitySharedValue.Damage, AbilitySharedValue.Heal, AbilitySharedValue.Duration };
+            private static readonly FieldInfo CasterReference = typeof(MechanicsContext).GetField("m_CasterReference",
+                BindingFlags.Instance | BindingFlags.NonPublic);
+
+            public OrdnanceCarrierRead Read(object item)
+            {
+                ItemEntity entity = item as ItemEntity;
+                if (entity == null || _set == null) return OrdnanceCarrierRead.Absent;
+                ItemEnchantment[] layers = Layers(entity);
+                if (layers.Length == 0) return OrdnanceCarrierRead.Absent;
+                if (layers.Length != 1) return OrdnanceCarrierRead.Invalid(layers.Length + " infusion layers on one item.");
+                MechanicsContext context = layers[0].ParentContext;
+                if (context == null) return OrdnanceCarrierRead.Invalid("The infusion layer lost its context.");
+                var slots = new int[OrdnanceInfusionRecordCodec.SlotCount];
+                for (int index = 0; index < Ranks.Length; index++) slots[index] = context[Ranks[index]];
+                for (int index = 0; index < Shared.Length; index++) slots[Ranks.Length + index] = context[Shared[index]];
+                string rejection;
+                OrdnanceInfusionRecord record = OrdnanceInfusionRecordCodec.TryDecode(CreatorId(context), slots, out rejection);
+                if (record == null) return OrdnanceCarrierRead.Invalid(rejection);
+                if (Math.Abs(layers[0].EndTime.TotalSeconds - record.ExpirySeconds) > 1d)
+                    return OrdnanceCarrierRead.Invalid("The infusion's native expiry disagrees with its record.");
+                return OrdnanceCarrierRead.Present(record);
+            }
+
+            public void Attach(object item, OrdnanceInfusionRecord record)
+            {
+                ItemEntity entity = item as ItemEntity;
+                if (entity == null) throw new ArgumentException("The infusion needs an exact item.", "item");
+                if (record == null) throw new ArgumentNullException("record");
+                UnitEntityData creator = Game.Instance.State.Units.FirstOrDefault(unit =>
+                    string.Equals(unit.UniqueId, record.CreatorId, StringComparison.Ordinal));
+                if (creator == null) throw new InvalidOperationException("The creator is not loaded.");
+                var context = new MechanicsContext(creator, creator.Descriptor, _set.Infusion, null,
+                    new TargetWrapper(creator));
+                int[] slots = OrdnanceInfusionRecordCodec.Encode(record);
+                for (int index = 0; index < Ranks.Length; index++) context[Ranks[index]] = slots[index];
+                for (int index = 0; index < Shared.Length; index++) context[Shared[index]] = slots[Ranks.Length + index];
+                ItemEnchantment added = entity.AddEnchantment(_set.Infusion, context, null);
+                if (added == null) throw new InvalidOperationException("Kingmaker refused the infusion layer.");
+                added.EndTime = TimeSpan.FromSeconds(record.ExpirySeconds);
+            }
+
+            public void Remove(object item)
+            {
+                ItemEntity entity = item as ItemEntity;
+                if (entity == null) return;
+                foreach (ItemEnchantment layer in Layers(entity)) entity.RemoveEnchantment(layer);
+            }
+
+            private static ItemEnchantment[] Layers(ItemEntity entity)
+            {
+                BlueprintItemEnchantment blueprint = _set.Infusion;
+                return entity.Enchantments.Where(value => value != null && ReferenceEquals(value.Blueprint, blueprint))
+                    .ToArray();
+            }
+
+            private static string CreatorId(MechanicsContext context)
+            {
+                if (CasterReference == null) return null;
+                object reference = CasterReference.GetValue(context);
+                if (reference == null) return null;
+                PropertyInfo uniqueId = reference.GetType().GetProperty("UniqueId",
+                    BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
+                return uniqueId == null ? null : uniqueId.GetValue(reference, null) as string;
+            }
+        }
+    }
+
+    internal sealed class GunChemistReloadPlan
+    {
+        internal static readonly GunChemistReloadPlan Ordinary =
+            new GunChemistReloadPlan(OrdnanceReloadChoice.Ordinary, null, null);
+
+        internal GunChemistReloadPlan(OrdnanceReloadChoice choice, OrdnanceInfusionAttachment attachment,
+            UnitDescriptor caster)
+        {
+            Choice = choice;
+            Attachment = attachment;
+            Caster = caster;
+        }
+
+        internal OrdnanceReloadChoice Choice { get; private set; }
+        internal OrdnanceInfusionAttachment Attachment { get; private set; }
+        internal UnitDescriptor Caster { get; private set; }
+    }
+}

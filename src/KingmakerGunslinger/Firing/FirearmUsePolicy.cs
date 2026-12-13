@@ -16,20 +16,33 @@ namespace KingmakerGunslinger.Firing
     /// <summary>
     /// The owner's access rule for player firearm use (2026-12-09): a character in the player's party fires this
     /// mod's firearms only while it owns the grit class feature (a Gunslinger level, including the Mysterious
-    /// Stranger's alternate grit). Owning the feature counts at zero grit points. Proficiency from any source, a feat,
-    /// an item or a leftover grit pool does not grant use on its own. Carrying, equipping, trading and reloading stay
+    /// Stranger's alternate grit) or, since the Gun Chemist mission (2026-12-13), the Gun Chemist's permanent
+    /// Alchemical Ordnance class feature. Either counts with zero grit points or zero ordnance uses left; neither
+    /// grants grit, deeds or grit-based feat eligibility. Proficiency from any source, a feat, an item or a leftover
+    /// grit pool does not grant use on its own. Carrying, equipping, trading and reloading stay
     /// available, so loot and inventory keep working. Characters outside the party are not restricted.
     /// </summary>
     internal static class FirearmUsePolicy
     {
-        internal const string Requirement = "firing a firearm requires the grit class feature (a Gunslinger level)";
+        internal const string Requirement =
+            "firing a firearm requires the grit class feature (a Gunslinger level) or the Gun Chemist's Alchemical Ordnance";
 
         /// <summary>Real seconds between repeated warnings for the same character (automatic attacks retry often).</summary>
         internal const double WarningIntervalSeconds = 3d;
 
-        internal static bool MayFire(bool playerParty, bool hasClassGrit)
+        /// <param name="hasFiringAuthority">See <see cref="HasFiringAuthority"/>.</param>
+        internal static bool MayFire(bool playerParty, bool hasFiringAuthority)
         {
-            return !playerParty || hasClassGrit;
+            return !playerParty || hasFiringAuthority;
+        }
+
+        /// <summary>
+        /// Ordinary firing permission: the grit class feature, or the Gun Chemist's permanent class grant. This is
+        /// separate from every actual grit benefit (deeds, recovery, grit feats), which keep asking for class grit alone.
+        /// </summary>
+        internal static bool HasFiringAuthority(bool hasClassGrit, bool hasGunChemistGrant)
+        {
+            return hasClassGrit || hasGunChemistGrant;
         }
 
         /// <summary>

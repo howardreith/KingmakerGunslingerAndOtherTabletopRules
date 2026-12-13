@@ -133,9 +133,19 @@ namespace KingmakerGunslinger.Deeds
                     availability.Firearm.Weapon);
                 FirearmStateRules rules = FirearmStateRules.CreateForDefinition(
                     availability.Firearm.Firearm.Definition);
-                FirearmReloadResult result = new FirearmReloadTransactionService()
-                    .TryReloadRounds(stateStore, availability.Inventory, rules,
-                        availability.ReloadPlan.Profile, 1);
+                GunChemist.GunChemistReloadPlan ordnance = GunChemist.GunChemistRuntime.PrepareReload(
+                    caster, availability.Firearm.Weapon, stateStore.Read().IsEmpty);
+                FirearmReloadResult result = null;
+                try
+                {
+                    result = new FirearmReloadTransactionService()
+                        .TryReloadRounds(stateStore, availability.Inventory, rules,
+                            availability.ReloadPlan.Profile, 1, ordnance.Attachment);
+                }
+                finally
+                {
+                    GunChemist.GunChemistRuntime.AfterReload(ordnance, result);
+                }
                 if (!result.Succeeded)
                 {
                     caster.Buffs.RemoveFact(marker);

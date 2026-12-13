@@ -89,10 +89,13 @@ namespace KingmakerGunslinger.DomainTests
         // grit-feat identities (Amateur Gunslinger and its exchange, retired 2026-12-09 but still registered so saves
         // deserialize; Extra Grit; Gun Twirling with its feint and effect).
         internal const int DualPistolsLedgerIdentityCount = 11;
+        // Gun Chemist mission (docs/missions/GUN-CHEMIST-MISSION.md), effort 1: archetype, Alchemical Ordnance feature and
+        // resource, Infuse Next Reload toggle and marker, item-owned infusion enchantment, live-discharge round marker.
+        internal const int GunChemistLedgerIdentityCount = 7;
         internal const int AppendedLedgerIdentityCount =
             AppendedCatalogIdentityCount +
             Sprint36ReservedIdentityCount + SpiderSummonerLedgerIdentityCount +
-            TurnUndeadLedgerIdentityCount + DualPistolsLedgerIdentityCount;
+            TurnUndeadLedgerIdentityCount + DualPistolsLedgerIdentityCount + GunChemistLedgerIdentityCount;
         internal static int RegisteredCreatureCount => ExpandedSummoningCatalog.All.Count;
         internal static int RegisteredMonsterCreatureCount => ExpandedSummoningCatalog.All.Count(value => value.MonsterTier.HasValue);
         internal static int RegisteredNatureAllyCreatureCount => ExpandedSummoningCatalog.All.Count(value => value.NaturesAllyTier.HasValue);

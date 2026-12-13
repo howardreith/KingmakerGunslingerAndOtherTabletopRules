@@ -343,9 +343,20 @@ namespace KingmakerGunslinger.Reloading
             }
             FirearmStateRules rules = FirearmStateRules.CreateForDefinition(
                 availability.Firearm.Definition);
-            return new FirearmReloadTransactionService().TryReloadRounds(
-                stateStore, inventory, rules, availability.Plan.Profile,
-                availability.Plan.RoundsLoadable);
+            GunChemist.GunChemistReloadPlan ordnance = GunChemist.GunChemistRuntime.PrepareReload(
+                caster, availability.Weapon, stateStore.Read().IsEmpty);
+            FirearmReloadResult result = null;
+            try
+            {
+                result = new FirearmReloadTransactionService().TryReloadRounds(
+                    stateStore, inventory, rules, availability.Plan.Profile,
+                    availability.Plan.RoundsLoadable, ordnance.Attachment);
+                return result;
+            }
+            finally
+            {
+                GunChemist.GunChemistRuntime.AfterReload(ordnance, result);
+            }
         }
 
         private static void Validate(UnitDescriptor caster, ReloadTestMusketAvailability availability)

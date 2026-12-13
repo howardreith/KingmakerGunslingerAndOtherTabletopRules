@@ -72,7 +72,8 @@ namespace KingmakerGunslinger.Firing
             // Without a held firearm the rule does not apply and nothing is remembered.
             if (FirearmUseEligibility.HeldFirearm(unit) == null) return false;
             Answer answer = Answers.GetOrCreateValue(unit);
-            bool classGrit = GritOwnership.HasClassGrit(unit.Descriptor);
+            // Firing authority (class grit or the Gun Chemist grant); a respec that removes it is seen at once.
+            bool classGrit = FirearmUseEligibility.HasFiringAuthority(unit.Descriptor);
             ItemEntity primary = unit.Body.PrimaryHand == null ? null : unit.Body.PrimaryHand.MaybeItem;
             ItemEntity secondary = unit.Body.SecondaryHand == null ? null : unit.Body.SecondaryHand.MaybeItem;
             int limbs = unit.Body.AdditionalLimbs == null ? 0 : unit.Body.AdditionalLimbs.Count;

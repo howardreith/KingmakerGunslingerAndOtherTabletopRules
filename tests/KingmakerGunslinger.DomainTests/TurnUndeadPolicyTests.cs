@@ -65,11 +65,15 @@ namespace KingmakerGunslinger.DomainTests
                     "Manifest identity drifted: " + symbol);
             }
             // Later missions append after Turn Undead; its block stays contiguous and immediately precedes them.
-            int laterAppends = SummoningCurrentSurface.DualPistolsLedgerIdentityCount;
+            int dualPistols = SummoningCurrentSurface.DualPistolsLedgerIdentityCount;
+            int laterAppends = dualPistols + SummoningCurrentSurface.GunChemistLedgerIdentityCount;
             Assertions.True(manifest.Skip(manifest.Length - laterAppends - symbols.Length).Take(symbols.Length)
                     .Select(value => (string)value["symbol"]).SequenceEqual(symbols) &&
-                manifest.Skip(manifest.Length - laterAppends).All(value => (string)value["milestone"] == "Dual pistols"),
-                "Turn Undead identities are the exact append-only block before the later dual-pistols appends.");
+                manifest.Skip(manifest.Length - laterAppends).Take(dualPistols)
+                    .All(value => (string)value["milestone"] == "Dual pistols") &&
+                manifest.Skip(manifest.Length - laterAppends + dualPistols)
+                    .All(value => (string)value["milestone"] == "Gun Chemist"),
+                "Turn Undead identities are the exact append-only block before the later dual-pistols and Gun Chemist appends.");
             Assertions.Equal(11, symbols.Distinct(StringComparer.Ordinal).Count(),
                 "Source-specific child identities never share a symbol.");
         }

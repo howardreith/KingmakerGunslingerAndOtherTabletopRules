@@ -87,6 +87,18 @@ namespace KingmakerGunslinger.Firing
                     new BatteredFirearmRuntimeUseResolver().Evaluate(
                         exactWeapon, attackRoll.Initiator,
                         before.Repository.State.Condition, 0);
+                GunChemist.OrdnanceDischargeEvaluation ordnance =
+                    before.Repository.State.IsEmpty ? null :
+                    GunChemist.GunChemistRuntime.EvaluateShot(attackRoll.Initiator, exactWeapon);
+                if (ordnance != null && ordnance.Decision ==
+                    GunChemist.OrdnanceDischargeDecision.WithheldRoundAllowance)
+                {
+                    // The wielder's one live infused discharge this round was already made: the shot is
+                    // withheld before it fires, so the item keeps its round and its infusion.
+                    ForceMiss(attackRoll);
+                    GunChemist.GunChemistRuntime.Withheld(attackRoll.Initiator, exactWeapon);
+                    return;
+                }
                 FirearmDischargeResult result = Service.Evaluate(
                     before.Repository.State, use.EffectiveCondition);
                 if (result.Status == FirearmDischargeStatus.Fired)
@@ -109,6 +121,7 @@ namespace KingmakerGunslinger.Firing
                             "The loaded-round discharge transition did not verify after commit.");
                     }
 
+                    GunChemist.GunChemistRuntime.CommitShot(attackRoll, exactWeapon, ordnance);
                     if (!FirearmMisfireRuntime.TryRegisterEligibleAttack(
                             attackRoll,
                             weapon,

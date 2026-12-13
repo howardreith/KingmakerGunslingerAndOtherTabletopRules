@@ -37,6 +37,9 @@ namespace KingmakerGunslinger.Firearms
             BlueprintItemEnchantment enchantment)
         {
             if (enchantment == null) return false;
+            // The Gun Chemist's temporary infusion layer is item-owned state, never a listed enchantment.
+            if ((enchantment.ComponentsArray ?? new BlueprintComponent[0]).OfType<
+                    GunChemist.OrdnanceInfusionMarkerComponent>().Any()) return true;
             return CraftMagicItemsCompatibilityPolicy
                 .IsInternalEnchantmentPresentationMarker(
                     (enchantment.ComponentsArray ??
