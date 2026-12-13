@@ -1,3 +1,9 @@
+## 0.0.209 - Fewer mod weapons in the campaign Tenebrous Depths shop
+
+- In the main campaign, Honest Guy's Tenebrous Depths shop now sells only two of the mod's weapons: the +1 Blunderbuss and, with the Elven Branched Spear module on, the +1 Cold Iron Elven Branched Spear. The roguelike Honest Guy keeps the full set, and Xelliren still sells the ammunition and Gunsmith's Kit.
+- Saves that already opened his shop lose one copy of each removed weapon from his stock the next time it opens; extra matching copies and the party's own weapons stay.
+- The blueprint manifest's size check reads the open file, so mod managers that deploy symbolic links load it normally. All 7,957 released blueprint identities are preserved and none is added. See [release notes](docs/RELEASE-NOTES-0.0.209.md).
+
 ## 0.0.208 - Moonlit Fork on the Hodag Lair body
 
 - In the Hodag Lair, the Moonlit Fork now lies on the slain adventurer's body instead of in the separate pile holding the greatclub beside the body's hand.
