@@ -29,6 +29,27 @@ namespace KingmakerGunslinger.GunChemist
         }
     }
 
+    /// <summary>
+    /// Fills the pool once when Alchemical Ordnance is first gained. The native resource grant restores the pool before
+    /// the max-amount handler above is subscribed (the same ordering the Grit feature meets), so the first maximum reads
+    /// zero; this one-time restore at the first level-up reapplication, marked by a hidden feature, is the Grit precedent
+    /// (GritInitialLevelRestore). Later recovery is the normal daily rest; an Intelligence change never refills.
+    /// </summary>
+    public sealed class AlchemicalOrdnanceInitialRestore : OwnedGameLogicComponent<UnitDescriptor>,
+        IUnitReapplyFeaturesOnLevelUpHandler, IUnitSubscriber
+    {
+        public BlueprintAbilityResource Resource;
+        public BlueprintFeature InitializedMarker;
+
+        public void HandleUnitReapplyFeaturesOnLevelUp()
+        {
+            if (Owner == null || Resource == null || InitializedMarker == null || Owner.HasFact(InitializedMarker))
+                return;
+            Owner.Resources.Restore(Resource);
+            Owner.AddFact(InitializedMarker);
+        }
+    }
+
     /// <summary>Marks the hidden infusion enchantment so native weapon-enchantment text skips it.</summary>
     internal sealed class OrdnanceInfusionMarkerComponent : BlueprintComponent
     {

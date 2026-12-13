@@ -22,8 +22,8 @@ namespace KmgLoaderCompatHarness
     /// Gun Chemist first proof (mission section 4). Setup: a real level-1 Gun Chemist (native level-up controller with the
     /// archetype; spawned from the real default-character blueprint so a fresh process can load it) holds two copies of
     /// the same pistol blueprint in weapon sets 0 and 1. The set-0 pistol is reloaded ordinarily and the set-1 pistol is
-    /// reloaded with Infuse Next Reload armed, both through the product's own reload transaction. The two pistols then
-    /// swap sets and the session saves. Check (fresh process, that save): each item keeps its own loaded state and only
+    /// reloaded with Infuse Next Reload armed, both through the product's own reload transaction. The weapon sets then
+    /// switch both ways and the session saves. Check (fresh process, that save): each item keeps its own loaded state and only
     /// the infused one carries the layer, with the creator's exact values; the ordinary one fires first and delivers no
     /// ordnance; the infused one then delivers exactly one ordnance packet and its layer is gone.
     /// </summary>
@@ -78,14 +78,13 @@ namespace KmgLoaderCompatHarness
             Record["intentAfterInfusedReload"] = toggle.IsOn;
             Record["afterReloads"] = new JObject { ["ordinary"] = ItemProof(ordinary), ["infused"] = ItemProof(infused) };
 
-            // Swap the two pistols between the sets (hands and sets move; the layer must stay on the item).
-            chemist.Body.HandsEquipmentSets[0].PrimaryHand.RemoveItem();
-            chemist.Body.HandsEquipmentSets[1].PrimaryHand.RemoveItem();
-            chemist.Body.HandsEquipmentSets[0].PrimaryHand.InsertItem(infused);
-            chemist.Body.HandsEquipmentSets[1].PrimaryHand.InsertItem(ordinary);
+            // Switch sets both ways (the item stays in its own set; the layer must stay on the item, not the slot).
+            chemist.Body.CurrentHandEquipmentSetIndex = 0;
             chemist.Body.CurrentHandEquipmentSetIndex = 1;
-            Record["afterSwap"] = new JObject
+            chemist.Body.CurrentHandEquipmentSetIndex = 0;
+            Record["afterSetSwitches"] = new JObject
             {
+                ["activeSet"] = chemist.Body.CurrentHandEquipmentSetIndex,
                 ["set0"] = ItemProof(chemist.Body.HandsEquipmentSets[0].PrimaryHand.MaybeWeapon),
                 ["set1"] = ItemProof(chemist.Body.HandsEquipmentSets[1].PrimaryHand.MaybeWeapon)
             };
@@ -93,6 +92,9 @@ namespace KmgLoaderCompatHarness
             Expect((int)uses["afterInfusedReload"] == (int)uses["afterOrdinaryReload"] - 1, "the infused reload did not spend exactly one use");
             Expect((int)uses["afterOrdinaryReload"] == (int)uses["start"], "the ordinary reload spent ordnance");
             Expect(!(bool)Record["intentAfterInfusedReload"], "Infuse Next Reload stayed on after the infused reload");
+            Expect((int)uses["start"] == 6, "a level-1 Gun Chemist with Intelligence 20 should start with 6 uses");
+            Expect((string)((JObject)Record["afterReloads"])["infused"]["layerStatus"] == "Present", "the infused pistol carries no layer");
+            Expect((string)((JObject)Record["afterReloads"])["ordinary"]["layerStatus"] == "Absent", "the ordinary pistol carries a layer");
             yield return GameSeconds(0.2);
         }
 
@@ -106,8 +108,8 @@ namespace KmgLoaderCompatHarness
             Expect(chemists.Length == 1, "expected exactly one loaded Gun Chemist, found " + chemists.Length);
             if (chemists.Length != 1) yield break;
             UnitEntityData chemist = chemists[0];
-            ItemEntityWeapon infused = chemist.Body.HandsEquipmentSets[0].PrimaryHand.MaybeWeapon;
-            ItemEntityWeapon ordinary = chemist.Body.HandsEquipmentSets[1].PrimaryHand.MaybeWeapon;
+            ItemEntityWeapon ordinary = chemist.Body.HandsEquipmentSets[0].PrimaryHand.MaybeWeapon;
+            ItemEntityWeapon infused = chemist.Body.HandsEquipmentSets[1].PrimaryHand.MaybeWeapon;
             Record["chemist"] = DescribeChemist(chemist);
             Record["afterLoad"] = new JObject { ["infused"] = ItemProof(infused), ["ordinary"] = ItemProof(ordinary),
                 ["gameSeconds"] = Now() };
@@ -122,12 +124,12 @@ namespace KmgLoaderCompatHarness
 
             var shots = new JObject();
             Record["shots"] = shots;
-            // The ordinary pistol (set 1) fires first.
-            chemist.Body.CurrentHandEquipmentSetIndex = 1;
+            // The ordinary pistol (set 0) fires first.
+            chemist.Body.CurrentHandEquipmentSetIndex = 0;
             foreach (object wait in FireHeld(chemist, target, shots, "ordinaryFirst")) yield return wait;
             shots["infusedUntouchedAfterOrdinary"] = ItemProof(infused);
-            // Then the infused pistol (set 0).
-            chemist.Body.CurrentHandEquipmentSetIndex = 0;
+            // Then the infused pistol (set 1).
+            chemist.Body.CurrentHandEquipmentSetIndex = 1;
             foreach (object wait in FireHeld(chemist, target, shots, "infusedSecond")) yield return wait;
             Record["final"] = new JObject { ["infused"] = ItemProof(infused), ["ordinary"] = ItemProof(ordinary),
                 ["roundMarker"] = (bool)Product(GunChemistRuntimeType).GetMethod("UsedAllowance", Any).Invoke(null, new object[] { chemist }) };

@@ -28,6 +28,7 @@ namespace KingmakerGunslinger.GunChemist
         internal BlueprintBuff InfuseNextReloadBuff;
         internal BlueprintWeaponEnchantment Infusion;
         internal BlueprintBuff RoundMarker;
+        internal BlueprintFeature PoolInitialized;
     }
 
     /// <summary>
@@ -45,10 +46,11 @@ namespace KingmakerGunslinger.GunChemist
         internal const string InfuseNextReloadBuffSymbol = "KMG.GunChemist.InfuseNextReload.Buff";
         internal const string InfusionSymbol = "KMG.GunChemist.Infusion.Enchantment";
         internal const string RoundMarkerSymbol = "KMG.GunChemist.LiveDischarge.RoundMarker";
+        internal const string PoolInitializedSymbol = "KMG.GunChemist.AlchemicalOrdnance.Initialized";
 
         internal static readonly string[] Symbols = {
             ArchetypeSymbol, OrdnanceSymbol, ResourceSymbol, InfuseNextReloadSymbol, InfuseNextReloadBuffSymbol,
-            InfusionSymbol, RoundMarkerSymbol };
+            InfusionSymbol, RoundMarkerSymbol, PoolInitializedSymbol };
 
         internal const string AlchemistClassGuid = "0937bec61c0dabc468428f496580c721";
         internal const string ThrowAnythingGuid = "65c538dcfd91930489ad3ab18ad9204b";
@@ -98,8 +100,10 @@ namespace KingmakerGunslinger.GunChemist
                 () => CreateHiddenBuff("KMG_GunChemist_InfuseNextReload_Buff", InfuseName, InfuseDescription));
             set.InfuseNextReload = registry.Register<BlueprintActivatableAbility>(InfuseNextReloadSymbol,
                 () => CreateInfuseToggle(set.InfuseNextReloadBuff, icon));
+            set.PoolInitialized = registry.Register<BlueprintFeature>(PoolInitializedSymbol, CreatePoolInitializedMarker);
             set.Ordnance = registry.Register<BlueprintFeature>(OrdnanceSymbol,
-                () => CreateOrdnanceFeature(set.Resource, set.AlchemistClass, set.InfuseNextReload, icon));
+                () => CreateOrdnanceFeature(set.Resource, set.AlchemistClass, set.InfuseNextReload, set.PoolInitialized,
+                    icon));
             set.Infusion = registry.Register<BlueprintWeaponEnchantment>(InfusionSymbol, CreateInfusionEnchantment);
             set.RoundMarker = registry.Register<BlueprintBuff>(RoundMarkerSymbol,
                 () => CreateHiddenBuff("KMG_GunChemist_LiveDischarge_RoundMarker", "Infused Shot Fired",
@@ -202,8 +206,21 @@ namespace KingmakerGunslinger.GunChemist
             return resource;
         }
 
+        private static BlueprintFeature CreatePoolInitializedMarker()
+        {
+            var marker = ScriptableObject.CreateInstance<BlueprintFeature>();
+            marker.name = "KMG_GunChemist_AlchemicalOrdnance_Initialized";
+            marker.Ranks = 1;
+            marker.IsClassFeature = true;
+            marker.HideInUI = true;
+            marker.HideInCharacterSheetAndLevelUp = true;
+            marker.ComponentsArray = Array.Empty<BlueprintComponent>();
+            return marker;
+        }
+
         private static BlueprintFeature CreateOrdnanceFeature(BlueprintAbilityResource resource,
-            BlueprintCharacterClass alchemist, BlueprintActivatableAbility toggle, Sprite icon)
+            BlueprintCharacterClass alchemist, BlueprintActivatableAbility toggle, BlueprintFeature initialized,
+            Sprite icon)
         {
             var feature = ScriptableObject.CreateInstance<BlueprintFeature>();
             feature.name = "KMG_GunChemist_AlchemicalOrdnance_Feature";
@@ -223,7 +240,11 @@ namespace KingmakerGunslinger.GunChemist
             var facts = ScriptableObject.CreateInstance<AddFacts>();
             facts.name = "$KMG_GunChemist_GrantInfuseNextReload";
             facts.Facts = new BlueprintUnitFact[] { toggle };
-            feature.ComponentsArray = new BlueprintComponent[] { add, amount, facts };
+            var initialRestore = ScriptableObject.CreateInstance<AlchemicalOrdnanceInitialRestore>();
+            initialRestore.name = "$KMG_GunChemist_OrdnanceInitialRestore";
+            initialRestore.Resource = resource;
+            initialRestore.InitializedMarker = initialized;
+            feature.ComponentsArray = new BlueprintComponent[] { add, amount, facts, initialRestore };
             BlueprintUnitFactAccess.Resolve().Configure(feature,
                 LocalizationService.Create("KMG.GunChemist.AlchemicalOrdnance.Name", OrdnanceName),
                 LocalizationService.Create("KMG.GunChemist.AlchemicalOrdnance.Description", OrdnanceDescription), icon);
