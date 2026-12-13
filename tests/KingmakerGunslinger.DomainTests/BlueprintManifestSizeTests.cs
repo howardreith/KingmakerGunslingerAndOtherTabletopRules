@@ -1,5 +1,7 @@
 using System;
+using System.ComponentModel;
 using System.IO;
+using System.Runtime.InteropServices;
 using KingmakerGunslinger.Blueprints;
 
 namespace KingmakerGunslinger.DomainTests
@@ -28,7 +30,11 @@ namespace KingmakerGunslinger.DomainTests
                 "blueprints", "blueprints.json");
             Assertions.True(File.Exists(path),
                 "The shipped blueprint ledger must exist at the loader's path.");
-            long length = new FileInfo(path).Length;
+            long length;
+            using (FileStream stream = File.OpenRead(path))
+            {
+                length = stream.Length;
+            }
 
             Assertions.True(length > 0,
                 "The loader rejects an empty ledger; the shipped one must not be empty.");
@@ -49,20 +55,91 @@ namespace KingmakerGunslinger.DomainTests
                 "before a sprint crosses it in game.");
         }
 
-        /// <summary>
-        /// The loader's own rejection still works at both ends, so raising the
-        /// bound did not turn the guard off.
-        /// </summary>
         internal static void TheCorruptionBoundStillRejectsBothEnds()
         {
-            Assertions.True(BlueprintManifest.MaximumManifestBytes > 0,
-                "The corruption bound must be a positive length.");
-            Assertions.False(0 > 0 && 0 <= BlueprintManifest.MaximumManifestBytes,
-                "An empty ledger is never acceptable.");
-            Assertions.False(
-                BlueprintManifest.MaximumManifestBytes + 1 <=
-                    BlueprintManifest.MaximumManifestBytes,
-                "A ledger one byte past the bound must still be rejected.");
+            CheckDeployment(null);
         }
+
+        internal static void HardLinkUsesTheDeployedLedger()
+        {
+            CheckDeployment((path, target) =>
+            {
+                bool created = Environment.OSVersion.Platform == PlatformID.Win32NT
+                    ? CreateHardLinkW(path, target, IntPtr.Zero)
+                    : link(target, path) == 0;
+                if (!created) throw new Win32Exception(Marshal.GetLastWin32Error());
+            });
+        }
+
+        internal static void SymbolicLinkUsesTheTargetLength()
+        {
+            CheckDeployment((path, target) =>
+            {
+                if (Environment.OSVersion.Platform != PlatformID.Win32NT)
+                {
+                    if (symlink(target, path) != 0) throw new Win32Exception(Marshal.GetLastWin32Error());
+                    return;
+                }
+
+                const uint allowUnprivilegedCreate = 2;
+                if (CreateSymbolicLinkW(path, target, allowUnprivilegedCreate)) return;
+                int error = Marshal.GetLastWin32Error();
+                if (error == 87) // Older Windows versions do not recognize the flag.
+                {
+                    if (CreateSymbolicLinkW(path, target, 0)) return;
+                    error = Marshal.GetLastWin32Error();
+                }
+                if (error == 1314)
+                    throw new NotApplicableException("Windows did not grant permission to create a symbolic link.");
+                throw new Win32Exception(error);
+            });
+        }
+
+        private static void CheckDeployment(Action<string, string> createLink)
+        {
+            string root = Path.Combine(Path.GetTempPath(), "kmg-ledger-" + Path.GetRandomFileName());
+            string mod = Path.Combine(root, "mod");
+            string path = Path.Combine(mod, "blueprints", "blueprints.json");
+            string target = createLink == null ? path : Path.Combine(root, "staged.json");
+            try
+            {
+                Directory.CreateDirectory(Path.GetDirectoryName(path));
+                Assertions.Throws<FileNotFoundException>(() => BlueprintManifest.Load(mod),
+                    "A missing ledger must fail before registration.");
+                File.WriteAllBytes(target, new byte[0]);
+                if (createLink != null) createLink(path, target);
+                Assertions.Throws<InvalidDataException>(() => BlueprintManifest.Load(mod),
+                    "An empty ledger must be rejected.");
+
+                // Pad a real ledger with JSON whitespace so even the oversized document parses.
+                byte[] ledger = File.ReadAllBytes(BlueprintManifest.RelativeManifestPath);
+                File.WriteAllBytes(target, ledger);
+                int padding = checked((int)(BlueprintManifest.MaximumManifestBytes - ledger.Length));
+                File.AppendAllText(target, new string(' ', padding));
+                Assertions.True(BlueprintManifest.Load(mod).Count > 0,
+                    "A valid ledger at the exact byte limit must load.");
+                File.AppendAllText(target, " ");
+                Assertions.Throws<InvalidDataException>(() => BlueprintManifest.Load(mod),
+                    "A ledger one byte past the limit must be rejected.");
+            }
+            finally
+            {
+                if (Directory.Exists(root)) Directory.Delete(root, true);
+            }
+        }
+
+        // .NET Framework 4.7 has no managed file-link creation API.
+        [DllImport("kernel32.dll", CharSet = CharSet.Unicode, ExactSpelling = true, SetLastError = true)]
+        private static extern bool CreateHardLinkW(string path, string target, IntPtr securityAttributes);
+
+        [DllImport("kernel32.dll", CharSet = CharSet.Unicode, ExactSpelling = true, SetLastError = true)]
+        [return: MarshalAs(UnmanagedType.U1)]
+        private static extern bool CreateSymbolicLinkW(string path, string target, uint flags);
+
+        [DllImport("libc", SetLastError = true)]
+        private static extern int link(string target, string path);
+
+        [DllImport("libc", SetLastError = true)]
+        private static extern int symlink(string target, string path);
     }
 }

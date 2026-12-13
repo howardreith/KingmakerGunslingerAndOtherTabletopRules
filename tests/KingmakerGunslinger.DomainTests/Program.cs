@@ -1608,6 +1608,8 @@ namespace KingmakerGunslinger.DomainTests
             Case("expanded-summoning.refinement-ant-admission", VisualRefinementReviewTests.AntStanceAdmissionIsExact),
             Case("blueprints.ledger-fits-the-loader-bound", BlueprintManifestSizeTests.ShippedLedgerFitsTheLoaderBound),
             Case("blueprints.ledger-bound-still-rejects", BlueprintManifestSizeTests.TheCorruptionBoundStillRejectsBothEnds),
+            Case("blueprints.ledger-hard-link", BlueprintManifestSizeTests.HardLinkUsesTheDeployedLedger),
+            Case("blueprints.ledger-symbolic-link", BlueprintManifestSizeTests.SymbolicLinkUsesTheTargetLength),
             Case("expanded-summoning.crocodilian-death-roll-damage", ExpandedSummoningCrocodilianRulesTests.DeathRollDamageIsDerivedAndNotTheBite),
             Case("expanded-summoning.crocodilian-death-roll-live-strength", ExpandedSummoningCrocodilianRulesTests.DeathRollFollowsLiveStrength),
             Case("expanded-summoning.crocodilian-death-roll-base-bite", ExpandedSummoningCrocodilianRulesTests.DeathRollAdjustsOnlyTheCapturedBaseBite),
