@@ -53,6 +53,9 @@ namespace KingmakerGunslinger.GunChemist
         internal const string AlchemistClassGuid = "0937bec61c0dabc468428f496580c721";
         internal const string ThrowAnythingGuid = "65c538dcfd91930489ad3ab18ad9204b";
         internal const string BombsFeatureGuid = "c59b2f256f5a70a4d896568658315b7d";
+        // Native Fast Bombs carries no Bomb prerequisite (only Alchemist 8 and not-Vivisectionist), so without this
+        // exclusion a Gun Chemist could take it and gain the native bomb mode (and Call of the Wild's second mode).
+        internal const string FastBombsFeatureGuid = "128c5fccec5ca724281a4907b1f0ac83";
         // Interim donor until the owner-supplied alchemical-ordnance painting is bound (Gun Chemist art step).
         internal const string IconDonorGuid = "5fa0111ac60ed194db82d3110a9d0352"; // native BombStandart
 
@@ -104,6 +107,7 @@ namespace KingmakerGunslinger.GunChemist
             set.Archetype = registry.Register<BlueprintArchetype>(ArchetypeSymbol,
                 () => CreateArchetype(set.AlchemistClass, throwAnything, bombs, firearmProficiency, gunsmithing,
                     set.Ordnance, icon));
+            ExcludeFromNativeFastBombs(library, set);
             Validate(set, throwAnything, bombs, firearmProficiency, gunsmithing);
             return set;
         }
@@ -123,6 +127,26 @@ namespace KingmakerGunslinger.GunChemist
                 if (level == 1 && !entry.Features.Contains(throwAnything))
                     throw new InvalidOperationException("The Alchemist progression has no Throw Anything at level 1.");
             }
+        }
+
+        /// <summary>
+        /// Excludes this archetype from native Fast Bombs exactly as the game excludes the Vivisectionist: one appended
+        /// "no Gun Chemist" prerequisite, idempotent, nothing else on the shared feature touched. Fast Ordnance (a later
+        /// effort) is the Gun Chemist's replacement choice.
+        /// </summary>
+        private static void ExcludeFromNativeFastBombs(LibraryScriptableObject library, GunChemistBlueprintSet set)
+        {
+            BlueprintFeature fastBombs = BlueprintLibraryLookup.RequireExact<BlueprintFeature>(library,
+                FastBombsFeatureGuid, "native Fast Bombs");
+            BlueprintComponent[] components = fastBombs.ComponentsArray ?? Array.Empty<BlueprintComponent>();
+            if (components.OfType<Kingmaker.Blueprints.Classes.Prerequisites.PrerequisiteNoArchetype>().Any(value =>
+                    ReferenceEquals(value.Archetype, set.Archetype)))
+                return;
+            var exclusion = ScriptableObject.CreateInstance<Kingmaker.Blueprints.Classes.Prerequisites.PrerequisiteNoArchetype>();
+            exclusion.name = "$KMG_GunChemist_NoNativeFastBombs";
+            exclusion.CharacterClass = set.AlchemistClass;
+            exclusion.Archetype = set.Archetype;
+            fastBombs.ComponentsArray = components.Concat(new BlueprintComponent[] { exclusion }).ToArray();
         }
 
         internal static IEnumerable<int> BombLevels()
