@@ -139,7 +139,8 @@ namespace KmgLoaderCompatHarness
             Expect(((string)Record["dragonHit"]["resolution"] ?? "").Contains("packet=10;dc=18"),
                 "the 3 and 5 roll did not give a 10-point packet at DC 18");
             Expect((int)Record["dragonHit"]["loadedAfter"] == 0, "the Dragon's Breath load was not expended once");
-            Expect((int)Record["dragonHit"]["damageAllUnits"] == (int)Record["dragonHit"]["appliedFromResolution"],
+            Record["dragonHit"]["appliedToDummies"] = DummyAppliedSum((string)Record["dragonHit"]["resolution"] ?? string.Empty);
+            Expect(((JArray)Record["dragonHit"]["damage"]).Sum(value => (int)value) == (int)Record["dragonHit"]["appliedToDummies"],
                 "the cone creatures' damage taken differs from the resolution's applied amounts");
             Record["dragonMisfireReload"] = ProductReload(chemist, Ammo("BlackPowder"), Ammo("LeadBall"));
             Record["dragonMisfire"] = DragonsBreath(chemist, blunderbuss, 1, 5, coneA, coneB);
@@ -176,6 +177,20 @@ namespace KmgLoaderCompatHarness
                 ["loadedAfter"] = state["loadedRounds"] == null ? -1 : (int)state["loadedRounds"],
                 ["conditionAfter"] = (string)state["condition"]
             };
+        }
+
+        /// <summary>The applied cartridge and ordnance damage of the resolution entries for the unnamed probe dummies.</summary>
+        private static int DummyAppliedSum(string resolution)
+        {
+            int sum = 0;
+            foreach (string entry in resolution.Split(','))
+            {
+                if (!entry.Contains("-unit name not set-:saved=")) continue;
+                foreach (System.Text.RegularExpressions.Match match in
+                    System.Text.RegularExpressions.Regex.Matches(entry, @"(?:cartridge|ordnance)=\d+/(\d+)"))
+                    sum += int.Parse(match.Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture);
+            }
+            return sum;
         }
 
         private static int SeedD6Pair(int first, int second)
