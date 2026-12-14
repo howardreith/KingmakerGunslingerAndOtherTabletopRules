@@ -149,6 +149,7 @@ class grit alone.
 | E1 guards | gun-chemist, the 17 updated guards' suites, firing, reload | focused filter (486 selected) | 486/486 PASS |
 | E1 native c1–c3 | first proof | `gun-chemist-first-proof`, owner-0.33.0 | c1 FAIL (pool 0), c2 FAIL (creator lookup), c3 PASS but rejected on inspection (ordinary shot never fired); each fixed, see [evidence](evidence/gun-chemist/E1-FIRST-PROOF.md) |
 | E1 native c4 | first proof: real level-1 Gun Chemist, two same-blueprint pistols, set switches, save, fresh process, ordinary then infused shot | session 20261213T214426Z, pkg `74180821…` | **PASS**: per-item layer survives the fresh process; ordinary shot 0 deliveries; infused shot exactly 1 (`1d6+5` → 8 fire); layer and round consumed |
+| E2 native | supplies: crafting economy and refusals, sale refusal, vendor/loot census, cartridge reloads and selectors, fresh-process persistence | session 20261214T001916Z, pkg `8ec32d6d…` | **PASS** after three fixed runs; see [evidence](evidence/gun-chemist/E2-SUPPLIES.md) |
 
 ## Deferred and open
 
