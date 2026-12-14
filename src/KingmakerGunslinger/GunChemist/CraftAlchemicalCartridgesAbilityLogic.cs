@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Kingmaker;
+using Kingmaker.Blueprints.Classes;
 using Kingmaker.Blueprints.Facts;
 using Kingmaker.Blueprints.Items;
 using Kingmaker.UnitLogic;
@@ -85,7 +86,8 @@ namespace KingmakerGunslinger.GunChemist
             yield return new AbilityDeliveryTarget(target);
         }
 
-        /// <summary>Revalidates the actor (also against calls from outside the UI) and commits one batch atomically.</summary>
+        /// <summary>Revalidates the actor, including current Gunsmithing ownership (also against calls from outside the UI),
+        /// and commits one batch atomically. A refusal changes no money, inventory or crafting allowance.</summary>
         internal void Complete(UnitDescriptor caster)
         {
             string reason;
@@ -109,8 +111,10 @@ namespace KingmakerGunslinger.GunChemist
             Game game = Game.Instance;
             var player = game == null ? null : game.Player;
             bool partyMember = player != null && player.Party != null && player.Party.Contains(caster.Unit);
+            BlueprintFeature gunsmithing = BlueprintBootstrap.GunslingerClass == null ? null :
+                BlueprintBootstrap.GunslingerClass.Gunsmithing;
             reason = AlchemicalCartridgeRules.CraftRefusal(partyMember && caster.Unit.IsDirectlyControllable,
-                caster.Unit.IsInCombat, caster.State.IsConscious && caster.State.CanAct,
+                gunsmithing != null && caster.HasFact(gunsmithing), caster.Unit.IsInCombat, caster.State.IsConscious && caster.State.CanAct,
                 m_UsedMarker != null && caster.HasFact(m_UsedMarker),
                 player != null && player.Inventory != null && m_GunsmithKit != null &&
                     player.Inventory.Count(m_GunsmithKit) >= 1,
