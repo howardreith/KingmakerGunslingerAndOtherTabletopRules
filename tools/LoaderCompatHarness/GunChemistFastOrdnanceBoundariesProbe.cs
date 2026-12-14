@@ -92,6 +92,12 @@ namespace KmgLoaderCompatHarness
             return unit == null ? null : unit.UniqueId;
         }
 
+        private static int RollTargetCount(JObject row)
+        {
+            var targets = row["rollTargets"] as JArray;
+            return targets == null ? 0 : targets.Count;
+        }
+
         private static string RollTarget(JObject row, int index)
         {
             var targets = row["rollTargets"] as JArray;
@@ -250,13 +256,24 @@ namespace KmgLoaderCompatHarness
                     "target loss: a reload was infused or paid after the only target died, or the arm stayed on");
                 yield return GameSeconds(6.5);
 
-                // Interruption after a committed full-attack reload: the paid load stays on the item.
+                // Interruption after a committed full-attack reload: the paid load stays on the item. A non-provoking free
+                // reload is made inside the second attack's own action, immediately before its attack rule, so nothing can
+                // come between them. A provoking one (an armed enemy adjacent) commits when the next attack starts, before
+                // its animation: the interruption lands in that window.
+                UnitEntityData guard = Dummy(chemist, chemist.Position + chemist.OrientationDirection * 1.3f);
+                yield return GameSeconds(0.5);
+                var sword = ResourcesLibrary.GetBlueprints<Kingmaker.Blueprints.Items.Weapons.BlueprintItemWeapon>()
+                    .Where(weapon => weapon != null && weapon.Category == Kingmaker.Enums.WeaponCategory.Longsword &&
+                        (weapon.Enchantments == null || weapon.Enchantments.Count == 0))
+                    .OrderBy(weapon => weapon.AssetGuid, StringComparer.Ordinal).FirstOrDefault();
+                if (sword != null) guard.Body.PrimaryHand.InsertItem(new ItemEntityWeapon(sword));
                 PrepareLoad(chemist, pistol, resource, nextReload, false);
                 FullAttackArm(chemist).IsOn = true;
-                row = new JObject();
+                row = new JObject { ["guardWeapon"] = sword == null ? null : sword.name,
+                    ["guardThreatens"] = guard.CombatState.IsEngage(chemist) };
                 rows["interruptAfterReload"] = row;
                 long infusionsAtStart = Counter(GunChemistRuntimeType, "FullAttackInfusions");
-                foreach (object wait in BoundaryAttack(chemist, new UnitAttack(dummy) { ForceFullAttack = true }, row, ammunition, held,
+                foreach (object wait in BoundaryAttack(chemist, new UnitAttack(guard) { ForceFullAttack = true }, row, ammunition, held,
                     (command, r) =>
                     {
                         if (r["interruptedAtAttackIndex"] != null ||
@@ -265,8 +282,9 @@ namespace KmgLoaderCompatHarness
                         r["itemAtInterrupt"] = ItemProof(pistol);
                         chemist.Commands.Run(new UnitMoveTo(chemist.Position, 0.3f));
                     })) yield return wait;
+                RemoveWitness(guard);
                 Expect(row["interruptedAtAttackIndex"] != null && (string)row["commandResult"] == "Interrupt" &&
-                    (int)row["attackRolls"] == 1 && (long)row["fullAttackInfusions"] == 1 && (int)row["usesSpent"] == 1 &&
+                    RollTargetCount(row) == 1 && (long)row["fullAttackInfusions"] == 1 && (int)row["usesSpent"] == 1 &&
                     (int)row["itemsAfter"][0]["loadedRounds"] == 1 && (string)row["itemsAfter"][0]["layerStatus"] == "Present" &&
                     (string)row["itemsAfter"][0]["record"] == (string)row["itemAtInterrupt"]["record"] && !(bool)row["armAfter"],
                     "interruption after a committed reload: the paid infused load was not kept intact, or the arm stayed on");
@@ -283,7 +301,7 @@ namespace KmgLoaderCompatHarness
                     yield return wait;
                 Expect((int)row["usesAtStart"] == 0 && (long)row["exhaustions"] == 1 && (int)row["attackRolls"] == 2 &&
                     (long)row["liveDischarges"] == 0 && (int)row["usesSpent"] == 0 && !(bool)row["armAfter"] &&
-                    (int)row["ammunitionBefore"]["paper"] - (int)row["ammunitionAfter"]["paper"] == 1,
+                    (int)row["ammunitionBefore"]["paperCartridges"] - (int)row["ammunitionAfter"]["paperCartridges"] == 1,
                     "exhaustion: the full attack did not stop infusing with one explanation and continue ordinarily (one paper used)");
                 yield return GameSeconds(6.5);
 
