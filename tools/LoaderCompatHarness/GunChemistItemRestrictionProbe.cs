@@ -117,7 +117,10 @@ namespace KmgLoaderCompatHarness
             Expect((bool)bothOrdinary["orderAccepted"] && (int)bothOrdinary["rollsPrimary"] + (int)bothOrdinary["rollsSecondary"] >= 1 &&
                 (long)bothOrdinary["liveDischarges"] == 0 && (long)bothOrdinary["refusals"] == 0,
                 "both ordinary: the order did not fire ordinarily");
-            Expect((string)expired["p1LayerAfterAdvance"] != "Present" && (bool)expired["orderAccepted"] && (int)expired["rollsPrimary"] >= 1 &&
+            // The engine's item-enchantment controller removes an expired layer on its next tick, so the layer is judged at
+            // the order (p1Before), not in the frame of the time advance.
+            Expect((string)expired["p1Before"]["layerStatus"] != "Present" && (int)expired["p1Before"]["loadedRounds"] == 1 &&
+                (bool)expired["orderAccepted"] && (int)expired["rollsPrimary"] >= 1 &&
                 (long)expired["liveDischarges"] == 0 && (long)expired["chemistWithheld"] == 0,
                 "expired primary: the expired layer still restricted the pistol, or it fired live");
             Expect(!(bool)authority["mayFire"] && (int)authority["rolls"] == 0 && (long)authority["refusals"] >= 1 &&
