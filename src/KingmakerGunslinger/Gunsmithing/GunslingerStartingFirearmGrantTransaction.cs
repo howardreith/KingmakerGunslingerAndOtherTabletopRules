@@ -131,8 +131,9 @@ namespace KingmakerGunslinger.Gunsmithing
             int currentLevel = QualifyingLevel(finalizedDescriptor);
             bool playerControlled = IsPlayerControlled(
                 finalizedDescriptor.Unit);
-            if (transition.PriorLevel != 0 || currentLevel != 1 ||
-                !playerControlled) return false;
+            bool firstQualifying = GunChemist.StarterQualificationPolicy.IsFirstQualifyingTransition(
+                transition.PriorLevel, currentLevel, GunChemist.GunChemistRuntime.IsGunChemist(finalizedDescriptor));
+            if (!firstQualifying || !playerControlled) return false;
             OriginatingUnitId ownerId = OwnerId(finalizedDescriptor);
             UnitPartBatteredFirearmOwnership existingPart;
             bool hasReceipt = OwnershipParts.TryGetExisting(
@@ -141,8 +142,7 @@ namespace KingmakerGunslinger.Gunsmithing
             ItemEntityWeapon[] bound = FindOwnerBoundProductionFirearms(
                 RequireInventory(), finalizedDescriptor.Unit);
             StartingFirearmGrantDecision decision = StartingFirearmGrantPolicy.Decide(
-                true, playerControlled,
-                transition.PriorLevel, currentLevel, hasReceipt, bound.Length);
+                true, playerControlled, firstQualifying, hasReceipt, bound.Length);
             if (decision.Disposition == StartingFirearmGrantDisposition.None)
                 return false;
             if (decision.Disposition ==
@@ -190,8 +190,14 @@ namespace KingmakerGunslinger.Gunsmithing
         {
             if (!IsModuleEnabled() || receiver == null ||
                 receiver.Progression == null ||
-                BlueprintBootstrap.GunslingerClass == null ||
-                ExactGunslingerLevel(receiver) != 1) return null;
+                BlueprintBootstrap.GunslingerClass == null) return null;
+            bool gunslingerStarter = ExactGunslingerLevel(receiver) == 1;
+            // Gun Chemist mission: a pure level-1 Gun Chemist created in character creation is observed through the
+            // same transaction. Its class's own native starting items are never suppressed; only the shared starter is
+            // granted (committed creation) or reconciled.
+            bool gunChemistStarter = !gunslingerStarter && ExactGunslingerLevel(receiver) == 0 &&
+                QualifyingLevel(receiver) == 1;
+            if (!gunslingerStarter && !gunChemistStarter) return null;
             RequireStableReceiver(receiver);
             ExpectedStartingFirearm expected =
                 GunslingerStartingFirearmResolver.Resolve(receiver);
@@ -203,7 +209,7 @@ namespace KingmakerGunslinger.Gunsmithing
             if (OwnershipParts.TryGetExisting(receiver.Unit,
                     out existingPart) &&
                 existingPart.HasReceipt(ownerId))
-                return new NativeStartingFirearmObservation(true, null,
+                return new NativeStartingFirearmObservation(gunslingerStarter, null,
                     committedCharacterCreation);
 
             ItemEntityWeapon[] bound = FindOwnerBoundProductionFirearms(
@@ -215,7 +221,7 @@ namespace KingmakerGunslinger.Gunsmithing
             {
                 ReconcileReceipt(bound[0], receiver.Unit);
                 Interlocked.Increment(ref _receiptReconciliations);
-                return new NativeStartingFirearmObservation(true, null,
+                return new NativeStartingFirearmObservation(gunslingerStarter, null,
                     committedCharacterCreation);
             }
             return new NativeStartingFirearmObservation(false,
@@ -560,7 +566,7 @@ namespace KingmakerGunslinger.Gunsmithing
                 ReferenceEquals(commit.Descriptor, receiver) &&
                 receiver != null && receiver.Unit != null &&
                 receiver.Unit.IsPlayerFaction &&
-                ExactGunslingerLevel(receiver) == 1;
+                QualifyingLevel(receiver) == 1;
         }
 
         /// <summary>

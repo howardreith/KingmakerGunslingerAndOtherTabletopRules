@@ -103,12 +103,13 @@ namespace KmgLoaderCompatHarness
             intent.IsOn = true;
             Record["explodingReload"] = ProductReload(chemist, Ammo("BlackPowder"), Ammo("LeadBall"));
             Record["explodingLayer"] = ItemProof(second);
-            int[] hp = { target.HPLeft, adjacentA.HPLeft, adjacentB.HPLeft, distant.HPLeft };
+            // Damage actually taken (the dummies' padded maximum makes hit-point deltas unreliable).
+            int[] taken = { target.Descriptor.Damage, adjacentA.Descriptor.Damage, adjacentB.Descriptor.Damage, distant.Descriptor.Damage };
             var shots = new JObject();
             Record["shots"] = shots;
             foreach (object wait in FireHeld(chemist, target, shots, "explodingShot")) yield return wait;
-            shots["damage"] = new JArray(target.HPLeft - hp[0], adjacentA.HPLeft - hp[1], adjacentB.HPLeft - hp[2],
-                distant.HPLeft - hp[3]);
+            shots["damage"] = new JArray(target.Descriptor.Damage - taken[0], adjacentA.Descriptor.Damage - taken[1],
+                adjacentB.Descriptor.Damage - taken[2], distant.Descriptor.Damage - taken[3]);
             chemist.Body.CurrentHandEquipmentSetIndex = 0;
             var deny = new object[] { chemist, null };
             bool denied = (bool)Product("KingmakerGunslinger.Firing.FirearmUseEligibility").GetMethod("DeniesFiring", Any)
@@ -118,6 +119,8 @@ namespace KmgLoaderCompatHarness
             Expect(((string)shots["explodingShot"]["lastDelivery"] ?? "").Contains("explodingBullet="),
                 "Exploding Bullet did not splash");
             Expect((int)shots["damage"][3] == 0, "a creature beyond 5 feet was splashed");
+            Expect((int)shots["damage"][1] > 0 && (int)shots["damage"][2] > 0 && (int)shots["damage"][0] > 0,
+                "the target or an adjacent creature took no damage");
             Expect(denied && (string)shots["secondLiveRefused"]["itemStillInfused"] == "Present",
                 "a second live infused shot in the same round was not refused with its layer kept");
         }

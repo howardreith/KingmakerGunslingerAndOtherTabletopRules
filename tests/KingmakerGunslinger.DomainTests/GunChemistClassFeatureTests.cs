@@ -28,6 +28,44 @@ namespace KingmakerGunslinger.DomainTests
                 ClearMisfirePolicy.Reason(ClearMisfireStatus.NotBroken), "player-facing reason");
         }
 
+        /// <summary>Review F8: a first-time 0-to-N respec into Gun Chemist reaches the grant or the receipt reconciliation;
+        /// existing receipts (with the original starter absent or transferred) still stop a second starter.</summary>
+        internal static void FirstQualifyingTransitionsAndReceipts()
+        {
+            Assertions.True(StarterQualificationPolicy.IsFirstQualifyingTransition(0, 1, false), "Gunslinger 0 to 1");
+            Assertions.True(!StarterQualificationPolicy.IsFirstQualifyingTransition(0, 8, false),
+                "a plain Gunslinger keeps its first-level rule");
+            Assertions.True(StarterQualificationPolicy.IsFirstQualifyingTransition(0, 8, true),
+                "first-time respec into a level-8 Gun Chemist");
+            Assertions.True(StarterQualificationPolicy.IsFirstQualifyingTransition(0, 1, true), "fresh Gun Chemist creation");
+            Assertions.True(!StarterQualificationPolicy.IsFirstQualifyingTransition(1, 2, true) &&
+                !StarterQualificationPolicy.IsFirstQualifyingTransition(3, 8, true), "a later qualifying level never grants");
+            Assertions.True(!StarterQualificationPolicy.IsFirstQualifyingTransition(0, 0, true), "no qualifying level");
+            // Gunslinger first, then Gun Chemist: the Alchemist level arrives with a qualifying level already held.
+            Assertions.True(!StarterQualificationPolicy.IsFirstQualifyingTransition(
+                StarterQualificationPolicy.QualifyingLevel(1, false, 0), StarterQualificationPolicy.QualifyingLevel(1, true, 1), true),
+                "Gunslinger then Gun Chemist grants nothing more");
+            // Gun Chemist first, then Gunslinger.
+            Assertions.True(!StarterQualificationPolicy.IsFirstQualifyingTransition(
+                StarterQualificationPolicy.QualifyingLevel(0, true, 3), StarterQualificationPolicy.QualifyingLevel(1, true, 3), true),
+                "Gun Chemist then Gunslinger grants nothing more");
+            Assertions.Equal(StartingFirearmGrantDisposition.Grant,
+                StartingFirearmGrantPolicy.Decide(true, true, true, false, 0).Disposition, "first transition, no receipt");
+            Assertions.Equal(StartingFirearmGrantDisposition.ReconcileReceipt,
+                StartingFirearmGrantPolicy.Decide(true, true, true, false, 1).Disposition,
+                "respec with the owner-bound starter still carried: reconcile the receipt");
+            Assertions.Equal(StartingFirearmGrantDisposition.None,
+                StartingFirearmGrantPolicy.Decide(true, true, true, true, 0).Disposition,
+                "an existing receipt with the original starter absent or transferred: nothing");
+            Assertions.Equal(StartingFirearmGrantDisposition.None,
+                StartingFirearmGrantPolicy.Decide(true, true, false, false, 0).Disposition, "not a first transition");
+            Assertions.Equal(StartingFirearmGrantDisposition.None,
+                StartingFirearmGrantPolicy.Decide(true, true, 0, 2, false, 0).Disposition,
+                "the level-based form keeps the Gunslinger first-level rule");
+            Assertions.Equal(StartingFirearmGrantDisposition.Grant,
+                StartingFirearmGrantPolicy.Decide(true, true, 0, 1, false, 0).Disposition, "Gunslinger 0 to 1 unchanged");
+        }
+
         internal static void StarterIsSharedOncePerCharacter()
         {
             Assertions.Equal(1, StarterQualificationPolicy.QualifyingLevel(0, true, 1), "first Gun Chemist level qualifies");

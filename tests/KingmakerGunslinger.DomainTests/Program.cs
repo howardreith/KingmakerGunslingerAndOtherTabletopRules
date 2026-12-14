@@ -2369,6 +2369,7 @@ namespace KingmakerGunslinger.DomainTests
             Case("gun-chemist.savant-discriminating-check", GunChemistResolutionTests.DiscriminatingCheckFromTheMission),
             Case("gun-chemist.clear-misfire-decisions", GunChemistClassFeatureTests.ClearMisfireDecisions),
             Case("gun-chemist.starter-shared-once", GunChemistClassFeatureTests.StarterIsSharedOncePerCharacter),
+            Case("gun-chemist.starter-first-qualifying-transition", GunChemistClassFeatureTests.FirstQualifyingTransitionsAndReceipts),
             Case("gun-chemist.repeat-fire-never-empty", GunChemistClassFeatureTests.RepeatFireIsNeverEmpty),
             Case("gun-chemist.live-ordnance-misfire", GunChemistClassFeatureTests.LiveOrdnanceMisfireAdjustments),
             Case("gun-chemist.exploding-bullet", GunChemistClassFeatureTests.ExplodingBulletAndStarredModifiers),

@@ -148,6 +148,7 @@ namespace KingmakerGunslinger.Actions
                 (BlueprintBootstrap.RepairTestMusketAbility != null && ReferenceEquals(blueprint, BlueprintBootstrap.RepairTestMusketAbility)) ||
                 (BlueprintBootstrap.OverhaulTestMusketAbility != null && ReferenceEquals(blueprint, BlueprintBootstrap.OverhaulTestMusketAbility)))
                 return true;
+            if (GunChemist.GunChemistRuntime.IsClearMisfire(blueprint)) return true;
             return gunslinger != null && (ReferenceEquals(blueprint, gunslinger.QuickClear.StandardAbility) ||
                 ReferenceEquals(blueprint, gunslinger.QuickClear.MoveAbility) ||
                 ReferenceEquals(blueprint, gunslinger.LightningReload.Ability) ||
@@ -419,7 +420,8 @@ namespace KingmakerGunslinger.Actions
                         return;
                     }
                 }
-                else if (ReferenceEquals(blueprint, gunslinger.QuickClear.StandardAbility) || ReferenceEquals(blueprint, gunslinger.QuickClear.MoveAbility))
+                else if (ReferenceEquals(blueprint, gunslinger.QuickClear.StandardAbility) || ReferenceEquals(blueprint, gunslinger.QuickClear.MoveAbility) ||
+                    GunChemist.GunChemistRuntime.IsClearMisfire(blueprint))
                     item = DualPistolActionBinding.ActionTarget(__1.Caster, c => c.Firearm.Repository.State.Condition == FirearmCondition.Broken);
                 else if (ReferenceEquals(blueprint, gunslinger.LightningReload.Ability))
                     item = DualPistolActionBinding.ActionTarget(__1.Caster, c => c.Firearm.Repository.State.IsEmpty &&

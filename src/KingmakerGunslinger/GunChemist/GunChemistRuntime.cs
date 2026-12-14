@@ -55,6 +55,12 @@ namespace KingmakerGunslinger.GunChemist
         // ---- Character queries ----
 
         /// <summary>The permanent Gun Chemist class grant (Alchemical Ordnance), independent of uses left.</summary>
+        internal static bool IsClearMisfire(Kingmaker.UnitLogic.Abilities.Blueprints.BlueprintAbility ability)
+        {
+            GunChemistBlueprintSet set = _set;
+            return ability != null && set != null && ReferenceEquals(ability, set.ClearMisfire);
+        }
+
         internal static bool IsGunChemist(UnitDescriptor unit)
         {
             GunChemistBlueprintSet set = _set;
@@ -185,6 +191,15 @@ namespace KingmakerGunslinger.GunChemist
         private static readonly object Gate = new object();
         private static readonly ConditionalWeakTable<RuleAttackWithWeapon, ShotSnapshot> Shots =
             new ConditionalWeakTable<RuleAttackWithWeapon, ShotSnapshot>();
+        /// <summary>
+        /// Live-infusion provenance per weapon attack: which committed infusion a discharge's attacks carry. It is kept
+        /// apart from <see cref="Shots"/> (the one direct delivery a resolved hit makes), so a scatter base attack or an
+        /// explosion correlation can name its infusion without ever receiving a direct packet.
+        /// </summary>
+        private static readonly ConditionalWeakTable<RuleAttackWithWeapon, OrdnanceInfusionRecord> Provenance =
+            new ConditionalWeakTable<RuleAttackWithWeapon, OrdnanceInfusionRecord>();
+        private static long _transferredContributions;
+        internal static long TransferredContributions { get { return System.Threading.Interlocked.Read(ref _transferredContributions); } }
         private static readonly ConditionalWeakTable<ItemEntity, object> InvalidReported =
             new ConditionalWeakTable<ItemEntity, object>();
 
@@ -245,6 +260,7 @@ namespace KingmakerGunslinger.GunChemist
                 Shots.Remove(attack);
                 Shots.Add(attack, new ShotSnapshot { Record = record, Wielder = attackRoll.Initiator, ItemName = weapon.Name });
             }
+            MarkLiveProvenance(attack, record);
             Log("discharge.live", "unit=" + attackRoll.Initiator.CharacterName + ";item=" + weapon.Blueprint.name + ";" + record);
             return record;
         }
@@ -276,7 +292,7 @@ namespace KingmakerGunslinger.GunChemist
         internal static void AddTransferredExplosionContribution(RuleAttackRoll attackRoll, UnitEntityData wielder,
             DamageBundle bundle)
         {
-            OrdnanceInfusionRecord live = LiveRecordOf(attackRoll == null ? null : attackRoll.RuleAttackWithWeapon);
+            OrdnanceInfusionRecord live = LiveProvenanceOf(attackRoll == null ? null : attackRoll.RuleAttackWithWeapon);
             if (bundle == null || !OrdnanceMisfirePolicy.AddsExplosionContribution(live != null,
                     IsGunChemist(wielder == null ? null : wielder.Descriptor), true)) return;
             int rolled = 0;
@@ -284,6 +300,7 @@ namespace KingmakerGunslinger.GunChemist
             int total = rolled + live.DamageBonus;
             if (total <= 0) return;
             bundle.Add(new EnergyDamage(new DiceFormula(live.Dice, DiceType.D6), DamageEnergyType.Fire) { PreRolledValue = total });
+            System.Threading.Interlocked.Increment(ref _transferredContributions);
             Log("explosion.transferred-ordnance", "wielder=" + Name(wielder) + ";dice=" + live.Dice + "d6+" + live.DamageBonus +
                 ";total=" + total);
         }
@@ -299,14 +316,26 @@ namespace KingmakerGunslinger.GunChemist
                 Shots.Remove(attack);
                 Shots.Add(attack, new ShotSnapshot { Record = record, Wielder = wielder, ItemName = itemName });
             }
+            MarkLiveProvenance(attack, record);
         }
 
-        /// <summary>The live record a shot carries, if any (for the explosion contribution of a transferred misfire).</summary>
-        internal static OrdnanceInfusionRecord LiveRecordOf(RuleAttackWithWeapon attack)
+        /// <summary>Records that this weapon attack belongs to a discharge carrying the committed infusion (no delivery).</summary>
+        internal static void MarkLiveProvenance(RuleAttackWithWeapon attack, OrdnanceInfusionRecord record)
+        {
+            if (attack == null || record == null) return;
+            lock (Gate)
+            {
+                Provenance.Remove(attack);
+                Provenance.Add(attack, record);
+            }
+        }
+
+        /// <summary>The committed infusion a weapon attack's discharge carried, if any (survives the direct delivery).</summary>
+        internal static OrdnanceInfusionRecord LiveProvenanceOf(RuleAttackWithWeapon attack)
         {
             if (attack == null) return null;
-            ShotSnapshot shot;
-            lock (Gate) return Shots.TryGetValue(attack, out shot) ? shot.Record : null;
+            OrdnanceInfusionRecord record;
+            lock (Gate) return Provenance.TryGetValue(attack, out record) ? record : null;
         }
 
         /// <summary>
