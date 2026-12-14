@@ -148,7 +148,7 @@ namespace KmgLoaderCompatHarness
         private static JObject LoadHand(UnitEntityData chemist, ActivatableAbility next, ActivatableAbility selector, bool offHand,
             bool infused)
         {
-            Kingmaker.Items.Slots.HandsEquipmentSet hands = chemist.Body.HandsEquipmentSets[chemist.Body.CurrentHandEquipmentSetIndex];
+            Kingmaker.Items.HandsEquipmentSet hands = chemist.Body.HandsEquipmentSets[chemist.Body.CurrentHandEquipmentSetIndex];
             Kingmaker.Items.Slots.HandSlot other = offHand ? hands.PrimaryHand : hands.SecondaryHand;
             ItemEntityWeapon away = other.MaybeWeapon;
             if (away != null) other.RemoveItem(false);
