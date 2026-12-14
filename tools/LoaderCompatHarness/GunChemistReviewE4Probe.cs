@@ -395,6 +395,15 @@ namespace KmgLoaderCompatHarness
                     new[] { typeof(UnitEntityData), typeof(UnitEntityData), typeof(int[]) }, null)
                     .Invoke(null, new object[] { slinger, foeA, new[] { 1, 1 } }), foeA, foeB);
 
+            // Review F14: a caught execution error is a failure, and every case (controls included) must show it discharged.
+            foreach (string route in new[] { "deadShot", "scatter", "dragonsBreath", "uninfusedControl", "nonExplosiveControl" })
+            {
+                JObject row = (JObject)explosions[route];
+                Expect(row["error"] == null || row["error"].Type == JTokenType.Null,
+                    route + ": the firing operation failed: " + row["error"]);
+                Expect((int)row["itemBefore"]["loadedRounds"] == 1 && (int)row["itemAfter"]["loadedRounds"] == 0,
+                    route + ": the shot did not discharge its round");
+            }
             foreach (string route in new[] { "deadShot", "scatter", "dragonsBreath" })
             {
                 JObject row = (JObject)explosions[route];
@@ -402,10 +411,16 @@ namespace KmgLoaderCompatHarness
                     route + ": the transferred contribution was not added exactly once per affected creature");
                 Expect((int)row["damageTaken"] > 0, route + ": the explosion dealt no damage");
             }
-            Expect((long)explosions["uninfusedControl"]["contributions"] == 0, "an uninfused explosion added a contribution");
-            Expect((long)explosions["nonExplosiveControl"]["contributions"] == 0 &&
-                (long)explosions["nonExplosiveControl"]["explosionTargets"] == 0,
-                "an infused non-explosive misfire exploded or added a contribution");
+            JObject uninfused = (JObject)explosions["uninfusedControl"];
+            Expect((string)uninfused["itemAfter"]["condition"] == "Wrecked" && (long)uninfused["explosionTargets"] > 0 &&
+                (long)uninfused["contributions"] == 0,
+                "the uninfused control did not explode (empty and Wrecked, with targets) without a contribution");
+            JObject nonExplosive = (JObject)explosions["nonExplosiveControl"];
+            Expect((string)nonExplosive["itemBefore"]["layerStatus"] == "Present" &&
+                (string)nonExplosive["itemAfter"]["layerStatus"] == "Absent" &&
+                (string)nonExplosive["itemAfter"]["condition"] == "Broken" &&
+                (long)nonExplosive["explosionTargets"] == 0 && (long)nonExplosive["contributions"] == 0,
+                "the infused non-explosive control did not discharge to Broken, consume its infusion and stay without explosion");
         }
 
         /// <summary>The chemist infuses a fresh firearm's load, sets its condition, and hands it to the wielder.</summary>

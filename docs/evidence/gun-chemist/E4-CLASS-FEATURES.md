@@ -46,7 +46,7 @@ These are covered by domain tests and scheduled with GC01/GC06/GC07.
 |---|---|---|---|---|
 | 20261214T032052Z (`gun-chemist-class-features`) | e4-c2 `bccd36730` | `0af8b3a7ddba96689e383fea54a589051491ce1e1d1aa672de1e4452c867204a` | **PASS** | F10: the exact `Execute(UnitDescriptor)` overload. Clear Misfire refused a Normal pistol and cleared the infused Broken one for 1 use. Exploding Bullet: the direct hit and every adjacent creature took damage, nothing beyond 5 feet (damage taken 34, 25, 28, 0). The DLL is `f6261bc6…`. |
 | 20261214T032232Z (`gun-chemist-review-e4`) | e4-c2 | as above | FAIL (observer) | Starter, Clear Misfire orders, Dead Shot and Dragon's Breath passed. The scatter volley did not misfire on every roll: the forced roll is verified against the native d20, which must be seeded per attack. |
-| 20261214T035137Z (`gun-chemist-review-e4`) | e4-c3 `c92d0ee40` (observer) | `6dffea9a…` | **PASS** | Below. The DLL is `11bc1579…`. |
+| 20261214T035137Z (`gun-chemist-review-e4`) | e4-c3 `c92d0ee40` (observer) | `6dffea9a00eccdfc297a74be8a8f8efe714fdb0509f2d4323f1b51e14d40cd8e` | **PASS** | Below. The DLL is `11bc1579…`. |
 
 Observations (e4-c3):
 
@@ -67,6 +67,21 @@ Observations (e4-c3):
   | Dragon's Breath | 8 of 8 |
   | Uninfused explosion (control) | 0 of 4 |
   | Infused Normal-to-Broken misfire (control) | 0, and no explosion |
+
+**Review F14 re-evaluation of the retained e4-c3 rows** (no rerun). The original observer checked only the controls'
+zero counters; a caught firing error was stored without failing. The revised assertions were applied to the immutable
+`harness-result.json` of session 20261214T035137Z:
+
+| Row | Error | Rounds | Condition | Infusion | Explosion targets | Contributions |
+|---|---|---|---|---|---|---|
+| Dead Shot | none | 1 → 0 | Broken → Wrecked | Present → Absent | 4 | 4 |
+| Scatter Shot | none | 1 → 0 | Broken → Wrecked | Present → Absent | 12 | 12 |
+| Dragon's Breath | none | 1 → 0 | Broken → Wrecked | Present → Absent | 8 | 8 |
+| Uninfused control | none | 1 → 0 | Broken → Wrecked | none | 4 | 0 |
+| Infused non-explosive control | none | 1 → 0 | Normal → Broken | Present → Absent (consumed) | 0 | 0 |
+
+The original verdict was PASS, and the re-evaluated verdict is also **PASS**: both controls demonstrably discharged.
+The observer now enforces these checks for future runs.
 
 Still pending acceptance: actual native creation and respec lifecycle (the observer calls the transaction directly), and
 a native swarm creature.
