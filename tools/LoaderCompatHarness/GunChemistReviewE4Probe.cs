@@ -297,7 +297,7 @@ namespace KmgLoaderCompatHarness
                 ["replacement"] = FullState(identical)["condition"], ["original"] = FullState(primary)["condition"],
                 ["secondary"] = FullState(secondary)["condition"], ["usesSpent"] = uses - Uses(chemist)
             };
-            Expect((int)clear["identicalReplacement"]["usesSpent"] == 0 &&
+            Expect(!(bool)clear["identicalReplacement"]["acted"] && (int)clear["identicalReplacement"]["usesSpent"] == 0 &&
                 (string)clear["identicalReplacement"]["replacement"] == "Broken" &&
                 (string)clear["identicalReplacement"]["original"] == "Broken" &&
                 (string)clear["identicalReplacement"]["secondary"] == "Broken",
@@ -322,14 +322,38 @@ namespace KmgLoaderCompatHarness
                     .Invoke(null, new object[] { slinger, foeA, new[] { 1, 1 } }), foeA, foeB);
             yield return GameSeconds(6.5);
 
-            // Scatter Shot: an infused blunderbuss, Broken, every roll misfires.
+            // Scatter Shot: an infused blunderbuss, Broken, every roll misfires. The forced-roll count comes from the same
+            // resolved native target plan the runtime uses, and both witnesses must be in it (review F11).
             ItemEntityWeapon scatterGun = InfusedHandOver(chemist, slinger, "Blunderbuss", resource);
+            Type scatterRuntime = Product("KingmakerGunslinger.Scatter.ScatterShotRuntime");
+            object resolver = scatterRuntime.GetField("Targets", Any).GetValue(null);
+            var native = ((System.Collections.IEnumerable)resolver.GetType().GetMethods(Any).Single(method =>
+                    method.Name == "Resolve" && method.GetParameters().Length == 2 &&
+                    method.GetParameters()[1].ParameterType == typeof(UnitEntityData))
+                .Invoke(resolver, new object[] { slinger, foeA })).Cast<UnitEntityData>().Where(unit => unit != null).ToArray();
+            // The exact plan the runtime builds from those targets (same candidate construction, same plan service).
+            Type candidateType = Product("KingmakerGunslinger.Scatter.ScatterTargetCandidate");
+            Type geometryType = Product("KingmakerGunslinger.Scatter.ScatterGeometryDisposition");
+            var candidates = (System.Collections.IList)Activator.CreateInstance(typeof(List<>).MakeGenericType(candidateType));
+            foreach (UnitEntityData unit in native)
+                candidates.Add(candidateType.GetConstructors(Any).Single().Invoke(new object[] { unit, unit.UniqueId,
+                    string.IsNullOrWhiteSpace(unit.CharacterName) ? unit.ToString() : unit.CharacterName,
+                    unit.DistanceTo(slinger.Position), Enum.Parse(geometryType, "Inside") }));
+            object plans = scatterRuntime.GetField("Plans", Any).GetValue(null);
+            object plan = plans.GetType().GetMethod("Build", Any).Invoke(plans, new object[] { slinger, candidates });
+            var planned = ((System.Collections.IEnumerable)Member(plan, "Targets")).Cast<object>()
+                .Select(candidate => (UnitEntityData)Member(candidate, "Unit")).ToArray();
+            explosions["scatterNativeTargets"] = native.Length;
+            explosions["scatterPlan"] = new JArray(planned.Select(unit => unit.UniqueId + ":" + unit.CharacterName));
+            Expect(planned.Contains(foeA) && planned.Contains(foeB), "the scatter plan does not include both witnesses");
+            int[] misfires = Enumerable.Repeat(1, planned.Length).ToArray();
             explosions["scatter"] = Explode(slinger, scatterGun, () =>
-                Product("KingmakerGunslinger.Scatter.ScatterShotRuntime").GetMethods(Any).Single(method => method.Name == "Execute" &&
+                scatterRuntime.GetMethods(Any).Single(method => method.Name == "Execute" &&
                     method.GetParameters()[1].ParameterType == typeof(UnitEntityData))
                     .Invoke(null, new object[] { slinger, foeA,
                         (Action<Kingmaker.RuleSystem.Rules.RuleAttackWithWeapon>)(attack => Kingmaker.RuleSystem.Rulebook.Trigger(attack)),
-                        new[] { 1, 1, 1, 1, 1, 1 } }), foeA, foeB);
+                        misfires }), foeA, foeB);
+            explosions["scatter"]["forcedRolls"] = misfires.Length;
             yield return GameSeconds(6.5);
 
             // Dragon's Breath: an infused Dragon's Breath load, Broken, raw 1 misfires.
