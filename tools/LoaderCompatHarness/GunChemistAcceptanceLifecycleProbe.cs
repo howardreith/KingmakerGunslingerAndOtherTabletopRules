@@ -115,6 +115,8 @@ namespace KmgLoaderCompatHarness
                 ["spells"] = new JArray(state.SpellSelections.Where(data => data.CanSelectAnything(controller.Preview))
                     .Select(data => data.Spellbook.name))
             };
+            if (state.CanSelectRaceStat) controller.SelectRaceStat(StatType.Intelligence);
+            if (state.CanSelectAlignment) controller.SelectAlignment(Kingmaker.Enums.Alignment.TrueNeutral);
             var order = new[] { StatType.Dexterity, StatType.Intelligence, StatType.Constitution, StatType.Wisdom, StatType.Strength, StatType.Charisma };
             for (int guard = 0; guard < 200 && !state.StatsDistribution.IsComplete(); guard++)
                 if (!order.Any(stat => controller.AddStatPoint(stat))) break;
@@ -148,6 +150,16 @@ namespace KmgLoaderCompatHarness
                 }
             }
             evidence["completeAfterNativeFill"] = state.IsComplete();
+            evidence["openAfter"] = new JObject
+            {
+                ["stats"] = !state.StatsDistribution.IsComplete(), ["alignment"] = state.CanSelectAlignment, ["raceStat"] = state.CanSelectRaceStat,
+                ["attributePoints"] = state.AttributePoints, ["skills"] = !state.IsSkillPointsComplete(),
+                ["selections"] = new JArray(state.Selections.Where(s => !s.Selected && s.CanSelectAnything(state, controller.Preview))
+                    .Select(s => (s.Selection as BlueprintScriptableObject)?.name)),
+                ["spells"] = new JArray(state.SpellSelections.Where(data => data.CanSelectAnything(controller.Preview))
+                    .Select(data => data.Spellbook.name + ":" + string.Join(",", (data.LevelCount ?? new SpellSelectionData.SpellSelectionState[0])
+                        .Select(slots => slots == null || slots.SpellSelections == null ? "-" : slots.SpellSelections.Count(spell => spell == null) + "/" + slots.SpellSelections.Length).ToArray())))
+            };
             return true;
         }
 

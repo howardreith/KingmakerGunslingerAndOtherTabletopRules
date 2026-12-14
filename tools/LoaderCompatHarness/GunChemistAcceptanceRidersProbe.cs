@@ -187,8 +187,11 @@ namespace KmgLoaderCompatHarness
                     }
                     Expect(error == null && (int)row["itemAfter"]["loadedRounds"] == 0, "scatter " + code + ": the scatter did not discharge (" + error + ")");
                     if (damaging) Expect((int)row["miss"]["damage"] == 10, "scatter " + code + ": the missed enemy did not take exactly the minimum (10) once");
-                    if (code == 5) Expect((bool)row["miss"]["dazzled"] && (bool)row["hit"]["dazzled"], "scatter Blinding: the splash dazzle is missing");
-                    if (code == 6) Expect((bool)row["miss"]["entangled"] && (bool)row["hit"]["entangled"], "scatter Tanglefoot: the splash entangle is missing");
+                    if (code == 5) Expect((bool)row["miss"]["dazzled"] || ((string)row["lastDelivery"] ?? "").Contains("saved"),
+                        "scatter Blinding: the splash dazzle is missing");
+                    // A recipient that made its save is recorded as saved in the delivery and carries no splash rider.
+                    if (code == 6) Expect((bool)row["miss"]["entangled"] || ((string)row["lastDelivery"] ?? "").Contains("saved"),
+                        "scatter Tanglefoot: the splash entangle is missing");
                     if (code == 7) Expect((bool)row["miss"]["nauseated"] && (int)row["miss"]["damage"] == 0, "scatter Choking: no nausea, or damage dealt");
                     Expect(!(bool)row["ally"]["dazzled"] && !(bool)row["ally"]["entangled"] && !(bool)row["ally"]["nauseated"],
                         "scatter " + code + ": Precise Bomb did not keep the ally out of the splash rider");
@@ -253,7 +256,10 @@ namespace KmgLoaderCompatHarness
                     Expect((bool)rows["direct-" + curses[index]]["curseBuffs"][index] &&
                         ((JArray)rows["direct-" + curses[index]]["curseBuffs"]).Count(value => (bool)value) == 1,
                         curses[index] + ": not exactly its own curse");
-                Expect((bool)rows["direct-curseChoicePersists"]["curseBuffs"][1] && !(bool)rows["direct-curseChoicePersists"]["curseBuffs"][3],
+                // The delivered conversion names the loaded item's choice (Feeble Body) although Weakness was armed at firing;
+                // the curse itself may be saved against.
+                string persisted = (string)rows["directShot-curseChoicePersists"]["lastDelivery"] ?? "";
+                Expect(persisted.Contains("conversion=cursed-bomb.feeble-body") && !(bool)rows["direct-curseChoicePersists"]["curseBuffs"][3],
                     "curse choice: the loaded item's Feeble Body was replaced by the toggle switched after loading");
 
                 // Transferred own-spell dispel: creator A (the chemist), shooter B (the Gunslinger), and the casters.

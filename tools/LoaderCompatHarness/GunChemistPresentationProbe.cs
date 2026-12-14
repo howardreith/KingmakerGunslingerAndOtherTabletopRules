@@ -1,0 +1,389 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using Kingmaker;
+using Kingmaker.Assets.UI.LevelUp;
+using Kingmaker.Blueprints;
+using Kingmaker.Blueprints.Classes;
+using Kingmaker.Blueprints.Classes.Selection;
+using Kingmaker.Blueprints.Items;
+using Kingmaker.EntitySystem.Entities;
+using Kingmaker.Items;
+using Kingmaker.PubSubSystem;
+using Kingmaker.UI.ActionBar;
+using Kingmaker.UI.LevelUp;
+using Kingmaker.UI.LevelUp.Phase;
+using Kingmaker.UI.Tooltip;
+using Kingmaker.UnitLogic;
+using Kingmaker.UnitLogic.Abilities;
+using Kingmaker.UnitLogic.Abilities.Blueprints;
+using Kingmaker.UnitLogic.ActivatableAbilities;
+using Kingmaker.UnitLogic.Class.LevelUp;
+using Newtonsoft.Json.Linq;
+using UnityEngine;
+using UnityEngine.UI;
+using InventoryWindowGc = Kingmaker.UI.ServiceWindow.Inventory;
+using InventorySlotGc = Kingmaker.UI.ServiceWindow.ItemSlot;
+
+namespace KmgLoaderCompatHarness
+{
+    /// <summary>
+    /// Gun Chemist acceptance GC12, the real game surfaces (native screenshots for owner review; the structured rows record
+    /// what each surface drew). The native level-up screen's class phase with the Alchemist's archetype list, the Gun
+    /// Chemist row (does it draw any picture?), its description panel and its tooltip; the level-2 discovery selection with
+    /// the converted discoveries; a level-8 Gun Chemist party companion selected: the activatable palette with Infuse Next
+    /// Reload and Infuse Full Attack off and on, a toggle tooltip, the palette with no uses left, the abilities palette (the
+    /// two recipes, Clear Misfire, the Dragon's Breath action) and a recipe tooltip; the inventory with both cartridge stacks
+    /// and an infused loaded pistol, each with its tooltip; a refused second infused shot's warning; and the Dragon's
+    /// Breath action selected for targeting. Nothing is saved.
+    /// </summary>
+    internal sealed partial class DeedLifecycleProbe
+    {
+        private IEnumerable<object> CaptureGc(JArray photos, string name)
+        {
+            if (string.IsNullOrEmpty(evidenceDirectory)) { photos.Add("NO-EVIDENCE-DIRECTORY:" + name); yield break; }
+            string path = Path.Combine(evidenceDirectory, "gun-chemist-ui-" + name + ".png");
+            if (File.Exists(path)) File.Delete(path);
+            ScreenCapture.CaptureScreenshot(path);
+            float until = Time.realtimeSinceStartup + 10f;
+            while ((!File.Exists(path) || new FileInfo(path).Length == 0) && Time.realtimeSinceStartup < until) yield return null;
+            photos.Add(File.Exists(path) && new FileInfo(path).Length > 0 ? Path.GetFileName(path) : "MISSING:" + Path.GetFileName(path));
+        }
+
+        private static List<string> VisibleTexts()
+        {
+            var texts = new List<string>();
+            foreach (Component c in UnityEngine.Object.FindObjectsOfType<Component>())
+            {
+                if (c == null || !(c.GetType().Name == "TextMeshProUGUI" || c.GetType().Name == "Text")) continue;
+                if (!c.gameObject.activeInHierarchy) continue;
+                var property = c.GetType().GetProperty("text");
+                string value = property == null ? null : property.GetValue(c, null) as string;
+                if (!string.IsNullOrEmpty(value)) texts.Add(value);
+            }
+            return texts;
+        }
+
+        private IEnumerator<object> GunChemistPresentation()
+        {
+            var rows = new JObject();
+            Record["presentation"] = rows;
+            var photos = new JArray();
+            rows["screenshots"] = photos;
+            foreach (object w in Round2Step("archetype", rows, () => PresentationArchetype(rows, photos))) yield return w;
+            foreach (object w in Round2Step("discoveries", rows, () => PresentationDiscoveries(rows, photos))) yield return w;
+            foreach (object w in Round2Step("actionBar", rows, () => PresentationActionBar(rows, photos))) yield return w;
+        }
+
+        /// <summary>The class phase of the native level-up screen with the Alchemist chosen as a new class.</summary>
+        private IEnumerable<object> PresentationArchetype(JObject rows, JArray photos)
+        {
+            var game = Game.Instance;
+            var screen = game.UI.CharacterBuildController;
+            var record = new JObject();
+            rows["archetype"] = record;
+            if (screen == null || screen.IsShow || screen.LevelUpController != null) { record["refused"] = "the build screen is unavailable"; yield break; }
+            game.IsPaused = true;
+            var alchemist = ResourcesLibrary.TryGetBlueprint<BlueprintCharacterClass>(AlchemistClassGuid);
+            var archetype = ResourcesLibrary.TryGetBlueprint<BlueprintArchetype>(GunChemistArchetypeGuid);
+            var fighter = ResourcesLibrary.TryGetBlueprint<BlueprintCharacterClass>(IconFighterClass);
+            UnitEntityData unit = SpawnFriendly("ArchetypeView", Near(2f, 0f));
+            Level(unit, fighter, null, 1);
+            typeof(UnitProgressionData).GetProperty("Experience").SetValue(unit.Descriptor.Progression, game.BlueprintRoot.Progression.XPTable.GetBonus(2), null);
+            var oldUnit = screen.Unit;
+            var oldController = game.UI.LevelUpController;
+            LevelUpController controller = null;
+            TooltipTrigger tooltip = null;
+            try
+            {
+                screen.HandleLevelUpStart(unit.Descriptor, null, () => { });
+                controller = screen.LevelUpController;
+                if (controller == null || !screen.IsShow) { record["refused"] = "the native level-up screen did not open"; yield break; }
+                foreach (object w in Frames(20)) yield return w;
+                screen.SetClass(alchemist);
+                foreach (object w in Frames(30)) yield return w;
+                var items = UnityEngine.Object.FindObjectsOfType<CharBuildSelectorItem>().Where(item => item != null && item.gameObject.activeInHierarchy).ToList();
+                record["archetypeRows"] = new JArray(items.Where(item => item.Archetype != null).Select(item => item.Archetype.name));
+                CharBuildSelectorItem row = items.FirstOrDefault(item => item.Archetype == archetype);
+                record["gunChemistRow"] = row != null;
+                record["archetypeBlueprintIcon"] = archetype.Icon != null;
+                foreach (object w in CaptureGc(photos, "archetype-list")) yield return w;
+                if (row == null) yield break;
+                var image = (Image)Member(row, "m_ItemIcon");
+                record["rowDrawsPicture"] = image != null && image.isActiveAndEnabled && image.sprite != null;
+                record["rowImages"] = new JArray(row.GetComponentsInChildren<Image>(false).Where(value => value.sprite != null).Select(value => value.sprite.name));
+                if (!row.Toggle.isOn) row.Toggle.isOn = true;
+                screen.SetArchetype(archetype);
+                foreach (object w in Frames(30)) yield return w;
+                record["descriptionTexts"] = new JArray(VisibleTexts().Where(text => text.IndexOf("Gun Chemist", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                    text.IndexOf("ordnance", StringComparison.OrdinalIgnoreCase) >= 0).Distinct().Take(10));
+                foreach (object w in CaptureGc(photos, "archetype-description")) yield return w;
+                try { tooltip = (TooltipTrigger)Member(row, "m_TooltipTrigger"); } catch (MissingMemberException) { tooltip = null; }
+                if (tooltip != null)
+                {
+                    tooltip.ShowTooltipManual(true);
+                    foreach (object w in Frames(25)) yield return w;
+                    foreach (object w in CaptureGc(photos, "archetype-tooltip")) yield return w;
+                    tooltip.ShowTooltipManual(false);
+                    tooltip = null;
+                }
+            }
+            finally
+            {
+                if (tooltip != null) tooltip.ShowTooltipManual(false);
+                if (screen.IsShow && ReferenceEquals(screen.LevelUpController, controller)) screen.Show(false);
+                if (controller != null) controller.Cancel();
+                game.UI.LevelUpController = oldController;
+                screen.Unit = oldUnit;
+            }
+            RemoveWitness(unit);
+        }
+
+        /// <summary>The level-2 discovery selection of a Gun Chemist on the native screen (Show All).</summary>
+        private IEnumerable<object> PresentationDiscoveries(JObject rows, JArray photos)
+        {
+            var game = Game.Instance;
+            var screen = game.UI.CharacterBuildController;
+            var record = new JObject();
+            rows["discoveries"] = record;
+            if (screen == null || screen.IsShow || screen.LevelUpController != null) { record["refused"] = "the build screen is unavailable"; yield break; }
+            game.IsPaused = true;
+            var alchemist = ResourcesLibrary.TryGetBlueprint<BlueprintCharacterClass>(AlchemistClassGuid);
+            var archetype = ResourcesLibrary.TryGetBlueprint<BlueprintArchetype>(GunChemistArchetypeGuid);
+            UnitEntityData unit = SpawnFriendly("DiscoveryView", Near(2f, 1.5f));
+            unit.Descriptor.Stats.Intelligence.BaseValue = 18;
+            Level(unit, alchemist, archetype, 1);
+            typeof(UnitProgressionData).GetProperty("Experience").SetValue(unit.Descriptor.Progression, game.BlueprintRoot.Progression.XPTable.GetBonus(2), null);
+            var oldUnit = screen.Unit;
+            var oldController = game.UI.LevelUpController;
+            LevelUpController controller = null;
+            try
+            {
+                screen.HandleLevelUpStart(unit.Descriptor, null, () => { });
+                controller = screen.LevelUpController;
+                if (controller == null || !screen.IsShow) { record["refused"] = "the native level-up screen did not open"; yield break; }
+                foreach (object w in Frames(20)) yield return w;
+                screen.SetClass(alchemist);
+                foreach (object w in Frames(20)) yield return w;
+                for (int phase = 0; phase < 7 && screen.CurrentPhase != CharBPhase.Type.Abilities; phase++)
+                {
+                    var previous = screen.CurrentPhase;
+                    if (previous == CharBPhase.Type.Skills)
+                        foreach (var skill in Kingmaker.EntitySystem.Stats.StatTypeHelper.Skills)
+                        {
+                            int budget = controller.State.SkillPointsRemaining;
+                            while (budget > 0)
+                            {
+                                screen.SpendSkillPoint(skill, true);
+                                if (controller.State.SkillPointsRemaining >= budget) break;
+                                budget = controller.State.SkillPointsRemaining;
+                            }
+                        }
+                    typeof(CharacterBuildController).GetMethod("SetupButton", Any).Invoke(screen, null);
+                    screen.ToNextPhase();
+                    foreach (object w in Frames(18)) yield return w;
+                    if (screen.CurrentPhase == previous) break;
+                }
+                record["reachedAbilities"] = screen.CurrentPhase == CharBPhase.Type.Abilities;
+                if (screen.CurrentPhase != CharBPhase.Type.Abilities) yield break;
+                var phaseView = screen.Abilities;
+                var selector = (CharBFeatureSelector)Member(phaseView, "m_Selector");
+                var switcher = (CharBSelectionSwitchFeatures)Member(phaseView, "m_CollectionSwitcher");
+                var collections = (List<FeatureSelectionState>)Member(switcher, "m_ShowedFeatureCollections");
+                int index = collections.FindIndex(s => (s.Selection as BlueprintScriptableObject)?.AssetGuid == "cd86c437488386f438dcc9ae727ea2a6");
+                record["discoverySelectionOnScreen"] = index >= 0;
+                if (index < 0 || index >= switcher.Items.Count) yield break;
+                var item = switcher.Items[index];
+                if (!item.Toggle.isOn) item.Toggle.isOn = true;
+                switcher.OnChangeSelectedItem(item);
+                foreach (object w in Frames(24)) yield return w;
+                var filter = (CharBSelectorFilter)Member(selector, "Filter");
+                var showAll = filter == null ? null : (Toggle)Member(filter, "m_ShowAllButton");
+                if (showAll != null) { showAll.isOn = true; foreach (object w in Frames(18)) yield return w; }
+                var drawn = selector.SelectorLayerBody.SelectorItems.Where(r => r != null && r.gameObject.activeInHierarchy && r.Feature != null && r.Feature.Feature != null).ToList();
+                record["rows"] = new JArray(drawn.Select(r => new JObject
+                {
+                    ["name"] = r.Feature.Feature.Name, ["blueprint"] = r.Feature.Feature.name, ["selectable"] = r.Toggle.interactable,
+                    ["drawnSprite"] = ((Image)Member(r, "m_ItemIcon")) != null && ((Image)Member(r, "m_ItemIcon")).sprite != null ? ((Image)Member(r, "m_ItemIcon")).sprite.name : null
+                }));
+                foreach (object w in CaptureGc(photos, "discoveries")) yield return w;
+                var converted = drawn.FirstOrDefault(r => r.Feature.Feature.name.StartsWith("KMG_GunChemist_", StringComparison.Ordinal));
+                if (converted != null)
+                {
+                    RevealIconRow(converted.transform);
+                    if (!converted.Toggle.isOn) converted.Toggle.isOn = true;
+                    foreach (object w in Frames(24)) yield return w;
+                    foreach (object w in CaptureGc(photos, "discovery-description")) yield return w;
+                }
+            }
+            finally
+            {
+                if (screen.IsShow && ReferenceEquals(screen.LevelUpController, controller)) screen.Show(false);
+                if (controller != null) controller.Cancel();
+                game.UI.LevelUpController = oldController;
+                screen.Unit = oldUnit;
+            }
+            RemoveWitness(unit);
+        }
+
+        /// <summary>A level-8 Gun Chemist party companion selected: palettes, tooltips, inventory, a warning and targeting.</summary>
+        private IEnumerable<object> PresentationActionBar(JObject rows, JArray photos)
+        {
+            var game = Game.Instance;
+            var record = new JObject();
+            rows["actionBar"] = record;
+            var alchemist = ResourcesLibrary.TryGetBlueprint<BlueprintCharacterClass>(AlchemistClassGuid);
+            var archetype = ResourcesLibrary.TryGetBlueprint<BlueprintArchetype>(GunChemistArchetypeGuid);
+            object set = ProductStatic(GunChemistRuntimeType, "Blueprints");
+            object cartridges = Cartridges();
+            var resource = (BlueprintAbilityResource)Member(set, "Resource");
+            game.IsPaused = true;
+            UnitEntityData chemist = StarterCompanion(Near(2f, 3f));
+            chemist.Descriptor.Stats.Intelligence.BaseValue = 18;
+            Level(chemist, alchemist, archetype, 8);
+            chemist.IsBrainActive = false;
+            observer.Units.Add(chemist);
+            var pistol = new ItemEntityWeapon(Firearm("Pistol"));
+            chemist.Body.HandsEquipmentSets[0].PrimaryHand.InsertItem(pistol);
+            chemist.Body.CurrentHandEquipmentSetIndex = 0;
+            chemist.View.HandsEquipment.UpdateAll();
+            var ammo = new AmmunitionScope();
+            ammo.Exactly(20, 20, 10);
+            ItemsCollection inventory = game.Player.Inventory;
+            inventory.Add((BlueprintItem)Member(cartridges, "Flare"), 20);
+            inventory.Add((BlueprintItem)Member(cartridges, "DragonsBreath"), 20);
+            chemist.Descriptor.Resources.Restore(resource);
+            var bar = ActionBarManager.Instance;
+            TooltipTrigger tooltip = null;
+            try
+            {
+                SelectAsPlayer(chemist);
+                foreach (object w in Frames(30)) yield return w;
+                record["selected"] = Kingmaker.UI.Selection.SelectionManager.Instance.GetSingleSelectedUnit() == chemist;
+                var activatable = bar == null ? null : bar.Group.GroupElements.SingleOrDefault(value => value.SlotType == ActionBarSlotType.ActivatableAbility);
+                var spells = bar == null ? null : bar.Group.GroupElements.FirstOrDefault(value => value.SlotType == ActionBarSlotType.Spell);
+                record["activatableGroup"] = activatable != null;
+                record["abilityGroup"] = spells != null;
+                ActivatableAbility next = Toggle(chemist), full = FullAttackArm(chemist);
+                if (activatable != null)
+                {
+                    if (!activatable.ToggleState) activatable.OnClick();
+                    foreach (object w in Frames(20)) yield return w;
+                    var slots = activatable.GetComponentsInChildren<ActionBarGroupSlot>(false);
+                    record["paletteSlots"] = new JArray(slots.Select(s => SlotFact(s) is BlueprintScriptableObject ? ((BlueprintScriptableObject)SlotFact(s)).name : null).Where(n => n != null));
+                    foreach (object w in CaptureGc(photos, "palette-off")) yield return w;
+                    next.IsOn = true;
+                    foreach (object w in Frames(15)) yield return w;
+                    foreach (object w in CaptureGc(photos, "palette-infuse-next-reload-on")) yield return w;
+                    if (full != null)
+                    {
+                        full.IsOn = true;
+                        foreach (object w in Frames(15)) yield return w;
+                        record["exclusiveOnScreen"] = full.IsOn && !next.IsOn;
+                        foreach (object w in CaptureGc(photos, "palette-infuse-full-attack-on")) yield return w;
+                        full.IsOn = false;
+                    }
+                    var nextSlot = slots.FirstOrDefault(s => SlotFact(s) == (object)next.Blueprint);
+                    if (nextSlot != null)
+                    {
+                        try { tooltip = (TooltipTrigger)Member(nextSlot, "Tooltip"); } catch (MissingMemberException) { tooltip = null; }
+                        if (tooltip != null)
+                        {
+                            tooltip.ShowTooltipManual(true);
+                            foreach (object w in Frames(25)) yield return w;
+                            record["infuseTooltipTexts"] = new JArray(VisibleTexts().Where(t => t.IndexOf("Infuse", StringComparison.OrdinalIgnoreCase) >= 0).Distinct().Take(6));
+                            foreach (object w in CaptureGc(photos, "infuse-next-reload-tooltip")) yield return w;
+                            tooltip.OnPointerExit(null);
+                            tooltip = null;
+                        }
+                    }
+                    next.IsOn = false;
+                    chemist.Descriptor.Resources.Spend(resource, chemist.Descriptor.Resources.GetResourceAmount(resource));
+                    next.IsOn = true;
+                    record["infuseSwitchesOnWithNoUses"] = next.IsOn;
+                    next.IsOn = false;
+                    foreach (object w in Frames(15)) yield return w;
+                    foreach (object w in CaptureGc(photos, "palette-no-uses")) yield return w;
+                    chemist.Descriptor.Resources.Restore(resource);
+                    if (activatable.ToggleState) activatable.OnClick();
+                }
+                if (spells != null)
+                {
+                    if (!spells.ToggleState) spells.OnClick();
+                    foreach (object w in Frames(20)) yield return w;
+                    var slots = spells.GetComponentsInChildren<ActionBarGroupSlot>(false);
+                    record["abilitySlots"] = new JArray(slots.Select(s => SlotFact(s) is BlueprintScriptableObject ? ((BlueprintScriptableObject)SlotFact(s)).name : null).Where(n => n != null));
+                    foreach (object w in CaptureGc(photos, "abilities")) yield return w;
+                    var craft = slots.FirstOrDefault(s => SlotFact(s) == (object)Member(cartridges, "CraftFlare"));
+                    if (craft != null)
+                    {
+                        try { tooltip = (TooltipTrigger)Member(craft, "Tooltip"); } catch (MissingMemberException) { tooltip = null; }
+                        if (tooltip != null)
+                        {
+                            tooltip.ShowTooltipManual(true);
+                            foreach (object w in Frames(25)) yield return w;
+                            foreach (object w in CaptureGc(photos, "craft-flare-tooltip")) yield return w;
+                            tooltip.OnPointerExit(null);
+                            tooltip = null;
+                        }
+                    }
+                    if (spells.ToggleState) spells.OnClick();
+                }
+
+                // The inventory with both stacks and an infused loaded pistol in the stash.
+                var spare = new ItemEntityWeapon(Firearm("Pistol"));
+                chemist.Body.HandsEquipmentSets[1].PrimaryHand.InsertItem(spare);
+                chemist.Body.CurrentHandEquipmentSetIndex = 1;
+                SetState(spare, EmptyNormal());
+                next.IsOn = true;
+                record["infusedLoad"] = ProductReload(chemist, Ammo("BlackPowder"), Ammo("LeadBall"));
+                chemist.Body.HandsEquipmentSets[1].PrimaryHand.RemoveItem(false);
+                if (!inventory.Contains(spare)) inventory.Add(spare);
+                chemist.Body.CurrentHandEquipmentSetIndex = 0;
+                var opened = new JObject();
+                record["inventory"] = opened;
+                foreach (object w in OpenInventoryFor(chemist, opened)) yield return w;
+                foreach (object w in Frames(20)) yield return w;
+                foreach (object w in CaptureGc(photos, "inventory")) yield return w;
+                foreach (var pair in new[] { new KeyValuePair<string, ItemEntity>("flare-stack", inventory.Items.FirstOrDefault(i => i.Blueprint == Member(cartridges, "Flare"))),
+                    new KeyValuePair<string, ItemEntity>("dragons-breath-stack", inventory.Items.FirstOrDefault(i => i.Blueprint == Member(cartridges, "DragonsBreath"))),
+                    new KeyValuePair<string, ItemEntity>("infused-pistol", spare) })
+                {
+                    InventorySlotGc slot = StashSlot(pair.Value);
+                    opened[pair.Key + "Slot"] = slot != null;
+                    if (slot == null) continue;
+                    RevealIconRow(slot.transform);
+                    TooltipTrigger trigger = slot.GetComponentInChildren<TooltipTrigger>(true) ?? slot.GetComponentInParent<TooltipTrigger>();
+                    if (trigger == null) continue;
+                    trigger.ShowTooltipManual(true);
+                    foreach (object w in Frames(25)) yield return w;
+                    opened[pair.Key + "Texts"] = new JArray(VisibleTexts().Where(t => t.IndexOf("Cartridge", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                        t.IndexOf("infus", StringComparison.OrdinalIgnoreCase) >= 0 || t.IndexOf("Loaded", StringComparison.OrdinalIgnoreCase) >= 0).Distinct().Take(8));
+                    foreach (object w in CaptureGc(photos, pair.Key + "-tooltip")) yield return w;
+                    trigger.ShowTooltipManual(false);
+                }
+                CloseServiceWindow();
+                foreach (object w in Frames(20)) yield return w;
+
+                // The Dragon's Breath action selected for targeting.
+                var cone = (BlueprintAbility)Member(cartridges, "DragonsBreathCone");
+                Ability coneFact = chemist.Descriptor.Abilities.GetAbility(cone);
+                record["dragonsBreathAction"] = coneFact != null;
+                if (coneFact != null)
+                {
+                    game.SelectedAbilityHandler.SetAbility(new AbilityData(coneFact));
+                    foreach (object w in Frames(20)) yield return w;
+                    foreach (object w in CaptureGc(photos, "dragons-breath-targeting")) yield return w;
+                    game.DefaultPointerController.ClearPointerMode();
+                }
+            }
+            finally
+            {
+                if (tooltip != null) tooltip.OnPointerExit(null);
+                CloseServiceWindow();
+                ammo.Dispose();
+            }
+        }
+    }
+}

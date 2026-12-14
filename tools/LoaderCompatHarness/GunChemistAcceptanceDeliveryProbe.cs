@@ -163,16 +163,19 @@ namespace KmgLoaderCompatHarness
                         if (label == "swarmExpired")
                         {
                             Game.Instance.IsPaused = true;
+                            // No game-time jump (after AdvanceGameTime the chemist's later commands never started): the
+                            // creator infuses at Intelligence 10, the minimum lifetime, and real game time runs past it.
                             chemist.Descriptor.Resources.Restore(resource);
                             SetState(pistol, EmptyNormal());
+                            chemist.Descriptor.Stats.Intelligence.BaseValue = 10;
                             next.IsOn = true;
                             row["infusedLoad"] = ProductReload(chemist, Ammo("BlackPowder"), Ammo("LeadBall"));
                             next.IsOn = false;
+                            chemist.Descriptor.Stats.Intelligence.BaseValue = 18;
                             long remaining = (long)ItemProof(pistol)["remainingSeconds"];
-                            Game.Instance.AdvanceGameTime(TimeSpan.FromSeconds(remaining + 30));
-                            // The engine's item-enchantment controller removes the expired layer on its own tick.
+                            row["lifetimeSeconds"] = remaining;
                             Game.Instance.IsPaused = false;
-                            for (int frame = 0; frame < 10; frame++) yield return null;
+                            yield return GameSeconds(remaining + 3);
                             row["layerAfterAdvance"] = ItemProof(pistol)["layerStatus"];
                             foreach (object wait in DeliveryShot(chemist, swarm, pistol, resource, next, false, 19, row, null, false))
                                 yield return wait;

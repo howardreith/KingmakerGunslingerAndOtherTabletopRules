@@ -130,11 +130,25 @@ namespace KmgLoaderCompatHarness
             ItemEntityWeapon p8 = load("Pistol", false, null), p9 = load("Pistol", false, "paper");
             rows["usesSpent"] = usesStart - Uses(chemist);
 
-            // Placement: chemist set 0 = P1, set 1 = P2, set 2 = P4; the Gunslinger holds P3; the rest in the inventory.
-            chemist.Body.HandsEquipmentSets[0].PrimaryHand.InsertItem(p1);
-            chemist.Body.HandsEquipmentSets[1].PrimaryHand.InsertItem(p2);
-            chemist.Body.HandsEquipmentSets[2].PrimaryHand.InsertItem(p4);
-            wielder.Body.HandsEquipmentSets[0].PrimaryHand.InsertItem(p3);
+            // Placement: chemist set 0 = P1, set 1 = P2, set 2 = P4; the Gunslinger holds P3; the rest in the inventory. The
+            // witness blueprint carries its own items in some weapon sets: each slot is emptied first (an occupied slot
+            // refuses the insertion).
+            Action<Kingmaker.Items.Slots.HandSlot, ItemEntityWeapon> place = (slot, item) =>
+            {
+                if (slot.HasItem) slot.RemoveItem(false);
+                slot.InsertItem(item);
+            };
+            place(chemist.Body.HandsEquipmentSets[0].PrimaryHand, p1);
+            place(chemist.Body.HandsEquipmentSets[1].PrimaryHand, p2);
+            place(chemist.Body.HandsEquipmentSets[2].PrimaryHand, p4);
+            place(wielder.Body.HandsEquipmentSets[0].PrimaryHand, p3);
+            rows["placed"] = new JObject
+            {
+                ["p1"] = ReferenceEquals(chemist.Body.HandsEquipmentSets[0].PrimaryHand.MaybeWeapon, p1),
+                ["p2"] = ReferenceEquals(chemist.Body.HandsEquipmentSets[1].PrimaryHand.MaybeWeapon, p2),
+                ["p4"] = ReferenceEquals(chemist.Body.HandsEquipmentSets[2].PrimaryHand.MaybeWeapon, p4),
+                ["p3"] = ReferenceEquals(wielder.Body.HandsEquipmentSets[0].PrimaryHand.MaybeWeapon, p3)
+            };
             chemist.Body.CurrentHandEquipmentSetIndex = 0;
             wielder.Body.CurrentHandEquipmentSetIndex = 0;
             var inventoryItems = new JObject
