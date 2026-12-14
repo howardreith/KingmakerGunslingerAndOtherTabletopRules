@@ -83,4 +83,16 @@ namespace KingmakerGunslinger.GunChemist
             return attackHit && !misfired;
         }
     }
+    /// <summary>
+    /// Mission section 4 (Lifetime): an infusion's layer is stale when its creator was respecced out of Gun Chemist. A
+    /// temporarily absent party member is not that event: a creator who is not found, or is found and still a Gun Chemist,
+    /// keeps the layer valid.
+    /// </summary>
+    internal static class OrdnanceCreatorPolicy
+    {
+        internal static bool LayerStaysValid(bool creatorFound, bool creatorIsGunChemist)
+        {
+            return !creatorFound || creatorIsGunChemist;
+        }
+    }
 }

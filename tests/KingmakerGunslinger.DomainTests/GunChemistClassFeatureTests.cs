@@ -177,5 +177,14 @@ namespace KingmakerGunslinger.DomainTests
             Assertions.False(KingmakerGunslinger.Firing.DualFirearmAttackPlanPolicy.SelectSingleAttack(restricted, restricted, 0, false)
                 .HasValue, "no single attack with both restricted");
         }
+
+        /// <summary>Mission section 4: a creator respecced out of Gun Chemist invalidates its layers; an absent one does not.</summary>
+        internal static void CreatorRespecInvalidatesLayers()
+        {
+            Assertions.True(OrdnanceCreatorPolicy.LayerStaysValid(true, true), "a creator who is still a Gun Chemist");
+            Assertions.False(OrdnanceCreatorPolicy.LayerStaysValid(true, false), "a creator respecced out of Gun Chemist");
+            Assertions.True(OrdnanceCreatorPolicy.LayerStaysValid(false, false),
+                "a creator not found (temporarily absent or unknown) keeps the layer");
+        }
     }
 }

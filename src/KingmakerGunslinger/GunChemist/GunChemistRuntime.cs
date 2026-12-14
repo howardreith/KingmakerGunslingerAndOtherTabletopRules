@@ -217,6 +217,7 @@ namespace KingmakerGunslinger.GunChemist
         internal static OrdnanceDischargeEvaluation EvaluateShot(UnitEntityData wielder, ItemEntityWeapon weapon)
         {
             if (_set == null || wielder == null || weapon == null) return null;
+            DropRespeccedCreatorLayer(weapon);
             OrdnanceDischargeEvaluation evaluation = OrdnanceInfusionService.Evaluate(Carrier.Instance, weapon,
                 GameSeconds(), UsedAllowance(wielder), false);
             if (evaluation.InvalidMetadata && !InvalidReported.TryGetValue(weapon, out _))
@@ -226,6 +227,66 @@ namespace KingmakerGunslinger.GunChemist
                     ";the base load fires ordinarily and the layer is dropped");
             }
             return evaluation;
+        }
+
+        // ---- Creator respec (mission section 4, Lifetime) ----
+
+        private static long _respecInvalidations;
+        /// <summary>Infusion layers dropped because their creator was respecced out of Gun Chemist.</summary>
+        internal static long RespecInvalidations { get { return System.Threading.Interlocked.Read(ref _respecInvalidations); } }
+
+        /// <summary>The creator by identity among the player's characters (active party or temporarily absent), or null.</summary>
+        private static UnitEntityData FindCreator(string creatorId)
+        {
+            Kingmaker.Player player = Game.Instance == null ? null : Game.Instance.Player;
+            if (player == null || string.IsNullOrEmpty(creatorId)) return null;
+            return player.AllCharacters.FirstOrDefault(unit => unit != null &&
+                string.Equals(unit.UniqueId, creatorId, StringComparison.Ordinal));
+        }
+
+        /// <summary>
+        /// A layer whose creator is a known character who is no longer a Gun Chemist (respecced out of the class) is stale:
+        /// only the alchemical layer is dropped, with no refund, and the base load stays. A creator who is temporarily absent
+        /// from the active party is still found and still a Gun Chemist, so the layer stays; an unknown creator keeps it too.
+        /// </summary>
+        private static void DropRespeccedCreatorLayer(ItemEntityWeapon weapon)
+        {
+            OrdnanceCarrierRead read = Carrier.Instance.Read(weapon);
+            if (read.Status != OrdnanceCarrierStatus.Present || read.Record == null) return;
+            UnitEntityData creator = FindCreator(read.Record.CreatorId);
+            if (OrdnanceCreatorPolicy.LayerStaysValid(creator != null, creator != null && IsGunChemist(creator.Descriptor)))
+                return;
+            Carrier.Instance.Remove(weapon);
+            System.Threading.Interlocked.Increment(ref _respecInvalidations);
+            Log("infusion.creator-respecced", "item=" + weapon.Blueprint.name + ";creator=" + read.Record.CreatorId +
+                ";the creator is no longer a Gun Chemist: the layer is dropped, the base load stays");
+        }
+
+        /// <summary>
+        /// A completed respec of this character: if it is no longer a Gun Chemist, every infusion layer it created on the
+        /// party's items is dropped (no refund; base loads stay). Items elsewhere are checked when they are next evaluated.
+        /// </summary>
+        internal static int AfterCreatorRespec(UnitEntityData unit)
+        {
+            if (_set == null || unit == null || IsGunChemist(unit.Descriptor)) return 0;
+            Kingmaker.Player player = Game.Instance == null ? null : Game.Instance.Player;
+            if (player == null || player.Inventory == null) return 0;
+            int dropped = 0;
+            foreach (ItemEntityWeapon weapon in player.Inventory.Items.OfType<ItemEntityWeapon>().ToArray())
+            {
+                OrdnanceCarrierRead read = Carrier.Instance.Read(weapon);
+                if (read.Status != OrdnanceCarrierStatus.Present || read.Record == null ||
+                    !string.Equals(read.Record.CreatorId, unit.UniqueId, StringComparison.Ordinal)) continue;
+                Carrier.Instance.Remove(weapon);
+                dropped++;
+            }
+            if (dropped > 0)
+            {
+                System.Threading.Interlocked.Add(ref _respecInvalidations, dropped);
+                Log("infusion.creator-respecced", "unit=" + unit.CharacterName + ";dropped=" + dropped +
+                    ";respecced out of Gun Chemist: its infusion layers were dropped, base loads stay");
+            }
+            return dropped;
         }
 
         internal static void Withheld(UnitEntityData wielder, ItemEntityWeapon weapon)
