@@ -425,7 +425,7 @@ namespace KingmakerGunslinger.GunChemist
                 ";" + conversion;
             ExplodingBulletSplash(shot, record, target);
             Log("delivery.applied", "unit=" + Name(shot.Wielder) + ";target=" + target.CharacterName + ";dice=" +
-                record.Dice + "d6+" + record.DamageBonus + ";rolled=" + rolled + ";total=" + total + ";applied=" + applied +
+                record.Dice + "d" + OrdnanceConversionCatalog.For(record.ModifierCode).DieSides + "+" + record.DamageBonus + ";rolled=" + rolled + ";total=" + total + ";applied=" + applied +
                 ";targetHpAfter=" + target.HPLeft);
         }
 

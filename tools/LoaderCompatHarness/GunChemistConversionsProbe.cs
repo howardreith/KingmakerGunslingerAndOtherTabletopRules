@@ -98,9 +98,17 @@ namespace KmgLoaderCompatHarness
             chemist.Body.HandsEquipmentSets[0].PrimaryHand.InsertItem(pistol);
             chemist.Body.CurrentHandEquipmentSetIndex = 0;
             ActivatableAbility intent = Toggle(chemist);
+            var resource = (Kingmaker.Blueprints.BlueprintAbilityResource)Member(set, "Resource");
             Game.Instance.IsPaused = false;
             var shots = new JObject();
             Record["shots"] = shots;
+            // Warm-up: one ordinary shot starts combat, so the first converted shot is not the combat-start attack.
+            UnitEntityData warmup = Dummy(chemist, chemist.Position + chemist.OrientationDirection * 6f + new Vector3(0f, 0f, 4f));
+            yield return GameSeconds(0.3);
+            intent.IsOn = false;
+            ProductReload(chemist, Ammo("BlackPowder"), Ammo("LeadBall"));
+            foreach (object wait in FireHeld(chemist, warmup, shots, "warmup")) yield return wait;
+            yield return GameSeconds(6.5);
             int index = 0;
             foreach (ConversionCase test in ConversionCases)
             {
@@ -109,11 +117,23 @@ namespace KmgLoaderCompatHarness
                     new Vector3(2.5f * index - 12f, 0f, 0f));
                 yield return GameSeconds(0.3);
                 ActivatableAbility toggle = Owned(chemist, (BlueprintActivatableAbility)toggles[test.Code]);
-                toggle.IsOn = true;
-                intent.IsOn = true;
-                JObject reload = ProductReload(chemist, Ammo("BlackPowder"), Ammo("LeadBall"));
-                foreach (object wait in FireHeld(chemist, target, shots, test.Label)) yield return wait;
-                JObject row = (JObject)shots[test.Label];
+                JObject reload = null;
+                JObject row = null;
+                for (int attempt = 1; attempt <= 2; attempt++)
+                {
+                    // Fixture: a full pool for every case (level-ups raise the maximum without refilling it).
+                    chemist.Descriptor.Resources.Restore(resource);
+                    toggle.IsOn = true;
+                    intent.IsOn = true;
+                    reload = ProductReload(chemist, Ammo("BlackPowder"), Ammo("LeadBall"));
+                    long missed = Counter(GunChemistRuntimeType, "ConsumedWithoutHit");
+                    foreach (object wait in FireHeld(chemist, target, shots, test.Label)) yield return wait;
+                    row = (JObject)shots[test.Label];
+                    row["shotAttempt"] = attempt;
+                    if (Counter(GunChemistRuntimeType, "ConsumedWithoutHit") == missed) break;
+                    row["missedFirst"] = true;
+                    yield return GameSeconds(6.5);
+                }
                 row["reload"] = reload["status"];
                 row["armedAtReload"] = toggle.IsOn;
                 row["targetBuffs"] = new JArray(target.Descriptor.Buffs.RawFacts.Select(fact => fact.Blueprint.name));
@@ -137,6 +157,7 @@ namespace KmgLoaderCompatHarness
             UnitEntityData beside = Dummy(chemist, close.Position + new Vector3(1.0f, 0f, 0f));
             yield return GameSeconds(0.3);
             ActivatableAbility explodingToggle = Owned(chemist, (BlueprintActivatableAbility)Member(set, "ExplodingBulletToggle"));
+            chemist.Descriptor.Resources.Restore(resource);
             explodingToggle.IsOn = true;
             intent.IsOn = true;
             ProductReload(chemist, Ammo("BlackPowder"), Ammo("LeadBall"));
