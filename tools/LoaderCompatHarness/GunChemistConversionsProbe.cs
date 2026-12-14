@@ -92,12 +92,10 @@ namespace KmgLoaderCompatHarness
                         ? null : "acid damage and the delayed-acid buff" },
                 new ConversionCase { Label = "force", Code = 3, Key = "force-bomb",
                     Check = (row, target) => !Delivery(row).Contains("damage=Force") ? "force damage" :
-                        Delivery(row).Contains("rider=saved") ? null :
                         Delivery(row).Contains("rider=prone") && target.Descriptor.State.Prone.Active ? null : "the target is not prone" },
                 new ConversionCase { Label = "holy-evil", Code = 4, Key = "holy-bomb",
                     Setup = target => target.Descriptor.Alignment.Set(Kingmaker.Enums.Alignment.ChaoticEvil),
                     Check = (row, target) => Field(Delivery(row), "total") != Field(Delivery(row), "rolled") + 4 ? "full damage to evil" :
-                        Delivery(row).Contains("rider=saved") ? null :
                         HasBuff(target, "Staggered") ? null : "an evil target failed and is not staggered" },
                 new ConversionCase { Label = "holy-good", Code = 4, Key = "holy-bomb",
                     Setup = target => target.Descriptor.Alignment.Set(Kingmaker.Enums.Alignment.LawfulGood),
@@ -125,19 +123,18 @@ namespace KmgLoaderCompatHarness
                     Setup = target => SpellEffect(target, StaggeredGuid, 1),
                     Check = (row, target) => Field(Delivery(row), "total") != 0 ? "Dispelling with Blinding dealt alchemical damage" :
                         !Delivery(row).Contains("dispel=d20=") ? "the dispel did not run with Blinding" :
-                        Delivery(row).Contains("rider=saved") || HasBuff(target, "BlindnessBuff") ? null :
-                        "the Blinding rider is missing without a save" },
+                        HasBuff(target, "BlindnessBuff") ? null : "the Blinding rider is missing" },
                 new ConversionCase { Label = "blinding", Code = 5, Key = "blinding-bomb",
-                    Check = (row, target) => Delivery(row).Contains("rider=saved") || HasBuff(target, "BlindnessBuff") ? null : "blindness" },
+                    Check = (row, target) => HasBuff(target, "BlindnessBuff") ? null : "blindness" },
                 new ConversionCase { Label = "tanglefoot", Code = 6, Key = "tanglefoot-bomb",
-                    Check = (row, target) => Delivery(row).Contains("rider=saved") ||
-                        (HasBuff(target, "TanglefootBuff") && HasBuff(target, "TanglefootBombBuff")) ? null : "entangle and glue" },
+                    Check = (row, target) => HasBuff(target, "TanglefootBuff") && HasBuff(target, "TanglefootBombBuff") ? null :
+                        "entangle and glue" },
                 new ConversionCase { Label = "choking", Code = 7, Key = "choking-bomb",
                     Setup = target => target.Descriptor.Stats.Constitution.BaseValue = 1,
                     Check = (row, target) => Field(Delivery(row), "total") != 0 ? "Choking dealt damage" :
-                        Delivery(row).Contains("rider=saved") || HasBuff(target, "ChokingBombBuff") ? null : "nausea" },
+                        HasBuff(target, "ChokingBombBuff") ? null : "nausea" },
                 new ConversionCase { Label = "curse-weakness", Code = 11, Key = "cursed-bomb.weakness",
-                    Check = (row, target) => Delivery(row).Contains("rider=saved") || HasBuff(target, "BestowCurseWeaknessBuff") ? null : "curse" },
+                    Check = (row, target) => HasBuff(target, "BestowCurseWeaknessBuff") ? null : "curse" },
                 new ConversionCase { Label = "explosive", Code = 12, Key = "explosive-bomb",
                     Check = (row, target) => HasBuff(target, "ExplosiveBombBuff") ? null : "burning" },
             };
@@ -247,15 +244,21 @@ namespace KmgLoaderCompatHarness
             foreach (ConversionCase test in ConversionCases())
             {
                 index++;
-                UnitEntityData target = Dummy(chemist, chemist.Position + chemist.OrientationDirection * 6f +
-                    new Vector3(2.5f * index - 14f, 0f, 0f));
+                // One fixed, reachable spot for every case (the previous case's dummy is removed afterwards). Saving-throw
+                // abilities of 1 leave only a natural 20 to save; a save is retried, so each rider is shown applied.
+                UnitEntityData target = Dummy(chemist, chemist.Position + chemist.OrientationDirection * 5f);
+                target.Descriptor.Stats.Dexterity.BaseValue = 1;
+                target.Descriptor.Stats.Constitution.BaseValue = 1;
+                target.Descriptor.Stats.Wisdom.BaseValue = 1;
                 yield return GameSeconds(0.3);
                 if (test.Setup != null) test.Setup(target);
                 ActivatableAbility toggle = test.Code == 0 ? null : Owned(chemist, (BlueprintActivatableAbility)toggles[test.Code]);
                 JObject reload = null;
                 JObject row = null;
-                for (int attempt = 1; attempt <= 2; attempt++)
+                for (int attempt = 1; attempt <= 3; attempt++)
                 {
+                    // A shot that never fired leaves its round: empty the pistol so the next reload is a fresh infusion.
+                    if ((int)FullState(pistol)["loadedRounds"] > 0) SetState(pistol, EmptyNormal());
                     // Fixture: a full pool for every case (level-ups raise the maximum without refilling it).
                     chemist.Descriptor.Resources.Restore(resource);
                     foreach (ActivatableAbility armed in chemist.Descriptor.ActivatableAbilities.Enumerable.ToArray())
@@ -268,8 +271,12 @@ namespace KmgLoaderCompatHarness
                     foreach (object wait in FireHeld(chemist, target, shots, test.Label)) yield return wait;
                     row = (JObject)shots[test.Label];
                     row["shotAttempt"] = attempt;
-                    if (Counter(GunChemistRuntimeType, "ConsumedWithoutHit") == missed) break;
-                    row["missedFirst"] = true;
+                    bool delivered = (int)row["deliveriesDelta"] == 1;
+                    bool naturalTwentySave = Delivery(row).Contains("rider=saved");
+                    if (delivered && !naturalTwentySave) break;
+                    row["retryReason"] = !delivered
+                        ? (Counter(GunChemistRuntimeType, "ConsumedWithoutHit") != missed ? "missed" : "did-not-fire")
+                        : "natural-20-save";
                     yield return GameSeconds(6.5);
                 }
                 row["reload"] = reload["status"];
@@ -281,6 +288,8 @@ namespace KmgLoaderCompatHarness
                 string failure = test.Check(row, target);
                 row["check"] = failure ?? "passed";
                 Expect(failure == null, test.Label + ": " + failure);
+                RemoveWitness(target);
+                for (int frame = 0; frame < 5; frame++) yield return null;
                 yield return GameSeconds(6.5);
             }
 
@@ -294,6 +303,7 @@ namespace KmgLoaderCompatHarness
             chemist.Descriptor.Resources.Restore(resource);
             explodingToggle.IsOn = true;
             intent.IsOn = true;
+            if ((int)FullState(pistol)["loadedRounds"] > 0) SetState(pistol, EmptyNormal());
             ProductReload(chemist, Ammo("BlackPowder"), Ammo("LeadBall"));
             foreach (object wait in FireHeld(chemist, close, shots, "precise")) yield return wait;
             string precise = (string)shots["precise"]["lastDelivery"] ?? string.Empty;
