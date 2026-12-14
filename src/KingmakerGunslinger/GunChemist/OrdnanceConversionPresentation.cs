@@ -33,13 +33,19 @@ namespace KingmakerGunslinger.GunChemist
                 .ToArray());
         }
 
-        /// <summary>One feature per family, then one toggle per modifier choice, in catalog order.</summary>
+        /// <summary>One toggle per modifier choice, then the family's feature, in catalog order; the unstarred Dispelling
+        /// Bomb follows Holy Bomb (its manifest position).</summary>
         internal static IEnumerable<string> All()
         {
             foreach (string family in OrdnanceConversionCatalog.Families())
             {
                 foreach (OrdnanceConversion choice in OrdnanceConversionCatalog.Family(family)) yield return Toggle(choice.Key);
                 yield return Feature(family);
+                if (family == "holy-bomb")
+                {
+                    yield return Toggle(OrdnanceConversionCatalog.Dispelling.Key);
+                    yield return Feature(OrdnanceConversionCatalog.Dispelling.Key);
+                }
             }
         }
     }
@@ -70,10 +76,13 @@ namespace KingmakerGunslinger.GunChemist
                         "must succeed on a Fortitude save at the ordnance DC or be staggered for 1 round. The firearm's own " +
                         "damage is unchanged." + StarredNote;
                 case "dispelling-bomb":
-                    return "Gun Chemist, 6th level. An infusion armed with Dispelling Bomb deals no alchemical damage. A " +
-                        "direct hit instead makes a targeted dispel against the target's spell effects (d20 + Alchemist level " +
-                        "against 11 + each effect's caster level), highest caster level first, ending at most one effect. The " +
-                        "firearm's own damage still applies; splash recipients are unaffected." + StarredNote;
+                    return "Gun Chemist, 6th level. Not starred: arm it with its toggle before an infused reload, alone or " +
+                        "together with Force, Holy, Blinding, Tanglefoot, Choking or Cursed Bomb. The infusion then deals no " +
+                        "alchemical damage; a direct hit instead makes one targeted dispel check (d20 + Alchemist level against " +
+                        "11 + each spell effect's caster level, highest caster level first), ending at most one effect. The " +
+                        "starred discovery's other riders still apply, and the firearm's own damage still lands. It cannot be " +
+                        "combined with Acid Bomb, Explosive Bomb or Exploding Bullet, whose effect is the alchemical damage. " +
+                        "For a Gun Chemist this replaces the bomb version of the discovery (no bomb is thrown).";
                 case "blinding-bomb":
                     return "Gun Chemist, 8th level. An infusion armed with Blinding Bomb deals fire damage. A creature hit " +
                         "directly must succeed on a Fortitude save at the ordnance DC or be blinded for 1 minute. Splash " +
@@ -110,7 +119,18 @@ namespace KingmakerGunslinger.GunChemist
             if (conversion == null) throw new ArgumentNullException("conversion");
             return "When active, your next infusion carries " + conversion.Title + " (a starred modifier: switching it on " +
                 "switches any other starred modifier off). With every starred modifier off, the infusion is plain fire. " +
+                (DispellingCompatibility.Compatible(conversion.Code)
+                    ? "Dispelling Bomb can be armed with it. "
+                    : "Dispelling Bomb cannot be armed with it (switching either on switches the other off). ") +
                 "Changing this never alters an infusion already loaded.";
+        }
+
+        internal static string DispellingToggle()
+        {
+            return "When active, your next infusion carries Dispelling Bomb (not starred): no alchemical damage, one targeted " +
+                "dispel on a direct hit. It can be armed with Force, Holy, Blinding, Tanglefoot, Choking or Cursed Bomb; " +
+                "switching it on switches Acid Bomb, Explosive Bomb or Exploding Bullet off. Changing this never alters an " +
+                "infusion already loaded.";
         }
     }
 }

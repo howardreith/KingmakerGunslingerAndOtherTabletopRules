@@ -35,6 +35,9 @@ namespace KingmakerGunslinger.GunChemist
             if (!OrdnanceModifierCodes.IsKnown(modifierCode)) throw new ArgumentOutOfRangeException("modifierCode");
             if (riderFlags < 0 || (riderFlags & ~OrdnanceRiderFlags.Known) != 0)
                 throw new ArgumentOutOfRangeException("riderFlags");
+            if (OrdnanceRiderFlags.Has(riderFlags, OrdnanceRiderFlags.DispellingBomb) &&
+                modifierCode != UnmodifiedCode && !DispellingCompatibility.Compatible(modifierCode))
+                throw new ArgumentException("Dispelling Bomb cannot be combined with this starred modifier.", "riderFlags");
             if (appliedSeconds < 0) throw new ArgumentOutOfRangeException("appliedSeconds");
             if (minimumEndSeconds < appliedSeconds) throw new ArgumentOutOfRangeException("minimumEndSeconds");
             if (expirySeconds < minimumEndSeconds) throw new ArgumentOutOfRangeException("expirySeconds");

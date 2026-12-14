@@ -136,15 +136,14 @@ namespace KingmakerGunslinger.GunChemist
         internal const int Acid = 2;
         internal const int Force = 3;
         internal const int Holy = 4;
-        internal const int Dispelling = 5;
-        internal const int Blinding = 6;
-        internal const int Tanglefoot = 7;
-        internal const int Choking = 8;
-        internal const int CurseDeterioration = 9;
-        internal const int CurseFeebleBody = 10;
-        internal const int CurseIdiocy = 11;
-        internal const int CurseWeakness = 12;
-        internal const int Explosive = 13;
+        internal const int Blinding = 5;
+        internal const int Tanglefoot = 6;
+        internal const int Choking = 7;
+        internal const int CurseDeterioration = 8;
+        internal const int CurseFeebleBody = 9;
+        internal const int CurseIdiocy = 10;
+        internal const int CurseWeakness = 11;
+        internal const int Explosive = 12;
         internal const int Highest = Explosive;
 
         /// <summary>A schema-1 record names one of these codes; anything else is an invalid layer, never a guess.</summary>

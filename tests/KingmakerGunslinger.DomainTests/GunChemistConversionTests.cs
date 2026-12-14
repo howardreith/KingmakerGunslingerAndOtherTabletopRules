@@ -11,23 +11,27 @@ namespace KingmakerGunslinger.DomainTests
         internal static void CatalogMatchesTheInstalledDiscoveries()
         {
             OrdnanceConversion[] all = OrdnanceConversionCatalog.All;
-            Assertions.Equal(12, all.Length, "nine families, Cursed Bomb with four curses");
-            Assertions.Equal(9, OrdnanceConversionCatalog.Families().Count(), "nine native discovery families");
-            Assertions.True(all.Select(value => value.Code).SequenceEqual(Enumerable.Range(2, 12)),
-                "codes 2..13 in catalog order: " + string.Join(",", all.Select(value => value.Code)));
+            Assertions.Equal(11, all.Length, "eight starred families, Cursed Bomb with four curses");
+            Assertions.Equal(8, OrdnanceConversionCatalog.Families().Count(), "eight starred native discovery families");
+            Assertions.True(all.Select(value => value.Code).SequenceEqual(Enumerable.Range(2, 11)),
+                "codes 2..12 in catalog order: " + string.Join(",", all.Select(value => value.Code)));
             Assertions.True(all.All(value => OrdnanceModifierCodes.IsKnown(value.Code)) &&
-                !OrdnanceModifierCodes.IsKnown(14) && !OrdnanceModifierCodes.IsKnown(-1), "known code range");
+                !OrdnanceModifierCodes.IsKnown(13) && !OrdnanceModifierCodes.IsKnown(-1), "known code range");
+            // Review F2: Dispelling Bomb is not starred; it is an independent rider flag, native level 6.
+            Assertions.True(all.All(value => value.FamilyKey != "dispelling-bomb") &&
+                OrdnanceConversionCatalog.Dispelling.MinimumLevel == 6 &&
+                OrdnanceConversionCatalog.Dispelling.RiderFlag == OrdnanceRiderFlags.DispellingBomb,
+                "Dispelling Bomb is unstarred, level 6, a rider flag");
             // Native level prerequisites (installed census): Force, Holy, Blinding 8; Dispelling 6; Cursed 12; others none.
             string levels = string.Join(",", OrdnanceConversionCatalog.Families()
                 .Select(family => family + "=" + OrdnanceConversionCatalog.Family(family)[0].MinimumLevel));
-            Assertions.Equal("acid-bomb=0,force-bomb=8,holy-bomb=8,dispelling-bomb=6,blinding-bomb=8,tanglefoot-bomb=0," +
+            Assertions.Equal("acid-bomb=0,force-bomb=8,holy-bomb=8,blinding-bomb=8,tanglefoot-bomb=0," +
                 "choking-bomb=0,cursed-bomb=12,explosive-bomb=0", levels, "native discovery levels");
             Assertions.Equal(4, OrdnanceConversionCatalog.For(OrdnanceModifierCodes.Force).DieSides, "Force Bomb uses d4");
             Assertions.True(all.Where(value => value.Code != OrdnanceModifierCodes.Force).All(value => value.DieSides == 6),
                 "every other conversion keeps d6");
-            Assertions.True(!OrdnanceConversionCatalog.For(OrdnanceModifierCodes.Dispelling).DealsAlchemicalDamage &&
-                !OrdnanceConversionCatalog.For(OrdnanceModifierCodes.Choking).DealsAlchemicalDamage &&
-                all.Count(value => value.DealsAlchemicalDamage) == 10, "Dispelling and Choking exchange the damage");
+            Assertions.True(!OrdnanceConversionCatalog.For(OrdnanceModifierCodes.Choking).DealsAlchemicalDamage &&
+                all.Count(value => value.DealsAlchemicalDamage) == 10, "Choking exchanges the damage");
             Assertions.True(ReferenceEquals(OrdnanceConversionCatalog.PlainFire,
                     OrdnanceConversionCatalog.For(OrdnanceModifierCodes.Unmodified)) &&
                 ReferenceEquals(OrdnanceConversionCatalog.PlainFire,
@@ -49,14 +53,27 @@ namespace KingmakerGunslinger.DomainTests
             Assertions.Equal(OrdnanceDirectRider.DelayedAcid, acid.Direct, "the lingering die is direct-only");
             Assertions.Equal(OrdnanceSplashRider.None, acid.Splash, "no lingering die on splash");
 
-            OrdnanceConversion dispelling = OrdnanceConversionCatalog.For(OrdnanceModifierCodes.Dispelling);
-            Assertions.Equal(0, OrdnanceConversionDamage.Direct(dispelling, 12, 4, OrdnanceAlignment.Evil),
-                "no extra damage packet with Dispelling Bomb");
-            Assertions.Equal(0, OrdnanceConversionDamage.Splash(dispelling, minimum, OrdnanceAlignment.Evil),
-                "no splash target for a direct-only dispel");
-            Assertions.True(TargetedDispelPolicy.StopsAfterFirstSuccess && TargetedDispelPolicy.IsCandidate(true, false) &&
+            // Review F2: Dispelling exchanges the alchemical damage, direct and splash, whatever starred rider it carries.
+            OrdnanceConversion blindingWithDispel = OrdnanceConversionCatalog.For(OrdnanceModifierCodes.Blinding);
+            Assertions.Equal(0, OrdnanceConversionDamage.Direct(blindingWithDispel, 12, 4, OrdnanceAlignment.Evil,
+                OrdnanceRiderFlags.DispellingBomb), "no extra damage packet with Dispelling Bomb");
+            Assertions.Equal(0, OrdnanceConversionDamage.Splash(blindingWithDispel, minimum, OrdnanceAlignment.Evil,
+                OrdnanceRiderFlags.DispellingBomb), "no splash damage with Dispelling Bomb (the dazzle rider still applies)");
+            Assertions.Equal(16, OrdnanceConversionDamage.Direct(blindingWithDispel, 12, 4, OrdnanceAlignment.Evil,
+                OrdnanceRiderFlags.PreciseBomb), "Precise Bomb alone changes no damage");
+            Assertions.True(DispellingCompatibility.Compatible(OrdnanceModifierCodes.Force) &&
+                DispellingCompatibility.Compatible(OrdnanceModifierCodes.Holy) &&
+                DispellingCompatibility.Compatible(OrdnanceModifierCodes.Blinding) &&
+                DispellingCompatibility.Compatible(OrdnanceModifierCodes.Tanglefoot) &&
+                DispellingCompatibility.Compatible(OrdnanceModifierCodes.Choking) &&
+                DispellingCompatibility.Compatible(OrdnanceModifierCodes.CurseIdiocy) &&
+                !DispellingCompatibility.Compatible(OrdnanceModifierCodes.Acid) &&
+                !DispellingCompatibility.Compatible(OrdnanceModifierCodes.Explosive) &&
+                !DispellingCompatibility.Compatible(OrdnanceModifierCodes.ExplodingBullet),
+                "Dispelling coexists with rider discoveries, not with damage discoveries");
+            Assertions.True(TargetedDispelPolicy.IsCandidate(true, false) &&
                 !TargetedDispelPolicy.IsCandidate(false, false) && !TargetedDispelPolicy.IsCandidate(true, true),
-                "targeted dispel: one dispelable spell effect");
+                "targeted dispel: dispelable spell effects only");
 
             OrdnanceConversion blinding = OrdnanceConversionCatalog.For(OrdnanceModifierCodes.Blinding);
             Assertions.True(blinding.Direct == OrdnanceDirectRider.BlindOnFailedFortitude &&
@@ -105,24 +122,49 @@ namespace KingmakerGunslinger.DomainTests
         internal static void RecordsCarryOnlyKnownModifiers()
         {
             OrdnanceInfusionRecord cursed = OrdnanceInfusionRecord.Create("chemist", 12, 4,
-                OrdnanceModifierCodes.CurseWeakness, OrdnanceRiderFlags.PreciseBomb, 500);
+                OrdnanceModifierCodes.CurseWeakness, OrdnanceRiderFlags.PreciseBomb | OrdnanceRiderFlags.DispellingBomb, 500);
             string rejection;
             OrdnanceInfusionRecord decoded = OrdnanceInfusionRecordCodec.TryDecode("chemist",
                 OrdnanceInfusionRecordCodec.Encode(cursed), out rejection);
             Assertions.True(decoded != null && decoded.Equals(cursed), "a curse choice and Precise Bomb round-trip: " + rejection);
             int[] unknown = OrdnanceInfusionRecordCodec.Encode(cursed);
-            unknown[OrdnanceInfusionRecordCodec.ModifierSlot] = 14;
+            unknown[OrdnanceInfusionRecordCodec.ModifierSlot] = 13;
             Assertions.True(OrdnanceInfusionRecordCodec.TryDecode("chemist", unknown, out rejection) == null,
                 "an unknown modifier is an invalid layer");
             int[] flags = OrdnanceInfusionRecordCodec.Encode(cursed);
-            flags[OrdnanceInfusionRecordCodec.RiderSlot] = 2;
+            flags[OrdnanceInfusionRecordCodec.RiderSlot] = 4;
             Assertions.True(OrdnanceInfusionRecordCodec.TryDecode("chemist", flags, out rejection) == null,
                 "an unknown rider flag is an invalid layer");
+            int[] incompatible = OrdnanceInfusionRecordCodec.Encode(OrdnanceInfusionRecord.Create("chemist", 12, 4,
+                OrdnanceModifierCodes.Holy, OrdnanceRiderFlags.DispellingBomb, 500));
+            incompatible[OrdnanceInfusionRecordCodec.ModifierSlot] = OrdnanceModifierCodes.Acid;
+            Assertions.True(OrdnanceInfusionRecordCodec.TryDecode("chemist", incompatible, out rejection) == null,
+                "Dispelling with Acid is an invalid layer");
+            Assertions.True(OrdnanceInfusionRecordCodec.TryDecode("chemist", OrdnanceInfusionRecordCodec.Encode(
+                OrdnanceInfusionRecord.Create("chemist", 6, 2, OrdnanceModifierCodes.Unmodified, OrdnanceRiderFlags.DispellingBomb,
+                    10)), out rejection) != null, "Dispelling alone persists");
             Assertions.Equal(OrdnanceModifierCodes.Unmodified,
                 StarredModifierPolicy.Applied(OrdnanceModifierCodes.Acid, OrdnanceModifierCodes.ExplodingBullet),
                 "two starred choices apply none");
             Assertions.Equal(OrdnanceModifierCodes.CurseIdiocy, StarredModifierPolicy.Applied(OrdnanceModifierCodes.CurseIdiocy),
                 "one curse choice applies");
+        }
+
+        /// <summary>Review F3: one d20 for the hit, tested against eligible effects in descending caster-level order, stopping
+        /// after one actual removal.</summary>
+        internal static void SingleRollTargetedDispel()
+        {
+            // Alchemist 8, d20 10: check 18 beats an effect of caster level 7 or less.
+            var tried = new System.Collections.Generic.List<int>();
+            int removed = TargetedDispelPolicy.Resolve(8, 10, new[] { 12, 7, 5, 3 }, index => { tried.Add(index); return true; });
+            Assertions.Equal(1, removed, "the highest effect the one check beats is removed");
+            Assertions.Equal("1", string.Join(",", tried), "the caster level 12 effect is not dispatched; stop after one removal");
+            tried.Clear();
+            removed = TargetedDispelPolicy.Resolve(8, 10, new[] { 12, 7, 5, 3 }, index => { tried.Add(index); return index == 2; });
+            Assertions.Equal(2, removed, "a dispatch that removed nothing moves on with the same check");
+            Assertions.Equal("1,2", string.Join(",", tried), "no reroll: the same check is carried");
+            Assertions.Equal(-1, TargetedDispelPolicy.Resolve(1, 2, new[] { 9, 5 }, index => true), "a low check removes nothing");
+            Assertions.True(TargetedDispelPolicy.Beats(8, 10, 7) && !TargetedDispelPolicy.Beats(8, 10, 8), "d20 + CL >= 11 + effect CL");
         }
 
         internal static void IdentitiesAndText()
@@ -135,6 +177,9 @@ namespace KingmakerGunslinger.DomainTests
             foreach (string symbol in symbols.Concat(new[] { "KMG.GunChemist.StarredModifier.Buff" }))
                 Assertions.True(manifest.Split(new[] { "\"" + symbol + "\"" }, StringSplitOptions.None).Length == 2,
                     "exactly one manifest identity for " + symbol);
+            Assertions.True(GunChemistConversionText.Discovery("dispelling-bomb").StartsWith("Gun Chemist, 6th level. Not starred") &&
+                GunChemistConversionText.Discovery("dispelling-bomb").Contains("one targeted dispel check"),
+                "Dispelling text: unstarred, one check");
             foreach (string family in OrdnanceConversionCatalog.Families())
             {
                 string text = GunChemistConversionText.Discovery(family);

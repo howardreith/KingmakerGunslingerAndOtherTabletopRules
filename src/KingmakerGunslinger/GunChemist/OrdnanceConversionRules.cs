@@ -23,7 +23,6 @@ namespace KingmakerGunslinger.GunChemist
         DelayedAcid = 1,
         ProneOnFailedReflex = 2,
         StaggerEvilOnFailedFortitude = 3,
-        TargetedDispel = 4,
         BlindOnFailedFortitude = 5,
         GlueOnFailedReflex = 6,
         NauseaOnFailedFortitude = 7,
@@ -127,10 +126,6 @@ namespace KingmakerGunslinger.GunChemist
                 "1747eefb19e4e6649be836c5ae4ccc60", "b94ee802dc1574b4fb71215a4a6f11dc", 8, 6,
                 OrdnanceDamageKind.Holy, OrdnanceDirectRider.StaggerEvilOnFailedFortitude, OrdnanceSplashRider.None,
                 StaggeredBuffGuid, 1, "holy-bomb"),
-            new OrdnanceConversion(OrdnanceModifierCodes.Dispelling, "dispelling-bomb", "Dispelling Bomb",
-                "92085b99a3fd6e34b85f0e2bb67a17ba", "f80896af0e10d7c4f9454cf1ce50ada4", 6, 6,
-                OrdnanceDamageKind.None, OrdnanceDirectRider.TargetedDispel, OrdnanceSplashRider.None, null, 0,
-                "dispelling-bomb"),
             new OrdnanceConversion(OrdnanceModifierCodes.Blinding, "blinding-bomb", "Blinding Bomb",
                 "c3da68b2222768b4f9352fefd29ad15c", "bd05918a568c41e49aed7b9526ba596b", 8, 6,
                 OrdnanceDamageKind.Fire, OrdnanceDirectRider.BlindOnFailedFortitude,
@@ -165,6 +160,14 @@ namespace KingmakerGunslinger.GunChemist
                 Permanent, "explosive-bomb"),
         };
 
+        /// <summary>
+        /// Dispelling Bomb is not starred (review F2): an independent choice recorded as a rider flag, which exchanges the
+        /// alchemical damage for a targeted dispel on the direct target and may coexist with a compatible starred rider.
+        /// </summary>
+        internal static readonly OrdnanceUnstarredDiscovery Dispelling = new OrdnanceUnstarredDiscovery("dispelling-bomb",
+            "Dispelling Bomb", "92085b99a3fd6e34b85f0e2bb67a17ba", "f80896af0e10d7c4f9454cf1ce50ada4", 6,
+            OrdnanceRiderFlags.DispellingBomb);
+
         /// <summary>The plain infusion (no starred modifier) and Exploding Bullet both deal plain fire.</summary>
         internal static readonly OrdnanceConversion PlainFire = new OrdnanceConversion(OrdnanceModifierCodes.Unmodified,
             "alchemical-ordnance", "Alchemical Ordnance", null, null, 0, 6, OrdnanceDamageKind.Fire,
@@ -192,6 +195,50 @@ namespace KingmakerGunslinger.GunChemist
         {
             if (conversion == null) throw new ArgumentNullException("conversion");
             return conversion.RiderRounds == DiceRounds ? Math.Max(1, dice) : conversion.RiderRounds;
+        }
+    }
+
+    /// <summary>An unstarred discovery applied through a rider flag (Dispelling Bomb).</summary>
+    internal sealed class OrdnanceUnstarredDiscovery
+    {
+        internal OrdnanceUnstarredDiscovery(string key, string title, string nativeFeatureGuid, string nativeAbilityGuid,
+            int minimumLevel, int riderFlag)
+        {
+            Key = key;
+            Title = title;
+            NativeFeatureGuid = nativeFeatureGuid;
+            NativeAbilityGuid = nativeAbilityGuid;
+            MinimumLevel = minimumLevel;
+            RiderFlag = riderFlag;
+        }
+
+        internal string Key { get; private set; }
+        internal string Title { get; private set; }
+        internal string NativeFeatureGuid { get; private set; }
+        internal string NativeAbilityGuid { get; private set; }
+        internal int MinimumLevel { get; private set; }
+        internal int RiderFlag { get; private set; }
+    }
+
+    /// <summary>
+    /// Dispelling Bomb with a starred modifier (review F2, proposed adaptation): Dispelling exchanges the alchemical damage,
+    /// so it coexists only with starred choices whose effect is a rider rather than that damage: Force (prone), Holy
+    /// (stagger), Blinding, Tanglefoot, Choking and the four curses. Acid (its lingering die), Explosive (burning) and
+    /// Exploding Bullet (splash damage) are alchemical damage and exclude Dispelling, in both directions.
+    /// </summary>
+    internal static class DispellingCompatibility
+    {
+        internal static bool Compatible(int modifierCode)
+        {
+            switch (modifierCode)
+            {
+                case OrdnanceModifierCodes.Acid:
+                case OrdnanceModifierCodes.Explosive:
+                case OrdnanceModifierCodes.ExplodingBullet:
+                    return false;
+                default:
+                    return OrdnanceModifierCodes.IsKnown(modifierCode);
+            }
         }
     }
 
@@ -223,19 +270,26 @@ namespace KingmakerGunslinger.GunChemist
     /// </summary>
     internal static class OrdnanceConversionDamage
     {
+        /// <summary>Dispelling Bomb exchanges the alchemical damage (direct and splash) for its dispel.</summary>
+        internal static bool ExchangesDamage(int riderFlags)
+        {
+            return OrdnanceRiderFlags.Has(riderFlags, OrdnanceRiderFlags.DispellingBomb);
+        }
+
         internal static int Direct(OrdnanceConversion conversion, int rolledDice, int damageBonus,
-            OrdnanceAlignment alignment)
+            OrdnanceAlignment alignment, int riderFlags = OrdnanceRiderFlags.None)
         {
             if (conversion == null) throw new ArgumentNullException("conversion");
-            if (!conversion.DealsAlchemicalDamage) return 0;
+            if (!conversion.DealsAlchemicalDamage || ExchangesDamage(riderFlags)) return 0;
             int total = Math.Max(0, rolledDice + damageBonus);
             return conversion.Damage == OrdnanceDamageKind.Holy ? HolyOrdnanceRules.Scale(total, alignment) : total;
         }
 
-        internal static int Splash(OrdnanceConversion conversion, int minimum, OrdnanceAlignment alignment)
+        internal static int Splash(OrdnanceConversion conversion, int minimum, OrdnanceAlignment alignment,
+            int riderFlags = OrdnanceRiderFlags.None)
         {
             if (conversion == null) throw new ArgumentNullException("conversion");
-            if (!conversion.DealsAlchemicalDamage) return 0;
+            if (!conversion.DealsAlchemicalDamage || ExchangesDamage(riderFlags)) return 0;
             int value = Math.Max(0, minimum);
             return conversion.Damage == OrdnanceDamageKind.Holy ? HolyOrdnanceRules.Scale(value, alignment) : value;
         }
@@ -246,7 +300,8 @@ namespace KingmakerGunslinger.GunChemist
     {
         internal const int None = 0;
         internal const int PreciseBomb = 1;
-        internal const int Known = PreciseBomb;
+        internal const int DispellingBomb = 2;
+        internal const int Known = PreciseBomb | DispellingBomb;
 
         internal static bool Has(int flags, int flag) { return (flags & flag) == flag; }
     }
@@ -278,17 +333,40 @@ namespace KingmakerGunslinger.GunChemist
     }
 
     /// <summary>
-    /// Dispelling Bomb on an infusion: a targeted dispel against the direct target's spell effects, highest caster level
-    /// first, stopping at the first success (tabletop targeted dispel magic). The native thrown bomb tries every spell
-    /// buff; the conversion follows the tabletop single-effect rule and replaces the alchemical damage.
+    /// Dispelling Bomb on an infusion (review F3): one targeted dispel check for the hit. One d20 is rolled once and the
+    /// same result is tested against each eligible spell effect in descending caster-level order (d20 + Alchemist level
+    /// against 11 + the effect's caster level); the first effect that the check beats AND that is actually removed ends
+    /// the dispel. A failed comparison, or a dispatch that removed nothing, moves on to the next effect. The native thrown
+    /// bomb tries every buff with a fresh roll each; the existing Nalfeshnee targeted dispel documents why the native
+    /// rule cannot reuse one roll.
     /// </summary>
     internal static class TargetedDispelPolicy
     {
-        internal const bool StopsAfterFirstSuccess = true;
-
         internal static bool IsCandidate(bool isFromSpell, bool isNotDispelable)
         {
             return isFromSpell && !isNotDispelable;
+        }
+
+        internal static bool Beats(int casterLevel, int d20, int effectCasterLevel)
+        {
+            return casterLevel + d20 >= 11 + effectCasterLevel;
+        }
+
+        /// <summary>
+        /// Walks the effects (already in descending caster-level order) with one check; returns the index actually removed,
+        /// or -1. <paramref name="remove"/> performs one native removal and reports whether the effect is gone.
+        /// </summary>
+        internal static int Resolve(int casterLevel, int d20, int[] orderedEffectCasterLevels, Func<int, bool> remove)
+        {
+            if (orderedEffectCasterLevels == null) throw new ArgumentNullException("orderedEffectCasterLevels");
+            if (remove == null) throw new ArgumentNullException("remove");
+            if (d20 < 1 || d20 > 20) throw new ArgumentOutOfRangeException("d20");
+            for (int index = 0; index < orderedEffectCasterLevels.Length; index++)
+            {
+                if (!Beats(casterLevel, d20, orderedEffectCasterLevels[index])) continue;
+                if (remove(index)) return index;
+            }
+            return -1;
         }
     }
 }

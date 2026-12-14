@@ -51,6 +51,8 @@ namespace KingmakerGunslinger.GunChemist
             new Dictionary<string, BlueprintFeature>(StringComparer.Ordinal);
         internal readonly Dictionary<int, BlueprintActivatableAbility> ConversionToggles =
             new Dictionary<int, BlueprintActivatableAbility>();
+        /// <summary>Dispelling Bomb's independent (unstarred) toggle; not in <see cref="ModifierCodes"/>.</summary>
+        internal BlueprintActivatableAbility DispellingToggle;
     }
 
     /// <summary>
@@ -290,7 +292,39 @@ namespace KingmakerGunslinger.GunChemist
                     () => CreateConversionDiscovery(first, access.DisplayNameOf(native), native.Icon, set.AlchemistClass,
                         set.Ordnance, toggles.ToArray()));
                 set.ConversionFeatures[family] = feature;
+                if (family == "holy-bomb") RegisterDispelling(library, registry, set, access);
             }
+        }
+
+        /// <summary>Dispelling Bomb (review F2): an unstarred discovery whose own toggle sets a rider flag.</summary>
+        private static void RegisterDispelling(LibraryScriptableObject library, BlueprintRegistry registry,
+            GunChemistBlueprintSet set, BlueprintUnitFactAccess access)
+        {
+            OrdnanceUnstarredDiscovery dispelling = OrdnanceConversionCatalog.Dispelling;
+            BlueprintFeature native = BlueprintLibraryLookup.RequireExact<BlueprintFeature>(library,
+                dispelling.NativeFeatureGuid, "native Dispelling Bomb discovery");
+            string key = GunChemistConversionSymbols.LocalizationKey(dispelling.Key);
+            set.DispellingToggle = registry.Register<BlueprintActivatableAbility>(
+                GunChemistConversionSymbols.Toggle(dispelling.Key), () =>
+                {
+                    BlueprintActivatableAbility toggle = CreateModifierToggle("KMG_GunChemist_Conversion_DispellingBomb_ActivatableAbility",
+                        key + ".Toggle", dispelling.Title, GunChemistConversionText.DispellingToggle(), set.StarredModifierBuff,
+                        native.Icon);
+                    BlueprintUnitFactAccess.Resolve().Configure(toggle, access.DisplayNameOf(native),
+                        LocalizationService.Create(key + ".Toggle.Description", GunChemistConversionText.DispellingToggle()),
+                        native.Icon);
+                    return toggle;
+                });
+            BlueprintFeature feature = registry.Register<BlueprintFeature>(GunChemistConversionSymbols.Feature(dispelling.Key), () =>
+            {
+                BlueprintFeature created = CreateDiscovery("KMG_GunChemist_Conversion_DispellingBomb_Feature", key, dispelling.Title,
+                    GunChemistConversionText.Discovery(dispelling.Key), set.AlchemistClass, set.Ordnance,
+                    dispelling.MinimumLevel, native.Icon, set.DispellingToggle);
+                BlueprintUnitFactAccess.Resolve().Configure(created, access.DisplayNameOf(native),
+                    LocalizationService.Create(key + ".Description", GunChemistConversionText.Discovery(dispelling.Key)), native.Icon);
+                return created;
+            });
+            set.ConversionFeatures[dispelling.Key] = feature;
         }
 
         private static BlueprintActivatableAbility CreateConversionToggle(OrdnanceConversion conversion,
@@ -742,7 +776,13 @@ namespace KingmakerGunslinger.GunChemist
                 set.RepeatFire.AllFeatures.Length >= 2);
             check("infuse-toggle", set.InfuseNextReload.Buff == set.InfuseNextReloadBuff && !set.InfuseNextReload.IsOnByDefault);
             check("infusion-marker", set.Infusion.ComponentsArray.OfType<OrdnanceInfusionMarkerComponent>().Count() == 1);
-            check("conversion-families", set.ConversionFeatures.Count == OrdnanceConversionCatalog.Families().Count());
+            check("conversion-families", set.ConversionFeatures.Count == OrdnanceConversionCatalog.Families().Count() + 1);
+            BlueprintFeature dispellingFeature;
+            check("dispelling-unstarred", set.DispellingToggle != null && !set.ModifierCodes.ContainsKey(set.DispellingToggle) &&
+                set.ConversionFeatures.TryGetValue(OrdnanceConversionCatalog.Dispelling.Key, out dispellingFeature) &&
+                dispellingFeature.ComponentsArray.OfType<AddFacts>().Any(value => value.Facts.Contains(set.DispellingToggle)) &&
+                dispellingFeature.ComponentsArray.OfType<Kingmaker.Blueprints.Classes.Prerequisites.PrerequisiteClassLevel>()
+                    .Any(value => value.Level == OrdnanceConversionCatalog.Dispelling.MinimumLevel));
             check("conversion-toggles", set.ConversionToggles.Count == OrdnanceConversionCatalog.All.Length &&
                 set.ModifierCodes.Count == OrdnanceConversionCatalog.All.Length + 1 &&
                 set.ModifierCodes.Values.Distinct().Count() == set.ModifierCodes.Count);

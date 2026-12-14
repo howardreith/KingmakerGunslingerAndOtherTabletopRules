@@ -5,6 +5,7 @@ using System.Linq;
 using Kingmaker;
 using Kingmaker.Blueprints;
 using Kingmaker.Blueprints.Classes;
+using Kingmaker.Blueprints.Items;
 using Kingmaker.EntitySystem.Entities;
 using Kingmaker.Items;
 using Kingmaker.UnitLogic;
@@ -27,27 +28,114 @@ namespace KmgLoaderCompatHarness
         private sealed class ConversionCase
         {
             internal string Label;
-            internal int Code;
+            internal int Code;              // the starred modifier (0 = none)
+            internal bool Dispelling;       // the unstarred Dispelling Bomb toggle
             internal string Key;
-            internal bool NoDamage;
-            internal string[] Buffs;
+            internal Action<UnitEntityData> Setup;
+            internal Func<JObject, UnitEntityData, string> Check;  // null = passed, otherwise the failure
         }
 
-        private static readonly ConversionCase[] ConversionCases =
+        private const string StaggeredGuid = "df3950af5a783bd4d91ab73eb8fa0fd3";
+        private const string BlindSpellEffectGuid = "0ec36e7596a4928489d2049e1e1c76a7";
+        private const string DazzledSpellEffectGuid = "df6d1025da07524429afbae248845ecc";
+
+        private static bool HasBuff(UnitEntityData unit, string name)
         {
-            new ConversionCase { Label = "acid", Code = 2, Key = "acid-bomb", Buffs = new[] { "AcidBombBuff" } },
-            new ConversionCase { Label = "force", Code = 3, Key = "force-bomb", Buffs = new string[0] },
-            new ConversionCase { Label = "holy", Code = 4, Key = "holy-bomb", Buffs = new string[0] },
-            new ConversionCase { Label = "dispelling", Code = 5, Key = "dispelling-bomb", NoDamage = true, Buffs = new string[0] },
-            new ConversionCase { Label = "blinding", Code = 6, Key = "blinding-bomb", Buffs = new[] { "BlindnessBuff" } },
-            new ConversionCase { Label = "tanglefoot", Code = 7, Key = "tanglefoot-bomb",
-                Buffs = new[] { "TanglefootBuff", "TanglefootBombBuff" } },
-            new ConversionCase { Label = "choking", Code = 8, Key = "choking-bomb", NoDamage = true,
-                Buffs = new[] { "ChokingBombBuff" } },
-            new ConversionCase { Label = "curse-weakness", Code = 12, Key = "cursed-bomb.weakness",
-                Buffs = new[] { "BestowCurseWeaknessBuff" } },
-            new ConversionCase { Label = "explosive", Code = 13, Key = "explosive-bomb", Buffs = new[] { "ExplosiveBombBuff" } },
-        };
+            return unit.Descriptor.Buffs.RawFacts.Any(fact => fact.Blueprint.name == name);
+        }
+
+        private static string Delivery(JObject row) { return (string)row["lastDelivery"] ?? string.Empty; }
+
+        private static int Field(string delivery, string name)
+        {
+            var match = System.Text.RegularExpressions.Regex.Match(delivery, "(?:^|;)" + name + "=(-?\\d+)");
+            return match.Success ? int.Parse(match.Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture) : -1;
+        }
+
+        /// <summary>A controlled spell effect: a native buff from the target's own context, at a chosen caster level.</summary>
+        private static Kingmaker.UnitLogic.Buffs.Buff SpellEffect(UnitEntityData target, string guid, int casterLevel)
+        {
+            var blueprint = ResourcesLibrary.TryGetBlueprint<Kingmaker.UnitLogic.Buffs.Blueprints.BlueprintBuff>(guid);
+            var context = new Kingmaker.UnitLogic.Mechanics.MechanicsContext(target, target.Descriptor, blueprint);
+            typeof(Kingmaker.UnitLogic.Mechanics.MechanicsContext).GetField("m_Params",
+                    System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)
+                .SetValue(context, new Kingmaker.UnitLogic.Abilities.AbilityParams { CasterLevel = casterLevel });
+            Kingmaker.UnitLogic.Buffs.Buff buff = target.Descriptor.AddBuff(blueprint, context, TimeSpan.FromMinutes(10));
+            if (buff == null) throw new InvalidOperationException("the controlled spell effect " + blueprint.name + " was refused");
+            buff.IsFromSpell = true;
+            return buff;
+        }
+
+        private static ConversionCase[] ConversionCases()
+        {
+            return new[]
+            {
+                new ConversionCase { Label = "acid", Code = 2, Key = "acid-bomb",
+                    Check = (row, target) => Delivery(row).Contains("damage=Acid") && HasBuff(target, "AcidBombBuff")
+                        ? null : "acid damage and the delayed-acid buff" },
+                new ConversionCase { Label = "force", Code = 3, Key = "force-bomb",
+                    Check = (row, target) => !Delivery(row).Contains("damage=Force") ? "force damage" :
+                        Delivery(row).Contains("rider=saved") ? null :
+                        Delivery(row).Contains("rider=prone") && target.Descriptor.State.Prone.Active ? null : "the target is not prone" },
+                new ConversionCase { Label = "holy-evil", Code = 4, Key = "holy-bomb",
+                    Setup = target => target.Descriptor.Alignment.Set(Kingmaker.Enums.Alignment.ChaoticEvil),
+                    Check = (row, target) => Field(Delivery(row), "total") != Field(Delivery(row), "rolled") + 4 ? "full damage to evil" :
+                        Delivery(row).Contains("rider=saved") ? null :
+                        HasBuff(target, "Staggered") ? null : "an evil target failed and is not staggered" },
+                new ConversionCase { Label = "holy-good", Code = 4, Key = "holy-bomb",
+                    Setup = target => target.Descriptor.Alignment.Set(Kingmaker.Enums.Alignment.LawfulGood),
+                    Check = (row, target) => Field(Delivery(row), "total") == 0 && Delivery(row).Contains("rider=not-evil") &&
+                        !HasBuff(target, "Staggered") ? null : "a good target took holy damage or was staggered" },
+                new ConversionCase { Label = "dispelling-multiple", Dispelling = true, Key = "alchemical-ordnance",
+                    Setup = target => { SpellEffect(target, StaggeredGuid, 12); SpellEffect(target, DazzledSpellEffectGuid, 7);
+                        SpellEffect(target, BlindSpellEffectGuid, 3); },
+                    Check = DispelCheck },
+                new ConversionCase { Label = "dispelling-with-blinding", Code = 5, Dispelling = true, Key = "blinding-bomb",
+                    Setup = target => SpellEffect(target, StaggeredGuid, 1),
+                    Check = (row, target) => Field(Delivery(row), "total") != 0 ? "Dispelling with Blinding dealt alchemical damage" :
+                        !Delivery(row).Contains("dispel=d20=") ? "the dispel did not run with Blinding" :
+                        Delivery(row).Contains("rider=saved") || HasBuff(target, "BlindnessBuff") ? null :
+                        "the Blinding rider is missing without a save" },
+                new ConversionCase { Label = "blinding", Code = 5, Key = "blinding-bomb",
+                    Check = (row, target) => Delivery(row).Contains("rider=saved") || HasBuff(target, "BlindnessBuff") ? null : "blindness" },
+                new ConversionCase { Label = "tanglefoot", Code = 6, Key = "tanglefoot-bomb",
+                    Check = (row, target) => Delivery(row).Contains("rider=saved") ||
+                        (HasBuff(target, "TanglefootBuff") && HasBuff(target, "TanglefootBombBuff")) ? null : "entangle and glue" },
+                new ConversionCase { Label = "choking", Code = 7, Key = "choking-bomb",
+                    Setup = target => target.Descriptor.Stats.Constitution.BaseValue = 1,
+                    Check = (row, target) => Field(Delivery(row), "total") != 0 ? "Choking dealt damage" :
+                        Delivery(row).Contains("rider=saved") || HasBuff(target, "ChokingBombBuff") ? null : "nausea" },
+                new ConversionCase { Label = "curse-weakness", Code = 11, Key = "cursed-bomb.weakness",
+                    Check = (row, target) => Delivery(row).Contains("rider=saved") || HasBuff(target, "BestowCurseWeaknessBuff") ? null : "curse" },
+                new ConversionCase { Label = "explosive", Code = 12, Key = "explosive-bomb",
+                    Check = (row, target) => HasBuff(target, "ExplosiveBombBuff") ? null : "burning" },
+            };
+        }
+
+        /// <summary>
+        /// One check for the hit (review F3): with effects at caster levels 12, 7 and 3 and the creator's Alchemist level 12,
+        /// the d20 the dispel reports decides exactly which single effect must be gone (the highest one the check beats) and
+        /// that the others remain.
+        /// </summary>
+        private static string DispelCheck(JObject row, UnitEntityData target)
+        {
+            string delivery = Delivery(row);
+            if (Field(delivery, "total") != 0 || !delivery.Contains("damage=exchanged")) return "Dispelling dealt alchemical damage";
+            int d20 = Field(delivery, "dispel=d20");
+            if (d20 < 1) return "the dispel reported no d20";
+            int[] levels = { 12, 7, 3 };
+            string[] guids = { StaggeredGuid, DazzledSpellEffectGuid, BlindSpellEffectGuid };
+            int expected = Array.FindIndex(levels, level => 12 + d20 >= 11 + level);
+            row["dispelExpectedIndex"] = expected;
+            for (int index = 0; index < levels.Length; index++)
+            {
+                bool present = target.Descriptor.Buffs.RawFacts.Any(fact => fact.Blueprint.AssetGuid == guids[index] &&
+                    ((Kingmaker.UnitLogic.Buffs.Buff)fact).IsFromSpell);
+                if (present == (index == expected))
+                    return "after d20 " + d20 + " the effect at caster level " + levels[index] + " is " + (present ? "present" : "gone");
+            }
+            return null;
+        }
 
         private IEnumerator<object> GunChemistConversions()
         {
@@ -69,8 +157,9 @@ namespace KmgLoaderCompatHarness
                 ["nativeNamesAndIcons"] = new JArray(features.Values.Cast<BlueprintFeature>().Select(value =>
                     value.Name + (value.Icon == null ? ":no-icon" : ":icon")))
             };
-            Expect((int)Record["published"]["families"] == 9 && (int)Record["published"]["toggles"] == 12 &&
+            Expect((int)Record["published"]["families"] == 9 && (int)Record["published"]["toggles"] == 11 &&
                 (int)Record["published"]["inDiscoverySelection"] == 9, "the nine conversions are not published");
+            var dispellingBlueprint = (BlueprintActivatableAbility)Member(set, "DispellingToggle");
 
             UnitEntityData chemist = PersistentWitness(Near(3f, 0f));
             chemist.Descriptor.Stats.Intelligence.BaseValue = 18;
@@ -89,7 +178,20 @@ namespace KmgLoaderCompatHarness
             forceToggle.IsOn = true;
             Record["exclusive"] = new JObject { ["acidOn"] = acidToggle.IsOn, ["forceOn"] = forceToggle.IsOn };
             Expect(!acidToggle.IsOn && forceToggle.IsOn, "two starred modifiers stayed armed together");
+            // Review F2: Dispelling stays armed with Force (compatible) and switches Acid off (incompatible), both ways.
+            ActivatableAbility dispellingToggle = Owned(chemist, dispellingBlueprint);
+            dispellingToggle.IsOn = true;
+            bool withForce = dispellingToggle.IsOn && forceToggle.IsOn;
+            acidToggle.IsOn = true;
+            Record["exclusive"]["dispellingWithForce"] = withForce;
+            Record["exclusive"]["acidSwitchesDispellingOff"] = acidToggle.IsOn && !dispellingToggle.IsOn && !forceToggle.IsOn;
+            dispellingToggle.IsOn = true;
+            Record["exclusive"]["dispellingSwitchesAcidOff"] = dispellingToggle.IsOn && !acidToggle.IsOn;
+            Expect(withForce && (bool)Record["exclusive"]["acidSwitchesDispellingOff"] &&
+                (bool)Record["exclusive"]["dispellingSwitchesAcidOff"], "Dispelling's compatibility was not enforced");
             forceToggle.IsOn = false;
+            acidToggle.IsOn = false;
+            dispellingToggle.IsOn = false;
 
             ItemsCollection inventory = Game.Instance.Player.Inventory;
             inventory.Add(Ammo("BlackPowder"), 14);
@@ -110,20 +212,24 @@ namespace KmgLoaderCompatHarness
             foreach (object wait in FireHeld(chemist, warmup, shots, "warmup")) yield return wait;
             yield return GameSeconds(6.5);
             int index = 0;
-            foreach (ConversionCase test in ConversionCases)
+            foreach (ConversionCase test in ConversionCases())
             {
                 index++;
                 UnitEntityData target = Dummy(chemist, chemist.Position + chemist.OrientationDirection * 6f +
-                    new Vector3(2.5f * index - 12f, 0f, 0f));
+                    new Vector3(2.5f * index - 14f, 0f, 0f));
                 yield return GameSeconds(0.3);
-                ActivatableAbility toggle = Owned(chemist, (BlueprintActivatableAbility)toggles[test.Code]);
+                if (test.Setup != null) test.Setup(target);
+                ActivatableAbility toggle = test.Code == 0 ? null : Owned(chemist, (BlueprintActivatableAbility)toggles[test.Code]);
                 JObject reload = null;
                 JObject row = null;
                 for (int attempt = 1; attempt <= 2; attempt++)
                 {
                     // Fixture: a full pool for every case (level-ups raise the maximum without refilling it).
                     chemist.Descriptor.Resources.Restore(resource);
-                    toggle.IsOn = true;
+                    foreach (ActivatableAbility armed in chemist.Descriptor.ActivatableAbilities.Enumerable.ToArray())
+                        if (armed.IsOn && armed.Blueprint.name.StartsWith("KMG_GunChemist_Conversion_")) armed.IsOn = false;
+                    if (toggle != null) toggle.IsOn = true;
+                    dispellingToggle.IsOn = test.Dispelling;
                     intent.IsOn = true;
                     reload = ProductReload(chemist, Ammo("BlackPowder"), Ammo("LeadBall"));
                     long missed = Counter(GunChemistRuntimeType, "ConsumedWithoutHit");
@@ -135,18 +241,14 @@ namespace KmgLoaderCompatHarness
                     yield return GameSeconds(6.5);
                 }
                 row["reload"] = reload["status"];
-                row["armedAtReload"] = toggle.IsOn;
                 row["targetBuffs"] = new JArray(target.Descriptor.Buffs.RawFacts.Select(fact => fact.Blueprint.name));
                 row["targetProne"] = target.Descriptor.State.Prone.Active;
-                string delivery = (string)row["lastDelivery"] ?? string.Empty;
-                bool saved = delivery.Contains("rider=saved");
-                bool buffsPresent = test.Buffs.All(name => ((JArray)row["targetBuffs"]).Any(value => (string)value == name));
-                row["riderSaved"] = saved;
-                row["riderBuffsPresent"] = buffsPresent;
+                string delivery = Delivery(row);
                 Expect((int)row["deliveriesDelta"] == 1 && delivery.Contains("conversion=" + test.Key),
                     test.Label + ": the shot did not deliver its conversion exactly once");
-                Expect(!test.NoDamage || delivery.Contains("total=0"), test.Label + ": an exchanged discovery dealt damage");
-                Expect(saved || buffsPresent, test.Label + ": the native rider buff is missing without a save");
+                string failure = test.Check(row, target);
+                row["check"] = failure ?? "passed";
+                Expect(failure == null, test.Label + ": " + failure);
                 yield return GameSeconds(6.5);
             }
 
@@ -166,6 +268,54 @@ namespace KmgLoaderCompatHarness
             shots["precise"]["besideName"] = beside.CharacterName;
             Expect(precise.Contains("explodingBullet=") && precise.Contains(chemist.CharacterName + ":precise-excluded"),
                 "Precise Bomb did not leave the shooter out of the Exploding Bullet splash");
+            yield return GameSeconds(6.5);
+
+            // Review F1: Dragon's Breath carrying a Holy infusion and Precise Bomb. The ordnance portion follows the splash
+            // branch: an evil creature takes the full minimum (10) as holy damage, a good one none, and an ally in the cone is
+            // left out of the ordnance; the cartridge packet and its save are separate.
+            explodingToggle.IsOn = false;
+            // The Exploding Bullet dummies stand inside the cone's reach: removed so only the three cone creatures remain.
+            RemoveWitness(close);
+            RemoveWitness(beside);
+            for (int frame = 0; frame < 5; frame++) yield return null;
+            object cartridges = Cartridges();
+            inventory.Add((BlueprintItem)Member(cartridges, "DragonsBreath"), 2);
+            ActivatableAbility useDragon = Activatable(chemist, (BlueprintActivatableAbility)Member(cartridges, "UseDragonsBreath"));
+            var blunderbuss = new ItemEntityWeapon(Firearm("Blunderbuss"));
+            chemist.Body.HandsEquipmentSets[1].PrimaryHand.InsertItem(blunderbuss);
+            chemist.Body.CurrentHandEquipmentSetIndex = 1;
+            chemist.Descriptor.Resources.Restore(resource);
+            useDragon.IsOn = true;
+            Owned(chemist, (BlueprintActivatableAbility)toggles[4]).IsOn = true;
+            intent.IsOn = true;
+            Record["dragonsBreathReload"] = ProductReload(chemist, Ammo("BlackPowder"), Ammo("LeadBall"));
+            UnitEntityData evil = Dummy(chemist, chemist.Position + chemist.OrientationDirection * 2.5f);
+            UnitEntityData good = Dummy(chemist, chemist.Position + chemist.OrientationDirection * 3.5f + new Vector3(0.6f, 0f, 0f));
+            UnitEntityData ally = SpawnFriendly("ConeAlly", chemist.Position + chemist.OrientationDirection * 3f - new Vector3(0.6f, 0f, 0f));
+            evil.Descriptor.Alignment.Set(Kingmaker.Enums.Alignment.ChaoticEvil);
+            good.Descriptor.Alignment.Set(Kingmaker.Enums.Alignment.LawfulGood);
+            yield return GameSeconds(0.3);
+            int[] taken = { evil.Descriptor.Damage, good.Descriptor.Damage, ally.Descriptor.Damage };
+            UnityEngine.Random.InitState(SeedD6Pair(3, 5));
+            string error = null;
+            try
+            {
+                Product(ResolutionRuntimeType).GetMethod("Execute", Any).Invoke(null,
+                    new object[] { chemist, chemist.Position + chemist.OrientationDirection * 4f });
+            }
+            catch (System.Reflection.TargetInvocationException exception) { error = (exception.InnerException ?? exception).Message; }
+            string resolution = (string)ProductStatic(ResolutionRuntimeType, "LastResolution") ?? string.Empty;
+            Record["dragonsBreathHoly"] = new JObject
+            {
+                ["error"] = error, ["resolution"] = resolution,
+                ["damageTaken"] = new JArray(evil.Descriptor.Damage - taken[0], good.Descriptor.Damage - taken[1],
+                    ally.Descriptor.Damage - taken[2])
+            };
+            Expect(error == null && resolution.Contains("infused=True"), "the Holy-infused Dragon's Breath did not resolve");
+            Expect(System.Text.RegularExpressions.Regex.Matches(resolution, ":ordnance=10/10").Count == 1 &&
+                System.Text.RegularExpressions.Regex.Matches(resolution, ":ordnance=0/0").Count == 2 &&
+                resolution.Contains("precise-excluded"),
+                "the Dragon's Breath ordnance did not follow the Holy splash branch with Precise Bomb");
             Game.Instance.IsPaused = true;
         }
 

@@ -2379,6 +2379,7 @@ namespace KingmakerGunslinger.DomainTests
             Case("gun-chemist.precise-bomb-and-swarms", GunChemistConversionTests.PreciseBombAndSwarms),
             Case("gun-chemist.conversion-records", GunChemistConversionTests.RecordsCarryOnlyKnownModifiers),
             Case("gun-chemist.conversion-identities", GunChemistConversionTests.IdentitiesAndText),
+            Case("gun-chemist.single-roll-targeted-dispel", GunChemistConversionTests.SingleRollTargetedDispel),
             Case("gun-chemist.level-plan", GunChemistResolutionTests.LevelPlanMatchesTheInstalledProgression),
             Case("dual-pistols.plan-limits-each-pistol", DualPlanLimitsEachPistolToItsOwnRounds),
             Case("dual-pistols.plan-never-transfers", DualPlanNeverTransfersAnEmptyPistolsAttacks),

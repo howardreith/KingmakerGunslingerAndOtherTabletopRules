@@ -40,6 +40,7 @@ namespace KingmakerGunslinger.GunChemist
             internal readonly Dictionary<int, BlueprintScriptableObject> Abilities = new Dictionary<int, BlueprintScriptableObject>();
             internal readonly Dictionary<int, BlueprintBuff> RiderBuffs = new Dictionary<int, BlueprintBuff>();
             internal BlueprintBuff Dazzled, Entangled, Glued, Choking;
+            internal BlueprintScriptableObject DispellingAbility;
         }
 
         /// <summary>Resolves every native blueprint the conversions use; a missing one fails Gun Chemist start closed.</summary>
@@ -56,6 +57,8 @@ namespace KingmakerGunslinger.GunChemist
                     natives.RiderBuffs[conversion.Code] = BlueprintLibraryLookup.RequireExact<BlueprintBuff>(library,
                         conversion.RiderBuffGuid, "native " + conversion.Title + " rider");
             }
+            natives.DispellingAbility = BlueprintLibraryLookup.RequireExact<Kingmaker.UnitLogic.Abilities.Blueprints.BlueprintAbility>(
+                library, OrdnanceConversionCatalog.Dispelling.NativeAbilityGuid, "native Dispelling Bomb ability");
             natives.Dazzled = BlueprintLibraryLookup.RequireExact<BlueprintBuff>(library,
                 OrdnanceConversionCatalog.DazzledBuffGuid, "native Dazzled (Blinding Bomb splash)");
             natives.Entangled = BlueprintLibraryLookup.RequireExact<BlueprintBuff>(library,
@@ -129,15 +132,19 @@ namespace KingmakerGunslinger.GunChemist
             OrdnanceConversion conversion = OrdnanceConversionCatalog.For(record.ModifierCode);
             rolled = conversion.DealsAlchemicalDamage ? RollDice(conversion, record.Dice) : 0;
             OrdnanceAlignment alignment = AlignmentOf(target);
-            total = OrdnanceConversionDamage.Direct(conversion, rolled, record.DamageBonus, alignment);
+            total = OrdnanceConversionDamage.Direct(conversion, rolled, record.DamageBonus, alignment, record.RiderFlags);
             int applied = 0;
             if (total > 0)
                 applied = Rulebook.Trigger(new RuleDealDamage(wielder, target,
                     new DamageBundle(Packet(conversion, record.Dice, total))) { Modifier = 1f }).Damage;
             string rider = conversion.Direct == OrdnanceDirectRider.None ? "none" :
                 DirectRider(conversion, wielder, target, record, alignment);
-            summary = "conversion=" + conversion.Key + ";damage=" + conversion.Damage + ";alignment=" + alignment +
-                ";rider=" + rider;
+            bool dispelling = OrdnanceRiderFlags.Has(record.RiderFlags, OrdnanceRiderFlags.DispellingBomb);
+            string dispel = dispelling && _natives != null
+                ? Dispel(RiderContext(wielder, target, _natives.DispellingAbility, record), wielder, target, record.AlchemistLevel)
+                : "none";
+            summary = "conversion=" + conversion.Key + ";damage=" + (dispelling ? "exchanged" : conversion.Damage.ToString()) +
+                ";alignment=" + alignment + ";rider=" + rider + ";dispel=" + dispel;
             return applied;
         }
 
@@ -147,11 +154,20 @@ namespace KingmakerGunslinger.GunChemist
         /// </summary>
         internal static string DeliverSplash(UnitEntityData wielder, UnitEntityData target, OrdnanceInfusionRecord record)
         {
+            int amount, applied;
+            return DeliverSplash(wielder, target, record, out amount, out applied);
+        }
+
+        /// <summary>The splash branch with its computed amount and the damage actually applied (for a cone's own line).</summary>
+        internal static string DeliverSplash(UnitEntityData wielder, UnitEntityData target, OrdnanceInfusionRecord record,
+            out int amount, out int applied)
+        {
+            amount = 0;
+            applied = 0;
             if (!PreciseOrdnancePolicy.ReceivesSplash(record.RiderFlags, IsEnemy(wielder, target)))
                 return target.CharacterName + "=precise-excluded";
             OrdnanceConversion conversion = OrdnanceConversionCatalog.For(record.ModifierCode);
-            int amount = OrdnanceConversionDamage.Splash(conversion, record.MinimumDamage, AlignmentOf(target));
-            int applied = 0;
+            amount = OrdnanceConversionDamage.Splash(conversion, record.MinimumDamage, AlignmentOf(target), record.RiderFlags);
             if (amount > 0)
                 applied = Rulebook.Trigger(new RuleDealDamage(wielder, target,
                     new DamageBundle(Packet(conversion, 0, amount))) { Modifier = 1f }).Damage;
@@ -188,8 +204,6 @@ namespace KingmakerGunslinger.GunChemist
                     if (!HolyOrdnanceRules.StaggerApplies(alignment)) return "not-evil";
                     return Saved(context, target, SavingThrowType.Fortitude, record.SaveDc) ? "saved" :
                         Apply(target, buff, context, rounds);
-                case OrdnanceDirectRider.TargetedDispel:
-                    return Dispel(context, wielder, target);
                 case OrdnanceDirectRider.BlindOnFailedFortitude:
                     return Saved(context, target, SavingThrowType.Fortitude, record.SaveDc) ? "saved" :
                         Apply(target, buff, context, rounds);
@@ -256,26 +270,40 @@ namespace KingmakerGunslinger.GunChemist
             return applied == null ? buff.name + ":refused" : buff.name + ":" + (rounds > 0 ? rounds + "r" : "permanent");
         }
 
-        /// <summary>Targeted dispel: spell effects, highest caster level first, stopping at the first success.</summary>
-        private static string Dispel(MechanicsContext context, UnitEntityData wielder, UnitEntityData target)
+        /// <summary>
+        /// Targeted dispel with one check (review F3): one d20 through native dice for the hit, tested against each eligible
+        /// spell effect in descending caster-level order; each removal uses the native rule's no-roll branch (as the
+        /// Nalfeshnee's targeted dispel does), and only an effect actually gone ends the dispel.
+        /// </summary>
+        private static string Dispel(MechanicsContext context, UnitEntityData wielder, UnitEntityData target, int casterLevel)
         {
-            List<Buff> buffs = target.Buffs.Enumerable.ToList();
-            buffs.Sort((left, right) => -left.Context.Params.CasterLevel.CompareTo(right.Context.Params.CasterLevel));
-            int tried = 0;
-            foreach (Buff buff in buffs)
+            Buff[] ordered = target.Buffs.Enumerable
+                .Where(buff => buff != null && TargetedDispelPolicy.IsCandidate(buff.IsFromSpell, buff.IsNotDispelable))
+                .OrderByDescending(buff => buff.Context.Params.CasterLevel).ToArray();
+            var roll = new RuleRollDice(wielder, new DiceFormula(1, DiceType.D20)) { Reason = context };
+            int d20 = Rulebook.Trigger(roll).Result;
+            int removed = TargetedDispelPolicy.Resolve(casterLevel, d20,
+                ordered.Select(buff => buff.Context.Params.CasterLevel).ToArray(),
+                index => RemoveOne(context, wielder, target, ordered[index]));
+            return "d20=" + d20 + ";check=" + (casterLevel + d20) + ";eligible=" + ordered.Length + ";removed=" +
+                (removed < 0 ? "none" : ordered[removed].Blueprint.name + "@cl" + ordered[removed].Context.Params.CasterLevel);
+        }
+
+        private static bool RemoveOne(MechanicsContext context, UnitEntityData wielder, UnitEntityData target, Buff buff)
+        {
+            if (!IsLiveCandidate(target, buff)) return false;
+            var dispel = new RuleDispelMagic(wielder, target, buff, RuleDispelMagic.CheckType.None, StatType.Unknown)
             {
-                if (!TargetedDispelPolicy.IsCandidate(buff.IsFromSpell, buff.IsNotDispelable)) continue;
-                tried++;
-                var rule = new RuleDispelMagic(wielder, target, buff, RuleDispelMagic.CheckType.CasterLevel, StatType.Unknown)
-                {
-                    Reason = context
-                };
-                if (Rulebook.Trigger(rule).Success)
-                    return "dispelled=" + buff.Blueprint.name + ";tried=" + tried;
-                AddDispelMagicFailedTrigger failed = buff.Blueprint.GetComponent<AddDispelMagicFailedTrigger>();
-                if (failed != null) failed.OnDispelFailed(context, buff);
-            }
-            return "nothing-dispelled;tried=" + tried;
+                Reason = context
+            };
+            Rulebook.Trigger(dispel);
+            return !IsLiveCandidate(target, buff);
+        }
+
+        private static bool IsLiveCandidate(UnitEntityData target, Buff buff)
+        {
+            return target != null && buff != null && !buff.IsNotDispelable && buff.IsFromSpell &&
+                target.Buffs.Enumerable.Any(value => ReferenceEquals(value, buff));
         }
     }
 

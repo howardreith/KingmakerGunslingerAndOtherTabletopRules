@@ -189,12 +189,25 @@ namespace KingmakerGunslinger.GunChemist
             return StarredModifierPolicy.Applied(armed.ToArray());
         }
 
-        /// <summary>The non-starred discoveries captured with an infusion (Precise Bomb).</summary>
+        /// <summary>The non-starred discoveries captured with an infusion: Precise Bomb (owned) and Dispelling Bomb (armed,
+        /// and compatible with the armed starred modifier).</summary>
         internal static int RiderFlagsOf(UnitDescriptor unit)
         {
             GunChemistBlueprintSet set = _set;
-            return unit != null && set != null && set.PreciseBomb != null && unit.HasFact(set.PreciseBomb)
-                ? OrdnanceRiderFlags.PreciseBomb : OrdnanceRiderFlags.None;
+            if (unit == null || set == null) return OrdnanceRiderFlags.None;
+            int flags = set.PreciseBomb != null && unit.HasFact(set.PreciseBomb) ? OrdnanceRiderFlags.PreciseBomb : 0;
+            int armed = ArmedModifier(unit);
+            if (DispellingArmed(unit) && (armed == OrdnanceModifierCodes.Unmodified || DispellingCompatibility.Compatible(armed)))
+                flags |= OrdnanceRiderFlags.DispellingBomb;
+            return flags;
+        }
+
+        internal static bool DispellingArmed(UnitDescriptor unit)
+        {
+            GunChemistBlueprintSet set = _set;
+            return unit != null && set != null && set.DispellingToggle != null && unit.ActivatableAbilities != null &&
+                unit.ActivatableAbilities.Enumerable.Any(value => value != null && value.IsOn &&
+                    ReferenceEquals(value.Blueprint, set.DispellingToggle));
         }
 
         /// <summary>The code a starred toggle arms, or -1 for any other activatable.</summary>
@@ -205,12 +218,27 @@ namespace KingmakerGunslinger.GunChemist
             return ability != null && set != null && set.ModifierCodes.TryGetValue(ability.Blueprint, out code) ? code : -1;
         }
 
-        /// <summary>Starred modifiers exclude each other: switching one on switches every other one off at once.</summary>
+        /// <summary>
+        /// Starred modifiers exclude each other: switching one on switches every other one off at once. Dispelling Bomb is
+        /// independent (review F2): it stays armed with a compatible starred modifier, and it and an incompatible one (Acid,
+        /// Explosive, Exploding Bullet) switch each other off.
+        /// </summary>
         internal static void OnModifierToggleChanged(ActivatableAbility ability)
         {
-            if (ability == null || !ability.IsOn || ability.Owner == null || ModifierCodeOf(ability) < 0) return;
+            GunChemistBlueprintSet set = _set;
+            if (ability == null || !ability.IsOn || ability.Owner == null || set == null) return;
+            bool isDispelling = set.DispellingToggle != null && ReferenceEquals(ability.Blueprint, set.DispellingToggle);
+            int code = ModifierCodeOf(ability);
+            if (!isDispelling && code < 0) return;
             foreach (ActivatableAbility other in ability.Owner.ActivatableAbilities.Enumerable.ToArray())
-                if (!ReferenceEquals(other, ability) && other.IsOn && ModifierCodeOf(other) >= 0) other.IsOn = false;
+            {
+                if (ReferenceEquals(other, ability) || !other.IsOn) continue;
+                int otherCode = ModifierCodeOf(other);
+                bool otherDispelling = set.DispellingToggle != null && ReferenceEquals(other.Blueprint, set.DispellingToggle);
+                if (isDispelling && otherCode >= 0 && !DispellingCompatibility.Compatible(otherCode)) other.IsOn = false;
+                else if (!isDispelling && otherCode >= 0) other.IsOn = false;
+                else if (!isDispelling && otherDispelling && !DispellingCompatibility.Compatible(code)) other.IsOn = false;
+            }
         }
 
         // ---- Discharge ----
