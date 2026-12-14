@@ -681,9 +681,11 @@ namespace KingmakerGunslinger.GunChemist
             if (command == null || !command.IsFullAttack || command.Executor == null) return;
             UnitDescriptor caster = command.Executor.Descriptor;
             if (!InfuseFullAttackArmed(caster) || !HasFastOrdnance(caster)) return;
+            // The native command plans its attacks twice (Init, then OnStart); the binding is per command, counted once.
             lock (Gate)
             {
-                ArmedFor.Remove(command);
+                object existing;
+                if (ArmedFor.TryGetValue(command, out existing)) return;
                 ArmedFor.Add(command, new object());
             }
             System.Threading.Interlocked.Increment(ref _fullAttackArms);

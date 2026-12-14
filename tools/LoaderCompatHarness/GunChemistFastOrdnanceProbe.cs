@@ -132,7 +132,8 @@ namespace KmgLoaderCompatHarness
                 fullArm.IsOn = true;
                 foreach (object wait in FullAttack(chemist, target, pistol, rows, "interruptedBeforeReload", true)) yield return wait;
                 JObject interrupted = (JObject)rows["interruptedBeforeReload"];
-                Expect((long)interrupted["fullAttackArms"] == 1 && (int)interrupted["attackRolls"] == 1 &&
+                Expect((long)interrupted["fullAttackArms"] == 1 && interrupted["interruptedAtAttackIndex"] != null &&
+                    (string)interrupted["commandResult"] == "Interrupt" &&
                     (long)interrupted["fullAttackInfusions"] == 0 && (int)interrupted["usesSpent"] == 0 &&
                     !(bool)interrupted["armAfter"],
                     "an armed full attack interrupted before its first reload did not end the arm without spending");
@@ -204,16 +205,21 @@ namespace KmgLoaderCompatHarness
             int seen = shots;
             yield return Until(label + ": the full attack to end", () =>
             {
+                // Interrupted between the first attack (the native attack index has advanced) and the second attack's
+                // action, whose prefix makes the full attack's own reload.
+                if (interruptAfterFirstShot && !command.IsFinished && command.GetAttackIndex() >= 1 &&
+                    row["interruptedAtAttackIndex"] == null)
+                {
+                    row["interruptedAtAttackIndex"] = command.GetAttackIndex();
+                    row["roundsAtInterrupt"] = (int)FullState(pistol)["loadedRounds"];
+                    // A player cancel, as the native command queue makes it: a new order (a move to where the shooter
+                    // stands) marks the running attack to be interrupted as soon as possible.
+                    shooter.Commands.Run(new UnitMoveTo(shooter.Position, 0.3f));
+                }
                 if (observer.Shots.Count != seen)
                 {
                     seen = observer.Shots.Count;
-                    if (interruptAfterFirstShot && !command.IsFinished)
-                    {
-                        // Interrupted right after the first shot, before the full attack's own reload.
-                        shooter.Commands.InterruptAll(true);
-                        row["interruptedAfterShot"] = seen - shots;
-                    }
-                    else QueueNatural(19);
+                    if (!interruptAfterFirstShot) QueueNatural(19);
                 }
                 return command.IsFinished || Time.realtimeSinceStartup > r0 + 15f;
             }, 90);

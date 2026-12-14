@@ -34,3 +34,27 @@ exhaustion or a two-weapon sequence:
 - a cancelled or denied full attack (as opposed to an interrupted one).
 
 The interruption case is now exercised natively for review F15 (below, after the correction).
+
+## Review corrections F15 and F16
+
+| Session | Candidate | Package SHA-256 | Verdict | Notes |
+|---|---|---|---|---|
+| 20261214T184526Z | e6-c2 `aaa5f55d9` | `6d6624ac…` | FAIL (observer) | Exclusivity passed both ways. The interrupt waited for the harness shot log (which recorded both attacks), so the full attack completed. |
+| 20261214T185410Z | e6-c3 `8584807f8` | `cf9899a7…` | FAIL (observer) | The interrupt came at the right moment (attack index 1, pistol empty), but `InterruptAll(true)` skips a command whose attack animation is still running. |
+| 20261214T190226Z | e6-c4 `d0c5739eb` | `a5621c12fdfddd36494dbf0ebbc5c854d18c09b4c047a0fa332832bf80501010` | **PASS** | Below. The DLL is `d3a9f481…`. |
+
+Observations (e6-c4):
+
+- **The four original scenarios held.** Each armed full attack bound the intent exactly once.
+- **F16, exclusive modes.** Switching Infuse Full Attack on switched Infuse Next Reload off, and switching Infuse Next
+  Reload on switched Infuse Full Attack off.
+- **F15, interrupted before the first reload.**
+  - The setup: Infuse Full Attack armed, an ordinary preloaded pistol, a full attack.
+  - The interruption: after its first attack (native attack index 1, pistol empty), the observer gave a new order, as a
+    player cancel does.
+  - The command ended with `Interrupt` after 1 attack roll. No reload was infused, no use spent, and the arm is **off**.
+  - A later full attack without re-arming made 2 attacks with no arm binding, no full-attack infusion, no use spent and
+    no live discharge.
+
+Still pending (not exercised natively): target loss mid-chain, uses running out with the arm on, a two-pistol full
+attack, and a cancelled or denied full attack.
