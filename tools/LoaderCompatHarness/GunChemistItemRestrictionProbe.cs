@@ -9,6 +9,7 @@ using Kingmaker.EntitySystem.Entities;
 using Kingmaker.EntitySystem.Stats;
 using Kingmaker.Enums;
 using Kingmaker.Items;
+using Kingmaker.RuleSystem.Rules;
 using Kingmaker.UnitLogic;
 using Kingmaker.UnitLogic.ActivatableAbilities;
 using Kingmaker.UnitLogic.Commands;
@@ -20,10 +21,10 @@ namespace KmgLoaderCompatHarness
 {
     /// <summary>
     /// Review F17 (effort 4): an item restriction denies its own pistol only. A level-8 Gun Chemist party companion holds
-    /// two Normal pistols (set 0) and a third pistol alone in set 1. Each case loads the two pistols as named (infused through
-    /// Infuse Next Reload and the product's own reload, or ordinary), then makes a real preceding infused discharge from the
-    /// set-1 pistol (a native single attack) so the wielder's one live infused discharge this round is used, switches back
-    /// to set 0 with Use Off-Hand Pistol on, and issues the player's order: native ClickUnitHandler.OnClick on a hostile.
+    /// two Normal pistols. Each case loads them (infused through Infuse Next Reload and the product's own reload, or
+    /// ordinary), makes a real preceding infused discharge from one of them through the native attack rule with that exact
+    /// item (so the wielder's one live infused discharge this round is used), reloads that pistol to its case state, turns
+    /// Use Off-Hand Pistol on, and issues the player's order: native ClickUnitHandler.OnClick on a hostile.
     /// Cases: live primary + ordinary secondary; exchanged (ordinary primary + live secondary); both live; both ordinary;
     /// a primary whose infusion expired (game time advanced past its duration); and a companion without firing authority.
     /// Every attack roll is a forced natural 19. The restricted item must keep its round, layer and remaining duration; no
@@ -32,10 +33,11 @@ namespace KmgLoaderCompatHarness
     internal sealed partial class DeedLifecycleProbe
     {
         private const string ItemRestrictionFixture =
-            "a level-8 Gun Chemist party companion (Int 18, Dex 18, attack bonus +100), two Normal pistols in set 0 and a third " +
-            "pistol alone in set 1, 20 powder and 20 balls; a disposable hostile 5 m away (cannot move, +5000 hp); the preceding " +
-            "infused discharge is a real native single attack with the set-1 pistol; the order is ClickUnitHandler.OnClick on " +
-            "the hostile with the companion selected";
+            "a level-8 Gun Chemist party companion (Int 18, Dex 18, attack bonus +100), two Normal pistols, 20 powder and 20 " +
+            "balls; a disposable hostile 5 m away (cannot move, +5000 hp); the preceding infused discharge is the native attack " +
+            "rule (RuleAttackWithWeapon) with one of the two pistols, which is then reloaded to its case state (the other hand's " +
+            "pistol is put away for each load: a reload needs a free hand); the order is ClickUnitHandler.OnClick on the hostile " +
+            "with the companion selected";
 
         private IEnumerator<object> GunChemistItemRestriction()
         {
@@ -60,7 +62,6 @@ namespace KmgLoaderCompatHarness
             var p3 = new ItemEntityWeapon(Firearm("Pistol"));
             chemist.Body.HandsEquipmentSets[0].PrimaryHand.InsertItem(p1);
             chemist.Body.HandsEquipmentSets[0].SecondaryHand.InsertItem(p2);
-            chemist.Body.HandsEquipmentSets[1].PrimaryHand.InsertItem(p3);
             SwitchSet(chemist, 0);
             ActivatableAbility next = Toggle(chemist);
             ActivatableAbility selector = SelectionToggle(chemist);
@@ -89,6 +90,7 @@ namespace KmgLoaderCompatHarness
                 {
                     foreach (object wait in RestrictionCase(chemist, target, p1, p2, p3, next, selector, resource, name, rows))
                         yield return wait;
+                    Game.Instance.IsPaused = false;
                     yield return GameSeconds(6.5);
                 }
                 foreach (object wait in NoAuthorityCase(target, rows)) yield return wait;
@@ -182,51 +184,46 @@ namespace KmgLoaderCompatHarness
             rows[name] = row;
             Game.Instance.IsPaused = true;
             chemist.Descriptor.Resources.Restore(resource);
-            SwitchSet(chemist, 0);
             SetState(p1, EmptyNormal());
             SetState(p2, EmptyNormal());
-            bool p1Live = name == "primaryLive" || name == "bothLive" || name == "expiredPrimary";
-            bool p2Live = name == "exchanged" || name == "bothLive";
-            row["loadP1"] = LoadHand(chemist, next, selector, false, p1Live);
-            row["loadP2"] = LoadHand(chemist, next, selector, true, p2Live);
-            row["p1Loaded"] = ItemProof(p1);
-            row["p2Loaded"] = ItemProof(p2);
+            // No weapon-set switch (in combat a switch is applied later and counts as a move, which made the order a single
+            // attack built on the other set). The preceding real infused discharge comes from one of the two pistols itself
+            // (the donor), through the native attack rule with that exact item, and the donor is then reloaded to its state.
+            bool finalP1Live = name == "primaryLive" || name == "bothLive";
+            bool finalP2Live = name == "exchanged" || name == "bothLive";
+            bool donorIsP2 = name == "primaryLive" || name == "expiredPrimary";
+            ItemEntityWeapon donor = donorIsP2 ? p2 : p1;
+            row["donor"] = donorIsP2 ? "p2" : "p1";
+            row["loadP1"] = LoadHand(chemist, next, selector, false, !donorIsP2 || finalP1Live || name == "expiredPrimary");
             if (name == "expiredPrimary")
             {
-                long remaining = (long)row["p1Loaded"]["remainingSeconds"];
+                long remaining = (long)ItemProof(p1)["remainingSeconds"];
                 Game.Instance.AdvanceGameTime(TimeSpan.FromSeconds(remaining + 30));
                 row["advancedSeconds"] = remaining + 30;
+                // The engine's item-enchantment controller removes the expired layer on its own tick.
+                Game.Instance.IsPaused = false;
+                for (int frame = 0; frame < 10; frame++) yield return null;
+                Game.Instance.IsPaused = true;
                 row["p1LayerAfterAdvance"] = ItemProof(p1)["layerStatus"];
             }
-
-            // The preceding real infused discharge: the set-1 pistol, a native single attack.
-            SwitchSet(chemist, 1);
-            SetState(p3, EmptyNormal());
-            next.IsOn = true;
-            row["loadP3"] = ProductReload(chemist, Ammo("BlackPowder"), Ammo("LeadBall"));
-            next.IsOn = false;
+            row["loadP2"] = LoadHand(chemist, next, selector, true, donorIsP2 || finalP2Live);
             long live0 = Counter(GunChemistRuntimeType, "LiveDischarges");
-            int shots0 = observer.Shots.Count;
-            chemist.CombatState.Cooldown.StandardAction = 0f;
-            chemist.CombatState.Cooldown.MoveAction = 0f;
-            chemist.Commands.InterruptAll(true);
             QueueNatural(19);
-            var single = new UnitAttack(target) { IsSingleAttack = true };
-            single.IgnoreCooldown(null);
-            Game.Instance.IsPaused = false;
-            chemist.Commands.Run(single);
-            float r0 = Time.realtimeSinceStartup;
-            yield return Until(name + ": the preceding infused shot", () => single.IsFinished || Time.realtimeSinceStartup > r0 + 8f, 60);
+            var preceding = new RuleAttackWithWeapon(chemist, target, donor, 0);
+            Kingmaker.RuleSystem.Rulebook.Trigger(preceding);
             CancelNatural();
-            Game.Instance.IsPaused = true;
             row["preceding"] = new JObject
             {
-                ["result"] = single.Result.ToString(), ["attackRolls"] = observer.Shots.Count - shots0,
-                ["liveDischarges"] = Counter(GunChemistRuntimeType, "LiveDischarges") - live0, ["p3After"] = ItemProof(p3)
+                ["route"] = "native RuleAttackWithWeapon with the donor item",
+                ["attackRoll"] = preceding.AttackRoll == null ? null : preceding.AttackRoll.Result.ToString(),
+                ["liveDischarges"] = Counter(GunChemistRuntimeType, "LiveDischarges") - live0,
+                ["donorAfter"] = ItemProof(donor)
             };
+            row["reloadDonor"] = LoadHand(chemist, next, selector, donorIsP2, donorIsP2 ? finalP2Live : finalP1Live);
+            row["p1Loaded"] = ItemProof(p1);
+            row["p2Loaded"] = ItemProof(p2);
 
-            // The player's order with set 0, Use Off-Hand Pistol on.
-            SwitchSet(chemist, 0);
+            // The player's order, Use Off-Hand Pistol on.
             selector.IsOn = true;
             row["selectorOffHand"] = PrefersOffHand(chemist);
             row["allowanceUsedAtOrder"] = UsedAllowance(chemist);
@@ -247,7 +244,7 @@ namespace KmgLoaderCompatHarness
             row["orderAccepted"] = order != null;
             QueueNatural(19);
             Game.Instance.IsPaused = false;
-            r0 = Time.realtimeSinceStartup;
+            float r0 = Time.realtimeSinceStartup;
             int seen = shots;
             yield return Until(name + ": the player's order", () =>
             {
