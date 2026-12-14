@@ -18,7 +18,8 @@ namespace KingmakerGunslinger.Firing
 {
     /// <summary>
     /// Applies the firearm access rule (<see cref="FirearmUsePolicy"/>) to the individual shot. A character who may not
-    /// fire keeps every other attack of the native attack list: a longsword in the main hand still attacks while the
+    /// fire, or a firearm whose own load is restricted (<see cref="FirearmUseEligibility.ItemShotRefusal"/>), keeps every
+    /// other attack of the native attack list: a longsword in the main hand still attacks while the
     /// loaded pistol in the off hand stays loaded. Each firearm shot is removed when the native command builds its
     /// list, before any animation, roll or round; the two-weapon penalty is not charged when the attacks that remain
     /// all come from one hand. An order with nothing but shots never reaches this point (it is refused at construction).
@@ -124,23 +125,35 @@ namespace KingmakerGunslinger.Firing
             try
             {
                 UnitEntityData actor = __instance == null ? null : __instance.Executor;
-                if (actor == null || __result == null || __result.Count == 0 || FirearmUseEligibility.MayFire(actor)) return;
-                var fires = new List<bool>(__result.Count);
-                foreach (AttackHandInfo attack in __result) fires.Add(FiresFirearm(attack.Hand));
-                List<int> keep = FirearmUsePolicy.KeptAttacks(fires, false);
+                if (actor == null || __result == null || __result.Count == 0) return;
+                // Each shot is withheld for its own firearm: the wielder may not fire, or that item is restricted (a
+                // Dragon's Breath load, a live infusion past the round allowance). Another firearm's shots stay (F17).
+                var withheld = new List<bool>(__result.Count);
+                ItemEntityWeapon firearm = null;
+                string reason = null;
+                foreach (AttackHandInfo attack in __result)
+                {
+                    string itemReason = null;
+                    bool withhold = FiresFirearm(attack.Hand) &&
+                        FirearmUseEligibility.WithholdsShotsFrom(actor, attack.Hand.MaybeWeapon, out itemReason);
+                    if (withhold && firearm == null)
+                    {
+                        firearm = attack.Hand.MaybeWeapon;
+                        reason = itemReason;
+                    }
+                    withheld.Add(withhold);
+                }
+                List<int> keep = FirearmUsePolicy.KeptUnwithheld(withheld);
                 if (keep.Count == __result.Count) return;
                 if (keep.Count == 0)
                 {
                     // Nothing but shots. Every input route refuses this order before a command exists; a command built
                     // some other way keeps its native list so it can initialize, and is stopped before its first attack
                     // starts (BeforeStartAttack): no animation, roll, round or action.
-                    Refuse(__instance, actor, __result[0].Hand.MaybeWeapon, "full-attack");
+                    Refuse(__instance, actor, firearm, reason, "full-attack");
                     return;
                 }
                 var kept = new List<AttackHandInfo>(keep.Count);
-                ItemEntityWeapon firearm = null;
-                for (int index = 0; index < __result.Count && firearm == null; index++)
-                    if (fires[index]) firearm = __result[index].Hand.MaybeWeapon;
                 for (int number = 0; number < keep.Count; number++)
                 {
                     AttackHandInfo original = __result[keep[number]];
@@ -148,7 +161,7 @@ namespace KingmakerGunslinger.Firing
                     kept.Add(new AttackHandInfo(original.Hand, original.AttackBonusPenalty, number));
                 }
                 Record(__instance, actor, kept.Any(attack => IsMainHand(attack.Hand)), kept.Any(attack => IsOffHand(attack.Hand)));
-                Report(actor, firearm, "full-attack", __result.Count - kept.Count, kept.Count);
+                Report(actor, firearm, reason, "full-attack", __result.Count - kept.Count, kept.Count);
                 __result = kept;
             }
             catch (Exception exception)
@@ -162,18 +175,19 @@ namespace KingmakerGunslinger.Firing
             try
             {
                 UnitEntityData actor = __instance == null ? null : __instance.Executor;
-                if (actor == null || __result == null || __result.Count != 1 || FirearmUseEligibility.MayFire(actor) ||
-                    !FiresFirearm(__result[0].Hand)) return;
-                WeaponSlot other = OtherAttackSlot(actor);
+                if (actor == null || __result == null || __result.Count != 1 || !FiresFirearm(__result[0].Hand)) return;
                 ItemEntityWeapon firearm = __result[0].Hand.MaybeWeapon;
+                string reason;
+                if (!FirearmUseEligibility.WithholdsShotsFrom(actor, firearm, out reason)) return;
+                WeaponSlot other = OtherAttackSlot(actor);
                 if (other == null)
                 {
-                    Refuse(__instance, actor, firearm, "single-attack");
+                    Refuse(__instance, actor, firearm, reason, "single-attack");
                     return;
                 }
                 __result = new List<AttackHandInfo> { new AttackHandInfo(other, 0, 0) };
                 Record(__instance, actor, IsMainHand(other), IsOffHand(other));
-                Report(actor, firearm, "single-attack", 1, 1);
+                Report(actor, firearm, reason, "single-attack", 1, 1);
             }
             catch (Exception exception)
             {
@@ -190,13 +204,14 @@ namespace KingmakerGunslinger.Firing
             });
         }
 
-        private static void Refuse(UnitAttack command, UnitEntityData actor, ItemEntityWeapon firearm, string route)
+        private static void Refuse(UnitAttack command, UnitEntityData actor, ItemEntityWeapon firearm, string reason,
+            string route)
         {
             Commands.Remove(command);
             Commands.Add(command, new Withheld { Actor = actor, Refused = true });
             Interlocked.Increment(ref _refused);
             FirearmUseEligibility.Refused(actor, "attack-list:" + route,
-                FirearmUsePolicy.DeniedMessage(actor.CharacterName, firearm == null ? null : firearm.Name),
+                reason ?? FirearmUsePolicy.DeniedMessage(actor.CharacterName, firearm == null ? null : firearm.Name),
                 NativeFirearmAttackOrder.SimulatingInput);
         }
 
@@ -212,7 +227,8 @@ namespace KingmakerGunslinger.Firing
             return false;
         }
 
-        private static void Report(UnitEntityData actor, ItemEntityWeapon firearm, string route, int withheld, int kept)
+        private static void Report(UnitEntityData actor, ItemEntityWeapon firearm, string reason, string route, int withheld,
+            int kept)
         {
             Interlocked.Add(ref _shots, withheld);
             ModContext context;
@@ -220,7 +236,7 @@ namespace KingmakerGunslinger.Firing
                 context.Logger.Info("firearms", "use.shot-withheld", "route=" + route + ";unit=" + actor.CharacterName +
                     ";withheld=" + withheld + ";kept=" + kept + ";firearm=" + (firearm == null ? "none" : firearm.Blueprint.name));
             FirearmUseEligibility.Refused(actor, "shot-withheld:" + route,
-                FirearmUsePolicy.DeniedMessage(actor.CharacterName, firearm == null ? null : firearm.Name),
+                reason ?? FirearmUsePolicy.DeniedMessage(actor.CharacterName, firearm == null ? null : firearm.Name),
                 NativeFirearmAttackOrder.SimulatingInput);
         }
 
