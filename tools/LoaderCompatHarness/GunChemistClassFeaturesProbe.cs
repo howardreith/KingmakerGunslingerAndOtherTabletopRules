@@ -129,8 +129,11 @@ namespace KmgLoaderCompatHarness
         {
             try
             {
-                return Product(ClearMisfireRuntimeType).GetMethod("Execute", Any)
-                    .Invoke(null, new object[] { unit.Descriptor }).ToString();
+                // The caster-only overload, selected by its exact signature (review F10).
+                MethodInfo execute = Product(ClearMisfireRuntimeType).GetMethod("Execute", Any, null,
+                    new[] { typeof(UnitDescriptor) }, null);
+                if (execute == null) throw new MissingMethodException(ClearMisfireRuntimeType, "Execute(UnitDescriptor)");
+                return execute.Invoke(null, new object[] { unit.Descriptor }).ToString();
             }
             catch (TargetInvocationException exception) { return "error:" + (exception.InnerException ?? exception).Message; }
         }
