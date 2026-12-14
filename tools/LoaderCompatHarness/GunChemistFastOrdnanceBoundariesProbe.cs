@@ -585,9 +585,13 @@ namespace KmgLoaderCompatHarness
                     else
                     {
                         Expect(!(bool)row["allowanceUsedAtTurnStart"], "turn-based: the round allowance did not reset by the next real turn");
+                        // Native: a full attack already executing in a turn-based turn is not interrupted by ending the turn; it
+                        // completes inside its own command. Its own reload may be infused (one use each) and the arm must end
+                        // with it, never carrying over to a later command or turn.
                         Expect(attack["turnEndedAtAttackIndex"] != null && !(bool)attack["armAfter"] &&
-                            (long)attack["fullAttackInfusions"] == 0 && (int)attack["usesSpent"] == 0,
-                            "turn-based: ending the real turn during an armed full attack left the arm on or paid an infusion");
+                            (long)attack["fullAttackArms"] == 1 && (long)attack["fullAttackInfusions"] <= 1 &&
+                            (int)attack["usesSpent"] == (long)attack["fullAttackInfusions"],
+                            "turn-based: ending the real turn during an armed full attack left the arm on or paid outside the command");
                     }
                 }
             }
