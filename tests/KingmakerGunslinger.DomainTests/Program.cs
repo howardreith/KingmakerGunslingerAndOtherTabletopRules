@@ -2367,6 +2367,7 @@ namespace KingmakerGunslinger.DomainTests
             Case("gun-chemist.dragons-breath-roll", GunChemistResolutionTests.DragonsBreathSharedRollAndMisfire),
             Case("gun-chemist.savant-eligibility", GunChemistResolutionTests.SavantAppliesOnlyToGunChemistsFromLevelTwo),
             Case("gun-chemist.savant-discriminating-check", GunChemistResolutionTests.DiscriminatingCheckFromTheMission),
+            Case("gun-chemist.level-plan", GunChemistResolutionTests.LevelPlanMatchesTheInstalledProgression),
             Case("dual-pistols.plan-limits-each-pistol", DualPlanLimitsEachPistolToItsOwnRounds),
             Case("dual-pistols.plan-never-transfers", DualPlanNeverTransfersAnEmptyPistolsAttacks),
             Case("dual-pistols.plan-off-hand-only-keeps-schedule", DualPlanOffHandOnlyKeepsItsScheduledAttacks),

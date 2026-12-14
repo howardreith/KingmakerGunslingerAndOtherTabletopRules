@@ -375,13 +375,12 @@ namespace KingmakerGunslinger.GunChemist
             List<BlueprintFeatureBase> removed = archetype.RemoveFeatures.SelectMany(value => value.Features).ToList();
             List<BlueprintFeatureBase> added = archetype.AddFeatures.SelectMany(value => value.Features).ToList();
             if (archetype.GetParentClass() != set.AlchemistClass ||
-                archetype.RemoveFeatures.Length != 12 ||
-                archetype.RemoveFeatures.Select(value => value.Level).Distinct().Count() != 12 ||
+                !archetype.RemoveFeatures.Select(value => value.Level).SequenceEqual(GunChemistLevelPlan.RemovalLevels()) ||
                 removed.Count(value => ReferenceEquals(value, bombs)) != 10 ||
                 removed.Count(value => ReferenceEquals(value, throwAnything)) != 1 ||
                 removed.Count(value => ReferenceEquals(value, poisonResistance)) != 3 ||
                 removed.Count(value => ReferenceEquals(value, poisonImmunity)) != 1 ||
-                removed.Count != 15 ||
+                removed.Count != GunChemistLevelPlan.RemovedFeatureCount ||
                 added.Count(value => ReferenceEquals(value, set.CartridgeSavant)) != SavantLevels.Length ||
                 archetype.AddFeatures.Length != 1 + SavantLevels.Length || archetype.AddFeatures[0].Level != 1 ||
                 !archetype.AddFeatures[0].Features.SequenceEqual(new BlueprintFeatureBase[] {

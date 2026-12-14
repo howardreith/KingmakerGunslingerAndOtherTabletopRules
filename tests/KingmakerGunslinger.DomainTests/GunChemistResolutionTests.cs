@@ -43,6 +43,21 @@ namespace KingmakerGunslinger.DomainTests
             Assertions.Equal(0, DragonsBreathRules.SavantDamageBonus(false, 20, 5), "a Gunslinger gets base values only");
         }
 
+        internal static void LevelPlanMatchesTheInstalledProgression()
+        {
+            Assertions.True(string.Join(",", GunChemistLevelPlan.RemovalLevels()) == "1,2,3,5,7,8,9,10,11,13,15,17,19",
+                "removal levels: " + string.Join(",", GunChemistLevelPlan.RemovalLevels()));
+            Assertions.Equal(13, GunChemistLevelPlan.RemovalLevels().Length, "13 levels carry a removal");
+            Assertions.Equal(15, GunChemistLevelPlan.RemovedFeatureCount, "Throw Anything, 10 Bombs, 3 resistance, 1 immunity");
+            Assertions.Equal(7, GunChemistLevelPlan.SavantLevels.Length, "seven Savant ranks");
+            Assertions.Equal(SavantBonusAtLastRank(), 7, "the last rank reaches +7");
+        }
+
+        private static int SavantBonusAtLastRank()
+        {
+            return OrdnanceRules.SavantBonus(GunChemistLevelPlan.SavantLevels[GunChemistLevelPlan.SavantLevels.Length - 1]);
+        }
+
         internal static void DiscriminatingCheckFromTheMission()
         {
             // Level 8, Intelligence 14 (+2): cartridge DC 18, ordnance DC 16. Raw faces 3 and 5: Savant gives 10 before a

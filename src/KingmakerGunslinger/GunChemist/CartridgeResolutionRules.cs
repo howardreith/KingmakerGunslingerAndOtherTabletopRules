@@ -96,4 +96,38 @@ namespace KingmakerGunslinger.GunChemist
             return CartridgeAfterSave(roll, reflexSaved) + Math.Max(0, minimumOrdnance);
         }
     }
+
+    /// <summary>
+    /// The archetype's exact level plan (mission section 3, against the installed 2.1.7b progression): Throw Anything at
+    /// 1, a Bomb rank at every odd level 1 to 19, Poison Resistance at 2, 5 and 8, Poison Immunity at 10 are removed;
+    /// Cartridge Savant is added at 2, 5, 8, 11, 14, 17 and 20. One removal entry per level.
+    /// </summary>
+    internal static class GunChemistLevelPlan
+    {
+        internal static readonly int[] SavantLevels = { 2, 5, 8, 11, 14, 17, 20 };
+        internal static readonly int[] PoisonResistanceLevels = { 2, 5, 8 };
+        internal const int PoisonImmunityLevel = 10;
+
+        internal static int[] BombLevels()
+        {
+            var levels = new int[10];
+            for (int index = 0; index < levels.Length; index++) levels[index] = 1 + 2 * index;
+            return levels;
+        }
+
+        /// <summary>The distinct levels that carry at least one removal, ascending.</summary>
+        internal static int[] RemovalLevels()
+        {
+            var set = new System.Collections.Generic.SortedSet<int>(BombLevels());
+            foreach (int level in PoisonResistanceLevels) set.Add(level);
+            set.Add(PoisonImmunityLevel);
+            set.Add(1);
+            var result = new int[set.Count];
+            set.CopyTo(result);
+            return result;
+        }
+
+        /// <summary>Total removed feature entries: Throw Anything, ten Bomb ranks, three Poison Resistance, one Immunity.</summary>
+        internal static int RemovedFeatureCount { get { return 1 + BombLevels().Length + PoisonResistanceLevels.Length + 1; } }
+    }
 }
