@@ -98,7 +98,7 @@ namespace KingmakerGunslinger.Firing
                 }
                 GunChemist.OrdnanceDischargeEvaluation ordnance =
                     before.Repository.State.IsEmpty ? null :
-                    GunChemist.GunChemistRuntime.EvaluateShot(attackRoll.Initiator, exactWeapon);
+                    GunChemist.GunChemistRuntime.EvaluateShot(attackRoll.Initiator, exactWeapon, attackRoll);
                 if (ordnance != null && ordnance.Decision ==
                     GunChemist.OrdnanceDischargeDecision.WithheldRoundAllowance)
                 {

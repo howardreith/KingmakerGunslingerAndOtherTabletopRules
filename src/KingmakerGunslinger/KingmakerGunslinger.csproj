@@ -1349,6 +1349,8 @@
     <Compile Include="GunChemist\OrdnanceConversionRules.cs" />
     <Compile Include="GunChemist\OrdnanceConversionPresentation.cs" />
     <Compile Include="GunChemist\OrdnanceConversionRuntime.cs" />
+    <Compile Include="GunChemist\FastOrdnanceRules.cs" />
+    <Compile Include="GunChemist\FastOrdnancePatches.cs" />
     <Compile Include="Reloading\IFirearmReloadStateStore.cs" />
     <Compile Include="Reloading\ReloadRuntimeDiagnostics.cs" />
     <Compile Include="Reloading\ReloadTestMusketAbilityLogic.cs" />

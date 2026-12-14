@@ -51,6 +51,9 @@ namespace KingmakerGunslinger.GunChemist
             new Dictionary<string, BlueprintFeature>(StringComparer.Ordinal);
         internal readonly Dictionary<int, BlueprintActivatableAbility> ConversionToggles =
             new Dictionary<int, BlueprintActivatableAbility>();
+        internal BlueprintFeature FastOrdnance;
+        internal BlueprintActivatableAbility InfuseFullAttack;
+        internal BlueprintBuff InfuseFullAttackBuff;
         /// <summary>Dispelling Bomb's independent (unstarred) toggle; not in <see cref="ModifierCodes"/>.</summary>
         internal BlueprintActivatableAbility DispellingToggle;
     }
@@ -85,13 +88,17 @@ namespace KingmakerGunslinger.GunChemist
         internal const string FighterCombatFeatSelectionGuid = "41c8486641f7d6d4283ca9dae4147a9f";
 
         internal const string StarredModifierBuffSymbol = "KMG.GunChemist.StarredModifier.Buff";
+        internal const string FastOrdnanceSymbol = "KMG.GunChemist.FastOrdnance.Feature";
+        internal const string InfuseFullAttackSymbol = "KMG.GunChemist.InfuseFullAttack.Ability";
+        internal const string InfuseFullAttackBuffSymbol = "KMG.GunChemist.InfuseFullAttack.Buff";
 
         internal static readonly string[] Symbols = new[] {
             ArchetypeSymbol, OrdnanceSymbol, ResourceSymbol, InfuseNextReloadSymbol, InfuseNextReloadBuffSymbol,
             InfusionSymbol, RoundMarkerSymbol, PoolInitializedSymbol, CartridgeSavantSymbol, GunsmithSymbol,
             ClearMisfireSymbol, RepeatFireCombatFeatSymbol, RepeatFireSymbol, ChemicalStabilitySymbol,
             ExplodingBulletToggleBuffSymbol, ExplodingBulletToggleSymbol, ExplodingBulletSymbol,
-            StarredModifierBuffSymbol }.Concat(GunChemistConversionSymbols.All()).ToArray();
+            StarredModifierBuffSymbol }.Concat(GunChemistConversionSymbols.All())
+            .Concat(new[] { InfuseFullAttackBuffSymbol, InfuseFullAttackSymbol, FastOrdnanceSymbol }).ToArray();
 
         internal const string AlchemistClassGuid = "0937bec61c0dabc468428f496580c721";
         internal const string ThrowAnythingGuid = "65c538dcfd91930489ad3ab18ad9204b";
@@ -208,10 +215,11 @@ namespace KingmakerGunslinger.GunChemist
                 OrdnanceConversionCatalog.PreciseBombGuid, "native Precise Bomb");
             OrdnanceConversionRuntime.Configure(library);
             RegisterConversions(library, registry, set);
+            RegisterFastOrdnance(registry, set, icon);
             Validate(set, throwAnything, bombs, poisonResistance, poisonImmunity, firearmProficiency, gunsmithing);
             // Shared native lists change only after every Gun Chemist identity validated, so a failed start leaves them
             // untouched.
-            PublishDiscoveries(library, new[] { set.ChemicalStability, set.ExplodingBullet }
+            PublishDiscoveries(library, new[] { set.ChemicalStability, set.ExplodingBullet, set.FastOrdnance }
                 .Concat(set.ConversionFeatures.Values).ToArray());
             ExcludeFromNativeFastBombs(library, set);
             ExcludeFromNativeBombDiscoveries(library, set);
@@ -294,6 +302,36 @@ namespace KingmakerGunslinger.GunChemist
                 set.ConversionFeatures[family] = feature;
                 if (family == "holy-bomb") RegisterDispelling(library, registry, set, access);
             }
+        }
+
+        internal const string FastOrdnanceDescription =
+            "Gun Chemist, 8th level. Within a genuine full attack, you may fire more than one infused shot: the first infused " +
+            "shot of the full attack (with this round's infused shot still unused) opens a chain, and later infused shots of " +
+            "the same full attack against the same target continue it. Each infused reload still costs one use. It grants no " +
+            "extra attack, reload discount, free hand or second standard action, and it ends with the full attack (completed, " +
+            "interrupted, cancelled, or the target lost). Arm Infuse Full Attack to infuse the reloads that full attack itself " +
+            "makes. Replaces Fast Bombs for the Gun Chemist.";
+        internal const string InfuseFullAttackDescription =
+            "When active, the reloads your next full attack itself makes before a later attack (free reloads, such as Rapid " +
+            "Reload) are infused, one use each. A first shot that is already infused fires without a further charge; an " +
+            "ordinary first round stays ordinary; reloads outside a full attack are never infused by this, and no reload is " +
+            "made after the last attack. It switches off when that full attack ends, or when your uses run out. Requires " +
+            "Fast Ordnance.";
+
+        /// <summary>Fast Ordnance (E6): the discovery and its Infuse Full Attack arm (one full attack).</summary>
+        private static void RegisterFastOrdnance(BlueprintRegistry registry, GunChemistBlueprintSet set, Sprite icon)
+        {
+            set.InfuseFullAttackBuff = registry.Register<BlueprintBuff>(InfuseFullAttackBuffSymbol,
+                () => CreateHiddenBuff("KMG_GunChemist_InfuseFullAttack_Buff", "Infuse Full Attack",
+                    "Infuse Full Attack is armed for the next full attack."));
+            set.InfuseFullAttack = registry.Register<BlueprintActivatableAbility>(InfuseFullAttackSymbol,
+                () => CreateModifierToggle("KMG_GunChemist_InfuseFullAttack_ActivatableAbility",
+                    "KMG.GunChemist.InfuseFullAttack", "Infuse Full Attack", InfuseFullAttackDescription,
+                    set.InfuseFullAttackBuff, icon));
+            set.FastOrdnance = registry.Register<BlueprintFeature>(FastOrdnanceSymbol,
+                () => CreateDiscovery("KMG_GunChemist_FastOrdnance_Feature", "KMG.GunChemist.FastOrdnance", "Fast Ordnance",
+                    FastOrdnanceDescription, set.AlchemistClass, set.Ordnance, FastOrdnanceRules.MinimumAlchemistLevel, icon,
+                    set.InfuseFullAttack));
         }
 
         /// <summary>Dispelling Bomb (review F2): an unstarred discovery whose own toggle sets a rider flag.</summary>
@@ -776,6 +814,12 @@ namespace KingmakerGunslinger.GunChemist
                 set.RepeatFire.AllFeatures.Length >= 2);
             check("infuse-toggle", set.InfuseNextReload.Buff == set.InfuseNextReloadBuff && !set.InfuseNextReload.IsOnByDefault);
             check("infusion-marker", set.Infusion.ComponentsArray.OfType<OrdnanceInfusionMarkerComponent>().Count() == 1);
+            check("fast-ordnance", set.FastOrdnance != null && set.InfuseFullAttack != null &&
+                set.InfuseFullAttack.Buff == set.InfuseFullAttackBuff && !set.InfuseFullAttack.IsOnByDefault &&
+                set.FastOrdnance.HideNotAvailibleInUI &&
+                set.FastOrdnance.ComponentsArray.OfType<AddFacts>().Any(value => value.Facts.Contains(set.InfuseFullAttack)) &&
+                set.FastOrdnance.ComponentsArray.OfType<Kingmaker.Blueprints.Classes.Prerequisites.PrerequisiteClassLevel>()
+                    .Any(value => value.Level == FastOrdnanceRules.MinimumAlchemistLevel));
             check("conversion-families", set.ConversionFeatures.Count == OrdnanceConversionCatalog.Families().Count() + 1);
             BlueprintFeature dispellingFeature;
             check("dispelling-unstarred", set.DispellingToggle != null && !set.ModifierCodes.ContainsKey(set.DispellingToggle) &&

@@ -1,0 +1,48 @@
+using KingmakerGunslinger.GunChemist;
+
+namespace KingmakerGunslinger.DomainTests
+{
+    /// <summary>Gun Chemist effort 6: Fast Ordnance and Infuse Full Attack (mission section 6).</summary>
+    internal static class GunChemistFastOrdnanceTests
+    {
+        internal static void ChainOpensOnlyInsideAFreshFullAttack()
+        {
+            Assertions.Equal(8, FastOrdnanceRules.MinimumAlchemistLevel, "Fast Ordnance is a level-8 discovery");
+            Assertions.True(FastOrdnanceRules.OpensChain(true, true, false, false),
+                "the first live discharge of a full attack, with the round allowance unused, opens a chain");
+            Assertions.True(!FastOrdnanceRules.OpensChain(true, true, false, true),
+                "a prior unrelated infused shot this round cannot start a chain");
+            Assertions.True(!FastOrdnanceRules.OpensChain(true, false, false, false), "a single attack never opens a chain");
+            Assertions.True(!FastOrdnanceRules.OpensChain(false, true, false, false), "no chain without Fast Ordnance");
+            Assertions.True(!FastOrdnanceRules.OpensChain(true, true, true, false), "an open chain is not reopened");
+        }
+
+        internal static void ChainContinuesOnlyForTheSameCommandAndTarget()
+        {
+            Assertions.True(FastOrdnanceRules.ContinuesChain(true, true, true, true, true), "same full attack, same target");
+            Assertions.True(!FastOrdnanceRules.ContinuesChain(true, true, false, true, true),
+                "another command (or no open chain) keeps the one-per-round allowance");
+            Assertions.True(!FastOrdnanceRules.ContinuesChain(true, true, true, false, true), "target loss closes the chain");
+            Assertions.True(!FastOrdnanceRules.ContinuesChain(true, true, true, true, false),
+                "an ended, interrupted or cancelled command closes the chain");
+            Assertions.True(!FastOrdnanceRules.ContinuesChain(true, false, true, true, true), "not a genuine full attack");
+            Assertions.True(!FastOrdnanceRules.ContinuesChain(false, true, true, true, true), "Fast Ordnance is required");
+        }
+
+        internal static void InfuseFullAttackInfusesOnlyTheFullAttacksOwnReloads()
+        {
+            Assertions.True(InfuseFullAttackPolicy.InfusesReload(true, true, true, true),
+                "a reload the full attack makes before a later attack");
+            Assertions.True(!InfuseFullAttackPolicy.InfusesReload(true, true, false, false),
+                "a reload outside a full attack (auto-use alone never spends ordnance)");
+            Assertions.True(!InfuseFullAttackPolicy.InfusesReload(true, true, true, false),
+                "no speculative trailing reload after the last attack");
+            Assertions.True(!InfuseFullAttackPolicy.InfusesReload(false, true, true, true), "not armed");
+            Assertions.True(!InfuseFullAttackPolicy.InfusesReload(true, false, true, true), "Fast Ordnance is required");
+            Assertions.True(!InfuseFullAttackPolicy.UsesFullAttackIntent(true, true),
+                "Infuse Next Reload takes the very next load first");
+            Assertions.True(InfuseFullAttackPolicy.UsesFullAttackIntent(false, true), "otherwise the full-attack arm applies");
+            Assertions.True(!InfuseFullAttackPolicy.UsesFullAttackIntent(false, false), "nothing applies");
+        }
+    }
+}
