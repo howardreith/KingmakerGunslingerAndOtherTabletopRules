@@ -7,6 +7,29 @@ Session `gun-chemist-cartridge-resolution` (probe `tools/LoaderCompatHarness/Gun
 |---|---|---|---|---|
 | 20261214T000935Z | e3-c1 `8378b14ec` | — | FAIL | Initialization failed closed: the validator expected 12 removal levels, but the plan has 13. The plan is now a tested domain object. |
 | 20261214T002754Z | e3-c2 `fcea2a5aa` | `c4e667f65cabb891d2f9f62329461efa681d4aaf06c23e666bb8981012397b28` | **PASS** | Below. The DLL is `fa0d45b1…`. |
+| 20261214T025512Z | e3-c3 `3db821ffe` | `c258103b…` | FAIL (observer) | The cone's applied total covered five creatures (including fixture companions); only two dummies were measured. |
+| 20261214T031132Z | e3-c4 `170378aa7` | `ab016e9a…` | FAIL (observer) | Fixture companions' damage taken did not match their applied amounts (38 of 40, likely absorbed protections). The comparison is now restricted to the controlled dummies. |
+| 20261214T034422Z | e3-c5 `dee347438` | `50f0dc634cf60c8d4b0251d80d1c3a4bb01c0d2e767fb0d518f795065122beac` | **PASS** | Flare and Dragon's Breath as before. The two dummies' damage taken (10 + 10) equals their applied amounts (20). The DLL is `0109f1d8…`. |
+
+## Review F7: turn-based Dragon's Breath (`gun-chemist-dragons-breath-turn-based`)
+
+| Session | Candidate | Package SHA-256 | Verdict | Notes |
+|---|---|---|---|---|
+| 20261214T025729Z | e3-c3 `3db821ffe` | `c258103b…` | FAIL (observer) | The refusal held. The earlier load's infusion then legitimately expired across turns, so the fired cone carried none. The cancellation came through native availability, not the logged queued-order hook. |
+| 20261214T031315Z | e3-c4 `170378aa7` | `ab016e9a359749193a38d3cdcb531fb6f883318d011813fe5813522d5f5b6d05` | **PASS** | Below. The DLL is `d010848c…`. |
+
+Observations (e3-c4), real turn-based combat, a level-8 Gun Chemist (Intelligence 14):
+
+- **Round 2, round allowance already used.**
+  - The ability's availability providers refused.
+  - The real order ended with `Interrupt` and did not act.
+  - The turn kept its standard action, and the Blunderbuss kept its Dragon's Breath load and **Present** infusion.
+  - No cone resolved, and the execution backstop was not reached.
+- **Round 3, fresh infused load.** The first genuine attempt fired, so no misfire retry was needed.
+  - The order acted, the standard action was spent, the load was expended and the infusion consumed.
+  - Faces 6 and 4 gave a cartridge packet of 12 at DC 18, plus 6 ordnance to each creature.
+  - The two dummies' damage taken (18 + 18) equals the resolution's applied amounts (36).
+
 
 ## e3-c2 observations
 
