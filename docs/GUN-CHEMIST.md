@@ -364,3 +364,9 @@ Native limits that remain:
 - Art: the ordnance feature and toggle use an interim native donor icon (BombStandart) until the owner's
   `alchemical-ordnance` painting is bound in E7. Visual status stays pending owner review.
 - Greyed native bomb discovery rows stay visible to Gun Chemists while leveling (retained provisionally by the owner).
+- Native coverage of the own-spell dispel after a transfer (one character creates the infusion, another fires it) is
+  still an acceptance check. The native case so far used the same chemist; the domain rule and runtime already pass the
+  creator's identity.
+- The conversion observer's shot helper replaces a case's row on each attempt, so retry reasons are lost (Force needed
+  two attempts and Tanglefoot three in session 20261214T041220Z). The next edit to that helper keeps one record per
+  attempt.
