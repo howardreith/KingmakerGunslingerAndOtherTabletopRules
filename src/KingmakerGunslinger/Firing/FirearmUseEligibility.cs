@@ -57,37 +57,74 @@ namespace KingmakerGunslinger.Firing
             return off != null && ExactEquippedFirearmResolver.IsMarkedFirearm(off) ? off : null;
         }
 
+        /// <summary>The exact mod firearms in the hands of the active weapon set, main hand first (zero, one or two).</summary>
+        internal static System.Collections.Generic.List<ItemEntityWeapon> HeldFirearms(UnitEntityData unit)
+        {
+            var held = new System.Collections.Generic.List<ItemEntityWeapon>(2);
+            if (unit == null || unit.Body == null) return held;
+            ItemEntityWeapon main = unit.Body.PrimaryHand == null ? null : unit.Body.PrimaryHand.MaybeWeapon;
+            ItemEntityWeapon off = unit.Body.SecondaryHand == null ? null : unit.Body.SecondaryHand.MaybeWeapon;
+            if (main != null && ExactEquippedFirearmResolver.IsMarkedFirearm(main)) held.Add(main);
+            if (off != null && !ReferenceEquals(off, main) && ExactEquippedFirearmResolver.IsMarkedFirearm(off)) held.Add(off);
+            return held;
+        }
+
         /// <summary>
-        /// True when the unit holds a firearm it may not fire; <paramref name="reason"/> is the player-facing reason.
-        /// An order with nothing but shots is refused whole; an order with another attack keeps that attack and has
-        /// each shot withheld (<see cref="OtherAttackSlot"/>, <see cref="FirearmShotWithholding"/>).
+        /// Why this exact firearm may not make an ordinary shot now although its wielder may fire, or null: a Dragon's
+        /// Breath load fires only through its own cone action, and a live infusion waits while the wielder's one live
+        /// infused discharge this round is used. The restriction belongs to the item: another held firearm is unaffected
+        /// (review F17), and the restricted item keeps its round, infusion and duration.
         /// </summary>
-        internal static bool DeniesFiring(UnitEntityData unit, out string reason)
+        internal static string ItemShotRefusal(UnitEntityData unit, ItemEntityWeapon firearm)
+        {
+            if (unit == null || firearm == null) return null;
+            if (GunChemist.CartridgeResolutionRuntime.HoldsDragonsBreath(firearm))
+                return GunChemist.CartridgeResolutionRuntime.DragonsBreathRouteReason;
+            return GunChemist.GunChemistRuntime.AllowanceRefusal(unit, firearm);
+        }
+
+        /// <summary>
+        /// True when this exact held firearm's shots are withheld from an order: its wielder may not fire at all, or the
+        /// item itself is restricted (<see cref="ItemShotRefusal"/>). <paramref name="reason"/> is the player-facing reason.
+        /// </summary>
+        internal static bool WithholdsShotsFrom(UnitEntityData unit, ItemEntityWeapon firearm, out string reason)
         {
             reason = null;
-            ItemEntityWeapon firearm = HeldFirearm(unit);
-            if (firearm == null) return false;
+            if (unit == null || firearm == null) return false;
             if (!MayFire(unit))
             {
                 reason = FirearmUsePolicy.DeniedMessage(unit.CharacterName, firearm.Name);
                 return true;
             }
-            // A Dragon's Breath Cartridge fires only through its own cone action: ordinary shots (orders, auto-use, AI)
-            // from that load are withheld exactly like shots a character may not fire, and the load stays valid.
-            if (GunChemist.CartridgeResolutionRuntime.HoldsDragonsBreath(firearm))
+            reason = ItemShotRefusal(unit, firearm);
+            return reason != null;
+        }
+
+        /// <summary>
+        /// True when the unit holds a firearm and may fire none of its held firearms; <paramref name="reason"/> is the
+        /// player-facing reason. A character without firing authority may fire neither pistol. An item restriction denies
+        /// only its own item: with an ordinary loaded pistol in the other hand the order stands, the dual-pistol planner
+        /// leaves the restricted pistol's attacks out and the other pistol's attacks stay (review F17). An order with
+        /// nothing but restricted shots is refused whole; an order with another attack keeps that attack and has each
+        /// restricted shot withheld (<see cref="OtherAttackSlot"/>, <see cref="FirearmShotWithholding"/>).
+        /// </summary>
+        internal static bool DeniesFiring(UnitEntityData unit, out string reason)
+        {
+            reason = null;
+            System.Collections.Generic.List<ItemEntityWeapon> held = HeldFirearms(unit);
+            if (held.Count == 0) return false;
+            bool mayFire = MayFire(unit);
+            var restricted = new System.Collections.Generic.List<bool>(held.Count);
+            string first = null;
+            foreach (ItemEntityWeapon firearm in held)
             {
-                reason = GunChemist.CartridgeResolutionRuntime.DragonsBreathRouteReason;
-                return true;
+                string itemReason = mayFire ? ItemShotRefusal(unit, firearm) : null;
+                restricted.Add(itemReason != null);
+                if (first == null) first = itemReason;
             }
-            // One live infused discharge per wielder per round: a second live load is withheld before any action is spent
-            // and stays loaded and infused until a legal round or expiry; other attacks in the order stay available.
-            string allowance = GunChemist.GunChemistRuntime.AllowanceRefusal(unit, firearm);
-            if (allowance != null)
-            {
-                reason = allowance;
-                return true;
-            }
-            return false;
+            if (!FirearmUsePolicy.DeniesEveryHeldFirearm(mayFire, restricted)) return false;
+            reason = mayFire ? first : FirearmUsePolicy.DeniedMessage(unit.CharacterName, held[0].Name);
+            return true;
         }
 
         /// <summary>
