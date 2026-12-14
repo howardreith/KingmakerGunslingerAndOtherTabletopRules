@@ -144,6 +144,7 @@ namespace KmgLoaderCompatHarness
                 return command.IsFinished || Time.realtimeSinceStartup > r0 + 15f;
             }, 90);
             CancelNatural();
+            Game.Instance.IsPaused = false;
             yield return GameSeconds(1.0);
             List<KeyValuePair<Kingmaker.RuleSystem.Rules.RuleAttackRoll, JObject>> made = observer.Shots.Skip(shots)
                 .Where(shot => shot.Key.Initiator == shooter).ToList();
@@ -198,10 +199,12 @@ namespace KmgLoaderCompatHarness
                 SetState(pistol, EmptyNormal());
                 ProductReload(chemist, Ammo("BlackPowder"), Ammo("LeadBall"));
                 foreach (object wait in FireHeld(chemist, dummy, rows, "warmup")) yield return wait;
+                Game.Instance.IsPaused = false;
                 yield return GameSeconds(6.5);
 
                 // F18-1: an ordinary first round kills A; the same command retargets to the dummy and reloads inline.
                 UnitEntityData a = Killable(chemist, ahead + new Vector3(-1.2f, 0f, -0.6f));
+                Game.Instance.IsPaused = false;
                 yield return GameSeconds(0.5);
                 JObject armed = ArmKillable(a);
                 PrepareLoad(chemist, pistol, resource, nextReload, false);
@@ -218,10 +221,12 @@ namespace KmgLoaderCompatHarness
                 Expect((long)row["sequenceBoundaries"] == 1 && (long)row["fullAttackInfusions"] == 0 && (int)row["usesSpent"] == 0 &&
                     (long)row["liveDischarges"] == 0 && (long)row["chainsOpened"] == 0 && !(bool)row["armAfter"],
                     "retarget (ordinary first): the reload for the new target was infused or paid, or the arm stayed on");
+                Game.Instance.IsPaused = false;
                 yield return GameSeconds(6.5);
 
                 // F18-2: an infused first shot kills A (the chain opens on A); the reload for the new target is not infused.
                 a = Killable(chemist, ahead + new Vector3(-1.2f, 0f, -0.6f));
+                Game.Instance.IsPaused = false;
                 yield return GameSeconds(0.5);
                 armed = ArmKillable(a);
                 PrepareLoad(chemist, pistol, resource, nextReload, true);
@@ -236,12 +241,14 @@ namespace KmgLoaderCompatHarness
                 Expect((long)row["liveDischarges"] == 1 && (long)row["chainsOpened"] == 1 && (long)row["sequenceBoundaries"] == 1 &&
                     (long)row["fullAttackInfusions"] == 0 && (int)row["usesSpent"] == 0 && !(bool)row["armAfter"],
                     "retarget (infused first): a second chain, an infused reload for the new target, or a debit happened");
+                Game.Instance.IsPaused = false;
                 yield return GameSeconds(6.5);
 
                 // F18-3: target loss with no replacement (the dummy moved out of range).
                 Vector3 dummyAt = dummy.Position;
                 dummy.Position = chemist.Position + chemist.OrientationDirection * -40f;
                 a = Killable(chemist, ahead);
+                Game.Instance.IsPaused = false;
                 yield return GameSeconds(0.5);
                 armed = ArmKillable(a);
                 PrepareLoad(chemist, pistol, resource, nextReload, false);
@@ -254,6 +261,7 @@ namespace KmgLoaderCompatHarness
                 Expect(RollTarget(row, 0) == UnitName(a) && (long)row["fullAttackInfusions"] == 0 &&
                     (int)row["usesSpent"] == 0 && !(bool)row["armAfter"],
                     "target loss: a reload was infused or paid after the only target died, or the arm stayed on");
+                Game.Instance.IsPaused = false;
                 yield return GameSeconds(6.5);
 
                 // Interruption after a committed full-attack reload: the paid load stays on the item. A non-provoking free
@@ -261,6 +269,7 @@ namespace KmgLoaderCompatHarness
                 // come between them. A provoking one (an armed enemy adjacent) commits when the next attack starts, before
                 // its animation: the interruption lands in that window.
                 UnitEntityData guard = Dummy(chemist, chemist.Position + chemist.OrientationDirection * 1.3f);
+                Game.Instance.IsPaused = false;
                 yield return GameSeconds(0.5);
                 var sword = ResourcesLibrary.GetBlueprints<Kingmaker.Blueprints.Items.Weapons.BlueprintItemWeapon>()
                     .Where(weapon => weapon != null && weapon.Category == Kingmaker.Enums.WeaponCategory.Longsword &&
@@ -288,6 +297,7 @@ namespace KmgLoaderCompatHarness
                     (int)row["itemsAfter"][0]["loadedRounds"] == 1 && (string)row["itemsAfter"][0]["layerStatus"] == "Present" &&
                     (string)row["itemsAfter"][0]["record"] == (string)row["itemAtInterrupt"]["record"] && !(bool)row["armAfter"],
                     "interruption after a committed reload: the paid infused load was not kept intact, or the arm stayed on");
+                Game.Instance.IsPaused = false;
                 yield return GameSeconds(6.5);
 
                 // Uses running out during the sequence: the reload is ordinary, the arm switches off once, the second attack
@@ -303,6 +313,7 @@ namespace KmgLoaderCompatHarness
                     (long)row["liveDischarges"] == 0 && (int)row["usesSpent"] == 0 && !(bool)row["armAfter"] &&
                     (int)row["ammunitionBefore"]["paperCartridges"] - (int)row["ammunitionAfter"]["paperCartridges"] == 1,
                     "exhaustion: the full attack did not stop infusing with one explanation and continue ordinarily (one paper used)");
+                Game.Instance.IsPaused = false;
                 yield return GameSeconds(6.5);
 
                 // A queued full attack removed before it starts claims nothing; the arm still applies to the next full attack.
@@ -339,6 +350,7 @@ namespace KmgLoaderCompatHarness
                     yield return wait;
                 Expect((long)row["fullAttackArms"] == 1 && (long)row["fullAttackInfusions"] == 1 && (int)row["usesSpent"] == 1 &&
                     !(bool)row["armAfter"], "after the queued removal: the next full attack did not own the intent exactly once");
+                Game.Instance.IsPaused = false;
                 yield return GameSeconds(6.5);
 
                 // An order denied before execution (an empty pistol and no ammunition) and one cancelled before it starts.
@@ -351,12 +363,14 @@ namespace KmgLoaderCompatHarness
                 armsBefore = Counter(GunChemistRuntimeType, "FullAttackArms");
                 usesBefore = Uses(chemist);
                 UnitCommand denied = UnitAttack.CreateAttackCommand(chemist, dummy);
-                row["factoryCommand"] = denied == null ? null : denied.GetType().Name;
+                row["factoryReturnedCommand"] = denied != null;
+                row["factoryCommand"] = denied == null ? "none" : denied.GetType().Name;
+                Game.Instance.IsPaused = false;
                 yield return GameSeconds(0.5);
                 row["armsDelta"] = Counter(GunChemistRuntimeType, "FullAttackArms") - armsBefore;
                 row["armAfter"] = FullAttackArm(chemist).IsOn;
                 row["usesSpent"] = usesBefore - Uses(chemist);
-                Expect(row["factoryCommand"].Type == JTokenType.Null && (long)row["armsDelta"] == 0 && (bool)row["armAfter"] &&
+                Expect(!(bool)row["factoryReturnedCommand"] && (long)row["armsDelta"] == 0 && (bool)row["armAfter"] &&
                     (int)row["usesSpent"] == 0, "denied order: the refused order claimed or changed the intent");
                 ammunition.Exactly(20, 20, 20);
                 var reloadAbility = chemist.Descriptor.Abilities.GetAbility((BlueprintAbility)ProductStatic(Bootstrap, "ReloadTestMusketAbility"));
@@ -384,6 +398,7 @@ namespace KmgLoaderCompatHarness
 
                 // A native prediction: a temporary command set, an attack run in it, then disposed (interrupting it).
                 foreach (object wait in PredictionCase(chemist, dummy, rows, "prediction")) yield return wait;
+                Game.Instance.IsPaused = false;
                 yield return GameSeconds(6.5);
 
                 // One command replaced by another while armed: the first ends the intent; the replacement is unarmed.
@@ -405,14 +420,19 @@ namespace KmgLoaderCompatHarness
                 float r1 = Time.realtimeSinceStartup;
                 yield return Until("the replacement to end", () => replacement == null || replacement.IsFinished ||
                     Time.realtimeSinceStartup > r1 + 12f, 60);
+                Game.Instance.IsPaused = false;
                 yield return GameSeconds(1.0);
                 row["replacementStarted"] = replacement != null && replacement.IsStarted;
                 row["replacementResult"] = replacement == null ? null : replacement.Result.ToString();
                 row["usesSpentTotal"] = (int)row["usesSpent"];
                 row["armAfterReplacement"] = FullAttackArm(chemist).IsOn;
-                Expect(replacement != null && (string)row["commandResult"] == "Interrupt" && (long)row["fullAttackArms"] <= 1 &&
-                    (long)row["fullAttackInfusions"] == 0 && !(bool)row["armAfterReplacement"],
+                // In RTwP the native queue may merge the new order into the running full attack (the same command, its target
+                // replaced: the F18 boundary) or interrupt it; either way the intent must not move to the new target.
+                Expect(replacement != null && (long)row["fullAttackArms"] <= 1 && (long)row["fullAttackInfusions"] == 0 &&
+                    (int)row["usesSpent"] == 0 && !(bool)row["armAfterReplacement"] &&
+                    ((string)row["commandResult"] == "Interrupt" || (long)row["sequenceBoundaries"] == 1),
                     "replacement: the replaced command kept the intent, or the replacement claimed it");
+                Game.Instance.IsPaused = false;
                 yield return GameSeconds(6.5);
 
                 // A genuine two-pistol full attack with mixed loads (set 1): infused primary, ordinary secondary.
@@ -442,6 +462,7 @@ namespace KmgLoaderCompatHarness
                 row["initialized"] = predicted.Executor != null;
                 row["plannedAttacks"] = predicted.AllAttacks == null ? 0 : predicted.AllAttacks.Count;
             }
+            Game.Instance.IsPaused = false;
             yield return GameSeconds(0.5);
             row["started"] = predicted.IsStarted;
             row["result"] = predicted.Result.ToString();
