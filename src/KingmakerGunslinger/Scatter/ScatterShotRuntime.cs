@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Kingmaker.EntitySystem.Entities;
 using Kingmaker.RuleSystem;
 using Kingmaker.RuleSystem.Rules;
@@ -53,7 +54,8 @@ namespace KingmakerGunslinger.Scatter
             { reason = "The equipped Blunderbuss must contain one loaded shot."; return false; }
             // Gun Chemist mission: a Flare is single-target only and Dragon's Breath has its own cone action; both are
             // refused before commitment and keep their load.
-            reason = GunChemist.CartridgeResolutionRuntime.ScatterRefusal(firearm.Weapon);
+            reason = GunChemist.CartridgeResolutionRuntime.ScatterRefusal(firearm.Weapon) ??
+                GunChemist.GunChemistRuntime.AllowanceRefusal(caster.Unit, firearm.Weapon);
             return reason == null;
         }
 
@@ -143,8 +145,13 @@ namespace KingmakerGunslinger.Scatter
             // it succeeds, later projectile/rule failures must not manufacture the
             // loaded round back into the weapon after targets may already have taken
             // irreversible damage. All reversible target-plan validation occurs above.
+            GunChemist.OrdnanceDischargeEvaluation ordnance =
+                GunChemist.GunChemistRuntime.EvaluateShot(caster, firearm.Weapon);
             Transition(firearm, expected, discharge.After);
             expected = discharge.After;
+            // Gun Chemist mission: the one scatter discharge owns a live infusion exactly once (round allowance used).
+            GunChemist.OrdnanceInfusionRecord infusion = ordnance == null ? null :
+                GunChemist.GunChemistRuntime.CommitConeShot(caster, firearm.Weapon, ordnance);
 
             int threshold = global::KingmakerGunslinger.Misfires.EffectiveFirearmMisfirePolicy.Evaluate(
                 firearm.Definition.MisfireValue, firearm.EffectiveCondition,
@@ -152,7 +159,9 @@ namespace KingmakerGunslinger.Scatter
                     firearm.Definition.Kind).ReducedBrokenMisfire,
                 firearm.Weapon, before.LoadedAmmunition,
                 global::KingmakerGunslinger.FavoredClass.Mechanics.FavoredClassEarnedSteps
-                    .MisfireReduction(caster, firearm.Definition.Kind));
+                    .MisfireReduction(caster, firearm.Definition.Kind),
+                GunChemist.GunChemistRuntime.MisfireAdjustment(caster, infusion,
+                    before.LoadedAmmunition, firearm.Definition.Kind));
             var attacks = new RuleAttackWithWeapon[plan.TargetCount];
             var observations = new ScatterAttackRollObservation[plan.TargetCount];
             for (int index = 0; index < plan.TargetCount; index++)
@@ -225,6 +234,11 @@ namespace KingmakerGunslinger.Scatter
             {
                 Audio.FirearmSoundRuntime.TryPostCommittedDischarge(
                     FirearmKind.Blunderbuss, caster, "scatter-shot");
+                // A successful discharge delivers the minimum ordnance once to each distinct creature in the area (the
+                // splash branch), whether or not its own base roll hit; a total misfire delivers none.
+                if (infusion != null)
+                    GunChemist.GunChemistRuntime.DeliverAreaMinimum(caster, infusion,
+                        plan.Targets.Select(target => (UnitEntityData)target.Unit), "scatter");
             }
             return new ScatterShotExecutionResult(plan, discharge, volley,
                 attacks, condition, before, expected);

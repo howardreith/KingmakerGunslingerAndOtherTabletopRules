@@ -42,6 +42,16 @@ namespace KingmakerGunslinger.Misfires
             bool trained, AmmunitionId loadedAmmunition,
             int exactWeaponReduction, int favoredClassReduction, FirearmKind kind)
         {
+            return Evaluate(baseValue, condition, trained, loadedAmmunition, exactWeaponReduction,
+                favoredClassReduction, kind, 0);
+        }
+
+        /// <param name="ordnanceAdjustment">Gun Chemist live-ordnance adjustment (GunChemist.OrdnanceMisfirePolicy):
+        /// added to the unclamped value before the zero floor and the favored-class floor.</param>
+        internal static int Evaluate(int baseValue, FirearmCondition condition,
+            bool trained, AmmunitionId loadedAmmunition,
+            int exactWeaponReduction, int favoredClassReduction, FirearmKind kind, int ordnanceAdjustment)
+        {
             if (exactWeaponReduction < 0)
                 throw new ArgumentOutOfRangeException("exactWeaponReduction");
             if (favoredClassReduction < 0)
@@ -50,7 +60,7 @@ namespace KingmakerGunslinger.Misfires
                 baseValue, condition, trained);
             int ammunitionModifier = ReloadAmmunitionProfileCatalog
                 .Require(loadedAmmunition).MisfireModifierFor(kind);
-            int unclamped = adjusted + ammunitionModifier - exactWeaponReduction;
+            int unclamped = adjusted + ammunitionModifier - exactWeaponReduction + ordnanceAdjustment;
             if (unclamped <= MinimumEffectiveValue)
                 return MinimumEffectiveValue;
             int reduced = favoredClassReduction == 0 ? unclamped :

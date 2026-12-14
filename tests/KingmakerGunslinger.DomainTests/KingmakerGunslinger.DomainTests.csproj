@@ -691,9 +691,11 @@
     <Compile Include="GunChemistOrdnanceTests.cs" />
     <Compile Include="GunChemistCartridgeTests.cs" />
     <Compile Include="GunChemistResolutionTests.cs" />
+    <Compile Include="GunChemistClassFeatureTests.cs" />
     <Compile Include="..\..\src\KingmakerGunslinger\GunChemist\OrdnanceRules.cs"><Link>GunChemist\OrdnanceRules.cs</Link></Compile>
     <Compile Include="..\..\src\KingmakerGunslinger\GunChemist\AlchemicalCartridgeRules.cs"><Link>GunChemist\AlchemicalCartridgeRules.cs</Link></Compile>
     <Compile Include="..\..\src\KingmakerGunslinger\GunChemist\CartridgeResolutionRules.cs"><Link>GunChemist\CartridgeResolutionRules.cs</Link></Compile>
+    <Compile Include="..\..\src\KingmakerGunslinger\GunChemist\GunsmithRules.cs"><Link>GunChemist\GunsmithRules.cs</Link></Compile>
     <Compile Include="..\..\src\KingmakerGunslinger\GunChemist\OrdnanceInfusionRecord.cs"><Link>GunChemist\OrdnanceInfusionRecord.cs</Link></Compile>
     <Compile Include="..\..\src\KingmakerGunslinger\GunChemist\OrdnancePolicies.cs"><Link>GunChemist\OrdnancePolicies.cs</Link></Compile>
     <Compile Include="..\..\src\KingmakerGunslinger\GunChemist\OrdnanceInfusionService.cs"><Link>GunChemist\OrdnanceInfusionService.cs</Link></Compile>

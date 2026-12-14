@@ -79,6 +79,14 @@ namespace KingmakerGunslinger.Firing
                 reason = GunChemist.CartridgeResolutionRuntime.DragonsBreathRouteReason;
                 return true;
             }
+            // One live infused discharge per wielder per round: a second live load is withheld before any action is spent
+            // and stays loaded and infused until a legal round or expiry; other attacks in the order stay available.
+            string allowance = GunChemist.GunChemistRuntime.AllowanceRefusal(unit, firearm);
+            if (allowance != null)
+            {
+                reason = allowance;
+                return true;
+            }
             return false;
         }
 

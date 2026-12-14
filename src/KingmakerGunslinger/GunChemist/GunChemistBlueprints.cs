@@ -4,15 +4,19 @@ using System.Linq;
 using System.Reflection;
 using Kingmaker.Blueprints;
 using Kingmaker.Blueprints.Classes;
+using Kingmaker.Blueprints.Classes.Selection;
 using Kingmaker.Blueprints.Facts;
 using Kingmaker.Blueprints.Items;
 using Kingmaker.Blueprints.Items.Ecnchantments;
 using Kingmaker.Designers.Mechanics.Facts;
 using Kingmaker.EntitySystem.Stats;
 using Kingmaker.ResourceLinks;
+using Kingmaker.UnitLogic.Abilities.Blueprints;
 using Kingmaker.UnitLogic.ActivatableAbilities;
 using Kingmaker.UnitLogic.Buffs.Blueprints;
+using Kingmaker.UnitLogic.Commands.Base;
 using Kingmaker.UnitLogic.FactLogic;
+using Kingmaker.Visual.Animation.Kingmaker.Actions;
 using KingmakerGunslinger.Blueprints;
 using UnityEngine;
 
@@ -30,6 +34,14 @@ namespace KingmakerGunslinger.GunChemist
         internal BlueprintBuff RoundMarker;
         internal BlueprintFeature PoolInitialized;
         internal BlueprintFeature CartridgeSavant;
+        internal BlueprintFeature Gunsmith;
+        internal BlueprintAbility ClearMisfire;
+        internal BlueprintFeatureSelection RepeatFire;
+        internal BlueprintFeatureSelection RepeatFireCombatFeat;
+        internal BlueprintFeature ChemicalStability;
+        internal BlueprintFeature ExplodingBullet;
+        internal BlueprintActivatableAbility ExplodingBulletToggle;
+        internal BlueprintBuff ExplodingBulletToggleBuff;
     }
 
     /// <summary>
@@ -49,10 +61,23 @@ namespace KingmakerGunslinger.GunChemist
         internal const string RoundMarkerSymbol = "KMG.GunChemist.LiveDischarge.RoundMarker";
         internal const string PoolInitializedSymbol = "KMG.GunChemist.AlchemicalOrdnance.Initialized";
         internal const string CartridgeSavantSymbol = "KMG.GunChemist.CartridgeSavant.Feature";
+        internal const string GunsmithSymbol = "KMG.GunChemist.Gunsmith.Feature";
+        internal const string ClearMisfireSymbol = "KMG.GunChemist.ClearMisfire.Ability";
+        internal const string RepeatFireSymbol = "KMG.GunChemist.RepeatFire.Selection";
+        internal const string RepeatFireCombatFeatSymbol = "KMG.GunChemist.RepeatFire.CombatFeatSelection";
+        internal const int RepeatFireLevel = 6;
+        internal const string ChemicalStabilitySymbol = "KMG.GunChemist.ChemicalStability.Feature";
+        internal const string ExplodingBulletSymbol = "KMG.GunChemist.ExplodingBullet.Feature";
+        internal const string ExplodingBulletToggleSymbol = "KMG.GunChemist.ExplodingBullet.Ability";
+        internal const string ExplodingBulletToggleBuffSymbol = "KMG.GunChemist.ExplodingBullet.Buff";
+        internal const string DiscoverySelectionGuid = "cd86c437488386f438dcc9ae727ea2a6";
+        internal const string FighterCombatFeatSelectionGuid = "41c8486641f7d6d4283ca9dae4147a9f";
 
         internal static readonly string[] Symbols = {
             ArchetypeSymbol, OrdnanceSymbol, ResourceSymbol, InfuseNextReloadSymbol, InfuseNextReloadBuffSymbol,
-            InfusionSymbol, RoundMarkerSymbol, PoolInitializedSymbol, CartridgeSavantSymbol };
+            InfusionSymbol, RoundMarkerSymbol, PoolInitializedSymbol, CartridgeSavantSymbol, GunsmithSymbol,
+            ClearMisfireSymbol, RepeatFireCombatFeatSymbol, RepeatFireSymbol, ChemicalStabilitySymbol,
+            ExplodingBulletToggleBuffSymbol, ExplodingBulletToggleSymbol, ExplodingBulletSymbol };
 
         internal const string AlchemistClassGuid = "0937bec61c0dabc468428f496580c721";
         internal const string ThrowAnythingGuid = "65c538dcfd91930489ad3ab18ad9204b";
@@ -127,9 +152,44 @@ namespace KingmakerGunslinger.GunChemist
                 () => CreateHiddenBuff("KMG_GunChemist_LiveDischarge_RoundMarker", "Infused Shot Fired",
                     "This character has fired its one infused shot this round."));
             set.CartridgeSavant = registry.Register<BlueprintFeature>(CartridgeSavantSymbol, () => CreateSavant(icon));
+            set.ClearMisfire = registry.Register<BlueprintAbility>(ClearMisfireSymbol, () => CreateClearMisfire(icon));
+            set.Gunsmith = registry.Register<BlueprintFeature>(GunsmithSymbol, () => CreateGunsmith(set.ClearMisfire, icon));
+            BlueprintFeature[] rapidReload = KingmakerGunslinger.Bootstrap.BlueprintBootstrap.FirearmFeats.RapidReloadChoices;
+            BlueprintFeatureSelection fighterFeats = BlueprintLibraryLookup.RequireExact<BlueprintFeatureSelection>(library,
+                FighterCombatFeatSelectionGuid, "native Fighter combat-feat selection");
+            set.RepeatFireCombatFeat = registry.Register<BlueprintFeatureSelection>(RepeatFireCombatFeatSymbol,
+                () => CreateRepeatFireCombatFeat(fighterFeats, rapidReload));
+            set.RepeatFire = registry.Register<BlueprintFeatureSelection>(RepeatFireSymbol,
+                () => CreateRepeatFire(rapidReload, set.RepeatFireCombatFeat, icon));
             set.Archetype = registry.Register<BlueprintArchetype>(ArchetypeSymbol,
                 () => CreateArchetype(set.AlchemistClass, throwAnything, bombs, poisonResistance, poisonImmunity,
-                    firearmProficiency, gunsmithing, set.Ordnance, set.CartridgeSavant, icon));
+                    firearmProficiency, gunsmithing, set.Ordnance, set.CartridgeSavant, set.Gunsmith, set.RepeatFire, icon));
+            set.ChemicalStability = registry.Register<BlueprintFeature>(ChemicalStabilitySymbol,
+                () => CreateDiscovery("KMG_GunChemist_ChemicalStability_Feature", "KMG.GunChemist.ChemicalStability",
+                    "Chemical Stability",
+                    "When a Gun Chemist with this discovery fires a firearm loaded with live alchemical ordnance, the loaded " +
+                    "cartridge no longer raises the misfire threshold, which is instead reduced by 1 (to a minimum of 0). " +
+                    "Expired infusions and ordinary shots are unchanged. Dragon's Breath's own two-die misfire is not changed.",
+                    set.AlchemistClass, set.Ordnance, 0, icon));
+            set.ExplodingBulletToggleBuff = registry.Register<BlueprintBuff>(ExplodingBulletToggleBuffSymbol,
+                () => CreateHiddenBuff("KMG_GunChemist_ExplodingBullet_Buff", "Exploding Bullet",
+                    "Exploding Bullet is armed for the next infusion."));
+            set.ExplodingBulletToggle = registry.Register<BlueprintActivatableAbility>(ExplodingBulletToggleSymbol,
+                () => CreateModifierToggle("KMG_GunChemist_ExplodingBullet_ActivatableAbility",
+                    "KMG.GunChemist.ExplodingBullet.Toggle", "Exploding Bullet",
+                    "When active, your next infusion carries Exploding Bullet (a starred modifier: only one can apply to an " +
+                    "infusion). On a direct hit, other creatures adjacent to the target take the minimum ordnance damage, " +
+                    "Reflex half at the ordnance DC. Changing this never alters an infusion already loaded.",
+                    set.ExplodingBulletToggleBuff, icon));
+            set.ExplodingBullet = registry.Register<BlueprintFeature>(ExplodingBulletSymbol,
+                () => CreateDiscovery("KMG_GunChemist_ExplodingBullet_Feature", "KMG.GunChemist.ExplodingBullet",
+                    "Exploding Bullet*",
+                    "Starred discovery (4th level). Arm Exploding Bullet before an infused reload: on a direct hit, other " +
+                    "creatures adjacent to the target take the minimum ordnance damage once each, Reflex half at the ordnance " +
+                    "DC. The target takes no extra splash. Only one starred modifier can apply to an infusion.",
+                    set.AlchemistClass, set.Ordnance, ExplodingBulletRules.MinimumAlchemistLevel, icon,
+                    set.ExplodingBulletToggle));
+            PublishDiscoveries(library, set.ChemicalStability, set.ExplodingBullet);
             ExcludeFromNativeFastBombs(library, set);
             Validate(set, throwAnything, bombs, poisonResistance, poisonImmunity, firearmProficiency, gunsmithing);
             return set;
@@ -186,6 +246,178 @@ namespace KingmakerGunslinger.GunChemist
             for (int level = 1; level <= 19; level += 2) yield return level;
         }
 
+        /// <summary>A Gun Chemist-only discovery: Alchemical Ordnance required (and an Alchemist level when given).</summary>
+        private static BlueprintFeature CreateDiscovery(string internalName, string key, string name, string description,
+            BlueprintCharacterClass alchemist, BlueprintFeature ordnance, int minimumLevel, Sprite icon,
+            params BlueprintUnitFact[] grants)
+        {
+            var feature = ScriptableObject.CreateInstance<BlueprintFeature>();
+            feature.name = internalName;
+            feature.Ranks = 1;
+            feature.IsClassFeature = true;
+            feature.Groups = new[] { FeatureGroup.Discovery };
+            var components = new List<BlueprintComponent>();
+            var gunChemist = ScriptableObject.CreateInstance<Kingmaker.Blueprints.Classes.Prerequisites.PrerequisiteFeature>();
+            gunChemist.name = "$" + internalName + "_RequiresOrdnance";
+            gunChemist.Feature = ordnance;
+            components.Add(gunChemist);
+            if (minimumLevel > 0)
+            {
+                var level = ScriptableObject.CreateInstance<Kingmaker.Blueprints.Classes.Prerequisites.PrerequisiteClassLevel>();
+                level.name = "$" + internalName + "_AlchemistLevel";
+                level.CharacterClass = alchemist;
+                level.Level = minimumLevel;
+                components.Add(level);
+            }
+            if (grants.Length > 0)
+            {
+                var facts = ScriptableObject.CreateInstance<AddFacts>();
+                facts.name = "$" + internalName + "_Grants";
+                facts.Facts = grants;
+                components.Add(facts);
+            }
+            feature.ComponentsArray = components.ToArray();
+            BlueprintUnitFactAccess.Resolve().Configure(feature, LocalizationService.Create(key + ".Name", name),
+                LocalizationService.Create(key + ".Description", description), icon);
+            return feature;
+        }
+
+        private static BlueprintActivatableAbility CreateModifierToggle(string internalName, string key, string name,
+            string description, BlueprintBuff buff, Sprite icon)
+        {
+            var ability = ScriptableObject.CreateInstance<BlueprintActivatableAbility>();
+            ability.name = internalName;
+            BlueprintUnitFactAccess.Resolve().Configure(ability, LocalizationService.Create(key + ".Name", name),
+                LocalizationService.Create(key + ".Description", description), icon);
+            ability.Buff = buff;
+            ability.Group = ActivatableAbilityGroup.None;
+            ability.WeightInGroup = 1;
+            ability.IsOnByDefault = false;
+            ability.ActivationType = AbilityActivationType.Immediately;
+            ability.DeactivateIfCombatEnded = false;
+            ability.DeactivateAfterFirstRound = false;
+            ability.DeactivateImmediately = true;
+            ability.DeactivateIfOwnerDisabled = false;
+            ability.DeactivateIfOwnerUnconscious = false;
+            ability.OnlyInCombat = false;
+            ability.ActionBarAutoFillIgnored = false;
+            ability.ComponentsArray = Array.Empty<BlueprintComponent>();
+            ability.ResourceAssetIds = Array.Empty<string>();
+            return ability;
+        }
+
+        /// <summary>Appends the Gun Chemist discoveries to the native Discovery selection once (their own prerequisites keep
+        /// them to Gun Chemists); nothing else in the shared selection changes.</summary>
+        private static void PublishDiscoveries(LibraryScriptableObject library, params BlueprintFeature[] discoveries)
+        {
+            BlueprintFeatureSelection selection = BlueprintLibraryLookup.RequireExact<BlueprintFeatureSelection>(library,
+                DiscoverySelectionGuid, "native Alchemist Discovery selection");
+            BlueprintFeature[] all = selection.AllFeatures ?? Array.Empty<BlueprintFeature>();
+            BlueprintFeature[] missing = discoveries.Where(value => !all.Contains(value)).ToArray();
+            if (missing.Length == 0) return;
+            selection.AllFeatures = all.Concat(missing).ToArray();
+            BlueprintFeature[] visible = selection.Features ?? Array.Empty<BlueprintFeature>();
+            selection.Features = visible.Concat(missing.Where(value => !visible.Contains(value))).ToArray();
+        }
+
+        private static BlueprintAbility CreateClearMisfire(Sprite icon)
+        {
+            var ability = ScriptableObject.CreateInstance<BlueprintAbility>();
+            ability.name = "KMG_GunChemist_ClearMisfire_Ability";
+            BlueprintUnitFactAccess.Resolve().Configure(ability,
+                LocalizationService.Create("KMG.GunChemist.ClearMisfire.Name", "Clear Misfire"),
+                LocalizationService.Create("KMG.GunChemist.ClearMisfire.Description",
+                    "As a standard action, spend one use of alchemical ordnance to clear the misfire of the firearm you wield, " +
+                    "restoring it from Broken to Normal. A loaded round and any live infusion stay in place. It cannot fix a " +
+                    "Wrecked firearm. Quick Clear and Repair Firearm are unaffected."), icon);
+            ability.Type = AbilityType.Extraordinary;
+            ability.Range = AbilityRange.Personal;
+            ability.CanTargetSelf = true;
+            ability.CanTargetPoint = ability.CanTargetEnemies = ability.CanTargetFriends = false;
+            ability.SpellResistance = false;
+            ability.ActionType = UnitCommand.CommandType.Standard;
+            ability.SetIsFullRoundAction(false);
+            ability.NeedEquipWeapons = true;
+            ability.Animation = UnitAnimationActionCastSpell.CastAnimationStyle.Self;
+            ability.ActionBarAutoFillIgnored = false;
+            ability.ResourceAssetIds = Array.Empty<string>();
+            ability.LocalizedDuration = LocalizationService.Create("KMG.GunChemist.ClearMisfire.Duration", "Instantaneous");
+            ability.LocalizedSavingThrow = LocalizationService.Create("KMG.GunChemist.ClearMisfire.Save", "None");
+            var logic = ScriptableObject.CreateInstance<ClearMisfireAbilityLogic>();
+            logic.name = "$KMG_GunChemist_ClearMisfire";
+            ability.ComponentsArray = new BlueprintComponent[] { logic };
+            return ability;
+        }
+
+        private static BlueprintFeature CreateGunsmith(BlueprintAbility clearMisfire, Sprite icon)
+        {
+            var feature = ScriptableObject.CreateInstance<BlueprintFeature>();
+            feature.name = "KMG_GunChemist_Gunsmith_Feature";
+            feature.Ranks = 1;
+            feature.IsClassFeature = true;
+            var facts = ScriptableObject.CreateInstance<AddFacts>();
+            facts.name = "$KMG_GunChemist_GrantClearMisfire";
+            facts.Facts = new BlueprintUnitFact[] { clearMisfire };
+            feature.ComponentsArray = new BlueprintComponent[] { facts };
+            BlueprintUnitFactAccess.Resolve().Configure(feature,
+                LocalizationService.Create("KMG.GunChemist.Gunsmith.Name", "Gunsmith"),
+                LocalizationService.Create("KMG.GunChemist.Gunsmith.Description",
+                    "A Gun Chemist starts with a battered firearm, ammunition and a Gunsmith's Kit, like a Gunslinger (one " +
+                    "starter per character), and can spend alchemical ordnance to clear a misfired firearm (Clear Misfire)."),
+                icon);
+            return feature;
+        }
+
+        private static BlueprintFeatureSelection CreateRepeatFireCombatFeat(BlueprintFeatureSelection fighterFeats,
+            BlueprintFeature[] rapidReload)
+        {
+            var selection = ScriptableObject.CreateInstance<BlueprintFeatureSelection>();
+            selection.name = "KMG_GunChemist_RepeatFire_CombatFeat_Selection";
+            selection.Ranks = 1;
+            selection.IgnorePrerequisites = false;
+            selection.Obligatory = false;
+            selection.Group = FeatureGroup.CombatFeat;
+            selection.Group2 = FeatureGroup.None;
+            selection.Features = (BlueprintFeature[])(fighterFeats.AllFeatures ?? Array.Empty<BlueprintFeature>()).Clone();
+            selection.AllFeatures = (BlueprintFeature[])(fighterFeats.AllFeatures ?? Array.Empty<BlueprintFeature>()).Clone();
+            // Offered only to a character who already holds Rapid Reload (any published firearm type).
+            var holdsRapidReload = ScriptableObject.CreateInstance<Kingmaker.Blueprints.Classes.Prerequisites.PrerequisiteFeaturesFromList>();
+            holdsRapidReload.name = "$KMG_GunChemist_RepeatFire_HoldsRapidReload";
+            holdsRapidReload.Features = (BlueprintFeature[])rapidReload.Clone();
+            holdsRapidReload.Amount = 1;
+            selection.ComponentsArray = new BlueprintComponent[] { holdsRapidReload };
+            BlueprintUnitFactAccess.Resolve().Configure(selection,
+                LocalizationService.Create("KMG.GunChemist.RepeatFire.CombatFeat.Name", "Repeat Fire: Combat Feat"),
+                LocalizationService.Create("KMG.GunChemist.RepeatFire.CombatFeat.Description",
+                    "If you already have Rapid Reload, Repeat Fire can grant a combat feat for which you qualify instead."),
+                null);
+            return selection;
+        }
+
+        private static BlueprintFeatureSelection CreateRepeatFire(BlueprintFeature[] rapidReload,
+            BlueprintFeatureSelection combatFeat, Sprite icon)
+        {
+            var selection = ScriptableObject.CreateInstance<BlueprintFeatureSelection>();
+            selection.name = "KMG_GunChemist_RepeatFire_Selection";
+            selection.Ranks = 1;
+            selection.IsClassFeature = true;
+            selection.IgnorePrerequisites = false;
+            selection.Obligatory = true;
+            selection.Group = FeatureGroup.None;
+            selection.Group2 = FeatureGroup.None;
+            BlueprintFeature[] options = rapidReload.Concat(new BlueprintFeature[] { combatFeat }).ToArray();
+            selection.Features = (BlueprintFeature[])options.Clone();
+            selection.AllFeatures = (BlueprintFeature[])options.Clone();
+            selection.ComponentsArray = Array.Empty<BlueprintComponent>();
+            BlueprintUnitFactAccess.Resolve().Configure(selection,
+                LocalizationService.Create("KMG.GunChemist.RepeatFire.Name", "Repeat Fire"),
+                LocalizationService.Create("KMG.GunChemist.RepeatFire.Description",
+                    "At 6th level, a Gun Chemist gains Rapid Reload with a firearm type of their choice. A Gun Chemist who " +
+                    "already has Rapid Reload can choose another firearm type or a combat feat for which they qualify instead. " +
+                    "This is in addition to the 6th-level discovery and every ordinary feat."), icon);
+            return selection;
+        }
+
         private static BlueprintFeature CreateSavant(Sprite icon)
         {
             var feature = ScriptableObject.CreateInstance<BlueprintFeature>();
@@ -221,7 +453,8 @@ namespace KingmakerGunslinger.GunChemist
         private static BlueprintArchetype CreateArchetype(BlueprintCharacterClass alchemist,
             BlueprintFeature throwAnything, BlueprintFeature bombs, BlueprintFeature poisonResistance,
             BlueprintFeature poisonImmunity, BlueprintFeature firearmProficiency,
-            BlueprintFeature gunsmithing, BlueprintFeature ordnance, BlueprintFeature savant, Sprite icon)
+            BlueprintFeature gunsmithing, BlueprintFeature ordnance, BlueprintFeature savant, BlueprintFeature gunsmith,
+            BlueprintFeature repeatFire, Sprite icon)
         {
             var archetype = ScriptableObject.CreateInstance<BlueprintArchetype>();
             archetype.name = "KMG_GunChemist_Archetype";
@@ -240,8 +473,12 @@ namespace KingmakerGunslinger.GunChemist
             archetype.StartingGold = alchemist.StartingGold;
             archetype.StartingItems = Array.Empty<BlueprintItem>();
             archetype.RemoveFeatures = Removals(throwAnything, bombs, poisonResistance, poisonImmunity);
-            archetype.AddFeatures = new[] { Entry(1, firearmProficiency, gunsmithing, ordnance) }
-                .Concat(SavantLevels.Select(level => Entry(level, savant))).ToArray();
+            archetype.AddFeatures = new[] { Entry(1, firearmProficiency, gunsmithing, ordnance, gunsmith) }
+                .Concat(SavantLevels.Select(level => level == RepeatFireLevel ? Entry(level, savant, repeatFire) :
+                    Entry(level, savant)))
+                .Concat(SavantLevels.Contains(RepeatFireLevel) ? Array.Empty<LevelEntry>() :
+                    new[] { Entry(RepeatFireLevel, repeatFire) })
+                .OrderBy(entry => entry.Level).ToArray();
             archetype.ComponentsArray = Array.Empty<BlueprintComponent>();
             return archetype;
         }
@@ -383,9 +620,13 @@ namespace KingmakerGunslinger.GunChemist
                 removed.Count(value => ReferenceEquals(value, poisonImmunity)) != 1 ||
                 removed.Count != 15 ||
                 added.Count(value => ReferenceEquals(value, set.CartridgeSavant)) != SavantLevels.Length ||
-                archetype.AddFeatures.Length != 1 + SavantLevels.Length || archetype.AddFeatures[0].Level != 1 ||
+                archetype.AddFeatures.Length != 1 + SavantLevels.Length +
+                    (SavantLevels.Contains(RepeatFireLevel) ? 0 : 1) || archetype.AddFeatures[0].Level != 1 ||
                 !archetype.AddFeatures[0].Features.SequenceEqual(new BlueprintFeatureBase[] {
-                    firearmProficiency, gunsmithing, set.Ordnance }) ||
+                    firearmProficiency, gunsmithing, set.Ordnance, set.Gunsmith }) ||
+                added.Count(value => ReferenceEquals(value, set.RepeatFire)) != 1 ||
+                archetype.AddFeatures.Single(entry => entry.Features.Contains(set.RepeatFire)).Level != RepeatFireLevel ||
+                set.RepeatFire.AllFeatures.Length < 2 ||
                 set.InfuseNextReload.Buff != set.InfuseNextReloadBuff ||
                 set.InfuseNextReload.IsOnByDefault ||
                 set.Infusion.ComponentsArray.OfType<OrdnanceInfusionMarkerComponent>().Count() != 1)

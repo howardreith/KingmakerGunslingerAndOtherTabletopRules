@@ -116,7 +116,7 @@ namespace KingmakerGunslinger.Gunsmithing
                 descriptor.Progression == null ||
                 BlueprintBootstrap.GunslingerClass == null) return null;
             return new GunslingerLevelTransitionSnapshot(descriptor,
-                ExactGunslingerLevel(descriptor));
+                QualifyingLevel(descriptor));
         }
 
         internal static bool CompleteTransition(
@@ -128,7 +128,7 @@ namespace KingmakerGunslinger.Gunsmithing
                 throw new InvalidOperationException(
                     "The committed level-up descriptor changed across the exact Commit boundary.");
             RequireStableReceiver(finalizedDescriptor);
-            int currentLevel = ExactGunslingerLevel(finalizedDescriptor);
+            int currentLevel = QualifyingLevel(finalizedDescriptor);
             bool playerControlled = IsPlayerControlled(
                 finalizedDescriptor.Unit);
             if (transition.PriorLevel != 0 || currentLevel != 1 ||
@@ -561,6 +561,19 @@ namespace KingmakerGunslinger.Gunsmithing
                 receiver != null && receiver.Unit != null &&
                 receiver.Unit.IsPlayerFaction &&
                 ExactGunslingerLevel(receiver) == 1;
+        }
+
+        /// <summary>
+        /// Gun Chemist mission: the starter entitlement is shared by the Gunslinger and the Gun Chemist. The level-up
+        /// transition grants on the first qualifying level (Gunslinger level plus a Gun Chemist's Alchemist level), and the
+        /// per-character receipt keeps it to once across both classes and either multiclass order. Native class starting
+        /// items stay Gunslinger-only (<see cref="ExactGunslingerLevel"/>).
+        /// </summary>
+        private static int QualifyingLevel(UnitDescriptor descriptor)
+        {
+            return GunChemist.StarterQualificationPolicy.QualifyingLevel(ExactGunslingerLevel(descriptor),
+                GunChemist.GunChemistRuntime.IsGunChemist(descriptor),
+                Math.Max(0, GunChemist.GunChemistRuntime.AlchemistLevel(descriptor)));
         }
 
         private static int ExactGunslingerLevel(UnitDescriptor descriptor)

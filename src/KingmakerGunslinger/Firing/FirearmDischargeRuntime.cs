@@ -130,7 +130,8 @@ namespace KingmakerGunslinger.Firing
                             "The loaded-round discharge transition did not verify after commit.");
                     }
 
-                    GunChemist.GunChemistRuntime.CommitShot(attackRoll, exactWeapon, ordnance);
+                    GunChemist.OrdnanceInfusionRecord live =
+                        GunChemist.GunChemistRuntime.CommitShot(attackRoll, exactWeapon, ordnance);
                     GunChemist.CartridgeResolutionRuntime.RegisterDischarge(attackRoll, exactWeapon,
                         before.Repository.State.LoadedAmmunition);
                     if (!FirearmMisfireRuntime.TryRegisterEligibleAttack(
@@ -138,7 +139,9 @@ namespace KingmakerGunslinger.Firing
                             weapon,
                             after,
                             result.EffectiveCondition,
-                            before.Repository.State.LoadedAmmunition))
+                            before.Repository.State.LoadedAmmunition,
+                            GunChemist.GunChemistRuntime.MisfireAdjustment(attackRoll.Initiator, live,
+                                before.Repository.State.LoadedAmmunition, after.Definition.Kind)))
                     {
                         // The round has already discharged. Fail the unresolved attack
                         // closed rather than allowing a hit without misfire evaluation.

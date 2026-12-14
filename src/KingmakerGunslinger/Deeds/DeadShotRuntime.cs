@@ -47,7 +47,8 @@ namespace KingmakerGunslinger.Deeds
                     FirearmCondition.Normal, 0, ReadGrit(caster), ReadBab(caster)));
             // Gun Chemist mission: Dead Shot's aggregated rolls never fire an alchemical cartridge (Dragon's Breath has its own
             // cone; a Flare's single-target resolution is not modelled for Dead Shot), and the load stays valid.
-            string cartridgeRefusal = GunChemist.CartridgeResolutionRuntime.DeadShotRefusal(firearm.Weapon);
+            string cartridgeRefusal = GunChemist.CartridgeResolutionRuntime.DeadShotRefusal(firearm.Weapon) ??
+                GunChemist.GunChemistRuntime.AllowanceRefusal(caster.Unit, firearm.Weapon);
             if (cartridgeRefusal != null)
             {
                 DeadShotDecision refused = Policy.Evaluate(new DeadShotRequest(false, false,
@@ -156,9 +157,15 @@ namespace KingmakerGunslinger.Deeds
                     before, firearm.EffectiveCondition);
                 if (discharge.Status != FirearmDischargeStatus.Fired)
                     throw new InvalidOperationException("Accepted Dead Shot did not discharge.");
+                GunChemist.OrdnanceDischargeEvaluation ordnance =
+                    GunChemist.GunChemistRuntime.EvaluateShot(casterEntity, firearm.Weapon);
                 FirearmItemStateSnapshot postDischarge = Transition(firearm,
                     expectedCurrent, discharge.After);
                 expectedCurrent = postDischarge.Repository.State;
+                // Gun Chemist mission: Dead Shot's several rolls are one discharge, so a live infusion is committed once
+                // here and delivered by the one delivery attack below (only on a hit).
+                GunChemist.OrdnanceInfusionRecord infusion = ordnance == null ? null :
+                    GunChemist.GunChemistRuntime.CommitConeShot(casterEntity, firearm.Weapon, ordnance);
 
                 int threshold = global::KingmakerGunslinger.Misfires.EffectiveFirearmMisfirePolicy.Evaluate(
                     firearm.Definition.MisfireValue, firearm.EffectiveCondition,
@@ -166,7 +173,9 @@ namespace KingmakerGunslinger.Deeds
                         firearm.Definition.Kind).ReducedBrokenMisfire,
                     firearm.Weapon, before.LoadedAmmunition,
                     global::KingmakerGunslinger.FavoredClass.Mechanics.FavoredClassEarnedSteps
-                        .MisfireReduction(casterEntity, firearm.Definition.Kind));
+                        .MisfireReduction(casterEntity, firearm.Definition.Kind),
+                    GunChemist.GunChemistRuntime.MisfireAdjustment(casterEntity, infusion,
+                        before.LoadedAmmunition, firearm.Definition.Kind));
                 var probes = new RuleAttackRoll[decision.AttackBonuses.Length];
                 var observations = new DeadShotRollObservation[probes.Length];
                 for (int index = 0; index < probes.Length; index++)
@@ -224,6 +233,7 @@ namespace KingmakerGunslinger.Deeds
                     outcome.ThreatCount > 0 && deliveryHit,
                     outcome.ConfirmationPenalty ?? 0, Math.Max(1, outcome.BaseDamageDicePackets),
                     forcedConfirmationRoll, forcedPartyCriticals);
+                GunChemist.GunChemistRuntime.AttachToAttack(delivery, infusion, casterEntity, firearm.Weapon.Name);
                 DeadShotConfirmationRecord confirmation;
                 try
                 {
