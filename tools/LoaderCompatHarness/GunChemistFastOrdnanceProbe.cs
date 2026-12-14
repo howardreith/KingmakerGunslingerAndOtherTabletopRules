@@ -114,7 +114,38 @@ namespace KmgLoaderCompatHarness
                     "after a prior infused shot: a live discharge or a chain happened in the same round, or the layer was lost");
                 yield return GameSeconds(6.5);
 
-                // 4. Without Fast Ordnance: one live shot; the full attack's reload stays ordinary.
+                // 4. Review F16: the infusion modes exclude each other in both directions.
+                ActivatableAbility fullArm = FullAttackArm(chemist);
+                nextReload.IsOn = true;
+                fullArm.IsOn = true;
+                bool fullSwitchedNextOff = fullArm.IsOn && !nextReload.IsOn;
+                nextReload.IsOn = true;
+                bool nextSwitchedFullOff = nextReload.IsOn && !fullArm.IsOn;
+                nextReload.IsOn = false;
+                rows["exclusiveModes"] = new JObject { ["fullAttackSwitchesNextReloadOff"] = fullSwitchedNextOff,
+                    ["nextReloadSwitchesFullAttackOff"] = nextSwitchedFullOff };
+                Expect(fullSwitchedNextOff && nextSwitchedFullOff, "the two infusion modes did not exclude each other");
+
+                // 5. Review F15: an armed full attack interrupted before its first reload ends the arm; a later full attack
+                // without re-arming spends no ordnance.
+                PrepareLoad(chemist, pistol, resource, nextReload, false);
+                fullArm.IsOn = true;
+                foreach (object wait in FullAttack(chemist, target, pistol, rows, "interruptedBeforeReload", true)) yield return wait;
+                JObject interrupted = (JObject)rows["interruptedBeforeReload"];
+                Expect((long)interrupted["fullAttackArms"] == 1 && (int)interrupted["attackRolls"] == 1 &&
+                    (long)interrupted["fullAttackInfusions"] == 0 && (int)interrupted["usesSpent"] == 0 &&
+                    !(bool)interrupted["armAfter"],
+                    "an armed full attack interrupted before its first reload did not end the arm without spending");
+                yield return GameSeconds(6.5);
+                PrepareLoad(chemist, pistol, resource, nextReload, false);
+                foreach (object wait in FullAttack(chemist, target, pistol, rows, "afterInterruptedNoRearm")) yield return wait;
+                JObject later = (JObject)rows["afterInterruptedNoRearm"];
+                Expect((long)later["fullAttackArms"] == 0 && (long)later["fullAttackInfusions"] == 0 &&
+                    (int)later["usesSpent"] == 0 && (long)later["liveDischarges"] == 0,
+                    "a later full attack without re-arming spent ordnance");
+                yield return GameSeconds(6.5);
+
+                // 6. Without Fast Ordnance: one live shot; the full attack's reload stays ordinary.
                 chemist.Descriptor.RemoveFact(fastOrdnance);
                 PrepareLoad(chemist, pistol, resource, nextReload, true);
                 foreach (object wait in FullAttack(chemist, target, pistol, rows, "withoutFastOrdnance")) yield return wait;
@@ -149,7 +180,7 @@ namespace KmgLoaderCompatHarness
 
         /// <summary>One real full attack; a forced natural 19 is re-queued for every shot, so each attack hits.</summary>
         private IEnumerable<object> FullAttack(UnitEntityData shooter, UnitEntityData target, ItemEntityWeapon pistol,
-            JObject rows, string label)
+            JObject rows, string label, bool interruptAfterFirstShot = false)
         {
             var row = new JObject { ["itemBefore"] = ItemProof(pistol) };
             rows[label] = row;
@@ -159,6 +190,7 @@ namespace KmgLoaderCompatHarness
             long opened = Counter(GunChemistRuntimeType, "ChainsOpened");
             long chainShots = Counter(GunChemistRuntimeType, "ChainShots");
             long infusions = Counter(GunChemistRuntimeType, "FullAttackInfusions");
+            long arms = Counter(GunChemistRuntimeType, "FullAttackArms");
             int uses = Uses(shooter);
             int shots = observer.Shots.Count;
             QueueNatural(19);
@@ -172,7 +204,17 @@ namespace KmgLoaderCompatHarness
             int seen = shots;
             yield return Until(label + ": the full attack to end", () =>
             {
-                if (observer.Shots.Count != seen) { seen = observer.Shots.Count; QueueNatural(19); }
+                if (observer.Shots.Count != seen)
+                {
+                    seen = observer.Shots.Count;
+                    if (interruptAfterFirstShot && !command.IsFinished)
+                    {
+                        // Interrupted right after the first shot, before the full attack's own reload.
+                        shooter.Commands.InterruptAll(true);
+                        row["interruptedAfterShot"] = seen - shots;
+                    }
+                    else QueueNatural(19);
+                }
                 return command.IsFinished || Time.realtimeSinceStartup > r0 + 15f;
             }, 90);
             CancelNatural();
@@ -187,6 +229,7 @@ namespace KmgLoaderCompatHarness
             row["chainsOpened"] = Counter(GunChemistRuntimeType, "ChainsOpened") - opened;
             row["chainShots"] = Counter(GunChemistRuntimeType, "ChainShots") - chainShots;
             row["fullAttackInfusions"] = Counter(GunChemistRuntimeType, "FullAttackInfusions") - infusions;
+            row["fullAttackArms"] = Counter(GunChemistRuntimeType, "FullAttackArms") - arms;
             row["usesSpent"] = uses - Uses(shooter);
             ActivatableAbility arm = FullAttackArm(shooter);
             row["armAfter"] = arm != null && arm.IsOn;

@@ -31,7 +31,9 @@ namespace KingmakerGunslinger.GunChemist
     /// reload made before a planned later iterative attack of the same command), one use each. An already infused first
     /// shot is accepted without a further charge, an ordinary preloaded first round stays ordinary, and a reload outside
     /// a genuine full attack (or a speculative trailing one, which the full attack never makes) is never infused by it.
-    /// The arm ends with that full attack; uses running out switches it off with one explanation.
+    /// The intent belongs to the full attack that begins while it is armed and ends with that command (completed,
+    /// interrupted, denied or cancelled), whether or not it infused a reload (review F15); uses running out switches it off
+    /// with one explanation. It and Infuse Next Reload exclude each other (review F16).
     /// </summary>
     internal static class InfuseFullAttackPolicy
     {
@@ -41,10 +43,30 @@ namespace KingmakerGunslinger.GunChemist
             return armed && hasFastOrdnance && insideGenuineFullAttack && beforePlannedLaterAttack;
         }
 
-        /// <summary>Infuse Next Reload takes precedence: it is the explicit one-use intent for the very next load.</summary>
+        /// <summary>A backstop only: the two modes are exclusive (review F16), so both are never armed together; if they
+        /// ever were, Infuse Next Reload's explicit one-use intent would apply to the very next load.</summary>
         internal static bool UsesFullAttackIntent(bool nextReloadArmed, bool fullAttackApplies)
         {
             return !nextReloadArmed && fullAttackApplies;
+        }
+    }
+
+    internal enum InfusionMode
+    {
+        None = 0,
+        NextReload = 1,
+        FullAttack = 2,
+    }
+
+    /// <summary>Infuse Next Reload and Infuse Full Attack are exclusive (mission section 6; review F16): switching either on
+    /// switches the other off.</summary>
+    internal static class InfusionModePolicy
+    {
+        internal static InfusionMode OtherModeToSwitchOff(bool switchedOnNextReload, bool switchedOnFullAttack)
+        {
+            if (switchedOnNextReload && !switchedOnFullAttack) return InfusionMode.FullAttack;
+            if (switchedOnFullAttack && !switchedOnNextReload) return InfusionMode.NextReload;
+            return InfusionMode.None;
         }
     }
 }

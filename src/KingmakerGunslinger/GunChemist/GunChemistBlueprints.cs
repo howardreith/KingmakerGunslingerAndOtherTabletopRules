@@ -134,7 +134,8 @@ namespace KingmakerGunslinger.GunChemist
         internal const string InfuseDescription =
             "When active, your next successful reload of a firearm also infuses that load with alchemical ordnance and spends " +
             "one use. The choice switches itself off once the infused reload is made. A firearm that is already loaded stays " +
-            "ordinary; arming this never changes a load that is already there. Switching it off costs nothing.";
+            "ordinary; arming this never changes a load that is already there. Switching it off costs nothing. Switching it " +
+            "on switches Infuse Full Attack off.";
 
         internal static GunChemistBlueprintSet Register(LibraryScriptableObject library, BlueprintRegistry registry,
             BlueprintFeature firearmProficiency, BlueprintFeature gunsmithing)
@@ -312,11 +313,13 @@ namespace KingmakerGunslinger.GunChemist
             "interrupted, cancelled, or the target lost). Arm Infuse Full Attack to infuse the reloads that full attack itself " +
             "makes. Replaces Fast Bombs for the Gun Chemist.";
         internal const string InfuseFullAttackDescription =
-            "When active, the reloads your next full attack itself makes before a later attack (free reloads, such as Rapid " +
-            "Reload) are infused, one use each. A first shot that is already infused fires without a further charge; an " +
-            "ordinary first round stays ordinary; reloads outside a full attack are never infused by this, and no reload is " +
-            "made after the last attack. It switches off when that full attack ends, or when your uses run out. Requires " +
-            "Fast Ordnance.";
+            "When active, the next full attack you begin owns this intent: the reloads that full attack itself makes before " +
+            "a later attack (free reloads, such as Rapid Reload) are infused, one use each. It does not infuse the load " +
+            "already in the gun: to infuse the first shot, use Infuse Next Reload and reload first, then switch this on. An " +
+            "ordinary first round stays ordinary, reloads outside a full attack are never infused by this, and no reload is " +
+            "made after the last attack. It switches off when that full attack ends, even if it was interrupted before any " +
+            "reload, or when your uses run out. Switching it on switches Infuse Next Reload off, and switching Infuse Next " +
+            "Reload on switches it off. Requires Fast Ordnance.";
 
         /// <summary>Fast Ordnance (E6): the discovery and its Infuse Full Attack arm (one full attack).</summary>
         private static void RegisterFastOrdnance(BlueprintRegistry registry, GunChemistBlueprintSet set, Sprite icon)
