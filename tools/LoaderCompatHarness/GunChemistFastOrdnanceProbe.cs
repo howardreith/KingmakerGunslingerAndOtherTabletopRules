@@ -212,7 +212,9 @@ namespace KmgLoaderCompatHarness
                 {
                     row["interruptedAtAttackIndex"] = command.GetAttackIndex();
                     row["roundsAtInterrupt"] = (int)FullState(pistol)["loadedRounds"];
-                    shooter.Commands.InterruptAll(true);
+                    // A player cancel, as the native command queue makes it: a new order (a move to where the shooter
+                    // stands) marks the running attack to be interrupted as soon as possible.
+                    shooter.Commands.Run(new UnitMoveTo(shooter.Position, 0.3f));
                 }
                 if (observer.Shots.Count != seen)
                 {
