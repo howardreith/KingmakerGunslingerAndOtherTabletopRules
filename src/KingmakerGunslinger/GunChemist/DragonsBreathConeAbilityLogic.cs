@@ -41,9 +41,8 @@ namespace KingmakerGunslinger.GunChemist
 
         public bool IsAvailableFor(AbilityData ability)
         {
-            ExactEquippedFirearmContext firearm;
             _reason = ability == null || ability.Caster == null ? "Cannot use Dragon's Breath now." :
-                CartridgeResolutionRuntime.DragonsBreathRefusal(ability.Caster, out firearm);
+                CartridgeResolutionRuntime.DragonsBreathOrderRefusal(ability.Caster);
             return _reason == null;
         }
 

@@ -256,7 +256,7 @@ namespace KingmakerGunslinger.Actions
             if (IsStaleOrder(spell)) return "chosen-pistol-not-held";
             if (Reloading.ReloadAbilityPresentation.OrderRepriced(spell)) return "reload-price-changed";
             if (Deeds.LightningReloadPresentation.OrderRepriced(spell)) return "lightning-price-changed";
-            return null;
+            return GunChemist.CartridgeResolutionRuntime.OrderInvalidReason(spell);
         }
 
         /// <summary>The selected pistol (Use Off-Hand Pistol) when the unit holds two early pistols, otherwise null.</summary>
