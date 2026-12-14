@@ -10,11 +10,12 @@ instruction, 2026-12-13). Merging, release, deployment and visual approval stay 
 | Effort | Scope | State |
 |---|---|---|
 | E1 | Intake, ordnance domain layer, level-1 archetype, firing authority, item-owned infusion, infused reload, single-attack delivery, first proof | Draft PR #279; first proof PASS in game (c4) |
-| E2 | Flare and Dragon's Breath supplies: items, recipes, shared crafting allowance, store exclusion, ammunition profiles, loaded tokens, cartridge selector | In progress (stacked on E1) |
-| E3 | Flare and Dragon's Breath resolutions, Cartridge Savant | In progress (stacked on E2) |
-| E4 | Class features and unique discoveries: Gunsmith (Clear Misfire) and the shared starter, Repeat Fire, transfer misfire rules, scatter and Dead Shot ordnance, order-level allowance, Chemical Stability, Exploding Bullet | In progress (stacked on E3) |
-| E5 | Fast Ordnance and Infuse Full Attack, the eleven discovery conversions, Fast Bombs replacement, Breath Weapon Bomb and Ifrit favored-class exclusions, swarms | Not started |
-| E6 | Art binding and exports, presentation and localization pass, player guide, native acceptance (GC01-GC12) | Not started |
+| E2 | Flare and Dragon's Breath supplies: items, recipes, shared crafting allowance, store exclusion, ammunition profiles, loaded tokens, cartridge selector | Draft PR #282; native PASS |
+| E3 | Flare and Dragon's Breath resolutions, Cartridge Savant | Draft PR #283; native PASS |
+| E4 | Class features and unique discoveries: Gunsmith (Clear Misfire) and the shared starter, Repeat Fire, transfer misfire rules, scatter and Dead Shot ordnance, order-level allowance, Chemical Stability, Exploding Bullet | Draft PR #284; native PASS; starter pin refresh awaits owner acceptance |
+| E5 | The nine discovery conversions (twelve starred modifiers), Precise Bomb, swarms, native bomb-discovery, Breath Weapon Bomb, Extra Bombs and Ifrit exclusions | In progress (stacked on E4) |
+| E6 | Fast Ordnance and Infuse Full Attack | Not started |
+| E7 | Art binding and exports, presentation and localization pass, player guide, native acceptance (GC01-GC12) | Not started |
 
 ## Intake (2026-12-13)
 
@@ -202,6 +203,75 @@ class grit alone.
   Scatter Shot and Dead Shot refuse a second live infused discharge in the same round. The item stays loaded and
   infused, and other attacks stay available. The discharge backstop remains.
 
+## E5 design (discovery conversions, Precise Bomb, swarms, exclusions)
+
+Source data: an offline census of the installed 2.1.7b discovery features and bomb abilities, read-only from
+`sharedassets1.assets` (full action trees, buffs, saves, durations, radius and Precise Bomb filter). The census is kept
+with the lab evidence.
+
+- **Identity.** Each native bomb discovery family gets one Gun Chemist discovery:
+  - Acid, Force, Holy, Dispelling, Blinding, Tanglefoot, Choking, Cursed and Explosive Bomb.
+  - It carries the native feature's own localized name and exact icon, its own description of the ordnance
+    treatment, and the native level prerequisite (Force, Holy and Blinding 8; Dispelling 6; Cursed 12; the others
+    none).
+  - It needs Alchemical Ordnance and is hidden from characters that cannot take it (`HideNotAvailibleInUI`, the
+    native flag the favored-class leaves already use).
+  - It grants one starred toggle (Cursed Bomb grants four, one per curse), named and iconed like the native discovery
+    or curse ability. The toggles share one hidden armed marker.
+- **Native discoveries.** The native discoveries keep their Bomb prerequisite, which the Gun Chemist never has, so no
+  native throw or bomb resource is ever granted. Every native bomb discovery, Breath Weapon Bomb and Extra Bombs also
+  carry an explicit `PrerequisiteNoArchetype(Gun Chemist)`, the same exclusion the game applies to Vivisectionists
+  for Fast Bombs. A compatibility patch that relaxes their prerequisites therefore still cannot re-grant them.
+  Ordinary Alchemists keep every native choice.
+- **Starred exclusivity.**
+  - Switching one starred toggle on switches every other starred toggle off, Exploding Bullet included.
+  - The armed code is captured with the infusion, so changing it later affects only the next infusion.
+  - With all starred toggles off, the infusion is plain fire.
+  - The record now rejects an unknown modifier code or rider flag as an invalid layer.
+- **Delivery (direct hit).** The packet is the infusion's dice of the discovery's die (d4 for Force) plus the
+  creator's Intelligence, rolled once and pre-rolled into one packet:
+  - acid, force, holy (good-aligned divine: none to good creatures, all to evil ones, half to everyone else) or fire
+  - none for Dispelling and Choking, which exchange the damage; the firearm's own damage still lands
+
+  The direct rider uses the exact native buff:
+
+  | Discovery | Direct rider |
+  |---|---|
+  | Acid | Delayed 1d6 acid (AcidBombBuff, 1 round) |
+  | Force | Reflex save or prone |
+  | Holy | Evil target only: Fortitude save or Staggered for 1 round |
+  | Dispelling | Targeted dispel: d20 + Alchemist level vs 11 + caster level, highest caster level first, **stops at the first success** |
+  | Blinding | Fortitude save or BlindnessBuff for 1 minute |
+  | Tanglefoot | Reflex save or TanglefootBuff + TanglefootBombBuff for 1 minute (native break-free each round) |
+  | Choking | Fortitude save or ChokingBombBuff for 1 round per die (native save each round) |
+  | Cursed | Will save or the chosen permanent curse buff |
+  | Explosive | ExplosiveBombBuff (native Reflex each round to end it, 1d6 fire) |
+
+  Saves and buffs run under a context classified by the native bomb ability (its descriptors, so immunities and
+  descriptor save bonuses match the thrown bomb), carrying the ordnance DC and the creator's Alchemist level as caster
+  level. The damage packet itself carries no bomb identity, so bomb-only bonuses never apply to ordnance.
+- **Splash branch.** Splash covers the Scatter Shot and Dragon's Breath ordnance minimum. Exploding Bullet is itself
+  starred, so it always splashes plain fire.
+  - Each creature takes the minimum in the discovery's damage kind, with Holy scaling, and no damage for Dispelling
+    and Choking.
+  - It also gets the discovery's splash rider with its native save: Blinding dazzles on a failed Reflex save,
+    Tanglefoot entangles (no glue) on a failed Reflex save, and Choking nauseates on a failed Fortitude save.
+  - Direct-only riders never reach splash recipients, and radius changes (Explosive) create no splash.
+- **Precise Bomb** (native, which no prerequisite keeps from the Gun Chemist) is captured with the infusion as a rider
+  flag. Non-enemies of the wielder are left out of the alchemical splash (Exploding Bullet's ring and the scatter or
+  Dragon's Breath ordnance minimum). The cone's and the Flare burst's own targeting and cartridge damage are unchanged.
+- **Swarms.** The base weapon damage of an attack carrying a live infusion is not reduced by the native
+  `SwarmDamageResistance` (diminutive immunity, tiny half against non-bludgeoning). The ordnance packet carries no
+  weapon and was never reduced. Uninfused and expired attacks are unchanged.
+- **Ifrit favored class.** The mod's "+1 bomb damage" leaves (partial and full) exclude the Gun Chemist, as they
+  exclude the Vivisectionist.
+- **Start-up safety.**
+  - Shared native lists (the Discovery selection, the native prerequisite exclusions) now change only after every
+    Gun Chemist identity has validated.
+  - The validator names each failed check instead of one generic message.
+  - A missing native rider blueprint fails start closed.
+- **Fast Ordnance and Infuse Full Attack** move to their own effort (E6). Art, guide and acceptance follow in E7.
+
 ## Proposed Kingmaker defaults (no owner approval implied)
 
 1. Lifetime lower bound "end of the creator's following turn" = two full rounds (12 s) of game time after the
@@ -214,8 +284,16 @@ class grit alone.
 4. A negative Intelligence modifier can reduce the direct packet's total to zero; no packet is dealt then.
 5. Cartridge costs and values: 20 gp for 20 Flare (10 gp reference) and 80 gp for 20 Dragon's Breath (40 gp
    reference), per the mission's proposed table.
-6. Until the owner's paintings are bound (E5), the cartridges, recipes and selectors use interim native item icons:
+6. Until the owner's paintings are bound (E7), the cartridges, recipes and selectors use interim native item icons:
    Wand of Flare for Flare, Alchemist's Fire for Dragon's Breath.
+7. Converted discoveries are Gun Chemist discovery entries that keep the native names and icons. While leveling, a
+   Gun Chemist also sees the native bomb version greyed (it requires Bombs), because the native list shows unavailable
+   rows. Hiding that row would change the native discovery for everyone.
+8. Dispelling Bomb on ordnance ends at most one spell effect (tabletop targeted dispel). The native thrown bomb tries
+   every spell buff.
+9. The scatter and Dragon's Breath ordnance minimum stays without a damage save (E4 default). A discovery's splash
+   rider keeps its own native save.
+10. Choking Bomb on ordnance has no native level requirement (2.1.7b has none); tabletop lists it at 6th level.
 
 ## Validation ledger
 
@@ -243,4 +321,4 @@ class grit alone.
 - Starter grant, Gunsmith (Clear Misfire), Cartridge Savant, Poison Resistance/Immunity replacement, Repeat Fire,
   discoveries, Fast Ordnance, transfer misfire rules and swarms: E4.
 - Art: the ordnance feature and toggle use an interim native donor icon (BombStandart) until the owner's
-  `alchemical-ordnance` painting is bound in E5. Visual status stays pending owner review.
+  `alchemical-ordnance` painting is bound in E7. Visual status stays pending owner review.
