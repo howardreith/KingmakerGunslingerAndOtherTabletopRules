@@ -20,9 +20,10 @@ the owner's production review.
   640 px transparent canvas, stripped, 8-bit RGBA. There was no other edit.
 - **Exports.** The repository's Windows exporter (`tools/icon-art/Export-IconProduction.ps1`, GDI+) produced the
   canonical 128 px exports, run twice with identical hashes. They are copied byte-exact to `assets/game/icons/<key>.png`.
-  - The exporter refuses any scoped run while the retired `amateur-gunslinger` brief exists without a production record
-    (a pre-existing state since `f9c81abd2`). For both export runs that one brief was moved aside and restored
-    unchanged; it is reported for an owner decision.
+  - The exporter refused any scoped run while the retired `amateur-gunslinger` brief existed without a production record
+    (a pre-existing state since `f9c81abd2`). For the two original export runs, that one brief was moved aside and
+    restored unchanged. Following the owner's Pro review, its brief, source and approved export are now archived under
+    `assets-source/original-icons/retired/amateur-gunslinger/`. A plain scoped export then reproduced the same hashes.
   - The exporter rewrites the production manifest in PowerShell's JSON layout. The manifest was re-serialized to its
     committed two-space layout, and the change is semantically the ten added records only.
 - **`gun-chemist` portrait.** The native archetype row is text-only (`CharBuildSelectorItem.Init(BlueprintArchetype)`

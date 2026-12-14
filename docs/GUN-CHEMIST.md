@@ -428,8 +428,10 @@ Native limits that remain:
   characters carry names.
 - Fast Ordnance and Infuse Full Attack: E6.
 - Art binding and exports, presentation and localization pass, player guide, GC01–GC12 acceptance: E7.
-- Art: the mission paintings are bound (E7, candidate). Owner visual review and native icon qualification are pending.
-  The retired `amateur-gunslinger` production brief without a manifest record blocks scoped exports; owner decision.
+- Art: the mission paintings are correctly bound in the running game (E7, candidate). Native UI captures and owner
+  visual review are pending. The retired `amateur-gunslinger` production files are archived under
+  `assets-source/original-icons/retired/amateur-gunslinger/` (owner and Pro decision, 2026-12-14). The exporter's strict
+  check is kept, and scoped exports run cleanly.
 - Greyed native bomb discovery rows stay visible to Gun Chemists while leveling (retained provisionally by the owner).
 - Native coverage of the own-spell dispel after a transfer (one character creates the infusion, another fires it) is
   still an acceptance check. The native case so far used the same chemist; the domain rule and runtime already pass the
