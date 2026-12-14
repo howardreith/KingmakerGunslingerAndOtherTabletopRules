@@ -223,8 +223,9 @@ namespace KmgLoaderCompatHarness
             dispellingToggle.IsOn = false;
 
             ItemsCollection inventory = Game.Instance.Player.Inventory;
-            inventory.Add(Ammo("BlackPowder"), 14);
-            inventory.Add(Ammo("LeadBall"), 14);
+            // Enough for the warm-up, every case's attempts (up to three each) and the Precise Bomb shot.
+            inventory.Add(Ammo("BlackPowder"), 60);
+            inventory.Add(Ammo("LeadBall"), 60);
             var pistol = new ItemEntityWeapon(Firearm("Pistol"));
             chemist.Body.HandsEquipmentSets[0].PrimaryHand.InsertItem(pistol);
             chemist.Body.CurrentHandEquipmentSetIndex = 0;
@@ -354,9 +355,15 @@ namespace KmgLoaderCompatHarness
                     ally.Descriptor.Damage - taken[2])
             };
             Expect(error == null && resolution.Contains("infused=True"), "the Holy-infused Dragon's Breath did not resolve");
+            // The cone can also reach fixture allies, which Precise Bomb excludes too. Judged on the three controlled creatures'
+            // damage taken: each takes its cartridge packet (12, or 6 on a save); only the evil one adds 10 holy ordnance.
+            int[] cone = ((JArray)Record["dragonsBreathHoly"]["damageTaken"]).Select(value => (int)value).ToArray();
+            Func<int, bool> cartridgeOnly = amount => amount == 12 || amount == 6;
+            Record["dragonsBreathHoly"]["checks"] = new JObject { ["evilOrdnance"] = cartridgeOnly(cone[0] - 10),
+                ["goodNoOrdnance"] = cartridgeOnly(cone[1]), ["allyNoOrdnance"] = cartridgeOnly(cone[2]) };
             Expect(System.Text.RegularExpressions.Regex.Matches(resolution, ":ordnance=10/10").Count == 1 &&
-                System.Text.RegularExpressions.Regex.Matches(resolution, ":ordnance=0/0").Count == 2 &&
-                resolution.Contains("precise-excluded"),
+                resolution.Contains("precise-excluded") && cartridgeOnly(cone[0] - 10) && cartridgeOnly(cone[1]) &&
+                cartridgeOnly(cone[2]),
                 "the Dragon's Breath ordnance did not follow the Holy splash branch with Precise Bomb");
             Game.Instance.IsPaused = true;
         }
