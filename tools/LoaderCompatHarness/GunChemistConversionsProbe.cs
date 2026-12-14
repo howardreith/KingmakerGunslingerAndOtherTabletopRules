@@ -66,6 +66,23 @@ namespace KmgLoaderCompatHarness
             return buff;
         }
 
+        /// <summary>The creator of the probe's infusions (the own-spell exception's dispeller).</summary>
+        private static UnitEntityData OwnCaster;
+
+        private static Kingmaker.UnitLogic.Buffs.Buff SpellEffectBy(UnitEntityData caster, UnitEntityData target, string guid,
+            int casterLevel)
+        {
+            var blueprint = ResourcesLibrary.TryGetBlueprint<Kingmaker.UnitLogic.Buffs.Blueprints.BlueprintBuff>(guid);
+            var context = new Kingmaker.UnitLogic.Mechanics.MechanicsContext(caster, target.Descriptor, blueprint);
+            typeof(Kingmaker.UnitLogic.Mechanics.MechanicsContext).GetField("m_Params",
+                    System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)
+                .SetValue(context, new Kingmaker.UnitLogic.Abilities.AbilityParams { CasterLevel = casterLevel });
+            Kingmaker.UnitLogic.Buffs.Buff buff = target.Descriptor.AddBuff(blueprint, context, TimeSpan.FromMinutes(10));
+            if (buff == null) throw new InvalidOperationException("the controlled spell effect " + blueprint.name + " was refused");
+            buff.IsFromSpell = true;
+            return buff;
+        }
+
         private static ConversionCase[] ConversionCases()
         {
             return new[]
@@ -90,6 +107,20 @@ namespace KmgLoaderCompatHarness
                     Setup = target => { SpellEffect(target, StaggeredGuid, 12); SpellEffect(target, DazzledSpellEffectGuid, 7);
                         SpellEffect(target, BlindSpellEffectGuid, 3); },
                     Check = DispelCheck },
+                // Review F13: an own effect (cast by the infusion's creator) at caster level 25 cannot be beaten by any roll
+                // (12 + 20 < 36) but is dispelled automatically; the foreign effect above it at caster level 26 stays.
+                new ConversionCase { Label = "dispelling-own-effect", Dispelling = true, Key = "alchemical-ordnance",
+                    Setup = target => { SpellEffect(target, StaggeredGuid, 26); SpellEffectBy(OwnCaster, target, DazzledSpellEffectGuid, 25); },
+                    Check = (row, target) =>
+                    {
+                        string delivery = Delivery(row);
+                        bool ownGone = !target.Descriptor.Buffs.RawFacts.Any(fact => fact.Blueprint.AssetGuid == DazzledSpellEffectGuid &&
+                            ((Kingmaker.UnitLogic.Buffs.Buff)fact).IsFromSpell);
+                        bool foreignKept = target.Descriptor.Buffs.RawFacts.Any(fact => fact.Blueprint.AssetGuid == StaggeredGuid &&
+                            ((Kingmaker.UnitLogic.Buffs.Buff)fact).IsFromSpell);
+                        return delivery.Contains("own=1") && delivery.Contains(":own") && ownGone && foreignKept ? null :
+                            "the chemist's own effect was not dispelled automatically, or the foreign one did not stay";
+                    } },
                 new ConversionCase { Label = "dispelling-with-blinding", Code = 5, Dispelling = true, Key = "blinding-bomb",
                     Setup = target => SpellEffect(target, StaggeredGuid, 1),
                     Check = (row, target) => Field(Delivery(row), "total") != 0 ? "Dispelling with Blinding dealt alchemical damage" :
@@ -170,6 +201,7 @@ namespace KmgLoaderCompatHarness
             chemist.IsBrainActive = false;
             chemist.Stats.AdditionalAttackBonus.BaseValue = 100;
             Record["chemist"] = DescribeChemist(chemist);
+            OwnCaster = chemist;
 
             // Exclusivity: switching Force on switches Acid off.
             ActivatableAbility acidToggle = Owned(chemist, (BlueprintActivatableAbility)toggles[2]);

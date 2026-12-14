@@ -141,7 +141,8 @@ namespace KingmakerGunslinger.GunChemist
                 DirectRider(conversion, wielder, target, record, alignment);
             bool dispelling = OrdnanceRiderFlags.Has(record.RiderFlags, OrdnanceRiderFlags.DispellingBomb);
             string dispel = dispelling && _natives != null
-                ? Dispel(RiderContext(wielder, target, _natives.DispellingAbility, record), wielder, target, record.AlchemistLevel)
+                ? Dispel(RiderContext(wielder, target, _natives.DispellingAbility, record), wielder, target, record.AlchemistLevel,
+                    record.CreatorId)
                 : "none";
             summary = "conversion=" + conversion.Key + ";damage=" + (dispelling ? "exchanged" : conversion.Damage.ToString()) +
                 ";alignment=" + alignment + ";rider=" + rider + ";dispel=" + dispel;
@@ -275,18 +276,23 @@ namespace KingmakerGunslinger.GunChemist
         /// spell effect in descending caster-level order; each removal uses the native rule's no-roll branch (as the
         /// Nalfeshnee's targeted dispel does), and only an effect actually gone ends the dispel.
         /// </summary>
-        private static string Dispel(MechanicsContext context, UnitEntityData wielder, UnitEntityData target, int casterLevel)
+        private static string Dispel(MechanicsContext context, UnitEntityData wielder, UnitEntityData target, int casterLevel,
+            string dispellerId)
         {
             Buff[] ordered = target.Buffs.Enumerable
                 .Where(buff => buff != null && TargetedDispelPolicy.IsCandidate(buff.IsFromSpell, buff.IsNotDispelable))
                 .OrderByDescending(buff => buff.Context.Params.CasterLevel).ToArray();
             var roll = new RuleRollDice(wielder, new DiceFormula(1, DiceType.D20)) { Reason = context };
             int d20 = Rulebook.Trigger(roll).Result;
+            // The dispeller is the infusion's creator (the Alchemist level of the check), also for a transferred infusion.
+            bool[] own = ordered.Select(buff => buff.Context.MaybeCaster != null &&
+                string.Equals(buff.Context.MaybeCaster.UniqueId, dispellerId, StringComparison.Ordinal)).ToArray();
             int removed = TargetedDispelPolicy.Resolve(casterLevel, d20,
-                ordered.Select(buff => buff.Context.Params.CasterLevel).ToArray(),
+                ordered.Select(buff => buff.Context.Params.CasterLevel).ToArray(), own,
                 index => RemoveOne(context, wielder, target, ordered[index]));
-            return "d20=" + d20 + ";check=" + (casterLevel + d20) + ";eligible=" + ordered.Length + ";removed=" +
-                (removed < 0 ? "none" : ordered[removed].Blueprint.name + "@cl" + ordered[removed].Context.Params.CasterLevel);
+            return "d20=" + d20 + ";check=" + (casterLevel + d20) + ";eligible=" + ordered.Length + ";own=" +
+                own.Count(value => value) + ";removed=" + (removed < 0 ? "none" : ordered[removed].Blueprint.name + "@cl" +
+                ordered[removed].Context.Params.CasterLevel + (own[removed] ? ":own" : string.Empty));
         }
 
         private static bool RemoveOne(MechanicsContext context, UnitEntityData wielder, UnitEntityData target, Buff buff)

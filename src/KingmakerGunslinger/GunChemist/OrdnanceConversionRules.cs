@@ -333,12 +333,14 @@ namespace KingmakerGunslinger.GunChemist
     }
 
     /// <summary>
-    /// Dispelling Bomb on an infusion (review F3): one targeted dispel check for the hit. One d20 is rolled once and the
+    /// Dispelling Bomb on an infusion (review F3, F13): one targeted dispel check for the hit. One d20 is rolled once and the
     /// same result is tested against each eligible spell effect in descending caster-level order (d20 + Alchemist level
     /// against 11 + the effect's caster level); the first effect that the check beats AND that is actually removed ends
     /// the dispel. A failed comparison, or a dispatch that removed nothing, moves on to the next effect. The native thrown
     /// bomb tries every buff with a fresh roll each; the existing Nalfeshnee targeted dispel documents why the native
-    /// rule cannot reuse one roll.
+    /// rule cannot reuse one roll. Dispel magic succeeds automatically against a spell the dispeller cast (review F13): an
+    /// effect whose caster is the dispeller needs no check. For an infusion the dispeller is its creator, the alchemist
+    /// whose Alchemist level is the check, also when another character fires a transferred infusion.
     /// </summary>
     internal static class TargetedDispelPolicy
     {
@@ -352,6 +354,12 @@ namespace KingmakerGunslinger.GunChemist
             return casterLevel + d20 >= 11 + effectCasterLevel;
         }
 
+        /// <summary>The dispeller's own spell is dispelled automatically; any other needs the shared check.</summary>
+        internal static bool Succeeds(int casterLevel, int d20, int effectCasterLevel, bool castByDispeller)
+        {
+            return castByDispeller || Beats(casterLevel, d20, effectCasterLevel);
+        }
+
         /// <summary>
         /// Walks the effects (already in descending caster-level order) with one check; returns the index actually removed,
         /// or -1. <paramref name="remove"/> performs one native removal and reports whether the effect is gone.
@@ -359,11 +367,22 @@ namespace KingmakerGunslinger.GunChemist
         internal static int Resolve(int casterLevel, int d20, int[] orderedEffectCasterLevels, Func<int, bool> remove)
         {
             if (orderedEffectCasterLevels == null) throw new ArgumentNullException("orderedEffectCasterLevels");
+            return Resolve(casterLevel, d20, orderedEffectCasterLevels, new bool[orderedEffectCasterLevels.Length], remove);
+        }
+
+        /// <summary>As <see cref="Resolve(int,int,int[],Func{int,bool})"/>, with each effect's own-caster flag (the effect
+        /// was cast by the dispeller): descending order, one shared roll, at most one actual removal.</summary>
+        internal static int Resolve(int casterLevel, int d20, int[] orderedEffectCasterLevels, bool[] castByDispeller,
+            Func<int, bool> remove)
+        {
+            if (orderedEffectCasterLevels == null) throw new ArgumentNullException("orderedEffectCasterLevels");
+            if (castByDispeller == null || castByDispeller.Length != orderedEffectCasterLevels.Length)
+                throw new ArgumentException("One own-caster flag per effect is required.", "castByDispeller");
             if (remove == null) throw new ArgumentNullException("remove");
             if (d20 < 1 || d20 > 20) throw new ArgumentOutOfRangeException("d20");
             for (int index = 0; index < orderedEffectCasterLevels.Length; index++)
             {
-                if (!Beats(casterLevel, d20, orderedEffectCasterLevels[index])) continue;
+                if (!Succeeds(casterLevel, d20, orderedEffectCasterLevels[index], castByDispeller[index])) continue;
                 if (remove(index)) return index;
             }
             return -1;

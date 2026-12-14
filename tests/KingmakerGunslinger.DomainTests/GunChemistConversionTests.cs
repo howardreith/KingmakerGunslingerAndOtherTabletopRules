@@ -165,6 +165,21 @@ namespace KingmakerGunslinger.DomainTests
             Assertions.Equal("1,2", string.Join(",", tried), "no reroll: the same check is carried");
             Assertions.Equal(-1, TargetedDispelPolicy.Resolve(1, 2, new[] { 9, 5 }, index => true), "a low check removes nothing");
             Assertions.True(TargetedDispelPolicy.Beats(8, 10, 7) && !TargetedDispelPolicy.Beats(8, 10, 8), "d20 + CL >= 11 + effect CL");
+            // Review F13: the dispeller's own spell succeeds automatically; an otherwise identical foreign effect does not.
+            tried.Clear();
+            removed = TargetedDispelPolicy.Resolve(12, 1, new[] { 12, 12 }, new[] { false, true },
+                index => { tried.Add(index); return true; });
+            Assertions.Equal(1, removed, "chemist 12, d20 1, the chemist's own caster level 12 effect is removed");
+            Assertions.Equal("1", string.Join(",", tried), "the identical foreign effect (13 vs 23) is not dispatched");
+            Assertions.Equal(-1, TargetedDispelPolicy.Resolve(12, 1, new[] { 12, 12 }, new[] { false, false }, index => true),
+                "foreign control: the same effects without the own-caster exception stay");
+            tried.Clear();
+            removed = TargetedDispelPolicy.Resolve(12, 1, new[] { 20, 9, 3 }, new[] { false, true, true },
+                index => { tried.Add(index); return true; });
+            Assertions.Equal(1, removed, "descending order kept: the highest own effect, one removal");
+            Assertions.Equal("1", string.Join(",", tried), "stop after one removal");
+            Assertions.True(TargetedDispelPolicy.Succeeds(1, 1, 30, true) && !TargetedDispelPolicy.Succeeds(1, 1, 30, false),
+                "own-spell exception independent of the numbers");
         }
 
         internal static void IdentitiesAndText()

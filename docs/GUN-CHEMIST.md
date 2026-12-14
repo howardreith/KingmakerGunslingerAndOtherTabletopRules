@@ -292,7 +292,8 @@ with the lab evidence.
    Gun Chemist also sees the native bomb version greyed (it requires Bombs), because the native list shows unavailable
    rows. Hiding that row would change the native discovery for everyone.
 8. Dispelling Bomb on ordnance is unstarred and ends at most one spell effect with one check (tabletop targeted
-   dispel; review F2, F3). The native thrown bomb tries every spell buff with a fresh roll each. Its coexistence rule
+   dispel; review F2, F3); it succeeds automatically against the infusion creator's own spells (review F13). The native
+   thrown bomb tries every spell buff with a fresh roll each. Its coexistence rule
    (rider discoveries yes; Acid, Explosive and Exploding Bullet no, because their effect is the alchemical damage that
    Dispelling exchanges) is a proposed adaptation.
 9. The scatter and Dragon's Breath ordnance minimum stays without a damage save (E4 default). A discovery's splash
@@ -335,6 +336,10 @@ merged up the stack.
 | F9 | E2 | Recipe execution rereads current Gunsmithing ownership; a refusal leaves money, inventory and the crafting allowance unchanged. |
 | E5 observer | E5 | Force asserts actual prone. Holy uses evil and good targets (full damage plus stagger, and none). Dispelling uses three controlled spell effects (caster levels 12, 7 and 3) and checks exactly the one the reported d20 must remove, plus Dispelling with Blinding. Dragon's Breath is checked with Holy and Precise Bomb. |
 | E3/E4 observers | E3, E4 | Damage taken (not padded hit-point deltas) is compared with applied amounts. Dragon's Breath has a real turn-based order test. Clear Misfire uses real queued orders. |
+| F10 (second review) | E4 observer | The class-features observer selects `ClearMisfireRuntime.Execute(UnitDescriptor)` by its exact signature; the order overload had made the name-only lookup ambiguous. |
+| F11 (second review) | E4 observer | The scatter-explosion case builds the runtime's own target plan (native cone resolver, same candidate construction, same plan service), records the planned identities, requires both witnesses and forces one roll per planned target. The identical-replacement Clear Misfire order must not have acted. |
+| F12 (second review) | E3 observer | The turn-based Dragon's Breath positive case makes up to three genuine firing turns, each from a fresh infused load. A legitimate misfire (11/36) is recorded separately, and one successful infused cone with matching damage is required. The resolution scenario compares the applied total with the damage taken by every unit (the cone also reaches fixture companions). |
+| F13 (second review) | E5 | Targeted dispel succeeds automatically against the dispeller's own eligible spell effects, keeping descending order, one shared roll and at most one actual removal. The dispeller is the infusion's creator (the Alchemist level of the check), also when another character fires a transferred infusion. Tested with an own case and an identical foreign control; the native observer adds an own effect at caster level 25 below a foreign one at 26. |
 
 Native limits that remain:
 - Character creation and respec are exercised through the product's transaction with real party companions, not the
