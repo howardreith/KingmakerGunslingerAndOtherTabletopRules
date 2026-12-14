@@ -85,3 +85,62 @@ The observer now enforces these checks for future runs.
 
 Still pending acceptance: actual native creation and respec lifecycle (the observer calls the transaction directly), and
 a native swarm creature.
+
+## Review F17 (completion milestone): an item restriction denies its own pistol only
+
+**Defect (review).** The shared order guard chose the main-hand firearm first. A live infused primary over the
+wielder's round allowance (or a Dragon's Breath load) refused the whole order, although an ordinary loaded pistol was
+in the other hand.
+
+**Fix.** The item restriction (`FirearmUseEligibility.ItemShotRefusal`: a Dragon's Breath load, or a live infusion past
+the round allowance) is separate from actor-wide firing authority.
+- An order is denied only when every held firearm is denied (`FirearmUsePolicy.DeniesEveryHeldFirearm`). A character
+  without firing authority is still denied both pistols.
+- The dual-pistol planner leaves a restricted pistol's attacks out; the other pistol's native attacks stay. No attack
+  is added, and the hands, penalties and off-hand rules are unchanged.
+- Each shot is withheld for its own firearm at the attack list (`WithholdsShotsFrom`), with the item's own reason.
+- The restricted item keeps its round, infusion and remaining duration. The discharge backstop still stops a second live
+  discharge and any ordinary Dragon's Breath shot.
+- Domain: `gun-chemist.item-restriction-other-pistol` (order decision, planner keeps the other hand, single attack picks
+  the ordinary pistol).
+
+**Native (`gun-chemist-item-restriction`).**
+
+| Session | Candidate | Package SHA-256 | Verdict | Notes |
+|---|---|---|---|---|
+| 20261214T213736Z | e6-c5 `4f63a677d` | `73d77327…` | FAIL (observer) | Fixture setup: the product refuses a reload with both hands occupied, so neither pistol loaded. |
+| 20261214T215154Z | e6-c6 `f0ddbb33b` | `5c4ceef4…` | FAIL (observer), re-evaluated PASS | Every case behaved as required. The expired-layer assertion read the layer in the frame of the time advance, before the engine's enchantment tick removed it; at the order it was absent and the pistol fired ordinarily. |
+| 20261214T223603Z | e7-c2 `7f440844d` | `6842c3bd…` | FAIL (observer) | The order was built while an in-combat weapon-set switch was still pending (it counted as a move): a single attack on the other set's empty pistol. |
+| 20261214T232731Z | e7-c3 `0ba26d03f` | `82e176c932fdeb048e5d9e5d98d83b073fbf72ac0c01815d063de61319aec4cf` | **PASS** | Below. No weapon-set switch. |
+
+Observations (e7-c3, integrated candidate). The fixture is a level-8 Gun Chemist party companion holding two Normal
+pistols. The preceding infused discharge is the native attack rule (`RuleAttackWithWeapon`) with one of the two pistols
+(the donor). The donor is then reloaded to its case state, with the other hand's pistol put away for each load. The
+order is `ClickUnitHandler.OnClick` on a hostile, with Use Off-Hand Pistol on. In every case the round allowance was
+used at the order (the preceding discharge was live).
+
+| Case | Order | Rolls (main/off) | Live discharges | Restricted item after | Uses spent |
+|---|---|---|---|---|---|
+| Live primary, ordinary secondary | full attack, off-hand planned | 0 / 1 | 0 | rounds 1, layer present, remaining 24 → 21 s (not reset) | 0 |
+| Exchanged: ordinary primary, live secondary | full attack, main hand planned | 1 / 0 | 0 | rounds 1, layer present, 24 → 23 s | 0 |
+| Both live | refused whole (1 refusal), no command | 0 / 0 | 0 | both rounds 1, both layers present | 0 |
+| Both ordinary | full attack, both hands | 1 / 1 | 0 | — | 0 |
+| Expired primary layer | full attack, both hands | 1 / 1 | 0 | the expired layer did not restrict | 0 |
+| No firing authority (plain companion) | refused (1 refusal) | 0 | — | both rounds kept | — |
+
+Limits. The preceding discharge is the native attack rule, not a separate player order (disclosed). The order route is
+the desktop click. Controller and AI construction share the same guard and planner, and they are not separately
+exercised natively here.
+
+## Creator respec (completion milestone)
+
+**Gap found.** Mission section 4 (Lifetime) requires invalidating stale effects when the creator is respecced out of the
+class. No such rule existed, so a respecced creator's old infusions stayed live.
+
+**Fix.** On a completed respec (the `Player.RespecCompanion` success callback, after the respecced model is copied back),
+a creator who is no longer a Gun Chemist has every infusion layer it created on the party's items dropped. There is no
+refund, and the base load stays. The discharge evaluation drops a stale layer it meets anywhere else.
+
+A creator who is temporarily absent (or unknown) keeps its layers valid (`OrdnanceCreatorPolicy`; domain
+`gun-chemist.creator-respec-invalidates`). The native lifecycle evidence is in [ACCEPTANCE.md](ACCEPTANCE.md) (GC01).
+
