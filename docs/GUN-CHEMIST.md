@@ -319,6 +319,7 @@ with the lab evidence.
   Gun Chemist identity validates. The bindings replace the interim donor sprites.
 - Converted discoveries keep native icons. Hidden markers and buffs get no painting. The `gun-chemist` portrait is
   archived (the archetype row is text-only).
+- Player guide: `docs/GUN-CHEMIST-PLAYER-GUIDE.md` (first craft, first infusion, expiry).
 - Provenance, decisions and hashes: `assets-source/original-icons/gun-chemist/README.md`. Family review sheet:
   `reports/icon-overhaul/production-gun-chemist.png`.
 - Visual status: HumanReview NOT_PERFORMED_NONBLOCKING (owner review pending). Native icon qualification is pending.
@@ -376,6 +377,8 @@ with the lab evidence.
 | E5 review F1-F4/F13 native | conversions with every rider shown applied (acid 24 + delayed acid, force 25 + prone, holy 24 + stagger on evil and 0 on good, three-effect single-roll dispel removing exactly the caster level 12 effect for d20 12, own effect at caster level 25 dispelled automatically below a kept foreign 26, Dispelling with Blinding, blindness, entangle and glue, nausea, curse, burning); Precise Bomb spares the shooter; Holy Dragon's Breath with Precise Bomb (evil 12 + 10 ordnance, good and ally cartridge only); complete suite 3409/3409 | session 20261214T041220Z, e5-c6, pkg `5f657eed…` | **PASS** after observer fixes; see [evidence](evidence/gun-chemist/E5-CONVERSIONS.md) |
 | E4 review F14 re-evaluation | retained e4-c3 explosion rows under the revised assertions (no execution error; every row discharged; uninfused control Wrecked with 4 targets and 0 contributions; non-explosive control Broken, infusion consumed, no explosion) | immutable rows of session 20261214T035137Z, pkg `6dffea9a00eccdfc297a74be8a8f8efe714fdb0509f2d4323f1b51e14d40cd8e` | original PASS, revised **PASS** (no rerun) |
 | E6 native | real full attacks: infused preload + Infuse Full Attack = two live shots in one chain (one full-attack infusion, one use, arm off after); ordinary first round stays ordinary and the infused reload opens the chain; after a prior infused shot both live discharges are withheld with round and infusion kept, no chain; without Fast Ordnance one live shot and an ordinary full-attack reload; complete suite 3412/3412 | session 20261214T153016Z, e6-c1 `05c74dece`, pkg `0abc93ca…` | **PASS**; see [evidence](evidence/gun-chemist/E6-FAST-ORDNANCE.md) |
+| E7 art | ten mission paintings integrated (19 exact consumers); exporter twice with identical hashes; icon validator and catalog tests (40) PASS; complete suite 3412/3412 | `Export-IconProduction.ps1` (scoped), `validate_icon_catalog.py`, `test_icon_catalog.py` | PASS (technical); owner visual review pending |
+| E7 native icons | all 19 consumers carry the exact cached 128 px project sprite; installed icon bytes equal the canonical exports | session 20261214T160319Z, e7-c1 `1277526d8`, pkg `45c7d514…` | **PASS**; see [evidence](evidence/gun-chemist/E7-ICONS.md) |
 ## Review corrections (owner and Pro, 2026-12-14)
 
 The review of E5 head `2b11469da` and its E2–E4 dependencies. Each correction is committed in its owning effort and
