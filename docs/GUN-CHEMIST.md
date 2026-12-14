@@ -13,8 +13,8 @@ instruction, 2026-12-13). Merging, release, deployment and visual approval stay 
 | E2 | Flare and Dragon's Breath supplies: items, recipes, shared crafting allowance, store exclusion, ammunition profiles, loaded tokens, cartridge selector | Draft PR #282; native PASS |
 | E3 | Flare and Dragon's Breath resolutions, Cartridge Savant | Draft PR #283; native PASS |
 | E4 | Class features and unique discoveries: Gunsmith (Clear Misfire) and the shared starter, Repeat Fire, transfer misfire rules, scatter and Dead Shot ordnance, order-level allowance, Chemical Stability, Exploding Bullet | Draft PR #284; native PASS; starter pin refresh awaits owner acceptance |
-| E5 | The nine discovery conversions (twelve starred modifiers), Precise Bomb, swarms, native bomb-discovery, Breath Weapon Bomb, Extra Bombs and Ifrit exclusions | Draft PR (stacked on E4); native PASS |
-| E6 | Fast Ordnance and Infuse Full Attack | Not started |
+| E5 | The nine discovery conversions (starred modifiers and the unstarred Dispelling Bomb), Precise Bomb, swarms, native bomb-discovery, Breath Weapon Bomb, Extra Bombs and Ifrit exclusions | Draft PR #285; native PASS; review corrections accepted |
+| E6 | Fast Ordnance and Infuse Full Attack | In progress (stacked on E5) |
 | E7 | Art binding and exports, presentation and localization pass, player guide, native acceptance (GC01-GC12) | Not started |
 
 ## Intake (2026-12-13)
@@ -274,6 +274,30 @@ with the lab evidence.
   - A missing native rider blueprint fails start closed.
 - **Fast Ordnance and Infuse Full Attack** move to their own effort (E6). Art, guide and acceptance follow in E7.
 
+## E6 design (Fast Ordnance and Infuse Full Attack)
+
+- **Fast Ordnance** (discovery, Gun Chemist level 8, published in the native Discovery selection, hidden from other
+  characters) replaces Fast Bombs, which stays excluded for the archetype (E1). It grants **Infuse Full Attack**.
+- **Chain.**
+  - The first live discharge of a genuine native full attack (`UnitAttack.IsFullAttack`) opens a chain bound to that
+    exact command, but only when the wielder's round allowance was still unused. A prior unrelated infused shot in the
+    same round therefore cannot start one.
+  - Later live discharges of the same command against the same target continue the chain.
+  - The chain closes with the command: completion, interruption, denial and cancellation all pass through the native
+    `UnitCommand.OnEnded`, which `UnitAttack` does not override. It also closes on target loss.
+  - It grants no extra attack, reload discount, free hand or second standard action, and each infused reload still
+    costs one use.
+- **Infuse Full Attack** (toggle, armed for one full attack).
+  - It infuses the reloads the full attack itself makes before a later iterative attack, through the existing free
+    full-attack reload path. A reload outside a genuine full attack is never infused by it, and the full attack makes
+    no trailing reload after its last attack, so ordnance is never spent just because auto-use is on.
+  - Infuse Next Reload keeps precedence for the very next load.
+  - An already infused first shot fires without a further charge, and an ordinary preloaded first round stays
+    ordinary.
+  - The arm switches off when the full attack it served ends, or when uses run out (one explanation).
+- **Allowance evaluation.** The ordinary discharge evaluation is chain-aware. Scatter Shot, Dead Shot and Dragon's
+  Breath keep the one-per-round allowance (they are not full attacks).
+
 ## Proposed Kingmaker defaults (no owner approval implied)
 
 1. Lifetime lower bound "end of the creator's following turn" = two full rounds (12 s) of game time after the
@@ -299,6 +323,10 @@ with the lab evidence.
 9. The scatter and Dragon's Breath ordnance minimum stays without a damage save (E4 default). A discovery's splash
    rider keeps its own native save.
 10. Choking Bomb on ordnance keeps the observed native prerequisite: no level requirement (installed 2.1.7b census).
+11. Infuse Full Attack arms only the reloads a full attack itself makes. The initial load of the first item uses Infuse
+    Next Reload (or an existing infusion). Infusing the reload the mod's automatic empty-firearm handling makes before a
+    full-attack order resumes is not attempted, because the resumed command's full-attack status is not yet known at
+    that reload.
 
 ## Validation ledger
 
