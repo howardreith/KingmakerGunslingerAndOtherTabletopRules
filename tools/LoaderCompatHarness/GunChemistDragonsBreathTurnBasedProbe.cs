@@ -84,10 +84,15 @@ namespace KmgLoaderCompatHarness
                 SettingsRoot.Instance.EnableTurnBasedMode.CurrentValue = true;
                 controller.Activate();
 
-                for (int index = 0; index < 2; index++)
+                // Index 0: the refused order. Then up to three genuine firing turns: a legitimate random misfire (either
+                // d6 showing 1, 11/36) is recorded and followed by a fresh infused load next turn; one successful cone is
+                // required (review F12).
+                const int maximumFiringAttempts = 3;
+                bool succeeded = false;
+                for (int index = 0; index <= maximumFiringAttempts && !succeeded; index++)
                 {
                     var row = new JObject();
-                    turns[index == 0 ? "refused" : "fired"] = row;
+                    turns[index == 0 ? "refused" : "fire" + index] = row;
                     Func<bool> ready = () => controller.CurrentTurn?.Unit == chemist && !controller.WaitingForUI.Value &&
                         (controller.CurrentTurn.Status == TurnController.TurnStatus.Preparing ||
                          controller.CurrentTurn.Status == TurnController.TurnStatus.Acting);
@@ -106,6 +111,13 @@ namespace KmgLoaderCompatHarness
                     if (index == 0)
                         // Fixture: this round's one live infused discharge is already used (the product's own marker).
                         Product(GunChemistRuntimeType).GetMethod("UseAllowance", Any).Invoke(null, new object[] { chemist });
+                    else
+                    {
+                        // A fresh infused load in this turn (product reload transaction, no action).
+                        SetState(blunderbuss, EmptyNormal());
+                        Toggle(chemist).IsOn = true;
+                        row["freshLoad"] = ProductReload(chemist, Ammo("BlackPowder"), Ammo("LeadBall"));
+                    }
                     row["allowanceUsed"] = (bool)Product(GunChemistRuntimeType).GetMethod("UsedAllowance", Any)
                         .Invoke(null, new object[] { chemist });
                     row["before"] = States(turn);
@@ -144,8 +156,18 @@ namespace KmgLoaderCompatHarness
                             "the refused order changed the load or the infusion");
                         if (controller.CurrentTurn == turn) turn.ForceToEnd(true);
                     }
+                    else if (((string)row["resolution"] ?? string.Empty).Contains("misfire") && (long)row["conesDelta"] == 0)
+                    {
+                        // A legitimate misfire: recorded, then the Blunderbuss is restored and freshly loaded for the next turn.
+                        row["misfire"] = true;
+                        Expect((bool)row["isActed"] && (int)row["itemAfter"]["loadedRounds"] == 0,
+                            "the misfiring Dragon's Breath order did not act and expend its load");
+                        if (controller.CurrentTurn == turn) turn.ForceToEnd(true);
+                    }
                     else
                     {
+                        succeeded = true;
+                        Record["successfulAttempt"] = index;
                         string resolution = (string)row["resolution"] ?? string.Empty;
                         int applied = AppliedSum(resolution);
                         row["appliedFromResolution"] = applied;
@@ -154,16 +176,17 @@ namespace KmgLoaderCompatHarness
                             "the real Dragon's Breath order did not resolve once for the standard action");
                         Expect((int)row["itemAfter"]["loadedRounds"] == 0 && (string)row["itemAfter"]["layerStatus"] == "Absent",
                             "the fired Dragon's Breath kept its load or infusion");
-                        Expect(resolution.Contains("infused=True") || resolution.Contains("misfire"),
-                            "the fired cone did not carry its infusion");
-                        Expect(resolution.Contains("misfire") ||
-                            ((int)row["damageTaken"][0] + (int)row["damageTaken"][1]) == applied,
+                        Expect(resolution.Contains("infused=True") && System.Text.RegularExpressions.Regex.Matches(
+                                resolution, ":cartridge=").Count >= 2,
+                            "the successful cone did not carry its infusion to both creatures");
+                        Expect(((int)row["damageTaken"][0] + (int)row["damageTaken"][1]) == applied && applied > 0,
                             "the creatures' damage taken differs from the resolution's applied amounts");
                     }
                 }
             }
             finally
             {
+                Record["successfulCone"] = Record["successfulAttempt"] != null;
                 chemist.CombatState.LeaveCombat();
                 coneA.CombatState.LeaveCombat();
                 coneB.CombatState.LeaveCombat();
@@ -175,6 +198,8 @@ namespace KmgLoaderCompatHarness
                 Record["turnBasedRestored"] = !CombatController.IsInTurnBasedCombat() &&
                     SettingsRoot.Instance.EnableTurnBasedMode.CurrentValue == wasEnabled;
             }
+            Expect(Record["successfulAttempt"] != null,
+                "no successful Dragon's Breath cone in " + 3 + " genuine turns (each misfire is recorded)");
         }
 
         /// <summary>The sum of applied cartridge and ordnance damage in a Dragon's Breath resolution line.</summary>

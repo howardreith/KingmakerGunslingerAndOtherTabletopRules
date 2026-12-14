@@ -139,8 +139,7 @@ namespace KmgLoaderCompatHarness
             Expect(((string)Record["dragonHit"]["resolution"] ?? "").Contains("packet=10;dc=18"),
                 "the 3 and 5 roll did not give a 10-point packet at DC 18");
             Expect((int)Record["dragonHit"]["loadedAfter"] == 0, "the Dragon's Breath load was not expended once");
-            Expect(((JArray)Record["dragonHit"]["damage"]).Sum(value => (int)value) ==
-                (int)Record["dragonHit"]["appliedFromResolution"],
+            Expect((int)Record["dragonHit"]["damageAllUnits"] == (int)Record["dragonHit"]["appliedFromResolution"],
                 "the cone creatures' damage taken differs from the resolution's applied amounts");
             Record["dragonMisfireReload"] = ProductReload(chemist, Ammo("BlackPowder"), Ammo("LeadBall"));
             Record["dragonMisfire"] = DragonsBreath(chemist, blunderbuss, 1, 5, coneA, coneB);
@@ -153,6 +152,9 @@ namespace KmgLoaderCompatHarness
         {
             // Damage actually taken (the dummies' padded maximum makes hit-point deltas unreliable).
             int[] taken = targets.Select(unit => unit.Descriptor.Damage).ToArray();
+            // Every unit (the cone can also reach nearby fixture companions): the resolution's applied total covers them all.
+            UnitEntityData[] everyone = Game.Instance.State.Units.ToArray();
+            int[] everyoneTaken = everyone.Select(unit => unit.Descriptor.Damage).ToArray();
             int seed = SeedD6Pair(first, second);
             UnityEngine.Random.InitState(seed);
             string error = null;
@@ -169,6 +171,7 @@ namespace KmgLoaderCompatHarness
                 ["error"] = error,
                 ["resolution"] = (string)ProductStatic(ResolutionRuntimeType, "LastResolution"),
                 ["damage"] = new JArray(targets.Select((unit, index) => unit.Descriptor.Damage - taken[index])),
+                ["damageAllUnits"] = everyone.Select((unit, index) => unit.Descriptor.Damage - everyoneTaken[index]).Sum(),
                 ["appliedFromResolution"] = AppliedSum((string)ProductStatic(ResolutionRuntimeType, "LastResolution") ?? string.Empty),
                 ["loadedAfter"] = state["loadedRounds"] == null ? -1 : (int)state["loadedRounds"],
                 ["conditionAfter"] = (string)state["condition"]

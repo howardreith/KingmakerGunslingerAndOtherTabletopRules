@@ -15,7 +15,6 @@
         "present": [
           "[blueprints][initialize.complete]",
           "[gun-chemist][ready]",
-          "[firearms][dual.order-cancelled]",
           "[gun-chemist][dragons-breath.resolved]"
         ],
         "absent": [
