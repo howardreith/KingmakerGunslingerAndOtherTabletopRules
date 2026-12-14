@@ -76,19 +76,22 @@ namespace KingmakerGunslinger.DomainTests
                 "20 dragon's breath at 40 gp: 80 gp");
             Assertions.Equal(80, 100 - AlchemicalCartridgeRules.BatchCost(AlchemicalCartridgeRules.FlareReferenceValue),
                 "GC02: starting at 100 gp, Flare leaves 80 gp");
-            Assertions.True(AlchemicalCartridgeRules.CraftRefusal(true, false, true, false, true, true) == null, "allowed");
+            Assertions.True(AlchemicalCartridgeRules.CraftRefusal(true, true, false, true, false, true, true) == null, "allowed");
             Assertions.Equal("Only a party member you control can craft.",
-                AlchemicalCartridgeRules.CraftRefusal(false, false, true, false, true, true), "NPC or AI refused first");
+                AlchemicalCartridgeRules.CraftRefusal(false, true, false, true, false, true, true), "NPC or AI refused first");
+            Assertions.Equal("Requires the Gunsmithing feat.",
+                AlchemicalCartridgeRules.CraftRefusal(true, false, false, true, false, true, true),
+                "a crafter who lost Gunsmithing is refused before anything is debited");
             Assertions.Equal("Cannot craft in combat.",
-                AlchemicalCartridgeRules.CraftRefusal(true, true, true, false, true, true), "combat");
+                AlchemicalCartridgeRules.CraftRefusal(true, true, true, true, false, true, true), "combat");
             Assertions.Equal("Cannot craft now.",
-                AlchemicalCartridgeRules.CraftRefusal(true, false, false, false, true, true), "unconscious or unable");
+                AlchemicalCartridgeRules.CraftRefusal(true, true, false, false, false, true, true), "unconscious or unable");
             Assertions.Equal("Already crafted this rest.",
-                AlchemicalCartridgeRules.CraftRefusal(true, false, true, true, true, true), "one batch per rest, shared");
+                AlchemicalCartridgeRules.CraftRefusal(true, true, false, true, true, true, true), "one batch per rest, shared");
             Assertions.Equal("Need a Gunsmith's Kit.",
-                AlchemicalCartridgeRules.CraftRefusal(true, false, true, false, false, true), "kit");
+                AlchemicalCartridgeRules.CraftRefusal(true, true, false, true, false, false, true), "kit");
             Assertions.Equal("Not enough gold.",
-                AlchemicalCartridgeRules.CraftRefusal(true, false, true, false, true, false), "gold");
+                AlchemicalCartridgeRules.CraftRefusal(true, true, false, true, false, true, false), "gold");
         }
 
         internal static void SupplySelectionIsExclusive()
