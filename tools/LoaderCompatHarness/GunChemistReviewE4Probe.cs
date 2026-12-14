@@ -347,11 +347,16 @@ namespace KmgLoaderCompatHarness
             explosions["scatterPlan"] = new JArray(planned.Select(unit => unit.UniqueId + ":" + unit.CharacterName));
             Expect(planned.Contains(foeA) && planned.Contains(foeB), "the scatter plan does not include both witnesses");
             int[] misfires = Enumerable.Repeat(1, planned.Length).ToArray();
+            int naturalOneSeed = SeedD20(1);
             explosions["scatter"] = Explode(slinger, scatterGun, () =>
                 scatterRuntime.GetMethods(Any).Single(method => method.Name == "Execute" &&
                     method.GetParameters()[1].ParameterType == typeof(UnitEntityData))
                     .Invoke(null, new object[] { slinger, foeA,
-                        (Action<Kingmaker.RuleSystem.Rules.RuleAttackWithWeapon>)(attack => Kingmaker.RuleSystem.Rulebook.Trigger(attack)),
+                        (Action<Kingmaker.RuleSystem.Rules.RuleAttackWithWeapon>)(attack =>
+                        {
+                            UnityEngine.Random.InitState(naturalOneSeed);
+                            Kingmaker.RuleSystem.Rulebook.Trigger(attack);
+                        }),
                         misfires }), foeA, foeB);
             explosions["scatter"]["forcedRolls"] = misfires.Length;
             yield return GameSeconds(6.5);
@@ -438,6 +443,17 @@ namespace KmgLoaderCompatHarness
                 (wielder.Descriptor.Damage - wielderTaken);
             row["itemAfter"] = ItemProof(weapon);
             return row;
+        }
+
+        /// <summary>A native seed whose next d20 is the given face (as the product's runtime scatter test seeds it).</summary>
+        private static int SeedD20(int face)
+        {
+            for (int seed = 1; seed <= 200000; seed++)
+            {
+                UnityEngine.Random.InitState(seed);
+                if (Kingmaker.RuleSystem.RulebookEvent.Dice.D20 == face) return seed;
+            }
+            throw new InvalidOperationException("no native seed produced d20 face " + face);
         }
 
         private static void SetBroken(ItemEntityWeapon weapon)
