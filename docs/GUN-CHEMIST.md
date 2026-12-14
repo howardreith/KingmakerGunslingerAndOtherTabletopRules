@@ -189,6 +189,7 @@ class grit alone.
 | E2 review F9 native | crafter without Gunsmithing refused with money, inventory and allowance unchanged; supplies regression | session 20261214T024435Z, e2-c5 `822fb4b10`, pkg `c0c94864…` | **PASS**; complete suite 3391/3391 |
 | E3 native | level-8 Savant DC 18; Flare halving, blind/dazzle and burst; Flare cone refused; Dragon's Breath shot refused; shared 2d6 3+5 = 10 at DC 18; 1+5 misfire to Broken | session 20261214T002754Z, pkg `c4e667f6…` | **PASS** after one fixed run; see [evidence](evidence/gun-chemist/E3-RESOLUTION.md) |
 | E3 review F7/F12 native | real turn-based Dragon's Breath: refusal before the action charge (standard action, load, infusion kept); next turn one infused cone, standard action spent, damage taken = applied; resolution scenario with damage taken = applied for the controlled dummies | sessions 20261214T031315Z (e3-c4, pkg `ab016e9a…`) and 20261214T034422Z (e3-c5, pkg `50f0dc63…`) | **PASS** after observer fixes; complete suite 3396/3396 |
+| E3 review F12 native (misfire recovery) | two seeded misfires (committed, counted, action spent, load and infusion consumed, Broken, no damage), then an infused cone on the third turn with damage taken = applied; every fresh reload attached an infusion | session 20261214T145452Z, e3-c6 `85ea1d2d5`, pkg `319aa7e3…` | **PASS**; the earlier 031315Z run covers only the first-attempt success path |
 
 ## Deferred and open
 
