@@ -45,7 +45,7 @@ namespace KmgLoaderCompatHarness
             new ConversionCase { Label = "choking", Code = 8, Key = "choking-bomb", NoDamage = true,
                 Buffs = new[] { "ChokingBombBuff" } },
             new ConversionCase { Label = "curse-weakness", Code = 12, Key = "cursed-bomb.weakness",
-                Buffs = new[] { "CurseWeaknessBuff" } },
+                Buffs = new[] { "BestowCurseWeaknessBuff" } },
             new ConversionCase { Label = "explosive", Code = 13, Key = "explosive-bomb", Buffs = new[] { "ExplosiveBombBuff" } },
         };
 
@@ -55,6 +55,7 @@ namespace KmgLoaderCompatHarness
             var alchemist = ResourcesLibrary.TryGetBlueprint<BlueprintCharacterClass>(AlchemistClassGuid);
             var archetype = ResourcesLibrary.TryGetBlueprint<BlueprintArchetype>(GunChemistArchetypeGuid);
             object set = ProductStatic(GunChemistRuntimeType, "Blueprints");
+            if (set == null) throw new InvalidOperationException("the Gun Chemist did not start (see [gun-chemist][initialize-failed])");
             var features = (IDictionary)Member(set, "ConversionFeatures");
             var toggles = (IDictionary)Member(set, "ConversionToggles");
             var discoveries = ResourcesLibrary.TryGetBlueprint<Kingmaker.Blueprints.Classes.Selection.BlueprintFeatureSelection>(

@@ -275,7 +275,7 @@ namespace KingmakerGunslinger.GunChemist
                 foreach (OrdnanceConversion choice in choices)
                 {
                     BlueprintUnitFact named = choices.Length == 1 ? (BlueprintUnitFact)native :
-                        BlueprintLibraryLookup.RequireExact<BlueprintUnitFact>(library, choice.NativeAbilityGuid,
+                        BlueprintLibraryLookup.RequireExact<BlueprintAbility>(library, choice.NativeAbilityGuid,
                             "native " + choice.Title + " ability");
                     OrdnanceConversion captured = choice;
                     BlueprintActivatableAbility toggle = registry.Register<BlueprintActivatableAbility>(

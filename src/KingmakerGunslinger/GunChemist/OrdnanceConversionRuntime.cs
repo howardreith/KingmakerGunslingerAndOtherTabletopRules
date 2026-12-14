@@ -50,7 +50,7 @@ namespace KingmakerGunslinger.GunChemist
             var natives = new Natives();
             foreach (OrdnanceConversion conversion in OrdnanceConversionCatalog.All)
             {
-                natives.Abilities[conversion.Code] = BlueprintLibraryLookup.RequireExact<BlueprintScriptableObject>(
+                natives.Abilities[conversion.Code] = BlueprintLibraryLookup.RequireExact<Kingmaker.UnitLogic.Abilities.Blueprints.BlueprintAbility>(
                     library, conversion.NativeAbilityGuid, "native " + conversion.Title + " ability");
                 if (conversion.RiderBuffGuid != null)
                     natives.RiderBuffs[conversion.Code] = BlueprintLibraryLookup.RequireExact<BlueprintBuff>(library,
