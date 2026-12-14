@@ -39,3 +39,34 @@ Not covered natively here:
 - Scatter and Dead Shot ordnance delivery
 
 These are covered by domain tests and scheduled with GC01/GC06/GC07.
+
+## Review corrections (F5, F6, F8, F10, F11)
+
+| Session | Candidate | Package SHA-256 | Verdict | Notes |
+|---|---|---|---|---|
+| 20261214T032052Z (`gun-chemist-class-features`) | e4-c2 `bccd36730` | `0af8b3a7ddba96689e383fea54a589051491ce1e1d1aa672de1e4452c867204a` | **PASS** | F10: the exact `Execute(UnitDescriptor)` overload. Clear Misfire refused a Normal pistol and cleared the infused Broken one for 1 use. Exploding Bullet: the direct hit and every adjacent creature took damage, nothing beyond 5 feet (damage taken 34, 25, 28, 0). The DLL is `f6261bc6…`. |
+| 20261214T032232Z (`gun-chemist-review-e4`) | e4-c2 | as above | FAIL (observer) | Starter, Clear Misfire orders, Dead Shot and Dragon's Breath passed. The scatter volley did not misfire on every roll: the forced roll is verified against the native d20, which must be seeded per attack. |
+| 20261214T035137Z (`gun-chemist-review-e4`) | e4-c3 `c92d0ee40` (observer) | `6dffea9a…` | **PASS** | Below. The DLL is `11bc1579…`. |
+
+Observations (e4-c3):
+
+- **Starter (F8)**, through the product's transaction on real party companions:
+  - **Fresh pure Gun Chemist creation.** It was observed on the committed-creation path; the Alchemist's native items were not suppressed. It granted exactly one starter.
+  - **First-time 0-to-8 respec.** Exactly one grant.
+  - **Existing receipt, original starter absent or transferred.** No grant in either case.
+  - **Gunslinger then Gun Chemist, and Gun Chemist then Gunslinger.** One grant each. The later native Gunslinger starter was suppressed by the receipt.
+- **Clear Misfire orders (F6).** A real order was queued while paused:
+  - **Selector change after the order.** The order acted on the bound main-hand pistol, now Normal; the off-hand pistol stayed Broken; 1 use was spent.
+  - **Identical replacement.** The order ended with `Interrupt` and did not act. 0 uses were spent, and both the replacement and the original pistol stayed Broken.
+- **Transferred-infusion explosions (F5).** A non-chemist Gunslinger fired a chemist's infused firearm through a Broken-to-Wrecked misfire. Contributions per affected creature:
+
+  | Route | Contributions |
+  |---|---|
+  | Dead Shot | 4 of 4 |
+  | Scatter Shot | 12 of 12 (F11: the runtime's exact 12-target plan, with both witnesses included and 12 seeded rolls of 1) |
+  | Dragon's Breath | 8 of 8 |
+  | Uninfused explosion (control) | 0 of 4 |
+  | Infused Normal-to-Broken misfire (control) | 0, and no explosion |
+
+Still pending acceptance: actual native creation and respec lifecycle (the observer calls the transaction directly), and
+a native swarm creature.

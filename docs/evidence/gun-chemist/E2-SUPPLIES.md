@@ -10,6 +10,7 @@ Raw evidence stays in the lab under `runtime-evidence/loader-compat/<session id>
 | 20261213T231423Z | e2-c2 `4479e5c9e` | — | FAIL | Initialization failed closed again: the recipe cost read the runtime set before it was published. Fixed. |
 | 20261214T000313Z | e2-c3 `3e5936800` | — | FAIL (probe) | The census's only two references were the two recipes naming their outputs, and the live-stock read used a missing field. The probe was corrected. |
 | 20261214T001916Z | e2-c4 `e5ce97624` | `8ec32d6dcfc80543ddf066bcc49e43e26d2f7cba81447e94a56329761f2e6b98` | **PASS** | Below. The DLL is `794a18eb…`. |
+| 20261214T024435Z | e2-c5 `822fb4b10` (review F9) | `c0c94864efceb48c32f75ed7a994a77392aeaf7a200379fca645c0764a4005d6` | **PASS** | All checks above again, plus F9 (below). The DLL is `696fc7fe…`. |
 
 ## e2-c4 observations
 
@@ -38,3 +39,9 @@ Proficiency.
 Not covered natively here: a second party crafter's separate allowance, rest restoring the allowance, combat and
 missing-kit refusals, fault injection after the debit, and stocked vendor tables after a restock. Domain tests cover
 the refusal order and the transaction; the rest is scheduled with GC02/GC03.
+
+## e2-c5 observations (review F9)
+
+With Gunsmithing removed from the crafter, Craft Flare Cartridges executed directly was refused ("Requires the
+Gunsmithing feat."). Money stayed at 100 gp, Flare at +0, and the Gunsmith's Kit was kept; no crafted-this-rest marker
+was set. With Gunsmithing restored, the same recipe again cost exactly 20 gp for 20 Flare.

@@ -42,3 +42,44 @@ Not covered natively here, and scheduled with GC08 acceptance in E7:
 - the scatter and Dragon's Breath splash riders
 - a real swarm
 - the Ifrit leaf in a level-up (the start-up log shows both leaves excluded: `ifritBombDamageExcluded=2`)
+
+## Review corrections (F1-F4, F13) and corrected observer
+
+| Session | Candidate | Package SHA-256 | Verdict | Notes |
+|---|---|---|---|---|
+| 20261214T033017Z | e5-c4 `65226bf87` + merges | `951f283c…` | FAIL (observer) | Three cases never fired: spread target spots were unreachable within the window, and the next reloads found the pistol still loaded. Force and Holy-evil saved, so their riders were unproven. |
+| 20261214T040155Z | e5-c5 (F13 `2f8b17805` + observer) | `f06062c2…` | FAIL (observer) | Every conversion case passed with its rider applied. The Precise shot ran out of ammunition, and the cone also reached a fixture ally that Precise Bomb correctly excluded, which broke an exact count. |
+| 20261214T041220Z | e5-c6 `61e15c9f2` | `5f657eed19d0a79bc310e70d607e3d756b4c8a9910885654f7187bdb2b0778e3` | **PASS** | Below. The DLL is `ff52e9ab…`. |
+
+Observations (e5-c6), level-12 Gun Chemist (6d6+4, DC 20).
+
+- **Setup.** One fixed target spot per case. Targets have saving-throw abilities of 1, so only a natural 20 saves, and
+  a case is retried after a save or a shot that did not fire.
+  - Force took two attempts and Tanglefoot three. The cause was not recorded: the shot helper overwrites the retry
+    note.
+  - Every rider below was observed applied.
+- **Exclusivity.** Force switched Acid off. Dispelling stayed armed with Force; Acid switched Dispelling off, and
+  Dispelling switched Acid off.
+
+| Case | Delivery | Observed on the target |
+|---|---|---|
+| Acid | 24 acid | AcidBombBuff (delayed die) |
+| Force | 25 force (d4) | prone |
+| Holy, evil target | 24 holy (full) | Staggered |
+| Holy, good target | 0 | not staggered |
+| Dispelling, three effects (caster levels 12, 7, 3) | no packet (exchanged); one d20 = 12, check 24 | exactly the caster level 12 effect removed, the others kept |
+| Dispelling, own effect (F13) | no packet; d20 = 6, check 18 | the chemist's own effect at caster level 25 removed automatically, the foreign one at 26 kept |
+| Dispelling with Blinding | no packet; dispel removed the caster level 1 effect | BlindnessBuff |
+| Blinding | 23 fire | BlindnessBuff |
+| Tanglefoot | 24 fire | TanglefootBuff and TanglefootBombBuff |
+| Choking | no packet | ChokingBombBuff (6 rounds) |
+| Cursed Bomb (Weakness) | 25 fire | BestowCurseWeaknessBuff |
+| Explosive | 23 fire | ExplosiveBombBuff |
+| Exploding Bullet with Precise Bomb | 25 fire direct | the shooter excluded; the adjacent hostile creature took 10 |
+
+- **Holy Dragon's Breath with Precise Bomb (F1).**
+  - The evil creature took 22 (cartridge 12 plus 10 holy ordnance).
+  - The good creature took 6 (saved cartridge, no ordnance).
+  - The ally took 6 (cartridge only; Precise Bomb excluded it from the ordnance).
+
+Still not covered natively: a real swarm creature, CotW's altered discoveries, and the scatter splash riders.
