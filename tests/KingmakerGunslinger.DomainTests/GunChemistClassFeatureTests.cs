@@ -136,5 +136,55 @@ namespace KingmakerGunslinger.DomainTests
             for (int held = 0; held <= 3; held++)
                 Assertions.True(RepeatFirePolicy.NeverEmpty(3, held), "never empty with " + held + " of 3 types held");
         }
+
+        /// <summary>Review F17: an item restriction denies its own pistol only; the other pistol's attacks stay planned.</summary>
+        internal static void ItemRestrictionLeavesTheOtherPistol()
+        {
+            Assertions.False(KingmakerGunslinger.Firing.FirearmUsePolicy.DeniesEveryHeldFirearm(true, new[] { true, false }),
+                "a live infused primary over the round allowance does not deny an ordinary secondary");
+            Assertions.False(KingmakerGunslinger.Firing.FirearmUsePolicy.DeniesEveryHeldFirearm(true, new[] { false, true }),
+                "exchanged hands: the ordinary primary stays");
+            Assertions.True(KingmakerGunslinger.Firing.FirearmUsePolicy.DeniesEveryHeldFirearm(true, new[] { true, true }),
+                "both items restricted: the order has no shot");
+            Assertions.False(KingmakerGunslinger.Firing.FirearmUsePolicy.DeniesEveryHeldFirearm(true, new[] { false, false }),
+                "both ordinary");
+            Assertions.True(KingmakerGunslinger.Firing.FirearmUsePolicy.DeniesEveryHeldFirearm(false, new[] { false, false }),
+                "no firing authority denies both pistols");
+            Assertions.False(KingmakerGunslinger.Firing.FirearmUsePolicy.DeniesEveryHeldFirearm(false, new bool[0]),
+                "no firearm held");
+            var kept = KingmakerGunslinger.Firing.FirearmUsePolicy.KeptUnwithheld(new[] { true, false, true });
+            Assertions.Equal(1, kept.Count, "only the unrestricted shot is kept");
+            Assertions.Equal(1, kept[0], "in its original position");
+
+            // The planner: a restricted pistol is not usable (its round stays loaded); the other hand's attacks stay.
+            var hands = new[] { KingmakerGunslinger.Firing.PlannedAttackHand.Primary,
+                KingmakerGunslinger.Firing.PlannedAttackHand.Secondary };
+            var restricted = new KingmakerGunslinger.Firing.HandResources(1, false, false, false);
+            var ordinary = new KingmakerGunslinger.Firing.HandResources(1, true, false, false);
+            var plan = KingmakerGunslinger.Firing.DualFirearmAttackPlanPolicy.PlanFullAttack(hands, restricted, ordinary, 0, false);
+            Assertions.Equal(1, plan.Kept.Count, "restricted primary: one attack kept");
+            Assertions.Equal(1, plan.Kept[0], "the off-hand attack, not a new attack");
+            Assertions.True(plan.OffHandAttackClaimed, "the off-hand attack is the native off-hand attack");
+            plan = KingmakerGunslinger.Firing.DualFirearmAttackPlanPolicy.PlanFullAttack(hands, ordinary, restricted, 0, false);
+            Assertions.Equal(1, plan.Kept.Count, "restricted secondary: one attack kept");
+            Assertions.Equal(0, plan.Kept[0], "the main-hand attack");
+            Assertions.False(plan.OffHandAttackClaimed, "no off-hand attack is claimed");
+            plan = KingmakerGunslinger.Firing.DualFirearmAttackPlanPolicy.PlanFullAttack(hands, restricted, restricted, 0, false);
+            Assertions.False(plan.HasAttack, "both restricted: nothing to plan");
+            Assertions.Equal(KingmakerGunslinger.Firing.PlannedAttackHand.Secondary,
+                KingmakerGunslinger.Firing.DualFirearmAttackPlanPolicy.SelectSingleAttack(restricted, ordinary, 0, false),
+                "a single attack uses the ordinary pistol");
+            Assertions.False(KingmakerGunslinger.Firing.DualFirearmAttackPlanPolicy.SelectSingleAttack(restricted, restricted, 0, false)
+                .HasValue, "no single attack with both restricted");
+        }
+
+        /// <summary>Mission section 4: a creator respecced out of Gun Chemist invalidates its layers; an absent one does not.</summary>
+        internal static void CreatorRespecInvalidatesLayers()
+        {
+            Assertions.True(OrdnanceCreatorPolicy.LayerStaysValid(true, true), "a creator who is still a Gun Chemist");
+            Assertions.False(OrdnanceCreatorPolicy.LayerStaysValid(true, false), "a creator respecced out of Gun Chemist");
+            Assertions.True(OrdnanceCreatorPolicy.LayerStaysValid(false, false),
+                "a creator not found (temporarily absent or unknown) keeps the layer");
+        }
     }
 }

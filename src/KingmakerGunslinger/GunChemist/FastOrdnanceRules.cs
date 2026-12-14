@@ -8,6 +8,17 @@ namespace KingmakerGunslinger.GunChemist
     /// interruption, denial or cancellation) and on target loss or a change of attack mode. It grants no extra attack,
     /// reload discount, free hand or second standard action, and each infused reload still costs one use.
     /// </summary>
+    /// <summary>Why a full attack's sequence against its original target ended (review F18).</summary>
+    internal enum SequenceBoundary
+    {
+        None,
+        TargetReplaced,
+        TargetGone,
+        TargetDead,
+        TargetUnconscious,
+        TargetOutOfReach
+    }
+
     internal static class FastOrdnanceRules
     {
         internal const int MinimumAlchemistLevel = 8;
@@ -16,6 +27,22 @@ namespace KingmakerGunslinger.GunChemist
             bool allowanceUsedBeforeShot)
         {
             return hasFastOrdnance && genuineFullAttack && !chainAlreadyOpen && !allowanceUsedBeforeShot;
+        }
+
+        /// <summary>
+        /// Review F18: where a full attack's sequence against its original target ends. The native command can keep running
+        /// after it (retargeting a dead or lost target and reloading inline for the new one), but the automatic infusion and
+        /// the chain belong to the original target: the first boundary found ends them before another reload is paid.
+        /// </summary>
+        internal static SequenceBoundary BoundaryOf(bool targetReplaced, bool targetPresent, bool targetDead,
+            bool targetNewlyUnconscious, bool targetInReach)
+        {
+            if (targetReplaced) return SequenceBoundary.TargetReplaced;
+            if (!targetPresent) return SequenceBoundary.TargetGone;
+            if (targetDead) return SequenceBoundary.TargetDead;
+            if (targetNewlyUnconscious) return SequenceBoundary.TargetUnconscious;
+            if (!targetInReach) return SequenceBoundary.TargetOutOfReach;
+            return SequenceBoundary.None;
         }
 
         /// <summary>Whether a live discharge the round allowance would withhold may proceed inside an open chain.</summary>
@@ -33,7 +60,9 @@ namespace KingmakerGunslinger.GunChemist
     /// a genuine full attack (or a speculative trailing one, which the full attack never makes) is never infused by it.
     /// The intent belongs to the full attack that begins while it is armed and ends with that command (completed,
     /// interrupted, denied or cancelled), whether or not it infused a reload (review F15); uses running out switches it off
-    /// with one explanation. It and Infuse Next Reload exclude each other (review F16).
+    /// with one explanation. It and Infuse Next Reload exclude each other (review F16). It is bound when the full attack
+    /// starts executing (a queued, previewed or never-started command claims nothing), and it ends at the original target's
+    /// boundary (death, loss, a new target or leaving reach) before another reload is paid (review F18).
     /// </summary>
     internal static class InfuseFullAttackPolicy
     {

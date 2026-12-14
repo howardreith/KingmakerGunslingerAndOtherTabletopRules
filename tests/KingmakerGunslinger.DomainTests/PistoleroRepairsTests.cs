@@ -130,7 +130,7 @@ namespace KingmakerGunslinger.DomainTests
                 "Attack construction asks whether the order has an attack that is not a shot before refusing it.");
             string withholding = ThirdPlaytestSource("src/KingmakerGunslinger/Firing/FirearmShotWithholding.cs");
             Assertions.True(withholding.Contains("\"CreateFullAttack\"") && withholding.Contains("\"CreateSingleAttack\"") &&
-                withholding.Contains("FirearmUsePolicy.KeptAttacks(fires, false)"),
+                withholding.Contains("FirearmUsePolicy.KeptUnwithheld(withheld)") && withholding.Contains("FirearmUseEligibility.WithholdsShotsFrom(actor, attack.Hand.MaybeWeapon, out itemReason)"),
                 "Shots are withheld where the native command builds its attack list.");
             Assertions.True(policy != null, "policy");
 
@@ -187,8 +187,8 @@ namespace KingmakerGunslinger.DomainTests
                     controllerBody.IndexOf("return new UnitAttack(target);", System.StringComparison.Ordinal),
                 "The controller route refuses a firearm-only order before it creates a command.");
             // Any other way a firearm-only command is built: stopped before its first attack starts.
-            Assertions.True(withholding.Contains("Refuse(__instance, actor, __result[0].Hand.MaybeWeapon, \"full-attack\")") &&
-                withholding.Contains("Refuse(__instance, actor, firearm, \"single-attack\")") &&
+            Assertions.True(withholding.Contains("Refuse(__instance, actor, firearm, reason, \"full-attack\")") &&
+                withholding.Contains("Refuse(__instance, actor, firearm, reason, \"single-attack\")") &&
                 withholding.Contains("\"TryStartNextAttack\"") && withholding.Contains("beforeStart.prioritiy = Priority.First"),
                 "A command with nothing but withheld shots is refused at its attack list and never starts an attack.");
             Assertions.True(order.Contains("firearm.EffectiveCondition != FirearmCondition.Wrecked") &&

@@ -1,0 +1,56 @@
+{
+  "name": "gun-chemist-fast-ordnance-boundaries",
+  "description": "Gun Chemist E6 remaining boundaries and review F18 on real native full attacks. RTwP: retarget after a kill (ordinary and infused first), target loss without replacement, interruption after a committed reload, exhaustion, a queued full attack removed before it starts, denied and cancelled orders, a native prediction, a replaced command, and a two-pistol full attack with mixed loads. TB: an armed full attack in a real turn, the next turn's allowance reset, a prediction inside it, and a turn ended during an armed full attack.",
+  "ownerMods": [],
+  "fixtureSaves": [
+    "KMCS_AFTER_NORMAL_012_MODONLY.zks"
+  ],
+  "launches": [
+    {
+      "label": "fast-ordnance-boundaries",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]",
+          "[gun-chemist][ready]",
+          "[gun-chemist][fast-ordnance.sequence-boundary]",
+          "[gun-chemist][fast-ordnance.full-attack-exhausted]"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]",
+          "[gun-chemist][initialize-failed]"
+        ]
+      },
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "gun-chemist-fast-ordnance-boundaries",
+            "match": "gunChemistFastOrdnanceBoundaries",
+            "invariants": {
+              "class": "abca4797366d4df0831a418eee39069a",
+              "grit": "9876b3e744dd422b9c259d19861ad222",
+              "crossbow": "19a5092244dcf99478dcd73c974828b1"
+            },
+            "timeoutSeconds": 600
+          },
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "gun-chemist-fast-ordnance-turn-based",
+            "match": "gunChemistFastOrdnanceTurnBased",
+            "invariants": {
+              "class": "abca4797366d4df0831a418eee39069a",
+              "grit": "9876b3e744dd422b9c259d19861ad222",
+              "crossbow": "19a5092244dcf99478dcd73c974828b1"
+            },
+            "timeoutSeconds": 420
+          }
+        ]
+      }
+    }
+  ]
+}
