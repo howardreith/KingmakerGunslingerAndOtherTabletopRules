@@ -140,14 +140,29 @@ namespace KmgLoaderCompatHarness
             unit.View.HandsEquipment.ForceSwitch(true);
         }
 
-        /// <summary>One pistol of set 0 loaded through the product's reload, the selector choosing the hand.</summary>
+        /// <summary>
+        /// One pistol of the current set loaded through the product's reload. Reloading needs a free hand (the product refuses
+        /// with both hands occupied), so the fixture puts the other hand's pistol away for the load and puts the same item
+        /// back afterwards; the selector names the hand.
+        /// </summary>
         private static JObject LoadHand(UnitEntityData chemist, ActivatableAbility next, ActivatableAbility selector, bool offHand,
             bool infused)
         {
+            Kingmaker.Items.Slots.HandsEquipmentSet hands = chemist.Body.HandsEquipmentSets[chemist.Body.CurrentHandEquipmentSetIndex];
+            Kingmaker.Items.Slots.HandSlot other = offHand ? hands.PrimaryHand : hands.SecondaryHand;
+            ItemEntityWeapon away = other.MaybeWeapon;
+            if (away != null) other.RemoveItem(false);
             selector.IsOn = offHand;
             next.IsOn = infused;
-            JObject result = ProductReload(chemist, Ammo("BlackPowder"), Ammo("LeadBall"));
-            next.IsOn = false;
+            JObject result;
+            try { result = ProductReload(chemist, Ammo("BlackPowder"), Ammo("LeadBall")); }
+            finally
+            {
+                next.IsOn = false;
+                if (away != null) other.InsertItem(away);
+            }
+            result["otherHandPutAway"] = away != null;
+            result["otherHandRestored"] = away == null || ReferenceEquals(other.MaybeWeapon, away);
             return result;
         }
 
