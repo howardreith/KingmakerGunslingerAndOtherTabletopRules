@@ -82,6 +82,8 @@ namespace KingmakerGunslinger.GunChemist
                 set = GunChemistBlueprints.Register(library, registry, BlueprintBootstrap.FirearmProficiency,
                     BlueprintBootstrap.GunslingerClass.Gunsmithing);
                 AlchemicalCartridgeRuntime.Register(library, registry);
+                // Mission art (E7): the exact painted sprites replace the interim donor icons.
+                OwnedIconAssignments.ApplyGunChemist(registry);
             }
             catch
             {

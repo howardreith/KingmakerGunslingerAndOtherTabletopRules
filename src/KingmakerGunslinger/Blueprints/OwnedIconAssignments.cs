@@ -32,6 +32,9 @@ namespace KingmakerGunslinger.Blueprints
             internal bool IsTurnUndead => Symbol.StartsWith("KMG.Feats.TurnUndead.", StringComparison.Ordinal);
             // Registered on the first UMM update by GritFeatsModule, QuickDrawModule and DualPistolSelection, which
             // apply these bindings themselves through ApplyLate once their blueprints are configured.
+            // Registered on a later UMM update by GunChemistModule, which applies these bindings itself through
+            // ApplyGunChemist once every Gun Chemist identity is registered and validated.
+            internal bool IsLateGunChemist => Symbol.StartsWith("KMG.GunChemist.", StringComparison.Ordinal);
             internal bool IsLateDualPistols => Symbol == "KMG.Feats.QuickDraw" || Symbol == "KMG.Feats.ExtraGrit" ||
                 Symbol == "KMG.Feats.GunTwirling" || Symbol.StartsWith("KMG.Feats.GunTwirling.", StringComparison.Ordinal) ||
                 Symbol.StartsWith("KMG.DualPistols.", StringComparison.Ordinal);
@@ -49,6 +52,26 @@ namespace KingmakerGunslinger.Blueprints
         }
 
         private static readonly Binding[] Entries = {
+            // Gun Chemist mission art (E7): exact late consumers, bound by ApplyGunChemist.
+            new Binding("KMG.GunChemist.AlchemicalOrdnance.Feature", "alchemical-ordnance", typeof(BlueprintFeature)),
+            new Binding("KMG.GunChemist.InfuseNextReload.Ability", "alchemical-ordnance", typeof(BlueprintActivatableAbility)),
+            new Binding("KMG.GunChemist.Gunsmith.Feature", "ordnance-clear", typeof(BlueprintFeature)),
+            new Binding("KMG.GunChemist.ClearMisfire.Ability", "ordnance-clear", typeof(BlueprintAbility)),
+            new Binding("KMG.GunChemist.CartridgeSavant.Feature", "cartridge-savant", typeof(BlueprintFeature)),
+            new Binding("KMG.GunChemist.RepeatFire.Selection", "repeat-fire", typeof(BlueprintFeatureSelection)),
+            new Binding("KMG.GunChemist.RepeatFire.CombatFeatSelection", "repeat-fire", typeof(BlueprintFeatureSelection)),
+            new Binding("KMG.GunChemist.ChemicalStability.Feature", "chemical-stability", typeof(BlueprintFeature)),
+            new Binding("KMG.GunChemist.ExplodingBullet.Feature", "exploding-bullet", typeof(BlueprintFeature)),
+            new Binding("KMG.GunChemist.ExplodingBullet.Ability", "exploding-bullet", typeof(BlueprintActivatableAbility)),
+            new Binding("KMG.GunChemist.FastOrdnance.Feature", "fast-ordnance", typeof(BlueprintFeature)),
+            new Binding("KMG.GunChemist.InfuseFullAttack.Ability", "fast-ordnance", typeof(BlueprintActivatableAbility)),
+            new Binding("KMG.GunChemist.FlareCartridge", "flare-cartridge", typeof(BlueprintItem)),
+            new Binding("KMG.GunChemist.CraftFlareCartridges", "flare-cartridge", typeof(BlueprintAbility)),
+            new Binding("KMG.GunChemist.UseFlareCartridges", "flare-cartridge", typeof(BlueprintActivatableAbility)),
+            new Binding("KMG.GunChemist.DragonsBreathCartridge", "dragons-breath-cartridge", typeof(BlueprintItem)),
+            new Binding("KMG.GunChemist.CraftDragonsBreathCartridges", "dragons-breath-cartridge", typeof(BlueprintAbility)),
+            new Binding("KMG.GunChemist.UseDragonsBreathCartridges", "dragons-breath-cartridge", typeof(BlueprintActivatableAbility)),
+            new Binding("KMG.GunChemist.DragonsBreathCone", "dragons-breath-cone", typeof(BlueprintAbility)),
             new Binding("KMG.Summoning.Special.Bulette.Leap", "bulette-leap", typeof(BlueprintAbility)),
             new Binding("KMG.ElementalRaces.CharacterTraits.FieryGlare.Feature", "fiery-glare", typeof(BlueprintFeature)),
             new Binding("KMG.ElementalRaces.CharacterTraits.FieryGlare.Toggle", "fiery-glare", typeof(BlueprintActivatableAbility)),
@@ -258,7 +281,7 @@ namespace KingmakerGunslinger.Blueprints
             if (library == null || manifest == null) throw new ArgumentNullException("library/manifest");
             // Preserve the existing independent Teleportation registration failure
             // boundary. An OFF module still registers its save-hydration identities.
-            var targets = Entries.Where(value => !value.IsTurnUndead && !value.IsLateDualPistols && (!value.IsCharacterTrait || KingmakerGunslinger.ElementalRaces.ElementalCharacterTraitPublicationCoordinator.GraphRegistered) && (!value.IsStrategic || strategicIdentitiesRegistered) &&
+            var targets = Entries.Where(value => !value.IsTurnUndead && !value.IsLateDualPistols && !value.IsLateGunChemist && (!value.IsCharacterTrait || KingmakerGunslinger.ElementalRaces.ElementalCharacterTraitPublicationCoordinator.GraphRegistered) && (!value.IsStrategic || strategicIdentitiesRegistered) &&
                     (!value.IsMagicCircle || KingmakerGunslinger.Bootstrap.BlueprintBootstrap.MagicCircles != null))
                 .Select(value => new { Blueprint = value.Resolve(library, manifest),
                     Icon = ProjectAssetIcons.RequireIcon(value.Key) }).ToArray();
@@ -276,6 +299,22 @@ namespace KingmakerGunslinger.Blueprints
                 .Select(value => new KeyValuePair<BlueprintScriptableObject, UnityEngine.Sprite>(
                     value.Blueprint, ProjectAssetIcons.RequireIcon(value.Key)));
             ApplyTargets(targets);
+        }
+
+        /// <summary>
+        /// Applies the exact Gun Chemist bindings once GunChemistModule has registered and validated every Gun Chemist
+        /// identity (replacing the interim donor sprites). An unregistered symbol is a failure: the module registers all.
+        /// </summary>
+        internal static void ApplyGunChemist(BlueprintRegistry registry)
+        {
+            if (registry == null) throw new ArgumentNullException(nameof(registry));
+            var targets = Entries.Where(value => value.IsLateGunChemist)
+                .Select(value => new { Blueprint = registry.FindRegistered(value.Symbol), value.Symbol, value.Key })
+                .ToArray();
+            string missing = string.Join(", ", targets.Where(value => value.Blueprint == null).Select(value => value.Symbol).ToArray());
+            if (missing.Length > 0) throw new InvalidOperationException("Missing exact Gun Chemist icon consumer: " + missing);
+            ApplyTargets(targets.Select(value => new KeyValuePair<BlueprintScriptableObject, UnityEngine.Sprite>(
+                value.Blueprint, ProjectAssetIcons.RequireIcon(value.Key))));
         }
 
         /// <summary>

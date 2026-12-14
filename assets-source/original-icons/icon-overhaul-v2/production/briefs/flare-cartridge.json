@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "key": "flare-cartridge",
+  "behavior": "Player-crafted Flare supply, matching craft action and ammunition preference. Single-target hit with an area dazzle.",
+  "implementationReferences": [
+    "src/KingmakerGunslinger/GunChemist/AlchemicalCartridgeRuntime.cs",
+    "src/KingmakerGunslinger/GunChemist/CraftAlchemicalCartridgesAbilityLogic.cs",
+    "src/KingmakerGunslinger/GunChemist/CartridgeResolutionRuntime.cs"
+  ],
+  "source": "assets-source/original-icons/icon-overhaul-v2/production/sources/flare-cartridge.png",
+  "sourceSha256": "db55b6f08616fe8886d1159d592af6fd561c84c4c630f6df9de9e2f4fd026753",
+  "tool": "built-in image_gen",
+  "referenceImages": [
+    {
+      "path": "assets/game/icons/paper-cartridge.png",
+      "role": "Project reference inspected visually for item framing, silhouette and materials. No input pixels or image attachment."
+    },
+    {
+      "path": "assets/game/icons/lead-ball.png",
+      "role": "Project reference inspected visually for contrast, painted finish and differentiation. No input pixels or image attachment."
+    }
+  ],
+  "prompt": "Create one original polished inventory or ability icon for a classic isometric fantasy CRPG. Square 1:1 canvas, one large crisp subject isolated on genuine transparent alpha, with generous but close breathing room on all sides. Strong dramatically readable silhouette, focal object spans about 88 percent of the image. Design to read at 32 pixels. Hand-painted, warm Old World high fantasy, visible small brush marks, lively natural outlines in deepest umber, bold light and dark planes, tangible worn materials, burnished old brass, deep rich shadows, restrained sharp light from upper left. Slightly exaggerated proportions, richly finished vintage RPG inventory illustration. No square icon frame, background, ground, pedestal, shadow on ground, environmental scenery, type, letters, numbers, ornament around the perimeter, glow cloud, HUD, symbols floating off the object, card or watermark. No realism of a photograph, no vector infographic, no toy render, no diagram, no modern technology. A single little squat handmade scroll-like twisted parchment parcel, with a vivid garnet-red wax waist bearing an oversized embossed golden eight-pointed sunburst, a brilliant ivory jewel at its center. The two ends are fan-shaped folds of buff parchment, pinched and tied, a very legible little silhouette. Diagonal from lower left to upper right. Broad red and gold center fills half its length, brightly sunlit ridges, fine paper texture at ends. This is a magical game consumable. Opaque, sealed, no text on the parchment. The starburst is attached to the wax. Only the wrapped parcel, no flame, no sticks or bottle.",
+  "visualStatus": "production-awaiting-owner-review",
+  "subjectAndSilhouette": "Long rising sealed red parchment packet with a gold star and pale fan ends.",
+  "artFamily": "painted-magical",
+  "reviewGroup": "gun-chemist",
+  "confusedWith": [
+    "dragons-breath-cartridge",
+    "cartridge-savant",
+    "repeat-fire"
+  ],
+  "uiSurfaces": [
+    "action bar ability / tooltip",
+    "action bar toggle / tooltip",
+    "inventory / item tooltip"
+  ],
+  "exportProfile": "project-painted-128",
+  "forbiddenInterpretations": [
+    "No dragon, cone, shop, counter or weapon diagram.",
+    "No edge frame, numbers, words, counters, state badges or labels in the painting."
+  ]
+}

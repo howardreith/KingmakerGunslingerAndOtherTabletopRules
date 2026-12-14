@@ -1528,6 +1528,10 @@
     "dual-pistols-owner-pack-r1": {
       "source": "assets-source/original-icons/dual-pistols/owner-pack-r1/lineage.json",
       "scope": "Owner-supplied dual-pistols combat emblems (2026-12-06): generated masters normalized to 512 px single-ink sources; canonical GDI+ exports; the five exports owner-approved 2026-12-08 (docs/evidence/dual-pistols/ICON-OWNER-APPROVAL.md)."
+    },
+    "gun-chemist-mission-pack": {
+      "source": "assets-source/original-icons/gun-chemist/lineage.json",
+      "scope": "Gun Chemist mission art (2026-12-13): eleven mission-supplied originals byte-preserved with hashes under assets-source/original-icons/gun-chemist/; ten prepared 640 px masters as production sources, canonical GDI+ exports; the gun-chemist portrait is archived only (the native archetype row is text-only); HumanReview NOT_PERFORMED_NONBLOCKING."
     }
   },
   "concepts": [
@@ -4915,6 +4919,236 @@
         "path": "assets/game/icons/use-off-hand-pistol.png",
         "installedPath": "assets/icons/use-off-hand-pistol.png",
         "cacheKey": "use-off-hand-pistol"
+      }
+    },
+    {
+      "key": "alchemical-ordnance",
+      "name": "Alchemical Ordnance",
+      "family": "painted-magical",
+      "sharingReason": "The class feature and its Infuse Next Reload control share one painting (mission section 7).",
+      "exportProfile": "project-painted-128",
+      "assetAuthority": {
+        "manifest": "assets-source/original-icons/icon-overhaul-v2/production/production-manifest.json",
+        "key": "alchemical-ordnance"
+      },
+      "technicalStatus": "source-integrated (Gun Chemist E7); native qualification pending",
+      "visualReview": {
+        "status": "HumanReview: NOT_PERFORMED_NONBLOCKING",
+        "reviewedExportSha256": null,
+        "evidence": null
+      },
+      "reviewGroup": "gun-chemist",
+      "runtimeExport": {
+        "path": "assets/game/icons/alchemical-ordnance.png",
+        "installedPath": "assets/icons/alchemical-ordnance.png",
+        "cacheKey": "alchemical-ordnance"
+      }
+    },
+    {
+      "key": "ordnance-clear",
+      "name": "Gunsmith (Clear Misfire)",
+      "family": "painted-magical",
+      "sharingReason": "The Gunsmith class feature and its Clear Misfire action share one painting, distinct from Quick Clear and Repair Firearm.",
+      "exportProfile": "project-painted-128",
+      "assetAuthority": {
+        "manifest": "assets-source/original-icons/icon-overhaul-v2/production/production-manifest.json",
+        "key": "ordnance-clear"
+      },
+      "technicalStatus": "source-integrated (Gun Chemist E7); native qualification pending",
+      "visualReview": {
+        "status": "HumanReview: NOT_PERFORMED_NONBLOCKING",
+        "reviewedExportSha256": null,
+        "evidence": null
+      },
+      "reviewGroup": "gun-chemist",
+      "runtimeExport": {
+        "path": "assets/game/icons/ordnance-clear.png",
+        "installedPath": "assets/icons/ordnance-clear.png",
+        "cacheKey": "ordnance-clear"
+      }
+    },
+    {
+      "key": "cartridge-savant",
+      "name": "Cartridge Savant",
+      "family": "painted-magical",
+      "sharingReason": "All seven ranks of the passive class feature.",
+      "exportProfile": "project-painted-128",
+      "assetAuthority": {
+        "manifest": "assets-source/original-icons/icon-overhaul-v2/production/production-manifest.json",
+        "key": "cartridge-savant"
+      },
+      "technicalStatus": "source-integrated (Gun Chemist E7); native qualification pending",
+      "visualReview": {
+        "status": "HumanReview: NOT_PERFORMED_NONBLOCKING",
+        "reviewedExportSha256": null,
+        "evidence": null
+      },
+      "reviewGroup": "gun-chemist",
+      "runtimeExport": {
+        "path": "assets/game/icons/cartridge-savant.png",
+        "installedPath": "assets/icons/cartridge-savant.png",
+        "cacheKey": "cartridge-savant"
+      }
+    },
+    {
+      "key": "repeat-fire",
+      "name": "Repeat Fire",
+      "family": "painted-magical",
+      "sharingReason": "The level-6 parent choice and its combat-feat option; the Rapid Reload children and the combat feats keep their own icons.",
+      "exportProfile": "project-painted-128",
+      "assetAuthority": {
+        "manifest": "assets-source/original-icons/icon-overhaul-v2/production/production-manifest.json",
+        "key": "repeat-fire"
+      },
+      "technicalStatus": "source-integrated (Gun Chemist E7); native qualification pending",
+      "visualReview": {
+        "status": "HumanReview: NOT_PERFORMED_NONBLOCKING",
+        "reviewedExportSha256": null,
+        "evidence": null
+      },
+      "reviewGroup": "gun-chemist",
+      "runtimeExport": {
+        "path": "assets/game/icons/repeat-fire.png",
+        "installedPath": "assets/icons/repeat-fire.png",
+        "cacheKey": "repeat-fire"
+      }
+    },
+    {
+      "key": "chemical-stability",
+      "name": "Chemical Stability",
+      "family": "painted-magical",
+      "sharingReason": "The passive discovery.",
+      "exportProfile": "project-painted-128",
+      "assetAuthority": {
+        "manifest": "assets-source/original-icons/icon-overhaul-v2/production/production-manifest.json",
+        "key": "chemical-stability"
+      },
+      "technicalStatus": "source-integrated (Gun Chemist E7); native qualification pending",
+      "visualReview": {
+        "status": "HumanReview: NOT_PERFORMED_NONBLOCKING",
+        "reviewedExportSha256": null,
+        "evidence": null
+      },
+      "reviewGroup": "gun-chemist",
+      "runtimeExport": {
+        "path": "assets/game/icons/chemical-stability.png",
+        "installedPath": "assets/icons/chemical-stability.png",
+        "cacheKey": "chemical-stability"
+      }
+    },
+    {
+      "key": "exploding-bullet",
+      "name": "Exploding Bullet",
+      "family": "painted-magical",
+      "sharingReason": "The discovery and its starred-modifier toggle.",
+      "exportProfile": "project-painted-128",
+      "assetAuthority": {
+        "manifest": "assets-source/original-icons/icon-overhaul-v2/production/production-manifest.json",
+        "key": "exploding-bullet"
+      },
+      "technicalStatus": "source-integrated (Gun Chemist E7); native qualification pending",
+      "visualReview": {
+        "status": "HumanReview: NOT_PERFORMED_NONBLOCKING",
+        "reviewedExportSha256": null,
+        "evidence": null
+      },
+      "reviewGroup": "gun-chemist",
+      "runtimeExport": {
+        "path": "assets/game/icons/exploding-bullet.png",
+        "installedPath": "assets/icons/exploding-bullet.png",
+        "cacheKey": "exploding-bullet"
+      }
+    },
+    {
+      "key": "fast-ordnance",
+      "name": "Fast Ordnance",
+      "family": "painted-magical",
+      "sharingReason": "The discovery and its Infuse Full Attack control.",
+      "exportProfile": "project-painted-128",
+      "assetAuthority": {
+        "manifest": "assets-source/original-icons/icon-overhaul-v2/production/production-manifest.json",
+        "key": "fast-ordnance"
+      },
+      "technicalStatus": "source-integrated (Gun Chemist E7); native qualification pending",
+      "visualReview": {
+        "status": "HumanReview: NOT_PERFORMED_NONBLOCKING",
+        "reviewedExportSha256": null,
+        "evidence": null
+      },
+      "reviewGroup": "gun-chemist",
+      "runtimeExport": {
+        "path": "assets/game/icons/fast-ordnance.png",
+        "installedPath": "assets/icons/fast-ordnance.png",
+        "cacheKey": "fast-ordnance"
+      }
+    },
+    {
+      "key": "flare-cartridge",
+      "name": "Flare Cartridge",
+      "family": "painted-magical",
+      "sharingReason": "Item, craft action and ammunition selector share one painting, following Paper Cartridge.",
+      "exportProfile": "project-painted-128",
+      "assetAuthority": {
+        "manifest": "assets-source/original-icons/icon-overhaul-v2/production/production-manifest.json",
+        "key": "flare-cartridge"
+      },
+      "technicalStatus": "source-integrated (Gun Chemist E7); native qualification pending",
+      "visualReview": {
+        "status": "HumanReview: NOT_PERFORMED_NONBLOCKING",
+        "reviewedExportSha256": null,
+        "evidence": null
+      },
+      "reviewGroup": "gun-chemist",
+      "runtimeExport": {
+        "path": "assets/game/icons/flare-cartridge.png",
+        "installedPath": "assets/icons/flare-cartridge.png",
+        "cacheKey": "flare-cartridge"
+      }
+    },
+    {
+      "key": "dragons-breath-cartridge",
+      "name": "Dragon's Breath Cartridge",
+      "family": "painted-magical",
+      "sharingReason": "Item, craft action and ammunition selector share one painting, following Paper Cartridge.",
+      "exportProfile": "project-painted-128",
+      "assetAuthority": {
+        "manifest": "assets-source/original-icons/icon-overhaul-v2/production/production-manifest.json",
+        "key": "dragons-breath-cartridge"
+      },
+      "technicalStatus": "source-integrated (Gun Chemist E7); native qualification pending",
+      "visualReview": {
+        "status": "HumanReview: NOT_PERFORMED_NONBLOCKING",
+        "reviewedExportSha256": null,
+        "evidence": null
+      },
+      "reviewGroup": "gun-chemist",
+      "runtimeExport": {
+        "path": "assets/game/icons/dragons-breath-cartridge.png",
+        "installedPath": "assets/icons/dragons-breath-cartridge.png",
+        "cacheKey": "dragons-breath-cartridge"
+      }
+    },
+    {
+      "key": "dragons-breath-cone",
+      "name": "Dragon's Breath (cone)",
+      "family": "painted-magical",
+      "sharingReason": "The distinct directed Dragon's Breath action.",
+      "exportProfile": "project-painted-128",
+      "assetAuthority": {
+        "manifest": "assets-source/original-icons/icon-overhaul-v2/production/production-manifest.json",
+        "key": "dragons-breath-cone"
+      },
+      "technicalStatus": "source-integrated (Gun Chemist E7); native qualification pending",
+      "visualReview": {
+        "status": "HumanReview: NOT_PERFORMED_NONBLOCKING",
+        "reviewedExportSha256": null,
+        "evidence": null
+      },
+      "reviewGroup": "gun-chemist",
+      "runtimeExport": {
+        "path": "assets/game/icons/dragons-breath-cone.png",
+        "installedPath": "assets/icons/dragons-breath-cone.png",
+        "cacheKey": "dragons-breath-cone"
       }
     }
   ],
@@ -13535,6 +13769,272 @@
       "disposition": "original-required",
       "reason": "Use Off-Hand Pistol toggle (its hidden selection marker has no sprite).",
       "technicalEvidence": "docs/missions/DUAL-PISTOLS-ICON-HANDOFF.md"
+    },
+    {
+      "symbol": "KMG.GunChemist.AlchemicalOrdnance.Feature",
+      "guid": "8db7f31572da4002b9717ef476b40c1b",
+      "type": "BlueprintFeature",
+      "name": "Alchemical Ordnance",
+      "module": "GunChemist",
+      "publication": "Gun Chemist late registration (GunChemistModule); offered while the Gunslinger module is enabled; native qualification pending.",
+      "surface": "selection / character-sheet feature / tooltip",
+      "currentArt": "gun-chemist-mission-pack",
+      "concept": "alchemical-ordnance",
+      "disposition": "original-required",
+      "reason": "Mission-supplied original painting (Gun Chemist mission section 7); exact late binding through OwnedIconAssignments.ApplyGunChemist.",
+      "technicalEvidence": "docs/GUN-CHEMIST.md"
+    },
+    {
+      "symbol": "KMG.GunChemist.InfuseNextReload.Ability",
+      "guid": "5dc621118c7e4443b69f66e1632a2568",
+      "type": "BlueprintActivatableAbility",
+      "name": "Infuse Next Reload",
+      "module": "GunChemist",
+      "publication": "Gun Chemist late registration (GunChemistModule); offered while the Gunslinger module is enabled; native qualification pending.",
+      "surface": "action bar toggle / tooltip",
+      "currentArt": "gun-chemist-mission-pack",
+      "concept": "alchemical-ordnance",
+      "disposition": "original-required",
+      "reason": "Mission-supplied original painting (Gun Chemist mission section 7); exact late binding through OwnedIconAssignments.ApplyGunChemist.",
+      "technicalEvidence": "docs/GUN-CHEMIST.md"
+    },
+    {
+      "symbol": "KMG.GunChemist.Gunsmith.Feature",
+      "guid": "ee99522cc21f4e62b06a26923899a629",
+      "type": "BlueprintFeature",
+      "name": "Gunsmith",
+      "module": "GunChemist",
+      "publication": "Gun Chemist late registration (GunChemistModule); offered while the Gunslinger module is enabled; native qualification pending.",
+      "surface": "selection / character-sheet feature / tooltip",
+      "currentArt": "gun-chemist-mission-pack",
+      "concept": "ordnance-clear",
+      "disposition": "original-required",
+      "reason": "Mission-supplied original painting (Gun Chemist mission section 7); exact late binding through OwnedIconAssignments.ApplyGunChemist.",
+      "technicalEvidence": "docs/GUN-CHEMIST.md"
+    },
+    {
+      "symbol": "KMG.GunChemist.ClearMisfire.Ability",
+      "guid": "ea7b7e77c54d416aa6d4463cb5952e56",
+      "type": "BlueprintAbility",
+      "name": "Clear Misfire",
+      "module": "GunChemist",
+      "publication": "Gun Chemist late registration (GunChemistModule); offered while the Gunslinger module is enabled; native qualification pending.",
+      "surface": "action bar ability / tooltip",
+      "currentArt": "gun-chemist-mission-pack",
+      "concept": "ordnance-clear",
+      "disposition": "original-required",
+      "reason": "Mission-supplied original painting (Gun Chemist mission section 7); exact late binding through OwnedIconAssignments.ApplyGunChemist.",
+      "technicalEvidence": "docs/GUN-CHEMIST.md"
+    },
+    {
+      "symbol": "KMG.GunChemist.CartridgeSavant.Feature",
+      "guid": "08307f091feb4a06875cab332e1fb96f",
+      "type": "BlueprintFeature",
+      "name": "Cartridge Savant (ranks 1-7)",
+      "module": "GunChemist",
+      "publication": "Gun Chemist late registration (GunChemistModule); offered while the Gunslinger module is enabled; native qualification pending.",
+      "surface": "selection / character-sheet feature / tooltip",
+      "currentArt": "gun-chemist-mission-pack",
+      "concept": "cartridge-savant",
+      "disposition": "original-required",
+      "reason": "Mission-supplied original painting (Gun Chemist mission section 7); exact late binding through OwnedIconAssignments.ApplyGunChemist.",
+      "technicalEvidence": "docs/GUN-CHEMIST.md"
+    },
+    {
+      "symbol": "KMG.GunChemist.RepeatFire.Selection",
+      "guid": "8962f353ee4243e2a7e09b8d36b60d4b",
+      "type": "BlueprintFeatureSelection",
+      "name": "Repeat Fire",
+      "module": "GunChemist",
+      "publication": "Gun Chemist late registration (GunChemistModule); offered while the Gunslinger module is enabled; native qualification pending.",
+      "surface": "selection / character-sheet feature / tooltip",
+      "currentArt": "gun-chemist-mission-pack",
+      "concept": "repeat-fire",
+      "disposition": "original-required",
+      "reason": "Mission-supplied original painting (Gun Chemist mission section 7); exact late binding through OwnedIconAssignments.ApplyGunChemist.",
+      "technicalEvidence": "docs/GUN-CHEMIST.md"
+    },
+    {
+      "symbol": "KMG.GunChemist.RepeatFire.CombatFeatSelection",
+      "guid": "04becf68f52644ea8ea132204d4b7991",
+      "type": "BlueprintFeatureSelection",
+      "name": "Repeat Fire: combat feat",
+      "module": "GunChemist",
+      "publication": "Gun Chemist late registration (GunChemistModule); offered while the Gunslinger module is enabled; native qualification pending.",
+      "surface": "selection / character-sheet feature / tooltip",
+      "currentArt": "gun-chemist-mission-pack",
+      "concept": "repeat-fire",
+      "disposition": "original-required",
+      "reason": "Mission-supplied original painting (Gun Chemist mission section 7); exact late binding through OwnedIconAssignments.ApplyGunChemist.",
+      "technicalEvidence": "docs/GUN-CHEMIST.md"
+    },
+    {
+      "symbol": "KMG.GunChemist.ChemicalStability.Feature",
+      "guid": "7951e9b1b10b455caeb5bcf1e1def40b",
+      "type": "BlueprintFeature",
+      "name": "Chemical Stability",
+      "module": "GunChemist",
+      "publication": "Gun Chemist late registration (GunChemistModule); offered while the Gunslinger module is enabled; native qualification pending.",
+      "surface": "selection / character-sheet feature / tooltip",
+      "currentArt": "gun-chemist-mission-pack",
+      "concept": "chemical-stability",
+      "disposition": "original-required",
+      "reason": "Mission-supplied original painting (Gun Chemist mission section 7); exact late binding through OwnedIconAssignments.ApplyGunChemist.",
+      "technicalEvidence": "docs/GUN-CHEMIST.md"
+    },
+    {
+      "symbol": "KMG.GunChemist.ExplodingBullet.Feature",
+      "guid": "fed727e54381418890613f038ad2e31e",
+      "type": "BlueprintFeature",
+      "name": "Exploding Bullet*",
+      "module": "GunChemist",
+      "publication": "Gun Chemist late registration (GunChemistModule); offered while the Gunslinger module is enabled; native qualification pending.",
+      "surface": "selection / character-sheet feature / tooltip",
+      "currentArt": "gun-chemist-mission-pack",
+      "concept": "exploding-bullet",
+      "disposition": "original-required",
+      "reason": "Mission-supplied original painting (Gun Chemist mission section 7); exact late binding through OwnedIconAssignments.ApplyGunChemist.",
+      "technicalEvidence": "docs/GUN-CHEMIST.md"
+    },
+    {
+      "symbol": "KMG.GunChemist.ExplodingBullet.Ability",
+      "guid": "8883c49f6f70416e8d738c0eeaff86e7",
+      "type": "BlueprintActivatableAbility",
+      "name": "Exploding Bullet (modifier)",
+      "module": "GunChemist",
+      "publication": "Gun Chemist late registration (GunChemistModule); offered while the Gunslinger module is enabled; native qualification pending.",
+      "surface": "action bar toggle / tooltip",
+      "currentArt": "gun-chemist-mission-pack",
+      "concept": "exploding-bullet",
+      "disposition": "original-required",
+      "reason": "Mission-supplied original painting (Gun Chemist mission section 7); exact late binding through OwnedIconAssignments.ApplyGunChemist.",
+      "technicalEvidence": "docs/GUN-CHEMIST.md"
+    },
+    {
+      "symbol": "KMG.GunChemist.FastOrdnance.Feature",
+      "guid": "0f0b75f2f4774f4c9c0ceaf1f2f59fcf",
+      "type": "BlueprintFeature",
+      "name": "Fast Ordnance",
+      "module": "GunChemist",
+      "publication": "Gun Chemist late registration (GunChemistModule); offered while the Gunslinger module is enabled; native qualification pending.",
+      "surface": "selection / character-sheet feature / tooltip",
+      "currentArt": "gun-chemist-mission-pack",
+      "concept": "fast-ordnance",
+      "disposition": "original-required",
+      "reason": "Mission-supplied original painting (Gun Chemist mission section 7); exact late binding through OwnedIconAssignments.ApplyGunChemist.",
+      "technicalEvidence": "docs/GUN-CHEMIST.md"
+    },
+    {
+      "symbol": "KMG.GunChemist.InfuseFullAttack.Ability",
+      "guid": "dba06ba51f644a30b3f298b685bade28",
+      "type": "BlueprintActivatableAbility",
+      "name": "Infuse Full Attack",
+      "module": "GunChemist",
+      "publication": "Gun Chemist late registration (GunChemistModule); offered while the Gunslinger module is enabled; native qualification pending.",
+      "surface": "action bar toggle / tooltip",
+      "currentArt": "gun-chemist-mission-pack",
+      "concept": "fast-ordnance",
+      "disposition": "original-required",
+      "reason": "Mission-supplied original painting (Gun Chemist mission section 7); exact late binding through OwnedIconAssignments.ApplyGunChemist.",
+      "technicalEvidence": "docs/GUN-CHEMIST.md"
+    },
+    {
+      "symbol": "KMG.GunChemist.FlareCartridge",
+      "guid": "e6c23c180ca84b4aad231691849e7b90",
+      "type": "BlueprintItem",
+      "name": "Flare Cartridge",
+      "module": "GunChemist",
+      "publication": "Gun Chemist late registration (GunChemistModule); offered while the Gunslinger module is enabled; native qualification pending.",
+      "surface": "inventory / item tooltip",
+      "currentArt": "gun-chemist-mission-pack",
+      "concept": "flare-cartridge",
+      "disposition": "original-required",
+      "reason": "Mission-supplied original painting (Gun Chemist mission section 7); exact late binding through OwnedIconAssignments.ApplyGunChemist.",
+      "technicalEvidence": "docs/GUN-CHEMIST.md"
+    },
+    {
+      "symbol": "KMG.GunChemist.CraftFlareCartridges",
+      "guid": "a925d532c00d46d69056d38cce4813d5",
+      "type": "BlueprintAbility",
+      "name": "Craft Flare Cartridges",
+      "module": "GunChemist",
+      "publication": "Gun Chemist late registration (GunChemistModule); offered while the Gunslinger module is enabled; native qualification pending.",
+      "surface": "action bar ability / tooltip",
+      "currentArt": "gun-chemist-mission-pack",
+      "concept": "flare-cartridge",
+      "disposition": "original-required",
+      "reason": "Mission-supplied original painting (Gun Chemist mission section 7); exact late binding through OwnedIconAssignments.ApplyGunChemist.",
+      "technicalEvidence": "docs/GUN-CHEMIST.md"
+    },
+    {
+      "symbol": "KMG.GunChemist.UseFlareCartridges",
+      "guid": "3b60fba35ef64d409a9dcccb6cfee963",
+      "type": "BlueprintActivatableAbility",
+      "name": "Use Flare Cartridges",
+      "module": "GunChemist",
+      "publication": "Gun Chemist late registration (GunChemistModule); offered while the Gunslinger module is enabled; native qualification pending.",
+      "surface": "action bar toggle / tooltip",
+      "currentArt": "gun-chemist-mission-pack",
+      "concept": "flare-cartridge",
+      "disposition": "original-required",
+      "reason": "Mission-supplied original painting (Gun Chemist mission section 7); exact late binding through OwnedIconAssignments.ApplyGunChemist.",
+      "technicalEvidence": "docs/GUN-CHEMIST.md"
+    },
+    {
+      "symbol": "KMG.GunChemist.DragonsBreathCartridge",
+      "guid": "62cbeeae3c1c4d25850be61f08ea1e74",
+      "type": "BlueprintItem",
+      "name": "Dragon's Breath Cartridge",
+      "module": "GunChemist",
+      "publication": "Gun Chemist late registration (GunChemistModule); offered while the Gunslinger module is enabled; native qualification pending.",
+      "surface": "inventory / item tooltip",
+      "currentArt": "gun-chemist-mission-pack",
+      "concept": "dragons-breath-cartridge",
+      "disposition": "original-required",
+      "reason": "Mission-supplied original painting (Gun Chemist mission section 7); exact late binding through OwnedIconAssignments.ApplyGunChemist.",
+      "technicalEvidence": "docs/GUN-CHEMIST.md"
+    },
+    {
+      "symbol": "KMG.GunChemist.CraftDragonsBreathCartridges",
+      "guid": "4aa939484d6e4300a4ca821780d8a731",
+      "type": "BlueprintAbility",
+      "name": "Craft Dragon's Breath Cartridges",
+      "module": "GunChemist",
+      "publication": "Gun Chemist late registration (GunChemistModule); offered while the Gunslinger module is enabled; native qualification pending.",
+      "surface": "action bar ability / tooltip",
+      "currentArt": "gun-chemist-mission-pack",
+      "concept": "dragons-breath-cartridge",
+      "disposition": "original-required",
+      "reason": "Mission-supplied original painting (Gun Chemist mission section 7); exact late binding through OwnedIconAssignments.ApplyGunChemist.",
+      "technicalEvidence": "docs/GUN-CHEMIST.md"
+    },
+    {
+      "symbol": "KMG.GunChemist.UseDragonsBreathCartridges",
+      "guid": "d1be309f91f74f28beca4375b4fb610c",
+      "type": "BlueprintActivatableAbility",
+      "name": "Use Dragon's Breath Cartridges",
+      "module": "GunChemist",
+      "publication": "Gun Chemist late registration (GunChemistModule); offered while the Gunslinger module is enabled; native qualification pending.",
+      "surface": "action bar toggle / tooltip",
+      "currentArt": "gun-chemist-mission-pack",
+      "concept": "dragons-breath-cartridge",
+      "disposition": "original-required",
+      "reason": "Mission-supplied original painting (Gun Chemist mission section 7); exact late binding through OwnedIconAssignments.ApplyGunChemist.",
+      "technicalEvidence": "docs/GUN-CHEMIST.md"
+    },
+    {
+      "symbol": "KMG.GunChemist.DragonsBreathCone",
+      "guid": "555d7c13b79644fb9f953be34b9fc36d",
+      "type": "BlueprintAbility",
+      "name": "Dragon's Breath",
+      "module": "GunChemist",
+      "publication": "Gun Chemist late registration (GunChemistModule); offered while the Gunslinger module is enabled; native qualification pending.",
+      "surface": "action bar ability / tooltip",
+      "currentArt": "gun-chemist-mission-pack",
+      "concept": "dragons-breath-cone",
+      "disposition": "original-required",
+      "reason": "Mission-supplied original painting (Gun Chemist mission section 7); exact late binding through OwnedIconAssignments.ApplyGunChemist.",
+      "technicalEvidence": "docs/GUN-CHEMIST.md"
     }
   ],
   "uiEntries": [
@@ -14185,8 +14685,8 @@
     ],
     "source": "src/KingmakerGunslinger/Blueprints/OwnedIconAssignments.cs",
     "stage": "after existing registration/publication, immediately before BlueprintInitializationResult in InitializeCore",
-    "paintedConceptCount": 105,
-    "paintedConsumerCount": 174,
+    "paintedConceptCount": 115,
+    "paintedConsumerCount": 193,
     "additionalEmblemConcepts": [
       "crocodilian-sprint",
       "crocodilian-death-roll",
@@ -14204,7 +14704,8 @@
     "technicalStatus": "qualified-paired-census-and-working-save-smoke",
     "magicCircleStatus": "follow-up candidate; native verification pending; archived PR19 evidence applies only to its exact prior artifact",
     "turnUndeadStatus": "OwnedIconAssignments.ApplyTurnUndead defines the exact late sprite bindings. Native 062054Z and 061302Z show feat selection, the learned feat, the cleric palette and CotW submenu, the pinned action, tooltip and empty-resource state. Captures cover those surfaces. Other routes follow the shared binding evidence. Owner aesthetic approval remains pending (HumanReview NOT_PERFORMED_NONBLOCKING).",
-    "dualPistolsStatus": "OwnedIconAssignments.ApplyLate binds the six current exact consumers (the four Amateur Gunslinger consumers were retired 2026-12-09) after GritFeatsModule, QuickDrawModule and DualPistolSelection register them. Native s4o (40c656a76, UMM 0.33.0): installed bytes equal the final exports; all ten consumers carry their sprites; feat list, trade choices, palette (toggle off/on, Feint), toggle tooltip and Feinted effect rendered with and without Proper Flanking 2. Owner approved the five exact exports 2026-12-08 (docs/evidence/dual-pistols/ICON-OWNER-APPROVAL.md)."
+    "dualPistolsStatus": "OwnedIconAssignments.ApplyLate binds the six current exact consumers (the four Amateur Gunslinger consumers were retired 2026-12-09) after GritFeatsModule, QuickDrawModule and DualPistolSelection register them. Native s4o (40c656a76, UMM 0.33.0): installed bytes equal the final exports; all ten consumers carry their sprites; feat list, trade choices, palette (toggle off/on, Feint), toggle tooltip and Feinted effect rendered with and without Proper Flanking 2. Owner approved the five exact exports 2026-12-08 (docs/evidence/dual-pistols/ICON-OWNER-APPROVAL.md).",
+    "gunChemistStatus": "OwnedIconAssignments.ApplyGunChemist binds the exact late Gun Chemist consumers after GunChemistModule registers them. Native icon qualification and owner aesthetic approval pending (HumanReview NOT_PERFORMED_NONBLOCKING)."
   },
   "sprint25ExtensionAuthorization": "Current Sprint25 append: 21 identities after the preserved v0.0.157 prefix, pinned exactly by validate_expanded_summoning_sprint25158.py: one Brachiosaurus unit, three SNA VII-IX roots, nine private carriers and eight deterministic caller adapters. No Brachiosaurus Monster rows or template children. Product-native e8b00499 proved Elephant's missing high-rank Skill Focus completion (18 instead of21 Perception at11 ranks), justifying only the hidden chassis bd380912f7c74843966c363ab281c0c2 after the previously justified trample. Standard native modifier lifetime; no fake ranks, global feat change or independent icon. Elephant unit/type/weapons/eight roots and all accepted image bytes/assignments remain unchanged. Brachiosaurus's supplied original and128px export remain delegated to the expanded-summoning manifest; tramples retain native Overrun semantic reuse. Brachiosaurus stays suppressed until complete functional/public qualification. Prior ten/twenty-identity and reserved-chassis statements are dated registration history, not the current append authority. HumanReview remains NOT_PERFORMED_NONBLOCKING.",
   "sprint26ExtensionAuthorization": "Owner-authorized Sprint26 appends45 identities after the exact6916-entry released prefix: two units, six roots, nineteen private carriers (including its private jaw-origin projectile) and eighteen deterministic caller adapters. No prior identity, approved image or assignment changes. Two original medallions use the delegated summon pipeline; Leap owns an original emblem; Gorgon petrification/trample retain inspected native effect art. HumanReview NOT_PERFORMED_NONBLOCKING; native qualification pending.",

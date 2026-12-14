@@ -146,6 +146,25 @@
       "approvedHash": "4dab2f75300b537f016351bd8ff9da19014fb651282d02f76eb9d90974530d3b"
     },
     {
+      "key": "alchemical-ordnance",
+      "source": "assets-source/original-icons/icon-overhaul-v2/production/sources/alchemical-ordnance.png",
+      "sourceSha256": "b9a073ffef81283a91d0adc21c6cb72bf2323b2ddabb62b6591fe7d3f6c7d28f",
+      "sourceSize": [
+        640,
+        640
+      ],
+      "export": "assets-source/original-icons/icon-overhaul-v2/production/exports/alchemical-ordnance.png",
+      "exportSha256": "74be9c765c8d113c49643f47b3e31e74fbef39b25ca595ad60b5f12f7cfd5613",
+      "exportSize": [
+        128,
+        128
+      ],
+      "brief": "assets-source/original-icons/icon-overhaul-v2/production/briefs/alchemical-ordnance.json",
+      "technicalStatus": "candidate-export",
+      "visualStatus": "awaiting-owner-production-review",
+      "approvedHash": null
+    },
+    {
       "key": "blazing-aura",
       "source": "assets-source/original-icons/icon-overhaul-v2/production/sources/blazing-aura.png",
       "sourceSha256": "f2dee4ea0a21ae956c7eb70166c70e3b5ca9302eda4a3ebbf1ff302baf4dd369",
@@ -374,6 +393,44 @@
       "approvedHash": "28b4f9a4b1b50e820e62df8426e13d814f2f7cf6a6a508f94a0479105cee4657"
     },
     {
+      "key": "cartridge-savant",
+      "source": "assets-source/original-icons/icon-overhaul-v2/production/sources/cartridge-savant.png",
+      "sourceSha256": "c9d70887f6f47b2c4975f6f26e60210487a2d4b9e2c1baeac1a9387f98e00cc7",
+      "sourceSize": [
+        640,
+        640
+      ],
+      "export": "assets-source/original-icons/icon-overhaul-v2/production/exports/cartridge-savant.png",
+      "exportSha256": "2293fb3628de92d40df22b91cb03b8b3246d5c53645c1ccb55d97d732f1b371e",
+      "exportSize": [
+        128,
+        128
+      ],
+      "brief": "assets-source/original-icons/icon-overhaul-v2/production/briefs/cartridge-savant.json",
+      "technicalStatus": "candidate-export",
+      "visualStatus": "awaiting-owner-production-review",
+      "approvedHash": null
+    },
+    {
+      "key": "chemical-stability",
+      "source": "assets-source/original-icons/icon-overhaul-v2/production/sources/chemical-stability.png",
+      "sourceSha256": "949e601280c3e5c2213ee3c63f12b1044f0c294f0835f9cc331c6ca7dba47f39",
+      "sourceSize": [
+        640,
+        640
+      ],
+      "export": "assets-source/original-icons/icon-overhaul-v2/production/exports/chemical-stability.png",
+      "exportSha256": "03eef1f3a1a3ef40b8d78bf02bf7a697b8dd1ee8832e32cce244ea583920a937",
+      "exportSize": [
+        128,
+        128
+      ],
+      "brief": "assets-source/original-icons/icon-overhaul-v2/production/briefs/chemical-stability.json",
+      "technicalStatus": "candidate-export",
+      "visualStatus": "awaiting-owner-production-review",
+      "approvedHash": null
+    },
+    {
       "key": "chill-touch",
       "source": "assets-source/original-icons/icon-overhaul-v2/production/sources/chill-touch.png",
       "sourceSha256": "4379b5259090901507278e18db611de99dcbab7a752a45fe942b3fa1bb656ac0",
@@ -545,6 +602,44 @@
       "approvedHash": null
     },
     {
+      "key": "dragons-breath-cartridge",
+      "source": "assets-source/original-icons/icon-overhaul-v2/production/sources/dragons-breath-cartridge.png",
+      "sourceSha256": "d77fa56a21433c2c52be376df272d744462415db5819db1303987dda240c4c79",
+      "sourceSize": [
+        640,
+        640
+      ],
+      "export": "assets-source/original-icons/icon-overhaul-v2/production/exports/dragons-breath-cartridge.png",
+      "exportSha256": "1ffcfb8077f4162fd2e1dc0e705d171217b3b529a512eb65c190f725f58841de",
+      "exportSize": [
+        128,
+        128
+      ],
+      "brief": "assets-source/original-icons/icon-overhaul-v2/production/briefs/dragons-breath-cartridge.json",
+      "technicalStatus": "candidate-export",
+      "visualStatus": "awaiting-owner-production-review",
+      "approvedHash": null
+    },
+    {
+      "key": "dragons-breath-cone",
+      "source": "assets-source/original-icons/icon-overhaul-v2/production/sources/dragons-breath-cone.png",
+      "sourceSha256": "1ef2ad8f09b2e652726284268dc3b2a596ebbd5107dffe9093ee028aac596bdd",
+      "sourceSize": [
+        640,
+        640
+      ],
+      "export": "assets-source/original-icons/icon-overhaul-v2/production/exports/dragons-breath-cone.png",
+      "exportSha256": "aa580368295ca0162db60403e1b4e9cf488188e053c8f808f734402ae5bc08cf",
+      "exportSize": [
+        128,
+        128
+      ],
+      "brief": "assets-source/original-icons/icon-overhaul-v2/production/briefs/dragons-breath-cone.json",
+      "technicalStatus": "candidate-export",
+      "visualStatus": "awaiting-owner-production-review",
+      "approvedHash": null
+    },
+    {
       "key": "earth-insight",
       "source": "assets-source/original-icons/icon-overhaul-v2/production/sources/earth-insight.png",
       "sourceSha256": "78b921468c8301f7eadc5371d061063787039e1927ced9096123ec0b72f5c980",
@@ -602,6 +697,25 @@
       "approvedHash": "874338c2b734e966b6de731e11f71c6edab49b07e21e3dd5310f3e0533063c1f"
     },
     {
+      "key": "exploding-bullet",
+      "source": "assets-source/original-icons/icon-overhaul-v2/production/sources/exploding-bullet.png",
+      "sourceSha256": "be230aeed72d394676ec4777657124afb1b24f56117e5e1d7fd8f7b254d58b56",
+      "sourceSize": [
+        640,
+        640
+      ],
+      "export": "assets-source/original-icons/icon-overhaul-v2/production/exports/exploding-bullet.png",
+      "exportSha256": "80f65b98ac46fcdd04aa967ee7026b67b31f3b994ff5ac675d9b61869af45586",
+      "exportSize": [
+        128,
+        128
+      ],
+      "brief": "assets-source/original-icons/icon-overhaul-v2/production/briefs/exploding-bullet.json",
+      "technicalStatus": "candidate-export",
+      "visualStatus": "awaiting-owner-production-review",
+      "approvedHash": null
+    },
+    {
       "key": "extra-grit",
       "source": "assets-source/original-icons/icon-overhaul-v2/production/sources/extra-grit.png",
       "sourceSha256": "d88dcaed0dd3ce668bcd945354c2eaafeb3e3f989bd3193e24027e02a7a01ed8",
@@ -619,6 +733,25 @@
       "technicalStatus": "candidate-export",
       "visualStatus": "approved",
       "approvedHash": "fe4624e280f7b0afbe594b51506be5dc5fddffbfb64a2acd4255ae8bce9f105a"
+    },
+    {
+      "key": "fast-ordnance",
+      "source": "assets-source/original-icons/icon-overhaul-v2/production/sources/fast-ordnance.png",
+      "sourceSha256": "f8a041ce8e19d458d0af88ad41d1643cf4a182b0ea272570f63997d6640b3cb2",
+      "sourceSize": [
+        640,
+        640
+      ],
+      "export": "assets-source/original-icons/icon-overhaul-v2/production/exports/fast-ordnance.png",
+      "exportSha256": "a8da492d3d65022a32fcbe64a5a1d2441f5a9ede45c5f028ba962843b50d6bec",
+      "exportSize": [
+        128,
+        128
+      ],
+      "brief": "assets-source/original-icons/icon-overhaul-v2/production/briefs/fast-ordnance.json",
+      "technicalStatus": "candidate-export",
+      "visualStatus": "awaiting-owner-production-review",
+      "approvedHash": null
     },
     {
       "key": "fiery-glare",
@@ -702,6 +835,25 @@
       "technicalStatus": "candidate-export",
       "visualStatus": "approved",
       "approvedHash": "3f5b3774a76ecb22c5ebc8e8bf0279296f1151afaef4035e28105a82b57813de"
+    },
+    {
+      "key": "flare-cartridge",
+      "source": "assets-source/original-icons/icon-overhaul-v2/production/sources/flare-cartridge.png",
+      "sourceSha256": "db55b6f08616fe8886d1159d592af6fd561c84c4c630f6df9de9e2f4fd026753",
+      "sourceSize": [
+        640,
+        640
+      ],
+      "export": "assets-source/original-icons/icon-overhaul-v2/production/exports/flare-cartridge.png",
+      "exportSha256": "f764ae9a60a9381729da828f0d707fb5e11771e05962228cc2d674fd5b45ce56",
+      "exportSize": [
+        128,
+        128
+      ],
+      "brief": "assets-source/original-icons/icon-overhaul-v2/production/briefs/flare-cartridge.json",
+      "technicalStatus": "candidate-export",
+      "visualStatus": "awaiting-owner-production-review",
+      "approvedHash": null
     },
     {
       "key": "forge-hardened",
@@ -1293,6 +1445,25 @@
       "approvedHash": "2ca3535917cfea6fdf31eed70cc2a30ae09d63af5810d8b87851b818be33e56d"
     },
     {
+      "key": "ordnance-clear",
+      "source": "assets-source/original-icons/icon-overhaul-v2/production/sources/ordnance-clear.png",
+      "sourceSha256": "2a652a29feb8b9ba714eecf6151944affbfbc2dbfb95e5248e5f5773078d6364",
+      "sourceSize": [
+        640,
+        640
+      ],
+      "export": "assets-source/original-icons/icon-overhaul-v2/production/exports/ordnance-clear.png",
+      "exportSha256": "6f8b4a8ce8454319f76a33fbefde1f9b18cdbb5ca162e1d97981aa9c5671494a",
+      "exportSize": [
+        128,
+        128
+      ],
+      "brief": "assets-source/original-icons/icon-overhaul-v2/production/briefs/ordnance-clear.json",
+      "technicalStatus": "candidate-export",
+      "visualStatus": "awaiting-owner-production-review",
+      "approvedHash": null
+    },
+    {
       "key": "oread-elemental-affinity-selection",
       "source": "assets-source/original-icons/icon-overhaul-v2/production/sources/oread-elemental-affinity-selection.png",
       "sourceSha256": "2490b5a8984a19f60c9eaa38f867490d5182329b7eebcd1e8c46afa85fa3f031",
@@ -1386,6 +1557,25 @@
       "technicalStatus": "candidate-export",
       "visualStatus": "approved",
       "approvedHash": "907b56a82bd565c546aa8a299e70c118639a26399034d179c08c109435a22fcc"
+    },
+    {
+      "key": "repeat-fire",
+      "source": "assets-source/original-icons/icon-overhaul-v2/production/sources/repeat-fire.png",
+      "sourceSha256": "77a20d470c0ad0b083540c0b25cc57376840e1482b2a35998f50de9ffef9a7c5",
+      "sourceSize": [
+        640,
+        640
+      ],
+      "export": "assets-source/original-icons/icon-overhaul-v2/production/exports/repeat-fire.png",
+      "exportSha256": "676e83d17dff465835de782cd6c0acb260845e23df6f0f90a2854cfb88e41601",
+      "exportSize": [
+        128,
+        128
+      ],
+      "brief": "assets-source/original-icons/icon-overhaul-v2/production/briefs/repeat-fire.json",
+      "technicalStatus": "candidate-export",
+      "visualStatus": "awaiting-owner-production-review",
+      "approvedHash": null
     },
     {
       "key": "rimesoul",

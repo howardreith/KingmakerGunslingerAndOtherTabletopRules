@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "key": "repeat-fire",
+  "behavior": "Level 6 parent feature offers the Rapid Reload selection or a qualified alternative for an existing holder.",
+  "implementationReferences": [
+    "src/KingmakerGunslinger/GunChemist/GunChemistBlueprints.cs",
+    "src/KingmakerGunslinger/GunChemist/GunsmithRules.cs"
+  ],
+  "source": "assets-source/original-icons/icon-overhaul-v2/production/sources/repeat-fire.png",
+  "sourceSha256": "77a20d470c0ad0b083540c0b25cc57376840e1482b2a35998f50de9ffef9a7c5",
+  "tool": "built-in image_gen",
+  "referenceImages": [
+    {
+      "path": "assets/game/icons/rapid-reload.png",
+      "role": "Project reference inspected visually for the distinct protected child feat. No input pixels or image attachment."
+    },
+    {
+      "path": "assets/game/icons/paper-cartridge.png",
+      "role": "Project reference inspected visually for item framing, silhouette and materials. No input pixels or image attachment."
+    },
+    {
+      "path": "assets/game/icons/focused-aim.png",
+      "role": "Project reference inspected visually for contrast, painted finish and differentiation. No input pixels or image attachment."
+    }
+  ],
+  "prompt": "Create one original polished inventory or ability icon for a classic isometric fantasy CRPG. Square 1:1 canvas, one large crisp subject isolated on genuine transparent alpha, with generous but close breathing room on all sides. Strong dramatically readable silhouette, focal object spans about 88 percent of the image. Design to read at 32 pixels. Hand-painted, warm Old World high fantasy, visible small brush marks, lively natural outlines in deepest umber, bold light and dark planes, tangible worn materials, burnished old brass, deep rich shadows, restrained sharp light from upper left. Slightly exaggerated proportions, richly finished vintage RPG inventory illustration. No square icon frame, background, ground, pedestal, shadow on ground, environmental scenery, type, letters, numbers, ornament around the perimeter, glow cloud, HUD, symbols floating off the object, card or watermark. No realism of a photograph, no vector infographic, no toy render, no diagram, no modern technology. A bold pair of chasing curved antique brass arrows forming a dynamic almost closed circle around one little cream twisted parchment parcel with a russet belt. Large flared sculpted arrowheads, distinctly separate tips. Central parcel at a diagonal rises to upper right. Broad carved gold forms, deeply shaded undersides, warm brass highlights, crisp separation. A cyclical return emblem in medieval gilt relief; no clock or numerals, no background disk, no plain vector recycle icon, no modern technology, no weapons.",
+  "visualStatus": "production-awaiting-owner-review",
+  "subjectAndSilhouette": "Two chasing gold arrows around a central vellum packet.",
+  "artFamily": "painted-magical",
+  "reviewGroup": "gun-chemist",
+  "confusedWith": [
+    "fast-ordnance",
+    "rapid-reload",
+    "flare-cartridge"
+  ],
+  "uiSurfaces": [
+    "selection / character-sheet feature / tooltip"
+  ],
+  "exportProfile": "project-painted-128",
+  "forbiddenInterpretations": [
+    "Do not depict bonus attacks. Preserve protected Rapid Reload art on the actual feat.",
+    "No edge frame, numbers, words, counters, state badges or labels in the painting."
+  ]
+}

@@ -136,8 +136,13 @@ class IconCatalogTests(unittest.TestCase):
         # action consumers; the earlier painted history is otherwise unchanged.
         turn_undead = [c for c in self.catalog["consumers"] if c["concept"] == "turn-undead-action"]
         self.assertEqual(9, len(turn_undead))
-        self.assertEqual(104, mapping["paintedConceptCount"] - 1)
-        self.assertEqual(165, mapping["paintedConsumerCount"] - len(turn_undead))
+        # The Gun Chemist mission adds its own reviewed group of painted concepts and their exact consumers.
+        gun_chemist = {c["key"] for c in self.catalog["concepts"] if c.get("reviewGroup") == "gun-chemist"}
+        gun_chemist_consumers = [c for c in self.catalog["consumers"] if c["concept"] in gun_chemist]
+        self.assertEqual(10, len(gun_chemist))
+        self.assertEqual(19, len(gun_chemist_consumers))
+        self.assertEqual(104, mapping["paintedConceptCount"] - 1 - len(gun_chemist))
+        self.assertEqual(165, mapping["paintedConsumerCount"] - len(turn_undead) - len(gun_chemist_consumers))
         self.assertEqual(9, sum(c["concept"] in {"crocodilian-sprint", "crocodilian-death-roll", "dire-crocodile-swallowed"}
                                 for c in self.catalog["consumers"]))
         self.assertEqual(mapping["additionalEmblemConsumerCount"],

@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "key": "alchemical-ordnance",
+  "behavior": "An opt-in infusion attaches once at a successful reload. It persists on that particular item.",
+  "implementationReferences": [
+    "src/KingmakerGunslinger/GunChemist/GunChemistBlueprints.cs",
+    "src/KingmakerGunslinger/GunChemist/GunChemistRuntime.cs",
+    "src/KingmakerGunslinger/GunChemist/OrdnanceRules.cs"
+  ],
+  "source": "assets-source/original-icons/icon-overhaul-v2/production/sources/alchemical-ordnance.png",
+  "sourceSha256": "b9a073ffef81283a91d0adc21c6cb72bf2323b2ddabb62b6591fe7d3f6c7d28f",
+  "tool": "built-in image_gen",
+  "referenceImages": [
+    {
+      "path": "assets/game/icons/focused-aim.png",
+      "role": "Project reference inspected visually for contrast, painted finish and differentiation. No input pixels or image attachment."
+    },
+    {
+      "path": "assets/game/icons/elemental-strike.png",
+      "role": "Project reference inspected visually for contrast, painted finish and differentiation. No input pixels or image attachment."
+    }
+  ],
+  "prompt": "Create one original polished inventory or ability icon for a classic isometric fantasy CRPG. Square 1:1 canvas, one large crisp subject isolated on genuine transparent alpha, with generous but close breathing room on all sides. Strong dramatically readable silhouette, focal object spans about 88 percent of the image. Design to read at 32 pixels. Hand-painted, warm Old World high fantasy, visible small brush marks, lively natural outlines in deepest umber, bold light and dark planes, tangible worn materials, burnished old brass, deep rich shadows, restrained sharp light from upper left. Slightly exaggerated proportions, richly finished vintage RPG inventory illustration. No square icon frame, background, ground, pedestal, shadow on ground, environmental scenery, type, letters, numbers, ornament around the perimeter, glow cloud, HUD, symbols floating off the object, card or watermark. No realism of a photograph, no vector infographic, no toy render, no diagram, no modern technology. An expressive tilted, stoppered, faceted glass alchemist phial of radiant electric turquoise liquid suspended just above ONE very large dark iron orb. The vial tips from upper left, one large sparkling turquoise tear of magic falls out through the glass by sorcery, fusing with a blazing bright cyan crescent rune across the top of the orb at lower right. Dynamic two-lobed silhouette; almost touching. Rich tarnished brass neck, dark petrol shadow, opalescent liquid, bright edge lights on the iron. A quiet singular moment of enchanting, not an explosion. No hands, lettering, diagram, technical detail, fuse or wick.",
+  "visualStatus": "production-awaiting-owner-review",
+  "subjectAndSilhouette": "Tilted blue vial, single luminous drop and a dark orb joined on a diagonal.",
+  "artFamily": "painted-magical",
+  "reviewGroup": "gun-chemist",
+  "confusedWith": [
+    "fast-ordnance",
+    "chemical-stability",
+    "exploding-bullet"
+  ],
+  "uiSurfaces": [
+    "action bar toggle / tooltip",
+    "selection / character-sheet feature / tooltip"
+  ],
+  "exportProfile": "project-painted-128",
+  "forbiddenInterpretations": [
+    "Never imply repeated attacks, splash by default or unlimited ordnance.",
+    "No edge frame, numbers, words, counters, state badges or labels in the painting."
+  ]
+}

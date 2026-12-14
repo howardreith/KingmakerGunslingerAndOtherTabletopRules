@@ -15,7 +15,7 @@ instruction, 2026-12-13). Merging, release, deployment and visual approval stay 
 | E4 | Class features and unique discoveries: Gunsmith (Clear Misfire) and the shared starter, Repeat Fire, transfer misfire rules, scatter and Dead Shot ordnance, order-level allowance, Chemical Stability, Exploding Bullet | Draft PR #284; native PASS; starter pin refresh awaits owner acceptance |
 | E5 | The nine discovery conversions (starred modifiers and the unstarred Dispelling Bomb), Precise Bomb, swarms, native bomb-discovery, Breath Weapon Bomb, Extra Bombs and Ifrit exclusions | Draft PR #285; native PASS; review corrections accepted |
 | E6 | Fast Ordnance and Infuse Full Attack | Draft PR (stacked on E5); native PASS |
-| E7 | Art binding and exports, presentation and localization pass, player guide, native acceptance (GC01-GC12) | Not started |
+| E7 | Art binding and exports, presentation and localization pass, player guide, native acceptance (GC01-GC12) | In progress: art integrated (candidate, owner review pending) |
 
 ## Intake (2026-12-13)
 
@@ -298,6 +298,31 @@ with the lab evidence.
 - **Allowance evaluation.** The ordinary discharge evaluation is chain-aware. Scatter Shot, Dead Shot and Dragon's
   Breath keep the one-per-round allowance (they are not full attacks).
 
+## E7 design (art)
+
+- Ten mission paintings are integrated as candidate painted concepts in the review group `gun-chemist`:
+
+  | Key | Consumers |
+  |---|---|
+  | `alchemical-ordnance` | class feature, Infuse Next Reload |
+  | `ordnance-clear` | Gunsmith, Clear Misfire |
+  | `cartridge-savant` | all ranks |
+  | `repeat-fire` | the parent choice and its combat-feat option |
+  | `chemical-stability` | discovery |
+  | `exploding-bullet` | discovery, starred toggle |
+  | `fast-ordnance` | discovery, Infuse Full Attack |
+  | `flare-cartridge` | item, craft action, selector |
+  | `dragons-breath-cartridge` | item, craft action, selector |
+  | `dragons-breath-cone` | the directed action |
+
+- That is 19 exact consumers, bound late by `OwnedIconAssignments.ApplyGunChemist` from `GunChemistModule` after every
+  Gun Chemist identity validates. The bindings replace the interim donor sprites.
+- Converted discoveries keep native icons. Hidden markers and buffs get no painting. The `gun-chemist` portrait is
+  archived (the archetype row is text-only).
+- Provenance, decisions and hashes: `assets-source/original-icons/gun-chemist/README.md`. Family review sheet:
+  `reports/icon-overhaul/production-gun-chemist.png`.
+- Visual status: HumanReview NOT_PERFORMED_NONBLOCKING (owner review pending). Native icon qualification is pending.
+
 ## Proposed Kingmaker defaults (no owner approval implied)
 
 1. Lifetime lower bound "end of the creator's following turn" = two full rounds (12 s) of game time after the
@@ -393,8 +418,8 @@ Native limits that remain:
   characters carry names.
 - Fast Ordnance and Infuse Full Attack: E6.
 - Art binding and exports, presentation and localization pass, player guide, GC01–GC12 acceptance: E7.
-- Art: the ordnance feature and toggle use an interim native donor icon (BombStandart) until the owner's
-  `alchemical-ordnance` painting is bound in E7. Visual status stays pending owner review.
+- Art: the mission paintings are bound (E7, candidate). Owner visual review and native icon qualification are pending.
+  The retired `amateur-gunslinger` production brief without a manifest record blocks scoped exports; owner decision.
 - Greyed native bomb discovery rows stay visible to Gun Chemists while leveling (retained provisionally by the owner).
 - Native coverage of the own-spell dispel after a transfer (one character creates the infusion, another fires it) is
   still an acceptance check. The native case so far used the same chemist; the domain rule and runtime already pass the
