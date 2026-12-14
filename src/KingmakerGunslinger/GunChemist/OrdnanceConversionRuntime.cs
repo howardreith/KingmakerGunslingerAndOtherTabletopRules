@@ -291,7 +291,7 @@ namespace KingmakerGunslinger.GunChemist
             try
             {
                 RuleAttackRoll roll = evt == null || evt.ParentRule == null ? null : evt.ParentRule.AttackRoll;
-                bool live = roll != null && GunChemistRuntime.LiveRecordOf(roll.RuleAttackWithWeapon) != null;
+                bool live = roll != null && GunChemistRuntime.LiveProvenanceOf(roll.RuleAttackWithWeapon) != null;
                 if (!OrdnanceSwarmPolicy.BypassesSwarmWeaponResistance(live)) return true;
                 GunChemistRuntime.Log("delivery.swarm-full-damage", "target=" +
                     (evt.Target == null ? "<null>" : evt.Target.CharacterName) + ";the live infused attack ignores swarm " +

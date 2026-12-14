@@ -64,6 +64,21 @@ namespace KingmakerGunslinger.GunChemist
             if (alchemistLevel < 0) throw new ArgumentOutOfRangeException("alchemistLevel");
             return gunslingerLevel + (isGunChemist ? alchemistLevel : 0);
         }
+
+        /// <summary>
+        /// The first qualifying transition: from no qualifying level to at least one. A Gunslinger's starter keeps its
+        /// first-level rule (0 to 1). When a Gun Chemist is involved, a finalized 0-to-N transition also qualifies (a
+        /// first-time higher-level respec into Gun Chemist), so it reaches the grant or the receipt reconciliation; the
+        /// per-character receipt still keeps the starter to once.
+        /// </summary>
+        internal static bool IsFirstQualifyingTransition(int priorQualifyingLevel, int currentQualifyingLevel,
+            bool gunChemistInvolved)
+        {
+            if (priorQualifyingLevel < 0) throw new ArgumentOutOfRangeException("priorQualifyingLevel");
+            if (currentQualifyingLevel < 0) throw new ArgumentOutOfRangeException("currentQualifyingLevel");
+            if (priorQualifyingLevel != 0) return false;
+            return currentQualifyingLevel == 1 || (gunChemistInvolved && currentQualifyingLevel > 1);
+        }
     }
 
     /// <summary>

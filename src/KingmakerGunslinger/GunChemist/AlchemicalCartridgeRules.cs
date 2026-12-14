@@ -32,10 +32,12 @@ namespace KingmakerGunslinger.GunChemist
         }
 
         /// <summary>Null when crafting may proceed; otherwise the player-facing reason, in a fixed order.</summary>
-        internal static string CraftRefusal(bool playerControlledPartyMember, bool inCombat, bool consciousAndAble,
-            bool alreadyCraftedThisRest, bool hasGunsmithKit, bool hasEnoughGold)
+        internal static string CraftRefusal(bool playerControlledPartyMember, bool hasGunsmithing, bool inCombat,
+            bool consciousAndAble, bool alreadyCraftedThisRest, bool hasGunsmithKit, bool hasEnoughGold)
         {
             if (!playerControlledPartyMember) return "Only a party member you control can craft.";
+            // Current ownership, read again at execution: a crafter who lost Gunsmithing after the order cannot craft.
+            if (!hasGunsmithing) return "Requires the Gunsmithing feat.";
             if (inCombat) return "Cannot craft in combat.";
             if (!consciousAndAble) return "Cannot craft now.";
             if (alreadyCraftedThisRest) return "Already crafted this rest.";

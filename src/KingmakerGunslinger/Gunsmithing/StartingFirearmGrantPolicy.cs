@@ -40,13 +40,27 @@ namespace KingmakerGunslinger.Gunsmithing
                 throw new ArgumentOutOfRangeException("priorGunslingerLevel");
             if (currentGunslingerLevel < 0)
                 throw new ArgumentOutOfRangeException("currentGunslingerLevel");
+            return Decide(moduleEnabled, playerControlled,
+                priorGunslingerLevel == 0 && currentGunslingerLevel == 1,
+                hasDurableReceipt, ownerBoundStarterCount);
+        }
+
+        /// <summary>
+        /// The same decision for a transition already classified as the first qualifying one (Gun Chemist mission
+        /// section 3: the starter shared by the Gunslinger and the Gun Chemist, including a first-time 0-to-N respec
+        /// into Gun Chemist). Receipt and owner-bound reconciliation are unchanged.
+        /// </summary>
+        internal static StartingFirearmGrantDecision Decide(
+            bool moduleEnabled, bool playerControlled, bool firstQualifyingTransition,
+            bool hasDurableReceipt, int ownerBoundStarterCount)
+        {
             if (ownerBoundStarterCount < 0)
                 throw new ArgumentOutOfRangeException("ownerBoundStarterCount");
             if (!moduleEnabled)
                 return None("module-disabled");
             if (!playerControlled)
                 return None("receiver-not-player-controlled");
-            if (priorGunslingerLevel != 0 || currentGunslingerLevel != 1)
+            if (!firstQualifyingTransition)
                 return None("not-first-gunslinger-level-transition");
             if (hasDurableReceipt)
                 return None("durable-receipt-present");

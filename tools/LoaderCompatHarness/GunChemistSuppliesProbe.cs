@@ -77,6 +77,18 @@ namespace KmgLoaderCompatHarness
             int flareBefore = inventory.Count(flare), dragonBefore = inventory.Count(dragon);
             var craft = new JObject { ["moneyStart"] = Game.Instance.Player.Money, ["flareStart"] = flareBefore };
             Record["craft"] = craft;
+            // F9: execution revalidates current Gunsmithing ownership; losing it changes nothing.
+            main.Descriptor.RemoveFact(gunsmithing);
+            craft["withoutGunsmithing"] = CompleteCraft(craftFlare, main);
+            craft["moneyWithoutGunsmithing"] = Game.Instance.Player.Money;
+            craft["flareWithoutGunsmithing"] = inventory.Count(flare) - flareBefore;
+            craft["kitWithoutGunsmithing"] = inventory.Count(kit);
+            craft["markerWithoutGunsmithing"] = main.Descriptor.HasFact(marker);
+            main.Descriptor.AddFact(gunsmithing);
+            Expect((string)craft["withoutGunsmithing"]["outcome"] == "refused" &&
+                (long)craft["moneyWithoutGunsmithing"] == 100 && (int)craft["flareWithoutGunsmithing"] == 0 &&
+                (int)craft["kitWithoutGunsmithing"] >= 1 && !(bool)craft["markerWithoutGunsmithing"],
+                "a crafter without Gunsmithing changed money, inventory or the crafting allowance");
             craft["flare"] = CompleteCraft(craftFlare, main);
             craft["moneyAfterFlare"] = Game.Instance.Player.Money;
             craft["flareAfter"] = inventory.Count(flare) - flareBefore;

@@ -219,6 +219,29 @@ namespace KingmakerGunslinger.GunChemist
         }
 
         /// <summary>
+        /// The order-time refusal (availability and the queued-order check before the command acts, so nothing is charged
+        /// and no presentation runs): the Dragon's Breath refusal, then the wielder's one live infused discharge this round.
+        /// Execution keeps its own backstop.
+        /// </summary>
+        internal static string DragonsBreathOrderRefusal(UnitDescriptor caster)
+        {
+            ExactEquippedFirearmContext firearm;
+            string refusal = DragonsBreathRefusal(caster, out firearm);
+            if (refusal != null) return refusal;
+            OrdnanceDischargeEvaluation ordnance = GunChemistRuntime.EvaluateShot(caster.Unit, firearm.Weapon);
+            return ordnance != null && ordnance.Decision == OrdnanceDischargeDecision.WithheldRoundAllowance
+                ? Name(caster.Unit) + " already fired an infused shot this round." : null;
+        }
+
+        /// <summary>The queued-order check: a Dragon's Breath order that can no longer act is cancelled before it is charged.</summary>
+        internal static string OrderInvalidReason(Kingmaker.UnitLogic.Abilities.AbilityData spell)
+        {
+            if (spell == null || spell.Caster == null || !AlchemicalCartridgeRuntime.IsDragonsBreathCone(spell.Blueprint))
+                return null;
+            return DragonsBreathOrderRefusal(spell.Caster) == null ? null : "dragons-breath-refused";
+        }
+
+        /// <summary>
         /// One committed Dragon's Breath discharge toward the aimed point: the round is expended once, one shared pair of d6
         /// is rolled, either raw 1 misfires through the existing condition and explosion pipeline (no cone); otherwise each
         /// creature in the native 15-foot cone saves once (Reflex, cartridge DC) for half of the shared cartridge packet. A
@@ -251,7 +274,7 @@ namespace KingmakerGunslinger.GunChemist
             if (roll.Misfire)
             {
                 System.Threading.Interlocked.Increment(ref _dragonsBreathMisfires);
-                Misfire(caster, firearm, after);
+                Misfire(caster, firearm, after, infusion);
                 LastResolution = "dragons-breath;faces=" + roll.FirstFace + "," + roll.SecondFace + ";misfire;targets=" + targets.Length;
                 NativeCombatLog.Publish("gun-chemist", "dragons-breath-log.failed", PlayerCombatLogLine.Compose(
                     "{0}'s Dragon's Breath misfires (rolled " + roll.FirstFace + " and " + roll.SecondFace + ").", Name(caster)),
@@ -291,7 +314,8 @@ namespace KingmakerGunslinger.GunChemist
         }
 
         /// <summary>The die misfire uses the existing condition and explosion pipeline exactly once.</summary>
-        private static void Misfire(UnitEntityData caster, ExactEquippedFirearmContext firearm, FirearmState expected)
+        private static void Misfire(UnitEntityData caster, ExactEquippedFirearmContext firearm, FirearmState expected,
+            OrdnanceInfusionRecord infusion)
         {
             FirearmMisfireConditionDecision condition = Conditions.Evaluate(firearm.Definition,
                 Misfires.Evaluate(1, 1, false), expected, firearm.EffectiveCondition);
@@ -308,6 +332,8 @@ namespace KingmakerGunslinger.GunChemist
                 // The explosion pipeline correlates by attack roll; the cone has none, so one unfired roll and its weapon
                 // attack name the exact wielder and item for this single misfire.
                 var source = new RuleAttackWithWeapon(caster, caster, firearm.Weapon, 0);
+                // The committed infusion goes with the misfire's consequences (a transferred non-chemist contribution).
+                GunChemistRuntime.MarkLiveProvenance(source, infusion);
                 var correlation = new RuleAttackRoll(caster, caster, firearm.Weapon, 0) { RuleAttackWithWeapon = source };
                 FirearmExplosionRuntime.Apply(correlation, firearm.Weapon, caster,
                     firearm.Firearm.Repository.RepositoryIdentity, firearm.Definition.MisfireBurstRadiusFeet,

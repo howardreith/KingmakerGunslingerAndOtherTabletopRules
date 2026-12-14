@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Kingmaker.Items;
 using Kingmaker.UnitLogic;
 using Kingmaker.UnitLogic.Abilities;
 using Kingmaker.UnitLogic.Abilities.Components.Base;
@@ -12,31 +13,51 @@ using KingmakerGunslinger.Recovery;
 namespace KingmakerGunslinger.GunChemist
 {
     /// <summary>
-    /// Gunsmith — Clear Misfire. The target is resolved again on execution with the same exact-item rule as Quick Clear
-    /// (the chosen pistol with two pistols, otherwise the item whose actual state is Broken). One ordnance use is spent and
-    /// the actual Broken state is repaired to Normal with its loaded rounds and identity preserved; the infusion layer is a
-    /// separate enchantment and is untouched. Any failed mutation restores the state and the use.
+    /// Gunsmith — Clear Misfire. The order binds the exact item chosen when it is given, through the established
+    /// command binding (<see cref="DualPistolActionBinding"/>: the chosen Broken pistol with two pistols, the sole pistol, or
+    /// the single firearm recorded at the order). Availability and execution use that bound item; an order whose item is
+    /// no longer held is cancelled before it acts, so nothing is spent. One ordnance use is spent and the actual Broken
+    /// state is repaired to Normal with its loaded rounds and identity preserved; the infusion layer is a separate
+    /// enchantment and is untouched. Any failed mutation restores the state and the use.
     /// </summary>
     internal static class ClearMisfireRuntime
     {
         private static long _cleared;
         internal static long Cleared { get { return System.Threading.Interlocked.Read(ref _cleared); } }
 
-        internal static ClearMisfireStatus Evaluate(UnitDescriptor caster, out ExactEquippedFirearmContext firearm)
+        /// <summary>Evaluates for an order (its bound or recorded item) or, without one, for the current action target.</summary>
+        internal static ClearMisfireStatus Evaluate(AbilityData order, UnitDescriptor caster,
+            out ExactEquippedFirearmContext firearm)
         {
             firearm = null;
             string reason;
-            bool resolved = caster != null && ExactEquippedFirearmResolver.TryResolveActionTarget(caster,
-                candidate => candidate.Firearm.Repository.State.Condition == FirearmCondition.Broken, out firearm, out reason);
+            ItemEntityWeapon chosen = order == null ? null :
+                DualPistolActionBinding.BoundTo(order) ?? DualPistolActionBinding.OrderedFirearm(order);
+            bool resolved;
+            if (chosen != null)
+                resolved = caster != null && ExactEquippedFirearmResolver.TryResolveItem(caster, chosen, out firearm, out reason);
+            else
+                resolved = caster != null && ExactEquippedFirearmResolver.TryResolveActionTarget(caster,
+                    candidate => candidate.Firearm.Repository.State.Condition == FirearmCondition.Broken, out firearm, out reason);
             return ClearMisfirePolicy.Decide(GunChemistRuntime.IsGunChemist(caster), resolved,
                 resolved ? firearm.Firearm.Repository.State.Condition : FirearmCondition.Normal,
                 GunChemistRuntime.UsesRemaining(caster));
         }
 
+        internal static ClearMisfireStatus Evaluate(UnitDescriptor caster, out ExactEquippedFirearmContext firearm)
+        {
+            return Evaluate(null, caster, out firearm);
+        }
+
         internal static ClearMisfireStatus Execute(UnitDescriptor caster)
         {
+            return Execute(null, caster);
+        }
+
+        internal static ClearMisfireStatus Execute(AbilityData order, UnitDescriptor caster)
+        {
             ExactEquippedFirearmContext firearm;
-            ClearMisfireStatus status = Evaluate(caster, out firearm);
+            ClearMisfireStatus status = Evaluate(order, caster, out firearm);
             if (status != ClearMisfireStatus.Allowed) return status;
             var store = new FirearmItemRepairStateStore(FirearmRuntimeState.Service, firearm.Weapon);
             FirearmState before = store.Read();
@@ -77,7 +98,7 @@ namespace KingmakerGunslinger.GunChemist
         {
             ExactEquippedFirearmContext ignored;
             _status = ability == null || ability.Caster == null ? ClearMisfireStatus.NoFirearm :
-                ClearMisfireRuntime.Evaluate(ability.Caster, out ignored);
+                ClearMisfireRuntime.Evaluate(ability, ability.Caster, out ignored);
             return _status == ClearMisfireStatus.Allowed;
         }
 
@@ -87,7 +108,7 @@ namespace KingmakerGunslinger.GunChemist
         {
             if (context != null && context.Caster != null)
             {
-                try { ClearMisfireRuntime.Execute(context.Caster.Descriptor); }
+                try { ClearMisfireRuntime.Execute(context.Ability, context.Caster.Descriptor); }
                 catch (Exception exception)
                 {
                     ModContext mod;

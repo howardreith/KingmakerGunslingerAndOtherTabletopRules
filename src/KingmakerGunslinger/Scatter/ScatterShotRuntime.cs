@@ -170,6 +170,9 @@ namespace KingmakerGunslinger.Scatter
                 var attack = new RuleAttackWithWeapon(caster,
                     (UnitEntityData)target.Unit, firearm.Weapon,
                     ScatterAttackVolleyDecision.AttackPenalty);
+                // Gun Chemist: each base attack carries the discharge's committed infusion as provenance (the swarm rule
+                // and an explosion read it); it never receives a direct ordnance packet.
+                GunChemist.GunChemistRuntime.MarkLiveProvenance(attack, infusion);
                 ScatterVolleyRuntime.Register(attack, target.Unit,
                     target.StableIdentity, threshold,
                     forcedNaturalRolls == null ? (int?)null :
