@@ -725,6 +725,7 @@ namespace KingmakerGunslinger.GunChemist
             RuleAttackRoll roll)
         {
             if (_set == null || wielder == null || weapon == null) return null;
+            DropRespeccedCreatorLayer(weapon);
             bool used = UsedAllowance(wielder);
             if (used)
             {

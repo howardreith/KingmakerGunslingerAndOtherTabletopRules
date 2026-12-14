@@ -66,19 +66,36 @@ namespace KmgLoaderCompatHarness
             return chemist;
         }
 
+        /// <summary>A disposable hostile, spawned (the engine creates it on a later tick: SpawnUnit only queues it).</summary>
         private UnitEntityData Killable(UnitEntityData enemyOf, Vector3 at)
         {
             UnitEntityData unit = SpawnHostile(enemyOf, at);
             unit.IsBrainActive = false;
+            return unit;
+        }
+
+        /// <summary>After the engine created it: it cannot move, its immortality is released and it has 1 hp left.</summary>
+        private static JObject ArmKillable(UnitEntityData unit)
+        {
             unit.Descriptor.State.AddCondition(UnitCondition.CantMove);
             unit.Descriptor.State.Immortality.Release();
             unit.Descriptor.Damage = Math.Max(0, unit.Descriptor.Stats.HitPoints.ModifiedValue - 1);
-            return unit;
+            return new JObject
+            {
+                ["inGame"] = unit.IsInGame, ["hpLeft"] = unit.HPLeft, ["immortal"] = unit.Descriptor.State.Immortality.Count,
+                ["enemy"] = unit.IsEnemy(Game.Instance.Player.MainCharacter.Value)
+            };
         }
 
         private static string UnitName(UnitEntityData unit)
         {
             return unit == null ? null : unit.UniqueId;
+        }
+
+        private static string RollTarget(JObject row, int index)
+        {
+            var targets = row["rollTargets"] as JArray;
+            return targets == null || targets.Count <= index ? null : (string)targets[index];
         }
 
         /// <summary>One native full attack command run to its end; <paramref name="onFrame"/> may act on every frame.</summary>
@@ -179,16 +196,18 @@ namespace KmgLoaderCompatHarness
 
                 // F18-1: an ordinary first round kills A; the same command retargets to the dummy and reloads inline.
                 UnitEntityData a = Killable(chemist, ahead + new Vector3(-1.2f, 0f, -0.6f));
+                yield return GameSeconds(0.5);
+                JObject armed = ArmKillable(a);
                 PrepareLoad(chemist, pistol, resource, nextReload, false);
                 FullAttackArm(chemist).IsOn = true;
-                var row = new JObject { ["killable"] = UnitName(a), ["replacement"] = UnitName(dummy) };
+                var row = new JObject { ["killable"] = UnitName(a), ["replacement"] = UnitName(dummy), ["killableState"] = armed };
                 rows["retargetOrdinaryFirst"] = row;
                 foreach (object wait in BoundaryAttack(chemist, new UnitAttack(a) { ForceFullAttack = true }, row, ammunition, held))
                     yield return wait;
                 row["killableDead"] = a.Descriptor.State.IsDead;
                 row["killableUnconscious"] = a.Descriptor.State.IsUnconscious;
                 Expect((string)row["targetAfter"] == UnitName(dummy) && (int)row["attackRolls"] == 2 &&
-                    (string)row["rollTargets"][0] == UnitName(a) && (string)row["rollTargets"][1] == UnitName(dummy),
+                    RollTarget(row, 0) == UnitName(a) && RollTarget(row, 1) == UnitName(dummy),
                     "retarget (ordinary first): the same command did not kill A and continue against the dummy");
                 Expect((long)row["sequenceBoundaries"] == 1 && (long)row["fullAttackInfusions"] == 0 && (int)row["usesSpent"] == 0 &&
                     (long)row["liveDischarges"] == 0 && (long)row["chainsOpened"] == 0 && !(bool)row["armAfter"],
@@ -197,14 +216,16 @@ namespace KmgLoaderCompatHarness
 
                 // F18-2: an infused first shot kills A (the chain opens on A); the reload for the new target is not infused.
                 a = Killable(chemist, ahead + new Vector3(-1.2f, 0f, -0.6f));
+                yield return GameSeconds(0.5);
+                armed = ArmKillable(a);
                 PrepareLoad(chemist, pistol, resource, nextReload, true);
                 FullAttackArm(chemist).IsOn = true;
-                row = new JObject { ["killable"] = UnitName(a), ["replacement"] = UnitName(dummy) };
+                row = new JObject { ["killable"] = UnitName(a), ["replacement"] = UnitName(dummy), ["killableState"] = armed };
                 rows["retargetInfusedFirst"] = row;
                 foreach (object wait in BoundaryAttack(chemist, new UnitAttack(a) { ForceFullAttack = true }, row, ammunition, held))
                     yield return wait;
                 Expect((string)row["targetAfter"] == UnitName(dummy) && (int)row["attackRolls"] == 2 &&
-                    (string)row["rollTargets"][1] == UnitName(dummy),
+                    RollTarget(row, 1) == UnitName(dummy),
                     "retarget (infused first): the same command did not continue against the dummy");
                 Expect((long)row["liveDischarges"] == 1 && (long)row["chainsOpened"] == 1 && (long)row["sequenceBoundaries"] == 1 &&
                     (long)row["fullAttackInfusions"] == 0 && (int)row["usesSpent"] == 0 && !(bool)row["armAfter"],
@@ -215,14 +236,16 @@ namespace KmgLoaderCompatHarness
                 Vector3 dummyAt = dummy.Position;
                 dummy.Position = chemist.Position + chemist.OrientationDirection * -40f;
                 a = Killable(chemist, ahead);
+                yield return GameSeconds(0.5);
+                armed = ArmKillable(a);
                 PrepareLoad(chemist, pistol, resource, nextReload, false);
                 FullAttackArm(chemist).IsOn = true;
-                row = new JObject { ["killable"] = UnitName(a) };
+                row = new JObject { ["killable"] = UnitName(a), ["killableState"] = armed };
                 rows["lossNoReplacement"] = row;
                 foreach (object wait in BoundaryAttack(chemist, new UnitAttack(a) { ForceFullAttack = true }, row, ammunition, held))
                     yield return wait;
                 dummy.Position = dummyAt;
-                Expect((string)row["rollTargets"][0] == UnitName(a) && (long)row["fullAttackInfusions"] == 0 &&
+                Expect(RollTarget(row, 0) == UnitName(a) && (long)row["fullAttackInfusions"] == 0 &&
                     (int)row["usesSpent"] == 0 && !(bool)row["armAfter"],
                     "target loss: a reload was infused or paid after the only target died, or the arm stayed on");
                 yield return GameSeconds(6.5);

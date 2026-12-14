@@ -109,7 +109,10 @@ namespace KmgLoaderCompatHarness
                 foreach (object wait in FullAttack(chemist, target, pistol, rows, "afterPriorShot")) yield return wait;
                 JObject prior = (JObject)rows["afterPriorShot"];
                 Expect((long)rows["priorShot"]["liveDischargesDelta"] == 1, "prior shot: the infused single shot was not live");
-                Expect((long)prior["liveDischarges"] == 0 && (long)prior["chainsOpened"] == 0 && (long)prior["withheld"] >= 1 &&
+                // Review F17 moved the withholding of a restricted item's shot to the attack list (before any roll); the
+                // discharge backstop remains for any route that still reaches the attack roll.
+                Expect((long)prior["liveDischarges"] == 0 && (long)prior["chainsOpened"] == 0 &&
+                    ((long)prior["withheld"] >= 1 || ((long)prior["listRefused"] >= 1 && (int)prior["attackRolls"] == 0)) &&
                     (string)prior["itemAfter"]["layerStatus"] == "Present",
                     "after a prior infused shot: a live discharge or a chain happened in the same round, or the layer was lost");
                 yield return GameSeconds(6.5);
@@ -192,6 +195,7 @@ namespace KmgLoaderCompatHarness
             long chainShots = Counter(GunChemistRuntimeType, "ChainShots");
             long infusions = Counter(GunChemistRuntimeType, "FullAttackInfusions");
             long arms = Counter(GunChemistRuntimeType, "FullAttackArms");
+            long listRefused = Counter("KingmakerGunslinger.Firing.FirearmShotWithholding", "RefusedCommands");
             int uses = Uses(shooter);
             int shots = observer.Shots.Count;
             QueueNatural(19);
@@ -236,6 +240,7 @@ namespace KmgLoaderCompatHarness
             row["chainShots"] = Counter(GunChemistRuntimeType, "ChainShots") - chainShots;
             row["fullAttackInfusions"] = Counter(GunChemistRuntimeType, "FullAttackInfusions") - infusions;
             row["fullAttackArms"] = Counter(GunChemistRuntimeType, "FullAttackArms") - arms;
+            row["listRefused"] = Counter("KingmakerGunslinger.Firing.FirearmShotWithholding", "RefusedCommands") - listRefused;
             row["usesSpent"] = uses - Uses(shooter);
             ActivatableAbility arm = FullAttackArm(shooter);
             row["armAfter"] = arm != null && arm.IsOn;
