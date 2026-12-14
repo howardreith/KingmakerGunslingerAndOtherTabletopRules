@@ -1,6 +1,6 @@
 {
   "name": "gun-chemist-dragons-breath-turn-based",
-  "description": "Gun Chemist review F7: real turn-based combat. With the round's live discharge used, a real Dragon's Breath order is cancelled before it acts (standard action, load and infusion kept, no cone, no backstop); next turn the same order fires once for the standard action and the creatures' damage taken matches the resolution.",
+  "description": "Gun Chemist review F7/F12: real turn-based combat. With the round's live discharge used, a real Dragon's Breath order is cancelled before it acts (standard action, load and infusion kept). Then three genuine firing turns with seeded dice: two controlled misfires (committed, Broken, no cone damage) and a successful infused cone on the third whose damage taken matches the resolution.",
   "ownerMods": [],
   "fixtureSaves": [
     "KMCS_AFTER_NORMAL_012_MODONLY.zks"
@@ -15,7 +15,8 @@
         "present": [
           "[blueprints][initialize.complete]",
           "[gun-chemist][ready]",
-          "[gun-chemist][dragons-breath.resolved]"
+          "[gun-chemist][dragons-breath.resolved]",
+          "[gun-chemist][dragons-breath.misfire]"
         ],
         "absent": [
           "[initialize.root-cause]",

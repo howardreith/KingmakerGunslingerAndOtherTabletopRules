@@ -16,7 +16,8 @@ Session `gun-chemist-cartridge-resolution` (probe `tools/LoaderCompatHarness/Gun
 | Session | Candidate | Package SHA-256 | Verdict | Notes |
 |---|---|---|---|---|
 | 20261214T025729Z | e3-c3 `3db821ffe` | `c258103b…` | FAIL (observer) | The refusal held. The earlier load's infusion then legitimately expired across turns, so the fired cone carried none. The cancellation came through native availability, not the logged queued-order hook. |
-| 20261214T031315Z | e3-c4 `170378aa7` | `ab016e9a359749193a38d3cdcb531fb6f883318d011813fe5813522d5f5b6d05` | **PASS** | Below. The DLL is `d010848c…`. |
+| 20261214T031315Z | e3-c4 `170378aa7` | `ab016e9a359749193a38d3cdcb531fb6f883318d011813fe5813522d5f5b6d05` | **PASS** (first-attempt success path only) | Below; the first firing attempt succeeded, so this run does not prove misfire recovery. The DLL is `d010848c…`. |
+| 20261214T145452Z | e3-c6 `85ea1d2d5` (review F12 observer) | `319aa7e3bdd2e367b05b232b8f041f5e5b932140be2e48ec24eb84b033e90e91` | **PASS** | Misfire recovery: two seeded misfires, then a seeded success (below). The DLL is `9da7326d…`. |
 
 Observations (e3-c4), real turn-based combat, a level-8 Gun Chemist (Intelligence 14):
 
@@ -55,3 +56,16 @@ The witness is a real level-8 Gun Chemist (native level-up with the archetype), 
 
 Not covered natively here: an infused cone's minimum ordnance, a Broken-to-Wrecked explosion from a die misfire, the
 upper Savant breakpoints and the cap (covered by domain tests), immunity cases, and an empty cone.
+
+Observations (e3-c6, review F12), real turn-based combat. The fixture refilled the pool to 10 after levelling. Each
+fresh reload attached an infusion: uses went 9, then 8, then 7 before each load, and every load was Present.
+
+| Turn | Planned faces | Classification | Observed |
+|---|---|---|---|
+| Round 2 | none | refused | Allowance used; the order was interrupted and did not act. The standard action, the load and the infusion were kept. |
+| Round 3 | 1 + 4 | misfire | Committed discharge counted (+1) and the misfire counted (+1). The order acted and the standard action was spent. Load 0, infusion consumed, Blunderbuss **Broken**, no cone damage. |
+| Round 4 | 3 + 1 | misfire | The same outcomes after the fixture restored the Blunderbuss to Normal and loaded it fresh. |
+| Round 5 | 6 + 4 | success | Infused cone, packet 12 at DC 18, plus 6 ordnance each. The two dummies' damage taken (18 + 18) equals the resolution's applied 36. |
+
+The dice were seeded by a harness-only prefix as Dragon's Breath execution began; the product's counters and rules
+are unchanged.
