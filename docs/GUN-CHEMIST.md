@@ -230,6 +230,7 @@ class grit alone.
 | E2 native | supplies: crafting economy and refusals, sale refusal, vendor/loot census, cartridge reloads and selectors, fresh-process persistence | session 20261214T001916Z, pkg `8ec32d6d…` | **PASS** after three fixed runs; see [evidence](evidence/gun-chemist/E2-SUPPLIES.md) |
 | E3 native | level-8 Savant DC 18; Flare halving, blind/dazzle and burst; Flare cone refused; Dragon's Breath shot refused; shared 2d6 3+5 = 10 at DC 18; 1+5 misfire to Broken | session 20261214T002754Z, pkg `c4e667f6…` | **PASS** after one fixed run; see [evidence](evidence/gun-chemist/E3-RESOLUTION.md) |
 | E4 native | progression entries; Clear Misfire refuse/clear keeping round and layer; Exploding Bullet 16 direct + 8 per adjacent at DC 18; second live shot refused | session 20261214T003528Z, pkg `c4722189…` | **PASS**; see [evidence](evidence/gun-chemist/E4-CLASS-FEATURES.md) |
+| E4 complete suite | every registered domain test (the E4 PR first ran a focused gate only) | test exe, unfiltered | 3401/3401 PASS after one fix: the model-D baseline pin on `GunslingerStartingFirearmGrantTransaction.cs` failed because the shared starter edits that file; the pin was refreshed with an attributed note, **pending owner acceptance** |
 
 ## Deferred and open
 

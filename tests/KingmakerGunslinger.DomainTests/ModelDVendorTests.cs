@@ -248,7 +248,10 @@ namespace KingmakerGunslinger.DomainTests
         {
             AssertHash(Source("Blueprints/SkeletalSalesmanBlueprints.cs"), "6af87ceb9f6b3b7300311a66d177b1aec69157ac291910d2545a2d2102169cdd", "Blueprints/SkeletalSalesmanBlueprints.cs");
             WeaponFindabilityTests.EveryActiveTargetIsExcludedFromOwnCleanup();
-            AssertHash(Source("Gunsmithing/GunslingerStartingFirearmGrantTransaction.cs"), "791a0b2d0862a05a8e26e753992aa18de07fc2ab8f2a2010e722cb38d04b7f90", "Gunsmithing/GunslingerStartingFirearmGrantTransaction.cs");
+            // Pin refresh pending owner acceptance (Gun Chemist E4, PR #284): mission section 3 shares the starter
+            // between the Gunslinger and the Gun Chemist, so the level-up transition counts the first qualifying level
+            // (QualifyingLevel). Native class starting items, the receipt and every other path are unchanged.
+            AssertHash(Source("Gunsmithing/GunslingerStartingFirearmGrantTransaction.cs"), "bf5aef6d4dc34e8fae71fab10821e45caef78bd9b99788fd73ca297f701e8864", "Gunsmithing/GunslingerStartingFirearmGrantTransaction.cs");
         }
         internal static void ItemIdentityEconomicsEnchantmentsAndCraftingUnchanged()
         {
