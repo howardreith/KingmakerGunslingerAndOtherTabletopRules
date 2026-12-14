@@ -55,5 +55,24 @@ namespace KingmakerGunslinger.DomainTests
             Assertions.Equal(InfusionMode.None, InfusionModePolicy.OtherModeToSwitchOff(false, false),
                 "any other toggle (a discovery modifier) switches neither mode off");
         }
+
+        /// <summary>Review F18: the automatic infusion belongs to the original target; the first boundary ends it.</summary>
+        internal static void SequenceBoundaryEndsAtTheOriginalTarget()
+        {
+            Assertions.Equal(SequenceBoundary.None, FastOrdnanceRules.BoundaryOf(false, true, false, false, true),
+                "the original target, alive and in reach");
+            Assertions.Equal(SequenceBoundary.TargetReplaced, FastOrdnanceRules.BoundaryOf(true, true, false, false, true),
+                "native retargeting to another creature");
+            Assertions.Equal(SequenceBoundary.TargetDead, FastOrdnanceRules.BoundaryOf(false, true, true, false, true),
+                "the original target died (before the native command retargets)");
+            Assertions.Equal(SequenceBoundary.TargetGone, FastOrdnanceRules.BoundaryOf(false, false, false, false, false),
+                "the original target left the game");
+            Assertions.Equal(SequenceBoundary.TargetUnconscious, FastOrdnanceRules.BoundaryOf(false, true, false, true, true),
+                "the original target fell unconscious during the command");
+            Assertions.Equal(SequenceBoundary.TargetOutOfReach, FastOrdnanceRules.BoundaryOf(false, true, false, false, false),
+                "the original target left reach");
+            Assertions.Equal(SequenceBoundary.TargetReplaced, FastOrdnanceRules.BoundaryOf(true, true, true, false, true),
+                "a replaced target is reported as replaced");
+        }
     }
 }

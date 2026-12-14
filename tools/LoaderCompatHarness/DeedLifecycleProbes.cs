@@ -366,6 +366,8 @@ namespace KmgLoaderCompatHarness
                     case "gunChemistClassFeatures": routine = GunChemistClassFeatures(); break;
                     case "gunChemistConversions": routine = GunChemistConversions(); break;
                     case "gunChemistFastOrdnance": routine = GunChemistFastOrdnance(); break;
+                    case "gunChemistFastOrdnanceBoundaries": routine = GunChemistFastOrdnanceBoundaries(); break;
+                    case "gunChemistFastOrdnanceTurnBased": routine = GunChemistFastOrdnanceTurnBased(); break;
                     case "gunChemistReviewStarter": routine = GunChemistReviewStarter(); break;
                     case "gunChemistReviewOrders": routine = GunChemistReviewOrders(); break;
                     case "gunChemistItemRestriction": routine = GunChemistItemRestriction(); break;

@@ -140,8 +140,19 @@ namespace KingmakerGunslinger.GunChemist
                     ";a leftover infusion layer on an empty firearm was dropped before loading");
             bool nextReload = IntentArmed(caster);
             Kingmaker.UnitLogic.Commands.UnitAttack fullAttack = ReloadingFullAttack(caster);
-            object owned = null;
+            ArmedIntent owned = null;
             bool ownsIntent = fullAttack != null && ArmedFor.TryGetValue(fullAttack, out owned);
+            if (ownsIntent)
+            {
+                // Review F18: the intent belongs to the original target. A dead, lost or replaced target (or one out of
+                // reach) ends it here, before this reload is paid; the reload itself stays ordinary.
+                SequenceBoundary boundary = BoundaryOf(fullAttack, owned);
+                if (boundary != SequenceBoundary.None)
+                {
+                    EndAtBoundary(fullAttack, owned, boundary);
+                    ownsIntent = false;
+                }
+            }
             bool viaFullAttack = InfuseFullAttackPolicy.UsesFullAttackIntent(nextReload,
                 InfuseFullAttackPolicy.InfusesReload(InfuseFullAttackArmed(caster) && ownsIntent, HasFastOrdnance(caster),
                     fullAttack != null, fullAttack != null));
@@ -551,9 +562,52 @@ namespace KingmakerGunslinger.GunChemist
 
         private static readonly ConditionalWeakTable<Kingmaker.UnitLogic.Commands.UnitAttack, FullAttackChain> Chains =
             new ConditionalWeakTable<Kingmaker.UnitLogic.Commands.UnitAttack, FullAttackChain>();
-        /// <summary>The full attack that began while Infuse Full Attack was on owns that intent until it ends (review F15).</summary>
-        private static readonly ConditionalWeakTable<Kingmaker.UnitLogic.Commands.UnitAttack, object> ArmedFor =
-            new ConditionalWeakTable<Kingmaker.UnitLogic.Commands.UnitAttack, object>();
+        /// <summary>The intent a started full attack owns: its original target (review F18).</summary>
+        private sealed class ArmedIntent
+        {
+            internal UnitEntityData Target;
+            internal bool TargetUnconsciousAtStart;
+        }
+
+        /// <summary>The full attack that began while Infuse Full Attack was on owns that intent until it ends (review F15)
+        /// or its original target's sequence ends (review F18).</summary>
+        private static readonly ConditionalWeakTable<Kingmaker.UnitLogic.Commands.UnitAttack, ArmedIntent> ArmedFor =
+            new ConditionalWeakTable<Kingmaker.UnitLogic.Commands.UnitAttack, ArmedIntent>();
+        private static long _sequenceBoundaries;
+        private static string _lastBoundary;
+        internal static long SequenceBoundaries { get { return System.Threading.Interlocked.Read(ref _sequenceBoundaries); } }
+        internal static string LastBoundary { get { return _lastBoundary; } }
+
+        private static SequenceBoundary BoundaryOf(Kingmaker.UnitLogic.Commands.UnitAttack command, ArmedIntent intent)
+        {
+            UnitEntityData original = intent.Target;
+            bool present = original != null && !original.Destroyed && original.IsInGame && original.Descriptor != null;
+            Kingmaker.UnitLogic.UnitState state = present ? original.Descriptor.State : null;
+            return FastOrdnanceRules.BoundaryOf(!ReferenceEquals(command.Target, original), present,
+                state != null && state.IsDead, state != null && state.IsUnconscious && !intent.TargetUnconsciousAtStart,
+                !present || command.IsUnitEnoughClose);
+        }
+
+        /// <summary>Review F18: the original target's sequence ended; the intent and the chain end with it, before any further
+        /// reload is paid. Loads already committed stay on their items.</summary>
+        private static void EndAtBoundary(Kingmaker.UnitLogic.Commands.UnitAttack command, ArmedIntent intent,
+            SequenceBoundary boundary)
+        {
+            lock (Gate)
+            {
+                ArmedFor.Remove(command);
+                Chains.Remove(command);
+            }
+            System.Threading.Interlocked.Increment(ref _sequenceBoundaries);
+            _lastBoundary = boundary + ";original=" + Name(intent.Target) + ";current=" + Name(command.Target);
+            UnitEntityData executor = command.Executor;
+            ActivatableAbility toggle = executor == null ? null : FullAttackToggle(executor.Descriptor);
+            if (toggle != null && toggle.IsOn) toggle.IsOn = false;
+            if (executor != null)
+                Warn(executor.CharacterName + "'s full attack moved on from its target; Infuse Full Attack switched off.");
+            Log("fast-ordnance.sequence-boundary", "unit=" + Name(executor) + ";boundary=" + _lastBoundary +
+                ";Infuse Full Attack switched off before the reload");
+        }
         private static long _chainsOpened, _chainShots, _fullAttackInfusions;
         internal static long ChainsOpened { get { return System.Threading.Interlocked.Read(ref _chainsOpened); } }
         internal static long ChainShots { get { return System.Threading.Interlocked.Read(ref _chainShots); } }
@@ -664,12 +718,14 @@ namespace KingmakerGunslinger.GunChemist
             {
                 ActivatableAbility toggle = FullAttackToggle(plan.Caster);
                 if (toggle != null && toggle.IsOn) toggle.IsOn = false;
+                System.Threading.Interlocked.Increment(ref _fullAttackExhaustions);
                 Warn(plan.Caster.CharacterName + " has no alchemical ordnance left; Infuse Full Attack switched off.");
                 Log("fast-ordnance.full-attack-exhausted", "unit=" + plan.Caster.CharacterName);
             }
         }
 
-        private static long _fullAttackArms;
+        private static long _fullAttackArms, _fullAttackExhaustions;
+        internal static long FullAttackExhaustions { get { return System.Threading.Interlocked.Read(ref _fullAttackExhaustions); } }
         internal static long FullAttackArms { get { return System.Threading.Interlocked.Read(ref _fullAttackArms); } }
 
         /// <summary>
@@ -678,15 +734,21 @@ namespace KingmakerGunslinger.GunChemist
         /// </summary>
         internal static void OnFullAttackInitialized(Kingmaker.UnitLogic.Commands.UnitAttack command)
         {
-            if (command == null || !command.IsFullAttack || command.Executor == null) return;
+            // The native command plans its attacks at Init (also for a queued or previewed command) and again in OnStart.
+            // Only the started command claims the intent, once (a command removed before it starts claims nothing).
+            if (command == null || !command.IsStarted || !command.IsFullAttack || command.Executor == null) return;
             UnitDescriptor caster = command.Executor.Descriptor;
             if (!InfuseFullAttackArmed(caster) || !HasFastOrdnance(caster)) return;
-            // The native command plans its attacks twice (Init, then OnStart); the binding is per command, counted once.
+            UnitEntityData target = command.Target;
             lock (Gate)
             {
-                object existing;
+                ArmedIntent existing;
                 if (ArmedFor.TryGetValue(command, out existing)) return;
-                ArmedFor.Add(command, new object());
+                ArmedFor.Add(command, new ArmedIntent
+                {
+                    Target = target,
+                    TargetUnconsciousAtStart = target != null && target.Descriptor != null && target.Descriptor.State.IsUnconscious
+                });
             }
             System.Threading.Interlocked.Increment(ref _fullAttackArms);
             Log("fast-ordnance.full-attack-armed", "unit=" + Name(command.Executor) + ";planned=" + command.AllAttacks.Count);
@@ -701,7 +763,7 @@ namespace KingmakerGunslinger.GunChemist
             lock (Gate)
             {
                 Chains.Remove(command);
-                object ignored;
+                ArmedIntent ignored;
                 served = ArmedFor.TryGetValue(command, out ignored);
                 ArmedFor.Remove(command);
             }

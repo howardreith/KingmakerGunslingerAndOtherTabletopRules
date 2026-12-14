@@ -1,0 +1,547 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Kingmaker;
+using Kingmaker.Blueprints;
+using Kingmaker.Blueprints.Classes;
+using Kingmaker.EntitySystem.Entities;
+using Kingmaker.Items;
+using Kingmaker.UI.SettingsUI;
+using Kingmaker.UnitLogic;
+using Kingmaker.UnitLogic.Abilities;
+using Kingmaker.UnitLogic.Abilities.Blueprints;
+using Kingmaker.UnitLogic.ActivatableAbilities;
+using Kingmaker.UnitLogic.Commands;
+using Kingmaker.UnitLogic.Commands.Base;
+using Newtonsoft.Json.Linq;
+using TurnBased.Controllers;
+using UnityEngine;
+
+namespace KmgLoaderCompatHarness
+{
+    /// <summary>
+    /// Gun Chemist effort 6, the remaining Fast Ordnance boundaries (review F18 and the E6 lifecycle), real native full
+    /// attacks. The fixture is the effort-6 one: a level-8 Gun Chemist (two iterative attacks) with Fast Ordnance, Rapid
+    /// Reload (pistol) and paper cartridges, every attack a forced natural 19. RTwP step: retarget after a kill with an
+    /// ordinary first round and with an infused first shot; target loss with no replacement; interruption after a committed
+    /// full-attack reload; uses running out during the sequence; a queued full attack removed before it starts; an order
+    /// denied before execution and one cancelled before it starts; a native prediction (temporary command set) with the
+    /// intent armed; one command replaced by another; and a genuine two-pistol full attack with mixed loads. TB step: an
+    /// armed full attack inside a real turn, then the next real turn (allowance reset), a prediction inside it, and a turn
+    /// ended during an armed full attack.
+    /// </summary>
+    internal sealed partial class DeedLifecycleProbe
+    {
+        private const string BoundariesFixture =
+            "level-8 Gun Chemist (Int 18, Dex 18, attack bonus +100) with Fast Ordnance and Rapid Reload (pistol), paper " +
+            "cartridges, reload auto-use; a disposable hostile dummy 5 m ahead (cannot move, immortal, +5000 hp) and, per case, " +
+            "a killable disposable hostile (immortality released, 1 hp left); every attack roll a forced natural 19";
+
+        private UnitEntityData BoundaryChemist(out ItemEntityWeapon pistol, out BlueprintAbilityResource resource,
+            out ActivatableAbility nextReload, bool companion)
+        {
+            var alchemist = ResourcesLibrary.TryGetBlueprint<BlueprintCharacterClass>(AlchemistClassGuid);
+            var archetype = ResourcesLibrary.TryGetBlueprint<BlueprintArchetype>(GunChemistArchetypeGuid);
+            object set = ProductStatic(GunChemistRuntimeType, "Blueprints");
+            if (set == null) throw new InvalidOperationException("the Gun Chemist did not start");
+            resource = (BlueprintAbilityResource)Member(set, "Resource");
+            UnitEntityData chemist = companion ? StarterCompanion(Near(3f, 0f)) : PersistentWitness(Near(3f, 0f));
+            chemist.Descriptor.Stats.Intelligence.BaseValue = 18;
+            chemist.Descriptor.Stats.Dexterity.BaseValue = 18;
+            Level(chemist, alchemist, archetype, 8);
+            chemist.Descriptor.AddFact((BlueprintFeature)Member(set, "FastOrdnance"));
+            var rapid = ResourcesLibrary.TryGetBlueprint<BlueprintFeature>(RapidReloadPistolFeat);
+            if (rapid != null && !chemist.Descriptor.HasFact(rapid)) chemist.Descriptor.Progression.Features.AddFeature(rapid);
+            chemist.IsBrainActive = false;
+            chemist.Stats.AdditionalAttackBonus.BaseValue = 100;
+            if (!observer.Units.Contains(chemist)) observer.Units.Add(chemist);
+            observer.Shooters.Add(chemist);
+            PaperMode(chemist, true);
+            var reloadAbility = chemist.Descriptor.Abilities.GetAbility((BlueprintAbility)ProductStatic(Bootstrap, "ReloadTestMusketAbility"));
+            chemist.AutoUseAbility = reloadAbility == null ? null : new AbilityData(reloadAbility);
+            pistol = new ItemEntityWeapon(Firearm("Pistol"));
+            chemist.Body.HandsEquipmentSets[0].PrimaryHand.InsertItem(pistol);
+            chemist.Body.CurrentHandEquipmentSetIndex = 0;
+            nextReload = Toggle(chemist);
+            return chemist;
+        }
+
+        private UnitEntityData Killable(UnitEntityData enemyOf, Vector3 at)
+        {
+            UnitEntityData unit = SpawnHostile(enemyOf, at);
+            unit.IsBrainActive = false;
+            unit.Descriptor.State.AddCondition(UnitCondition.CantMove);
+            unit.Descriptor.State.Immortality.Release();
+            unit.Descriptor.Damage = Math.Max(0, unit.Descriptor.Stats.HitPoints.ModifiedValue - 1);
+            return unit;
+        }
+
+        private static string UnitName(UnitEntityData unit)
+        {
+            return unit == null ? null : unit.UniqueId;
+        }
+
+        /// <summary>One native full attack command run to its end; <paramref name="onFrame"/> may act on every frame.</summary>
+        private IEnumerable<object> BoundaryAttack(UnitEntityData shooter, UnitAttack command, JObject row, AmmunitionScope ammunition,
+            ItemEntityWeapon[] items, Action<UnitAttack, JObject> onFrame = null, bool requeue = true)
+        {
+            row["itemsBefore"] = new JArray(items.Select(item => ItemProof(item)));
+            row["commandHash"] = System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(command);
+            row["originalTarget"] = UnitName(command.Target);
+            row["ammunitionBefore"] = ammunition.Counts();
+            long live = Counter(GunChemistRuntimeType, "LiveDischarges");
+            long deliveries = Counter(GunChemistRuntimeType, "Deliveries");
+            long withheld = Counter(GunChemistRuntimeType, "WithheldShots");
+            long opened = Counter(GunChemistRuntimeType, "ChainsOpened");
+            long chainShots = Counter(GunChemistRuntimeType, "ChainShots");
+            long infusions = Counter(GunChemistRuntimeType, "FullAttackInfusions");
+            long arms = Counter(GunChemistRuntimeType, "FullAttackArms");
+            long boundaries = Counter(GunChemistRuntimeType, "SequenceBoundaries");
+            long exhaustions = Counter(GunChemistRuntimeType, "FullAttackExhaustions");
+            int uses = Uses(shooter);
+            int shots = observer.Shots.Count;
+            ActivatableAbility arm = FullAttackArm(shooter);
+            row["armBefore"] = arm != null && arm.IsOn;
+            QueueNatural(19);
+            shooter.CombatState.Cooldown.StandardAction = 0f;
+            shooter.CombatState.Cooldown.MoveAction = 0f;
+            shooter.Commands.InterruptAll(true);
+            command.IgnoreCooldown(null);
+            shooter.Commands.Run(command);
+            float r0 = Time.realtimeSinceStartup;
+            int seen = shots;
+            yield return Until("the full attack to end", () =>
+            {
+                if (onFrame != null && !command.IsFinished) onFrame(command, row);
+                if (observer.Shots.Count != seen)
+                {
+                    seen = observer.Shots.Count;
+                    if (requeue) QueueNatural(19);
+                }
+                return command.IsFinished || Time.realtimeSinceStartup > r0 + 15f;
+            }, 90);
+            CancelNatural();
+            yield return GameSeconds(1.0);
+            List<KeyValuePair<Kingmaker.RuleSystem.Rules.RuleAttackRoll, JObject>> made = observer.Shots.Skip(shots)
+                .Where(shot => shot.Key.Initiator == shooter).ToList();
+            row["commandResult"] = command.Result.ToString();
+            row["isFullAttack"] = command.IsFullAttack;
+            row["plannedAttacks"] = command.AllAttacks.Count;
+            row["attackRolls"] = made.Count;
+            row["rollTargets"] = new JArray(made.Select(shot => UnitName(shot.Key.Target)));
+            row["rollItems"] = new JArray(made.Select(shot => shot.Key.Weapon == null ? null :
+                (int?)System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(shot.Key.Weapon)));
+            row["targetAfter"] = UnitName(command.Target);
+            row["liveDischarges"] = Counter(GunChemistRuntimeType, "LiveDischarges") - live;
+            row["deliveries"] = Counter(GunChemistRuntimeType, "Deliveries") - deliveries;
+            row["withheld"] = Counter(GunChemistRuntimeType, "WithheldShots") - withheld;
+            row["chainsOpened"] = Counter(GunChemistRuntimeType, "ChainsOpened") - opened;
+            row["chainShots"] = Counter(GunChemistRuntimeType, "ChainShots") - chainShots;
+            row["fullAttackInfusions"] = Counter(GunChemistRuntimeType, "FullAttackInfusions") - infusions;
+            row["fullAttackArms"] = Counter(GunChemistRuntimeType, "FullAttackArms") - arms;
+            row["sequenceBoundaries"] = Counter(GunChemistRuntimeType, "SequenceBoundaries") - boundaries;
+            row["lastBoundary"] = (string)ProductStatic(GunChemistRuntimeType, "LastBoundary");
+            row["exhaustions"] = Counter(GunChemistRuntimeType, "FullAttackExhaustions") - exhaustions;
+            row["usesSpent"] = uses - Uses(shooter);
+            row["armAfter"] = arm != null && arm.IsOn;
+            row["itemsAfter"] = new JArray(items.Select(item => ItemProof(item)));
+            row["ammunitionAfter"] = ammunition.Counts();
+        }
+
+        private IEnumerator<object> GunChemistFastOrdnanceBoundaries()
+        {
+            Game.Instance.IsPaused = true;
+            UnitEntityData chemist = BoundaryChemist(out ItemEntityWeapon pistol, out BlueprintAbilityResource resource,
+                out ActivatableAbility nextReload, false);
+            var ammunition = new AmmunitionScope();
+            ammunition.Exactly(20, 20, 20);
+            Vector3 ahead = chemist.Position + chemist.OrientationDirection * 5f;
+            UnitEntityData dummy = Dummy(chemist, ahead);
+            Record["setup"] = new JObject
+            {
+                ["fixture"] = BoundariesFixture,
+                ["fastOrdnance"] = FullAttackArm(chemist) != null,
+                ["autoUseReload"] = chemist.AutoUseAbility != null
+            };
+            Expect(FullAttackArm(chemist) != null, "the fixture lacks the Infuse Full Attack arm");
+            Game.Instance.IsPaused = false;
+            yield return GameSeconds(0.5);
+            var rows = new JObject();
+            Record["boundaries"] = rows;
+            ItemEntityWeapon[] held = { pistol };
+            try
+            {
+                // Warm-up: an ordinary single shot starts combat.
+                SetState(pistol, EmptyNormal());
+                ProductReload(chemist, Ammo("BlackPowder"), Ammo("LeadBall"));
+                foreach (object wait in FireHeld(chemist, dummy, rows, "warmup")) yield return wait;
+                yield return GameSeconds(6.5);
+
+                // F18-1: an ordinary first round kills A; the same command retargets to the dummy and reloads inline.
+                UnitEntityData a = Killable(chemist, ahead + new Vector3(-1.2f, 0f, -0.6f));
+                PrepareLoad(chemist, pistol, resource, nextReload, false);
+                FullAttackArm(chemist).IsOn = true;
+                var row = new JObject { ["killable"] = UnitName(a), ["replacement"] = UnitName(dummy) };
+                rows["retargetOrdinaryFirst"] = row;
+                foreach (object wait in BoundaryAttack(chemist, new UnitAttack(a) { ForceFullAttack = true }, row, ammunition, held))
+                    yield return wait;
+                row["killableDead"] = a.Descriptor.State.IsDead;
+                row["killableUnconscious"] = a.Descriptor.State.IsUnconscious;
+                Expect((string)row["targetAfter"] == UnitName(dummy) && (int)row["attackRolls"] == 2 &&
+                    (string)row["rollTargets"][0] == UnitName(a) && (string)row["rollTargets"][1] == UnitName(dummy),
+                    "retarget (ordinary first): the same command did not kill A and continue against the dummy");
+                Expect((long)row["sequenceBoundaries"] == 1 && (long)row["fullAttackInfusions"] == 0 && (int)row["usesSpent"] == 0 &&
+                    (long)row["liveDischarges"] == 0 && (long)row["chainsOpened"] == 0 && !(bool)row["armAfter"],
+                    "retarget (ordinary first): the reload for the new target was infused or paid, or the arm stayed on");
+                yield return GameSeconds(6.5);
+
+                // F18-2: an infused first shot kills A (the chain opens on A); the reload for the new target is not infused.
+                a = Killable(chemist, ahead + new Vector3(-1.2f, 0f, -0.6f));
+                PrepareLoad(chemist, pistol, resource, nextReload, true);
+                FullAttackArm(chemist).IsOn = true;
+                row = new JObject { ["killable"] = UnitName(a), ["replacement"] = UnitName(dummy) };
+                rows["retargetInfusedFirst"] = row;
+                foreach (object wait in BoundaryAttack(chemist, new UnitAttack(a) { ForceFullAttack = true }, row, ammunition, held))
+                    yield return wait;
+                Expect((string)row["targetAfter"] == UnitName(dummy) && (int)row["attackRolls"] == 2 &&
+                    (string)row["rollTargets"][1] == UnitName(dummy),
+                    "retarget (infused first): the same command did not continue against the dummy");
+                Expect((long)row["liveDischarges"] == 1 && (long)row["chainsOpened"] == 1 && (long)row["sequenceBoundaries"] == 1 &&
+                    (long)row["fullAttackInfusions"] == 0 && (int)row["usesSpent"] == 0 && !(bool)row["armAfter"],
+                    "retarget (infused first): a second chain, an infused reload for the new target, or a debit happened");
+                yield return GameSeconds(6.5);
+
+                // F18-3: target loss with no replacement (the dummy moved out of range).
+                Vector3 dummyAt = dummy.Position;
+                dummy.Position = chemist.Position + chemist.OrientationDirection * -40f;
+                a = Killable(chemist, ahead);
+                PrepareLoad(chemist, pistol, resource, nextReload, false);
+                FullAttackArm(chemist).IsOn = true;
+                row = new JObject { ["killable"] = UnitName(a) };
+                rows["lossNoReplacement"] = row;
+                foreach (object wait in BoundaryAttack(chemist, new UnitAttack(a) { ForceFullAttack = true }, row, ammunition, held))
+                    yield return wait;
+                dummy.Position = dummyAt;
+                Expect((string)row["rollTargets"][0] == UnitName(a) && (long)row["fullAttackInfusions"] == 0 &&
+                    (int)row["usesSpent"] == 0 && !(bool)row["armAfter"],
+                    "target loss: a reload was infused or paid after the only target died, or the arm stayed on");
+                yield return GameSeconds(6.5);
+
+                // Interruption after a committed full-attack reload: the paid load stays on the item.
+                PrepareLoad(chemist, pistol, resource, nextReload, false);
+                FullAttackArm(chemist).IsOn = true;
+                row = new JObject();
+                rows["interruptAfterReload"] = row;
+                long infusionsAtStart = Counter(GunChemistRuntimeType, "FullAttackInfusions");
+                foreach (object wait in BoundaryAttack(chemist, new UnitAttack(dummy) { ForceFullAttack = true }, row, ammunition, held,
+                    (command, r) =>
+                    {
+                        if (r["interruptedAtAttackIndex"] != null ||
+                            Counter(GunChemistRuntimeType, "FullAttackInfusions") == infusionsAtStart) return;
+                        r["interruptedAtAttackIndex"] = command.GetAttackIndex();
+                        r["itemAtInterrupt"] = ItemProof(pistol);
+                        chemist.Commands.Run(new UnitMoveTo(chemist.Position, 0.3f));
+                    })) yield return wait;
+                Expect(row["interruptedAtAttackIndex"] != null && (string)row["commandResult"] == "Interrupt" &&
+                    (int)row["attackRolls"] == 1 && (long)row["fullAttackInfusions"] == 1 && (int)row["usesSpent"] == 1 &&
+                    (int)row["itemsAfter"][0]["loadedRounds"] == 1 && (string)row["itemsAfter"][0]["layerStatus"] == "Present" &&
+                    (string)row["itemsAfter"][0]["record"] == (string)row["itemAtInterrupt"]["record"] && !(bool)row["armAfter"],
+                    "interruption after a committed reload: the paid infused load was not kept intact, or the arm stayed on");
+                yield return GameSeconds(6.5);
+
+                // Uses running out during the sequence: the reload is ordinary, the arm switches off once, the second attack
+                // is still made ordinarily.
+                PrepareLoad(chemist, pistol, resource, nextReload, false);
+                FullAttackArm(chemist).IsOn = true;
+                chemist.Descriptor.Resources.Spend(resource, Uses(chemist));
+                row = new JObject { ["usesAtStart"] = Uses(chemist), ["armOnAtZero"] = FullAttackArm(chemist).IsOn };
+                rows["exhaustion"] = row;
+                foreach (object wait in BoundaryAttack(chemist, new UnitAttack(dummy) { ForceFullAttack = true }, row, ammunition, held))
+                    yield return wait;
+                Expect((int)row["usesAtStart"] == 0 && (long)row["exhaustions"] == 1 && (int)row["attackRolls"] == 2 &&
+                    (long)row["liveDischarges"] == 0 && (int)row["usesSpent"] == 0 && !(bool)row["armAfter"] &&
+                    (int)row["ammunitionBefore"]["paper"] - (int)row["ammunitionAfter"]["paper"] == 1,
+                    "exhaustion: the full attack did not stop infusing with one explanation and continue ordinarily (one paper used)");
+                yield return GameSeconds(6.5);
+
+                // A queued full attack removed before it starts claims nothing; the arm still applies to the next full attack.
+                PrepareLoad(chemist, pistol, resource, nextReload, false);
+                FullAttackArm(chemist).IsOn = true;
+                row = new JObject();
+                rows["queuedRemoved"] = row;
+                long armsBefore = Counter(GunChemistRuntimeType, "FullAttackArms");
+                int usesBefore = Uses(chemist);
+                Game.Instance.IsPaused = true;
+                chemist.CombatState.Cooldown.StandardAction = 0f;
+                var running = new UnitAttack(dummy) { IsSingleAttack = true };
+                running.IgnoreCooldown(null);
+                chemist.Commands.Run(running);
+                var queued = new UnitAttack(dummy) { ForceFullAttack = true };
+                queued.IgnoreCooldown(null);
+                chemist.Commands.AddToQueue(queued);
+                row["queuedInQueue"] = chemist.Commands.Queue.Contains(queued);
+                row["queuedInitialized"] = queued.Executor != null;
+                chemist.Commands.InterruptAll(true);
+                Game.Instance.IsPaused = false;
+                yield return GameSeconds(1.0);
+                row["queuedStarted"] = queued.IsStarted;
+                row["runningStarted"] = running.IsStarted;
+                row["armsDelta"] = Counter(GunChemistRuntimeType, "FullAttackArms") - armsBefore;
+                row["armAfterRemoval"] = FullAttackArm(chemist).IsOn;
+                row["usesSpent"] = usesBefore - Uses(chemist);
+                Expect((bool)row["queuedInQueue"] && (bool)row["queuedInitialized"] && !(bool)row["queuedStarted"] &&
+                    (long)row["armsDelta"] == 0 && (bool)row["armAfterRemoval"] && (int)row["usesSpent"] == 0,
+                    "queued removal: a queued full attack removed before it started claimed or changed the intent");
+                row = new JObject();
+                rows["afterQueuedRemoved"] = row;
+                foreach (object wait in BoundaryAttack(chemist, new UnitAttack(dummy) { ForceFullAttack = true }, row, ammunition, held))
+                    yield return wait;
+                Expect((long)row["fullAttackArms"] == 1 && (long)row["fullAttackInfusions"] == 1 && (int)row["usesSpent"] == 1 &&
+                    !(bool)row["armAfter"], "after the queued removal: the next full attack did not own the intent exactly once");
+                yield return GameSeconds(6.5);
+
+                // An order denied before execution (an empty pistol and no ammunition) and one cancelled before it starts.
+                FullAttackArm(chemist).IsOn = true;
+                SetState(pistol, EmptyNormal());
+                ammunition.Exactly(0, 0, 0);
+                chemist.AutoUseAbility = null;
+                row = new JObject();
+                rows["deniedBeforeExecution"] = row;
+                armsBefore = Counter(GunChemistRuntimeType, "FullAttackArms");
+                usesBefore = Uses(chemist);
+                UnitCommand denied = UnitAttack.CreateAttackCommand(chemist, dummy);
+                row["factoryCommand"] = denied == null ? null : denied.GetType().Name;
+                yield return GameSeconds(0.5);
+                row["armsDelta"] = Counter(GunChemistRuntimeType, "FullAttackArms") - armsBefore;
+                row["armAfter"] = FullAttackArm(chemist).IsOn;
+                row["usesSpent"] = usesBefore - Uses(chemist);
+                Expect(row["factoryCommand"].Type == JTokenType.Null && (long)row["armsDelta"] == 0 && (bool)row["armAfter"] &&
+                    (int)row["usesSpent"] == 0, "denied order: the refused order claimed or changed the intent");
+                ammunition.Exactly(20, 20, 20);
+                var reloadAbility = chemist.Descriptor.Abilities.GetAbility((BlueprintAbility)ProductStatic(Bootstrap, "ReloadTestMusketAbility"));
+                chemist.AutoUseAbility = reloadAbility == null ? null : new AbilityData(reloadAbility);
+                PrepareLoad(chemist, pistol, resource, nextReload, false);
+                FullAttackArm(chemist).IsOn = true;
+                row = new JObject();
+                rows["cancelledBeforeStart"] = row;
+                armsBefore = Counter(GunChemistRuntimeType, "FullAttackArms");
+                Game.Instance.IsPaused = true;
+                var cancelled = new UnitAttack(dummy) { ForceFullAttack = true };
+                cancelled.IgnoreCooldown(null);
+                chemist.Commands.Run(cancelled);
+                row["initialized"] = cancelled.Executor != null;
+                chemist.Commands.InterruptAll(true);
+                Game.Instance.IsPaused = false;
+                yield return GameSeconds(1.0);
+                row["started"] = cancelled.IsStarted;
+                row["result"] = cancelled.Result.ToString();
+                row["armsDelta"] = Counter(GunChemistRuntimeType, "FullAttackArms") - armsBefore;
+                row["armAfter"] = FullAttackArm(chemist).IsOn;
+                row["itemAfter"] = ItemProof(pistol);
+                Expect((bool)row["initialized"] && !(bool)row["started"] && (long)row["armsDelta"] == 0 && (bool)row["armAfter"] &&
+                    (int)row["itemAfter"]["loadedRounds"] == 1, "cancelled before start: the command claimed or changed the intent");
+
+                // A native prediction: a temporary command set, an attack run in it, then disposed (interrupting it).
+                foreach (object wait in PredictionCase(chemist, dummy, rows, "prediction")) yield return wait;
+                yield return GameSeconds(6.5);
+
+                // One command replaced by another while armed: the first ends the intent; the replacement is unarmed.
+                UnitEntityData other = Dummy(chemist, ahead + new Vector3(1.4f, 0f, 0.4f));
+                PrepareLoad(chemist, pistol, resource, nextReload, false);
+                FullAttackArm(chemist).IsOn = true;
+                row = new JObject();
+                rows["replaced"] = row;
+                UnitAttack replacement = null;
+                foreach (object wait in BoundaryAttack(chemist, new UnitAttack(dummy) { ForceFullAttack = true }, row, ammunition, held,
+                    (command, r) =>
+                    {
+                        if (replacement != null || command.GetAttackIndex() < 1) return;
+                        replacement = new UnitAttack(other) { ForceFullAttack = true };
+                        replacement.IgnoreCooldown(null);
+                        r["replacedAtAttackIndex"] = command.GetAttackIndex();
+                        chemist.Commands.Run(replacement);
+                    })) yield return wait;
+                float r1 = Time.realtimeSinceStartup;
+                yield return Until("the replacement to end", () => replacement == null || replacement.IsFinished ||
+                    Time.realtimeSinceStartup > r1 + 12f, 60);
+                yield return GameSeconds(1.0);
+                row["replacementStarted"] = replacement != null && replacement.IsStarted;
+                row["replacementResult"] = replacement == null ? null : replacement.Result.ToString();
+                row["usesSpentTotal"] = (int)row["usesSpent"];
+                row["armAfterReplacement"] = FullAttackArm(chemist).IsOn;
+                Expect(replacement != null && (string)row["commandResult"] == "Interrupt" && (long)row["fullAttackArms"] <= 1 &&
+                    (long)row["fullAttackInfusions"] == 0 && !(bool)row["armAfterReplacement"],
+                    "replacement: the replaced command kept the intent, or the replacement claimed it");
+                yield return GameSeconds(6.5);
+
+                // A genuine two-pistol full attack with mixed loads (set 1): infused primary, ordinary secondary.
+                foreach (object wait in TwoPistolCase(chemist, dummy, resource, nextReload, ammunition, rows)) yield return wait;
+            }
+            finally
+            {
+                ammunition.Dispose();
+                Game.Instance.IsPaused = true;
+            }
+        }
+
+        private IEnumerable<object> PredictionCase(UnitEntityData chemist, UnitEntityData target, JObject rows, string label)
+        {
+            var row = new JObject();
+            rows[label] = row;
+            ActivatableAbility arm = FullAttackArm(chemist);
+            arm.IsOn = true;
+            long arms = Counter(GunChemistRuntimeType, "FullAttackArms");
+            int uses = Uses(chemist);
+            UnitCommands prediction = null;
+            UnitAttack predicted;
+            using (new UnitCommands.Temporary(ref prediction, chemist))
+            {
+                predicted = new UnitAttack(target) { ForceFullAttack = true };
+                chemist.Commands.Run(predicted);
+                row["initialized"] = predicted.Executor != null;
+                row["plannedAttacks"] = predicted.AllAttacks == null ? 0 : predicted.AllAttacks.Count;
+            }
+            yield return GameSeconds(0.5);
+            row["started"] = predicted.IsStarted;
+            row["result"] = predicted.Result.ToString();
+            row["armsDelta"] = Counter(GunChemistRuntimeType, "FullAttackArms") - arms;
+            row["armAfter"] = arm.IsOn;
+            row["usesSpent"] = uses - Uses(chemist);
+            Expect((bool)row["initialized"] && (int)row["plannedAttacks"] >= 1 && !(bool)row["started"] &&
+                (string)row["result"] == "Interrupt" && (long)row["armsDelta"] == 0 && (bool)row["armAfter"] && (int)row["usesSpent"] == 0,
+                label + ": a prediction claimed the intent, switched the arm off or spent a use");
+            arm.IsOn = false;
+        }
+
+        private IEnumerable<object> TwoPistolCase(UnitEntityData chemist, UnitEntityData target, BlueprintAbilityResource resource,
+            ActivatableAbility nextReload, AmmunitionScope ammunition, JObject rows)
+        {
+            Game.Instance.IsPaused = true;
+            var p1 = new ItemEntityWeapon(Firearm("Pistol"));
+            var p2 = new ItemEntityWeapon(Firearm("Pistol"));
+            chemist.Body.HandsEquipmentSets[1].PrimaryHand.InsertItem(p1);
+            chemist.Body.HandsEquipmentSets[1].SecondaryHand.InsertItem(p2);
+            SwitchSet(chemist, 1);
+            ActivatableAbility selector = SelectionToggle(chemist);
+            chemist.Descriptor.Resources.Restore(resource);
+            SetState(p1, EmptyNormal());
+            SetState(p2, EmptyNormal());
+            var row = new JObject();
+            rows["twoPistol"] = row;
+            row["loadP1"] = LoadHand(chemist, nextReload, selector, false, true);
+            row["loadP2"] = LoadHand(chemist, nextReload, selector, true, false);
+            row["p1Hash"] = System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(p1);
+            row["p2Hash"] = System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(p2);
+            FullAttackArm(chemist).IsOn = true;
+            Game.Instance.IsPaused = false;
+            yield return GameSeconds(0.3);
+            foreach (object wait in BoundaryAttack(chemist, new UnitAttack(target) { ForceFullAttack = true }, row, ammunition,
+                new[] { p1, p2 })) yield return wait;
+            Expect((int)row["attackRolls"] >= 2 && (int)row["usesSpent"] == (long)row["fullAttackInfusions"] &&
+                (long)row["liveDischarges"] <= 1 + (long)row["fullAttackInfusions"] && (long)row["chainsOpened"] <= 1 &&
+                !(bool)row["armAfter"],
+                "two-pistol full attack: a use was spent without an infused reload, a live discharge was unpaid, or a second chain opened");
+            SwitchSet(chemist, 0);
+        }
+
+        private IEnumerator<object> GunChemistFastOrdnanceTurnBased()
+        {
+            Game game = Game.Instance;
+            CombatController controller = game.TurnBasedCombatController;
+            bool wasEnabled = SettingsRoot.Instance.EnableTurnBasedMode.CurrentValue;
+            game.IsPaused = true;
+            var silenced = SilenceOthers();
+            UnitEntityData chemist = BoundaryChemist(out ItemEntityWeapon pistol, out BlueprintAbilityResource resource,
+                out ActivatableAbility nextReload, false);
+            var ammunition = new AmmunitionScope();
+            ammunition.Exactly(20, 20, 20);
+            UnitEntityData dummy = Dummy(chemist, chemist.Position + chemist.OrientationDirection * 4f);
+            var turns = new JObject();
+            Record["turnBased"] = turns;
+            try
+            {
+                SettingsRoot.Instance.EnableTurnBasedMode.CurrentValue = false;
+                controller.Activate();
+                chemist.JoinCombat();
+                dummy.JoinCombat();
+                UnitEntityData mainCharacter = game.Player.MainCharacter.Value;
+                mainCharacter.JoinCombat();
+                if (!dummy.Memory.Contains(chemist)) dummy.Memory.Add(chemist);
+                if (!chemist.Memory.Contains(dummy)) chemist.Memory.Add(dummy);
+                game.Player.UpdateIsInCombat();
+                SettingsRoot.Instance.EnableTurnBasedMode.CurrentValue = true;
+                controller.Activate();
+                for (int index = 0; index < 2; index++)
+                {
+                    var row = new JObject();
+                    turns[index == 0 ? "armedFullAttack" : "nextTurn"] = row;
+                    Func<bool> ready = () => controller.CurrentTurn?.Unit == chemist && !controller.WaitingForUI.Value &&
+                        (controller.CurrentTurn.Status == TurnController.TurnStatus.Preparing ||
+                         controller.CurrentTurn.Status == TurnController.TurnStatus.Acting);
+                    yield return Until("the Gun Chemist's turn", () =>
+                    {
+                        TurnController current = controller.CurrentTurn;
+                        if (current != null && current.Unit != chemist &&
+                            (current.Status == TurnController.TurnStatus.Acting || current.Status == TurnController.TurnStatus.Preparing))
+                            current.ForceToEnd(true);
+                        return ready();
+                    }, 40);
+                    if (!ready()) { findings.Add("turn-based: the Gun Chemist never got a usable turn"); yield break; }
+                    TurnController turn = controller.CurrentTurn;
+                    row["turnBased"] = CombatController.IsInTurnBasedCombat();
+                    row["round"] = controller.RoundNumber;
+                    row["allowanceUsedAtTurnStart"] = UsedAllowance(chemist);
+                    row["armAtTurnStart"] = FullAttackArm(chemist).IsOn;
+                    if (index == 1)
+                    {
+                        // A prediction inside the real turn, with the intent armed.
+                        foreach (object wait in PredictionCase(chemist, dummy, row, "prediction")) yield return wait;
+                    }
+                    PrepareLoad(chemist, pistol, resource, nextReload, index == 1);
+                    FullAttackArm(chemist).IsOn = true;
+                    row["before"] = States(turn);
+                    var attack = new JObject();
+                    row["attack"] = attack;
+                    bool ended = false;
+                    foreach (object wait in BoundaryAttack(chemist, new UnitAttack(dummy) { ForceFullAttack = true }, attack, ammunition,
+                        new[] { pistol }, index == 0 ? null : (Action<UnitAttack, JObject>)((command, r) =>
+                        {
+                            // The real turn is ended after the first attack of the armed full attack.
+                            if (ended || command.GetAttackIndex() < 1) return;
+                            ended = true;
+                            r["turnEndedAtAttackIndex"] = command.GetAttackIndex();
+                            if (controller.CurrentTurn == turn) turn.ForceToEnd(true);
+                        }))) yield return wait;
+                    row["after"] = controller.CurrentTurn == turn ? States(turn) : null;
+                    if (index == 0)
+                    {
+                        Expect((long)attack["fullAttackArms"] == 1 && (int)attack["attackRolls"] == 2 &&
+                            (long)attack["fullAttackInfusions"] == 1 && (int)attack["usesSpent"] == 1 && !(bool)attack["armAfter"],
+                            "turn-based: the armed full attack inside a real turn did not infuse its own reload once and end the arm");
+                        if (controller.CurrentTurn == turn) turn.ForceToEnd(true);
+                    }
+                    else
+                    {
+                        Expect(!(bool)row["allowanceUsedAtTurnStart"], "turn-based: the round allowance did not reset by the next real turn");
+                        Expect(attack["turnEndedAtAttackIndex"] != null && !(bool)attack["armAfter"] &&
+                            (long)attack["fullAttackInfusions"] == 0 && (int)attack["usesSpent"] == 0,
+                            "turn-based: ending the real turn during an armed full attack left the arm on or paid an infusion");
+                    }
+                }
+            }
+            finally
+            {
+                ammunition.Dispose();
+                chemist.CombatState.LeaveCombat();
+                dummy.CombatState.LeaveCombat();
+                game.Player.MainCharacter.Value.CombatState.LeaveCombat();
+                game.Player.UpdateIsInCombat();
+                SettingsRoot.Instance.EnableTurnBasedMode.CurrentValue = wasEnabled;
+                controller.Activate();
+                Restore(silenced);
+                Record["turnBasedRestored"] = !CombatController.IsInTurnBasedCombat() &&
+                    SettingsRoot.Instance.EnableTurnBasedMode.CurrentValue == wasEnabled;
+            }
+        }
+    }
+}
