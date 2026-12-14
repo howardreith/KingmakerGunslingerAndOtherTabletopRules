@@ -13,7 +13,7 @@ instruction, 2026-12-13). Merging, release, deployment and visual approval stay 
 | E2 | Flare and Dragon's Breath supplies: items, recipes, shared crafting allowance, store exclusion, ammunition profiles, loaded tokens, cartridge selector | Draft PR #282; native PASS |
 | E3 | Flare and Dragon's Breath resolutions, Cartridge Savant | Draft PR #283; native PASS |
 | E4 | Class features and unique discoveries: Gunsmith (Clear Misfire) and the shared starter, Repeat Fire, transfer misfire rules, scatter and Dead Shot ordnance, order-level allowance, Chemical Stability, Exploding Bullet | Draft PR #284; native PASS; starter pin refresh awaits owner acceptance |
-| E5 | The nine discovery conversions (twelve starred modifiers), Precise Bomb, swarms, native bomb-discovery, Breath Weapon Bomb, Extra Bombs and Ifrit exclusions | In progress (stacked on E4) |
+| E5 | The nine discovery conversions (twelve starred modifiers), Precise Bomb, swarms, native bomb-discovery, Breath Weapon Bomb, Extra Bombs and Ifrit exclusions | Draft PR (stacked on E4); native PASS |
 | E6 | Fast Ordnance and Infuse Full Attack | Not started |
 | E7 | Art binding and exports, presentation and localization pass, player guide, native acceptance (GC01-GC12) | Not started |
 
@@ -309,6 +309,8 @@ with the lab evidence.
 | E3 native | level-8 Savant DC 18; Flare halving, blind/dazzle and burst; Flare cone refused; Dragon's Breath shot refused; shared 2d6 3+5 = 10 at DC 18; 1+5 misfire to Broken | session 20261214T002754Z, pkg `c4e667f6…` | **PASS** after one fixed run; see [evidence](evidence/gun-chemist/E3-RESOLUTION.md) |
 | E4 native | progression entries; Clear Misfire refuse/clear keeping round and layer; Exploding Bullet 16 direct + 8 per adjacent at DC 18; second live shot refused | session 20261214T003528Z, pkg `c4722189…` | **PASS**; see [evidence](evidence/gun-chemist/E4-CLASS-FEATURES.md) |
 | E4 complete suite | every registered domain test (the E4 PR first ran a focused gate only) | test exe, unfiltered | 3401/3401 PASS after one fix: the model-D baseline pin on `GunslingerStartingFirearmGrantTransaction.cs` failed because the shared starter edits that file; the pin was refreshed with an attributed note, **pending owner acceptance** |
+| E5 complete suite | every registered domain test | test exe, unfiltered | 3407/3407 PASS |
+| E5 native | nine conversions published with native names and icons; toggles exclusive; acid 25 + delayed die, force 19 (d4) + prone, holy half on neutral, dispelling and choking no packet, blindness, entangle+glue, permanent curse and burning; Precise Bomb spares the shooter from Exploding Bullet | session 20261214T020316Z, pkg `e6060211…` | **PASS** after one product fix and one fixture fix; see [evidence](evidence/gun-chemist/E5-CONVERSIONS.md) |
 
 ## Deferred and open
 
