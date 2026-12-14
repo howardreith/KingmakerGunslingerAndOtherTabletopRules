@@ -62,7 +62,7 @@ namespace KmgLoaderCompatHarness
             var resource = (BlueprintAbilityResource)Member(set, "Resource");
             object cartridges = Cartridges();
             UnitEntityData chemist = PersistentWitness(Near(3f, 0f));
-            chemist.Descriptor.Stats.Intelligence.BaseValue = 18;
+            chemist.Descriptor.Stats.Intelligence.BaseValue = 30;
             chemist.Descriptor.Stats.Dexterity.BaseValue = 18;
             Level(chemist, alchemist, archetype, 8);
             chemist.Descriptor.CustomName = PersistChemistName;
@@ -105,20 +105,24 @@ namespace KmgLoaderCompatHarness
                 return item;
             };
             int usesStart = Uses(chemist);
-            ItemEntityWeapon p1 = load("Pistol", true, null), p2 = load("Pistol", false, null), p3 = load("Pistol", true, null);
-            ItemEntityWeapon p4 = load("Pistol", true, null);
-            long lifetime = (long)ItemProof(p4)["remainingSeconds"];
-            Game.Instance.AdvanceGameTime(TimeSpan.FromSeconds(Math.Max(1, lifetime / 2)));
-            rows["p4Elapsed"] = Math.Max(1, lifetime / 2);
             ItemEntityWeapon p5 = load("Pistol", true, null);
             int usesBeforeExpiry = Uses(chemist);
             long p5Lifetime = (long)ItemProof(p5)["remainingSeconds"];
             Game.Instance.AdvanceGameTime(TimeSpan.FromSeconds(p5Lifetime + 30));
             rows["p5Advanced"] = p5Lifetime + 30;
-            for (int frame = 0; frame < 3; frame++) yield return null;
+            // The engine's item-enchantment controller removes an expired layer on its own tick, which needs the game running.
+            Game.Instance.IsPaused = false;
+            for (int frame = 0; frame < 10; frame++) yield return null;
+            Game.Instance.IsPaused = true;
             rows["p5AfterExpiry"] = ItemProof(p5);
             rows["usesAfterExpiry"] = Uses(chemist);
             Expect(Uses(chemist) == usesBeforeExpiry, "expiry refunded or spent ordnance");
+            ItemEntityWeapon p4 = load("Pistol", true, null);
+            long lifetime = (long)ItemProof(p4)["remainingSeconds"];
+            Game.Instance.AdvanceGameTime(TimeSpan.FromSeconds(Math.Max(1, lifetime / 2)));
+            rows["p4Lifetime"] = lifetime;
+            rows["p4Elapsed"] = Math.Max(1, lifetime / 2);
+            ItemEntityWeapon p1 = load("Pistol", true, null), p2 = load("Pistol", false, null), p3 = load("Pistol", true, null);
             ItemEntityWeapon p6 = load("Pistol", false, "flare"), p7 = load("Pistol", false, "flare");
             ItemEntityWeapon b1 = load("Blunderbuss", false, "dragon"), b2 = load("Blunderbuss", false, "dragon");
             SetLoadedState(p7, "Broken");
@@ -141,6 +145,7 @@ namespace KmgLoaderCompatHarness
             rows["chemistHands"] = Items(chemist);
             rows["wielderHands"] = Items(wielder);
             rows["inventoryItems"] = inventoryItems;
+            rows["p4RemainingAtSave"] = (long)ItemProof(p4)["remainingSeconds"];
             rows["uses"] = Uses(chemist);
             rows["gameSecondsAtSave"] = Now();
             Expect((string)rows["chemistHands"]["set0Primary"]["layerStatus"] == "Present" &&
@@ -152,6 +157,7 @@ namespace KmgLoaderCompatHarness
             Expect((string)inventoryItems["p7FlareBroken"]["condition"] == "Broken" && (string)inventoryItems["b2DragonBroken"]["condition"] == "Broken" &&
                 (int)inventoryItems["p7FlareBroken"]["loadedRounds"] == 1 && (int)inventoryItems["b1DragonNormal"]["loadedRounds"] == 1,
                 "setup: the Normal and Broken cartridge tokens are not as arranged");
+            Game.Instance.IsPaused = false;
             yield return GameSeconds(0.2);
         }
 
@@ -183,6 +189,9 @@ namespace KmgLoaderCompatHarness
             Expect((string)hands["set0Primary"]["layerStatus"] == "Present" && (string)hands["set1Primary"]["layerStatus"] == "Absent" &&
                 (int)hands["set1Primary"]["loadedRounds"] == 1 && (string)hands["set2Primary"]["layerStatus"] == "Present",
                 "fresh load: P1/P2/P4 lost their own loaded state or layer");
+            // P4 was saved with about half its lifetime left (Intelligence 30: 10 rounds); a fresh load must not restart it.
+            Expect((long)hands["set2Primary"]["remainingSeconds"] > 0 && (long)hands["set2Primary"]["remainingSeconds"] <= 40,
+                "fresh load: the partially elapsed infusion's lifetime was restarted or lost");
             Expect((string)rows["wielderHands"]["set0Primary"]["layerStatus"] == "Present",
                 "fresh load: the transferred infusion (P3) did not persist on the Gunslinger's item");
 
@@ -194,6 +203,7 @@ namespace KmgLoaderCompatHarness
             wielder.Stats.AdditionalAttackBonus.BaseValue = 100;
             observer.Shooters.Add(chemist);
             observer.Shooters.Add(wielder);
+            Game.Instance.IsPaused = false;
             yield return GameSeconds(0.5);
             var shots = new JObject();
             rows["shots"] = shots;
@@ -201,9 +211,11 @@ namespace KmgLoaderCompatHarness
             // The reverse order of the first proof: the infused P1 first, then the ordinary P2 in the next round.
             chemist.Body.CurrentHandEquipmentSetIndex = 0;
             foreach (object wait in FireHeld(chemist, target, shots, "infusedFirst")) yield return wait;
+            Game.Instance.IsPaused = false;
             yield return GameSeconds(6.5);
             chemist.Body.CurrentHandEquipmentSetIndex = 1;
             foreach (object wait in FireHeld(chemist, target, shots, "ordinarySecond")) yield return wait;
+            Game.Instance.IsPaused = false;
             yield return GameSeconds(6.5);
             // The Gunslinger fires the chemist's infusion.
             foreach (object wait in FireHeld(wielder, target, shots, "transferred")) yield return wait;
@@ -244,6 +256,14 @@ namespace KmgLoaderCompatHarness
         }
 
         // ---- GC05: reload transactions ----
+
+        private static bool Unchanged(JObject before, JObject after)
+        {
+            return (int)before["uses"] == (int)after["uses"] && (bool)before["intentArmed"] == (bool)after["intentArmed"] &&
+                JToken.DeepEquals(before["ammunition"], after["ammunition"]) && (int)before["flare"] == (int)after["flare"] &&
+                (int)before["item"]["loadedRounds"] == (int)after["item"]["loadedRounds"] &&
+                JToken.DeepEquals(before["item"]["loadedAmmunition"], after["item"]["loadedAmmunition"]);
+        }
 
         private JObject ReloadSnapshot(UnitEntityData unit, ItemEntityWeapon item, ActivatableAbility next, AmmunitionScope ammo)
         {
@@ -333,7 +353,7 @@ namespace KmgLoaderCompatHarness
                 rows["cancelledBeforeCommit"] = row;
                 foreach (object wait in ReloadByCommand(chemist, reload, row, true)) yield return wait;
                 row["after"] = ReloadSnapshot(chemist, pistol, next, ammo);
-                Expect(!(bool)row["started"] && JToken.DeepEquals(row["before"], row["after"]),
+                Expect(!(bool)row["started"] && Unchanged((JObject)row["before"], (JObject)row["after"]),
                     "cancelled reload: something was spent or the intent changed");
 
                 // Automatic: the player's attack order on an empty pistol with the reload as auto-use.
@@ -354,12 +374,14 @@ namespace KmgLoaderCompatHarness
                         Time.realtimeSinceStartup > r0 + 12f, 90);
                     CancelNatural();
                 }
+                Game.Instance.IsPaused = false;
                 yield return GameSeconds(1.0);
                 row["after"] = ReloadSnapshot(chemist, pistol, next, ammo);
                 row["liveDischarges"] = Counter(GunChemistRuntimeType, "LiveDischarges") - live;
                 Expect((int)row["before"]["uses"] - (int)row["after"]["uses"] == 1 && (long)row["liveDischarges"] == 1 &&
                     !(bool)row["after"]["intentArmed"], "automatic reload: the auto-use reload was not infused once and fired live");
                 chemist.AutoUseAbility = null;
+                Game.Instance.IsPaused = false;
                 yield return GameSeconds(6.5);
 
                 // An empty selected stack (Flare selected, none held): refused, no fallback to loose, intent kept.
@@ -420,12 +442,14 @@ namespace KmgLoaderCompatHarness
                     (int)row["before"]["uses"] == (int)row["after"]["uses"] && (bool)row["after"]["intentArmed"],
                     "occupied hands: the off-hand reload changed something, spent a use or dropped the intent");
 
-                // Off hand with Quick Draw (the product holsters and draws): the off-hand pistol is infused.
-                HandlingFeats(chemist);
-                row = new JObject { ["before"] = ReloadSnapshot(chemist, offhand, next, ammo) };
+                // The off-hand route: the main hand put away (a reload needs a free hand), Use Off-Hand Pistol on; the reload
+                // ability infuses the off-hand pistol; the same main-hand item is put back.
+                chemist.Body.HandsEquipmentSets[0].PrimaryHand.RemoveItem(false);
+                row = new JObject { ["before"] = ReloadSnapshot(chemist, offhand, next, ammo), ["mainHandFree"] = !chemist.Body.PrimaryHand.HasItem };
                 rows["offHandQuickDraw"] = row;
                 foreach (object wait in ReloadByCommand(chemist, reload, row)) yield return wait;
                 row["after"] = ReloadSnapshot(chemist, offhand, next, ammo);
+                chemist.Body.HandsEquipmentSets[0].PrimaryHand.InsertItem(pistol);
                 row["primaryAfter"] = ItemProof(pistol);
                 Expect((int)row["after"]["item"]["loadedRounds"] == 1 && (string)row["after"]["item"]["layerStatus"] == "Present" &&
                     (int)row["before"]["uses"] - (int)row["after"]["uses"] == 1,

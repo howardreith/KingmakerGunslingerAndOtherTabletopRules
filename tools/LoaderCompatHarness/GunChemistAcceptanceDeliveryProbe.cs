@@ -55,14 +55,18 @@ namespace KmgLoaderCompatHarness
 
         /// <summary>One forced-natural single shot from the held pistol, loaded as asked; damage measured on the target.</summary>
         private IEnumerable<object> DeliveryShot(UnitEntityData shooter, UnitEntityData target, ItemEntityWeapon pistol,
-            BlueprintAbilityResource resource, ActivatableAbility next, bool infused, int natural, JObject row, Func<UnitCommand> command = null)
+            BlueprintAbilityResource resource, ActivatableAbility next, bool infused, int natural, JObject row, Func<UnitCommand> command = null,
+            bool reload = true)
         {
             Game.Instance.IsPaused = true;
-            shooter.Descriptor.Resources.Restore(resource);
-            SetState(pistol, EmptyNormal());
-            next.IsOn = infused;
-            row["load"] = ProductReload(shooter, Ammo("BlackPowder"), Ammo("LeadBall"));
-            next.IsOn = false;
+            if (reload)
+            {
+                shooter.Descriptor.Resources.Restore(resource);
+                SetState(pistol, EmptyNormal());
+                next.IsOn = infused;
+                row["load"] = ProductReload(shooter, Ammo("BlackPowder"), Ammo("LeadBall"));
+                next.IsOn = false;
+            }
             row["itemBefore"] = ItemProof(pistol);
             int damage = target.Descriptor.Damage;
             long live = Counter(GunChemistRuntimeType, "LiveDischarges");
@@ -78,9 +82,10 @@ namespace KmgLoaderCompatHarness
             shooter.Commands.Run(order);
             float r0 = Time.realtimeSinceStartup;
             yield return Until("the delivery shot", () => order.IsFinished || Time.realtimeSinceStartup > r0 + 8f, 60);
+            Game.Instance.IsPaused = false;
             yield return GameSeconds(1.5);
             CancelNatural();
-            Game.Instance.IsPaused = true;
+            // The game keeps running: the scenario's round waits are game-time waits.
             var made = observer.Shots.Skip(shots).Where(shot => shot.Key.Initiator == shooter).ToList();
             row["commandResult"] = order.Result.ToString();
             row["attackRolls"] = made.Count;
@@ -126,10 +131,12 @@ namespace KmgLoaderCompatHarness
             {
                 // Warm-up against a dummy (starts combat).
                 UnitEntityData warm = Dummy(chemist, spot + new Vector3(0f, 0f, 3f));
+                Game.Instance.IsPaused = false;
                 yield return GameSeconds(0.5);
                 var warmRow = new JObject();
                 foreach (object wait in DeliveryShot(chemist, warm, pistol, resource, next, false, 19, warmRow)) yield return wait;
                 RemoveWitness(warm);
+                Game.Instance.IsPaused = false;
                 yield return GameSeconds(6.5);
 
                 // The native swarm.
@@ -142,6 +149,7 @@ namespace KmgLoaderCompatHarness
                         Game.Instance.State.LoadedAreaState.MainState);
                     spawned.Add(swarm);
                     observer.Units.Add(swarm);
+                    Game.Instance.IsPaused = false;
                     yield return GameSeconds(0.5);
                     swarm.IsBrainActive = false;
                     swarm.Descriptor.State.AddCondition(UnitCondition.CantMove);
@@ -162,16 +170,22 @@ namespace KmgLoaderCompatHarness
                             next.IsOn = false;
                             long remaining = (long)ItemProof(pistol)["remainingSeconds"];
                             Game.Instance.AdvanceGameTime(TimeSpan.FromSeconds(remaining + 30));
-                            yield return null;
+                            // The engine's item-enchantment controller removes the expired layer on its own tick.
+                            Game.Instance.IsPaused = false;
+                            for (int frame = 0; frame < 10; frame++) yield return null;
                             row["layerAfterAdvance"] = ItemProof(pistol)["layerStatus"];
-                            foreach (object wait in DeliveryShot(chemist, swarm, pistol, resource, next, false, 19, row,
-                                () => new UnitAttack(swarm) { IsSingleAttack = true })) yield return wait;
+                            foreach (object wait in DeliveryShot(chemist, swarm, pistol, resource, next, false, 19, row, null, false))
+                                yield return wait;
                         }
                         else
                             foreach (object wait in DeliveryShot(chemist, swarm, pistol, resource, next, label == "swarmLive", 19, row))
                                 yield return wait;
+                        Game.Instance.IsPaused = false;
                         yield return GameSeconds(6.5);
                     }
+                    Expect((int)rows["swarmExpired"]["attackRolls"] == 1 && (int)rows["swarmExpired"]["damageTaken"] == 0 &&
+                        (long)rows["swarmExpired"]["liveDischarges"] == 0 && (string)rows["swarmExpired"]["layerAfterAdvance"] != "Present",
+                        "swarm: the expired-layer shot was not an ordinary one stopped by the swarm rule");
                     Expect((int)rows["swarmOrdinary"]["attackRolls"] == 1 && (int)rows["swarmOrdinary"]["damageTaken"] == 0 &&
                         (long)rows["swarmOrdinary"]["liveDischarges"] == 0,
                         "swarm: the ordinary shot was not stopped by the native swarm rule");
@@ -185,6 +199,7 @@ namespace KmgLoaderCompatHarness
                 BlueprintUnitFact immunity = NativeFireImmunity();
                 rows["fireImmunityFact"] = immunity == null ? null : immunity.name;
                 UnitEntityData immune = Dummy(chemist, spot);
+                Game.Instance.IsPaused = false;
                 yield return GameSeconds(0.5);
                 if (immunity != null) immune.Descriptor.AddFact(immunity);
                 var fire = new JObject();
@@ -193,10 +208,12 @@ namespace KmgLoaderCompatHarness
                 Expect(immunity != null && (long)fire["liveDischarges"] == 1 && DeliveryTotal(fire) == 0 && (int)fire["damageTaken"] > 0,
                     "fire immunity: the ordnance was not stopped while the base damage applied");
                 RemoveWitness(immune);
+                Game.Instance.IsPaused = false;
                 yield return GameSeconds(6.5);
 
                 // A critical (forced natural 20): one ordnance packet, not multiplied.
                 UnitEntityData critTarget = Dummy(chemist, spot);
+                Game.Instance.IsPaused = false;
                 yield return GameSeconds(0.5);
                 var crit = new JObject();
                 rows["critical"] = crit;
@@ -204,6 +221,7 @@ namespace KmgLoaderCompatHarness
                 int critTotal = DeliveryTotal(crit);
                 Expect((bool)crit["critical"] && (long)crit["deliveries"] == 1 && critTotal >= 8 && critTotal <= 28,
                     "critical: the ordnance packet was missing, repeated or multiplied (4d6+4 is 8..28)");
+                Game.Instance.IsPaused = false;
                 yield return GameSeconds(6.5);
 
                 // Vital Strike: one ordnance packet, not multiplied.
@@ -224,11 +242,13 @@ namespace KmgLoaderCompatHarness
                 }
                 else Expect(false, "Vital Strike: the native ability was not available to the fixture");
                 RemoveWitness(critTarget);
+                Game.Instance.IsPaused = false;
                 yield return GameSeconds(6.5);
 
                 // Misfire thresholds: natural 1, live, with and without Chemical Stability.
                 var stability = (BlueprintFeature)Member(set, "ChemicalStability");
                 UnitEntityData misfireTarget = Dummy(chemist, spot);
+                Game.Instance.IsPaused = false;
                 yield return GameSeconds(0.5);
                 foreach (bool withStability in new[] { false, true })
                 {
@@ -236,6 +256,7 @@ namespace KmgLoaderCompatHarness
                     var row = new JObject { ["chemicalStability"] = chemist.Descriptor.HasFact(stability) };
                     rows[withStability ? "naturalOneChemicalStability" : "naturalOneControl"] = row;
                     foreach (object wait in DeliveryShot(chemist, misfireTarget, pistol, resource, next, true, 1, row)) yield return wait;
+                    Game.Instance.IsPaused = false;
                     yield return GameSeconds(6.5);
                 }
                 Expect((string)rows["naturalOneControl"]["itemAfter"]["condition"] != "Normal",

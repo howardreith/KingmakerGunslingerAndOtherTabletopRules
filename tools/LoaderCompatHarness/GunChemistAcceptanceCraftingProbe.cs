@@ -246,6 +246,10 @@ namespace KmgLoaderCompatHarness
                 row["after"] = Balances(f, fault);
                 if (fault.Descriptor.HasFact(f.Marker)) fault.Descriptor.RemoveFact(f.Marker);
             }
+            JObject failing = (JObject)faults["after-first-output+compensation-fault"];
+            Expect((string)failing["tripped"] == "after-first-output+during-compensation" &&
+                ((string)failing["result"]["reason"] ?? "").Contains("compensation also failed"),
+                "failing compensation: the transaction did not report both causes");
             foreach (string label in new[] { "after-debit-before-output", "after-first-output" })
                 Expect((string)faults[label]["result"]["outcome"] == "refused" && JToken.DeepEquals(faults[label]["before"], faults[label]["after"]),
                     "fault " + label + ": the transaction did not compensate exactly (money, stack and allowance unchanged)");
@@ -305,7 +309,8 @@ namespace KmgLoaderCompatHarness
             if (two == null || three == null) { findings.Add("check: the saved crafters were not found by name"); yield break; }
             rows["loaded"] = Balances(f, crafters);
             JObject loaded = (JObject)rows["loaded"];
-            Expect((long)loaded["money"] == 0 && (int)loaded["flare"] == 40 && (int)loaded["dragon"] == 20 &&
+            // The setup ends at 0 gp, 60 Flare (20 + 20 + the failing-compensation case's kept output) and 20 Dragon's Breath.
+            Expect((long)loaded["money"] == 0 && (int)loaded["flare"] == 60 && (int)loaded["dragon"] == 20 &&
                 (bool)loaded["markers"][main.CharacterName] && (bool)loaded["markers"][CrafterTwoName] && (bool)loaded["markers"][CrafterThreeName],
                 "fresh load: balances, stacks or crafting markers did not persist");
             rows["censusAfterLoad"] = AcceptanceCensus(f);
@@ -317,14 +322,14 @@ namespace KmgLoaderCompatHarness
             rows["afterRest"] = Balances(f, crafters);
             JObject after = (JObject)rows["afterRest"];
             Expect((bool)rest["restSucceeded"] && !(bool)after["markers"][main.CharacterName] && !(bool)after["markers"][CrafterTwoName] &&
-                !(bool)after["markers"][CrafterThreeName] && (int)after["flare"] == 40 && (int)after["dragon"] == 20 && (long)after["money"] == 0,
+                !(bool)after["markers"][CrafterThreeName] && (int)after["flare"] == 60 && (int)after["dragon"] == 20 && (long)after["money"] == 0,
                 "rest: the allowances were not all restored, or the rest created stock or money");
             SetMoney(100);
             var again = new JObject();
             rows["mainFlareAfterRest"] = again;
             foreach (object wait in CraftByCommand(main, f.CraftFlare, again)) yield return wait;
             again["after"] = Balances(f, crafters);
-            Expect((long)again["after"]["money"] == 80 && (int)again["after"]["flare"] == 60,
+            Expect((long)again["after"]["money"] == 80 && (int)again["after"]["flare"] == 80,
                 "after rest: the main character could not craft its next batch for 20 gp");
         }
 
