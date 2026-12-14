@@ -1,0 +1,44 @@
+{
+  "name": "gun-chemist-item-restriction",
+  "description": "Review F17: an item restriction denies its own pistol only. A level-8 Gun Chemist companion with two Normal pistols; a real preceding infused discharge (set-1 pistol) uses the round allowance; the player's click order then keeps the ordinary pistol's attack and withholds the live one with its load, layer and duration intact. Exchanged hands, both-live (refused whole), both-ordinary, expired-layer and no-firing-authority controls.",
+  "ownerMods": [],
+  "fixtureSaves": [
+    "KMCS_AFTER_NORMAL_012_MODONLY.zks"
+  ],
+  "launches": [
+    {
+      "label": "item-restriction",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]",
+          "[gun-chemist][ready]",
+          "[gun-chemist][reload.infused]"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]",
+          "[gun-chemist][initialize-failed]"
+        ]
+      },
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "gun-chemist-item-restriction",
+            "match": "gunChemistItemRestriction",
+            "invariants": {
+              "class": "abca4797366d4df0831a418eee39069a",
+              "grit": "9876b3e744dd422b9c259d19861ad222",
+              "crossbow": "19a5092244dcf99478dcd73c974828b1"
+            },
+            "timeoutSeconds": 420
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -314,7 +314,10 @@ namespace KingmakerGunslinger.Firing
             if (actor == null || weapon == null ||
                 !ExactEquippedFirearmResolver.TryResolveItem(actor.Descriptor, weapon, out context, out reason))
                 return new HandResources(0, false, false, false);
-            bool usable = context.EffectiveCondition != FirearmCondition.Wrecked && !stale && !Held(actor, weapon, authorized);
+            // An item restriction (a Dragon's Breath load, a live infusion past the wielder's round allowance) leaves this
+            // pistol out of the order; its load, infusion and duration stay. The other pistol is planned as usual (F17).
+            bool usable = context.EffectiveCondition != FirearmCondition.Wrecked && !stale && !Held(actor, weapon, authorized) &&
+                FirearmUseEligibility.ItemShotRefusal(actor, weapon) == null;
             // A whole sequence counts grit regainable during it; a shot that must be possible now does not.
             ReloadTestMusketAvailability free;
             Deeds.LightningReloadAvailability lightning;
@@ -431,7 +434,9 @@ namespace KingmakerGunslinger.Firing
                 planning.Secondary.CanShoot(planning.SharedReloads, planning.LightningAvailable)) return true;
             bool bothWrecked = primary.EffectiveCondition == FirearmCondition.Wrecked &&
                 secondary.EffectiveCondition == FirearmCondition.Wrecked;
-            reason = bothWrecked
+            string restricted = FirearmUseEligibility.ItemShotRefusal(actor, primary.Weapon) ??
+                FirearmUseEligibility.ItemShotRefusal(actor, secondary.Weapon);
+            reason = restricted != null ? restricted + " The other pistol cannot fire now." : bothWrecked
                 ? "Both pistols are Wrecked."
                 : "Neither pistol can fire: both are unloaded (or held back after a misfire). Free a hand to reload.";
             return false;
