@@ -419,6 +419,13 @@ namespace KingmakerGunslinger.GunChemist
                 if (ModContext.TryGet(out context)) context.Logger.Failure("gun-chemist", "cartridge-selector.exclusion-failed",
                     "A cartridge supply selector could not switch the others off.", exception);
             }
+            try { GunChemistRuntime.OnModifierToggleChanged(__instance); }
+            catch (Exception exception)
+            {
+                ModContext context;
+                if (ModContext.TryGet(out context)) context.Logger.Failure("gun-chemist", "starred-modifier.exclusion-failed",
+                    "A starred ordnance modifier could not switch the others off.", exception);
+            }
         }
     }
 

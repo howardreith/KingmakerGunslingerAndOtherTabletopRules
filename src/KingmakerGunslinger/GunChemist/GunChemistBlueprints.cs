@@ -42,6 +42,15 @@ namespace KingmakerGunslinger.GunChemist
         internal BlueprintFeature ExplodingBullet;
         internal BlueprintActivatableAbility ExplodingBulletToggle;
         internal BlueprintBuff ExplodingBulletToggleBuff;
+        internal BlueprintBuff StarredModifierBuff;
+        internal BlueprintFeature PreciseBomb;
+        /// <summary>Every starred modifier toggle and the code it arms (Exploding Bullet and the conversions).</summary>
+        internal readonly Dictionary<BlueprintActivatableAbility, int> ModifierCodes =
+            new Dictionary<BlueprintActivatableAbility, int>();
+        internal readonly Dictionary<string, BlueprintFeature> ConversionFeatures =
+            new Dictionary<string, BlueprintFeature>(StringComparer.Ordinal);
+        internal readonly Dictionary<int, BlueprintActivatableAbility> ConversionToggles =
+            new Dictionary<int, BlueprintActivatableAbility>();
     }
 
     /// <summary>
@@ -73,11 +82,14 @@ namespace KingmakerGunslinger.GunChemist
         internal const string DiscoverySelectionGuid = "cd86c437488386f438dcc9ae727ea2a6";
         internal const string FighterCombatFeatSelectionGuid = "41c8486641f7d6d4283ca9dae4147a9f";
 
-        internal static readonly string[] Symbols = {
+        internal const string StarredModifierBuffSymbol = "KMG.GunChemist.StarredModifier.Buff";
+
+        internal static readonly string[] Symbols = new[] {
             ArchetypeSymbol, OrdnanceSymbol, ResourceSymbol, InfuseNextReloadSymbol, InfuseNextReloadBuffSymbol,
             InfusionSymbol, RoundMarkerSymbol, PoolInitializedSymbol, CartridgeSavantSymbol, GunsmithSymbol,
             ClearMisfireSymbol, RepeatFireCombatFeatSymbol, RepeatFireSymbol, ChemicalStabilitySymbol,
-            ExplodingBulletToggleBuffSymbol, ExplodingBulletToggleSymbol, ExplodingBulletSymbol };
+            ExplodingBulletToggleBuffSymbol, ExplodingBulletToggleSymbol, ExplodingBulletSymbol,
+            StarredModifierBuffSymbol }.Concat(GunChemistConversionSymbols.All()).ToArray();
 
         internal const string AlchemistClassGuid = "0937bec61c0dabc468428f496580c721";
         internal const string ThrowAnythingGuid = "65c538dcfd91930489ad3ab18ad9204b";
@@ -189,9 +201,18 @@ namespace KingmakerGunslinger.GunChemist
                     "DC. The target takes no extra splash. Only one starred modifier can apply to an infusion.",
                     set.AlchemistClass, set.Ordnance, ExplodingBulletRules.MinimumAlchemistLevel, icon,
                     set.ExplodingBulletToggle));
-            PublishDiscoveries(library, set.ChemicalStability, set.ExplodingBullet);
-            ExcludeFromNativeFastBombs(library, set);
+            set.ModifierCodes[set.ExplodingBulletToggle] = OrdnanceModifierCodes.ExplodingBullet;
+            set.PreciseBomb = BlueprintLibraryLookup.RequireExact<BlueprintFeature>(library,
+                OrdnanceConversionCatalog.PreciseBombGuid, "native Precise Bomb");
+            OrdnanceConversionRuntime.Configure(library);
+            RegisterConversions(library, registry, set);
             Validate(set, throwAnything, bombs, poisonResistance, poisonImmunity, firearmProficiency, gunsmithing);
+            // Shared native lists change only after every Gun Chemist identity validated, so a failed start leaves them
+            // untouched.
+            PublishDiscoveries(library, new[] { set.ChemicalStability, set.ExplodingBullet }
+                .Concat(set.ConversionFeatures.Values).ToArray());
+            ExcludeFromNativeFastBombs(library, set);
+            ExcludeFromNativeBombDiscoveries(library, set);
             return set;
         }
 
@@ -228,17 +249,104 @@ namespace KingmakerGunslinger.GunChemist
         /// </summary>
         private static void ExcludeFromNativeFastBombs(LibraryScriptableObject library, GunChemistBlueprintSet set)
         {
-            BlueprintFeature fastBombs = BlueprintLibraryLookup.RequireExact<BlueprintFeature>(library,
-                FastBombsFeatureGuid, "native Fast Bombs");
-            BlueprintComponent[] components = fastBombs.ComponentsArray ?? Array.Empty<BlueprintComponent>();
+            AppendNoArchetype(BlueprintLibraryLookup.RequireExact<BlueprintFeature>(library,
+                FastBombsFeatureGuid, "native Fast Bombs"), set, "$KMG_GunChemist_NoNativeFastBombs");
+        }
+
+        /// <summary>
+        /// The converted bomb discoveries: one Gun Chemist discovery per native family (its native name and icon, its own
+        /// description and prerequisites), granting one starred toggle per modifier choice (Cursed Bomb's four curses).
+        /// All toggles share one hidden armed marker; the toggle itself is the authority.
+        /// </summary>
+        private static void RegisterConversions(LibraryScriptableObject library, BlueprintRegistry registry,
+            GunChemistBlueprintSet set)
+        {
+            BlueprintUnitFactAccess access = BlueprintUnitFactAccess.Resolve();
+            set.StarredModifierBuff = registry.Register<BlueprintBuff>(StarredModifierBuffSymbol,
+                () => CreateHiddenBuff("KMG_GunChemist_StarredModifier_Buff", "Starred Modifier Armed",
+                    "A starred ordnance modifier is armed for the next infusion."));
+            foreach (string family in OrdnanceConversionCatalog.Families())
+            {
+                OrdnanceConversion[] choices = OrdnanceConversionCatalog.Family(family);
+                OrdnanceConversion first = choices[0];
+                BlueprintFeature native = BlueprintLibraryLookup.RequireExact<BlueprintFeature>(library,
+                    first.NativeFeatureGuid, "native " + family + " discovery");
+                var toggles = new List<BlueprintActivatableAbility>();
+                foreach (OrdnanceConversion choice in choices)
+                {
+                    BlueprintUnitFact named = choices.Length == 1 ? (BlueprintUnitFact)native :
+                        BlueprintLibraryLookup.RequireExact<BlueprintUnitFact>(library, choice.NativeAbilityGuid,
+                            "native " + choice.Title + " ability");
+                    OrdnanceConversion captured = choice;
+                    BlueprintActivatableAbility toggle = registry.Register<BlueprintActivatableAbility>(
+                        GunChemistConversionSymbols.Toggle(choice.Key),
+                        () => CreateConversionToggle(captured, access.DisplayNameOf(named), named.Icon,
+                            set.StarredModifierBuff));
+                    set.ModifierCodes[toggle] = choice.Code;
+                    set.ConversionToggles[choice.Code] = toggle;
+                    toggles.Add(toggle);
+                }
+                BlueprintFeature feature = registry.Register<BlueprintFeature>(GunChemistConversionSymbols.Feature(family),
+                    () => CreateConversionDiscovery(first, access.DisplayNameOf(native), native.Icon, set.AlchemistClass,
+                        set.Ordnance, toggles.ToArray()));
+                set.ConversionFeatures[family] = feature;
+            }
+        }
+
+        private static BlueprintActivatableAbility CreateConversionToggle(OrdnanceConversion conversion,
+            Kingmaker.Localization.LocalizedString nativeName, Sprite icon, BlueprintBuff armed)
+        {
+            BlueprintActivatableAbility toggle = CreateModifierToggle(
+                "KMG_GunChemist_Conversion_" + GunChemistConversionSymbols.Pascal(conversion.Key) + "_ActivatableAbility",
+                GunChemistConversionSymbols.LocalizationKey(conversion.Key) + ".Toggle", conversion.Title,
+                GunChemistConversionText.Toggle(conversion), armed, icon);
+            BlueprintUnitFactAccess.Resolve().Configure(toggle, nativeName,
+                LocalizationService.Create(GunChemistConversionSymbols.LocalizationKey(conversion.Key) + ".Toggle.Description",
+                    GunChemistConversionText.Toggle(conversion)), icon);
+            return toggle;
+        }
+
+        private static BlueprintFeature CreateConversionDiscovery(OrdnanceConversion first,
+            Kingmaker.Localization.LocalizedString nativeName, Sprite icon, BlueprintCharacterClass alchemist,
+            BlueprintFeature ordnance, BlueprintActivatableAbility[] toggles)
+        {
+            string pascal = GunChemistConversionSymbols.Pascal(first.FamilyKey);
+            BlueprintFeature feature = CreateDiscovery("KMG_GunChemist_Conversion_" + pascal + "_Feature",
+                "KMG.GunChemist.Conversion." + pascal, first.Title, GunChemistConversionText.Discovery(first.FamilyKey),
+                alchemist, ordnance, first.MinimumLevel, icon, toggles);
+            BlueprintUnitFactAccess.Resolve().Configure(feature, nativeName,
+                LocalizationService.Create("KMG.GunChemist.Conversion." + pascal + ".Description",
+                    GunChemistConversionText.Discovery(first.FamilyKey)), icon);
+            return feature;
+        }
+
+        /// <summary>
+        /// Native discoveries that grant a thrown bomb or bomb uses already require Bombs, which a Gun Chemist never has;
+        /// this archetype is also excluded explicitly (as the game excludes the Vivisectionist from Fast Bombs), so a
+        /// compatibility patch that relaxes their prerequisites still cannot re-grant a native throw or bomb resource.
+        /// Breath Weapon Bomb is hidden this way on every path; ordinary Alchemists keep every native choice.
+        /// </summary>
+        private static void ExcludeFromNativeBombDiscoveries(LibraryScriptableObject library, GunChemistBlueprintSet set)
+        {
+            IEnumerable<string> guids = OrdnanceConversionCatalog.All.Select(value => value.NativeFeatureGuid).Distinct()
+                .Concat(new[] { OrdnanceConversionCatalog.BreathWeaponBombFeatureGuid,
+                    OrdnanceConversionCatalog.ExtraBombsFeatureGuid });
+            foreach (string guid in guids)
+                AppendNoArchetype(BlueprintLibraryLookup.RequireExact<BlueprintFeature>(library, guid,
+                    "native bomb discovery " + guid), set, "$KMG_GunChemist_NoNativeBombDiscovery");
+        }
+
+        private static void AppendNoArchetype(BlueprintFeature feature, GunChemistBlueprintSet set, string name)
+        {
+            BlueprintComponent[] components = feature.ComponentsArray ?? Array.Empty<BlueprintComponent>();
             if (components.OfType<Kingmaker.Blueprints.Classes.Prerequisites.PrerequisiteNoArchetype>().Any(value =>
                     ReferenceEquals(value.Archetype, set.Archetype)))
                 return;
             var exclusion = ScriptableObject.CreateInstance<Kingmaker.Blueprints.Classes.Prerequisites.PrerequisiteNoArchetype>();
-            exclusion.name = "$KMG_GunChemist_NoNativeFastBombs";
+            exclusion.name = name;
             exclusion.CharacterClass = set.AlchemistClass;
             exclusion.Archetype = set.Archetype;
-            fastBombs.ComponentsArray = components.Concat(new BlueprintComponent[] { exclusion }).ToArray();
+            feature.ComponentsArray = components.Concat(new BlueprintComponent[] { exclusion }).ToArray();
         }
 
         internal static IEnumerable<int> BombLevels()
@@ -256,6 +364,8 @@ namespace KingmakerGunslinger.GunChemist
             feature.Ranks = 1;
             feature.IsClassFeature = true;
             feature.Groups = new[] { FeatureGroup.Discovery };
+            // Gun Chemist-only: hidden from every other character's discovery list (native flag for unavailable rows).
+            feature.HideNotAvailibleInUI = true;
             var components = new List<BlueprintComponent>();
             var gunChemist = ScriptableObject.CreateInstance<Kingmaker.Blueprints.Classes.Prerequisites.PrerequisiteFeature>();
             gunChemist.name = "$" + internalName + "_RequiresOrdnance";
@@ -611,25 +721,48 @@ namespace KingmakerGunslinger.GunChemist
             BlueprintArchetype archetype = set.Archetype;
             List<BlueprintFeatureBase> removed = archetype.RemoveFeatures.SelectMany(value => value.Features).ToList();
             List<BlueprintFeatureBase> added = archetype.AddFeatures.SelectMany(value => value.Features).ToList();
-            if (archetype.GetParentClass() != set.AlchemistClass ||
-                !archetype.RemoveFeatures.Select(value => value.Level).SequenceEqual(GunChemistLevelPlan.RemovalLevels()) ||
-                removed.Count(value => ReferenceEquals(value, bombs)) != 10 ||
-                removed.Count(value => ReferenceEquals(value, throwAnything)) != 1 ||
-                removed.Count(value => ReferenceEquals(value, poisonResistance)) != 3 ||
-                removed.Count(value => ReferenceEquals(value, poisonImmunity)) != 1 ||
-                removed.Count != GunChemistLevelPlan.RemovedFeatureCount ||
-                added.Count(value => ReferenceEquals(value, set.CartridgeSavant)) != SavantLevels.Length ||
-                archetype.AddFeatures.Length != 1 + SavantLevels.Length +
-                    (SavantLevels.Contains(RepeatFireLevel) ? 0 : 1) || archetype.AddFeatures[0].Level != 1 ||
-                !archetype.AddFeatures[0].Features.SequenceEqual(new BlueprintFeatureBase[] {
-                    firearmProficiency, gunsmithing, set.Ordnance, set.Gunsmith }) ||
-                added.Count(value => ReferenceEquals(value, set.RepeatFire)) != 1 ||
-                archetype.AddFeatures.Single(entry => entry.Features.Contains(set.RepeatFire)).Level != RepeatFireLevel ||
-                set.RepeatFire.AllFeatures.Length < 2 ||
-                set.InfuseNextReload.Buff != set.InfuseNextReloadBuff ||
-                set.InfuseNextReload.IsOnByDefault ||
-                set.Infusion.ComponentsArray.OfType<OrdnanceInfusionMarkerComponent>().Count() != 1)
-                throw new InvalidOperationException("Gun Chemist blueprint validation failed.");
+            var failures = new List<string>();
+            Action<string, bool> check = (name, ok) => { if (!ok) failures.Add(name); };
+            check("parent-class", archetype.GetParentClass() == set.AlchemistClass);
+            check("removal-levels", archetype.RemoveFeatures.Select(value => value.Level)
+                .SequenceEqual(GunChemistLevelPlan.RemovalLevels()));
+            check("removed-bombs", removed.Count(value => ReferenceEquals(value, bombs)) == 10);
+            check("removed-throw-anything", removed.Count(value => ReferenceEquals(value, throwAnything)) == 1);
+            check("removed-poison-resistance", removed.Count(value => ReferenceEquals(value, poisonResistance)) == 3);
+            check("removed-poison-immunity", removed.Count(value => ReferenceEquals(value, poisonImmunity)) == 1);
+            check("removed-count", removed.Count == GunChemistLevelPlan.RemovedFeatureCount);
+            check("savant-ranks", added.Count(value => ReferenceEquals(value, set.CartridgeSavant)) == SavantLevels.Length);
+            check("addition-entries", archetype.AddFeatures.Length == 1 + SavantLevels.Length +
+                (SavantLevels.Contains(RepeatFireLevel) ? 0 : 1));
+            check("level-1-entry", archetype.AddFeatures.Length > 0 && archetype.AddFeatures[0].Level == 1 &&
+                archetype.AddFeatures[0].Features.SequenceEqual(new BlueprintFeatureBase[] {
+                    firearmProficiency, gunsmithing, set.Ordnance, set.Gunsmith }));
+            check("repeat-fire", added.Count(value => ReferenceEquals(value, set.RepeatFire)) == 1 &&
+                archetype.AddFeatures.Single(entry => entry.Features.Contains(set.RepeatFire)).Level == RepeatFireLevel &&
+                set.RepeatFire.AllFeatures.Length >= 2);
+            check("infuse-toggle", set.InfuseNextReload.Buff == set.InfuseNextReloadBuff && !set.InfuseNextReload.IsOnByDefault);
+            check("infusion-marker", set.Infusion.ComponentsArray.OfType<OrdnanceInfusionMarkerComponent>().Count() == 1);
+            check("conversion-families", set.ConversionFeatures.Count == OrdnanceConversionCatalog.Families().Count());
+            check("conversion-toggles", set.ConversionToggles.Count == OrdnanceConversionCatalog.All.Length &&
+                set.ModifierCodes.Count == OrdnanceConversionCatalog.All.Length + 1 &&
+                set.ModifierCodes.Values.Distinct().Count() == set.ModifierCodes.Count);
+            foreach (OrdnanceConversion conversion in OrdnanceConversionCatalog.All)
+            {
+                BlueprintActivatableAbility toggle;
+                BlueprintFeature feature;
+                bool ok = set.ConversionToggles.TryGetValue(conversion.Code, out toggle) &&
+                    set.ConversionFeatures.TryGetValue(conversion.FamilyKey, out feature) &&
+                    toggle.Buff == set.StarredModifierBuff && !toggle.IsOnByDefault && toggle.Icon != null &&
+                    feature.Icon != null && feature.HideNotAvailibleInUI &&
+                    feature.ComponentsArray.OfType<AddFacts>().Any(value => value.Facts.Contains(toggle)) &&
+                    (conversion.MinimumLevel == 0 ||
+                        feature.ComponentsArray.OfType<Kingmaker.Blueprints.Classes.Prerequisites.PrerequisiteClassLevel>()
+                            .Any(value => value.Level == conversion.MinimumLevel && value.CharacterClass == set.AlchemistClass));
+                check("conversion:" + conversion.Key, ok);
+            }
+            if (failures.Count > 0)
+                throw new InvalidOperationException("Gun Chemist blueprint validation failed: " +
+                    string.Join(", ", failures.ToArray()) + ".");
         }
 
         private static LevelEntry Entry(int level, params BlueprintFeatureBase[] features)

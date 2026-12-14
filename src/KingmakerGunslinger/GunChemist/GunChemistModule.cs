@@ -3,6 +3,8 @@ using System.IO;
 using System.Linq;
 using Kingmaker.Blueprints;
 using Kingmaker.Blueprints.Classes;
+using Kingmaker.Blueprints.Classes.Prerequisites;
+using UnityEngine;
 using KingmakerGunslinger.Blueprints;
 using KingmakerGunslinger.Bootstrap;
 using UnityModManagerNet;
@@ -72,7 +74,8 @@ namespace KingmakerGunslinger.GunChemist
                 BlueprintBootstrap.GunslingerClass.Gunsmithing == null)
                 return "blocked: firearm proficiency or Gunsmithing is unavailable";
             string modDirectory = Path.GetDirectoryName(context.Assembly.Location);
-            var registry = new BlueprintRegistry(library, BlueprintManifest.Load(modDirectory), context.Logger);
+            BlueprintManifest manifest = BlueprintManifest.Load(modDirectory);
+            var registry = new BlueprintRegistry(library, manifest, context.Logger);
             GunChemistBlueprintSet set;
             try
             {
@@ -86,12 +89,48 @@ namespace KingmakerGunslinger.GunChemist
                 throw;
             }
             GunChemistRuntime.Configure(set);
+            int ifrit = ExcludeFromBombFavoredClassOption(library, manifest, set);
             bool publish = context.FeatureModules.Active.Gunslinger;
             Published = Publish(set.AlchemistClass, set.Archetype, publish);
             context.Logger.Info("gun-chemist", "ready", "archetype=" + set.Archetype.AssetGuid + ";published=" +
                 Published + ";gunslingerModule=" + publish + ";alchemistArchetypes=" +
-                string.Join(",", set.AlchemistClass.Archetypes.Select(value => value.name).ToArray()));
+                string.Join(",", set.AlchemistClass.Archetypes.Select(value => value.name).ToArray()) +
+                ";ifritBombDamageExcluded=" + ifrit);
             return "ready";
+        }
+
+        internal static readonly string[] BombFavoredClassSymbols = {
+            "KMG.FavoredClass.Alchemist.BombDamage.Partial", "KMG.FavoredClass.Alchemist.BombDamage.Full" };
+
+        /// <summary>
+        /// The mod's Ifrit "+1 bomb damage" favored-class option raises native bomb damage only, which a Gun Chemist does
+        /// not have: it stays unavailable to this archetype (as to Vivisectionists), by one appended exclusion on each of
+        /// its two leaves. Returns how many leaves carry it (0 when the Favored Class module did not publish them).
+        /// </summary>
+        internal static int ExcludeFromBombFavoredClassOption(LibraryScriptableObject library, BlueprintManifest manifest,
+            GunChemistBlueprintSet set)
+        {
+            int excluded = 0;
+            foreach (string symbol in BombFavoredClassSymbols)
+            {
+                BlueprintManifestEntry entry = manifest.ResolveActive(symbol, typeof(BlueprintFeature));
+                BlueprintScriptableObject found;
+                if (!library.BlueprintsByAssetId.TryGetValue(entry.Id.Value, out found)) continue;
+                var leaf = found as BlueprintFeature;
+                if (leaf == null) throw new InvalidOperationException(symbol + " is not a feature.");
+                BlueprintComponent[] components = leaf.ComponentsArray ?? Array.Empty<BlueprintComponent>();
+                if (!components.OfType<PrerequisiteNoArchetype>().Any(value => ReferenceEquals(value.Archetype, set.Archetype)))
+                {
+                    var exclusion = ScriptableObject.CreateInstance<PrerequisiteNoArchetype>();
+                    exclusion.name = "$" + leaf.name + "_NoGunChemist";
+                    exclusion.CharacterClass = set.AlchemistClass;
+                    exclusion.Archetype = set.Archetype;
+                    exclusion.Group = Prerequisite.GroupType.All;
+                    leaf.ComponentsArray = components.Concat(new BlueprintComponent[] { exclusion }).ToArray();
+                }
+                excluded++;
+            }
+            return excluded;
         }
 
         /// <summary>Appends the archetype once to the native Alchemist's archetype list (module on), never duplicating
