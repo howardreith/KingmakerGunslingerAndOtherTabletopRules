@@ -2372,6 +2372,7 @@ namespace KingmakerGunslinger.DomainTests
             Case("gun-chemist.repeat-fire-never-empty", GunChemistClassFeatureTests.RepeatFireIsNeverEmpty),
             Case("gun-chemist.live-ordnance-misfire", GunChemistClassFeatureTests.LiveOrdnanceMisfireAdjustments),
             Case("gun-chemist.exploding-bullet", GunChemistClassFeatureTests.ExplodingBulletAndStarredModifiers),
+            Case("gun-chemist.level-plan", GunChemistResolutionTests.LevelPlanMatchesTheInstalledProgression),
             Case("dual-pistols.plan-limits-each-pistol", DualPlanLimitsEachPistolToItsOwnRounds),
             Case("dual-pistols.plan-never-transfers", DualPlanNeverTransfersAnEmptyPistolsAttacks),
             Case("dual-pistols.plan-off-hand-only-keeps-schedule", DualPlanOffHandOnlyKeepsItsScheduledAttacks),

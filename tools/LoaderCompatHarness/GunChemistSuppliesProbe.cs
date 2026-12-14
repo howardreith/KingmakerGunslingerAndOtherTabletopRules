@@ -58,6 +58,7 @@ namespace KmgLoaderCompatHarness
             Record["census"] = SupplyCensus(flare, dragon);
             Expect((int)Record["census"]["blueprintReferences"] == 0, "a vendor or loot blueprint references a cartridge");
             Expect((int)Record["census"]["liveSharedStock"] == 0, "live shared-vendor stock contains a cartridge");
+            Expect((int)Record["census"]["liveSharedTables"] >= 0, "the live shared-vendor stock could not be read");
 
             if (!main.Descriptor.HasFact(gunsmithing)) main.Descriptor.AddFact(gunsmithing);
             if (!main.Descriptor.HasFact(proficiency)) main.Descriptor.AddFact(proficiency);
@@ -248,11 +249,15 @@ namespace KmgLoaderCompatHarness
                 if (blueprint == null || targets.Contains(blueprint)) continue;
                 scanned++;
                 foreach (BlueprintComponent component in blueprint.ComponentsArray ?? new BlueprintComponent[0])
-                    if (component != null && References(component, targets, 0)) hits.Add(blueprint.name + "/" + component.GetType().Name);
+                {
+                    // The two recipes legitimately name their outputs; they are the only permitted route.
+                    if (component == null || component.GetType().Name == "CraftAlchemicalCartridgesAbilityLogic") continue;
+                    if (References(component, targets, 0)) hits.Add(blueprint.name + "/" + component.GetType().Name);
+                }
             }
             int live = 0;
             object tables = Game.Instance.Player.SharedVendorTables;
-            FieldInfo cache = tables == null ? null : tables.GetType().GetField("m_Cache", BindingFlags.Instance | BindingFlags.NonPublic);
+            FieldInfo cache = tables == null ? null : tables.GetType().GetField("m_Dictionary", BindingFlags.Instance | BindingFlags.NonPublic);
             var collections = cache == null ? null : cache.GetValue(tables) as IDictionary;
             if (collections != null)
                 foreach (object value in collections.Values)
@@ -263,6 +268,7 @@ namespace KmgLoaderCompatHarness
                 ["blueprintsScanned"] = scanned,
                 ["blueprintReferences"] = hits.Count,
                 ["blueprintReferenceSamples"] = new JArray(hits.Take(10)),
+                ["recipeReferencesExcluded"] = "CraftAlchemicalCartridgesAbilityLogic",
                 ["liveSharedTables"] = collections == null ? -1 : collections.Count,
                 ["liveSharedStock"] = live
             };
