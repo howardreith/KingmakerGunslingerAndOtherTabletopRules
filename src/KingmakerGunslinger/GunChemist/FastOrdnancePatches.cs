@@ -27,4 +27,24 @@ namespace KingmakerGunslinger.GunChemist
             }
         }
     }
+
+    /// <summary>
+    /// A native full attack plans its attacks (UnitAttack.InitAttacks, inside OnStart before the first attack can end the
+    /// command): an armed Infuse Full Attack is bound to this exact command (review F15).
+    /// </summary>
+    [HarmonyPatch(typeof(UnitAttack), "InitAttacks")]
+    internal static class FastOrdnanceFullAttackStartPatch
+    {
+        private static void Postfix(UnitAttack __instance)
+        {
+            try { GunChemistRuntime.OnFullAttackInitialized(__instance); }
+            catch (Exception exception)
+            {
+                ModContext context;
+                if (ModContext.TryGet(out context)) context.Logger.Failure("gun-chemist", "fast-ordnance.arm-failed",
+                    "A full attack began, but its Infuse Full Attack intent could not be bound.", exception);
+            }
+        }
+    }
 }
+

@@ -44,5 +44,16 @@ namespace KingmakerGunslinger.DomainTests
             Assertions.True(InfuseFullAttackPolicy.UsesFullAttackIntent(false, true), "otherwise the full-attack arm applies");
             Assertions.True(!InfuseFullAttackPolicy.UsesFullAttackIntent(false, false), "nothing applies");
         }
+
+        /// <summary>Review F16: the two infusion modes exclude each other in both directions.</summary>
+        internal static void InfusionModesAreExclusive()
+        {
+            Assertions.Equal(InfusionMode.FullAttack, InfusionModePolicy.OtherModeToSwitchOff(true, false),
+                "switching Infuse Next Reload on switches Infuse Full Attack off");
+            Assertions.Equal(InfusionMode.NextReload, InfusionModePolicy.OtherModeToSwitchOff(false, true),
+                "switching Infuse Full Attack on switches Infuse Next Reload off");
+            Assertions.Equal(InfusionMode.None, InfusionModePolicy.OtherModeToSwitchOff(false, false),
+                "any other toggle (a discovery modifier) switches neither mode off");
+        }
     }
 }

@@ -25,8 +25,12 @@ the KMG-only game copy, fixture `KMCS_AFTER_NORMAL_012_MODONLY.zks`, one launch.
 | After a prior infused single shot this round (live 1, delivered 1) | 2 / 2 | 0 | 0 | 2 | 0 | 0 | 0 | 0 | off | **round and infusion kept** |
 | Without Fast Ordnance | 2 / 2 | 1 | 1 | 0 | 0 | 0 | 0 (reload ordinary) | 0 | n/a | infusion consumed by the first shot |
 
-Not covered natively here, and covered by domain tests:
-- an interrupted or cancelled full attack (the native `OnEnded` boundary closes the chain);
+**Pending (not exercised natively).** The domain tests check only these cases' policy predicates (chain opening and
+continuation inputs, the reload predicate); they do not exercise the end callback, the toggle's lifetime, resource
+exhaustion or a two-weapon sequence:
 - target loss mid-chain;
 - uses running out with the arm on;
-- a two-pistol full attack.
+- a two-pistol full attack;
+- a cancelled or denied full attack (as opposed to an interrupted one).
+
+The interruption case is now exercised natively for review F15 (below, after the correction).

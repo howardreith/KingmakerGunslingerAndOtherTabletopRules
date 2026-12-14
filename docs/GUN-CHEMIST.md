@@ -294,7 +294,12 @@ with the lab evidence.
   - Infuse Next Reload keeps precedence for the very next load.
   - An already infused first shot fires without a further charge, and an ordinary preloaded first round stays
     ordinary.
-  - The arm switches off when the full attack it served ends, or when uses run out (one explanation).
+  - The arm belongs to the full attack that begins while it is on: a postfix on the native `UnitAttack.InitAttacks`,
+    which runs before the first attack can end the command, binds the intent to that exact command. Only that
+    command's own reloads are infused. Its end (completion, interruption before any reload, denial or cancellation)
+    switches the arm off. Uses running out also switch it off, with one explanation (review F15).
+  - Infuse Next Reload and Infuse Full Attack exclude each other: switching either on switches the other off. To
+    infuse the first shot, use Infuse Next Reload and reload first, then switch Infuse Full Attack on (review F16).
 - **Allowance evaluation.** The ordinary discharge evaluation is chain-aware. Scatter Shot, Dead Shot and Dragon's
   Breath keep the one-per-round allowance (they are not full attacks).
 
@@ -375,6 +380,8 @@ merged up the stack.
 | F12 (second review) | E3 observer | The turn-based Dragon's Breath positive case makes up to three genuine firing turns, each from a fresh infused load. A legitimate misfire (11/36) is recorded separately, and one successful infused cone with matching damage is required. The resolution scenario compares the applied total with the damage taken by every unit (the cone also reaches fixture companions). |
 | F12 (third review) | E3 observer | The runtime counts a committed discharge before it rolls, so attempts are classified by the committed-discharge and misfire counter deltas plus the resolution. The fixture refills the pool (four infusions) and every fresh reload must attach an infusion. A harness-only prefix seeds two misfires, then a success; native PASS, session 20261214T145452Z. The earlier 031315Z PASS covers only the first-attempt success path. Scope: the fixture restores the Blunderbuss to Normal between attempts, so this is not evidence of the player's repair interaction. |
 | F14 (third review) | E4 observer | Caught firing errors fail. The explosion controls must show they discharged: uninfused ends empty and Wrecked with targets and no contribution; non-explosive ends empty and Broken with its infusion consumed and no explosion. The retained e4-c3 rows were re-evaluated with no rerun; the original and revised verdicts are both PASS. |
+| F15 (fourth review) | E6 | Infuse Full Attack was cleared at a full attack's end only after an infused reload, so an interruption before the first reload left it armed for a later full attack. The intent is now bound to the exact command when its sequence begins (`UnitAttack.InitAttacks` postfix) and cleared at that command's end regardless; only that command's reloads are infused. Native regression: interrupted before the first reload, then a second full attack without re-arming. |
+| F16 (fourth review) | E6 | Infuse Next Reload and Infuse Full Attack are now exclusive, in both directions (the toggle-change handler); precedence remains only as a backstop. The descriptions explain the first-shot workflow. |
 | F13 (second review) | E5 | Targeted dispel succeeds automatically against the dispeller's own eligible spell effects, keeping descending order, one shared roll and at most one actual removal. The dispeller is the infusion's creator (the Alchemist level of the check), also when another character fires a transferred infusion. Tested with an own case and an identical foreign control; the native observer adds an own effect at caster level 25 below a foreign one at 26. |
 
 Native limits that remain:
