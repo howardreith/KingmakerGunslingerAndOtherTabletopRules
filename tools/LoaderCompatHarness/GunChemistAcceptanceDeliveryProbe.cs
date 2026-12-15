@@ -117,7 +117,7 @@ namespace KmgLoaderCompatHarness
             row["critical"] = made.Any(shot => shot.Key.IsCriticalConfirmed);
             row["damageTaken"] = target.Descriptor.Damage - damage;
             var applied = observer.Damage.Skip(damageEvents).OfType<JObject>().Where(evt =>
-                (bool?)evt["fromShooter"] == true && (string)evt["target"] == target.Blueprint.name && (string)evt["kind"] == "hitPoints").ToArray();
+                (string)evt["sourceId"] == shooter.UniqueId && (string)evt["targetId"] == target.UniqueId && (string)evt["kind"] == "hitPoints").ToArray();
             row["ownWeaponDamage"] = applied.Where(evt => (bool)evt["hasAttackRoll"]).Sum(evt => (int)evt["applied"]);
             row["ownSeparateDamage"] = applied.Where(evt => !(bool)evt["hasAttackRoll"]).Sum(evt => (int)evt["applied"]);
             row["liveDischarges"] = Counter(GunChemistRuntimeType, "LiveDischarges") - live;
@@ -155,6 +155,7 @@ namespace KmgLoaderCompatHarness
             Vector3 spot = chemist.Position + chemist.OrientationDirection * 5f;
             var rows = new JObject();
             Record["delivery"] = rows;
+            if (clockAndSwarm) rows["isolated"] = IsolateAttackWitnesses(chemist);
             try
             {
                 // Warm-up against a dummy (starts combat).
@@ -208,27 +209,8 @@ namespace KmgLoaderCompatHarness
                                 "expired control did not start with a real twelve-second infusion");
                             long remaining = (long)ItemProof(pistol)["remainingSeconds"];
                             row["lifetimeSeconds"] = remaining;
-                            if (clockAndSwarm)
-                            {
-                                var times = new JArray();
-                                row["boundaries"] = times;
-                                foreach (int offset in new[] { -1, 0, 1 })
-                                {
-                                    long expected = (long)paid["deadlineTicks"] + offset;
-                                    long delta = expected - Game.Instance.TimeController.GameTime.Ticks;
-                                    if (delta > 0) Game.Instance.AdvanceGameTime(TimeSpan.FromTicks(delta));
-                                    long actual = Game.Instance.TimeController.GameTime.Ticks;
-                                    var preview = Product(GunChemistRuntimeType).GetMethod("PreviewLayer", Any)
-                                        .Invoke(null, new object[] { pistol });
-                                    var snapshot = ItemProof(pistol);
-                                    times.Add(new JObject { ["expected"] = expected, ["actual"] = actual,
-                                        ["live"] = preview != null, ["item"] = snapshot });
-                                    Expect(actual == expected && (preview != null) == (offset < 0) &&
-                                        (int)snapshot["loadedRounds"] == 1, "native fractional boundary at " + offset);
-                                }
-                            }
                             Game.Instance.IsPaused = false;
-                            yield return GameSeconds(clockAndSwarm ? 3 : remaining + 3);
+                            yield return GameSeconds(remaining + 3);
                             row["layerAfterAdvance"] = ItemProof(pistol)["layerStatus"];
                             foreach (object wait in DeliveryShot(chemist, swarm, pistol, resource, next, false, 19, row, null, false))
                                 yield return wait;
@@ -275,11 +257,52 @@ namespace KmgLoaderCompatHarness
                 foreach (object wait in DeliveryShot(chemist, immune, pistol, resource, next, true, 19, fire)) yield return wait;
                 Expect(immunity != null && (long)fire["liveDischarges"] == 1 && DeliveryTotal(fire) > 0 && (int)fire["ownSeparateDamage"] == 0 && (int)fire["ownWeaponDamage"] > 0,
                     "fire immunity: the ordnance was not stopped while the base damage applied");
+                if (clockAndSwarm)
+                {
+                    var message = (string)ProductStatic("KingmakerGunslinger.Diagnostics.NativeCombatLog", "LastMessage");
+                    fire["published"] = message;
+                    Expect(message != null && message.Contains("for 0 fire damage (") && !message.Contains("Dispelling Bomb"),
+                        "immunity should report real zero damage");
+                    var photos = new JArray();
+                    fire["screenshots"] = photos;
+                    foreach (object w in CaptureGc(photos, "immune-zero")) yield return w;
+                }
                 RemoveWitness(immune);
                 Game.Instance.IsPaused = false;
                 yield return GameSeconds(6.5);
 
-                if (clockAndSwarm) yield break;
+                if (clockAndSwarm)
+                {
+                    // Keep jumps after all native commands. A time advance in combat can strand the
+                    // next command. The expired shot above uses a separate naturally elapsed layer.
+                    Game.Instance.IsPaused = true;
+                    PrepareLoad(chemist, pistol, resource, next, true);
+                    var paid = ItemProof(pistol);
+                    var row = new JObject { ["paid"] = paid };
+                    rows["clock"] = row;
+                    Expect((string)paid["layerStatus"] == "Present" &&
+                        (decimal)paid["expires"] - (decimal)paid["applied"] == 24m &&
+                        (long)paid["deadlineTicks"] % TimeSpan.TicksPerSecond != 0 &&
+                        ((JArray)paid["nativeDeadlines"]).Values<long>().Contains((long)paid["deadlineTicks"]),
+                        "missing fractional Intelligence 18 layer");
+                        var times = new JArray();
+                        row["boundaries"] = times;
+                        foreach (int offset in new[] { -1, 0, 1 })
+                        {
+                            long expected = (long)paid["deadlineTicks"] + offset;
+                            long delta = expected - Game.Instance.TimeController.GameTime.Ticks;
+                            if (delta > 0) Game.Instance.AdvanceGameTime(TimeSpan.FromTicks(delta));
+                            long actual = Game.Instance.TimeController.GameTime.Ticks;
+                            var preview = Product(GunChemistRuntimeType).GetMethod("PreviewLayer", Any)
+                                .Invoke(null, new object[] { pistol });
+                            var snapshot = ItemProof(pistol);
+                            times.Add(new JObject { ["expected"] = expected, ["actual"] = actual,
+                                ["live"] = preview != null, ["item"] = snapshot });
+                            Expect(actual == expected && (preview != null) == (offset < 0) &&
+                                (int)snapshot["loadedRounds"] == 1, "native fractional boundary at " + offset);
+                        }
+                    yield break;
+                }
                 // A critical (forced natural 20): one ordnance packet, not multiplied.
                 UnitEntityData critTarget = Dummy(chemist, spot);
                 Game.Instance.IsPaused = false;
