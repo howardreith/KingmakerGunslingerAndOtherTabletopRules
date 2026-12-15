@@ -89,6 +89,42 @@ namespace KmgLoaderCompatHarness
             }
         }
 
+        private void CheckScatterRecipient(JObject row, string key, UnitEntityData unit, int code, bool ally, bool precise)
+        {
+            var state = (JObject)row[key];
+            var rolls = ((JArray)row["attacks"]).Where(x => (string)x["id"] == unit.UniqueId).ToList();
+            var saves = ((JArray)row["saves"]).Where(x => (string)x["who"] == unit.UniqueId).ToList();
+            var damage = ((JArray)row["packets"]).Where(x => (string)x["targetId"] == unit.UniqueId).ToList();
+            var splash = damage.Where(x => !(bool)x["hasAttackRoll"]).ToList();
+            var weapon = damage.Where(x => (bool)x["hasAttackRoll"]).ToList();
+            bool excluded = ally && precise;
+            bool damaging = !excluded && code != 7;
+            bool savesHere = !excluded && (code == 5 || code == 6 || code == 7);
+            bool resisted = saves.Count == 1 && (bool)saves[0]["passed"];
+            bool rider = savesHere && !resisted;
+            string label = "scatter " + code + " (" + key + ", " + unit.UniqueId + "): ";
+            state["id"] = unit.UniqueId;
+            state["size"] = unit.Descriptor.State.Size.ToString();
+            state["splashPackets"] = splash.Count;
+            state["basePackets"] = weapon.Count;
+            state["saves"] = saves.Count;
+            state["preciseExcluded"] = excluded;
+            Expect(rolls.Count == 1 && ((JArray)row["nativeTargets"]).Values<string>().Contains(unit.UniqueId) &&
+                (bool)rolls[0]["hit"] == (key != "miss"), label + "absent, duplicate or incorrect roll in final plan");
+            Expect(key != "large" || unit.Descriptor.State.Size == Size.Large, label + "not a native Large target");
+            Expect(splash.Count == (damaging ? 1 : 0) && (!damaging || (int)splash[0]["beforeDifficulty"] == 10) &&
+                weapon.Count == (key == "miss" ? 0 : 1) && (int)state["damage"] == damage.Sum(d => (int)d["applied"]),
+                label + "wrong base or splash packets or total");
+            Expect(saves.Count == (savesHere ? 1 : 0) && (!savesHere || (string)saves[0]["type"] ==
+                (code == 7 ? "Fortitude" : "Reflex")), label + "wrong number or kind of saves");
+            Expect((bool)state["dazzled"] == (rider && code == 5) && (bool)state["entangled"] == (rider && code == 6) &&
+                (bool)state["nauseated"] == (rider && code == 7), label + "splash rider differs from this unit's own save");
+            Expect(!(bool)state["delayedAcid"] && !(bool)state["prone"] && !(bool)state["glued"] && !(bool)state["cursed"] &&
+                !(bool)state["burning"] && !(bool)state["blinded"], label + "direct rider leaked");
+            if (savesHere && (key == "hit" || key == "miss"))
+                Expect(resisted == (key == "hit"), label + "mixed save control missing");
+        }
+
         private IEnumerator<object> GunChemistAcceptanceRiders()
         {
             Game.Instance.IsPaused = true;
@@ -103,7 +139,7 @@ namespace KmgLoaderCompatHarness
             chemist.Descriptor.Stats.Dexterity.BaseValue = 18;
             Level(chemist, alchemist, archetype, 12);
             foreach (BlueprintFeature feature in features.Values) chemist.Descriptor.AddFact(feature);
-            chemist.Descriptor.AddFact(ResourcesLibrary.TryGetBlueprint<BlueprintFeature>("5c396342f614dd644a48c3af08d79701"));
+            var preciseFact = chemist.Descriptor.AddFact(ResourcesLibrary.TryGetBlueprint<BlueprintFeature>("5c396342f614dd644a48c3af08d79701"));
             chemist.IsBrainActive = false;
             chemist.Stats.AdditionalAttackBonus.BaseValue = 100;
             observer.Shooters.Add(chemist);
@@ -121,10 +157,13 @@ namespace KmgLoaderCompatHarness
             yield return GameSeconds(0.5);
             try
             {
-                foreach (int code in new[] { 2, 3, 5, 6, 7, 11, 12 })
+                foreach (int test in new[] { 2, 3, 5, 6, 7, 11, 12, -5 })
                 {
-                    var row = new JObject();
-                    rows["scatter-" + code] = row;
+                    bool precise = test > 0;
+                    int code = Math.Abs(test);
+                    if (!precise) chemist.Descriptor.RemoveFact(preciseFact);
+                    var row = new JObject { ["precise"] = precise };
+                    rows[precise ? "scatter-" + code : "allyControl"] = row;
                     Game.Instance.IsPaused = true;
                     Vector3 ahead = slinger.Position + slinger.OrientationDirection * 3f;
                     Vector3 side = Vector3.Cross(slinger.OrientationDirection, Vector3.up).normalized;
@@ -135,7 +174,10 @@ namespace KmgLoaderCompatHarness
                     Game.Instance.IsPaused = false;
                     yield return GameSeconds(0.5);
                     Game.Instance.IsPaused = true;
+                    if (large == null) { findings.Add("Missing native Large witness"); yield break; }
                     foreach (UnitEntityData unit in new[] { hit, miss, large, ally }) if (unit != null) Pin(unit, true);
+                    hit.Descriptor.Stats.SaveReflex.AddModifier(100, (GameLogicComponent)null, ModifierDescriptor.UntypedStackable);
+                    hit.Descriptor.Stats.SaveFortitude.AddModifier(100, (GameLogicComponent)null, ModifierDescriptor.UntypedStackable);
                     miss.Descriptor.Stats.AC.AddModifier(300, (GameLogicComponent)null, ModifierDescriptor.UntypedStackable);
                     // The conversion armed on the chemist; the infused blunderbuss handed to the Gunslinger.
                     foreach (ActivatableAbility armed in chemist.Descriptor.ActivatableAbilities.Enumerable.ToArray())
@@ -151,6 +193,15 @@ namespace KmgLoaderCompatHarness
                     row["nativeTargets"] = new JArray(native.Select(unit => unit.UniqueId));
                     var units = new[] { hit, miss, large, ally };
                     var before = units.Select(unit => unit == null ? 0 : unit.Descriptor.Damage).ToArray();
+                    var tape = new CartridgeSaves();
+                    foreach (var unit in units) { observer.Units.Add(unit); tape.Tracked.Add(unit); }
+                    var attacks = new JArray();
+                    row["attacks"] = attacks;
+                    int damageIndex = observer.Damage.Count;
+                    row["allyNonEnemy"] = !slinger.IsEnemy(ally);
+                    Expect((bool)row["allyNonEnemy"] && slinger.IsEnemy(large) && slinger.IsEnemy(hit) && slinger.IsEnemy(miss),
+                        "recipient faction mismatch");
+                    Kingmaker.PubSubSystem.EventBus.Subscribe(tape);
                     int naturalSeed = SeedD20(19);
                     int[] forced = Enumerable.Repeat(19, Math.Max(1, native.Length)).ToArray();
                     string error = null;
@@ -160,12 +211,21 @@ namespace KmgLoaderCompatHarness
                         scatterRuntime.GetMethods(Any).Single(method => method.Name == "Execute" &&
                             method.GetParameters()[1].ParameterType == typeof(UnitEntityData))
                             .Invoke(null, new object[] { slinger, hit,
-                                (Action<RuleAttackWithWeapon>)(attack => { UnityEngine.Random.InitState(naturalSeed); Kingmaker.RuleSystem.Rulebook.Trigger(attack); }),
+                                (Action<RuleAttackWithWeapon>)(attack =>
+                                {
+                                    UnityEngine.Random.InitState(naturalSeed);
+                                    Kingmaker.RuleSystem.Rulebook.Trigger(attack);
+                                    attacks.Add(new JObject { ["id"] = attack.Target.UniqueId, ["hit"] = attack.AttackRoll.IsHit,
+                                        ["natural"] = (int)attack.AttackRoll.Roll });
+                                }),
                                 forced });
                     }
                     catch (TargetInvocationException exception) { error = (exception.InnerException ?? exception).Message; }
-                    Game.Instance.IsPaused = false;
-                    yield return GameSeconds(1.0);
+                    finally { Kingmaker.PubSubSystem.EventBus.Unsubscribe(tape); }
+                    row["saves"] = tape.Rows;
+                    row["packets"] = new JArray(observer.Damage.Skip(damageIndex).Where(x =>
+                        (string)x["sourceId"] == slinger.UniqueId && units.Any(u => u.UniqueId == (string)x["targetId"])));
+
                     Game.Instance.IsPaused = true;
                     row["error"] = error;
                     row["lastDelivery"] = (string)ProductStatic(GunChemistRuntimeType, "LastDelivery");
@@ -174,32 +234,18 @@ namespace KmgLoaderCompatHarness
                     row["large"] = large == null ? null : RiderState(large, before[2]);
                     row["ally"] = RiderState(ally, before[3]);
                     row["itemAfter"] = ItemProof(gun);
-                    // Expectations: every enemy recipient (the missed one included) gets the splash branch once; no
-                    // direct-only rider anywhere; Precise keeps the ally out of the alchemical splash.
-                    bool damaging = code != 7;
-                    foreach (string who in new[] { "hit", "miss", "large" })
-                    {
-                        if (row[who] == null || row[who].Type == JTokenType.Null) continue;
-                        JObject state = (JObject)row[who];
-                        Expect(!(bool)state["delayedAcid"] && !(bool)state["prone"] && !(bool)state["glued"] && !(bool)state["cursed"] &&
-                            !(bool)state["burning"] && !(bool)state["blinded"],
-                            "scatter " + code + " (" + who + "): a direct-only rider reached a splash recipient");
-                    }
-                    Expect(error == null && (int)row["itemAfter"]["loadedRounds"] == 0, "scatter " + code + ": the scatter did not discharge (" + error + ")");
-                    if (damaging) Expect((int)row["miss"]["damage"] == 10, "scatter " + code + ": the missed enemy did not take exactly the minimum (10) once");
-                    if (code == 5) Expect((bool)row["miss"]["dazzled"] || ((string)row["lastDelivery"] ?? "").Contains("saved"),
-                        "scatter Blinding: the splash dazzle is missing");
-                    // A recipient that made its save is recorded as saved in the delivery and carries no splash rider.
-                    if (code == 6) Expect((bool)row["miss"]["entangled"] || ((string)row["lastDelivery"] ?? "").Contains("saved"),
-                        "scatter Tanglefoot: the splash entangle is missing");
-                    if (code == 7) Expect((bool)row["miss"]["nauseated"] && (int)row["miss"]["damage"] == 0, "scatter Choking: no nausea, or damage dealt");
-                    Expect(!(bool)row["ally"]["dazzled"] && !(bool)row["ally"]["entangled"] && !(bool)row["ally"]["nauseated"],
-                        "scatter " + code + ": Precise Bomb did not keep the ally out of the splash rider");
+                    Expect(error == null && (int)row["itemAfter"]["loadedRounds"] == 0,
+                        "scatter " + code + ": discharge failed " + error);
+                    CheckScatterRecipient(row, "hit", hit, code, false, precise);
+                    CheckScatterRecipient(row, "miss", miss, code, false, precise);
+                    CheckScatterRecipient(row, "large", large, code, false, precise);
+                    CheckScatterRecipient(row, "ally", ally, code, true, precise);
                     foreach (UnitEntityData unit in units) if (unit != null) RemoveWitness(unit);
                     Game.Instance.IsPaused = false;
                     yield return GameSeconds(6.5);
                 }
 
+                chemist.Descriptor.AddFact(ResourcesLibrary.TryGetBlueprint<BlueprintFeature>("5c396342f614dd644a48c3af08d79701"));
                 // Direct shots by the chemist: ongoing effects over following rounds, the four curses, a persisting curse choice.
                 var pistol = new ItemEntityWeapon(Firearm("Pistol"));
                 chemist.Body.HandsEquipmentSets[0].PrimaryHand.InsertItem(pistol);

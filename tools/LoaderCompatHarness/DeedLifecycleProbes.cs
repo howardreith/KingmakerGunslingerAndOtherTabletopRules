@@ -251,6 +251,7 @@ namespace KmgLoaderCompatHarness
                 if (evt.Target == null || !Units.Contains(evt.Target)) return;
                 var row = new JObject
                 {
+                    ["targetId"] = evt.Target.UniqueId, ["sourceId"] = evt.Initiator?.UniqueId,
                     ["kind"] = "hitPoints", ["source"] = evt.Initiator == null ? null : evt.Initiator.Blueprint.name, ["target"] = evt.Target.Blueprint.name,
                     ["amount"] = evt.Damage, ["gameSeconds"] = Now(),
                     ["fromShooter"] = evt.Initiator != null && Shooters.Contains(evt.Initiator),
