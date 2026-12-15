@@ -136,6 +136,12 @@ namespace KmgLoaderCompatHarness
                         row["plannedFaces"] = new JArray(plannedFaces[index]);
                         GunChemistDragonsBreathSeed.Pending = SeedD6Pair(plannedFaces[index][0], plannedFaces[index][1]);
                     }
+                    var timed = ItemProof(blunderbuss);
+                    row["timedLayer"] = timed;
+                    Expect((bool)row["turnBased"] && (string)timed["layerStatus"] == "Present" &&
+                        (decimal)timed["expires"] - (decimal)timed["applied"] >= 12m &&
+                        ((JArray)timed["nativeDeadlines"]).Values<long>().Contains((long)timed["deadlineTicks"]),
+                        "turn-based paid deadline does not match the native enchantment");
                     row["allowanceUsed"] = (bool)Product(GunChemistRuntimeType).GetMethod("UsedAllowance", Any)
                         .Invoke(null, new object[] { chemist });
                     row["before"] = States(turn);

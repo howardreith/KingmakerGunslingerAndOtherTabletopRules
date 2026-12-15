@@ -111,6 +111,8 @@ namespace KmgLoaderCompatHarness
             row["finished"] = order.IsFinished;
             row["commandResult"] = order.Result.ToString();
             row["attackRolls"] = made.Count;
+            row["actualRolls"] = new JArray(made.Select(x => new JObject { ["target"] = x.Key.Target.UniqueId,
+                ["hit"] = x.Key.IsHit, ["exactItem"] = ReferenceEquals(x.Key.Weapon, pistol) }));
             row["naturals"] = new JArray(made.Select(shot => (int)shot.Key.Roll));
             row["critical"] = made.Any(shot => shot.Key.IsCriticalConfirmed);
             row["damageTaken"] = target.Descriptor.Damage - damage;
@@ -130,7 +132,7 @@ namespace KmgLoaderCompatHarness
             return match.Success ? int.Parse(match.Groups[1].Value) : -1;
         }
 
-        private IEnumerator<object> GunChemistAcceptanceDelivery()
+        private IEnumerator<object> GunChemistAcceptanceDelivery(bool clockAndSwarm = false)
         {
             Game.Instance.IsPaused = true;
             var alchemist = ResourcesLibrary.TryGetBlueprint<BlueprintCharacterClass>(AlchemistClassGuid);
@@ -198,10 +200,35 @@ namespace KmgLoaderCompatHarness
                             row["infusedLoad"] = ProductReload(chemist, Ammo("BlackPowder"), Ammo("LeadBall"));
                             next.IsOn = false;
                             chemist.Descriptor.Stats.Intelligence.BaseValue = 18;
+                            var paid = ItemProof(pistol);
+                            row["beforeExpiry"] = paid;
+                            Expect((bool)row["infusedLoad"]["attachmentCommitted"] && (string)paid["layerStatus"] == "Present" &&
+                                (int)paid["loadedRounds"] == 1 && (decimal)paid["expires"] - (decimal)paid["applied"] == 12m &&
+                                ((JArray)paid["nativeDeadlines"]).Values<long>().Contains((long)paid["deadlineTicks"]),
+                                "expired control did not start with a real twelve-second infusion");
                             long remaining = (long)ItemProof(pistol)["remainingSeconds"];
                             row["lifetimeSeconds"] = remaining;
+                            if (clockAndSwarm)
+                            {
+                                var times = new JArray();
+                                row["boundaries"] = times;
+                                foreach (int offset in new[] { -1, 0, 1 })
+                                {
+                                    long expected = (long)paid["deadlineTicks"] + offset;
+                                    long delta = expected - Game.Instance.TimeController.GameTime.Ticks;
+                                    if (delta > 0) Game.Instance.AdvanceGameTime(TimeSpan.FromTicks(delta));
+                                    long actual = Game.Instance.TimeController.GameTime.Ticks;
+                                    var preview = Product(GunChemistRuntimeType).GetMethod("PreviewLayer", Any)
+                                        .Invoke(null, new object[] { pistol });
+                                    var snapshot = ItemProof(pistol);
+                                    times.Add(new JObject { ["expected"] = expected, ["actual"] = actual,
+                                        ["live"] = preview != null, ["item"] = snapshot });
+                                    Expect(actual == expected && (preview != null) == (offset < 0) &&
+                                        (int)snapshot["loadedRounds"] == 1, "native fractional boundary at " + offset);
+                                }
+                            }
                             Game.Instance.IsPaused = false;
-                            yield return GameSeconds(remaining + 3);
+                            yield return GameSeconds(clockAndSwarm ? 3 : remaining + 3);
                             row["layerAfterAdvance"] = ItemProof(pistol)["layerStatus"];
                             foreach (object wait in DeliveryShot(chemist, swarm, pistol, resource, next, false, 19, row, null, false))
                                 yield return wait;
@@ -210,6 +237,13 @@ namespace KmgLoaderCompatHarness
                             foreach (object wait in DeliveryShot(chemist, swarm, pistol, resource, next, label == "swarmLive", 19, row))
                                 yield return wait;
                         Game.Instance.IsPaused = false;
+                        Expect((int)row["attackRolls"] == 1 && (bool)row["actualRolls"][0]["hit"] &&
+                            (bool)row["actualRolls"][0]["exactItem"] && (string)row["actualRolls"][0]["target"] == swarm.UniqueId &&
+                            (int)row["itemBefore"]["instanceHash"] == (int)row["itemAfter"]["instanceHash"] &&
+                            (int)row["itemBefore"]["loadedRounds"] == 1 && (int)row["itemAfter"]["loadedRounds"] == 0 &&
+                            (label == "swarmLive" ? (long)row["deliveries"] == 1 :
+                                (long)row["deliveries"] == 0 && (int)row["ownSeparateDamage"] == 0 &&
+                                (string)row["itemBefore"]["layerStatus"] == "Absent"), label + ": missing exact hit or debit");
                         if ((int)row["attackRolls"] == 0)
                         {
                             findings.Add(label + ": no attack roll. See actor, command, load and clock snapshots.");
@@ -245,6 +279,7 @@ namespace KmgLoaderCompatHarness
                 Game.Instance.IsPaused = false;
                 yield return GameSeconds(6.5);
 
+                if (clockAndSwarm) yield break;
                 // A critical (forced natural 20): one ordnance packet, not multiplied.
                 UnitEntityData critTarget = Dummy(chemist, spot);
                 Game.Instance.IsPaused = false;
