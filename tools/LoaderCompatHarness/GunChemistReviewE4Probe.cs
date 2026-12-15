@@ -344,6 +344,25 @@ namespace KmgLoaderCompatHarness
             }
         }
 
+        // Scoped to this exact fixture reference. The same layer must survive a no-op removal
+        // and be recovered after a later failure, without invoking any delivery callback.
+        private static ItemEntityWeapon faultItem;
+        private static UnitEntityData faultWielder;
+        private static int faultCount;
+        private static bool RefusePaidRemoval(object __0)
+        {
+            if (!ReferenceEquals(__0, faultItem)) return true;
+            faultCount++;
+            return false;
+        }
+
+        private static void FailAfterRoundMarker(UnitEntityData __0)
+        {
+            if (!ReferenceEquals(__0, faultWielder) || !UsedAllowance(__0)) return;
+            faultCount++;
+            throw new InvalidOperationException("controlled after round marker");
+        }
+
         private IEnumerable<object> DeadShotProbeFailure(UnitEntityData chemist, UnitEntityData slinger, BlueprintAbilityResource resource,
             UnitEntityData target, JObject rows)
         {
@@ -389,8 +408,58 @@ namespace KmgLoaderCompatHarness
                 UsedAllowance(slinger) == (bool)row["marker"] && Counter(GunChemistRuntimeType, "LiveDischarges") == live,
                 "probe fault failed to restore paid load, original deadlines, allowance or grit");
             fail = false;
+            foreach (bool reject in new[] { true, false })
+            {
+                string key = reject ? "refusedRemoval" : "afterMarker";
+                var proof = new JObject { ["liveBefore"] = ItemProof(gun), ["allowanceBefore"] = UsedAllowance(slinger),
+                    ["gritBefore"] = Grit(slinger), ["creatorBefore"] = Uses(chemist), ["creatorId"] = chemist.UniqueId };
+                row[key] = proof;
+                var runtime = Product(GunChemistRuntimeType);
+                var method = reject ? runtime.GetNestedType("Carrier", Any).GetMethod("Remove", Any) :
+                    runtime.GetMethod("UseAllowance", Any);
+                var hook = new Harmony12.HarmonyMethod(typeof(DeedLifecycleProbe).GetMethod(
+                    reject ? "RefusePaidRemoval" : "FailAfterRoundMarker", Any));
+                var patch = Harmony12.HarmonyInstance.Create("KmgLoaderCompatHarness.DeadShot." + key);
+                faultItem = gun;
+                faultWielder = slinger;
+                faultCount = 0;
+                int priorProbes = probes;
+                try
+                {
+                    patch.Patch(method, reject ? hook : null, reject ? null : hook);
+                    try { execute.Invoke(null, args); }
+                    catch (TargetInvocationException ex) { proof["failure"] = ex.InnerException.Message; }
+                }
+                finally
+                {
+                    faultWielder = null;
+                    faultItem = null;
+                    patch.Unpatch(method, reject ? Harmony12.HarmonyPatchType.Prefix : Harmony12.HarmonyPatchType.Postfix, patch.Id);
+                }
+                proof["faultCount"] = faultCount;
+                proof["probes"] = probes - priorProbes;
+                proof["calls"] = deliveries;
+                proof["liveAfter"] = ItemProof(gun);
+                proof["creatorAfter"] = Uses(chemist);
+                proof["gritAfter"] = Grit(slinger);
+                proof["allowanceAfter"] = UsedAllowance(slinger);
+                proof["debits"] = Counter(GunChemistRuntimeType, "LiveDischarges") - live;
+                proof["landed"] = Counter(GunChemistRuntimeType, "Deliveries") - hits;
+                Expect(faultCount == 1 && (int)proof["probes"] == 2 && deliveries == 0 &&
+                    (string)proof["failure"] == (reject ? "The discharged infusion layer was not cleared." : "controlled after round marker") &&
+                    ReferenceEquals(slinger.Body.PrimaryHand.MaybeWeapon, gun) && Kept(proof, "live") &&
+                    JToken.DeepEquals(proof["liveBefore"]["nativeDeadlines"], proof["liveAfter"]["nativeDeadlines"]) &&
+                    (string)proof["liveBefore"]["condition"] == (string)proof["liveAfter"]["condition"] &&
+                    (string)proof["liveBefore"]["record"] == (string)row["liveBefore"]["record"] &&
+                    (long)proof["debits"] == 0 && (long)proof["landed"] == 0 &&
+                    Grit(slinger) == (int)row["grit"] && Uses(chemist) == (int)row["creatorPool"] &&
+                    UsedAllowance(slinger) == (bool)row["marker"], key + ": failed commitment did not preserve the paid shot");
+            }
             execute.Invoke(null, args);
             row["afterRetry"] = ItemProof(gun);
+            row["deliveryCalls"] = deliveries;
+            row["creatorAfterRetry"] = Uses(chemist);
+            Expect(Uses(chemist) == (int)row["creatorPool"], "the retry changed the creator's already paid use");
             // A hit roll returns before the projectile resolves. Advance real controller frames
             // before counting delivery. A paused clock jump also leaves Buffs.RawFacts unticked.
             row["atReturn"] = Counter(GunChemistRuntimeType, "Deliveries") - hits;
