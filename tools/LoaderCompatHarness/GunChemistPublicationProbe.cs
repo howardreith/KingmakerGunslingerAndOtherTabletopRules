@@ -29,6 +29,7 @@ namespace KmgLoaderCompatHarness
         internal static void InstallPublicationFault(HarmonyInstance harmony)
         {
             var module = Product(PublicationModule);
+            RegistrationEvidence["completedAtInstall"] = (bool)ProductStatic(PublicationModule, "_completed");
             harmony.Patch(module.GetMethod("Publish", Any), null, new HarmonyMethod(typeof(DeedLifecycleProbe).GetMethod("FailPublication", Any)));
             harmony.Patch(module.GetMethod("Initialize", Any), new HarmonyMethod(typeof(DeedLifecycleProbe).GetMethod("TryPublication", Any)), null);
         }
@@ -96,7 +97,7 @@ namespace KmgLoaderCompatHarness
             var choices = ResourcesLibrary.TryGetBlueprint<BlueprintFeatureSelection>("cd86c437488386f438dcc9ae727ea2a6");
             var option = (BlueprintFeature)Member(ProductStatic(GunChemistRuntimeType, "Blueprints"), "ChemicalStability");
             row["ownedChoicesAfterRetry"] = choices.AllFeatures.Count(x => ReferenceEquals(x, option));
-            Expect((string)row["fault"] == "controlled late publication failure" && (bool)row["configuredDuring"] &&
+            Expect((bool?)row["completedAtInstall"] == false && (string)row["fault"] == "controlled late publication failure" && (bool)row["configuredDuring"] &&
                 (int)row["grantsBefore"] == 3 && (int)row["grantsDuring"] == 5 && (int)row["grantsAfterFault"] == 3 &&
                 (bool)row["catalogRestored"] && (bool)row["registryRestored"] && (bool)row["runtimeRestored"] &&
                 (int)row["componentChanges"] == 0 && (int)row["grantChanges"] == 0 && grants.Length == 5 &&

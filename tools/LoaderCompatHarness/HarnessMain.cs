@@ -19,7 +19,6 @@ namespace KmgLoaderCompatHarness
         private static UnityModManager.ModEntry entry;
         private static HarmonyInstance harmony;
         private static Evidence evidence;
-        private static bool probeGunChemistStartup;
         private static bool productHooksInstalled;
 
         public static bool Load(UnityModManager.ModEntry modEntry)
@@ -57,7 +56,14 @@ namespace KmgLoaderCompatHarness
                 result["conditions"] = ReproductionConditions.Apply(harmony, request.Conditions);
                 if (request.Steps != null)
                     foreach (var step in request.Steps)
-                        if (step.Match == "gunChemistPublication") probeGunChemistStartup = true;
+                        if (step.Match == "gunChemistPublication")
+                        {
+                            // LoadAfter binds the product assembly here. Its first OnUpdate can finish
+                            // registration before our own OnUpdate is called.
+                            DeedLifecycleProbe.InstallPublicationFault(harmony);
+                            result["publicationObserver"] = "installed during harness Load";
+                            break;
+                        }
                 TurnChannelFixture.Install(harmony, request);
             }
             catch (Exception exception)
@@ -85,11 +91,6 @@ namespace KmgLoaderCompatHarness
                 {
                     // After every mod's Load: the product assembly is resolvable through its loader entry.
                     productHooksInstalled = true;
-                    if (probeGunChemistStartup)
-                    {
-                        try { DeedLifecycleProbe.InstallPublicationFault(harmony); }
-                        catch (Exception ex) { evidence.Event("publicationHookUnavailable", ex.ToString()); }
-                    }
                     try { ToggleClick.Install(harmony); }
                     catch (Exception exception) { evidence.Event("toggleHookUnavailable", exception.Message); }
                     try { PanelText.Install(harmony); }
