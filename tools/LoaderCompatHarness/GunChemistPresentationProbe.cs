@@ -137,10 +137,13 @@ namespace KmgLoaderCompatHarness
                 PrepareLoad(chemist, pistol, resource, next, false);
                 SelectAsPlayer(chemist);
                 foreach (object w in Frames(32)) yield return w;
-                var group = ActionBarManager.Instance.Group.GroupElements.First(v => v.SlotType == ActionBarSlotType.Spell);
+                // Native KMG recipes occupy the activatable palette even though their facts are BlueprintAbility.
+                var group = ActionBarManager.Instance.Group.GroupElements.First(v => v.SlotType == ActionBarSlotType.ActivatableAbility);
                 if (!group.ToggleState) group.OnClick();
                 foreach (object w in Frames(22)) yield return w;
                 var slots = group.GetComponentsInChildren<ActionBarGroupSlot>(false);
+                rows["palette"] = new JArray(slots.Select(s => SlotFact(s) as BlueprintScriptableObject)
+                    .Where(f => f != null).Select(f => f.AssetGuid));
                 var recipes = new Dictionary<string, BlueprintAbility>
                 {
                     ["basic"] = ResourcesLibrary.TryGetBlueprint<BlueprintAbility>("8d7bb3a3e9444600b636fa58076a219b"),
@@ -150,18 +153,23 @@ namespace KmgLoaderCompatHarness
                 foreach (var recipe in recipes)
                 {
                     var slot = slots.FirstOrDefault(s => ReferenceEquals(SlotFact(s), recipe.Value));
+                    if (slot != null) RevealIconRow(slot.transform);
                     var trigger = slot == null ? null : (TooltipTrigger)Member(slot, "Tooltip");
                     foreach (object w in CaptureRulesTip(trigger, recipe.Key, "one batch per rest", rows, photos)) yield return w;
                 }
                 // Ask the native tooltip to render the actual owned feature, anchored on the crafting palette.
-                var anchor = slots.First(s => ReferenceEquals(SlotFact(s), craft.CraftFlare));
-                var feature = anchor.gameObject.AddComponent<TooltipTrigger>();
-                try
+                var anchor = slots.FirstOrDefault(s => ReferenceEquals(SlotFact(s), craft.CraftFlare));
+                if (anchor != null)
                 {
-                    feature.SetObject(craft.Gunsmithing);
-                    foreach (object w in CaptureRulesTip(feature, "feature", "one batch per rest", rows, photos)) yield return w;
+                    RevealIconRow(anchor.transform);
+                    var feature = anchor.gameObject.AddComponent<TooltipTrigger>();
+                    try
+                    {
+                        feature.SetObject(craft.Gunsmithing);
+                        foreach (object w in CaptureRulesTip(feature, "feature", "one batch per rest", rows, photos)) yield return w;
+                    }
+                    finally { UnityEngine.Object.Destroy(feature); }
                 }
-                finally { UnityEngine.Object.Destroy(feature); }
                 if (group.ToggleState) group.OnClick();
                 var kit = bag.Items.First(i => i.Blueprint == craft.Kit);
                 foreach (object w in InventoryRulesTip(chemist, kit, "kit", "one batch per rest", rows, photos)) yield return w;
