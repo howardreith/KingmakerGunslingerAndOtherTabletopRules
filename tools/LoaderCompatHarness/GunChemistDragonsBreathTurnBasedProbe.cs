@@ -31,6 +31,19 @@ namespace KmgLoaderCompatHarness
     /// </summary>
     internal sealed partial class DeedLifecycleProbe
     {
+        // The discharge counter includes misfires. Read the observed outcome
+        // independently of the renderer, rejecting unknown classifications.
+        internal static bool ValidFanReadback(JObject row)
+        {
+            string outcome = (string)row["classification"];
+            bool success = outcome == "success";
+            bool misfire = outcome == "misfire";
+            return (success || misfire || outcome == "refused") &&
+                (long)row["conesDelta"] == (outcome == "refused" ? 0 : 1) &&
+                (long)row["misfiresDelta"] == (misfire ? 1 : 0) &&
+                (int)row["fanCount"] == (success ? 1 : 0) && (int)row["fxFailure"] == 0;
+        }
+
         private IEnumerator<object> GunChemistDragonsBreathTurnBased()
         {
             Game game = Game.Instance;
@@ -182,8 +195,6 @@ namespace KmgLoaderCompatHarness
                     row["conesDelta"] = Counter(ResolutionRuntimeType, "DragonsBreathCones") - cones;
                     row["fanCount"] = Convert.ToInt32(ProductStatic(CueType, "Fans")) - fans;
                     row["fxFailure"] = Convert.ToInt32(ProductStatic(CueType, "Failed")) - failed;
-                    Expect((int)row["fanCount"] == (long)row["conesDelta"] && (int)row["fxFailure"] == 0,
-                        "one fan required per successful discharge, none on misfire");
                     row["misfiresDelta"] = Counter(ResolutionRuntimeType, "DragonsBreathMisfires") - misfires;
                     row["withheldDelta"] = Counter(GunChemistRuntimeType, "WithheldShots") - withheld;
                     row["seedApplied"] = GunChemistDragonsBreathSeed.Applied - seeded;
@@ -194,6 +205,7 @@ namespace KmgLoaderCompatHarness
                     bool misfire = committed && (long)row["misfiresDelta"] == 1 && resolution.Contains(";misfire");
                     bool success = committed && (long)row["misfiresDelta"] == 0 && resolution.Contains("infused=True");
                     row["classification"] = index == 0 ? "refused" : misfire ? "misfire" : success ? "success" : "unclassified";
+                    Expect(ValidFanReadback(row), "one fan required per successful discharge, none on misfire");
                     if (index == 0)
                     {
                         Expect((bool)row["allowanceUsed"] && !(bool)row["providersAllow"],

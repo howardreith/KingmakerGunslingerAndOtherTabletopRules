@@ -40,6 +40,20 @@ namespace KmgLoaderCompatHarness
     /// </summary>
     internal sealed partial class DeedLifecycleProbe
     {
+        // Checks only. ItemProof includes the instant of sampling as well as the
+        // absolute expiry. Preserve the latter and every field of the actual load.
+        internal static bool SamePreviewItem(JObject before, JObject after)
+        {
+            if (before == null || after == null || before["instanceHash"] == null ||
+                before["observedTicks"] == null || after["observedTicks"] == null ||
+                (long)before["observedTicks"] > (long)after["observedTicks"] ||
+                ((string)before["layerStatus"] == "Present" && (before["deadlineTicks"] == null ||
+                    (long)after["observedTicks"] >= (long)before["deadlineTicks"]))) return false;
+            var comparison = (JObject)after.DeepClone();
+            comparison["observedTicks"] = before["observedTicks"].DeepClone();
+            return JToken.DeepEquals(before, comparison);
+        }
+
         private IEnumerable<object> CaptureGc(JArray photos, string name)
         {
             if (string.IsNullOrEmpty(evidenceDirectory)) { photos.Add("NO-EVIDENCE-DIRECTORY:" + name); yield break; }
@@ -583,7 +597,7 @@ namespace KmgLoaderCompatHarness
                     game.DefaultPointerController.ClearPointerMode();
                     record["afterCancel"] = ItemProof(gun);
                     Expect((bool)record["targetingAvailable"] && (int)record["beforePreview"]["loadedRounds"] == 1 &&
-                        JToken.DeepEquals(record["beforePreview"], record["afterCancel"]), "Dragon's Breath preview was unavailable or consumed its round");
+                        SamePreviewItem((JObject)record["beforePreview"], (JObject)record["afterCancel"]), "Dragon's Breath preview was unavailable or consumed its round");
                 }
             }
             finally
