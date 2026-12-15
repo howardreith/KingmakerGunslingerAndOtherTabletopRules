@@ -433,8 +433,8 @@ namespace KingmakerGunslinger.GunChemist
         /// </summary>
         internal static string AllowanceRefusal(UnitEntityData wielder, ItemEntityWeapon weapon)
         {
-            OrdnanceDischargeEvaluation evaluation = EvaluateShot(wielder, weapon);
-            return evaluation != null && evaluation.Decision == OrdnanceDischargeDecision.WithheldRoundAllowance
+            // Availability checks are observations. Only the actual discharge path may remove a stale layer.
+            return UsedAllowance(wielder) && PreviewLayer(weapon) != null
                 ? Name(wielder) + " already fired an infused shot this round." : null;
         }
 
