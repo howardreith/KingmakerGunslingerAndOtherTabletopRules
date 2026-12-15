@@ -13,8 +13,8 @@ instruction, 2026-12-13). Merging, release, deployment and visual approval stay 
 | E2 | Flare and Dragon's Breath supplies: items, recipes, shared crafting allowance, store exclusion, ammunition profiles, loaded tokens, cartridge selector | Draft PR #282; native PASS |
 | E3 | Flare and Dragon's Breath resolutions, Cartridge Savant | Draft PR #283; native PASS |
 | E4 | Class features and unique discoveries: Gunsmith (Clear Misfire) and the shared starter, Repeat Fire, transfer misfire rules, scatter and Dead Shot ordnance, order-level allowance, Chemical Stability, Exploding Bullet | Draft PR #284; native PASS |
-| E5 | The nine discovery conversions (twelve starred modifiers), Precise Bomb, swarms, native bomb-discovery, Breath Weapon Bomb, Extra Bombs and Ifrit exclusions | Draft PR (stacked on E4); native PASS |
-| E6 | Fast Ordnance and Infuse Full Attack | Not started |
+| E5 | The nine discovery conversions (starred modifiers and the unstarred Dispelling Bomb), Precise Bomb, swarms, native bomb-discovery, Breath Weapon Bomb, Extra Bombs and Ifrit exclusions | Draft PR #285; native PASS; review corrections accepted |
+| E6 | Fast Ordnance and Infuse Full Attack | Draft PR (stacked on E5); native PASS |
 | E7 | Art binding and exports, presentation and localization pass, player guide, native acceptance (GC01-GC12) | Not started |
 
 ## Intake (2026-12-13)
@@ -274,6 +274,35 @@ with the lab evidence.
   - A missing native rider blueprint fails start closed.
 - **Fast Ordnance and Infuse Full Attack** move to their own effort (E6). Art, guide and acceptance follow in E7.
 
+## E6 design (Fast Ordnance and Infuse Full Attack)
+
+- **Fast Ordnance** (discovery, Gun Chemist level 8, published in the native Discovery selection, hidden from other
+  characters) replaces Fast Bombs, which stays excluded for the archetype (E1). It grants **Infuse Full Attack**.
+- **Chain.**
+  - The first live discharge of a genuine native full attack (`UnitAttack.IsFullAttack`) opens a chain bound to that
+    exact command, but only when the wielder's round allowance was still unused. A prior unrelated infused shot in the
+    same round therefore cannot start one.
+  - Later live discharges of the same command against the same target continue the chain.
+  - The chain closes with the command: completion, interruption, denial and cancellation all pass through the native
+    `UnitCommand.OnEnded`, which `UnitAttack` does not override. It also closes on target loss.
+  - It grants no extra attack, reload discount, free hand or second standard action, and each infused reload still
+    costs one use.
+- **Infuse Full Attack** (toggle, armed for one full attack).
+  - It infuses the reloads the full attack itself makes before a later iterative attack, through the existing free
+    full-attack reload path. A reload outside a genuine full attack is never infused by it, and the full attack makes
+    no trailing reload after its last attack, so ordnance is never spent just because auto-use is on.
+  - Infuse Next Reload keeps precedence for the very next load.
+  - An already infused first shot fires without a further charge, and an ordinary preloaded first round stays
+    ordinary.
+  - The arm belongs to the full attack that begins while it is on: a postfix on the native `UnitAttack.InitAttacks`,
+    which runs before the first attack can end the command, binds the intent to that exact command. Only that
+    command's own reloads are infused. Its end (completion, interruption before any reload, denial or cancellation)
+    switches the arm off. Uses running out also switch it off, with one explanation (review F15).
+  - Infuse Next Reload and Infuse Full Attack exclude each other: switching either on switches the other off. To
+    infuse the first shot, use Infuse Next Reload and reload first, then switch Infuse Full Attack on (review F16).
+- **Allowance evaluation.** The ordinary discharge evaluation is chain-aware. Scatter Shot, Dead Shot and Dragon's
+  Breath keep the one-per-round allowance (they are not full attacks).
+
 ## Proposed Kingmaker defaults (no owner approval implied)
 
 1. Lifetime lower bound "end of the creator's following turn" = two full rounds (12 s) of game time after the
@@ -299,6 +328,10 @@ with the lab evidence.
 9. The scatter and Dragon's Breath ordnance minimum stays without a damage save (E4 default). A discovery's splash
    rider keeps its own native save.
 10. Choking Bomb on ordnance keeps the observed native prerequisite: no level requirement (installed 2.1.7b census).
+11. Infuse Full Attack arms only the reloads a full attack itself makes. The initial load of the first item uses Infuse
+    Next Reload (or an existing infusion). Infusing the reload the mod's automatic empty-firearm handling makes before a
+    full-attack order resumes is not attempted, because the resumed command's full-attack status is not yet known at
+    that reload.
 
 ## Validation ledger
 
@@ -322,7 +355,8 @@ with the lab evidence.
 | E4 review F5/F6/F8/F10/F11 native | class features again (F10 exact overload); starter transaction on real party companions (fresh creation, first-time 0-to-8 respec, receipts with the starter absent and transferred, both multiclass orders); Clear Misfire orders (selector change keeps the bound pistol; identical replacement cancelled, not acted, nothing spent); transferred explosion contribution once per creature (Dead Shot 4/4, Scatter 12/12 over the exact 12-target plan, Dragon's Breath 8/8; uninfused and non-explosive controls 0) | sessions 20261214T032052Z (e4-c2, pkg `0af8b3a7…`) and 20261214T035137Z (e4-c3, pkg `6dffea9a…`) | **PASS** after observer fixes; complete suite 3402/3402; see [evidence](evidence/gun-chemist/E4-CLASS-FEATURES.md) |
 | E5 review F1-F4/F13 native | conversions with every rider shown applied (acid 24 + delayed acid, force 25 + prone, holy 24 + stagger on evil and 0 on good, three-effect single-roll dispel removing exactly the caster level 12 effect for d20 12, own effect at caster level 25 dispelled automatically below a kept foreign 26, Dispelling with Blinding, blindness, entangle and glue, nausea, curse, burning); Precise Bomb spares the shooter; Holy Dragon's Breath with Precise Bomb (evil 12 + 10 ordnance, good and ally cartridge only); complete suite 3409/3409 | session 20261214T041220Z, e5-c6, pkg `5f657eed…` | **PASS** after observer fixes; see [evidence](evidence/gun-chemist/E5-CONVERSIONS.md) |
 | E4 review F14 re-evaluation | retained e4-c3 explosion rows under the revised assertions (no execution error; every row discharged; uninfused control Wrecked with 4 targets and 0 contributions; non-explosive control Broken, infusion consumed, no explosion) | immutable rows of session 20261214T035137Z, pkg `6dffea9a00eccdfc297a74be8a8f8efe714fdb0509f2d4323f1b51e14d40cd8e` | original PASS, revised **PASS** (no rerun) |
-
+| E6 native | real full attacks: infused preload + Infuse Full Attack = two live shots in one chain (one full-attack infusion, one use, arm off after); ordinary first round stays ordinary and the infused reload opens the chain; after a prior infused shot both live discharges are withheld with round and infusion kept, no chain; without Fast Ordnance one live shot and an ordinary full-attack reload; complete suite 3412/3412 | session 20261214T153016Z, e6-c1 `05c74dece`, pkg `0abc93ca…` | **PASS**; see [evidence](evidence/gun-chemist/E6-FAST-ORDNANCE.md) |
+| E6 review F15/F16 native | exclusive infusion modes both ways; armed full attack interrupted (player-style cancel) before its first reload ends the arm with no use spent; a later full attack without re-arming spends nothing; original scenarios held; complete suite 3413/3413 | session 20261214T190226Z, e6-c4 `d0c5739eb`, pkg `a5621c12…` | **PASS** after two observer fixes; see [evidence](evidence/gun-chemist/E6-FAST-ORDNANCE.md) |
 ## Review corrections (owner and Pro, 2026-12-14)
 
 The review of E5 head `2b11469da` and its E2–E4 dependencies. Each correction is committed in its owning effort and
@@ -345,8 +379,10 @@ merged up the stack.
 | F10 (second review) | E4 observer | The class-features observer selects `ClearMisfireRuntime.Execute(UnitDescriptor)` by its exact signature; the order overload had made the name-only lookup ambiguous. |
 | F11 (second review) | E4 observer | The scatter-explosion case builds the runtime's own target plan (native cone resolver, same candidate construction, same plan service), records the planned identities, requires both witnesses and forces one roll per planned target. The identical-replacement Clear Misfire order must not have acted. |
 | F12 (second review) | E3 observer | The turn-based Dragon's Breath positive case makes up to three genuine firing turns, each from a fresh infused load. A legitimate misfire (11/36) is recorded separately, and one successful infused cone with matching damage is required. The resolution scenario compares the applied total with the damage taken by every unit (the cone also reaches fixture companions). |
-| F12 (third review) | E3 observer | The runtime counts a committed discharge before it rolls, so attempts are classified by the committed-discharge and misfire counter deltas plus the resolution. The fixture refills the pool (four infusions) and every fresh reload must attach an infusion. A harness-only prefix seeds two misfires, then a success; native PASS, session 20261214T145452Z. The earlier 031315Z PASS covers only the first-attempt success path. |
+| F12 (third review) | E3 observer | The runtime counts a committed discharge before it rolls, so attempts are classified by the committed-discharge and misfire counter deltas plus the resolution. The fixture refills the pool (four infusions) and every fresh reload must attach an infusion. A harness-only prefix seeds two misfires, then a success; native PASS, session 20261214T145452Z. The earlier 031315Z PASS covers only the first-attempt success path. Scope: the fixture restores the Blunderbuss to Normal between attempts, so this is not evidence of the player's repair interaction. |
 | F14 (third review) | E4 observer | Caught firing errors fail. The explosion controls must show they discharged: uninfused ends empty and Wrecked with targets and no contribution; non-explosive ends empty and Broken with its infusion consumed and no explosion. The retained e4-c3 rows were re-evaluated with no rerun; the original and revised verdicts are both PASS. |
+| F15 (fourth review) | E6 | Infuse Full Attack was cleared at a full attack's end only after an infused reload, so an interruption before the first reload left it armed for a later full attack. The intent is now bound to the exact command when its sequence begins (`UnitAttack.InitAttacks` postfix) and cleared at that command's end regardless; only that command's reloads are infused. Native regression: interrupted before the first reload, then a second full attack without re-arming. |
+| F16 (fourth review) | E6 | Infuse Next Reload and Infuse Full Attack are now exclusive, in both directions (the toggle-change handler); precedence remains only as a backstop. The descriptions explain the first-shot workflow. |
 | F13 (second review) | E5 | Targeted dispel succeeds automatically against the dispeller's own eligible spell effects, keeping descending order, one shared roll and at most one actual removal. The dispeller is the infusion's creator (the Alchemist level of the check), also when another character fires a transferred infusion. Tested with an own case and an identical foreign control; the native observer adds an own effect at caster level 25 below a foreign one at 26. |
 
 Native limits that remain:

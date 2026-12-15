@@ -138,13 +138,22 @@ namespace KingmakerGunslinger.GunChemist
             if (OrdnanceInfusionService.DropStaleLayerBeforeLoad(Carrier.Instance, weapon, itemIsEmpty))
                 Log("reload.stale-layer-dropped", "item=" + weapon.Blueprint.name +
                     ";a leftover infusion layer on an empty firearm was dropped before loading");
-            OrdnanceReloadChoice choice = OrdnanceReloadPolicy.Decide(IsGunChemist(caster), IntentArmed(caster),
+            bool nextReload = IntentArmed(caster);
+            Kingmaker.UnitLogic.Commands.UnitAttack fullAttack = ReloadingFullAttack(caster);
+            FullAttackSequence sequence = fullAttack == null ? null : ActiveSequence(fullAttack, fullAttack.Target);
+            bool ownsIntent = FastOrdnanceRules.CanInfuseHere(sequence != null && sequence.OwnsIntent,
+                UsedAllowance(caster.Unit), MayRepeat(fullAttack, sequence));
+            bool viaFullAttack = InfuseFullAttackPolicy.UsesFullAttackIntent(nextReload,
+                InfuseFullAttackPolicy.InfusesReload(InfuseFullAttackArmed(caster) && ownsIntent, HasFastOrdnance(caster),
+                    fullAttack != null, fullAttack != null));
+            OrdnanceReloadChoice choice = OrdnanceReloadPolicy.Decide(IsGunChemist(caster), nextReload || viaFullAttack,
                 UsesRemaining(caster));
-            if (choice != OrdnanceReloadChoice.Infuse) return new GunChemistReloadPlan(choice, null, caster);
+            if (choice != OrdnanceReloadChoice.Infuse)
+                return new GunChemistReloadPlan(choice, null, caster, viaFullAttack ? fullAttack : null);
             OrdnanceInfusionRecord record = OrdnanceInfusionRecord.Create(caster.Unit.UniqueId, AlchemistLevel(caster),
                 IntelligenceModifier(caster), ArmedModifier(caster), RiderFlagsOf(caster), GameSeconds());
             return new GunChemistReloadPlan(choice, new OrdnanceInfusionAttachment(Carrier.Instance, weapon, record,
-                new Uses(caster), caster.Unit), caster);
+                new Uses(caster), caster.Unit), caster, viaFullAttack ? fullAttack : null);
         }
 
         /// <summary>Applies the intent consequence of a finished reload attempt (a committed infused reload or exhaustion
@@ -152,6 +161,11 @@ namespace KingmakerGunslinger.GunChemist
         internal static void AfterReload(GunChemistReloadPlan plan, FirearmReloadResult result)
         {
             if (plan == null || plan.Caster == null || plan.Choice == OrdnanceReloadChoice.Ordinary) return;
+            if (plan.FullAttack != null)
+            {
+                AfterFullAttackReload(plan, result);
+                return;
+            }
             bool committed = result != null && result.Succeeded &&
                 (plan.Attachment == null || result.AttachmentCommitted);
             if (OrdnanceReloadPolicy.IntentRemainsArmed(plan.Choice, committed)) return;
@@ -227,6 +241,14 @@ namespace KingmakerGunslinger.GunChemist
         {
             GunChemistBlueprintSet set = _set;
             if (ability == null || !ability.IsOn || ability.Owner == null || set == null) return;
+            // Review F16: Infuse Next Reload and Infuse Full Attack are exclusive infusion modes.
+            InfusionMode switchOff = InfusionModePolicy.OtherModeToSwitchOff(
+                ReferenceEquals(ability.Blueprint, set.InfuseNextReload),
+                set.InfuseFullAttack != null && ReferenceEquals(ability.Blueprint, set.InfuseFullAttack));
+            ActivatableAbility otherMode = switchOff == InfusionMode.FullAttack ? FullAttackToggle(ability.Owner) :
+                switchOff == InfusionMode.NextReload ? IntentToggle(ability.Owner) : null;
+            if (otherMode != null && otherMode.IsOn) otherMode.IsOn = false;
+            if (switchOff != InfusionMode.None) return;
             bool isDispelling = set.DispellingToggle != null && ReferenceEquals(ability.Blueprint, set.DispellingToggle);
             int code = ModifierCodeOf(ability);
             if (!isDispelling && code < 0) return;
@@ -363,7 +385,9 @@ namespace KingmakerGunslinger.GunChemist
                 Log("discharge.expired-layer-dropped", "item=" + weapon.Blueprint.name + ";no refund");
             if (record == null) return null;
             System.Threading.Interlocked.Increment(ref _liveDischarges);
+            bool allowanceUsedBefore = UsedAllowance(attackRoll.Initiator);
             UseAllowance(attackRoll.Initiator);
+            AdvanceChain(attackRoll, allowanceUsedBefore);
             RuleAttackWithWeapon attack = attackRoll.RuleAttackWithWeapon;
             if (attack == null)
             {
@@ -630,6 +654,229 @@ namespace KingmakerGunslinger.GunChemist
                 string.Join(",", lines.ToArray()));
         }
 
+        // ---- Fast Ordnance (E6) ----
+
+        // Track every Fast Ordnance command from its start. A paid second item can repeat without any reload
+        // or toggle, so its target history must not depend on having claimed the automatic infusion intent.
+        private sealed class FullAttackSequence
+        {
+            internal UnitEntityData Target;
+            internal bool TargetUnconsciousAtStart;
+            internal bool OwnsIntent;
+            internal bool Ended;
+            internal int LiveShots;
+        }
+
+        private static readonly ConditionalWeakTable<Kingmaker.UnitLogic.Commands.UnitAttack, FullAttackSequence> Sequences =
+            new ConditionalWeakTable<Kingmaker.UnitLogic.Commands.UnitAttack, FullAttackSequence>();
+        private static long _sequenceBoundaries;
+        private static string _lastBoundary;
+        internal static long SequenceBoundaries { get { return System.Threading.Interlocked.Read(ref _sequenceBoundaries); } }
+        internal static string LastBoundary { get { return _lastBoundary; } }
+
+        private static SequenceBoundary BoundaryOf(Kingmaker.UnitLogic.Commands.UnitAttack command, FullAttackSequence intent)
+        {
+            UnitEntityData original = intent.Target;
+            bool present = original != null && !original.Destroyed && original.IsInGame && original.Descriptor != null;
+            Kingmaker.UnitLogic.UnitState state = present ? original.Descriptor.State : null;
+            return FastOrdnanceRules.BoundaryOf(!ReferenceEquals(command.Target, original), present,
+                state != null && state.IsDead, FastOrdnanceRules.LostConsciousness(intent.TargetUnconsciousAtStart,
+                    state != null && state.IsUnconscious),
+                !present || command.IsUnitEnoughClose);
+        }
+
+        private static FullAttackSequence ActiveSequence(Kingmaker.UnitLogic.Commands.UnitAttack command, UnitEntityData target)
+        {
+            FullAttackSequence sequence;
+            if (command == null || !Sequences.TryGetValue(command, out sequence) || sequence.Ended) return null;
+            SequenceBoundary boundary = ReferenceEquals(target, sequence.Target) ? BoundaryOf(command, sequence) :
+                SequenceBoundary.TargetReplaced;
+            if (boundary == SequenceBoundary.None) return sequence;
+            // Keep the closed record until the command ends. A replan cannot reacquire the intent or reopen the chain.
+            sequence.Ended = true;
+            System.Threading.Interlocked.Increment(ref _sequenceBoundaries);
+            _lastBoundary = boundary + ";original=" + Name(sequence.Target) + ";current=" + Name(command.Target);
+            UnitEntityData executor = command.Executor;
+            if (sequence.OwnsIntent && executor != null)
+            {
+                ActivatableAbility toggle = FullAttackToggle(executor.Descriptor);
+                if (toggle != null && toggle.IsOn) toggle.IsOn = false;
+                Warn(executor.CharacterName + "'s full attack moved on from its target. Infuse Full Attack switched off.");
+            }
+            Log("fast-ordnance.sequence-boundary", "unit=" + Name(executor) + ";boundary=" + _lastBoundary +
+                ";ownedIntent=" + sequence.OwnsIntent);
+            return null;
+        }
+
+        private static bool MayRepeat(Kingmaker.UnitLogic.Commands.UnitAttack command, FullAttackSequence sequence)
+        {
+            return sequence != null && command != null && command.Executor != null &&
+                FastOrdnanceRules.ContinuesChain(HasFastOrdnance(command.Executor.Descriptor), command.IsFullAttack,
+                    sequence.LiveShots > 0, ReferenceEquals(sequence.Target, command.Target), !command.IsFinished);
+        }
+
+        private static long _chainsOpened, _chainShots, _fullAttackInfusions;
+        internal static long ChainsOpened { get { return System.Threading.Interlocked.Read(ref _chainsOpened); } }
+        internal static long ChainShots { get { return System.Threading.Interlocked.Read(ref _chainShots); } }
+        internal static long FullAttackInfusions { get { return System.Threading.Interlocked.Read(ref _fullAttackInfusions); } }
+
+        internal static bool HasFastOrdnance(UnitDescriptor unit)
+        {
+            GunChemistBlueprintSet set = _set;
+            return unit != null && set != null && set.FastOrdnance != null && unit.HasFact(set.FastOrdnance);
+        }
+
+        internal static ActivatableAbility FullAttackToggle(UnitDescriptor unit)
+        {
+            GunChemistBlueprintSet set = _set;
+            if (unit == null || set == null || set.InfuseFullAttack == null || unit.ActivatableAbilities == null) return null;
+            ActivatableAbility[] matches = unit.ActivatableAbilities.Enumerable
+                .Where(value => value != null && ReferenceEquals(value.Blueprint, set.InfuseFullAttack)).ToArray();
+            return matches.Length == 1 ? matches[0] : null;
+        }
+
+        internal static bool InfuseFullAttackArmed(UnitDescriptor unit)
+        {
+            try
+            {
+                ActivatableAbility toggle = FullAttackToggle(unit);
+                return toggle != null && toggle.IsOn;
+            }
+            catch (Exception) { return false; }
+        }
+
+        /// <summary>The caster's running genuine full attack that is about to make a later iterative attack (the reload the
+        /// full attack itself requires), or null.</summary>
+        internal static Kingmaker.UnitLogic.Commands.UnitAttack ReloadingFullAttack(UnitDescriptor caster)
+        {
+            UnitEntityData unit = caster == null ? null : caster.Unit;
+            if (unit == null || unit.Commands == null) return null;
+            return unit.Commands.Raw.OfType<Kingmaker.UnitLogic.Commands.UnitAttack>().FirstOrDefault(command =>
+                command != null && command.IsFullAttack && command.IsStarted && !command.IsFinished &&
+                command.GetAttackIndex() >= 1 && command.PlannedAttack != null);
+        }
+
+        /// <summary>The genuine full attack whose current attack rule this roll belongs to, or null.</summary>
+        internal static Kingmaker.UnitLogic.Commands.UnitAttack FullAttackOf(RuleAttackRoll roll)
+        {
+            RuleAttackWithWeapon attack = roll == null ? null : roll.RuleAttackWithWeapon;
+            UnitEntityData unit = roll == null ? null : roll.Initiator;
+            if (attack == null || unit == null || unit.Commands == null) return null;
+            return unit.Commands.Raw.OfType<Kingmaker.UnitLogic.Commands.UnitAttack>().FirstOrDefault(command =>
+                command != null && command.IsFullAttack && ReferenceEquals(command.LastAttackRule, attack));
+        }
+
+        /// <summary>The ordinary-attack evaluation: the round allowance, relaxed only inside this full attack's open chain.</summary>
+        internal static OrdnanceDischargeEvaluation EvaluateShot(UnitEntityData wielder, ItemEntityWeapon weapon,
+            RuleAttackRoll roll)
+        {
+            if (_set == null || wielder == null || weapon == null) return null;
+            DropRespeccedCreatorLayer(weapon);
+            var command = FullAttackOf(roll);
+            var sequence = command == null ? null : ActiveSequence(command, roll.Target);
+            OrdnanceDischargeEvaluation evaluation = OrdnanceInfusionService.Evaluate(Carrier.Instance, weapon,
+                GameSeconds(), UsedAllowance(wielder), MayRepeat(command, sequence));
+            if (evaluation.InvalidMetadata && !InvalidReported.TryGetValue(weapon, out _))
+            {
+                InvalidReported.Add(weapon, new object());
+                Log("discharge.invalid-layer", "item=" + weapon.Blueprint.name + ";" + evaluation.Read.Reason +
+                    ";the base load fires ordinarily and the layer is dropped");
+            }
+            return evaluation;
+        }
+
+        /// <summary>Opens or advances the Fast Ordnance chain for a committed live discharge of a genuine full attack.</summary>
+        private static void AdvanceChain(RuleAttackRoll roll, bool allowanceUsedBefore)
+        {
+            Kingmaker.UnitLogic.Commands.UnitAttack command = FullAttackOf(roll);
+            FullAttackSequence sequence;
+            if (command == null || !Sequences.TryGetValue(command, out sequence) || sequence.Ended ||
+                !ReferenceEquals(sequence.Target, roll.Target)) return;
+            if (sequence.LiveShots > 0)
+            {
+                sequence.LiveShots++;
+                System.Threading.Interlocked.Increment(ref _chainShots);
+                Log("fast-ordnance.chain-shot", "unit=" + Name(roll.Initiator) + ";shot=" + sequence.LiveShots);
+                return;
+            }
+            if (!FastOrdnanceRules.OpensChain(HasFastOrdnance(roll.Initiator.Descriptor), true, false, allowanceUsedBefore))
+                return;
+            sequence.LiveShots = 1;
+            System.Threading.Interlocked.Increment(ref _chainsOpened);
+            Log("fast-ordnance.chain-opened", "unit=" + Name(roll.Initiator) + ";target=" + Name(roll.Target));
+        }
+
+        private static void AfterFullAttackReload(GunChemistReloadPlan plan, FirearmReloadResult result)
+        {
+            bool committed = result != null && result.Succeeded && plan.Attachment != null && result.AttachmentCommitted;
+            if (committed)
+            {
+                System.Threading.Interlocked.Increment(ref _fullAttackInfusions);
+                Log("fast-ordnance.full-attack-reload", "unit=" + plan.Caster.CharacterName + ";usesLeft=" +
+                    UsesRemaining(plan.Caster) + ";" + plan.Attachment.Record);
+            }
+            else if (plan.Choice == OrdnanceReloadChoice.OrdinaryIntentExhausted)
+            {
+                ActivatableAbility toggle = FullAttackToggle(plan.Caster);
+                if (toggle != null && toggle.IsOn) toggle.IsOn = false;
+                System.Threading.Interlocked.Increment(ref _fullAttackExhaustions);
+                Warn(plan.Caster.CharacterName + " has no alchemical ordnance left; Infuse Full Attack switched off.");
+                Log("fast-ordnance.full-attack-exhausted", "unit=" + plan.Caster.CharacterName);
+            }
+        }
+
+        private static long _fullAttackArms, _fullAttackExhaustions;
+        internal static long FullAttackExhaustions { get { return System.Threading.Interlocked.Read(ref _fullAttackExhaustions); } }
+        internal static long FullAttackArms { get { return System.Threading.Interlocked.Read(ref _fullAttackArms); } }
+
+        /// <summary>
+        /// A native full attack's sequence begins (its attacks are planned): when Infuse Full Attack is on, this exact
+        /// command owns the intent, whether or not it ever reloads (review F15).
+        /// </summary>
+        internal static void OnFullAttackInitialized(Kingmaker.UnitLogic.Commands.UnitAttack command)
+        {
+            // The native command plans its attacks at Init (also for a queued or previewed command) and again in OnStart.
+            // Only the started command claims the intent, once (a command removed before it starts claims nothing).
+            if (command == null || !command.IsStarted || !command.IsFullAttack || command.Executor == null) return;
+            UnitDescriptor caster = command.Executor.Descriptor;
+            if (!HasFastOrdnance(caster)) return;
+            bool armed = InfuseFullAttackArmed(caster);
+            UnitEntityData target = command.Target;
+            lock (Gate)
+            {
+                FullAttackSequence existing;
+                if (Sequences.TryGetValue(command, out existing)) return;
+                Sequences.Add(command, new FullAttackSequence
+                {
+                    OwnsIntent = armed,
+                    Target = target,
+                    TargetUnconsciousAtStart = target != null && target.Descriptor != null && target.Descriptor.State.IsUnconscious
+                });
+            }
+            if (!armed) return;
+            System.Threading.Interlocked.Increment(ref _fullAttackArms);
+            Log("fast-ordnance.full-attack-armed", "unit=" + Name(command.Executor) + ";planned=" + command.AllAttacks.Count);
+        }
+
+        /// <summary>A full attack ended (completed, interrupted, denied or cancelled): its chain closes, and the Infuse Full
+        /// Attack intent it owned switches off, whether or not it infused a reload. Committed loads stay on their items.</summary>
+        internal static void OnFullAttackEnded(Kingmaker.UnitLogic.Commands.UnitAttack command)
+        {
+            if (command == null) return;
+            bool served;
+            lock (Gate)
+            {
+                FullAttackSequence sequence;
+                served = Sequences.TryGetValue(command, out sequence) && sequence.OwnsIntent && !sequence.Ended;
+                Sequences.Remove(command);
+            }
+            if (!served || command.Executor == null) return;
+            ActivatableAbility toggle = FullAttackToggle(command.Executor.Descriptor);
+            if (toggle != null && toggle.IsOn) toggle.IsOn = false;
+            Log("fast-ordnance.full-attack-ended", "unit=" + Name(command.Executor) + ";result=" + command.Result +
+                ";Infuse Full Attack switched off");
+        }
+
         // ---- Round allowance ----
 
         internal static bool UsedAllowance(UnitEntityData wielder)
@@ -773,12 +1020,16 @@ namespace KingmakerGunslinger.GunChemist
             new GunChemistReloadPlan(OrdnanceReloadChoice.Ordinary, null, null);
 
         internal GunChemistReloadPlan(OrdnanceReloadChoice choice, OrdnanceInfusionAttachment attachment,
-            UnitDescriptor caster)
+            UnitDescriptor caster, Kingmaker.UnitLogic.Commands.UnitAttack fullAttack = null)
         {
             Choice = choice;
             Attachment = attachment;
             Caster = caster;
+            FullAttack = fullAttack;
         }
+
+        /// <summary>The full attack whose own reload Infuse Full Attack infuses (null for Infuse Next Reload).</summary>
+        internal Kingmaker.UnitLogic.Commands.UnitAttack FullAttack { get; private set; }
 
         internal OrdnanceReloadChoice Choice { get; private set; }
         internal OrdnanceInfusionAttachment Attachment { get; private set; }
