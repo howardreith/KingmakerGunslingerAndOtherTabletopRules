@@ -49,7 +49,7 @@ namespace KingmakerGunslinger.Firing
         internal static long Unavailable { get { return Interlocked.Read(ref _unavailable); } }
         internal static long Failed { get { return Interlocked.Read(ref _failed); } }
 
-        private static readonly MethodInfo UpdateTargetMethod = AccessTools.Method(typeof(UnitAttack), "UpdateTarget");
+        internal static readonly MethodInfo UpdateTargetMethod = AccessTools.Method(typeof(UnitAttack), "UpdateTarget");
 
         internal static void Install(HarmonyInstance harmony)
         {

@@ -34,7 +34,12 @@ namespace KingmakerGunslinger.Firing
 
         internal static void RegisterText()
         {
-            foreach (string value in new[] { "Automatic reload is off.", "Reloading takes a move action.",
+            foreach (string value in new[] {
+                AutomaticAttackPolicy.Refusal(EmptyFirearmCommandDisposition.RejectInterrupted),
+                AutomaticAttackPolicy.Refusal(EmptyFirearmCommandDisposition.RejectUnloaded),
+                AutomaticAttackPolicy.Refusal(EmptyFirearmCommandDisposition.RejectWrecked),
+                AutomaticAttackPolicy.Refusal(EmptyFirearmCommandDisposition.RejectNoClassGrit),
+                "Automatic reload is off.", "Reloading takes a move action.",
                 "Reloading takes a standard action.", "Reloading takes a full round.", "No further free reloads.",
                 "No further shots.", "Reload unavailable.", "One infused shot per round.", "Dragon’s Breath requires the cone action.",
                 "No area dispel or alchemical damage. Only the splash rider applies.",
@@ -47,7 +52,7 @@ namespace KingmakerGunslinger.Firing
                     new string(value.Where(char.IsLetterOrDigit).ToArray()), value);
         }
 
-        private static string T(string value)
+        internal static string T(string value)
         {
             Kingmaker.Localization.LocalizedString translated;
             return value != null && Text.TryGetValue(value, out translated) ? translated.ToString() : value;
@@ -254,12 +259,13 @@ namespace KingmakerGunslinger.Firing
                         T(others > 0 ? "Other attack only." : info.Reason ?? "Reload unavailable.");
                     return others;
                 }
-                if (decision == EmptyFirearmCommandDisposition.QueueReload &&
-                    (info.Action != EffectiveReloadAction.Free || info.Supply == SelectedCartridgeSupply.DragonsBreath))
+                bool free = info.Action == EffectiveReloadAction.Free;
+                bool shot = decision == EmptyFirearmCommandDisposition.QueueReload &&
+                    info.Supply != SelectedCartridgeSupply.DragonsBreath &&
+                    AutomaticAttackPolicy.CanFollowOpeningReload(free, info.Action == EffectiveReloadAction.Move,
+                        turn, actor.HasStandardAction(), actor.HasFullRoundAction());
+                if (decision == EmptyFirearmCommandDisposition.QueueReload && (!free || !shot))
                 {
-                    bool shot = info.Supply != SelectedCartridgeSupply.DragonsBreath &&
-                        AutomaticAttackPolicy.CanFollowOpeningReload(false, info.Action == EffectiveReloadAction.Move,
-                            turn, actor.HasStandardAction(), actor.HasFullRoundAction());
                     label = T(shot ? "Reload, then 1 shot" : "Reload only") + "\n" + info.Label;
                     return shot ? 1 : 0;
                 }

@@ -71,7 +71,9 @@ namespace KingmakerGunslinger.Firing
             if (unit == null || unit.Descriptor == null || unit.Body == null || !unit.IsPlayerFaction) return false;
             // Without a held firearm the rule does not apply and nothing is remembered.
             if (FirearmUseEligibility.HeldFirearm(unit) == null) return false;
-            Answer answer = Answers.GetOrCreateValue(unit);
+            bool preview = NativeFirearmAttackOrder.SimulatingInput;
+            Answer answer = preview ? new Answer() : Answers.GetOrCreateValue(unit);
+            string diagnostic = null;
             // Firing authority (class grit or the Gun Chemist grant); a respec that removes it is seen at once.
             bool classGrit = FirearmUseEligibility.HasFiringAuthority(unit.Descriptor);
             ItemEntity primary = unit.Body.PrimaryHand == null ? null : unit.Body.PrimaryHand.MaybeItem;
@@ -88,8 +90,14 @@ namespace KingmakerGunslinger.Firing
 
             Interlocked.Increment(ref _evaluations);
             string reason;
-            bool unavailable = FirearmUseEligibility.RefusesOrder(unit, out reason) ||
-                (dual && !DualFirearmAttackRuntime.MayConstructAttack(unit, out reason));
+            bool unavailable = FirearmUseEligibility.RefusesOrder(unit, out reason);
+            if (unavailable)
+            {
+                diagnostic = reason;
+                reason = FirearmAttackPreview.T(classGrit ? "One infused shot per round." :
+                    AutomaticAttackPolicy.Refusal(EmptyFirearmCommandDisposition.RejectNoClassGrit));
+            }
+            else if (dual) unavailable = !DualFirearmAttackRuntime.MayConstructAttack(unit, out reason);
             ExactEquippedFirearmContext single;
             string ignored;
             if (!unavailable && !dual && classGrit &&
@@ -97,7 +105,12 @@ namespace KingmakerGunslinger.Firing
             {
                 var disposition = EmptyFirearmAttackCommandPatch.SingleDecision(unit, single, false);
                 unavailable = !AutomaticAttackPolicy.SuppliesCommand(disposition);
-                if (unavailable) reason = single.Firearm.ItemDisplayName + ": " + disposition;
+                if (unavailable)
+                {
+                    diagnostic = disposition.ToString();
+                    reason = single.Firearm.ItemDisplayName + ": " +
+                        FirearmAttackPreview.T(AutomaticAttackPolicy.Refusal(disposition));
+                }
             }
             bool report = AutomaticAttackPolicy.ReportsChange(answer.Known, answer.Unavailable, unavailable);
             answer.Known = true;
@@ -108,14 +121,14 @@ namespace KingmakerGunslinger.Firing
             answer.Limbs = limbs;
             answer.HandsEnabled = hands;
             answer.Evaluated = now;
-            if (report)
+            if (report && !preview)
             {
                 Interlocked.Increment(ref _changes);
                 ModContext mod;
                 if (ModContext.TryGet(out mod))
                     mod.Logger.Info("firearms", "automatic-attack." + (unavailable ? "unavailable" : "available"),
                         "unit=" + unit.CharacterName + ";classGrit=" + classGrit + ";" +
-                        (unavailable ? reason : "the attack action is available again"));
+                        (unavailable ? "code=" + diagnostic + ";" + reason : "the attack action is available again"));
                 // The player is told once per change why the character stands idle (the usual warning interval applies).
                 if (unavailable) FirearmUseEligibility.Refused(unit, "automatic-attack", reason, false);
             }

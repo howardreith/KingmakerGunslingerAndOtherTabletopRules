@@ -164,8 +164,9 @@ namespace KingmakerGunslinger.GunChemist
 
         internal static bool CanFirePlanned(Kingmaker.UnitLogic.Commands.UnitAttack attack, ItemEntityWeapon item)
         {
+            var sequence = ActiveSequence(attack, attack.Target);
             return PreviewLayer(item) == null || !UsedAllowance(attack.Executor) ||
-                MayRepeat(attack, ActiveSequence(attack, attack.Target));
+                MayRepeat(attack, sequence);
         }
 
         /// <summary>
@@ -181,6 +182,8 @@ namespace KingmakerGunslinger.GunChemist
             if (OrdnanceInfusionService.DropStaleLayerBeforeLoad(Carrier.Instance, weapon, itemIsEmpty))
                 Log("reload.stale-layer-dropped", "item=" + weapon.Blueprint.name +
                     ";a leftover infusion layer on an empty firearm was dropped before loading");
+            if (demand != null && !Firing.DualFirearmAttackRuntime.OriginalOpportunity(demand.Command))
+                return GunChemistReloadPlan.Ordinary;
             var mode = Preference(caster);
             var fullAttack = demand != null && occasion == ReloadOccasion.Inline ? demand.Command : null;
             var sequence = fullAttack == null ? null : ActiveSequence(fullAttack, fullAttack.Target);
@@ -757,6 +760,11 @@ namespace KingmakerGunslinger.GunChemist
             Log("fast-ordnance.sequence-boundary", "unit=" + Name(executor) + ";boundary=" + _lastBoundary +
                 ";ownedIntent=" + owned);
             return null;
+        }
+
+        internal static void ObserveTarget(Kingmaker.UnitLogic.Commands.UnitAttack command)
+        {
+            ActiveSequence(command, command.Target);
         }
 
         private static bool MayRepeat(Kingmaker.UnitLogic.Commands.UnitAttack command, FullAttackSequence sequence)

@@ -37,19 +37,24 @@ namespace KingmakerGunslinger.Firing
     /// </summary>
     internal struct HandResources
     {
-        internal HandResources(int loadedRounds, bool usable, bool freeReload, bool lightningEligible)
+        internal HandResources(int loadedRounds, bool usable, bool freeReload, bool lightningEligible,
+            bool freeAfterGrit = false, bool lightningAfterGrit = false)
         {
             if (loadedRounds < 0) throw new ArgumentOutOfRangeException("loadedRounds");
             LoadedRounds = loadedRounds;
             Usable = usable;
             FreeReload = freeReload;
             LightningEligible = lightningEligible;
+            FreeAfterGrit = freeAfterGrit;
+            LightningAfterGrit = lightningAfterGrit;
         }
 
         internal int LoadedRounds { get; private set; }
         internal bool Usable { get; private set; }
         internal bool FreeReload { get; private set; }
         internal bool LightningEligible { get; private set; }
+        internal bool FreeAfterGrit { get; private set; }
+        internal bool LightningAfterGrit { get; private set; }
 
         /// <summary>True when this pistol could make at least one shot with the shared ammunition and Lightning allowance given.</summary>
         internal bool CanShoot(int sharedReloads, bool lightningAvailable)
@@ -120,13 +125,20 @@ namespace KingmakerGunslinger.Firing
 
         internal ReloadOccasion Occasion { get { return Purpose(_ordinal); } }
 
+        // Selection belongs to the engine. Once a particular step is prepared,
+        // its release (and any intervening reload) is bound to that target.
+        internal static bool MayResolve(object prepared, object actual, bool legal)
+        {
+            return legal && prepared != null && ReferenceEquals(prepared, actual);
+        }
+
         internal bool Matches(object command, object item, object target, object slot, int ordinal,
             bool commandLive, bool targetValid, bool eligible)
         {
-            return commandLive && targetValid && eligible && command != null && item != null &&
-                target != null && slot != null && ordinal >= 0 && _ordinal == ordinal &&
+            return commandLive && eligible && command != null && item != null &&
+                slot != null && ordinal >= 0 && _ordinal == ordinal &&
                 ReferenceEquals(_command, command) && ReferenceEquals(_item, item) &&
-                ReferenceEquals(_target, target) && ReferenceEquals(_slot, slot);
+                MayResolve(_target, target, targetValid) && ReferenceEquals(_slot, slot);
         }
     }
 
@@ -163,7 +175,7 @@ namespace KingmakerGunslinger.Firing
         // Contingent entries allow a reaction to change stock. They are not promised in the UI.
         internal AttackLimit Limit;
         internal PlannedAttackHand LimitedHand;
-        internal bool TwoWeaponPenalty;
+        internal bool TwoWeaponPenalty { get { return OffHandAttackClaimed; } }
         internal int NewUses;
         internal int SuppliesSpent;
 
@@ -198,7 +210,7 @@ namespace KingmakerGunslinger.Firing
             bool lightningAvailable, OrdnanceBudget budget)
         {
             int initialUses = budget.Uses, ordinal = 0;
-            bool main = false;
+            bool earlierShot = false;
             AttackLimit limit = AttackLimit.None;
             PlannedAttackHand limitedHand = PlannedAttackHand.Other;
             if (hands == null) throw new ArgumentNullException("hands");
@@ -208,6 +220,7 @@ namespace KingmakerGunslinger.Firing
             int primaryLoaded = primary.LoadedRounds, secondaryLoaded = secondary.LoadedRounds;
             int reloads = sharedReloads;
             bool lightning = lightningAvailable;
+            bool lightningSpent = false;
             PlannedAttackHand? lightningHand = null;
             bool offHand = false;
             for (int index = 0; index < hands.Count; index++)
@@ -243,6 +256,7 @@ namespace KingmakerGunslinger.Firing
                 {
                     reloads--;
                     lightning = false;
+                    lightningSpent = true;
                     lightningHand = hand;
                     source = PlannedShotSource.LightningReload;
                 }
@@ -254,7 +268,13 @@ namespace KingmakerGunslinger.Firing
                             reloads == 0 ? AttackLimit.Supply : AttackLimit.Lightning;
                         limitedHand = hand;
                     }
-                    if (resources.FreeReload || resources.LightningEligible)
+                    // Recovery is possible only after an actual opportunity. Retain
+                    // that later slot for the live check without reserving stock,
+                    // allowance or Lightning, or promising a shot on the cursor.
+                    bool regain = earlierShot && reloads > 0 &&
+                        (resources.FreeAfterGrit || (!lightningSpent && resources.LightningAfterGrit));
+                    if (regain && !isPrimary) offHand = true;
+                    if (regain || resources.FreeReload || resources.LightningEligible)
                     {
                         kept.Add(index);
                         sources.Add(PlannedShotSource.Contingent);
@@ -269,12 +289,12 @@ namespace KingmakerGunslinger.Firing
                 }
                 else if (budget.Buy(ordinal)) budget.Discharge(true);
                 ordinal++;
-                if (isPrimary) main = true;
+                earlierShot = true;
                 sources.Add(source.Value);
                 if (!isPrimary) offHand = true;
             }
 
-            // The two-weapon claim follows what is affordable now; without it, contingent off-hand slots are not kept.
+            // Only a scheduled off-hand opportunity can claim the native penalty.
             if (!offHand)
             {
                 for (int i = kept.Count - 1; i >= 0; i--)
@@ -301,7 +321,7 @@ namespace KingmakerGunslinger.Firing
 
             return new DualFirearmAttackPlan(kept, sources, offHand, lightningHand)
             {
-                Limit = limit, LimitedHand = limitedHand, TwoWeaponPenalty = main && offHand,
+                Limit = limit, LimitedHand = limitedHand,
                 NewUses = initialUses - budget.Uses, SuppliesSpent = sharedReloads - reloads
             };
         }

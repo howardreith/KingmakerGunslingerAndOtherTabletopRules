@@ -13,11 +13,12 @@ namespace KingmakerGunslinger.Firing
     {
         // Querying this decision never consumes a proposal or releases suppression.
         internal static EmptyFirearmCommandDisposition Resolve(EmptyFirearmCommandDisposition supply,
-            bool interrupted, bool freshPlayerOrder, bool restricted, System.Func<bool> hasAlternative)
+            bool interrupted, bool freshPlayerOrder, bool restricted, System.Func<bool> hasAlternative,
+            bool continuation = false)
         {
             var result = restricted ? EmptyFirearmCommandDisposition.RejectNoClassGrit :
-                interrupted && !freshPlayerOrder ? EmptyFirearmCommandDisposition.RejectInterrupted : supply;
-            return !SuppliesCommand(result) && hasAlternative()
+                interrupted && !freshPlayerOrder && !continuation ? EmptyFirearmCommandDisposition.RejectInterrupted : supply;
+            return !continuation && !SuppliesCommand(result) && hasAlternative()
                 ? EmptyFirearmCommandDisposition.UseOther : result;
         }
 
@@ -48,6 +49,21 @@ namespace KingmakerGunslinger.Firing
         }
 
         /// <summary>A change of answer is reported once; an unchanged answer is not reported again.</summary>
+        internal static string Refusal(EmptyFirearmCommandDisposition disposition)
+        {
+            switch (disposition)
+            {
+                case EmptyFirearmCommandDisposition.RejectInterrupted:
+                    return "Attack interrupted by a misfire. Give a new attack order.";
+                case EmptyFirearmCommandDisposition.RejectWrecked:
+                    return "This firearm is Wrecked.";
+                case EmptyFirearmCommandDisposition.RejectUnloaded:
+                    return "This firearm is unloaded.";
+                default:
+                    return "This character cannot fire this weapon right now.";
+            }
+        }
+
         internal static bool ReportsChange(bool known, bool previousUnavailable, bool unavailable)
         {
             return known ? previousUnavailable != unavailable : unavailable;

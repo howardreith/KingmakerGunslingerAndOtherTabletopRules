@@ -1,6 +1,7 @@
 ﻿using System;
 using Harmony12;
 using Kingmaker.EntitySystem.Entities;
+using Kingmaker.UnitLogic;
 using Kingmaker.UnitLogic.Commands;
 using Kingmaker.UnitLogic.Commands.Base;
 using Kingmaker.UnitLogic.Abilities;
@@ -101,7 +102,8 @@ namespace KingmakerGunslinger.Firing
                 return true;
             }
             var disposition = SingleDecision(executor, firearm,
-                NativeFirearmAttackOrder.ClaimConstruction(executor, __1, firearm.Weapon));
+                NativeFirearmAttackOrder.ClaimConstruction(executor, __1, firearm.Weapon),
+                continuation: BrokenSequenceSuppressionRuntime.Orders.ClaimContinuation(executor, firearm.Weapon, __1));
             if (disposition == EmptyFirearmCommandDisposition.Allow) return true;
             if (disposition == EmptyFirearmCommandDisposition.UseOther)
             {
@@ -133,7 +135,7 @@ namespace KingmakerGunslinger.Firing
         }
 
         internal static EmptyFirearmCommandDisposition SingleDecision(UnitEntityData executor,
-            ExactEquippedFirearmContext firearm, bool freshPlayerOrder, Func<bool> other = null)
+            ExactEquippedFirearmContext firearm, bool freshPlayerOrder, Func<bool> other = null, bool continuation = false)
         {
             var orders = BrokenSequenceSuppressionRuntime.Orders;
             var item = firearm.Weapon;
@@ -150,7 +152,7 @@ namespace KingmakerGunslinger.Firing
             return AutomaticAttackPolicy.Resolve(supply, interrupted, freshPlayerOrder, restricted, other ?? (() =>
                 (executor.Body.PrimaryHand.MaybeItem != null && executor.Body.SecondaryHand.MaybeItem != null ||
                 executor.Body.AdditionalLimbs != null && executor.Body.AdditionalLimbs.Count != 0) &&
-                FirearmUseEligibility.OtherAttackSlot(executor) != null));
+                FirearmUseEligibility.OtherAttackSlot(executor) != null), continuation);
         }
 
         private static bool IsReloadAutoUse(UnitEntityData executor)
@@ -273,6 +275,7 @@ namespace KingmakerGunslinger.Firing
                     return null;
                 Pending.Remove(command);
                 pending.Binding = NativeFirearmAttackOrder.Get(command);
+                pending.Reload = command;
             }
             if (interrupted || (!runtimeObservedSuccess &&
                 command.Result != UnitCommand.ResultType.Success))
@@ -300,7 +303,11 @@ namespace KingmakerGunslinger.Firing
             UnitEntityData target = pending == null ? null : pending.Target;
             ExactEquippedFirearmContext resolved;
             string reason;
-            if (pending != null && !NativeFirearmAttackOrder.MayResume(pending.Binding))
+            if (pending != null && (!NativeFirearmAttackOrder.MayResume(pending.Binding) ||
+                pending.Binding.Order != null && (executor == null ||
+                    !ReferenceEquals(pending.Binding.Order.Owner, pending.Reload) ||
+                    !ReferenceEquals(pending.Binding.Order.CommandContainer, executor.Commands) ||
+                    !ReferenceEquals(pending.Binding.Order.Target, target))))
             {
                 // A newer command may already continue this same accepted
                 // order. Discard this callback without revoking its successor.
@@ -331,7 +338,12 @@ namespace KingmakerGunslinger.Firing
                 Interlocked.Increment(ref _autoReloadCanceledAttacks);
                 return null;
             }
-            UnitCommand attack = UnitAttack.CreateAttackCommand(executor, target);
+            var accepted = pending.Binding;
+            UnitCommand attack = accepted.Order == null
+                ? UnitAttack.CreateAttackCommand(executor, target)
+                : BrokenSequenceSuppressionRuntime.Orders.Continue(accepted.Order, executor,
+                    resolved.Weapon, target, pending.DegradationEpoch, accepted.Submission,
+                    pending.Reload, executor.Commands, () => UnitAttack.CreateAttackCommand(executor, target));
             if (attack == null)
             {
                 Interlocked.Increment(ref _autoReloadCanceledAttacks);
@@ -354,7 +366,7 @@ namespace KingmakerGunslinger.Firing
             // cooldown gate controls execution; native turn-end interruption
             // revokes ownership instead of creating a cross-turn retry.
             return TurnBasedAllowsAttackQueue(turnBased,
-                turn != null && ReferenceEquals(turn.Unit, executor));
+                turn != null && ReferenceEquals(turn.Unit, executor) && executor.HasStandardAction());
         }
 
         internal static bool TurnBasedAllowsAttackQueue(bool isTurnBased,
@@ -382,6 +394,7 @@ namespace KingmakerGunslinger.Firing
             internal GunChemist.SelectedCartridgeSupply Supply { get; private set; }
             internal int DegradationEpoch { get; private set; }
             internal NativeFirearmAttackOrder.Binding Binding;
+            internal UnitUseAbility Reload;
         }
     }
 }

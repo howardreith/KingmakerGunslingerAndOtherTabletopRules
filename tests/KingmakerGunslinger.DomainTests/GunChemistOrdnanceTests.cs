@@ -84,7 +84,7 @@ namespace KingmakerGunslinger.DomainTests
                 Assertions.Equal(expected, plan.AvailableCount, "legal shots");
                 Assertions.Equal(expected, plan.Kept.Count, "kept ordinal count");
                 for (int i = 0; i < expected; i++) Assertions.Equal(i, plan.Kept[i], "native ordinal");
-                Assertions.Equal(expected == 2, plan.TwoWeaponPenalty, "both hands required");
+                Assertions.Equal(expected == 2 || (reverse && expected == 1), plan.TwoWeaponPenalty, "scheduled off hand");
                 Assertions.Equal(empty ? 1 : 0, plan.SuppliesSpent, "shared stock");
                 Assertions.Equal(empty && preference && !spent ? 1 : 0, plan.NewUses, "purchase only on eligible opener");
                 Assertions.Equal(1, budget.Uses, "preview cannot spend");
@@ -99,6 +99,29 @@ namespace KingmakerGunslinger.DomainTests
             Assertions.Equal(AttackLimit.Supply, limited.Limit, "actual depletion");
             Assertions.Equal(PlannedAttackHand.Secondary, limited.LimitedHand, "first limiting hand");
             Assertions.False(limited.TwoWeaponPenalty, "unaffordable off-hand");
+        }
+
+        internal static void ChangeBetweenSteps()
+        {
+            var original = new object();
+            var replacement = new object();
+            var item = new object();
+            var command = new object();
+            var slot = new object();
+            var pending = new AttackReloadStep(command, item, original, slot, 1);
+            Assertions.False(pending.Matches(command, item, replacement, slot, 1, true, true, true), "old ticket");
+            Assertions.False(AttackReloadStep.MayResolve(original, replacement, true), "in flight");
+            Assertions.False(AttackReloadStep.MayResolve(original, original, false), "fallen without replacement");
+            Assertions.True(AttackReloadStep.MayResolve(replacement, replacement, true), "native new step");
+            bool repeat = FastOrdnanceRules.ContinuesChain(true, true, true, false, true);
+            Assertions.False(InfuseFullAttackPolicy.ShouldBuy(InfusionMode.FullAttack, ReloadOccasion.Inline,
+                true, false, false, repeat), "no new purchase");
+            Assertions.Equal(OrdnanceDischargeDecision.Ordinary,
+                OrdnanceDischargePolicy.Decide(false, false, true, repeat), "ordinary continues");
+            Assertions.Equal(OrdnanceDischargeDecision.WithheldRoundAllowance,
+                OrdnanceDischargePolicy.Decide(true, false, true, repeat), "second paid load stays");
+            Assertions.Equal(OrdnanceDischargeDecision.LiveDischarge,
+                OrdnanceDischargePolicy.Decide(true, false, false, false), "fresh allowance");
         }
 
         internal static void MixedOrders()
