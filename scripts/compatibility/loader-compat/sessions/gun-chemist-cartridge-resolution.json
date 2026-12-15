@@ -1,0 +1,46 @@
+{
+  "name": "gun-chemist-cartridge-resolution",
+  "description": "Gun Chemist effort 3: level-8 Gun Chemist (Int 14). Cartridge Savant ranks and DC 18; Flare hit halved once with direct and 20-foot burst Fortitude outcomes; Flare cone refused; Dragon's Breath ordinary shot refused; seeded shared 2d6 of 3 and 5 gives a 10-point packet at DC 18; seeded 1 and 5 misfires once.",
+  "ownerMods": [],
+  "fixtureSaves": [
+    "KMCS_AFTER_NORMAL_012_MODONLY.zks"
+  ],
+  "launches": [
+    {
+      "label": "cartridge-resolution",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]",
+          "[gun-chemist][ready]",
+          "[gun-chemist][flare.resolved]",
+          "[gun-chemist][dragons-breath.resolved]",
+          "[gun-chemist][dragons-breath.misfire]"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]",
+          "[gun-chemist][initialize-failed]"
+        ]
+      },
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "gun-chemist-cartridge-resolution",
+            "match": "gunChemistCartridgeResolution",
+            "invariants": {
+              "class": "abca4797366d4df0831a418eee39069a",
+              "grit": "9876b3e744dd422b9c259d19861ad222",
+              "crossbow": "19a5092244dcf99478dcd73c974828b1"
+            },
+            "timeoutSeconds": 300
+          }
+        ]
+      }
+    }
+  ]
+}

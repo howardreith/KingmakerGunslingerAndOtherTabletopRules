@@ -51,8 +51,10 @@ namespace KingmakerGunslinger.Scatter
             { reason = "The equipped Blunderbuss is Wrecked."; return false; }
             if (state.LoadedRounds != 1)
             { reason = "The equipped Blunderbuss must contain one loaded shot."; return false; }
-            reason = null;
-            return true;
+            // Gun Chemist mission: a Flare is single-target only and Dragon's Breath has its own cone action; both are
+            // refused before commitment and keep their load.
+            reason = GunChemist.CartridgeResolutionRuntime.ScatterRefusal(firearm.Weapon);
+            return reason == null;
         }
 
         internal static ScatterShotExecutionResult ExecuteFromAbility(

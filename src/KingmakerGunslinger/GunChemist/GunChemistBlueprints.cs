@@ -30,6 +30,7 @@ namespace KingmakerGunslinger.GunChemist
         internal BlueprintWeaponEnchantment Infusion;
         internal BlueprintBuff RoundMarker;
         internal BlueprintFeature PoolInitialized;
+        internal BlueprintFeature CartridgeSavant;
     }
 
     /// <summary>
@@ -48,10 +49,11 @@ namespace KingmakerGunslinger.GunChemist
         internal const string InfusionSymbol = "KMG.GunChemist.Infusion.Enchantment";
         internal const string RoundMarkerSymbol = "KMG.GunChemist.LiveDischarge.RoundMarker";
         internal const string PoolInitializedSymbol = "KMG.GunChemist.AlchemicalOrdnance.Initialized";
+        internal const string CartridgeSavantSymbol = "KMG.GunChemist.CartridgeSavant.Feature";
 
         internal static readonly string[] Symbols = {
             ArchetypeSymbol, OrdnanceSymbol, ResourceSymbol, InfuseNextReloadSymbol, InfuseNextReloadBuffSymbol,
-            InfusionSymbol, RoundMarkerSymbol, PoolInitializedSymbol };
+            InfusionSymbol, RoundMarkerSymbol, PoolInitializedSymbol, CartridgeSavantSymbol };
 
         internal const string AlchemistClassGuid = "0937bec61c0dabc468428f496580c721";
         internal const string ThrowAnythingGuid = "65c538dcfd91930489ad3ab18ad9204b";
@@ -59,6 +61,18 @@ namespace KingmakerGunslinger.GunChemist
         // Native Fast Bombs carries no Bomb prerequisite (only Alchemist 8 and not-Vivisectionist), so without this
         // exclusion a Gun Chemist could take it and gain the native bomb mode (and Call of the Wild's second mode).
         internal const string FastBombsFeatureGuid = "128c5fccec5ca724281a4907b1f0ac83";
+        internal const string PoisonResistanceGuid = "c9022272c87bd66429176ce5c597989c";
+        internal const string PoisonImmunityGuid = "202af59b918143a4ab7c33d72c8eb6d5";
+        internal static readonly int[] SavantLevels = { 2, 5, 8, 11, 14, 17, 20 };
+        internal static readonly int[] PoisonResistanceLevels = { 2, 5, 8 };
+        internal const int PoisonImmunityLevel = 10;
+        internal const string SavantName = "Cartridge Savant";
+        internal const string SavantDescription =
+            "At 2nd level, a Gun Chemist adds +1 to the save DC of alchemical cartridges they fire (Flare and Dragon's " +
+            "Breath), increasing by 1 at 5th level and every three levels after (+7 at 20th), to a maximum DC of 22. They " +
+            "also add their Intelligence bonus to the damage of a cartridge that replaces normal weapon damage (Dragon's " +
+            "Breath), once per shot before saves. Neither benefit needs alchemical ordnance or applies to ordnance, Paper " +
+            "Cartridges, loose ammunition or ordinary weapon damage. This replaces poison resistance and poison immunity.";
         // Interim donor until the owner-supplied alchemical-ordnance painting is bound (Gun Chemist art step).
         internal const string IconDonorGuid = "5fa0111ac60ed194db82d3110a9d0352"; // native BombStandart
 
@@ -91,10 +105,14 @@ namespace KingmakerGunslinger.GunChemist
                 ThrowAnythingGuid, "native Throw Anything");
             BlueprintFeature bombs = BlueprintLibraryLookup.RequireExact<BlueprintFeature>(library,
                 BombsFeatureGuid, "native Alchemist bombs");
+            BlueprintFeature poisonResistance = BlueprintLibraryLookup.RequireExact<BlueprintFeature>(library,
+                PoisonResistanceGuid, "native Poison Resistance");
+            BlueprintFeature poisonImmunity = BlueprintLibraryLookup.RequireExact<BlueprintFeature>(library,
+                PoisonImmunityGuid, "native Poison Immunity");
             BlueprintScriptableObject donor;
             Sprite icon = library.BlueprintsByAssetId.TryGetValue(IconDonorGuid, out donor) && donor is BlueprintUnitFact
                 ? ((BlueprintUnitFact)donor).Icon : null;
-            RequireNativeReplacements(set.AlchemistClass, throwAnything, bombs);
+            RequireNativeReplacements(set.AlchemistClass, throwAnything, bombs, poisonResistance, poisonImmunity);
 
             set.Resource = registry.Register<BlueprintAbilityResource>(ResourceSymbol, () => CreateResource(icon));
             set.InfuseNextReloadBuff = registry.Register<BlueprintBuff>(InfuseNextReloadBuffSymbol,
@@ -109,18 +127,28 @@ namespace KingmakerGunslinger.GunChemist
             set.RoundMarker = registry.Register<BlueprintBuff>(RoundMarkerSymbol,
                 () => CreateHiddenBuff("KMG_GunChemist_LiveDischarge_RoundMarker", "Infused Shot Fired",
                     "This character has fired its one infused shot this round."));
+            set.CartridgeSavant = registry.Register<BlueprintFeature>(CartridgeSavantSymbol, () => CreateSavant(icon));
             set.Archetype = registry.Register<BlueprintArchetype>(ArchetypeSymbol,
-                () => CreateArchetype(set.AlchemistClass, throwAnything, bombs, firearmProficiency, gunsmithing,
-                    set.Ordnance, icon));
+                () => CreateArchetype(set.AlchemistClass, throwAnything, bombs, poisonResistance, poisonImmunity,
+                    firearmProficiency, gunsmithing, set.Ordnance, set.CartridgeSavant, icon));
             ExcludeFromNativeFastBombs(library, set);
-            Validate(set, throwAnything, bombs, firearmProficiency, gunsmithing);
+            Validate(set, throwAnything, bombs, poisonResistance, poisonImmunity, firearmProficiency, gunsmithing);
             return set;
         }
 
         /// <summary>The replacements must name features the installed progression actually grants at those levels.</summary>
         private static void RequireNativeReplacements(BlueprintCharacterClass alchemist, BlueprintFeature throwAnything,
-            BlueprintFeature bombs)
+            BlueprintFeature bombs, BlueprintFeature poisonResistance, BlueprintFeature poisonImmunity)
         {
+            foreach (int level in PoisonResistanceLevels)
+            {
+                LevelEntry entry = alchemist.Progression.LevelEntries.SingleOrDefault(value => value.Level == level);
+                if (entry == null || !entry.Features.Contains(poisonResistance))
+                    throw new InvalidOperationException("The Alchemist progression has no Poison Resistance at level " + level + ".");
+            }
+            LevelEntry immunity = alchemist.Progression.LevelEntries.SingleOrDefault(value => value.Level == PoisonImmunityLevel);
+            if (immunity == null || !immunity.Features.Contains(poisonImmunity))
+                throw new InvalidOperationException("The Alchemist progression has no Poison Immunity at level 10.");
             BlueprintProgression progression = alchemist.Progression;
             if (progression == null || progression.LevelEntries == null)
                 throw new InvalidOperationException("The native Alchemist progression is unavailable.");
@@ -160,9 +188,42 @@ namespace KingmakerGunslinger.GunChemist
             for (int level = 1; level <= 19; level += 2) yield return level;
         }
 
+        private static BlueprintFeature CreateSavant(Sprite icon)
+        {
+            var feature = ScriptableObject.CreateInstance<BlueprintFeature>();
+            feature.name = "KMG_GunChemist_CartridgeSavant_Feature";
+            feature.Ranks = SavantLevels.Length;
+            feature.IsClassFeature = true;
+            feature.ComponentsArray = Array.Empty<BlueprintComponent>();
+            BlueprintUnitFactAccess.Resolve().Configure(feature,
+                LocalizationService.Create("KMG.GunChemist.CartridgeSavant.Name", SavantName),
+                LocalizationService.Create("KMG.GunChemist.CartridgeSavant.Description", SavantDescription), icon);
+            return feature;
+        }
+
+        /// <summary>One removal entry per level: Throw Anything at 1, every Bomb rank, Poison Resistance at 2, 5 and 8 and
+        /// Poison Immunity at 10 (the proposed default folds the immunity into the replaced resistance line).</summary>
+        private static LevelEntry[] Removals(BlueprintFeature throwAnything, BlueprintFeature bombs,
+            BlueprintFeature poisonResistance, BlueprintFeature poisonImmunity)
+        {
+            var byLevel = new SortedDictionary<int, List<BlueprintFeatureBase>>();
+            Action<int, BlueprintFeatureBase> add = (level, feature) =>
+            {
+                List<BlueprintFeatureBase> list;
+                if (!byLevel.TryGetValue(level, out list)) byLevel.Add(level, list = new List<BlueprintFeatureBase>());
+                list.Add(feature);
+            };
+            add(1, throwAnything);
+            foreach (int level in BombLevels()) add(level, bombs);
+            foreach (int level in PoisonResistanceLevels) add(level, poisonResistance);
+            add(PoisonImmunityLevel, poisonImmunity);
+            return byLevel.Select(pair => Entry(pair.Key, pair.Value.ToArray())).ToArray();
+        }
+
         private static BlueprintArchetype CreateArchetype(BlueprintCharacterClass alchemist,
-            BlueprintFeature throwAnything, BlueprintFeature bombs, BlueprintFeature firearmProficiency,
-            BlueprintFeature gunsmithing, BlueprintFeature ordnance, Sprite icon)
+            BlueprintFeature throwAnything, BlueprintFeature bombs, BlueprintFeature poisonResistance,
+            BlueprintFeature poisonImmunity, BlueprintFeature firearmProficiency,
+            BlueprintFeature gunsmithing, BlueprintFeature ordnance, BlueprintFeature savant, Sprite icon)
         {
             var archetype = ScriptableObject.CreateInstance<BlueprintArchetype>();
             archetype.name = "KMG_GunChemist_Archetype";
@@ -180,9 +241,9 @@ namespace KingmakerGunslinger.GunChemist
             archetype.ReplaceStartingEquipment = false;
             archetype.StartingGold = alchemist.StartingGold;
             archetype.StartingItems = Array.Empty<BlueprintItem>();
-            archetype.RemoveFeatures = BombLevels().Select(level => level == 1
-                ? Entry(level, throwAnything, bombs) : Entry(level, bombs)).ToArray();
-            archetype.AddFeatures = new[] { Entry(1, firearmProficiency, gunsmithing, ordnance) };
+            archetype.RemoveFeatures = Removals(throwAnything, bombs, poisonResistance, poisonImmunity);
+            archetype.AddFeatures = new[] { Entry(1, firearmProficiency, gunsmithing, ordnance) }
+                .Concat(SavantLevels.Select(level => Entry(level, savant))).ToArray();
             archetype.ComponentsArray = Array.Empty<BlueprintComponent>();
             return archetype;
         }
@@ -309,16 +370,21 @@ namespace KingmakerGunslinger.GunChemist
         }
 
         private static void Validate(GunChemistBlueprintSet set, BlueprintFeature throwAnything,
-            BlueprintFeature bombs, BlueprintFeature firearmProficiency, BlueprintFeature gunsmithing)
+            BlueprintFeature bombs, BlueprintFeature poisonResistance, BlueprintFeature poisonImmunity,
+            BlueprintFeature firearmProficiency, BlueprintFeature gunsmithing)
         {
             BlueprintArchetype archetype = set.Archetype;
             List<BlueprintFeatureBase> removed = archetype.RemoveFeatures.SelectMany(value => value.Features).ToList();
+            List<BlueprintFeatureBase> added = archetype.AddFeatures.SelectMany(value => value.Features).ToList();
             if (archetype.GetParentClass() != set.AlchemistClass ||
-                archetype.RemoveFeatures.Length != 10 ||
+                !archetype.RemoveFeatures.Select(value => value.Level).SequenceEqual(GunChemistLevelPlan.RemovalLevels()) ||
                 removed.Count(value => ReferenceEquals(value, bombs)) != 10 ||
                 removed.Count(value => ReferenceEquals(value, throwAnything)) != 1 ||
-                removed.Count != 11 ||
-                archetype.AddFeatures.Length != 1 || archetype.AddFeatures[0].Level != 1 ||
+                removed.Count(value => ReferenceEquals(value, poisonResistance)) != 3 ||
+                removed.Count(value => ReferenceEquals(value, poisonImmunity)) != 1 ||
+                removed.Count != GunChemistLevelPlan.RemovedFeatureCount ||
+                added.Count(value => ReferenceEquals(value, set.CartridgeSavant)) != SavantLevels.Length ||
+                archetype.AddFeatures.Length != 1 + SavantLevels.Length || archetype.AddFeatures[0].Level != 1 ||
                 !archetype.AddFeatures[0].Features.SequenceEqual(new BlueprintFeatureBase[] {
                     firearmProficiency, gunsmithing, set.Ordnance }) ||
                 set.InfuseNextReload.Buff != set.InfuseNextReloadBuff ||

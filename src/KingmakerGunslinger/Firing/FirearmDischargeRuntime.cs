@@ -87,6 +87,15 @@ namespace KingmakerGunslinger.Firing
                     new BatteredFirearmRuntimeUseResolver().Evaluate(
                         exactWeapon, attackRoll.Initiator,
                         before.Repository.State.Condition, 0);
+                if (before.Repository.State.LoadedAmmunition ==
+                    Ammunition.ReloadAmmunitionProfileCatalog.DragonsBreathCartridge.LoadedAmmunition)
+                {
+                    // Backstop: a Dragon's Breath load never fires as an ordinary shot by any route; nothing is consumed.
+                    ForceMiss(attackRoll);
+                    FirearmUseEligibility.Refused(attackRoll.Initiator, "dragons-breath-backstop",
+                        GunChemist.CartridgeResolutionRuntime.DragonsBreathRouteReason, false);
+                    return;
+                }
                 GunChemist.OrdnanceDischargeEvaluation ordnance =
                     before.Repository.State.IsEmpty ? null :
                     GunChemist.GunChemistRuntime.EvaluateShot(attackRoll.Initiator, exactWeapon);
@@ -122,6 +131,8 @@ namespace KingmakerGunslinger.Firing
                     }
 
                     GunChemist.GunChemistRuntime.CommitShot(attackRoll, exactWeapon, ordnance);
+                    GunChemist.CartridgeResolutionRuntime.RegisterDischarge(attackRoll, exactWeapon,
+                        before.Repository.State.LoadedAmmunition);
                     if (!FirearmMisfireRuntime.TryRegisterEligibleAttack(
                             attackRoll,
                             weapon,

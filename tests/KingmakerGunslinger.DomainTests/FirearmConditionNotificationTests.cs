@@ -214,13 +214,25 @@ namespace KingmakerGunslinger.DomainTests
                             "PublishAfterCommittedDegradation"))
                 .Select(Path.GetFileName).OrderBy(value => value,
                     StringComparer.Ordinal).ToArray();
-            Assertions.Equal(4, callers.Length,
+            Assertions.Equal(5, callers.Length,
                 "Unexpected hydration, reconciliation, recovery, or probe code can dispatch degradation notifications.");
             Assertions.True(callers.Contains("FirearmMisfireRuntime.cs") &&
                     callers.Contains("DeadShotRuntime.cs") &&
                     callers.Contains("ScatterShotRuntime.cs") &&
+                    callers.Contains("CartridgeResolutionRuntime.cs") &&
                     callers.Contains("FirearmConditionTopNotification.cs"),
-                "The exact three player-visible degradation paths are not the exclusive callers.");
+                "The exact four player-visible degradation paths are not the exclusive callers.");
+            // Gun Chemist mission: the Dragon's Breath raw-die misfire is the fourth player-visible degradation path; like
+            // Scatter Shot it publishes only after binding feedback to its committed condition snapshot.
+            string dragonsBreath = File.ReadAllText(Path.Combine(sourceRoot, "GunChemist",
+                "CartridgeResolutionRuntime.cs"));
+            Assertions.True(dragonsBreath.IndexOf("FirearmItemStateSnapshot commit = Transition",
+                    StringComparison.Ordinal) > 0 &&
+                dragonsBreath.IndexOf("FirearmItemStateSnapshot commit = Transition",
+                    StringComparison.Ordinal) <
+                dragonsBreath.IndexOf("PublishAfterCommittedDegradation", StringComparison.Ordinal) &&
+                dragonsBreath.Contains("commit.ItemDisplayName"),
+                "Dragon's Breath does not bind feedback to the committed snapshot.");
             int runtimeCall = runtimeProbe.IndexOf(
                 "PublishAfterCommittedDegradation",
                 StringComparison.Ordinal);

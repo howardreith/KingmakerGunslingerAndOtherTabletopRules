@@ -235,6 +235,22 @@ namespace KingmakerGunslinger.GunChemist
             Log("discharge.live", "unit=" + attackRoll.Initiator.CharacterName + ";item=" + weapon.Blueprint.name + ";" + record);
         }
 
+        /// <summary>
+        /// A cone discharge (Dragon's Breath) has no weapon attack: a live infusion moves straight to the cone's resolution,
+        /// using the wielder's round allowance, and the caller adds the minimum ordnance to each creature once.
+        /// </summary>
+        internal static OrdnanceInfusionRecord CommitConeShot(UnitEntityData wielder, ItemEntityWeapon weapon,
+            OrdnanceDischargeEvaluation evaluation)
+        {
+            if (evaluation == null || wielder == null || weapon == null) return null;
+            OrdnanceInfusionRecord record = OrdnanceInfusionService.CommitFiredShot(Carrier.Instance, weapon, evaluation);
+            if (record == null) return null;
+            System.Threading.Interlocked.Increment(ref _liveDischarges);
+            UseAllowance(wielder);
+            Log("discharge.live-cone", "unit=" + wielder.CharacterName + ";item=" + weapon.Blueprint.name + ";" + record);
+            return record;
+        }
+
         /// <summary>The resolve postfix: the shot's weapon damage (if it hit) was applied; deliver its own snapshot once.</summary>
         internal static void AfterResolve(RuleAttackWithWeaponResolve resolve)
         {

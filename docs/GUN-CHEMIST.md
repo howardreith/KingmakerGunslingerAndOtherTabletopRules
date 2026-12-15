@@ -11,7 +11,7 @@ instruction, 2026-12-13). Merging, release, deployment and visual approval stay 
 |---|---|---|
 | E1 | Intake, ordnance domain layer, level-1 archetype, firing authority, item-owned infusion, infused reload, single-attack delivery, first proof | Draft PR #279; first proof PASS in game (c4) |
 | E2 | Flare and Dragon's Breath supplies: items, recipes, shared crafting allowance, store exclusion, ammunition profiles, loaded tokens, cartridge selector | In progress (stacked on E1) |
-| E3 | Flare and Dragon's Breath resolutions, Cartridge Savant | Not started |
+| E3 | Flare and Dragon's Breath resolutions, Cartridge Savant | In progress (stacked on E2) |
 | E4 | Remaining progression: Savant ranks and Poison Resistance/Immunity replacement, Repeat Fire, Gunsmith (Clear Misfire), starter, discoveries and conversions, Fast Ordnance, transfer, scatter, Dead Shot, swarms | Not started |
 | E5 | Art binding and exports, presentation and localization pass, player guide, native acceptance (GC01-GC12) | Not started |
 
@@ -124,6 +124,42 @@ class grit alone.
 - Crafting documentation (`docs/GUNSMITHING-AMMUNITION-ADAPTATION.md`) is reconciled with the code: free and
   instantaneous, not one minute.
 
+## E3 design (cartridge resolution and Cartridge Savant)
+
+- **Cartridge Savant** is one feature, gained at the archetype's levels 2, 5, 8, 11, 14, 17 and 20 (seven ranks). It
+  replaces the exact native Poison Resistance at 2, 5 and 8, and Poison Immunity at 10 (proposed default: the
+  immunity continues the resistance line). The cartridge DC is `OrdnanceRules.CartridgeDc`: 15, plus
+  `1 + floor((level - 2) / 3)` from level 2, capped at 22. Savant never raises an ordnance DC.
+- **Flare.**
+  - The attack that discharged a Flare round owns its resolution: the shooter and the shooter's cartridge DC at the
+    discharge.
+  - In the resolve prefix, a hit's normal attack damage packets are halved once before they are dealt. A separate
+    ordnance packet is never halved.
+  - In the resolve postfix, the direct target makes one Fortitude save: blinded for 1 round on a failure, dazzled for
+    1 round on a success. Every other creature within 20 feet of the impact makes one Fortitude save and is dazzled
+    for 1 round on a failure.
+  - The native `Blind` and `DazzledBuff` are applied from a plain caster source, so the buffs' own descriptors decide
+    immunity.
+  - A miss gets no condition and no burst.
+  - Scatter Shot and Dead Shot are refused for a Flare load before commitment, and the load stays.
+- **Dragon's Breath.**
+  - A distinct "Dragon's Breath" ability reuses the Scatter Shot cone presentation, the native targeting and the
+    standard-action cost. It is granted next to the Dragon's Breath selector, and is available only while the selected
+    blunderbuss holds a Dragon's Breath load.
+  - One commit expends the round. One shared pair of d6 is rolled; either raw 1 is one misfire, which goes through the
+    existing condition pipeline once and the explosion pipeline at most once. A misfire produces no cone.
+  - Otherwise each creature in the cone saves once (Reflex, cartridge DC) for half of the shared packet: both faces,
+    plus Savant's positive Intelligence for a Gun Chemist of level 2 or higher. The fire is nonmagical, with no attack
+    roll, critical, precision or weapon packet.
+  - A live infusion on the item is committed once (round allowance) and adds its minimum damage to each creature as a
+    separate packet.
+  - An empty cone still expends the round.
+  - Ordinary shots (orders, auto-use, AI) from a Dragon's Breath load are withheld like shots a character may not fire,
+    with a discharge backstop that consumes nothing. Scatter Shot and Dead Shot are refused.
+- **Proposed default:** the die misfire is handed to the shared condition pipeline as one ordinary misfire decision.
+  The explosion pipeline correlates by attack roll, so one unfired attack roll naming the exact wielder and item is
+  the correlation token. Chemical Stability and a transferred non-chemist's +4 do not change the raw-die test.
+
 ## Proposed Kingmaker defaults (no owner approval implied)
 
 1. Lifetime lower bound "end of the creator's following turn" = two full rounds (12 s) of game time after the
@@ -151,6 +187,9 @@ class grit alone.
 | E1 native c4 | first proof: real level-1 Gun Chemist, two same-blueprint pistols, set switches, save, fresh process, ordinary then infused shot | session 20261213T214426Z, pkg `74180821…` | **PASS**: per-item layer survives the fresh process; ordinary shot 0 deliveries; infused shot exactly 1 (`1d6+5` → 8 fire); layer and round consumed |
 | E2 native | supplies: crafting economy and refusals, sale refusal, vendor/loot census, cartridge reloads and selectors, fresh-process persistence | session 20261214T001916Z, pkg `8ec32d6d…` | **PASS** after three fixed runs; see [evidence](evidence/gun-chemist/E2-SUPPLIES.md) |
 | E2 review F9 native | crafter without Gunsmithing refused with money, inventory and allowance unchanged; supplies regression | session 20261214T024435Z, e2-c5 `822fb4b10`, pkg `c0c94864…` | **PASS**; complete suite 3391/3391 |
+| E3 native | level-8 Savant DC 18; Flare halving, blind/dazzle and burst; Flare cone refused; Dragon's Breath shot refused; shared 2d6 3+5 = 10 at DC 18; 1+5 misfire to Broken | session 20261214T002754Z, pkg `c4e667f6…` | **PASS** after one fixed run; see [evidence](evidence/gun-chemist/E3-RESOLUTION.md) |
+| E3 review F7/F12 native | real turn-based Dragon's Breath: refusal before the action charge (standard action, load, infusion kept); next turn one infused cone, standard action spent, damage taken = applied; resolution scenario with damage taken = applied for the controlled dummies | sessions 20261214T031315Z (e3-c4, pkg `ab016e9a…`) and 20261214T034422Z (e3-c5, pkg `50f0dc63…`) | **PASS** after observer fixes; complete suite 3396/3396 |
+| E3 review F12 native (misfire recovery) | two seeded misfires (committed, counted, action spent, load and infusion consumed, Broken, no damage), then an infused cone on the third turn with damage taken = applied; every fresh reload attached an infusion | session 20261214T145452Z, e3-c6 `85ea1d2d5`, pkg `319aa7e3…` | **PASS**; the earlier 031315Z run covers only the first-attempt success path |
 
 ## Deferred and open
 

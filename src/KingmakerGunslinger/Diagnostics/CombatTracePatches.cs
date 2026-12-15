@@ -168,6 +168,18 @@ namespace KingmakerGunslinger.Diagnostics
             BodyguardRuntime.ObserveNativeDelivery(attack == null ? null :
                 attack.AttackRoll, __instance == null ? null :
                 __instance.Target, "weapon-resolve-prefix");
+            try
+            {
+                // A Flare hit's normal attack damage is halved once, before it is dealt.
+                GunChemist.CartridgeResolutionRuntime.BeforeResolve(__instance);
+            }
+            catch (Exception exception)
+            {
+                Bootstrap.ModContext context;
+                if (Bootstrap.ModContext.TryGet(out context))
+                    context.Logger.Failure("gun-chemist", "flare.halving-failed",
+                        "A Flare hit could not be halved; the weapon damage stands.", exception);
+            }
             FirearmGritRecoveryRuntime.BeforeWeaponResolve(__instance);
         }
 
@@ -193,8 +205,10 @@ namespace KingmakerGunslinger.Diagnostics
             }
             try
             {
-                // The shot's own alchemical ordnance snapshot is delivered after its weapon damage.
+                // The shot's own alchemical ordnance snapshot is delivered after its weapon damage, then a Flare's
+                // conditions and burst.
                 GunChemist.GunChemistRuntime.AfterResolve(__instance);
+                GunChemist.CartridgeResolutionRuntime.AfterResolve(__instance);
             }
             catch (Exception exception)
             {
