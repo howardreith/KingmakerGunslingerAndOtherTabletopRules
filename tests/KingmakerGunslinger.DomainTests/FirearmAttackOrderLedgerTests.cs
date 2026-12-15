@@ -31,6 +31,31 @@ namespace KingmakerGunslinger.DomainTests
                 State = FirearmStateMachine.Repair(State);
             }
         }
+        internal static void DelayedFailureAfterTransfer()
+        {
+            foreach (bool sameOrder in new[] { true, false })
+            {
+                var f = new Fixture();
+                f.Misfire();
+                var l = f.Ledger;
+                var previous = new object();
+                var next = new object();
+                var order = f.Accept();
+                Assertions.True(l.Own(order, previous), "first command accepted");
+                var successor = sameOrder ? order : f.Accept();
+                long serial = sameOrder ? l.Submit(f.Actor) : l.Submission(f.Actor);
+                Assertions.True(l.Own(successor, next), "successor retained");
+                l.Interrupted(order, previous);
+                l.Interrupted(order, previous);
+                Assertions.True(l.MayResume(f.Actor, f.Weapon, successor.Epoch, serial, successor) &&
+                    ReferenceEquals(successor.Owner, next), "predecessor cannot revoke successor");
+                l.Interrupted(successor, next);
+                Assertions.False(l.MayResume(f.Actor, f.Weapon, successor.Epoch, serial, successor),
+                    "genuine interruption still cancels");
+                Assertions.True(l.IsSuppressed(f.Actor, f.Weapon), "broken item suppressed again");
+            }
+        }
+
         internal static void ResumeConstruction()
         {
             var f = new Fixture();

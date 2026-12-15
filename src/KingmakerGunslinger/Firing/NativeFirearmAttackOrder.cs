@@ -526,7 +526,7 @@ namespace KingmakerGunslinger.Firing
         {
             DualFirearmAttackRuntime.Interrupted(command);
             Binding binding = Get(command);
-            if (binding != null && !binding.Preview) Ledger.Cancel(binding.Order);
+            if (binding != null && !binding.Preview) Ledger.Interrupted(binding.Order, command);
         }
         internal static bool MayResume(Binding binding)
         {

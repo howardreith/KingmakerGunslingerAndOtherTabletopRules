@@ -143,6 +143,13 @@ namespace KingmakerGunslinger.Firing
             Forget(order.Actor, order.Weapon);
             return true;
         }
+        // A delayed failure belongs to the failed command. A later retained
+        // command can already own the same accepted order by this point.
+        internal void Interrupted(Order order, object command)
+        {
+            if (order != null && command != null && ReferenceEquals(order.Owner, command))
+                Cancel(order);
+        }
         internal void Cancel(Order order)
         {
             if (order == null) return;
