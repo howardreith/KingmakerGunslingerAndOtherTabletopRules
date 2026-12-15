@@ -183,6 +183,20 @@ namespace KingmakerGunslinger.DomainTests
 
         // ---- Intent and discharge decisions ----
 
+        internal static void ImpactCues()
+        {
+            foreach (int code in new[] { OrdnanceModifierCodes.Unmodified, OrdnanceModifierCodes.Acid,
+                OrdnanceModifierCodes.Force, OrdnanceModifierCodes.Holy, OrdnanceModifierCodes.Explosive })
+                Assertions.Equal(ContactCue.None, OrdnanceCuePolicy.Contact(code, 0, 0, DispelOutcome.None), "no damage flash at zero");
+            Assertions.Equal(ContactCue.Fire, OrdnanceCuePolicy.Contact(0, 0, 5, DispelOutcome.None), "ordinary infusion");
+            Assertions.Equal(ContactCue.Acid, OrdnanceCuePolicy.Contact(OrdnanceModifierCodes.Acid, 0, 2, DispelOutcome.None), "acid");
+            Assertions.Equal(ContactCue.Force, OrdnanceCuePolicy.Contact(OrdnanceModifierCodes.Force, 0, 4, DispelOutcome.None), "force");
+            foreach (DispelOutcome outcome in Enum.GetValues(typeof(DispelOutcome)))
+                Assertions.Equal(outcome == DispelOutcome.Removed ? ContactCue.Dispelling : ContactCue.None,
+                    OrdnanceCuePolicy.Contact(OrdnanceModifierCodes.Force, OrdnanceRiderFlags.DispellingBomb, 0, outcome),
+                    "exchanged damage can never show false force or dispel success");
+        }
+
         internal static void SingleArchetypeOrder()
         {
             var first = new object();

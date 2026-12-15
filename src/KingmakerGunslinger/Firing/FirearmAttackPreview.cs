@@ -34,7 +34,7 @@ namespace KingmakerGunslinger.Firing
         {
             foreach (string value in new[] { "Automatic reload is off.", "Reloading takes a move action.",
                 "Reloading takes a standard action.", "Reloading takes a full round.", "No further free reloads.",
-                "Reload unavailable.", "One infused shot per round.", "Dragon’s Breath requires the cone action.",
+                "No further shots.", "Reload unavailable.", "One infused shot per round.", "Dragon’s Breath requires the cone action.",
                 "No area dispel or alchemical damage. Only the splash rider applies.",
                 "No ordnance effect on a cone. Dispelling requires a direct hit.", "1 shot", "1 attack",
                 "Basic", "Infused", "Ordinary", "Expired", "Empty", "Off hand", "Free", "Move", "Standard",
@@ -60,19 +60,49 @@ namespace KingmakerGunslinger.Firing
         private sealed class Progress
         {
             internal int Completed;
-            internal bool LastPaid;
+            internal bool LastPaid, Notified;
         }
 
         private static readonly ConditionalWeakTable<UnitAttack, Progress> Events =
             new ConditionalWeakTable<UnitAttack, Progress>();
 
-        internal static void Record(RuleAttackRoll roll, bool paid)
+        // A roll is not proof of a committed discharge. Bind the receipt to this
+        // exact native roll after the item transition has verified, including misses.
+        private static readonly ConditionalWeakTable<RuleAttackRoll, string> Discharges =
+            new ConditionalWeakTable<RuleAttackRoll, string>();
+
+        internal static string Committed(RuleAttackRoll roll)
         {
+            string value;
+            return roll != null && Discharges.TryGetValue(roll, out value) ? value : null;
+        }
+
+        internal static void Record(RuleAttackRoll roll, bool paid, int before, int after)
+        {
+            Discharges.GetValue(roll, _ => (paid ? "live" : "ordinary") + "/" + before + "/" + after);
             UnitAttack command = GunChemistRuntime.FullAttackOf(roll);
             if (command == null) return;
             var entry = Events.GetValue(command, _ => new Progress());
             entry.Completed++;
             entry.LastPaid = paid;
+        }
+
+        // The engine may still report command success after a partial volley.
+        // Notify once on a real early stop, never while hovering or skipping a hand.
+        internal static void ExplainStop(UnitAttack command)
+        {
+            try
+            {
+                Progress entry;
+                if (!Events.TryGetValue(command, out entry) || entry.Notified || entry.Completed == 0 ||
+                    command.Executor == null || !command.Executor.IsPlayerFaction) return;
+                entry.Notified = true;
+                var item = command.PlannedAttack?.Weapon;
+                var reason = item == null ? null : Describe(command.Executor, item).Reason;
+                Diagnostics.NativeCombatLog.Publish("firearm", "attack-stop-log", command.Executor.CharacterName +
+                    " — " + T("No further shots.") + (reason == null ? "" : " " + T(reason)), "partial attack");
+            }
+            catch (Exception) { /* The command already ended. */ }
         }
 
         internal static string Detail(UnitAttack command, ItemEntityWeapon item = null)
@@ -218,6 +248,7 @@ namespace KingmakerGunslinger.Firing
             internal IEnumerable Attacks;
             internal string Label;
             internal List<ItemEntityWeapon> Order;
+            internal ItemEntityWeapon Primary, Secondary;
         }
 
         [ThreadStatic] private static Estimate _reading;
@@ -259,6 +290,8 @@ namespace KingmakerGunslinger.Firing
                 if (order.Count > __result) return;
                 while (order.Count < __result) order.Add(null); // other limbs
                 reading.Order = order;
+                reading.Primary = reading.Actor.Body.PrimaryHand.MaybeWeapon;
+                reading.Secondary = reading.Actor.Body.SecondaryHand.MaybeWeapon;
                 __result = Count(reading.Actor, order, out reading.Label);
                 Recent.Add(reading.Actor, reading);
             }
@@ -283,7 +316,9 @@ namespace KingmakerGunslinger.Firing
                 bool turn = TurnBased.Controllers.CombatController.IsInTurnBasedCombat();
                 bool single = turn && game.TurnBasedCombatController.CurrentTurn != null &&
                     !game.TurnBasedCombatController.CurrentTurn.EnabledFullAttack;
-                if (!Recent.TryGetValue(actor, out last) || !last.Order.Contains(item))
+                if (!Recent.TryGetValue(actor, out last) ||
+                    !ReferenceEquals(last.Primary, actor.Body.PrimaryHand.MaybeWeapon) ||
+                    !ReferenceEquals(last.Secondary, actor.Body.SecondaryHand.MaybeWeapon))
                 {
                     // RTwP normally skips the turn controller's initial estimate. Ask the engine
                     // once on acquisition of a new weapon, using its ordinary estimate path.

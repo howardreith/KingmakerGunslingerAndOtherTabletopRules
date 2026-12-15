@@ -124,7 +124,12 @@ namespace KingmakerGunslinger.GunChemist
             var basic = IntentToggle(unit);
             var full = FullAttackToggle(unit);
             bool empty = legacy || !IsGunChemist(unit) || UsesRemaining(unit) == 0;
-            if (full != null && full.IsOn && (empty || !HasFastOrdnance(unit))) full.IsOn = false;
+            if (full != null && full.IsOn && (empty || !HasFastOrdnance(unit)))
+            {
+                full.IsOn = false;
+                if (!legacy && UsesRemaining(unit) == 0)
+                    Log("fast-ordnance.full-attack-exhausted", "unit=" + unit.CharacterName);
+            }
             if (basic != null && basic.IsOn && (empty || (full != null && full.IsOn))) basic.IsOn = false;
         }
 
@@ -138,10 +143,9 @@ namespace KingmakerGunslinger.GunChemist
                 bool? opening = Firing.EmptyFirearmAttackCommandPatch.PrecedesAttack(cmd, caster.Unit, weapon);
                 if (opening.HasValue) return opening.Value ? ReloadOccasion.Opening : ReloadOccasion.Background;
                 if (cmd.CreatedByPlayer) return ReloadOccasion.Manual;
-                if (!Firing.DualFirearmAttackRuntime.AutoUseReload(caster.Unit)) return ReloadOccasion.Background;
-                var target = caster.Unit.CombatState.ManualTarget;
-                return target != null && target.IsInGame && !target.Descriptor.State.IsDead && caster.Unit.CanAttack(target)
-                    ? ReloadOccasion.Opening : ReloadOccasion.Background;
+                // A stale manual target is not a queued attack. Only the
+                // pending order bound to this exact reload can authorize it.
+                return ReloadOccasion.Background;
             }
             return ReloadOccasion.Manual;
         }
@@ -639,6 +643,7 @@ namespace KingmakerGunslinger.GunChemist
             string conversion, rider;
             int applied = OrdnanceConversionRuntime.DeliverDirect(shot.Wielder ?? attack.Initiator, target, record,
                 out rolled, out total, out conversion, out dispel, out rider);
+            OrdnanceCue.Impact(target, record, applied, dispel);
             NativeCombatLog.Publish("gun-chemist", "delivery-log.failed",
                 OrdnancePresentation.ConvertedDelivery(Name(shot.Wielder), target.CharacterName, shot.ItemName,
                     OrdnanceConversionCatalog.For(record.ModifierCode), record.Dice, record.DamageBonus, applied, dispel, rider),
@@ -839,16 +844,10 @@ namespace KingmakerGunslinger.GunChemist
             if (committed)
             {
                 System.Threading.Interlocked.Increment(ref _fullAttackInfusions);
+                if (UsesRemaining(plan.Caster) == 0)
+                    System.Threading.Interlocked.Increment(ref _fullAttackExhaustions);
                 Log("fast-ordnance.full-attack-reload", "unit=" + plan.Caster.CharacterName + ";usesLeft=" +
                     UsesRemaining(plan.Caster) + ";" + plan.Attachment.Record);
-            }
-            else if (plan.Choice == OrdnanceReloadChoice.OrdinaryIntentExhausted)
-            {
-                ActivatableAbility toggle = FullAttackToggle(plan.Caster);
-                if (toggle != null && toggle.IsOn) toggle.IsOn = false;
-                System.Threading.Interlocked.Increment(ref _fullAttackExhaustions);
-                Warn(plan.Caster.CharacterName + " has no alchemical ordnance left; Infuse Full Attack switched off.");
-                Log("fast-ordnance.full-attack-exhausted", "unit=" + plan.Caster.CharacterName);
             }
         }
 
@@ -889,7 +888,10 @@ namespace KingmakerGunslinger.GunChemist
         internal static void OnFullAttackEnded(Kingmaker.UnitLogic.Commands.UnitAttack command)
         {
             if (command == null) return;
-            lock (Gate) Sequences.Remove(command);
+            bool tracked;
+            lock (Gate) tracked = Sequences.Remove(command);
+            if (tracked) Log("fast-ordnance.full-attack-ended", "unit=" + Name(command.Executor) +
+                ";command=" + RuntimeHelpers.GetHashCode(command));
             if (command.Executor != null && IsGunChemist(command.Executor.Descriptor))
                 ReconcileModes(command.Executor.Descriptor);
         }

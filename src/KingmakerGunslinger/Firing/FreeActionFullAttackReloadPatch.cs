@@ -300,6 +300,7 @@ namespace KingmakerGunslinger.Firing
         {
             result = false;
             Interlocked.Increment(ref _interrupted);
+            FirearmAttackPreview.ExplainStop(command);
             Log(eventName, detail + ";remainingFullAttackEnded=true;" + FirearmAttackPreview.Detail(command));
             return false;
         }
@@ -426,6 +427,7 @@ namespace KingmakerGunslinger.Firing
         {
             result = UnitCommand.ResultType.Success;
             Interlocked.Increment(ref _interrupted);
+            FirearmAttackPreview.ExplainStop(command);
             Log(eventName, detail + ";remainingFullAttackEnded=true;" + FirearmAttackPreview.Detail(command));
         }
 

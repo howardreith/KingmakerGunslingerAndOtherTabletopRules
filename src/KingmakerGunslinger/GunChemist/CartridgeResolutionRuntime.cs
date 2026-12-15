@@ -283,6 +283,7 @@ namespace KingmakerGunslinger.GunChemist
                 return;
             }
             Audio.FirearmSoundRuntime.TryPostCommittedDischarge(FirearmKind.Blunderbuss, caster, "dragons-breath");
+            OrdnanceCue.Cone(caster, weapon, aimedPoint);
             var lines = new List<string>();
             foreach (UnitEntityData target in targets)
             {

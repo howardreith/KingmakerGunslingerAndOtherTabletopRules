@@ -816,6 +816,14 @@ namespace KingmakerGunslinger.GunChemist
             BlueprintFeature bombs, BlueprintFeature poisonResistance, BlueprintFeature poisonImmunity,
             BlueprintFeature firearmProficiency, BlueprintFeature gunsmithing)
         {
+            foreach (var mode in new[] { set.InfuseNextReload, set.InfuseFullAttack })
+            {
+                var counter = mode.ComponentsArray.OfType<ActivatableAbilityResourceLogic>().Single();
+                if (counter.RequiredResource != set.Resource ||
+                    counter.SpendType != ActivatableAbilityResourceLogic.ResourceSpendType.Never ||
+                    mode.ComponentsArray.OfType<InfuseNextReloadRestriction>().Count() != 1)
+                    throw new InvalidOperationException("Gun Chemist requires one read-only ordnance count on each mode.");
+            }
             BlueprintArchetype archetype = set.Archetype;
             List<BlueprintFeatureBase> removed = archetype.RemoveFeatures.SelectMany(value => value.Features).ToList();
             List<BlueprintFeatureBase> added = archetype.AddFeatures.SelectMany(value => value.Features).ToList();

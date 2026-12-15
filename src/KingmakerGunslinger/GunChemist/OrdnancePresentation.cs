@@ -3,6 +3,33 @@ using KingmakerGunslinger.Diagnostics;
 
 namespace KingmakerGunslinger.GunChemist
 {
+    internal enum ContactCue { None, Fire, Acid, Force, Holy, Dispelling, Choking, Blinding, Tanglefoot, Curse, Burning }
+
+    internal static class OrdnanceCuePolicy
+    {
+        internal static ContactCue Contact(int code, int flags, int applied, DispelOutcome dispel)
+        {
+            if (OrdnanceConversionDamage.ExchangesDamage(flags))
+                return dispel == DispelOutcome.Removed ? ContactCue.Dispelling : ContactCue.None;
+            if (code == OrdnanceModifierCodes.Choking) return ContactCue.Choking;
+            if (applied <= 0) return ContactCue.None;
+            switch (code)
+            {
+                case OrdnanceModifierCodes.Acid: return ContactCue.Acid;
+                case OrdnanceModifierCodes.Force: return ContactCue.Force;
+                case OrdnanceModifierCodes.Holy: return ContactCue.Holy;
+                case OrdnanceModifierCodes.Blinding: return ContactCue.Blinding;
+                case OrdnanceModifierCodes.Tanglefoot: return ContactCue.Tanglefoot;
+                case OrdnanceModifierCodes.Explosive: return ContactCue.Burning;
+                case OrdnanceModifierCodes.CurseDeterioration:
+                case OrdnanceModifierCodes.CurseFeebleBody:
+                case OrdnanceModifierCodes.CurseIdiocy:
+                case OrdnanceModifierCodes.CurseWeakness: return ContactCue.Curse;
+                default: return ContactCue.Fire;
+            }
+        }
+    }
+
     internal enum DispelOutcome { None, Unavailable, NoEligibleEffect, Failed, Removed }
 
     /// <summary>Player-facing Gun Chemist combat-log lines (wording validated; names are not).</summary>
