@@ -70,6 +70,16 @@ namespace KingmakerGunslinger.DomainTests
 
         internal static void CraftingCostsAndRefusals()
         {
+            var failure = new InvalidOperationException("add");
+            var both = new InvalidOperationException("compensation", new AggregateException(failure, new Exception("undo")));
+            Assertions.True(AlchemicalCartridgeRules.FailureMessage(both).Contains("compensation both failed"),
+                "a second exception must warn about incomplete compensation");
+            Assertions.False(AlchemicalCartridgeRules.FailureMessage(failure).Contains("rolled back"),
+                "no unconditional recovery claim");
+            foreach (string text in new[] { "Each crafter", "one batch per rest", "basic ammunition", "Paper Cartridges",
+                "Flare Cartridges", "Dragon's Breath Cartridges" })
+                Assertions.True(AlchemicalCartridgeRules.SharedAllowance.Contains(text), "shared recipe text " + text);
+
             Assertions.Equal(20, AlchemicalCartridgeRules.BatchCost(AlchemicalCartridgeRules.FlareReferenceValue),
                 "20 flare at 10 gp: 20 gp");
             Assertions.Equal(80, AlchemicalCartridgeRules.BatchCost(AlchemicalCartridgeRules.DragonsBreathReferenceValue),

@@ -47,6 +47,11 @@ namespace KingmakerGunslinger.Scatter
             if (firearm.Definition.Kind != FirearmKind.Blunderbuss ||
                 !firearm.Definition.IsScatter)
             { reason = "Equip exactly one production Blunderbuss."; return false; }
+            if (!Firing.FirearmUseEligibility.MayFire(caster.Unit))
+            {
+                reason = Firing.FirearmUsePolicy.DeniedMessage(caster.Unit.CharacterName, firearm.Weapon.Name);
+                return false;
+            }
             FirearmState state = firearm.Firearm.Repository.State;
             if (firearm.EffectiveCondition == FirearmCondition.Wrecked)
             { reason = "The equipped Blunderbuss is Wrecked."; return false; }
@@ -147,6 +152,14 @@ namespace KingmakerGunslinger.Scatter
             // irreversible damage. All reversible target-plan validation occurs above.
             GunChemist.OrdnanceDischargeEvaluation ordnance =
                 GunChemist.GunChemistRuntime.EvaluateShot(caster, firearm.Weapon);
+            // Every plan, including an empty cone, must still be authorized at the item write.
+            ExactEquippedFirearmContext current;
+            if (!IsAvailable(caster, out reason) ||
+                !ExactEquippedFirearmResolver.TryResolveSelected(caster.Descriptor, out current, out reason) ||
+                !ReferenceEquals(current.Weapon, firearm.Weapon))
+                throw new InvalidOperationException(reason ?? "The selected Blunderbuss changed.");
+            if (ordnance != null && ordnance.Decision == GunChemist.OrdnanceDischargeDecision.WithheldRoundAllowance)
+                throw new InvalidOperationException("The wielder has already fired an infused shot this round.");
             Transition(firearm, expected, discharge.After);
             expected = discharge.After;
             // Gun Chemist mission: the one scatter discharge owns a live infusion exactly once (round allowance used).

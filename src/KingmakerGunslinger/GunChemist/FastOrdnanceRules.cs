@@ -45,6 +45,13 @@ namespace KingmakerGunslinger.GunChemist
             return SequenceBoundary.None;
         }
 
+        /// <summary>An automatic purchase needs a usable live shot in this exact sequence. A paid preload
+        /// still goes through the normal discharge decision. Explicit Infuse Next Reload is independent.</summary>
+        internal static bool CanInfuseHere(bool activeOriginalTarget, bool allowanceUsed, bool mayRepeat)
+        {
+            return activeOriginalTarget && (!allowanceUsed || mayRepeat);
+        }
+
         /// <summary>Whether a live discharge the round allowance would withhold may proceed inside an open chain.</summary>
         internal static bool ContinuesChain(bool hasFastOrdnance, bool genuineFullAttack, bool chainOpenForThisCommand,
             bool sameTarget, bool commandStillRunning)

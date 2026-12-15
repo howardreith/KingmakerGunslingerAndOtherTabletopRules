@@ -154,6 +154,21 @@ namespace KingmakerGunslinger.DomainTests
         /// after one actual removal.</summary>
         internal static void SingleRollTargetedDispel()
         {
+            var basic = OrdnanceConversionCatalog.For(OrdnanceModifierCodes.Unmodified);
+            var blind = OrdnanceConversionCatalog.For(OrdnanceModifierCodes.Blinding);
+            string successLine = OrdnancePresentation.ConvertedDelivery("A", "B", "C", basic, 4, 3, 0,
+                DispelOutcome.Removed, "none").Text;
+            Assertions.True(successLine.Contains("removed one effect") && !successLine.Contains("damage") &&
+                !successLine.Contains("4d6"), "dispelling exchanges the packet");
+            string paired = OrdnancePresentation.ConvertedDelivery("A", "B", "C", blind, 4, 3, 0,
+                DispelOutcome.Failed, "saved").Text;
+            Assertions.True(paired.Contains("failed to remove") && paired.Contains("saved against Blinding Bomb") &&
+                !paired.Contains("damage"), "independent rider and dispel outcomes");
+            Assertions.True(OrdnancePresentation.ConvertedDelivery("A", "B", "C", blind, 4, 3, 0,
+                DispelOutcome.NoEligibleEffect, "blind:4r").Text.Contains("no eligible effect"), "no dispel target");
+            Assertions.True(OrdnancePresentation.ConvertedDelivery("A", "B", "C", basic, 4, 3, 0,
+                DispelOutcome.None, "none").Text.Contains("0 fire damage (4d6+3)"), "resisted fire remains damage");
+
             // Alchemist 8, d20 10: check 18 beats an effect of caster level 7 or less.
             var tried = new System.Collections.Generic.List<int>();
             int removed = TargetedDispelPolicy.Resolve(8, 10, new[] { 12, 7, 5, 3 }, index => { tried.Add(index); return true; });

@@ -47,7 +47,8 @@ namespace KingmakerGunslinger.Blueprints
                 BlueprintUnitFactAccess.Resolve().Configure(value,
                     LocalizationService.Create("KMG.Crafting.BasicAmmo.Name", "Craft Basic Firearm Ammunition"),
                     LocalizationService.Create("KMG.Crafting.BasicAmmo.Description",
-                        "Once per rest, use a Gunsmith's Kit outside combat to immediately pay 22 gp (10% of ordinary purchase value) and create 20 Black Powder Charges and 20 Lead Balls. A failed transaction consumes nothing."), tool.Icon);
+                        "Use a Gunsmith's Kit outside combat to pay 22 gp (10% of ordinary purchase value) and create " +
+                        "20 Black Powder Charges and 20 Lead Balls. " + GunChemist.AlchemicalCartridgeRules.SharedAllowance), tool.Icon);
                 value.Type = AbilityType.Extraordinary; value.Range = AbilityRange.Personal;
                 value.CanTargetSelf = true; value.ActionType = UnitCommand.CommandType.Free;
                 value.SetIsFullRoundAction(false); value.NeedEquipWeapons = false;
@@ -70,7 +71,8 @@ namespace KingmakerGunslinger.Blueprints
                     LocalizationService.Create("KMG.Crafting.PaperCartridges.Name",
                         "Craft Paper Cartridges"),
                     LocalizationService.Create("KMG.Crafting.PaperCartridges.Description",
-                        "Once per rest, use a Gunsmith's Kit outside combat to pay 24 gp (10% of ordinary purchase value) and create 20 Paper Cartridges. This shares the same entitlement as Craft Basic Firearm Ammunition; choosing either recipe prevents the other until rest. A failed transaction consumes nothing."),
+                        "Use a Gunsmith's Kit outside combat to pay 24 gp (10% of ordinary purchase value) and create " +
+                        "20 Paper Cartridges. " + GunChemist.AlchemicalCartridgeRules.SharedAllowance),
                     ammo.PaperCartridge.Icon);
                 value.Type = AbilityType.Extraordinary;
                 value.Range = AbilityRange.Personal;
