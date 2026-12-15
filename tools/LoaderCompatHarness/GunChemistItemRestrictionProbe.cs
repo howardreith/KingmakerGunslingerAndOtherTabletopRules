@@ -95,7 +95,7 @@ namespace KmgLoaderCompatHarness
                     Record["setup"]["fixture"] = "one held Normal pistol, no secondary or limbs, last loose supply spent by a real rule before each interval";
                     foreach (bool automatic in new[] { false, true })
                     {
-                        foreach (var wait in SingleBrain(chemist, target, p1, next, selector, ammunition, rows, automatic))
+                        foreach (var wait in SingleBrain(chemist, target, p1, next, ammunition, rows, automatic))
                             yield return wait;
                         if (automatic) break;
                         Game.Instance.IsPaused = false;

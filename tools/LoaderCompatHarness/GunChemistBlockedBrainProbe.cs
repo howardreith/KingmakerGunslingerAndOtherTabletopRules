@@ -68,7 +68,7 @@ namespace KmgLoaderCompatHarness
         }
 
         private IEnumerable<object> SingleBrain(UnitEntityData actor, UnitEntityData target, ItemEntityWeapon item,
-            ActivatableAbility next, ActivatableAbility selector, AmmunitionScope ammunition, JObject rows, bool automatic)
+            ActivatableAbility next, AmmunitionScope ammunition, JObject rows, bool automatic)
         {
             const string factory = "KingmakerGunslinger.Firing.EmptyFirearmAttackCommandPatch";
             var row = new JObject { ["automatic"] = automatic };
@@ -78,7 +78,9 @@ namespace KmgLoaderCompatHarness
             SetState(item, EmptyNormal());
             ammunition.Exactly(1, 1, 0);
             row["lastSupply"] = ammunition.Counts();
-            row["lastLoad"] = LoadHand(actor, next, selector, false, false);
+            // The dual-hand selector is revoked when the second item is put away.
+            next.IsOn = false;
+            row["lastLoad"] = ProductReload(actor, Ammo("BlackPowder"), Ammo("LeadBall"));
             row["loaded"] = ItemProof(item);
             QueueNatural(19);
             try { Kingmaker.RuleSystem.Rulebook.Trigger(new RuleAttackWithWeapon(actor, target, item, 0)); }
@@ -88,7 +90,7 @@ namespace KmgLoaderCompatHarness
             row["depleted"] = ammunition.Counts();
             row["availableReload"] = actor.GetAvailableAutoUseAbility() != null;
             bool onlyItem = ReferenceEquals(actor.Body.PrimaryHand.MaybeWeapon, item) &&
-                actor.Body.SecondaryHand.MaybeItem == null && actor.Body.AdditionalLimbs.Count == 0;
+                actor.Body.SecondaryHand.MaybeItem == null && (actor.Body.AdditionalLimbs == null || actor.Body.AdditionalLimbs.Count == 0);
             row["onlyItem"] = onlyItem;
             row["autoSet"] = actor.AutoUseAbility != null;
             Expect(onlyItem && MayFire(actor) && (int)row["loaded"]["loadedRounds"] == 1 &&
@@ -140,7 +142,7 @@ namespace KmgLoaderCompatHarness
                     replaced = Counter(factory, "AutoReloadReplacements");
                     long resumed = Counter(factory, "AutoReloadResumedAttacks");
                     ammunition.Exactly(1, 1, 0);
-                    if (!automatic) row["ordinary"] = LoadHand(actor, next, selector, false, false);
+                    if (!automatic) row["ordinary"] = ProductReload(actor, Ammo("BlackPowder"), Ammo("LeadBall"));
                     row["ready"] = ItemProof(item);
                     row["legalReload"] = actor.GetAvailableAutoUseAbility() != null;
                     row["readySupply"] = ammunition.Counts();
@@ -150,6 +152,7 @@ namespace KmgLoaderCompatHarness
                         Now() - start > 21, 35);
                     Game.Instance.IsPaused = true;
                     row["recovered"] = window.Counts();
+                    row["recoveryRejected"] = Counter(factory, "Rejected") - rejected - (long)row["rejected"];
                     row["after"] = ItemProof(item);
                     row["supply"] = ammunition.Counts();
                     row["replacement"] = Counter(factory, "AutoReloadReplacements") - replaced;
@@ -162,6 +165,8 @@ namespace KmgLoaderCompatHarness
                         (long)row["replaced"] == 0 && (int)row["afterBlock"]["loadedRounds"] == 0 &&
                         (bool)row["autoStillSet"] == automatic, "single item blocked control is incomplete");
                     Expect((bool)row["sameItem"] && (bool)row["legalReload"] == automatic &&
+                        (long)row["recoveryRejected"] == (long)row["replacement"] &&
+                        (int)row["recovered"]["nullResults"] == (int)row["blocked"]["nullResults"] &&
                         (int)row["ready"]["loadedRounds"] == (automatic ? 0 : 1) &&
                         (int)row["after"]["loadedRounds"] == 0 &&
                         ((JObject)row["supply"]).Properties().All(p => (int)p.Value == 0) &&

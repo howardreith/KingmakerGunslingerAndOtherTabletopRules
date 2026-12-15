@@ -120,6 +120,8 @@ namespace KmgLoaderCompatHarness
                     row["open"] = new JArray(controller.State.Selections.Select(s => (s.Selection as BlueprintScriptableObject)?.name));
                     string choice = RepeatPick(controller, repeat.AssetGuid,
                         prior ? alternative.AssetGuid : RapidReloadPistolChoice, row, "mandatory");
+                    row["obligatory"] = repeat.Obligatory;
+                    Expect(repeat.Obligatory, "Repeat Fire is no longer a required choice");
                     var options = row["mandatory"]["legalIds"].Values<string>().ToArray();
                     Expect(options.Contains(alternative.AssetGuid) == prior && options.Contains(RapidReloadPistolChoice) != prior &&
                         options.Any(id => rapid.Contains(id)) && options.Distinct().Count() == options.Length,
@@ -173,7 +175,9 @@ namespace KmgLoaderCompatHarness
                         Level(control, alchemist, null, 4);
                         var feat = OfferedAtNextLevel(control, alchemist, converted);
                         rows["ordinaryFeat"] = feat;
-                        var catalog = feat["selections"]["BasicFeatSelection#0"]["offeredIds"].Values<string>().ToArray();
+                        var catalog = ((JObject)feat["selections"]).Properties()
+                            .Single(p => p.Name.StartsWith(basic.name + "#", StringComparison.Ordinal))
+                            .Value["offeredIds"].Values<string>().ToArray();
                         Expect(catalog.Count(id => id == RapidReloadSelection) == (enabled ? 1 : 0) &&
                             !catalog.Contains(repeat.AssetGuid) && !catalog.Contains(alternative.AssetGuid) &&
                             !catalog.Any(id => rapid.Contains(id)), "ordinary level-five feat publication");
