@@ -87,6 +87,29 @@ namespace KmgLoaderCompatHarness
                     (int)row["otherAfter"]["loadedRounds"] == 1 && (string)row["otherAfter"]["layerStatus"] == "Absent" &&
                     (int)row["usesAfter"] == (int)row["usesBefore"] && (long)row["moneyBefore"] == (long)row["moneyAfter"] &&
                     (bool)row["marker"], "area carry changed item ownership, lifetime, wallet, allowance or resource");
+
+                // Only use existing vendor parts on actual area actors. Story and dialog publication remain native.
+                var actors = new JArray();
+                row["areaMerchants"] = actors;
+                var owners = new HashSet<string> { "5db389e0409ef534d81358555e6ab99d", "67db4b8bacc69e643880f0a4ed6dff6f",
+                    "4f5acdb403f6ef642959f6bedc051ac7", "57f84fdde3cc2994284fb3acc4a3cb97" };
+                foreach (var merchant in game.State.Units.Where(u => u != null && owners.Contains(u.Blueprint.AssetGuid)))
+                {
+                    var part = merchant.Get<Kingmaker.UnitLogic.Parts.UnitPartVendor>();
+                    var stock = new JObject { ["blueprint"] = merchant.Blueprint.name, ["guid"] = merchant.Blueprint.AssetGuid,
+                        ["unit"] = merchant.UniqueId, ["present"] = merchant.IsInGame, ["hasVendorPart"] = part != null };
+                    actors.Add(stock);
+                    if (!merchant.IsInGame || part == null) continue;
+                    var items = part.Inventory;
+                    stock["stockedRows"] = items.Items.Count;
+                    stock["flare"] = items.Count(craft.Flare);
+                    stock["dragon"] = items.Count(craft.Dragon);
+                    stock["paper"] = items.Count(craft.Paper);
+                    stock["powder"] = items.Count(Ammo("BlackPowder"));
+                    stock["balls"] = items.Count(Ammo("LeadBall"));
+                    Expect(items.Count(craft.Flare) == 0 && items.Count(craft.Dragon) == 0,
+                        "The actual area merchant offered special stock: " + merchant.Blueprint.name);
+                }
             }
         }
 
