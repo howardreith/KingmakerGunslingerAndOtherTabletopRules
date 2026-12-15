@@ -32,6 +32,25 @@ namespace KingmakerGunslinger.DomainTests
         /// existing receipts (with the original starter absent or transferred) still stop a second starter.</summary>
         internal static void FirstQualifyingTransitionsAndReceipts()
         {
+            // A detached copy has no prior grant history. Losing the host's receipts
+            // would authorize a second kit when the original starter is no longer held.
+            var old = new System.Collections.Generic.List<string> { "hero", "companion" };
+            var legacy = new BatteredFirearmOwnershipRecord(new FirearmItemId("4f5dad69-2824-43bb-8871-cdb1c46882d1"),
+                new OriginatingUnitId("legacyOwner"));
+            var history = new StarterRespecHistory(new[] { legacy }, old);
+            old.Clear();
+            var exit = history.Merge(new StarterRespecHistory(new BatteredFirearmOwnershipRecord[0], old));
+            var merged = history.Merge(exit.Merge(new StarterRespecHistory(new[] { legacy },
+                new[] { "companion", "newActor" })));
+            Assertions.True(merged.Receipts.Length == 3 && System.Array.IndexOf(merged.Receipts, "newActor") >= 0 &&
+                System.Array.IndexOf(merged.Receipts, "companion") >= 0 && merged.Records.Length == 1 &&
+                merged.Records[0].OwnerId == "legacyOwner", "retain distinct party receipts and old owners across retries");
+            Assertions.Equal(StartingFirearmGrantDisposition.None,
+                StartingFirearmGrantPolicy.Decide(true, true, true, System.Array.IndexOf(merged.Receipts, "hero") >= 0, 0).Disposition,
+                "a committed exit followed by return from zero levels and no starter cannot grant again");
+            Assertions.Equal(StartingFirearmGrantDisposition.Grant,
+                StartingFirearmGrantPolicy.Decide(true, true, true, System.Array.IndexOf(merged.Receipts, "firstTime") >= 0, 0).Disposition,
+                "a real first entitlement remains available");
             Assertions.True(StarterQualificationPolicy.IsFirstQualifyingTransition(0, 1, false), "Gunslinger 0 to 1");
             Assertions.True(!StarterQualificationPolicy.IsFirstQualifyingTransition(0, 8, false),
                 "a plain Gunslinger keeps its first-level rule");
