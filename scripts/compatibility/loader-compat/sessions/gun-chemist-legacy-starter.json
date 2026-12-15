@@ -1,0 +1,46 @@
+{
+  "name": "gun-chemist-legacy-starter",
+  "description": "Read the original 0.0.204 receipt and both hydrated recipes before any level, remove the exact starter and respec through zero qualifying levels.",
+  "ownerMods": [],
+  "fixtureSaves": [
+    "Manual_1_dprt1.zks"
+  ],
+  "launches": [
+    {
+      "label": "legacy-starter",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]"
+        ]
+      },
+      "harness": {
+        "save": "Manual_1_dprt1.zks",
+        "steps": [
+          {
+            "op": "expectLoadedFrom",
+            "match": "dprt1",
+            "label": "loaded-from-dprt1"
+          },
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "legacy-starter",
+            "match": "gunChemistLegacyStarter",
+            "invariants": {
+              "class": "abca4797366d4df0831a418eee39069a",
+              "grit": "9876b3e744dd422b9c259d19861ad222",
+              "crossbow": "19a5092244dcf99478dcd73c974828b1"
+            },
+            "timeoutSeconds": 600
+          }
+        ]
+      }
+    }
+  ]
+}

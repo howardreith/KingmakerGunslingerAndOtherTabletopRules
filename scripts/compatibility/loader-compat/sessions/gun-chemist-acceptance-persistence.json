@@ -1,6 +1,6 @@
 {
   "name": "gun-chemist-acceptance-persistence",
-  "description": "Gun Chemist GC04: exact-item infusions, transfer, partial and expired lifetimes, Normal and Broken cartridge tokens, loose and Paper loads saved; a fresh process fires them (reverse order, the transferred one); then the Gunslinger module is switched off through the loader panel and the save is loaded again in a fresh process.",
+  "description": "Paused fractional clocks and round marker across a fresh save. Check actual Discovery level 10 on the same saved build with module enabled, disabled and restored.",
   "ownerMods": [],
   "fixtureSaves": [
     "KMCS_AFTER_NORMAL_012_MODONLY.zks"
@@ -129,6 +129,64 @@
             "op": "kmgDeedLifecycle",
             "label": "gun-chemist-acceptance-persist-module-off",
             "match": "gunChemistAcceptancePersistModuleOff",
+            "invariants": {
+              "class": "abca4797366d4df0831a418eee39069a",
+              "grit": "9876b3e744dd422b9c259d19861ad222",
+              "crossbow": "19a5092244dcf99478dcd73c974828b1"
+            },
+            "timeoutSeconds": 600
+          }
+        ]
+      }
+    },
+    {
+      "label": "enable-gunslinger",
+      "harness": {
+        "steps": [
+          {
+            "op": "kmgModules",
+            "label": "initial",
+            "match": ""
+          },
+          {
+            "op": "ummPanel",
+            "label": "click-gunslinger",
+            "match": "KingmakerGunslinger",
+            "type": "Gunslinger",
+            "save": true,
+            "seconds": 3
+          },
+          {
+            "op": "kmgModules",
+            "label": "after-save",
+            "match": "",
+            "expect": "gunslinger=true"
+          }
+        ]
+      }
+    },
+    {
+      "label": "persist-restored-choices",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "harness": {
+        "save": "$written:gcp1",
+        "steps": [
+          {
+            "op": "kmgModules",
+            "label": "restarted",
+            "match": "Gunslinger=true",
+            "expect": "gunslinger=true"
+          },
+          {
+            "op": "expectLoadedFrom",
+            "match": "gcp1"
+          },
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "restored-choices",
+            "match": "gunChemistRestoredChoices",
             "invariants": {
               "class": "abca4797366d4df0831a418eee39069a",
               "grit": "9876b3e744dd422b9c259d19861ad222",

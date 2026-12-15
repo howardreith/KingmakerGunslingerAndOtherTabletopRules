@@ -70,6 +70,8 @@ namespace KmgLoaderCompatHarness
                     selections[selection.name + "#" + selections.Count] = new JObject
                     {
                         ["offered"] = items.Count,
+                        ["offeredIds"] = new JArray(items.Select(item => item.Feature.AssetGuid)),
+                        ["selectableIds"] = new JArray(selectable.Select(item => item.Feature.AssetGuid)),
                         ["selectable"] = new JArray(selectable.Select(item => item.Feature.name).Distinct().OrderBy(name => name, StringComparer.Ordinal))
                     };
                     foreach (var item in selectable)
@@ -79,6 +81,52 @@ namespace KmgLoaderCompatHarness
             }
             finally { controller.Cancel(); }
             return result;
+        }
+
+        private void InspectExistingChoices(UnitEntityData chemist, bool enabled, JObject rows)
+        {
+            object set = ProductStatic(GunChemistRuntimeType, "Blueprints");
+            var alchemist = ResourcesLibrary.TryGetBlueprint<BlueprintCharacterClass>(AlchemistClassGuid);
+            var selection = ResourcesLibrary.TryGetBlueprint<BlueprintFeatureSelection>("cd86c437488386f438dcc9ae727ea2a6");
+            var owned = (BlueprintFeature)Member(set, "ChemicalStability");
+            var eligible = (BlueprintFeature)Member(set, "ExplodingBullet");
+            var converted = new HashSet<BlueprintFeature>(((IDictionary)Member(set, "ConversionFeatures")).Values.Cast<BlueprintFeature>());
+            var published = converted.Concat(new[] { owned, eligible, (BlueprintFeature)Member(set, "FastOrdnance") }).ToArray();
+            var row = new JObject { ["ownedId"] = owned.AssetGuid, ["eligibleId"] = eligible.AssetGuid,
+                ["level"] = chemist.Descriptor.Progression.GetClassLevel(alchemist),
+                ["retained"] = HasGuid(chemist, owned.AssetGuid), ["alreadyHasOption"] = HasGuid(chemist, eligible.AssetGuid),
+                ["enabled"] = enabled, ["lifecycle"] = DescribeLifecycle(chemist) };
+            rows["choiceProof"] = row;
+            Expect((int)row["level"] == 9 && (bool)row["retained"] && !(bool)row["alreadyHasOption"] &&
+                (bool)row["lifecycle"]["ordnance"], "saved discovery or eligibility precondition missing");
+            row["catalog"] = new JArray(published.Select(x => new JObject { ["id"] = x.AssetGuid,
+                ["all"] = selection.AllFeatures.Count(y => ReferenceEquals(y, x)),
+                ["visible"] = selection.Features.Count(y => ReferenceEquals(y, x)) }));
+            Expect(row["catalog"].All(x => (int)x["all"] == (enabled ? 1 : 0) && (int)x["visible"] == (enabled ? 1 : 0)),
+                "a discovery was missing, duplicated or offered while disabled");
+            row["otherAll"] = new JArray(selection.AllFeatures.Where(x => !published.Contains(x)).Select(x => x.AssetGuid));
+            row["otherVisible"] = new JArray(selection.Features.Where(x => !published.Contains(x)).Select(x => x.AssetGuid));
+            var ordinary = SpawnFriendly("OrdinaryChoice", Near(-2f, 3f));
+            try
+            {
+                Level(ordinary, alchemist, null, 9);
+                foreach (var actor in new[] { chemist, ordinary })
+                {
+                    bool existing = actor == chemist;
+                    var preview = OfferedAtNextLevel(actor, alchemist, converted);
+                    row[existing ? "existing" : "ordinary"] = preview;
+                    var choices = preview["selections"]["DiscoverySelection#0"];
+                    var selectable = ((JArray)choices["selectableIds"]).Values<string>().ToArray();
+                    var offers = ((JArray)choices["offeredIds"]).Values<string>().ToArray();
+                    Expect(selectable.Count(x => x == eligible.AssetGuid) == (existing && enabled ? 1 : 0) &&
+                        selectable.All(x => x != owned.AssetGuid) && (existing && enabled ||
+                            !published.Any(x => selectable.Contains(x.AssetGuid))) &&
+                        (enabled || !published.Any(x => offers.Contains(x.AssetGuid))), "native selection published wrong choices");
+                    if (existing && enabled)
+                        Expect(published.All(x => offers.Count(id => id == x.AssetGuid) <= 1), "duplicate offers");
+                }
+            }
+            finally { RemoveWitness(ordinary); }
         }
 
         private IEnumerator<object> GunChemistDiscoveryGraph()
@@ -171,6 +219,7 @@ namespace KmgLoaderCompatHarness
                 catch (Exception exception)
                 {
                     row["error"] = exception.GetType().Name + ": " + exception.Message;
+                    findings.Add("Discovery comparison failed for " + configuration.Key + ": " + row["error"]);
                 }
                 yield return null;
             }

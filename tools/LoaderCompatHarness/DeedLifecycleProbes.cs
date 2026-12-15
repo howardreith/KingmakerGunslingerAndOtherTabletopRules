@@ -251,6 +251,7 @@ namespace KmgLoaderCompatHarness
                 if (evt.Target == null || !Units.Contains(evt.Target)) return;
                 var row = new JObject
                 {
+                    ["targetId"] = evt.Target.UniqueId, ["sourceId"] = evt.Initiator?.UniqueId,
                     ["kind"] = "hitPoints", ["source"] = evt.Initiator == null ? null : evt.Initiator.Blueprint.name, ["target"] = evt.Target.Blueprint.name,
                     ["amount"] = evt.Damage, ["gameSeconds"] = Now(),
                     ["fromShooter"] = evt.Initiator != null && Shooters.Contains(evt.Initiator),
@@ -369,12 +370,17 @@ namespace KmgLoaderCompatHarness
                     case "gunChemistIcons": routine = GunChemistIcons(); break;
                     case "gunChemistFastOrdnanceBoundaries": routine = GunChemistFastOrdnanceBoundaries(); break;
                     case "gunChemistControllerHands": routine = GunChemistItemRestriction("controller"); break;
+                    case "gunChemistBlockedBrain": routine = GunChemistItemRestriction("blocked"); break;
+                    case "gunChemistCombinedAttacks": routine = GunChemistCombinedAttacks(); break;
+                    case "gunChemistShotBoundaries": routine = GunChemistShotBoundaries(); break;
+                    case "gunChemistPublication": routine = GunChemistPublication(); break;
                     case "gunChemistBrainHands": routine = GunChemistItemRestriction("brain"); break;
                     case "gunChemistStability": routine = GunChemistStability(); break;
                     case "gunChemistCorrelation": routine = GunChemistCorrelation(); break;
                     case "gunChemistAreaCarry": routine = GunChemistAreaCarry(); break;
                     case "gunChemistPlaythroughSetup": routine = GunChemistPlaythroughSetup(); break;
                     case "gunChemistPlaythroughCheck": routine = GunChemistPlaythroughCheck(); break;
+                    case "gunChemistLegacyStarter": routine = GunChemistLegacyStarter(); break;
                     case "gunChemistLegacyLoose": routine = GunChemistLegacyLoads(false); break;
                     case "gunChemistLegacyPaper": routine = GunChemistLegacyLoads(true); break;
                     case "gunChemistRiderBoundaries": routine = GunChemistRiderBoundaries(); break;
@@ -386,6 +392,7 @@ namespace KmgLoaderCompatHarness
                     case "gunChemistAcceptanceCraftingCheck": routine = GunChemistAcceptanceCraftingCheck(); break;
                     case "gunChemistAcceptancePersistSetup": routine = GunChemistAcceptancePersistSetup(); break;
                     case "gunChemistAcceptancePersistCheck": routine = GunChemistAcceptancePersistCheck(); break;
+                    case "gunChemistRestoredChoices": routine = GunChemistRestoredChoices(); break;
                     case "gunChemistAcceptancePersistModuleOff": routine = GunChemistAcceptancePersistModuleOff(); break;
                     case "gunChemistAcceptanceReloads": routine = GunChemistAcceptanceReloads(); break;
                     case "gunChemistAcceptanceDelivery": routine = GunChemistAcceptanceDelivery(); break;
