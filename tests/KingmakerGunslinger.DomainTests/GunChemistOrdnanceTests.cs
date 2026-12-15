@@ -219,6 +219,33 @@ namespace KingmakerGunslinger.DomainTests
 
         // ---- The two-identical-items proof against the domain service (mission section 4, first proof) ----
 
+        internal static void DeadShotCommitRecovery()
+        {
+            foreach (string fault in new[] { "reject", "after-remove", "after-marker" })
+            {
+                var carrier = new MemoryCarrier { RemovalFault = fault };
+                var uses = new MemoryUses(12);
+                object item = new PistolInstance("Dead Shot");
+                var paid = OrdnanceInfusionRecord.Create("absent-creator", 8, 4, 0, 0, 1000.1234567m);
+                Load(item, carrier, new OrdnanceInfusionAttachment(carrier, item, paid, uses));
+                var shot = OrdnanceInfusionService.Evaluate(carrier, item, 1002, false, false);
+                int restored = 0;
+                bool marker = false;
+                Action restore = () => { restored++; carrier.Attach(item, paid, null); };
+                Assertions.Throws<InvalidOperationException>(() =>
+                    OrdnanceInfusionService.CommitPaidLayer(carrier, item, shot, restore, () => {
+                        marker = true;
+                        if (fault == "after-marker") throw new InvalidOperationException(fault);
+                    }, () => marker = false), fault);
+                Assertions.True(!marker && paid.Equals(carrier.Read(item).Record), fault + " restores the record and marker");
+                Assertions.Equal(fault == "reject" ? 0 : 1, restored, "only a removed layer is restored");
+                carrier.RemovalFault = null;
+                OrdnanceInfusionService.CommitPaidLayer(carrier, item, shot, restore, () => marker = true, () => marker = false);
+                Assertions.True(marker && carrier.Read(item).Status == OrdnanceCarrierStatus.Absent, "single retry commits");
+                Assertions.Equal(11, uses.Remaining, "the earlier reload stays paid exactly once");
+            }
+        }
+
         internal static void TwoIdenticalItemsOnlyTheInfusedOneDeliversOnce()
         {
             var carrier = new MemoryCarrier();
@@ -441,7 +468,14 @@ namespace KingmakerGunslinger.DomainTests
                 _creators.Add(item, record.CreatorId);
             }
 
-            public void Remove(object item) { _slots.Remove(item); _creators.Remove(item); }
+            internal string RemovalFault;
+            public void Remove(object item)
+            {
+                if (RemovalFault == "reject") return;
+                _slots.Remove(item);
+                _creators.Remove(item);
+                if (RemovalFault == "after-remove") throw new InvalidOperationException(RemovalFault);
+            }
 
             internal void Corrupt(object item) { _slots.Remove(item); _slots.Add(item, new int[] { 1, 2 }); }
         }
