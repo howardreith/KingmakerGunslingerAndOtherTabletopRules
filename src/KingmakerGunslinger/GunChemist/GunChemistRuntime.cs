@@ -642,7 +642,8 @@ namespace KingmakerGunslinger.GunChemist
             bool present = original != null && !original.Destroyed && original.IsInGame && original.Descriptor != null;
             Kingmaker.UnitLogic.UnitState state = present ? original.Descriptor.State : null;
             return FastOrdnanceRules.BoundaryOf(!ReferenceEquals(command.Target, original), present,
-                state != null && state.IsDead, state != null && state.IsUnconscious && !intent.TargetUnconsciousAtStart,
+                state != null && state.IsDead, FastOrdnanceRules.LostConsciousness(intent.TargetUnconsciousAtStart,
+                    state != null && state.IsUnconscious),
                 !present || command.IsUnitEnoughClose);
         }
 

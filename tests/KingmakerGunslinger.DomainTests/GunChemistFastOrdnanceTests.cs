@@ -66,6 +66,10 @@ namespace KingmakerGunslinger.DomainTests
         /// <summary>Review F18: the automatic infusion belongs to the original target; the first boundary ends it.</summary>
         internal static void SequenceBoundaryEndsAtTheOriginalTarget()
         {
+            Assertions.False(FastOrdnanceRules.LostConsciousness(true, true), "unconscious at start is not new loss");
+            Assertions.False(FastOrdnanceRules.LostConsciousness(true, false), "target woke up");
+            Assertions.False(FastOrdnanceRules.LostConsciousness(false, false), "target remains conscious");
+            Assertions.True(FastOrdnanceRules.LostConsciousness(false, true), "new loss ends repeats independent of arm");
             Assertions.Equal(SequenceBoundary.None, FastOrdnanceRules.BoundaryOf(false, true, false, false, true),
                 "the original target, alive and in reach");
             Assertions.Equal(SequenceBoundary.TargetReplaced, FastOrdnanceRules.BoundaryOf(true, true, false, false, true),

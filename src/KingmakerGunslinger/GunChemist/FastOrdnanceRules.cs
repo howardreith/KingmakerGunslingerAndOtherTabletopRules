@@ -23,6 +23,11 @@ namespace KingmakerGunslinger.GunChemist
     {
         internal const int MinimumAlchemistLevel = 8;
 
+        internal static bool LostConsciousness(bool unconsciousAtStart, bool unconsciousNow)
+        {
+            return unconsciousNow && !unconsciousAtStart;
+        }
+
         internal static bool OpensChain(bool hasFastOrdnance, bool genuineFullAttack, bool chainAlreadyOpen,
             bool allowanceUsedBeforeShot)
         {
