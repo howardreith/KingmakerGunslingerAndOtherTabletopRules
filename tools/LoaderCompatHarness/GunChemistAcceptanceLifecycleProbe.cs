@@ -72,6 +72,8 @@ namespace KmgLoaderCompatHarness
             }
             var inventory = Game.Instance.Player.Inventory;
             inventory.Remove(starter);
+            string originalOwner = main.UniqueId;
+            rows["owner"] = originalOwner;
             rows["removed"] = !inventory.Items.Contains(starter) && starter.HoldingSlot == null && OwnerBoundStarter(main) == null;
             Expect((bool)rows["removed"], "legacy: starter still present after removal");
             var kit = (BlueprintItem)Member(ProductStatic(Bootstrap, "GunsmithingSupplies"), "GunsmithKit");
@@ -94,7 +96,15 @@ namespace KmgLoaderCompatHarness
                     proof["gunslinger"] = main.Descriptor.Progression.GetClassLevel(gunslinger);
                     proof["grants"] = Counter(StarterTransactionType, "Grants") - grants;
                     proof["stockDelta"] = StockDelta((JObject)rows["stockBefore"], stock());
-                    proof["absent"] = !inventory.Items.Contains(starter) && starter.HoldingSlot == null && OwnerBoundStarter(main) == null;
+                    // Resolve no class-specific starter for a level-zero owner. Inspect the exact
+                    // old item and every owner-bound weapon remaining in the actual inventory.
+                    var transaction = Product(StarterTransactionType);
+                    var all = (ItemEntityWeapon[])transaction.GetMethod("FindOwnerBoundProductionFirearms", Any)
+                        .Invoke(null, new object[] { Game.Instance.Player.Inventory, main });
+                    proof["originalOwner"] = main.UniqueId == originalOwner;
+                    proof["owned"] = new JArray(all.Select(a => ItemProof(a)));
+                    proof["absent"] = (bool)proof["originalOwner"] && !Game.Instance.Player.Inventory.Items.Contains(starter) &&
+                        starter.HoldingSlot == null && all.Length == 0;
                     Expect(RespecCommitted(rows, key) && (bool)proof["receipt"] && (int)proof["gunslinger"] == 0 &&
                         (bool)proof["isGunChemist"] == back && (bool)proof["absent"] && (long)proof["grants"] == 0 &&
                         ((JObject)proof["stockDelta"]).Properties().All(p => (int)p.Value == 0),
