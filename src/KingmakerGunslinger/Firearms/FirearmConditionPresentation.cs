@@ -24,7 +24,7 @@ namespace KingmakerGunslinger.Firearms
         }
 
         internal static string DescribeQualities(FirearmDefinition definition,
-            FirearmState state)
+            FirearmState state, int? effective = null, bool dragonsBreath = false)
         {
             if (definition == null) throw new ArgumentNullException("definition");
             if (state == null) throw new ArgumentNullException("state");
@@ -35,13 +35,15 @@ namespace KingmakerGunslinger.Firearms
                 ? definition.RangeIncrementFeet.ToString(
                     CultureInfo.InvariantCulture) + " ft. Range"
                 : "Scatter Cone";
-            int misfire = Math.Min(FirearmDefinition.MaximumMisfireValue,
+            int misfire = effective ?? Math.Min(FirearmDefinition.MaximumMisfireValue,
                 definition.MisfireValue +
                     (state.Condition == FirearmCondition.Broken ? 4 : 0));
+            string preview = dragonsBreath ? "Dragon's Breath misfires on a natural 1 on either damage die" :
+                (effective.HasValue ? "Misfire " : "Base Misfire ") + misfire.ToString(CultureInfo.InvariantCulture);
             return string.Format(CultureInfo.InvariantCulture,
-                "Firearm, {0}, {1}, Capacity {2}, {3}, Misfire {4}, Condition: {5}. {6}",
+                "Firearm, {0}, {1}, Capacity {2}, {3}, {4}, Condition: {5}. {6}",
                 definition.Era, handedness, definition.Capacity, range,
-                misfire, state.Condition,
+                preview, state.Condition,
                 FirearmPenetrationPresentation.Describe(definition));
         }
     }

@@ -257,6 +257,12 @@ namespace KingmakerGunslinger.Actions
             if (IsStaleOrder(spell)) return "chosen-pistol-not-held";
             if (Reloading.ReloadAbilityPresentation.OrderRepriced(spell)) return "reload-price-changed";
             if (Deeds.LightningReloadPresentation.OrderRepriced(spell)) return "lightning-price-changed";
+            if (spell.Blueprint != null && spell.Blueprint.ComponentsArray.OfType<Scatter.ScatterShotAbilityLogic>().Any())
+            {
+                string reason;
+                if (!Scatter.ScatterShotRuntime.IsAvailable(spell.Caster, out reason))
+                    return reason ?? "Scatter Shot is unavailable.";
+            }
             return GunChemist.CartridgeResolutionRuntime.OrderInvalidReason(spell);
         }
 

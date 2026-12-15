@@ -326,6 +326,18 @@ namespace KingmakerGunslinger.GunChemist
             return record;
         }
 
+        /// <summary>Observe without consuming or dropping layers, opening chains or reserving an allowance.</summary>
+        internal static OrdnanceInfusionRecord PreviewLayer(ItemEntityWeapon weapon)
+        {
+            if (_set == null || weapon == null) return null;
+            var read = Carrier.Instance.Read(weapon);
+            if (read.Status != OrdnanceCarrierStatus.Present || read.Record == null ||
+                read.Record.IsExpiredAt(GameSeconds())) return null;
+            var creator = FindCreator(read.Record.CreatorId);
+            return OrdnanceCreatorPolicy.LayerStaysValid(creator != null, creator != null && IsGunChemist(creator.Descriptor))
+                ? read.Record : null;
+        }
+
         /// <summary>The live-ordnance misfire threshold adjustment for this wielder and loaded round.</summary>
         internal static int MisfireAdjustment(UnitEntityData wielder, OrdnanceInfusionRecord live,
             Firearms.AmmunitionId fired, Firearms.FirearmKind kind)

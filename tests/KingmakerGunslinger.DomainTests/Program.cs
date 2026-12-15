@@ -3877,6 +3877,12 @@ namespace KingmakerGunslinger.DomainTests
             string brokenQualities = FirearmConditionPresentation.DescribeQualities(
                 pistol, FirearmStateMachine.ApplyMisfireDamage(
                     FirearmState.CreateEmpty()));
+            Assertions.True(normalQualities.Contains("Base Misfire"), "no invented wielder for an unheld item");
+            Assertions.True(FirearmConditionPresentation.DescribeQualities(pistol, FirearmState.CreateEmpty(), 0).Contains("Misfire 0,"),
+                "zero is a real effective threshold");
+            string dragonPreview = FirearmConditionPresentation.DescribeQualities(pistol, FirearmState.CreateEmpty(), 2, true);
+            Assertions.True(dragonPreview.Contains("either damage die") && !dragonPreview.Contains("Misfire 2"),
+                "Dragon's Breath has a raw-die rule instead of the ordinary threshold");
             Assertions.True(normalQualities.Contains("Firearm, Early, One-Handed") &&
                 normalQualities.Contains("Capacity 1") &&
                 normalQualities.Contains("Condition: Normal") &&

@@ -16,6 +16,11 @@ namespace KingmakerGunslinger.DomainTests
         {
             var foreign = new object();
             var owned = new object();
+            var disabled = RegistrationJournal.Choices(new[] { foreign, owned, foreign, owned }, false, owned);
+            var enabled = RegistrationJournal.Choices(disabled, true, owned, owned);
+            Assertions.True(disabled.Length == 2 && disabled[0] == foreign && disabled[1] == foreign,
+                "disabled removes only owned choices, including duplicate publications");
+            Assertions.True(enabled.Length == 3 && enabled[2] == owned, "re-enabled publishes the choice exactly once");
             var original = new[] { foreign };
             object[] choices = original, grants = original;
             object runtime = null;

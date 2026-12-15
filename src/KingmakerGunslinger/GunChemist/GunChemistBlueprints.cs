@@ -190,7 +190,6 @@ namespace KingmakerGunslinger.GunChemist
                     "DC. The target takes no extra splash. Only one starred modifier can apply to an infusion.",
                     set.AlchemistClass, set.Ordnance, ExplodingBulletRules.MinimumAlchemistLevel, icon,
                     set.ExplodingBulletToggle));
-            PublishDiscoveries(library, set.ChemicalStability, set.ExplodingBullet);
             ExcludeFromNativeFastBombs(library, set);
             Validate(set, throwAnything, bombs, poisonResistance, poisonImmunity, firearmProficiency, gunsmithing);
             return set;
@@ -308,18 +307,21 @@ namespace KingmakerGunslinger.GunChemist
             return ability;
         }
 
-        /// <summary>Appends the Gun Chemist discoveries to the native Discovery selection once (their own prerequisites keep
-        /// them to Gun Chemists); nothing else in the shared selection changes.</summary>
-        private static void PublishDiscoveries(LibraryScriptableObject library, params BlueprintFeature[] discoveries)
+        /// <summary>Stable identities hydrate in both modes. Offer new choices only when the module is active.</summary>
+        internal static void OfferDiscoveries(LibraryScriptableObject library, GunChemistBlueprintSet set, bool publish)
+        {
+            PublishDiscoveries(library, set.Registration, publish, set.ChemicalStability, set.ExplodingBullet);
+        }
+
+        private static void PublishDiscoveries(LibraryScriptableObject library, RegistrationJournal changes,
+            bool publish, params BlueprintFeature[] discoveries)
         {
             BlueprintFeatureSelection selection = BlueprintLibraryLookup.RequireExact<BlueprintFeatureSelection>(library,
                 DiscoverySelectionGuid, "native Alchemist Discovery selection");
-            BlueprintFeature[] all = selection.AllFeatures ?? Array.Empty<BlueprintFeature>();
-            BlueprintFeature[] missing = discoveries.Where(value => !all.Contains(value)).ToArray();
-            if (missing.Length == 0) return;
-            selection.AllFeatures = all.Concat(missing).ToArray();
-            BlueprintFeature[] visible = selection.Features ?? Array.Empty<BlueprintFeature>();
-            selection.Features = visible.Concat(missing.Where(value => !visible.Contains(value))).ToArray();
+            changes.Assign(selection.AllFeatures, value => selection.AllFeatures = value,
+                RegistrationJournal.Choices(selection.AllFeatures, publish, discoveries));
+            changes.Assign(selection.Features, value => selection.Features = value,
+                RegistrationJournal.Choices(selection.Features, publish, discoveries));
         }
 
         private static BlueprintAbility CreateClearMisfire(Sprite icon)
