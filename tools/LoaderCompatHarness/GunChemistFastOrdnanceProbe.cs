@@ -21,7 +21,7 @@ namespace KmgLoaderCompatHarness
     {
         private const string RapidReloadPistolFeat = "070f4f07b5164d8a82d647a93539746d";
 
-        private IEnumerator<object> GunChemistFastOrdnance()
+        private IEnumerator<object> GunChemistFastOrdnance(bool playerOnly = false)
         {
             Game.Instance.IsPaused = true;
             var alchemist = ResourcesLibrary.TryGetBlueprint<BlueprintCharacterClass>(AlchemistClassGuid);
@@ -65,6 +65,16 @@ namespace KmgLoaderCompatHarness
             Record["fullAttacks"] = rows;
             try
             {
+                if (playerOnly)
+                {
+                    // The paired order comparison can be run without the lower-level attack matrix.
+                    foreach (object step in PlayerFollowUps(rows, ammunition, rapid)) yield return step;
+                    Game.Instance.IsPaused = false;
+                    ammunition.Exactly(20, 20, 20);
+                    foreach (object step in ObserveContacts(chemist, target, pistol, resource, nextReload, set, rows, true))
+                        yield return step;
+                    yield break;
+                }
                 // Warm-up: an ordinary single shot starts combat.
                 SetState(pistol, EmptyNormal());
                 nextReload.IsOn = false;
@@ -182,7 +192,7 @@ namespace KmgLoaderCompatHarness
         }
 
         private IEnumerable<object> ObserveContacts(UnitEntityData chemist, UnitEntityData target,
-            ItemEntityWeapon pistol, BlueprintAbilityResource pool, ActivatableAbility next, object set, JObject rows)
+            ItemEntityWeapon pistol, BlueprintAbilityResource pool, ActivatableAbility next, object set, JObject rows, bool explosionOnly = false)
         {
             var hands = ResourcesLibrary.TryGetBlueprint<BlueprintAbility>("4783c3709a74a794dbe7c8e7e0b1b038");
             Record["hands"] = new JArray(hands.ComponentsArray.OfType<Kingmaker.UnitLogic.Abilities.Components.AbilityDeliverProjectile>()
@@ -193,20 +203,26 @@ namespace KmgLoaderCompatHarness
             var features = (System.Collections.IDictionary)Member(set, "ConversionFeatures");
             var toggles = (System.Collections.IDictionary)Member(set, "ConversionToggles");
             foreach (BlueprintFeature feature in features.Values) chemist.Descriptor.AddFact(feature);
+            chemist.Descriptor.AddFact((BlueprintFeature)Member(set, "ExplodingBullet"));
             var rig = UnityEngine.Object.FindObjectOfType<Kingmaker.View.CameraRig>();
             Vector3 was = rig == null ? Vector3.zero : rig.GetPosition();
             try
             {
                 if (rig != null) rig.ScrollToImmediately((chemist.Position + target.Position) * 0.5f);
-                foreach (int code in new[] { -1, 0, 2, 3, 4, 1 })
+                foreach (int code in explosionOnly ? new[] { 1 } : new[] { -1, 0, 2, 3, 4, 1 })
                 {
                     yield return GameSeconds(6.5);
-                    var toggle = code < 1 ? null : Owned(chemist, (BlueprintActivatableAbility)toggles[code]);
+                    // Exploding Bullet is a class discovery. Only converted discoveries live in this dictionary.
+                    var toggle = code < 1 ? null : Owned(chemist, code == 1 ?
+                        (BlueprintActivatableAbility)Member(set, "ExplodingBulletToggle") : (BlueprintActivatableAbility)toggles[code]);
+                    int rings = Convert.ToInt32(ProductStatic(CueType, "Rings"));
                     if (toggle != null) toggle.IsOn = true;
                     PrepareLoad(chemist, pistol, pool, next, code >= 0);
                     if (toggle != null) toggle.IsOn = false;
                     string label = "cue-" + (code < 0 ? "ordinary" : code.ToString());
                     foreach (var wait in FireHeld(chemist, target, rows, label)) yield return wait;
+                    rows[label]["rings"] = Convert.ToInt32(ProductStatic(CueType, "Rings")) - rings;
+                    Expect((int)rows[label]["rings"] == (code == 1 ? 1 : 0), "unexpected number of adjacent splash cues");
                     Expect((int)rows[label]["activeAfter"] == 0 && (int)rows[label]["impactCount"] == (code < 0 ? 0 :
                         (long)rows[label]["deliveriesDelta"] > 0 ? 1 : 0), label + " impact or lifetime mismatch");
                 }
