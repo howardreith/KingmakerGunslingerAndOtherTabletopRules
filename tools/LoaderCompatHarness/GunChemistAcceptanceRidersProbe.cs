@@ -237,6 +237,11 @@ namespace KmgLoaderCompatHarness
                     catch (TargetInvocationException exception) { error = (exception.InnerException ?? exception).Message; }
                     finally { Kingmaker.PubSubSystem.EventBus.Unsubscribe(tape); }
                     row["saves"] = tape.Rows;
+                    // Splash is synchronous. The base projectile resolves on later game frames.
+                    // Keep every actor present and observe both streams before comparing totals.
+                    row["firedAt"] = Game.Instance.TimeController.GameTime.Ticks;
+                    yield return GameSeconds(1.25);
+                    row["settledAt"] = Game.Instance.TimeController.GameTime.Ticks;
                     row["packets"] = new JArray(observer.Damage.Skip(damageIndex).Where(x =>
                         (string)x["sourceId"] == slinger.UniqueId && units.Any(u => u.UniqueId == (string)x["targetId"])));
 
@@ -363,11 +368,20 @@ namespace KmgLoaderCompatHarness
                 Pin(pairedTarget, true);
                 Game.Instance.IsPaused = true;
                 SpellEffectBy(chemist, pairedTarget, DazzledSpellEffectGuid, 25);
+                // InfusedHandOver switched the creator to the now-empty second set.
+                chemist.Body.CurrentHandEquipmentSetIndex = 0;
+                Expect(ReferenceEquals(chemist.Body.PrimaryHand.MaybeWeapon, pistol), "paired pistol missing");
                 toggle(5).IsOn = true;
                 Owned(chemist, (BlueprintActivatableAbility)Member(set, "DispellingToggle")).IsOn = true;
                 PrepareLoad(chemist, pistol, resource, next, true);
                 rows["pairedLoad"] = ItemProof(pistol);
+                Expect((string)rows["pairedLoad"]["layerStatus"] == "Present" &&
+                    ((string)rows["pairedLoad"]["record"] ?? "").Contains("modifier=5;"), "Blinding load missing");
                 foreach (object w in FireHeld(chemist, pairedTarget, rows, "pairedShot")) yield return w;
+                Expect((long)rows["pairedShot"]["deliveriesDelta"] == 1 &&
+                    ((string)rows["pairedShot"]["lastDelivery"] ?? "").Contains("target=" + pairedTarget.UniqueId) &&
+                    !pairedTarget.Descriptor.Buffs.RawFacts.Any(b => b.Blueprint.AssetGuid == DazzledSpellEffectGuid &&
+                        ((Kingmaker.UnitLogic.Buffs.Buff)b).IsFromSpell), "paired spell removal or delivery missing");
                 foreach (object w in CaptureDispelLog(rows, photos, true)) yield return w;
             }
             finally
