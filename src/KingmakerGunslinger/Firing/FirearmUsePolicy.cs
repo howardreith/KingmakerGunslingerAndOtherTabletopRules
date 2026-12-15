@@ -79,6 +79,33 @@ namespace KingmakerGunslinger.Firing
         }
 
         /// <summary>
+        /// The order decision across the held firearms (main hand first): a character who may not fire is denied every
+        /// firearm; otherwise the order is denied only when every held firearm carries its own item restriction. One
+        /// restricted pistol never denies the other (review F17).
+        /// </summary>
+        internal static bool DeniesEveryHeldFirearm(bool mayFire, IList<bool> itemRestricted)
+        {
+            if (itemRestricted == null || itemRestricted.Count == 0) return false;
+            if (!mayFire) return true;
+            for (int index = 0; index < itemRestricted.Count; index++)
+                if (!itemRestricted[index]) return false;
+            return true;
+        }
+
+        /// <summary>
+        /// The planned attacks an order keeps, by position: every attack whose firearm shot is not withheld, in its
+        /// original order (an attack that is not a shot is never withheld).
+        /// </summary>
+        internal static List<int> KeptUnwithheld(IList<bool> attackWithheld)
+        {
+            var kept = new List<int>();
+            if (attackWithheld == null) return kept;
+            for (int index = 0; index < attackWithheld.Count; index++)
+                if (!attackWithheld[index]) kept.Add(index);
+            return kept;
+        }
+
+        /// <summary>
         /// The two-weapon penalty is the price of attacking with both hands. When a shot was withheld and the attacks
         /// that remain all come from one hand, they do not pay it.
         /// </summary>

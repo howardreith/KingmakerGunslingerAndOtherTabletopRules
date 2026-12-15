@@ -57,6 +57,19 @@ namespace KingmakerGunslinger.Misfires
             FirearmCondition effectiveCondition,
             AmmunitionId firedAmmunition)
         {
+            return TryRegisterEligibleAttack(attackRoll, firearmItem, postDischarge, effectiveCondition,
+                firedAmmunition, 0);
+        }
+
+        /// <param name="ordnanceAdjustment">Gun Chemist live-ordnance threshold adjustment for this exact shot.</param>
+        internal static bool TryRegisterEligibleAttack(
+            RuleAttackRoll attackRoll,
+            object firearmItem,
+            FirearmItemStateSnapshot postDischarge,
+            FirearmCondition effectiveCondition,
+            AmmunitionId firedAmmunition,
+            int ordnanceAdjustment)
+        {
             try
             {
                 if (attackRoll == null)
@@ -118,7 +131,7 @@ namespace KingmakerGunslinger.Misfires
                         firearmItem as ItemEntityWeapon,
                         firedAmmunition,
                         FavoredClass.Mechanics.FavoredClassEarnedSteps.MisfireReduction(
-                            wielder, postDischarge.Definition.Kind)),
+                            wielder, postDischarge.Definition.Kind), ordnanceAdjustment),
                     postDischarge.Definition.MisfireBurstRadiusFeet,
                     Normalize(postDischarge.ItemDisplayName),
                     postDischarge.Definition.Kind);

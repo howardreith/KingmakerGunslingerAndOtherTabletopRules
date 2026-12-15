@@ -15,6 +15,17 @@ namespace KingmakerGunslinger.GunChemist
             setter(next);
         }
 
+        // Work on the two catalogs independently. Preserve the order and multiplicity of unrelated entries.
+        internal static T[] Choices<T>(T[] current, bool publish, params T[] owned) where T : class
+        {
+            var result = new List<T>(current ?? Array.Empty<T>());
+            result.RemoveAll(entry => Array.Exists(owned, choice => ReferenceEquals(entry, choice)));
+            if (publish)
+                foreach (var choice in owned)
+                    if (!result.Exists(entry => ReferenceEquals(entry, choice))) result.Add(choice);
+            return result.ToArray();
+        }
+
         internal static void Run(Action rollbackRegistry, Action<RegistrationJournal> register)
         {
             var changes = new RegistrationJournal();

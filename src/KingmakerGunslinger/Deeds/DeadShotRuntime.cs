@@ -47,7 +47,8 @@ namespace KingmakerGunslinger.Deeds
                     FirearmCondition.Normal, 0, ReadGrit(caster), ReadBab(caster)));
             // Gun Chemist mission: Dead Shot's aggregated rolls never fire an alchemical cartridge (Dragon's Breath has its own
             // cone; a Flare's single-target resolution is not modelled for Dead Shot), and the load stays valid.
-            string cartridgeRefusal = GunChemist.CartridgeResolutionRuntime.DeadShotRefusal(firearm.Weapon);
+            string cartridgeRefusal = GunChemist.CartridgeResolutionRuntime.DeadShotRefusal(firearm.Weapon) ??
+                GunChemist.GunChemistRuntime.AllowanceRefusal(caster.Unit, firearm.Weapon);
             if (cartridgeRefusal != null)
             {
                 DeadShotDecision refused = Policy.Evaluate(new DeadShotRequest(false, false,
@@ -147,6 +148,7 @@ namespace KingmakerGunslinger.Deeds
             FirearmState before = firearm.Firearm.Repository.State;
             FirearmState expectedCurrent = before;
             bool spent = false;
+            bool committed = false;
             try
             {
                 caster.Resources.Spend(gunslinger.Grit.Resource,
@@ -156,9 +158,17 @@ namespace KingmakerGunslinger.Deeds
                     before, firearm.EffectiveCondition);
                 if (discharge.Status != FirearmDischargeStatus.Fired)
                     throw new InvalidOperationException("Accepted Dead Shot did not discharge.");
+                GunChemist.OrdnanceDischargeEvaluation ordnance =
+                    GunChemist.GunChemistRuntime.EvaluateShot(casterEntity, firearm.Weapon);
                 FirearmItemStateSnapshot postDischarge = Transition(firearm,
                     expectedCurrent, discharge.After);
                 expectedCurrent = postDischarge.Repository.State;
+                // Only preview the layer for the probes. No removal or allowance mutation until the
+                // complete delivery is prepared. A probe exception can still safely undo the chamber and grit.
+                var infusion = ordnance != null && ordnance.Decision == GunChemist.OrdnanceDischargeDecision.LiveDischarge
+                    ? ordnance.Read.Record : null;
+                if (ordnance != null && ordnance.Decision == GunChemist.OrdnanceDischargeDecision.WithheldRoundAllowance)
+                    throw new InvalidOperationException("An infused Dead Shot cannot use a spent allowance.");
 
                 int threshold = global::KingmakerGunslinger.Misfires.EffectiveFirearmMisfirePolicy.Evaluate(
                     firearm.Definition.MisfireValue, firearm.EffectiveCondition,
@@ -166,7 +176,9 @@ namespace KingmakerGunslinger.Deeds
                         firearm.Definition.Kind).ReducedBrokenMisfire,
                     firearm.Weapon, before.LoadedAmmunition,
                     global::KingmakerGunslinger.FavoredClass.Mechanics.FavoredClassEarnedSteps
-                        .MisfireReduction(casterEntity, firearm.Definition.Kind));
+                        .MisfireReduction(casterEntity, firearm.Definition.Kind),
+                    GunChemist.GunChemistRuntime.MisfireAdjustment(casterEntity, infusion,
+                        before.LoadedAmmunition, firearm.Definition.Kind));
                 var probes = new RuleAttackRoll[decision.AttackBonuses.Length];
                 var observations = new DeadShotRollObservation[probes.Length];
                 for (int index = 0; index < probes.Length; index++)
@@ -227,6 +239,11 @@ namespace KingmakerGunslinger.Deeds
                 DeadShotConfirmationRecord confirmation;
                 try
                 {
+                    GunChemist.GunChemistRuntime.AttachToAttack(delivery, infusion, casterEntity, firearm.Weapon.Name);
+                    // Complete both reversible debits before giving the engine the attack. From
+                    // that call onward the outcome is final, including misses and misfires.
+                    GunChemist.GunChemistRuntime.CommitDeadShot(casterEntity, firearm.Weapon, ordnance);
+                    committed = true;
                     triggerDelivery(delivery);
                     confirmation = ConfirmationOf(delivery);
                 }
@@ -272,6 +289,7 @@ namespace KingmakerGunslinger.Deeds
             }
             catch
             {
+                if (committed) throw;
                 TryRollback(firearm, expectedCurrent, before);
                 if (spent) caster.Resources.Restore(gunslinger.Grit.Resource,
                     trueGrit.EffectiveCost);

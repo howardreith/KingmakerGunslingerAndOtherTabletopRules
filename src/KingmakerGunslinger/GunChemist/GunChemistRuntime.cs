@@ -55,6 +55,12 @@ namespace KingmakerGunslinger.GunChemist
         // ---- Character queries ----
 
         /// <summary>The permanent Gun Chemist class grant (Alchemical Ordnance), independent of uses left.</summary>
+        internal static bool IsClearMisfire(Kingmaker.UnitLogic.Abilities.Blueprints.BlueprintAbility ability)
+        {
+            GunChemistBlueprintSet set = _set;
+            return ability != null && set != null && ReferenceEquals(ability, set.ClearMisfire);
+        }
+
         internal static bool IsGunChemist(UnitDescriptor unit)
         {
             GunChemistBlueprintSet set = _set;
@@ -136,7 +142,7 @@ namespace KingmakerGunslinger.GunChemist
                 UsesRemaining(caster));
             if (choice != OrdnanceReloadChoice.Infuse) return new GunChemistReloadPlan(choice, null, caster);
             OrdnanceInfusionRecord record = OrdnanceInfusionRecord.Create(caster.Unit.UniqueId, AlchemistLevel(caster),
-                IntelligenceModifier(caster), OrdnanceInfusionRecord.UnmodifiedCode, 0, GameSeconds());
+                IntelligenceModifier(caster), ArmedModifier(caster), 0, GameSeconds());
             return new GunChemistReloadPlan(choice, new OrdnanceInfusionAttachment(Carrier.Instance, weapon, record,
                 new Uses(caster), caster.Unit), caster);
         }
@@ -167,11 +173,33 @@ namespace KingmakerGunslinger.GunChemist
             }
         }
 
+        /// <summary>The starred modifier armed for the next infusion (exactly one or none).</summary>
+        internal static int ArmedModifier(UnitDescriptor unit)
+        {
+            GunChemistBlueprintSet set = _set;
+            if (set == null || set.ExplodingBulletToggle == null || unit == null || unit.ActivatableAbilities == null)
+                return OrdnanceModifierCodes.Unmodified;
+            var armed = new System.Collections.Generic.List<int>();
+            if (unit.ActivatableAbilities.Enumerable.Any(value => value != null &&
+                    ReferenceEquals(value.Blueprint, set.ExplodingBulletToggle) && value.IsOn))
+                armed.Add(OrdnanceModifierCodes.ExplodingBullet);
+            return StarredModifierPolicy.Applied(armed.ToArray());
+        }
+
         // ---- Discharge ----
 
         private static readonly object Gate = new object();
         private static readonly ConditionalWeakTable<RuleAttackWithWeapon, ShotSnapshot> Shots =
             new ConditionalWeakTable<RuleAttackWithWeapon, ShotSnapshot>();
+        /// <summary>
+        /// Live-infusion provenance per weapon attack: which committed infusion a discharge's attacks carry. It is kept
+        /// apart from <see cref="Shots"/> (the one direct delivery a resolved hit makes), so a scatter base attack or an
+        /// explosion correlation can name its infusion without ever receiving a direct packet.
+        /// </summary>
+        private static readonly ConditionalWeakTable<RuleAttackWithWeapon, OrdnanceInfusionRecord> Provenance =
+            new ConditionalWeakTable<RuleAttackWithWeapon, OrdnanceInfusionRecord>();
+        private static long _transferredContributions;
+        internal static long TransferredContributions { get { return System.Threading.Interlocked.Read(ref _transferredContributions); } }
         private static readonly ConditionalWeakTable<ItemEntity, object> InvalidReported =
             new ConditionalWeakTable<ItemEntity, object>();
 
@@ -189,6 +217,7 @@ namespace KingmakerGunslinger.GunChemist
         internal static OrdnanceDischargeEvaluation EvaluateShot(UnitEntityData wielder, ItemEntityWeapon weapon)
         {
             if (_set == null || wielder == null || weapon == null) return null;
+            DropRespeccedCreatorLayer(weapon);
             OrdnanceDischargeEvaluation evaluation = OrdnanceInfusionService.Evaluate(Carrier.Instance, weapon,
                 GameSeconds(), UsedAllowance(wielder), false);
             if (evaluation.InvalidMetadata && !InvalidReported.TryGetValue(weapon, out _))
@@ -198,6 +227,66 @@ namespace KingmakerGunslinger.GunChemist
                     ";the base load fires ordinarily and the layer is dropped");
             }
             return evaluation;
+        }
+
+        // ---- Creator respec (mission section 4, Lifetime) ----
+
+        private static long _respecInvalidations;
+        /// <summary>Infusion layers dropped because their creator was respecced out of Gun Chemist.</summary>
+        internal static long RespecInvalidations { get { return System.Threading.Interlocked.Read(ref _respecInvalidations); } }
+
+        /// <summary>The creator by identity among the player's characters (active party or temporarily absent), or null.</summary>
+        private static UnitEntityData FindCreator(string creatorId)
+        {
+            Kingmaker.Player player = Game.Instance == null ? null : Game.Instance.Player;
+            if (player == null || string.IsNullOrEmpty(creatorId)) return null;
+            return player.AllCharacters.FirstOrDefault(unit => unit != null &&
+                string.Equals(unit.UniqueId, creatorId, StringComparison.Ordinal));
+        }
+
+        /// <summary>
+        /// A layer whose creator is a known character who is no longer a Gun Chemist (respecced out of the class) is stale:
+        /// only the alchemical layer is dropped, with no refund, and the base load stays. A creator who is temporarily absent
+        /// from the active party is still found and still a Gun Chemist, so the layer stays; an unknown creator keeps it too.
+        /// </summary>
+        private static void DropRespeccedCreatorLayer(ItemEntityWeapon weapon)
+        {
+            OrdnanceCarrierRead read = Carrier.Instance.Read(weapon);
+            if (read.Status != OrdnanceCarrierStatus.Present || read.Record == null) return;
+            UnitEntityData creator = FindCreator(read.Record.CreatorId);
+            if (OrdnanceCreatorPolicy.LayerStaysValid(creator != null, creator != null && IsGunChemist(creator.Descriptor)))
+                return;
+            Carrier.Instance.Remove(weapon);
+            System.Threading.Interlocked.Increment(ref _respecInvalidations);
+            Log("infusion.creator-respecced", "item=" + weapon.Blueprint.name + ";creator=" + read.Record.CreatorId +
+                ";the creator is no longer a Gun Chemist: the layer is dropped, the base load stays");
+        }
+
+        /// <summary>
+        /// A completed respec of this character: if it is no longer a Gun Chemist, every infusion layer it created on the
+        /// party's items is dropped (no refund; base loads stay). Items elsewhere are checked when they are next evaluated.
+        /// </summary>
+        internal static int AfterCreatorRespec(UnitEntityData unit)
+        {
+            if (_set == null || unit == null || IsGunChemist(unit.Descriptor)) return 0;
+            Kingmaker.Player player = Game.Instance == null ? null : Game.Instance.Player;
+            if (player == null || player.Inventory == null) return 0;
+            int dropped = 0;
+            foreach (ItemEntityWeapon weapon in player.Inventory.Items.OfType<ItemEntityWeapon>().ToArray())
+            {
+                OrdnanceCarrierRead read = Carrier.Instance.Read(weapon);
+                if (read.Status != OrdnanceCarrierStatus.Present || read.Record == null ||
+                    !string.Equals(read.Record.CreatorId, unit.UniqueId, StringComparison.Ordinal)) continue;
+                Carrier.Instance.Remove(weapon);
+                dropped++;
+            }
+            if (dropped > 0)
+            {
+                System.Threading.Interlocked.Add(ref _respecInvalidations, dropped);
+                Log("infusion.creator-respecced", "unit=" + unit.CharacterName + ";dropped=" + dropped +
+                    ";respecced out of Gun Chemist: its infusion layers were dropped, base loads stay");
+            }
+            return dropped;
         }
 
         internal static void Withheld(UnitEntityData wielder, ItemEntityWeapon weapon)
@@ -210,14 +299,14 @@ namespace KingmakerGunslinger.GunChemist
         }
 
         /// <summary>The round fired: moves a live infusion from the item to this exact attack and uses the allowance.</summary>
-        internal static void CommitShot(RuleAttackRoll attackRoll, ItemEntityWeapon weapon,
+        internal static OrdnanceInfusionRecord CommitShot(RuleAttackRoll attackRoll, ItemEntityWeapon weapon,
             OrdnanceDischargeEvaluation evaluation)
         {
-            if (evaluation == null || attackRoll == null || weapon == null) return;
+            if (evaluation == null || attackRoll == null || weapon == null) return null;
             OrdnanceInfusionRecord record = OrdnanceInfusionService.CommitFiredShot(Carrier.Instance, weapon, evaluation);
             if (evaluation.Decision == OrdnanceDischargeDecision.ExpiredLayerDropped)
                 Log("discharge.expired-layer-dropped", "item=" + weapon.Blueprint.name + ";no refund");
-            if (record == null) return;
+            if (record == null) return null;
             System.Threading.Interlocked.Increment(ref _liveDischarges);
             UseAllowance(attackRoll.Initiator);
             RuleAttackWithWeapon attack = attackRoll.RuleAttackWithWeapon;
@@ -225,14 +314,139 @@ namespace KingmakerGunslinger.GunChemist
             {
                 Log("discharge.no-weapon-attack", "item=" + weapon.Blueprint.name +
                     ";the infusion was spent with a shot that had no weapon attack to deliver it");
-                return;
+                return record;
             }
             lock (Gate)
             {
                 Shots.Remove(attack);
                 Shots.Add(attack, new ShotSnapshot { Record = record, Wielder = attackRoll.Initiator, ItemName = weapon.Name });
             }
+            MarkLiveProvenance(attack, record);
             Log("discharge.live", "unit=" + attackRoll.Initiator.CharacterName + ";item=" + weapon.Blueprint.name + ";" + record);
+            return record;
+        }
+
+        /// <summary>Observe without consuming or dropping layers, opening chains or reserving an allowance.</summary>
+        internal static OrdnanceInfusionRecord PreviewLayer(ItemEntityWeapon weapon)
+        {
+            if (_set == null || weapon == null) return null;
+            var read = Carrier.Instance.Read(weapon);
+            if (read.Status != OrdnanceCarrierStatus.Present || read.Record == null ||
+                read.Record.IsExpiredAt(GameSeconds())) return null;
+            var creator = FindCreator(read.Record.CreatorId);
+            return OrdnanceCreatorPolicy.LayerStaysValid(creator != null, creator != null && IsGunChemist(creator.Descriptor))
+                ? read.Record : null;
+        }
+
+        /// <summary>The live-ordnance misfire threshold adjustment for this wielder and loaded round.</summary>
+        internal static int MisfireAdjustment(UnitEntityData wielder, OrdnanceInfusionRecord live,
+            Firearms.AmmunitionId fired, Firearms.FirearmKind kind)
+        {
+            UnitDescriptor descriptor = wielder == null ? null : wielder.Descriptor;
+            Ammunition.ReloadAmmunitionProfile profile;
+            int ammunition = fired != null && Ammunition.ReloadAmmunitionProfileCatalog.TryResolve(fired, out profile)
+                ? profile.MisfireModifierFor(kind) : 0;
+            return OrdnanceMisfirePolicy.Adjustment(live != null, IsGunChemist(descriptor),
+                HasChemicalStability(descriptor), ammunition);
+        }
+
+        /// <summary>Chemical Stability (a later discovery in this effort); false until it is registered.</summary>
+        internal static bool HasChemicalStability(UnitDescriptor unit)
+        {
+            GunChemistBlueprintSet set = _set;
+            return unit != null && set != null && set.ChemicalStability != null && unit.HasFact(set.ChemicalStability);
+        }
+
+        /// <summary>
+        /// Adds one ordnance-sized fire packet (the record's dice plus its creator's Intelligence, rolled with the engine's
+        /// dice) to one creature's explosion bundle when the exploding shot carried live ordnance and its wielder is not a
+        /// Gun Chemist. No contribution on a routine miss, a non-explosive misfire, or for a Gun Chemist wielder.
+        /// </summary>
+        internal static void AddTransferredExplosionContribution(RuleAttackRoll attackRoll, UnitEntityData wielder,
+            DamageBundle bundle)
+        {
+            OrdnanceInfusionRecord live = LiveProvenanceOf(attackRoll == null ? null : attackRoll.RuleAttackWithWeapon);
+            if (bundle == null || !OrdnanceMisfirePolicy.AddsExplosionContribution(live != null,
+                    IsGunChemist(wielder == null ? null : wielder.Descriptor), true)) return;
+            int rolled = 0;
+            for (int index = 0; index < live.Dice; index++) rolled += RulebookEvent.Dice.D6;
+            int total = rolled + live.DamageBonus;
+            if (total <= 0) return;
+            bundle.Add(new EnergyDamage(new DiceFormula(live.Dice, DiceType.D6), DamageEnergyType.Fire) { PreRolledValue = total });
+            System.Threading.Interlocked.Increment(ref _transferredContributions);
+            Log("explosion.transferred-ordnance", "wielder=" + Name(wielder) + ";dice=" + live.Dice + "d6+" + live.DamageBonus +
+                ";total=" + total);
+        }
+
+        /// <summary>Attaches an already committed infusion (Dead Shot's one discharge) to its one delivery attack, so the
+        /// resolve postfix delivers it exactly once on a hit.</summary>
+        internal static void AttachToAttack(RuleAttackWithWeapon attack, OrdnanceInfusionRecord record,
+            UnitEntityData wielder, string itemName)
+        {
+            if (attack == null || record == null) return;
+            lock (Gate)
+            {
+                Shots.Remove(attack);
+                Shots.Add(attack, new ShotSnapshot { Record = record, Wielder = wielder, ItemName = itemName });
+            }
+            MarkLiveProvenance(attack, record);
+        }
+
+        /// <summary>Records that this weapon attack belongs to a discharge carrying the committed infusion (no delivery).</summary>
+        internal static void MarkLiveProvenance(RuleAttackWithWeapon attack, OrdnanceInfusionRecord record)
+        {
+            if (attack == null || record == null) return;
+            lock (Gate)
+            {
+                Provenance.Remove(attack);
+                Provenance.Add(attack, record);
+            }
+        }
+
+        /// <summary>The committed infusion a weapon attack's discharge carried, if any (survives the direct delivery).</summary>
+        internal static OrdnanceInfusionRecord LiveProvenanceOf(RuleAttackWithWeapon attack)
+        {
+            if (attack == null) return null;
+            OrdnanceInfusionRecord record;
+            lock (Gate) return Provenance.TryGetValue(attack, out record) ? record : null;
+        }
+
+        internal static void CommitDeadShot(UnitEntityData wielder, ItemEntityWeapon weapon,
+            OrdnanceDischargeEvaluation evaluation)
+        {
+            if (evaluation == null) return;
+            if (evaluation.Decision != OrdnanceDischargeDecision.LiveDischarge)
+            {
+                OrdnanceInfusionService.CommitFiredShot(Carrier.Instance, weapon, evaluation);
+                return;
+            }
+            if (UsedAllowance(wielder))
+                throw new InvalidOperationException("The Dead Shot allowance changed while preparing delivery.");
+            // The existing context also works for a transferred layer whose creator is away.
+            // Never charge the creator again, change the saved encoding or restart its clock.
+            var layer = weapon.Enchantments.Single(e => e != null && ReferenceEquals(e.Blueprint, _set.Infusion));
+            var context = layer.ParentContext;
+            var deadline = layer.EndTime;
+            OrdnanceInfusionService.CommitPaidLayer(Carrier.Instance, weapon, evaluation,
+                () => {
+                    var restored = weapon.AddEnchantment(_set.Infusion, context, null);
+                    if (restored == null) throw new InvalidOperationException("The original layer could not be restored.");
+                    restored.EndTime = deadline;
+                },
+                () => {
+                    UseAllowance(wielder);
+                    if (!UsedAllowance(wielder))
+                        throw new InvalidOperationException("The Dead Shot allowance was refused.");
+                },
+                () => {
+                    var buffs = wielder.Descriptor.Buffs;
+                    foreach (var marker in buffs.RawFacts.OfType<Buff>()
+                        .Where(b => ReferenceEquals(b.Blueprint, _set.RoundMarker)).ToArray())
+                        buffs.RemoveFact(marker);
+                    if (UsedAllowance(wielder))
+                        throw new InvalidOperationException("The Dead Shot allowance could not be restored.");
+                });
+            System.Threading.Interlocked.Increment(ref _liveDischarges);
         }
 
         /// <summary>
@@ -249,6 +463,37 @@ namespace KingmakerGunslinger.GunChemist
             UseAllowance(wielder);
             Log("discharge.live-cone", "unit=" + wielder.CharacterName + ";item=" + weapon.Blueprint.name + ";" + record);
             return record;
+        }
+
+        /// <summary>
+        /// Why a live infused discharge from this item must wait (the wielder's one live discharge this round was made), or
+        /// null. Asked before an action is spent, so a withheld shot keeps its round and its infusion.
+        /// </summary>
+        internal static string AllowanceRefusal(UnitEntityData wielder, ItemEntityWeapon weapon)
+        {
+            // Availability checks are observations. Only the actual discharge path may remove a stale layer.
+            return UsedAllowance(wielder) && PreviewLayer(weapon) != null
+                ? Name(wielder) + " already fired an infused shot this round." : null;
+        }
+
+        /// <summary>The minimum ordnance once to each distinct creature (scatter splash branch), outside any attack roll.</summary>
+        internal static void DeliverAreaMinimum(UnitEntityData wielder, OrdnanceInfusionRecord record,
+            System.Collections.Generic.IEnumerable<UnitEntityData> creatures, string route)
+        {
+            if (record == null || creatures == null) return;
+            int minimum = record.MinimumDamage;
+            var seen = new System.Collections.Generic.HashSet<UnitEntityData>();
+            var lines = new System.Collections.Generic.List<string>();
+            foreach (UnitEntityData target in creatures)
+            {
+                if (target == null || !seen.Add(target) || minimum <= 0) continue;
+                var packet = new EnergyDamage(new DiceFormula(0, DiceType.D6), DamageEnergyType.Fire) { PreRolledValue = minimum };
+                RuleDealDamage damage = Rulebook.Trigger(new RuleDealDamage(wielder, target, new DamageBundle(packet)) { Modifier = 1f });
+                lines.Add(target.CharacterName + "=" + damage.Damage);
+            }
+            System.Threading.Interlocked.Increment(ref _deliveries);
+            _lastDelivery = route + ";minimum=" + minimum + ";" + string.Join(",", lines.ToArray());
+            Log("delivery.area-minimum", "unit=" + Name(wielder) + ";" + _lastDelivery);
         }
 
         /// <summary>The resolve postfix: the shot's weapon damage (if it hit) was applied; deliver its own snapshot once.</summary>
@@ -303,9 +548,36 @@ namespace KingmakerGunslinger.GunChemist
             System.Threading.Interlocked.Increment(ref _deliveries);
             _lastDelivery = "creator=" + record.CreatorId + ";target=" + target.UniqueId + ";dice=" + record.Dice +
                 ";bonus=" + record.DamageBonus + ";rolled=" + rolled + ";total=" + total + ";applied=" + applied;
+            ExplodingBulletSplash(shot, record, target);
             Log("delivery.applied", "unit=" + Name(shot.Wielder) + ";target=" + target.CharacterName + ";dice=" +
                 record.Dice + "d6+" + record.DamageBonus + ";rolled=" + rolled + ";total=" + total + ";applied=" + applied +
                 ";targetHpAfter=" + target.HPLeft);
+        }
+
+        /// <summary>Exploding Bullet: the direct hit splashes each other adjacent creature once, Reflex half.</summary>
+        private static void ExplodingBulletSplash(ShotSnapshot shot, OrdnanceInfusionRecord record, UnitEntityData target)
+        {
+            if (!ExplodingBulletRules.Splashes(record.ModifierCode, true)) return;
+            var lines = new System.Collections.Generic.List<string>();
+            foreach (UnitEntityData other in Game.Instance.State.Units.ToArray())
+            {
+                if (other == null || !other.IsInGame || other.Descriptor.State.IsDead) continue;
+                double edge = UrbanBarbarian.CrowdControlComponent.EdgeDistance(target, other);
+                if (!ExplodingBulletRules.IsRecipient(ReferenceEquals(other, target), edge)) continue;
+                RuleSavingThrow save = Rulebook.Trigger(new RuleSavingThrow(other, Kingmaker.EntitySystem.Stats.SavingThrowType.Reflex,
+                    record.SaveDc));
+                int amount = ExplodingBulletRules.SplashDamage(record.MinimumDamage, save.IsPassed);
+                int applied = 0;
+                if (amount > 0)
+                {
+                    var packet = new EnergyDamage(new DiceFormula(0, DiceType.D6), DamageEnergyType.Fire) { PreRolledValue = amount };
+                    applied = Rulebook.Trigger(new RuleDealDamage(shot.Wielder, other, new DamageBundle(packet)) { Modifier = 1f }).Damage;
+                }
+                lines.Add(other.CharacterName + ":saved=" + save.IsPassed + ":amount=" + amount + ":applied=" + applied);
+            }
+            _lastDelivery += ";explodingBullet=" + string.Join(",", lines.ToArray());
+            Log("delivery.exploding-bullet", "target=" + target.CharacterName + ";dc=" + record.SaveDc + ";" +
+                string.Join(",", lines.ToArray()));
         }
 
         // ---- Round allowance ----

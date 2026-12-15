@@ -144,6 +144,9 @@ namespace KingmakerGunslinger.Explosions
                             continue;
                         }
 
+                        // Gun Chemist mission: a transferred live infusion fired by a wielder who is not a Gun
+                        // Chemist adds one ordnance-sized fire contribution to this explosion, once per creature.
+                        GunChemist.GunChemistRuntime.AddTransferredExplosionContribution(attackRoll, wielder, damage);
                         FirearmExplosionTargetResult result = ResolveTarget(
                             attackRoll,
                             wielder,

@@ -93,7 +93,7 @@ namespace KingmakerGunslinger.DomainTests
         // resource, Infuse Next Reload toggle and marker, item-owned infusion enchantment, live-discharge round marker,
         // and the pool's one-time initial-restore marker; effort 2: four cartridge state tokens, the Flare and Dragon's
         // Breath items, their two recipes, and their two future-reload selectors with markers.
-        internal const int GunChemistLedgerIdentityCount = 8 + 12 + 2; // effort 3: Cartridge Savant, Dragon's Breath cone
+        internal const int GunChemistLedgerIdentityCount = 8 + 12 + 2 + 8; // E3: Savant, cone; E4: Gunsmith, Clear Misfire, Repeat Fire x2, Chemical Stability, Exploding Bullet x3
         internal const int AppendedLedgerIdentityCount =
             AppendedCatalogIdentityCount +
             Sprint36ReservedIdentityCount + SpiderSummonerLedgerIdentityCount +

@@ -36,12 +36,20 @@ namespace KingmakerGunslinger.Misfires
             bool trained, ItemEntityWeapon exactWeapon,
             AmmunitionId loadedAmmunition, int favoredClassReduction)
         {
+            return Evaluate(baseValue, condition, trained, exactWeapon, loadedAmmunition, favoredClassReduction, 0);
+        }
+
+        /// <summary>As above, with a Gun Chemist live-ordnance adjustment (GunChemist.OrdnanceMisfirePolicy).</summary>
+        internal static int Evaluate(int baseValue, FirearmCondition condition,
+            bool trained, ItemEntityWeapon exactWeapon,
+            AmmunitionId loadedAmmunition, int favoredClassReduction, int ordnanceAdjustment)
+        {
             int reduction = Enchantments.FirearmMisfireReductionResolver.Resolve(exactWeapon);
             FirearmDefinition definition;
             FirearmKind kind = Actions.ExactEquippedFirearmResolver.TryReadFirearmDefinition(exactWeapon, out definition)
                 ? definition.Kind : FirearmKind.Unknown;
             return EffectiveFirearmMisfireValuePolicy.Evaluate(baseValue, condition,
-                trained, loadedAmmunition, reduction, favoredClassReduction, kind);
+                trained, loadedAmmunition, reduction, favoredClassReduction, kind, ordnanceAdjustment);
         }
 
         internal static int EvaluateWithReduction(int baseValue,

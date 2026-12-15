@@ -257,7 +257,15 @@ namespace KingmakerGunslinger.DomainTests
         {
             AssertHash(Source("Blueprints/SkeletalSalesmanBlueprints.cs"), "6af87ceb9f6b3b7300311a66d177b1aec69157ac291910d2545a2d2102169cdd", "Blueprints/SkeletalSalesmanBlueprints.cs");
             WeaponFindabilityTests.EveryActiveTargetIsExcludedFromOwnCleanup();
-            AssertHash(Source("Gunsmithing/GunslingerStartingFirearmGrantTransaction.cs"), "791a0b2d0862a05a8e26e753992aa18de07fc2ab8f2a2010e722cb38d04b7f90", "Gunsmithing/GunslingerStartingFirearmGrantTransaction.cs");
+            // Owner-authorized refresh (2026-12-14, Gun Chemist mission section 3, owner and Pro review of PR #284): the
+            // starter transaction is shared by the Gunslinger and the Gun Chemist. The level-up and respec transition
+            // counts the first qualifying level (Gunslinger level + Gun Chemist Alchemist level), a first-time 0-to-N
+            // respec into Gun Chemist reaches the grant or receipt reconciliation (review F8), and a pure level-1 Gun
+            // Chemist is observed on the committed-creation path without suppressing its class's native items. The common
+            // inventory, ownership and receipt implementation is unchanged. Behavioral regression:
+            // gun-chemist.starter-shared-once, gun-chemist.starter-first-qualifying-transition and the
+            // gun-chemist-class-features native starter checks.
+            AssertHash(Source("Gunsmithing/GunslingerStartingFirearmGrantTransaction.cs"), "315bbacc93658d05aca14362ac2ffbd77d154ae4d6bd93e08441f0b302ec8b94", "Gunsmithing/GunslingerStartingFirearmGrantTransaction.cs");
         }
         internal static void ItemIdentityEconomicsEnchantmentsAndCraftingUnchanged()
         {

@@ -176,6 +176,43 @@ namespace KingmakerGunslinger.GunChemist
             return new OrdnanceDischargeEvaluation(decision, read);
         }
 
+        // Dead Shot has already reserved grit and the chamber. Until the delivery callback starts
+        // both of these writes are reversible, including a Remove or marker write that mutates then throws.
+        internal static void CommitPaidLayer(IOrdnanceInfusionCarrier carrier, object item,
+            OrdnanceDischargeEvaluation evaluation, Action restoreLayer, Action mark, Action undoMark)
+        {
+            var paid = evaluation.Read.Record;
+            if (evaluation.Decision != OrdnanceDischargeDecision.LiveDischarge ||
+                paid == null || !paid.Equals(carrier.Read(item).Record))
+                throw new InvalidOperationException("The paid infusion changed during Dead Shot.");
+            bool marking = false;
+            try
+            {
+                CommitFiredShot(carrier, item, evaluation);
+                marking = true;
+                mark();
+            }
+            catch (Exception failure)
+            {
+                Exception recovery = null;
+                try { if (marking) undoMark(); }
+                catch (Exception error) { recovery = error; }
+                try
+                {
+                    // A refused removal may have left the original layer exactly as it was.
+                    if (carrier.Read(item).Status == OrdnanceCarrierStatus.Absent) restoreLayer();
+                    if (!paid.Equals(carrier.Read(item).Record))
+                        throw new InvalidOperationException("Dead Shot could not recover its original paid infusion.");
+                }
+                catch (Exception error)
+                {
+                    recovery = recovery == null ? error : new AggregateException(recovery, error);
+                }
+                if (recovery != null) throw new AggregateException(failure, recovery);
+                throw;
+            }
+        }
+
         /// <summary>
         /// Commits an evaluated shot that fired: a live discharge removes the layer and returns its immutable snapshot for the
         /// attack; an expired or invalid layer is removed and returns null; an ordinary shot changes nothing. A withheld shot

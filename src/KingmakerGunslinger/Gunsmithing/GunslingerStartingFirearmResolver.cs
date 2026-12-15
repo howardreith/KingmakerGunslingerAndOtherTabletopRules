@@ -46,6 +46,9 @@ namespace KingmakerGunslinger.Gunsmithing
                 throw new InvalidOperationException(
                     "The exact Gunslinger starting-firearm resolver is unavailable.");
             ClassData data = unit.Progression.GetClassData(_gunslinger);
+            // Gun Chemist mission: a Gun Chemist without Gunslinger levels receives the base Gunslinger's default pistol.
+            if (data == null && GunChemist.GunChemistRuntime.IsGunChemist(unit))
+                return new ExpectedStartingFirearm(_pistol, "gun-chemist");
             if (data == null)
                 throw new InvalidOperationException(
                     "The receiver has no exact Gunslinger class data.");

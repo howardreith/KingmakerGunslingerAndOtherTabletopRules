@@ -12,8 +12,9 @@ instruction, 2026-12-13). Merging, release, deployment and visual approval stay 
 | E1 | Intake, ordnance domain layer, level-1 archetype, firing authority, item-owned infusion, infused reload, single-attack delivery, first proof | Draft PR #279; first proof PASS in game (c4) |
 | E2 | Flare and Dragon's Breath supplies: items, recipes, shared crafting allowance, store exclusion, ammunition profiles, loaded tokens, cartridge selector | In progress (stacked on E1) |
 | E3 | Flare and Dragon's Breath resolutions, Cartridge Savant | In progress (stacked on E2) |
-| E4 | Remaining progression: Savant ranks and Poison Resistance/Immunity replacement, Repeat Fire, Gunsmith (Clear Misfire), starter, discoveries and conversions, Fast Ordnance, transfer, scatter, Dead Shot, swarms | Not started |
-| E5 | Art binding and exports, presentation and localization pass, player guide, native acceptance (GC01-GC12) | Not started |
+| E4 | Class features and unique discoveries: Gunsmith (Clear Misfire) and the shared starter, Repeat Fire, transfer misfire rules, scatter and Dead Shot ordnance, order-level allowance, Chemical Stability, Exploding Bullet | In progress (stacked on E3) |
+| E5 | Fast Ordnance and Infuse Full Attack, the eleven discovery conversions, Fast Bombs replacement, Breath Weapon Bomb and Ifrit favored-class exclusions, swarms | Not started |
+| E6 | Art binding and exports, presentation and localization pass, player guide, native acceptance (GC01-GC12) | Not started |
 
 ## Intake (2026-12-13)
 
@@ -160,6 +161,47 @@ class grit alone.
   The explosion pipeline correlates by attack roll, so one unfired attack roll naming the exact wielder and item is
   the correlation token. Chemical Stability and a transferred non-chemist's +4 do not change the raw-die test.
 
+## E4 design (class features and unique discoveries)
+
+- **Gunsmith** (level 1) grants **Clear Misfire**: a standard action that spends one ordnance use.
+  - It re-resolves the exact item on execution with Quick Clear's rule: the chosen pistol, otherwise the item whose
+    actual state is Broken. Only a misfire writes that token, so an ownership overlay is refused, and so are Normal and
+    Wrecked items.
+  - It repairs Broken to Normal and keeps the loaded round and identity. The infusion is a separate layer and is
+    untouched.
+  - Any failed write restores both the state and the use. Quick Clear and Repair Firearm are unchanged.
+- **Starter.** The level-up and respec transition now grants on the first *qualifying* level, which is the Gunslinger
+  level plus a Gun Chemist's Alchemist level. The existing per-character receipt keeps it to one starter across both
+  classes, either multiclass order, and retraining. A Gun Chemist without Gunslinger levels gets the base Gunslinger's
+  default battered pistol, 20 powder, 20 balls and one kit. The native class starting items stay Gunslinger-only.
+- **Repeat Fire** (level 6, an addition: 2.1.7b has no Swift Poisoning) is a selection.
+  - It offers the published Rapid Reload firearm-type choices.
+  - It also offers a "Repeat Fire: Combat Feat" sub-selection, a copy of the native Fighter combat-feat list taken
+    after other mods' late additions. The sub-selection is offered only to a character who already holds a Rapid
+    Reload choice.
+  - Native rules keep prerequisites, parameters and duplicate prevention. The regular discovery and every ordinary
+    feat slot are kept.
+- **Transfer.** A live infusion fired by a wielder who is not a Gun Chemist adds +4 to that shot's misfire threshold.
+  This applies on ordinary shots, Scatter probes and Dead Shot probes. If that misfire explodes, each creature's
+  explosion bundle gains one ordnance-sized fire packet. A second Gun Chemist avoids both.
+- **Chemical Stability** (discovery). For a Gun Chemist with it firing live ordnance, the loaded cartridge's increase
+  is removed and the threshold drops by 1, to a minimum of 0. The favored-class floor applies only to its own reduction
+  and never raises a zero. This is one ordnance term in `EffectiveFirearmMisfireValuePolicy`, so the UI and execution
+  read the same value.
+- **Exploding Bullet\*** (discovery, level 4) grants an "Exploding Bullet" starred-modifier toggle, which is read when
+  the infusion is committed (recorded as the record's modifier code). On a direct hit, each *other* creature within 5
+  feet edge to edge of the target takes the minimum ordnance once, Reflex half at the ordnance DC. The edge distance is
+  the corpulence-aware Crowd Control measure, so large footprints count. The primary target takes no extra splash and
+  nothing chains. Both discoveries are appended once to the native Discovery selection, with Gun Chemist prerequisites.
+- **Scatter Shot with a live infusion.** The infusion is committed once with the single discharge, using the round
+  allowance. Unless every roll misfires, each distinct creature in the cone takes the minimum ordnance once (the
+  splash branch), whether or not its own roll hit.
+- **Dead Shot with a live infusion.** The infusion is committed once and delivered by Dead Shot's one delivery attack,
+  and only if it hits.
+- **One live shot per round, before any action.** The order and AI path (`FirearmUseEligibility.DeniesFiring`),
+  Scatter Shot and Dead Shot refuse a second live infused discharge in the same round. The item stays loaded and
+  infused, and other attacks stay available. The discharge backstop remains.
+
 ## Proposed Kingmaker defaults (no owner approval implied)
 
 1. Lifetime lower bound "end of the creator's following turn" = two full rounds (12 s) of game time after the
@@ -190,6 +232,10 @@ class grit alone.
 | E3 native | level-8 Savant DC 18; Flare halving, blind/dazzle and burst; Flare cone refused; Dragon's Breath shot refused; shared 2d6 3+5 = 10 at DC 18; 1+5 misfire to Broken | session 20261214T002754Z, pkg `c4e667f6…` | **PASS** after one fixed run; see [evidence](evidence/gun-chemist/E3-RESOLUTION.md) |
 | E3 review F7/F12 native | real turn-based Dragon's Breath: refusal before the action charge (standard action, load, infusion kept); next turn one infused cone, standard action spent, damage taken = applied; resolution scenario with damage taken = applied for the controlled dummies | sessions 20261214T031315Z (e3-c4, pkg `ab016e9a…`) and 20261214T034422Z (e3-c5, pkg `50f0dc63…`) | **PASS** after observer fixes; complete suite 3396/3396 |
 | E3 review F12 native (misfire recovery) | two seeded misfires (committed, counted, action spent, load and infusion consumed, Broken, no damage), then an infused cone on the third turn with damage taken = applied; every fresh reload attached an infusion | session 20261214T145452Z, e3-c6 `85ea1d2d5`, pkg `319aa7e3…` | **PASS**; the earlier 031315Z run covers only the first-attempt success path |
+| E4 native | progression entries; Clear Misfire refuse/clear keeping round and layer; Exploding Bullet 16 direct + 8 per adjacent at DC 18; second live shot refused | session 20261214T003528Z, pkg `c4722189…` | **PASS**; see [evidence](evidence/gun-chemist/E4-CLASS-FEATURES.md) |
+| E4 complete suite | every registered domain test (the E4 PR first ran a focused gate only) | test exe, unfiltered | 3401/3401 PASS after one fix: the model-D baseline pin on `GunslingerStartingFirearmGrantTransaction.cs` failed because the shared starter edits that file; the pin was refreshed with an attributed note (accepted in review) |
+| E4 review F5/F6/F8/F10/F11 native | class features again (F10 exact overload); starter transaction on real party companions (fresh creation, first-time 0-to-8 respec, receipts with the starter absent and transferred, both multiclass orders); Clear Misfire orders (selector change keeps the bound pistol; identical replacement cancelled, not acted, nothing spent); transferred explosion contribution once per creature (Dead Shot 4/4, Scatter 12/12 over the exact 12-target plan, Dragon's Breath 8/8; uninfused and non-explosive controls 0) | sessions 20261214T032052Z (e4-c2, pkg `0af8b3a7…`) and 20261214T035137Z (e4-c3, pkg `6dffea9a…`) | **PASS** after observer fixes; complete suite 3402/3402; see [evidence](evidence/gun-chemist/E4-CLASS-FEATURES.md) |
+| E4 review F14 re-evaluation | retained e4-c3 explosion rows under the revised assertions (no execution error; every row discharged; uninfused control Wrecked with 4 targets and 0 contributions; non-explosive control Broken, infusion consumed, no explosion) | immutable rows of session 20261214T035137Z, pkg `6dffea9a00eccdfc297a74be8a8f8efe714fdb0509f2d4323f1b51e14d40cd8e` | original PASS, revised **PASS** (no rerun) |
 
 ## Deferred and open
 

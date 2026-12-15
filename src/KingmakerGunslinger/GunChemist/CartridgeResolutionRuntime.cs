@@ -274,7 +274,7 @@ namespace KingmakerGunslinger.GunChemist
             if (roll.Misfire)
             {
                 System.Threading.Interlocked.Increment(ref _dragonsBreathMisfires);
-                Misfire(caster, firearm, after);
+                Misfire(caster, firearm, after, infusion);
                 LastResolution = "dragons-breath;faces=" + roll.FirstFace + "," + roll.SecondFace + ";misfire;targets=" + targets.Length;
                 NativeCombatLog.Publish("gun-chemist", "dragons-breath-log.failed", PlayerCombatLogLine.Compose(
                     "{0}'s Dragon's Breath misfires (rolled " + roll.FirstFace + " and " + roll.SecondFace + ").", Name(caster)),
@@ -314,7 +314,8 @@ namespace KingmakerGunslinger.GunChemist
         }
 
         /// <summary>The die misfire uses the existing condition and explosion pipeline exactly once.</summary>
-        private static void Misfire(UnitEntityData caster, ExactEquippedFirearmContext firearm, FirearmState expected)
+        private static void Misfire(UnitEntityData caster, ExactEquippedFirearmContext firearm, FirearmState expected,
+            OrdnanceInfusionRecord infusion)
         {
             FirearmMisfireConditionDecision condition = Conditions.Evaluate(firearm.Definition,
                 Misfires.Evaluate(1, 1, false), expected, firearm.EffectiveCondition);
@@ -331,6 +332,8 @@ namespace KingmakerGunslinger.GunChemist
                 // The explosion pipeline correlates by attack roll; the cone has none, so one unfired roll and its weapon
                 // attack name the exact wielder and item for this single misfire.
                 var source = new RuleAttackWithWeapon(caster, caster, firearm.Weapon, 0);
+                // The committed infusion goes with the misfire's consequences (a transferred non-chemist contribution).
+                GunChemistRuntime.MarkLiveProvenance(source, infusion);
                 var correlation = new RuleAttackRoll(caster, caster, firearm.Weapon, 0) { RuleAttackWithWeapon = source };
                 FirearmExplosionRuntime.Apply(correlation, firearm.Weapon, caster,
                     firearm.Firearm.Repository.RepositoryIdentity, firearm.Definition.MisfireBurstRadiusFeet,

@@ -6,6 +6,27 @@ namespace KingmakerGunslinger.Firearms
     [HarmonyPatch(typeof(DescriptionTemplatesItem), "ItemQualities")]
     internal static class FirearmQualitiesTooltipPatch
     {
+        internal static string Describe(Kingmaker.Items.ItemEntityWeapon weapon, FirearmItemStateSnapshot snapshot)
+        {
+            var state = snapshot.Repository.State;
+            var owner = weapon == null ? null : weapon.Wielder;
+            Actions.ExactEquippedFirearmContext held;
+            string reason;
+            int? threshold = null;
+            if (owner != null && owner.Unit != null &&
+                Actions.ExactEquippedFirearmResolver.TryResolveItem(owner, weapon, out held, out reason))
+            {
+                var kind = held.Definition.Kind;
+                var live = GunChemist.GunChemistRuntime.PreviewLayer(weapon);
+                threshold = Misfires.EffectiveFirearmMisfirePolicy.Evaluate(held.Definition.MisfireValue,
+                    held.EffectiveCondition, Classes.FirearmTrainingRuntime.Resolve(owner.Unit, kind).ReducedBrokenMisfire,
+                    weapon, state.LoadedAmmunition, FavoredClass.Mechanics.FavoredClassEarnedSteps.MisfireReduction(owner.Unit, kind),
+                    GunChemist.GunChemistRuntime.MisfireAdjustment(owner.Unit, live, state.LoadedAmmunition, kind));
+            }
+            return FirearmConditionPresentation.DescribeQualities(snapshot.Definition, state, threshold,
+                weapon != null && GunChemist.CartridgeResolutionRuntime.HoldsDragonsBreath(weapon));
+        }
+
         [HarmonyPrefix]
         private static bool Prefix(DescriptionBricksBox box, TooltipData data,
             ref bool __result)
@@ -24,8 +45,7 @@ namespace KingmakerGunslinger.Firearms
                 .SetText("Qualities");
             box.Add(DescriptionTemplatesBase.Bricks.Separator2);
             box.Add(DescriptionTemplatesBase.Bricks.SimpleTextBold).SetText(
-                FirearmConditionPresentation.DescribeQualities(
-                    firearm.Definition, firearm.Repository.State));
+                Describe(data.Item as Kingmaker.Items.ItemEntityWeapon, firearm));
             __result = true;
             return false;
         }

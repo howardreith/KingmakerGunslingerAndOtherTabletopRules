@@ -2345,6 +2345,7 @@ namespace KingmakerGunslinger.DomainTests
             Case("gun-chemist.lifetime-floor", GunChemistOrdnanceTests.LifetimeHonoursTheFollowingTurnFloor),
             Case("gun-chemist.reload-intent", GunChemistOrdnanceTests.ReloadIntentIsOneUseAndNeverImplicit),
             Case("gun-chemist.discharge-table", GunChemistOrdnanceTests.DischargeDecisionTable),
+            Case("gun-chemist.dead-shot-commit", GunChemistOrdnanceTests.DeadShotCommitRecovery),
             Case("gun-chemist.two-identical-items", GunChemistOrdnanceTests.TwoIdenticalItemsOnlyTheInfusedOneDeliversOnce),
             Case("gun-chemist.reverse-order-transfer", GunChemistOrdnanceTests.ReverseOrderAndTransferKeepTheLayerOnTheItem),
             Case("gun-chemist.expiry-drops-layer", GunChemistOrdnanceTests.ExpiredInfusionDropsOnlyTheLayer),
@@ -2369,6 +2370,14 @@ namespace KingmakerGunslinger.DomainTests
             Case("gun-chemist.dragons-breath-roll", GunChemistResolutionTests.DragonsBreathSharedRollAndMisfire),
             Case("gun-chemist.savant-eligibility", GunChemistResolutionTests.SavantAppliesOnlyToGunChemistsFromLevelTwo),
             Case("gun-chemist.savant-discriminating-check", GunChemistResolutionTests.DiscriminatingCheckFromTheMission),
+            Case("gun-chemist.clear-misfire-decisions", GunChemistClassFeatureTests.ClearMisfireDecisions),
+            Case("gun-chemist.starter-shared-once", GunChemistClassFeatureTests.StarterIsSharedOncePerCharacter),
+            Case("gun-chemist.starter-first-qualifying-transition", GunChemistClassFeatureTests.FirstQualifyingTransitionsAndReceipts),
+            Case("gun-chemist.item-restriction-other-pistol", GunChemistClassFeatureTests.ItemRestrictionLeavesTheOtherPistol),
+            Case("gun-chemist.creator-respec-invalidates", GunChemistClassFeatureTests.CreatorRespecInvalidatesLayers),
+            Case("gun-chemist.repeat-fire-never-empty", GunChemistClassFeatureTests.RepeatFireIsNeverEmpty),
+            Case("gun-chemist.live-ordnance-misfire", GunChemistClassFeatureTests.LiveOrdnanceMisfireAdjustments),
+            Case("gun-chemist.exploding-bullet", GunChemistClassFeatureTests.ExplodingBulletAndStarredModifiers),
             Case("gun-chemist.level-plan", GunChemistResolutionTests.LevelPlanMatchesTheInstalledProgression),
             Case("dual-pistols.plan-limits-each-pistol", DualPlanLimitsEachPistolToItsOwnRounds),
             Case("dual-pistols.plan-never-transfers", DualPlanNeverTransfersAnEmptyPistolsAttacks),
@@ -3869,6 +3878,12 @@ namespace KingmakerGunslinger.DomainTests
             string brokenQualities = FirearmConditionPresentation.DescribeQualities(
                 pistol, FirearmStateMachine.ApplyMisfireDamage(
                     FirearmState.CreateEmpty()));
+            Assertions.True(normalQualities.Contains("Base Misfire"), "no invented wielder for an unheld item");
+            Assertions.True(FirearmConditionPresentation.DescribeQualities(pistol, FirearmState.CreateEmpty(), 0).Contains("Misfire 0,"),
+                "zero is a real effective threshold");
+            string dragonPreview = FirearmConditionPresentation.DescribeQualities(pistol, FirearmState.CreateEmpty(), 2, true);
+            Assertions.True(dragonPreview.Contains("either damage die") && !dragonPreview.Contains("Misfire 2"),
+                "Dragon's Breath has a raw-die rule instead of the ordinary threshold");
             Assertions.True(normalQualities.Contains("Firearm, Early, One-Handed") &&
                 normalQualities.Contains("Capacity 1") &&
                 normalQualities.Contains("Condition: Normal") &&

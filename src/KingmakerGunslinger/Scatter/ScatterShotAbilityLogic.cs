@@ -51,16 +51,18 @@ namespace KingmakerGunslinger.Scatter
             return result;
         }
 
+        [NonSerialized] private string _reason;
+
         public bool IsAvailableFor(AbilityData ability)
         {
-            string reason;
+            _reason = null;
             return ability != null && ability.Caster != null &&
-                ScatterShotRuntime.IsAvailable(ability.Caster, out reason);
+                ScatterShotRuntime.IsAvailable(ability.Caster, out _reason);
         }
 
         public string GetReason()
         {
-            return "Requires exactly one equipped, loaded, non-Wrecked Blunderbuss.";
+            return _reason ?? "Requires exactly one equipped, loaded, non-Wrecked Blunderbuss.";
         }
 
         public override IEnumerator<AbilityDeliveryTarget> Deliver(
