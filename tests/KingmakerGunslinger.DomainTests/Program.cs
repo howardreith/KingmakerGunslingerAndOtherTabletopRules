@@ -2345,6 +2345,7 @@ namespace KingmakerGunslinger.DomainTests
             Case("gun-chemist.lifetime-floor", GunChemistOrdnanceTests.LifetimeHonoursTheFollowingTurnFloor),
             Case("gun-chemist.reload-intent", GunChemistOrdnanceTests.ReloadIntentIsOneUseAndNeverImplicit),
             Case("gun-chemist.discharge-table", GunChemistOrdnanceTests.DischargeDecisionTable),
+            Case("gun-chemist.dead-shot-commit", GunChemistOrdnanceTests.DeadShotCommitRecovery),
             Case("gun-chemist.two-identical-items", GunChemistOrdnanceTests.TwoIdenticalItemsOnlyTheInfusedOneDeliversOnce),
             Case("gun-chemist.reverse-order-transfer", GunChemistOrdnanceTests.ReverseOrderAndTransferKeepTheLayerOnTheItem),
             Case("gun-chemist.expiry-drops-layer", GunChemistOrdnanceTests.ExpiredInfusionDropsOnlyTheLayer),
