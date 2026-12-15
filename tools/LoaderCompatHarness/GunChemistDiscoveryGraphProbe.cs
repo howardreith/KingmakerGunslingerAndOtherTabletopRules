@@ -92,6 +92,20 @@ namespace KmgLoaderCompatHarness
             rows["mods"] = new JArray(UnityModManagerNet.UnityModManager.modEntries.Where(entry => entry.Active)
                 .Select(entry => entry.Info.Id + "@" + entry.Info.Version));
             rows["archetypes"] = new JArray(alchemist.Archetypes.Select(value => value.name));
+            var catalogs = new JArray();
+            rows["loadedSelectionParents"] = catalogs;
+            foreach (var selection in ResourcesLibrary.GetBlueprints<BlueprintFeatureSelection>().OrderBy(s => s.AssetGuid))
+            {
+                var entries = (selection.AllFeatures ?? new BlueprintFeature[0]).Where(f => f != null &&
+                    (converted.Contains(f) || NativeBombRoute(f) || RequiresBombs(f))).ToArray();
+                if (entries.Length > 0)
+                    catalogs.Add(new JObject { ["name"] = selection.name, ["guid"] = selection.AssetGuid,
+                        ["ignoresPrerequisites"] = selection.IgnorePrerequisites, ["entries"] = new JArray(entries.Select(f =>
+                            new JObject { ["name"] = f.name, ["guid"] = f.AssetGuid, ["converted"] = converted.Contains(f) })) });
+            }
+            rows["extraDiscoveryIdentities"] = new JArray(ResourcesLibrary.GetBlueprints<BlueprintFeature>()
+                .Where(f => f.name.IndexOf("ExtraDiscovery", StringComparison.OrdinalIgnoreCase) >= 0)
+                .Select(f => new JObject { ["name"] = f.name, ["guid"] = f.AssetGuid }));
             var configurations = new List<KeyValuePair<string, BlueprintArchetype>> { new KeyValuePair<string, BlueprintArchetype>("base", null) };
             configurations.AddRange(alchemist.Archetypes.Select(value => new KeyValuePair<string, BlueprintArchetype>(value.name, value)));
             int index = 0;
@@ -105,7 +119,9 @@ namespace KmgLoaderCompatHarness
                     unit.Descriptor.Stats.Intelligence.BaseValue = 18;
                     var ifrit = ResourcesLibrary.TryGetBlueprint<BlueprintRace>("556a2d9ae0c6401eaed87614a2caf539");
                     if (ifrit != null) unit.Descriptor.Progression.SetRace(ifrit);
-                    Level(unit, alchemist, configuration.Value, 9);
+                    Level(unit, alchemist, configuration.Value, 8);
+                    row["at9"] = OfferedAtNextLevel(unit, alchemist, converted);
+                    AdvanceGraphUnit(unit, alchemist, 9);
                     row["race"] = unit.Descriptor.Progression.Race?.AssetGuid;
                     var guards = new JArray();
                     row["ifritBombDamageGuards"] = guards;
@@ -147,7 +163,7 @@ namespace KmgLoaderCompatHarness
                         Expect(!((JArray)row["ownedBombAbilities"]).Any() && !((JArray)row["ownedBombModes"]).Any() && !((JArray)row["ownedBombResources"]).Any(),
                             "Gun Chemist owns a native bomb ability or Fast Bombs mode");
                     row["at10"] = OfferedAtNextLevel(unit, alchemist, converted);
-                    Level9To19(unit, alchemist);
+                    AdvanceGraphUnit(unit, alchemist, 19);
                     row["at20"] = OfferedAtNextLevel(unit, alchemist, converted);
                     row["bombsFact"] = HasGuid(unit, BombsFeatureGuid);
                     RemoveWitness(unit);
@@ -163,7 +179,8 @@ namespace KmgLoaderCompatHarness
             Expect(chemist != null && chemist["error"] == null, "the Gun Chemist graph could not be read");
             if (chemist != null && chemist["error"] == null)
             {
-                Expect(((JArray)chemist["at10"]["bombRouteSelectable"]).Count == 0 && ((JArray)chemist["at20"]["bombRouteSelectable"]).Count == 0 &&
+                Expect(((JArray)chemist["at9"]["bombRouteSelectable"]).Count == 0 &&
+                    ((JArray)chemist["at10"]["bombRouteSelectable"]).Count == 0 && ((JArray)chemist["at20"]["bombRouteSelectable"]).Count == 0 &&
                     !(bool)chemist["bombsFact"], "the Gun Chemist is offered a native bomb route: " + chemist["at10"]["bombRouteSelectable"] + chemist["at20"]["bombRouteSelectable"]);
             }
             JObject baseline = (JObject)rows["base"];
@@ -172,10 +189,10 @@ namespace KmgLoaderCompatHarness
         }
 
         /// <summary>Native level-ups from the current level to 19 (the same quick path as Level, continuing).</summary>
-        private static void Level9To19(UnitEntityData unit, BlueprintCharacterClass characterClass)
+        private static void AdvanceGraphUnit(UnitEntityData unit, BlueprintCharacterClass characterClass, int targetLevel)
         {
             System.Reflection.MethodInfo apply = typeof(LevelUpController).GetMethod("ApplyLevelup", Any);
-            for (int level = unit.Descriptor.Progression.GetClassLevel(characterClass) + 1; level <= 19; level++)
+            for (int level = unit.Descriptor.Progression.GetClassLevel(characterClass) + 1; level <= targetLevel; level++)
             {
                 LevelUpController controller = LevelUpController.StartWithoutAssigningStaticInstance(unit.Descriptor, false, null, null,
                     LevelUpState.CharBuildMode.LevelUp);

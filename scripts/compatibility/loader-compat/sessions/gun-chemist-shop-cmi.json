@@ -33,7 +33,7 @@
           },
           {
             "op": "kmgDeedLifecycle",
-            "label": "shop-cotw-cmi",
+            "label": "shop-cmi",
             "match": "gunChemistShop",
             "invariants": {
               "class": "abca4797366d4df0831a418eee39069a",
@@ -44,7 +44,7 @@
           },
           {
             "op": "kmgDeedLifecycle",
-            "label": "gun-chemist-discovery-graph-cotw",
+            "label": "gun-chemist-discovery-graph-cmi",
             "match": "gunChemistDiscoveryGraph",
             "invariants": {
               "class": "abca4797366d4df0831a418eee39069a",

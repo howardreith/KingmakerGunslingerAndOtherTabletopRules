@@ -367,6 +367,7 @@ namespace KmgLoaderCompatHarness
             main = Game.Instance.Player.MainCharacter.Value;
             row["grantsDelta"] = grants() - g0;
             allowance["afterOut"] = Balances(craft, main);
+            Expect(main.Descriptor.HasFact(craft.Marker), "respec out discarded the spent batch");
             row["invalidations"] = Counter(GunChemistRuntimeType, "RespecInvalidations") - invalidations;
             row["unit"] = DescribeLifecycle(main);
             row["mainItemAfter"] = ItemProof(mainPistol);
@@ -438,6 +439,18 @@ namespace KmgLoaderCompatHarness
             row["mayFire"] = MayFire(shooter);
             Expect((int)row["usesLeft"] == 0 && (bool)row["mayFire"] && (int)row["attackRolls"] == 1 && (long)row["liveDischarges"] == 0,
                 "an empty ordnance pool stopped ordinary firing");
+
+            RemoveWitness(dummy);
+            Game.Instance.IsPaused = false;
+            yield return Until("the party to leave combat before rest", () => !main.IsInCombat && !shooter.IsInCombat, 30);
+            var rest = new JObject { ["before"] = Balances(craft, main) };
+            allowance["restAfterRespec"] = rest;
+            foreach (object step in RestOnce(rest)) yield return step;
+            rest["after"] = Balances(craft, main);
+            Expect((bool)rest["restSucceeded"] && !main.Descriptor.HasFact(craft.Marker) &&
+                (int)rest["before"]["flare"] == (int)rest["after"]["flare"] &&
+                (int)rest["before"]["dragon"] == (int)rest["after"]["dragon"],
+                "rest after respec failed to restore the allowance or created stock");
             Game.Instance.IsPaused = true;
         }
     }
