@@ -20,6 +20,7 @@ namespace KingmakerGunslinger.Firing
         internal static long BannerCount { get; private set; }
         internal static string LastBanner { get; private set; }
         internal static string LastBannerActor { get; private set; }
+        internal static string LastBannerRoute { get; private set; }
 
         private sealed class WarningClock
         {
@@ -174,6 +175,7 @@ namespace KingmakerGunslinger.Firing
                 clock.Last = now;
                 UIUtility.SendWarning(reason);
                 LastBannerActor = unit.UniqueId;
+                LastBannerRoute = route;
                 LastBanner = reason;
                 BannerCount++;
             }

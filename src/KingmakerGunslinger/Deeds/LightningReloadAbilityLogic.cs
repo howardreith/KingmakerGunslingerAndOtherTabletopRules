@@ -44,7 +44,8 @@ namespace KingmakerGunslinger.Deeds
                     "Lightning Reload delivery has no caster.");
             UnitDescriptor caster = context.Caster.Descriptor;
             // The pistol chosen when the command was created (two pistols), else the one Lightning Reload selects now.
-            Kingmaker.Items.ItemEntityWeapon item = Actions.DualPistolActionBinding.BoundTo(context.Ability);
+            Kingmaker.Items.ItemEntityWeapon item = LightningReloadPresentation.PricedItem(context.Ability)
+                ?? Actions.DualPistolActionBinding.BoundTo(context.Ability);
             if (item == null)
             {
                 LightningReloadAvailability chosen = LightningReloadRuntime.Evaluate(caster, null, BlackPowder, LeadBall, UsedMarker, false);
@@ -57,7 +58,7 @@ namespace KingmakerGunslinger.Deeds
                 LightningReloadRuntime.Evaluate(caster, item, BlackPowder, LeadBall, UsedMarker, false), out priceDetail))
             {
                 Log("lightning.price-changed", priceDetail + ";stage=before-holster;The command's action or ammunition changed; nothing was provoked and Lightning Reload was not committed.");
-                LightningReloadPresentation.Forget(context.Ability);
+                Firing.EmptyFirearmAttackCommandPatch.DeliveryEnded(context, null, false);
                 yield return new AbilityDeliveryTarget(target);
                 yield break;
             }
@@ -103,11 +104,12 @@ namespace KingmakerGunslinger.Deeds
                 LightningReloadRuntime.Execute(caster, context, BlackPowder, LeadBall, UsedMarker);
             else
                 LightningReloadRuntime.Execute(caster, item, context, BlackPowder, LeadBall, UsedMarker, false);
-            LightningReloadPresentation.Forget(context.Ability);
+            Firing.EmptyFirearmAttackCommandPatch.DeliveryEnded(context, null, false);
             yield return new AbilityDeliveryTarget(target);
         }
 
-        public override void Cleanup(AbilityExecutionContext context) { }
+        public override void Cleanup(AbilityExecutionContext context)
+        { Firing.EmptyFirearmAttackCommandPatch.DeliveryEnded(context, null, false); }
 
         private static double Now()
         {

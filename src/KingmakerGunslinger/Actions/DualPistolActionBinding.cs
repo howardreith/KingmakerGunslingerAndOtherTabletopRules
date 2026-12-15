@@ -386,6 +386,7 @@ namespace KingmakerGunslinger.Actions
                 ModContext context;
                 if (ModContext.TryGet(out context))
                     context.Logger.Failure("firearms", "dual.command-ability-failed", "The command could not own its ability data.", exception);
+                throw;
             }
         }
     }

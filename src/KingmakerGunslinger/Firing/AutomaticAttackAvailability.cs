@@ -94,8 +94,8 @@ namespace KingmakerGunslinger.Firing
             if (unavailable)
             {
                 diagnostic = reason;
-                reason = FirearmAttackPreview.T(classGrit ? "One infused shot per round." :
-                    AutomaticAttackPolicy.Refusal(EmptyFirearmCommandDisposition.RejectNoClassGrit));
+                reason = FirearmAttackPreview.T(AutomaticAttackPolicy.OrderRefusal(classGrit,
+                    reason == GunChemist.CartridgeResolutionRuntime.DragonsBreathRouteReason));
             }
             else if (dual) unavailable = !DualFirearmAttackRuntime.MayConstructAttack(unit, out reason);
             ExactEquippedFirearmContext single;

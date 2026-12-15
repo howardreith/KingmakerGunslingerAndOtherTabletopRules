@@ -16,6 +16,7 @@ namespace KingmakerGunslinger.Deeds
         {
             internal LightningReloadAction Action;
             internal object Profile;
+            internal Kingmaker.Items.ItemEntityWeapon Item;
         }
 
         private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<AbilityData, Price> Prices =
@@ -27,6 +28,7 @@ namespace KingmakerGunslinger.Deeds
             Prices.Remove(ability);
             Prices.Add(ability, new Price
             {
+                Item = availability.Firearm.Weapon,
                 Action = availability.Decision.Action,
                 Profile = availability.ReloadPlan == null ? null : availability.ReloadPlan.Profile
             });
@@ -40,19 +42,21 @@ namespace KingmakerGunslinger.Deeds
         {
             detail = null;
             Price price;
-            if (ability == null || !Prices.TryGetValue(ability, out price)) return true;
+            if (ability == null || !Prices.TryGetValue(ability, out price))
+                return Firing.EmptyFirearmAttackCommandPatch.Cast(ability) == null;
             object profile = now == null || now.ReloadPlan == null ? null : now.ReloadPlan.Profile;
             bool same = now != null && now.Decision.IsAvailable && now.Decision.Action == price.Action &&
-                ReferenceEquals(profile, price.Profile);
+                ReferenceEquals(profile, price.Profile) && ReferenceEquals(now.Firearm?.Weapon, price.Item);
             if (!same)
                 detail = "pricedAction=" + price.Action + ";nowAction=" + (now == null ? "none" : now.Decision.Action.ToString()) +
                     ";profileChanged=" + !ReferenceEquals(profile, price.Profile);
             return same;
         }
 
-        internal static void Forget(AbilityData ability)
+        internal static Kingmaker.Items.ItemEntityWeapon PricedItem(AbilityData ability)
         {
-            if (ability != null) Prices.Remove(ability);
+            Price price;
+            return ability != null && Prices.TryGetValue(ability, out price) ? price.Item : null;
         }
 
         /// <summary>Whether a queued explicit Lightning Reload's recorded price no longer matches what delivery would commit.</summary>

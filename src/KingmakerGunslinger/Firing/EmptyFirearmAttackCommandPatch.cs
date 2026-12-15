@@ -263,37 +263,65 @@ namespace KingmakerGunslinger.Firing
                     out resolved, out reason) ? resolved.Weapon : null;
         }
 
-        internal static readonly GunChemist.RetiredReloads Retired = new GunChemist.RetiredReloads();
+        private static readonly ConditionalWeakTable<AbilityData, GunChemist.ReloadCast> Casts =
+            new ConditionalWeakTable<AbilityData, GunChemist.ReloadCast>();
 
-        private static void RememberDelivery(UnitUseAbility command)
+        // DualPistolCommandAbilityPatch clones slot data before pricing. Keep the
+        // receipt attached to that copy through command retirement and cleanup.
+        internal static void Register(UnitUseAbility command, object item)
         {
-            if (command.Result != UnitCommand.ResultType.Success || command.Spell == null ||
-                !ReferenceEquals(command.Spell.Blueprint, BlueprintBootstrap.ReloadTestMusketAbility) ||
-                command.ExecutionProcess == null || command.Executor == null ||
-                NativeFirearmAttackOrder.SimulatingInput) return;
+            var spell = command.Spell;
+            if (spell != null && spell.Caster != null)
+                Casts.Add(spell, new GunChemist.ReloadCast(command, spell.Caster, item, spell));
+        }
+
+        internal static GunChemist.ReloadCast Cast(AbilityData spell)
+        {
+            GunChemist.ReloadCast cast;
+            return spell != null && Casts.TryGetValue(spell, out cast) ? cast : null;
+        }
+
+        internal static GunChemist.ReloadOccasion Purpose(AbilityExecutionContext context,
+            UnitDescriptor actor, Kingmaker.Items.ItemEntityWeapon weapon, AbilityData spell)
+        {
+            var cast = Cast(spell);
+            if (cast == null) return GunChemist.ReloadOccasion.Background;
+            var command = (UnitUseAbility)cast.Command;
             var binding = NativeFirearmAttackOrder.Get(command);
-            if (binding != null && (binding.Preview || binding.Proposal)) return;
-            var actor = command.Executor;
-            var item = ReloadQueuedPlanBinding.BoundItem(command.Spell);
-            PendingAttack pending;
-            lock (PendingGate) Pending.TryGetValue(command, out pending);
-            Func<bool> opening = null;
-            if (pending != null)
-            {
-                if (item != null && !ReferenceEquals(item, pending.FirearmWeapon)) return;
-                item = pending.FirearmWeapon;
-                opening = () => ReferenceEquals(binding, NativeFirearmAttackOrder.Get(command)) &&
-                    OpeningCurrent(command, pending, actor, item);
-            }
-            Retired.Record(command.ExecutionProcess.Context, actor.Descriptor, item, command.Spell,
+            if (context == null || !ReferenceEquals(context.Ability, spell) ||
+                !ReferenceEquals(command.Executor, actor.Unit) || !ReferenceEquals(context.Caster, actor.Unit) ||
+                !ReferenceEquals(command.Spell, spell) || NativeFirearmAttackOrder.SimulatingInput ||
+                command.IsFinished && command.Result != UnitCommand.ResultType.Success ||
+                binding != null && (binding.Preview || binding.Proposal))
+                return GunChemist.ReloadOccasion.Cancelled;
+            bool? opening = PrecedesAttack(command, actor.Unit, weapon);
+            if (binding != null && !opening.HasValue) return GunChemist.ReloadOccasion.Cancelled;
+            return cast.Claim(command, command.ExecutionProcess?.Context, context, actor, weapon, spell,
                 command.CreatedByPlayer && binding == null, opening);
+        }
+
+        internal static void DeliveryEnded(AbilityExecutionContext context, object item, bool committed)
+        {
+            var cast = Cast(context?.Ability);
+            if (cast == null) return;
+            var command = (UnitUseAbility)cast.Command;
+            if (!cast.Matches(command, command.ExecutionProcess?.Context, context,
+                context.Caster?.Descriptor, context.Ability)) return;
+            Signal(command, cast.Delivered(context, item, committed));
         }
 
         private static void ReloadEndedPostfix(UnitUseAbility __instance)
         {
-            // Native OnEnded(bool) controls event publication, not interruption.
-            RememberDelivery(__instance);
-            CompletePending(__instance, __instance.Result != UnitCommand.ResultType.Success, true, false);
+            var cast = Cast(__instance.Spell);
+            if (cast == null || !ReferenceEquals(cast.Command, __instance)) return;
+            Signal(__instance, cast.End(__instance.ExecutionProcess?.Context,
+                __instance.Result == UnitCommand.ResultType.Success));
+        }
+
+        private static void Signal(UnitUseAbility command, GunChemist.ReloadSignal signal)
+        {
+            if (signal == GunChemist.ReloadSignal.Cancel || signal == GunChemist.ReloadSignal.Resume)
+                CompletePending(command, signal == GunChemist.ReloadSignal.Cancel, true, false);
         }
 
         internal static UnitCommand CompletePendingForRuntimeTest(UnitUseAbility command,

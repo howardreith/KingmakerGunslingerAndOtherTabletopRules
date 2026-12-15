@@ -65,36 +65,71 @@ namespace KingmakerGunslinger.GunChemist
         }
     }
 
-    // Execution may follow command retirement. The execution context is unique
-    // to this cast even when the caster reuses an auto-use AbilityData object.
-    internal sealed class RetiredReloads
+    internal enum ReloadSignal { Wait, Cancel, Resume, Ignore }
+
+    // One per command-owned ability, never keyed by the slot or by the target.
+    // The end and transaction notifications can arrive in either order.
+    internal sealed class ReloadCast
     {
-        private sealed class Cast
+        internal readonly object Command, Actor, Item, Spell;
+        internal object Context { get; private set; }
+        internal bool Ended { get; private set; }
+        internal bool Committed { get; private set; }
+        internal bool Terminal { get; private set; }
+        private bool claimed;
+        internal ReloadOccasion Classification { get; private set; } = ReloadOccasion.Cancelled;
+
+        internal ReloadCast(object command, object actor, object item, object spell)
         {
-            internal object Actor, Item, Spell;
-            internal bool Player;
-            internal System.Func<bool> Opening;
+            Command = command;
+            Actor = actor;
+            Item = item;
+            Spell = spell;
         }
 
-        private readonly System.Runtime.CompilerServices.ConditionalWeakTable<object, Cast> casts =
-            new System.Runtime.CompilerServices.ConditionalWeakTable<object, Cast>();
-
-        internal void Record(object context, object actor, object item, object spell, bool player,
-            System.Func<bool> opening)
+        internal bool Matches(object command, object actual, object supplied, object actor, object spell)
         {
-            if (context == null || actor == null || item == null || spell == null || (!player && opening == null)) return;
-            casts.GetValue(context, _ => new Cast { Actor = actor, Item = item, Spell = spell,
-                Player = player, Opening = opening });
+            return supplied != null && command != null && actor != null && spell != null &&
+                ReferenceEquals(Command, command) && ReferenceEquals(actual, supplied) &&
+                (Context == null || ReferenceEquals(Context, supplied)) &&
+                ReferenceEquals(Actor, actor) && ReferenceEquals(Spell, spell);
         }
 
-        internal ReloadOccasion Take(object context, object actor, object item, object spell)
+        internal ReloadOccasion Claim(object command, object actual, object supplied, object actor, object item,
+            object spell, bool player, bool? opening)
         {
-            Cast cast;
-            if (context == null || !casts.TryGetValue(context, out cast)) return ReloadOccasion.Background;
-            if (!casts.Remove(context) || !ReferenceEquals(actor, cast.Actor) ||
-                !ReferenceEquals(item, cast.Item) || !ReferenceEquals(spell, cast.Spell)) return ReloadOccasion.Cancelled;
-            if (cast.Opening != null) return cast.Opening() ? ReloadOccasion.Opening : ReloadOccasion.Cancelled;
-            return cast.Player ? ReloadOccasion.Manual : ReloadOccasion.Background;
+            if (Terminal || claimed || item == null || !ReferenceEquals(Item, item) ||
+                !Matches(command, actual, supplied, actor, spell)) return ReloadOccasion.Cancelled;
+            Context = supplied;
+            claimed = true;
+            Classification = opening.HasValue ? (opening.Value ? ReloadOccasion.Opening : ReloadOccasion.Cancelled)
+                : player ? ReloadOccasion.Manual : ReloadOccasion.Background;
+            return Classification;
+        }
+
+        internal ReloadSignal End(object context, bool success)
+        {
+            if (Terminal || Ended) return ReloadSignal.Ignore;
+            if (!success || context == null || (Context != null && !ReferenceEquals(Context, context)))
+                return Finish(false);
+            Context = context;
+            Ended = true;
+            return Committed ? Finish(true) : ReloadSignal.Wait;
+        }
+
+        internal ReloadSignal Delivered(object context, object item, bool success)
+        {
+            if (Terminal || Committed || context == null ||
+                Context != null && !ReferenceEquals(Context, context)) return ReloadSignal.Ignore;
+            if (!success || !claimed || Classification == ReloadOccasion.Cancelled || !ReferenceEquals(Item, item)) return Finish(false);
+            Committed = true;
+            return Ended ? Finish(true) : ReloadSignal.Wait;
+        }
+
+        private ReloadSignal Finish(bool resume)
+        {
+            Terminal = true;
+            return resume ? ReloadSignal.Resume : ReloadSignal.Cancel;
         }
     }
 

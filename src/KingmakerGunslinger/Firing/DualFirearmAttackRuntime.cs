@@ -104,6 +104,7 @@ namespace KingmakerGunslinger.Firing
         private sealed class PendingHandling
         {
             internal AttackReload Demand;
+            internal bool Cancelled;
             internal ItemEntityWeapon Weapon;
             internal bool Lightning;
             internal FirearmHandlingTicket Ticket;
@@ -654,20 +655,33 @@ namespace KingmakerGunslinger.Firing
             }
             try
             {
-                if (ObserveBoundary(__instance, state) && state.Pending != null &&
-                    !state.Pending.Demand.Valid(state.Actor, state.Pending.Weapon))
+                ObserveBoundary(__instance, state);
+                if (state.Pending != null)
                 {
-                    // The old ticket must never authorize a purchase on another
-                    // target. The native selector may permit a new ordinary step.
-                    state.Pending = null;
-                    state.PendingCancelled = true;
-                    ForgetResolvedHolster(state);
+                    PendingHandling waiting = state.Pending;
+                    if (!waiting.Cancelled && state.LeftOriginal && !waiting.Demand.Valid(state.Actor, waiting.Weapon))
+                    {
+                        waiting.Cancelled = state.PendingCancelled = true;
+                        ForgetResolvedHolster(state);
+                    }
+                    switch (ReactionBoundary.Next(waiting.Cancelled, waiting.Ticket.Resolved,
+                        waiting.Ticket.Authorizes, Now() < waiting.Deadline, CanAct(state.Actor)))
+                    {
+                        case ReactionStep.Wait:
+                            return Postpone(__instance, ref __result);
+                        case ReactionStep.Stop:
+                            state.Pending = null;
+                            state.Refused = true;
+                            __result = false;
+                            return false;
+                        case ReactionStep.Replan:
+                            state.Pending = null;
+                            break;
+                    }
                 }
                 if (state.Pending != null)
                 {
                     PendingHandling pending = state.Pending;
-                    if (!pending.Ticket.Resolved && Now() < pending.Deadline && CanAct(state.Actor))
-                        return Postpone(__instance, ref __result);
                     if (!pending.Demand.Valid(state.Actor, pending.Weapon))
                     {
                         state.Pending = null;
@@ -906,6 +920,11 @@ namespace KingmakerGunslinger.Firing
             if (_acting == null) return true;
             state = _acting;
             ObserveBoundary(__instance, state);
+            if (state.Refused || state.Pending != null)
+            {
+                __result = UnitCommand.ResultType.Interrupt;
+                return false;
+            }
             var step = __instance.PlannedAttack;
             var slot = step == null ? null : step.Hand as HandSlot;
             if (slot == null) return true;

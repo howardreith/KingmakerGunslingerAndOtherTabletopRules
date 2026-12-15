@@ -144,6 +144,20 @@ namespace KingmakerGunslinger.Firing
 
     internal enum AttackLimit { None, Unusable, Paid, Reload, Supply, Lightning }
 
+    internal enum ReactionStep { Wait, Stop, Continue, Replan }
+
+    internal static class ReactionBoundary
+    {
+        // Cancelling the demand never releases a reaction already reserved by the engine.
+        internal static ReactionStep Next(bool cancelled, bool resolved, bool authorizes, bool withinTime, bool canAct)
+        {
+            if (!canAct || !withinTime) return ReactionStep.Stop;
+            if (!resolved) return ReactionStep.Wait;
+            if (!authorizes) return ReactionStep.Stop;
+            return cancelled ? ReactionStep.Replan : ReactionStep.Continue;
+        }
+    }
+
     internal sealed class DualFirearmAttackPlan
     {
         internal DualFirearmAttackPlan(IList<int> kept, IList<PlannedShotSource> sources, bool offHandAttackClaimed,
@@ -178,6 +192,8 @@ namespace KingmakerGunslinger.Firing
         internal bool TwoWeaponPenalty { get { return OffHandAttackClaimed; } }
         internal int NewUses;
         internal int SuppliesSpent;
+        internal bool CanRecoverLater;
+        internal bool Downgrade { get { return AvailableCount == 1 && !CanRecoverLater; } }
 
         internal int AvailableCount
         {
@@ -211,6 +227,7 @@ namespace KingmakerGunslinger.Firing
         {
             int initialUses = budget.Uses, ordinal = 0;
             bool earlierShot = false;
+            bool canRecover = false;
             AttackLimit limit = AttackLimit.None;
             PlannedAttackHand limitedHand = PlannedAttackHand.Other;
             if (hands == null) throw new ArgumentNullException("hands");
@@ -273,6 +290,7 @@ namespace KingmakerGunslinger.Firing
                     // allowance or Lightning, or promising a shot on the cursor.
                     bool regain = earlierShot && reloads > 0 &&
                         (resources.FreeAfterGrit || (!lightningSpent && resources.LightningAfterGrit));
+                    canRecover |= regain;
                     if (regain && !isPrimary) offHand = true;
                     if (regain || resources.FreeReload || resources.LightningEligible)
                     {
@@ -321,6 +339,7 @@ namespace KingmakerGunslinger.Firing
 
             return new DualFirearmAttackPlan(kept, sources, offHand, lightningHand)
             {
+                CanRecoverLater = canRecover,
                 Limit = limit, LimitedHand = limitedHand,
                 NewUses = initialUses - budget.Uses, SuppliesSpent = sharedReloads - reloads
             };

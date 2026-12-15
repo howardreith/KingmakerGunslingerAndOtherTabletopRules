@@ -103,37 +103,110 @@ namespace KingmakerGunslinger.DomainTests
 
         internal static void RetiredDelivery()
         {
-            var casts = new RetiredReloads();
-            var context = new object();
-            var unit = new object();
-            var item = new object();
-            var spell = new object();
-            bool current = true;
-            casts.Record(context, unit, item, spell, false, () => current);
-            Assertions.Equal(ReloadOccasion.Background, casts.Take(new object(), unit, item, spell), "unrelated cast");
-            var opening = casts.Take(context, unit, item, spell);
-            Assertions.Equal(ReloadOccasion.Opening, opening, "command already removed from Raw");
-            Assertions.True(InfuseFullAttackPolicy.ShouldBuy(InfusionMode.NextReload, opening,
-                false, false, false, false), "fresh automatic payment");
-            Assertions.False(InfuseFullAttackPolicy.ShouldBuy(InfusionMode.NextReload, opening,
-                false, false, true, false), "spent automatic opening");
-            Assertions.Equal(ReloadOccasion.Background, casts.Take(context, unit, item, spell), "one delivery");
-            casts.Record(context, unit, item, spell, true, () => current);
-            current = false;
-            Assertions.Equal(ReloadOccasion.Cancelled, casts.Take(context, unit, item, spell), "superseded never becomes manual");
-            casts.Record(context, unit, item, spell, true, null);
-            var manual = casts.Take(context, unit, item, spell);
-            Assertions.Equal(ReloadOccasion.Manual, manual, "explicit retired cast");
-            Assertions.True(InfuseFullAttackPolicy.ShouldBuy(InfusionMode.FullAttack, manual,
-                true, false, true, false), "explicit future purchase");
-            foreach (int change in new[] { 1, 2, 3 })
+            foreach (bool late in new[] { true, false })
+            foreach (bool manual in new[] { true, false })
+            foreach (bool spent in new[] { true, false })
+            foreach (var mode in new[] { InfusionMode.NextReload, InfusionMode.FullAttack })
+            foreach (bool reverse in new[] { true, false })
             {
-                casts.Record(context, unit, item, spell, true, null);
-                Assertions.Equal(ReloadOccasion.Cancelled, casts.Take(context, change == 1 ? new object() : unit,
-                    change == 2 ? new object() : item, change == 3 ? new object() : spell), "identity changed");
+                object actor = new object(), spell = new object(), a = new object(), b = new object();
+                object old = new object(), current = new object();
+                var left = new PistolInstance("same");
+                var right = new PistolInstance("same");
+                var item = reverse ? left : right;
+                var previous = new ReloadCast(old, actor, item, spell);
+                var cast = new ReloadCast(current, actor, item, spell);
+                var store = new StateStore(FirearmState.CreateEmpty());
+                var uses = new MemoryUses(2);
+                var stock = new Inventory(0, 0, 1, 1, 0);
+                var carrier = new MemoryCarrier();
+                Assertions.Equal(ReloadSignal.Cancel, previous.End(a, false), "cancel A");
+                if (late) Assertions.Equal(ReloadSignal.Wait, cast.End(b, true), "no callback on end only");
+                Assertions.False(cast.Terminal || cast.Committed, "intervening scheduler tick");
+                Assertions.Equal(ReloadOccasion.Cancelled, cast.Claim(current, b, a, actor, item, spell, true, null),
+                    "A cannot use B even with identical ability, actor and item");
+                Assertions.Equal(ReloadOccasion.Cancelled, previous.Claim(old, a, a, actor, item, spell, true, null), "late A");
+                Assertions.Equal(ReloadSignal.Ignore, previous.Delivered(a, item, true), "stale success");
+                Assertions.True(store.Read().IsEmpty && uses.Remaining == 2 &&
+                    stock.Count(ReloadInventoryComponent.PaperCartridge) == 1, "no early purchase");
+                var purpose = cast.Claim(current, b, b, actor, item, spell, true, manual ? (bool?)null : true);
+                Assertions.Equal(manual ? ReloadOccasion.Manual : ReloadOccasion.Opening, purpose, "B remains eligible");
+                Assertions.Equal(ReloadOccasion.Cancelled, cast.Claim(current, b, b, actor, item, spell, true, null), "replay");
+                var record = OrdnanceInfusionRecord.Create("chemist", 8, 4, 0, 0, 1000);
+                bool buy = InfuseFullAttackPolicy.ShouldBuy(mode, purpose, true, false, spent, false);
+                var result = new FirearmReloadTransactionService().TryReloadRounds(store, stock,
+                    FirearmStateRules.CreateForDefinition(FirearmDefinitions.CreateEarlyPistol()),
+                    ReloadAmmunitionProfileCatalog.PaperCartridge, 1,
+                    buy ? new OrdnanceInfusionAttachment(carrier, item, record, uses) : null);
+                Assertions.True(result.Succeeded && !store.Read().IsEmpty, "B committed");
+                Assertions.Equal(manual || !spent ? 1 : 2, uses.Remaining, "exact use debit");
+                Assertions.Equal(0, stock.Count(ReloadInventoryComponent.PaperCartridge), "one supply");
+                Assertions.Equal(late ? ReloadSignal.Resume : ReloadSignal.Wait,
+                    cast.Delivered(b, item, result.Succeeded), "delivery signal");
+                Assertions.Equal(late ? ReloadSignal.Ignore : ReloadSignal.Resume, cast.End(b, true), "end signal");
+                Assertions.Equal(ReloadSignal.Ignore, cast.Delivered(b, item, true), "duplicate callback");
+                Assertions.Equal(ReloadSignal.Ignore, cast.End(b, true), "no second resume");
             }
-            casts.Record(context, unit, item, spell, false, null);
-            Assertions.Equal(ReloadOccasion.Background, casts.Take(context, unit, item, spell), "idle");
+        }
+
+        internal static void FailedDelivery()
+        {
+            object command = new object(), actor = new object(), item = new object(), spell = new object(), c = new object();
+            foreach (int variation in new[] { 0, 1, 2, 3, 4, 5 })
+            {
+                var cast = new ReloadCast(command, actor, item, spell);
+                cast.End(c, true);
+                Assertions.Equal(ReloadOccasion.Cancelled, cast.Claim(variation == 0 ? new object() : command,
+                    c, variation == 1 ? new object() : c, variation == 2 ? new object() : actor,
+                    variation == 3 ? new object() : item, variation == 4 ? new object() : spell, true, variation != 5),
+                    "wrong owner or superseded");
+                Assertions.Equal(ReloadSignal.Cancel, cast.Delivered(c, item, false), "failed, disposed or timed out");
+                Assertions.Equal(ReloadSignal.Ignore, cast.Delivered(c, item, true), "an unrelated load cannot rescue it");
+            }
+            var unknown = new ReloadCast(command, actor, item, spell);
+            Assertions.Equal(ReloadOccasion.Background, unknown.Claim(command, c, c, actor, item, spell, false, null), "background");
+            Assertions.Equal(ReloadSignal.Wait, unknown.Delivered(c, item, true), "delivered while live");
+            Assertions.Equal(ReloadSignal.Cancel, unknown.End(c, false), "interrupted after delivery");
+            Assertions.True(unknown.Committed, "committed load survives");
+        }
+
+        internal static void DeferredTarget()
+        {
+            foreach (bool cancelled in new[] { true, false })
+            {
+                Assertions.Equal(ReactionStep.Wait, ReactionBoundary.Next(cancelled, false, false, true, true), "reservation");
+                Assertions.Equal(ReactionStep.Stop, ReactionBoundary.Next(cancelled, true, true, true, false), "disabled");
+                Assertions.Equal(ReactionStep.Stop, ReactionBoundary.Next(cancelled, false, false, false, true), "deadline");
+                Assertions.Equal(ReactionStep.Stop, ReactionBoundary.Next(cancelled, true, false, true, true), "reaction timed out");
+                Assertions.Equal(cancelled ? ReactionStep.Replan : ReactionStep.Continue,
+                    ReactionBoundary.Next(cancelled, true, true, true, true), "settled");
+            }
+        }
+
+        internal static void ConditionalSingle()
+        {
+            var hands = new[] { PlannedAttackHand.Primary, PlannedAttackHand.Primary };
+            foreach (bool regain in new[] { true, false })
+            foreach (int stock in new[] { 0, 1 })
+            {
+                var hand = new HandResources(1, true, false, false, false, regain);
+                var plan = DualFirearmAttackPlanPolicy.PlanFullAttack(hands, hand, default(HandResources),
+                    stock, false, default(OrdnanceBudget));
+                Assertions.Equal(1, plan.AvailableCount, "one promised");
+                Assertions.Equal(!(regain && stock > 0), plan.Downgrade, "earned contingent follow-up");
+                Assertions.Equal(0, plan.SuppliesSpent, "no reservation");
+            }
+            var empty = DualFirearmAttackPlanPolicy.PlanFullAttack(hands, new HandResources(1, true, true, false),
+                default(HandResources), 0, false, default(OrdnanceBudget));
+            Assertions.True(empty.Kept.Count == 2 && empty.Downgrade, "no stock despite a retained step");
+        }
+
+        internal static void RefusalCategory()
+        {
+            Assertions.Equal("Dragon’s Breath requires the cone action.", AutomaticAttackPolicy.OrderRefusal(true, true), "cone");
+            Assertions.Equal("One infused shot per round.", AutomaticAttackPolicy.OrderRefusal(true, false), "spent");
+            Assertions.Equal(AutomaticAttackPolicy.Refusal(EmptyFirearmCommandDisposition.RejectNoClassGrit),
+                AutomaticAttackPolicy.OrderRefusal(false, true), "authority first");
         }
 
         internal static void ChangeBetweenSteps()

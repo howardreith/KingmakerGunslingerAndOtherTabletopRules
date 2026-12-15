@@ -122,6 +122,10 @@ namespace KingmakerGunslinger.Deeds
                 FirearmHandlingProvocation.Provoke(caster.Unit, FirearmHandlingAction.Holster);
             if (demand != null && !demand.Valid(caster.Unit, availability.Firearm.Weapon))
                 throw new InvalidOperationException("The initiating attack changed before Lightning Reload.");
+            var occasion = demand == null ? GunChemist.GunChemistRuntime.Occasion(caster,
+                availability.Firearm.Weapon, abilityContext.Ability, abilityContext) : demand.Step.Occasion;
+            if (occasion == GunChemist.ReloadOccasion.Cancelled)
+                throw new InvalidOperationException("The Lightning Reload cast is no longer current.");
             caster.Buffs.AddBuff(usedMarker, abilityContext, null);
             Buff marker = caster.Buffs.RawFacts.OfType<Buff>().SingleOrDefault(
                 value => ReferenceEquals(value.Blueprint, usedMarker));
@@ -137,8 +141,7 @@ namespace KingmakerGunslinger.Deeds
                     availability.Firearm.Firearm.Definition);
                 GunChemist.GunChemistReloadPlan ordnance = GunChemist.GunChemistRuntime.PrepareReload(
                     caster, availability.Firearm.Weapon, stateStore.Read().IsEmpty,
-                    demand == null ? GunChemist.GunChemistRuntime.Occasion(caster, availability.Firearm.Weapon,
-                        abilityContext.Ability) : demand.Step.Occasion, demand);
+                    occasion, demand);
                 FirearmReloadResult result = null;
                 try
                 {
@@ -157,6 +160,8 @@ namespace KingmakerGunslinger.Deeds
                         "Lightning Reload became unavailable during delivery: " +
                         result.Status);
                 }
+                if (demand == null)
+                    Firing.EmptyFirearmAttackCommandPatch.DeliveryEnded(abilityContext, availability.Firearm.Weapon, true);
                 return result;
             }
             catch

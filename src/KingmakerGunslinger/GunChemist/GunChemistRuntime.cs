@@ -136,17 +136,7 @@ namespace KingmakerGunslinger.GunChemist
         internal static ReloadOccasion Occasion(UnitDescriptor caster, ItemEntityWeapon weapon, AbilityData ability,
             Kingmaker.UnitLogic.Abilities.AbilityExecutionContext context = null)
         {
-            var retired = Firing.EmptyFirearmAttackCommandPatch.Retired.Take(context, caster, weapon, ability);
-            if (retired != ReloadOccasion.Background) return retired;
-            if (ability != null && caster.Unit != null && caster.Unit.Commands != null)
-                foreach (var cmd in caster.Unit.Commands.Raw.OfType<Kingmaker.UnitLogic.Commands.UnitUseAbility>())
-                {
-                    if (!cmd.IsStarted || cmd.IsFinished || !ReferenceEquals(cmd.Spell, ability)) continue;
-                    bool? opening = Firing.EmptyFirearmAttackCommandPatch.PrecedesAttack(cmd, caster.Unit, weapon);
-                    if (opening.HasValue) return opening.Value ? ReloadOccasion.Opening : ReloadOccasion.Cancelled;
-                    if (cmd.CreatedByPlayer) return ReloadOccasion.Manual;
-                }
-            return ReloadOccasion.Background;
+            return Firing.EmptyFirearmAttackCommandPatch.Purpose(context, caster, weapon, ability);
         }
 
         private static InfusionMode Preference(UnitDescriptor unit)

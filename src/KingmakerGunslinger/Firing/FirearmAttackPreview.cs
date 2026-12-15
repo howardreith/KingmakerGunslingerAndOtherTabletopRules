@@ -234,6 +234,14 @@ namespace KingmakerGunslinger.Firing
 
         internal static int Count(UnitEntityData actor, IList<ItemEntityWeapon> order, out string label, bool single = false)
         {
+            DualFirearmAttackPlan ignored;
+            return CountOrder(actor, order, out label, single, out ignored);
+        }
+
+        private static int CountOrder(UnitEntityData actor, IList<ItemEntityWeapon> order, out string label, bool single,
+            out DualFirearmAttackPlan evaluated)
+        {
+            evaluated = null;
             label = null;
             if (actor == null || actor.Descriptor == null || BlueprintBootstrap.BasicAmmunition == null)
                 return order.Count;
@@ -278,6 +286,7 @@ namespace KingmakerGunslinger.Firing
             var second = DualFirearmAttackRuntime.Resources(actor, off, true, false, true, ref stock);
             var plan = DualFirearmAttackPlanPolicy.PlanFullAttack(hands, first, second, stock,
                 first.LightningEligible || second.LightningEligible, GunChemistRuntime.Budget(actor, main, off));
+            evaluated = plan;
             var other = off == null ? null : Describe(actor, off);
             int count = single ? Math.Min(1, plan.AvailableCount) : plan.AvailableCount;
             bool mixed = hands.Contains(PlannedAttackHand.Other);
@@ -463,7 +472,9 @@ namespace KingmakerGunslinger.Firing
                     ExactEquippedFirearmResolver.IsDualEarlyPistols(__instance.Executor.Descriptor) ||
                     __result.Any(a => !ReferenceEquals(a.Weapon, item))) return;
                 string ignored;
-                if (Count(__instance.Executor, __result.Select(a => a.Weapon).ToList(), out ignored) != 1) return;
+                DualFirearmAttackPlan plan;
+                if (CountOrder(__instance.Executor, __result.Select(a => a.Weapon).ToList(), out ignored, false, out plan) != 1 ||
+                    plan != null && !plan.Downgrade) return;
                 Single.Invoke(__instance, new object[] { false });
                 __result = new List<AttackHandInfo> { __result[0] };
             }

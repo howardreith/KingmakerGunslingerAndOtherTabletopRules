@@ -99,6 +99,7 @@ namespace KingmakerGunslinger.Reloading
             // caster can still act, on the same exact firearm.
             FirearmHandlingTicket ticket = null;
             ReloadTestMusketAvailability availability = null;
+            bool committed = false;
             try
             {
                 // Holstering the other pistol is its own provoking action: its reactions resolve first, and the loading
@@ -132,11 +133,11 @@ namespace KingmakerGunslinger.Reloading
                         resolved = loading.Resolved && loading.Authorizes;
                     }
                 }
-                if (availability != null) Finish(context, availability, resolved);
+                if (availability != null) committed = Finish(context, availability, resolved);
             }
             finally
             {
-                ReloadQueuedPlanBinding.Forget(context == null ? null : context.Ability);
+                if (!committed) Firing.EmptyFirearmAttackCommandPatch.DeliveryEnded(context, availability?.Weapon, false);
             }
             yield return new AbilityDeliveryTarget(target);
         }
@@ -235,7 +236,7 @@ namespace KingmakerGunslinger.Reloading
             }
         }
 
-        private void Finish(AbilityExecutionContext context, ReloadTestMusketAvailability provoked, bool reactionsResolved)
+        private bool Finish(AbilityExecutionContext context, ReloadTestMusketAvailability provoked, bool reactionsResolved)
         {
             try
             {
@@ -244,20 +245,20 @@ namespace KingmakerGunslinger.Reloading
                     // Fail closed: the reload does not commit while a reaction it provoked is still outstanding.
                     RecordUnavailable("Cannot reload now.",
                         "The reactions this reload's handling provoked did not resolve in time.");
-                    return;
+                    return false;
                 }
                 if (!CanStillAct(context))
                 {
                     RecordUnavailable("Cannot reload now.",
                         "The caster could no longer act after the reactions its handling provoked.");
-                    return;
+                    return false;
                 }
                 ReloadTestMusketAvailability availability = ReloadTestMusketRuntime.EvaluateItem(
                     context.Caster.Descriptor, provoked.Weapon, m_BlackPowder, m_LeadBall);
                 if (!availability.IsAvailable)
                 {
                     RecordUnavailable(availability.Reason, availability.TechnicalReason);
-                    return;
+                    return false;
                 }
                 // The command was priced with this item, ammunition profile and action: commit only that plan.
                 if (!ReferenceEquals(availability.Weapon, provoked.Weapon) || availability.Plan == null || provoked.Plan == null ||
@@ -268,21 +269,25 @@ namespace KingmakerGunslinger.Reloading
                 {
                     RecordUnavailable(ReloadPlayerFacingReasonPolicy.ForQueuedPlanChange(),
                         "The reload's item, ammunition or action changed while its reactions resolved.");
-                    return;
+                    return false;
                 }
                 // The record of the handling actually performed comes from the provoked evaluation, not the fresh one.
                 FirearmReloadResult result = ReloadTestMusketRuntime.Commit(context.Caster.Descriptor,
                     m_BlackPowder, m_LeadBall, availability, ReloadHandling.From(provoked), null,
                     GunChemist.GunChemistRuntime.Occasion(context.Caster.Descriptor, availability.Weapon, context.Ability, context));
+                if (result.Succeeded)
+                    Firing.EmptyFirearmAttackCommandPatch.DeliveryEnded(context, availability.Weapon, true);
                 ReloadRuntimeDiagnostics.Record(result);
                 ModContext modContext;
                 if (ModContext.TryGet(out modContext))
                     modContext.Logger.Info("reload", result.Succeeded ? "ability.loaded" : "ability.rejected",
                         result.ToString());
+                return result.Succeeded;
             }
             catch (Exception exception)
             {
                 Fault(exception);
+                return false;
             }
         }
 
@@ -300,7 +305,8 @@ namespace KingmakerGunslinger.Reloading
                 exception);
         }
 
-        public override void Cleanup(AbilityExecutionContext context) { }
+        public override void Cleanup(AbilityExecutionContext context)
+        { Firing.EmptyFirearmAttackCommandPatch.DeliveryEnded(context, null, false); }
 
         internal void ValidateConfiguration()
         {

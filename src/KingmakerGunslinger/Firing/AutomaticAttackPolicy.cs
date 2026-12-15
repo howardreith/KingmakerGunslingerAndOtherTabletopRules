@@ -49,6 +49,12 @@ namespace KingmakerGunslinger.Firing
         }
 
         /// <summary>A change of answer is reported once; an unchanged answer is not reported again.</summary>
+        internal static string OrderRefusal(bool authorized, bool cone)
+        {
+            if (!authorized) return Refusal(EmptyFirearmCommandDisposition.RejectNoClassGrit);
+            return cone ? "Dragon’s Breath requires the cone action." : "One infused shot per round.";
+        }
+
         internal static string Refusal(EmptyFirearmCommandDisposition disposition)
         {
             switch (disposition)
