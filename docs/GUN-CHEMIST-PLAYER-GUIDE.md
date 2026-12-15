@@ -70,7 +70,10 @@ without Gun Chemist adds 4 to that wielder's threshold. Dragon's Breath uses the
 
 - **Cartridge Savant** (2nd level and every three levels after) raises your cartridges' save DCs and adds your
   Intelligence to Dragon's Breath damage.
-- **Repeat Fire** (6th level) gives Rapid Reload, or a combat feat if you already have Rapid Reload.
+- **Repeat Fire** (6th level) adds Rapid Reload for one firearm type alongside your normal discovery.
+  If you already have Rapid Reload, choose another firearm type or a combat feat you qualify for.
+  Existing Gun Chemists keep this class benefit when new Gunslinger content is switched off.
+  The [playtest notes](evidence/gun-chemist/FOLLOW-UP.md) describe the settings checks still needed.
 - **Clear Misfire** (Gunsmith) clears the misfire of the gun you wield for one use, keeping its round and its infusion.
 - **Fast Ordnance** (an optional discovery from 8th level) lets you fire more than one infused shot within one full attack. Its **Infuse Full
   Attack** toggle infuses the reloads that full attack makes between its attacks, one use each, and switches off when

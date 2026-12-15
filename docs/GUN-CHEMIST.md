@@ -1,6 +1,6 @@
 # Gun Chemist: mission record
 
-**Correction review.** The [current acceptance ledger](evidence/gun-chemist/ACCEPTANCE.md) identifies the precise build and observations.
+**Playtest alpha.** Read the [c11 follow-up](evidence/gun-chemist/FOLLOW-UP.md) for the build, changes and outstanding native tests. The [current acceptance ledger](evidence/gun-chemist/ACCEPTANCE.md) identifies the precise build and observations.
 The adaptation proposals below still need Howie's decision. Both special cartridges remain player-manufactured only.
 
 - Shared registration is reversible through publication. With the module disabled, saved identities remain resolvable
@@ -19,7 +19,7 @@ The adaptation proposals below still need Howie's decision. Both special cartrid
 Contract: [docs/missions/GUN-CHEMIST-MISSION.md](missions/GUN-CHEMIST-MISSION.md) (verbatim owner mission of
 2026-12-13; [feasibility note](missions/GUN-CHEMIST-FEASIBILITY.md) kept for traceability). Workflow: in-thread
 development, one draft PR per effort, owner and Pro review. The agent-review controller is not used (owner
-instruction, 2026-12-13). Merging, release, deployment and visual approval stay with the owner.
+instruction, 2026-12-13). Howie subsequently requested integration and a playtest alpha. Stable release, deployment, adaptation and visual approval stay with the owner.
 
 The [GC01–GC12 acceptance ledger](evidence/gun-chemist/ACCEPTANCE.md) records the integrated runs, exact binaries, known failures and owner playtest route.
 
