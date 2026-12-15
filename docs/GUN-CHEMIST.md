@@ -1,6 +1,8 @@
 # Gun Chemist: mission record
 
-Current review · [PR #288 corrections and evidence](evidence/gun-chemist/PR288-C18.md) · [41-row worksheet](evidence/gun-chemist/PR288-WORKSHEET.md). The latest delivery correction awaits live verification.
+Current review · [PR #288 corrections and evidence](evidence/gun-chemist/PR288-C21.md) · [41-row worksheet](evidence/gun-chemist/PR288-WORKSHEET.md). All six previously missed purchases were observed on c19. Mixed AI recovery passed on c20. The cursor and paid reaction still need native verification.
+
+A reload can schedule a continuation only when the exact delivery commits and the command succeeds. A superseded command cannot interrupt its successor. If the original target is lost while a reaction is outstanding, the old demand loses authority and the replacement must wait for settlement.
 
 A new player order after a misfire can resume its own automatic reload once. A scheduled off-hand attack carries the native two-weapon penalty even when the primary cannot fire. A replacement target may receive a legal ordinary attack, while the original target’s automatic infusion and repeat permission end. A possible future grit recovery does not add guaranteed shots to the preview.
 
