@@ -6,8 +6,8 @@ using Kingmaker.Controllers.Brain;
 using Kingmaker.Controllers.Brain.Blueprints;
 using Kingmaker.EntitySystem.Entities;
 using Kingmaker.Items;
+using KingmakerGunslinger.Actions;
 using KingmakerGunslinger.Bootstrap;
-using KingmakerGunslinger.Grit;
 using UnityEngine;
 
 namespace KingmakerGunslinger.Firing
@@ -16,8 +16,8 @@ namespace KingmakerGunslinger.Firing
     /// Kingmaker adapter for <see cref="AutomaticAttackPolicy"/>: the native brain asks every action whether it is
     /// available (BlueprintAiAction.IsAvailable, before scoring and before any command is built). The native attack
     /// action answers no for a character whose attack order would be refused whole, so the brain never constructs it.
-    /// With another attack (a sword, a bite), with the grit class feature, or without a held firearm, the action is
-    /// available as usual; a change of any of those is seen on the brain's next question.
+    /// A qualified shooter can run out of supplies without changing equipment. Check actual
+    /// feasibility while preserving the existing other-attack and dual-item paths.
     /// </summary>
     [HarmonyPatch(typeof(BlueprintAiAction), "IsAvailable", new[] { typeof(DecisionContext) })]
     internal static class AutomaticAttackAvailability
@@ -78,11 +78,10 @@ namespace KingmakerGunslinger.Firing
             ItemEntity secondary = unit.Body.SecondaryHand == null ? null : unit.Body.SecondaryHand.MaybeItem;
             int limbs = unit.Body.AdditionalLimbs == null ? 0 : unit.Body.AdditionalLimbs.Count;
             bool hands = unit.Body.HandsAreEnabled;
-            // The identity cache cannot see a paid layer expiring, supplies returning, a chamber being loaded
-            // or the wielder's marker expiring. For two pistols ask the same non-ordering feasibility question
-            // as the native factory on every decision. Continue to rate-limit reporting by actual state changes.
-            bool dual = Actions.ExactEquippedFirearmResolver.IsDualEarlyPistols(unit.Descriptor);
-            bool changed = dual || answer.ClassGrit != classGrit || !ReferenceEquals(answer.Primary, primary) ||
+            // Only class refusals on a single item are stable across questions. The same
+            // qualified wielder can fire, run dry, and receive supplies without swapping items.
+            bool dual = ExactEquippedFirearmResolver.IsDualEarlyPistols(unit.Descriptor);
+            bool changed = dual || classGrit || answer.ClassGrit != classGrit || !ReferenceEquals(answer.Primary, primary) ||
                 !ReferenceEquals(answer.Secondary, secondary) || answer.Limbs != limbs || answer.HandsEnabled != hands;
             double now = Time.realtimeSinceStartup;
             if (!AutomaticAttackPolicy.MustReevaluate(answer.Known, changed, now, answer.Evaluated)) return answer.Unavailable;
@@ -91,6 +90,23 @@ namespace KingmakerGunslinger.Firing
             string reason;
             bool unavailable = FirearmUseEligibility.RefusesOrder(unit, out reason) ||
                 (dual && !DualFirearmAttackRuntime.MayConstructAttack(unit, out reason));
+            ExactEquippedFirearmContext single;
+            string ignored;
+            if (!unavailable && !dual && classGrit &&
+                ExactEquippedFirearmResolver.TryResolve(unit.Descriptor, out single, out ignored))
+            {
+                var disposition = EmptyFirearmAttackCommandPatch.SingleDisposition(unit, single);
+                if (!AutomaticAttackPolicy.SuppliesCommand(disposition))
+                {
+                    // Counting attacks triggers a rule. Avoid it for the common single item
+                    // with no other weapon or additional limb.
+                    bool possibleAlternative = (primary != null && secondary != null) || limbs != 0;
+                    unavailable = !possibleAlternative || FirearmUseEligibility.OtherAttackSlot(unit) == null;
+                    if (unavailable) reason = disposition == EmptyFirearmCommandDisposition.RejectWrecked
+                        ? single.Firearm.ItemDisplayName + " is Wrecked."
+                        : single.Firearm.ItemDisplayName + " is unloaded.";
+                }
+            }
             bool report = AutomaticAttackPolicy.ReportsChange(answer.Known, answer.Unavailable, unavailable);
             answer.Known = true;
             answer.Unavailable = unavailable;

@@ -5,12 +5,18 @@ namespace KingmakerGunslinger.Firing
     /// character who may not fire, holding nothing but a firearm to attack with) must not be chosen by the brain at all:
     /// the native brain sets no delay after a refused construction, so it rebuilt the same attack on every update
     /// (measured natively: 222 refused constructions in five seconds). The attack action is made unavailable at the
-    /// brain's own availability question instead. The answer is remembered per character and recomputed only when what
-    /// it depends on changes (the grit class feature, the items in hand, the natural weapons) or after an interval, so
-    /// neither the decision nor its log line repeats per update.
+    /// brain's own availability question instead. A class restriction can be remembered until
+    /// equipment or eligibility changes. For a qualified shooter, chamber and supply state may
+    /// change between queries with no item change. Only changes of answer are reported.
     /// </summary>
     internal static class AutomaticAttackPolicy
     {
+        internal static bool SuppliesCommand(EmptyFirearmCommandDisposition disposition)
+        {
+            return disposition == EmptyFirearmCommandDisposition.Allow ||
+                disposition == EmptyFirearmCommandDisposition.QueueReload;
+        }
+
         /// <summary>Real seconds a remembered answer stands while nothing it depends on has changed.</summary>
         internal const double ReevaluateSeconds = 1d;
 

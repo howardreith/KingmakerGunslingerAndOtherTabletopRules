@@ -2624,6 +2624,7 @@ namespace KingmakerGunslinger.DomainTests
             Case("playtest-reload.rapid-actions", ReloadActionsRapidReload),
             Case("playtest-reload.wrong-choice", ReloadActionsWrongChoice),
             Case("playtest-reload.invalid", ReloadActionsInvalid),
+            Case("empty-command.single-brain-supply-transitions", AutomaticSingleAttackSupplyTransitions),
             Case("empty-command.loaded-allows", EmptyCommandLoadedAllows),
             Case("empty-command.unloaded-rejects", EmptyCommandUnloadedRejects),
             Case("empty-command.wrecked-rejects", EmptyCommandWreckedRejects),
